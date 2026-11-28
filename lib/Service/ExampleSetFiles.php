@@ -47,11 +47,6 @@ use Throwable;
 class ExampleSetFiles {
 
 	/**
-	 * The descriptor key that lists a set's files.
-	 */
-	public const KEY = 'x-example-files';
-
-	/**
 	 * The register a declaration names when it names none.
 	 */
 	private const REGISTER = 'learniq';

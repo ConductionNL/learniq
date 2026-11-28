@@ -251,7 +251,7 @@ class PrimarySchoolExampleSetTest extends TestCase {
 			sources: new ExampleSetSources(
 				appManager: $appManager,
 				demoData: $demo,
-				loadedSets: $this->createMock(\OCA\Learniq\Service\LoadedExampleSets::class),
+				loadedSets: $this->createMock(originalClassName: \OCA\Learniq\Service\LoadedExampleSets::class),
 				files: $this->createMock(originalClassName: \OCA\Learniq\Service\ExampleSetFiles::class)
 			),
 			preparation: new ExampleSetPreparation(
@@ -458,39 +458,39 @@ class PrimarySchoolExampleSetTest extends TestCase {
 	 * @spec openspec/specs/example-sets/spec.md#scenario-a-load-attaches-the-report-pdfs-and-the-school-guide
 	 */
 	public function testThePapersAndReportsCarryTheirFiles(): void {
-		$set   = json_decode((string)file_get_contents(dirname(__DIR__, 3) . '/lib/Settings/profiles/po.json'), true);
-		$files = self::by($set['x-example-files'], 'uuid');
+		$set   = json_decode(json: (string)file_get_contents(filename: dirname(path: __DIR__, levels: 3) . '/lib/Settings/profiles/po.json'), associative: true);
+		$files = self::by(rows: $set['x-example-files'], field: 'uuid');
 
-		$school = self::of('school')[0];
-		$papers = self::by(self::of('school-document'), 'title');
+		$school = self::of(schema: 'school')[0];
+		$papers = self::by(rows: self::of(schema: 'school-document'), field: 'title');
 		foreach (['Schoolgids 2026-2027', 'Jaarkalender 2026-2027'] as $title) {
-			self::assertSame($school['uuid'], $papers[$title]['schoolId']);
-			self::assertSame(['guardians', 'published'], [$papers[$title]['audience'], $papers[$title]['lifecycle']]);
-			self::assertSame($title . '.pdf', $files[$papers[$title]['uuid']]['fileName']);
-			self::assertSame('school-document', $files[$papers[$title]['uuid']]['schema']);
+			self::assertSame(expected: $school['uuid'], actual: $papers[$title]['schoolId']);
+			self::assertSame(expected: ['guardians', 'published'], actual: [$papers[$title]['audience'], $papers[$title]['lifecycle']]);
+			self::assertSame(expected: $title . '.pdf', actual: $files[$papers[$title]['uuid']]['fileName']);
+			self::assertSame(expected: 'school-document', actual: $files[$papers[$title]['uuid']]['schema']);
 		}
 
-		self::assertSame('draft', $papers['Nieuwsbrief oktober (concept)']['lifecycle']);
-		self::assertArrayNotHasKey($papers['Nieuwsbrief oktober (concept)']['uuid'], $files);
+		self::assertSame(expected: 'draft', actual: $papers['Nieuwsbrief oktober (concept)']['lifecycle']);
+		self::assertArrayNotHasKey(key: $papers['Nieuwsbrief oktober (concept)']['uuid'], array: $files);
 
-		$profiles = self::by(self::of('learner-profile'), 'uuid');
+		$profiles = self::by(rows: self::of(schema: 'learner-profile'), field: 'uuid');
 		$filed    = [];
-		foreach (self::of('report-card') as $card) {
+		foreach (self::of(schema: 'report-card') as $card) {
 			if (isset($files[$card['uuid']]) === false) {
 				continue;
 			}
 
 			$child = $profiles[$card['learnerRef']];
-			self::assertSame('published-to-parents', $card['lifecycle']);
-			self::assertSame('report-card', $files[$card['uuid']]['schema']);
-			self::assertContains($card['mentorComment'], $files[$card['uuid']]['lines']);
+			self::assertSame(expected: 'published-to-parents', actual: $card['lifecycle']);
+			self::assertSame(expected: 'report-card', actual: $files[$card['uuid']]['schema']);
+			self::assertContains(needle: $card['mentorComment'], haystack: $files[$card['uuid']]['lines']);
 			$filed[] = $child['givenName'] . ': ' . $files[$card['uuid']]['fileName'];
 		}
 
-		sort($filed);
+		sort(array: $filed);
 		self::assertSame(
-			['Sami: Rapport 1, februari 2026.pdf', 'Sami: Rapport 2, juli 2026.pdf', 'Vera: Rapport 1, februari 2026.pdf', 'Vera: Rapport 2, juli 2026.pdf'],
-			$filed
+			expected: ['Sami: Rapport 1, februari 2026.pdf', 'Sami: Rapport 2, juli 2026.pdf', 'Vera: Rapport 1, februari 2026.pdf', 'Vera: Rapport 2, juli 2026.pdf'],
+			actual: $filed
 		);
 	}//end testThePapersAndReportsCarryTheirFiles()
 }//end class

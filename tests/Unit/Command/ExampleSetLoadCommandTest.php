@@ -234,12 +234,12 @@ class ExampleSetLoadCommandTest extends TestCase {
 			grants: $this->grants(result: null)
 		);
 
-		self::assertSame(Command::SUCCESS, $tester->execute(['set' => 'mbo', '--no-accounts' => true]));
-		self::assertSame("Example set mbo: 5 objects in the set, 0 skipped.\nFiles: 6 added, 0 kept.\n", $tester->getDisplay());
+		self::assertSame(expected: Command::SUCCESS, actual: $tester->execute(['set' => 'mbo', '--no-accounts' => true]));
+		self::assertSame(expected: "Example set mbo: 5 objects in the set, 0 skipped.\nFiles: 6 added, 0 kept.\n", actual: $tester->getDisplay());
 
 		self::assertSame(
-			'Files: 1 added, 2 kept. 3 wait for a row the set did not load. 4 could not be kept: load the set again.',
-			ExampleSetLoadCommand::describeFiles(files: ['added' => 1, 'kept' => 2, 'missing' => 3, 'failed' => 4])
+			expected: 'Files: 1 added, 2 kept. 3 wait for a row the set did not load. 4 could not be kept: load the set again.',
+			actual: ExampleSetLoadCommand::describeFiles(files: ['added' => 1, 'kept' => 2, 'missing' => 3, 'failed' => 4])
 		);
 	}//end testTheFilesAreReported()
 }//end class

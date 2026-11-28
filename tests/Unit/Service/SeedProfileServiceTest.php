@@ -24,6 +24,7 @@ declare(strict_types=1);
 namespace OCA\Learniq\Tests\Unit\Service;
 
 use OCA\Learniq\Portal\ExamplePortalProvisioner;
+use OCA\Learniq\Service\ExampleSetFileList;
 use OCA\Learniq\Service\ExampleSetFiles;
 use OCA\Learniq\Service\ExampleSetPreparation;
 use OCA\Learniq\Service\ExampleSetSources;
@@ -127,7 +128,16 @@ class SeedProfileServiceTest extends TestCase {
 	 *
 	 * @return SeedProfileService
 	 */
-	private function service(?ContainerInterface $container = null, ?LoggerInterface $logger = null, bool $generated = true, ?LoadedExampleSets $loaded = null, ?ExamplePortalProvisioner $portals = null, ?ExampleSetDates $dates = null, ?ExampleSetOrganisation $organisation = null, ?ExampleSetFiles $files = null): SeedProfileService {
+	private function service(
+		?ContainerInterface $container = null,
+		?LoggerInterface $logger = null,
+		bool $generated = true,
+		?LoadedExampleSets $loaded = null,
+		?ExamplePortalProvisioner $portals = null,
+		?ExampleSetDates $dates = null,
+		?ExampleSetOrganisation $organisation = null,
+		?ExampleSetFiles $files = null
+	): SeedProfileService {
 		$demo = $this->createMock(DemoDataService::class);
 		$demo->method('isAvailable')->willReturn($generated);
 		$choices = [['id' => 'none', 'label' => 'None', 'description' => '', 'objectCount' => 0, 'icon' => 'CloseCircleOutline']];
@@ -142,7 +152,7 @@ class SeedProfileServiceTest extends TestCase {
 			sources: new ExampleSetSources(
 				appManager: $this->appManager,
 				demoData: $demo,
-				loadedSets: ($loaded ?? $this->createMock(LoadedExampleSets::class)),
+				loadedSets: ($loaded ?? $this->createMock(originalClassName: LoadedExampleSets::class)),
 				files: ($files ?? $this->createMock(originalClassName: ExampleSetFiles::class))
 			),
 			preparation: new ExampleSetPreparation(
@@ -372,10 +382,12 @@ class SeedProfileServiceTest extends TestCase {
 	 * @spec openspec/specs/example-sets/spec.md#scenario-a-load-attaches-the-report-pdfs-and-the-school-guide
 	 */
 	public function testTheDeclaredFilesAreAttachedAfterTheImportAndNotImported(): void {
-		$fixture = json_decode((string)file_get_contents(__DIR__ . '/../../fixtures/profiles/po.json'), true);
-		$declared = [['uuid' => 'ee010013-0000-4000-8000-000000000147', 'schema' => 'report-card', 'fileName' => 'Rapport 1, februari 2026.pdf', 'title' => 'Rapport 1', 'lines' => ['Rekenen: 7,9']]];
-		$fixture[ExampleSetFiles::KEY] = $declared;
-		file_put_contents($this->appPath . '/lib/Settings/profiles/po.json', json_encode($fixture));
+		$fixture = json_decode(json: (string)file_get_contents(filename: __DIR__ . '/../../fixtures/profiles/po.json'), associative: true);
+		$declared = [[
+			'uuid' => 'ee010013-0000-4000-8000-000000000147', 'schema' => 'report-card', 'fileName' => 'Rapport 1, februari 2026.pdf', 'title' => 'Rapport 1', 'lines' => ['Rekenen: 7,9'],
+		]];
+		$fixture[ExampleSetFileList::KEY] = $declared;
+		file_put_contents(filename: $this->appPath . '/lib/Settings/profiles/po.json', data: json_encode(value: $fixture));
 
 		$importer = new class {
 			/**
@@ -400,17 +412,17 @@ class SeedProfileServiceTest extends TestCase {
 				return [];
 			}//end importFromApp()
 		};
-		$container = $this->createMock(ContainerInterface::class);
+		$container = $this->createMock(originalClassName: ContainerInterface::class);
 		$container->method('get')->willReturn($importer);
 
 		$counts = ['added' => 1, 'kept' => 0, 'missing' => 0, 'failed' => 0];
-		$files  = $this->createMock(ExampleSetFiles::class);
+		$files  = $this->createMock(originalClassName: ExampleSetFiles::class);
 		$files->expects(self::once())->method('attach')->with($declared)->willReturn($counts);
 
 		$result = $this->service(container: $container, files: $files)->install('po');
 
-		self::assertArrayNotHasKey(ExampleSetFiles::KEY, $importer->data);
-		self::assertSame($counts, $result['files']);
+		self::assertArrayNotHasKey(key: ExampleSetFileList::KEY, array: $importer->data);
+		self::assertSame(expected: $counts, actual: $result['files']);
 	}//end testTheDeclaredFilesAreAttachedAfterTheImportAndNotImported()
 
 	/**
@@ -442,7 +454,7 @@ class SeedProfileServiceTest extends TestCase {
 			sources: new ExampleSetSources(
 				appManager: $noOr,
 				demoData: $this->createMock(DemoDataService::class),
-				loadedSets: $this->createMock(LoadedExampleSets::class),
+				loadedSets: $this->createMock(originalClassName: LoadedExampleSets::class),
 				files: $this->createMock(originalClassName: \OCA\Learniq\Service\ExampleSetFiles::class)
 			),
 			preparation: new ExampleSetPreparation(
