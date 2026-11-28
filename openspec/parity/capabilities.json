@@ -6642,11 +6642,10 @@
         "evidence": "openspec/specs/portal-identity/spec.md and lib/Portal/PortalContributionProvider.php define the seam; the portal itself ships in portaliq",
         "owner": "ConductionNL/portaliq",
         "change": "integriq/portal-idp-broker-config",
-        "note": "Missing half specified in integriq/portal-idp-broker-config (spec round part 3, 2026-10-07); delivered half: portal-parent-child-record.",
+        "note": "Missing half specified in integriq/portal-idp-broker-config (spec round part 3, 2026-10-07); delivered half: portal-parent-child-record and guardian-reports-and-documents (archived 2026-11-28).",
         "requirement": "openspec/specs/portal-contribution :: A guardian opens one child and sees everything about them",
         "plan": [
           "integriq/portal-idp-broker-config",
-          "openspec/changes/guardian-reports-and-documents",
           "openspec/changes/school-portals-match-their-boards"
         ]
       },
@@ -7545,10 +7544,7 @@
         "evidence": "lib/Settings/learniq_register.json components.schemas.ExternalAssessor and .PortfolioShare",
         "owner": "ConductionNL/learniq",
         "change": "2026-07-16-eportfolio",
-        "requirement": "openspec/specs/eportfolio :: BPV praktijkopleider and external-assessor sharing reuse the ADR-046 portal audience mechanism",
-        "plan": [
-          "openspec/changes/invite-a-trainer-and-an-assessor"
-        ]
+        "requirement": "openspec/specs/eportfolio :: BPV praktijkopleider and external-assessor sharing reuse the ADR-046 portal audience mechanism"
       },
       "provider": "self",
       "providerHow": "read: the logic is in this repository, at the path in built.evidence",
