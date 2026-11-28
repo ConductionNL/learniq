@@ -21,7 +21,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/an-invited-trainer-may-activate-a-placement/specs/bpv/spec.md#requirement-a-school-may-still-demand-eherkenning-for-a-praktijkovereenkomst
+ * @spec openspec/specs/bpv/spec.md#requirement-a-school-may-still-demand-eherkenning-for-a-praktijkovereenkomst
  */
 
 declare(strict_types=1);
@@ -40,7 +40,7 @@ use Throwable;
 /**
  * The shared reads, writes and assurance checks of a trainer's portal write.
  *
- * @spec openspec/changes/an-invited-trainer-may-activate-a-placement/specs/bpv/spec.md#requirement-a-school-may-still-demand-eherkenning-for-a-praktijkovereenkomst
+ * @spec openspec/specs/bpv/spec.md#requirement-a-school-may-still-demand-eherkenning-for-a-praktijkovereenkomst
  */
 abstract class TrainerPortalWrite {
 
@@ -92,7 +92,7 @@ abstract class TrainerPortalWrite {
 	 *
 	 * @return string `basic` for anything unknown.
 	 *
-	 * @spec openspec/changes/an-invited-trainer-may-activate-a-placement/specs/bpv/spec.md#requirement-an-invited-trainer-may-sign-a-praktijkovereenkomst
+	 * @spec openspec/specs/bpv/spec.md#requirement-an-invited-trainer-may-sign-a-praktijkovereenkomst
 	 */
 	protected function assuranceOf(string $trust): string {
 		return (self::TRUST_TO_ASSURANCE[$trust] ?? 'basic');
@@ -107,7 +107,7 @@ abstract class TrainerPortalWrite {
 	 *
 	 * @return PortalOutcome|null Null when the session reaches the floor.
 	 *
-	 * @spec openspec/changes/an-invited-trainer-may-activate-a-placement/specs/bpv/spec.md#requirement-a-school-may-still-demand-eherkenning-for-a-praktijkovereenkomst
+	 * @spec openspec/specs/bpv/spec.md#requirement-a-school-may-still-demand-eherkenning-for-a-praktijkovereenkomst
 	 */
 	protected function belowFloor(string $assurance, string $floor): ?PortalOutcome {
 		if ((self::ASSURANCE_ORDER[$assurance] ?? 0) >= (self::ASSURANCE_ORDER[$floor] ?? 1)) {
@@ -128,7 +128,7 @@ abstract class TrainerPortalWrite {
 	 *
 	 * @throws \Throwable When OpenRegister refuses the write.
 	 *
-	 * @spec openspec/changes/an-invited-trainer-may-activate-a-placement/specs/bpv/spec.md#requirement-an-invited-trainer-may-sign-a-praktijkovereenkomst
+	 * @spec openspec/specs/bpv/spec.md#requirement-an-invited-trainer-may-sign-a-praktijkovereenkomst
 	 */
 	protected function store(string $schema, array $object): array {
 		$options = new ObjectSaveOptions(target: new ObjectFindTarget(register: self::REGISTER, schema: $schema));
@@ -146,7 +146,7 @@ abstract class TrainerPortalWrite {
 	 *
 	 * @throws \Throwable When OpenRegister cannot be read.
 	 *
-	 * @spec openspec/changes/an-invited-trainer-may-activate-a-placement/specs/bpv/spec.md#requirement-an-invited-trainer-may-sign-a-praktijkovereenkomst
+	 * @spec openspec/specs/bpv/spec.md#requirement-an-invited-trainer-may-sign-a-praktijkovereenkomst
 	 */
 	protected function rows(string $schema, array $config): array {
 		$config['filters'] = array_merge(($config['filters'] ?? []), ['register' => self::REGISTER, 'schema' => $schema]);
@@ -165,7 +165,7 @@ abstract class TrainerPortalWrite {
 	 *
 	 * @throws \Throwable When OpenRegister cannot be read.
 	 *
-	 * @spec openspec/changes/an-invited-trainer-may-activate-a-placement/specs/bpv/spec.md#requirement-an-invited-trainer-may-sign-a-praktijkovereenkomst
+	 * @spec openspec/specs/bpv/spec.md#requirement-an-invited-trainer-may-sign-a-praktijkovereenkomst
 	 */
 	protected function row(string $schema, string $id): ?array {
 		$matching = array_filter(
@@ -184,7 +184,7 @@ abstract class TrainerPortalWrite {
 	 *
 	 * @return PortalOutcome
 	 *
-	 * @spec openspec/changes/an-invited-trainer-may-activate-a-placement/specs/bpv/spec.md#requirement-an-invited-trainer-may-sign-a-praktijkovereenkomst
+	 * @spec openspec/specs/bpv/spec.md#requirement-an-invited-trainer-may-sign-a-praktijkovereenkomst
 	 */
 	protected function downstream(Throwable $exception): PortalOutcome {
 		$this->logger->error(

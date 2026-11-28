@@ -23,7 +23,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/an-invited-trainer-may-activate-a-placement/specs/bpv/spec.md#requirement-an-invited-trainer-may-sign-a-praktijkovereenkomst
+ * @spec openspec/specs/bpv/spec.md#requirement-an-invited-trainer-may-sign-a-praktijkovereenkomst
  */
 
 declare(strict_types=1);
@@ -46,7 +46,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Receives one POK signature from the trainer's portal form.
  *
- * @spec openspec/changes/an-invited-trainer-may-activate-a-placement/specs/bpv/spec.md#requirement-an-invited-trainer-may-sign-a-praktijkovereenkomst
+ * @spec openspec/specs/bpv/spec.md#requirement-an-invited-trainer-may-sign-a-praktijkovereenkomst
  */
 class PortalPokSignatureController extends Controller {
 
@@ -95,7 +95,7 @@ class PortalPokSignatureController extends Controller {
 	 *
 	 * @return JSONResponse 201 `{signatureId, assuranceLevel, signedAt}`, or 401 / 403 / 409 / 422 / 502.
 	 *
-	 * @spec openspec/changes/an-invited-trainer-may-activate-a-placement/specs/bpv/spec.md#requirement-an-invited-trainer-may-sign-a-praktijkovereenkomst
+	 * @spec openspec/specs/bpv/spec.md#requirement-an-invited-trainer-may-sign-a-praktijkovereenkomst
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]

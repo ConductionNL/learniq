@@ -16,7 +16,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/an-invited-trainer-may-activate-a-placement/specs/bpv/spec.md#requirement-an-invited-trainer-may-sign-a-praktijkovereenkomst
+ * @spec openspec/specs/bpv/spec.md#requirement-an-invited-trainer-may-sign-a-praktijkovereenkomst
  */
 
 declare(strict_types=1);
@@ -190,7 +190,7 @@ class PortalPokSigningTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/an-invited-trainer-may-activate-a-placement/specs/bpv/spec.md#requirement-a-school-may-still-demand-eherkenning-for-a-praktijkovereenkomst
+	 * @spec openspec/specs/bpv/spec.md#requirement-a-school-may-still-demand-eherkenning-for-a-praktijkovereenkomst
 	 */
 	public function testASchoolMayStillDemandEherkenning(): void {
 		$service = $this->service(floor: 'substantial');
@@ -212,7 +212,7 @@ class PortalPokSigningTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/an-invited-trainer-may-activate-a-placement/specs/bpv/spec.md#requirement-a-school-may-still-demand-eherkenning-for-a-praktijkovereenkomst
+	 * @spec openspec/specs/bpv/spec.md#requirement-a-school-may-still-demand-eherkenning-for-a-praktijkovereenkomst
 	 */
 	public function testTheDefaultAndAnUnknownFloorReadAsBasic(): void {
 		foreach (['basic', '', 'eHerkenning'] as $declared) {

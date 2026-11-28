@@ -345,3 +345,96 @@ The trainer's `createWerkprocesAssessment` action MUST declare `draftSchema` nam
 - **THEN** the unfinished assessment is not among them
 - **AND** the trainer finds it again when she opens the form
 - @e2e tests/e2e/mbo-trainer-flows.spec.ts
+
+### Requirement: An invited trainer may sign a praktijkovereenkomst
+
+The portal action `signPraktijkovereenkomst` MUST accept a session at `minTrust: low` and MUST post to learniq's own endpoint, because only a forwarded request carries the assertion that names the session's assurance. The endpoint MUST take the signer from the assertion's claim and MUST write `signerId`, `signerRole`, `signedAt`, `method` and `assuranceLevel` itself; a value sent for any of them MUST be replaced.
+
+#### Scenario: A trainer who signed in from her invitation signs
+- GIVEN Karin signed in without eHerkenning, so her session is `low`
+- WHEN she signs the praktijkovereenkomst of her own student
+- THEN the signature is stored with `assuranceLevel: basic` and her own praktijkopleider record as signer
+- @e2e tests/e2e/trainer-flows.spec.ts
+
+#### Scenario: The client cannot claim a stronger signature
+- GIVEN the same session sends `assuranceLevel: high` in the body
+- WHEN the signature is written
+- THEN the stored row says `basic`
+- @e2e exclude asserted on the real payload against the shipped schema fragment
+
+#### Scenario: Another student's agreement is refused
+- GIVEN a placement whose praktijkopleider is somebody else
+- WHEN Karin signs it
+- THEN the signature is refused and nothing is written
+- @e2e tests/e2e/trainer-flows.spec.ts
+
+### Requirement: A school may still demand eHerkenning for a praktijkovereenkomst
+
+`bpv_pok_min_assurance` MUST be read on every signature and MUST default to `basic`. A signature whose assurance is below the configured floor MUST be refused, and the refusal MUST name the level required.
+
+#### Scenario: A school that demands substantial
+- GIVEN `bpv_pok_min_assurance` is `substantial`
+- WHEN Karin signs from a session at `basic`
+- THEN the signature is refused, and the answer names `substantial` as what is required
+- @e2e tests/e2e/trainer-flows.spec.ts
+
+#### Scenario: The default school
+- GIVEN the setting was never written
+- WHEN Karin signs from a session at `basic`
+- THEN the signature is stored
+- @e2e exclude the default is asserted in the service's unit tests
+
+### Requirement: An invited trainer may submit a werkproces assessment
+
+The portal action `createWerkprocesAssessment` MUST accept a session at `minTrust: low`, and MUST post to learniq's own endpoint, because only a forwarded request carries the assertion that names the session's assurance. The endpoint MUST refuse a request whose assertion is missing, forged or of another audience, and MUST take the assessor from the assertion's claim, never from the body. It MUST refuse a placement that is not the trainer's own.
+
+#### Scenario: A trainer who signed in from her invitation assesses
+- GIVEN Karin signed in without eHerkenning, so her session is `low`
+- WHEN she submits an assessment for her own student
+- THEN it is stored, and the answer names the assurance it was stored with
+- @e2e exclude portal forward; covered by tests/Unit/Service/Portal/PortalWerkprocesAssessmentTest.php and tests/Unit/Controller/PortalWerkprocesControllerTest.php
+
+#### Scenario: A forged assertion writes nothing
+- GIVEN a request whose assertion was signed with another secret
+- WHEN it reaches the endpoint
+- THEN it is refused and nothing is read or written
+- @e2e exclude covered by PortalWerkprocesControllerTest::testAForgedAssertionIsRefused, which runs the real verifier
+
+#### Scenario: Another trainer's placement is refused
+- GIVEN a placement whose praktijkopleider is somebody else
+- WHEN Karin submits an assessment for it
+- THEN it is refused and nothing is written
+- @e2e exclude covered by PortalWerkprocesAssessmentTest::testOnlyHerOwnPlacementIsAccepted
+
+### Requirement: An assessment records who assessed and how sure the school is
+
+Every werkproces assessment written from the portal MUST carry `assessorId`, `assessorName`, `assessorCompany`, `assessorCompanyKvkNumber` and `assuranceLevel`. The server MUST copy the four identity values from the `Praktijkopleider` record the assertion's subject resolves to, and MUST write `assuranceLevel` from the session: `basic` for a `low` session, `substantial` for a `substantial` one, `high` for `high`. A value a client sends for any of them MUST be dropped. `assuranceLevel` MUST use the same vocabulary as `PokSignature.assuranceLevel`.
+
+#### Scenario: The row says who assessed, for which company
+- GIVEN Karin Smit of Installatiebedrijf Van Dam, KvK 12345678
+- WHEN she submits an assessment
+- THEN the stored row names her, her company and its KvK number
+- @e2e exclude covered by PortalWerkprocesAssessmentTest::testAnInvitedTrainerMayAssessAndTheRowSaysWho
+
+#### Scenario: A client cannot dress up its own evidence
+- GIVEN a submit that sends another assessor, another company and `assuranceLevel: high`
+- WHEN the server stores it
+- THEN the row names the assertion's trainer and the assurance her session reached
+- @e2e exclude covered by PortalWerkprocesAssessmentTest::testAClientCannotDressUpItsOwnEvidence
+
+#### Scenario: The stored row passes the shipped schema
+- GIVEN an assessment as the endpoint stores it
+- WHEN it is validated against the shipped `werkproces-assessment` fragment
+- THEN it is accepted, and the same row with an invented assurance is refused
+- @e2e exclude covered by PortalWerkprocesAssessmentTest::testTheStoredRowPassesTheRealSchema
+
+### Requirement: A school may still demand an eHerkenning sign-in
+
+`bpv_assessment_min_assurance` MUST set the lowest assurance a school accepts for a werkproces assessment, defaulting to `basic`. A submit below the floor MUST be refused before anything is written, and the answer MUST name the level required. An unknown value MUST read as `basic`, never as a stricter floor a school did not set.
+
+#### Scenario: A school that demands eHerkenning
+- GIVEN `bpv_assessment_min_assurance` is `substantial`
+- WHEN a trainer on a `low` session submits
+- THEN the submit is refused, says `substantial` is required, and writes nothing
+- AND the same trainer on an eHerkenning session succeeds
+- @e2e exclude covered by PortalWerkprocesAssessmentTest::testASchoolMayStillDemandEherkenning

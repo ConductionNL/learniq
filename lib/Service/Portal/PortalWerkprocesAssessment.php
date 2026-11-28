@@ -31,7 +31,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/an-invited-trainer-may-assess/specs/bpv/spec.md#requirement-an-invited-trainer-may-submit-a-werkproces-assessment
+ * @spec openspec/specs/bpv/spec.md#requirement-an-invited-trainer-may-submit-a-werkproces-assessment
  */
 
 declare(strict_types=1);
@@ -47,7 +47,7 @@ use Throwable;
 /**
  * Checks, stamps and stores one portal werkproces assessment.
  *
- * @spec openspec/changes/an-invited-trainer-may-assess/specs/bpv/spec.md#requirement-an-invited-trainer-may-submit-a-werkproces-assessment
+ * @spec openspec/specs/bpv/spec.md#requirement-an-invited-trainer-may-submit-a-werkproces-assessment
  */
 class PortalWerkprocesAssessment extends TrainerPortalWrite implements PortalWerkprocesAssessmentInterface {
 
@@ -99,8 +99,8 @@ class PortalWerkprocesAssessment extends TrainerPortalWrite implements PortalWer
 	 *
 	 * @return PortalOutcome
 	 *
-	 * @spec openspec/changes/an-invited-trainer-may-assess/specs/bpv/spec.md#requirement-an-invited-trainer-may-submit-a-werkproces-assessment
-	 * @spec openspec/changes/an-invited-trainer-may-assess/specs/bpv/spec.md#requirement-an-assessment-records-who-assessed-and-how-sure-the-school-is
+	 * @spec openspec/specs/bpv/spec.md#requirement-an-invited-trainer-may-submit-a-werkproces-assessment
+	 * @spec openspec/specs/bpv/spec.md#requirement-an-assessment-records-who-assessed-and-how-sure-the-school-is
 	 */
 	public function submit(string $trainerRef, string $trust, array $body): PortalOutcome {
 		$assurance = $this->assuranceOf(trust: $trust);
@@ -151,7 +151,7 @@ class PortalWerkprocesAssessment extends TrainerPortalWrite implements PortalWer
 	 *
 	 * @return PortalOutcome|null Null when the request may proceed.
 	 *
-	 * @spec openspec/changes/an-invited-trainer-may-assess/specs/bpv/spec.md#requirement-an-assessment-records-who-assessed-and-how-sure-the-school-is
+	 * @spec openspec/specs/bpv/spec.md#requirement-an-assessment-records-who-assessed-and-how-sure-the-school-is
 	 */
 	private function requestRefusal(string $assurance, array $request, PortalAnswers $answers): ?PortalOutcome {
 		$floor = $this->belowFloor(assurance: $assurance, floor: $this->floor());
@@ -178,7 +178,7 @@ class PortalWerkprocesAssessment extends TrainerPortalWrite implements PortalWer
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/an-invited-trainer-may-assess/specs/bpv/spec.md#requirement-an-assessment-records-who-assessed-and-how-sure-the-school-is
+	 * @spec openspec/specs/bpv/spec.md#requirement-an-assessment-records-who-assessed-and-how-sure-the-school-is
 	 */
 	private function stamped(string $trainerRef, array $trainer, string $assurance, array $body): array {
 		$object = [];

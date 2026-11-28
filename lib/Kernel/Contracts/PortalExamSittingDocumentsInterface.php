@@ -41,7 +41,7 @@ interface PortalExamSittingDocumentsInterface {
 	 *
 	 * @return PortalOutcome The outcome.
 	 *
-	 * @spec openspec/changes/practical-exam-assessment/specs/exam-board/spec.md#requirement-an-assessor-is-linked-to-an-exam-sitting-by-a-record
+	 * @spec openspec/specs/exam-board/spec.md#requirement-an-assessor-is-linked-to-an-exam-sitting-by-a-record
 	 */
 	public function sitting(string $assessorRef, string $sittingId): PortalOutcome;
 }//end interface

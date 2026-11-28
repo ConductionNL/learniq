@@ -16,7 +16,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/practical-exam-assessment/specs/exam-board/spec.md#requirement-a-practical-exam-result-needs-both-assessors
+ * @spec openspec/specs/exam-board/spec.md#requirement-a-practical-exam-result-needs-both-assessors
  */
 
 declare(strict_types=1);

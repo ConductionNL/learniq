@@ -38,7 +38,7 @@ interface PracticalExamBoardResultsInterface {
 	 *
 	 * @return array<int, array<string, mixed>> One row per co-signed assessment.
 	 *
-	 * @spec openspec/changes/practical-exam-assessment/specs/exam-board/spec.md#requirement-a-practical-exam-result-needs-both-assessors
+	 * @spec openspec/specs/exam-board/spec.md#requirement-a-practical-exam-result-needs-both-assessors
 	 */
 	public function forSitting(string $sittingId): array;
 }//end interface
