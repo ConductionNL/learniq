@@ -59,7 +59,7 @@ import random
 import sys
 from zoneinfo import ZoneInfo
 
-from example_set import Builder, Script, SetIdentity, document, main, stamp_group_labels
+from example_set import Builder, Script, SetIdentity, document, file_of, main, stamp_group_labels
 
 AMS = ZoneInfo("Europe/Amsterdam")
 SET = "mbo"
@@ -633,6 +633,31 @@ STEPS = (
 )
 
 
+# The student whose papers carry their PDF (school-documents-on-the-portal T6): Milan de Groot, the student portal's story.
+FILED_LEARNER = "mbo-student-251"
+
+
+def example_files(buckets: dict[str, list[dict]]) -> list[dict]:
+    """The files the load attaches (school-documents-on-the-portal T6): the PDF of each of Milan's placement
+    agreements, so his Documenten page lists it with its signing state. Draws no random number."""
+    profile = next(p for p in buckets["learner-profile"] if p.get("ncUserId") == FILED_LEARNER)
+    placements = {p["uuid"]: p for p in buckets.get("bpv-placement", []) if p.get("learnerRef") == profile["uuid"]}
+    school = buckets["school"][0]["name"]
+    files = []
+    for agreement in buckets.get("praktijkovereenkomst", []):
+        placement = placements.get(agreement.get("bpvPlacementId"))
+        if placement is None:
+            continue
+        company = placement.get("trainingCompanyName", "")
+        files.append(file_of(agreement, f"Praktijkovereenkomst {company}.pdf",
+                             f"Praktijkovereenkomst: {profile['givenName']} {profile['familyName']}", [
+                                 school, "", f"Opleiding: {placement.get('qualificationName', '')}",
+                                 f"Leerbedrijf: {company}", f"Periode: {agreement['periodFrom']} tot en met {agreement['periodTo']}",
+                                 "", agreement.get("terms", ""),
+                             ]))
+    return files
+
+
 def build() -> dict:
     return SchoolYear().build()
 
@@ -649,7 +674,10 @@ class SchoolYear:
     def build(self) -> dict:
         for step in STEPS:
             getattr(self, step)()
-        return document(PROFILE, self.b)
+        data = document(PROFILE, self.b)
+        # The PDFs the load attaches to these rows (ExampleSetFiles); the import never reads this key.
+        data["x-example-files"] = example_files(self.b.buckets)
+        return data
 
     # --- college, locations, rooms ------------------------------------------
     def add_college(self) -> None:

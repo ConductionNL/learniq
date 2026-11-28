@@ -8346,5 +8346,95 @@
     }
   },
   "paths": {},
-  "components": {}
+  "components": {},
+  "x-example-files": [
+    {
+      "uuid": "ee02001b-0000-4000-8000-000000000120",
+      "schema": "report-card",
+      "fileName": "Periode 1, november 2025.pdf",
+      "title": "Periode 1, november 2025: Fenna de Jong",
+      "lines": [
+        "Zuiddrecht College",
+        "",
+        "Nederlands: 5,5",
+        "Engels: 6,1",
+        "Frans: 5,8",
+        "Duits: 6,5",
+        "Wiskunde: 5,1",
+        "Geschiedenis: 7,3",
+        "Aardrijkskunde: 6,1",
+        "Economie: 6,7",
+        "Biologie: 6,6",
+        "Natuurkunde: 6,1",
+        "Scheikunde: 5,8",
+        "Lichamelijke opvoeding: 6,7",
+        "Beeldende vorming: 7,2",
+        "",
+        "Een goede periode. Fenna bereidt de profielkeuze serieus voor, samen met de decaan."
+      ]
+    },
+    {
+      "uuid": "ee02001b-0000-4000-8000-000000000413",
+      "schema": "report-card",
+      "fileName": "Periode 2, maart 2026.pdf",
+      "title": "Periode 2, maart 2026: Fenna de Jong",
+      "lines": [
+        "Zuiddrecht College",
+        "",
+        "Nederlands: 6,4",
+        "Engels: 5,8",
+        "Frans: 5,8",
+        "Duits: 6,1",
+        "Wiskunde: 6,6",
+        "Geschiedenis: 7,0",
+        "Aardrijkskunde: 6,2",
+        "Economie: 5,7",
+        "Biologie: 6,8",
+        "Natuurkunde: 6,0",
+        "Scheikunde: 6,3",
+        "Lichamelijke opvoeding: 7,8",
+        "Beeldende vorming: 7,0",
+        "",
+        "Fenna heeft een duidelijk beeld van de profielkeuze. Let bij economie op de huiswerkplanning."
+      ]
+    },
+    {
+      "uuid": "ee02001b-0000-4000-8000-000000000707",
+      "schema": "report-card",
+      "fileName": "Periode 3, juli 2026.pdf",
+      "title": "Periode 3, juli 2026: Fenna de Jong",
+      "lines": [
+        "Zuiddrecht College",
+        "",
+        "Nederlands: 5,8",
+        "Engels: 6,7",
+        "Frans: 6,4",
+        "Duits: 5,8",
+        "Wiskunde: 5,3",
+        "Geschiedenis: 6,7",
+        "Aardrijkskunde: 6,4",
+        "Economie: 6,6",
+        "Biologie: 6,7",
+        "Natuurkunde: 5,8",
+        "Scheikunde: 6,7",
+        "Lichamelijke opvoeding: 7,2",
+        "Beeldende vorming: 6,5",
+        "",
+        "Fenna mag trotser zijn op de eigen inzet. Bij wiskunde helpt eerder beginnen met leren."
+      ]
+    },
+    {
+      "uuid": "ee020011-0000-4000-8000-000000000010",
+      "schema": "subject-choice",
+      "fileName": "Profielkeuze 2026-2027.pdf",
+      "title": "Profielkeuze 2026-2027: Fenna de Jong",
+      "lines": [
+        "Zuiddrecht College",
+        "",
+        "Opleiding: Havo",
+        "Gekozen vakken: Economie, Wiskunde A, Geschiedenis, Bedrijfseconomie, Aardrijkskunde",
+        "Akkoord van een ouder: ja"
+      ]
+    }
+  ]
 }
