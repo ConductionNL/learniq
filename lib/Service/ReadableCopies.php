@@ -334,7 +334,7 @@ class ReadableCopies implements ReadableCopiesInterface {
 	 *
 	 * @throws \Throwable When OpenRegister cannot be read.
 	 *
-	 * @spec openspec/changes/practical-exam-assessment/specs/exam-board/spec.md#requirement-an-assessor-is-linked-to-an-exam-sitting-by-a-record
+	 * @spec openspec/specs/exam-board/spec.md#requirement-an-assessor-is-linked-to-an-exam-sitting-by-a-record
 	 */
 	private function assignmentCopies(array $row): array {
 		$learner = $this->read(schema: 'learner-profile', id: $row['learnerRef'] ?? null);
@@ -368,7 +368,7 @@ class ReadableCopies implements ReadableCopiesInterface {
 	 *
 	 * @throws \Throwable When OpenRegister cannot be read.
 	 *
-	 * @spec openspec/changes/practical-exam-assessment/specs/exam-board/spec.md#requirement-an-assessor-is-linked-to-an-exam-sitting-by-a-record
+	 * @spec openspec/specs/exam-board/spec.md#requirement-an-assessor-is-linked-to-an-exam-sitting-by-a-record
 	 */
 	private function roomNames(mixed $roomIds): ?string {
 		if (is_array($roomIds) === false) {

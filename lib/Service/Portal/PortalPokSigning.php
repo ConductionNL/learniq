@@ -33,7 +33,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/an-invited-trainer-may-activate-a-placement/specs/bpv/spec.md#requirement-an-invited-trainer-may-sign-a-praktijkovereenkomst
+ * @spec openspec/specs/bpv/spec.md#requirement-an-invited-trainer-may-sign-a-praktijkovereenkomst
  */
 
 declare(strict_types=1);
@@ -50,7 +50,7 @@ use Throwable;
 /**
  * Checks, stamps and stores one portal POK signature.
  *
- * @spec openspec/changes/an-invited-trainer-may-activate-a-placement/specs/bpv/spec.md#requirement-an-invited-trainer-may-sign-a-praktijkovereenkomst
+ * @spec openspec/specs/bpv/spec.md#requirement-an-invited-trainer-may-sign-a-praktijkovereenkomst
  */
 class PortalPokSigning extends TrainerPortalWrite implements PortalPokSigningInterface {
 
@@ -103,8 +103,8 @@ class PortalPokSigning extends TrainerPortalWrite implements PortalPokSigningInt
 	 *
 	 * @return PortalOutcome
 	 *
-	 * @spec openspec/changes/an-invited-trainer-may-activate-a-placement/specs/bpv/spec.md#requirement-an-invited-trainer-may-sign-a-praktijkovereenkomst
-	 * @spec openspec/changes/an-invited-trainer-may-activate-a-placement/specs/bpv/spec.md#requirement-a-school-may-still-demand-eherkenning-for-a-praktijkovereenkomst
+	 * @spec openspec/specs/bpv/spec.md#requirement-an-invited-trainer-may-sign-a-praktijkovereenkomst
+	 * @spec openspec/specs/bpv/spec.md#requirement-a-school-may-still-demand-eherkenning-for-a-praktijkovereenkomst
 	 */
 	public function sign(string $trainerRef, string $trust, array $body): PortalOutcome {
 		$assurance = $this->assuranceOf(trust: $trust);
@@ -154,7 +154,7 @@ class PortalPokSigning extends TrainerPortalWrite implements PortalPokSigningInt
 	 *
 	 * @throws \Throwable When OpenRegister cannot be read.
 	 *
-	 * @spec openspec/changes/an-invited-trainer-may-activate-a-placement/specs/bpv/spec.md#requirement-an-invited-trainer-may-sign-a-praktijkovereenkomst
+	 * @spec openspec/specs/bpv/spec.md#requirement-an-invited-trainer-may-sign-a-praktijkovereenkomst
 	 */
 	private function signableAgreement(string $trainerRef, string $agreementId): array|PortalOutcome {
 		$agreement = $this->row(schema: self::AGREEMENT_SCHEMA, id: $agreementId);
@@ -191,7 +191,7 @@ class PortalPokSigning extends TrainerPortalWrite implements PortalPokSigningInt
 	 *
 	 * @throws \Throwable When OpenRegister cannot be read.
 	 *
-	 * @spec openspec/changes/an-invited-trainer-may-activate-a-placement/specs/bpv/spec.md#requirement-an-invited-trainer-may-sign-a-praktijkovereenkomst
+	 * @spec openspec/specs/bpv/spec.md#requirement-an-invited-trainer-may-sign-a-praktijkovereenkomst
 	 */
 	private function isHers(string $trainerRef, array $agreement): bool {
 		$placementId = $this->text(value: ($agreement['bpvPlacementId'] ?? null));
@@ -213,7 +213,7 @@ class PortalPokSigning extends TrainerPortalWrite implements PortalPokSigningInt
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/an-invited-trainer-may-activate-a-placement/specs/bpv/spec.md#requirement-an-invited-trainer-may-sign-a-praktijkovereenkomst
+	 * @spec openspec/specs/bpv/spec.md#requirement-an-invited-trainer-may-sign-a-praktijkovereenkomst
 	 */
 	private function signs(array $signature, array $agreement): bool {
 		return $this->text(value: ($signature['signerRole'] ?? null)) === self::SIGNER_ROLE
@@ -230,7 +230,7 @@ class PortalPokSigning extends TrainerPortalWrite implements PortalPokSigningInt
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/an-invited-trainer-may-activate-a-placement/specs/bpv/spec.md#requirement-an-invited-trainer-may-sign-a-praktijkovereenkomst
+	 * @spec openspec/specs/bpv/spec.md#requirement-an-invited-trainer-may-sign-a-praktijkovereenkomst
 	 */
 	private function signature(string $trainerRef, array $agreement): array {
 		return [

@@ -205,7 +205,7 @@ class AssessorSitePagesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/practical-exam-assessment/specs/exam-board/spec.md#requirement-an-assessor-is-linked-to-an-exam-sitting-by-a-record
+	 * @spec openspec/specs/exam-board/spec.md#requirement-an-assessor-is-linked-to-an-exam-sitting-by-a-record
 	 */
 	public function testHisDayListsTodaysExamsWithTimeCandidateExamAndRoom(): void {
 		$contribution = (new AssessorSitePages())->contribution();
@@ -255,7 +255,7 @@ class AssessorSitePagesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/practical-exam-assessment/tasks.md#T6
+	 * @spec openspec/changes/archive/2026-11-28-practical-exam-assessment/tasks.md#T6
 	 */
 	public function testEveryStepOfTheAssessmentIsKeptAsADraft(): void {
 		$actions = array_column(array: (new AssessorSitePages())->contribution()['actions'], column_key: null, index_key: 'id');

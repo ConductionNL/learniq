@@ -26,7 +26,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/practical-exam-assessment/specs/exam-board/spec.md#requirement-a-practical-exam-result-needs-both-assessors
+ * @spec openspec/specs/exam-board/spec.md#requirement-a-practical-exam-result-needs-both-assessors
  */
 
 declare(strict_types=1);
@@ -48,7 +48,7 @@ use Throwable;
 /**
  * Checks and stores an assessor's signature on a practical exam assessment.
  *
- * @spec openspec/changes/practical-exam-assessment/specs/exam-board/spec.md#requirement-a-practical-exam-result-needs-both-assessors
+ * @spec openspec/specs/exam-board/spec.md#requirement-a-practical-exam-result-needs-both-assessors
  */
 class PortalPracticalExamSigning implements PortalPracticalExamSigningInterface {
 
@@ -119,8 +119,8 @@ class PortalPracticalExamSigning implements PortalPracticalExamSigningInterface 
 	 *
 	 * @return PortalOutcome 201 with the signature; 403, 409, 422 or 502 otherwise.
 	 *
-	 * @spec openspec/changes/practical-exam-assessment/specs/exam-board/spec.md#requirement-a-practical-exam-result-needs-both-assessors
-	 * @spec openspec/changes/practical-exam-assessment/specs/exam-board/spec.md#requirement-an-assessor-is-linked-to-an-exam-sitting-by-a-record
+	 * @spec openspec/specs/exam-board/spec.md#requirement-a-practical-exam-result-needs-both-assessors
+	 * @spec openspec/specs/exam-board/spec.md#requirement-an-assessor-is-linked-to-an-exam-sitting-by-a-record
 	 */
 	public function sign(string $assessorRef, string $trust, string $assessmentId): PortalOutcome {
 		return $this->guarded(
@@ -151,8 +151,8 @@ class PortalPracticalExamSigning implements PortalPracticalExamSigningInterface 
 	 *
 	 * @return PortalOutcome 201 with the signature; 403, 409, 422 or 502 otherwise.
 	 *
-	 * @spec openspec/changes/practical-exam-assessment/tasks.md#t9
-	 * @spec openspec/changes/practical-exam-assessment/specs/exam-board/spec.md#requirement-a-practical-exam-result-needs-both-assessors
+	 * @spec openspec/changes/archive/2026-11-28-practical-exam-assessment/tasks.md#t9
+	 * @spec openspec/specs/exam-board/spec.md#requirement-a-practical-exam-result-needs-both-assessors
 	 */
 	#[Override]
 	public function signForCandidate(string $assessorRef, string $trust, string $sittingId, string $learnerRef): PortalOutcome {

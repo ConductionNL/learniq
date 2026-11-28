@@ -30,7 +30,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/practical-exam-assessment/specs/exam-board/spec.md#requirement-a-practical-exam-assessment-records-who-assessed-and-how-sure-the-school-is
+ * @spec openspec/specs/exam-board/spec.md#requirement-a-practical-exam-assessment-records-who-assessed-and-how-sure-the-school-is
  */
 
 declare(strict_types=1);
@@ -50,7 +50,7 @@ use Throwable;
 /**
  * Checks, stamps and stores an assessor's practical exam assessment.
  *
- * @spec openspec/changes/practical-exam-assessment/specs/exam-board/spec.md#requirement-a-practical-exam-assessment-records-who-assessed-and-how-sure-the-school-is
+ * @spec openspec/specs/exam-board/spec.md#requirement-a-practical-exam-assessment-records-who-assessed-and-how-sure-the-school-is
  */
 class PortalPracticalExamAssessment implements PortalPracticalExamAssessmentInterface {
 
@@ -131,8 +131,8 @@ class PortalPracticalExamAssessment implements PortalPracticalExamAssessmentInte
 	 *
 	 * @return PortalOutcome 201 on a new record, 200 on a draft carried on; 403, 409, 422 or 502 otherwise.
 	 *
-	 * @spec openspec/changes/practical-exam-assessment/specs/exam-board/spec.md#requirement-a-practical-exam-assessment-records-who-assessed-and-how-sure-the-school-is
-	 * @spec openspec/changes/practical-exam-assessment/specs/exam-board/spec.md#requirement-an-assessor-is-linked-to-an-exam-sitting-by-a-record
+	 * @spec openspec/specs/exam-board/spec.md#requirement-a-practical-exam-assessment-records-who-assessed-and-how-sure-the-school-is
+	 * @spec openspec/specs/exam-board/spec.md#requirement-an-assessor-is-linked-to-an-exam-sitting-by-a-record
 	 */
 	public function submit(string $assessorRef, string $trust, array $body): PortalOutcome {
 		$assurance = (self::TRUST_TO_ASSURANCE[$trust] ?? 'basic');
@@ -278,7 +278,7 @@ class PortalPracticalExamAssessment implements PortalPracticalExamAssessmentInte
 	 *
 	 * @return PortalOutcome 200 `{draft}` (null when there is none), or 403, 422 or 502.
 	 *
-	 * @spec openspec/changes/practical-exam-assessment/specs/exam-board/spec.md#requirement-a-practical-exam-assessment-records-who-assessed-and-how-sure-the-school-is
+	 * @spec openspec/specs/exam-board/spec.md#requirement-a-practical-exam-assessment-records-who-assessed-and-how-sure-the-school-is
 	 */
 	public function draft(string $assessorRef, string $sittingId, string $learnerRef): PortalOutcome {
 		$pair = ['sittingId' => $sittingId, 'learnerRef' => $learnerRef];
@@ -355,7 +355,7 @@ class PortalPracticalExamAssessment implements PortalPracticalExamAssessmentInte
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @spec openspec/changes/practical-exam-assessment/specs/exam-board/spec.md#requirement-an-assessor-is-linked-to-an-exam-sitting-by-a-record
+	 * @spec openspec/specs/exam-board/spec.md#requirement-an-assessor-is-linked-to-an-exam-sitting-by-a-record
 	 */
 	private function assignmentOf(string $assessorRef, array $pair): ?array {
 		$wanted = [
@@ -435,7 +435,7 @@ class PortalPracticalExamAssessment implements PortalPracticalExamAssessmentInte
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/practical-exam-assessment/specs/exam-board/spec.md#requirement-a-practical-exam-assessment-records-who-assessed-and-how-sure-the-school-is
+	 * @spec openspec/specs/exam-board/spec.md#requirement-a-practical-exam-assessment-records-who-assessed-and-how-sure-the-school-is
 	 */
 	private function stamped(array $assessor, array $stamp): array {
 		$object = [];

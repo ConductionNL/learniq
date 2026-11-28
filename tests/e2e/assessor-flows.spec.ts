@@ -41,13 +41,13 @@
  * @spec openspec/specs/portal-contribution/spec.md#requirement-an-external-assessor-lands-on-what-is-shared-with-him-and-until-when
  * @spec openspec/specs/portal-contribution/spec.md#requirement-new-a-share-names-its-candidate-and-portfolio
  * @spec openspec/specs/eportfolio/spec.md#requirement-bpv-praktijkopleider-and-external-assessor-sharing-reuse-the-adr-046-portal-audience-mechanism
- * @spec openspec/changes/practical-exam-assessment/specs/exam-board/spec.md#requirement-an-assessor-is-linked-to-an-exam-sitting-by-a-record
- * @spec openspec/changes/practical-exam-assessment/specs/exam-board/spec.md#requirement-a-practical-exam-assessment-records-who-assessed-and-how-sure-the-school-is
+ * @spec openspec/specs/exam-board/spec.md#requirement-an-assessor-is-linked-to-an-exam-sitting-by-a-record
+ * @spec openspec/specs/exam-board/spec.md#requirement-a-practical-exam-assessment-records-who-assessed-and-how-sure-the-school-is
  *
  * Covers:
- *   @e2e openspec/changes/practical-exam-assessment/specs/exam-board/spec.md#scenario-his-day-lists-only-his-own-candidates
- *   @e2e openspec/changes/practical-exam-assessment/specs/exam-board/spec.md#scenario-a-sitting-he-is-not-assigned-to-grants-nothing
- *   @e2e openspec/changes/practical-exam-assessment/specs/exam-board/spec.md#scenario-an-invited-assessor-fills-the-form
+ *   @e2e openspec/specs/exam-board/spec.md#scenario-his-day-lists-only-his-own-candidates
+ *   @e2e openspec/specs/exam-board/spec.md#scenario-a-sitting-he-is-not-assigned-to-grants-nothing
+ *   @e2e openspec/specs/exam-board/spec.md#scenario-an-invited-assessor-fills-the-form
  */
 
 import type { APIRequestContext } from '@playwright/test'

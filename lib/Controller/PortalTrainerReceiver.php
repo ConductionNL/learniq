@@ -22,7 +22,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/an-invited-trainer-may-activate-a-placement/specs/bpv/spec.md#requirement-an-invited-trainer-may-sign-a-praktijkovereenkomst
+ * @spec openspec/specs/bpv/spec.md#requirement-an-invited-trainer-may-sign-a-praktijkovereenkomst
  */
 
 declare(strict_types=1);
@@ -40,7 +40,7 @@ use Throwable;
  * `$verifier` (PortalAssertionVerifierInterface) and `$logger`, and declares
  * `AUDIENCE`.
  *
- * @spec openspec/changes/an-invited-trainer-may-activate-a-placement/specs/bpv/spec.md#requirement-an-invited-trainer-may-sign-a-praktijkovereenkomst
+ * @spec openspec/specs/bpv/spec.md#requirement-an-invited-trainer-may-sign-a-praktijkovereenkomst
  */
 trait PortalTrainerReceiver {
 
@@ -52,7 +52,7 @@ trait PortalTrainerReceiver {
 	 *
 	 * @return JSONResponse The step's outcome, or 401 / 403 / 502.
 	 *
-	 * @spec openspec/changes/an-invited-trainer-may-activate-a-placement/specs/bpv/spec.md#requirement-an-invited-trainer-may-sign-a-praktijkovereenkomst
+	 * @spec openspec/specs/bpv/spec.md#requirement-an-invited-trainer-may-sign-a-praktijkovereenkomst
 	 */
 	private function receiveFromTrainer(array $fields, callable $step): JSONResponse {
 		// The trainer is the subject portaliq resolved, never a value the form
