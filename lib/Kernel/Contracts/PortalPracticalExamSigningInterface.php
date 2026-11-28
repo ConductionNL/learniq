@@ -42,7 +42,7 @@ interface PortalPracticalExamSigningInterface {
 	 *
 	 * @return PortalOutcome The outcome.
 	 *
-	 * @spec openspec/changes/practical-exam-assessment/specs/exam-board/spec.md#requirement-a-practical-exam-result-needs-both-assessors
+	 * @spec openspec/specs/exam-board/spec.md#requirement-a-practical-exam-result-needs-both-assessors
 	 */
 	public function sign(string $assessorRef, string $trust, string $assessmentId): PortalOutcome;
 
@@ -56,7 +56,7 @@ interface PortalPracticalExamSigningInterface {
 	 *
 	 * @return PortalOutcome The outcome.
 	 *
-	 * @spec openspec/changes/practical-exam-assessment/tasks.md#t9
+	 * @spec openspec/changes/archive/2026-11-28-practical-exam-assessment/tasks.md#t9
 	 */
 	public function signForCandidate(string $assessorRef, string $trust, string $sittingId, string $learnerRef): PortalOutcome;
 }//end interface

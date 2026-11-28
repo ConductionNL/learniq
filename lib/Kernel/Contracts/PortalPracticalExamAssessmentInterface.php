@@ -41,7 +41,7 @@ interface PortalPracticalExamAssessmentInterface {
 	 *
 	 * @return PortalOutcome
 	 *
-	 * @spec openspec/changes/practical-exam-assessment/specs/exam-board/spec.md#requirement-a-practical-exam-assessment-records-who-assessed-and-how-sure-the-school-is
+	 * @spec openspec/specs/exam-board/spec.md#requirement-a-practical-exam-assessment-records-who-assessed-and-how-sure-the-school-is
 	 */
 	public function submit(string $assessorRef, string $trust, array $body): PortalOutcome;
 
@@ -54,7 +54,7 @@ interface PortalPracticalExamAssessmentInterface {
 	 *
 	 * @return PortalOutcome
 	 *
-	 * @spec openspec/changes/practical-exam-assessment/specs/exam-board/spec.md#requirement-a-practical-exam-assessment-records-who-assessed-and-how-sure-the-school-is
+	 * @spec openspec/specs/exam-board/spec.md#requirement-a-practical-exam-assessment-records-who-assessed-and-how-sure-the-school-is
 	 */
 	public function draft(string $assessorRef, string $sittingId, string $learnerRef): PortalOutcome;
 }//end interface

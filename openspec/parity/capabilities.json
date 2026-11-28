@@ -7358,8 +7358,10 @@
         "evidence": "lib/Settings/learniq_register.json components.schemas.PokSignature, append-only; src/manifest.d/work-placement.json SignPokModal",
         "owner": "ConductionNL/learniq",
         "change": "2026-07-13-bpv-praktijkovereenkomst",
-        "requirement": "openspec/specs/bpv :: Three-party POK signing reuses the Signature pattern via PokSignature",
-        "plan": "openspec/changes/an-invited-trainer-may-activate-a-placement"
+        "requirement": [
+          "openspec/specs/bpv :: Three-party POK signing reuses the Signature pattern via PokSignature",
+          "openspec/specs/bpv :: An invited trainer may sign a praktijkovereenkomst"
+        ]
       },
       "provider": "self",
       "providerHow": "read: the logic is in this repository, at the path in built.evidence",
@@ -7398,10 +7400,7 @@
           "openspec/specs/bpv :: WerkprocesAssessment aligns to the kwalificatiedossier and emits a GradeEntry",
           "openspec/specs/bpv :: Praktijkopleider portal actions never trust client-supplied identity"
         ],
-        "plan": [
-          "openspec/changes/site-workplace-trainer-portal-design",
-          "openspec/changes/an-invited-trainer-may-assess"
-        ]
+        "plan": "openspec/changes/site-workplace-trainer-portal-design"
       },
       "provider": "self",
       "providerHow": "read: the logic is in this repository, at the path in built.evidence",
@@ -9980,17 +9979,17 @@
       "name": "Let two assigned assessors score a practical exam and sign the result together.",
       "origin": "change",
       "built": {
-        "state": "specified",
-        "evidence": "Not built yet: openspec/changes/practical-exam-assessment carries the work.",
+        "state": "built",
+        "evidence": "lib/Settings/learniq_register.json components.schemas ExamAssessorAssignment and PracticalExamAssessment; the assessor portal (lib/Portal/AssessorSitePages.php) over lib/Service/Portal/PortalPracticalExamAssessment.php and PortalPracticalExamSigning.php; the exam board's results (lib/Service/Exam/PracticalExamBoardResults.php, GET /api/practical-exam-results) list a result only on both assessors' signatures. Tests: PortalPracticalExamAssessmentTest, PortalPracticalExamSigningTest, PracticalExamBoardResultsTest, AssessorSitePagesTest. Built through openspec/changes/archive/2026-11-28-practical-exam-assessment; tests/e2e/assessor-flows.spec.ts 7/7 live on 28 Nov 2026.",
         "owner": "ConductionNL/learniq",
-        "change": "practical-exam-assessment",
-        "requirement": "openspec/changes/practical-exam-assessment/specs/exam-board :: A practical exam result needs both assessors",
-        "plan": "openspec/changes/practical-exam-assessment"
+        "change": "2026-11-28-practical-exam-assessment",
+        "requirement": "openspec/specs/exam-board :: A practical exam result needs both assessors",
+        "reachedOn": "assessor portal > Your exams > the candidate's assessment form"
       },
       "provider": "self",
       "providerHow": "read: the logic is in this repository, at the path in built.evidence",
       "feature": "practical-exam-assessment",
-      "learniq": "no",
+      "learniq": "yes",
       "moodle": "unknown",
       "moodle-workplace": "unknown",
       "ilias": "unknown",

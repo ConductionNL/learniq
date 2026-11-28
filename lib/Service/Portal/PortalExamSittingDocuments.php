@@ -25,7 +25,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/practical-exam-assessment/specs/exam-board/spec.md#requirement-an-assessor-is-linked-to-an-exam-sitting-by-a-record
+ * @spec openspec/specs/exam-board/spec.md#requirement-an-assessor-is-linked-to-an-exam-sitting-by-a-record
  */
 
 declare(strict_types=1);
@@ -41,7 +41,7 @@ use Throwable;
 /**
  * Reads an assigned sitting and its documents for the portal.
  *
- * @spec openspec/changes/practical-exam-assessment/specs/exam-board/spec.md#requirement-an-assessor-is-linked-to-an-exam-sitting-by-a-record
+ * @spec openspec/specs/exam-board/spec.md#requirement-an-assessor-is-linked-to-an-exam-sitting-by-a-record
  */
 class PortalExamSittingDocuments implements PortalExamSittingDocumentsInterface {
 
@@ -91,7 +91,7 @@ class PortalExamSittingDocuments implements PortalExamSittingDocumentsInterface 
 	 *
 	 * @return PortalOutcome 200 with the sitting and its documents; 403, 422 or 502 otherwise.
 	 *
-	 * @spec openspec/changes/practical-exam-assessment/specs/exam-board/spec.md#requirement-an-assessor-is-linked-to-an-exam-sitting-by-a-record
+	 * @spec openspec/specs/exam-board/spec.md#requirement-an-assessor-is-linked-to-an-exam-sitting-by-a-record
 	 */
 	public function sitting(string $assessorRef, string $sittingId): PortalOutcome {
 		if ($assessorRef === '' || $sittingId === '') {
