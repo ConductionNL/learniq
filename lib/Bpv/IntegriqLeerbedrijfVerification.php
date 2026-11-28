@@ -31,7 +31,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/workplace-leerbedrijf-check-through-integriq/specs/bpv/spec.md#requirement-a-missing-integration-fails-closed
+ * @spec openspec/changes/archive/2026-11-28-workplace-leerbedrijf-check-through-integriq/specs/bpv/spec.md#requirement-a-missing-integration-fails-closed
  */
 
 declare(strict_types=1);
@@ -49,7 +49,7 @@ use OCP\EventDispatcher\IEventDispatcher;
 /**
  * Looks a training company up in integriq's SBB source.
  *
- * @spec openspec/changes/workplace-leerbedrijf-check-through-integriq/specs/bpv/spec.md#requirement-leerbedrijf-verification-is-a-pluggable-provider
+ * @spec openspec/changes/archive/2026-11-28-workplace-leerbedrijf-check-through-integriq/specs/bpv/spec.md#requirement-leerbedrijf-verification-is-a-pluggable-provider
  */
 class IntegriqLeerbedrijfVerification implements ProvidesLeerbedrijfVerification {
 
@@ -93,7 +93,7 @@ class IntegriqLeerbedrijfVerification implements ProvidesLeerbedrijfVerification
 	 *
 	 * @return array{status: string, erkenningNumber: ?string, expiresAt: ?string, raw: array, reason: ?string}
 	 *
-	 * @spec openspec/changes/workplace-leerbedrijf-check-through-integriq/specs/bpv/spec.md#requirement-the-check-stores-sbbs-answer-on-the-placement
+	 * @spec openspec/changes/archive/2026-11-28-workplace-leerbedrijf-check-through-integriq/specs/bpv/spec.md#requirement-the-check-stores-sbbs-answer-on-the-placement
 	 */
 	public function verify(string $kvkOrErkenningNumber): array {
 		if ($this->appManager->isEnabledForUser(self::INTEGRIQ_APP) === false || class_exists($this->eventClass()) === false) {
@@ -120,7 +120,7 @@ class IntegriqLeerbedrijfVerification implements ProvidesLeerbedrijfVerification
 	 *
 	 * @return array{status: string, erkenningNumber: ?string, expiresAt: ?string, raw: array, reason: ?string}
 	 *
-	 * @spec openspec/changes/workplace-leerbedrijf-check-through-integriq/specs/bpv/spec.md#requirement-a-missing-integration-fails-closed
+	 * @spec openspec/changes/archive/2026-11-28-workplace-leerbedrijf-check-through-integriq/specs/bpv/spec.md#requirement-a-missing-integration-fails-closed
 	 */
 	private function answerOf(Event $event): array {
 		$getter  = new EventGetter();
@@ -167,7 +167,7 @@ class IntegriqLeerbedrijfVerification implements ProvidesLeerbedrijfVerification
 	 *
 	 * @return array{status: string, erkenningNumber: ?string, expiresAt: ?string, raw: array, reason: ?string}
 	 *
-	 * @spec openspec/changes/workplace-leerbedrijf-check-through-integriq/specs/bpv/spec.md#requirement-the-check-stores-sbbs-answer-on-the-placement
+	 * @spec openspec/changes/archive/2026-11-28-workplace-leerbedrijf-check-through-integriq/specs/bpv/spec.md#requirement-the-check-stores-sbbs-answer-on-the-placement
 	 */
 	public static function mapped(array $answer, string $today): array {
 		if (($answer['found'] ?? false) !== true) {

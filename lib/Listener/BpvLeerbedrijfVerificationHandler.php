@@ -42,7 +42,7 @@
  * @link https://conduction.nl
  *
  * @spec openspec/specs/bpv/spec.md#requirement-leerbedrijf-verification-is-a-pluggable-provider
- * @spec openspec/changes/workplace-leerbedrijf-check-through-integriq/specs/bpv/spec.md#requirement-leerbedrijf-verification-is-a-pluggable-provider
+ * @spec openspec/changes/archive/2026-11-28-workplace-leerbedrijf-check-through-integriq/specs/bpv/spec.md#requirement-leerbedrijf-verification-is-a-pluggable-provider
  */
 
 declare(strict_types=1);
@@ -234,7 +234,7 @@ class BpvLeerbedrijfVerificationHandler implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/workplace-leerbedrijf-check-through-integriq/specs/bpv/spec.md#requirement-the-check-stores-sbbs-answer-on-the-placement
+	 * @spec openspec/changes/archive/2026-11-28-workplace-leerbedrijf-check-through-integriq/specs/bpv/spec.md#requirement-the-check-stores-sbbs-answer-on-the-placement
 	 */
 	private function recordVerification(array $placement, array $result): void {
 		$updatedVerification = array_merge(
@@ -270,7 +270,7 @@ class BpvLeerbedrijfVerificationHandler implements IEventListener {
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @spec openspec/changes/workplace-leerbedrijf-check-through-integriq/specs/bpv/spec.md#requirement-the-check-stores-sbbs-answer-on-the-placement
+	 * @spec openspec/changes/archive/2026-11-28-workplace-leerbedrijf-check-through-integriq/specs/bpv/spec.md#requirement-the-check-stores-sbbs-answer-on-the-placement
 	 */
 	private static function rawOrNull(mixed $raw): ?array {
 		if (is_array($raw) === false || $raw === []) {
@@ -289,7 +289,7 @@ class BpvLeerbedrijfVerificationHandler implements IEventListener {
 	 *
 	 * @return bool False when either date is missing.
 	 *
-	 * @spec openspec/changes/workplace-leerbedrijf-check-through-integriq/specs/bpv/spec.md#requirement-a-recognition-that-ends-during-the-placement-is-flagged
+	 * @spec openspec/changes/archive/2026-11-28-workplace-leerbedrijf-check-through-integriq/specs/bpv/spec.md#requirement-a-recognition-that-ends-during-the-placement-is-flagged
 	 */
 	public static function endsBeforePlacement(mixed $expiresAt, mixed $periodTo): bool {
 		if (is_string($expiresAt) === false || is_string($periodTo) === false || strlen($expiresAt) < 10 || strlen($periodTo) < 10) {
@@ -308,7 +308,7 @@ class BpvLeerbedrijfVerificationHandler implements IEventListener {
 	 *
 	 * @return string The number, or '' when the placement names none.
 	 *
-	 * @spec openspec/changes/workplace-leerbedrijf-check-through-integriq/specs/bpv/spec.md#requirement-the-check-stores-sbbs-answer-on-the-placement
+	 * @spec openspec/changes/archive/2026-11-28-workplace-leerbedrijf-check-through-integriq/specs/bpv/spec.md#requirement-the-check-stores-sbbs-answer-on-the-placement
 	 */
 	private static function numberToCheck(array $placement, array $verification): string {
 		$kvkNumber = trim((string)($placement['trainingCompanyKvkNumber'] ?? ''));
@@ -332,7 +332,7 @@ class BpvLeerbedrijfVerificationHandler implements IEventListener {
 	 *
 	 * @return ProvidesLeerbedrijfVerification|null The resolved adapter, or null.
 	 *
-	 * @spec openspec/changes/workplace-leerbedrijf-check-through-integriq/specs/bpv/spec.md#requirement-leerbedrijf-verification-is-a-pluggable-provider
+	 * @spec openspec/changes/archive/2026-11-28-workplace-leerbedrijf-check-through-integriq/specs/bpv/spec.md#requirement-leerbedrijf-verification-is-a-pluggable-provider
 	 */
 	private function resolveProvider(mixed $providerClass): ?ProvidesLeerbedrijfVerification {
 		if ($providerClass === null || $providerClass === '' || $providerClass === self::DEFAULT_PROVIDER) {

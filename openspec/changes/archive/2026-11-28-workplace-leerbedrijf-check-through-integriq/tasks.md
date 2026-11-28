@@ -26,5 +26,7 @@
 
 ## 4. Close out
 
-- [ ] 4.1 Live check against integriq's SBB source in mock mode: verified, rejected, pending.
-- [ ] 4.2 Set row `wpl-check-the-company-is-approved` to built and archive this change.
+- [x] 4.1 Live check against integriq's SBB source in mock mode: verified, rejected, pending.
+  - Done 28 Nov 2026 on a sandbox instance (NC 34, MariaDB, OpenRegister main, learniq development, integriq with its new `sbb` source and `TrainingCompanyLookupRequestedEvent`, integriq change `sources-sbb-training-company-lookup`): `checkLeerbedrijf` through `POST /api/objects/{id}/transition` stores `verified` for KVK 00000013 (erkenningsnummer 00000053, until 2028-12-31), `rejected` for 00000020, `expired` for 00000017 (ended 2026-06-30, `endsBeforePlacement` true) and, with the source switched off, `pending` with "integriq has no SBB source configured" (refusal `source-disabled`). `confirm` answers 200 for the verified placement and 422 "can only be confirmed once the training company is verified" for the other three.
+- [x] 4.2 Set row `wpl-check-the-company-is-approved` to built and archive this change.
+  - `openspec/parity/capabilities.json`: built, learniq `yes`; spec synced into `openspec/specs/bpv/spec.md`.
