@@ -142,14 +142,14 @@ class SeedProfileServiceTest extends TestCase {
 			sources: new ExampleSetSources(
 				appManager: $this->appManager,
 				demoData: $demo,
-				loadedSets: ($loaded ?? $this->createMock(LoadedExampleSets::class))
+				loadedSets: ($loaded ?? $this->createMock(LoadedExampleSets::class)),
+				files: ($files ?? $this->createMock(originalClassName: ExampleSetFiles::class))
 			),
 			preparation: new ExampleSetPreparation(
 				sharedCodes: $this->passThroughFilter(),
 				dates: ($dates ?? $this->passThroughDates()),
 				organisation: ($organisation ?? $this->quietOrganisation()),
-				examplePortals: ($portals ?? $this->createMock(ExamplePortalProvisioner::class)),
-				files: ($files ?? $this->createMock(ExampleSetFiles::class))
+				examplePortals: ($portals ?? $this->createMock(ExamplePortalProvisioner::class))
 			),
 			container: ($container ?? $this->createMock(ContainerInterface::class)),
 			logger: ($logger ?? $this->createMock(LoggerInterface::class))
@@ -442,14 +442,14 @@ class SeedProfileServiceTest extends TestCase {
 			sources: new ExampleSetSources(
 				appManager: $noOr,
 				demoData: $this->createMock(DemoDataService::class),
-				loadedSets: $this->createMock(LoadedExampleSets::class)
+				loadedSets: $this->createMock(LoadedExampleSets::class),
+				files: $this->createMock(originalClassName: \OCA\Learniq\Service\ExampleSetFiles::class)
 			),
 			preparation: new ExampleSetPreparation(
 				sharedCodes: $this->passThroughFilter(),
 				dates: $this->passThroughDates(),
 				organisation: $this->quietOrganisation(),
-				examplePortals: $this->createMock(ExamplePortalProvisioner::class),
-				files: $this->createMock(\OCA\Learniq\Service\ExampleSetFiles::class)
+				examplePortals: $this->createMock(ExamplePortalProvisioner::class)
 			),
 			container: $this->createMock(ContainerInterface::class),
 			logger: $this->createMock(LoggerInterface::class)

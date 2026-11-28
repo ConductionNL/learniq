@@ -54,12 +54,12 @@ final class ExamplePdf {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-an-example-sets-papers-carry-a-readable-file
 	 */
-	public static function fromLines(string $title, array $lines): string {
+	public function fromLines(string $title, array $lines): string {
 		$objects = [
 			'<< /Type /Catalog /Pages 2 0 R >>',
 			'<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
 			'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 5 0 R /F2 6 0 R >> >> /Contents 4 0 R >>',
-			self::stream(content: self::content(title: $title, lines: $lines)),
+			$this->stream(content: $this->content(title: $title, lines: $lines)),
 			'<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>',
 			'<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>',
 		];
@@ -88,10 +88,10 @@ final class ExamplePdf {
 	 *
 	 * @return string
 	 */
-	private static function content(string $title, array $lines): string {
-		$text = 'BT /F2 16 Tf 56 780 Td 20 TL (' . self::escape(text: $title) . ') Tj /F1 11 Tf 15 TL T*';
-		foreach (array_slice(self::wrapped(lines: $lines), 0, self::MAX_LINES) as $line) {
-			$text .= ' T* (' . self::escape(text: $line) . ') Tj';
+	private function content(string $title, array $lines): string {
+		$text = 'BT /F2 16 Tf 56 780 Td 20 TL (' . $this->escape(text: $title) . ') Tj /F1 11 Tf 15 TL T*';
+		foreach (array_slice($this->wrapped(lines: $lines), 0, self::MAX_LINES) as $line) {
+			$text .= ' T* (' . $this->escape(text: $line) . ') Tj';
 		}
 
 		return $text . ' ET';
@@ -104,7 +104,7 @@ final class ExamplePdf {
 	 *
 	 * @return array<int, string>
 	 */
-	private static function wrapped(array $lines): array {
+	private function wrapped(array $lines): array {
 		$out = [];
 		foreach ($lines as $line) {
 			$line = trim((string)$line);
@@ -126,7 +126,7 @@ final class ExamplePdf {
 	 *
 	 * @return string
 	 */
-	private static function stream(string $content): string {
+	private function stream(string $content): string {
 		return '<< /Length ' . strlen($content) . " >>\nstream\n" . $content . "\nendstream";
 	}//end stream()
 
@@ -137,7 +137,7 @@ final class ExamplePdf {
 	 *
 	 * @return string
 	 */
-	private static function escape(string $text): string {
+	private function escape(string $text): string {
 		$ansi = mb_convert_encoding($text, 'Windows-1252', 'UTF-8');
 		return str_replace(['\\', '(', ')', "\r", "\n"], ['\\\\', '\\(', '\\)', ' ', ' '], $ansi);
 	}//end escape()

@@ -23,6 +23,7 @@ declare(strict_types=1);
 
 namespace OCA\Learniq\Service;
 
+use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Service\File\FileUpload;
 use OCA\OpenRegister\Service\FileService;
@@ -75,38 +76,6 @@ class ExampleSetFiles {
 	}//end __construct()
 
 	/**
-	 * The descriptor without its file list, as the import reads it.
-	 *
-	 * @param array<string, mixed> $data The descriptor.
-	 *
-	 * @return array<string, mixed>
-	 *
-	 * @spec openspec/specs/example-sets/spec.md#requirement-an-example-sets-papers-carry-a-readable-file
-	 */
-	public static function withoutFiles(array $data): array {
-		unset($data[self::KEY]);
-		return $data;
-	}//end withoutFiles()
-
-	/**
-	 * The file declarations of a descriptor; none when it lists none.
-	 *
-	 * @param array<string, mixed> $data The descriptor.
-	 *
-	 * @return array<int, array<string, mixed>>
-	 *
-	 * @spec openspec/specs/example-sets/spec.md#requirement-an-example-sets-papers-carry-a-readable-file
-	 */
-	public static function declaredIn(array $data): array {
-		$declared = ($data[self::KEY] ?? []);
-		if (is_array($declared) === false) {
-			return [];
-		}
-
-		return array_values(array_filter($declared, 'is_array'));
-	}//end declaredIn()
-
-	/**
 	 * Attach every declared file that its row does not hold yet.
 	 *
 	 * @param array<int, array<string, mixed>> $declarations The set's file declarations.
@@ -139,17 +108,8 @@ class ExampleSetFiles {
 			return 'missing';
 		}
 
-		try {
-			$row = $this->objects->find(
-				id: $uuid,
-				options: new ObjectFindOptions(register: (string)($declaration['register'] ?? self::REGISTER), schema: $schema, render: false, audit: false),
-				_rbac: false,
-				_multitenancy: false
-			);
-		} catch (Throwable) {
-			return 'missing';
-		}
-
+		$register = (string)($declaration['register'] ?? self::REGISTER);
+		$row      = $this->rowOf(uuid: $uuid, options: new ObjectFindOptions(register: $register, schema: $schema, render: false, audit: false));
 		if ($row === null) {
 			return 'missing';
 		}
@@ -164,7 +124,7 @@ class ExampleSetFiles {
 				objectEntity: $row,
 				upload: new FileUpload(
 					fileName: $fileName,
-					content: ExamplePdf::fromLines(title: (string)($declaration['title'] ?? pathinfo($fileName, PATHINFO_FILENAME)), lines: $lines),
+					content: (new ExamplePdf())->fromLines(title: (string)($declaration['title'] ?? pathinfo($fileName, PATHINFO_FILENAME)), lines: $lines),
 					share: false,
 					tags: [self::TAG]
 				)
@@ -179,6 +139,22 @@ class ExampleSetFiles {
 
 		return 'added';
 	}//end attachOne()
+
+	/**
+	 * The loaded row, or null when the import left it out.
+	 *
+	 * @param string            $uuid    The row's uuid.
+	 * @param ObjectFindOptions $options Its register and schema.
+	 *
+	 * @return ObjectEntity|null
+	 */
+	private function rowOf(string $uuid, ObjectFindOptions $options): ?ObjectEntity {
+		try {
+			return $this->objects->find(id: $uuid, options: $options, _rbac: false, _multitenancy: false);
+		} catch (Throwable) {
+			return null;
+		}
+	}//end rowOf()
 
 	/**
 	 * Whether the row already holds a file of this name.

@@ -66,9 +66,9 @@ final class ExampleSetFilesTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->objects     = $this->createMock(ObjectService::class);
-		$this->fileService = $this->createMock(FileService::class);
-		$this->logger      = $this->createMock(LoggerInterface::class);
+		$this->objects     = $this->createMock(originalClassName: ObjectService::class);
+		$this->fileService = $this->createMock(originalClassName: FileService::class);
+		$this->logger      = $this->createMock(originalClassName: LoggerInterface::class);
 	}//end setUp()
 
 	/**
@@ -103,7 +103,7 @@ final class ExampleSetFilesTest extends TestCase {
 	 * @return File
 	 */
 	private function node(string $name): File {
-		$file = $this->createMock(File::class);
+		$file = $this->createMock(originalClassName: File::class);
 		$file->method('getName')->willReturn($name);
 		return $file;
 	}//end node()
@@ -118,10 +118,10 @@ final class ExampleSetFilesTest extends TestCase {
 	public function testARowWithoutTheFileGetsThePdf(): void {
 		$row = new ObjectEntity();
 		$this->objects->method('find')->willReturn($row);
-		$this->fileService->method('getFiles')->with('ee010013-0000-4000-8000-000000000147')->willReturn([$this->node('Ander bestand.pdf')]);
+		$this->fileService->method('getFiles')->with('ee010013-0000-4000-8000-000000000147')->willReturn([$this->node(name: 'Ander bestand.pdf')]);
 		$this->fileService->expects(self::once())->method('saveFile')->with(
 			$row,
-			self::callback(static function (FileUpload $upload): bool {
+			self::callback(callback: static function (FileUpload $upload): bool {
 				return $upload->fileName === 'Rapport 1, februari 2026.pdf'
 					&& str_starts_with((string)$upload->content, '%PDF-')
 					&& str_contains((string)$upload->content, '(Rekenen: 7,9) Tj')
@@ -130,7 +130,10 @@ final class ExampleSetFilesTest extends TestCase {
 			})
 		);
 
-		self::assertSame(['added' => 1, 'kept' => 0, 'missing' => 0, 'failed' => 0], $this->files()->attach(declarations: [$this->report()]));
+		self::assertSame(
+			expected: ['added' => 1, 'kept' => 0, 'missing' => 0, 'failed' => 0],
+			actual: $this->files()->attach(declarations: [$this->report()])
+		);
 	}//end testARowWithoutTheFileGetsThePdf()
 
 	/**
@@ -142,10 +145,13 @@ final class ExampleSetFilesTest extends TestCase {
 	 */
 	public function testASecondLoadKeepsTheFile(): void {
 		$this->objects->method('find')->willReturn(new ObjectEntity());
-		$this->fileService->method('getFiles')->willReturn([$this->node('Rapport 1, februari 2026.pdf')]);
+		$this->fileService->method('getFiles')->willReturn([$this->node(name: 'Rapport 1, februari 2026.pdf')]);
 		$this->fileService->expects(self::never())->method('saveFile');
 
-		self::assertSame(['added' => 0, 'kept' => 1, 'missing' => 0, 'failed' => 0], $this->files()->attach(declarations: [$this->report()]));
+		self::assertSame(
+			expected: ['added' => 0, 'kept' => 1, 'missing' => 0, 'failed' => 0],
+			actual: $this->files()->attach(declarations: [$this->report()])
+		);
 	}//end testASecondLoadKeepsTheFile()
 
 	/**
@@ -154,15 +160,15 @@ final class ExampleSetFilesTest extends TestCase {
 	 * @return void
 	 */
 	public function testARowThatIsNotThereIsMissing(): void {
-		$this->objects->method('find')->willReturnOnConsecutiveCalls(null, self::throwException(new RuntimeException('gone')));
+		$this->objects->method('find')->willReturnOnConsecutiveCalls(null, self::throwException(exception: new RuntimeException('gone')));
 		$this->fileService->expects(self::never())->method('saveFile');
 
 		$incomplete = $this->report();
 		unset($incomplete['fileName']);
 
 		self::assertSame(
-			['added' => 0, 'kept' => 0, 'missing' => 3, 'failed' => 0],
-			$this->files()->attach(declarations: [$this->report(), $this->report(), $incomplete])
+			expected: ['added' => 0, 'kept' => 0, 'missing' => 3, 'failed' => 0],
+			actual: $this->files()->attach(declarations: [$this->report(), $this->report(), $incomplete])
 		);
 	}//end testARowThatIsNotThereIsMissing()
 
@@ -174,27 +180,17 @@ final class ExampleSetFilesTest extends TestCase {
 	public function testAFailedFileIsLoggedAndTheRestGoOn(): void {
 		$this->objects->method('find')->willReturn(new ObjectEntity());
 		$this->fileService->method('getFiles')->willReturn([]);
-		$this->fileService->expects(self::exactly(2))->method('saveFile')->willReturnOnConsecutiveCalls(
-			self::throwException(new RuntimeException('not permitted')),
-			$this->node('Schoolgids 2026-2027.pdf')
+		$this->fileService->expects(self::exactly(count: 2))->method('saveFile')->willReturnOnConsecutiveCalls(
+			self::throwException(exception: new RuntimeException('not permitted')),
+			$this->node(name: 'Schoolgids 2026-2027.pdf')
 		);
 		$this->logger->expects(self::once())->method('warning');
 
 		$guide = ['uuid' => 'ee01002e-0000-4000-8000-000000000001', 'schema' => 'school-document', 'fileName' => 'Schoolgids 2026-2027.pdf', 'lines' => []];
 
-		self::assertSame(['added' => 1, 'kept' => 0, 'missing' => 0, 'failed' => 1], $this->files()->attach(declarations: [$this->report(), $guide]));
+		self::assertSame(
+			expected: ['added' => 1, 'kept' => 0, 'missing' => 0, 'failed' => 1],
+			actual: $this->files()->attach(declarations: [$this->report(), $guide])
+		);
 	}//end testAFailedFileIsLoggedAndTheRestGoOn()
-
-	/**
-	 * The declarations are read from the descriptor's own key, and the import's copy is without it.
-	 *
-	 * @return void
-	 */
-	public function testTheDeclarationsLiveUnderTheirOwnKey(): void {
-		$data = ['x-openregister' => ['type' => 'profile'], ExampleSetFiles::KEY => [$this->report(), 'not a declaration']];
-
-		self::assertSame([$this->report()], ExampleSetFiles::declaredIn(data: $data));
-		self::assertSame([], ExampleSetFiles::declaredIn(data: ['x-openregister' => []]));
-		self::assertSame(['x-openregister' => ['type' => 'profile']], ExampleSetFiles::withoutFiles(data: $data));
-	}//end testTheDeclarationsLiveUnderTheirOwnKey()
 }//end class
