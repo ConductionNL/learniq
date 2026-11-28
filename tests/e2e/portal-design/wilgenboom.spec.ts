@@ -8,7 +8,7 @@
  * when `PORTAL_DESIGN_DIGID_ISSUER` is set (the organisation's DigiD issuer
  * on the instance), and skip with that reason otherwise.
  *
- * @spec openspec/changes/example-portal-declares-its-site/specs/example-sets/spec.md
+ * @spec openspec/changes/archive/2026-11-28-example-portal-declares-its-site/specs/example-sets/spec.md
  * @spec openspec/specs/portal-contribution/spec.md#requirement-the-overview-follows-the-designed-board
  * @spec openspec/changes/portal-board-checks-run-on-a-real-instance/specs/example-sets/spec.md#requirement-the-board-checks-run-against-any-instance-that-loaded-the-sets
  * @spec openspec/specs/portal-contribution/spec.md#requirement-the-guardian-reads-that-the-school-saw-her-report

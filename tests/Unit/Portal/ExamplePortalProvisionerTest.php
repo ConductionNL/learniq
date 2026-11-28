@@ -16,7 +16,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/example-portal-declares-its-site/specs/example-sets/spec.md
+ * @spec openspec/changes/archive/2026-11-28-example-portal-declares-its-site/specs/example-sets/spec.md
  */
 
 declare(strict_types=1);
@@ -172,7 +172,7 @@ class ExamplePortalProvisionerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/example-portal-declares-its-site/specs/example-sets/spec.md#requirement-each-example-set-declares-its-portal-site-in-one-file
+	 * @spec openspec/changes/archive/2026-11-28-example-portal-declares-its-site/specs/example-sets/spec.md#requirement-each-example-set-declares-its-portal-site-in-one-file
 	 */
 	public function testEveryDesignedSchoolDeclaresItsSite(): void {
 		$expected = [
@@ -224,7 +224,7 @@ class ExamplePortalProvisionerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/example-portal-declares-its-site/specs/example-sets/spec.md#scenario-a-second-load-writes-nothing
+	 * @spec openspec/changes/archive/2026-11-28-example-portal-declares-its-site/specs/example-sets/spec.md#scenario-a-second-load-writes-nothing
 	 */
 	public function testAFreshLoadWritesTheSiteAndASecondLoadWritesNothing(): void {
 		$provisioner = $this->provisioner();
@@ -270,7 +270,7 @@ class ExamplePortalProvisionerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/example-portal-declares-its-site/specs/example-sets/spec.md#requirement-a-portal-gets-its-designed-theme-and-falls-back-when-thematiq-lacks-it
+	 * @spec openspec/changes/archive/2026-11-28-example-portal-declares-its-site/specs/example-sets/spec.md#requirement-a-portal-gets-its-designed-theme-and-falls-back-when-thematiq-lacks-it
 	 */
 	public function testThePortalGetsTheDesignedThemeWhenThematiqShipsIt(): void {
 		$this->thematiqWith(setId: 'wilgenboom');
@@ -287,7 +287,7 @@ class ExamplePortalProvisionerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/example-portal-declares-its-site/specs/example-sets/spec.md#requirement-a-portal-gets-its-designed-theme-and-falls-back-when-thematiq-lacks-it
+	 * @spec openspec/changes/archive/2026-11-28-example-portal-declares-its-site/specs/example-sets/spec.md#requirement-a-portal-gets-its-designed-theme-and-falls-back-when-thematiq-lacks-it
 	 */
 	public function testANamedSetWithoutItsTokenFileGivesTheFallback(): void {
 		$this->thematiqWith(setId: 'wilgenboom');
@@ -301,7 +301,7 @@ class ExamplePortalProvisionerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/example-portal-declares-its-site/specs/example-sets/spec.md#scenario-an-existing-portal-keeps-what-was-chosen
+	 * @spec openspec/changes/archive/2026-11-28-example-portal-declares-its-site/specs/example-sets/spec.md#scenario-an-existing-portal-keeps-what-was-chosen
 	 */
 	public function testAnExistingPortalKeepsItsChoicesAndGetsWhatIsEmpty(): void {
 		$this->store['portal'] = [[
@@ -336,7 +336,7 @@ class ExamplePortalProvisionerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/example-portal-declares-its-site/specs/example-sets/spec.md#scenario-an-edited-page-is-never-written-over
+	 * @spec openspec/changes/archive/2026-11-28-example-portal-declares-its-site/specs/example-sets/spec.md#scenario-an-edited-page-is-never-written-over
 	 */
 	public function testAnEditedPageOrMenuIsKept(): void {
 		$this->store['portal'] = [['slug' => 'wilgenboom', 'title' => 'Mijn Wilgenboom', 'status' => 'published', '@self' => ['id' => 'portal-wb']]];
@@ -361,7 +361,7 @@ class ExamplePortalProvisionerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/example-portal-declares-its-site/specs/example-sets/spec.md#scenario-an-older-sets-portal-under-the-slug-is-left-alone
+	 * @spec openspec/changes/archive/2026-11-28-example-portal-declares-its-site/specs/example-sets/spec.md#scenario-an-older-sets-portal-under-the-slug-is-left-alone
 	 */
 	public function testAnOlderSetsPortalUnderTheSlugIsLeftAlone(): void {
 		$this->store['portal'] = [['slug' => 'esdoornveen', 'title' => 'Ouderportaal Esdoornveen', 'theme' => 'example-voortgezet', 'status' => 'published', '@self' => ['id' => 'old-vo']]];
