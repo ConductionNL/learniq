@@ -41,7 +41,7 @@
  * never undone.
  *
  * @spec openspec/specs/example-sets/spec.md
- * @spec openspec/changes/example-portal-declares-its-site/specs/example-sets/spec.md
+ * @spec openspec/changes/archive/2026-11-28-example-portal-declares-its-site/specs/example-sets/spec.md
  */
 
 declare(strict_types=1);
@@ -145,7 +145,7 @@ class ExamplePortalProvisioner implements ExamplePortalProvisionerInterface {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/example-portal-declares-its-site/specs/example-sets/spec.md#requirement-loading-a-set-writes-its-declared-site-once
+	 * @spec openspec/changes/archive/2026-11-28-example-portal-declares-its-site/specs/example-sets/spec.md#requirement-loading-a-set-writes-its-declared-site-once
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-load-moves-every-date-to-the-week-it-runs-in
 	 */
 	public function provision(string $profileId, int $days=0, ?int $previous=null): array {
@@ -189,7 +189,7 @@ class ExamplePortalProvisioner implements ExamplePortalProvisionerInterface {
 	 *
 	 * @return array{theme: string, fallback: bool}
 	 *
-	 * @spec openspec/changes/example-portal-declares-its-site/specs/example-sets/spec.md#requirement-loading-a-set-writes-its-declared-site-once
+	 * @spec openspec/changes/archive/2026-11-28-example-portal-declares-its-site/specs/example-sets/spec.md#requirement-loading-a-set-writes-its-declared-site-once
 	 */
 	private function themeFor(array $declaration): array {
 		$portal = $declaration['portal'];
@@ -216,7 +216,7 @@ class ExamplePortalProvisioner implements ExamplePortalProvisionerInterface {
 	 *
 	 * @return array<string, mixed>|null What apply() answered, or null when it failed.
 	 *
-	 * @spec openspec/changes/example-portal-declares-its-site/specs/example-sets/spec.md#requirement-loading-a-set-writes-its-declared-site-once
+	 * @spec openspec/changes/archive/2026-11-28-example-portal-declares-its-site/specs/example-sets/spec.md#requirement-loading-a-set-writes-its-declared-site-once
 	 */
 	private function applyOrReport(array $declaration, array $context): ?array {
 		try {
@@ -238,7 +238,7 @@ class ExamplePortalProvisioner implements ExamplePortalProvisionerInterface {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/example-portal-declares-its-site/specs/example-sets/spec.md#requirement-loading-a-set-writes-its-declared-site-once
+	 * @spec openspec/changes/archive/2026-11-28-example-portal-declares-its-site/specs/example-sets/spec.md#requirement-loading-a-set-writes-its-declared-site-once
 	 * @spec openspec/changes/example-set-declares-its-events/specs/example-sets/spec.md#requirement-a-set-may-declare-events-and-a-news-item-may-name-one
 	 */
 	public function describe(array $result): string {
@@ -287,7 +287,7 @@ class ExamplePortalProvisioner implements ExamplePortalProvisionerInterface {
 	 *
 	 * @return array{created: int, named: int, kept: int, failed: int}
 	 *
-	 * @spec openspec/changes/example-portal-declares-its-site/specs/example-sets/spec.md#requirement-the-staff-a-portal-names-have-accounts-with-those-names
+	 * @spec openspec/changes/archive/2026-11-28-example-portal-declares-its-site/specs/example-sets/spec.md#requirement-the-staff-a-portal-names-have-accounts-with-those-names
 	 */
 	public function provisionAccounts(string $profileId): array {
 		$declaration = $this->declarations->forSet(setId: $profileId);
@@ -372,7 +372,7 @@ class ExamplePortalProvisioner implements ExamplePortalProvisionerInterface {
 	 *
 	 * @return boolean
 	 *
-	 * @spec openspec/changes/example-portal-declares-its-site/specs/example-sets/spec.md#requirement-loading-a-set-writes-its-declared-site-once
+	 * @spec openspec/changes/archive/2026-11-28-example-portal-declares-its-site/specs/example-sets/spec.md#requirement-loading-a-set-writes-its-declared-site-once
 	 */
 	private function isLegacy(?array $existing, array $declaration): bool {
 		if ($existing === null || in_array((string)($existing['title'] ?? ''), (array)($declaration['legacyTitles'] ?? []), true) === false) {
@@ -397,7 +397,7 @@ class ExamplePortalProvisioner implements ExamplePortalProvisionerInterface {
 	 *
 	 * @return array{status: string, missing: array<int, string>, refs: array<int, string>}
 	 *
-	 * @spec openspec/changes/example-portal-declares-its-site/specs/example-sets/spec.md#requirement-loading-a-set-writes-its-declared-site-once
+	 * @spec openspec/changes/archive/2026-11-28-example-portal-declares-its-site/specs/example-sets/spec.md#requirement-loading-a-set-writes-its-declared-site-once
 	 */
 	private function refreshExisting(array $existing, array $context): array {
 		$portal  = $context['portal'];
@@ -443,7 +443,7 @@ class ExamplePortalProvisioner implements ExamplePortalProvisionerInterface {
 	 *
 	 * @return array<int, string>
 	 *
-	 * @spec openspec/changes/example-portal-declares-its-site/specs/example-sets/spec.md#requirement-the-website-of-an-example-portal-is-public
+	 * @spec openspec/changes/archive/2026-11-28-example-portal-declares-its-site/specs/example-sets/spec.md#requirement-the-website-of-an-example-portal-is-public
 	 */
 	private function missingModes(array $existing, array $portal): array {
 		$stored  = (array)($existing['authentication']['modes'] ?? []);
