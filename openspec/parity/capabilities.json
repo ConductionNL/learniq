@@ -7546,10 +7546,7 @@
         "evidence": "lib/Settings/learniq_register.json components.schemas.ExternalAssessor and .PortfolioShare",
         "owner": "ConductionNL/learniq",
         "change": "2026-07-16-eportfolio",
-        "requirement": "openspec/specs/eportfolio :: BPV praktijkopleider and external-assessor sharing reuse the ADR-046 portal audience mechanism",
-        "plan": [
-          "openspec/changes/invite-a-trainer-and-an-assessor"
-        ]
+        "requirement": "openspec/specs/eportfolio :: BPV praktijkopleider and external-assessor sharing reuse the ADR-046 portal audience mechanism"
       },
       "provider": "self",
       "providerHow": "read: the logic is in this repository, at the path in built.evidence",

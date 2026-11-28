@@ -20,7 +20,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/invite-a-trainer-and-an-assessor/specs/portal-identity/spec.md#requirement-a-school-invites-a-trainer-or-an-assessor-it-already-created
+ * @spec openspec/specs/portal-identity/spec.md#requirement-a-school-invites-a-trainer-or-an-assessor-it-already-created
  */
 
 declare(strict_types=1);
@@ -37,7 +37,7 @@ use Symfony\Component\Console\Output\OutputInterface;
  * reports the outcome. A subclass declares the command, the role and the
  * argument that carries the person's uuid.
  *
- * @spec openspec/changes/invite-a-trainer-and-an-assessor/specs/portal-identity/spec.md#requirement-a-school-invites-a-trainer-or-an-assessor-it-already-created
+ * @spec openspec/specs/portal-identity/spec.md#requirement-a-school-invites-a-trainer-or-an-assessor-it-already-created
  */
 abstract class AbstractBpvPortalInviteCommand extends Command {
 
@@ -58,6 +58,8 @@ abstract class AbstractBpvPortalInviteCommand extends Command {
 	 * The portal role the person is invited as.
 	 *
 	 * @return string
+	 *
+	 * @spec openspec/specs/portal-identity/spec.md#requirement-a-school-invites-a-trainer-or-an-assessor-it-already-created
 	 */
 	abstract protected function role(): string;
 
@@ -65,6 +67,8 @@ abstract class AbstractBpvPortalInviteCommand extends Command {
 	 * The argument that carries the uuid of the person the school created.
 	 *
 	 * @return string
+	 *
+	 * @spec openspec/specs/portal-identity/spec.md#requirement-a-school-invites-a-trainer-or-an-assessor-it-already-created
 	 */
 	abstract protected function personArgument(): string;
 
@@ -76,7 +80,7 @@ abstract class AbstractBpvPortalInviteCommand extends Command {
 	 *
 	 * @return int
 	 *
-	 * @spec openspec/changes/invite-a-trainer-and-an-assessor/specs/portal-identity/spec.md#requirement-a-school-invites-a-trainer-or-an-assessor-it-already-created
+	 * @spec openspec/specs/portal-identity/spec.md#requirement-a-school-invites-a-trainer-or-an-assessor-it-already-created
 	 */
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		$result = $this->invitations->invite(

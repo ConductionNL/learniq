@@ -725,7 +725,7 @@ class VocationalCollegeExampleSetTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/invite-a-trainer-and-an-assessor/specs/example-sets/spec.md#requirement-the-vocational-set-seeds-an-assessor-with-work-to-read
+	 * @spec openspec/specs/example-sets/spec.md#requirement-the-vocational-set-seeds-an-assessor-with-work-to-read
 	 */
 	public function testTheSetSeedsAnAssessorWithPortfoliosToRead(): void {
 		$assessors = self::of('external-assessor');
