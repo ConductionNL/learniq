@@ -21,7 +21,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/invite-a-trainer-and-an-assessor/specs/portal-identity/spec.md#requirement-a-school-invites-a-trainer-or-an-assessor-it-already-created
+ * @spec openspec/specs/portal-identity/spec.md#requirement-a-school-invites-a-trainer-or-an-assessor-it-already-created
  */
 
 declare(strict_types=1);
@@ -33,7 +33,7 @@ use Symfony\Component\Console\Input\InputArgument;
 /**
  * Invites one person to their portal and writes the claim it is scoped by.
  *
- * @spec openspec/changes/invite-a-trainer-and-an-assessor/specs/portal-identity/spec.md#requirement-a-school-invites-a-trainer-or-an-assessor-it-already-created
+ * @spec openspec/specs/portal-identity/spec.md#requirement-a-school-invites-a-trainer-or-an-assessor-it-already-created
  */
 class PortalInviteAssessorCommand extends AbstractBpvPortalInviteCommand {
 
@@ -42,7 +42,7 @@ class PortalInviteAssessorCommand extends AbstractBpvPortalInviteCommand {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/invite-a-trainer-and-an-assessor/specs/portal-identity/spec.md#requirement-a-school-invites-a-trainer-or-an-assessor-it-already-created
+	 * @spec openspec/specs/portal-identity/spec.md#requirement-a-school-invites-a-trainer-or-an-assessor-it-already-created
 	 */
 	protected function configure(): void {
 		$this->setName(name: 'learniq:portal:invite-assessor')
