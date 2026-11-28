@@ -28,7 +28,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/invite-a-trainer-and-an-assessor/specs/portal-identity/spec.md#requirement-a-school-invites-a-trainer-or-an-assessor-it-already-created
+ * @spec openspec/specs/portal-identity/spec.md#requirement-a-school-invites-a-trainer-or-an-assessor-it-already-created
  */
 
 declare(strict_types=1);
@@ -45,7 +45,7 @@ use Throwable;
 /**
  * Provisions a trainer's or an assessor's portal account and writes its claim.
  *
- * @spec openspec/changes/invite-a-trainer-and-an-assessor/specs/portal-identity/spec.md#requirement-a-school-invites-a-trainer-or-an-assessor-it-already-created
+ * @spec openspec/specs/portal-identity/spec.md#requirement-a-school-invites-a-trainer-or-an-assessor-it-already-created
  */
 class BpvPortalInvitation implements BpvPortalInvitationInterface {
 
@@ -112,7 +112,7 @@ class BpvPortalInvitation implements BpvPortalInvitationInterface {
 	 *
 	 * @return array<int, string>
 	 *
-	 * @spec openspec/changes/invite-a-trainer-and-an-assessor/specs/portal-identity/spec.md#requirement-a-school-invites-a-trainer-or-an-assessor-it-already-created
+	 * @spec openspec/specs/portal-identity/spec.md#requirement-a-school-invites-a-trainer-or-an-assessor-it-already-created
 	 */
 	public static function roles(): array {
 		return array_keys(self::ROLES);
@@ -128,7 +128,7 @@ class BpvPortalInvitation implements BpvPortalInvitationInterface {
 	 *
 	 * @return array{status: string, reason?: string, subjectRef?: string}
 	 *
-	 * @spec openspec/changes/invite-a-trainer-and-an-assessor/specs/portal-identity/spec.md#requirement-a-school-invites-a-trainer-or-an-assessor-it-already-created
+	 * @spec openspec/specs/portal-identity/spec.md#requirement-a-school-invites-a-trainer-or-an-assessor-it-already-created
 	 */
 	public function invite(string $role, string $personRef, string $organisation, string $email = ''): array {
 		$definition = (self::ROLES[$role] ?? null);

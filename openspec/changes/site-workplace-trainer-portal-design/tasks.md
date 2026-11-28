@@ -29,8 +29,9 @@ Built in waves. A key is declared only once portaliq development keeps it; porta
   - Built: `TrainerSitePages::SCHOOL_TERMS` holds one line each for BPV, werkproces, kwalificatiedossier and praktijkovereenkomst, shown as the `help` of the first field of her forms that names the term (the week to approve, the work process code, the kwalificatiedossier code, the placement agreement); Dutch in the "u" form through `PortalLabelTranslator`. PHPUnit `TrainerSchoolTermsTest`. A collection or cta block carries no help text on portaliq, so the overview's own headings are not explained.
 - [x] **T8**: a praktijkopleider can be given a portal account (`occ learniq:portal:invite-trainer`); the mbo set already seeds 36 trainers and 151 placements (`invite-a-trainer-and-an-assessor`)
   - PHPUnit `BpvPortalInvitationTest`; `python3 scripts/example-sets/mbo.py --check`
-- [ ] **T9**: e2e: the trainer opens a student, saves an assessment halfway and finishes it later
+- [x] **T9**: e2e: the trainer opens a student, saves an assessment halfway and finishes it later
   - `tests/e2e/mbo-trainer-flows.spec.ts`
+  - Live 28 Nov 2026 (sandbox NC 34.0.6 + PostgreSQL 16, OpenRegister main dc43417a, portaliq development 704aaf8, thematiq development, learniq development bda4a55; po, mbo and training sets loaded, esdoornveen portal with organisation `default-organisation`), twice each: 3/3 (a. her student from "Mijn studenten", b. saved halfway with no assessment in learniq, c. finished later and listed as sent).
 
 ## Follow-ups (not in this change)
 

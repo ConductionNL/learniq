@@ -897,6 +897,22 @@ Every example portal declaration MUST list `public` first among its sign-in mode
 - **THEN** the modes stay as they are and the answer says the portal does not offer `public`
 - @e2e exclude covered by PHPUnit `ExamplePortalProvisionerTest::testAnExistingPortalKeepsItsChoicesAndGetsWhatIsEmpty`
 
+### Requirement: The vocational set seeds an assessor with work to read
+
+The vocational college set MUST seed one active `ExternalAssessor`, and at least two `PortfolioShare` rows granted to that assessor, each `active` and each naming a `Portfolio` of the same set. Every share MUST carry the readable copies the server stamps on a live save: the portfolio's own title and the learner's name. The portfolios MUST belong to students who are on a placement in the set, so the assessor reads about people the rest of the set knows.
+
+#### Scenario: The assessor has candidates
+- GIVEN the vocational set is loaded
+- WHEN the assessor's portal reads the shares granted to him
+- THEN he sees two candidates, each with the portfolio title and the date his access runs to
+- @e2e exclude covered by tests/Unit/Settings/VocationalCollegeExampleSetTest.php
+
+#### Scenario: The seeded rows pass the schemas that validate them
+- GIVEN the seeded assessor, portfolios, entries and shares
+- WHEN each is validated against its shipped fragment
+- THEN each is accepted, and a share without its portfolio is refused
+- @e2e exclude covered by VocationalCollegeExampleSetTest::testTheNewRowsPassTheRealSchemas
+
 ### Requirement: An example set's papers carry a readable file
 
 An example set MAY list files for the rows it loads under its descriptor key `x-example-files`: per file the row's `uuid` and `schema`, a `fileName`, and the `title` and `lines` of the page. After the import, loading the set MUST attach to each listed row that exists a one-page PDF of that title and those lines under that name, tagged `example-set`, and MUST NOT hand the list to OpenRegister's import. A row that already holds a file of that name MUST keep it, so a second load adds no file. A row the import left out MUST be counted as waiting, and a file that cannot be kept MUST be logged and counted while the set stays loaded. `occ learniq:example-set:load` MUST report the files added and kept. The po set MUST carry De Wilgenboom's "Schoolgids 2026-2027" and "Jaarkalender 2026-2027" as `school-document` records published for guardians, each with its PDF, a draft newsletter without one, and a PDF on each of Vera's and Sami Hulstkamp's report cards in `published-to-parents`.

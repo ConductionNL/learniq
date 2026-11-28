@@ -47,7 +47,7 @@ interface BpvPortalInvitationInterface {
 	 *
 	 * @return array{status: string, reason?: string, subjectRef?: string}
 	 *
-	 * @spec openspec/changes/invite-a-trainer-and-an-assessor/specs/portal-identity/spec.md#requirement-a-school-invites-a-trainer-or-an-assessor-it-already-created
+	 * @spec openspec/specs/portal-identity/spec.md#requirement-a-school-invites-a-trainer-or-an-assessor-it-already-created
 	 */
 	public function invite(string $role, string $personRef, string $organisation, string $email = ''): array;
 }//end interface
