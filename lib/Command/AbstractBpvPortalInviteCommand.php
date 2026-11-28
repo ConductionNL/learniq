@@ -58,6 +58,8 @@ abstract class AbstractBpvPortalInviteCommand extends Command {
 	 * The portal role the person is invited as.
 	 *
 	 * @return string
+	 *
+	 * @spec openspec/specs/portal-identity/spec.md#requirement-a-school-invites-a-trainer-or-an-assessor-it-already-created
 	 */
 	abstract protected function role(): string;
 
@@ -65,6 +67,8 @@ abstract class AbstractBpvPortalInviteCommand extends Command {
 	 * The argument that carries the uuid of the person the school created.
 	 *
 	 * @return string
+	 *
+	 * @spec openspec/specs/portal-identity/spec.md#requirement-a-school-invites-a-trainer-or-an-assessor-it-already-created
 	 */
 	abstract protected function personArgument(): string;
 
