@@ -7159,17 +7159,17 @@
       "name": "Let a guardian or a pupil write to the teachers of the pupil's current groups.",
       "origin": "change",
       "built": {
-        "state": "building",
-        "evidence": "Partly built through openspec/changes/portal-message-contacts; its open tasks carry the rest.",
+        "state": "built",
+        "evidence": "lib/Portal/PortalMessageContacts.php names the teachers of the pupil's current groups (childContacts, ownContacts) on parentChildren and studentEnrolments; portaliq's site-messages-per-record starts the conversation; live 28 Nov 2026: a guardian and a pupil write to their teacher, a non-contact is refused",
         "owner": "ConductionNL/learniq",
         "change": "portal-message-contacts",
-        "requirement": "openspec/changes/portal-message-contacts/specs/portal-contribution :: A guardian and a pupil may write to the teachers of the pupil's current groups",
-        "plan": "openspec/changes/portal-message-contacts"
+        "spec": "openspec/specs/portal-contribution",
+        "requirement": "openspec/specs/portal-contribution :: A guardian and a pupil may write to the teachers of the pupil's current groups"
       },
       "provider": "self",
       "providerHow": "read: the logic is in this repository, at the path in built.evidence",
       "feature": "portal-message-contacts",
-      "learniq": "partial",
+      "learniq": "yes",
       "moodle": "unknown",
       "moodle-workplace": "unknown",
       "ilias": "unknown",

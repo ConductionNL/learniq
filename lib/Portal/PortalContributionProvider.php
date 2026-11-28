@@ -344,7 +344,7 @@ class PortalContributionProvider {
 	 *
 	 * @return array<int, array{staffRef: string, name: string, role: string}>
 	 *
-	 * @spec openspec/changes/portal-message-contacts/specs/portal-contribution/spec.md#requirement-a-guardian-and-a-pupil-may-write-to-the-teachers-of-the-pupils-current-groups
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-guardian-and-a-pupil-may-write-to-the-teachers-of-the-pupils-current-groups
 	 */
 	public function childMessageContacts(string $id): array {
 		return ($this->records?->contacts?->childContacts(profileId: $id) ?? []);
@@ -357,7 +357,7 @@ class PortalContributionProvider {
 	 *
 	 * @return array<int, array{staffRef: string, name: string, role: string}>
 	 *
-	 * @spec openspec/changes/portal-message-contacts/specs/portal-contribution/spec.md#requirement-a-guardian-and-a-pupil-may-write-to-the-teachers-of-the-pupils-current-groups
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-guardian-and-a-pupil-may-write-to-the-teachers-of-the-pupils-current-groups
 	 */
 	public function ownMessageContacts(string $id): array {
 		return ($this->records?->contacts?->ownContacts(enrolmentId: $id) ?? []);

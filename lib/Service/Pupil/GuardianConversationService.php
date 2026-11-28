@@ -22,7 +22,7 @@
  * @link https://conduction.nl
  *
  * @spec openspec/changes/learner-list-and-page-follow-the-boards/specs/pupil-dossier/spec.md#requirement-the-conversation-with-the-guardians-is-on-the-pupils-page
- * @spec openspec/changes/portal-message-contacts/tasks.md#T4
+ * @spec openspec/changes/archive/2026-11-28-portal-message-contacts/tasks.md#T4
  */
 
 declare(strict_types=1);
@@ -216,7 +216,7 @@ class GuardianConversationService {
 	 *
 	 * @return array<int, string>
 	 *
-	 * @spec openspec/changes/portal-message-contacts/tasks.md#T4
+	 * @spec openspec/changes/archive/2026-11-28-portal-message-contacts/tasks.md#T4
 	 */
 	private function pupilRefs(string $learnerId): array {
 		$refs = [$learnerId];
