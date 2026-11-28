@@ -24,6 +24,7 @@ declare(strict_types=1);
 namespace OCA\Learniq\Tests\Unit\Service;
 
 use OCA\Learniq\Portal\ExamplePortalProvisioner;
+use OCA\Learniq\Service\ExampleSetFiles;
 use OCA\Learniq\Service\ExampleSetPreparation;
 use OCA\Learniq\Service\ExampleSetSources;
 use OCA\Learniq\Service\DemoDataService;
@@ -122,10 +123,11 @@ class SeedProfileServiceTest extends TestCase {
 	 * @param ExamplePortalProvisioner|null $portals The portal provisioner, when a test asserts on it.
 	 * @param ExampleSetDates|null          $dates   The date offsets, when a test asserts on them.
 	 * @param ExampleSetOrganisation|null   $organisation The organisation step, when a test runs it for real.
+	 * @param ExampleSetFiles|null          $files        The file step, when a test asserts on it.
 	 *
 	 * @return SeedProfileService
 	 */
-	private function service(?ContainerInterface $container = null, ?LoggerInterface $logger = null, bool $generated = true, ?LoadedExampleSets $loaded = null, ?ExamplePortalProvisioner $portals = null, ?ExampleSetDates $dates = null, ?ExampleSetOrganisation $organisation = null): SeedProfileService {
+	private function service(?ContainerInterface $container = null, ?LoggerInterface $logger = null, bool $generated = true, ?LoadedExampleSets $loaded = null, ?ExamplePortalProvisioner $portals = null, ?ExampleSetDates $dates = null, ?ExampleSetOrganisation $organisation = null, ?ExampleSetFiles $files = null): SeedProfileService {
 		$demo = $this->createMock(DemoDataService::class);
 		$demo->method('isAvailable')->willReturn($generated);
 		$choices = [['id' => 'none', 'label' => 'None', 'description' => '', 'objectCount' => 0, 'icon' => 'CloseCircleOutline']];
@@ -146,7 +148,8 @@ class SeedProfileServiceTest extends TestCase {
 				sharedCodes: $this->passThroughFilter(),
 				dates: ($dates ?? $this->passThroughDates()),
 				organisation: ($organisation ?? $this->quietOrganisation()),
-				examplePortals: ($portals ?? $this->createMock(ExamplePortalProvisioner::class))
+				examplePortals: ($portals ?? $this->createMock(ExamplePortalProvisioner::class)),
+				files: ($files ?? $this->createMock(ExampleSetFiles::class))
 			),
 			container: ($container ?? $this->createMock(ContainerInterface::class)),
 			logger: ($logger ?? $this->createMock(LoggerInterface::class))
@@ -354,11 +357,61 @@ class SeedProfileServiceTest extends TestCase {
 
 		$result = $this->service(container: $container, portals: $portals)->install('po');
 
-		self::assertSame(['objects' => 3, 'skipped' => 0, 'profile' => 'po', 'portal' => $portalAnswer], $result);
+		self::assertSame(['objects' => 3, 'skipped' => 0, 'profile' => 'po', 'portal' => $portalAnswer, 'files' => []], $result);
 		self::assertSame('learniq.profile.po', $importer->call['appId']);
 		self::assertSame('profile', $importer->call['data']['x-openregister']['type']);
 		self::assertTrue($importer->call['force']);
 	}//end testInstallImportsTheDescriptorUnderItsOwnConfigId()
+
+	/**
+	 * The files a descriptor declares go to the file step after the import,
+	 * and the import itself never reads them.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#scenario-a-load-attaches-the-report-pdfs-and-the-school-guide
+	 */
+	public function testTheDeclaredFilesAreAttachedAfterTheImportAndNotImported(): void {
+		$fixture = json_decode((string)file_get_contents(__DIR__ . '/../../fixtures/profiles/po.json'), true);
+		$declared = [['uuid' => 'ee010013-0000-4000-8000-000000000147', 'schema' => 'report-card', 'fileName' => 'Rapport 1, februari 2026.pdf', 'title' => 'Rapport 1', 'lines' => ['Rekenen: 7,9']]];
+		$fixture[ExampleSetFiles::KEY] = $declared;
+		file_put_contents($this->appPath . '/lib/Settings/profiles/po.json', json_encode($fixture));
+
+		$importer = new class {
+			/**
+			 * The descriptor the import was given.
+			 *
+			 * @var array<string, mixed>
+			 */
+			public array $data = [];
+
+			/**
+			 * Record the import.
+			 *
+			 * @param string               $appId   Config id.
+			 * @param array<string, mixed> $data    Descriptor.
+			 * @param string               $version App version.
+			 * @param bool                 $force   Force flag.
+			 *
+			 * @return array<string, mixed>
+			 */
+			public function importFromApp(string $appId, array $data, string $version, bool $force): array {
+				$this->data = $data;
+				return [];
+			}//end importFromApp()
+		};
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturn($importer);
+
+		$counts = ['added' => 1, 'kept' => 0, 'missing' => 0, 'failed' => 0];
+		$files  = $this->createMock(ExampleSetFiles::class);
+		$files->expects(self::once())->method('attach')->with($declared)->willReturn($counts);
+
+		$result = $this->service(container: $container, files: $files)->install('po');
+
+		self::assertArrayNotHasKey(ExampleSetFiles::KEY, $importer->data);
+		self::assertSame($counts, $result['files']);
+	}//end testTheDeclaredFilesAreAttachedAfterTheImportAndNotImported()
 
 	/**
 	 * The generated set is imported by DemoDataService; an unknown set and a
@@ -395,7 +448,8 @@ class SeedProfileServiceTest extends TestCase {
 				sharedCodes: $this->passThroughFilter(),
 				dates: $this->passThroughDates(),
 				organisation: $this->quietOrganisation(),
-				examplePortals: $this->createMock(ExamplePortalProvisioner::class)
+				examplePortals: $this->createMock(ExamplePortalProvisioner::class),
+				files: $this->createMock(\OCA\Learniq\Service\ExampleSetFiles::class)
 			),
 			container: $this->createMock(ContainerInterface::class),
 			logger: $this->createMock(LoggerInterface::class)

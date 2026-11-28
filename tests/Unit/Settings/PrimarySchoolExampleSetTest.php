@@ -257,7 +257,8 @@ class PrimarySchoolExampleSetTest extends TestCase {
 				sharedCodes: $this->createMock(\OCA\Learniq\Service\SharedCodeFilter::class),
 				dates: $this->createMock(\OCA\Learniq\Service\ExampleSetDates::class),
 				organisation: $this->createMock(\OCA\Learniq\Service\ExampleSetOrganisation::class),
-				examplePortals: $this->createMock(\OCA\Learniq\Portal\ExamplePortalProvisioner::class)
+				examplePortals: $this->createMock(\OCA\Learniq\Portal\ExamplePortalProvisioner::class),
+				files: $this->createMock(\OCA\Learniq\Service\ExampleSetFiles::class)
 			),
 			container: $this->createMock(ContainerInterface::class),
 			logger: $this->createMock(LoggerInterface::class)
@@ -446,4 +447,50 @@ class PrimarySchoolExampleSetTest extends TestCase {
 		self::assertCount(count(array_unique(array_column($byRequest[$sports['uuid']], 'learnerRef'))), $byRequest[$sports['uuid']]);
 		self::assertContains('no', array_column($byRequest[$sports['uuid']], 'answer'));
 	}//end testGroupSevenHasAnOpenAndAClosedPermissionSlip()
+
+	/**
+	 * De Wilgenboom's school guide and year calendar are published for guardians
+	 * and carry a PDF, as do Vera's and Sami's published report cards; the draft
+	 * newsletter carries none (guardian-reports-and-documents T6).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#scenario-a-load-attaches-the-report-pdfs-and-the-school-guide
+	 */
+	public function testThePapersAndReportsCarryTheirFiles(): void {
+		$set   = json_decode((string)file_get_contents(dirname(__DIR__, 3) . '/lib/Settings/profiles/po.json'), true);
+		$files = self::by($set['x-example-files'], 'uuid');
+
+		$school = self::of('school')[0];
+		$papers = self::by(self::of('school-document'), 'title');
+		foreach (['Schoolgids 2026-2027', 'Jaarkalender 2026-2027'] as $title) {
+			self::assertSame($school['uuid'], $papers[$title]['schoolId']);
+			self::assertSame(['guardians', 'published'], [$papers[$title]['audience'], $papers[$title]['lifecycle']]);
+			self::assertSame($title . '.pdf', $files[$papers[$title]['uuid']]['fileName']);
+			self::assertSame('school-document', $files[$papers[$title]['uuid']]['schema']);
+		}
+
+		self::assertSame('draft', $papers['Nieuwsbrief oktober (concept)']['lifecycle']);
+		self::assertArrayNotHasKey($papers['Nieuwsbrief oktober (concept)']['uuid'], $files);
+
+		$profiles = self::by(self::of('learner-profile'), 'uuid');
+		$filed    = [];
+		foreach (self::of('report-card') as $card) {
+			if (isset($files[$card['uuid']]) === false) {
+				continue;
+			}
+
+			$child = $profiles[$card['learnerRef']];
+			self::assertSame('published-to-parents', $card['lifecycle']);
+			self::assertSame('report-card', $files[$card['uuid']]['schema']);
+			self::assertContains($card['mentorComment'], $files[$card['uuid']]['lines']);
+			$filed[] = $child['givenName'] . ': ' . $files[$card['uuid']]['fileName'];
+		}
+
+		sort($filed);
+		self::assertSame(
+			['Sami: Rapport 1, februari 2026.pdf', 'Sami: Rapport 2, juli 2026.pdf', 'Vera: Rapport 1, februari 2026.pdf', 'Vera: Rapport 2, juli 2026.pdf'],
+			$filed
+		);
+	}//end testThePapersAndReportsCarryTheirFiles()
 }//end class

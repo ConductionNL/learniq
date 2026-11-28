@@ -44,6 +44,7 @@ use Throwable;
  * `occ learniq:example-set:load <set> [--no-accounts]`.
  *
  * @spec openspec/changes/example-portal-declares-its-site/specs/example-sets/spec.md
+ * @spec openspec/specs/example-sets/spec.md#requirement-an-example-sets-papers-carry-a-readable-file
  */
 class ExampleSetLoadCommand extends Command {
 
@@ -91,6 +92,7 @@ class ExampleSetLoadCommand extends Command {
 	 * @return int
 	 *
 	 * @spec openspec/changes/example-portal-declares-its-site/specs/example-sets/spec.md#requirement-an-example-set-loads-from-occ
+	 * @spec openspec/specs/example-sets/spec.md#requirement-an-example-sets-papers-carry-a-readable-file
 	 */
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		$set = (string)$input->getArgument('set');
@@ -107,6 +109,9 @@ class ExampleSetLoadCommand extends Command {
 		}
 
 		$output->writeln('Example set ' . $set . ': ' . (int)$result['objects'] . ' objects in the set, ' . (int)$result['skipped'] . ' skipped.');
+		if (isset($result['files']) === true) {
+			$output->writeln(self::describeFiles(files: $result['files']));
+		}
 
 		$exit = self::SUCCESS;
 		if (isset($result['portal']) === true) {
@@ -133,6 +138,28 @@ class ExampleSetLoadCommand extends Command {
 
 		return $exit;
 	}//end execute()
+
+	/**
+	 * One line that says what the file step did.
+	 *
+	 * @param array{added: int, kept: int, missing: int, failed: int} $files The counts.
+	 *
+	 * @return string
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#requirement-an-example-sets-papers-carry-a-readable-file
+	 */
+	public static function describeFiles(array $files): string {
+		$line = 'Files: ' . $files['added'] . ' added, ' . $files['kept'] . ' kept.';
+		if ($files['missing'] > 0) {
+			$line .= ' ' . $files['missing'] . ' wait for a row the set did not load.';
+		}
+
+		if ($files['failed'] > 0) {
+			$line .= ' ' . $files['failed'] . ' could not be kept: load the set again.';
+		}
+
+		return $line;
+	}//end describeFiles()
 
 	/**
 	 * One line that says what the portal-account step did.

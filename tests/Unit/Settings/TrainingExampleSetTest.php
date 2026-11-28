@@ -572,7 +572,8 @@ class TrainingExampleSetTest extends TestCase {
 				sharedCodes: $this->createMock(\OCA\Learniq\Service\SharedCodeFilter::class),
 				dates: $this->createMock(\OCA\Learniq\Service\ExampleSetDates::class),
 				organisation: $this->createMock(\OCA\Learniq\Service\ExampleSetOrganisation::class),
-				examplePortals: $this->createMock(\OCA\Learniq\Portal\ExamplePortalProvisioner::class)
+				examplePortals: $this->createMock(\OCA\Learniq\Portal\ExamplePortalProvisioner::class),
+				files: $this->createMock(\OCA\Learniq\Service\ExampleSetFiles::class)
 			),
 			container: $this->createMock(ContainerInterface::class),
 			logger: $this->createMock(LoggerInterface::class)

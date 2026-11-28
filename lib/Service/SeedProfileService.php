@@ -186,7 +186,7 @@ class SeedProfileService implements SeedProfileServiceInterface {
 	 *
 	 * @param string $profileId The set to import.
 	 *
-	 * @return array{objects: int, skipped: int, profile: string, portal?: array{status: string, slug?: string, theme?: string}} What was imported.
+	 * @return array{objects: int, skipped: int, profile: string, portal?: array{status: string, slug?: string, theme?: string}, files?: array{added: int, kept: int, missing: int, failed: int}} What was imported.
 	 *
 	 * @throws RuntimeException When the id is unknown, OpenRegister is absent, no default
 	 *                          organisation resolves, or a row could not be given it.
@@ -194,6 +194,7 @@ class SeedProfileService implements SeedProfileServiceInterface {
 	 * @spec openspec/specs/example-sets/spec.md#requirement-loading-a-set-imports-exactly-its-descriptor
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-load-moves-every-date-to-the-week-it-runs-in
 	 * @spec openspec/specs/example-sets/spec.md#requirement-example-set-rows-carry-the-instances-organisation
+	 * @spec openspec/specs/example-sets/spec.md#requirement-an-example-sets-papers-carry-a-readable-file
 	 */
 	public function install(string $profileId): array {
 		if ($profileId === self::GENERATED_PROFILE) {
@@ -225,7 +226,7 @@ class SeedProfileService implements SeedProfileServiceInterface {
 		// NIS2 in the company and training sets).
 		$result = $importer->importFromApp(
 			appId: $this->importAppId(profileId: $profileId),
-			data: $this->preparation->sharedCodes->withoutCodesHeldElsewhere(data: $data),
+			data: $this->preparation->sharedCodes->withoutCodesHeldElsewhere(data: ExampleSetFiles::withoutFiles(data: $data)),
 			version: $this->sources->appManager->getAppVersion(AppIdentity::APP_ID),
 			force: true
 		);
@@ -233,6 +234,10 @@ class SeedProfileService implements SeedProfileServiceInterface {
 		// The seed import writes rows without an organisation; each gets the
 		// instance's, which also fixes rows an earlier load left without one.
 		$this->preparation->organisation->stamp(objects: $this->objectsOf(data: $data), organisation: $organisation);
+
+		// The papers the set declares get their file (a report card's PDF, the
+		// school guide); a row that holds one keeps it, so a reload adds nothing.
+		$files = $this->preparation->files->attach(declarations: ExampleSetFiles::declaredIn(data: $data));
 
 		$this->sources->loadedSets->recordFromChoices(setId: $profileId, choices: [$data['x-openregister']['profile']]);
 
@@ -251,6 +256,7 @@ class SeedProfileService implements SeedProfileServiceInterface {
 			'skipped' => $this->sources->demoData->skippedIn(result: (array)$result),
 			'profile' => $profileId,
 			'portal'  => $portal,
+			'files'   => $files,
 		];
 	}//end install()
 
