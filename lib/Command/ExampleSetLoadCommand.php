@@ -23,7 +23,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/example-portal-declares-its-site/specs/example-sets/spec.md
+ * @spec openspec/changes/archive/2026-11-28-example-portal-declares-its-site/specs/example-sets/spec.md
  */
 
 declare(strict_types=1);
@@ -43,7 +43,7 @@ use Throwable;
 /**
  * `occ learniq:example-set:load <set> [--no-accounts]`.
  *
- * @spec openspec/changes/example-portal-declares-its-site/specs/example-sets/spec.md
+ * @spec openspec/changes/archive/2026-11-28-example-portal-declares-its-site/specs/example-sets/spec.md
  */
 class ExampleSetLoadCommand extends Command {
 
@@ -69,7 +69,7 @@ class ExampleSetLoadCommand extends Command {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/example-portal-declares-its-site/specs/example-sets/spec.md#requirement-an-example-set-loads-from-occ
+	 * @spec openspec/changes/archive/2026-11-28-example-portal-declares-its-site/specs/example-sets/spec.md#requirement-an-example-set-loads-from-occ
 	 */
 	protected function configure(): void {
 		$this->setName(name: 'learniq:example-set:load')
@@ -90,7 +90,7 @@ class ExampleSetLoadCommand extends Command {
 	 *
 	 * @return int
 	 *
-	 * @spec openspec/changes/example-portal-declares-its-site/specs/example-sets/spec.md#requirement-an-example-set-loads-from-occ
+	 * @spec openspec/changes/archive/2026-11-28-example-portal-declares-its-site/specs/example-sets/spec.md#requirement-an-example-set-loads-from-occ
 	 */
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		$set = (string)$input->getArgument('set');

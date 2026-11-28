@@ -15,7 +15,7 @@
  * `org_presentation_<organisation uuid>.oidc.eherkenning = {issuer, clientId}`
  * in portaliq's app config, and `oidc_secret_<organisation uuid>_eherkenning`.
  *
- * @spec openspec/changes/example-portal-declares-its-site/specs/example-sets/spec.md
+ * @spec openspec/changes/archive/2026-11-28-example-portal-declares-its-site/specs/example-sets/spec.md
  * @spec openspec/specs/portal-contribution/spec.md
  * @spec openspec/specs/portal-contribution/spec.md
  * @spec openspec/specs/portal-contribution/spec.md

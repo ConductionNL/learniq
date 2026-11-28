@@ -1,5 +1,5 @@
 {
-  "$comment": "Portal declaration of the training example set (openspec/changes/example-portal-declares-its-site). Read by ExamplePortalProvisioner on every example-set load. A portal, menu, page, news item or account that already exists is never changed; only what is missing is written.",
+  "$comment": "Portal declaration of the training example set (openspec/changes/archive/2026-11-28-example-portal-declares-its-site). Read by ExamplePortalProvisioner on every example-set load. A portal, menu, page, news item or account that already exists is never changed; only what is missing is written.",
   "set": "training",
   "portal": {
     "slug": "warmtepompacademie",
