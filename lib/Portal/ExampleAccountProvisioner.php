@@ -23,7 +23,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/example-portal-declares-its-site/specs/example-sets/spec.md
+ * @spec openspec/changes/archive/2026-11-28-example-portal-declares-its-site/specs/example-sets/spec.md
  */
 
 declare(strict_types=1);
@@ -40,7 +40,7 @@ use Throwable;
 /**
  * Creates or names the accounts of one example set.
  *
- * @spec openspec/changes/example-portal-declares-its-site/specs/example-sets/spec.md
+ * @spec openspec/changes/archive/2026-11-28-example-portal-declares-its-site/specs/example-sets/spec.md
  */
 class ExampleAccountProvisioner {
 
@@ -78,7 +78,7 @@ class ExampleAccountProvisioner {
 	 *
 	 * @return array{created: int, named: int, kept: int, failed: int}
 	 *
-	 * @spec openspec/changes/example-portal-declares-its-site/specs/example-sets/spec.md#requirement-the-staff-a-portal-names-have-accounts-with-those-names
+	 * @spec openspec/changes/archive/2026-11-28-example-portal-declares-its-site/specs/example-sets/spec.md#requirement-the-staff-a-portal-names-have-accounts-with-those-names
 	 */
 	public function provision(array $accounts): array {
 		$counts = ['created' => 0, 'named' => 0, 'kept' => 0, 'failed' => 0];

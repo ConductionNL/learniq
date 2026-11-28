@@ -16,7 +16,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/example-portal-declares-its-site/specs/example-sets/spec.md
+ * @spec openspec/changes/archive/2026-11-28-example-portal-declares-its-site/specs/example-sets/spec.md
  */
 
 declare(strict_types=1);
@@ -53,7 +53,7 @@ class ExamplePortalDeclarationsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/example-portal-declares-its-site/specs/example-sets/spec.md#requirement-each-example-set-declares-its-portal-site-in-one-file
+	 * @spec openspec/changes/archive/2026-11-28-example-portal-declares-its-site/specs/example-sets/spec.md#requirement-each-example-set-declares-its-portal-site-in-one-file
 	 */
 	public function testEveryDeclarationIsWellFormed(): void {
 		$declarations = new ExamplePortalDeclarations();
@@ -100,7 +100,7 @@ class ExamplePortalDeclarationsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/example-portal-declares-its-site/specs/example-sets/spec.md#requirement-the-staff-a-portal-names-have-accounts-with-those-names
+	 * @spec openspec/changes/archive/2026-11-28-example-portal-declares-its-site/specs/example-sets/spec.md#requirement-the-staff-a-portal-names-have-accounts-with-those-names
 	 */
 	public function testAccountsAndAudiencesExistInTheSet(): void {
 		$declarations = new ExamplePortalDeclarations();
@@ -179,7 +179,7 @@ class ExamplePortalDeclarationsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/example-portal-declares-its-site/specs/example-sets/spec.md#requirement-each-example-set-declares-its-portal-site-in-one-file
+	 * @spec openspec/changes/archive/2026-11-28-example-portal-declares-its-site/specs/example-sets/spec.md#requirement-each-example-set-declares-its-portal-site-in-one-file
 	 */
 	public function testTheCopyHasNoLongDashes(): void {
 		foreach (glob(dirname(__DIR__, 3) . '/lib/Settings/portals/*.json') as $file) {

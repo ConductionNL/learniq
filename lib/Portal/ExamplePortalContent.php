@@ -22,7 +22,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/example-portal-declares-its-site/specs/example-sets/spec.md
+ * @spec openspec/changes/archive/2026-11-28-example-portal-declares-its-site/specs/example-sets/spec.md
  */
 
 declare(strict_types=1);
@@ -37,7 +37,7 @@ use OCA\OpenRegister\Service\ObjectService;
 /**
  * Portaliq reads and writes for the example portal step.
  *
- * @spec openspec/changes/example-portal-declares-its-site/specs/example-sets/spec.md
+ * @spec openspec/changes/archive/2026-11-28-example-portal-declares-its-site/specs/example-sets/spec.md
  */
 class ExamplePortalContent {
 
@@ -73,7 +73,7 @@ class ExamplePortalContent {
 	 *
 	 * @return array{created: int, kept: int}
 	 *
-	 * @spec openspec/changes/example-portal-declares-its-site/specs/example-sets/spec.md#requirement-loading-a-set-writes-its-declared-site-once
+	 * @spec openspec/changes/archive/2026-11-28-example-portal-declares-its-site/specs/example-sets/spec.md#requirement-loading-a-set-writes-its-declared-site-once
 	 */
 	public function menus(array $declaration, array $refs): array {
 		$stored = $this->findAll(schema: 'menu', match: static fn (array $row): bool => in_array((string)($row['portal'] ?? ''), $refs, true));
@@ -106,7 +106,7 @@ class ExamplePortalContent {
 	 *
 	 * @return array{created: int, kept: int}
 	 *
-	 * @spec openspec/changes/example-portal-declares-its-site/specs/example-sets/spec.md#requirement-loading-a-set-writes-its-declared-site-once
+	 * @spec openspec/changes/archive/2026-11-28-example-portal-declares-its-site/specs/example-sets/spec.md#requirement-loading-a-set-writes-its-declared-site-once
 	 */
 	public function pages(array $declaration, array $refs): array {
 		$stored = $this->findAll(schema: 'page', match: static fn (array $row): bool => in_array((string)($row['portal'] ?? ''), $refs, true));
@@ -139,7 +139,7 @@ class ExamplePortalContent {
 	 *
 	 * @return array{created: int, kept: int}
 	 *
-	 * @spec openspec/changes/example-portal-declares-its-site/specs/example-sets/spec.md#requirement-loading-a-set-writes-its-declared-site-once
+	 * @spec openspec/changes/archive/2026-11-28-example-portal-declares-its-site/specs/example-sets/spec.md#requirement-loading-a-set-writes-its-declared-site-once
 	 */
 	public function news(array $declaration): array {
 		return $this->writeOnceByTitle(
@@ -353,7 +353,7 @@ class ExamplePortalContent {
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @spec openspec/changes/example-portal-declares-its-site/specs/example-sets/spec.md#requirement-loading-a-set-writes-its-declared-site-once
+	 * @spec openspec/changes/archive/2026-11-28-example-portal-declares-its-site/specs/example-sets/spec.md#requirement-loading-a-set-writes-its-declared-site-once
 	 */
 	public function findOne(string $schema, callable $match): ?array {
 		return ($this->findAll(schema: $schema, match: $match)[0] ?? null);
@@ -436,7 +436,7 @@ class ExamplePortalContent {
 	 *
 	 * @return string The id, or '' when OpenRegister answered without one.
 	 *
-	 * @spec openspec/changes/example-portal-declares-its-site/specs/example-sets/spec.md#requirement-loading-a-set-writes-its-declared-site-once
+	 * @spec openspec/changes/archive/2026-11-28-example-portal-declares-its-site/specs/example-sets/spec.md#requirement-loading-a-set-writes-its-declared-site-once
 	 */
 	public function save(string $schema, array $object, ?string $uuid = null): string {
 		$saved = $this->objectService->saveObject(
@@ -459,7 +459,7 @@ class ExamplePortalContent {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/example-portal-declares-its-site/specs/example-sets/spec.md#requirement-loading-a-set-writes-its-declared-site-once
+	 * @spec openspec/changes/archive/2026-11-28-example-portal-declares-its-site/specs/example-sets/spec.md#requirement-loading-a-set-writes-its-declared-site-once
 	 */
 	public function idOf(array $row): string {
 		return (string)($row['@self']['id'] ?? ($row['id'] ?? ($row['uuid'] ?? '')));

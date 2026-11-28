@@ -14,7 +14,7 @@
  * 390 wide (Mobiel boards). One worker: the specs sign in as the story's
  * people and share their sessions with nothing else.
  *
- * @spec openspec/changes/example-portal-declares-its-site/specs/example-sets/spec.md
+ * @spec openspec/changes/archive/2026-11-28-example-portal-declares-its-site/specs/example-sets/spec.md
  */
 
 import { defineConfig, devices } from '@playwright/test'
