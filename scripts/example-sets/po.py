@@ -111,6 +111,8 @@ SCHEMAS = [
     "leave-request",
     # Appended last (today-first-per-school-role): every earlier schema keeps its uuid namespace.
     "learning-plan",
+    # Appended last (guardian-reports-and-documents T6): every earlier schema keeps its uuid namespace.
+    "school-document",
 ]
 
 # School events a parent sees in the portal calendar: (title, start, end, kind, groups or None for the whole
@@ -987,6 +989,8 @@ class SchoolYear:
             },
             "paths": {},
             "components": {},
+            # The PDFs the load attaches to these rows (ExampleSetFiles); the import never reads this key.
+            "x-example-files": example_files(objects),
         }
 
 
@@ -1094,6 +1098,67 @@ STORY_HOMEWORK = [
 ]
 
 
+# De Wilgenboom's papers (guardian-reports-and-documents T6): title, audience, lifecycle, published at, and the
+# lines of the PDF a published one carries (None: no file).
+SCHOOL_PAPERS = [
+    ("Schoolgids 2026-2027", "guardians", "published", "2026-08-24T09:00:00+02:00"),
+    ("Jaarkalender 2026-2027", "guardians", "published", "2026-08-24T09:00:00+02:00"),
+    ("Nieuwsbrief oktober (concept)", "staff", "draft", None),
+]
+SCHOOL_PAPER_LINES = {
+    "Schoolgids 2026-2027": [
+        "Basisschool De Wilgenboom, Zuiddrecht",
+        "",
+        "Onze school: groep 1 tot en met 8 op twee locaties, ongeveer 200 leerlingen.",
+        "Schooltijden: maandag tot en met vrijdag van 8.30 tot 14.15 uur. De deur gaat om 8.20 uur open.",
+        "Ziekmelden: in het ouderportaal voor 8.30 uur, onder Ziek of afwezig melden.",
+        "Verlof buiten de vakanties: vraag het aan in het ouderportaal, uiterlijk acht weken van tevoren.",
+        "Oudergesprekken: twee keer per jaar, u kiest zelf een tijd in het portaal.",
+        "Rapporten: in februari en juli, te lezen onder Rapporten en documenten.",
+    ],
+    "Jaarkalender 2026-2027": [
+        "Basisschool De Wilgenboom, Zuiddrecht",
+        "",
+        "Herfstvakantie: 17 tot en met 25 oktober 2026",
+        "Kerstvakantie: 19 december 2026 tot en met 3 januari 2027",
+        "Voorjaarsvakantie: 13 tot en met 21 februari 2027",
+        "Meivakantie: 24 april tot en met 9 mei 2027",
+        "Zomervakantie: 17 juli tot en met 29 augustus 2027",
+        "",
+        "Rapport 1: februari 2027. Rapport 2: juli 2027.",
+        "Oudergesprekken: oktober 2026 en maart 2027.",
+    ],
+}
+DUTCH_MONTHS = ["januari", "februari", "maart", "april", "mei", "juni", "juli", "augustus", "september", "oktober", "november", "december"]
+# The children whose report cards carry their PDF: the Hulstkamp family of the parent portal boards.
+FILED_FAMILY = "Hulstkamp"
+
+
+def example_files(buckets: dict[str, list[dict]]) -> list[dict]:
+    """The files the load attaches (guardian-reports-and-documents T6): a PDF of each published report card
+    of Vera and Sami Hulstkamp, and of each published school paper. Draws no random number."""
+    profiles = {p["uuid"]: p for p in buckets.get("learner-profile", [])}
+    files = []
+    for card in buckets.get("report-card", []):
+        child = profiles.get(card["learnerRef"], {})
+        if child.get("familyName") != FILED_FAMILY or card.get("lifecycle") != "published-to-parents":
+            continue
+        month = DUTCH_MONTHS[int(card["composedAt"][5:7]) - 1]
+        name = f"{card['periodName']}, {month} {card['composedAt'][:4]}"
+        child_name = f"{child['givenName']} {child['familyName']}"
+        files.append({
+            "uuid": card["uuid"], "schema": "report-card", "fileName": name + ".pdf",
+            "title": f"{name}: {child_name}",
+            "lines": ["Basisschool De Wilgenboom", "", *card.get("gradeLines", []), "", card.get("mentorComment") or ""],
+        })
+    for paper in buckets.get("school-document", []):
+        lines = SCHOOL_PAPER_LINES.get(paper["title"])
+        if paper.get("lifecycle") != "published" or lines is None:
+            continue
+        files.append({"uuid": paper["uuid"], "schema": "school-document", "fileName": paper["title"] + ".pdf", "title": paper["title"], "lines": lines})
+    return files
+
+
 def add_story(b: Builder, pupils: list[dict], cohorts: dict, school: dict, subject_courses: dict, names_by_uuid: dict) -> None:
     """The Hulstkamp family's autumn of 2026, as the designed portal shows it.
 
@@ -1132,6 +1197,7 @@ class HulstkampStory:
         self.add_school_calendar()
         self.add_group7_homework()
         self.add_permission_slips()
+        self.add_school_papers()
 
     def update_report_card(self) -> None:
         """Vera's report 2 of June 2026 carries the grades on the board."""
@@ -1298,6 +1364,16 @@ class HulstkampStory:
                 "permissionRequestId": sports["uuid"], "learnerRef": pupil["profile"]["uuid"],
                 "answer": "no" if index % 5 == 4 else "yes", "answeredByRef": pupil["guardians"][0]["uuid"],
                 "answeredAt": stamp(dt.date(2026, 9, 14 + index % 4), 19, 10 + index), "assuranceLevel": "substantial",
+            })
+
+    def add_school_papers(self) -> None:
+        """De Wilgenboom's two papers for parents (guardian-reports-and-documents T6): the school guide and the
+        year calendar, published for guardians, and a draft newsletter that stays inside the school. Their PDFs
+        are declared in the descriptor's x-example-files (example_files)."""
+        for title, audience, lifecycle, published in SCHOOL_PAPERS:
+            self.b.add("school-document", {
+                "title": title, "schoolId": self.school["uuid"], "audience": audience, "lifecycle": lifecycle,
+                "publishedAt": published,
             })
 
 
