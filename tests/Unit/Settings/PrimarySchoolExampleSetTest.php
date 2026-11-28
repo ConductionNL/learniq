@@ -458,7 +458,8 @@ class PrimarySchoolExampleSetTest extends TestCase {
 	 * @spec openspec/specs/example-sets/spec.md#scenario-a-load-attaches-the-report-pdfs-and-the-school-guide
 	 */
 	public function testThePapersAndReportsCarryTheirFiles(): void {
-		$set   = json_decode(json: (string)file_get_contents(filename: dirname(path: __DIR__, levels: 3) . '/lib/Settings/profiles/po.json'), associative: true);
+		$path  = dirname(path: __DIR__, levels: 3) . '/lib/Settings/profiles/po.json';
+		$set   = json_decode(json: (string)file_get_contents(filename: $path), associative: true);
 		$files = self::by(rows: $set['x-example-files'], field: 'uuid');
 
 		$school = self::of(schema: 'school')[0];
@@ -489,7 +490,12 @@ class PrimarySchoolExampleSetTest extends TestCase {
 
 		sort(array: $filed);
 		self::assertSame(
-			expected: ['Sami: Rapport 1, februari 2026.pdf', 'Sami: Rapport 2, juli 2026.pdf', 'Vera: Rapport 1, februari 2026.pdf', 'Vera: Rapport 2, juli 2026.pdf'],
+			expected: [
+				'Sami: Rapport 1, februari 2026.pdf',
+				'Sami: Rapport 2, juli 2026.pdf',
+				'Vera: Rapport 1, februari 2026.pdf',
+				'Vera: Rapport 2, juli 2026.pdf',
+			],
 			actual: $filed
 		);
 	}//end testThePapersAndReportsCarryTheirFiles()

@@ -38,7 +38,8 @@ final class ExampleSetFileListTest extends TestCase {
 	 */
 	public function testTheDeclarationsLiveUnderTheirOwnKey(): void {
 		$guide = ['uuid' => 'ee01002e-0000-4000-8000-000000000001', 'schema' => 'school-document', 'fileName' => 'Schoolgids 2026-2027.pdf'];
-		$list  = new ExampleSetFileList(data: ['x-openregister' => ['type' => 'profile'], ExampleSetFileList::KEY => ['skip' => 'not a declaration', 'guide' => $guide]]);
+		$data  = ['x-openregister' => ['type' => 'profile'], ExampleSetFileList::KEY => ['skip' => 'not a declaration', 'guide' => $guide]];
+		$list  = new ExampleSetFileList(data: $data);
 
 		self::assertSame(expected: [$guide], actual: $list->declared());
 		self::assertSame(expected: ['x-openregister' => ['type' => 'profile']], actual: $list->descriptor());

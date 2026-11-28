@@ -367,7 +367,10 @@ class SeedProfileServiceTest extends TestCase {
 
 		$result = $this->service(container: $container, portals: $portals)->install('po');
 
-		self::assertSame(['objects' => 3, 'skipped' => 0, 'profile' => 'po', 'portal' => $portalAnswer, 'files' => []], $result);
+		self::assertSame(
+			expected: ['objects' => 3, 'skipped' => 0, 'profile' => 'po', 'portal' => $portalAnswer, 'files' => []],
+			actual: $result
+		);
 		self::assertSame('learniq.profile.po', $importer->call['appId']);
 		self::assertSame('profile', $importer->call['data']['x-openregister']['type']);
 		self::assertTrue($importer->call['force']);
@@ -384,7 +387,11 @@ class SeedProfileServiceTest extends TestCase {
 	public function testTheDeclaredFilesAreAttachedAfterTheImportAndNotImported(): void {
 		$fixture = json_decode(json: (string)file_get_contents(filename: __DIR__ . '/../../fixtures/profiles/po.json'), associative: true);
 		$declared = [[
-			'uuid' => 'ee010013-0000-4000-8000-000000000147', 'schema' => 'report-card', 'fileName' => 'Rapport 1, februari 2026.pdf', 'title' => 'Rapport 1', 'lines' => ['Rekenen: 7,9'],
+			'uuid' => 'ee010013-0000-4000-8000-000000000147',
+			'schema' => 'report-card',
+			'fileName' => 'Rapport 1, februari 2026.pdf',
+			'title' => 'Rapport 1',
+			'lines' => ['Rekenen: 7,9'],
 		]];
 		$fixture[ExampleSetFileList::KEY] = $declared;
 		file_put_contents(filename: $this->appPath . '/lib/Settings/profiles/po.json', data: json_encode(value: $fixture));
