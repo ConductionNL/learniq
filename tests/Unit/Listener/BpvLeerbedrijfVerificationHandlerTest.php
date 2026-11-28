@@ -164,7 +164,7 @@ class BpvLeerbedrijfVerificationHandlerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/workplace-leerbedrijf-check-through-integriq/specs/bpv/spec.md#requirement-a-missing-integration-fails-closed
+	 * @spec openspec/changes/archive/2026-11-28-workplace-leerbedrijf-check-through-integriq/specs/bpv/spec.md#requirement-a-missing-integration-fails-closed
 	 */
 	public function testWithoutANamedProviderTheIntegriqProviderChecksAndFailsClosed(): void {
 		foreach ([null, '', 'integriq'] as $named) {
@@ -372,7 +372,7 @@ class BpvLeerbedrijfVerificationHandlerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/workplace-leerbedrijf-check-through-integriq/specs/bpv/spec.md#requirement-a-recognition-that-ends-during-the-placement-is-flagged
+	 * @spec openspec/changes/archive/2026-11-28-workplace-leerbedrijf-check-through-integriq/specs/bpv/spec.md#requirement-a-recognition-that-ends-during-the-placement-is-flagged
 	 */
 	public function testARecognitionEndingMidPlacementIsFlagged(): void {
 		$fakeProvider = new class implements ProvidesLeerbedrijfVerification {
@@ -417,7 +417,7 @@ class BpvLeerbedrijfVerificationHandlerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/workplace-leerbedrijf-check-through-integriq/specs/bpv/spec.md#requirement-the-check-stores-sbbs-answer-on-the-placement
+	 * @spec openspec/changes/archive/2026-11-28-workplace-leerbedrijf-check-through-integriq/specs/bpv/spec.md#requirement-the-check-stores-sbbs-answer-on-the-placement
 	 */
 	public function testTheWrittenResultPassesTheShippedSchema(): void {
 		$verified = new class implements ProvidesLeerbedrijfVerification {

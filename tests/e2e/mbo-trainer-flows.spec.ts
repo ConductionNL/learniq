@@ -107,7 +107,7 @@ const CODES: Record<string, string> = {
 // The action's label and its buttons, as the Dutch site shows them.
 const FORM = 'Beoordeling van een werkproces versturen'
 const NEXT = /^(Volgende|Verder)( stap)?$/
-const KEEP = /Bewaren voor later/
+const KEEP = /Bewaren voor later|Opslaan en later verdergaan/
 
 /**
  * A field the form draws under its own name, found by that name in any
@@ -301,9 +301,12 @@ test.describe('mbo trainer: a student, and an assessment finished later', () => 
 			.getByRole('group', { name: 'Uw oordeel', exact: true })
 			.getByRole('radio', { name: 'Competent', exact: true })
 			.check()
-		await form.getByRole('textbox', { name: 'Waarom', exact: true }).fill(NOTES)
+		await form.getByRole('textbox', { name: /^Waarom(\s*\(niet verplicht\))?$/ }).fill(NOTES)
 		await shot(trainer.page, SHOTS, 'b1-halfway')
 		await form.getByRole('button', { name: KEEP }).click()
+		// The site asks whether to save and stop; she saves.
+		await trainer.page.getByRole('dialog').getByRole('button', { name: 'Opslaan en stoppen', exact: true }).click()
+		await expect(trainer.page.getByRole('dialog')).toHaveCount(0)
 
 		// Learniq writes no draft assessment from the portal.
 		await openHome(trainer.page, PORTAL)
@@ -316,14 +319,15 @@ test.describe('mbo trainer: a student, and an assessment finished later', () => 
 		test.skip(!draftKept, "this instance's portaliq drops the action's draft key (portaliq #1152 not landed)")
 		const form = await openForm()
 
-		// The form continues with her answers.
-		await expect(form.getByRole('textbox', { name: 'Werkproces', exact: true })).toHaveValue(WERKPROCES_LABEL)
-		await form.getByRole('button', { name: NEXT }).click()
-		await expect(form.getByRole('textbox', { name: 'Waarom', exact: true })).toHaveValue(NOTES)
-		await form.getByRole('button', { name: NEXT }).click()
+		// The site offers her saved answers; she continues with them.
+		await trainer.page.getByRole('dialog').getByRole('button', { name: 'Verder met mijn antwoorden', exact: true }).click()
 
-		// The review step, then send.
+		// Every step holds an answer, so the form opens on its review step
+		// (portaliq lands a resumed draft on its first step with a gap), shown
+		// as Voorlopig, with her answers.
+		await expect(form.getByText('Voorlopig').first()).toBeVisible()
 		await expect(form.getByText(WERKPROCES_LABEL).first()).toBeVisible()
+		await expect(form.getByText(NOTES).first()).toBeVisible()
 		await form.getByRole('button', { name: 'Beoordeling versturen', exact: true }).click()
 		await expect(trainer.page.getByText('Uw beoordeling is verstuurd').first()).toBeVisible({ timeout: 20_000 })
 		await shot(trainer.page, SHOTS, 'c1-sent')

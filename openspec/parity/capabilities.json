@@ -7283,18 +7283,18 @@
       "area": "workplace",
       "name": "Check the company is an approved training company first.",
       "built": {
-        "state": "specified",
-        "evidence": "Not built: lib/Bpv/ProvidesLeerbedrijfVerification.php is an interface; lib/Settings/connections.json states no verification provider ships in learniq or integriq, so a placement cannot confirm its leerbedrijf",
+        "state": "built",
+        "evidence": "lib/Bpv/IntegriqLeerbedrijfVerification.php asks integriq's sbb source (TrainingCompanyLookupRequestedEvent); BpvLeerbedrijfVerificationHandler stores the answer and BpvConfirmationGuard confirms only a verified placement; live 28 Nov 2026: verified, rejected, expired, pending",
         "owner": "ConductionNL/integriq",
         "change": "workplace-leerbedrijf-check-through-integriq",
-        "requirement": "openspec/changes/workplace-leerbedrijf-check-through-integriq/specs/bpv :: The check stores SBB's answer on the placement",
-        "plan": "openspec/changes/workplace-leerbedrijf-check-through-integriq"
+        "spec": "openspec/specs/bpv",
+        "requirement": "openspec/specs/bpv :: The check stores SBB's answer on the placement"
       },
       "provider": "integriq",
       "providerHow": "read: the call site is in this repository and the adapter belongs to Integriq",
       "feature": "bpv",
       "featureConfidence": "high",
-      "learniq": "no",
+      "learniq": "yes",
       "moodle": "no",
       "moodle-workplace": "unknown",
       "ilias": "no",
