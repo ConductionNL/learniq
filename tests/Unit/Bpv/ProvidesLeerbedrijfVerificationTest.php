@@ -107,7 +107,7 @@ class ProvidesLeerbedrijfVerificationTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/workplace-leerbedrijf-check-through-integriq/specs/bpv/spec.md#requirement-leerbedrijf-verification-is-a-pluggable-provider
+	 * @spec openspec/changes/archive/2026-11-28-workplace-leerbedrijf-check-through-integriq/specs/bpv/spec.md#requirement-leerbedrijf-verification-is-a-pluggable-provider
 	 */
 	public function testOnlyTheIntegriqProviderShipsInTheApp(): void {
 		$libDir = __DIR__ . '/../../../lib';
