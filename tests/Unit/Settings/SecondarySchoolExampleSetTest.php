@@ -991,4 +991,34 @@ class SecondarySchoolExampleSetTest extends TestCase {
 
 		self::assertSame(0, $exitCode, implode("\n", $output));
 	}//end testTheFileIsWhatTheGeneratorProduces()
+
+	/**
+	 * Fenna's published report cards and her approved profile choice carry a PDF,
+	 * so her Documenten page lists them (school-documents-on-the-portal T6).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#requirement-an-example-sets-papers-carry-a-readable-file
+	 */
+	public function testFennasPapersCarryTheirFiles(): void {
+		$path  = dirname(path: __DIR__, levels: 3) . '/lib/Settings/profiles/vo.json';
+		$set   = json_decode(json: (string)file_get_contents(filename: $path), associative: true);
+		$files = self::by(rows: $set['x-example-files'], field: 'uuid');
+		$fenna = self::by(rows: self::of(schema: 'learner-profile'), field: 'ncUserId')['vo-leerling-121'];
+
+		$names = [];
+		foreach (self::of(schema: 'report-card') as $card) {
+			if ($card['learnerRef'] === $fenna['uuid'] && $card['lifecycle'] === 'published-to-parents') {
+				self::assertContains(needle: $card['mentorComment'], haystack: $files[$card['uuid']]['lines']);
+				$names[] = $files[$card['uuid']]['fileName'];
+			}
+		}
+
+		self::assertSame(expected: ['Periode 1, november 2025.pdf', 'Periode 2, maart 2026.pdf', 'Periode 3, juli 2026.pdf'], actual: $names);
+
+		$choice = self::by(rows: self::of(schema: 'subject-choice'), field: 'uuid')['ee020011-0000-4000-8000-000000000010'];
+		self::assertSame(expected: [$fenna['uuid'], 'approved'], actual: [$choice['learnerRef'], $choice['lifecycle']]);
+		self::assertSame(expected: 'Profielkeuze 2026-2027.pdf', actual: $files[$choice['uuid']]['fileName']);
+		self::assertCount(expectedCount: 4, haystack: $files);
+	}//end testFennasPapersCarryTheirFiles()
 }//end class

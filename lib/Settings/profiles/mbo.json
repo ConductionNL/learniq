@@ -6666,5 +6666,22 @@
     }
   },
   "paths": {},
-  "components": {}
+  "components": {},
+  "x-example-files": [
+    {
+      "uuid": "ee030016-0000-4000-8000-000000000152",
+      "schema": "praktijkovereenkomst",
+      "fileName": "Praktijkovereenkomst Bakker Techniek BV.pdf",
+      "title": "Praktijkovereenkomst: Milan de Groot",
+      "lines": [
+        "Esdoornveen",
+        "",
+        "Opleiding: Mechatronica niveau 4",
+        "Leerbedrijf: Bakker Techniek BV",
+        "Periode: 2026-08-31 tot en met 2027-01-29",
+        "",
+        "Beroepspraktijkvorming bij Bakker Techniek BV van maandag 31 augustus 2026 tot en met vrijdag 29 januari 2027, op maandag, dinsdag en woensdag van 08.00 tot 16.30 uur, samen 480 uur. Praktijkopleider Petra Bakker, BPV-begeleider Ruud Hermans. Het leerbedrijf is erkend door SBB; de student volgt de werktijden en huisregels van het leerbedrijf."
+      ]
+    }
+  ]
 }
