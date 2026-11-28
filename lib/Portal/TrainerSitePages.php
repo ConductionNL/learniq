@@ -747,7 +747,7 @@ class TrainerSitePages {
 	 *
 	 * @spec openspec/changes/an-invited-trainer-may-assess/specs/bpv/spec.md#requirement-an-invited-trainer-may-submit-a-werkproces-assessment
 	 * @spec openspec/changes/site-workplace-trainer-portal-design/specs/portal-contribution/spec.md#requirement-new-a-trainer-assesses-a-werkproces-in-plain-words
-	 * @spec openspec/changes/trainer-saves-an-assessment-for-later/tasks.md#T1
+	 * @spec openspec/specs/bpv/spec.md#requirement-a-trainers-unfinished-assessment-is-kept-apart-from-the-assessments
 	 */
 	private function assessmentAction(): array {
 		return [

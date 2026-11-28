@@ -108,7 +108,7 @@ class PlacementPagesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/trainer-saves-an-assessment-for-later/tasks.md#T1
+	 * @spec openspec/specs/bpv/spec.md#requirement-a-trainers-unfinished-assessment-is-kept-apart-from-the-assessments
 	 */
 	public function testTheUnfinishedAssessmentIsKeptOnItsDraftSchema(): void {
 		$action = array_column(self::manifest(audience: 'praktijkopleider')['actions'], null, 'id')['createWerkprocesAssessment'];
