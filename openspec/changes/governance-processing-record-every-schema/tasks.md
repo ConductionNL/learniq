@@ -16,8 +16,9 @@
 
 ## 4. Close out
 
-- [ ] 4.1 Live check: import the register, export the record of processing in OpenRegister, count the activities and their schemas.
-- [ ] 4.2 Set row `gov-record-of-processing` to built and archive this change.
+- [x] 4.1 Live check: import the register, export the record of processing in OpenRegister, count the activities and their schemas.
+  - Run 28 Nov 2026 on a sandbox (Nextcloud 34, MariaDB, Redis, learniq development). On OpenRegister main the import is clean but the record holds none of learniq's activities: OpenRegister never built the OR-PA-2 seeder that writes declared activities on import (its `processing-activity-register` task 2.2 stayed a follow-up). Built in openregister#11402 (`processing-catalogue-seeded-on-import`, for the OR integrator). With that branch: learniq's register import reports 23 activities created, the record goes from 9 to 32, `/api/avg/accountability` lists all 23 learniq activities as drafts (`concept`), and the 85 learniq schemas that carry a block attribute to exactly those 23 codes. A re-import reports 23 kept and leaves an activity the privacy officer renamed and published unchanged.
+- [ ] 4.2 Set row `gov-record-of-processing` to built and archive this change. Waits until openregister#11402 is merged: until then the record on a released OpenRegister holds none of these activities.
 
 ## Build notes
 
