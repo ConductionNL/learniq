@@ -52,6 +52,7 @@ use OCA\Learniq\Listener\LearnerEngagementRollupHandler;
 use OCA\Learniq\Listener\LessonProgressHandler;
 use OCA\Learniq\Listener\SessionConflictListener;
 use OCA\Learniq\Listener\ShillinqContributionSettledListener;
+use OCA\Learniq\Listener\BookingInvoiceSettledListener;
 use OCA\Learniq\Listener\SubjectChoiceValidator;
 use OCP\EventDispatcher\IEventDispatcher;
 
@@ -190,18 +191,22 @@ class BootListenerRegistrar {
 	 * @return void
 	 *
 	 * @spec openspec/specs/payments/spec.md#requirement-a-settled-shillinq-contribution-grants-the-learners-entitlement
+	 * @spec openspec/changes/academy-invoices-on-the-portal/specs/portal-contribution/spec.md#requirement-a-paid-invoice-reads-paid-on-its-booking
 	 */
 	private function registerPaymentListeners(IEventDispatcher $dispatcher, string $appId): void {
-		$this->registerFilteredObjectListener(
-			dispatcher: $dispatcher,
-			subscription: [
-				'appId' => $appId,
-				'event' => ObjectUpdatedEvent::class,
-				'listener' => ShillinqContributionSettledListener::class,
-				'registers' => ['shillinq'],
-				'schemas' => ['PaymentRequest'],
-			]
-		);
+		// A settled fee grants the entitlement; a settled booking invoice marks the booking paid (academy-invoices-on-the-portal T3).
+		foreach ([ShillinqContributionSettledListener::class, BookingInvoiceSettledListener::class] as $listener) {
+			$this->registerFilteredObjectListener(
+				dispatcher: $dispatcher,
+				subscription: [
+					'appId' => $appId,
+					'event' => ObjectUpdatedEvent::class,
+					'listener' => $listener,
+					'registers' => ['shillinq'],
+					'schemas' => ['PaymentRequest'],
+				]
+			);
+		}
 	}//end registerPaymentListeners()
 
 	/**

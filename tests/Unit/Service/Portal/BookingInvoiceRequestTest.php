@@ -113,6 +113,10 @@ class BookingInvoiceRequestTest extends TestCase {
 			'client-organisation' => [
 				['id' => 'org-jansen', 'name' => 'Jansen Installatietechniek', 'contactName' => 'Linda de Wit', 'contactEmail' => 'linda@jansen.example'],
 			],
+			'course-booking' => [
+				['id' => 'bk-1122', 'courseName' => 'Waterzijdig inregelen', 'invoiceRef' => 'inv-1122', 'invoiceStatus' => 'open', 'lifecycle' => 'confirmed'],
+				['id' => 'bk-paid', 'invoiceRef' => 'inv-1100', 'invoiceStatus' => 'paid', 'lifecycle' => 'confirmed'],
+			],
 		];
 		$objectService = $this->createMock(originalClassName: ObjectService::class);
 		$objectService->method('find')->willReturnCallback(
@@ -267,4 +271,93 @@ class BookingInvoiceRequestTest extends TestCase {
 		$this->assertNull(actual: $this->service(answer: $skipped)->requestFor(booking: self::booking()));
 		$this->assertSame(expected: [], actual: $this->saved);
 	}//end testARefusedOrSkippedRaiseStoresNothing()
+
+	/**
+	 * The company's KvK number goes on the debtor, so shillinq registers the
+	 * customer under it and the employer portal lists the invoice; a company
+	 * without a valid number is invoiced by name and e-mail address only.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/academy-invoices-on-the-portal/specs/portal-contribution/spec.md#requirement-an-employer-reads-the-invoices-of-her-bookings
+	 */
+	public function testTheDebtorCarriesTheCompanysKvkNumber(): void {
+		$company = ['name' => 'Jansen Installatietechniek', 'contactEmail' => 'linda@jansen.example'];
+		$payload = BookingInvoiceRequest::payload(
+			booking: self::booking(),
+			course: self::COURSE,
+			company: array_merge($company, ['kvkNumber' => '1234 5678']),
+			administrationId: 'adm-academy'
+		);
+		$this->assertSame(
+			expected: ['name' => 'Jansen Installatietechniek', 'email' => 'linda@jansen.example', 'kvkNumber' => '12345678'],
+			actual: $payload['recipients'][0]['debtor']
+		);
+
+		$withoutNumber = BookingInvoiceRequest::payload(
+			booking: self::booking(),
+			course: self::COURSE,
+			company: array_merge($company, ['kvkNumber' => 'KVK-12']),
+			administrationId: 'adm-academy'
+		);
+		$this->assertArrayNotHasKey(key: 'kvkNumber', array: $withoutNumber['recipients'][0]['debtor']);
+	}//end testTheDebtorCarriesTheCompanysKvkNumber()
+
+	/**
+	 * A payment request settled for a booking's invoice.
+	 *
+	 * @param array<string, mixed> $subject Fields of the subject to change.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function settled(array $subject=[]): array {
+		return [
+			'id' => 'pr-1122',
+			'settledAt' => '2026-09-24T10:00:00+00:00',
+			'subject' => array_merge(
+				['app' => 'learniq', 'type' => 'course-booking', 'register' => 'learniq', 'schema' => 'course-booking', 'id' => 'bk-1122'],
+				$subject
+			),
+		];
+	}//end settled()
+
+	/**
+	 * F-2026-1122 is paid: its booking reads paid, every other field kept.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/academy-invoices-on-the-portal/specs/portal-contribution/spec.md#requirement-a-paid-invoice-reads-paid-on-its-booking
+	 */
+	public function testASettledInvoiceMarksItsBookingPaid(): void {
+		$this->assertTrue(condition: $this->service()->markPaid(request: self::settled()));
+
+		$this->assertCount(expectedCount: 1, haystack: $this->saved);
+		$this->assertSame(expected: 'course-booking', actual: $this->saved[0]['schema']);
+		$this->assertSame(expected: 'bk-1122', actual: $this->saved[0]['uuid']);
+		$this->assertSame(expected: 'paid', actual: $this->saved[0]['object']['invoiceStatus']);
+		$this->assertSame(expected: 'inv-1122', actual: $this->saved[0]['object']['invoiceRef']);
+		$this->assertSame(expected: 'confirmed', actual: $this->saved[0]['object']['lifecycle']);
+		$this->assertSame(
+			expected: 'bk-1122',
+			actual: BookingInvoiceRequest::bookingIdOf(request: self::settled(subject: ['schema' => 'CourseBooking']))
+		);
+	}//end testASettledInvoiceMarksItsBookingPaid()
+
+	/**
+	 * A fee item, another app's subject, an unknown booking or one already
+	 * paid changes nothing; a failed save is logged, not thrown.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/academy-invoices-on-the-portal/specs/portal-contribution/spec.md#requirement-a-paid-invoice-reads-paid-on-its-booking
+	 */
+	public function testOnlyALearniqCourseBookingIsMarkedPaid(): void {
+		$service = $this->service();
+		$others  = [['schema' => 'fee-item', 'id' => 'fee-1'], ['app' => 'shillinq'], ['id' => 'bk-unknown'], ['id' => 'bk-paid'], ['id' => '']];
+		foreach ($others as $subject) {
+			$this->assertFalse(condition: $service->markPaid(request: self::settled(subject: $subject)));
+		}
+
+		$this->assertSame(expected: [], actual: $this->saved);
+	}//end testOnlyALearniqCourseBookingIsMarkedPaid()
 }//end class

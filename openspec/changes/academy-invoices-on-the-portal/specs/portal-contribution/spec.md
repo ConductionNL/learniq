@@ -19,13 +19,36 @@ When a company's course booking becomes confirmed and carries no invoice yet, le
 
 ### Requirement: An employer reads the invoices of her bookings
 
-The employer audience MUST declare `employerInvoices` over her own organisation's bookings that carry an invoice reference, showing the invoice number, the course, the participants line, the due date, the status in words and a link to the document in shillinq, which owns the invoice. A booking of another organisation MUST NOT be read.
+The employer MUST read the invoices of her own company's bookings on the portal, with the invoice number, the line (participants times the course), the due date, the status in words and the document, and MUST be able to pay them. Shillinq, which owns the invoice, serves them to the `employer` audience in its own contribution ("Facturen"), scoped by the company the eHerkenning session signs in for (`session.kvk` against the customer's `kvkNumber`; decision 29 Nov 2026, b-learniq 03:55:45Z option (b), shillinq `portal-employer-invoices`). learniq MUST therefore name the company's KvK number on the debtor of every booking invoice it raises, when the company has a valid eight-digit one, so the invoice lands on the customer registered under that number. learniq declares no invoice collection of its own. An invoice of another company MUST NOT be read.
+
+#### Scenario: The raise names the company's KvK number
+- **GIVEN** Jansen Installatietechniek is registered with KvK number 12345678
+- **WHEN** its confirmed booking asks shillinq for an invoice
+- **THEN** the debtor carries `kvkNumber` 12345678 beside the company's name and Linda's e-mail address
+- **AND** a company without a valid KvK number is still invoiced, by name and e-mail address only
+- @e2e exclude server-side hand-off to shillinq; covered by `BookingInvoiceRequestTest::testTheDebtorCarriesTheCompanysKvkNumber`
 
 #### Scenario: One open, one paid
 - **GIVEN** Jansen Installatietechniek has F-2026-1184 open until 22 October and F-2026-1122 paid on 24 September
-- **WHEN** Linda opens Certificaten en documenten
+- **WHEN** Linda signs in for KvK 12345678 and opens Facturen
 - **THEN** F-2026-1184 reads "Nog te betalen" and F-2026-1122 "Betaald", each with its document
-- @e2e exclude spec-only proposal; depends on the shillinq contribution (design.md)
+- @e2e exclude served by shillinq's employer contribution; the walk is shillinq `portal-employer-invoices` task 2 (live) with the T4 example set
+
+### Requirement: A paid invoice reads paid on its booking
+
+When shillinq first marks the payment request of a booking's invoice settled (`settledAt` set where it was empty), learniq MUST set that booking's `invoiceStatus` to `paid`, and MUST change nothing else on the booking. A settled request whose subject is not one of learniq's course bookings, an update that is not the settled edge, or a booking that already reads `paid` MUST change nothing. A failure MUST be logged and MUST NOT fail shillinq's save.
+
+#### Scenario: F-2026-1122 is paid
+- **GIVEN** the booking of Waterzijdig inregelen carries `invoiceRef` F-2026-1122 and `invoiceStatus` `open`
+- **WHEN** shillinq stamps `settledAt` on its payment request
+- **THEN** the booking reads `invoiceStatus` `paid`
+- @e2e exclude server-side listener on shillinq's write; covered by `BookingInvoiceRequestTest::testASettledInvoiceMarksItsBookingPaid` and `BookingInvoiceSettledListenerTest::testTheSettledEdgeOfABookingInvoiceMarksItPaid`
+
+#### Scenario: A school contribution is not a booking
+- **GIVEN** a settled payment request for a learner's fee item
+- **WHEN** the listener sees it
+- **THEN** no booking changes
+- @e2e exclude server-side; covered by `BookingInvoiceRequestTest::testOnlyALearniqCourseBookingIsMarkedPaid`
 
 ### Requirement: A course carries its price
 

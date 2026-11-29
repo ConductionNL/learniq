@@ -12,7 +12,8 @@
  *
  * The amount is the course price excluding VAT times the places booked, with the
  * course's VAT rate. The company is the debtor, through its contact person's
- * e-mail address. A booking without a price, a company without an e-mail
+ * e-mail address and its KvK number, by which shillinq scopes the employer's
+ * invoices on the portal. A booking without a price, a company without an e-mail
  * address or a school without a shillinq administration asks for nothing; the
  * booking then stays without an invoice, so the administration's list of
  * invoices needing attention can show it (T3).
@@ -116,7 +117,7 @@ class BookingInvoiceRequest {
 				return null;
 			}
 
-			$this->store(booking: $booking, invoiceId: $invoiceId);
+			$this->store(booking: $booking, fields: ['invoiceRef' => $invoiceId, 'invoiceStatus' => 'open']);
 
 			return $invoiceId;
 		} catch (Throwable $exception) {
@@ -127,6 +128,69 @@ class BookingInvoiceRequest {
 			return null;
 		}//end try
 	}//end requestFor()
+
+	/**
+	 * Mark a booking paid when shillinq settled the payment request of its invoice.
+	 *
+	 * Called on shillinq's settled edge (ShillinqContributionSettledListener):
+	 * the request's subject is the chargeable this class raised, one of
+	 * learniq's course bookings. Only `invoiceStatus` changes. Never throws:
+	 * the invoice itself stays correct in shillinq, which owns it.
+	 *
+	 * @param array<string, mixed> $request The settled PaymentRequest.
+	 *
+	 * @return bool Whether a booking was marked paid.
+	 *
+	 * @spec openspec/changes/academy-invoices-on-the-portal/specs/portal-contribution/spec.md#requirement-a-paid-invoice-reads-paid-on-its-booking
+	 */
+	public function markPaid(array $request): bool {
+		$bookingId = self::bookingIdOf(request: $request);
+		if ($bookingId === null) {
+			return false;
+		}
+
+		try {
+			$booking = $this->row(schema: self::BOOKING_SCHEMA, id: $bookingId);
+			if ($booking === null || ($booking['invoiceStatus'] ?? null) === 'paid') {
+				return false;
+			}
+
+			$this->store(booking: array_merge($booking, ['id' => $bookingId]), fields: ['invoiceStatus' => 'paid']);
+
+			return true;
+		} catch (Throwable $exception) {
+			$this->logger->warning(
+				'[BookingInvoiceRequest] Booking {booking} could not be marked paid: {msg}',
+				['booking' => $bookingId, 'msg' => $exception->getMessage()]
+			);
+			return false;
+		}
+	}//end markPaid()
+
+	/**
+	 * The course booking a payment request's subject names, or null.
+	 *
+	 * @param array<string, mixed> $request The PaymentRequest.
+	 *
+	 * @return string|null
+	 *
+	 * @spec openspec/changes/academy-invoices-on-the-portal/specs/portal-contribution/spec.md#requirement-a-paid-invoice-reads-paid-on-its-booking
+	 */
+	public static function bookingIdOf(array $request): ?string {
+		$subject = ($request['subject'] ?? null);
+		if (is_array($subject) === false || ($subject['app'] ?? null) !== AppIdentity::APP_ID) {
+			return null;
+		}
+
+		// Read the schema without its spelling: `course-booking` or `CourseBooking`.
+		$schema = strtolower((string)preg_replace('/[^A-Za-z]/', '', (string)($subject['schema'] ?? '')));
+		$id     = trim((string)($subject['id'] ?? ''));
+		if ($schema !== 'coursebooking' || $id === '') {
+			return null;
+		}
+
+		return $id;
+	}//end bookingIdOf()
 
 	/**
 	 * Whether a booking is confirmed and has no invoice yet.
@@ -152,6 +216,7 @@ class BookingInvoiceRequest {
 	 * @return array<string, mixed>|null
 	 *
 	 * @spec openspec/changes/academy-invoices-on-the-portal/specs/portal-contribution/spec.md#requirement-a-confirmed-booking-asks-shillinq-for-its-invoice
+	 * @spec openspec/changes/academy-invoices-on-the-portal/specs/portal-contribution/spec.md#requirement-an-employer-reads-the-invoices-of-her-bookings
 	 */
 	public static function payload(array $booking, array $course, array $company, string $administrationId): ?array {
 		$places = (int)($booking['participantCount'] ?? 0);
@@ -177,7 +242,7 @@ class BookingInvoiceRequest {
 			'administrationId' => trim($administrationId),
 			'language' => 'nl',
 			'recipients' => [
-				['debtor' => ['name' => self::debtorName(company: $company), 'email' => $email]],
+				['debtor' => self::debtor(company: $company, email: $email)],
 			],
 		];
 
@@ -232,6 +297,28 @@ class BookingInvoiceRequest {
 	}//end label()
 
 	/**
+	 * The debtor: the company by name and contact e-mail, and its KvK number
+	 * when it has a valid one, so shillinq registers the customer under it and
+	 * the employer portal's session.kvk scope lists the invoice.
+	 *
+	 * @param array<string, mixed> $company The company.
+	 * @param string               $email   The contact person's e-mail address.
+	 *
+	 * @return array<string, string>
+	 *
+	 * @spec openspec/changes/academy-invoices-on-the-portal/specs/portal-contribution/spec.md#requirement-an-employer-reads-the-invoices-of-her-bookings
+	 */
+	private static function debtor(array $company, string $email): array {
+		$debtor = ['name' => self::debtorName(company: $company), 'email' => $email];
+		$kvk    = preg_replace('/\s+/', '', (string)($company['kvkNumber'] ?? ''));
+		if (preg_match('/^\d{8}$/', (string)$kvk) === 1) {
+			$debtor['kvkNumber'] = (string)$kvk;
+		}
+
+		return $debtor;
+	}//end debtor()
+
+	/**
 	 * Who the invoice is addressed to: the company, for its contact person.
 	 *
 	 * @param array<string, mixed> $company The company.
@@ -277,18 +364,18 @@ class BookingInvoiceRequest {
 	}//end row()
 
 	/**
-	 * Store the invoice reference and its first status on the booking.
+	 * Store invoice fields on the booking, every other field kept.
 	 *
-	 * @param array<string, mixed> $booking   The booking, with its id.
-	 * @param string               $invoiceId The invoice shillinq raised.
+	 * @param array<string, mixed> $booking The booking, with its id.
+	 * @param array<string, string> $fields  The invoice fields to set.
 	 *
 	 * @return void
 	 *
 	 * @throws Throwable When OpenRegister cannot be written.
 	 */
-	private function store(array $booking, string $invoiceId): void {
+	private function store(array $booking, array $fields): void {
 		$this->objectService->saveObject(
-			object: array_merge($booking, ['invoiceRef' => $invoiceId, 'invoiceStatus' => 'open']),
+			object: array_merge($booking, $fields),
 			options: new ObjectSaveOptions(
 				target: new ObjectFindTarget(register: self::REGISTER, schema: self::BOOKING_SCHEMA),
 				uuid: (string)$booking['id']
