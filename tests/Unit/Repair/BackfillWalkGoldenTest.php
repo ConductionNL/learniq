@@ -238,7 +238,7 @@ class BackfillWalkGoldenTest extends TestCase {
 			],
 			'readable copies' => [
 				BackfillReadableCopies::class,
-				['grade-entry', 'enrolment', 'portfolio-share', 'teacher-availability', 'learner-profile'],
+				['grade-entry', 'enrolment', 'portfolio-share', 'teacher-availability', 'learner-profile', 'bpv-hour-week'],
 				[
 					'log [BackfillReadableCopies] Stopped early on {schema}: {msg} {"schema":"grade-entry","msg":"page two gone"}',
 					'info BackfillReadableCopies grade-entry: 0 stamped, 0 failed, of 200 scanned. []',
@@ -250,6 +250,8 @@ class BackfillWalkGoldenTest extends TestCase {
 					'info BackfillReadableCopies teacher-availability: 0 stamped, 0 failed, of 200 scanned. []',
 					'log [BackfillReadableCopies] Stopped early on {schema}: {msg} {"schema":"learner-profile","msg":"page two gone"}',
 					'info BackfillReadableCopies learner-profile: 0 stamped, 0 failed, of 200 scanned. []',
+					'log [BackfillReadableCopies] Stopped early on {schema}: {msg} {"schema":"bpv-hour-week","msg":"page two gone"}',
+					'info BackfillReadableCopies bpv-hour-week: 0 stamped, 0 failed, of 200 scanned. []',
 				],
 			],
 			'report card grade lines' => [
