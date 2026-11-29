@@ -37,6 +37,24 @@ require_once __DIR__ . '/../../../Support/CapturingLogger.php';
 class BookingInvoiceRequestTest extends TestCase {
 
 	/**
+	 * The course of the board: 450 excluding 21% VAT.
+	 *
+	 * @var array<string, mixed>
+	 */
+	private const COURSE = ['id' => 'course-fgas', 'name' => 'F-gassen', 'price' => ['amount' => 450, 'currency' => 'EUR'], 'vatRate' => 21];
+
+	/**
+	 * Shillinq's answer for one raised recipient.
+	 *
+	 * @var array<string, mixed>
+	 */
+	private const RAISED = [
+		'results' => [
+			['index' => 0, 'status' => 'raised', 'invoiceId' => 'inv-1184', 'invoiceNumber' => 'CTB-2026-1A2B3C4D-0001', 'paymentRequestId' => 'pr-1'],
+		],
+	];
+
+	/**
 	 * The raise calls shillinq received.
 	 *
 	 * @var array<int, array<string, mixed>>
@@ -84,22 +102,24 @@ class BookingInvoiceRequestTest extends TestCase {
 	 * @return BookingInvoiceRequest
 	 */
 	private function service(
-		array $course=['id' => 'course-fgas', 'name' => 'F-gassen', 'price' => ['amount' => 450, 'currency' => 'EUR'], 'vatRate' => 21],
-		?array $answer=['results' => [['index' => 0, 'status' => 'raised', 'invoiceId' => 'inv-1184', 'invoiceNumber' => 'CTB-2026-1A2B3C4D-0001', 'paymentRequestId' => 'pr-1']]],
+		array $course=self::COURSE,
+		?array $answer=self::RAISED,
 		string $administration='adm-academy',
 		bool $available=true,
 		?CapturingLogger $logger=null,
 	): BookingInvoiceRequest {
 		$rows = [
 			'course' => [$course],
-			'client-organisation' => [['id' => 'org-jansen', 'name' => 'Jansen Installatietechniek', 'contactName' => 'Linda de Wit', 'contactEmail' => 'linda@jansen.example']],
+			'client-organisation' => [
+				['id' => 'org-jansen', 'name' => 'Jansen Installatietechniek', 'contactName' => 'Linda de Wit', 'contactEmail' => 'linda@jansen.example'],
+			],
 		];
-		$objectService = $this->createMock(ObjectService::class);
+		$objectService = $this->createMock(originalClassName: ObjectService::class);
 		$objectService->method('find')->willReturnCallback(
 			static function (int|string $id, ?ObjectFindOptions $options=null) use ($rows): ?ObjectEntity {
 				foreach (($rows[(string)$options?->schema] ?? []) as $row) {
 					if (($row['id'] ?? null) === $id) {
-						return OrEntityFactory::make($row, (string)$options?->schema);
+						return OrEntityFactory::make(data: $row, schema: (string)$options?->schema);
 					}
 				}
 
@@ -109,11 +129,11 @@ class BookingInvoiceRequestTest extends TestCase {
 		$objectService->method('saveObject')->willReturnCallback(
 			function (array|ObjectEntity $object, ObjectSaveOptions $options=new ObjectSaveOptions()): ObjectEntity {
 				$this->saved[] = ['schema' => (string)$options->target?->schema, 'uuid' => $options->uuid, 'object' => (array)$object];
-				return OrEntityFactory::make((array)$object, 'course-booking');
+				return OrEntityFactory::make(data: (array)$object, schema: 'course-booking');
 			}
 		);
 
-		$shillinq = $this->createMock(ShillinqContributionClient::class);
+		$shillinq = $this->createMock(originalClassName: ShillinqContributionClient::class);
 		$shillinq->method('isAvailable')->willReturn($available);
 		$shillinq->method('raise')->willReturnCallback(
 			function (array $payload) use ($answer): array {
@@ -126,10 +146,15 @@ class BookingInvoiceRequestTest extends TestCase {
 			}
 		);
 
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturn($administration);
 
-		return new BookingInvoiceRequest($objectService, $shillinq, $appConfig, ($logger ?? new CapturingLogger()));
+		return new BookingInvoiceRequest(
+			objectService: $objectService,
+			shillinq: $shillinq,
+			appConfig: $appConfig,
+			logger: ($logger ?? new CapturingLogger())
+		);
 	}//end service()
 
 	/**
@@ -139,26 +164,32 @@ class BookingInvoiceRequestTest extends TestCase {
 	 * @return void
 	 */
 	public function testAConfirmedBookingAsksForOneInvoiceAndKeepsItsReference(): void {
-		$ref = $this->service()->requestFor(self::booking());
+		$ref = $this->service()->requestFor(booking: self::booking());
 
-		$this->assertSame('inv-1184', $ref);
-		$this->assertCount(1, $this->sent);
+		$this->assertSame(expected: 'inv-1184', actual: $ref);
+		$this->assertCount(expectedCount: 1, haystack: $this->sent);
 		$call = $this->sent[0];
-		$this->assertSame(['app' => 'learniq', 'type' => 'course-booking', 'register' => 'learniq', 'schema' => 'course-booking', 'id' => 'bk-1'], $call['chargeable']);
-		$this->assertSame(1350.0, $call['amount']);
-		$this->assertSame(21.0, $call['vatRate']);
-		$this->assertSame('EUR', $call['currency']);
-		$this->assertFalse($call['voluntary']);
-		$this->assertSame('adm-academy', $call['administrationId']);
-		$this->assertSame('3 x F-gassen: herhaling en examen, donderdag 8 oktober', $call['description']);
-		$this->assertSame([['debtor' => ['name' => 'Jansen Installatietechniek', 'email' => 'linda@jansen.example']]], $call['recipients']);
+		$this->assertSame(
+			expected: ['app' => 'learniq', 'type' => 'course-booking', 'register' => 'learniq', 'schema' => 'course-booking', 'id' => 'bk-1'],
+			actual: $call['chargeable']
+		);
+		$this->assertSame(expected: 1350.0, actual: $call['amount']);
+		$this->assertSame(expected: 21.0, actual: $call['vatRate']);
+		$this->assertSame(expected: 'EUR', actual: $call['currency']);
+		$this->assertFalse(condition: $call['voluntary']);
+		$this->assertSame(expected: 'adm-academy', actual: $call['administrationId']);
+		$this->assertSame(expected: '3 x F-gassen: herhaling en examen, donderdag 8 oktober', actual: $call['description']);
+		$this->assertSame(
+			expected: [['debtor' => ['name' => 'Jansen Installatietechniek', 'email' => 'linda@jansen.example']]],
+			actual: $call['recipients']
+		);
 
-		$this->assertCount(1, $this->saved);
-		$this->assertSame('course-booking', $this->saved[0]['schema']);
-		$this->assertSame('bk-1', $this->saved[0]['uuid']);
-		$this->assertSame('inv-1184', $this->saved[0]['object']['invoiceRef']);
-		$this->assertSame('open', $this->saved[0]['object']['invoiceStatus']);
-		$this->assertSame(3, $this->saved[0]['object']['participantCount']);
+		$this->assertCount(expectedCount: 1, haystack: $this->saved);
+		$this->assertSame(expected: 'course-booking', actual: $this->saved[0]['schema']);
+		$this->assertSame(expected: 'bk-1', actual: $this->saved[0]['uuid']);
+		$this->assertSame(expected: 'inv-1184', actual: $this->saved[0]['object']['invoiceRef']);
+		$this->assertSame(expected: 'open', actual: $this->saved[0]['object']['invoiceStatus']);
+		$this->assertSame(expected: 3, actual: $this->saved[0]['object']['participantCount']);
 	}//end testAConfirmedBookingAsksForOneInvoiceAndKeepsItsReference()
 
 	/**
@@ -169,12 +200,12 @@ class BookingInvoiceRequestTest extends TestCase {
 	public function testOnlyAConfirmedBookingWithoutAnInvoiceAsks(): void {
 		$service = $this->service();
 
-		$this->assertNull($service->requestFor(self::booking(['lifecycle' => 'received'])));
-		$this->assertNull($service->requestFor(self::booking(['invoiceRef' => 'inv-old'])));
-		$this->assertNull($service->requestFor(self::booking(['id' => ''])));
-		$this->assertNull($this->service(available: false)->requestFor(self::booking()));
-		$this->assertSame([], $this->sent);
-		$this->assertSame([], $this->saved);
+		$this->assertNull(actual: $service->requestFor(booking: self::booking(overrides: ['lifecycle' => 'received'])));
+		$this->assertNull(actual: $service->requestFor(booking: self::booking(overrides: ['invoiceRef' => 'inv-old'])));
+		$this->assertNull(actual: $service->requestFor(booking: self::booking(overrides: ['id' => ''])));
+		$this->assertNull(actual: $this->service(available: false)->requestFor(booking: self::booking()));
+		$this->assertSame(expected: [], actual: $this->sent);
+		$this->assertSame(expected: [], actual: $this->saved);
 	}//end testOnlyAConfirmedBookingWithoutAnInvoiceAsks()
 
 	/**
@@ -184,12 +215,19 @@ class BookingInvoiceRequestTest extends TestCase {
 	 * @return void
 	 */
 	public function testNothingIsAskedWithoutAPriceADebtorOrAnAdministration(): void {
-		$this->assertNull($this->service(course: ['id' => 'course-fgas', 'name' => 'F-gassen'])->requestFor(self::booking()));
-		$this->assertNull($this->service(administration: '')->requestFor(self::booking()));
-		$this->assertNull($this->service()->requestFor(self::booking(['organisationRef' => 'org-unknown'])));
-		$this->assertSame([], $this->sent);
+		$this->assertNull(actual: $this->service(course: ['id' => 'course-fgas', 'name' => 'F-gassen'])->requestFor(booking: self::booking()));
+		$this->assertNull(actual: $this->service(administration: '')->requestFor(booking: self::booking()));
+		$this->assertNull(actual: $this->service()->requestFor(booking: self::booking(overrides: ['organisationRef' => 'org-unknown'])));
+		$this->assertSame(expected: [], actual: $this->sent);
 
-		$this->assertNull(BookingInvoiceRequest::payload(self::booking(['participantCount' => 0]), ['price' => ['amount' => 450]], ['contactEmail' => 'a@b.example'], 'adm'));
+		$this->assertNull(
+			actual: BookingInvoiceRequest::payload(
+				booking: self::booking(overrides: ['participantCount' => 0]),
+				course: ['price' => ['amount' => 450]],
+				company: ['contactEmail' => 'a@b.example'],
+				administrationId: 'adm'
+			)
+		);
 	}//end testNothingIsAskedWithoutAPriceADebtorOrAnAdministration()
 
 	/**
@@ -199,17 +237,17 @@ class BookingInvoiceRequestTest extends TestCase {
 	 */
 	public function testACourseWithoutARateSendsNone(): void {
 		$payload = BookingInvoiceRequest::payload(
-			self::booking(['participantCount' => 1, 'bookingLabel' => null, 'courseName' => 'Waterzijdig inregelen']),
-			['price' => ['amount' => 295.5]],
-			['contactName' => 'Linda de Wit', 'contactEmail' => 'linda@jansen.example'],
-			'adm'
+			booking: self::booking(overrides: ['participantCount' => 1, 'bookingLabel' => null, 'courseName' => 'Waterzijdig inregelen']),
+			course: ['price' => ['amount' => 295.5]],
+			company: ['contactName' => 'Linda de Wit', 'contactEmail' => 'linda@jansen.example'],
+			administrationId: 'adm'
 		);
 
-		$this->assertIsArray($payload);
-		$this->assertArrayNotHasKey('vatRate', $payload);
-		$this->assertSame(295.5, $payload['amount']);
-		$this->assertSame('1 x Waterzijdig inregelen', $payload['description']);
-		$this->assertSame('Linda de Wit', $payload['recipients'][0]['debtor']['name']);
+		$this->assertIsArray(actual: $payload);
+		$this->assertArrayNotHasKey(key: 'vatRate', array: $payload);
+		$this->assertSame(expected: 295.5, actual: $payload['amount']);
+		$this->assertSame(expected: '1 x Waterzijdig inregelen', actual: $payload['description']);
+		$this->assertSame(expected: 'Linda de Wit', actual: $payload['recipients'][0]['debtor']['name']);
 	}//end testACourseWithoutARateSendsNone()
 
 	/**
@@ -219,12 +257,14 @@ class BookingInvoiceRequestTest extends TestCase {
 	 */
 	public function testARefusedOrSkippedRaiseStoresNothing(): void {
 		$logger = new CapturingLogger();
-		$this->assertNull($this->service(answer: null, logger: $logger)->requestFor(self::booking()));
-		$this->assertSame('warning', $logger->records[0]['level']);
-		$this->assertStringContainsString('403', (string)$logger->records[0]['context']['msg']);
+		$this->assertNull(actual: $this->service(answer: null, logger: $logger)->requestFor(booking: self::booking()));
+		$this->assertSame(expected: 'warning', actual: $logger->records[0]['level']);
+		$this->assertStringContainsString(needle: '403', haystack: (string)$logger->records[0]['context']['msg']);
 
-		$skipped = ['results' => [['index' => 0, 'status' => 'skipped', 'reason' => 'already-raised', 'paymentRequestId' => 'pr-1']]];
-		$this->assertNull($this->service(answer: $skipped)->requestFor(self::booking()));
-		$this->assertSame([], $this->saved);
+		$skipped = [
+			'results' => [['index' => 0, 'status' => 'skipped', 'reason' => 'already-raised', 'paymentRequestId' => 'pr-1']],
+		];
+		$this->assertNull(actual: $this->service(answer: $skipped)->requestFor(booking: self::booking()));
+		$this->assertSame(expected: [], actual: $this->saved);
 	}//end testARefusedOrSkippedRaiseStoresNothing()
 }//end class

@@ -103,7 +103,10 @@ class BookingInvoiceRequest {
 				administrationId: $this->appConfig->getValueString(AppIdentity::APP_ID, ContributionRaiser::ADMINISTRATION_KEY, '')
 			);
 			if ($payload === null) {
-				$this->logger->info('[BookingInvoiceRequest] Booking {booking} has no price, no company e-mail address or no shillinq administration; no invoice asked.', ['booking' => $bookingId]);
+				$this->logger->info(
+					'[BookingInvoiceRequest] Booking {booking} has no price, no company e-mail address or no shillinq administration; no invoice asked.',
+					['booking' => $bookingId]
+				);
 				return null;
 			}
 
@@ -117,7 +120,10 @@ class BookingInvoiceRequest {
 
 			return $invoiceId;
 		} catch (Throwable $exception) {
-			$this->logger->warning('[BookingInvoiceRequest] The invoice of booking {booking} could not be asked: {msg}', ['booking' => $bookingId, 'msg' => $exception->getMessage()]);
+			$this->logger->warning(
+				'[BookingInvoiceRequest] The invoice of booking {booking} could not be asked: {msg}',
+				['booking' => $bookingId, 'msg' => $exception->getMessage()]
+			);
 			return null;
 		}//end try
 	}//end requestFor()
