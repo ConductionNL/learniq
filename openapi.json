@@ -8094,6 +8094,32 @@
                 }
             }
         },
+        "/portal/results-overview": {
+            "post": {
+                "operationId": "portal-proof-of-enrolment-results",
+                "summary": "Render the learner's overview of results for the current school year",
+                "description": "Render the learner's overview of results for the current school year. Public: it needs no login.",
+                "tags": [
+                    "portal-proof-of-enrolment"
+                ],
+                "security": [],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/attendance/excuse-requests/{id}/seen": {
             "post": {
                 "operationId": "excuse-request-seen-seen",
