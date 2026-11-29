@@ -2162,24 +2162,24 @@
       "area": "credentials",
       "name": "Push a certificate into someone's European digital identity wallet.",
       "built": {
-        "state": "building",
-        "evidence": "CredentialDetail (src/manifest.d/people.json:679, lifecycleActions :687) offers offerToWallet (lib/Settings/learniq_register.json:569, a self-loop issued to issued). Its requires guard never runs on a self-loop (openregister#4074, open), but the transition event does: lib/Listener/CredentialWalletTransitionListener.php:102 calls WalletOfferDelegationService::offer() (:194), which posts to integriq POST /api/eudi/credential-offers (integriq appinfo/routes.php:347; :320 here) and stores walletOfferStatus, walletOfferedAt and walletAttestationRef on the credential. Missing: no page shows the learner the offer link or QR code (the credential carries status fields only: walletOfferStatus, walletOfferedAt, walletOfferError), so no wallet can claim it; and lib/Settings/connections.json:35 needs openconnector_api_token set.",
+        "state": "built",
+        "evidence": "Staff run offerToWallet on CredentialDetail; lib/Listener/CredentialWalletTransitionListener.php calls lib/Service/WalletOfferDelegationService.php, which posts the signed payload to integriq POST /api/eudi/credential-offers (consumer JWT in learniq.openconnector_api_token) and stores walletOfferUri on the credential; the holder sees it as a QR code with a To wallet link in src/components/sections/CredentialWalletOffer.vue (body section on CredentialDetail, only for learnerUserId). Live 29 Nov 2026 with integriq development: tests/e2e/credential-wallet-offer.spec.ts 3/3 passed.",
         "owner": "ConductionNL/integriq",
         "change": "credential-wallet-offer-for-the-learner",
-        "reachedOn": "/credentials/:id > Actions > offerToWallet (staff); nothing for the learner",
-        "readOn": "2026-10-07",
+        "reachedOn": "/credentials/:id > Actions > offerToWallet (staff); the holder's In your wallet block on /credentials/:id",
+        "readOn": "2026-11-29",
         "note": "Spec round part 3 (7 Oct): the delivered part is 2026-07-13-eudi-wallet-credential-push; the missing part is specified in credential-wallet-offer-for-the-learner.",
         "spec": "openspec/specs/certification",
         "requirement": [
           "openspec/specs/certification :: offerToWallet transition pushes an issued Credential to the EUDI wallet",
-          "openspec/changes/credential-wallet-offer-for-the-learner/specs/certification :: The holder sees the offer on their own certificate"
+          "openspec/specs/certification :: The holder sees the offer on their own certificate"
         ]
       },
       "provider": "integriq",
       "providerHow": "read: the call site is in this repository and the adapter belongs to Integriq",
       "feature": "edci-and-europass-credentials",
       "featureConfidence": "medium",
-      "learniq": "partial",
+      "learniq": "yes",
       "moodle": "no",
       "moodle-workplace": "unknown",
       "ilias": "no",
