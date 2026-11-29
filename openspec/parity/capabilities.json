@@ -10936,17 +10936,17 @@
       "name": "Show a school's offered courses, programmes and school days on its public website.",
       "origin": "change",
       "built": {
-        "state": "building",
-        "evidence": "lib/Portal/PortalPublicIndex.php builds the index; the test schedule (task T5) is not built",
+        "state": "built",
+        "evidence": "lib/Portal/PortalPublicIndex.php builds the index (courses with runs, programmes, school days with a category, the public test schedule) and a page per course and programme; the example portals place nlCatalogue; live 29 Nov 2026 on all four example sites",
         "owner": "ConductionNL/learniq",
         "change": "portal-public-index",
-        "requirement": "openspec/changes/portal-public-index/specs/portal-contribution :: A school offers its portal an index of its public courses, programmes and school days",
-        "plan": "openspec/changes/portal-public-index"
+        "spec": "openspec/specs/portal-contribution",
+        "requirement": "openspec/specs/portal-contribution :: A school offers its portal an index of its public courses, programmes and school days"
       },
       "provider": "self",
       "providerHow": "read: the logic is in this repository, at the path in built.evidence",
       "feature": "portal-public-index",
-      "learniq": "partial",
+      "learniq": "yes",
       "moodle": "unknown",
       "moodle-workplace": "unknown",
       "ilias": "unknown",

@@ -43,9 +43,9 @@
       }
     },
     "headerSearch": {
-      "label": "Zoeken op de website",
-      "route": "/zoeken",
-      "placeholder": "Zoeken"
+      "label": "Zoek een opleiding",
+      "route": "/opleidingen",
+      "placeholder": "Zoek een opleiding"
     },
     "footer": {
       "description": "Vraag over een opleiding, je stage of je rooster? De Servicedesk helpt je verder.",
