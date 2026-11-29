@@ -21,7 +21,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/learner-list-and-page-follow-the-boards/specs/pupil-dossier/spec.md#requirement-the-pupils-page-opens-with-a-header-one-next-step-and-the-people-around-the-pupil
+ * @spec openspec/specs/pupil-dossier/spec.md#requirement-the-pupils-page-opens-with-a-header-one-next-step-and-the-people-around-the-pupil
  */
 
 declare(strict_types=1);
@@ -42,7 +42,7 @@ use OCP\IUserManager;
 /**
  * Builds the pupil page's opening data.
  *
- * @spec openspec/changes/learner-list-and-page-follow-the-boards/specs/pupil-dossier/spec.md#requirement-the-pupils-page-opens-with-a-header-one-next-step-and-the-people-around-the-pupil
+ * @spec openspec/specs/pupil-dossier/spec.md#requirement-the-pupils-page-opens-with-a-header-one-next-step-and-the-people-around-the-pupil
  */
 class PupilPageService implements PupilPageServiceInterface {
 
@@ -83,8 +83,8 @@ class PupilPageService implements PupilPageServiceInterface {
 	 *
 	 * @throws RollCallException 403 for a caller who may not open a group of this pupil, 404 for a pupil without a profile.
 	 *
-	 * @spec openspec/changes/learner-list-and-page-follow-the-boards/tasks.md#T3
-	 * @spec openspec/changes/learner-list-and-page-follow-the-boards/specs/pupil-dossier/spec.md#scenario-veras-page
+	 * @spec openspec/changes/archive/2026-11-29-learner-list-and-page-follow-the-boards/tasks.md#T3
+	 * @spec openspec/specs/pupil-dossier/spec.md#scenario-veras-page
 	 */
 	public function open(IUser $user, string $learnerId, ?string $cohortId=null): array {
 		$cohort = $this->cohortOf(user: $user, learnerId: $learnerId, cohortId: $cohortId);

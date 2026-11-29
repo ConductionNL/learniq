@@ -21,7 +21,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/learner-list-and-page-follow-the-boards/specs/pupil-dossier/spec.md#requirement-the-pupils-page-opens-with-a-header-one-next-step-and-the-people-around-the-pupil
+ * @spec openspec/specs/pupil-dossier/spec.md#requirement-the-pupils-page-opens-with-a-header-one-next-step-and-the-people-around-the-pupil
  */
 
 declare(strict_types=1);
@@ -35,7 +35,7 @@ use Throwable;
 /**
  * Reads a pupil's records for the pupil's page.
  *
- * @spec openspec/changes/learner-list-and-page-follow-the-boards/specs/pupil-dossier/spec.md#requirement-the-pupils-page-opens-with-a-header-one-next-step-and-the-people-around-the-pupil
+ * @spec openspec/specs/pupil-dossier/spec.md#requirement-the-pupils-page-opens-with-a-header-one-next-step-and-the-people-around-the-pupil
  */
 class PupilPageReader {
 
@@ -74,7 +74,7 @@ class PupilPageReader {
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @spec openspec/changes/learner-list-and-page-follow-the-boards/tasks.md#T3
+	 * @spec openspec/changes/archive/2026-11-29-learner-list-and-page-follow-the-boards/tasks.md#T3
 	 */
 	public function profileOf(string $learnerId): ?array {
 		foreach ($this->rows(schema: 'learner-profile', filters: ['ncUserId' => $learnerId]) as $row) {
@@ -93,7 +93,7 @@ class PupilPageReader {
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @spec openspec/changes/learner-list-and-page-follow-the-boards/tasks.md#T3
+	 * @spec openspec/changes/archive/2026-11-29-learner-list-and-page-follow-the-boards/tasks.md#T3
 	 */
 	public function profileById(string $profileId): ?array {
 		if ($profileId === '') {
@@ -111,7 +111,7 @@ class PupilPageReader {
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @spec openspec/changes/learner-list-and-page-follow-the-boards/tasks.md#T4
+	 * @spec openspec/changes/archive/2026-11-29-learner-list-and-page-follow-the-boards/tasks.md#T4
 	 */
 	public function byId(string $schema, string $id): ?array {
 		if ($id === '') {
@@ -143,7 +143,7 @@ class PupilPageReader {
 	 *
 	 * @return list<array<string, mixed>>
 	 *
-	 * @spec openspec/changes/learner-list-and-page-follow-the-boards/tasks.md#T4
+	 * @spec openspec/changes/archive/2026-11-29-learner-list-and-page-follow-the-boards/tasks.md#T4
 	 */
 	public function supportLessonOf(string $learnerId, string $today): array {
 		$followed = new SupportLessonFollowed();
@@ -163,7 +163,7 @@ class PupilPageReader {
 	 *
 	 * @return list<array<string, mixed>>
 	 *
-	 * @spec openspec/changes/learner-list-and-page-follow-the-boards/tasks.md#T3
+	 * @spec openspec/changes/archive/2026-11-29-learner-list-and-page-follow-the-boards/tasks.md#T3
 	 */
 	public function ofPupil(string $schema, string $learnerId): array {
 		return array_values(
@@ -183,7 +183,7 @@ class PupilPageReader {
 	 *
 	 * @return array<string, list<array<string, mixed>>>
 	 *
-	 * @spec openspec/changes/learner-list-and-page-follow-the-boards/tasks.md#T2
+	 * @spec openspec/changes/archive/2026-11-29-learner-list-and-page-follow-the-boards/tasks.md#T2
 	 */
 	public function ofPupils(string $schema, array $learnerIds, string $field='learnerId'): array {
 		$learnerIds = array_values(array_filter($learnerIds, static fn (mixed $id): bool => is_string($id) === true && $id !== ''));
@@ -209,7 +209,7 @@ class PupilPageReader {
 	 *
 	 * @return list<array<string, mixed>>
 	 *
-	 * @spec openspec/changes/learner-list-and-page-follow-the-boards/tasks.md#T3
+	 * @spec openspec/changes/archive/2026-11-29-learner-list-and-page-follow-the-boards/tasks.md#T3
 	 */
 	public function visitsOf(array $placementIds): array {
 		$placementIds = array_values(array_filter($placementIds, static fn (string $id): bool => $id !== ''));
@@ -232,7 +232,7 @@ class PupilPageReader {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/learner-list-and-page-follow-the-boards/tasks.md#T3
+	 * @spec openspec/changes/archive/2026-11-29-learner-list-and-page-follow-the-boards/tasks.md#T3
 	 */
 	public function idOf(array $row): string {
 		$id = ($row['id'] ?? ($row['uuid'] ?? ''));

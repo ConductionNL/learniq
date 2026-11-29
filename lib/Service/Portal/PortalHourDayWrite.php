@@ -35,6 +35,7 @@ declare(strict_types=1);
 namespace OCA\Learniq\Service\Portal;
 
 use DateTimeImmutable;
+use OCA\Learniq\Kernel\Contracts\HourDayPhotoInterface;
 use OCA\Learniq\Kernel\Contracts\PortalHourDayWriteInterface;
 use OCA\Learniq\Service\HourDayLines;
 use OCA\Learniq\Support\SerialisedRow;
@@ -78,26 +79,53 @@ class PortalHourDayWrite implements PortalHourDayWriteInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param ObjectService $objectService Reads the placement and the week; writes the week.
+	 * @param ObjectService         $objectService Reads the placement and the week; writes the week.
+	 * @param HourDayPhotoInterface $photos        Checks and keeps the day's photo.
 	 *
 	 * @return void
 	 */
 	public function __construct(
 		private readonly ObjectService $objectService,
+		private readonly HourDayPhotoInterface $photos,
 	) {
 	}//end __construct()
 
 	/**
 	 * Add or replace one day of the student's own week of hours, and keep or send the week.
 	 *
+	 * A photo that does not fit is refused before the day is written; a kept
+	 * photo is named on the day line (HourDayPhoto, bpv-hours-per-day T4).
+	 *
 	 * @param string               $learnerRef The student's `learnerRef` claim.
 	 * @param array<string, mixed> $body       What the form sent.
+	 * @param mixed                $upload     The day's photo as the request read it, or null.
 	 *
 	 * @return PortalOutcome 200 with the week, or 403 / 409 / 422.
 	 *
 	 * @spec openspec/changes/bpv-hours-per-day/specs/portal-contribution/spec.md#requirement-a-student-writes-hours-per-day-and-keeps-a-draft
+	 * @spec openspec/changes/bpv-hours-per-day/specs/portal-contribution/spec.md#requirement-a-student-adds-a-photo-to-a-day
 	 */
-	public function write(string $learnerRef, array $body): PortalOutcome {
+	public function write(string $learnerRef, array $body, mixed $upload = null): PortalOutcome {
+		$photo   = $this->photos->photoOf(uploaded: $upload);
+		$refused = $this->photos->refusal(photo: $photo);
+		if ($refused !== null) {
+			return $refused;
+		}
+
+		$written = $this->writeDay(learnerRef: $learnerRef, body: $body);
+
+		return $this->photos->keep(written: $written, photo: $photo, date: self::text(value: ($body['date'] ?? null)));
+	}//end write()
+
+	/**
+	 * Add or replace the day line and store the week.
+	 *
+	 * @param string               $learnerRef The student's `learnerRef` claim.
+	 * @param array<string, mixed> $body       What the form sent.
+	 *
+	 * @return PortalOutcome
+	 */
+	private function writeDay(string $learnerRef, array $body): PortalOutcome {
 		$request = self::requestOf(body: $body);
 		$refusal = $this->requestRefusal(learnerRef: $learnerRef, request: $request);
 		if ($refusal !== null) {
@@ -115,7 +143,7 @@ class PortalHourDayWrite implements PortalHourDayWriteInterface {
 		}
 
 		return $this->saved(week: $written);
-	}//end write()
+	}//end writeDay()
 
 	/**
 	 * The placement, the week the day falls in, and whether she sends the week.

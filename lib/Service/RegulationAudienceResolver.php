@@ -148,7 +148,7 @@ class RegulationAudienceResolver {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/compliance-assign-from-hr-roles/specs/compliance-rule-coverage/spec.md#requirement-a-change-of-department-roles-or-job-title-re-runs-the-assignment-for-that-person
+	 * @spec openspec/specs/compliance-rule-coverage/spec.md#requirement-a-change-of-department-roles-or-job-title-re-runs-the-assignment-for-that-person
 	 */
 	private function holdsJobTitle(string $jobTitle, array $jobTitles): bool {
 		$jobTitle = mb_strtolower(trim($jobTitle));

@@ -6733,6 +6733,7 @@ OC.L10N.register(
         "The days of the week the student works at the training company, as ISO weekdays: 1 is Monday, 7 is Sunday. On these days her overview asks for the day's hours until she has written them.": "De dagen van de week waarop de student bij het leerbedrijf werkt, als ISO-weekdagen: 1 is maandag, 7 is zondag. Op deze dagen vraagt haar overzicht om de uren van die dag tot ze die geschreven heeft.",
         "Days with hours written": "Dagen met geschreven uren",
         "Every date the student wrote a day line for, over all weeks of this placement, in date order. The server recomputes it whenever a week is written; a value sent for it is replaced.": "Elke datum waarvoor de student uren van een dag schreef, over alle weken van deze stage, op datumvolgorde. De server berekent dit opnieuw zodra een week wordt geschreven; een meegestuurde waarde wordt vervangen.",
+        "Add a photo": "Foto toevoegen",
         "Student, as a name": "Student, als naam",
         "The student whose week this is, as the workplace trainer reads it. The server copies it from the student's profile; a value sent for it is replaced.": "De student van wie deze week is, zoals de praktijkopleider het leest. De server neemt het over uit het profiel van de student; een meegestuurde waarde wordt vervangen.",
         "Week, in words": "Week, in woorden",

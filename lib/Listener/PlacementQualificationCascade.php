@@ -23,7 +23,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/learner-list-and-page-follow-the-boards/tasks.md#T3
+ * @spec openspec/changes/archive/2026-11-29-learner-list-and-page-follow-the-boards/tasks.md#T3
  */
 
 declare(strict_types=1);
@@ -49,7 +49,7 @@ use Throwable;
  *
  * @template-implements IEventListener<Event>
  *
- * @spec openspec/changes/learner-list-and-page-follow-the-boards/tasks.md#T3
+ * @spec openspec/changes/archive/2026-11-29-learner-list-and-page-follow-the-boards/tasks.md#T3
  */
 class PlacementQualificationCascade implements IEventListener {
 
@@ -66,7 +66,7 @@ class PlacementQualificationCascade implements IEventListener {
 	 * @param ObjectService                   $objectService Writes the profile.
 	 * @param LoggerInterface                 $logger        Logs a failed write.
 	 *
-	 * @spec openspec/changes/learner-list-and-page-follow-the-boards/tasks.md#T3
+	 * @spec openspec/changes/archive/2026-11-29-learner-list-and-page-follow-the-boards/tasks.md#T3
 	 */
 	public function __construct(
 		private readonly ListenerSchemaResolverInterface $schemas,
@@ -83,7 +83,7 @@ class PlacementQualificationCascade implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/learner-list-and-page-follow-the-boards/tasks.md#T3
+	 * @spec openspec/changes/archive/2026-11-29-learner-list-and-page-follow-the-boards/tasks.md#T3
 	 */
 	public function handle(Event $event): void {
 		$placement = $this->placementOf(event: $event);
@@ -101,7 +101,7 @@ class PlacementQualificationCascade implements IEventListener {
 	 *
 	 * @return bool True when the profile was written.
 	 *
-	 * @spec openspec/changes/learner-list-and-page-follow-the-boards/tasks.md#T3
+	 * @spec openspec/changes/archive/2026-11-29-learner-list-and-page-follow-the-boards/tasks.md#T3
 	 */
 	public function restamp(string $learnerId): bool {
 		if ($learnerId === '') {
