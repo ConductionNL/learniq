@@ -205,10 +205,13 @@ class HourDayPhoto implements HourDayPhotoInterface {
 				return false;
 			}
 
-			$file = $this->fileService->saveFile(
-				objectEntity: $week,
-				upload: new FileUpload(fileName: self::fileName(date: $date, type: $photo['type']), content: (string)file_get_contents($photo['tmp_name']), share: false, tags: [self::TAG])
+			$upload = new FileUpload(
+				fileName: self::fileName(date: $date, type: $photo['type']),
+				content: (string)file_get_contents($photo['tmp_name']),
+				share: false,
+				tags: [self::TAG]
 			);
+			$file   = $this->fileService->saveFile(objectEntity: $week, upload: $upload);
 
 			$row = (new SerialisedRow())->asArray(object: $week);
 			$row['days'] = self::withPhotoRef(days: (array)($row['days'] ?? []), date: $date, ref: (string)$file->getId());
@@ -258,7 +261,10 @@ class HourDayPhoto implements HourDayPhotoInterface {
 	 * @return string
 	 */
 	private static function fileName(string $date, string $type): string {
-		$day = (preg_match('/^\d{4}-\d{2}-\d{2}$/', $date) === 1) ? $date : 'dag';
+		$day = 'dag';
+		if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $date) === 1) {
+			$day = $date;
+		}
 
 		return 'foto-' . $day . '.' . self::TYPES[strtolower($type)];
 	}//end fileName()
@@ -294,11 +300,15 @@ class HourDayPhoto implements HourDayPhotoInterface {
 	private static function entry(array $uploaded, int|string|null $key): array {
 		$part = static function (string $name, mixed $default) use ($uploaded, $key): mixed {
 			$value = ($uploaded[$name] ?? $default);
-			if ($key !== null) {
-				$value = (is_array($value) === true) ? ($value[$key] ?? $default) : $default;
+			if ($key === null) {
+				return $value;
 			}
 
-			return $value;
+			if (is_array($value) === false) {
+				return $default;
+			}
+
+			return ($value[$key] ?? $default);
 		};
 
 		return [

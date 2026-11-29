@@ -88,8 +88,8 @@ class HourDayPhotoTest extends TestCase {
 	 */
 	private function photos(?ObjectService $objects = null, ?FileService $files = null): HourDayPhoto {
 		return new HourDayPhoto(
-			objectService: ($objects ?? $this->createMock(ObjectService::class)),
-			fileService: ($files ?? $this->createMock(FileService::class)),
+			objectService: ($objects ?? $this->createMock(originalClassName: ObjectService::class)),
+			fileService: ($files ?? $this->createMock(originalClassName: FileService::class)),
 			logger: new NullLogger()
 		);
 	}//end photos()
@@ -116,9 +116,9 @@ class HourDayPhotoTest extends TestCase {
 			]
 		);
 		self::assertSame(expected: ['a.jpg', 2], actual: [$many['name'], $many['count']]);
-		self::assertNull($photos->photoOf(uploaded: null));
-		self::assertNull($photos->photoOf(uploaded: ['tmp_name' => '', 'error' => UPLOAD_ERR_NO_FILE]));
-		self::assertNull($photos->photoOf(uploaded: ['tmp_name' => [$this->image], 'error' => [UPLOAD_ERR_PARTIAL]]));
+		self::assertNull(actual: $photos->photoOf(uploaded: null));
+		self::assertNull(actual: $photos->photoOf(uploaded: ['tmp_name' => '', 'error' => UPLOAD_ERR_NO_FILE]));
+		self::assertNull(actual: $photos->photoOf(uploaded: ['tmp_name' => [$this->image], 'error' => [UPLOAD_ERR_PARTIAL]]));
 	}//end testThePhotoIsReadInBothShapes()
 
 	/**
@@ -130,8 +130,8 @@ class HourDayPhotoTest extends TestCase {
 		$photos = $this->photos();
 		$photo  = (array)$photos->photoOf(uploaded: $this->upload());
 
-		self::assertNull($photos->refusal(photo: null));
-		self::assertNull($photos->refusal(photo: $photo));
+		self::assertNull(actual: $photos->refusal(photo: null));
+		self::assertNull(actual: $photos->refusal(photo: $photo));
 		$cases = [
 			'hour-day-photo-more-than-one' => ['count' => 2] + $photo,
 			'hour-day-photo-not-an-image' => ['type' => 'application/pdf'] + $photo,
@@ -150,10 +150,9 @@ class HourDayPhotoTest extends TestCase {
 	 * @return void
 	 */
 	public function testAKeptPhotoIsNamedOnItsDayLine(): void {
-		$week = (new ObjectEntity())->hydrateObject(
-			object: ['@self' => ['uuid' => 'w-1'], 'isoWeek' => '2026-W41', 'days' => [['date' => '2026-10-05', 'hours' => 8], ['date' => '2026-10-06', 'hours' => 8]]]
-		);
-		$objects = $this->createMock(ObjectService::class);
+		$days = [['date' => '2026-10-05', 'hours' => 8], ['date' => '2026-10-06', 'hours' => 8]];
+		$week = (new ObjectEntity())->hydrateObject(object: ['@self' => ['uuid' => 'w-1'], 'isoWeek' => '2026-W41', 'days' => $days]);
+		$objects = $this->createMock(originalClassName: ObjectService::class);
 		$objects->method('find')->willReturn($week);
 		$saved = [];
 		$objects->method('saveObject')->willReturnCallback(
@@ -162,10 +161,10 @@ class HourDayPhotoTest extends TestCase {
 				return $week;
 			}
 		);
-		$file = $this->createMock(File::class);
+		$file = $this->createMock(originalClassName: File::class);
 		$file->method('getId')->willReturn(42);
 		$kept  = null;
-		$files = $this->createMock(FileService::class);
+		$files = $this->createMock(originalClassName: FileService::class);
 		$files->method('saveFile')->willReturnCallback(
 			static function (ObjectEntity $objectEntity, mixed $upload = null) use (&$kept, $file): File {
 				$kept = $upload;
@@ -190,7 +189,7 @@ class HourDayPhotoTest extends TestCase {
 	 * @return void
 	 */
 	public function testAWriteWithoutAPhotoOrAFailedKeepStaysTheDaysAnswer(): void {
-		$objects = $this->createMock(ObjectService::class);
+		$objects = $this->createMock(originalClassName: ObjectService::class);
 		$objects->method('find')->willThrowException(new RuntimeException('down'));
 		$photos  = $this->photos(objects: $objects);
 		$photo   = $photos->photoOf(uploaded: $this->upload());

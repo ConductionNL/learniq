@@ -38,7 +38,6 @@ declare(strict_types=1);
 namespace OCA\Learniq\Controller;
 
 use OCA\Learniq\Kernel\AppIdentity;
-use OCA\Learniq\Kernel\Contracts\HourDayPhotoInterface;
 use OCA\Learniq\Kernel\Contracts\PortalAssertionVerifierInterface;
 use OCA\Learniq\Kernel\Contracts\PortalHourDayWriteInterface;
 use OCA\Learniq\Kernel\Contracts\PortalLearnerResolverInterface;
@@ -100,7 +99,6 @@ class PortalHourDayController extends Controller {
 	 * @param PortalHourDayWriteInterface      $days     Checks and stores the day.
 	 * @param PortalMessagesInterface          $messages Student-facing refusal messages.
 	 * @param LoggerInterface                  $logger   PSR logger.
-	 * @param HourDayPhotoInterface            $photos   Checks and keeps the day's photo.
 	 *
 	 * @return void
 	 */
@@ -111,7 +109,6 @@ class PortalHourDayController extends Controller {
 		private readonly PortalHourDayWriteInterface $days,
 		private readonly PortalMessagesInterface $messages,
 		private readonly LoggerInterface $logger,
-		private readonly HourDayPhotoInterface $photos,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
@@ -136,9 +133,7 @@ class PortalHourDayController extends Controller {
 	}//end write()
 
 	/**
-	 * Write the day, with the photo the form carries (bpv-hours-per-day T4):
-	 * a photo that does not fit is refused before the day is written; a kept
-	 * photo is named on the day line.
+	 * Write the day, with the photo the form carries (bpv-hours-per-day T4).
 	 *
 	 * @param string $learnerRef The student's learner profile.
 	 *
@@ -147,19 +142,7 @@ class PortalHourDayController extends Controller {
 	 * @spec openspec/changes/bpv-hours-per-day/specs/portal-contribution/spec.md#requirement-a-student-adds-a-photo-to-a-day
 	 */
 	private function writeDay(string $learnerRef): PortalOutcome {
-		$photo   = $this->photos->photoOf(uploaded: $this->request->getUploadedFile(self::PHOTO_FIELD));
-		$refusal = $this->photos->refusal(photo: $photo);
-		if ($refusal !== null) {
-			return $refusal;
-		}
-
-		$body = $this->body();
-
-		return $this->photos->keep(
-			written: $this->days->write(learnerRef: $learnerRef, body: $body),
-			photo: $photo,
-			date: (string)($body['date'] ?? '')
-		);
+		return $this->days->write(learnerRef: $learnerRef, body: $this->body(), upload: $this->request->getUploadedFile(self::PHOTO_FIELD));
 	}//end writeDay()
 
 	/**
