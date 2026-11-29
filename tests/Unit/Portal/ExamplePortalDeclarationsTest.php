@@ -175,6 +175,32 @@ class ExamplePortalDeclarationsTest extends TestCase {
 	}//end testTheChromeIconsAndNewsAudienceAreDeclared()
 
 	/**
+	 * Each school's search page asks for the facets and styles its board draws.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-each-portal-declares-the-chrome-its-board-shows
+	 */
+	public function testTheSearchPagesDeclareTheirBoardsFiltersAndStyles(): void {
+		$declarations = new ExamplePortalDeclarations();
+		$wanted       = [
+			'po'       => ['/zoeken', ['kindFacet' => 'Soort', 'audienceFacet' => 'Voor wie', 'labelHidden' => true]],
+			'vo'       => ['/zoeken', ['kindFacet' => 'Soort', 'audienceFacet' => 'Voor wie', 'labelHidden' => true]],
+			'mbo'      => ['/opleidingen', ['cardStyle' => 'meta', 'labelHidden' => true, 'sort' => 'relevance']],
+			'training' => ['/cursusaanbod', ['cardStyle' => 'meta', 'searchPlacement' => 'rail']],
+		];
+		foreach ($wanted as $set => [$route, $props]) {
+			$pages = $declarations->forSet(setId: $set)['pages'];
+			$page  = array_values(array: array_filter(array: $pages, callback: static fn (array $p): bool => $p['route'] === $route))[0];
+			$isList = static fn (array $w): bool => $w['widgetKey'] === 'nlCatalogue';
+			$block  = array_values(array: array_filter(array: $page['body']['widgets'], callback: $isList))[0];
+			foreach ($props as $key => $value) {
+				self::assertSame(expected: $value, actual: $block['props'][$key] ?? null, message: $set . ': ' . $key);
+			}
+		}
+	}//end testTheSearchPagesDeclareTheirBoardsFiltersAndStyles()
+
+	/**
 	 * The copy follows the writing rules: no em or en dashes.
 	 *
 	 * @return void
