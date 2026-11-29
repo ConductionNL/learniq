@@ -22,7 +22,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/timetabling-student-choice-placement/specs/timetable-student-choice/spec.md#requirement-clash-warning-when-choosing
+ * @spec openspec/specs/timetable-student-choice/spec.md#requirement-clash-warning-when-choosing
  */
 
 declare(strict_types=1);
@@ -76,7 +76,7 @@ class ElectiveSlotService implements ElectiveSlotServiceInterface {
 	 *
 	 * @throws RuntimeException When the timetable source does not answer.
 	 *
-	 * @spec openspec/changes/timetabling-student-choice-placement/specs/timetable-student-choice/spec.md#requirement-clash-warning-when-choosing
+	 * @spec openspec/specs/timetable-student-choice/spec.md#requirement-clash-warning-when-choosing
 	 */
 	public function slots(string $uid, array $query): array {
 		$window = ['from' => $query['now'], 'to' => ($query['now'] + (self::DAYS_AHEAD * 86400))];

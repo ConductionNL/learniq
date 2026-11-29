@@ -26,7 +26,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/timetabling-student-choice-placement/specs/timetable-student-choice/spec.md#requirement-elective-sessions-in-the-personal-timetable
+ * @spec openspec/specs/timetable-student-choice/spec.md#requirement-elective-sessions-in-the-personal-timetable
  */
 
 declare(strict_types=1);
@@ -130,7 +130,7 @@ class PlanninqCourseQueryTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/timetabling-student-choice-placement/specs/timetable-student-choice/spec.md#requirement-elective-sessions-in-the-personal-timetable
+	 * @spec openspec/specs/timetable-student-choice/spec.md#requirement-elective-sessions-in-the-personal-timetable
 	 */
 	public function testTheElectivesComeBackPerCourse(): void {
 		$source = new PlanninqTimetableSource($this->installed(), $this->planninq(), TimetableSessionsQueryEventV2::class);
@@ -148,7 +148,7 @@ class PlanninqCourseQueryTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/timetabling-online-lesson-link/specs/timetable-online-lesson-link/spec.md#requirement-online-meeting-link-on-a-lesson
+	 * @spec openspec/specs/timetable-online-lesson-link/spec.md#requirement-online-meeting-link-on-a-lesson
 	 */
 	public function testTheLessonLinkIsCarried(): void {
 		$source = new PlanninqTimetableSource($this->installed(), $this->planninq(), TimetableSessionsQueryEventV2::class);

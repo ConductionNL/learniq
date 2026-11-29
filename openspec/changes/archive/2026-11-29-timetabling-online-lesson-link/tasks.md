@@ -4,7 +4,8 @@
 
 - [x] 1.1 Add `onlineMeetingUrl` to `Session` with https validation (register 0.34.28). Verify: `SessionOnlineMeetingUrlRegisterTest` (the real fragment through Opis: https stored; javascript:, http, data:, relative refused), `TimetableControllerTest::testAnOnlineLessonCarriesItsHttpsLinkOnly`, `npm run check:specs`.
 - [x] 1.9 Live pass D8 (DECISIONS row 53): a planninq lesson carries `onlineMeetingUrl` (contract v2), and `PlanninqTimetableSource` passes it on. Verify: `PlanninqCourseQueryTest::testTheLessonLinkIsCarried`, and from the caller `PlanninqTimetableCallerTest::testAPlanninqLessonLinkReachesTheTimetable` (https reaches My timetable, `javascript:` does not).
-- [ ] 1.10 Live check with planninq on contract v2 (needs the planninq change): Join on a planninq lesson opens the meeting.
+- [x] 1.10 Live check with planninq on contract v2 (needs the planninq change): Join on a planninq lesson opens the meeting.
+  - Live 29 Nov 2026 on a sandbox Nextcloud 34.0.6 on MariaDB (php -S), OpenRegister main, learniq and planninq development (planninq contract v2, so the resolver reads lessons from planninq): `tests/e2e/planninq-lessons.spec.ts` 2/2 passed. The lessons exist only in planninq's `timetableSession` schema, written as its import does.
 
 ## 2. UI
 
@@ -16,5 +17,5 @@
 ## 3. Close out
 
 - [x] 3.1 Add strings to every shipped locale (en, nl). Verify: `npm run check:l10n`, `check:l10n-js`, `check:schema-l10n`.
-- [ ] 3.2 Archive the change; list row `tt-online-lesson-link` for the coordinator. Verify: parity_verify --strict on learniq.
+- [x] 3.2 Archive the change; list row `tt-online-lesson-link` for the coordinator. Verify: parity_verify --strict on learniq.
 

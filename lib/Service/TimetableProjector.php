@@ -327,7 +327,7 @@ class TimetableProjector implements TimetableProjectorInterface {
 	 *
 	 * @return string|null
 	 *
-	 * @spec openspec/changes/timetabling-online-lesson-link/specs/timetable-online-lesson-link/spec.md#requirement-online-meeting-link-on-a-lesson
+	 * @spec openspec/specs/timetable-online-lesson-link/spec.md#requirement-online-meeting-link-on-a-lesson
 	 */
 	public function httpsOrNull(mixed $value): ?string {
 		if (is_string($value) === false || preg_match('#^https://[^\s/?\#]+\S*$#', $value) !== 1) {

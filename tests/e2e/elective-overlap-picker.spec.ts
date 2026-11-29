@@ -13,10 +13,10 @@
  * instance with learniq's register imported and the frontend built).
  *
  * Covers:
- *   @e2e openspec/changes/timetabling-student-choice-placement/specs/timetable-student-choice/spec.md#scenario-two-electives-overlap
- *   @e2e openspec/changes/timetabling-student-choice-placement/specs/timetable-student-choice/spec.md#scenario-a-chosen-elective-appears
- *   @e2e openspec/changes/timetabling-student-choice-placement/specs/timetable-student-choice/spec.md#scenario-a-withdrawn-enrolment-disappears
- *   @e2e openspec/changes/timetabling-student-choice-placement/specs/timetable-student-choice/spec.md#scenario-no-duplicates
+ *   @e2e openspec/specs/timetable-student-choice/spec.md#scenario-two-electives-overlap
+ *   @e2e openspec/specs/timetable-student-choice/spec.md#scenario-a-chosen-elective-appears
+ *   @e2e openspec/specs/timetable-student-choice/spec.md#scenario-a-withdrawn-enrolment-disappears
+ *   @e2e openspec/specs/timetable-student-choice/spec.md#scenario-no-duplicates
  */
 import type { Page } from '@playwright/test'
 import type { TempUser } from './live-fixtures.ts'
@@ -151,7 +151,7 @@ test.describe('elective choices in the picker and the timetable', () => {
 		await fx.teardown()
 	})
 
-	// @e2e openspec/changes/timetabling-student-choice-placement/specs/timetable-student-choice/spec.md#scenario-two-electives-overlap
+	// @e2e openspec/specs/timetable-student-choice/spec.md#scenario-two-electives-overlap
 	test('two electives at the same time are warned about in the picker', async ({ browser }) => {
 		test.setTimeout(120_000)
 		const page = await signInAs(browser, learner)
@@ -169,8 +169,8 @@ test.describe('elective choices in the picker and the timetable', () => {
 		await page.context().close()
 	})
 
-	// @e2e openspec/changes/timetabling-student-choice-placement/specs/timetable-student-choice/spec.md#scenario-a-chosen-elective-appears
-	// @e2e openspec/changes/timetabling-student-choice-placement/specs/timetable-student-choice/spec.md#scenario-no-duplicates
+	// @e2e openspec/specs/timetable-student-choice/spec.md#scenario-a-chosen-elective-appears
+	// @e2e openspec/specs/timetable-student-choice/spec.md#scenario-no-duplicates
 	test('the chosen elective shows in My timetable, and a lesson reached twice shows once', async ({ browser }) => {
 		const page = await signInAs(browser, learner)
 		await page.goto(TIMETABLE, { waitUntil: 'domcontentloaded' })
@@ -179,7 +179,7 @@ test.describe('elective choices in the picker and the timetable', () => {
 		await page.context().close()
 	})
 
-	// @e2e openspec/changes/timetabling-student-choice-placement/specs/timetable-student-choice/spec.md#scenario-a-withdrawn-enrolment-disappears
+	// @e2e openspec/specs/timetable-student-choice/spec.md#scenario-a-withdrawn-enrolment-disappears
 	test('a withdrawn elective leaves My timetable', async ({ browser }) => {
 		const admin = await fx.api()
 		const res = await admin.post(`/index.php/apps/openregister/api/objects/${dramaEnrolment}/transition`, { data: { action: 'withdraw' } })

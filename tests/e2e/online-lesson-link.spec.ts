@@ -11,9 +11,9 @@
  * instance with learniq's register imported and the frontend built).
  *
  * Covers:
- *   @e2e openspec/changes/timetabling-online-lesson-link/specs/timetable-online-lesson-link/spec.md#scenario-a-learner-joins-from-the-timetable
- *   @e2e openspec/changes/timetabling-online-lesson-link/specs/timetable-online-lesson-link/spec.md#scenario-an-unsafe-link-is-refused
- *   @e2e openspec/changes/timetabling-online-lesson-link/specs/timetable-online-lesson-link/spec.md#scenario-a-lesson-without-a-link-shows-none
+ *   @e2e openspec/specs/timetable-online-lesson-link/spec.md#scenario-a-learner-joins-from-the-timetable
+ *   @e2e openspec/specs/timetable-online-lesson-link/spec.md#scenario-an-unsafe-link-is-refused
+ *   @e2e openspec/specs/timetable-online-lesson-link/spec.md#scenario-a-lesson-without-a-link-shows-none
  */
 import type { TempUser } from './live-fixtures.ts'
 
@@ -73,7 +73,7 @@ test.describe('join an online lesson from the timetable', () => {
 		await fx.teardown()
 	})
 
-	// @e2e openspec/changes/timetabling-online-lesson-link/specs/timetable-online-lesson-link/spec.md#scenario-a-learner-joins-from-the-timetable
+	// @e2e openspec/specs/timetable-online-lesson-link/spec.md#scenario-a-learner-joins-from-the-timetable
 	test('Join opens the meeting in a new tab', async ({ browser }) => {
 		const page = await signInAs(browser, learner)
 		// The meeting host does not exist; answer it here so the new tab lands on its URL
@@ -91,7 +91,7 @@ test.describe('join an online lesson from the timetable', () => {
 		await page.context().close()
 	})
 
-	// @e2e openspec/changes/timetabling-online-lesson-link/specs/timetable-online-lesson-link/spec.md#scenario-a-lesson-without-a-link-shows-none
+	// @e2e openspec/specs/timetable-online-lesson-link/spec.md#scenario-a-lesson-without-a-link-shows-none
 	test('a lesson without a link shows no Join', async ({ browser }) => {
 		const page = await signInAs(browser, learner)
 		await page.goto(TIMETABLE, { waitUntil: 'domcontentloaded' })
@@ -101,7 +101,7 @@ test.describe('join an online lesson from the timetable', () => {
 		await page.context().close()
 	})
 
-	// @e2e openspec/changes/timetabling-online-lesson-link/specs/timetable-online-lesson-link/spec.md#scenario-an-unsafe-link-is-refused
+	// @e2e openspec/specs/timetable-online-lesson-link/spec.md#scenario-an-unsafe-link-is-refused
 	test('a javascript: link is refused on save', async () => {
 		const admin = await fx.api()
 		const res = await admin.post('/index.php/apps/openregister/api/objects/learniq/session', {

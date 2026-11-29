@@ -11,7 +11,7 @@ const HTTPS = /^https:\/\/[^\s/?#]+\S*$/
  *
  * @param {object|null} session A projected session.
  * @return {string} The link, or '' for no Join action.
- * @spec openspec/changes/timetabling-online-lesson-link/specs/timetable-online-lesson-link/spec.md#requirement-online-meeting-link-on-a-lesson
+ * @spec openspec/specs/timetable-online-lesson-link/spec.md#requirement-online-meeting-link-on-a-lesson
  */
 export function joinUrl(session) {
 	const link = session?.onlineMeetingUrl
