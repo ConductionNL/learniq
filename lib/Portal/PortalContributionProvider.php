@@ -819,7 +819,9 @@ class PortalContributionProvider {
 			$this->parentActions(childJoin: $childJoin),
 			$extras->conferenceActions(),
 			(new ParentPermissionSlips())->actions(),
-			[$leave->action(childJoin: $childJoin)]
+			[$leave->action(childJoin: $childJoin)],
+			// Apply for a place in an open admissions round (capability-rows 2.2).
+			[ParentApplication::ACTION]
 		);
 
 		return [
@@ -827,7 +829,10 @@ class PortalContributionProvider {
 			'label' => 'School',
 			'collections' => $collections,
 			// One page per child, the calendar, then every other section.
-			'pages' => $record->pages(collections: $collections, actions: $actions, sections: $extras),
+			'pages' => array_merge(
+				$record->pages(collections: $collections, actions: $actions, sections: $extras),
+				[(new ParentApplication())->page()]
+			),
 			// Cross-references are checked against the guardian's children (portaliq#607).
 			'actions' => $actions,
 			// The guardian hears when the teacher answers a conference booking.
