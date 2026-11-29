@@ -51,7 +51,7 @@ interface PupilPageServiceInterface {
 	 *
 	 * @throws RollCallException 403 for a caller who may not open a group of this pupil, 404 for a pupil without a profile.
 	 *
-	 * @spec openspec/changes/learner-list-and-page-follow-the-boards/specs/pupil-dossier/spec.md#scenario-veras-page
+	 * @spec openspec/specs/pupil-dossier/spec.md#scenario-veras-page
 	 */
 	public function open(IUser $user, string $learnerId, ?string $cohortId=null): array;
 }//end interface

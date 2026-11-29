@@ -36,6 +36,14 @@
         <file name="tests/Stubs/Service/OrganisationService.php" preloadClasses="true" />
         <file name="tests/Stubs/Db/Organisation.php" preloadClasses="true" />
         <file name="tests/Stubs/Db/MagicMapper.php" preloadClasses="true" />
+        <!-- OpenRegister's task lifecycle: a workplace trainer's open steps
+             are portal tasks learniq raises and completes (TrainerStepTasks,
+             site-workplace-trainer-portal-design T5). -->
+        <file name="tests/Stubs/Db/Task.php" preloadClasses="true" />
+        <file name="tests/Stubs/Service/Task/TaskImport.php" preloadClasses="true" />
+        <file name="tests/Stubs/Service/Task/TaskAnswer.php" preloadClasses="true" />
+        <file name="tests/Stubs/Service/Task/TaskTrigger.php" preloadClasses="true" />
+        <file name="tests/Stubs/Service/Task/TaskServiceInterface.php" preloadClasses="true" />
         <file name="tests/Stubs/Service/FileService.php" preloadClasses="true" />
         <!-- OpenRegister's RBAC refusal, caught to answer 403 instead of 500. -->
         <file name="tests/Stubs/Exception/NotAuthorizedException.php" preloadClasses="true" />

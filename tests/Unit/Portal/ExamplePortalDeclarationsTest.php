@@ -180,6 +180,9 @@ class ExamplePortalDeclarationsTest extends TestCase {
 	 * puts the light sign-in card first in the aside, as the Artikel boards draw.
 
 	 * Each school's search page asks for the facets and styles its board draws.
+
+	 * De Wilgenboom's absence page draws its callouts, steps and table as
+	 * wilgenboom/Contentpagina does, and every school's content table has row headers.
 	 *
 	 * @return void
 	 *
@@ -211,6 +214,13 @@ class ExamplePortalDeclarationsTest extends TestCase {
 		}
 	}//end testTheArticlePageNamesItsSectionAsTheBoardsDraw()
 
+	/**
+	 * Each set's search page asks the catalogue for the facets, card style and search placement its board draws.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/example-sets/spec.md
+	 */
 	public function testTheSearchPagesDeclareTheirBoardsFiltersAndStyles(): void {
 		$declarations = new ExamplePortalDeclarations();
 		$wanted       = [
@@ -229,6 +239,44 @@ class ExamplePortalDeclarationsTest extends TestCase {
 			}
 		}
 	}//end testTheSearchPagesDeclareTheirBoardsFiltersAndStyles()
+
+	/**
+	 * Each set's content pages draw their callouts, numbered steps and tables with row headers as the boards do.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/example-sets/spec.md
+	 */
+	public function testTheContentPagesDrawTheirCalloutsStepsAndTablesAsTheBoards(): void {
+		$declarations = new ExamplePortalDeclarations();
+		$pages        = $declarations->forSet(setId: 'po')['pages'];
+		$isAbsence    = static fn (array $p): bool => $p['route'] === '/praktisch/afwezig-melden';
+		$page         = array_values(array: array_filter(array: $pages, callback: $isAbsence))[0];
+		$byId         = array_column(array: $page['body']['widgets'], column_key: null, index_key: 'id');
+
+		self::assertSame(expected: ['label' => 'Afwezig melden', 'href' => '/mijn'], actual: $byId['wb-afwezig-03-nlalert']['props']['action']);
+		self::assertArrayNotHasKey(key: 'wb-afwezig-05-nlbuttonlink', array: $byId, message: 'the button sits inside its callout');
+		self::assertSame(expected: 'plain', actual: $byId['wb-afwezig-04-nlalert']['props']['kind']);
+		self::assertStringContainsString(needle: '**[telefoonnummer]**', haystack: $byId['wb-afwezig-04-nlalert']['props']['text']);
+		self::assertSame(expected: 'numbered', actual: $byId['wb-afwezig-05b-nllist']['props']['display']);
+		self::assertSame(expected: 'warning', actual: $byId['wb-afwezig-09-nlalert']['props']['kind']);
+
+		$routes = [
+			'po'       => '/praktisch/afwezig-melden',
+			'vo'       => '/praktisch/ziek-melden',
+			'mbo'      => '/voor-studenten/ziek-melden',
+			'training' => '/voor-werkgevers/medewerkers-inschrijven',
+		];
+		foreach ($routes as $set => $route) {
+			$all  = $declarations->forSet(setId: $set)['pages'];
+			$page = array_values(array: array_filter(array: $all, callback: static fn (array $p): bool => $p['route'] === $route))[0];
+			foreach ($page['body']['widgets'] as $widget) {
+				if ($widget['widgetKey'] === 'nlTable') {
+					self::assertTrue(condition: $widget['props']['rowHeaders'] ?? false, message: $set . ': rowHeaders');
+				}
+			}
+		}
+	}//end testTheContentPagesDrawTheirCalloutsStepsAndTablesAsTheBoards()
 
 	/**
 	 * The copy follows the writing rules: no em or en dashes.
@@ -282,7 +330,7 @@ class ExamplePortalDeclarationsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/school-portals-match-their-boards/specs/example-sets/spec.md#requirement-the-portal-declarations-follow-their-boards
+	 * @spec openspec/specs/example-sets/spec.md#requirement-the-portal-declarations-follow-their-boards
 	 */
 	public function testTheDeclarationsFollowTheBoards(): void {
 		$declarations = new ExamplePortalDeclarations();
@@ -357,7 +405,7 @@ class ExamplePortalDeclarationsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/school-portals-match-their-boards/specs/example-sets/spec.md#requirement-the-portal-declarations-follow-their-boards
+	 * @spec openspec/specs/example-sets/spec.md#requirement-the-portal-declarations-follow-their-boards
 	 */
 	public function testEverySchoolPortalLeavesOutTheCaseItems(): void {
 		$declarations = new ExamplePortalDeclarations();
@@ -387,7 +435,7 @@ class ExamplePortalDeclarationsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/school-portals-match-their-boards/specs/example-sets/spec.md#requirement-the-portal-declarations-follow-their-boards
+	 * @spec openspec/specs/example-sets/spec.md#requirement-the-portal-declarations-follow-their-boards
 	 */
 	public function testTheSchoolHeroesHoldTheirAside(): void {
 		$declarations = new ExamplePortalDeclarations();

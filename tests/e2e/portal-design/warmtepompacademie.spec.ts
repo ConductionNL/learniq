@@ -21,7 +21,7 @@
  * @spec openspec/specs/portal-contribution/spec.md
  * @spec openspec/changes/employer-signs-in-with-eherkenning/specs/portal-identity/spec.md
  * @spec openspec/changes/portal-board-checks-run-on-a-real-instance/specs/example-sets/spec.md#requirement-the-board-checks-run-against-any-instance-that-loaded-the-sets
- * @spec openspec/changes/school-portals-match-their-boards/specs/example-sets/spec.md#requirement-the-portal-declarations-follow-their-boards
+ * @spec openspec/specs/example-sets/spec.md#requirement-the-portal-declarations-follow-their-boards
  * @spec openspec/specs/portal-contribution/spec.md#requirement-an-employer-sends-a-colleague-in-place-of-a-participant-before-the-deadline
  * @spec openspec/specs/portal-contribution/spec.md#scenario-the-certificaten-table-puts-the-f-gassen-group-on-top
  */
@@ -440,6 +440,52 @@ test.describe.serial('warmtepompacademie: Linda sends a colleague instead', () =
 			extraHTTPHeaders: { 'OCS-APIRequest': 'true' },
 		})
 
+	/**
+	 * The course dates a colleague may still be sent to, first course day first.
+	 * The deadline is the cohort's `substituteUntil`, else the working day
+	 * before the first course day at 12.00 Amsterdam time (SubstitutionDeadline).
+	 *
+	 * @param {Array<Record<string, any>>} editions The bookable course dates.
+	 * @return {Promise<Array<Record<string, any>>>} Those whose deadline lies ahead.
+	 */
+	const openForSubstitution = async (
+		editions: Array<Record<string, any>>,
+	): Promise<Array<Record<string, any>>> => {
+		const api = await admin()
+		const local = (moment: Date) =>
+			moment.toLocaleString('sv-SE', { timeZone: 'Europe/Amsterdam' })
+		const now = local(new Date())
+		const open: Array<{ edition: Record<string, any>; firstDay: string }> = []
+		for (const edition of editions) {
+			const res = await api.get(
+				`/apps/openregister/api/objects/learniq/session?cohortId=${edition.id}&_limit=100`,
+			)
+			const sessions = res.ok() ? (((await res.json()).results ?? []) as Array<Record<string, any>>) : []
+			const firstDay = sessions
+				.filter((row) => String(row.startsAt ?? '') !== '')
+				.map((row) => local(new Date(String(row.startsAt))).slice(0, 10))
+				.sort()[0]
+			if (firstDay === undefined) {
+				continue
+			}
+			const cohort = await (
+				await api.get(`/apps/openregister/api/objects/learniq/cohort/${edition.id}`)
+			).json()
+			const before = new Date(`${firstDay}T12:00:00Z`)
+			do {
+				before.setUTCDate(before.getUTCDate() - 1)
+			} while (before.getUTCDay() === 0 || before.getUTCDay() === 6)
+			const deadline = String(cohort.substituteUntil ?? '') !== ''
+				? local(new Date(cohort.substituteUntil))
+				: `${before.toISOString().slice(0, 10)} 12:00:00`
+			if (now <= deadline) {
+				open.push({ edition, firstDay })
+			}
+		}
+		await api.dispose()
+		return open.sort((a, b) => a.firstDay.localeCompare(b.firstDay)).map((row) => row.edition)
+	}
+
 	test.afterAll(async () => {
 		if (bookingId === '') {
 			return
@@ -452,7 +498,13 @@ test.describe.serial('warmtepompacademie: Linda sends a colleague instead', () =
 		for (const row of rows) {
 			await api.delete(`/apps/openregister/api/objects/learniq/enrolment/${row.id}`).catch(() => null)
 		}
-		await api.delete(`/apps/openregister/api/objects/learniq/course-booking/${bookingId}`).catch(() => null)
+		// course-booking is an archival schema: OpenRegister refuses a delete
+		// (SCHEMA_ARCHIVAL_IMMUTABLE), so the run's own booking is cancelled
+		// instead and leaves Linda's overview and the next run's dates as they were.
+		const cancelled = await api.patch(`/apps/openregister/api/objects/learniq/course-booking/${bookingId}`, {
+			data: { lifecycle: 'cancelled' },
+		})
+		expect(cancelled.status(), await cancelled.text()).toBeLessThan(300)
 		await api.dispose()
 	})
 
@@ -488,8 +540,13 @@ test.describe.serial('warmtepompacademie: Linda sends a colleague instead', () =
 		test.skip(editions.length === 0, 'no course date of the academy is open for booking')
 
 		// The first coming course date whose substitution deadline has not passed.
+		// A load moves the dates by whole weeks to the load week, so late in the
+		// week or at the weekend the set's first 'planned' dates already lie behind
+		// their deadline; the collection's order says nothing about that.
+		const open = await openForSubstitution(editions)
+		test.skip(open.length === 0, 'every bookable course date is past its substitution deadline')
 		let enrolmentId = ''
-		for (const edition of editions.slice(0, 4)) {
+		for (const edition of open.slice(0, 4)) {
 			const booked = await act('enrolEmployees', { cohortId: edition.id, participantCount: 1 })
 			if (booked.status() >= 300) {
 				continue

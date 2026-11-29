@@ -42,6 +42,8 @@ test.describe('Standby hours', () => {
 		)
 		const cohortId = await createObject(page, 'cohort', {
 			name: `SB ${suffix}`,
+			period: 'Q1',
+			academicYear: '2026-2027',
 			teacherIds: [`sick-${suffix}`],
 			learnerIds: [],
 		})

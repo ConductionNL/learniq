@@ -122,7 +122,17 @@ class PortalLabelTranslatorTest extends TestCase {
 	 * @return bool
 	 */
 	private static function isVisible(string $path): bool {
-		return preg_match('#/(label|submitLabel|successMessage|unit|fallback|group|otherLabel|requiredMessage|buttonLabel|template|eyebrow|soonLabel|noteLabel|help|composeLabel|composeHint|firstLabel|titleTemplate|subtitle|emptyLabel|markdown)$#', $path) === 1
+		$keys = implode(
+			separator: '|',
+			array: [
+				'label', 'submitLabel', 'successMessage', 'unit', 'fallback', 'group', 'otherLabel',
+				'requiredMessage', 'buttonLabel', 'template', 'eyebrow', 'soonLabel', 'noteLabel', 'help',
+				'composeLabel', 'composeHint', 'firstLabel', 'titleTemplate', 'subtitle', 'emptyLabel',
+				'labelWhenEmpty', 'markdown',
+			]
+		);
+
+		return preg_match(pattern: '#/(' . $keys . ')$#', subject: $path) === 1
 			|| preg_match('#/confirmation/(title|body|next)$#', $path) === 1
 			|| preg_match('#/phrases/[^/]+/[^/]+$#', $path) === 1
 			|| preg_match('#/(label|unit)/(one|other)$#', $path) === 1
@@ -432,7 +442,7 @@ class PortalLabelTranslatorTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/school-portals-match-their-boards/specs/portal-contribution/spec.md#requirement-a-childs-card-says-where-the-child-is-today
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-childs-card-says-where-the-child-is-today
 	 */
 	public function testTheBoardWordsArriveInDutch(): void {
 		$factory = $this->createMock(IFactory::class);
