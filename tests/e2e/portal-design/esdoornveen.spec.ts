@@ -231,7 +231,10 @@ test.describe('esdoornveen: Mijn Esdoornveen (Milan de Groot)', () => {
 		)
 	})
 
-	test('Documenten: his agreement waits on the company', async ({ browser }, info) => {
+	// school-documents-on-the-portal T7, decision 29 Nov 2026 (option (a)): the mbo set
+	// seeds Milan's POK signed by all three, so the page reads that; the board's
+	// "Wacht op leerbedrijf" is the state of a POK still waiting on the company.
+	test('Documenten: his agreement is signed by all three', async ({ browser }, info) => {
 		await ensurePortalAccount(
 			MILAN.user,
 			'student',
@@ -250,7 +253,7 @@ test.describe('esdoornveen: Mijn Esdoornveen (Milan de Groot)', () => {
 		await expectTexts(page, [
 			'Overeenkomsten',
 			'Bakker Techniek BV',
-			'Wacht op leerbedrijf',
+			'Ondertekend door alle drie',
 		])
 		if (info.project.name === 'phone') {
 			await expectNoHorizontalScroll(page)
