@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/portal-fields-read-in-words/specs/portal-contribution/spec.md#requirement-every-field-a-portal-reader-sees-reads-in-words
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-every-field-a-portal-reader-sees-reads-in-words
  */
 
 declare(strict_types=1);
@@ -32,7 +32,7 @@ use PHPUnit\Framework\TestCase;
  * Every field a portal reader sees has a label in words, and every fixed set
  * of values reads as words, in English and in Dutch.
  *
- * @spec openspec/changes/portal-fields-read-in-words/specs/portal-contribution/spec.md#requirement-every-field-a-portal-reader-sees-reads-in-words
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-every-field-a-portal-reader-sees-reads-in-words
  */
 class PortalFieldWordsTest extends TestCase {
 
@@ -116,6 +116,30 @@ class PortalFieldWordsTest extends TestCase {
 			self::assertSame('date', array_column($collection['columns'], null, 'field')['markedAt']['render'], $id);
 		}
 	}//end testAttendanceReadsMinutesLate()
+
+	/**
+	 * The pupil's own absence list reads its kinds and statuses in words, with
+	 * the columns her guardian's list has: the site draws a column's value
+	 * words, and found live it showed `illness` and `approved` without them.
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-portal-fields-read-in-words/tasks.md#T3
+	 *
+	 * @return void
+	 */
+	public function testThePupilsAbsenceListReadsInWords(): void {
+		$collections = array_column((new PortalContributionProvider())->getContribution(['audience' => 'student'])['collections'], null, 'id');
+		$columns     = array_column($collections['studentExcuseRequests']['columns'], null, 'field');
+
+		self::assertSame(expected: 'Approved', actual: $columns['lifecycle']['valueLabels']['approved']);
+		self::assertSame(expected: 'Illness', actual: $columns['reasonKind']['valueLabels']['illness']);
+		foreach ($columns as $field => $column) {
+			self::assertContains(
+				needle: $field,
+				haystack: $collections['studentExcuseRequests']['fields'],
+				message: 'a column reads a field the collection projects'
+			);
+		}
+	}//end testThePupilsAbsenceListReadsInWords()
 
 	/**
 	 * Whether a field is a reference the portal never shows as a value.

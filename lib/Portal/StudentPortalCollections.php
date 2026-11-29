@@ -262,6 +262,18 @@ class StudentPortalCollections {
 			'fromLessonHour',
 			'toLessonHour',
 		],
+		// The columns her guardian's list has, so her list reads "Goedgekeurd"
+		// and not `approved`: the site's list draws a column's value words, not
+		// those of a field without one (portal-fields-read-in-words T3, live).
+		'columns' => [
+			['field' => 'dateFrom', 'label' => 'From'],
+			['field' => 'dateTo', 'label' => 'Until'],
+			['field' => 'reason', 'label' => 'Reason'],
+			['field' => 'reasonKind', 'label' => 'Kind of absence', 'valueLabels' => PortalValueLabels::ABSENCE_KIND],
+			['field' => 'lifecycle', 'label' => 'Status', 'valueLabels' => PortalValueLabels::EXCUSE_STATUS],
+			['field' => 'decidedAt', 'label' => 'Decided on'],
+			['field' => 'seenAt', 'label' => 'Seen at', 'render' => 'datetime'],
+		],
 		// She ends her own open illness (absence-reports-seen-and-ended T4).
 		'rowActions' => [ExcuseRecoveryAction::ID],
 	];
