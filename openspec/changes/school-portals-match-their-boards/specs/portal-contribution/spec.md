@@ -2,13 +2,14 @@
 
 ### Requirement: The guardian overview holds only what the board shows
 
-The guardian's overview MUST hold, in order, the greeting with the absence button, what is still to do, the children, the school news, this month's calendar and the latest grades with a link to the reports, and nothing else. The calendar MUST cover the current month. A booked parent-teacher conversation MUST show in the calendar as the parents' evening, with the child's name, the time and that it is confirmed, never as the time picker's line.
+The guardian's overview MUST hold, in order, the greeting with the absence button, what is still to do under one heading (the conversations to book and the permission slips to answer), the children under their own heading, the school news, this month's calendar and the latest grades with a link to the reports, and nothing else. The calendar MUST cover the current month. A booked parent-teacher conversation MUST show in the calendar as the parents' evening, with the child's name, the time and that it is confirmed, never as the time picker's line.
 
 #### Scenario: Fatima's overview
 - **GIVEN** Fatima Hulstkamp, guardian of Vera and Sami, signed in to De Wilgenboom
 - **AND** Vera's conversation is booked for 29 October at 18:00 and confirmed
 - **WHEN** she opens Mijn Wilgenboom
 - **THEN** she sees the greeting, "Wat u nog moet doen", "Mijn kinderen", "Nieuw van school", "Deze maand" and "Laatste cijfers" with a "Rapporten" link, and no messages
+- **AND** "Wat u nog moet doen" stands once, on the phone too, holding Sami's conversation and the trip's permission slip, and "Mijn kinderen" heads the children's cards on the phone as on the desktop
 - **AND** "Deze maand" reads "Ouderavond" on 29 October with "Vera 18:00 uur, bevestigd"
 - @e2e exclude covered by PHPUnit `GuardianSitePagesTest::testTheGuardianOverviewIsHomeAndSwitchesChildren`; the rendered page by `tests/e2e/portal-design/wilgenboom.spec.ts`
 

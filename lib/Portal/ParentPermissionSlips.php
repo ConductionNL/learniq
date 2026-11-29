@@ -177,16 +177,20 @@ class ParentPermissionSlips {
 	}//end actions()
 
 	/**
-	 * "Wat u nog moet doen": an open request, with its deadline.
+	 * "Wat u nog moet doen": an open request, with its deadline. The block
+	 * has no label of its own: it stands right after the conversations'
+	 * tasks and continues that block's "Wat u nog moet doen", so the board's
+	 * one heading holds both, and with no open request it shows nothing
+	 * (portaliq: a tasks block without a label continues the block above it).
 	 *
 	 * @return array<string, mixed> The tasks block.
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-permission-slips
+	 * @spec openspec/changes/school-portals-match-their-boards/specs/portal-contribution/spec.md#requirement-the-guardian-overview-holds-only-what-the-board-shows
 	 */
 	public static function tasksBlock(): array {
 		return [
 			'type' => 'tasks',
-			'label' => 'Still to do',
 			'display' => 'highlight',
 			'collection' => self::COLLECTION,
 			'dueField' => 'respondBy',
