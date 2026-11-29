@@ -953,4 +953,40 @@ class TrainingExampleSetTest extends TestCase {
 		);
 		self::assertStringNotContainsString(needle: '1988-06-12', haystack: json_encode($list), message: 'the list carries no birth date');
 	}//end testTheExamRegistrationOfTheFGassenDay()
+	/**
+	 * The company's four valid certificates carry their PDF, so Linda's
+	 * "Alle geldige certificaten downloaden" bundles four files: the load
+	 * attaches each one under the name the ZIP gives it and writes its id
+	 * onto the certificate's pdfDocumentRef. Sanne's proof of participation
+	 * is a badge and carries none.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/school-documents-on-the-portal/tasks.md#task-T6
+	 */
+	public function testTheCompanysCertificatesCarryTheirFiles(): void {
+		$set         = json_decode((string)file_get_contents(dirname(__DIR__, 3) . '/lib/Settings/profiles/training.json'), true);
+		$credentials = self::by(rows: self::of(schema: 'credential'), field: 'uuid');
+		$names       = [];
+		foreach ($set['x-example-files'] as $file) {
+			$certificate = $credentials[$file['uuid']];
+			self::assertSame(expected: 'credential', actual: $file['schema']);
+			self::assertSame(expected: 'pdfDocumentRef', actual: $file['fileIdField']);
+			self::assertSame(expected: 'certificate', actual: $certificate['kind']);
+			self::assertSame(expected: 'issued', actual: $certificate['lifecycle']);
+			self::assertSame(expected: 'rendered', actual: $certificate['pdfRenderStatus']);
+			self::assertContains(needle: 'Controleer dit certificaat op ' . $certificate['verificationUrl'], haystack: $file['lines']);
+			$names[] = $file['fileName'];
+		}
+
+		self::assertSame(
+			expected: [
+				'Tom Verbeek - F-gassen categorie 1.pdf',
+				'Youssef El Amrani - F-gassen categorie 1.pdf',
+				'Sanne Kok - F-gassen categorie 1.pdf',
+				'Sanne Kok - BRL 6000-21, bovengronds deel.pdf',
+			],
+			actual: $names
+		);
+	}//end testTheCompanysCertificatesCarryTheirFiles()
 }//end class

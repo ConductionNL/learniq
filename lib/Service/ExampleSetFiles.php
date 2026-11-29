@@ -25,6 +25,8 @@ namespace OCA\Learniq\Service;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Service\File\FileUpload;
 use OCA\OpenRegister\Service\FileService;
 use OCA\OpenRegister\Service\ObjectService;
@@ -42,7 +44,13 @@ use Throwable;
  * and a file that cannot be kept is logged and counted; the set itself stays
  * loaded either way.
  *
+ * A declaration may name a `fileIdField`: the row's property that reads the
+ * file by its id (a certificate's `pdfDocumentRef`). The file's id is only
+ * known once the file is kept, so it is written onto the row after the file,
+ * and again on a later load when the row lost it.
+ *
  * @spec openspec/specs/example-sets/spec.md#requirement-an-example-sets-papers-carry-a-readable-file
+ * @spec openspec/changes/school-documents-on-the-portal/tasks.md#task-T6
  */
 class ExampleSetFiles {
 
@@ -94,6 +102,8 @@ class ExampleSetFiles {
 	 * @param array<string, mixed> $declaration The row, the file's name, title and lines.
 	 *
 	 * @return string `added`, `kept`, `missing` or `failed`.
+	 *
+	 * @spec openspec/changes/school-documents-on-the-portal/tasks.md#task-T6
 	 */
 	private function attachOne(array $declaration): string {
 		$uuid     = (string)($declaration['uuid'] ?? '');
@@ -110,20 +120,14 @@ class ExampleSetFiles {
 		}
 
 		try {
-			if ($this->holds(uuid: $uuid, fileName: $fileName) === true) {
-				return 'kept';
+			$file   = $this->heldFile(uuid: $uuid, fileName: $fileName);
+			$status = 'kept';
+			if ($file === null) {
+				$file   = $this->keep(row: $row, declaration: $declaration, fileName: $fileName);
+				$status = 'added';
 			}
 
-			$lines = array_map('strval', array_values((array)($declaration['lines'] ?? [])));
-			$this->fileService->saveFile(
-				objectEntity: $row,
-				upload: new FileUpload(
-					fileName: $fileName,
-					content: (new ExamplePdf())->fromLines(title: (string)($declaration['title'] ?? pathinfo($fileName, PATHINFO_FILENAME)), lines: $lines),
-					share: false,
-					tags: [self::TAG]
-				)
-			);
+			$this->writeFileId(row: $row, declaration: $declaration, file: $file);
 		} catch (Throwable $exception) {
 			$this->logger->warning(
 				'[ExampleSetFiles] could not attach {file} to {uuid}: {msg}',
@@ -132,7 +136,7 @@ class ExampleSetFiles {
 			return 'failed';
 		}
 
-		return 'added';
+		return $status;
 	}//end attachOne()
 
 	/**
@@ -152,20 +156,81 @@ class ExampleSetFiles {
 	}//end rowOf()
 
 	/**
-	 * Whether the row already holds a file of this name.
+	 * Keep the declared file on the row, written from its title and lines.
+	 *
+	 * @param ObjectEntity         $row         The loaded row.
+	 * @param array<string, mixed> $declaration The file's declaration.
+	 * @param string               $fileName    The file's name.
+	 *
+	 * @return File The kept file.
+	 *
+	 * @spec openspec/changes/school-documents-on-the-portal/tasks.md#task-T6
+	 */
+	private function keep(ObjectEntity $row, array $declaration, string $fileName): File {
+		$lines = array_map('strval', array_values((array)($declaration['lines'] ?? [])));
+		$title = (string)($declaration['title'] ?? pathinfo($fileName, PATHINFO_FILENAME));
+
+		return $this->fileService->saveFile(
+			objectEntity: $row,
+			upload: new FileUpload(
+				fileName: $fileName,
+				content: (new ExamplePdf())->fromLines(title: $title, lines: $lines),
+				share: false,
+				tags: [self::TAG]
+			)
+		);
+	}//end keep()
+
+	/**
+	 * Write the file's id onto the row's `fileIdField`, when the declaration
+	 * names one and the row does not read that id yet.
+	 *
+	 * @param ObjectEntity         $row         The loaded row.
+	 * @param array<string, mixed> $declaration The file's declaration.
+	 * @param File                 $file        The row's file.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/school-documents-on-the-portal/tasks.md#task-T6
+	 */
+	private function writeFileId(ObjectEntity $row, array $declaration, File $file): void {
+		$field  = trim((string)($declaration['fileIdField'] ?? ''));
+		$data   = $row->getObject();
+		$fileId = (string)$file->getId();
+		if ($field === '' || (string)($data[$field] ?? '') === $fileId) {
+			return;
+		}
+
+		$data[$field] = $fileId;
+		unset($data['@self'], $data['id']);
+		$this->objects->saveObject(
+			object: $data,
+			options: new ObjectSaveOptions(
+				target: new ObjectFindTarget(register: (string)($declaration['register'] ?? self::REGISTER), schema: (string)$declaration['schema']),
+				uuid: (string)$declaration['uuid']
+			),
+			_rbac: false,
+			_multitenancy: false
+		);
+	}//end writeFileId()
+
+	/**
+	 * The row's file of this name, or null when it holds none.
 	 *
 	 * @param string $uuid     The row's uuid.
 	 * @param string $fileName The file's name.
 	 *
-	 * @return bool
+	 * @return File|null
+	 *
+	 * @spec openspec/changes/school-documents-on-the-portal/tasks.md#task-T6
 	 */
-	private function holds(string $uuid, string $fileName): bool {
+	private function heldFile(string $uuid, string $fileName): ?File {
 		foreach ($this->fileService->getFiles(object: $uuid) as $node) {
 			if ($node instanceof File && $node->getName() === $fileName) {
-				return true;
+				return $node;
 			}
 		}
 
-		return false;
-	}//end holds()
+		return null;
+	}//end heldFile()
 }//end class
