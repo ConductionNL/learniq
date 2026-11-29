@@ -487,7 +487,8 @@
                   "De hele prijs"
                 ]
               ],
-              "display": "boxed"
+              "display": "boxed",
+              "rowHeaders": true
             }
           },
           {

@@ -175,6 +175,45 @@ class ExamplePortalDeclarationsTest extends TestCase {
 	}//end testTheChromeIconsAndNewsAudienceAreDeclared()
 
 	/**
+	 * De Wilgenboom's absence page draws its callouts, steps and table as
+	 * wilgenboom/Contentpagina does, and every school's content table has row headers.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-each-portal-declares-the-chrome-its-board-shows
+	 */
+	public function testTheContentPagesDrawTheirCalloutsStepsAndTablesAsTheBoards(): void {
+		$declarations = new ExamplePortalDeclarations();
+		$pages        = $declarations->forSet(setId: 'po')['pages'];
+		$isAbsence    = static fn (array $p): bool => $p['route'] === '/praktisch/afwezig-melden';
+		$page         = array_values(array: array_filter(array: $pages, callback: $isAbsence))[0];
+		$byId         = array_column(array: $page['body']['widgets'], column_key: null, index_key: 'id');
+
+		self::assertSame(expected: ['label' => 'Afwezig melden', 'href' => '/mijn'], actual: $byId['wb-afwezig-03-nlalert']['props']['action']);
+		self::assertArrayNotHasKey(key: 'wb-afwezig-05-nlbuttonlink', array: $byId, message: 'the button sits inside its callout');
+		self::assertSame(expected: 'plain', actual: $byId['wb-afwezig-04-nlalert']['props']['kind']);
+		self::assertStringContainsString(needle: '**[telefoonnummer]**', haystack: $byId['wb-afwezig-04-nlalert']['props']['text']);
+		self::assertSame(expected: 'numbered', actual: $byId['wb-afwezig-05b-nllist']['props']['display']);
+		self::assertSame(expected: 'warning', actual: $byId['wb-afwezig-09-nlalert']['props']['kind']);
+
+		$routes = [
+			'po'       => '/praktisch/afwezig-melden',
+			'vo'       => '/praktisch/ziek-melden',
+			'mbo'      => '/voor-studenten/ziek-melden',
+			'training' => '/voor-werkgevers/medewerkers-inschrijven',
+		];
+		foreach ($routes as $set => $route) {
+			$all  = $declarations->forSet(setId: $set)['pages'];
+			$page = array_values(array: array_filter(array: $all, callback: static fn (array $p): bool => $p['route'] === $route))[0];
+			foreach ($page['body']['widgets'] as $widget) {
+				if ($widget['widgetKey'] === 'nlTable') {
+					self::assertTrue(condition: $widget['props']['rowHeaders'] ?? false, message: $set . ': rowHeaders');
+				}
+			}
+		}
+	}//end testTheContentPagesDrawTheirCalloutsStepsAndTablesAsTheBoards()
+
+	/**
 	 * The copy follows the writing rules: no em or en dashes.
 	 *
 	 * @return void

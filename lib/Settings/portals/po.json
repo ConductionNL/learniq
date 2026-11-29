@@ -512,7 +512,7 @@
             "gridX": 8,
             "gridY": 0,
             "gridWidth": 4,
-            "gridHeight": 15,
+            "gridHeight": 19,
             "props": {
               "heading": "Meer over praktische zaken",
               "links": [
@@ -557,7 +557,11 @@
             "props": {
               "kind": "info",
               "heading": "Online melden",
-              "text": "Het snelst. U logt in met DigiD, kiest uw kind en de dag, en u bent klaar. U ziet daarna of de leerkracht het heeft gezien."
+              "text": "Het snelst. U logt in met DigiD, kiest uw kind en de dag, en u bent klaar. U ziet daarna of de leerkracht het heeft gezien.",
+              "action": {
+                "label": "Afwezig melden",
+                "href": "/mijn"
+              }
             }
           },
           {
@@ -568,29 +572,44 @@
             "gridWidth": 4,
             "gridHeight": 2,
             "props": {
-              "kind": "info",
+              "kind": "plain",
               "heading": "Liever bellen?",
-              "text": "Dat kan op schooldagen tussen 8.00 en 8.30 uur. De administratie zet uw melding dan voor u in het systeem. [telefoonnummer]"
+              "text": "Dat kan op schooldagen tussen 8.00 en 8.30 uur. De administratie zet uw melding dan voor u in het systeem.\n\n**[telefoonnummer]**"
             }
           },
           {
-            "id": "wb-afwezig-05-nlbuttonlink",
-            "widgetKey": "nlButtonLink",
+            "id": "wb-afwezig-05a-nlheading",
+            "widgetKey": "nlHeading",
             "gridX": 0,
             "gridY": 4,
-            "gridWidth": 3,
+            "gridWidth": 8,
             "gridHeight": 1,
             "props": {
-              "label": "Afwezig melden",
-              "href": "/mijn",
-              "kind": "primary"
+              "text": "Zo werkt het",
+              "level": 2
+            }
+          },
+          {
+            "id": "wb-afwezig-05b-nllist",
+            "widgetKey": "nlList",
+            "gridX": 0,
+            "gridY": 5,
+            "gridWidth": 8,
+            "gridHeight": 2,
+            "props": {
+              "display": "numbered",
+              "items": [
+                "Ziek? Meld het voor 8:30 uur in Mijn Wilgenboom.",
+                "Langer ziek: meld elke dag opnieuw, of in één keer voor meer dagen.",
+                "Weer beter? Meld je beter in Mijn Wilgenboom."
+              ]
             }
           },
           {
             "id": "wb-afwezig-06a-nlheading",
             "widgetKey": "nlHeading",
             "gridX": 0,
-            "gridY": 5,
+            "gridY": 7,
             "gridWidth": 8,
             "gridHeight": 1,
             "props": {
@@ -602,7 +621,7 @@
             "id": "wb-afwezig-06-nltable",
             "widgetKey": "nlTable",
             "gridX": 0,
-            "gridY": 6,
+            "gridY": 8,
             "gridWidth": 8,
             "gridHeight": 4,
             "props": {
@@ -635,18 +654,31 @@
                 ]
               ],
               "display": "boxed",
-              "captionVisible": false
+              "captionVisible": false,
+              "rowHeaders": true
             }
           },
           {
             "id": "wb-afwezig-07-markdown",
             "widgetKey": "markdown",
             "gridX": 0,
-            "gridY": 10,
+            "gridY": 12,
             "gridWidth": 8,
             "gridHeight": 5,
             "props": {
-              "markdown": "## Verlof buiten de vakanties\n\nKinderen vanaf 5 jaar zijn leerplichtig. Vrij buiten de schoolvakanties mag alleen bij een bijzondere reden, zoals een bruiloft of een begrafenis in de familie. Vakantie buiten de schoolvakanties mag bijna nooit.\n\nU vraagt verlof aan bij de directeur, Hanneke Postma. Zij beslist binnen vijf schooldagen. Bent u het niet eens met het besluit, dan leest u in de schoolgids wat u kunt doen.\n\nIs uw kind afwezig zonder melding? Dan belt de leerkracht u dezelfde ochtend. Blijft uw kind vaker weg zonder reden, dan moet de school dat melden bij de leerplichtambtenaar van Zuiddrecht."
+              "markdown": "## Verlof buiten de vakanties\n\nKinderen vanaf 5 jaar zijn leerplichtig. Vrij buiten de schoolvakanties mag alleen bij een bijzondere reden, zoals een bruiloft of een begrafenis in de familie. Vakantie buiten de schoolvakanties mag bijna nooit.\n\nU vraagt verlof aan bij de directeur, Hanneke Postma. Zij beslist binnen vijf schooldagen. Bent u het niet eens met het besluit, dan leest u in de schoolgids wat u kunt doen."
+            }
+          },
+          {
+            "id": "wb-afwezig-09-nlalert",
+            "widgetKey": "nlAlert",
+            "gridX": 0,
+            "gridY": 17,
+            "gridWidth": 8,
+            "gridHeight": 2,
+            "props": {
+              "kind": "warning",
+              "text": "Is uw kind afwezig zonder melding? Dan belt de leerkracht u dezelfde ochtend. Blijft uw kind vaker weg zonder reden, dan moet de school dat melden bij de leerplichtambtenaar van Zuiddrecht."
             }
           }
         ]
