@@ -211,6 +211,13 @@ class ExamplePortalDeclarationsTest extends TestCase {
 		}
 	}//end testTheArticlePageNamesItsSectionAsTheBoardsDraw()
 
+	/**
+	 * Each set's search page asks the catalogue for the facets, card style and search placement its board draws.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/example-sets/spec.md
+	 */
 	public function testTheSearchPagesDeclareTheirBoardsFiltersAndStyles(): void {
 		$declarations = new ExamplePortalDeclarations();
 		$wanted       = [
