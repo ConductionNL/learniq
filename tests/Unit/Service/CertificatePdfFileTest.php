@@ -22,6 +22,7 @@ use OCP\Files\File;
 use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
 use OCP\Files\NotPermittedException;
+use OCP\IAppConfig;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
@@ -40,11 +41,27 @@ class CertificatePdfFileTest extends TestCase {
 	private array $asked = [];
 
 	/**
+	 * The ids asked of the storage user's folder.
+	 *
+	 * @var array<int, int>
+	 */
+	private array $askedOfStorageUser = [];
+
+	/**
+	 * The accounts whose folder was opened.
+	 *
+	 * @var array<int, string>
+	 */
+	private array $folders = [];
+
+	/**
 	 * The reader over a file tree holding a PDF (4711), a text file (4712), a folder (4713) and an unreadable PDF (4714).
+	 *
+	 * @param string $storageUser filinq's storage user, '' when none is configured.
 	 *
 	 * @return CertificatePdfFile
 	 */
-	private function reader(): CertificatePdfFile {
+	private function reader(string $storageUser = ''): CertificatePdfFile {
 		$pdf = $this->createMock(originalClassName: File::class);
 		$pdf->method('getMimetype')->willReturn('application/pdf');
 		$pdf->method('getContent')->willReturn('%PDF-1.7');
@@ -64,7 +81,25 @@ class CertificatePdfFileTest extends TestCase {
 			}
 		);
 
-		return new CertificatePdfFile(rootFolder: $root, logger: new NullLogger());
+		$storageFolder = $this->createMock(originalClassName: Folder::class);
+		$storageFolder->method('getFirstNodeById')->willReturnCallback(
+			function (int $id) use ($pdf) {
+				$this->askedOfStorageUser[] = $id;
+				return [4800 => $pdf][$id] ?? null;
+			}
+		);
+		$root->method('getUserFolder')->willReturnCallback(
+			function (string $user) use ($storageFolder) {
+				$this->folders[] = $user;
+				return $storageFolder;
+			}
+		);
+		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config->method('getValueString')->willReturnCallback(
+			static fn (string $app, string $key, string $default = ''): string => ($app === 'filinq' && $key === 'report_render_storage_user') ? $storageUser : $default
+		);
+
+		return new CertificatePdfFile(rootFolder: $root, logger: new NullLogger(), appConfig: $config);
 	}//end reader()
 
 	/**
@@ -106,4 +141,25 @@ class CertificatePdfFileTest extends TestCase {
 
 		self::assertSame(expected: [], actual: $this->asked);
 	}//end testAReferenceThatIsNoFileIdIsNotLookedUp()
+
+	/**
+	 * With filinq's storage user configured, the PDF is found in that account's
+	 * files, which are not mounted for the holder who downloads it.
+	 *
+	 * @spec openspec/changes/credentials-certificate-pdf/tasks.md#task-5.1
+	 *
+	 * @return void
+	 */
+	public function testThePdfIsReadFromFilinqsStorageUser(): void {
+		$reader = $this->reader(storageUser: 'admin');
+
+		self::assertSame(expected: '%PDF-1.7', actual: $reader->read(documentRef: '4800'));
+		self::assertSame(expected: ['admin'], actual: $this->folders);
+		self::assertSame(expected: [], actual: $this->asked);
+
+		// Not in that account's files: the whole tree is the fallback.
+		self::assertSame(expected: '%PDF-1.7', actual: $reader->read(documentRef: '4711'));
+		self::assertSame(expected: [4800, 4711], actual: $this->askedOfStorageUser);
+		self::assertSame(expected: [4711], actual: $this->asked);
+	}//end testThePdfIsReadFromFilinqsStorageUser()
 }//end class

@@ -32,6 +32,8 @@ namespace OCA\Learniq\Service;
 use OCA\Learniq\Kernel\Contracts\CertificatePdfFileInterface;
 use OCP\Files\File;
 use OCP\Files\IRootFolder;
+use OCP\Files\Node;
+use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -48,16 +50,24 @@ class CertificatePdfFile implements CertificatePdfFileInterface {
 	public const MIME = 'application/pdf';
 
 	/**
+	 * The app that renders the PDF and its config key naming the account whose files hold it.
+	 */
+	private const FILINQ_APP = 'filinq';
+	private const STORAGE_USER_KEY = 'report_render_storage_user';
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IRootFolder     $rootFolder The Nextcloud file tree.
 	 * @param LoggerInterface $logger     Logs a reference that could not be read.
+	 * @param IAppConfig      $appConfig  Reads filinq's storage user.
 	 *
 	 * @return void
 	 */
 	public function __construct(
 		private readonly IRootFolder $rootFolder,
 		private readonly LoggerInterface $logger,
+		private readonly IAppConfig $appConfig,
 	) {
 	}//end __construct()
 
@@ -77,7 +87,7 @@ class CertificatePdfFile implements CertificatePdfFileInterface {
 		}
 
 		try {
-			$node = $this->rootFolder->getFirstNodeById((int)$documentRef);
+			$node = $this->node(fileId: (int)$documentRef);
 			if ($node instanceof File === false || $node->getMimetype() !== self::MIME) {
 				return null;
 			}
@@ -91,4 +101,28 @@ class CertificatePdfFile implements CertificatePdfFileInterface {
 			return null;
 		}
 	}//end read()
+
+	/**
+	 * The node a file id names. filinq stores the PDF in the Files of its
+	 * `report_render_storage_user`, which is not mounted for the holder who
+	 * downloads it, so that account's folder is searched first (as
+	 * ReportCardPdfAttacher does); the whole tree is the fallback.
+	 *
+	 * @param int $fileId The Files file id.
+	 *
+	 * @return Node|null
+	 *
+	 * @spec openspec/changes/credentials-certificate-pdf/tasks.md#task-5.1
+	 */
+	private function node(int $fileId): ?Node {
+		$storageUser = $this->appConfig->getValueString(self::FILINQ_APP, self::STORAGE_USER_KEY, '');
+		if ($storageUser !== '') {
+			$node = $this->rootFolder->getUserFolder($storageUser)->getFirstNodeById($fileId);
+			if ($node !== null) {
+				return $node;
+			}
+		}
+
+		return $this->rootFolder->getFirstNodeById($fileId);
+	}//end node()
 }//end class
