@@ -37,6 +37,7 @@ use OCA\Learniq\Service\Portal\BookingInvoiceRequest;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
+use Override;
 
 /**
  * Hands shillinq's settled booking invoices to BookingInvoiceRequest::markPaid().
@@ -73,6 +74,7 @@ class BookingInvoiceSettledListener implements IEventListener {
 	 *
 	 * @spec openspec/changes/academy-invoices-on-the-portal/specs/portal-contribution/spec.md#requirement-a-paid-invoice-reads-paid-on-its-booking
 	 */
+	#[Override]
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectUpdatedEvent === false) {
 			return;
