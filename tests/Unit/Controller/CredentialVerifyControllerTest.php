@@ -335,7 +335,7 @@ class CredentialVerifyControllerTest extends TestCase {
 		$this->objectService->expects($this->once())
 			->method('find')
 			->with(
-				$this->equalTo('cred-uuid'),
+				$this->equalTo(value: 'cred-uuid'),
 				$this->anything(),
 				$this->isFalse(),
 				$this->isFalse()
