@@ -571,7 +571,7 @@ class StudentPortalPages {
 	 *
 	 * @return array<int, array<string, mixed>> Two collections.
 	 *
-	 * @spec openspec/changes/board-data-the-schemas-lacked/specs/portal-contribution/spec.md#requirement-the-placement-page-shows-the-agreements-and-the-work-processes
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-placement-page-shows-the-agreements-and-the-work-processes
 	 */
 	public function supervisorCollections(): array {
 		return [
@@ -587,7 +587,7 @@ class StudentPortalPages {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/board-data-the-schemas-lacked/specs/portal-contribution/spec.md#requirement-the-placement-page-shows-the-agreements-and-the-work-processes
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-placement-page-shows-the-agreements-and-the-work-processes
 	 */
 	public function workProcessesCollection(): array {
 		return [
@@ -980,7 +980,7 @@ class StudentPortalPages {
 	 *
 	 * @return array<int, array<string, mixed>>
 	 *
-	 * @spec openspec/changes/board-data-the-schemas-lacked/specs/portal-contribution/spec.md#requirement-the-placement-page-shows-the-agreements-and-the-work-processes
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-placement-page-shows-the-agreements-and-the-work-processes
 	 */
 	private function recordTail(string $id): array {
 		if ($id !== 'studentBpvPlacements') {

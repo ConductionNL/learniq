@@ -194,7 +194,7 @@ class PortalValueLabels {
 	 *
 	 * @var array<string, string>
 	 *
-	 * @spec openspec/changes/board-data-the-schemas-lacked/specs/portal-contribution/spec.md#requirement-the-placement-page-shows-the-agreements-and-the-work-processes
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-placement-page-shows-the-agreements-and-the-work-processes
 	 */
 	public const SELF_ASSESSMENT = [
 		'goed'        => 'Good',

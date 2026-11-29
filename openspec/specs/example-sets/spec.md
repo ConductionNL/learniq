@@ -931,6 +931,16 @@ An example set MAY list files for the rows it loads under its descriptor key `x-
 - THEN no file is added and each declared file is reported as kept
 - @e2e exclude covered by PHPUnit `ExampleSetFilesTest::testASecondLoadKeepsTheFile`
 
+### Requirement: The board data has a place in the schemas and in the seeds
+
+The cohort MUST offer an optional `capacity`. The placement MUST offer optional `workdaysLabel`, `workplaceAddress`, `qualificationName` and `crebo`. A student's hours and own estimate per work process MUST live in `werkproces-progress`, a sibling of `werkproces-assessment`. These additions MUST NOT change the type, format or required list of an existing property. The example sets MUST fill them from the boards, and every seeded row MUST validate against the shipped schema fragment.
+
+#### Scenario: A fresh load carries the board's data
+- **GIVEN** a fresh instance
+- **WHEN** the operator loads the mbo and training sets
+- **THEN** the F-gassen course date has 4 places, Milan's placement names his workdays and crebo 25743, and his six work processes carry their hours
+- @e2e exclude covered by PHPUnit `BoardDataSchemaAdditionsTest` (the real seed payloads against the real schema fragments) and the generator checks (`scripts/example-sets/*.py --check`)
+
 ### Requirement: A set may declare events and a news item may name one
 
 An example set's portal declaration MAY list `events`, each a portaliq `schoolEvent`. Loading the set MUST write each declared event that does not exist yet, matched by title, as `published`, and MUST NOT write over an event that exists. A declared news item MAY name an event by its title in `event`; the load MUST write that event's id as the item's `eventRef` and MUST NOT write the `event` key. The events' dates MUST move with the load week like the pages and news.
