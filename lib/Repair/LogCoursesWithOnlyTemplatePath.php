@@ -36,6 +36,7 @@ namespace OCA\Learniq\Repair;
 use OCA\Learniq\Repair\Support\RepairRowWalk;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\Migration\IOutput;
+use Override;
 use OCP\Migration\IRepairStep;
 use Psr\Log\LoggerInterface;
 
@@ -77,6 +78,7 @@ class LogCoursesWithOnlyTemplatePath implements IRepairStep {
 	 *
 	 * @spec openspec/changes/credentials-certificate-pdf/tasks.md#task-1.1
 	 */
+	#[Override]
 	public function getName(): string {
 		return 'Name the courses whose certificate template is only the retired file path';
 	}//end getName()
@@ -90,6 +92,7 @@ class LogCoursesWithOnlyTemplatePath implements IRepairStep {
 	 *
 	 * @spec openspec/changes/credentials-certificate-pdf/tasks.md#task-1.1
 	 */
+	#[Override]
 	public function run(IOutput $output): void {
 		$counts = $this->rows->walk(
 			schema: self::SCHEMA,
