@@ -20,7 +20,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/learner-list-and-page-follow-the-boards/specs/pupil-dossier/spec.md#requirement-the-pupils-page-opens-with-a-header-one-next-step-and-the-people-around-the-pupil
+ * @spec openspec/specs/pupil-dossier/spec.md#requirement-the-pupils-page-opens-with-a-header-one-next-step-and-the-people-around-the-pupil
  */
 
 declare(strict_types=1);
@@ -43,7 +43,7 @@ use Throwable;
 /**
  * The pupil page endpoint.
  *
- * @spec openspec/changes/learner-list-and-page-follow-the-boards/specs/pupil-dossier/spec.md#requirement-the-pupils-page-opens-with-a-header-one-next-step-and-the-people-around-the-pupil
+ * @spec openspec/specs/pupil-dossier/spec.md#requirement-the-pupils-page-opens-with-a-header-one-next-step-and-the-people-around-the-pupil
  */
 class PupilPageController extends Controller {
 
@@ -76,7 +76,7 @@ class PupilPageController extends Controller {
 	 *
 	 * @return JSONResponse The page data, or 401 / 403 / 404 / 503.
 	 *
-	 * @spec openspec/changes/learner-list-and-page-follow-the-boards/tasks.md#T3
+	 * @spec openspec/changes/archive/2026-11-29-learner-list-and-page-follow-the-boards/tasks.md#T3
 	 *
 	 * @no-admin-idor-exempt the per-pupil guard is in the service, not here: PupilPageService::open()
 	 *  admits only a caller for whom RollCallAccess::cohortsFor() returns a group holding the pupil

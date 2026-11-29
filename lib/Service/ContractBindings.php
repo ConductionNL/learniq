@@ -137,6 +137,7 @@ use OCA\Learniq\Kernel\Contracts\PokParentSignatureRuleInterface;
 use OCA\Learniq\Kernel\Contracts\PortalAttemptServiceInterface;
 use OCA\Learniq\Kernel\Contracts\PortalEmployerBookingsInterface;
 use OCA\Learniq\Kernel\Contracts\PortalHourDayWriteInterface;
+use OCA\Learniq\Kernel\Contracts\HourDayPhotoInterface;
 use OCA\Learniq\Kernel\Contracts\PortalHourWeekApprovalInterface;
 use OCA\Learniq\Kernel\Contracts\PortalPokSigningInterface;
 use OCA\Learniq\Kernel\Contracts\PortalVisitAnswerInterface;
@@ -245,6 +246,7 @@ use OCA\Learniq\Service\Portal\PortalAttemptService;
 use OCA\Learniq\Service\Portal\PortalElectiveSignUp;
 use OCA\Learniq\Service\Portal\PortalEmployerBookings;
 use OCA\Learniq\Service\Portal\PortalHourDayWrite;
+use OCA\Learniq\Service\Portal\HourDayPhoto;
 use OCA\Learniq\Service\Portal\PortalHourWeekApproval;
 use OCA\Learniq\Service\Portal\PortalVisitAnswer;
 use OCA\Learniq\Service\Portal\PortalPermissionAnswer;
@@ -412,6 +414,7 @@ final class ContractBindings {
 		PortalAttemptServiceInterface::class => PortalAttemptService::class,
 		PortalEmployerBookingsInterface::class => PortalEmployerBookings::class,
 		PortalHourDayWriteInterface::class => PortalHourDayWrite::class,
+		HourDayPhotoInterface::class => HourDayPhoto::class,
 		PortalHourWeekApprovalInterface::class => PortalHourWeekApproval::class,
 		PortalPokSigningInterface::class => PortalPokSigning::class,
 		PortalVisitAnswerInterface::class => PortalVisitAnswer::class,

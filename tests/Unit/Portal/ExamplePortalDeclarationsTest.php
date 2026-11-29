@@ -316,7 +316,7 @@ class ExamplePortalDeclarationsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/school-portals-match-their-boards/specs/example-sets/spec.md#requirement-the-portal-declarations-follow-their-boards
+	 * @spec openspec/specs/example-sets/spec.md#requirement-the-portal-declarations-follow-their-boards
 	 */
 	public function testTheDeclarationsFollowTheBoards(): void {
 		$declarations = new ExamplePortalDeclarations();
@@ -391,7 +391,7 @@ class ExamplePortalDeclarationsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/school-portals-match-their-boards/specs/example-sets/spec.md#requirement-the-portal-declarations-follow-their-boards
+	 * @spec openspec/specs/example-sets/spec.md#requirement-the-portal-declarations-follow-their-boards
 	 */
 	public function testEverySchoolPortalLeavesOutTheCaseItems(): void {
 		$declarations = new ExamplePortalDeclarations();
@@ -421,7 +421,7 @@ class ExamplePortalDeclarationsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/school-portals-match-their-boards/specs/example-sets/spec.md#requirement-the-portal-declarations-follow-their-boards
+	 * @spec openspec/specs/example-sets/spec.md#requirement-the-portal-declarations-follow-their-boards
 	 */
 	public function testTheSchoolHeroesHoldTheirAside(): void {
 		$declarations = new ExamplePortalDeclarations();

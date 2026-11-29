@@ -21,7 +21,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/learner-list-and-page-follow-the-boards/tasks.md#T4
+ * @spec openspec/changes/archive/2026-11-29-learner-list-and-page-follow-the-boards/tasks.md#T4
  */
 
 declare(strict_types=1);
@@ -31,7 +31,7 @@ namespace OCA\Learniq\Service\Pupil;
 /**
  * Picks and words the support lesson a pupil follows.
  *
- * @spec openspec/changes/learner-list-and-page-follow-the-boards/tasks.md#T4
+ * @spec openspec/changes/archive/2026-11-29-learner-list-and-page-follow-the-boards/tasks.md#T4
  */
 class SupportLessonFollowed {
 
@@ -52,7 +52,7 @@ class SupportLessonFollowed {
 	 *
 	 * @return array<string, mixed>|null The sign-up, or null.
 	 *
-	 * @spec openspec/changes/learner-list-and-page-follow-the-boards/tasks.md#T4
+	 * @spec openspec/changes/archive/2026-11-29-learner-list-and-page-follow-the-boards/tasks.md#T4
 	 */
 	public function pick(array $signUps, string $today): ?array {
 		$followed = null;
@@ -77,7 +77,7 @@ class SupportLessonFollowed {
 	 *
 	 * @return array{role: string, userId: null, name: string, from: string|null}
 	 *
-	 * @spec openspec/changes/learner-list-and-page-follow-the-boards/tasks.md#T4
+	 * @spec openspec/changes/archive/2026-11-29-learner-list-and-page-follow-the-boards/tasks.md#T4
 	 */
 	public function line(array $signUp, ?array $offer): array {
 		$name    = trim((string)($offer['name'] ?? ($signUp['offerName'] ?? '')));

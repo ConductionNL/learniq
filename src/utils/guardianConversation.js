@@ -10,7 +10,7 @@
  * @param {object|null} answer The endpoint's answer (`available`, `canReply`, `messages`).
  * @return {{messages: Array<object>, canReply: boolean, state: string}} `state` is
  *  `unavailable` (portaliq cannot answer), `none` (no conversation the reader takes part in) or `messages`.
- * @spec openspec/changes/learner-list-and-page-follow-the-boards/specs/pupil-dossier/spec.md#requirement-the-conversation-with-the-guardians-is-on-the-pupils-page
+ * @spec openspec/specs/pupil-dossier/spec.md#requirement-the-conversation-with-the-guardians-is-on-the-pupils-page
  */
 export function guardianConversationView(answer) {
 	if (!answer || answer.available !== true) {
@@ -37,7 +37,7 @@ export function guardianConversationView(answer) {
  *
  * @param {string} learnerId The pupil's Nextcloud user id.
  * @return {string} The app-absolute path, '' without a pupil.
- * @spec openspec/changes/learner-list-and-page-follow-the-boards/tasks.md#T5
+ * @spec openspec/changes/archive/2026-11-29-learner-list-and-page-follow-the-boards/tasks.md#T5
  */
 export function guardianConversationPath(learnerId) {
 	if (typeof learnerId !== 'string' || learnerId === '') {

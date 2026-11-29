@@ -28,11 +28,14 @@ declare(strict_types=1);
 namespace OCA\Learniq\Tests\Unit\Service\Portal;
 
 use OCA\Learniq\Service\HourDayLines;
+use OCA\Learniq\Service\Portal\HourDayPhoto;
 use OCA\Learniq\Service\Portal\PortalHourDayWrite;
 use OCA\Learniq\Tests\Support\RegisterFaithfulStore;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCA\OpenRegister\Service\FileService;
 use OCA\OpenRegister\Service\ObjectService;
 use PHPUnit\Framework\TestCase;
+use Psr\Log\NullLogger;
 
 /**
  * A student writes one day of her week, keeps it or sends it, and is refused
@@ -111,7 +114,14 @@ class PortalHourDayWriteTest extends TestCase {
 			fn (array $object, ObjectSaveOptions $options = new ObjectSaveOptions()): object => $this->store->save((string)$options->target->schema, $object, $options->uuid, false)
 		);
 
-		return new PortalHourDayWrite(objectService: $objectService);
+		return new PortalHourDayWrite(
+			objectService: $objectService,
+			photos: new HourDayPhoto(
+				objectService: $objectService,
+				fileService: $this->createMock(originalClassName: FileService::class),
+				logger: new NullLogger()
+			)
+		);
 	}//end days()
 
 	/**
