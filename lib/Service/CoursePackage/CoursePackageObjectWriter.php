@@ -119,7 +119,7 @@ class CoursePackageObjectWriter {
 	 *
 	 * @return string One of the Course schema's levels.
 	 *
-	 * @spec openspec/specs/course-management/spec.md#requirement-import-a-common-cartridge-or-moodle-course-package-into-the-coursellessonmaterial-hierarchy
+	 * @spec openspec/specs/course-management/spec.md#requirement-import-a-common-cartridge-or-moodle-course-package-into-the-courselessonmaterial-hierarchy
 	 * @spec openspec/specs/course-management/spec.md#requirement-the-package-import-accepts-a-scorm-zip
 	 */
 	private function importLevel(): string {
