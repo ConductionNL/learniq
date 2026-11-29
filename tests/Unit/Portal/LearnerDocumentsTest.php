@@ -31,6 +31,7 @@ use OCA\Learniq\Portal\DocumentRow;
 use OCA\Learniq\Portal\LearnerDocuments;
 use OCA\Learniq\Portal\PortalFileEntries;
 use OCA\OpenRegister\Service\FileService;
+use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\Files\File;
 use OCP\IL10N;
@@ -57,6 +58,13 @@ class LearnerDocumentsTest extends TestCase {
 	private array $schemas = [];
 
 	/**
+	 * Every filter key a findAll() was asked with.
+	 *
+	 * @var array<int, string>
+	 */
+	private array $filterKeys = [];
+
+	/**
 	 * A reader over these rows per schema, whose files are listed per row id.
 	 *
 	 * @param array<string, array<int, array<string, mixed>>|RuntimeException> $rows  What the store answers per schema, or what it throws.
@@ -70,12 +78,32 @@ class LearnerDocumentsTest extends TestCase {
 			function (array $config) use ($rows): array {
 				$schema          = $config['filters']['schema'];
 				$this->schemas[] = $schema;
+				$this->filterKeys = array_merge($this->filterKeys, array_keys($config['filters']));
 				$answer          = ($rows[$schema] ?? []);
 				if ($answer instanceof RuntimeException) {
 					throw $answer;
 				}
 
 				return $answer;
+			}
+		);
+		// The enrolment is read by its id (find), never through a findAll() filter on `id`.
+		$store->method('find')->willReturnCallback(
+			function (string|int $id) use ($rows): ?ObjectEntity {
+				$answer = ($rows['enrolment'] ?? []);
+				if ($answer instanceof RuntimeException) {
+					throw $answer;
+				}
+
+				foreach ($answer as $row) {
+					if ((string)($row['id'] ?? '') === (string)$id) {
+						$entity = $this->createMock(originalClassName: ObjectEntity::class);
+						$entity->method('jsonSerialize')->willReturn($row);
+						return $entity;
+					}
+				}
+
+				return null;
 			}
 		);
 		$fileService = $this->createMock(originalClassName: FileService::class);
@@ -157,6 +185,10 @@ class LearnerDocumentsTest extends TestCase {
 		self::assertSame(expected: ['Rapport 2, 3 havo', 'Profielkeuze', 'Certificaat'], actual: array_column($entries, 'title'));
 		self::assertSame(expected: 'PDF, 2 KB', actual: $entries[0]['meta']);
 		self::assertSame(expected: ['register' => 'learniq', 'schema' => 'credential', 'id' => 'cr-1', 'fileId' => '6'], actual: $entries[2]['file']);
+		// OpenRegister answers a findAll() filter on `id` with nothing (the live
+		// Documenten pages stayed empty): the enrolment is read with find().
+		self::assertNotContains(needle: 'id', haystack: $this->filterKeys);
+		self::assertNotContains(needle: 'enrolment', haystack: $this->schemas);
 	}//end testOnlyHerOwnSettledDocumentsAreOfferedPerGroup()
 
 	/**

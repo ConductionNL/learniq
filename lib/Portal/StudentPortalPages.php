@@ -197,8 +197,7 @@ class StudentPortalPages {
 	private const STUDENT_HOUR_WEEKS_COLUMNS = [
 		['field' => 'isoWeek', 'label' => 'Week'],
 		['field' => 'hoursSubmitted', 'label' => 'Hours you entered'],
-		// When she sent it, which is what answers "have I actually
-		// handed in week 39?" while the week waits.
+		// When she sent it, which is what answers "have I actually handed in week 39?" while the week waits.
 		['field' => 'submittedAt', 'label' => 'Sent on', 'render' => 'date'],
 		['field' => 'hoursApproved', 'label' => 'Hours approved'],
 		// A corrected week says so in words. Reading "approved"
@@ -746,6 +745,7 @@ class StudentPortalPages {
 					'collection' => 'studentEnrolments',
 					'eachRecord' => true,
 					'titleFields' => ['cohortName'],
+					'groupBy' => 'group',
 					'emptyLabel' => 'There are no documents yet.',
 				],
 			],

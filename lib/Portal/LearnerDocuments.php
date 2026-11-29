@@ -31,6 +31,7 @@ declare(strict_types=1);
 
 namespace OCA\Learniq\Portal;
 
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\IL10N;
 use OCP\L10N\IFactory;
@@ -363,6 +364,10 @@ class LearnerDocuments {
 	/**
 	 * The enrolment as an array; empty when it cannot be read.
 	 *
+	 * Read by its id with `find()`: a `findAll()` filter on `id` is not a
+	 * property filter, so OpenRegister answers it with nothing and every
+	 * group of the page stayed empty.
+	 *
 	 * @param string $id The enrolment's id.
 	 *
 	 * @return array<string, mixed>
@@ -372,13 +377,24 @@ class LearnerDocuments {
 			return [];
 		}
 
-		foreach ($this->read(schema: 'enrolment', filters: ['id' => $id]) as $row) {
-			if ((string)($row['id'] ?? '') === $id) {
-				return $row;
-			}
+		try {
+			$found = $this->objectService->find(
+				id: $id,
+				options: new ObjectFindOptions(register: self::REGISTER, schema: 'enrolment'),
+				_rbac: false,
+				_multitenancy: false
+			);
+		} catch (Throwable $e) {
+			$this->logger->warning('Learniq: the enrolment of the learner portal documents could not be read', ['reason' => $e->getMessage()]);
+			return [];
 		}
 
-		return [];
+		$row = (array)($found?->jsonSerialize() ?? []);
+		if ((string)($row['id'] ?? '') !== $id) {
+			return [];
+		}
+
+		return $row;
 	}//end enrolment()
 
 	/**
