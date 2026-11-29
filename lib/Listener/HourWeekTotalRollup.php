@@ -223,7 +223,11 @@ class HourWeekTotalRollup implements IEventListener {
 		$dates = [];
 		foreach ($rows as $row) {
 			foreach ((array)($row['days'] ?? []) as $day) {
-				$date = (is_array($day) === true ? ($day['date'] ?? null) : null);
+				$date = null;
+				if (is_array($day) === true) {
+					$date = ($day['date'] ?? null);
+				}
+
 				if (is_string($date) === true && preg_match('/^\d{4}-\d{2}-\d{2}$/', $date) === 1) {
 					$dates[$date] = true;
 				}
@@ -352,8 +356,8 @@ class HourWeekTotalRollup implements IEventListener {
 	/**
 	 * Write the totals on the placement, only when one of them moved.
 	 *
-	 * @param string                                                                                                           $placementId The placement.
-	 * @param array{hoursApprovedTotal: float, hoursWaitingTotal: float, hoursReturnedTotal: float, hourDayDates: array<int, string>} $totals      The sums of its weeks and the dates of its day lines.
+	 * @param string               $placementId The placement.
+	 * @param array<string, mixed> $totals      The sums of its weeks and the dates of its day lines (`hourDayDates`).
 	 *
 	 * @return void
 	 *

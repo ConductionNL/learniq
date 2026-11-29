@@ -141,30 +141,8 @@ class StudentPortalPages {
 		// Followed like a case: the placement has steps (placement-steps-and-assessment-draft).
 		'kind' => 'cases',
 		'steps' => ['label' => 'Where do you stand?', 'provider' => 'bpvPlacementSteps'],
-		// The school's own people and the SBB payload stay out, the same projection her trainer reads.
-		'fields' => [
-			'learnerRef',
-			'trainingCompanyName',
-			'periodFrom',
-			'periodTo',
-			'agreedHours',
-			'hoursApprovedTotal',
-			// The bar on her hours page: approved, waiting and sent back (bpv-hours-match-the-board).
-			'hoursWaitingTotal',
-			'hoursReturnedTotal',
-			'lifecycle',
-			// The agreements on the board (Detail, "Afspraken"; board-data-the-schemas-lacked).
-			'workdaysLabel',
-			'workplaceAddress',
-			'qualificationName',
-			'crebo',
-			// Today's hours on her overview: her weekdays at the company and
-			// the days she wrote, kept by HourWeekTotalRollup (bpv-hours-per-day T4).
-			'workdays',
-			'hourDayDates',
-		],
-		// The Agreements card reads the fields it always did; the two lists
-		// above are for the overview only.
+		// The facts her trainer reads too, plus the two lists for today's hours (StudentHoursToday).
+		'fields' => [...StudentHoursToday::AGREEMENT_FIELDS, 'workdays', 'hourDayDates'],
 		'detail' => ['fields' => StudentHoursToday::AGREEMENT_FIELDS],
 		'columns' => [
 			['field' => 'trainingCompanyName', 'label' => 'Training company'],

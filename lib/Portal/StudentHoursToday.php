@@ -60,8 +60,10 @@ final class StudentHoursToday {
 	];
 
 	/**
-	 * The facts the placement's Agreements card shows: every projected field
-	 * but the two lists the overview reads (`workdays`, `hourDayDates`).
+	 * The facts of her placement, the same projection her trainer reads (the
+	 * school's own people and the SBB payload stay out). The Agreements card
+	 * shows exactly these; the placement collection adds the two lists the
+	 * overview reads (`workdays`, `hourDayDates`).
 	 */
 	public const AGREEMENT_FIELDS = [
 		'learnerRef',
@@ -70,9 +72,11 @@ final class StudentHoursToday {
 		'periodTo',
 		'agreedHours',
 		'hoursApprovedTotal',
+		// The bar on her hours page: approved, waiting and sent back (bpv-hours-match-the-board).
 		'hoursWaitingTotal',
 		'hoursReturnedTotal',
 		'lifecycle',
+		// The agreements on the board (Detail, "Afspraken"; board-data-the-schemas-lacked).
 		'workdaysLabel',
 		'workplaceAddress',
 		'qualificationName',

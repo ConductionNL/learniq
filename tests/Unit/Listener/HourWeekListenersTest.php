@@ -420,11 +420,17 @@ class HourWeekListenersTest extends TestCase {
 	 * @spec openspec/changes/bpv-hours-per-day/specs/portal-contribution/spec.md#requirement-a-student-writes-hours-per-day-and-keeps-a-draft
 	 */
 	public function testThePlacementListsTheDaysWithHours(): void {
+		$week = ['bpvPlacementId' => self::PLACEMENT, 'hoursSubmitted' => 8];
 		$this->store->rows['bpv-hour-week'] = [
-			['id' => 'w41', 'bpvPlacementId' => self::PLACEMENT, 'isoWeek' => '2026-W41', 'hoursSubmitted' => 8, 'lifecycle' => 'draft', 'days' => [['date' => '2026-10-05']]],
-			['id' => 'w40', 'bpvPlacementId' => self::PLACEMENT, 'isoWeek' => '2026-W40', 'hoursSubmitted' => 24, 'lifecycle' => 'rejected', 'days' => [['date' => '2026-09-30'], ['date' => '2026-09-28'], ['date' => 'tuesday'], 'x']],
-			['id' => 'w39', 'bpvPlacementId' => self::PLACEMENT, 'isoWeek' => '2026-W39', 'hoursSubmitted' => 24, 'hoursApproved' => 24, 'lifecycle' => 'approved'],
-			['id' => 'o41', 'bpvPlacementId' => self::BARE_PLACEMENT, 'isoWeek' => '2026-W41', 'hoursSubmitted' => 8, 'lifecycle' => 'draft', 'days' => [['date' => '2026-10-06']]],
+			['id' => 'w41', 'isoWeek' => '2026-W41', 'lifecycle' => 'draft', 'days' => [['date' => '2026-10-05']]] + $week,
+			[
+				'id' => 'w40',
+				'isoWeek' => '2026-W40',
+				'lifecycle' => 'rejected',
+				'days' => [['date' => '2026-09-30'], ['date' => '2026-09-28'], ['date' => 'tuesday'], 'x'],
+			] + $week,
+			['id' => 'w39', 'isoWeek' => '2026-W39', 'hoursApproved' => 8, 'lifecycle' => 'approved'] + $week,
+			['id' => 'o41', 'bpvPlacementId' => self::BARE_PLACEMENT, 'lifecycle' => 'draft', 'days' => [['date' => '2026-10-06']]] + $week,
 		];
 
 		$week = OrEntityFactory::make($this->store->rows['bpv-hour-week'][0], 'bpv-hour-week');

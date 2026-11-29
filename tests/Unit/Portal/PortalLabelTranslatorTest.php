@@ -245,8 +245,8 @@ class PortalLabelTranslatorTest extends TestCase {
 		self::assertSame('Je eerste les', $pages['studentOverview']['blocks'][1]['firstLabel']);
 		// Today's hours on her overview (bpv-hours-per-day T4, board esdoornveen/MijnOverzicht).
 		self::assertSame(
-			['Je uren van vandaag zijn nog niet geschreven', 'Uren van vandaag schrijven'],
-			[$pages['studentOverview']['blocks'][3]['titleTemplate'], $pages['studentOverview']['blocks'][3]['buttonLabel']]
+			expected: ['Je uren van vandaag zijn nog niet geschreven', 'Uren van vandaag schrijven'],
+			actual: [$pages['studentOverview']['blocks'][3]['titleTemplate'], $pages['studentOverview']['blocks'][3]['buttonLabel']]
 		);
 		self::assertSame('Rooster', $pages['studentSessions']['label']);
 		$sessions = array_column($manifest['collections'], null, 'id')['studentSessions'];
