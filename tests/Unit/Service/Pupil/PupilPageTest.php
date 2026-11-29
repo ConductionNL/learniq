@@ -6,7 +6,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/learner-list-and-page-follow-the-boards/specs/pupil-dossier/spec.md#requirement-the-pupils-page-opens-with-a-header-one-next-step-and-the-people-around-the-pupil
+ * @spec openspec/specs/pupil-dossier/spec.md#requirement-the-pupils-page-opens-with-a-header-one-next-step-and-the-people-around-the-pupil
  */
 
 declare(strict_types=1);
@@ -189,7 +189,7 @@ class PupilPageTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/learner-list-and-page-follow-the-boards/tasks.md#T3
+	 * @spec openspec/changes/archive/2026-11-29-learner-list-and-page-follow-the-boards/tasks.md#T3
 	 */
 	public function testTheHeaderShowsTheSchoolsPupilNumberNotThePersonalNumber(): void {
 		$header = PupilPage::header(
@@ -218,7 +218,7 @@ class PupilPageTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/learner-list-and-page-follow-the-boards/tasks.md#T4
+	 * @spec openspec/changes/archive/2026-11-29-learner-list-and-page-follow-the-boards/tasks.md#T4
 	 */
 	public function testTheGroupsTeamLeaderAndCareerCoachAreAmongThePeople(): void {
 		$people = PupilPage::people(
@@ -248,7 +248,7 @@ class PupilPageTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/learner-list-and-page-follow-the-boards/tasks.md#T4
+	 * @spec openspec/changes/archive/2026-11-29-learner-list-and-page-follow-the-boards/tasks.md#T4
 	 */
 	public function testTheSupportLessonIsAmongThePeople(): void {
 		$line   = ['role' => PupilPage::SUPPORT_LESSON, 'userId' => null, 'name' => 'Steunles wiskunde A · Meneer Demir', 'from' => '2026-10-06'];

@@ -20,7 +20,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/learner-list-and-page-follow-the-boards/specs/pupil-dossier/spec.md#requirement-the-pupil-list-shows-what-the-school-kind-acts-on-and-its-saved-views-count
+ * @spec openspec/specs/pupil-dossier/spec.md#requirement-the-pupil-list-shows-what-the-school-kind-acts-on-and-its-saved-views-count
  */
 
 declare(strict_types=1);
@@ -43,7 +43,7 @@ use Throwable;
 /**
  * The pupil list endpoint.
  *
- * @spec openspec/changes/learner-list-and-page-follow-the-boards/specs/pupil-dossier/spec.md#requirement-the-pupil-list-shows-what-the-school-kind-acts-on-and-its-saved-views-count
+ * @spec openspec/specs/pupil-dossier/spec.md#requirement-the-pupil-list-shows-what-the-school-kind-acts-on-and-its-saved-views-count
  */
 class PupilListController extends Controller {
 
@@ -78,8 +78,8 @@ class PupilListController extends Controller {
 	 *
 	 * @return JSONResponse The list, or 401 / 403 / 503.
 	 *
-	 * @spec openspec/changes/learner-list-and-page-follow-the-boards/tasks.md#T1
-	 * @spec openspec/changes/learner-list-and-page-follow-the-boards/tasks.md#T2
+	 * @spec openspec/changes/archive/2026-11-29-learner-list-and-page-follow-the-boards/tasks.md#T1
+	 * @spec openspec/changes/archive/2026-11-29-learner-list-and-page-follow-the-boards/tasks.md#T2
 	 *
 	 * @no-admin-idor-exempt the per-group guard is in the service, not here: PupilListService::forCohort()
 	 *  reads only a group RollCallAccess::cohortsFor() returns for the session user (a teacher of that

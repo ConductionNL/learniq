@@ -3025,7 +3025,7 @@
 			"type": "index",
 			"title": "Pupils of my group",
 			"config": {
-				"_note": "learner-list-and-page-follow-the-boards T1/T2 (boards LqLijst): the staff list of the pupils of one group, read from GET /api/pupil-list (PupilListController), which answers only a teacher of the group or school-wide staff, a row per pupil with today's state (TodayState) and what the school kind acts on, and the total of the asked saved view, so each quick filter counts its pupils. The columns here are the primary school's (Vandaag, Afwezig dit jaar, Te laat, Oudergesprek, Zorg); the simple structure profile replaces them for vo and mbo (workspace.segment). A row opens the pupil's page (its id is the learner profile's). No Add, import or delete: pupils are added on the Learners list. spec: openspec/changes/learner-list-and-page-follow-the-boards/specs/pupil-dossier/spec.md#requirement-the-pupil-list-shows-what-the-school-kind-acts-on-and-its-saved-views-count",
+				"_note": "learner-list-and-page-follow-the-boards T1/T2 (boards LqLijst): the staff list of the pupils of one group, read from GET /api/pupil-list (PupilListController), which answers only a teacher of the group or school-wide staff, a row per pupil with today's state (TodayState) and what the school kind acts on, and the total of the asked saved view, so each quick filter counts its pupils. The columns here are the primary school's (Vandaag, Afwezig dit jaar, Te laat, Oudergesprek, Zorg); the simple structure profile replaces them for vo and mbo (workspace.segment). A row opens the pupil's page (its id is the learner profile's). No Add, import or delete: pupils are added on the Learners list. spec: openspec/specs/pupil-dossier/spec.md#requirement-the-pupil-list-shows-what-the-school-kind-acts-on-and-its-saved-views-count",
 				"showTitle": true,
 				"entitySource": "endpoint",
 				"sourceConfig": {
@@ -3274,7 +3274,7 @@
 						"type": "facts",
 						"title": "What now?",
 						"icon": "ArrowRightCircleOutline",
-						"_note": "learner-list-and-page-follow-the-boards T3 (board LqLeerling 'Wat nu?'): the first applicable next step PupilPageController answers (a booked parent conference in the coming 14 days, else the next planned placement visit, else the oldest open attendance signal), with at most three things to prepare. Read from GET /api/pupils/{ncUserId}/page, which answers only a teacher of a group holding the pupil or school-wide staff. spec: openspec/changes/learner-list-and-page-follow-the-boards/specs/pupil-dossier/spec.md#requirement-the-pupils-page-opens-with-a-header-one-next-step-and-the-people-around-the-pupil",
+						"_note": "learner-list-and-page-follow-the-boards T3 (board LqLeerling 'Wat nu?'): the first applicable next step PupilPageController answers (a booked parent conference in the coming 14 days, else the next planned placement visit, else the oldest open attendance signal), with at most three things to prepare. Read from GET /api/pupils/{ncUserId}/page, which answers only a teacher of a group holding the pupil or school-wide staff. spec: openspec/specs/pupil-dossier/spec.md#requirement-the-pupils-page-opens-with-a-header-one-next-step-and-the-people-around-the-pupil",
 						"content": {
 							"endpointSource": {
 								"url": "/apps/learniq/api/pupils/@object.ncUserId/page",
@@ -4018,7 +4018,7 @@
 						"type": "record-list",
 						"title": "People around the pupil",
 						"icon": "AccountGroupOutline",
-						"_note": "learner-list-and-page-follow-the-boards T4: mentor (primary teacher, else the first), duo partner, the care coordinator of the running learning plan (or that no plan runs), the support lesson the pupil follows (name and teacher), and for a placement the workplace trainer and the placement supervisor, read from the same endpoint as the next step. spec: openspec/changes/learner-list-and-page-follow-the-boards/specs/pupil-dossier/spec.md#requirement-the-pupils-page-opens-with-a-header-one-next-step-and-the-people-around-the-pupil",
+						"_note": "learner-list-and-page-follow-the-boards T4: mentor (primary teacher, else the first), duo partner, the care coordinator of the running learning plan (or that no plan runs), the support lesson the pupil follows (name and teacher), and for a placement the workplace trainer and the placement supervisor, read from the same endpoint as the next step. spec: openspec/specs/pupil-dossier/spec.md#requirement-the-pupils-page-opens-with-a-header-one-next-step-and-the-people-around-the-pupil",
 						"content": {
 							"endpointSource": {
 								"url": "/apps/learniq/api/pupils/@object.ncUserId/page",
