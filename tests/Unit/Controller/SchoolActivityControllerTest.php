@@ -25,6 +25,7 @@ declare(strict_types=1);
 namespace OCA\Learniq\Tests\Unit\Controller;
 
 use OCA\Learniq\Controller\SchoolActivityController;
+use OCA\Learniq\Kernel\Contracts\SchoolActivityPlanningInterface;
 use OCA\Learniq\Kernel\Contracts\SchoolActivityStaffInterface;
 use OCA\Learniq\Service\ActionAuthService;
 use OCP\AppFramework\Http;
@@ -45,6 +46,13 @@ class SchoolActivityControllerTest extends TestCase {
 	 * @var array<int, array<int, string>>
 	 */
 	private array $marks = [];
+
+	/**
+	 * Every planning call: [method, arguments].
+	 *
+	 * @var array<int, array{0: string, 1: array<int, mixed>}>
+	 */
+	private array $planned = [];
 
 	/**
 	 * The controller with its doubles.
@@ -87,8 +95,48 @@ class SchoolActivityControllerTest extends TestCase {
 			}
 		);
 
-		return new SchoolActivityController($this->createMock(IRequest::class), $session, $auth, $staff);
+		$request = $this->createMock(IRequest::class);
+		$request->method('getParams')->willReturn(['title' => 'Schaakclub', 'capacity' => 20]);
+
+		return new SchoolActivityController($request, $session, $auth, $staff, $this->planning());
 	}//end controller()
+
+	/**
+	 * A planning double that records each call and answers per activity id.
+	 *
+	 * @return SchoolActivityPlanningInterface
+	 */
+	private function planning(): SchoolActivityPlanningInterface {
+		$planning = $this->createMock(SchoolActivityPlanningInterface::class);
+		$planning->method('create')->willReturnCallback(
+			function (array $params, string $authorRef): array {
+				$this->planned[] = ['create', [$params, $authorRef]];
+				if (($params['capacity'] ?? 0) < 1) {
+					return ['error' => SchoolActivityPlanningInterface::REASON_INVALID_ACTIVITY];
+				}
+
+				return ['id' => 'act-9', 'status' => 'draft', 'authorRef' => $authorRef];
+			}
+		);
+		$planning->method('close')->willReturnCallback(
+			function (string $id): array {
+				$this->planned[] = ['close', [$id]];
+				if ($id !== 'act-1') {
+					return ['error' => SchoolActivityStaffInterface::REASON_NOT_FOUND];
+				}
+
+				return ['id' => 'act-1', 'status' => 'closed'];
+			}
+		);
+		$planning->method('setSupervisors')->willReturnCallback(
+			function (string $id, array $refs): array {
+				$this->planned[] = ['setSupervisors', [$id, $refs]];
+				return ['activity' => ['id' => $id, 'supervisorRefs' => $refs], 'promoted' => 2];
+			}
+		);
+
+		return $planning;
+	}//end planning()
 
 	/**
 	 * Staff read the board.
@@ -144,4 +192,91 @@ class SchoolActivityControllerTest extends TestCase {
 		self::assertSame(Http::STATUS_UNPROCESSABLE_ENTITY, $refused->getStatus());
 		self::assertSame(['error' => 'not_confirmed'], $refused->getData());
 	}//end testAttendanceIsMarkedAsTheSessionUser()
+
+	/**
+	 * Creating saves the body as a draft authored by the session user.
+	 *
+	 * @spec openspec/changes/school-activities-create-close-supervise/specs/school-activities/spec.md#requirement-staff-must-be-able-to-create-a-draft-activity
+	 *
+	 * @return void
+	 */
+	public function testCreateIsAuthoredByTheSessionUser(): void {
+		$response = $this->controller()->create();
+
+		self::assertSame(Http::STATUS_OK, $response->getStatus());
+		self::assertSame(['id' => 'act-9', 'status' => 'draft', 'authorRef' => 'juf-a'], $response->getData());
+		self::assertSame(['create', [['title' => 'Schaakclub', 'capacity' => 20], 'juf-a']], $this->planned[0]);
+	}//end testCreateIsAuthoredByTheSessionUser()
+
+	/**
+	 * A refused draft answers 400 `invalid_activity`.
+	 *
+	 * @spec openspec/changes/school-activities-create-close-supervise/specs/school-activities/spec.md#requirement-staff-must-be-able-to-create-a-draft-activity
+	 *
+	 * @return void
+	 */
+	public function testAnInvalidDraftIs400(): void {
+		$request = $this->createMock(IRequest::class);
+		$request->method('getParams')->willReturn(['title' => 'Schaakclub', 'capacity' => 0]);
+		$user = $this->createMock(IUser::class);
+		$user->method('getUID')->willReturn('juf-a');
+		$session = $this->createMock(IUserSession::class);
+		$session->method('getUser')->willReturn($user);
+		$controller = new SchoolActivityController(
+			$request,
+			$session,
+			$this->createMock(ActionAuthService::class),
+			$this->createMock(SchoolActivityStaffInterface::class),
+			$this->planning()
+		);
+
+		$response = $controller->create();
+		self::assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
+		self::assertSame(['error' => 'invalid_activity'], $response->getData());
+	}//end testAnInvalidDraftIs400()
+
+	/**
+	 * Closing answers the closed activity, or 404.
+	 *
+	 * @spec openspec/changes/school-activities-create-close-supervise/specs/school-activities/spec.md#requirement-staff-must-be-able-to-close-an-activity-for-sign-up
+	 *
+	 * @return void
+	 */
+	public function testCloseAnswers(): void {
+		$controller = $this->controller();
+
+		self::assertSame(['id' => 'act-1', 'status' => 'closed'], $controller->close('act-1')->getData());
+		self::assertSame(Http::STATUS_NOT_FOUND, $controller->close('nope')->getStatus());
+	}//end testCloseAnswers()
+
+	/**
+	 * Supervisors are handed on and the answer names how many were promoted.
+	 *
+	 * @spec openspec/changes/school-activities-create-close-supervise/specs/school-activities/spec.md#requirement-changing-the-supervisors-must-give-new-places-to-the-children-who-waited-longest
+	 *
+	 * @return void
+	 */
+	public function testSupervisorsAreHandedOn(): void {
+		$response = $this->controller()->supervisors('act-1', ['juf-a', 'meester-b', 'juf-c']);
+
+		self::assertSame(2, $response->getData()['promoted']);
+		self::assertSame(['setSupervisors', ['act-1', ['juf-a', 'meester-b', 'juf-c']]], $this->planned[0]);
+	}//end testSupervisorsAreHandedOn()
+
+	/**
+	 * Without activity.manage, create, close and supervisors answer 403 and plan nothing.
+	 *
+	 * @spec openspec/changes/school-activities-create-close-supervise/specs/school-activities/spec.md#requirement-staff-must-be-able-to-create-a-draft-activity
+	 *
+	 * @return void
+	 */
+	public function testOnlyStaffMayPlan(): void {
+		$controller = $this->controller(allowed: false);
+
+		self::assertSame(Http::STATUS_FORBIDDEN, $controller->create()->getStatus());
+		self::assertSame(Http::STATUS_FORBIDDEN, $controller->close('act-1')->getStatus());
+		self::assertSame(Http::STATUS_FORBIDDEN, $controller->supervisors('act-1', ['juf-a'])->getStatus());
+		self::assertSame(Http::STATUS_UNAUTHORIZED, $this->controller(signedIn: false)->create()->getStatus());
+		self::assertSame([], $this->planned);
+	}//end testOnlyStaffMayPlan()
 }//end class
