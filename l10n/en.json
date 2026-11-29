@@ -6153,7 +6153,13 @@
         "Paid": "Paid",
         "Credited": "Credited",
         "{shown} of {total} bookings": "{shown} of {total} bookings",
-        "bookings": "bookings"
+        "bookings": "bookings",
+        "Your hours for today have not been written yet": "Your hours for today have not been written yet",
+        "Write today's hours": "Write today's hours",
+        "Workdays (days of the week)": "Workdays (days of the week)",
+        "The days of the week the student works at the training company, as ISO weekdays: 1 is Monday, 7 is Sunday. On these days her overview asks for the day's hours until she has written them.": "The days of the week the student works at the training company, as ISO weekdays: 1 is Monday, 7 is Sunday. On these days her overview asks for the day's hours until she has written them.",
+        "Days with hours written": "Days with hours written",
+        "Every date the student wrote a day line for, over all weeks of this placement, in date order. The server recomputes it whenever a week is written; a value sent for it is replaced.": "Every date the student wrote a day line for, over all weeks of this placement, in date order. The server recomputes it whenever a week is written; a value sent for it is replaced."
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"

@@ -141,24 +141,9 @@ class StudentPortalPages {
 		// Followed like a case: the placement has steps (placement-steps-and-assessment-draft).
 		'kind' => 'cases',
 		'steps' => ['label' => 'Where do you stand?', 'provider' => 'bpvPlacementSteps'],
-		// The school's own people and the SBB payload stay out, the same projection her trainer reads.
-		'fields' => [
-			'learnerRef',
-			'trainingCompanyName',
-			'periodFrom',
-			'periodTo',
-			'agreedHours',
-			'hoursApprovedTotal',
-			// The bar on her hours page: approved, waiting and sent back (bpv-hours-match-the-board).
-			'hoursWaitingTotal',
-			'hoursReturnedTotal',
-			'lifecycle',
-			// The agreements on the board (Detail, "Afspraken"; board-data-the-schemas-lacked).
-			'workdaysLabel',
-			'workplaceAddress',
-			'qualificationName',
-			'crebo',
-		],
+		// The facts her trainer reads too, plus the two lists for today's hours (StudentHoursToday).
+		'fields' => [...StudentHoursToday::AGREEMENT_FIELDS, 'workdays', 'hourDayDates'],
+		'detail' => ['fields' => StudentHoursToday::AGREEMENT_FIELDS],
 		'columns' => [
 			['field' => 'trainingCompanyName', 'label' => 'Training company'],
 			['field' => 'hoursApprovedTotal', 'label' => 'Hours approved'],
@@ -779,6 +764,7 @@ class StudentPortalPages {
 				['type' => 'greeting'],
 				$this->timetableBlock(label: 'Your timetable today', range: 'day'),
 				['type' => 'cta', 'page' => 'studentSessions', 'label' => 'Whole week'],
+				StudentHoursToday::BLOCK,
 				self::STUDENT_HOMEWORK_TASKS_BLOCK,
 				// Her talk invitation links to the booking page (pupil-books-support-lessons-and-mentor-talks, D-5).
 				(new StudentSelfBooking())->invitationTasksBlock(),
