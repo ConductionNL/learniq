@@ -65,7 +65,7 @@ class PupilPageReaderTest extends TestCase {
 				$this->finds[] = [(string)$id, $options->schema];
 				foreach ($rows as $row) {
 					if (is_array($row) === true && (string)($row['id'] ?? '') === (string)$id) {
-						$entity = $this->createMock(ObjectEntity::class);
+						$entity = $this->createMock(originalClassName: ObjectEntity::class);
 						$entity->method('jsonSerialize')->willReturn($row);
 						return $entity;
 					}
@@ -113,13 +113,13 @@ class PupilPageReaderTest extends TestCase {
 		$reader = $this->reader([['id' => 'other'], ['id' => 'fatima-uuid', 'fullName' => 'Fatima Hulstkamp']]);
 
 		$this->assertSame(['id' => 'fatima-uuid', 'fullName' => 'Fatima Hulstkamp'], $reader->profileById(profileId: 'fatima-uuid'));
-		$this->assertSame(['fatima-uuid', 'learner-profile'], $this->finds[0]);
-		$this->assertSame([], $this->queries, 'never a findAll() filter on id');
+		$this->assertSame(expected: ['fatima-uuid', 'learner-profile'], actual: $this->finds[0]);
+		$this->assertSame(expected: [], actual: $this->queries, message: 'never a findAll() filter on id');
 		$this->assertNull($reader->profileById(profileId: 'missing'));
 
 		$this->finds = [];
 		$this->assertNull($reader->profileById(profileId: ''));
-		$this->assertSame([], $this->finds);
+		$this->assertSame(expected: [], actual: $this->finds);
 	}//end testProfileById()
 
 	/**
