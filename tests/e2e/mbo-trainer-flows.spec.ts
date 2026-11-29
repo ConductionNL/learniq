@@ -40,9 +40,9 @@
  *
  * Screenshots land in `test-results/audience-flow/mbo-trainer/`.
  *
- * @e2e openspec/changes/site-workplace-trainer-portal-design/specs/portal-contribution/spec.md#scenario-karin-sees-her-two-students
- * @e2e openspec/changes/site-workplace-trainer-portal-design/specs/portal-contribution/spec.md#scenario-saving-halfway
- * @e2e openspec/changes/site-workplace-trainer-portal-design/specs/portal-contribution/spec.md#scenario-karin-finds-what-she-sent
+ * @e2e openspec/specs/portal-contribution/spec.md#scenario-karin-sees-her-two-students
+ * @e2e openspec/specs/portal-contribution/spec.md#scenario-saving-halfway
+ * @e2e openspec/specs/portal-contribution/spec.md#scenario-karin-finds-what-she-sent
  */
 
 import type { APIRequestContext, Locator } from '@playwright/test'
@@ -268,7 +268,7 @@ test.describe('mbo trainer: a student, and an assessment finished later', () => 
 		await trainer?.page.close()
 	})
 
-	// @e2e openspec/changes/site-workplace-trainer-portal-design/specs/portal-contribution/spec.md#scenario-karin-sees-her-two-students
+	// @e2e openspec/specs/portal-contribution/spec.md#scenario-karin-sees-her-two-students
 	test('a. she opens her student from "Mijn studenten"', async () => {
 		const students = await portalRows(trainer, 'learner-profile', 'poLearners')
 		expect(students.map((row) => `${row.givenName ?? ''} ${row.familyName ?? ''}`.trim())).toContain(studentName)
@@ -282,7 +282,7 @@ test.describe('mbo trainer: a student, and an assessment finished later', () => 
 		await shot(trainer.page, SHOTS, 'a2-student')
 	})
 
-	// @e2e openspec/changes/site-workplace-trainer-portal-design/specs/portal-contribution/spec.md#scenario-saving-halfway
+	// @e2e openspec/specs/portal-contribution/spec.md#scenario-saving-halfway
 	test('b. she saves the assessment halfway and leaves', async () => {
 		test.skip(!draftKept, "this instance's portaliq drops the action's draft key (portaliq #1152 not landed)")
 		const form = await openForm()
@@ -313,8 +313,8 @@ test.describe('mbo trainer: a student, and an assessment finished later', () => 
 		expect(await assessments()).toEqual([])
 	})
 
-	// @e2e openspec/changes/site-workplace-trainer-portal-design/specs/portal-contribution/spec.md#scenario-saving-halfway
-	// @e2e openspec/changes/site-workplace-trainer-portal-design/specs/portal-contribution/spec.md#scenario-karin-finds-what-she-sent
+	// @e2e openspec/specs/portal-contribution/spec.md#scenario-saving-halfway
+	// @e2e openspec/specs/portal-contribution/spec.md#scenario-karin-finds-what-she-sent
 	test('c. she finishes it later, and it is on her page as sent', async () => {
 		test.skip(!draftKept, "this instance's portaliq drops the action's draft key (portaliq #1152 not landed)")
 		const form = await openForm()
