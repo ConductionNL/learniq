@@ -989,4 +989,35 @@ class TrainingExampleSetTest extends TestCase {
 			actual: $names
 		);
 	}//end testTheCompanysCertificatesCarryTheirFiles()
+
+	/**
+	 * The board's two invoices (warmtepompacademie/Documenten): F-gassen, 3
+	 * places at 450 excluding 21% VAT, open; Waterzijdig inregelen paid. A
+	 * confirmed booking without an invoice is on the administration's list,
+	 * the two invoiced ones are not (academy-invoices-on-the-portal T4).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-administration-sees-the-invoices-that-need-attention
+	 */
+	public function testTheTwoInvoicesOfTheBoard(): void {
+		$bookings = self::by(rows: self::of(schema: 'course-booking'), field: 'bookingNumber');
+		$courses = self::by(rows: self::of(schema: 'course'), field: 'uuid');
+
+		$fgas = $bookings['I-2026-0412'];
+		$this->assertSame(expected: 3, actual: $fgas['participantCount']);
+		$this->assertSame(expected: 'open', actual: $fgas['invoiceStatus']);
+		$this->assertSame(expected: 'a0c40000-0000-4000-8000-000000001184', actual: $fgas['invoiceRef']);
+		$this->assertEquals(expected: ['amount' => 450, 'currency' => 'EUR'], actual: $courses[$fgas['courseId']]['price']);
+		$this->assertSame(expected: 21, actual: $courses[$fgas['courseId']]['vatRate']);
+
+		$wzi = $bookings['I-2026-0377'];
+		$this->assertSame(expected: 'paid', actual: $wzi['invoiceStatus']);
+		$this->assertSame(expected: 'a0c40000-0000-4000-8000-000000001122', actual: $wzi['invoiceRef']);
+
+		$this->assertFalse(condition: $fgas['invoiceAttention']);
+		$this->assertFalse(condition: $wzi['invoiceAttention']);
+		$this->assertTrue(condition: $bookings['I-2026-0425']['invoiceAttention']);
+		$this->assertFalse(condition: $bookings['I-2026-0431']['invoiceAttention']);
+	}//end testTheTwoInvoicesOfTheBoard()
 }//end class

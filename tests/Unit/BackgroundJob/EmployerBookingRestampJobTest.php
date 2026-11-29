@@ -117,7 +117,7 @@ class EmployerBookingRestampJobTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/academy-invoices-on-the-portal/specs/portal-contribution/spec.md#requirement-a-confirmed-booking-asks-shillinq-for-its-invoice
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-confirmed-booking-asks-shillinq-for-its-invoice
 	 */
 	public function testAStoredBookingIsHandedToTheInvoiceRequest(): void {
 		$projection = $this->createMock(originalClassName: EmployerBookingProjection::class);

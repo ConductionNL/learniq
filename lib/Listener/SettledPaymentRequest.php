@@ -24,7 +24,7 @@
  * @link https://conduction.nl
  *
  * @spec openspec/specs/payments/spec.md#requirement-a-settled-shillinq-contribution-grants-the-learners-entitlement
- * @spec openspec/changes/academy-invoices-on-the-portal/specs/portal-contribution/spec.md#requirement-a-paid-invoice-reads-paid-on-its-booking
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-a-paid-invoice-reads-paid-on-its-booking
  */
 
 declare(strict_types=1);
@@ -37,7 +37,7 @@ use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 /**
  * Reads shillinq's settled edge off a PaymentRequest update.
  *
- * @spec openspec/changes/academy-invoices-on-the-portal/specs/portal-contribution/spec.md#requirement-a-paid-invoice-reads-paid-on-its-booking
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-a-paid-invoice-reads-paid-on-its-booking
  */
 trait SettledPaymentRequest {
 
@@ -50,7 +50,7 @@ trait SettledPaymentRequest {
 	 * @return array<string,mixed>|null
 	 *
 	 * @spec openspec/specs/payments/spec.md#requirement-a-settled-shillinq-contribution-grants-the-learners-entitlement
-	 * @spec openspec/changes/academy-invoices-on-the-portal/specs/portal-contribution/spec.md#requirement-a-paid-invoice-reads-paid-on-its-booking
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-paid-invoice-reads-paid-on-its-booking
 	 */
 	private function settledRequest(ObjectUpdatedEvent $event): ?array {
 		$new = $this->objectData(entity: $event->getNewObject());

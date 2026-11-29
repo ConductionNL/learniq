@@ -32,7 +32,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/academy-invoices-on-the-portal/specs/portal-contribution/spec.md#requirement-a-confirmed-booking-asks-shillinq-for-its-invoice
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-a-confirmed-booking-asks-shillinq-for-its-invoice
  */
 
 declare(strict_types=1);
@@ -53,7 +53,7 @@ use Throwable;
 /**
  * Raises one shillinq invoice per confirmed booking and stores its reference.
  *
- * @spec openspec/changes/academy-invoices-on-the-portal/specs/portal-contribution/spec.md#requirement-a-confirmed-booking-asks-shillinq-for-its-invoice
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-a-confirmed-booking-asks-shillinq-for-its-invoice
  */
 class BookingInvoiceRequest {
 
@@ -88,7 +88,7 @@ class BookingInvoiceRequest {
 	 *
 	 * @return string|null The invoice reference stored on the booking, or null when nothing was raised.
 	 *
-	 * @spec openspec/changes/academy-invoices-on-the-portal/specs/portal-contribution/spec.md#requirement-a-confirmed-booking-asks-shillinq-for-its-invoice
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-confirmed-booking-asks-shillinq-for-its-invoice
 	 */
 	public function requestFor(array $booking): ?string {
 		$bookingId = (string)($booking['id'] ?? '');
@@ -141,7 +141,7 @@ class BookingInvoiceRequest {
 	 *
 	 * @return bool Whether a booking was marked paid.
 	 *
-	 * @spec openspec/changes/academy-invoices-on-the-portal/specs/portal-contribution/spec.md#requirement-a-paid-invoice-reads-paid-on-its-booking
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-paid-invoice-reads-paid-on-its-booking
 	 */
 	public function markPaid(array $request): bool {
 		$bookingId = self::bookingIdOf(request: $request);
@@ -174,7 +174,7 @@ class BookingInvoiceRequest {
 	 *
 	 * @return string|null
 	 *
-	 * @spec openspec/changes/academy-invoices-on-the-portal/specs/portal-contribution/spec.md#requirement-a-paid-invoice-reads-paid-on-its-booking
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-paid-invoice-reads-paid-on-its-booking
 	 */
 	public static function bookingIdOf(array $request): ?string {
 		$subject = ($request['subject'] ?? null);
@@ -199,7 +199,7 @@ class BookingInvoiceRequest {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/academy-invoices-on-the-portal/specs/portal-contribution/spec.md#requirement-a-confirmed-booking-asks-shillinq-for-its-invoice
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-confirmed-booking-asks-shillinq-for-its-invoice
 	 */
 	public static function wantsInvoice(array $booking): bool {
 		return ($booking['lifecycle'] ?? '') === 'confirmed' && trim((string)($booking['invoiceRef'] ?? '')) === '';
@@ -215,8 +215,8 @@ class BookingInvoiceRequest {
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @spec openspec/changes/academy-invoices-on-the-portal/specs/portal-contribution/spec.md#requirement-a-confirmed-booking-asks-shillinq-for-its-invoice
-	 * @spec openspec/changes/academy-invoices-on-the-portal/specs/portal-contribution/spec.md#requirement-an-employer-reads-the-invoices-of-her-bookings
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-confirmed-booking-asks-shillinq-for-its-invoice
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-an-employer-reads-the-invoices-of-her-bookings
 	 */
 	public static function payload(array $booking, array $course, array $company, string $administrationId): ?array {
 		$places = (int)($booking['participantCount'] ?? 0);
@@ -261,7 +261,7 @@ class BookingInvoiceRequest {
 	 *
 	 * @return string|null
 	 *
-	 * @spec openspec/changes/academy-invoices-on-the-portal/specs/portal-contribution/spec.md#requirement-a-confirmed-booking-asks-shillinq-for-its-invoice
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-confirmed-booking-asks-shillinq-for-its-invoice
 	 */
 	public static function raisedInvoiceId(array $result): ?string {
 		$first = ($result['results'][0] ?? []);
@@ -306,7 +306,7 @@ class BookingInvoiceRequest {
 	 *
 	 * @return array<string, string>
 	 *
-	 * @spec openspec/changes/academy-invoices-on-the-portal/specs/portal-contribution/spec.md#requirement-an-employer-reads-the-invoices-of-her-bookings
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-an-employer-reads-the-invoices-of-her-bookings
 	 */
 	private static function debtor(array $company, string $email): array {
 		$debtor = ['name' => self::debtorName(company: $company), 'email' => $email];
