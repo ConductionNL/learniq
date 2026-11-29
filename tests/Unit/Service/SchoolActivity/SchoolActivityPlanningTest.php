@@ -72,11 +72,11 @@ class SchoolActivityPlanningTest extends TestCase {
 		parent::setUp();
 		$signups = [];
 		for ($i = 1; $i <= 16; $i++) {
-			$signups[] = ['id' => 's-' . $i, 'activityRef' => 'act-1', 'childRef' => 'kind-' . $i, 'status' => 'confirmed', 'signedUpAt' => '2026-09-01T08:00:00Z'];
+			$signups[] = self::signup(id: 's-' . $i, childRef: 'kind-' . $i, status: 'confirmed', signedUpAt: '2026-09-01T08:00:00Z');
 		}
 
-		$signups[] = ['id' => 's-later', 'activityRef' => 'act-1', 'childRef' => 'kind-18', 'status' => 'waitlisted', 'signedUpAt' => '2026-09-03T08:00:00Z'];
-		$signups[] = ['id' => 's-first', 'activityRef' => 'act-1', 'childRef' => 'kind-17', 'status' => 'waitlisted', 'signedUpAt' => '2026-09-02T08:00:00Z'];
+		$signups[] = self::signup(id: 's-later', childRef: 'kind-18', status: 'waitlisted', signedUpAt: '2026-09-03T08:00:00Z');
+		$signups[] = self::signup(id: 's-first', childRef: 'kind-17', status: 'waitlisted', signedUpAt: '2026-09-02T08:00:00Z');
 		$this->rows = [
 			ActivityRecords::OFFER => [
 				[
@@ -91,6 +91,20 @@ class SchoolActivityPlanningTest extends TestCase {
 			ActivityRecords::SIGNUP => $signups,
 		];
 	}//end setUp()
+
+	/**
+	 * One sign-up for the chess club.
+	 *
+	 * @param string $id         The sign-up id.
+	 * @param string $childRef   The child.
+	 * @param string $status     confirmed or waitlisted.
+	 * @param string $signedUpAt When the guardian signed up.
+	 *
+	 * @return array<string, string>
+	 */
+	private static function signup(string $id, string $childRef, string $status, string $signedUpAt): array {
+		return ['id' => $id, 'activityRef' => 'act-1', 'childRef' => $childRef, 'status' => $status, 'signedUpAt' => $signedUpAt];
+	}//end signup()
 
 	/**
 	 * The service with a register-like ObjectService double.
@@ -139,7 +153,7 @@ class SchoolActivityPlanningTest extends TestCase {
 		$time->method('getTime')->willReturn(1789000000);
 
 		return new SchoolActivityPlanning(
-			records: new ActivityRecords($objects, $this->createMock(originalClassName: LoggerInterface::class)),
+			records: new ActivityRecords(objectService: $objects, logger: $this->createMock(originalClassName: LoggerInterface::class)),
 			places: new ActivityPlaces(),
 			drafts: new ActivityDraft(),
 			time: $time

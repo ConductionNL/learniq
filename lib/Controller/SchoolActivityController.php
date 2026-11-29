@@ -28,7 +28,6 @@ declare(strict_types=1);
 namespace OCA\Learniq\Controller;
 
 use OCA\Learniq\Kernel\AppIdentity;
-use OCA\Learniq\Kernel\Contracts\SchoolActivityPlanningInterface;
 use OCA\Learniq\Kernel\Contracts\SchoolActivityStaffInterface;
 use OCA\Learniq\Service\ActionAuthService;
 use OCP\AppFramework\Controller;
@@ -63,7 +62,6 @@ class SchoolActivityController extends Controller {
 		SchoolActivityStaffInterface::REASON_NOT_CONFIRMED => Http::STATUS_UNPROCESSABLE_ENTITY,
 		SchoolActivityStaffInterface::REASON_INVALID_STATUS => Http::STATUS_UNPROCESSABLE_ENTITY,
 		SchoolActivityStaffInterface::REASON_UNAVAILABLE => Http::STATUS_BAD_GATEWAY,
-		SchoolActivityPlanningInterface::REASON_INVALID_ACTIVITY => Http::STATUS_BAD_REQUEST,
 	];
 
 	/**
@@ -73,14 +71,12 @@ class SchoolActivityController extends Controller {
 	 * @param IUserSession                 $userSession The session.
 	 * @param ActionAuthService            $actionAuth  The action matrix.
 	 * @param SchoolActivityStaffInterface $activities  The staff side.
-	 * @param SchoolActivityPlanningInterface $planning Create, close and supervise.
 	 */
 	public function __construct(
 		IRequest $request,
 		private readonly IUserSession $userSession,
 		private readonly ActionAuthService $actionAuth,
 		private readonly SchoolActivityStaffInterface $activities,
-		private readonly SchoolActivityPlanningInterface $planning,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
@@ -126,63 +122,6 @@ class SchoolActivityController extends Controller {
 
 		return $this->answer(result: $this->activities->open(activityId: $id));
 	}//end open()
-
-	/**
-	 * Create a draft activity from the request body: 400 `invalid_activity`
-	 * without a title, kind, target, term start or capacity.
-	 *
-	 * @return JSONResponse
-	 *
-	 * @spec openspec/changes/school-activities-create-close-supervise/specs/school-activities/spec.md#requirement-staff-must-be-able-to-create-a-draft-activity
-	 */
-	#[NoAdminRequired]
-	public function create(): JSONResponse {
-		$staff = $this->deniedToStaff();
-		if ($staff instanceof JSONResponse) {
-			return $staff;
-		}
-
-		return $this->answer(result: $this->planning->create(params: $this->request->getParams(), authorRef: $staff->getUID()));
-	}//end create()
-
-	/**
-	 * Close an activity for sign-up; it stays visible.
-	 *
-	 * @param string $id The activity.
-	 *
-	 * @return JSONResponse
-	 *
-	 * @spec openspec/changes/school-activities-create-close-supervise/specs/school-activities/spec.md#requirement-staff-must-be-able-to-close-an-activity-for-sign-up
-	 */
-	#[NoAdminRequired]
-	public function close(string $id): JSONResponse {
-		$denied = $this->deniedToStaff();
-		if ($denied instanceof JSONResponse) {
-			return $denied;
-		}
-
-		return $this->answer(result: $this->planning->close(activityId: $id));
-	}//end close()
-
-	/**
-	 * Replace the supervisors; answers `{activity, promoted}`.
-	 *
-	 * @param string            $id             The activity.
-	 * @param array<int, mixed> $supervisorRefs The new supervisors.
-	 *
-	 * @return JSONResponse
-	 *
-	 * @spec openspec/changes/school-activities-create-close-supervise/specs/school-activities/spec.md#requirement-changing-the-supervisors-must-give-new-places-to-the-children-who-waited-longest
-	 */
-	#[NoAdminRequired]
-	public function supervisors(string $id, array $supervisorRefs = []): JSONResponse {
-		$denied = $this->deniedToStaff();
-		if ($denied instanceof JSONResponse) {
-			return $denied;
-		}
-
-		return $this->answer(result: $this->planning->setSupervisors(activityId: $id, supervisorRefs: $supervisorRefs));
-	}//end supervisors()
 
 	/**
 	 * The roster of one activity.

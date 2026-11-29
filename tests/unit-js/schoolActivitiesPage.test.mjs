@@ -78,8 +78,8 @@ test('an open activity closes through the PUT route, and only an open one shows 
 })
 
 test('create and supervisors have their routes for the page\'s later forms', () => {
-	assert.match(ROUTES, /'name' => 'schoolActivity#create', 'url' => '\/api\/school-activities', 'verb' => 'POST'/)
-	assert.match(ROUTES, /'url' => '\/api\/school-activities\/\{id\}\/supervisors', 'verb' => 'PUT'/)
+	assert.match(ROUTES, /'name' => 'schoolActivityPlanning#create', 'url' => '\/api\/school-activities', 'verb' => 'POST'/)
+	assert.match(ROUTES, /'url' => '\/api\/school-activities\/\{id\}\/supervisors',\s+'verb' => 'PUT'/)
 })
 
 test('the page adds, imports and deletes nothing: guardians sign up on the portal', () => {
