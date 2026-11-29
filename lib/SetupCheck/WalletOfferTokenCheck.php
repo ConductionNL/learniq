@@ -19,7 +19,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/credential-wallet-offer-for-the-learner/specs/certification/spec.md#requirement-the-setup-check-names-the-missing-wallet-token
+ * @spec openspec/specs/certification/spec.md#requirement-the-setup-check-names-the-missing-wallet-token
  */
 
 declare(strict_types=1);
@@ -37,7 +37,7 @@ use OCP\SetupCheck\SetupResult;
  * Names `learniq.openconnector_api_token` when it is empty: a warning once a
  * wallet offer has failed on it, a note while no offer was tried.
  *
- * @spec openspec/changes/credential-wallet-offer-for-the-learner/specs/certification/spec.md#requirement-the-setup-check-names-the-missing-wallet-token
+ * @spec openspec/specs/certification/spec.md#requirement-the-setup-check-names-the-missing-wallet-token
  */
 class WalletOfferTokenCheck implements ISetupCheck {
 
@@ -69,7 +69,7 @@ class WalletOfferTokenCheck implements ISetupCheck {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/credential-wallet-offer-for-the-learner/specs/certification/spec.md#requirement-the-setup-check-names-the-missing-wallet-token
+	 * @spec openspec/specs/certification/spec.md#requirement-the-setup-check-names-the-missing-wallet-token
 	 */
 	public function getCategory(): string {
 		return 'system';
@@ -80,7 +80,7 @@ class WalletOfferTokenCheck implements ISetupCheck {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/credential-wallet-offer-for-the-learner/specs/certification/spec.md#requirement-the-setup-check-names-the-missing-wallet-token
+	 * @spec openspec/specs/certification/spec.md#requirement-the-setup-check-names-the-missing-wallet-token
 	 */
 	public function getName(): string {
 		return $this->l10n->t('Learniq wallet offers');
@@ -94,7 +94,7 @@ class WalletOfferTokenCheck implements ISetupCheck {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) SetupResult is built only through its static constructors.
 	 *
-	 * @spec openspec/changes/credential-wallet-offer-for-the-learner/specs/certification/spec.md#requirement-the-setup-check-names-the-missing-wallet-token
+	 * @spec openspec/specs/certification/spec.md#requirement-the-setup-check-names-the-missing-wallet-token
 	 */
 	public function run(): SetupResult {
 		$token = $this->appConfig->getValueString(app: AppIdentity::APP_ID, key: self::TOKEN_KEY, default: '');

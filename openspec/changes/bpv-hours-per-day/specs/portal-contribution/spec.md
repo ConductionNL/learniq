@@ -10,6 +10,12 @@ The student audience MUST offer `writeHourDay`, which adds or replaces the day l
 - **THEN** week 41 is not among them, and Milan's week reads as a draft
 - @e2e tests/e2e/portal-design/esdoornveen.spec.ts
 
+#### Scenario: Today's hours not yet written
+- **GIVEN** Milan's placement at Bakker Techniek BV with workdays Monday to Wednesday and day lines up to Monday 5 October
+- **WHEN** he opens his overview on Tuesday 6 October
+- **THEN** it reads "Je uren van vandaag zijn nog niet geschreven" with the button "Uren van vandaag schrijven" to his hours page, and on Thursday 8 October, or once Tuesday is written, it does not
+- @e2e exclude the rule is portaliq's `today` key (node test `tests/task-on-its-own-weekdays.spec.mjs` there); here PHPUnit `HourWeekListenersTest::testThePlacementListsTheDaysWithHours`, `VocationalCollegeExampleSetTest::testMilansPlacementListsHisWorkdaysAndWrittenDays` and `GuardianSitePagesTest::testThePupilOverviewAndShortMenu`
+
 #### Scenario: Not her own work process
 - **GIVEN** a `werkproces-progress` row of another student
 - **WHEN** Milan sets an estimate on it

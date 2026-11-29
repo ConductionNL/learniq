@@ -16,7 +16,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/credential-wallet-offer-for-the-learner/specs/certification/spec.md#requirement-the-setup-check-names-the-missing-wallet-token
+ * @spec openspec/specs/certification/spec.md#requirement-the-setup-check-names-the-missing-wallet-token
  */
 
 declare(strict_types=1);

@@ -9,7 +9,7 @@
  * @param {object|null} credential The Credential.
  * @param {string} uid The signed-in user's id.
  * @return {{state: string, uri?: string, at?: string}|null} The state, or null for anyone but the holder.
- * @spec openspec/changes/credential-wallet-offer-for-the-learner/specs/certification/spec.md#requirement-the-holder-sees-the-offer-on-their-own-certificate
+ * @spec openspec/specs/certification/spec.md#requirement-the-holder-sees-the-offer-on-their-own-certificate
  */
 export function walletOfferState(credential, uid) {
 	if (!credential || !uid || credential.learnerUserId !== uid) {
