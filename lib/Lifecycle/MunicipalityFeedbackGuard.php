@@ -63,7 +63,7 @@ use Psr\Log\LoggerInterface;
  * guard so it runs the day OpenRegister guards self-loops.
  *
  * @spec openspec/changes/archive/2026-07-13-verzuim-report-composer/tasks.md#task-2.2
- * @spec openspec/changes/attendance-flag-report-actions/specs/attendance/spec.md#scenario-a-coordinator-records-the-mas-route
+ * @spec openspec/specs/attendance/spec.md#scenario-a-coordinator-records-the-mas-route
  */
 class MunicipalityFeedbackGuard implements LifecycleGuardInterface {
 
@@ -111,7 +111,7 @@ class MunicipalityFeedbackGuard implements LifecycleGuardInterface {
 	 * @return GuardResult Allow, or deny when the caller or the flag does not qualify.
 	 *
 	 * @spec openspec/changes/archive/2026-07-13-verzuim-report-composer/tasks.md#task-2.2
-	 * @spec openspec/changes/attendance-flag-report-actions/specs/attendance/spec.md#scenario-a-coordinator-records-the-mas-route
+	 * @spec openspec/specs/attendance/spec.md#scenario-a-coordinator-records-the-mas-route
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The signature is LifecycleGuardInterface's.
 	 */
@@ -152,7 +152,7 @@ class MunicipalityFeedbackGuard implements LifecycleGuardInterface {
 	 * @return bool True when the user is in admin / coordinators / compliance-officers.
 	 *
 	 * @spec openspec/changes/archive/2026-07-13-verzuim-report-composer/tasks.md#task-2.2
-	 * @spec openspec/changes/attendance-flag-report-actions/specs/attendance/spec.md#scenario-a-coordinator-records-the-mas-route
+	 * @spec openspec/specs/attendance/spec.md#scenario-a-coordinator-records-the-mas-route
 	 */
 	private function actorIsAuthorised(string $actor): bool {
 		$groups = new ActorGroups(userManager: $this->userManager, groupManager: $this->groupManager);

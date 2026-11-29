@@ -7,7 +7,7 @@
 // waits on that status (AttendanceFlagReportGuard), so the reader sees what
 // it waits on. A flag without a linked job shows the empty text.
 //
-// @spec openspec/changes/attendance-flag-report-actions/specs/attendance/spec.md#requirement-marking-a-flag-as-reported-waits-for-the-exchange
+// @spec openspec/specs/attendance/spec.md#requirement-marking-a-flag-as-reported-waits-for-the-exchange
 //
 // Run via `node --test tests/unit-js/` (package.json `test:js-unit`).
 

@@ -110,7 +110,7 @@ class AttendanceFlagReportGuardTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/attendance-flag-report-actions/specs/attendance/spec.md
+	 * @spec openspec/specs/attendance/spec.md
 	 */
 	public function testTheRefusalIsTheSentenceThePageShows(): void {
 		$running = $this->guard(job: ['id' => 'job-1', 'exchangeStatus' => 'running'])->check(

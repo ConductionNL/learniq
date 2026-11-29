@@ -26,4 +26,5 @@
 
 ## 3. Close out
 
-- [ ] 3.1 Set row `att-report-absence-to-authority` to `built`, `learniq: yes`, evidence with the page and the e2e, `reachedOn: "/attendance/flags/:id > Actions"`; archive this change.
+- [x] 3.1 Set row `att-report-absence-to-authority` to `built`, `learniq: yes`, evidence with the page and the e2e, `reachedOn: "/attendance/flags/:id > Actions"`; archive this change.
+  > DONE 29 Nov 2026: row `att-report-absence-to-authority` is `built`, `learniq: yes`, `reachedOn: "/attendance/flags/:id > Actions"`, with the page, the guards, the unit tests and the e2e as evidence. The four requirements are synced into `openspec/specs/attendance/spec.md` (38 requirements before, 42 after), and the `@spec`/`@e2e` references now point there. The browser run of the fourth e2e test (the MAS route) stays with the live lane.

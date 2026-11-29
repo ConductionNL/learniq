@@ -2704,7 +2704,7 @@
 						"id": "flag-exchange-job",
 						"type": "facts",
 						"title": "Report to the compulsory education office",
-						"_note": "attendance-flag-report-actions 1.4 (D4): the exchange job this flag is reported through, read from integriq by dataExchangeJobId, with its exchangeStatus, so the reader sees what Mark as reported waits on. No job linked shows the empty text. @spec openspec/changes/attendance-flag-report-actions/specs/attendance/spec.md#requirement-marking-a-flag-as-reported-waits-for-the-exchange",
+						"_note": "attendance-flag-report-actions 1.4 (D4): the exchange job this flag is reported through, read from integriq by dataExchangeJobId, with its exchangeStatus, so the reader sees what Mark as reported waits on. No job linked shows the empty text. @spec openspec/specs/attendance/spec.md#requirement-marking-a-flag-as-reported-waits-for-the-exchange",
 						"content": {
 							"source": {
 								"register": "integriq",
