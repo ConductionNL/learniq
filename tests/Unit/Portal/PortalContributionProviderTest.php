@@ -202,7 +202,7 @@ class PortalContributionProviderTest extends TestCase {
 		$this->assertSame([], $manifest['notifications']);
 
 		$collections = $manifest['collections'];
-		$this->assertCount(expectedCount: 22, haystack: $collections);
+		$this->assertCount(expectedCount: 23, haystack: $collections);
 		$this->assertSame(
 			[
 				'studentGrades',
@@ -229,6 +229,8 @@ class PortalContributionProviderTest extends TestCase {
 				'studentAttendanceSummary',
 				// site-pupil-portal-design T1: her timetable (its page still follows the overview).
 				'studentSessions',
+				// Her own school, for the events that reach her (example-set-declares-its-events).
+				'studentOwnSchool',
 				// Pupil-books-support-lessons-and-mentor-talks: the support lessons of her groups and her sign-ups.
 				'studentElectiveOffers',
 				'studentElectiveSignUps',
@@ -285,6 +287,13 @@ class PortalContributionProviderTest extends TestCase {
 			if (in_array($collection['id'], ['studentTrainers', 'studentSchoolCoaches'], true) === true) {
 				// Her supervisors: reached through her own placements, never by a field on the person.
 				$this->assertSame(['bpv-placement', 'learnerRef'], [$collection['via']['schema'], $collection['via']['scopeField']]);
+				continue;
+			}
+
+			if ($collection['id'] === 'studentOwnSchool') {
+				// Her own profile: the row's own id is her learnerRef claim.
+				$scope = [$collection['scopeField'], $collection['scopeClaim'], isset($collection['via'])];
+				$this->assertSame(expected: ['id', 'learnerRef', false], actual: $scope);
 				continue;
 			}
 
@@ -1251,7 +1260,11 @@ class PortalContributionProviderTest extends TestCase {
 				$props = $propsBySlug[$slug];
 
 				// A forward join (match: id) compares the row's own identity token.
-				$identity = (($collection['via']['match'] ?? '') === 'id') ? ['id'] : [];
+				// A forward join (match: id), and a direct scope on `id` (her own profile), compare the row's own identity token.
+				$identity = [];
+				if (($collection['via']['match'] ?? '') === 'id' || (isset($collection['via']) === false && $collection['scopeField'] === 'id')) {
+					$identity = ['id'];
+				}
 				$this->assertContains($collection['scopeField'], array_merge($props, $identity), "scopeField on '$slug' not in register");
 				foreach (($collection['fields'] ?? []) as $field) {
 					$this->assertContains($field, $props, "field '$field' on '$slug' not in register");
@@ -1327,6 +1340,33 @@ class PortalContributionProviderTest extends TestCase {
 		$rounds = array_column($manifest['collections'], null, 'id')['parentConferenceRounds'];
 		$this->assertSame(['lifecycle' => 'booking-open'], $rounds['filter']);
 	}//end testParentBooksAConferenceForTheirOwnChildOnly()
+	/**
+	 * The student contribution tells portaliq where her own school and
+	 * groups are, so the school's events reach the pupil herself; the
+	 * school collection reads only her own profile's schoolId.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/example-set-declares-its-events/specs/portal-contribution/spec.md#requirement-the-student-contribution-declares-the-pupils-own-audience
+	 */
+	public function testTheStudentContributionDeclaresHerOwnAudience(): void {
+		$manifest = $this->provider->getContribution(subject: self::STUDENT_SUBJECT);
+		$collections = array_column($manifest['collections'], null, 'id');
+
+		$this->assertSame(expected: ['collection' => 'studentOwnSchool', 'field' => 'schoolId'], actual: $manifest['learnerAudience']['school']);
+		$this->assertSame(expected: ['collection' => 'studentEnrolments', 'field' => 'cohortId'], actual: $manifest['learnerAudience']['groups']);
+
+		$school = $collections['studentOwnSchool'];
+		$this->assertSame(expected: 'learner-profile', actual: $school['schema']);
+		$this->assertSame(expected: 'id', actual: $school['scopeField']);
+		$this->assertSame(expected: 'learnerRef', actual: $school['scopeClaim']);
+		$this->assertFalse(condition: $school['listable']);
+		$this->assertSame(expected: ['schoolId'], actual: $school['fields']);
+
+		$this->assertSame(expected: 'learnerRef', actual: $collections['studentEnrolments']['scopeField']);
+		$this->assertContains(needle: 'cohortId', haystack: $collections['studentEnrolments']['fields']);
+	}//end testTheStudentContributionDeclaresHerOwnAudience()
+
 	/**
 	 * The parent contribution tells portaliq which collections give the
 	 * guardian's news audience, and each named collection exists.
