@@ -644,6 +644,22 @@ STORY_COURSES = {
                           "Storingscodes lezen, meten aan de koudekringloop en de storing verhelpen aan een opstelling in de hal.")]},
 }
 
+# academy-invoices-on-the-portal T4. The two invoiced courses of the boards, priced excluding VAT
+# (board Artikel: "Prijs zonder btw, met examen en lunch"): (amount, VAT rate, price note).
+STORY_PRICES = {
+    "FGAS-H": (450.0, 21, "Met examen en lunch."),
+    "WZI": (295.5, 21, "Met lunch."),
+}
+# The board's two invoices (warmtepompacademie/Documenten): booking number -> (shillinq invoice id, status).
+# Shillinq owns the invoice; learniq keeps only its id and status on the booking. F-2026-1184 is the
+# F-gassen booking of 3 places, open until 22 October; F-2026-1122 is Waterzijdig inregelen, paid on
+# 24 September. The ids name shillinq objects, so they are outside this set's ee06 namespace (which
+# the descriptor contract resolves inside the set); a shillinq academy example set carries them.
+STORY_INVOICES = {
+    412: ("a0c40000-0000-4000-8000-000000001184", "open"),
+    377: ("a0c40000-0000-4000-8000-000000001122", "paid"),
+}
+
 # The company's register entries (invented: a KvK number starting with 0 is never issued).
 STORY_KVK = "09412000"
 # The identity reference the eHerkenning stub returns for Linda; the employer account is invited with it.
@@ -862,6 +878,13 @@ def booking_due(first: dt.date | None) -> str | None:
     return stamp(d, 12, 0)
 
 
+def invoice_attention(booking: dict) -> bool:
+    """CourseBooking.invoiceAttention, the calculation the register declares: confirmed or completed, and no
+    invoice yet or an overdue one (academy-invoices-on-the-portal T3)."""
+    past_confirmation = booking.get("lifecycle") in ("confirmed", "completed")
+    return past_confirmation and (not booking.get("invoiceRef") or booking.get("invoiceStatus") == "overdue")
+
+
 def booking_lifecycle(booking: dict, states: list[str]) -> str:
     """The booking's lifecycle, read from its participants' enrolments."""
     if not states:
@@ -1036,6 +1059,7 @@ class JansenStory:
         self.add_credentials()
         self.add_course_days()
         self.add_booking_facts()
+        self.add_invoices()
         self.add_exam_registration()
 
     def add_rooms(self) -> None:
@@ -1058,6 +1082,9 @@ class JansenStory:
             }
             if spec["regulation"]:
                 fields["regulationSlug"] = spec["regulation"]
+            if key in STORY_PRICES:
+                amount, vat, note = STORY_PRICES[key]
+                fields.update({"price": {"amount": amount, "currency": "EUR"}, "vatRate": vat, "priceNote": note})
             self.courses[key] = self.b.add("course", fields)
             self.lessons[key] = []
             for order, (title, day, part, text) in enumerate(spec["lessons"], start=1):
@@ -1256,6 +1283,15 @@ class JansenStory:
             booking.update(facts["booking"])
             for e in rows:
                 e.update(facts["enrolments"][e["uuid"]])
+
+    def add_invoices(self) -> None:
+        """academy-invoices-on-the-portal T4: the board's two invoices on their bookings, and every booking's
+        invoiceAttention as OpenRegister materialises it (past confirmation, and no invoice or an overdue one)."""
+        for booking, _course, _sessions, _rows in self.bookings:
+            number = int(str(booking["bookingNumber"]).rsplit("-", 1)[-1]) if booking.get("bookingNumber") else None
+            if number in STORY_INVOICES:
+                booking["invoiceRef"], booking["invoiceStatus"] = STORY_INVOICES[number]
+            booking["invoiceAttention"] = invoice_attention(booking)
 
     def add_exam_registration(self) -> None:
         """exam-registration-and-certificate-issue: the registration list of the 8 October F-gassen exam with the

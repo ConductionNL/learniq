@@ -24,7 +24,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/academy-invoices-on-the-portal/specs/portal-contribution/spec.md#requirement-the-administration-sees-the-invoices-that-need-attention
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-the-administration-sees-the-invoices-that-need-attention
  */
 
 declare(strict_types=1);

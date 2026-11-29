@@ -191,7 +191,7 @@ class BootListenerRegistrar {
 	 * @return void
 	 *
 	 * @spec openspec/specs/payments/spec.md#requirement-a-settled-shillinq-contribution-grants-the-learners-entitlement
-	 * @spec openspec/changes/academy-invoices-on-the-portal/specs/portal-contribution/spec.md#requirement-a-paid-invoice-reads-paid-on-its-booking
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-paid-invoice-reads-paid-on-its-booking
 	 */
 	private function registerPaymentListeners(IEventDispatcher $dispatcher, string $appId): void {
 		// A settled fee grants the entitlement; a settled booking invoice marks the booking paid (academy-invoices-on-the-portal T3).

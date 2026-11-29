@@ -9,7 +9,7 @@
  * contact as debtor; the answer's invoice id lands on the booking as
  * invoiceRef with invoiceStatus open.
  *
- * @spec openspec/changes/academy-invoices-on-the-portal/specs/portal-contribution/spec.md#requirement-a-confirmed-booking-asks-shillinq-for-its-invoice
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-a-confirmed-booking-asks-shillinq-for-its-invoice
  */
 
 declare(strict_types=1);
@@ -279,7 +279,7 @@ class BookingInvoiceRequestTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/academy-invoices-on-the-portal/specs/portal-contribution/spec.md#requirement-an-employer-reads-the-invoices-of-her-bookings
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-an-employer-reads-the-invoices-of-her-bookings
 	 */
 	public function testTheDebtorCarriesTheCompanysKvkNumber(): void {
 		$company = ['name' => 'Jansen Installatietechniek', 'contactEmail' => 'linda@jansen.example'];
@@ -326,7 +326,7 @@ class BookingInvoiceRequestTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/academy-invoices-on-the-portal/specs/portal-contribution/spec.md#requirement-a-paid-invoice-reads-paid-on-its-booking
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-paid-invoice-reads-paid-on-its-booking
 	 */
 	public function testASettledInvoiceMarksItsBookingPaid(): void {
 		$this->assertTrue(condition: $this->service()->markPaid(request: self::settled()));
@@ -349,7 +349,7 @@ class BookingInvoiceRequestTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/academy-invoices-on-the-portal/specs/portal-contribution/spec.md#requirement-a-paid-invoice-reads-paid-on-its-booking
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-paid-invoice-reads-paid-on-its-booking
 	 */
 	public function testOnlyALearniqCourseBookingIsMarkedPaid(): void {
 		$service = $this->service();

@@ -26,7 +26,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/academy-invoices-on-the-portal/specs/portal-contribution/spec.md#requirement-a-paid-invoice-reads-paid-on-its-booking
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-a-paid-invoice-reads-paid-on-its-booking
  */
 
 declare(strict_types=1);
@@ -44,7 +44,7 @@ use Override;
  *
  * @implements IEventListener<Event>
  *
- * @spec openspec/changes/academy-invoices-on-the-portal/specs/portal-contribution/spec.md#requirement-a-paid-invoice-reads-paid-on-its-booking
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-a-paid-invoice-reads-paid-on-its-booking
  */
 class BookingInvoiceSettledListener implements IEventListener {
 	use SettledPaymentRequest;
@@ -72,7 +72,7 @@ class BookingInvoiceSettledListener implements IEventListener {
 	 * and the booking is read straight back. Bounded: it acts only on the one
 	 * save that first stamps settledAt, and reads and saves one booking.
 	 *
-	 * @spec openspec/changes/academy-invoices-on-the-portal/specs/portal-contribution/spec.md#requirement-a-paid-invoice-reads-paid-on-its-booking
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-paid-invoice-reads-paid-on-its-booking
 	 */
 	#[Override]
 	public function handle(Event $event): void {

@@ -7,7 +7,7 @@
  * Shillinq's settled edge of a booking invoice's payment request reaches
  * BookingInvoiceRequest::markPaid() once; any other update does not.
  *
- * @spec openspec/changes/academy-invoices-on-the-portal/specs/portal-contribution/spec.md#requirement-a-paid-invoice-reads-paid-on-its-booking
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-a-paid-invoice-reads-paid-on-its-booking
  */
 
 declare(strict_types=1);

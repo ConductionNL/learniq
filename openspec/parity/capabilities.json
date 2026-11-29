@@ -8449,16 +8449,18 @@
       "name": "Charge for a course or a school trip and take the payment.",
       "built": {
         "state": "built",
-        "evidence": "FeeItemDetail /payments/fee-items/:id (src/manifest.d/payments.json:51) has the header action \"Raise contributions in shillinq\" (:60-68), which posts to POST /api/fee-items/{id}/contributions (appinfo/routes.php:444, lib/Controller/ContributionController.php:90, lib/Service/ContributionRaiser.php:179, lib/Service/ShillinqContributionClient.php raise()) and lands in shillinq's ContributionRaiseService, which invoices the contribution and takes the payment (shillinq PaymentRequestWebhookController, PortalPaymentInitiationController). When shillinq settles it, lib/Listener/ShillinqContributionSettledListener.php:116 grants the learner's Entitlement (EntitlementPaymentSettledGuard). Needs shillinq installed and shillinq_administration_id set (lib/Settings/connections.json:43). A voluntary fee grants nothing, as the Wet vrijwillige ouderbijdrage requires.",
+        "evidence": "FeeItemDetail /payments/fee-items/:id (src/manifest.d/payments.json:51) has the header action \"Raise contributions in shillinq\" (:60-68), which posts to POST /api/fee-items/{id}/contributions (appinfo/routes.php:444, lib/Controller/ContributionController.php:90, lib/Service/ContributionRaiser.php:179, lib/Service/ShillinqContributionClient.php raise()) and lands in shillinq's ContributionRaiseService, which invoices the contribution and takes the payment (shillinq PaymentRequestWebhookController, PortalPaymentInitiationController). When shillinq settles it, lib/Listener/ShillinqContributionSettledListener.php:116 grants the learner's Entitlement (EntitlementPaymentSettledGuard). Needs shillinq installed and shillinq_administration_id set (lib/Settings/connections.json:43). A voluntary fee grants nothing, as the Wet vrijwillige ouderbijdrage requires. A company's course booking (academy-invoices-on-the-portal, archived 2026-11-29): once confirmed, lib/Service/Portal/BookingInvoiceRequest.php asks shillinq for one invoice (places x course price, the course's VAT rate, the company's KvK number on the debtor); lib/Listener/BookingInvoiceSettledListener.php marks it paid on shillinq's settled edge; the administration lists bookings whose invoice is missing or overdue at /course-bookings/invoices-needing-attention; the employer reads and pays the invoice in shillinq's own employer contribution.",
         "owner": "ConductionNL/shillinq",
         "change": "2026-09-28-payments-to-shillinq-migration",
         "reachedOn": "/payments/fee-items/:id > Raise contributions in shillinq",
         "readOn": "2026-10-07",
         "requirement": [
           "openspec/specs/payments :: A school raises a fee's contributions in shillinq from learniq",
-          "openspec/specs/payments :: A settled shillinq contribution grants the learner's entitlement"
-        ],
-        "plan": "openspec/changes/academy-invoices-on-the-portal"
+          "openspec/specs/payments :: A settled shillinq contribution grants the learner's entitlement",
+          "openspec/specs/portal-contribution :: A confirmed booking asks shillinq for its invoice",
+          "openspec/specs/portal-contribution :: A paid invoice reads paid on its booking",
+          "openspec/specs/portal-contribution :: The administration sees the invoices that need attention"
+        ]
       },
       "provider": "shillinq",
       "providerHow": "read: learniq raises the fee and grants the entitlement; shillinq invoices and takes the payment",
