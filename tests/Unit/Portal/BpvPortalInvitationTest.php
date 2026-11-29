@@ -29,6 +29,8 @@ use OCA\Learniq\Portal\AssessorSitePages;
 use OCA\Learniq\Portal\BpvPortalInvitation;
 use OCA\Learniq\Portal\TrainerSitePages;
 use OCA\Learniq\Tests\Support\RegisterFaithfulStore;
+use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventDispatcher;
@@ -148,6 +150,13 @@ class BpvPortalInvitationTest extends TestCase {
 	private RegisterFaithfulStore $store;
 
 	/**
+	 * Whether saving a record throws.
+	 *
+	 * @var bool
+	 */
+	private bool $failSaves = false;
+
+	/**
 	 * Build the invitation over the fake store and the stand-in events.
 	 *
 	 * @param string $subjectRef What portaliq answers with, '' to refuse.
@@ -189,6 +198,15 @@ class BpvPortalInvitationTest extends TestCase {
 		$objectService = $this->createMock(ObjectService::class);
 		$objectService->method('findAll')->willReturnCallback(
 			fn (array $config = [], bool $_rbac = true, bool $_multitenancy = true): array => $this->store->findAll($config, $_rbac, $_multitenancy)
+		);
+		$objectService->method('saveObject')->willReturnCallback(
+			function (array $object, ObjectSaveOptions $options, bool $_rbac = true): ObjectEntity {
+				if ($this->failSaves === true) {
+					throw new RuntimeException('database gone');
+				}
+
+				return $this->store->save((string)$options->target->schema, $object, $options->uuid, $_rbac);
+			}
 		);
 
 		$dispatcher = $this->createMock(IEventDispatcher::class);
@@ -241,6 +259,42 @@ class BpvPortalInvitationTest extends TestCase {
 		self::assertSame('practicalTrainerId', $claim->claimName);
 		self::assertSame(self::TRAINER, $claim->value);
 	}//end testATrainerGetsHerOwnClaim()
+
+	/**
+	 * The trainer's portal account is kept on her record, so her open steps
+	 * can be addressed to it; an assessor's record is left as it is.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/site-workplace-trainer-portal-design/tasks.md#task-T5
+	 */
+	public function testTheTrainersAccountIsKeptOnHerRecord(): void {
+		$this->invitation()->invite(role: 'trainer', personRef: self::TRAINER, organisation: 'esdoorn');
+
+		self::assertCount(expectedCount: 1, haystack: $this->store->saves);
+		self::assertSame(expected: 'praktijkopleider', actual: $this->store->saves[0]['schema']);
+		self::assertSame(expected: self::TRAINER, actual: $this->store->saves[0]['uuid']);
+		self::assertSame(expected: 'subject-1', actual: $this->store->rows['praktijkopleider'][0]['portalSubjectRef']);
+		self::assertSame(expected: 'Karin', actual: $this->store->rows['praktijkopleider'][0]['givenName'], message: 'the rest of her record stays');
+
+		$this->invitation()->invite(role: 'assessor', personRef: self::ASSESSOR, organisation: 'esdoorn');
+		self::assertSame(expected: [], actual: $this->store->saves);
+	}//end testTheTrainersAccountIsKeptOnHerRecord()
+
+	/**
+	 * A record that cannot be written leaves the invitation standing.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/site-workplace-trainer-portal-design/tasks.md#task-T5
+	 */
+	public function testARecordThatCannotBeWrittenLeavesTheInvitationStanding(): void {
+		$this->failSaves = true;
+
+		$result = $this->invitation()->invite(role: 'trainer', personRef: self::TRAINER, organisation: 'esdoorn');
+
+		self::assertSame(expected: ['status' => 'invited', 'subjectRef' => 'subject-1'], actual: $result);
+	}//end testARecordThatCannotBeWrittenLeavesTheInvitationStanding()
 
 	/**
 	 * An assessor is provisioned as `external-assessor` and gets the
