@@ -20,7 +20,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/enrolment-sync-classes-from-student-administration/specs/enrolment/spec.md#requirement-classes-from-the-student-administration-land-as-cohorts
+ * @spec openspec/specs/enrolment/spec.md#requirement-classes-from-the-student-administration-land-as-cohorts
  */
 
 declare(strict_types=1);
@@ -34,7 +34,7 @@ use OCA\OpenRegister\Service\ObjectService;
 /**
  * The learniq rows a server-side sync reads and writes.
  *
- * @spec openspec/changes/enrolment-sync-classes-from-student-administration/specs/enrolment/spec.md#requirement-classes-from-the-student-administration-land-as-cohorts
+ * @spec openspec/specs/enrolment/spec.md#requirement-classes-from-the-student-administration-land-as-cohorts
  */
 class SyncRows {
 
@@ -66,7 +66,7 @@ class SyncRows {
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @spec openspec/changes/enrolment-sync-classes-from-student-administration/specs/enrolment/spec.md#requirement-classes-from-the-student-administration-land-as-cohorts
+	 * @spec openspec/specs/enrolment/spec.md#requirement-classes-from-the-student-administration-land-as-cohorts
 	 */
 	public function first(string $schema, array $filters): ?array {
 		$rows = $this->read(schema: $schema, filters: $filters, limit: 1);
@@ -82,7 +82,7 @@ class SyncRows {
 	 *
 	 * @return array<int, array<string, mixed>>
 	 *
-	 * @spec openspec/changes/enrolment-sync-classes-from-student-administration/specs/enrolment/spec.md#requirement-classes-from-the-student-administration-land-as-cohorts
+	 * @spec openspec/specs/enrolment/spec.md#requirement-classes-from-the-student-administration-land-as-cohorts
 	 */
 	public function all(string $schema, array $filters): array {
 		return $this->read(schema: $schema, filters: $filters, limit: self::READ_LIMIT);
@@ -96,7 +96,7 @@ class SyncRows {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/enrolment-sync-classes-from-student-administration/specs/enrolment/spec.md#requirement-classes-from-the-student-administration-land-as-cohorts
+	 * @spec openspec/specs/enrolment/spec.md#requirement-classes-from-the-student-administration-land-as-cohorts
 	 */
 	public function save(string $schema, array $row): array {
 		$uuid = $this->idOf(row: $row);
@@ -122,7 +122,7 @@ class SyncRows {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/enrolment-sync-classes-from-student-administration/specs/enrolment/spec.md#requirement-classes-from-the-student-administration-land-as-cohorts
+	 * @spec openspec/specs/enrolment/spec.md#requirement-classes-from-the-student-administration-land-as-cohorts
 	 */
 	public function idOf(array $row): string {
 		foreach ([$row['id'] ?? null, $row['@self']['id'] ?? null, $row['uuid'] ?? null] as $candidate) {

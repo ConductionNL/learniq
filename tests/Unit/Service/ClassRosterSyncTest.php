@@ -39,7 +39,7 @@ use Psr\Log\NullLogger;
  * A class lands as a cohort, joiners are enrolled, leavers withdrawn, and a
  * replay changes nothing.
  *
- * @spec openspec/changes/enrolment-sync-classes-from-student-administration/specs/enrolment/spec.md#requirement-classes-from-the-student-administration-land-as-cohorts
+ * @spec openspec/specs/enrolment/spec.md#requirement-classes-from-the-student-administration-land-as-cohorts
  */
 class ClassRosterSyncTest extends TestCase {
 
@@ -203,7 +203,7 @@ class ClassRosterSyncTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/enrolment-sync-classes-from-student-administration/specs/enrolment/spec.md#scenario-a-new-class-arrives
+	 * @spec openspec/specs/enrolment/spec.md#scenario-a-new-class-arrives
 	 */
 	public function testANewClassArrives(): void {
 		$this->pupils(ids: ['anna', 'bram']);
@@ -240,7 +240,7 @@ class ClassRosterSyncTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/enrolment-sync-classes-from-student-administration/specs/enrolment/spec.md#scenario-a-pupil-learniq-does-not-know
+	 * @spec openspec/specs/enrolment/spec.md#scenario-a-pupil-learniq-does-not-know
 	 */
 	public function testRefusalsNameTheFieldNotTheValue(): void {
 		$this->pupils(ids: ['anna']);
@@ -287,7 +287,7 @@ class ClassRosterSyncTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/enrolment-sync-classes-from-student-administration/specs/enrolment/spec.md#scenario-a-pupil-joins-in-november
+	 * @spec openspec/specs/enrolment/spec.md#scenario-a-pupil-joins-in-november
 	 */
 	public function testAPupilJoinsInNovember(): void {
 		$this->pupils(ids: ['anna', 'daan']);
@@ -344,7 +344,7 @@ class ClassRosterSyncTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/enrolment-sync-classes-from-student-administration/specs/enrolment/spec.md#scenario-a-pupil-moves-to-another-class
+	 * @spec openspec/specs/enrolment/spec.md#scenario-a-pupil-moves-to-another-class
 	 */
 	public function testAPupilMovesToAnotherClass(): void {
 		$this->pupils(ids: ['anna', 'yara']);

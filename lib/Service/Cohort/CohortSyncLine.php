@@ -24,7 +24,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/enrolment-sync-classes-from-student-administration/tasks.md#3-screen
+ * @spec openspec/changes/archive/2026-11-29-enrolment-sync-classes-from-student-administration/tasks.md#3-screen
  */
 
 declare(strict_types=1);
@@ -38,7 +38,7 @@ use Throwable;
 /**
  * Words the last sync of a set of cohorts.
  *
- * @spec openspec/changes/enrolment-sync-classes-from-student-administration/tasks.md#3-screen
+ * @spec openspec/changes/archive/2026-11-29-enrolment-sync-classes-from-student-administration/tasks.md#3-screen
  */
 class CohortSyncLine {
 
@@ -55,7 +55,7 @@ class CohortSyncLine {
 	 *
 	 * @return array{source: string, at: DateTimeImmutable, changes: int}|null The run, or null when no cohort is synced.
 	 *
-	 * @spec openspec/changes/enrolment-sync-classes-from-student-administration/tasks.md#3-screen
+	 * @spec openspec/changes/archive/2026-11-29-enrolment-sync-classes-from-student-administration/tasks.md#3-screen
 	 */
 	public function lastRun(array $cohorts): ?array {
 		$synced = [];
@@ -90,7 +90,7 @@ class CohortSyncLine {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/enrolment-sync-classes-from-student-administration/tasks.md#3-screen
+	 * @spec openspec/changes/archive/2026-11-29-enrolment-sync-classes-from-student-administration/tasks.md#3-screen
 	 */
 	public function sourceName(string $source): string {
 		return (self::SOURCE_NAMES[strtolower($source)] ?? ucfirst($source));
@@ -104,7 +104,7 @@ class CohortSyncLine {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/enrolment-sync-classes-from-student-administration/tasks.md#3-screen
+	 * @spec openspec/changes/archive/2026-11-29-enrolment-sync-classes-from-student-administration/tasks.md#3-screen
 	 */
 	public function timeOf(DateTimeImmutable $moment, DateTimeZone $zone): string {
 		return $moment->setTimezone($zone)->format('H.i');

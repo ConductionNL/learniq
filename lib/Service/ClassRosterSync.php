@@ -34,7 +34,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/enrolment-sync-classes-from-student-administration/specs/enrolment/spec.md#requirement-classes-from-the-student-administration-land-as-cohorts
+ * @spec openspec/specs/enrolment/spec.md#requirement-classes-from-the-student-administration-land-as-cohorts
  */
 
 declare(strict_types=1);
@@ -48,7 +48,7 @@ use RuntimeException;
 /**
  * Lands one class from the student administration system.
  *
- * @spec openspec/changes/enrolment-sync-classes-from-student-administration/specs/enrolment/spec.md#requirement-classes-from-the-student-administration-land-as-cohorts
+ * @spec openspec/specs/enrolment/spec.md#requirement-classes-from-the-student-administration-land-as-cohorts
  */
 class ClassRosterSync {
 
@@ -104,7 +104,7 @@ class ClassRosterSync {
 	 *
 	 * @return array{code: string, fields: array<int, string>}|null The refusal, or null when taken.
 	 *
-	 * @spec openspec/changes/enrolment-sync-classes-from-student-administration/specs/enrolment/spec.md#requirement-classes-from-the-student-administration-land-as-cohorts
+	 * @spec openspec/specs/enrolment/spec.md#requirement-classes-from-the-student-administration-land-as-cohorts
 	 */
 	public function sync(array $data): ?array {
 		$missing = $this->missing(data: $data);

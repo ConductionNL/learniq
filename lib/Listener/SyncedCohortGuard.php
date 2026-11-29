@@ -24,7 +24,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/enrolment-sync-classes-from-student-administration/specs/enrolment/spec.md#requirement-the-sources-fields-are-read-only-on-a-synced-cohort
+ * @spec openspec/specs/enrolment/spec.md#requirement-the-sources-fields-are-read-only-on-a-synced-cohort
  */
 
 declare(strict_types=1);
@@ -45,7 +45,7 @@ use Throwable;
  *
  * @template-implements IEventListener<Event>
  *
- * @spec openspec/changes/enrolment-sync-classes-from-student-administration/specs/enrolment/spec.md#requirement-the-sources-fields-are-read-only-on-a-synced-cohort
+ * @spec openspec/specs/enrolment/spec.md#requirement-the-sources-fields-are-read-only-on-a-synced-cohort
  */
 class SyncedCohortGuard implements IEventListener {
 
@@ -95,7 +95,7 @@ class SyncedCohortGuard implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/enrolment-sync-classes-from-student-administration/specs/enrolment/spec.md#requirement-the-sources-fields-are-read-only-on-a-synced-cohort
+	 * @spec openspec/specs/enrolment/spec.md#requirement-the-sources-fields-are-read-only-on-a-synced-cohort
 	 */
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectUpdatingEvent === false || $this->userSession->getUser() === null) {
