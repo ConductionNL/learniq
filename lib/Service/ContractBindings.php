@@ -201,9 +201,11 @@ use OCA\Learniq\Kernel\Contracts\XapiDocumentRequestInterface;
 use OCA\Learniq\Kernel\Contracts\XapiDocumentStoreInterface;
 use OCA\Learniq\Kernel\Contracts\XapiEnrolmentCompletionInterface;
 use OCA\Learniq\Kernel\Contracts\XapiStatementIngestInterface;
+use OCA\Learniq\Kernel\Contracts\SchoolActivityPlanningInterface;
 use OCA\Learniq\Kernel\Contracts\SchoolActivityStaffInterface;
 use OCA\Learniq\Kernel\Contracts\SchoolPhoneInterface;
 use OCA\Learniq\Service\Pupil\PupilPageService;
+use OCA\Learniq\Service\SchoolActivity\SchoolActivityPlanning;
 use OCA\Learniq\Service\SchoolActivity\SchoolActivityStaff;
 use OCA\Learniq\Service\Accessibility\ConformanceEvidence;
 use OCA\Learniq\Service\Attendance\AttendanceSummaryService;
@@ -355,6 +357,7 @@ final class ContractBindings {
 		ElectiveSlotServiceInterface::class => ElectiveSlotService::class,
 		PupilPageServiceInterface::class => PupilPageService::class,
 		SchoolActivityStaffInterface::class => SchoolActivityStaff::class,
+		SchoolActivityPlanningInterface::class => SchoolActivityPlanning::class,
 		SchoolPhoneInterface::class => SchoolPhone::class,
 		EmployerBookingProjectionInterface::class => EmployerBookingProjection::class,
 		EmployerBookingStepsInterface::class => EmployerBookingSteps::class,

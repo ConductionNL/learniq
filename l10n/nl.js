@@ -6389,6 +6389,8 @@ OC.L10N.register(
         "Activity": "Activiteit",
         "Open for sign-up": "Openzetten voor aanmelden",
         "The activity is open for sign-up.": "De activiteit staat open voor aanmelden.",
+        "Close for sign-up": "Sluiten voor aanmelden",
+        "The activity is closed for sign-up.": "De activiteit is gesloten voor aanmelden.",
         "Only the staff who run the school's activities see them.": "Alleen medewerkers die de activiteiten van de school verzorgen zien ze.",
         "What comes first today could not be read. Try again.": "Wat vandaag eerst komt kon niet worden gelezen. Probeer het opnieuw.",
         "The counts on Today could not be read. Try again.": "De tellingen op Vandaag konden niet worden gelezen. Probeer het opnieuw.",

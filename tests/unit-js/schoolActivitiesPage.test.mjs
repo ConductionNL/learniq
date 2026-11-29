@@ -68,6 +68,20 @@ test('a draft activity opens through the PUT route, and only a draft shows the a
 	assert.deepEqual(action.visibleWhen, { field: 'status', op: 'eq', value: 'draft' })
 })
 
+test('an open activity closes through the PUT route, and only an open one shows the action', () => {
+	const action = page.config.actions.find((a) => a.id === 'close-activity')
+	assert.equal(action.type, 'api-call')
+	assert.equal(action.method, 'PUT')
+	assert.equal(action.url, '/apps/learniq/api/school-activities/@objectId/close')
+	assert.match(ROUTES, /'url' => '\/api\/school-activities\/\{id\}\/close',\s+'verb' => 'PUT'/)
+	assert.deepEqual(action.visibleWhen, { field: 'status', op: 'eq', value: 'open' })
+})
+
+test('create and supervisors have their routes for the page\'s later forms', () => {
+	assert.match(ROUTES, /'name' => 'schoolActivityPlanning#create', 'url' => '\/api\/school-activities', 'verb' => 'POST'/)
+	assert.match(ROUTES, /'url' => '\/api\/school-activities\/\{id\}\/supervisors',\s+'verb' => 'PUT'/)
+})
+
 test('the page adds, imports and deletes nothing: guardians sign up on the portal', () => {
 	for (const flag of ['showAddAction', 'showDeleteAction', 'showMassImport', 'showMassCopy', 'showMassDelete']) {
 		assert.equal(page.config[flag], false, `${flag} is off`)

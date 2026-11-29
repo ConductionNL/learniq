@@ -325,6 +325,20 @@ return \OCA\Learniq\Middleware\Support\ApiPathAliases::withVersionedAliases([
         ['name' => 'elective#place', 'url' => '/api/electives/{offerId}/place', 'verb' => 'POST', 'requirements' => ['offerId' => '[^/]+']],
         // school-activities-staff-side: the staff side of portaliq's term-long activities, behind activity.manage.
         ['name' => 'schoolActivity#index', 'url' => '/api/school-activities', 'verb' => 'GET'],
+        // School-activities-create-close-supervise: create, close and supervisors, so portaliq's admin can drop its staff routes.
+        ['name' => 'schoolActivityPlanning#create', 'url' => '/api/school-activities', 'verb' => 'POST'],
+        [
+            'name' => 'schoolActivityPlanning#close',
+            'url' => '/api/school-activities/{id}/close',
+            'verb' => 'PUT',
+            'requirements' => ['id' => '[^/]+'],
+        ],
+        [
+            'name' => 'schoolActivityPlanning#supervisors',
+            'url' => '/api/school-activities/{id}/supervisors',
+            'verb' => 'PUT',
+            'requirements' => ['id' => '[^/]+'],
+        ],
         ['name' => 'schoolActivity#open', 'url' => '/api/school-activities/{id}/open', 'verb' => 'PUT', 'requirements' => ['id' => '[^/]+']],
         ['name' => 'schoolActivity#roster', 'url' => '/api/school-activities/{id}/roster', 'verb' => 'GET', 'requirements' => ['id' => '[^/]+']],
         ['name' => 'schoolActivity#attendance', 'url' => '/api/school-activities/{id}/attendance', 'verb' => 'PUT', 'requirements' => ['id' => '[^/]+']],
