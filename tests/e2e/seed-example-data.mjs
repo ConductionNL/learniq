@@ -529,6 +529,57 @@ async function createThenTransition(slug, body, refusal) {
 
 
 /**
+ * Bring an object that already exists to a fixture's fields and state.
+ *
+ * A row can exist before its seeding step runs: composing a report period
+ * creates a draft ReportCard per learner, so the step's marker finds that
+ * draft and the card the scenario needs never reaches its state. Write the
+ * fixture's other fields, then walk the declared transitions to its state.
+ *
+ * @param {string} slug The schema slug.
+ * @param {object|null} obj The existing object.
+ * @param {object} body The fixture, carrying the wanted state.
+ * @return {Promise<object|null>} The object in the wanted state, or null.
+ */
+async function bringToState(slug, obj, body) {
+	const lifecycle = lifecycleOf(loadRegister(), slug)
+	const field = lifecycle?.property ?? 'lifecycle'
+	const wanted = body[field]
+	if (!obj || typeof wanted !== 'string' || obj[field] === wanted) {
+		return obj
+	}
+	const path = lifecyclePath(lifecycle, String(obj[field] ?? lifecycle?.initial ?? ''), wanted)
+	if (path === null) {
+		warn(`  ! ${slug} ${id(obj)}: no transition path from "${obj[field]}" to "${wanted}"`)
+		return obj
+	}
+	const { [field]: _state, ...fields } = body
+	const patched = await api(
+		'PATCH',
+		`/index.php/apps/openregister/api/objects/${REGISTER_SLUG}/${slug}/${id(obj)}`,
+		fields,
+	)
+	if (!patched.ok) {
+		warn(`  ! ${slug} ${id(obj)}: update refused (status ${patched.status}): ${(patched.text || '').slice(0, 300)}`)
+		return obj
+	}
+	let current = patched.json ?? obj
+	for (const action of path) {
+		const t = await api(
+			'POST',
+			`/index.php/apps/openregister/api/objects/${id(obj)}/transition`,
+			{ action },
+		)
+		if (!t.ok) {
+			warn(`  ! ${slug} ${id(obj)}: transition ${action} refused (status ${t.status}): ${(t.text || '').slice(0, 300)}`)
+			return current
+		}
+		current = t.json?.object ?? t.json
+	}
+	return current
+}
+
+/**
  * The tenant_id every seeded object carries.
  *
  * @return {Promise<string>} learniq's default tenant (seed-tenant.mjs)
@@ -1501,6 +1552,10 @@ async function seedPeriodGradeEntries(ctx) {
  */
 async function seedReportCards(ctx) {
 	const { seed, TENANT, cohort, periodComposed } = ctx
+	// A composed period already holds a draft card per learner, which the
+	// learnerId marker finds: bring that card to the fixture's state.
+	const seedCard = async (marker, body) =>
+		bringToState('report-card', await seed('report-card', marker, body), body)
 	// ReportCards, one per lifecycle state the review surface is asserted in.
 	//
 	// ⚠️ ALL OF THEM HANG OFF THE **COMPOSED** PERIOD, NOT THE LOCKED ONE.
@@ -1519,8 +1574,7 @@ async function seedReportCards(ctx) {
 	// composition, so a card on a period that has not been composed is not a
 	// state the app can reach.
 	if (id(periodComposed)) {
-		await seed(
-			'report-card',
+		await seedCard(
 			{ field: 'learnerId', value: 'demo-learner-1' },
 			{
 				learnerId: 'demo-learner-1',
@@ -1544,8 +1598,7 @@ async function seedReportCards(ctx) {
 		// and is left failing rather than papered over with a skip. A red test
 		// naming a real platform limitation is worth more than a green one that
 		// asserts nothing.
-		await seed(
-			'report-card',
+		await seedCard(
 			{ field: 'learnerId', value: 'demo-learner-2' },
 			{
 				learnerId: 'demo-learner-2',
@@ -1559,8 +1612,7 @@ async function seedReportCards(ctx) {
 		)
 	}
 	if (id(periodComposed)) {
-		await seed(
-			'report-card',
+		await seedCard(
 			{ field: 'learnerId', value: 'demo-learner-3' },
 			{
 				learnerId: 'demo-learner-3',

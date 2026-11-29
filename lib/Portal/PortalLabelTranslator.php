@@ -82,6 +82,9 @@ class PortalLabelTranslator {
 		// opening text (portaliq documents-for-each-record, guardian-reports-and-documents).
 		'subtitle',
 		'emptyLabel',
+		// A cta's label when the field its label names is empty (portaliq cta
+		// `labelWhenEmpty`; wilgenboom/Detail "Bericht sturen").
+		'labelWhenEmpty',
 		'markdown',
 	];
 

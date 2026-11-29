@@ -117,9 +117,18 @@ class PortalLabelTranslatorTest extends TestCase {
 	 * @return bool
 	 */
 	private static function isVisible(string $path): bool {
-		$keys = 'label|submitLabel|successMessage|unit|fallback|group|otherLabel|openEndLabel|requiredMessage|buttonLabel|template'
-			.'|eyebrow|soonLabel|noteLabel|help|composeLabel|composeHint|firstLabel|titleTemplate|subtitle|emptyLabel|markdown';
-		return preg_match('#/('.$keys.')$#', $path) === 1
+		$keys = implode(
+			separator: '|',
+			array: [
+				'label', 'submitLabel', 'successMessage', 'unit', 'fallback', 'group', 'otherLabel',
+				'openEndLabel',
+				'requiredMessage', 'buttonLabel', 'template', 'eyebrow', 'soonLabel', 'noteLabel', 'help',
+				'composeLabel', 'composeHint', 'firstLabel', 'titleTemplate', 'subtitle', 'emptyLabel',
+				'labelWhenEmpty', 'markdown',
+			]
+		);
+
+		return preg_match(pattern: '#/(' . $keys . ')$#', subject: $path) === 1
 			|| preg_match('#/confirmation/(title|body|next)$#', $path) === 1
 			|| preg_match('#/phrases/[^/]+/[^/]+$#', $path) === 1
 			|| preg_match('#/(label|unit)/(one|other)$#', $path) === 1
