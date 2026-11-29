@@ -54,4 +54,4 @@ shows the not-found page without title or name); not run here, no live instance.
 
 ## 4. Matrix
 
-- [ ] 4.1 When the tasks are done, archive this change, repoint both rows to `openspec/specs/certification` and drop `built.plan` from `cred-public-verify-url`.
+- [x] 4.1 When the tasks are done, archive this change, repoint both rows to `openspec/specs/certification` and drop `built.plan` from `cred-public-verify-url`.

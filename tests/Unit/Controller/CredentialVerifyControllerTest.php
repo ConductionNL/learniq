@@ -691,7 +691,7 @@ class CredentialVerifyControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/certificate-verification-and-key-rotation/specs/certification/spec.md#requirement-anyone-checks-a-certificate-from-its-link-without-logging-in
+	 * @spec openspec/specs/certification/spec.md#requirement-anyone-checks-a-certificate-from-its-link-without-logging-in
 	 */
 	#[\PHPUnit\Framework\Attributes\DataProvider('namedStates')]
 	public function testAValidOrExpiredCertificateCarriesTitleAndHolderName(array $overrides, bool $valid): void {
@@ -710,7 +710,7 @@ class CredentialVerifyControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/certificate-verification-and-key-rotation/specs/certification/spec.md#requirement-anyone-checks-a-certificate-from-its-link-without-logging-in
+	 * @spec openspec/specs/certification/spec.md#requirement-anyone-checks-a-certificate-from-its-link-without-logging-in
 	 */
 	public function testRevokedForgedUnknownAndNonIssuedCertificatesCarryNoName(): void {
 		$answers = [

@@ -80,7 +80,7 @@ class CredentialVerifyPageController extends Controller {
 	 *
 	 * @return TemplateResponse The app's template in Nextcloud's public layout.
 	 *
-	 * @spec openspec/changes/certificate-verification-and-key-rotation/specs/certification/spec.md#requirement-the-verification-link-opens-a-page-that-says-in-words-what-was-checked
+	 * @spec openspec/specs/certification/spec.md#requirement-the-verification-link-opens-a-page-that-says-in-words-what-was-checked
 	 */
 	#[NoCSRFRequired]
 	#[PublicPage]
@@ -102,7 +102,7 @@ class CredentialVerifyPageController extends Controller {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/certificate-verification-and-key-rotation/specs/certification/spec.md#requirement-the-verification-link-opens-a-page-that-says-in-words-what-was-checked
+	 * @spec openspec/specs/certification/spec.md#requirement-the-verification-link-opens-a-page-that-says-in-words-what-was-checked
 	 */
 	public static function wantsPage(IRequest $request): bool {
 		$accept = strtolower($request->getHeader('Accept'));

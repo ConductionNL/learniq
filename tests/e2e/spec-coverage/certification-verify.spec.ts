@@ -15,10 +15,10 @@
  * Base URL from the environment (tests/e2e/base-url.ts); users, objects and
  * the phone setting this run writes are removed afterwards.
  *
- * Covers, from openspec/changes/certificate-verification-and-key-rotation:
+ * Covers, from openspec/changes/archive/2026-11-29-certificate-verification-and-key-rotation:
  *   task 1.3 (the four checks, the school's phone number, the not-found page)
  *
- * @spec openspec/changes/certificate-verification-and-key-rotation/specs/certification/spec.md
+ * @spec openspec/specs/certification/spec.md
  */
 import type { Browser, Page } from '@playwright/test'
 

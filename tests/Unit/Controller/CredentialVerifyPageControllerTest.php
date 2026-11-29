@@ -41,7 +41,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Opening a certificate's link in a browser shows the page; a program asking for JSON gets JSON.
  *
- * @spec openspec/changes/certificate-verification-and-key-rotation/specs/certification/spec.md#requirement-the-verification-link-opens-a-page-that-says-in-words-what-was-checked
+ * @spec openspec/specs/certification/spec.md#requirement-the-verification-link-opens-a-page-that-says-in-words-what-was-checked
  */
 class CredentialVerifyPageControllerTest extends TestCase {
 

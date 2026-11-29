@@ -8,7 +8,7 @@
  checked, and whom to call. It shows only what the route answers: a title and
  a name only for a valid or an expired certificate, nothing for an unknown id.
 
- @spec openspec/changes/certificate-verification-and-key-rotation/specs/certification/spec.md#requirement-the-verification-link-opens-a-page-that-says-in-words-what-was-checked
+ @spec openspec/specs/certification/spec.md#requirement-the-verification-link-opens-a-page-that-says-in-words-what-was-checked
 -->
 <template>
 	<main class="learniq-verify" data-testid="credential-verify-page">
@@ -99,7 +99,7 @@ export default {
 		 * The colour family of the verdict.
 		 *
 		 * @return {string}
-		 * @spec openspec/changes/certificate-verification-and-key-rotation/specs/certification/spec.md#requirement-the-verification-link-opens-a-page-that-says-in-words-what-was-checked
+		 * @spec openspec/specs/certification/spec.md#requirement-the-verification-link-opens-a-page-that-says-in-words-what-was-checked
 		 */
 		tone() {
 			if (this.verdict.state === 'valid') {
@@ -112,7 +112,7 @@ export default {
 		 * The verdict in a few words.
 		 *
 		 * @return {string}
-		 * @spec openspec/changes/certificate-verification-and-key-rotation/specs/certification/spec.md#requirement-the-verification-link-opens-a-page-that-says-in-words-what-was-checked
+		 * @spec openspec/specs/certification/spec.md#requirement-the-verification-link-opens-a-page-that-says-in-words-what-was-checked
 		 */
 		headline() {
 			switch (this.verdict.state) {
@@ -130,7 +130,7 @@ export default {
 		 * The verdict in one sentence.
 		 *
 		 * @return {string}
-		 * @spec openspec/changes/certificate-verification-and-key-rotation/specs/certification/spec.md#requirement-the-verification-link-opens-a-page-that-says-in-words-what-was-checked
+		 * @spec openspec/specs/certification/spec.md#requirement-the-verification-link-opens-a-page-that-says-in-words-what-was-checked
 		 */
 		explanation() {
 			const v = this.verdict
@@ -151,7 +151,7 @@ export default {
 		 * The certificate's details the answer carries, in page order.
 		 *
 		 * @return {Array<{label: string, value: string}>}
-		 * @spec openspec/changes/certificate-verification-and-key-rotation/specs/certification/spec.md#requirement-the-verification-link-opens-a-page-that-says-in-words-what-was-checked
+		 * @spec openspec/specs/certification/spec.md#requirement-the-verification-link-opens-a-page-that-says-in-words-what-was-checked
 		 */
 		details() {
 			const v = this.verdict
@@ -186,7 +186,7 @@ export default {
 		 * The four checks, each with its outcome and one sentence.
 		 *
 		 * @return {Array<object>}
-		 * @spec openspec/changes/certificate-verification-and-key-rotation/specs/certification/spec.md#requirement-the-verification-link-opens-a-page-that-says-in-words-what-was-checked
+		 * @spec openspec/specs/certification/spec.md#requirement-the-verification-link-opens-a-page-that-says-in-words-what-was-checked
 		 */
 		checkRows() {
 			const names = {
@@ -224,7 +224,7 @@ export default {
 	 * Ask the verification route for its JSON answer.
 	 *
 	 * @return {Promise<void>}
-	 * @spec openspec/changes/certificate-verification-and-key-rotation/specs/certification/spec.md#requirement-the-verification-link-opens-a-page-that-says-in-words-what-was-checked
+	 * @spec openspec/specs/certification/spec.md#requirement-the-verification-link-opens-a-page-that-says-in-words-what-was-checked
 	 */
 	async created() {
 		const url = generateUrl('/apps/learniq/api/credentials/{id}/verify', { id: this.credentialId })
