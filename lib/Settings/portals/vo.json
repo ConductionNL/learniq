@@ -215,11 +215,13 @@
               "actions": [
                 {
                   "label": "Kom kennismaken",
-                  "href": "/aanmelden"
+                  "href": "/aanmelden",
+                  "chevron": true
                 },
                 {
                   "label": "Lees wat er speelt op school",
-                  "href": "/zoeken"
+                  "href": "/zoeken",
+                  "style": "link"
                 }
               ],
               "variant": "plain"
@@ -235,6 +237,7 @@
             "props": {
               "heading": "Direct regelen",
               "columns": 3,
+              "iconStyle": "plain",
               "overlap": true,
               "items": [
                 {
