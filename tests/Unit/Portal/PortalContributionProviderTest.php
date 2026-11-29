@@ -290,6 +290,12 @@ class PortalContributionProviderTest extends TestCase {
 				continue;
 			}
 
+			if ($collection['id'] === 'studentOwnSchool') {
+				// Her own profile: the row's own id is her learnerRef claim.
+				$this->assertSame(['id', 'learnerRef', false], [$collection['scopeField'], $collection['scopeClaim'], isset($collection['via'])]);
+				continue;
+			}
+
 			// Every other collection, Submission included, is scoped by the
 			// scalar learnerRef (assignment-portal-wiring).
 			$this->assertSame('learnerRef', $collection['scopeField']);
