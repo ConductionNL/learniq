@@ -227,20 +227,20 @@ class GuardianSitePagesTest extends TestCase {
 		$action  = self::actions(audience: 'parent')['createExcuseRequest'];
 		$configs = $action['fieldConfigs'];
 
-		self::assertSame('When?', $configs['dateFrom']['label']);
-		self::assertSame('dateChoices', $configs['dateFrom']['widget']);
-		self::assertSame('dateTo', $configs['dateFrom']['rangeEnd']);
-		self::assertSame(['field' => 'reasonKind', 'values' => ['illness']], $configs['dateFrom']['openEndWhen']);
+		self::assertSame(expected: 'When?', actual: $configs['dateFrom']['label']);
+		self::assertSame(expected: 'dateChoices', actual: $configs['dateFrom']['widget']);
+		self::assertSame(expected: 'dateTo', actual: $configs['dateFrom']['rangeEnd']);
+		self::assertSame(expected: ['field' => 'reasonKind', 'values' => ['illness']], actual: $configs['dateFrom']['openEndWhen']);
 		// Both ends and the kind the open end reads are sent; the reason field stays.
 		foreach (['dateFrom', 'dateTo', 'reasonKind', 'reason'] as $field) {
-			self::assertContains($field, $action['fields'], $field);
+			self::assertContains(needle: $field, haystack: $action['fields'], message: $field);
 		}
 
 		// The open end is a real absence kind, and the register lets an illness go without a last day.
-		$register = json_decode((string)file_get_contents(__DIR__ . '/../../../lib/Settings/learniq_register.json'), true);
+		$register = json_decode(json: (string) file_get_contents(filename: __DIR__.'/../../../lib/Settings/learniq_register.json'), associative: true);
 		$kinds    = $register['components']['schemas']['ExcuseRequest']['properties']['reasonKind']['enum'];
-		self::assertContains('illness', $kinds);
-		self::assertFalse($configs['dateTo']['required']);
+		self::assertContains(needle: 'illness', haystack: $kinds);
+		self::assertFalse(condition: $configs['dateTo']['required']);
 	}//end testTheGuardianSaysWhenInOneQuestion()
 
 	/**
