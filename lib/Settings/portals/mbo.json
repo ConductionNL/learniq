@@ -254,6 +254,7 @@
             "props": {
               "heading": "Direct regelen",
               "columns": 4,
+              "iconStyle": "plain",
               "overlap": true,
               "items": [
                 {
