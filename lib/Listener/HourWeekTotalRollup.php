@@ -105,7 +105,9 @@ class HourWeekTotalRollup implements IEventListener {
 		}
 
 		try {
-			$this->writeTotals(placementId: $placementId, totals: $this->sumsFor(placementId: $placementId));
+			$rows   = $this->rowsOf(objects: $this->weeksOf(placementId: $placementId));
+			$totals = self::sumsOf(rows: $rows) + ['hourDayDates' => self::dayDatesOf(rows: $rows)];
+			$this->writeTotals(placementId: $placementId, totals: $totals);
 		} catch (Throwable $exception) {
 			// A total that could not be recomputed is stale, never wrong by
 			// invention: the stored value stays and the failure is reported.
@@ -185,20 +187,77 @@ class HourWeekTotalRollup implements IEventListener {
 	 * @spec openspec/specs/bpv/spec.md#requirement-the-hours-bar-shows-approved-waiting-and-returned-hours
 	 */
 	public function sumsFor(string $placementId): array {
+		return self::sumsOf(rows: $this->rowsOf(objects: $this->weeksOf(placementId: $placementId)));
+	}//end sumsFor()
+
+	/**
+	 * The approved, waiting and returned hours of the given weeks.
+	 *
+	 * @param array<int, array<string, mixed>> $rows The weeks.
+	 *
+	 * @return array{hoursApprovedTotal: float, hoursWaitingTotal: float, hoursReturnedTotal: float}
+	 *
+	 * @spec openspec/specs/bpv/spec.md#requirement-the-hours-bar-shows-approved-waiting-and-returned-hours
+	 */
+	private static function sumsOf(array $rows): array {
 		$totals = ['hoursApprovedTotal' => 0.0, 'hoursWaitingTotal' => 0.0, 'hoursReturnedTotal' => 0.0];
-		foreach ($this->weeksOf(placementId: $placementId) as $object) {
+		foreach ($rows as $row) {
+			$totals = self::withWeek(totals: $totals, row: $row);
+		}
+
+		return $totals;
+	}//end sumsOf()
+
+	/**
+	 * Every date the student wrote a day line for, over all weeks of the
+	 * placement, once each and in date order. The overview reads it to say
+	 * whether today's hours are written (bpv-hours-per-day T4).
+	 *
+	 * @param array<int, array<string, mixed>> $rows The weeks.
+	 *
+	 * @return array<int, string>
+	 *
+	 * @spec openspec/changes/bpv-hours-per-day/specs/portal-contribution/spec.md#requirement-a-student-writes-hours-per-day-and-keeps-a-draft
+	 */
+	public static function dayDatesOf(array $rows): array {
+		$dates = [];
+		foreach ($rows as $row) {
+			foreach ((array)($row['days'] ?? []) as $day) {
+				$date = (is_array($day) === true ? ($day['date'] ?? null) : null);
+				if (is_string($date) === true && preg_match('/^\d{4}-\d{2}-\d{2}$/', $date) === 1) {
+					$dates[$date] = true;
+				}
+			}
+		}
+
+		$dates = array_keys($dates);
+		sort($dates);
+		return $dates;
+	}//end dayDatesOf()
+
+	/**
+	 * The rows of what a read answered: an entity as its serialised row, an
+	 * array as it is, anything else left out.
+	 *
+	 * @param array<int, mixed> $objects What the read answered.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private function rowsOf(array $objects): array {
+		$rows = [];
+		foreach ($objects as $object) {
 			$row = $object;
 			if (is_object($object) === true && method_exists($object, 'jsonSerialize') === true) {
 				$row = (array)$object->jsonSerialize();
 			}
 
 			if (is_array($row) === true) {
-				$totals = self::withWeek(totals: $totals, row: $row);
+				$rows[] = $row;
 			}
 		}
 
-		return $totals;
-	}//end sumsFor()
+		return $rows;
+	}//end rowsOf()
 
 	/**
 	 * Every week of one placement, read without RBAC or tenancy, at most 500.
@@ -266,8 +325,8 @@ class HourWeekTotalRollup implements IEventListener {
 	/**
 	 * Write the totals on the placement, only when one of them moved.
 	 *
-	 * @param string                                                                              $placementId The placement.
-	 * @param array{hoursApprovedTotal: float, hoursWaitingTotal: float, hoursReturnedTotal: float} $totals      The sums of its weeks.
+	 * @param string                                                                                                           $placementId The placement.
+	 * @param array{hoursApprovedTotal: float, hoursWaitingTotal: float, hoursReturnedTotal: float, hourDayDates: array<int, string>} $totals      The sums of its weeks and the dates of its day lines.
 	 *
 	 * @return void
 	 *
@@ -296,6 +355,12 @@ class HourWeekTotalRollup implements IEventListener {
 
 			$moved = false;
 			foreach ($totals as $field => $value) {
+				if (is_array($value) === true) {
+					// A list moved when it differs; none stored is an empty list.
+					$moved = ($moved === true || array_values((array)($row[$field] ?? [])) !== $value);
+					continue;
+				}
+
 				if ((float)($row[$field] ?? -1) !== $value) {
 					$moved = true;
 				}

@@ -2159,11 +2159,16 @@ def stamp_hour_totals(b: Builder) -> None:
     """Every placement's waiting and returned hours, as HourWeekTotalRollup keeps them on a live save
     (bpv-hours-match-the-board): waiting is the hours submitted on a week still `submitted`, returned the
     hours submitted on a `rejected` week less what was approved. Runs last and draws no random number, so
-    it only adds two values to each placement."""
+    it only adds these values to each placement."""
     for placement in b.buckets["bpv-placement"]:
         weeks = [w for w in b.buckets["bpv-hour-week"] if w["bpvPlacementId"] == placement["uuid"]]
         placement["hoursWaitingTotal"] = waiting_hours(weeks)
         placement["hoursReturnedTotal"] = returned_hours(weeks)
+        # The dates of its day lines, once each and in order, as the rollup writes
+        # them (bpv-hours-per-day T4); only on a placement whose weeks hold days.
+        dates = sorted({line["date"] for w in weeks for line in w.get("days", [])})
+        if dates:
+            placement["hourDayDates"] = dates
 
 
 def waiting_hours(weeks: list[dict]) -> int:
@@ -2509,6 +2514,8 @@ class StoryAutumn:
         # his workdays, where he works and the qualification with its crebo.
         self.placements[MILAN].update({
             "workdaysLabel": "Maandag tot en met woensdag, 08.00 tot 16.30 uur",
+            # The same days as ISO weekdays, for today's hours on his overview (bpv-hours-per-day T4).
+            "workdays": [1, 2, 3],
             "workplaceAddress": "[adres leerbedrijf], Zuiddrecht",
             "qualificationName": "Mechatronica niveau 4",
             "crebo": "25743",

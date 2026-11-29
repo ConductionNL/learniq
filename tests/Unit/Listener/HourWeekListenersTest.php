@@ -412,6 +412,28 @@ class HourWeekListenersTest extends TestCase {
 	}//end testWaitingAndReturnedHoursAreKeptBesideTheApprovedOnes()
 
 	/**
+	 * The placement lists every date its weeks hold a day line for, once
+	 * and in date order; another placement's days never join (bpv-hours-per-day T4).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/bpv-hours-per-day/specs/portal-contribution/spec.md#requirement-a-student-writes-hours-per-day-and-keeps-a-draft
+	 */
+	public function testThePlacementListsTheDaysWithHours(): void {
+		$this->store->rows['bpv-hour-week'] = [
+			['id' => 'w41', 'bpvPlacementId' => self::PLACEMENT, 'isoWeek' => '2026-W41', 'hoursSubmitted' => 8, 'lifecycle' => 'draft', 'days' => [['date' => '2026-10-05']]],
+			['id' => 'w40', 'bpvPlacementId' => self::PLACEMENT, 'isoWeek' => '2026-W40', 'hoursSubmitted' => 24, 'lifecycle' => 'rejected', 'days' => [['date' => '2026-09-30'], ['date' => '2026-09-28'], ['date' => 'tuesday'], 'x']],
+			['id' => 'w39', 'bpvPlacementId' => self::PLACEMENT, 'isoWeek' => '2026-W39', 'hoursSubmitted' => 24, 'hoursApproved' => 24, 'lifecycle' => 'approved'],
+			['id' => 'o41', 'bpvPlacementId' => self::BARE_PLACEMENT, 'isoWeek' => '2026-W41', 'hoursSubmitted' => 8, 'lifecycle' => 'draft', 'days' => [['date' => '2026-10-06']]],
+		];
+
+		$week = OrEntityFactory::make($this->store->rows['bpv-hour-week'][0], 'bpv-hour-week');
+		$this->rollup()->handle(new ObjectUpdatedEvent($week, $week));
+
+		self::assertSame(['2026-09-28', '2026-09-30', '2026-10-05'], $this->placement(id: self::PLACEMENT)['hourDayDates']);
+	}//end testThePlacementListsTheDaysWithHours()
+
+	/**
 	 * A placement that agreed no total still gets its sum: the card then shows
 	 * the hours and no bar, which is what the change decided.
 	 *
