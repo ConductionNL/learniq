@@ -1296,3 +1296,65 @@ Every course and programme item of the public index MUST carry a `slug` made fro
 - WHEN portaliq asks `esdoornveen` for the detail of the academy's F-gassen course
 - THEN the answer is null
 - @e2e exclude covered by PortalPublicIndexTest::testOnlyWhatTheIndexListsHasAPage
+
+### Requirement: A course day that has passed is no longer coming
+
+A company booking, and each participant's course day on it, MUST stop being coming the day after its last course day, within an hour. A participant's next course day MUST be the first coming one from today. A booking MUST stay coming on each of its course days.
+
+#### Scenario: Tom on the Friday after his exam day
+- **GIVEN** Tom's F-gassen day was Thursday 8 October and his next course starts on 3 November
+- **WHEN** he opens Mijn academie on Friday 9 October
+- **THEN** "Uw volgende cursusdag" is 3 November and the F-gassen day is not listed as coming
+- @e2e exclude covered by PHPUnit `PastCourseDaysJobTest::testYesterdaysCourseDayIsNoLongerComing`
+
+#### Scenario: The second day of a two-day course
+- **GIVEN** a course on Tuesday 20 and Wednesday 21 October
+- **WHEN** it is Wednesday 21 October
+- **THEN** the booking is still coming
+- @e2e exclude covered by PHPUnit `EmployerBookingFactsTest::testABookingStopsBeingComingAfterItsLastDay`
+
+### Requirement: Every field a portal reader sees reads in words
+
+Every field a portal collection projects, other than references the portal leaves out of a cell, MUST carry a label from learniq's catalogue. Every field with a fixed set of values MUST carry words for each value, also from the catalogue. A label or value labels a declaration sets itself MUST be kept.
+
+#### Scenario: Fatima reads Sami's absence reports
+- **GIVEN** Sami's report of kind `illness` in state `submitted`
+- **WHEN** Fatima opens Afwezigheid in Dutch
+- **THEN** the report reads "Ziekte" and "Ingediend", never `illness` or `submitted`
+- @e2e exclude covered by PHPUnit `PortalFieldWordsTest::testEveryReadFieldHasALabelAndEveryValueWords`
+
+#### Scenario: A late arrival
+- **GIVEN** Vera came in 10 minutes late
+- **WHEN** her attendance is listed
+- **THEN** the row reads 10 minutes late, not 335 minutes present
+- @e2e exclude covered by PHPUnit `PortalFieldWordsTest::testAttendanceReadsMinutesLate`
+
+### Requirement: The guardian reads one task per child with the child's name
+
+The guardian's overview MUST list one task per child of hers per round that child may still book a time in, read through the same child join as every parent read. The title MUST name the child: "Kies een tijd voor het oudergesprek van Sami". The task's button MUST open a page with the invitation and both booking forms.
+
+#### Scenario: Fatima's overview
+- **GIVEN** Fatima is the guardian of Vera, who has a time, and Sami, who has none
+- **WHEN** she opens her overview
+- **THEN** "Wat u nog moet doen" reads "Kies een tijd voor het oudergesprek van Sami", once, and nothing for Vera
+- @e2e exclude covered by PHPUnit `GuardianTasksAndSelfAssessmentTest::testTheGuardianTaskIsOnePerChildAndNamesTheChild`
+
+### Requirement: The student fills in her own estimate per work process
+
+A student MUST be able to fill in her own estimate (`selfAssessment`) on her own work process rows, and nothing else: not the hours, not another student's row, not the trainer's judgement.
+
+#### Scenario: Nu invullen
+- **GIVEN** Milan's work process B1-K2-W1 has no estimate yet
+- **WHEN** he chooses "Nu invullen" and picks "Voldoende"
+- **THEN** only `selfAssessment` of his own row is written
+- @e2e exclude covered by PHPUnit `GuardianTasksAndSelfAssessmentTest::testSheFillsInOnlyHerOwnEstimate`
+
+### Requirement: The next-step card opens her self-assessment
+
+The "Volgende stap" card on the student's placement page MUST carry a button "Zelfbeoordeling afmaken" that opens her self-assessment of that placement: her work processes with the hours and her estimate, each with "Nu invullen".
+
+#### Scenario: Milan finishes his self-assessment
+- **GIVEN** Milan's placement page shows "Volgende stap"
+- **WHEN** he chooses "Zelfbeoordeling afmaken"
+- **THEN** his work processes of that placement open, with the hours and his estimate
+- @e2e exclude covered by PHPUnit `GuardianTasksAndSelfAssessmentTest::testTheNextStepOpensHerSelfAssessment`

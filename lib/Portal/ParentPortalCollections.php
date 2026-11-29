@@ -421,7 +421,7 @@ class ParentPortalCollections {
 	 *
 	 * @return array<string, mixed> The collection.
 	 *
-	 * @spec openspec/changes/guardian-tasks-per-child-and-self-assessment/specs/portal-contribution/spec.md#requirement-the-guardian-reads-one-task-per-child-with-the-childs-name
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-guardian-reads-one-task-per-child-with-the-childs-name
 	 */
 	private function invitationsCollection(array $childJoin): array {
 		return [

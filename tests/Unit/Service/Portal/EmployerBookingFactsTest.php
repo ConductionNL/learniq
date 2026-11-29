@@ -101,7 +101,7 @@ class EmployerBookingFactsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/past-course-days-drop-off/specs/portal-contribution/spec.md#requirement-a-course-day-that-has-passed-is-no-longer-coming
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-course-day-that-has-passed-is-no-longer-coming
 	 */
 	public function testABookingStopsBeingComingAfterItsLastDay(): void {
 		$zone = new \DateTimeZone('Europe/Amsterdam');
