@@ -10,10 +10,11 @@ The parent, student and employer audiences MUST each declare a documents provide
 - **THEN** she reads a group "Groep 7" with Vera's two reports and a group "Groep 4" with Sami's, each "PDF, 2 pagina's"
 - @e2e tests/e2e/portal-design/wilgenboom.spec.ts
 
-#### Scenario: Milan's agreement waits on the company
-- **GIVEN** Milan's POK is signed by Milan and the school, not yet by Bakker Techniek BV
+#### Scenario: Milan's agreement is signed by all three
+- **GIVEN** Milan's POK with Bakker Techniek BV is signed by Milan, the school and the company, as the mbo set seeds it (his placement is active and his hours are logged)
 - **WHEN** Milan opens Documenten
-- **THEN** the POK reads "Wacht op leerbedrijf"
+- **THEN** the POK reads "Ondertekend door alle drie" under "Overeenkomsten"
+- **AND** a POK that still waits on the company's signature reads "Wacht op leerbedrijf", as the board shows it (decision 29 Nov 2026, b-learniq 05:59:51Z option (a): the scenario follows the seeded set; Milan is not reseeded)
 - @e2e tests/e2e/portal-design/esdoornveen.spec.ts
 
 ### Requirement: A pupil asks for a proof of enrolment
