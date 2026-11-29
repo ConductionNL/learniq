@@ -285,7 +285,7 @@ class PortalHourWeekApproval implements PortalHourWeekApprovalInterface {
 				'approvedBy' => $trainerRef,
 				'approvedByName' => $name,
 				// The "from" line of her message (portaliq a-message-names-its-record-and-links-its-action, board esdoornveen/Berichten).
-				'senderLine' => HourReturnSubject::sender(name: $name, company: (string)($trainer['trainingCompanyName'] ?? '')),
+				'senderLine' => (new HourReturnSubject())->sender(name: $name, company: (string)($trainer['trainingCompanyName'] ?? '')),
 				'approvedAt' => date('Y-m-d\TH:i:sP'),
 				'assuranceLevel' => $assurance,
 				'note' => $this->text(value: ($body['note'] ?? ($week['note'] ?? null))),

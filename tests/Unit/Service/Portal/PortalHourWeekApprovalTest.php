@@ -180,10 +180,10 @@ class PortalHourWeekApprovalTest extends TestCase {
 	public function testTheSenderLineLeavesOutWhatIsMissing(): void {
 		self::assertSame(
 			expected: 'Petra Bakker, Praktijkopleider, Bakker Techniek BV',
-			actual: HourReturnSubject::sender(name: 'Petra Bakker', company: 'Bakker Techniek BV')
+			actual: (new HourReturnSubject())->sender(name: 'Petra Bakker', company: 'Bakker Techniek BV')
 		);
-		self::assertSame(expected: 'Petra Bakker, Praktijkopleider', actual: HourReturnSubject::sender(name: ' Petra Bakker ', company: ''));
-		self::assertSame(expected: 'Praktijkopleider, Bakker Techniek BV', actual: HourReturnSubject::sender(name: '', company: 'Bakker Techniek BV'));
+		self::assertSame(expected: 'Petra Bakker, Praktijkopleider', actual: (new HourReturnSubject())->sender(name: ' Petra Bakker ', company: ''));
+		self::assertSame(expected: 'Praktijkopleider, Bakker Techniek BV', actual: (new HourReturnSubject())->sender(name: '', company: 'Bakker Techniek BV'));
 	}//end testTheSenderLineLeavesOutWhatIsMissing()
 
 	/**

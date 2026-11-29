@@ -90,7 +90,7 @@ final class HourReturnSubject {
 	 *
 	 * @spec openspec/specs/bpv/spec.md#requirement-a-returned-week-names-the-day-and-the-question
 	 */
-	public static function sender(string $name, string $company): string {
+	public function sender(string $name, string $company): string {
 		$parts = [trim($name), 'Praktijkopleider', trim($company)];
 
 		return implode(', ', array_values(array_filter($parts, static fn (string $part): bool => $part !== '')));
