@@ -18,7 +18,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/guardian-tasks-per-child-and-self-assessment/specs/parent-conferences/spec.md#requirement-the-guardian-gets-one-task-per-child-per-open-conference-round
+ * @spec openspec/specs/parent-conferences/spec.md#requirement-the-guardian-gets-one-task-per-child-per-open-conference-round
  */
 
 declare(strict_types=1);
@@ -39,7 +39,7 @@ use Throwable;
  * changed, so a second run saves nothing. Runs without a session, so every
  * read and write passes `_rbac: false` and `_multitenancy: false`.
  *
- * @spec openspec/changes/guardian-tasks-per-child-and-self-assessment/specs/parent-conferences/spec.md#requirement-the-guardian-gets-one-task-per-child-per-open-conference-round
+ * @spec openspec/specs/parent-conferences/spec.md#requirement-the-guardian-gets-one-task-per-child-per-open-conference-round
  */
 class BackfillConferenceInvitations implements IRepairStep {
 
@@ -68,7 +68,7 @@ class BackfillConferenceInvitations implements IRepairStep {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/guardian-tasks-per-child-and-self-assessment/specs/parent-conferences/spec.md#requirement-the-guardian-gets-one-task-per-child-per-open-conference-round
+	 * @spec openspec/specs/parent-conferences/spec.md#requirement-the-guardian-gets-one-task-per-child-per-open-conference-round
 	 */
 	public function getName(): string {
 		return 'Write one conference invitation per invited child for the rounds open for booking';
@@ -81,7 +81,7 @@ class BackfillConferenceInvitations implements IRepairStep {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/guardian-tasks-per-child-and-self-assessment/specs/parent-conferences/spec.md#requirement-the-guardian-gets-one-task-per-child-per-open-conference-round
+	 * @spec openspec/specs/parent-conferences/spec.md#requirement-the-guardian-gets-one-task-per-child-per-open-conference-round
 	 */
 	public function run(IOutput $output): void {
 		$rounds = 0;

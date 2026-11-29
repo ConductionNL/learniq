@@ -23,7 +23,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/guardian-tasks-per-child-and-self-assessment/specs/portal-contribution/spec.md#requirement-the-student-fills-in-her-own-estimate-per-work-process
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-the-student-fills-in-her-own-estimate-per-work-process
  */
 
 declare(strict_types=1);
@@ -33,7 +33,7 @@ namespace OCA\Learniq\Portal;
 /**
  * The student's "Nu invullen" and her self-assessment page.
  *
- * @spec openspec/changes/guardian-tasks-per-child-and-self-assessment/specs/portal-contribution/spec.md#requirement-the-student-fills-in-her-own-estimate-per-work-process
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-the-student-fills-in-her-own-estimate-per-work-process
  */
 class StudentSelfAssessment {
 
@@ -79,7 +79,7 @@ class StudentSelfAssessment {
 	 *
 	 * @return array<string, mixed> The update action.
 	 *
-	 * @spec openspec/changes/guardian-tasks-per-child-and-self-assessment/specs/portal-contribution/spec.md#requirement-the-student-fills-in-her-own-estimate-per-work-process
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-student-fills-in-her-own-estimate-per-work-process
 	 */
 	public function action(): array {
 		return [
@@ -118,7 +118,7 @@ class StudentSelfAssessment {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/guardian-tasks-per-child-and-self-assessment/specs/portal-contribution/spec.md#requirement-the-next-step-card-opens-her-self-assessment
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-next-step-card-opens-her-self-assessment
 	 */
 	public function page(): array {
 		return [
