@@ -10349,10 +10349,14 @@
       "origin": "change",
       "built": {
         "state": "built",
-        "evidence": "lib/Settings/learniq_register.json Session.properties.onlineMeetingUrl (learniq#1597); only the live check, Playwright and archive tasks are open",
+        "evidence": "lib/Settings/learniq_register.json Session.properties.onlineMeetingUrl (learniq#1597), the Join action in src/views/MyTimetable.vue; with planninq as the source PlanninqTimetableSource carries planninq's onlineMeetingUrl (contract v2), e2e online-lesson-link.spec.ts and planninq-lessons.spec.ts passed live",
         "owner": "ConductionNL/learniq",
         "change": "timetabling-online-lesson-link",
-        "requirement": "openspec/changes/timetabling-online-lesson-link/specs/timetable-online-lesson-link :: Online meeting link on a lesson"
+        "requirement": [
+          "openspec/specs/timetable-online-lesson-link :: Online meeting link on a lesson"
+        ],
+        "spec": "openspec/specs/timetable-online-lesson-link",
+        "readOn": "2026-11-29"
       },
       "provider": "self",
       "providerHow": "read: the logic is in this repository, at the path in built.evidence",
@@ -10364,7 +10368,7 @@
       "totara": "unknown",
       "chamilo": "unknown",
       "ispring-learn": "unknown",
-      "note": "Row added 12 Nov 2026 (decision 395): open change timetabling-online-lesson-link built a capability no row had.",
+      "note": "Row added 12 Nov 2026 (decision 395): open change timetabling-online-lesson-link built a capability no row had. Archived 29 Nov 2026 after the live check with planninq on contract v2 (planninq-lessons.spec.ts).",
       "screen": {
         "canvas": "design-system",
         "board": "LqLes"
@@ -10377,10 +10381,15 @@
       "origin": "change",
       "built": {
         "state": "built",
-        "evidence": "TimetableSource::sessionsForCourses in lib/Timetabling, the clash warning in src/views/SubjectChoicePicker.vue",
+        "evidence": "TimetableSource::sessionsForCourses in lib/Timetabling (PlanninqTimetableSource asks planninq by courseId on contract v2), the clash warning in src/views/SubjectChoicePicker.vue; e2e elective-overlap-picker.spec.ts and planninq-lessons.spec.ts passed live",
         "owner": "ConductionNL/learniq",
         "change": "timetabling-student-choice-placement",
-        "requirement": "openspec/changes/timetabling-student-choice-placement/specs/timetable-student-choice :: Elective sessions in the personal timetable"
+        "requirement": [
+          "openspec/specs/timetable-student-choice :: Elective sessions in the personal timetable",
+          "openspec/specs/timetable-student-choice :: Clash warning when choosing"
+        ],
+        "spec": "openspec/specs/timetable-student-choice",
+        "readOn": "2026-11-29"
       },
       "provider": "self",
       "providerHow": "read: the logic is in this repository, at the path in built.evidence",
@@ -10392,7 +10401,7 @@
       "totara": "unknown",
       "chamilo": "unknown",
       "ispring-learn": "unknown",
-      "note": "Row added 12 Nov 2026 (decision 395): open change timetabling-student-choice-placement built a capability no row had.",
+      "note": "Row added 12 Nov 2026 (decision 395): open change timetabling-student-choice-placement built a capability no row had. Archived 29 Nov 2026 after the live check with planninq on contract v2 (planninq-lessons.spec.ts).",
       "screen": {
         "canvas": "design-system",
         "board": "LqLlVakkenKiezen"

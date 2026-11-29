@@ -14,8 +14,8 @@
  * schema, as planninq's own import does, and removed afterwards.
  *
  * Covers:
- *   @e2e openspec/changes/timetabling-online-lesson-link/specs/timetable-online-lesson-link/spec.md#scenario-a-learner-joins-from-the-timetable
- *   @e2e openspec/changes/timetabling-student-choice-placement/specs/timetable-student-choice/spec.md#scenario-two-electives-overlap
+ *   @e2e openspec/specs/timetable-online-lesson-link/spec.md#scenario-a-learner-joins-from-the-timetable
+ *   @e2e openspec/specs/timetable-student-choice/spec.md#scenario-two-electives-overlap
  */
 import type { APIRequestContext, Page } from '@playwright/test'
 import type { TempUser } from './live-fixtures.ts'
@@ -148,7 +148,7 @@ test.describe('lessons from planninq', () => {
 		await fx.teardown()
 	})
 
-	// @e2e openspec/changes/timetabling-online-lesson-link/specs/timetable-online-lesson-link/spec.md#scenario-a-learner-joins-from-the-timetable
+	// @e2e openspec/specs/timetable-online-lesson-link/spec.md#scenario-a-learner-joins-from-the-timetable
 	test('Join on a planninq lesson opens the meeting', async ({ browser }) => {
 		const page = await signInAs(browser, learner)
 		await page.context().route('https://meet.example.org/**', (route) => route.fulfill({ status: 200, contentType: 'text/html', body: '<title>Meeting</title>' }))
@@ -164,7 +164,7 @@ test.describe('lessons from planninq', () => {
 		await page.context().close()
 	})
 
-	// @e2e openspec/changes/timetabling-student-choice-placement/specs/timetable-student-choice/spec.md#scenario-two-electives-overlap
+	// @e2e openspec/specs/timetable-student-choice/spec.md#scenario-two-electives-overlap
 	test('two overlapping planninq electives are warned about in the picker', async ({ browser }) => {
 		test.setTimeout(120_000)
 		const page = await signInAs(browser, learner)

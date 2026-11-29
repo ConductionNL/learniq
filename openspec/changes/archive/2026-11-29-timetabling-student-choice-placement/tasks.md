@@ -17,5 +17,5 @@
 ## 3. Close out
 
 - [x] 3.1 Add strings to every shipped locale (en, nl). Verify: `npm run check:l10n`, `check:l10n-js`.
-- [ ] 3.2 Archive the change; list row `tt-student-choice` for the coordinator. Verify: parity_verify --strict on learniq.
+- [x] 3.2 Archive the change; list row `tt-student-choice` for the coordinator. Verify: parity_verify --strict on learniq.
 

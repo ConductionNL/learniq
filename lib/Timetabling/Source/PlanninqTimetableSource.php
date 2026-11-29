@@ -185,7 +185,7 @@ class PlanninqTimetableSource implements TimetableSource {
 	 *
 	 * @throws RuntimeException When planninq is absent, silent or refuses.
 	 *
-	 * @spec openspec/changes/timetabling-student-choice-placement/specs/timetable-student-choice/spec.md#requirement-elective-sessions-in-the-personal-timetable
+	 * @spec openspec/specs/timetable-student-choice/spec.md#requirement-elective-sessions-in-the-personal-timetable
 	 */
 	public function sessionsForCourses(array $courseIds, ?string $from, ?string $to): array {
 		if ($this->contractVersion() < self::COURSE_QUERY_CONTRACT) {
@@ -242,7 +242,7 @@ class PlanninqTimetableSource implements TimetableSource {
 	 *
 	 * @return int The version.
 	 *
-	 * @spec openspec/changes/timetabling-student-choice-placement/specs/timetable-student-choice/spec.md#requirement-elective-sessions-in-the-personal-timetable
+	 * @spec openspec/specs/timetable-student-choice/spec.md#requirement-elective-sessions-in-the-personal-timetable
 	 */
 	private function contractVersion(): int {
 		$constant = $this->eventClass . '::CONTRACT_VERSION';
@@ -371,7 +371,7 @@ class PlanninqTimetableSource implements TimetableSource {
 	 *
 	 * @return string|null The link.
 	 *
-	 * @spec openspec/changes/timetabling-online-lesson-link/specs/timetable-online-lesson-link/spec.md#requirement-online-meeting-link-on-a-lesson
+	 * @spec openspec/specs/timetable-online-lesson-link/spec.md#requirement-online-meeting-link-on-a-lesson
 	 */
 	private function linkOf(array $lesson): ?string {
 		$link = ($lesson['onlineMeetingUrl'] ?? null);

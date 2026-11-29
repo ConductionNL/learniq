@@ -370,7 +370,7 @@ export default {
 		 * The chosen electives with their weekly slots.
 		 *
 		 * @return {Array<{id: string, label: string, slots: Array<object>}>}
-		 * @spec openspec/changes/timetabling-student-choice-placement/specs/timetable-student-choice/spec.md#requirement-clash-warning-when-choosing
+		 * @spec openspec/specs/timetable-student-choice/spec.md#requirement-clash-warning-when-choosing
 		 */
 		chosenElectives() {
 			return this.selectedCourseIds.map((id) => {
@@ -387,7 +387,7 @@ export default {
 		 * One warning per pair of chosen electives, or elective and core lesson, that meet at the same time.
 		 *
 		 * @return {Array<string>}
-		 * @spec openspec/changes/timetabling-student-choice-placement/specs/timetable-student-choice/spec.md#requirement-clash-warning-when-choosing
+		 * @spec openspec/specs/timetable-student-choice/spec.md#requirement-clash-warning-when-choosing
 		 */
 		clashMessages() {
 			return clashes(this.chosenElectives, this.coreSlots).map((c) =>
@@ -435,7 +435,7 @@ export default {
 		 *
 		 * @param {object} slot The slot.
 		 * @return {string}
-		 * @spec openspec/changes/timetabling-student-choice-placement/specs/timetable-student-choice/spec.md#requirement-clash-warning-when-choosing
+		 * @spec openspec/specs/timetable-student-choice/spec.md#requirement-clash-warning-when-choosing
 		 */
 		slotText(slot) {
 			return slotLabel(slot, getLanguage())
@@ -447,7 +447,7 @@ export default {
 		 * child's timetable here, so then only electives are compared).
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/timetabling-student-choice-placement/specs/timetable-student-choice/spec.md#requirement-clash-warning-when-choosing
+		 * @spec openspec/specs/timetable-student-choice/spec.md#requirement-clash-warning-when-choosing
 		 */
 		async loadSlots() {
 			this.slotsError = ''
