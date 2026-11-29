@@ -38,6 +38,7 @@ declare(strict_types=1);
 namespace OCA\Learniq\Controller;
 
 use OCA\Learniq\Kernel\AppIdentity;
+use OCA\Learniq\Kernel\Contracts\HourDayPhotoInterface;
 use OCA\Learniq\Kernel\Contracts\PortalAssertionVerifierInterface;
 use OCA\Learniq\Kernel\Contracts\PortalHourDayWriteInterface;
 use OCA\Learniq\Kernel\Contracts\PortalLearnerResolverInterface;
@@ -70,6 +71,11 @@ class PortalHourDayController extends Controller {
 	private const THROTTLE_ACTION = 'learniq_portal_assertion';
 
 	/**
+	 * The file field the day's photo arrives under (portaliq `files.field`).
+	 */
+	public const PHOTO_FIELD = 'photo';
+
+	/**
 	 * The fields the form may send, as the action whitelists them.
 	 *
 	 * @var array<int, string>
@@ -94,6 +100,7 @@ class PortalHourDayController extends Controller {
 	 * @param PortalHourDayWriteInterface      $days     Checks and stores the day.
 	 * @param PortalMessagesInterface          $messages Student-facing refusal messages.
 	 * @param LoggerInterface                  $logger   PSR logger.
+	 * @param HourDayPhotoInterface            $photos   Checks and keeps the day's photo.
 	 *
 	 * @return void
 	 */
@@ -104,6 +111,7 @@ class PortalHourDayController extends Controller {
 		private readonly PortalHourDayWriteInterface $days,
 		private readonly PortalMessagesInterface $messages,
 		private readonly LoggerInterface $logger,
+		private readonly HourDayPhotoInterface $photos,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
@@ -122,15 +130,46 @@ class PortalHourDayController extends Controller {
 	public function write(): JSONResponse {
 		$failure = new PortalForwardFailure(logger: $this->logger, message: '[PortalHourDayController] A day of hours could not be written: {msg}');
 		$forward = new PortalLearnerForward(gate: new PortalForwardGate(verifier: $this->verifier, request: $this->request), learners: $this->learners);
-		$step = fn (PortalLearner $learner): PortalOutcome => $this->days->write(learnerRef: $learner->profileRef, body: $this->body());
+		$step = fn (PortalLearner $learner): PortalOutcome => $this->writeDay(learnerRef: $learner->profileRef);
 
 		return $forward->respond(step: new PortalLearnerStep(run: $step, messages: $this->messages->message(...)), failure: $failure);
 	}//end write()
 
 	/**
-	 * The whitelisted fields the form sent.
+	 * Write the day, with the photo the form carries (bpv-hours-per-day T4):
+	 * a photo that does not fit is refused before the day is written; a kept
+	 * photo is named on the day line.
+	 *
+	 * @param string $learnerRef The student's learner profile.
+	 *
+	 * @return PortalOutcome
+	 *
+	 * @spec openspec/changes/bpv-hours-per-day/specs/portal-contribution/spec.md#requirement-a-student-adds-a-photo-to-a-day
+	 */
+	private function writeDay(string $learnerRef): PortalOutcome {
+		$photo   = $this->photos->photoOf(uploaded: $this->request->getUploadedFile(self::PHOTO_FIELD));
+		$refusal = $this->photos->refusal(photo: $photo);
+		if ($refusal !== null) {
+			return $refusal;
+		}
+
+		$body = $this->body();
+
+		return $this->photos->keep(
+			written: $this->days->write(learnerRef: $learnerRef, body: $body),
+			photo: $photo,
+			date: (string)($body['date'] ?? '')
+		);
+	}//end writeDay()
+
+	/**
+	 * The whitelisted fields the form sent. A form that carries a photo
+	 * arrives multipart, where portaliq sends a list as its JSON; the work
+	 * process codes are read back as the list they were.
 	 *
 	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/changes/bpv-hours-per-day/specs/portal-contribution/spec.md#requirement-a-student-adds-a-photo-to-a-day
 	 */
 	private function body(): array {
 		$body = [];
@@ -138,6 +177,14 @@ class PortalHourDayController extends Controller {
 			$value = $this->request->getParam($field);
 			if ($value !== null) {
 				$body[$field] = $value;
+			}
+		}
+
+		$codes = ($body['werkprocesCodes'] ?? null);
+		if (is_string($codes) === true && str_starts_with(trim($codes), '[') === true) {
+			$decoded = json_decode($codes, true);
+			if (is_array($decoded) === true) {
+				$body['werkprocesCodes'] = $decoded;
 			}
 		}
 

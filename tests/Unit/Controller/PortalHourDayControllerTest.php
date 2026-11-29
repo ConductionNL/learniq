@@ -25,11 +25,14 @@ namespace OCA\Learniq\Tests\Unit\Controller;
 
 use OCA\Learniq\Controller\PortalHourDayController;
 use OCA\Learniq\Portal\PortalAssertionVerifier;
+use OCA\Learniq\Service\Portal\HourDayPhoto;
 use OCA\Learniq\Service\Portal\PortalHourDayWrite;
 use OCA\Learniq\Service\Portal\PortalLearner;
 use OCA\Learniq\Service\Portal\PortalLearnerResolver;
 use OCA\Learniq\Service\Portal\PortalMessages;
 use OCA\Learniq\Service\Portal\PortalOutcome;
+use OCA\OpenRegister\Service\FileService;
+use OCA\OpenRegister\Service\ObjectService;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\AppFramework\Http\Attribute\PublicPage;
@@ -63,8 +66,10 @@ class PortalHourDayControllerTest extends TestCase {
 	 *
 	 * @return PortalHourDayController
 	 */
-	private function controller(?array $claims, array $params, bool $pupilExists = true, ?PortalOutcome $outcome = null, bool $throws = false): PortalHourDayController {
+	private function controller(?array $claims, array $params, bool $pupilExists = true, ?PortalOutcome $outcome = null, bool $throws = false, ?HourDayPhoto $photos = null, mixed $upload = null): PortalHourDayController {
 		$request = $this->createMock(IRequest::class);
+		// The day's photo, as portaliq forwards it multipart (bpv-hours-per-day T4).
+		$request->method('getUploadedFile')->willReturnCallback(static fn (string $key): mixed => ($key === 'photo' ? $upload : null));
 		$request->method('getHeader')->willReturn('token');
 		$request->method('getParam')->willReturnCallback(static fn (string $key, $default = null) => $params[$key] ?? $default);
 
@@ -102,7 +107,8 @@ class PortalHourDayControllerTest extends TestCase {
 			learners: $learners,
 			days: $days,
 			messages: $messages,
-			logger: new NullLogger()
+			logger: new NullLogger(),
+			photos: ($photos ?? new HourDayPhoto(objectService: $this->createMock(ObjectService::class), fileService: $this->createMock(FileService::class), logger: new NullLogger()))
 		);
 	}//end controller()
 
@@ -198,4 +204,30 @@ class PortalHourDayControllerTest extends TestCase {
 		self::assertSame(502, $broken->getStatus());
 		self::assertSame(['error' => 'downstream_error'], $broken->getData());
 	}//end testTheDayIsDelegatedWithTheWhitelistedFields()
+	/**
+	 * A photo that is no image is refused before the day is written; a kept
+	 * photo is named in the answer; work process codes sent multipart as
+	 * their JSON arrive as the list they were (bpv-hours-per-day T4).
+	 *
+	 * @spec openspec/changes/bpv-hours-per-day/specs/portal-contribution/spec.md#requirement-a-student-adds-a-photo-to-a-day
+	 *
+	 * @return void
+	 */
+	public function testThePhotoIsCheckedBeforeTheDayAndTheCodesReadBackAsAList(): void {
+		$params = ['learnerRef' => 'lp-1', 'date' => '2026-10-05', 'werkprocesCodes' => '["B1-K1-W1","B1-K1-W2"]'];
+		$refused = $this->controller(
+			claims: $this->student(),
+			params: $params,
+			upload: ['name' => 'notes.pdf', 'type' => 'application/pdf', 'tmp_name' => __FILE__, 'size' => 10, 'error' => UPLOAD_ERR_OK]
+		)->write();
+
+		self::assertSame(expected: 422, actual: $refused->getStatus());
+		self::assertSame(expected: 'photo_refused', actual: $refused->getData()['error']);
+		self::assertSame(expected: [], actual: $this->calls, message: 'a refused photo writes no day');
+
+		$written = $this->controller(claims: $this->student(), params: $params)->write();
+		self::assertSame(expected: 200, actual: $written->getStatus());
+		self::assertArrayNotHasKey(key: 'photoKept', array: $written->getData());
+		self::assertSame(expected: ['B1-K1-W1', 'B1-K1-W2'], actual: $this->calls[0]['body']['werkprocesCodes']);
+	}//end testThePhotoIsCheckedBeforeTheDayAndTheCodesReadBackAsAList()
 }//end class
