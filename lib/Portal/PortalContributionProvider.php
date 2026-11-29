@@ -873,7 +873,7 @@ class PortalContributionProvider {
 	 * @return array<int, array<string, mixed>> Parent create-actions.
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-parent-audience-can-report-a-childs-absence-validated-against-the-callers-own-children-req-pcon-007
-	 * @spec openspec/changes/trainer-reads-whose-week-it-is/specs/portal-contribution/spec.md#requirement-a-guardian-says-when-in-one-question
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-guardian-says-when-in-one-question
 	 */
 	private function parentActions(array $childJoin): array {
 		return [

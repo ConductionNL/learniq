@@ -142,7 +142,7 @@ class ReadableCopies implements ReadableCopiesInterface {
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-new-a-share-names-its-candidate-and-portfolio
 	 * @spec openspec/changes/teacher-availability-reads-words/specs/parent-conferences/spec.md#requirement-the-teacher-availability-list-reads-words
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-guardian-menu-lists-each-child-with-its-group-and-teacher
-	 * @spec openspec/changes/trainer-reads-whose-week-it-is/specs/bpv/spec.md#requirement-the-trainer-reads-whose-week-it-is
+	 * @spec openspec/specs/bpv/spec.md#requirement-the-trainer-reads-whose-week-it-is
 	 */
 	public function derive(string $slug, array $row): array {
 		if ($slug === 'grade-entry') {
@@ -183,7 +183,7 @@ class ReadableCopies implements ReadableCopiesInterface {
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-certificate-names-its-holder-its-course-and-its-renewal
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-guardian-menu-lists-each-child-with-its-group-and-teacher
-	 * @spec openspec/changes/trainer-reads-whose-week-it-is/specs/bpv/spec.md#requirement-the-trainer-reads-whose-week-it-is
+	 * @spec openspec/specs/bpv/spec.md#requirement-the-trainer-reads-whose-week-it-is
 	 */
 	private function otherCopies(string $slug, array $row): array {
 		if ($slug === 'teacher-availability') {

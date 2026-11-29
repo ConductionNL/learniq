@@ -144,7 +144,7 @@ class PortalLabelTranslatorTest extends TestCase {
 	 * A range question's open end keeps its answer values in every language,
 	 * so the site still compares them with the chosen kind.
 	 *
-	 * @spec openspec/changes/trainer-reads-whose-week-it-is/specs/portal-contribution/spec.md#requirement-a-guardian-says-when-in-one-question
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-guardian-says-when-in-one-question
 	 *
 	 * @return void
 	 */

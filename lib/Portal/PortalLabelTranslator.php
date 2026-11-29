@@ -201,7 +201,7 @@ class PortalLabelTranslator {
 	 *
 	 * @return mixed The value, translated where a reader sees it; a rule as it is.
 	 *
-	 * @spec openspec/changes/trainer-reads-whose-week-it-is/specs/portal-contribution/spec.md#requirement-a-guardian-says-when-in-one-question
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-guardian-says-when-in-one-question
 	 */
 	private function translateEntry(ManifestEntry $entry, string $context): mixed {
 		if (in_array($entry->key, self::RULE_KEYS, true) === true) {

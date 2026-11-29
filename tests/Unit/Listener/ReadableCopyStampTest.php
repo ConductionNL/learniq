@@ -174,7 +174,7 @@ class ReadableCopyStampTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/trainer-reads-whose-week-it-is/specs/bpv/spec.md#requirement-the-trainer-reads-whose-week-it-is
+	 * @spec openspec/specs/bpv/spec.md#requirement-the-trainer-reads-whose-week-it-is
 	 */
 	public function testAWeekOfHoursNamesItsStudentAndDays(): void {
 		$sent = ['learnerRef' => 'profile-daan', 'isoWeek' => '2026-W40', 'learnerName' => 'Iemand anders', 'weekLabel' => 'x'];

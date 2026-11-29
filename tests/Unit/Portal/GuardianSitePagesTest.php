@@ -225,7 +225,7 @@ class GuardianSitePagesTest extends TestCase {
 	 * the last day, and an illness leaves the last day open
 	 * (trainer-reads-whose-week-it-is T3, portaliq REQ-SDR-001).
 	 *
-	 * @spec openspec/changes/trainer-reads-whose-week-it-is/specs/portal-contribution/spec.md#requirement-a-guardian-says-when-in-one-question
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-guardian-says-when-in-one-question
 	 *
 	 * @return void
 	 */
