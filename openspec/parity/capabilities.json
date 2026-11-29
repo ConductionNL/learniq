@@ -6646,7 +6646,7 @@
         "requirement": "openspec/specs/portal-contribution :: A guardian opens one child and sees everything about them",
         "plan": [
           "integriq/portal-idp-broker-config",
-          "openspec/changes/school-portals-match-their-boards"
+          "openspec/changes/archive/2026-11-29-school-portals-match-their-boards"
         ]
       },
       "provider": "portaliq",
@@ -8725,17 +8725,22 @@
       "origin": "tender",
       "originUrl": "https://www.tenderned.nl/aankondigingen/overzicht/411287",
       "built": {
-        "state": "building",
-        "evidence": "lib/Service/RegulationAssignmentService.php assign() + lib/Service/RegulationAudienceResolver.php covers(), run on Regulation publish (lib/Listener/RegulationAssignmentHandler.php) and POST /api/compliance/regulations/{id}/assign; tests/Unit/Service/DepartmentComplianceTest.php",
+        "state": "built",
+        "evidence": "integriq writes the HR fields: lib/Settings/register.d/hr-learner-profiles.json in integriq (integriq#4143, change connectors-hr-learner-profiles) ships the dormant synchronizations hr-humaniq-to-learniq-profiles (humaniq's people feed) and hr-afas-to-learniq-profiles (an AFAS Profit GetConnector), each writing department, jobTitle, managerId, hrSource and hrSyncedAt onto learniq/learner-profile matched on ncUserId. learniq reacts: lib/Listener/ProfileScopeChangeHandler.php calls RegulationAssignmentService::assignPerson() on the profile's created and updated events and marks enrolments that fell out of scope (outOfScopeSince); lib/Listener/HrFieldOwnershipGuard.php refuses hand edits of the HR fields on a profile with hrSource. Tests: tests/Unit/Listener/HrProfileListenersTest.php, tests/Unit/Service/RegulationAssignPersonTest.php; integriq tests/Unit/Settings/HrLearnerProfilesSetTest.php. Live 25 Nov 2026: a profile written by the feed account into an in-scope department got its enrolment at once.",
         "owner": "ConductionNL/integriq",
-        "reachedOn": "/compliance/regulations/:id (publish action)",
+        "reachedOn": "/compliance (the out-of-scope tile); /learner-profiles/:id (HR fields read-only with the source named)",
         "change": "compliance-assign-from-hr-roles",
-        "requirement": "openspec/changes/compliance-assign-from-hr-roles/specs/compliance-rule-coverage :: A change of department, roles or job title re-runs the assignment for that person"
+        "requirement": [
+          "openspec/specs/compliance-rule-coverage :: The HR system owns a person's department, roles, manager and job title",
+          "openspec/specs/compliance-rule-coverage :: A change of department, roles or job title re-runs the assignment for that person",
+          "openspec/specs/compliance-rule-coverage :: Dropping out of scope is marked, never withdrawn"
+        ],
+        "readOn": "2026-11-29"
       },
       "provider": "integriq",
-      "providerHow": "learniq assigns a regulation's mandatory courses from the department and roles on each LearnerProfile, honouring audienceScope; the HR feed that would fill those fields would come through integriq's data exchange, which connections.json marks unavailable, so the job and role data must be entered or imported by hand.",
+      "providerHow": "learniq assigns a regulation's mandatory courses from the department, roles and job title on each LearnerProfile and re-runs that on every profile change; integriq's HR feeds (humaniq people feed, AFAS Profit GetConnector) write those fields, matched on the Nextcloud user.",
       "feature": "compliance-audit",
-      "learniq": "partial",
+      "learniq": "yes",
       "evidence": {
         "moodle": "source read at moodle/moodle v5.2.3: public/enrol/database/lib.php:325 sync_enrolments + public/enrol/database/settings.php:73 (remote enrolment table); an external database enrolment plugin can enrol people from a table the HR system fills, and enrol/ldap does the same from directory groups. Both are shipped but disabled by default (public/lib/db/install.php:121 enables only manual, guest, self, cohort). There is no rule that maps a job or role to mandatory training; the HR side must already compute the course list. No AFAS connector.",
         "moodle-workplace": "read 2026-09-26: https://docs.moodle.org/502/en/Dynamic_rules_Configuration; conditions \"User is in department\" (with \"Include subdepartments\" and job start date) and \"User has position\" drive actions \"Allocate users to certifications\", \"Allocate users to programs\" and \"Enrol users into a course\". Jobs load via CSV fields jobdepartment1 and jobposition1 (https://docs.moodle.org/502/en/Upload_users_in_Moodle_Workplace); the features page says Workplace integrates with \"HR platforms ... thanks to its comprehensive API\" (https://moodle.com/solutions/workplace/workplace-features/). AFAS is not named.",
@@ -10049,7 +10054,7 @@
         ],
         "plan": [
           "openspec/changes/archive/2026-11-28-example-portal-declares-its-site",
-          "openspec/changes/school-portals-match-their-boards"
+          "openspec/changes/archive/2026-11-29-school-portals-match-their-boards"
         ]
       },
       "provider": "self",
@@ -10553,17 +10558,21 @@
       "name": "Open a pupil's page on her state today, one next step and the people around her.",
       "origin": "change",
       "built": {
-        "state": "specified",
-        "evidence": "Not built yet: openspec/changes/learner-list-and-page-follow-the-boards carries the work.",
+        "state": "built",
+        "evidence": "lib/Service/Pupil/PupilPage.php (header, state pill, people around the pupil) and lib/Service/Pupil/NextStep.php (the 'Wat nu?' rule) behind lib/Controller/PupilPageController.php (GET /api/pupils/{learnerId}/page); the list in lib/Service/Pupil/PupilList.php behind lib/Controller/PupilListController.php; the guardian conversation in lib/Service/Pupil/GuardianConversation.php through portaliq's staff messages; pages LearnerProfileDetail and GroupPupils in the manifest. Example data: the po set (scripts/example-sets/po.py) and the Wilgenboom set's portaliq thread (portaliq#3019, openregister#11448).",
         "owner": "ConductionNL/learniq",
         "change": "learner-list-and-page-follow-the-boards",
-        "requirement": "openspec/changes/learner-list-and-page-follow-the-boards/specs/pupil-dossier :: The pupil's page opens with a header, one next step and the people around the pupil",
-        "plan": "openspec/changes/learner-list-and-page-follow-the-boards"
+        "spec": "openspec/specs/pupil-dossier",
+        "requirement": [
+          "openspec/specs/pupil-dossier :: The pupil list shows what the school kind acts on, and its saved views count",
+          "openspec/specs/pupil-dossier :: The pupil's page opens with a header, one next step and the people around the pupil",
+          "openspec/specs/pupil-dossier :: The conversation with the guardians is on the pupil's page"
+        ]
       },
       "provider": "self",
       "providerHow": "read: the logic is in this repository, at the path in built.evidence",
       "feature": "learner-list-and-page-follow-the-boards",
-      "learniq": "no",
+      "learniq": "yes",
       "moodle": "unknown",
       "moodle-workplace": "unknown",
       "ilias": "unknown",

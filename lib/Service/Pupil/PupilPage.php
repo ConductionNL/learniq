@@ -24,7 +24,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/learner-list-and-page-follow-the-boards/specs/pupil-dossier/spec.md#requirement-the-pupils-page-opens-with-a-header-one-next-step-and-the-people-around-the-pupil
+ * @spec openspec/specs/pupil-dossier/spec.md#requirement-the-pupils-page-opens-with-a-header-one-next-step-and-the-people-around-the-pupil
  */
 
 declare(strict_types=1);
@@ -34,7 +34,7 @@ namespace OCA\Learniq\Service\Pupil;
 /**
  * Composes the pupil page's header and people.
  *
- * @spec openspec/changes/learner-list-and-page-follow-the-boards/specs/pupil-dossier/spec.md#requirement-the-pupils-page-opens-with-a-header-one-next-step-and-the-people-around-the-pupil
+ * @spec openspec/specs/pupil-dossier/spec.md#requirement-the-pupils-page-opens-with-a-header-one-next-step-and-the-people-around-the-pupil
  */
 final class PupilPage {
 
@@ -83,7 +83,7 @@ final class PupilPage {
 	 *
 	 * @return array<string, mixed> name, initials, statePill {kind, value}, group, age, pupilNumber, qualification and crebo.
 	 *
-	 * @spec openspec/changes/learner-list-and-page-follow-the-boards/tasks.md#T3
+	 * @spec openspec/changes/archive/2026-11-29-learner-list-and-page-follow-the-boards/tasks.md#T3
 	 */
 	public static function header(array $profile, array $cohort, string $todayState, array $flags, ?array $placement): array {
 		$name = self::nameOf(profile: $profile);
@@ -112,7 +112,7 @@ final class PupilPage {
 	 *
 	 * @return array{kind: string, value: string}
 	 *
-	 * @spec openspec/changes/learner-list-and-page-follow-the-boards/tasks.md#T3
+	 * @spec openspec/changes/archive/2026-11-29-learner-list-and-page-follow-the-boards/tasks.md#T3
 	 */
 	public static function statePill(string $todayState, array $flags): array {
 		$open = array_values(
@@ -134,7 +134,7 @@ final class PupilPage {
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @spec openspec/changes/learner-list-and-page-follow-the-boards/tasks.md#T4
+	 * @spec openspec/changes/archive/2026-11-29-learner-list-and-page-follow-the-boards/tasks.md#T4
 	 */
 	public static function runningPlacement(array $placements): ?array {
 		foreach (self::RUNNING_PLACEMENT as $state) {
@@ -166,7 +166,7 @@ final class PupilPage {
 	 *
 	 * @return list<array<string, mixed>> Each with role and userId; noPlan for the care coordinator; name and from for the support lesson.
 	 *
-	 * @spec openspec/changes/learner-list-and-page-follow-the-boards/tasks.md#T4
+	 * @spec openspec/changes/archive/2026-11-29-learner-list-and-page-follow-the-boards/tasks.md#T4
 	 */
 	public static function people(array $cohort, array $plans, ?array $placement, array $lessons=[]): array {
 		$people = [];
@@ -324,7 +324,7 @@ final class PupilPage {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/learner-list-and-page-follow-the-boards/tasks.md#T3
+	 * @spec openspec/changes/archive/2026-11-29-learner-list-and-page-follow-the-boards/tasks.md#T3
 	 */
 	public static function nameOf(array $profile): string {
 		$full = trim((string)($profile['fullName'] ?? ''));

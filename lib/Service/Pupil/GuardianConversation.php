@@ -20,7 +20,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/learner-list-and-page-follow-the-boards/specs/pupil-dossier/spec.md#requirement-the-conversation-with-the-guardians-is-on-the-pupils-page
+ * @spec openspec/specs/pupil-dossier/spec.md#requirement-the-conversation-with-the-guardians-is-on-the-pupils-page
  */
 
 declare(strict_types=1);
@@ -30,7 +30,7 @@ namespace OCA\Learniq\Service\Pupil;
 /**
  * Pure rules over portaliq's thread and message rows.
  *
- * @spec openspec/changes/learner-list-and-page-follow-the-boards/specs/pupil-dossier/spec.md#requirement-the-conversation-with-the-guardians-is-on-the-pupils-page
+ * @spec openspec/specs/pupil-dossier/spec.md#requirement-the-conversation-with-the-guardians-is-on-the-pupils-page
  */
 final class GuardianConversation {
 
@@ -57,7 +57,7 @@ final class GuardianConversation {
 	 *
 	 * @return array<int, array<string, mixed>> The threads about the pupil.
 	 *
-	 * @spec openspec/changes/learner-list-and-page-follow-the-boards/tasks.md#T5
+	 * @spec openspec/changes/archive/2026-11-29-learner-list-and-page-follow-the-boards/tasks.md#T5
 	 */
 	public static function aboutPupil(array $threads, array $pupilRefs): array {
 		$refs = array_values(array_filter(array_map('strval', $pupilRefs), static fn (string $ref): bool => $ref !== ''));
@@ -82,7 +82,7 @@ final class GuardianConversation {
 	 *
 	 * @return array<int, array{id: string, threadId: string, text: string, time: string, side: string, author: string}>
 	 *
-	 * @spec openspec/changes/learner-list-and-page-follow-the-boards/tasks.md#T5
+	 * @spec openspec/changes/archive/2026-11-29-learner-list-and-page-follow-the-boards/tasks.md#T5
 	 */
 	public static function messages(array $byThread, callable $staffName): array {
 		$rows = [];
@@ -128,7 +128,7 @@ final class GuardianConversation {
 	 *
 	 * @return string|null The thread id, or null when there is no thread.
 	 *
-	 * @spec openspec/changes/learner-list-and-page-follow-the-boards/tasks.md#T5
+	 * @spec openspec/changes/archive/2026-11-29-learner-list-and-page-follow-the-boards/tasks.md#T5
 	 */
 	public static function replyThread(array $threads, array $messages): ?string {
 		$last = end($messages);
@@ -153,7 +153,7 @@ final class GuardianConversation {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/learner-list-and-page-follow-the-boards/tasks.md#T5
+	 * @spec openspec/changes/archive/2026-11-29-learner-list-and-page-follow-the-boards/tasks.md#T5
 	 */
 	public static function idOf(array $row): string {
 		$self = [];

@@ -186,7 +186,7 @@ class ParentPermissionSlips {
 	 * @return array<string, mixed> The tasks block.
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-permission-slips
-	 * @spec openspec/changes/school-portals-match-their-boards/specs/portal-contribution/spec.md#requirement-the-guardian-overview-holds-only-what-the-board-shows
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-guardian-overview-holds-only-what-the-board-shows
 	 */
 	public static function tasksBlock(): array {
 		return [
