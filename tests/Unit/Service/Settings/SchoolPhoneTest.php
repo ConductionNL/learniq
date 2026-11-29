@@ -17,7 +17,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * The school's phone number the public certificate page shows.
  *
- * @spec openspec/changes/certificate-verification-and-key-rotation/specs/certification/spec.md#requirement-the-verification-link-opens-a-page-that-says-in-words-what-was-checked
+ * @spec openspec/specs/certification/spec.md#requirement-the-verification-link-opens-a-page-that-says-in-words-what-was-checked
  */
 class SchoolPhoneTest extends TestCase {
 

@@ -1945,7 +1945,7 @@
         "owner": "ConductionNL/learniq",
         "change": "certification",
         "requirement": [
-          "openspec/changes/certificate-verification-and-key-rotation/specs/certification :: Anyone checks a certificate from its link without logging in",
+          "openspec/specs/certification :: Anyone checks a certificate from its link without logging in",
           "openspec/changes/capability-rows-say-what-they-do/specs/certification :: A certificate whose signature was altered is answered as not genuine"
         ]
       },
@@ -1983,12 +1983,11 @@
         "evidence": "lib/Controller/CredentialVerifyController.php, route /api/credentials/{id}/verify",
         "owner": "ConductionNL/learniq",
         "change": "certification",
-        "spec": "openspec/changes/certificate-verification-and-key-rotation/specs/certification",
+        "spec": "openspec/specs/certification",
         "requirement": [
-          "openspec/changes/certificate-verification-and-key-rotation/specs/certification :: Anyone checks a certificate from its link without logging in",
-          "openspec/changes/certificate-verification-and-key-rotation/specs/certification :: The verification link opens a page that says in words what was checked"
-        ],
-        "plan": "openspec/changes/certificate-verification-and-key-rotation"
+          "openspec/specs/certification :: Anyone checks a certificate from its link without logging in",
+          "openspec/specs/certification :: The verification link opens a page that says in words what was checked"
+        ]
       },
       "provider": "self",
       "providerHow": "read: the logic is in this repository, at the path in built.evidence",
@@ -2281,9 +2280,9 @@
         "evidence": "lib/Service/KeyManagementService.php, lib/Controller/KeyAdminController.php routes generate-key and key-status",
         "owner": "ConductionNL/learniq",
         "change": "certification",
-        "spec": "openspec/changes/certificate-verification-and-key-rotation/specs/certification",
+        "spec": "openspec/specs/certification",
         "requirement": [
-          "openspec/changes/certificate-verification-and-key-rotation/specs/certification :: Rotating the signing key keeps earlier certificates checkable",
+          "openspec/specs/certification :: Rotating the signing key keeps earlier certificates checkable",
           "openspec/specs/nextcloud-app :: Allow the credential signing key to be rotated from settings"
         ]
       },

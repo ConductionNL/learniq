@@ -9,7 +9,7 @@
 // then lifecycle and expiry. A check after the one that failed was not run,
 // so the page says so instead of claiming it passed.
 //
-// @spec openspec/changes/certificate-verification-and-key-rotation/specs/certification/spec.md#requirement-the-verification-link-opens-a-page-that-says-in-words-what-was-checked
+// @spec openspec/specs/certification/spec.md#requirement-the-verification-link-opens-a-page-that-says-in-words-what-was-checked
 
 /** The four checks the page lists, in the order it lists them. */
 export const CHECKS = ['signature', 'notRevoked', 'notExpired', 'unchanged']
@@ -58,7 +58,7 @@ function checks(signature, notRevoked, notExpired) {
  * @param {object|null} body The JSON answer.
  * @param {Date} now The moment of the check.
  * @return {object} The verdict.
- * @spec openspec/changes/certificate-verification-and-key-rotation/specs/certification/spec.md#requirement-the-verification-link-opens-a-page-that-says-in-words-what-was-checked
+ * @spec openspec/specs/certification/spec.md#requirement-the-verification-link-opens-a-page-that-says-in-words-what-was-checked
  */
 export function credentialVerdict(status, body, now = new Date()) {
 	const answer = body && typeof body === 'object' ? body : {}

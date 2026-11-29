@@ -3,7 +3,7 @@
 //
 // The school's phone number for the public certificate page: what the field
 // accepts, what it loads and the exact body it saves.
-// @spec openspec/changes/certificate-verification-and-key-rotation/specs/certification/spec.md#requirement-the-verification-link-opens-a-page-that-says-in-words-what-was-checked
+// @spec openspec/specs/certification/spec.md#requirement-the-verification-link-opens-a-page-that-says-in-words-what-was-checked
 //
 // Run via `node --test tests/unit-js/` (package.json `test:js-unit`).
 
