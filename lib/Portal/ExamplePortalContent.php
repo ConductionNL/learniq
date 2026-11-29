@@ -161,7 +161,7 @@ class ExamplePortalContent {
 	 *
 	 * @return array{created: int, kept: int}
 	 *
-	 * @spec openspec/changes/example-set-declares-its-events/specs/example-sets/spec.md#requirement-a-set-may-declare-events-and-a-news-item-may-name-one
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-set-may-declare-events-and-a-news-item-may-name-one
 	 */
 	public function events(array $declaration): array {
 		return $this->writeOnceByTitle(
@@ -181,7 +181,7 @@ class ExamplePortalContent {
 	 *
 	 * @return array{created: int, kept: int}
 	 *
-	 * @spec openspec/changes/example-set-declares-its-events/specs/example-sets/spec.md#requirement-a-set-may-declare-events-and-a-news-item-may-name-one
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-set-may-declare-events-and-a-news-item-may-name-one
 	 */
 	private function writeOnceByTitle(string $schema, array $items, callable $finish): array {
 		if ($items === []) {
@@ -215,7 +215,7 @@ class ExamplePortalContent {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/example-set-declares-its-events/specs/example-sets/spec.md#requirement-a-set-may-declare-events-and-a-news-item-may-name-one
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-set-may-declare-events-and-a-news-item-may-name-one
 	 */
 	private function withEventRef(array $item): array {
 		if (array_key_exists('event', $item) === false) {
@@ -245,7 +245,7 @@ class ExamplePortalContent {
 	 * @return array<string, mixed>
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-load-moves-every-date-to-the-week-it-runs-in
-	 * @spec openspec/changes/example-set-declares-its-events/specs/example-sets/spec.md#requirement-a-set-may-declare-events-and-a-news-item-may-name-one
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-set-may-declare-events-and-a-news-item-may-name-one
 	 */
 	public function dated(array $declaration, int $days): array {
 		foreach (['pages', 'news', 'events'] as $part) {
@@ -271,7 +271,7 @@ class ExamplePortalContent {
 	 * @return int The rows written.
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-reload-in-another-week-moves-what-exists-and-a-reload-in-the-same-week-writes-nothing
-	 * @spec openspec/changes/example-set-declares-its-events/specs/example-sets/spec.md#requirement-a-set-may-declare-events-and-a-news-item-may-name-one
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-set-may-declare-events-and-a-news-item-may-name-one
 	 */
 	public function moveDates(array $declaration, array $refs, ?int $previous, int $days): int {
 		if ($previous === null || $days === 0) {
@@ -306,7 +306,7 @@ class ExamplePortalContent {
 	 *
 	 * @return int The rows written.
 	 *
-	 * @spec openspec/changes/example-set-declares-its-events/specs/example-sets/spec.md#requirement-a-set-may-declare-events-and-a-news-item-may-name-one
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-set-may-declare-events-and-a-news-item-may-name-one
 	 */
 	private function moveByTitle(string $schema, array $items, int $previous, int $days): int {
 		$titles = array_flip(

@@ -132,13 +132,26 @@ class StudentPortalCollections {
 	 * Her own school, not listed in the portal menu. Portaliq reads it to
 	 * know which school events reach the pupil herself
 	 * (`learnerAudience.school`); only `schoolId` is projected.
+	 *
+	 * Reached as a forward join through her own enrolments: OpenRegister
+	 * ignores an `id` filter, so a direct scope on the profile's own id read
+	 * nothing live (29 Nov 2026), while the join selects the profile by its
+	 * id. Only her own profile qualifies: the enrolments are scoped by her
+	 * `learnerRef` claim.
 	 */
 	private const STUDENT_OWN_SCHOOL = [
 		'id' => 'studentOwnSchool',
 		'register' => self::REGISTER,
 		'schema' => 'learner-profile',
+		// Not read in forward join mode; portaliq matches the row's own id.
 		'scopeField' => 'id',
 		'scopeClaim' => 'learnerRef',
+		'via' => [
+			'register' => self::REGISTER,
+			'schema' => 'enrolment',
+			'scopeField' => 'learnerRef',
+			'targetField' => 'learnerRef',
+		],
 		'label' => 'Your school',
 		'listable' => false,
 		'minTrust' => 'low',
@@ -387,7 +400,7 @@ class StudentPortalCollections {
 	 *
 	 * @return array<string, mixed> The collection.
 	 *
-	 * @spec openspec/changes/example-set-declares-its-events/specs/portal-contribution/spec.md#requirement-the-student-contribution-declares-the-pupils-own-audience
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-student-contribution-declares-the-pupils-own-audience
 	 */
 	public function studentOwnSchoolCollection(): array {
 		return self::STUDENT_OWN_SCHOOL;

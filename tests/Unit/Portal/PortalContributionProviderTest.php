@@ -291,9 +291,10 @@ class PortalContributionProviderTest extends TestCase {
 			}
 
 			if ($collection['id'] === 'studentOwnSchool') {
-				// Her own profile: the row's own id is her learnerRef claim.
-				$scope = [$collection['scopeField'], $collection['scopeClaim'], isset($collection['via'])];
-				$this->assertSame(expected: ['id', 'learnerRef', false], actual: $scope);
+				// Her own profile, reached through her own enrolments (forward join on the row's own id).
+				$via = $collection['via'];
+				$this->assertSame(expected: ['enrolment', 'learnerRef', 'learnerRef'], actual: [$via['schema'], $via['scopeField'], $via['targetField']]);
+				$this->assertArrayNotHasKey(key: 'match', array: $via);
 				continue;
 			}
 
@@ -1260,9 +1261,9 @@ class PortalContributionProviderTest extends TestCase {
 				$props = $propsBySlug[$slug];
 
 				// A forward join (match: id) compares the row's own identity token.
-				// A forward join (match: id), and a direct scope on `id` (her own profile), compare the row's own identity token.
+				// A forward join (match: id, or no match at all) compares the row's own identity token.
 				$identity = [];
-				if (($collection['via']['match'] ?? '') === 'id' || (isset($collection['via']) === false && $collection['scopeField'] === 'id')) {
+				if (isset($collection['via']) === true && in_array(($collection['via']['match'] ?? 'id'), ['id'], true) === true) {
 					$identity = ['id'];
 				}
 				$this->assertContains($collection['scopeField'], array_merge($props, $identity), "scopeField on '$slug' not in register");
@@ -1347,7 +1348,7 @@ class PortalContributionProviderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/example-set-declares-its-events/specs/portal-contribution/spec.md#requirement-the-student-contribution-declares-the-pupils-own-audience
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-student-contribution-declares-the-pupils-own-audience
 	 */
 	public function testTheStudentContributionDeclaresHerOwnAudience(): void {
 		$manifest = $this->provider->getContribution(subject: self::STUDENT_SUBJECT);
@@ -1358,8 +1359,8 @@ class PortalContributionProviderTest extends TestCase {
 
 		$school = $collections['studentOwnSchool'];
 		$this->assertSame(expected: 'learner-profile', actual: $school['schema']);
-		$this->assertSame(expected: 'id', actual: $school['scopeField']);
 		$this->assertSame(expected: 'learnerRef', actual: $school['scopeClaim']);
+		$this->assertSame(expected: ['enrolment', 'learnerRef'], actual: [$school['via']['schema'], $school['via']['scopeField']]);
 		$this->assertFalse(condition: $school['listable']);
 		$this->assertSame(expected: ['schoolId'], actual: $school['fields']);
 
