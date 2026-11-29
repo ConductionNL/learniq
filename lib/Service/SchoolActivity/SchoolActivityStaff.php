@@ -106,7 +106,7 @@ class SchoolActivityStaff implements SchoolActivityStaffInterface {
 	 * @return array<string, mixed>
 	 *
 	 * @spec openspec/specs/school-activities/spec.md#requirement-staff-must-set-an-activitys-places-by-capacity-and-supervision
-	 * @spec openspec/changes/school-activities-create-close-supervise/specs/school-activities/spec.md#requirement-an-activity-that-needs-consent-must-not-open-without-its-consent-text
+	 * @spec openspec/specs/school-activities/spec.md#requirement-an-activity-that-needs-consent-must-not-open-without-its-consent-text
 	 */
 	public function open(string $activityId): array {
 		$activity = $this->records->activity(id: $activityId);

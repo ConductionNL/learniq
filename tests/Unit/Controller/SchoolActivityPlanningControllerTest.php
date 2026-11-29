@@ -16,7 +16,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/school-activities-create-close-supervise/specs/school-activities/spec.md
+ * @spec openspec/specs/school-activities/spec.md
  */
 
 declare(strict_types=1);
@@ -127,7 +127,7 @@ class SchoolActivityPlanningControllerTest extends TestCase {
 	/**
 	 * Creating saves the body as a draft authored by the session user.
 	 *
-	 * @spec openspec/changes/school-activities-create-close-supervise/specs/school-activities/spec.md#requirement-staff-must-be-able-to-create-a-draft-activity
+	 * @spec openspec/specs/school-activities/spec.md#requirement-staff-must-be-able-to-create-a-draft-activity
 	 *
 	 * @return void
 	 */
@@ -142,7 +142,7 @@ class SchoolActivityPlanningControllerTest extends TestCase {
 	/**
 	 * A refused draft answers 400 `invalid_activity`.
 	 *
-	 * @spec openspec/changes/school-activities-create-close-supervise/specs/school-activities/spec.md#requirement-staff-must-be-able-to-create-a-draft-activity
+	 * @spec openspec/specs/school-activities/spec.md#requirement-staff-must-be-able-to-create-a-draft-activity
 	 *
 	 * @return void
 	 */
@@ -156,7 +156,7 @@ class SchoolActivityPlanningControllerTest extends TestCase {
 	/**
 	 * Closing answers the closed activity, 404 when unknown, 502 when unavailable.
 	 *
-	 * @spec openspec/changes/school-activities-create-close-supervise/specs/school-activities/spec.md#requirement-staff-must-be-able-to-close-an-activity-for-sign-up
+	 * @spec openspec/specs/school-activities/spec.md#requirement-staff-must-be-able-to-close-an-activity-for-sign-up
 	 *
 	 * @return void
 	 */
@@ -171,7 +171,7 @@ class SchoolActivityPlanningControllerTest extends TestCase {
 	/**
 	 * Supervisors are handed on and the answer names how many were promoted.
 	 *
-	 * @spec openspec/changes/school-activities-create-close-supervise/specs/school-activities/spec.md#requirement-changing-the-supervisors-must-give-new-places-to-the-children-who-waited-longest
+	 * @spec openspec/specs/school-activities/spec.md#requirement-changing-the-supervisors-must-give-new-places-to-the-children-who-waited-longest
 	 *
 	 * @return void
 	 */
@@ -185,7 +185,7 @@ class SchoolActivityPlanningControllerTest extends TestCase {
 	/**
 	 * Without activity.manage every endpoint answers 403, signed out 401, and nothing is planned.
 	 *
-	 * @spec openspec/changes/school-activities-create-close-supervise/specs/school-activities/spec.md#requirement-staff-must-be-able-to-create-a-draft-activity
+	 * @spec openspec/specs/school-activities/spec.md#requirement-staff-must-be-able-to-create-a-draft-activity
 	 *
 	 * @return void
 	 */

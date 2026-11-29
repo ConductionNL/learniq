@@ -8,4 +8,5 @@
   - `SchoolActivityPlanning::setSupervisors()` and its promotion in `ActivityPlaces::waitlist()` order.
 - [x] **T5**: opening keeps portaliq's consent rule: an activity with `consentRequired` and no `consentStatement` is refused with 422 `no_consent_statement` and stays a draft, so portaliq can drop its open route
   - `SchoolActivityStaff::open()`; PHPUnit `SchoolActivityStaffTest`, `SchoolActivityControllerTest`.
-- [ ] **T4**: e2e: `tests/e2e/school-activities-create-close-supervise.spec.ts` for the three scenarios (written, runs in the nightly; needs portaliq on the instance)
+- [x] **T4**: e2e: `tests/e2e/school-activities-create-close-supervise.spec.ts` for the scenarios
+  - Live 29 Nov 2026 on a sandbox Nextcloud 34.0.6 (MariaDB, php -S) with OpenRegister main, learniq and portaliq development: 4 passed (create refused without capacity; create, open, a third supervisor confirms the longest waiting child, fewer keeps every place, close; consent without text does not open; Close for sign-up on the Activities page). On SQLite the writes fail on OpenRegister's `information_schema.columns` query (a sandbox limit, not an app red).

@@ -10318,8 +10318,13 @@
         "requirement": [
           "openspec/specs/school-activities :: Staff MUST set an activity's places by capacity and supervision",
           "openspec/specs/school-activities :: Where photos are taken, the staff roster MUST show each child's photo consent",
-          "openspec/specs/school-activities :: Staff MUST be able to mark attendance per session"
-        ]
+          "openspec/specs/school-activities :: Staff MUST be able to mark attendance per session",
+          "openspec/specs/school-activities :: Staff must be able to create a draft activity",
+          "openspec/specs/school-activities :: Staff must be able to close an activity for sign-up",
+          "openspec/specs/school-activities :: Changing the supervisors must give new places to the children who waited longest",
+          "openspec/specs/school-activities :: An activity that needs consent must not open without its consent text"
+        ],
+        "readOn": "2026-11-29"
       },
       "provider": "self",
       "providerHow": "read: the logic is in this repository, at the path in built.evidence",
@@ -10331,7 +10336,7 @@
       "totara": "unknown",
       "chamilo": "unknown",
       "ispring-learn": "unknown",
-      "note": "Row added 12 Nov 2026 (decision 395): open change school-activities-staff-side built a capability no row had. Built and archived 29 Nov 2026; create, close and supervisors follow in school-activities-create-close-supervise.",
+      "note": "Row added 12 Nov 2026 (decision 395): open change school-activities-staff-side built a capability no row had. Built and archived 29 Nov 2026; create, close and supervisors came with school-activities-create-close-supervise (archived 29 Nov 2026, e2e 4 passed live).",
       "screen": {
         "canvas": "design-system",
         "board": "LqActiviteiten"

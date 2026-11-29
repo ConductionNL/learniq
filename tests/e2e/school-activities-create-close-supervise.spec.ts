@@ -11,12 +11,12 @@
  *
  * Written for the nightly; not run in the build lane.
  *
- * @e2e openspec/changes/school-activities-create-close-supervise/specs/school-activities/spec.md#scenario-a-teacher-creates-the-chess-club
- * @e2e openspec/changes/school-activities-create-close-supervise/specs/school-activities/spec.md#scenario-an-activity-without-a-capacity-is-refused
- * @e2e openspec/changes/school-activities-create-close-supervise/specs/school-activities/spec.md#scenario-the-chess-club-closes
- * @e2e openspec/changes/school-activities-create-close-supervise/specs/school-activities/spec.md#scenario-a-third-supervisor-confirms-the-first-child-waiting
- * @e2e openspec/changes/school-activities-create-close-supervise/specs/school-activities/spec.md#scenario-one-supervisor-less-keeps-every-place
- * @e2e openspec/changes/school-activities-create-close-supervise/specs/school-activities/spec.md#scenario-a-trip-that-needs-consent-has-no-text-yet
+ * @e2e openspec/specs/school-activities/spec.md#scenario-a-teacher-creates-the-chess-club
+ * @e2e openspec/specs/school-activities/spec.md#scenario-an-activity-without-a-capacity-is-refused
+ * @e2e openspec/specs/school-activities/spec.md#scenario-the-chess-club-closes
+ * @e2e openspec/specs/school-activities/spec.md#scenario-a-third-supervisor-confirms-the-first-child-waiting
+ * @e2e openspec/specs/school-activities/spec.md#scenario-one-supervisor-less-keeps-every-place
+ * @e2e openspec/specs/school-activities/spec.md#scenario-a-trip-that-needs-consent-has-no-text-yet
  */
 import { expect, test } from './fixtures.ts'
 import { LiveFixtures } from './live-fixtures.ts'
@@ -126,6 +126,10 @@ test.describe('school activities: create, close and supervisors', () => {
 		made.push(`${PORTALIQ}/activityOffer/${id}`)
 		await api.put(`${API}/${id}/open`)
 
+		// nextcloud-vue's first-open "Support <app>" note greets the admin on a fresh instance.
+		await page.addLocatorHandler(page.locator('[data-testid-modal="cn-support-dialog"]'), async (dialog) => {
+			await dialog.getByRole('button', { name: /close/i }).first().click()
+		})
 		await page.goto('/index.php/apps/learniq/school-activities')
 		const row = page.getByRole('row', { name: new RegExp(`e2e Toneel ${fx.run}`) })
 		await expect(row).toBeVisible()

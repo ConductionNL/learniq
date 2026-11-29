@@ -21,7 +21,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/school-activities-create-close-supervise/specs/school-activities/spec.md
+ * @spec openspec/specs/school-activities/spec.md
  */
 
 declare(strict_types=1);
@@ -41,7 +41,7 @@ use OCP\AppFramework\Http;
 /**
  * Create, close and supervise school activities.
  *
- * @spec openspec/changes/school-activities-create-close-supervise/specs/school-activities/spec.md
+ * @spec openspec/specs/school-activities/spec.md
  */
 class SchoolActivityPlanningController extends Controller {
 
@@ -81,7 +81,7 @@ class SchoolActivityPlanningController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/school-activities-create-close-supervise/specs/school-activities/spec.md#requirement-staff-must-be-able-to-create-a-draft-activity
+	 * @spec openspec/specs/school-activities/spec.md#requirement-staff-must-be-able-to-create-a-draft-activity
 	 */
 	#[NoAdminRequired]
 	public function create(): JSONResponse {
@@ -102,7 +102,7 @@ class SchoolActivityPlanningController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/school-activities-create-close-supervise/specs/school-activities/spec.md#requirement-staff-must-be-able-to-close-an-activity-for-sign-up
+	 * @spec openspec/specs/school-activities/spec.md#requirement-staff-must-be-able-to-close-an-activity-for-sign-up
 	 */
 	#[NoAdminRequired]
 	public function close(string $id): JSONResponse {
@@ -117,7 +117,7 @@ class SchoolActivityPlanningController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/school-activities-create-close-supervise/specs/school-activities/spec.md#requirement-changing-the-supervisors-must-give-new-places-to-the-children-who-waited-longest
+	 * @spec openspec/specs/school-activities/spec.md#requirement-changing-the-supervisors-must-give-new-places-to-the-children-who-waited-longest
 	 */
 	#[NoAdminRequired]
 	public function supervisors(string $id, array $supervisorRefs = []): JSONResponse {
