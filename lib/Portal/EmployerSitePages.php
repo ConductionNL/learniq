@@ -475,7 +475,7 @@ class EmployerSitePages implements EmployerSitePagesInterface {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/school-documents-on-the-portal/specs/portal-contribution/spec.md#requirement-an-employer-downloads-every-valid-certificate-at-once
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-an-employer-downloads-every-valid-certificate-at-once
 	 */
 	public function companyCollection(): array {
 		return $this->direct(
@@ -581,7 +581,7 @@ class EmployerSitePages implements EmployerSitePagesInterface {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/school-documents-on-the-portal/specs/portal-contribution/spec.md#requirement-an-employer-downloads-every-valid-certificate-at-once
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-an-employer-downloads-every-valid-certificate-at-once
 	 */
 	public function certificatesDownloadAction(): array {
 		return $this->endpoint(

@@ -311,7 +311,7 @@ class PortalPermissionAnswerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/school-documents-on-the-portal/specs/portal-contribution/spec.md#requirement-each-school-audience-offers-its-own-documents-grouped-per-record
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-each-school-audience-offers-its-own-documents-grouped-per-record
 	 */
 	public function testTheStoredAnswerBecomesADocumentOfTheChild(): void {
 		$kept      = [];
@@ -343,7 +343,7 @@ class PortalPermissionAnswerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/school-documents-on-the-portal/specs/portal-contribution/spec.md#requirement-each-school-audience-offers-its-own-documents-grouped-per-record
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-each-school-audience-offers-its-own-documents-grouped-per-record
 	 */
 	public function testARefusedAnswerMakesNoDocument(): void {
 		$documents = $this->createMock(originalClassName: PermissionAnswerDocument::class);

@@ -24,7 +24,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/school-documents-on-the-portal/specs/portal-contribution/spec.md#requirement-each-school-audience-offers-its-own-documents-grouped-per-record
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-each-school-audience-offers-its-own-documents-grouped-per-record
  */
 
 declare(strict_types=1);
@@ -41,7 +41,7 @@ use Throwable;
 /**
  * The documents of one of the learner's enrolments, grouped per kind.
  *
- * @spec openspec/changes/school-documents-on-the-portal/specs/portal-contribution/spec.md#requirement-each-school-audience-offers-its-own-documents-grouped-per-record
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-each-school-audience-offers-its-own-documents-grouped-per-record
  */
 class LearnerDocuments {
 
@@ -93,8 +93,8 @@ class LearnerDocuments {
 	 *
 	 * @return array<int, array<string, mixed>>
 	 *
-	 * @spec openspec/changes/school-documents-on-the-portal/specs/portal-contribution/spec.md#requirement-each-school-audience-offers-its-own-documents-grouped-per-record
-	 * @spec openspec/changes/school-documents-on-the-portal/specs/portal-contribution/spec.md#requirement-a-learner-adds-a-document-to-her-own-dossier
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-each-school-audience-offers-its-own-documents-grouped-per-record
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-learner-adds-a-document-to-her-own-dossier
 	 */
 	public function forEnrolment(string $enrolmentId): array {
 		$enrolment  = $this->enrolment(id: $enrolmentId);
@@ -131,7 +131,7 @@ class LearnerDocuments {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/school-documents-on-the-portal/specs/portal-contribution/spec.md#requirement-each-school-audience-offers-its-own-documents-grouped-per-record
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-each-school-audience-offers-its-own-documents-grouped-per-record
 	 */
 	public function signingState(array $agreement, array $signatures, IL10N $l10n): string {
 		$required = ['student', 'school', 'praktijkopleider'];
@@ -168,7 +168,7 @@ class LearnerDocuments {
 	 *
 	 * @return array<int, array<string, mixed>> Her own `learner-document` rows, or none.
 	 *
-	 * @spec openspec/changes/school-documents-on-the-portal/specs/portal-contribution/spec.md#requirement-a-learner-adds-a-document-to-her-own-dossier
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-learner-adds-a-document-to-her-own-dossier
 	 */
 	private function ownDocuments(array $enrolment, string $learnerRef): array {
 		if ($this->isCurrent(enrolment: $enrolment, learnerRef: $learnerRef) === false) {
@@ -195,7 +195,7 @@ class LearnerDocuments {
 	 *
 	 * @return bool True for her current enrolment.
 	 *
-	 * @spec openspec/changes/school-documents-on-the-portal/specs/portal-contribution/spec.md#requirement-a-learner-adds-a-document-to-her-own-dossier
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-learner-adds-a-document-to-her-own-dossier
 	 */
 	private function isCurrent(array $enrolment, string $learnerRef): bool {
 		if ((string)($enrolment['lifecycle'] ?? '') !== 'active') {

@@ -24,7 +24,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/school-documents-on-the-portal/specs/portal-contribution/spec.md#requirement-an-employer-downloads-every-valid-certificate-at-once
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-an-employer-downloads-every-valid-certificate-at-once
  */
 
 declare(strict_types=1);
@@ -41,7 +41,7 @@ use ZipArchive;
 /**
  * Bundles a company's valid certificates into one kept ZIP.
  *
- * @spec openspec/changes/school-documents-on-the-portal/specs/portal-contribution/spec.md#requirement-an-employer-downloads-every-valid-certificate-at-once
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-an-employer-downloads-every-valid-certificate-at-once
  */
 class EmployerCertificatesArchive implements EmployerCertificatesArchiveInterface {
 
@@ -75,7 +75,7 @@ class EmployerCertificatesArchive implements EmployerCertificatesArchiveInterfac
 	 *
 	 * @return PortalOutcome 201 `{status, title, count, missing}`, 409 without a valid rendered certificate, 404 / 502.
 	 *
-	 * @spec openspec/changes/school-documents-on-the-portal/specs/portal-contribution/spec.md#requirement-an-employer-downloads-every-valid-certificate-at-once
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-an-employer-downloads-every-valid-certificate-at-once
 	 */
 	public function make(string $organisationRef): PortalOutcome {
 		$organisationRef = trim($organisationRef);
@@ -117,7 +117,7 @@ class EmployerCertificatesArchive implements EmployerCertificatesArchiveInterfac
 	 *
 	 * @return string|null
 	 *
-	 * @spec openspec/changes/school-documents-on-the-portal/specs/portal-contribution/spec.md#requirement-an-employer-downloads-every-valid-certificate-at-once
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-an-employer-downloads-every-valid-certificate-at-once
 	 */
 	public static function zip(array $files): ?string {
 		$path = tempnam(sys_get_temp_dir(), 'learniq-certificates-');

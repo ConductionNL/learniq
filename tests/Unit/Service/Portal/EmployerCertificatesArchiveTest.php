@@ -19,7 +19,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/school-documents-on-the-portal/specs/portal-contribution/spec.md#requirement-an-employer-downloads-every-valid-certificate-at-once
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-an-employer-downloads-every-valid-certificate-at-once
  */
 
 declare(strict_types=1);
@@ -50,7 +50,7 @@ use ZipArchive;
 /**
  * Tests the employer's certificates ZIP.
  *
- * @spec openspec/changes/school-documents-on-the-portal/specs/portal-contribution/spec.md#requirement-an-employer-downloads-every-valid-certificate-at-once
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-an-employer-downloads-every-valid-certificate-at-once
  */
 #[CoversClass(EmployerCertificatesArchive::class)]
 #[CoversClass(EmployerCertificateFiles::class)]

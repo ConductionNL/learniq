@@ -20,7 +20,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/school-documents-on-the-portal/specs/portal-contribution/spec.md#requirement-a-pupil-asks-for-a-proof-of-enrolment
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-a-pupil-asks-for-a-proof-of-enrolment
  */
 
 declare(strict_types=1);
@@ -34,7 +34,7 @@ use OCP\IUser;
 /**
  * Renders and keeps a learner's proof of enrolment.
  *
- * @spec openspec/changes/school-documents-on-the-portal/specs/portal-contribution/spec.md#requirement-a-pupil-asks-for-a-proof-of-enrolment
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-a-pupil-asks-for-a-proof-of-enrolment
  */
 interface ProofOfEnrolmentInterface {
 
@@ -46,7 +46,7 @@ interface ProofOfEnrolmentInterface {
 	 *
 	 * @return PortalOutcome 201 with the document's title, or a refusal with its reason.
 	 *
-	 * @spec openspec/changes/school-documents-on-the-portal/specs/portal-contribution/spec.md#requirement-a-pupil-asks-for-a-proof-of-enrolment
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-pupil-asks-for-a-proof-of-enrolment
 	 */
 	public function request(PortalLearner $learner): PortalOutcome;
 
@@ -59,7 +59,7 @@ interface ProofOfEnrolmentInterface {
 	 *
 	 * @return PortalOutcome 201 with the document's title, or a refusal with its reason.
 	 *
-	 * @spec openspec/changes/school-documents-on-the-portal/specs/portal-contribution/spec.md#requirement-a-learner-asks-for-an-overview-of-her-results
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-learner-asks-for-an-overview-of-her-results
 	 */
 	public function requestResults(PortalLearner $learner): PortalOutcome;
 
@@ -71,7 +71,7 @@ interface ProofOfEnrolmentInterface {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/school-documents-on-the-portal/specs/portal-contribution/spec.md#requirement-a-pupil-asks-for-a-proof-of-enrolment
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-pupil-asks-for-a-proof-of-enrolment
 	 */
 	public function message(string $reason, ?IUser $user): string;
 }//end interface

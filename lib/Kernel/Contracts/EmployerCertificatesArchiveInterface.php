@@ -21,7 +21,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/school-documents-on-the-portal/specs/portal-contribution/spec.md#requirement-an-employer-downloads-every-valid-certificate-at-once
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-an-employer-downloads-every-valid-certificate-at-once
  */
 
 declare(strict_types=1);
@@ -33,7 +33,7 @@ use OCA\Learniq\Service\Portal\PortalOutcome;
 /**
  * Bundles and keeps a company's valid certificates.
  *
- * @spec openspec/changes/school-documents-on-the-portal/specs/portal-contribution/spec.md#requirement-an-employer-downloads-every-valid-certificate-at-once
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-an-employer-downloads-every-valid-certificate-at-once
  */
 interface EmployerCertificatesArchiveInterface {
 
@@ -45,7 +45,7 @@ interface EmployerCertificatesArchiveInterface {
 	 *
 	 * @return PortalOutcome 201 with the file's title and count, or a refusal with its reason.
 	 *
-	 * @spec openspec/changes/school-documents-on-the-portal/specs/portal-contribution/spec.md#requirement-an-employer-downloads-every-valid-certificate-at-once
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-an-employer-downloads-every-valid-certificate-at-once
 	 */
 	public function make(string $organisationRef): PortalOutcome;
 }//end interface

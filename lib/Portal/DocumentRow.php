@@ -21,7 +21,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/school-documents-on-the-portal/specs/portal-contribution/spec.md#requirement-each-school-audience-offers-its-own-documents-grouped-per-record
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-each-school-audience-offers-its-own-documents-grouped-per-record
  */
 
 declare(strict_types=1);
@@ -35,7 +35,7 @@ namespace OCA\Learniq\Portal;
  * child's group, a school year) first, then the kind of file and its size,
  * so "Groep 6, PDF, 84 KB" reads the same on every school's page.
  *
- * @spec openspec/changes/school-documents-on-the-portal/specs/portal-contribution/spec.md#requirement-each-school-audience-offers-its-own-documents-grouped-per-record
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-each-school-audience-offers-its-own-documents-grouped-per-record
  */
 final class DocumentRow {
 
@@ -68,7 +68,7 @@ final class DocumentRow {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/school-documents-on-the-portal/specs/portal-contribution/spec.md#requirement-each-school-audience-offers-its-own-documents-grouped-per-record
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-each-school-audience-offers-its-own-documents-grouped-per-record
 	 */
 	public function complete(array $entry, string $group='', string $status='', array $context=[]): array {
 		$words = array_values(array_filter(array_map('trim', $context), static fn (string $word): bool => $word !== ''));
@@ -101,7 +101,7 @@ final class DocumentRow {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/school-documents-on-the-portal/specs/portal-contribution/spec.md#requirement-each-school-audience-offers-its-own-documents-grouped-per-record
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-each-school-audience-offers-its-own-documents-grouped-per-record
 	 */
 	public function kind(string $mimeType): string {
 		$type = strtolower(trim(explode(';', $mimeType)[0]));
@@ -123,7 +123,7 @@ final class DocumentRow {
 	 *
 	 * @return string Empty for an unknown or zero size.
 	 *
-	 * @spec openspec/changes/school-documents-on-the-portal/specs/portal-contribution/spec.md#requirement-each-school-audience-offers-its-own-documents-grouped-per-record
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-each-school-audience-offers-its-own-documents-grouped-per-record
 	 */
 	public function size(int $bytes): string {
 		if ($bytes <= 0) {
