@@ -371,7 +371,7 @@ class PortalContributionProviderTest extends TestCase {
 
 		$page   = array_column($manifest['pages'], null, 'id')['studentDocuments'];
 		$offers = array_column(array_filter($page['blocks'], static fn (array $block): bool => $block['type'] === 'action'), 'action');
-		$this->assertSame(expected: ['requestProofOfEnrolment', 'uploadStudentDocument'], actual: $offers);
+		$this->assertSame(expected: ['requestProofOfEnrolment', 'requestResultsOverview', 'uploadStudentDocument'], actual: $offers);
 
 		// The shipped schema holds every field the action asks and the learner it stamps.
 		$register = json_decode((string) file_get_contents(__DIR__.'/../../../lib/Settings/learniq_register.json'), true);
@@ -418,6 +418,7 @@ class PortalContributionProviderTest extends TestCase {
 				'leaveWorkGroup',
 				'checkIn',
 				'requestProofOfEnrolment',
+				'requestResultsOverview',
 				'uploadStudentDocument',
 				'signUpForElective',
 				'bookConferenceSlotAsPupil'
@@ -433,6 +434,13 @@ class PortalContributionProviderTest extends TestCase {
 		$this->assertSame(expected: '/apps/learniq/api/portal/proof-of-enrolment', actual: $proof['endpoint']);
 		$this->assertSame(expected: [], actual: $proof['fields']);
 		$this->assertSame(expected: 'learnerRef', actual: $proof['scopeClaim']);
+
+		// T3: the overview of her results is asked the same way.
+		$results = $byId['requestResultsOverview'];
+		$this->assertSame(expected: 'endpoint-forward', actual: $results['type']);
+		$this->assertSame(expected: '/apps/learniq/api/portal/results-overview', actual: $results['endpoint']);
+		$this->assertSame(expected: [], actual: $results['fields']);
+		$this->assertSame(expected: 'learnerRef', actual: $results['scopeClaim']);
 
 		$submission = $byId['createSubmission'];
 		$this->assertSame('create', $submission['type']);

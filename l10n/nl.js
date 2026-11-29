@@ -6712,7 +6712,13 @@ OC.L10N.register(
         "Hours reminder": "Herinnering uren",
         "Hours reminder sent at": "Herinnering uren verstuurd op",
         "'sent' once the school coach reminded the training company of the hours waiting for its approval; the trainer's portal notices the change. Written by the server (BpvHoursReminder); a value sent for it is replaced.": "'sent' zodra de BPV-begeleider het leerbedrijf herinnerde aan de uren die op goedkeuring wachten; het portaal van de praktijkopleider meldt de wijziging. De server schrijft het (BpvHoursReminder); een meegestuurde waarde wordt vervangen.",
-        "When the school coach last reminded the training company of the waiting hours. At most one reminder a day. Written by the server.": "Wanneer de BPV-begeleider het leerbedrijf voor het laatst herinnerde aan de wachtende uren. Hooguit één herinnering per dag. De server schrijft het."
+        "When the school coach last reminded the training company of the waiting hours. At most one reminder a day. Written by the server.": "Wanneer de BPV-begeleider het leerbedrijf voor het laatst herinnerde aan de wachtende uren. Hooguit één herinnering per dag. De server schrijft het.",
+        "Ask for an overview of your results": "Vraag een cijferoverzicht aan",
+        "Your overview of results is ready. You find it under your documents.": "Je cijferoverzicht staat klaar. Je vindt het bij je documenten.",
+        "Results overview, school year %s": "Cijferoverzicht, schooljaar %s",
+        "There are no results to list yet. Your overview can be made once your first final grade is in.": "Er zijn nog geen cijfers om te tonen. Je cijferoverzicht kan gemaakt worden zodra je eerste eindcijfer binnen is.",
+        "Your overview of results could not be made just now. Try again later.": "Je cijferoverzicht kon nu niet gemaakt worden. Probeer het later nog eens.",
+        "Not achieved": "Niet behaald"
     },
     "nplurals=2; plural=(n != 1);"
 )

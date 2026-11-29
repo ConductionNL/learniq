@@ -10,6 +10,9 @@
  * statements" from then on. Without an active enrolment the request is refused
  * in words; a render that fails changes nothing.
  *
+ * The same flow keeps her overview of results ("Cijferoverzicht"): the final
+ * grades of that enrolment with a value, rendered with their own template.
+ *
  * @category Service
  * @package  OCA\Learniq\Service\Portal
  *
@@ -25,6 +28,7 @@
  * @link https://conduction.nl
  *
  * @spec openspec/changes/school-documents-on-the-portal/specs/portal-contribution/spec.md#requirement-a-pupil-asks-for-a-proof-of-enrolment
+ * @spec openspec/changes/school-documents-on-the-portal/specs/portal-contribution/spec.md#requirement-a-learner-asks-for-an-overview-of-her-results
  */
 
 declare(strict_types=1);
@@ -33,39 +37,27 @@ namespace OCA\Learniq\Service\Portal;
 
 use OCA\Learniq\Kernel\AppIdentity;
 use OCA\Learniq\Kernel\Contracts\ProofOfEnrolmentInterface;
-use OCA\OpenRegister\Service\ObjectService;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Utility\ITimeFactory;
+use OCP\IL10N;
 use OCP\IUser;
 use OCP\L10N\IFactory;
-use Psr\Log\LoggerInterface;
-use Throwable;
 
 /**
- * Renders a learner's proof of enrolment and keeps it on the enrolment.
+ * Renders a learner's proof of enrolment, or her overview of results, and
+ * keeps it on the enrolment.
  *
  * @spec openspec/changes/school-documents-on-the-portal/specs/portal-contribution/spec.md#requirement-a-pupil-asks-for-a-proof-of-enrolment
+ * @spec openspec/changes/school-documents-on-the-portal/specs/portal-contribution/spec.md#requirement-a-learner-asks-for-an-overview-of-her-results
  */
 class ProofOfEnrolment implements ProofOfEnrolmentInterface {
 
-	private const REGISTER = 'learniq';
-
 	private const ENROLMENT_SCHEMA = 'enrolment';
-
-	/**
-	 * The render template of the proof, in filinq.
-	 */
-	public const TEMPLATE_SLUG = 'proof-of-enrolment';
 
 	/**
 	 * The month a school year starts in: August.
 	 */
 	private const YEAR_START_MONTH = 8;
-
-	/**
-	 * The most enrolments one read holds.
-	 */
-	private const LIMIT = 200;
 
 	/**
 	 * The refusal reasons in words.
@@ -76,23 +68,25 @@ class ProofOfEnrolment implements ProofOfEnrolmentInterface {
 		'no-active-enrolment' => 'You have no active enrolment this school year, so there is nothing to prove yet. Ask your school.',
 		'render-failed' => 'The proof of enrolment could not be made just now. Try again later.',
 		'no-account' => 'Your school account is not ready for this yet. Ask your school.',
+		'no-results' => 'There are no results to list yet. Your overview can be made once your first final grade is in.',
+		'results-render-failed' => 'Your overview of results could not be made just now. Try again later.',
 	];
 
 	/**
 	 * Constructor.
 	 *
-	 * @param ObjectService       $objectService OpenRegister object access, for the enrolments.
-	 * @param RecordPdf           $pdf           Renders the proof and keeps it on the enrolment.
-	 * @param IFactory            $l10nFactory   The learner's language.
-	 * @param ITimeFactory        $time          Today, for the school year and the issue date.
-	 * @param LoggerInterface     $logger        PSR logger.
+	 * @param EnrolmentReads $reads       Her active enrolment.
+	 * @param ResultLines    $results     The lines of her overview of results.
+	 * @param RecordPdf      $pdf         Renders the document and keeps it on the enrolment.
+	 * @param IFactory       $l10nFactory The learner's language.
+	 * @param ITimeFactory   $time        Today, for the school year and the issue date.
 	 */
 	public function __construct(
-		private readonly ObjectService $objectService,
+		private readonly EnrolmentReads $reads,
+		private readonly ResultLines $results,
 		private readonly RecordPdf $pdf,
 		private readonly IFactory $l10nFactory,
 		private readonly ITimeFactory $time,
-		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
 
@@ -106,39 +100,50 @@ class ProofOfEnrolment implements ProofOfEnrolmentInterface {
 	 * @spec openspec/changes/school-documents-on-the-portal/specs/portal-contribution/spec.md#requirement-a-pupil-asks-for-a-proof-of-enrolment
 	 */
 	public function request(PortalLearner $learner): PortalOutcome {
-		$enrolment = $this->activeEnrolment(learnerRef: $learner->profileRef);
+		$enrolment = $this->reads->activeEnrolment(learnerRef: $learner->profileRef);
 		if ($enrolment === null) {
-			return new PortalOutcome(status: Http::STATUS_CONFLICT, body: ['error' => 'no_active_enrolment'], reason: 'no-active-enrolment');
+			return $this->noEnrolment();
 		}
 
-		$schoolYear = $this->schoolYear();
-		$language   = $this->l10nFactory->getUserLanguage($learner->user);
-		$title      = $this->l10nFactory->get(AppIdentity::APP_ID, $language)->t('Proof of enrolment, school year %s', [$schoolYear]);
+		$data = [
+			'leerjaar' => ($enrolment['leerjaar'] ?? null),
+			'enrolledOn' => (string)($enrolment['inschrijvingDate'] ?? ''),
+		];
 
-		$made = $this->pdf->make(
-			target: $this->pdf->target(
-				templateSlug: self::TEMPLATE_SLUG,
-				schema: self::ENROLMENT_SCHEMA,
-				recordId: (string)$enrolment['id'],
-				fileName: $title.'.pdf'
-			),
-			data: [
-				'title' => $title,
-				'learnerName' => $learner->user->getDisplayName(),
-				'cohortName' => (string)($enrolment['cohortName'] ?? ''),
-				'programmeId' => (string)($enrolment['programmeId'] ?? ''),
-				'leerjaar' => ($enrolment['leerjaar'] ?? null),
-				'enrolledOn' => (string)($enrolment['inschrijvingDate'] ?? ''),
-				'schoolYear' => $schoolYear,
-				'issuedOn' => date('Y-m-d', $this->time->getTime()),
-			]
-		);
-		if ($made === false) {
-			return new PortalOutcome(status: Http::STATUS_BAD_GATEWAY, body: ['error' => 'render_failed'], reason: 'render-failed');
-		}
-
-		return new PortalOutcome(status: Http::STATUS_CREATED, body: ['status' => 'created', 'title' => $title]);
+		return $this->keep(learner: $learner, document: new EnrolmentDocument(kind: EnrolmentDocument::PROOF, enrolment: $enrolment, data: $data));
 	}//end request()
+
+	/**
+	 * Render the final grades of the learner's active enrolment and keep the
+	 * overview with her documents.
+	 *
+	 * @param PortalLearner $learner The learner, as the portal proved her.
+	 *
+	 * @return PortalOutcome 201 `{status, title, count}`; 409 without an active enrolment or results; 502 on a failed render.
+	 *
+	 * @spec openspec/changes/school-documents-on-the-portal/specs/portal-contribution/spec.md#requirement-a-learner-asks-for-an-overview-of-her-results
+	 */
+	public function requestResults(PortalLearner $learner): PortalOutcome {
+		$enrolment = $this->reads->activeEnrolment(learnerRef: $learner->profileRef);
+		if ($enrolment === null) {
+			return $this->noEnrolment();
+		}
+
+		$lines = $this->results->forEnrolment(enrolment: $enrolment, l10n: $this->l10n(user: $learner->user));
+		if ($lines === []) {
+			return new PortalOutcome(status: Http::STATUS_CONFLICT, body: ['error' => 'no_results'], reason: 'no-results');
+		}
+
+		$outcome = $this->keep(
+			learner: $learner,
+			document: new EnrolmentDocument(kind: EnrolmentDocument::RESULTS, enrolment: $enrolment, data: ['results' => $lines])
+		);
+		if ($outcome->status === Http::STATUS_CREATED) {
+			return new PortalOutcome(status: Http::STATUS_CREATED, body: $outcome->body + ['count' => count($lines)]);
+		}
+
+		return $outcome;
+	}//end requestResults()
 
 	/**
 	 * A refusal reason in the learner's words.
@@ -151,7 +156,7 @@ class ProofOfEnrolment implements ProofOfEnrolmentInterface {
 	 * @spec openspec/changes/school-documents-on-the-portal/specs/portal-contribution/spec.md#requirement-a-pupil-asks-for-a-proof-of-enrolment
 	 */
 	public function message(string $reason, ?IUser $user): string {
-		return $this->translate(user: $user, text: (self::TEXTS[$reason] ?? self::TEXTS['render-failed']));
+		return $this->l10n(user: $user)->t((self::TEXTS[$reason] ?? self::TEXTS['render-failed']));
 	}//end message()
 
 	/**
@@ -173,78 +178,59 @@ class ProofOfEnrolment implements ProofOfEnrolmentInterface {
 	}//end schoolYear()
 
 	/**
-	 * The learner's active enrolment, the most recent first; null when she has none.
+	 * Render one document of the enrolment and keep it on the enrolment,
+	 * titled for this school year.
 	 *
-	 * @param string $learnerRef The learner's ref.
+	 * @param PortalLearner     $learner  The learner.
+	 * @param EnrolmentDocument $document The kind, her active enrolment and what the template shows beyond the common fields.
 	 *
-	 * @return array<string, mixed>|null
+	 * @return PortalOutcome 201 `{status, title}`, or 502 when the render failed.
 	 */
-	private function activeEnrolment(string $learnerRef): ?array {
-		if (trim($learnerRef) === '') {
-			return null;
-		}
+	private function keep(PortalLearner $learner, EnrolmentDocument $document): PortalOutcome {
+		$enrolment  = $document->enrolment;
+		$schoolYear = $this->schoolYear();
+		$title      = $this->l10n(user: $learner->user)->t($document->title(), [$schoolYear]);
 
-		try {
-			$found = $this->objectService->findAll(
-				config: [
-					'filters' => [
-						'register' => self::REGISTER,
-						'schema' => self::ENROLMENT_SCHEMA,
-						'learnerRef' => $learnerRef,
-						'lifecycle' => 'active'
-					],
-					'limit' => self::LIMIT,
-				],
-				_rbac: false,
-				_multitenancy: false
-			);
-		} catch (Throwable $e) {
-			$this->logger->warning('Learniq: the enrolments for a proof of enrolment could not be read', ['reason' => $e->getMessage()]);
-			return null;
-		}
-
-		// Whatever the store answered: hers, active, with an id.
-		$active = array_values(
-			array_filter(
-				array_map(static fn ($row): array => self::toArray(row: $row), (array)$found),
-				static fn (array $row): bool => (string)($row['learnerRef'] ?? '') === $learnerRef
-					&& (string)($row['lifecycle'] ?? '') === 'active'
-					&& (string)($row['id'] ?? '') !== ''
-			)
+		$made = $this->pdf->make(
+			target: $this->pdf->target(
+				templateSlug: $document->templateSlug(),
+				schema: self::ENROLMENT_SCHEMA,
+				recordId: (string)$enrolment['id'],
+				fileName: $title.'.pdf'
+			),
+			data: [
+				'title' => $title,
+				'learnerName' => $learner->user->getDisplayName(),
+				'cohortName' => (string)($enrolment['cohortName'] ?? ''),
+				'programmeId' => (string)($enrolment['programmeId'] ?? ''),
+				'schoolYear' => $schoolYear,
+				'issuedOn' => date('Y-m-d', $this->time->getTime()),
+			] + $document->data
 		);
-		if ($active === []) {
-			return null;
+		if ($made === false) {
+			return new PortalOutcome(status: Http::STATUS_BAD_GATEWAY, body: ['error' => 'render_failed'], reason: $document->failure());
 		}
 
-		usort($active, static fn (array $a, array $b): int => strcmp((string)($b['inschrijvingDate'] ?? ''), (string)($a['inschrijvingDate'] ?? '')));
-
-		return $active[0];
-	}//end activeEnrolment()
+		return new PortalOutcome(status: Http::STATUS_CREATED, body: ['status' => 'created', 'title' => $title]);
+	}//end keep()
 
 	/**
-	 * A text in the user's language.
+	 * The refusal without an active enrolment.
 	 *
-	 * @param IUser|null $user The user, or null for the default language.
-	 * @param string     $text The English source text, one of TEXTS.
-	 *
-	 * @return string
+	 * @return PortalOutcome
 	 */
-	private function translate(?IUser $user, string $text): string {
-		return $this->l10nFactory->get(AppIdentity::APP_ID, $this->l10nFactory->getUserLanguage($user))->t($text);
-	}//end translate()
+	private function noEnrolment(): PortalOutcome {
+		return new PortalOutcome(status: Http::STATUS_CONFLICT, body: ['error' => 'no_active_enrolment'], reason: 'no-active-enrolment');
+	}//end noEnrolment()
 
 	/**
-	 * A stored row as an array.
+	 * The learner's words.
 	 *
-	 * @param mixed $row The row as the store answered it.
+	 * @param IUser|null $user The learner, for her language; null for the default.
 	 *
-	 * @return array<string, mixed>
+	 * @return IL10N
 	 */
-	private static function toArray(mixed $row): array {
-		if (is_object($row) === true && method_exists($row, 'jsonSerialize') === true) {
-			return (array)$row->jsonSerialize();
-		}
-
-		return (array)$row;
-	}//end toArray()
+	private function l10n(?IUser $user): IL10N {
+		return $this->l10nFactory->get(AppIdentity::APP_ID, $this->l10nFactory->getUserLanguage($user));
+	}//end l10n()
 }//end class

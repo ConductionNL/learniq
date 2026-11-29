@@ -258,6 +258,39 @@ test.describe('esdoornveen: Mijn Esdoornveen (Milan de Groot)', () => {
 		await expectNoSeriousAxeFinding(page)
 		await boardShot(page, PORTAL, 'Documenten', info)
 	})
+
+	// school-documents-on-the-portal T3: he asks for an overview of his
+	// results; the set gives him one final grade (Mechatronica (niveau 4),
+	// 6.7, achieved), so the overview is made and joins his documents.
+	// @e2e portal-contribution::milans-results-for-a-job-application
+	test('Documenten: he asks for an overview of his results', async ({ browser }, info) => {
+		await ensurePortalAccount(
+			MILAN.user,
+			'student',
+			{ learnerRef: MILAN.ref },
+			MILAN.name,
+		)
+		const page = await signInAs(
+			browser,
+			PORTAL,
+			MILAN.user,
+			info.project.use.viewport ?? { width: 1440, height: 1000 },
+		)
+		await page.goto(
+			`${siteUrl(PORTAL)}&route=${encodeURIComponent('/mijn/learniq/studentDocuments')}`,
+		)
+		await page
+			.getByRole('button', { name: 'Vraag een cijferoverzicht aan' })
+			.first()
+			.click()
+		await expect(
+			page.getByText(/Cijferoverzicht, schooljaar \d{4}-\d{4}/).first(),
+		).toBeVisible({ timeout: 15_000 })
+		if (info.project.name === 'phone') {
+			await expectNoHorizontalScroll(page)
+		}
+		await expectNoSeriousAxeFinding(page)
+	})
 })
 
 /**

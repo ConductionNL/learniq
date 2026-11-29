@@ -54,23 +54,26 @@ class StudentFlowActions {
 	 *
 	 * @spec openspec/specs/attendance/spec.md#requirement-a-learner-checks-in-with-the-code
 	 * @spec openspec/changes/school-documents-on-the-portal/specs/portal-contribution/spec.md#requirement-a-learner-adds-a-document-to-her-own-dossier
+	 * @spec openspec/changes/school-documents-on-the-portal/specs/portal-contribution/spec.md#requirement-a-learner-asks-for-an-overview-of-her-results
 	 */
 	public function actions(): array {
-		return [$this->checkIn(), $this->requestProofOfEnrolment(), $this->uploadStudentDocument()];
+		return [$this->checkIn(), $this->requestProofOfEnrolment(), $this->requestResultsOverview(), $this->uploadStudentDocument()];
 	}//end actions()
 
 	/**
 	 * The action blocks of her Documents page: a proof of enrolment for a
-	 * side job or a travel card (school-documents-on-the-portal T4), and a
-	 * document of her own for her dossier (T3).
+	 * side job or a travel card (school-documents-on-the-portal T4), an
+	 * overview of her results and a document of her own for her dossier (T3).
 	 *
 	 * @return array<int, array<string, string>>
 	 *
 	 * @spec openspec/changes/school-documents-on-the-portal/specs/portal-contribution/spec.md#requirement-a-learner-adds-a-document-to-her-own-dossier
+	 * @spec openspec/changes/school-documents-on-the-portal/specs/portal-contribution/spec.md#requirement-a-learner-asks-for-an-overview-of-her-results
 	 */
 	public function documentBlocks(): array {
 		return [
 			['type' => 'action', 'action' => 'requestProofOfEnrolment'],
+			['type' => 'action', 'action' => 'requestResultsOverview'],
 			['type' => 'action', 'action' => self::UPLOAD_ACTION],
 		];
 	}//end documentBlocks()
@@ -121,6 +124,32 @@ class StudentFlowActions {
 			'successMessage' => 'Your proof of enrolment is ready. You find it under your documents.',
 		];
 	}//end requestProofOfEnrolment()
+
+	/**
+	 * Ask for an overview of her results, for a job application or a next
+	 * school (school-documents-on-the-portal T3). The learner fills in
+	 * nothing: learniq renders the final grades of her active enrolment and
+	 * the overview joins her documents.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/changes/school-documents-on-the-portal/specs/portal-contribution/spec.md#requirement-a-learner-asks-for-an-overview-of-her-results
+	 */
+	private function requestResultsOverview(): array {
+		return [
+			'id' => 'requestResultsOverview',
+			'type' => 'endpoint-forward',
+			'label' => 'Ask for an overview of your results',
+			'endpoint' => '/apps/learniq/api/portal/results-overview',
+			'method' => 'POST',
+			'minTrust' => 'low',
+			'fields' => [],
+			'subjectField' => 'learnerRef',
+			'scopeClaim' => 'learnerRef',
+			'submitLabel' => 'Ask for an overview of your results',
+			'successMessage' => 'Your overview of results is ready. You find it under your documents.',
+		];
+	}//end requestResultsOverview()
 
 	/**
 	 * Add a document to her own dossier ("Document toevoegen" on

@@ -26,6 +26,16 @@ The student audience MUST offer `requestProofOfEnrolment`, which renders a proof
 - **THEN** "Bewijs van inschrijving, schooljaar 2026-2027" appears among her documents
 - @e2e exclude render path asserted in the service's unit tests; spec-only proposal
 
+### Requirement: A learner asks for an overview of her results
+
+The student audience MUST offer `requestResultsOverview`, which renders the final grades of the learner's active enrolment that already carry a value, per course with whether it is passed, as one PDF for the current school year and adds it to her documents; without an active enrolment, or without any final grade with a value yet, it MUST be refused in words and nothing kept.
+
+#### Scenario: Milan's results for a job application
+- **GIVEN** Milan is enrolled this school year and has a final grade for Mechatronica (niveau 4): 6.7, achieved
+- **WHEN** he asks for an overview of his results
+- **THEN** "Cijferoverzicht, schooljaar 2026-2027" appears among his documents, listing the course with its grade and that it is achieved
+- @e2e tests/e2e/portal-design/esdoornveen.spec.ts
+
 ### Requirement: An employer downloads every valid certificate at once
 
 The employer audience MUST offer one download that bundles the certificates of her people that are issued and not expired, and only those.

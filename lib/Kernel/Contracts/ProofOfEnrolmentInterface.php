@@ -51,6 +51,19 @@ interface ProofOfEnrolmentInterface {
 	public function request(PortalLearner $learner): PortalOutcome;
 
 	/**
+	 * Render the final grades of the learner's active enrolment that carry a
+	 * value as one overview for the current school year and keep it with that
+	 * enrolment's documents.
+	 *
+	 * @param PortalLearner $learner The learner, as the portal proved her.
+	 *
+	 * @return PortalOutcome 201 with the document's title, or a refusal with its reason.
+	 *
+	 * @spec openspec/changes/school-documents-on-the-portal/specs/portal-contribution/spec.md#requirement-a-learner-asks-for-an-overview-of-her-results
+	 */
+	public function requestResults(PortalLearner $learner): PortalOutcome;
+
+	/**
 	 * A refusal reason in the learner's words.
 	 *
 	 * @param string     $reason The reason code.
