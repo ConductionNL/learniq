@@ -56,11 +56,19 @@ class SchoolActivityPlanningControllerTest extends TestCase {
 	 *
 	 * @return SchoolActivityPlanningController
 	 */
-	private function controller(bool $signedIn = true, bool $allowed = true, array $body = ['title' => 'Schaakclub', 'capacity' => 20]): SchoolActivityPlanningController {
+	private function controller(
+		bool $signedIn = true,
+		bool $allowed = true,
+		array $body = ['title' => 'Schaakclub', 'capacity' => 20]
+	): SchoolActivityPlanningController {
 		$user = $this->createMock(originalClassName: IUser::class);
 		$user->method('getUID')->willReturn('juf-a');
 		$session = $this->createMock(originalClassName: IUserSession::class);
-		$session->method('getUser')->willReturn($signedIn ? $user : null);
+		$session->method('getUser')->willReturn(null);
+		if ($signedIn === true) {
+			$session = $this->createMock(originalClassName: IUserSession::class);
+			$session->method('getUser')->willReturn($user);
+		}
 
 		$auth = $this->createMock(originalClassName: ActionAuthService::class);
 		$call = $auth->method('requireAction')->with($user, SchoolActivityPlanningController::ACTION);

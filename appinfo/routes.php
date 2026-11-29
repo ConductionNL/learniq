@@ -327,7 +327,12 @@ return \OCA\Learniq\Middleware\Support\ApiPathAliases::withVersionedAliases([
         ['name' => 'schoolActivity#index', 'url' => '/api/school-activities', 'verb' => 'GET'],
         // School-activities-create-close-supervise: create, close and supervisors, so portaliq's admin can drop its staff routes.
         ['name' => 'schoolActivityPlanning#create', 'url' => '/api/school-activities', 'verb' => 'POST'],
-        ['name' => 'schoolActivityPlanning#close', 'url' => '/api/school-activities/{id}/close', 'verb' => 'PUT', 'requirements' => ['id' => '[^/]+']],
+        [
+            'name' => 'schoolActivityPlanning#close',
+            'url' => '/api/school-activities/{id}/close',
+            'verb' => 'PUT',
+            'requirements' => ['id' => '[^/]+'],
+        ],
         [
             'name' => 'schoolActivityPlanning#supervisors',
             'url' => '/api/school-activities/{id}/supervisors',

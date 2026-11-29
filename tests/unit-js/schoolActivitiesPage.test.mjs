@@ -73,7 +73,7 @@ test('an open activity closes through the PUT route, and only an open one shows 
 	assert.equal(action.type, 'api-call')
 	assert.equal(action.method, 'PUT')
 	assert.equal(action.url, '/apps/learniq/api/school-activities/@objectId/close')
-	assert.match(ROUTES, /'url' => '\/api\/school-activities\/\{id\}\/close', 'verb' => 'PUT'/)
+	assert.match(ROUTES, /'url' => '\/api\/school-activities\/\{id\}\/close',\s+'verb' => 'PUT'/)
 	assert.deepEqual(action.visibleWhen, { field: 'status', op: 'eq', value: 'open' })
 })
 

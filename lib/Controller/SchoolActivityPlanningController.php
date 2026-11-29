@@ -28,15 +28,15 @@ declare(strict_types=1);
 
 namespace OCA\Learniq\Controller;
 
-use OCA\Learniq\Kernel\AppIdentity;
 use OCA\Learniq\Kernel\Contracts\SchoolActivityPlanningInterface;
 use OCA\Learniq\Kernel\Contracts\SchoolActivityStaffInterface;
-use OCP\AppFramework\Controller;
-use OCP\AppFramework\Http;
-use OCP\AppFramework\Http\Attribute\NoAdminRequired;
-use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use OCP\IUserSession;
+use OCA\Learniq\Kernel\AppIdentity;
+use OCP\AppFramework\Http\Attribute\NoAdminRequired;
+use OCP\AppFramework\Http\JSONResponse;
+use OCP\AppFramework\Controller;
+use OCP\AppFramework\Http;
 
 /**
  * Create, close and supervise school activities.

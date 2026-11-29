@@ -11,9 +11,11 @@
  *
  * Written for the nightly; not run in the build lane.
  *
- * @e2e openspec/changes/school-activities-create-close-supervise/specs/school-activities/spec.md#requirement-staff-must-be-able-to-create-a-draft-activity
- * @e2e openspec/changes/school-activities-create-close-supervise/specs/school-activities/spec.md#requirement-staff-must-be-able-to-close-an-activity-for-sign-up
- * @e2e openspec/changes/school-activities-create-close-supervise/specs/school-activities/spec.md#requirement-changing-the-supervisors-must-give-new-places-to-the-children-who-waited-longest
+ * @e2e openspec/changes/school-activities-create-close-supervise/specs/school-activities/spec.md#scenario-a-teacher-creates-the-chess-club
+ * @e2e openspec/changes/school-activities-create-close-supervise/specs/school-activities/spec.md#scenario-an-activity-without-a-capacity-is-refused
+ * @e2e openspec/changes/school-activities-create-close-supervise/specs/school-activities/spec.md#scenario-the-chess-club-closes
+ * @e2e openspec/changes/school-activities-create-close-supervise/specs/school-activities/spec.md#scenario-a-third-supervisor-confirms-the-first-child-waiting
+ * @e2e openspec/changes/school-activities-create-close-supervise/specs/school-activities/spec.md#scenario-one-supervisor-less-keeps-every-place
  */
 import { expect, test } from './fixtures.ts'
 import { LiveFixtures } from './live-fixtures.ts'
