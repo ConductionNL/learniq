@@ -323,6 +323,33 @@ class HourWeekTotalRollup implements IEventListener {
 	}//end hours()
 
 	/**
+	 * Whether any total differs from what the placement holds: a number by
+	 * its value, a list by its items, none stored counting as an empty list.
+	 *
+	 * @param array<string, mixed> $row    The placement.
+	 * @param array<string, mixed> $totals The recomputed totals.
+	 *
+	 * @return bool
+	 */
+	private static function moved(array $row, array $totals): bool {
+		foreach ($totals as $field => $value) {
+			if (is_array($value) === true) {
+				if (array_values((array)($row[$field] ?? [])) !== $value) {
+					return true;
+				}
+
+				continue;
+			}
+
+			if ((float)($row[$field] ?? -1) !== $value) {
+				return true;
+			}
+		}
+
+		return false;
+	}//end moved()
+
+	/**
 	 * Write the totals on the placement, only when one of them moved.
 	 *
 	 * @param string                                                                                                           $placementId The placement.
@@ -353,20 +380,7 @@ class HourWeekTotalRollup implements IEventListener {
 				continue;
 			}
 
-			$moved = false;
-			foreach ($totals as $field => $value) {
-				if (is_array($value) === true) {
-					// A list moved when it differs; none stored is an empty list.
-					$moved = ($moved === true || array_values((array)($row[$field] ?? [])) !== $value);
-					continue;
-				}
-
-				if ((float)($row[$field] ?? -1) !== $value) {
-					$moved = true;
-				}
-			}
-
-			if ($moved === false) {
+			if (self::moved(row: $row, totals: $totals) === false) {
 				// Nothing changed, so nothing is written: a write here would
 				// raise another event and walk back into this listener.
 				return;

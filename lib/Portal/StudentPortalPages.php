@@ -165,23 +165,7 @@ class StudentPortalPages {
 		],
 		// The Agreements card reads the fields it always did; the two lists
 		// above are for the overview only.
-		'detail' => [
-			'fields' => [
-				'learnerRef',
-				'trainingCompanyName',
-				'periodFrom',
-				'periodTo',
-				'agreedHours',
-				'hoursApprovedTotal',
-				'hoursWaitingTotal',
-				'hoursReturnedTotal',
-				'lifecycle',
-				'workdaysLabel',
-				'workplaceAddress',
-				'qualificationName',
-				'crebo',
-			],
-		],
+		'detail' => ['fields' => StudentHoursToday::AGREEMENT_FIELDS],
 		'columns' => [
 			['field' => 'trainingCompanyName', 'label' => 'Training company'],
 			['field' => 'hoursApprovedTotal', 'label' => 'Hours approved'],
@@ -390,30 +374,6 @@ class StudentPortalPages {
 			],
 		],
 		'excludeWhen' => ['lookup' => 'submission', 'in' => ['submitted', 'late', 'returned']],
-	];
-
-	/**
-	 * Today's hours on the overview: on a workday of her placement, inside
-	 * its period, until she has written a day line for today, a card with
-	 * the button to her hours page (board esdoornveen/MijnOverzicht; portaliq
-	 * a-task-on-its-own-weekdays). HourWeekTotalRollup keeps `hourDayDates`.
-	 *
-	 * @spec openspec/changes/bpv-hours-per-day/specs/portal-contribution/spec.md#requirement-a-student-writes-hours-per-day-and-keeps-a-draft
-	 */
-	private const STUDENT_HOURS_TODAY_BLOCK = [
-		'type' => 'tasks',
-		'collection' => 'studentBpvPlacements',
-		'display' => 'highlight',
-		'tone' => 'warning',
-		'titleTemplate' => 'Your hours for today have not been written yet',
-		'subtitleFields' => ['trainingCompanyName'],
-		'buttonLabel' => 'Write today\'s hours',
-		'today' => [
-			'weekdays' => 'workdays',
-			'doneDates' => 'hourDayDates',
-			'from' => 'periodFrom',
-			'until' => 'periodTo',
-		],
 	];
 
 	private const STUDENT_LATEST_GRADES_BLOCK = [
@@ -826,7 +786,7 @@ class StudentPortalPages {
 				['type' => 'greeting'],
 				$this->timetableBlock(label: 'Your timetable today', range: 'day'),
 				['type' => 'cta', 'page' => 'studentSessions', 'label' => 'Whole week'],
-				self::STUDENT_HOURS_TODAY_BLOCK,
+				StudentHoursToday::BLOCK,
 				self::STUDENT_HOMEWORK_TASKS_BLOCK,
 				// Her talk invitation links to the booking page (pupil-books-support-lessons-and-mentor-talks, D-5).
 				(new StudentSelfBooking())->invitationTasksBlock(),
