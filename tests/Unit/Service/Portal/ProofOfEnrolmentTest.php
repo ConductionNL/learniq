@@ -26,10 +26,12 @@ declare(strict_types=1);
 
 namespace OCA\Learniq\Tests\Unit\Service\Portal;
 
+use OCA\Learniq\Service\Portal\EnrolmentReads;
 use OCA\Learniq\Service\Portal\PortalLearner;
 use OCA\Learniq\Service\Portal\PortalOutcome;
 use OCA\Learniq\Service\Portal\ProofOfEnrolment;
 use OCA\Learniq\Service\Portal\RecordPdf;
+use OCA\Learniq\Service\Portal\ResultLines;
 use OCA\Learniq\Support\FleetAppId;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\File\FileUpload;
@@ -56,6 +58,8 @@ use RuntimeException;
  * Tests for ProofOfEnrolment.
  */
 #[CoversClass(ProofOfEnrolment::class)]
+#[UsesClass(EnrolmentReads::class)]
+#[UsesClass(ResultLines::class)]
 #[UsesClass(PortalLearner::class)]
 #[UsesClass(PortalOutcome::class)]
 #[UsesClass(FleetAppId::class)]
@@ -144,8 +148,11 @@ class ProofOfEnrolmentTest extends TestCase {
 
 		$logger = $this->createMock(originalClassName: LoggerInterface::class);
 
+		$reads = new EnrolmentReads(objectService: $store, logger: $logger);
+
 		return new ProofOfEnrolment(
-			objectService: $store,
+			reads: $reads,
+			results: new ResultLines(reads: $reads),
 			pdf: new RecordPdf(
 				objectService: $store,
 				fileService: $files,
@@ -156,8 +163,7 @@ class ProofOfEnrolmentTest extends TestCase {
 				logger: $logger
 			),
 			l10nFactory: $factory,
-			time: $time,
-			logger: $logger
+			time: $time
 		);
 	}//end service()
 

@@ -27,11 +27,13 @@ declare(strict_types=1);
 
 namespace OCA\Learniq\Tests\Unit\Service\Portal;
 
+use OCA\Learniq\Service\Portal\EnrolmentReads;
+use OCA\Learniq\Service\Portal\EnrolmentDocument;
 use OCA\Learniq\Service\Portal\PortalLearner;
 use OCA\Learniq\Service\Portal\PortalOutcome;
 use OCA\Learniq\Service\Portal\ProofOfEnrolment;
 use OCA\Learniq\Service\Portal\RecordPdf;
-use OCA\Learniq\Service\Portal\ResultsOverview;
+use OCA\Learniq\Service\Portal\ResultLines;
 use OCA\Learniq\Support\FleetAppId;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\File\FileUpload;
@@ -55,15 +57,17 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
- * Tests for ResultsOverview.
+ * Tests for ProofOfEnrolment::requestResults(), ResultLines and EnrolmentReads.
  */
-#[CoversClass(ResultsOverview::class)]
-#[UsesClass(ProofOfEnrolment::class)]
+#[CoversClass(ProofOfEnrolment::class)]
+#[CoversClass(ResultLines::class)]
+#[CoversClass(EnrolmentReads::class)]
+#[UsesClass(EnrolmentDocument::class)]
 #[UsesClass(RecordPdf::class)]
 #[UsesClass(PortalLearner::class)]
 #[UsesClass(PortalOutcome::class)]
 #[UsesClass(FleetAppId::class)]
-class ResultsOverviewTest extends TestCase {
+class ProofOfEnrolmentResultsTest extends TestCase {
 
 	/**
 	 * What the render call was sent.
@@ -98,9 +102,9 @@ class ResultsOverviewTest extends TestCase {
 	 * @param array<int, array<string, mixed>> $grades     What the store answers for final grades.
 	 * @param string|RuntimeException          $render     The render answer's body, or what the call throws.
 	 *
-	 * @return ResultsOverview
+	 * @return ProofOfEnrolment
 	 */
-	private function service(array $enrolments, array $grades, string|RuntimeException $render='%PDF-1.7 results'): ResultsOverview {
+	private function service(array $enrolments, array $grades, string|RuntimeException $render='%PDF-1.7 results'): ProofOfEnrolment {
 		$store = $this->createMock(originalClassName: ObjectService::class);
 		$store->method('findAll')->willReturnCallback(
 			static function (array $config) use ($enrolments, $grades): array {
@@ -172,14 +176,9 @@ class ResultsOverviewTest extends TestCase {
 			logger: $logger
 		);
 
-		return new ResultsOverview(
-			objectService: $store,
-			enrolments: new ProofOfEnrolment(objectService: $store, pdf: $pdf, l10nFactory: $factory, time: $time, logger: $logger),
-			pdf: $pdf,
-			l10nFactory: $factory,
-			time: $time,
-			logger: $logger
-		);
+		$reads = new EnrolmentReads(objectService: $store, logger: $logger);
+
+		return new ProofOfEnrolment(reads: $reads, results: new ResultLines(reads: $reads), pdf: $pdf, l10nFactory: $factory, time: $time);
 	}//end service()
 
 	/**
@@ -222,7 +221,7 @@ class ResultsOverviewTest extends TestCase {
 				['learnerRef' => 'noor', 'courseId' => 'c-ned', 'value' => 9.0, 'passed' => true],
 				['learnerRef' => 'milan', 'programmeId' => 'p-1', 'value' => '6.5'],
 			]
-		)->request($this->milan());
+		)->requestResults($this->milan());
 
 		self::assertSame(expected: 201, actual: $outcome->status);
 		self::assertSame(expected: 'nl:Results overview, school year 2026-2027', actual: $outcome->body['title']);
@@ -252,7 +251,7 @@ class ResultsOverviewTest extends TestCase {
 	 */
 	public function testWithoutResultsNothingIsMade(): void {
 		$service = $this->service(enrolments: $this->enrolment(), grades: [['learnerRef' => 'milan', 'courseId' => 'c-rek', 'value' => null]]);
-		$outcome = $service->request($this->milan());
+		$outcome = $service->requestResults($this->milan());
 
 		self::assertSame(expected: 409, actual: $outcome->status);
 		self::assertSame(expected: 'no-results', actual: $outcome->reason);
@@ -271,13 +270,13 @@ class ResultsOverviewTest extends TestCase {
 			enrolments: [['id' => 'enr-old', 'learnerRef' => 'milan', 'lifecycle' => 'completed']],
 			grades: [['learnerRef' => 'milan', 'courseId' => 'c-rek', 'value' => 6.0, 'passed' => true]]
 		);
-		$outcome = $service->request($this->milan());
+		$outcome = $service->requestResults($this->milan());
 
 		self::assertSame(expected: 409, actual: $outcome->status);
 		self::assertSame(expected: 'no-active-enrolment', actual: $outcome->reason);
 		self::assertNull(actual: $this->sent);
 		self::assertStringStartsWith(prefix: 'nl:You have no active enrolment', string: $service->message('no-active-enrolment', null));
-		self::assertStringStartsWith(prefix: 'nl:Your overview of results could not be made', string: $service->message('unknown', null));
+		self::assertStringStartsWith(prefix: 'nl:Your overview of results could not be made', string: $service->message('results-render-failed', null));
 	}//end testWithoutAnActiveEnrolmentHeIsRefused()
 
 	/**
@@ -290,10 +289,10 @@ class ResultsOverviewTest extends TestCase {
 			enrolments: $this->enrolment(),
 			grades: [['learnerRef' => 'milan', 'courseId' => 'c-rek', 'value' => 6.0, 'passed' => true]],
 			render: new RuntimeException('down')
-		)->request($this->milan());
+		)->requestResults($this->milan());
 
 		self::assertSame(expected: 502, actual: $outcome->status);
-		self::assertSame(expected: 'render-failed', actual: $outcome->reason);
+		self::assertSame(expected: 'results-render-failed', actual: $outcome->reason);
 		self::assertSame(expected: [], actual: $this->kept);
 	}//end testAFailedRenderKeepsNothing()
 }//end class

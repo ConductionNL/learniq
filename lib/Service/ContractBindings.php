@@ -168,7 +168,6 @@ use OCA\Learniq\Kernel\Contracts\ReportCardPdfDelegationServiceInterface;
 use OCA\Learniq\Kernel\Contracts\ReportCardTemplateSectionResolverInterface;
 use OCA\Learniq\Kernel\Contracts\ReportPeriodLocksInterface;
 use OCA\Learniq\Kernel\Contracts\ReportSubjectGradeRowsInterface;
-use OCA\Learniq\Kernel\Contracts\ResultsOverviewInterface;
 use OCA\Learniq\Kernel\Contracts\RollCallServiceInterface;
 use OCA\Learniq\Kernel\Contracts\RolloverExecutionServiceInterface;
 use OCA\Learniq\Kernel\Contracts\RolloverServiceInterface;
@@ -217,7 +216,6 @@ use OCA\Learniq\Service\CheckIn\CheckInCodeService;
 use OCA\Learniq\Service\CheckIn\CheckInMessages;
 use OCA\Learniq\Service\CheckIn\CheckInService;
 use OCA\Learniq\Service\Portal\ProofOfEnrolment;
-use OCA\Learniq\Service\Portal\ResultsOverview;
 use OCA\Learniq\Service\Portal\EmployerCertificatesArchive;
 use OCA\Learniq\Service\Course\CourseTemplateService;
 use OCA\Learniq\Service\CourseDay\CourseDayStatusService;
@@ -318,7 +316,6 @@ final class ContractBindings {
 		CheckInMessagesInterface::class => CheckInMessages::class,
 		CheckInServiceInterface::class => CheckInService::class,
 		ProofOfEnrolmentInterface::class => ProofOfEnrolment::class,
-		ResultsOverviewInterface::class => ResultsOverview::class,
 		EmployerCertificatesArchiveInterface::class => EmployerCertificatesArchive::class,
 		Cmi5LaunchSessionsInterface::class => Cmi5LaunchSessions::class,
 		Cmi5LaunchTokenServiceInterface::class => Cmi5LaunchTokenService::class,
