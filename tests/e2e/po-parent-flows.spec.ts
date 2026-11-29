@@ -247,9 +247,7 @@ test.describe('po: teacher and parent flows', () => {
 		const form = parent.getByRole('form', {
 			name: 'Afwezigheid van uw kind melden',
 		})
-		await form
-			.getByRole('combobox', { name: 'Kind', exact: true })
-			.selectOption({ label: CHILD.name })
+		await pickChild(form, CHILD.name)
 		await fillAbsenceDays(form, '2026-10-01', '2026-10-01')
 		await form.getByRole('textbox', { name: 'Reden', exact: true }).fill(reason)
 		// Two cards and "Een andere reden" (choice cards, portaliq#1137).
@@ -267,6 +265,8 @@ test.describe('po: teacher and parent flows', () => {
 		const sent = await excuseFor(reason)
 		expect(sent?.learnerRef).toBe(CHILD.ref)
 		expect(sent?.reasonKind).toBe('illness')
+		// The one "Wanneer?" answered both days (trainer-reads-whose-week-it-is T3).
+		expect([sent?.dateFrom, sent?.dateTo]).toEqual(['2026-10-01', '2026-10-01'])
 		await expect(
 			parent.getByRole('cell', { name: reason, exact: true }),
 		).toBeVisible({ timeout: 15_000 })
@@ -391,9 +391,7 @@ test.describe('po: teacher and parent flows', () => {
 		await form
 			.getByRole('combobox', { name: 'Oudergespreksronde' })
 			.selectOption({ label: name })
-		await form
-			.getByRole('combobox', { name: 'Kind', exact: true })
-			.selectOption({ label: CHILD.name })
+		await pickChild(form, CHILD.name)
 		await form.getByLabel('Wat de leerkracht vooraf moet weten').fill(note)
 		await shot(parent, 'd0-booking-form')
 		await form
@@ -614,9 +612,7 @@ test.describe('po: teacher and parent flows', () => {
 		await openPage(parent, 'learniq/parentConferenceFreeSlots')
 		await shot(parent, 'd2-free-times')
 		const form = parent.getByRole('form', { name: 'Kies een tijd' })
-		await form
-			.getByRole('combobox', { name: 'Kind', exact: true })
-			.selectOption({ label: CHILD.name })
+		await pickChild(form, CHILD.name)
 		// The booking form names the time as its own required field
 		// (requiredFields, portaliq#1139), so it reads "Tijd" without a suffix.
 		await form
@@ -791,9 +787,7 @@ test.describe('po: teacher and parent flows', () => {
 		await parent.getByTestId('mijn-greeting-action').click()
 		const form = parent.getByTestId('schema-form').first()
 		const reason = `Koorts, vanaf het overzicht (${RUN})`
-		await form
-			.getByRole('combobox', { name: 'Kind', exact: true })
-			.selectOption({ label: CHILD.name })
+		await pickChild(form, CHILD.name)
 		await fillAbsenceDays(form, '2026-10-09', '2026-10-09')
 		await form.getByRole('textbox', { name: 'Reden', exact: true }).fill(reason)
 		await form
@@ -946,7 +940,8 @@ test.describe('po: teacher and parent flows', () => {
 				email: GUARDIAN.email,
 				acr: ACR_SUBSTANTIAL,
 			})
-			await page.goto(SITE)
+			// The site's home page is public; the sign-in card is on /mijn.
+			await page.goto(`${SITE}&route=${encodeURIComponent('/mijn')}`)
 			await page
 				.getByTestId('site-account-signin')
 				.waitFor({ timeout: 15_000 })
@@ -1243,6 +1238,21 @@ async function fillDate(form: Locator, label: string, iso: string): Promise<void
 	await group.getByLabel('Dag', { exact: true }).fill(day)
 	await group.getByLabel('Maand', { exact: true }).fill(month)
 	await group.getByLabel('Jaar', { exact: true }).fill(year)
+}
+
+/**
+ * Pick the child the report is about: one card per child of hers
+ * (wilgenboom/MobielDetail "Wie is er afwezig?"), its name over the group.
+ *
+ * @param {Locator} form The absence form.
+ * @param {string} name The child's given name.
+ * @return {Promise<void>}
+ */
+async function pickChild(form: Locator, name: string): Promise<void> {
+	await form
+		.getByRole('group', { name: 'Kind', exact: true })
+		.getByRole('radio', { name: new RegExp(`^${name}\\b`) })
+		.check()
 }
 
 /**
