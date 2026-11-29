@@ -15,7 +15,10 @@ namespace OCA\Learniq\Tests\Unit\Service\Pupil;
 
 use JsonSerializable;
 use OCA\Learniq\Service\Pupil\PupilPageReader;
+use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Service\ObjectService;
+use OCP\AppFramework\Db\DoesNotExistException;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -33,6 +36,13 @@ class PupilPageReaderTest extends TestCase {
 	private array $queries = [];
 
 	/**
+	 * The rows read by id: id and schema.
+	 *
+	 * @var array<int, array{0: string, 1: string|null}>
+	 */
+	private array $finds = [];
+
+	/**
 	 * A reader whose store answers every query with the given rows.
 	 *
 	 * @param array<int, mixed> $rows The rows.
@@ -41,11 +51,27 @@ class PupilPageReaderTest extends TestCase {
 	 */
 	private function reader(array $rows): PupilPageReader {
 		$this->queries = [];
+		$this->finds   = [];
 		$objectService = $this->createMock(ObjectService::class);
 		$objectService->method('findAll')->willReturnCallback(
 			function (array $config = [], bool $_rbac = true, bool $_multitenancy = true) use ($rows): array {
 				$this->queries[] = [$config, $_rbac, $_multitenancy];
 				return $rows;
+			}
+		);
+		// A row by its id: OpenRegister's find() throws when it is not there.
+		$objectService->method('find')->willReturnCallback(
+			function (string|int $id, ObjectFindOptions $options) use ($rows): ObjectEntity {
+				$this->finds[] = [(string)$id, $options->schema];
+				foreach ($rows as $row) {
+					if (is_array($row) === true && (string)($row['id'] ?? '') === (string)$id) {
+						$entity = $this->createMock(originalClassName: ObjectEntity::class);
+						$entity->method('jsonSerialize')->willReturn($row);
+						return $entity;
+					}
+				}
+
+				throw new DoesNotExistException('not found');
 			}
 		);
 
@@ -87,12 +113,13 @@ class PupilPageReaderTest extends TestCase {
 		$reader = $this->reader([['id' => 'other'], ['id' => 'fatima-uuid', 'fullName' => 'Fatima Hulstkamp']]);
 
 		$this->assertSame(['id' => 'fatima-uuid', 'fullName' => 'Fatima Hulstkamp'], $reader->profileById(profileId: 'fatima-uuid'));
-		$this->assertSame('fatima-uuid', $this->queries[0][0]['filters']['id']);
+		$this->assertSame(expected: ['fatima-uuid', 'learner-profile'], actual: $this->finds[0]);
+		$this->assertSame(expected: [], actual: $this->queries, message: 'never a findAll() filter on id');
 		$this->assertNull($reader->profileById(profileId: 'missing'));
 
-		$this->queries = [];
+		$this->finds = [];
 		$this->assertNull($reader->profileById(profileId: ''));
-		$this->assertSame([], $this->queries);
+		$this->assertSame(expected: [], actual: $this->finds);
 	}//end testProfileById()
 
 	/**
@@ -106,12 +133,13 @@ class PupilPageReaderTest extends TestCase {
 		$reader = $this->reader(rows: [['id' => 'off-wia', 'name' => 'Wiskunde A'], ['id' => 'off-other']]);
 
 		$this->assertSame(expected: ['id' => 'off-wia', 'name' => 'Wiskunde A'], actual: $reader->byId(schema: 'elective-offer', id: 'off-wia'));
-		$this->assertSame(expected: ['register' => 'learniq', 'schema' => 'elective-offer', 'id' => 'off-wia'], actual: $this->queries[0][0]['filters']);
+		$this->assertSame(expected: ['off-wia', 'elective-offer'], actual: $this->finds[0]);
+		$this->assertSame(expected: [], actual: $this->queries, message: 'never a findAll() filter on id');
 		$this->assertNull(actual: $reader->byId(schema: 'elective-offer', id: 'missing'));
 
-		$this->queries = [];
+		$this->finds = [];
 		$this->assertNull(actual: $reader->byId(schema: 'elective-offer', id: ''));
-		$this->assertSame(expected: [], actual: $this->queries);
+		$this->assertSame(expected: [], actual: $this->finds);
 	}//end testById()
 
 	/**

@@ -28,7 +28,9 @@ declare(strict_types=1);
 
 namespace OCA\Learniq\Service\Pupil;
 
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Service\ObjectService;
+use Throwable;
 
 /**
  * Reads a pupil's records for the pupil's page.
@@ -98,13 +100,7 @@ class PupilPageReader {
 			return null;
 		}
 
-		foreach ($this->rows(schema: 'learner-profile', filters: ['id' => $profileId]) as $row) {
-			if ($this->idOf(row: $row) === $profileId) {
-				return $row;
-			}
-		}
-
-		return null;
+		return $this->byId(schema: 'learner-profile', id: $profileId);
 	}//end profileById()
 
 	/**
@@ -122,13 +118,20 @@ class PupilPageReader {
 			return null;
 		}
 
-		foreach ($this->rows(schema: $schema, filters: ['id' => $id]) as $row) {
-			if ($this->idOf(row: $row) === $id) {
-				return $row;
-			}
+		// By its id with find(): a findAll() filter on `id` is not a property
+		// filter, so OpenRegister answers it with nothing. A missing row throws.
+		try {
+			$options = new ObjectFindOptions(register: self::REGISTER, schema: $schema);
+			$row     = self::asArray(object: $this->objectService->find(id: $id, options: $options, _rbac: false, _multitenancy: false));
+		} catch (Throwable) {
+			return null;
 		}
 
-		return null;
+		if ($row === [] || $this->idOf(row: $row) !== $id) {
+			return null;
+		}
+
+		return $row;
 	}//end byId()
 
 	/**
