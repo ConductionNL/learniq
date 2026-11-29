@@ -240,6 +240,13 @@ class ExamplePortalDeclarationsTest extends TestCase {
 		}
 	}//end testTheSearchPagesDeclareTheirBoardsFiltersAndStyles()
 
+	/**
+	 * Each set's content pages draw their callouts, numbered steps and tables with row headers as the boards do.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/example-sets/spec.md
+	 */
 	public function testTheContentPagesDrawTheirCalloutsStepsAndTablesAsTheBoards(): void {
 		$declarations = new ExamplePortalDeclarations();
 		$pages        = $declarations->forSet(setId: 'po')['pages'];
