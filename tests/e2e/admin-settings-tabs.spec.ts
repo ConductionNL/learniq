@@ -9,9 +9,9 @@
  * second tab.
  *
  * Covers:
- *   @e2e openspec/changes/admin-settings-tabs/specs/navigation/spec.md#scenario-the-page-opens-on-general
- *   @e2e openspec/changes/admin-settings-tabs/specs/navigation/spec.md#scenario-a-link-opens-its-tab-and-a-reload-keeps-it
- *   @e2e openspec/changes/admin-settings-tabs/specs/navigation/spec.md#scenario-an-old-link-still-opens-its-tab
+ *   @e2e openspec/specs/navigation/spec.md#scenario-the-page-opens-on-general
+ *   @e2e openspec/specs/navigation/spec.md#scenario-a-link-opens-its-tab-and-a-reload-keeps-it
+ *   @e2e openspec/specs/navigation/spec.md#scenario-an-old-link-still-opens-its-tab
  */
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from './fixtures.ts'

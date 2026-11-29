@@ -1,0 +1,73 @@
+{
+	"_note": "Every call of t() or n() in the server tree whose first argument is not a string literal, with where its keys come from. 'tree': the keys are string literals somewhere in lib/, templates/ or appinfo/, so scripts/backend-l10n-keys.js already counts them as backend keys. 'external': the keys are not literals in that tree and are listed under 'keys'. npm run check:backend-l10n fails on a site missing here or listed here and gone.",
+	"_meta": {
+		"spdx-license": "EUPL-1.2",
+		"spdx-copyright": "2026 Conduction B.V."
+	},
+	"sites": {
+		"lib/Controller/TimetableExchangeSettingsController.php::update::(string)$error": {
+			"source": "tree",
+			"from": "the refusal literals TimetableExchangeSettings::validate() returns; one built at runtime (an unknown rostering system's name) is no catalogue key and comes back unchanged, as it does today"
+		},
+		"lib/Portal/PortalLabelTranslator.php::translateEntry::$entry->value": {
+			"source": "tree",
+			"from": "the English portal manifests learniq builds as PHP arrays in lib/Portal (PortalContributionProvider and the *SitePages classes)"
+		},
+		"lib/Portal/PortalLabelTranslator.php::translateValueLabels::$label": {
+			"source": "tree",
+			"from": "the value-label maps of PortalValueLabels and the portal manifests in lib/Portal"
+		},
+		"lib/Portal/PortalMessageContacts.php::roleOf::$word": {
+			"source": "tree",
+			"from": "the two literals assigned to $word in the same method"
+		},
+		"lib/Portal/PublicIndexReads.php::word::$text": {
+			"source": "tree",
+			"from": "the literal words its callers in lib/Portal pass"
+		},
+		"lib/Service/Catalogue/CatalogueMessages.php::message::self::TEXTS[$reason] ?? self::TEXTS['not-found']": {
+			"source": "tree",
+			"from": "the class constant TEXTS"
+		},
+		"lib/Service/CheckIn/CheckInMessages.php::message::self::TEXTS[$reason] ?? self::TEXTS['not-found']": {
+			"source": "tree",
+			"from": "the class constant TEXTS"
+		},
+		"lib/Service/Portal/BpvPlacementSteps.php::text::$text": {
+			"source": "tree",
+			"from": "the literal texts its callers in the same class pass"
+		},
+		"lib/Service/Portal/EmployerBookingSteps.php::text::$text": {
+			"source": "tree",
+			"from": "the literal texts its callers in the same class pass"
+		},
+		"lib/Service/Portal/PortalApplicationSubmission.php::refusal::self::TEXTS[$reason] ?? self::TEXTS['not-submitted']": {
+			"source": "tree",
+			"from": "the class constant TEXTS"
+		},
+		"lib/Service/Portal/PortalElectiveSignUp.php::message::self::TEXTS[$reason] ?? self::TEXTS['not-found']": {
+			"source": "tree",
+			"from": "the class constant TEXTS"
+		},
+		"lib/Service/Portal/PortalMessages.php::message::self::TEXTS[$reason] ?? self::TEXTS['not-available']": {
+			"source": "tree",
+			"from": "the class constant TEXTS"
+		},
+		"lib/Service/Portal/ProofOfEnrolment.php::message::(self::TEXTS[$reason] ?? self::TEXTS['render-failed'])": {
+			"source": "tree",
+			"from": "the class constant TEXTS"
+		},
+		"lib/Service/Portal/ProofOfEnrolment.php::keep::$document->title()": {
+			"source": "tree",
+			"from": "the document titles in the class constant of EnrolmentDocument"
+		},
+		"lib/Service/Today/FirstTodayCard.php::title::$forms[0]": {
+			"source": "tree",
+			"from": "the singular and plural forms in the class constant TITLES"
+		},
+		"lib/Service/WorkGroup/WorkGroupMessages.php::message::self::TEXTS[$reason] ?? self::TEXTS['not-found']": {
+			"source": "tree",
+			"from": "the class constant TEXTS"
+		}
+	}
+}
