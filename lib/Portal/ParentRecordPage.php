@@ -350,7 +350,8 @@ class ParentRecordPage {
 			'id' => 'parentChildren',
 			'label' => 'Grades and report cards',
 			'icon' => 'AccountChild',
-			'record' => ['collection' => 'parentChildren', 'titleFields' => ['givenName', 'familyName']],
+			// The child's name is the page's heading (board wilgenboom/Detail: "Vera Hulstkamp"), the page label above it.
+			'record' => ['collection' => 'parentChildren', 'titleFields' => ['givenName', 'familyName'], 'heading' => 'record'],
 			// In the menu: "Mijn kinderen" with one entry per child and the group line under the name
 			// (lane L1 resident menu: `group` + `records.subtitleFields` on a perRecord page; portaliq
 			// keeps `subtitleFields` on `records`, not on `record`, so the page declares both).
