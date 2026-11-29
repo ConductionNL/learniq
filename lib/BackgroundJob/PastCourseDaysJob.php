@@ -24,7 +24,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/past-course-days-drop-off/specs/portal-contribution/spec.md#requirement-a-course-day-that-has-passed-is-no-longer-coming
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-a-course-day-that-has-passed-is-no-longer-coming
  */
 
 declare(strict_types=1);
@@ -42,7 +42,7 @@ use Throwable;
 /**
  * Lets a booking whose course days have passed stop being coming.
  *
- * @spec openspec/changes/past-course-days-drop-off/specs/portal-contribution/spec.md#requirement-a-course-day-that-has-passed-is-no-longer-coming
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-a-course-day-that-has-passed-is-no-longer-coming
  */
 class PastCourseDaysJob extends TimedJob {
 
@@ -81,7 +81,7 @@ class PastCourseDaysJob extends TimedJob {
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The signature is TimedJob's.
 	 *
-	 * @spec openspec/changes/past-course-days-drop-off/specs/portal-contribution/spec.md#requirement-a-course-day-that-has-passed-is-no-longer-coming
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-course-day-that-has-passed-is-no-longer-coming
 	 */
 	protected function run(mixed $argument): void {
 		$today = $this->time->now()->setTimezone(new DateTimeZone(self::ZONE))->format('Y-m-d');
