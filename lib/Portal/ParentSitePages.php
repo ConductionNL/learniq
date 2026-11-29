@@ -334,8 +334,11 @@ class ParentSitePages {
 			'icon' => 'AccountVoice',
 			// The menu's count of rounds still open for booking (board MijnMenu: "Oudergesprekken 1").
 			'badge' => ['collection' => 'parentConferenceRounds', 'label' => '{count} to choose'],
-			'record' => ['collection' => self::CHILDREN, 'titleFields' => ['givenName', 'familyName']],
-			'perRecord' => self::CHILDREN,
+			// One menu item with its count, as board wilgenboom/MijnOverzicht draws it
+			// ("Oudergesprekken 1"); the page opens on the first child and switches
+			// between them (`records`). Listed per child it read "Oudergesprekken"
+			// once per child, without the count.
+			'records' => ['collection' => self::CHILDREN, 'titleFields' => ['givenName', 'familyName']],
 			'blocks' => self::PARENT_CONFERENCES_BLOCKS,
 		];
 	}//end conferencesPage()

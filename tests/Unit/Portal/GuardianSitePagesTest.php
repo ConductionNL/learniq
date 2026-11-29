@@ -165,7 +165,7 @@ class GuardianSitePagesTest extends TestCase {
 	}//end testTheGuardianOverviewIsHomeAndSwitchesChildren()
 
 	/**
-	 * Absence, conversations and grades are listed once per child; every
+	 * The child's own page is listed once per child, the conversations once; every
 	 * collection page keeps its route and leaves the menu.
 	 *
 	 * @return void
@@ -174,10 +174,14 @@ class GuardianSitePagesTest extends TestCase {
 		$pages = self::pages(audience: 'parent');
 		// The absence page is one page for both children (board MijnLijst).
 		self::assertArrayNotHasKey('perRecord', $pages['parentAbsence']);
-		foreach (['parentChildren', 'parentConferences'] as $id) {
-			self::assertSame('parentChildren', $pages[$id]['perRecord'], $id);
-			self::assertSame('parentChildren', $pages[$id]['record']['collection'], $id);
-		}
+		self::assertSame('parentChildren', $pages['parentChildren']['perRecord']);
+		self::assertSame('parentChildren', $pages['parentChildren']['record']['collection']);
+
+		// The conversations are one menu item with the count of open rounds
+		// (board wilgenboom/MijnOverzicht "Oudergesprekken 1"); the page opens on
+		// the first child and switches between them.
+		self::assertArrayNotHasKey('perRecord', $pages['parentConferences']);
+		self::assertSame('parentChildren', $pages['parentConferences']['records']['collection']);
 
 		self::assertSame('My space', $pages['parentCalendar']['group']);
 		// The child's own page sits in "Mijn kinderen" with the group line under the name (lane L1).
