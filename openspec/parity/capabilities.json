@@ -7911,12 +7911,12 @@
       "area": "governance",
       "name": "Keep the GDPR record of processing up to date by itself.",
       "built": {
-        "state": "building",
-        "evidence": "lib/Settings/learniq_register.json: every schema holding personal data carries an x-openregister-processing block (82 of 177 schemas; the others hold none); npm run check:register runs tests/validate-processing-coverage.js, which refuses a release with a personal-data schema without a complete block (tests/unit-js/processingRecordFollowsSchemas.test.mjs, tests/Unit/Settings/ProcessingCoverageTest.php). Left: the live import and export of the record in OpenRegister (governance-processing-record-every-schema 4.1).",
+        "state": "built",
+        "evidence": "lib/Settings/learniq_register.json: every schema holding personal data carries an x-openregister-processing block (82 of 177 schemas; the others hold none); npm run check:register runs tests/validate-processing-coverage.js, which refuses a release with a personal-data schema without a complete block (tests/unit-js/processingRecordFollowsSchemas.test.mjs, tests/Unit/Settings/ProcessingCoverageTest.php). OpenRegister writes the declared activities into the record on import (openregister#11402, ProcessingCatalogueSeeder). Live 28 Nov 2026 (NC 34, MariaDB): the import creates 23 activities as drafts, the record goes from 9 to 32, /api/avg/accountability lists all 23, the 85 schemas with a block attribute to exactly those codes; a re-import keeps them and leaves an officer's edits alone. Recorded in the archived tasks.md.",
         "owner": "ConductionNL/openregister",
-        "change": "governance-processing-record-every-schema",
+        "change": "2026-11-29-governance-processing-record-every-schema",
         "requirement": [
-          "openspec/changes/governance-processing-record-every-schema/specs/avg-verwerkingsregister :: Every schema that holds personal data declares its processing",
+          "openspec/specs/avg-verwerkingsregister :: Every schema that holds personal data declares its processing",
           "openspec/changes/capability-rows-say-what-they-do/specs/avg-verwerkingsregister :: A schema that is added or changed reaches the record of processing without anyone editing the record"
         ],
         "plan": "openspec/changes/capability-rows-say-what-they-do"
