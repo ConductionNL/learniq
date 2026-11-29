@@ -934,8 +934,9 @@ class PortalContributionProviderTest extends TestCase {
 		// The absence report, ending an open illness, then the three conference
 		// actions (direct-conference-booking, absence-reports-seen-and-ended),
 		// then the permission answer (permission-slips), then the leave request
-		// (leave-requests-decided-by-the-school).
-		$this->assertCount(7, $manifest['actions']);
+		// (leave-requests-decided-by-the-school), then the application for a
+		// place (capability-rows-say-what-they-do 2.2).
+		$this->assertCount(expectedCount: 8, haystack: $manifest['actions']);
 		$this->assertSame('reportRecovered', $manifest['actions'][1]['id']);
 		$action = $manifest['actions'][0];
 

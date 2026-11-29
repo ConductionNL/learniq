@@ -6133,7 +6133,9 @@
         "Choose the exam and the candidate you assess.": "Choose the exam and the candidate you assess.",
         "The criteria": "The criteria",
         "Score each criterion of the assessment model. What you fill in is kept as you go.": "Score each criterion of the assessment model. What you fill in is kept as you go.",
-        "Say whether the candidate passed the practical exam.": "Say whether the candidate passed the practical exam."
+        "Say whether the candidate passed the practical exam.": "Say whether the candidate passed the practical exam.",
+        "Applied from portal account": "Applied from portal account",
+        "The portal subject that sent this application on the school portal: the signed-in account of the person who applied, as portaliq signed it into the forward. The server writes it; a value sent for it is replaced. Empty for an application staff entered.": "The portal subject that sent this application on the school portal: the signed-in account of the person who applied, as portaliq signed it into the forward. The server writes it; a value sent for it is replaced. Empty for an application staff entered."
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"

@@ -222,6 +222,8 @@ return \OCA\Learniq\Middleware\Support\ApiPathAliases::withVersionedAliases([
         // The portal's signing action: the candidate at a sitting, the server finds the one submitted assessment.
         ['name' => 'portalPracticalExam#signCandidate', 'url' => '/api/portal/practical-exam-signatures', 'verb' => 'POST'],
         ['name' => 'portalPracticalExam#sitting', 'url' => '/api/portal/practical-exam-sittings/{id}', 'verb' => 'GET'],
+        // An applicant's application to an open admissions round, from the school portal (capability-rows 2.2).
+        ['name' => 'portalApplication#submit', 'url' => '/api/portal/applications', 'verb' => 'POST'],
         // The exam board's practical exam results: only those both assessors signed.
         ['name' => 'practicalExamResults#index',  'url' => '/api/practical-exam-results', 'verb' => 'GET'],
         // internship-hours: the trainer approves or corrects one week of her

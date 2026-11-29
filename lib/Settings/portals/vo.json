@@ -907,6 +907,22 @@
             "props": {
               "text": "Kom kennismaken op een open dag of loop een ochtend mee in de brugklas."
             }
+          },
+          {
+            "id": "vv-aanmelden-03-nlsignin",
+            "widgetKey": "nlSignIn",
+            "gridX": 0,
+            "gridY": 2,
+            "gridWidth": 12,
+            "gridHeight": 3,
+            "props": {
+              "heading": "Uw kind aanmelden voor klas 1",
+              "display": "card",
+              "intro": "U meldt uw kind aan met DigiD. Daarna vult u de naam, de geboortedatum en de huidige school van uw kind in. U krijgt bericht als de school een intakegesprek wil.",
+              "buttonLabel": "Inloggen met DigiD en aanmelden",
+              "signInHref": "/mijn/learniq/parentApplication",
+              "tone": "plain"
+            }
           }
         ]
       }

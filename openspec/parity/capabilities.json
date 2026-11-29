@@ -3349,8 +3349,8 @@
       "area": "enrolment",
       "name": "Take applications from people who want to join.",
       "built": {
-        "state": "specified",
-        "evidence": "lib/Settings/learniq_register.json components.schemas.Application and .AdmissionsRound; src/manifest.d/admissions.json Not built: no applicant-facing application form (admissions pages are staff pages only), and the Application submit transition has no guard checking that the round is open.",
+        "state": "built",
+        "evidence": "lib/Settings/learniq_register.json components.schemas.Application and .AdmissionsRound; src/manifest.d/admissions.json (staff pages). The applicant applies on the school portal after a DigiD sign-in: lib/Portal/ParentApplication.php (submitApplication, off-menu page parentApplication, linked from Vaartveld's /aanmelden), lib/Controller/PortalApplicationController.php (POST /api/portal/applications, verified parent assertion, applicant from its sub), lib/Service/Portal/PortalApplicationSubmission.php, PortalApplicationRounds.php and PortalApplicationDraft.php (the portal organisation's open round only, stored with applicantSubjectRef and submitted through the guarded submit transition as the system); lib/Lifecycle/ApplicationRoundOpenGuard.php refuses a submit to a round that is not open. Tests: tests/Unit/Service/Portal/PortalApplicationSubmissionTest.php, tests/Unit/Controller/PortalApplicationControllerTest.php, tests/Unit/Lifecycle/ApplicationRoundOpenGuardTest.php.",
         "owner": "ConductionNL/learniq",
         "change": "2026-07-16-admissions-and-subject-choice",
         "requirement": [

@@ -376,6 +376,10 @@
             "description": "Certificates taken over from the previous system."
         },
         {
+            "name": "portal-application",
+            "description": "Applications for a place, sent from the school portal."
+        },
+        {
             "name": "portal-practical-exam",
             "description": "Receives the assessor's practical exam form from portaliq."
         },
@@ -4594,6 +4598,39 @@
                     },
                     "404": {
                         "$ref": "#/components/responses/Problem404"
+                    }
+                }
+            }
+        },
+        "/portal/applications": {
+            "post": {
+                "operationId": "portal-application-submit",
+                "summary": "An applicant's application to an open admissions round, sent from the school portal",
+                "description": "An applicant's application to an open admissions round, sent from the school portal after a DigiD sign-in. The applicant is the signed portal subject; a closed or another school's round is refused. Public: it needs no login.",
+                "tags": [
+                    "portal-application"
+                ],
+                "security": [],
+                "parameters": [],
+                "responses": {
+                    "201": {
+                        "description": "The application was stored and submitted.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem403"
                     }
                 }
             }
