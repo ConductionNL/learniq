@@ -96,7 +96,13 @@ class CertificatePdfFileTest extends TestCase {
 		);
 		$config = $this->createMock(originalClassName: IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
-			static fn (string $app, string $key, string $default = ''): string => ($app === 'filinq' && $key === 'report_render_storage_user') ? $storageUser : $default
+			static function (string $app, string $key, string $default = '') use ($storageUser): string {
+				if ($app === 'filinq' && $key === 'report_render_storage_user') {
+					return $storageUser;
+				}
+
+				return $default;
+			}
 		);
 
 		return new CertificatePdfFile(rootFolder: $root, logger: new NullLogger(), appConfig: $config);
