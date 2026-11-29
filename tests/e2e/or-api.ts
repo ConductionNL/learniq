@@ -77,11 +77,16 @@ export async function createObject(
 	body: Record<string, unknown>,
 ): Promise<string | null> {
 	const payload = { tenant_id: await seededTenantId(page), ...body }
+	// A cookie-session write needs the OCS header, or Nextcloud's CSRF check
+	// answers 412 and nothing is created.
 	const resp = await page.request.post(
 		`/index.php/apps/openregister/api/objects/${REGISTER_SLUG}/${slug}`,
-		{ data: payload },
+		{ headers: { 'OCS-APIRequest': 'true' }, data: payload },
 	)
-	if (!resp.ok()) return null
+	if (!resp.ok()) {
+		console.warn(`[or-api] create ${slug} -> ${resp.status()}: ${(await resp.text()).slice(0, 300)}`)
+		return null
+	}
 	const created = await resp.json().catch(() => null)
 	const id = created?.['@self']?.uuid ?? created?.uuid ?? created?.id
 	return typeof id === 'string' ? id : null
