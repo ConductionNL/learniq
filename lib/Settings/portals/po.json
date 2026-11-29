@@ -8,6 +8,7 @@
     "theme": "wilgenboom",
     "themeFallback": "example-basisschool",
     "headerVariant": "double",
+    "breadcrumb": "page",
     "locales": [
       "nl",
       "en"

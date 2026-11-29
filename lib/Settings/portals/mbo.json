@@ -8,6 +8,7 @@
     "theme": "esdoornveen",
     "themeFallback": "example-college",
     "headerVariant": "double",
+    "breadcrumb": "page",
     "locales": [
       "nl",
       "en"
