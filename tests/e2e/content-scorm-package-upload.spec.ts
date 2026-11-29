@@ -201,6 +201,15 @@ test.describe('a SCORM 1.2 package reports its own completion', () => {
 		)
 		expect(published.ok(), `publish lesson -> ${published.status()}`).toBeTruthy()
 
+		// An import lands as a draft course; a learner reads published courses
+		// only (the Course schema's read rule), so publish it as a teacher would.
+		const course = await (await api.get(`/index.php/apps/openregister/api/objects/learniq/course/${courseId}`)).json()
+		const coursePublished = await api.put(
+			`/index.php/apps/openregister/api/objects/learniq/course/${courseId}`,
+			{ data: { ...course, lifecycle: 'published' } },
+		)
+		expect(coursePublished.ok(), `publish course -> ${coursePublished.status()}`).toBeTruthy()
+
 		// Enrol a temporary learner.
 		const learner = await fx.user('learner', ['learners'])
 		await fx.object('enrolment', {
