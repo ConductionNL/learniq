@@ -16,6 +16,7 @@
  * @e2e openspec/changes/school-activities-create-close-supervise/specs/school-activities/spec.md#scenario-the-chess-club-closes
  * @e2e openspec/changes/school-activities-create-close-supervise/specs/school-activities/spec.md#scenario-a-third-supervisor-confirms-the-first-child-waiting
  * @e2e openspec/changes/school-activities-create-close-supervise/specs/school-activities/spec.md#scenario-one-supervisor-less-keeps-every-place
+ * @e2e openspec/changes/school-activities-create-close-supervise/specs/school-activities/spec.md#scenario-a-trip-that-needs-consent-has-no-text-yet
  */
 import { expect, test } from './fixtures.ts'
 import { LiveFixtures } from './live-fixtures.ts'
@@ -99,6 +100,21 @@ test.describe('school activities: create, close and supervisors', () => {
 		expect((await closed.json()).status).toBe('closed')
 		const board = (await (await api.get(API)).json()).results
 		expect(board.find((row: { id: string }) => row.id === id)?.status).toBe('closed')
+	})
+
+	test('a trip that needs consent does not open without its text', async () => {
+		const api = await fx.api()
+		const created = await (await api.post(API, {
+			data: { title: `e2e Uitje ${fx.run}`, kind: 'trip', target: { schoolRef: 'school-1' }, termStart: '2026-09-07', capacity: 10, consentRequired: true },
+		})).json()
+		const id = String(created.id ?? created['@self']?.id)
+		made.push(`${PORTALIQ}/activityOffer/${id}`)
+
+		const refused = await api.put(`${API}/${id}/open`)
+		expect(refused.status()).toBe(422)
+		expect((await refused.json()).error).toBe('no_consent_statement')
+		const board = (await (await api.get(API)).json()).results
+		expect(board.find((row: { id: string }) => row.id === id)?.status).toBe('draft')
 	})
 
 	test('the Activities page offers Close for sign-up on an open activity', async ({ page }) => {

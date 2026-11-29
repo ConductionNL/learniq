@@ -51,6 +51,11 @@ interface SchoolActivityStaffInterface {
 	public const REASON_NO_PLACES = 'no_places';
 
 	/**
+	 * The activity needs a guardian's consent but has no consent text, so it does not open.
+	 */
+	public const REASON_NO_CONSENT_STATEMENT = 'no_consent_statement';
+
+	/**
 	 * The session is not one of the activity's sessions.
 	 */
 	public const REASON_UNKNOWN_SESSION = 'unknown_session';

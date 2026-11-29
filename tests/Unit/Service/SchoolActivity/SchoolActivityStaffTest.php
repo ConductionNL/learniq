@@ -233,6 +233,27 @@ class SchoolActivityStaffTest extends TestCase {
 	}//end testAnActivityWithoutPlacesDoesNotOpen()
 
 	/**
+	 * An activity that needs consent without a consent text does not open:
+	 * `no_consent_statement`, nothing written, still a draft. With the text it opens.
+	 *
+	 * @spec openspec/changes/school-activities-create-close-supervise/specs/school-activities/spec.md#requirement-an-activity-that-needs-consent-must-not-open-without-its-consent-text
+	 *
+	 * @return void
+	 */
+	public function testAnActivityNeedingConsentDoesNotOpenWithoutItsText(): void {
+		$this->rows[ActivityRecords::OFFER][0]['consentRequired'] = true;
+		$this->rows[ActivityRecords::OFFER][0]['consentStatement'] = '  ';
+		$staff = $this->staff();
+
+		self::assertSame(expected: ['error' => 'no_consent_statement'], actual: $staff->open(activityId: 'act-1'));
+		self::assertSame(expected: [], actual: $this->saves);
+		self::assertSame(expected: 'draft', actual: $this->rows[ActivityRecords::OFFER][0]['status']);
+
+		$this->rows[ActivityRecords::OFFER][0]['consentStatement'] = 'Ik geef toestemming voor de schaakclub.';
+		self::assertSame(expected: 'open', actual: $staff->open(activityId: 'act-1')['status']);
+	}//end testAnActivityNeedingConsentDoesNotOpenWithoutItsText()
+
+	/**
 	 * Where photos are taken each child carries the signing guardian's consent; absent reads as no.
 	 *
 	 * @return void
