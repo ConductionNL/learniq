@@ -16,7 +16,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/school-activities-create-close-supervise/specs/school-activities/spec.md
+ * @spec openspec/specs/school-activities/spec.md
  */
 
 declare(strict_types=1);
@@ -177,7 +177,7 @@ class SchoolActivityPlanningTest extends TestCase {
 	/**
 	 * A new activity is saved in portaliq's register as a draft with its author.
 	 *
-	 * @spec openspec/changes/school-activities-create-close-supervise/specs/school-activities/spec.md#requirement-staff-must-be-able-to-create-a-draft-activity
+	 * @spec openspec/specs/school-activities/spec.md#requirement-staff-must-be-able-to-create-a-draft-activity
 	 *
 	 * @return void
 	 */
@@ -197,7 +197,7 @@ class SchoolActivityPlanningTest extends TestCase {
 	/**
 	 * A draft without a capacity is refused and nothing is saved.
 	 *
-	 * @spec openspec/changes/school-activities-create-close-supervise/specs/school-activities/spec.md#requirement-staff-must-be-able-to-create-a-draft-activity
+	 * @spec openspec/specs/school-activities/spec.md#requirement-staff-must-be-able-to-create-a-draft-activity
 	 *
 	 * @return void
 	 */
@@ -214,7 +214,7 @@ class SchoolActivityPlanningTest extends TestCase {
 	/**
 	 * Closing writes status closed over the activity and keeps the rest of it.
 	 *
-	 * @spec openspec/changes/school-activities-create-close-supervise/specs/school-activities/spec.md#requirement-staff-must-be-able-to-close-an-activity-for-sign-up
+	 * @spec openspec/specs/school-activities/spec.md#requirement-staff-must-be-able-to-close-an-activity-for-sign-up
 	 *
 	 * @return void
 	 */
@@ -230,7 +230,7 @@ class SchoolActivityPlanningTest extends TestCase {
 	/**
 	 * A failed write is reported as unavailable.
 	 *
-	 * @spec openspec/changes/school-activities-create-close-supervise/specs/school-activities/spec.md#requirement-staff-must-be-able-to-close-an-activity-for-sign-up
+	 * @spec openspec/specs/school-activities/spec.md#requirement-staff-must-be-able-to-close-an-activity-for-sign-up
 	 *
 	 * @return void
 	 */
@@ -244,7 +244,7 @@ class SchoolActivityPlanningTest extends TestCase {
 	/**
 	 * A third supervisor confirms both waiting children, the first signed up first.
 	 *
-	 * @spec openspec/changes/school-activities-create-close-supervise/specs/school-activities/spec.md#requirement-changing-the-supervisors-must-give-new-places-to-the-children-who-waited-longest
+	 * @spec openspec/specs/school-activities/spec.md#requirement-changing-the-supervisors-must-give-new-places-to-the-children-who-waited-longest
 	 *
 	 * @return void
 	 */
@@ -263,7 +263,7 @@ class SchoolActivityPlanningTest extends TestCase {
 	/**
 	 * One free place confirms only the child who waited longest.
 	 *
-	 * @spec openspec/changes/school-activities-create-close-supervise/specs/school-activities/spec.md#requirement-changing-the-supervisors-must-give-new-places-to-the-children-who-waited-longest
+	 * @spec openspec/specs/school-activities/spec.md#requirement-changing-the-supervisors-must-give-new-places-to-the-children-who-waited-longest
 	 *
 	 * @return void
 	 */
@@ -279,7 +279,7 @@ class SchoolActivityPlanningTest extends TestCase {
 	/**
 	 * One supervisor less keeps every place and promotes nobody.
 	 *
-	 * @spec openspec/changes/school-activities-create-close-supervise/specs/school-activities/spec.md#requirement-changing-the-supervisors-must-give-new-places-to-the-children-who-waited-longest
+	 * @spec openspec/specs/school-activities/spec.md#requirement-changing-the-supervisors-must-give-new-places-to-the-children-who-waited-longest
 	 *
 	 * @return void
 	 */

@@ -20,7 +20,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/school-activities-create-close-supervise/specs/school-activities/spec.md
+ * @spec openspec/specs/school-activities/spec.md
  */
 
 declare(strict_types=1);
@@ -35,7 +35,7 @@ use Override;
 /**
  * Create, close and supervise school activities.
  *
- * @spec openspec/changes/school-activities-create-close-supervise/specs/school-activities/spec.md
+ * @spec openspec/specs/school-activities/spec.md
  */
 class SchoolActivityPlanning implements SchoolActivityPlanningInterface {
 
@@ -63,7 +63,7 @@ class SchoolActivityPlanning implements SchoolActivityPlanningInterface {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/school-activities-create-close-supervise/specs/school-activities/spec.md#requirement-staff-must-be-able-to-create-a-draft-activity
+	 * @spec openspec/specs/school-activities/spec.md#requirement-staff-must-be-able-to-create-a-draft-activity
 	 */
 	#[Override]
 	public function create(array $params, string $authorRef): array {
@@ -82,7 +82,7 @@ class SchoolActivityPlanning implements SchoolActivityPlanningInterface {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/school-activities-create-close-supervise/specs/school-activities/spec.md#requirement-staff-must-be-able-to-close-an-activity-for-sign-up
+	 * @spec openspec/specs/school-activities/spec.md#requirement-staff-must-be-able-to-close-an-activity-for-sign-up
 	 */
 	#[Override]
 	public function close(string $activityId): array {
@@ -109,7 +109,7 @@ class SchoolActivityPlanning implements SchoolActivityPlanningInterface {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/school-activities-create-close-supervise/specs/school-activities/spec.md#requirement-changing-the-supervisors-must-give-new-places-to-the-children-who-waited-longest
+	 * @spec openspec/specs/school-activities/spec.md#requirement-changing-the-supervisors-must-give-new-places-to-the-children-who-waited-longest
 	 */
 	#[Override]
 	public function setSupervisors(string $activityId, array $supervisorRefs): array {
@@ -137,7 +137,7 @@ class SchoolActivityPlanning implements SchoolActivityPlanningInterface {
 	 *
 	 * @return int How many were confirmed.
 	 *
-	 * @spec openspec/changes/school-activities-create-close-supervise/specs/school-activities/spec.md#requirement-changing-the-supervisors-must-give-new-places-to-the-children-who-waited-longest
+	 * @spec openspec/specs/school-activities/spec.md#requirement-changing-the-supervisors-must-give-new-places-to-the-children-who-waited-longest
 	 */
 	private function promote(array $activity): int {
 		$signups = $this->records->signupsOf(activity: $activity);

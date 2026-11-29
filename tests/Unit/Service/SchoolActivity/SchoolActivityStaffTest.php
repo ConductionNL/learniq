@@ -236,7 +236,7 @@ class SchoolActivityStaffTest extends TestCase {
 	 * An activity that needs consent without a consent text does not open:
 	 * `no_consent_statement`, nothing written, still a draft. With the text it opens.
 	 *
-	 * @spec openspec/changes/school-activities-create-close-supervise/specs/school-activities/spec.md#requirement-an-activity-that-needs-consent-must-not-open-without-its-consent-text
+	 * @spec openspec/specs/school-activities/spec.md#requirement-an-activity-that-needs-consent-must-not-open-without-its-consent-text
 	 *
 	 * @return void
 	 */

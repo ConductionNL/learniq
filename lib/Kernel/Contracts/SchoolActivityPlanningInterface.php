@@ -53,7 +53,7 @@ interface SchoolActivityPlanningInterface {
 	 *
 	 * @return array<string, mixed> The draft, or the refusal.
 	 *
-	 * @spec openspec/changes/school-activities-create-close-supervise/specs/school-activities/spec.md#requirement-staff-must-be-able-to-create-a-draft-activity
+	 * @spec openspec/specs/school-activities/spec.md#requirement-staff-must-be-able-to-create-a-draft-activity
 	 */
 	public function create(array $params, string $authorRef): array;
 
@@ -64,7 +64,7 @@ interface SchoolActivityPlanningInterface {
 	 *
 	 * @return array<string, mixed> The activity, or the refusal.
 	 *
-	 * @spec openspec/changes/school-activities-create-close-supervise/specs/school-activities/spec.md#requirement-staff-must-be-able-to-close-an-activity-for-sign-up
+	 * @spec openspec/specs/school-activities/spec.md#requirement-staff-must-be-able-to-close-an-activity-for-sign-up
 	 */
 	public function close(string $activityId): array;
 
@@ -76,7 +76,7 @@ interface SchoolActivityPlanningInterface {
 	 *
 	 * @return array<string, mixed> `{activity, promoted}`, or the refusal.
 	 *
-	 * @spec openspec/changes/school-activities-create-close-supervise/specs/school-activities/spec.md#requirement-changing-the-supervisors-must-give-new-places-to-the-children-who-waited-longest
+	 * @spec openspec/specs/school-activities/spec.md#requirement-changing-the-supervisors-must-give-new-places-to-the-children-who-waited-longest
 	 */
 	public function setSupervisors(string $activityId, array $supervisorRefs): array;
 }//end interface
