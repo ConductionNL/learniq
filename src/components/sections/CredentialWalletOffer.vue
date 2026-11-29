@@ -36,6 +36,7 @@
 <script>
 import { CnQrCode } from '@conduction/nextcloud-vue'
 import { getCurrentUser } from '@nextcloud/auth'
+import { sectionObject } from '../../utils/sectionContext.js'
 import { walletOfferState } from '../../utils/walletOffer.js'
 
 export default {
@@ -47,13 +48,16 @@ export default {
 		cnSectionContext: { default: null },
 	},
 
+	// CnBodySections hands its own data-testid down; keep this block's.
+	inheritAttrs: false,
+
 	computed: {
 		/**
 		 * @return {object|null} The block's state, null for anyone but the holder.
 		 * @spec openspec/changes/credential-wallet-offer-for-the-learner/specs/certification/spec.md#requirement-the-holder-sees-the-offer-on-their-own-certificate
 		 */
 		offer() {
-			return walletOfferState(this.cnSectionContext?.value?.object ?? null, getCurrentUser()?.uid ?? '')
+			return walletOfferState(sectionObject(this.cnSectionContext), getCurrentUser()?.uid ?? '')
 		},
 	},
 

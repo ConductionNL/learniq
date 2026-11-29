@@ -100,10 +100,22 @@ test.describe.serial('credential-wallet-offer: the holder sees her offer', () =>
 		accountCreated = true
 		withIntegriq = await integriqEnabled(admin)
 
+		// The credential's learnerId is the learner's profile (format uuid); the
+		// holder is the Nextcloud account in learnerUserId.
+		const profile = await createRow(admin, created, 'learniq', 'learner-profile', {
+			ncUserId: LEARNER.user,
+			tenant_id: TENANT,
+		})
 		const credential = await createRow(admin, created, 'learniq', 'credential', {
-			learnerId: LEARNER.user,
+			learnerId: String(profile.id ?? profile.uuid),
 			learnerUserId: LEARNER.user,
 			kind: 'certificate',
+			// What issuance signs onto a certificate; the offer hands it to integriq.
+			edciPayload: {
+				'@context': ['https://www.w3.org/2018/credentials/v1'],
+				type: ['VerifiableCredential'],
+				credentialSubject: { id: `urn:uuid:${String(profile.id ?? profile.uuid)}`, name: LEARNER.name },
+			},
 			issuedAt: new Date().toISOString(),
 			lifecycle: 'issued',
 			tenant_id: TENANT,

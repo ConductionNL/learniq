@@ -36,6 +36,7 @@ import { generateUrl } from '@nextcloud/router'
 import { NcLoadingIcon, NcNoteCard } from '@nextcloud/vue'
 import { objectsUrl, oneObject } from '../../utils/customPages.js'
 import { planVersionChanges } from '../../utils/planVersionChanges.js'
+import { sectionObject } from '../../utils/sectionContext.js'
 
 export default {
 	name: 'LearningPlanVersionChanges',
@@ -54,7 +55,7 @@ export default {
 		 * @spec openspec/changes/capability-rows-say-what-they-do/specs/learning-plan/spec.md#requirement-a-user-opens-a-plans-earlier-versions-and-sees-what-changed-between-them
 		 */
 		plan() {
-			return this.cnSectionContext?.value?.object ?? null
+			return sectionObject(this.cnSectionContext)
 		},
 
 		/**
