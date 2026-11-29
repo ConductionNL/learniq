@@ -50,6 +50,22 @@ When shillinq first marks the payment request of a booking's invoice settled (`s
 - **THEN** no booking changes
 - @e2e exclude server-side; covered by `BookingInvoiceRequestTest::testOnlyALearniqCourseBookingIsMarkedPaid`
 
+### Requirement: The administration sees the invoices that need attention
+
+The administration MUST find, in one list ("Facturen die aandacht vragen", board warmtepompacademie/LqRolC), every company booking past confirmation (`confirmed` or `completed`) whose invoice does not exist yet (no `invoiceRef`: no price, no company e-mail address, no shillinq administration, or a refused raise) or is `overdue`. The booking MUST carry this as the materialised calculation `invoiceAttention`, so the list is one filtered read. The list MUST be read only and MUST show the booking number, the course, the course day, the places, the confirmation date and the invoice status; the invoice itself stays in shillinq. A received or cancelled booking, and a booking whose invoice is open or paid, MUST NOT be listed.
+
+#### Scenario: A booking without a price
+- **GIVEN** a confirmed booking on a course without a price, so no invoice was asked
+- **WHEN** the administration opens Invoices needing attention
+- **THEN** the booking is listed without an invoice status
+- @e2e exclude written as a register and manifest test; the browser walk belongs to the live lane; covered by `CourseBookingInvoiceAttentionRegisterTest::testABookingPastConfirmationWithoutAnInvoiceOrOverdueNeedsAttention` and `testTheAdministrationsPageListsThoseBookings`
+
+#### Scenario: Open and paid invoices stay off the list
+- **GIVEN** F-2026-1184 is open and F-2026-1122 paid
+- **WHEN** the administration opens Invoices needing attention
+- **THEN** neither booking is listed, and an overdue invoice is
+- @e2e exclude register test; covered by `CourseBookingInvoiceAttentionRegisterTest::testABookingPastConfirmationWithoutAnInvoiceOrOverdueNeedsAttention`
+
 ### Requirement: A course carries its price
 
 A course MUST be able to carry a price excluding VAT, a VAT rate and a price note; the public course page and the employer's booking form MUST show it when set, and MUST show nothing in its place when not set.

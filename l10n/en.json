@@ -6145,7 +6145,13 @@
         "Results overview, school year %s": "Results overview, school year %s",
         "There are no results to list yet. Your overview can be made once your first final grade is in.": "There are no results to list yet. Your overview can be made once your first final grade is in.",
         "Your overview of results could not be made just now. Try again later.": "Your overview of results could not be made just now. Try again later.",
-        "Not achieved": "Not achieved"
+        "Not achieved": "Not achieved",
+        "Invoices needing attention": "Invoices needing attention",
+        "Invoice needs attention": "Invoice needs attention",
+        "Paid": "Paid",
+        "Credited": "Credited",
+        "{shown} of {total} bookings": "{shown} of {total} bookings",
+        "bookings": "bookings"
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"

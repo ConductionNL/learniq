@@ -6718,7 +6718,13 @@ OC.L10N.register(
         "Results overview, school year %s": "Cijferoverzicht, schooljaar %s",
         "There are no results to list yet. Your overview can be made once your first final grade is in.": "Er zijn nog geen cijfers om te tonen. Je cijferoverzicht kan gemaakt worden zodra je eerste eindcijfer binnen is.",
         "Your overview of results could not be made just now. Try again later.": "Je cijferoverzicht kon nu niet gemaakt worden. Probeer het later nog eens.",
-        "Not achieved": "Niet behaald"
+        "Not achieved": "Niet behaald",
+        "Invoices needing attention": "Facturen die aandacht vragen",
+        "Invoice needs attention": "Factuur vraagt aandacht",
+        "Paid": "Betaald",
+        "Credited": "Gecrediteerd",
+        "{shown} of {total} bookings": "{shown} van {total} boekingen",
+        "bookings": "boekingen"
     },
     "nplurals=2; plural=(n != 1);"
 )
