@@ -259,7 +259,7 @@
 			"type": "index",
 			"title": "Activities",
 			"config": {
-				"_note": "school-activities-staff-side T1 (board learniq/LqActiviteiten): the activities of the school with their places, confirmed sign-ups and waiting list. The rows come from GET /api/school-activities (SchoolActivityStaff::board()), which reads portaliq's activityOffer and activitySignup records through OpenRegister and answers only a holder of activity.manage. Places are the lower of the capacity and the supervisors times the children per supervisor (ActivityPlaces). A draft activity opens through PUT /api/school-activities/{id}/open, refused with no_places when it has no place. Guardians sign up on the portal; there is no Add, import or delete here. spec: openspec/changes/school-activities-staff-side/specs/school-activities/spec.md#requirement-staff-must-set-an-activitys-places-by-capacity-and-supervision",
+				"_note": "school-activities-staff-side T1 (board learniq/LqActiviteiten): the activities of the school with their places, confirmed sign-ups and waiting list. The rows come from GET /api/school-activities (SchoolActivityStaff::board()), which reads portaliq's activityOffer and activitySignup records through OpenRegister and answers only a holder of activity.manage. Places are the lower of the capacity and the supervisors times the children per supervisor (ActivityPlaces). A draft activity opens through PUT /api/school-activities/{id}/open, refused with no_places when it has no place; an open one closes through PUT /api/school-activities/{id}/close (school-activities-create-close-supervise T2), and POST /api/school-activities and PUT /api/school-activities/{id}/supervisors serve create and supervisors for the page's later forms. Guardians sign up on the portal; there is no Add, import or delete here. spec: openspec/changes/school-activities-staff-side/specs/school-activities/spec.md#requirement-staff-must-set-an-activitys-places-by-capacity-and-supervision",
 				"showTitle": true,
 				"entitySource": "endpoint",
 				"sourceConfig": {
@@ -325,6 +325,20 @@
 							"field": "status",
 							"op": "eq",
 							"value": "draft"
+						}
+					},
+					{
+						"id": "close-activity",
+						"label": "Close for sign-up",
+						"icon": "LockOutline",
+						"type": "api-call",
+						"method": "PUT",
+						"url": "/apps/learniq/api/school-activities/@objectId/close",
+						"successMessage": "The activity is closed for sign-up.",
+						"visibleWhen": {
+							"field": "status",
+							"op": "eq",
+							"value": "open"
 						}
 					}
 				]
