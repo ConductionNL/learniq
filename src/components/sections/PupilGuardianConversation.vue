@@ -34,6 +34,7 @@ import { CnConversationThread } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'
 import { guardianConversationPath, guardianConversationView } from '../../utils/guardianConversation.js'
+import { sectionObject } from '../../utils/sectionContext.js'
 
 export default {
 	name: 'PupilGuardianConversation',
@@ -65,7 +66,7 @@ export default {
 		 * @spec openspec/changes/learner-list-and-page-follow-the-boards/tasks.md#T5
 		 */
 		pupil() {
-			return this.learnerId || String(this.cnSectionContext?.value?.object?.ncUserId ?? '')
+			return this.learnerId || String(sectionObject(this.cnSectionContext)?.ncUserId ?? '')
 		},
 
 		/**
