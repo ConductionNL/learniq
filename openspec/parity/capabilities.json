@@ -6646,7 +6646,7 @@
         "requirement": "openspec/specs/portal-contribution :: A guardian opens one child and sees everything about them",
         "plan": [
           "integriq/portal-idp-broker-config",
-          "openspec/changes/school-portals-match-their-boards"
+          "openspec/changes/archive/2026-11-29-school-portals-match-their-boards"
         ]
       },
       "provider": "portaliq",
@@ -10047,7 +10047,7 @@
         ],
         "plan": [
           "openspec/changes/archive/2026-11-28-example-portal-declares-its-site",
-          "openspec/changes/school-portals-match-their-boards"
+          "openspec/changes/archive/2026-11-29-school-portals-match-their-boards"
         ]
       },
       "provider": "self",
