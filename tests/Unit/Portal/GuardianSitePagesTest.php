@@ -450,7 +450,7 @@ class GuardianSitePagesTest extends TestCase {
 		self::assertSame('poHourWeeks', $waiting['collection']);
 		self::assertSame('highlight', $waiting['display']);
 		self::assertSame('submittedAt', $waiting['dueField']);
-		self::assertSame(['isoWeek'], $waiting['titleFields']);
+		self::assertSame(['learnerName', 'weekLabel'], $waiting['titleFields']);
 
 		// site-workplace-trainer-portal-design T6b: the placement cards carry their heading (lane L2's
 		// contract gives a collection block a label); the assessments still stand on their columns.

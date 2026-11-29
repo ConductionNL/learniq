@@ -6159,7 +6159,11 @@
         "Workdays (days of the week)": "Workdays (days of the week)",
         "The days of the week the student works at the training company, as ISO weekdays: 1 is Monday, 7 is Sunday. On these days her overview asks for the day's hours until she has written them.": "The days of the week the student works at the training company, as ISO weekdays: 1 is Monday, 7 is Sunday. On these days her overview asks for the day's hours until she has written them.",
         "Days with hours written": "Days with hours written",
-        "Every date the student wrote a day line for, over all weeks of this placement, in date order. The server recomputes it whenever a week is written; a value sent for it is replaced.": "Every date the student wrote a day line for, over all weeks of this placement, in date order. The server recomputes it whenever a week is written; a value sent for it is replaced."
+        "Every date the student wrote a day line for, over all weeks of this placement, in date order. The server recomputes it whenever a week is written; a value sent for it is replaced.": "Every date the student wrote a day line for, over all weeks of this placement, in date order. The server recomputes it whenever a week is written; a value sent for it is replaced.",
+        "Student, as a name": "Student, as a name",
+        "The student whose week this is, as the workplace trainer reads it. The server copies it from the student's profile; a value sent for it is replaced.": "The student whose week this is, as the workplace trainer reads it. The server copies it from the student's profile; a value sent for it is replaced.",
+        "Week, in words": "Week, in words",
+        "The working days of the week, as 28 september tot en met 2 oktober. The server writes it from the week; a value sent for it is replaced.": "The working days of the week, as 28 september tot en met 2 oktober. The server writes it from the week; a value sent for it is replaced."
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"

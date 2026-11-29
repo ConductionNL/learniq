@@ -34,6 +34,7 @@ declare(strict_types=1);
 namespace OCA\Learniq\Service;
 
 use OCA\Learniq\Kernel\Contracts\ReadableCopiesInterface;
+use OCA\Learniq\Service\Portal\HourWeekLabel;
 use OCA\Learniq\Support\ObjectRow;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\IUserManager;
@@ -73,6 +74,8 @@ class ReadableCopies implements ReadableCopiesInterface {
 		'learner-profile' => ['groupLabel' => null, 'fullName' => null, 'teacherName' => null, 'teacherRef' => null],
 		// The certificate lists of the employer's and the participant's portal (portal-certificates).
 		'credential'      => ['learnerName' => null, 'courseName' => null, 'organisationRef' => null, 'validUntilLabel' => null, 'renewalLine' => null],
+		// Whose week it is and which days, for the workplace trainer (trainer-reads-whose-week-it-is).
+		'bpv-hour-week'   => ['learnerName' => null, 'weekLabel' => null],
 	];
 
 	/**
@@ -140,6 +143,7 @@ class ReadableCopies implements ReadableCopiesInterface {
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-new-a-share-names-its-candidate-and-portfolio
 	 * @spec openspec/changes/teacher-availability-reads-words/specs/parent-conferences/spec.md#requirement-the-teacher-availability-list-reads-words
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-guardian-menu-lists-each-child-with-its-group-and-teacher
+	 * @spec openspec/changes/trainer-reads-whose-week-it-is/specs/bpv/spec.md#requirement-the-trainer-reads-whose-week-it-is
 	 */
 	public function derive(string $slug, array $row): array {
 		if ($slug === 'grade-entry') {
@@ -175,6 +179,10 @@ class ReadableCopies implements ReadableCopiesInterface {
 			);
 
 			return $copies->derive(credential: $row);
+		}
+
+		if ($slug === 'bpv-hour-week') {
+			return $this->weekCopies(row: $row);
 		}
 
 		if ($slug === 'learner-profile') {
@@ -214,6 +222,37 @@ class ReadableCopies implements ReadableCopiesInterface {
 			'organisationRef' => $organisation,
 		];
 	}//end participantCopies()
+
+	/**
+	 * The student's name and the week's days, for a week of BPV hours. The
+	 * student comes from the week, else from its placement: the week's own
+	 * stamp may run after this one.
+	 *
+	 * @param array<string, mixed> $row The week as it will be stored.
+	 *
+	 * @return array{learnerName: string|null, weekLabel: string|null}
+	 *
+	 * @throws \Throwable When OpenRegister cannot be read.
+	 *
+	 * @spec openspec/changes/trainer-reads-whose-week-it-is/specs/bpv/spec.md#requirement-the-trainer-reads-whose-week-it-is
+	 */
+	private function weekCopies(array $row): array {
+		$learnerRef = ($row['learnerRef'] ?? null);
+		if (is_string($learnerRef) === false || $learnerRef === '') {
+			$learnerRef = ($this->read(schema: 'bpv-placement', id: $row['bpvPlacementId'] ?? null)['learnerRef'] ?? null);
+		}
+
+		$name = null;
+		$learner = $this->read(schema: 'learner-profile', id: $learnerRef);
+		if ($learner !== null) {
+			$name = $this->personName(profile: $learner);
+		}
+
+		return [
+			'learnerName' => $name,
+			'weekLabel'   => (new HourWeekLabel())->label(isoWeek: $row['isoWeek'] ?? null),
+		];
+	}//end weekCopies()
 
 	/**
 	 * The sessions of a cohort.
