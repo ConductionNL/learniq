@@ -501,6 +501,16 @@ test.describe.serial('esdoornveen: hours per day (Milan and Petra)', () => {
 				{ timeout: 20_000 },
 			)
 			.toBe(true)
+
+		// She reads whose week it is and its days, never "2026-W41"
+		// (trainer-reads-whose-week-it-is T5).
+		const waiting = (await portalRows(petra!, 'bpv-hour-week', 'poHourWeeks')).find(
+			(w) => String(w.id) === weekId,
+		)
+		expect(waiting?.learnerName).toBe(MILAN.name)
+		expect(String(waiting?.weekLabel)).toMatch(/^\d{1,2}( [a-z]+)? tot en met \d{1,2} [a-z]+$/)
+		await petra!.page.goto(`${siteUrl(PORTAL)}&route=${encodeURIComponent('/mijn')}`)
+		await expectTexts(petra!.page, [MILAN.name, String(waiting?.weekLabel)])
 	})
 
 	test('Petra returns the week naming the Monday, with her question', async () => {
