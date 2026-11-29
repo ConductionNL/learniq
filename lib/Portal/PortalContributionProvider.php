@@ -549,6 +549,7 @@ class PortalContributionProvider {
 			$own->studentResultCollections(),
 			$own->studentActivityCollections(site: $site),
 			[$own->studentTestsCollection(), $site->homeworkCollection(), $site->attendanceSummaryCollection(), $site->sessionsCollection()],
+			[$own->studentOwnSchoolCollection()],
 			$booking->electiveCollections(),
 			$booking->conferenceCollections()
 		);
@@ -569,6 +570,8 @@ class PortalContributionProvider {
 			// The overview and a short menu (site-pupil-portal-design).
 			'pages' => $site->pages(collections: $collections, actions: $actions),
 			'notifications' => [],
+			// Her own school and groups, so the school's events reach her (example-set-declares-its-events T3).
+			'learnerAudience' => StudentPortalCollections::LEARNER_AUDIENCE,
 		];
 
 	}//end studentContribution()
