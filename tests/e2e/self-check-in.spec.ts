@@ -55,8 +55,11 @@ test.describe('self check-in', () => {
 		await teacher.goto(`${APP}/sessions/${sessionId}`, {
 			waitUntil: 'domcontentloaded',
 		})
+		// The header actions sit in the page header's menu: "More" on the board
+		// look, "Actions" otherwise. The tab area has an Actions menu of its own.
 		await teacher
-			.getByRole('button', { name: 'Actions' })
+			.getByRole('main')
+			.getByRole('button', { name: /^(More|Actions)$/ })
 			.first()
 			.click({ timeout: 60_000 })
 		await teacher
@@ -66,7 +69,12 @@ test.describe('self check-in', () => {
 			.getByRole('dialog')
 			.getByRole('button', { name: 'Open self check-in', exact: true })
 			.click({ timeout: 30_000 })
-		const codeCell = teacher.locator('.self-check-in__code')
+		// The code reads as a status line under its QR code on the board
+		// (learniq#2071).
+		const codeCell = teacher
+			.getByRole('dialog', { name: 'Check in with this code' })
+			.getByRole('status')
+			.first()
 		await expect(codeCell).toHaveText(/\S+/, { timeout: 30_000 })
 
 		const windows = await fx.find('check-in-window', { sessionId })
@@ -118,9 +126,10 @@ test.describe('self check-in', () => {
 		expect(records[0].status).toBe('present')
 
 		// Teacher: the open board counts the check-in.
-		await expect(teacher.locator('.self-check-in__count')).toHaveText(
-			'1 learner checked in',
-			{ timeout: 60_000 },
-		)
+		await expect(
+			teacher
+				.getByRole('dialog', { name: 'Check in with this code' })
+				.getByText('1 learner checked in', { exact: true }),
+		).toBeVisible({ timeout: 60_000 })
 	})
 })
