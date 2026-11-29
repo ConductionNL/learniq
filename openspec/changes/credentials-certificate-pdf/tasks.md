@@ -22,5 +22,6 @@
 
 ## 5. Close out
 
-- [ ] 5.1 Live check with filinq's render endpoint once it exists: issue one certificate, download its PDF.
-- [ ] 5.2 Set row `cred-certificate-pdf` to built and archive this change.
+- [x] 5.1 Live check with filinq's render endpoint once it exists: issue one certificate, download its PDF.
+  - Live 29 Nov 2026 on a sandbox Nextcloud 34.0.6 (MariaDB) with OpenRegister main and learniq and filinq development: `tests/e2e/credential-certificate-pdf.spec.ts` passed. A course with `certificateTemplateSlug`, completed by a teacher, gets a signed certificate with `pdfRenderStatus: rendered` and a `pdfDocumentRef`; the learner downloads a real PDF and a classmate is refused. The first run found a bug: `CertificatePdfFile` looked the file up in the whole tree, where filinq's storage user's files are not mounted for the holder (404 `pdf_missing`). It now reads them through filinq's `report_render_storage_user`, as `ReportCardPdfAttacher` does; PHPUnit `CertificatePdfFileTest`.
+- [ ] 5.2 Set row `cred-certificate-pdf` to built and archive this change. (Row set to built 29 Nov 2026; the archive waits for 1.2, one release after 1.1.)
