@@ -695,14 +695,14 @@ class CredentialVerifyControllerTest extends TestCase {
 	 */
 	#[\PHPUnit\Framework\Attributes\DataProvider('namedStates')]
 	public function testAValidOrExpiredCertificateCarriesTitleAndHolderName(array $overrides, bool $valid): void {
-		$this->objectService->method('find')->willReturn($this->stubEntity($this->namedCredential(overrides: $overrides)));
+		$this->objectService->method('find')->willReturn($this->stubEntity(data: $this->namedCredential(overrides: $overrides)));
 
 		$data = $this->controller->verify('cred-named')->getData();
 
-		self::assertSame($valid, $data['valid']);
-		self::assertSame('F-gassen categorie 1', $data['title']);
-		self::assertSame('Sanne de Vries', $data['holderName']);
-		self::assertArrayNotHasKey('learnerId', $data);
+		self::assertSame(expected: $valid, actual: $data['valid']);
+		self::assertSame(expected: 'F-gassen categorie 1', actual: $data['title']);
+		self::assertSame(expected: 'Sanne de Vries', actual: $data['holderName']);
+		self::assertArrayNotHasKey(key: 'learnerId', array: $data);
 	}//end testAValidOrExpiredCertificateCarriesTitleAndHolderName()
 
 	/**
@@ -721,22 +721,27 @@ class CredentialVerifyControllerTest extends TestCase {
 		];
 
 		foreach ($answers as $state => $stored) {
-			$objectService = $this->createMock(ObjectService::class);
-			$objectService->method('find')->willReturn($stored === null ? null : $this->stubEntity($stored));
+			$found = null;
+			if ($stored !== null) {
+				$found = $this->stubEntity(data: $stored);
+			}
+
+			$objectService = $this->createMock(originalClassName: ObjectService::class);
+			$objectService->method('find')->willReturn($found);
 			$controller = new CredentialVerifyController(
-				request: $this->createMock(IRequest::class),
+				request: $this->createMock(originalClassName: IRequest::class),
 				objectService: $objectService,
-				proofs: new JwsProofVerifier($this->keyManagementService),
+				proofs: new JwsProofVerifier(keys: $this->keyManagementService),
 				throttler: $this->throttler,
-				logger: $this->createMock(LoggerInterface::class),
-				urlGenerator: $this->createMock(IURLGenerator::class),
+				logger: $this->createMock(originalClassName: LoggerInterface::class),
+				urlGenerator: $this->createMock(originalClassName: IURLGenerator::class),
 			);
 
 			$data = $controller->verify('cred-' . $state)->getData();
 
-			self::assertFalse($data['valid'], $state);
-			self::assertArrayNotHasKey('title', $data, $state);
-			self::assertArrayNotHasKey('holderName', $data, $state);
+			self::assertFalse(condition: $data['valid'], message: $state);
+			self::assertArrayNotHasKey(key: 'title', array: $data, message: $state);
+			self::assertArrayNotHasKey(key: 'holderName', array: $data, message: $state);
 		}
 	}//end testRevokedForgedUnknownAndNonIssuedCertificatesCarryNoName()
 
@@ -747,12 +752,12 @@ class CredentialVerifyControllerTest extends TestCase {
 	 */
 	public function testACertificateWithoutCopiesLeavesTheNamesOut(): void {
 		$stored = $this->namedCredential(overrides: ['courseName' => null, 'learnerName' => '  ']);
-		$this->objectService->method('find')->willReturn($this->stubEntity($stored));
+		$this->objectService->method('find')->willReturn($this->stubEntity(data: $stored));
 
 		$data = $this->controller->verify('cred-bare')->getData();
 
-		self::assertTrue($data['valid']);
-		self::assertArrayNotHasKey('title', $data);
-		self::assertArrayNotHasKey('holderName', $data);
+		self::assertTrue(condition: $data['valid']);
+		self::assertArrayNotHasKey(key: 'title', array: $data);
+		self::assertArrayNotHasKey(key: 'holderName', array: $data);
 	}//end testACertificateWithoutCopiesLeavesTheNamesOut()
 }//end class
