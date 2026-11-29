@@ -2043,7 +2043,10 @@ class FennaStory:
         talks = self.b.add("conference-round", {
             "name": "Mentorgesprekken 3HV-B, oktober 2026", "cohortIds": [self.h4b["uuid"]], "teacherIds": [STORY_MENTOR],
             "slotDurationMinutes": 10, "bufferMinutes": 10,
-            "bookingOpensAt": stamp(TODAY, 7, 50), "bookingClosesAt": stamp(dt.date(2026, 10, 9), 23, 59),
+            "bookingOpensAt": stamp(TODAY, 7, 50),
+            # Booking closes the evening before the first talks, so a set loaded on a
+            # Saturday or Sunday (which shifts to the week before) can still be booked.
+            "bookingClosesAt": stamp(dt.date(2026, 10, 12), 23, 59),
             "invitedLearnerIds": list(self.h4b["learnerIds"]), "invitedLearnerRefs": self.learner_refs,
             "bookingMode": "direct", "maxBookingsPerChild": 1, "lifecycle": "booking-open",
             # Noor books her own talk; her father gets a notice (pupil-books-support-lessons-and-mentor-talks).
