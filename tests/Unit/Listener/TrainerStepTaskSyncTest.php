@@ -51,12 +51,12 @@ final class TrainerStepTaskSyncTest extends TestCase {
 	 */
 	private function listener(bool $throws = false): TrainerStepTaskSync {
 		$this->calls = [];
-		$resolver = $this->createMock(ListenerSchemaResolver::class);
+		$resolver = $this->createMock(originalClassName: ListenerSchemaResolver::class);
 		$resolver->method('guardSchemaSlug')->willReturnCallback(static fn (?object $entity): string => (string)$entity?->getSchema());
 		$resolver->method('eventRegister')->willReturnCallback(static fn (ObjectTransitionedEvent $event): string => $event->getRegister());
 		$resolver->method('eventSchema')->willReturnCallback(static fn (ObjectTransitionedEvent $event): string => $event->getSchema());
 
-		$steps = $this->createMock(TrainerStepTasks::class);
+		$steps = $this->createMock(originalClassName: TrainerStepTasks::class);
 		$record = function (string $method) use ($throws): \Closure {
 			return function (string $id, string $former = '') use ($method, $throws): void {
 				if ($throws === true) {
@@ -70,7 +70,7 @@ final class TrainerStepTaskSyncTest extends TestCase {
 		$steps->method('syncAgreement')->willReturnCallback($record('agreement'));
 		$steps->method('syncTrainer')->willReturnCallback($record('trainer'));
 
-		return new TrainerStepTaskSync($resolver, $steps, new NullLogger());
+		return new TrainerStepTaskSync(schemaResolver: $resolver, steps: $steps, logger: new NullLogger());
 	}//end listener()
 
 	/**
@@ -86,7 +86,7 @@ final class TrainerStepTaskSyncTest extends TestCase {
 		$listener->handle(new ObjectUpdatedEvent($after, $before));
 		$listener->handle(new ObjectCreatedEvent($after));
 
-		self::assertSame([['placement', 'p1', 'karin'], ['placement', 'p1', '']], $this->calls);
+		self::assertSame(expected: [['placement', 'p1', 'karin'], ['placement', 'p1', '']], actual: $this->calls);
 	}//end testAPlacementSyncsItselfAndNamesTheFormerTrainer()
 
 	/**
@@ -112,8 +112,8 @@ final class TrainerStepTaskSyncTest extends TestCase {
 		));
 
 		self::assertSame(
-			[['placement', 'p1', ''], ['agreement', 'k1', ''], ['agreement', 'k1', ''], ['placement', 'p1', '']],
-			$this->calls
+			expected: [['placement', 'p1', ''], ['agreement', 'k1', ''], ['agreement', 'k1', ''], ['placement', 'p1', '']],
+			actual: $this->calls
 		);
 	}//end testWritesAboutAPlacementReachItsSync()
 
@@ -131,7 +131,7 @@ final class TrainerStepTaskSyncTest extends TestCase {
 		$listener->handle(new ObjectUpdatedEvent($with, $with));
 		$listener->handle(new ObjectUpdatedEvent($without, $without));
 
-		self::assertSame([['trainer', 'karin', '']], $this->calls);
+		self::assertSame(expected: [['trainer', 'karin', '']], actual: $this->calls);
 	}//end testATrainerIsSyncedWhenHerAccountIsRemembered()
 
 	/**
@@ -144,10 +144,10 @@ final class TrainerStepTaskSyncTest extends TestCase {
 		$listener = $this->listener();
 		$listener->handle(new ObjectCreatedEvent(OrEntityFactory::make(['bpvPlacementId' => 'p1'], 'bpv-visit', 'learniq', 'v1')));
 		$listener->handle(new Event());
-		self::assertSame([], $this->calls);
+		self::assertSame(expected: [], actual: $this->calls);
 
-		$failing = $this->listener(true);
+		$failing = $this->listener(throws: true);
 		$failing->handle(new ObjectCreatedEvent(OrEntityFactory::make([], 'bpv-placement', 'learniq', 'p1')));
-		self::assertSame([], $this->calls);
+		self::assertSame(expected: [], actual: $this->calls);
 	}//end testOtherWritesAndFailuresAreQuiet()
 }//end class

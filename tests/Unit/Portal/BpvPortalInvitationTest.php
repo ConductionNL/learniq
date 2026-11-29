@@ -271,14 +271,14 @@ class BpvPortalInvitationTest extends TestCase {
 	public function testTheTrainersAccountIsKeptOnHerRecord(): void {
 		$this->invitation()->invite(role: 'trainer', personRef: self::TRAINER, organisation: 'esdoorn');
 
-		self::assertCount(1, $this->store->saves);
-		self::assertSame('praktijkopleider', $this->store->saves[0]['schema']);
-		self::assertSame(self::TRAINER, $this->store->saves[0]['uuid']);
-		self::assertSame('subject-1', $this->store->rows['praktijkopleider'][0]['portalSubjectRef']);
-		self::assertSame('Karin', $this->store->rows['praktijkopleider'][0]['givenName'], 'the rest of her record stays');
+		self::assertCount(expectedCount: 1, haystack: $this->store->saves);
+		self::assertSame(expected: 'praktijkopleider', actual: $this->store->saves[0]['schema']);
+		self::assertSame(expected: self::TRAINER, actual: $this->store->saves[0]['uuid']);
+		self::assertSame(expected: 'subject-1', actual: $this->store->rows['praktijkopleider'][0]['portalSubjectRef']);
+		self::assertSame(expected: 'Karin', actual: $this->store->rows['praktijkopleider'][0]['givenName'], message: 'the rest of her record stays');
 
 		$this->invitation()->invite(role: 'assessor', personRef: self::ASSESSOR, organisation: 'esdoorn');
-		self::assertSame([], $this->store->saves);
+		self::assertSame(expected: [], actual: $this->store->saves);
 	}//end testTheTrainersAccountIsKeptOnHerRecord()
 
 	/**
@@ -293,7 +293,7 @@ class BpvPortalInvitationTest extends TestCase {
 
 		$result = $this->invitation()->invite(role: 'trainer', personRef: self::TRAINER, organisation: 'esdoorn');
 
-		self::assertSame(['status' => 'invited', 'subjectRef' => 'subject-1'], $result);
+		self::assertSame(expected: ['status' => 'invited', 'subjectRef' => 'subject-1'], actual: $result);
 	}//end testARecordThatCannotBeWrittenLeavesTheInvitationStanding()
 
 	/**

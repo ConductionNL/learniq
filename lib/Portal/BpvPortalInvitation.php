@@ -363,7 +363,10 @@ class BpvPortalInvitation implements BpvPortalInvitationInterface {
 		try {
 			$this->objectService->saveObject(
 				object: array_merge(array_diff_key($person, ['@self' => true, 'id' => true]), [$field => $subjectRef]),
-				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: self::REGISTER, schema: $definition['schema']), uuid: (string)$person['id']),
+				options: new ObjectSaveOptions(
+					target: new ObjectFindTarget(register: self::REGISTER, schema: $definition['schema']),
+					uuid: (string)$person['id']
+				),
 				_rbac: false,
 				_multitenancy: false
 			);

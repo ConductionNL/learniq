@@ -70,21 +70,27 @@ class TrainerStepTasks {
 	private const PARTY_PREFIX = 'party:';
 
 	/**
+	 * Works out the steps.
+	 *
+	 * @var TrainerSteps
+	 */
+	private readonly TrainerSteps $steps;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ObjectService        $objectService Reads the placement and what was written about it.
 	 * @param TaskServiceInterface $tasks         OpenRegister's task lifecycle.
 	 * @param IFactory             $l10nFactory   The instance's language for the task texts.
 	 * @param LoggerInterface      $logger        Reports a step that could not be written.
-	 * @param TrainerSteps         $steps         Works out the steps.
 	 */
 	public function __construct(
 		private readonly ObjectService $objectService,
 		private readonly TaskServiceInterface $tasks,
 		private readonly IFactory $l10nFactory,
 		private readonly LoggerInterface $logger,
-		private readonly TrainerSteps $steps=new TrainerSteps(),
 	) {
+		$this->steps = new TrainerSteps();
 	}//end __construct()
 
 	/**
@@ -115,12 +121,14 @@ class TrainerStepTasks {
 			return;
 		}
 
-		$steps = $this->steps->of(
+		$steps = $this->steps->forPlacement(
 			placement: $placement,
 			trainerId: $trainerId,
-			assessments: $this->rows(schema: 'werkproces-assessment', filters: ['bpvPlacementId' => $placementId]),
-			agreements: $agreements,
-			signatures: $this->signaturesOf(agreements: $agreements)
+			written: [
+				'assessments' => $this->rows(schema: 'werkproces-assessment', filters: ['bpvPlacementId' => $placementId]),
+				'agreements'  => $agreements,
+				'signatures'  => $this->signaturesOf(agreements: $agreements),
+			]
 		);
 		$this->apply(steps: $steps, context: $this->context(placement: $placement, trainerId: $trainerId));
 	}//end syncPlacement()

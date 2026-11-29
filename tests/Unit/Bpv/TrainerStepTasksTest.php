@@ -112,10 +112,10 @@ final class TrainerStepTasksTest extends TestCase {
 	 * @return TrainerStepTasks
 	 */
 	private function tasks(): TrainerStepTasks {
-		$objects = $this->createMock(ObjectService::class);
+		$objects = $this->createMock(originalClassName: ObjectService::class);
 		$objects->method('findAll')->willReturnCallback(function (array $config = [], bool $_rbac = true, bool $_multitenancy = true): array {
-			self::assertFalse($_rbac);
-			self::assertFalse($_multitenancy);
+			self::assertFalse(condition: $_rbac);
+			self::assertFalse(condition: $_multitenancy);
 			$filters = $config['filters'];
 			$rows = ($this->rows[$filters['schema']] ?? []);
 			unset($filters['register'], $filters['schema']);
@@ -135,7 +135,7 @@ final class TrainerStepTasksTest extends TestCase {
 			}));
 		});
 
-		$seam = $this->createMock(TaskServiceInterface::class);
+		$seam = $this->createMock(originalClassName: TaskServiceInterface::class);
 		$seam->method('findByKey')->willReturnCallback(function (string $key): array {
 			if ($this->seamDown === true) {
 				throw new RuntimeException('task table gone');
@@ -161,13 +161,13 @@ final class TrainerStepTasksTest extends TestCase {
 			return new Task($uuid, 'terminated');
 		});
 
-		$l10n = $this->createMock(IL10N::class);
+		$l10n = $this->createMock(originalClassName: IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text, array $parameters = []): string => 'nl:' . vsprintf($text, $parameters));
-		$factory = $this->createMock(IFactory::class);
+		$factory = $this->createMock(originalClassName: IFactory::class);
 		$factory->method('findGenericLanguage')->willReturn('nl');
 		$factory->method('get')->willReturn($l10n);
 
-		return new TrainerStepTasks($objects, $seam, $factory, new NullLogger());
+		return new TrainerStepTasks(objectService: $objects, tasks: $seam, l10nFactory: $factory, logger: new NullLogger());
 	}//end tasks()
 
 	/**
@@ -192,18 +192,18 @@ final class TrainerStepTasksTest extends TestCase {
 	public function testAnAssessmentToWriteIsATask(): void {
 		$this->tasks()->syncPlacement(self::PLACEMENT);
 
-		self::assertCount(1, $this->writes);
+		self::assertCount(expectedCount: 1, haystack: $this->writes);
 		$data = $this->writes[0]['data'];
-		self::assertSame('import', $this->writes[0]['verb']);
-		self::assertSame('nl:Interim assessment of Milan de Groot', $data['title']);
-		self::assertSame('party:subject-karin', $data['assignee']);
-		self::assertSame('external', $data['performerType']);
-		self::assertSame('active', $data['state']);
-		self::assertSame(self::assessmentKey(), $data['taskKey']);
-		self::assertSame(self::PLACEMENT, $data['objectUuid']);
-		self::assertSame('learniq', $data['appId']);
-		self::assertSame('org-zuiddrecht', $data['organisation']);
-		self::assertSame('assessment', $data['metadata']['trainerStep']);
+		self::assertSame(expected: 'import', actual: $this->writes[0]['verb']);
+		self::assertSame(expected: 'nl:Interim assessment of Milan de Groot', actual: $data['title']);
+		self::assertSame(expected: 'party:subject-karin', actual: $data['assignee']);
+		self::assertSame(expected: 'external', actual: $data['performerType']);
+		self::assertSame(expected: 'active', actual: $data['state']);
+		self::assertSame(expected: self::assessmentKey(), actual: $data['taskKey']);
+		self::assertSame(expected: self::PLACEMENT, actual: $data['objectUuid']);
+		self::assertSame(expected: 'learniq', actual: $data['appId']);
+		self::assertSame(expected: 'org-zuiddrecht', actual: $data['organisation']);
+		self::assertSame(expected: 'assessment', actual: $data['metadata']['trainerStep']);
 	}//end testAnAssessmentToWriteIsATask()
 
 	/**
@@ -215,12 +215,12 @@ final class TrainerStepTasksTest extends TestCase {
 	public function testAStepIsRaisedOnce(): void {
 		$this->tasks()->syncPlacement(self::PLACEMENT);
 		$this->tasks()->syncPlacement(self::PLACEMENT);
-		self::assertCount(1, $this->writes);
+		self::assertCount(expectedCount: 1, haystack: $this->writes);
 
 		$this->byKey[self::assessmentKey()] = [new Task('task-old', 'completed', 'party:subject-karin')];
 		$this->writes = [];
 		$this->tasks()->syncPlacement(self::PLACEMENT);
-		self::assertSame([], $this->writes);
+		self::assertSame(expected: [], actual: $this->writes);
 	}//end testAStepIsRaisedOnce()
 
 	/**
@@ -235,12 +235,18 @@ final class TrainerStepTasksTest extends TestCase {
 		];
 
 		$this->tasks()->syncPlacement(self::PLACEMENT);
-		self::assertSame([], $this->writes, 'a draft is not written yet');
+		self::assertSame(expected: [], actual: $this->writes, message: 'a draft is not written yet');
 
-		$this->rows['werkproces-assessment'][] = ['id' => 'a1', 'bpvPlacementId' => self::PLACEMENT, 'assessorId' => self::KARIN, 'lifecycle' => 'submitted'];
+		$this->rows['werkproces-assessment'][] = [
+			'id'             => 'a1',
+			'bpvPlacementId' => self::PLACEMENT,
+			'assessorId'     => self::KARIN,
+			'lifecycle'      => 'submitted',
+		];
 		$this->tasks()->syncPlacement(self::PLACEMENT);
 
-		self::assertSame([['verb' => 'complete', 'uuid' => 'task-1', 'outcome' => 'done', 'actor' => 'party:subject-karin']], $this->writes);
+		$completed = [['verb' => 'complete', 'uuid' => 'task-1', 'outcome' => 'done', 'actor' => 'party:subject-karin']];
+		self::assertSame(expected: $completed, actual: $this->writes);
 	}//end testHerSubmittedAssessmentCompletesTheTask()
 
 	/**
@@ -254,7 +260,7 @@ final class TrainerStepTasksTest extends TestCase {
 
 		$this->tasks()->syncPlacement(self::PLACEMENT);
 
-		self::assertSame([['verb' => 'moot', 'uuid' => 'task-1', 'source' => 'learniq']], $this->writes);
+		self::assertSame(expected: [['verb' => 'moot', 'uuid' => 'task-1', 'source' => 'learniq']], actual: $this->writes);
 	}//end testAnEndedPlacementClosesTheTask()
 
 	/**
@@ -264,8 +270,12 @@ final class TrainerStepTasksTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnAgreementToSignIsATaskUntilSheSigned(): void {
-		$this->rows['werkproces-assessment'] = [['id' => 'a1', 'bpvPlacementId' => self::PLACEMENT, 'assessorId' => self::KARIN, 'lifecycle' => 'confirmed']];
-		$this->rows['praktijkovereenkomst'] = [['id' => self::POK, 'bpvPlacementId' => self::PLACEMENT, 'version' => 2, 'lifecycle' => 'pending-signatures']];
+		$this->rows['werkproces-assessment'] = [
+			['id' => 'a1', 'bpvPlacementId' => self::PLACEMENT, 'assessorId' => self::KARIN, 'lifecycle' => 'confirmed'],
+		];
+		$this->rows['praktijkovereenkomst'] = [
+			['id' => self::POK, 'bpvPlacementId' => self::PLACEMENT, 'version' => 2, 'lifecycle' => 'pending-signatures'],
+		];
 		$this->rows['pok-signature'] = [
 			['id' => 's1', 'subjectId' => self::POK, 'subjectVersion' => 1, 'signerRole' => 'praktijkopleider'],
 			['id' => 's2', 'subjectId' => self::POK, 'subjectVersion' => 2, 'signerRole' => 'student'],
@@ -273,16 +283,17 @@ final class TrainerStepTasksTest extends TestCase {
 
 		$this->tasks()->syncPlacement(self::PLACEMENT);
 
-		self::assertCount(1, $this->writes);
-		self::assertSame('nl:Sign the placement agreement of Milan de Groot', $this->writes[0]['data']['title']);
-		self::assertSame('learniq:trainer-step:agreement:' . self::POK . ':v2:' . self::KARIN, $this->writes[0]['data']['taskKey']);
-		self::assertSame(self::POK, $this->writes[0]['data']['objectUuid']);
+		self::assertCount(expectedCount: 1, haystack: $this->writes);
+		self::assertSame(expected: 'nl:Sign the placement agreement of Milan de Groot', actual: $this->writes[0]['data']['title']);
+		self::assertSame(expected: 'learniq:trainer-step:agreement:' . self::POK . ':v2:' . self::KARIN, actual: $this->writes[0]['data']['taskKey']);
+		self::assertSame(expected: self::POK, actual: $this->writes[0]['data']['objectUuid']);
 
 		$this->rows['pok-signature'][] = ['id' => 's3', 'subjectId' => self::POK, 'subjectVersion' => 2, 'signerRole' => 'praktijkopleider'];
 		$this->writes = [];
 		$this->tasks()->syncAgreement(self::POK);
 
-		self::assertSame([['verb' => 'complete', 'uuid' => 'task-1', 'outcome' => 'done', 'actor' => 'party:subject-karin']], $this->writes);
+		$completed = [['verb' => 'complete', 'uuid' => 'task-1', 'outcome' => 'done', 'actor' => 'party:subject-karin']];
+		self::assertSame(expected: $completed, actual: $this->writes);
 	}//end testAnAgreementToSignIsATaskUntilSheSigned()
 
 	/**
@@ -294,12 +305,12 @@ final class TrainerStepTasksTest extends TestCase {
 	public function testWithoutAPortalAccountNothingIsRaisedUntilSheIsInvited(): void {
 		unset($this->rows['praktijkopleider'][0]['portalSubjectRef']);
 		$this->tasks()->syncPlacement(self::PLACEMENT);
-		self::assertSame([], $this->writes);
+		self::assertSame(expected: [], actual: $this->writes);
 
 		$this->rows['praktijkopleider'][0]['portalSubjectRef'] = 'subject-karin';
 		$this->tasks()->syncTrainer(self::KARIN);
-		self::assertCount(1, $this->writes);
-		self::assertSame('party:subject-karin', $this->writes[0]['data']['assignee']);
+		self::assertCount(expectedCount: 1, haystack: $this->writes);
+		self::assertSame(expected: 'party:subject-karin', actual: $this->writes[0]['data']['assignee']);
 	}//end testWithoutAPortalAccountNothingIsRaisedUntilSheIsInvited()
 
 	/**
@@ -315,9 +326,9 @@ final class TrainerStepTasksTest extends TestCase {
 
 		$this->tasks()->syncPlacement(self::PLACEMENT, self::KARIN);
 
-		self::assertSame(['verb' => 'moot', 'uuid' => 'task-karin', 'source' => 'learniq'], $this->writes[0]);
-		self::assertSame('party:subject-joost', $this->writes[1]['data']['assignee']);
-		self::assertSame(self::assessmentKey(self::JOOST), $this->writes[1]['data']['taskKey']);
+		self::assertSame(expected: ['verb' => 'moot', 'uuid' => 'task-karin', 'source' => 'learniq'], actual: $this->writes[0]);
+		self::assertSame(expected: 'party:subject-joost', actual: $this->writes[1]['data']['assignee']);
+		self::assertSame(expected: self::assessmentKey(trainer: self::JOOST), actual: $this->writes[1]['data']['taskKey']);
 	}//end testAnotherTrainerTakesOver()
 
 	/**
@@ -330,18 +341,18 @@ final class TrainerStepTasksTest extends TestCase {
 	public function testMissingRecordsAndADownSeamAreQuiet(): void {
 		$this->rows['learner-profile'] = [];
 		$this->tasks()->syncPlacement(self::PLACEMENT);
-		self::assertSame('nl:Interim assessment of nl:your student', $this->writes[0]['data']['title']);
+		self::assertSame(expected: 'nl:Interim assessment of nl:your student', actual: $this->writes[0]['data']['title']);
 
 		$this->writes = [];
 		$this->tasks()->syncPlacement('ghost');
 		$this->tasks()->syncAgreement('ghost');
 		$this->tasks()->syncTrainer('  ');
-		self::assertSame([], $this->writes);
+		self::assertSame(expected: [], actual: $this->writes);
 
 		$this->byKey = [];
 		$this->seamDown = true;
 		$this->tasks()->syncPlacement(self::PLACEMENT);
-		self::assertSame([], $this->writes);
+		self::assertSame(expected: [], actual: $this->writes);
 	}//end testMissingRecordsAndADownSeamAreQuiet()
 
 	/**
@@ -353,18 +364,27 @@ final class TrainerStepTasksTest extends TestCase {
 		$steps = new TrainerSteps();
 		$placement = ['id' => 'p1', 'lifecycle' => 'confirmed'];
 
-		$before = $steps->of($placement, 't1', [], [], []);
-		self::assertSame([TrainerStep::MOOT], array_map(static fn (TrainerStep $step): string => $step->state, $before), 'not active yet: nothing to assess');
+		$before = $steps->forPlacement(placement: $placement, trainerId: 't1', written: []);
+		$states = array_map(static fn (TrainerStep $step): string => $step->state, $before);
+		self::assertSame(expected: [TrainerStep::MOOT], actual: $states, message: 'not active yet: nothing to assess');
 
-		$someoneElse = $steps->of(['id' => 'p1', 'lifecycle' => 'active'], 't1', [['assessorId' => 't2', 'lifecycle' => 'submitted']], [], []);
-		self::assertSame(TrainerStep::OPEN, $someoneElse[0]->state, "another trainer's assessment is not hers");
+		$someoneElse = $steps->forPlacement(
+			placement: ['id' => 'p1', 'lifecycle' => 'active'],
+			trainerId: 't1',
+			written: ['assessments' => [['assessorId' => 't2', 'lifecycle' => 'submitted']]]
+		);
+		self::assertSame(expected: TrainerStep::OPEN, actual: $someoneElse[0]->state, message: "another trainer's assessment is not hers");
 
-		$draftAgreement = $steps->of($placement, 't1', [], [['id' => 'k1', 'version' => 1, 'lifecycle' => 'draft']], []);
-		self::assertSame(TrainerStep::MOOT, $draftAgreement[1]->state);
-		self::assertSame('k1', $draftAgreement[1]->subject);
+		$draftAgreement = $steps->forPlacement(
+			placement: $placement,
+			trainerId: 't1',
+			written: ['agreements' => [['id' => 'k1', 'version' => 1, 'lifecycle' => 'draft']]]
+		);
+		self::assertSame(expected: TrainerStep::MOOT, actual: $draftAgreement[1]->state);
+		self::assertSame(expected: 'k1', actual: $draftAgreement[1]->subject);
 
-		$moot = $steps->mootFor($placement, 't1', [['id' => 'k1', 'version' => 1]]);
-		self::assertSame([TrainerStep::MOOT, TrainerStep::MOOT], array_map(static fn (TrainerStep $step): string => $step->state, $moot));
-		self::assertSame('learniq:trainer-step:agreement:k1:v1:t1', $moot[1]->key);
+		$moot = $steps->mootFor(placement: $placement, trainerId: 't1', agreements: [['id' => 'k1', 'version' => 1]]);
+		self::assertSame(expected: [TrainerStep::MOOT, TrainerStep::MOOT], actual: array_map(static fn (TrainerStep $step): string => $step->state, $moot));
+		self::assertSame(expected: 'learniq:trainer-step:agreement:k1:v1:t1', actual: $moot[1]->key);
 	}//end testTheStepsFollowTheFacts()
 }//end class

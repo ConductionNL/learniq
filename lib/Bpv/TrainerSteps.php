@@ -52,24 +52,25 @@ final class TrainerSteps {
 	/**
 	 * The steps of this trainer on this placement.
 	 *
-	 * @param array<string, mixed>             $placement   The placement row (with `id`).
-	 * @param string                           $trainerId   The trainer whose steps these are.
-	 * @param array<int, array<string, mixed>> $assessments The placement's work process assessments.
-	 * @param array<int, array<string, mixed>> $agreements  The placement's agreements.
-	 * @param array<int, array<string, mixed>> $signatures  The signatures on those agreements.
+	 * @param array<string, mixed>                                $placement The placement row (with `id`).
+	 * @param string                                              $trainerId The trainer whose steps these are.
+	 * @param array<string, array<int, array<string, mixed>>>     $written   What was written about the placement:
+	 *                                                                       `assessments` (its work process assessments),
+	 *                                                                       `agreements` (its agreements) and `signatures`
+	 *                                                                       (the signatures on those agreements).
 	 *
 	 * @return array<int, TrainerStep>
 	 *
 	 * @spec openspec/changes/site-workplace-trainer-portal-design/specs/portal-contribution/spec.md#requirement-a-workplace-trainer-lands-on-what-is-waiting-for-her
 	 */
-	public function of(array $placement, string $trainerId, array $assessments, array $agreements, array $signatures): array {
-		$steps = [$this->assessment(placement: $placement, trainerId: $trainerId, assessments: $assessments)];
-		foreach ($agreements as $agreement) {
-			$steps[] = $this->agreement(agreement: $agreement, trainerId: $trainerId, signatures: $signatures);
+	public function forPlacement(array $placement, string $trainerId, array $written): array {
+		$steps = [$this->assessment(placement: $placement, trainerId: $trainerId, assessments: ($written['assessments'] ?? []))];
+		foreach (($written['agreements'] ?? []) as $agreement) {
+			$steps[] = $this->agreement(agreement: $agreement, trainerId: $trainerId, signatures: ($written['signatures'] ?? []));
 		}
 
 		return $steps;
-	}//end of()
+	}//end forPlacement()
 
 	/**
 	 * The same steps, every one moot: what a trainer who no longer has the
@@ -84,9 +85,21 @@ final class TrainerSteps {
 	 * @spec openspec/changes/site-workplace-trainer-portal-design/tasks.md#task-T5
 	 */
 	public function mootFor(array $placement, string $trainerId, array $agreements): array {
-		$steps = [new TrainerStep(kind: TrainerStep::ASSESSMENT, key: self::assessmentKey(placement: $placement, trainerId: $trainerId), state: TrainerStep::MOOT, subject: (string)($placement['id'] ?? ''))];
+		$steps = [
+			new TrainerStep(
+				kind: TrainerStep::ASSESSMENT,
+				key: self::assessmentKey(placement: $placement, trainerId: $trainerId),
+				state: TrainerStep::MOOT,
+				subject: (string)($placement['id'] ?? '')
+			),
+		];
 		foreach ($agreements as $agreement) {
-			$steps[] = new TrainerStep(kind: TrainerStep::AGREEMENT, key: self::agreementKey(agreement: $agreement, trainerId: $trainerId), state: TrainerStep::MOOT, subject: (string)($agreement['id'] ?? ''));
+			$steps[] = new TrainerStep(
+				kind: TrainerStep::AGREEMENT,
+				key: self::agreementKey(agreement: $agreement, trainerId: $trainerId),
+				state: TrainerStep::MOOT,
+				subject: (string)($agreement['id'] ?? '')
+			);
 		}
 
 		return $steps;
@@ -118,7 +131,12 @@ final class TrainerSteps {
 			}
 		}
 
-		return new TrainerStep(kind: TrainerStep::ASSESSMENT, key: self::assessmentKey(placement: $placement, trainerId: $trainerId), state: $state, subject: (string)($placement['id'] ?? ''));
+		return new TrainerStep(
+			kind: TrainerStep::ASSESSMENT,
+			key: self::assessmentKey(placement: $placement, trainerId: $trainerId),
+			state: $state,
+			subject: (string)($placement['id'] ?? '')
+		);
 	}//end assessment()
 
 	/**
@@ -147,7 +165,12 @@ final class TrainerSteps {
 			}
 		}
 
-		return new TrainerStep(kind: TrainerStep::AGREEMENT, key: self::agreementKey(agreement: $agreement, trainerId: $trainerId), state: $state, subject: (string)($agreement['id'] ?? ''));
+		return new TrainerStep(
+			kind: TrainerStep::AGREEMENT,
+			key: self::agreementKey(agreement: $agreement, trainerId: $trainerId),
+			state: $state,
+			subject: (string)($agreement['id'] ?? '')
+		);
 	}//end agreement()
 
 	/**

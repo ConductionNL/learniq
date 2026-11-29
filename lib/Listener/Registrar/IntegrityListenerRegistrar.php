@@ -55,7 +55,6 @@ use OCA\Learniq\Listener\WerkprocesAssessmentLearnerStamp;
 use OCA\Learniq\Listener\BpvPlacementPhaseStamp;
 use OCA\Learniq\Listener\BpvVisitPhaseRollup;
 use OCA\Learniq\Listener\BpvVisitProposalStamp;
-use OCA\Learniq\Listener\TrainerStepTaskSync;
 use OCA\Learniq\Listener\HourWeekTotalRollup;
 use OCA\Learniq\Listener\LearnerGroupLabelCascade;
 use OCA\Learniq\Listener\CourseDayStatusCascade;
@@ -465,12 +464,6 @@ class IntegrityListenerRegistrar {
 			event: ObjectUpdatingEvent::class,
 			listener: BpvVisitProposalStamp::class
 		);
-		// A workplace trainer's open steps are portal tasks, raised and
-		// completed as her placements, assessments and agreements move
-		// (site-workplace-trainer-portal-design T5).
-		foreach ([ObjectCreatedEvent::class, ObjectUpdatedEvent::class, ObjectTransitionedEvent::class] as $event) {
-			$context->registerEventListener(event: $event, listener: TrainerStepTaskSync::class);
-		}
 	}//end registerReadableCopies()
 
 	/**
