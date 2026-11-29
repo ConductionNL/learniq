@@ -225,9 +225,10 @@ class ConnectionsDeclarationTest extends TestCase {
 	/**
 	 * Every settings link opens a tab and lands on a section the admin page really has.
 	 *
-	 * A link into a section that does not exist opens the page at the top and
-	 * logs nothing, and without the tab it opens the first tab, where the section
-	 * is not rendered. Gate 116 checks the same rule on the whole of `src/`.
+	 * The admin page keeps its open tab in the fragment (`#<id>`, hydra ADR-004
+	 * Settings). A link to a tab that does not exist opens the first tab, where
+	 * the section is not rendered, and logs nothing; the tab's section carries
+	 * `id="section-<id>"`. Gate 116 checks the same rule on the whole of `src/`.
 	 *
 	 * @return void
 	 */
@@ -244,15 +245,15 @@ class ConnectionsDeclarationTest extends TestCase {
 			}
 
 			$url = (string)$connection['settingsUrl'];
-			$this->assertMatchesRegularExpression(pattern: '~^/settings/admin/learniq\?tab=([a-z-]+)#section-\1$~', string: $url, message: $connection['key']);
+			$this->assertMatchesRegularExpression(pattern: '~^/settings/admin/learniq#([a-z-]+)$~', string: $url, message: $connection['key']);
 			$anchor = substr($url, (strpos($url, '#') + 1));
 			$this->assertStringContainsString(
-				needle: "{ id: '" . substr($anchor, strlen('section-')) . "',",
+				needle: "{ id: '" . $anchor . "',",
 				haystack: $adminPage,
 				message: $connection['key'] . ' links to a missing tab'
 			);
 			$this->assertStringContainsString(
-				needle: 'id="' . $anchor . '"',
+				needle: 'id="section-' . $anchor . '"',
 				haystack: $adminPage,
 				message: $connection['key'] . ' links to a missing section'
 			);
