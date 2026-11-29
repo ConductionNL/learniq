@@ -373,6 +373,10 @@ class PortalContributionProviderTest extends TestCase {
 		$offers = array_column(array_filter($page['blocks'], static fn (array $block): bool => $block['type'] === 'action'), 'action');
 		$this->assertSame(expected: ['requestProofOfEnrolment', 'requestResultsOverview', 'uploadStudentDocument'], actual: $offers);
 
+		// Within each enrolment the rows read under their kind (Rapporten, Keuzes en verklaringen, ...).
+		$documents = array_values(array_filter($page['blocks'], static fn (array $block): bool => $block['type'] === 'documents'));
+		$this->assertSame(expected: 'group', actual: $documents[0]['groupBy']);
+
 		// The shipped schema holds every field the action asks and the learner it stamps.
 		$register = json_decode((string) file_get_contents(__DIR__.'/../../../lib/Settings/learniq_register.json'), true);
 		$schemas  = array_column($register['components']['schemas'], null, 'slug');
