@@ -103,6 +103,23 @@ class EmployerBookingCascadeTest extends TestCase {
 	}//end testTheProjectionsOwnWriteQueuesNothing()
 
 	/**
+	 * Staff cancel a booking: it is queued, so it leaves the coming course days;
+	 * a booking that stays cancelled queues nothing.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-booking-tells-the-employer-what-still-waits-for-her
+	 */
+	public function testACancelledBookingIsQueuedOnce(): void {
+		$this->cascade('course-booking')->handle(self::updated('course-booking', ['participantCount' => 1, 'lifecycle' => 'cancelled'], ['participantCount' => 1, 'lifecycle' => 'received']));
+		self::assertSame([['jobClass' => EmployerBookingRestampJob::class, 'entry' => ['bookingRef' => 'row-1']]], $this->deferred);
+
+		// The projection's write that follows (upcoming false) leaves it cancelled.
+		$this->cascade('course-booking')->handle(self::updated('course-booking', ['participantCount' => 1, 'lifecycle' => 'cancelled', 'upcoming' => false], ['participantCount' => 1, 'lifecycle' => 'cancelled', 'upcoming' => true]));
+		self::assertSame([], $this->deferred);
+	}//end testACancelledBookingIsQueuedOnce()
+
+	/**
 	 * A birth date filled in in Nextcloud queues the person's bookings; an enrolment without a booking queues nothing.
 	 *
 	 * @return void

@@ -498,7 +498,13 @@ test.describe.serial('warmtepompacademie: Linda sends a colleague instead', () =
 		for (const row of rows) {
 			await api.delete(`/apps/openregister/api/objects/learniq/enrolment/${row.id}`).catch(() => null)
 		}
-		await api.delete(`/apps/openregister/api/objects/learniq/course-booking/${bookingId}`).catch(() => null)
+		// course-booking is an archival schema: OpenRegister refuses a delete
+		// (SCHEMA_ARCHIVAL_IMMUTABLE), so the run's own booking is cancelled
+		// instead and leaves Linda's overview and the next run's dates as they were.
+		const cancelled = await api.patch(`/apps/openregister/api/objects/learniq/course-booking/${bookingId}`, {
+			data: { lifecycle: 'cancelled' },
+		})
+		expect(cancelled.status(), await cancelled.text()).toBeLessThan(300)
 		await api.dispose()
 	})
 
