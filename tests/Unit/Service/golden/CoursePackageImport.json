@@ -5,7 +5,7 @@
                 "object": {
                     "code": "IMPORT-(random)",
                     "name": "Imported course",
-                    "level": "other",
+                    "level": "corporate",
                     "language": "en",
                     "parentCourseId": null,
                     "lifecycle": "draft",
@@ -52,7 +52,7 @@
                 "object": {
                     "code": "IMPORT-(random)",
                     "name": "Module A",
-                    "level": "other",
+                    "level": "corporate",
                     "language": "en",
                     "parentCourseId": null,
                     "lifecycle": "draft",
@@ -274,7 +274,7 @@
                 "object": {
                     "code": "IMPORT-(random)",
                     "name": "Imported Moodle course",
-                    "level": "other",
+                    "level": "corporate",
                     "language": "en",
                     "parentCourseId": null,
                     "lifecycle": "draft",
@@ -822,7 +822,7 @@
                 "object": {
                     "code": "IMPORT-(random)",
                     "name": "Physics 101",
-                    "level": "other",
+                    "level": "corporate",
                     "language": "en",
                     "parentCourseId": null,
                     "lifecycle": "draft",
@@ -966,7 +966,7 @@
                 "object": {
                     "code": "IMPORT-(random)",
                     "name": "Physics 101",
-                    "level": "other",
+                    "level": "corporate",
                     "language": "en",
                     "parentCourseId": null,
                     "lifecycle": "draft",
@@ -981,7 +981,7 @@
                 "object": {
                     "code": "IMPORT-(random)",
                     "name": "Module 1",
-                    "level": "other",
+                    "level": "corporate",
                     "language": "en",
                     "parentCourseId": "saved-1",
                     "lifecycle": "draft",
@@ -996,7 +996,7 @@
                 "object": {
                     "code": "IMPORT-(random)",
                     "name": "Imported module",
-                    "level": "other",
+                    "level": "corporate",
                     "language": "en",
                     "parentCourseId": "saved-1",
                     "lifecycle": "draft",
@@ -1011,7 +1011,7 @@
                 "object": {
                     "code": "IMPORT-(random)",
                     "name": "Imported module",
-                    "level": "other",
+                    "level": "corporate",
                     "language": "en",
                     "parentCourseId": "saved-1",
                     "lifecycle": "draft",

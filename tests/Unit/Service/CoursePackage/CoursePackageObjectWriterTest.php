@@ -9,6 +9,8 @@ declare(strict_types=1);
 
 namespace OCA\Learniq\Tests\Unit\Service\CoursePackage;
 
+use OCA\Learniq\Kernel\Contracts\SegmentServiceInterface;
+use OCA\Learniq\Service\CoursePackage\CourseMetadataFilter;
 use OCA\Learniq\Service\CoursePackage\CoursePackageObjectWriter;
 use OCA\Learniq\Tests\Support\OrEntityFactory;
 use OCA\OpenRegister\Service\ObjectService;
@@ -57,7 +59,7 @@ class CoursePackageObjectWriterTest extends TestCase {
 		$this->assertSame(
 			[
 				'name' => 'Breuken',
-				'level' => 'other',
+				'level' => 'corporate',
 				'language' => 'en',
 				'parentCourseId' => 'parent-1',
 				'lifecycle' => 'draft',
@@ -252,6 +254,28 @@ class CoursePackageObjectWriterTest extends TestCase {
 
 		$this->writer()->delete(schema: 'lesson', uuid: 'obj-1');
 	}//end testDeleteForwardsToTheLearniqRegister()
+
+	/**
+	 * An imported course takes the level of the instance segment, never a
+	 * value the Course schema refuses.
+	 *
+	 * @return void
+	 */
+	public function testCreateCourseTakesTheLevelOfTheInstanceSegment(): void {
+		$expected = ['po' => 'po', 'vo' => 'vo', 'mbo' => 'mbo', 'he' => 'hbo', 'corporate' => 'corporate', 'training' => 'corporate'];
+		foreach ($expected as $segment => $level) {
+			$this->objectService = $this->createMock(originalClassName: ObjectService::class);
+			$saved    = $this->expectSave(schema: 'course', uuid: 'course-uuid');
+			$segments = $this->createMock(originalClassName: SegmentServiceInterface::class);
+			$segments->method('currentSegment')->willReturn(value: $segment);
+
+			$writer = new CoursePackageObjectWriter(objectService: $this->objectService, segments: $segments);
+			$writer->createCourse(title: 'Breuken', parentCourseId: null, tenantId: 't-1');
+
+			$this->assertSame(expected: $level, actual: $saved->object['level'], message: 'segment '.$segment);
+			$this->assertContains(needle: $saved->object['level'], haystack: CourseMetadataFilter::LEVELS);
+		}
+	}//end testCreateCourseTakesTheLevelOfTheInstanceSegment()
 
 	/**
 	 * The writer under test.

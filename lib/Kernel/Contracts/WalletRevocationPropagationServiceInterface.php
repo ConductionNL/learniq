@@ -51,7 +51,7 @@ interface WalletRevocationPropagationServiceInterface {
 	 * @return array<string,mixed> The Credential with the propagation outcome applied.
 	 *
 	 * @spec openspec/specs/certification/spec.md#requirement-revoking-a-credential-propagates-to-any-outstanding-wallet-offer-fail-soft
-	 * @spec openspec/changes/credential-wallet-offer-for-the-learner/specs/certification/spec.md#requirement-the-credential-keeps-the-wallet-offer-link-while-the-offer-is-open
+	 * @spec openspec/specs/certification/spec.md#requirement-the-credential-keeps-the-wallet-offer-link-while-the-offer-is-open
 	 */
 	public function propagate(array $credential): array;
 }//end interface

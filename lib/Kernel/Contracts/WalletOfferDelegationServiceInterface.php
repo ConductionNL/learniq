@@ -51,7 +51,7 @@ interface WalletOfferDelegationServiceInterface {
 	 * @return array<string,mixed> The Credential with the offer outcome applied.
 	 *
 	 * @spec openspec/specs/certification/spec.md#requirement-offertowallet-transition-pushes-an-issued-credential-to-the-eudi-wallet
-	 * @spec openspec/changes/credential-wallet-offer-for-the-learner/specs/certification/spec.md#requirement-the-credential-keeps-the-wallet-offer-link-while-the-offer-is-open
+	 * @spec openspec/specs/certification/spec.md#requirement-the-credential-keeps-the-wallet-offer-link-while-the-offer-is-open
 	 */
 	public function offer(array $credential): array;
 }//end interface
