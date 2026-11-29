@@ -10310,24 +10310,28 @@
       "name": "Set an activity's places, read its roster with photo consent and mark attendance per session.",
       "origin": "change",
       "built": {
-        "state": "specified",
-        "evidence": "Not built yet: openspec/changes/school-activities-staff-side carries the work.",
+        "state": "built",
+        "evidence": "lib/Service/SchoolActivity/SchoolActivityStaff.php (board, open with no_places and no_consent_statement, roster with photo consent, attendance per session) and lib/Service/SchoolActivity/SchoolActivityPlanning.php (create, close, supervisors with waiting-list promotion) behind lib/Controller/SchoolActivityController.php and lib/Controller/SchoolActivityPlanningController.php (action activity.manage); the Activities page /school-activities (src/manifest.d/school-calendar.json) with Open and Close for sign-up. The records are portaliq's activityOffer, activitySignup and activityAttendance rows, read and written through OpenRegister (lib/Service/SchoolActivity/ActivityRecords.php); portaliq keeps only the guardian side and the contribution raise (portaliq#2991).",
         "owner": "ConductionNL/learniq",
         "change": "school-activities-staff-side",
-        "requirement": "openspec/changes/school-activities-staff-side/specs/school-activities :: Staff MUST set an activity's places by capacity and supervision",
-        "plan": "openspec/changes/school-activities-staff-side"
+        "spec": "openspec/specs/school-activities",
+        "requirement": [
+          "openspec/specs/school-activities :: Staff MUST set an activity's places by capacity and supervision",
+          "openspec/specs/school-activities :: Where photos are taken, the staff roster MUST show each child's photo consent",
+          "openspec/specs/school-activities :: Staff MUST be able to mark attendance per session"
+        ]
       },
       "provider": "self",
       "providerHow": "read: the logic is in this repository, at the path in built.evidence",
       "feature": "school-activities-staff-side",
-      "learniq": "no",
+      "learniq": "yes",
       "moodle": "unknown",
       "moodle-workplace": "unknown",
       "ilias": "unknown",
       "totara": "unknown",
       "chamilo": "unknown",
       "ispring-learn": "unknown",
-      "note": "Row added 12 Nov 2026 (decision 395): open change school-activities-staff-side built a capability no row had.",
+      "note": "Row added 12 Nov 2026 (decision 395): open change school-activities-staff-side built a capability no row had. Built and archived 29 Nov 2026; create, close and supervisors follow in school-activities-create-close-supervise.",
       "screen": {
         "canvas": "design-system",
         "board": "LqActiviteiten"

@@ -10,4 +10,5 @@
   - `PUT /api/school-activities/{id}/attendance` (`sessionId`, `childRef`, `status`), refused with 422 `unknown_session`, `not_confirmed` or `invalid_status`.
 - [x] **T5**: read and write portaliq's `activityOffer`, sign-up and attendance records through OpenRegister (see the assumption in the proposal)
   - `ActivityRecords` reads and writes portaliq's `activityOffer`, `activitySignup`, `activityAttendance` and `guardianAudienceFixture` through OpenRegister; every endpoint sits behind the action `activity.manage`.
-- [ ] **T6**: move the staff calls out of portaliq's admin once the learniq page works, so one staff side remains
+- [x] **T6**: move the staff calls out of portaliq's admin once the learniq page works, so one staff side remains
+  - Coordinator decision 29 Nov 2026, option (b): learniq took create, close and supervisors (learniq#2927, change `school-activities-create-close-supervise`) and portaliq's consent rule on open (learniq#2929); portaliq dropped every staff activity route except contributions (portaliq#2991, change `activity-staff-side-lives-in-learniq`). Nothing was deleted from data.

@@ -20,7 +20,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/school-activities-staff-side/specs/school-activities/spec.md
+ * @spec openspec/specs/school-activities/spec.md
  */
 
 declare(strict_types=1);
@@ -43,7 +43,7 @@ use OCP\IUserSession;
 /**
  * Staff endpoints of school activities.
  *
- * @spec openspec/changes/school-activities-staff-side/specs/school-activities/spec.md
+ * @spec openspec/specs/school-activities/spec.md
  */
 class SchoolActivityController extends Controller {
 
@@ -87,7 +87,7 @@ class SchoolActivityController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/school-activities-staff-side/specs/school-activities/spec.md#requirement-staff-must-set-an-activitys-places-by-capacity-and-supervision
+	 * @spec openspec/specs/school-activities/spec.md#requirement-staff-must-set-an-activitys-places-by-capacity-and-supervision
 	 */
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
@@ -113,7 +113,7 @@ class SchoolActivityController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/school-activities-staff-side/specs/school-activities/spec.md#requirement-staff-must-set-an-activitys-places-by-capacity-and-supervision
+	 * @spec openspec/specs/school-activities/spec.md#requirement-staff-must-set-an-activitys-places-by-capacity-and-supervision
 	 */
 	#[NoAdminRequired]
 	public function open(string $id): JSONResponse {
@@ -132,7 +132,7 @@ class SchoolActivityController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/school-activities-staff-side/specs/school-activities/spec.md#requirement-where-photos-are-taken-the-staff-roster-must-show-each-childs-photo-consent
+	 * @spec openspec/specs/school-activities/spec.md#requirement-where-photos-are-taken-the-staff-roster-must-show-each-childs-photo-consent
 	 */
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
@@ -155,7 +155,7 @@ class SchoolActivityController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/school-activities-staff-side/specs/school-activities/spec.md#requirement-staff-must-be-able-to-mark-attendance-per-session
+	 * @spec openspec/specs/school-activities/spec.md#requirement-staff-must-be-able-to-mark-attendance-per-session
 	 */
 	#[NoAdminRequired]
 	public function attendance(string $id, string $sessionId = '', string $childRef = '', string $status = ''): JSONResponse {
