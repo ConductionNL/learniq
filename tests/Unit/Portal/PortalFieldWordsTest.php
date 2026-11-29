@@ -133,7 +133,11 @@ class PortalFieldWordsTest extends TestCase {
 		self::assertSame(expected: 'Approved', actual: $columns['lifecycle']['valueLabels']['approved']);
 		self::assertSame(expected: 'Illness', actual: $columns['reasonKind']['valueLabels']['illness']);
 		foreach ($columns as $field => $column) {
-			self::assertContains(needle: $field, haystack: $collections['studentExcuseRequests']['fields'], message: 'a column reads a field the collection projects');
+			self::assertContains(
+				needle: $field,
+				haystack: $collections['studentExcuseRequests']['fields'],
+				message: 'a column reads a field the collection projects'
+			);
 		}
 	}//end testThePupilsAbsenceListReadsInWords()
 
