@@ -27,6 +27,7 @@ declare(strict_types=1);
 namespace OCA\Learniq\BackgroundJob;
 
 use OCA\Learniq\Kernel\Contracts\EmployerBookingProjectionInterface;
+use OCA\Learniq\Service\Portal\BookingInvoiceRequest;
 use OCA\OpenRegister\Service\Deferral\DeferredListenerContext;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -44,6 +45,7 @@ class EmployerBookingRestampJob extends ForwardedJob {
 	 * @param ActorForwarding $forwarding Clock, session, user manager and tenant context.
 	 * @param LoggerInterface           $log          Logger.
 	 * @param EmployerBookingProjectionInterface $projection   Re-derives one booking.
+	 * @param BookingInvoiceRequest|null $invoices Asks shillinq for a confirmed booking's invoice.
 	 *
 	 * @return void
 	 */
@@ -51,6 +53,7 @@ class EmployerBookingRestampJob extends ForwardedJob {
 		ActorForwarding $forwarding,
 		private readonly LoggerInterface $log,
 		private readonly EmployerBookingProjectionInterface $projection,
+		private readonly ?BookingInvoiceRequest $invoices=null,
 	) {
 		parent::__construct(forwarding: $forwarding, logger: $log);
 	}//end __construct()
@@ -63,11 +66,17 @@ class EmployerBookingRestampJob extends ForwardedJob {
 	 * @return void
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-booking-tells-the-employer-what-still-waits-for-her
+	 * @spec openspec/changes/academy-invoices-on-the-portal/specs/portal-contribution/spec.md#requirement-a-confirmed-booking-asks-shillinq-for-its-invoice
 	 */
 	protected function runDeferred(DeferredListenerContext $context): void {
 		try {
 			foreach (array_keys($this->bookings(entries: $context->getEntries())) as $bookingId) {
-				$this->projection->project(bookingId: (string)$bookingId);
+				$stored = $this->projection->project(bookingId: (string)$bookingId);
+				// A booking that is now confirmed asks shillinq for its invoice once;
+				// one that asked before carries the reference and asks nothing.
+				if ($stored !== null && $this->invoices !== null) {
+					$this->invoices->requestFor(booking: $stored);
+				}
 			}
 		} catch (Throwable $exception) {
 			$this->log->warning('[EmployerBookingRestampJob] A booking could not be re-derived: {msg}', ['msg' => $exception->getMessage()]);

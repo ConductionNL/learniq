@@ -1,5 +1,22 @@
 ## ADDED Requirements
 
+### Requirement: A confirmed booking asks shillinq for its invoice
+
+When a company's course booking becomes confirmed and carries no invoice yet, learniq MUST ask shillinq, which owns the invoice, for one invoice through shillinq's contribution raise: the chargeable is the booking, the amount is the places booked times the course price excluding VAT, the course's VAT rate goes with it, and the company is the debtor through its contact person's e-mail address. learniq MUST store only shillinq's answer on the booking: the invoice id as `invoiceRef` and `invoiceStatus` `open`. A booking whose course has no price, whose company has no e-mail address, or whose school has no shillinq administration MUST ask nothing and stay without an invoice; a refused raise MUST be logged and MUST NOT stop the booking from being re-derived, so a later re-derivation asks again. A booking that carries an `invoiceRef` MUST NOT ask again.
+
+#### Scenario: Three places on F-gassen
+- **GIVEN** Jansen Installatietechniek booked 3 places on F-gassen, priced 450 excluding 21% VAT
+- **WHEN** the planner confirms the places
+- **THEN** shillinq is asked once for an invoice of 3 x 450 with VAT rate 21, addressed to Jansen Installatietechniek at Linda's e-mail address
+- **AND** the booking carries the invoice's id as `invoiceRef` and `invoiceStatus` `open`
+- @e2e exclude server-side hand-off to shillinq, no screen in this task; covered by `BookingInvoiceRequestTest::testAConfirmedBookingAsksForOneInvoiceAndKeepsItsReference` and `EmployerBookingRestampJobTest::testAStoredBookingIsHandedToTheInvoiceRequest`
+
+#### Scenario: No price, no invoice
+- **GIVEN** a confirmed booking on a course without a price
+- **WHEN** the booking is re-derived
+- **THEN** shillinq is not asked and the booking stays without `invoiceRef`
+- @e2e exclude server-side; covered by `BookingInvoiceRequestTest::testNothingIsAskedWithoutAPriceADebtorOrAnAdministration`
+
 ### Requirement: An employer reads the invoices of her bookings
 
 The employer audience MUST declare `employerInvoices` over her own organisation's bookings that carry an invoice reference, showing the invoice number, the course, the participants line, the due date, the status in words and a link to the document in shillinq, which owns the invoice. A booking of another organisation MUST NOT be read.
