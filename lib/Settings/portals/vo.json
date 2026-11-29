@@ -555,7 +555,8 @@
                 ]
               ],
               "display": "boxed",
-              "captionVisible": false
+              "captionVisible": false,
+              "rowHeaders": true
             }
           },
           {
