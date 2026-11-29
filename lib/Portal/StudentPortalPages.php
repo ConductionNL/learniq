@@ -141,8 +141,7 @@ class StudentPortalPages {
 		// Followed like a case: the placement has steps (placement-steps-and-assessment-draft).
 		'kind' => 'cases',
 		'steps' => ['label' => 'Where do you stand?', 'provider' => 'bpvPlacementSteps'],
-		// The school's own people and the SBB payload stay out, the same
-		// projection her trainer reads.
+		// The school's own people and the SBB payload stay out, the same projection her trainer reads.
 		'fields' => [
 			'learnerRef',
 			'trainingCompanyName',
@@ -385,9 +384,6 @@ class StudentPortalPages {
 		'collection' => 'studentTrainers',
 		'display' => 'rows',
 		'titleFields' => ['givenName', 'familyName'],
-		// "Petra Bakker" as on the board, not the rows' "Petra · Bakker"
-		// (portaliq dated-row-title-template; openspec/specs/portal-contribution
-		// "The placement page shows the agreements and the work processes").
 		'titleTemplate' => '{givenName} {familyName}',
 		'subtitleField' => 'trainingCompanyName',
 	];
