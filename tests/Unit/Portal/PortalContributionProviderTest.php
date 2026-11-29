@@ -229,7 +229,7 @@ class PortalContributionProviderTest extends TestCase {
 				'studentAttendanceSummary',
 				// site-pupil-portal-design T1: her timetable (its page still follows the overview).
 				'studentSessions',
-				// example-set-declares-its-events: her own school, for the events that reach her.
+				// Her own school, for the events that reach her (example-set-declares-its-events).
 				'studentOwnSchool',
 				// Pupil-books-support-lessons-and-mentor-talks: the support lessons of her groups and her sign-ups.
 				'studentElectiveOffers',
@@ -292,7 +292,7 @@ class PortalContributionProviderTest extends TestCase {
 
 			if ($collection['id'] === 'studentOwnSchool') {
 				// Her own profile: the row's own id is her learnerRef claim.
-				$this->assertSame(['id', 'learnerRef', false], [$collection['scopeField'], $collection['scopeClaim'], isset($collection['via'])]);
+				$this->assertSame(expected: ['id', 'learnerRef', false], actual: [$collection['scopeField'], $collection['scopeClaim'], isset($collection['via'])]);
 				continue;
 			}
 
@@ -1259,9 +1259,11 @@ class PortalContributionProviderTest extends TestCase {
 				$props = $propsBySlug[$slug];
 
 				// A forward join (match: id) compares the row's own identity token.
-				// A direct scope on `id` compares the row's own identity too (her own profile).
-				$ownRow   = (isset($collection['via']) === false && $collection['scopeField'] === 'id');
-				$identity = ((($collection['via']['match'] ?? '') === 'id') || $ownRow === true) ? ['id'] : [];
+				// A forward join (match: id), and a direct scope on `id` (her own profile), compare the row's own identity token.
+				$identity = [];
+				if (($collection['via']['match'] ?? '') === 'id' || (isset($collection['via']) === false && $collection['scopeField'] === 'id')) {
+					$identity = ['id'];
+				}
 				$this->assertContains($collection['scopeField'], array_merge($props, $identity), "scopeField on '$slug' not in register");
 				foreach (($collection['fields'] ?? []) as $field) {
 					$this->assertContains($field, $props, "field '$field' on '$slug' not in register");
@@ -1347,21 +1349,21 @@ class PortalContributionProviderTest extends TestCase {
 	 * @spec openspec/changes/example-set-declares-its-events/specs/portal-contribution/spec.md#requirement-the-student-contribution-declares-the-pupils-own-audience
 	 */
 	public function testTheStudentContributionDeclaresHerOwnAudience(): void {
-		$manifest = $this->provider->getContribution(self::STUDENT_SUBJECT);
+		$manifest = $this->provider->getContribution(subject: self::STUDENT_SUBJECT);
 		$collections = array_column($manifest['collections'], null, 'id');
 
-		$this->assertSame(['collection' => 'studentOwnSchool', 'field' => 'schoolId'], $manifest['learnerAudience']['school']);
-		$this->assertSame(['collection' => 'studentEnrolments', 'field' => 'cohortId'], $manifest['learnerAudience']['groups']);
+		$this->assertSame(expected: ['collection' => 'studentOwnSchool', 'field' => 'schoolId'], actual: $manifest['learnerAudience']['school']);
+		$this->assertSame(expected: ['collection' => 'studentEnrolments', 'field' => 'cohortId'], actual: $manifest['learnerAudience']['groups']);
 
 		$school = $collections['studentOwnSchool'];
-		$this->assertSame('learner-profile', $school['schema']);
-		$this->assertSame('id', $school['scopeField']);
-		$this->assertSame('learnerRef', $school['scopeClaim']);
-		$this->assertFalse($school['listable']);
-		$this->assertSame(['schoolId'], $school['fields']);
+		$this->assertSame(expected: 'learner-profile', actual: $school['schema']);
+		$this->assertSame(expected: 'id', actual: $school['scopeField']);
+		$this->assertSame(expected: 'learnerRef', actual: $school['scopeClaim']);
+		$this->assertFalse(condition: $school['listable']);
+		$this->assertSame(expected: ['schoolId'], actual: $school['fields']);
 
-		$this->assertSame('learnerRef', $collections['studentEnrolments']['scopeField']);
-		$this->assertContains('cohortId', $collections['studentEnrolments']['fields']);
+		$this->assertSame(expected: 'learnerRef', actual: $collections['studentEnrolments']['scopeField']);
+		$this->assertContains(needle: 'cohortId', haystack: $collections['studentEnrolments']['fields']);
 	}//end testTheStudentContributionDeclaresHerOwnAudience()
 
 	/**
