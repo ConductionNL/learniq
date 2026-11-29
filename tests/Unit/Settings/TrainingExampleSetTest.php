@@ -1001,8 +1001,8 @@ class TrainingExampleSetTest extends TestCase {
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-administration-sees-the-invoices-that-need-attention
 	 */
 	public function testTheTwoInvoicesOfTheBoard(): void {
-		$bookings = self::by(self::of('course-booking'), 'bookingNumber');
-		$courses = self::by(self::of('course'), 'uuid');
+		$bookings = self::by(rows: self::of(schema: 'course-booking'), field: 'bookingNumber');
+		$courses = self::by(rows: self::of(schema: 'course'), field: 'uuid');
 
 		$fgas = $bookings['I-2026-0412'];
 		$this->assertSame(expected: 3, actual: $fgas['participantCount']);
