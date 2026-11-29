@@ -83,7 +83,7 @@ test.describe('action matrix set by admins', () => {
 	test('an admin ticks a group for one action, saves, reloads and sees the tick kept', async ({
 		loggedInPage: page,
 	}) => {
-		await page.goto('/index.php/settings/admin/learniq')
+		await page.goto('/index.php/settings/admin/learniq#action-rights')
 		const box = cell(page)
 		await expect(box).toBeVisible({ timeout: 30_000 })
 		await expect(box).not.toBeChecked()

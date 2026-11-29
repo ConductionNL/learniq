@@ -15,12 +15,16 @@
 			t('learniq', 'Information about the current Learniq installation')
 		"
 		docUrl="https://learniq.conduction.nl"
+		tabsVariant="underline"
+		tabInFragment
+		lazyTabs
 		@tabChange="activeTab = $event">
-		<MenuStructureSection />
 		<LearniqSettings v-if="storesReady" />
 		<CertificateSettingsSection />
-		<ActionAuthMatrix />
 
+		<template #tab-menu>
+			<MenuStructureSection />
+		</template>
 		<template #tab-example-data>
 			<ExampleDataSettingsSection />
 		</template>
@@ -48,6 +52,9 @@
 		<template #tab-ai-translations>
 			<AiTranslationReviewSection />
 		</template>
+		<template #tab-action-rights>
+			<ActionAuthMatrix />
+		</template>
 	</CnAdminSettingsShell>
 </template>
 
@@ -68,6 +75,7 @@ import OpenMaterialSettingsSection from './OpenMaterialSettingsSection.vue'
 import SchoolYearSettingsSection from './SchoolYearSettingsSection.vue'
 import StoreRegistrySettingsSection from './StoreRegistrySettingsSection.vue'
 import TimetableExchangeSettingsSection from './TimetableExchangeSettingsSection.vue'
+import { moveLegacyTabToFragment } from './adminTabAddress.js'
 import { initializeStores } from '../../store/store.js'
 
 export default {
@@ -93,22 +101,25 @@ export default {
 		return {
 			storesReady: false,
 			appVersion: loadState('learniq', 'version', 'Unknown'),
-			activeTab:
-				new URLSearchParams(window.location.search).get('tab') || 'menu',
+			activeTab: 'general',
 		}
 	},
 
 	computed: {
 		/**
-		 * Board LqInstellingen's tab strip. Menu holds the version card, the
-		 * menu structure, the register and the action rights; every other tab
-		 * holds one settings section.
+		 * The admin page's tab strip (hydra ADR-004 Settings, boards
+		 * LqInstellingen, LqAppInstellingen and LqBeheerRechten). General
+		 * comes first and holds the version card and the app settings of
+		 * LqAppInstellingen; every other tab holds one settings section, and
+		 * Action rights is the strip's last tab as LqBeheerRechten draws it.
+		 * The ids are the address fragment, so they stay once shipped.
 		 *
 		 * @return {Array<{id: string, label: string}>}
-		 * @spec exclude board tab strip, display only
+		 * @spec openspec/changes/admin-settings-tabs/specs/navigation/spec.md#requirement-the-admin-page-is-one-tabbed-page
 		 */
 		tabs() {
 			return [
+				{ id: 'general', label: this.t('learniq', 'General') },
 				{ id: 'menu', label: this.t('learniq', 'Menu') },
 				{ id: 'example-data', label: this.t('learniq', 'Example data') },
 				{ id: 'data-exchange', label: this.t('learniq', 'Data exchange') },
@@ -119,6 +130,7 @@ export default {
 				{ id: 'school-calendar', label: this.t('learniq', 'School calendar') },
 				{ id: 'exam-board', label: this.t('learniq', 'Exam board') },
 				{ id: 'ai-translations', label: this.t('learniq', 'AI translations') },
+				{ id: 'action-rights', label: this.t('learniq', 'Action authorization') },
 			]
 		},
 
@@ -144,12 +156,18 @@ export default {
 	},
 
 	/**
-	 * Initialise the Pinia stores at boot before rendering settings.
+	 * Turn an old `?tab=<id>` or `#section-<id>` link into `#<id>` before the
+	 * shell reads the fragment, then initialise the Pinia stores at boot
+	 * before rendering settings.
 	 *
 	 * @return {Promise<void>}
-	 * @spec openspec/changes/retrofit-2026-05-25-app-shell-settings/tasks.md#task-4
+	 * @spec openspec/changes/admin-settings-tabs/specs/navigation/spec.md#requirement-the-admin-page-is-one-tabbed-page
 	 */
 	async created() {
+		const moved = moveLegacyTabToFragment(typeof window === 'undefined' ? null : window, this.tabs.map((tab) => tab.id))
+		if (moved !== '') {
+			this.activeTab = moved
+		}
 		await initializeStores()
 		this.storesReady = true
 	},
