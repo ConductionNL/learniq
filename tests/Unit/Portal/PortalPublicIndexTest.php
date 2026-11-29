@@ -20,7 +20,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/portal-public-index/specs/portal-contribution/spec.md#requirement-a-school-offers-its-portal-an-index-of-its-public-courses-programmes-and-school-days
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-a-school-offers-its-portal-an-index-of-its-public-courses-programmes-and-school-days
  */
 
 declare(strict_types=1);
@@ -179,7 +179,7 @@ class PortalPublicIndexTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/portal-public-index/specs/portal-contribution/spec.md#requirement-every-school-day-in-the-index-has-a-category
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-every-school-day-in-the-index-has-a-category
 	 */
 	public function testEverySchoolDayCarriesItsCategory(): void {
 		$days = $this->items(portal: 'wilgenboom', type: 'event');
@@ -204,7 +204,7 @@ class PortalPublicIndexTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/portal-public-index/specs/portal-contribution/spec.md#requirement-every-school-day-in-the-index-has-a-category
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-every-school-day-in-the-index-has-a-category
 	 */
 	public function testEveryKindFallsInOneCategory(): void {
 		$expected = [
@@ -275,7 +275,7 @@ class PortalPublicIndexTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/portal-public-index/specs/portal-contribution/spec.md#requirement-a-public-course-or-programme-has-a-page-of-its-own
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-public-course-or-programme-has-a-page-of-its-own
 	 */
 	public function testACourseAndAProgrammeCarryTheirPageSlug(): void {
 		$courses = $this->items(portal: 'warmtepompacademie', type: 'course');
@@ -295,7 +295,7 @@ class PortalPublicIndexTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/portal-public-index/specs/portal-contribution/spec.md#requirement-a-public-course-or-programme-has-a-page-of-its-own
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-public-course-or-programme-has-a-page-of-its-own
 	 */
 	public function testACourseHasAPageOfItsOwn(): void {
 		$monday = new DateTimeImmutable(self::MONDAY);
@@ -324,7 +324,7 @@ class PortalPublicIndexTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/portal-public-index/specs/portal-contribution/spec.md#requirement-a-public-course-or-programme-has-a-page-of-its-own
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-public-course-or-programme-has-a-page-of-its-own
 	 */
 	public function testAProgrammeHasAPageOfItsOwn(): void {
 		$mech   = $this->items(portal: 'esdoornveen', type: 'programme')['Mechatronica'];
@@ -344,7 +344,7 @@ class PortalPublicIndexTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/portal-public-index/specs/portal-contribution/spec.md#requirement-a-public-course-or-programme-has-a-page-of-its-own
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-public-course-or-programme-has-a-page-of-its-own
 	 */
 	public function testOnlyWhatTheIndexListsHasAPage(): void {
 		$monday = new DateTimeImmutable(self::MONDAY);
@@ -369,7 +369,7 @@ class PortalPublicIndexTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/portal-public-index/specs/portal-contribution/spec.md#requirement-the-public-index-carries-a-schools-published-test-schedule
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-public-index-carries-a-schools-published-test-schedule
 	 */
 	public function testAPublicTestWeekIsInTheIndexWithoutNames(): void {
 		$tests = $this->items(portal: 'vaartveld', type: 'test');
@@ -429,7 +429,7 @@ class PortalPublicIndexTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/portal-public-index/specs/portal-contribution/spec.md#requirement-the-public-index-carries-a-schools-published-test-schedule
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-public-index-carries-a-schools-published-test-schedule
 	 */
 	public function testARescheduledTestFollows(): void {
 		$moved = $this->items(
@@ -457,7 +457,7 @@ class PortalPublicIndexTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/portal-public-index/specs/portal-contribution/spec.md#requirement-the-public-index-carries-a-schools-published-test-schedule
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-public-index-carries-a-schools-published-test-schedule
 	 */
 	public function testAWeekNotPublicOrInPlanningStaysOut(): void {
 		$period = static function (array $changes): callable {
@@ -497,7 +497,7 @@ class PortalPublicIndexTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/portal-public-index/specs/portal-contribution/spec.md#requirement-the-public-index-carries-a-schools-published-test-schedule
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-public-index-carries-a-schools-published-test-schedule
 	 */
 	public function testTheTestWeekAndLineRead(): void {
 		$week = static fn (string $name, string $first, string $last): string => PublicTestScheduleIndex::periodLabel(

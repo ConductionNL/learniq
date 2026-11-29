@@ -24,7 +24,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/portal-public-index/specs/portal-contribution/spec.md#requirement-a-public-course-or-programme-has-a-page-of-its-own
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-a-public-course-or-programme-has-a-page-of-its-own
  */
 
 declare(strict_types=1);
@@ -34,7 +34,7 @@ namespace OCA\Learniq\Portal;
 /**
  * Turns a public index item into the detail portaliq shows on its page.
  *
- * @spec openspec/changes/portal-public-index/specs/portal-contribution/spec.md#requirement-a-public-course-or-programme-has-a-page-of-its-own
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-a-public-course-or-programme-has-a-page-of-its-own
  */
 class PublicItemDetail {
 
@@ -62,7 +62,7 @@ class PublicItemDetail {
 	 *
 	 * @return array<string, mixed>|null `{title, facts, sections, secondaryLink?}`.
 	 *
-	 * @spec openspec/changes/portal-public-index/specs/portal-contribution/spec.md#requirement-a-public-course-or-programme-has-a-page-of-its-own
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-public-course-or-programme-has-a-page-of-its-own
 	 */
 	public function forItem(array $item): ?array {
 		if (in_array(($item['type'] ?? null), self::TYPES, true) === false) {

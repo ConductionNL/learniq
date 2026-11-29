@@ -20,7 +20,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/portal-public-index/specs/portal-contribution/spec.md#requirement-the-public-index-carries-a-schools-published-test-schedule
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-the-public-index-carries-a-schools-published-test-schedule
  */
 
 declare(strict_types=1);
@@ -33,7 +33,7 @@ use Throwable;
 /**
  * Formats the days, months and clock times of the public test schedule.
  *
- * @spec openspec/changes/portal-public-index/specs/portal-contribution/spec.md#requirement-the-public-index-carries-a-schools-published-test-schedule
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-the-public-index-carries-a-schools-published-test-schedule
  */
 class ScheduleDateText {
 
@@ -54,7 +54,7 @@ class ScheduleDateText {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/portal-public-index/specs/portal-contribution/spec.md#requirement-the-public-index-carries-a-schools-published-test-schedule
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-public-index-carries-a-schools-published-test-schedule
 	 */
 	public function periodLabel(array $period): string {
 		$name  = trim((string)($period['name'] ?? ''));
@@ -87,7 +87,7 @@ class ScheduleDateText {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/portal-public-index/specs/portal-contribution/spec.md#requirement-the-public-index-carries-a-schools-published-test-schedule
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-public-index-carries-a-schools-published-test-schedule
 	 */
 	public function line(string $startsAt, string $endsAt, string $subject): string {
 		$day   = substr($startsAt, 0, 10);
@@ -115,7 +115,7 @@ class ScheduleDateText {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/portal-public-index/specs/portal-contribution/spec.md#requirement-the-public-index-carries-a-schools-published-test-schedule
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-public-index-carries-a-schools-published-test-schedule
 	 */
 	public function clock(string $moment): string {
 		if (strlen($moment) < 16 || $moment[10] !== 'T') {

@@ -21,7 +21,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/portal-public-index/specs/portal-contribution/spec.md#requirement-a-school-offers-its-portal-an-index-of-its-public-courses-programmes-and-school-days
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-a-school-offers-its-portal-an-index-of-its-public-courses-programmes-and-school-days
  */
 
 declare(strict_types=1);
@@ -36,7 +36,7 @@ use Throwable;
 /**
  * Shared reads and words of the public index.
  *
- * @spec openspec/changes/portal-public-index/specs/portal-contribution/spec.md#requirement-a-school-offers-its-portal-an-index-of-its-public-courses-programmes-and-school-days
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-a-school-offers-its-portal-an-index-of-its-public-courses-programmes-and-school-days
  */
 class PublicIndexReads {
 
@@ -75,7 +75,7 @@ class PublicIndexReads {
 	 *
 	 * @return array<int, array<string, mixed>>
 	 *
-	 * @spec openspec/changes/portal-public-index/specs/portal-contribution/spec.md#requirement-a-school-offers-its-portal-an-index-of-its-public-courses-programmes-and-school-days
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-school-offers-its-portal-an-index-of-its-public-courses-programmes-and-school-days
 	 */
 	public function rows(string $schema, string $namespace, array $filters=[]): array {
 		try {
@@ -107,7 +107,7 @@ class PublicIndexReads {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/portal-public-index/specs/portal-contribution/spec.md#requirement-a-school-offers-its-portal-an-index-of-its-public-courses-programmes-and-school-days
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-school-offers-its-portal-an-index-of-its-public-courses-programmes-and-school-days
 	 */
 	public function idOf(array $row): string {
 		return (string)($row['id'] ?? ($row['uuid'] ?? ($row['@self']['id'] ?? '')));
@@ -122,7 +122,7 @@ class PublicIndexReads {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/portal-public-index/specs/portal-contribution/spec.md#requirement-a-public-course-or-programme-has-a-page-of-its-own
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-public-course-or-programme-has-a-page-of-its-own
 	 */
 	public function slugOf(string $title): string {
 		$ascii = (string)iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', $title);
@@ -139,7 +139,7 @@ class PublicIndexReads {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/portal-public-index/specs/portal-contribution/spec.md#requirement-a-public-course-or-programme-has-a-page-of-its-own
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-public-course-or-programme-has-a-page-of-its-own
 	 */
 	public function withSlug(array $item): array {
 		$slug = $this->slugOf(title: (string)($item['title'] ?? ''));
@@ -158,7 +158,7 @@ class PublicIndexReads {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/portal-public-index/specs/portal-contribution/spec.md#requirement-a-school-offers-its-portal-an-index-of-its-public-courses-programmes-and-school-days
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-school-offers-its-portal-an-index-of-its-public-courses-programmes-and-school-days
 	 */
 	public function word(string $text, array $args=[]): string {
 		if ($this->l10n !== null) {
@@ -175,7 +175,7 @@ class PublicIndexReads {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/portal-public-index/specs/portal-contribution/spec.md#requirement-a-school-offers-its-portal-an-index-of-its-public-courses-programmes-and-school-days
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-school-offers-its-portal-an-index-of-its-public-courses-programmes-and-school-days
 	 */
 	public function shortDay(string $day): string {
 		$month = (self::MONTHS[((int)substr($day, 5, 2)) - 1] ?? '');
@@ -190,7 +190,7 @@ class PublicIndexReads {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/portal-public-index/specs/portal-contribution/spec.md#requirement-a-school-offers-its-portal-an-index-of-its-public-courses-programmes-and-school-days
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-school-offers-its-portal-an-index-of-its-public-courses-programmes-and-school-days
 	 */
 	public function month(string $day): string {
 		$month = (self::MONTHS[((int)substr($day, 5, 2)) - 1] ?? '');
