@@ -456,6 +456,17 @@
         ],
         [
             "learniq",
+            "OCA\\OpenRegister\\Event\\ObjectUpdatedEvent",
+            "OCA\\Learniq\\Listener\\BookingInvoiceSettledListener",
+            [
+                "shillinq"
+            ],
+            [
+                "PaymentRequest"
+            ]
+        ],
+        [
+            "learniq",
             "OCA\\OpenRegister\\Event\\ObjectCreatedEvent",
             "OCA\\Learniq\\Listener\\AttendanceSummaryListener",
             [

@@ -54,7 +54,6 @@ declare(strict_types=1);
 namespace OCA\Learniq\Listener;
 
 use OCA\Learniq\Kernel\Contracts\ContributionBeneficiaryResolverInterface;
-use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
@@ -73,6 +72,7 @@ use Throwable;
  * @spec openspec/specs/payments/spec.md#requirement-a-settled-shillinq-contribution-grants-the-learners-entitlement
  */
 class ShillinqContributionSettledListener implements IEventListener {
+	use SettledPaymentRequest;
 
 	private const LEARNIQ_REGISTER = 'learniq';
 	private const ENTITLEMENT_SCHEMA = 'entitlement';
@@ -121,9 +121,8 @@ class ShillinqContributionSettledListener implements IEventListener {
 			return;
 		}
 
-		$new = $this->dataOf(entity: $event->getNewObject());
-		$old = $this->dataOf(entity: $event->getOldObject());
-		if ($this->isSettledEdge(new: $new, old: $old) === false) {
+		$new = $this->settledRequest(event: $event);
+		if ($new === null) {
 			return;
 		}
 
@@ -153,18 +152,6 @@ class ShillinqContributionSettledListener implements IEventListener {
 			);
 		}//end try
 	}//end handle()
-
-	/**
-	 * Whether this update is the settled edge: no settledAt before, one now.
-	 *
-	 * @param array<string,mixed> $new The request after the update.
-	 * @param array<string,mixed> $old The request before the update.
-	 *
-	 * @return bool
-	 */
-	private function isSettledEdge(array $new, array $old): bool {
-		return empty($new['settledAt']) === false && empty($old['settledAt']) === true;
-	}//end isSettledEdge()
 
 	/**
 	 * Stamp the settled request on one pending Entitlement and fire `grant`.
@@ -242,24 +229,4 @@ class ShillinqContributionSettledListener implements IEventListener {
 
 		return $pending;
 	}//end pendingEntitlements()
-
-	/**
-	 * An entity's object data, or [] when there is none.
-	 *
-	 * @param ObjectEntity|null $entity The entity.
-	 *
-	 * @return array<string,mixed>
-	 */
-	private function dataOf(?ObjectEntity $entity): array {
-		if ($entity === null) {
-			return [];
-		}
-
-		$data = $entity->getObject();
-		if (is_array($data) === false) {
-			return [];
-		}
-
-		return $data;
-	}//end dataOf()
 }//end class
