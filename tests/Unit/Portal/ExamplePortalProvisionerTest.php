@@ -242,6 +242,7 @@ class ExamplePortalProvisionerTest extends TestCase {
 		self::assertSame('published', $portal['status']);
 		self::assertSame(['public', 'digid'], $portal['authentication']['modes']);
 		self::assertSame('Contact en schooltijden', $portal['footer']['cta']['label']);
+		self::assertSame('page', $portal['breadcrumb'], 'the trail names a page by its own title, as the school boards draw');
 		self::assertArrayNotHasKey('themeFallback', $portal);
 		self::assertArrayNotHasKey('domains', $portal);
 		foreach ($this->store['page'] as $page) {
@@ -329,6 +330,7 @@ class ExamplePortalProvisionerTest extends TestCase {
 		self::assertSame('Gemaakt door de school', $portal['footer']['colophon']);
 		self::assertSame('Heeft u een vraag? Loop binnen, bel of mail ons. De deur staat open.', $portal['footer']['description']);
 		self::assertSame('default-organisation', $portal['organisation']);
+		self::assertSame('page', $portal['breadcrumb'], 'a portal loaded before the key existed gets it on the next load');
 	}//end testAnExistingPortalKeepsItsChoicesAndGetsWhatIsEmpty()
 
 	/**
