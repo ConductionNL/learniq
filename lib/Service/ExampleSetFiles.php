@@ -50,7 +50,7 @@ use Throwable;
  * and again on a later load when the row lost it.
  *
  * @spec openspec/specs/example-sets/spec.md#requirement-an-example-sets-papers-carry-a-readable-file
- * @spec openspec/changes/school-documents-on-the-portal/tasks.md#task-T6
+ * @spec openspec/changes/archive/2026-11-29-school-documents-on-the-portal/tasks.md#task-T6
  */
 class ExampleSetFiles {
 
@@ -103,7 +103,7 @@ class ExampleSetFiles {
 	 *
 	 * @return string `added`, `kept`, `missing` or `failed`.
 	 *
-	 * @spec openspec/changes/school-documents-on-the-portal/tasks.md#task-T6
+	 * @spec openspec/changes/archive/2026-11-29-school-documents-on-the-portal/tasks.md#task-T6
 	 */
 	private function attachOne(array $declaration): string {
 		$uuid     = (string)($declaration['uuid'] ?? '');
@@ -164,7 +164,7 @@ class ExampleSetFiles {
 	 *
 	 * @return File The kept file.
 	 *
-	 * @spec openspec/changes/school-documents-on-the-portal/tasks.md#task-T6
+	 * @spec openspec/changes/archive/2026-11-29-school-documents-on-the-portal/tasks.md#task-T6
 	 */
 	private function keep(ObjectEntity $row, array $declaration, string $fileName): File {
 		$lines = array_map('strval', array_values((array)($declaration['lines'] ?? [])));
@@ -191,7 +191,7 @@ class ExampleSetFiles {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/school-documents-on-the-portal/tasks.md#task-T6
+	 * @spec openspec/changes/archive/2026-11-29-school-documents-on-the-portal/tasks.md#task-T6
 	 */
 	private function writeFileId(ObjectEntity $row, array $declaration, File $file): void {
 		$field  = trim((string)($declaration['fileIdField'] ?? ''));
@@ -222,7 +222,7 @@ class ExampleSetFiles {
 	 *
 	 * @return File|null
 	 *
-	 * @spec openspec/changes/school-documents-on-the-portal/tasks.md#task-T6
+	 * @spec openspec/changes/archive/2026-11-29-school-documents-on-the-portal/tasks.md#task-T6
 	 */
 	private function heldFile(string $uuid, string $fileName): ?File {
 		foreach ($this->fileService->getFiles(object: $uuid) as $node) {

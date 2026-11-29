@@ -76,7 +76,7 @@ class GuardianDocuments {
 	 * @return array<int, array<string, mixed>>
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-guardian-reads-her-childrens-published-reports-and-the-schools-papers-on-one-page
-	 * @spec openspec/changes/school-documents-on-the-portal/specs/portal-contribution/spec.md#requirement-each-school-audience-offers-its-own-documents-grouped-per-record
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-each-school-audience-offers-its-own-documents-grouped-per-record
 	 */
 	public function childReports(string $profileId): array {
 		$filters = ['learnerRef' => $profileId, 'lifecycle' => 'published-to-parents'];

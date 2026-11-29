@@ -230,7 +230,7 @@ final class ExampleSetFilesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/school-documents-on-the-portal/tasks.md#task-T6
+	 * @spec openspec/changes/archive/2026-11-29-school-documents-on-the-portal/tasks.md#task-T6
 	 */
 	public function testTheKeptFilesIdIsWrittenOntoTheRow(): void {
 		$this->objects->method('find')->willReturn($this->certificateRow(fields: []));
@@ -263,7 +263,7 @@ final class ExampleSetFilesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/school-documents-on-the-portal/tasks.md#task-T6
+	 * @spec openspec/changes/archive/2026-11-29-school-documents-on-the-portal/tasks.md#task-T6
 	 */
 	public function testASecondLoadWritesTheIdOnlyWhenTheRowLostIt(): void {
 		$this->objects->method('find')->willReturnOnConsecutiveCalls(
@@ -288,7 +288,7 @@ final class ExampleSetFilesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/school-documents-on-the-portal/tasks.md#task-T6
+	 * @spec openspec/changes/archive/2026-11-29-school-documents-on-the-portal/tasks.md#task-T6
 	 */
 	public function testNoFieldWritesNothingAndAFailedWriteCounts(): void {
 		$this->objects->method('find')->willReturn($this->certificateRow(fields: []));

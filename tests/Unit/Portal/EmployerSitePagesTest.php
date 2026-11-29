@@ -233,7 +233,7 @@ class EmployerSitePagesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/school-documents-on-the-portal/specs/portal-contribution/spec.md#requirement-an-employer-downloads-every-valid-certificate-at-once
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-an-employer-downloads-every-valid-certificate-at-once
 	 */
 	public function testTheCertificatesPageOffersOneDownloadOfEveryValidCertificate(): void {
 		$manifest = self::manifest();

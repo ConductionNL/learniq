@@ -23,7 +23,7 @@
  * @link https://conduction.nl
  *
  * @spec openspec/changes/archive/2026-11-24-permission-slips
- * @spec openspec/changes/school-documents-on-the-portal/specs/portal-contribution/spec.md#requirement-each-school-audience-offers-its-own-documents-grouped-per-record
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-each-school-audience-offers-its-own-documents-grouped-per-record
  */
 
 declare(strict_types=1);
@@ -91,7 +91,7 @@ class PermissionAnswerStore {
 	 * @throws \Throwable When OpenRegister refuses the write.
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-permission-slips
-	 * @spec openspec/changes/school-documents-on-the-portal/specs/portal-contribution/spec.md#requirement-each-school-audience-offers-its-own-documents-grouped-per-record
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-each-school-audience-offers-its-own-documents-grouped-per-record
 	 */
 	public function save(array $response, array $request): void {
 		$response['tenant_id'] = (new TextValue())->trimmedOrEmpty(value: ($request['tenant_id'] ?? null));
@@ -120,7 +120,7 @@ class PermissionAnswerStore {
 	 *
 	 * @return string '' when neither names it.
 	 *
-	 * @spec openspec/changes/school-documents-on-the-portal/specs/portal-contribution/spec.md#requirement-each-school-audience-offers-its-own-documents-grouped-per-record
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-each-school-audience-offers-its-own-documents-grouped-per-record
 	 */
 	private static function savedId(mixed $saved, array $response): string {
 		$row = [];
