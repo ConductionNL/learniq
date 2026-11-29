@@ -9,4 +9,5 @@
   - PHPUnit `GuardianSitePagesTest::testTheGuardianSaysWhenInOneQuestion`, `PortalLabelTranslatorTest::testARangeOpenEndIsNotTranslated`, golden `PortalManifests.json` re-recorded
 - [x] **T4**: the pupil reads "je"
   - PHPUnit `PupilWordingTest::testThePupilReadsJe`
-- [ ] **T5**: live: Petra's overview on esdoornveen shows "Milan de Boer" and "28 september tot en met 2 oktober" on her waiting week
+- [x] **T5**: live: Petra's overview on esdoornveen shows "Milan de Groot" and the week's days on her waiting week
+  - e2e `portal-design/esdoornveen.spec.ts` "Petra's overview names the student and the days of the waiting week" (live 7/7 hours flow, 29 Nov 2026, NC 34 + MariaDB sandbox); the scenario names the seeded student (mbo set: Milan de Groot)

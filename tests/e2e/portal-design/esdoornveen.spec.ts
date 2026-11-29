@@ -542,6 +542,27 @@ test.describe.serial('esdoornveen: hours per day (Milan and Petra)', () => {
 			.toBe(true)
 	})
 
+	// @e2e openspec/changes/trainer-reads-whose-week-it-is/specs/bpv/spec.md#requirement-the-trainer-reads-whose-week-it-is
+	test('Petra\'s overview names the student and the days of the waiting week', async () => {
+		// The readable copies on the week, stamped on its write.
+		const row = await storedWeek()
+		expect(row.learnerName).toBe(MILAN.name)
+		expect(String(row.weekLabel)).toMatch(/^\d{1,2} (\S+ )?tot en met \d{1,2} \S+$/)
+
+		// Her "Hours to approve" task reads them, not "2026-W40".
+		await petra!.page.goto(`${siteUrl(PORTAL)}&route=${encodeURIComponent('/mijn')}`)
+		const tasks = petra!.page.getByTestId('mijn-tasks-block')
+		await expect(
+			tasks.getByText(String(row.weekLabel), { exact: false }).first(),
+			'the waiting week by its days',
+		).toBeVisible({ timeout: 20_000 })
+		await expect(
+			tasks.getByText(MILAN.name, { exact: false }).first(),
+			'the waiting week by its student',
+		).toBeVisible()
+		await expect(tasks.getByText(String(row.isoWeek), { exact: true })).toHaveCount(0)
+	})
+
 	test('Petra returns the week naming the Monday, with her question', async () => {
 		// A return without a question is refused in words.
 		const bare = await act(petra!, 'approveHourWeek', {

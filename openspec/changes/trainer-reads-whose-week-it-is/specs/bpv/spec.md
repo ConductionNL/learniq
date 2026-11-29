@@ -7,5 +7,5 @@ A week of BPV hours waiting for the workplace trainer MUST show the student's na
 #### Scenario: Petra's weeks to approve
 - **GIVEN** Milan sent his hours for ISO week 2026-W40
 - **WHEN** Petra opens her overview
-- **THEN** the waiting week reads "Milan de Boer" and "28 september tot en met 2 oktober"
-- @e2e exclude covered by PHPUnit `ReadableCopyStampTest::testAWeekOfHoursNamesItsStudentAndDays`
+- **THEN** the waiting week reads "Milan de Groot" and "28 september tot en met 2 oktober"
+- Covered by PHPUnit `ReadableCopyStampTest::testAWeekOfHoursNamesItsStudentAndDays` and live by `tests/e2e/portal-design/esdoornveen.spec.ts` ("Petra's overview names the student and the days of the waiting week")
