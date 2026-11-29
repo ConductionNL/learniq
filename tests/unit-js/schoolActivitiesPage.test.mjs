@@ -10,7 +10,7 @@
 // activity.manage is seeded for, and every word it shows has a Dutch entry.
 //
 // Run via `node --test tests/unit-js/` (package.json `test:js-unit`).
-// @spec openspec/changes/school-activities-staff-side/specs/school-activities/spec.md#requirement-staff-must-set-an-activitys-places-by-capacity-and-supervision
+// @spec openspec/specs/school-activities/spec.md#requirement-staff-must-set-an-activitys-places-by-capacity-and-supervision
 
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'

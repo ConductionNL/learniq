@@ -24,7 +24,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/school-activities-staff-side/specs/school-activities/spec.md
+ * @spec openspec/specs/school-activities/spec.md
  */
 
 declare(strict_types=1);
@@ -37,7 +37,7 @@ use OCP\AppFramework\Utility\ITimeFactory;
 /**
  * Places, roster and attendance of school activities, for staff.
  *
- * @spec openspec/changes/school-activities-staff-side/specs/school-activities/spec.md
+ * @spec openspec/specs/school-activities/spec.md
  */
 class SchoolActivityStaff implements SchoolActivityStaffInterface {
 
@@ -70,7 +70,7 @@ class SchoolActivityStaff implements SchoolActivityStaffInterface {
 	 *
 	 * @return array<int, array<string, mixed>>|null
 	 *
-	 * @spec openspec/changes/school-activities-staff-side/specs/school-activities/spec.md#requirement-staff-must-set-an-activitys-places-by-capacity-and-supervision
+	 * @spec openspec/specs/school-activities/spec.md#requirement-staff-must-set-an-activitys-places-by-capacity-and-supervision
 	 */
 	public function board(): ?array {
 		$activities = $this->records->rows(schema: ActivityRecords::OFFER);
@@ -105,7 +105,7 @@ class SchoolActivityStaff implements SchoolActivityStaffInterface {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/school-activities-staff-side/specs/school-activities/spec.md#requirement-staff-must-set-an-activitys-places-by-capacity-and-supervision
+	 * @spec openspec/specs/school-activities/spec.md#requirement-staff-must-set-an-activitys-places-by-capacity-and-supervision
 	 * @spec openspec/changes/school-activities-create-close-supervise/specs/school-activities/spec.md#requirement-an-activity-that-needs-consent-must-not-open-without-its-consent-text
 	 */
 	public function open(string $activityId): array {
@@ -142,7 +142,7 @@ class SchoolActivityStaff implements SchoolActivityStaffInterface {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/school-activities-staff-side/specs/school-activities/spec.md#requirement-where-photos-are-taken-the-staff-roster-must-show-each-childs-photo-consent
+	 * @spec openspec/specs/school-activities/spec.md#requirement-where-photos-are-taken-the-staff-roster-must-show-each-childs-photo-consent
 	 */
 	public function roster(string $activityId): array {
 		$activity = $this->records->activity(id: $activityId);
@@ -182,7 +182,7 @@ class SchoolActivityStaff implements SchoolActivityStaffInterface {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/school-activities-staff-side/specs/school-activities/spec.md#requirement-staff-must-be-able-to-mark-attendance-per-session
+	 * @spec openspec/specs/school-activities/spec.md#requirement-staff-must-be-able-to-mark-attendance-per-session
 	 */
 	public function mark(string $activityId, string $sessionId, string $childRef, string $status, string $markedByRef): array {
 		$activity = $this->records->activity(id: $activityId);
@@ -230,7 +230,7 @@ class SchoolActivityStaff implements SchoolActivityStaffInterface {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/school-activities-staff-side/specs/school-activities/spec.md#requirement-staff-must-be-able-to-mark-attendance-per-session
+	 * @spec openspec/specs/school-activities/spec.md#requirement-staff-must-be-able-to-mark-attendance-per-session
 	 */
 	private function saveMark(array $data, string $id): array {
 		$saved = $this->records->save(schema: ActivityRecords::ATTENDANCE, data: $data, id: $id);

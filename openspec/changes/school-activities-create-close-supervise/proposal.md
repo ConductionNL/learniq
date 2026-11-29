@@ -1,6 +1,6 @@
 ---
 kind: spec
-depends_on: [school-activities-staff-side]
+depends_on: []
 ---
 
 # Proposal: school-activities-create-close-supervise

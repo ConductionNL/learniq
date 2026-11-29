@@ -23,7 +23,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/school-activities-staff-side/tasks.md
+ * @spec openspec/changes/archive/2026-11-29-school-activities-staff-side/tasks.md
  */
 
 declare(strict_types=1);
@@ -39,7 +39,7 @@ use Throwable;
 /**
  * The activity rows in portaliq's register.
  *
- * @spec openspec/changes/school-activities-staff-side/tasks.md
+ * @spec openspec/changes/archive/2026-11-29-school-activities-staff-side/tasks.md
  */
 class ActivityRecords {
 
@@ -93,7 +93,7 @@ class ActivityRecords {
 	 *
 	 * @return array<int, array<string, mixed>>|null The rows, or null when the read failed.
 	 *
-	 * @spec openspec/changes/school-activities-staff-side/tasks.md
+	 * @spec openspec/changes/archive/2026-11-29-school-activities-staff-side/tasks.md
 	 */
 	public function rows(string $schema, array $filters = []): ?array {
 		try {
@@ -128,7 +128,7 @@ class ActivityRecords {
 	 *
 	 * @return array<string, mixed>|null The activity, or null when unknown or unreadable.
 	 *
-	 * @spec openspec/changes/school-activities-staff-side/tasks.md
+	 * @spec openspec/changes/archive/2026-11-29-school-activities-staff-side/tasks.md
 	 */
 	public function activity(string $id): ?array {
 		if ($id === '') {
@@ -151,7 +151,7 @@ class ActivityRecords {
 	 *
 	 * @return array<int, array<string, mixed>>|null The sign-ups, or null when the read failed.
 	 *
-	 * @spec openspec/changes/school-activities-staff-side/tasks.md
+	 * @spec openspec/changes/archive/2026-11-29-school-activities-staff-side/tasks.md
 	 */
 	public function signupsOf(array $activity): ?array {
 		$rows = $this->rows(schema: self::SIGNUP);
@@ -172,7 +172,7 @@ class ActivityRecords {
 	 *
 	 * @return array<string, mixed>|null The saved row, or null when the write failed.
 	 *
-	 * @spec openspec/changes/school-activities-staff-side/tasks.md
+	 * @spec openspec/changes/archive/2026-11-29-school-activities-staff-side/tasks.md
 	 */
 	public function save(string $schema, array $data, string $id = ''): ?array {
 		unset($data['@self']);
@@ -206,7 +206,7 @@ class ActivityRecords {
 	 *
 	 * @return string The id, or '' when it has none.
 	 *
-	 * @spec openspec/changes/school-activities-staff-side/tasks.md
+	 * @spec openspec/changes/archive/2026-11-29-school-activities-staff-side/tasks.md
 	 */
 	public static function idOf(array $row): string {
 		return (self::keys(row: $row)[0] ?? '');
@@ -219,7 +219,7 @@ class ActivityRecords {
 	 *
 	 * @return array<int, string>
 	 *
-	 * @spec openspec/changes/school-activities-staff-side/tasks.md
+	 * @spec openspec/changes/archive/2026-11-29-school-activities-staff-side/tasks.md
 	 */
 	public static function keys(array $row): array {
 		$self = $row['@self'] ?? [];

@@ -21,7 +21,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/school-activities-staff-side/specs/school-activities/spec.md#requirement-staff-must-set-an-activitys-places-by-capacity-and-supervision
+ * @spec openspec/specs/school-activities/spec.md#requirement-staff-must-set-an-activitys-places-by-capacity-and-supervision
  */
 
 declare(strict_types=1);
@@ -31,7 +31,7 @@ namespace OCA\Learniq\Service\SchoolActivity;
 /**
  * Places, confirmed children and waiting list of one activity.
  *
- * @spec openspec/changes/school-activities-staff-side/specs/school-activities/spec.md#requirement-staff-must-set-an-activitys-places-by-capacity-and-supervision
+ * @spec openspec/specs/school-activities/spec.md#requirement-staff-must-set-an-activitys-places-by-capacity-and-supervision
  */
 class ActivityPlaces {
 
@@ -52,7 +52,7 @@ class ActivityPlaces {
 	 *
 	 * @return int The places, never below 0.
 	 *
-	 * @spec openspec/changes/school-activities-staff-side/specs/school-activities/spec.md#requirement-staff-must-set-an-activitys-places-by-capacity-and-supervision
+	 * @spec openspec/specs/school-activities/spec.md#requirement-staff-must-set-an-activitys-places-by-capacity-and-supervision
 	 */
 	public function placesFor(array $activity): int {
 		$capacity = max(0, (int)($activity['capacity'] ?? 0));
@@ -78,7 +78,7 @@ class ActivityPlaces {
 	 *
 	 * @return array<int, array<string, mixed>>
 	 *
-	 * @spec openspec/changes/school-activities-staff-side/specs/school-activities/spec.md#requirement-staff-must-set-an-activitys-places-by-capacity-and-supervision
+	 * @spec openspec/specs/school-activities/spec.md#requirement-staff-must-set-an-activitys-places-by-capacity-and-supervision
 	 */
 	public function confirmed(array $signups): array {
 		return array_values(array_filter($signups, static fn (array $signup): bool => ($signup['status'] ?? '') === self::CONFIRMED));
@@ -91,7 +91,7 @@ class ActivityPlaces {
 	 *
 	 * @return array<int, array<string, mixed>>
 	 *
-	 * @spec openspec/changes/school-activities-staff-side/specs/school-activities/spec.md#requirement-staff-must-set-an-activitys-places-by-capacity-and-supervision
+	 * @spec openspec/specs/school-activities/spec.md#requirement-staff-must-set-an-activitys-places-by-capacity-and-supervision
 	 */
 	public function waitlist(array $signups): array {
 		$waiting = array_values(array_filter($signups, static fn (array $signup): bool => ($signup['status'] ?? '') === self::WAITLISTED));
