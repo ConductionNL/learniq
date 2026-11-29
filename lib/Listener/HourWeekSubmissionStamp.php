@@ -168,7 +168,7 @@ class HourWeekSubmissionStamp implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bpv-hours-per-day/specs/bpv/spec.md#requirement-a-week-of-bpv-hours-holds-its-days
+	 * @spec openspec/specs/bpv/spec.md#requirement-a-week-of-bpv-hours-holds-its-days
 	 */
 	private function apply(ObjectCreatingEvent|ObjectUpdatingEvent $event, array $payload, array $placement): void {
 		$stamp = $this->stamp(event: $event, payload: $payload, placement: $placement);
@@ -230,7 +230,7 @@ class HourWeekSubmissionStamp implements IEventListener {
 	 *
 	 * @return array<string, mixed>|string The fields to stamp, or the refusal reason.
 	 *
-	 * @spec openspec/changes/bpv-hours-per-day/specs/bpv/spec.md#requirement-a-week-of-bpv-hours-holds-its-days
+	 * @spec openspec/specs/bpv/spec.md#requirement-a-week-of-bpv-hours-holds-its-days
 	 */
 	private function hours(array $payload): array|string {
 		$days = ($payload['days'] ?? null);

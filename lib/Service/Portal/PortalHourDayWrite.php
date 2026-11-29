@@ -27,7 +27,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bpv-hours-per-day/specs/portal-contribution/spec.md#requirement-a-student-writes-hours-per-day-and-keeps-a-draft
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-a-student-writes-hours-per-day-and-keeps-a-draft
  */
 
 declare(strict_types=1);
@@ -46,7 +46,7 @@ use OCA\OpenRegister\Service\ObjectService;
 /**
  * Adds or replaces one day line of the student's own week, and keeps or sends the week.
  *
- * @spec openspec/changes/bpv-hours-per-day/specs/portal-contribution/spec.md#requirement-a-student-writes-hours-per-day-and-keeps-a-draft
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-a-student-writes-hours-per-day-and-keeps-a-draft
  */
 class PortalHourDayWrite implements PortalHourDayWriteInterface {
 
@@ -102,8 +102,8 @@ class PortalHourDayWrite implements PortalHourDayWriteInterface {
 	 *
 	 * @return PortalOutcome 200 with the week, or 403 / 409 / 422.
 	 *
-	 * @spec openspec/changes/bpv-hours-per-day/specs/portal-contribution/spec.md#requirement-a-student-writes-hours-per-day-and-keeps-a-draft
-	 * @spec openspec/changes/bpv-hours-per-day/specs/portal-contribution/spec.md#requirement-a-student-adds-a-photo-to-a-day
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-student-writes-hours-per-day-and-keeps-a-draft
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-student-adds-a-photo-to-a-day
 	 */
 	public function write(string $learnerRef, array $body, mixed $upload = null): PortalOutcome {
 		$photo   = $this->photos->photoOf(uploaded: $upload);
@@ -207,7 +207,7 @@ class PortalHourDayWrite implements PortalHourDayWriteInterface {
 	 *
 	 * @return array<string, mixed>|PortalOutcome
 	 *
-	 * @spec openspec/changes/bpv-hours-per-day/specs/bpv/spec.md#requirement-a-week-of-bpv-hours-holds-its-days
+	 * @spec openspec/specs/bpv/spec.md#requirement-a-week-of-bpv-hours-holds-its-days
 	 */
 	private static function withDay(array $week, array $line, bool $send): array|PortalOutcome {
 		$days   = (array)($week['days'] ?? []);
@@ -243,7 +243,7 @@ class PortalHourDayWrite implements PortalHourDayWriteInterface {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/bpv-hours-per-day/specs/bpv/spec.md#requirement-a-week-of-bpv-hours-holds-its-days
+	 * @spec openspec/specs/bpv/spec.md#requirement-a-week-of-bpv-hours-holds-its-days
 	 */
 	private static function keptFields(array $days, array $line): array {
 		foreach ($days as $day) {

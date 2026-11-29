@@ -642,8 +642,8 @@ class StudentPortalPages {
 	 *
 	 * @return array<string, mixed> The endpoint-forward action.
 	 *
-	 * @spec openspec/changes/bpv-hours-per-day/specs/portal-contribution/spec.md#requirement-a-student-writes-hours-per-day-and-keeps-a-draft
-	 * @spec openspec/changes/bpv-hours-per-day/specs/portal-contribution/spec.md#requirement-a-student-adds-a-photo-to-a-day
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-student-writes-hours-per-day-and-keeps-a-draft
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-student-adds-a-photo-to-a-day
 	 */
 	public function hourDayAction(): array {
 		return [
@@ -871,7 +871,7 @@ class StudentPortalPages {
 	 *
 	 * @return array<int, array<string, mixed>>
 	 *
-	 * @spec openspec/changes/bpv-hours-per-day/specs/bpv/spec.md#requirement-a-returned-week-names-the-day-and-the-question
+	 * @spec openspec/specs/bpv/spec.md#requirement-a-returned-week-names-the-day-and-the-question
 	 */
 	private function listBlocks(array $collection, array $actions): array {
 		$id = (string)$collection['id'];

@@ -26,7 +26,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bpv-hours-per-day/specs/bpv/spec.md#requirement-a-returned-week-names-the-day-and-the-question
+ * @spec openspec/specs/bpv/spec.md#requirement-a-returned-week-names-the-day-and-the-question
  */
 
 declare(strict_types=1);
@@ -38,7 +38,7 @@ use DateTimeImmutable;
 /**
  * Words the subject and the link of a returned week's notice.
  *
- * @spec openspec/changes/bpv-hours-per-day/specs/bpv/spec.md#requirement-a-returned-week-names-the-day-and-the-question
+ * @spec openspec/specs/bpv/spec.md#requirement-a-returned-week-names-the-day-and-the-question
  */
 final class HourReturnSubject {
 
@@ -87,7 +87,7 @@ final class HourReturnSubject {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/bpv-hours-per-day/specs/bpv/spec.md#requirement-a-returned-week-names-the-day-and-the-question
+	 * @spec openspec/specs/bpv/spec.md#requirement-a-returned-week-names-the-day-and-the-question
 	 */
 	public static function of(string $date, string $isoWeek): string {
 		$day = DateTimeImmutable::createFromFormat('!Y-m-d', $date);
@@ -106,7 +106,7 @@ final class HourReturnSubject {
 	 *
 	 * @return array{label: string, href: string}|null
 	 *
-	 * @spec openspec/changes/bpv-hours-per-day/specs/bpv/spec.md#requirement-a-returned-week-names-the-day-and-the-question
+	 * @spec openspec/specs/bpv/spec.md#requirement-a-returned-week-names-the-day-and-the-question
 	 */
 	public function linkFor(string $weekId): ?array {
 		if (preg_match('/^[A-Za-z0-9-]+\z/', $weekId) !== 1) {

@@ -26,7 +26,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bpv-hours-per-day/specs/portal-contribution/spec.md#requirement-a-student-adds-a-photo-to-a-day
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-a-student-adds-a-photo-to-a-day
  */
 
 declare(strict_types=1);
@@ -47,7 +47,7 @@ use Throwable;
 /**
  * Checks the day's photo, keeps it on the week and names it on the day line.
  *
- * @spec openspec/changes/bpv-hours-per-day/specs/portal-contribution/spec.md#requirement-a-student-adds-a-photo-to-a-day
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-a-student-adds-a-photo-to-a-day
  */
 class HourDayPhoto implements HourDayPhotoInterface {
 
@@ -106,7 +106,7 @@ class HourDayPhoto implements HourDayPhotoInterface {
 	 *
 	 * @return array{name: string, type: string, tmp_name: string, size: int, count: int}|null
 	 *
-	 * @spec openspec/changes/bpv-hours-per-day/specs/portal-contribution/spec.md#requirement-a-student-adds-a-photo-to-a-day
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-student-adds-a-photo-to-a-day
 	 */
 	#[\Override]
 	public function photoOf(mixed $uploaded): ?array {
@@ -137,7 +137,7 @@ class HourDayPhoto implements HourDayPhotoInterface {
 	 *
 	 * @return PortalOutcome|null
 	 *
-	 * @spec openspec/changes/bpv-hours-per-day/specs/portal-contribution/spec.md#requirement-a-student-adds-a-photo-to-a-day
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-student-adds-a-photo-to-a-day
 	 */
 	#[\Override]
 	public function refusal(?array $photo): ?PortalOutcome {
@@ -173,7 +173,7 @@ class HourDayPhoto implements HourDayPhotoInterface {
 	 *
 	 * @return PortalOutcome The write, with `photoKept` when a photo was sent.
 	 *
-	 * @spec openspec/changes/bpv-hours-per-day/specs/portal-contribution/spec.md#requirement-a-student-adds-a-photo-to-a-day
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-student-adds-a-photo-to-a-day
 	 */
 	#[\Override]
 	public function keep(PortalOutcome $written, ?array $photo, string $date): PortalOutcome {
