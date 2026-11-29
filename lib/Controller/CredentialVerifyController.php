@@ -10,8 +10,9 @@
  * Legitimate PHP per ADR-031: "External-system contract — public verification
  * surface that must bypass NC session middleware via @PublicPage + @NoCSRFRequired."
  *
- * Returns only credential metadata: no personal data beyond the opaque learner
- * UUID used in the OB3 payload (REQ-CE-002-B). Read-only — does not mutate any
+ * Returns credential metadata; the only personal data is the holder's display
+ * name, and only for a valid or an expired certificate (never for an unknown,
+ * revoked or forged one). Read-only — does not mutate any
  * credential record (CR-2: removed unauthenticated write path).
  *
  * @category Controller
@@ -55,8 +56,8 @@ use Psr\Log\LoggerInterface;
 /**
  * Public credential verification endpoint.
  *
- * No session auth, no CSRF. Returns {valid, issuedAt, expiresAt, issuerName}
- * — no personal data. Read-only: no writes from the anonymous context (CR-2).
+ * No session auth, no CSRF. Returns {valid, issuedAt, expiresAt, issuerName},
+ * plus the certificate title and holder name for a valid or expired one only. Read-only: no writes from the anonymous context (CR-2).
  * Validates the JWS proof to confirm cryptographic integrity (C1 fix).
  */
 class CredentialVerifyController extends Controller {
@@ -250,15 +251,50 @@ class CredentialVerifyController extends Controller {
 
 		$valid = ($lifecycle === 'issued') && ($isExpired !== true);
 
-		return new JSONResponse(
-			[
-				'valid' => $valid,
-				'issuedAt' => $data['issuedAt'] ?? null,
-				'expiresAt' => $data['expiresAt'] ?? null,
-				'issuerName' => $data['issuedBy'] ?? null,
-			]
-		);
+		$answer = [
+			'valid' => $valid,
+			'issuedAt' => $data['issuedAt'] ?? null,
+			'expiresAt' => $data['expiresAt'] ?? null,
+			'issuerName' => $data['issuedBy'] ?? null,
+		];
+
+		return new JSONResponse(array_merge($answer, self::namesFor(data: $data, lifecycle: $lifecycle)));
 	}//end verdictFor()
+
+	/**
+	 * The certificate title and the holder's display name, for a valid or an expired certificate only.
+	 *
+	 * Only a signed certificate that is issued (valid, or past its end date)
+	 * or expired is named; any other state answers without them. The values
+	 * are the readable copies the server wrote at issuance (`courseName`,
+	 * `learnerName`): nothing else from the learner's record is read on this
+	 * public route. An empty copy is left out rather than answered empty.
+	 * The id stays an unguessable uuid and the route keeps its rate limit and
+	 * guess throttle (decision 28 Nov 2026, option a).
+	 *
+	 * @param array<string, mixed> $data      The credential data.
+	 * @param mixed                $lifecycle The credential's lifecycle state.
+	 *
+	 * @return array<string, string> `title` and/or `holderName`, or nothing.
+	 *
+	 * @spec openspec/changes/certificate-verification-and-key-rotation/specs/certification/spec.md#requirement-anyone-checks-a-certificate-from-its-link-without-logging-in
+	 */
+	private static function namesFor(array $data, mixed $lifecycle): array {
+		if ($lifecycle !== 'issued' && $lifecycle !== 'expired') {
+			return [];
+		}
+
+		$names = [];
+		$copies = ['title' => 'courseName', 'holderName' => 'learnerName'];
+		foreach ($copies as $answerKey => $copyKey) {
+			$value = ($data[$copyKey] ?? null);
+			if (is_string($value) === true && trim($value) !== '') {
+				$names[$answerKey] = trim($value);
+			}
+		}
+
+		return $names;
+	}//end namesFor()
 
 	/**
 	 * The answer for a certificate taken over from the previous system.
@@ -289,7 +325,7 @@ class CredentialVerifyController extends Controller {
 				'legacyNumber' => $data['legacyNumber'] ?? null,
 				'legacyIssuer' => $data['legacyIssuer'] ?? null,
 				'migratedAt' => $data['migratedAt'] ?? null,
-			]
+			] + self::namesFor(data: $data, lifecycle: $lifecycle)
 		);
 	}//end migratedVerdict()
 

@@ -634,4 +634,125 @@ class CredentialVerifyControllerTest extends TestCase {
 
 		self::assertSame('signature_invalid', $this->europassController(file: $file)->verifyEuropass('cred-eu')->getData()['error']);
 	}//end testAForgedSignatureFailsEvenWhenTheFileMatches()
+
+	/**
+	 * A stored, signed credential with its readable copies, for the naming tests.
+	 *
+	 * @param array<string,mixed> $overrides Fields that replace the defaults.
+	 * @param bool                $forged    True to carry a signature that does not verify.
+	 *
+	 * @return array<string,mixed>
+	 */
+	private function namedCredential(array $overrides, bool $forged = false): array {
+		$kid = substr(hash('sha256', $this->publicKeyPem), 0, 32);
+		$payload = ['@context' => ['https://www.w3.org/2018/credentials/v1']];
+		$jws = $this->buildValidJws(payloadToSign: $payload, kid: $kid);
+		if ($forged === true) {
+			$jws = explode('..', $jws)[0] . '..' . rtrim(strtr(base64_encode(str_repeat('X', 256)), '+/', '-_'), '=');
+		}
+
+		$this->keyManagementService->method('resolvePublicKeyByFingerprint')->willReturn($this->publicKeyPem);
+
+		return array_merge(
+			[
+				'lifecycle' => 'issued',
+				'isExpired' => false,
+				'issuedAt' => '2026-01-01T00:00:00+00:00',
+				'expiresAt' => '2027-01-01T00:00:00+00:00',
+				'issuedBy' => 'Test School',
+				'tenant_id' => 'tenant-1',
+				'courseName' => 'F-gassen categorie 1',
+				'learnerName' => 'Sanne de Vries',
+				'learnerId' => 'learner-uuid-1',
+				'openbadges3Payload' => array_merge($payload, ['proof' => ['jws' => $jws]]),
+			],
+			$overrides
+		);
+	}//end namedCredential()
+
+	/**
+	 * Valid and expired certificates are named: the title and the holder's display name, nothing else of the learner.
+	 *
+	 * @return array<string,array{0:array<string,mixed>,1:bool}>
+	 */
+	public static function namedStates(): array {
+		return [
+			'valid' => [[], true],
+			'past its end date' => [['isExpired' => true, 'expiresAt' => '2026-02-01T00:00:00+00:00'], false],
+			'lifecycle expired' => [['lifecycle' => 'expired', 'isExpired' => true], false],
+		];
+	}//end namedStates()
+
+	/**
+	 * A valid or an expired certificate's answer carries its title and the holder's name.
+	 *
+	 * @param array<string,mixed> $overrides The state of the certificate.
+	 * @param bool                $valid     The expected verdict.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/certificate-verification-and-key-rotation/specs/certification/spec.md#requirement-anyone-checks-a-certificate-from-its-link-without-logging-in
+	 */
+	#[\PHPUnit\Framework\Attributes\DataProvider('namedStates')]
+	public function testAValidOrExpiredCertificateCarriesTitleAndHolderName(array $overrides, bool $valid): void {
+		$this->objectService->method('find')->willReturn($this->stubEntity($this->namedCredential(overrides: $overrides)));
+
+		$data = $this->controller->verify('cred-named')->getData();
+
+		self::assertSame($valid, $data['valid']);
+		self::assertSame('F-gassen categorie 1', $data['title']);
+		self::assertSame('Sanne de Vries', $data['holderName']);
+		self::assertArrayNotHasKey('learnerId', $data);
+	}//end testAValidOrExpiredCertificateCarriesTitleAndHolderName()
+
+	/**
+	 * Revoked, forged, unknown and non-issued certificates answer without a title or a name.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/certificate-verification-and-key-rotation/specs/certification/spec.md#requirement-anyone-checks-a-certificate-from-its-link-without-logging-in
+	 */
+	public function testRevokedForgedUnknownAndNonIssuedCertificatesCarryNoName(): void {
+		$answers = [
+			'revoked' => $this->namedCredential(overrides: ['lifecycle' => 'revoked', 'revocationReason' => 'Fraude']),
+			'forged' => $this->namedCredential(overrides: [], forged: true),
+			'suspended' => $this->namedCredential(overrides: ['lifecycle' => 'suspended']),
+			'unknown' => null,
+		];
+
+		foreach ($answers as $state => $stored) {
+			$objectService = $this->createMock(ObjectService::class);
+			$objectService->method('find')->willReturn($stored === null ? null : $this->stubEntity($stored));
+			$controller = new CredentialVerifyController(
+				request: $this->createMock(IRequest::class),
+				objectService: $objectService,
+				proofs: new JwsProofVerifier($this->keyManagementService),
+				throttler: $this->throttler,
+				logger: $this->createMock(LoggerInterface::class),
+				urlGenerator: $this->createMock(IURLGenerator::class),
+			);
+
+			$data = $controller->verify('cred-' . $state)->getData();
+
+			self::assertFalse($data['valid'], $state);
+			self::assertArrayNotHasKey('title', $data, $state);
+			self::assertArrayNotHasKey('holderName', $data, $state);
+		}
+	}//end testRevokedForgedUnknownAndNonIssuedCertificatesCarryNoName()
+
+	/**
+	 * A certificate without stored copies answers without empty name fields.
+	 *
+	 * @return void
+	 */
+	public function testACertificateWithoutCopiesLeavesTheNamesOut(): void {
+		$stored = $this->namedCredential(overrides: ['courseName' => null, 'learnerName' => '  ']);
+		$this->objectService->method('find')->willReturn($this->stubEntity($stored));
+
+		$data = $this->controller->verify('cred-bare')->getData();
+
+		self::assertTrue($data['valid']);
+		self::assertArrayNotHasKey('title', $data);
+		self::assertArrayNotHasKey('holderName', $data);
+	}//end testACertificateWithoutCopiesLeavesTheNamesOut()
 }//end class
