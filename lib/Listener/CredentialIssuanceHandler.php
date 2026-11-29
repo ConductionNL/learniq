@@ -4,8 +4,9 @@
  * Learniq Credential Issuance Handler
  *
  * Listens for OpenRegister's ObjectTransitionedEvent on the Enrolment schema.
- * When the transition is `active → completed` and the associated Course has a
- * `certificateTemplate` configured, this handler calls CredentialSigningService
+ * When the transition is `active → completed` and the associated Course names a
+ * certificate template (`certificateTemplateSlug`, or the retired
+ * `certificateTemplate` path while courses still carry it), this handler calls CredentialSigningService
  * to build and sign an OB3 payload, then writes the signed Credential via OR.
  * OR sets `lifecycle` to the schema's initial `issued`, and the created object
  * triggers the declared `issuedToLearner` notification.
@@ -98,7 +99,8 @@ class CredentialIssuanceHandler implements IEventListener {
 	 * Handle an ObjectTransitionedEvent.
 	 *
 	 * Only acts on Enrolment objects transitioning to `completed` within the
-	 * learniq register. When the related Course has `certificateTemplate` set,
+	 * learniq register. When the related Course names a certificate template
+	 * (`certificateTemplateSlug`, else the retired `certificateTemplate` path),
 	 * signs a Credential and creates it via OR. A credential that cannot be
 	 * signed is not saved: the public verify route could never verify it.
 	 *
@@ -107,6 +109,7 @@ class CredentialIssuanceHandler implements IEventListener {
 	 * @return void
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-annotate-scholiq/tasks.md#task-3
+	 * @spec openspec/changes/credentials-certificate-pdf/tasks.md#task-1.1
 	 */
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectTransitionedEvent === false) {
@@ -128,7 +131,7 @@ class CredentialIssuanceHandler implements IEventListener {
 			return;
 		}
 
-		// Read the Course to check for certificateTemplate.
+		// Read the Course to check for a certificate template.
 		$courseObj = $this->objectService->find(
 			id: $courseId,
 			options: new ObjectFindOptions(register: self::LEARNIQ_REGISTER, schema: 'course')
@@ -140,7 +143,7 @@ class CredentialIssuanceHandler implements IEventListener {
 
 		$course = $courseObj->jsonSerialize();
 
-		if (empty($course['certificateTemplate']) === true) {
+		if (self::namesACertificateTemplate(course: $course) === false) {
 			// No certificate template — do not issue (REQ-CE-001-B).
 			return;
 		}
@@ -155,6 +158,31 @@ class CredentialIssuanceHandler implements IEventListener {
 
 		$this->issue(enrolment: $enrolment, course: $course, enrolmentId: $enrolmentId, completedAt: (string)$completedAt);
 	}//end handle()
+
+	/**
+	 * Whether a course names the template its certificates are issued on.
+	 *
+	 * The filinq template slug (`certificateTemplateSlug`) is the gate; a course
+	 * that still carries only the retired `certificateTemplate` file path keeps
+	 * issuing until that property leaves the register, so retiring the path
+	 * never stops a certificate (coordinator decision 29 Nov 2026, option (a)).
+	 *
+	 * @param array<string, mixed> $course The course.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/changes/credentials-certificate-pdf/tasks.md#task-1.1
+	 */
+	public static function namesACertificateTemplate(array $course): bool {
+		foreach (['certificateTemplateSlug', 'certificateTemplate'] as $field) {
+			$value = ($course[$field] ?? null);
+			if (is_string($value) === true && trim($value) !== '') {
+				return true;
+			}
+		}
+
+		return false;
+	}//end namesACertificateTemplate()
 
 	/**
 	 * Issue the credential for a completed enrolment to the learner's profile.

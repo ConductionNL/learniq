@@ -2,7 +2,8 @@
 
 ## 1. Register
 
-- [ ] 1.1 (partial: `certificateTemplateSlug` and the three `Credential` fields added, register 0.49.0; `certificateTemplate` is NOT removed yet, because `CredentialIssuanceHandler` issues a certificate only when it is set, so removing it stops every issue; that gate needs its own decision) `Course`: add `certificateTemplateSlug` (string, nullable); remove `certificateTemplate`. `Credential`: add `pdfDocumentRef`, `pdfRenderStatus` (enum `pending`, `rendered`, `failed`, `unavailable`), `pdfRenderError`. Bump the register version. Verify: `npm run check:register`.
+- [x] 1.1 (`certificateTemplateSlug` and the three `Credential` fields added, register 0.49.0. Retiring `certificateTemplate` per coordinator decision 29 Nov 2026, option (a): `CredentialIssuanceHandler::namesACertificateTemplate()` issues on `certificateTemplateSlug`, else the old path, so nothing stops issuing; the path is hidden from the course form (`visible: false`, `deprecated`, register 0.85.0); repair step `LogCoursesWithOnlyTemplatePath` logs every course still carrying only the path. PHPUnit `CredentialIssuanceHandlerTest`, `LogCoursesWithOnlyTemplatePathTest`.) `Course`: add `certificateTemplateSlug` (string, nullable); retire `certificateTemplate`. `Credential`: add `pdfDocumentRef`, `pdfRenderStatus` (enum `pending`, `rendered`, `failed`, `unavailable`), `pdfRenderError`. Bump the register version. Verify: `npm run check:register`.
+- [ ] 1.2 One release after 1.1 ships: remove `Course.certificateTemplate` from the register and the path fallback from `namesACertificateTemplate()`, once `LogCoursesWithOnlyTemplatePath` has had a release to name the courses. Verify: `npm run check:register`; the handler test of the path-only course then expects no certificate.
 
 ## 2. Render
 

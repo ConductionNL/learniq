@@ -372,6 +372,13 @@ Vrij en open source onder de EUPL-1.2-licentie.
                 Idempotent: a second run saves nothing.
             -->
             <step>OCA\Learniq\Repair\BackfillConferenceInvitations</step>
+            <!--
+                credentials-certificate-pdf 1.1: logs every course that names
+                its certificate template only by the retired certificateTemplate
+                path, so it can get a certificateTemplateSlug before the path
+                leaves the register. Writes nothing. After InitializeSettings.
+            -->
+            <step>OCA\Learniq\Repair\LogCoursesWithOnlyTemplatePath</step>
         </post-migration>
         <install>
             <!--
