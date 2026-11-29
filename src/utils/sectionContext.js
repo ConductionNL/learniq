@@ -18,6 +18,11 @@ export function sectionObject(context) {
 	if (!context) {
 		return null
 	}
-	const resolved = (context.value !== undefined && context.value !== null && typeof context.value === 'object') ? context.value : context
+	const resolved =
+		context.value !== undefined
+		&& context.value !== null
+		&& typeof context.value === 'object'
+			? context.value
+			: context
 	return resolved.object ?? null
 }
