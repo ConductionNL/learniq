@@ -120,18 +120,23 @@ class EmployerBookingRestampJobTest extends TestCase {
 	 * @spec openspec/changes/academy-invoices-on-the-portal/specs/portal-contribution/spec.md#requirement-a-confirmed-booking-asks-shillinq-for-its-invoice
 	 */
 	public function testAStoredBookingIsHandedToTheInvoiceRequest(): void {
-		$projection = $this->createMock(EmployerBookingProjection::class);
+		$projection = $this->createMock(originalClassName: EmployerBookingProjection::class);
 		$projection->method('project')->willReturnCallback(
 			static fn (string $bookingId): ?array => match ($bookingId) {
 				'b-1' => ['id' => 'b-1', 'lifecycle' => 'confirmed'],
 				default => null,
 			}
 		);
-		$invoices = $this->createMock(BookingInvoiceRequest::class);
+		$invoices = $this->createMock(originalClassName: BookingInvoiceRequest::class);
 		$invoices->expects(self::once())->method('requestFor')->with(['id' => 'b-1', 'lifecycle' => 'confirmed'])->willReturn('inv-1');
 
 		$this->runDeferred(
-			job: new EmployerBookingRestampJob($this->forwarding(), new CapturingLogger(), $projection, $invoices),
+			job: new EmployerBookingRestampJob(
+				forwarding: $this->forwarding(),
+				log: new CapturingLogger(),
+				projection: $projection,
+				invoices: $invoices
+			),
 			entries: [['bookingRef' => 'b-1'], ['bookingRef' => 'b-gone']]
 		);
 	}//end testAStoredBookingIsHandedToTheInvoiceRequest()
