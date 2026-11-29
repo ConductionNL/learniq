@@ -34,7 +34,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/guardian-tasks-per-child-and-self-assessment/specs/parent-conferences/spec.md#requirement-the-guardian-gets-one-task-per-child-per-open-conference-round
+ * @spec openspec/specs/parent-conferences/spec.md#requirement-the-guardian-gets-one-task-per-child-per-open-conference-round
  */
 
 declare(strict_types=1);
@@ -49,7 +49,7 @@ use OCA\OpenRegister\Service\ObjectService;
 /**
  * Writes the per-child invitation rows of a conference round.
  *
- * @spec openspec/changes/guardian-tasks-per-child-and-self-assessment/specs/parent-conferences/spec.md#requirement-the-guardian-gets-one-task-per-child-per-open-conference-round
+ * @spec openspec/specs/parent-conferences/spec.md#requirement-the-guardian-gets-one-task-per-child-per-open-conference-round
  */
 class ConferenceInvitations implements ConferenceInvitationsInterface {
 
@@ -97,7 +97,7 @@ class ConferenceInvitations implements ConferenceInvitationsInterface {
 	 *
 	 * @return int How many rows were written.
 	 *
-	 * @spec openspec/changes/guardian-tasks-per-child-and-self-assessment/specs/parent-conferences/spec.md#requirement-the-guardian-gets-one-task-per-child-per-open-conference-round
+	 * @spec openspec/specs/parent-conferences/spec.md#requirement-the-guardian-gets-one-task-per-child-per-open-conference-round
 	 */
 	public function syncRound(array $round): int {
 		$roundId = (string)($round['id'] ?? '');
@@ -135,7 +135,7 @@ class ConferenceInvitations implements ConferenceInvitationsInterface {
 	 *
 	 * @return array<int, array{uuid: string|null, object: array<string, mixed>}>
 	 *
-	 * @spec openspec/changes/guardian-tasks-per-child-and-self-assessment/specs/parent-conferences/spec.md#requirement-the-guardian-gets-one-task-per-child-per-open-conference-round
+	 * @spec openspec/specs/parent-conferences/spec.md#requirement-the-guardian-gets-one-task-per-child-per-open-conference-round
 	 */
 	public static function writesFor(array $round, array $takenRefs, array $existing): array {
 		$byChild = [];
@@ -205,7 +205,7 @@ class ConferenceInvitations implements ConferenceInvitationsInterface {
 	 *
 	 * @return string `booked`, `open` or `closed`.
 	 *
-	 * @spec openspec/changes/guardian-tasks-per-child-and-self-assessment/specs/parent-conferences/spec.md#requirement-the-guardian-gets-one-task-per-child-per-open-conference-round
+	 * @spec openspec/specs/parent-conferences/spec.md#requirement-the-guardian-gets-one-task-per-child-per-open-conference-round
 	 */
 	public static function statusFor(array $round, bool $taken): string {
 		if ($taken === true) {

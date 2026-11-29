@@ -6763,9 +6763,6 @@
         "requirement": [
           "openspec/specs/parent-conferences :: A guardian or self-signup submission is gated by a per-object authorization guard",
           "openspec/changes/capability-rows-say-what-they-do/specs/parent-conferences :: A guardian chooses which teachers they want to speak to in a signup"
-        ],
-        "plan": [
-          "openspec/changes/guardian-tasks-per-child-and-self-assessment"
         ]
       },
       "provider": "self",

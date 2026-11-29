@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/guardian-tasks-per-child-and-self-assessment/specs/parent-conferences/spec.md#requirement-the-guardian-gets-one-task-per-child-per-open-conference-round
+ * @spec openspec/specs/parent-conferences/spec.md#requirement-the-guardian-gets-one-task-per-child-per-open-conference-round
  */
 
 declare(strict_types=1);
@@ -37,7 +37,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * One invitation row per invited child: open while the child has no time in
  * an open round, booked once it has one, closed otherwise.
  *
- * @spec openspec/changes/guardian-tasks-per-child-and-self-assessment/specs/parent-conferences/spec.md#requirement-the-guardian-gets-one-task-per-child-per-open-conference-round
+ * @spec openspec/specs/parent-conferences/spec.md#requirement-the-guardian-gets-one-task-per-child-per-open-conference-round
  */
 class ConferenceInvitationsTest extends TestCase {
 
@@ -186,7 +186,7 @@ class ConferenceInvitationsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/guardian-tasks-per-child-and-self-assessment/specs/parent-conferences/spec.md#requirement-the-guardian-gets-one-task-per-child-per-open-conference-round
+	 * @spec openspec/specs/parent-conferences/spec.md#requirement-the-guardian-gets-one-task-per-child-per-open-conference-round
 	 */
 	public function testTheSeededInvitationsAreWhatTheServiceWrites(): void {
 		$objects = json_decode((string)file_get_contents(__DIR__.'/../../../lib/Settings/profiles/po.json'), true)['x-openregister']['seedData']['objects'];
