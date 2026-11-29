@@ -117,7 +117,9 @@ class PortalLabelTranslatorTest extends TestCase {
 	 * @return bool
 	 */
 	private static function isVisible(string $path): bool {
-		return preg_match('#/(label|submitLabel|successMessage|unit|fallback|group|otherLabel|openEndLabel|requiredMessage|buttonLabel|template|eyebrow|soonLabel|noteLabel|help|composeLabel|composeHint|firstLabel|titleTemplate|subtitle|emptyLabel|markdown)$#', $path) === 1
+		$keys = 'label|submitLabel|successMessage|unit|fallback|group|otherLabel|openEndLabel|requiredMessage|buttonLabel|template'
+			.'|eyebrow|soonLabel|noteLabel|help|composeLabel|composeHint|firstLabel|titleTemplate|subtitle|emptyLabel|markdown';
+		return preg_match('#/('.$keys.')$#', $path) === 1
 			|| preg_match('#/confirmation/(title|body|next)$#', $path) === 1
 			|| preg_match('#/phrases/[^/]+/[^/]+$#', $path) === 1
 			|| preg_match('#/(label|unit)/(one|other)$#', $path) === 1
@@ -168,9 +170,10 @@ class PortalLabelTranslatorTest extends TestCase {
 		self::assertSame('Afwezigheid van uw kind melden', $actions['createExcuseRequest']['label']);
 		self::assertSame('Kind', $actions['createExcuseRequest']['fieldConfigs']['learnerRef']['label']);
 		// One "Wanneer?" with its open-end card (trainer-reads-whose-week-it-is T3); `rangeEnd` is matched on, never translated.
-		self::assertSame('Wanneer?', $actions['createExcuseRequest']['fieldConfigs']['dateFrom']['label']);
-		self::assertSame('Tot mijn kind weer beter is', $actions['createExcuseRequest']['fieldConfigs']['dateFrom']['openEndLabel']);
-		self::assertSame('dateTo', $actions['createExcuseRequest']['fieldConfigs']['dateFrom']['rangeEnd']);
+		$when = $actions['createExcuseRequest']['fieldConfigs']['dateFrom'];
+		self::assertSame(expected: 'Wanneer?', actual: $when['label']);
+		self::assertSame(expected: 'Tot mijn kind weer beter is', actual: $when['openEndLabel']);
+		self::assertSame(expected: 'dateTo', actual: $when['rangeEnd']);
 		self::assertSame('Afwezigheid melden', $actions['createExcuseRequest']['submitLabel']);
 		self::assertSame('Voorkeur versturen', $actions['createConferenceSignup']['submitLabel']);
 	}//end testTheParentManifestArrivesInDutch()

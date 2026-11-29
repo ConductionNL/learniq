@@ -254,7 +254,7 @@ class GuardianSitePagesTest extends TestCase {
 		$configs = $action['fieldConfigs'];
 
 		self::assertSame(
-			[
+			expected: [
 				'label' => 'When?',
 				'required' => true,
 				'widget' => 'dateChoices',
@@ -262,16 +262,16 @@ class GuardianSitePagesTest extends TestCase {
 				'rangeEnd' => 'dateTo',
 				'openEndLabel' => 'Until my child is better',
 			],
-			$configs['dateFrom']
+			actual: $configs['dateFrom']
 		);
-		self::assertContains('dateTo', $action['fields']);
-		self::assertFalse($configs['dateTo']['required'], 'an open illness sends no last day');
+		self::assertContains(needle: 'dateTo', haystack: $action['fields']);
+		self::assertFalse(condition: $configs['dateTo']['required'], message: 'an open illness sends no last day');
 		// The reason field stays (decision 29 Nov 2026, learniq#1884 option (a)).
-		self::assertSame(['label' => 'Reason', 'required' => true], $configs['reason']);
+		self::assertSame(expected: ['label' => 'Reason', 'required' => true], actual: $configs['reason']);
 
 		// Her own form still asks the two days apart.
 		$pupil = self::actions(audience: 'student')['createExcuseRequest']['fieldConfigs'];
-		self::assertArrayNotHasKey('rangeEnd', $pupil['dateFrom']);
+		self::assertArrayNotHasKey(key: 'rangeEnd', array: $pupil['dateFrom']);
 	}//end testTheGuardianAsksOneWhenForTheFirstAndLastDay()
 
 	/**
