@@ -390,7 +390,7 @@ class ExamplePortalDeclarationsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/example-set-declares-its-events/specs/example-sets/spec.md#requirement-a-set-may-declare-events-and-a-news-item-may-name-one
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-set-may-declare-events-and-a-news-item-may-name-one
 	 */
 	public function testTheVoSetDeclaresTheEveningItsNewsItemNames(): void {
 		$declaration = (new ExamplePortalDeclarations())->forSet(setId: 'vo');
