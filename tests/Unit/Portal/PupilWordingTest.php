@@ -55,6 +55,6 @@ class PupilWordingTest extends TestCase {
 		};
 		$walk((new PortalContributionProvider())->getContribution(['audience' => 'student']));
 
-		self::assertSame([], array_values(array_unique($formal)));
+		self::assertSame(expected: [], actual: array_values(array_unique($formal)));
 	}//end testThePupilReadsJe()
 }//end class
