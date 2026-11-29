@@ -91,7 +91,7 @@ test.describe('action matrix set by admins', () => {
 		await box.click({ force: true })
 		await expect(box).toBeChecked()
 		await page.getByTestId('admin-action-matrix-save').click()
-		await expect(page.getByText('Action matrix saved.')).toBeVisible()
+		await expect(page.getByText('Action matrix saved.', { exact: true })).toBeVisible()
 
 		await page.reload()
 		await expect(cell(page)).toBeVisible({ timeout: 30_000 })

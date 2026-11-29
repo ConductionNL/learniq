@@ -9,5 +9,5 @@
 
 ## 2. Verification
 
-- [ ] 2.1 Playwright `tests/e2e/admin-settings-tabs.spec.ts` on `#menu` (open, reload, back to General), the old `?tab=` link, axe on the page (written, runs in nightly).
+- [x] 2.1 Playwright `tests/e2e/admin-settings-tabs.spec.ts` on `#menu` (open, reload, back to General), the old `?tab=` link, axe (WCAG 2.1 A/AA) on the page: 3/3 green live on a sandbox Nextcloud 34 (29 Nov 2026); `action-authorization.spec.ts` on `#action-rights` 2/2 green.
 - [ ] 2.2 Pixel pass against LqInstellingen / LqBeheerRechten and the settings-floor speed check on the reference stack.

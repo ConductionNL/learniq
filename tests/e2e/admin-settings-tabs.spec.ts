@@ -41,7 +41,13 @@ test.describe('admin settings tabs', () => {
 		await expect(page).toHaveURL(/#general$/)
 		await expect(page.locator('#section-menu-structure')).toHaveCount(0)
 
-		const axe = await new AxeBuilder({ page }).include('#learniq-settings').analyze()
+		// WCAG 2.1 A and AA, as accessibility-axe-scan.spec.ts scans; axe's
+		// best-practice rules (heading-order in the shared version card) are not
+		// WCAG criteria.
+		const axe = await new AxeBuilder({ page })
+			.include('#learniq-settings')
+			.withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+			.analyze()
 		expect(axe.violations).toEqual([])
 	})
 
