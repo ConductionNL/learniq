@@ -141,8 +141,7 @@ class StudentPortalPages {
 		// Followed like a case: the placement has steps (placement-steps-and-assessment-draft).
 		'kind' => 'cases',
 		'steps' => ['label' => 'Where do you stand?', 'provider' => 'bpvPlacementSteps'],
-		// The school's own people and the SBB payload stay out, the same
-		// projection her trainer reads.
+		// The school's own people and the SBB payload stay out, the same projection her trainer reads.
 		'fields' => [
 			'learnerRef',
 			'trainingCompanyName',
@@ -385,6 +384,7 @@ class StudentPortalPages {
 		'collection' => 'studentTrainers',
 		'display' => 'rows',
 		'titleFields' => ['givenName', 'familyName'],
+		'titleTemplate' => '{givenName} {familyName}',
 		'subtitleField' => 'trainingCompanyName',
 	];
 

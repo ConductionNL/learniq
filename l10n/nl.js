@@ -4399,6 +4399,7 @@ OC.L10N.register(
         "%s places left": "Nog %s plekken",
         "%s places free": "%s plekken vrij",
         "Your supervisors": "Je begeleiders",
+        "{givenName} {familyName}": "{givenName} {familyName}",
         "Your trainer": "Je praktijkopleider",
         "Your BPV supervisor at school": "Je BPV-begeleider op school",
         "Your school": "Je school",
