@@ -23735,7 +23735,7 @@
             "Praktijkopleider": {
                 "slug": "praktijkopleider",
                 "icon": "AccountTieOutline",
-                "version": "0.2.2",
+                "version": "0.2.3",
                 "title": "Praktijkopleider",
                 "description": "The workplace supervisor (praktijkopleider) conducting BPV at a leerbedrijf. A plain reference/identity object with no OpenRegister lifecycle — a person with no Nextcloud account by definition (ADR-046 premise). This object's own UUID is the portal identity anchor. `active` alone gates whether the portal identity is usable.",
                 "type": "object",
@@ -23794,6 +23794,12 @@
                         "default": true,
                         "description": "Whether this praktijkopleider's portal identity is currently usable. False retires the identity without deleting the audit trail.",
                         "title": "Active"
+                    },
+                    "portalSubjectRef": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "The portal account this praktijkopleider signs in with, written when she is invited (occ learniq:portal:invite-trainer). Learniq addresses her open steps to it as portal tasks. Empty until she is invited.",
+                        "title": "Portal Account"
                     },
                     "tenant_id": {
                         "type": "string",

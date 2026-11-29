@@ -6732,7 +6732,12 @@ OC.L10N.register(
         "Workdays (days of the week)": "Werkdagen (dagen van de week)",
         "The days of the week the student works at the training company, as ISO weekdays: 1 is Monday, 7 is Sunday. On these days her overview asks for the day's hours until she has written them.": "De dagen van de week waarop de student bij het leerbedrijf werkt, als ISO-weekdagen: 1 is maandag, 7 is zondag. Op deze dagen vraagt haar overzicht om de uren van die dag tot ze die geschreven heeft.",
         "Days with hours written": "Dagen met geschreven uren",
-        "Every date the student wrote a day line for, over all weeks of this placement, in date order. The server recomputes it whenever a week is written; a value sent for it is replaced.": "Elke datum waarvoor de student uren van een dag schreef, over alle weken van deze stage, op datumvolgorde. De server berekent dit opnieuw zodra een week wordt geschreven; een meegestuurde waarde wordt vervangen."
+        "Every date the student wrote a day line for, over all weeks of this placement, in date order. The server recomputes it whenever a week is written; a value sent for it is replaced.": "Elke datum waarvoor de student uren van een dag schreef, over alle weken van deze stage, op datumvolgorde. De server berekent dit opnieuw zodra een week wordt geschreven; een meegestuurde waarde wordt vervangen.",
+        "your student": "uw student",
+        "Interim assessment of %s": "Tussenbeoordeling %s",
+        "Assess the work processes of this placement.": "Beoordeel de werkprocessen van deze stage.",
+        "Sign the placement agreement of %s": "Onderteken de praktijkovereenkomst van %s",
+        "The placement agreement waits for your signature.": "De praktijkovereenkomst wacht op uw handtekening."
     },
     "nplurals=2; plural=(n != 1);"
 )
