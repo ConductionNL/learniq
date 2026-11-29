@@ -15,7 +15,7 @@
  * @param {string} hash The fragment, with or without its `#`.
  * @param {Array<string>} ids The page's tab ids.
  * @return {string} The tab id to move into the fragment, or '' to leave the address.
- * @spec openspec/changes/admin-settings-tabs/tasks.md
+ * @spec openspec/changes/archive/2026-11-29-admin-settings-tabs/tasks.md
  */
 export function legacyTab(search, hash, ids) {
 	const fragment = String(hash || '').replace(/^#/, '')
@@ -37,7 +37,7 @@ export function legacyTab(search, hash, ids) {
  * @param {Window} win The window whose address to rewrite.
  * @param {Array<string>} ids The page's tab ids.
  * @return {string} The tab id the address now names, or '' when it was left alone.
- * @spec openspec/changes/admin-settings-tabs/tasks.md
+ * @spec openspec/changes/archive/2026-11-29-admin-settings-tabs/tasks.md
  */
 export function moveLegacyTabToFragment(win, ids) {
 	if (!win || !win.location || !win.history || typeof win.history.replaceState !== 'function') {

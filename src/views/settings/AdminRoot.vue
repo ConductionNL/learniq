@@ -115,7 +115,7 @@ export default {
 		 * The ids are the address fragment, so they stay once shipped.
 		 *
 		 * @return {Array<{id: string, label: string}>}
-		 * @spec openspec/changes/admin-settings-tabs/specs/navigation/spec.md#requirement-the-admin-page-is-one-tabbed-page
+		 * @spec openspec/specs/navigation/spec.md#requirement-the-admin-page-is-one-tabbed-page
 		 */
 		tabs() {
 			return [
@@ -161,7 +161,7 @@ export default {
 	 * before rendering settings.
 	 *
 	 * @return {Promise<void>}
-	 * @spec openspec/changes/admin-settings-tabs/specs/navigation/spec.md#requirement-the-admin-page-is-one-tabbed-page
+	 * @spec openspec/specs/navigation/spec.md#requirement-the-admin-page-is-one-tabbed-page
 	 */
 	async created() {
 		const moved = moveLegacyTabToFragment(typeof window === 'undefined' ? null : window, this.tabs.map((tab) => tab.id))
@@ -173,3 +173,13 @@ export default {
 	},
 }
 </script>
+
+<style scoped>
+/* WCAG 1.4.1 (axe link-in-text-block): the shell's support footer colours its
+   mail links only (primary on max-contrast text, 1.14:1), so they get the
+   underline that sets a link apart without colour. Remove once
+   CnAdminSettingsShell underlines .cn-support-info links itself. */
+:deep(.cn-support-info a) {
+	text-decoration: underline;
+}
+</style>
