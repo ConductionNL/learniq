@@ -339,7 +339,7 @@ class PortalContributionProvider {
 	 *
 	 * @return array<int, array<string, string>>
 	 *
-	 * @spec openspec/changes/site-workplace-trainer-portal-design/specs/portal-contribution/spec.md#requirement-new-a-placement-shows-where-it-stands
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-new-a-placement-shows-where-it-stands
 	 */
 	public function bpvPlacementSteps(string $id): array {
 		return ($this->placementSteps?->forPlacement(placementId: $id) ?? []);

@@ -20,7 +20,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/enrolment-sync-classes-from-student-administration/tasks.md#3-screen
+ * @spec openspec/changes/archive/2026-11-29-enrolment-sync-classes-from-student-administration/tasks.md#3-screen
  */
 
 declare(strict_types=1);
@@ -42,7 +42,7 @@ use Throwable;
 /**
  * The groups list's sync line.
  *
- * @spec openspec/changes/enrolment-sync-classes-from-student-administration/tasks.md#3-screen
+ * @spec openspec/changes/archive/2026-11-29-enrolment-sync-classes-from-student-administration/tasks.md#3-screen
  */
 class CohortSyncLineController extends Controller {
 
@@ -70,7 +70,7 @@ class CohortSyncLineController extends Controller {
 	 *
 	 * @return JSONResponse `{ line }`, or 401 / 503.
 	 *
-	 * @spec openspec/changes/enrolment-sync-classes-from-student-administration/tasks.md#3-screen
+	 * @spec openspec/changes/archive/2026-11-29-enrolment-sync-classes-from-student-administration/tasks.md#3-screen
 	 * @no-admin-idor-exempt reads only the groups RollCallAccess::cohortsFor() returns for the session user.
 	 */
 	#[NoAdminRequired]

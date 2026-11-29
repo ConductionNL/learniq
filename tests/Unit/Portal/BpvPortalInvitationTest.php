@@ -266,7 +266,7 @@ class BpvPortalInvitationTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/site-workplace-trainer-portal-design/tasks.md#task-T5
+	 * @spec openspec/changes/archive/2026-11-29-site-workplace-trainer-portal-design/tasks.md#task-T5
 	 */
 	public function testTheTrainersAccountIsKeptOnHerRecord(): void {
 		$this->invitation()->invite(role: 'trainer', personRef: self::TRAINER, organisation: 'esdoorn');
@@ -286,7 +286,7 @@ class BpvPortalInvitationTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/site-workplace-trainer-portal-design/tasks.md#task-T5
+	 * @spec openspec/changes/archive/2026-11-29-site-workplace-trainer-portal-design/tasks.md#task-T5
 	 */
 	public function testARecordThatCannotBeWrittenLeavesTheInvitationStanding(): void {
 		$this->failSaves = true;

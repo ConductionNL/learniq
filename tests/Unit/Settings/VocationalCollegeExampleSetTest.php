@@ -1118,7 +1118,7 @@ class VocationalCollegeExampleSetTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bpv-hours-per-day/specs/portal-contribution/spec.md#requirement-a-student-writes-hours-per-day-and-keeps-a-draft
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-student-writes-hours-per-day-and-keeps-a-draft
 	 */
 	public function testMilansPlacementListsHisWorkdaysAndWrittenDays(): void {
 		$placements = self::by(rows: self::of(schema: 'bpv-placement'), field: 'uuid');

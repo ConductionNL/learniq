@@ -7403,7 +7403,7 @@
           "openspec/specs/bpv :: WerkprocesAssessment aligns to the kwalificatiedossier and emits a GradeEntry",
           "openspec/specs/bpv :: Praktijkopleider portal actions never trust client-supplied identity"
         ],
-        "plan": "openspec/changes/site-workplace-trainer-portal-design"
+        "plan": "openspec/changes/archive/2026-11-29-site-workplace-trainer-portal-design"
       },
       "provider": "self",
       "providerHow": "read: the logic is in this repository, at the path in built.evidence",
@@ -7513,7 +7513,7 @@
         "owner": "ConductionNL/learniq",
         "change": "2026-07-13-bpv-praktijkovereenkomst",
         "requirement": "openspec/specs/bpv :: The workplace supervisor is kept on record as a person",
-        "plan": "openspec/changes/site-workplace-trainer-portal-design"
+        "plan": "openspec/changes/archive/2026-11-29-site-workplace-trainer-portal-design"
       },
       "provider": "self",
       "providerHow": "read: the logic is in this repository, at the path in built.evidence",
@@ -7615,17 +7615,17 @@
       "name": "Let a student write placement hours per day and have the company approve or return the week.",
       "origin": "change",
       "built": {
-        "state": "specified",
-        "evidence": "Not built yet: openspec/changes/bpv-hours-per-day carries the work.",
+        "state": "built",
+        "evidence": "lib/Service/HourDayLines.php, lib/Service/Portal/PortalHourDayWrite.php, lib/Service/Portal/HourDayPhoto.php",
         "owner": "ConductionNL/learniq",
         "change": "bpv-hours-per-day",
-        "requirement": "openspec/changes/bpv-hours-per-day/specs/bpv :: A week of BPV hours holds its days",
-        "plan": "openspec/changes/bpv-hours-per-day"
+        "spec": "openspec/specs/bpv",
+        "requirement": "openspec/specs/bpv :: A week of BPV hours holds its days"
       },
       "provider": "self",
       "providerHow": "read: the logic is in this repository, at the path in built.evidence",
       "feature": "bpv-hours-per-day",
-      "learniq": "no",
+      "learniq": "yes",
       "moodle": "unknown",
       "moodle-workplace": "unknown",
       "ilias": "unknown",
@@ -9414,20 +9414,22 @@
       "origin": "featureRequest",
       "originUrl": "https://moodle.atlassian.net/browse/MDL-61534",
       "built": {
-        "state": "building",
-        "evidence": "lib/Settings/learniq_register.json:15717",
+        "state": "built",
+        "evidence": "integriq reads classes, enrollments and users from a OneRoster source (OneRosterClassRoster) and hands class-roster records over in an import job; lib/Service/ExchangeImportLanding.php lands them through lib/Service/ClassRosterSync.php: one Cohort per class on externalId + externalSource with syncedAt, joiners get the cohort's enrolments with source roster-sync, leavers' open enrolments go to withdrawn (never deleted); lib/Listener/SyncedCohortGuard.php refuses manual changes to the source's fields; the groups list shows the sync line from GET /api/cohorts/sync-line (lib/Controller/CohortSyncLineController.php). Live 25 Nov (learniq#2823) and 29 Nov with integriq development (integriq#4140): class lands, replay 0 changes, joiner enrolled, leaver withdrawn.",
         "owner": "ConductionNL/integriq",
-        "reachedOn": "nothing",
+        "reachedOn": "integriq import job of target class-roster (a OneRoster source); Groepen sync line and the group's read-only Student administration block",
         "change": "enrolment-sync-classes-from-student-administration",
         "requirement": [
-          "openspec/changes/enrolment-sync-classes-from-student-administration/specs/enrolment :: Classes from the student administration land as cohorts",
-          "openspec/changes/enrolment-sync-classes-from-student-administration/specs/enrolment :: Joining and leaving a class follow the source"
-        ]
+          "openspec/specs/enrolment :: Classes from the student administration land as cohorts",
+          "openspec/specs/enrolment :: Joining and leaving a class follow the source"
+        ],
+        "readOn": "2026-11-29",
+        "spec": "openspec/specs/enrolment"
       },
       "provider": "integriq",
-      "providerHow": "Imports are meant to run through integriq sources, which do not exist yet.",
+      "providerHow": "read: the landing and sync are in this repository; the OneRoster read and mapping belong to Integriq (class-roster import target)",
       "feature": "enrolment",
-      "learniq": "no",
+      "learniq": "yes",
       "evidence": {
         "moodle": "source read at moodle/moodle v5.2.3: public/enrol/database/lib.php:325 sync_enrolments + public/enrol/flatfile/lib.php:145 + public/enrol/imsenterprise/lib.php:39 + public/admin/tool/uploadcourse; classes and enrolments can be kept in step from an external database, a file or an IMS Enterprise XML feed, all shipped but disabled by default. No OneRoster or other rostering standard.",
         "moodle-workplace": "read 2026-09-26: https://docs.moodle.org/502/en/External_database_enrolment; \"A scheduled task called 'Synchronise external database enrolments task' synchronises all user enrolments at once, both adding and removing\". Groups are not synced and no student administration or OneRoster connector is documented. Workplace includes core per https://support.moodle.com/support/solutions/articles/80001074804-difference-between-moodle-workplace-and-moodle-lms: \"Moodle Workplace is built on Moodle LMS and contains all its features plus more\"; Workplace 5.2.3 is based on Moodle LMS 5.2.3 (https://docs.moodle.org/502/en/Moodle_Workplace_release_notes).",

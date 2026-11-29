@@ -1482,7 +1482,7 @@ class PortalContributionProviderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bpv-hours-per-day/specs/bpv/spec.md#requirement-a-returned-week-names-the-day-and-the-question
+	 * @spec openspec/specs/bpv/spec.md#requirement-a-returned-week-names-the-day-and-the-question
 	 */
 	public function testAReturnedWeekMessageLinksToTheDayForm(): void {
 		$manifest = $this->provider->getContribution(self::STUDENT_SUBJECT);

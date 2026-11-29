@@ -36,7 +36,7 @@
  * @link https://conduction.nl
  *
  * @spec openspec/specs/data-exchange/spec.md#requirement-records-integriq-hands-back-for-an-import-land-in-learniq
- * @spec openspec/changes/enrolment-sync-classes-from-student-administration/specs/enrolment/spec.md#requirement-classes-from-the-student-administration-land-as-cohorts
+ * @spec openspec/specs/enrolment/spec.md#requirement-classes-from-the-student-administration-land-as-cohorts
  */
 
 declare(strict_types=1);
