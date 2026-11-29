@@ -30,6 +30,7 @@ namespace OCA\Learniq\Service\SchoolActivity;
 use OCA\Learniq\Kernel\Contracts\SchoolActivityPlanningInterface;
 use OCA\Learniq\Kernel\Contracts\SchoolActivityStaffInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
+use Override;
 
 /**
  * Create, close and supervise school activities.
@@ -64,6 +65,7 @@ class SchoolActivityPlanning implements SchoolActivityPlanningInterface {
 	 *
 	 * @spec openspec/changes/school-activities-create-close-supervise/specs/school-activities/spec.md#requirement-staff-must-be-able-to-create-a-draft-activity
 	 */
+	#[Override]
 	public function create(array $params, string $authorRef): array {
 		$draft = $this->drafts->build(params: $params, authorRef: $authorRef);
 		if ($draft === null) {
@@ -82,6 +84,7 @@ class SchoolActivityPlanning implements SchoolActivityPlanningInterface {
 	 *
 	 * @spec openspec/changes/school-activities-create-close-supervise/specs/school-activities/spec.md#requirement-staff-must-be-able-to-close-an-activity-for-sign-up
 	 */
+	#[Override]
 	public function close(string $activityId): array {
 		$activity = $this->records->activity(id: $activityId);
 		if ($activity === null) {
@@ -108,6 +111,7 @@ class SchoolActivityPlanning implements SchoolActivityPlanningInterface {
 	 *
 	 * @spec openspec/changes/school-activities-create-close-supervise/specs/school-activities/spec.md#requirement-changing-the-supervisors-must-give-new-places-to-the-children-who-waited-longest
 	 */
+	#[Override]
 	public function setSupervisors(string $activityId, array $supervisorRefs): array {
 		$activity = $this->records->activity(id: $activityId);
 		if ($activity === null) {
