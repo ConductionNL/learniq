@@ -130,10 +130,10 @@ class PortalFieldWordsTest extends TestCase {
 		$collections = array_column((new PortalContributionProvider())->getContribution(['audience' => 'student'])['collections'], null, 'id');
 		$columns     = array_column($collections['studentExcuseRequests']['columns'], null, 'field');
 
-		self::assertSame('Approved', $columns['lifecycle']['valueLabels']['approved']);
-		self::assertSame('Illness', $columns['reasonKind']['valueLabels']['illness']);
+		self::assertSame(expected: 'Approved', actual: $columns['lifecycle']['valueLabels']['approved']);
+		self::assertSame(expected: 'Illness', actual: $columns['reasonKind']['valueLabels']['illness']);
 		foreach ($columns as $field => $column) {
-			self::assertContains($field, $collections['studentExcuseRequests']['fields'], 'a column reads a field the collection projects');
+			self::assertContains(needle: $field, haystack: $collections['studentExcuseRequests']['fields'], message: 'a column reads a field the collection projects');
 		}
 	}//end testThePupilsAbsenceListReadsInWords()
 
