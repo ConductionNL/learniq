@@ -29,7 +29,7 @@ use PHPUnit\Framework\TestCase;
  * The new properties are additive, and the seeds that fill them fit the
  * real schema fragments.
  *
- * @spec openspec/changes/board-data-the-schemas-lacked/specs/example-sets/spec.md#requirement-the-board-data-has-a-place-in-the-schemas-and-in-the-seeds
+ * @spec openspec/specs/example-sets/spec.md#requirement-the-board-data-has-a-place-in-the-schemas-and-in-the-seeds
  */
 class BoardDataSchemaAdditionsTest extends TestCase {
 	use RegisterSchemaPayloads;

@@ -1516,7 +1516,7 @@ class PortalContributionProviderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/board-data-the-schemas-lacked/specs/portal-contribution/spec.md#requirement-the-placement-page-shows-the-agreements-and-the-work-processes
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-placement-page-shows-the-agreements-and-the-work-processes
 	 */
 	public function testThePlacementShowsItsAgreementsAndWorkProcesses(): void {
 		$manifest    = $this->provider->getContribution(self::STUDENT_SUBJECT);
