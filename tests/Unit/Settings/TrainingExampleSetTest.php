@@ -962,7 +962,7 @@ class TrainingExampleSetTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/school-documents-on-the-portal/tasks.md#task-T6
+	 * @spec openspec/changes/archive/2026-11-29-school-documents-on-the-portal/tasks.md#task-T6
 	 */
 	public function testTheCompanysCertificatesCarryTheirFiles(): void {
 		$set         = json_decode((string)file_get_contents(dirname(__DIR__, 3) . '/lib/Settings/profiles/training.json'), true);

@@ -23,7 +23,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/school-documents-on-the-portal/specs/portal-contribution/spec.md#requirement-a-learner-asks-for-an-overview-of-her-results
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-a-learner-asks-for-an-overview-of-her-results
  */
 
 declare(strict_types=1);
@@ -33,7 +33,7 @@ namespace OCA\Learniq\Service\Portal;
 /**
  * One enrolment document to render and keep.
  *
- * @spec openspec/changes/school-documents-on-the-portal/specs/portal-contribution/spec.md#requirement-a-learner-asks-for-an-overview-of-her-results
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-a-learner-asks-for-an-overview-of-her-results
  */
 final class EnrolmentDocument {
 
@@ -78,7 +78,7 @@ final class EnrolmentDocument {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/school-documents-on-the-portal/specs/portal-contribution/spec.md#requirement-a-learner-asks-for-an-overview-of-her-results
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-learner-asks-for-an-overview-of-her-results
 	 */
 	public function templateSlug(): string {
 		return $this->facts()['template'];
@@ -89,7 +89,7 @@ final class EnrolmentDocument {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/school-documents-on-the-portal/specs/portal-contribution/spec.md#requirement-a-learner-asks-for-an-overview-of-her-results
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-learner-asks-for-an-overview-of-her-results
 	 */
 	public function title(): string {
 		return $this->facts()['title'];
@@ -100,7 +100,7 @@ final class EnrolmentDocument {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/school-documents-on-the-portal/specs/portal-contribution/spec.md#requirement-a-learner-asks-for-an-overview-of-her-results
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-learner-asks-for-an-overview-of-her-results
 	 */
 	public function failure(): string {
 		return $this->facts()['failure'];

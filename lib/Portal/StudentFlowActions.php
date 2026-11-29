@@ -53,8 +53,8 @@ class StudentFlowActions {
 	 * @return array<int, array<string, mixed>>
 	 *
 	 * @spec openspec/specs/attendance/spec.md#requirement-a-learner-checks-in-with-the-code
-	 * @spec openspec/changes/school-documents-on-the-portal/specs/portal-contribution/spec.md#requirement-a-learner-adds-a-document-to-her-own-dossier
-	 * @spec openspec/changes/school-documents-on-the-portal/specs/portal-contribution/spec.md#requirement-a-learner-asks-for-an-overview-of-her-results
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-learner-adds-a-document-to-her-own-dossier
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-learner-asks-for-an-overview-of-her-results
 	 */
 	public function actions(): array {
 		return [$this->checkIn(), $this->requestProofOfEnrolment(), $this->requestResultsOverview(), $this->uploadStudentDocument()];
@@ -67,8 +67,8 @@ class StudentFlowActions {
 	 *
 	 * @return array<int, array<string, string>>
 	 *
-	 * @spec openspec/changes/school-documents-on-the-portal/specs/portal-contribution/spec.md#requirement-a-learner-adds-a-document-to-her-own-dossier
-	 * @spec openspec/changes/school-documents-on-the-portal/specs/portal-contribution/spec.md#requirement-a-learner-asks-for-an-overview-of-her-results
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-learner-adds-a-document-to-her-own-dossier
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-learner-asks-for-an-overview-of-her-results
 	 */
 	public function documentBlocks(): array {
 		return [
@@ -107,7 +107,7 @@ class StudentFlowActions {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/school-documents-on-the-portal/specs/portal-contribution/spec.md#requirement-a-pupil-asks-for-a-proof-of-enrolment
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-pupil-asks-for-a-proof-of-enrolment
 	 */
 	private function requestProofOfEnrolment(): array {
 		return [
@@ -133,7 +133,7 @@ class StudentFlowActions {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/school-documents-on-the-portal/specs/portal-contribution/spec.md#requirement-a-learner-asks-for-an-overview-of-her-results
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-learner-asks-for-an-overview-of-her-results
 	 */
 	private function requestResultsOverview(): array {
 		return [
@@ -160,7 +160,7 @@ class StudentFlowActions {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/school-documents-on-the-portal/specs/portal-contribution/spec.md#requirement-a-learner-adds-a-document-to-her-own-dossier
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-learner-adds-a-document-to-her-own-dossier
 	 */
 	private function uploadStudentDocument(): array {
 		return [

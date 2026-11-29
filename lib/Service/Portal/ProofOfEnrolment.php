@@ -27,8 +27,8 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/school-documents-on-the-portal/specs/portal-contribution/spec.md#requirement-a-pupil-asks-for-a-proof-of-enrolment
- * @spec openspec/changes/school-documents-on-the-portal/specs/portal-contribution/spec.md#requirement-a-learner-asks-for-an-overview-of-her-results
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-a-pupil-asks-for-a-proof-of-enrolment
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-a-learner-asks-for-an-overview-of-her-results
  */
 
 declare(strict_types=1);
@@ -47,8 +47,8 @@ use OCP\L10N\IFactory;
  * Renders a learner's proof of enrolment, or her overview of results, and
  * keeps it on the enrolment.
  *
- * @spec openspec/changes/school-documents-on-the-portal/specs/portal-contribution/spec.md#requirement-a-pupil-asks-for-a-proof-of-enrolment
- * @spec openspec/changes/school-documents-on-the-portal/specs/portal-contribution/spec.md#requirement-a-learner-asks-for-an-overview-of-her-results
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-a-pupil-asks-for-a-proof-of-enrolment
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-a-learner-asks-for-an-overview-of-her-results
  */
 class ProofOfEnrolment implements ProofOfEnrolmentInterface {
 
@@ -97,7 +97,7 @@ class ProofOfEnrolment implements ProofOfEnrolmentInterface {
 	 *
 	 * @return PortalOutcome 201 `{status, title}`, 409 without an active enrolment, 502 when the render failed.
 	 *
-	 * @spec openspec/changes/school-documents-on-the-portal/specs/portal-contribution/spec.md#requirement-a-pupil-asks-for-a-proof-of-enrolment
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-pupil-asks-for-a-proof-of-enrolment
 	 */
 	public function request(PortalLearner $learner): PortalOutcome {
 		$enrolment = $this->reads->activeEnrolment(learnerRef: $learner->profileRef);
@@ -121,7 +121,7 @@ class ProofOfEnrolment implements ProofOfEnrolmentInterface {
 	 *
 	 * @return PortalOutcome 201 `{status, title, count}`; 409 without an active enrolment or results; 502 on a failed render.
 	 *
-	 * @spec openspec/changes/school-documents-on-the-portal/specs/portal-contribution/spec.md#requirement-a-learner-asks-for-an-overview-of-her-results
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-learner-asks-for-an-overview-of-her-results
 	 */
 	public function requestResults(PortalLearner $learner): PortalOutcome {
 		$enrolment = $this->reads->activeEnrolment(learnerRef: $learner->profileRef);
@@ -153,7 +153,7 @@ class ProofOfEnrolment implements ProofOfEnrolmentInterface {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/school-documents-on-the-portal/specs/portal-contribution/spec.md#requirement-a-pupil-asks-for-a-proof-of-enrolment
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-pupil-asks-for-a-proof-of-enrolment
 	 */
 	public function message(string $reason, ?IUser $user): string {
 		return $this->l10n(user: $user)->t((self::TEXTS[$reason] ?? self::TEXTS['render-failed']));
@@ -164,7 +164,7 @@ class ProofOfEnrolment implements ProofOfEnrolmentInterface {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/school-documents-on-the-portal/specs/portal-contribution/spec.md#requirement-a-pupil-asks-for-a-proof-of-enrolment
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-pupil-asks-for-a-proof-of-enrolment
 	 */
 	public function schoolYear(): string {
 		$now   = $this->time->getTime();

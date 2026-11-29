@@ -7212,24 +7212,31 @@
       "name": "Offer guardians, pupils and employers their own documents on the portal, grouped per child or record.",
       "origin": "change",
       "built": {
-        "state": "specified",
-        "evidence": "Not built yet: openspec/changes/school-documents-on-the-portal carries the work.",
+        "state": "built",
+        "evidence": "lib/Portal/DocumentRow.php shapes every documents row (group, title, meta, status, download); lib/Portal/LearnerDocuments.php is the student's documents provider (reports, choices and statements, placement agreements with their signing state, certificates), the guardian's reports per child come from guardian-reports-and-documents, and the employer's certificates archive from lib/Service/Portal/EmployerCertificatesArchive.php. The proof of enrolment (lib/Service/Portal/ProofOfEnrolment.php) and the results overview render through filinq's api/v1/documents/render (lib/Service/Portal/RecordPdf.php); uploadStudentDocument writes a learner-document. Live 29 Nov 2026: the Documenten pages of wilgenboom, vaartveld and esdoornveen, 8 passed on desktop and phone.",
         "owner": "ConductionNL/learniq",
         "change": "school-documents-on-the-portal",
-        "requirement": "openspec/changes/school-documents-on-the-portal/specs/portal-contribution :: Each school audience offers its own documents, grouped per record",
-        "plan": "openspec/changes/school-documents-on-the-portal"
+        "spec": "openspec/specs/portal-contribution",
+        "readOn": "2026-11-29",
+        "requirement": [
+          "openspec/specs/portal-contribution :: Each school audience offers its own documents, grouped per record",
+          "openspec/specs/portal-contribution :: A pupil asks for a proof of enrolment",
+          "openspec/specs/portal-contribution :: A learner asks for an overview of her results",
+          "openspec/specs/portal-contribution :: An employer downloads every valid certificate at once",
+          "openspec/specs/portal-contribution :: A learner adds a document to her own dossier"
+        ]
       },
       "provider": "self",
       "providerHow": "read: the logic is in this repository, at the path in built.evidence",
       "feature": "school-documents-on-the-portal",
-      "learniq": "no",
+      "learniq": "yes",
       "moodle": "unknown",
       "moodle-workplace": "unknown",
       "ilias": "unknown",
       "totara": "unknown",
       "chamilo": "unknown",
       "ispring-learn": "unknown",
-      "note": "Row added 12 Nov 2026 (decision 395): open change school-documents-on-the-portal built a capability no row had.",
+      "note": "Row added 12 Nov 2026 (decision 395): open change school-documents-on-the-portal built a capability no row had. Built and archived 29 Nov 2026.",
       "screen": {
         "canvas": "design-system",
         "board": "wilgenboom/Documenten"
