@@ -30,7 +30,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/portal-fields-read-in-words/specs/portal-contribution/spec.md#requirement-every-field-a-portal-reader-sees-reads-in-words
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-every-field-a-portal-reader-sees-reads-in-words
  */
 
 declare(strict_types=1);
@@ -40,7 +40,7 @@ namespace OCA\Learniq\Portal;
 /**
  * Fills the missing field labels and value labels of a manifest.
  *
- * @spec openspec/changes/portal-fields-read-in-words/specs/portal-contribution/spec.md#requirement-every-field-a-portal-reader-sees-reads-in-words
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-every-field-a-portal-reader-sees-reads-in-words
  */
 class PortalFieldWords {
 
@@ -214,7 +214,7 @@ class PortalFieldWords {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/portal-fields-read-in-words/specs/portal-contribution/spec.md#requirement-every-field-a-portal-reader-sees-reads-in-words
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-every-field-a-portal-reader-sees-reads-in-words
 	 */
 	public function apply(array $manifest): array {
 		foreach (($manifest['collections'] ?? []) as $index => $collection) {
