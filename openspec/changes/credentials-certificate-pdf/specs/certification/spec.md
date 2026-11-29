@@ -2,13 +2,21 @@
 
 ### Requirement: A course names the template its certificates are printed on
 
-A `Course` MUST be able to carry a `certificateTemplateSlug` that names a filinq document template. The course edit form MUST offer it as "Certificaatsjabloon". The unused `certificateTemplate` file path MUST be removed from the schema.
+A `Course` MUST be able to carry a `certificateTemplateSlug` that names a filinq document template. The course edit form MUST offer it as "Certificaatsjabloon". The old `certificateTemplate` file path MUST be retired without stopping any issue: it MUST leave the course form at once, a certificate MUST still be issued for a course that carries only the path, the upgrade MUST log every such course, and the path MUST leave the schema one release later.
 
 #### Scenario: A teacher sets the template
 
 - **GIVEN** a course without a certificate template
 - **WHEN** a teacher sets "Certificaatsjabloon" to `vca-basis` and saves
 - **THEN** the course stores `certificateTemplateSlug: vca-basis`
+
+#### Scenario: A course that still carries only the old path keeps issuing
+
+- **GIVEN** a course with `certificateTemplate` set to a file path and no `certificateTemplateSlug`
+- **WHEN** a learner completes the course
+- **THEN** a certificate is issued
+- **AND** the upgrade logs the course as carrying only the retired path
+- **AND** the course edit form does not show the path
 
 ### Requirement: Issuing a certificate renders its PDF, fail soft
 

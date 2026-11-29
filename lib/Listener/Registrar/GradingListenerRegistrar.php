@@ -66,7 +66,7 @@ class GradingListenerRegistrar {
 	private const LISTENERS = [
 		// ADR-031 legitimate exception: Enrolment.completed → Credential.issue bridge.
 		// Listens for OR's ObjectTransitionedEvent; issues a Credential when an
-		// Enrolment transitions to `completed` and the Course has certificateTemplate set.
+		// Enrolment transitions to `completed` and the Course names a certificate template.
 		[ObjectTransitionedEvent::class, CredentialIssuanceHandler::class],
 		// ADR-031 exception: Regulation publish -> mandatory Enrolments for its audience (learniq#951).
 		[ObjectTransitionedEvent::class, RegulationAssignmentHandler::class],

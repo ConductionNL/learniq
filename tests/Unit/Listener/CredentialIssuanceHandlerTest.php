@@ -213,6 +213,65 @@ class CredentialIssuanceHandlerTest extends TestCase {
 	}//end testIssuingOnATemplateRecordsThePdfOutcomeWithoutBlocking()
 
 	/**
+	 * The template slug alone is enough to issue: a course that names its filinq
+	 * template and no retired file path still gets its certificate.
+	 *
+	 * @spec openspec/changes/credentials-certificate-pdf/tasks.md#task-1.1
+	 *
+	 * @return void
+	 */
+	public function testACourseWithOnlyTheTemplateSlugIssues(): void {
+		$this->courseExtra = ['certificateTemplate' => null, 'certificateTemplateSlug' => 'bhv-basis'];
+		$this->buildHandler(tenantHasKey: true)->handle($this->completionEvent());
+
+		self::assertCount(1, $this->saved);
+		self::assertSame('credential', $this->saved[0]['schema']);
+	}//end testACourseWithOnlyTheTemplateSlugIssues()
+
+	/**
+	 * A course that still carries only the retired file path keeps issuing, so
+	 * retiring the path never stops a certificate.
+	 *
+	 * @spec openspec/changes/credentials-certificate-pdf/tasks.md#task-1.1
+	 *
+	 * @return void
+	 */
+	public function testACourseWithOnlyTheRetiredPathStillIssues(): void {
+		$this->buildHandler(tenantHasKey: true)->handle($this->completionEvent());
+
+		self::assertCount(1, $this->saved);
+	}//end testACourseWithOnlyTheRetiredPathStillIssues()
+
+	/**
+	 * A course that names no template (both fields empty or blank) issues nothing.
+	 *
+	 * @spec openspec/changes/credentials-certificate-pdf/tasks.md#task-1.1
+	 *
+	 * @return void
+	 */
+	public function testACourseWithNoTemplateIssuesNothing(): void {
+		$this->courseExtra = ['certificateTemplate' => '  ', 'certificateTemplateSlug' => null];
+		$this->buildHandler(tenantHasKey: true)->handle($this->completionEvent());
+
+		self::assertSame([], $this->saved);
+	}//end testACourseWithNoTemplateIssuesNothing()
+
+	/**
+	 * The gate reads either field and ignores blank or non-string values.
+	 *
+	 * @spec openspec/changes/credentials-certificate-pdf/tasks.md#task-1.1
+	 *
+	 * @return void
+	 */
+	public function testTheGateReadsTheSlugElseTheRetiredPath(): void {
+		self::assertTrue(CredentialIssuanceHandler::namesACertificateTemplate(course: ['certificateTemplateSlug' => 'vca-basis']));
+		self::assertTrue(CredentialIssuanceHandler::namesACertificateTemplate(course: ['certificateTemplate' => '/Certificaten/vca.pdf']));
+		self::assertFalse(CredentialIssuanceHandler::namesACertificateTemplate(course: []));
+		self::assertFalse(CredentialIssuanceHandler::namesACertificateTemplate(course: ['certificateTemplateSlug' => ' ', 'certificateTemplate' => '']));
+		self::assertFalse(CredentialIssuanceHandler::namesACertificateTemplate(course: ['certificateTemplateSlug' => ['x']]));
+	}//end testTheGateReadsTheSlugElseTheRetiredPath()
+
+	/**
 	 * A course without a certificate template issues without any PDF fields.
 	 *
 	 * @return void
