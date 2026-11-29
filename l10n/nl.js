@@ -6738,6 +6738,7 @@ OC.L10N.register(
         "Assess the work processes of this placement.": "Beoordeel de werkprocessen van deze stage.",
         "Sign the placement agreement of %s": "Onderteken de praktijkovereenkomst van %s",
         "The placement agreement waits for your signature.": "De praktijkovereenkomst wacht op uw handtekening.",
+        "Add a photo": "Foto toevoegen",
         "Student, as a name": "Student, als naam",
         "The student whose week this is, as the workplace trainer reads it. The server copies it from the student's profile; a value sent for it is replaced.": "De student van wie deze week is, zoals de praktijkopleider het leest. De server neemt het over uit het profiel van de student; een meegestuurde waarde wordt vervangen.",
         "Week, in words": "Week, in woorden",

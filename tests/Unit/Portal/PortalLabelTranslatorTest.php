@@ -420,7 +420,7 @@ class PortalLabelTranslatorTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/school-portals-match-their-boards/specs/portal-contribution/spec.md#requirement-a-childs-card-says-where-the-child-is-today
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-childs-card-says-where-the-child-is-today
 	 */
 	public function testTheBoardWordsArriveInDutch(): void {
 		$factory = $this->createMock(IFactory::class);

@@ -11,7 +11,7 @@
  * @spec openspec/specs/bpv/spec.md#requirement-the-hours-bar-shows-approved-waiting-and-returned-hours
  * @spec openspec/changes/site-workplace-trainer-portal-design/specs/portal-contribution/spec.md
  * @spec openspec/changes/portal-board-checks-run-on-a-real-instance/specs/example-sets/spec.md#requirement-the-board-checks-run-against-any-instance-that-loaded-the-sets
- * @spec openspec/changes/school-portals-match-their-boards/specs/example-sets/spec.md#requirement-the-portal-declarations-follow-their-boards
+ * @spec openspec/specs/example-sets/spec.md#requirement-the-portal-declarations-follow-their-boards
  * @spec openspec/specs/portal-contribution/spec.md#requirement-each-school-audience-offers-its-own-documents-grouped-per-record
  * @spec openspec/changes/bpv-hours-per-day/specs/bpv/spec.md#requirement-a-week-of-bpv-hours-holds-its-days
  * @spec openspec/changes/bpv-hours-per-day/specs/bpv/spec.md#requirement-a-returned-week-names-the-day-and-the-question
@@ -485,6 +485,45 @@ test.describe.serial('esdoornveen: hours per day (Milan and Petra)', () => {
 			`${siteUrl(PORTAL)}&route=${encodeURIComponent('/mijn/learniq/studentHourWeeks')}`,
 		)
 		await expectTexts(milan!.page, [row.isoWeek, 'Bewaard voor later'])
+	})
+
+	test('he adds a photo to his Monday, and it stays when he saves the day again', async () => {
+		// The phone form sends the day multipart with its photo beside it
+		// (bpv-hours-per-day T4; portaliq an-endpoint-form-may-carry-files).
+		const jpeg = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10, 0x4a, 0x46, 0x49, 0x46, 0x00, 0xff, 0xd9])
+		const withPhoto = await milan!.page.request.post(
+			'/apps/portaliq/portal/api/actions/learniq/writeHourDay',
+			{
+				headers: { Authorization: `Bearer ${milan!.token}` },
+				multipart: {
+					...day('08:00', 'keep'),
+					'photo[]': { name: 'bord.jpg', mimeType: 'image/jpeg', buffer: jpeg },
+				},
+			},
+		)
+		expect(withPhoto.status(), await withPhoto.text()).toBeLessThan(300)
+		expect((await withPhoto.json()).photoKept).toBe(true)
+		const photoRef = String((await storedWeek()).days[0].photoRef ?? '')
+		expect(photoRef, 'the Monday names its photo').not.toBe('')
+
+		// A file that is no image is refused, and the day stays as it was.
+		const pdf = await milan!.page.request.post(
+			'/apps/portaliq/portal/api/actions/learniq/writeHourDay',
+			{
+				headers: { Authorization: `Bearer ${milan!.token}` },
+				multipart: {
+					...day('09:00', 'keep'),
+					'photo[]': { name: 'notes.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4') },
+				},
+			},
+		)
+		expect(pdf.status()).toBe(422)
+		expect(Number((await storedWeek()).days[0].hours)).toBe(8)
+
+		// Saving the day again without a photo keeps the one he added.
+		const again = await act(milan!, 'writeHourDay', day('08:00', 'keep'))
+		expect(again.status(), await again.text()).toBeLessThan(300)
+		expect(String((await storedWeek()).days[0].photoRef ?? '')).toBe(photoRef)
 	})
 
 	test('he sends the week, and it waits for Petra', async () => {

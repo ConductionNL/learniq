@@ -635,13 +635,15 @@ class StudentPortalPages {
 	 * Through learniq's own endpoint, because a day is a line inside the week
 	 * that must be added or replaced, not a record of its own. The placement
 	 * is checked there to be hers, and the hours are worked out there, never
-	 * taken from the form. The photo of the board is not part of the form:
-	 * portaliq writes files only through its own upload into a record's
-	 * folder, and a day line is not a record.
+	 * taken from the form. Her photo of the day goes beside the fields
+	 * (portaliq an-endpoint-form-may-carry-files): learniq keeps it in the
+	 * week's folder and names it on the day line (HourDayPhoto). A portaliq
+	 * without that answer drops `files`, and the form asks no photo.
 	 *
 	 * @return array<string, mixed> The endpoint-forward action.
 	 *
 	 * @spec openspec/changes/bpv-hours-per-day/specs/portal-contribution/spec.md#requirement-a-student-writes-hours-per-day-and-keeps-a-draft
+	 * @spec openspec/changes/bpv-hours-per-day/specs/portal-contribution/spec.md#requirement-a-student-adds-a-photo-to-a-day
 	 */
 	public function hourDayAction(): array {
 		return [
@@ -656,6 +658,8 @@ class StudentPortalPages {
 			'fields' => self::WRITE_HOUR_DAY_FIELDS,
 			'optionsProviders' => self::WRITE_HOUR_DAY_OPTIONS_PROVIDERS,
 			'fieldConfigs' => self::WRITE_HOUR_DAY_FIELD_CONFIGS,
+			// One photo of the day (board esdoornveen/MobielDetail "Foto toevoegen", bpv-hours-per-day T4).
+			'files' => ['field' => 'photo', 'max' => 1, 'maxBytes' => 10485760, 'label' => 'Add a photo'],
 			'submitLabel' => 'Save this day',
 			'successMessage' => 'Your day is saved. A week you sent is with your workplace trainer; a week you keep waits for you.',
 		];

@@ -116,6 +116,10 @@ class StudentFlowActions {
 			'label' => 'Ask for a proof of enrolment',
 			'endpoint' => '/apps/learniq/api/portal/proof-of-enrolment',
 			'method' => 'POST',
+			// The PDF is kept on her enrolment: naming it makes the site read
+			// her enrolments again, so the new document shows without a reload.
+			'register' => 'learniq',
+			'schema' => 'enrolment',
 			'minTrust' => 'low',
 			'fields' => [],
 			'subjectField' => 'learnerRef',
@@ -142,6 +146,10 @@ class StudentFlowActions {
 			'label' => 'Ask for an overview of your results',
 			'endpoint' => '/apps/learniq/api/portal/results-overview',
 			'method' => 'POST',
+			// The PDF is kept on her enrolment: naming it makes the site read
+			// her enrolments again, so the new document shows without a reload.
+			'register' => 'learniq',
+			'schema' => 'enrolment',
 			'minTrust' => 'low',
 			'fields' => [],
 			'subjectField' => 'learnerRef',
