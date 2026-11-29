@@ -5,7 +5,7 @@
 // (certificate-verification-and-key-rotation). A separate, small bundle: the
 // page has no signed-in user and needs none of the app shell, the manifest or
 // the stores.
-// @spec openspec/changes/certificate-verification-and-key-rotation/specs/certification/spec.md#requirement-the-verification-link-opens-a-page-that-says-in-words-what-was-checked
+// @spec openspec/specs/certification/spec.md#requirement-the-verification-link-opens-a-page-that-says-in-words-what-was-checked
 
 import { loadState } from '@nextcloud/initial-state'
 import { createApp } from 'vue'

@@ -63,7 +63,7 @@ class SchoolPhone implements SchoolPhoneInterface {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/certificate-verification-and-key-rotation/specs/certification/spec.md#requirement-the-verification-link-opens-a-page-that-says-in-words-what-was-checked
+	 * @spec openspec/specs/certification/spec.md#requirement-the-verification-link-opens-a-page-that-says-in-words-what-was-checked
 	 */
 	public function phone(): string {
 		return self::normalise(stored: $this->appConfig->getValueString(AppIdentity::APP_ID, self::KEY, ''));
@@ -78,7 +78,7 @@ class SchoolPhone implements SchoolPhoneInterface {
 	 *
 	 * @return string The number, or an empty string.
 	 *
-	 * @spec openspec/changes/certificate-verification-and-key-rotation/specs/certification/spec.md#requirement-the-verification-link-opens-a-page-that-says-in-words-what-was-checked
+	 * @spec openspec/specs/certification/spec.md#requirement-the-verification-link-opens-a-page-that-says-in-words-what-was-checked
 	 */
 	public static function normalise(string $stored): string {
 		$value = trim($stored);
