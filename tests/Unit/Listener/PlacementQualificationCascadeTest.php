@@ -15,7 +15,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/learner-list-and-page-follow-the-boards/tasks.md#T3
+ * @spec openspec/changes/archive/2026-11-29-learner-list-and-page-follow-the-boards/tasks.md#T3
  */
 
 declare(strict_types=1);
@@ -41,7 +41,7 @@ use RuntimeException;
 /**
  * A placement write keeps its student's qualification line on her profile.
  *
- * @spec openspec/changes/learner-list-and-page-follow-the-boards/tasks.md#T3
+ * @spec openspec/changes/archive/2026-11-29-learner-list-and-page-follow-the-boards/tasks.md#T3
  */
 class PlacementQualificationCascadeTest extends TestCase {
 
@@ -126,7 +126,7 @@ class PlacementQualificationCascadeTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/learner-list-and-page-follow-the-boards/tasks.md#T3
+	 * @spec openspec/changes/archive/2026-11-29-learner-list-and-page-follow-the-boards/tasks.md#T3
 	 */
 	public function testARunningPlacementWritesTheLineOnce(): void {
 		$this->placements = [
@@ -149,7 +149,7 @@ class PlacementQualificationCascadeTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/learner-list-and-page-follow-the-boards/tasks.md#T3
+	 * @spec openspec/changes/archive/2026-11-29-learner-list-and-page-follow-the-boards/tasks.md#T3
 	 */
 	public function testAFinishedPlacementClearsTheLine(): void {
 		$this->profile['qualificationLabel'] = 'Monteur mechatronica (crebo 25290)';
@@ -174,7 +174,7 @@ class PlacementQualificationCascadeTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/learner-list-and-page-follow-the-boards/tasks.md#T3
+	 * @spec openspec/changes/archive/2026-11-29-learner-list-and-page-follow-the-boards/tasks.md#T3
 	 */
 	public function testWhatTheCascadeLeavesAlone(): void {
 		$this->cascade()->handle($this->transitioned(schema: 'bpv-visit', object: ['learnerId' => 'milan']));

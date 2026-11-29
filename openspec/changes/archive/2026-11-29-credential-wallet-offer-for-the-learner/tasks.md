@@ -21,5 +21,8 @@
 
 - [x] 4.1 Node test on the section's state (learniq has no vitest): holder with offer, claimed, failed, none, staff user (tests/unit-js/credentialWalletOffer.test.mjs).
 - [x] 4.2 Playwright `tests/e2e/credential-wallet-offer.spec.ts`: as staff run "offer to wallet" against the integriq test double, sign in as the learner, see the QR and link. Tag the scenarios with `@e2e`.
-  - Written, and the two scenarios it covers are tagged. Without integriq on the instance the staff step skips and the offer integriq would write is seeded, so the learner's half still runs. Written, runs in nightly; ticked under the unblock rule, not verified live here.
-- [ ] 4.3 Set row `cred-push-to-eudi-wallet` to `built` once 4.2 passes live with integriq; archive this change. The portal QR stays with portaliq.
+  - Written, and the two scenarios it covers are tagged. Without integriq on the instance the staff step skips and the offer integriq would write is seeded, so the learner's half still runs.
+  - **Live 29 Nov 2026, 3/3 passed with integriq.** Sandbox: Nextcloud 34.0.6 on MariaDB, OpenRegister main, learniq and integriq development. The setup: an integriq consumer `learniq-wallet` with `authorizationType: jwt` (HS256), and a consumer JWT (at most 1 h) in `learniq.openconnector_api_token`. The staff transition stored integriq's `openid-credential-offer://` link, and the holder saw the QR code and the link. Two reds were found and fixed:
+    - **App:** the wallet block (and LearningPlanVersionChanges, PupilGuardianConversation) read `cnSectionContext.value`. Vue 3 unwraps the injected ref, so the block drew nothing. `sectionObject()` now reads both shapes. The block also keeps its own `data-testid`.
+    - **Spec:** the fixture's `learnerId` was not a uuid, and the credential carried no `edciPayload` to offer.
+- [x] 4.3 Set row `cred-push-to-eudi-wallet` to `built` once 4.2 passes live with integriq; archive this change. The portal QR stays with portaliq.

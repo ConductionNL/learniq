@@ -83,6 +83,9 @@ class TrainerSitePages {
 		'bpvPlacementId',
 		'learnerRef',
 		'isoWeek',
+		// Readable copies (trainer-reads-whose-week-it-is): whose week it is and its days in words.
+		'learnerName',
+		'weekLabel',
 		'hoursSubmitted',
 		'submittedAt',
 		'lifecycle',
@@ -161,8 +164,11 @@ class TrainerSitePages {
 		'eindgesprek' => 'Final assessment',
 	];
 
+	// The student and the days in words before the hours (trainer-reads-whose-week-it-is):
+	// "2026-W40" alone did not tell her whose week it was.
 	private const PO_HOUR_WEEKS_COLUMNS = [
-		['field' => 'isoWeek', 'label' => 'Week'],
+		['field' => 'learnerName', 'label' => 'Student'],
+		['field' => 'weekLabel', 'label' => 'Week'],
 		['field' => 'hoursSubmitted', 'label' => 'Hours'],
 	];
 
@@ -179,7 +185,8 @@ class TrainerSitePages {
 			'display' => 'highlight',
 			'collection' => 'poHourWeeks',
 			'dueField' => 'submittedAt',
-			'titleFields' => ['isoWeek'],
+			// The task is titled with the student's name and the week's days (trainer-reads-whose-week-it-is).
+			'titleFields' => ['learnerName', 'weekLabel'],
 		],
 		// Her students by name, each card with its placement period looked
 		// up on her placements (a placement's `learnerRef` holds the
@@ -552,6 +559,7 @@ class TrainerSitePages {
 	 * @return array<string, mixed>
 	 *
 	 * @spec openspec/specs/bpv/spec.md#requirement-a-week-of-bpv-hours-is-a-record-of-its-own
+	 * @spec openspec/changes/trainer-reads-whose-week-it-is/specs/bpv/spec.md#requirement-the-trainer-reads-whose-week-it-is
 	 */
 	public function hourWeeksCollection(): array {
 		return [
