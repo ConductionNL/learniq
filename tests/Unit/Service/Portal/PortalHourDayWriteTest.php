@@ -116,7 +116,11 @@ class PortalHourDayWriteTest extends TestCase {
 
 		return new PortalHourDayWrite(
 			objectService: $objectService,
-			photos: new HourDayPhoto(objectService: $objectService, fileService: $this->createMock(originalClassName: FileService::class), logger: new NullLogger())
+			photos: new HourDayPhoto(
+				objectService: $objectService,
+				fileService: $this->createMock(originalClassName: FileService::class),
+				logger: new NullLogger()
+			)
 		);
 	}//end days()
 

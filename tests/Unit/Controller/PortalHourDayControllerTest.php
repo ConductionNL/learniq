@@ -60,10 +60,18 @@ class PortalHourDayControllerTest extends TestCase {
 	 * @param bool                      $pupilExists Whether learnerRef resolves.
 	 * @param PortalOutcome|null        $outcome     What the writer returns.
 	 * @param bool                      $throws      Whether the writer throws.
+	 * @param mixed                     $upload      The photo the request carries.
 	 *
 	 * @return PortalHourDayController
 	 */
-	private function controller(?array $claims, array $params, bool $pupilExists = true, ?PortalOutcome $outcome = null, bool $throws = false, mixed $upload = null): PortalHourDayController {
+	private function controller(
+		?array $claims,
+		array $params,
+		bool $pupilExists = true,
+		?PortalOutcome $outcome = null,
+		bool $throws = false,
+		mixed $upload = null
+	): PortalHourDayController {
 		$request = $this->createMock(IRequest::class);
 		// The day's photo, as portaliq forwards it multipart (bpv-hours-per-day T4).
 		$request->method('getUploadedFile')->willReturnCallback(
