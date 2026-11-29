@@ -123,7 +123,7 @@ export function customTile(id, title) {
  * @param {string} title The translated title.
  * @param {{learner: string, course: string, regulation: string, dueDate: string, outOfScopeSince: string, empty: string}} labels The translated column labels and empty text.
  * @return {{id: string, title: string, type: string, content: object}} The widget.
- * @spec openspec/changes/compliance-assign-from-hr-roles/tasks.md#task-4.1
+ * @spec openspec/changes/archive/2026-11-29-compliance-assign-from-hr-roles/tasks.md#task-4.1
  */
 export function outOfScopeTile(id, title, labels) {
 	return {
