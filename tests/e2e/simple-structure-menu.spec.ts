@@ -99,9 +99,13 @@ test.describe('The simple structure', () => {
 			baseURL,
 			storageState: testInfo.project.use.storageState,
 		})
-		const current = await api.get(SETTINGS_API)
+		// A cookie session without the OCS header is refused by Nextcloud's
+		// CSRF check (412), exactly as the PUT below would be without its token.
+		const current = await api.get(SETTINGS_API, {
+			headers: { 'OCS-APIRequest': 'true' },
+		})
 		expect(current.status(), 'GET /api/settings').toBe(200)
-		before = String((await current.json()).menu_structure ?? '')
+		before = String((await current.json()).menu_structure ?? '') || 'simple'
 		expect(await store(api, 'simple')).toBe('simple')
 		await api.dispose()
 	})
@@ -112,8 +116,12 @@ test.describe('The simple structure', () => {
 			storageState: testInfo.project.use.storageState,
 		})
 		// An instance that never set the key gets `simple` back, which is what
-		// an unset key reads as.
-		await store(api, before === 'full' ? 'full' : 'simple')
+		// an unset key reads as. When beforeAll never read the value, nothing
+		// was changed, so nothing is put back: writing `simple` then would leave
+		// every later spec on the simple menu.
+		if (before !== '') {
+			await store(api, before === 'full' ? 'full' : 'simple')
+		}
 		await api.dispose()
 	})
 
@@ -165,11 +173,17 @@ test.describe('The simple structure', () => {
 			timeout: 60_000,
 		})
 		await expect(page.locator('.cn-dashboard-page__unknown')).toHaveCount(0)
-		// The week strip is a widget only the Today dashboard has. The role
-		// dashboard it replaces for an administrator never renders one.
-		await expect(page.getByTestId('cn-week-strip')).toBeVisible({
-			timeout: 60_000,
-		})
+		// "Mijn lessen vandaag" with its link to the week timetable is a widget
+		// only the Today dashboard has (dashboard spec, the simple-structure
+		// scenario). The role dashboard it replaces for an administrator never
+		// renders one. The week strip moved to the BPV view (learniq#2789).
+		const lessons = page.getByRole('group', { name: 'today-lessons' })
+		await expect(
+			lessons.getByRole('heading', { level: 2, name: /^(Lessons today|Mijn lessen vandaag)$/ }),
+		).toBeVisible({ timeout: 60_000 })
+		await expect(
+			lessons.getByRole('link', { name: /^(Week timetable|Weekrooster)$/ }),
+		).toBeVisible()
 		for (const label of [
 			/Lessons today|Lessen vandaag/,
 			/Lessons this week|Lessen deze week/,
@@ -182,9 +196,10 @@ test.describe('The simple structure', () => {
 		}
 
 		// A count opens its list by address, not a page that does not exist.
+		// The counter, not the table of the same name drawn above it.
 		await page
-			.getByText(/Lessons today|Lessen vandaag/)
-			.first()
+			.getByRole('group', { name: 'today-lessons-today' })
+			.getByRole('link', { name: /^(Lessons today|Lessen vandaag)/ })
 			.click()
 		await expect(page).toHaveURL(/\/sessions\/today/, { timeout: 30_000 })
 		await page.goBack()
@@ -209,9 +224,10 @@ test.describe('The simple structure', () => {
 		})
 		await dismissSetupWizard(page)
 
-		// A list keeps its header links in the Actions menu of its toolbar.
+		// A list keeps its header links in the Actions menu of its page header.
 		await page
-			.locator('[data-testid="cn-actions-bar"] .action-item button')
+			.locator('main')
+			.getByRole('button', { name: /^(Actions|Acties)$/ })
 			.first()
 			.click()
 		const name = /^(Today's register|Presentie van vandaag)$/i
