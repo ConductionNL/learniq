@@ -250,8 +250,7 @@ test.describe('po: teacher and parent flows', () => {
 		await form
 			.getByRole('combobox', { name: 'Kind', exact: true })
 			.selectOption({ label: CHILD.name })
-		await fillDate(form, 'Eerste dag afwezig', '2026-10-01')
-		await fillDate(form, 'Laatste dag afwezig', '2026-10-01')
+		await fillAbsenceDays(form, '2026-10-01', '2026-10-01')
 		await form.getByRole('textbox', { name: 'Reden', exact: true }).fill(reason)
 		// Two cards and "Een andere reden" (choice cards, portaliq#1137).
 		await form
@@ -795,8 +794,7 @@ test.describe('po: teacher and parent flows', () => {
 		await form
 			.getByRole('combobox', { name: 'Kind', exact: true })
 			.selectOption({ label: CHILD.name })
-		await fillDate(form, 'Eerste dag afwezig', '2026-10-09')
-		await fillDate(form, 'Laatste dag afwezig', '2026-10-09')
+		await fillAbsenceDays(form, '2026-10-09', '2026-10-09')
 		await form.getByRole('textbox', { name: 'Reden', exact: true }).fill(reason)
 		await form
 			.getByRole('group', { name: 'Soort afwezigheid', exact: true })
@@ -1245,6 +1243,33 @@ async function fillDate(form: Locator, label: string, iso: string): Promise<void
 	await group.getByLabel('Dag', { exact: true }).fill(day)
 	await group.getByLabel('Maand', { exact: true }).fill(month)
 	await group.getByLabel('Jaar', { exact: true }).fill(year)
+}
+
+/**
+ * Fill the absence's first and last day. One "Wanneer?" question asks both
+ * (board wilgenboom/MobielDetail, trainer-reads-whose-week-it-is T3, portaliq
+ * a-date-answer-may-span-days): its cards are today, tomorrow and "Tot mijn
+ * kind weer beter is", and "Een andere dag" opens a first and a last day. A
+ * portaliq without that answer asks the two days apart.
+ *
+ * @param {Locator} form The absence form.
+ * @param {string} from The first day as YYYY-MM-DD.
+ * @param {string} to The last day as YYYY-MM-DD.
+ * @return {Promise<void>}
+ */
+async function fillAbsenceDays(form: Locator, from: string, to: string): Promise<void> {
+	const when = form.getByRole('group', { name: 'Wanneer?', exact: true })
+	if ((await when.count()) === 0) {
+		await fillDate(form, 'Eerste dag afwezig', from)
+		await fillDate(form, 'Laatste dag afwezig', to)
+		return
+	}
+	await expect(when.getByRole('radio', { name: /^Vandaag/ })).toBeVisible()
+	await expect(when.getByRole('radio', { name: 'Tot mijn kind weer beter is', exact: true })).toBeVisible()
+	await expect(form.getByRole('group', { name: 'Laatste dag afwezig', exact: true })).toHaveCount(0)
+	await when.getByRole('radio', { name: 'Een andere dag', exact: true }).check()
+	await fillDate(when, 'Eerste dag', from)
+	await fillDate(when, 'Laatste dag', to)
 }
 
 /**

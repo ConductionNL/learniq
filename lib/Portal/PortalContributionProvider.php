@@ -171,6 +171,19 @@ class PortalContributionProvider {
 		'attachmentRef',
 	];
 
+	// The guardian's "Wanneer?": one question that also answers `dateTo`
+	// (trainer-reads-whose-week-it-is T3). A named day is the first and the
+	// last day; the open-end card starts today and leaves `dateTo` empty,
+	// which the register accepts for an illness only.
+	private const PARENT_EXCUSE_REQUEST_DATE_FROM = [
+		'label' => 'When?',
+		'required' => true,
+		'widget' => 'dateChoices',
+		'dateChoices' => 2,
+		'rangeEnd' => 'dateTo',
+		'openEndLabel' => 'Until my child is better',
+	];
+
 	// An illness may stay open until the child is better (absence-reports-
 	// seen-and-ended); the register still requires a last day for every
 	// other reason.
@@ -884,9 +897,13 @@ class PortalContributionProvider {
 				'fieldConfigs' => [
 					// One card per child (wilgenboom/MobielDetail "Wie is er afwezig?").
 					'learnerRef' => ['label' => 'Child', 'required' => true, 'widget' => 'choices'],
-					// Today and the next day as cards, then "Een andere dag" (portaliq
-					// site-multi-step-forms REQ-SMF-005, LearniqAbsence.dc.html).
-					'dateFrom' => ['label' => 'First day absent', 'required' => true, 'widget' => 'dateChoices', 'dateChoices' => 2],
+					// One "Wanneer?" question for the first and the last day (board
+					// wilgenboom/MobielDetail; trainer-reads-whose-week-it-is T3): today
+					// and the next day as cards, "Tot mijn kind weer beter is" for an
+					// open illness, then "Een andere dag" (portaliq REQ-SMF-005 and
+					// a-date-answer-may-span-days). A portaliq without the range keys
+					// asks the last day on its own, as before.
+					'dateFrom' => self::PARENT_EXCUSE_REQUEST_DATE_FROM,
 					'dateTo' => self::PARENT_EXCUSE_REQUEST_DATE_TO,
 					'reason' => ['label' => 'Reason', 'required' => true],
 					// Two cards and "Een andere reden" for the other four kinds, as the

@@ -6163,7 +6163,9 @@
         "Student, as a name": "Student, as a name",
         "The student whose week this is, as the workplace trainer reads it. The server copies it from the student's profile; a value sent for it is replaced.": "The student whose week this is, as the workplace trainer reads it. The server copies it from the student's profile; a value sent for it is replaced.",
         "Week, in words": "Week, in words",
-        "The working days of the week, as 28 september tot en met 2 oktober. The server writes it from the week; a value sent for it is replaced.": "The working days of the week, as 28 september tot en met 2 oktober. The server writes it from the week; a value sent for it is replaced."
+        "The working days of the week, as 28 september tot en met 2 oktober. The server writes it from the week; a value sent for it is replaced.": "The working days of the week, as 28 september tot en met 2 oktober. The server writes it from the week; a value sent for it is replaced.",
+        "When?": "When?",
+        "Until my child is better": "Until my child is better"
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"

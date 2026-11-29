@@ -241,6 +241,40 @@ class GuardianSitePagesTest extends TestCase {
 	}//end testTheAbsenceFormUsesCardsAndNamedDays()
 
 	/**
+	 * One "Wanneer?" answers the first and the last day: a named day is both,
+	 * "Tot mijn kind weer beter is" leaves the last day open, and the last day
+	 * is a declared date field of the same action (board wilgenboom/MobielDetail).
+	 *
+	 * @spec openspec/changes/trainer-reads-whose-week-it-is/tasks.md#t3
+	 *
+	 * @return void
+	 */
+	public function testTheGuardianAsksOneWhenForTheFirstAndLastDay(): void {
+		$action  = self::actions(audience: 'parent')['createExcuseRequest'];
+		$configs = $action['fieldConfigs'];
+
+		self::assertSame(
+			[
+				'label' => 'When?',
+				'required' => true,
+				'widget' => 'dateChoices',
+				'dateChoices' => 2,
+				'rangeEnd' => 'dateTo',
+				'openEndLabel' => 'Until my child is better',
+			],
+			$configs['dateFrom']
+		);
+		self::assertContains('dateTo', $action['fields']);
+		self::assertFalse($configs['dateTo']['required'], 'an open illness sends no last day');
+		// The reason field stays (decision 29 Nov 2026, learniq#1884 option (a)).
+		self::assertSame(['label' => 'Reason', 'required' => true], $configs['reason']);
+
+		// Her own form still asks the two days apart.
+		$pupil = self::actions(audience: 'student')['createExcuseRequest']['fieldConfigs'];
+		self::assertArrayNotHasKey('rangeEnd', $pupil['dateFrom']);
+	}//end testTheGuardianAsksOneWhenForTheFirstAndLastDay()
+
+	/**
 	 * The child's page draws the latest report as a bar per subject, over
 	 * fields the collection projects (portaliq drops a key whose field it does not).
 	 *

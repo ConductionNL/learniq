@@ -167,6 +167,10 @@ class PortalLabelTranslatorTest extends TestCase {
 		$actions = array_column($manifest['actions'], null, 'id');
 		self::assertSame('Afwezigheid van uw kind melden', $actions['createExcuseRequest']['label']);
 		self::assertSame('Kind', $actions['createExcuseRequest']['fieldConfigs']['learnerRef']['label']);
+		// One "Wanneer?" with its open-end card (trainer-reads-whose-week-it-is T3); `rangeEnd` is matched on, never translated.
+		self::assertSame('Wanneer?', $actions['createExcuseRequest']['fieldConfigs']['dateFrom']['label']);
+		self::assertSame('Tot mijn kind weer beter is', $actions['createExcuseRequest']['fieldConfigs']['dateFrom']['openEndLabel']);
+		self::assertSame('dateTo', $actions['createExcuseRequest']['fieldConfigs']['dateFrom']['rangeEnd']);
 		self::assertSame('Afwezigheid melden', $actions['createExcuseRequest']['submitLabel']);
 		self::assertSame('Voorkeur versturen', $actions['createConferenceSignup']['submitLabel']);
 	}//end testTheParentManifestArrivesInDutch()

@@ -21,7 +21,4 @@ What #1884 also carried is already on development or is decided against:
 - **`bpv-hour-week`** 0.6.0 gains two readable copies: `learnerName` (from the week's student, else its placement's) and `weekLabel` ("28 september tot en met 2 oktober", from `isoWeek`). `ReadableCopies` stamps them on every write, and `BackfillReadableCopies` writes them on existing weeks. Register 0.86.0 goes to 0.87.0.
 - **The trainer's overview and list:** the "Hours to approve" task is titled with the student's name and the week's days, and the list reads Student, Week, Hours.
 - **Pupil wording:** six pupil-only Dutch strings now read "je". `PupilWordingTest` fails on any "u" or "uw" in the pupil's manifest.
-
-## Not in this change
-
-- **One "Wanneer?" question that fills `dateFrom` and `dateTo`** on the guardian's absence form (board wilgenboom/MobielDetail). OpenRegister validates `required` before any listener runs, so the end day cannot be stamped for a one-day absence. The form needs a date-range answer from portaliq. Task T3 is left open for it.
+- **One "Wanneer?" question** on the guardian's absence form (board wilgenboom/MobielDetail) fills `dateFrom` and `dateTo`. OpenRegister validates `required` before any listener runs, so the end day cannot be stamped by learniq for a one-day absence; portaliq's date range answer (change `a-date-answer-may-span-days`) sends both days. `dateFrom` declares `rangeEnd: dateTo` and the open-end card "Tot mijn kind weer beter is" for an illness that stays open.

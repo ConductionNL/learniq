@@ -6736,7 +6736,9 @@ OC.L10N.register(
         "Student, as a name": "Student, als naam",
         "The student whose week this is, as the workplace trainer reads it. The server copies it from the student's profile; a value sent for it is replaced.": "De student van wie deze week is, zoals de praktijkopleider het leest. De server neemt het over uit het profiel van de student; een meegestuurde waarde wordt vervangen.",
         "Week, in words": "Week, in woorden",
-        "The working days of the week, as 28 september tot en met 2 oktober. The server writes it from the week; a value sent for it is replaced.": "De werkdagen van de week, als 28 september tot en met 2 oktober. De server schrijft het uit de week; een meegestuurde waarde wordt vervangen."
+        "The working days of the week, as 28 september tot en met 2 oktober. The server writes it from the week; a value sent for it is replaced.": "De werkdagen van de week, als 28 september tot en met 2 oktober. De server schrijft het uit de week; een meegestuurde waarde wordt vervangen.",
+        "When?": "Wanneer?",
+        "Until my child is better": "Tot mijn kind weer beter is"
     },
     "nplurals=2; plural=(n != 1);"
 )

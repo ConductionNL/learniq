@@ -59,6 +59,8 @@ class PortalLabelTranslator {
 		'fallback',
 		'group',
 		'otherLabel',
+		// A date answer's open-end card (portaliq a-date-answer-may-span-days).
+		'openEndLabel',
 		'requiredMessage',
 		'buttonLabel',
 		'template',
