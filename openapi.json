@@ -7983,7 +7983,7 @@
             "put": {
                 "operationId": "school-activity-open",
                 "summary": "Open an activity:",
-                "description": "Open an activity: 422 `no_places` when it has no place, and it stays a draft. Needs a signed-in Nextcloud user.",
+                "description": "Open an activity: 422 `no_places` when it has no place, 422 `no_consent_statement` when it needs consent without a text; it stays a draft. Needs a signed-in Nextcloud user.",
                 "tags": [
                     "school-activity"
                 ],

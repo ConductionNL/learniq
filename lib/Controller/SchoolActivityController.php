@@ -58,6 +58,7 @@ class SchoolActivityController extends Controller {
 	private const STATUS = [
 		SchoolActivityStaffInterface::REASON_NOT_FOUND => Http::STATUS_NOT_FOUND,
 		SchoolActivityStaffInterface::REASON_NO_PLACES => Http::STATUS_UNPROCESSABLE_ENTITY,
+		SchoolActivityStaffInterface::REASON_NO_CONSENT_STATEMENT => Http::STATUS_UNPROCESSABLE_ENTITY,
 		SchoolActivityStaffInterface::REASON_UNKNOWN_SESSION => Http::STATUS_UNPROCESSABLE_ENTITY,
 		SchoolActivityStaffInterface::REASON_NOT_CONFIRMED => Http::STATUS_UNPROCESSABLE_ENTITY,
 		SchoolActivityStaffInterface::REASON_INVALID_STATUS => Http::STATUS_UNPROCESSABLE_ENTITY,
@@ -105,7 +106,8 @@ class SchoolActivityController extends Controller {
 	}//end index()
 
 	/**
-	 * Open an activity: 422 `no_places` when it has no place, and it stays a draft.
+	 * Open an activity: 422 `no_places` when it has no place, 422
+	 * `no_consent_statement` when it needs consent without a text; it stays a draft.
 	 *
 	 * @param string $id The activity.
 	 *

@@ -98,13 +98,15 @@ class SchoolActivityStaff implements SchoolActivityStaffInterface {
 	}//end board()
 
 	/**
-	 * Open a draft activity, refused with `no_places` when it has no place.
+	 * Open a draft activity, refused with `no_places` when it has no place and
+	 * with `no_consent_statement` when it needs consent but has no consent text.
 	 *
 	 * @param string $activityId The activity.
 	 *
 	 * @return array<string, mixed>
 	 *
 	 * @spec openspec/changes/school-activities-staff-side/specs/school-activities/spec.md#requirement-staff-must-set-an-activitys-places-by-capacity-and-supervision
+	 * @spec openspec/changes/school-activities-create-close-supervise/specs/school-activities/spec.md#requirement-an-activity-that-needs-consent-must-not-open-without-its-consent-text
 	 */
 	public function open(string $activityId): array {
 		$activity = $this->records->activity(id: $activityId);
@@ -114,6 +116,11 @@ class SchoolActivityStaff implements SchoolActivityStaffInterface {
 
 		if ($this->places->placesFor(activity: $activity) < 1) {
 			return ['error' => self::REASON_NO_PLACES];
+		}
+
+		// A permission slip with no text cannot be agreed to (portaliq's rule, kept when the staff side moved here).
+		if (($activity['consentRequired'] ?? false) === true && trim((string)($activity['consentStatement'] ?? '')) === '') {
+			return ['error' => self::REASON_NO_CONSENT_STATEMENT];
 		}
 
 		$saved = $this->records->save(

@@ -46,3 +46,14 @@ A holder of `activity.manage` MUST be able to replace an activity's supervisors.
 - **WHEN** a teacher sets 1 supervisor
 - **THEN** all 16 children keep their place
 - **AND** nobody is promoted
+
+### Requirement: An activity that needs consent must not open without its consent text
+
+An activity whose `consentRequired` is true and whose `consentStatement` is empty MUST NOT open: the answer MUST be 422 `no_consent_statement` and the activity MUST stay a draft. A guardian cannot agree to a permission slip without its text. This is the rule portaliq's admin applied before the staff side moved to learniq.
+
+#### Scenario: A trip that needs consent has no text yet
+
+- **GIVEN** a draft trip with `consentRequired: true` and no `consentStatement`
+- **WHEN** a teacher opens it
+- **THEN** the answer is 422 `no_consent_statement`
+- **AND** the trip stays a draft
