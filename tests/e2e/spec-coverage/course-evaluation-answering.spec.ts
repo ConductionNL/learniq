@@ -60,11 +60,27 @@ async function signIn(
 			viewport: { width: 1400, height: 1000 },
 		})
 	).newPage()
+	// nextcloud-vue greets a new account with its "Support Learniq" dialog,
+	// which takes every click; close it the way live-fixtures' signInAs() does.
+	await page.addLocatorHandler(
+		page.locator('[data-testid-modal="cn-support-dialog"]'),
+		async (dialog) => {
+			await dialog.getByRole('button', { name: /close/i }).first().click()
+		},
+	)
 	await page.goto('/index.php/login')
 	await page.locator('input[name="user"]').fill(who.user)
 	await page.locator('input[name="password"]').fill(who.pass)
 	await page.locator('button[type="submit"]').click()
 	await page.waitForURL((url) => !url.pathname.includes('/login'))
+	await page.evaluate(() => {
+		try {
+			window.localStorage.setItem('cn-support-dialog-shown:learniq', '1')
+			window.localStorage.setItem('cn-walkthrough-seen:learniq', '999.0.0')
+		} catch {
+			// Storage refused: the locator handler above still closes it.
+		}
+	})
 	return page
 }
 
