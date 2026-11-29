@@ -226,9 +226,14 @@ class VerzuimReportComposerRegisterTest extends TestCase {
 		self::assertSame('reported', $recordFeedback['to']);
 		self::assertSame('OCA\\Learniq\\Lifecycle\\MunicipalityFeedbackGuard', $recordFeedback['requires']);
 		// Design D3 of attendance-flag-report-actions: the dialog asks for the
-		// MAS route and a note only; receivedAt and recordedBy are stamped server-side.
+		// MAS route (required) and a note only, as dotted fields inside the
+		// object (task 1.3, on openregister#11221); receivedAt and recordedBy
+		// are stamped server-side.
 		self::assertSame(
-			expected: [['field' => 'municipalityFeedback', 'required' => false, 'fields' => ['masRoute', 'note']]],
+			expected: [
+				['field' => 'municipalityFeedback.masRoute', 'required' => true],
+				['field' => 'municipalityFeedback.note', 'required' => false],
+			],
 			actual: $recordFeedback['inputs']
 		);
 		self::assertSame('OCA\\Learniq\\Lifecycle\\AttendanceFlagReportGuard', $transitions['report']['requires']);
