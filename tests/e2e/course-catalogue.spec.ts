@@ -228,8 +228,18 @@ test.describe('course catalogue', () => {
 			// shown by primary role only (instructor, coordinator, hr, team-lead,
 			// administration-manager, admin), so a manager with none of those
 			// roles does not get it. Soft, so the approval itself still runs.
+			// It sits in the My learning group (src/menu-layout.json), which the
+			// navigation draws folded: open the group first.
+			const nav = page.locator('[data-testid="cn-nav"]')
+			const myLearning = nav
+				.getByRole('listitem')
+				.filter({ has: page.getByRole('link', { name: 'My learning', exact: true }) })
+				.first()
+			await myLearning
+				.getByRole('button', { name: 'Open menu' })
+				.click({ timeout: 60_000 })
 			await expect
-				.soft(page.getByRole('link', { name: 'Sign-up requests' }))
+				.soft(nav.getByRole('link', { name: 'Sign-up requests' }))
 				.toBeVisible({ timeout: 60_000 })
 			await page.goto(`${APP}/enrolments/${requestEnrolment}`, {
 				waitUntil: 'domcontentloaded',
