@@ -563,7 +563,9 @@
               "sort": "date",
               "countLabel": "{count} cursussen",
               "searchLabel": "Zoek in het aanbod",
-              "placeholder": "Bijvoorbeeld hybride"
+              "placeholder": "Bijvoorbeeld hybride",
+              "cardStyle": "meta",
+              "searchPlacement": "rail"
             }
           }
         ]
