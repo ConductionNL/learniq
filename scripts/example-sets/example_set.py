@@ -72,6 +72,23 @@ def document(template: dict, b: Builder) -> dict:
     return data
 
 
+DUTCH_MONTHS = ["januari", "februari", "maart", "april", "mei", "juni", "juli", "augustus", "september", "oktober", "november", "december"]
+
+
+def file_of(row: dict, file_name: str, title: str, lines: list[str]) -> dict:
+    """One entry of a descriptor's x-example-files: the PDF the load attaches to this row (ExampleSetFiles)."""
+    return {"uuid": row["uuid"], "schema": row["@self"]["schema"], "fileName": file_name, "title": title, "lines": lines}
+
+
+def report_card_file(card: dict, child_name: str, school_name: str) -> dict:
+    """A published report card's PDF, named after its period and the month it was composed
+    ("Periode 1, november 2025.pdf"), with the grade lines and the mentor's words."""
+    month = DUTCH_MONTHS[int(card["composedAt"][5:7]) - 1]
+    name = f"{card['periodName']}, {month} {card['composedAt'][:4]}"
+    return file_of(card, name + ".pdf", f"{name}: {child_name}",
+                   [school_name, "", *card.get("gradeLines", []), "", card.get("mentorComment") or ""])
+
+
 def stamp_group_labels(b: Builder) -> None:
     """Every pupil's group line, as LearnerGroupLabel writes it on a live save
     (school-portals-use-the-new-blocks): the group of the newest active enrolment,

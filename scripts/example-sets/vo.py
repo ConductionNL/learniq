@@ -57,6 +57,7 @@ import random
 from decimal import ROUND_HALF_UP, Decimal
 import sys
 from zoneinfo import ZoneInfo
+from example_set import file_of, report_card_file
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 OUT = os.path.join(ROOT, "lib", "Settings", "profiles", "vo.json")
@@ -1675,7 +1676,35 @@ class SchoolYear:
             },
             "paths": {},
             "components": {},
+            # The PDFs the load attaches to these rows (ExampleSetFiles); the import never reads this key.
+            "x-example-files": example_files(objects),
         }
+
+
+# The pupil whose papers carry their PDF (school-documents-on-the-portal T6): Fenna de Jong, the student portal's story.
+FILED_LEARNER = "vo-leerling-121"
+
+
+def example_files(buckets: dict[str, list[dict]]) -> list[dict]:
+    """The files the load attaches (school-documents-on-the-portal T6): a PDF of each of Fenna's published report
+    cards and of her approved profile choice, so her Documenten page lists them. Draws no random number."""
+    profile = next(p for p in buckets["learner-profile"] if p.get("ncUserId") == FILED_LEARNER)
+    child = f"{profile['givenName']} {profile['familyName']}"
+    school = buckets["school"][0]["name"]
+    files = [report_card_file(card, child, school) for card in buckets["report-card"]
+             if card["learnerRef"] == profile["uuid"] and card.get("lifecycle") == "published-to-parents"]
+    courses = {c["uuid"]: c["name"] for c in buckets["course"]}
+    programmes = {p["uuid"]: p["name"] for p in buckets.get("programme", [])}
+    for choice in buckets.get("subject-choice", []):
+        if choice.get("learnerRef") != profile["uuid"] or choice.get("lifecycle") not in ("approved", "locked"):
+            continue
+        name = f"Profielkeuze {choice['academicYear']}"
+        files.append(file_of(choice, name + ".pdf", f"{name}: {child}", [
+            school, "", f"Opleiding: {programmes.get(choice['programmeId'], '')}",
+            "Gekozen vakken: " + ", ".join(courses[c] for c in choice.get("selectedElectiveCourseIds", []) if c in courses),
+            "Akkoord van een ouder: " + ("ja" if choice.get("guardianConsentGiven") else "nee"),
+        ]))
+    return files
 
 
 # --- the story layer: Fenna de Jong's autumn of 2026-2027 (example-sets-are-the-four-schools) -----------

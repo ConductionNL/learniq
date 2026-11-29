@@ -297,7 +297,7 @@ class PortalContributionProvider {
 	 *
 	 * @return array<int, array<string, mixed>>
 	 *
-	 * @spec openspec/changes/portal-public-index/specs/portal-contribution/spec.md#requirement-a-school-offers-its-portal-an-index-of-its-public-courses-programmes-and-school-days
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-school-offers-its-portal-an-index-of-its-public-courses-programmes-and-school-days
 	 */
 	public function getPublicIndex(string $portal): array {
 		return ($this->publicIndex?->forPortal(portal: $portal) ?? []);
@@ -313,7 +313,7 @@ class PortalContributionProvider {
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @spec openspec/changes/portal-public-index/specs/portal-contribution/spec.md#requirement-a-public-course-or-programme-has-a-page-of-its-own
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-public-course-or-programme-has-a-page-of-its-own
 	 */
 	public function getPublicDetail(string $portal, string $id): ?array {
 		return $this->publicIndex?->detailFor(portal: $portal, id: $id);
@@ -344,7 +344,7 @@ class PortalContributionProvider {
 	 *
 	 * @return array<int, array{staffRef: string, name: string, role: string}>
 	 *
-	 * @spec openspec/changes/portal-message-contacts/specs/portal-contribution/spec.md#requirement-a-guardian-and-a-pupil-may-write-to-the-teachers-of-the-pupils-current-groups
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-guardian-and-a-pupil-may-write-to-the-teachers-of-the-pupils-current-groups
 	 */
 	public function childMessageContacts(string $id): array {
 		return ($this->records?->contacts?->childContacts(profileId: $id) ?? []);
@@ -357,7 +357,7 @@ class PortalContributionProvider {
 	 *
 	 * @return array<int, array{staffRef: string, name: string, role: string}>
 	 *
-	 * @spec openspec/changes/portal-message-contacts/specs/portal-contribution/spec.md#requirement-a-guardian-and-a-pupil-may-write-to-the-teachers-of-the-pupils-current-groups
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-guardian-and-a-pupil-may-write-to-the-teachers-of-the-pupils-current-groups
 	 */
 	public function ownMessageContacts(string $id): array {
 		return ($this->records?->contacts?->ownContacts(enrolmentId: $id) ?? []);

@@ -23,7 +23,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/portal-public-index/specs/portal-contribution/spec.md#requirement-the-public-index-carries-a-schools-published-test-schedule
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-the-public-index-carries-a-schools-published-test-schedule
  */
 
 declare(strict_types=1);
@@ -33,7 +33,7 @@ namespace OCA\Learniq\Portal;
 /**
  * Builds the test schedule items of the public index.
  *
- * @spec openspec/changes/portal-public-index/specs/portal-contribution/spec.md#requirement-the-public-index-carries-a-schools-published-test-schedule
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-the-public-index-carries-a-schools-published-test-schedule
  */
 class PublicTestScheduleIndex {
 
@@ -62,7 +62,7 @@ class PublicTestScheduleIndex {
 	 *
 	 * @return array<int, array<string, mixed>>
 	 *
-	 * @spec openspec/changes/portal-public-index/specs/portal-contribution/spec.md#requirement-the-public-index-carries-a-schools-published-test-schedule
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-public-index-carries-a-schools-published-test-schedule
 	 */
 	public function items(string $namespace, string $today): array {
 		$periods = [];
@@ -103,7 +103,7 @@ class PublicTestScheduleIndex {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/portal-public-index/specs/portal-contribution/spec.md#requirement-the-public-index-carries-a-schools-published-test-schedule
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-public-index-carries-a-schools-published-test-schedule
 	 */
 	public static function isPublicAndToCome(array $period, string $today): bool {
 		$last = (string)($period['endsOn'] ?? ($period['startsOn'] ?? ''));
@@ -121,7 +121,7 @@ class PublicTestScheduleIndex {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/portal-public-index/specs/portal-contribution/spec.md#requirement-the-public-index-carries-a-schools-published-test-schedule
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-public-index-carries-a-schools-published-test-schedule
 	 */
 	public static function periodLabel(array $period): string {
 		return (new ScheduleDateText())->periodLabel(period: $period);
@@ -136,7 +136,7 @@ class PublicTestScheduleIndex {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/portal-public-index/specs/portal-contribution/spec.md#requirement-the-public-index-carries-a-schools-published-test-schedule
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-public-index-carries-a-schools-published-test-schedule
 	 */
 	public static function line(string $startsAt, string $endsAt, string $subject): string {
 		return (new ScheduleDateText())->line(startsAt: $startsAt, endsAt: $endsAt, subject: $subject);

@@ -1110,4 +1110,27 @@ class VocationalCollegeExampleSetTest extends TestCase {
 		self::assertSame('2026-10-09T12:15:00+02:00', $friday[2]['endsAt']);
 		self::assertSame(['Engels', 'cancelled'], [$courses[$friday[1]['courseId']]['name'], $friday[1]['lifecycle']]);
 	}//end testTheEsdoornveenStoryIsInTheSet()
+
+	/**
+	 * Milan's placement agreement carries a PDF, so his Documenten page lists it
+	 * with its signing state (school-documents-on-the-portal T6).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#requirement-an-example-sets-papers-carry-a-readable-file
+	 */
+	public function testMilansAgreementCarriesItsFile(): void {
+		$path  = dirname(path: __DIR__, levels: 3) . '/lib/Settings/profiles/mbo.json';
+		$set   = json_decode(json: (string)file_get_contents(filename: $path), associative: true);
+		$files = $set['x-example-files'];
+		$milan = self::by(rows: self::of(schema: 'learner-profile'), field: 'ncUserId')['mbo-student-251'];
+
+		self::assertCount(expectedCount: 1, haystack: $files);
+		$agreement = self::by(rows: self::of(schema: 'praktijkovereenkomst'), field: 'uuid')[$files[0]['uuid']];
+		$placement = self::by(rows: self::of(schema: 'bpv-placement'), field: 'uuid')[$agreement['bpvPlacementId']];
+		self::assertSame(expected: $milan['uuid'], actual: $placement['learnerRef']);
+		self::assertSame(expected: 'praktijkovereenkomst', actual: $files[0]['schema']);
+		self::assertSame(expected: 'Praktijkovereenkomst Bakker Techniek BV.pdf', actual: $files[0]['fileName']);
+		self::assertContains(needle: $agreement['terms'], haystack: $files[0]['lines']);
+	}//end testMilansAgreementCarriesItsFile()
 }//end class

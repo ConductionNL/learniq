@@ -123,7 +123,7 @@ class GuardianConversationServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/portal-message-contacts/tasks.md#T4
+	 * @spec openspec/changes/archive/2026-11-28-portal-message-contacts/tasks.md#T4
 	 */
 	public function testThePupilsOwnThreadFromHerEnrolmentShows(): void {
 		$this->reader->method('ofPupil')->with('enrolment', 'vera')->willReturn([['id' => 'enrolment-vera', 'learnerId' => 'vera']]);
