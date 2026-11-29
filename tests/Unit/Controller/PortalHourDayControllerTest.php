@@ -16,7 +16,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bpv-hours-per-day/specs/portal-contribution/spec.md#requirement-a-student-writes-hours-per-day-and-keeps-a-draft
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-a-student-writes-hours-per-day-and-keeps-a-draft
  */
 
 declare(strict_types=1);
@@ -226,7 +226,7 @@ class PortalHourDayControllerTest extends TestCase {
 	 * and work process codes sent multipart as their JSON arrive as the list
 	 * they were (bpv-hours-per-day T4).
 	 *
-	 * @spec openspec/changes/bpv-hours-per-day/specs/portal-contribution/spec.md#requirement-a-student-adds-a-photo-to-a-day
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-student-adds-a-photo-to-a-day
 	 *
 	 * @return void
 	 */

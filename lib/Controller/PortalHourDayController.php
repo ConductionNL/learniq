@@ -30,7 +30,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bpv-hours-per-day/specs/portal-contribution/spec.md#requirement-a-student-writes-hours-per-day-and-keeps-a-draft
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-a-student-writes-hours-per-day-and-keeps-a-draft
  */
 
 declare(strict_types=1);
@@ -60,7 +60,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Receives portaliq's day-of-hours forward for one student.
  *
- * @spec openspec/changes/bpv-hours-per-day/specs/portal-contribution/spec.md#requirement-a-student-writes-hours-per-day-and-keeps-a-draft
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-a-student-writes-hours-per-day-and-keeps-a-draft
  */
 class PortalHourDayController extends Controller {
 
@@ -118,7 +118,7 @@ class PortalHourDayController extends Controller {
 	 *
 	 * @return JSONResponse 200 `{hourWeekId, isoWeek, lifecycle, hoursSubmitted}`, or 401 / 403 / 409 / 422 / 502.
 	 *
-	 * @spec openspec/changes/bpv-hours-per-day/specs/portal-contribution/spec.md#requirement-a-student-writes-hours-per-day-and-keeps-a-draft
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-student-writes-hours-per-day-and-keeps-a-draft
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]
@@ -139,7 +139,7 @@ class PortalHourDayController extends Controller {
 	 *
 	 * @return PortalOutcome
 	 *
-	 * @spec openspec/changes/bpv-hours-per-day/specs/portal-contribution/spec.md#requirement-a-student-adds-a-photo-to-a-day
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-student-adds-a-photo-to-a-day
 	 */
 	private function writeDay(string $learnerRef): PortalOutcome {
 		return $this->days->write(learnerRef: $learnerRef, body: $this->body(), upload: $this->request->getUploadedFile(self::PHOTO_FIELD));
@@ -152,7 +152,7 @@ class PortalHourDayController extends Controller {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/bpv-hours-per-day/specs/portal-contribution/spec.md#requirement-a-student-adds-a-photo-to-a-day
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-student-adds-a-photo-to-a-day
 	 */
 	private function body(): array {
 		$body = [];

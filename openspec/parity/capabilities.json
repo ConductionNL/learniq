@@ -7615,17 +7615,17 @@
       "name": "Let a student write placement hours per day and have the company approve or return the week.",
       "origin": "change",
       "built": {
-        "state": "specified",
-        "evidence": "Not built yet: openspec/changes/bpv-hours-per-day carries the work.",
+        "state": "built",
+        "evidence": "lib/Service/HourDayLines.php, lib/Service/Portal/PortalHourDayWrite.php, lib/Service/Portal/HourDayPhoto.php",
         "owner": "ConductionNL/learniq",
         "change": "bpv-hours-per-day",
-        "requirement": "openspec/changes/bpv-hours-per-day/specs/bpv :: A week of BPV hours holds its days",
-        "plan": "openspec/changes/bpv-hours-per-day"
+        "spec": "openspec/specs/bpv",
+        "requirement": "openspec/specs/bpv :: A week of BPV hours holds its days"
       },
       "provider": "self",
       "providerHow": "read: the logic is in this repository, at the path in built.evidence",
       "feature": "bpv-hours-per-day",
-      "learniq": "no",
+      "learniq": "yes",
       "moodle": "unknown",
       "moodle-workplace": "unknown",
       "ilias": "unknown",

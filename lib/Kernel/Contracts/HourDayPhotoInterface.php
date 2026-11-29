@@ -46,7 +46,7 @@ interface HourDayPhotoInterface {
 	 *
 	 * @return array{name: string, type: string, tmp_name: string, size: int, count: int}|null
 	 *
-	 * @spec openspec/changes/bpv-hours-per-day/specs/portal-contribution/spec.md#requirement-a-student-adds-a-photo-to-a-day
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-student-adds-a-photo-to-a-day
 	 */
 	public function photoOf(mixed $uploaded): ?array;
 
@@ -57,7 +57,7 @@ interface HourDayPhotoInterface {
 	 *
 	 * @return PortalOutcome|null
 	 *
-	 * @spec openspec/changes/bpv-hours-per-day/specs/portal-contribution/spec.md#requirement-a-student-adds-a-photo-to-a-day
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-student-adds-a-photo-to-a-day
 	 */
 	public function refusal(?array $photo): ?PortalOutcome;
 
@@ -70,7 +70,7 @@ interface HourDayPhotoInterface {
 	 *
 	 * @return PortalOutcome
 	 *
-	 * @spec openspec/changes/bpv-hours-per-day/specs/portal-contribution/spec.md#requirement-a-student-adds-a-photo-to-a-day
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-student-adds-a-photo-to-a-day
 	 */
 	public function keep(PortalOutcome $written, ?array $photo, string $date): PortalOutcome;
 }//end interface
