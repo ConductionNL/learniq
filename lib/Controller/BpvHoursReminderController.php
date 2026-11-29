@@ -38,7 +38,7 @@ use OCP\IUserSession;
 /**
  * Sends the reminder for one company of the hours card.
  *
- * @spec openspec/changes/bpv-coach-today-and-placement-board/specs/bpv/spec.md#requirement-the-bpv-begeleiders-today-gathers-her-students
+ * @spec openspec/specs/bpv/spec.md#requirement-the-bpv-begeleiders-today-gathers-her-students
  */
 class BpvHoursReminderController extends Controller {
 
@@ -66,7 +66,7 @@ class BpvHoursReminderController extends Controller {
 	 *
 	 * @return JSONResponse 200 `{reminded, skipped, message}`, or 400 / 401 / 404 / 503.
 	 *
-	 * @spec openspec/changes/bpv-coach-today-and-placement-board/specs/bpv/spec.md#requirement-the-bpv-begeleiders-today-gathers-her-students
+	 * @spec openspec/specs/bpv/spec.md#requirement-the-bpv-begeleiders-today-gathers-her-students
 	 *
 	 * @no-admin-idor-exempt the company is only a name to narrow her own placements: the service reads the
 	 *  placements she coaches (`schoolCoachId` is the session user) with her own rights, so a name of a company

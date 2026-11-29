@@ -16,7 +16,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bpv-coach-today-and-placement-board/specs/bpv/spec.md#requirement-the-bpv-begeleiders-today-gathers-her-students
+ * @spec openspec/specs/bpv/spec.md#requirement-the-bpv-begeleiders-today-gathers-her-students
  */
 
 declare(strict_types=1);
@@ -51,7 +51,11 @@ class BpvHoursReminderControllerTest extends TestCase {
 		$request->method('getParam')->willReturn($company);
 		$user = $this->createMock(originalClassName: IUser::class);
 		$session = $this->createMock(originalClassName: IUserSession::class);
-		$session->method('getUser')->willReturn(($signedIn === true) ? $user : null);
+		$session->method('getUser')->willReturn(null);
+		if ($signedIn === true) {
+			$session = $this->createMock(originalClassName: IUserSession::class);
+			$session->method('getUser')->willReturn($user);
+		}
 		$reminders = $this->createMock(originalClassName: BpvHoursReminder::class);
 		if ($result === null) {
 			$reminders->expects(self::never())->method('remind');

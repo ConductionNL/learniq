@@ -22,7 +22,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bpv-coach-today-and-placement-board/tasks.md#T5
+ * @spec openspec/changes/archive/2026-11-29-bpv-coach-today-and-placement-board/tasks.md#T5
  */
 
 declare(strict_types=1);
@@ -32,7 +32,7 @@ namespace OCA\Learniq\Service\Today;
 /**
  * The facts of the BPV-begeleider's First today rules.
  *
- * @spec openspec/changes/bpv-coach-today-and-placement-board/tasks.md#T5
+ * @spec openspec/changes/archive/2026-11-29-bpv-coach-today-and-placement-board/tasks.md#T5
  */
 final class PlacementFacts {
 	use RowValues;
@@ -52,7 +52,7 @@ final class PlacementFacts {
 	 *
 	 * @return array<string, mixed> count, learnerRef and lateLabel (of the first).
 	 *
-	 * @spec openspec/changes/bpv-coach-today-and-placement-board/tasks.md#T5
+	 * @spec openspec/changes/archive/2026-11-29-bpv-coach-today-and-placement-board/tasks.md#T5
 	 */
 	public function placementWithoutCompany(array $placements, TodayContext $context): array {
 		$searching = [];
@@ -78,7 +78,7 @@ final class PlacementFacts {
 	 *
 	 * @return array<string, mixed> count, visitId and learnerRef (of the first).
 	 *
-	 * @spec openspec/changes/bpv-coach-today-and-placement-board/tasks.md#T5
+	 * @spec openspec/changes/archive/2026-11-29-bpv-coach-today-and-placement-board/tasks.md#T5
 	 */
 	public function visitWithoutDate(array $visits, string $uid): array {
 		$open = array_values(
@@ -103,7 +103,7 @@ final class PlacementFacts {
 	 *
 	 * @return array<string, mixed> count (weeks), hours (waiting over them), isoWeek (the longest waiting).
 	 *
-	 * @spec openspec/changes/bpv-coach-today-and-placement-board/tasks.md#T5
+	 * @spec openspec/changes/archive/2026-11-29-bpv-coach-today-and-placement-board/tasks.md#T5
 	 */
 	public function hoursWaiting(array $bpv, TodayContext $context): array {
 		$mine = array_map(
@@ -137,7 +137,7 @@ final class PlacementFacts {
 	 *
 	 * @return list<array<string, mixed>> Per company: company, students, weeks, hours, oldestSubmittedAt, oldestWeek.
 	 *
-	 * @spec openspec/changes/bpv-coach-today-and-placement-board/specs/bpv/spec.md#requirement-the-bpv-begeleiders-today-gathers-her-students
+	 * @spec openspec/specs/bpv/spec.md#requirement-the-bpv-begeleiders-today-gathers-her-students
 	 */
 	public function hoursPerCompany(array $bpv, TodayContext $context): array {
 		$companyOf = [];

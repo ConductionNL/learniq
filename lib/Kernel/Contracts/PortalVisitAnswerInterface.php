@@ -49,7 +49,7 @@ interface PortalVisitAnswerInterface {
 	 *
 	 * @return PortalOutcome
 	 *
-	 * @spec openspec/changes/bpv-coach-today-and-placement-board/specs/bpv/spec.md#requirement-a-school-coach-plans-visits-and-the-company-agrees-the-date
+	 * @spec openspec/specs/bpv/spec.md#requirement-a-school-coach-plans-visits-and-the-company-agrees-the-date
 	 */
 	public function answer(string $trainerRef, array $body): PortalOutcome;
 }//end interface

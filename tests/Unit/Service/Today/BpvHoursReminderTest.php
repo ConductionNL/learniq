@@ -16,7 +16,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bpv-coach-today-and-placement-board/specs/bpv/spec.md#requirement-the-bpv-begeleiders-today-gathers-her-students
+ * @spec openspec/specs/bpv/spec.md#requirement-the-bpv-begeleiders-today-gathers-her-students
  */
 
 declare(strict_types=1);
@@ -70,7 +70,11 @@ class BpvHoursReminderTest extends TestCase {
 					return $placements;
 				}
 
-				return in_array($filters['bpvPlacementId'], $waiting, true) ? [['id' => 'week-of-' . $filters['bpvPlacementId']]] : [];
+				if (in_array($filters['bpvPlacementId'], $waiting, true) === false) {
+					return [];
+				}
+
+				return [['id' => 'week-of-' . $filters['bpvPlacementId']]];
 			}
 		);
 		$objects->method('saveObject')->willReturnCallback(
@@ -105,7 +109,13 @@ class BpvHoursReminderTest extends TestCase {
 	 */
 	private static function placement(string $id, string $company='Van Dijk Machinebouw', array $extra=[]): array {
 		return array_merge(
-			['id' => $id, 'schoolCoachId' => 'mbo-bpv-ruud', 'practicalTrainerId' => 'trainer-ilse', 'trainingCompanyName' => $company, '@self' => ['id' => $id]],
+			[
+				'id' => $id,
+				'schoolCoachId' => 'mbo-bpv-ruud',
+				'practicalTrainerId' => 'trainer-ilse',
+				'trainingCompanyName' => $company,
+				'@self' => ['id' => $id],
+			],
 			$extra
 		);
 	}//end placement()

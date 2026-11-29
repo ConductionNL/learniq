@@ -43,7 +43,7 @@ use Throwable;
  * through portaliq. A placement reminded before is first set back, so the
  * change happens again; one reminded in the last 24 hours is left alone.
  *
- * @spec openspec/changes/bpv-coach-today-and-placement-board/specs/bpv/spec.md#requirement-the-bpv-begeleiders-today-gathers-her-students
+ * @spec openspec/specs/bpv/spec.md#requirement-the-bpv-begeleiders-today-gathers-her-students
  */
 class BpvHoursReminder {
 
@@ -86,7 +86,7 @@ class BpvHoursReminder {
 	 *
 	 * @return array{status: int, reminded: int, skipped: int} 200, 404 when none of her students there has hours waiting, or 503.
 	 *
-	 * @spec openspec/changes/bpv-coach-today-and-placement-board/specs/bpv/spec.md#requirement-the-bpv-begeleiders-today-gathers-her-students
+	 * @spec openspec/specs/bpv/spec.md#requirement-the-bpv-begeleiders-today-gathers-her-students
 	 */
 	public function remind(IUser $user, string $company, ?DateTimeImmutable $now=null): array {
 		try {
@@ -193,12 +193,12 @@ class BpvHoursReminder {
 	 * @return bool
 	 */
 	private static function remindedRecently(array $placement, DateTimeImmutable $now): bool {
-		$at = strtotime((string)($placement['hoursReminderAt'] ?? ''));
-		if ($at === false) {
+		$remindedAt = strtotime((string)($placement['hoursReminderAt'] ?? ''));
+		if ($remindedAt === false) {
 			return false;
 		}
 
-		return ($now->getTimestamp() - $at) < self::QUIET_SECONDS;
+		return ($now->getTimestamp() - $remindedAt) < self::QUIET_SECONDS;
 	}//end remindedRecently()
 
 	/**
@@ -213,47 +213,32 @@ class BpvHoursReminder {
 	 * @return void
 	 */
 	private function sendFor(array $placement, DateTimeImmutable $now): void {
-		$uuid = self::idOf(row: $placement);
+		$options = new ObjectSaveOptions(
+			target: new ObjectFindTarget(register: self::REGISTER, schema: self::PLACEMENT_SCHEMA),
+			uuid: self::idOf(row: $placement)
+		);
 		$object = $placement;
 		unset($object['@self'], $object['id'], $object['uuid']);
+
+		$writes = [];
 		if (($placement['hoursReminder'] ?? '') === self::SENT) {
-			$this->save(uuid: $uuid, object: (['hoursReminder' => ''] + $object));
+			$writes[] = ['hoursReminder' => ''];
 		}
 
-		$this->save(
-			uuid: $uuid,
-			object: (['hoursReminder' => self::SENT, 'hoursReminderAt' => $now->format(DateTimeInterface::ATOM)] + $object)
-		);
+		$writes[] = ['hoursReminder' => self::SENT, 'hoursReminderAt' => $now->format(DateTimeInterface::ATOM)];
+		foreach ($writes as $fields) {
+			$this->objectService->saveObject(object: ($fields + $object), options: $options, _rbac: false, _multitenancy: false);
+		}
 	}//end sendFor()
 
 	/**
-	 * Save the placement over its uuid.
+	 * The placement's uuid as OpenRegister lists it, or ''.
 	 *
-	 * @param string               $uuid   The placement's uuid.
-	 * @param array<string, mixed> $object The placement's fields.
-	 *
-	 * @return void
-	 */
-	private function save(string $uuid, array $object): void {
-		$this->objectService->saveObject(
-			object: $object,
-			options: new ObjectSaveOptions(
-				target: new ObjectFindTarget(register: self::REGISTER, schema: self::PLACEMENT_SCHEMA),
-				uuid: $uuid
-			),
-			_rbac: false,
-			_multitenancy: false
-		);
-	}//end save()
-
-	/**
-	 * A row's uuid, whichever key OpenRegister answered it under.
-	 *
-	 * @param array<string, mixed> $row The row.
+	 * @param array<string, mixed> $row The placement.
 	 *
 	 * @return string
 	 */
 	private static function idOf(array $row): string {
-		return (string)($row['id'] ?? ($row['uuid'] ?? ($row['@self']['id'] ?? '')));
+		return (string)($row['id'] ?? ($row['@self']['id'] ?? ''));
 	}//end idOf()
 }//end class
