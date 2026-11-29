@@ -589,3 +589,84 @@ test.describe.serial('esdoornveen: hours per day (Milan and Petra)', () => {
 		expect(row.hoursApproved).toBe(5.5)
 	})
 })
+
+/**
+ * bpv-hours-per-day T4 with portaliq a-task-on-its-own-weekdays: on a day he
+ * works at Bakker Techniek his overview asks for today's hours until he has
+ * written them; on any other day it does not. The run makes today one of his
+ * workdays (and then a written day) on his placement and puts the placement
+ * back as it was afterwards, so the check holds on whatever day it runs.
+ * Desktop only: the phone draws the same block.
+ */
+test.describe.serial('esdoornveen: today\'s hours on his overview (Milan)', () => {
+	let placementId = ''
+	let original: { workdays: unknown, hourDayDates: unknown } = { workdays: [], hourDayDates: [] }
+	const local = new Date().toLocaleString('sv-SE', { timeZone: 'Europe/Amsterdam' })
+	const today = local.slice(0, 10)
+	const weekday = ((new Date(`${today}T12:00:00Z`).getUTCDay() + 6) % 7) + 1
+
+	const admin = async () =>
+		await request.newContext({
+			baseURL: baseUrl(),
+			httpCredentials: ADMIN_CREDENTIALS,
+			extraHTTPHeaders: { 'OCS-APIRequest': 'true' },
+		})
+	const placementSet = async (data: Record<string, unknown>) => {
+		const api = await admin()
+		const res = await api.patch(`/apps/openregister/api/objects/learniq/bpv-placement/${placementId}`, { data })
+		expect(res.status(), await res.text()).toBeLessThan(300)
+		await api.dispose()
+	}
+	const overview = async (browser: Parameters<Parameters<typeof test>[1]>[0]['browser']) => {
+		await ensurePortalAccount(MILAN.user, 'student', { learnerRef: MILAN.ref }, MILAN.name)
+		const page = await signInAs(browser, PORTAL, MILAN.user, { width: 1440, height: 1000 })
+		// The tasks block has read his placements, so a line that is absent is absent.
+		const placements = page.waitForResponse((res) => res.url().includes('/collections/learniq/bpv-placement') && res.ok())
+		await page.goto(`${siteUrl(PORTAL)}&route=${encodeURIComponent('/mijn')}`)
+		await placements
+		await expectTexts(page, ['Milan'])
+		return page
+	}
+
+	test.beforeAll(async () => {
+		const api = await admin()
+		const res = await api.get(`/apps/openregister/api/objects/learniq/bpv-placement?learnerRef=${MILAN.ref}&lifecycle=active&_limit=5`)
+		const rows = ((await res.json()).results ?? []) as Array<Record<string, any>>
+		await api.dispose()
+		test.skip(rows.length === 0, 'Milan has no active placement on this instance')
+		placementId = String(rows[0].id)
+		original = { workdays: rows[0].workdays ?? [], hourDayDates: rows[0].hourDayDates ?? [] }
+	})
+
+	test.afterAll(async () => {
+		if (placementId !== '') {
+			await placementSet(original)
+		}
+	})
+
+	// @e2e openspec/specs/portal-contribution/spec.md
+	test('a workday asks for today\'s hours, another day and a written day do not', async ({ browser }, info) => {
+		test.skip(info.project.name === 'phone', 'the phone draws the same block; the desktop project runs it')
+		const asked = 'Je uren van vandaag zijn nog niet geschreven'
+		const others = [1, 2, 3, 4, 5, 6, 7].filter((day) => day !== weekday)
+		const done = (Array.isArray(original.hourDayDates) ? original.hourDayDates as string[] : []).filter((day) => day !== today)
+
+		// Not a workday today: nothing is asked.
+		await placementSet({ workdays: others.slice(0, 3), hourDayDates: done })
+		let page = await overview(browser)
+		await expect(page.getByText(asked)).toHaveCount(0)
+		await page.context().close()
+
+		// Today is a workday and nothing is written yet: the line and its button.
+		await placementSet({ workdays: [weekday], hourDayDates: done })
+		page = await overview(browser)
+		await expectTexts(page, [asked, 'Bakker Techniek BV', 'Uren van vandaag schrijven'])
+		await page.context().close()
+
+		// Today's hours are written: the line is gone.
+		await placementSet({ workdays: [weekday], hourDayDates: [...done, today] })
+		page = await overview(browser)
+		await expect(page.getByText(asked)).toHaveCount(0)
+		await page.context().close()
+	})
+})
