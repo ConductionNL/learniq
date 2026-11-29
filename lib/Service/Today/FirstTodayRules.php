@@ -192,7 +192,7 @@ final class FirstTodayRules {
 	 * @return string|null
 	 *
 	 * @spec openspec/changes/archive/2026-11-25-today-first-per-school-role/specs/dashboard/spec.md#requirement-a-mentor-switches-today-to-her-mentor-class
-	 * @spec openspec/changes/bpv-coach-today-and-placement-board/tasks.md#T5
+	 * @spec openspec/changes/archive/2026-11-29-bpv-coach-today-and-placement-board/tasks.md#T5
 	 */
 	public function inView(?string $role, string $view): ?string {
 		if (in_array($role, [self::ROLE_GROUP_TEACHER, self::ROLE_SUBJECT_TEACHER], true) === false) {

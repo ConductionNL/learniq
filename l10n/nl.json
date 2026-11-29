@@ -6857,7 +6857,17 @@
         "This admissions round names no programme yet. Ask the school.": "Deze aanmeldronde noemt nog geen opleiding. Vraag het de school.",
         "Your application could not be submitted.": "Uw aanmelding kon niet worden verstuurd.",
         "Applied from portal account": "Aangemeld vanaf portaalaccount",
-        "The portal subject that sent this application on the school portal: the signed-in account of the person who applied, as portaliq signed it into the forward. The server writes it; a value sent for it is replaced. Empty for an application staff entered.": "Het portaalonderwerp dat deze aanmelding op het schoolportaal verstuurde: het ingelogde account van wie zich aanmeldde, zoals portaliq het in het doorgestuurde verzoek tekende. De server schrijft het; een meegestuurde waarde wordt vervangen. Leeg bij een aanmelding die medewerkers invoerden."
+        "The portal subject that sent this application on the school portal: the signed-in account of the person who applied, as portaliq signed it into the forward. The server writes it; a value sent for it is replaced. Empty for an application staff entered.": "Het portaalonderwerp dat deze aanmelding op het schoolportaal verstuurde: het ingelogde account van wie zich aanmeldde, zoals portaliq het in het doorgestuurde verzoek tekende. De server schrijft het; een meegestuurde waarde wordt vervangen. Leeg bij een aanmelding die medewerkers invoerden.",
+        "Remind": "Herinneren",
+        "Name the company to remind.": "Noem het leerbedrijf dat u wilt herinneren.",
+        "The reminder could not be sent. Try again.": "De herinnering kon niet worden verstuurd. Probeer het opnieuw.",
+        "None of your students at this company has hours waiting.": "Geen van uw studenten bij dit leerbedrijf heeft uren die wachten.",
+        "This company was reminded less than a day ago.": "Dit leerbedrijf is minder dan een dag geleden herinnerd.",
+        "The company has been reminded of the waiting hours.": "Het leerbedrijf is herinnerd aan de wachtende uren.",
+        "Hours reminder": "Herinnering uren",
+        "Hours reminder sent at": "Herinnering uren verstuurd op",
+        "'sent' once the school coach reminded the training company of the hours waiting for its approval; the trainer's portal notices the change. Written by the server (BpvHoursReminder); a value sent for it is replaced.": "'sent' zodra de BPV-begeleider het leerbedrijf herinnerde aan de uren die op goedkeuring wachten; het portaal van de praktijkopleider meldt de wijziging. De server schrijft het (BpvHoursReminder); een meegestuurde waarde wordt vervangen.",
+        "When the school coach last reminded the training company of the waiting hours. At most one reminder a day. Written by the server.": "Wanneer de BPV-begeleider het leerbedrijf voor het laatst herinnerde aan de wachtende uren. Hooguit één herinnering per dag. De server schrijft het."
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"

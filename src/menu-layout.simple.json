@@ -1571,7 +1571,7 @@
 						"id": "bpv-hours-per-company",
 						"type": "record-list",
 						"title": "Hours waiting for a company",
-						"_note": "bpv-coach-today-and-placement-board T5: LqRolB 'Uren die wachten op een leerbedrijf, langst wachtend eerst'. GET /api/today/bpv-hours answers the submitted hour weeks of the placements she coaches, per training company, the longest waiting company first. The board's 'Herinneren' (a notice to the praktijkopleider) is not drawn: the praktijkopleider is a portal user that no notification reaches yet (the portal-task seam addresses no trainer subject, site-workplace-trainer-portal-design T5).",
+						"_note": "bpv-coach-today-and-placement-board T5: LqRolB 'Uren die wachten op een leerbedrijf, langst wachtend eerst'. GET /api/today/bpv-hours answers the submitted hour weeks of the placements she coaches, per training company, the longest waiting company first. 'Herinneren' posts the company to /api/today/bpv-hours/reminders: her waiting placements there get hoursReminder 'sent', and the trainer's portal notification rule (TrainerSitePages::hoursReminderRule) tells the praktijkopleider; at most once a day.",
 						"content": {
 							"endpointSource": {
 								"url": "/apps/learniq/api/today/bpv-hours",
@@ -1583,7 +1583,16 @@
 							"trailing": [
 								"{hours} h"
 							],
-							"emptyText": "No hours waiting for a company"
+							"emptyText": "No hours waiting for a company",
+							"rowActionsInline": true,
+							"rowActions": [
+								{
+									"id": "remind-company",
+									"label": "Remind",
+									"endpoint": "/apps/learniq/api/today/bpv-hours/reminders?company={company}",
+									"method": "POST"
+								}
+							]
 						}
 					}
 				],

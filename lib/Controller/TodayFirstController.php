@@ -112,7 +112,7 @@ class TodayFirstController extends Controller {
 	 *
 	 * @return JSONResponse `{companies: [{company, students, weeks, hours, oldestSubmittedAt, oldestWeek}]}`, or 401 / 503.
 	 *
-	 * @spec openspec/changes/bpv-coach-today-and-placement-board/specs/bpv/spec.md#requirement-the-bpv-begeleiders-today-gathers-her-students
+	 * @spec openspec/specs/bpv/spec.md#requirement-the-bpv-begeleiders-today-gathers-her-students
 	 *
 	 * @no-admin-idor-exempt the list is the caller's own: only placements where the session user is the school
 	 *  coach are read, with her own rights, and the hour weeks are kept only for those placements. No id is

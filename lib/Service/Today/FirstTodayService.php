@@ -168,7 +168,7 @@ class FirstTodayService {
 	 *
 	 * @return array<string, mixed>|null `companies`, the longest waiting first (PlacementFacts::hoursPerCompany()).
 	 *
-	 * @spec openspec/changes/bpv-coach-today-and-placement-board/specs/bpv/spec.md#requirement-the-bpv-begeleiders-today-gathers-her-students
+	 * @spec openspec/specs/bpv/spec.md#requirement-the-bpv-begeleiders-today-gathers-her-students
 	 */
 	public function hoursPerCompanyFor(IUser $user): ?array {
 		try {

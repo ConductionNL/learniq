@@ -9144,6 +9144,48 @@
                 }
             }
         },
+        "/today/bpv-hours/reminders": {
+            "post": {
+                "operationId": "bpv-hours-reminder-remind",
+                "summary": "Remind a training company of the hours waiting for its approval",
+                "description": "Remind a training company of the hours waiting for its approval: the school coach's placements there with a submitted week get hoursReminder 'sent', which the trainer's portal notification rule answers. At most once a day per placement. Query parameter company: the company's name as the hours card lists it.",
+                "tags": [
+                    "today-first"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "503": {
+                        "$ref": "#/components/responses/Problem503"
+                    }
+                },
+                "parameters": [
+                    {
+                        "name": "company",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "The training company's name, as GET /today/bpv-hours lists it."
+                    }
+                ]
+            }
+        },
         "/today/parent-messages": {
             "get": {
                 "operationId": "today-messages-parent-messages",

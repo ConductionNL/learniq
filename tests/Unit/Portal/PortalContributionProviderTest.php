@@ -972,7 +972,8 @@ class PortalContributionProviderTest extends TestCase {
 
 		$this->assertIsArray($manifest);
 		$this->assertSame('Learniq', $manifest['label']);
-		$this->assertSame([], $manifest['notifications']);
+		// One notice: the school coach's reminder of waiting hours (bpv-coach-today-and-placement-board T5).
+		$this->assertSame(expected: ['placement.hours-reminder'], actual: array_column($manifest['notifications'], 'ruleKey'));
 
 		$collections = $manifest['collections'];
 		// Her placements, the portfolios shared with her, the assessments she

@@ -333,7 +333,7 @@ final class FirstTodayCard {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/bpv-coach-today-and-placement-board/tasks.md#T5
+	 * @spec openspec/changes/archive/2026-11-29-bpv-coach-today-and-placement-board/tasks.md#T5
 	 */
 	private function lateReason(?string $late): string {
 		if ($late === null) {
@@ -351,7 +351,7 @@ final class FirstTodayCard {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/bpv-coach-today-and-placement-board/tasks.md#T5
+	 * @spec openspec/changes/archive/2026-11-29-bpv-coach-today-and-placement-board/tasks.md#T5
 	 */
 	private function hoursReason(float $hours, ?string $week): string {
 		$amount = rtrim(rtrim(number_format($hours, 1, '.', ''), '0'), '.');

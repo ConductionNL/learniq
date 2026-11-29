@@ -7636,17 +7636,16 @@
       "name": "Follow every placement by its phase on one board, with late ones named and visits planned.",
       "origin": "change",
       "built": {
-        "state": "specified",
-        "evidence": "Not built yet: openspec/changes/bpv-coach-today-and-placement-board carries the work.",
+        "state": "built",
+        "evidence": "lib/Bpv/PlacementPhase.php derives phase, phaseDueAt and lateLabel, written on every placement save (BpvPlacementPhaseStamp) and visit change (BpvVisitPhaseRollup); the placement board is the board view of /bpv/placements (?_view=board), one column per phase with the late line; bpv-visit proposals the praktijkopleider answers in her portal; the BPV-begeleider's Today with the hours per company and Herinneren (BpvHoursReminder). Tests: tests/Unit/Bpv/PlacementPhaseTest.php, tests/Unit/Listener/BpvPlacementPhaseListenersTest.php, tests/Unit/Service/Today/BpvHoursReminderTest.php. Recorded in openspec/changes/archive/2026-11-29-bpv-coach-today-and-placement-board/tasks.md.",
         "owner": "ConductionNL/learniq",
-        "change": "bpv-coach-today-and-placement-board",
-        "requirement": "openspec/changes/bpv-coach-today-and-placement-board/specs/bpv :: A placement has a phase that follows its facts, and says when it is late",
-        "plan": "openspec/changes/bpv-coach-today-and-placement-board"
+        "change": "2026-11-29-bpv-coach-today-and-placement-board",
+        "requirement": "openspec/specs/bpv :: A placement has a phase that follows its facts, and says when it is late"
       },
       "provider": "self",
       "providerHow": "read: the logic is in this repository, at the path in built.evidence",
       "feature": "bpv-coach-today-and-placement-board",
-      "learniq": "no",
+      "learniq": "yes",
       "moodle": "unknown",
       "moodle-workplace": "unknown",
       "ilias": "unknown",
