@@ -6135,7 +6135,11 @@
         "Score each criterion of the assessment model. What you fill in is kept as you go.": "Score each criterion of the assessment model. What you fill in is kept as you go.",
         "Say whether the candidate passed the practical exam.": "Say whether the candidate passed the practical exam.",
         "Applied from portal account": "Applied from portal account",
-        "The portal subject that sent this application on the school portal: the signed-in account of the person who applied, as portaliq signed it into the forward. The server writes it; a value sent for it is replaced. Empty for an application staff entered.": "The portal subject that sent this application on the school portal: the signed-in account of the person who applied, as portaliq signed it into the forward. The server writes it; a value sent for it is replaced. Empty for an application staff entered."
+        "The portal subject that sent this application on the school portal: the signed-in account of the person who applied, as portaliq signed it into the forward. The server writes it; a value sent for it is replaced. Empty for an application staff entered.": "The portal subject that sent this application on the school portal: the signed-in account of the person who applied, as portaliq signed it into the forward. The server writes it; a value sent for it is replaced. Empty for an application staff entered.",
+        "Hours reminder": "Hours reminder",
+        "Hours reminder sent at": "Hours reminder sent at",
+        "'sent' once the school coach reminded the training company of the hours waiting for its approval; the trainer's portal notices the change. Written by the server (BpvHoursReminder); a value sent for it is replaced.": "'sent' once the school coach reminded the training company of the hours waiting for its approval; the trainer's portal notices the change. Written by the server (BpvHoursReminder); a value sent for it is replaced.",
+        "When the school coach last reminded the training company of the waiting hours. At most one reminder a day. Written by the server.": "When the school coach last reminded the training company of the waiting hours. At most one reminder a day. Written by the server."
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"

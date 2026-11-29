@@ -427,6 +427,8 @@ return \OCA\Learniq\Middleware\Support\ApiPathAliases::withVersionedAliases([
         ['name' => 'todayFirst#counts', 'url' => '/api/today/counts', 'verb' => 'GET'],
         // The BPV-begeleider's hours waiting per company (bpv-coach-today-and-placement-board T5), the longest waiting first.
         ['name' => 'todayFirst#bpvHours', 'url' => '/api/today/bpv-hours', 'verb' => 'GET'],
+        // "Herinneren" on the hours card: remind a company of the hours waiting for it (bpv-coach-today-and-placement-board T5).
+        ['name' => 'bpvHoursReminder#remind', 'url' => '/api/today/bpv-hours/reminders', 'verb' => 'POST'],
         // What waits for the exam committee (exam-committee-today-and-keuzedelen T3): results to establish per sitting and the agenda.
         ['name' => 'todayFirst#examCommittee', 'url' => '/api/today/exam-committee', 'verb' => 'GET'],
         // Messages from parents on Today (today-first-per-school-role T5): the newest conversations through portaliq, read only.

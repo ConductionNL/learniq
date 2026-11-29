@@ -37,6 +37,8 @@ declare(strict_types=1);
 
 namespace OCA\Learniq\Portal;
 
+use OCA\Learniq\Service\Today\BpvHoursReminder;
+
 /**
  * Builds the trainer's own-assessment collection, her overview and her menu.
  *
@@ -272,6 +274,9 @@ class TrainerSitePages {
 				// (bpv-hours-match-the-board).
 				'hoursWaitingTotal',
 				'hoursReturnedTotal',
+				// The school coach's "Herinneren" (bpv-coach-today-and-placement-board T5):
+				// hoursReminderRule() answers its change.
+				'hoursReminder',
 				'lifecycle',
 			],
 		],
@@ -726,7 +731,7 @@ class TrainerSitePages {
 			'label' => 'Learniq',
 			'collections' => self::TRAINER_COLLECTIONS,
 			'actions' => $this->actions(),
-			'notifications' => [],
+			'notifications' => [$this->hoursReminderRule()],
 		];
 		$contribution['collections'][] = $this->assessmentsCollection();
 		$contribution['collections'][] = $this->hourWeeksCollection();
@@ -738,6 +743,40 @@ class TrainerSitePages {
 		return $contribution;
 
 	}//end contribution()
+
+	/**
+	 * The notice when the school coach reminds her of the hours that wait
+	 * for her approval ("Herinneren" on the BPV-begeleider's Today).
+	 *
+	 * Fires when a placement she supervises gets `hoursReminder` `sent`
+	 * (BpvHoursReminder); the placement names her in `practicalTrainerId`,
+	 * the claim her portal account holds.
+	 *
+	 * @return array<string, mixed> The rule.
+	 *
+	 * @spec openspec/changes/bpv-coach-today-and-placement-board/specs/bpv/spec.md#requirement-the-bpv-begeleiders-today-gathers-her-students
+	 */
+	public function hoursReminderRule(): array {
+		return [
+			'ruleKey' => 'placement.hours-reminder',
+			'collection' => 'poBpvPlacements',
+			'on' => ['field' => 'hoursReminder', 'operator' => 'changed'],
+			'titleField' => 'trainingCompanyName',
+			'recipients' => ['field' => 'practicalTrainerId', 'claim' => 'practicalTrainerId'],
+			'messages' => [
+				BpvHoursReminder::SENT => [
+					'subject' => [
+						'nl' => 'Uren wachten op uw goedkeuring',
+						'en' => 'Hours are waiting for your approval',
+					],
+					'body' => [
+						'nl' => 'De school vraagt u de uren van uw student bij {trainingCompanyName} goed te keuren of terug te sturen.',
+						'en' => 'The school asks you to approve or return the hours of your student at {trainingCompanyName}.',
+					],
+				],
+			],
+		];
+	}//end hoursReminderRule()
 
 	/**
 	 * The trainer submits a werkproces assessment through learniq's own
