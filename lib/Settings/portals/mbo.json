@@ -853,6 +853,9 @@
             "gridWidth": 8,
             "gridHeight": 8,
             "props": {
+              "sectionHref": "/zoeken",
+              "sectionLabel": "Nieuws",
+              "kindLabel": "Nieuws",
               "backLabel": "Terug naar het nieuws"
             }
           },
