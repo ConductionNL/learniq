@@ -178,8 +178,11 @@ class ProofOfEnrolment implements ProofOfEnrolmentInterface {
 	 * @param string $learnerRef The learner's ref.
 	 *
 	 * @return array<string, mixed>|null
+	 *
+	 * @spec openspec/changes/school-documents-on-the-portal/specs/portal-contribution/spec.md#requirement-a-pupil-asks-for-a-proof-of-enrolment
+	 * @spec openspec/changes/school-documents-on-the-portal/specs/portal-contribution/spec.md#requirement-a-learner-asks-for-an-overview-of-her-results
 	 */
-	private function activeEnrolment(string $learnerRef): ?array {
+	public function activeEnrolment(string $learnerRef): ?array {
 		if (trim($learnerRef) === '') {
 			return null;
 		}

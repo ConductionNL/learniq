@@ -6139,7 +6139,14 @@
         "Hours reminder": "Hours reminder",
         "Hours reminder sent at": "Hours reminder sent at",
         "'sent' once the school coach reminded the training company of the hours waiting for its approval; the trainer's portal notices the change. Written by the server (BpvHoursReminder); a value sent for it is replaced.": "'sent' once the school coach reminded the training company of the hours waiting for its approval; the trainer's portal notices the change. Written by the server (BpvHoursReminder); a value sent for it is replaced.",
-        "When the school coach last reminded the training company of the waiting hours. At most one reminder a day. Written by the server.": "When the school coach last reminded the training company of the waiting hours. At most one reminder a day. Written by the server."
+        "When the school coach last reminded the training company of the waiting hours. At most one reminder a day. Written by the server.": "When the school coach last reminded the training company of the waiting hours. At most one reminder a day. Written by the server.",
+        "Ask for an overview of your results": "Ask for an overview of your results",
+        "Your overview of results is ready. You find it under your documents.": "Your overview of results is ready. You find it under your documents.",
+        "Results overview, school year %s": "Results overview, school year %s",
+        "You have no active enrolment this school year, so there are no results to list yet. Ask your school.": "You have no active enrolment this school year, so there are no results to list yet. Ask your school.",
+        "There are no results to list yet. Your overview can be made once your first final grade is in.": "There are no results to list yet. Your overview can be made once your first final grade is in.",
+        "Your overview of results could not be made just now. Try again later.": "Your overview of results could not be made just now. Try again later.",
+        "Not achieved": "Not achieved"
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"
