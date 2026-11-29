@@ -70,13 +70,6 @@ class TrainerStepTasks {
 	private const PARTY_PREFIX = 'party:';
 
 	/**
-	 * Works out the steps.
-	 *
-	 * @var TrainerSteps
-	 */
-	private readonly TrainerSteps $steps;
-
-	/**
 	 * Constructor.
 	 *
 	 * @param ObjectService        $objectService Reads the placement and what was written about it.
@@ -90,7 +83,6 @@ class TrainerStepTasks {
 		private readonly IFactory $l10nFactory,
 		private readonly LoggerInterface $logger,
 	) {
-		$this->steps = new TrainerSteps();
 	}//end __construct()
 
 	/**
@@ -114,16 +106,15 @@ class TrainerStepTasks {
 		$trainerId  = trim((string)($placement['practicalTrainerId'] ?? ''));
 		$formerTrainerId = trim($formerTrainerId);
 		if ($formerTrainerId !== '' && $formerTrainerId !== $trainerId) {
-			$this->apply(steps: $this->steps->mootFor(placement: $placement, trainerId: $formerTrainerId, agreements: $agreements), context: []);
+			$this->apply(steps: (new TrainerSteps(trainerId: $formerTrainerId))->mootFor(placement: $placement, agreements: $agreements), context: []);
 		}
 
 		if ($trainerId === '') {
 			return;
 		}
 
-		$steps = $this->steps->forPlacement(
+		$steps = (new TrainerSteps(trainerId: $trainerId))->forPlacement(
 			placement: $placement,
-			trainerId: $trainerId,
 			written: [
 				'assessments' => $this->rows(schema: 'werkproces-assessment', filters: ['bpvPlacementId' => $placementId]),
 				'agreements'  => $agreements,

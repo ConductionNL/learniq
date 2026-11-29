@@ -361,29 +361,27 @@ final class TrainerStepTasksTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheStepsFollowTheFacts(): void {
-		$steps = new TrainerSteps();
+		$steps = new TrainerSteps(trainerId: 't1');
 		$placement = ['id' => 'p1', 'lifecycle' => 'confirmed'];
 
-		$before = $steps->forPlacement(placement: $placement, trainerId: 't1', written: []);
+		$before = $steps->forPlacement(placement: $placement, written: []);
 		$states = array_map(static fn (TrainerStep $step): string => $step->state, $before);
 		self::assertSame(expected: [TrainerStep::MOOT], actual: $states, message: 'not active yet: nothing to assess');
 
 		$someoneElse = $steps->forPlacement(
 			placement: ['id' => 'p1', 'lifecycle' => 'active'],
-			trainerId: 't1',
-			written: ['assessments' => [['assessorId' => 't2', 'lifecycle' => 'submitted']]]
+						written: ['assessments' => [['assessorId' => 't2', 'lifecycle' => 'submitted']]]
 		);
 		self::assertSame(expected: TrainerStep::OPEN, actual: $someoneElse[0]->state, message: "another trainer's assessment is not hers");
 
 		$draftAgreement = $steps->forPlacement(
 			placement: $placement,
-			trainerId: 't1',
-			written: ['agreements' => [['id' => 'k1', 'version' => 1, 'lifecycle' => 'draft']]]
+						written: ['agreements' => [['id' => 'k1', 'version' => 1, 'lifecycle' => 'draft']]]
 		);
 		self::assertSame(expected: TrainerStep::MOOT, actual: $draftAgreement[1]->state);
 		self::assertSame(expected: 'k1', actual: $draftAgreement[1]->subject);
 
-		$moot = $steps->mootFor(placement: $placement, trainerId: 't1', agreements: [['id' => 'k1', 'version' => 1]]);
+		$moot = $steps->mootFor(placement: $placement, agreements: [['id' => 'k1', 'version' => 1]]);
 		self::assertSame(expected: [TrainerStep::MOOT, TrainerStep::MOOT], actual: array_map(static fn (TrainerStep $step): string => $step->state, $moot));
 		self::assertSame(expected: 'learniq:trainer-step:agreement:k1:v1:t1', actual: $moot[1]->key);
 	}//end testTheStepsFollowTheFacts()

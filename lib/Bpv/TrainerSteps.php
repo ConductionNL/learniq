@@ -50,23 +50,34 @@ final class TrainerSteps {
 	private const SIGNER_ROLE = 'praktijkopleider';
 
 	/**
+	 * Constructor.
+	 *
+	 * @param string $trainerId The trainer whose steps these are.
+	 *
+	 * @spec openspec/changes/site-workplace-trainer-portal-design/tasks.md#task-T5
+	 */
+	public function __construct(
+		private readonly string $trainerId,
+	) {
+	}//end __construct()
+
+	/**
 	 * The steps of this trainer on this placement.
 	 *
-	 * @param array<string, mixed>                                $placement The placement row (with `id`).
-	 * @param string                                              $trainerId The trainer whose steps these are.
-	 * @param array<string, array<int, array<string, mixed>>>     $written   What was written about the placement:
-	 *                                                                       `assessments` (its work process assessments),
-	 *                                                                       `agreements` (its agreements) and `signatures`
-	 *                                                                       (the signatures on those agreements).
+	 * @param array<string, mixed>                            $placement The placement row (with `id`).
+	 * @param array<string, array<int, array<string, mixed>>> $written   What was written about the placement:
+	 *                                                                   `assessments` (its work process assessments),
+	 *                                                                   `agreements` (its agreements) and `signatures`
+	 *                                                                   (the signatures on those agreements).
 	 *
 	 * @return array<int, TrainerStep>
 	 *
 	 * @spec openspec/changes/site-workplace-trainer-portal-design/specs/portal-contribution/spec.md#requirement-a-workplace-trainer-lands-on-what-is-waiting-for-her
 	 */
-	public function forPlacement(array $placement, string $trainerId, array $written): array {
-		$steps = [$this->assessment(placement: $placement, trainerId: $trainerId, assessments: ($written['assessments'] ?? []))];
+	public function forPlacement(array $placement, array $written): array {
+		$steps = [$this->assessment(placement: $placement, assessments: ($written['assessments'] ?? []))];
 		foreach (($written['agreements'] ?? []) as $agreement) {
-			$steps[] = $this->agreement(agreement: $agreement, trainerId: $trainerId, signatures: ($written['signatures'] ?? []));
+			$steps[] = $this->agreement(agreement: $agreement, signatures: ($written['signatures'] ?? []));
 		}
 
 		return $steps;
@@ -77,18 +88,17 @@ final class TrainerSteps {
 	 * placement leaves behind.
 	 *
 	 * @param array<string, mixed>             $placement  The placement row.
-	 * @param string                           $trainerId  The former trainer.
 	 * @param array<int, array<string, mixed>> $agreements The placement's agreements.
 	 *
 	 * @return array<int, TrainerStep>
 	 *
 	 * @spec openspec/changes/site-workplace-trainer-portal-design/tasks.md#task-T5
 	 */
-	public function mootFor(array $placement, string $trainerId, array $agreements): array {
+	public function mootFor(array $placement, array $agreements): array {
 		$steps = [
 			new TrainerStep(
 				kind: TrainerStep::ASSESSMENT,
-				key: self::assessmentKey(placement: $placement, trainerId: $trainerId),
+				key: $this->assessmentKey(placement: $placement),
 				state: TrainerStep::MOOT,
 				subject: (string)($placement['id'] ?? '')
 			),
@@ -96,7 +106,7 @@ final class TrainerSteps {
 		foreach ($agreements as $agreement) {
 			$steps[] = new TrainerStep(
 				kind: TrainerStep::AGREEMENT,
-				key: self::agreementKey(agreement: $agreement, trainerId: $trainerId),
+				key: $this->agreementKey(agreement: $agreement),
 				state: TrainerStep::MOOT,
 				subject: (string)($agreement['id'] ?? '')
 			);
@@ -111,19 +121,18 @@ final class TrainerSteps {
 	 * active and she wrote none.
 	 *
 	 * @param array<string, mixed>             $placement   The placement row.
-	 * @param string                           $trainerId   The trainer.
 	 * @param array<int, array<string, mixed>> $assessments The placement's assessments.
 	 *
 	 * @return TrainerStep
 	 */
-	private function assessment(array $placement, string $trainerId, array $assessments): TrainerStep {
+	private function assessment(array $placement, array $assessments): TrainerStep {
 		$state = TrainerStep::MOOT;
 		if (($placement['lifecycle'] ?? '') === 'active') {
 			$state = TrainerStep::OPEN;
 		}
 
 		foreach ($assessments as $assessment) {
-			if ((string)($assessment['assessorId'] ?? '') === $trainerId
+			if ((string)($assessment['assessorId'] ?? '') === $this->trainerId
 				&& in_array(($assessment['lifecycle'] ?? ''), self::WRITTEN, true) === true
 			) {
 				$state = TrainerStep::DONE;
@@ -133,7 +142,7 @@ final class TrainerSteps {
 
 		return new TrainerStep(
 			kind: TrainerStep::ASSESSMENT,
-			key: self::assessmentKey(placement: $placement, trainerId: $trainerId),
+			key: $this->assessmentKey(placement: $placement),
 			state: $state,
 			subject: (string)($placement['id'] ?? '')
 		);
@@ -144,12 +153,11 @@ final class TrainerSteps {
 	 * signatures and she has not signed, done once she signed, moot otherwise.
 	 *
 	 * @param array<string, mixed>             $agreement  The agreement row.
-	 * @param string                           $trainerId  The trainer.
 	 * @param array<int, array<string, mixed>> $signatures The signatures.
 	 *
 	 * @return TrainerStep
 	 */
-	private function agreement(array $agreement, string $trainerId, array $signatures): TrainerStep {
+	private function agreement(array $agreement, array $signatures): TrainerStep {
 		$state = TrainerStep::MOOT;
 		if (($agreement['lifecycle'] ?? '') === 'pending-signatures') {
 			$state = TrainerStep::OPEN;
@@ -167,7 +175,7 @@ final class TrainerSteps {
 
 		return new TrainerStep(
 			kind: TrainerStep::AGREEMENT,
-			key: self::agreementKey(agreement: $agreement, trainerId: $trainerId),
+			key: $this->agreementKey(agreement: $agreement),
 			state: $state,
 			subject: (string)($agreement['id'] ?? '')
 		);
@@ -177,12 +185,11 @@ final class TrainerSteps {
 	 * The assessment step's key.
 	 *
 	 * @param array<string, mixed> $placement The placement row.
-	 * @param string               $trainerId The trainer.
 	 *
 	 * @return string
 	 */
-	private static function assessmentKey(array $placement, string $trainerId): string {
-		return 'learniq:trainer-step:assessment:' . (string)($placement['id'] ?? '') . ':' . $trainerId;
+	private function assessmentKey(array $placement): string {
+		return 'learniq:trainer-step:assessment:' . (string)($placement['id'] ?? '') . ':' . $this->trainerId;
 	}//end assessmentKey()
 
 	/**
@@ -190,11 +197,10 @@ final class TrainerSteps {
 	 * asked again.
 	 *
 	 * @param array<string, mixed> $agreement The agreement row.
-	 * @param string               $trainerId The trainer.
 	 *
 	 * @return string
 	 */
-	private static function agreementKey(array $agreement, string $trainerId): string {
-		return 'learniq:trainer-step:agreement:' . (string)($agreement['id'] ?? '') . ':v' . (int)($agreement['version'] ?? 0) . ':' . $trainerId;
+	private function agreementKey(array $agreement): string {
+		return 'learniq:trainer-step:agreement:' . (string)($agreement['id'] ?? '') . ':v' . (int)($agreement['version'] ?? 0) . ':' . $this->trainerId;
 	}//end agreementKey()
 }//end class
