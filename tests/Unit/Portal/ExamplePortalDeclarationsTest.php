@@ -155,6 +155,7 @@ class ExamplePortalDeclarationsTest extends TestCase {
 			$portal = $declarations->forSet(setId: $set)['portal'];
 			self::assertSame('public', $portal['authentication']['modes'][0], $set . ': the website is public');
 			self::assertNotSame('', (string)($portal['accountLabel'] ?? ''), $set . ': accountLabel');
+			self::assertSame('page', $portal['breadcrumb'] ?? null, $set . ': breadcrumb');
 			self::assertNotEmpty($portal['footer']['contact']['lines'] ?? [], $set . ': footer.contact');
 			self::assertNotSame('', (string)($portal['authentication']['signInPage']['title'] ?? ''), $set . ': signInPage');
 			foreach ($declarations->forSet(setId: $set)['pages'] as $page) {
