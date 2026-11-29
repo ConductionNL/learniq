@@ -104,7 +104,7 @@ test.describe('open-learning-material — the search panel in the lesson editor'
 		}))
 
 		await openSearch(page, lesson as { id: string, courseId: string })
-		await page.getByTestId('open-material-query').locator('input').fill('betoog')
+		await page.getByRole('searchbox', { name: 'Search in Edurep' }).fill('betoog')
 		await page.getByRole('button', { name: 'Search', exact: true }).click()
 
 		await expect(page.getByTestId('open-material-result')).toHaveCount(1)
@@ -138,15 +138,17 @@ test.describe('open-learning-material — the search panel in the lesson editor'
 		})
 
 		await openSearch(page, lesson as { id: string, courseId: string })
-		await page.getByTestId('open-material-query').locator('input').fill('betoog')
+		await page.getByRole('searchbox', { name: 'Search in Edurep' }).fill('betoog')
 		await page.getByRole('button', { name: 'Search', exact: true }).click()
 
 		const filters = page.getByRole('complementary', { name: 'Filters' })
-		await expect(filters.getByText('KlasCement (Flanders)')).toBeVisible()
-		await filters.getByText('CC BY 4.0').click()
-		await expect(filters.getByText('CC BY 4.0')).toBeVisible()
+		// The facet options are checkboxes; their words also appear in the hint.
+		const option = (name: string) => filters.getByRole('checkbox', { name: new RegExp(`^${name.replace(/[()]/g, '\\$&')}`) })
+		await expect(option('KlasCement (Flanders)')).toBeAttached()
+		await filters.getByText('CC BY 4.0').first().click()
+		await expect(option('CC BY 4.0')).toBeAttached()
 		await expect.poll(() => asked.at(-1)?.getAll('excludeLicenses[]')).toEqual(['CC-BY-4.0'])
-		await filters.getByText('CC BY 4.0').click()
+		await filters.getByText('CC BY 4.0').first().click()
 		await expect.poll(() => asked.at(-1)?.getAll('excludeLicenses[]')).toEqual([])
 	})
 
@@ -157,7 +159,7 @@ test.describe('open-learning-material — the search panel in the lesson editor'
 		await page.route('**/apps/learniq/api/open-material/search**', (route) => route.fulfill({ status: 503, json: { error: 'Edurep did not answer within 10 seconds. (source-unavailable)' } }))
 
 		await openSearch(page, lesson as { id: string, courseId: string })
-		await page.getByTestId('open-material-query').locator('input').fill('betoog')
+		await page.getByRole('searchbox', { name: 'Search in Edurep' }).fill('betoog')
 		await page.getByRole('button', { name: 'Search', exact: true }).click()
 
 		const state = page.getByTestId('open-material-state')
