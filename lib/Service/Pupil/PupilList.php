@@ -24,7 +24,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/learner-list-and-page-follow-the-boards/specs/pupil-dossier/spec.md#requirement-the-pupil-list-shows-what-the-school-kind-acts-on-and-its-saved-views-count
+ * @spec openspec/specs/pupil-dossier/spec.md#requirement-the-pupil-list-shows-what-the-school-kind-acts-on-and-its-saved-views-count
  */
 
 declare(strict_types=1);
@@ -38,7 +38,7 @@ use OCA\Learniq\Service\Attendance\TodayStateService;
 /**
  * Builds, filters and orders the rows of a group's pupil list.
  *
- * @spec openspec/changes/learner-list-and-page-follow-the-boards/specs/pupil-dossier/spec.md#requirement-the-pupil-list-shows-what-the-school-kind-acts-on-and-its-saved-views-count
+ * @spec openspec/specs/pupil-dossier/spec.md#requirement-the-pupil-list-shows-what-the-school-kind-acts-on-and-its-saved-views-count
  */
 final class PupilList {
 
@@ -145,8 +145,8 @@ final class PupilList {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/learner-list-and-page-follow-the-boards/tasks.md#T1
-	 * @spec openspec/changes/learner-list-and-page-follow-the-boards/tasks.md#T2
+	 * @spec openspec/changes/archive/2026-11-29-learner-list-and-page-follow-the-boards/tasks.md#T1
+	 * @spec openspec/changes/archive/2026-11-29-learner-list-and-page-follow-the-boards/tasks.md#T2
 	 */
 	public static function row(array $pupil, DateTimeImmutable $now): array {
 		$learnerId = (string)($pupil['learnerId'] ?? '');
@@ -192,7 +192,7 @@ final class PupilList {
 	 *
 	 * @return int|null
 	 *
-	 * @spec openspec/changes/learner-list-and-page-follow-the-boards/tasks.md#T2
+	 * @spec openspec/changes/archive/2026-11-29-learner-list-and-page-follow-the-boards/tasks.md#T2
 	 */
 	public static function presentPercent(mixed $schoolDays, int $absentDays): ?int {
 		if (is_int($schoolDays) === false || $schoolDays <= 0) {
@@ -293,7 +293,7 @@ final class PupilList {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/learner-list-and-page-follow-the-boards/specs/pupil-dossier/spec.md#scenario-groep-7-on-monday-morning
+	 * @spec openspec/specs/pupil-dossier/spec.md#scenario-groep-7-on-monday-morning
 	 */
 	public static function inView(array $row, string $view): bool {
 		return match ($view) {
@@ -312,7 +312,7 @@ final class PupilList {
 	 *
 	 * @return array<string, int>
 	 *
-	 * @spec openspec/changes/learner-list-and-page-follow-the-boards/specs/pupil-dossier/spec.md#scenario-groep-7-on-monday-morning
+	 * @spec openspec/specs/pupil-dossier/spec.md#scenario-groep-7-on-monday-morning
 	 */
 	public static function viewCounts(array $rows): array {
 		$counts = [];
@@ -331,7 +331,7 @@ final class PupilList {
 	 *
 	 * @return list<array<string, mixed>>
 	 *
-	 * @spec openspec/changes/learner-list-and-page-follow-the-boards/specs/pupil-dossier/spec.md#requirement-the-pupil-list-shows-what-the-school-kind-acts-on-and-its-saved-views-count
+	 * @spec openspec/specs/pupil-dossier/spec.md#requirement-the-pupil-list-shows-what-the-school-kind-acts-on-and-its-saved-views-count
 	 */
 	public static function ordered(array $rows, string $sort): array {
 		$signalFirst = ($sort === self::SORT_SIGNAL_FIRST);
@@ -405,7 +405,7 @@ final class PupilList {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/learner-list-and-page-follow-the-boards/tasks.md#T2
+	 * @spec openspec/changes/archive/2026-11-29-learner-list-and-page-follow-the-boards/tasks.md#T2
 	 */
 	private static function care(array $plans, array $requests): string {
 		foreach ($plans as $plan) {

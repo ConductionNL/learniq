@@ -7,7 +7,7 @@
  messaging by GET /api/pupils/{learnerId}/conversation, in the library's
  CnConversationThread; a participant replies from the page (POST to the same
  path). Staff who take part in no thread about the pupil see no messages.
- @spec openspec/changes/learner-list-and-page-follow-the-boards/specs/pupil-dossier/spec.md#requirement-the-conversation-with-the-guardians-is-on-the-pupils-page
+ @spec openspec/specs/pupil-dossier/spec.md#requirement-the-conversation-with-the-guardians-is-on-the-pupils-page
 -->
 <template>
 	<section class="pupil-guardian-conversation" data-testid="pupil-guardian-conversation">
@@ -62,7 +62,7 @@ export default {
 	computed: {
 		/**
 		 * @return {string} The pupil's user id, from the prop or the page's object.
-		 * @spec openspec/changes/learner-list-and-page-follow-the-boards/tasks.md#T5
+		 * @spec openspec/changes/archive/2026-11-29-learner-list-and-page-follow-the-boards/tasks.md#T5
 		 */
 		pupil() {
 			return this.learnerId || String(this.cnSectionContext?.value?.object?.ncUserId ?? '')
@@ -70,7 +70,7 @@ export default {
 
 		/**
 		 * @return {string} The conversation endpoint.
-		 * @spec openspec/changes/learner-list-and-page-follow-the-boards/tasks.md#T5
+		 * @spec openspec/changes/archive/2026-11-29-learner-list-and-page-follow-the-boards/tasks.md#T5
 		 */
 		path() {
 			return guardianConversationPath(this.pupil)
@@ -78,7 +78,7 @@ export default {
 
 		/**
 		 * @return {object} What the thread shows.
-		 * @spec openspec/changes/learner-list-and-page-follow-the-boards/specs/pupil-dossier/spec.md#requirement-the-conversation-with-the-guardians-is-on-the-pupils-page
+		 * @spec openspec/specs/pupil-dossier/spec.md#requirement-the-conversation-with-the-guardians-is-on-the-pupils-page
 		 */
 		view() {
 			return guardianConversationView(this.answer)
@@ -91,7 +91,7 @@ export default {
 			/**
 			 * Reload the conversation whenever the pupil, and so the endpoint, changes.
 			 *
-			 * @spec openspec/changes/learner-list-and-page-follow-the-boards/tasks.md#T5
+			 * @spec openspec/changes/archive/2026-11-29-learner-list-and-page-follow-the-boards/tasks.md#T5
 			 */
 			handler() {
 				this.load()
@@ -104,7 +104,7 @@ export default {
 		 * Read the conversation; a refusal or failure shows as not reachable.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/learner-list-and-page-follow-the-boards/tasks.md#T5
+		 * @spec openspec/changes/archive/2026-11-29-learner-list-and-page-follow-the-boards/tasks.md#T5
 		 */
 		async load() {
 			if (this.path === '') {
@@ -127,7 +127,7 @@ export default {
 		 *
 		 * @param {object|undefined} data The answer of the post.
 		 * @return {void}
-		 * @spec openspec/changes/learner-list-and-page-follow-the-boards/tasks.md#T5
+		 * @spec openspec/changes/archive/2026-11-29-learner-list-and-page-follow-the-boards/tasks.md#T5
 		 */
 		onSent(data) {
 			if (data && typeof data === 'object') {

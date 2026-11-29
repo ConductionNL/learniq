@@ -6,7 +6,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/learner-list-and-page-follow-the-boards/specs/pupil-dossier/spec.md#requirement-the-pupil-list-shows-what-the-school-kind-acts-on-and-its-saved-views-count
+ * @spec openspec/specs/pupil-dossier/spec.md#requirement-the-pupil-list-shows-what-the-school-kind-acts-on-and-its-saved-views-count
  */
 
 declare(strict_types=1);
@@ -105,7 +105,7 @@ class PupilListTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/learner-list-and-page-follow-the-boards/tasks.md#T1
+	 * @spec openspec/changes/archive/2026-11-29-learner-list-and-page-follow-the-boards/tasks.md#T1
 	 */
 	public function testARowCarriesUntilWhenThePupilIsAway(): void {
 		$pupil = ['learnerId' => 'lina', 'profile' => null, 'todayState' => TodayState::APPOINTMENT, 'summary' => null, 'records' => []];
@@ -160,7 +160,7 @@ class PupilListTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/learner-list-and-page-follow-the-boards/tasks.md#T2
+	 * @spec openspec/changes/archive/2026-11-29-learner-list-and-page-follow-the-boards/tasks.md#T2
 	 */
 	public function testCareSaysWhereTheSupportRequestLies(): void {
 		$care = static fn (array $requests, array $plans = []): string => self::rowOf(
@@ -284,7 +284,7 @@ class PupilListTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/learner-list-and-page-follow-the-boards/tasks.md#T2
+	 * @spec openspec/changes/archive/2026-11-29-learner-list-and-page-follow-the-boards/tasks.md#T2
 	 */
 	public function testPresentThisYearIsAShareOfTheSchoolDaysHeld(): void {
 		$this->assertSame(expected: 85, actual: PupilList::presentPercent(schoolDays: 40, absentDays: 6));

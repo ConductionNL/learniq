@@ -15,7 +15,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/learner-list-and-page-follow-the-boards/tasks.md#T4
+ * @spec openspec/changes/archive/2026-11-29-learner-list-and-page-follow-the-boards/tasks.md#T4
  */
 
 declare(strict_types=1);
@@ -28,7 +28,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * The support lesson a pupil follows is her first coming place.
  *
- * @spec openspec/changes/learner-list-and-page-follow-the-boards/tasks.md#T4
+ * @spec openspec/changes/archive/2026-11-29-learner-list-and-page-follow-the-boards/tasks.md#T4
  */
 class SupportLessonFollowedTest extends TestCase {
 
@@ -37,7 +37,7 @@ class SupportLessonFollowedTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/learner-list-and-page-follow-the-boards/tasks.md#T4
+	 * @spec openspec/changes/archive/2026-11-29-learner-list-and-page-follow-the-boards/tasks.md#T4
 	 */
 	public function testNoorsSupportLessonFromSixOctober(): void {
 		$signUps = [
@@ -62,7 +62,7 @@ class SupportLessonFollowedTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/learner-list-and-page-follow-the-boards/tasks.md#T4
+	 * @spec openspec/changes/archive/2026-11-29-learner-list-and-page-follow-the-boards/tasks.md#T4
 	 */
 	public function testNoSupportLessonWithoutAComingPlace(): void {
 		$followed = new SupportLessonFollowed();

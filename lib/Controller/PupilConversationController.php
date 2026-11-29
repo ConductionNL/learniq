@@ -21,7 +21,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/learner-list-and-page-follow-the-boards/specs/pupil-dossier/spec.md#requirement-the-conversation-with-the-guardians-is-on-the-pupils-page
+ * @spec openspec/specs/pupil-dossier/spec.md#requirement-the-conversation-with-the-guardians-is-on-the-pupils-page
  */
 
 declare(strict_types=1);
@@ -44,7 +44,7 @@ use Throwable;
 /**
  * The guardian conversation endpoints of the pupil's page.
  *
- * @spec openspec/changes/learner-list-and-page-follow-the-boards/specs/pupil-dossier/spec.md#requirement-the-conversation-with-the-guardians-is-on-the-pupils-page
+ * @spec openspec/specs/pupil-dossier/spec.md#requirement-the-conversation-with-the-guardians-is-on-the-pupils-page
  */
 class PupilConversationController extends Controller {
 
@@ -76,7 +76,7 @@ class PupilConversationController extends Controller {
 	 *
 	 * @return JSONResponse `{available, canReply, messages}`, or 401 / 403 / 503.
 	 *
-	 * @spec openspec/changes/learner-list-and-page-follow-the-boards/tasks.md#T5
+	 * @spec openspec/changes/archive/2026-11-29-learner-list-and-page-follow-the-boards/tasks.md#T5
 	 * @no-admin-idor-exempt the per-pupil guard is in the service: GuardianConversationService admits only a
 	 *  caller for whom RollCallAccess::cohortsFor() returns a group holding the pupil and answers 403 otherwise,
 	 *  and portaliq answers only threads the session user takes part in.
@@ -96,7 +96,7 @@ class PupilConversationController extends Controller {
 	 *
 	 * @return JSONResponse The conversation after it, or 400 / 401 / 403 / 404 / 503.
 	 *
-	 * @spec openspec/changes/learner-list-and-page-follow-the-boards/tasks.md#T5
+	 * @spec openspec/changes/archive/2026-11-29-learner-list-and-page-follow-the-boards/tasks.md#T5
 	 * @no-admin-idor-exempt the per-pupil guard is in the service (see show()); portaliq refuses a reply
 	 *  from a member of staff who takes no part in the thread.
 	 */

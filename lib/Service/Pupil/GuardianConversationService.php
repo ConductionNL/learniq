@@ -21,7 +21,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/learner-list-and-page-follow-the-boards/specs/pupil-dossier/spec.md#requirement-the-conversation-with-the-guardians-is-on-the-pupils-page
+ * @spec openspec/specs/pupil-dossier/spec.md#requirement-the-conversation-with-the-guardians-is-on-the-pupils-page
  * @spec openspec/changes/archive/2026-11-28-portal-message-contacts/tasks.md#T4
  */
 
@@ -38,7 +38,7 @@ use OCP\IUserManager;
 /**
  * Reads and answers the guardian conversation of one pupil.
  *
- * @spec openspec/changes/learner-list-and-page-follow-the-boards/specs/pupil-dossier/spec.md#requirement-the-conversation-with-the-guardians-is-on-the-pupils-page
+ * @spec openspec/specs/pupil-dossier/spec.md#requirement-the-conversation-with-the-guardians-is-on-the-pupils-page
  */
 class GuardianConversationService {
 
@@ -82,7 +82,7 @@ class GuardianConversationService {
 	 *
 	 * @throws RollCallException 403 when the caller may not open the pupil's page.
 	 *
-	 * @spec openspec/changes/learner-list-and-page-follow-the-boards/tasks.md#T5
+	 * @spec openspec/changes/archive/2026-11-29-learner-list-and-page-follow-the-boards/tasks.md#T5
 	 */
 	public function read(IUser $user, string $learnerId): array {
 		$conversation = $this->conversation(user: $user, learnerId: $learnerId);
@@ -108,7 +108,7 @@ class GuardianConversationService {
 	 *
 	 * @throws RollCallException 400 empty message, 403 caller may not open the page, 404 no conversation, 503 portaliq unavailable.
 	 *
-	 * @spec openspec/changes/learner-list-and-page-follow-the-boards/tasks.md#T5
+	 * @spec openspec/changes/archive/2026-11-29-learner-list-and-page-follow-the-boards/tasks.md#T5
 	 */
 	public function reply(IUser $user, string $learnerId, string $message): array {
 		$text = trim($message);
