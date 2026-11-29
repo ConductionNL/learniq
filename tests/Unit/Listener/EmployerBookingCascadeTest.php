@@ -111,12 +111,22 @@ class EmployerBookingCascadeTest extends TestCase {
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-booking-tells-the-employer-what-still-waits-for-her
 	 */
 	public function testACancelledBookingIsQueuedOnce(): void {
-		$this->cascade('course-booking')->handle(self::updated('course-booking', ['participantCount' => 1, 'lifecycle' => 'cancelled'], ['participantCount' => 1, 'lifecycle' => 'received']));
-		self::assertSame([['jobClass' => EmployerBookingRestampJob::class, 'entry' => ['bookingRef' => 'row-1']]], $this->deferred);
+		$cancelled = self::updated(
+			slug: 'course-booking',
+			new: ['participantCount' => 1, 'lifecycle' => 'cancelled'],
+			old: ['participantCount' => 1, 'lifecycle' => 'received']
+		);
+		$this->cascade(slug: 'course-booking')->handle($cancelled);
+		self::assertSame(expected: [['jobClass' => EmployerBookingRestampJob::class, 'entry' => ['bookingRef' => 'row-1']]], actual: $this->deferred);
 
 		// The projection's write that follows (upcoming false) leaves it cancelled.
-		$this->cascade('course-booking')->handle(self::updated('course-booking', ['participantCount' => 1, 'lifecycle' => 'cancelled', 'upcoming' => false], ['participantCount' => 1, 'lifecycle' => 'cancelled', 'upcoming' => true]));
-		self::assertSame([], $this->deferred);
+		$derived = self::updated(
+			slug: 'course-booking',
+			new: ['participantCount' => 1, 'lifecycle' => 'cancelled', 'upcoming' => false],
+			old: ['participantCount' => 1, 'lifecycle' => 'cancelled', 'upcoming' => true]
+		);
+		$this->cascade(slug: 'course-booking')->handle($derived);
+		self::assertSame(expected: [], actual: $this->deferred);
 	}//end testACancelledBookingIsQueuedOnce()
 
 	/**
