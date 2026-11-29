@@ -61,11 +61,11 @@ class PortalApplicationController extends Controller {
 	public const AUDIENCES = ['parent'];
 
 	/**
-	 * The fields the form may send, as the action whitelists them.
+	 * The fields the form may send, as the action whitelists them; read by PortalFormFields::body().
 	 *
 	 * @var array<int, string>
 	 */
-	private const FIELDS = [
+	public const FIELDS = [
 		'admissionsRoundId',
 		'applicantGivenName',
 		'applicantFamilyName',
@@ -124,9 +124,7 @@ class PortalApplicationController extends Controller {
 
 		try {
 			$outcome = $this->applications->submit(
-				subjectRef: $subjectRef,
-				trust: (string)($claims['trust'] ?? ''),
-				organisation: (string)($claims['organisation'] ?? ''),
+				claims: ['sub' => $subjectRef] + $claims,
 				body: $this->body()
 			);
 		} catch (Throwable $exception) {

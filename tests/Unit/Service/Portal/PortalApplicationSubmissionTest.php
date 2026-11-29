@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Tests for PortalApplicationSubmission.
+ * Tests for PortalApplicationSubmission, PortalApplicationRounds and PortalApplicationDraft.
  *
  * @category Test
  * @package  OCA\Learniq\Tests\Unit\Service\Portal
@@ -27,6 +27,8 @@ use DateTimeImmutable;
 use OCA\Learniq\Lifecycle\ApplicationRoundOpenGuard;
 use OCA\Learniq\Portal\PortalTenant;
 use OCA\Learniq\Portal\PortalTenants;
+use OCA\Learniq\Service\Portal\PortalApplicationDraft;
+use OCA\Learniq\Service\Portal\PortalApplicationRounds;
 use OCA\Learniq\Service\Portal\PortalApplicationSubmission;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Lifecycle\TransitionEngine;
@@ -58,11 +60,6 @@ class PortalApplicationSubmissionTest extends TestCase {
 	private TransitionEngine $transitions;
 
 	/**
-	 * @var PortalTenants&MockObject
-	 */
-	private PortalTenants $tenants;
-
-	/**
 	 * The rows saveObject() was given.
 	 *
 	 * @var array<int, array<string, mixed>>
@@ -85,10 +82,6 @@ class PortalApplicationSubmissionTest extends TestCase {
 		parent::setUp();
 		$this->objects = $this->createMock(originalClassName: ObjectService::class);
 		$this->transitions = $this->createMock(originalClassName: TransitionEngine::class);
-		$this->tenants = $this->createMock(originalClassName: PortalTenants::class);
-		$this->tenants->method('bySlug')->willReturnCallback(
-			static fn (string $slug): ?PortalTenant => ($slug === 'vaartveld') ? new PortalTenant(slug: 'vaartveld', uuid: self::ORG) : null
-		);
 		$this->objects->method('runForOrganisation')->willReturnCallback(
 			function (string $organisationUuid, callable $operation): mixed {
 				$this->actedFor[] = $organisationUuid;
@@ -106,24 +99,50 @@ class PortalApplicationSubmissionTest extends TestCase {
 	}//end setUp()
 
 	/**
-	 * The service under test.
+	 * The organisation of a portal slug: only "vaartveld" is known.
+	 *
+	 * @param string $slug The slug.
+	 *
+	 * @return PortalTenant|null
+	 */
+	public static function tenantOf(string $slug): ?PortalTenant {
+		if ($slug !== 'vaartveld') {
+			return null;
+		}
+
+		return new PortalTenant(slug: 'vaartveld', uuid: self::ORG);
+	}//end tenantOf()
+
+	/**
+	 * The service under test, over the real round lookup and draft store.
 	 *
 	 * @return PortalApplicationSubmission
 	 */
 	private function service(): PortalApplicationSubmission {
+		$tenants = $this->createMock(originalClassName: PortalTenants::class);
+		$tenants->method('bySlug')->willReturnCallback(callback: [self::class, 'tenantOf']);
 		$l10n = $this->createMock(originalClassName: IL10N::class);
-		$l10n->method('t')->willReturnArgument(0);
+		$l10n->method('t')->willReturnArgument(argumentIndex: 0);
 		$factory = $this->createMock(originalClassName: IFactory::class);
 		$factory->method('get')->willReturn($l10n);
 
 		return new PortalApplicationSubmission(
-			objectService: $this->objects,
-			transitionEngine: $this->transitions,
-			tenants: $this->tenants,
-			logger: new NullLogger(),
+			rounds: new PortalApplicationRounds(objectService: $this->objects, tenants: $tenants),
+			drafts: new PortalApplicationDraft(objectService: $this->objects, transitionEngine: $this->transitions, logger: new NullLogger()),
 			l10nFactory: $factory,
 		);
 	}//end service()
+
+	/**
+	 * The verified assertion of a guardian on the Vaartveld portal.
+	 *
+	 * @param string $organisation The portal's organisation slug.
+	 *
+	 * @return array<string, string>
+	 */
+	private static function claims(string $organisation='vaartveld'): array {
+		return ['sub' => 'portal-subject-42', 'trust' => 'substantial', 'organisation' => $organisation];
+	}//end claims()
 
 	/**
 	 * A round row as OpenRegister answers it.
@@ -171,6 +190,19 @@ class PortalApplicationSubmissionTest extends TestCase {
 	}//end openRoundsAre()
 
 	/**
+	 * Let find() answer this round.
+	 *
+	 * @param array<string, mixed> $round The round.
+	 *
+	 * @return void
+	 */
+	private function namedRoundIs(array $round): void {
+		$entity = $this->createMock(originalClassName: ObjectEntity::class);
+		$entity->method('jsonSerialize')->willReturn($round);
+		$this->objects->method('find')->willReturn($entity);
+	}//end namedRoundIs()
+
+	/**
 	 * Scenario "An applicant applies before the deadline": the application is
 	 * stored for the round and submitted through the guarded transition.
 	 *
@@ -183,26 +215,30 @@ class PortalApplicationSubmissionTest extends TestCase {
 		$this->objects->expects(self::never())->method('deleteObject');
 
 		$outcome = $this->service()->submit(
-			subjectRef: 'portal-subject-42',
-			trust: 'substantial',
-			organisation: 'vaartveld',
-			body: self::form() + ['applicantSubjectRef' => 'someone-else'],
+			claims: self::claims(),
+			body: (self::form() + ['applicantSubjectRef' => 'someone-else']),
 			now: new DateTimeImmutable('2026-11-29T10:00:00+00:00')
 		);
 
-		self::assertSame(201, $outcome->status);
-		self::assertSame(['applicationId' => 'application-uuid-1', 'state' => 'submitted'], $outcome->body);
-		self::assertSame([self::ORG], $this->actedFor);
-		$row = $this->saved[0];
-		self::assertSame(self::ROUND, $row['admissionsRoundId']);
-		self::assertSame('programme-uuid-vig', $row['programmeId']);
-		self::assertSame('Noor', $row['applicantGivenName']);
-		self::assertSame('2014-03-14', $row['applicantBirthDate']);
-		self::assertSame('De Wilgenboom', $row['priorSchool']);
-		self::assertSame('portal-subject-42', $row['applicantSubjectRef']);
-		self::assertSame('substantial', $row['submittedAuthLevel']);
-		self::assertSame('draft', $row['lifecycle']);
-		self::assertSame('2026-11-29T10:00:00+00:00', $row['submittedAt']);
+		self::assertSame(expected: 201, actual: $outcome->status);
+		self::assertSame(expected: ['applicationId' => 'application-uuid-1', 'state' => 'submitted'], actual: $outcome->body);
+		self::assertSame(expected: [self::ORG], actual: $this->actedFor);
+		self::assertSame(
+			expected: [
+				'applicantGivenName' => 'Noor',
+				'applicantFamilyName' => 'Bakker',
+				'priorSchool' => 'De Wilgenboom',
+				'applicantBirthDate' => '2014-03-14',
+				'admissionsRoundId' => self::ROUND,
+				'programmeId' => 'programme-uuid-vig',
+				'applicantSubjectRef' => 'portal-subject-42',
+				'submittedAuthLevel' => 'substantial',
+				'submittedAt' => '2026-11-29T10:00:00+00:00',
+				'lifecycle' => 'draft',
+				'tenant_id' => 'tenant-1',
+			],
+			actual: $this->saved[0]
+		);
 	}//end testAnApplicantAppliesToTheOpenRound()
 
 	/**
@@ -211,21 +247,14 @@ class PortalApplicationSubmissionTest extends TestCase {
 	 * @return void
 	 */
 	public function testAClosedRoundIsRefusedWithItsMessage(): void {
-		$closed = $this->createMock(originalClassName: ObjectEntity::class);
-		$closed->method('jsonSerialize')->willReturn(self::round(lifecycle: 'closed'));
-		$this->objects->method('find')->willReturn($closed);
+		$this->namedRoundIs(round: self::round(lifecycle: 'closed'));
 		$this->objects->expects(self::never())->method('saveObject');
 
-		$outcome = $this->service()->submit(
-			subjectRef: 'portal-subject-42',
-			trust: 'low',
-			organisation: 'vaartveld',
-			body: self::form() + ['admissionsRoundId' => self::ROUND]
-		);
+		$outcome = $this->service()->submit(claims: self::claims(), body: (self::form() + ['admissionsRoundId' => self::ROUND]));
 
-		self::assertSame(409, $outcome->status);
-		self::assertSame('closed', $outcome->body['error']);
-		self::assertSame(ApplicationRoundOpenGuard::DENIAL, $outcome->body['message']);
+		self::assertSame(expected: 409, actual: $outcome->status);
+		self::assertSame(expected: 'closed', actual: $outcome->body['error']);
+		self::assertSame(expected: ApplicationRoundOpenGuard::DENIAL, actual: $outcome->body['message']);
 	}//end testAClosedRoundIsRefusedWithItsMessage()
 
 	/**
@@ -241,11 +270,25 @@ class PortalApplicationSubmissionTest extends TestCase {
 		);
 		$this->objects->expects(self::once())->method('deleteObject');
 
-		$outcome = $this->service()->submit(subjectRef: 'portal-subject-42', trust: 'low', organisation: 'vaartveld', body: self::form());
+		$outcome = $this->service()->submit(claims: self::claims(), body: self::form());
 
-		self::assertSame(409, $outcome->status);
-		self::assertSame('closed', $outcome->body['error']);
+		self::assertSame(expected: [409, 'closed'], actual: [$outcome->status, $outcome->body['error']]);
 	}//end testAGuardRefusalRemovesTheDraft()
+
+	/**
+	 * Any other refusal of the submit also removes the draft, with a general message.
+	 *
+	 * @return void
+	 */
+	public function testAnotherSubmitFailureRemovesTheDraftToo(): void {
+		$this->openRoundsAre(rounds: [self::round(lifecycle: 'open')]);
+		$this->transitions->method('transitionAsSystem')->willThrowException(new RuntimeException('Permission denied'));
+		$this->objects->expects(self::once())->method('deleteObject');
+
+		$outcome = $this->service()->submit(claims: self::claims(), body: self::form());
+
+		self::assertSame(expected: [409, 'not-submitted'], actual: [$outcome->status, $outcome->body['error']]);
+	}//end testAnotherSubmitFailureRemovesTheDraftToo()
 
 	/**
 	 * Another school's open round is not offered, and a named one reads as not found.
@@ -254,21 +297,14 @@ class PortalApplicationSubmissionTest extends TestCase {
 	 */
 	public function testAnotherSchoolsRoundIsNotAppliedTo(): void {
 		$this->openRoundsAre(rounds: [self::round(lifecycle: 'open', organisation: 'org-uuid-other')]);
-		$foreign = $this->createMock(originalClassName: ObjectEntity::class);
-		$foreign->method('jsonSerialize')->willReturn(self::round(lifecycle: 'open', organisation: 'org-uuid-other'));
-		$this->objects->method('find')->willReturn($foreign);
+		$this->namedRoundIs(round: self::round(lifecycle: 'open', organisation: 'org-uuid-other'));
 		$this->objects->expects(self::never())->method('saveObject');
 
-		$none = $this->service()->submit(subjectRef: 'portal-subject-42', trust: 'low', organisation: 'vaartveld', body: self::form());
-		$named = $this->service()->submit(
-			subjectRef: 'portal-subject-42',
-			trust: 'low',
-			organisation: 'vaartveld',
-			body: self::form() + ['admissionsRoundId' => self::ROUND]
-		);
+		$none = $this->service()->submit(claims: self::claims(), body: self::form());
+		$named = $this->service()->submit(claims: self::claims(), body: (self::form() + ['admissionsRoundId' => self::ROUND]));
 
-		self::assertSame([409, 'no-round'], [$none->status, $none->body['error']]);
-		self::assertSame([404, 'not-found'], [$named->status, $named->body['error']]);
+		self::assertSame(expected: [409, 'no-round'], actual: [$none->status, $none->body['error']]);
+		self::assertSame(expected: [404, 'not-found'], actual: [$named->status, $named->body['error']]);
 	}//end testAnotherSchoolsRoundIsNotAppliedTo()
 
 	/**
@@ -280,13 +316,13 @@ class PortalApplicationSubmissionTest extends TestCase {
 		$this->openRoundsAre(rounds: [self::round(lifecycle: 'open'), self::round(lifecycle: 'open', uuid: 'round-uuid-2')]);
 		$this->objects->expects(self::never())->method('saveObject');
 
-		$outcome = $this->service()->submit(subjectRef: 'portal-subject-42', trust: 'low', organisation: 'vaartveld', body: self::form());
+		$outcome = $this->service()->submit(claims: self::claims(), body: self::form());
 
-		self::assertSame([422, 'choose-round'], [$outcome->status, $outcome->body['error']]);
+		self::assertSame(expected: [422, 'choose-round'], actual: [$outcome->status, $outcome->body['error']]);
 	}//end testTwoOpenRoundsAskForAChoice()
 
 	/**
-	 * Missing names, a date in the future or no date at all are refused field by field.
+	 * Missing names, an impossible date or a date in the future are refused field by field.
 	 *
 	 * @return void
 	 */
@@ -294,21 +330,14 @@ class PortalApplicationSubmissionTest extends TestCase {
 		$this->objects->expects(self::never())->method('saveObject');
 
 		$outcome = $this->service()->submit(
-			subjectRef: 'portal-subject-42',
-			trust: 'low',
-			organisation: 'vaartveld',
+			claims: self::claims(),
 			body: ['applicantGivenName' => 'Noor', 'applicantFamilyName' => '  ', 'applicantBirthDate' => '31-02-2014']
 		);
-		$future = $this->service()->submit(
-			subjectRef: 'portal-subject-42',
-			trust: 'low',
-			organisation: 'vaartveld',
-			body: ['applicantBirthDate' => '2099-01-01'] + self::form()
-		);
+		$future = $this->service()->submit(claims: self::claims(), body: (['applicantBirthDate' => '2099-01-01'] + self::form()));
 
-		self::assertSame(422, $outcome->status);
-		self::assertSame(['applicantFamilyName', 'applicantBirthDate'], $outcome->body['fields']);
-		self::assertSame(['applicantBirthDate'], $future->body['fields']);
+		self::assertSame(expected: 422, actual: $outcome->status);
+		self::assertSame(expected: ['applicantFamilyName', 'applicantBirthDate'], actual: $outcome->body['fields']);
+		self::assertSame(expected: ['applicantBirthDate'], actual: $future->body['fields']);
 	}//end testMissingOrMalformedFieldsAreNamed()
 
 	/**
@@ -322,10 +351,10 @@ class PortalApplicationSubmissionTest extends TestCase {
 		$this->openRoundsAre(rounds: [$round]);
 		$this->objects->expects(self::never())->method('saveObject');
 
-		$unknown = $this->service()->submit(subjectRef: 'portal-subject-42', trust: 'low', organisation: 'elsewhere', body: self::form());
-		$bare = $this->service()->submit(subjectRef: 'portal-subject-42', trust: 'low', organisation: 'vaartveld', body: self::form());
+		$unknown = $this->service()->submit(claims: self::claims(organisation: 'elsewhere'), body: self::form());
+		$bare = $this->service()->submit(claims: self::claims(), body: self::form());
 
-		self::assertSame(404, $unknown->status);
-		self::assertSame([409, 'no-programme'], [$bare->status, $bare->body['error']]);
+		self::assertSame(expected: 404, actual: $unknown->status);
+		self::assertSame(expected: [409, 'no-programme'], actual: [$bare->status, $bare->body['error']]);
 	}//end testAnUnknownPortalOrARoundWithoutProgrammeStoresNothing()
 }//end class

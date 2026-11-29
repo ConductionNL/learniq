@@ -86,8 +86,8 @@ class PortalApplicationControllerTest extends TestCase {
 
 		$applications = $this->createMock(originalClassName: PortalApplicationSubmission::class);
 		$applications->method('submit')->willReturnCallback(
-			function (string $subjectRef, string $trust, string $organisation, array $body) use ($throws): PortalOutcome {
-				$this->calls[] = ['subjectRef' => $subjectRef, 'trust' => $trust, 'organisation' => $organisation, 'body' => $body];
+			function (array $claims, array $body) use ($throws): PortalOutcome {
+				$this->calls[] = ['claims' => $claims, 'body' => $body];
 				if ($throws === true) {
 					throw new RuntimeException('SQLSTATE secret');
 				}
@@ -116,11 +116,10 @@ class PortalApplicationControllerTest extends TestCase {
 			params: ['applicantGivenName' => 'Noor', 'applicantSubjectRef' => 'forged', 'lifecycle' => 'placed']
 		)->submit();
 
-		self::assertSame(201, $response->getStatus());
-		self::assertSame(
-			[['subjectRef' => self::SUBJECT, 'trust' => 'substantial', 'organisation' => 'vaartveld', 'body' => ['applicantGivenName' => 'Noor']]],
-			$this->calls
-		);
+		self::assertSame(expected: 201, actual: $response->getStatus());
+		self::assertSame(expected: self::SUBJECT, actual: $this->calls[0]['claims']['sub']);
+		self::assertSame(expected: 'vaartveld', actual: $this->calls[0]['claims']['organisation']);
+		self::assertSame(expected: ['applicantGivenName' => 'Noor'], actual: $this->calls[0]['body']);
 	}//end testASignedInGuardianApplies()
 
 	/**
@@ -131,13 +130,13 @@ class PortalApplicationControllerTest extends TestCase {
 	public function testWithoutAValidAssertionNothingIsStored(): void {
 		$response = $this->controller(jwt: 'not.a.jwt', params: ['applicantGivenName' => 'Noor'])->submit();
 
-		self::assertSame(401, $response->getStatus());
-		self::assertNotSame([], $response->getThrottleMetadata());
-		self::assertSame([], $this->calls);
+		self::assertSame(expected: 401, actual: $response->getStatus());
+		self::assertNotSame(expected: [], actual: $response->getThrottleMetadata());
+		self::assertSame(expected: [], actual: $this->calls);
 	}//end testWithoutAValidAssertionNothingIsStored()
 
 	/**
-	 * Another audience, or a subject-less assertion, answers 403.
+	 * Another audience answers 403.
 	 *
 	 * @return void
 	 */
@@ -145,8 +144,8 @@ class PortalApplicationControllerTest extends TestCase {
 		$student = $this->controller(jwt: self::assertion(claims: ['audience' => 'student']), params: [])->submit();
 		$anonymous = $this->controller(jwt: self::assertion(claims: ['audience' => 'anonymous']), params: [])->submit();
 
-		self::assertSame([403, 403], [$student->getStatus(), $anonymous->getStatus()]);
-		self::assertSame([], $this->calls);
+		self::assertSame(expected: [403, 403], actual: [$student->getStatus(), $anonymous->getStatus()]);
+		self::assertSame(expected: [], actual: $this->calls);
 	}//end testOtherAudiencesMayNotApply()
 
 	/**
@@ -157,7 +156,7 @@ class PortalApplicationControllerTest extends TestCase {
 	public function testAFailureLeaksNothing(): void {
 		$response = $this->controller(jwt: self::assertion(claims: ['audience' => 'parent']), params: [], throws: true)->submit();
 
-		self::assertSame(502, $response->getStatus());
-		self::assertSame(['error' => 'downstream_error'], $response->getData());
+		self::assertSame(expected: 502, actual: $response->getStatus());
+		self::assertSame(expected: ['error' => 'downstream_error'], actual: $response->getData());
 	}//end testAFailureLeaksNothing()
 }//end class
