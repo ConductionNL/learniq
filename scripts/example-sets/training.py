@@ -62,7 +62,7 @@ from dataclasses import dataclass
 from xml.sax.saxutils import escape
 from zoneinfo import ZoneInfo
 
-from example_set import Builder, Script, SetIdentity, main, stamp_group_labels
+from example_set import Builder, Script, SetIdentity, file_of, main, stamp_group_labels
 
 AMS = ZoneInfo("Europe/Amsterdam")
 SET = "training"
@@ -984,6 +984,27 @@ def stamp_certificate_copies(b: Builder) -> None:
             d = first_day[e["cohortId"]]
             renewal = f"Herhaling op {d.day} {MAAND[d.month - 1]}"
         c["renewalLine"] = renewal
+
+
+def certificate_files(b: Builder) -> list[dict]:
+    """The PDF of every issued certificate of the story company (school-documents-on-the-portal T6), so Linda's
+    "Alle geldige certificaten downloaden" bundles them. The file is named as the ZIP names it (holder - course),
+    and its id is written onto the certificate's pdfDocumentRef once the load keeps it; the certificate reads
+    rendered from the start. Runs after stamp_certificate_copies; draws no random number."""
+    company = next(o["uuid"] for o in b.buckets["client-organisation"] if o["name"] == STORY_COMPANY)
+    files = []
+    for c in b.buckets["credential"]:
+        if c.get("organisationRef") != company or c.get("kind") != "certificate" or c.get("lifecycle") != "issued":
+            continue
+        c["pdfRenderStatus"] = "rendered"
+        issued = dt.datetime.fromisoformat(c["issuedAt"]).astimezone(AMS)
+        entry = file_of(c, f"{c['learnerName']} - {c['courseName']}.pdf", f"{c['courseName']}: {c['learnerName']}", [
+            f"Uitgegeven door {c['issuedBy']} op {issued.day} {MAAND[issued.month - 1]} {issued.year}",
+            c.get("validUntilLabel") or "Zonder einddatum", "", f"Controleer dit certificaat op {c['verificationUrl']}",
+        ])
+        entry["fileIdField"] = "pdfDocumentRef"
+        files.append(entry)
+    return files
 
 
 def add_story(b: Builder, school: dict, location: dict) -> None:
@@ -2154,6 +2175,7 @@ class TrainingYear:
         add_story(self.b, self.school, self.location)
         stamp_employer_copies(self.b)
         stamp_certificate_copies(self.b)
+        files = certificate_files(self.b)
 
         shipped = {r["slug"] for r in self.b.buckets["regulation"]}
         for rows in self.b.buckets.values():
@@ -2207,6 +2229,8 @@ class TrainingYear:
             },
             "paths": {},
             "components": {},
+            # The PDFs the load attaches to these rows (ExampleSetFiles); the import never reads this key.
+            "x-example-files": files,
         }
 
 

@@ -23,6 +23,7 @@ namespace OCA\Learniq\Tests\Unit\Service;
 
 use OCA\Learniq\Service\ExampleSetFiles;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Service\File\FileUpload;
 use OCA\OpenRegister\Service\FileService;
 use OCA\OpenRegister\Service\ObjectService;
@@ -102,11 +103,41 @@ final class ExampleSetFilesTest extends TestCase {
 	 *
 	 * @return File
 	 */
-	private function node(string $name): File {
+	private function node(string $name, int $id = 0): File {
 		$file = $this->createMock(originalClassName: File::class);
 		$file->method('getName')->willReturn($name);
+		$file->method('getId')->willReturn($id);
 		return $file;
 	}//end node()
+
+	/**
+	 * Tom's F-gassen certificate as declared, with the field that reads its PDF.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function certificate(): array {
+		return [
+			'uuid' => 'ee060021-0000-4000-8000-000000000001',
+			'schema' => 'credential',
+			'fileName' => 'Tom Verbeek - F-gassen categorie 1.pdf',
+			'title' => 'F-gassen categorie 1: Tom Verbeek',
+			'lines' => ['Geldig tot 30 november 2026'],
+			'fileIdField' => 'pdfDocumentRef',
+		];
+	}//end certificate()
+
+	/**
+	 * A loaded certificate row with these fields.
+	 *
+	 * @param array<string, mixed> $fields The row's data.
+	 *
+	 * @return ObjectEntity
+	 */
+	private function certificateRow(array $fields): ObjectEntity {
+		$row = new ObjectEntity();
+		$row->setObject(array_merge(['id' => 'ee060021-0000-4000-8000-000000000001', 'lifecycle' => 'issued', 'pdfRenderStatus' => 'rendered'], $fields));
+		return $row;
+	}//end certificateRow()
 
 	/**
 	 * A row without the file gets the PDF under the declared name, tagged as example data.
@@ -193,4 +224,84 @@ final class ExampleSetFilesTest extends TestCase {
 			actual: $this->files()->attach(declarations: [$this->report(), $guide])
 		);
 	}//end testAFailedFileIsLoggedAndTheRestGoOn()
+	/**
+	 * A declaration with a `fileIdField` writes the kept file's id onto the
+	 * row after the file, so the certificate reads its PDF by that id.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/school-documents-on-the-portal/tasks.md#task-T6
+	 */
+	public function testTheKeptFilesIdIsWrittenOntoTheRow(): void {
+		$this->objects->method('find')->willReturn($this->certificateRow(fields: []));
+		$this->fileService->method('getFiles')->willReturn([]);
+		$this->fileService->expects(self::once())->method('saveFile')->willReturn($this->node(name: 'Tom Verbeek - F-gassen categorie 1.pdf', id: 4711));
+		$this->objects->expects(self::once())->method('saveObject')->with(
+			self::callback(callback: static function (array $object): bool {
+				return $object['pdfDocumentRef'] === '4711'
+					&& $object['lifecycle'] === 'issued'
+					&& array_key_exists('id', $object) === false;
+			}),
+			self::callback(callback: static function (ObjectSaveOptions $options): bool {
+				return $options->uuid === 'ee060021-0000-4000-8000-000000000001'
+					&& $options->target->register === 'learniq'
+					&& $options->target->schema === 'credential';
+			}),
+			false,
+			false
+		);
+
+		self::assertSame(
+			expected: ['added' => 1, 'kept' => 0, 'missing' => 0, 'failed' => 0],
+			actual: $this->files()->attach(declarations: [$this->certificate()])
+		);
+	}//end testTheKeptFilesIdIsWrittenOntoTheRow()
+
+	/**
+	 * A second load writes nothing when the row already reads its file's id,
+	 * and writes the id again when the row lost it.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/school-documents-on-the-portal/tasks.md#task-T6
+	 */
+	public function testASecondLoadWritesTheIdOnlyWhenTheRowLostIt(): void {
+		$this->objects->method('find')->willReturnOnConsecutiveCalls(
+			$this->certificateRow(fields: ['pdfDocumentRef' => '4711']),
+			$this->certificateRow(fields: ['pdfDocumentRef' => null])
+		);
+		$this->fileService->method('getFiles')->willReturn([$this->node(name: 'Tom Verbeek - F-gassen categorie 1.pdf', id: 4711)]);
+		$this->fileService->expects(self::never())->method('saveFile');
+		$this->objects->expects(self::once())->method('saveObject')->with(
+			self::callback(callback: static fn (array $object): bool => $object['pdfDocumentRef'] === '4711')
+		);
+
+		self::assertSame(
+			expected: ['added' => 0, 'kept' => 2, 'missing' => 0, 'failed' => 0],
+			actual: $this->files()->attach(declarations: [$this->certificate(), $this->certificate()])
+		);
+	}//end testASecondLoadWritesTheIdOnlyWhenTheRowLostIt()
+
+	/**
+	 * A declaration without a `fileIdField` never writes onto the row, and a
+	 * write that fails counts the file as failed.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/school-documents-on-the-portal/tasks.md#task-T6
+	 */
+	public function testNoFieldWritesNothingAndAFailedWriteCounts(): void {
+		$this->objects->method('find')->willReturn($this->certificateRow(fields: []));
+		$this->fileService->method('getFiles')->willReturn([$this->node(name: 'Tom Verbeek - F-gassen categorie 1.pdf', id: 4711)]);
+		$this->objects->expects(self::once())->method('saveObject')->willThrowException(new RuntimeException('refused'));
+		$this->logger->expects(self::once())->method('warning');
+
+		$plain = $this->certificate();
+		unset($plain['fileIdField']);
+
+		self::assertSame(
+			expected: ['added' => 0, 'kept' => 1, 'missing' => 0, 'failed' => 1],
+			actual: $this->files()->attach(declarations: [$plain, $this->certificate()])
+		);
+	}//end testNoFieldWritesNothingAndAFailedWriteCounts()
 }//end class
