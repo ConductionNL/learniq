@@ -6,6 +6,9 @@
 use OCP\Util;
 
 Util::addTranslations(OCA\Learniq\AppInfo\Application::APP_ID);
+// CnDisplayScreen's styles are in the linked library stylesheet (webpack
+// LibraryStylesheetCopy), not in the bundle.
+Util::addStyle(OCA\Learniq\AppInfo\Application::APP_ID, 'nextcloud-vue');
 Util::addScript(OCA\Learniq\AppInfo\Application::APP_ID, 'learniq-display');
 ?>
 <div id="learniq-display"></div>
