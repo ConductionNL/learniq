@@ -80,6 +80,10 @@
             "description": "cmi5 launch start and fetch-URL token redemption."
         },
         {
+            "name": "lesson-package",
+            "description": "Files of a SCORM lesson's unpacked package, for the lesson player."
+        },
+        {
             "name": "compliance-rollup",
             "description": "Per-department compliance roll-up and audience-scoped regulation assignment."
         },
@@ -4118,6 +4122,60 @@
                     },
                     "401": {
                         "$ref": "#/components/responses/Problem401"
+                    }
+                }
+            }
+        },
+        "/lessons/{lessonId}/package/{path}": {
+            "get": {
+                "operationId": "lesson-package-file",
+                "summary": "One file of a SCORM lesson's unpacked package",
+                "description": "One file of a SCORM lesson's unpacked package, for the lesson player's iframe; relative links inside the package resolve against the same route. Read under the caller's own read of the lesson; a path leaving the package folder answers 404. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "lesson-package"
+                ],
+                "parameters": [
+                    {
+                        "name": "lessonId",
+                        "in": "path",
+                        "required": true,
+                        "description": "The lesson UUID.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "path",
+                        "in": "path",
+                        "required": true,
+                        "description": "The file path inside the package folder, e.g. index.html or img/logo.png.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The file, with its own content type.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/octet-stream": {
+                                "schema": {
+                                    "type": "string",
+                                    "format": "binary"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem404"
                     }
                 }
             }

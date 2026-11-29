@@ -40,6 +40,8 @@ test.describe('Room use', () => {
 		)
 		const cohortId = await createObject(page, 'cohort', {
 			name: `RU ${suffix}`,
+			period: 'Q1',
+			academicYear: '2030-2031',
 			learnerIds: [],
 		})
 

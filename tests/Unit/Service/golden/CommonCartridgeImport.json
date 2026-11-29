@@ -5,7 +5,7 @@
                 "object": {
                     "code": "IMPORT-(random)",
                     "name": "Node F1",
-                    "level": "other",
+                    "level": "corporate",
                     "language": "en",
                     "parentCourseId": null,
                     "lifecycle": "draft",
@@ -20,7 +20,7 @@
                 "object": {
                     "code": "IMPORT-(random)",
                     "name": "Node F2",
-                    "level": "other",
+                    "level": "corporate",
                     "language": "en",
                     "parentCourseId": "saved-1",
                     "lifecycle": "draft",
@@ -257,7 +257,7 @@
                 "object": {
                     "code": "IMPORT-(random)",
                     "name": "Imported course",
-                    "level": "other",
+                    "level": "corporate",
                     "language": "en",
                     "parentCourseId": null,
                     "lifecycle": "draft",
@@ -337,7 +337,7 @@
                 "object": {
                     "code": "IMPORT-(random)",
                     "name": "Node I1",
-                    "level": "other",
+                    "level": "corporate",
                     "language": "en",
                     "parentCourseId": null,
                     "lifecycle": "draft",
@@ -463,7 +463,7 @@
                 "object": {
                     "code": "IMPORT-(random)",
                     "name": "Node F1",
-                    "level": "other",
+                    "level": "corporate",
                     "language": "en",
                     "parentCourseId": null,
                     "lifecycle": "draft",

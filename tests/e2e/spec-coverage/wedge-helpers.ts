@@ -72,18 +72,23 @@ export async function openAndExpectSchemaLoads(
 ): Promise<unknown> {
 	const url = `/index.php/apps/learniq${route}`
 	const prefix = '/apps/openregister/api/objects/learniq/'
+	// nextcloud-vue reads through OpenRegister's versioned path
+	// (/api/v1/objects/...) and names the schema by its title (Credential);
+	// older builds use /api/objects/... and the slug. Both count.
+	const prefixes = [prefix, '/apps/openregister/api/v1/objects/learniq/']
 	const normalise = (value: string) =>
 		value.toLowerCase().replace(/[^a-z0-9]/g, '')
 	const wanted = normalise(schema)
 
-	const matches = (candidate: string): boolean => {
-		const at = candidate.indexOf(prefix)
-		if (at === -1) {
-			return false
-		}
-		const segment = candidate.slice(at + prefix.length).split(/[?/#]/)[0]
-		return normalise(segment) === wanted
-	}
+	const matches = (candidate: string): boolean =>
+		prefixes.some((each) => {
+			const at = candidate.indexOf(each)
+			if (at === -1) {
+				return false
+			}
+			const segment = candidate.slice(at + each.length).split(/[?/#]/)[0]
+			return normalise(segment) === wanted
+		})
 
 	// Collect, then assert. This used to race `waitForResponse` against a fixed
 	// window, which made the result a function of machine load rather than of

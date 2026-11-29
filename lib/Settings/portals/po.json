@@ -8,6 +8,7 @@
     "theme": "wilgenboom",
     "themeFallback": "example-basisschool",
     "headerVariant": "double",
+    "breadcrumb": "page",
     "locales": [
       "nl",
       "en"
@@ -667,14 +668,32 @@
             "gridWidth": 8,
             "gridHeight": 8,
             "props": {
+              "sectionHref": "/zoeken",
+              "sectionLabel": "Nieuws en documenten",
+              "kindLabel": "Nieuws",
               "backLabel": "Terug naar het nieuws"
+            }
+          },
+          {
+            "id": "wb-nieuws-03-nlsignin",
+            "widgetKey": "nlSignIn",
+            "gridX": 8,
+            "gridY": 0,
+            "gridWidth": 4,
+            "gridHeight": 3,
+            "props": {
+              "heading": "Nieuws uit de groep van uw kind",
+              "display": "card",
+              "intro": "De leerkracht schrijft ook nieuws voor alleen de eigen groep. Dat leest u na het inloggen.",
+              "buttonLabel": "Inloggen bij Mijn Wilgenboom",
+              "tone": "light"
             }
           },
           {
             "id": "wb-nieuws-02-nlnewslist",
             "widgetKey": "nlNewsList",
             "gridX": 8,
-            "gridY": 0,
+            "gridY": 3,
             "gridWidth": 4,
             "gridHeight": 8,
             "props": {
@@ -685,21 +704,6 @@
               "moreLabel": "Al het nieuws",
               "moreHref": "/zoeken",
               "articleRoute": "/nieuws"
-            }
-          },
-          {
-            "id": "wb-nieuws-03-nlsignin",
-            "widgetKey": "nlSignIn",
-            "gridX": 0,
-            "gridY": 8,
-            "gridWidth": 12,
-            "gridHeight": 3,
-            "props": {
-              "heading": "Nieuws uit de groep van uw kind",
-              "display": "card",
-              "intro": "De leerkracht schrijft ook nieuws voor alleen de eigen groep. Dat leest u na het inloggen.",
-              "buttonLabel": "Inloggen bij Mijn Wilgenboom",
-              "tone": "plain"
             }
           }
         ]
@@ -749,7 +753,13 @@
               "newsRoute": "/nieuws",
               "sort": "dateDesc",
               "searchLabel": "Zoek in het nieuws en de documenten",
-              "placeholder": "Bijvoorbeeld studiedag"
+              "placeholder": "Bijvoorbeeld studiedag",
+              "kindFacet": "Soort",
+              "audienceFacet": "Voor wie",
+              "labelHidden": true,
+              "facetDisplay": {
+                "Voor wie": "radio"
+              }
             }
           }
         ]

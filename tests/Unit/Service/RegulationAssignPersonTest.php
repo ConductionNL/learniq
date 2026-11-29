@@ -18,7 +18,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/compliance-assign-from-hr-roles/specs/compliance-rule-coverage/spec.md#requirement-a-change-of-department-roles-or-job-title-re-runs-the-assignment-for-that-person
+ * @spec openspec/specs/compliance-rule-coverage/spec.md#requirement-a-change-of-department-roles-or-job-title-re-runs-the-assignment-for-that-person
  */
 
 declare(strict_types=1);
@@ -136,7 +136,7 @@ class RegulationAssignPersonTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/compliance-assign-from-hr-roles/specs/compliance-rule-coverage/spec.md#scenario-a-new-colleague-joins-the-track-maintenance-department
+	 * @spec openspec/specs/compliance-rule-coverage/spec.md#scenario-a-new-colleague-joins-the-track-maintenance-department
 	 */
 	public function testANewColleagueIsEnrolledInHerDepartmentsCourse(): void {
 		$result = $this->service()->assignPerson(profile: self::person(department: 'Spooronderhoud/Ploeg Noord'), today: self::TODAY);
@@ -168,7 +168,7 @@ class RegulationAssignPersonTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/compliance-assign-from-hr-roles/specs/compliance-rule-coverage/spec.md#scenario-a-replayed-feed-creates-no-duplicates
+	 * @spec openspec/specs/compliance-rule-coverage/spec.md#scenario-a-replayed-feed-creates-no-duplicates
 	 */
 	public function testAReplayCreatesNoDuplicates(): void {
 		$this->store['enrolment'] = [['id' => 'e-1', 'learnerId' => 'anna', 'courseId' => 'c-spoor', 'regulationSlug' => 'SPOOR', 'lifecycle' => 'active']];
@@ -185,7 +185,7 @@ class RegulationAssignPersonTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/compliance-assign-from-hr-roles/specs/compliance-rule-coverage/spec.md#scenario-someone-leaves-the-department
+	 * @spec openspec/specs/compliance-rule-coverage/spec.md#scenario-someone-leaves-the-department
 	 */
 	public function testLeavingTheDepartmentMarksTheOpenEnrolment(): void {
 		$this->store['enrolment'] = [

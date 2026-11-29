@@ -20,7 +20,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/learner-list-and-page-follow-the-boards/specs/pupil-dossier/spec.md#requirement-the-conversation-with-the-guardians-is-on-the-pupils-page
+ * @spec openspec/specs/pupil-dossier/spec.md#requirement-the-conversation-with-the-guardians-is-on-the-pupils-page
  */
 
 declare(strict_types=1);
@@ -35,7 +35,7 @@ use Throwable;
 /**
  * Portaliq's staff message calls, or null when portaliq cannot answer.
  *
- * @spec openspec/changes/learner-list-and-page-follow-the-boards/specs/pupil-dossier/spec.md#requirement-the-conversation-with-the-guardians-is-on-the-pupils-page
+ * @spec openspec/specs/pupil-dossier/spec.md#requirement-the-conversation-with-the-guardians-is-on-the-pupils-page
  */
 class PortaliqStaffMessages {
 
@@ -72,7 +72,7 @@ class PortaliqStaffMessages {
 	 *
 	 * @return array<int, array<string, mixed>>|null The threads, or null when portaliq cannot answer.
 	 *
-	 * @spec openspec/changes/learner-list-and-page-follow-the-boards/tasks.md#T5
+	 * @spec openspec/changes/archive/2026-11-29-learner-list-and-page-follow-the-boards/tasks.md#T5
 	 */
 	public function threads(string $staffRef): ?array {
 		$messaging = $this->messaging();
@@ -96,7 +96,7 @@ class PortaliqStaffMessages {
 	 *
 	 * @return array<int, array<string, mixed>>|null The messages, or null for no participant or no answer.
 	 *
-	 * @spec openspec/changes/learner-list-and-page-follow-the-boards/tasks.md#T5
+	 * @spec openspec/changes/archive/2026-11-29-learner-list-and-page-follow-the-boards/tasks.md#T5
 	 */
 	public function messages(string $threadId, string $staffRef): ?array {
 		$messaging = $this->messaging();
@@ -127,7 +127,7 @@ class PortaliqStaffMessages {
 	 *
 	 * @return bool Whether portaliq stored it.
 	 *
-	 * @spec openspec/changes/learner-list-and-page-follow-the-boards/tasks.md#T5
+	 * @spec openspec/changes/archive/2026-11-29-learner-list-and-page-follow-the-boards/tasks.md#T5
 	 */
 	public function post(string $threadId, string $staffRef, string $body): bool {
 		$messaging = $this->messaging();

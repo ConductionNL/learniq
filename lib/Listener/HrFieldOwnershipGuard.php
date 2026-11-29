@@ -27,7 +27,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/compliance-assign-from-hr-roles/specs/compliance-rule-coverage/spec.md#requirement-the-hr-system-owns-a-persons-department-roles-manager-and-job-title
+ * @spec openspec/specs/compliance-rule-coverage/spec.md#requirement-the-hr-system-owns-a-persons-department-roles-manager-and-job-title
  */
 
 declare(strict_types=1);
@@ -47,7 +47,7 @@ use Throwable;
  *
  * @implements IEventListener<Event>
  *
- * @spec openspec/changes/compliance-assign-from-hr-roles/specs/compliance-rule-coverage/spec.md#requirement-the-hr-system-owns-a-persons-department-roles-manager-and-job-title
+ * @spec openspec/specs/compliance-rule-coverage/spec.md#requirement-the-hr-system-owns-a-persons-department-roles-manager-and-job-title
  */
 class HrFieldOwnershipGuard implements IEventListener {
 
@@ -86,8 +86,8 @@ class HrFieldOwnershipGuard implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/compliance-assign-from-hr-roles/specs/compliance-rule-coverage/spec.md#scenario-hr-edits-an-hr-fed-department
-	 * @spec openspec/changes/compliance-assign-from-hr-roles/specs/compliance-rule-coverage/spec.md#scenario-a-hand-made-profile-stays-editable
+	 * @spec openspec/specs/compliance-rule-coverage/spec.md#scenario-hr-edits-an-hr-fed-department
+	 * @spec openspec/specs/compliance-rule-coverage/spec.md#scenario-a-hand-made-profile-stays-editable
 	 */
 	public function handle(Event $event): void {
 		if (($event instanceof ObjectUpdatingEvent) === false || $this->isProfile(event: $event) === false) {

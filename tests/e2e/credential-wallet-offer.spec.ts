@@ -5,8 +5,8 @@
  * The learner sees the wallet offer of her own certificate
  * (credential-wallet-offer-for-the-learner, task 4.2).
  *
- * @e2e openspec/changes/credential-wallet-offer-for-the-learner/specs/certification/spec.md#scenario-the-learner-scans-the-offer
- * @e2e openspec/changes/credential-wallet-offer-for-the-learner/specs/certification/spec.md#scenario-staff-do-not-get-the-qr-code
+ * @e2e openspec/specs/certification/spec.md#scenario-the-learner-scans-the-offer
+ * @e2e openspec/specs/certification/spec.md#scenario-staff-do-not-get-the-qr-code
  *
  * Staff run "offer to wallet" (`offerToWallet`, a self-loop on an issued
  * credential) against integriq: on an instance with integriq enabled the
@@ -100,10 +100,22 @@ test.describe.serial('credential-wallet-offer: the holder sees her offer', () =>
 		accountCreated = true
 		withIntegriq = await integriqEnabled(admin)
 
+		// The credential's learnerId is the learner's profile (format uuid); the
+		// holder is the Nextcloud account in learnerUserId.
+		const profile = await createRow(admin, created, 'learniq', 'learner-profile', {
+			ncUserId: LEARNER.user,
+			tenant_id: TENANT,
+		})
 		const credential = await createRow(admin, created, 'learniq', 'credential', {
-			learnerId: LEARNER.user,
+			learnerId: String(profile.id ?? profile.uuid),
 			learnerUserId: LEARNER.user,
 			kind: 'certificate',
+			// What issuance signs onto a certificate; the offer hands it to integriq.
+			edciPayload: {
+				'@context': ['https://www.w3.org/2018/credentials/v1'],
+				type: ['VerifiableCredential'],
+				credentialSubject: { id: `urn:uuid:${String(profile.id ?? profile.uuid)}`, name: LEARNER.name },
+			},
 			issuedAt: new Date().toISOString(),
 			lifecycle: 'issued',
 			tenant_id: TENANT,
@@ -140,7 +152,7 @@ test.describe.serial('credential-wallet-offer: the holder sees her offer', () =>
 		expect(row.lifecycle).toBe('issued')
 	})
 
-	// @e2e openspec/changes/credential-wallet-offer-for-the-learner/specs/certification/spec.md#scenario-the-learner-scans-the-offer
+	// @e2e openspec/specs/certification/spec.md#scenario-the-learner-scans-the-offer
 	test('the learner sees the QR code and the wallet link on her certificate', async ({
 		browser,
 	}) => {
@@ -163,7 +175,7 @@ test.describe.serial('credential-wallet-offer: the holder sees her offer', () =>
 		}
 	})
 
-	// @e2e openspec/changes/credential-wallet-offer-for-the-learner/specs/certification/spec.md#scenario-staff-do-not-get-the-qr-code
+	// @e2e openspec/specs/certification/spec.md#scenario-staff-do-not-get-the-qr-code
 	test('another user sees no wallet block on that certificate', async ({ browser }) => {
 		// The admin is not the holder: the block renders for the holder only.
 		const page = await signIn(browser, ADMIN)
