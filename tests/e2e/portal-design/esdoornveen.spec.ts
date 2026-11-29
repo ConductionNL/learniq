@@ -262,6 +262,7 @@ test.describe('esdoornveen: Mijn Esdoornveen (Milan de Groot)', () => {
 	// school-documents-on-the-portal T3: he asks for an overview of his
 	// results; the set gives him one final grade (Mechatronica (niveau 4),
 	// 6.7, achieved), so the overview is made and joins his documents.
+	// @e2e portal-contribution::milans-results-for-a-job-application
 	test('Documenten: he asks for an overview of his results', async ({ browser }, info) => {
 		await ensurePortalAccount(
 			MILAN.user,
