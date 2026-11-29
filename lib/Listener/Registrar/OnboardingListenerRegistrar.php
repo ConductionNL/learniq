@@ -68,5 +68,9 @@ class OnboardingListenerRegistrar {
 		// (support-confidential-concern-report), chained for the same reason.
 		(new SafeguardingListenerRegistrar())->register(context: $context);
 
+		// A workplace trainer's open steps as portal tasks
+		// (site-workplace-trainer-portal-design T5), chained for the same reason.
+		(new PortalTaskListenerRegistrar())->register(context: $context);
+
 	}//end register()
 }//end class

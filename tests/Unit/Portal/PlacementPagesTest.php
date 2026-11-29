@@ -16,7 +16,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/site-workplace-trainer-portal-design/specs/portal-contribution/spec.md#requirement-new-a-placement-shows-where-it-stands
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-new-a-placement-shows-where-it-stands
  */
 
 declare(strict_types=1);
@@ -83,7 +83,7 @@ class PlacementPagesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/site-workplace-trainer-portal-design/specs/portal-contribution/spec.md#requirement-new-a-trainer-assesses-a-werkproces-in-plain-words
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-new-a-trainer-assesses-a-werkproces-in-plain-words
 	 */
 	public function testTheAssessmentRunsInStepsWithADraft(): void {
 		$action = array_column(self::manifest(audience: 'praktijkopleider')['actions'], null, 'id')['createWerkprocesAssessment'];

@@ -7403,7 +7403,7 @@
           "openspec/specs/bpv :: WerkprocesAssessment aligns to the kwalificatiedossier and emits a GradeEntry",
           "openspec/specs/bpv :: Praktijkopleider portal actions never trust client-supplied identity"
         ],
-        "plan": "openspec/changes/site-workplace-trainer-portal-design"
+        "plan": "openspec/changes/archive/2026-11-29-site-workplace-trainer-portal-design"
       },
       "provider": "self",
       "providerHow": "read: the logic is in this repository, at the path in built.evidence",
@@ -7513,7 +7513,7 @@
         "owner": "ConductionNL/learniq",
         "change": "2026-07-13-bpv-praktijkovereenkomst",
         "requirement": "openspec/specs/bpv :: The workplace supervisor is kept on record as a person",
-        "plan": "openspec/changes/site-workplace-trainer-portal-design"
+        "plan": "openspec/changes/archive/2026-11-29-site-workplace-trainer-portal-design"
       },
       "provider": "self",
       "providerHow": "read: the logic is in this repository, at the path in built.evidence",
