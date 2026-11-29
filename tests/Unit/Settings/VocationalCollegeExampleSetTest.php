@@ -1121,18 +1121,18 @@ class VocationalCollegeExampleSetTest extends TestCase {
 	 * @spec openspec/changes/bpv-hours-per-day/specs/portal-contribution/spec.md#requirement-a-student-writes-hours-per-day-and-keeps-a-draft
 	 */
 	public function testMilansPlacementListsHisWorkdaysAndWrittenDays(): void {
-		$placements = self::by(self::of('bpv-placement'), 'uuid');
+		$placements = self::by(rows: self::of(schema: 'bpv-placement'), field: 'uuid');
 		$milan      = $placements['ee030015-0000-4000-8000-000000000152'];
-		self::assertSame([1, 2, 3], $milan['workdays']);
+		self::assertSame(expected: [1, 2, 3], actual: $milan['workdays']);
 
 		$weeks = array_values(
 			array_filter(
-				self::of('bpv-hour-week'),
+				self::of(schema: 'bpv-hour-week'),
 				static fn (array $week): bool => $week['bpvPlacementId'] === $milan['uuid']
 			)
 		);
-		self::assertSame(\OCA\Learniq\Listener\HourWeekTotalRollup::dayDatesOf(rows: $weeks), $milan['hourDayDates']);
-		self::assertNotContains('2026-10-06', $milan['hourDayDates'], 'Tuesday 6 October is still to write');
+		self::assertSame(expected: \OCA\Learniq\Listener\HourWeekTotalRollup::dayDatesOf(rows: $weeks), actual: $milan['hourDayDates']);
+		self::assertNotContains(needle: '2026-10-06', haystack: $milan['hourDayDates'], message: 'Tuesday 6 October is still to write');
 	}//end testMilansPlacementListsHisWorkdaysAndWrittenDays()
 
 	/**

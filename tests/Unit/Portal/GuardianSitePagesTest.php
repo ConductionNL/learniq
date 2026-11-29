@@ -318,15 +318,15 @@ class GuardianSitePagesTest extends TestCase {
 				$overview['blocks'][3]['today'],
 			]
 		);
-		self::assertSame('studentHomework', $overview['blocks'][4]['collection']);
-		self::assertSame('dueAt', $overview['blocks'][4]['dueField']);
-		self::assertSame('highlight', $overview['blocks'][4]['display']);
+		self::assertSame(expected: 'studentHomework', actual: $overview['blocks'][4]['collection']);
+		self::assertSame(expected: 'dueAt', actual: $overview['blocks'][4]['dueField']);
+		self::assertSame(expected: 'highlight', actual: $overview['blocks'][4]['display']);
 		// Handed-in work leaves the list: her own submission per assignment, by its lifecycle (portaliq REQ-SMO-025).
 		self::assertSame(
-			[['as' => 'submission', 'collection' => 'studentSubmissions', 'matchField' => 'assignmentId', 'valueField' => 'lifecycle']],
-			$overview['blocks'][4]['lookups']
+			expected: [['as' => 'submission', 'collection' => 'studentSubmissions', 'matchField' => 'assignmentId', 'valueField' => 'lifecycle']],
+			actual: $overview['blocks'][4]['lookups']
 		);
-		self::assertSame(['lookup' => 'submission', 'in' => ['submitted', 'late', 'returned']], $overview['blocks'][4]['excludeWhen']);
+		self::assertSame(expected: ['lookup' => 'submission', 'in' => ['submitted', 'late', 'returned']], actual: $overview['blocks'][4]['excludeWhen']);
 		// Pupil-books-support-lessons-and-mentor-talks: her invitation links to the booking page.
 		self::assertSame(
 			expected: ['studentConferenceInvitations', 'Choose a time'],

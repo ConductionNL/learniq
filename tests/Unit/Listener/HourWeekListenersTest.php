@@ -436,7 +436,7 @@ class HourWeekListenersTest extends TestCase {
 		$week = OrEntityFactory::make($this->store->rows['bpv-hour-week'][0], 'bpv-hour-week');
 		$this->rollup()->handle(new ObjectUpdatedEvent($week, $week));
 
-		self::assertSame(['2026-09-28', '2026-09-30', '2026-10-05'], $this->placement(id: self::PLACEMENT)['hourDayDates']);
+		self::assertSame(expected: ['2026-09-28', '2026-09-30', '2026-10-05'], actual: $this->placement(id: self::PLACEMENT)['hourDayDates']);
 	}//end testThePlacementListsTheDaysWithHours()
 
 	/**
