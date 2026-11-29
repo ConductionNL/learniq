@@ -187,6 +187,8 @@ class GuardianSitePagesTest extends TestCase {
 		// The child's own page sits in "Mijn kinderen" with the group line under the name (lane L1).
 		self::assertSame('My children', $pages['parentChildren']['group']);
 		self::assertSame(['groupLabel'], $pages['parentChildren']['records']['subtitleFields']);
+		// The child's name heads the child's page (board wilgenboom/Detail).
+		self::assertSame('record', $pages['parentChildren']['record']['heading']);
 		// The conversations page counts the rounds still open (lane L1 badge).
 		self::assertSame('parentConferenceRounds', $pages['parentConferences']['badge']['collection']);
 		foreach (['parentExcuseRequests', 'parentConferenceFreeSlots', 'parentConferenceSignups', 'parentGrades'] as $id) {

@@ -84,7 +84,7 @@ class ParentRecordPageTest extends TestCase {
 		$page = array_column($this->manifest['pages'], null, 'id')['parentChildren'];
 
 		self::assertSame('parentChildren', $page['id']);
-		self::assertSame(['collection' => 'parentChildren', 'titleFields' => ['givenName', 'familyName']], $page['record']);
+		self::assertSame(['collection' => 'parentChildren', 'titleFields' => ['givenName', 'familyName'], 'heading' => 'record'], $page['record']);
 		self::assertSame(
 			['collection', 'cta', 'cta', 'kpi', 'collection', 'collection', 'collection', 'collection', 'collection', 'calendar', 'news'],
 			array_column($page['blocks'], 'type')
