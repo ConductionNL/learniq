@@ -445,7 +445,7 @@ class EmployerSitePages implements EmployerSitePagesInterface {
 	 *
 	 * @return array<string, array<string, mixed>>
 	 *
-	 * @spec openspec/changes/board-checks-follow-the-live-week/specs/portal-contribution/spec.md#requirement-an-opened-booking-names-its-fields-in-the-readers-language
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-an-opened-booking-names-its-fields-in-the-readers-language
 	 */
 	public static function bookingFieldConfigs(): array {
 		return [
