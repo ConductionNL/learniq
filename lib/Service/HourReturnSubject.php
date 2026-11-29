@@ -79,6 +79,24 @@ final class HourReturnSubject {
 	];
 
 	/**
+	 * Who the returned week's message is from, as the student reads it:
+	 * "Petra Bakker, Praktijkopleider, Bakker Techniek BV" (board
+	 * esdoornveen/Berichten). A missing name or company is left out.
+	 *
+	 * @param string $name    The trainer's name.
+	 * @param string $company The training company of the placement.
+	 *
+	 * @return string
+	 *
+	 * @spec openspec/specs/bpv/spec.md#requirement-a-returned-week-names-the-day-and-the-question
+	 */
+	public static function sender(string $name, string $company): string {
+		$parts = [trim($name), 'Praktijkopleider', trim($company)];
+
+		return implode(', ', array_values(array_filter($parts, static fn (string $part): bool => $part !== '')));
+	}//end sender()
+
+	/**
 	 * The subject for a return about one day, or about the week when no
 	 * readable day is named.
 	 *

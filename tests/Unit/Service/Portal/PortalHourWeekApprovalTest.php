@@ -28,6 +28,7 @@ declare(strict_types=1);
 
 namespace OCA\Learniq\Tests\Unit\Service\Portal;
 
+use OCA\Learniq\Service\HourReturnSubject;
 use OCA\Learniq\Service\Portal\PortalHourWeekApproval;
 use OCA\Learniq\Tests\Support\OrEntityFactory;
 use OCA\Learniq\Tests\Support\RegisterFaithfulStore;
@@ -160,7 +161,11 @@ class PortalHourWeekApprovalTest extends TestCase {
 		self::assertArrayNotHasKey('returnedQuestion', $week['days'][0]);
 		self::assertSame('Volgens mij ging je om 14.00 uur naar de tandarts.', $week['days'][1]['returnedQuestion']);
 		self::assertSame('Karin Smit', $week['approvedByName']);
-		self::assertSame(expected: 'Karin Smit, Praktijkopleider, Bakker Techniek BV', actual: $week['senderLine'], message: 'the message names who it is from');
+		self::assertSame(
+			expected: 'Karin Smit, Praktijkopleider, Bakker Techniek BV',
+			actual: $week['senderLine'],
+			message: 'the message names who it is from'
+		);
 		// The line the student reads in her messages names the day.
 		self::assertSame('Vraag over je uren van dinsdag 29 september', $week['returnSubject']);
 		// And links to her hours page with this week chosen, where she changes the day.
@@ -173,9 +178,12 @@ class PortalHourWeekApprovalTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheSenderLineLeavesOutWhatIsMissing(): void {
-		self::assertSame(expected: 'Petra Bakker, Praktijkopleider, Bakker Techniek BV', actual: PortalHourWeekApproval::senderLine(name: 'Petra Bakker', company: 'Bakker Techniek BV'));
-		self::assertSame(expected: 'Petra Bakker, Praktijkopleider', actual: PortalHourWeekApproval::senderLine(name: ' Petra Bakker ', company: ''));
-		self::assertSame(expected: 'Praktijkopleider, Bakker Techniek BV', actual: PortalHourWeekApproval::senderLine(name: '', company: 'Bakker Techniek BV'));
+		self::assertSame(
+			expected: 'Petra Bakker, Praktijkopleider, Bakker Techniek BV',
+			actual: HourReturnSubject::sender(name: 'Petra Bakker', company: 'Bakker Techniek BV')
+		);
+		self::assertSame(expected: 'Petra Bakker, Praktijkopleider', actual: HourReturnSubject::sender(name: ' Petra Bakker ', company: ''));
+		self::assertSame(expected: 'Praktijkopleider, Bakker Techniek BV', actual: HourReturnSubject::sender(name: '', company: 'Bakker Techniek BV'));
 	}//end testTheSenderLineLeavesOutWhatIsMissing()
 
 	/**
