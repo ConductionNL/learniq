@@ -385,6 +385,10 @@ class StudentPortalPages {
 		'collection' => 'studentTrainers',
 		'display' => 'rows',
 		'titleFields' => ['givenName', 'familyName'],
+		// "Petra Bakker" as on the board, not the rows' "Petra · Bakker"
+		// (portaliq dated-row-title-template; openspec/specs/portal-contribution
+		// "The placement page shows the agreements and the work processes").
+		'titleTemplate' => '{givenName} {familyName}',
 		'subtitleField' => 'trainingCompanyName',
 	];
 

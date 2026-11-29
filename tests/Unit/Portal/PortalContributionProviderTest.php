@@ -1541,5 +1541,10 @@ class PortalContributionProviderTest extends TestCase {
 		self::assertSame('Agreements', $blocks['detail']['label']);
 		$table = array_values(array_filter($page['blocks'], static fn (array $b): bool => ($b['collection'] ?? '') === 'studentWorkProcesses'))[0];
 		self::assertSame('bpvPlacementId', $table['recordField']);
+
+		// "Je begeleiders" names the trainer as one name, "Petra Bakker" (portaliq dated-row-title-template).
+		$supervisors = array_values(array_filter($page['blocks'], static fn (array $b): bool => ($b['collection'] ?? '') === 'studentTrainers'))[0];
+		self::assertSame(expected: '{givenName} {familyName}', actual: $supervisors['titleTemplate']);
+		self::assertSame(expected: ['givenName', 'familyName'], actual: $supervisors['titleFields']);
 	}//end testThePlacementShowsItsAgreementsAndWorkProcesses()
 }//end class
