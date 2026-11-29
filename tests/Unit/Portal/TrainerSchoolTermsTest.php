@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/site-workplace-trainer-portal-design/specs/portal-contribution/spec.md#requirement-every-trainer-label-on-the-site-reads-in-dutch-school-terms-explained
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-every-trainer-label-on-the-site-reads-in-dutch-school-terms-explained
  */
 
 declare(strict_types=1);

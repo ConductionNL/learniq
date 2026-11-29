@@ -10,7 +10,7 @@
  * @category Test
  * @package  OCA\Learniq\Tests\Unit\Bpv
  *
- * @spec openspec/changes/site-workplace-trainer-portal-design/tasks.md#task-T5
+ * @spec openspec/changes/archive/2026-11-29-site-workplace-trainer-portal-design/tasks.md#task-T5
  */
 
 declare(strict_types=1);
@@ -187,7 +187,7 @@ final class TrainerStepTasksTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/site-workplace-trainer-portal-design/specs/portal-contribution/spec.md#requirement-a-workplace-trainer-lands-on-what-is-waiting-for-her
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-workplace-trainer-lands-on-what-is-waiting-for-her
 	 */
 	public function testAnAssessmentToWriteIsATask(): void {
 		$this->tasks()->syncPlacement(self::PLACEMENT);

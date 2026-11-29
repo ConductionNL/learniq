@@ -21,7 +21,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/site-workplace-trainer-portal-design/tasks.md#task-T5
+ * @spec openspec/changes/archive/2026-11-29-site-workplace-trainer-portal-design/tasks.md#task-T5
  */
 
 declare(strict_types=1);
@@ -33,7 +33,7 @@ namespace OCA\Learniq\Bpv;
  *
  * @psalm-immutable
  *
- * @spec openspec/changes/site-workplace-trainer-portal-design/tasks.md#task-T5
+ * @spec openspec/changes/archive/2026-11-29-site-workplace-trainer-portal-design/tasks.md#task-T5
  */
 final class TrainerStep {
 

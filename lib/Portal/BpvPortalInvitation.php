@@ -352,7 +352,7 @@ class BpvPortalInvitation implements BpvPortalInvitationInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/site-workplace-trainer-portal-design/tasks.md#task-T5
+	 * @spec openspec/changes/archive/2026-11-29-site-workplace-trainer-portal-design/tasks.md#task-T5
 	 */
 	private function remember(array $definition, array $person, string $subjectRef): void {
 		$field = ($definition['subjectField'] ?? '');
