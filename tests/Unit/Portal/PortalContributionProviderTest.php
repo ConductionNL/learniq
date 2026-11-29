@@ -936,7 +936,7 @@ class PortalContributionProviderTest extends TestCase {
 		// then the permission answer (permission-slips), then the leave request
 		// (leave-requests-decided-by-the-school), then the application for a
 		// place (capability-rows-say-what-they-do 2.2).
-		$this->assertCount(8, $manifest['actions']);
+		$this->assertCount(expectedCount: 8, haystack: $manifest['actions']);
 		$this->assertSame('reportRecovered', $manifest['actions'][1]['id']);
 		$action = $manifest['actions'][0];
 

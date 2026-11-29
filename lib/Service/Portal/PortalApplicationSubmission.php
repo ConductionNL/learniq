@@ -169,10 +169,12 @@ class PortalApplicationSubmission {
 		$values = [];
 		$missing = [];
 		foreach (self::TEXT_FIELDS as $field => $maxLength) {
-			$value = self::text(value: ($body[$field] ?? null));
-			if ($value === '') {
+			$value = ($body[$field] ?? null);
+			if (is_string($value) === false || trim($value) === '') {
 				continue;
 			}
+
+			$value = trim($value);
 
 			if (mb_strlen($value) > $maxLength) {
 				$missing[] = $field;
@@ -197,21 +199,6 @@ class PortalApplicationSubmission {
 	}//end checkedFields()
 
 	/**
-	 * A sent value as trimmed text, '' when it is no text.
-	 *
-	 * @param mixed $value What the form sent.
-	 *
-	 * @return string
-	 */
-	private static function text(mixed $value): string {
-		if (is_string($value) === false) {
-			return '';
-		}
-
-		return trim($value);
-	}//end text()
-
-	/**
 	 * A date of birth as YYYY-MM-DD, or null when it is no real date in the past.
 	 *
 	 * The form is a text field, so the Dutch way of writing it (31-12-2014,
@@ -222,7 +209,11 @@ class PortalApplicationSubmission {
 	 * @return string|null
 	 */
 	private static function birthDate(mixed $value): ?string {
-		$parts = self::dateParts(value: self::text(value: $value));
+		if (is_string($value) === false) {
+			return null;
+		}
+
+		$parts = self::dateParts(value: trim($value));
 		if ($parts === null || checkdate($parts[1], $parts[2], $parts[0]) === false) {
 			return null;
 		}
