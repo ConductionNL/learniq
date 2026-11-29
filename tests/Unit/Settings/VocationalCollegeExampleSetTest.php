@@ -1112,6 +1112,30 @@ class VocationalCollegeExampleSetTest extends TestCase {
 	}//end testTheEsdoornveenStoryIsInTheSet()
 
 	/**
+	 * Milan works Monday to Wednesday, and his placement lists exactly the
+	 * dates of the day lines its weeks hold, as HourWeekTotalRollup writes
+	 * them: on Tuesday 6 October his overview asks for that day's hours.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/bpv-hours-per-day/specs/portal-contribution/spec.md#requirement-a-student-writes-hours-per-day-and-keeps-a-draft
+	 */
+	public function testMilansPlacementListsHisWorkdaysAndWrittenDays(): void {
+		$placements = self::by(rows: self::of(schema: 'bpv-placement'), field: 'uuid');
+		$milan      = $placements['ee030015-0000-4000-8000-000000000152'];
+		self::assertSame(expected: [1, 2, 3], actual: $milan['workdays']);
+
+		$weeks = array_values(
+			array_filter(
+				self::of(schema: 'bpv-hour-week'),
+				static fn (array $week): bool => $week['bpvPlacementId'] === $milan['uuid']
+			)
+		);
+		self::assertSame(expected: \OCA\Learniq\Listener\HourWeekTotalRollup::dayDatesOf(rows: $weeks), actual: $milan['hourDayDates']);
+		self::assertNotContains(needle: '2026-10-06', haystack: $milan['hourDayDates'], message: 'Tuesday 6 October is still to write');
+	}//end testMilansPlacementListsHisWorkdaysAndWrittenDays()
+
+	/**
 	 * Milan's placement agreement carries a PDF, so his Documenten page lists it
 	 * with its signing state (school-documents-on-the-portal T6).
 	 *

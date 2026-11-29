@@ -85,6 +85,7 @@ class ExamplePortalProvisioner implements ExamplePortalProvisionerInterface {
 		'tagline',
 		'theme',
 		'headerVariant',
+		'breadcrumb',
 		'locales',
 		'authentication',
 		'headerSearch',

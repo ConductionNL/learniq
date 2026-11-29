@@ -155,6 +155,7 @@ class ExamplePortalDeclarationsTest extends TestCase {
 			$portal = $declarations->forSet(setId: $set)['portal'];
 			self::assertSame('public', $portal['authentication']['modes'][0], $set . ': the website is public');
 			self::assertNotSame('', (string)($portal['accountLabel'] ?? ''), $set . ': accountLabel');
+			self::assertSame('page', $portal['breadcrumb'] ?? null, $set . ': breadcrumb');
 			self::assertNotEmpty($portal['footer']['contact']['lines'] ?? [], $set . ': footer.contact');
 			self::assertNotSame('', (string)($portal['authentication']['signInPage']['title'] ?? ''), $set . ': signInPage');
 			foreach ($declarations->forSet(setId: $set)['pages'] as $page) {
@@ -175,6 +176,9 @@ class ExamplePortalDeclarationsTest extends TestCase {
 	}//end testTheChromeIconsAndNewsAudienceAreDeclared()
 
 	/**
+	 * Each school's article page runs its trail through the news section and
+	 * puts the light sign-in card first in the aside, as the Artikel boards draw.
+
 	 * De Wilgenboom's absence page draws its callouts, steps and table as
 	 * wilgenboom/Contentpagina does, and every school's content table has row headers.
 	 *
@@ -182,6 +186,32 @@ class ExamplePortalDeclarationsTest extends TestCase {
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-each-portal-declares-the-chrome-its-board-shows
 	 */
+	public function testTheArticlePageNamesItsSectionAsTheBoardsDraw(): void {
+		$declarations = new ExamplePortalDeclarations();
+		$sections     = ['po' => 'Nieuws en documenten', 'vo' => 'Nieuws en documenten', 'mbo' => 'Nieuws'];
+		foreach ($sections as $set => $label) {
+			$pages = $declarations->forSet(setId: $set)['pages'];
+			$page  = array_values(array: array_filter(array: $pages, callback: static fn (array $p): bool => $p['route'] === '/nieuws'))[0];
+			$byKey = [];
+			foreach ($page['body']['widgets'] as $widget) {
+				$byKey[$widget['widgetKey']] = $widget;
+			}
+
+			self::assertSame(expected: '/zoeken', actual: $byKey['nlNewsArticle']['props']['sectionHref'], message: $set);
+			self::assertSame(expected: $label, actual: $byKey['nlNewsArticle']['props']['sectionLabel'], message: $set);
+			self::assertSame(expected: 'Nieuws', actual: $byKey['nlNewsArticle']['props']['kindLabel'], message: $set);
+			if (isset($byKey['nlSignIn']) === true) {
+				$card = $byKey['nlSignIn'];
+				self::assertSame(
+					expected: [8, 0, 4, 'light'],
+					actual: [$card['gridX'], $card['gridY'], $card['gridWidth'], $card['props']['tone']],
+					message: $set . ': the card heads the aside'
+				);
+				self::assertSame(expected: $byKey['nlSignIn']['gridHeight'], actual: $byKey['nlNewsList']['gridY'], message: $set . ': more news under the card');
+			}
+		}
+	}//end testTheArticlePageNamesItsSectionAsTheBoardsDraw()
+
 	public function testTheContentPagesDrawTheirCalloutsStepsAndTablesAsTheBoards(): void {
 		$declarations = new ExamplePortalDeclarations();
 		$pages        = $declarations->forSet(setId: 'po')['pages'];

@@ -8,6 +8,7 @@
     "theme": "warmtepompacademie",
     "themeFallback": "example-opleider",
     "headerVariant": "double",
+    "breadcrumb": "page",
     "locales": [
       "nl",
       "en"
