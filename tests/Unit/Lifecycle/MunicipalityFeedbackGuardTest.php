@@ -115,7 +115,7 @@ class MunicipalityFeedbackGuardTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/attendance-flag-report-actions/specs/attendance/spec.md#scenario-a-coordinator-records-the-mas-route
+	 * @spec openspec/specs/attendance/spec.md#scenario-a-coordinator-records-the-mas-route
 	 */
 	public function testComplianceOfficerOnReportedFlagIsAllowed(): void {
 		$result = $this->makeGuard(groups: ['compliance-officers'])->check(object: $this->job(), action: 'recordMunicipalityFeedback', userId: 'actor-1');
@@ -130,7 +130,7 @@ class MunicipalityFeedbackGuardTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/attendance-flag-report-actions/specs/attendance/spec.md#scenario-a-coordinator-records-the-mas-route
+	 * @spec openspec/specs/attendance/spec.md#scenario-a-coordinator-records-the-mas-route
 	 */
 	public function testInstructorIsDeniedWithTheRolesThatMay(): void {
 		$result = $this->makeGuard(groups: ['instructors'])->check(object: $this->job(), action: 'recordMunicipalityFeedback', userId: 'actor-1');
