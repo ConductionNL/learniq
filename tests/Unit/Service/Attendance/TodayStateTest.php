@@ -6,7 +6,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/learner-list-and-page-follow-the-boards/specs/pupil-dossier/spec.md#requirement-the-pupil-list-shows-what-the-school-kind-acts-on-and-its-saved-views-count
+ * @spec openspec/specs/pupil-dossier/spec.md#requirement-the-pupil-list-shows-what-the-school-kind-acts-on-and-its-saved-views-count
  */
 
 declare(strict_types=1);
@@ -42,7 +42,7 @@ class TodayStateTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/learner-list-and-page-follow-the-boards/tasks.md#T1
+	 * @spec openspec/changes/archive/2026-11-29-learner-list-and-page-follow-the-boards/tasks.md#T1
 	 */
 	public function testUntilComesFromTheCoveringReport(): void {
 		$this->assertSame('11:30', TodayState::untilOf(report: ['reasonKind' => 'medical-appointment', 'untilTime' => '11:30']));

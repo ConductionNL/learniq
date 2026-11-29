@@ -10556,17 +10556,21 @@
       "name": "Open a pupil's page on her state today, one next step and the people around her.",
       "origin": "change",
       "built": {
-        "state": "specified",
-        "evidence": "Not built yet: openspec/changes/learner-list-and-page-follow-the-boards carries the work.",
+        "state": "built",
+        "evidence": "lib/Service/Pupil/PupilPage.php (header, state pill, people around the pupil) and lib/Service/Pupil/NextStep.php (the 'Wat nu?' rule) behind lib/Controller/PupilPageController.php (GET /api/pupils/{learnerId}/page); the list in lib/Service/Pupil/PupilList.php behind lib/Controller/PupilListController.php; the guardian conversation in lib/Service/Pupil/GuardianConversation.php through portaliq's staff messages; pages LearnerProfileDetail and GroupPupils in the manifest. Example data: the po set (scripts/example-sets/po.py) and the Wilgenboom set's portaliq thread (portaliq#3019, openregister#11448).",
         "owner": "ConductionNL/learniq",
         "change": "learner-list-and-page-follow-the-boards",
-        "requirement": "openspec/changes/learner-list-and-page-follow-the-boards/specs/pupil-dossier :: The pupil's page opens with a header, one next step and the people around the pupil",
-        "plan": "openspec/changes/learner-list-and-page-follow-the-boards"
+        "spec": "openspec/specs/pupil-dossier",
+        "requirement": [
+          "openspec/specs/pupil-dossier :: The pupil list shows what the school kind acts on, and its saved views count",
+          "openspec/specs/pupil-dossier :: The pupil's page opens with a header, one next step and the people around the pupil",
+          "openspec/specs/pupil-dossier :: The conversation with the guardians is on the pupil's page"
+        ]
       },
       "provider": "self",
       "providerHow": "read: the logic is in this repository, at the path in built.evidence",
       "feature": "learner-list-and-page-follow-the-boards",
-      "learniq": "no",
+      "learniq": "yes",
       "moodle": "unknown",
       "moodle-workplace": "unknown",
       "ilias": "unknown",
