@@ -70,7 +70,7 @@ class LogCoursesWithOnlyTemplatePathTest extends TestCase {
 		$this->store->rows = ['course' => $courses];
 		$this->logger = new CapturingLogger();
 
-		$objectService = $this->createMock(ObjectService::class);
+		$objectService = $this->createMock(originalClassName: ObjectService::class);
 		$objectService->method('findAll')->willReturnCallback(
 			fn (array $config = [], bool $_rbac = true, bool $_multitenancy = true): array => $this->store->findAll($config, $_rbac, $_multitenancy)
 		);
@@ -85,7 +85,7 @@ class LogCoursesWithOnlyTemplatePathTest extends TestCase {
 	 * @return IOutput
 	 */
 	private function recorder(): IOutput {
-		$output = $this->createMock(IOutput::class);
+		$output = $this->createMock(originalClassName: IOutput::class);
 		$output->method('info')->willReturnCallback(function (string $message): void {
 			$this->messages[] = $message;
 		});
@@ -110,7 +110,7 @@ class LogCoursesWithOnlyTemplatePathTest extends TestCase {
 	 */
 	public function testItNamesOnlyTheCoursesThatCarryOnlyThePath(): void {
 		$this->makeStep(
-			[
+			courses: [
 				['id' => 'c-path', 'name' => 'BHV basis', 'certificateTemplate' => ' /Certificaten/bhv.pdf '],
 				['id' => 'c-both', 'name' => 'VCA', 'certificateTemplate' => '/Certificaten/vca.pdf', 'certificateTemplateSlug' => 'vca-basis'],
 				['id' => 'c-slug', 'name' => 'EHBO', 'certificateTemplateSlug' => 'ehbo'],
@@ -120,11 +120,11 @@ class LogCoursesWithOnlyTemplatePathTest extends TestCase {
 		)->run($this->recorder());
 
 		$warnings = $this->warnings();
-		self::assertCount(1, $warnings);
-		self::assertSame(['id' => 'c-path', 'name' => 'BHV basis', 'path' => '/Certificaten/bhv.pdf'], $warnings[0]['context']);
+		self::assertCount(expectedCount: 1, haystack: $warnings);
+		self::assertSame(expected: ['id' => 'c-path', 'name' => 'BHV basis', 'path' => '/Certificaten/bhv.pdf'], actual: $warnings[0]['context']);
 		self::assertSame(
-			['LogCoursesWithOnlyTemplatePath: 1 course(s) carry only the retired certificateTemplate path, of 5 scanned.'],
-			$this->messages
+			expected: ['LogCoursesWithOnlyTemplatePath: 1 course(s) carry only the retired certificateTemplate path, of 5 scanned.'],
+			actual: $this->messages
 		);
 	}//end testItNamesOnlyTheCoursesThatCarryOnlyThePath()
 
@@ -135,12 +135,12 @@ class LogCoursesWithOnlyTemplatePathTest extends TestCase {
 	 * @return void
 	 */
 	public function testItReadsWithoutASession(): void {
-		$this->makeStep([['id' => 'c-path', 'certificateTemplate' => '/x.pdf']])->run($this->recorder());
+		$this->makeStep(courses: [['id' => 'c-path', 'certificateTemplate' => '/x.pdf']])->run($this->recorder());
 
-		self::assertNotSame([], $this->store->reads);
+		self::assertNotSame(expected: [], actual: $this->store->reads);
 		foreach ($this->store->reads as $read) {
-			self::assertFalse($read['rbac']);
-			self::assertFalse($read['multitenancy']);
+			self::assertFalse(condition: $read['rbac']);
+			self::assertFalse(condition: $read['multitenancy']);
 		}
 	}//end testItReadsWithoutASession()
 
@@ -150,12 +150,12 @@ class LogCoursesWithOnlyTemplatePathTest extends TestCase {
 	 * @return void
 	 */
 	public function testASecondRunLogsTheSameSet(): void {
-		$step = $this->makeStep([['id' => 'c-path', 'name' => 'BHV', 'certificateTemplate' => '/x.pdf']]);
+		$step = $this->makeStep(courses: [['id' => 'c-path', 'name' => 'BHV', 'certificateTemplate' => '/x.pdf']]);
 		$step->run($this->recorder());
 		$step->run($this->recorder());
 
-		self::assertCount(2, $this->warnings());
-		self::assertSame([], $this->store->saves);
+		self::assertCount(expectedCount: 2, haystack: $this->warnings());
+		self::assertSame(expected: [], actual: $this->store->saves);
 	}//end testASecondRunLogsTheSameSet()
 
 	/**
@@ -165,14 +165,14 @@ class LogCoursesWithOnlyTemplatePathTest extends TestCase {
 	 */
 	public function testAFailedReadDoesNotThrow(): void {
 		$this->logger = new CapturingLogger();
-		$objectService = $this->createMock(ObjectService::class);
+		$objectService = $this->createMock(originalClassName: ObjectService::class);
 		$objectService->method('findAll')->willThrowException(new RuntimeException('no register'));
 
 		(new LogCoursesWithOnlyTemplatePath(objectService: $objectService, logger: $this->logger))->run($this->recorder());
 
 		self::assertSame(
-			['LogCoursesWithOnlyTemplatePath: 0 course(s) carry only the retired certificateTemplate path, of 0 scanned.'],
-			$this->messages
+			expected: ['LogCoursesWithOnlyTemplatePath: 0 course(s) carry only the retired certificateTemplate path, of 0 scanned.'],
+			actual: $this->messages
 		);
 	}//end testAFailedReadDoesNotThrow()
 
@@ -184,7 +184,7 @@ class LogCoursesWithOnlyTemplatePathTest extends TestCase {
 	public function testTheStepIsRegisteredAfterMigration(): void {
 		$info = (string)file_get_contents(__DIR__ . '/../../../appinfo/info.xml');
 		$post = substr($info, (int)strpos($info, '<post-migration>'), (int)strpos($info, '</post-migration>') - (int)strpos($info, '<post-migration>'));
-		self::assertStringContainsString('<step>OCA\Learniq\Repair\LogCoursesWithOnlyTemplatePath</step>', $post);
-		self::assertGreaterThan(strpos($post, 'InitializeSettings'), strpos($post, 'LogCoursesWithOnlyTemplatePath'));
+		self::assertStringContainsString(needle: '<step>OCA\Learniq\Repair\LogCoursesWithOnlyTemplatePath</step>', haystack: $post);
+		self::assertGreaterThan(expected: strpos($post, 'InitializeSettings'), actual: strpos($post, 'LogCoursesWithOnlyTemplatePath'));
 	}//end testTheStepIsRegisteredAfterMigration()
 }//end class

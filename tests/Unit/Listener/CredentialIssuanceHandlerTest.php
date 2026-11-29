@@ -224,8 +224,8 @@ class CredentialIssuanceHandlerTest extends TestCase {
 		$this->courseExtra = ['certificateTemplate' => null, 'certificateTemplateSlug' => 'bhv-basis'];
 		$this->buildHandler(tenantHasKey: true)->handle($this->completionEvent());
 
-		self::assertCount(1, $this->saved);
-		self::assertSame('credential', $this->saved[0]['schema']);
+		self::assertCount(expectedCount: 1, haystack: $this->saved);
+		self::assertSame(expected: 'credential', actual: $this->saved[0]['schema']);
 	}//end testACourseWithOnlyTheTemplateSlugIssues()
 
 	/**
@@ -239,7 +239,7 @@ class CredentialIssuanceHandlerTest extends TestCase {
 	public function testACourseWithOnlyTheRetiredPathStillIssues(): void {
 		$this->buildHandler(tenantHasKey: true)->handle($this->completionEvent());
 
-		self::assertCount(1, $this->saved);
+		self::assertCount(expectedCount: 1, haystack: $this->saved);
 	}//end testACourseWithOnlyTheRetiredPathStillIssues()
 
 	/**
@@ -253,7 +253,7 @@ class CredentialIssuanceHandlerTest extends TestCase {
 		$this->courseExtra = ['certificateTemplate' => '  ', 'certificateTemplateSlug' => null];
 		$this->buildHandler(tenantHasKey: true)->handle($this->completionEvent());
 
-		self::assertSame([], $this->saved);
+		self::assertSame(expected: [], actual: $this->saved);
 	}//end testACourseWithNoTemplateIssuesNothing()
 
 	/**
@@ -264,11 +264,12 @@ class CredentialIssuanceHandlerTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheGateReadsTheSlugElseTheRetiredPath(): void {
-		self::assertTrue(CredentialIssuanceHandler::namesACertificateTemplate(course: ['certificateTemplateSlug' => 'vca-basis']));
-		self::assertTrue(CredentialIssuanceHandler::namesACertificateTemplate(course: ['certificateTemplate' => '/Certificaten/vca.pdf']));
-		self::assertFalse(CredentialIssuanceHandler::namesACertificateTemplate(course: []));
-		self::assertFalse(CredentialIssuanceHandler::namesACertificateTemplate(course: ['certificateTemplateSlug' => ' ', 'certificateTemplate' => '']));
-		self::assertFalse(CredentialIssuanceHandler::namesACertificateTemplate(course: ['certificateTemplateSlug' => ['x']]));
+		self::assertTrue(condition: CredentialIssuanceHandler::namesACertificateTemplate(course: ['certificateTemplateSlug' => 'vca-basis']));
+		self::assertTrue(condition: CredentialIssuanceHandler::namesACertificateTemplate(course: ['certificateTemplate' => '/Certificaten/vca.pdf']));
+		self::assertFalse(condition: CredentialIssuanceHandler::namesACertificateTemplate(course: []));
+		$blank = ['certificateTemplateSlug' => ' ', 'certificateTemplate' => ''];
+		self::assertFalse(condition: CredentialIssuanceHandler::namesACertificateTemplate(course: $blank));
+		self::assertFalse(condition: CredentialIssuanceHandler::namesACertificateTemplate(course: ['certificateTemplateSlug' => ['x']]));
 	}//end testTheGateReadsTheSlugElseTheRetiredPath()
 
 	/**

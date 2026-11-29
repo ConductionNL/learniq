@@ -33,7 +33,6 @@ declare(strict_types=1);
 
 namespace OCA\Learniq\Repair;
 
-use OCA\Learniq\Listener\CredentialIssuanceHandler;
 use OCA\Learniq\Repair\Support\RepairRowWalk;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\Migration\IOutput;
@@ -119,14 +118,14 @@ class LogCoursesWithOnlyTemplatePath implements IRepairStep {
 			return null;
 		}
 
-		$slugOnly = $row;
-		unset($slugOnly['certificateTemplate']);
-		if (CredentialIssuanceHandler::namesACertificateTemplate(course: $slugOnly) === true) {
+		$slug = ($row['certificateTemplateSlug'] ?? null);
+		if (is_string($slug) === true && trim($slug) !== '') {
 			return null;
 		}
 
 		$this->logger->warning(
-			'[LogCoursesWithOnlyTemplatePath] Course {id} ({name}) names its certificate template only by the retired path {path}; set certificateTemplateSlug before the path leaves the register.',
+			'[LogCoursesWithOnlyTemplatePath] Course {id} ({name}) names its certificate template only by the retired path {path}; '
+			. 'set certificateTemplateSlug before the path leaves the register.',
 			[
 				'id'   => (string)($row['id'] ?? ($row['uuid'] ?? '')),
 				'name' => (string)($row['name'] ?? ''),
