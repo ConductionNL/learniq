@@ -108,6 +108,7 @@ class HourDayPhoto implements HourDayPhotoInterface {
 	 *
 	 * @spec openspec/changes/bpv-hours-per-day/specs/portal-contribution/spec.md#requirement-a-student-adds-a-photo-to-a-day
 	 */
+	#[\Override]
 	public function photoOf(mixed $uploaded): ?array {
 		if (is_array($uploaded) === false || isset($uploaded['tmp_name']) === false) {
 			return null;
@@ -138,6 +139,7 @@ class HourDayPhoto implements HourDayPhotoInterface {
 	 *
 	 * @spec openspec/changes/bpv-hours-per-day/specs/portal-contribution/spec.md#requirement-a-student-adds-a-photo-to-a-day
 	 */
+	#[\Override]
 	public function refusal(?array $photo): ?PortalOutcome {
 		if ($photo === null) {
 			return null;
@@ -173,6 +175,7 @@ class HourDayPhoto implements HourDayPhotoInterface {
 	 *
 	 * @spec openspec/changes/bpv-hours-per-day/specs/portal-contribution/spec.md#requirement-a-student-adds-a-photo-to-a-day
 	 */
+	#[\Override]
 	public function keep(PortalOutcome $written, ?array $photo, string $date): PortalOutcome {
 		$weekId = (string)($written->body['hourWeekId'] ?? '');
 		if ($photo === null || $written->status !== 200 || $weekId === '') {
