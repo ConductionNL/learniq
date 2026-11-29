@@ -6,7 +6,7 @@
  as a QR code (CnQrCode) with a "Naar wallet" link; once claimed, the date;
  after a failed offer or before any offer, a sentence. Only the holder sees
  it. Starting a new offer stays with the school (design D2).
- @spec openspec/changes/credential-wallet-offer-for-the-learner/specs/certification/spec.md#requirement-the-holder-sees-the-offer-on-their-own-certificate
+ @spec openspec/specs/certification/spec.md#requirement-the-holder-sees-the-offer-on-their-own-certificate
 -->
 <template>
 	<section v-if="offer" class="wallet-offer" data-testid="credential-wallet-offer">
@@ -54,7 +54,7 @@ export default {
 	computed: {
 		/**
 		 * @return {object|null} The block's state, null for anyone but the holder.
-		 * @spec openspec/changes/credential-wallet-offer-for-the-learner/specs/certification/spec.md#requirement-the-holder-sees-the-offer-on-their-own-certificate
+		 * @spec openspec/specs/certification/spec.md#requirement-the-holder-sees-the-offer-on-their-own-certificate
 		 */
 		offer() {
 			return walletOfferState(sectionObject(this.cnSectionContext), getCurrentUser()?.uid ?? '')

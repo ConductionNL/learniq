@@ -12,7 +12,7 @@
  *
  * @param {object|null|undefined} context The injected `cnSectionContext`: the context, or a ref holding it.
  * @return {object|null} The page's object, or null while none is loaded.
- * @spec openspec/changes/credential-wallet-offer-for-the-learner/specs/certification/spec.md#requirement-the-holder-sees-the-offer-on-their-own-certificate
+ * @spec openspec/specs/certification/spec.md#requirement-the-holder-sees-the-offer-on-their-own-certificate
  */
 export function sectionObject(context) {
 	if (!context) {
