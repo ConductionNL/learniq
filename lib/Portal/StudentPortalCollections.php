@@ -128,6 +128,33 @@ class StudentPortalCollections {
 		],
 	];
 
+	/**
+	 * Her own school, not listed in the portal menu. Portaliq reads it to
+	 * know which school events reach the pupil herself
+	 * (`learnerAudience.school`); only `schoolId` is projected.
+	 */
+	private const STUDENT_OWN_SCHOOL = [
+		'id' => 'studentOwnSchool',
+		'register' => self::REGISTER,
+		'schema' => 'learner-profile',
+		'scopeField' => 'id',
+		'scopeClaim' => 'learnerRef',
+		'label' => 'Your school',
+		'listable' => false,
+		'minTrust' => 'low',
+		'fields' => ['schoolId'],
+	];
+
+	/**
+	 * Where portaliq reads the pupil's own audience: her school from her
+	 * profile and her groups from her enrolments, so school and group events
+	 * reach her and not only her guardians.
+	 */
+	public const LEARNER_AUDIENCE = [
+		'school' => ['collection' => 'studentOwnSchool', 'field' => 'schoolId'],
+		'groups' => ['collection' => 'studentEnrolments', 'field' => 'cohortId'],
+	];
+
 	private const STUDENT_ENROLMENTS = [
 		'id' => 'studentEnrolments',
 		'register' => self::REGISTER,
@@ -342,6 +369,18 @@ class StudentPortalCollections {
 		];
 
 	}//end studentEnrolmentAndSubmissionCollections()
+
+	/**
+	 * Her own school, read by portaliq for the events that reach her.
+	 *
+	 * @return array<string, mixed> The collection.
+	 *
+	 * @spec openspec/changes/example-set-declares-its-events/specs/portal-contribution/spec.md#requirement-the-student-contribution-declares-the-pupils-own-audience
+	 */
+	public function studentOwnSchoolCollection(): array {
+		return self::STUDENT_OWN_SCHOOL;
+
+	}//end studentOwnSchoolCollection()
 
 
 	/**
