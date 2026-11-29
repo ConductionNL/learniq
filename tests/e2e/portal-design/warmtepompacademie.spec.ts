@@ -471,16 +471,13 @@ test.describe.serial('warmtepompacademie: Linda sends a colleague instead', () =
 			const cohort = await (
 				await api.get(`/apps/openregister/api/objects/learniq/cohort/${edition.id}`)
 			).json()
-			let deadline = ''
-			if (String(cohort.substituteUntil ?? '') !== '') {
-				deadline = local(new Date(cohort.substituteUntil))
-			} else {
-				const before = new Date(`${firstDay}T12:00:00Z`)
-				do {
-					before.setUTCDate(before.getUTCDate() - 1)
-				} while (before.getUTCDay() === 0 || before.getUTCDay() === 6)
-				deadline = `${before.toISOString().slice(0, 10)} 12:00:00`
-			}
+			const before = new Date(`${firstDay}T12:00:00Z`)
+			do {
+				before.setUTCDate(before.getUTCDate() - 1)
+			} while (before.getUTCDay() === 0 || before.getUTCDay() === 6)
+			const deadline = String(cohort.substituteUntil ?? '') !== ''
+				? local(new Date(cohort.substituteUntil))
+				: `${before.toISOString().slice(0, 10)} 12:00:00`
 			if (now <= deadline) {
 				open.push({ edition, firstDay })
 			}
