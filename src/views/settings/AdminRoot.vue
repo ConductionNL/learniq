@@ -75,8 +75,8 @@ import OpenMaterialSettingsSection from './OpenMaterialSettingsSection.vue'
 import SchoolYearSettingsSection from './SchoolYearSettingsSection.vue'
 import StoreRegistrySettingsSection from './StoreRegistrySettingsSection.vue'
 import TimetableExchangeSettingsSection from './TimetableExchangeSettingsSection.vue'
-import { moveLegacyTabToFragment } from './adminTabAddress.js'
 import { initializeStores } from '../../store/store.js'
+import { moveLegacyTabToFragment } from './adminTabAddress.js'
 
 export default {
 	name: 'AdminRoot',

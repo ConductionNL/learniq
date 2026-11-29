@@ -14,7 +14,6 @@
  *   @e2e openspec/changes/admin-settings-tabs/specs/navigation/spec.md#scenario-an-old-link-still-opens-its-tab
  */
 import AxeBuilder from '@axe-core/playwright'
-
 import { expect, test } from './fixtures.ts'
 
 const PAGE = '/index.php/settings/admin/learniq'
