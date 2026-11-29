@@ -22,7 +22,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/site-workplace-trainer-portal-design/tasks.md#task-T5
+ * @spec openspec/changes/archive/2026-11-29-site-workplace-trainer-portal-design/tasks.md#task-T5
  */
 
 declare(strict_types=1);
@@ -43,7 +43,7 @@ use Throwable;
 /**
  * Routes a written object to the trainer step sync of its placement.
  *
- * @spec openspec/changes/site-workplace-trainer-portal-design/tasks.md#task-T5
+ * @spec openspec/changes/archive/2026-11-29-site-workplace-trainer-portal-design/tasks.md#task-T5
  *
  * @template-implements IEventListener<Event>
  */
@@ -70,7 +70,7 @@ class TrainerStepTaskSync implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/site-workplace-trainer-portal-design/specs/portal-contribution/spec.md#requirement-a-workplace-trainer-lands-on-what-is-waiting-for-her
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-workplace-trainer-lands-on-what-is-waiting-for-her
 	 */
 	public function handle(Event $event): void {
 		$entity = null;

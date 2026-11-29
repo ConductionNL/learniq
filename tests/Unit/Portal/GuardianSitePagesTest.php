@@ -488,7 +488,7 @@ class GuardianSitePagesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/site-workplace-trainer-portal-design/specs/portal-contribution/spec.md
+	 * @spec openspec/specs/portal-contribution/spec.md
 	 */
 	public function testTheTrainerReadsHerStudentsByNameOnly(): void {
 		$manifest = self::manifest(audience: 'praktijkopleider');
@@ -538,7 +538,7 @@ class GuardianSitePagesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/site-workplace-trainer-portal-design/specs/portal-contribution/spec.md
+	 * @spec openspec/specs/portal-contribution/spec.md
 	 */
 	public function testTheJoinStatesAreThePlacementStatesButTerminated(): void {
 		$register = json_decode((string)file_get_contents(__DIR__ . '/../../../lib/Settings/learniq_register.json'), true);

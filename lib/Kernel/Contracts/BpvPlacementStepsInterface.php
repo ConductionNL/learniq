@@ -44,7 +44,7 @@ interface BpvPlacementStepsInterface {
 	 *
 	 * @return array<int, array<string, string>>
 	 *
-	 * @spec openspec/changes/site-workplace-trainer-portal-design/specs/portal-contribution/spec.md#requirement-new-a-placement-shows-where-it-stands
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-new-a-placement-shows-where-it-stands
 	 */
 	public function forPlacement(string $placementId): array;
 }//end interface

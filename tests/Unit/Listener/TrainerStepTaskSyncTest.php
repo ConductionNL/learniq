@@ -10,7 +10,7 @@
  * @category Test
  * @package  OCA\Learniq\Tests\Unit\Listener
  *
- * @spec openspec/changes/site-workplace-trainer-portal-design/tasks.md#task-T5
+ * @spec openspec/changes/archive/2026-11-29-site-workplace-trainer-portal-design/tasks.md#task-T5
  */
 
 declare(strict_types=1);

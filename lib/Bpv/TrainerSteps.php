@@ -23,7 +23,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/site-workplace-trainer-portal-design/tasks.md#task-T5
+ * @spec openspec/changes/archive/2026-11-29-site-workplace-trainer-portal-design/tasks.md#task-T5
  */
 
 declare(strict_types=1);
@@ -33,7 +33,7 @@ namespace OCA\Learniq\Bpv;
 /**
  * Derives a trainer's steps on one placement.
  *
- * @spec openspec/changes/site-workplace-trainer-portal-design/tasks.md#task-T5
+ * @spec openspec/changes/archive/2026-11-29-site-workplace-trainer-portal-design/tasks.md#task-T5
  */
 final class TrainerSteps {
 
@@ -54,7 +54,7 @@ final class TrainerSteps {
 	 *
 	 * @param string $trainerId The trainer whose steps these are.
 	 *
-	 * @spec openspec/changes/site-workplace-trainer-portal-design/tasks.md#task-T5
+	 * @spec openspec/changes/archive/2026-11-29-site-workplace-trainer-portal-design/tasks.md#task-T5
 	 */
 	public function __construct(
 		private readonly string $trainerId,
@@ -72,7 +72,7 @@ final class TrainerSteps {
 	 *
 	 * @return array<int, TrainerStep>
 	 *
-	 * @spec openspec/changes/site-workplace-trainer-portal-design/specs/portal-contribution/spec.md#requirement-a-workplace-trainer-lands-on-what-is-waiting-for-her
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-workplace-trainer-lands-on-what-is-waiting-for-her
 	 */
 	public function forPlacement(array $placement, array $written): array {
 		$steps = [$this->assessment(placement: $placement, assessments: ($written['assessments'] ?? []))];
@@ -92,7 +92,7 @@ final class TrainerSteps {
 	 *
 	 * @return array<int, TrainerStep>
 	 *
-	 * @spec openspec/changes/site-workplace-trainer-portal-design/tasks.md#task-T5
+	 * @spec openspec/changes/archive/2026-11-29-site-workplace-trainer-portal-design/tasks.md#task-T5
 	 */
 	public function mootFor(array $placement, array $agreements): array {
 		$steps = [

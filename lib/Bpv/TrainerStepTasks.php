@@ -29,7 +29,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/site-workplace-trainer-portal-design/tasks.md#task-T5
+ * @spec openspec/changes/archive/2026-11-29-site-workplace-trainer-portal-design/tasks.md#task-T5
  */
 
 declare(strict_types=1);
@@ -55,7 +55,7 @@ use Throwable;
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects) The task seam's value objects
  * (TaskImport, TaskAnswer, TaskTrigger, Task) are the contract itself.
  *
- * @spec openspec/changes/site-workplace-trainer-portal-design/tasks.md#task-T5
+ * @spec openspec/changes/archive/2026-11-29-site-workplace-trainer-portal-design/tasks.md#task-T5
  */
 class TrainerStepTasks {
 
@@ -94,7 +94,7 @@ class TrainerStepTasks {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/site-workplace-trainer-portal-design/specs/portal-contribution/spec.md#requirement-a-workplace-trainer-lands-on-what-is-waiting-for-her
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-workplace-trainer-lands-on-what-is-waiting-for-her
 	 */
 	public function syncPlacement(string $placementId, string $formerTrainerId=''): void {
 		$placement = $this->one(schema: 'bpv-placement', id: $placementId);
@@ -131,7 +131,7 @@ class TrainerStepTasks {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/site-workplace-trainer-portal-design/tasks.md#task-T5
+	 * @spec openspec/changes/archive/2026-11-29-site-workplace-trainer-portal-design/tasks.md#task-T5
 	 */
 	public function syncAgreement(string $agreementId): void {
 		$agreement   = $this->one(schema: 'praktijkovereenkomst', id: $agreementId);
@@ -149,7 +149,7 @@ class TrainerStepTasks {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/site-workplace-trainer-portal-design/tasks.md#task-T5
+	 * @spec openspec/changes/archive/2026-11-29-site-workplace-trainer-portal-design/tasks.md#task-T5
 	 */
 	public function syncTrainer(string $trainerId): void {
 		$trainerId = trim($trainerId);
