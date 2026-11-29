@@ -569,7 +569,7 @@
 					"label": "Invoices needing attention",
 					"icon": "Cash",
 					"route": "InvoicesNeedingAttention",
-					"order": 57,
+					"order": 55,
 					"visibleIf": {
 						"user.primaryRole": {
 							"in": [
