@@ -438,6 +438,8 @@ class PortalContributionProviderTest extends TestCase {
 		$this->assertSame(expected: '/apps/learniq/api/portal/proof-of-enrolment', actual: $proof['endpoint']);
 		$this->assertSame(expected: [], actual: $proof['fields']);
 		$this->assertSame(expected: 'learnerRef', actual: $proof['scopeClaim']);
+		// The PDF is kept on her enrolment: the site reads her enrolments again after it.
+		$this->assertSame(expected: ['learniq', 'enrolment'], actual: [$proof['register'], $proof['schema']]);
 
 		// T3: the overview of her results is asked the same way.
 		$results = $byId['requestResultsOverview'];
@@ -445,6 +447,7 @@ class PortalContributionProviderTest extends TestCase {
 		$this->assertSame(expected: '/apps/learniq/api/portal/results-overview', actual: $results['endpoint']);
 		$this->assertSame(expected: [], actual: $results['fields']);
 		$this->assertSame(expected: 'learnerRef', actual: $results['scopeClaim']);
+		$this->assertSame(expected: ['learniq', 'enrolment'], actual: [$results['register'], $results['schema']]);
 
 		$submission = $byId['createSubmission'];
 		$this->assertSame('create', $submission['type']);

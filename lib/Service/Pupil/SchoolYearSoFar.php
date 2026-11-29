@@ -21,7 +21,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/learner-list-and-page-follow-the-boards/tasks.md#T2
+ * @spec openspec/changes/archive/2026-11-29-learner-list-and-page-follow-the-boards/tasks.md#T2
  */
 
 declare(strict_types=1);
@@ -34,7 +34,7 @@ use OCA\Learniq\Service\Leave\LeaveCalendar;
 /**
  * The school year's start and the school days it has held so far.
  *
- * @spec openspec/changes/learner-list-and-page-follow-the-boards/tasks.md#T2
+ * @spec openspec/changes/archive/2026-11-29-learner-list-and-page-follow-the-boards/tasks.md#T2
  */
 class SchoolYearSoFar {
 
@@ -44,7 +44,7 @@ class SchoolYearSoFar {
 	 * @param LeaveCalendar      $calendar   Counts school days.
 	 * @param SchoolCalendarYear $schoolYear The school's school year, which says the day it starts.
 	 *
-	 * @spec openspec/changes/learner-list-and-page-follow-the-boards/tasks.md#T2
+	 * @spec openspec/changes/archive/2026-11-29-learner-list-and-page-follow-the-boards/tasks.md#T2
 	 */
 	public function __construct(
 		private readonly LeaveCalendar $calendar,
@@ -57,7 +57,7 @@ class SchoolYearSoFar {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/learner-list-and-page-follow-the-boards/tasks.md#T2
+	 * @spec openspec/changes/archive/2026-11-29-learner-list-and-page-follow-the-boards/tasks.md#T2
 	 */
 	public function start(): string {
 		return $this->schoolYear->start();
@@ -70,7 +70,7 @@ class SchoolYearSoFar {
 	 *
 	 * @return int|null The count, or null when today is not a date.
 	 *
-	 * @spec openspec/changes/learner-list-and-page-follow-the-boards/tasks.md#T2
+	 * @spec openspec/changes/archive/2026-11-29-learner-list-and-page-follow-the-boards/tasks.md#T2
 	 */
 	public function schoolDaysUpTo(string $today): ?int {
 		if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $today) !== 1) {

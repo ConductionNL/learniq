@@ -60,11 +60,29 @@ class PortalHourDayControllerTest extends TestCase {
 	 * @param bool                      $pupilExists Whether learnerRef resolves.
 	 * @param PortalOutcome|null        $outcome     What the writer returns.
 	 * @param bool                      $throws      Whether the writer throws.
+	 * @param mixed                     $upload      The photo the request carries.
 	 *
 	 * @return PortalHourDayController
 	 */
-	private function controller(?array $claims, array $params, bool $pupilExists = true, ?PortalOutcome $outcome = null, bool $throws = false): PortalHourDayController {
+	private function controller(
+		?array $claims,
+		array $params,
+		bool $pupilExists = true,
+		?PortalOutcome $outcome = null,
+		bool $throws = false,
+		mixed $upload = null
+	): PortalHourDayController {
 		$request = $this->createMock(IRequest::class);
+		// The day's photo, as portaliq forwards it multipart (bpv-hours-per-day T4).
+		$request->method('getUploadedFile')->willReturnCallback(
+			static function (string $key) use ($upload): mixed {
+				if ($key === 'photo') {
+					return $upload;
+				}
+
+				return null;
+			}
+		);
 		$request->method('getHeader')->willReturn('token');
 		$request->method('getParam')->willReturnCallback(static fn (string $key, $default = null) => $params[$key] ?? $default);
 
@@ -83,8 +101,13 @@ class PortalHourDayControllerTest extends TestCase {
 		$outcome = ($outcome ?? new PortalOutcome(status: 200, body: ['hourWeekId' => 'w-1', 'lifecycle' => 'draft']));
 		$days = $this->createMock(PortalHourDayWrite::class);
 		$days->method('write')->willReturnCallback(
-			function (string $learnerRef, array $body) use ($outcome, $throws): PortalOutcome {
-				$this->calls[] = ['learnerRef' => $learnerRef, 'body' => $body];
+			function (string $learnerRef, array $body, mixed $upload = null) use ($outcome, $throws): PortalOutcome {
+				$call = ['learnerRef' => $learnerRef, 'body' => $body];
+				if ($upload !== null) {
+					$call['upload'] = $upload;
+				}
+
+				$this->calls[] = $call;
 				if ($throws === true) {
 					throw new RuntimeException('SQLSTATE secret table name');
 				}
@@ -198,4 +221,23 @@ class PortalHourDayControllerTest extends TestCase {
 		self::assertSame(502, $broken->getStatus());
 		self::assertSame(['error' => 'downstream_error'], $broken->getData());
 	}//end testTheDayIsDelegatedWithTheWhitelistedFields()
+	/**
+	 * The photo the form carries reaches the writer as the request read it,
+	 * and work process codes sent multipart as their JSON arrive as the list
+	 * they were (bpv-hours-per-day T4).
+	 *
+	 * @spec openspec/changes/bpv-hours-per-day/specs/portal-contribution/spec.md#requirement-a-student-adds-a-photo-to-a-day
+	 *
+	 * @return void
+	 */
+	public function testThePhotoReachesTheWriterAndTheCodesReadBackAsAList(): void {
+		$upload = ['name' => 'bord.jpg', 'type' => 'image/jpeg', 'tmp_name' => '/tmp/x', 'size' => 10, 'error' => UPLOAD_ERR_OK];
+		$params = ['learnerRef' => 'lp-1', 'date' => '2026-10-05', 'werkprocesCodes' => '["B1-K1-W1","B1-K1-W2"]'];
+
+		$written = $this->controller(claims: $this->student(), params: $params, upload: $upload)->write();
+
+		self::assertSame(expected: 200, actual: $written->getStatus());
+		self::assertSame(expected: $upload, actual: $this->calls[0]['upload']);
+		self::assertSame(expected: ['B1-K1-W1', 'B1-K1-W2'], actual: $this->calls[0]['body']['werkprocesCodes']);
+	}//end testThePhotoReachesTheWriterAndTheCodesReadBackAsAList()
 }//end class

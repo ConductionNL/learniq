@@ -52,7 +52,7 @@ class BackfillReadableCopies implements IRepairStep {
 
 	private const REGISTER = 'learniq';
 
-	private const SCHEMAS = ['grade-entry', 'enrolment', 'portfolio-share', 'teacher-availability', 'learner-profile'];
+	private const SCHEMAS = ['grade-entry', 'enrolment', 'portfolio-share', 'teacher-availability', 'learner-profile', 'bpv-hour-week'];
 
 	/**
 	 * Pages through the schemas this step back-fills.
@@ -87,7 +87,7 @@ class BackfillReadableCopies implements IRepairStep {
 	 */
 	public function getName(): string {
 		return 'Write the readable course, group, portfolio, learner and teacher names on existing grades, enrolments, '
-			. 'portfolio shares and teacher availability';
+			. 'portfolio shares, teacher availability and weeks of BPV hours';
 	}//end getName()
 
 	/**

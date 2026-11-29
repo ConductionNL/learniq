@@ -21,7 +21,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/learner-list-and-page-follow-the-boards/tasks.md#T3
+ * @spec openspec/changes/archive/2026-11-29-learner-list-and-page-follow-the-boards/tasks.md#T3
  */
 
 declare(strict_types=1);
@@ -31,7 +31,7 @@ namespace OCA\Learniq\Service\Pupil;
 /**
  * The qualification line of a pupil's page header.
  *
- * @spec openspec/changes/learner-list-and-page-follow-the-boards/tasks.md#T3
+ * @spec openspec/changes/archive/2026-11-29-learner-list-and-page-follow-the-boards/tasks.md#T3
  */
 class QualificationLabel {
 
@@ -42,7 +42,7 @@ class QualificationLabel {
 	 *
 	 * @return string|null "Name (crebo 12345)", the name or the crebo alone, or null without a running placement.
 	 *
-	 * @spec openspec/changes/learner-list-and-page-follow-the-boards/tasks.md#T3
+	 * @spec openspec/changes/archive/2026-11-29-learner-list-and-page-follow-the-boards/tasks.md#T3
 	 */
 	public function forPlacements(array $placements): ?string {
 		$placement = $this->running(placements: $placements);

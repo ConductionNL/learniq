@@ -182,8 +182,8 @@ class RegulationAssignmentService implements RegulationAssignmentServiceInterfac
 	 *
 	 * @return array{created: list<string>, outOfScope: list<string>} The ids of the enrolments created and marked.
 	 *
-	 * @spec openspec/changes/compliance-assign-from-hr-roles/specs/compliance-rule-coverage/spec.md#requirement-a-change-of-department-roles-or-job-title-re-runs-the-assignment-for-that-person
-	 * @spec openspec/changes/compliance-assign-from-hr-roles/specs/compliance-rule-coverage/spec.md#requirement-dropping-out-of-scope-is-marked-never-withdrawn
+	 * @spec openspec/specs/compliance-rule-coverage/spec.md#requirement-a-change-of-department-roles-or-job-title-re-runs-the-assignment-for-that-person
+	 * @spec openspec/specs/compliance-rule-coverage/spec.md#requirement-dropping-out-of-scope-is-marked-never-withdrawn
 	 */
 	public function assignPerson(array $profile, string $today): array {
 		$result = ['created' => [], 'outOfScope' => []];

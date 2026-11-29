@@ -8,7 +8,7 @@
 //
 // Run via `node --test tests/unit-js/` (package.json `test:js-unit`).
 //
-// @spec openspec/changes/compliance-assign-from-hr-roles/tasks.md#task-4.1
+// @spec openspec/changes/archive/2026-11-29-compliance-assign-from-hr-roles/tasks.md#task-4.1
 
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
