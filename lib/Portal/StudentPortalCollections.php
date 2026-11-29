@@ -267,6 +267,7 @@ class StudentPortalCollections {
 			'returnAction',
 			'note',
 			'approvedByName',
+			'senderLine',
 			'approvedAt',
 			'lifecycle',
 		],
@@ -278,6 +279,9 @@ class StudentPortalCollections {
 		// "Uren aanpassen" under the message: her hours page with this week
 		// chosen, where she writes the day again (bpv-hours-per-day T3, D-5).
 		'actionField' => 'returnAction',
+		// "Petra Bakker, Praktijkopleider, Bakker Techniek BV" above it (board esdoornveen/Berichten;
+		// portaliq a-message-names-its-record-and-links-its-action).
+		'senderRoleField' => 'senderLine',
 	];
 
 	private const STUDENT_EXCUSE_REQUESTS = [
