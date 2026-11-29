@@ -17,6 +17,9 @@
  */
 import { expect, test } from '../fixtures.ts'
 
+// Every learniq schema requires tenant_id; the instance's default tenant.
+const TENANT = process.env.LEARNIQ_E2E_TENANT ?? '00000000-0000-4000-8000-000000000000'
+
 test.describe('timetabling-elective-lesson-signup', () => {
 	// @e2e openspec/specs/enrolment/spec.md#scenario-a-coordinator-offers-weekly-extra-maths
 	// @e2e openspec/specs/enrolment/spec.md#scenario-a-coordinator-places-a-learner-after-the-deadline
@@ -26,22 +29,23 @@ test.describe('timetabling-elective-lesson-signup', () => {
 		const created = await page.request.post(
 			'/index.php/apps/openregister/api/objects/learniq/elective-offer',
 			{
+				headers: { 'OCS-APIRequest': 'true' },
 				data: {
 					name: 'Keuzewerktijd wiskunde e2e',
+					tenant_id: TENANT,
 					capacityPerLesson: 24,
 					windowMode: 'relative',
 					opensDaysBefore: 7,
 					closesHoursBefore: 12,
-					lifecycle: 'open',
 				},
 			},
 		)
-		expect(created.ok()).toBeTruthy()
+		expect(created.ok(), `${created.status()} ${await created.text()}`).toBeTruthy()
 		const offer = await created.json()
 		const id = offer.id || offer['@self']?.id
 
 		await page.goto(`/index.php/apps/learniq/electives/offers/${id}/roster`)
-		await expect(page.getByRole('heading', { level: 1 })).toContainText(
+		await expect(page.getByTestId('cn-page-title')).toContainText(
 			'Keuzewerktijd wiskunde e2e',
 			{ timeout: 15_000 },
 		)
