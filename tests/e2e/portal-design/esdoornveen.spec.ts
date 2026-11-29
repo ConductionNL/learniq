@@ -610,10 +610,11 @@ test.describe.serial('esdoornveen: today\'s hours on his overview (Milan)', () =
 	const overview = async (browser: Parameters<Parameters<typeof test>[1]>[0]['browser']) => {
 		await ensurePortalAccount(MILAN.user, 'student', { learnerRef: MILAN.ref }, MILAN.name)
 		const page = await signInAs(browser, PORTAL, MILAN.user, { width: 1440, height: 1000 })
+		// The tasks block has read his placements, so a line that is absent is absent.
+		const placements = page.waitForResponse((res) => res.url().includes('/collections/learniq/bpv-placement') && res.ok())
 		await page.goto(`${siteUrl(PORTAL)}&route=${encodeURIComponent('/mijn')}`)
+		await placements
 		await expectTexts(page, ['Milan'])
-		// Every block has read its collection, so a line that is absent is absent.
-		await page.waitForLoadState('networkidle')
 		return page
 	}
 
