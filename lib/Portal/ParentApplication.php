@@ -32,6 +32,8 @@ namespace OCA\Learniq\Portal;
  * signed portal subject and refuses a round that is not open, so the action
  * declares no scope claim and no schema. The page is out of the menu: the
  * school's public "Aanmelden" page links to it, the drawn menu stays as it is.
+ *
+ * @spec openspec/changes/capability-rows-say-what-they-do/specs/enrolment/spec.md#requirement-an-applicant-submits-an-application-to-an-open-admissions-round
  */
 final class ParentApplication {
 

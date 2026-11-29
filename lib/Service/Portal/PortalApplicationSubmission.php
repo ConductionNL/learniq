@@ -40,6 +40,8 @@ use OCP\L10N\IFactory;
  * written into `applicantSubjectRef`, never taken from the form. The round
  * comes from {@see PortalApplicationRounds}; storing and submitting from
  * {@see PortalApplicationDraft}.
+ *
+ * @spec openspec/changes/capability-rows-say-what-they-do/specs/enrolment/spec.md#requirement-an-applicant-submits-an-application-to-an-open-admissions-round
  */
 class PortalApplicationSubmission {
 

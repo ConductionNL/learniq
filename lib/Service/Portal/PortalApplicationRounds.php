@@ -36,6 +36,8 @@ use Throwable;
  * Only a round of the portal's organisation counts: a named round of another
  * school reads as not found, so the form learns nothing of other schools'
  * rounds. Without a named round the one open round is taken.
+ *
+ * @spec openspec/changes/capability-rows-say-what-they-do/specs/enrolment/spec.md#requirement-an-applicant-submits-an-application-to-an-open-admissions-round
  */
 class PortalApplicationRounds {
 
