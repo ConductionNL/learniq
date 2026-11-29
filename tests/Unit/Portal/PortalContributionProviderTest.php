@@ -292,7 +292,8 @@ class PortalContributionProviderTest extends TestCase {
 
 			if ($collection['id'] === 'studentOwnSchool') {
 				// Her own profile: the row's own id is her learnerRef claim.
-				$this->assertSame(expected: ['id', 'learnerRef', false], actual: [$collection['scopeField'], $collection['scopeClaim'], isset($collection['via'])]);
+				$scope = [$collection['scopeField'], $collection['scopeClaim'], isset($collection['via'])];
+				$this->assertSame(expected: ['id', 'learnerRef', false], actual: $scope);
 				continue;
 			}
 
