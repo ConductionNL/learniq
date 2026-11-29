@@ -39,6 +39,7 @@
 		"CourseDaysMenu",
 		"ExamRegistrationsMenu",
 		"CourseParticipantsMenu",
+		"InvoicesNeedingAttentionMenu",
 		"CourseEvaluationResponsesMenu",
 		"CoursePackageImportReportsMenu",
 		"CourseQualityReportMenu",

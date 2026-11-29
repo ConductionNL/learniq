@@ -410,6 +410,7 @@ const KNOWN_UNLINKED = {
 		'ConferenceScheduleBoardMenu',
 		'CourseDaysMenu',
 		'CourseParticipantsMenu',
+		'InvoicesNeedingAttentionMenu',
 		'DossierNotesMenu',
 		'ExamAccommodationsMenu',
 		'ExamRegistrationsMenu',
@@ -452,6 +453,7 @@ const KNOWN_UNLINKED = {
 		'ConferenceScheduleBoardMenu',
 		'CourseDaysMenu',
 		'CourseParticipantsMenu',
+		'InvoicesNeedingAttentionMenu',
 		'DossierReviewsMenu',
 		'ExamAccommodationsMenu',
 		'ExamRegistrationsMenu',
@@ -678,15 +680,17 @@ test('the full profile is exactly the plain manifest build', () => {
 	// footer for every signed-in user (footer 2 -> 3).
 	// 117 with Exam registrations (exam-registration-and-certificate-issue);
 	// 118 since school-activities-staff-side added Activities at the top
-	// level, beside the School calendar and Permission slips.
-	assert.equal(entries.length, 118)
+	// level, beside the School calendar and Permission slips; 119 with
+	// Invoices needing attention (academy-invoices-on-the-portal T3).
+	assert.equal(entries.length, 119)
 	// 29 top-level items: the AI disclosure and Activities are two of them.
 	assert.equal(plain.menu.length, 29)
 	// 106 in main: Course days, Permission slips, Leave to decide and
-	// Participants each added one; 108 with Exam registrations and Activities.
+	// Participants each added one; 108 with Exam registrations and Activities;
+	// 109 with Invoices needing attention.
 	assert.deepEqual(
 		[count('main'), count('footer'), count('settings')],
-		[108, 3, 7],
+		[109, 3, 7],
 	)
 	// 347 since the four unreached pages (BulkEnrol, CohortTimetable,
 	// MarkAttendanceView, SubmitExcuseModal) became actions; 348 with
@@ -701,8 +705,9 @@ test('the full profile is exactly the plain manifest build', () => {
 	// CourseParticipants and CourseParticipantDetail (training-provider-course-days T7).
 	// One more with ExamRegistrations (exam-registration-and-certificate-issue);
 	// 361 with SchoolActivities (school-activities-staff-side); 363 with
-	// ExamObjections and ExamObjectionDetail (exam-committee-today-and-keuzedelen T3).
-	assert.equal(plain.pages.length, 363)
+	// ExamObjections and ExamObjectionDetail (exam-committee-today-and-keuzedelen T3);
+	// 364 with InvoicesNeedingAttention (academy-invoices-on-the-portal T3).
+	assert.equal(plain.pages.length, 364)
 })
 
 test('menu-layout.json holds no profile key, so the full profile cannot gain an overlay', () => {

@@ -565,6 +565,21 @@
 					}
 				},
 				{
+					"id": "InvoicesNeedingAttentionMenu",
+					"label": "Invoices needing attention",
+					"icon": "Cash",
+					"route": "InvoicesNeedingAttention",
+					"order": 57,
+					"visibleIf": {
+						"user.primaryRole": {
+							"in": [
+								"administration-manager",
+								"admin"
+							]
+						}
+					}
+				},
+				{
 					"id": "SessionsThisWeekMenu",
 					"label": "This week's sessions",
 					"icon": "Calendar",
@@ -3338,6 +3353,85 @@
 				"countText": "{shown} of {total} participants",
 				"bulkNoun": "participants",
 				"rowRoute": "CourseParticipantDetail"
+			}
+		},
+		{
+			"id": "InvoicesNeedingAttention",
+			"route": "/course-bookings/invoices-needing-attention",
+			"type": "index",
+			"title": "Invoices needing attention",
+			"_note": "academy-invoices-on-the-portal T3 (board warmtepompacademie/LqRolC, 'Facturen die aandacht vragen'): the company bookings past confirmation whose invoice is missing (no price, no company e-mail address, no shillinq administration, or a refused raise) or overdue. invoiceAttention is OpenRegister's materialised calculation on the booking; shillinq owns the invoice itself, so the list shows the booking and its invoice status only. Read only: a booking is fixed at its course or company, after which the next re-derivation asks shillinq again.",
+			"config": {
+				"register": "learniq",
+				"schema": "CourseBooking",
+				"showTitle": true,
+				"readOnly": true,
+				"filter": {
+					"invoiceAttention": true
+				},
+				"columns": [
+					{
+						"key": "bookingNumber",
+						"label": "Booking number"
+					},
+					{
+						"key": "courseName",
+						"label": "Course"
+					},
+					{
+						"key": "dayLabel",
+						"label": "Course day"
+					},
+					{
+						"key": "participantCount",
+						"label": "Places"
+					},
+					{
+						"key": "confirmedAt",
+						"label": "Confirmed on",
+						"formatter": "date"
+					},
+					{
+						"key": "invoiceStatus",
+						"label": "Invoice",
+						"enum": [
+							"open",
+							"paid",
+							"overdue",
+							"credited"
+						],
+						"enumLabels": {
+							"open": "Open",
+							"paid": "Paid",
+							"overdue": "Overdue",
+							"credited": "Credited"
+						},
+						"colorMap": {
+							"open": "default",
+							"paid": "success",
+							"overdue": "error",
+							"credited": "default"
+						}
+					}
+				],
+				"quickFilters": [
+					{
+						"label": "All",
+						"filter": {},
+						"showCount": true,
+						"default": true
+					},
+					{
+						"label": "Overdue",
+						"filter": {
+							"invoiceStatus": "overdue"
+						},
+						"showCount": true
+					}
+				],
+				"defaultSort": "confirmedAt",
+				"countText": "{shown} of {total} bookings",
+				"bulkNoun": "bookings"
 			}
 		},
 		{
