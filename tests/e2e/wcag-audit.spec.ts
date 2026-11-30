@@ -121,6 +121,8 @@ async function concreteRoute(page: Page, p: ManifestPage): Promise<string | null
 }
 
 test.describe(`learniq WCAG 2.1 A/AA audit as ${AUDIENCE} (${pages.length} pages)`, () => {
+	// Pages are independent: let --workers spread them.
+	test.describe.configure({ mode: 'parallel' })
 	test.skip(process.env.WCAG_AUDIT !== '1', 'opt-in: set WCAG_AUDIT=1')
 	test.beforeAll(() => fs.mkdirSync(OUT_DIR, { recursive: true }))
 
