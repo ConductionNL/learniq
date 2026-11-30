@@ -6,7 +6,7 @@
 // when nothing is sent, and what the screen shows after a refusal.
 //
 // @spec openspec/specs/portable-learning-record/spec.md#scenario-a-learner-creates-a-share-with-a-mandatory-expiry
-// @spec openspec/changes/capability-rows-say-what-they-do/specs/portable-learning-record/spec.md#requirement-a-learner-downloads-the-signed-bundle-of-their-record-and-it-carries-a-verifiable-signature
+// @spec openspec/specs/portable-learning-record/spec.md#requirement-a-learner-downloads-the-signed-bundle-of-their-record-and-it-carries-a-verifiable-signature
 
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'

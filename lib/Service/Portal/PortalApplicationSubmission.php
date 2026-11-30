@@ -41,7 +41,7 @@ use OCP\L10N\IFactory;
  * comes from {@see PortalApplicationRounds}; storing and submitting from
  * {@see PortalApplicationDraft}.
  *
- * @spec openspec/changes/capability-rows-say-what-they-do/specs/enrolment/spec.md#requirement-an-applicant-submits-an-application-to-an-open-admissions-round
+ * @spec openspec/specs/enrolment/spec.md#requirement-an-applicant-submits-an-application-to-an-open-admissions-round
  */
 class PortalApplicationSubmission {
 
@@ -115,7 +115,7 @@ class PortalApplicationSubmission {
 	 *
 	 * @return PortalOutcome 201 with the application id, or a refusal.
 	 *
-	 * @spec openspec/changes/capability-rows-say-what-they-do/specs/enrolment/spec.md#requirement-an-applicant-submits-an-application-to-an-open-admissions-round
+	 * @spec openspec/specs/enrolment/spec.md#requirement-an-applicant-submits-an-application-to-an-open-admissions-round
 	 */
 	public function submit(array $claims, array $body, ?DateTimeImmutable $now=null): PortalOutcome {
 		$now = ($now ?? new DateTimeImmutable());

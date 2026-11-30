@@ -9,7 +9,7 @@
 //
 // Run via `node --test tests/unit-js/` (package.json `test:js-unit`).
 //
-// @spec openspec/changes/capability-rows-say-what-they-do/specs/school-structure/spec.md#requirement-a-learner-picks-and-submits-their-electives-from-the-picker
+// @spec openspec/specs/school-structure/spec.md#requirement-a-learner-picks-and-submits-their-electives-from-the-picker
 
 import assert from 'node:assert/strict'
 import { test } from 'node:test'

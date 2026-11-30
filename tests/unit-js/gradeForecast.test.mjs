@@ -5,7 +5,7 @@
 // it would become and whether that passes; nothing is saved.
 // Run by `npm run test:js-unit`.
 //
-// @spec openspec/changes/capability-rows-say-what-they-do/specs/grading/spec.md#scenario-a-learner-tries-a-possible-next-mark
+// @spec openspec/specs/grading/spec.md#scenario-a-learner-tries-a-possible-next-mark
 
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'

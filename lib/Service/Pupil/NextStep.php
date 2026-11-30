@@ -22,7 +22,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/learner-list-and-page-follow-the-boards/specs/pupil-dossier/spec.md#requirement-the-pupils-page-opens-with-a-header-one-next-step-and-the-people-around-the-pupil
+ * @spec openspec/specs/pupil-dossier/spec.md#requirement-the-pupils-page-opens-with-a-header-one-next-step-and-the-people-around-the-pupil
  */
 
 declare(strict_types=1);
@@ -36,7 +36,7 @@ use Exception;
 /**
  * Picks the pupil's next step.
  *
- * @spec openspec/changes/learner-list-and-page-follow-the-boards/specs/pupil-dossier/spec.md#requirement-the-pupils-page-opens-with-a-header-one-next-step-and-the-people-around-the-pupil
+ * @spec openspec/specs/pupil-dossier/spec.md#requirement-the-pupils-page-opens-with-a-header-one-next-step-and-the-people-around-the-pupil
  */
 final class NextStep {
 
@@ -82,7 +82,7 @@ final class NextStep {
 	 *
 	 * @return array<string, mixed>|null kind, at, sourceId, chosenBy, confirmed, detail, lines (at most three) and action.
 	 *
-	 * @spec openspec/changes/learner-list-and-page-follow-the-boards/tasks.md#T3
+	 * @spec openspec/changes/archive/2026-11-29-learner-list-and-page-follow-the-boards/tasks.md#T3
 	 */
 	public function first(array $slots, array $visits, array $flags, DateTimeImmutable $now): ?array {
 		return ($this->conference(slots: $slots, now: $now)

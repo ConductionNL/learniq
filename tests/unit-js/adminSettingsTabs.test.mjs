@@ -6,7 +6,7 @@
 // tab in the address fragment, only the open tab mounted, the underline strip.
 // Old `?tab=<id>` and `#section-<id>` links are turned into `#<id>` once.
 //
-// @spec openspec/changes/admin-settings-tabs/specs/navigation/spec.md#requirement-the-admin-page-is-one-tabbed-page
+// @spec openspec/specs/navigation/spec.md#requirement-the-admin-page-is-one-tabbed-page
 
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
@@ -78,6 +78,15 @@ test('the shell keeps the tab in the fragment, mounts only the open tab and draw
 	assert.match(source, /\btabInFragment\b/)
 	assert.match(source, /\blazyTabs\b/)
 	assert.match(source, /look="board"/)
+})
+
+test('the admin template links the nextcloud-vue stylesheet, or the strip draws as unstyled buttons', () => {
+	// The bundle no longer injects the library CSS (webpack LibraryStylesheetCopy
+	// writes css/nextcloud-vue.css); every template that mounts Cn components
+	// links it. Without it the underline strip rendered as Nextcloud's filled
+	// pill buttons (reference-stack pixel pass, 29 Nov 2026).
+	const template = readFileSync(new URL('../../templates/settings/admin.php', import.meta.url), 'utf8')
+	assert.match(template, /Util::addStyle\(\$appId, 'nextcloud-vue'\)/)
 })
 
 test('the path under the title names the open tab, and General when none is open', () => {

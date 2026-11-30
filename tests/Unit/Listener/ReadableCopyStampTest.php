@@ -168,6 +168,50 @@ class ReadableCopyStampTest extends TestCase {
 	}//end testAShareNamesItsPortfolioAndLearner()
 
 	/**
+	 * A week of BPV hours names its student and its working days, whatever
+	 * the client sent; a week without its own student is named through its
+	 * placement (trainer-reads-whose-week-it-is).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/bpv/spec.md#requirement-the-trainer-reads-whose-week-it-is
+	 */
+	public function testAWeekOfHoursNamesItsStudentAndDays(): void {
+		$sent = ['learnerRef' => 'profile-daan', 'isoWeek' => '2026-W40', 'learnerName' => 'Iemand anders', 'weekLabel' => 'x'];
+		$event = new ObjectCreatingEvent(OrEntityFactory::make($sent, 'bpv-hour-week'));
+		$this->makeStamp(slug: 'bpv-hour-week')->handle($event);
+		self::assertSame(
+			expected: ['learnerName' => 'Daan Visser', 'weekLabel' => '28 september tot en met 2 oktober'],
+			actual: $event->getModifiedData()
+		);
+
+		$this->store->rows['bpv-placement'] = [['id' => 'placement-1', 'learnerRef' => 'profile-daan']];
+		$copies = new ReadableCopies(objectService: $this->objectServiceOverStore(), users: $this->users());
+		self::assertSame(
+			expected: ['learnerName' => 'Daan Visser', 'weekLabel' => '29 december tot en met 2 januari'],
+			actual: $copies->derive(slug: 'bpv-hour-week', row: ['bpvPlacementId' => 'placement-1', 'isoWeek' => '2026-W01'])
+		);
+		self::assertSame(
+			expected: ['learnerName' => null, 'weekLabel' => null],
+			actual: $copies->derive(slug: 'bpv-hour-week', row: ['isoWeek' => '2026-W54'])
+		);
+	}//end testAWeekOfHoursNamesItsStudentAndDays()
+
+	/**
+	 * An ObjectService mock that reads the fake store.
+	 *
+	 * @return ObjectService
+	 */
+	private function objectServiceOverStore(): ObjectService {
+		$objectService = $this->createMock(originalClassName: ObjectService::class);
+		$objectService->method('findAll')->willReturnCallback(
+			fn (array $config = [], bool $_rbac = true, bool $_multitenancy = true): array => $this->store->findAll($config, $_rbac, $_multitenancy)
+		);
+
+		return $objectService;
+	}//end objectServiceOverStore()
+
+	/**
 	 * A share opens its portfolio whole only without a selection: then the
 	 * server stamps the portfolio id, which the assessor portal joins on; a
 	 * share that selects entries stamps none, and a value a client sends is
@@ -370,6 +414,14 @@ class ReadableCopyStampTest extends TestCase {
 			'GradeEntry' => ['learnerId' => 'pupil-1', 'curriculumPlanId' => 'ee010005-0000-4000-8000-000000000001', 'componentId' => 'c-1', 'gradeScaleId' => 'ee010006-0000-4000-8000-000000000001', 'courseId' => 'ee010004-0000-4000-8000-000000000001', 'courseName' => 'Rekenen', 'value' => 8.0, 'weight' => 2, 'tenant_id' => self::TENANT],
 			'Enrolment' => ['learnerId' => 'pupil-1', 'courseId' => 'ee010004-0000-4000-8000-000000000001', 'source' => 'admission', 'cohortId' => 'ee010003-0000-4000-8000-000000000007', 'cohortName' => 'Groep 6', 'tenant_id' => self::TENANT],
 			'PortfolioShare' => ['portfolioId' => 'ee010009-0000-4000-8000-000000000001', 'portfolioTitle' => 'Proeve meterkast', 'learnerName' => 'Daan Visser', 'sharedWithKind' => 'external-assessor', 'sharedBy' => 'teacher-1', 'tenant_id' => self::TENANT],
+			'BpvHourWeek' => [
+				'bpvPlacementId' => 'ee010015-0000-4000-8000-000000000001',
+				'learnerRef' => 'ee01000c-0000-4000-8000-000000000001',
+				'isoWeek' => '2026-W40',
+				'learnerName' => 'Daan Visser',
+				'weekLabel' => '28 september tot en met 2 oktober',
+				'tenant_id' => self::TENANT,
+			],
 			'TeacherAvailability' => ['conferenceRoundId' => 'ee010020-0000-4000-8000-000000000001', 'teacherId' => 'po-leerkracht-09', 'teacherName' => 'Meester Daan', 'blocks' => [['startsAt' => '2026-10-15T16:00:00+00:00', 'endsAt' => '2026-10-15T18:00:00+00:00']], 'tenant_id' => self::TENANT, 'lifecycle' => 'submitted'],
 		];
 
@@ -379,7 +431,7 @@ class ReadableCopyStampTest extends TestCase {
 			self::assertTrue($result->isValid(), $schema . ': ' . json_encode($result->error()?->message()));
 
 			$nulls = $row;
-			foreach (['courseName', 'cohortName', 'portfolioTitle', 'learnerName', 'teacherName'] as $copy) {
+			foreach (['courseName', 'cohortName', 'portfolioTitle', 'learnerName', 'teacherName', 'weekLabel'] as $copy) {
 				if (array_key_exists($copy, $nulls) === true) {
 					$nulls[$copy] = null;
 				}

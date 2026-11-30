@@ -26,7 +26,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bpv-hours-per-day/specs/bpv/spec.md#requirement-a-week-of-bpv-hours-holds-its-days
+ * @spec openspec/specs/bpv/spec.md#requirement-a-week-of-bpv-hours-holds-its-days
  */
 
 declare(strict_types=1);
@@ -38,7 +38,7 @@ use DateTimeImmutable;
 /**
  * Normalises the day lines of a week and sums their hours.
  *
- * @spec openspec/changes/bpv-hours-per-day/specs/bpv/spec.md#requirement-a-week-of-bpv-hours-holds-its-days
+ * @spec openspec/specs/bpv/spec.md#requirement-a-week-of-bpv-hours-holds-its-days
  */
 final class HourDayLines {
 
@@ -82,7 +82,7 @@ final class HourDayLines {
 	 *
 	 * @return array{days: array<int, array<string, mixed>>, total: float, refusal: string|null}
 	 *
-	 * @spec openspec/changes/bpv-hours-per-day/specs/bpv/spec.md#requirement-a-week-of-bpv-hours-holds-its-days
+	 * @spec openspec/specs/bpv/spec.md#requirement-a-week-of-bpv-hours-holds-its-days
 	 */
 	public function normalise(array $days, string $isoWeek): array {
 		$week = self::weekDates(isoWeek: $isoWeek);
@@ -122,7 +122,7 @@ final class HourDayLines {
 	 *
 	 * @return array<int, array<string, mixed>>|null The lines, or null when no line holds that date.
 	 *
-	 * @spec openspec/changes/bpv-hours-per-day/specs/bpv/spec.md#requirement-a-returned-week-names-the-day-and-the-question
+	 * @spec openspec/specs/bpv/spec.md#requirement-a-returned-week-names-the-day-and-the-question
 	 */
 	public static function withQuestion(array $days, string $date, string $question): ?array {
 		$lines = array_values(array_filter($days, 'is_array'));

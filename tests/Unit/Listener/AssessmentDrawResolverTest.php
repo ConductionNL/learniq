@@ -303,7 +303,7 @@ class AssessmentDrawResolverTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/capability-rows-say-what-they-do/specs/assessment/spec.md#requirement-each-learner-gets-their-own-random-draw-from-the-item-pool
+	 * @spec openspec/specs/assessment/spec.md#requirement-each-learner-gets-their-own-random-draw-from-the-item-pool
 	 */
 	public function testTwoLearnersEachGetTheirOwnDraw(): void {
 		$this->seed(

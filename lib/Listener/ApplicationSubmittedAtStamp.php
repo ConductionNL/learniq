@@ -22,7 +22,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/capability-rows-say-what-they-do/specs/enrolment/spec.md#requirement-an-applicant-submits-an-application-to-an-open-admissions-round
+ * @spec openspec/specs/enrolment/spec.md#requirement-an-applicant-submits-an-application-to-an-open-admissions-round
  */
 
 declare(strict_types=1);
@@ -44,7 +44,7 @@ use OCP\EventDispatcher\IEventListener;
  *
  * @template-implements IEventListener<Event>
  *
- * @spec openspec/changes/capability-rows-say-what-they-do/specs/enrolment/spec.md#scenario-an-applicant-applies-before-the-deadline
+ * @spec openspec/specs/enrolment/spec.md#scenario-an-applicant-applies-before-the-deadline
  */
 class ApplicationSubmittedAtStamp implements IEventListener {
 
@@ -74,7 +74,7 @@ class ApplicationSubmittedAtStamp implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/capability-rows-say-what-they-do/specs/enrolment/spec.md#scenario-an-applicant-applies-before-the-deadline
+	 * @spec openspec/specs/enrolment/spec.md#scenario-an-applicant-applies-before-the-deadline
 	 */
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectTransitionedEvent === false || $event->getTo() !== 'submitted') {

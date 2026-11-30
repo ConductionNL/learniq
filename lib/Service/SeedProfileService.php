@@ -65,6 +65,13 @@ class SeedProfileService implements SeedProfileServiceInterface {
 	private const PROFILE_DIR = '/lib/Settings/profiles';
 
 	/**
+	 * Each descriptor's wizard card, so listing the sets does not decode them.
+	 *
+	 * @var SeedProfileCardCache
+	 */
+	private readonly SeedProfileCardCache $cards;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ExampleSetSources     $sources     The app manager, the generated set and the loaded sets record.
@@ -73,6 +80,8 @@ class SeedProfileService implements SeedProfileServiceInterface {
 	 * @param LoggerInterface       $logger      Records what was imported or skipped.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#requirement-the-wizard-lists-the-shipped-sets-next-to-the-generated-one
 	 */
 	public function __construct(
 		private readonly ExampleSetSources $sources,
@@ -80,6 +89,7 @@ class SeedProfileService implements SeedProfileServiceInterface {
 		private readonly ContainerInterface $container,
 		private readonly LoggerInterface $logger,
 	) {
+		$this->cards = new SeedProfileCardCache(container: $this->container);
 	}//end __construct()
 
 	/**
@@ -478,23 +488,33 @@ class SeedProfileService implements SeedProfileServiceInterface {
 	 * A malformed or non-profile file is SKIPPED rather than fatal: one bad
 	 * file must not make every other example set unreachable.
 	 *
+	 * Answered from the card cache while this exact file (path, size, mtime)
+	 * was read before, so listing the sets costs a stat per file.
+	 *
 	 * @param string $path The descriptor path.
 	 *
 	 * @return array{id: string, segment: string, label: string, description: string, order: int, objectCount: int, icon: string}|null The block.
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#requirement-the-wizard-lists-the-shipped-sets-next-to-the-generated-one
 	 */
 	private function readProfileMeta(string $path): ?array {
-		$data = $this->decode(path: $path);
-		if ($data === null) {
-			$this->logger->warning('[SeedProfileService] unreadable or malformed example set: ' . basename($path));
-			return null;
-		}
+		return $this->cards->remember(
+			path: $path,
+			read: function () use ($path): ?array {
+				$data = $this->decode(path: $path);
+				if ($data === null) {
+					$this->logger->warning('[SeedProfileService] unreadable or malformed example set: ' . basename($path));
+					return null;
+				}
 
-		$meta = (new SeedProfileCards())->metaOf(data: $data);
-		if ($meta === null) {
-			$this->logger->warning('[SeedProfileService] example set declares no profile block: ' . basename($path));
-		}
+				$meta = (new SeedProfileCards())->metaOf(data: $data);
+				if ($meta === null) {
+					$this->logger->warning('[SeedProfileService] example set declares no profile block: ' . basename($path));
+				}
 
-		return $meta;
+				return $meta;
+			}
+		);
 	}//end readProfileMeta()
 
 	/**

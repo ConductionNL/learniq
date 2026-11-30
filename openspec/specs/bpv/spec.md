@@ -474,3 +474,73 @@ The BPV-begeleider view of Today MUST show her First today (a student without a 
 - **WHEN** Ruud Hermans opens Today as BPV-begeleider
 - **THEN** the card reads "Daan Smits (MT2A) heeft nog geen BPV-plek"
 - @e2e exclude staff screen; spec-only proposal
+
+### Requirement: A week of BPV hours holds its days
+
+A `bpv-hour-week` MUST hold day lines with date, start and end time, break, hours, description, work process codes and an optional photo, and its submitted hours MUST be the sum of its day lines. A day line's date MUST fall inside the week, and its hours MUST be the time between start and end minus the break.
+
+#### Scenario: Monday 08.00 to 16.30 with 30 minutes break
+- **GIVEN** Milan's week 41
+- **WHEN** he writes Monday 5 October from 08.00 to 16.30 with 30 minutes break
+- **THEN** the day reads 8 hours and the week's submitted hours include them
+- @e2e tests/e2e/portal-design/esdoornveen.spec.ts
+
+### Requirement: A returned week names the day and the question
+
+When a praktijkopleider returns a week, she MUST name one of its days and write a question; the week MUST record both on that day line, and the student MUST receive a notice from her with the question and a link to change that day.
+
+#### Scenario: The dentist on Tuesday
+- **GIVEN** Milan wrote 8 hours on Tuesday 29 September
+- **WHEN** Petra returns week 40 naming Tuesday with "Volgens mij ging je om 14.00 uur naar de tandarts"
+- **THEN** Milan's messages show "Vraag over je uren van dinsdag 29 september" with "Uren aanpassen", and the day reads "Teruggestuurd"
+- @e2e tests/e2e/portal-design/esdoornveen.spec.ts
+
+#### Scenario: A return without a question
+- **GIVEN** a submitted week
+- **WHEN** the trainer returns it with no day or no question
+- **THEN** the return is refused in words
+- @e2e exclude refusal asserted in the guard's unit tests
+
+### Requirement: The trainer reads whose week it is
+
+A week of BPV hours waiting for the workplace trainer MUST show the student's name and the week's working days in words, next to the hours. The server MUST write both from the week, and from its placement when the week names no student, and replace any value a client sends.
+
+#### Scenario: Petra's weeks to approve
+- **GIVEN** Milan sent his hours for ISO week 2026-W40
+- **WHEN** Petra opens her overview
+- **THEN** the waiting week reads "Milan de Groot" and "28 september tot en met 2 oktober"
+- Covered by PHPUnit `ReadableCopyStampTest::testAWeekOfHoursNamesItsStudentAndDays` and live by `tests/e2e/portal-design/esdoornveen.spec.ts` ("Petra's overview names the student and the days of the waiting week")
+
+### Requirement: A coordinator links a learner to a training company in a placement
+
+A coordinator MUST be able to create a `BpvPlacement` that names the learner (`learnerId` and `learnerRef`), the training company by name and KvK number, the workplace supervisor (`practicalTrainerId`), the school coach and the period. The placement MUST start as `proposed`. While the student is still looking for a company the placement MAY be saved without the company and its KvK number; the `checkLeerbedrijf` transition MUST be refused until it names both, and the refusal MUST name what is missing. The learner's placement and the supervisor's placements MUST each list it.
+
+#### Scenario: A coordinator places a learner at a company
+
+- **GIVEN** a learner "Milan" and a workplace supervisor at "Bakker Techniek BV", KvK 12345678
+- **WHEN** a coordinator creates a placement for Milan at Bakker Techniek BV with that supervisor, his school coach and the period September to January
+- **THEN** the placement is stored as `proposed` with the company name, KvK number, supervisor, coach and period
+- **AND** the supervisor's page lists the placement
+
+#### Scenario: A placement without a company is refused for the leerbedrijf check
+
+- **GIVEN** a placement for Noor that is still looking for a company, saved without a training company name or KvK number
+- **WHEN** a coordinator sends it to the leerbedrijf check (`checkLeerbedrijf`)
+- **THEN** the transition is refused, naming the training company and its KvK number
+
+#### Scenario: A company without its KvK number is refused for the leerbedrijf check
+
+- **GIVEN** a placement naming "Bakker Techniek BV" without a KvK number
+- **WHEN** a coordinator sends it to the leerbedrijf check
+- **THEN** the transition is refused, naming the KvK number
+
+### Requirement: A school coach writes up a visit or a three-way conversation for a placement
+
+A school coach MUST be able to record a `BpvVisitReport` for a placement with the date, the kind of visit (`voortgangsbezoek`, `tussentijds-gesprek`, `eindgesprek` or `incident`), the people present by role and name, a narrative and the agreed action points. Finalizing the report MUST move it from `draft` to `finalized`.
+
+#### Scenario: A coach records a three-way conversation
+
+- **GIVEN** an active placement of Jesse at Van Dijk Machinebouw
+- **WHEN** his school coach records a `tussentijds-gesprek` on 13 October with Jesse, his workplace supervisor and herself present, a narrative and two action points, and finalizes it
+- **THEN** the report is `finalized` with the date, kind, attendees, narrative and action points
+- **AND** it is linked to Jesse's placement and to his learner profile

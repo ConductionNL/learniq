@@ -9,7 +9,7 @@
 //
 // Run via `node --test tests/unit-js/` (package.json `test:js-unit`).
 //
-// @spec openspec/changes/capability-rows-say-what-they-do/specs/assessment/spec.md#requirement-a-teacher-scores-the-same-open-question-across-every-learners-attempt-before-the-next-question
+// @spec openspec/specs/assessment/spec.md#requirement-a-teacher-scores-the-same-open-question-across-every-learners-attempt-before-the-next-question
 
 import assert from 'node:assert/strict'
 import { test } from 'node:test'

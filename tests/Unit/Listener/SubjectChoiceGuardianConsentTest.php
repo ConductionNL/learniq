@@ -16,7 +16,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/capability-rows-say-what-they-do/specs/school-structure/spec.md#requirement-a-minor-s-own-subject-choice-waits-for-a-guardian-s-consent
+ * @spec openspec/specs/school-structure/spec.md#requirement-a-minor-s-own-subject-choice-waits-for-a-guardian-s-consent
  */
 
 declare(strict_types=1);
@@ -47,7 +47,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * then the choice is checked against the plan. Consent by anyone else, or no
  * consent, keeps it waiting; an adult's choice is checked at once.
  *
- * @spec openspec/changes/capability-rows-say-what-they-do/specs/school-structure/spec.md#requirement-a-minor-s-own-subject-choice-waits-for-a-guardian-s-consent
+ * @spec openspec/specs/school-structure/spec.md#requirement-a-minor-s-own-subject-choice-waits-for-a-guardian-s-consent
  */
 #[CoversClass(SubjectChoiceValidator::class)]
 #[CoversClass(GuardianConsentHold::class)]
@@ -186,7 +186,7 @@ class SubjectChoiceGuardianConsentTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/capability-rows-say-what-they-do/specs/school-structure/spec.md#scenario-a-15-year-old-submits-their-own-choice
+	 * @spec openspec/specs/school-structure/spec.md#scenario-a-15-year-old-submits-their-own-choice
 	 */
 	public function testAFifteenYearOldsOwnChoiceWaitsForConsent(): void {
 		$this->validator()->handle($this->submitted(choice: self::choice(learnerId: 'noor')));
@@ -199,7 +199,7 @@ class SubjectChoiceGuardianConsentTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/capability-rows-say-what-they-do/specs/school-structure/spec.md#scenario-the-guardian-consents
+	 * @spec openspec/specs/school-structure/spec.md#scenario-the-guardian-consents
 	 */
 	public function testTheLinkedGuardiansConsentLetsTheChoiceBeChecked(): void {
 		$old = self::choice(learnerId: 'noor');

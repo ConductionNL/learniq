@@ -10,7 +10,7 @@
 //
 // Run via `node --test tests/unit-js/` (package.json `test:js-unit`).
 //
-// @spec openspec/changes/capability-rows-say-what-they-do/specs/avg-verwerkingsregister/spec.md#requirement-a-schema-that-is-added-or-changed-reaches-the-record-of-processing-without-anyone-editing-the-record
+// @spec openspec/specs/avg-verwerkingsregister/spec.md#requirement-a-schema-that-is-added-or-changed-reaches-the-record-of-processing-without-anyone-editing-the-record
 
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'

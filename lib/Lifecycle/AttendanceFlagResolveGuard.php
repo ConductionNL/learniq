@@ -24,7 +24,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/capability-rows-say-what-they-do/specs/attendance/spec.md#requirement-a-reported-attendance-flag-is-not-closed-until-the-municipalitys-feedback-is-recorded
+ * @spec openspec/specs/attendance/spec.md#requirement-a-reported-attendance-flag-is-not-closed-until-the-municipalitys-feedback-is-recorded
  */
 
 declare(strict_types=1);
@@ -44,7 +44,7 @@ use Psr\Log\LoggerInterface;
  * read from the stored flag. Fails closed: a flag without a recorded answer
  * whose stored state cannot be read is refused.
  *
- * @spec openspec/changes/capability-rows-say-what-they-do/specs/attendance/spec.md#requirement-a-reported-attendance-flag-is-not-closed-until-the-municipalitys-feedback-is-recorded
+ * @spec openspec/specs/attendance/spec.md#requirement-a-reported-attendance-flag-is-not-closed-until-the-municipalitys-feedback-is-recorded
  */
 class AttendanceFlagResolveGuard implements LifecycleGuardInterface {
 
@@ -88,7 +88,7 @@ class AttendanceFlagResolveGuard implements LifecycleGuardInterface {
 	 *
 	 * @return GuardResult Allow, or deny with the reason shown to the caller.
 	 *
-	 * @spec openspec/changes/capability-rows-say-what-they-do/specs/attendance/spec.md#requirement-a-reported-attendance-flag-is-not-closed-until-the-municipalitys-feedback-is-recorded
+	 * @spec openspec/specs/attendance/spec.md#requirement-a-reported-attendance-flag-is-not-closed-until-the-municipalitys-feedback-is-recorded
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The signature is LifecycleGuardInterface's.
 	 */

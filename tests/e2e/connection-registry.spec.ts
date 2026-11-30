@@ -97,9 +97,12 @@ test.describe('Integrations over the connection registry', () => {
 			// Matched through the title cell, not an anchored row name: a row's
 			// accessible name starts with its "Select row" checkbox, so `^title`
 			// can never match (proven in keepiq#717).
+			// The connection cell reads its title over a description line, so
+			// its accessible name starts with the title; the title line itself
+			// is the cell's exact text.
 			await expect(
 				page.getByRole('row').filter({
-					has: page.getByRole('cell', { name: title, exact: true }),
+					has: page.getByRole('cell').getByText(title, { exact: true }),
 				}),
 			).toHaveCount(1)
 		}

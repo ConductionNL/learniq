@@ -26,7 +26,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bpv-hours-per-day/specs/bpv/spec.md#requirement-a-returned-week-names-the-day-and-the-question
+ * @spec openspec/specs/bpv/spec.md#requirement-a-returned-week-names-the-day-and-the-question
  */
 
 declare(strict_types=1);
@@ -38,7 +38,7 @@ use DateTimeImmutable;
 /**
  * Words the subject and the link of a returned week's notice.
  *
- * @spec openspec/changes/bpv-hours-per-day/specs/bpv/spec.md#requirement-a-returned-week-names-the-day-and-the-question
+ * @spec openspec/specs/bpv/spec.md#requirement-a-returned-week-names-the-day-and-the-question
  */
 final class HourReturnSubject {
 
@@ -79,6 +79,24 @@ final class HourReturnSubject {
 	];
 
 	/**
+	 * Who the returned week's message is from, as the student reads it:
+	 * "Petra Bakker, Praktijkopleider, Bakker Techniek BV" (board
+	 * esdoornveen/Berichten). A missing name or company is left out.
+	 *
+	 * @param string $name    The trainer's name.
+	 * @param string $company The training company of the placement.
+	 *
+	 * @return string
+	 *
+	 * @spec openspec/specs/bpv/spec.md#requirement-a-returned-week-names-the-day-and-the-question
+	 */
+	public function sender(string $name, string $company): string {
+		$parts = [trim($name), 'Praktijkopleider', trim($company)];
+
+		return implode(', ', array_values(array_filter($parts, static fn (string $part): bool => $part !== '')));
+	}//end sender()
+
+	/**
 	 * The subject for a return about one day, or about the week when no
 	 * readable day is named.
 	 *
@@ -87,7 +105,7 @@ final class HourReturnSubject {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/bpv-hours-per-day/specs/bpv/spec.md#requirement-a-returned-week-names-the-day-and-the-question
+	 * @spec openspec/specs/bpv/spec.md#requirement-a-returned-week-names-the-day-and-the-question
 	 */
 	public static function of(string $date, string $isoWeek): string {
 		$day = DateTimeImmutable::createFromFormat('!Y-m-d', $date);
@@ -106,7 +124,7 @@ final class HourReturnSubject {
 	 *
 	 * @return array{label: string, href: string}|null
 	 *
-	 * @spec openspec/changes/bpv-hours-per-day/specs/bpv/spec.md#requirement-a-returned-week-names-the-day-and-the-question
+	 * @spec openspec/specs/bpv/spec.md#requirement-a-returned-week-names-the-day-and-the-question
 	 */
 	public function linkFor(string $weekId): ?array {
 		if (preg_match('/^[A-Za-z0-9-]+\z/', $weekId) !== 1) {

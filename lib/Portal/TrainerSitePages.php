@@ -30,7 +30,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/site-workplace-trainer-portal-design/specs/portal-contribution/spec.md#requirement-a-workplace-trainer-lands-on-what-is-waiting-for-her
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-a-workplace-trainer-lands-on-what-is-waiting-for-her
  */
 
 declare(strict_types=1);
@@ -42,8 +42,8 @@ use OCA\Learniq\Service\Today\BpvHoursReminder;
 /**
  * Builds the trainer's own-assessment collection, her overview and her menu.
  *
- * @spec openspec/changes/site-workplace-trainer-portal-design/specs/portal-contribution/spec.md#requirement-a-workplace-trainer-lands-on-what-is-waiting-for-her
- * @spec openspec/changes/site-workplace-trainer-portal-design/specs/portal-contribution/spec.md#requirement-every-trainer-label-on-the-site-reads-in-dutch-school-terms-explained
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-a-workplace-trainer-lands-on-what-is-waiting-for-her
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-every-trainer-label-on-the-site-reads-in-dutch-school-terms-explained
  */
 class TrainerSitePages {
 
@@ -54,7 +54,7 @@ class TrainerSitePages {
 	 * as the help text of the first field that names the term. Dutch through
 	 * `PortalLabelTranslator` (`help` is a visible key).
 	 *
-	 * @spec openspec/changes/site-workplace-trainer-portal-design/specs/portal-contribution/spec.md#requirement-every-trainer-label-on-the-site-reads-in-dutch-school-terms-explained
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-every-trainer-label-on-the-site-reads-in-dutch-school-terms-explained
 	 */
 	public const SCHOOL_TERMS = [
 		'bpv' => 'BPV (beroepspraktijkvorming) is the part of the training the student learns at your company.',
@@ -83,6 +83,9 @@ class TrainerSitePages {
 		'bpvPlacementId',
 		'learnerRef',
 		'isoWeek',
+		// Readable copies (trainer-reads-whose-week-it-is): whose week it is and its days in words.
+		'learnerName',
+		'weekLabel',
 		'hoursSubmitted',
 		'submittedAt',
 		'lifecycle',
@@ -161,8 +164,11 @@ class TrainerSitePages {
 		'eindgesprek' => 'Final assessment',
 	];
 
+	// The student and the days in words before the hours (trainer-reads-whose-week-it-is):
+	// "2026-W40" alone did not tell her whose week it was.
 	private const PO_HOUR_WEEKS_COLUMNS = [
-		['field' => 'isoWeek', 'label' => 'Week'],
+		['field' => 'learnerName', 'label' => 'Student'],
+		['field' => 'weekLabel', 'label' => 'Week'],
 		['field' => 'hoursSubmitted', 'label' => 'Hours'],
 	];
 
@@ -179,7 +185,8 @@ class TrainerSitePages {
 			'display' => 'highlight',
 			'collection' => 'poHourWeeks',
 			'dueField' => 'submittedAt',
-			'titleFields' => ['isoWeek'],
+			// The task is titled with the student's name and the week's days (trainer-reads-whose-week-it-is).
+			'titleFields' => ['learnerName', 'weekLabel'],
 		],
 		// Her students by name, each card with its placement period looked
 		// up on her placements (a placement's `learnerRef` holds the
@@ -494,7 +501,7 @@ class TrainerSitePages {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/site-workplace-trainer-portal-design/specs/portal-contribution/spec.md#requirement-new-a-trainer-reads-the-assessments-she-wrote
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-new-a-trainer-reads-the-assessments-she-wrote
 	 */
 	public function assessmentsCollection(): array {
 		return [
@@ -522,7 +529,7 @@ class TrainerSitePages {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/site-workplace-trainer-portal-design/specs/portal-contribution/spec.md
+	 * @spec openspec/specs/portal-contribution/spec.md
 	 */
 	public function learnersCollection(): array {
 		return [
@@ -552,6 +559,7 @@ class TrainerSitePages {
 	 * @return array<string, mixed>
 	 *
 	 * @spec openspec/specs/bpv/spec.md#requirement-a-week-of-bpv-hours-is-a-record-of-its-own
+	 * @spec openspec/specs/bpv/spec.md#requirement-the-trainer-reads-whose-week-it-is
 	 */
 	public function hourWeeksCollection(): array {
 		return [
@@ -614,7 +622,7 @@ class TrainerSitePages {
 	 *
 	 * @return array<int, array<string, mixed>>
 	 *
-	 * @spec openspec/changes/site-workplace-trainer-portal-design/specs/portal-contribution/spec.md#requirement-a-workplace-trainer-lands-on-what-is-waiting-for-her
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-workplace-trainer-lands-on-what-is-waiting-for-her
 	 */
 	public function pages(array $collections, array $actions): array {
 		$pages = [$this->overviewPage()];
@@ -632,7 +640,7 @@ class TrainerSitePages {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/site-workplace-trainer-portal-design/specs/portal-contribution/spec.md#requirement-a-workplace-trainer-lands-on-what-is-waiting-for-her
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-workplace-trainer-lands-on-what-is-waiting-for-her
 	 */
 	private function overviewPage(): array {
 		return [
@@ -785,7 +793,7 @@ class TrainerSitePages {
 	 * @return array<string, mixed>
 	 *
 	 * @spec openspec/specs/bpv/spec.md#requirement-an-invited-trainer-may-submit-a-werkproces-assessment
-	 * @spec openspec/changes/site-workplace-trainer-portal-design/specs/portal-contribution/spec.md#requirement-new-a-trainer-assesses-a-werkproces-in-plain-words
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-new-a-trainer-assesses-a-werkproces-in-plain-words
 	 * @spec openspec/specs/bpv/spec.md#requirement-a-trainers-unfinished-assessment-is-kept-apart-from-the-assessments
 	 */
 	private function assessmentAction(): array {

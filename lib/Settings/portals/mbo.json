@@ -627,7 +627,8 @@
                 ]
               ],
               "display": "boxed",
-              "captionVisible": false
+              "captionVisible": false,
+              "rowHeaders": true
             }
           },
           {
@@ -700,10 +701,12 @@
               "types": [
                 "programme"
               ],
-              "sort": "title",
+              "sort": "relevance",
               "countLabel": "{count} opleidingen",
               "searchLabel": "Zoek een opleiding",
-              "placeholder": "Bijvoorbeeld techniek"
+              "placeholder": "Bijvoorbeeld techniek",
+              "cardStyle": "meta",
+              "labelHidden": true
             }
           }
         ]

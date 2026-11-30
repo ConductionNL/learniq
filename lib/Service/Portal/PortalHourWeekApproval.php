@@ -137,7 +137,8 @@ class PortalHourWeekApproval implements PortalHourWeekApprovalInterface {
 				object: $this->stamped(
 					week: $checked['week'],
 					trainerRef: $trainerRef,
-					trainer: $checked['trainer'],
+					// The trainer as she signs the message: her record and her placement's company.
+					trainer: ($checked['trainer'] + ['trainingCompanyName' => (string)($checked['placement']['trainingCompanyName'] ?? '')]),
 					assurance: $assurance,
 					body: $body,
 					return: $return
@@ -229,7 +230,8 @@ class PortalHourWeekApproval implements PortalHourWeekApprovalInterface {
 			];
 		}
 
-		if ($this->ownsPlacement(trainerRef: $trainerRef, placementId: $this->text(value: ($week['bpvPlacementId'] ?? null))) === false) {
+		$placement = $this->ownPlacement(trainerRef: $trainerRef, placementId: $this->text(value: ($week['bpvPlacementId'] ?? null)));
+		if ($placement === null) {
 			return [
 				'week' => $week,
 				'trainer' => $trainer,
@@ -237,7 +239,7 @@ class PortalHourWeekApproval implements PortalHourWeekApprovalInterface {
 			];
 		}
 
-		return ['week' => $week, 'trainer' => $trainer, 'refusal' => null];
+		return ['week' => $week, 'trainer' => $trainer, 'placement' => $placement, 'refusal' => null];
 	}//end checkedWeek()
 
 	/**
@@ -247,14 +249,14 @@ class PortalHourWeekApproval implements PortalHourWeekApprovalInterface {
 	 *
 	 * @param array<string, mixed> $week       The stored week.
 	 * @param string               $trainerRef The trainer's own uuid.
-	 * @param array<string, mixed> $trainer    The Praktijkopleider record.
+	 * @param array<string, mixed> $trainer    The Praktijkopleider record, with her placement's `trainingCompanyName`.
 	 * @param string               $assurance  The eIDAS level of the session.
 	 * @param array<string, mixed> $body       What the form sent.
 	 * @param array{days: array<int, array<string, mixed>>|null, question: string, date: string}|null $return The return, when she sends the week back.
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/bpv-hours-per-day/specs/bpv/spec.md#requirement-a-returned-week-names-the-day-and-the-question
+	 * @spec openspec/specs/bpv/spec.md#requirement-a-returned-week-names-the-day-and-the-question
 	 */
 	private function stamped(array $week, string $trainerRef, array $trainer, string $assurance, array $body, ?array $return=null): array {
 		$submitted = (float)($week['hoursSubmitted'] ?? 0);
@@ -282,6 +284,8 @@ class PortalHourWeekApproval implements PortalHourWeekApprovalInterface {
 				'hoursApproved' => $approved,
 				'approvedBy' => $trainerRef,
 				'approvedByName' => $name,
+				// The "from" line of her message (portaliq a-message-names-its-record-and-links-its-action, board esdoornveen/Berichten).
+				'senderLine' => (new HourReturnSubject())->sender(name: $name, company: (string)($trainer['trainingCompanyName'] ?? '')),
 				'approvedAt' => date('Y-m-d\TH:i:sP'),
 				'assuranceLevel' => $assurance,
 				'note' => $this->text(value: ($body['note'] ?? ($week['note'] ?? null))),
@@ -344,7 +348,7 @@ class PortalHourWeekApproval implements PortalHourWeekApprovalInterface {
 	 *
 	 * @return array{days: array<int, array<string, mixed>>|null, question: string, date: string}|PortalOutcome|null
 	 *
-	 * @spec openspec/changes/bpv-hours-per-day/specs/bpv/spec.md#requirement-a-returned-week-names-the-day-and-the-question
+	 * @spec openspec/specs/bpv/spec.md#requirement-a-returned-week-names-the-day-and-the-question
 	 */
 	private function returnOf(array $week, array $body): array|PortalOutcome|null {
 		$days = ($week['days'] ?? null);
@@ -437,28 +441,31 @@ class PortalHourWeekApproval implements PortalHourWeekApprovalInterface {
 	}//end floor()
 
 	/**
-	 * Whether the placement is this trainer's own.
+	 * The placement when it is this trainer's own, else null.
 	 *
 	 * @param string $trainerRef  The trainer's uuid.
 	 * @param string $placementId The placement's uuid.
 	 *
-	 * @return bool
+	 * @return array<string, mixed>|null
 	 */
-	private function ownsPlacement(string $trainerRef, string $placementId): bool {
+	private function ownPlacement(string $trainerRef, string $placementId): ?array {
 		if ($placementId === '') {
-			return false;
+			return null;
 		}
 
 		$placement = $this->row(schema: self::PLACEMENT_SCHEMA, id: $placementId);
+		if ($placement === null || (string)($placement['practicalTrainerId'] ?? '') !== $trainerRef) {
+			return null;
+		}
 
-		return $placement !== null && (string)($placement['practicalTrainerId'] ?? '') === $trainerRef;
-	}//end ownsPlacement()
+		return $placement;
+	}//end ownPlacement()
 
 	/**
 	 * One row by uuid, RBAC off (the receiver has no session), or null.
 	 *
 	 * Every caller has already refused an empty id: `approve()` answers 422
-	 * before it reads anything, and `ownsPlacement()` answers false. There is
+	 * before it reads anything, and `ownPlacement()` answers null. There is
 	 * therefore no empty-id guard here, because there was no caller that could
 	 * reach it.
 	 *

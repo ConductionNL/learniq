@@ -165,7 +165,7 @@ class GuardianSitePagesTest extends TestCase {
 	}//end testTheGuardianOverviewIsHomeAndSwitchesChildren()
 
 	/**
-	 * Absence, conversations and grades are listed once per child; every
+	 * The child's own page is listed once per child, the conversations once; every
 	 * collection page keeps its route and leaves the menu.
 	 *
 	 * @return void
@@ -174,15 +174,21 @@ class GuardianSitePagesTest extends TestCase {
 		$pages = self::pages(audience: 'parent');
 		// The absence page is one page for both children (board MijnLijst).
 		self::assertArrayNotHasKey('perRecord', $pages['parentAbsence']);
-		foreach (['parentChildren', 'parentConferences'] as $id) {
-			self::assertSame('parentChildren', $pages[$id]['perRecord'], $id);
-			self::assertSame('parentChildren', $pages[$id]['record']['collection'], $id);
-		}
+		self::assertSame('parentChildren', $pages['parentChildren']['perRecord']);
+		self::assertSame('parentChildren', $pages['parentChildren']['record']['collection']);
+
+		// The conversations are one menu item with the count of open rounds
+		// (board wilgenboom/MijnOverzicht "Oudergesprekken 1"); the page opens on
+		// the first child and switches between them.
+		self::assertArrayNotHasKey('perRecord', $pages['parentConferences']);
+		self::assertSame('parentChildren', $pages['parentConferences']['records']['collection']);
 
 		self::assertSame('My space', $pages['parentCalendar']['group']);
 		// The child's own page sits in "Mijn kinderen" with the group line under the name (lane L1).
 		self::assertSame('My children', $pages['parentChildren']['group']);
 		self::assertSame(['groupLabel'], $pages['parentChildren']['records']['subtitleFields']);
+		// The child's name heads the child's page (board wilgenboom/Detail).
+		self::assertSame('record', $pages['parentChildren']['record']['heading']);
 		// The conversations page counts the rounds still open (lane L1 badge).
 		self::assertSame('parentConferenceRounds', $pages['parentConferences']['badge']['collection']);
 		foreach (['parentExcuseRequests', 'parentConferenceFreeSlots', 'parentConferenceSignups', 'parentGrades'] as $id) {
@@ -213,6 +219,35 @@ class GuardianSitePagesTest extends TestCase {
 			self::assertSame([], array_values(array_diff($actions[$id]['requiredFields'], $actions[$id]['fields'])), $id);
 		}
 	}//end testTheTwoBookingFormsNameTheirRequiredFields()
+
+	/**
+	 * The guardian says when in one question: "Wanneer?" fills the first and
+	 * the last day, and an illness leaves the last day open
+	 * (trainer-reads-whose-week-it-is T3, portaliq REQ-SDR-001).
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-guardian-says-when-in-one-question
+	 *
+	 * @return void
+	 */
+	public function testTheGuardianSaysWhenInOneQuestion(): void {
+		$action  = self::actions(audience: 'parent')['createExcuseRequest'];
+		$configs = $action['fieldConfigs'];
+
+		self::assertSame(expected: 'When?', actual: $configs['dateFrom']['label']);
+		self::assertSame(expected: 'dateChoices', actual: $configs['dateFrom']['widget']);
+		self::assertSame(expected: 'dateTo', actual: $configs['dateFrom']['rangeEnd']);
+		self::assertSame(expected: ['field' => 'reasonKind', 'values' => ['illness']], actual: $configs['dateFrom']['openEndWhen']);
+		// Both ends and the kind the open end reads are sent; the reason field stays.
+		foreach (['dateFrom', 'dateTo', 'reasonKind', 'reason'] as $field) {
+			self::assertContains(needle: $field, haystack: $action['fields'], message: $field);
+		}
+
+		// The open end is a real absence kind, and the register lets an illness go without a last day.
+		$register = json_decode(json: (string) file_get_contents(filename: __DIR__.'/../../../lib/Settings/learniq_register.json'), associative: true);
+		$kinds    = $register['components']['schemas']['ExcuseRequest']['properties']['reasonKind']['enum'];
+		self::assertContains(needle: 'illness', haystack: $kinds);
+		self::assertFalse(condition: $configs['dateTo']['required']);
+	}//end testTheGuardianSaysWhenInOneQuestion()
 
 	/**
 	 * The absence form offers two cards and "Een andere reden", named days
@@ -450,7 +485,7 @@ class GuardianSitePagesTest extends TestCase {
 		self::assertSame('poHourWeeks', $waiting['collection']);
 		self::assertSame('highlight', $waiting['display']);
 		self::assertSame('submittedAt', $waiting['dueField']);
-		self::assertSame(['isoWeek'], $waiting['titleFields']);
+		self::assertSame(expected: ['learnerName', 'weekLabel'], actual: $waiting['titleFields']);
 
 		// site-workplace-trainer-portal-design T6b: the placement cards carry their heading (lane L2's
 		// contract gives a collection block a label); the assessments still stand on their columns.
@@ -488,7 +523,7 @@ class GuardianSitePagesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/site-workplace-trainer-portal-design/specs/portal-contribution/spec.md
+	 * @spec openspec/specs/portal-contribution/spec.md
 	 */
 	public function testTheTrainerReadsHerStudentsByNameOnly(): void {
 		$manifest = self::manifest(audience: 'praktijkopleider');
@@ -538,7 +573,7 @@ class GuardianSitePagesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/site-workplace-trainer-portal-design/specs/portal-contribution/spec.md
+	 * @spec openspec/specs/portal-contribution/spec.md
 	 */
 	public function testTheJoinStatesAreThePlacementStatesButTerminated(): void {
 		$register = json_decode((string)file_get_contents(__DIR__ . '/../../../lib/Settings/learniq_register.json'), true);

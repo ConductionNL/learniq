@@ -5,7 +5,7 @@
 // number of the cohort's learners below the framework's target level.
 // Run by `npm run test:js-unit`.
 //
-// @spec openspec/changes/capability-rows-say-what-they-do/specs/competency/spec.md#scenario-a-teacher-opens-the-skills-gap-of-a-class
+// @spec openspec/specs/competency/spec.md#scenario-a-teacher-opens-the-skills-gap-of-a-class
 
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'

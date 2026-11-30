@@ -16,7 +16,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bpv-hours-per-day/specs/bpv/spec.md#requirement-a-returned-week-names-the-day-and-the-question
+ * @spec openspec/specs/bpv/spec.md#requirement-a-returned-week-names-the-day-and-the-question
  */
 
 declare(strict_types=1);

@@ -70,6 +70,10 @@ async function runAction(page: Page, id: string, label: string): Promise<void> {
 }
 
 test.describe('a correction to a grade in a locked period needs a second person', () => {
+	// Serial: the republish test patches the grade after the first test revised
+	// it; on a fresh, still published fixture the locked-period guard answers 422.
+	test.describe.configure({ mode: 'serial' })
+
 	const fx = new LiveFixtures()
 	let teacher: TempUser
 	let lead: TempUser
@@ -134,7 +138,7 @@ test.describe('a correction to a grade in a locked period needs a second person'
 	test('the person who asked cannot approve the request', async () => {
 		const api = await apiAs(lead.id, lead.password)
 		const res = await api.post(`${OBJECTS}/learniq/data-correction-request`, {
-			data: { tenant_id: await fx.tenant(), gradeEntryId: entryId, proposedValue: '6', reason: 'Asked by the approver himself' },
+			data: { tenant_id: await fx.tenant(), gradeEntryId: entryId, proposedValue: 6, reason: 'Asked by the approver himself' },
 		})
 		expect(res.ok(), await res.text()).toBe(true)
 		const created = await res.json()
@@ -151,7 +155,7 @@ test.describe('a correction to a grade in a locked period needs a second person'
 		test.setTimeout(180_000)
 		const api = await apiAs(teacher.id, teacher.password)
 		const res = await api.post(`${OBJECTS}/learniq/data-correction-request`, {
-			data: { tenant_id: await fx.tenant(), gradeEntryId: entryId, proposedValue: '6.5', reason: 'Wrong answer key on question 4' },
+			data: { tenant_id: await fx.tenant(), gradeEntryId: entryId, proposedValue: 6.5, reason: 'Wrong answer key on question 4' },
 		})
 		expect(res.ok(), await res.text()).toBe(true)
 		const body = await res.json()

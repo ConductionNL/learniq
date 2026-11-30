@@ -15,7 +15,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/enrolment-sync-classes-from-student-administration/tasks.md#3-screen
+ * @spec openspec/changes/archive/2026-11-29-enrolment-sync-classes-from-student-administration/tasks.md#3-screen
  */
 
 declare(strict_types=1);
@@ -35,7 +35,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * The groups list says when, from where and with how many changes it was last synced.
  *
- * @spec openspec/changes/enrolment-sync-classes-from-student-administration/tasks.md#3-screen
+ * @spec openspec/changes/archive/2026-11-29-enrolment-sync-classes-from-student-administration/tasks.md#3-screen
  */
 class CohortSyncLineTest extends TestCase {
 
@@ -54,7 +54,7 @@ class CohortSyncLineTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/enrolment-sync-classes-from-student-administration/tasks.md#3-screen
+	 * @spec openspec/changes/archive/2026-11-29-enrolment-sync-classes-from-student-administration/tasks.md#3-screen
 	 */
 	public function testTheLastRunCountsTheChangesOfTheGroupsItWrote(): void {
 		$words = new CohortSyncLine();
@@ -71,7 +71,7 @@ class CohortSyncLineTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/enrolment-sync-classes-from-student-administration/tasks.md#3-screen
+	 * @spec openspec/changes/archive/2026-11-29-enrolment-sync-classes-from-student-administration/tasks.md#3-screen
 	 */
 	public function testNoRunWithoutASyncedGroup(): void {
 		$words = new CohortSyncLine();
@@ -86,7 +86,7 @@ class CohortSyncLineTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/enrolment-sync-classes-from-student-administration/tasks.md#3-screen
+	 * @spec openspec/changes/archive/2026-11-29-enrolment-sync-classes-from-student-administration/tasks.md#3-screen
 	 */
 	public function testTheEndpointWordsTheLineOverTheCallersGroups(): void {
 		$user = $this->createMock(originalClassName: IUser::class);

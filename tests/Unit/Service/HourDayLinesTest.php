@@ -20,7 +20,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bpv-hours-per-day/specs/bpv/spec.md#requirement-a-week-of-bpv-hours-holds-its-days
+ * @spec openspec/specs/bpv/spec.md#requirement-a-week-of-bpv-hours-holds-its-days
  */
 
 declare(strict_types=1);

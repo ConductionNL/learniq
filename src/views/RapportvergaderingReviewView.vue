@@ -557,7 +557,7 @@ export default {
 }
 
 .rapportvergadering-review__fail {
-	color: var(--color-error);
+	color: var(--color-error-text);
 	font-size: 12px;
 	font-weight: 600;
 }

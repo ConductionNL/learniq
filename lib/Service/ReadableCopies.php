@@ -73,6 +73,8 @@ class ReadableCopies implements ReadableCopiesInterface {
 		'learner-profile' => ['groupLabel' => null, 'fullName' => null, 'teacherName' => null, 'teacherRef' => null],
 		// The certificate lists of the employer's and the participant's portal (portal-certificates).
 		'credential'      => ['learnerName' => null, 'courseName' => null, 'organisationRef' => null, 'validUntilLabel' => null, 'renewalLine' => null],
+		// Whose week it is and which days, for the workplace trainer (trainer-reads-whose-week-it-is).
+		'bpv-hour-week'   => ['learnerName' => null, 'weekLabel' => null],
 	];
 
 	/**
@@ -140,6 +142,7 @@ class ReadableCopies implements ReadableCopiesInterface {
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-new-a-share-names-its-candidate-and-portfolio
 	 * @spec openspec/changes/teacher-availability-reads-words/specs/parent-conferences/spec.md#requirement-the-teacher-availability-list-reads-words
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-guardian-menu-lists-each-child-with-its-group-and-teacher
+	 * @spec openspec/specs/bpv/spec.md#requirement-the-trainer-reads-whose-week-it-is
 	 */
 	public function derive(string $slug, array $row): array {
 		if ($slug === 'grade-entry') {
@@ -164,6 +167,25 @@ class ReadableCopies implements ReadableCopiesInterface {
 			return $this->assignmentCopies(row: $row);
 		}
 
+		return $this->otherCopies(slug: $slug, row: $row);
+	}//end derive()
+
+	/**
+	 * The copies of the schemas derive() does not handle itself; split off so
+	 * neither method grows past phpmd's NPath threshold.
+	 *
+	 * @param string               $slug The schema slug.
+	 * @param array<string, mixed> $row  The row as it will be stored.
+	 *
+	 * @return array<string, string|null>
+	 *
+	 * @throws \Throwable When OpenRegister cannot be read.
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-certificate-names-its-holder-its-course-and-its-renewal
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-guardian-menu-lists-each-child-with-its-group-and-teacher
+	 * @spec openspec/specs/bpv/spec.md#requirement-the-trainer-reads-whose-week-it-is
+	 */
+	private function otherCopies(string $slug, array $row): array {
 		if ($slug === 'teacher-availability') {
 			return ['teacherName' => $this->userName(uid: $row['teacherId'] ?? null)];
 		}
@@ -177,6 +199,15 @@ class ReadableCopies implements ReadableCopiesInterface {
 			return $copies->derive(credential: $row);
 		}
 
+		if ($slug === 'bpv-hour-week') {
+			$copies = new HourWeekCopies(
+				rows: fn (string $schema, mixed $id): ?array => $this->read(schema: $schema, id: $id),
+				names: fn (?array $profile): ?string => $this->personName(profile: $profile)
+			);
+
+			return $copies->derive(week: $row);
+		}
+
 		if ($slug === 'learner-profile') {
 			$group = new LearnerGroupLabel(objectService: $this->objectService, users: $this->users);
 			return array_merge(
@@ -186,7 +217,7 @@ class ReadableCopies implements ReadableCopiesInterface {
 		}
 
 		return [];
-	}//end derive()
+	}//end otherCopies()
 
 	/**
 	 * The participant's name, the course's name and the participant's employer, for an enrolment.
@@ -241,11 +272,15 @@ class ReadableCopies implements ReadableCopiesInterface {
 	/**
 	 * Given and family name as one line, or null.
 	 *
-	 * @param array<string, mixed> $profile A learner profile.
+	 * @param array<string, mixed>|null $profile A learner profile, or null when none was found.
 	 *
 	 * @return string|null
 	 */
-	private function personName(array $profile): ?string {
+	private function personName(?array $profile): ?string {
+		if ($profile === null) {
+			return null;
+		}
+
 		return $this->orNull(value: trim($this->text(value: $profile['givenName'] ?? null) . ' ' . $this->text(value: $profile['familyName'] ?? null)));
 	}//end personName()
 
@@ -313,11 +348,7 @@ class ReadableCopies implements ReadableCopiesInterface {
 			return ['portfolioTitle' => null, 'learnerName' => null];
 		}
 
-		$learner = $this->read(schema: 'learner-profile', id: $portfolio['learnerRef'] ?? null);
-		$name = null;
-		if ($learner !== null) {
-			$name = $this->orNull(value: trim($this->text(value: $learner['givenName'] ?? null) . ' ' . $this->text(value: $learner['familyName'] ?? null)));
-		}
+		$name = $this->personName(profile: $this->read(schema: 'learner-profile', id: $portfolio['learnerRef'] ?? null));
 
 		return [
 			'portfolioTitle' => $this->orNull(value: trim($this->text(value: $portfolio['title'] ?? null))),
@@ -337,11 +368,7 @@ class ReadableCopies implements ReadableCopiesInterface {
 	 * @spec openspec/specs/exam-board/spec.md#requirement-an-assessor-is-linked-to-an-exam-sitting-by-a-record
 	 */
 	private function assignmentCopies(array $row): array {
-		$learner = $this->read(schema: 'learner-profile', id: $row['learnerRef'] ?? null);
-		$name = null;
-		if ($learner !== null) {
-			$name = $this->personName(profile: $learner);
-		}
+		$name = $this->personName(profile: $this->read(schema: 'learner-profile', id: $row['learnerRef'] ?? null));
 
 		$sitting = $this->read(schema: 'exam-sitting', id: $row['examSittingId'] ?? null);
 		if ($sitting === null) {

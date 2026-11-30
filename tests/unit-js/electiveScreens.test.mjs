@@ -10,7 +10,7 @@
 //
 // @spec openspec/specs/enrolment/spec.md#requirement-a-learner-signs-up-for-an-optional-lesson-inside-the-window
 // @spec openspec/specs/enrolment/spec.md#requirement-a-coordinator-places-learners-who-missed-the-window
-// @spec openspec/changes/capability-rows-say-what-they-do/specs/enrolment/spec.md#requirement-a-learner-withdraws-from-an-optional-lesson-and-sees-when-sign-up-opens
+// @spec openspec/specs/enrolment/spec.md#requirement-a-learner-withdraws-from-an-optional-lesson-and-sees-when-sign-up-opens
 
 import assert from 'node:assert/strict'
 import { test } from 'node:test'

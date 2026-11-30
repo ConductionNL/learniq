@@ -1615,7 +1615,7 @@ export default {
 }
 
 .take-assessment__timer--warning {
-	color: var(--color-error);
+	color: var(--color-error-text);
 }
 
 .take-assessment__confirmation {
@@ -1655,7 +1655,7 @@ export default {
 
 .take-assessment__error-inline {
 	margin-top: var(--default-grid-baseline, 8px);
-	color: var(--color-error);
+	color: var(--color-error-text);
 	font-size: 0.9em;
 }
 </style>

@@ -280,7 +280,7 @@ export default {
 		 *
 		 * @param {string} cohortId Cohort UUID.
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/capability-rows-say-what-they-do/specs/competency/spec.md#scenario-a-teacher-opens-the-skills-gap-of-a-class
+		 * @spec openspec/specs/competency/spec.md#scenario-a-teacher-opens-the-skills-gap-of-a-class
 		 */
 		async loadCohortSkillsGap(cohortId) {
 			this.loading = true
@@ -530,11 +530,11 @@ export default {
 
 .skills-gap-dashboard__item-status {
 	margin-left: auto;
-	color: var(--color-warning);
+	color: var(--color-warning-text);
 	font-weight: 500;
 }
 
 .skills-gap-dashboard__item--attained .skills-gap-dashboard__item-status {
-	color: var(--color-success);
+	color: var(--color-success-text);
 }
 </style>

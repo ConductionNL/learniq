@@ -33,7 +33,7 @@ namespace OCA\Learniq\Portal;
  * declares no scope claim and no schema. The page is out of the menu: the
  * school's public "Aanmelden" page links to it, the drawn menu stays as it is.
  *
- * @spec openspec/changes/capability-rows-say-what-they-do/specs/enrolment/spec.md#requirement-an-applicant-submits-an-application-to-an-open-admissions-round
+ * @spec openspec/specs/enrolment/spec.md#requirement-an-applicant-submits-an-application-to-an-open-admissions-round
  */
 final class ParentApplication {
 
@@ -45,7 +45,7 @@ final class ParentApplication {
 	/**
 	 * The action.
 	 *
-	 * @spec openspec/changes/capability-rows-say-what-they-do/specs/enrolment/spec.md#requirement-an-applicant-submits-an-application-to-an-open-admissions-round
+	 * @spec openspec/specs/enrolment/spec.md#requirement-an-applicant-submits-an-application-to-an-open-admissions-round
 	 */
 	public const ACTION = [
 		'id' => 'submitApplication',
@@ -83,7 +83,7 @@ final class ParentApplication {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/capability-rows-say-what-they-do/specs/enrolment/spec.md#requirement-an-applicant-submits-an-application-to-an-open-admissions-round
+	 * @spec openspec/specs/enrolment/spec.md#requirement-an-applicant-submits-an-application-to-an-open-admissions-round
 	 */
 	public function page(): array {
 		return [

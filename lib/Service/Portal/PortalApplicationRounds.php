@@ -37,7 +37,7 @@ use Throwable;
  * school reads as not found, so the form learns nothing of other schools'
  * rounds. Without a named round the one open round is taken.
  *
- * @spec openspec/changes/capability-rows-say-what-they-do/specs/enrolment/spec.md#requirement-an-applicant-submits-an-application-to-an-open-admissions-round
+ * @spec openspec/specs/enrolment/spec.md#requirement-an-applicant-submits-an-application-to-an-open-admissions-round
  */
 class PortalApplicationRounds {
 
@@ -67,7 +67,7 @@ class PortalApplicationRounds {
 	 *
 	 * @return array{round: array<string, mixed>, tenant: PortalTenant}|string The round, or 'not-found', 'closed', 'no-round' or 'choose-round'.
 	 *
-	 * @spec openspec/changes/capability-rows-say-what-they-do/specs/enrolment/spec.md#requirement-an-applicant-submits-an-application-to-an-open-admissions-round
+	 * @spec openspec/specs/enrolment/spec.md#requirement-an-applicant-submits-an-application-to-an-open-admissions-round
 	 */
 	public function forPortal(string $organisation, string $roundId): array|string {
 		$tenant = $this->tenants->bySlug(slug: $organisation);

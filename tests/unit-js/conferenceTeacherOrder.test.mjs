@@ -7,7 +7,7 @@
 //
 // Run via `node --test tests/unit-js/` (package.json `test:js-unit`).
 //
-// @spec openspec/changes/capability-rows-say-what-they-do/specs/parent-conferences/spec.md#requirement-a-guardian-chooses-which-teachers-they-want-to-speak-to-in-a-signup
+// @spec openspec/specs/parent-conferences/spec.md#requirement-a-guardian-chooses-which-teachers-they-want-to-speak-to-in-a-signup
 
 import assert from 'node:assert/strict'
 import { test } from 'node:test'

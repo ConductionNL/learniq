@@ -28,7 +28,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/capability-rows-say-what-they-do/specs/bpv/spec.md#requirement-a-coordinator-links-a-learner-to-a-training-company-in-a-placement
+ * @spec openspec/specs/bpv/spec.md#requirement-a-coordinator-links-a-learner-to-a-training-company-in-a-placement
  */
 
 declare(strict_types=1);
@@ -44,7 +44,7 @@ use OCA\OpenRegister\Lifecycle\LifecycleGuardInterface;
  * Refuses the transition while `trainingCompanyName` or
  * `trainingCompanyKvkNumber` is empty, and names the missing fields.
  *
- * @spec openspec/changes/capability-rows-say-what-they-do/specs/bpv/spec.md#requirement-a-coordinator-links-a-learner-to-a-training-company-in-a-placement
+ * @spec openspec/specs/bpv/spec.md#requirement-a-coordinator-links-a-learner-to-a-training-company-in-a-placement
  */
 class BpvCompanyNamedGuard implements LifecycleGuardInterface {
 
@@ -67,7 +67,7 @@ class BpvCompanyNamedGuard implements LifecycleGuardInterface {
 	 *
 	 * @return GuardResult Allow, or deny naming what the placement still lacks.
 	 *
-	 * @spec openspec/changes/capability-rows-say-what-they-do/specs/bpv/spec.md#requirement-a-coordinator-links-a-learner-to-a-training-company-in-a-placement
+	 * @spec openspec/specs/bpv/spec.md#requirement-a-coordinator-links-a-learner-to-a-training-company-in-a-placement
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The signature is LifecycleGuardInterface's.
 	 */
@@ -90,7 +90,7 @@ class BpvCompanyNamedGuard implements LifecycleGuardInterface {
 	 *
 	 * @return list<string> Empty when the placement names its company and KvK number.
 	 *
-	 * @spec openspec/changes/capability-rows-say-what-they-do/specs/bpv/spec.md#requirement-a-coordinator-links-a-learner-to-a-training-company-in-a-placement
+	 * @spec openspec/specs/bpv/spec.md#requirement-a-coordinator-links-a-learner-to-a-training-company-in-a-placement
 	 */
 	public static function missing(array $placement): array {
 		$missing = [];

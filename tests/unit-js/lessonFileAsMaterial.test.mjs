@@ -8,7 +8,7 @@
 //
 // Run via `node --test tests/unit-js/` (package.json `test:js-unit`).
 //
-// @spec openspec/changes/capability-rows-say-what-they-do/specs/course-management/spec.md#requirement-a-designer-attaches-a-new-file-to-a-lesson-as-a-material
+// @spec openspec/specs/course-management/spec.md#requirement-a-designer-attaches-a-new-file-to-a-lesson-as-a-material
 
 import assert from 'node:assert/strict'
 import { test } from 'node:test'

@@ -20,7 +20,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/learner-list-and-page-follow-the-boards/specs/pupil-dossier/spec.md#requirement-the-pupil-list-shows-what-the-school-kind-acts-on-and-its-saved-views-count
+ * @spec openspec/specs/pupil-dossier/spec.md#requirement-the-pupil-list-shows-what-the-school-kind-acts-on-and-its-saved-views-count
  */
 
 declare(strict_types=1);
@@ -32,7 +32,7 @@ use DateTimeZone;
 /**
  * Today's state per pupil of a group.
  *
- * @spec openspec/changes/learner-list-and-page-follow-the-boards/specs/pupil-dossier/spec.md#requirement-the-pupil-list-shows-what-the-school-kind-acts-on-and-its-saved-views-count
+ * @spec openspec/specs/pupil-dossier/spec.md#requirement-the-pupil-list-shows-what-the-school-kind-acts-on-and-its-saved-views-count
  */
 class TodayStateService {
 
@@ -64,7 +64,7 @@ class TodayStateService {
 	 *
 	 * @return array<string, string>
 	 *
-	 * @spec openspec/changes/learner-list-and-page-follow-the-boards/specs/pupil-dossier/spec.md#requirement-the-pupil-list-shows-what-the-school-kind-acts-on-and-its-saved-views-count
+	 * @spec openspec/specs/pupil-dossier/spec.md#requirement-the-pupil-list-shows-what-the-school-kind-acts-on-and-its-saved-views-count
 	 */
 	public function forCohort(array $cohort, string $date, DateTimeZone $zone): array {
 		$learnerIds = array_values(array_filter((array)($cohort['learnerIds'] ?? []), static fn ($id): bool => is_string($id) === true && $id !== ''));
@@ -99,7 +99,7 @@ class TodayStateService {
 	 *
 	 * @return array<string, string> `HH:MM` per pupil.
 	 *
-	 * @spec openspec/changes/learner-list-and-page-follow-the-boards/tasks.md#T1
+	 * @spec openspec/changes/archive/2026-11-29-learner-list-and-page-follow-the-boards/tasks.md#T1
 	 */
 	public function untilForCohort(array $cohort, string $date): array {
 		$learnerIds = array_values(array_filter((array)($cohort['learnerIds'] ?? []), static fn ($id): bool => is_string($id) === true && $id !== ''));
@@ -129,7 +129,7 @@ class TodayStateService {
 	 *
 	 * @return int
 	 *
-	 * @spec openspec/changes/learner-list-and-page-follow-the-boards/specs/pupil-dossier/spec.md#requirement-the-pupil-list-shows-what-the-school-kind-acts-on-and-its-saved-views-count
+	 * @spec openspec/specs/pupil-dossier/spec.md#requirement-the-pupil-list-shows-what-the-school-kind-acts-on-and-its-saved-views-count
 	 */
 	public static function absentCount(array $states): int {
 		return count(array_filter($states, static fn (string $state): bool => in_array($state, self::ABSENT_STATES, true)));
