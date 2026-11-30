@@ -66,8 +66,13 @@ class XapiFollowUpHandlersGoldenTest extends TestCase {
 			}
 		);
 		$resolver = $this->createMock(ListenerSchemaResolver::class);
-		// guardSchemaSlug() answers '' for an object outside Learniq's register.
-		$resolver->method('guardSchemaSlug')->willReturn($register === 'learniq' ? $schema : '');
+		// The guard slug is '' for an object outside Learniq's register.
+		$slug = '';
+		if ($register === 'learniq') {
+			$slug = $schema;
+		}
+
+		$resolver->method('guardSchemaSlug')->willReturn(value: $slug);
 		$time = $this->createMock(ITimeFactory::class);
 		$time->method('getDateTime')->willReturn(new \DateTime('2026-03-04T05:06:07+00:00'));
 
