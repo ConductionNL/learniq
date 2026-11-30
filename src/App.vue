@@ -159,6 +159,8 @@ export default {
 		 * learniq's tenant is no OpenRegister organisation, so the library must
 		 * not read one by its id.
 		 *
+		 * @spec openspec/specs/tenancy/spec.md#requirement-learniq-must-resolve-a-user-s-tenant-in-one-place
+		 *
 		 * @return {object|null} The entity, or null without a tenant.
 		 */
 		tenantOrganisation() {
