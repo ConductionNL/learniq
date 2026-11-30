@@ -8,12 +8,18 @@
  *   @e2e openspec/changes/hermiq-ai-tooling/specs/mcp-tool-surface/spec.md#scenario-the-renewal-sweep-works-on-minimised-data-alone
  *   @e2e openspec/changes/hermiq-ai-tooling/specs/mcp-tool-surface/spec.md#scenario-the-adr-023-matrix-gates-the-tool-before-any-domain-logic
  *
- * OPT-IN: this suite runs a real LLM through hermiq (it spends the instance's
- * model quota) and creates users, so it only runs with
- * `LEARNIQ_E2E_HERMIQ_LIVE=1` against an instance whose hermiq has a chat
- * provider configured. It asserts on what landed in the register, never on
- * the model's prose: the model is told exactly which tool to call with which
- * arguments, and the check is the object the tool wrote (or did not write).
+ * OPT-IN, two modes. It creates users, so it never runs by default.
+ * - `LEARNIQ_E2E_HERMIQ_LIVE=1`: a real LLM through hermiq (it spends the
+ *   instance's model quota), against an instance whose hermiq has a chat
+ *   provider configured. The model is told exactly which tool to call with
+ *   which arguments.
+ * - `LEARNIQ_E2E_MCP_LIVE=1`: the same calls an agent makes, made directly
+ *   on OpenRegister's MCP endpoint (`tools/call`) as the persona, for an
+ *   instance without a chat model. The tool, its action-matrix gate and its
+ *   write are the same code path; only the model choosing the call is left
+ *   out.
+ * Either way it asserts on what landed in the register, never on the
+ * model's prose: the check is the object the tool wrote (or did not write).
  *
  * Everything it creates is named `lq-r5-e2e-*` and removed in afterAll:
  * users, agents, conversations, learniq objects, and the temporary `mcp.*`
@@ -28,11 +34,14 @@ import { expect, test } from '@playwright/test'
 import { randomUUID } from 'node:crypto'
 import { apiAs } from '../live-fixtures.ts'
 
-const LIVE = process.env.LEARNIQ_E2E_HERMIQ_LIVE === '1'
+const CHAT = process.env.LEARNIQ_E2E_HERMIQ_LIVE === '1'
+const DIRECT = !CHAT && process.env.LEARNIQ_E2E_MCP_LIVE === '1'
+const LIVE = CHAT || DIRECT
 const ADMIN_USER = process.env.NC_ADMIN_USER ?? 'admin'
 const ADMIN_PASS = process.env.NC_ADMIN_PASS ?? 'admin'
 const OR = '/index.php/apps/openregister/api/objects/learniq'
 const HERMIQ = '/index.php/apps/hermiq/api'
+const MCP = '/index.php/apps/openregister/api/mcp'
 const MCP_ACTIONS = [
 	'mcp.enrol-learner',
 	'mcp.record-attendance',
@@ -64,6 +73,8 @@ let teacher: APIRequestContext
 let coordinator: APIRequestContext
 let pupil: APIRequestContext
 let savedMatrix: Record<string, string[]> | null = null
+const mcpSessions = new Map<APIRequestContext, string>()
+let rpcId = 0
 
 /**
  * A request context signed in as one user, with its own cookie jar.
@@ -184,6 +195,102 @@ async function chat(
 }
 
 /**
+ * One JSON-RPC call on OpenRegister's MCP endpoint, in the caller's own MCP
+ * session (opened with `initialize` on first use).
+ *
+ * @param ctx    Who calls.
+ * @param method The JSON-RPC method.
+ * @param params Its params.
+ * @return The parsed JSON-RPC answer.
+ */
+async function rpc(
+	ctx: APIRequestContext,
+	method: string,
+	params: Record<string, unknown> = {},
+): Promise<any> {
+	const accept = 'application/json, text/event-stream'
+	if (!mcpSessions.has(ctx)) {
+		const init = await ctx.post(MCP, {
+			headers: { Accept: accept },
+			data: {
+				jsonrpc: '2.0',
+				id: ++rpcId,
+				method: 'initialize',
+				params: {
+					protocolVersion: '2025-03-26',
+					capabilities: {},
+					clientInfo: { name: 'learniq-e2e', version: '1' },
+				},
+			},
+		})
+		expect(init.status(), `MCP initialize: ${await init.text()}`).toBe(200)
+		mcpSessions.set(ctx, init.headers()['mcp-session-id'] ?? '')
+		await ctx.post(MCP, {
+			headers: { Accept: accept, 'Mcp-Session-Id': mcpSessions.get(ctx) ?? '' },
+			data: { jsonrpc: '2.0', method: 'notifications/initialized' },
+		})
+	}
+
+	const resp = await ctx.post(MCP, {
+		headers: { Accept: accept, 'Mcp-Session-Id': mcpSessions.get(ctx) ?? '' },
+		data: { jsonrpc: '2.0', id: ++rpcId, method, params },
+	})
+	expect(resp.status(), `MCP ${method}`).toBeLessThan(500)
+	return resp.json()
+}
+
+/**
+ * Call one learniq tool directly, as the persona, the way an agent's tool
+ * call reaches it, and read its answer: the structured result or the JSON
+ * text of the first content block. `refused` when the call errors or the
+ * tool answers with an error.
+ *
+ * @param ctx     Who calls.
+ * @param persona The uid the call must run as, checked before calling.
+ * @param tool    The tool name without the app prefix.
+ * @param args    Its arguments.
+ * @return Whether it was refused, and the answer.
+ */
+async function callTool(
+	ctx: APIRequestContext,
+	persona: string,
+	tool: string,
+	args: Record<string, unknown>,
+): Promise<{ refused: boolean; body: Record<string, any> }> {
+	const whoami = await okJson(
+		await ctx.get('/ocs/v2.php/cloud/user?format=json'),
+		'whoami',
+	)
+	expect(whoami?.ocs?.data?.id, 'the call would not run as the persona').toBe(
+		persona,
+	)
+	const answer = await rpc(ctx, 'tools/call', {
+		name: `learniq.${tool}`,
+		arguments: args,
+	})
+	test.info().annotations.push({
+		type: 'mcp',
+		description: JSON.stringify({ tool, answer }).slice(0, 1500),
+	})
+	if (answer.error) {
+		return { refused: true, body: answer.error }
+	}
+
+	const result = answer.result ?? {}
+	let body: Record<string, any> = result.structuredContent ?? {}
+	if (Object.keys(body).length === 0 && result.content?.[0]?.text) {
+		try {
+			body = JSON.parse(result.content[0].text)
+		} catch {
+			body = { text: result.content[0].text }
+		}
+	}
+
+	// learniq's AgentToolAnswer: `{ok: true, ...}` or `{ok: false, error: {code, message}}`.
+	return { refused: result.isError === true || body.ok !== true, body }
+}
+
+/**
  * Create a private agent that only the invited users may chat with.
  *
  * @param name    The agent name suffix.
@@ -217,7 +324,7 @@ async function createAgent(
 test.describe('hermiq-ai-tooling: an agent calls learniq tools (live, opt-in)', () => {
 	test.skip(
 		!LIVE,
-		'Runs a real LLM through hermiq and creates users; set LEARNIQ_E2E_HERMIQ_LIVE=1 to run it.',
+		'Creates users; set LEARNIQ_E2E_HERMIQ_LIVE=1 (a real LLM through hermiq) or LEARNIQ_E2E_MCP_LIVE=1 (the tool calls made directly over MCP) to run it.',
 	)
 	test.setTimeout(CHAT_TIMEOUT + 60_000)
 
@@ -367,6 +474,10 @@ test.describe('hermiq-ai-tooling: an agent calls learniq tools (live, opt-in)', 
 			learnerIds: [users.pupil2],
 		})
 
+		if (!CHAT) {
+			return
+		}
+
 		ids.teacherAgent = await createAgent(
 			'teacher-agent',
 			[
@@ -439,12 +550,20 @@ test.describe('hermiq-ai-tooling: an agent calls learniq tools (live, opt-in)', 
 
 	// @e2e openspec/changes/hermiq-ai-tooling/specs/mcp-tool-surface/spec.md#scenario-the-adr-023-matrix-gates-the-tool-before-any-domain-logic
 	test('a user without the action right is refused and nothing is written', async () => {
-		await chat(
-			coordinator,
-			ids.coordinatorAgent,
-			`Call learniq_enrolLearner with learnerId "${users.pupil}" and courseId "${ids.renewalCourse}". Report the tool result.`,
-			users.coordinator,
-		)
+		if (CHAT) {
+			await chat(
+				coordinator,
+				ids.coordinatorAgent,
+				`Call learniq_enrolLearner with learnerId "${users.pupil}" and courseId "${ids.renewalCourse}". Report the tool result.`,
+				users.coordinator,
+			)
+		} else {
+			const answer = await callTool(coordinator, users.coordinator, 'enrolLearner', {
+				learnerId: users.pupil,
+				courseId: ids.renewalCourse,
+			})
+			expect(answer.refused, 'the matrix let a coordinator enrol').toBe(true)
+		}
 
 		expect(
 			await find('enrolment', { courseId: ids.renewalCourse }),
@@ -457,12 +576,42 @@ test.describe('hermiq-ai-tooling: an agent calls learniq tools (live, opt-in)', 
 		const before = new Date(Date.now() + 60 * 86400_000)
 			.toISOString()
 			.slice(0, 10)
-		await chat(
-			teacher,
-			ids.teacherAgent,
-			`Call learniq_listExpiringCredentials with before "${before}" and courseId "${ids.expiringCourse}". Then, for every credential in the result, call learniq_enrolLearner with that credential's learnerId, courseId "${ids.renewalCourse}" and reason "renewal". Report both results.`,
-			users.teacher,
-		)
+		if (CHAT) {
+			await chat(
+				teacher,
+				ids.teacherAgent,
+				`Call learniq_listExpiringCredentials with before "${before}" and courseId "${ids.expiringCourse}". Then, for every credential in the result, call learniq_enrolLearner with that credential's learnerId, courseId "${ids.renewalCourse}" and reason "renewal". Report both results.`,
+				users.teacher,
+			)
+		} else {
+			const list = await callTool(teacher, users.teacher, 'listExpiringCredentials', {
+				before,
+				courseId: ids.expiringCourse,
+			})
+			expect(list.refused, JSON.stringify(list.body)).toBe(false)
+			const rows: Array<Record<string, unknown>> = list.body.credentials ?? []
+			expect(rows, 'the sweep lists exactly the expiring certificate').toHaveLength(1)
+			// REQ-011: the closed, minimised projection, key set equality.
+			expect(Object.keys(rows[0]).sort()).toEqual(
+				[
+					'courseId',
+					'courseTitle',
+					'credentialId',
+					'expiresAt',
+					'learnerDisplayName',
+					'learnerId',
+					'renewalCourseSlug',
+				],
+			)
+			for (const row of rows) {
+				const enrol = await callTool(teacher, users.teacher, 'enrolLearner', {
+					learnerId: row.learnerId,
+					courseId: ids.renewalCourse,
+					reason: 'renewal',
+				})
+				expect(enrol.refused, JSON.stringify(enrol.body)).toBe(false)
+			}
+		}
 
 		const enrolments = await find('enrolment', { courseId: ids.renewalCourse })
 		expect(
@@ -476,12 +625,22 @@ test.describe('hermiq-ai-tooling: an agent calls learniq tools (live, opt-in)', 
 
 	// @e2e openspec/changes/hermiq-ai-tooling/specs/mcp-tool-surface/spec.md#scenario-the-adr-023-matrix-gates-the-tool-before-any-domain-logic
 	test('attendance is recorded in the name of the teacher', async () => {
-		await chat(
-			teacher,
-			ids.teacherAgent,
-			`Call learniq_recordAttendance with sessionId "${ids.session}", learnerId "${users.pupil}", status "absent-excused" and reason "Sick". Report the tool result.`,
-			users.teacher,
-		)
+		if (CHAT) {
+			await chat(
+				teacher,
+				ids.teacherAgent,
+				`Call learniq_recordAttendance with sessionId "${ids.session}", learnerId "${users.pupil}", status "absent-excused" and reason "Sick". Report the tool result.`,
+				users.teacher,
+			)
+		} else {
+			const answer = await callTool(teacher, users.teacher, 'recordAttendance', {
+				sessionId: ids.session,
+				learnerId: users.pupil,
+				status: 'absent-excused',
+				reason: 'Sick',
+			})
+			expect(answer.refused, JSON.stringify(answer.body)).toBe(false)
+		}
 
 		const records = await find('attendance-record', { sessionId: ids.session })
 		expect(records).toHaveLength(1)
@@ -492,12 +651,25 @@ test.describe('hermiq-ai-tooling: an agent calls learniq tools (live, opt-in)', 
 
 	// @e2e openspec/changes/hermiq-ai-tooling/specs/mcp-tool-surface/spec.md#scenario-an-agent-proposed-grade-stays-invisible-until-a-teacher-publishes-it
 	test('a batch of agent grades are concepts; the teacher publishes one and rejects the other', async () => {
-		await chat(
-			teacher,
-			ids.teacherAgent,
-			`Call learniq_gradeSubmission with submissionId "${ids.submission1}" and value 7.5, then call learniq_gradeSubmission with submissionId "${ids.submission2}" and value 6. Report both results.`,
-			users.teacher,
-		)
+		if (CHAT) {
+			await chat(
+				teacher,
+				ids.teacherAgent,
+				`Call learniq_gradeSubmission with submissionId "${ids.submission1}" and value 7.5, then call learniq_gradeSubmission with submissionId "${ids.submission2}" and value 6. Report both results.`,
+				users.teacher,
+			)
+		} else {
+			for (const [submissionId, value] of [
+				[ids.submission1, 7.5],
+				[ids.submission2, 6],
+			] as Array<[string, number]>) {
+				const answer = await callTool(teacher, users.teacher, 'gradeSubmission', {
+					submissionId,
+					value,
+				})
+				expect(answer.refused, JSON.stringify(answer.body)).toBe(false)
+			}
+		}
 
 		const first = await find('grade-entry', { submissionId: ids.submission1 })
 		const second = await find('grade-entry', { submissionId: ids.submission2 })
