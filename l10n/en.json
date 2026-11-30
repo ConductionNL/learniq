@@ -6517,7 +6517,12 @@
         "Withdrawn by the student": "Withdrawn by the student",
         "Withheld from learners": "Withheld from learners",
         "open while guardians may answer; closed refuses any further answer.": "open while guardians may answer; closed refuses any further answer.",
-        "unplanned until the coach proposes a moment; proposed until the company accepts (planned) or answers (back to unplanned); done once held; cancelled when it will not take place.": "unplanned until the coach proposes a moment; proposed until the company accepts (planned) or answers (back to unplanned); done once held; cancelled when it will not take place."
+        "unplanned until the coach proposes a moment; proposed until the company accepts (planned) or answers (back to unplanned); done once held; cancelled when it will not take place.": "unplanned until the coach proposes a moment; proposed until the company accepts (planned) or answers (back to unplanned); done once held; cancelled when it will not take place.",
+        "Captions File": "Captions File",
+        "Captions Language": "Captions Language",
+        "WebVTT captions file for a video material, shown in the lesson player as captions that are on by default (WCAG 2.1 SC 1.2.2).": "WebVTT captions file for a video material, shown in the lesson player as captions that are on by default (WCAG 2.1 SC 1.2.2).",
+        "Language of the captions file, as a BCP 47 tag such as nl or en.": "Language of the captions file, as a BCP 47 tag such as nl or en.",
+        "Captions ({language})": "Captions ({language})"
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"

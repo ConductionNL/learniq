@@ -46,7 +46,7 @@ class ExamplePortalDeclarationsTest extends TestCase {
 	/**
 	 * The sign-in modes portaliq's portal schema allows.
 	 */
-	private const MODES = ['public', 'nextcloud', 'local', 'oidc', 'digid', 'eherkenning', 'eidas'];
+	private const MODES = ['public', 'nextcloud', 'local', 'oidc', 'digid', 'eherkenning', 'eidas', 'email-link'];
 
 	/**
 	 * Every declaration: a grid that fits, known widgets, unique routes, menu links that resolve to a page.
@@ -219,7 +219,7 @@ class ExamplePortalDeclarationsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/specs/example-sets/spec.md
+	 * @spec openspec/changes/archive/2026-11-28-example-portal-declares-its-site/specs/example-sets/spec.md#requirement-each-example-set-declares-its-portal-site-in-one-file
 	 */
 	public function testTheSearchPagesDeclareTheirBoardsFiltersAndStyles(): void {
 		$declarations = new ExamplePortalDeclarations();
@@ -245,7 +245,7 @@ class ExamplePortalDeclarationsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/specs/example-sets/spec.md
+	 * @spec openspec/changes/archive/2026-11-28-example-portal-declares-its-site/specs/example-sets/spec.md#requirement-each-example-set-declares-its-portal-site-in-one-file
 	 */
 	public function testTheContentPagesDrawTheirCalloutsStepsAndTablesAsTheBoards(): void {
 		$declarations = new ExamplePortalDeclarations();
@@ -515,4 +515,26 @@ class ExamplePortalDeclarationsTest extends TestCase {
 		self::assertSame(expected: $named[0]['target'], actual: $evening['target'], message: 'the evening reaches the school the news item reaches');
 		self::assertArrayNotHasKey(key: 'status', array: $evening, message: 'the load publishes it');
 	}//end testTheVoSetDeclaresTheEveningItsNewsItemNames()
+
+	/**
+	 * The academy offers its participants the e-mail link the warmtepompacademie/Inloggen board draws,
+	 * next to the invitation account (deviation D-6) and eHerkenning for the employer. Portaliq only
+	 * shows the card once its admin switch `email_link_signin` is on.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-11-28-example-portal-declares-its-site/specs/example-sets/spec.md#requirement-each-example-set-declares-its-portal-site-in-one-file
+	 */
+	public function testTheAcademyDeclaresTheEmailLinkForItsParticipants(): void {
+		$declaration = (new ExamplePortalDeclarations())->forSet(setId: 'training');
+		self::assertNotNull(actual: $declaration);
+		$auth = $declaration['portal']['authentication'];
+
+		self::assertContains(needle: 'email-link', haystack: $auth['modes']);
+		self::assertContains(needle: 'eherkenning', haystack: $auth['modes'], message: 'the employer keeps eHerkenning');
+		self::assertContains(needle: 'nextcloud', haystack: $auth['modes'], message: 'the invitation account stays while the switch is off');
+		self::assertSame(expected: 'Stuur mij een inloglink', actual: $auth['modeLabels']['email-link']['button']);
+		self::assertSame(expected: 'Het e-mailadres waarmee u bent ingeschreven.', actual: $auth['modeLabels']['email-link']['hint']);
+
+	}//end testTheAcademyDeclaresTheEmailLinkForItsParticipants()
 }//end class
