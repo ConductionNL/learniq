@@ -1395,7 +1395,7 @@ async function seedReleaseLessons(ctx) {
 	// a lesson-completed condition, and nothing in the suite completes the cmi5
 	// lesson as admin, so this Lesson stays locked for the admin session.
 	// `lessonId` used to be left out because OpenRegister refused the
-	// array-item `$ref` (openregister#2179) — which left a gate that never
+	// array-item `$ref` (openregister#2179), which left a gate that never
 	// gated (LessonReleaseEvaluator treats an empty lessonId as not blocking).
 	// OpenRegister main resolves it now (measured 30 Nov 2026).
 	await seed(
