@@ -23,7 +23,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/trainer-reads-whose-week-it-is/specs/bpv/spec.md#requirement-the-trainer-reads-whose-week-it-is
+ * @spec openspec/specs/bpv/spec.md#requirement-the-trainer-reads-whose-week-it-is
  */
 
 declare(strict_types=1);
@@ -36,7 +36,7 @@ use OCA\Learniq\Service\Portal\CourseDayLines;
 /**
  * Derives a week of hours' readable copies.
  *
- * @spec openspec/changes/trainer-reads-whose-week-it-is/specs/bpv/spec.md#requirement-the-trainer-reads-whose-week-it-is
+ * @spec openspec/specs/bpv/spec.md#requirement-the-trainer-reads-whose-week-it-is
  */
 class HourWeekCopies {
 
@@ -64,7 +64,7 @@ class HourWeekCopies {
 	 *
 	 * @throws \Throwable When OpenRegister cannot be read.
 	 *
-	 * @spec openspec/changes/trainer-reads-whose-week-it-is/specs/bpv/spec.md#requirement-the-trainer-reads-whose-week-it-is
+	 * @spec openspec/specs/bpv/spec.md#requirement-the-trainer-reads-whose-week-it-is
 	 */
 	public function derive(array $week): array {
 		$learnerRef = ($week['learnerRef'] ?? null);
@@ -85,7 +85,7 @@ class HourWeekCopies {
 	 *
 	 * @return string|null
 	 *
-	 * @spec openspec/changes/trainer-reads-whose-week-it-is/specs/bpv/spec.md#requirement-the-trainer-reads-whose-week-it-is
+	 * @spec openspec/specs/bpv/spec.md#requirement-the-trainer-reads-whose-week-it-is
 	 */
 	public function label(mixed $isoWeek): ?string {
 		if (is_string($isoWeek) === false || preg_match('/^(\d{4})-W(\d{2})$/', $isoWeek, $parts) !== 1) {

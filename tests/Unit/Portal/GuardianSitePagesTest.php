@@ -221,6 +221,35 @@ class GuardianSitePagesTest extends TestCase {
 	}//end testTheTwoBookingFormsNameTheirRequiredFields()
 
 	/**
+	 * The guardian says when in one question: "Wanneer?" fills the first and
+	 * the last day, and an illness leaves the last day open
+	 * (trainer-reads-whose-week-it-is T3, portaliq REQ-SDR-001).
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-guardian-says-when-in-one-question
+	 *
+	 * @return void
+	 */
+	public function testTheGuardianSaysWhenInOneQuestion(): void {
+		$action  = self::actions(audience: 'parent')['createExcuseRequest'];
+		$configs = $action['fieldConfigs'];
+
+		self::assertSame(expected: 'When?', actual: $configs['dateFrom']['label']);
+		self::assertSame(expected: 'dateChoices', actual: $configs['dateFrom']['widget']);
+		self::assertSame(expected: 'dateTo', actual: $configs['dateFrom']['rangeEnd']);
+		self::assertSame(expected: ['field' => 'reasonKind', 'values' => ['illness']], actual: $configs['dateFrom']['openEndWhen']);
+		// Both ends and the kind the open end reads are sent; the reason field stays.
+		foreach (['dateFrom', 'dateTo', 'reasonKind', 'reason'] as $field) {
+			self::assertContains(needle: $field, haystack: $action['fields'], message: $field);
+		}
+
+		// The open end is a real absence kind, and the register lets an illness go without a last day.
+		$register = json_decode(json: (string) file_get_contents(filename: __DIR__.'/../../../lib/Settings/learniq_register.json'), associative: true);
+		$kinds    = $register['components']['schemas']['ExcuseRequest']['properties']['reasonKind']['enum'];
+		self::assertContains(needle: 'illness', haystack: $kinds);
+		self::assertFalse(condition: $configs['dateTo']['required']);
+	}//end testTheGuardianSaysWhenInOneQuestion()
+
+	/**
 	 * The absence form offers two cards and "Een andere reden", named days
 	 * for both dates, and its own words for a missing last day.
 	 *

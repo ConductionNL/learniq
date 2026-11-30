@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/trainer-reads-whose-week-it-is/specs/portal-contribution/spec.md#requirement-a-pupil-is-addressed-with-je
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-a-pupil-is-addressed-with-je
  */
 
 declare(strict_types=1);
@@ -30,7 +30,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * No string of the pupil's manifest reads "u" or "uw" in Dutch.
  *
- * @spec openspec/changes/trainer-reads-whose-week-it-is/specs/portal-contribution/spec.md#requirement-a-pupil-is-addressed-with-je
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-a-pupil-is-addressed-with-je
  */
 class PupilWordingTest extends TestCase {
 

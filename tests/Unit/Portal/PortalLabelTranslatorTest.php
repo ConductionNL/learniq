@@ -86,6 +86,11 @@ class PortalLabelTranslatorTest extends TestCase {
 		$found = [];
 		foreach ($manifest as $key => $value) {
 			$here = $path.'/'.$key;
+			// A range question's open end is a rule, not words (portaliq REQ-SDR-001).
+			if ($key === 'openEndWhen') {
+				continue;
+			}
+
 			if ($key === 'valueLabels' && is_array($value) === true) {
 				foreach ($value as $stored => $label) {
 					$found[$here.'/'.$stored] = $label;
@@ -134,6 +139,23 @@ class PortalLabelTranslatorTest extends TestCase {
 			|| preg_match('#/sources/\d+/(kind|title)$#', $path) === 1
 			|| preg_match('#/values/[^/]+$#', $path) === 1;
 	}//end isVisible()
+
+	/**
+	 * A range question's open end keeps its answer values in every language,
+	 * so the site still compares them with the chosen kind.
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-guardian-says-when-in-one-question
+	 *
+	 * @return void
+	 */
+	public function testARangeOpenEndIsNotTranslated(): void {
+		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n->method('t')->willReturnCallback(static fn (string $text): string => 'NL '.$text);
+		$rule   = ['field' => 'reasonKind', 'values' => ['illness']];
+		$config = (new PortalLabelTranslator(l10n: $l10n))->translate(manifest: ['label' => 'When?', 'openEndWhen' => $rule]);
+
+		self::assertSame(expected: ['label' => 'NL When?', 'openEndWhen' => $rule], actual: $config);
+	}//end testARangeOpenEndIsNotTranslated()
 
 	/**
 	 * Every visible parent string has a Dutch entry, so no guardian on a
