@@ -527,14 +527,14 @@ class ExamplePortalDeclarationsTest extends TestCase {
 	 */
 	public function testTheAcademyDeclaresTheEmailLinkForItsParticipants(): void {
 		$declaration = (new ExamplePortalDeclarations())->forSet(setId: 'training');
-		self::assertNotNull($declaration);
+		self::assertNotNull(actual: $declaration);
 		$auth = $declaration['portal']['authentication'];
 
-		self::assertContains('email-link', $auth['modes']);
-		self::assertContains('eherkenning', $auth['modes'], 'the employer keeps eHerkenning');
-		self::assertContains('nextcloud', $auth['modes'], 'the invitation account stays while the switch is off');
-		self::assertSame('Stuur mij een inloglink', $auth['modeLabels']['email-link']['button']);
-		self::assertSame('Het e-mailadres waarmee u bent ingeschreven.', $auth['modeLabels']['email-link']['hint']);
+		self::assertContains(needle: 'email-link', haystack: $auth['modes']);
+		self::assertContains(needle: 'eherkenning', haystack: $auth['modes'], message: 'the employer keeps eHerkenning');
+		self::assertContains(needle: 'nextcloud', haystack: $auth['modes'], message: 'the invitation account stays while the switch is off');
+		self::assertSame(expected: 'Stuur mij een inloglink', actual: $auth['modeLabels']['email-link']['button']);
+		self::assertSame(expected: 'Het e-mailadres waarmee u bent ingeschreven.', actual: $auth['modeLabels']['email-link']['hint']);
 
 	}//end testTheAcademyDeclaresTheEmailLinkForItsParticipants()
 }//end class
