@@ -31,7 +31,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/hermiq-ai-tooling/specs/mcp-tool-surface/spec.md#requirement-write-actions-are-curated-tools-with-declared-scope-req-007
+ * @spec openspec/specs/mcp-tool-surface/spec.md#requirement-write-actions-are-curated-tools-with-declared-scope-req-007
  */
 
 declare(strict_types=1);
@@ -139,7 +139,7 @@ class LearniqAgentTools implements LearniqAgentToolsInterface {
 	 *
 	 * @return array<string, mixed> `{ok: true, enrolmentId, created}` or an error envelope.
 	 *
-	 * @spec openspec/changes/hermiq-ai-tooling/specs/mcp-tool-surface/spec.md#requirement-every-write-tool-delegates-to-the-existing-guarded-path-and-cannot-bypass-a-gate-req-008
+	 * @spec openspec/specs/mcp-tool-surface/spec.md#requirement-every-write-tool-delegates-to-the-existing-guarded-path-and-cannot-bypass-a-gate-req-008
 	 */
 	public function enrolLearner(string $learnerId, string $courseId, string $reason = ''): array {
 		$user = $this->authorise(action: 'mcp.enrol-learner');
@@ -192,7 +192,7 @@ class LearniqAgentTools implements LearniqAgentToolsInterface {
 	 *
 	 * @return array<string, mixed> `{ok: true, attendanceRecordId, created}` or an error envelope.
 	 *
-	 * @spec openspec/changes/hermiq-ai-tooling/specs/mcp-tool-surface/spec.md#requirement-every-write-tool-delegates-to-the-existing-guarded-path-and-cannot-bypass-a-gate-req-008
+	 * @spec openspec/specs/mcp-tool-surface/spec.md#requirement-every-write-tool-delegates-to-the-existing-guarded-path-and-cannot-bypass-a-gate-req-008
 	 */
 	public function recordAttendance(string $sessionId, string $learnerId, string $status, string $reason = ''): array {
 		$user = $this->authorise(action: 'mcp.record-attendance');
@@ -251,7 +251,7 @@ class LearniqAgentTools implements LearniqAgentToolsInterface {
 	 *
 	 * @return array<string, mixed> `{ok: true, gradeEntryId, lifecycle: "concept"}` or an error envelope.
 	 *
-	 * @spec openspec/changes/hermiq-ai-tooling/specs/mcp-tool-surface/spec.md#requirement-an-agent-grade-is-a-concept-a-teacher-publishes-req-009
+	 * @spec openspec/specs/mcp-tool-surface/spec.md#requirement-an-agent-grade-is-a-concept-a-teacher-publishes-req-009
 	 */
 	public function gradeSubmission(string $submissionId, float $value, string $comment = ''): array {
 		$user = $this->authorise(action: 'mcp.grade-submission');
@@ -320,7 +320,7 @@ class LearniqAgentTools implements LearniqAgentToolsInterface {
 	 *
 	 * @return array<string, mixed> `{ok: true, credentials: [...], truncated}` or an error envelope.
 	 *
-	 * @spec openspec/changes/hermiq-ai-tooling/specs/mcp-tool-surface/spec.md#requirement-the-expiring-credentials-read-is-a-closed-minimised-projection-req-011
+	 * @spec openspec/specs/mcp-tool-surface/spec.md#requirement-the-expiring-credentials-read-is-a-closed-minimised-projection-req-011
 	 */
 	public function listExpiringCredentials(string $before, string $courseId = ''): array {
 		$cutOff = strtotime($before);

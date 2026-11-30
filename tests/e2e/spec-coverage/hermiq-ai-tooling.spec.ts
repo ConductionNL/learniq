@@ -4,9 +4,9 @@
  * hermiq-ai-tooling, live: a hermiq agent calls learniq's curated MCP tools.
  *
  * Covers:
- *   @e2e openspec/changes/hermiq-ai-tooling/specs/mcp-tool-surface/spec.md#scenario-an-agent-proposed-grade-stays-invisible-until-a-teacher-publishes-it
- *   @e2e openspec/changes/hermiq-ai-tooling/specs/mcp-tool-surface/spec.md#scenario-the-renewal-sweep-works-on-minimised-data-alone
- *   @e2e openspec/changes/hermiq-ai-tooling/specs/mcp-tool-surface/spec.md#scenario-the-adr-023-matrix-gates-the-tool-before-any-domain-logic
+ *   @e2e openspec/specs/mcp-tool-surface/spec.md#scenario-an-agent-proposed-grade-stays-invisible-until-a-teacher-publishes-it
+ *   @e2e openspec/specs/mcp-tool-surface/spec.md#scenario-the-renewal-sweep-works-on-minimised-data-alone
+ *   @e2e openspec/specs/mcp-tool-surface/spec.md#scenario-the-adr-023-matrix-gates-the-tool-before-any-domain-logic
  *
  * OPT-IN, two modes. It creates users, so it never runs by default.
  * - `LEARNIQ_E2E_HERMIQ_LIVE=1`: a real LLM through hermiq (it spends the
@@ -110,15 +110,21 @@ async function okJson(resp: APIResponse, what: string): Promise<any> {
 /**
  * Create one learniq object and remember it for cleanup.
  *
- * @param ctx    Who creates it.
- * @param schema The schema slug.
- * @param body   The object.
+ * A new object starts in its schema's initial lifecycle state (OpenRegister
+ * refuses any other state on create), so the state a fixture needs is
+ * reached through the declared transitions, as a person would.
+ *
+ * @param ctx         Who creates it.
+ * @param schema      The schema slug.
+ * @param body        The object, without its lifecycle state.
+ * @param transitions The lifecycle transitions to run after the create, in order.
  * @return The new uuid.
  */
 async function createObject(
 	ctx: APIRequestContext,
 	schema: string,
 	body: object,
+	transitions: string[] = [],
 ): Promise<string> {
 	const json = await okJson(
 		await ctx.post(`${OR}/${schema}`, { data: { tenant_id: tenant, ...body } }),
@@ -126,7 +132,40 @@ async function createObject(
 	)
 	const id = json.id ?? json['@self']?.id
 	created.push({ schema, id })
+	for (const action of transitions) {
+		await okJson(
+			await ctx.post(`/index.php/apps/openregister/api/objects/${id}/transition`, {
+				data: { action },
+			}),
+			`${schema} ${action}`,
+		)
+	}
+
 	return id
+}
+
+/**
+ * A published course. CoursePublishGuard publishes a course only once it has a
+ * published lesson, so the course gets one text lesson first.
+ *
+ * @param body The course, without its lifecycle state.
+ * @return The course uuid.
+ */
+async function publishedCourse(body: object): Promise<string> {
+	const courseId = await createObject(admin, 'course', body)
+	await createObject(
+		admin,
+		'lesson',
+		{ courseId, name: `lq-r5-e2e les ${runId}`, order: 1, contentType: 'text' },
+		['publish'],
+	)
+	await okJson(
+		await admin.post(`/index.php/apps/openregister/api/objects/${courseId}/transition`, {
+			data: { action: 'publish' },
+		}),
+		'course publish',
+	)
+	return courseId
 }
 
 /**
@@ -390,8 +429,7 @@ test.describe('hermiq-ai-tooling: an agent calls learniq tools (live, opt-in)', 
 			min: 1,
 			max: 10,
 			passThreshold: 5.5,
-			lifecycle: 'active',
-		})
+		}, ['activate'])
 		ids.component = `lq-r5-e2e-comp-${runId}`
 		ids.plan = await createObject(admin, 'curriculum-plan', {
 			name: `lq-r5-e2e plan ${runId}`,
@@ -408,27 +446,24 @@ test.describe('hermiq-ai-tooling: an agent calls learniq tools (live, opt-in)', 
 				},
 			],
 		})
-		ids.expiringCourse = await createObject(admin, 'course', {
+		ids.expiringCourse = await publishedCourse({
 			code: `LQR5-A-${runId}`,
 			name: `lq-r5-e2e BHV ${runId}`,
 			level: 'mbo',
 			language: 'nl',
-			lifecycle: 'published',
 			renewalCourseSlug: `lq-r5-e2e-renewal-${runId}`,
 		})
-		ids.renewalCourse = await createObject(admin, 'course', {
+		ids.renewalCourse = await publishedCourse({
 			code: `LQR5-R-${runId}`,
 			name: `lq-r5-e2e BHV herhaling ${runId}`,
 			level: 'mbo',
 			language: 'nl',
-			lifecycle: 'published',
 		})
-		ids.gradedCourse = await createObject(admin, 'course', {
+		ids.gradedCourse = await publishedCourse({
 			code: `LQR5-G-${runId}`,
 			name: `lq-r5-e2e Nederlands ${runId}`,
 			level: 'mbo',
 			language: 'nl',
-			lifecycle: 'published',
 			curriculumPlanId: ids.plan,
 		})
 		const now = Date.now()
@@ -442,29 +477,25 @@ test.describe('hermiq-ai-tooling: an agent calls learniq tools (live, opt-in)', 
 			issuerDid: 'did:web:lq-r5-e2e.invalid',
 			signature: 'lq-r5-e2e-not-a-signature',
 			openbadges3Payload: { note: 'lq-r5-e2e throwaway' },
-			lifecycle: 'issued',
 		})
 		ids.cohort = await createObject(admin, 'cohort', {
 			name: `lq-r5-e2e klas ${runId}`,
 			period: '2026-2027',
 			academicYear: '2026-2027',
-			lifecycle: 'active',
 			learnerIds: [users.pupil, users.pupil2],
-		})
+		}, ['activate'])
 		ids.session = await createObject(admin, 'session', {
 			cohortId: ids.cohort,
 			title: `lq-r5-e2e les ${runId}`,
 			startsAt: new Date(now).toISOString(),
 			endsAt: new Date(now + 3600_000).toISOString(),
-			lifecycle: 'scheduled',
 		})
 		ids.assignment = await createObject(admin, 'assignment', {
 			title: `lq-r5-e2e opdracht ${runId}`,
 			maxPoints: 10,
 			courseId: ids.gradedCourse,
 			curriculumPlanComponentId: ids.component,
-			lifecycle: 'published',
-		})
+		}, ['publish'])
 		ids.submission1 = await createObject(admin, 'submission', {
 			assignmentId: ids.assignment,
 			learnerIds: [users.pupil],
@@ -548,7 +579,7 @@ test.describe('hermiq-ai-tooling: an agent calls learniq tools (live, opt-in)', 
 		}
 	})
 
-	// @e2e openspec/changes/hermiq-ai-tooling/specs/mcp-tool-surface/spec.md#scenario-the-adr-023-matrix-gates-the-tool-before-any-domain-logic
+	// @e2e openspec/specs/mcp-tool-surface/spec.md#scenario-the-adr-023-matrix-gates-the-tool-before-any-domain-logic
 	test('a user without the action right is refused and nothing is written', async () => {
 		if (CHAT) {
 			await chat(
@@ -563,6 +594,8 @@ test.describe('hermiq-ai-tooling: an agent calls learniq tools (live, opt-in)', 
 				courseId: ids.renewalCourse,
 			})
 			expect(answer.refused, 'the matrix let a coordinator enrol').toBe(true)
+			// Refused by the tool's own action-matrix gate, not by a transport error.
+			expect(JSON.stringify(answer.body)).toContain('mcp.enrol-learner')
 		}
 
 		expect(
@@ -571,7 +604,7 @@ test.describe('hermiq-ai-tooling: an agent calls learniq tools (live, opt-in)', 
 		).toHaveLength(0)
 	})
 
-	// @e2e openspec/changes/hermiq-ai-tooling/specs/mcp-tool-surface/spec.md#scenario-the-renewal-sweep-works-on-minimised-data-alone
+	// @e2e openspec/specs/mcp-tool-surface/spec.md#scenario-the-renewal-sweep-works-on-minimised-data-alone
 	test('the renewal sweep lists the expiring certificate and enrols the learner', async () => {
 		const before = new Date(Date.now() + 60 * 86400_000)
 			.toISOString()
@@ -623,7 +656,7 @@ test.describe('hermiq-ai-tooling: an agent calls learniq tools (live, opt-in)', 
 		expect(String(enrolments[0].reason)).toContain('learniq.enrolLearner')
 	})
 
-	// @e2e openspec/changes/hermiq-ai-tooling/specs/mcp-tool-surface/spec.md#scenario-the-adr-023-matrix-gates-the-tool-before-any-domain-logic
+	// @e2e openspec/specs/mcp-tool-surface/spec.md#scenario-the-adr-023-matrix-gates-the-tool-before-any-domain-logic
 	test('attendance is recorded in the name of the teacher', async () => {
 		if (CHAT) {
 			await chat(
@@ -649,7 +682,7 @@ test.describe('hermiq-ai-tooling: an agent calls learniq tools (live, opt-in)', 
 		expect(String(records[0].reason)).toContain('learniq.recordAttendance')
 	})
 
-	// @e2e openspec/changes/hermiq-ai-tooling/specs/mcp-tool-surface/spec.md#scenario-an-agent-proposed-grade-stays-invisible-until-a-teacher-publishes-it
+	// @e2e openspec/specs/mcp-tool-surface/spec.md#scenario-an-agent-proposed-grade-stays-invisible-until-a-teacher-publishes-it
 	test('a batch of agent grades are concepts; the teacher publishes one and rejects the other', async () => {
 		if (CHAT) {
 			await chat(
