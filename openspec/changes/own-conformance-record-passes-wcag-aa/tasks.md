@@ -14,6 +14,7 @@ Moved from `capability-rows-say-what-they-do` task 2.15 (decision 30 Nov 2026 02
 - [ ] 2.1 Fix every `fail` from 1.1 and 1.2 in learniq; a failure in a shared component goes to nextcloud-vue per UNBLOCK. Where a fix is not possible in this change, record an `AccessibilityLimitation` for that criterion.
   The 1.1 fail so far is fixed: status texts use `--color-*-text` (22 components).
   Second run: text on a success/warning/error/info background uses `--color-*-text` (18 rules, 9 components). FraudCaseDetail's scroll region, FlowDetail's zoom label, the actions-bar search field's and the board card checkbox's focus are shared components: nextcloud-vue#2569; this task closes when learniq raises to the release that holds it.
+  2026-11-30: raised to `@conduction/nextcloud-vue` ^2.270.0, the first release holding nextcloud-vue#2569 (lint, build and the 1575 JS unit tests green). The task stays open only for any `fail` the human pass of 1.2 still finds.
   1.2.2 captions: a video material had no way to carry captions. Material gains `captionsUrl`/`captionsLanguage` and the lesson player renders them as a captions track on by default (`src/utils/captionTrack.js`, `tests/unit-js/captionTrack.test.mjs`).
 - [x] 2.2 Rerun the audit on the fixed pages.
   2026-11-30: with every fix in the bundle (nextcloud-vue#2569's build included) admin 364/364 scanned, 0 violations; teacher and learner reruns of the fixed pages clean. Repeat FlowDetail and FraudCaseDetail on the release build after the raise.
