@@ -734,12 +734,12 @@ export default {
 }
 
 .my-learning-record__error {
-	color: var(--color-error);
+	color: var(--color-error-text);
 	margin-top: var(--default-grid-baseline, 8px);
 }
 
 .my-learning-record__success {
-	color: var(--color-success);
+	color: var(--color-success-text);
 }
 
 .my-learning-record__hint {

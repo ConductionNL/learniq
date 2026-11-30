@@ -326,7 +326,7 @@ export default {
 }
 
 .course-package-import__error {
-	color: var(--color-error);
+	color: var(--color-error-text);
 	margin-top: var(--default-grid-baseline, 8px);
 }
 

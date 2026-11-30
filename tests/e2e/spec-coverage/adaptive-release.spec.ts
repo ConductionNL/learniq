@@ -100,53 +100,25 @@ async function openLessonPlayer(page: Page, courseId: string, lessonId: string) 
 test.describe('adaptive-release-and-prerequisites — LessonPlayer release-gate locked state', () => {
 	// @e2e openspec/specs/course-management/spec.md#scenario-a-lesson-is-unavailable-until-its-prerequisite-lesson-is-completed
 	//
-	// ⚠️ BLOCKED BY ConductionNL/openregister#2179, in a way worth spelling out
-	// because the fixture LOOKS present.
 	//
-	// This needs a Lesson whose `releaseConditions` carries a `lesson-completed`
-	// entry POINTING AT a prerequisite. `lessonId` is a `$ref` inside an array
-	// item, and OpenRegister refuses that write with
-	// `403 Unresolved reference: schema:///Lesson#` — self-referential, but
-	// refused all the same.
-	//
-	// The seeder can drop `lessonId` (items.required is `["kind"]` alone) and
-	// the Lesson then writes successfully — which is exactly the trap.
-	// LessonReleaseEvaluator::evaluateLessonCompletedCondition() opens with:
-	//
-	//     $lessonId = (string)($condition['lessonId'] ?? '');
-	//     if ($lessonId === '') { return ['blocked' => false, …]; }
-	//
-	// so a condition with no `lessonId` is treated as NOT BLOCKING. The fixture
-	// satisfies the discovery predicate (`kind === 'lesson-completed'`) while
-	// being unable to lock anything, and the page renders normally — this test
-	// failed on `toContain("not available")` against a perfectly ordinary
-	// lesson page.
-	//
-	// So the gate cannot be seeded through the object API at all, and a
-	// toothless stand-in is worse than none: it would let a green run claim
-	// coverage of locking. fixme until #2179 lands.
+	// The seeder's Demo lesson 8 is gated on Demo lesson 7 (cmi5) through
+	// `releaseConditions[].lessonId`. This was a fixme while OpenRegister
+	// refused that array-item `$ref` (openregister#2179) and the stand-in gate
+	// had no lessonId, which LessonReleaseEvaluator treats as not blocking.
 	test('lesson-locked-until-prerequisite-lesson-completed', async ({
 		loggedInPage: page,
 	}) => {
-		// Inside the test body, deliberately. A bare `test.fixme(true, …)` at
-		// DESCRIBE level applies to every sibling — the hazard this file's own
-		// note calls out. In the body it scopes to this test alone, and unlike
-		// `test.fixme(name, fn)` it records the reason in the report.
-		test.fixme(
-			true,
-			'#2179-class gap: the lesson-lock path returns blocked=false when lessonId is empty, so this scenario cannot be driven end-to-end yet. Kept as fixme (a KNOWN failure, not a pass) rather than skip.',
-		)
 		const lesson = await findLesson(
 			page,
 			(l) =>
 				Array.isArray(l.releaseConditions)
 				&& l.releaseConditions.some(
-					(c: any) => c.kind === 'lesson-completed',
+					(c: any) => c.kind === 'lesson-completed' && c.lessonId,
 				),
 		)
 		requireFixture(
 			lesson,
-			'a published Lesson with a lesson-completed releaseConditions entry',
+			'a published Lesson with a lesson-completed releaseConditions entry naming its prerequisite',
 		)
 
 		const errors = collectFatalErrors(page)
@@ -157,8 +129,9 @@ test.describe('adaptive-release-and-prerequisites — LessonPlayer release-gate 
 		// The current admin session has not completed the prerequisite lesson
 		// (no XapiStatement exists for it under this session's user), so the
 		// locked state MUST render instead of any content type.
-		const bodyText = await page.innerText('body')
-		expect(bodyText).toContain('not available')
+		await expect(page.locator('body')).toContainText('not available', {
+			timeout: 30_000,
+		})
 
 		const fatal = fatalOnly(errors)
 		expect(fatal, `unexpected fatal errors: ${fatal.join(' | ')}`).toHaveLength(

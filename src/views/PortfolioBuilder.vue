@@ -740,7 +740,7 @@ export default {
 
 .portfolio-builder__add-error,
 .portfolio-builder__submit-error {
-	color: var(--color-error);
+	color: var(--color-error-text);
 	font-size: 0.9em;
 	margin-top: var(--default-grid-baseline, 8px);
 }

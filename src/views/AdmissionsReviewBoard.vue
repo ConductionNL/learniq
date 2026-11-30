@@ -377,7 +377,7 @@ export default {
 }
 
 .admissions-review-board__capacity {
-	color: var(--color-warning);
+	color: var(--color-warning-text);
 	font-weight: 500;
 }
 

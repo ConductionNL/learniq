@@ -626,7 +626,7 @@ export default {
 
 	&__error,
 	&__error-inline {
-		color: var(--color-error);
+		color: var(--color-error-text);
 	}
 }
 </style>

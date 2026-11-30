@@ -608,7 +608,7 @@ export default {
 }
 
 .item-author__remove-btn:hover {
-	color: var(--color-error);
+	color: var(--color-error-text);
 }
 
 .item-author__hint {
@@ -632,7 +632,7 @@ export default {
 
 .item-author__error-inline {
 	margin-top: var(--default-grid-baseline, 8px);
-	color: var(--color-error);
+	color: var(--color-error-text);
 	font-size: 0.9em;
 }
 
@@ -641,6 +641,6 @@ export default {
 	align-items: center;
 	gap: var(--default-grid-baseline, 8px);
 	padding: calc(var(--default-grid-baseline, 8px) * 2);
-	color: var(--color-success);
+	color: var(--color-success-text);
 }
 </style>
