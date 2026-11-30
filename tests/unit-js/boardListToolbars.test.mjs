@@ -3,11 +3,11 @@
 //
 // The learniq lists draw the toolbar their zuiddrecht boards draw: the lens
 // pills with their counts, Save view, the Filter button, Dutch column titles
-// and the row menu named after the row (LqAanwezigheidLijst, LqBpvPlaatsingen,
-// LqCfBeperkingen, LqCfPartners, LqCfPrivacyverzoeken, LqCfVerplichtingen,
-// LqCijfers, LqCoAanmeldingen, LqDossier, LqGroepen, LqKoppelingen,
-// LqLeerlingen, LqZoMeldingen, LqZoNotities, LqStore), and a learner reads
-// their own grades on a page of their own (LqLlCijfers, a lens of the grade entries).
+// and the row menu named after the row (LqAttendanceList, LqBpvPlacements,
+// LqCfLimitations, LqCfPartners, LqCfPrivacyRequests, LqCfObligations,
+// LqGrades, LqCoRegistrations, LqDossier, LqGroups, LqIntegrations,
+// LqLearners, LqCareReports, LqCareNotes, LqStore), and a learner reads
+// their own grades on a page of their own (LqLearnerGrades, a lens of the grade entries).
 //
 // Every lens filters on a field: a misspelled key matches nothing and shows an
 // empty list with a zero count, and nothing logs it. So each key is checked
@@ -40,24 +40,24 @@ const page = (id) => PAGES.find((p) => p.id === id)
 
 // Board to page; the pages whose rows live in learniq's own register.
 const BOARD_LISTS = {
-	LqAanwezigheidLijst: 'AttendanceRecords',
-	LqBpvPlaatsingen: 'BpvPlacements',
-	LqCfBeperkingen: 'AccessibilityLimitations',
+	LqAttendanceList: 'AttendanceRecords',
+	LqBpvPlacements: 'BpvPlacements',
+	LqCfLimitations: 'AccessibilityLimitations',
 	LqCfPartners: 'PartnerApprovalJobs',
-	LqCfVerplichtingen: 'Regulations',
-	LqCijfers: 'GradeEntries',
-	LqCoAanmeldingen: 'Applications',
+	LqCfObligations: 'Regulations',
+	LqGrades: 'GradeEntries',
+	LqCoRegistrations: 'Applications',
 	LqDossier: 'DossierNotes',
-	LqGroepen: 'Cohorts',
-	LqLeerlingen: 'LearnerProfiles',
-	LqZoMeldingen: 'ConcernReports',
-	LqZoNotities: 'ConfidentialNotes',
+	LqGroups: 'Cohorts',
+	LqLearners: 'LearnerProfiles',
+	LqCareReports: 'ConcernReports',
+	LqCareNotes: 'ConfidentialNotes',
 }
 // The two lists over another app's register: OpenRegister's privacy requests
 // and integriq's connection registry.
 const FOREIGN_LISTS = {
-	LqCfPrivacyverzoeken: 'DataSubjectRequests',
-	LqKoppelingen: 'ConnectionRegistry',
+	LqCfPrivacyRequests: 'DataSubjectRequests',
+	LqIntegrations: 'ConnectionRegistry',
 }
 const ALL_LISTS = { ...BOARD_LISTS, ...FOREIGN_LISTS }
 

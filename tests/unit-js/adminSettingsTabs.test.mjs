@@ -51,7 +51,7 @@ function windowAt(search, hash) {
 	}
 }
 
-test('the strip opens on General and ends on Action rights, as LqInstellingen and LqBeheerRechten draw', () => {
+test('the strip opens on General and ends on Action rights, as LqSettings and LqAdminPermissions draw', () => {
 	const ids = vm().tabs.map((tab) => tab.id)
 	assert.equal(ids[0], 'general')
 	assert.equal(ids[1], 'menu')

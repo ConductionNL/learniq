@@ -1,7 +1,7 @@
 # Tasks: open-learning-material
 
-Boards are canon (decision 130): `LqLesmateriaal`, `LqOpenLesmateriaal`, `LqOpenLesmateriaalDetail`,
-`LqOpenLesmateriaalStaten`, the media block on `LqLesMaken`, the source rows on `LqKoppelingen`.
+Boards are canon (decision 130): `LqLearningMaterial`, `LqOpenLearningMaterial`, `LqOpenLearningMaterialDetail`,
+`LqOpenLearningMaterialStates`, the media block on `LqCreateLesson`, the source rows on `LqIntegrations`.
 Code is generic (decision 182): no Edurep-specific class names outside the integriq source.
 
 ## 1. Material schema
@@ -41,10 +41,10 @@ Code is generic (decision 182): no Edurep-specific class names outside the integ
 
 - [x] 3.1 Panel on nextcloud-vue components (dialog, search field, facet checkboxes with counts, result
       cards, pagination) opened from the media block in the lesson editor and from the Lesmateriaal tab.
-      Pixel target: `LqOpenLesmateriaal`. A missing widget goes into nextcloud-vue (decision 153 to 156).
+      Pixel target: `LqOpenLearningMaterial`. A missing widget goes into nextcloud-vue (decision 153 to 156).
 - [x] 3.2 Result detail with the licence in plain Dutch and the link-or-copy sentence, target
-      `LqOpenLesmateriaalDetail`. The texts per licence live in `l10n`, keyed by licence code.
-- [x] 3.3 The three states, target `LqOpenLesmateriaalStaten`: not searched yet (suggestions from the
+      `LqOpenLearningMaterialDetail`. The texts per licence live in `l10n`, keyed by licence code.
+- [x] 3.3 The three states, target `LqOpenLearningMaterialStates`: not searched yet (suggestions from the
       course subject), nothing found (fewer words, filters off, include KlasCement with its count), source
       unreachable (retry, own files keep working, status under Koppelingen).
 - [x] 3.4 School profile (po/vo/mbo/he/corporate) sets the default level filter; KlasCement off by default.
@@ -56,7 +56,7 @@ Code is generic (decision 182): no Edurep-specific class names outside the integ
 
 - [x] 4.1 Material card shows source line ("Uit Edurep · Wikiwijs Maken" or "Nextcloud, map ...") and the
       attribution sentence from `authors`, `license`, collection; badge Koppeling, Kopie in Nextcloud or
-      Eigen bestand. Target `LqLesmateriaal`.
+      Eigen bestand. Target `LqLearningMaterial`.
 - [x] 4.2 Learner view renders the same attribution under the material; Schooltv opens at schooltv.nl in a
       new tab, no player.
 - [x] 4.3 Editing the title keeps attribution: unit test.
@@ -66,7 +66,7 @@ Code is generic (decision 182): no Edurep-specific class names outside the integ
 
 - [x] 5.1 Declare Open lesmateriaal via Edurep (on/off, collections on/off, terms link to Kennisnet) and
       Open lesmateriaal via Edusources (not available, reason) where learniq declares its connections, so
-      `LqKoppelingen` shows them with the status integriq reports.
+      `LqIntegrations` shows them with the status integriq reports.
 - [x] 5.2 Edurep off hides Zoek open lesmateriaal in the editor and on the tab; existing links keep working.
   - `LessonComposer.vue` and the Lesmateriaal tab show the search only when the panel reports `enabled`; existing linked materials keep their `sourceUrl`.
 

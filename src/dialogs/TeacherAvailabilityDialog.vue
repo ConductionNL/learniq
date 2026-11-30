@@ -2,7 +2,7 @@
 <!-- Copyright (C) 2026 Conduction B.V. -->
 <!--
  TeacherAvailabilityDialog: "Wanneer bent u vrij voor oudergesprekken?"
- (learniq/LqGesprekBeschikbaarheid). A teacher marks the free half hours of
+ (learniq/LqMeetingAvailability). A teacher marks the free half hours of
  each evening of a conference round. Neighbouring half hours become one
  TeacherAvailability block. "Save as draft" keeps it open; "Submit" saves
  and runs `submit`, after which the planning uses it and it is fixed.

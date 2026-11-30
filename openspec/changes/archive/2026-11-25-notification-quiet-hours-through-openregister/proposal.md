@@ -6,7 +6,7 @@ kind: code
 
 ## Why
 
-Board `LqMeldingen` on canvas part 2 (`QAAxpcsFKBCvDUGbQbwtCa`) draws learniq's notification settings: one switch per notification and a quiet-hours block with a start and an end. Decision 99 (8 Oct) gives it a row.
+Board `LqNotifications` on canvas part 2 (`QAAxpcsFKBCvDUGbQbwtCa`) draws learniq's notification settings: one switch per notification and a quiet-hours block with a start and an end. Decision 99 (8 Oct) gives it a row.
 
 The switches work. Quiet hours do not, and the reason is in learniq, not in OpenRegister. `src/views/LearniqNotificationSettings.vue:333-352` sends `{quietHours}` to `/apps/openregister/api/notification-preferences`, which only takes a `(schema, notification)` override, so every save fails and the page tells the user their Nextcloud does not enforce quiet hours yet. OpenRegister shipped the delivery window in its `notification-delivery-windows` change (archived 13 Jul): `GET` and `PUT /api/notification-delivery-window` (openregister `appinfo/routes.php:1437-1438`) store `{enabled, start, end, timezone, days}` per user, and its dispatcher defers delivery inside the window. Learniq never moved to that endpoint.
 

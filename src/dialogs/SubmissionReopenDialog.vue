@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: EUPL-1.2 -->
 <!-- Copyright (C) 2026 Conduction B.V. -->
 <!--
- SubmissionReopenDialog: "Opnieuw laten inleveren" (learniq/LqOpdracht). A
+ SubmissionReopenDialog: "Opnieuw laten inleveren" (learniq/LqAssignment). A
  teacher sends a returned hand-in back to draft with a new hand-in date
  (Submission `reopen`); the pupils are notified and no late penalty applies
  before the new date.

@@ -2,7 +2,7 @@
 <!-- Copyright (C) 2026 Conduction B.V. -->
 <!--
  DeclineSignUpDialog: the "Reject" row action on Aanmeldverzoeken
- (learniq/LqTlAanmeldverzoeken). It asks the reason the learner reads and runs
+ (learniq/LqTeacherRegistrationRequests). It asks the reason the learner reads and runs
  the Enrolment's `decline` transition.
  @spec openspec/specs/enrolment/spec.md#requirement-a-request-waits-for-a-teacher-or-manager
 -->

@@ -23,4 +23,4 @@ Reading the code showed one part is stored but not applied: `roundingRule` is re
 
 ## Screens
 
-LqCijferschaal draws the scale: see `screens.md`.
+LqGradeScale draws the scale: see `screens.md`.

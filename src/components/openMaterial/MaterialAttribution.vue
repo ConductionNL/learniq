@@ -2,7 +2,7 @@
 <!-- Copyright (C) 2026 Conduction B.V. -->
 <!--
  MaterialAttribution: the source line and the attribution sentence of a
- Material from an open source, as LqLesmateriaal draws them. Shown on every
+ Material from an open source, as LqLearningMaterial draws them. Shown on every
  Material card and in the learner view; renders nothing for an own file.
 
  @spec openspec/specs/open-learning-material/spec.md#requirement-material-carries-its-source-and-attribution

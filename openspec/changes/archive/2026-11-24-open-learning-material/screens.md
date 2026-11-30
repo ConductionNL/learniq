@@ -1,3 +1,3 @@
 # Screens
 
-- learniq/LqOpenLesmateriaal https://identity.conduction.nl/screens/board?id=learniq/LqOpenLesmateriaal
+- learniq/LqOpenLearningMaterial https://identity.conduction.nl/screens/board?id=learniq/LqOpenLearningMaterial

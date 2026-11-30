@@ -3,7 +3,7 @@
 
 <!--
  SchoolYearSettingsSection: the day the school year starts (board
- LqInstellingen, school calendar). Stored as MM-DD in school_year_start and
+ LqSettings, school calendar). Stored as MM-DD in school_year_start and
  read by the contact hours calendar and the standby slot validity; 1 August
  when nothing is set.
 

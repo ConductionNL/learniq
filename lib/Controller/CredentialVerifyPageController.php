@@ -4,7 +4,7 @@
  * Learniq Credential Verify Page Controller
  *
  * The public page a person sees when they open a certificate's verification
- * link in a browser (board LqVerifieren). The page itself reads nothing: its
+ * link in a browser (board LqVerify). The page itself reads nothing: its
  * script asks GET /api/credentials/{id}/verify for the answer, so the lookup,
  * the rate limit and the guess throttle stay in one place, and the page can
  * never show more than the route answers.

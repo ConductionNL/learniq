@@ -347,7 +347,7 @@
 				],
 				"bulkNoun": "placements",
 				"allowSavedViews": true,
-				"_note": "bpv-coach-today-and-placement-board T4 (esdoornveen/LqBord): the board view mode (`?_view=board`, menu \"Placements by phase\") shows the placements per phase. A card moves by itself when its step is done, because the server derives `phase` from the placement's facts; a drag is a manual move (`movePlacementPhase` sends phaseOverride, logged with who and when, held until the next fact change). The card reads the student, the company and the late line in words (`lateLabel`), and its due date is marked by `phaseDueAt`."
+				"_note": "bpv-coach-today-and-placement-board T4 (esdoornveen/LqBoard): the board view mode (`?_view=board`, menu \"Placements by phase\") shows the placements per phase. A card moves by itself when its step is done, because the server derives `phase` from the placement's facts; a drag is a manual move (`movePlacementPhase` sends phaseOverride, logged with who and when, held until the next fact change). The card reads the student, the company and the late line in words (`lateLabel`), and its due date is marked by `phaseDueAt`."
 			}
 		},
 		{
@@ -524,7 +524,7 @@
 			"config": {
 				"register": "learniq",
 				"schema": "bpv-placement",
-				"_note": "Board LqBpvPlaatsing (G2): the placement as a card, the agreement, hours, assessments and visits as tabs, the practical trainer and the follow-ups beside it. Reminder and activate wait on lane E. The card shows the leerbedrijf check (workplace-leerbedrijf-check-through-integriq): its status, why it is not approved, the recognition number and end date, and a warning when the recognition ends before the placement; the action is the schema transition checkLeerbedrijf, labelled Check training company.",
+				"_note": "Board LqBpvPlacement (G2): the placement as a card, the agreement, hours, assessments and visits as tabs, the practical trainer and the follow-ups beside it. Reminder and activate wait on lane E. The card shows the leerbedrijf check (workplace-leerbedrijf-check-through-integriq): its status, why it is not approved, the recognition number and end date, and a warning when the recognition ends before the placement; the action is the schema transition checkLeerbedrijf, labelled Check training company.",
 				"lifecycleActions": {
 					"field": "lifecycle"
 				},

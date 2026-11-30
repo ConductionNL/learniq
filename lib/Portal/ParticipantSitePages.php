@@ -4,7 +4,7 @@
  * Learniq ParticipantSitePages
  *
  * The course participant's portal at a training institute (the
- * Warmtepompacademie board, MobielHome and MobielDetail: Tom Verbeek): his
+ * Warmtepompacademie board, MobileHome and MobileDetail: Tom Verbeek): his
  * next course day with when, where and who teaches it, his certificates with
  * their expiry, and his later course days (participant-portal).
  *
@@ -269,7 +269,7 @@ class ParticipantSitePages {
 	}//end collections()
 
 	/**
-	 * His overview (board MobielHome), his course days (MobielDetail) and his certificates.
+	 * His overview (board MobileHome), his course days (MobileDetail) and his certificates.
 	 *
 	 * @return array<int, array<string, mixed>>
 	 *

@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: EUPL-1.2 -->
 <!-- Copyright (C) 2026 Conduction B.V. -->
 <!--
- ExemptionDecisionDialog: "Besluit over het verzoek" (learniq/LqExZaken).
+ ExemptionDecisionDialog: "Besluit over het verzoek" (learniq/LqExCases).
  The exam board decides one ExemptionCase: grant or reject as two cards, the
  rationale and the article of the exam regulation. A case still waiting is
  taken into assessment first; ExemptionDecisionGuard refuses anyone outside

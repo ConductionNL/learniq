@@ -1,6 +1,6 @@
 # Screens
 
-- learniq/LqOuVandaag vandaag (ouder) https://identity.conduction.nl/screens/board?id=learniq/LqOuVandaag
+- learniq/LqParentToday vandaag (ouder) https://identity.conduction.nl/screens/board?id=learniq/LqParentToday
 - wilgenboom/MijnOverzicht overzicht https://identity.conduction.nl/screens/board?id=wilgenboom/MijnOverzicht
 - wilgenboom/Detail vera https://identity.conduction.nl/screens/board?id=wilgenboom/Detail
 - wilgenboom/Documenten rapporten en documenten https://identity.conduction.nl/screens/board?id=wilgenboom/Documenten
@@ -14,7 +14,7 @@
 - wilgenboom/Voet voettekst https://identity.conduction.nl/screens/board?id=wilgenboom/Voet
 - wilgenboom/LqDetail leerling Vera Hulstkamp https://identity.conduction.nl/screens/board?id=wilgenboom/LqDetail
 - wilgenboom/Home home https://identity.conduction.nl/screens/board?id=wilgenboom/Home
-- learniq/LqToestemmingen toestemmingen van ouders: wie nog niet heeft geantwoord https://identity.conduction.nl/screens/board?id=learniq/LqToestemmingen
+- learniq/LqConsents toestemmingen van ouders: wie nog niet heeft geantwoord https://identity.conduction.nl/screens/board?id=learniq/LqConsents
 - vaartveld/Inleveren Mijn Zuiddrecht: werk inleveren, met een echt bestand of als concept https://identity.conduction.nl/screens/board?id=vaartveld/Inleveren
 - vaartveld/Toets Mijn Zuiddrecht: toets met tijd https://identity.conduction.nl/screens/board?id=vaartveld/Toets
 - wilgenboom/Inloggen inloggen https://identity.conduction.nl/screens/board?id=wilgenboom/Inloggen

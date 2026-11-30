@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: EUPL-1.2
 // Copyright (C) 2026 Conduction B.V.
 //
-// The marking rubric (board LqInleveringNakijken) is drawn by CnChoiceMatrix
+// The marking rubric (board LqMarkSubmission) is drawn by CnChoiceMatrix
 // with one pick per criterion; the picks come back as the selected levels the
 // Submission stores as rubricScores.
 //

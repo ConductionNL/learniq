@@ -12,7 +12,7 @@ At development `24b9ae95`:
 
 ## Screen
 
-Board `LqGroepen` ("learniq: groepen") on canvas `5NkFW28vZUUij43xzxHg5a` draws the groups list with the header actions "Importeren", "Downloaden" and "Nieuwe groep", and the line "6 van 42 groepen". The sync adds one line under the title, in the same style as that count: "Bijgewerkt uit Magister om 07.00, 3 wijzigingen". "Importeren" stays for a one-off file. Board `LqGroep` ("learniq: groep") shows the group's data block (Naam, Soort groep, Opleiding, Leerjaar, Schooljaar) and "Inschrijvingen 27". For a synced group these fields show read only with "uit Magister" beside them; "Notities", "Werkgroepen" and "Rapportsjabloon" stay editable, as the board draws them.
+Board `LqGroups` ("learniq: groepen") on canvas `5NkFW28vZUUij43xzxHg5a` draws the groups list with the header actions "Importeren", "Downloaden" and "Nieuwe groep", and the line "6 van 42 groepen". The sync adds one line under the title, in the same style as that count: "Bijgewerkt uit Magister om 07.00, 3 wijzigingen". "Importeren" stays for a one-off file. Board `LqGroup` ("learniq: groep") shows the group's data block (Naam, Soort groep, Opleiding, Leerjaar, Schooljaar) and "Inschrijvingen 27". For a synced group these fields show read only with "uit Magister" beside them; "Notities", "Werkgroepen" and "Rapportsjabloon" stay editable, as the board draws them.
 
 ## Decisions
 

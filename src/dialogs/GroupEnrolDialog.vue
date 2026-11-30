@@ -2,7 +2,7 @@
 <!-- Copyright (C) 2026 Conduction B.V. -->
 <!--
  GroupEnrolDialog: "Groep inschrijven in de verplichte cursus"
- (learniq/LqCfGroepInschrijven). A compliance officer enrols a section, a
+ (learniq/LqCfEnrolGroup). A compliance officer enrols a section, a
  team or everyone with one HR function in a regulation's mandatory course.
  Before sending, the dialog shows who is enrolled and who already is, from
  the server's preview of exactly that audience; without a preview nothing

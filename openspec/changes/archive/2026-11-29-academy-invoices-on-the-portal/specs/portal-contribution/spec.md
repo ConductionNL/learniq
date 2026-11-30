@@ -52,7 +52,7 @@ When shillinq first marks the payment request of a booking's invoice settled (`s
 
 ### Requirement: The administration sees the invoices that need attention
 
-The administration MUST find, in one list ("Facturen die aandacht vragen", board warmtepompacademie/LqRolC), every company booking past confirmation (`confirmed` or `completed`) whose invoice does not exist yet (no `invoiceRef`: no price, no company e-mail address, no shillinq administration, or a refused raise) or is `overdue`. The booking MUST carry this as the materialised calculation `invoiceAttention`, so the list is one filtered read. The list MUST be read only and MUST show the booking number, the course, the course day, the places, the confirmation date and the invoice status; the invoice itself stays in shillinq. A received or cancelled booking, and a booking whose invoice is open or paid, MUST NOT be listed.
+The administration MUST find, in one list ("Facturen die aandacht vragen", board warmtepompacademie/LqRoleC), every company booking past confirmation (`confirmed` or `completed`) whose invoice does not exist yet (no `invoiceRef`: no price, no company e-mail address, no shillinq administration, or a refused raise) or is `overdue`. The booking MUST carry this as the materialised calculation `invoiceAttention`, so the list is one filtered read. The list MUST be read only and MUST show the booking number, the course, the course day, the places, the confirmation date and the invoice status; the invoice itself stays in shillinq. A received or cancelled booking, and a booking whose invoice is open or paid, MUST NOT be listed.
 
 #### Scenario: A booking without a price
 - **GIVEN** a confirmed booking on a course without a price, so no invoice was asked

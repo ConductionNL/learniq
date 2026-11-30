@@ -3,7 +3,7 @@
 /**
  * Learniq CohortSyncLine
  *
- * The line under the groups list's title (board LqGroepen): when the groups
+ * The line under the groups list's title (board LqGroups): when the groups
  * the caller may open were last brought in step with the student
  * administration, from which source and with how many changes, as in
  * "Bijgewerkt uit Magister om 07.00, 3 wijzigingen". Read from the synced

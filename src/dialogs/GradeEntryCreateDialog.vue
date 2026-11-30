@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: EUPL-1.2 -->
 <!-- Copyright (C) 2026 Conduction B.V. -->
 <!--
- GradeEntryCreateDialog: "Cijfer invoeren" (learniq/LqCijferInvoeren), the
+ GradeEntryCreateDialog: "Cijfer invoeren" (learniq/LqEnterGrade), the
  Grades list's create dialog. A teacher records one mark for one pupil on one
  plan component. It is saved as a concept: pupil and parents see it only once
  it is published, and after that it changes only through a correction.

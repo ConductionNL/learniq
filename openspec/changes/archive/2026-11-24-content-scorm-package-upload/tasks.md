@@ -14,7 +14,7 @@ Built in `ScormCourseImporter` (wired through `CoursePackageImporters::$scorm` a
 
 ## 3. Screen
 
-- [x] 3.1 Update the accepted-file text on the import screen to name SCORM, per the board `LqLesmap`. Verify: `npm run check:manifest`, `npm run check:l10n`.
+- [x] 3.1 Update the accepted-file text on the import screen to name SCORM, per the board `LqLessonFolder`. Verify: `npm run check:manifest`, `npm run check:l10n`.
 
 ## 4. Close out
 

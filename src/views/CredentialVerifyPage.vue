@@ -3,7 +3,7 @@
 
 <!--
  CredentialVerifyPage: the public page behind a certificate's verification
- link (board LqVerifieren). It asks GET /api/credentials/{id}/verify for JSON
+ link (board LqVerify). It asks GET /api/credentials/{id}/verify for JSON
  and says in words whether the certificate is real and still valid, what was
  checked, and whom to call. It shows only what the route answers: a title and
  a name only for a valid or an expired certificate, nothing for an unknown id.

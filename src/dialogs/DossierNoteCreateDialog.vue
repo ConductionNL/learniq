@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: EUPL-1.2 -->
 <!-- Copyright (C) 2026 Conduction B.V. -->
 <!--
- DossierNoteCreateDialog: "Nieuwe notitie" (learniq/LqNieuweNotitie). A
+ DossierNoteCreateDialog: "Nieuwe notitie" (learniq/LqNewNote). A
  teacher writes one DossierNote: the pupil, the day it happened, the kind of
  note as cards, the note, and who may read it (the team, only the care team,
  only the author). A note stays as saved; an addition is a new note.

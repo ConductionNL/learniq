@@ -31,7 +31,7 @@
  quiet-hours block under them: the person's delivery window in OpenRegister,
  read and saved at /apps/openregister/api/notification-delivery-window, which
  applies to every app (notification-quiet-hours-through-openregister, board
- LqMeldingen). Instance-wide configuration
+ LqNotifications). Instance-wide configuration
  (register, AI features, credential signing) lives in the NC Admin panel.
 -->
 <template>

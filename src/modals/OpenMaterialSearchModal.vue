@@ -1,8 +1,8 @@
 <!-- SPDX-License-Identifier: EUPL-1.2 -->
 <!-- Copyright (C) 2026 Conduction B.V. -->
 <!--
- OpenMaterialSearchModal: "Zoek open lesmateriaal" (learniq/LqOpenLesmateriaal,
- LqOpenLesmateriaalDetail, LqOpenLesmateriaalStaten). Opened from the media
+ OpenMaterialSearchModal: "Zoek open lesmateriaal" (learniq/LqOpenLearningMaterial,
+ LqOpenLearningMaterialDetail, LqOpenLearningMaterialStates). Opened from the media
  block in the lesson editor and from a course's Lesmateriaal tab. It searches
  Edurep through learniq and integriq, shows facets with counts and the result
  cards, a result's licence in plain words, and adds a result as a Material.

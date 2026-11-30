@@ -173,7 +173,7 @@ class TrainerSitePages {
 	];
 
 	private const PO_OVERVIEW_BLOCKS = [
-		// The board (school-design esdoornveen, MobielHome of the
+		// The board (school-design esdoornveen, MobileHome of the
 		// company): today's date and her name first (lane L2's
 		// greeting), then what waits for her as a highlight.
 		['type' => 'greeting'],

@@ -12,7 +12,7 @@ At development `de2d7388`:
 
 ## Screen
 
-The canvas (`5NkFW28vZUUij43xzxHg5a`) draws the entry only: board `LqAanwezigheidLijst` has the "Afwezigheidsmeldingen" link next to "Register van vandaag". No board draws the flag detail. This change follows the detail-page pattern the other learniq detail pages use (`ReportCardDetail`, `CredentialDetail`): the transitions sit in the header's Actions menu, the data below them. Labels:
+The canvas (`5NkFW28vZUUij43xzxHg5a`) draws the entry only: board `LqAttendanceList` has the "Afwezigheidsmeldingen" link next to "Register van vandaag". No board draws the flag detail. This change follows the detail-page pattern the other learniq detail pages use (`ReportCardDetail`, `CredentialDetail`): the transitions sit in the header's Actions menu, the data below them. Labels:
 
 | action | English | Dutch |
 |---|---|---|

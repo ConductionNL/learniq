@@ -2236,7 +2236,7 @@ STORY_LESSONS = [
     (dt.date(2026, 10, 9), (10, 0), (11, 0), "MT-2.6", "B1.08", "cancelled"),
     (dt.date(2026, 10, 9), (11, 15), (12, 15), "MT-2.7", "B1.08", None),
 ]
-# attendance-warns-before-the-threshold (board esdoornveen/LqVandaag): Sem Visser, 17, in MT4-2A, missed 14
+# attendance-warns-before-the-threshold (board esdoornveen/LqToday): Sem Visser, 17, in MT4-2A, missed 14
 # lesuren without permission in the four weeks up to Monday 5 October 2026. The class's past lessons follow the
 # timetable above (Thursday and Friday); per day, the units he was not there for.
 SEM = "mbo-student-253"
@@ -2255,7 +2255,7 @@ LEERPLICHT_WARN_AT = 12
 STORY_UNIT_NAMES = {c[0]: c[1] for c in STORY_UNITS}
 
 
-# The placement board of MT4-2A on Monday 5 October 2026 (esdoornveen/LqBord,
+# The placement board of MT4-2A on Monday 5 October 2026 (esdoornveen/LqBoard,
 # bpv-coach-today-and-placement-board T6): a placement in every phase. Daan
 # Smits has no company five weeks into the period; Jesse Kok's tussentijdse
 # beoordeling has no date yet. Student, given name, family name, birth date.

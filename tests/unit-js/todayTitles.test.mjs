@@ -2,10 +2,10 @@
 // Copyright (C) 2026 Conduction B.V.
 //
 // Every role's start page is called Today, as its board draws it (LqDashboard,
-// LqTlVandaag, LqHrVandaag, LqZoVandaag, LqLlVandaag, LqOuVandaag): the title
+// LqTeacherToday, LqHrToday, LqCareToday, LqLearnerToday, LqParentToday): the title
 // "Vandaag" with the date under it, and for some roles a line after the date.
 // The admin settings and the timetable draw the cards their boards draw
-// (LqInstellingen, LqLlRooster).
+// (LqSettings, LqLearnerTimetable).
 //
 // Run via `node --test tests/unit-js/` (package.json `test:js-unit`).
 
@@ -75,7 +75,7 @@ test('the dashboard card titles have their board wording in Dutch', () => {
 	assert.equal(nl['My mandatory training'], 'Mijn verplichte trainingen')
 })
 
-test('the admin settings put each section in a tab card, as LqInstellingen draws', () => {
+test('the admin settings put each section in a tab card, as LqSettings draws', () => {
 	const source = read('src/views/settings/AdminRoot.vue')
 	assert.match(source, /<CnAdminSettingsShell\b/)
 	assert.match(source, /:tabs="tabs"/)
@@ -86,7 +86,7 @@ test('the admin settings put each section in a tab card, as LqInstellingen draws
 	assert.equal(nl['AI translations'], 'AI-vertalingen')
 })
 
-test('the timetable draws its empty week inside the week card, as LqLlRooster draws the grid', () => {
+test('the timetable draws its empty week inside the week card, as LqLearnerTimetable draws the grid', () => {
 	const source = read('src/views/MyTimetable.vue')
 	const card = source.slice(source.indexOf('class="my-timetable__week"'))
 	const close = card.indexOf('</CnDetailCard>')

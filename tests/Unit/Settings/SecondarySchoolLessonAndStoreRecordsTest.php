@@ -4,8 +4,8 @@
  * The secondary school set holds the lesson, the Wednesday and the shared
  * courses the pupil boards draw.
  *
- * LqLlLesVolgen draws Biologie lesson 3 with a reading text, a video, a quiz
- * and an assignment; LqLlVandaag and LqLlRooster draw Fenna's Wednesday with
+ * LqLearnerFollowLesson draws Biologie lesson 3 with a reading text, a video, a quiz
+ * and an assignment; LqLearnerToday and LqLearnerTimetable draw Fenna's Wednesday with
  * Frans cancelled and the mentor hour moved; LqStore draws three shared
  * courses (identity.conduction.nl/screens).
  *
@@ -67,7 +67,7 @@ class SecondarySchoolLessonAndStoreRecordsTest extends TestCase {
 	}//end one()
 
 	/**
-	 * LqLlLesVolgen: lesson 3 of ten, with its four blocks pointing at rows of the set.
+	 * LqLearnerFollowLesson: lesson 3 of ten, with its four blocks pointing at rows of the set.
 	 *
 	 * @return void
 	 *
@@ -103,7 +103,7 @@ class SecondarySchoolLessonAndStoreRecordsTest extends TestCase {
 	}//end testTheLessonBoardHasLessonThreeWithItsFourBlocks()
 
 	/**
-	 * LqLlLesVolgen: Fenna de Jong is enrolled in the course, so it is in her learning.
+	 * LqLearnerFollowLesson: Fenna de Jong is enrolled in the course, so it is in her learning.
 	 *
 	 * @return void
 	 *
@@ -156,7 +156,7 @@ class SecondarySchoolLessonAndStoreRecordsTest extends TestCase {
 	}//end testTheCourseEnrolmentsKeepTheShapeOfTheSet()
 
 	/**
-	 * LqLlVandaag and LqLlRooster: the Wednesday has seven hours, Frans cancelled
+	 * LqLearnerToday and LqLearnerTimetable: the Wednesday has seven hours, Frans cancelled
 	 * and the mentor hour in lokaal 0.10, and Biologie points at lesson 3.
 	 *
 	 * @return void

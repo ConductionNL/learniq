@@ -91,7 +91,7 @@ test.describe('vaartveld: the website', () => {
 		await boardShot(
 			page,
 			PORTAL,
-			info.project.name === 'phone' ? 'MobielHome-signed-out' : 'Home',
+			info.project.name === 'phone' ? 'MobileHome-signed-out' : 'Home',
 			info,
 		)
 	})
@@ -140,7 +140,7 @@ test.describe('vaartveld: the website', () => {
 })
 
 test.describe('vaartveld: Mijn Zuiddrecht (Fenna de Jong)', () => {
-	test('MijnOverzicht', async ({ browser }, info) => {
+	test('MyOverview', async ({ browser }, info) => {
 		await ensurePortalAccount(
 			NOOR.user,
 			'student',
@@ -170,7 +170,7 @@ test.describe('vaartveld: Mijn Zuiddrecht (Fenna de Jong)', () => {
 		await boardShot(
 			page,
 			PORTAL,
-			info.project.name === 'phone' ? 'MobielHome' : 'MijnOverzicht',
+			info.project.name === 'phone' ? 'MobileHome' : 'MyOverview',
 			info,
 		)
 	})

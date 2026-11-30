@@ -1,8 +1,8 @@
 <!-- SPDX-License-Identifier: EUPL-1.2 -->
 <!-- Copyright (C) 2026 Conduction B.V. -->
 <!--
- ConcernReportDialog: "Zorg melden" (learniq/LqZorgMelden, LqLlZorgMelden,
- LqOuZorgMelden). A member of staff files it from a pupil's page (`learnerId`
+ ConcernReportDialog: "Zorg melden" (learniq/LqReportCare, LqLearnerReportCare,
+ LqParentReportCare). A member of staff files it from a pupil's page (`learnerId`
  set), a pupil or a guardian from their own start page. It creates one
  ConcernReport that only the confidential counsellors and the reporter can
  read. The wording follows who files it: "u" for staff and guardians, "je"

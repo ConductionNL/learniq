@@ -285,7 +285,7 @@ CLASSES = [
     ("6V1", 6, "vwo", 25, "hoofd", "H1.07", [8, 7, 6, 8, 5]),
 ]
 EXAM_CLASSES = {"5H1": "havo 5", "6V1": "vwo 6"}
-# The class name people read, in the scheme the boards draw (LqCoToetsweek: 2A to 2D,
+# The class name people read, in the scheme the boards draw (LqCoTestWeek: 2A to 2D,
 # 3HV-A, 3HV-B, 4H1, 4V1). Only a display string: the keys above stay the script's own.
 # The story layer's class of 2026-2027 is 3HV-B.
 CLASS_NAMES = {
@@ -1726,7 +1726,7 @@ H4B_MONDAY = [(1, "NE", "1.12"), (2, "WA", "2.14"), (3, "EC", "1.08"), (4, "EN",
 # first hour (economie) and eighth hour (steunles wiskunde) are written with the story's Tuesday.
 H4B_WEEK = {
     1: [(2, "NE", "1.12"), (3, "MA", "1.05"), (4, "WA", "2.14"), (5, "BE", "1.08"), (6, "EN", "1.05")],
-    # Wednesday as LqLlVandaag draws it; its 6th and 7th hour come with add_lesson_and_store_boards().
+    # Wednesday as LqLearnerToday draws it; its 6th and 7th hour come with add_lesson_and_store_boards().
     2: [(1, "NE", "1.12"), (2, "WA", "2.03"), (3, "BI", "2.10"), (4, "EN", "2.04"), (5, "GS", "1.08")],
     3: [(1, "WA", "2.14"), (2, "EC", "1.08"), (3, "BE", "1.08"), (4, "GS", "2.03"), (5, "LO", "H-GYM"), (6, "NE", "1.12")],
     4: [(1, "EN", "1.05"), (2, "AK", "1.05"), (3, "WA", "2.14"), (4, "MA", "1.05"), (5, "EC", "1.08")],
@@ -2143,10 +2143,10 @@ def add_next_steunles(b: Builder) -> None:
 
 def add_boards(b: Builder, courses: dict) -> None:
     """One record for each learniq detail board the rest of the set has no row for
-    (identity.conduction.nl/screens): a grade scale with bands (LqCijferschaal),
-    toetsweek 2 (LqCoToetsweek), a decided fraud case (LqExZaak), a voluntary
-    school trip (LqSchoolkosten) and a confidential note by the school's
-    confidential counsellor (LqZoNotitie). Dated in the story's autumn, so the
+    (identity.conduction.nl/screens): a grade scale with bands (LqGradeScale),
+    toetsweek 2 (LqCoTestWeek), a decided fraud case (LqExCase), a voluntary
+    school trip (LqSchoolCosts) and a confidential note by the school's
+    confidential counsellor (LqCareNote). Dated in the story's autumn, so the
     load moves them with the story week. Runs after the story and draws no
     random number, so no earlier uuid moves; the only earlier values it edits
     are the names of the fraud case's pupil and his mother."""
@@ -2173,7 +2173,7 @@ def add_boards(b: Builder, courses: dict) -> None:
     v6 = by_name["6V1"]["uuid"]
     grade = next(g for g in b.buckets["grade-entry"]
                  if g["cohortId"] == v6 and g["courseId"] == courses["WB"]["uuid"] and g["componentId"] == "se1")
-    # He and his mother carry the names LqExZaak draws: Sem Bakker.
+    # He and his mother carry the names LqExCase draws: Sem Bakker.
     profiles = {p["uuid"]: p for p in b.buckets["learner-profile"]}
     accused = profiles[grade["learnerRef"]]
     old_given = accused["givenName"]
@@ -2227,7 +2227,7 @@ def add_boards(b: Builder, courses: dict) -> None:
 
 # The 3HV-B pupils the boards draw, given to classmates of Fenna who carry no other story:
 # (pupil, given name, family name, the guardians' given names in the order the set holds them). Daan's
-# father is Jeroen Visser, as LqZoOndersteuning draws him.
+# father is Jeroen Visser, as LqCareSupport draws him.
 BOARD_PUPILS = [
     ("vo-leerling-118", "Daan", "Visser", ["Samira", "Jeroen"]),
     ("vo-leerling-126", "Lucas", "van Dijk", ["Esther", "Bas"]),
@@ -2237,15 +2237,15 @@ BOARD_PUPILS = [
 
 def add_board_pupils(b: Builder, courses: dict) -> None:
     """The records the 3HV-B detail boards draw (identity.conduction.nl/screens):
-    Daan Visser's care note and support request (LqNotitie, LqDossierTijdlijn,
-    LqZoOndersteuning), Julia Peters's concept 8,2 for Nederlands (LqCijfer),
-    Lucas van Dijk's unexcused absence (LqRegistratie), the class's Biologie and
-    Nederlands tests (LqToetsInstellingen, LqLlToetsMaken, LqToetsNakijken),
-    Betoog schrijven with its submissions and marks (LqOpdracht,
-    LqBeoordelaars, LqInleveringNakijken), Emma de Vries after her intake in
-    the 2027-2028 round (LqCoAanmelding), the school's own 8-hour threshold
-    (LqVerzuimgrens), Biologie 3 tweetalig (LqCursusInstellingen) and the
-    Meldcode (LqCfVerplichting). Runs after the board layer and draws no random
+    Daan Visser's care note and support request (LqNote, LqDossierTimeline,
+    LqCareSupport), Julia Peters's concept 8,2 for Nederlands (LqGrade),
+    Lucas van Dijk's unexcused absence (LqAttendanceRecord), the class's Biologie and
+    Nederlands tests (LqTestSettings, LqLearnerTakeTest, LqMarkTest),
+    Betoog schrijven with its submissions and marks (LqAssignment,
+    LqAssessors, LqMarkSubmission), Emma de Vries after her intake in
+    the 2027-2028 round (LqCoRegistration), the school's own 8-hour threshold
+    (LqAbsenceThreshold), Biologie 3 tweetalig (LqCourseSettings) and the
+    Meldcode (LqCfObligation). Runs after the board layer and draws no random
     number, so no earlier uuid moves; the only earlier values it edits are the
     names of three classmates and their parents, and one component on the
     Nederlands toetsplan of 3HV-B.
@@ -2428,7 +2428,7 @@ def add_board_pupils(b: Builder, courses: dict) -> None:
 
 # --- the lesson and store boards: Fenna's Biologie lesson, her Wednesday and the course store ---------------------
 WEDNESDAY = TODAY + dt.timedelta(days=2)
-# Biologie leerjaar 3 havo/vwo, as LqLlLesVolgen draws it: ten lessons, the third one with its blocks.
+# Biologie leerjaar 3 havo/vwo, as LqLearnerFollowLesson draws it: ten lessons, the third one with its blocks.
 BIO_LESSONS = [
     ("Les 1: wat is leven?", "Je noemt de kenmerken van leven."),
     ("Les 2: de microscoop", "Je kent de onderdelen van een microscoop."),
@@ -2459,7 +2459,7 @@ STORE_PACKAGES = [
 
 
 def add_lesson_and_store_boards(b: Builder, courses: dict) -> None:
-    """The records LqLlLesVolgen, LqLlVandaag, LqLlRooster and LqStore draw
+    """The records LqLearnerFollowLesson, LqLearnerToday, LqLearnerTimetable and LqStore draw
     (identity.conduction.nl/screens): the course Biologie leerjaar 3 havo/vwo
     with ten lessons, the third one with a reading text, a video, a quiz and an
     assignment; Fenna's Wednesday 7 October with Frans cancelled in the 6th
@@ -2591,7 +2591,7 @@ def add_lesson_and_store_boards(b: Builder, courses: dict) -> None:
         })
 
 
-# (item title, interaction type, max score, difficulty or None, lifecycle) of the first items LqItembank draws.
+# (item title, interaction type, max score, difficulty or None, lifecycle) of the first items LqItemBank draws.
 NE_ITEMS = [
     ("Hoofdgedachte tekst Schermtijd", "choice", 1, 0.42, "published"),
     ("Signaalwoorden herkennen", "textEntry", 2, 0.61, "published"),
@@ -2671,8 +2671,8 @@ def add_leave_requests(b: Builder, rows: list[tuple]) -> None:
 
 
 def add_guardian_and_item_bank_boards(b: Builder) -> None:
-    """The records the guardian boards (LqOuRooster, LqOuMijnLeren, LqOuVakkenKiezen, LqOuLeerdossier),
-    LqLlCertificaat, LqPeerreview, LqItembank and LqItemanalyse draw (identity.conduction.nl/screens): a second
+    """The records the guardian boards (LqParentTimetable, LqParentMyLearning, LqParentChooseSubjects, LqParentLearningFile),
+    LqLearnerCertificate, LqPeerReview, LqItemBank and LqItemAnalysis draw (identity.conduction.nl/screens): a second
     child for Marieke de Jong, so "Voor welk kind" has a choice; Fenna's Certificaat rekenen 2F; Fenna's peer
     review of a classmate's betoog; and the item bank Nederlands onderbouw with 48 items, readable by every
     teacher. Runs last and draws no random number, so no earlier uuid moves; the only earlier value it edits is

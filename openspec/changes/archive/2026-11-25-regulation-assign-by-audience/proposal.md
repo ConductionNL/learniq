@@ -6,7 +6,7 @@ kind: code
 
 ## Why
 
-The group enrol dialog (board LqCfGroepInschrijven, lane LQB-C) lets a compliance officer pick a section, a team or an HR function, see how many staff that is and who is already enrolled, and then enrol only that audience. Today the assignment always enrols the regulation's whole audience and nothing previews it.
+The group enrol dialog (board LqCfEnrolGroup, lane LQB-C) lets a compliance officer pick a section, a team or an HR function, see how many staff that is and who is already enrolled, and then enrol only that audience. Today the assignment always enrols the regulation's whole audience and nothing previews it.
 
 ## What changes
 

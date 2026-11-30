@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: EUPL-1.2 -->
 <!-- Copyright (C) 2026 Conduction B.V. -->
 <!--
- OpenMaterialDetail: one result on LqOpenLesmateriaalDetail. The facts of the
+ OpenMaterialDetail: one result on LqOpenLearningMaterialDetail. The facts of the
  record, the licence in plain words, and what adding does (a link or a copy in
  Nextcloud) with the attribution the card will show, before the teacher
  confirms.

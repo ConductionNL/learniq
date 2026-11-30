@@ -1,5 +1,5 @@
 # Screens
 
-- learniq/LqCijfers cijfers https://identity.conduction.nl/screens/board?id=learniq/LqCijfers
+- learniq/LqGrades cijfers https://identity.conduction.nl/screens/board?id=learniq/LqGrades
 
 Components: CnActionsBar, CnAppNav, CnBuildiqEditButton, CnDataTable, CnFilterBar, CnIndexPage, CnPagination, CnQuickFilterBar

@@ -679,7 +679,7 @@ STORY_PEOPLE = [
 # exam-registration-and-certificate-issue. Where the employees were born: the examining body asks for it
 # besides the name and the birth date. Only the export of the registration list carries it.
 STORY_BIRTHPLACE = {"tom": "Utrecht", "youssef": "Amersfoort", "sanne": "Zeist", "daan": "Houten"}
-# The registration of the 8 October F-gassen exam: closes on Wednesday 7 October at 12.00 (board LqRolC);
+# The registration of the 8 October F-gassen exam: closes on Wednesday 7 October at 12.00 (board LqRoleC);
 # Linda's task for Youssef's birth date was seen on the morning of today.
 STORY_EXAM_CLOSES = (dt.date(2026, 10, 7), 12, 0)
 STORY_EMPLOYER_TOLD = (STORY_TODAY, 7, 45)
@@ -706,15 +706,15 @@ STORY_CAPACITY = {
 }
 
 
-# training-provider-course-days. What a participant brings to an F-gassen day (board MobielDetail, "Meenemen").
+# training-provider-course-days. What a participant brings to an F-gassen day (board MobileDetail, "Meenemen").
 STORY_BRING_LIST = {
     "FGAS-H": ["Een geldig legitimatiebewijs", "Uw huidige F-gassencertificaat", "Werkschoenen en werkkleding"],
 }
 # A second client company whose bookings fill the course days of the planner's Today (invented KvK number).
 STORY_OTHER_COMPANY = ("Klimaattechniek De Boer", "09413000")
 # Course days with a minimum and a decision date: (course, day, trainer, capacity, minimum, decide by, places booked, booking state).
-# Hybride warmtepomp on 22 October has 4 of minimum 6 and is decided by Thursday 8 October (board LqVandaag);
-# 26 November has 9 places free. The 5 October practical day is split into a morning and an afternoon (board LqRolB).
+# Hybride warmtepomp on 22 October has 4 of minimum 6 and is decided by Thursday 8 October (board LqToday);
+# 26 November has 9 places free. The 5 October practical day is split into a morning and an afternoon (board LqRoleB).
 STORY_COURSE_DAYS = [
     ("WP-HY", dt.date(2026, 10, 22), FATIMA, 12, 6, dt.date(2026, 10, 8), 4, "confirmed"),
     ("WP-HY", dt.date(2026, 11, 26), FATIMA, 12, 6, dt.date(2026, 11, 12), 3, "received"),
