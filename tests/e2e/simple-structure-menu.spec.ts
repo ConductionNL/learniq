@@ -225,9 +225,14 @@ test.describe('The simple structure', () => {
 		await dismissSetupWizard(page)
 
 		// A list keeps its header links in the Actions menu of its page header.
+		// The row context menu (CnContextMenu) renders its own hidden trigger,
+		// also named "Actions" and marked `inert`; when it lands first in the DOM
+		// (seen under a 4-worker run) `.first()` picked it and the click waited
+		// out the test. Only a trigger that can take a click counts.
 		await page
 			.locator('main')
 			.getByRole('button', { name: /^(Actions|Acties)$/ })
+			.and(page.locator(':not([inert])'))
 			.first()
 			.click()
 		const name = /^(Today's register|Presentie van vandaag)$/i
