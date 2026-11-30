@@ -37,11 +37,6 @@ use OCP\EventDispatcher\Event;
 final class CompletedXapiStatement {
 
 	/**
-	 * OR register slug for Learniq objects.
-	 */
-	private const LEARNIQ_REGISTER = 'learniq';
-
-	/**
 	 * OR schema slug for xAPI statement objects.
 	 */
 	private const XAPI_SCHEMA = 'xapi-statement';
@@ -49,6 +44,14 @@ final class CompletedXapiStatement {
 	/**
 	 * The statement, or null when the event is not the creation of a
 	 * Learniq XapiStatement with a completion verb.
+	 *
+	 * The schema is matched through guardSchemaSlug(), which resolves the
+	 * entity's ids to slugs whatever the default-off listener_slug_contract
+	 * gate says (it answers '' for another register's object). Through the
+	 * gated schemaSlug() a real event carries numeric ids, so with the gate off
+	 * no statement ever matched and no completion, SCORM or cmi5, reached its
+	 * lesson or enrolment. The two follow-ups only queue a job per new
+	 * statement, so this wakes no backlog (same reasoning as learniq#2821).
 	 *
 	 * @param Event                  $event          The dispatched event.
 	 * @param ListenerSchemaResolverInterface $schemaResolver Resolves the entity's register/schema ids to slugs.
@@ -63,9 +66,7 @@ final class CompletedXapiStatement {
 		}
 
 		$entity = $event->getObject();
-		if ($schemaResolver->registerSlug(entity: $entity) !== self::LEARNIQ_REGISTER
-			|| $schemaResolver->schemaSlug(entity: $entity) !== self::XAPI_SCHEMA
-		) {
+		if ($schemaResolver->guardSchemaSlug(entity: $entity) !== self::XAPI_SCHEMA) {
 			return null;
 		}
 

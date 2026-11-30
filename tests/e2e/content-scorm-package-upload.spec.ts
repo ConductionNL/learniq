@@ -26,7 +26,7 @@ import { expect, test } from '@playwright/test'
  */
 import { readFileSync } from 'fs'
 import { join } from 'path'
-import { LiveFixtures, signInAs } from './live-fixtures.ts'
+import { LiveFixtures, runLearniqJobs, signInAs } from './live-fixtures.ts'
 
 const IMPORT_URL = '/index.php/apps/learniq/api/course-management/course-package-import'
 
@@ -229,14 +229,23 @@ test.describe('a SCORM 1.2 package reports its own completion', () => {
 		const frame = page.frameLocator('.lesson-player__scorm-frame')
 		await expect(frame.locator('#state')).toHaveText('completed', { timeout: 60_000 })
 
-		// The completion reaches the enrolment.
+		// The completion reaches the enrolment. The statement's follow-up and the
+		// enrolment roll-up are queued jobs and this instance runs no cron, so each
+		// poll runs this run's queued learniq jobs first.
+		const ours = (argument: Record<string, unknown>): boolean => {
+			const text = JSON.stringify(argument)
+			return text.includes(learner.id) || text.includes(courseId)
+		}
 		await expect
 			.poll(
-				async () =>
-					Number(
+				async () => {
+					runLearniqJobs('OCA\\Learniq\\BackgroundJob\\XapiStatementFollowUpJob', ours)
+					runLearniqJobs('OCA\\Learniq\\BackgroundJob\\EnrolmentProgressRollupJob', ours)
+					return Number(
 						(await fx.find('enrolment', { learnerId: learner.id, courseId }))[0]
 							?.progressPercent ?? 0,
-					),
+					)
+				},
 				{ timeout: 90_000 },
 			)
 			.toBe(100)

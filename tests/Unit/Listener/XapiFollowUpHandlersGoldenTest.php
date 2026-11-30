@@ -66,8 +66,8 @@ class XapiFollowUpHandlersGoldenTest extends TestCase {
 			}
 		);
 		$resolver = $this->createMock(ListenerSchemaResolver::class);
-		$resolver->method('registerSlug')->willReturn($register);
-		$resolver->method('schemaSlug')->willReturn($schema);
+		// guardSchemaSlug() answers '' for an object of another register.
+		$resolver->method('guardSchemaSlug')->willReturn($register === 'learniq' ? $schema : '');
 		$time = $this->createMock(ITimeFactory::class);
 		$time->method('getDateTime')->willReturn(new \DateTime('2026-03-04T05:06:07+00:00'));
 
