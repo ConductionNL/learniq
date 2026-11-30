@@ -5,7 +5,7 @@
 // that learner. LearningPlan.learnerId holds the Nextcloud user id, so the
 // panel filters on the profile's ncUserId, not on the profile's own uuid.
 //
-// @spec openspec/changes/capability-rows-say-what-they-do/specs/learning-plan/spec.md#requirement-a-coordinator-writes-a-plan-of-a-chosen-kind-for-a-named-learner-and-it-shows-on-that-learner
+// @spec openspec/specs/learning-plan/spec.md#requirement-a-coordinator-writes-a-plan-of-a-chosen-kind-for-a-named-learner-and-it-shows-on-that-learner
 
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'

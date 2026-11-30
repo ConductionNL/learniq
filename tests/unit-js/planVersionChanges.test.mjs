@@ -5,7 +5,7 @@
 // goals and support measures added, removed or changed, and nothing else.
 // Run by `npm run test:js-unit`.
 //
-// @spec openspec/changes/capability-rows-say-what-they-do/specs/learning-plan/spec.md#scenario-a-coordinator-sees-what-changed-between-two-versions
+// @spec openspec/specs/learning-plan/spec.md#scenario-a-coordinator-sees-what-changed-between-two-versions
 
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'

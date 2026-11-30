@@ -28,7 +28,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/capability-rows-say-what-they-do/specs/assignments/spec.md#requirement-a-teachers-mark-is-not-released-while-a-rubric-criterion-is-unscored
+ * @spec openspec/specs/assignments/spec.md#requirement-a-teachers-mark-is-not-released-while-a-rubric-criterion-is-unscored
  */
 
 declare(strict_types=1);
@@ -45,7 +45,7 @@ use Throwable;
 /**
  * Guards Submission.return: every rubric criterion is scored before the mark is released.
  *
- * @spec openspec/changes/capability-rows-say-what-they-do/specs/assignments/spec.md#requirement-a-teachers-mark-is-not-released-while-a-rubric-criterion-is-unscored
+ * @spec openspec/specs/assignments/spec.md#requirement-a-teachers-mark-is-not-released-while-a-rubric-criterion-is-unscored
  */
 class MarkRubricCompletionGuard implements LifecycleGuardInterface {
 
@@ -76,8 +76,8 @@ class MarkRubricCompletionGuard implements LifecycleGuardInterface {
 	 *
 	 * @return GuardResult
 	 *
-	 * @spec openspec/changes/capability-rows-say-what-they-do/specs/assignments/spec.md#scenario-a-teacher-forgets-one-criterion
-	 * @spec openspec/changes/capability-rows-say-what-they-do/specs/assignments/spec.md#scenario-every-criterion-is-scored
+	 * @spec openspec/specs/assignments/spec.md#scenario-a-teacher-forgets-one-criterion
+	 * @spec openspec/specs/assignments/spec.md#scenario-every-criterion-is-scored
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The signature is LifecycleGuardInterface's.
 	 */
@@ -108,7 +108,7 @@ class MarkRubricCompletionGuard implements LifecycleGuardInterface {
 	 *
 	 * @return array<int,mixed>|null
 	 *
-	 * @spec openspec/changes/capability-rows-say-what-they-do/specs/assignments/spec.md#requirement-a-teachers-mark-is-not-released-while-a-rubric-criterion-is-unscored
+	 * @spec openspec/specs/assignments/spec.md#requirement-a-teachers-mark-is-not-released-while-a-rubric-criterion-is-unscored
 	 */
 	private function rubricCriteria(array $object): ?array {
 		$assignmentId = $object['assignmentId'] ?? null;
@@ -147,7 +147,7 @@ class MarkRubricCompletionGuard implements LifecycleGuardInterface {
 	 *
 	 * @return list<string>
 	 *
-	 * @spec openspec/changes/capability-rows-say-what-they-do/specs/assignments/spec.md#scenario-a-teacher-forgets-one-criterion
+	 * @spec openspec/specs/assignments/spec.md#scenario-a-teacher-forgets-one-criterion
 	 */
 	private function unscoredLabels(array $criteria, $rubricScores): array {
 		$scored   = $this->scoredIds(rubricScores: $rubricScores);

@@ -459,7 +459,7 @@ class ConnectionReportServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/capability-rows-say-what-they-do/specs/integrations/spec.md#requirement-each-connection-on-the-integrations-page-says-what-it-is-missing
+	 * @spec openspec/specs/integrations/spec.md#requirement-each-connection-on-the-integrations-page-says-what-it-is-missing
 	 */
 	public function testAWorkingLtiRowSaysWhatIsLeftToSet(): void {
 		$service = $this->service();

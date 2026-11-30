@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/capability-rows-say-what-they-do/specs/enrolment/spec.md#requirement-an-applicant-submits-an-application-to-an-open-admissions-round
+ * @spec openspec/specs/enrolment/spec.md#requirement-an-applicant-submits-an-application-to-an-open-admissions-round
  */
 
 declare(strict_types=1);
@@ -47,7 +47,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * "Verzorgende IG" is open: the application is submitted and stamped.
  * The round has closed: the submit is refused with the reason.
  *
- * @spec openspec/changes/capability-rows-say-what-they-do/specs/enrolment/spec.md#requirement-an-applicant-submits-an-application-to-an-open-admissions-round
+ * @spec openspec/specs/enrolment/spec.md#requirement-an-applicant-submits-an-application-to-an-open-admissions-round
  */
 #[CoversClass(ApplicationRoundOpenGuard::class)]
 #[CoversClass(ApplicationSubmittedAtStamp::class)]
@@ -107,7 +107,7 @@ class ApplicationRoundOpenGuardTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/capability-rows-say-what-they-do/specs/enrolment/spec.md#scenario-an-applicant-applies-before-the-deadline
+	 * @spec openspec/specs/enrolment/spec.md#scenario-an-applicant-applies-before-the-deadline
 	 */
 	public function testAnOpenRoundTakesTheApplication(): void {
 		$result = $this->guard(rounds: ['round-1' => 'open'])->check(self::application(roundId: 'round-1'), 'submit', 'iris');
@@ -120,7 +120,7 @@ class ApplicationRoundOpenGuardTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/capability-rows-say-what-they-do/specs/enrolment/spec.md#scenario-the-round-has-closed
+	 * @spec openspec/specs/enrolment/spec.md#scenario-the-round-has-closed
 	 */
 	public function testARoundThatIsNotOpenRefusesWithTheReason(): void {
 		$guard = $this->guard(rounds: ['closed' => 'closed', 'draft' => 'draft', 'archived' => 'archived']);
@@ -150,7 +150,7 @@ class ApplicationRoundOpenGuardTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/capability-rows-say-what-they-do/specs/enrolment/spec.md#scenario-an-applicant-applies-before-the-deadline
+	 * @spec openspec/specs/enrolment/spec.md#scenario-an-applicant-applies-before-the-deadline
 	 */
 	public function testTheSubmitIsStampedWithTheServersMoment(): void {
 		$saved = [];

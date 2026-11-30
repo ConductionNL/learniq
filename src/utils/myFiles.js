@@ -7,7 +7,7 @@
  * session, so a learner can hand in work she keeps in her files
  * (capability-rows-say-what-they-do 2.5).
  *
- * @spec openspec/changes/capability-rows-say-what-they-do/specs/assignments/spec.md#requirement-a-learner-hands-in-a-file-from-their-own-nextcloud-files
+ * @spec openspec/specs/assignments/spec.md#requirement-a-learner-hands-in-a-file-from-their-own-nextcloud-files
  */
 
 /**
@@ -17,7 +17,7 @@
  * @param {string} uid The user id.
  * @param {string} path The path in her files, as the picker gives it (`/Documenten/verslag.pdf`).
  * @return {string} The address, every segment encoded.
- * @spec openspec/changes/capability-rows-say-what-they-do/specs/assignments/spec.md#requirement-a-learner-hands-in-a-file-from-their-own-nextcloud-files
+ * @spec openspec/specs/assignments/spec.md#requirement-a-learner-hands-in-a-file-from-their-own-nextcloud-files
  */
 export function davFileUrl(remoteBase, uid, path) {
 	const segments = String(path || '').split('/').filter((part) => part !== '' && part !== '.' && part !== '..')
@@ -29,7 +29,7 @@ export function davFileUrl(remoteBase, uid, path) {
  *
  * @param {string} path The path.
  * @return {string} The name.
- * @spec openspec/changes/capability-rows-say-what-they-do/specs/assignments/spec.md#requirement-a-learner-hands-in-a-file-from-their-own-nextcloud-files
+ * @spec openspec/specs/assignments/spec.md#requirement-a-learner-hands-in-a-file-from-their-own-nextcloud-files
  */
 export function fileNameOf(path) {
 	const parts = String(path || '').split('/').filter((part) => part !== '')
@@ -42,7 +42,7 @@ export function fileNameOf(path) {
  * @param {string|string[]} paths What the picker gave: one path or several.
  * @param {{ http: object, remoteBase: string, uid: string }} context The transport, the DAV root and the user.
  * @return {Promise<File[]>} One File per path, typed as the server answered.
- * @spec openspec/changes/capability-rows-say-what-they-do/specs/assignments/spec.md#requirement-a-learner-hands-in-a-file-from-their-own-nextcloud-files
+ * @spec openspec/specs/assignments/spec.md#requirement-a-learner-hands-in-a-file-from-their-own-nextcloud-files
  */
 export async function filesFromMyFiles(paths, { http, remoteBase, uid }) {
 	const list = (Array.isArray(paths) ? paths : [paths]).filter((path) => typeof path === 'string' && path !== '')

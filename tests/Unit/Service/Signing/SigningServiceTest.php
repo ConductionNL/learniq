@@ -219,7 +219,7 @@ class SigningServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/capability-rows-say-what-they-do/specs/learning-plan/spec.md#requirement-the-learners-own-signature-is-required-and-counted-when-the-template-asks-for-it
+	 * @spec openspec/specs/learning-plan/spec.md#requirement-the-learners-own-signature-is-required-and-counted-when-the-template-asks-for-it
 	 */
 	public function testSomeoneElseCannotSignAsTheLearner(): void {
 		$service = $this->service(records: $this->plan(), groups: ['instructors' => ['teach']], profileParents: ['mum']);

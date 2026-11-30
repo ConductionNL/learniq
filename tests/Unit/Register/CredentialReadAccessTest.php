@@ -21,7 +21,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/capability-rows-say-what-they-do/specs/certification/spec.md#requirement-hr-and-compliance-officers-read-every-certificate-of-their-school
+ * @spec openspec/specs/certification/spec.md#requirement-hr-and-compliance-officers-read-every-certificate-of-their-school
  */
 
 declare(strict_types=1);
@@ -34,7 +34,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * The Credential read rule as OpenRegister evaluates it.
  *
- * @spec openspec/changes/capability-rows-say-what-they-do/specs/certification/spec.md#requirement-hr-and-compliance-officers-read-every-certificate-of-their-school
+ * @spec openspec/specs/certification/spec.md#requirement-hr-and-compliance-officers-read-every-certificate-of-their-school
  */
 class CredentialReadAccessTest extends TestCase {
 	use OrReadVerdict;
@@ -59,7 +59,7 @@ class CredentialReadAccessTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/capability-rows-say-what-they-do/specs/certification/spec.md#scenario-a-compliance-officer-opens-a-learners-certificate
+	 * @spec openspec/specs/certification/spec.md#scenario-a-compliance-officer-opens-a-learners-certificate
 	 */
 	public function testAComplianceOfficerOpensALearnersCertificate(): void {
 		$rule = self::shippedAuthorization(slug: 'credential');
@@ -77,7 +77,7 @@ class CredentialReadAccessTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/capability-rows-say-what-they-do/specs/certification/spec.md#requirement-hr-and-compliance-officers-read-every-certificate-of-their-school
+	 * @spec openspec/specs/certification/spec.md#requirement-hr-and-compliance-officers-read-every-certificate-of-their-school
 	 */
 	public function testOnlyTheHolderReadsItBesideTheOfficers(): void {
 		$rule = self::shippedAuthorization(slug: 'credential');

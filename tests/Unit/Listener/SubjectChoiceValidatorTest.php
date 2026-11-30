@@ -299,7 +299,7 @@ class SubjectChoiceValidatorTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/capability-rows-say-what-they-do/specs/school-structure/spec.md#requirement-a-learner-picks-and-submits-their-electives-from-the-picker
+	 * @spec openspec/specs/school-structure/spec.md#requirement-a-learner-picks-and-submits-their-electives-from-the-picker
 	 */
 	public function testTooFewElectivesNameTheMinimum(): void {
 		$plan    = ['id' => 'plan-1', 'electiveRules' => ['minElectives' => 2, 'maxElectives' => 2]];

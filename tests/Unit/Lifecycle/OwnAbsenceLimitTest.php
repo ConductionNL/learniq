@@ -22,7 +22,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/capability-rows-say-what-they-do/specs/attendance/spec.md#requirement-a-school-sets-its-own-absence-limit-next-to-the-statutory-one
+ * @spec openspec/specs/attendance/spec.md#requirement-a-school-sets-its-own-absence-limit-next-to-the-statutory-one
  */
 
 declare(strict_types=1);
@@ -44,7 +44,7 @@ use Psr\Log\NullLogger;
 /**
  * The school's own threshold and the statutory one, checked each on its own.
  *
- * @spec openspec/changes/capability-rows-say-what-they-do/specs/attendance/spec.md#requirement-a-school-sets-its-own-absence-limit-next-to-the-statutory-one
+ * @spec openspec/specs/attendance/spec.md#requirement-a-school-sets-its-own-absence-limit-next-to-the-statutory-one
  */
 class OwnAbsenceLimitTest extends TestCase {
 
@@ -199,7 +199,7 @@ class OwnAbsenceLimitTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/capability-rows-say-what-they-do/specs/attendance/spec.md#scenario-a-school-warns-at-eight-hours
+	 * @spec openspec/specs/attendance/spec.md#scenario-a-school-warns-at-eight-hours
 	 */
 	public function testASchoolWarnsAtEightHours(): void {
 		$this->checkEach(thresholds: [self::statutory(), self::ownLimit()], hours: 9.0, reports: 0);
@@ -217,7 +217,7 @@ class OwnAbsenceLimitTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/capability-rows-say-what-they-do/specs/attendance/spec.md#requirement-a-school-sets-its-own-absence-limit-next-to-the-statutory-one
+	 * @spec openspec/specs/attendance/spec.md#requirement-a-school-sets-its-own-absence-limit-next-to-the-statutory-one
 	 */
 	public function testPastTheStatutoryLimitOnlyTheStatutoryThresholdReports(): void {
 		$this->checkEach(thresholds: [self::statutory(), self::ownLimit()], hours: 17.0, reports: 1);
@@ -234,7 +234,7 @@ class OwnAbsenceLimitTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/capability-rows-say-what-they-do/specs/attendance/spec.md#scenario-the-school-lowers-its-limit
+	 * @spec openspec/specs/attendance/spec.md#scenario-the-school-lowers-its-limit
 	 */
 	public function testTheSchoolLowersItsLimit(): void {
 		$this->checkEach(thresholds: [self::ownLimit(limit: 10)], hours: 9.0, reports: 0);

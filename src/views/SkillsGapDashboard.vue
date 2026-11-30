@@ -280,7 +280,7 @@ export default {
 		 *
 		 * @param {string} cohortId Cohort UUID.
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/capability-rows-say-what-they-do/specs/competency/spec.md#scenario-a-teacher-opens-the-skills-gap-of-a-class
+		 * @spec openspec/specs/competency/spec.md#scenario-a-teacher-opens-the-skills-gap-of-a-class
 		 */
 		async loadCohortSkillsGap(cohortId) {
 			this.loading = true

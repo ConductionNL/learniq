@@ -16,7 +16,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/capability-rows-say-what-they-do/specs/bpv/spec.md#requirement-a-coordinator-links-a-learner-to-a-training-company-in-a-placement
+ * @spec openspec/specs/bpv/spec.md#requirement-a-coordinator-links-a-learner-to-a-training-company-in-a-placement
  */
 
 declare(strict_types=1);

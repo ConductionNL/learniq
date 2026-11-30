@@ -32,7 +32,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/capability-rows-say-what-they-do/specs/enrolment/spec.md#requirement-a-review-panel-decides-an-application-together
+ * @spec openspec/specs/enrolment/spec.md#requirement-a-review-panel-decides-an-application-together
  */
 
 declare(strict_types=1);
@@ -56,7 +56,7 @@ use Throwable;
  *
  * @template-implements IEventListener<Event>
  *
- * @spec openspec/changes/capability-rows-say-what-they-do/specs/enrolment/spec.md#requirement-a-review-panel-decides-an-application-together
+ * @spec openspec/specs/enrolment/spec.md#requirement-a-review-panel-decides-an-application-together
  */
 class AdmissionAdviceStamp implements IEventListener {
 
@@ -92,7 +92,7 @@ class AdmissionAdviceStamp implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/capability-rows-say-what-they-do/specs/enrolment/spec.md#requirement-a-review-panel-decides-an-application-together
+	 * @spec openspec/specs/enrolment/spec.md#requirement-a-review-panel-decides-an-application-together
 	 */
 	public function handle(Event $event): void {
 		$isWrite = ($event instanceof ObjectCreatingEvent || $event instanceof ObjectUpdatingEvent);
@@ -136,7 +136,7 @@ class AdmissionAdviceStamp implements IEventListener {
 	 *
 	 * @return array{0: string, 1: string}|null
 	 *
-	 * @spec openspec/changes/capability-rows-say-what-they-do/specs/enrolment/spec.md#requirement-a-review-panel-decides-an-application-together
+	 * @spec openspec/specs/enrolment/spec.md#requirement-a-review-panel-decides-an-application-together
 	 */
 	private function refusal(string $uid, array $change): ?array {
 		$applicationId = (string)($change['advice']['applicationId'] ?? '');
@@ -218,7 +218,7 @@ class AdmissionAdviceStamp implements IEventListener {
 	 *
 	 * @return array<string,mixed>
 	 *
-	 * @spec openspec/changes/capability-rows-say-what-they-do/specs/enrolment/spec.md#requirement-a-review-panel-decides-an-application-together
+	 * @spec openspec/specs/enrolment/spec.md#requirement-a-review-panel-decides-an-application-together
 	 */
 	private function stamped(array $advice, array $member): array {
 		$advice['memberId'] = $member['id'];

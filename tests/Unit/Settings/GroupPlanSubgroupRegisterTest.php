@@ -21,7 +21,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/capability-rows-say-what-they-do/specs/learning-plan/spec.md#requirement-a-coordinator-plans-a-class-in-ability-subgroups-with-learners-assigned-to-each
+ * @spec openspec/specs/learning-plan/spec.md#requirement-a-coordinator-plans-a-class-in-ability-subgroups-with-learners-assigned-to-each
  */
 
 declare(strict_types=1);
@@ -34,7 +34,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * The GroupPlan and GroupPlanSubgroup schemas and their pages.
  *
- * @spec openspec/changes/capability-rows-say-what-they-do/specs/learning-plan/spec.md#requirement-a-coordinator-plans-a-class-in-ability-subgroups-with-learners-assigned-to-each
+ * @spec openspec/specs/learning-plan/spec.md#requirement-a-coordinator-plans-a-class-in-ability-subgroups-with-learners-assigned-to-each
  */
 class GroupPlanSubgroupRegisterTest extends TestCase {
 
@@ -166,7 +166,7 @@ class GroupPlanSubgroupRegisterTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/capability-rows-say-what-they-do/specs/learning-plan/spec.md#scenario-a-teacher-splits-a-class-into-three-groups
+	 * @spec openspec/specs/learning-plan/spec.md#scenario-a-teacher-splits-a-class-into-three-groups
 	 */
 	public function testATeacherSplitsAClassIntoThreeGroups(): void {
 		$plan = self::schema(name: 'GroupPlan');
@@ -200,7 +200,7 @@ class GroupPlanSubgroupRegisterTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/capability-rows-say-what-they-do/specs/learning-plan/spec.md#requirement-a-coordinator-plans-a-class-in-ability-subgroups-with-learners-assigned-to-each
+	 * @spec openspec/specs/learning-plan/spec.md#requirement-a-coordinator-plans-a-class-in-ability-subgroups-with-learners-assigned-to-each
 	 */
 	public function testASubgroupNeedsItsLevelGoalAndApproach(): void {
 		$schema = self::schema(name: 'GroupPlanSubgroup');
@@ -223,7 +223,7 @@ class GroupPlanSubgroupRegisterTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/capability-rows-say-what-they-do/specs/learning-plan/spec.md#scenario-a-teacher-splits-a-class-into-three-groups
+	 * @spec openspec/specs/learning-plan/spec.md#scenario-a-teacher-splits-a-class-into-three-groups
 	 */
 	public function testThePagesListTheSubgroupsAndShowEach(): void {
 		$widgets = array_column(array: self::page(pageId: 'GroupPlanDetail')['config']['widgets'], column_key: null, index_key: 'id');

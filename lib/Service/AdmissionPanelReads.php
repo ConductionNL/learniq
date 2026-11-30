@@ -20,7 +20,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/capability-rows-say-what-they-do/specs/enrolment/spec.md#requirement-a-review-panel-decides-an-application-together
+ * @spec openspec/specs/enrolment/spec.md#requirement-a-review-panel-decides-an-application-together
  */
 
 declare(strict_types=1);
@@ -35,7 +35,7 @@ use Throwable;
 /**
  * Reads the application, its round and the advice given on it.
  *
- * @spec openspec/changes/capability-rows-say-what-they-do/specs/enrolment/spec.md#requirement-a-review-panel-decides-an-application-together
+ * @spec openspec/specs/enrolment/spec.md#requirement-a-review-panel-decides-an-application-together
  */
 class AdmissionPanelReads {
 
@@ -70,7 +70,7 @@ class AdmissionPanelReads {
 	 *
 	 * @return array<string,mixed>|null
 	 *
-	 * @spec openspec/changes/capability-rows-say-what-they-do/specs/enrolment/spec.md#requirement-a-review-panel-decides-an-application-together
+	 * @spec openspec/specs/enrolment/spec.md#requirement-a-review-panel-decides-an-application-together
 	 */
 	public function object(string $schema, string $id): ?array {
 		if ($id === '') {
@@ -99,7 +99,7 @@ class AdmissionPanelReads {
 	 *
 	 * @return array<int,array<string,mixed>>
 	 *
-	 * @spec openspec/changes/capability-rows-say-what-they-do/specs/enrolment/spec.md#requirement-a-review-panel-decides-an-application-together
+	 * @spec openspec/specs/enrolment/spec.md#requirement-a-review-panel-decides-an-application-together
 	 */
 	public function adviceOn(string $applicationId): array {
 		if ($applicationId === '') {

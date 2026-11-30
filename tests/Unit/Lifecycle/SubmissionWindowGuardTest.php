@@ -245,7 +245,7 @@ class SubmissionWindowGuardTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/capability-rows-say-what-they-do/specs/assignments/spec.md#requirement-a-hand-in-after-the-deadline-is-refused-when-late-work-is-not-accepted
+	 * @spec openspec/specs/assignments/spec.md#requirement-a-hand-in-after-the-deadline-is-refused-when-late-work-is-not-accepted
 	 */
 	public function testALateHandInIsRefusedWithTheReason(): void {
 		$guard = $this->makeGuard(assignment: $this->assignment(offset: '-1 hour', allowLate: false));

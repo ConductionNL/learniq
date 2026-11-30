@@ -16,7 +16,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/capability-rows-say-what-they-do/specs/assignments/spec.md#requirement-a-teachers-mark-is-not-released-while-a-rubric-criterion-is-unscored
+ * @spec openspec/specs/assignments/spec.md#requirement-a-teachers-mark-is-not-released-while-a-rubric-criterion-is-unscored
  */
 
 declare(strict_types=1);
@@ -108,7 +108,7 @@ class MarkRubricCompletionGuardTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/capability-rows-say-what-they-do/specs/assignments/spec.md#scenario-a-teacher-forgets-one-criterion
+	 * @spec openspec/specs/assignments/spec.md#scenario-a-teacher-forgets-one-criterion
 	 */
 	public function testReturnWithAnUnscoredCriterionIsRefusedAndNamesIt(): void {
 		$guard = $this->makeGuard(assignment: ['id' => self::ASSIGNMENT_ID, 'rubricId' => self::RUBRIC_ID], rubric: $this->rubric);
@@ -124,7 +124,7 @@ class MarkRubricCompletionGuardTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/capability-rows-say-what-they-do/specs/assignments/spec.md#scenario-every-criterion-is-scored
+	 * @spec openspec/specs/assignments/spec.md#scenario-every-criterion-is-scored
 	 */
 	public function testReturnWithEveryCriterionScoredIsAllowed(): void {
 		$guard = $this->makeGuard(assignment: ['id' => self::ASSIGNMENT_ID, 'rubricId' => self::RUBRIC_ID], rubric: $this->rubric);

@@ -376,7 +376,7 @@ class CredentialIssuanceHandlerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/capability-rows-say-what-they-do/specs/certification/spec.md#requirement-completing-a-course-issues-its-certificate-without-a-staff-action
+	 * @spec openspec/specs/certification/spec.md#requirement-completing-a-course-issues-its-certificate-without-a-staff-action
 	 */
 	public function testTheCertificateIsIssuedAtTheCompletionMoment(): void {
 		$json      = (string)file_get_contents(filename: __DIR__.'/../../../lib/Settings/learniq_register.json');
@@ -399,7 +399,7 @@ class CredentialIssuanceHandlerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/capability-rows-say-what-they-do/specs/certification/spec.md#requirement-completing-a-course-issues-its-certificate-without-a-staff-action
+	 * @spec openspec/specs/certification/spec.md#requirement-completing-a-course-issues-its-certificate-without-a-staff-action
 	 */
 	public function testWithoutASigningKeyTheLogNamesTheMissingKey(): void {
 		$this->buildHandler(tenantHasKey: false)->handle(event: $this->completionEvent());

@@ -329,7 +329,7 @@ class TimetableConflictDetectorTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/capability-rows-say-what-they-do/specs/timetabling/spec.md#requirement-a-planner-books-a-room-or-lab-for-a-session-and-an-overfull-booking-is-flagged
+	 * @spec openspec/specs/timetabling/spec.md#requirement-a-planner-books-a-room-or-lab-for-a-session-and-an-overfull-booking-is-flagged
 	 */
 	public function testAnOrdinaryLessonInARoomTooSmallIsFlagged(): void {
 		$lesson = [
@@ -367,7 +367,7 @@ class TimetableConflictDetectorTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/capability-rows-say-what-they-do/specs/timetabling/spec.md#requirement-a-planner-books-a-room-or-lab-for-a-session-and-an-overfull-booking-is-flagged
+	 * @spec openspec/specs/timetabling/spec.md#requirement-a-planner-books-a-room-or-lab-for-a-session-and-an-overfull-booking-is-flagged
 	 */
 	public function testAnOrdinaryLessonThatFitsIsNotFlagged(): void {
 		$lesson = [

@@ -25,7 +25,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/capability-rows-say-what-they-do/specs/enrolment/spec.md#requirement-a-review-panel-decides-an-application-together
+ * @spec openspec/specs/enrolment/spec.md#requirement-a-review-panel-decides-an-application-together
  */
 
 declare(strict_types=1);
@@ -35,7 +35,7 @@ namespace OCA\Learniq\Lifecycle;
 /**
  * Whether a review panel has reached the decision being made.
  *
- * @spec openspec/changes/capability-rows-say-what-they-do/specs/enrolment/spec.md#requirement-a-review-panel-decides-an-application-together
+ * @spec openspec/specs/enrolment/spec.md#requirement-a-review-panel-decides-an-application-together
  */
 final class ReviewPanelDecision {
 
@@ -82,7 +82,7 @@ final class ReviewPanelDecision {
 	 *
 	 * @return array<int,string>
 	 *
-	 * @spec openspec/changes/capability-rows-say-what-they-do/specs/enrolment/spec.md#requirement-a-review-panel-decides-an-application-together
+	 * @spec openspec/specs/enrolment/spec.md#requirement-a-review-panel-decides-an-application-together
 	 */
 	public function members(): array {
 		return $this->members;
@@ -96,7 +96,7 @@ final class ReviewPanelDecision {
 	 *
 	 * @return string|null The refusal in words, or null.
 	 *
-	 * @spec openspec/changes/capability-rows-say-what-they-do/specs/enrolment/spec.md#requirement-a-review-panel-decides-an-application-together
+	 * @spec openspec/specs/enrolment/spec.md#requirement-a-review-panel-decides-an-application-together
 	 */
 	public function refusal(array $adviceRows, string $target): ?string {
 		$wanted = (self::ADVICE_FOR[$target] ?? null);

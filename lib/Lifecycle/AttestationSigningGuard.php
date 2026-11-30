@@ -34,7 +34,7 @@
  *
  * @spec openspec/changes/retrofit-2026-05-24-annotate-scholiq/tasks.md#task-2
  * @spec openspec/changes/retrofit-2026-05-24-annotate-scholiq/tasks.md#task-12
- * @spec openspec/changes/capability-rows-say-what-they-do/specs/compliance-audit/spec.md#requirement-a-learner-confirms-and-signs-their-own-attestation-after-the-training
+ * @spec openspec/specs/compliance-audit/spec.md#requirement-a-learner-confirms-and-signs-their-own-attestation-after-the-training
  */
 
 declare(strict_types=1);
@@ -153,7 +153,7 @@ class AttestationSigningGuard implements LifecycleGuardInterface {
 	 *
 	 * @return GuardResult|null
 	 *
-	 * @spec openspec/changes/capability-rows-say-what-they-do/specs/compliance-audit/spec.md#scenario-a-learner-signs-after-finishing-the-training
+	 * @spec openspec/specs/compliance-audit/spec.md#scenario-a-learner-signs-after-finishing-the-training
 	 */
 	private function confirmationRefusal(array $attestation, string $userId): ?GuardResult {
 		if ($userId === '' || $userId !== (string)($attestation['learnerId'] ?? '')) {
