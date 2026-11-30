@@ -270,7 +270,7 @@ class ExchangeControllersTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/capability-rows-say-what-they-do/specs/data-exchange/spec.md#requirement-a-user-requests-an-export-to-a-chosen-target-from-the-data-exchange-page
+	 * @spec openspec/specs/data-exchange/spec.md#requirement-a-user-requests-an-export-to-a-chosen-target-from-the-data-exchange-page
 	 */
 	public function testACohortIsSentToRod(): void {
 		$this->params = ['target' => 'bron-rod', 'cohortId' => 'cohort-4'];
@@ -298,7 +298,7 @@ class ExchangeControllersTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/capability-rows-say-what-they-do/specs/data-exchange/spec.md#requirement-a-user-requests-an-export-to-a-chosen-target-from-the-data-exchange-page
+	 * @spec openspec/specs/data-exchange/spec.md#requirement-a-user-requests-an-export-to-a-chosen-target-from-the-data-exchange-page
 	 */
 	public function testAUserWithoutTheRightIsRefused(): void {
 		$this->params = ['target' => 'bron-rod'];

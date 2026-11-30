@@ -139,7 +139,7 @@ export default {
 		 *
 		 * @param {(files: File[]) => boolean} addFiles The dialog's `addFiles` (its `file-sources` slot).
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/capability-rows-say-what-they-do/specs/assignments/spec.md#requirement-a-learner-hands-in-a-file-from-their-own-nextcloud-files
+		 * @spec openspec/specs/assignments/spec.md#requirement-a-learner-hands-in-a-file-from-their-own-nextcloud-files
 		 */
 		async chooseFromMyFiles(addFiles) {
 			this.pickError = ''

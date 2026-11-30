@@ -18,7 +18,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/capability-rows-say-what-they-do/specs/parent-conferences/spec.md#requirement-a-teacher-enters-and-submits-their-own-free-times-for-a-conference-round
+ * @spec openspec/specs/parent-conferences/spec.md#requirement-a-teacher-enters-and-submits-their-own-free-times-for-a-conference-round
  */
 
 declare(strict_types=1);
@@ -97,7 +97,7 @@ class TeacherAvailabilityRegisterTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/capability-rows-say-what-they-do/specs/parent-conferences/spec.md#requirement-a-teacher-enters-and-submits-their-own-free-times-for-a-conference-round
+	 * @spec openspec/specs/parent-conferences/spec.md#requirement-a-teacher-enters-and-submits-their-own-free-times-for-a-conference-round
 	 */
 	public function testATeacherSubmitsHerFreeEvening(): void {
 		$schema  = $this->schema();
@@ -127,7 +127,7 @@ class TeacherAvailabilityRegisterTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/capability-rows-say-what-they-do/specs/parent-conferences/spec.md#requirement-a-teacher-enters-and-submits-their-own-free-times-for-a-conference-round
+	 * @spec openspec/specs/parent-conferences/spec.md#requirement-a-teacher-enters-and-submits-their-own-free-times-for-a-conference-round
 	 */
 	public function testAnAvailabilityWithoutTeacherOrWithAHalfBlockIsRefused(): void {
 		$complete = [
@@ -159,7 +159,7 @@ class TeacherAvailabilityRegisterTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/capability-rows-say-what-they-do/specs/parent-conferences/spec.md#requirement-a-teacher-enters-and-submits-their-own-free-times-for-a-conference-round
+	 * @spec openspec/specs/parent-conferences/spec.md#requirement-a-teacher-enters-and-submits-their-own-free-times-for-a-conference-round
 	 */
 	public function testOnlySubmitLeavesADraft(): void {
 		$fromDraft = array_keys(

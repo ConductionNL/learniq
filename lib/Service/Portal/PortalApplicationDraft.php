@@ -41,7 +41,7 @@ use Throwable;
  * writes `submittedAt`. A refused submit removes the draft it just wrote
  * again, so no personal data of a refused applicant stays behind.
  *
- * @spec openspec/changes/capability-rows-say-what-they-do/specs/enrolment/spec.md#requirement-an-applicant-submits-an-application-to-an-open-admissions-round
+ * @spec openspec/specs/enrolment/spec.md#requirement-an-applicant-submits-an-application-to-an-open-admissions-round
  */
 class PortalApplicationDraft {
 
@@ -78,7 +78,7 @@ class PortalApplicationDraft {
 	 *
 	 * @return array{id: string}|string The submitted application's id, or 'closed' / 'not-submitted'.
 	 *
-	 * @spec openspec/changes/capability-rows-say-what-they-do/specs/enrolment/spec.md#requirement-an-applicant-submits-an-application-to-an-open-admissions-round
+	 * @spec openspec/specs/enrolment/spec.md#requirement-an-applicant-submits-an-application-to-an-open-admissions-round
 	 */
 	public function submit(array $application, string $organisationUuid): array|string {
 		$target = new ObjectFindTarget(register: self::REGISTER, schema: self::SCHEMA);

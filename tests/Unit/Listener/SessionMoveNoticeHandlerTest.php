@@ -16,7 +16,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/capability-rows-say-what-they-do/specs/timetabling/spec.md#requirement-a-lesson-moved-to-another-room-or-time-notifies-the-affected-learners-and-parents
+ * @spec openspec/specs/timetabling/spec.md#requirement-a-lesson-moved-to-another-room-or-time-notifies-the-affected-learners-and-parents
  */
 
 declare(strict_types=1);
@@ -151,7 +151,7 @@ class SessionMoveNoticeHandlerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/capability-rows-say-what-they-do/specs/timetabling/spec.md#scenario-a-single-lesson-moves-to-another-room
+	 * @spec openspec/specs/timetabling/spec.md#scenario-a-single-lesson-moves-to-another-room
 	 */
 	public function testASingleLessonMovedToAnotherRoomNotifiesTheGroupAndParents(): void {
 		$this->update(old: $this->lesson(), new: $this->lesson(changes: ['roomId' => self::ROOM_108]));
@@ -170,7 +170,7 @@ class SessionMoveNoticeHandlerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/capability-rows-say-what-they-do/specs/timetabling/spec.md#scenario-a-lesson-moves-to-another-time
+	 * @spec openspec/specs/timetabling/spec.md#scenario-a-lesson-moves-to-another-time
 	 */
 	public function testALessonMovedToAnotherTimeNamesTheNewTime(): void {
 		$this->update(
@@ -258,7 +258,7 @@ class SessionMoveNoticeHandlerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/capability-rows-say-what-they-do/specs/timetabling/spec.md#scenario-a-coordinator-moves-three-weeks-of-a-lesson-to-another-room
+	 * @spec openspec/specs/timetabling/spec.md#scenario-a-coordinator-moves-three-weeks-of-a-lesson-to-another-room
 	 */
 	public function testALessonChangedByABatchSendsNoMessageOfItsOwn(): void {
 		$this->update(old: $this->lesson(), new: $this->lesson(changes: ['roomId' => self::ROOM_108, 'changeBatchId' => 'batch-1']));

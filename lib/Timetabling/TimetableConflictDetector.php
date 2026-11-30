@@ -311,7 +311,7 @@ class TimetableConflictDetector implements TimetableConflictDetectorInterface {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/capability-rows-say-what-they-do/specs/timetabling/spec.md#requirement-a-planner-books-a-room-or-lab-for-a-session-and-an-overfull-booking-is-flagged
+	 * @spec openspec/specs/timetabling/spec.md#requirement-a-planner-books-a-room-or-lab-for-a-session-and-an-overfull-booking-is-flagged
 	 */
 	private function exceedsRoomCapacity(ConflictScan $scan, array $session): bool {
 		$sessionId = self::sessionId(session: $session);

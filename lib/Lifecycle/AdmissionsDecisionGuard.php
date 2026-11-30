@@ -57,7 +57,7 @@
  * @spec openspec/specs/enrolment/spec.md#requirement-an-mbo-applicant-who-applies-by-the-deadline-and-completes-the-mandatory-intake-has-a-right-to-admission
  * @spec openspec/specs/enrolment/spec.md#requirement-a-vo-schooladvies-must-be-adjusted-upward-when-the-doorstroomtoets-scores-higher-unless-motivated
  * @spec openspec/specs/enrolment/spec.md#requirement-placement-capacity-is-enforced-and-a-waitlisted-application-is-auto-promoted-when-a-seat-frees-up
- * @spec openspec/changes/capability-rows-say-what-they-do/specs/enrolment/spec.md#requirement-a-review-panel-decides-an-application-together
+ * @spec openspec/specs/enrolment/spec.md#requirement-a-review-panel-decides-an-application-together
  */
 
 declare(strict_types=1);
@@ -75,7 +75,7 @@ use Psr\Log\LoggerInterface;
  * Guards the Application completeIntake / place / waitlist / reject / promote transitions.
  *
  * @spec openspec/specs/enrolment/spec.md#requirement-an-mbo-applicant-who-applies-by-the-deadline-and-completes-the-mandatory-intake-has-a-right-to-admission
- * @spec openspec/changes/capability-rows-say-what-they-do/specs/enrolment/spec.md#requirement-a-review-panel-decides-an-application-together
+ * @spec openspec/specs/enrolment/spec.md#requirement-a-review-panel-decides-an-application-together
  */
 class AdmissionsDecisionGuard implements LifecycleGuardInterface {
 
@@ -136,7 +136,7 @@ class AdmissionsDecisionGuard implements LifecycleGuardInterface {
 	 * @return GuardResult Allow, or deny with the reason shown to the caller.
 	 *
 	 * @spec openspec/specs/enrolment/spec.md#requirement-an-mbo-applicant-who-applies-by-the-deadline-and-completes-the-mandatory-intake-has-a-right-to-admission
-	 * @spec openspec/changes/capability-rows-say-what-they-do/specs/enrolment/spec.md#requirement-a-review-panel-decides-an-application-together
+	 * @spec openspec/specs/enrolment/spec.md#requirement-a-review-panel-decides-an-application-together
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The signature is LifecycleGuardInterface's.
 	 */

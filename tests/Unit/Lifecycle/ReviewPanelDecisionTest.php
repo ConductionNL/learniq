@@ -16,7 +16,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/capability-rows-say-what-they-do/specs/enrolment/spec.md#requirement-a-review-panel-decides-an-application-together
+ * @spec openspec/specs/enrolment/spec.md#requirement-a-review-panel-decides-an-application-together
  */
 
 declare(strict_types=1);

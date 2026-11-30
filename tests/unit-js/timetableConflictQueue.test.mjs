@@ -7,8 +7,8 @@
 //
 // Run via `node --test tests/unit-js/` (package.json `test:js-unit`).
 //
-// @spec openspec/changes/capability-rows-say-what-they-do/specs/timetabling/spec.md#requirement-a-coordinator-acknowledges-and-resolves-a-timetable-conflict-by-hand
-// @spec openspec/changes/capability-rows-say-what-they-do/specs/timetabling/spec.md#requirement-an-import-started-from-the-timetable-page-reports-its-outcome-and-refreshes-the-conflicts
+// @spec openspec/specs/timetabling/spec.md#requirement-a-coordinator-acknowledges-and-resolves-a-timetable-conflict-by-hand
+// @spec openspec/specs/timetabling/spec.md#requirement-an-import-started-from-the-timetable-page-reports-its-outcome-and-refreshes-the-conflicts
 
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'

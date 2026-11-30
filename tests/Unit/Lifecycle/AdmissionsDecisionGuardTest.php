@@ -645,7 +645,7 @@ class AdmissionsDecisionGuardTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/capability-rows-say-what-they-do/specs/enrolment/spec.md#requirement-a-review-panel-decides-an-application-together
+	 * @spec openspec/specs/enrolment/spec.md#requirement-a-review-panel-decides-an-application-together
 	 */
 	public function testThreePanelMembersPlaceTheApplicantTogether(): void {
 		$this->wirePanel(
@@ -666,7 +666,7 @@ class AdmissionsDecisionGuardTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/capability-rows-say-what-they-do/specs/enrolment/spec.md#requirement-a-review-panel-decides-an-application-together
+	 * @spec openspec/specs/enrolment/spec.md#requirement-a-review-panel-decides-an-application-together
 	 */
 	public function testOnePanelMemberCannotDecideAlone(): void {
 		$this->wirePanel(panel: ['anna', 'bram', 'cem'], advice: [$this->adviceOf(memberId: 'anna', advice: 'place')]);
@@ -682,7 +682,7 @@ class AdmissionsDecisionGuardTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/capability-rows-say-what-they-do/specs/enrolment/spec.md#requirement-a-review-panel-decides-an-application-together
+	 * @spec openspec/specs/enrolment/spec.md#requirement-a-review-panel-decides-an-application-together
 	 */
 	public function testThePanelsMajorityAdviceIsTheOnlyDecision(): void {
 		$this->wirePanel(
@@ -707,7 +707,7 @@ class AdmissionsDecisionGuardTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/capability-rows-say-what-they-do/specs/enrolment/spec.md#requirement-a-review-panel-decides-an-application-together
+	 * @spec openspec/specs/enrolment/spec.md#requirement-a-review-panel-decides-an-application-together
 	 */
 	public function testPromotionFromTheWaitingListNeedsNoNewAdvice(): void {
 		$this->wirePanel(panel: ['anna', 'bram', 'cem'], advice: []);
@@ -720,7 +720,7 @@ class AdmissionsDecisionGuardTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/capability-rows-say-what-they-do/specs/enrolment/spec.md#requirement-a-review-panel-decides-an-application-together
+	 * @spec openspec/specs/enrolment/spec.md#requirement-a-review-panel-decides-an-application-together
 	 */
 	public function testAnApplicationWithoutAnIdHasNoPanelAdvice(): void {
 		$this->wirePanel(panel: ['anna'], advice: [$this->adviceOf(memberId: 'anna', advice: 'place')]);

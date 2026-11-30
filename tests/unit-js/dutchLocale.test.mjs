@@ -9,7 +9,7 @@
 //
 // Run via `node --test tests/unit-js/` (package.json `test:js-unit`).
 //
-// @spec openspec/changes/capability-rows-say-what-they-do/specs/i18n-locale-parity/spec.md#requirement-a-user-on-the-dutch-locale-reads-the-screens-and-notifications-in-dutch
+// @spec openspec/specs/i18n-locale-parity/spec.md#requirement-a-user-on-the-dutch-locale-reads-the-screens-and-notifications-in-dutch
 
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'

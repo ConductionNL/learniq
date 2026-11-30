@@ -17,7 +17,7 @@
  * @link https://conduction.nl
  *
  * @spec openspec/specs/enrolment/spec.md#requirement-a-coordinator-places-learners-who-missed-the-window
- * @spec openspec/changes/capability-rows-say-what-they-do/specs/enrolment/spec.md#requirement-a-learner-withdraws-from-an-optional-lesson-and-sees-when-sign-up-opens
+ * @spec openspec/specs/enrolment/spec.md#requirement-a-learner-withdraws-from-an-optional-lesson-and-sees-when-sign-up-opens
  */
 
 declare(strict_types=1);
@@ -143,7 +143,7 @@ class ElectiveBoardTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/capability-rows-say-what-they-do/specs/enrolment/spec.md#scenario-a-learner-withdraws-inside-the-window
+	 * @spec openspec/specs/enrolment/spec.md#scenario-a-learner-withdraws-inside-the-window
 	 */
 	public function testALearnerWithdrawsInsideTheWindow(): void {
 		$now    = new DateTimeImmutable(datetime: '2026-10-12T12:00:00+02:00');
@@ -166,7 +166,7 @@ class ElectiveBoardTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/capability-rows-say-what-they-do/specs/enrolment/spec.md#scenario-the-window-has-not-opened-yet
+	 * @spec openspec/specs/enrolment/spec.md#scenario-the-window-has-not-opened-yet
 	 */
 	public function testTheWindowHasNotOpenedYet(): void {
 		$threeDaysBefore = new DateTimeImmutable(datetime: '2026-10-05T10:15:00+02:00');

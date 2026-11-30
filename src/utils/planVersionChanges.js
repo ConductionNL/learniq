@@ -17,7 +17,7 @@ const LISTS = [
  *
  * @param {unknown} value Any JSON value.
  * @return {unknown} The same value with sorted keys.
- * @spec openspec/changes/capability-rows-say-what-they-do/specs/learning-plan/spec.md#scenario-a-coordinator-sees-what-changed-between-two-versions
+ * @spec openspec/specs/learning-plan/spec.md#scenario-a-coordinator-sees-what-changed-between-two-versions
  */
 function canonical(value) {
 	if (Array.isArray(value)) {
@@ -42,7 +42,7 @@ function canonical(value) {
  * @param {string} list `goals` or `supportMeasures`.
  * @param {string} key `goalId` or `measureId`.
  * @return {Map<string, object>} The items by id, in their order.
- * @spec openspec/changes/capability-rows-say-what-they-do/specs/learning-plan/spec.md#scenario-a-coordinator-sees-what-changed-between-two-versions
+ * @spec openspec/specs/learning-plan/spec.md#scenario-a-coordinator-sees-what-changed-between-two-versions
  */
 function byId(plan, list, key) {
 	const items = Array.isArray(plan?.[list]) ? plan[list] : []
@@ -69,7 +69,7 @@ function byId(plan, list, key) {
  * @param {object|null} current The plan being read.
  * @param {object|null} previous The version it replaces.
  * @return {Array<{kind: string, change: string, id: string, description: string, before?: string}>} The changes.
- * @spec openspec/changes/capability-rows-say-what-they-do/specs/learning-plan/spec.md#scenario-a-coordinator-sees-what-changed-between-two-versions
+ * @spec openspec/specs/learning-plan/spec.md#scenario-a-coordinator-sees-what-changed-between-two-versions
  */
 export function planVersionChanges(current, previous) {
 	const changes = []

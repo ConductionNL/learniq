@@ -45,7 +45,7 @@ use Throwable;
 /**
  * Receives an applicant's application to an open admissions round.
  *
- * @spec openspec/changes/capability-rows-say-what-they-do/specs/enrolment/spec.md#requirement-an-applicant-submits-an-application-to-an-open-admissions-round
+ * @spec openspec/specs/enrolment/spec.md#requirement-an-applicant-submits-an-application-to-an-open-admissions-round
  */
 class PortalApplicationController extends Controller {
 
@@ -107,7 +107,7 @@ class PortalApplicationController extends Controller {
 	 *
 	 * @return JSONResponse 201 `{applicationId, state}`, or 401 / 403 / 404 / 409 / 422 / 502.
 	 *
-	 * @spec openspec/changes/capability-rows-say-what-they-do/specs/enrolment/spec.md#requirement-an-applicant-submits-an-application-to-an-open-admissions-round
+	 * @spec openspec/specs/enrolment/spec.md#requirement-an-applicant-submits-an-application-to-an-open-admissions-round
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]

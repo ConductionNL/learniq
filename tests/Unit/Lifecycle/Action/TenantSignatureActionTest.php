@@ -134,7 +134,7 @@ class TenantSignatureActionTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/capability-rows-say-what-they-do/specs/study-progress/spec.md#requirement-a-decided-study-decision-keeps-the-credits-and-warnings-it-rests-on
+	 * @spec openspec/specs/study-progress/spec.md#requirement-a-decided-study-decision-keeps-the-credits-and-warnings-it-rests-on
 	 */
 	public function testADecidedStudyDecisionKeepsItsCreditsAndWarnings(): void {
 		$json     = (string)file_get_contents(filename: __DIR__.'/../../../../lib/Settings/learniq_register.json');

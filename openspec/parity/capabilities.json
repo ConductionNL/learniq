@@ -1357,9 +1357,9 @@
         "change": "compliance-audit",
         "requirement": [
           "openspec/specs/compliance-audit :: Capture attestations with full provenance",
-          "openspec/changes/capability-rows-say-what-they-do/specs/compliance-audit :: A learner confirms and signs their own attestation after the training"
+          "openspec/specs/compliance-audit :: A learner confirms and signs their own attestation after the training"
         ],
-        "plan": "openspec/changes/capability-rows-say-what-they-do"
+        "plan": "openspec/changes/archive/2026-11-30-capability-rows-say-what-they-do"
       },
       "provider": "self",
       "providerHow": "read: the logic is in this repository, at the path in built.evidence",
@@ -1504,7 +1504,7 @@
         "change": "2026-06-15-external-training-recording",
         "requirement": [
           "openspec/specs/external-training-recording :: Verification MUST be gated and tamper-resistant",
-          "openspec/changes/capability-rows-say-what-they-do/specs/external-training-recording :: A second officer verifies outside training before it counts toward coverage"
+          "openspec/specs/external-training-recording :: A second officer verifies outside training before it counts toward coverage"
         ]
       },
       "provider": "self",
@@ -1614,7 +1614,7 @@
         "change": "compliance-audit",
         "requirement": [
           "openspec/specs/compliance-audit :: Maintain an append-only signed evidence log",
-          "openspec/changes/capability-rows-say-what-they-do/specs/compliance-audit :: The audit pack report says the evidence chain is intact when nothing changed"
+          "openspec/specs/compliance-audit :: The audit pack report says the evidence chain is intact when nothing changed"
         ]
       },
       "provider": "openregister",
@@ -1871,7 +1871,7 @@
         "change": "certification",
         "requirement": [
           "openspec/specs/certification :: Issue EDCI/Europass and Open Badges 3.0 credentials",
-          "openspec/changes/capability-rows-say-what-they-do/specs/certification :: Completing a course issues its certificate without a staff action"
+          "openspec/specs/certification :: Completing a course issues its certificate without a staff action"
         ]
       },
       "provider": "self",
@@ -1946,7 +1946,7 @@
         "change": "certification",
         "requirement": [
           "openspec/specs/certification :: Anyone checks a certificate from its link without logging in",
-          "openspec/changes/capability-rows-say-what-they-do/specs/certification :: A certificate whose signature was altered is answered as not genuine"
+          "openspec/specs/certification :: A certificate whose signature was altered is answered as not genuine"
         ]
       },
       "provider": "self",
@@ -2130,7 +2130,7 @@
         "spec": "openspec/specs/nextcloud-app",
         "requirement": [
           "openspec/specs/certification :: A certificate is read by its holder and the certificate managers only",
-          "openspec/changes/capability-rows-say-what-they-do/specs/certification :: Hr and compliance officers read every certificate of their school"
+          "openspec/specs/certification :: Hr and compliance officers read every certificate of their school"
         ]
       },
       "provider": "openregister",
@@ -2580,7 +2580,7 @@
         "change": "2026-07-16-course-authoring-ux",
         "requirement": [
           "openspec/specs/course-management :: A Lesson's body is authored as an ordered list of typed content blocks",
-          "openspec/changes/capability-rows-say-what-they-do/specs/course-management :: A designer attaches a new file to a lesson as a Material"
+          "openspec/specs/course-management :: A designer attaches a new file to a lesson as a Material"
         ]
       },
       "provider": "nextcloud",
@@ -2688,7 +2688,7 @@
         "change": "2026-07-16-course-package-import-export",
         "requirement": [
           "openspec/specs/course-management :: Every course-package import produces a CoursePackageImportReport naming every resource's outcome",
-          "openspec/changes/capability-rows-say-what-they-do/specs/course-management :: An import report marks a reduced resource as degraded with its reason"
+          "openspec/specs/course-management :: An import report marks a reduced resource as degraded with its reason"
         ]
       },
       "provider": "self",
@@ -3356,9 +3356,9 @@
         "change": "2026-07-16-admissions-and-subject-choice",
         "requirement": [
           "openspec/specs/enrolment :: Persist AdmissionsRound and Application domain objects in OpenRegister",
-          "openspec/changes/capability-rows-say-what-they-do/specs/enrolment :: An applicant submits an application to an open admissions round"
+          "openspec/specs/enrolment :: An applicant submits an application to an open admissions round"
         ],
-        "plan": "openspec/changes/capability-rows-say-what-they-do"
+        "plan": "openspec/changes/archive/2026-11-30-capability-rows-say-what-they-do"
       },
       "provider": "self",
       "providerHow": "read: the logic is in this repository, at the path in built.evidence",
@@ -3398,9 +3398,9 @@
         "change": "2026-07-16-admissions-and-subject-choice",
         "requirement": [
           "openspec/specs/enrolment :: Applications are decided from the admissions review board",
-          "openspec/changes/capability-rows-say-what-they-do/specs/enrolment :: A review panel decides an application together"
+          "openspec/specs/enrolment :: A review panel decides an application together"
         ],
-        "plan": "openspec/changes/capability-rows-say-what-they-do"
+        "plan": "openspec/changes/archive/2026-11-30-capability-rows-say-what-they-do"
       },
       "provider": "self",
       "providerHow": "read: the logic is in this repository, at the path in built.evidence",
@@ -3507,7 +3507,7 @@
         "change": "2026-07-16-admissions-and-subject-choice",
         "requirement": [
           "openspec/specs/school-structure :: A submitted subject choice is validated against the plan's elective rules, not persisted unchecked",
-          "openspec/changes/capability-rows-say-what-they-do/specs/school-structure :: A learner picks and submits their electives from the picker"
+          "openspec/specs/school-structure :: A learner picks and submits their electives from the picker"
         ]
       },
       "provider": "self",
@@ -3548,9 +3548,9 @@
         "change": "2026-07-16-admissions-and-subject-choice",
         "requirement": [
           "openspec/specs/school-structure :: Guardian consent gates a minor's subject-choice submission",
-          "openspec/changes/capability-rows-say-what-they-do/specs/school-structure :: A minor's own subject choice waits for a guardian's consent"
+          "openspec/specs/school-structure :: A minor's own subject choice waits for a guardian's consent"
         ],
-        "plan": "openspec/changes/capability-rows-say-what-they-do"
+        "plan": "openspec/changes/archive/2026-11-30-capability-rows-say-what-they-do"
       },
       "provider": "self",
       "providerHow": "read: the logic is in this repository, at the path in built.evidence",
@@ -3874,7 +3874,7 @@
         "change": "2026-07-16-assessment-item-pools-and-analysis",
         "requirement": [
           "openspec/specs/assessment :: Assessment supports a pooled random item draw as an alternative to a fixed item list",
-          "openspec/changes/capability-rows-say-what-they-do/specs/assessment :: Each learner gets their own random draw from the item pool"
+          "openspec/specs/assessment :: Each learner gets their own random draw from the item pool"
         ]
       },
       "provider": "self",
@@ -3912,7 +3912,7 @@
         "change": "2026-07-16-assessment-item-pools-and-analysis",
         "requirement": [
           "openspec/specs/assessment :: Per-attempt item-order and answer-option shuffle are independently configurable",
-          "openspec/changes/capability-rows-say-what-they-do/specs/assessment :: Each learner sees the answer options in their own order"
+          "openspec/specs/assessment :: Each learner sees the answer options in their own order"
         ]
       },
       "provider": "self",
@@ -4090,7 +4090,7 @@
         "change": "2026-07-16-assessment-item-pools-and-analysis",
         "requirement": [
           "openspec/specs/assessment :: Per-assessment reliability (Cronbach's alpha) is computed with a minimum sample size",
-          "openspec/changes/capability-rows-say-what-they-do/specs/assessment :: Cronbach's alpha is computed once 30 graded attempts exist"
+          "openspec/specs/assessment :: Cronbach's alpha is computed once 30 graded attempts exist"
         ]
       },
       "provider": "self",
@@ -4308,7 +4308,7 @@
         "change": "2026-07-13-exam-board-case-handling",
         "requirement": [
           "openspec/specs/exam-board :: FraudCase decisions require a verdict, rationale, and — when fraud is proven — a capped sanction",
-          "openspec/changes/capability-rows-say-what-they-do/specs/exam-board :: A fraud case moves from report to a scheduled and held hearing"
+          "openspec/specs/exam-board :: A fraud case moves from report to a scheduled and held hearing"
         ]
       },
       "provider": "self",
@@ -4419,9 +4419,9 @@
         "change": "assignments",
         "requirement": [
           "openspec/specs/assignments :: A learner hands in their own work and the teacher marks it",
-          "openspec/changes/capability-rows-say-what-they-do/specs/assignments :: A learner hands in a file from their own Nextcloud files"
+          "openspec/specs/assignments :: A learner hands in a file from their own Nextcloud files"
         ],
-        "plan": "openspec/changes/capability-rows-say-what-they-do"
+        "plan": "openspec/changes/archive/2026-11-30-capability-rows-say-what-they-do"
       },
       "provider": "nextcloud",
       "providerHow": "read: the platform provides it and this repository consumes it",
@@ -4458,7 +4458,7 @@
         "change": "assignments",
         "requirement": [
           "openspec/specs/assignments :: A learner hands in their own work and the teacher marks it",
-          "openspec/changes/capability-rows-say-what-they-do/specs/assignments :: A hand-in after the deadline is refused when late work is not accepted"
+          "openspec/specs/assignments :: A hand-in after the deadline is refused when late work is not accepted"
         ]
       },
       "provider": "self",
@@ -4569,9 +4569,9 @@
         "change": "assignments",
         "requirement": [
           "openspec/specs/assignments :: PeerReview captures one reviewer's rubric-based assessment with its own lifecycle",
-          "openspec/changes/capability-rows-say-what-they-do/specs/assignments :: A teacher's mark is not released while a rubric criterion is unscored"
+          "openspec/specs/assignments :: A teacher's mark is not released while a rubric criterion is unscored"
         ],
-        "plan": "openspec/changes/capability-rows-say-what-they-do"
+        "plan": "openspec/changes/archive/2026-11-30-capability-rows-say-what-they-do"
       },
       "provider": "self",
       "providerHow": "read: the logic is in this repository, at the path in built.evidence",
@@ -4895,7 +4895,7 @@
         "change": "grading",
         "requirement": [
           "openspec/specs/grading :: Roll-up is a declared calculation, not a TimedJob",
-          "openspec/changes/capability-rows-say-what-they-do/specs/grading :: The final grade is the weighted average of its component marks"
+          "openspec/specs/grading :: The final grade is the weighted average of its component marks"
         ]
       },
       "provider": "self",
@@ -4933,9 +4933,9 @@
         "change": "grading",
         "requirement": [
           "openspec/specs/grading :: A grade shows what it does to the final grade",
-          "openspec/changes/capability-rows-say-what-they-do/specs/grading :: A learner sees what one more mark would do to their average"
+          "openspec/specs/grading :: A learner sees what one more mark would do to their average"
         ],
-        "plan": "openspec/changes/capability-rows-say-what-they-do"
+        "plan": "openspec/changes/archive/2026-11-30-capability-rows-say-what-they-do"
       },
       "provider": "self",
       "providerHow": "read: the logic is in this repository, at the path in built.evidence",
@@ -5191,7 +5191,7 @@
         "change": "2026-07-16-competency-framework",
         "requirement": [
           "openspec/specs/competency :: Competency is a recursive taxonomy node, and a leaf Competency is the learning outcome",
-          "openspec/changes/capability-rows-say-what-they-do/specs/competency :: A school loads a competency framework and marks against its outcomes"
+          "openspec/specs/competency :: A school loads a competency framework and marks against its outcomes"
         ]
       },
       "provider": "self",
@@ -5264,9 +5264,9 @@
         "change": "2026-07-16-competency-framework",
         "requirement": [
           "openspec/specs/competency :: Skills-gap view compares required competencies (by Programme and by role) against attained ones",
-          "openspec/changes/capability-rows-say-what-they-do/specs/competency :: A group view shows which skills are thin across a cohort"
+          "openspec/specs/competency :: A group view shows which skills are thin across a cohort"
         ],
-        "plan": "openspec/changes/capability-rows-say-what-they-do"
+        "plan": "openspec/changes/archive/2026-11-30-capability-rows-say-what-they-do"
       },
       "provider": "self",
       "providerHow": "read: the logic is in this repository, at the path in built.evidence",
@@ -5379,7 +5379,7 @@
         "change": "2026-07-13-bsa-study-progress-guard",
         "requirement": [
           "openspec/specs/study-progress :: The year-end decision records a full evidence trail including the right to be heard",
-          "openspec/changes/capability-rows-say-what-they-do/specs/study-progress :: A decided study decision keeps the credits and warnings it rests on"
+          "openspec/specs/study-progress :: A decided study decision keeps the credits and warnings it rests on"
         ]
       },
       "provider": "self",
@@ -5490,9 +5490,9 @@
         "change": "learning-plan",
         "requirement": [
           "openspec/specs/learning-plan :: Persist LearningPlan domain objects in OpenRegister",
-          "openspec/changes/capability-rows-say-what-they-do/specs/learning-plan :: A coordinator writes a plan of a chosen kind for a named learner and it shows on that learner"
+          "openspec/specs/learning-plan :: A coordinator writes a plan of a chosen kind for a named learner and it shows on that learner"
         ],
-        "plan": "openspec/changes/capability-rows-say-what-they-do"
+        "plan": "openspec/changes/archive/2026-11-30-capability-rows-say-what-they-do"
       },
       "provider": "self",
       "providerHow": "read: the logic is in this repository, at the path in built.evidence",
@@ -5564,9 +5564,9 @@
         "change": "learning-plan",
         "requirement": [
           "openspec/specs/learning-plan :: Append-on-version with immutable prior versions",
-          "openspec/changes/capability-rows-say-what-they-do/specs/learning-plan :: A user opens a plan's earlier versions and sees what changed between them"
+          "openspec/specs/learning-plan :: A user opens a plan's earlier versions and sees what changed between them"
         ],
-        "plan": "openspec/changes/capability-rows-say-what-they-do"
+        "plan": "openspec/changes/archive/2026-11-30-capability-rows-say-what-they-do"
       },
       "provider": "openregister",
       "providerHow": "read: declared in lib/Settings/learniq_register.json and executed by Open Register",
@@ -5603,7 +5603,7 @@
         "change": "learning-plan",
         "requirement": [
           "openspec/specs/learning-plan :: Parent co-signs are verified against the learner's profile found on ncUserId",
-          "openspec/changes/capability-rows-say-what-they-do/specs/learning-plan :: The learner's own signature is required and counted when the template asks for it"
+          "openspec/specs/learning-plan :: The learner's own signature is required and counted when the template asks for it"
         ]
       },
       "provider": "self",
@@ -5676,7 +5676,7 @@
         "change": "2026-07-16-groepsplan",
         "requirement": [
           "openspec/specs/learning-plan :: Persist GroupPlan, GroupPlanSubgroup, and GroupPlanEvaluation domain objects in OpenRegister",
-          "openspec/changes/capability-rows-say-what-they-do/specs/learning-plan :: A coordinator plans a class in ability subgroups with learners assigned to each"
+          "openspec/specs/learning-plan :: A coordinator plans a class in ability subgroups with learners assigned to each"
         ]
       },
       "provider": "self",
@@ -5940,7 +5940,7 @@
         "change": "2026-07-13-zorgvraag-swv-tlv-chain",
         "requirement": [
           "openspec/specs/learning-plan :: Persist SupportRequest, TlvApplication, and DeliberationRecord domain objects in OpenRegister",
-          "openspec/changes/capability-rows-say-what-they-do/specs/learning-plan :: A TLV application is made for a support request and points back to it"
+          "openspec/specs/learning-plan :: A TLV application is made for a support request and points back to it"
         ]
       },
       "provider": "self",
@@ -6013,9 +6013,9 @@
         "change": "2026-07-13-zorgvraag-swv-tlv-chain",
         "requirement": [
           "openspec/specs/attendance :: The municipality's feedback on a leerplicht report is recorded on the attendance flag",
-          "openspec/changes/capability-rows-say-what-they-do/specs/attendance :: A reported attendance flag is not closed until the municipality's feedback is recorded"
+          "openspec/specs/attendance :: A reported attendance flag is not closed until the municipality's feedback is recorded"
         ],
-        "plan": "openspec/changes/capability-rows-say-what-they-do"
+        "plan": "openspec/changes/archive/2026-11-30-capability-rows-say-what-they-do"
       },
       "provider": "self",
       "providerHow": "read: the logic is in this repository, at the path in built.evidence",
@@ -6169,7 +6169,7 @@
         "spec": "openspec/specs/attendance",
         "requirement": [
           "openspec/specs/attendance :: Threshold crossing is a declared calculation trigger",
-          "openspec/changes/capability-rows-say-what-they-do/specs/attendance :: A school sets its own absence limit next to the statutory one"
+          "openspec/specs/attendance :: A school sets its own absence limit next to the statutory one"
         ]
       },
       "provider": "self",
@@ -6325,10 +6325,10 @@
         "owner": "ConductionNL/learniq",
         "change": "2026-07-16-timetabling-and-substitution",
         "requirement": [
-          "openspec/changes/capability-rows-say-what-they-do/specs/timetabling :: A planner books a room or lab for a session and an overfull booking is flagged",
-          "openspec/changes/capability-rows-say-what-they-do/specs/timetabling :: Conflict detection flags double-bookings and capacity overruns without resolving them"
+          "openspec/specs/timetabling :: A planner books a room or lab for a session and an overfull booking is flagged",
+          "openspec/specs/timetabling :: Conflict detection flags double-bookings and capacity overruns without resolving them"
         ],
-        "plan": "openspec/changes/capability-rows-say-what-they-do"
+        "plan": "openspec/changes/archive/2026-11-30-capability-rows-say-what-they-do"
       },
       "provider": "self",
       "providerHow": "read: the logic is in this repository, at the path in built.evidence",
@@ -6403,7 +6403,7 @@
         "change": "2026-07-16-timetabling-and-substitution",
         "requirement": [
           "openspec/specs/timetabling :: Detected conflicts are queued for coordinator review",
-          "openspec/changes/capability-rows-say-what-they-do/specs/timetabling :: A coordinator acknowledges and resolves a timetable conflict by hand"
+          "openspec/specs/timetabling :: A coordinator acknowledges and resolves a timetable conflict by hand"
         ]
       },
       "provider": "self",
@@ -6443,7 +6443,7 @@
         "readOn": "2026-10-07",
         "requirement": [
           "openspec/specs/timetabling :: Timetable import delegates the wire protocol to OpenConnector via DataExchangeJob",
-          "openspec/changes/capability-rows-say-what-they-do/specs/timetabling :: An import started from the timetable page reports its outcome and refreshes the conflicts"
+          "openspec/specs/timetabling :: An import started from the timetable page reports its outcome and refreshes the conflicts"
         ]
       },
       "provider": "integriq",
@@ -6481,9 +6481,9 @@
         "change": "2026-07-16-timetabling-and-substitution",
         "requirement": [
           "openspec/specs/timetabling :: Cancellation or substitution notifies affected learners and parents",
-          "openspec/changes/capability-rows-say-what-they-do/specs/timetabling :: A lesson moved to another room or time notifies the affected learners and parents"
+          "openspec/specs/timetabling :: A lesson moved to another room or time notifies the affected learners and parents"
         ],
-        "plan": "openspec/changes/capability-rows-say-what-they-do"
+        "plan": "openspec/changes/archive/2026-11-30-capability-rows-say-what-they-do"
       },
       "provider": "self",
       "providerHow": "read: the logic is in this repository, at the path in built.evidence",
@@ -6724,7 +6724,7 @@
         "change": "2026-07-13-parent-evening-planner",
         "requirement": [
           "openspec/specs/parent-conferences :: Teachers publish free times from their availability",
-          "openspec/changes/capability-rows-say-what-they-do/specs/parent-conferences :: A teacher enters and submits their own free times for a conference round"
+          "openspec/specs/parent-conferences :: A teacher enters and submits their own free times for a conference round"
         ]
       },
       "provider": "self",
@@ -6762,7 +6762,7 @@
         "change": "2026-07-13-parent-evening-planner",
         "requirement": [
           "openspec/specs/parent-conferences :: A guardian or self-signup submission is gated by a per-object authorization guard",
-          "openspec/changes/capability-rows-say-what-they-do/specs/parent-conferences :: A guardian chooses which teachers they want to speak to in a signup"
+          "openspec/specs/parent-conferences :: A guardian chooses which teachers they want to speak to in a signup"
         ]
       },
       "provider": "self",
@@ -7048,7 +7048,7 @@
         "change": "2026-07-16-portable-learning-record",
         "requirement": [
           "openspec/specs/portable-learning-record :: A learner-initiated export produces a signed, dual-shaped bundle",
-          "openspec/changes/capability-rows-say-what-they-do/specs/portable-learning-record :: A learner downloads the signed bundle of their record and it carries a verifiable signature"
+          "openspec/specs/portable-learning-record :: A learner downloads the signed bundle of their record and it carries a verifiable signature"
         ]
       },
       "provider": "self",
@@ -7254,7 +7254,7 @@
         "change": "2026-07-13-bpv-praktijkovereenkomst",
         "requirement": [
           "openspec/specs/bpv :: Persist BPV domain objects in OpenRegister",
-          "openspec/changes/capability-rows-say-what-they-do/specs/bpv :: A coordinator links a learner to a training company in a placement"
+          "openspec/specs/bpv :: A coordinator links a learner to a training company in a placement"
         ]
       },
       "provider": "self",
@@ -7476,7 +7476,7 @@
         "change": "2026-07-13-bpv-praktijkovereenkomst",
         "requirement": [
           "openspec/specs/bpv :: BpvVisitReport links to the learner dossier with a declared reminder",
-          "openspec/changes/capability-rows-say-what-they-do/specs/bpv :: A school coach writes up a visit or a three-way conversation for a placement"
+          "openspec/specs/bpv :: A school coach writes up a visit or a three-way conversation for a placement"
         ]
       },
       "provider": "self",
@@ -7920,9 +7920,9 @@
         "change": "2026-11-29-governance-processing-record-every-schema",
         "requirement": [
           "openspec/specs/avg-verwerkingsregister :: Every schema that holds personal data declares its processing",
-          "openspec/changes/capability-rows-say-what-they-do/specs/avg-verwerkingsregister :: A schema that is added or changed reaches the record of processing without anyone editing the record"
+          "openspec/specs/avg-verwerkingsregister :: A schema that is added or changed reaches the record of processing without anyone editing the record"
         ],
-        "plan": "openspec/changes/capability-rows-say-what-they-do"
+        "plan": "openspec/changes/archive/2026-11-30-capability-rows-say-what-they-do"
       },
       "provider": "openregister",
       "providerHow": "read: declared in lib/Settings/learniq_register.json and executed by Open Register",
@@ -8337,7 +8337,7 @@
         "readOn": "2026-10-07",
         "requirement": [
           "openspec/specs/data-exchange :: Learniq asks integriq to carry an exchange",
-          "openspec/changes/capability-rows-say-what-they-do/specs/data-exchange :: A user requests an export to a chosen target from the data exchange page"
+          "openspec/specs/data-exchange :: A user requests an export to a chosen target from the data exchange page"
         ]
       },
       "provider": "integriq",
@@ -8653,7 +8653,7 @@
         "spec": "openspec/specs/i18n-locale-parity",
         "requirement": [
           "openspec/specs/i18n-locale-parity :: Every shipped locale MUST be checked for key parity against the English source on every PR",
-          "openspec/changes/capability-rows-say-what-they-do/specs/i18n-locale-parity :: A user on the Dutch locale reads the screens and notifications in Dutch"
+          "openspec/specs/i18n-locale-parity :: A user on the Dutch locale reads the screens and notifications in Dutch"
         ]
       },
       "provider": "self",
@@ -9379,9 +9379,9 @@
         "change": "2026-10-02-governance-wcag-evidence-report",
         "requirement": [
           "openspec/specs/accessibility-evidence :: Evidence on request",
-          "openspec/changes/capability-rows-say-what-they-do/specs/accessibility-evidence :: Learniq's own conformance record shows every WCAG 2.1 A and AA criterion as passing"
+          "openspec/changes/own-conformance-record-passes-wcag-aa/specs/accessibility-evidence :: Learniq's own conformance record shows every WCAG 2.1 A and AA criterion as passing"
         ],
-        "plan": "openspec/changes/capability-rows-say-what-they-do"
+        "plan": "openspec/changes/own-conformance-record-passes-wcag-aa"
       },
       "provider": "self",
       "providerHow": "learniq's accessibility statement schemas and guard, with the nextcloud-vue components carrying most of the markup.",
@@ -9841,7 +9841,7 @@
         "spec": "openspec/specs/assessment",
         "requirement": [
           "openspec/specs/assessment :: A teacher scores open answers question by question and a finished attempt stays immutable",
-          "openspec/changes/capability-rows-say-what-they-do/specs/assessment :: A teacher scores the same open question across every learner's attempt before the next question"
+          "openspec/specs/assessment :: A teacher scores the same open question across every learner's attempt before the next question"
         ]
       },
       "provider": "self",
@@ -10088,9 +10088,9 @@
         "requirement": [
           "openspec/specs/identity-federation :: Persist SsoAttributeMapping",
           "openspec/specs/identity-federation :: Apply attribute mappings to compute LearnerProfile updates",
-          "openspec/changes/capability-rows-say-what-they-do/specs/identity-federation :: Signing in writes the mapped fields to the learner's profile"
+          "openspec/specs/identity-federation :: Signing in writes the mapped fields to the learner's profile"
         ],
-        "plan": "openspec/changes/capability-rows-say-what-they-do"
+        "plan": "openspec/changes/archive/2026-11-30-capability-rows-say-what-they-do"
       },
       "provider": "self",
       "providerHow": "read: the logic is in this repository, at the path in built.evidence",
@@ -10156,7 +10156,7 @@
         "change": "2026-09-29-adopt-connection-registry",
         "requirement": [
           "openspec/specs/integrations :: REQ-INT-CONN-003 An admin reads learniq's connections on an Integrations page",
-          "openspec/changes/capability-rows-say-what-they-do/specs/integrations :: Each connection on the Integrations page says what it is missing"
+          "openspec/specs/integrations :: Each connection on the Integrations page says what it is missing"
         ]
       },
       "provider": "self",
@@ -10435,7 +10435,7 @@
         "note": "Board differences, not specced: the board shows room and teacher per lesson and a count line under the title; lib/Service/ElectiveService.php:131-153 returns neither room nor teacher.",
         "requirement": [
           "openspec/specs/enrolment :: A learner signs up for an optional lesson inside the window",
-          "openspec/changes/capability-rows-say-what-they-do/specs/enrolment :: A learner withdraws from an optional lesson and sees when sign-up opens"
+          "openspec/specs/enrolment :: A learner withdraws from an optional lesson and sees when sign-up opens"
         ]
       },
       "provider": "self",

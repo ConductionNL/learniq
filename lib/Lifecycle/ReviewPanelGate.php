@@ -23,7 +23,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/capability-rows-say-what-they-do/specs/enrolment/spec.md#requirement-a-review-panel-decides-an-application-together
+ * @spec openspec/specs/enrolment/spec.md#requirement-a-review-panel-decides-an-application-together
  */
 
 declare(strict_types=1);
@@ -35,7 +35,7 @@ use OCA\Learniq\Service\AdmissionPanelReads;
 /**
  * Refuses an admission decision the round's review panel has not reached.
  *
- * @spec openspec/changes/capability-rows-say-what-they-do/specs/enrolment/spec.md#requirement-a-review-panel-decides-an-application-together
+ * @spec openspec/specs/enrolment/spec.md#requirement-a-review-panel-decides-an-application-together
  */
 final class ReviewPanelGate {
 
@@ -67,7 +67,7 @@ final class ReviewPanelGate {
 	 *
 	 * @return string|null
 	 *
-	 * @spec openspec/changes/capability-rows-say-what-they-do/specs/enrolment/spec.md#requirement-a-review-panel-decides-an-application-together
+	 * @spec openspec/specs/enrolment/spec.md#requirement-a-review-panel-decides-an-application-together
 	 */
 	public function refusal(array $object, string $action): ?string {
 		if (in_array($action, self::PANEL_DECISIONS, true) === false) {
