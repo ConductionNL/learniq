@@ -3,7 +3,7 @@
 /**
  * The xAPI completion follow-ups run with the listener slug contract off.
  *
- * live-learniq-1 (30 Nov 2026, NC 34): a SCORM 1.2 completion was stored but
+ * Found live by live-learniq-1 (30 Nov 2026, NC 34): a SCORM 1.2 completion was stored but
  * no XapiStatementFollowUpJob was ever queued, so the lesson completion and
  * the enrolment's progressPercent never followed. The handlers matched the
  * object through ListenerSchemaResolver::schemaSlug(), which with the
@@ -61,7 +61,7 @@ class XapiFollowUpGateOffTest extends TestCase {
 	 */
 	private function deferral(): ListenerDeferralService {
 		$this->deferred = [];
-		$deferral = $this->createMock(ListenerDeferralService::class);
+		$deferral = $this->createMock(originalClassName: ListenerDeferralService::class);
 		$deferral->method('defer')->willReturnCallback(
 			function (string $jobClass, array $entry, int $chunkSize = 0, ?string $dedupeKey = null): void {
 				$this->deferred[] = ['jobClass' => $jobClass, 'entry' => $entry, 'dedupeKey' => $dedupeKey];
@@ -82,9 +82,9 @@ class XapiFollowUpGateOffTest extends TestCase {
 	 * @return ObjectCreatedEvent
 	 */
 	private function created(array $data, string $schema, string $register = TransitionScope::LEARNIQ_REGISTER_ID): ObjectCreatedEvent {
-		$entity = OrEntityFactory::make($data, TransitionScope::schemaId(slug: $schema), $register);
-		$event = $this->createMock(ObjectCreatedEvent::class);
-		$event->method('getObject')->willReturn($entity);
+		$entity = OrEntityFactory::make(data: $data, schema: TransitionScope::schemaId(slug: $schema), register: $register);
+		$event = $this->createMock(originalClassName: ObjectCreatedEvent::class);
+		$event->method('getObject')->willReturn(value: $entity);
 
 		return $event;
 	}//end created()
@@ -115,18 +115,18 @@ class XapiFollowUpGateOffTest extends TestCase {
 	public function testACompletedStatementQueuesBothFollowUpsWithTheGateOff(): void {
 		$deferral = $this->deferral();
 		$resolver = TransitionScope::resolver();
-		$time = $this->createMock(ITimeFactory::class);
-		$time->method('getDateTime')->willReturn(new \DateTime('2026-11-30T03:00:00+00:00'));
+		$time = $this->createMock(originalClassName: ITimeFactory::class);
+		$time->method('getDateTime')->willReturn(value: new \DateTime(datetime: '2026-11-30T03:00:00+00:00'));
 		$event = $this->created(data: self::statement(), schema: 'xapi-statement');
 
-		(new XapiCompletionHandler($deferral, $resolver))->handle($event);
-		(new LessonProgressHandler($deferral, $resolver, $time))->handle($event);
+		(new XapiCompletionHandler(deferral: $deferral, schemaResolver: $resolver))->handle(event: $event);
+		(new LessonProgressHandler(deferral: $deferral, schemaResolver: $resolver, timeFactory: $time))->handle(event: $event);
 
-		self::assertCount(2, $this->deferred);
-		self::assertSame(XapiStatementFollowUpJob::class, $this->deferred[0]['jobClass']);
-		self::assertSame(XapiStatementFollowUpJob::ENROLMENT_COMPLETION, $this->deferred[0]['entry']['kind']);
-		self::assertSame(XapiStatementFollowUpJob::LESSON_PROGRESS, $this->deferred[1]['entry']['kind']);
-		self::assertSame('stmt-scorm-1', $this->deferred[1]['entry']['statement']['id']);
+		self::assertCount(expectedCount: 2, haystack: $this->deferred);
+		self::assertSame(expected: XapiStatementFollowUpJob::class, actual: $this->deferred[0]['jobClass']);
+		self::assertSame(expected: XapiStatementFollowUpJob::ENROLMENT_COMPLETION, actual: $this->deferred[0]['entry']['kind']);
+		self::assertSame(expected: XapiStatementFollowUpJob::LESSON_PROGRESS, actual: $this->deferred[1]['entry']['kind']);
+		self::assertSame(expected: 'stmt-scorm-1', actual: $this->deferred[1]['entry']['statement']['id']);
 	}//end testACompletedStatementQueuesBothFollowUpsWithTheGateOff()
 
 	/**
@@ -139,14 +139,14 @@ class XapiFollowUpGateOffTest extends TestCase {
 	public function testAnObjectOutsideLearniqsRegisterQueuesNothing(): void {
 		$deferral = $this->deferral();
 		$resolver = TransitionScope::resolver();
-		$time = $this->createMock(ITimeFactory::class);
-		$time->method('getDateTime')->willReturn(new \DateTime('2026-11-30T03:00:00+00:00'));
+		$time = $this->createMock(originalClassName: ITimeFactory::class);
+		$time->method('getDateTime')->willReturn(value: new \DateTime(datetime: '2026-11-30T03:00:00+00:00'));
 		$event = $this->created(data: self::statement(), schema: 'xapi-statement', register: TransitionScope::OTHER_REGISTER_ID);
 
-		(new XapiCompletionHandler($deferral, $resolver))->handle($event);
-		(new LessonProgressHandler($deferral, $resolver, $time))->handle($event);
+		(new XapiCompletionHandler(deferral: $deferral, schemaResolver: $resolver))->handle(event: $event);
+		(new LessonProgressHandler(deferral: $deferral, schemaResolver: $resolver, timeFactory: $time))->handle(event: $event);
 
-		self::assertSame([], $this->deferred);
+		self::assertSame(expected: [], actual: $this->deferred);
 	}//end testAnObjectOutsideLearniqsRegisterQueuesNothing()
 
 	/**
@@ -159,14 +159,14 @@ class XapiFollowUpGateOffTest extends TestCase {
 	public function testAnotherLearniqSchemaQueuesNothing(): void {
 		$deferral = $this->deferral();
 		$resolver = TransitionScope::resolver();
-		$time = $this->createMock(ITimeFactory::class);
-		$time->method('getDateTime')->willReturn(new \DateTime('2026-11-30T03:00:00+00:00'));
+		$time = $this->createMock(originalClassName: ITimeFactory::class);
+		$time->method('getDateTime')->willReturn(value: new \DateTime(datetime: '2026-11-30T03:00:00+00:00'));
 		$event = $this->created(data: self::statement(), schema: 'lesson');
 
-		(new XapiCompletionHandler($deferral, $resolver))->handle($event);
-		(new LessonProgressHandler($deferral, $resolver, $time))->handle($event);
+		(new XapiCompletionHandler(deferral: $deferral, schemaResolver: $resolver))->handle(event: $event);
+		(new LessonProgressHandler(deferral: $deferral, schemaResolver: $resolver, timeFactory: $time))->handle(event: $event);
 
-		self::assertSame([], $this->deferred);
+		self::assertSame(expected: [], actual: $this->deferred);
 	}//end testAnotherLearniqSchemaQueuesNothing()
 
 	/**
@@ -180,15 +180,22 @@ class XapiFollowUpGateOffTest extends TestCase {
 	public function testALessonCompletionQueuesTheProgressRollupWithTheGateOff(): void {
 		$deferral = $this->deferral();
 		$event = $this->created(
-			data: ['id' => 'lc-1', 'learnerId' => 'learner-1', 'lessonId' => 'lesson-1', 'courseId' => 'course-1', 'enrolmentId' => 'enr-1', 'source' => 'xapi'],
+			data: [
+				'id' => 'lc-1',
+				'learnerId' => 'learner-1',
+				'lessonId' => 'lesson-1',
+				'courseId' => 'course-1',
+				'enrolmentId' => 'enr-1',
+				'source' => 'xapi',
+			],
 			schema: 'lesson-completion'
 		);
 
-		(new EnrolmentProgressRollupHandler($deferral, TransitionScope::resolver()))->handle($event);
+		(new EnrolmentProgressRollupHandler(deferral: $deferral, schemaResolver: TransitionScope::resolver()))->handle(event: $event);
 
-		self::assertCount(1, $this->deferred);
-		self::assertSame(EnrolmentProgressRollupJob::class, $this->deferred[0]['jobClass']);
-		self::assertSame('learner-1|course-1', $this->deferred[0]['dedupeKey']);
-		self::assertSame('enr-1', $this->deferred[0]['entry']['enrolmentId']);
+		self::assertCount(expectedCount: 1, haystack: $this->deferred);
+		self::assertSame(expected: EnrolmentProgressRollupJob::class, actual: $this->deferred[0]['jobClass']);
+		self::assertSame(expected: 'learner-1|course-1', actual: $this->deferred[0]['dedupeKey']);
+		self::assertSame(expected: 'enr-1', actual: $this->deferred[0]['entry']['enrolmentId']);
 	}//end testALessonCompletionQueuesTheProgressRollupWithTheGateOff()
 }//end class
