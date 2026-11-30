@@ -17,10 +17,18 @@
       "modes": [
         "public",
         "nextcloud",
+        "email-link",
         "eherkenning"
       ],
       "minTrust": "low",
       "modeLabels": {
+        "email-link": {
+          "title": "Als deelnemer",
+          "text": "Voor uw cursusdagen en certificaten. U heeft geen wachtwoord nodig: de link werkt 15 minuten.",
+          "button": "Stuur mij een inloglink",
+          "hint": "Het e-mailadres waarmee u bent ingeschreven.",
+          "icon": "EmailOutline"
+        },
         "nextcloud": {
           "title": "Als deelnemer",
           "text": "Voor uw cursusdagen en certificaten. U logt in met het account uit uw uitnodiging.",

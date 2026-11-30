@@ -15,7 +15,7 @@
  * @param {object} assignment The Assignment (courseId, curriculumPlanComponentId).
  * @param {function(string, string): Promise<object|null>} fetchObject Reads one learniq object by schema slug and id, null when absent or not readable.
  * @return {Promise<{curriculumPlanId: string, componentId: string, gradeScaleId: string, courseId: string}|null>} What the GradeEntry needs, or null when the assignment is not linked to a plan component through its course.
- * @spec openspec/changes/hermiq-ai-tooling/specs/mcp-tool-surface/spec.md#requirement-an-agent-grade-is-a-concept-a-teacher-publishes-req-009
+ * @spec openspec/specs/mcp-tool-surface/spec.md#requirement-an-agent-grade-is-a-concept-a-teacher-publishes-req-009
  */
 export async function resolveGradePlan(assignment, fetchObject) {
 	const link = planLink(assignment)

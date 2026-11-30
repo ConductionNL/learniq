@@ -29,6 +29,7 @@ use OCA\Learniq\Kernel\Contracts\DashboardRoleServiceInterface;
 use OCA\Learniq\Kernel\Contracts\LineManagerCheckInterface;
 use OCA\Learniq\Kernel\Contracts\LoadedExampleSetsInterface;
 use OCA\Learniq\Kernel\Contracts\MenuStructureInterface;
+use OCA\Learniq\Kernel\Contracts\PageBootReadsInterface;
 use OCA\Learniq\Kernel\Contracts\SegmentServiceInterface;
 use OCA\Learniq\Kernel\Contracts\StoreAccessServiceInterface;
 use OCP\AppFramework\Controller;
@@ -38,6 +39,7 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\Http\TemplateResponse;
 use OCP\AppFramework\Services\IInitialState;
 use OCP\IRequest;
+use OCP\IUser;
 use OCP\IUserSession;
 use Psr\Container\ContainerInterface;
 use Throwable;
@@ -120,6 +122,9 @@ class PageController extends Controller {
 			// Which structure `src/main.js` builds: the simple menu (the default)
 			// or the full one (simple-structure-profile).
 			$this->initialState->provideInitialState(MenuStructureInterface::KEY, $this->resolveMenuStructure());
+			// The setup status and the walkthrough preferences the shell reads
+			// on every page: carried here, those requests are not made.
+			$this->provideBootReads(user: $user);
 		}
 
 		return new TemplateResponse(AppIdentity::APP_ID, 'index');
@@ -146,6 +151,33 @@ class PageController extends Controller {
 			return ['segment' => SegmentServiceInterface::DEFAULT_SEGMENT, 'chosenSegment' => null];
 		}
 	}//end resolveWorkspace()
+
+	/**
+	 * Carry the shell's boot reads as initial state: `setup_status` (an
+	 * administrator only) and `walkthrough_preferences`.
+	 *
+	 * Resolved lazily and skipped on failure, like the other values this page
+	 * provides: what the page does not carry, the shell asks its endpoint for.
+	 *
+	 * @param IUser $user The signed-in user.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/first-time-setup/spec.md#requirement-setup-status-reports-every-manifest-step
+	 */
+	private function provideBootReads(IUser $user): void {
+		try {
+			$boot = $this->container->get(PageBootReadsInterface::class);
+			$this->initialState->provideInitialState('walkthrough_preferences', $boot->walkthroughPreferences(user: $user));
+			$status = $boot->setupStatus(user: $user);
+		} catch (Throwable $e) {
+			return;
+		}
+
+		if ($status !== null) {
+			$this->initialState->provideInitialState('setup_status', $status);
+		}
+	}//end provideBootReads()
 
 	/**
 	 * Which structure the app shows: `simple` (the default) or `full`.

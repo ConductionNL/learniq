@@ -22,7 +22,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/hermiq-ai-tooling/specs/mcp-tool-surface/spec.md#requirement-an-agent-grade-is-a-concept-a-teacher-publishes-req-009
+ * @spec openspec/specs/mcp-tool-surface/spec.md#requirement-an-agent-grade-is-a-concept-a-teacher-publishes-req-009
  */
 
 declare(strict_types=1);
@@ -62,7 +62,7 @@ class AssignmentGradePlan {
 	 *
 	 * @return array{id: string, gradeScaleId: string}|null The plan id and its grade scale id ('' for the default scale).
 	 *
-	 * @spec openspec/changes/hermiq-ai-tooling/specs/mcp-tool-surface/spec.md#requirement-an-agent-grade-is-a-concept-a-teacher-publishes-req-009
+	 * @spec openspec/specs/mcp-tool-surface/spec.md#requirement-an-agent-grade-is-a-concept-a-teacher-publishes-req-009
 	 */
 	public function planOf(array $assignment): ?array {
 		$course = $this->read(schema: 'course', id: (string)($assignment['courseId'] ?? ''));

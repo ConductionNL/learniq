@@ -48,7 +48,6 @@ Each write tool MUST call `ActionAuthService::requireAction()` with its own acti
 - WHEN any write tool is invoked
 - THEN the tool answers with a refusal
 - AND no object is read or written
-<!-- @e2e exclude Backend authorization, no UI; pinned by tests/Unit/Service/LearniqAgentToolsTest.php. -->
 
 ### Requirement: An agent grade is a concept a teacher publishes (REQ-009)
 `learniq.gradeSubmission` MUST write the grade as a `GradeEntry` in lifecycle `concept`, with `sourceKind: assignment-submission`, exactly as the marking screen does; it MUST NOT publish, revise or invalidate a grade. Only a teacher publishing the concept in the gradebook (the `publish` transition, guarded by `ReportPeriodLockGuard`) makes the grade visible or counts it. Human approval of the tool call itself is hermiq's confirm gate (hermiq agent-guardrails: a confirm-classified tool call waits for an approved, unconsumed Approval); learniq does not stage proposals or verify approval tokens of its own. `enrolLearner` writes a `pending` enrolment and `recordAttendance` writes or corrects one record; both are reversible and not certifying.
@@ -58,7 +57,6 @@ Each write tool MUST call `ActionAuthService::requireAction()` with its own acti
 - WHEN the tool completes
 - THEN a `GradeEntry` in lifecycle `concept` exists for the learner
 - AND the learner does not see it until a teacher publishes it
-<!-- @e2e exclude Backend write shape, no UI in learniq for agent calls; pinned by tests/Unit/Service/LearniqAgentToolsTest.php. -->
 
 ### Requirement: Every agent write says it was made by a tool (REQ-010)
 Every write through a curated tool MUST carry, on the record itself, the calling user (`markedBy`, `grader`) and a note naming the tool (`learniq.<tool>`) in the record's reason or comment field. OpenRegister's attribute tool provider records one immutable audit entry per invocation with the tool id and the calling user (REQ-ATTR-004), and hermiq's run log names the agent; learniq does not see the agent identity and does not invent one.
@@ -77,7 +75,6 @@ Every write through a curated tool MUST carry, on the record itself, the calling
 - WHEN an agent runs `learniq.listExpiringCredentials(before)` and then `learniq.enrolLearner` per row into the renewal course
 - THEN each row carries exactly the seven fields and nothing more
 - AND no wallet, signature or payload field crossed the MCP boundary
-<!-- @e2e exclude Agent-to-app call, no UI; pinned by tests/Unit/Service/LearniqAgentToolsTest.php. -->
 
 #### Scenario: No derived credential tool exists beside the curated read
 - GIVEN the learniq register
