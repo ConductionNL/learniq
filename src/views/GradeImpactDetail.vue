@@ -626,12 +626,12 @@ export default {
 
 .grade-impact__lifecycle-badge--concept {
 	background: var(--color-warning);
-	color: var(--color-main-background);
+	color: var(--color-warning-text);
 }
 
 .grade-impact__lifecycle-badge--published {
 	background: var(--color-success);
-	color: var(--color-main-background);
+	color: var(--color-success-text);
 }
 
 .grade-impact__lifecycle-badge--revised {
@@ -641,7 +641,7 @@ export default {
 
 .grade-impact__lifecycle-badge--scheduled {
 	background: var(--color-warning);
-	color: var(--color-main-background);
+	color: var(--color-warning-text);
 }
 
 .grade-impact__dl {
