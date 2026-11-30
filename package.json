@@ -54,7 +54,7 @@
     "@nextcloud/vue": "^9.13.0",
     "@vueuse/core": "^14.0.0",
     "babel-loader": "^10.1.1",
-    "dexie": "^4.4.6",
+    "dexie": "^4.4.7",
     "dompurify": "^3.4.16",
     "gridstack": "^14.1.1",
     "marked": "^18.0.14",
