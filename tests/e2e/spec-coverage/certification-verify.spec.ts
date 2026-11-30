@@ -96,6 +96,9 @@ test.describe('the certificate verification page, signed out', () => {
 			level: 'corporate',
 			language: 'nl',
 			lifecycle: 'published',
+			// The issuance gate certifies only a course that names its
+			// certificate template (as credential-issuance.spec.ts does).
+			certificateTemplate: '/Templates/r5-certificate.pdf',
 		})
 		const enrolmentId = await fx.object('enrolment', {
 			learnerId: learner.id,
@@ -108,7 +111,16 @@ test.describe('the certificate verification page, signed out', () => {
 		try {
 			await page.goto(`${APP}/enrolments/${enrolmentId}`, { waitUntil: 'domcontentloaded' })
 			await expect(page.locator('[data-testid="cn-detail-page"]')).toBeVisible({ timeout: 60_000 })
-			await page.getByRole('button', { name: 'Complete', exact: true }).click({ timeout: 60_000 })
+			// The transitions sit in the page header's menu: "More" on the board
+			// look, "Actions" otherwise (as credential-issuance.spec.ts opens it).
+			await page
+				.getByRole('main')
+				.getByRole('button', { name: /^(More|Actions)$/ })
+				.first()
+				.click({ timeout: 60_000 })
+			await page
+				.getByRole('menuitem', { name: 'Complete', exact: true })
+				.click({ timeout: 30_000 })
 			const confirm = page.getByRole('dialog').getByRole('button', { name: /^(Complete|Confirm)$/ })
 			if (await confirm.isVisible({ timeout: 5_000 }).catch(() => false)) {
 				await confirm.click()
