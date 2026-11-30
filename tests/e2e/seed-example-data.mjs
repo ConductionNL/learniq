@@ -1379,7 +1379,7 @@ async function seedReleaseLessons(ctx) {
 			tenant_id: TENANT,
 		},
 	)
-	await seed(
+	const cmi5Lesson = await seed(
 		'lesson',
 		{ field: 'name', value: 'Demo lesson 7 (cmi5)' },
 		{
@@ -1391,21 +1391,13 @@ async function seedReleaseLessons(ctx) {
 			tenant_id: TENANT,
 		},
 	)
-	// ⚠️ NO `lessonId`, AND THIS GATE THEREFORE DOES NOT GATE.
-	//
-	// Sending one made OpenRegister refuse the whole create with
-	// `403 Unresolved reference: schema:///Lesson#` — it does not resolve a
-	// $ref inside an ARRAY ITEM, even a self-referential one, even when the
-	// target exists (ConductionNL/openregister#2179).
-	//
-	// Dropping it makes the write succeed, because
-	// `releaseConditions.items.required` is `["kind"]` alone. But
-	// LessonReleaseEvaluator::evaluateLessonCompletedCondition() returns
-	// `blocked => false` immediately when `lessonId` is empty, so this Lesson
-	// is never actually locked. The row exists to keep the discovery predicate
-	// honest — it is NOT a working release gate, and the scenario that needs a
-	// real one is `test.fixme` in adaptive-release.spec.ts rather than passing
-	// against this stand-in.
+	// Gated on Demo lesson 7 (cmi5): only a verified xAPI completion satisfies
+	// a lesson-completed condition, and nothing in the suite completes the cmi5
+	// lesson as admin, so this Lesson stays locked for the admin session.
+	// `lessonId` used to be left out because OpenRegister refused the
+	// array-item `$ref` (openregister#2179), which left a gate that never
+	// gated (LessonReleaseEvaluator treats an empty lessonId as not blocking).
+	// OpenRegister main resolves it now (measured 30 Nov 2026).
 	await seed(
 		'lesson',
 		{ field: 'name', value: 'Demo lesson 8 (gated on a prerequisite)' },
@@ -1416,7 +1408,9 @@ async function seedReleaseLessons(ctx) {
 			contentType: 'text',
 			lifecycle: 'published',
 			tenant_id: TENANT,
-			releaseConditions: [{ kind: 'lesson-completed' }],
+			releaseConditions: [
+				{ kind: 'lesson-completed', ...(id(cmi5Lesson) ? { lessonId: id(cmi5Lesson) } : {}) },
+			],
 		},
 	)
 	await seed(
