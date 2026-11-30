@@ -58,12 +58,12 @@ final class CompletedXapiStatement {
 			return null;
 		}
 
-		// guardSchemaSlug(), not schemaSlug(): the follow-up of a completed
+		// The guard slug, not schemaSlug(): the follow-up of a completed
 		// statement is this change's own reviewed behaviour, not one of the
 		// dormant side effects the listener slug contract holds back. Through
 		// schemaSlug() the gate (off by default) compared the schema id with
 		// the slug, so no SCORM or cmi5 completion ever reached its enrolment.
-		// guardSchemaSlug() answers '' outside Learniq's own register.
+		// That one answers '' outside Learniq's own register.
 		$entity = $event->getObject();
 		if ($schemaResolver->guardSchemaSlug(entity: $entity) !== self::XAPI_SCHEMA) {
 			return null;
