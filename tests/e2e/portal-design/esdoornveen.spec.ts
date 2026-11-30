@@ -542,7 +542,7 @@ test.describe.serial('esdoornveen: hours per day (Milan and Petra)', () => {
 			.toBe(true)
 	})
 
-	// @e2e openspec/changes/trainer-reads-whose-week-it-is/specs/bpv/spec.md#requirement-the-trainer-reads-whose-week-it-is
+	// @e2e openspec/specs/bpv/spec.md#requirement-the-trainer-reads-whose-week-it-is
 	test('Petra\'s overview names the student and the days of the waiting week', async () => {
 		// The readable copies on the week, stamped on its write.
 		const row = await storedWeek()

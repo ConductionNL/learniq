@@ -113,6 +113,15 @@ class PortalLabelTranslator {
 	private const COUNTED_KEYS = ['unit', 'label'];
 
 	/**
+	 * Keys whose value is a rule the site reads, never words: the values of
+	 * a range question's open end (portaliq REQ-SDR-001) are answers to
+	 * compare, so a translation would break the rule.
+	 *
+	 * @var array<int, string>
+	 */
+	private const RULE_KEYS = ['openEndWhen'];
+
+	/**
 	 * The keys whose children are read in a context named after the key.
 	 */
 	private const NESTED_CONTEXTS = ['sources', 'values', 'phrases', 'confirmation', 'steps'];
@@ -190,9 +199,15 @@ class PortalLabelTranslator {
 	 * @param ManifestEntry $entry   The key and its value.
 	 * @param string        $context Where the key sits.
 	 *
-	 * @return mixed The value, translated where a reader sees it.
+	 * @return mixed The value, translated where a reader sees it; a rule as it is.
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-guardian-says-when-in-one-question
 	 */
 	private function translateEntry(ManifestEntry $entry, string $context): mixed {
+		if (in_array($entry->key, self::RULE_KEYS, true) === true) {
+			return $entry->value;
+		}
+
 		if (is_array($entry->value) === true) {
 			return $this->translateNested(entry: $entry, context: $context);
 		}

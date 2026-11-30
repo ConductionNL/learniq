@@ -6,6 +6,7 @@ OC.L10N.register(
         "Assess a practical exam": "Een praktijkexamen beoordelen",
         "Sign a practical exam assessment": "Een praktijkexamen ondertekenen",
         "Sign the assessment": "Beoordeling ondertekenen",
+        "When?": "Wanneer?",
         "Your signature has been stored": "Uw handtekening is opgeslagen",
         "The result reaches the exam board once both assessors have signed.": "De uitslag gaat naar de examencommissie zodra beide beoordelaars hebben ondertekend.",
         "The exam": "Het examen",

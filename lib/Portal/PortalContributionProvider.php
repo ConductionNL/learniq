@@ -182,6 +182,17 @@ class PortalContributionProvider {
 		'help' => 'Ill and not better yet? Leave it empty and report better later.',
 	];
 
+	// The guardian's one "Wanneer?" question fills `dateFrom` and `dateTo`
+	// (trainer-reads-whose-week-it-is T3, portaliq REQ-SDR-001).
+	private const PARENT_EXCUSE_REQUEST_WHEN = [
+		'label' => 'When?',
+		'required' => true,
+		'widget' => 'dateChoices',
+		'dateChoices' => 2,
+		'rangeEnd' => 'dateTo',
+		'openEndWhen' => ['field' => 'reasonKind', 'values' => ['illness']],
+	];
+
 	private const PARENT_EXCUSE_REQUEST_CONFIRMATION = [
 		'title' => 'Your report has been sent',
 		'body' => 'The teacher sees it in the class right away. In the list of absence reports you see when the teacher has decided.',
@@ -862,6 +873,7 @@ class PortalContributionProvider {
 	 * @return array<int, array<string, mixed>> Parent create-actions.
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-parent-audience-can-report-a-childs-absence-validated-against-the-callers-own-children-req-pcon-007
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-guardian-says-when-in-one-question
 	 */
 	private function parentActions(array $childJoin): array {
 		return [
@@ -884,9 +896,11 @@ class PortalContributionProvider {
 				'fieldConfigs' => [
 					// One card per child (wilgenboom/MobielDetail "Wie is er afwezig?").
 					'learnerRef' => ['label' => 'Child', 'required' => true, 'widget' => 'choices'],
-					// Today and the next day as cards, then "Een andere dag" (portaliq
-					// site-multi-step-forms REQ-SMF-005, LearniqAbsence.dc.html).
-					'dateFrom' => ['label' => 'First day absent', 'required' => true, 'widget' => 'dateChoices', 'dateChoices' => 2],
+					// One "Wanneer?" (wilgenboom/MobielDetail): today and the next day as
+					// cards, "Een andere dag" and "Meerdere dagen" (portaliq REQ-SMF-005,
+					// REQ-SDR-001). A one-day answer sends its day as `dateTo` too, an
+					// illness leaves `dateTo` open until the child is better.
+					'dateFrom' => self::PARENT_EXCUSE_REQUEST_WHEN,
 					'dateTo' => self::PARENT_EXCUSE_REQUEST_DATE_TO,
 					'reason' => ['label' => 'Reason', 'required' => true],
 					// Two cards and "Een andere reden" for the other four kinds, as the

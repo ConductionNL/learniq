@@ -22,6 +22,6 @@ What #1884 also carried is already on development or is decided against:
 - **The trainer's overview and list:** the "Hours to approve" task is titled with the student's name and the week's days, and the list reads Student, Week, Hours.
 - **Pupil wording:** six pupil-only Dutch strings now read "je". `PupilWordingTest` fails on any "u" or "uw" in the pupil's manifest.
 
-## Not in this change
+## Also in this change
 
-- **One "Wanneer?" question that fills `dateFrom` and `dateTo`** on the guardian's absence form (board wilgenboom/MobielDetail). OpenRegister validates `required` before any listener runs, so the end day cannot be stamped for a one-day absence. The form needs a date-range answer from portaliq. Task T3 is left open for it.
+- **One "Wanneer?" question that fills `dateFrom` and `dateTo`** on the guardian's absence form (board wilgenboom/MobielDetail). OpenRegister validates `required` before any listener runs, so the end day cannot be stamped for a one-day absence; the form sends it. portaliq#3075 adds the date-range answer (REQ-SDR-001) and the guardian's `dateFrom` names `dateTo` as its `rangeEnd`, with an illness left open (task T3).
