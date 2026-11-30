@@ -137,6 +137,10 @@ class CredentialVerifyController extends Controller {
 	 * @spec openspec/specs/certification/spec.md#requirement-anyone-checks-a-certificate-from-its-link-without-logging-in
 	 * @spec openspec/specs/certification/spec.md#requirement-rotating-the-signing-key-keeps-earlier-certificates-checkable
 	 * @spec openspec/specs/certification/spec.md#requirement-the-verification-link-opens-a-page-that-says-in-words-what-was-checked
+	 *
+	 * @no-admin-idor-exempt public verification by design (decision 29 Nov 2026): readCredential() reads the one
+	 *  credential by its unguessable uuid without RBAC; the answer is only the verdict (plus title and holder for
+	 *  a valid or expired certificate), and the route keeps AnonRateLimit and the BruteForceProtection guess throttle.
 	 */
 	#[NoCSRFRequired]
 	#[PublicPage]
@@ -372,6 +376,10 @@ class CredentialVerifyController extends Controller {
 	 * @return JSONResponse {valid, issuedAt, expiresAt, issuerName} or {valid: false, error}.
 	 *
 	 * @spec openspec/specs/certification/spec.md#requirement-the-europass-form-is-checkable-on-the-verification-route
+	 *
+	 * @no-admin-idor-exempt public verification by design (decision 29 Nov 2026): readCredential() reads the one
+	 *  credential by its unguessable uuid without RBAC; the answer is only the verdict (plus title and holder for
+	 *  a valid or expired certificate), and the route keeps AnonRateLimit and the BruteForceProtection guess throttle.
 	 */
 	#[NoCSRFRequired]
 	#[PublicPage]
