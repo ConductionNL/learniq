@@ -57,6 +57,11 @@ async function openQueueFromMenu(page: Page): Promise<void> {
 }
 
 test.describe('proctoring flag review queue', () => {
+	// Serial: the queue test needs the third pending flag the first test appends;
+	// with only the two seeded flags, deciding both empties the queue and the
+	// session card (with its 'Annulled by' line) leaves the page.
+	test.describe.configure({ mode: 'serial' })
+
 	const fx = new LiveFixtures()
 	let learner: TempUser
 	let teacher: TempUser

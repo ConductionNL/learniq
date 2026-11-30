@@ -70,6 +70,10 @@ async function runAction(page: Page, id: string, label: string): Promise<void> {
 }
 
 test.describe('a correction to a grade in a locked period needs a second person', () => {
+	// Serial: the republish test patches the grade after the first test revised
+	// it; on a fresh, still published fixture the locked-period guard answers 422.
+	test.describe.configure({ mode: 'serial' })
+
 	const fx = new LiveFixtures()
 	let teacher: TempUser
 	let lead: TempUser
