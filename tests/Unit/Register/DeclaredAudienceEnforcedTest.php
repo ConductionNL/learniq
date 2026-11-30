@@ -414,8 +414,9 @@ class DeclaredAudienceEnforcedTest extends TestCase {
 		// Enrolment adds one write after the staff grants: the learner's
 		// manager approves or declines a pending self sign-up of their own
 		// report (enrolment-catalogue-self-signup), pinned in
-		// CatalogueSignUpRegisterTest.
-		$learnerWrites = ['Portfolio', 'PortfolioEntry', 'LearningRecordExport', 'LearningRecordShare', 'Enrolment'];
+		// CatalogueSignUpRegisterTest. LessonCompletion adds the learner's own
+		// completion (decision 30 Nov 2026), pinned in LessonCompletionAccessTest.
+		$learnerWrites = ['Portfolio', 'PortfolioEntry', 'LearningRecordExport', 'LearningRecordShare', 'Enrolment', 'LessonCompletion'];
 		$names = [
 			'LessonCompletion', 'Enrolment', 'RolloverPlan', 'TimetableConflict', 'ExamAccommodation',
 			'ItemStatistics', 'AssessmentReliability', 'ItemRevisionFlag', 'GradeEntry', 'FinalGrade',
