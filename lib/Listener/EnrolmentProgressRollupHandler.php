@@ -48,7 +48,6 @@ use OCP\EventDispatcher\IEventListener;
  */
 class EnrolmentProgressRollupHandler implements IEventListener {
 
-	private const LEARNIQ_REGISTER = 'learniq';
 	private const LESSON_COMPLETION_SCHEMA = 'lesson-completion';
 
 	/**
@@ -84,9 +83,11 @@ class EnrolmentProgressRollupHandler implements IEventListener {
 
 		$objectEntity = $event->getObject();
 
-		if ($this->schemaResolver->registerSlug(entity: $objectEntity) !== self::LEARNIQ_REGISTER
-			|| $this->schemaResolver->schemaSlug(entity: $objectEntity) !== self::LESSON_COMPLETION_SCHEMA
-		) {
+		// guardSchemaSlug(): a recompute from scratch, safe to run on every
+		// instance, so it is not held behind the listener slug contract (off by
+		// default, under which schemaSlug() compared the schema id with the
+		// slug and progressPercent never moved). '' outside Learniq's register.
+		if ($this->schemaResolver->guardSchemaSlug(entity: $objectEntity) !== self::LESSON_COMPLETION_SCHEMA) {
 			return;
 		}
 

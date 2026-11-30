@@ -104,8 +104,7 @@ class LessonProgressHandlerTest extends TestCase {
 	 * @return void
 	 */
 	private function stubResolver(string $schemaSlug): void {
-		$this->schemaResolver->method('registerSlug')->willReturn('learniq');
-		$this->schemaResolver->method('schemaSlug')->willReturn($schemaSlug);
+		$this->schemaResolver->method('guardSchemaSlug')->willReturn($schemaSlug);
 
 	}//end stubResolver()
 
