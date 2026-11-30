@@ -278,9 +278,15 @@ test.describe('declarative frontends with named custom views', () => {
 	test('timetabling: TimetableConflictQueue is the only custom page', async ({
 		loggedInPage: page,
 	}) => {
+		// /timetables is the Timetables lookup page personal-timetable requires
+		// ("a Timetables page where a user picks a group, teacher or room");
+		// it is that capability's view, not a timetabling one.
 		assertDeclarativeExcept(
 			['/timetable', '/rooms', '/exam-accommodations'],
-			[['/timetable-conflict-queue', 'TimetableConflictQueue']],
+			[
+				['/timetable-conflict-queue', 'TimetableConflictQueue'],
+				['/timetables', 'TimetableLookup'],
+			],
 		)
 		const base = await resolveAppBase(page)
 
@@ -367,7 +373,9 @@ test.describe('declarative frontends with named custom views', () => {
 	}) => {
 		assertDeclarativeExcept(
 			['/bpv'],
-			[['/bpv/praktijkovereenkomsten/:pokId/sign', 'CnSignatureCapture']],
+			// SignatureView is the signing page: it frames the shared
+			// CnSignatureCapture in a board card (its only custom content).
+			[['/bpv/praktijkovereenkomsten/:pokId/sign', 'SignatureView']],
 		)
 		const base = await resolveAppBase(page)
 
