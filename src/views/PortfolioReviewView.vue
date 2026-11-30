@@ -515,7 +515,7 @@ export default {
 }
 
 .portfolio-review-view__grade-error {
-	color: var(--color-error);
+	color: var(--color-error-text);
 	font-size: 0.9em;
 	margin-top: var(--default-grid-baseline, 8px);
 	text-align: right;

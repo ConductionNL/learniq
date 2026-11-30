@@ -688,12 +688,12 @@ export default {
 }
 
 .grade-impact__pass {
-	color: var(--color-success);
+	color: var(--color-success-text);
 	font-weight: 500;
 }
 
 .grade-impact__fail {
-	color: var(--color-error);
+	color: var(--color-error-text);
 	font-weight: 500;
 }
 

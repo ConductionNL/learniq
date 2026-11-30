@@ -923,12 +923,12 @@ export default {
 }
 
 .course-builder__inline-error {
-	color: var(--color-error);
+	color: var(--color-error-text);
 	margin-top: 8px;
 }
 
 .course-builder__inline-success {
-	color: var(--color-success);
+	color: var(--color-success-text);
 	margin-top: 8px;
 }
 </style>
