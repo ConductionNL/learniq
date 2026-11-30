@@ -530,11 +530,11 @@ export default {
 
 .skills-gap-dashboard__item-status {
 	margin-left: auto;
-	color: var(--color-warning);
+	color: var(--color-warning-text);
 	font-weight: 500;
 }
 
 .skills-gap-dashboard__item--attained .skills-gap-dashboard__item-status {
-	color: var(--color-success);
+	color: var(--color-success-text);
 }
 </style>

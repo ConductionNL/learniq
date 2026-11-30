@@ -1116,12 +1116,12 @@ export default {
 }
 
 .lesson-composer__inline-error {
-	color: var(--color-error);
+	color: var(--color-error-text);
 	margin-bottom: 8px;
 }
 
 .lesson-composer__inline-success {
-	color: var(--color-success);
+	color: var(--color-success-text);
 	margin-bottom: 8px;
 }
 

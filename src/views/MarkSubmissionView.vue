@@ -1134,7 +1134,7 @@ export default {
 
 
 .mark-submission-view__effective-grade {
-	color: var(--color-warning);
+	color: var(--color-warning-text);
 	font-size: 0.9em;
 }
 
@@ -1195,7 +1195,7 @@ export default {
 }
 
 .mark-submission-view__save-error {
-	color: var(--color-error);
+	color: var(--color-error-text);
 	font-size: 0.9em;
 	margin-top: var(--default-grid-baseline, 8px);
 	text-align: right;

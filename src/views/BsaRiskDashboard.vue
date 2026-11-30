@@ -292,7 +292,7 @@ export default {
 }
 
 .bsa-risk-dashboard__progress {
-	color: var(--color-warning);
+	color: var(--color-warning-text);
 	font-weight: 500;
 }
 
