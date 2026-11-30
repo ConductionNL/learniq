@@ -89,22 +89,65 @@ async function audiencePage(browser: Browser, page: Page): Promise<Page> {
 }
 
 /**
- * Fill a parameterised route with the first object of its schema the
- * signed-in audience can read.
+ * The schema behind a route parameter of a custom page, whose config names
+ * no schema: the parameter name says which object it is.
+ */
+const PARAM_SCHEMAS: Record<string, string> = {
+	courseId: 'course',
+	lessonId: 'lesson',
+	assignmentId: 'assignment',
+	assessmentId: 'exam',
+	itemId: 'item',
+	itemBankId: 'item-bank',
+	cohortId: 'cohort',
+	planId: 'learning-plan',
+	applicationId: 'admission',
+	pokId: 'praktijkovereenkomst',
+	campaignId: 'evaluation-campaign',
+}
+
+/**
+ * Per-page overrides, for a parameter the name alone does not settle (`:id`,
+ * and the gradebook's `:planId`, which is a curriculum plan). The register
+ * defaults to learniq.
+ */
+const PAGE_PARAM_SCHEMAS: Record<string, Record<string, { register?: string, schema: string }>> = {
+	FlowDetail: { id: { register: 'flows', schema: 'flow' } },
+	DisplayScreenAddress: { id: { schema: 'display-screen' } },
+	ElectiveRoster: { id: { schema: 'elective-offer' } },
+	MarkSubmissionView: { id: { schema: 'submission' } },
+	PeerReviewMarkingView: { id: { schema: 'peer-review' } },
+	SelfAssessmentView: { id: { schema: 'submission' } },
+	ItemAuthorView: { id: { schema: 'item' } },
+	GradeImpactDetail: { id: { schema: 'grade-entry' } },
+	RapportvergaderingReviewView: { id: { schema: 'report-period' } },
+	HourPlanEditor: { id: { schema: 'hour-plan' } },
+	LearningRecordShareVerifyView: { id: { schema: 'learning-record-share' } },
+	PortfolioBuilder: { id: { schema: 'portfolio' } },
+	PortfolioReviewView: { id: { schema: 'portfolio' } },
+	GradebookView: { planId: { schema: 'curriculum-plan' } },
+}
+
+/**
+ * The id of an object, whatever envelope OpenRegister returned it in.
+ *
+ * @param o The object.
+ * @return The id, or null.
+ */
+function idOf(o: any): string | null {
+	const id = o?.id ?? o?.['@self']?.id ?? o?.uuid
+	return id ? String(id) : null
+}
+
+/**
+ * The first object of a schema the signed-in audience can read.
  *
  * @param page The signed-in page.
- * @param p The manifest page.
- * @return The concrete route, or null when no readable object exists.
+ * @param register The register slug.
+ * @param schema The schema slug.
+ * @return The object, or null when none is readable.
  */
-async function concreteRoute(page: Page, p: ManifestPage): Promise<string | null> {
-	if (!p.route.includes(':')) {
-		return p.route
-	}
-	const schema = schemaOf(p)
-	if (!schema) {
-		return null
-	}
-	const register = p.config?.register ?? 'learniq'
+async function firstObject(page: Page, register: string, schema: string): Promise<any | null> {
 	const res = await page.request.get(
 		`/index.php/apps/openregister/api/objects/${register}/${schema}?_limit=1`,
 		{ failOnStatusCode: false },
@@ -113,12 +156,60 @@ async function concreteRoute(page: Page, p: ManifestPage): Promise<string | null
 		return null
 	}
 	const body = await res.json().catch(() => ({}))
-	const first = (body.results ?? body.objects ?? [])[0]
-	const id = first?.id ?? first?.['@self']?.id ?? first?.uuid
-	if (!id) {
-		return null
+	return (body.results ?? body.objects ?? [])[0] ?? null
+}
+
+/**
+ * Fill a parameterised route with the first object of its schema the
+ * signed-in audience can read.
+ *
+ * A page whose config names a schema fills every parameter with that
+ * object's id. A custom page names none: each parameter is read from
+ * PAGE_PARAM_SCHEMAS or PARAM_SCHEMAS, the last parameter's object is read
+ * first and the parameters before it come from that object's own foreign
+ * keys (a lesson's courseId), so a nested route opens on objects that belong
+ * together. A parent the child does not name is the first object of its own
+ * schema.
+ *
+ * @param page The signed-in page.
+ * @param p The manifest page.
+ * @return The concrete route, or null when no readable object exists.
+ *
+ * @spec openspec/changes/own-conformance-record-passes-wcag-aa/tasks.md#1-audit
+ */
+async function concreteRoute(page: Page, p: ManifestPage): Promise<string | null> {
+	if (!p.route.includes(':')) {
+		return p.route
 	}
-	return p.route.replace(/:[A-Za-z]+/g, String(id))
+	const register = p.config?.register ?? 'learniq'
+	const schema = schemaOf(p)
+	if (schema) {
+		const id = idOf(await firstObject(page, register, schema))
+		return id === null ? null : p.route.replace(/:[A-Za-z]+/g, id)
+	}
+	const params = [...p.route.matchAll(/:([A-Za-z]+)/g)].map((m) => m[1])
+	const values: Record<string, string> = {}
+	let child: any = null
+	for (const param of [...params].reverse()) {
+		const target = PAGE_PARAM_SCHEMAS[p.id]?.[param]
+			?? (PARAM_SCHEMAS[param] ? { schema: PARAM_SCHEMAS[param] } : null)
+		const fromChild = child?.[param]
+		if (typeof fromChild === 'string' && fromChild !== '') {
+			values[param] = fromChild
+			continue
+		}
+		if (!target) {
+			return null
+		}
+		const object = await firstObject(page, target.register ?? 'learniq', target.schema)
+		const id = idOf(object)
+		if (id === null) {
+			return null
+		}
+		values[param] = id
+		child = child ?? object
+	}
+	return p.route.replace(/:([A-Za-z]+)/g, (_m, name: string) => values[name])
 }
 
 test.describe(`learniq WCAG 2.1 A/AA audit as ${AUDIENCE} (${pages.length} pages)`, () => {
