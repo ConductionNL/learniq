@@ -42,8 +42,6 @@ namespace OCA\Learniq\Service;
 
 use OCA\Learniq\Kernel\AppIdentity;
 use OCA\Learniq\Kernel\Contracts\SeedProfileServiceInterface;
-use OCP\ICache;
-use OCP\ICacheFactory;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -67,21 +65,11 @@ class SeedProfileService implements SeedProfileServiceInterface {
 	private const PROFILE_DIR = '/lib/Settings/profiles';
 
 	/**
-	 * Seconds a descriptor's card stays in the local cache.
+	 * Each descriptor's wizard card, so listing the sets does not decode them.
 	 *
-	 * The key carries the file's size and modification time, so a changed
-	 * descriptor is read again at once; the TTL only bounds stale entries.
-	 *
-	 * @var int
+	 * @var SeedProfileCardCache
 	 */
-	private const META_TTL = 86400;
-
-	/**
-	 * The local cache for descriptor cards, or null when none is wired.
-	 *
-	 * @var ICache|null
-	 */
-	private readonly ?ICache $metaCache;
+	private readonly SeedProfileCardCache $cards;
 
 	/**
 	 * Constructor.
@@ -90,7 +78,6 @@ class SeedProfileService implements SeedProfileServiceInterface {
 	 * @param ExampleSetPreparation $preparation The shared code filter, dates, organisation stamp and portal provisioner.
 	 * @param ContainerInterface    $container   Resolves OpenRegister's importer.
 	 * @param LoggerInterface       $logger      Records what was imported or skipped.
-	 * @param ICacheFactory|null    $cacheFactory Holds each descriptor's card, so listing the sets does not decode them.
 	 *
 	 * @return void
 	 *
@@ -101,9 +88,8 @@ class SeedProfileService implements SeedProfileServiceInterface {
 		private readonly ExampleSetPreparation $preparation,
 		private readonly ContainerInterface $container,
 		private readonly LoggerInterface $logger,
-		?ICacheFactory $cacheFactory=null,
 	) {
-		$this->metaCache = $cacheFactory?->createLocal(AppIdentity::APP_ID . '-seed-profile-cards');
+		$this->cards = new SeedProfileCardCache(container: $this->container);
 	}//end __construct()
 
 	/**
@@ -502,80 +488,34 @@ class SeedProfileService implements SeedProfileServiceInterface {
 	 * A malformed or non-profile file is SKIPPED rather than fatal: one bad
 	 * file must not make every other example set unreachable.
 	 *
-	 * @param string $path The descriptor path.
-	 *
-	 * Answered from the local cache when this exact file (path, size, mtime)
+	 * Answered from the card cache while this exact file (path, size, mtime)
 	 * was read before, so listing the sets costs a stat per file.
+	 *
+	 * @param string $path The descriptor path.
 	 *
 	 * @return array{id: string, segment: string, label: string, description: string, order: int, objectCount: int, icon: string}|null The block.
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-the-wizard-lists-the-shipped-sets-next-to-the-generated-one
 	 */
 	private function readProfileMeta(string $path): ?array {
-		$key    = $this->metaCacheKey(path: $path);
-		$cached = ($key !== null) ? $this->metaCache?->get($key) : null;
-		if (is_array($cached) === true && array_key_exists('meta', $cached) === true) {
-			return $cached['meta'];
-		}
+		return $this->cards->remember(
+			path: $path,
+			read: function () use ($path): ?array {
+				$data = $this->decode(path: $path);
+				if ($data === null) {
+					$this->logger->warning('[SeedProfileService] unreadable or malformed example set: ' . basename($path));
+					return null;
+				}
 
-		$meta = $this->decodeProfileMeta(path: $path);
-		if ($key !== null) {
-			$this->metaCache?->set($key, ['meta' => $meta], self::META_TTL);
-		}
+				$meta = (new SeedProfileCards())->metaOf(data: $data);
+				if ($meta === null) {
+					$this->logger->warning('[SeedProfileService] example set declares no profile block: ' . basename($path));
+				}
 
-		return $meta;
+				return $meta;
+			}
+		);
 	}//end readProfileMeta()
-
-	/**
-	 * The cache key of one descriptor's card: its path, size and modification time.
-	 *
-	 * A descriptor is several megabytes of JSON, and the setup status lists
-	 * every set on each page an admin opens; decoding all of them took about
-	 * 160 ms per request. Size and mtime in the key mean a replaced file
-	 * (an app update) is never answered from an old entry.
-	 *
-	 * @param string $path The descriptor.
-	 *
-	 * @return string|null The key, or null when the file cannot be stat'ed or no cache is wired.
-	 *
-	 * @spec openspec/specs/example-sets/spec.md#requirement-the-wizard-lists-the-shipped-sets-next-to-the-generated-one
-	 */
-	private function metaCacheKey(string $path): ?string {
-		if ($this->metaCache === null) {
-			return null;
-		}
-
-		$stat = @stat($path);
-		if ($stat === false) {
-			return null;
-		}
-
-		return 'card-' . md5($path . '|' . $stat['size'] . '|' . $stat['mtime']);
-	}//end metaCacheKey()
-
-	/**
-	 * Decode one descriptor and read its `x-openregister.profile` block.
-	 *
-	 * @param string $path The descriptor.
-	 *
-	 * @return array<string, mixed>|null The block, or null when unreadable or absent.
-	 *
-	 * @spec openspec/specs/example-sets/spec.md#requirement-the-wizard-lists-the-shipped-sets-next-to-the-generated-one
-	 */
-	private function decodeProfileMeta(string $path): ?array {
-		$data = $this->decode(path: $path);
-		if ($data === null) {
-			$this->logger->warning('[SeedProfileService] unreadable or malformed example set: ' . basename($path));
-			return null;
-		}
-
-		$meta = (new SeedProfileCards())->metaOf(data: $data);
-		if ($meta === null) {
-			$this->logger->warning('[SeedProfileService] example set declares no profile block: ' . basename($path));
-		}
-
-		return $meta;
-	}//end decodeProfileMeta()
 
 	/**
 	 * Read and decode one JSON file.
