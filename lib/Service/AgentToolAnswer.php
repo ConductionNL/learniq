@@ -21,7 +21,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/hermiq-ai-tooling/specs/mcp-tool-surface/spec.md#requirement-write-actions-are-curated-tools-with-declared-scope-req-007
+ * @spec openspec/specs/mcp-tool-surface/spec.md#requirement-write-actions-are-curated-tools-with-declared-scope-req-007
  */
 
 declare(strict_types=1);
@@ -52,7 +52,7 @@ class AgentToolAnswer {
 	 *
 	 * @return array<string, mixed> `{ok: true, ...data}`.
 	 *
-	 * @spec openspec/changes/hermiq-ai-tooling/specs/mcp-tool-surface/spec.md#requirement-write-actions-are-curated-tools-with-declared-scope-req-007
+	 * @spec openspec/specs/mcp-tool-surface/spec.md#requirement-write-actions-are-curated-tools-with-declared-scope-req-007
 	 */
 	public function success(array $data): array {
 		return array_merge(['ok' => true], $data);
@@ -66,7 +66,7 @@ class AgentToolAnswer {
 	 *
 	 * @return array<string, mixed> `{ok: false, error: {code, message}}`.
 	 *
-	 * @spec openspec/changes/hermiq-ai-tooling/specs/mcp-tool-surface/spec.md#requirement-write-actions-are-curated-tools-with-declared-scope-req-007
+	 * @spec openspec/specs/mcp-tool-surface/spec.md#requirement-write-actions-are-curated-tools-with-declared-scope-req-007
 	 */
 	public function error(string $code, string $message): array {
 		return ['ok' => false, 'error' => ['code' => $code, 'message' => $message]];
@@ -79,7 +79,7 @@ class AgentToolAnswer {
 	 *
 	 * @return string The name.
 	 *
-	 * @spec openspec/changes/hermiq-ai-tooling/specs/mcp-tool-surface/spec.md#requirement-the-expiring-credentials-read-is-a-closed-minimised-projection-req-011
+	 * @spec openspec/specs/mcp-tool-surface/spec.md#requirement-the-expiring-credentials-read-is-a-closed-minimised-projection-req-011
 	 */
 	public function displayName(string $uid): string {
 		if ($uid === '') {
