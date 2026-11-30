@@ -1,0 +1,145 @@
+import type { Page } from '@playwright/test'
+
+/**
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ */
+import * as fs from 'fs'
+import * as path from 'path'
+import { effectiveManifest } from './effective-manifest.ts'
+import { expect, test } from './fixtures.ts'
+
+/**
+ * The scripted keyboard part of learniq's WCAG 2.1 manual pass: what axe
+ * cannot decide about the keyboard on learniq's own content.
+ *
+ * Per page (every manifest page without a route parameter), signed in as
+ * admin: focus moves into the app content, then Tab is pressed up to
+ * TAB_STEPS times. For every element that receives focus inside the content:
+ *
+ * - 2.4.7 Focus visible: its computed outline, box-shadow, border and
+ *   background while focused are compared with the same element blurred; an
+ *   element whose focused look equals its blurred look has no visible focus.
+ * - 2.4.3 Focus order: a positive tabindex inside the content reorders focus
+ *   away from the reading order and is recorded; so is focus that stops
+ *   moving (a trap, 2.1.2).
+ *
+ * Opt-in, like wcag-audit.spec.ts:
+ *
+ *   WCAG_AUDIT=1 PLAYWRIGHT_BASE_URL=... \
+ *     npx playwright test tests/e2e/wcag-keyboard.spec.ts
+ *
+ * One JSON record per page lands in WCAG_AUDIT_DIR (default
+ * test-results/wcag-keyboard). A focused element without a visible focus, a
+ * positive tabindex or a trap fails that page's test.
+ *
+ * @e2e openspec/changes/own-conformance-record-passes-wcag-aa/tasks.md#1-audit
+ */
+
+const APP_BASE = '/index.php/apps/learniq'
+const TAB_STEPS = 15
+const OUT_DIR = process.env.WCAG_AUDIT_DIR
+	?? path.resolve(__dirname, '..', '..', 'test-results', 'wcag-keyboard')
+
+const pages = (effectiveManifest as any).pages
+	.filter((p: any) => typeof p.route === 'string' && !p.route.includes(':'))
+
+type FocusStep = { target: string, visible: boolean, tabindex: number | null }
+
+/**
+ * Press Tab and describe the element that then has focus, when it is inside
+ * the app content.
+ *
+ * @param page The page.
+ * @return The step, or null when focus left the content.
+ */
+async function tabStep(page: Page): Promise<FocusStep | null> {
+	await page.keyboard.press('Tab')
+	return page.evaluate(() => {
+		const el = document.activeElement as HTMLElement | null
+		const content = document.querySelector('#app-content-vue, main.app-content') ?? document.querySelector('#content')
+		if (!el || !content || !content.contains(el) || el === content) {
+			return null
+		}
+		const props = ['outline-style', 'outline-width', 'outline-color', 'box-shadow',
+			'border-top-color', 'border-bottom-color', 'background-color', 'text-decoration-line']
+		const look = () => {
+			const cs = getComputedStyle(el)
+			return props.map((p) => cs.getPropertyValue(p)).join('|')
+		}
+		const focused = look()
+		const outlineShown = getComputedStyle(el).outlineStyle !== 'none'
+			&& parseFloat(getComputedStyle(el).outlineWidth) > 0
+		el.blur()
+		const blurred = look()
+		el.focus({ preventScroll: true })
+		const id = el.id ? `#${el.id}` : ''
+		const cls = typeof el.className === 'string' && el.className.trim() !== ''
+			? '.' + el.className.trim().split(/\s+/).slice(0, 2).join('.')
+			: ''
+		const ti = el.getAttribute('tabindex')
+		return {
+			target: `${el.tagName.toLowerCase()}${id}${cls}`,
+			visible: outlineShown || focused !== blurred,
+			tabindex: ti === null ? null : Number(ti),
+		}
+	})
+}
+
+test.describe(`learniq WCAG 2.1 keyboard pass (${pages.length} pages)`, () => {
+	test.describe.configure({ mode: 'parallel' })
+	test.skip(process.env.WCAG_AUDIT !== '1', 'opt-in: set WCAG_AUDIT=1')
+	test.beforeAll(() => fs.mkdirSync(OUT_DIR, { recursive: true }))
+
+	for (const p of pages) {
+		test(`${p.id} (${p.route})`, async ({ loggedInPage: page }) => {
+			test.setTimeout(90_000)
+			const record: Record<string, unknown> = { page: p.id, route: p.route, date: new Date().toISOString() }
+			try {
+				await page.goto(`${APP_BASE}${p.route}`, { waitUntil: 'domcontentloaded', timeout: 30_000 })
+				await page.waitForFunction(
+					() => {
+						// learniq's own content, not Nextcloud's #content wrapper, which
+						// has children before the page has rendered anything.
+						const content = document.querySelector('#app-content-vue, main.app-content')
+						return !!content && content.children.length > 0
+							&& (content as HTMLElement).innerText.trim() !== ''
+							&& !content.querySelector('.loading-icon, .icon-loading')
+					},
+					undefined,
+					{ timeout: 20_000 },
+				).catch(() => undefined)
+				// Start just before the content, so the first Tab lands on its first
+				// focusable element, as a keyboard user arriving via the skip link.
+				await page.evaluate(() => {
+					const content = (document.querySelector('#app-content-vue, main.app-content')
+						?? document.querySelector('#content')) as HTMLElement | null
+					if (content) {
+						content.setAttribute('tabindex', '-1')
+						content.focus({ preventScroll: true })
+					}
+				})
+				const steps: FocusStep[] = []
+				for (let i = 0; i < TAB_STEPS; i++) {
+					const step = await tabStep(page)
+					if (step === null) {
+						break
+					}
+					steps.push(step)
+				}
+				const invisible = steps.filter((s) => !s.visible).map((s) => s.target)
+				const positive = steps.filter((s) => (s.tabindex ?? 0) > 0).map((s) => s.target)
+				const trapped = steps.length === TAB_STEPS && new Set(steps.map((s) => s.target)).size === 1
+				record.status = 'scanned'
+				record.steps = steps
+				record.focusNotVisible = invisible
+				record.positiveTabindex = positive
+				record.trapped = trapped
+				expect({ invisible, positive, trapped }, `${p.id}: keyboard findings`)
+					.toEqual({ invisible: [], positive: [], trapped: false })
+			} finally {
+				fs.writeFileSync(path.join(OUT_DIR, `${p.id}.json`), JSON.stringify(record, null, '\t'))
+			}
+		})
+	}
+})

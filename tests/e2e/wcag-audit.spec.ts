@@ -242,8 +242,11 @@ test.describe(`learniq WCAG 2.1 A/AA audit as ${AUDIENCE} (${pages.length} pages
 				// never settles on Nextcloud, ADR-074 rule 4).
 				await page.waitForFunction(
 					() => {
-						const content = document.querySelector('#app-content, #content')
+						// learniq's own content, not Nextcloud's #content wrapper, which
+						// has children before the page has rendered anything.
+						const content = document.querySelector('#app-content-vue, main.app-content')
 						return !!content && content.children.length > 0
+							&& (content as HTMLElement).innerText.trim() !== ''
 							&& !content.querySelector('.loading-icon, .icon-loading')
 					},
 					undefined,
