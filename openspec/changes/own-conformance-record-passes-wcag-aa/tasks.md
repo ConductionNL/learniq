@@ -13,6 +13,7 @@ Moved from `capability-rows-say-what-they-do` task 2.15 (decision 30 Nov 2026 02
 
 - [ ] 2.1 Fix every `fail` from 1.1 and 1.2 in learniq; a failure in a shared component goes to nextcloud-vue per UNBLOCK. Where a fix is not possible in this change, record an `AccessibilityLimitation` for that criterion.
   The 1.1 fail so far is fixed: status texts use `--color-*-text` (22 components).
+  1.2.2 captions: a video material had no way to carry captions. Material gains `captionsUrl`/`captionsLanguage` and the lesson player renders them as a captions track on by default (`src/utils/captionTrack.js`, `tests/unit-js/captionTrack.test.mjs`).
 - [ ] 2.2 Rerun the audit on the fixed pages.
 
 ## 3. Ship the record

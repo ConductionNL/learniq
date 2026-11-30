@@ -24,7 +24,7 @@
   SPDX-License-Identifier: EUPL-1.2
   Copyright (C) 2026 Conduction B.V.
 
-  @spec openspec/specs/course-management/spec.md#requirement-lessonplayer-renders-a-lesson-s-authored-blocks
+  @spec openspec/specs/accessibility-evidence/spec.md#requirement-lessonplayer-renders-a-lesson-s-authored-blocks
 -->
 
 <template>
@@ -457,7 +457,7 @@ import { createScorm12Api } from '../utils/scorm12Runtime.js'
  *
  * @param {Response} res The launch response.
  * @return {boolean} True when cmi5 is unavailable.
- * @spec openspec/specs/course-management/spec.md
+ * @spec openspec/specs/accessibility-evidence/spec.md
  */
 function cmi5Unavailable(res) {
 	return res.status === 404 || res.status === 503
@@ -643,7 +643,7 @@ export default {
 		 * (contentType === 'text' — course-authoring-ux).
 		 *
 		 * @return {boolean}
-		 * @spec openspec/specs/course-management/spec.md#requirement-lessonplayer-renders-a-lesson-s-authored-blocks
+		 * @spec openspec/specs/accessibility-evidence/spec.md#requirement-lessonplayer-renders-a-lesson-s-authored-blocks
 		 */
 		isTextLesson() {
 			return this.lesson?.contentType === 'text'
@@ -655,8 +655,8 @@ export default {
 		 * object still renders in the right sequence.
 		 *
 		 * @return {Array<object>}
-		 * @spec openspec/specs/course-management/spec.md#requirement-lessonplayer-renders-a-lesson-s-authored-blocks
-		 * @spec openspec/specs/course-management/spec.md#scenario-notes-stay-out-of-the-player
+		 * @spec openspec/specs/accessibility-evidence/spec.md#requirement-lessonplayer-renders-a-lesson-s-authored-blocks
+		 * @spec openspec/specs/accessibility-evidence/spec.md#scenario-notes-stay-out-of-the-player
 		 */
 		sortedBlocks() {
 			// office-file-lesson-onboarding: teacher notes never render here.
@@ -667,7 +667,7 @@ export default {
 		 * True when this lesson's content is an LTI 1.3 tool placement.
 		 *
 		 * @return {boolean}
-		 * @spec openspec/specs/course-management/spec.md#requirement-place-an-lti-1-3-tool-inside-a-lesson-via-a-dedicated-placement-object
+		 * @spec openspec/specs/accessibility-evidence/spec.md#requirement-place-an-lti-1-3-tool-inside-a-lesson-via-a-dedicated-placement-object
 		 */
 		isLtiLesson() {
 			return this.lesson?.contentType === 'lti'
@@ -678,7 +678,7 @@ export default {
 		 * (lesson-player-runtime, finding 5.6).
 		 *
 		 * @return {boolean}
-		 * @spec openspec/specs/course-management/spec.md#requirement-run-cmi5--xapi-natively-with-scorm-shim
+		 * @spec openspec/specs/accessibility-evidence/spec.md#requirement-run-cmi5--xapi-natively-with-scorm-shim
 		 */
 		isScorm12Lesson() {
 			return this.lesson?.contentType === 'scorm12'
@@ -689,7 +689,7 @@ export default {
 		 * (lesson-player-runtime, finding 5.6).
 		 *
 		 * @return {boolean}
-		 * @spec openspec/specs/course-management/spec.md#requirement-run-cmi5--xapi-natively-with-scorm-shim
+		 * @spec openspec/specs/accessibility-evidence/spec.md#requirement-run-cmi5--xapi-natively-with-scorm-shim
 		 */
 		isCmi5Lesson() {
 			return this.lesson?.contentType === 'cmi5'
@@ -714,7 +714,7 @@ export default {
 		 * state instead of any content type (adaptive-release-and-prerequisites).
 		 *
 		 * @return {boolean}
-		 * @spec openspec/specs/course-management/spec.md#requirement-lesson-declares-per-learner-release-conditions
+		 * @spec openspec/specs/accessibility-evidence/spec.md#requirement-lesson-declares-per-learner-release-conditions
 		 */
 		isLocked() {
 			return this.releaseStatus.checked && !this.releaseStatus.available
@@ -726,7 +726,7 @@ export default {
 		 * drip delay.
 		 *
 		 * @return {string}
-		 * @spec openspec/specs/course-management/spec.md#requirement-lesson-supports-drip-release-relative-to-each-learner-s-own-enrolment-date
+		 * @spec openspec/specs/accessibility-evidence/spec.md#requirement-lesson-supports-drip-release-relative-to-each-learner-s-own-enrolment-date
 		 */
 		lockedDescription() {
 			if (this.releaseStatus.reason) {
@@ -756,7 +756,7 @@ export default {
 	 * Load the Course + Lesson pair on mount for xAPI-instrumented playback.
 	 *
 	 * @return {Promise<void>}
-	 * @spec openspec/specs/course-management/spec.md#requirement-course-module-lesson-hierarchy-in-openregister
+	 * @spec openspec/specs/accessibility-evidence/spec.md#requirement-course-module-lesson-hierarchy-in-openregister
 	 */
 	async mounted() {
 		await this.loadLesson()
@@ -805,7 +805,7 @@ export default {
 		 * the release gate, the content-type runtime and the next step.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/specs/course-management/spec.md#requirement-course-module-lesson-hierarchy-in-openregister
+		 * @spec openspec/specs/accessibility-evidence/spec.md#requirement-course-module-lesson-hierarchy-in-openregister
 		 */
 		async loadLesson() {
 			await this.fetchCourseAndLesson()
@@ -833,7 +833,7 @@ export default {
 		 * Read the course and the lesson; a failure is the page's error.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/specs/course-management/spec.md
+		 * @spec openspec/specs/accessibility-evidence/spec.md
 		 */
 		async fetchCourseAndLesson() {
 			try {
@@ -867,7 +867,7 @@ export default {
 		 * @param {Response} courseRes The course read.
 		 * @param {Response} lessonRes The lesson read.
 		 * @return {void}
-		 * @spec openspec/specs/course-management/spec.md
+		 * @spec openspec/specs/accessibility-evidence/spec.md
 		 */
 		assertCourseAndLessonRead(courseRes, lessonRes) {
 			if (!courseRes.ok)
@@ -888,7 +888,7 @@ export default {
 		 * Load the next step, and whether the lesson is already marked done.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/specs/course-management/spec.md
+		 * @spec openspec/specs/accessibility-evidence/spec.md
 		 */
 		async openNextStepAndCompletion() {
 			if (this.lesson && !this.error) {
@@ -908,7 +908,7 @@ export default {
 		 * text lesson's blocks.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/specs/course-management/spec.md
+		 * @spec openspec/specs/accessibility-evidence/spec.md
 		 */
 		async openContentRenderer() {
 			if (this.isLtiLesson && !this.preview.active) {
@@ -927,7 +927,7 @@ export default {
 		 * Start the SCORM 1.2 runtime or the cmi5 package of a package lesson.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/specs/course-management/spec.md
+		 * @spec openspec/specs/accessibility-evidence/spec.md
 		 */
 		async openPackagePlayer() {
 			if (this.isScorm12Lesson) {
@@ -1025,7 +1025,7 @@ export default {
 		 * Navigate back to the parent course detail view.
 		 *
 		 * @return {void}
-		 * @spec openspec/specs/course-management/spec.md#requirement-course-module-lesson-hierarchy-in-openregister
+		 * @spec openspec/specs/accessibility-evidence/spec.md#requirement-course-module-lesson-hierarchy-in-openregister
 		 */
 		goBack() {
 			if (this.$router) {
@@ -1045,7 +1045,7 @@ export default {
 		 * block, never the whole lesson.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/specs/course-management/spec.md#requirement-lessonplayer-renders-a-lesson-s-authored-blocks
+		 * @spec openspec/specs/accessibility-evidence/spec.md#requirement-lessonplayer-renders-a-lesson-s-authored-blocks
 		 */
 		async loadBlockReferences() {
 			await Promise.all(
@@ -1101,7 +1101,7 @@ export default {
 		 *
 		 * @param {string|null|undefined} text Markdown source.
 		 * @return {string}
-		 * @spec openspec/specs/course-management/spec.md#requirement-lessonplayer-renders-a-lesson-s-authored-blocks
+		 * @spec openspec/specs/accessibility-evidence/spec.md#requirement-lessonplayer-renders-a-lesson-s-authored-blocks
 		 */
 		renderBlockMarkdown(text) {
 			return cnRenderMarkdown(text || '')
@@ -1113,7 +1113,7 @@ export default {
 		 *
 		 * @param {object} block A media-type block.
 		 * @return {object|null}
-		 * @spec openspec/specs/course-management/spec.md#requirement-lessonplayer-renders-a-lesson-s-authored-blocks
+		 * @spec openspec/specs/accessibility-evidence/spec.md#requirement-lessonplayer-renders-a-lesson-s-authored-blocks
 		 */
 		materialFor(block) {
 			return this.materialsById[block.materialId] ?? null
@@ -1124,7 +1124,7 @@ export default {
 		 *
 		 * @param {object} block A quiz-type block.
 		 * @return {object|null}
-		 * @spec openspec/specs/course-management/spec.md#requirement-lessonplayer-renders-a-lesson-s-authored-blocks
+		 * @spec openspec/specs/accessibility-evidence/spec.md#requirement-lessonplayer-renders-a-lesson-s-authored-blocks
 		 */
 		assessmentFor(block) {
 			return this.assessmentsById[block.assessmentId] ?? null
@@ -1135,7 +1135,7 @@ export default {
 		 *
 		 * @param {object} block An assignment-type block.
 		 * @return {object|null}
-		 * @spec openspec/specs/course-management/spec.md#requirement-lessonplayer-renders-a-lesson-s-authored-blocks
+		 * @spec openspec/specs/accessibility-evidence/spec.md#requirement-lessonplayer-renders-a-lesson-s-authored-blocks
 		 */
 		assignmentFor(block) {
 			return this.assignmentsById[block.assignmentId] ?? null
@@ -1148,7 +1148,7 @@ export default {
 		 * @param {object} material The Material object.
 		 * @return {object|null} The `<track>` attributes.
 		 *
-		 * @spec openspec/changes/own-conformance-record-passes-wcag-aa/specs/course-management/spec.md#requirement-a-video-material-carries-its-captions
+		 * @spec openspec/changes/own-conformance-record-passes-wcag-aa/specs/accessibility-evidence/spec.md#requirement-a-video-material-carries-its-captions
 		 */
 		captionsFor(material) {
 			return captionTrack(material, (lang) => this.t('learniq', 'Captions ({language})', { language: lang }))
@@ -1159,7 +1159,7 @@ export default {
 		 *
 		 * @param {string} kind Material.kind value.
 		 * @return {string}
-		 * @spec openspec/specs/course-management/spec.md#requirement-lessonplayer-renders-a-lesson-s-authored-blocks
+		 * @spec openspec/specs/accessibility-evidence/spec.md#requirement-lessonplayer-renders-a-lesson-s-authored-blocks
 		 */
 		materialKindLabel(kind) {
 			const labels = {
@@ -1182,7 +1182,7 @@ export default {
 		 *
 		 * @param {object} block A quiz-type block.
 		 * @return {void}
-		 * @spec openspec/specs/course-management/spec.md#requirement-lessonplayer-renders-a-lesson-s-authored-blocks
+		 * @spec openspec/specs/accessibility-evidence/spec.md#requirement-lessonplayer-renders-a-lesson-s-authored-blocks
 		 */
 		startQuiz(block) {
 			if (this.$router && block.assessmentId && !this.preview.active) {
@@ -1201,7 +1201,7 @@ export default {
 		 *
 		 * @param {object} block An assignment-type block.
 		 * @return {void}
-		 * @spec openspec/specs/course-management/spec.md#requirement-lessonplayer-renders-a-lesson-s-authored-blocks
+		 * @spec openspec/specs/accessibility-evidence/spec.md#requirement-lessonplayer-renders-a-lesson-s-authored-blocks
 		 */
 		openAssignment(block) {
 			if (this.$router && block.assignmentId) {
@@ -1225,7 +1225,7 @@ export default {
 		 *
 		 * @param {object} block An ltiTool-type block.
 		 * @return {Promise<void>}
-		 * @spec openspec/specs/course-management/spec.md#requirement-lessonplayer-renders-a-lesson-s-authored-blocks
+		 * @spec openspec/specs/accessibility-evidence/spec.md#requirement-lessonplayer-renders-a-lesson-s-authored-blocks
 		 */
 		async launchLtiForBlock(block) {
 			const placementId = block.ltiToolPlacementId
@@ -1260,7 +1260,7 @@ export default {
 		 *
 		 * @param {string} path The app-relative launch path.
 		 * @return {Promise<Response>} The response.
-		 * @spec openspec/specs/course-management/spec.md
+		 * @spec openspec/specs/accessibility-evidence/spec.md
 		 */
 		postLaunch(path) {
 			return fetch(generateUrl(path), {
@@ -1278,7 +1278,7 @@ export default {
 		 * @param {Response} res The launch response.
 		 * @param {(status: number) => string} refusal The message for a refusal without a reason.
 		 * @return {Promise<object>} The body.
-		 * @spec openspec/specs/course-management/spec.md
+		 * @spec openspec/specs/accessibility-evidence/spec.md
 		 */
 		async launchBody(res, refusal) {
 			const body = await res.json().catch(() => ({}))
@@ -1293,7 +1293,7 @@ export default {
 		 *
 		 * @param {string} placementId The placement.
 		 * @return {Promise<object>} The launch form.
-		 * @spec openspec/specs/course-management/spec.md
+		 * @spec openspec/specs/accessibility-evidence/spec.md
 		 */
 		async requestLtiLaunch(placementId) {
 			const res = await this.postLaunch(
@@ -1436,7 +1436,7 @@ export default {
 		 * be open.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/specs/course-management/spec.md#requirement-lesson-declares-per-learner-release-conditions
+		 * @spec openspec/specs/accessibility-evidence/spec.md#requirement-lesson-declares-per-learner-release-conditions
 		 */
 		async checkReleaseStatus() {
 			try {
@@ -1580,8 +1580,8 @@ export default {
 		 * UUID; the backend resolves it.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/specs/course-management/spec.md#requirement-place-an-lti-1-3-tool-inside-a-lesson-via-a-dedicated-placement-object
-		 * @spec openspec/specs/course-management/spec.md#requirement-lessonplayer-delegates-the-lti-launch-to-integriq-through-a-typed-event
+		 * @spec openspec/specs/accessibility-evidence/spec.md#requirement-place-an-lti-1-3-tool-inside-a-lesson-via-a-dedicated-placement-object
+		 * @spec openspec/specs/accessibility-evidence/spec.md#requirement-lessonplayer-delegates-the-lti-launch-to-integriq-through-a-typed-event
 		 */
 		async launchLti() {
 			const placementId = this.lesson?.contentRef
@@ -1618,7 +1618,7 @@ export default {
 		 * object and ignores `path`, so the SCO never loaded through it.
 		 *
 		 * @return {string}
-		 * @spec openspec/specs/course-management/spec.md#scenario-a-single-sco-scorm-12-package
+		 * @spec openspec/specs/accessibility-evidence/spec.md#scenario-a-single-sco-scorm-12-package
 		 */
 		resolveContentUrl() {
 			// The package is unpacked under Learniq/<tenant>/<courseId>/scorm/ in the
@@ -1635,7 +1635,7 @@ export default {
 		 * Called once, from `mounted()`, when `isScorm12Lesson`.
 		 *
 		 * @return {void}
-		 * @spec openspec/specs/course-management/spec.md#scenario-a-scorm-12-packages-completion-status-produces-a-recognised-xapi-statement
+		 * @spec openspec/specs/accessibility-evidence/spec.md#scenario-a-scorm-12-packages-completion-status-produces-a-recognised-xapi-statement
 		 */
 		initScorm12() {
 			if (!this.lesson?.contentRef) {
@@ -1672,7 +1672,7 @@ export default {
 		 *
 		 * @param {object} statement An xAPI statement object.
 		 * @return {Promise<void>}
-		 * @spec openspec/specs/course-management/spec.md#scenario-a-scorm-12-packages-completion-status-produces-a-recognised-xapi-statement
+		 * @spec openspec/specs/accessibility-evidence/spec.md#scenario-a-scorm-12-packages-completion-status-produces-a-recognised-xapi-statement
 		 */
 		async postXapiStatement(statement) {
 			if (this.preview.active) {
@@ -1717,7 +1717,7 @@ export default {
 		 * empty state rather than a crash.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/specs/course-management/spec.md#scenario-a-cmi5-lesson-gracefully-degrades-until-the-sibling-ingest-change-ships
+		 * @spec openspec/specs/accessibility-evidence/spec.md#scenario-a-cmi5-lesson-gracefully-degrades-until-the-sibling-ingest-change-ships
 		 */
 		async launchCmi5() {
 			if (!this.lesson?.contentRef) {
@@ -1759,7 +1759,7 @@ export default {
 		 *
 		 * @param {object} launch The {formActionUrl, method, fields, launchMode} response.
 		 * @return {void}
-		 * @spec openspec/specs/course-management/spec.md#requirement-lessonplayer-delegates-the-lti-launch-to-integriq-through-a-typed-event
+		 * @spec openspec/specs/accessibility-evidence/spec.md#requirement-lessonplayer-delegates-the-lti-launch-to-integriq-through-a-typed-event
 		 */
 		submitLtiLaunchForm(launch) {
 			const form = buildLtiLaunchForm(document, launch, this.ltiFrameName)

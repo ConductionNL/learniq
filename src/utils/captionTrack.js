@@ -11,7 +11,7 @@
  * Plain ES module so it is importable from the Node test runner, same pattern
  * as `src/utils/cmi5Launch.js`.
  *
- * @spec openspec/changes/own-conformance-record-passes-wcag-aa/specs/course-management/spec.md#requirement-a-video-material-carries-its-captions
+ * @spec openspec/changes/own-conformance-record-passes-wcag-aa/specs/accessibility-evidence/spec.md#requirement-a-video-material-carries-its-captions
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
@@ -27,7 +27,7 @@ export const DEFAULT_CAPTIONS_LANGUAGE = 'nl'
  * @param {(lang: string) => string} [labelFor] Names a language for the track menu.
  * @return {{kind: string, src: string, srclang: string, label: string}|null}
  *
- * @spec openspec/changes/own-conformance-record-passes-wcag-aa/specs/course-management/spec.md#requirement-a-video-material-carries-its-captions
+ * @spec openspec/changes/own-conformance-record-passes-wcag-aa/specs/accessibility-evidence/spec.md#requirement-a-video-material-carries-its-captions
  */
 export function captionTrack(material, labelFor = (lang) => lang) {
 	const src = typeof material?.captionsUrl === 'string' ? material.captionsUrl.trim() : ''
