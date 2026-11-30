@@ -14,7 +14,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/specs/first-time-setup/spec.md#requirement-the-page-carries-the-setup-status-and-the-walkthrough-preferences
+ * @spec openspec/specs/first-time-setup/spec.md#requirement-setup-status-reports-every-manifest-step
  */
 
 declare(strict_types=1);
@@ -36,7 +36,7 @@ use RuntimeException;
 /**
  * The setup status for an administrator, the walkthrough preferences as the preferences endpoint stores them.
  *
- * @spec openspec/specs/first-time-setup/spec.md#requirement-the-page-carries-the-setup-status-and-the-walkthrough-preferences
+ * @spec openspec/specs/first-time-setup/spec.md#requirement-setup-status-reports-every-manifest-step
  */
 class PageBootReadsTest extends TestCase {
 
@@ -73,7 +73,13 @@ class PageBootReadsTest extends TestCase {
 
 		$config = $this->createMock(originalClassName: IConfig::class);
 		$config->method('getUserValue')->willReturnCallback(
-			static fn (string $uid, string $app, string $key, mixed $default): string => ($app === 'learniq' ? ($stored[$key] ?? $default) : $default)
+			static function (string $uid, string $app, string $key, mixed $default) use ($stored): string {
+				if ($app !== 'learniq') {
+					return $default;
+				}
+
+				return ($stored[$key] ?? $default);
+			}
 		);
 		$groups = $this->createMock(originalClassName: IGroupManager::class);
 		$groups->method('isAdmin')->willReturn($admin);

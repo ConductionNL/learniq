@@ -53,7 +53,7 @@ interface PageBootReadsInterface {
 	 *
 	 * @return array<string, mixed>|null The document, or null when the page should not carry it.
 	 *
-	 * @spec openspec/specs/first-time-setup/spec.md#requirement-the-page-carries-the-setup-status-and-the-walkthrough-preferences
+	 * @spec openspec/specs/first-time-setup/spec.md#requirement-setup-status-reports-every-manifest-step
 	 */
 	public function setupStatus(IUser $user): ?array;
 
@@ -64,7 +64,7 @@ interface PageBootReadsInterface {
 	 *
 	 * @return array{seen: string|null, progress: string|null} Each stored value, or null when unset.
 	 *
-	 * @spec openspec/specs/first-time-setup/spec.md#requirement-the-page-carries-the-setup-status-and-the-walkthrough-preferences
+	 * @spec openspec/specs/first-time-setup/spec.md#requirement-setup-status-reports-every-manifest-step
 	 */
 	public function walkthroughPreferences(IUser $user): array;
 }//end interface

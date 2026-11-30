@@ -16,7 +16,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/specs/first-time-setup/spec.md#requirement-the-page-carries-the-setup-status-and-the-walkthrough-preferences
+ * @spec openspec/specs/first-time-setup/spec.md#requirement-setup-status-reports-every-manifest-step
  */
 
 declare(strict_types=1);
@@ -36,12 +36,12 @@ use Throwable;
 /**
  * The reads the app shell makes on every page, answered with the page instead.
  *
- * nextcloud-vue's shell asks `GET /api/setup/status` and the two walkthrough
+ * The nextcloud-vue shell asks `GET /api/setup/status` and the two walkthrough
  * preferences right after the scripts run, in one burst with the page's own
  * reads. Carried as initial state (`setup_status`, `walkthrough_preferences`)
  * those three requests are not made: the shell reads them from the page.
  *
- * @spec openspec/specs/first-time-setup/spec.md#requirement-the-page-carries-the-setup-status-and-the-walkthrough-preferences
+ * @spec openspec/specs/first-time-setup/spec.md#requirement-setup-status-reports-every-manifest-step
  */
 final class PageBootReads implements PageBootReadsInterface {
 
@@ -54,7 +54,7 @@ final class PageBootReads implements PageBootReadsInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/specs/first-time-setup/spec.md#requirement-the-page-carries-the-setup-status-and-the-walkthrough-preferences
+	 * @spec openspec/specs/first-time-setup/spec.md#requirement-setup-status-reports-every-manifest-step
 	 */
 	public function __construct(
 		private readonly ContainerInterface $container,
@@ -77,8 +77,9 @@ final class PageBootReads implements PageBootReadsInterface {
 	 *
 	 * @return array<string, mixed>|null The document, or null.
 	 *
-	 * @spec openspec/specs/first-time-setup/spec.md#requirement-the-page-carries-the-setup-status-and-the-walkthrough-preferences
+	 * @spec openspec/specs/first-time-setup/spec.md#requirement-setup-status-reports-every-manifest-step
 	 */
+	#[\Override]
 	public function setupStatus(IUser $user): ?array {
 		if ($this->groups->isAdmin($user->getUID()) === false) {
 			return null;
@@ -109,8 +110,9 @@ final class PageBootReads implements PageBootReadsInterface {
 	 *
 	 * @return array{seen: string|null, progress: string|null} Each stored value, or null when unset.
 	 *
-	 * @spec openspec/specs/first-time-setup/spec.md#requirement-the-page-carries-the-setup-status-and-the-walkthrough-preferences
+	 * @spec openspec/specs/first-time-setup/spec.md#requirement-setup-status-reports-every-manifest-step
 	 */
+	#[\Override]
 	public function walkthroughPreferences(IUser $user): array {
 		return [
 			'seen'     => $this->preference(user: $user, key: self::WALKTHROUGH_KEY),
@@ -126,7 +128,7 @@ final class PageBootReads implements PageBootReadsInterface {
 	 *
 	 * @return string|null The stored value.
 	 *
-	 * @spec openspec/specs/first-time-setup/spec.md#requirement-the-page-carries-the-setup-status-and-the-walkthrough-preferences
+	 * @spec openspec/specs/first-time-setup/spec.md#requirement-setup-status-reports-every-manifest-step
 	 */
 	private function preference(IUser $user, string $key): ?string {
 		$safeKey = substr((string) preg_replace('/[^a-z0-9-]/', '', strtolower($key)), 0, 64);

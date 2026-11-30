@@ -163,7 +163,7 @@ class PageController extends Controller {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/specs/first-time-setup/spec.md#requirement-the-page-carries-the-setup-status-and-the-walkthrough-preferences
+	 * @spec openspec/specs/first-time-setup/spec.md#requirement-setup-status-reports-every-manifest-step
 	 */
 	private function provideBootReads(IUser $user): void {
 		try {
