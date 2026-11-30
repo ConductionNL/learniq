@@ -25,11 +25,13 @@ declare(strict_types=1);
 namespace OCA\Learniq\Tests\Unit\Controller;
 
 use OCA\Learniq\Controller\PageController;
+use OCA\Learniq\Kernel\Contracts\PageBootReadsInterface;
 use OCA\Learniq\Service\CallerTenantResolver;
 use OCA\Learniq\Service\CourseStore\StoreAccessService;
 use OCA\Learniq\Service\DashboardRoleService;
 use OCA\Learniq\Service\LineManagerCheck;
 use OCA\Learniq\Service\LoadedExampleSets;
+use OCA\Learniq\Service\PageBootReads;
 use OCA\Learniq\Service\SegmentService;
 use OCA\Learniq\Tests\Support\ContractImplementations;
 use OCP\AppFramework\Http;
@@ -56,9 +58,11 @@ class PageControllerTest extends TestCase {
 	 * @param StoreAccessService|null   $storeAccess    The store-access double, or a silent mock.
 	 * @param CallerTenantResolver|null $tenantResolver The caller-tenant double, or a silent mock.
 	 *
+	 * @param PageBootReadsInterface|null $bootReads The boot-reads double, or one that carries no setup status.
+	 *
 	 * @return PageController
 	 */
-	private function controller(?IUser $user, ?IInitialState $initialState = null, bool $segmentFails = false, ?StoreAccessService $storeAccess = null, ?CallerTenantResolver $tenantResolver = null, ?LineManagerCheck $lineManager = null): PageController {
+	private function controller(?IUser $user, ?IInitialState $initialState = null, bool $segmentFails = false, ?StoreAccessService $storeAccess = null, ?CallerTenantResolver $tenantResolver = null, ?LineManagerCheck $lineManager = null, ?PageBootReadsInterface $bootReads = null): PageController {
 		$userSession = $this->createMock(IUserSession::class);
 		$userSession->method('getUser')->willReturn($user);
 
@@ -76,9 +80,19 @@ class PageControllerTest extends TestCase {
 			$storeAccess    = ($storeAccess ?? $this->createMock(StoreAccessService::class));
 			$tenantResolver = ($tenantResolver ?? $this->createMock(CallerTenantResolver::class));
 			$lineManager    = ($lineManager ?? $this->createMock(LineManagerCheck::class));
+			if ($bootReads === null) {
+				$bootReads = $this->createMock(PageBootReadsInterface::class);
+				$bootReads->method('walkthroughPreferences')->willReturn(['seen' => null, 'progress' => null]);
+				$bootReads->method('setupStatus')->willReturn(null);
+			}
+
 			$container->method('get')->willReturnCallback(
-				static function (string $id) use ($segmentService, $storeAccess, $tenantResolver, $lineManager): object {
+				static function (string $id) use ($segmentService, $storeAccess, $tenantResolver, $lineManager, $bootReads): object {
 					$id = ContractImplementations::concrete($id);
+					if ($id === PageBootReads::class) {
+						return $bootReads;
+					}
+
 					if ($id === LineManagerCheck::class) {
 						return $lineManager;
 					}
@@ -521,4 +535,51 @@ class PageControllerTest extends TestCase {
 		self::assertSame('index', $response->getTemplateName());
 		self::assertFalse($provided['managesLearners'] ?? null);
 	}//end testTheLineManagerFlagDegradesToFalse()
+	/**
+	 * The page carries the shell's boot reads: the walkthrough preferences for
+	 * everyone, the setup status when the user may read it.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/first-time-setup/spec.md#requirement-the-page-carries-the-setup-status-and-the-walkthrough-preferences
+	 */
+	public function testIndexCarriesTheBootReads(): void {
+		$user = $this->createMock(IUser::class);
+		$user->method('getUID')->willReturn('admin');
+
+		$boot = $this->createMock(PageBootReadsInterface::class);
+		$boot->expects(self::once())->method('walkthroughPreferences')->with($user)->willReturn(['seen' => '0.3.35', 'progress' => null]);
+		$boot->expects(self::once())->method('setupStatus')->with($user)->willReturn(['version' => 1, 'completed' => true, 'steps' => []]);
+
+		$provided = [];
+		$this->controller($user, $this->recordingInitialState($provided), false, null, null, null, $boot)->index();
+
+		self::assertSame(['seen' => '0.3.35', 'progress' => null], ($provided['walkthrough_preferences'] ?? null));
+		self::assertSame(['version' => 1, 'completed' => true, 'steps' => []], ($provided['setup_status'] ?? null));
+	}//end testIndexCarriesTheBootReads()
+
+	/**
+	 * A user who may not read the setup status gets none carried, so the shell
+	 * asks the endpoint as before; without OpenRegister nothing is carried and
+	 * the page still renders.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/first-time-setup/spec.md#requirement-the-page-carries-the-setup-status-and-the-walkthrough-preferences
+	 */
+	public function testTheSetupStatusIsLeftOutWhenItCannotBeCarried(): void {
+		$user = $this->createMock(IUser::class);
+		$user->method('getUID')->willReturn('learner-1');
+
+		$provided = [];
+		$this->controller($user, $this->recordingInitialState($provided))->index();
+		self::assertArrayNotHasKey('setup_status', $provided);
+		self::assertSame(['seen' => null, 'progress' => null], ($provided['walkthrough_preferences'] ?? null));
+
+		$failed   = [];
+		$response = $this->controller($user, $this->recordingInitialState($failed), true)->index();
+		self::assertSame('index', $response->getTemplateName());
+		self::assertArrayNotHasKey('setup_status', $failed);
+		self::assertArrayNotHasKey('walkthrough_preferences', $failed);
+	}//end testTheSetupStatusIsLeftOutWhenItCannotBeCarried()
 }//end class
