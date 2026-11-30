@@ -51,19 +51,18 @@ final class CompletedXapiStatement {
 	 * @return array<string,mixed>|null
 	 *
 	 * @spec openspec/specs/progress-tracking/spec.md#requirement-the-follow-up-of-an-xapi-statement-runs-outside-the-save-that-records-it
-	 * @spec openspec/specs/progress-tracking/spec.md#requirement-xapi-completion-statements-are-wired-into-per-lesson-completion-not-duplicated
 	 */
 	public static function fromEvent(Event $event, ListenerSchemaResolverInterface $schemaResolver): ?array {
 		if ($event instanceof ObjectCreatedEvent === false) {
 			return null;
 		}
 
-		// The guard slug, not schemaSlug(): the follow-up of a completed
-		// statement is this change's own reviewed behaviour, not one of the
-		// dormant side effects the listener slug contract holds back. Through
-		// schemaSlug() the gate (off by default) compared the schema id with
-		// the slug, so no SCORM or cmi5 completion ever reached its enrolment.
-		// That one answers '' outside Learniq's own register.
+		// Read guardSchemaSlug(), not schemaSlug(): the follow-up only queues a job
+		// for the statement just saved, so it does not wait on the
+		// default-off listener slug contract. With the contract off,
+		// schemaSlug() returns the raw schema id and no completion ever
+		// reached the enrolment (live-learniq-1, 30 Nov 2026). guardSchemaSlug()
+		// also answers '' for an object outside Learniq's own register.
 		$entity = $event->getObject();
 		if ($schemaResolver->guardSchemaSlug(entity: $entity) !== self::XAPI_SCHEMA) {
 			return null;

@@ -142,6 +142,8 @@ class XapiCompletionHandlerTest extends TestCase {
 	 */
 	private function handler(string $schemaSlug='xapi-statement'): XapiCompletionHandler {
 		$resolver = $this->createMock(ListenerSchemaResolver::class);
+		$resolver->method('registerSlug')->willReturn('learniq');
+		$resolver->method('schemaSlug')->willReturn($schemaSlug);
 		$resolver->method('guardSchemaSlug')->willReturn($schemaSlug);
 
 		$test = $this;

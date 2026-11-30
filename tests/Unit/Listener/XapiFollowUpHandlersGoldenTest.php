@@ -66,13 +66,15 @@ class XapiFollowUpHandlersGoldenTest extends TestCase {
 			}
 		);
 		$resolver = $this->createMock(ListenerSchemaResolver::class);
+		$resolver->method('registerSlug')->willReturn($register);
+		$resolver->method('schemaSlug')->willReturn($schema);
 		// The guard slug is '' for an object outside Learniq's register.
-		$slug = '';
+		$guardSlug = '';
 		if ($register === 'learniq') {
-			$slug = $schema;
+			$guardSlug = $schema;
 		}
 
-		$resolver->method('guardSchemaSlug')->willReturn(value: $slug);
+		$resolver->method('guardSchemaSlug')->willReturn($guardSlug);
 		$time = $this->createMock(ITimeFactory::class);
 		$time->method('getDateTime')->willReturn(new \DateTime('2026-03-04T05:06:07+00:00'));
 
@@ -136,6 +138,38 @@ class XapiFollowUpHandlersGoldenTest extends TestCase {
 		self::assertSame([null, null], array_column($this->deferred, 'dedupeKey'));
 		self::assertCount(2, $this->deferred);
 	}//end testDedupeKeys()
+
+	/**
+	 * With the listener slug contract off (the default) the resolver's
+	 * schemaSlug() and registerSlug() answer raw ids; the follow-up still
+	 * queues, because it reads guardSchemaSlug() (live-learniq-1, 30 Nov 2026:
+	 * a SCORM completion never reached the enrolment).
+	 *
+	 * @return void
+	 */
+	public function testQueuesWhileTheListenerSlugContractIsOff(): void {
+		$deferral = $this->createMock(originalClassName: ListenerDeferralService::class);
+		$deferral->method('defer')->willReturnCallback(
+			function (string $jobClass, array $entry, int $chunkSize = 0, ?string $dedupeKey = null): void {
+				$this->deferred[] = ['jobClass' => $jobClass, 'entry' => $entry, 'dedupeKey' => $dedupeKey];
+			}
+		);
+		$resolver = $this->createMock(originalClassName: ListenerSchemaResolver::class);
+		$resolver->method('registerSlug')->willReturn('5');
+		$resolver->method('schemaSlug')->willReturn('17');
+		$resolver->method('guardSchemaSlug')->willReturn('xapi-statement');
+		$time = $this->createMock(originalClassName: ITimeFactory::class);
+		$time->method('getDateTime')->willReturn(new \DateTime('2026-03-04T05:06:07+00:00'));
+
+		$event = $this->created(statement: ['id' => 'st-9', 'verb' => ['id' => 'http://adlnet.gov/expapi/verbs/completed']]);
+		(new XapiCompletionHandler(deferral: $deferral, schemaResolver: $resolver))->handle($event);
+		(new LessonProgressHandler(deferral: $deferral, schemaResolver: $resolver, timeFactory: $time))->handle($event);
+
+		self::assertSame(
+			expected: [XapiStatementFollowUpJob::ENROLMENT_COMPLETION . '|st-9', XapiStatementFollowUpJob::LESSON_PROGRESS . '|st-9'],
+			actual: array_column($this->deferred, 'dedupeKey')
+		);
+	}//end testQueuesWhileTheListenerSlugContractIsOff()
 
 	/**
 	 * Other events, registers, schemas and verbs queue nothing.

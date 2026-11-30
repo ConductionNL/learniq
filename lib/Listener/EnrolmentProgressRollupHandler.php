@@ -44,8 +44,6 @@ use OCP\EventDispatcher\IEventListener;
 /**
  * Recomputes Enrolment.progressPercent whenever a LessonCompletion is created.
  *
- * @spec openspec/specs/enrolment/spec.md#scenario-progress-percentage-recomputes-when-a-lesson-is-completed
- *
  * @implements IEventListener<Event>
  */
 class EnrolmentProgressRollupHandler implements IEventListener {
@@ -85,10 +83,9 @@ class EnrolmentProgressRollupHandler implements IEventListener {
 
 		$objectEntity = $event->getObject();
 
-		// The guard slug: a recompute from scratch, safe to run on every
-		// instance, so it is not held behind the listener slug contract (off by
-		// default, under which schemaSlug() compared the schema id with the
-		// slug and progressPercent never moved). '' outside Learniq's register.
+		// Read guardSchemaSlug(): the roll-up only queues a recount of this
+		// completion's enrolment, so it does not wait on the default-off
+		// listener slug contract (see CompletedXapiStatement).
 		if ($this->schemaResolver->guardSchemaSlug(entity: $objectEntity) !== self::LESSON_COMPLETION_SCHEMA) {
 			return;
 		}

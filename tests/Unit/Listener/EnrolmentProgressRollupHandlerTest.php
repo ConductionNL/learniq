@@ -91,6 +91,10 @@ class EnrolmentProgressRollupHandlerTest extends TestCase {
 	 * @return void
 	 */
 	private function stubResolver(string $schemaSlug): void {
+		// The listener slug contract is off by default, so registerSlug() and
+		// schemaSlug() answer raw ids; the handler must read guardSchemaSlug().
+		$this->schemaResolver->method('registerSlug')->willReturn('5');
+		$this->schemaResolver->method('schemaSlug')->willReturn('17');
 		$this->schemaResolver->method('guardSchemaSlug')->willReturn($schemaSlug);
 
 	}//end stubResolver()

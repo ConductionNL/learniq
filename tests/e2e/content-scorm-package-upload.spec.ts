@@ -229,19 +229,15 @@ test.describe('a SCORM 1.2 package reports its own completion', () => {
 		const frame = page.frameLocator('.lesson-player__scorm-frame')
 		await expect(frame.locator('#state')).toHaveText('completed', { timeout: 60_000 })
 
-		// The completion reaches the enrolment. Its follow-ups are background
-		// jobs (the statement's XapiStatementFollowUpJob, then the
-		// EnrolmentProgressRollupJob of the lesson completion it writes), and
-		// the rig runs no cron, so each poll runs this test's own jobs first.
-		const mine = (argument: Record<string, unknown>) => {
-			const text = JSON.stringify(argument)
-			return text.includes(lessonId) || text.includes(courseId)
-		}
+		// The completion reaches the enrolment. The statement's follow-up and
+		// the progress roll-up are background jobs, and the rig runs no cron,
+		// so each poll runs this course's queued ones by hand.
+		const forThisCourse = (argument: Record<string, unknown>) => JSON.stringify(argument).includes(courseId)
 		await expect
 			.poll(
 				async () => {
-					runLearniqJobs('OCA\\Learniq\\BackgroundJob\\XapiStatementFollowUpJob', mine)
-					runLearniqJobs('OCA\\Learniq\\BackgroundJob\\EnrolmentProgressRollupJob', mine)
+					runLearniqJobs('OCA\\Learniq\\BackgroundJob\\XapiStatementFollowUpJob', forThisCourse)
+					runLearniqJobs('OCA\\Learniq\\BackgroundJob\\EnrolmentProgressRollupJob', forThisCourse)
 					return Number(
 						(await fx.find('enrolment', { learnerId: learner.id, courseId }))[0]
 							?.progressPercent ?? 0,
