@@ -45,7 +45,8 @@
 		appId="learniq"
 		:quietHours="true"
 		:translate="translateForApp"
-		:initialOrganisationUuid="callerTenant">
+		:initialOrganisationUuid="callerTenant"
+		:initialOrganisation="tenantOrganisation">
 		<!-- The tenant context carries learniq's tenant id, not an organisation
 		     name, so the library's tenant badge would print a raw id. Keep it
 		     hidden, as it was before the context was fed. The slot needs a real
@@ -65,6 +66,7 @@ import { getCanonicalLocale, translate as ncT } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
 import { markRaw } from 'vue'
 import LearnerNameCell from './components/cells/LearnerNameCell.vue'
+import { callerTenantOrganisation } from './utils/callerTenant.js'
 import { createConnectionHandlers } from './utils/connectionRegistry.js'
 import { createCourseDayHandlers } from './utils/courseDayBoard.js'
 import { createFormatters } from './utils/timeBlocks.js'
@@ -149,6 +151,19 @@ export default {
 			 */
 			cellWidgets: { learnerName: markRaw(LearnerNameCell) },
 		}
+	},
+
+	computed: {
+		/**
+		 * The tenant context's organisation entity (src/utils/callerTenant.js):
+		 * learniq's tenant is no OpenRegister organisation, so the library must
+		 * not read one by its id.
+		 *
+		 * @return {object|null} The entity, or null without a tenant.
+		 */
+		tenantOrganisation() {
+			return callerTenantOrganisation(this.callerTenant)
+		},
 	},
 
 	methods: {
