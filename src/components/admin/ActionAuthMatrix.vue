@@ -217,7 +217,7 @@ export default {
 
 .learniq-admin__action-error {
 	background: var(--color-error);
-	color: var(--color-primary-element-text);
+	color: var(--color-error-text);
 	padding: 8px 12px;
 	border-radius: var(--border-radius);
 	margin-bottom: 16px;

@@ -8543,7 +8543,7 @@
           "openspec/specs/mcp-tool-surface :: Exactly five curated schemas declare the MCP dialect (REQ-001)",
           "openspec/specs/mcp-tool-surface :: Draft and archived content is not readable by non-admin callers (REQ-005)"
         ],
-        "plan": "openspec/changes/hermiq-ai-tooling"
+        "plan": "openspec/changes/archive/2026-11-30-hermiq-ai-tooling"
       },
       "provider": "self",
       "providerHow": "read: the logic is in this repository, at the path in built.evidence",

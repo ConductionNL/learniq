@@ -397,17 +397,17 @@ export default {
 
 .course-package-import__badge--imported {
 	background: var(--color-success);
-	color: var(--color-primary-element-text, #fff);
+	color: var(--color-success-text);
 }
 
 .course-package-import__badge--degraded {
 	background: var(--color-warning);
-	color: var(--color-primary-element-text, #fff);
+	color: var(--color-warning-text);
 }
 
 .course-package-import__badge--dropped {
 	background: var(--color-error);
-	color: var(--color-primary-element-text, #fff);
+	color: var(--color-error-text);
 }
 
 .course-package-import__onboarding {
