@@ -44,7 +44,7 @@ const OUT_DIR = process.env.WCAG_AUDIT_DIR
 const pages = (effectiveManifest as any).pages
 	.filter((p: any) => typeof p.route === 'string' && !p.route.includes(':'))
 
-type FocusStep = { target: string, visible: boolean, tabindex: number | null }
+type FocusStep = { probe: string, target: string, visible: boolean, tabindex: number | null }
 
 /**
  * Press Tab and describe the element that then has focus, when it is inside
@@ -61,26 +61,40 @@ async function tabStep(page: Page): Promise<FocusStep | null> {
 		if (!el || !content || !content.contains(el) || el === content) {
 			return null
 		}
-		const props = ['outline-style', 'outline-width', 'outline-color', 'box-shadow',
-			'border-top-color', 'border-bottom-color', 'background-color', 'text-decoration-line']
-		const look = () => {
-			const cs = getComputedStyle(el)
-			return props.map((p) => cs.getPropertyValue(p)).join('|')
+		// Identity, not the selector: many buttons share one class list.
+		const seen = !!el.dataset.kbProbe
+		if (!seen) {
+			el.dataset.kbProbe = String(document.querySelectorAll('[data-kb-probe]').length + 1)
 		}
-		const focused = look()
-		const outlineShown = getComputedStyle(el).outlineStyle !== 'none'
-			&& parseFloat(getComputedStyle(el).outlineWidth) > 0
-		el.blur()
-		const blurred = look()
-		el.focus({ preventScroll: true })
+		let visible = el.dataset.kbVisible === '1'
+		// Measure on the first visit only: blurring and refocusing an element
+		// that takes several Tabs itself (a date input's day, month and year)
+		// would reset it to its first part and read as a trap.
+		if (!seen) {
+			const props = ['outline-style', 'outline-width', 'outline-color', 'box-shadow',
+				'border-top-color', 'border-bottom-color', 'background-color', 'text-decoration-line']
+			const look = () => {
+				const cs = getComputedStyle(el)
+				return props.map((p) => cs.getPropertyValue(p)).join('|')
+			}
+			const focused = look()
+			const outlineShown = getComputedStyle(el).outlineStyle !== 'none'
+				&& parseFloat(getComputedStyle(el).outlineWidth) > 0
+			el.blur()
+			const blurred = look()
+			el.focus({ preventScroll: true })
+			visible = outlineShown || focused !== blurred
+			el.dataset.kbVisible = visible ? '1' : '0'
+		}
 		const id = el.id ? `#${el.id}` : ''
 		const cls = typeof el.className === 'string' && el.className.trim() !== ''
 			? '.' + el.className.trim().split(/\s+/).slice(0, 2).join('.')
 			: ''
 		const ti = el.getAttribute('tabindex')
 		return {
+			probe: el.dataset.kbProbe,
 			target: `${el.tagName.toLowerCase()}${id}${cls}`,
-			visible: outlineShown || focused !== blurred,
+			visible,
 			tabindex: ti === null ? null : Number(ti),
 		}
 	})
@@ -129,7 +143,7 @@ test.describe(`learniq WCAG 2.1 keyboard pass (${pages.length} pages)`, () => {
 				}
 				const invisible = steps.filter((s) => !s.visible).map((s) => s.target)
 				const positive = steps.filter((s) => (s.tabindex ?? 0) > 0).map((s) => s.target)
-				const trapped = steps.length === TAB_STEPS && new Set(steps.map((s) => s.target)).size === 1
+				const trapped = steps.length === TAB_STEPS && new Set(steps.map((s) => s.probe)).size === 1
 				record.status = 'scanned'
 				record.steps = steps
 				record.focusNotVisible = invisible
