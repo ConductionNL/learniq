@@ -1379,7 +1379,7 @@ async function seedReleaseLessons(ctx) {
 			tenant_id: TENANT,
 		},
 	)
-	await seed(
+	const cmi5Lesson = await seed(
 		'lesson',
 		{ field: 'name', value: 'Demo lesson 7 (cmi5)' },
 		{
@@ -1391,21 +1391,13 @@ async function seedReleaseLessons(ctx) {
 			tenant_id: TENANT,
 		},
 	)
-	// ⚠️ NO `lessonId`, AND THIS GATE THEREFORE DOES NOT GATE.
-	//
-	// Sending one made OpenRegister refuse the whole create with
-	// `403 Unresolved reference: schema:///Lesson#` — it does not resolve a
-	// $ref inside an ARRAY ITEM, even a self-referential one, even when the
-	// target exists (ConductionNL/openregister#2179).
-	//
-	// Dropping it makes the write succeed, because
-	// `releaseConditions.items.required` is `["kind"]` alone. But
-	// LessonReleaseEvaluator::evaluateLessonCompletedCondition() returns
-	// `blocked => false` immediately when `lessonId` is empty, so this Lesson
-	// is never actually locked. The row exists to keep the discovery predicate
-	// honest — it is NOT a working release gate, and the scenario that needs a
-	// real one is `test.fixme` in adaptive-release.spec.ts rather than passing
-	// against this stand-in.
+	// Gated on Demo lesson 7 (cmi5): only a verified xAPI completion satisfies
+	// a lesson-completed condition, and nothing in the suite completes the cmi5
+	// lesson as admin, so this Lesson stays locked for the admin session.
+	// `lessonId` used to be left out because OpenRegister refused the
+	// array-item `$ref` (openregister#2179), which left a gate that never
+	// gated (LessonReleaseEvaluator treats an empty lessonId as not blocking).
+	// OpenRegister main resolves it now (measured 30 Nov 2026).
 	await seed(
 		'lesson',
 		{ field: 'name', value: 'Demo lesson 8 (gated on a prerequisite)' },
@@ -1416,7 +1408,9 @@ async function seedReleaseLessons(ctx) {
 			contentType: 'text',
 			lifecycle: 'published',
 			tenant_id: TENANT,
-			releaseConditions: [{ kind: 'lesson-completed' }],
+			releaseConditions: [
+				{ kind: 'lesson-completed', ...(id(cmi5Lesson) ? { lessonId: id(cmi5Lesson) } : {}) },
+			],
 		},
 	)
 	await seed(
@@ -1525,7 +1519,7 @@ async function seedPeriodGradeEntries(ctx) {
 	// the scenario with it — a fixture that stops matching on a given date is
 	// the same silent hole this whole block exists to close.
 	if (id(plan) && id(scale)) {
-		await seed(
+		ctx.futureGrade = await seed(
 			'grade-entry',
 			{ field: 'componentId', value: 'c-future' },
 			{
@@ -1551,7 +1545,13 @@ async function seedPeriodGradeEntries(ctx) {
  * @param {object} ctx The seeding context: seed(), TENANT and the objects earlier steps made.
  */
 async function seedReportCards(ctx) {
-	const { seed, TENANT, cohort, periodComposed } = ctx
+	const { seed, TENANT, cohort, periodComposed, plan, futureGrade } = ctx
+	// One subject row: finalise is guarded on a mentor comment AND subject
+	// grades (ReportCard finalise: "needs a mentor comment and subject grades"),
+	// so a card that should reach finalised or published carries one.
+	const subjectRow = (sources) => (id(plan)
+		? { subjectGrades: [{ curriculumPlanId: id(plan), periodAverage: 7.5, passed: true, sourceGradeEntryIds: sources }] }
+		: {})
 	// A composed period already holds a draft card per learner, which the
 	// learnerId marker finds: bring that card to the fixture's state.
 	const seedCard = async (marker, body) =>
@@ -1585,19 +1585,14 @@ async function seedReportCards(ctx) {
 				...(id(cohort) ? { cohortId: id(cohort) } : {}),
 			},
 		)
-		// ⚠️ NO `subjectGrades`. Sending it made OpenRegister refuse the create
-		// with `403 Unresolved reference: schema:///CurriculumPlan#` — the same
-		// array-item $ref limitation that stopped the gated Lesson above, and
-		// here it cannot be worked around: `subjectGrades.items.required` is
-		// `["curriculumPlanId"]`, so a subject row without it is invalid too.
-		//
-		// The finalised-card scenario only reads `lifecycle`, so it is served.
-		// The narrower scenario — a finalised card CITING the not-yet-visible
-		// GradeEntry through `subjectGrades[].sourceGradeEntryIds` — cannot be
-		// seeded through this API at all until that $ref resolution is fixed,
-		// and is left failing rather than papered over with a skip. A red test
-		// naming a real platform limitation is worth more than a green one that
-		// asserts nothing.
+		// The finalised card carries a subject row citing the not-yet-visible
+		// GradeEntry. It used to be left out:
+		// OpenRegister refused the array-item `$ref: "CurriculumPlan"` with
+		// `403 Unresolved reference`, which also kept the finalise guard (mentor
+		// comment AND subject grades) from ever passing, so no finalised or
+		// published card was seeded and both review scenarios failed on a
+		// missing fixture. OpenRegister main resolves it now (measured
+		// 30 Nov 2026 on a sandbox: the create answers 201 with the row).
 		await seedCard(
 			{ field: 'learnerId', value: 'demo-learner-2' },
 			{
@@ -1606,6 +1601,9 @@ async function seedReportCards(ctx) {
 				mentorComment: 'Goede vooruitgang dit rapport.',
 				lifecycle: 'finalised',
 				composedAt: '2026-12-20T12:00:00Z',
+				// Cites the GradeEntry whose window opens in 2099, for the
+				// publish-blocked-while-visibility-window-not-open scenario.
+				...subjectRow(id(futureGrade) ? [id(futureGrade)] : []),
 				tenant_id: TENANT,
 				...(id(cohort) ? { cohortId: id(cohort) } : {}),
 			},
@@ -1620,6 +1618,7 @@ async function seedReportCards(ctx) {
 				mentorComment: 'Rapport gedeeld met ouders.',
 				lifecycle: 'published-to-parents',
 				composedAt: '2027-03-20T12:00:00Z',
+				...subjectRow([]),
 				tenant_id: TENANT,
 				...(id(cohort) ? { cohortId: id(cohort) } : {}),
 			},
