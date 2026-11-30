@@ -12,7 +12,7 @@ In the simple structure the page at `/` MUST be a typed dashboard titled Today f
 - **AND** the Teaching dashboard MUST be one card away
 
 #### Scenario: A school's teacher reads the counters of her own day
-@e2e exclude Example-set wording; the boards wilgenboom/LqVandaag and vaartveld/LqVandaag are the reference.
+@e2e exclude Example-set wording; the boards wilgenboom/LqToday and vaartveld/LqToday are the reference.
 - **GIVEN** a teacher in an example school set
 - **WHEN** she opens Today
 - **THEN** in the primary school she reads "Verwacht in de klas" and "Wacht op u"

@@ -307,7 +307,7 @@
 			"route": "/sign-up-requests",
 			"type": "index",
 			"title": "Sign-up requests",
-			"_note": "Aanmeldverzoeken (learniq/LqTlAanmeldverzoeken): the self sign-ups for a course on request. Two quick filters with their counts, 'Waiting for a decision' (pending, the default) and 'All sign-ups'; each pending row's Actions menu approves it (transition approve) or rejects it with a reason (DeclineSignUpDialog, transition decline). Who may decide is the Enrolment update rule (instructors, hr, compliance officers, team leads, and the learner's manager on a pending self sign-up); the server refuses anyone else.",
+			"_note": "Aanmeldverzoeken (learniq/LqTeacherRegistrationRequests): the self sign-ups for a course on request. Two quick filters with their counts, 'Waiting for a decision' (pending, the default) and 'All sign-ups'; each pending row's Actions menu approves it (transition approve) or rejects it with a reason (DeclineSignUpDialog, transition decline). Who may decide is the Enrolment update rule (instructors, hr, compliance officers, team leads, and the learner's manager on a pending self sign-up); the server refuses anyone else.",
 			"config": {
 				"showTitle": true,
 				"register": "learniq",
@@ -1390,7 +1390,7 @@
 			"config": {
 				"register": "learniq",
 				"schema": "attendance-record",
-				"_note": "Board LqRegistratie (G2): the registration as a card (learner, lesson, group, status, minutes, reason, who and how), the teacher note and the evidence files under it; linked lesson, learner and group beside it.",
+				"_note": "Board LqAttendanceRecord (G2): the registration as a card (learner, lesson, group, status, minutes, reason, who and how), the teacher note and the evidence files under it; linked lesson, learner and group beside it.",
 				"statusPill": {
 					"field": "status",
 					"labels": {
@@ -2197,7 +2197,7 @@
 			"config": {
 				"register": "learniq",
 				"schema": "attendance-threshold",
-				"_note": "Board LqVerzuimgrens (G2): figures (limit, window, learners above it), the rule as a card, the signals it raised as a tab, and the statutory limit beside an own limit.",
+				"_note": "Board LqAbsenceThreshold (G2): figures (limit, window, learners above it), the rule as a card, the signals it raised as a tab, and the statutory limit beside an own limit.",
 				"lifecycleActions": {
 					"field": "lifecycle"
 				},
@@ -2525,7 +2525,7 @@
 			"route": "/attendance/nearing-limit",
 			"type": "index",
 			"title": "Nearly 16 hours",
-			"_note": "attendance-warns-before-the-threshold (boards esdoornveen/LqVandaag, wilgenboom/LqRolC, esdoornveen/Nodig): the pupils whose lesson hours missed without permission in the threshold's window are at or above its warning level and still under its limit, as \"14 van 16 uur\", before any flag exists. A read model: nothing here reports or creates a flag. The attendance-summary read rules decide who sees which pupil: the teachers of the pupil's groups, the mentor, and school-wide staff.",
+			"_note": "attendance-warns-before-the-threshold (boards esdoornveen/LqToday, wilgenboom/LqRoleC, esdoornveen/Nodig): the pupils whose lesson hours missed without permission in the threshold's window are at or above its warning level and still under its limit, as \"14 van 16 uur\", before any flag exists. A read model: nothing here reports or creates a flag. The attendance-summary read rules decide who sees which pupil: the teachers of the pupil's groups, the mentor, and school-wide staff.",
 			"config": {
 				"showTitle": true,
 				"register": "learniq",
@@ -2573,7 +2573,7 @@
 			"config": {
 				"register": "learniq",
 				"schema": "attendance-flag",
-				"_note": "Board LqVerzuimsignaal (G2, G7): figures (missed, reported on, waiting), the municipality response, what the school already did, and a What now card per stage. attendance-flag-report-actions: the fields stay read only; the header's Actions run the lifecycle transitions OpenRegister allows the caller on the current state (Take up, Mark as reported, Close, Record the municipality's answer), so a flag is handled without the API.",
+				"_note": "Board LqAbsenceSignal (G2, G7): figures (missed, reported on, waiting), the municipality response, what the school already did, and a What now card per stage. attendance-flag-report-actions: the fields stay read only; the header's Actions run the lifecycle transitions OpenRegister allows the caller on the current state (Take up, Mark as reported, Close, Record the municipality's answer), so a flag is handled without the API.",
 				"readOnly": true,
 				"lifecycleActions": {
 					"field": "lifecycle"
@@ -3025,7 +3025,7 @@
 			"type": "index",
 			"title": "Pupils of my group",
 			"config": {
-				"_note": "learner-list-and-page-follow-the-boards T1/T2 (boards LqLijst): the staff list of the pupils of one group, read from GET /api/pupil-list (PupilListController), which answers only a teacher of the group or school-wide staff, a row per pupil with today's state (TodayState) and what the school kind acts on, and the total of the asked saved view, so each quick filter counts its pupils. The columns here are the primary school's (Vandaag, Afwezig dit jaar, Te laat, Oudergesprek, Zorg); the simple structure profile replaces them for vo and mbo (workspace.segment). A row opens the pupil's page (its id is the learner profile's). No Add, import or delete: pupils are added on the Learners list. spec: openspec/specs/pupil-dossier/spec.md#requirement-the-pupil-list-shows-what-the-school-kind-acts-on-and-its-saved-views-count",
+				"_note": "learner-list-and-page-follow-the-boards T1/T2 (boards LqList): the staff list of the pupils of one group, read from GET /api/pupil-list (PupilListController), which answers only a teacher of the group or school-wide staff, a row per pupil with today's state (TodayState) and what the school kind acts on, and the total of the asked saved view, so each quick filter counts its pupils. The columns here are the primary school's (Vandaag, Afwezig dit jaar, Te laat, Oudergesprek, Zorg); the simple structure profile replaces them for vo and mbo (workspace.segment). A row opens the pupil's page (its id is the learner profile's). No Add, import or delete: pupils are added on the Learners list. spec: openspec/specs/pupil-dossier/spec.md#requirement-the-pupil-list-shows-what-the-school-kind-acts-on-and-its-saved-views-count",
 				"showTitle": true,
 				"entitySource": "endpoint",
 				"sourceConfig": {
@@ -3189,7 +3189,7 @@
 			"config": {
 				"register": "learniq",
 				"schema": "learner-profile",
-				"_note": "Board LqLeerling (G2): the overview stacks recent grades, the latest attendance, the learner as a card and what else is in the dossier (counts); the other lists are tabs; the contact card beside it. The 'What now?' card and the people beside it read the pupil page endpoint (learner-list-and-page-follow-the-boards T3/T4); the header's status pill is the pupil's state today, or her oldest open signal, read from the pupil page endpoint (header.statePill, T3; a value the profile cannot store); the header shows no learner number, because personalNumber is the BSN-type number; for a student in a placement it shows the qualification with its crebo (qualificationLabel, written by PlacementQualificationCascade, T3); the school's own pupilNumber is in Details, and the people card adds the group's team leader and career coach when the group names them. The conversation with the guardians is a body section at the end (PupilGuardianConversation, T5): the reader's messages with the pupil's guardians through portaliq's staff messaging, with a reply box for a participant. Actions holds Merge into another account (learner-merge-page-action): on an active learner it asks for the surviving account from a picker of the other active learners, confirms, and runs the merge transition; LearnerMergeGuard refuses a pair with an open enrolment in the same course and the dialog shows its reason. The HR system card (compliance-assign-from-hr-roles) shows department, job title, roles, manager and the HR source read only, only on a profile with hrSource; HrFieldOwnershipGuard refuses a manual change to them.",
+				"_note": "Board LqLearner (G2): the overview stacks recent grades, the latest attendance, the learner as a card and what else is in the dossier (counts); the other lists are tabs; the contact card beside it. The 'What now?' card and the people beside it read the pupil page endpoint (learner-list-and-page-follow-the-boards T3/T4); the header's status pill is the pupil's state today, or her oldest open signal, read from the pupil page endpoint (header.statePill, T3; a value the profile cannot store); the header shows no learner number, because personalNumber is the BSN-type number; for a student in a placement it shows the qualification with its crebo (qualificationLabel, written by PlacementQualificationCascade, T3); the school's own pupilNumber is in Details, and the people card adds the group's team leader and career coach when the group names them. The conversation with the guardians is a body section at the end (PupilGuardianConversation, T5): the reader's messages with the pupil's guardians through portaliq's staff messaging, with a reply box for a participant. Actions holds Merge into another account (learner-merge-page-action): on an active learner it asks for the surviving account from a picker of the other active learners, confirms, and runs the merge transition; LearnerMergeGuard refuses a pair with an open enrolment in the same course and the dialog shows its reason. The HR system card (compliance-assign-from-hr-roles) shows department, job title, roles, manager and the HR source read only, only on a profile with hrSource; HrFieldOwnershipGuard refuses a manual change to them.",
 				"lifecycleActions": {
 					"field": "lifecycle",
 					"transitions": [
@@ -3274,7 +3274,7 @@
 						"type": "facts",
 						"title": "What now?",
 						"icon": "ArrowRightCircleOutline",
-						"_note": "learner-list-and-page-follow-the-boards T3 (board LqLeerling 'Wat nu?'): the first applicable next step PupilPageController answers (a booked parent conference in the coming 14 days, else the next planned placement visit, else the oldest open attendance signal), with at most three things to prepare. Read from GET /api/pupils/{ncUserId}/page, which answers only a teacher of a group holding the pupil or school-wide staff. spec: openspec/specs/pupil-dossier/spec.md#requirement-the-pupils-page-opens-with-a-header-one-next-step-and-the-people-around-the-pupil",
+						"_note": "learner-list-and-page-follow-the-boards T3 (board LqLearner 'Wat nu?'): the first applicable next step PupilPageController answers (a booked parent conference in the coming 14 days, else the next planned placement visit, else the oldest open attendance signal), with at most three things to prepare. Read from GET /api/pupils/{ncUserId}/page, which answers only a teacher of a group holding the pupil or school-wide staff. spec: openspec/specs/pupil-dossier/spec.md#requirement-the-pupils-page-opens-with-a-header-one-next-step-and-the-people-around-the-pupil",
 						"content": {
 							"endpointSource": {
 								"url": "/apps/learniq/api/pupils/@object.ncUserId/page",

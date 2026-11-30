@@ -13,7 +13,7 @@ At development `de2d7388`:
 
 ## Screen
 
-No board draws it. `v2/capabilities-learniq.md` lists exam-schedule as "andere rol (planner, coördinator)", and the canvas draws the teacher. The section follows the detail-page layout of `LqToetsNakijken` for its rows (name left, figures right) and the house empty-state style. Labels: "Extra time and invigilators" / "Extra tijd en surveillanten", "Ends at" / "Eindigt om", "Separate room" / "Aparte ruimte", "Free for this sitting" / "Vrij voor deze zitting", "Ask" / "Vragen".
+No board draws it. `v2/capabilities-learniq.md` lists exam-schedule as "andere rol (planner, coördinator)", and the canvas draws the teacher. The section follows the detail-page layout of `LqMarkTest` for its rows (name left, figures right) and the house empty-state style. Labels: "Extra time and invigilators" / "Extra tijd en surveillanten", "Ends at" / "Eindigt om", "Separate room" / "Aparte ruimte", "Free for this sitting" / "Vrij voor deze zitting", "Ask" / "Vragen".
 
 ## Decisions
 

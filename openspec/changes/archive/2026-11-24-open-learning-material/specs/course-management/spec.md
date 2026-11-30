@@ -1,7 +1,7 @@
 # Course Management: open learning material delta
 
-**Spec refs**: `course-management`, `open-learning-material`. Boards: `LqLesMaken` (media block),
-`LqLesmateriaal` (Lesmateriaal tab).
+**Spec refs**: `course-management`, `open-learning-material`. Boards: `LqCreateLesson` (media block),
+`LqLearningMaterial` (Lesmateriaal tab).
 
 ## MODIFIED Requirements
 

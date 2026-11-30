@@ -334,7 +334,7 @@ new top-level menu entry is added.
   lives only on the existing People dashboard page
 
 ### Requirement: The engagement tiles of a group teacher count only their own groups
-The boards draw the engagement tiles school-wide on learniq/LqTlVandaag (team leader); the teacher's own-groups version and the no-number case have no board yet.
+The boards draw the engagement tiles school-wide on learniq/LqTeacherToday (team leader); the teacher's own-groups version and the no-number case have no board yet.
 When the user's primary role is `instructor`, the teacher dashboard's "Avg. engagement score" and "Open engagement flags" tiles MUST aggregate only engagement rows whose `learnerId` is listed in `learnerIds` of a cohort whose `teacherIds` lists the user. Any other role that reaches the teacher view MUST keep the school-wide tiles. While the scope is loading, and when the scope holds no pupils, a tile MUST NOT ask the server for an unfiltered aggregate.
 
 #### Scenario: The teacher of Groep 7 sees the engagement of Groep 7
@@ -365,7 +365,7 @@ The Today page MUST end an HR employee's subtitle with the name of the school wh
 - **GIVEN** an instance with the one school Zuiddrecht College
 - **WHEN** an HR employee opens Today in Dutch
 - **THEN** the line after the date reads "hr-medewerker · schoolbreed, alle locaties van Zuiddrecht College"
-- @e2e exclude covered by `tests/unit-js/schoolName.test.mjs`; measured live on LqHrVandaag
+- @e2e exclude covered by `tests/unit-js/schoolName.test.mjs`; measured live on LqHrToday
 
 #### Scenario: Several schools
 - **GIVEN** an instance with two schools
@@ -406,7 +406,7 @@ In the simple structure the page at `/` MUST be a typed dashboard titled Today f
 - **AND** the Teaching dashboard MUST be one card away
 
 #### Scenario: A school's teacher reads the counters of her own day
-@e2e exclude Example-set wording; the boards wilgenboom/LqVandaag and vaartveld/LqVandaag are the reference.
+@e2e exclude Example-set wording; the boards wilgenboom/LqToday and vaartveld/LqToday are the reference.
 - **GIVEN** a teacher in an example school set
 - **WHEN** she opens Today
 - **THEN** in the primary school she reads "Verwacht in de klas" and "Wacht op u"

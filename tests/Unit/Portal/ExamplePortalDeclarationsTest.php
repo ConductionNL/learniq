@@ -400,7 +400,7 @@ class ExamplePortalDeclarationsTest extends TestCase {
 	}//end testTheDeclarationsFollowTheBoards()
 
 	/**
-	 * No school board shows portaliq's own "Zaken en taken" items (MijnMenu of
+	 * No school board shows portaliq's own "Zaken en taken" items (MyMenu of
 	 * each school), so every school portal leaves them out (portaliq #1394).
 	 *
 	 * @return void

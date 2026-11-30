@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: EUPL-1.2 -->
 <!-- Copyright (C) 2026 Conduction B.V. -->
 <!--
- CredentialRevokeDialog: "Certificaat intrekken" (learniq/LqCertificaten).
+ CredentialRevokeDialog: "Certificaat intrekken" (learniq/LqCertificates).
  Names the holder, the certificate and its validity, asks a reason (required)
  and an explanation, and runs the Credential `revoke` transition. The
  verification page then shows the certificate as invalid and a wallet copy is

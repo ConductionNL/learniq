@@ -9,7 +9,7 @@
 
 - [x] 2.1 Add the learner read rule to `PeerFeedbackSummary` in `lib/Settings/learniq_register.json`: the submission's own learner reads it once a peer review is released.
 - [x] 2.2 Leave reviewer identity out of what the learner reads (`lib/Listener/PeerFeedbackAggregator.php` writes no reviewer ids into the summary, or the learner read hides them).
-- [x] 2.3 Show the summary on the learner's submission page (`LqLlCijfers` board).
+- [x] 2.3 Show the summary on the learner's submission page (`LqLearnerGrades` board).
   - PHPUnit: the learner reads their own summary and not another learner's; no reviewer name or id is in the answer.
 
 ## 3. Close out

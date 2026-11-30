@@ -158,7 +158,7 @@
 			"config": {
 				"register": "learniq",
 				"schema": "bsa-trajectory",
-				"_note": "Board LqStudievoortgang (G2): the norm as a card with its notice, the reported students as a tab, figures beside it.",
+				"_note": "Board LqStudyProgress (G2): the norm as a card with its notice, the reported students as a tab, figures beside it.",
 				"lifecycleActions": {
 					"field": "lifecycle"
 				},
@@ -622,7 +622,7 @@
 			"config": {
 				"register": "learniq",
 				"schema": "bsa-decision",
-				"_note": "Board LqBsaBesluit (G2, G7): figures (credits achieved, norm, shortfall), the warning and the decision as cards, and a What now card while the decision is a concept. The evidence table (results with credits) waits on lane E data.",
+				"_note": "Board LqBsaDecision (G2, G7): figures (credits achieved, norm, shortfall), the warning and the decision as cards, and a What now card while the decision is a concept. The evidence table (results with credits) waits on lane E data.",
 				"lifecycleActions": {
 					"field": "lifecycle"
 				},

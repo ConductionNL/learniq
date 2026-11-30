@@ -1,21 +1,21 @@
 # Screens
 
-- learniq/LqLlVandaag vandaag (leerling) https://identity.conduction.nl/screens/board?id=learniq/LqLlVandaag
-- learniq/LqHrPersonen personen https://identity.conduction.nl/screens/board?id=learniq/LqHrPersonen
+- learniq/LqLearnerToday vandaag (leerling) https://identity.conduction.nl/screens/board?id=learniq/LqLearnerToday
+- learniq/LqHrPeople personen https://identity.conduction.nl/screens/board?id=learniq/LqHrPeople
 - learniq/LqDashboard vandaag https://identity.conduction.nl/screens/board?id=learniq/LqDashboard
-- learniq/LqLessen lessen en opdrachten https://identity.conduction.nl/screens/board?id=learniq/LqLessen
-- learniq/LqOuVandaag vandaag (ouder) https://identity.conduction.nl/screens/board?id=learniq/LqOuVandaag
-- learniq/LqHrVandaag beheerder dashboard https://identity.conduction.nl/screens/board?id=learniq/LqHrVandaag
-- learniq/LqTlVandaag docent dashboard https://identity.conduction.nl/screens/board?id=learniq/LqTlVandaag
-- learniq/LqZoVandaag student dashboard https://identity.conduction.nl/screens/board?id=learniq/LqZoVandaag
-- wilgenboom/LqVandaag vandaag (leerkracht) https://identity.conduction.nl/screens/board?id=wilgenboom/LqVandaag
-- wilgenboom/LqRolB intern begeleider https://identity.conduction.nl/screens/board?id=wilgenboom/LqRolB
-- wilgenboom/LqRolC directeur https://identity.conduction.nl/screens/board?id=wilgenboom/LqRolC
-- vaartveld/LqVandaag vandaag voor de docent https://identity.conduction.nl/screens/board?id=vaartveld/LqVandaag
-- vaartveld/LqRolB mentor van H4b https://identity.conduction.nl/screens/board?id=vaartveld/LqRolB
-- vaartveld/LqRolC teamleider bovenbouw https://identity.conduction.nl/screens/board?id=vaartveld/LqRolC
-- esdoornveen/LqVandaag vandaag https://identity.conduction.nl/screens/board?id=esdoornveen/LqVandaag
-- esdoornveen/LqRolB BPV-begeleider https://identity.conduction.nl/screens/board?id=esdoornveen/LqRolB
-- warmtepompacademie/LqVandaag vandaag voor de planner https://identity.conduction.nl/screens/board?id=warmtepompacademie/LqVandaag
+- learniq/LqLessons lessen en opdrachten https://identity.conduction.nl/screens/board?id=learniq/LqLessons
+- learniq/LqParentToday vandaag (ouder) https://identity.conduction.nl/screens/board?id=learniq/LqParentToday
+- learniq/LqHrToday beheerder dashboard https://identity.conduction.nl/screens/board?id=learniq/LqHrToday
+- learniq/LqTeacherToday docent dashboard https://identity.conduction.nl/screens/board?id=learniq/LqTeacherToday
+- learniq/LqCareToday student dashboard https://identity.conduction.nl/screens/board?id=learniq/LqCareToday
+- wilgenboom/LqToday vandaag (leerkracht) https://identity.conduction.nl/screens/board?id=wilgenboom/LqToday
+- wilgenboom/LqRoleB intern begeleider https://identity.conduction.nl/screens/board?id=wilgenboom/LqRoleB
+- wilgenboom/LqRoleC directeur https://identity.conduction.nl/screens/board?id=wilgenboom/LqRoleC
+- vaartveld/LqToday vandaag voor de docent https://identity.conduction.nl/screens/board?id=vaartveld/LqToday
+- vaartveld/LqRoleB mentor van H4b https://identity.conduction.nl/screens/board?id=vaartveld/LqRoleB
+- vaartveld/LqRoleC teamleider bovenbouw https://identity.conduction.nl/screens/board?id=vaartveld/LqRoleC
+- esdoornveen/LqToday vandaag https://identity.conduction.nl/screens/board?id=esdoornveen/LqToday
+- esdoornveen/LqRoleB BPV-begeleider https://identity.conduction.nl/screens/board?id=esdoornveen/LqRoleB
+- warmtepompacademie/LqToday vandaag voor de planner https://identity.conduction.nl/screens/board?id=warmtepompacademie/LqToday
 
 Components: CnActionButtons, CnAppNav, CnAuditTrailCard, CnBuildiqEditButton, CnDashboardGrid, CnDashboardPage, CnDataTable, CnFormDialog, CnKpiGrid, CnNextStepCard, CnObjectListWidget, CnPageHeader, CnProgressBar, CnSegmentedControl, CnStatWidget, CnStatsBlock, CnStatusBadge, CnTableWidget, CnTimelineStages, CnWeekStripWidget, CnWidgetWrapper

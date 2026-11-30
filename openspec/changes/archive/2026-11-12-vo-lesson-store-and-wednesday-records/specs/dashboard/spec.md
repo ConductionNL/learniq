@@ -8,7 +8,7 @@ The Today page MUST end an HR employee's subtitle with the name of the school wh
 - **GIVEN** an instance with the one school Zuiddrecht College
 - **WHEN** an HR employee opens Today in Dutch
 - **THEN** the line after the date reads "hr-medewerker · schoolbreed, alle locaties van Zuiddrecht College"
-- @e2e exclude covered by `tests/unit-js/schoolName.test.mjs`; measured live on LqHrVandaag
+- @e2e exclude covered by `tests/unit-js/schoolName.test.mjs`; measured live on LqHrToday
 
 #### Scenario: Several schools
 - **GIVEN** an instance with two schools

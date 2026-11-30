@@ -2,7 +2,7 @@
 <!-- Copyright (C) 2026 Conduction B.V. -->
 <!--
  AccessibilityBarrierDialog: "Een toegankelijkheidsprobleem melden"
- (learniq/LqBarriereMelden). Any user files one AccessibilityFeedback: where
+ (learniq/LqReportBarrier). Any user files one AccessibilityFeedback: where
  it went wrong, what went wrong and how bad it is. The administrator triages
  it into a limitation.
  @spec openspec/specs/accessibility-conformance/spec.md

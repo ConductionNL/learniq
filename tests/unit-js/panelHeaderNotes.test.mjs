@@ -2,8 +2,8 @@
 // Copyright (C) 2026 Conduction B.V.
 //
 // The exchange panel says it is read-only, and the fee item lists carry the
-// breadcrumb "Betalingen / Schoolkosten", as the boards LqUitwisselingen and
-// LqSchoolkosten draw them.
+// breadcrumb "Betalingen / Schoolkosten", as the boards LqExchanges and
+// LqSchoolCosts draw them.
 //
 // Run via `node --test tests/unit-js/` (package.json `test:js-unit`).
 

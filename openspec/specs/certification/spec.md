@@ -484,7 +484,7 @@ An administrator SHALL be able to rotate the school's credential signing key. Ro
 
 ### Requirement: The verification link opens a page that says in words what was checked
 
-Opening `verificationUrl` in a browser SHALL show a public page, as LqVerifieren draws it, without an account. The page SHALL say whether the certificate is real and still valid. For a valid or an expired certificate it SHALL show the certificate title, the holder's name, the issuer, the issue date, the expiry date or "no end date", and when it was checked. It SHALL list the four checks with one sentence each: the signature is right, it is not revoked, it is not expired, and its content has not changed. It SHALL show nothing else from the learner's record. For an unknown id it SHALL say that no certificate was found, and show no title and no name. A program asking for JSON SHALL keep getting the answer of the route.
+Opening `verificationUrl` in a browser SHALL show a public page, as LqVerify draws it, without an account. The page SHALL say whether the certificate is real and still valid. For a valid or an expired certificate it SHALL show the certificate title, the holder's name, the issuer, the issue date, the expiry date or "no end date", and when it was checked. It SHALL list the four checks with one sentence each: the signature is right, it is not revoked, it is not expired, and its content has not changed. It SHALL show nothing else from the learner's record. For an unknown id it SHALL say that no certificate was found, and show no title and no name. A program asking for JSON SHALL keep getting the answer of the route.
 
 #### Scenario: Someone opens a link they were given
 
@@ -647,7 +647,7 @@ The admin overview MUST name `learniq.openconnector_api_token` while it is empty
 
 ### Requirement: The holder sees the offer on their own certificate
 
-On `CredentialDetail`, a section MUST show the holder (the user whose id is `learnerUserId`) a QR code (`CnQrCode`) and an "Naar wallet" link for `walletOfferUri` while the offer is open, the claim date once claimed, a sentence that the certificate stays valid after a failed offer, and a sentence to ask the school when there is no offer (learniq/LqLlCertificaat, "In je wallet"). The holder MUST NOT start an offer from this section (design D2). The section MUST NOT render for any other user.
+On `CredentialDetail`, a section MUST show the holder (the user whose id is `learnerUserId`) a QR code (`CnQrCode`) and an "Naar wallet" link for `walletOfferUri` while the offer is open, the claim date once claimed, a sentence that the certificate stays valid after a failed offer, and a sentence to ask the school when there is no offer (learniq/LqLearnerCertificate, "In je wallet"). The holder MUST NOT start an offer from this section (design D2). The section MUST NOT render for any other user.
 
 #### Scenario: The learner scans the offer
 

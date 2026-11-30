@@ -2,9 +2,9 @@
 // Copyright (C) 2026 Conduction B.V.
 //
 // The learniq list boards draw Downloaden and the page's primary button
-// beside the title (LqCijfers "Cijfer invoeren", LqGroepen "Nieuwe groep"),
-// three of them also an Acties menu (LqAanwezigheidLijst, LqGroepen,
-// LqLeerlingen). Without `headerButtons` nextcloud-vue keeps those in the
+// beside the title (LqGrades "Cijfer invoeren", LqGroups "Nieuwe groep"),
+// three of them also an Acties menu (LqAttendanceList, LqGroups,
+// LqLearners). Without `headerButtons` nextcloud-vue keeps those in the
 // toolbar under the title, so the header showed one button and the toolbar
 // six. Each list declares its header buttons as its board draws them, and
 // every label is a catalogue key with a Dutch translation.

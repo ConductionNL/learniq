@@ -694,11 +694,11 @@ test('the full profile is exactly the plain manifest build', () => {
 	)
 	// 347 since the four unreached pages (BulkEnrol, CohortTimetable,
 	// MarkAttendanceView, SubmitExcuseModal) became actions; 348 with
-	// SignUpRequests (Aanmeldverzoeken); 349 with MyGrades (LqLlCijfers); 348 once
+	// SignUpRequests (Aanmeldverzoeken); 349 with MyGrades (LqLearnerGrades); 348 once
 	// MyGrades became the learner lens of GradeEntries; 349 with
 	// AttendanceNearingLimit (attendance-warns-before-the-threshold); 350 with
 	// CourseDays (training-provider-course-days); 352 with the permission-slips
-	// list and detail; 353 with GroupPupils (learner-list-and-page-follow-the-boards, LqLijst);
+	// list and detail; 353 with GroupPupils (learner-list-and-page-follow-the-boards, LqList);
 	// 355 with LeaveRequests and LeaveRequestDetail (leave-requests-decided-by-the-school);
 	// 356 with company visits (bpv-coach-today-and-placement-board; its placement
 	// board is a view mode of BpvPlacements, not a page); 358 with
@@ -1694,7 +1694,7 @@ const EXAM_TODAY = SIMPLE.pages.find(
 )
 
 test('the exam committee gets its own Today in a school, and keeps the role dashboard elsewhere', () => {
-	// exam-committee-today-and-keuzedelen T3 (LqRolC).
+	// exam-committee-today-and-keuzedelen T3 (LqRoleC).
 	const school = { segment: 'mbo', chosen: 'mbo' }
 	const inSchool = build(SIMPLE, 'compliance-officer', school).pages.find((page) => page.id === 'Dashboard')
 	assert.equal(inSchool.type, 'dashboard')
@@ -1815,7 +1815,7 @@ test('the admin section reads the stored structure and refuses a save that store
 })
 
 // The navigation of the simple profile: a brand block and one primary button
-// (LqDashboard, AppZijbalk). The school's name and logo are the instance's
+// (LqDashboard, AppSidebar). The school's name and logo are the instance's
 // theming capabilities, read at boot; the app names no school.
 const THEMING = { name: 'Gemeente Zuiddrecht', logo: '/apps/theming/image/logo?v=1' }
 
@@ -2218,7 +2218,7 @@ test('Today offers the role choice Docent | Mentor as the board draws it', () =>
 })
 
 test('the BPV view is offered to a school coach and counts only her own placements', () => {
-	// bpv-coach-today-and-placement-board T5 (LqRolB): her First today, her
+	// bpv-coach-today-and-placement-board T5 (LqRoleB): her First today, her
 	// visits of the week as day columns, her students per phase.
 	const view = TODAY.config.views.find((candidate) => candidate.id === 'bpv')
 	const mine = { schoolCoachId: '@me' }

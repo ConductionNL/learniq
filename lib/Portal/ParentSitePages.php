@@ -62,7 +62,7 @@ class ParentSitePages {
 
 	/**
 	 * The overview, in the order of the board (school-design wilgenboom,
-	 * MijnOverzicht): the greeting with today's date and the absence action,
+	 * MyOverview): the greeting with today's date and the absence action,
 	 * what the guardian still has to do, the children as cards, the newest
 	 * school news, this month's calendar and the latest grades with a link to
 	 * the reports. Nothing else: the board has no figures, absence reports or
@@ -271,7 +271,7 @@ class ParentSitePages {
 	/**
 	 * The absence page of one child: the form, that child's figures, then the
 	 * reports as rows with a date tile, the reason, the status and who decided
-	 * (board MijnLijst; the `rows` display is lane L2's contract).
+	 * (board MyList; the `rows` display is lane L2's contract).
 	 *
 	 * @return array<string, mixed>
 	 *
@@ -283,7 +283,7 @@ class ParentSitePages {
 			'id' => 'parentAbsence',
 			'label' => 'Absence',
 			'icon' => 'CalendarRemove',
-			// One page for both children, as the board (MijnLijst): the form
+			// One page for both children, as the board (MyList): the form
 			// and every report, newest first (REPORT-2, item 4).
 			'blocks' => [
 				['type' => 'action', 'action' => 'createExcuseRequest'],
@@ -332,7 +332,7 @@ class ParentSitePages {
 			'id' => 'parentConferences',
 			'label' => 'Parent-teacher conversations',
 			'icon' => 'AccountVoice',
-			// The menu's count of rounds still open for booking (board MijnMenu: "Oudergesprekken 1").
+			// The menu's count of rounds still open for booking (board MyMenu: "Oudergesprekken 1").
 			'badge' => ['collection' => 'parentConferenceRounds', 'label' => '{count} to choose'],
 			// One menu item with its count, as board wilgenboom/MijnOverzicht draws it
 			// ("Oudergesprekken 1"); the page opens on the first child and switches

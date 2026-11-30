@@ -2,7 +2,7 @@
 <!-- Copyright (C) 2026 Conduction B.V. -->
 <!--
  EnrolmentWithdrawDialog: "Uitschrijven uit <cursus>"
- (learniq/LqLeerlingInschrijvingen). A member of staff withdraws a pupil from
+ (learniq/LqLearnerEnrolments). A member of staff withdraws a pupil from
  one course with a reason, which goes into the enrolment's history. Without a
  reason nothing is sent. Completed lessons and grades are kept.
  @spec openspec/specs/enrolment/spec.md

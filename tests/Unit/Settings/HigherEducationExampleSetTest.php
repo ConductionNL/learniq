@@ -622,7 +622,7 @@ class HigherEducationExampleSetTest extends TestCase {
 	}//end testTheServiceOffersAndRemovesExactlyThisSet()
 
 	/**
-	 * LqBsaBesluit and LqStudievoortgang draw Hogeschool Zuiddrecht, the
+	 * LqBsaDecision and LqStudyProgress draw Hogeschool Zuiddrecht, the
 	 * negative decision of Femke de Boer and the students flagged with her at
 	 * the interim check; the set carries those names on the same user ids.
 	 *

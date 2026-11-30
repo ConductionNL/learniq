@@ -585,7 +585,7 @@ export default {
 
 		/**
 		 * Read out where an item went and that the order is saved, as the
-		 * board LqCursus draws it: "Les Signaalwoorden verplaatst naar
+		 * board LqCourse draws it: "Les Signaalwoorden verplaatst naar
 		 * positie 2 van 5. Opgeslagen."
 		 *
 		 * @param {{list: Array<object>, to: number, schema: string}} move The finished move.

@@ -11,7 +11,7 @@
   existing Material, or a freshly-created one via the NC file picker),
   quiz/assignment/ltiTool (NcSelect pickers against existing
   Assessment/Assignment/LtiToolPlacement objects). The list is
-  CnBlockListEditor (learniq/LqLesMaken): a palette, drag-and-drop and
+  CnBlockListEditor (learniq/LqCreateLesson): a palette, drag-and-drop and
   Up/Down buttons that say the new position (WCAG 2.2 SC 2.1.1, 2.5.7), and
   Keep/Discard on an AI draft. Each type's editor sits in its block slot.
 

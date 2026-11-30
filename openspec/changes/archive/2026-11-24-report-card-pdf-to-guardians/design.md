@@ -13,7 +13,7 @@ At development `de2d7388`:
 
 ## Screen
 
-The canvas draws the meeting (`LqRapportvergadering`: "vaststellen en publiceren voor ouders") and not what a parent sees; no board draws the download. On the staff side the files widget sits under the card data, the house pattern on other detail pages (`cred-files` on CredentialDetail). Labels: "Download as PDF" / "Download als pdf", "Render the PDF again" / "Pdf opnieuw maken", status values "rendered" / "gemaakt", "failed" / "mislukt".
+The canvas draws the meeting (`LqReportMeeting`: "vaststellen en publiceren voor ouders") and not what a parent sees; no board draws the download. On the staff side the files widget sits under the card data, the house pattern on other detail pages (`cred-files` on CredentialDetail). Labels: "Download as PDF" / "Download als pdf", "Render the PDF again" / "Pdf opnieuw maken", status values "rendered" / "gemaakt", "failed" / "mislukt".
 
 ## Decisions
 

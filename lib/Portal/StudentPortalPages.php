@@ -58,7 +58,7 @@ class StudentPortalPages {
 		'studentTests'          => 'Tests',
 		'studentExcuseRequests' => 'Report an absence',
 		// The student's BPV hours page, "BPV en uren" on the esdoornveen
-		// board (MijnMenu). A pupil without a placement sees an empty list.
+		// board (MyMenu). A pupil without a placement sees an empty list.
 		'studentHourWeeks'      => 'BPV and hours',
 	];
 
@@ -275,7 +275,7 @@ class StudentPortalPages {
 	];
 
 	/**
-	 * The phone form of one day (board MobielDetail): the placement and the
+	 * The phone form of one day (board MobileDetail): the placement and the
 	 * day, when she started and stopped, her break, what she did and the work
 	 * processes it belongs to, and whether she keeps the week or sends it.
 	 */
@@ -628,7 +628,7 @@ class StudentPortalPages {
 	}//end hourWeekAction()
 
 	/**
-	 * She writes the hours of one day (board MobielDetail): the day becomes a
+	 * She writes the hours of one day (board MobileDetail): the day becomes a
 	 * line of her week, created as a draft when she has none for it, and she
 	 * keeps the week for later or sends it to her workplace trainer.
 	 *
@@ -743,7 +743,7 @@ class StudentPortalPages {
 
 	/**
 	 * The overview, in the order of the board (school-design vaartveld,
-	 * MijnOverzicht): the greeting with today's date, homework and tests as
+	 * MyOverview): the greeting with today's date, homework and tests as
 	 * the first thing to do, the newest grades, then the absence strip, the
 	 * two quick actions and the messages. Today's timetable sits between the
 	 * greeting and the homework, with a link to the whole week
@@ -988,8 +988,8 @@ class StudentPortalPages {
 	}//end recordTail()
 
 	/**
-	 * The hours bar of the board (school-design esdoornveen, MijnLijst and
-	 * MijnOverzicht): approved, waiting and sent-back hours against the hours
+	 * The hours bar of the board (school-design esdoornveen, MyList and
+	 * MyOverview): approved, waiting and sent-back hours against the hours
 	 * agreed for the placement, read from the placement's own totals, which
 	 * HourWeekTotalRollup keeps. `display: segmented` is lane L2's contract.
 	 *

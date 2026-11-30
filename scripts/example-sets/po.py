@@ -672,7 +672,7 @@ class SchoolYear:
             "window": {"type": "rolling-weeks", "weeks": 4, "termId": None}, "metric": "unexcused-lesuren", "limit": 16,
             "lessonHourMinutes": 60,
             # attendance-warns-before-the-threshold: the school warns from a quarter of the limit, so the head
-            # of school sees Finn and Ryan (board wilgenboom/LqRolC) long before a report is due.
+            # of school sees Finn and Ryan (board wilgenboom/LqRoleC) long before a report is due.
             "warnAtHours": PO_WARN_AT_HOURS,
             "onCross": {"notify": True, "notifyRoles": ["mentor", "coordinator"], "createFlag": True, "dataExchangeTarget": None},
             "active": True, "lifecycle": "active",
@@ -1377,7 +1377,7 @@ class HulstkampStory:
             })
 
 
-# attendance-warns-before-the-threshold (board wilgenboom/LqRolC): the pupils the head of school is warned about.
+# attendance-warns-before-the-threshold (board wilgenboom/LqRoleC): the pupils the head of school is warned about.
 PO_LIMIT_HOURS = 16
 PO_WARN_AT_HOURS = 4
 # Per pupil: given name, family name, birth date, guardian's given name (None: an existing pupil) and the story
@@ -1469,7 +1469,7 @@ def nearing_pupil(b: Builder, pupils: list[dict], group: dict, person: tuple) ->
     return nc, profile["uuid"]
 
 
-# learner-list-and-page-follow-the-boards (board wilgenboom/LqLijst): groep 7 on Monday 5 October 2026. Per pupil:
+# learner-list-and-page-follow-the-boards (board wilgenboom/LqList): groep 7 on Monday 5 October 2026. Per pupil:
 # given name, family name, birth date, guardian's given name, the report the guardian made this morning (reason,
 # reasonKind, when) and the teacher's roll-call mark (absenceReasonKind, minutes in class today).
 GROUP7_TODAY = [
@@ -1514,7 +1514,7 @@ def add_group7_today(b: Builder, pupils: list[dict], cohorts: dict) -> None:
         })
 
 
-# today-first-per-school-role (board wilgenboom/LqRolB): the intern begeleider's First today reads "Het plan van
+# today-first-per-school-role (board wilgenboom/LqRoleB): the intern begeleider's First today reads "Het plan van
 # Tess Bakker loopt vrijdag af zonder evaluatie". Tess is a new pupil of groep 5/6 with a guardian; her plan is
 # active (no evaluation under way) and due for review on Friday 9 October 2026, within the rule's seven days.
 TESS = ("Tess", "Bakker", "2016-03-14", "Ilse")

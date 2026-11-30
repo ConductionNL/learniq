@@ -2,7 +2,7 @@
 <!-- Copyright (C) 2026 Conduction B.V. -->
 <!--
  RegulationExemptionDecisionDialog: "Vrijstelling toekennen"
- (learniq/LqCfVrijstellingen). A compliance officer decides a requested
+ (learniq/LqCfExemptions). A compliance officer decides a requested
  RegulationExemption: the rationale, the policy it rests on and the day it
  ends. Granting needs all three; rejecting needs the rationale.
  RegulationExemptionDecisionGuard refuses the person who asked, and its

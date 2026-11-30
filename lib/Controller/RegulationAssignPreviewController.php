@@ -4,7 +4,7 @@
  * Learniq Regulation Assign Preview Controller
  *
  * What assigning a published regulation to one audience would do, before it
- * is done (board LqCfGroepInschrijven). Authorized via the `regulation.assign`
+ * is done (board LqCfEnrolGroup). Authorized via the `regulation.assign`
  * action, like the assignment itself.
  *
  * @category Controller

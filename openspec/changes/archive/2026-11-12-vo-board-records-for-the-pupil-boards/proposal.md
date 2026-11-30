@@ -28,5 +28,5 @@ Only the generator `scripts/example-sets/vo.py` and the file it writes. A new st
 
 ## Not in this change
 
-- An attendance flag for Fenna de Jong (LqVerzuimsignaal draws 17 unexcused hours): her story has one day ill and no unexcused absence, and a flag must list its records.
+- An attendance flag for Fenna de Jong (LqAbsenceSignal draws 17 unexcused hours): her story has one day ill and no unexcused absence, and a flag must list its records.
 - Boards whose schema the vo set has no rows of (group plan, learning plan, item bank, portfolio, lesson, credential, concern report, data-subject request), and the mbo and corporate stories.

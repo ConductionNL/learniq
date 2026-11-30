@@ -2,7 +2,7 @@
 <!-- Copyright (C) 2026 Conduction B.V. -->
 <!--
  CredentialWalletOffer: the holder's "In je wallet" block on CredentialDetail
- (learniq/LqLlCertificaat). While the school's offer is open it shows the offer
+ (learniq/LqLearnerCertificate). While the school's offer is open it shows the offer
  as a QR code (CnQrCode) with a "Naar wallet" link; once claimed, the date;
  after a failed offer or before any offer, a sentence. Only the holder sees
  it. Starting a new offer stays with the school (design D2).

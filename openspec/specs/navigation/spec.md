@@ -205,7 +205,7 @@ The "Leerlingen" group MUST list its items one level deep, with no navigable par
 The `FeaturesRoadmapMenu` entry MUST stay in `src/menu-layout.json#settingsSection`. The foldout MUST show it as "Functies en roadmap" under "Over de app", next to "Marktplaats". The footer of the sidebar MUST hold only "Hulp en uitleg".
 
 #### Scenario: Features & roadmap renders in the foldout
-<!-- @e2e exclude Menu layout; pinned by the manifest unit test against the drawn foldout of learniq/LqSchooljaar, not a browser-observable behaviour of its own. -->
+<!-- @e2e exclude Menu layout; pinned by the manifest unit test against the drawn foldout of learniq/LqSchoolYear, not a browser-observable behaviour of its own. -->
 - **GIVEN** an authenticated user opens the Learniq app
 - **WHEN** they open the settings foldout
 - **THEN** "Functies en roadmap" appears under "Over de app", next to "Marktplaats"
@@ -215,7 +215,7 @@ The `FeaturesRoadmapMenu` entry MUST stay in `src/menu-layout.json#settingsSecti
 The `Rollover` entry (route `RolloverWizard`, admin-gated) MUST be added to `src/menu-layout.json#settingsSection` so it renders inside the settings foldout rather than as a top-level item. The foldout MUST show it as "Jaarovergang" under "De app inrichten".
 
 #### Scenario: Rollover renders in the settings foldout for an admin
-<!-- @e2e exclude Menu layout; pinned by the manifest unit test against the drawn foldout of learniq/LqSchooljaar, not a browser-observable behaviour of its own. -->
+<!-- @e2e exclude Menu layout; pinned by the manifest unit test against the drawn foldout of learniq/LqSchoolYear, not a browser-observable behaviour of its own. -->
 - **GIVEN** an authenticated admin user opens the Learniq app
 - **WHEN** they open the settings foldout
 - **THEN** "Jaarovergang" appears under "De app inrichten"

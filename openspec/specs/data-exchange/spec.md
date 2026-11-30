@@ -61,7 +61,7 @@ The Uitwisselingen panel MUST sit in the settings foldout "Geavanceerd" of the a
 - **THEN** a "Gegevensuitwisseling" settings section is shown with a link to the exchange jobs (`#/data-exchange/jobs`) and a link to the parent reviews (`#/data-exchange/parent-reviews`)
 
 #### Scenario: An administrator reaches Uitwisselingen from Geavanceerd
-<!-- @e2e exclude Menu layout; verified by the manifest/menu-layout unit test (`DataExchange` in settingsSection, admin-gated) against learniq/LqUitwisselingen. -->
+<!-- @e2e exclude Menu layout; verified by the manifest/menu-layout unit test (`DataExchange` in settingsSection, admin-gated) against learniq/LqExchanges. -->
 - **GIVEN** an administrator in the app
 - **WHEN** they open the settings foldout "Geavanceerd"
 - **THEN** it lists "Uitwisselingen", which opens `#/data-exchange/jobs`

@@ -155,7 +155,7 @@ test.describe('warmtepompacademie: the website', () => {
 		await boardShot(
 			page,
 			PORTAL,
-			info.project.name === 'phone' ? 'MobielHome-signed-out' : 'Home',
+			info.project.name === 'phone' ? 'MobileHome-signed-out' : 'Home',
 			info,
 		)
 	})
@@ -186,7 +186,7 @@ test.describe('warmtepompacademie: the website', () => {
 })
 
 test.describe('warmtepompacademie: Mijn academie (Linda Jansen, employer)', () => {
-	test('MijnOverzicht: what waits for her and the coming course days', async ({
+	test('MyOverview: what waits for her and the coming course days', async ({
 		browser,
 	}, info) => {
 		await ensurePortalAccount(LINDA.user, 'employer', LINDA.claims, LINDA.name)
@@ -227,10 +227,10 @@ test.describe('warmtepompacademie: Mijn academie (Linda Jansen, employer)', () =
 			await expectNoHorizontalScroll(page)
 		}
 		await expectNoSeriousAxeFinding(page)
-		await boardShot(page, PORTAL, 'MijnOverzicht', info)
+		await boardShot(page, PORTAL, 'MyOverview', info)
 	})
 
-	test('MijnLijst and Detail: the bookings, the steps and the participants', async ({
+	test('MyList and Detail: the bookings, the steps and the participants', async ({
 		browser,
 	}, info) => {
 		await ensurePortalAccount(LINDA.user, 'employer', LINDA.claims, LINDA.name)
@@ -306,7 +306,7 @@ test.describe('warmtepompacademie: Mijn academie (Linda Jansen, employer)', () =
 })
 
 test.describe('warmtepompacademie: Mijn academie (Tom Verbeek, participant)', () => {
-	test('MobielHome: his next course day and his certificate', async ({
+	test('MobileHome: his next course day and his certificate', async ({
 		browser,
 	}, info) => {
 		await ensurePortalAccount(
@@ -343,7 +343,7 @@ test.describe('warmtepompacademie: Mijn academie (Tom Verbeek, participant)', ()
 		await boardShot(
 			page,
 			PORTAL,
-			info.project.name === 'phone' ? 'MobielHome' : 'MobielHome-desktop',
+			info.project.name === 'phone' ? 'MobileHome' : 'MobileHome-desktop',
 			info,
 		)
 	})

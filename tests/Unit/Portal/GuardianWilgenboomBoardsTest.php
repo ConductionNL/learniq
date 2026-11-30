@@ -48,7 +48,7 @@ class GuardianWilgenboomBoardsTest extends TestCase {
 	}//end setUp()
 
 	/**
-	 * "Wie is er afwezig?" is a card per child with the group line under the name (MobielDetail).
+	 * "Wie is er afwezig?" is a card per child with the group line under the name (MobileDetail).
 	 *
 	 * @return void
 	 */
@@ -60,7 +60,7 @@ class GuardianWilgenboomBoardsTest extends TestCase {
 	}//end testTheAbsenceFormShowsACardPerChildWithItsGroup()
 
 	/**
-	 * Under "Goedgekeurd" a report says who decided and when (MijnLijst).
+	 * Under "Goedgekeurd" a report says who decided and when (MyList).
 	 *
 	 * @return void
 	 */
@@ -73,7 +73,7 @@ class GuardianWilgenboomBoardsTest extends TestCase {
 	}//end testAnAbsenceRowSaysWhoDecidedAndWhen()
 
 	/**
-	 * Mijn Wilgenboom lays out its menu as MijnMenu draws it, the children second.
+	 * Mijn Wilgenboom lays out its menu as MyMenu draws it, the children second.
 	 *
 	 * @return void
 	 */

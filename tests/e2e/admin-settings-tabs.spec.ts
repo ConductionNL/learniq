@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * The admin page as one tabbed page (hydra ADR-004 Settings; boards
- * LqInstellingen, LqAppInstellingen, LqBeheerRechten): the strip opens on
+ * LqSettings, LqAppSettings, LqAdminPermissions): the strip opens on
  * General, a link to `#<tab>` opens that tab and a reload keeps it, an old
  * `?tab=` link lands on its tab, and the page has no axe violations on the
  * second tab.

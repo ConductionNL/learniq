@@ -11,7 +11,7 @@ At development `24b9ae95`:
 
 ## Screen
 
-Board `LqLesmap` ("learniq: importeren en lesmap") on canvas `5NkFW28vZUUij43xzxHg5a`. Its first section, "Een pakket uploaden", takes one file ("Cursuspakketbestand", "Bestand kiezen", "Pakket importeren") and shows the counts "geïmporteerd, verminderd, vervallen" with a table of sources (Titel, Brontype, Resultaat, Doel, Reden). This change adds SCORM to that same section and changes nothing else on the board:
+Board `LqLessonFolder` ("learniq: importeren en lesmap") on canvas `5NkFW28vZUUij43xzxHg5a`. Its first section, "Een pakket uploaden", takes one file ("Cursuspakketbestand", "Bestand kiezen", "Pakket importeren") and shows the counts "geïmporteerd, verminderd, vervallen" with a table of sources (Titel, Brontype, Resultaat, Doel, Reden). This change adds SCORM to that same section and changes nothing else on the board:
 
 - The explanation reads: "Upload een IMS Common Cartridge 1.3- (.imscc of .zip), een Moodle-back-up (.mbz) of een SCORM-pakket (.zip)."
 - A SCO shows in the table with Brontype `scorm-sco`, Doel `Les`, Resultaat `Geïmporteerd`.

@@ -355,7 +355,7 @@
 			"config": {
 				"register": "learniq",
 				"schema": "admission",
-				"_note": "Board LqCoAanmelding (G2): the application as a card, the school advice as a card, the prior learning records as a tab; round and programme beside it.",
+				"_note": "Board LqCoRegistration (G2): the application as a card, the school advice as a card, the prior learning records as a tab; round and programme beside it.",
 				"lifecycleActions": {
 					"field": "lifecycle"
 				},

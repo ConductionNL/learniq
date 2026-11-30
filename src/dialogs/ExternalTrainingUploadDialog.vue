@@ -7,7 +7,7 @@
  A compliance officer uploads a provider's attendance list as CSV, one row
  per person. The dialog posts the rows once: the server checks every row,
  records the valid ones under one batch and reports per row as recorded,
- unmatched, invalid or already recorded, with the reason (learniq/LqCfTrainingVastleggen).
+ unmatched, invalid or already recorded, with the reason (learniq/LqCfRecordTraining).
  The failed rows download as a CSV that can be corrected and uploaded again.
 
  @spec openspec/changes/compliance-external-training-spreadsheet-upload/specs/external-training-upload/spec.md#requirement-spreadsheet-import-of-external-training

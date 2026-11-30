@@ -174,7 +174,7 @@
 			"config": {
 				"register": "learniq",
 				"schema": "dossier-note",
-				"_note": "Board LqNotitie (G2): the note text first under a notice that a dossier note is not changed, then its facts; who may read it as a header pill. Read-only, so no inline editors.",
+				"_note": "Board LqNote (G2): the note text first under a notice that a dossier note is not changed, then its facts; who may read it as a header pill. Read-only, so no inline editors.",
 				"readOnly": true,
 				"statusPill": {
 					"field": "confidentiality",

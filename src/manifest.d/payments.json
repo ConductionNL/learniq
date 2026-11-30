@@ -64,7 +64,7 @@
 			"config": {
 				"register": "learniq",
 				"schema": "fee-item",
-				"_note": "Board LqSchoolkosten (G2): the fee as a card with the voluntary notice, linked groups and course beside it. The contributions per learner (from shillinq) wait on lane E.",
+				"_note": "Board LqSchoolCosts (G2): the fee as a card with the voluntary notice, linked groups and course beside it. The contributions per learner (from shillinq) wait on lane E.",
 				"headerActions": [
 					{
 						"id": "raise-contributions",

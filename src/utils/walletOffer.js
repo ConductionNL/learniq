@@ -2,7 +2,7 @@
 // Copyright (C) 2026 Conduction B.V.
 
 /**
- * What the holder's wallet block on a certificate shows (learniq/LqLlCertificaat,
+ * What the holder's wallet block on a certificate shows (learniq/LqLearnerCertificate,
  * "In je wallet"): an open offer with its link, the claim, a failed offer, or
  * no offer yet. Anyone but the holder gets nothing.
  *

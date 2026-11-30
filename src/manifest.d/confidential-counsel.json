@@ -244,7 +244,7 @@
 			"config": {
 				"register": "learniq",
 				"schema": "concern-report",
-				"_note": "Board LqZoMelding (G2): the report as a card (what, when, wants to talk, who reported), what happened, and the contact the reporter expects beside it. History as the last tab and side card.",
+				"_note": "Board LqCareReport (G2): the report as a card (what, when, wants to talk, who reported), what happened, and the contact the reporter expects beside it. History as the last tab and side card.",
 				"statusPill": {
 					"field": "status",
 					"labels": {

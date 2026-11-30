@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: EUPL-1.2
 // Copyright (C) 2026 Conduction B.V.
 //
-// LqHrVandaag's subtitle ends with the school's name, read from the School row.
+// LqHrToday's subtitle ends with the school's name, read from the School row.
 //
 // Run via `node --test tests/unit-js/` (package.json `test:js-unit`).
 
