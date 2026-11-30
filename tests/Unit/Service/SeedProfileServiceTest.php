@@ -40,6 +40,8 @@ use OCA\OpenRegister\Service\ObjectService;
 use OCP\App\IAppManager;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
+use OCP\ICache;
+use OCP\ICacheFactory;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -125,6 +127,7 @@ class SeedProfileServiceTest extends TestCase {
 	 * @param ExampleSetDates|null          $dates   The date offsets, when a test asserts on them.
 	 * @param ExampleSetOrganisation|null   $organisation The organisation step, when a test runs it for real.
 	 * @param ExampleSetFiles|null          $files        The file step, when a test asserts on it.
+	 * @param ICacheFactory|null            $cacheFactory The local cache for descriptor cards, when a test uses one.
 	 *
 	 * @return SeedProfileService
 	 */
@@ -136,7 +139,8 @@ class SeedProfileServiceTest extends TestCase {
 		?ExamplePortalProvisioner $portals = null,
 		?ExampleSetDates $dates = null,
 		?ExampleSetOrganisation $organisation = null,
-		?ExampleSetFiles $files = null
+		?ExampleSetFiles $files = null,
+		?ICacheFactory $cacheFactory = null
 	): SeedProfileService {
 		$demo = $this->createMock(DemoDataService::class);
 		$demo->method('isAvailable')->willReturn($generated);
@@ -162,9 +166,32 @@ class SeedProfileServiceTest extends TestCase {
 				examplePortals: ($portals ?? $this->createMock(ExamplePortalProvisioner::class))
 			),
 			container: ($container ?? $this->createMock(ContainerInterface::class)),
-			logger: ($logger ?? $this->createMock(LoggerInterface::class))
+			logger: ($logger ?? $this->createMock(LoggerInterface::class)),
+			cacheFactory: $cacheFactory
 		);
 	}//end service()
+
+	/**
+	 * A cache factory whose local cache is one in-memory array shared by every service it builds.
+	 *
+	 * @param array<string, mixed> $store The backing array, by reference so a test can read it.
+	 *
+	 * @return ICacheFactory
+	 */
+	private function memoryCacheFactory(array &$store): ICacheFactory {
+		$cache = $this->createMock(ICache::class);
+		$cache->method('get')->willReturnCallback(static function (string $key) use (&$store) {
+			return $store[$key] ?? null;
+		});
+		$cache->method('set')->willReturnCallback(static function (string $key, mixed $value) use (&$store): bool {
+			$store[$key] = $value;
+			return true;
+		});
+		$factory = $this->createMock(ICacheFactory::class);
+		$factory->method('createLocal')->willReturn($cache);
+
+		return $factory;
+	}//end memoryCacheFactory()
 
 	/**
 	 * An organisation step that resolves one organisation and writes nothing.
@@ -239,6 +266,57 @@ class SeedProfileServiceTest extends TestCase {
 		self::assertSame(3, $choices[1]['objectCount']);
 		self::assertArrayNotHasKey('order', $choices[1]);
 	}//end testChoicesListNoneThenTheSetsByOrderThenTheGeneratedSet()
+
+	/**
+	 * A set already read is listed from the cache: the descriptor is not decoded
+	 * again while its size and modification time stay the same.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#requirement-the-wizard-lists-the-shipped-sets-next-to-the-generated-one
+	 */
+	public function testAListedSetIsAnsweredFromTheCacheWhileItsFileIsUnchanged(): void {
+		$this->writeProfile('po.json', 'po', 1);
+		$path  = $this->appPath . '/lib/Settings/profiles/po.json';
+		$store = [];
+		$first = $this->service(cacheFactory: $this->memoryCacheFactory($store))->listChoices();
+		self::assertCount(1, $store);
+
+		// Same size, same mtime, unreadable content: only the cache can still name the set.
+		$mtime = (int)filemtime($path);
+		file_put_contents($path, str_repeat('x', (int)filesize($path)));
+		touch($path, $mtime);
+		clearstatcache();
+
+		$again = $this->service(cacheFactory: $this->memoryCacheFactory($store))->listChoices();
+
+		self::assertSame($first, $again);
+		self::assertSame(['none', 'po', 'demo'], array_column($again, 'id'));
+	}//end testAListedSetIsAnsweredFromTheCacheWhileItsFileIsUnchanged()
+
+	/**
+	 * A replaced descriptor (another size or modification time) is read again,
+	 * so an app update never lists a set from an old entry.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#requirement-the-wizard-lists-the-shipped-sets-next-to-the-generated-one
+	 */
+	public function testAReplacedDescriptorIsReadAgain(): void {
+		$this->writeProfile('po.json', 'po', 1);
+		$path  = $this->appPath . '/lib/Settings/profiles/po.json';
+		$store = [];
+		$this->service(cacheFactory: $this->memoryCacheFactory($store))->listChoices();
+
+		$this->writeProfile('po.json', 'renamed', 1);
+		touch($path, ((int)filemtime($path) + 10));
+		clearstatcache();
+
+		$ids = array_column($this->service(cacheFactory: $this->memoryCacheFactory($store))->listChoices(), 'id');
+
+		self::assertSame(['none', 'renamed', 'demo'], $ids);
+		self::assertCount(2, $store);
+	}//end testAReplacedDescriptorIsReadAgain()
 
 	/**
 	 * A malformed file is skipped and logged; the others stay reachable.
