@@ -63,8 +63,8 @@ class LessonCompletionAccessTest extends TestCase {
 	public function testALearnerWritesOnlyTheirOwnCompletion(): void {
 		$authorization = ($this->schema()['authorization'] ?? []);
 
-		$this->assertSame([...self::STAFF, self::OWN_ROW], ($authorization['create'] ?? null));
-		$this->assertSame([...self::STAFF, self::OWN_ROW], ($authorization['update'] ?? null));
+		$this->assertSame(expected: [...self::STAFF, self::OWN_ROW], actual: ($authorization['create'] ?? null));
+		$this->assertSame(expected: [...self::STAFF, self::OWN_ROW], actual: ($authorization['update'] ?? null));
 	}//end testALearnerWritesOnlyTheirOwnCompletion()
 
 	/**
@@ -76,8 +76,8 @@ class LessonCompletionAccessTest extends TestCase {
 	public function testNoUnscopedWriteAndNoDelete(): void {
 		$authorization = ($this->schema()['authorization'] ?? []);
 
-		$this->assertNotContains('authenticated', $authorization['create']);
-		$this->assertNotContains('authenticated', $authorization['update']);
-		$this->assertArrayNotHasKey('delete', $authorization);
+		$this->assertNotContains(needle: 'authenticated', haystack: $authorization['create']);
+		$this->assertNotContains(needle: 'authenticated', haystack: $authorization['update']);
+		$this->assertArrayNotHasKey(key: 'delete', array: $authorization);
 	}//end testNoUnscopedWriteAndNoDelete()
 }//end class
