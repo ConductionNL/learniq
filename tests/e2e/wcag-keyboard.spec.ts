@@ -21,6 +21,9 @@ import { expect, test } from './fixtures.ts'
  *   background while focused (on the element and its five nearest
  *   ancestors, where a select draws its ring) are compared with the same
  *   boxes blurred; no difference means no visible focus.
+ * - 1.4.11 Non-text contrast: every colour the focus adds (outline, border,
+ *   ring, background) is measured against what is behind its box, and the
+ *   best must reach 3:1; a text field's border must reach 3:1 too.
  * - 2.4.3 Focus order: a positive tabindex inside the content reorders focus
  *   away from the reading order and is recorded; so is focus that stops
  *   moving (a trap, 2.1.2).
@@ -31,8 +34,8 @@ import { expect, test } from './fixtures.ts'
  *     npx playwright test tests/e2e/wcag-keyboard.spec.ts
  *
  * One JSON record per page lands in WCAG_AUDIT_DIR (default
- * test-results/wcag-keyboard). A focused element without a visible focus, a
- * positive tabindex or a trap fails that page's test.
+ * test-results/wcag-keyboard). A focused element without a visible focus or
+ * under 3:1, a positive tabindex or a trap fails that page's test.
  *
  * @e2e openspec/changes/own-conformance-record-passes-wcag-aa/tasks.md#1-audit
  */
@@ -45,7 +48,17 @@ const OUT_DIR = process.env.WCAG_AUDIT_DIR
 const pages = (effectiveManifest as any).pages
 	.filter((p: any) => typeof p.route === 'string' && !p.route.includes(':'))
 
-type FocusStep = { probe: string, target: string, visible: boolean, tabindex: number | null }
+type FocusStep = {
+	probe: string
+	target: string
+	visible: boolean
+	tabindex: number | null
+	focusContrast: number | null
+	boundaryContrast: number | null
+}
+
+/** WCAG 1.4.11: a focus indicator and a control's boundary need 3:1. */
+const NON_TEXT_CONTRAST = 3
 
 /**
  * Press Tab and describe the element that then has focus, when it is inside
@@ -68,6 +81,8 @@ async function tabStep(page: Page): Promise<FocusStep | null> {
 			el.dataset.kbProbe = String(document.querySelectorAll('[data-kb-probe]').length + 1)
 		}
 		let visible = el.dataset.kbVisible === '1'
+		let focusContrast = el.dataset.kbFocusContrast ? Number(el.dataset.kbFocusContrast) : null
+		let boundaryContrast = el.dataset.kbBoundaryContrast ? Number(el.dataset.kbBoundaryContrast) : null
 		// Measure on the first visit only: blurring and refocusing an element
 		// that takes several Tabs itself (a date input's day, month and year)
 		// would reset it to its first part and read as a trap.
@@ -84,14 +99,94 @@ async function tabStep(page: Page): Promise<FocusStep | null> {
 				const cs = getComputedStyle(box)
 				return props.map((p) => cs.getPropertyValue(p)).join('|')
 			}).join('/')
+			// 1.4.11 helpers: the colours a box paints around itself, and their
+			// contrast against what is behind it.
+			type Rgb = { r: number, g: number, b: number, a: number }
+			const parse = (c: string): Rgb | null => {
+				const m = c.match(/rgba?\(([^)]+)\)/)
+				if (!m) {
+					return null
+				}
+				const [r, g, b, a = 1] = m[1].split(/[\s,/]+/).filter(Boolean).map(Number)
+				return { r, g, b, a }
+			}
+			const lum = ({ r, g, b }: Rgb) => {
+				const f = (v: number) => {
+					const c = v / 255
+					return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
+				}
+				return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b)
+			}
+			const ratio = (x: Rgb, y: Rgb) => {
+				const [hi, lo] = [lum(x), lum(y)].sort((p, q) => q - p)
+				return (hi + 0.05) / (lo + 0.05)
+			}
+			const behind = (box: Element): Rgb => {
+				for (let n = box.parentElement; n; n = n.parentElement) {
+					const c = parse(getComputedStyle(n).backgroundColor)
+					if (c && c.a > 0.9) {
+						return c
+					}
+				}
+				return { r: 255, g: 255, b: 255, a: 1 }
+			}
+			// The colours a box paints, by slot, so a slot that changes on focus
+			// is told apart from the same colour elsewhere on the box.
+			const paints = (box: Element): Record<string, string> => {
+				const cs = getComputedStyle(box)
+				const out: Record<string, string> = { background: cs.backgroundColor }
+				if (cs.outlineStyle !== 'none' && parseFloat(cs.outlineWidth) > 0) {
+					out.outline = cs.outlineColor
+				}
+				for (const side of ['top', 'bottom']) {
+					if (parseFloat(cs.getPropertyValue(`border-${side}-width`)) > 0) {
+						out[`border-${side}`] = cs.getPropertyValue(`border-${side}-color`)
+					}
+				}
+				;(cs.boxShadow.match(/rgba?\([^)]+\)/g) ?? []).forEach((c, i) => {
+					out[`shadow-${i}`] = c
+				})
+				return out
+			}
+			const painted = () => boxes.map((box) => paints(box))
 			const focused = look()
+			const focusedPaint = painted()
 			const outlineShown = getComputedStyle(el).outlineStyle !== 'none'
 				&& parseFloat(getComputedStyle(el).outlineWidth) > 0
 			el.blur()
 			const blurred = look()
+			const blurredPaint = painted()
 			el.focus({ preventScroll: true })
 			visible = outlineShown || focused !== blurred
 			el.dataset.kbVisible = visible ? '1' : '0'
+			// The focus indicator: every colour painted only while focused, at its
+			// best contrast against what is behind its box.
+			let best = 0
+			boxes.forEach((box, i) => {
+				const bg = behind(box)
+				for (const [slot, c] of Object.entries(focusedPaint[i])) {
+					if (blurredPaint[i][slot] === c) {
+						continue
+					}
+					const rgb = parse(c)
+					if (rgb && rgb.a > 0) {
+						best = Math.max(best, ratio(rgb, bg))
+					}
+				}
+			})
+			focusContrast = visible ? Math.round(best * 100) / 100 : null
+			if (focusContrast !== null) {
+				el.dataset.kbFocusContrast = String(focusContrast)
+			}
+			// A text field's boundary while not focused (its border).
+			if (el.matches('input:not([type=checkbox]):not([type=radio]):not([type=hidden]), textarea, select')) {
+				const cs = getComputedStyle(el)
+				const border = parseFloat(cs.borderBottomWidth) > 0 ? parse(cs.borderBottomColor) : null
+				if (border && border.a > 0) {
+					boundaryContrast = Math.round(ratio(border, behind(el)) * 100) / 100
+					el.dataset.kbBoundaryContrast = String(boundaryContrast)
+				}
+			}
 		}
 		const id = el.id ? `#${el.id}` : ''
 		const cls = typeof el.className === 'string' && el.className.trim() !== ''
@@ -103,6 +198,8 @@ async function tabStep(page: Page): Promise<FocusStep | null> {
 			target: `${el.tagName.toLowerCase()}${id}${cls}`,
 			visible,
 			tabindex: ti === null ? null : Number(ti),
+			focusContrast,
+			boundaryContrast,
 		}
 	})
 }
@@ -151,13 +248,19 @@ test.describe(`learniq WCAG 2.1 keyboard pass (${pages.length} pages)`, () => {
 				const invisible = steps.filter((s) => !s.visible).map((s) => s.target)
 				const positive = steps.filter((s) => (s.tabindex ?? 0) > 0).map((s) => s.target)
 				const trapped = steps.length === TAB_STEPS && new Set(steps.map((s) => s.probe)).size === 1
+				const lowFocus = steps.filter((s) => s.focusContrast !== null && s.focusContrast < NON_TEXT_CONTRAST)
+					.map((s) => `${s.target} ${s.focusContrast}:1`)
+				const lowBoundary = steps.filter((s) => s.boundaryContrast !== null && s.boundaryContrast < NON_TEXT_CONTRAST)
+					.map((s) => `${s.target} ${s.boundaryContrast}:1`)
 				record.status = 'scanned'
 				record.steps = steps
 				record.focusNotVisible = invisible
 				record.positiveTabindex = positive
 				record.trapped = trapped
-				expect({ invisible, positive, trapped }, `${p.id}: keyboard findings`)
-					.toEqual({ invisible: [], positive: [], trapped: false })
+				record.focusContrastLow = lowFocus
+				record.boundaryContrastLow = lowBoundary
+				expect({ invisible, positive, trapped, lowFocus, lowBoundary }, `${p.id}: keyboard findings`)
+					.toEqual({ invisible: [], positive: [], trapped: false, lowFocus: [], lowBoundary: [] })
 			} finally {
 				fs.writeFileSync(path.join(OUT_DIR, `${p.id}.json`), JSON.stringify(record, null, '\t'))
 			}

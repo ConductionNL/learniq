@@ -7,13 +7,13 @@ Moved from `capability-rows-say-what-they-do` task 2.15 (decision 30 Nov 2026 02
 - [x] 1.1 Run axe (wcag2a, wcag2aa, wcag21a, wcag21aa) over every page in learniq's manifest on a live instance, signed in as each audience, and keep the report. Live task (LIVE-LANE).
   DONE 2026-11-30, second run (`tests/e2e/wcag-audit.spec.ts`, report `audit-2026-11-30.md`): every one of the 364 pages scanned as admin; teacher 326 and learner 236, the rest have no object that audience may read. Findings: GradeImpactDetail contrast, FraudCaseDetail scrollable region, FlowDetail zoom label.
 - [ ] 1.2 Do the manual pass per WCAG 2.1 A and AA success criterion the axe run cannot decide (keyboard, focus order, captions, reflow, text spacing, contrast of states), recording method, finding and date per criterion.
-  STARTED 2026-11-30: reflow (1.4.10) and text spacing (1.4.12) scripted over 190 pages, 0 findings. Second run: `tests/e2e/wcag-keyboard.spec.ts` decides 2.4.7, positive tabindex (2.4.3) and 2.1.2 over the same 190 pages, 0 findings; captions (1.2.2) fixed, see 2.1. Still a human pass: focus order against the visual order, contrast of states (1.4.11) and the criteria that need judgement (`audit-2026-11-30.md`).
+  STARTED 2026-11-30: reflow (1.4.10) and text spacing (1.4.12) scripted over 190 pages, 0 findings. Second run: `tests/e2e/wcag-keyboard.spec.ts` decides 2.4.7, 1.4.11 for focus indicators and text-field borders, positive tabindex (2.4.3) and 2.1.2 over the same 190 pages; its 1.4.11 findings (actions-bar search field, board card checkbox) are fixed in nextcloud-vue#2569, rerun 0 findings; captions (1.2.2) fixed, see 2.1. Still a human pass: focus order against the visual order, 1.4.11 for hover/selected/disabled states, icons and charts, and the criteria that need judgement (`audit-2026-11-30.md`).
 
 ## 2. Fix
 
 - [ ] 2.1 Fix every `fail` from 1.1 and 1.2 in learniq; a failure in a shared component goes to nextcloud-vue per UNBLOCK. Where a fix is not possible in this change, record an `AccessibilityLimitation` for that criterion.
   The 1.1 fail so far is fixed: status texts use `--color-*-text` (22 components).
-  Second run: text on a success/warning/error/info background uses `--color-*-text` (18 rules, 9 components). FraudCaseDetail's scroll region and FlowDetail's zoom label are shared components: nextcloud-vue#2569; this task closes when learniq raises to the release that holds it.
+  Second run: text on a success/warning/error/info background uses `--color-*-text` (18 rules, 9 components). FraudCaseDetail's scroll region, FlowDetail's zoom label, the actions-bar search field's and the board card checkbox's focus are shared components: nextcloud-vue#2569; this task closes when learniq raises to the release that holds it.
 - [x] 2.2 Rerun the audit on the fixed pages.
   2026-11-30: with every fix in the bundle (nextcloud-vue#2569's build included) admin 364/364 scanned, 0 violations; teacher and learner reruns of the fixed pages clean. Repeat FlowDetail and FraudCaseDetail on the release build after the raise.
 
