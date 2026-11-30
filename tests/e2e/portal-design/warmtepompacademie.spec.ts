@@ -31,6 +31,7 @@ import path from 'node:path'
 import { baseUrl } from '../base-url.ts'
 import { SITE_TOKEN_KEY, siteUrl } from '../helpers/portal-fixture.ts'
 import { ACR_SUBSTANTIAL } from '../helpers/stub-digid.ts'
+import { runLearniqJobs } from '../live-fixtures.ts'
 import {
 	ADMIN_CREDENTIALS,
 	boardShot,
@@ -506,6 +507,14 @@ test.describe.serial('warmtepompacademie: Linda sends a colleague instead', () =
 		})
 		expect(cancelled.status(), await cancelled.text()).toBeLessThan(300)
 		await api.dispose()
+		// The cancel re-derives the booking in a deferred job (EmployerBookingCascade).
+		// The rig runs no cron, so run it now: until it runs the booking is still
+		// 'upcoming' and pushes the board's own bookings off Linda's overview,
+		// which the phone project reads next.
+		runLearniqJobs(
+			'OCA\\Learniq\\BackgroundJob\\EmployerBookingRestampJob',
+			(argument) => JSON.stringify(argument).includes(bookingId),
+		)
 	})
 
 	// @e2e openspec/specs/portal-contribution/spec.md#requirement-an-employer-sends-a-colleague-in-place-of-a-participant-before-the-deadline

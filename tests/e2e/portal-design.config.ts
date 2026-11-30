@@ -34,6 +34,10 @@ export default defineConfig({
 	use: {
 		baseURL: baseUrl(),
 		locale: 'nl-NL',
+		// The schools are Dutch and so is their day: the specs reckon "today"
+		// in Europe/Amsterdam, and a browser on a UTC runner would disagree
+		// between 23.00 and 01.00.
+		timezoneId: 'Europe/Amsterdam',
 		trace: 'retain-on-failure',
 		screenshot: 'only-on-failure',
 		headless: true,
