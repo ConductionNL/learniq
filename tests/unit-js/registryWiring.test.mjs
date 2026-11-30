@@ -30,6 +30,15 @@ register('data:text/javascript,' + encodeURIComponent(hooks))
 const registry = (await import('../../src/registry.js')).default
 const icons = (await import('../../src/icons.js')).default
 
+// Every registry component is lazy (defineAsyncComponent), so its own chunk
+// loads on first render. Resolve each one through Vue's loader to the stub it
+// imports, so the checks below still see the file each name points at.
+const resolved = Object.fromEntries(
+	await Promise.all(
+		Object.entries(registry).map(async ([name, entry]) => [name, await entry.component.__asyncLoader()]),
+	),
+)
+
 /**
  * The number of import statements in a source file.
  *
@@ -39,6 +48,17 @@ const icons = (await import('../../src/icons.js')).default
 function importCount(file) {
 	const source = readFileSync(new URL(`../../src/${file}`, import.meta.url), 'utf8')
 	return (source.match(/^import\s/gm) || []).length
+}
+
+/**
+ * The number of lazy component imports (`lazy(() => import(...))`) in a source file.
+ *
+ * @param {string} file The file under src/.
+ * @return {number} The count.
+ */
+function lazyImportCount(file) {
+	const source = readFileSync(new URL(`../../src/${file}`, import.meta.url), 'utf8')
+	return (source.match(/= lazy\(\(\) => import\(/g) || []).length
 }
 
 /**
@@ -53,15 +73,15 @@ function componentName(component) {
 
 test('every registry name resolves to the component of that same name', () => {
 	const mismatched = Object.entries(registry)
-		.filter(([name, entry]) => componentName(entry.component) !== name)
-		.map(([name, entry]) => `${name} -> ${entry.component?.file}`)
+		.filter(([name]) => componentName(resolved[name]) !== name)
+		.map(([name]) => `${name} -> ${resolved[name]?.file}`)
 	assert.deepEqual(mismatched, [])
 })
 
 test('every imported component is registered exactly once', () => {
 	const names = Object.keys(registry)
-	assert.equal(names.length, importCount('registry.js'))
-	const files = Object.values(registry).map((entry) => entry.component.file)
+	assert.equal(names.length, lazyImportCount('registry.js'))
+	const files = Object.values(resolved).map((component) => component.file)
 	assert.equal(new Set(files).size, files.length)
 })
 
@@ -76,7 +96,15 @@ test('a page entry is exactly the page() wrapper shape', () => {
 	for (const [name, entry] of pages) {
 		assert.deepEqual(Object.keys(entry).sort(), ['component', 'kind'], name)
 	}
-	assert.equal(registry.RollCallView.component.file, './views/RollCallView.vue')
+	assert.equal(resolved.RollCallView.file, './views/RollCallView.vue')
+})
+
+test('every registry component is lazy, so it is not in the main bundle', () => {
+	const eager = Object.entries(registry)
+		.filter(([, entry]) => typeof entry.component?.__asyncLoader !== 'function')
+		.map(([name]) => name)
+	assert.deepEqual(eager, [])
+	assert.equal(importCount('registry.js'), 1, 'only vue is imported statically')
 })
 
 test('a modal that declares its props declares an object schema', () => {

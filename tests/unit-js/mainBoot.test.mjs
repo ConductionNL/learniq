@@ -19,6 +19,7 @@ import { test } from 'node:test'
 
 const stubs = {
 	vue: `export const h = (c, p) => ({ h: c, props: p })
+export const defineAsyncComponent = (loader) => ({ __asyncLoader: loader })
 export function createApp(root) {
 	const app = { root, plugins: [], mixins: [], mountedOn: null,
 		use(p) { app.plugins.push(p); return app },
