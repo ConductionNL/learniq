@@ -83,7 +83,7 @@ class EnrolmentProgressRollupHandler implements IEventListener {
 
 		$objectEntity = $event->getObject();
 
-		// guardSchemaSlug(): the roll-up only queues a recount of this
+		// Read guardSchemaSlug(): the roll-up only queues a recount of this
 		// completion's enrolment, so it does not wait on the default-off
 		// listener slug contract (see CompletedXapiStatement).
 		if ($this->schemaResolver->guardSchemaSlug(entity: $objectEntity) !== self::LESSON_COMPLETION_SCHEMA) {

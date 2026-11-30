@@ -57,7 +57,7 @@ final class CompletedXapiStatement {
 			return null;
 		}
 
-		// guardSchemaSlug(), not schemaSlug(): the follow-up only queues a job
+		// Read guardSchemaSlug(), not schemaSlug(): the follow-up only queues a job
 		// for the statement just saved, so it does not wait on the
 		// default-off listener slug contract. With the contract off,
 		// schemaSlug() returns the raw schema id and no completion ever
