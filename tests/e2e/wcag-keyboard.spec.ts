@@ -18,8 +18,9 @@ import { expect, test } from './fixtures.ts'
  * TAB_STEPS times. For every element that receives focus inside the content:
  *
  * - 2.4.7 Focus visible: its computed outline, box-shadow, border and
- *   background while focused are compared with the same element blurred; an
- *   element whose focused look equals its blurred look has no visible focus.
+ *   background while focused (on the element and its five nearest
+ *   ancestors, where a select draws its ring) are compared with the same
+ *   boxes blurred; no difference means no visible focus.
  * - 2.4.3 Focus order: a positive tabindex inside the content reorders focus
  *   away from the reading order and is recorded; so is focus that stops
  *   moving (a trap, 2.1.2).
@@ -73,10 +74,16 @@ async function tabStep(page: Page): Promise<FocusStep | null> {
 		if (!seen) {
 			const props = ['outline-style', 'outline-width', 'outline-color', 'box-shadow',
 				'border-top-color', 'border-bottom-color', 'background-color', 'text-decoration-line']
-			const look = () => {
-				const cs = getComputedStyle(el)
-				return props.map((p) => cs.getPropertyValue(p)).join('|')
+			// The element and its five nearest ancestors: a select draws its
+			// focus ring on its toggle (:focus-within), not on the search input.
+			const boxes: Element[] = [el]
+			for (let a = el.parentElement; a && boxes.length < 6 && a !== content; a = a.parentElement) {
+				boxes.push(a)
 			}
+			const look = () => boxes.map((box) => {
+				const cs = getComputedStyle(box)
+				return props.map((p) => cs.getPropertyValue(p)).join('|')
+			}).join('/')
 			const focused = look()
 			const outlineShown = getComputedStyle(el).outlineStyle !== 'none'
 				&& parseFloat(getComputedStyle(el).outlineWidth) > 0
