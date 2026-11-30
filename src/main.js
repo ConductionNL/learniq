@@ -32,6 +32,7 @@ import menuLayoutSimple from './menu-layout.simple.json'
 import pinia from './pinia.js'
 import registry from './registry.js'
 import { normaliseCallerTenant } from './utils/callerTenant.js'
+import { preloadRoutePage } from './utils/preloadRoutePage.js'
 import { applyIntegrationTitles } from './utils/integrationTitles.js'
 import { applyReportCardGates } from './utils/reportCardGates.js'
 import { applyStoreAccess } from './utils/storeAccess.js'
@@ -335,3 +336,13 @@ app.mixin({ methods: { t, n } })
 // element is the fix — reasoning about which of two identically-ided divs
 // `mount()` picks is not.
 app.mount('#learniq-app')
+
+// The landing page's registry chunks start right after mount, so they load
+// while CnAppRoot's boot reads (sent during mount) are in flight instead of
+// after those reads answer (src/utils/preloadRoutePage.js).
+preloadRoutePage({
+	router,
+	manifest: mergedManifest,
+	registry,
+	path: window.location.pathname.slice(routerBase().length) + window.location.search,
+})
