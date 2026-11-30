@@ -38,6 +38,7 @@ namespace OCA\Learniq\Controller;
 use OCA\Learniq\Kernel\AppIdentity;
 use OCA\Learniq\Kernel\Contracts\JwsProofVerifierInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -136,6 +137,10 @@ class CredentialVerifyController extends Controller {
 	 * @spec openspec/specs/certification/spec.md#requirement-anyone-checks-a-certificate-from-its-link-without-logging-in
 	 * @spec openspec/specs/certification/spec.md#requirement-rotating-the-signing-key-keeps-earlier-certificates-checkable
 	 * @spec openspec/specs/certification/spec.md#requirement-the-verification-link-opens-a-page-that-says-in-words-what-was-checked
+	 *
+	 * @no-admin-idor-exempt public verification by design (decision 29 Nov 2026): readCredential() reads the one
+	 *  credential by its unguessable uuid without RBAC; the answer is only the verdict (plus title and holder for
+	 *  a valid or expired certificate), and the route keeps AnonRateLimit and the BruteForceProtection guess throttle.
 	 */
 	#[NoCSRFRequired]
 	#[PublicPage]
@@ -175,10 +180,7 @@ class CredentialVerifyController extends Controller {
 		// registerFailedVerification(), leaving the enumeration oracle this
 		// method throttles wide open on exactly the requests that reached it.
 		try {
-			$credentialObj = $this->objectService->find(
-				id: $id,
-				options: new ObjectFindOptions(register: 'learniq', schema: 'credential')
-			);
+			$credentialObj = $this->readCredential(id: $id);
 		} catch (DoesNotExistException | MultipleObjectsReturnedException $notFound) {
 			// Same meaning as `null` below, so the same answer: a guess, and
 			// it is counted.
@@ -210,6 +212,37 @@ class CredentialVerifyController extends Controller {
 
 		return $credentialObj->jsonSerialize();
 	}//end findCredential()
+
+	/**
+	 * Read one credential for a caller who is not signed in.
+	 *
+	 * The verification route is public by design: anyone holding a
+	 * certificate's link may check it. A visitor has no session, so a read
+	 * under OpenRegister's RBAC and multitenancy found nothing and every
+	 * certificate answered "not found" to everyone but staff. This one read
+	 * by uuid therefore runs without them, as the public hall screen reads
+	 * its screen (DisplayScreenService::screenForToken()). What leaves the
+	 * endpoint stays the verdict and, for a valid or expired certificate,
+	 * its title and holder name only (verdictFor()); the id is an unguessable
+	 * uuid and the endpoint keeps its rate limit and guess throttle.
+	 *
+	 * @param string $id Credential UUID.
+	 *
+	 * @return ObjectEntity|null The credential, or null when there is none.
+	 *
+	 * @throws DoesNotExistException          When no credential has this id.
+	 * @throws MultipleObjectsReturnedException When the id is ambiguous.
+	 *
+	 * @spec openspec/specs/certification/spec.md#requirement-anyone-checks-a-certificate-from-its-link-without-logging-in
+	 */
+	private function readCredential(string $id): ?ObjectEntity {
+		return $this->objectService->find(
+			id: $id,
+			options: new ObjectFindOptions(register: 'learniq', schema: 'credential'),
+			_rbac: false,
+			_multitenancy: false
+		);
+	}//end readCredential()
 
 	/**
 	 * The verification answer for a found credential: revoked, signature invalid, or its validity.
@@ -343,6 +376,10 @@ class CredentialVerifyController extends Controller {
 	 * @return JSONResponse {valid, issuedAt, expiresAt, issuerName} or {valid: false, error}.
 	 *
 	 * @spec openspec/specs/certification/spec.md#requirement-the-europass-form-is-checkable-on-the-verification-route
+	 *
+	 * @no-admin-idor-exempt public verification by design (decision 29 Nov 2026): readCredential() reads the one
+	 *  credential by its unguessable uuid without RBAC; the answer is only the verdict (plus title and holder for
+	 *  a valid or expired certificate), and the route keeps AnonRateLimit and the BruteForceProtection guess throttle.
 	 */
 	#[NoCSRFRequired]
 	#[PublicPage]
@@ -355,7 +392,7 @@ class CredentialVerifyController extends Controller {
 		}
 
 		try {
-			$credentialObj = $this->objectService->find(id: $id, options: new ObjectFindOptions(register: 'learniq', schema: 'credential'));
+			$credentialObj = $this->readCredential(id: $id);
 		} catch (DoesNotExistException | MultipleObjectsReturnedException) {
 			$credentialObj = null;
 		}

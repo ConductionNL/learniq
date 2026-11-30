@@ -323,6 +323,31 @@ class CredentialVerifyControllerTest extends TestCase {
 	}//end testVerifyAnswersARevokedCredentialWithoutDetails()
 
 	/**
+	 * A visitor has no session, so the one credential read runs without
+	 * OpenRegister's RBAC and multitenancy: otherwise every certificate
+	 * answers "not found" to everyone but staff.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/certification/spec.md#requirement-anyone-checks-a-certificate-from-its-link-without-logging-in
+	 */
+	public function testVerifyReadsTheCredentialWithoutRbacForASignedOutVisitor(): void {
+		$this->objectService->expects($this->once())
+			->method('find')
+			->with(
+				$this->equalTo(value: 'cred-uuid'),
+				$this->anything(),
+				$this->isFalse(),
+				$this->isFalse()
+			)
+			->willReturn(null);
+
+		$response = $this->controller->verify(id: 'cred-uuid');
+
+		$this->assertSame(expected: 404, actual: $response->getStatus());
+	}//end testVerifyReadsTheCredentialWithoutRbacForASignedOutVisitor()
+
+	/**
 	 * An unknown credential ID returns {valid:false} with HTTP 404.
 	 *
 	 * @return void
