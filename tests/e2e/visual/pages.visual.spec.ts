@@ -325,8 +325,11 @@ authed.describe('gate-26 — every page component renders its own screen', () =>
 		await expect(page.locator('.timetable-conflict-queue h1')).toHaveText(
 			/Timetable conflicts/i,
 		)
+		// The queue's own subtitle comes first; without planninq a second
+		// subtitle follows that points to it (canImport && !planninqReady),
+		// as on CI, which installs integriq but not planninq.
 		await expect(
-			page.locator('.timetable-conflict-queue__subtitle'),
+			page.locator('.timetable-conflict-queue__subtitle').first(),
 		).toContainText(/Nothing here is auto-resolved/i)
 		assertNoFatalErrors(errors)
 	})
