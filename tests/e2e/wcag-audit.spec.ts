@@ -1,9 +1,10 @@
+import type { Browser, Page } from '@playwright/test'
+
 /**
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  */
 import AxeBuilder from '@axe-core/playwright'
-import type { Browser, Page } from '@playwright/test'
 import * as fs from 'fs'
 import * as path from 'path'
 import { effectiveManifest } from './effective-manifest.ts'
