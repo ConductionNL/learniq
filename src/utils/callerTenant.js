@@ -30,3 +30,25 @@ export function normaliseCallerTenant(value) {
 	const trimmed = value.trim()
 	return trimmed !== '' ? trimmed : null
 }
+
+/**
+ * The tenant context's organisation entity for a caller tenant, or null.
+ *
+ * learniq's tenant is not an OpenRegister organisation, so it has no
+ * organisation `environment`. Without an entity, nextcloud-vue's environment
+ * banner (useEnvironment) read `/organisations/<tenant id>` on every page boot
+ * and got a 403, one wasted request in the boot burst. An entity that names
+ * the environment as none ends that read; an instance's own `environment`
+ * setting still names it, as before.
+ *
+ * @spec openspec/specs/tenancy/spec.md#requirement-learniq-must-resolve-a-user-s-tenant-in-one-place
+ *
+ * @param {string|null} tenant A tenant id from normaliseCallerTenant.
+ * @return {{uuid: string, environment: string}|null} The entity, or null without a tenant.
+ */
+export function callerTenantOrganisation(tenant) {
+	if (typeof tenant !== 'string' || tenant === '') {
+		return null
+	}
+	return { uuid: tenant, environment: '' }
+}
