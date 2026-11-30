@@ -146,8 +146,18 @@ test.describe(`learniq WCAG 2.1 A/AA audit as ${AUDIENCE} (${pages.length} pages
 					return
 				}
 				await page.goto(`${APP_BASE}${route}`, { waitUntil: 'domcontentloaded', timeout: 30_000 })
-				// Let the SPA render its page before scanning.
-				await page.waitForLoadState('networkidle', { timeout: 20_000 }).catch(() => undefined)
+				// Let the SPA render its page before scanning: wait until the app
+				// content has children and no loading spinner remains (networkidle
+				// never settles on Nextcloud, ADR-074 rule 4).
+				await page.waitForFunction(
+					() => {
+						const content = document.querySelector('#app-content, #content')
+						return !!content && content.children.length > 0
+							&& !content.querySelector('.loading-icon, .icon-loading')
+					},
+					undefined,
+					{ timeout: 20_000 },
+				).catch(() => undefined)
 				record.url = new URL(page.url()).pathname
 				const results = await new AxeBuilder({ page }).withTags(TAGS).analyze()
 				record.status = 'scanned'
