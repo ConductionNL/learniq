@@ -425,11 +425,11 @@ export default {
 
 .item-analysis__distractor-bar--high {
 	background: var(--color-success);
-	color: var(--color-primary-text, #fff);
+	color: var(--color-success-text);
 }
 
 .item-analysis__distractor-bar--low {
 	background: var(--color-warning);
-	color: var(--color-primary-text, #fff);
+	color: var(--color-warning-text);
 }
 </style>

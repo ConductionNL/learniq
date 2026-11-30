@@ -1102,7 +1102,7 @@ export default {
 	margin-left: var(--default-grid-baseline, 8px);
 	padding: 2px 6px;
 	background-color: var(--color-warning);
-	color: var(--color-main-background);
+	color: var(--color-warning-text);
 	border-radius: 3px;
 	font-size: 0.85em;
 }
