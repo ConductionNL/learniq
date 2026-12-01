@@ -646,7 +646,7 @@ class EmployerSitePages implements EmployerSitePagesInterface {
 	}//end pages()
 
 	/**
-	 * The overview (board MijnOverzicht): the greeting with the booking
+	 * The overview (board MyOverview): the greeting with the booking
 	 * button, the one thing that waits for her, and the coming course days.
 	 *
 	 * @return array<string, mixed>
@@ -672,7 +672,7 @@ class EmployerSitePages implements EmployerSitePagesInterface {
 	}//end overviewPage()
 
 	/**
-	 * The bookings (boards MijnLijst and Detail): every booking as a dated
+	 * The bookings (boards MyList and Detail): every booking as a dated
 	 * row, then the open booking (chosen with the switcher) with its steps,
 	 * its participants and its course day, and the two forms.
 	 *
@@ -695,7 +695,7 @@ class EmployerSitePages implements EmployerSitePagesInterface {
 	}//end bookingsPage()
 
 	/**
-	 * The certificates on the overview (board MijnOverzicht): the course, who
+	 * The certificates on the overview (board MyOverview): the course, who
 	 * holds it, the expiry as a pill and in words, and the booked renewal.
 	 *
 	 * @return array<string, mixed>

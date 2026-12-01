@@ -1156,7 +1156,7 @@
       },
       "screen": {
         "canvas": "design-system",
-        "board": "LqCfVerplichtingen"
+        "board": "LqCfObligations"
       }
     },
     {
@@ -1192,7 +1192,7 @@
       },
       "screen": {
         "canvas": "design-system",
-        "board": "LqCfVerplichting"
+        "board": "LqCfObligation"
       }
     },
     {
@@ -1232,7 +1232,7 @@
       "note": "Downgraded 2026-09-27 from built.state 'built' and learniq 'yes' (learniq#947): the BulkEnrol page names CnWizardDialog, which src/registry.js does not register, so /enrolments/bulk renders 'This page is empty'. The manifest page is there; the screen is not. Built 2026-09-27 (learniq#947): /enrolments/bulk now mounts BulkEnrolView, which enrols a whole department (and everything under it), a cohort or picked learners in one course and skips learners with an open enrolment.",
       "screen": {
         "canvas": "design-system",
-        "board": "LqCfGroepInschrijven"
+        "board": "LqCfEnrolGroup"
       }
     },
     {
@@ -1268,9 +1268,9 @@
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
         "board": [
-          "LqMijnLeren",
-          "LqLlMijnLeren",
-          "LqZoVandaag"
+          "LqMyLearning",
+          "LqLearnerMyLearning",
+          "LqCareToday"
         ]
       }
     },
@@ -1307,7 +1307,7 @@
       },
       "screen": {
         "canvas": "design-system",
-        "board": "LqCfVerplichting"
+        "board": "LqCfObligation"
       }
     },
     {
@@ -1343,7 +1343,7 @@
       },
       "screen": {
         "canvas": "design-system",
-        "board": "LqCfVerplichting"
+        "board": "LqCfObligation"
       }
     },
     {
@@ -1382,7 +1382,7 @@
       },
       "screen": {
         "canvas": "design-system",
-        "board": "LqCfVerplichting"
+        "board": "LqCfObligation"
       }
     },
     {
@@ -1418,7 +1418,7 @@
       },
       "screen": {
         "canvas": "design-system",
-        "board": "LqCfVerplichting"
+        "board": "LqCfObligation"
       }
     },
     {
@@ -1455,7 +1455,7 @@
       },
       "screen": {
         "canvas": "design-system",
-        "board": "LqCfTrainingVastleggen"
+        "board": "LqCfRecordTraining"
       }
     },
     {
@@ -1490,7 +1490,7 @@
       },
       "screen": {
         "canvas": "design-system",
-        "board": "LqCfTrainingVastleggen"
+        "board": "LqCfRecordTraining"
       }
     },
     {
@@ -1528,7 +1528,7 @@
       },
       "screen": {
         "canvas": "design-system",
-        "board": "LqCfTrainingVastleggen"
+        "board": "LqCfRecordTraining"
       }
     },
     {
@@ -1565,7 +1565,7 @@
       "note": "Downgraded 2026-09-27 from built.state 'built' and learniq 'yes' (learniq#952): POST /api/external-training/bulk exists (appinfo/routes.php:82) but nothing in src/ calls /api/external-training/, so no page offers the bulk upload.",
       "screen": {
         "canvas": "design-system",
-        "board": "LqCfTrainingVastleggen"
+        "board": "LqCfRecordTraining"
       }
     },
     {
@@ -1600,7 +1600,7 @@
       },
       "screen": {
         "canvas": "design-system",
-        "board": "LqCfAuditpakket"
+        "board": "LqCfAuditPack"
       }
     },
     {
@@ -1638,7 +1638,7 @@
       },
       "screen": {
         "canvas": "design-system",
-        "board": "LqCfAuditpakket"
+        "board": "LqCfAuditPack"
       }
     },
     {
@@ -1782,7 +1782,7 @@
       },
       "screen": {
         "canvas": "design-system",
-        "board": "LqCfVerplichtingen"
+        "board": "LqCfObligations"
       }
     },
     {
@@ -1819,7 +1819,7 @@
       },
       "screen": {
         "canvas": "design-system",
-        "board": "LqCfVerplichting"
+        "board": "LqCfObligation"
       }
     },
     {
@@ -1855,8 +1855,8 @@
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
         "board": [
-          "LqMijnLeren",
-          "LqLlMijnLeren"
+          "LqMyLearning",
+          "LqLearnerMyLearning"
         ]
       }
     },
@@ -2010,7 +2010,7 @@
       },
       "screen": {
         "canvas": "design-system",
-        "board": "LqVerifieren"
+        "board": "LqVerify"
       }
     },
     {
@@ -2045,7 +2045,7 @@
       },
       "screen": {
         "canvas": "design-system",
-        "board": "LqCertificaten"
+        "board": "LqCertificates"
       }
     },
     {
@@ -2116,7 +2116,7 @@
       },
       "screen": {
         "canvas": "design-system",
-        "board": "LqCertificaten"
+        "board": "LqCertificates"
       }
     },
     {
@@ -2196,7 +2196,7 @@
       },
       "screen": {
         "canvas": "design-system",
-        "board": "LqLlCertificaat"
+        "board": "LqLearnerCertificate"
       }
     },
     {
@@ -2233,7 +2233,7 @@
       },
       "screen": {
         "canvas": "design-system",
-        "board": "LqLlCertificaat"
+        "board": "LqLearnerCertificate"
       }
     },
     {
@@ -2268,7 +2268,7 @@
       },
       "screen": {
         "canvas": "design-system",
-        "board": "LqCfTrainingVastleggen"
+        "board": "LqCfRecordTraining"
       }
     },
     {
@@ -2307,7 +2307,7 @@
       },
       "screen": {
         "canvas": "design-system",
-        "board": "LqAppInstellingen"
+        "board": "LqAppSettings"
       }
     },
     {
@@ -2343,7 +2343,7 @@
       },
       "screen": {
         "canvas": "design-system",
-        "board": "LqLlCertificaat"
+        "board": "LqLearnerCertificate"
       }
     },
     {
@@ -2380,8 +2380,8 @@
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
         "board": [
-          "LqCursus",
-          "LqLlCertificaat"
+          "LqCourse",
+          "LqLearnerCertificate"
         ]
       }
     },
@@ -2418,7 +2418,7 @@
       },
       "screen": {
         "canvas": "design-system",
-        "board": "LqLlCertificaat"
+        "board": "LqLearnerCertificate"
       }
     },
     {
@@ -2457,7 +2457,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "LqLlLeerdossier"
+        "board": "LqLearnerLearningFile"
       }
     },
     {
@@ -2496,7 +2496,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "LqCursus"
+        "board": "LqCourse"
       }
     },
     {
@@ -2531,7 +2531,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "LqCursus"
+        "board": "LqCourse"
       }
     },
     {
@@ -2566,7 +2566,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "LqCursus"
+        "board": "LqCourse"
       }
     },
     {
@@ -2604,7 +2604,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "LqLesMaken"
+        "board": "LqCreateLesson"
       }
     },
     {
@@ -2639,7 +2639,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "LqLesmap"
+        "board": "LqLessonFolder"
       }
     },
     {
@@ -2674,7 +2674,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "LqLesmap"
+        "board": "LqLessonFolder"
       }
     },
     {
@@ -2712,7 +2712,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "LqLesmap"
+        "board": "LqLessonFolder"
       }
     },
     {
@@ -2748,8 +2748,8 @@
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
         "board": [
-          "LqCursusDelen",
-          "LqTlPubliceren"
+          "LqShareCourse",
+          "LqTeacherPublish"
         ]
       }
     },
@@ -2788,7 +2788,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "LqLesmap"
+        "board": "LqLessonFolder"
       }
     },
     {
@@ -2824,7 +2824,7 @@
       },
       "screen": {
         "canvas": "design-system",
-        "board": "LqLlLesCmi5"
+        "board": "LqLearnerLessonCmi5"
       }
     },
     {
@@ -2899,7 +2899,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "LqLesMaken"
+        "board": "LqCreateLesson"
       }
     },
     {
@@ -2970,7 +2970,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "LqLlLesVolgen"
+        "board": "LqLearnerFollowLesson"
       }
     },
     {
@@ -3005,7 +3005,7 @@
       },
       "screen": {
         "canvas": "design-system",
-        "board": "LqCursusInstellingen"
+        "board": "LqCourseSettings"
       }
     },
     {
@@ -3040,7 +3040,7 @@
       },
       "screen": {
         "canvas": "design-system",
-        "board": "LqCursusInstellingen"
+        "board": "LqCourseSettings"
       }
     },
     {
@@ -3075,7 +3075,7 @@
       },
       "screen": {
         "canvas": "design-system",
-        "board": "LqCursusInstellingen"
+        "board": "LqCourseSettings"
       }
     },
     {
@@ -3111,8 +3111,8 @@
       "screen": {
         "canvas": "design-system",
         "board": [
-          "LqCursusInstellingen",
-          "LqBsaBesluit"
+          "LqCourseSettings",
+          "LqBsaDecision"
         ]
       }
     },
@@ -3149,9 +3149,9 @@
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
         "board": [
-          "LqGroep",
-          "LqLeerling",
-          "LqLeerlingen"
+          "LqGroup",
+          "LqLearner",
+          "LqLearners"
         ]
       }
     },
@@ -3188,9 +3188,9 @@
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
         "board": [
-          "LqGroepen",
-          "LqGroep",
-          "LqNieuweGroep"
+          "LqGroups",
+          "LqGroup",
+          "LqNewGroup"
         ]
       }
     },
@@ -3227,7 +3227,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "LqGroep"
+        "board": "LqGroup"
       }
     },
     {
@@ -3263,8 +3263,8 @@
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
         "board": [
-          "LqMijnLeren",
-          "LqLlMijnLeren"
+          "LqMyLearning",
+          "LqLearnerMyLearning"
         ]
       }
     },
@@ -3301,7 +3301,7 @@
       },
       "screen": {
         "canvas": "design-system",
-        "board": "LqLeerlingInschrijvingen"
+        "board": "LqLearnerEnrolments"
       }
     },
     {
@@ -3340,8 +3340,8 @@
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
         "board": [
-          "LqMijnLeren",
-          "LqLlMijnLeren"
+          "LqMyLearning",
+          "LqLearnerMyLearning"
         ]
       }
     },
@@ -3382,8 +3382,8 @@
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
         "board": [
-          "LqCoAanmeldingen",
-          "LqCoAanmelding"
+          "LqCoRegistrations",
+          "LqCoRegistration"
         ]
       }
     },
@@ -3423,7 +3423,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "LqCoBeoordelen"
+        "board": "LqCoAdmissions"
       }
     },
     {
@@ -3458,7 +3458,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "LqCoAanmelding"
+        "board": "LqCoRegistration"
       }
     },
     {
@@ -3493,7 +3493,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "LqCoAanmelding"
+        "board": "LqCoRegistration"
       }
     },
     {
@@ -3532,8 +3532,8 @@
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
         "board": [
-          "LqLlVakkenKiezen",
-          "LqOuVakkenKiezen"
+          "LqLearnerChooseSubjects",
+          "LqParentChooseSubjects"
         ]
       }
     },
@@ -3573,7 +3573,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "LqOuVakkenKiezen"
+        "board": "LqParentChooseSubjects"
       }
     },
     {
@@ -3612,7 +3612,7 @@
       },
       "screen": {
         "canvas": "design-system",
-        "board": "LqSchooljaar"
+        "board": "LqSchoolYear"
       }
     },
     {
@@ -3647,7 +3647,7 @@
       },
       "screen": {
         "canvas": "design-system",
-        "board": "LqSchooljaar"
+        "board": "LqSchoolYear"
       }
     },
     {
@@ -3682,7 +3682,7 @@
       },
       "screen": {
         "canvas": "design-system",
-        "board": "LqSchooljaar"
+        "board": "LqSchoolYear"
       }
     },
     {
@@ -3717,7 +3717,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "LqCoAanmelding"
+        "board": "LqCoRegistration"
       }
     },
     {
@@ -3752,7 +3752,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "LqItembank"
+        "board": "LqItemBank"
       }
     },
     {
@@ -3787,7 +3787,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "LqItembank"
+        "board": "LqItemBank"
       }
     },
     {
@@ -3822,7 +3822,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "LqItembank"
+        "board": "LqItemBank"
       }
     },
     {
@@ -3858,8 +3858,8 @@
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
         "board": [
-          "LqLessen",
-          "LqItembank"
+          "LqLessons",
+          "LqItemBank"
         ]
       }
     },
@@ -3898,7 +3898,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "LqItembank"
+        "board": "LqItemBank"
       }
     },
     {
@@ -3936,7 +3936,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "LqItembank"
+        "board": "LqItemBank"
       }
     },
     {
@@ -3971,7 +3971,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "LqToetsNakijken"
+        "board": "LqMarkTest"
       }
     },
     {
@@ -4006,7 +4006,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "LqLlToetsMaken"
+        "board": "LqLearnerTakeTest"
       }
     },
     {
@@ -4041,7 +4041,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "LqToetsNakijken"
+        "board": "LqMarkTest"
       }
     },
     {
@@ -4076,7 +4076,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "LqItemanalyse"
+        "board": "LqItemAnalysis"
       }
     },
     {
@@ -4114,7 +4114,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "LqItemanalyse"
+        "board": "LqItemAnalysis"
       }
     },
     {
@@ -4149,7 +4149,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "LqItemanalyse"
+        "board": "LqItemAnalysis"
       }
     },
     {
@@ -4259,7 +4259,7 @@
       },
       "screen": {
         "canvas": "design-system",
-        "board": "LqLeerlingInschrijvingen"
+        "board": "LqLearnerEnrolments"
       }
     },
     {
@@ -4294,7 +4294,7 @@
       },
       "screen": {
         "canvas": "design-system",
-        "board": "LqExZaken"
+        "board": "LqExCases"
       }
     },
     {
@@ -4332,7 +4332,7 @@
       },
       "screen": {
         "canvas": "design-system",
-        "board": "LqExZaak"
+        "board": "LqExCase"
       }
     },
     {
@@ -4367,7 +4367,7 @@
       },
       "screen": {
         "canvas": "design-system",
-        "board": "LqExZaak"
+        "board": "LqExCase"
       }
     },
     {
@@ -4403,8 +4403,8 @@
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
         "board": [
-          "LqLessen",
-          "LqOpdracht"
+          "LqLessons",
+          "LqAssignment"
         ]
       }
     },
@@ -4444,7 +4444,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "LqLlInleveren"
+        "board": "LqLearnerHandIn"
       }
     },
     {
@@ -4482,7 +4482,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "LqOpdracht"
+        "board": "LqAssignment"
       }
     },
     {
@@ -4518,8 +4518,8 @@
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
         "board": [
-          "LqOpdracht",
-          "LqLlInleveren"
+          "LqAssignment",
+          "LqLearnerHandIn"
         ]
       }
     },
@@ -4555,7 +4555,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "LqInleveringNakijken"
+        "board": "LqMarkSubmission"
       }
     },
     {
@@ -4594,7 +4594,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "LqInleveringNakijken"
+        "board": "LqMarkSubmission"
       }
     },
     {
@@ -4629,7 +4629,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "LqPeerreview"
+        "board": "LqPeerReview"
       }
     },
     {
@@ -4664,7 +4664,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "LqOpdracht"
+        "board": "LqAssignment"
       }
     },
     {
@@ -4699,7 +4699,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "LqInleveringNakijken"
+        "board": "LqMarkSubmission"
       }
     },
     {
@@ -4735,7 +4735,7 @@
       },
       "screen": {
         "canvas": "design-system",
-        "board": "LqLlCijfers"
+        "board": "LqLearnerGrades"
       }
     },
     {
@@ -4800,7 +4800,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "LqInleveringNakijken"
+        "board": "LqMarkSubmission"
       }
     },
     {
@@ -4839,7 +4839,7 @@
       },
       "screen": {
         "canvas": "design-system",
-        "board": "LqCijferschaal"
+        "board": "LqGradeScale"
       }
     },
     {
@@ -4878,9 +4878,9 @@
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
         "board": [
-          "LqCijferInvoeren",
-          "LqCijferlijst",
-          "LqCijfers"
+          "LqEnterGrade",
+          "LqGradeList",
+          "LqGrades"
         ]
       }
     },
@@ -4919,7 +4919,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "LqCijferlijst"
+        "board": "LqGradeList"
       }
     },
     {
@@ -4958,7 +4958,7 @@
       },
       "screen": {
         "canvas": "design-system",
-        "board": "LqLlCijfers"
+        "board": "LqLearnerGrades"
       }
     },
     {
@@ -4993,7 +4993,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "LqCijferlijst"
+        "board": "LqGradeList"
       }
     },
     {
@@ -5028,7 +5028,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "LqRapportvergadering"
+        "board": "LqReportMeeting"
       }
     },
     {
@@ -5066,7 +5066,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "LqRapportvergadering"
+        "board": "LqReportMeeting"
       }
     },
     {
@@ -5101,7 +5101,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "LqRapportvergadering"
+        "board": "LqReportMeeting"
       }
     },
     {
@@ -5142,7 +5142,7 @@
       },
       "screen": {
         "canvas": "design-system",
-        "board": "LqLlCijfers"
+        "board": "LqLearnerGrades"
       }
     },
     {
@@ -5215,7 +5215,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "LqLesMaken"
+        "board": "LqCreateLesson"
       }
     },
     {
@@ -5250,7 +5250,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "LqVoortgang"
+        "board": "LqProgress"
       }
     },
     {
@@ -5290,8 +5290,8 @@
       "screen": {
         "canvas": "design-system",
         "board": [
-          "LqVaardigheden",
-          "LqDekkingsmatrix"
+          "LqSkills",
+          "LqCoverageMatrix"
         ]
       }
     },
@@ -5327,7 +5327,7 @@
       },
       "screen": {
         "canvas": "design-system",
-        "board": "LqStudievoortgang"
+        "board": "LqStudyProgress"
       }
     },
     {
@@ -5365,7 +5365,7 @@
       },
       "screen": {
         "canvas": "design-system",
-        "board": "LqBsaBesluit"
+        "board": "LqBsaDecision"
       }
     },
     {
@@ -5403,7 +5403,7 @@
       },
       "screen": {
         "canvas": "design-system",
-        "board": "LqBsaBesluit"
+        "board": "LqBsaDecision"
       }
     },
     {
@@ -5439,8 +5439,8 @@
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
         "board": [
-          "LqVoortgang",
-          "LqTlVandaag"
+          "LqProgress",
+          "LqTeacherToday"
         ]
       }
     },
@@ -5476,7 +5476,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "LqGroepstrend"
+        "board": "LqGroupTrend"
       }
     },
     {
@@ -5515,7 +5515,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "LqLeerplan"
+        "board": "LqLearningPlan"
       }
     },
     {
@@ -5550,7 +5550,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "LqLeerplan"
+        "board": "LqLearningPlan"
       }
     },
     {
@@ -5589,7 +5589,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "LqLeerplan"
+        "board": "LqLearningPlan"
       }
     },
     {
@@ -5627,7 +5627,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "LqLeerplan"
+        "board": "LqLearningPlan"
       }
     },
     {
@@ -5662,7 +5662,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "LqLeerplan"
+        "board": "LqLearningPlan"
       }
     },
     {
@@ -5700,7 +5700,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "LqGroepsplan"
+        "board": "LqGroupPlan"
       }
     },
     {
@@ -5735,7 +5735,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "LqGroepsplan"
+        "board": "LqGroupPlan"
       }
     },
     {
@@ -5772,8 +5772,8 @@
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
         "board": [
           "LqDossier",
-          "LqNotitie",
-          "LqNieuweNotitie"
+          "LqNote",
+          "LqNewNote"
         ]
       }
     },
@@ -5811,8 +5811,8 @@
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
         "board": [
           "LqDossier",
-          "LqNieuweNotitie",
-          "LqDossierTijdlijn"
+          "LqNewNote",
+          "LqDossierTimeline"
         ]
       }
     },
@@ -5854,7 +5854,7 @@
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
         "board": [
           "LqDossier",
-          "LqDossierTijdlijn"
+          "LqDossierTimeline"
         ]
       }
     },
@@ -5890,7 +5890,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "LqDossierTijdlijn"
+        "board": "LqDossierTimeline"
       }
     },
     {
@@ -5926,7 +5926,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "LqLeerplan"
+        "board": "LqLearningPlan"
       }
     },
     {
@@ -5964,7 +5964,7 @@
       },
       "screen": {
         "canvas": "design-system",
-        "board": "LqZoOndersteuning"
+        "board": "LqCareSupport"
       }
     },
     {
@@ -5999,7 +5999,7 @@
       },
       "screen": {
         "canvas": "design-system",
-        "board": "LqZoOndersteuning"
+        "board": "LqCareSupport"
       }
     },
     {
@@ -6038,7 +6038,7 @@
       },
       "screen": {
         "canvas": "design-system",
-        "board": "LqVerzuimsignaal"
+        "board": "LqAbsenceSignal"
       }
     },
     {
@@ -6077,9 +6077,9 @@
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
         "board": [
-          "LqAanwezigheid",
-          "LqLes",
-          "LqRegistratie"
+          "LqAttendance",
+          "LqLesson",
+          "LqAttendanceRecord"
         ]
       }
     },
@@ -6154,7 +6154,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "LqAanwezigheidLijst"
+        "board": "LqAttendanceList"
       }
     },
     {
@@ -6193,7 +6193,7 @@
       },
       "screen": {
         "canvas": "design-system",
-        "board": "LqVerzuimgrens"
+        "board": "LqAbsenceThreshold"
       }
     },
     {
@@ -6230,7 +6230,7 @@
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
         "board": [
           "LqDashboard",
-          "LqGroep"
+          "LqGroup"
         ]
       }
     },
@@ -6275,8 +6275,8 @@
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
         "board": [
-          "LqAanwezigheidLijst",
-          "LqVerzuimsignaal"
+          "LqAttendanceList",
+          "LqAbsenceSignal"
         ]
       }
     },
@@ -6312,7 +6312,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "LqLesBeheren"
+        "board": "LqManageLesson"
       }
     },
     {
@@ -6352,8 +6352,8 @@
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
         "board": [
-          "LqLesBeheren",
-          "LqCoConflicten"
+          "LqManageLesson",
+          "LqCoConflicts"
         ]
       }
     },
@@ -6389,7 +6389,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "LqCoConflicten"
+        "board": "LqCoConflicts"
       }
     },
     {
@@ -6427,7 +6427,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "LqCoConflicten"
+        "board": "LqCoConflicts"
       }
     },
     {
@@ -6467,7 +6467,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "LqCoRoosterImporteren"
+        "board": "LqCoImportTimetable"
       }
     },
     {
@@ -6507,10 +6507,10 @@
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
         "board": [
-          "LqLesBeheren",
-          "LqRooster",
-          "LqLlRooster",
-          "LqOuRooster"
+          "LqManageLesson",
+          "LqTimetable",
+          "LqLearnerTimetable",
+          "LqParentTimetable"
         ]
       }
     },
@@ -6551,10 +6551,10 @@
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
         "board": [
-          "LqRooster",
-          "LqRoosters",
-          "LqLesNotitie",
-          "LqLlRooster"
+          "LqTimetable",
+          "LqTimetables",
+          "LqLessonNote",
+          "LqLearnerTimetable"
         ]
       }
     },
@@ -6592,8 +6592,8 @@
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
         "board": [
-          "LqAgendaAbonneren",
-          "LqLlRooster"
+          "LqSubscribeCalendar",
+          "LqLearnerTimetable"
         ]
       }
     },
@@ -6630,7 +6630,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "LqLlVandaag"
+        "board": "LqLearnerToday"
       }
     },
     {
@@ -6671,10 +6671,10 @@
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
         "board": [
-          "LqOuLeerdossier",
-          "LqOuMijnLeren",
-          "LqOuRooster",
-          "LqOuVandaag"
+          "LqParentLearningFile",
+          "LqParentMyLearning",
+          "LqParentTimetable",
+          "LqParentToday"
         ]
       }
     },
@@ -6710,7 +6710,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "LqCoPlanbord"
+        "board": "LqCoPlanningBoard"
       }
     },
     {
@@ -6748,7 +6748,7 @@
       },
       "screen": {
         "canvas": "design-system",
-        "board": "LqGesprekBeschikbaarheid"
+        "board": "LqMeetingAvailability"
       }
     },
     {
@@ -6786,7 +6786,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "LqOuGesprekBoeken"
+        "board": "LqParentBookMeeting"
       }
     },
     {
@@ -6821,7 +6821,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "LqCoPlanbord"
+        "board": "LqCoPlanningBoard"
       }
     },
     {
@@ -6891,7 +6891,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "LqGespreksverslag"
+        "board": "LqMeetingReport"
       }
     },
     {
@@ -6964,7 +6964,7 @@
       },
       "screen": {
         "canvas": "design-system",
-        "board": "LqLlPortfolio"
+        "board": "LqLearnerPortfolio"
       }
     },
     {
@@ -7034,7 +7034,7 @@
       },
       "screen": {
         "canvas": "design-system",
-        "board": "LqLlPortfolio"
+        "board": "LqLearnerPortfolio"
       }
     },
     {
@@ -7073,8 +7073,8 @@
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
         "board": [
-          "LqLlLeerdossier",
-          "LqOuLeerdossier"
+          "LqLearnerLearningFile",
+          "LqParentLearningFile"
         ]
       }
     },
@@ -7111,7 +7111,7 @@
       },
       "screen": {
         "canvas": "design-system",
-        "board": "LqVerifieren"
+        "board": "LqVerify"
       }
     },
     {
@@ -7147,7 +7147,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "LqLlLeerdossier"
+        "board": "LqLearnerLearningFile"
       }
     },
     {
@@ -7204,7 +7204,7 @@
       "note": "Row added 12 Nov 2026 (decision 395): open change permission-slips built a capability no row had.",
       "screen": {
         "canvas": "design-system",
-        "board": "LqToestemmingen"
+        "board": "LqConsents"
       }
     },
     {
@@ -7278,7 +7278,7 @@
       },
       "screen": {
         "canvas": "design-system",
-        "board": "LqBpvPlaatsingen"
+        "board": "LqBpvPlacements"
       }
     },
     {
@@ -7314,7 +7314,7 @@
       },
       "screen": {
         "canvas": "design-system",
-        "board": "LqBpvPlaatsingen"
+        "board": "LqBpvPlacements"
       }
     },
     {
@@ -7349,7 +7349,7 @@
       },
       "screen": {
         "canvas": "design-system",
-        "board": "LqBpvPlaatsing"
+        "board": "LqBpvPlacement"
       }
     },
     {
@@ -7387,7 +7387,7 @@
       },
       "screen": {
         "canvas": "design-system",
-        "board": "LqBpvPlaatsing"
+        "board": "LqBpvPlacement"
       }
     },
     {
@@ -7426,7 +7426,7 @@
       },
       "screen": {
         "canvas": "design-system",
-        "board": "LqBpvPlaatsing"
+        "board": "LqBpvPlacement"
       }
     },
     {
@@ -7462,7 +7462,7 @@
       },
       "screen": {
         "canvas": "design-system",
-        "board": "LqBpvPlaatsing"
+        "board": "LqBpvPlacement"
       }
     },
     {
@@ -7500,7 +7500,7 @@
       },
       "screen": {
         "canvas": "design-system",
-        "board": "LqBpvPlaatsing"
+        "board": "LqBpvPlacement"
       }
     },
     {
@@ -7536,7 +7536,7 @@
       },
       "screen": {
         "canvas": "design-system",
-        "board": "LqBpvPlaatsing"
+        "board": "LqBpvPlacement"
       }
     },
     {
@@ -7571,7 +7571,7 @@
       },
       "screen": {
         "canvas": "design-system",
-        "board": "LqLlPortfolio"
+        "board": "LqLearnerPortfolio"
       }
     },
     {
@@ -7606,7 +7606,7 @@
       },
       "screen": {
         "canvas": "design-system",
-        "board": "LqBpvPlaatsingen"
+        "board": "LqBpvPlacements"
       }
     },
     {
@@ -7663,7 +7663,7 @@
       "note": "Row added 12 Nov 2026 (decision 395): open change bpv-coach-today-and-placement-board built a capability no row had.",
       "screen": {
         "canvas": "design-system",
-        "board": "esdoornveen/LqBord"
+        "board": "esdoornveen/LqBoard"
       }
     },
     {
@@ -7771,7 +7771,7 @@
       },
       "screen": {
         "canvas": "design-system",
-        "board": "LqBeheerRechten"
+        "board": "LqAdminPermissions"
       }
     },
     {
@@ -7806,7 +7806,7 @@
       },
       "screen": {
         "canvas": "design-system",
-        "board": "LqBeheerRechten"
+        "board": "LqAdminPermissions"
       }
     },
     {
@@ -7947,7 +7947,7 @@
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
         "board": [
           "LqCfPartners",
-          "LqAppInstellingen"
+          "LqAppSettings"
         ]
       }
     },
@@ -7984,8 +7984,8 @@
       "screen": {
         "canvas": "design-system",
         "board": [
-          "LqAppInstellingen",
-          "LqCfAuditpakket"
+          "LqAppSettings",
+          "LqCfAuditPack"
         ]
       }
     },
@@ -8024,8 +8024,8 @@
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
         "board": [
-          "LqCfPrivacyverzoeken",
-          "LqCfPrivacyverzoek"
+          "LqCfPrivacyRequests",
+          "LqCfPrivacyRequest"
         ]
       }
     },
@@ -8062,8 +8062,8 @@
       "screen": {
         "canvas": "design-system",
         "board": [
-          "LqAppInstellingen",
-          "LqCfAuditpakket"
+          "LqAppSettings",
+          "LqCfAuditPack"
         ]
       }
     },
@@ -8099,7 +8099,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "LqCfToegankelijkheid"
+        "board": "LqCfAccessibility"
       }
     },
     {
@@ -8136,8 +8136,8 @@
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
         "board": [
-          "LqCfToegankelijkheid",
-          "LqCfBeperkingen"
+          "LqCfAccessibility",
+          "LqCfLimitations"
         ]
       }
     },
@@ -8173,7 +8173,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "LqBarriereMelden"
+        "board": "LqReportBarrier"
       }
     },
     {
@@ -8208,7 +8208,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "LqCfAiVerwerking"
+        "board": "LqCfAiProcessing"
       }
     },
     {
@@ -8247,7 +8247,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "LqCfAiVerwerking"
+        "board": "LqCfAiProcessing"
       }
     },
     {
@@ -8282,7 +8282,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "LqCfAiVerwerking"
+        "board": "LqCfAiProcessing"
       }
     },
     {
@@ -8491,7 +8491,7 @@
       },
       "screen": {
         "canvas": "design-system",
-        "board": "LqSchoolkosten"
+        "board": "LqSchoolCosts"
       }
     },
     {
@@ -8526,7 +8526,7 @@
       },
       "screen": {
         "canvas": "design-system",
-        "board": "LqSchoolkosten"
+        "board": "LqSchoolCosts"
       }
     },
     {
@@ -8543,7 +8543,7 @@
           "openspec/specs/mcp-tool-surface :: Exactly five curated schemas declare the MCP dialect (REQ-001)",
           "openspec/specs/mcp-tool-surface :: Draft and archived content is not readable by non-admin callers (REQ-005)"
         ],
-        "plan": "openspec/changes/hermiq-ai-tooling"
+        "plan": "openspec/changes/archive/2026-11-30-hermiq-ai-tooling"
       },
       "provider": "self",
       "providerHow": "read: the logic is in this repository, at the path in built.evidence",
@@ -8639,7 +8639,7 @@
       },
       "screen": {
         "canvas": "design-system",
-        "board": "LqInstallatie"
+        "board": "LqInstallation"
       }
     },
     {
@@ -8677,7 +8677,7 @@
       },
       "screen": {
         "canvas": "design-system",
-        "board": "LqCursusInstellingen"
+        "board": "LqCourseSettings"
       }
     },
     {
@@ -8715,7 +8715,7 @@
       "note": "Demand-signal row added 2026-09-26 (tender). ProRail LMS tender 2026, requirement 84950/84951: compliance dashboard per department with certification percentage, upcoming deadlines and expired qualifications, aggregated to director level. built.state was 'partial', outside the schema enum; set to 'building' 2026-09-27, the value this file uses for a partly built row. Built 2026-09-27 (learniq#951): LearnerProfile.department is a path (Operations/Infra/Team A) and the compliance page shows one row per level, team to department to directorate, with coverage percentage (only learners each regulation's audience scope covers), mandatory training due within 30 days, overdue, and expired credentials.",
       "screen": {
         "canvas": "design-system",
-        "board": "LqCfVerplichtingen"
+        "board": "LqCfObligations"
       }
     },
     {
@@ -8758,7 +8758,7 @@
       "note": "Demand-signal row added 2026-09-26 (tender). ProRail requirement 84953: automated link with AFAS, staff, function and role data used to assign and monitor learning and compliance obligations. Partly built 2026-09-27 (learniq#951): publishing a regulation enrols the learners its audience scope covers (department with sub-departments, or roles) in its mandatory courses; no HR (AFAS) connection yet, so the row stays partial.",
       "screen": {
         "canvas": "design-system",
-        "board": "LqCfVerplichting"
+        "board": "LqCfObligation"
       }
     },
     {
@@ -8796,7 +8796,7 @@
       "note": "Demand-signal row added 2026-09-26 (tender). ProRail requirement 84940: compliance processes with recertification, signals, and recording exceptions and exemptions. built.state was 'partial', outside the schema enum; set to 'building' 2026-09-27, the value this file uses for a partly built row.",
       "screen": {
         "canvas": "design-system",
-        "board": "LqCfVrijstellingen"
+        "board": "LqCfExemptions"
       }
     },
     {
@@ -8837,7 +8837,7 @@
       "note": "Demand-signal row added 2026-09-26 (tender). ProRail requirement 84942: migrate mandatory certifications for at least 4000 staff with start and end dates from the previous system. built.state was 'partial', outside the schema enum; set to 'building' 2026-09-27, the value this file uses for a partly built row.",
       "screen": {
         "canvas": "design-system",
-        "board": "LqCertificaten"
+        "board": "LqCertificates"
       }
     },
     {
@@ -8907,7 +8907,7 @@
       "note": "Demand-signal row added 2026-09-26 (tender). ProRail requirement 84943: a test can only be taken in specific time slots or under conditions such as a password. built.state was 'partial', outside the schema enum; set to 'building' 2026-09-27, the value this file uses for a partly built row. Built 2026-09-27 (learniq#946): the window is enforced on the server when an attempt is created, evaluated live from the dates, and an optional write-only access code gates the start. No per-person window overrides or IP range, which Moodle and ILIAS also offer.",
       "screen": {
         "canvas": "design-system",
-        "board": "LqToetsInstellingen"
+        "board": "LqTestSettings"
       }
     },
     {
@@ -8945,7 +8945,7 @@
       "note": "Demand-signal row added 2026-09-26 (tender). ProRail requirement 84945: test results down to detail level for the manager, including the individual answers per employee. Built 2026-09-27 (learniq#949): x-property-rbac was never read by OpenRegister, so results were readable by every signed-in user. The enforced authorization block now grants read to the learner, their manager (stamped from LearnerProfile.managerId) and the course's teachers (stamped from Cohort.teacherIds), responses included. Results created before this change carry no stamp, so only the learner and admins see those.",
       "screen": {
         "canvas": "design-system",
-        "board": "LqTeamResultaten"
+        "board": "LqTeamResults"
       }
     },
     {
@@ -8984,8 +8984,8 @@
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
         "board": [
-          "LqMijnLeren",
-          "LqLlMijnLeren"
+          "LqMyLearning",
+          "LqLearnerMyLearning"
         ]
       }
     },
@@ -9065,7 +9065,7 @@
       "note": "Demand-signal row added 2026-09-26 (tender). ProRail requirement 84955 and Grafisch Lyceum Rotterdam requirement 206638: external providers' courses offered inside the LMS.",
       "screen": {
         "canvas": "design-system",
-        "board": "LqLlAanbod"
+        "board": "LqLearnerOffer"
       }
     },
     {
@@ -9136,8 +9136,8 @@
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
         "board": [
-          "LqCijfer",
-          "LqCijfers"
+          "LqGrade",
+          "LqGrades"
         ]
       }
     },
@@ -9176,7 +9176,7 @@
       "note": "Demand-signal row added 2026-09-26 (tender). GLR requirement 206628: adaptivity, learners are led automatically to the next part when they complete a question or component correctly. Also on the ILIAS roadmap. built.state was 'partial', outside the schema enum; set to 'building' 2026-09-27, the value this file uses for a partly built row.",
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "LqLesMaken"
+        "board": "LqCreateLesson"
       }
     },
     {
@@ -9214,7 +9214,7 @@
       "note": "Demand-signal row added 2026-09-26 (tender). GLR requirement 206630: teachers view the material and learning environment from the student's perspective. built.state was 'partial', outside the schema enum; set to 'building' 2026-09-27, the value this file uses for a partly built row.",
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "LqCursus"
+        "board": "LqCourse"
       }
     },
     {
@@ -9253,8 +9253,8 @@
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
         "board": [
-          "LqGroep",
-          "LqLlWerkgroepen"
+          "LqGroup",
+          "LqLearnerWorkGroups"
         ]
       }
     },
@@ -9330,7 +9330,7 @@
       "note": "Demand-signal row added 2026-09-26 (tender). GLR requirement 206641: create, change and use surveys and evaluations in a standardised way. built.state was 'partial', outside the schema enum; set to 'building' 2026-09-27, the value this file uses for a partly built row.",
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "LqLlEvaluaties"
+        "board": "LqLearnerEvaluations"
       }
     },
     {
@@ -9404,7 +9404,7 @@
       "note": "Demand-signal row added 2026-09-26 (tender). GLR requirement 206617: WCAG 2.1 level AA for interface, navigation and content, demonstrated on request. built.state was 'partial', outside the schema enum; set to 'building' 2026-09-27, the value this file uses for a partly built row.",
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "LqCfToegankelijkheid"
+        "board": "LqCfAccessibility"
       }
     },
     {
@@ -9448,8 +9448,8 @@
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
         "board": [
-          "LqGroepen",
-          "LqGroep"
+          "LqGroups",
+          "LqGroup"
         ]
       }
     },
@@ -9489,8 +9489,8 @@
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
         "board": [
-          "LqBeoordelaars",
-          "LqOpdracht"
+          "LqAssessors",
+          "LqAssignment"
         ]
       }
     },
@@ -9530,8 +9530,8 @@
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
         "board": [
-          "LqMijnLeren",
-          "LqLlMijnLeren"
+          "LqMyLearning",
+          "LqLearnerMyLearning"
         ]
       }
     },
@@ -9573,7 +9573,7 @@
       "note": "Demand-signal row added 2026-09-26 (featureRequest). moodle featureRequest: https://moodle.atlassian.net/browse/MDL-24443 (New Feature, Open, 87 votes): \"Merge Users: Add functionality to Moodle that allows site admins to merge two user profiles.\" (core lacks it; a contributed plugin fills it) built.state was 'partial', outside the schema enum; set to 'building' 2026-09-27, the value this file uses for a partly built row. Built 2026-09-27 (learniq#950): the merge transition requires LearnerMergeGuard (mergedInto must name another active profile, no open enrolment in the same course on both accounts) and LearnerMergeHandler moves enrolments, grades, attendance, credentials, portfolio entries and every other learner-owned record to the surviving profile; mergedInto stays set and the merged profile is kept for audit.",
       "screen": {
         "canvas": "design-system",
-        "board": "LqAccountsSamenvoegen"
+        "board": "LqMergeAccounts"
       }
     },
     {
@@ -9611,7 +9611,7 @@
       "note": "Demand-signal row added 2026-09-26 (changelog). moodle-workplace changelog: https://docs.moodle.org/501/en/Moodle_Workplace_release_notes : Workplace 5.1 \"Bulk Certificate Regeneration for Compliance: Administrators can now regenerate all issued certificates\" based on templates",
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "LqCursus"
+        "board": "LqCourse"
       }
     },
     {
@@ -9667,7 +9667,7 @@
       "note": "Row added 12 Nov 2026 (decision 395): open change exam-registration-and-certificate-issue built a capability no row had.",
       "screen": {
         "canvas": "design-system",
-        "board": "warmtepompacademie/LqRolC"
+        "board": "warmtepompacademie/LqRoleC"
       }
     },
     {
@@ -9706,8 +9706,8 @@
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
         "board": [
-          "LqLes",
-          "LqLlInchecken"
+          "LqLesson",
+          "LqLearnerCheckIn"
         ]
       }
     },
@@ -9747,8 +9747,8 @@
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
         "board": [
-          "LqAanwezigheid",
-          "LqRegistratie"
+          "LqAttendance",
+          "LqAttendanceRecord"
         ]
       }
     },
@@ -9787,11 +9787,11 @@
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
         "board": [
-          "LqZorgMelden",
-          "LqLlZorgMelden",
-          "LqOuZorgMelden",
-          "LqZoMeldingen",
-          "LqZoMelding"
+          "LqReportCare",
+          "LqLearnerReportCare",
+          "LqParentReportCare",
+          "LqCareReports",
+          "LqCareReport"
         ]
       }
     },
@@ -9865,7 +9865,7 @@
       "note": "Demand-signal row added 2026-09-26 (changelog). ilias changelog: https://www.ilias.de/en/download-ilias/ : ILIAS 11 (v11.0, May 2026) redesigned Scoring tab allows marking on a \"participant-by-participant basis or on a question-by-question basis\" built.state was 'partial', outside the schema enum; set to 'building' 2026-09-27, the value this file uses for a partly built row.",
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "LqToetsNakijken"
+        "board": "LqMarkTest"
       }
     },
     {
@@ -9907,9 +9907,9 @@
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
         "board": [
-          "LqLlCatalogus",
-          "LqTlAanmeldverzoeken",
-          "LqTlAfwijzen"
+          "LqLearnerCatalogue",
+          "LqTeacherRegistrationRequests",
+          "LqTeacherReject"
         ]
       }
     },
@@ -9942,8 +9942,8 @@
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
         "board": [
-          "LqLlVandaag",
-          "LqZoVandaag"
+          "LqLearnerToday",
+          "LqCareToday"
         ]
       }
     },
@@ -9978,7 +9978,7 @@
       "source": "spec-round-2026-10-07",
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "LqCoToetsweek"
+        "board": "LqCoTestWeek"
       }
     },
     {
@@ -10007,7 +10007,7 @@
       "note": "Row added 12 Nov 2026 (decision 395): open change practical-exam-assessment built a capability no row had.",
       "screen": {
         "canvas": "design-system",
-        "board": "warmtepompacademie/LqExamenBeoordeling"
+        "board": "warmtepompacademie/LqExamAssessment"
       }
     },
     {
@@ -10036,7 +10036,7 @@
       "note": "Row added 12 Nov 2026 (decision 395): open change exam-committee-today-and-keuzedelen built a capability no row had.",
       "screen": {
         "canvas": "design-system",
-        "board": "esdoornveen/LqRolC"
+        "board": "esdoornveen/LqRoleC"
       }
     },
     {
@@ -10071,8 +10071,8 @@
       "screen": {
         "canvas": "design-system",
         "board": [
-          "LqInstallatie",
-          "LqInstellingen"
+          "LqInstallation",
+          "LqSettings"
         ]
       }
     },
@@ -10138,10 +10138,10 @@
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
         "board": [
-          "LqLeerling",
-          "LqGroep",
-          "LqLes",
-          "LqOpdracht"
+          "LqLearner",
+          "LqGroup",
+          "LqLesson",
+          "LqAssignment"
         ]
       }
     },
@@ -10172,7 +10172,7 @@
       "source": "spec-round-2026-10-07",
       "screen": {
         "canvas": "design-system",
-        "board": "LqKoppelingen"
+        "board": "LqIntegrations"
       }
     },
     {
@@ -10227,7 +10227,7 @@
       "source": "spec-round-2026-10-07",
       "screen": {
         "canvas": "design-system",
-        "board": "LqInstellingen"
+        "board": "LqSettings"
       }
     },
     {
@@ -10260,7 +10260,7 @@
       "source": "spec-round-2026-10-08",
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "LqCoContacturen"
+        "board": "LqCoContactHours"
       }
     },
     {
@@ -10316,7 +10316,7 @@
       "note": "Row added 12 Nov 2026 (decision 395): open change leave-requests-decided-by-the-school built a capability no row had.",
       "screen": {
         "canvas": "design-system",
-        "board": "wilgenboom/LqRolC"
+        "board": "wilgenboom/LqRoleC"
       }
     },
     {
@@ -10354,7 +10354,7 @@
       "note": "Row added 12 Nov 2026 (decision 395): open change school-activities-staff-side built a capability no row had. Built and archived 29 Nov 2026; create, close and supervisors came with school-activities-create-close-supervise (archived 29 Nov 2026, e2e 4 passed live).",
       "screen": {
         "canvas": "design-system",
-        "board": "LqActiviteiten"
+        "board": "LqActivities"
       }
     },
     {
@@ -10386,7 +10386,7 @@
       "note": "Row added 12 Nov 2026 (decision 395): open change timetabling-online-lesson-link built a capability no row had. Archived 29 Nov 2026 after the live check with planninq on contract v2 (planninq-lessons.spec.ts).",
       "screen": {
         "canvas": "design-system",
-        "board": "LqLes"
+        "board": "LqLesson"
       }
     },
     {
@@ -10419,7 +10419,7 @@
       "note": "Row added 12 Nov 2026 (decision 395): open change timetabling-student-choice-placement built a capability no row had. Archived 29 Nov 2026 after the live check with planninq on contract v2 (planninq-lessons.spec.ts).",
       "screen": {
         "canvas": "design-system",
-        "board": "LqLlVakkenKiezen"
+        "board": "LqLearnerChooseSubjects"
       }
     },
     {
@@ -10452,7 +10452,7 @@
       "source": "spec-round-2026-10-08",
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "LqLlKeuzelessen"
+        "board": "LqLearnerElectives"
       }
     },
     {
@@ -10515,7 +10515,7 @@
       "note": "Row added 12 Nov 2026 (decision 395): open change open-learning-material built a capability no row had.",
       "screen": {
         "canvas": "design-system",
-        "board": "LqOpenLesmateriaal"
+        "board": "LqOpenLearningMaterial"
       }
     },
     {
@@ -10546,9 +10546,9 @@
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
         "board": [
-          "LqZoNotities",
-          "LqZoNotitie",
-          "LqZoNieuweNotitie"
+          "LqCareNotes",
+          "LqCareNote",
+          "LqCareNewNote"
         ]
       }
     },
@@ -10611,7 +10611,7 @@
       "source": "spec-round-2026-10-08",
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "LqPortfolioBeoordelen"
+        "board": "LqAssessPortfolio"
       }
     },
     {
@@ -10641,7 +10641,7 @@
       "source": "spec-round-2026-10-08",
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "LqCfPrivacygovernance"
+        "board": "LqCfPrivacyGovernance"
       }
     },
     {
@@ -10673,7 +10673,7 @@
       "source": "spec-round-2026-10-08",
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "LqMeldingen"
+        "board": "LqNotifications"
       }
     },
     {
@@ -10702,7 +10702,7 @@
       "note": "Row added 12 Nov 2026 (decision 395): open change today-first-per-school-role built a capability no row had.",
       "screen": {
         "canvas": "design-system",
-        "board": "wilgenboom/LqVandaag"
+        "board": "wilgenboom/LqToday"
       }
     },
     {
@@ -10732,7 +10732,7 @@
         "canvas": "design-system",
         "board": [
           "LqDashboard",
-          "LqInstellingen"
+          "LqSettings"
         ]
       }
     },
@@ -10791,7 +10791,7 @@
       "source": "spec-round-2026-10-08",
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "LqHrPersonen"
+        "board": "LqHrPeople"
       }
     },
     {
@@ -10819,7 +10819,7 @@
       "note": "Row added 12 Nov 2026 (decision 395): open change school-year-setting built a capability no row had.",
       "screen": {
         "canvas": "design-system",
-        "board": "LqInstellingen"
+        "board": "LqSettings"
       }
     },
     {
@@ -10904,7 +10904,7 @@
       "note": "Row added 12 Nov 2026 (decision 395): open change teacher-dashboard-own-groups built a capability no row had.",
       "screen": {
         "canvas": "design-system",
-        "board": "LqTlVandaag"
+        "board": "LqTeacherToday"
       }
     },
     {
@@ -10933,7 +10933,7 @@
       "note": "Row added 12 Nov 2026 (decision 395): open change training-provider-course-days built a capability no row had.",
       "screen": {
         "canvas": "design-system",
-        "board": "warmtepompacademie/LqBord"
+        "board": "warmtepompacademie/LqBoard"
       }
     },
     {
@@ -11184,27 +11184,27 @@
   "specScreens": {
     "ai-translated-catalogue": {
       "board": [
-        "LqInstellingen"
+        "LqSettings"
       ]
     },
     "compliance-exemptions": {
       "board": [
-        "LqCfVrijstellingen"
+        "LqCfExemptions"
       ]
     },
     "external-training-upload": {
       "board": [
-        "LqCfTrainingVastleggen"
+        "LqCfRecordTraining"
       ]
     },
     "integrations": {
       "board": [
-        "LqKoppelingen"
+        "LqIntegrations"
       ]
     },
     "first-time-setup": {
       "board": [
-        "LqInstallatie"
+        "LqInstallation"
       ]
     },
     "apphost-adoption": {
@@ -11245,32 +11245,32 @@
     },
     "compliance-rule-coverage": {
       "board": [
-        "LqCfVerplichtingen"
+        "LqCfObligations"
       ]
     },
     "learner-account-merge": {
       "board": [
-        "LqAccountsSamenvoegen"
+        "LqMergeAccounts"
       ]
     },
     "payments": {
       "board": [
-        "LqSchoolkosten"
+        "LqSchoolCosts"
       ]
     },
     "school-year-rollover": {
       "board": [
-        "LqSchooljaar"
+        "LqSchoolYear"
       ]
     },
     "study-progress": {
       "board": [
-        "LqStudievoortgang"
+        "LqStudyProgress"
       ]
     },
     "external-training-recording": {
       "board": [
-        "LqCfTrainingVastleggen"
+        "LqCfRecordTraining"
       ]
     },
     "i18n-locale-parity": {

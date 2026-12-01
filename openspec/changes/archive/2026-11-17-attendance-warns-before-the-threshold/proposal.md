@@ -9,9 +9,9 @@ depends_on: []
 
 learniq raises an `attendance-flag` when a pupil crosses the leerplicht threshold (16 lesuren unauthorised absence in four weeks). The boards want the count before that moment, so a teacher can act while it still helps:
 
-- [esdoornveen/LqVandaag](https://identity.conduction.nl/screens/board?id=esdoornveen/LqVandaag): "Sem Visser (MT1B) is 14 uur afwezig zonder reden. Geteld over vier weken. Bij 16 uur moet de school een melding doen bij leerplicht. Hij is 17 jaar." with "Gesprek plannen".
-- [wilgenboom/LqRolC](https://identity.conduction.nl/screens/board?id=wilgenboom/LqRolC): "Afwezig zonder toestemming. Bij 16 uur in vier weken moet de school dit melden bij de leerplichtambtenaar. learniq waarschuwt u voordat die grens is bereikt." with rows "Finn Weidewijk, 6 van 16 uur" and "Ryan Maas, 12 van 16 uur".
-- [vaartveld/LqRolC](https://identity.conduction.nl/screens/board?id=vaartveld/LqRolC) counts the pupils past the line ("3 leerlingen misten 16 lesuren of meer"), which the flag already does.
+- [esdoornveen/LqToday](https://identity.conduction.nl/screens/board?id=esdoornveen/LqToday): "Sem Visser (MT1B) is 14 uur afwezig zonder reden. Geteld over vier weken. Bij 16 uur moet de school een melding doen bij leerplicht. Hij is 17 jaar." with "Gesprek plannen".
+- [wilgenboom/LqRoleC](https://identity.conduction.nl/screens/board?id=wilgenboom/LqRoleC): "Afwezig zonder toestemming. Bij 16 uur in vier weken moet de school dit melden bij de leerplichtambtenaar. learniq waarschuwt u voordat die grens is bereikt." with rows "Finn Weidewijk, 6 van 16 uur" and "Ryan Maas, 12 van 16 uur".
+- [vaartveld/LqRoleC](https://identity.conduction.nl/screens/board?id=vaartveld/LqRoleC) counts the pupils past the line ("3 leerlingen misten 16 lesuren of meer"), which the flag already does.
 - [esdoornveen/Nodig](https://identity.conduction.nl/screens/board?id=esdoornveen/Nodig): "De teller vooraf tonen (14 van 16 uur), zodat een docent kan ingrijpen voor de melding." marked "Deels".
 
 ## What changes

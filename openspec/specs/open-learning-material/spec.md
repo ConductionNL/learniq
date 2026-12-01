@@ -6,19 +6,19 @@ feature_tier: should
 depends_on_adrs: [adr-008, adr-019]
 created: 2026-11-05
 boards:
-  - learniq/LqLesmateriaal
-  - learniq/LqOpenLesmateriaal
-  - learniq/LqOpenLesmateriaalDetail
-  - learniq/LqOpenLesmateriaalStaten
-  - learniq/LqLesMaken
-  - learniq/LqKoppelingen
+  - learniq/LqLearningMaterial
+  - learniq/LqOpenLearningMaterial
+  - learniq/LqOpenLearningMaterialDetail
+  - learniq/LqOpenLearningMaterialStates
+  - learniq/LqCreateLesson
+  - learniq/LqIntegrations
 ---
 
 # Open learning material
 
-Boards (canon, decision 130): `LqLesmateriaal`, `LqOpenLesmateriaal`, `LqOpenLesmateriaalDetail`,
-`LqOpenLesmateriaalStaten` on identity.conduction.nl/screens, plus the media block on `LqLesMaken` and
-the two source rows on `LqKoppelingen`. Decisions 376 and 377.
+Boards (canon, decision 130): `LqLearningMaterial`, `LqOpenLearningMaterial`, `LqOpenLearningMaterialDetail`,
+`LqOpenLearningMaterialStates` on identity.conduction.nl/screens, plus the media block on `LqCreateLesson` and
+the two source rows on `LqIntegrations`. Decisions 376 and 377.
 
 ## Purpose
 A teacher searches open learning material from inside learniq and adds a result to a lesson or course as
@@ -57,7 +57,7 @@ optional, because a linked material has no file.
 - **WHEN** a teacher adds it to lesson 7
 - **THEN** a `Material` exists with `kind: link`, `source: edurep`, `sourceId: urn:wikiwijsmaken:194413`,
   `sourceUrl` the record's location, `authors: ["Kirstin Beekman"]`, `license: CC-BY-4.0`, no `fileRef`
-- **AND** the Material card on `LqLesmateriaal` reads "Naamsvermelding: Kirstin Beekman, CC BY 4.0, via
+- **AND** the Material card on `LqLearningMaterial` reads "Naamsvermelding: Kirstin Beekman, CC BY 4.0, via
   Wikiwijs Maken."
 
 ### Requirement: Licence rules are enforced on the server
@@ -108,17 +108,17 @@ NTR or NPO terms were reachable. The result card and the Material card say "spee
 - **THEN** schooltv.nl opens in a new tab and learniq renders no player
 
 ### Requirement: The search panel shows results with facets and three states
-The panel (`LqOpenLesmateriaal`) MUST show the query, the result count, result cards with title,
+The panel (`LqOpenLearningMaterial`) MUST show the query, the result count, result cards with title,
 description, licence badge, makers, collection, level, file type and year, the buttons Toevoegen (as link or
 as copy, as the rules decide), Details en licentie and Bekijk bij de bron, and pagination. Filters MUST show
 counts from the source's facets. A filter group's counts MUST leave out that group's own filter, so every
 option stays visible and can be ticked again. Levels are ticked to narrow; licences, collections and file
 types start ticked and unticking one leaves out only that one. KlasCement keeps its row while it is off, and
 a chosen option the source no longer counts keeps a row with count 0. File types that read the same, such as
-the two Word formats, share one row. Turning a page asks for no new counts. The panel MUST render the three states on `LqOpenLesmateriaalStaten`: not
+the two Word formats, share one row. Turning a page asks for no new counts. The panel MUST render the three states on `LqOpenLearningMaterialStates`: not
 searched yet (suggestions from the course), nothing found (fewer words, filters off, include KlasCement),
 and source unreachable (retry; own files keep working; the administrator sees the status under
-Koppelingen). The result detail (`LqOpenLesmateriaalDetail`) MUST explain the licence in plain Dutch and
+Koppelingen). The result detail (`LqOpenLearningMaterialDetail`) MUST explain the licence in plain Dutch and
 state whether adding makes a link or a copy before the teacher confirms.
 
 @e2e tests/e2e/spec-coverage/open-learning-material.spec.ts
@@ -142,7 +142,7 @@ state whether adding makes a link or a copy before the teacher confirms.
 - **AND** materials already added remain usable
 
 ### Requirement: Sources are connections an administrator switches
-The connections page (`LqKoppelingen`) MUST list Open lesmateriaal via Edurep with status from integriq,
+The connections page (`LqIntegrations`) MUST list Open lesmateriaal via Edurep with status from integriq,
 the collections on or off, and the terms link, and Open lesmateriaal via Edusources as Niet beschikbaar with
 the reason, until a supported SURF API exists. Switching Edurep off hides the search button everywhere.
 

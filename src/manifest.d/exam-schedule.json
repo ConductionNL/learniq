@@ -119,7 +119,7 @@
 			"config": {
 				"register": "learniq",
 				"schema": "exam-period",
-				"_note": "Board LqCoToetsweek (G2): the test week as a card and its tests as a tab. Invigilation figures and clash notes wait on lane E (exam-schedule backend).",
+				"_note": "Board LqCoTestWeek (G2): the test week as a card and its tests as a tab. Invigilation figures and clash notes wait on lane E (exam-schedule backend).",
 				"statusPill": {
 					"field": "lifecycle",
 					"labels": {

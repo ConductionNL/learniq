@@ -4,7 +4,7 @@
 <!--
  CertificateSettingsSection: the phone number the public certificate check
  page shows, so someone who checks a certificate knows whom to call
- (board LqVerifieren). Empty hides the line on the page.
+ (board LqVerify). Empty hides the line on the page.
 
  @spec openspec/specs/certification/spec.md#requirement-the-verification-link-opens-a-page-that-says-in-words-what-was-checked
 -->

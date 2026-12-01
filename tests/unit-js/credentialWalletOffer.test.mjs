@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: EUPL-1.2
 // Copyright (C) 2026 Conduction B.V.
 //
-// The holder's wallet block on a certificate (learniq/LqLlCertificaat): the
+// The holder's wallet block on a certificate (learniq/LqLearnerCertificate): the
 // open offer, the claim, a failed offer or none; nothing for anyone else.
 
 import assert from 'node:assert/strict'

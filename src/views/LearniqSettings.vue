@@ -947,7 +947,7 @@ export default {
 
 .learniq-settings__badge--enabled {
 	background: var(--color-success);
-	color: #fff;
+	color: var(--color-success-text);
 }
 
 .learniq-settings__badge--disabled {

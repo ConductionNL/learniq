@@ -13,12 +13,12 @@ Proof run 3 passed 40 of 48 board checks. Of the 8 failures:
 
 ## What changes
 
-- **wilgenboom MijnOverzicht** expects the board's task "Kies een tijd voor het oudergesprek van Sami" (one task per child, #1874), and no task for Vera, who has a time.
-- **wilgenboom MijnLijst** opens the Afwezigheid page (`parentAbsence`) before it looks for the reports. It used to read the overview.
+- **wilgenboom MyOverview** expects the board's task "Kies een tijd voor het oudergesprek van Sami" (one task per child, #1874), and no task for Vera, who has a time.
+- **wilgenboom MyList** opens the Afwezigheid page (`parentAbsence`) before it looks for the reports. It used to read the overview.
 - **warmtepompacademie Home:**
   - The block order follows the board's reading order: heading, paragraph, steps, button, then the content block. The sign-in card stands beside them.
   - The course days come from the live index, so once the F-gassen day has passed the check expects Waterzijdig inregelen with "6 plekken vrij". "Nog 1 plek" was missing on desktop and phone alike. Desktop only passed because its text check ran before the live list replaced the declared items.
-- **warmtepompacademie MijnLijst and Detail:**
+- **warmtepompacademie MyList and Detail:**
   - The check opens the F-gassen booking by its record route. A row of a dated list (`display: rows`) draws no link in portaliq, so there is nothing to click, and the old click hit the footer's "F-gassen" link.
   - Live, the opened booking shows "Geboortedatum ontbreekt". The data and the declaration were right.
 - **Tom's and Linda's overviews** read the F-gassen day from the instance. Once it has passed, Tom's next course day is the lucht-water course, and the F-gassen booking is no longer among Linda's coming days (past-course-days-drop-off).

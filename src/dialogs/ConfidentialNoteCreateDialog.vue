@@ -2,7 +2,7 @@
 <!-- Copyright (C) 2026 Conduction B.V. -->
 <!--
  ConfidentialNoteCreateDialog: "Nieuwe vertrouwelijke notitie"
- (learniq/LqZoNieuweNotitie). The confidential counsellor writes one
+ (learniq/LqCareNewNote). The confidential counsellor writes one
  ConfidentialNote: a short case name without names, the note, the colleagues
  who may read it, its status and the day it is destroyed.
  @spec openspec/specs/confidential-counsel/spec.md

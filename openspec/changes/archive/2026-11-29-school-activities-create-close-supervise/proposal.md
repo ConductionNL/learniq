@@ -7,9 +7,9 @@ depends_on: []
 
 ## Why
 
-Decision 286 (3 November 2026) put the staff side of term-long activities in learniq, on board `learniq/LqActiviteiten`. `school-activities-staff-side` brought the board, opening, the roster and attendance across. Portaliq's admin still serves the rest of the staff side: creating an activity, closing it, and changing its supervisors. Two staff sides is one too many.
+Decision 286 (3 November 2026) put the staff side of term-long activities in learniq, on board `learniq/LqActivities`. `school-activities-staff-side` brought the board, opening, the roster and attendance across. Portaliq's admin still serves the rest of the staff side: creating an activity, closing it, and changing its supervisors. Two staff sides is one too many.
 
-The coordinator decided on 29 November 2026 (option (b), delegated by Ruben): learniq first takes create, close and supervisors on `LqActiviteiten` as a follow-up change, then portaliq drops every staff activity route except contributions (shillinq raises those), so exactly one staff side remains. Nothing is deleted from data; the portaliq routes go only after learniq serves them.
+The coordinator decided on 29 November 2026 (option (b), delegated by Ruben): learniq first takes create, close and supervisors on `LqActivities` as a follow-up change, then portaliq drops every staff activity route except contributions (shillinq raises those), so exactly one staff side remains. Nothing is deleted from data; the portaliq routes go only after learniq serves them.
 
 ## What changes
 
@@ -21,7 +21,7 @@ The coordinator decided on 29 November 2026 (option (b), delegated by Ruben): le
 
 ## What this does not do
 
-- No new form on the page for a new activity or for the supervisors. The page has no form for these yet, and `LqActiviteiten` does not draw one. The endpoints come first; a form is board work and a later change.
+- No new form on the page for a new activity or for the supervisors. The page has no form for these yet, and `LqActivities` does not draw one. The endpoints come first; a form is board work and a later change.
 - No contribution: raising the contribution stays in portaliq through shillinq.
 - Portaliq's routes are removed in portaliq (`school-activities-staff-side` T6), not here.
 

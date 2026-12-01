@@ -2,7 +2,7 @@
 // Copyright (C) 2026 Conduction B.V.
 //
 // The staff page Activiteiten (school-activities-staff-side T1, board
-// learniq/LqActiviteiten): the activities of the school with their places,
+// learniq/LqActivities): the activities of the school with their places,
 // confirmed sign-ups and waiting list. The page draws the rows of
 // GET /api/school-activities (SchoolActivityStaff::board()), so its columns
 // are the keys that method answers, its "Open for sign-up" action calls the

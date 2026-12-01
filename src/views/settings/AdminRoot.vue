@@ -108,10 +108,10 @@ export default {
 	computed: {
 		/**
 		 * The admin page's tab strip (hydra ADR-004 Settings, boards
-		 * LqInstellingen, LqAppInstellingen and LqBeheerRechten). General
+		 * LqSettings, LqAppSettings and LqAdminPermissions). General
 		 * comes first and holds the version card and the app settings of
-		 * LqAppInstellingen; every other tab holds one settings section, and
-		 * Action rights is the strip's last tab as LqBeheerRechten draws it.
+		 * LqAppSettings; every other tab holds one settings section, and
+		 * Action rights is the strip's last tab as LqAdminPermissions draws it.
 		 * The ids are the address fragment, so they stay once shipped.
 		 *
 		 * @return {Array<{id: string, label: string}>}
@@ -135,7 +135,7 @@ export default {
 		},
 
 		/**
-		 * Board LqInstellingen's path under the title: "Beheerinstellingen /
+		 * Board LqSettings's path under the title: "Beheerinstellingen /
 		 * Learniq / <open tab>". The first crumb goes back to the server's
 		 * administration settings.
 		 *

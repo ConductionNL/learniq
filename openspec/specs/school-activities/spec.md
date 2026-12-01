@@ -1,7 +1,7 @@
 # school-activities Specification
 
 ## Purpose
-The staff side of a school's term-long activities (a club, a sport, a trip): how many places an activity has, who is coming, who may not be photographed, and who was there each week. Guardians sign up on the school's portal (portaliq); staff run the activity in learniq on board `learniq/LqActiviteiten` (decision 286). The records stay in portaliq's register and are read and written through OpenRegister.
+The staff side of a school's term-long activities (a club, a sport, a trip): how many places an activity has, who is coming, who may not be photographed, and who was there each week. Guardians sign up on the school's portal (portaliq); staff run the activity in learniq on board `learniq/LqActivities` (decision 286). The records stay in portaliq's register and are read and written through OpenRegister.
 
 ## Requirements
 

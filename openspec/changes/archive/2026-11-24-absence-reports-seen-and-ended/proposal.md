@@ -11,7 +11,7 @@ The school boards (8 October 2026) draw three things around a parent's absence r
 
 - **Seen before approved.** [wilgenboom/MijnLijst](https://identity.conduction.nl/screens/board?id=wilgenboom/MijnLijst) and [wilgenboom/MijnOverzicht](https://identity.conduction.nl/screens/board?id=wilgenboom/MijnOverzicht) show Sami's report of this morning as "Gezien door juf Esra om 8.12 uur" before anyone approved it. The analysis board ([wilgenboom/Nodig](https://identity.conduction.nl/screens/board?id=wilgenboom/Nodig)) marks it "Deels": the form and the approval with name and time exist, the seen state does not. A parent wants to know the school read it; approving is a later, separate act.
 - **Per lesson hour, and ending it.** [vaartveld/Nodig](https://identity.conduction.nl/screens/board?id=vaartveld/Nodig) asks for "Melden per dag of per lesuur, en beter melden", and what differs for a pupil of eighteen. `excuse-request` holds whole days (`dateFrom`, `dateTo`) and nothing ends an open illness.
-- **The teacher's side.** [wilgenboom/LqVandaag](https://identity.conduction.nl/screens/board?id=wilgenboom/LqVandaag) and [wilgenboom/LqBord](https://identity.conduction.nl/screens/board?id=wilgenboom/LqBord) show the reports "already waiting for you" in the register; opening them is the moment they are seen.
+- **The teacher's side.** [wilgenboom/LqToday](https://identity.conduction.nl/screens/board?id=wilgenboom/LqToday) and [wilgenboom/LqBoard](https://identity.conduction.nl/screens/board?id=wilgenboom/LqBoard) show the reports "already waiting for you" in the register; opening them is the moment they are seen.
 
 Lane T's gap list (8 October) names the seen state as uncovered by any spec or open change.
 

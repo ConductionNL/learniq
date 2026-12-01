@@ -1,8 +1,8 @@
 # Screens
 
-- learniq/LqCfToegankelijkheid toegankelijkheidsverklaring https://identity.conduction.nl/screens/board?id=learniq/LqCfToegankelijkheid
-- learniq/LqCfBeperkingen toegankelijkheidsbeperkingen https://identity.conduction.nl/screens/board?id=learniq/LqCfBeperkingen
-- learniq/LqBarriereMelden barrière melden https://identity.conduction.nl/screens/board?id=learniq/LqBarriereMelden
+- learniq/LqCfAccessibility toegankelijkheidsverklaring https://identity.conduction.nl/screens/board?id=learniq/LqCfAccessibility
+- learniq/LqCfLimitations toegankelijkheidsbeperkingen https://identity.conduction.nl/screens/board?id=learniq/LqCfLimitations
+- learniq/LqReportBarrier barrière melden https://identity.conduction.nl/screens/board?id=learniq/LqReportBarrier
 - learniq/LqDashboard vandaag https://identity.conduction.nl/screens/board?id=learniq/LqDashboard
 - learniq/LqCfCompliance compliance https://identity.conduction.nl/screens/board?id=learniq/LqCfCompliance
 

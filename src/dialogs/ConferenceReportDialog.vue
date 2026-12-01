@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: EUPL-1.2 -->
 <!-- Copyright (C) 2026 Conduction B.V. -->
 <!--
- ConferenceReportDialog: "Verslag van het gesprek" (learniq/LqGespreksverslag).
+ ConferenceReportDialog: "Verslag van het gesprek" (learniq/LqMeetingReport).
  A teacher picks one of their parent conversations, notes who were there and
  what was agreed, and saves the ConferenceReport as a draft or records it at
  once (`record`). A draft can still change; a recorded report is fixed.

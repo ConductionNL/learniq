@@ -24,7 +24,7 @@ Source: learniq `openspec/parity/capabilities.json`.
 
 ## Screens
 
-LqBeheerRechten draws the matrix: see `screens.md`.
+LqAdminPermissions draws the matrix: see `screens.md`.
 
 ## Out of scope
 

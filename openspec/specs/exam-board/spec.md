@@ -86,7 +86,7 @@ Enforced by `FraudCaseDecisionGuard` (an ADR-031 lifecycle-guard exception).
 
 ### Requirement: A decided FraudCase stamps the appeal deadline from the school's appeal term
 When `FraudCase.decide` succeeds, `FraudCaseDecisionGuard` MUST stamp `appealDeadline` onto the transition
-payload as `decidedAt` plus the school's appeal term in days (app setting `examBoardAppealDays`, default 42, the CBE 6-week appeal window, journey 1745; set on learniq/LqInstellingen under Examencommissie, decision 333) — a guard-stamped computed
+payload as `decidedAt` plus the school's appeal term in days (app setting `examBoardAppealDays`, default 42, the CBE 6-week appeal window, journey 1745; set on learniq/LqSettings under Examencommissie, decision 333) — a guard-stamped computed
 field, the same pattern `ExternalTrainingVerificationGuard` uses for `verifiedBy`/`verifiedAt`, not a
 declarative `x-openregister-calculations` expression (this register's calculation DSL has confirmed
 precedent only for `today()` comparisons, not date arithmetic).

@@ -4,7 +4,7 @@
 import { objectId } from './customPages.js'
 
 /**
- * An attempt as CnChecklistRunWidget reads it (learniq/LqLlToetsMaken): one
+ * An attempt as CnChecklistRunWidget reads it (learniq/LqLearnerTakeTest): one
  * question per drawn item, the answers kept so far, and the widget config that
  * saves each answer a moment after it is given through the view's handler.
  */

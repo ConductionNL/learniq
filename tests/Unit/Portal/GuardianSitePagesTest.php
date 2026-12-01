@@ -102,7 +102,7 @@ class GuardianSitePagesTest extends TestCase {
 		$events = array_values(array_filter($overview['blocks'][6]['sources'], static fn (array $src): bool => $src['collection'] === 'parentSchoolEvents'))[0];
 		self::assertSame('description', $events['metaField'], 'the line under each tile');
 		self::assertSame('parentOverview', $manifest['pages'][0]['id']);
-		// The board's order (school-design wilgenboom MijnOverzicht): greeting, the two kinds of task, a leave request the school
+		// The board's order (school-design wilgenboom MyOverview): greeting, the two kinds of task, a leave request the school
 		// still decides (leave-requests-decided-by-the-school), the children, news, this month, the latest grades with
 		// the link to the reports, and nothing else.
 		self::assertSame(
@@ -172,7 +172,7 @@ class GuardianSitePagesTest extends TestCase {
 	 */
 	public function testTheGuardianMenuIsGroupedPerChild(): void {
 		$pages = self::pages(audience: 'parent');
-		// The absence page is one page for both children (board MijnLijst).
+		// The absence page is one page for both children (board MyList).
 		self::assertArrayNotHasKey('perRecord', $pages['parentAbsence']);
 		self::assertSame('parentChildren', $pages['parentChildren']['perRecord']);
 		self::assertSame('parentChildren', $pages['parentChildren']['record']['collection']);
@@ -301,7 +301,7 @@ class GuardianSitePagesTest extends TestCase {
 
 	/**
 	 * The absence form sums up the answers in one sentence and confirms what
-	 * happens next (board MobielDetail: "U meldt: Sami is vandaag ziek.").
+	 * happens next (board MobileDetail: "U meldt: Sami is vandaag ziek.").
 	 *
 	 * @return void
 	 *
@@ -328,7 +328,7 @@ class GuardianSitePagesTest extends TestCase {
 		$overview = $pages['studentOverview'];
 
 		self::assertTrue($overview['home']);
-		// The board's order (school-design vaartveld MijnOverzicht): greeting, today's timetable with
+		// The board's order (school-design vaartveld MyOverview): greeting, today's timetable with
 		// the whole week, homework and tests, a talk to book, grades, absence.
 		self::assertSame(
 			expected: ['greeting', 'calendar', 'cta', 'tasks', 'tasks', 'tasks', 'collection', 'kpi', 'cta', 'cta', 'inbox'],

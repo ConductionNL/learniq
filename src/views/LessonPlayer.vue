@@ -185,6 +185,10 @@
 									class="lesson-player__block-video"
 									controls
 									:src="materialFor(block).url">
+									<track
+										v-if="captionsFor(materialFor(block))"
+										v-bind="captionsFor(materialFor(block))"
+										default>
 									{{ materialFor(block).title }}
 								</video>
 								<a
@@ -434,6 +438,7 @@ import BookOpenPageVariantOutline from 'vue-material-design-icons/BookOpenPageVa
 import LockOutline from 'vue-material-design-icons/LockOutline.vue'
 import MaterialAttribution from '../components/openMaterial/MaterialAttribution.vue'
 import { OPEN_MATERIAL_API } from '../services/openMaterial.js'
+import { captionTrack } from '../utils/captionTrack.js'
 import { buildCmi5LaunchUrl } from '../utils/cmi5Launch.js'
 import { playerVisibleBlocks } from '../utils/lessonBlocks.js'
 import { completionBelongsTo, currentEnrolment } from '../utils/lessonCompletion.js'
@@ -1134,6 +1139,19 @@ export default {
 		 */
 		assignmentFor(block) {
 			return this.assignmentsById[block.assignmentId] ?? null
+		},
+
+		/**
+		 * The captions track of a video material, or null when it names no
+		 * captions file (WCAG 2.1 SC 1.2.2).
+		 *
+		 * @param {object} material The Material object.
+		 * @return {object|null} The `<track>` attributes.
+		 *
+		 * @spec openspec/changes/own-conformance-record-passes-wcag-aa/specs/accessibility-evidence/spec.md#requirement-a-video-material-carries-its-captions
+		 */
+		captionsFor(material) {
+			return captionTrack(material, (lang) => this.t('learniq', 'Captions ({language})', { language: lang }))
 		},
 
 		/**

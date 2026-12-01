@@ -95,7 +95,7 @@ test.describe('wilgenboom: the website', () => {
 		await boardShot(
 			page,
 			PORTAL,
-			info.project.name === 'phone' ? 'MobielHome-signed-out' : 'Home',
+			info.project.name === 'phone' ? 'MobileHome-signed-out' : 'Home',
 			info,
 		)
 	})
@@ -226,7 +226,7 @@ test.describe('wilgenboom: Mijn Wilgenboom (Fatima Hulstkamp)', () => {
 
 	// Playwright needs the fixtures argument destructured; these tests read the shared signed-in page.
 	// eslint-disable-next-line no-empty-pattern
-	test('MijnOverzicht', async ({}, info) => {
+	test('MyOverview', async ({}, info) => {
 		await expect(
 			parent.getByText(/Goede(morgen|middag|navond), Fatima/).first(),
 		).toBeVisible()
@@ -253,15 +253,15 @@ test.describe('wilgenboom: Mijn Wilgenboom (Fatima Hulstkamp)', () => {
 		await boardShot(
 			parent,
 			PORTAL,
-			info.project.name === 'phone' ? 'MobielHome' : 'MijnOverzicht',
+			info.project.name === 'phone' ? 'MobileHome' : 'MyOverview',
 			info,
 		)
 	})
 
 	// Playwright needs the fixtures argument destructured; these tests read the shared signed-in page.
 	// eslint-disable-next-line no-empty-pattern
-	test('MijnLijst: the absence reports', async ({}, info) => {
-		// The board's MijnLijst is the Afwezigheid page, not the overview.
+	test('MyList: the absence reports', async ({}, info) => {
+		// The board's MyList is the Afwezigheid page, not the overview.
 		await parent.goto(
 			`${siteUrl(PORTAL)}&route=${encodeURIComponent('/mijn/learniq/parentAbsence')}`,
 		)
@@ -273,7 +273,7 @@ test.describe('wilgenboom: Mijn Wilgenboom (Fatima Hulstkamp)', () => {
 			// (absence-reports-seen-and-ended): seen, not yet decided.
 			/Gezien door .*Esra.* om \d{1,2}[.:]\d{2} uur/i,
 		])
-		await boardShot(parent, PORTAL, 'MijnLijst', info)
+		await boardShot(parent, PORTAL, 'MyList', info)
 	})
 
 	// Playwright needs the fixtures argument destructured; these tests read the shared signed-in page.

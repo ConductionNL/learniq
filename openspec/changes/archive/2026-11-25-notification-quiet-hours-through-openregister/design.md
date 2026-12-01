@@ -8,7 +8,7 @@
 
 ## Screen
 
-Board `LqMeldingen`, dialog "Instellingen van learniq", tab "Meldingen":
+Board `LqNotifications`, dialog "Instellingen van learniq", tab "Meldingen":
 
 - "Kies welke meldingen van learniq u wilt krijgen. Dit geldt alleen voor uw eigen account."
 - One switch per notification with a one-line explanation (Inlevering binnen, Verzuimmelding, Roosterwijziging, Nieuw bestand in uw lesmap, Herinnering cijfers).

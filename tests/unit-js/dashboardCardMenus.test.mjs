@@ -2,8 +2,8 @@
 // Copyright (C) 2026 Conduction B.V.
 //
 // A dashboard card on the learniq boards has no overflow Actions menu in its
-// title row (LqTlVandaag, LqZoVandaag, LqMijnLeren, LqLlVandaag,
-// LqCfPrivacygovernance, LqHrVandaag, LqHrPersonen, LqLessen). nextcloud-vue
+// title row (LqTeacherToday, LqCareToday, LqMyLearning, LqLearnerToday,
+// LqCfPrivacyGovernance, LqHrToday, LqHrPeople, LqLessons). nextcloud-vue
 // draws one per card unless the page says `showWidgetActions: false`, and the
 // 40px menu pushed the card title 9.5px down (titleInsetTop 30.5 for 21).
 // Their page headers carry no Actions menu either: only the buildiq button

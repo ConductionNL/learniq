@@ -1054,7 +1054,7 @@ export default {
 
 		&--cancelled {
 			background: var(--color-error);
-			color: white;
+			color: var(--color-error-text);
 		}
 
 		&--cover {
@@ -1090,7 +1090,7 @@ export default {
 		padding: 1px 6px;
 		border-radius: var(--border-radius-pill, 12px);
 		background: var(--color-error);
-		color: white;
+		color: var(--color-error-text);
 	}
 
 	&__change-reason {

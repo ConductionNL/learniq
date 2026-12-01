@@ -3,7 +3,7 @@
 /**
  * Learniq ParentDocumentsPage
  *
- * The guardian's "Rapporten en documenten" (wilgenboom/Documenten, MijnMenu
+ * The guardian's "Rapporten en documenten" (wilgenboom/Documenten, MyMenu
  * "Van school"): a group per child with that child's published reports, then
  * a group per school of her children with the school's papers for parents.
  * Both are portaliq documents blocks for each record: the site lists every

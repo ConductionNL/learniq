@@ -9,8 +9,8 @@ depends_on: [site-guardian-portal-design]
 
 The directeur of De Wilgenboom and the teamleider of Vaartveld open their day on leave requests (screens 8 October 2026):
 
-- [wilgenboom/LqRolC](https://identity.conduction.nl/screens/board?id=wilgenboom/LqRolC): "Twee verlofaanvragen wachten op uw besluit. De oudste is van woensdag. U beslist binnen vijf schooldagen, dus uiterlijk woensdag." Below it a list "Verlof te beslissen" with "Familie El Idrissi, Hamza, groep 7: Bruiloft in de familie, donderdag 29 en vrijdag 30 oktober. Aangevraagd op woensdag. Beslis uiterlijk woensdag 7 oktober" and the buttons Toestaan, Afwijzen, Aanvraag lezen.
-- [vaartveld/LqRolC](https://identity.conduction.nl/screens/board?id=vaartveld/LqRolC): a tile "Verlofaanvragen, 2 nieuw, Beoordelen".
+- [wilgenboom/LqRoleC](https://identity.conduction.nl/screens/board?id=wilgenboom/LqRoleC): "Twee verlofaanvragen wachten op uw besluit. De oudste is van woensdag. U beslist binnen vijf schooldagen, dus uiterlijk woensdag." Below it a list "Verlof te beslissen" with "Familie El Idrissi, Hamza, groep 7: Bruiloft in de familie, donderdag 29 en vrijdag 30 oktober. Aangevraagd op woensdag. Beslis uiterlijk woensdag 7 oktober" and the buttons Toestaan, Afwijzen, Aanvraag lezen.
+- [vaartveld/LqRoleC](https://identity.conduction.nl/screens/board?id=vaartveld/LqRoleC): a tile "Verlofaanvragen, 2 nieuw, Beoordelen".
 
 learniq has no record for this. `excuse-request` reports an absence after the fact (illness, a medical appointment) and a group teacher or coordinator approves it. A leave request (verlof buiten de schoolvakanties, Leerplichtwet 1969 article 11f and 14) is asked in advance, is decided by the head of the school up to ten school days, and above ten days by the leerplichtambtenaar. The decision is a formal one: the parent may object, so it records who decided, when and why. No learniq or portaliq spec or open change covers it (lane T gap list, 8 October).
 

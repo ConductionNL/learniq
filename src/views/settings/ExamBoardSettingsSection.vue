@@ -3,7 +3,7 @@
 
 <!--
  ExamBoardSettingsSection: the appeal term of the exam board, in days, as the
- school's examination regulations set it (board LqInstellingen, Examencommissie).
+ school's examination regulations set it (board LqSettings, Examencommissie).
  The term counts from the day of the decision and is stamped on every fraud
  case the board decides from then on.
 

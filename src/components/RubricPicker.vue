@@ -3,7 +3,7 @@
 
 <!--
  RubricPicker: a Rubric to fill in, one level per criterion, with the running
- score (boards LqInleveringNakijken, LqLlInleveren). Drawn by CnChoiceMatrix
+ score (boards LqMarkSubmission, LqLearnerHandIn). Drawn by CnChoiceMatrix
  with one pick per row; the host keeps the selected levels with their points.
 
  @spec openspec/changes/retrofit-2026-05-24-annotate-scholiq/tasks.md#task-28

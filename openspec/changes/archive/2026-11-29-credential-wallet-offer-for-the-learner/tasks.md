@@ -9,7 +9,7 @@
 
 ## 2. Learner section
 
-- [x] 2.1 `src/components/sections/CredentialWalletOffer.vue`: renders only when `getCurrentUser().uid === object.learnerUserId`; the QR is nextcloud-vue's `CnQrCode` over `walletOfferUri` (no new library), the "Naar wallet" link, the claim date, a sentence after a failed offer and the empty sentence. Registered in `src/registry.js` as `kind: 'section'`. The learner does not start an offer: "Nieuwe code maken" and "Opnieuw proberen" on LqLlCertificaat stay with the school (design D2), so the failed and empty states ask the school. Verify: tests/unit-js/credentialWalletOffer.test.mjs.
+- [x] 2.1 `src/components/sections/CredentialWalletOffer.vue`: renders only when `getCurrentUser().uid === object.learnerUserId`; the QR is nextcloud-vue's `CnQrCode` over `walletOfferUri` (no new library), the "Naar wallet" link, the claim date, a sentence after a failed offer and the empty sentence. Registered in `src/registry.js` as `kind: 'section'`. The learner does not start an offer: "Nieuwe code maken" and "Opnieuw proberen" on LqLearnerCertificate stay with the school (design D2), so the failed and empty states ask the school. Verify: tests/unit-js/credentialWalletOffer.test.mjs.
 - [x] 2.2 `src/manifest.d/people.json` CredentialDetail: `bodyWidgets` entry `credential-wallet-offer`. Verify: `npm run check:manifest`.
 - [x] 2.3 Strings in English and Dutch (design). Verify: `npm run check:l10n`.
 

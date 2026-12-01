@@ -81,7 +81,7 @@ test.describe('app chrome (ADR-114)', () => {
 		page,
 	}) => {
 		// Decision 280 names the store Marketplace in the UI (learniq#2023), and
-		// the AppZijbalk fold of the learniq boards puts Features & roadmap in
+		// the AppSidebar fold of the learniq boards puts Features & roadmap in
 		// the settings foldout under Over de app (src/menu-layout.json
 		// settingsSection), not in the footer.
 		const footer = page.locator(

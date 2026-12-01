@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: EUPL-1.2 -->
 <!-- Copyright (C) 2026 Conduction B.V. -->
 <!--
- CohortCreateDialog: "Nieuwe groep" (learniq/LqNieuweGroep), the Groups
+ CohortCreateDialog: "Nieuwe groep" (learniq/LqNewGroup), the Groups
  list's create dialog. The kind of group is a choice of three cards (lesson
  group, care group, plus class); pupils can be added now or later on the
  group's page. The group starts planned and its lifecycle moves it on.

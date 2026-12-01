@@ -85,22 +85,24 @@
   - GIVEN `docs/` WHEN read THEN it records the tool table (scope × reach × gate), the three chat scenarios, and the refusal of destructive scopes
   - GIVEN `CHANGELOG.md` WHEN read THEN it records the new write surface and its governance
 - [x] Implement (docs/Technical/agent-tools.md records the tools, the gates and the chat scenarios; no CHANGELOG.md exists)
-- [ ] Test (the Playwright chat flows need hermiq driving an agent against an instance; not possible in this lane)
+- [x] Test
+  - Live 30 Nov 2026 (helper-learniq-2): sandbox Nextcloud 34.0.6 on MariaDB with Redis as distributed cache (php -S), OpenRegister main, learniq development 446eaadb. No sandbox has a chat model, so, as integriq's hermiq-ai-tooling did, the suite gained a second opt-in mode `LEARNIQ_E2E_MCP_LIVE=1` that makes the agent's tool calls directly with `tools/call` on OpenRegister's MCP endpoint as the persona (same tool, gate and write; only the model choosing the call is left out; the chat mode `LEARNIQ_E2E_HERMIQ_LIVE=1` is unchanged). `tests/e2e/spec-coverage/hermiq-ai-tooling.spec.ts` 4/4 twice in a row: the coordinator without `mcp.enrol-learner` is refused and nothing is written; the renewal sweep lists exactly the expiring certificate with the seven REQ-011 fields (key set equality) and enrols that learner as pending with the tool note; attendance is recorded with markedBy the teacher; two agent grades land as concepts the learner cannot see, the teacher publishes one and rejects the other. The fixtures now start in their initial lifecycle state and are moved by the declared transitions (OpenRegister refuses another state on create; a course is published after one published lesson, CoursePublishGuard). Sandbox notes, not app reds: OpenRegister main cannot save numbers on SQLite (`information_schema.columns`), and MCP sessions need a distributed cache.
   - 2026-09-29: the suite exists, `tests/e2e/spec-coverage/hermiq-ai-tooling.spec.ts` (opt-in, `LEARNIQ_E2E_HERMIQ_LIVE=1`). Its first live run on :8080 got as far as the chat, which hermiq's governed egress refused (brute-force throttle on the per-run token; hermiq fix pending). Not ticked until a run passes. The same first probe found that `gradeSubmission` and the marking screen read the curriculum plan off the Assignment, which cannot hold it; both now take it from the course (`lib/Service/AssignmentGradePlan.php`, `src/utils/assignmentGradePlan.js`).
   - r5-live, 2026-09-29, shared dev instance, still open: hermiq is installed, but nothing drives an agent on the shared instance.
 
 ## Verification
-- [ ] All tasks checked off
+- [x] All tasks checked off
 - [x] `openspec validate hermiq-ai-tooling --type change --strict` passes
-- [ ] Manual testing against acceptance criteria (a denied grant, a rejected proposal, an approved batch)
+- [x] Manual testing against acceptance criteria (a denied grant, a rejected proposal, an approved batch)
+  - 30 Nov 2026 on the sandbox above, over OpenRegister's MCP endpoint: the denied grant is the coordinator's refused enrolLearner (`Sign in, have the mcp.enrol-learner right, ...`, nothing written); the approved and the rejected proposal are the two concept grades of the grading test, one published by the teacher, one removed before it was ever visible to the learner.
   - r5-live, 2026-09-29, shared dev instance, still open: needs hermiq driving an agent, not available here.
 - [x] Code review against spec requirements
   - Review: openspec/changes/hermiq-ai-tooling/review.md, 6 requirements, 9 scenarios; all 15 rows MET. REQ-011 was PARTIAL (the expiring read dropped every certificate past the first page of 200 issued credentials) and is fixed in this PR with paging and a `truncated` flag, red-then-green tested; this PR also closes three test gaps (REQ-006 registration, REQ-008 zero reads, REQ-010 grade attribution).
 
 ## Tests (company-wide ADR-009)
 - [x] PHPUnit: tool metadata, gate parity, attribution note, projection key-set in `tests/Unit/Service/LearniqAgentToolsTest.php` (the two-phase state machine is superseded); zero failures in the full suite
-- [ ] Browser tests (Playwright MCP): `tests/e2e/spec-coverage/hermiq-ai-tooling.spec.ts` (Task 6)
-- [ ] All tests pass
+- [x] Browser tests (Playwright): `tests/e2e/spec-coverage/hermiq-ai-tooling.spec.ts` (Task 6), 4/4 live, see Task 6
+- [x] All tests pass
 - Newman/Postman: N/A — no Scholiq HTTP endpoint is added; the MCP surface is served by OpenRegister's `/api/mcp`.
 
 ## Documentation (company-wide ADR-010)

@@ -101,7 +101,7 @@ test.describe('esdoornveen: the website', () => {
 		await boardShot(
 			page,
 			PORTAL,
-			info.project.name === 'phone' ? 'MobielHome-signed-out' : 'Home',
+			info.project.name === 'phone' ? 'MobileHome-signed-out' : 'Home',
 			info,
 		)
 	})
@@ -194,7 +194,7 @@ test.describe('esdoornveen: Mijn Esdoornveen (Milan de Groot)', () => {
 		await boardShot(page, PORTAL, 'Detail', info)
 	})
 
-	test('MijnLijst: the hours bar', async ({ browser }, info) => {
+	test('MyList: the hours bar', async ({ browser }, info) => {
 		await ensurePortalAccount(
 			MILAN.user,
 			'student',
@@ -226,7 +226,7 @@ test.describe('esdoornveen: Mijn Esdoornveen (Milan de Groot)', () => {
 		await boardShot(
 			page,
 			PORTAL,
-			info.project.name === 'phone' ? 'MobielDetail' : 'MijnLijst',
+			info.project.name === 'phone' ? 'MobileDetail' : 'MyList',
 			info,
 		)
 	})

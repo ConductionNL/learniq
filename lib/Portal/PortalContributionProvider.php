@@ -912,7 +912,7 @@ class PortalContributionProvider {
 				],
 				'submitLabel' => 'Report the absence',
 				'successMessage' => "The school has your report. You see the teacher's decision in the list of absence reports.",
-				// The sentence above the send button and on the confirmation (board MobielDetail:
+				// The sentence above the send button and on the confirmation (board MobileDetail:
 				// "Sami is vandaag de hele dag ziek."). A date answer reads as "vandaag", "morgen" or
 				// a weekday in the page language; the child reads as the option's own label (L2-3).
 				'summary' => self::PARENT_EXCUSE_REQUEST_SUMMARY,

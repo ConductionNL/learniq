@@ -2,7 +2,7 @@
 <!-- Copyright (C) 2026 Conduction B.V. -->
 <!--
  OpenMaterialState: the three states of the search panel on
- LqOpenLesmateriaalStaten. Not searched yet (suggestions from the course),
+ LqOpenLearningMaterialStates. Not searched yet (suggestions from the course),
  nothing found (fewer words, filters off, switched-off collections on), and
  the source not answering (retry, own files keep working).
 

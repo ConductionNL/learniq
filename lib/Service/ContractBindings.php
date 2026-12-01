@@ -37,6 +37,7 @@ use OCA\Learniq\Kernel\Contracts\BsaProgressEvaluatorInterface;
 use OCA\Learniq\Kernel\Contracts\BulkEnrolServiceInterface;
 use OCA\Learniq\Kernel\Contracts\CallerTenantResolverInterface;
 use OCA\Learniq\Kernel\Contracts\CatalogueMessagesInterface;
+use OCA\Learniq\Kernel\Contracts\PageBootReadsInterface;
 use OCA\Learniq\Kernel\Contracts\PortalElectiveSignUpInterface;
 use OCA\Learniq\Kernel\Contracts\CatalogueReaderInterface;
 use OCA\Learniq\Kernel\Contracts\CatalogueSignUpServiceInterface;
@@ -310,6 +311,7 @@ final class ContractBindings {
 		BulkEnrolServiceInterface::class => BulkEnrolService::class,
 		CallerTenantResolverInterface::class => CallerTenantResolver::class,
 		CatalogueMessagesInterface::class => CatalogueMessages::class,
+		PageBootReadsInterface::class => PageBootReads::class,
 		PortalElectiveSignUpInterface::class => PortalElectiveSignUp::class,
 		CatalogueReaderInterface::class => CatalogueReader::class,
 		CatalogueSignUpServiceInterface::class => CatalogueSignUpService::class,

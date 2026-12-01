@@ -11,7 +11,7 @@ At development `24b9ae95`:
 
 ## Screen
 
-Board `LqCursus` ("learniq: cursus") on canvas `5NkFW28vZUUij43xzxHg5a`. It draws the course page with the header action "Certificaten opnieuw uitgeven" and "Bewerken". The template choice belongs in the course's edit form behind "Bewerken", next to the course's other settings; the board does not draw the form itself. Board `LqLeerling` shows "Diploma's en certificaten" as a count on the learner page; the certificate detail behind it, where "PDF downloaden" sits, is not drawn yet. The labels follow the board's Dutch: "Certificaatsjabloon" for the field, "PDF downloaden" for the action.
+Board `LqCourse` ("learniq: cursus") on canvas `5NkFW28vZUUij43xzxHg5a`. It draws the course page with the header action "Certificaten opnieuw uitgeven" and "Bewerken". The template choice belongs in the course's edit form behind "Bewerken", next to the course's other settings; the board does not draw the form itself. Board `LqLearner` shows "Diploma's en certificaten" as a count on the learner page; the certificate detail behind it, where "PDF downloaden" sits, is not drawn yet. The labels follow the board's Dutch: "Certificaatsjabloon" for the field, "PDF downloaden" for the action.
 
 ## Decisions
 

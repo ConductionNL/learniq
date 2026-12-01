@@ -180,7 +180,13 @@ class ExamplePortalProvisionerTest extends TestCase {
 			'po'       => ['wilgenboom', 'wilgenboom', 'example-basisschool', 'Mijn Wilgenboom', ['public', 'digid']],
 			'vo'       => ['vaartveld', 'vaartveld', 'example-voortgezet', 'Mijn Zuiddrecht', ['public', 'nextcloud', 'digid']],
 			'mbo'      => ['esdoornveen', 'esdoornveen', 'example-college', 'Mijn Esdoornveen', ['public', 'nextcloud', 'eherkenning']],
-			'training' => ['warmtepompacademie', 'warmtepompacademie', 'example-opleider', 'Mijn academie', ['public', 'nextcloud', 'eherkenning']],
+			'training' => [
+				'warmtepompacademie',
+				'warmtepompacademie',
+				'example-opleider',
+				'Mijn academie',
+				['public', 'nextcloud', 'email-link', 'eherkenning'],
+			],
 		];
 		self::assertSame(['mbo', 'po', 'training', 'vo'], (new ExamplePortalDeclarations())->declaredSets());
 		foreach ($expected as $set => [$slug, $theme, $fallback, $title, $modes]) {

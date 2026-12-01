@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: EUPL-1.2
 // Copyright (C) 2026 Conduction B.V.
 //
-// Learniq's settings dialog shows the quiet-hours block (board LqMeldingen).
+// Learniq's settings dialog shows the quiet-hours block (board LqNotifications).
 // The block is nextcloud-vue's CnQuietHours, drawn by CnNotificationPreferences
 // when CnAppRoot's `quietHours` prop is on; it reads and saves OpenRegister's
 // per-user delivery window. Learniq keeps no quiet hours of its own: nothing

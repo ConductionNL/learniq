@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: EUPL-1.2
 // Copyright (C) 2026 Conduction B.V.
 //
-// The lesson composer's list is CnBlockListEditor (learniq/LqLesMaken): the
+// The lesson composer's list is CnBlockListEditor (learniq/LqCreateLesson): the
 // palette offers every block type, a new block starts empty with a UUID, and
 // the composer keeps no list of its own beside the library's.
 

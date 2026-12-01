@@ -1,5 +1,5 @@
 # Screens
 
-- learniq/LqInstallatie installatie https://identity.conduction.nl/screens/board?id=learniq/LqInstallatie
+- learniq/LqInstallation installatie https://identity.conduction.nl/screens/board?id=learniq/LqInstallation
 
 Components: CnAppNav, CnBuildiqEditButton, CnPageHeader, CnSetupWizard, CnWizardDialog

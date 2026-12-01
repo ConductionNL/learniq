@@ -13,7 +13,7 @@ At development `de2d7388`:
 
 ## Screen
 
-No board draws it. The canvas draws the teacher; the certificate count on `LqLeerling` ("Diploma's en certificaten") is the staff view. The section follows the house detail-page section style. Labels: "Add to your wallet" / "Zet in je wallet", "Open in wallet app" / "Open in wallet-app", "Scan this code with your wallet app" / "Scan deze code met je wallet-app", "In your wallet since {date}" / "In je wallet sinds {date}", "Ask your school to put this certificate in your wallet." / "Vraag je school dit certificaat in je wallet te zetten."
+No board draws it. The canvas draws the teacher; the certificate count on `LqLearner` ("Diploma's en certificaten") is the staff view. The section follows the house detail-page section style. Labels: "Add to your wallet" / "Zet in je wallet", "Open in wallet app" / "Open in wallet-app", "Scan this code with your wallet app" / "Scan deze code met je wallet-app", "In your wallet since {date}" / "In je wallet sinds {date}", "Ask your school to put this certificate in your wallet." / "Vraag je school dit certificaat in je wallet te zetten."
 
 ## Decisions
 

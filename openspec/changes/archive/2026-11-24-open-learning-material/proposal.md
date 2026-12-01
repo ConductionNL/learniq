@@ -24,11 +24,11 @@ filters we need (`lom.educational.context`, `lom.rights.copyrightandotherrestric
 - A server-side licence service decides link versus copy and allowed versus refused: ND is link only,
   restricted and closed files never land, attribution is always stored, NC is flagged and blocked in paid
   or corporate courses, Schooltv is link only.
-- The search panel on nextcloud-vue components, opened from the media block (`LqLesMaken`) and the
-  Lesmateriaal tab (`LqLesmateriaal`): results with facet filters, licence badges, detail with the licence
-  in plain Dutch, and the three states (`LqOpenLesmateriaal`, `LqOpenLesmateriaalDetail`,
-  `LqOpenLesmateriaalStaten`).
-- Edurep and Edusources as connections on `LqKoppelingen`.
+- The search panel on nextcloud-vue components, opened from the media block (`LqCreateLesson`) and the
+  Lesmateriaal tab (`LqLearningMaterial`): results with facet filters, licence badges, detail with the licence
+  in plain Dutch, and the three states (`LqOpenLearningMaterial`, `LqOpenLearningMaterialDetail`,
+  `LqOpenLearningMaterialStates`).
+- Edurep and Edusources as connections on `LqIntegrations`.
 - The source itself is the integriq change `edurep-source` (ConductionNL/integriq); learniq calls it
   through the exchange client and never talks to Kennisnet directly.
 

@@ -11,7 +11,7 @@ At development `de2d7388`:
 
 ## Screen
 
-No board draws it. The canvas draws the teacher; `LqLeerling` has "Bewerken" and "Meer" in the header, and the merge belongs under "Meer" (the Actions menu), which is where `CnDetailPage` puts lifecycle actions. Labels: "Merge into another account" / "Samenvoegen met ander account", "Which account stays?" / "Welk account blijft?", confirm "Merge {this} into {survivor}? Enrolments, grades and attendance move to {survivor}. This cannot be undone from this page." / "{this} samenvoegen met {survivor}? Inschrijvingen, cijfers en aanwezigheid gaan naar {survivor}. Dit kun je hier niet terugdraaien.", "Merged into {name}" / "Samengevoegd met {name}".
+No board draws it. The canvas draws the teacher; `LqLearner` has "Bewerken" and "Meer" in the header, and the merge belongs under "Meer" (the Actions menu), which is where `CnDetailPage` puts lifecycle actions. Labels: "Merge into another account" / "Samenvoegen met ander account", "Which account stays?" / "Welk account blijft?", confirm "Merge {this} into {survivor}? Enrolments, grades and attendance move to {survivor}. This cannot be undone from this page." / "{this} samenvoegen met {survivor}? Inschrijvingen, cijfers en aanwezigheid gaan naar {survivor}. Dit kun je hier niet terugdraaien.", "Merged into {name}" / "Samengevoegd met {name}".
 
 ## Decisions
 

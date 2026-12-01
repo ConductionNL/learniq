@@ -5,12 +5,12 @@
  *
  * The drawn boards on identity.conduction.nl/screens show a secondary school.
  * A detail board can only be compared with the live app when the loaded set
- * holds a record of that kind: a live grade scale (LqCijferschaal), a
- * toetsweek (LqCoToetsweek), a decided fraud case (LqExZaak), a voluntary
- * school cost (LqSchoolkosten) and a confidential note its counsellor can
- * read (LqZoNotitie) in the secondary school set, and a guardian account
+ * holds a record of that kind: a live grade scale (LqGradeScale), a
+ * toetsweek (LqCoTestWeek), a decided fraud case (LqExCase), a voluntary
+ * school cost (LqSchoolCosts) and a confidential note its counsellor can
+ * read (LqCareNote) in the secondary school set, and a guardian account
  * linked to a pupil for the guardian boards (LqOu*). The bsa boards
- * (LqBsaBesluit, LqStudievoortgang) draw a university of applied sciences,
+ * (LqBsaDecision, LqStudyProgress) draw a university of applied sciences,
  * so the higher education set holds those.
  *
  * @category Tests
@@ -76,7 +76,7 @@ class SecondarySchoolBoardRecordsTest extends TestCase {
 	}//end where()
 
 	/**
-	 * LqCijferschaal: an active numeric scale with four bands.
+	 * LqGradeScale: an active numeric scale with four bands.
 	 *
 	 * @return void
 	 *
@@ -91,7 +91,7 @@ class SecondarySchoolBoardRecordsTest extends TestCase {
 	}//end testTheGradeScaleBoardHasALiveScaleWithFourBands()
 
 	/**
-	 * LqCoToetsweek: a toetsweek in planning over classes and subjects of the set.
+	 * LqCoTestWeek: a toetsweek in planning over classes and subjects of the set.
 	 *
 	 * @return void
 	 *
@@ -108,7 +108,7 @@ class SecondarySchoolBoardRecordsTest extends TestCase {
 	}//end testTheToetsweekBoardHasAToetsweekInPlanning()
 
 	/**
-	 * LqExZaak: a decided fraud case that annuls one schoolexamen result of the accused pupil.
+	 * LqExCase: a decided fraud case that annuls one schoolexamen result of the accused pupil.
 	 *
 	 * @return void
 	 *
@@ -131,7 +131,7 @@ class SecondarySchoolBoardRecordsTest extends TestCase {
 	}//end testTheFraudCaseBoardHasADecidedCaseOnAGradeOfThePupil()
 
 	/**
-	 * LqSchoolkosten: an active voluntary school trip for a class of the set.
+	 * LqSchoolCosts: an active voluntary school trip for a class of the set.
 	 *
 	 * @return void
 	 *
@@ -148,7 +148,7 @@ class SecondarySchoolBoardRecordsTest extends TestCase {
 	}//end testTheSchoolCostBoardHasAVoluntaryTrip()
 
 	/**
-	 * LqZoNotitie: an open note written by a confidential counsellor whose
+	 * LqCareNote: an open note written by a confidential counsellor whose
 	 * account the portal declaration creates in the counsellors' group, so the
 	 * note's author can read it.
 	 *
@@ -257,7 +257,7 @@ class SecondarySchoolBoardRecordsTest extends TestCase {
 	}//end testTheSetCarriesTheNamesTheBoardsDraw()
 
 	/**
-	 * LqBsaBesluit and LqStudievoortgang: the higher education set holds an
+	 * LqBsaDecision and LqStudyProgress: the higher education set holds an
 	 * active bsa trajectory and a negative decision after a warning and a hearing.
 	 *
 	 * @return void
@@ -302,10 +302,10 @@ class SecondarySchoolBoardRecordsTest extends TestCase {
 	/**
 	 * The pupils the dossier, grade and attendance boards draw: Daan Visser,
 	 * Julia Peters and Lucas van Dijk, each with an active enrolment in 3HV-B.
-	 * Daan has the care note and the support request (LqNotitie,
-	 * LqDossierTijdlijn, LqZoOndersteuning), Julia the concept 8,2 for
-	 * Nederlands (LqCijfer) and Lucas the unexcused absence at Nederlands
-	 * (LqRegistratie).
+	 * Daan has the care note and the support request (LqNote,
+	 * LqDossierTimeline, LqCareSupport), Julia the concept 8,2 for
+	 * Nederlands (LqGrade) and Lucas the unexcused absence at Nederlands
+	 * (LqAttendanceRecord).
 	 *
 	 * @return void
 	 *
@@ -359,7 +359,7 @@ class SecondarySchoolBoardRecordsTest extends TestCase {
 	}//end testThePupilBoardsFindDaanJuliaAndLucasIn3hvb()
 
 	/**
-	 * The test boards (LqToetsInstellingen, LqLlToetsMaken, LqToetsNakijken):
+	 * The test boards (LqTestSettings, LqLearnerTakeTest, LqMarkTest):
 	 * 3HV-B has Biologie tests in leerjaar 3, one open to take on the
 	 * reference day, one published and not yet open with an access code, and a
 	 * closed Nederlands test.
@@ -394,7 +394,7 @@ class SecondarySchoolBoardRecordsTest extends TestCase {
 	}//end testTheTestBoardsFindTestsOf3hvb()
 
 	/**
-	 * The assignment boards (LqOpdracht, LqBeoordelaars, LqInleveringNakijken):
+	 * The assignment boards (LqAssignment, LqAssessors, LqMarkSubmission):
 	 * Betoog schrijven for 3HV-B with two markers per submission, 14 handed-in
 	 * and 2 draft submissions, Fenna's among them, and Fatma Yildiz's mark on
 	 * Fenna's work.
@@ -436,11 +436,11 @@ class SecondarySchoolBoardRecordsTest extends TestCase {
 
 	/**
 	 * The admission, threshold, course and regulation boards: Emma de Vries
-	 * after her intake in the 2027-2028 round (LqCoAanmelding), the school's
-	 * own 8-hour threshold (LqVerzuimgrens), Biologie 3 tweetalig with its
-	 * English name (LqCursusInstellingen), the Meldcode regulation
-	 * (LqCfVerplichting) and the Nederlands lesson of 3HV-B on Tuesday 6
-	 * October, 2nd hour (LqLes).
+	 * after her intake in the 2027-2028 round (LqCoRegistration), the school's
+	 * own 8-hour threshold (LqAbsenceThreshold), Biologie 3 tweetalig with its
+	 * English name (LqCourseSettings), the Meldcode regulation
+	 * (LqCfObligation) and the Nederlands lesson of 3HV-B on Tuesday 6
+	 * October, 2nd hour (LqLesson).
 	 *
 	 * @return void
 	 *

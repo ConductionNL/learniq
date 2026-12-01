@@ -780,17 +780,17 @@ export default {
 .my-learning-record__badge--included,
 .my-learning-record__badge--recognized {
 	background: var(--color-success);
-	color: var(--color-primary-element-text, #fff);
+	color: var(--color-success-text);
 }
 
 .my-learning-record__badge--summarized {
 	background: var(--color-warning);
-	color: var(--color-primary-element-text, #fff);
+	color: var(--color-warning-text);
 }
 
 .my-learning-record__badge--omitted,
 .my-learning-record__badge--unrecognized {
 	background: var(--color-error);
-	color: var(--color-primary-element-text, #fff);
+	color: var(--color-error-text);
 }
 </style>

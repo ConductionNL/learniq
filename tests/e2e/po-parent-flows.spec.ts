@@ -769,7 +769,7 @@ test.describe('po: teacher and parent flows', () => {
 
 	test('h. the guardian switches child, reads the task and reports Vera sick from the overview', async () => {
 		// site-guardian-portal-design T10, on the overview of the board
-		// (school-design wilgenboom MijnOverzicht): greeting, the task, the switcher.
+		// (school-design wilgenboom MyOverview): greeting, the task, the switcher.
 		await parent.goto(`${SITE}&route=${encodeURIComponent('/mijn')}`)
 		await waitForAccountPage(parent)
 		await expect(parent.getByTestId('mijn-greeting')).toContainText('Fatima')
