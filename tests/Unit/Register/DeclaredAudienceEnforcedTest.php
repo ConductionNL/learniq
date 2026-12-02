@@ -142,6 +142,21 @@ class DeclaredAudienceEnforcedTest extends TestCase {
 	}//end assertReadAudience()
 
 	/**
+	 * The pupil administration reads the applications, so its start page can
+	 * show the waiting list. The block keeps the staff groups the register's
+	 * read-write role gave the schema before it had a block of its own, for
+	 * read, create and update alike (Ruben, 2 Dec 2026).
+	 *
+	 * @return void
+	 */
+	public function testThePupilAdministrationReadsTheApplications(): void {
+		$this->assertReadAudience(['Application' => [self::I, self::HR, self::CO, self::TL, self::AM]]);
+		$block = self::schemas()['Application']['authorization'];
+		$this->assertSame(self::CASCADE_WRITERS, $block['create']);
+		$this->assertSame(self::CASCADE_WRITERS, $block['update']);
+	}//end testThePupilAdministrationReadsTheApplications()
+
+	/**
 	 * No schema declares an audience in `x-property-rbac` without an
 	 * `authorization` block that OpenRegister enforces.
 	 *
