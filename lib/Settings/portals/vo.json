@@ -1301,6 +1301,13 @@
       ]
     },
     {
+      "userId": "vo-administratie-01",
+      "displayName": "Hatice Kamilleveld",
+      "groups": [
+        "administration-managers"
+      ]
+    },
+    {
       "userId": "vo-ouder-227",
       "displayName": "Marieke de Jong",
       "groups": [
