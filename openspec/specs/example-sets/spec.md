@@ -980,3 +980,19 @@ Each portal declaration MUST give the footer one Contact column, from `footer.co
 - **WHEN** the operator loads the po set
 - **THEN** the footer has one Contact column and the page opens with "Uw kind afwezig melden" as its level-1 heading
 - @e2e exclude declaration file, covered by PHPUnit `ExamplePortalDeclarationsTest::testTheDeclarationsFollowTheBoards`; the rendered pages are compared by `tests/e2e/portal-design/`
+
+### Requirement: An example portal may bind the instance's default organisation
+
+A portal declaration MAY say `bindsDefaultOrganisation: true`. Loading the set MUST then write the slug of the instance's default organisation (the organisation the set's rows carry) as the portal's `organisation`, on a new portal and on a stored portal whose `organisation` is empty, so the same load gives the declared learners their portal account. A portal whose `organisation` is set MUST keep it. A declaration without the key, or an instance whose default organisation cannot be resolved, MUST leave the portal unbound, as before. The vo set (Zuiddrecht College, portal `vaartveld`) declares it.
+
+#### Scenario: one load binds the vo portal and gives its pupil a portal account
+- **GIVEN** a fresh instance with portaliq installed
+- **WHEN** the operator runs `occ learniq:example-set:load vo` once
+- **THEN** portal `vaartveld` carries the default organisation's slug and the load reports its declared pupil's portal account as given
+- @e2e exclude provisioning step, covered by PHPUnit `ExamplePortalProvisionerTest::testAPortalThatBindsTheDefaultOrganisationGetsItOnce`
+
+#### Scenario: an operator's organisation is kept
+- **GIVEN** portal `vaartveld` is bound to another organisation
+- **WHEN** the set is loaded again
+- **THEN** the portal keeps that organisation
+- @e2e exclude provisioning step, covered by PHPUnit `ExamplePortalProvisionerTest::testOnlyAnEmptyOrganisationIsFilledAndOnlyWhenAsked`
