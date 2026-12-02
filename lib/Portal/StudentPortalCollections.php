@@ -192,6 +192,8 @@ class StudentPortalCollections {
 			'provider' => 'ownMessageContacts',
 			'composeLabel' => 'A message to your teacher',
 			'composeHint' => 'Your teacher usually answers within two school days.',
+			// Where the teacher opens the enrolment from portaliq's Conversations page.
+			'recordLink' => '/apps/learniq/enrolments/{id}',
 		],
 		// Her own documents per enrolment (school-documents-on-the-portal T3):
 		// reports, statements, agreements with their signing state, certificates.

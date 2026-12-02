@@ -88,6 +88,8 @@ class ParentRecordPage {
 		'recordLabelFields' => ['givenName'],
 		'composeLabel' => 'A message to the teacher',
 		'composeHint' => 'The teacher usually answers within two school days. Is it urgent? Call the school.',
+		// Where the teacher opens the child from portaliq's Conversations page.
+		'recordLink' => '/apps/learniq/learner-profiles/{id}',
 	];
 
 	private const PARENT_CHILDREN_COLUMNS = [
