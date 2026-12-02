@@ -28,6 +28,7 @@ use OCA\Learniq\Portal\ExamplePortalContent;
 use OCA\Learniq\Portal\ExamplePortalDeclarations;
 use OCA\Learniq\Portal\ExamplePortalProvisioner;
 use OCA\Learniq\Portal\ExampleThemeResolver;
+use OCA\Learniq\Service\ExampleSetOrganisation;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\App\IAppManager;
@@ -64,6 +65,13 @@ class ExamplePortalProvisionerTest extends TestCase {
 	 * @var string|null
 	 */
 	private ?string $thematiq = null;
+
+	/**
+	 * The slug the instance's default organisation answers with.
+	 *
+	 * @var string
+	 */
+	private string $defaultOrganisation = 'default-organisation';
 
 	/**
 	 * Remove the thematiq folder a test made.
@@ -126,6 +134,9 @@ class ExamplePortalProvisionerTest extends TestCase {
 
 		$logger = ($logger ?? $this->createMock(LoggerInterface::class));
 
+		$organisation = $this->getMockBuilder(ExampleSetOrganisation::class)->disableOriginalConstructor()->onlyMethods(['slug'])->getMock();
+		$organisation->method('slug')->willReturnCallback(fn (): string => $this->defaultOrganisation);
+
 		return new ExamplePortalProvisioner(
 			$appManager,
 			$logger,
@@ -137,7 +148,8 @@ class ExamplePortalProvisionerTest extends TestCase {
 				$this->createMock(ISecureRandom::class),
 				$logger
 			),
-			new ExamplePortalContent($objects)
+			new ExamplePortalContent($objects),
+			$organisation
 		);
 	}//end provisioner()
 
@@ -379,6 +391,55 @@ class ExamplePortalProvisionerTest extends TestCase {
 		self::assertSame('kept-legacy', $result['status']);
 		self::assertSame([], $this->writes);
 	}//end testAnOlderSetsPortalUnderTheSlugIsLeftAlone()
+
+	/**
+	 * The vo portal binds the instance's default organisation on its first
+	 * load, so the same load can give its pupils their portal account; a
+	 * second load writes nothing.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#requirement-an-example-portal-may-bind-the-instances-default-organisation
+	 */
+	public function testAPortalThatBindsTheDefaultOrganisationGetsItOnce(): void {
+		$provisioner = $this->provisioner();
+
+		self::assertSame('created', $provisioner->provision('vo')['status']);
+		$portal = $this->store['portal'][0];
+		self::assertSame('default-organisation', $portal['organisation']);
+		self::assertArrayNotHasKey('bindsDefaultOrganisation', $portal);
+
+		$writes = count($this->writes);
+		self::assertSame('unchanged', $provisioner->provision('vo')['status']);
+		self::assertCount($writes, $this->writes, 'a second load writes nothing');
+	}//end testAPortalThatBindsTheDefaultOrganisationGetsItOnce()
+
+	/**
+	 * An unbound vo portal from an earlier load gets the organisation; one an
+	 * operator bound keeps it; a set that does not ask stays unbound.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#requirement-an-example-portal-may-bind-the-instances-default-organisation
+	 */
+	public function testOnlyAnEmptyOrganisationIsFilledAndOnlyWhenAsked(): void {
+		$this->store['portal'] = [['slug' => 'vaartveld', 'title' => 'Mijn Zuiddrecht', 'status' => 'published', '@self' => ['id' => 'portal-vv']]];
+		$this->provisioner()->provision('vo');
+		self::assertSame('default-organisation', $this->store['portal'][0]['organisation']);
+
+		$this->store['portal'][0]['organisation'] = 'zuiddrecht-college';
+		$this->provisioner()->provision('vo');
+		self::assertSame('zuiddrecht-college', $this->store['portal'][0]['organisation'], 'a chosen organisation is never replaced');
+
+		$this->store = [];
+		$this->provisioner()->provision('po');
+		self::assertArrayNotHasKey('organisation', $this->store['portal'][0], 'a set that does not ask is left unbound');
+
+		$this->store = [];
+		$this->defaultOrganisation = '';
+		$this->provisioner()->provision('vo');
+		self::assertArrayNotHasKey('organisation', $this->store['portal'][0], 'no resolvable default leaves the portal unbound');
+	}//end testOnlyAnEmptyOrganisationIsFilledAndOnlyWhenAsked()
 
 	/**
 	 * he and corporate keep the plain themed portal of the earlier change.
