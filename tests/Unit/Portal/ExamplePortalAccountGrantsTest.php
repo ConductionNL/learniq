@@ -319,7 +319,7 @@ class ExamplePortalAccountGrantsTest extends TestCase {
 
 	/**
 	 * The classes this app names are portaliq's own, and every declared
-	 * portal account is a learner of its set with that learner's own uuid.
+	 * portal account is a person of its set with that person's own uuid.
 	 *
 	 * @return void
 	 */
@@ -345,13 +345,29 @@ class ExamplePortalAccountGrantsTest extends TestCase {
 					continue;
 				}
 
+				if ($account['portal']['audience'] === 'parent') {
+					// The demo guardian: her claim is her own profile, and she is a guardian of a declared pupil (Marieke de Jong, Fenna's mother).
+					$guardianRef = $account['portal']['claims']['guardianRef'];
+					$this->assertSame($learners[$account['userId']] ?? null, $guardianRef, $account['userId']);
+					$children = array_filter(
+						($objects['learner-profile'] ?? []),
+						static fn (array $row): bool => in_array($guardianRef, ($row['guardianRefs'] ?? []), true)
+					);
+					$this->assertNotSame([], $children, $account['userId']);
+					$granted[] = $account['userId'];
+					continue;
+				}
+
 				$this->assertContains($account['portal']['audience'], ['student', 'participant'], $account['userId']);
 				$this->assertSame($learners[$account['userId']] ?? null, $account['portal']['claims']['learnerRef'], $account['userId']);
 				$granted[] = $account['userId'];
 			}
 		}
 
-		$this->assertSame(['mbo-student-251', 'mbo-student-252', 'mbo-praktijkopleider-037', 'training-deelnemer-151', 'vo-leerling-121'], $granted);
+		$this->assertSame(
+			['mbo-student-251', 'mbo-student-252', 'mbo-praktijkopleider-037', 'training-deelnemer-151', 'vo-ouder-227', 'vo-leerling-121'],
+			$granted
+		);
 	}//end testTheDeclaredLearnersAreRealPeopleOfTheSet()
 	/**
 	 * The declaration directories goldenGrants() wrote.
