@@ -1330,7 +1330,13 @@
       "email": "marieke.de.jong@mail.example",
       "groups": [
         "guardians"
-      ]
+      ],
+      "portal": {
+        "audience": "parent",
+        "claims": {
+          "guardianRef": "ee02000a-0000-4000-8000-000000000227"
+        }
+      }
     },
     {
       "userId": "vo-leerling-121",
