@@ -73,18 +73,21 @@ class StudentSubjectPage {
 	];
 
 	/**
-	 * The support lessons of the open subject: her groups' open offers
-	 * (studentElectiveOffers) whose subject is this one, each with its next
-	 * lesson, its places left and the sign-up for that lesson.
+	 * The support lessons of the open subject, one row per coming lesson
+	 * (studentElectiveLessons) of her groups' open offers whose subject is
+	 * this one: the date, the room, the places left and the sign-up for
+	 * that date; a full lesson says so instead (board vaartveld/Detail:
+	 * "Inschrijven voor dinsdag 6 oktober", "Deze steunles is vol").
 	 *
 	 * @var array<string, mixed>
 	 */
 	public const SUPPORT_LESSONS = [
 		'type' => 'collection',
 		'label' => 'Support lessons',
-		'collection' => 'studentElectiveOffers',
+		'collection' => StudentSelfBooking::LESSONS_COLLECTION,
 		'recordField' => 'courseId',
 		'recordKey' => 'courseId',
+		'sort' => ['field' => 'startsAt', 'direction' => 'asc'],
 	];
 
 	/**
@@ -202,8 +205,8 @@ class StudentSubjectPage {
 					array_diff_key(StudentHomework::ROWS, ['limit' => true]),
 					['label' => 'Coming up', 'recordField' => 'courseId', 'recordKey' => 'courseId']
 				),
-				// "Steunles wiskunde": the open support lessons of this subject
-				// for her groups, with their places left and the sign-up.
+				// "Steunles wiskunde": the coming lessons of this subject's
+				// support lessons for her groups, one sign-up per date.
 				self::SUPPORT_LESSONS,
 				// "Stuur meneer Demir een bericht": to the teacher of this subject.
 				self::MESSAGE_TEACHER,

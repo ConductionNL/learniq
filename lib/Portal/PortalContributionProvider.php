@@ -573,7 +573,7 @@ class PortalContributionProvider {
 			(new CatalogueFlowActions())->actions(),
 			(new WorkGroupFlowActions())->actions(),
 			(new StudentFlowActions())->actions(),
-			[$booking->signUpForElectiveAction(), $booking->bookConferenceSlotAction()]
+			[$booking->signUpForElectiveAction(), $booking->signUpForElectiveLessonAction(), $booking->bookConferenceSlotAction()]
 		);
 
 		return [

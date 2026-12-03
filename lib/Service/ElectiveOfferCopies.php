@@ -140,7 +140,7 @@ class ElectiveOfferCopies {
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md
 	 */
-	private function placesLeftLine(int $left): string {
+	public function placesLeftLine(int $left): string {
 		$l10n = $this->l10nFactory->get(AppIdentity::APP_ID, $this->l10nFactory->findGenericLanguage(AppIdentity::APP_ID));
 		if ($left === 0) {
 			return $l10n->t('No places left');

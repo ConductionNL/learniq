@@ -1629,6 +1629,7 @@ class SchoolYear:
         add_leave_requests(self.b, LEAVE_REQUESTS)
         add_public_test_week(self.b, self.courses)
         add_next_steunles(self.b)
+        add_extra_steunles(self.b)
         add_hand_in_states(self.b)
 
     def assemble(self) -> dict:
@@ -2092,7 +2093,7 @@ class FennaStory:
         """Steunles wiskunde: Tuesday's 8th hour, 12 places, 6 taken."""
         offer = self.b.add("elective-offer", {
             "name": "Steunles wiskunde",
-            "description": "Elke dinsdag het 8e uur, van 15.20 tot 16.10 uur in lokaal 2.14. Meneer Bos legt uit wat je lastig vindt.",
+            "description": "Elke dinsdag het 8e uur, van 15.20 tot 16.10 uur in lokaal 2.14. Meneer Bos legt uit wat je lastig vindt. Je schrijft je per keer in.",
             # The subject it supports: Fenna's page of wiskunde A lists it with its sign-up (vaartveld/Detail).
             "courseId": self.steunles["courseId"],
             "sessionIds": [self.steunles["uuid"]], "timetableSessionRefs": [], "capacityPerLesson": 12,
@@ -2237,6 +2238,34 @@ def add_next_steunles(b: Builder) -> None:
         "lifecycle": "scheduled",
     })
     offer["sessionIds"].append(lesson["uuid"])
+
+
+def add_extra_steunles(b: Builder) -> None:
+    """An extra steunles before the test, Thursday 8 October, 8th hour, with all 12 places taken.
+
+    Board vaartveld/Detail lists the steunles per date: Tuesday with places left and its sign-up,
+    Thursday's extra lesson full ("Deze steunles is vol"). Fenna is not on it; twelve other pupils
+    of her group are. Written after add_next_steunles, so every object above keeps its uuid. The
+    lesson rows her page reads (elective-lesson) are written by the load, not by this set.
+    """
+    offer = next(o for o in b.buckets["elective-offer"] if o["name"] == "Steunles wiskunde")
+    first = next(s for s in b.buckets["session"] if s["uuid"] == offer["sessionIds"][0])
+    two_days = dt.timedelta(days=2)
+    extra = b.add("session", {
+        **{key: first[key] for key in ("cohortId", "courseId", "location", "roomId")},
+        "title": "Extra steunles voor de toets",
+        "startsAt": (dt.datetime.fromisoformat(first["startsAt"]) + two_days).isoformat(),
+        "endsAt": (dt.datetime.fromisoformat(first["endsAt"]) + two_days).isoformat(),
+        "lifecycle": "scheduled",
+    })
+    offer["sessionIds"].append(extra["uuid"])
+    group = next(c for c in b.buckets["cohort"] if c["uuid"] == offer["eligibleCohortIds"][0])
+    others = [nc for nc in group["learnerIds"] if nc != FILED_LEARNER]
+    for nc in others[:offer["capacityPerLesson"]]:
+        b.add("elective-sign-up", {
+            "offerId": offer["uuid"], "sessionId": extra["uuid"], "timetableSessionRef": None, "learnerId": nc,
+            "status": "signed-up", "madeBy": nc, "madeVia": "learner",
+        })
 
 
 def add_boards(b: Builder, courses: dict) -> None:
