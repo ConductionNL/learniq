@@ -52,14 +52,20 @@ class StudentPortalPages {
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-student-pages-use-the-words-of-the-boards
 	 */
 	private const MENU_PAGES = [
-		'studentSessions'       => 'Timetable',
-		'studentHomework'       => 'Hand in',
-		'studentGrades'         => 'Grades',
-		'studentTests'          => 'Tests',
-		'studentExcuseRequests' => 'Report an absence',
+		'studentSessions'          => 'Timetable',
+		'studentHomework'          => 'Hand in',
+		'studentGrades'            => 'Grades',
+		'studentTests'             => 'Tests',
+		'studentExcuseRequests'    => 'Report an absence',
 		// The student's BPV hours page, "BPV en uren" on the esdoornveen
 		// board (MyMenu). A pupil without a placement sees an empty list.
-		'studentHourWeeks'      => 'BPV and hours',
+		'studentHourWeeks'         => 'BPV and hours',
+		// Her mentor talks, "Mentorgesprek" under Regelen on the vaartveld
+		// board (MyMenu): the talks she or her parents booked.
+		'studentConferenceSignups' => 'Mentor talk',
+		// Her subjects and groups, "Vakken en profiel" under Regelen on the
+		// vaartveld board (MyMenu): her own enrolments, each with its group.
+		'studentEnrolments'        => 'Subjects and profile',
 	];
 
 	/**
@@ -330,34 +336,21 @@ class StudentPortalPages {
 	];
 
 	/**
-	 * Work to hand in on the overview. Her own submission is looked up per
-	 * assignment; work handed in, handed in late or marked leaves the list,
-	 * a draft or no submission keeps it (portaliq REQ-SMO-025).
+	 * "Laatste cijfers" as the board draws it (vaartveld/MyOverview): one row
+	 * per grade with the subject as its title, the test under it and the
+	 * grade on the right, the way the guardian's overview shows them
+	 * (pupil-overview-holds-only-what-the-board-shows).
 	 *
-	 * @spec openspec/specs/portal-contribution/spec.md
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-pupil-overview-holds-only-what-the-board-shows
 	 */
-	private const STUDENT_HOMEWORK_TASKS_BLOCK = [
-		'type' => 'tasks',
-		'label' => 'Homework and tests',
-		'display' => 'highlight',
-		'collection' => 'studentHomework',
-		'dueField' => 'dueAt',
-		'titleFields' => ['title'],
-		'lookups' => [
-			[
-				'as' => 'submission',
-				'collection' => 'studentSubmissions',
-				'matchField' => 'assignmentId',
-				'valueField' => 'lifecycle',
-			],
-		],
-		'excludeWhen' => ['lookup' => 'submission', 'in' => ['submitted', 'late', 'returned']],
-	];
-
 	private const STUDENT_LATEST_GRADES_BLOCK = [
 		'type' => 'collection',
 		'label' => 'Latest grades',
 		'collection' => 'studentGrades',
+		'display' => 'rows',
+		'titleFields' => ['courseName'],
+		'subtitleField' => 'methodName',
+		'statusField' => 'value',
 		'limit' => 3,
 		'sort' => ['field' => 'gradedAt', 'direction' => 'desc'],
 	];
@@ -463,7 +456,7 @@ class StudentPortalPages {
 			'label' => 'To hand in',
 			'listable' => true,
 			'minTrust' => 'low',
-			'fields' => ['title', 'instructions', 'dueAt', 'cohortId', 'allowLateSubmission', 'lifecycle'],
+			'fields' => ['title', 'instructions', 'dueAt', 'cohortId', 'courseName', 'allowLateSubmission', 'lifecycle'],
 			'columns' => self::STUDENT_HOMEWORK_COLUMNS,
 		];
 	}//end homeworkCollection()
@@ -701,6 +694,11 @@ class StudentPortalPages {
 			$pages[] = (new StudentSelfAssessment())->page();
 		}
 
+		// One subject's grades and what her next test does (vaartveld/Detail).
+		if (in_array(StudentSubjectPage::COLLECTION, array_column($collections, 'id'), true) === true) {
+			$pages[] = (new StudentSubjectPage())->page();
+		}
+
 		// Her documents, a group per enrolment (school-documents-on-the-portal T3).
 		if (in_array('studentEnrolments', array_column($collections, 'id'), true) === true) {
 			$pages[] = $this->documentsPage();
@@ -744,10 +742,12 @@ class StudentPortalPages {
 	/**
 	 * The overview, in the order of the board (school-design vaartveld,
 	 * MyOverview): the greeting with today's date, homework and tests as
-	 * the first thing to do, the newest grades, then the absence strip, the
-	 * two quick actions and the messages. Today's timetable sits between the
-	 * greeting and the homework, with a link to the whole week
-	 * (site-pupil-portal-design T5b).
+	 * the first thing to do, the newest grades, then the absence strip, and
+	 * nothing after it: handing in, reporting an absence and the messages
+	 * are in the menu, not on the board's overview
+	 * (pupil-overview-holds-only-what-the-board-shows). Today's timetable
+	 * sits between the greeting and the homework, with a link to the whole
+	 * week (site-pupil-portal-design T5b).
 	 *
 	 * The greeting and the highlight display are lane L2's block contract;
 	 * portaliq drops a key it does not know yet.
@@ -766,17 +766,20 @@ class StudentPortalPages {
 			'home' => true,
 			'blocks' => [
 				['type' => 'greeting'],
+				// The first work to hand in under the greeting, as the board's card.
+				StudentHomework::FIRST_TO_HAND_IN,
 				$this->timetableBlock(label: 'Your timetable today', range: 'day'),
 				['type' => 'cta', 'page' => 'studentSessions', 'label' => 'Whole week'],
 				StudentHoursToday::BLOCK,
-				self::STUDENT_HOMEWORK_TASKS_BLOCK,
+				StudentHomework::ROWS,
+				// "Alles van deze week" under the homework, as on the board.
+				['type' => 'cta', 'page' => 'studentHomework', 'label' => 'All of this week'],
 				// Her talk invitation links to the booking page (pupil-books-support-lessons-and-mentor-talks, D-5).
 				(new StudentSelfBooking())->invitationTasksBlock(),
 				self::STUDENT_LATEST_GRADES_BLOCK,
+				// "Alle cijfers" under the grades, as on the board.
+				['type' => 'cta', 'page' => 'studentGrades', 'label' => 'All grades'],
 				$this->absenceFigures(),
-				['type' => 'cta', 'action' => 'createSubmission', 'label' => 'Hand in work'],
-				['type' => 'cta', 'action' => 'createExcuseRequest', 'label' => 'Report an absence'],
-				['type' => 'inbox', 'label' => 'Messages', 'collection' => 'studentInbox', 'limit' => 2],
 			],
 		];
 	}//end overviewPage()
@@ -886,6 +889,15 @@ class StudentPortalPages {
 		}
 
 		$blocks[] = ['type' => 'collection', 'collection' => $id];
+		if ($id === 'studentGrades') {
+			// Each subject opens on its own page (vaartveld/Detail).
+			$blocks[] = ['type' => 'cta', 'page' => StudentSubjectPage::PAGE, 'label' => 'Grades per subject'];
+		}
+
+		if ($id === 'studentHomework') {
+			// Her own hand-ins under the homework, "Je inleveringen" (vaartveld/HandIn).
+			$blocks[] = StudentHomework::HAND_INS;
+		}
 
 		return $blocks;
 	}//end listBlocks()

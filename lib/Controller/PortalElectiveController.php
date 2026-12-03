@@ -110,8 +110,13 @@ class PortalElectiveController extends Controller {
 			learners: $this->learners
 		);
 		$offerId = PortalForwardGate::stringParam(request: $this->request, name: 'offerId');
+		// A lesson row names the one lesson she chose; an offer, its next lesson.
+		$lessonId = PortalForwardGate::stringParam(request: $this->request, name: 'lessonId');
 		$step = new PortalLearnerStep(
-			run: fn (PortalLearner $learner): PortalOutcome => $this->signUps->signUp(learner: $learner, offerId: $offerId),
+			run: fn (PortalLearner $learner): PortalOutcome => match ($lessonId) {
+				'' => $this->signUps->signUp(learner: $learner, offerId: $offerId),
+				default => $this->signUps->signUpForLesson(learner: $learner, lessonId: $lessonId),
+			},
 			messages: $this->signUps->message(...)
 		);
 

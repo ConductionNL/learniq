@@ -61,6 +61,8 @@ class StudentPortalCollections {
 			// Readable copies and the weight (site-guardian-portal-design):
 			// the subject and test a grade is for, and how often it counts.
 			'courseName',
+			// The test's name beside the mark on her subject page (vaartveld/Detail).
+			'componentLabel',
 			'methodName',
 			'methodBlock',
 			'weight',
@@ -185,6 +187,13 @@ class StudentPortalCollections {
 			'regulationSlug',
 			'cohortId',
 			'cohortName',
+			'courseName',
+		],
+		// Her "Vakken en profiel" page (vaartveld/MyMenu): her class and
+		// programme by name, never the group or course uuid.
+		'columns' => [
+			['field' => 'cohortName', 'label' => 'Class'],
+			['field' => 'courseName', 'label' => 'Programme'],
 		],
 		// Who she may write to: the teachers of each active group
 		// (portal-message-contacts, portaliq site-messages-per-record).
@@ -192,6 +201,8 @@ class StudentPortalCollections {
 			'provider' => 'ownMessageContacts',
 			'composeLabel' => 'A message to your teacher',
 			'composeHint' => 'Your teacher usually answers within two school days.',
+			// Where the teacher opens the enrolment from portaliq's Conversations page.
+			'recordLink' => '/apps/learniq/enrolments/{id}',
 		],
 		// Her own documents per enrolment (school-documents-on-the-portal T3):
 		// reports, statements, agreements with their signing state, certificates.
@@ -205,6 +216,8 @@ class StudentPortalCollections {
 		'scopeField' => 'learnerRef',
 		'scopeClaim' => 'learnerRef',
 		'label' => 'My submissions',
+		// The line under "Je inleveringen" (vaartveld/HandIn).
+		'intro' => 'This school year, newest first',
 		'listable' => true,
 		// Portal-assignment-hand-in-endpoint: a per-row hand-in on the
 		// pupil's drafts (portaliq contribution-pay-screen row actions).
@@ -212,7 +225,12 @@ class StudentPortalCollections {
 		'fields' => [
 			'learnerRef',
 			'assignmentId',
+			// What the hand-in is for, the copies ReadableCopies writes (vaartveld/HandIn).
+			'assignmentTitle',
+			'courseName',
 			'attachmentRefs',
+			// What she wrote with her work, "Toelichting" (vaartveld/HandIn).
+			'learnerNote',
 			'submittedAt',
 			'feedbackText',
 			'lifecycle',

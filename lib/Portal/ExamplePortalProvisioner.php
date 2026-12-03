@@ -49,6 +49,7 @@ declare(strict_types=1);
 namespace OCA\Learniq\Portal;
 
 use OCA\Learniq\Kernel\Contracts\ExamplePortalProvisionerInterface;
+use OCA\Learniq\Service\ExampleSetOrganisation;
 use OCP\App\IAppManager;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -79,9 +80,12 @@ class ExamplePortalProvisioner implements ExamplePortalProvisionerInterface {
 
 	/**
 	 * Portal fields filled on an existing portal when they are empty. The
-	 * title, slug, status, domains and organisation are never touched.
+	 * title, slug, status and domains are never touched; the organisation
+	 * only when the declaration binds the default one
+	 * (ExampleSetOrganisation::bindPortal()).
 	 */
 	private const FILLABLE = [
+		'organisation',
 		'tagline',
 		'theme',
 		'headerVariant',
@@ -103,6 +107,7 @@ class ExamplePortalProvisioner implements ExamplePortalProvisionerInterface {
 	 * @param ExampleThemeResolver       $themes        Picks the designed theme or its fallback.
 	 * @param ExampleAccountProvisioner  $accounts      Creates or names the declared accounts.
 	 * @param ExamplePortalContent       $content       Reads and writes the portal's objects in portaliq.
+	 * @param ExampleSetOrganisation     $organisation  Names the instance's default organisation.
 	 *
 	 * @return void
 	 */
@@ -113,6 +118,7 @@ class ExamplePortalProvisioner implements ExamplePortalProvisionerInterface {
 		private readonly ExampleThemeResolver $themes,
 		private readonly ExampleAccountProvisioner $accounts,
 		private readonly ExamplePortalContent $content,
+		private readonly ExampleSetOrganisation $organisation,
 	) {
 	}//end __construct()
 
@@ -337,6 +343,7 @@ class ExamplePortalProvisioner implements ExamplePortalProvisionerInterface {
 	private function apply(array $declaration, string $theme, array $move=[]): array {
 		$portal          = $declaration['portal'];
 		$portal['theme'] = $theme;
+		$portal          = $this->organisation->bindPortal(portal: $portal);
 		unset($portal['themeFallback']);
 
 		$existing = $this->content->findOne(schema: self::SCHEMA, match: static fn (array $row): bool => ($row['slug'] ?? null) === $portal['slug']);
@@ -467,8 +474,9 @@ class ExamplePortalProvisioner implements ExamplePortalProvisionerInterface {
 	/**
 	 * The object a new portal is saved as.
 	 *
-	 * No `domains` and no `organisation`: binding a hostname and an identity
-	 * provider is a deployment decision, so the portal answers by slug at
+	 * No `domains`, and no `organisation` unless the declaration binds the
+	 * default one: binding a hostname and an identity provider is a
+	 * deployment decision, so the portal answers by slug at
 	 * `/apps/portaliq/site?portal=<slug>` until an operator does that.
 	 *
 	 * @param array<string, mixed> $portal The declared portal, theme resolved.

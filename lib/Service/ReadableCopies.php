@@ -9,7 +9,8 @@
  * teacher availability. The portal joins one hop at most and
  * never reads a course, a cohort or a learner profile for these readers, so
  * the server writes the names on the row itself (site-guardian-portal-design,
- * site-external-assessor-portal-design). A Nextcloud user is no register
+ * site-external-assessor-portal-design); the course name on a homework
+ * assignment too, for the pupil's overview. A Nextcloud user is no register
  * object a list can resolve, so the teacher's name is written on the
  * availability too (teacher-availability-reads-words).
  *
@@ -53,7 +54,15 @@ class ReadableCopies implements ReadableCopiesInterface {
 	 * @var array<string, array<string, null>>
 	 */
 	private const EMPTY = [
-		'grade-entry'     => ['courseName' => null],
+		// The test's own name beside the mark ("SO hoofdstuk 1"), from the curriculum plan (vaartveld/Detail).
+		'grade-entry'     => ['courseName' => null, 'componentLabel' => null],
+		// The subject a final grade is for, on the pupil's subject page (vaartveld/Detail),
+		// with who teaches it her, for "Stuur {teacherName} een bericht".
+		'final-grade'     => ['courseName' => null, 'teacherName' => null, 'teacherRef' => null],
+		// The subject above a homework row on the pupil's overview (vaartveld/MyOverview).
+		'assignment'      => ['courseName' => null],
+		// What a hand-in is for, on the pupil's list of her hand-ins (vaartveld/HandIn).
+		'submission'      => ['assignmentTitle' => null, 'courseName' => null],
 		// The employer's portal reads a participant's name, course and company on the row (employer-portal-audience).
 		'enrolment'       => ['cohortName' => null, 'learnerName' => null, 'courseName' => null, 'organisationRef' => null],
 		// The wholePortfolioId copy: the portfolio a share opens whole, for the assessor portal's second join (site-external-assessor-portal-design T3).
@@ -76,6 +85,13 @@ class ReadableCopies implements ReadableCopiesInterface {
 		// Whose week it is and which days, for the workplace trainer (trainer-reads-whose-week-it-is).
 		'bpv-hour-week'   => ['learnerName' => null, 'weekLabel' => null],
 	];
+
+	/**
+	 * The schemas named by their course: a homework assignment and a final grade.
+	 *
+	 * @var array<int, string>
+	 */
+	private const COURSE_NAMED = ['assignment', 'final-grade'];
 
 	/**
 	 * Turns one OpenRegister result into a plain array.
@@ -146,7 +162,21 @@ class ReadableCopies implements ReadableCopiesInterface {
 	 */
 	public function derive(string $slug, array $row): array {
 		if ($slug === 'grade-entry') {
-			return ['courseName' => $this->nameOf(schema: 'course', id: $row['courseId'] ?? null, field: 'name')];
+			return [
+				'courseName' => $this->nameOf(schema: 'course', id: $row['courseId'] ?? null, field: 'name'),
+				'componentLabel' => (new SubjectStandingReader(objectService: $this->objectService))->componentLabel(
+					planId: ($row['curriculumPlanId'] ?? null),
+					componentId: ($row['componentId'] ?? null)
+				),
+			];
+		}
+
+		if (in_array($slug, self::COURSE_NAMED, true) === true) {
+			// A final grade also names who teaches the pupil the subject.
+			return array_merge(
+				['courseName' => $this->nameOf(schema: 'course', id: $row['courseId'] ?? null, field: 'name')],
+				(new SubjectTeacher(objectService: $this->objectService, users: $this->users))->copies(slug: $slug, row: $row)
+			);
 		}
 
 		if ($slug === 'enrolment') {
@@ -186,6 +216,10 @@ class ReadableCopies implements ReadableCopiesInterface {
 	 * @spec openspec/specs/bpv/spec.md#requirement-the-trainer-reads-whose-week-it-is
 	 */
 	private function otherCopies(string $slug, array $row): array {
+		if ($slug === 'submission') {
+			return $this->submissionCopies(assignmentId: ($row['assignmentId'] ?? null));
+		}
+
 		if ($slug === 'teacher-availability') {
 			return ['teacherName' => $this->userName(uid: $row['teacherId'] ?? null)];
 		}
@@ -355,6 +389,33 @@ class ReadableCopies implements ReadableCopiesInterface {
 			'learnerName'    => $name,
 		];
 	}//end shareCopies()
+
+	/**
+	 * The title of the assignment a hand-in is for and its subject, for the
+	 * pupil's list of her hand-ins (vaartveld/HandIn: "Nederlands" above
+	 * "Leesverslag Het diner"). The subject is read from the assignment's
+	 * course, not from its own copy, so a hand-in saved right after its
+	 * assignment names it too.
+	 *
+	 * @param mixed $assignmentId The submission's assignment.
+	 *
+	 * @return array{assignmentTitle: string|null, courseName: string|null}
+	 *
+	 * @throws \Throwable When OpenRegister cannot be read.
+	 *
+	 * @spec openspec/changes/hand-ins-list-on-the-homework-page/specs/portal-contribution/spec.md#requirement-a-hand-in-names-its-assignment-and-subject
+	 */
+	private function submissionCopies(mixed $assignmentId): array {
+		$assignment = $this->read(schema: 'assignment', id: $assignmentId);
+		if ($assignment === null) {
+			return ['assignmentTitle' => null, 'courseName' => null];
+		}
+
+		return [
+			'assignmentTitle' => $this->orNull(value: trim($this->text(value: $assignment['title'] ?? null))),
+			'courseName'      => $this->nameOf(schema: 'course', id: ($assignment['courseId'] ?? null), field: 'name'),
+		];
+	}//end submissionCopies()
 
 	/**
 	 * The candidate's name, the sitting's start, end and rooms and the exam's title, for an assessor assignment.

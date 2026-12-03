@@ -986,6 +986,43 @@ The student audience MUST declare pages. The first MUST be `studentOverview`, "O
 - AND below it today's lessons and her three newest grades
 - @e2e exclude planned: written with the build in tests/e2e/vo-pupil-flows.spec.ts (specs-only change)
 
+### Requirement: A pupil opens one subject and reads what her next test does
+
+The pupil's grades page MUST offer "Cijfers per vak", which opens her subject page (`studentSubject`, out of the menu): her subjects, one current final grade each (collection `studentSubjects` over `final-grade`, scoped on her `learnerRef`, only `current` rows), and for the open subject, under its name as the heading: her average and, when she is below the pass mark, the mark the next test needs ("Je gemiddelde is 5,2. Met een 6,0 voor de volgende toets sta je weer voldoende."); the next test, how often it counts and its date, and the average three marks would give ("Haal je een 5,0, dan sta je een 5,1."); her marks of that subject, each with the test's name and date; how the average is worked out ("... zijn samen 26,0. Gedeeld door 5 is dat 5,2."); her homework and tests of that subject; and the coming lessons of the open support lessons of that subject for her groups, one row per date (her `studentElectiveLessons` whose `courseId` is the subject's, see "A pupil signs up for one lesson of a support lesson"); and, under "Een vraag over een cijfer of over de stof?", a button "Stuur {teacherName} een bericht" that opens the messages page with the teacher of that subject chosen (portaliq cta `messageTo: teacherRef`). The final grade carries that teacher as readable copies `teacherName` and `teacherRef`, which the server writes from the subject teacher assignment of one of her active groups for the course (the first whose teacher has a display name); without one the button reads "Bericht sturen" and chooses no one. An optional-lesson offer names the subject it supports in `courseId`; an offer that names none shows on no subject page. Every figure comes from the final grade (grading: "A final grade says what the next test does"); marks are written with one decimal in the page's language. Design of record: board vaartveld/Detail.
+
+#### Scenario: Fenna opens Wiskunde A
+
+- **GIVEN** the vo set loaded and Fenna signed in to Mijn Zuiddrecht
+- **WHEN** she opens Cijfers, then Cijfers per vak, then Wiskunde A
+- **THEN** the page reads "Je gemiddelde is 5,2." and "Met een 6,0 voor de volgende toets sta je weer voldoende."
+- **AND** "Haal je een 5,0, dan sta je een 5,1.", "Haal je een 6,0, dan sta je een 5,5." and "Haal je een 7,0, dan sta je een 5,9."
+- **AND** her marks list SO hoofdstuk 1 (6,1), Toets hoofdstuk 1 en 2 (4,7) and SO hoofdstuk 3 (5,8)
+- **AND** under Steunlessen she reads Tuesday's lesson of Steunles wiskunde with "Nog 6 plekken" and its sign-up, and Thursday's "Extra steunles voor de toets" as full, with no sign-up
+- **AND** "Stuur Sander Bos een bericht" opens Berichten with Sander Bos chosen in "Aan"
+
+#### Scenario: A support lesson of another subject stays off the page
+
+- **GIVEN** an open offer for her group whose `courseId` names Economie
+- **WHEN** Fenna opens Wiskunde A
+- **THEN** that offer is not listed under Steunlessen
+
+### Requirement: A pupil signs up for one lesson of a support lesson
+
+Learniq MUST keep one readable row per coming lesson of an open optional-lesson offer (schema `elective-lesson`, written by the server, never by hand): the offer, the lesson, its start, end and room, the lesson's own name when it differs from the offer's, copies of the offer's subject (`courseId`), groups (`eligibleCohortIds`), name and teacher, the places and the places left as a number and as a line in the instance's language, a `lifecycle` (`open`: the sign-up window is open and a place is left; `full`: every place is taken; `closed`: the window is not open now) and, for a full lesson, a note in the instance's language ("Deze steunles is vol. Een andere les heeft misschien nog plekken, of vraag {teacher} of er een extra moment komt."). The rows MUST follow every write of the offer or of one of its sign-ups: a new or changed row is written, the row of a lesson that has started or left the offer is removed, and an offer that is not open keeps none. Loading an example set MUST write the rows of every open offer after the load. The pupil's collection `studentElectiveLessons` reads the rows of her groups' offers (through her active enrolments); its row action `signUpForElectiveLesson` forwards the row as `lessonId` to the same sign-up endpoint and shows on an `open` row only, its button naming the row's day (`rowLabel` "Sign up for {startsAt:day}", nl "Inschrijven voor {startsAt:day}"). The subject page MUST draw these rows as dated rows (`display: rows`): titled by the day (`titleDateField: startsAt`, "Dinsdag 6 oktober"), the lesson's own name above it, the places-left line under it and the full lesson's note beside it. The endpoint signs her up, as herself, for that lesson and no other: a lesson whose offer she may not see, or that is no longer in its offer, is not found; a lesson that has started or whose window is not open is closed; the sign-up rules still refuse a full lesson and a second sign-up. Design of record: board vaartveld/Detail ("Dinsdag 6 oktober ... Inschrijven voor dinsdag 6 oktober"; "Donderdag 8 oktober ... Deze steunles is vol").
+
+#### Scenario: Fenna chooses the date
+
+- **GIVEN** the vo set loaded: Steunles wiskunde on Tuesday 6 October with 6 of 12 places taken, the extra lesson before the test on Thursday 8 October with all 12 taken, and the Tuesday after
+- **WHEN** Fenna opens Wiskunde A
+- **THEN** each lesson is a row titled by its day ("Dinsdag 6 oktober") with its places, Thursday's ("Donderdag 8 oktober", "Extra steunles voor de toets" above it) reading "Geen plekken meer" and its note, with no sign-up
+- **AND** "Inschrijven voor dinsdag 6 oktober" on Tuesday's row signs her up for Tuesday 6 October, and the row then reads "Nog 5 plekken"
+
+#### Scenario: A full lesson is refused
+
+- **GIVEN** a lesson whose places are all taken
+- **WHEN** a sign-up for that lesson reaches the endpoint
+- **THEN** it is refused with "Deze steunles is vol" and nothing is written
+
 ### Requirement: The pupil menu is short
 
 The student pages MUST appear in the menu as the board groups them: Overzicht under Mijn Zuiddrecht; Rooster, Huiswerk en toetsen, Cijfers and Afwezigheid under School; Mentorgesprek, Vakken en profiel and Documenten under Regelen; Mijn gegevens under Account. Berichten is portaliq's own inbox entry. The default page of each student collection MUST keep its route and MUST declare `menu: false`.
@@ -1063,12 +1100,12 @@ The student manifest MUST pass through `PortalLabelTranslator`. Every student la
 
 ### Requirement: The pupil overview follows the designed board
 
-The pupil's overview MUST open, in this order, with: a `greeting` block (today's date and "Goedemorgen, {first name}"); her homework and tests as a `tasks` block over `studentHomework` with `display: highlight`, labelled "Huiswerk en toetsen"; her three newest grades, labelled "Laatste cijfers"; and her absence this school year as a `kpi` block over a new collection `studentAttendanceSummary` (her own `attendance-summary` rows, scoped on `learnerRef`): days absent, times late and days without a report. The quick actions and the messages MUST follow. Today's timetable MUST sit between the greeting and the homework, read from `studentSessions` (T1, T5b), never from authored items. Design of record: school-design `vaartveld/preview/MijnOverzicht.png`.
+The pupil's overview MUST open, in this order, with: a `greeting` block (today's date and "Goedemorgen, {first name}"); today's timetable from `studentSessions`; her homework and tests as a `tasks` block over `studentHomework` with `display: highlight`, labelled "Huiswerk en toetsen"; her three newest grades, labelled "Laatste cijfers"; and her absence this school year as a `kpi` block over `studentAttendanceSummary`: days absent, times late and days without a report. Design of record: board vaartveld/MyOverview.
 
 #### Scenario: Noor opens her overview
-- GIVEN Noor Bakker of H4b signs in with her school account
-- WHEN she opens `/mijn`
-- THEN she reads "Goedemorgen, Noor", then "Huiswerk en toetsen" with her leesverslag, then "Laatste cijfers", then her absence this school year: 1 day absent, 2 times late
+- **GIVEN** Noor Bakker of H4b signs in with her school account
+- **WHEN** she opens `/mijn`
+- **THEN** she reads "Goedemorgen, Noor", then "Huiswerk en toetsen" with her leesverslag, then "Laatste cijfers", then her absence this school year: 1 day absent, 2 times late
 - @e2e tests/e2e/portal-design/vaartveld.spec.ts
 
 ### Requirement: An external assessor lands on what is shared with him and until when
@@ -1709,3 +1746,38 @@ The guardian's absence form MUST ask "Wanneer?" once, filling both `dateFrom` an
 - **WHEN** she picks "Vandaag" and "Ziek"
 - **THEN** the report is sent without a last day
 - @e2e exclude covered by PHPUnit `GuardianSitePagesTest::testTheGuardianSaysWhenInOneQuestion` and `PortalLabelTranslatorTest::testARangeOpenEndIsNotTranslated`, and portaliq `node --test tests/date-range-answer.spec.mjs`
+
+### Requirement: The pupil overview lists her homework with where her work stands
+
+The pupil's overview MUST show "Huiswerk en toetsen" as rows over her homework, at most four, by due date. Each row MUST carry the day it is due and its subject above its title, and a pill with the stage of her own submission: "Open" without one or with a draft, "Ingeleverd", "Te laat ingeleverd" or "Nagekeken". Handed-in work MUST stay in the list. "Alles van deze week" MUST follow the rows and open the homework page. The first work still to hand in MUST show as the card under the greeting.
+
+#### Scenario: Fenna's week on Mijn Zuiddrecht
+- **GIVEN** the vo example set, and Fenna de Jong signed in to Mijn Zuiddrecht
+- **AND** she has handed in Paragraaf 3.2 on time and Hoofdstuk 2 of economie late, and not yet her leesverslag
+- **WHEN** she opens her overview
+- **THEN** "Huiswerk en toetsen" lists Hoofdstuk 2 as "Te laat ingeleverd", the leesverslag as "Open" and Paragraaf 3.2 as "Ingeleverd"
+- **AND** each row names its subject above its title, such as "Economie"
+- **AND** the card under the greeting offers the leesverslag
+- @e2e tests/e2e/portal-design/vaartveld.spec.ts "MyOverview"
+
+### Requirement: A homework assignment names its subject
+
+An assignment MUST carry `courseName`, the name of its course, written by the server on every save; a value sent for it MUST be replaced, and an assignment without a readable course MUST carry none.
+
+#### Scenario: The leesverslag for Nederlands
+- **GIVEN** an assignment whose course is Nederlands
+- **WHEN** it is saved
+- **THEN** its `courseName` reads "Nederlands"
+- @e2e exclude server copy, covered by PHPUnit HomeworkCourseNameCopyTest; the rendered line by tests/e2e/portal-design/vaartveld.spec.ts
+
+### Requirement: The pupil overview holds only what the board shows
+
+The mentor talk to book MUST be a `tasks` block without a label, so it reads under "Huiswerk en toetsen" and shows nothing when there is no talk. "Laatste cijfers" MUST use `display: rows`: the subject as title, the test as sub line, the grade as value, then a link "Alle cijfers". Nothing MUST follow the absence: handing in, reporting an absence and the messages stay in the menu.
+
+#### Scenario: No talk to book, no buttons, no messages
+- **GIVEN** Fenna de Jong has no mentor talk to book
+- **WHEN** she opens `/mijn`
+- **THEN** she sees no "Kies een tijd" heading and no empty text for it
+- **AND** "Laatste cijfers" lists each grade as the subject with the grade beside it, then "Alle cijfers"
+- **AND** after "Afwezigheid dit schooljaar" there is no "Werk inleveren", "Afwezig melden" or "Berichten" block
+- @e2e tests/e2e/portal-design/vaartveld.spec.ts

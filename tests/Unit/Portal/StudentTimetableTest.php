@@ -143,7 +143,8 @@ class StudentTimetableTest extends TestCase {
 		$fields = self::sessions()['fields'];
 		$pages = array_column(self::manifest()['pages'], null, 'id');
 
-		$today = $pages['studentOverview']['blocks'][1];
+		// The overview's timetable is its calendar block, wherever the board puts it.
+		$today = array_values(array_filter($pages['studentOverview']['blocks'], static fn (array $b): bool => $b['type'] === 'calendar'))[0];
 		$week = $pages['studentSessions']['blocks'][0];
 		self::assertSame(['calendar', 'timetable', 'day'], [$today['type'], $today['display'], $today['range']]);
 		self::assertSame(['calendar', 'timetable', 'week'], [$week['type'], $week['display'], $week['range']]);

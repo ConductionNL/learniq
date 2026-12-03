@@ -33,6 +33,8 @@ namespace OCA\Learniq\Command;
 use OCA\Learniq\Kernel\Contracts\ExamplePortalAccountGrantsInterface;
 use OCA\Learniq\Kernel\Contracts\ExamplePortalProvisionerInterface;
 use OCA\Learniq\Kernel\Contracts\SeedProfileServiceInterface;
+use OCA\Learniq\Service\ElectiveLessonRows;
+use DateTimeImmutable;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
@@ -54,6 +56,7 @@ class ExampleSetLoadCommand extends Command {
 	 * @param SeedProfileServiceInterface         $sets    Imports the set and provisions its portal.
 	 * @param ExamplePortalProvisionerInterface   $portals Creates or names the set's accounts.
 	 * @param ExamplePortalAccountGrantsInterface $grants  Gives the declared learners their portal account.
+	 * @param ElectiveLessonRows|null             $lessons Writes the lesson rows of the set's open optional lessons.
 	 *
 	 * @return void
 	 */
@@ -61,6 +64,7 @@ class ExampleSetLoadCommand extends Command {
 		private readonly SeedProfileServiceInterface $sets,
 		private readonly ExamplePortalProvisionerInterface $portals,
 		private readonly ExamplePortalAccountGrantsInterface $grants,
+		private readonly ?ElectiveLessonRows $lessons=null,
 	) {
 		parent::__construct();
 	}//end __construct()
@@ -111,6 +115,17 @@ class ExampleSetLoadCommand extends Command {
 		$output->writeln('Example set ' . $set . ': ' . (int)$result['objects'] . ' objects in the set, ' . (int)$result['skipped'] . ' skipped.');
 		if (isset($result['files']) === true) {
 			$output->writeln(self::describeFiles(files: $result['files']));
+		}
+
+		// The lesson rows of the open optional lessons follow the lessons as
+		// they stand after the load (which moves the set's dates to this
+		// week), so a pupil reads the dates still to come with their places.
+		if ($this->lessons !== null) {
+			try {
+				$output->writeln('Optional lesson dates: ' . $this->lessons->syncOpenOffers(now: new DateTimeImmutable()) . ' written or removed.');
+			} catch (Throwable $exception) {
+				$output->writeln('<comment>Optional lesson dates were not written: ' . $exception->getMessage() . '</comment>');
+			}
 		}
 
 		$exit = self::SUCCESS;

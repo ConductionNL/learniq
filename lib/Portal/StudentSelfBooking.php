@@ -66,6 +66,8 @@ class StudentSelfBooking {
 	private const ELECTIVE_OFFER_FIELDS = [
 		'name',
 		'description',
+		// The subject it supports: the pupil's page of that subject lists it (vaartveld/Detail).
+		'courseId',
 		'teacherName',
 		'nextLessonStartsAt',
 		'nextLessonEndsAt',
@@ -88,6 +90,40 @@ class StudentSelfBooking {
 		['field' => 'teacherName', 'label' => 'Teacher'],
 		['field' => 'placesLeftLine', 'label' => 'Places'],
 	];
+
+	/**
+	 * One row per coming lesson of her groups' open offers
+	 * (ElectiveLessonRows): she signs up for the date she wants.
+	 */
+	private const ELECTIVE_LESSON_FIELDS = [
+		'offerId',
+		'offerName',
+		'courseId',
+		'title',
+		'startsAt',
+		'endsAt',
+		'location',
+		'teacherName',
+		'capacity',
+		'placesLeft',
+		'placesLeftLine',
+		'lifecycle',
+		'note',
+	];
+
+	private const ELECTIVE_LESSON_COLUMNS = [
+		['field' => 'startsAt', 'label' => 'Date', 'render' => 'datetime'],
+		['field' => 'offerName', 'label' => 'Support lesson'],
+		['field' => 'title', 'label' => 'About'],
+		['field' => 'location', 'label' => 'Room'],
+		['field' => 'placesLeftLine', 'label' => 'Places'],
+		['field' => 'note', 'label' => 'Note'],
+	];
+
+	/**
+	 * The collection of lesson rows.
+	 */
+	public const LESSONS_COLLECTION = 'studentElectiveLessons';
 
 	private const ELECTIVE_SIGN_UP_FIELDS = [
 		'learnerRef',
@@ -213,6 +249,21 @@ class StudentSelfBooking {
 				'rowActions' => ['signUpForElective'],
 			],
 			[
+				'id' => self::LESSONS_COLLECTION,
+				'register' => self::REGISTER,
+				'schema' => 'elective-lesson',
+				'scopeField' => 'eligibleCohortIds',
+				'scopeClaim' => 'learnerRef',
+				'via' => self::OWN_GROUPS_VIA,
+				'label' => 'Support lesson dates',
+				// Read on the page of the subject it supports, not as a list page of its own.
+				'listable' => false,
+				'minTrust' => 'low',
+				'fields' => self::ELECTIVE_LESSON_FIELDS,
+				'columns' => self::ELECTIVE_LESSON_COLUMNS,
+				'rowActions' => ['signUpForElectiveLesson'],
+			],
+			[
 				'id' => 'studentElectiveSignUps',
 				'register' => self::REGISTER,
 				'schema' => 'elective-sign-up',
@@ -250,6 +301,35 @@ class StudentSelfBooking {
 			'rowWhen' => self::SIGN_UP_ROW_WHEN,
 		];
 	}//end signUpForElectiveAction()
+
+	/**
+	 * She signs up for one lesson, the date she chose: a row action on the
+	 * lesson row, forwarded to PortalElectiveController as `lessonId`. A
+	 * full lesson or one whose window is not open shows no button, its row
+	 * says why.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-pupil-signs-up-for-one-lesson-of-a-support-lesson
+	 */
+	public function signUpForElectiveLessonAction(): array {
+		return [
+			'id' => 'signUpForElectiveLesson',
+			'type' => 'endpoint-forward',
+			'label' => 'Sign up for this lesson',
+			// On a dated row the button names its day (vaartveld/Detail:
+			// "Inschrijven voor dinsdag 6 oktober"); portaliq fills `{startsAt:day}`.
+			'rowLabel' => 'Sign up for {startsAt:day}',
+			'endpoint' => '/apps/learniq/api/portal/electives/sign-up',
+			'method' => 'POST',
+			'minTrust' => 'low',
+			'fields' => ['lessonId'],
+			'subjectField' => 'learnerRef',
+			'scopeClaim' => 'learnerRef',
+			'rowField' => 'lessonId',
+			'rowWhen' => self::SIGN_UP_ROW_WHEN,
+		];
+	}//end signUpForElectiveLessonAction()
 	/**
 	 * The pupil's talk collections: the free times she may book herself, and
 	 * her talks.
@@ -338,7 +418,10 @@ class StudentSelfBooking {
 	public function invitationTasksBlock(): array {
 		return [
 			'type' => 'tasks',
-			'label' => 'Choose a time',
+			// No label of its own: the task reads under "Huiswerk en
+			// toetsen" above it, and with no talk to book the block shows
+			// nothing, as board vaartveld/MyOverview draws no empty
+			// "Kies een tijd" (pupil-overview-holds-only-what-the-board-shows).
 			'display' => 'highlight',
 			'collection' => 'studentConferenceInvitations',
 			'dueField' => 'bookingClosesAt',

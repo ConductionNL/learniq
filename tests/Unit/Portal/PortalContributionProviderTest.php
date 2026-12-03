@@ -202,7 +202,7 @@ class PortalContributionProviderTest extends TestCase {
 		$this->assertSame([], $manifest['notifications']);
 
 		$collections = $manifest['collections'];
-		$this->assertCount(expectedCount: 23, haystack: $collections);
+		$this->assertCount(expectedCount: 25, haystack: $collections);
 		$this->assertSame(
 			[
 				'studentGrades',
@@ -231,8 +231,12 @@ class PortalContributionProviderTest extends TestCase {
 				'studentSessions',
 				// Her own school, for the events that reach her (example-set-declares-its-events).
 				'studentOwnSchool',
+				// Her current final grade per subject, for one subject's page (vaartveld/Detail).
+				'studentSubjects',
 				// Pupil-books-support-lessons-and-mentor-talks: the support lessons of her groups and her sign-ups.
 				'studentElectiveOffers',
+				// One row per coming lesson: she signs up for the date she chooses (vaartveld/Detail).
+				'studentElectiveLessons',
 				'studentElectiveSignUps',
 				// Her invitation to a talk she books herself, its free times, and her talks.
 				'studentConferenceInvitations',
@@ -272,7 +276,7 @@ class PortalContributionProviderTest extends TestCase {
 				continue;
 			}
 
-			if ($collection['id'] === 'studentElectiveOffers') {
+			if (in_array($collection['id'], ['studentElectiveOffers', 'studentElectiveLessons'], true) === true) {
 				// An offer belongs to groups: reached through her own live
 				// enrolments, as her lessons are, and only while it is open.
 				$this->assertSame(expected: 'eligibleCohortIds', actual: $collection['scopeField']);
@@ -280,7 +284,11 @@ class PortalContributionProviderTest extends TestCase {
 					expected: ['enrolment', 'learnerRef', 'cohortId'],
 					actual: [$collection['via']['schema'], $collection['via']['scopeField'], $collection['via']['targetField']]
 				);
-				$this->assertSame(expected: ['lifecycle' => 'open'], actual: $collection['filter']);
+				// The lesson rows are written for open offers only, and list a full lesson too.
+				$this->assertSame(
+					expected: ($collection['id'] === 'studentElectiveOffers' ? ['lifecycle' => 'open'] : null),
+					actual: ($collection['filter'] ?? null)
+				);
 				continue;
 			}
 
@@ -425,6 +433,7 @@ class PortalContributionProviderTest extends TestCase {
 				'requestResultsOverview',
 				'uploadStudentDocument',
 				'signUpForElective',
+				'signUpForElectiveLesson',
 				'bookConferenceSlotAsPupil'
 			],
 			array_column($actions, 'id')
@@ -453,7 +462,7 @@ class PortalContributionProviderTest extends TestCase {
 		$this->assertSame('create', $submission['type']);
 		$this->assertSame('submission', $submission['schema']);
 		$this->assertSame('learnerRef', $submission['scopeField']);
-		$this->assertSame(['assignmentId', 'attachmentRefs'], $submission['fields']);
+		$this->assertSame(['assignmentId', 'attachmentRefs', 'learnerNote'], $submission['fields']);
 
 		// internship-hours: she enters a week of her own placement's hours and
 		// nothing else. Who she is, when she sent it, the hours her trainer
@@ -540,7 +549,7 @@ class PortalContributionProviderTest extends TestCase {
 		$this->assertArrayHasKey('fieldConfigs', $submission);
 		// Every field she is asked for carries a label, the file field included
 		// (pupil-flows.spec.ts found the form drawn with its field names).
-		$this->assertSame(['assignmentId', 'attachmentRefs'], array_keys($submission['fieldConfigs']));
+		$this->assertSame(['assignmentId', 'attachmentRefs', 'learnerNote'], array_keys($submission['fieldConfigs']));
 
 		$file = $submission['fieldConfigs']['attachmentRefs'];
 		$this->assertContains('attachmentRefs', $submission['fields']);
@@ -732,7 +741,7 @@ class PortalContributionProviderTest extends TestCase {
 
 		// Parent grade/attendance/excuse projections mirror the student ones.
 		// site-guardian-portal-design: a grade names its subject, its test and its weight.
-		$gradeFields = ['learnerRef', 'courseId', 'courseName', 'methodName', 'methodBlock', 'weight', 'curriculumPlanId', 'componentId', 'value', 'gradeScaleId', 'period', 'gradedAt'];
+		$gradeFields = ['learnerRef', 'courseId', 'courseName', 'componentLabel', 'methodName', 'methodBlock', 'weight', 'curriculumPlanId', 'componentId', 'value', 'gradeScaleId', 'period', 'gradedAt'];
 		$this->assertSame($gradeFields, $byId['parentGrades']['fields']);
 		$student = [];
 		foreach ((new PortalContributionProvider())->getContribution(['audience' => 'student'])['collections'] as $collection) {

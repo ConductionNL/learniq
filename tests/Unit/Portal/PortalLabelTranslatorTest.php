@@ -91,7 +91,12 @@ class PortalLabelTranslatorTest extends TestCase {
 				continue;
 			}
 
-			if ($key === 'valueLabels' && is_array($value) === true) {
+			// A lookup's fallback without `values` stands in for a stored value, not words.
+			if ($key === 'fallback' && preg_match('#/lookups/\d+$#', $path) === 1 && array_key_exists('values', $manifest) === false) {
+				continue;
+			}
+
+			if (in_array($key, ['valueLabels', 'statusLabels'], true) === true && is_array($value) === true) {
 				foreach ($value as $stored => $label) {
 					$found[$here.'/'.$stored] = $label;
 				}
@@ -273,13 +278,22 @@ class PortalLabelTranslatorTest extends TestCase {
 
 		// Her timetable (site-pupil-portal-design T5b): the label over the first lesson and the word of a change.
 		$pages = array_column($manifest['pages'], null, 'id');
-		self::assertSame('Je rooster vandaag', $pages['studentOverview']['blocks'][1]['label']);
-		self::assertSame('Je eerste les', $pages['studentOverview']['blocks'][1]['firstLabel']);
+		self::assertSame('Je rooster vandaag', $pages['studentOverview']['blocks'][2]['label']);
+		self::assertSame('Je eerste les', $pages['studentOverview']['blocks'][2]['firstLabel']);
 		// Today's hours on her overview (bpv-hours-per-day T4, board esdoornveen/MijnOverzicht).
 		self::assertSame(
 			expected: ['Je uren van vandaag zijn nog niet geschreven', 'Uren van vandaag schrijven'],
-			actual: [$pages['studentOverview']['blocks'][3]['titleTemplate'], $pages['studentOverview']['blocks'][3]['buttonLabel']]
+			actual: [$pages['studentOverview']['blocks'][4]['titleTemplate'], $pages['studentOverview']['blocks'][4]['buttonLabel']]
 		);
+		// Her homework's pill in Dutch, its stored values and the lookup's stand-in kept (homework-reads-where-her-work-stands).
+		$homework = $pages['studentOverview']['blocks'][5];
+		self::assertSame('Huiswerk en toetsen', $homework['label']);
+		self::assertSame(
+			expected: ['not-handed-in' => 'Open', 'draft' => 'Open', 'submitted' => 'Ingeleverd', 'late' => 'Te laat ingeleverd', 'returned' => 'Nagekeken'],
+			actual: $homework['statusLabels']
+		);
+		self::assertSame('not-handed-in', $homework['lookups'][0]['fallback']);
+		self::assertSame('Alles van deze week', $pages['studentOverview']['blocks'][6]['label']);
 		self::assertSame('Rooster', $pages['studentSessions']['label']);
 		$sessions = array_column($manifest['collections'], null, 'id')['studentSessions'];
 		self::assertSame('Ander lokaal', $sessions['fieldConfigs']['changeReasonKind']['valueLabels']['room-unavailable']);
