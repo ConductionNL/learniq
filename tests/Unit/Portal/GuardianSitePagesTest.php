@@ -319,7 +319,8 @@ class GuardianSitePagesTest extends TestCase {
 
 	/**
 	 * The pupil lands on an overview with the work to hand in first, and the
-	 * menu holds only Rooster, Inleveren, Cijfers, Toetsen, BPV en uren and Afwezig melden.
+	 * menu holds only Rooster, Inleveren, Cijfers, Toetsen, BPV en uren, Afwezig melden,
+	 * Mentorgesprek and Documenten.
 	 *
 	 * @return void
 	 */
@@ -427,6 +428,7 @@ class GuardianSitePagesTest extends TestCase {
 		self::assertSame(
 			// "BPV en uren" from the esdoornveen board (student-portal-reads-like-the-boards).
 			// Her documents per enrolment (school-documents-on-the-portal T3).
+			// Her mentor talks, "Mentorgesprek" on the vaartveld board (MyMenu).
 			[
 				'studentSessions' => 'Timetable',
 				'studentGrades' => 'Grades',
@@ -434,6 +436,7 @@ class GuardianSitePagesTest extends TestCase {
 				'studentExcuseRequests' => 'Report an absence',
 				'studentTests' => 'Tests',
 				'studentHomework' => 'Hand in',
+				'studentConferenceSignups' => 'Mentor talk',
 				'studentDocuments' => 'Documents'
 			],
 			$inMenu

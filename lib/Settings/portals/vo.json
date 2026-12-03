@@ -105,6 +105,7 @@
         {
           "title": "Regelen",
           "items": [
+            "learniq:studentConferenceSignups",
             "learniq:parentConferences",
             "learniq:studentDocuments",
             "learniq:parentDocuments",

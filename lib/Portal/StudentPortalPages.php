@@ -52,14 +52,17 @@ class StudentPortalPages {
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-student-pages-use-the-words-of-the-boards
 	 */
 	private const MENU_PAGES = [
-		'studentSessions'       => 'Timetable',
-		'studentHomework'       => 'Hand in',
-		'studentGrades'         => 'Grades',
-		'studentTests'          => 'Tests',
-		'studentExcuseRequests' => 'Report an absence',
+		'studentSessions'          => 'Timetable',
+		'studentHomework'          => 'Hand in',
+		'studentGrades'            => 'Grades',
+		'studentTests'             => 'Tests',
+		'studentExcuseRequests'    => 'Report an absence',
 		// The student's BPV hours page, "BPV en uren" on the esdoornveen
 		// board (MyMenu). A pupil without a placement sees an empty list.
-		'studentHourWeeks'      => 'BPV and hours',
+		'studentHourWeeks'         => 'BPV and hours',
+		// Her mentor talks, "Mentorgesprek" under Regelen on the vaartveld
+		// board (MyMenu): the talks she or her parents booked.
+		'studentConferenceSignups' => 'Mentor talk',
 	];
 
 	/**
