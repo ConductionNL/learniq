@@ -7283,7 +7283,11 @@
         "Sign up for this lesson": "Inschrijven voor deze les",
         "Sign up for {startsAt:day}": "Inschrijven voor {startsAt:day}",
         "This lesson is full. Another lesson may still have places.": "Deze steunles is vol. Een andere les heeft misschien nog plekken.",
-        "This lesson is full. Another lesson may still have places, or ask %s whether an extra lesson is coming.": "Deze steunles is vol. Een andere les heeft misschien nog plekken, of vraag %s of er een extra moment komt."
+        "This lesson is full. Another lesson may still have places, or ask %s whether an extra lesson is coming.": "Deze steunles is vol. Een andere les heeft misschien nog plekken, of vraag %s of er een extra moment komt.",
+        "Your hand-ins": "Je inleveringen",
+        "This school year, newest first": "Dit schooljaar, nieuwste bovenaan",
+        "The title of the assignment this hand-in is for, as the pupil reads it (for example Leesverslag inleveren). The server copies it from the Assignment on every save; a value sent for it is replaced. The pupil's portal lists her hand-ins by it.": "De titel van de opdracht waarvoor deze inlevering is, zoals de leerling die leest (bijvoorbeeld Leesverslag inleveren). De server neemt die bij elke opslag over van de opdracht; een meegestuurde waarde wordt vervangen. Het leerlingportaal toont haar inleveringen onder die titel.",
+        "The name of the course of the assignment, as a pupil reads it (for example Nederlands). The server copies it from the Assignment's Course on every save; a value sent for it is replaced. The pupil's portal shows it above the hand-in's title.": "De naam van het vak van de opdracht, zoals een leerling die leest (bijvoorbeeld Nederlands). De server neemt die bij elke opslag over van het vak van de opdracht; een meegestuurde waarde wordt vervangen. Het leerlingportaal toont hem boven de titel van de inlevering."
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"

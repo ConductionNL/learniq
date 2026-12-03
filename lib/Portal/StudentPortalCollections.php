@@ -216,6 +216,8 @@ class StudentPortalCollections {
 		'scopeField' => 'learnerRef',
 		'scopeClaim' => 'learnerRef',
 		'label' => 'My submissions',
+		// The line under "Je inleveringen" (vaartveld/HandIn).
+		'intro' => 'This school year, newest first',
 		'listable' => true,
 		// Portal-assignment-hand-in-endpoint: a per-row hand-in on the
 		// pupil's drafts (portaliq contribution-pay-screen row actions).
@@ -223,6 +225,9 @@ class StudentPortalCollections {
 		'fields' => [
 			'learnerRef',
 			'assignmentId',
+			// What the hand-in is for, the copies ReadableCopies writes (vaartveld/HandIn).
+			'assignmentTitle',
+			'courseName',
 			'attachmentRefs',
 			'submittedAt',
 			'feedbackText',

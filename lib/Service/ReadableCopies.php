@@ -61,6 +61,8 @@ class ReadableCopies implements ReadableCopiesInterface {
 		'final-grade'     => ['courseName' => null, 'teacherName' => null, 'teacherRef' => null],
 		// The subject above a homework row on the pupil's overview (vaartveld/MyOverview).
 		'assignment'      => ['courseName' => null],
+		// What a hand-in is for, on the pupil's list of her hand-ins (vaartveld/HandIn).
+		'submission'      => ['assignmentTitle' => null, 'courseName' => null],
 		// The employer's portal reads a participant's name, course and company on the row (employer-portal-audience).
 		'enrolment'       => ['cohortName' => null, 'learnerName' => null, 'courseName' => null, 'organisationRef' => null],
 		// The wholePortfolioId copy: the portfolio a share opens whole, for the assessor portal's second join (site-external-assessor-portal-design T3).
@@ -214,6 +216,10 @@ class ReadableCopies implements ReadableCopiesInterface {
 	 * @spec openspec/specs/bpv/spec.md#requirement-the-trainer-reads-whose-week-it-is
 	 */
 	private function otherCopies(string $slug, array $row): array {
+		if ($slug === 'submission') {
+			return $this->submissionCopies(assignmentId: ($row['assignmentId'] ?? null));
+		}
+
 		if ($slug === 'teacher-availability') {
 			return ['teacherName' => $this->userName(uid: $row['teacherId'] ?? null)];
 		}
@@ -383,6 +389,33 @@ class ReadableCopies implements ReadableCopiesInterface {
 			'learnerName'    => $name,
 		];
 	}//end shareCopies()
+
+	/**
+	 * The title of the assignment a hand-in is for and its subject, for the
+	 * pupil's list of her hand-ins (vaartveld/HandIn: "Nederlands" above
+	 * "Leesverslag Het diner"). The subject is read from the assignment's
+	 * course, not from its own copy, so a hand-in saved right after its
+	 * assignment names it too.
+	 *
+	 * @param mixed $assignmentId The submission's assignment.
+	 *
+	 * @return array{assignmentTitle: string|null, courseName: string|null}
+	 *
+	 * @throws \Throwable When OpenRegister cannot be read.
+	 *
+	 * @spec openspec/changes/hand-ins-list-on-the-homework-page/specs/portal-contribution/spec.md#requirement-a-hand-in-names-its-assignment-and-subject
+	 */
+	private function submissionCopies(mixed $assignmentId): array {
+		$assignment = $this->read(schema: 'assignment', id: $assignmentId);
+		if ($assignment === null) {
+			return ['assignmentTitle' => null, 'courseName' => null];
+		}
+
+		return [
+			'assignmentTitle' => $this->orNull(value: trim($this->text(value: $assignment['title'] ?? null))),
+			'courseName'      => $this->nameOf(schema: 'course', id: ($assignment['courseId'] ?? null), field: 'name'),
+		];
+	}//end submissionCopies()
 
 	/**
 	 * The candidate's name, the sitting's start, end and rooms and the exam's title, for an assessor assignment.
