@@ -25,6 +25,7 @@ declare(strict_types=1);
 namespace OCA\Learniq\Tests\Unit\Portal;
 
 use OCA\Learniq\Portal\StudentSelfBooking;
+use OCA\Learniq\Portal\StudentSubjectPage;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
@@ -32,6 +33,7 @@ use PHPUnit\Framework\TestCase;
  * The pupil's support-lesson collections and her sign-up action.
  */
 #[CoversClass(StudentSelfBooking::class)]
+#[CoversClass(StudentSubjectPage::class)]
 class StudentSelfBookingTest extends TestCase {
 
 	/**
@@ -66,6 +68,7 @@ class StudentSelfBookingTest extends TestCase {
 			actual: array_intersect(['sessionIds', 'timetableSessionRefs', 'eligibleCohortIds', 'tenant_id'], $offers['fields'])
 		);
 		self::assertContains(needle: 'placesLeftLine', haystack: $offers['fields']);
+		self::assertContains(needle: 'courseId', haystack: $offers['fields'], message: 'the subject page narrows the offers on it');
 		self::assertSame(expected: ['signUpForElective'], actual: $offers['rowActions']);
 
 		$mine = $collections['studentElectiveSignUps'];
@@ -163,4 +166,27 @@ class StudentSelfBookingTest extends TestCase {
 			actual: $page['blocks']
 		);
 	}//end testTheInvitationLinksToTheBookingPage()
+
+	/**
+	 * One subject's page lists the support lessons of that subject: the
+	 * offers collection narrowed on the open final grade's course.
+	 *
+	 * @return void
+	 */
+	public function testTheSubjectPageListsThatSubjectsSupportLessons(): void {
+		$page   = (new StudentSubjectPage())->page();
+		$blocks = array_values(
+			array_filter(
+				$page['blocks'],
+				static fn (array $block): bool => ($block['collection'] ?? null) === 'studentElectiveOffers'
+			)
+		);
+
+		self::assertCount(expectedCount: 1, haystack: $blocks);
+		self::assertSame(
+			expected: ['collection', 'courseId', 'courseId'],
+			actual: [$blocks[0]['type'], $blocks[0]['recordField'], $blocks[0]['recordKey']]
+		);
+		self::assertArrayNotHasKey(key: 'display', array: $blocks[0], message: 'a table, which carries the sign-up');
+	}//end testTheSubjectPageListsThatSubjectsSupportLessons()
 }//end class
