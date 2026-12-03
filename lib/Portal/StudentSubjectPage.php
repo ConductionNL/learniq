@@ -88,6 +88,14 @@ class StudentSubjectPage {
 		'recordField' => 'courseId',
 		'recordKey' => 'courseId',
 		'sort' => ['field' => 'startsAt', 'direction' => 'asc'],
+		// One row per date, titled by its day ("Dinsdag 6 oktober"), the
+		// lesson's own name above it, the places left under it, the sign-up
+		// as its button and, on a full lesson, the note beside it.
+		'display' => 'rows',
+		'titleDateField' => 'startsAt',
+		'overlineFields' => ['title'],
+		'subtitleField' => 'placesLeftLine',
+		'statusNoteField' => 'note',
 	];
 
 	/**

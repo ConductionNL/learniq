@@ -7281,6 +7281,7 @@
         "What a pupil reads under a full lesson, in the instance's language.": "Wat een leerling onder een volle les leest, in de taal van de installatie.",
         "Support lesson dates": "Data van de steunles",
         "Sign up for this lesson": "Inschrijven voor deze les",
+        "Sign up for {startsAt|day}": "Inschrijven voor {startsAt|day}",
         "This lesson is full. Another lesson may still have places.": "Deze steunles is vol. Een andere les heeft misschien nog plekken.",
         "This lesson is full. Another lesson may still have places, or ask %s whether an extra lesson is coming.": "Deze steunles is vol. Een andere les heeft misschien nog plekken, of vraag %s of er een extra moment komt."
     },

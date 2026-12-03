@@ -317,6 +317,9 @@ class StudentSelfBooking {
 			'id' => 'signUpForElectiveLesson',
 			'type' => 'endpoint-forward',
 			'label' => 'Sign up for this lesson',
+			// On a dated row the button names its day (vaartveld/Detail:
+			// "Inschrijven voor dinsdag 6 oktober"); portaliq fills `{startsAt|day}`.
+			'rowLabel' => 'Sign up for {startsAt|day}',
 			'endpoint' => '/apps/learniq/api/portal/electives/sign-up',
 			'method' => 'POST',
 			'minTrust' => 'low',
