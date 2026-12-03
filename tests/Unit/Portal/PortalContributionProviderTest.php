@@ -462,7 +462,7 @@ class PortalContributionProviderTest extends TestCase {
 		$this->assertSame('create', $submission['type']);
 		$this->assertSame('submission', $submission['schema']);
 		$this->assertSame('learnerRef', $submission['scopeField']);
-		$this->assertSame(['assignmentId', 'attachmentRefs'], $submission['fields']);
+		$this->assertSame(['assignmentId', 'attachmentRefs', 'learnerNote'], $submission['fields']);
 
 		// internship-hours: she enters a week of her own placement's hours and
 		// nothing else. Who she is, when she sent it, the hours her trainer
@@ -549,7 +549,7 @@ class PortalContributionProviderTest extends TestCase {
 		$this->assertArrayHasKey('fieldConfigs', $submission);
 		// Every field she is asked for carries a label, the file field included
 		// (pupil-flows.spec.ts found the form drawn with its field names).
-		$this->assertSame(['assignmentId', 'attachmentRefs'], array_keys($submission['fieldConfigs']));
+		$this->assertSame(['assignmentId', 'attachmentRefs', 'learnerNote'], array_keys($submission['fieldConfigs']));
 
 		$file = $submission['fieldConfigs']['attachmentRefs'];
 		$this->assertContains('attachmentRefs', $submission['fields']);

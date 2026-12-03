@@ -229,6 +229,8 @@ class StudentPortalCollections {
 			'assignmentTitle',
 			'courseName',
 			'attachmentRefs',
+			// What she wrote with her work, "Toelichting" (vaartveld/HandIn).
+			'learnerNote',
 			'submittedAt',
 			'feedbackText',
 			'lifecycle',

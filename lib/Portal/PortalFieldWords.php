@@ -78,6 +78,7 @@ class PortalFieldWords {
 		'assessment-result.startedAt' => 'Started on',
 		'assignment.allowLateSubmission' => 'Can be handed in late',
 		'assignment.instructions' => 'What to do',
+		'submission.learnerNote' => 'Explanation',
 		'attendance-record.status' => 'Present',
 		'attendance-record.markedAt' => 'Recorded on',
 		'attendance-record.minutesAttended' => 'Minutes in class',
