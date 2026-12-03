@@ -338,7 +338,10 @@ class StudentSelfBooking {
 	public function invitationTasksBlock(): array {
 		return [
 			'type' => 'tasks',
-			'label' => 'Choose a time',
+			// No label of its own: the task reads under "Huiswerk en
+			// toetsen" above it, and with no talk to book the block shows
+			// nothing, as board vaartveld/MyOverview draws no empty
+			// "Kies een tijd" (pupil-overview-holds-only-what-the-board-shows).
 			'display' => 'highlight',
 			'collection' => 'studentConferenceInvitations',
 			'dueField' => 'bookingClosesAt',

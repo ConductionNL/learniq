@@ -142,6 +142,21 @@ class DeclaredAudienceEnforcedTest extends TestCase {
 	}//end assertReadAudience()
 
 	/**
+	 * The pupil administration reads the applications, so its start page can
+	 * show the waiting list. The block keeps the staff groups the register's
+	 * read-write role gave the schema before it had a block of its own, for
+	 * read, create and update alike (Ruben, 2 Dec 2026).
+	 *
+	 * @return void
+	 */
+	public function testThePupilAdministrationReadsTheApplications(): void {
+		$this->assertReadAudience(['Application' => [self::I, self::HR, self::CO, self::TL, self::AM]]);
+		$block = self::schemas()['Application']['authorization'];
+		$this->assertSame(self::CASCADE_WRITERS, $block['create']);
+		$this->assertSame(self::CASCADE_WRITERS, $block['update']);
+	}//end testThePupilAdministrationReadsTheApplications()
+
+	/**
 	 * No schema declares an audience in `x-property-rbac` without an
 	 * `authorization` block that OpenRegister enforces.
 	 *
@@ -273,7 +288,7 @@ class DeclaredAudienceEnforcedTest extends TestCase {
 	 * teaching staff read them for rosters, gradebooks and progress views.
 	 * Enrolment, GradeEntry and FinalGrade add instructors and team-leads
 	 * beyond their declared audience because CohortGradebookView and
-	 * GradeImpactDetail read them; Enrolment keeps hr and compliance-officers
+	 * GradeImpactDetail read them; Enrolment keeps hr, compliance-officers and administration-managers
 	 * for the admin dashboard; ReportCard adds instructors for the teacher
 	 * comment in RapportvergaderingReviewView; EngagementRiskFlag is read by
 	 * the teacher-view groups because the teacher dashboard counts flags.
@@ -284,7 +299,7 @@ class DeclaredAudienceEnforcedTest extends TestCase {
 		$this->assertReadAudience(
 			[
 				'LessonCompletion'     => [self::I, self::TL, self::C, self::AM, self::self('learnerId')],
-				'Enrolment'            => [self::I, self::TL, self::HR, self::CO, self::self('learnerId'), self::self('managerId')],
+				'Enrolment'            => [self::I, self::TL, self::HR, self::CO, self::AM, self::self('learnerId'), self::self('managerId')],
 				'GradeEntry'           => [self::I, self::TL, self::CO, ...self::released(field: 'learnerId')],
 				'FinalGrade'           => [self::I, self::TL, self::CO, self::self('learnerId')],
 				'ReportCard'           => [self::I, self::TL, self::AM, self::self('learnerId')],
@@ -382,7 +397,7 @@ class DeclaredAudienceEnforcedTest extends TestCase {
 			[
 				'Credential'             => ['hr', 'compliance-officers', self::self('learnerUserId')],
 				'ExternalTrainingRecord' => ['hr', 'compliance-officers', self::self('learnerUserId'), self::self('submittedBy')],
-				'LearnerProfile'         => ['instructors', 'hr', 'compliance-officers', self::self('ncUserId')],
+				'LearnerProfile'         => ['instructors', 'hr', 'compliance-officers', 'administration-managers', self::self('ncUserId')],
 				'Submission'             => ['instructors', ...$staff, ['group' => 'authenticated', 'match' => ['learnerIds' => ['$contains' => '$userId']]]],
 				'PeerReview'             => [...$staff, self::self('reviewerId')],
 				'SelfAssessment'         => [...$staff, self::self('learnerId')],

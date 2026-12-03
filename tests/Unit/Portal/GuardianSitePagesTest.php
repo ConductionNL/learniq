@@ -319,7 +319,8 @@ class GuardianSitePagesTest extends TestCase {
 
 	/**
 	 * The pupil lands on an overview with the work to hand in first, and the
-	 * menu holds only Rooster, Inleveren, Cijfers, Toetsen, BPV en uren and Afwezig melden.
+	 * menu holds only Rooster, Inleveren, Cijfers, Toetsen, BPV en uren, Afwezig melden,
+	 * Mentorgesprek and Documenten.
 	 *
 	 * @return void
 	 */
@@ -328,14 +329,29 @@ class GuardianSitePagesTest extends TestCase {
 		$overview = $pages['studentOverview'];
 
 		self::assertTrue($overview['home']);
-		// The board's order (school-design vaartveld MyOverview): greeting, today's timetable with
-		// the whole week, homework and tests, a talk to book, grades, absence.
+		// The board's order (school-design vaartveld MyOverview): greeting with the first work to hand
+		// in, today's timetable with the whole week, homework and tests as rows with "Alles van deze
+		// week", a talk to book, grades, absence.
 		self::assertSame(
-			expected: ['greeting', 'calendar', 'cta', 'tasks', 'tasks', 'tasks', 'collection', 'kpi', 'cta', 'cta', 'inbox'],
+			expected: ['greeting', 'tasks', 'calendar', 'cta', 'tasks', 'collection', 'cta', 'tasks', 'collection', 'cta', 'kpi'],
 			actual: array_column($overview['blocks'], 'type')
 		);
-		self::assertSame(['timetable', 'day'], [$overview['blocks'][1]['display'], $overview['blocks'][1]['range']]);
-		self::assertSame('studentSessions', $overview['blocks'][2]['page']);
+		$handIn = ['as' => 'handIn', 'collection' => 'studentSubmissions', 'matchField' => 'assignmentId', 'valueField' => 'lifecycle', 'fallback' => 'not-handed-in'];
+		// The first work still to hand in, as the card under the greeting; handed-in work is no longer to do (portaliq REQ-SMO-025).
+		self::assertSame(
+			expected: ['studentHomework', 'highlight', 'dueAt', 1, [$handIn], ['lookup' => 'handIn', 'in' => ['submitted', 'late', 'returned']]],
+			actual: [
+				$overview['blocks'][1]['collection'],
+				$overview['blocks'][1]['display'],
+				$overview['blocks'][1]['dueField'],
+				$overview['blocks'][1]['limit'],
+				$overview['blocks'][1]['lookups'],
+				$overview['blocks'][1]['excludeWhen'],
+			]
+		);
+		self::assertArrayNotHasKey(key: 'label', array: $overview['blocks'][1]);
+		self::assertSame(['timetable', 'day'], [$overview['blocks'][2]['display'], $overview['blocks'][2]['range']]);
+		self::assertSame('studentSessions', $overview['blocks'][3]['page']);
 		// On a placement workday without hours written: the card with the button to her hours (bpv-hours-per-day T4).
 		self::assertSame(
 			expected: [
@@ -346,32 +362,60 @@ class GuardianSitePagesTest extends TestCase {
 				['weekdays' => 'workdays', 'doneDates' => 'hourDayDates', 'from' => 'periodFrom', 'until' => 'periodTo'],
 			],
 			actual: [
-				$overview['blocks'][3]['collection'],
-				$overview['blocks'][3]['display'],
-				$overview['blocks'][3]['titleTemplate'],
-				$overview['blocks'][3]['buttonLabel'],
-				$overview['blocks'][3]['today'],
+				$overview['blocks'][4]['collection'],
+				$overview['blocks'][4]['display'],
+				$overview['blocks'][4]['titleTemplate'],
+				$overview['blocks'][4]['buttonLabel'],
+				$overview['blocks'][4]['today'],
 			]
 		);
-		self::assertSame(expected: 'studentHomework', actual: $overview['blocks'][4]['collection']);
-		self::assertSame(expected: 'dueAt', actual: $overview['blocks'][4]['dueField']);
-		self::assertSame(expected: 'highlight', actual: $overview['blocks'][4]['display']);
-		// Handed-in work leaves the list: her own submission per assignment, by its lifecycle (portaliq REQ-SMO-025).
+		// "Huiswerk en toetsen" as rows: the day and subject above the title, where her own work stands
+		// as the pill, handed-in work included (homework-reads-where-her-work-stands).
+		$homework = $overview['blocks'][5];
 		self::assertSame(
-			expected: [['as' => 'submission', 'collection' => 'studentSubmissions', 'matchField' => 'assignmentId', 'valueField' => 'lifecycle']],
-			actual: $overview['blocks'][4]['lookups']
+			expected: ['studentHomework', 'Homework and tests', 'rows', ['title'], 'dueAt', ['courseName'], 'handIn', [$handIn], 4],
+			actual: [
+				$homework['collection'],
+				$homework['label'],
+				$homework['display'],
+				$homework['titleFields'],
+				$homework['overlineDateField'],
+				$homework['overlineFields'],
+				$homework['statusField'],
+				$homework['lookups'],
+				$homework['limit'],
+			]
 		);
-		self::assertSame(expected: ['lookup' => 'submission', 'in' => ['submitted', 'late', 'returned']], actual: $overview['blocks'][4]['excludeWhen']);
+		self::assertArrayNotHasKey(key: 'excludeWhen', array: $homework);
+		self::assertSame(
+			expected: ['not-handed-in' => 'Open', 'draft' => 'Open', 'submitted' => 'Handed in', 'late' => 'Handed in late', 'returned' => 'Marked'],
+			actual: $homework['statusLabels']
+		);
+		self::assertSame(array_keys($homework['statusLabels']), array_keys($homework['statusTones']));
+		self::assertSame(expected: ['studentHomework', 'All of this week'], actual: [$overview['blocks'][6]['page'], $overview['blocks'][6]['label']]);
 		// Pupil-books-support-lessons-and-mentor-talks: her invitation links to the booking page.
 		self::assertSame(
 			expected: ['studentConferenceInvitations', 'Choose a time'],
-			actual: [$overview['blocks'][5]['collection'], $overview['blocks'][5]['buttonLabel']]
+			actual: [$overview['blocks'][7]['collection'], $overview['blocks'][7]['buttonLabel']]
 		);
-		self::assertSame(expected: ['studentGrades', 3], actual: [$overview['blocks'][6]['collection'], $overview['blocks'][6]['limit']]);
-		self::assertSame(expected: 'studentAttendanceSummary', actual: $overview['blocks'][7]['collection']);
+		// The mentor talk reads under the homework, without a heading or an empty state of its own.
+		self::assertArrayNotHasKey(key: 'label', array: $overview['blocks'][7]);
+		self::assertSame(expected: ['studentGrades', 3], actual: [$overview['blocks'][8]['collection'], $overview['blocks'][8]['limit']]);
+		// "Laatste cijfers" as rows: the subject, the test under it, the grade on the right (board vaartveld/MyOverview).
+		self::assertSame(
+			expected: ['rows', ['courseName'], 'methodName', 'value'],
+			actual: [
+				$overview['blocks'][8]['display'],
+				$overview['blocks'][8]['titleFields'],
+				$overview['blocks'][8]['subtitleField'],
+				$overview['blocks'][8]['statusField'],
+			]
+		);
+		self::assertSame(expected: ['studentGrades', 'All grades'], actual: [$overview['blocks'][9]['page'], $overview['blocks'][9]['label']]);
+		self::assertSame(expected: 'studentAttendanceSummary', actual: $overview['blocks'][10]['collection']);
 		self::assertSame(
 			expected: ['absentDays', 'lateCount', 'absentUnauthorisedDays'],
-			actual: array_column($overview['blocks'][7]['cards'], 'field')
+			actual: array_column($overview['blocks'][10]['cards'], 'field')
 		);
 
 		$inMenu = [];
@@ -384,13 +428,17 @@ class GuardianSitePagesTest extends TestCase {
 		self::assertSame(
 			// "BPV en uren" from the esdoornveen board (student-portal-reads-like-the-boards).
 			// Her documents per enrolment (school-documents-on-the-portal T3).
+			// Her mentor talks, "Mentorgesprek" on the vaartveld board (MyMenu).
+			// Her subjects and class, "Vakken en profiel" on the same board.
 			[
 				'studentSessions' => 'Timetable',
 				'studentGrades' => 'Grades',
+				'studentEnrolments' => 'Subjects and profile',
 				'studentHourWeeks' => 'BPV and hours',
 				'studentExcuseRequests' => 'Report an absence',
 				'studentTests' => 'Tests',
 				'studentHomework' => 'Hand in',
+				'studentConferenceSignups' => 'Mentor talk',
 				'studentDocuments' => 'Documents'
 			],
 			$inMenu
@@ -399,7 +447,7 @@ class GuardianSitePagesTest extends TestCase {
 		// The hand-in form sits on the homework page; the absence form on its own page.
 		self::assertSame(['type' => 'action', 'action' => 'createSubmission'], $pages['studentHomework']['blocks'][0]);
 		self::assertSame(['type' => 'action', 'action' => 'createExcuseRequest'], $pages['studentExcuseRequests']['blocks'][0]);
-		self::assertFalse($pages['studentEnrolments']['menu']);
+		self::assertArrayNotHasKey('menu', $pages['studentEnrolments']);
 	}//end testThePupilOverviewAndShortMenu()
 
 	/**

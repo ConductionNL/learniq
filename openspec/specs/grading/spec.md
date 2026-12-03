@@ -505,6 +505,27 @@ On their own grades, a learner MUST be able to enter a possible next mark with i
 - **THEN** the page shows the average it would become and whether she would then pass
 - **AND** no grade is saved
 
+### Requirement: A final grade says what the next test does
+
+When the roll-up writes a final grade whose plan uses the weighted average, it MUST also write, from the final grade's own breakdown and its curriculum plan: the marks times their weights added up (`weightedSum`, one decimal) and the weights added up (`weightTotal`); the plan's pass mark on the final value (`passMark`, its pass rule without a component); the plan's first component the learner has no mark for (`nextTestName`, its label; `nextTestWeight`); the earliest due date of an assignment of her group that tests that component (`nextTestDueAt`); the lowest mark, to one decimal and rounded up, that brings her average back to the pass mark (`markNeeded`, null when she passes already or no mark of the scale can); and three whole marks around that mark, or around her average when she passes, each with the average it would give (`ifLowerMark`/`ifLowerAverage`, `ifMark`/`ifAverage`, `ifHigherMark`/`ifHigherAverage`, averages to one decimal, halves up). It MUST copy the course's name (`courseName`) and mark the final grade it writes as `current`, and the learner's final grades of the same course under another plan as not current. A failure to read the plan or the assignments MUST NOT stop the final grade itself from being written. A grade entry MUST carry its component's label from the plan (`componentLabel`).
+
+The pupil reads these as sentences (board vaartveld/Detail, D-4: a sentence instead of a calculator); the forecast she types herself stays the requirement above.
+
+#### Scenario: Wiskunde A under 5,5
+
+- **GIVEN** Fenna's Wiskunde A plan with SO hoofdstuk 1 (1×), Toets hoofdstuk 1 en 2 (3×), SO hoofdstuk 3 (1×) and Toets hoofdstuk 3 en 4 (3×), pass mark 5,5
+- **AND** her marks 6,1, 4,7 and 5,8 on the first three
+- **AND** her group's assignment for Toets hoofdstuk 3 en 4 is due on 10 November
+- **WHEN** the roll-up writes her final grade
+- **THEN** it holds `weightedSum` 26,0, `weightTotal` 5, value 5,2, `nextTestName` "Toets hoofdstuk 3 en 4", `nextTestWeight` 3 and `nextTestDueAt` 10 November
+- **AND** `markNeeded` is 6,0, and a 5,0, 6,0 and 7,0 give 5,1, 5,5 and 5,9
+
+#### Scenario: Last year's final grade is not current
+
+- **GIVEN** Fenna's final grade for Engels of last year's plan
+- **WHEN** the roll-up writes her Engels final grade of this year's plan
+- **THEN** this year's is current and last year's is not
+
 ## Standards
 
 Schema.org `Grade`; NL VO PTA/SE convention as a `CurriculumPlan` profile + `GradeScale` 1.0–10.0; ECTS A–F; AVG-Onderwijs (parent vs 18+-learner notification rights); Open Onderwijs API `results` endpoint shape for HE result publication (follow-up, out of scope here).

@@ -369,8 +369,15 @@ export async function signInAs(
 		pass === '',
 		'PORTAL_DESIGN_PASSWORD is not set: the story accounts have random passwords until the spin-up sets one',
 	)
+	// An empty storage state: Playwright Test hands the project's `use`
+	// options, the admin's saved session included, to a context made here,
+	// and the admin has no portal account (no_portal_account).
 	const page = await (
-		await browser.newContext({ locale: 'nl-NL', viewport })
+		await browser.newContext({
+			locale: 'nl-NL',
+			viewport,
+			storageState: { cookies: [], origins: [] },
+		})
 	).newPage()
 	await page.goto(`${siteUrl(portal)}&route=${encodeURIComponent('/mijn')}`)
 	await page.getByTestId('site-account-signin').waitFor({ timeout: 20_000 })

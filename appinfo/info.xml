@@ -68,7 +68,7 @@ Vrij en open source onder de EUPL-1.2-licentie.
 
 **Ondersteuning:** support@conduction.nl
     ]]></description>
-    <version>0.3.35-unstable.20261130075636</version>
+    <version>0.3.35-unstable.20261203020000</version>
     <!-- @spec openspec/specs/platform-properties/spec.md#REQ-PLAT-001, #REQ-PLAT-002 -->
     <licence>EUPL-1.2</licence>
     <author mail="info@conduction.nl" homepage="https://www.conduction.nl/">Conduction</author>
@@ -414,6 +414,8 @@ Vrij en open source onder de EUPL-1.2-licentie.
              without importing the set again. -->
         <command>OCA\Learniq\Command\ExampleSetPortalCommand</command>
         <command>OCA\Learniq\Command\ExampleSetLoadCommand</command>
+        <!-- attendance-timetable-calendar-feed: an administrator gives a user a feed address (for a seed). -->
+        <command>OCA\Learniq\Command\TimetableFeedAddressCommand</command>
     </commands>
 
     <settings>

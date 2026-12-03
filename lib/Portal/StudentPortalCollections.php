@@ -61,6 +61,8 @@ class StudentPortalCollections {
 			// Readable copies and the weight (site-guardian-portal-design):
 			// the subject and test a grade is for, and how often it counts.
 			'courseName',
+			// The test's name beside the mark on her subject page (vaartveld/Detail).
+			'componentLabel',
 			'methodName',
 			'methodBlock',
 			'weight',
@@ -185,6 +187,13 @@ class StudentPortalCollections {
 			'regulationSlug',
 			'cohortId',
 			'cohortName',
+			'courseName',
+		],
+		// Her "Vakken en profiel" page (vaartveld/MyMenu): her class and
+		// programme by name, never the group or course uuid.
+		'columns' => [
+			['field' => 'cohortName', 'label' => 'Class'],
+			['field' => 'courseName', 'label' => 'Programme'],
 		],
 		// Who she may write to: the teachers of each active group
 		// (portal-message-contacts, portaliq site-messages-per-record).

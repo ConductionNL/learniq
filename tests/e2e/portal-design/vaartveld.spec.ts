@@ -9,6 +9,7 @@
  *
  * @spec openspec/changes/archive/2026-11-28-example-portal-declares-its-site/specs/example-sets/spec.md
  * @spec openspec/specs/portal-contribution/spec.md#requirement-the-pupil-overview-follows-the-designed-board
+ * @spec openspec/changes/pupil-overview-holds-only-what-the-board-shows/specs/portal-contribution/spec.md#requirement-the-pupil-overview-holds-only-what-the-board-shows
  * @spec openspec/specs/portal-contribution/spec.md#requirement-each-school-audience-offers-its-own-documents-grouped-per-record
  * @spec openspec/specs/portal-contribution/spec.md#requirement-a-pupil-asks-for-a-proof-of-enrolment
  * @spec openspec/specs/portal-contribution/spec.md
@@ -159,10 +160,29 @@ test.describe('vaartveld: Mijn Zuiddrecht (Fenna de Jong)', () => {
 		await expectTexts(page, [
 			'Huiswerk en toetsen',
 			'Leesverslag inleveren',
-			'Toets tijdvak 3 en 4',
 			'Laatste cijfers',
 			'Afwezigheid dit schooljaar',
+			'Alle cijfers',
 		])
+		// Her homework as rows: the day and subject above each title, where her
+		// own work stands as the pill, handed-in work included
+		// (homework-reads-where-her-work-stands).
+		const homework = page.locator('[data-testid="mijn-date-rows"]').filter({
+			has: page.getByRole('heading', { name: 'Huiswerk en toetsen' }),
+		})
+		await expect(homework.getByTestId('mijn-date-row')).toHaveCount(4)
+		await expect(homework.getByText('Paragraaf 3.2, opgave 14 tot en met 22')).toBeVisible()
+		await expect(homework.getByText('Ingeleverd', { exact: true })).toBeVisible()
+		await expect(homework.getByText('Te laat ingeleverd', { exact: true })).toBeVisible()
+		await expect(homework.getByText('Open', { exact: true }).first()).toBeVisible()
+		await expect(homework.getByTestId('mijn-date-row-overline').filter({ hasText: /· Economie$/ })).toBeVisible()
+		await expect(page.getByRole('link', { name: 'Alles van deze week' })).toBeVisible()
+		// Only what the board draws (pupil-overview-holds-only-what-the-board-shows):
+		// no empty "Kies een tijd", no quick-action buttons, no messages block.
+		await expect(page.getByRole('heading', { name: 'Kies een tijd' })).toHaveCount(0)
+		await expect(page.getByText('U hoeft nu niets te doen.')).toHaveCount(0)
+		await expect(page.getByRole('link', { name: 'Werk inleveren' })).toHaveCount(0)
+		await expect(page.getByRole('heading', { name: 'Berichten' })).toHaveCount(0)
 		if (info.project.name === 'phone') {
 			await expectNoHorizontalScroll(page)
 		}

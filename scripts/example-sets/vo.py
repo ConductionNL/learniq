@@ -52,6 +52,7 @@ from __future__ import annotations
 import argparse
 import datetime as dt
 import json
+import math
 import os
 import random
 from decimal import ROUND_HALF_UP, Decimal
@@ -503,6 +504,7 @@ class SchoolYear:
         self.add_visibility_rules()
         self.add_story_layer()
         self.add_board_layer()
+        stamp_subject_standing(self.b)
         return self.assemble()
 
     def add_school_and_rooms(self) -> None:
@@ -1627,6 +1629,7 @@ class SchoolYear:
         add_leave_requests(self.b, LEAVE_REQUESTS)
         add_public_test_week(self.b, self.courses)
         add_next_steunles(self.b)
+        add_hand_in_states(self.b)
 
     def assemble(self) -> dict:
         """The profile file's content, without the private working fields."""
@@ -1765,7 +1768,8 @@ STORY_HOMEWORK = [
      "Lever je leesverslag in bij meneer Jansen. Neem ook je leesboek mee."),
     ("WA", "Paragraaf 3.2, opgave 14 tot en met 22", stamp(TODAY, 9, 20), 2, None, "Maak de opgaven en neem ze mee naar de les."),
     ("EN", "SO woordjes unit 2", stamp(TODAY, 11, 20), 4, "so-woordjes-u2", "Leer de woorden van unit 2. Het SO telt 1 keer mee."),
-    ("EC", "Hoofdstuk 2, opgave 8 tot en met 15", stamp(dt.date(2026, 10, 6), 8, 30), 1, None, "Maak de opgaven en neem ze mee naar de les."),
+    # Due last Friday, as board vaartveld/MyOverview draws it ("Vrijdag 2 okt", handed in late).
+    ("EC", "Hoofdstuk 2, opgave 8 tot en met 15", stamp(dt.date(2026, 10, 2), 8, 30), None, None, "Maak de opgaven en neem ze mee naar de les."),
     ("GS", "Toets tijdvak 3 en 4", stamp(dt.date(2026, 10, 8), 8, 30), None, "toets-t34", "Leer tijdvak 3 en 4. De toets telt 3 keer mee."),
     ("WA", "Paragraaf 3.3, opgave 23 tot en met 31", stamp(dt.date(2026, 10, 8), 8, 30), None, None, "Maak de opgaven en neem ze mee naar de les."),
     ("WA", "Toets hoofdstuk 3 en 4", stamp(dt.date(2026, 11, 10), 8, 30), None, "toets-h34", "In de toetsweek. De toets telt 3 keer mee."),
@@ -1781,6 +1785,70 @@ def story_weighted(entries: list[tuple[str, float, float]]) -> tuple[float, dict
         "components": {c: {"value": v, "weight": float(w), "contribution": v * w} for c, v, w in entries},
     }
     return round(total / weight_sum, 4), breakdown
+
+
+def story_one_decimal(value: float) -> float:
+    """A number to one decimal, halves up, as SubjectStanding writes it."""
+    return round(value + 1e-9, 1)
+
+
+STANDING_FIELDS = ["weightedSum", "weightTotal", "passMark", "nextTestName", "nextTestWeight", "nextTestDueAt", "markNeeded",
+                   "ifLowerMark", "ifLowerAverage", "ifMark", "ifAverage", "ifHigherMark", "ifHigherAverage"]
+
+
+def subject_standing(plan: dict, breakdown: dict, due: str | None) -> dict:
+    """The standing fields lib/Grading/SubjectStanding.php writes on a final grade: her marks
+    added up, the plan's next component without a mark, the mark that brings her back to the
+    pass mark and the average three whole marks give (vaartveld/Detail)."""
+    out = dict.fromkeys(STANDING_FIELDS)
+    graded = breakdown["components"]
+    total = sum(c["value"] * c["weight"] for c in graded.values() if "value" in c)
+    weight_sum = sum(c["weight"] for c in graded.values() if "value" in c)
+    if plan.get("formula", "weighted-average") != "weighted-average" or weight_sum <= 0:
+        return out
+    pass_mark = next((float(r["minValue"]) for r in plan.get("passRules", []) if r.get("componentId") is None), None)
+    out.update({"weightedSum": story_one_decimal(total), "weightTotal": float(weight_sum), "passMark": pass_mark})
+    nxt = next((c for c in plan["components"] if c["componentId"] not in graded), None)
+    if nxt is None:
+        return out
+    weight = float(nxt["weight"])
+    needed = None
+    if pass_mark is not None and total / weight_sum < pass_mark:
+        mark = math.ceil(((pass_mark * (weight_sum + weight) - total) / weight) * 10 - 1e-9) / 10
+        needed = max(mark, 1.0) if mark <= 10 else None
+    centre = needed if needed is not None else story_one_decimal(total / weight_sum)
+    middle = min(max(float(math.floor(centre + 0.5)), 2.0), 9.0)
+    marks = [middle - 1.0, middle, middle + 1.0]
+    effects = [story_one_decimal((total + m * weight) / (weight_sum + weight)) for m in marks]
+    out.update({
+        "nextTestName": nxt["label"], "nextTestWeight": weight, "nextTestDueAt": due, "markNeeded": needed,
+        "ifLowerMark": marks[0], "ifLowerAverage": effects[0], "ifMark": marks[1], "ifAverage": effects[1],
+        "ifHigherMark": marks[2], "ifHigherAverage": effects[2],
+    })
+    return out
+
+
+def stamp_subject_standing(b: Builder) -> None:
+    """After every layer: fill the standing fields of each current final grade from its plan as it
+    stands, the next test's date from the earliest assignment of her group that tests it, as
+    lib/Service/SubjectStandingReader.php reads them."""
+    plans = {p["uuid"]: p for p in b.buckets["curriculum-plan"]}
+    cohorts = {}
+    for entry in b.buckets["grade-entry"]:
+        cohorts.setdefault((entry["learnerId"], entry["curriculumPlanId"]), entry.get("cohortId"))
+    for final in b.buckets["final-grade"]:
+        if final.get("current") is not True:
+            continue
+        plan = plans[final["curriculumPlanId"]]
+        nxt = next((c["componentId"] for c in plan["components"] if c["componentId"] not in final["breakdown"]["components"]), None)
+        group = cohorts.get((final["learnerId"], final["curriculumPlanId"]))
+        dues = sorted(
+            (a["dueAt"] for a in b.buckets["assignment"]
+             if nxt is not None and a.get("curriculumPlanComponentId") == nxt and a.get("courseId") == final["courseId"]
+             and a.get("dueAt") and (group is None or not a.get("cohortId") or a["cohortId"] == group)),
+            key=lambda d: dt.datetime.fromisoformat(d),
+        )
+        final.update(subject_standing(plan, final["breakdown"], dues[0] if dues else None))
 
 
 def add_story(b: Builder, school: dict, locations: dict, rooms: dict, courses: dict, streams: dict, programmes: dict,
@@ -1962,17 +2030,17 @@ class FennaStory:
         for s in self.subjects:
             course = self.courses[s]
             if s in STORY_JUDGED:
-                comp_id, _label, day, value = STORY_JUDGED[s]
-                rows = [(comp_id, day, value, 1, self.words)]
+                comp_id, label, day, value = STORY_JUDGED[s]
+                rows = [(comp_id, label, day, value, 1, self.words)]
             else:
-                rows = [(c, d, v, w, self.numeric) for c, _l, w, _k, d, v in STORY_COMPONENTS[s] if v is not None]
+                rows = [(c, l_, d, v, w, self.numeric) for c, l_, w, _k, d, v in STORY_COMPONENTS[s] if v is not None]
             stored = []
-            for comp_id, day, value, weight, scale in rows:
+            for comp_id, label, day, value, weight, scale in rows:
                 # The English reading test is the newest grade, entered on Friday 2 October at 15.42.
                 when = stamp(day, 15, 42) if (s, comp_id) == ("EN", "leestoets") else stamp(day, 16, 0)
                 stored.append(self.b.add("grade-entry", {
                     "learnerId": self.noor["nc"], "learnerRef": self.profile["uuid"], "curriculumPlanId": self.plans[s]["uuid"],
-                    "componentId": comp_id, "courseId": course["uuid"], "courseName": course["name"], "cohortId": self.h4b["uuid"],
+                    "componentId": comp_id, "courseId": course["uuid"], "courseName": course["name"], "componentLabel": label, "cohortId": self.h4b["uuid"],
                     "sourceKind": "manual", "value": value, "gradeScaleId": scale["uuid"], "weight": weight, "period": "1",
                     "grader": STORY_TEACHERS[s], "gradedAt": when, "visibleFrom": when, "lifecycle": "published",
                 }))
@@ -1983,6 +2051,8 @@ class FennaStory:
                 "learnerId": self.noor["nc"], "learnerRef": self.profile["uuid"], "courseId": course["uuid"],
                 "programmeId": self.programmes["havo"]["uuid"], "curriculumPlanId": self.plans[s]["uuid"], "gradeScaleId": self.numeric["uuid"],
                 "value": value, "passed": value >= 5.5, "breakdown": breakdown,
+                # What her next test does, as the roll-up writes it (vaartveld/Detail).
+                "courseName": course["name"], "current": True, **dict.fromkeys(STANDING_FIELDS),
                 "lastRecomputedAt": max(e["gradedAt"] for e in stored),
             })
 
@@ -2120,6 +2190,30 @@ class FennaStory:
             day = TODAY + dt.timedelta(days=offset)
             for hour, s, code in hours:
                 self.lesson(day, hour, s, code, "scheduled")
+
+
+# Where Fenna's own work stands on her homework, as board vaartveld/MyOverview draws it:
+# (title, submittedAt, lifecycle). Leesverslag inleveren stays open.
+FENNA_HAND_INS = [
+    ("Paragraaf 3.2, opgave 14 tot en met 22", stamp(dt.date(2026, 10, 4), 19, 40), "submitted"),
+    ("Hoofdstuk 2, opgave 8 tot en met 15", stamp(dt.date(2026, 10, 3), 16, 5), "late"),
+]
+
+
+def add_hand_in_states(b: Builder) -> None:
+    """Fenna's hand-ins of week 41: one on time, one late (homework-reads-where-her-work-stands).
+
+    Added last, so no earlier submission moves its uuid.
+    """
+    fenna = next(p for p in b.buckets["learner-profile"]
+                 if p.get("givenName") == "Fenna" and p.get("familyName") == "de Jong")
+    for title, submitted_at, lifecycle in FENNA_HAND_INS:
+        assignment = next(a for a in b.buckets["assignment"] if a["title"] == title)
+        b.add("submission", {
+            "assignmentId": assignment["uuid"], "learnerIds": [fenna["ncUserId"]], "learnerRefs": [fenna["uuid"]],
+            "learnerRef": fenna["uuid"], "attachmentRefs": [], "submittedAt": submitted_at,
+            "isLate": lifecycle == "late", "markerIds": [], "lifecycle": lifecycle,
+        })
 
 
 def add_next_steunles(b: Builder) -> None:

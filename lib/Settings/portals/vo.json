@@ -7,6 +7,7 @@
     "tagline": "Zuiddrecht College",
     "theme": "vaartveld",
     "themeFallback": "example-voortgezet",
+    "bindsDefaultOrganisation": true,
     "headerVariant": "double",
     "breadcrumb": "page",
     "locales": [
@@ -78,6 +79,47 @@
         "tasks",
         "access",
         "learniq:studentHourWeeks"
+      ],
+      "groups": [
+        {
+          "title": "Mijn Zuiddrecht",
+          "items": [
+            "learniq:studentOverview",
+            "learniq:parentOverview",
+            "messages",
+            "inbox"
+          ]
+        },
+        {
+          "title": "School",
+          "items": [
+            "learniq:studentSessions",
+            "learniq:studentHomework",
+            "learniq:studentTests",
+            "learniq:studentGrades",
+            "learniq:studentExcuseRequests",
+            "learniq:parentChildren",
+            "learniq:parentAbsence"
+          ]
+        },
+        {
+          "title": "Regelen",
+          "items": [
+            "learniq:studentConferenceSignups",
+            "learniq:parentConferences",
+            "learniq:studentEnrolments",
+            "learniq:studentDocuments",
+            "learniq:parentDocuments",
+            "learniq:parentCalendar"
+          ]
+        },
+        {
+          "title": "Account",
+          "items": [
+            "details",
+            "account"
+          ]
+        }
       ]
     }
   },
@@ -1198,6 +1240,7 @@
     {
       "userId": "vo-docent-01",
       "displayName": "Pieter Jansen",
+      "email": "pieter.jansen@zuiddrechtcollege.example",
       "groups": [
         "instructors"
       ]
@@ -1205,6 +1248,7 @@
     {
       "userId": "vo-docent-07",
       "displayName": "Sander Bos",
+      "email": "sander.bos@zuiddrechtcollege.example",
       "groups": [
         "instructors"
       ]
@@ -1212,6 +1256,7 @@
     {
       "userId": "vo-docent-13",
       "displayName": "Thomas de Boer",
+      "email": "thomas.de.boer@zuiddrechtcollege.example",
       "groups": [
         "instructors"
       ]
@@ -1219,6 +1264,7 @@
     {
       "userId": "vo-docent-03",
       "displayName": "Fatma Yildiz",
+      "email": "fatma.yildiz@zuiddrechtcollege.example",
       "groups": [
         "instructors"
       ]
@@ -1226,6 +1272,7 @@
     {
       "userId": "vo-docent-10",
       "displayName": "Joost Willems",
+      "email": "joost.willems@zuiddrechtcollege.example",
       "groups": [
         "instructors"
       ]
@@ -1233,6 +1280,7 @@
     {
       "userId": "vo-docent-14",
       "displayName": "Ellen Hendriks",
+      "email": "ellen.hendriks@zuiddrechtcollege.example",
       "groups": [
         "instructors"
       ]
@@ -1240,6 +1288,7 @@
     {
       "userId": "vo-docent-12",
       "displayName": "Wouter Mulder",
+      "email": "wouter.mulder@zuiddrechtcollege.example",
       "groups": [
         "instructors"
       ]
@@ -1247,6 +1296,7 @@
     {
       "userId": "vo-docent-11",
       "displayName": "Naima Vos",
+      "email": "naima.vos@zuiddrechtcollege.example",
       "groups": [
         "instructors"
       ]
@@ -1254,6 +1304,7 @@
     {
       "userId": "vo-docent-19",
       "displayName": "Bart Dijkstra",
+      "email": "bart.dijkstra@zuiddrechtcollege.example",
       "groups": [
         "instructors"
       ]
@@ -1261,6 +1312,7 @@
     {
       "userId": "vo-docent-21",
       "displayName": "Youssef El Idrissi",
+      "email": "youssef.el.idrissi@zuiddrechtcollege.example",
       "groups": [
         "instructors"
       ]
@@ -1268,6 +1320,7 @@
     {
       "userId": "vo-docent-15",
       "displayName": "Anouk Smit",
+      "email": "anouk.smit@zuiddrechtcollege.example",
       "groups": [
         "instructors"
       ]
@@ -1275,6 +1328,7 @@
     {
       "userId": "vo-teamleider-02",
       "displayName": "Jeroen Smit",
+      "email": "jeroen.smit@zuiddrechtcollege.example",
       "groups": [
         "team-leads"
       ]
@@ -1282,6 +1336,7 @@
     {
       "userId": "vo-zorgcoordinator-01",
       "displayName": "Anouk Visser",
+      "email": "anouk.visser@zuiddrechtcollege.example",
       "groups": [
         "coordinators"
       ]
@@ -1289,6 +1344,7 @@
     {
       "userId": "vo-decaan-01",
       "displayName": "Marloes Peters",
+      "email": "marloes.peters@zuiddrechtcollege.example",
       "groups": [
         "coordinators"
       ]
@@ -1296,20 +1352,37 @@
     {
       "userId": "vo-vertrouwenspersoon-01",
       "displayName": "Pieter Jansen",
+      "email": "vertrouwenspersoon@zuiddrechtcollege.example",
       "groups": [
         "confidential-counsellors"
       ]
     },
     {
+      "userId": "vo-administratie-01",
+      "displayName": "Hatice Kamilleveld",
+      "email": "hatice.kamilleveld@zuiddrechtcollege.example",
+      "groups": [
+        "administration-managers"
+      ]
+    },
+    {
       "userId": "vo-ouder-227",
       "displayName": "Marieke de Jong",
+      "email": "marieke.de.jong@mail.example",
       "groups": [
         "guardians"
-      ]
+      ],
+      "portal": {
+        "audience": "parent",
+        "claims": {
+          "guardianRef": "ee02000a-0000-4000-8000-000000000227"
+        }
+      }
     },
     {
       "userId": "vo-leerling-121",
       "displayName": "Fenna de Jong",
+      "email": "fenna.de.jong@leerling.zuiddrechtcollege.example",
       "groups": [],
       "portal": {
         "audience": "student",

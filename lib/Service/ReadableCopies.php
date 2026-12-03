@@ -9,7 +9,8 @@
  * teacher availability. The portal joins one hop at most and
  * never reads a course, a cohort or a learner profile for these readers, so
  * the server writes the names on the row itself (site-guardian-portal-design,
- * site-external-assessor-portal-design). A Nextcloud user is no register
+ * site-external-assessor-portal-design); the course name on a homework
+ * assignment too, for the pupil's overview. A Nextcloud user is no register
  * object a list can resolve, so the teacher's name is written on the
  * availability too (teacher-availability-reads-words).
  *
@@ -53,7 +54,12 @@ class ReadableCopies implements ReadableCopiesInterface {
 	 * @var array<string, array<string, null>>
 	 */
 	private const EMPTY = [
-		'grade-entry'     => ['courseName' => null],
+		// The test's own name beside the mark ("SO hoofdstuk 1"), from the curriculum plan (vaartveld/Detail).
+		'grade-entry'     => ['courseName' => null, 'componentLabel' => null],
+		// The subject a final grade is for, on the pupil's subject page (vaartveld/Detail).
+		'final-grade'     => ['courseName' => null],
+		// The subject above a homework row on the pupil's overview (vaartveld/MyOverview).
+		'assignment'      => ['courseName' => null],
 		// The employer's portal reads a participant's name, course and company on the row (employer-portal-audience).
 		'enrolment'       => ['cohortName' => null, 'learnerName' => null, 'courseName' => null, 'organisationRef' => null],
 		// The wholePortfolioId copy: the portfolio a share opens whole, for the assessor portal's second join (site-external-assessor-portal-design T3).
@@ -76,6 +82,13 @@ class ReadableCopies implements ReadableCopiesInterface {
 		// Whose week it is and which days, for the workplace trainer (trainer-reads-whose-week-it-is).
 		'bpv-hour-week'   => ['learnerName' => null, 'weekLabel' => null],
 	];
+
+	/**
+	 * The schemas whose only copy is their course's name: a homework assignment and a final grade.
+	 *
+	 * @var array<int, string>
+	 */
+	private const COURSE_NAMED = ['assignment', 'final-grade'];
 
 	/**
 	 * Turns one OpenRegister result into a plain array.
@@ -146,6 +159,16 @@ class ReadableCopies implements ReadableCopiesInterface {
 	 */
 	public function derive(string $slug, array $row): array {
 		if ($slug === 'grade-entry') {
+			return [
+				'courseName' => $this->nameOf(schema: 'course', id: $row['courseId'] ?? null, field: 'name'),
+				'componentLabel' => (new SubjectStandingReader(objectService: $this->objectService))->componentLabel(
+					planId: ($row['curriculumPlanId'] ?? null),
+					componentId: ($row['componentId'] ?? null)
+				),
+			];
+		}
+
+		if (in_array($slug, self::COURSE_NAMED, true) === true) {
 			return ['courseName' => $this->nameOf(schema: 'course', id: $row['courseId'] ?? null, field: 'name')];
 		}
 

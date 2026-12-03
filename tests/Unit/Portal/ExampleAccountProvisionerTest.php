@@ -40,14 +40,25 @@ class ExampleAccountProvisionerTest extends TestCase {
 	/**
 	 * A user double with a display name that can be changed.
 	 *
-	 * @param string $uid  The user id.
-	 * @param string $name The display name.
+	 * @param string $uid   The user id.
+	 * @param string $name  The display name.
+	 * @param string $email The email address.
 	 *
 	 * @return IUser
 	 */
-	private function user(string $uid, string $name): IUser {
+	private function user(string $uid, string $name, string $email=''): IUser {
 		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn($uid);
+		$user->method('getSystemEMailAddress')->willReturnCallback(static function () use (&$email): ?string {
+			if ($email === '') {
+				return null;
+			}
+
+			return $email;
+		});
+		$user->method('setSystemEMailAddress')->willReturnCallback(static function (string $next) use (&$email): void {
+			$email = $next;
+		});
 		$user->method('getDisplayName')->willReturnCallback(static function () use (&$name): string {
 			return $name;
 		});
@@ -121,4 +132,40 @@ class ExampleAccountProvisionerTest extends TestCase {
 
 		self::assertSame(['created' => 0, 'named' => 0, 'kept' => 0, 'failed' => 1], $counts);
 	}//end testARefusedAccountIsCountedAsFailed()
+
+	/**
+	 * A declared email address is written on an account without one; an
+	 * address of the account's own is kept.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#requirement-an-example-account-may-declare-its-email-address
+	 */
+	public function testADeclaredEmailIsWrittenOnlyWhereNoneIsSet(): void {
+		$created = $this->user(uid: 'vo-docent-01', name: 'vo-docent-01');
+		$own     = $this->user(uid: 'vo-decaan-01', name: 'Marloes Peters', email: 'marloes@thuis.example');
+
+		$users = $this->createMock(originalClassName: IUserManager::class);
+		$users->method('get')->willReturnMap([
+			['vo-docent-01', null],
+			['vo-decaan-01', $own],
+		]);
+		$users->method('createUser')->willReturn($created);
+		$random = $this->createMock(originalClassName: ISecureRandom::class);
+		$random->method('generate')->willReturn(str_repeat('x', 72));
+
+		$provisioner = new ExampleAccountProvisioner(
+			userManager: $users,
+			groupManager: $this->createMock(originalClassName: IGroupManager::class),
+			random: $random,
+			logger: $this->createMock(originalClassName: LoggerInterface::class)
+		);
+		$provisioner->provision(accounts: [
+			['userId' => 'vo-docent-01', 'displayName' => 'Pieter Jansen', 'email' => 'pieter.jansen@zuiddrechtcollege.example'],
+			['userId' => 'vo-decaan-01', 'displayName' => 'Marloes Peters', 'email' => 'marloes.peters@zuiddrechtcollege.example'],
+		]);
+
+		self::assertSame(expected: 'pieter.jansen@zuiddrechtcollege.example', actual: $created->getSystemEMailAddress());
+		self::assertSame(expected: 'marloes@thuis.example', actual: $own->getSystemEMailAddress());
+	}//end testADeclaredEmailIsWrittenOnlyWhereNoneIsSet()
 }//end class
