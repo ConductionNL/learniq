@@ -6573,6 +6573,7 @@
         "What a pupil reads under a full lesson, in the instance's language.": "What a pupil reads under a full lesson, in the instance's language.",
         "Support lesson dates": "Support lesson dates",
         "Sign up for this lesson": "Sign up for this lesson",
+        "Sign up for {startsAt:day}": "Sign up for {startsAt:day}",
         "This lesson is full. Another lesson may still have places.": "This lesson is full. Another lesson may still have places.",
         "This lesson is full. Another lesson may still have places, or ask %s whether an extra lesson is coming.": "This lesson is full. Another lesson may still have places, or ask %s whether an extra lesson is coming."
     },

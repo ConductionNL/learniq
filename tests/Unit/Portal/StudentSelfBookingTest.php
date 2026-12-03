@@ -213,6 +213,29 @@ class StudentSelfBookingTest extends TestCase {
 			expected: ['collection', 'courseId', 'courseId'],
 			actual: [$blocks[0]['type'], $blocks[0]['recordField'], $blocks[0]['recordKey']]
 		);
-		self::assertArrayNotHasKey(key: 'display', array: $blocks[0], message: 'a table, which carries the sign-up');
+		// Dated rows titled by the day, the sign-up as each row's button
+		// (portaliq draws a rows block's row actions; vaartveld/Detail).
+		self::assertSame(
+			expected: ['rows', 'startsAt', ['title'], 'placesLeftLine', 'note'],
+			actual: [
+				$blocks[0]['display'],
+				$blocks[0]['titleDateField'],
+				$blocks[0]['overlineFields'],
+				$blocks[0]['subtitleField'],
+				$blocks[0]['statusNoteField'],
+			]
+		);
 	}//end testTheSubjectPageListsThatSubjectsSupportLessons()
+
+	/**
+	 * The sign-up for one date names that date on its row's button:
+	 * "Inschrijven voor dinsdag 6 oktober" (board vaartveld/Detail).
+	 *
+	 * @return void
+	 */
+	public function testTheLessonSignUpNamesItsDayOnTheRow(): void {
+		$action = (new StudentSelfBooking())->signUpForElectiveLessonAction();
+		self::assertSame(expected: 'Sign up for {startsAt:day}', actual: $action['rowLabel']);
+		self::assertSame(expected: 'Sign up for this lesson', actual: $action['label'], message: 'the label where the row has no date');
+	}//end testTheLessonSignUpNamesItsDayOnTheRow()
 }//end class
