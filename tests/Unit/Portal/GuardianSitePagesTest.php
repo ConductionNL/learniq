@@ -433,12 +433,12 @@ class GuardianSitePagesTest extends TestCase {
 			[
 				'studentSessions' => 'Timetable',
 				'studentGrades' => 'Grades',
+				'studentEnrolments' => 'Subjects and profile',
 				'studentHourWeeks' => 'BPV and hours',
 				'studentExcuseRequests' => 'Report an absence',
 				'studentTests' => 'Tests',
 				'studentHomework' => 'Hand in',
 				'studentConferenceSignups' => 'Mentor talk',
-				'studentEnrolments' => 'Subjects and profile',
 				'studentDocuments' => 'Documents'
 			],
 			$inMenu
