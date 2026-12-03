@@ -2198,15 +2198,17 @@ class FennaStory:
 
 
 # Where Fenna's own work stands on her homework, as board vaartveld/MyOverview draws it:
-# (title, submittedAt, lifecycle). Leesverslag inleveren stays open.
+# (title, submittedAt, lifecycle). Leesverslag inleveren stays open: she saved it as a draft, which
+# board vaartveld/HandIn lists under "Je inleveringen" as Concept with its Inleveren button.
 FENNA_HAND_INS = [
     ("Paragraaf 3.2, opgave 14 tot en met 22", stamp(dt.date(2026, 10, 4), 19, 40), "submitted"),
     ("Hoofdstuk 2, opgave 8 tot en met 15", stamp(dt.date(2026, 10, 3), 16, 5), "late"),
+    ("Leesverslag inleveren", None, "draft"),
 ]
 
 
 def add_hand_in_states(b: Builder) -> None:
-    """Fenna's hand-ins of week 41: one on time, one late (homework-reads-where-her-work-stands).
+    """Fenna's hand-ins of week 41: one on time, one late and one draft (homework-reads-where-her-work-stands, vaartveld/HandIn).
 
     Added last, so no earlier submission moves its uuid.
     """
@@ -2214,11 +2216,15 @@ def add_hand_in_states(b: Builder) -> None:
                  if p.get("givenName") == "Fenna" and p.get("familyName") == "de Jong")
     for title, submitted_at, lifecycle in FENNA_HAND_INS:
         assignment = next(a for a in b.buckets["assignment"] if a["title"] == title)
-        b.add("submission", {
+        row = {
             "assignmentId": assignment["uuid"], "learnerIds": [fenna["ncUserId"]], "learnerRefs": [fenna["uuid"]],
-            "learnerRef": fenna["uuid"], "attachmentRefs": [], "submittedAt": submitted_at,
-            "isLate": lifecycle == "late", "markerIds": [], "lifecycle": lifecycle,
-        })
+            "learnerRef": fenna["uuid"], "attachmentRefs": [],
+        }
+        if submitted_at is not None:
+            # A draft is not handed in yet, so it has no submittedAt (as the Betoog drafts).
+            row["submittedAt"] = submitted_at
+        row.update({"isLate": lifecycle == "late", "markerIds": [], "lifecycle": lifecycle})
+        b.add("submission", row)
 
 
 def add_next_steunles(b: Builder) -> None:

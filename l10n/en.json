@@ -6575,7 +6575,11 @@
         "Sign up for this lesson": "Sign up for this lesson",
         "Sign up for {startsAt:day}": "Sign up for {startsAt:day}",
         "This lesson is full. Another lesson may still have places.": "This lesson is full. Another lesson may still have places.",
-        "This lesson is full. Another lesson may still have places, or ask %s whether an extra lesson is coming.": "This lesson is full. Another lesson may still have places, or ask %s whether an extra lesson is coming."
+        "This lesson is full. Another lesson may still have places, or ask %s whether an extra lesson is coming.": "This lesson is full. Another lesson may still have places, or ask %s whether an extra lesson is coming.",
+        "Your hand-ins": "Your hand-ins",
+        "This school year, newest first": "This school year, newest first",
+        "The title of the assignment this hand-in is for, as the pupil reads it (for example Leesverslag inleveren). The server copies it from the Assignment on every save; a value sent for it is replaced. The pupil's portal lists her hand-ins by it.": "The title of the assignment this hand-in is for, as the pupil reads it (for example Leesverslag inleveren). The server copies it from the Assignment on every save; a value sent for it is replaced. The pupil's portal lists her hand-ins by it.",
+        "The name of the course of the assignment, as a pupil reads it (for example Nederlands). The server copies it from the Assignment's Course on every save; a value sent for it is replaced. The pupil's portal shows it above the hand-in's title.": "The name of the course of the assignment, as a pupil reads it (for example Nederlands). The server copies it from the Assignment's Course on every save; a value sent for it is replaced. The pupil's portal shows it above the hand-in's title."
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"

@@ -894,6 +894,11 @@ class StudentPortalPages {
 			$blocks[] = ['type' => 'cta', 'page' => StudentSubjectPage::PAGE, 'label' => 'Grades per subject'];
 		}
 
+		if ($id === 'studentHomework') {
+			// Her own hand-ins under the homework, "Je inleveringen" (vaartveld/HandIn).
+			$blocks[] = StudentHomework::HAND_INS;
+		}
+
 		return $blocks;
 	}//end listBlocks()
 

@@ -102,4 +102,35 @@ final class StudentHomework {
 		'limit' => 4,
 		'sort' => ['field' => 'dueAt', 'direction' => 'asc'],
 	];
+	/**
+	 * "Je inleveringen" under the homework page's form, as board
+	 * vaartveld/HandIn draws it: her own hand-ins, newest first, the subject
+	 * above the assignment's title and where each stands as the pill
+	 * (Concept, Ingeleverd, Te laat ingeleverd, Nagekeken). A draft keeps
+	 * its "Inleveren" row action from the collection's `rowActions`.
+	 *
+	 * @spec openspec/changes/hand-ins-list-on-the-homework-page/specs/portal-contribution/spec.md#requirement-the-homework-page-lists-her-own-hand-ins
+	 */
+	public const HAND_INS = [
+		'type' => 'collection',
+		'label' => 'Your hand-ins',
+		'collection' => 'studentSubmissions',
+		'display' => 'rows',
+		'titleFields' => ['assignmentTitle'],
+		'overlineFields' => ['courseName'],
+		'statusField' => 'lifecycle',
+		'statusLabels' => [
+			'draft' => 'Draft',
+			'submitted' => 'Handed in',
+			'late' => 'Handed in late',
+			'returned' => 'Marked',
+		],
+		'statusTones' => [
+			'draft' => 'warning',
+			'submitted' => 'success',
+			'late' => 'error',
+			'returned' => 'success',
+		],
+		'sort' => ['field' => 'submittedAt', 'direction' => 'desc'],
+	];
 }//end class
