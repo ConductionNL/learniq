@@ -107,6 +107,7 @@
           "items": [
             "learniq:studentConferenceSignups",
             "learniq:parentConferences",
+            "learniq:studentEnrolments",
             "learniq:studentDocuments",
             "learniq:parentDocuments",
             "learniq:parentCalendar"
