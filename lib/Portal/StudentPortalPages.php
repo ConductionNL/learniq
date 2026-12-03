@@ -341,7 +341,7 @@ class StudentPortalPages {
 	 * grade on the right, the way the guardian's overview shows them
 	 * (pupil-overview-holds-only-what-the-board-shows).
 	 *
-	 * @spec openspec/changes/pupil-overview-holds-only-what-the-board-shows/specs/portal-contribution/spec.md#requirement-the-pupil-overview-holds-only-what-the-board-shows
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-pupil-overview-holds-only-what-the-board-shows
 	 */
 	private const STUDENT_LATEST_GRADES_BLOCK = [
 		'type' => 'collection',
