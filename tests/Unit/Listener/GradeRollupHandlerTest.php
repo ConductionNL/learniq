@@ -531,4 +531,41 @@ class GradeRollupHandlerTest extends TestCase {
 		self::assertSame('tenant-a', $saved['tenant_id']);
 		self::assertArrayNotHasKey('cohortId', $saved);
 	}//end testAnEntityFinalGradeIsMergedLikeARow()
+	/**
+	 * A published grade carries the pupil's own message about it: the line
+	 * names the test and subject, the text her mark and her recomputed
+	 * average, and `pupilNotice` lists it in her messages (vaartveld/Berichten).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-pupil-reads-a-new-grade-of-hers-in-her-messages
+	 */
+	public function testAPublishedGradeCarriesThePupilsMessage(): void {
+		$now = new DateTime('2026-10-02 15:42:00', new DateTimeZone('Europe/Amsterdam'));
+		$handler = $this->makeHandler(curriculumPlan: ['id' => 'plan-1', 'gradeVisibilityPolicy' => null], parentIds: [], now: $now);
+
+		$handler->handle(
+			$this->makeEvent(
+				[
+					'id' => 'entry-1',
+					'learnerId' => 'learner-1',
+					'curriculumPlanId' => 'plan-1',
+					'componentLabel' => 'Leestoets',
+					'courseName' => 'Engels',
+					'value' => 6.9,
+					'tenant_id' => 'tenant-a',
+					'lifecycle' => 'published',
+				]
+			)
+		);
+
+		$gradeEntrySaves = array_values(array_filter($this->savedObjects, static fn ($s) => $s['schema'] === 'grade-entry'));
+		self::assertCount(1, $gradeEntrySaves);
+		$saved = $gradeEntrySaves[0]['object'];
+		self::assertSame('Je cijfer voor de leestoets Engels staat erin', $saved['noticeSubject']);
+		self::assertSame('Je hebt een 6,9. Je gemiddelde voor Engels is nu 8,0.', $saved['noticeText']);
+		self::assertTrue($saved['pupilNotice']);
+		self::assertSame(6.9, $saved['value']);
+
+	}//end testAPublishedGradeCarriesThePupilsMessage()
 }//end class

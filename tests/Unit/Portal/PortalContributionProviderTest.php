@@ -202,7 +202,7 @@ class PortalContributionProviderTest extends TestCase {
 		$this->assertSame([], $manifest['notifications']);
 
 		$collections = $manifest['collections'];
-		$this->assertCount(expectedCount: 26, haystack: $collections);
+		$this->assertCount(expectedCount: 27, haystack: $collections);
 		$this->assertSame(
 			[
 				'studentGrades',
@@ -221,6 +221,8 @@ class PortalContributionProviderTest extends TestCase {
 				'studentSchoolCoaches',
 				'studentExcuseRequests',
 				'studentInbox',
+				// Her own new grades as messages, with her mark and average (vaartveld/Berichten).
+				'studentGradeNotices',
 				// bpv-hours-per-day: the weeks her trainer sent back, as messages.
 				'studentReturnedHours',
 				'studentTests',
