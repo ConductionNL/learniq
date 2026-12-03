@@ -28,8 +28,8 @@ namespace OCA\Learniq\Portal;
  * Her subjects, one current final grade each, and the page of one subject:
  * her average, what the next test does in sentences (D-4: a sentence instead
  * of a calculator), her marks with the test and the date, how the average is
- * worked out, her homework for that subject and its support lessons with
- * their sign-up. Plain declarations: no
+ * worked out, her homework for that subject, its support lessons with
+ * their sign-up and a message to the teacher of that subject. Plain declarations: no
  * portaliq imports, no I/O. The final grade carries every figure; the
  * roll-up writes them (SubjectStanding).
  *
@@ -88,6 +88,22 @@ class StudentSubjectPage {
 	];
 
 	/**
+	 * "Een vraag over een cijfer of over de stof? Stuur meneer Demir een
+	 * bericht": the messages page opened with the teacher of this subject
+	 * chosen (portaliq cta `messageTo`; the final grade carries teacherRef).
+	 *
+	 * @var array<string, mixed>
+	 */
+	public const MESSAGE_TEACHER = [
+		'type' => 'cta',
+		'route' => '/mijn/messages',
+		'groupHeading' => 'A question about a grade or the material?',
+		'label' => 'Send {teacherName} a message',
+		'labelWhenEmpty' => 'Send a message',
+		'messageTo' => 'teacherRef',
+	];
+
+	/**
 	 * The fields written as a mark, one decimal in the page's language (6,0).
 	 *
 	 * @var array<int, string>
@@ -125,7 +141,7 @@ class StudentSubjectPage {
 			'listable' => false,
 			'minTrust' => 'low',
 			'filter' => ['current' => true],
-			'fields' => array_merge(['learnerRef', 'courseId', 'courseName', 'value', 'passed'], self::STANDING_FIELDS),
+			'fields' => array_merge(['learnerRef', 'courseId', 'courseName', 'teacherName', 'teacherRef', 'value', 'passed'], self::STANDING_FIELDS),
 			'columns' => [
 				['field' => 'courseName', 'label' => 'Subject'],
 				['field' => 'value', 'label' => 'Average'],
@@ -189,6 +205,8 @@ class StudentSubjectPage {
 				// "Steunles wiskunde": the open support lessons of this subject
 				// for her groups, with their places left and the sign-up.
 				self::SUPPORT_LESSONS,
+				// "Stuur meneer Demir een bericht": to the teacher of this subject.
+				self::MESSAGE_TEACHER,
 			],
 		];
 	}//end page()

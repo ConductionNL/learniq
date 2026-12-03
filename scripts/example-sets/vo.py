@@ -2053,6 +2053,8 @@ class FennaStory:
                 "value": value, "passed": value >= 5.5, "breakdown": breakdown,
                 # What her next test does, as the roll-up writes it (vaartveld/Detail).
                 "courseName": course["name"], "current": True, **dict.fromkeys(STANDING_FIELDS),
+                # Who teaches her the subject, for "Stuur meneer Demir een bericht" (vaartveld/Detail).
+                "teacherName": TEACHER_BY_ID[STORY_TEACHERS[s]][1], "teacherRef": STORY_TEACHERS[s],
                 "lastRecomputedAt": max(e["gradedAt"] for e in stored),
             })
 

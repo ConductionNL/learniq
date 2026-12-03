@@ -363,7 +363,7 @@ class ReadableCopyStampTest extends TestCase {
 
 		self::assertFalse($copies->covers(slug: 'grade-scale'));
 		self::assertSame([], $copies->derive(slug: 'grade-scale', row: ['courseId' => 'course-blank']));
-		self::assertSame(['courseName' => null], $copies->derive(slug: 'final-grade', row: ['courseId' => 'course-blank']));
+		self::assertSame(['courseName' => null, 'teacherName' => null, 'teacherRef' => null], $copies->derive(slug: 'final-grade', row: ['courseId' => 'course-blank']));
 		self::assertSame(['courseName' => null, 'componentLabel' => null], $copies->derive(slug: 'grade-entry', row: ['courseId' => 'course-blank']));
 		// A grade without a course, or with an empty pointer, names none.
 		self::assertSame(['courseName' => null, 'componentLabel' => null], $copies->derive(slug: 'grade-entry', row: []));
