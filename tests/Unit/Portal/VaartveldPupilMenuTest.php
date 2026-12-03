@@ -79,8 +79,8 @@ class VaartveldPupilMenuTest extends TestCase {
 	/**
 	 * Every page in the pupil's menu has its place in a group, in the board's
 	 * order: timetable, homework and tests, grades, absence under School;
-	 * her mentor talks then documents under Regelen. Her BPV hours stay left
-	 * out.
+	 * her mentor talks, her subjects then documents under Regelen. Her BPV
+	 * hours stay left out.
 	 *
 	 * @return void
 	 */
@@ -101,6 +101,8 @@ class VaartveldPupilMenuTest extends TestCase {
 		);
 		self::assertSame('learniq:studentConferenceSignups', $this->groups[2]['items'][0]);
 		self::assertContains('learniq:studentDocuments', $this->groups[2]['items']);
+		$regelen = $this->groups[2]['items'];
+		self::assertLessThan(array_search('learniq:studentDocuments', $regelen, true), array_search('learniq:studentEnrolments', $regelen, true), 'Vakken en profiel before Documenten');
 	}//end testThePupilsMenuPagesAllHaveAPlace()
 
 	/**
@@ -118,4 +120,25 @@ class VaartveldPupilMenuTest extends TestCase {
 		$nl = json_decode((string)file_get_contents(__DIR__ . '/../../../l10n/nl.json'), true, 512, JSON_THROW_ON_ERROR);
 		self::assertSame('Mentorgesprek', $nl['translations']['Mentor talk']);
 	}//end testHerMentorTalksAreInTheMenu()
+
+	/**
+	 * Her subjects and class are a menu page named as the board's "Vakken en
+	 * profiel", listing her class and programme by name.
+	 *
+	 * @return void
+	 */
+	public function testHerSubjectsAreInTheMenu(): void {
+		$contribution = (new PortalContributionProvider())->getContribution(['audience' => 'student']);
+		$subjects     = array_values(array_filter($contribution['pages'], static fn (array $page): bool => $page['id'] === 'studentEnrolments'));
+		self::assertCount(1, $subjects);
+		self::assertSame('Subjects and profile', $subjects[0]['label']);
+		self::assertArrayNotHasKey('menu', $subjects[0]);
+
+		$collection = array_values(array_filter($contribution['collections'], static fn (array $c): bool => $c['id'] === 'studentEnrolments'))[0];
+		self::assertSame(['cohortName', 'courseName'], array_column($collection['columns'], 'field'));
+		self::assertContains('courseName', $collection['fields']);
+
+		$nl = json_decode((string)file_get_contents(__DIR__ . '/../../../l10n/nl.json'), true, 512, JSON_THROW_ON_ERROR);
+		self::assertSame('Vakken en profiel', $nl['translations']['Subjects and profile']);
+	}//end testHerSubjectsAreInTheMenu()
 }//end class

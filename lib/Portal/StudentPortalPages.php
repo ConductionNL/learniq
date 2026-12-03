@@ -63,6 +63,9 @@ class StudentPortalPages {
 		// Her mentor talks, "Mentorgesprek" under Regelen on the vaartveld
 		// board (MyMenu): the talks she or her parents booked.
 		'studentConferenceSignups' => 'Mentor talk',
+		// Her subjects and groups, "Vakken en profiel" under Regelen on the
+		// vaartveld board (MyMenu): her own enrolments, each with its group.
+		'studentEnrolments'        => 'Subjects and profile',
 	];
 
 	/**

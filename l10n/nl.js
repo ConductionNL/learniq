@@ -4653,6 +4653,7 @@ OC.L10N.register(
         "Close to the absence limit": "Dicht bij de verzuimgrens",
         "Three or more insufficient grades": "Drie of meer onvoldoendes",
         "Mentor talk": "Mentorgesprek",
+        "Subjects and profile": "Vakken en profiel",
         "Approved placement hours": "BPV-uren goedgekeurd",
         "{count} hour": "{count} uur",
         "{count} hours": "{count} uur",

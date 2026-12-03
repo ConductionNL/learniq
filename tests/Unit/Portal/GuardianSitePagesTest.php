@@ -429,9 +429,11 @@ class GuardianSitePagesTest extends TestCase {
 			// "BPV en uren" from the esdoornveen board (student-portal-reads-like-the-boards).
 			// Her documents per enrolment (school-documents-on-the-portal T3).
 			// Her mentor talks, "Mentorgesprek" on the vaartveld board (MyMenu).
+			// Her subjects and class, "Vakken en profiel" on the same board.
 			[
 				'studentSessions' => 'Timetable',
 				'studentGrades' => 'Grades',
+				'studentEnrolments' => 'Subjects and profile',
 				'studentHourWeeks' => 'BPV and hours',
 				'studentExcuseRequests' => 'Report an absence',
 				'studentTests' => 'Tests',
@@ -445,7 +447,7 @@ class GuardianSitePagesTest extends TestCase {
 		// The hand-in form sits on the homework page; the absence form on its own page.
 		self::assertSame(['type' => 'action', 'action' => 'createSubmission'], $pages['studentHomework']['blocks'][0]);
 		self::assertSame(['type' => 'action', 'action' => 'createExcuseRequest'], $pages['studentExcuseRequests']['blocks'][0]);
-		self::assertFalse($pages['studentEnrolments']['menu']);
+		self::assertArrayNotHasKey('menu', $pages['studentEnrolments']);
 	}//end testThePupilOverviewAndShortMenu()
 
 	/**
