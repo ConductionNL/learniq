@@ -1829,6 +1829,11 @@ def subject_standing(plan: dict, breakdown: dict, due: str | None) -> dict:
     return out
 
 
+def dutch_mark(value: float) -> str:
+    """A mark as a Dutch pupil reads it, as GradeNotice::mark() writes it: one decimal, a comma."""
+    return f"{value:.1f}".replace(".", ",")
+
+
 def stamp_subject_standing(b: Builder) -> None:
     """After every layer: fill the standing fields of each current final grade from its plan as it
     stands, the next test's date from the earliest assignment of her group that tests it, as
@@ -2048,6 +2053,16 @@ class FennaStory:
             if s in STORY_JUDGED:
                 continue
             value, breakdown = story_weighted([(e["componentId"], e["value"], e["weight"]) for e in stored])
+            if s == "EN":
+                # Her message about the newest grade, as the roll-up writes it at publish
+                # (lib/Service/GradeNotice.php, vaartveld/Berichten). Older grades carry none:
+                # the set starts after she read them.
+                newest = next(e for e in stored if e["componentId"] == "leestoets")
+                newest.update({
+                    "noticeSubject": f"Je cijfer voor de leestoets {course['name']} staat erin",
+                    "noticeText": f"Je hebt een {dutch_mark(newest['value'])}. Je gemiddelde voor {course['name']} is nu {dutch_mark(value)}.",
+                    "pupilNotice": True,
+                })
             finals[s] = self.b.add("final-grade", {
                 "learnerId": self.noor["nc"], "learnerRef": self.profile["uuid"], "courseId": course["uuid"],
                 "programmeId": self.programmes["havo"]["uuid"], "curriculumPlanId": self.plans[s]["uuid"], "gradeScaleId": self.numeric["uuid"],

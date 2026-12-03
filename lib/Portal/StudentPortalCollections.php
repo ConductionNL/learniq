@@ -262,6 +262,41 @@ class StudentPortalCollections {
 	];
 
 	/**
+	 * Her own new grades as messages (board vaartveld/Berichten): "Je cijfer
+	 * voor de leestoets Engels staat erin", with her mark and her new average
+	 * in the text. The server writes both on the grade when it is published
+	 * and rolled up (GradeRollupHandler, GradeNotice) and marks it
+	 * `pupilNotice`; a grade held back by the teacher stays out until its
+	 * `visibleFrom`, as on her grades page.
+	 */
+	private const STUDENT_GRADE_NOTICES = [
+		'id' => 'studentGradeNotices',
+		'kind' => 'inbox',
+		'register' => self::REGISTER,
+		'schema' => 'grade-entry',
+		'scopeField' => 'learnerRef',
+		'scopeClaim' => 'learnerRef',
+		'filter' => ['lifecycle' => 'published', 'pupilNotice' => true],
+		'label' => 'New grades',
+		'listable' => true,
+		'minTrust' => 'low',
+		'fields' => [
+			'learnerRef',
+			'courseName',
+			'noticeSubject',
+			'noticeText',
+			'visibleFrom',
+			'lifecycle',
+		],
+		'visibleFromField' => 'visibleFrom',
+		'messageFields' => [
+			'subject' => 'noticeSubject',
+			'body' => 'noticeText',
+			'receivedAt' => 'visibleFrom',
+		],
+	];
+
+	/**
 	 * Her weeks of hours her workplace trainer sent back, as messages: the
 	 * line names the day ("Vraag over je uren van dinsdag 29 september"),
 	 * the text is the trainer's question (bpv-hours-per-day). A week drops
@@ -433,7 +468,7 @@ class StudentPortalCollections {
 	/**
 	 * Her absence reports, her inbox and her trainer's questions about her hours.
 	 *
-	 * @return array<int, array<string, mixed>> Three collections.
+	 * @return array<int, array<string, mixed>> Four collections.
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md
 	 */
@@ -444,6 +479,7 @@ class StudentPortalCollections {
 			// notifications, scoped by learnerRef. Portaliq renders
 			// `kind: inbox` collections in the shared inbox surface.
 			self::STUDENT_INBOX,
+			self::STUDENT_GRADE_NOTICES,
 			self::STUDENT_RETURNED_HOURS,
 		];
 

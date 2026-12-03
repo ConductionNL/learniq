@@ -862,6 +862,28 @@ When a conference round sets `pupilMayBook`, each open invitation of that round 
 - **THEN** they carry no message line, text, sender, moment or button, and her Berichten lists nothing for it
 - @e2e exclude asserted in ConferenceInvitationsTest
 
+### Requirement: A pupil reads a new grade of hers in her messages
+
+When a grade entry of a pupil is published, the grade roll-up MUST write her own message about it on the entry (`noticeSubject`, `noticeText`, `pupilNotice: true`), and her Berichten MUST list it (collection `studentGradeNotices`, `kind: inbox`, over `grade-entry` with `lifecycle: published` and `pupilNotice: true`), from the entry's `visibleFrom` and never before. The line names the test and the subject ("Je cijfer voor de leestoets Engels staat erin"); the text names her mark and her recomputed average for the subject, each with one decimal and a comma ("Je hebt een 6,9. Je gemiddelde voor Engels is nu 7,1."). A mark on a scale that is not numeric is not named; the text points to her grades instead. The grade and the average are hers to read: a guardian's grade notice (`grade-notification`) still carries neither.
+
+#### Scenario: Fenna reads her English reading test
+- **GIVEN** her English reading test is published with a 6,9 and her English average is then 7,1
+- **WHEN** Fenna opens Berichten
+- **THEN** she reads "Je cijfer voor de leestoets Engels staat erin" with "Je hebt een 6,9. Je gemiddelde voor Engels is nu 7,1."
+- @e2e exclude checked live on the vo set (NC 34, PostgreSQL 16) and asserted in GradeRollupHandlerTest and GradeNoticeTest
+
+#### Scenario: A held-back grade waits for its moment
+- **GIVEN** a published grade whose `visibleFrom` lies in the future
+- **WHEN** she opens Berichten before that moment
+- **THEN** the message is not listed
+- @e2e exclude the inbox reads `visibleFromField` as studentInbox does; asserted by the manifest golden
+
+#### Scenario: A judgement in words names no number
+- **GIVEN** a published grade on a band scale (onvoldoende, voldoende, goed)
+- **WHEN** the roll-up writes her message
+- **THEN** the text is "Je leest je beoordeling bij Cijfers." and names no mark or average
+- @e2e exclude asserted in GradeNoticeTest
+
 ### Requirement: An employer sends a colleague in place of a participant, before the deadline
 
 The employer audience MUST offer `substituteParticipant` as "Collega in zijn plaats" or "Collega in haar plaats" on a participant row of her own organisation's booking, replacing that participant by another person of her organisation while keeping the booking's place, until the course day's substitution deadline. The replaced participant's enrolment MUST be withdrawn with the reason in words and the new participant's enrolment created; after the deadline the action MUST be refused in words.

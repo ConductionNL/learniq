@@ -49,6 +49,7 @@ use DateTimeImmutable;
 use OCA\Learniq\Kernel\Contracts\GradeFormulaEvaluatorInterface;
 use OCA\Learniq\Kernel\Contracts\GradeVisibilityResolverInterface;
 use OCA\Learniq\Kernel\Contracts\ListenerSchemaResolverInterface;
+use OCA\Learniq\Service\GradeNotice;
 use OCA\Learniq\Service\SubjectStandingReader;
 use OCA\Learniq\Support\FindOrNull;
 use OCA\OpenRegister\Event\ObjectTransitionedEvent;
@@ -79,6 +80,7 @@ class GradeRollupHandler implements IEventListener {
 	private const LEARNER_PROFILE_SCHEMA = 'learner-profile';
 	private const CURRICULUM_PLAN_SCHEMA = 'curriculum-plan';
 	private const PROGRAMME_SCHEMA = 'programme';
+	private const GRADE_SCALE_SCHEMA = 'grade-scale';
 
 	/**
 	 * Constructor.
@@ -178,12 +180,16 @@ class GradeRollupHandler implements IEventListener {
 		// FinalGrade recompute is unaffected by / does not wait on visibleFrom —
 		// it recomputes at publish, not at visibleFrom (spec: "Roll-up is a
 		// declared calculation, not a TimedJob").
-		$this->recomputeFinalGrade(
+		$average = $this->recomputeFinalGrade(
 			learnerId: $learnerId,
 			curriculumPlanId: $curriculumPlanId,
 			tenantId: $tenantId,
 			entry: $entry
 		);
+
+		// Her own message about the grade (vaartveld/Berichten), saved with
+		// the resolved visibleFrom so it shows when the grade does.
+		$entry = array_merge($entry, $this->pupilNotice(entry: $entry, average: $average));
 
 		$visibleFrom = $this->resolveAndPersistVisibleFrom(curriculumPlanId: $curriculumPlanId, entry: $entry);
 
@@ -275,7 +281,7 @@ class GradeRollupHandler implements IEventListener {
 	 * @param string $tenantId Tenant ID.
 	 * @param array $entry The published GradeEntry.
 	 *
-	 * @return void
+	 * @return mixed The recomputed final grade's value (her new average), or null.
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-annotate-scholiq/tasks.md#task-21
 	 * @spec openspec/specs/grading/spec.md#requirement-the-final-grade-roll-up-writes-only-declared-properties
@@ -285,7 +291,7 @@ class GradeRollupHandler implements IEventListener {
 		string $curriculumPlanId,
 		string $tenantId,
 		array $entry,
-	): void {
+	): mixed {
 		$result = $this->evaluator->evaluate(
 			curriculumPlanId: $curriculumPlanId,
 			learnerId: $learnerId
@@ -327,7 +333,60 @@ class GradeRollupHandler implements IEventListener {
 
 		$standing->retireOthersQuietly(learnerId: $learnerId, courseId: ($data['courseId'] ?? null), curriculumPlanId: $curriculumPlanId);
 
+		return $data['value'] ?? null;
+
 	}//end recomputeFinalGrade()
+
+	/**
+	 * The pupil's own notice of a published grade: the line, the text with
+	 * her mark and her new average, and the flag her inbox lists it by
+	 * (board vaartveld/Berichten). Bookkeeping fields, so a locked period
+	 * does not refuse them (PublishedGradeFreezeListener).
+	 *
+	 * @param array<string, mixed> $entry   The published GradeEntry.
+	 * @param mixed                $average Her recomputed final grade for the subject, or null.
+	 *
+	 * @return array{noticeSubject: string, noticeText: string, pupilNotice: true}
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-pupil-reads-a-new-grade-of-hers-in-her-messages
+	 */
+	private function pupilNotice(array $entry, mixed $average): array {
+		$courseName = (string) ($entry['courseName'] ?? '');
+		$label = (string) ($entry['componentLabel'] ?? '');
+
+		return [
+			'noticeSubject' => GradeNotice::subject(componentLabel: $label, courseName: $courseName),
+			'noticeText' => GradeNotice::text(
+				value: ($entry['value'] ?? null),
+				average: $average,
+				courseName: $courseName,
+				scaleKind: $this->scaleKind(scaleId: ($entry['gradeScaleId'] ?? null))
+			),
+			'pupilNotice' => true,
+		];
+	}//end pupilNotice()
+
+	/**
+	 * The kind of a grade scale ("numeric", "band", ...), or '' when it cannot be read.
+	 *
+	 * @param mixed $scaleId The GradeScale uuid.
+	 *
+	 * @return string
+	 */
+	private function scaleKind(mixed $scaleId): string {
+		if (is_string($scaleId) === false || $scaleId === '') {
+			return '';
+		}
+
+		// A system read: the publishing teacher may not read the scale.
+		$find = fn () => $this->objectService
+			->find(
+				id: $scaleId,
+				options: new ObjectFindOptions(register: self::LEARNIQ_REGISTER, schema: self::GRADE_SCALE_SCHEMA),
+				_rbac: false
+			);
+		return (string) ($this->findRowOrNull(find: $find)['kind'] ?? '');
+	}//end scaleKind()
 
 	/**
 	 * The stored FinalGrade for a learner and plan as an array, or null when there is none.
