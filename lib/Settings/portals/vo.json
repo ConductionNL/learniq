@@ -79,6 +79,45 @@
         "tasks",
         "access",
         "learniq:studentHourWeeks"
+      ],
+      "groups": [
+        {
+          "title": "Mijn Zuiddrecht",
+          "items": [
+            "learniq:studentOverview",
+            "learniq:parentOverview",
+            "messages",
+            "inbox"
+          ]
+        },
+        {
+          "title": "School",
+          "items": [
+            "learniq:studentSessions",
+            "learniq:studentHomework",
+            "learniq:studentTests",
+            "learniq:studentGrades",
+            "learniq:studentExcuseRequests",
+            "learniq:parentChildren",
+            "learniq:parentAbsence"
+          ]
+        },
+        {
+          "title": "Regelen",
+          "items": [
+            "learniq:parentConferences",
+            "learniq:studentDocuments",
+            "learniq:parentDocuments",
+            "learniq:parentCalendar"
+          ]
+        },
+        {
+          "title": "Account",
+          "items": [
+            "details",
+            "account"
+          ]
+        }
       ]
     }
   },
