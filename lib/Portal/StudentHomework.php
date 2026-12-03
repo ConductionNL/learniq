@@ -49,6 +49,7 @@ final class StudentHomework {
 		'dueField' => 'dueAt',
 		'titleFields' => ['title'],
 		'limit' => 1,
+		'buttonLabel' => 'Hand in',
 		'lookups' => [self::HAND_IN_LOOKUP],
 		'excludeWhen' => ['lookup' => 'handIn', 'in' => ['submitted', 'late', 'returned']],
 	];

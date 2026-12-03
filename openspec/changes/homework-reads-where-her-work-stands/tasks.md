@@ -8,5 +8,5 @@
   - PHPUnit `PortalLabelTranslatorTest`.
 - [x] **T4**: vo example set: Fenna's two hand-ins and economie due Friday 2 October (`scripts/example-sets/vo.py`).
   - PHPUnit `SecondarySchoolExampleSetTest`.
-- [ ] **T5**: live: Fenna's overview on Mijn Zuiddrecht beside vaartveld/MyOverview; `tests/e2e/portal-design/vaartveld.spec.ts`.
-- [ ] **T6**: `openspec validate homework-reads-where-her-work-stands --strict`
+- [x] **T5**: live: Fenna's overview on Mijn Zuiddrecht beside vaartveld/MyOverview; `tests/e2e/portal-design/vaartveld.spec.ts`.
+- [x] **T6**: `openspec validate homework-reads-where-her-work-stands --strict`
