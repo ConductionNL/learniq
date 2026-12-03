@@ -1627,6 +1627,7 @@ class SchoolYear:
         add_leave_requests(self.b, LEAVE_REQUESTS)
         add_public_test_week(self.b, self.courses)
         add_next_steunles(self.b)
+        add_hand_in_states(self.b)
 
     def assemble(self) -> dict:
         """The profile file's content, without the private working fields."""
@@ -1765,7 +1766,8 @@ STORY_HOMEWORK = [
      "Lever je leesverslag in bij meneer Jansen. Neem ook je leesboek mee."),
     ("WA", "Paragraaf 3.2, opgave 14 tot en met 22", stamp(TODAY, 9, 20), 2, None, "Maak de opgaven en neem ze mee naar de les."),
     ("EN", "SO woordjes unit 2", stamp(TODAY, 11, 20), 4, "so-woordjes-u2", "Leer de woorden van unit 2. Het SO telt 1 keer mee."),
-    ("EC", "Hoofdstuk 2, opgave 8 tot en met 15", stamp(dt.date(2026, 10, 6), 8, 30), 1, None, "Maak de opgaven en neem ze mee naar de les."),
+    # Due last Friday, as board vaartveld/MyOverview draws it ("Vrijdag 2 okt", handed in late).
+    ("EC", "Hoofdstuk 2, opgave 8 tot en met 15", stamp(dt.date(2026, 10, 2), 8, 30), None, None, "Maak de opgaven en neem ze mee naar de les."),
     ("GS", "Toets tijdvak 3 en 4", stamp(dt.date(2026, 10, 8), 8, 30), None, "toets-t34", "Leer tijdvak 3 en 4. De toets telt 3 keer mee."),
     ("WA", "Paragraaf 3.3, opgave 23 tot en met 31", stamp(dt.date(2026, 10, 8), 8, 30), None, None, "Maak de opgaven en neem ze mee naar de les."),
     ("WA", "Toets hoofdstuk 3 en 4", stamp(dt.date(2026, 11, 10), 8, 30), None, "toets-h34", "In de toetsweek. De toets telt 3 keer mee."),
@@ -2120,6 +2122,30 @@ class FennaStory:
             day = TODAY + dt.timedelta(days=offset)
             for hour, s, code in hours:
                 self.lesson(day, hour, s, code, "scheduled")
+
+
+# Where Fenna's own work stands on her homework, as board vaartveld/MyOverview draws it:
+# (title, submittedAt, lifecycle). Leesverslag inleveren stays open.
+FENNA_HAND_INS = [
+    ("Paragraaf 3.2, opgave 14 tot en met 22", stamp(dt.date(2026, 10, 4), 19, 40), "submitted"),
+    ("Hoofdstuk 2, opgave 8 tot en met 15", stamp(dt.date(2026, 10, 3), 16, 5), "late"),
+]
+
+
+def add_hand_in_states(b: Builder) -> None:
+    """Fenna's hand-ins of week 41: one on time, one late (homework-reads-where-her-work-stands).
+
+    Added last, so no earlier submission moves its uuid.
+    """
+    fenna = next(p for p in b.buckets["learner-profile"]
+                 if p.get("givenName") == "Fenna" and p.get("familyName") == "de Jong")
+    for title, submitted_at, lifecycle in FENNA_HAND_INS:
+        assignment = next(a for a in b.buckets["assignment"] if a["title"] == title)
+        b.add("submission", {
+            "assignmentId": assignment["uuid"], "learnerIds": [fenna["ncUserId"]], "learnerRefs": [fenna["uuid"]],
+            "learnerRef": fenna["uuid"], "attachmentRefs": [], "submittedAt": submitted_at,
+            "isLate": lifecycle == "late", "markerIds": [], "lifecycle": lifecycle,
+        })
 
 
 def add_next_steunles(b: Builder) -> None:

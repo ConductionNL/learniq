@@ -330,31 +330,6 @@ class StudentPortalPages {
 	];
 
 	/**
-	 * Work to hand in on the overview. Her own submission is looked up per
-	 * assignment; work handed in, handed in late or marked leaves the list,
-	 * a draft or no submission keeps it (portaliq REQ-SMO-025).
-	 *
-	 * @spec openspec/specs/portal-contribution/spec.md
-	 */
-	private const STUDENT_HOMEWORK_TASKS_BLOCK = [
-		'type' => 'tasks',
-		'label' => 'Homework and tests',
-		'display' => 'highlight',
-		'collection' => 'studentHomework',
-		'dueField' => 'dueAt',
-		'titleFields' => ['title'],
-		'lookups' => [
-			[
-				'as' => 'submission',
-				'collection' => 'studentSubmissions',
-				'matchField' => 'assignmentId',
-				'valueField' => 'lifecycle',
-			],
-		],
-		'excludeWhen' => ['lookup' => 'submission', 'in' => ['submitted', 'late', 'returned']],
-	];
-
-	/**
 	 * "Laatste cijfers" as the board draws it (vaartveld/MyOverview): one row
 	 * per grade with the subject as its title, the test under it and the
 	 * grade on the right, the way the guardian's overview shows them
@@ -475,7 +450,7 @@ class StudentPortalPages {
 			'label' => 'To hand in',
 			'listable' => true,
 			'minTrust' => 'low',
-			'fields' => ['title', 'instructions', 'dueAt', 'cohortId', 'allowLateSubmission', 'lifecycle'],
+			'fields' => ['title', 'instructions', 'dueAt', 'cohortId', 'courseName', 'allowLateSubmission', 'lifecycle'],
 			'columns' => self::STUDENT_HOMEWORK_COLUMNS,
 		];
 	}//end homeworkCollection()
@@ -780,10 +755,14 @@ class StudentPortalPages {
 			'home' => true,
 			'blocks' => [
 				['type' => 'greeting'],
+				// The first work to hand in under the greeting, as the board's card.
+				StudentHomework::FIRST_TO_HAND_IN,
 				$this->timetableBlock(label: 'Your timetable today', range: 'day'),
 				['type' => 'cta', 'page' => 'studentSessions', 'label' => 'Whole week'],
 				StudentHoursToday::BLOCK,
-				self::STUDENT_HOMEWORK_TASKS_BLOCK,
+				StudentHomework::ROWS,
+				// "Alles van deze week" under the homework, as on the board.
+				['type' => 'cta', 'page' => 'studentHomework', 'label' => 'All of this week'],
 				// Her talk invitation links to the booking page (pupil-books-support-lessons-and-mentor-talks, D-5).
 				(new StudentSelfBooking())->invitationTasksBlock(),
 				self::STUDENT_LATEST_GRADES_BLOCK,

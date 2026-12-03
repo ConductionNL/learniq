@@ -124,13 +124,15 @@ class PortalLabelTranslator {
 	/**
 	 * The keys whose children are read in a context named after the key.
 	 */
-	private const NESTED_CONTEXTS = ['sources', 'values', 'phrases', 'confirmation', 'steps'];
+	private const NESTED_CONTEXTS = ['sources', 'values', 'phrases', 'confirmation', 'steps', 'lookups'];
 
 	/**
 	 * Maps from a field to the words a reader sees, whose every value is
-	 * visible: a template block's words for an empty field (portaliq REQ-SMO-027).
+	 * visible: a template block's words for an empty field (portaliq REQ-SMO-027)
+	 * and a rows block's words for each status value (portaliq
+	 * a-row-may-carry-a-line-above-its-title).
 	 */
-	private const WORDS_BY_FIELD_KEYS = ['whenEmpty'];
+	private const WORDS_BY_FIELD_KEYS = ['whenEmpty', 'statusLabels'];
 
 	/**
 	 * The two forms of a counted word.
@@ -158,7 +160,7 @@ class PortalLabelTranslator {
 	 *
 	 * @var array<string, string>
 	 */
-	private const CONTEXT_BY_PARENT = ['phrases' => 'values', 'sources' => 'source', 'steps' => 'step'];
+	private const CONTEXT_BY_PARENT = ['phrases' => 'values', 'sources' => 'source', 'steps' => 'step', 'lookups' => 'lookup'];
 
 	/**
 	 * Constructor.
@@ -186,11 +188,33 @@ class PortalLabelTranslator {
 		}
 
 		foreach ($manifest as $key => $value) {
+			if (self::isStoredFallback(key: $key, context: $context, manifest: $manifest) === true) {
+				continue;
+			}
+
 			$manifest[$key] = $this->translateEntry(entry: new ManifestEntry(key: $key, value: $value), context: $context);
 		}
 
 		return $manifest;
 		}//end translate()
+
+	/**
+	 * Whether a key is a lookup's `fallback` that stands in for a stored
+	 * value: a lookup without `values` writes the value it finds as it is,
+	 * and its fallback in that value's place, so a rows block's
+	 * `statusLabels` and `statusTones` can key on it (portaliq
+	 * a-row-may-carry-a-line-above-its-title). With `values` the fallback is
+	 * words a reader sees, as before.
+	 *
+	 * @param int|string              $key      The key.
+	 * @param string                  $context  Where the key sits.
+	 * @param array<array-key, mixed> $manifest The array the key sits in.
+	 *
+	 * @return bool
+	 */
+	private static function isStoredFallback(int|string $key, string $context, array $manifest): bool {
+		return $key === 'fallback' && $context === 'lookup' && array_key_exists('values', $manifest) === false;
+	}//end isStoredFallback()
 
 	/**
 	 * One manifest value in the reader's language: a nested array walked in
