@@ -79,7 +79,8 @@ class VaartveldPupilMenuTest extends TestCase {
 	/**
 	 * Every page in the pupil's menu has its place in a group, in the board's
 	 * order: timetable, homework and tests, grades, absence under School;
-	 * documents under Regelen. Her BPV hours stay left out.
+	 * her mentor talks then documents under Regelen. Her BPV hours stay left
+	 * out.
 	 *
 	 * @return void
 	 */
@@ -98,6 +99,23 @@ class VaartveldPupilMenuTest extends TestCase {
 			['learniq:studentSessions', 'learniq:studentHomework', 'learniq:studentTests', 'learniq:studentGrades', 'learniq:studentExcuseRequests'],
 			array_slice($this->groups[1]['items'], 0, 5)
 		);
+		self::assertSame('learniq:studentConferenceSignups', $this->groups[2]['items'][0]);
 		self::assertContains('learniq:studentDocuments', $this->groups[2]['items']);
 	}//end testThePupilsMenuPagesAllHaveAPlace()
+
+	/**
+	 * Her mentor talks are a menu page named as the board's "Mentorgesprek".
+	 *
+	 * @return void
+	 */
+	public function testHerMentorTalksAreInTheMenu(): void {
+		$pages = (new PortalContributionProvider())->getContribution(['audience' => 'student'])['pages'];
+		$talks = array_values(array_filter($pages, static fn (array $page): bool => $page['id'] === 'studentConferenceSignups'));
+		self::assertCount(1, $talks);
+		self::assertSame('Mentor talk', $talks[0]['label']);
+		self::assertArrayNotHasKey('menu', $talks[0]);
+
+		$nl = json_decode((string)file_get_contents(__DIR__ . '/../../../l10n/nl.json'), true, 512, JSON_THROW_ON_ERROR);
+		self::assertSame('Mentorgesprek', $nl['translations']['Mentor talk']);
+	}//end testHerMentorTalksAreInTheMenu()
 }//end class
