@@ -202,7 +202,7 @@ class PortalContributionProviderTest extends TestCase {
 		$this->assertSame([], $manifest['notifications']);
 
 		$collections = $manifest['collections'];
-		$this->assertCount(expectedCount: 23, haystack: $collections);
+		$this->assertCount(expectedCount: 24, haystack: $collections);
 		$this->assertSame(
 			[
 				'studentGrades',
@@ -231,6 +231,8 @@ class PortalContributionProviderTest extends TestCase {
 				'studentSessions',
 				// Her own school, for the events that reach her (example-set-declares-its-events).
 				'studentOwnSchool',
+				// Her current final grade per subject, for one subject's page (vaartveld/Detail).
+				'studentSubjects',
 				// Pupil-books-support-lessons-and-mentor-talks: the support lessons of her groups and her sign-ups.
 				'studentElectiveOffers',
 				'studentElectiveSignUps',
@@ -732,7 +734,7 @@ class PortalContributionProviderTest extends TestCase {
 
 		// Parent grade/attendance/excuse projections mirror the student ones.
 		// site-guardian-portal-design: a grade names its subject, its test and its weight.
-		$gradeFields = ['learnerRef', 'courseId', 'courseName', 'methodName', 'methodBlock', 'weight', 'curriculumPlanId', 'componentId', 'value', 'gradeScaleId', 'period', 'gradedAt'];
+		$gradeFields = ['learnerRef', 'courseId', 'courseName', 'componentLabel', 'methodName', 'methodBlock', 'weight', 'curriculumPlanId', 'componentId', 'value', 'gradeScaleId', 'period', 'gradedAt'];
 		$this->assertSame($gradeFields, $byId['parentGrades']['fields']);
 		$student = [];
 		foreach ((new PortalContributionProvider())->getContribution(['audience' => 'student'])['collections'] as $collection) {

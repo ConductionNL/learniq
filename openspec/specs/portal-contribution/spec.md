@@ -986,6 +986,18 @@ The student audience MUST declare pages. The first MUST be `studentOverview`, "O
 - AND below it today's lessons and her three newest grades
 - @e2e exclude planned: written with the build in tests/e2e/vo-pupil-flows.spec.ts (specs-only change)
 
+### Requirement: A pupil opens one subject and reads what her next test does
+
+The pupil's grades page MUST offer "Cijfers per vak", which opens her subject page (`studentSubject`, out of the menu): her subjects, one current final grade each (collection `studentSubjects` over `final-grade`, scoped on her `learnerRef`, only `current` rows), and for the open subject, under its name as the heading: her average and, when she is below the pass mark, the mark the next test needs ("Je gemiddelde is 5,2. Met een 6,0 voor de volgende toets sta je weer voldoende."); the next test, how often it counts and its date, and the average three marks would give ("Haal je een 5,0, dan sta je een 5,1."); her marks of that subject, each with the test's name and date; how the average is worked out ("... zijn samen 26,0. Gedeeld door 5 is dat 5,2."); and her homework and tests of that subject. Every figure comes from the final grade (grading: "A final grade says what the next test does"); marks are written with one decimal in the page's language. Design of record: board vaartveld/Detail.
+
+#### Scenario: Fenna opens Wiskunde A
+
+- **GIVEN** the vo set loaded and Fenna signed in to Mijn Zuiddrecht
+- **WHEN** she opens Cijfers, then Cijfers per vak, then Wiskunde A
+- **THEN** the page reads "Je gemiddelde is 5,2." and "Met een 6,0 voor de volgende toets sta je weer voldoende."
+- **AND** "Haal je een 5,0, dan sta je een 5,1.", "Haal je een 6,0, dan sta je een 5,5." and "Haal je een 7,0, dan sta je een 5,9."
+- **AND** her marks list SO hoofdstuk 1 (6,1), Toets hoofdstuk 1 en 2 (4,7) and SO hoofdstuk 3 (5,8)
+
 ### Requirement: The pupil menu is short
 
 The student pages MUST appear in the menu as the board groups them: Overzicht under Mijn Zuiddrecht; Rooster, Huiswerk en toetsen, Cijfers and Afwezigheid under School; Mentorgesprek, Vakken en profiel and Documenten under Regelen; Mijn gegevens under Account. Berichten is portaliq's own inbox entry. The default page of each student collection MUST keep its route and MUST declare `menu: false`.

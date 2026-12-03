@@ -54,7 +54,10 @@ class ReadableCopies implements ReadableCopiesInterface {
 	 * @var array<string, array<string, null>>
 	 */
 	private const EMPTY = [
-		'grade-entry'     => ['courseName' => null],
+		// The test's own name beside the mark ("SO hoofdstuk 1"), from the curriculum plan (vaartveld/Detail).
+		'grade-entry'     => ['courseName' => null, 'componentLabel' => null],
+		// The subject a final grade is for, on the pupil's subject page (vaartveld/Detail).
+		'final-grade'     => ['courseName' => null],
 		// The subject above a homework row on the pupil's overview (vaartveld/MyOverview).
 		'assignment'      => ['courseName' => null],
 		// The employer's portal reads a participant's name, course and company on the row (employer-portal-audience).
@@ -81,11 +84,11 @@ class ReadableCopies implements ReadableCopiesInterface {
 	];
 
 	/**
-	 * The schemas whose only copy is their course's name: a grade and a homework assignment.
+	 * The schemas whose only copy is their course's name: a homework assignment and a final grade.
 	 *
 	 * @var array<int, string>
 	 */
-	private const COURSE_NAMED = ['grade-entry', 'assignment'];
+	private const COURSE_NAMED = ['assignment', 'final-grade'];
 
 	/**
 	 * Turns one OpenRegister result into a plain array.
@@ -155,6 +158,16 @@ class ReadableCopies implements ReadableCopiesInterface {
 	 * @spec openspec/specs/bpv/spec.md#requirement-the-trainer-reads-whose-week-it-is
 	 */
 	public function derive(string $slug, array $row): array {
+		if ($slug === 'grade-entry') {
+			return [
+				'courseName' => $this->nameOf(schema: 'course', id: $row['courseId'] ?? null, field: 'name'),
+				'componentLabel' => (new SubjectStandingReader(objectService: $this->objectService))->componentLabel(
+					planId: ($row['curriculumPlanId'] ?? null),
+					componentId: ($row['componentId'] ?? null)
+				),
+			];
+		}
+
 		if (in_array($slug, self::COURSE_NAMED, true) === true) {
 			return ['courseName' => $this->nameOf(schema: 'course', id: $row['courseId'] ?? null, field: 'name')];
 		}

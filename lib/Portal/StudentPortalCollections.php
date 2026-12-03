@@ -61,6 +61,8 @@ class StudentPortalCollections {
 			// Readable copies and the weight (site-guardian-portal-design):
 			// the subject and test a grade is for, and how often it counts.
 			'courseName',
+			// The test's name beside the mark on her subject page (vaartveld/Detail).
+			'componentLabel',
 			'methodName',
 			'methodBlock',
 			'weight',
