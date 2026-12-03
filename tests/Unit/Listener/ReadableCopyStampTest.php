@@ -108,7 +108,7 @@ class ReadableCopyStampTest extends TestCase {
 		$event = new ObjectCreatingEvent(OrEntityFactory::make(['courseId' => 'course-rekenen', 'value' => '8,0'], 'grade-entry'));
 		$this->makeStamp(slug: 'grade-entry')->handle($event);
 
-		self::assertSame(['courseName' => 'Rekenen'], $event->getModifiedData());
+		self::assertSame(['courseName' => 'Rekenen', 'componentLabel' => null], $event->getModifiedData());
 		self::assertFalse($event->isPropagationStopped());
 	}//end testAGradeGetsItsCourseName()
 
@@ -307,8 +307,8 @@ class ReadableCopyStampTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnotherSchemaIsLeftAlone(): void {
-		$event = new ObjectCreatingEvent(OrEntityFactory::make(['courseId' => 'course-rekenen'], 'final-grade'));
-		$this->makeStamp(slug: 'final-grade')->handle($event);
+		$event = new ObjectCreatingEvent(OrEntityFactory::make(['courseId' => 'course-rekenen'], 'grade-scale'));
+		$this->makeStamp(slug: 'grade-scale')->handle($event);
 
 		self::assertSame([], $event->getModifiedData());
 	}//end testAnotherSchemaIsLeftAlone()
@@ -361,11 +361,12 @@ class ReadableCopyStampTest extends TestCase {
 		);
 		$copies = new ReadableCopies(objectService: $objectService, users: $this->users());
 
-		self::assertFalse($copies->covers(slug: 'final-grade'));
-		self::assertSame([], $copies->derive(slug: 'final-grade', row: ['courseId' => 'course-blank']));
-		self::assertSame(['courseName' => null], $copies->derive(slug: 'grade-entry', row: ['courseId' => 'course-blank']));
+		self::assertFalse($copies->covers(slug: 'grade-scale'));
+		self::assertSame([], $copies->derive(slug: 'grade-scale', row: ['courseId' => 'course-blank']));
+		self::assertSame(['courseName' => null], $copies->derive(slug: 'final-grade', row: ['courseId' => 'course-blank']));
+		self::assertSame(['courseName' => null, 'componentLabel' => null], $copies->derive(slug: 'grade-entry', row: ['courseId' => 'course-blank']));
 		// A grade without a course, or with an empty pointer, names none.
-		self::assertSame(['courseName' => null], $copies->derive(slug: 'grade-entry', row: []));
+		self::assertSame(['courseName' => null, 'componentLabel' => null], $copies->derive(slug: 'grade-entry', row: []));
 		self::assertSame(['cohortName' => null, 'learnerName' => null, 'courseName' => null, 'organisationRef' => null], $copies->derive(slug: 'enrolment', row: ['cohortId' => '']));
 		self::assertSame(
 			['portfolioTitle' => null, 'learnerName' => null, 'wholePortfolioId' => 'portfolio-gone'],

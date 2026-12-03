@@ -49,6 +49,7 @@ use DateTimeImmutable;
 use OCA\Learniq\Kernel\Contracts\GradeFormulaEvaluatorInterface;
 use OCA\Learniq\Kernel\Contracts\GradeVisibilityResolverInterface;
 use OCA\Learniq\Kernel\Contracts\ListenerSchemaResolverInterface;
+use OCA\Learniq\Service\SubjectStandingReader;
 use OCA\Learniq\Support\FindOrNull;
 use OCA\OpenRegister\Event\ObjectTransitionedEvent;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
@@ -314,10 +315,17 @@ class GradeRollupHandler implements IEventListener {
 			]
 		);
 
+		// What her next test does, in fields a sentence can read (vaartveld/Detail),
+		// and which of her final grades for this course is the current one.
+		$standing = new SubjectStandingReader(objectService: $this->objectService, logger: $this->logger);
+		$data = $standing->stamp(finalGrade: $data, entry: $entry);
+
 		$this->objectService->saveObject(
 			object: $data,
 			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: self::LEARNIQ_REGISTER, schema: self::FINAL_GRADE_SCHEMA))
 		);
+
+		$standing->retireOthersQuietly(learnerId: $learnerId, courseId: ($data['courseId'] ?? null), curriculumPlanId: $curriculumPlanId);
 
 	}//end recomputeFinalGrade()
 

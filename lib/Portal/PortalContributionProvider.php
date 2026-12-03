@@ -204,6 +204,8 @@ class PortalContributionProvider {
 		// Readable copies and the weight (site-guardian-portal-design):
 		// the subject and test a grade is for, and how often it counts.
 		'courseName',
+		// The test's name from the plan (vaartveld/Detail).
+		'componentLabel',
 		'methodName',
 		'methodBlock',
 		'weight',
@@ -560,7 +562,7 @@ class PortalContributionProvider {
 			$own->studentResultCollections(),
 			$own->studentActivityCollections(site: $site),
 			[$own->studentTestsCollection(), $site->homeworkCollection(), $site->attendanceSummaryCollection(), $site->sessionsCollection()],
-			[$own->studentOwnSchoolCollection()],
+			[$own->studentOwnSchoolCollection(), (new StudentSubjectPage())->collection()],
 			$booking->electiveCollections(),
 			$booking->conferenceCollections()
 		);

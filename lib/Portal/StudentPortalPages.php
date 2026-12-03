@@ -694,6 +694,11 @@ class StudentPortalPages {
 			$pages[] = (new StudentSelfAssessment())->page();
 		}
 
+		// One subject's grades and what her next test does (vaartveld/Detail).
+		if (in_array(StudentSubjectPage::COLLECTION, array_column($collections, 'id'), true) === true) {
+			$pages[] = (new StudentSubjectPage())->page();
+		}
+
 		// Her documents, a group per enrolment (school-documents-on-the-portal T3).
 		if (in_array('studentEnrolments', array_column($collections, 'id'), true) === true) {
 			$pages[] = $this->documentsPage();
@@ -884,6 +889,10 @@ class StudentPortalPages {
 		}
 
 		$blocks[] = ['type' => 'collection', 'collection' => $id];
+		if ($id === 'studentGrades') {
+			// Each subject opens on its own page (vaartveld/Detail).
+			$blocks[] = ['type' => 'cta', 'page' => StudentSubjectPage::PAGE, 'label' => 'Grades per subject'];
+		}
 
 		return $blocks;
 	}//end listBlocks()
