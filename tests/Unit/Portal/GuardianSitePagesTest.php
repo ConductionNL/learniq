@@ -331,7 +331,7 @@ class GuardianSitePagesTest extends TestCase {
 		// The board's order (school-design vaartveld MyOverview): greeting, today's timetable with
 		// the whole week, homework and tests, a talk to book, grades, absence.
 		self::assertSame(
-			expected: ['greeting', 'calendar', 'cta', 'tasks', 'tasks', 'tasks', 'collection', 'kpi', 'cta', 'cta', 'inbox'],
+			expected: ['greeting', 'calendar', 'cta', 'tasks', 'tasks', 'tasks', 'collection', 'cta', 'kpi'],
 			actual: array_column($overview['blocks'], 'type')
 		);
 		self::assertSame(['timetable', 'day'], [$overview['blocks'][1]['display'], $overview['blocks'][1]['range']]);
@@ -368,10 +368,23 @@ class GuardianSitePagesTest extends TestCase {
 			actual: [$overview['blocks'][5]['collection'], $overview['blocks'][5]['buttonLabel']]
 		);
 		self::assertSame(expected: ['studentGrades', 3], actual: [$overview['blocks'][6]['collection'], $overview['blocks'][6]['limit']]);
-		self::assertSame(expected: 'studentAttendanceSummary', actual: $overview['blocks'][7]['collection']);
+		// "Laatste cijfers" as rows: the subject, the test under it, the grade on the right (board vaartveld/MyOverview).
+		self::assertSame(
+			expected: ['rows', ['courseName'], 'methodName', 'value'],
+			actual: [
+				$overview['blocks'][6]['display'],
+				$overview['blocks'][6]['titleFields'],
+				$overview['blocks'][6]['subtitleField'],
+				$overview['blocks'][6]['statusField'],
+			]
+		);
+		// The mentor talk reads under the homework, without a heading or an empty state of its own.
+		self::assertArrayNotHasKey(key: 'label', array: $overview['blocks'][5]);
+		self::assertSame(expected: ['studentGrades', 'All grades'], actual: [$overview['blocks'][7]['page'], $overview['blocks'][7]['label']]);
+		self::assertSame(expected: 'studentAttendanceSummary', actual: $overview['blocks'][8]['collection']);
 		self::assertSame(
 			expected: ['absentDays', 'lateCount', 'absentUnauthorisedDays'],
-			actual: array_column($overview['blocks'][7]['cards'], 'field')
+			actual: array_column($overview['blocks'][8]['cards'], 'field')
 		);
 
 		$inMenu = [];

@@ -354,10 +354,22 @@ class StudentPortalPages {
 		'excludeWhen' => ['lookup' => 'submission', 'in' => ['submitted', 'late', 'returned']],
 	];
 
+	/**
+	 * "Laatste cijfers" as the board draws it (vaartveld/MyOverview): one row
+	 * per grade with the subject as its title, the test under it and the
+	 * grade on the right, the way the guardian's overview shows them
+	 * (pupil-overview-holds-only-what-the-board-shows).
+	 *
+	 * @spec openspec/changes/pupil-overview-holds-only-what-the-board-shows/specs/portal-contribution/spec.md#requirement-the-pupil-overview-holds-only-what-the-board-shows
+	 */
 	private const STUDENT_LATEST_GRADES_BLOCK = [
 		'type' => 'collection',
 		'label' => 'Latest grades',
 		'collection' => 'studentGrades',
+		'display' => 'rows',
+		'titleFields' => ['courseName'],
+		'subtitleField' => 'methodName',
+		'statusField' => 'value',
 		'limit' => 3,
 		'sort' => ['field' => 'gradedAt', 'direction' => 'desc'],
 	];
@@ -744,10 +756,12 @@ class StudentPortalPages {
 	/**
 	 * The overview, in the order of the board (school-design vaartveld,
 	 * MyOverview): the greeting with today's date, homework and tests as
-	 * the first thing to do, the newest grades, then the absence strip, the
-	 * two quick actions and the messages. Today's timetable sits between the
-	 * greeting and the homework, with a link to the whole week
-	 * (site-pupil-portal-design T5b).
+	 * the first thing to do, the newest grades, then the absence strip, and
+	 * nothing after it: handing in, reporting an absence and the messages
+	 * are in the menu, not on the board's overview
+	 * (pupil-overview-holds-only-what-the-board-shows). Today's timetable
+	 * sits between the greeting and the homework, with a link to the whole
+	 * week (site-pupil-portal-design T5b).
 	 *
 	 * The greeting and the highlight display are lane L2's block contract;
 	 * portaliq drops a key it does not know yet.
@@ -773,10 +787,9 @@ class StudentPortalPages {
 				// Her talk invitation links to the booking page (pupil-books-support-lessons-and-mentor-talks, D-5).
 				(new StudentSelfBooking())->invitationTasksBlock(),
 				self::STUDENT_LATEST_GRADES_BLOCK,
+				// "Alle cijfers" under the grades, as on the board.
+				['type' => 'cta', 'page' => 'studentGrades', 'label' => 'All grades'],
 				$this->absenceFigures(),
-				['type' => 'cta', 'action' => 'createSubmission', 'label' => 'Hand in work'],
-				['type' => 'cta', 'action' => 'createExcuseRequest', 'label' => 'Report an absence'],
-				['type' => 'inbox', 'label' => 'Messages', 'collection' => 'studentInbox', 'limit' => 2],
 			],
 		];
 	}//end overviewPage()
