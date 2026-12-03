@@ -6578,6 +6578,9 @@
         "This lesson is full. Another lesson may still have places, or ask %s whether an extra lesson is coming.": "This lesson is full. Another lesson may still have places, or ask %s whether an extra lesson is coming.",
         "Your hand-ins": "Your hand-ins",
         "This school year, newest first": "This school year, newest first",
+        "Keep as draft": "Keep as draft",
+        "After Hand in, your teacher sees your work at once. Only you see a draft, until you hand it in.": "After Hand in, your teacher sees your work at once. Only you see a draft, until you hand it in.",
+        "What the pupil writes to the teacher with her work, for example which part she did together with a classmate. Optional; written when she hands in or keeps a draft.": "What the pupil writes to the teacher with her work, for example which part she did together with a classmate. Optional; written when she hands in or keeps a draft.",
         "The title of the assignment this hand-in is for, as the pupil reads it (for example Leesverslag inleveren). The server copies it from the Assignment on every save; a value sent for it is replaced. The pupil's portal lists her hand-ins by it.": "The title of the assignment this hand-in is for, as the pupil reads it (for example Leesverslag inleveren). The server copies it from the Assignment on every save; a value sent for it is replaced. The pupil's portal lists her hand-ins by it.",
         "The name of the course of the assignment, as a pupil reads it (for example Nederlands). The server copies it from the Assignment's Course on every save; a value sent for it is replaced. The pupil's portal shows it above the hand-in's title.": "The name of the course of the assignment, as a pupil reads it (for example Nederlands). The server copies it from the Assignment's Course on every save; a value sent for it is replaced. The pupil's portal shows it above the hand-in's title."
     },

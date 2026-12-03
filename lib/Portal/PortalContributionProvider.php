@@ -97,11 +97,27 @@ class PortalContributionProvider {
 			'accept' => ['.pdf', '.doc', '.docx', '.odt', '.pptx', '.jpg', '.png'],
 			'maxSizeMb' => 20,
 		],
+		// "Toelichting (hoeft niet)" under the files (vaartveld/HandIn).
+		'learnerNote' => ['label' => 'Explanation', 'required' => false, 'size' => 'large'],
 	];
 
 	private const CREATE_SUBMISSION_FIELDS = [
 		'assignmentId',
 		'attachmentRefs',
+		'learnerNote',
+	];
+
+	/**
+	 * "Inleveren" creates the draft and hands it in through `handIn`;
+	 * "Bewaren als concept" keeps the draft (vaartveld/HandIn, portaliq
+	 * create-action-follow-up). Older portaliq drops the key and keeps
+	 * one button that saves the draft, as before.
+	 */
+	private const CREATE_SUBMISSION_FOLLOW_UP = [
+		'action' => 'handIn',
+		'collection' => 'studentSubmissions',
+		'skipLabel' => 'Keep as draft',
+		'note' => 'After Hand in, your teacher sees your work at once. Only you see a draft, until you hand it in.',
 	];
 
 	private const EXCUSE_REQUEST_REASON_KIND = [
@@ -719,7 +735,8 @@ class PortalContributionProvider {
 			'minTrust' => 'low',
 			'fields' => self::CREATE_SUBMISSION_FIELDS,
 			'fieldConfigs' => self::CREATE_SUBMISSION_FIELD_CONFIGS,
-			'submitLabel' => 'Hand in your work',
+			'submitLabel' => 'Hand in',
+			'followUp' => self::CREATE_SUBMISSION_FOLLOW_UP,
 		];
 
 	}//end submissionAction()

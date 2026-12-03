@@ -126,7 +126,7 @@ class PortalLabelTranslator {
 	/**
 	 * The keys whose children are read in a context named after the key.
 	 */
-	private const NESTED_CONTEXTS = ['sources', 'values', 'phrases', 'confirmation', 'steps', 'lookups'];
+	private const NESTED_CONTEXTS = ['sources', 'values', 'phrases', 'confirmation', 'steps', 'lookups', 'followUp'];
 
 	/**
 	 * Maps from a field to the words a reader sees, whose every value is
@@ -154,6 +154,8 @@ class PortalLabelTranslator {
 		'counted'      => self::COUNTED_FORMS,
 		'confirmation' => ['title', 'body', 'next'],
 		'step'         => ['title', 'description'],
+		// A create's second button and the sentence under both (portaliq create-action-follow-up).
+		'followUp'     => ['skipLabel', 'note'],
 	];
 
 	/**
