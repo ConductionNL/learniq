@@ -56,8 +56,9 @@ class ReadableCopies implements ReadableCopiesInterface {
 	private const EMPTY = [
 		// The test's own name beside the mark ("SO hoofdstuk 1"), from the curriculum plan (vaartveld/Detail).
 		'grade-entry'     => ['courseName' => null, 'componentLabel' => null],
-		// The subject a final grade is for, on the pupil's subject page (vaartveld/Detail).
-		'final-grade'     => ['courseName' => null],
+		// The subject a final grade is for, on the pupil's subject page (vaartveld/Detail),
+		// with who teaches it her, for "Stuur {teacherName} een bericht".
+		'final-grade'     => ['courseName' => null, 'teacherName' => null, 'teacherRef' => null],
 		// The subject above a homework row on the pupil's overview (vaartveld/MyOverview).
 		'assignment'      => ['courseName' => null],
 		// The employer's portal reads a participant's name, course and company on the row (employer-portal-audience).
@@ -84,7 +85,7 @@ class ReadableCopies implements ReadableCopiesInterface {
 	];
 
 	/**
-	 * The schemas whose only copy is their course's name: a homework assignment and a final grade.
+	 * The schemas named by their course: a homework assignment and a final grade.
 	 *
 	 * @var array<int, string>
 	 */
@@ -169,7 +170,11 @@ class ReadableCopies implements ReadableCopiesInterface {
 		}
 
 		if (in_array($slug, self::COURSE_NAMED, true) === true) {
-			return ['courseName' => $this->nameOf(schema: 'course', id: $row['courseId'] ?? null, field: 'name')];
+			// A final grade also names who teaches the pupil the subject.
+			return array_merge(
+				['courseName' => $this->nameOf(schema: 'course', id: $row['courseId'] ?? null, field: 'name')],
+				(new SubjectTeacher(objectService: $this->objectService, users: $this->users))->copies(slug: $slug, row: $row)
+			);
 		}
 
 		if ($slug === 'enrolment') {

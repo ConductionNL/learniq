@@ -6544,7 +6544,12 @@
         "Middle grade": "Middle grade",
         "Average after the middle grade": "Average after the middle grade",
         "Higher grade": "Higher grade",
-        "Average after a higher grade": "Average after a higher grade"
+        "Average after a higher grade": "Average after a higher grade",
+        "A question about a grade or the material?": "A question about a grade or the material?",
+        "Send {teacherName} a message": "Send {teacherName} a message",
+        "The display name of the teacher who teaches the pupil this subject (the subject teacher assignment of her active group for the course), for \"Stuur {teacherName} een bericht\" on her subject page. A readable copy the server writes with courseName; a value sent for it is replaced.": "The display name of the teacher who teaches the pupil this subject (the subject teacher assignment of her active group for the course), for \"Stuur {teacherName} een bericht\" on her subject page. A readable copy the server writes with courseName; a value sent for it is replaced.",
+        "The Nextcloud user id of that teacher, the contact the portal's message form chooses (messageTo). A readable copy the server writes with courseName; a value sent for it is replaced.": "The Nextcloud user id of that teacher, the contact the portal's message form chooses (messageTo). A readable copy the server writes with courseName; a value sent for it is replaced.",
+        "Teacher name": "Teacher name"
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"

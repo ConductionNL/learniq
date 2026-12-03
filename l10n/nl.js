@@ -7097,7 +7097,12 @@ OC.L10N.register(
         "Middle grade": "Middelste cijfer",
         "Average after the middle grade": "Gemiddelde na het middelste cijfer",
         "Higher grade": "Hoger cijfer",
-        "Average after a higher grade": "Gemiddelde na een hoger cijfer"
+        "Average after a higher grade": "Gemiddelde na een hoger cijfer",
+        "A question about a grade or the material?": "Een vraag over een cijfer of over de stof?",
+        "Send {teacherName} a message": "Stuur {teacherName} een bericht",
+        "The display name of the teacher who teaches the pupil this subject (the subject teacher assignment of her active group for the course), for \"Stuur {teacherName} een bericht\" on her subject page. A readable copy the server writes with courseName; a value sent for it is replaced.": "De weergavenaam van de docent die de leerling dit vak geeft (de vakdocent van haar actieve groep voor het vak), voor \"Stuur {teacherName} een bericht\" op haar vakpagina. Een leesbare kopie die de server samen met courseName schrijft; een meegestuurde waarde wordt vervangen.",
+        "The Nextcloud user id of that teacher, the contact the portal's message form chooses (messageTo). A readable copy the server writes with courseName; a value sent for it is replaced.": "Het Nextcloud-gebruikers-id van die docent, het contact dat het berichtformulier van het portaal kiest (messageTo). Een leesbare kopie die de server samen met courseName schrijft; een meegestuurde waarde wordt vervangen.",
+        "Teacher name": "Naam docent"
     },
     "nplurals=2; plural=(n != 1);"
 )
