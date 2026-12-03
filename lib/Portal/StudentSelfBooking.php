@@ -66,6 +66,8 @@ class StudentSelfBooking {
 	private const ELECTIVE_OFFER_FIELDS = [
 		'name',
 		'description',
+		// The subject it supports: the pupil's page of that subject lists it (vaartveld/Detail).
+		'courseId',
 		'teacherName',
 		'nextLessonStartsAt',
 		'nextLessonEndsAt',

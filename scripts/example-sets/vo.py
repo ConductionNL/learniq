@@ -2091,6 +2091,8 @@ class FennaStory:
         offer = self.b.add("elective-offer", {
             "name": "Steunles wiskunde",
             "description": "Elke dinsdag het 8e uur, van 15.20 tot 16.10 uur in lokaal 2.14. Meneer Bos legt uit wat je lastig vindt.",
+            # The subject it supports: Fenna's page of wiskunde A lists it with its sign-up (vaartveld/Detail).
+            "courseId": self.steunles["courseId"],
             "sessionIds": [self.steunles["uuid"]], "timetableSessionRefs": [], "capacityPerLesson": 12,
             "eligibleCohortIds": [self.h4b["uuid"]], "windowMode": "relative", "opensDaysBefore": 7, "closesHoursBefore": 12,
             "lifecycle": "open", "teacherName": "Meneer Bos",

@@ -28,7 +28,8 @@ namespace OCA\Learniq\Portal;
  * Her subjects, one current final grade each, and the page of one subject:
  * her average, what the next test does in sentences (D-4: a sentence instead
  * of a calculator), her marks with the test and the date, how the average is
- * worked out, and her homework for that subject. Plain declarations: no
+ * worked out, her homework for that subject and its support lessons with
+ * their sign-up. Plain declarations: no
  * portaliq imports, no I/O. The final grade carries every figure; the
  * roll-up writes them (SubjectStanding).
  *
@@ -69,6 +70,21 @@ class StudentSubjectPage {
 		'ifAverage',
 		'ifHigherMark',
 		'ifHigherAverage',
+	];
+
+	/**
+	 * The support lessons of the open subject: her groups' open offers
+	 * (studentElectiveOffers) whose subject is this one, each with its next
+	 * lesson, its places left and the sign-up for that lesson.
+	 *
+	 * @var array<string, mixed>
+	 */
+	public const SUPPORT_LESSONS = [
+		'type' => 'collection',
+		'label' => 'Support lessons',
+		'collection' => 'studentElectiveOffers',
+		'recordField' => 'courseId',
+		'recordKey' => 'courseId',
 	];
 
 	/**
@@ -170,6 +186,9 @@ class StudentSubjectPage {
 					array_diff_key(StudentHomework::ROWS, ['limit' => true]),
 					['label' => 'Coming up', 'recordField' => 'courseId', 'recordKey' => 'courseId']
 				),
+				// "Steunles wiskunde": the open support lessons of this subject
+				// for her groups, with their places left and the sign-up.
+				self::SUPPORT_LESSONS,
 			],
 		];
 	}//end page()
