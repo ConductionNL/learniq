@@ -83,7 +83,7 @@ class PortalLabelTranslator {
 		// A cta's label when the field its label names is empty (portaliq cta
 		// `labelWhenEmpty`; wilgenboom/Detail "Bericht sturen").
 		'labelWhenEmpty',
-		// A row action's words on one dated row; its `{field|day}` places stay (portaliq rowLabel).
+		// A row action's words on one dated row; its `{field:day}` places stay (portaliq rowLabel).
 		'rowLabel',
 		'markdown',
 	];

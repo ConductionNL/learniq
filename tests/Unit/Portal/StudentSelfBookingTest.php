@@ -235,7 +235,7 @@ class StudentSelfBookingTest extends TestCase {
 	 */
 	public function testTheLessonSignUpNamesItsDayOnTheRow(): void {
 		$action = (new StudentSelfBooking())->signUpForElectiveLessonAction();
-		self::assertSame(expected: 'Sign up for {startsAt|day}', actual: $action['rowLabel']);
+		self::assertSame(expected: 'Sign up for {startsAt:day}', actual: $action['rowLabel']);
 		self::assertSame(expected: 'Sign up for this lesson', actual: $action['label'], message: 'the label where the row has no date');
 	}//end testTheLessonSignUpNamesItsDayOnTheRow()
 }//end class
