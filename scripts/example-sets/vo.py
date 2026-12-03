@@ -2126,6 +2126,13 @@ class FennaStory:
             "bookingMode": "direct", "maxBookingsPerChild": 1, "lifecycle": "booking-open",
             # Noor books her own talk; her father gets a notice (pupil-books-support-lessons-and-mentor-talks).
             "pupilMayBook": True,
+            # The message every invited pupil reads in her Berichten, with "Kies een tijd" under it
+            # (board vaartveld/Berichten). Weekdays only: a load moves the dates by whole weeks.
+            "invitationSubject": "Kies een tijd voor het mentorgesprek",
+            "invitationText": "Hoi, volgende week zijn de mentorgesprekken. We praten tien minuten over hoe het gaat, "
+                              "samen met je vader of moeder. Kies een tijd die jullie past: dinsdag na school of "
+                              "donderdag in de avond. Kiezen kan tot en met maandag.",
+            "invitationSender": f"{mentor_name}, je mentor",
             "evenings": [{"date": d.isoformat(), "from": f"{sh:02d}:{sm:02d}", "until": f"{eh:02d}:{em:02d}"}
                          for d, (sh, sm), (eh, em) in blocks],
         })

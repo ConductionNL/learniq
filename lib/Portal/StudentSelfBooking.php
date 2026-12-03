@@ -197,6 +197,43 @@ class StudentSelfBooking {
 	];
 
 	/**
+	 * The same invitation as a message in her Berichten (board
+	 * vaartveld/Berichten): the mentor's line and text, who sends it, and
+	 * "Kies een tijd" under it, which opens the page with the times and this
+	 * invitation chosen. Listed while she still has to book, in a round she
+	 * books herself; every value is written on the invitation by the server
+	 * (ConferenceInvitations), so the portal only reads fields.
+	 */
+	private const CONFERENCE_NOTICES = [
+		'id' => 'studentConferenceNotices',
+		'kind' => 'inbox',
+		'register' => self::REGISTER,
+		'schema' => 'conference-invitation',
+		'scopeField' => 'learnerRef',
+		'scopeClaim' => 'learnerRef',
+		'filter' => ['status' => 'open', 'pupilMayBook' => true],
+		'label' => 'Mentor talk',
+		'listable' => true,
+		'minTrust' => 'low',
+		'fields' => [
+			'learnerRef',
+			'noticeSubject',
+			'noticeText',
+			'senderLine',
+			'noticeAt',
+			'noticeAction',
+			'status',
+		],
+		'messageFields' => [
+			'subject' => 'noticeSubject',
+			'body' => 'noticeText',
+			'receivedAt' => 'noticeAt',
+		],
+		'senderRoleField' => 'senderLine',
+		'actionField' => 'noticeAction',
+	];
+
+	/**
 	 * The page her task opens.
 	 */
 	public const PICK_A_TIME_PAGE = 'studentPickATime';
@@ -349,6 +386,7 @@ class StudentSelfBooking {
 	public function conferenceCollections(): array {
 		return [
 			self::CONFERENCE_INVITATIONS,
+			self::CONFERENCE_NOTICES,
 			[
 				'id' => 'studentConferenceTimes',
 				'register' => self::REGISTER,

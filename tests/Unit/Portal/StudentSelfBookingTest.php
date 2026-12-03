@@ -100,6 +100,32 @@ class StudentSelfBookingTest extends TestCase {
 	}//end testTheSignUpForwardsTheRowsOffer()
 
 	/**
+	 * The invitation is also a message in her Berichten (board
+	 * vaartveld/Berichten): an inbox over the same open invitations of a
+	 * round she books herself, reading the server's line, text, sender,
+	 * moment and "Kies een tijd" button, nothing it works out itself.
+	 *
+	 * @return void
+	 */
+	public function testHerInvitationIsAMessageWithChooseATimeUnderIt(): void {
+		$notices = (new StudentSelfBooking())->conferenceCollections()[1];
+		self::assertSame(
+			expected: ['studentConferenceNotices', 'inbox', 'conference-invitation', 'learnerRef', 'learnerRef'],
+			actual: [$notices['id'], $notices['kind'], $notices['schema'], $notices['scopeField'], $notices['scopeClaim']]
+		);
+		self::assertSame(expected: ['status' => 'open', 'pupilMayBook' => true], actual: $notices['filter']);
+		self::assertSame(
+			expected: ['subject' => 'noticeSubject', 'body' => 'noticeText', 'receivedAt' => 'noticeAt'],
+			actual: $notices['messageFields']
+		);
+		self::assertSame(expected: 'senderLine', actual: $notices['senderRoleField']);
+		self::assertSame(expected: 'noticeAction', actual: $notices['actionField']);
+		foreach (['noticeSubject', 'noticeText', 'senderLine', 'noticeAt', 'noticeAction'] as $field) {
+			self::assertContains(needle: $field, haystack: $notices['fields']);
+		}
+	}//end testHerInvitationIsAMessageWithChooseATimeUnderIt()
+
+	/**
 	 * Her free times are those she may book herself in a round that lets
 	 * pupils book, listed before her talks so the time picker reads them;
 	 * the booking stamps her own learnerRef and asks only for a time.
@@ -108,7 +134,7 @@ class StudentSelfBookingTest extends TestCase {
 	 */
 	public function testSheBooksHerOwnTimeFromTheTimesSheMayBook(): void {
 		$booking = new StudentSelfBooking();
-		[$invitations, $times, $talks] = $booking->conferenceCollections();
+		[$invitations, , $times, $talks] = $booking->conferenceCollections();
 		self::assertSame(
 			expected: ['studentConferenceInvitations', 'conference-invitation', 'learnerRef'],
 			actual: [$invitations['id'], $invitations['schema'], $invitations['scopeField']]

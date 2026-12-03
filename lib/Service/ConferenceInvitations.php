@@ -73,6 +73,28 @@ class ConferenceInvitations implements ConferenceInvitationsInterface {
 	];
 
 	/**
+	 * The round fields the invitation of a round pupils book themselves
+	 * copies for her message in Berichten (board vaartveld/Berichten): its
+	 * line, its text, who sends it, and when it reaches her.
+	 */
+	private const NOTICE_COPIES = [
+		'invitationSubject' => 'noticeSubject',
+		'invitationText' => 'noticeText',
+		'invitationSender' => 'senderLine',
+		'bookingOpensAt' => 'noticeAt',
+	];
+
+	/**
+	 * The words on the button under the pupil's invitation message.
+	 */
+	public const NOTICE_ACTION_LABEL = 'Kies een tijd';
+
+	/**
+	 * The pupil's page with the times; the invitation's id follows it.
+	 */
+	public const NOTICE_ACTION_PAGE = '/mijn/learniq/studentPickATime/';
+
+	/**
 	 * The booking modes the schema accepts.
 	 */
 	private const MODES = ['direct', 'preference'];
@@ -111,11 +133,14 @@ class ConferenceInvitations implements ConferenceInvitationsInterface {
 			existing: $this->rows(schema: self::SCHEMA, roundId: $roundId)
 		);
 		foreach ($writes as $write) {
+			// A new row takes its id now, so the button under the pupil's
+			// message can open the page with this invitation chosen.
+			$uuid = ($write['uuid'] ?? self::newUuid());
 			$this->objectService->saveObject(
-				object: $write['object'],
+				object: self::withNoticeAction(object: $write['object'], uuid: $uuid),
 				options: new ObjectSaveOptions(
 					target: new ObjectFindTarget(register: self::REGISTER, schema: self::SCHEMA),
-					uuid: $write['uuid']
+					uuid: $uuid
 				),
 				_rbac: false,
 				_multitenancy: false
@@ -190,6 +215,11 @@ class ConferenceInvitations implements ConferenceInvitationsInterface {
 			$object['pupilMayBook'] = false;
 		}
 
+		$uuid = self::uuidOf(row: $row);
+		if ($uuid !== null) {
+			$object = self::withNoticeAction(object: $object, uuid: $uuid);
+		}
+
 		if ($row !== null && $object === $row) {
 			return null;
 		}
@@ -232,12 +262,17 @@ class ConferenceInvitations implements ConferenceInvitationsInterface {
 			'conferenceRoundId' => (string)$round['id'],
 			'learnerRef' => $learnerRef,
 		];
-		$fields = array_merge($fields, self::copiedFields(round: $round));
-		// The pupil books the time herself: her portal's task reads it
-		// (pupil-books-support-lessons-and-mentor-talks). Written only for
-		// such a round, so every other invitation stays as it was.
+		$fields = array_merge($fields, self::copiedFields(round: $round, copies: self::COPIES));
+		// The pupil books the time herself: her portal's task and her
+		// message read it (pupil-books-support-lessons-and-mentor-talks).
+		// Written only for such a round, so every other invitation stays as
+		// it was. A round without a message line names itself.
 		if (($round['pupilMayBook'] ?? false) === true) {
 			$fields['pupilMayBook'] = true;
+			$fields = array_merge($fields, self::copiedFields(round: $round, copies: self::NOTICE_COPIES));
+			if (isset($fields['noticeSubject']) === false && isset($fields['roundName']) === true) {
+				$fields['noticeSubject'] = $fields['roundName'];
+			}
 		}
 
 		// An enum takes no null: a round without a mode leaves the key out.
@@ -253,15 +288,16 @@ class ConferenceInvitations implements ConferenceInvitationsInterface {
 	}//end fields()
 
 	/**
-	 * The round's filled COPIES fields, under the invitation's names.
+	 * The round's filled fields of a copy map, under the invitation's names.
 	 *
 	 * @param array<string, mixed> $round The round.
+	 * @param array<string, string> $copies Round field to invitation field.
 	 *
 	 * @return array<string, string>
 	 */
-	private static function copiedFields(array $round): array {
+	private static function copiedFields(array $round, array $copies): array {
 		$copied = [];
-		foreach (self::COPIES as $from => $to) {
+		foreach ($copies as $from => $to) {
 			if (self::isFilled(value: ($round[$from] ?? null)) === true) {
 				$copied[$to] = $round[$from];
 			}
@@ -282,6 +318,40 @@ class ConferenceInvitations implements ConferenceInvitationsInterface {
 	private static function isFilled(mixed $value): bool {
 		return is_string($value) === true && $value !== '';
 	}//end isFilled()
+
+	/**
+	 * The invitation with the button under the pupil's message ("Kies een
+	 * tijd", her page with the times and this invitation chosen), or
+	 * without it when she does not book herself or the id is not plain.
+	 *
+	 * @param array<string, mixed> $object The invitation.
+	 * @param string $uuid Its id.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-pupil-reads-her-mentor-talk-invitation-in-her-messages
+	 */
+	public static function withNoticeAction(array $object, string $uuid): array {
+		if (($object['pupilMayBook'] ?? false) !== true || preg_match('/^[A-Za-z0-9-]+\z/', $uuid) !== 1) {
+			unset($object['noticeAction']);
+			return $object;
+		}
+
+		$object['noticeAction'] = ['label' => self::NOTICE_ACTION_LABEL, 'href' => self::NOTICE_ACTION_PAGE . $uuid];
+		return $object;
+	}//end withNoticeAction()
+
+	/**
+	 * A new random uuid (version 4).
+	 *
+	 * @return string
+	 */
+	private static function newUuid(): string {
+		$bytes    = random_bytes(16);
+		$bytes[6] = chr((ord($bytes[6]) & 0x0f) | 0x40);
+		$bytes[8] = chr((ord($bytes[8]) & 0x3f) | 0x80);
+		return vsprintf('%s%s-%s-%s-%s-%s%s%s', str_split(bin2hex($bytes), 4));
+	}//end newUuid()
 
 	/**
 	 * The uuid of a stored row, or null for a new one.

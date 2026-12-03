@@ -113,6 +113,67 @@ class ConferenceInvitationsTest extends TestCase {
 	}//end testARoundThatLetsPupilsBookMarksItsInvitations()
 
 	/**
+	 * A round pupils book themselves gives each invitation the pupil's
+	 * message (board vaartveld/Berichten): the round's line, text, sender
+	 * and opening moment, the round's name when it has no line, and "Kies
+	 * een tijd" to the page with this invitation chosen once the row has an
+	 * id. Another round's invitation carries none of it.
+	 *
+	 * @return void
+	 */
+	public function testARoundPupilsBookGivesHerAMessageWithChooseATime(): void {
+		$round = array_merge(
+			$this->round(),
+			[
+				'pupilMayBook' => true,
+				'bookingOpensAt' => '2026-10-05T07:50:00+02:00',
+				'invitationSubject' => 'Kies een tijd voor het mentorgesprek',
+				'invitationText' => 'Hoi, volgende week zijn de mentorgesprekken.',
+				'invitationSender' => 'Pieter Jansen, je mentor',
+			]
+		);
+		$new = ConferenceInvitations::writesFor(round: $round, takenRefs: [], existing: [])[0]['object'];
+		self::assertSame(
+			expected: [
+				'noticeSubject' => 'Kies een tijd voor het mentorgesprek',
+				'noticeText' => 'Hoi, volgende week zijn de mentorgesprekken.',
+				'senderLine' => 'Pieter Jansen, je mentor',
+				'noticeAt' => '2026-10-05T07:50:00+02:00',
+			],
+			actual: array_intersect_key($new, array_flip(['noticeSubject', 'noticeText', 'senderLine', 'noticeAt']))
+		);
+		self::assertArrayNotHasKey(key: 'noticeAction', array: $new, message: 'a new row has no id yet: syncRound gives it one');
+
+		$withId = ConferenceInvitations::withNoticeAction(object: $new, uuid: 'ab000003-0000-4000-8000-000000000001');
+		self::assertSame(
+			expected: ['label' => 'Kies een tijd', 'href' => '/mijn/learniq/studentPickATime/ab000003-0000-4000-8000-000000000001'],
+			actual: $withId['noticeAction']
+		);
+		self::assertNull(actual: self::schemaError(slug: 'conference-invitation', payload: $withId), message: 'the real fragment accepts the message');
+		self::assertArrayNotHasKey(key: 'noticeAction', array: ConferenceInvitations::withNoticeAction(object: $new, uuid: '../x'));
+
+		$stored = array_merge($this->row(id: 'inv-2', child: self::SAMI, status: 'open'), ['pupilMayBook' => true]);
+		$writes = ConferenceInvitations::writesFor(round: $round, takenRefs: [], existing: [$stored]);
+		$byChild = array_column(array_column($writes, 'object'), null, 'learnerRef');
+		self::assertSame(expected: '/mijn/learniq/studentPickATime/inv-2', actual: $byChild[self::SAMI]['noticeAction']['href']);
+		$again = ConferenceInvitations::writesFor(round: $round, takenRefs: [], existing: [array_merge($byChild[self::SAMI], ['id' => 'inv-2'])]);
+		self::assertNotContains(needle: 'inv-2', haystack: array_column($again, 'uuid'), message: 'a row in step is not written again');
+
+		$unnamed = array_diff_key($round, ['invitationSubject' => true]);
+		$row = ConferenceInvitations::writesFor(round: $unnamed, takenRefs: [], existing: [])[0]['object'];
+		self::assertSame(expected: 'Oudergesprekken groep 4, oktober 2026', actual: $row['noticeSubject']);
+
+		$parents = array_diff_key($round, ['pupilMayBook' => true]);
+		$row = ConferenceInvitations::withNoticeAction(
+			object: ConferenceInvitations::writesFor(round: $parents, takenRefs: [], existing: [])[0]['object'],
+			uuid: 'ab000003-0000-4000-8000-000000000001'
+		);
+		foreach (['noticeSubject', 'noticeText', 'senderLine', 'noticeAt', 'noticeAction'] as $key) {
+			self::assertArrayNotHasKey(key: $key, array: $row);
+		}
+	}//end testARoundPupilsBookGivesHerAMessageWithChooseATime()
+
+	/**
 	 * Nothing changed, nothing is written; a time booked or given back moves
 	 * only that child's row; a child no longer invited is closed.
 	 *
