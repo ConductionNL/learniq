@@ -20,7 +20,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/homework-reads-where-her-work-stands/specs/portal-contribution/spec.md#requirement-the-pupil-overview-lists-her-homework-with-where-her-work-stands
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-the-pupil-overview-lists-her-homework-with-where-her-work-stands
  */
 
 declare(strict_types=1);
@@ -30,7 +30,7 @@ namespace OCA\Learniq\Portal;
 /**
  * The overview blocks over her homework.
  *
- * @spec openspec/changes/homework-reads-where-her-work-stands/specs/portal-contribution/spec.md#requirement-the-pupil-overview-lists-her-homework-with-where-her-work-stands
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-the-pupil-overview-lists-her-homework-with-where-her-work-stands
  */
 final class StudentHomework {
 
@@ -73,7 +73,7 @@ final class StudentHomework {
 	 * laat ingeleverd, Nagekeken. Handed-in work stays in the list
 	 * (homework-reads-where-her-work-stands).
 	 *
-	 * @spec openspec/changes/homework-reads-where-her-work-stands/specs/portal-contribution/spec.md#requirement-the-pupil-overview-lists-her-homework-with-where-her-work-stands
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-pupil-overview-lists-her-homework-with-where-her-work-stands
 	 */
 	public const ROWS = [
 		'type' => 'collection',

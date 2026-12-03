@@ -1100,12 +1100,12 @@ The student manifest MUST pass through `PortalLabelTranslator`. Every student la
 
 ### Requirement: The pupil overview follows the designed board
 
-The pupil's overview MUST open, in this order, with: a `greeting` block (today's date and "Goedemorgen, {first name}"); her homework and tests as a `tasks` block over `studentHomework` with `display: highlight`, labelled "Huiswerk en toetsen"; her three newest grades, labelled "Laatste cijfers"; and her absence this school year as a `kpi` block over a new collection `studentAttendanceSummary` (her own `attendance-summary` rows, scoped on `learnerRef`): days absent, times late and days without a report. The quick actions and the messages MUST follow. Today's timetable MUST sit between the greeting and the homework, read from `studentSessions` (T1, T5b), never from authored items. Design of record: school-design `vaartveld/preview/MijnOverzicht.png`.
+The pupil's overview MUST open, in this order, with: a `greeting` block (today's date and "Goedemorgen, {first name}"); today's timetable from `studentSessions`; her homework and tests as a `tasks` block over `studentHomework` with `display: highlight`, labelled "Huiswerk en toetsen"; her three newest grades, labelled "Laatste cijfers"; and her absence this school year as a `kpi` block over `studentAttendanceSummary`: days absent, times late and days without a report. Design of record: board vaartveld/MyOverview.
 
 #### Scenario: Noor opens her overview
-- GIVEN Noor Bakker of H4b signs in with her school account
-- WHEN she opens `/mijn`
-- THEN she reads "Goedemorgen, Noor", then "Huiswerk en toetsen" with her leesverslag, then "Laatste cijfers", then her absence this school year: 1 day absent, 2 times late
+- **GIVEN** Noor Bakker of H4b signs in with her school account
+- **WHEN** she opens `/mijn`
+- **THEN** she reads "Goedemorgen, Noor", then "Huiswerk en toetsen" with her leesverslag, then "Laatste cijfers", then her absence this school year: 1 day absent, 2 times late
 - @e2e tests/e2e/portal-design/vaartveld.spec.ts
 
 ### Requirement: An external assessor lands on what is shared with him and until when
@@ -1746,3 +1746,38 @@ The guardian's absence form MUST ask "Wanneer?" once, filling both `dateFrom` an
 - **WHEN** she picks "Vandaag" and "Ziek"
 - **THEN** the report is sent without a last day
 - @e2e exclude covered by PHPUnit `GuardianSitePagesTest::testTheGuardianSaysWhenInOneQuestion` and `PortalLabelTranslatorTest::testARangeOpenEndIsNotTranslated`, and portaliq `node --test tests/date-range-answer.spec.mjs`
+
+### Requirement: The pupil overview lists her homework with where her work stands
+
+The pupil's overview MUST show "Huiswerk en toetsen" as rows over her homework, at most four, by due date. Each row MUST carry the day it is due and its subject above its title, and a pill with the stage of her own submission: "Open" without one or with a draft, "Ingeleverd", "Te laat ingeleverd" or "Nagekeken". Handed-in work MUST stay in the list. "Alles van deze week" MUST follow the rows and open the homework page. The first work still to hand in MUST show as the card under the greeting.
+
+#### Scenario: Fenna's week on Mijn Zuiddrecht
+- **GIVEN** the vo example set, and Fenna de Jong signed in to Mijn Zuiddrecht
+- **AND** she has handed in Paragraaf 3.2 on time and Hoofdstuk 2 of economie late, and not yet her leesverslag
+- **WHEN** she opens her overview
+- **THEN** "Huiswerk en toetsen" lists Hoofdstuk 2 as "Te laat ingeleverd", the leesverslag as "Open" and Paragraaf 3.2 as "Ingeleverd"
+- **AND** each row names its subject above its title, such as "Economie"
+- **AND** the card under the greeting offers the leesverslag
+- @e2e tests/e2e/portal-design/vaartveld.spec.ts "MyOverview"
+
+### Requirement: A homework assignment names its subject
+
+An assignment MUST carry `courseName`, the name of its course, written by the server on every save; a value sent for it MUST be replaced, and an assignment without a readable course MUST carry none.
+
+#### Scenario: The leesverslag for Nederlands
+- **GIVEN** an assignment whose course is Nederlands
+- **WHEN** it is saved
+- **THEN** its `courseName` reads "Nederlands"
+- @e2e exclude server copy, covered by PHPUnit HomeworkCourseNameCopyTest; the rendered line by tests/e2e/portal-design/vaartveld.spec.ts
+
+### Requirement: The pupil overview holds only what the board shows
+
+The mentor talk to book MUST be a `tasks` block without a label, so it reads under "Huiswerk en toetsen" and shows nothing when there is no talk. "Laatste cijfers" MUST use `display: rows`: the subject as title, the test as sub line, the grade as value, then a link "Alle cijfers". Nothing MUST follow the absence: handing in, reporting an absence and the messages stay in the menu.
+
+#### Scenario: No talk to book, no buttons, no messages
+- **GIVEN** Fenna de Jong has no mentor talk to book
+- **WHEN** she opens `/mijn`
+- **THEN** she sees no "Kies een tijd" heading and no empty text for it
+- **AND** "Laatste cijfers" lists each grade as the subject with the grade beside it, then "Alle cijfers"
+- **AND** after "Afwezigheid dit schooljaar" there is no "Werk inleveren", "Afwezig melden" or "Berichten" block
+- @e2e tests/e2e/portal-design/vaartveld.spec.ts

@@ -9,7 +9,7 @@
  *
  * @spec openspec/changes/archive/2026-11-28-example-portal-declares-its-site/specs/example-sets/spec.md
  * @spec openspec/specs/portal-contribution/spec.md#requirement-the-pupil-overview-follows-the-designed-board
- * @spec openspec/changes/pupil-overview-holds-only-what-the-board-shows/specs/portal-contribution/spec.md#requirement-the-pupil-overview-holds-only-what-the-board-shows
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-the-pupil-overview-holds-only-what-the-board-shows
  * @spec openspec/specs/portal-contribution/spec.md#requirement-each-school-audience-offers-its-own-documents-grouped-per-record
  * @spec openspec/specs/portal-contribution/spec.md#requirement-a-pupil-asks-for-a-proof-of-enrolment
  * @spec openspec/specs/portal-contribution/spec.md

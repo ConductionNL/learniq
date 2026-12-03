@@ -16,7 +16,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/homework-reads-where-her-work-stands/specs/portal-contribution/spec.md#requirement-a-homework-assignment-names-its-subject
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-a-homework-assignment-names-its-subject
  */
 
 declare(strict_types=1);
