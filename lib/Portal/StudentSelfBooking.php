@@ -91,6 +91,40 @@ class StudentSelfBooking {
 		['field' => 'placesLeftLine', 'label' => 'Places'],
 	];
 
+	/**
+	 * One row per coming lesson of her groups' open offers
+	 * (ElectiveLessonRows): she signs up for the date she wants.
+	 */
+	private const ELECTIVE_LESSON_FIELDS = [
+		'offerId',
+		'offerName',
+		'courseId',
+		'title',
+		'startsAt',
+		'endsAt',
+		'location',
+		'teacherName',
+		'capacity',
+		'placesLeft',
+		'placesLeftLine',
+		'lifecycle',
+		'note',
+	];
+
+	private const ELECTIVE_LESSON_COLUMNS = [
+		['field' => 'startsAt', 'label' => 'Date', 'render' => 'datetime'],
+		['field' => 'offerName', 'label' => 'Support lesson'],
+		['field' => 'title', 'label' => 'About'],
+		['field' => 'location', 'label' => 'Room'],
+		['field' => 'placesLeftLine', 'label' => 'Places'],
+		['field' => 'note', 'label' => 'Note'],
+	];
+
+	/**
+	 * The collection of lesson rows.
+	 */
+	public const LESSONS_COLLECTION = 'studentElectiveLessons';
+
 	private const ELECTIVE_SIGN_UP_FIELDS = [
 		'learnerRef',
 		'offerId',
@@ -215,6 +249,21 @@ class StudentSelfBooking {
 				'rowActions' => ['signUpForElective'],
 			],
 			[
+				'id' => self::LESSONS_COLLECTION,
+				'register' => self::REGISTER,
+				'schema' => 'elective-lesson',
+				'scopeField' => 'eligibleCohortIds',
+				'scopeClaim' => 'learnerRef',
+				'via' => self::OWN_GROUPS_VIA,
+				'label' => 'Support lesson dates',
+				// Read on the page of the subject it supports, not as a list page of its own.
+				'listable' => false,
+				'minTrust' => 'low',
+				'fields' => self::ELECTIVE_LESSON_FIELDS,
+				'columns' => self::ELECTIVE_LESSON_COLUMNS,
+				'rowActions' => ['signUpForElectiveLesson'],
+			],
+			[
 				'id' => 'studentElectiveSignUps',
 				'register' => self::REGISTER,
 				'schema' => 'elective-sign-up',
@@ -252,6 +301,32 @@ class StudentSelfBooking {
 			'rowWhen' => self::SIGN_UP_ROW_WHEN,
 		];
 	}//end signUpForElectiveAction()
+
+	/**
+	 * She signs up for one lesson, the date she chose: a row action on the
+	 * lesson row, forwarded to PortalElectiveController as `lessonId`. A
+	 * full lesson or one whose window is not open shows no button, its row
+	 * says why.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-pupil-signs-up-for-one-lesson-of-a-support-lesson
+	 */
+	public function signUpForElectiveLessonAction(): array {
+		return [
+			'id' => 'signUpForElectiveLesson',
+			'type' => 'endpoint-forward',
+			'label' => 'Sign up for this lesson',
+			'endpoint' => '/apps/learniq/api/portal/electives/sign-up',
+			'method' => 'POST',
+			'minTrust' => 'low',
+			'fields' => ['lessonId'],
+			'subjectField' => 'learnerRef',
+			'scopeClaim' => 'learnerRef',
+			'rowField' => 'lessonId',
+			'rowWhen' => self::SIGN_UP_ROW_WHEN,
+		];
+	}//end signUpForElectiveLessonAction()
 	/**
 	 * The pupil's talk collections: the free times she may book herself, and
 	 * her talks.

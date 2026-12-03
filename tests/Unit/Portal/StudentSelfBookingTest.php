@@ -168,8 +168,33 @@ class StudentSelfBookingTest extends TestCase {
 	}//end testTheInvitationLinksToTheBookingPage()
 
 	/**
-	 * One subject's page lists the support lessons of that subject: the
-	 * offers collection narrowed on the open final grade's course.
+	 * The lesson rows of her groups' offers, one per date, carry the sign-up
+	 * for that date: forwarded as `lessonId`, on an open row only.
+	 *
+	 * @return void
+	 */
+	public function testSheSignsUpOneDateAtATime(): void {
+		$booking = new StudentSelfBooking();
+		$lessons = array_column($booking->electiveCollections(), null, 'id')['studentElectiveLessons'];
+		self::assertSame(
+			expected: ['elective-lesson', 'eligibleCohortIds', 'learnerRef', false, ['signUpForElectiveLesson']],
+			actual: [$lessons['schema'], $lessons['scopeField'], $lessons['scopeClaim'], $lessons['listable'], $lessons['rowActions']]
+		);
+		self::assertSame(expected: 'cohortId', actual: $lessons['via']['targetField']);
+		self::assertContains(needle: 'courseId', haystack: $lessons['fields']);
+		self::assertContains(needle: 'note', haystack: $lessons['fields']);
+
+		$action = $booking->signUpForElectiveLessonAction();
+		self::assertSame(
+			expected: ['endpoint-forward', '/apps/learniq/api/portal/electives/sign-up', 'lessonId', ['lessonId'], ['field' => 'lifecycle', 'in' => ['open']]],
+			actual: [$action['type'], $action['endpoint'], $action['rowField'], $action['fields'], $action['rowWhen']]
+		);
+	}//end testSheSignsUpOneDateAtATime()
+
+	/**
+	 * One subject's page lists the support lessons of that subject one
+	 * date at a time: the lesson rows narrowed on the open final grade's
+	 * course, sorted by date.
 	 *
 	 * @return void
 	 */
@@ -178,11 +203,12 @@ class StudentSelfBookingTest extends TestCase {
 		$blocks = array_values(
 			array_filter(
 				$page['blocks'],
-				static fn (array $block): bool => ($block['collection'] ?? null) === 'studentElectiveOffers'
+				static fn (array $block): bool => ($block['collection'] ?? null) === 'studentElectiveLessons'
 			)
 		);
 
 		self::assertCount(expectedCount: 1, haystack: $blocks);
+		self::assertSame(expected: ['field' => 'startsAt', 'direction' => 'asc'], actual: $blocks[0]['sort']);
 		self::assertSame(
 			expected: ['collection', 'courseId', 'courseId'],
 			actual: [$blocks[0]['type'], $blocks[0]['recordField'], $blocks[0]['recordKey']]

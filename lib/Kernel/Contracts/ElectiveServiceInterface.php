@@ -127,6 +127,15 @@ interface ElectiveServiceInterface {
 	public function offer(string $offerId): ?array;
 
 	/**
+	 * The open offers.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 *
+	 * @spec openspec/specs/enrolment/spec.md#requirement-a-learner-signs-up-for-an-optional-lesson-inside-the-window
+	 */
+	public function openOffers(): array;
+
+	/**
 	 * One sign-up, or null.
 	 *
 	 * @param string $signUpId The sign-up's uuid.

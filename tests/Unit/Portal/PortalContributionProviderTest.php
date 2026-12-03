@@ -202,7 +202,7 @@ class PortalContributionProviderTest extends TestCase {
 		$this->assertSame([], $manifest['notifications']);
 
 		$collections = $manifest['collections'];
-		$this->assertCount(expectedCount: 24, haystack: $collections);
+		$this->assertCount(expectedCount: 25, haystack: $collections);
 		$this->assertSame(
 			[
 				'studentGrades',
@@ -235,6 +235,8 @@ class PortalContributionProviderTest extends TestCase {
 				'studentSubjects',
 				// Pupil-books-support-lessons-and-mentor-talks: the support lessons of her groups and her sign-ups.
 				'studentElectiveOffers',
+				// One row per coming lesson: she signs up for the date she chooses (vaartveld/Detail).
+				'studentElectiveLessons',
 				'studentElectiveSignUps',
 				// Her invitation to a talk she books herself, its free times, and her talks.
 				'studentConferenceInvitations',
@@ -274,7 +276,7 @@ class PortalContributionProviderTest extends TestCase {
 				continue;
 			}
 
-			if ($collection['id'] === 'studentElectiveOffers') {
+			if (in_array($collection['id'], ['studentElectiveOffers', 'studentElectiveLessons'], true) === true) {
 				// An offer belongs to groups: reached through her own live
 				// enrolments, as her lessons are, and only while it is open.
 				$this->assertSame(expected: 'eligibleCohortIds', actual: $collection['scopeField']);
@@ -282,7 +284,11 @@ class PortalContributionProviderTest extends TestCase {
 					expected: ['enrolment', 'learnerRef', 'cohortId'],
 					actual: [$collection['via']['schema'], $collection['via']['scopeField'], $collection['via']['targetField']]
 				);
-				$this->assertSame(expected: ['lifecycle' => 'open'], actual: $collection['filter']);
+				// The lesson rows are written for open offers only, and list a full lesson too.
+				$this->assertSame(
+					expected: ($collection['id'] === 'studentElectiveOffers' ? ['lifecycle' => 'open'] : null),
+					actual: ($collection['filter'] ?? null)
+				);
 				continue;
 			}
 
@@ -427,6 +433,7 @@ class PortalContributionProviderTest extends TestCase {
 				'requestResultsOverview',
 				'uploadStudentDocument',
 				'signUpForElective',
+				'signUpForElectiveLesson',
 				'bookConferenceSlotAsPupil'
 			],
 			array_column($actions, 'id')
