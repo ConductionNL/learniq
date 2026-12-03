@@ -870,7 +870,7 @@ class SecondarySchoolExampleSetTest extends TestCase {
 				'Leesverslag inleveren 2026-10-05',
 				'Paragraaf 3.2, opgave 14 tot en met 22 2026-10-05',
 				'SO woordjes unit 2 2026-10-05',
-				'Hoofdstuk 2, opgave 8 tot en met 15 2026-10-06',
+				'Hoofdstuk 2, opgave 8 tot en met 15 2026-10-02',
 				'Toets tijdvak 3 en 4 2026-10-08',
 				'Paragraaf 3.3, opgave 23 tot en met 31 2026-10-08',
 				'Toets hoofdstuk 3 en 4 2026-11-10',

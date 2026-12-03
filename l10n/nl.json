@@ -5436,6 +5436,8 @@
         "Search by learner, course or test": "Zoek op leerling, vak of toets",
         "grades": "cijfers",
         "All grades": "Alle cijfers",
+        "All of this week": "Alles van deze week",
+        "The name of the course, as a pupil reads it (for example Nederlands). The server copies it from the Course on every save; a value sent for it is replaced. The pupil's portal shows it above the homework's title.": "De naam van het vak, zoals een leerling die leest (bijvoorbeeld Nederlands). De server neemt die bij elke opslag over van het vak; een meegestuurde waarde wordt vervangen. Het leerlingportaal toont hem boven de titel van het huiswerk.",
         "Entered on": "Ingevoerd op",
         "Search by course": "Zoek op vak",
         "Weight": "Weging",

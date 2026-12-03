@@ -4788,6 +4788,8 @@
         "Search by learner, course or test": "Search by learner, course or test",
         "grades": "grades",
         "All grades": "All grades",
+        "All of this week": "All of this week",
+        "The name of the course, as a pupil reads it (for example Nederlands). The server copies it from the Course on every save; a value sent for it is replaced. The pupil's portal shows it above the homework's title.": "The name of the course, as a pupil reads it (for example Nederlands). The server copies it from the Course on every save; a value sent for it is replaced. The pupil's portal shows it above the homework's title.",
         "Entered on": "Entered on",
         "Search by course": "Search by course",
         "Weight": "Weight",

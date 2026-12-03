@@ -11255,6 +11255,12 @@
                         "readOnly": true,
                         "x-notes": "Stamped by AssignmentLearnerRefsStamp from the enrolments of cohortId. The guardian portal scopes homework to a guardian's children by this list (reverse join); it is not projected to the portal."
                     },
+                    "courseName": {
+                        "type": "string",
+                        "nullable": true,
+                        "title": "Subject",
+                        "description": "The name of the course, as a pupil reads it (for example Nederlands). The server copies it from the Course on every save; a value sent for it is replaced. The pupil's portal shows it above the homework's title."
+                    },
                     "isOverdue": {
                         "type": "boolean",
                         "title": "Overdue",
