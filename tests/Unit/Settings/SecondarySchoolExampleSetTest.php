@@ -919,7 +919,7 @@ class SecondarySchoolExampleSetTest extends TestCase {
 		);
 
 		$events = array_column(self::of('school-event'), 'startsAt', 'title');
-		self::assertSame('2026-10-17', $events['Herfstvakantie']);
+		self::assertSame('2026-10-17', $events['Vakantie']);
 		self::assertSame('2026-11-09', $events['Toetsweek 1, bovenbouw']);
 		self::assertSame('2026-11-03T19:30:00+01:00', $events['Informatieavond profielkeuze, klas 3']);
 		self::assertSame('2026-10-13', $events['Mentorgesprekken']);

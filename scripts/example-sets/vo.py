@@ -1987,7 +1987,7 @@ class FennaStory:
             "name": "Periode 1", "academicYear": STORY_YEAR, "periodCode": "1", "startDate": STORY_FIRST_DAY.isoformat(),
             "endDate": "2026-11-27", "curriculumPlanIds": [self.plans[s]["uuid"] for s in self.subjects], "cohortIds": [self.h4b["uuid"]],
             "lockDate": stamp(dt.date(2026, 12, 4), 17, 0), "attendanceIncluded": True, "lifecycle": "open",
-            "holidays": [{"name": "Herfstvakantie", "startDate": "2026-10-17", "endDate": "2026-10-25"}],
+            "holidays": [{"name": "Vakantie", "startDate": "2026-10-17", "endDate": "2026-10-25"}],
             "studyDays": [], "schoolId": self.school["uuid"],
         })
 
@@ -2161,7 +2161,7 @@ class FennaStory:
         events = [
             ("Mentorgesprekken", "2026-10-13", "2026-10-15", "event", None,
              "Op dinsdag 13 oktober na school en donderdag 15 oktober in de avond. Kies een tijd in Mijn Zuiddrecht."),
-            ("Herfstvakantie", "2026-10-17", "2026-10-25", "other", None, "De school is dicht."),
+            ("Vakantie", "2026-10-17", "2026-10-25", "other", None, "De school is dicht."),
             ("Informatieavond profielkeuze, klas 3", "2026-11-03T19:30:00+01:00", "2026-11-03T21:00:00+01:00", "event", None,
              "Voor leerlingen van klas 3 havo en vwo en hun ouders, in de aula. Je hoort hoe de profielkeuze gaat en wat je met elk profiel kunt."),
             ("Toetsweek 1, bovenbouw", "2026-11-09", "2026-11-13", "other", [self.h4b],

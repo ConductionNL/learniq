@@ -60,7 +60,7 @@ test.describe('vaartveld: the website', () => {
 		await openSitePage(page, PORTAL, '/')
 		await expectTexts(page, [
 			// The notice strip: a bold lead and the text (school-portals-match-their-boards).
-			'Herfstvakantie',
+			'Vakantie',
 			dated(
 				'Van zaterdag 17 tot en met zondag 25 oktober is de school dicht.',
 			),

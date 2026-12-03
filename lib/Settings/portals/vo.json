@@ -40,7 +40,7 @@
         "title": "Inloggen op Mijn Zuiddrecht",
         "intro": "Kies wie je bent. Leerlingen loggen in met hun schoolaccount, ouders en verzorgers met DigiD.",
         "notice": {
-          "text": "Wachtwoord vergeten? Vraag bij de receptie een nieuw wachtwoord aan. Geen DigiD? Bel [telefoonnummer], dan helpen wij u op een andere manier."
+          "text": "Wachtwoord vergeten? Vraag bij de receptie een nieuw wachtwoord aan. Geen DigiD? Bel 0180 000 400, dan helpen wij u op een andere manier."
         }
       }
     },
@@ -63,11 +63,11 @@
             "text": "Vaartlaan 40, Zuiddrecht"
           },
           {
-            "text": "Telefoon: [telefoonnummer]"
+            "text": "Telefoon: 0180 000 400"
           },
           {
-            "text": "E-mail: [e-mailadres]",
-            "href": "mailto:info@example.org"
+            "text": "E-mail: info@zuiddrecht-college.example",
+            "href": "mailto:info@zuiddrecht-college.example"
           }
         ]
       }
@@ -238,7 +238,7 @@
             "gridHeight": 1,
             "props": {
               "kind": "notice",
-              "lead": "Herfstvakantie",
+              "lead": "Vakantie",
               "text": "Van zaterdag 17 tot en met zondag 25 oktober is de school dicht.",
               "linkLabel": "Alle vakanties en vrije dagen",
               "linkHref": "/praktisch/vakanties",
@@ -394,7 +394,7 @@
                   "date": "2026-10-17",
                   "endDate": "2026-10-25",
                   "dateLabel": "17 - 25 okt",
-                  "title": "Herfstvakantie"
+                  "title": "Vakantie"
                 },
                 {
                   "date": "2026-11-03",
@@ -532,7 +532,7 @@
             "props": {
               "kind": "info",
               "heading": "Melden duurt een minuut",
-              "text": "U logt in met DigiD. Liever bellen? Dat kan op schooldagen vanaf 07.45 uur via [telefoonnummer]."
+              "text": "U logt in met DigiD. Liever bellen? Dat kan op schooldagen vanaf 07.45 uur via 0180 000 400."
             }
           },
           {
@@ -788,7 +788,7 @@
     {
       "route": "/praktisch/vakanties",
       "title": "Vakanties en vrije dagen",
-      "summary": "Herfstvakantie van zaterdag 17 tot en met zondag 25 oktober 2026. Toetsweek 1 voor de bovenbouw is van 9 tot en met 13 november.",
+      "summary": "Vakantie van zaterdag 17 tot en met zondag 25 oktober 2026. Toetsweek 1 voor de bovenbouw is van 9 tot en met 13 november.",
       "body": {
         "type": "grid",
         "widgets": [
@@ -812,7 +812,7 @@
             "gridWidth": 12,
             "gridHeight": 1,
             "props": {
-              "text": "Herfstvakantie van zaterdag 17 tot en met zondag 25 oktober 2026. Toetsweek 1 voor de bovenbouw is van 9 tot en met 13 november."
+              "text": "Vakantie van zaterdag 17 tot en met zondag 25 oktober 2026. Toetsweek 1 voor de bovenbouw is van 9 tot en met 13 november."
             }
           }
         ]
@@ -986,7 +986,7 @@
     {
       "route": "/contact",
       "title": "Contact en lestijden",
-      "summary": "Vaartlaan 40, Zuiddrecht. Telefoon: [telefoonnummer]. E-mail: [e-mailadres]. Op schooldagen zijn we bereikbaar van 08.00 tot 16.30 uur.",
+      "summary": "Vaartlaan 40, Zuiddrecht. Telefoon: 0180 000 400. E-mail: info@zuiddrecht-college.example. Op schooldagen zijn we bereikbaar van 08.00 tot 16.30 uur.",
       "body": {
         "type": "grid",
         "widgets": [
@@ -1010,7 +1010,7 @@
             "gridWidth": 12,
             "gridHeight": 1,
             "props": {
-              "text": "Vaartlaan 40, Zuiddrecht. Telefoon: [telefoonnummer]. E-mail: [e-mailadres]. Op schooldagen zijn we bereikbaar van 08.00 tot 16.30 uur."
+              "text": "Vaartlaan 40, Zuiddrecht. Telefoon: 0180 000 400. E-mail: info@zuiddrecht-college.example. Op schooldagen zijn we bereikbaar van 08.00 tot 16.30 uur."
             }
           }
         ]
@@ -1180,7 +1180,7 @@
       "target": {
         "schoolRef": "ee020001-0000-4000-8000-000000000001"
       },
-      "body": "In klas 3 kies je een profiel: de vakken waarin je examen doet. Op deze avond hoor je met je ouders hoe dat gaat en wat je met elk profiel kunt.\n\n- **Wanneer:** dinsdag 3 november 2026, 19.30 tot 21.00 uur\n- **Waar:** aula van Zuiddrecht College, Vaartlaan 40\n- **Voor wie:** leerlingen van 3 havo en 3 vwo en hun ouders\n- **Aanmelden:** tot en met vrijdag 30 oktober\n\nDe decaan legt uit wat een profiel is en wanneer je kiest. Daarna loop je langs de vier profielen. Je kiest niet op deze avond. In december en januari praat je met je mentor en de decaan. Je voorlopige keuze geef je door in februari. Een vraag? Mail de decaan, Marloes Peters, via [e-mailadres decaan].",
+      "body": "In klas 3 kies je een profiel: de vakken waarin je examen doet. Op deze avond hoor je met je ouders hoe dat gaat en wat je met elk profiel kunt.\n\n- **Wanneer:** dinsdag 3 november 2026, 19.30 tot 21.00 uur\n- **Waar:** aula van Zuiddrecht College, Vaartlaan 40\n- **Voor wie:** leerlingen van 3 havo en 3 vwo en hun ouders\n- **Aanmelden:** tot en met vrijdag 30 oktober\n\nDe decaan legt uit wat een profiel is en wanneer je kiest. Daarna loop je langs de vier profielen. Je kiest niet op deze avond. In december en januari praat je met je mentor en de decaan. Je voorlopige keuze geef je door in februari. Een vraag? Mail de decaan, Marloes Peters, via m.peters@zuiddrecht-college.example.",
       "audienceLabel": "klas 3 havo en vwo",
       "event": "Informatieavond profielkeuze, klas 3"
     },
