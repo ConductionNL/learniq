@@ -846,6 +846,22 @@ When a conference round sets `pupilMayBook`, the student audience MUST read the 
 - **THEN** the time is hers, her father Erik receives a notice, and his portal shows the talk
 - @e2e tests/e2e/portal-design/vaartveld.spec.ts
 
+### Requirement: A pupil reads her mentor-talk invitation in her messages
+
+When a conference round sets `pupilMayBook`, each open invitation of that round MUST also reach the invited pupil as a message in her Berichten (collection `studentConferenceInvitations`' sibling `studentConferenceNotices`, `kind: inbox`): the round's `invitationSubject` (else its name) as the line, its `invitationText` as the text, its `invitationSender` as the sender line, the moment the round opens for booking as the moment it was sent, and "Kies een tijd" under it, opening her page with the times (`studentPickATime`) with this invitation chosen. The server MUST write these values on the invitation (`noticeSubject`, `noticeText`, `senderLine`, `noticeAt`, `noticeAction`) so the portal only reads fields; an invitation of a round pupils do not book carries none of them, and a booked or closed invitation is no longer listed.
+
+#### Scenario: Fenna reads her mentor's message and chooses a time
+- **GIVEN** Pieter Jansen's round for 3HV-B lets pupils book, with the line "Kies een tijd voor het mentorgesprek" and the sender "Pieter Jansen, je mentor"
+- **WHEN** Fenna opens Berichten
+- **THEN** she reads that line, the sender, the text and "Kies een tijd", which opens the page with the times and her invitation chosen
+- @e2e exclude checked live on the vo set (NC 34, PostgreSQL 16) and asserted in ConferenceInvitationsTest and StudentSelfBookingTest
+
+#### Scenario: A parent evening sends no pupil message
+- **GIVEN** a round that does not let pupils book
+- **WHEN** its invitations are written
+- **THEN** they carry no message line, text, sender, moment or button, and her Berichten lists nothing for it
+- @e2e exclude asserted in ConferenceInvitationsTest
+
 ### Requirement: An employer sends a colleague in place of a participant, before the deadline
 
 The employer audience MUST offer `substituteParticipant` as "Collega in zijn plaats" or "Collega in haar plaats" on a participant row of her own organisation's booking, replacing that participant by another person of her organisation while keeping the booking's place, until the course day's substitution deadline. The replaced participant's enrolment MUST be withdrawn with the reason in words and the new participant's enrolment created; after the deadline the action MUST be refused in words.

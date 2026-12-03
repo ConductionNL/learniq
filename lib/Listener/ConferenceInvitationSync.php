@@ -67,7 +67,20 @@ class ConferenceInvitationSync implements IEventListener {
 	/**
 	 * The round fields an invitation depends on.
 	 */
-	private const ROUND_FIELDS = ['invitedLearnerRefs', 'lifecycle', 'name', 'bookingClosesAt', 'bookingMode', 'pupilMayBook', 'tenant_id'];
+	private const ROUND_FIELDS = [
+		'invitedLearnerRefs',
+		'lifecycle',
+		'name',
+		'bookingClosesAt',
+		'bookingMode',
+		'pupilMayBook',
+		'tenant_id',
+		// The pupil's message about the round (board vaartveld/Berichten).
+		'invitationSubject',
+		'invitationText',
+		'invitationSender',
+		'bookingOpensAt',
+	];
 
 	/**
 	 * Constructor.

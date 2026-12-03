@@ -202,7 +202,7 @@ class PortalContributionProviderTest extends TestCase {
 		$this->assertSame([], $manifest['notifications']);
 
 		$collections = $manifest['collections'];
-		$this->assertCount(expectedCount: 25, haystack: $collections);
+		$this->assertCount(expectedCount: 26, haystack: $collections);
 		$this->assertSame(
 			[
 				'studentGrades',
@@ -240,6 +240,7 @@ class PortalContributionProviderTest extends TestCase {
 				'studentElectiveSignUps',
 				// Her invitation to a talk she books herself, its free times, and her talks.
 				'studentConferenceInvitations',
+				'studentConferenceNotices',
 				'studentConferenceTimes',
 				'studentConferenceSignups',
 			],
