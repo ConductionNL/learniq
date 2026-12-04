@@ -594,3 +594,12 @@ The Mentor view of Today (board vaartveld/LqRoleB, "Vandaag in H4b") MUST list, 
 - **GIVEN** Pieter Jansen mentors 3HV-B and teaches its Nederlands in the 1st hour, whose register marks 26 pupils present and Lucas van Dijk absent; Economie in the 3rd hour moved from Lokaal 1.08 to Lokaal 0.21; the 6th hour is the mentor hour; Lichamelijke opvoeding in the 7th hour is cancelled because the teacher is absent; the other lessons are as planned
 - **WHEN** he opens the Mentor view of Today
 - **THEN** Vandaag in mijn mentorklas reads, in order, "1e uur · Nederlands, bij u · 26 aanwezig, Lucas afwezig", "3e uur · Economie in Lokaal 0.21 · Niet in Lokaal 1.08" with pill Ander lokaal, "6e uur · Mentoruur, bij u" and "7e uur · Lichamelijke opvoeding · De docent is afwezig." with pill Vervalt, and no row for the 2nd, 4th or 5th hour
+
+### Requirement: A mentor's Today counts her mentor group in four tiles
+
+The Mentor view of Today (board vaartveld/LqRoleB) MUST show, right under the first card, four tiles over the pupils of the groups whose mentor is the reader: "Present today" (Aanwezig vandaag), her pupils less those a register of today's lessons that are not cancelled marks away (any mark other than present, late or left early) or a parent reported for today, "of <pupils>"; "Pupils with a signal" (Leerlingen met een signaal), her pupils with an attendance flag that is open, being handled or reported; "Talks planned" (Gesprekken gepland), her pupils with a time chosen (booked, acknowledged or confirmed) in one of her conference slots that starts today or later, "of <pupils>"; and "Class average" (Gemiddelde van de klas), the mean of her pupils' current final grades to one decimal, left out when there is none. GET /api/today/counts?view=mentor answers them as the mentor role's tiles (`present-today`, `pupils-with-signal`, `talks-planned`, `class-average`); a teacher who mentors no group counts zero. Each tile opens the list it counts.
+
+#### Scenario: Pieter Jansen's tiles on Monday
+- **GIVEN** Pieter Jansen mentors 3HV-B, 27 pupils; the 1st-hour register marks Lucas van Dijk absent; one pupil has an absence flag reported to the municipality; two parents booked a mentor talk next week; Fenna de Jong's eight current final grades average 6,72
+- **WHEN** he opens the Mentor view of Today
+- **THEN** the tiles read "Aanwezig vandaag 26 van 27", "Leerlingen met een signaal 1", "Gesprekken gepland 2 van 27" and "Gemiddelde van de klas 6,7"

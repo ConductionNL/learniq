@@ -43,6 +43,10 @@ final class TodayTiles {
 	public const INSUFFICIENT_PER_YEAR = 'insufficient-per-year';
 	public const LESSONS_CANCELLED_TODAY = 'lessons-cancelled-today';
 	public const LEAVE_TO_DECIDE = 'leave-to-decide';
+	public const PRESENT_TODAY = 'present-today';
+	public const PUPILS_WITH_SIGNAL = 'pupils-with-signal';
+	public const TALKS_PLANNED = 'talks-planned';
+	public const CLASS_AVERAGE = 'class-average';
 
 	/**
 	 * The tiles per role on Today, in the order the boards draw them.
@@ -52,7 +56,8 @@ final class TodayTiles {
 	public const TILES = [
 		FirstTodayRules::ROLE_GROUP_TEACHER => [self::REGISTERS_NOT_FILLED, self::PARENT_REPORTS_WAITING, self::CONFERENCE_TIMES],
 		FirstTodayRules::ROLE_SUBJECT_TEACHER => [self::REGISTERS_NOT_FILLED, self::SUBMISSIONS_TO_MARK, self::PARENT_REPORTS_WAITING],
-		FirstTodayRules::ROLE_MENTOR => [self::CONFERENCE_TIMES, self::PARENT_REPORTS_WAITING],
+		// Board vaartveld/LqRoleB: Aanwezig vandaag, Leerlingen met een signaal, Gesprekken gepland, Gemiddelde van de klas.
+		FirstTodayRules::ROLE_MENTOR => [self::PRESENT_TODAY, self::PUPILS_WITH_SIGNAL, self::TALKS_PLANNED, self::CLASS_AVERAGE],
 		FirstTodayRules::ROLE_CARE_COORDINATOR => [self::PLANS_ENDING],
 		FirstTodayRules::ROLE_HEAD => [
 			self::REGISTERS_FILLED_PER_GROUP,
@@ -70,6 +75,13 @@ final class TodayTiles {
 	private readonly TodayCountFacts $facts;
 
 	/**
+	 * The counts over the caller's mentor groups.
+	 *
+	 * @var MentorGroupFacts
+	 */
+	private readonly MentorGroupFacts $mentor;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param FirstTodayReader $reader The rows behind each count, read with the caller's rights.
@@ -81,7 +93,8 @@ final class TodayTiles {
 		private readonly FirstTodayReader $reader,
 		private readonly FirstTodayProbe $probe,
 	) {
-		$this->facts = new TodayCountFacts();
+		$this->facts  = new TodayCountFacts();
+		$this->mentor = new MentorGroupFacts();
 	}//end __construct()
 
 	/**
@@ -170,9 +183,42 @@ final class TodayTiles {
 			),
 			self::LESSONS_CANCELLED_TODAY => $this->facts->lessonsCancelledToday(groups: $this->probe->groups(context: $context, own: false)),
 			self::LEAVE_TO_DECIDE => ['count' => count($this->reader->rows(schema: 'leave-request', filters: ['lifecycle' => 'submitted']))],
+			self::PRESENT_TODAY, self::PUPILS_WITH_SIGNAL, self::TALKS_PLANNED, self::CLASS_AVERAGE => $this->mentorCount(tile: $tile, context: $context),
 			default => ['count' => 0],
 		};
 	}//end count()
+
+	/**
+	 * One count over the groups the caller mentors (board vaartveld/LqRoleB).
+	 *
+	 * @param string       $tile    A mentor tile of TILES.
+	 * @param TodayContext $context The caller and now.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/specs/dashboard/spec.md#requirement-a-mentors-today-counts-her-mentor-group-in-four-tiles
+	 */
+	private function mentorCount(string $tile, TodayContext $context): array {
+		$uid    = $context->uid();
+		$groups = $this->mentor->mentored(groups: $this->probe->groups(context: $context, own: false), uid: $uid);
+		if ($groups === []) {
+			return ['count' => 0, 'total' => 0];
+		}
+
+		return match ($tile) {
+			self::PRESENT_TODAY => $this->mentor->presentToday(groups: $groups),
+			self::PUPILS_WITH_SIGNAL => $this->mentor->withSignal(groups: $groups, flags: $this->reader->rows(schema: 'attendance-flag')),
+			self::TALKS_PLANNED => $this->mentor->talksPlanned(
+				groups: $groups,
+				slots: $this->reader->rows(schema: 'conference-slot', filters: ['teacherId' => $uid]),
+				from: $context->today()
+			),
+			default => $this->mentor->classAverage(
+				groups: $groups,
+				finalGrades: $this->reader->rows(schema: 'final-grade', filters: ['current' => true])
+			),
+		};
+	}//end mentorCount()
 
 	/**
 	 * Hand-ins without a grade on the published assignments of the caller's groups.

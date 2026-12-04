@@ -1259,7 +1259,7 @@
 						"id": "mentor-role-tiles",
 						"type": "stat-grid",
 						"title": "To do today",
-						"_note": "today-first-per-school-role T4: the reader's own role tiles. GET /apps/learniq/api/today/counts?view=mentor answers the tiles of her role (lib/Service/Today/TodayTiles::TILES) with `byTile`, the same tiles keyed by a camelCase id; a cell shows only while its count is in that answer, so a role draws only its own tiles, in the order the boards draw them. Each cell opens the list it counts. The widget is hidden when the role has no tiles.",
+						"_note": "Board vaartveld/LqRoleB: the Mentor view's four tiles over the groups she mentors, right under the first card (lib/Service/Today/MentorGroupFacts): Present today (her pupils less those a register of today marks away or a parent reported), Pupils with a signal (an attendance flag not resolved), Talks planned (a time chosen in one of her slots still to come) and Class average (the mean of their current final grades, one decimal). today-first-per-school-role T4: the reader's own role tiles. GET /apps/learniq/api/today/counts?view=mentor answers the tiles of her role (lib/Service/Today/TodayTiles::TILES) with `byTile`, the same tiles keyed by a camelCase id; a cell shows only while its count is in that answer, so a role draws only its own tiles, in the order the boards draw them. Each cell opens the list it counts. The widget is hidden when the role has no tiles.",
 						"visibleWhen": {
 							"endpoint": "/apps/learniq/api/today/counts?view=mentor",
 							"field": "tiles",
@@ -1272,10 +1272,52 @@
 							},
 							"cells": [
 								{
-									"key": "conference-times",
-									"label": "Conference times to confirm",
+									"key": "present-today",
+									"label": "Present today",
+									"icon": "AccountCheckOutline",
+									"valueField": "byTile.presentToday.count",
+									"format": {
+										"style": "decimal",
+										"decimals": 0
+									},
+									"route": {
+										"name": "AttendanceRecords"
+									},
+									"visibleWhen": {
+										"endpoint": "/apps/learniq/api/today/counts?view=mentor",
+										"field": "byTile.presentToday.count",
+										"op": "gte",
+										"value": 0
+									},
+									"caption": "of {byTile.presentToday.total}"
+								},
+								{
+									"key": "pupils-with-signal",
+									"label": "Pupils with a signal",
+									"icon": "AccountAlertOutline",
+									"valueField": "byTile.pupilsWithSignal.count",
+									"format": {
+										"style": "decimal",
+										"decimals": 0
+									},
+									"route": {
+										"name": "AttendanceFlags",
+										"query": {
+											"mentorId": "@me"
+										}
+									},
+									"visibleWhen": {
+										"endpoint": "/apps/learniq/api/today/counts?view=mentor",
+										"field": "byTile.pupilsWithSignal.count",
+										"op": "gte",
+										"value": 0
+									}
+								},
+								{
+									"key": "talks-planned",
+									"label": "Talks planned",
 									"icon": "CalendarClockOutline",
-									"valueField": "byTile.conferenceTimes.count",
+									"valueField": "byTile.talksPlanned.count",
 									"format": {
 										"style": "decimal",
 										"decimals": 0
@@ -1285,31 +1327,33 @@
 									},
 									"visibleWhen": {
 										"endpoint": "/apps/learniq/api/today/counts?view=mentor",
-										"field": "byTile.conferenceTimes.count",
+										"field": "byTile.talksPlanned.count",
 										"op": "gte",
 										"value": 0
 									},
-									"caption": "{byTile.conferenceTimes.chosen} of {byTile.conferenceTimes.total} chosen"
+									"caption": "of {byTile.talksPlanned.total}"
 								},
 								{
-									"key": "parent-reports-waiting",
-									"label": "Parent reports today",
-									"icon": "MessageAlertOutline",
-									"valueField": "byTile.parentReportsWaiting.count",
+									"key": "class-average",
+									"label": "Class average",
+									"icon": "ChartLine",
+									"valueField": "byTile.classAverage.count",
 									"format": {
 										"style": "decimal",
-										"decimals": 0
+										"decimals": 1
 									},
 									"route": {
-										"name": "ExcuseRequests"
+										"name": "FinalGrades",
+										"query": {
+											"current": true
+										}
 									},
 									"visibleWhen": {
 										"endpoint": "/apps/learniq/api/today/counts?view=mentor",
-										"field": "byTile.parentReportsWaiting.count",
+										"field": "byTile.classAverage.count",
 										"op": "gte",
 										"value": 0
-									},
-									"caption": "in {byTile.parentReportsWaiting.groups} groups"
+									}
 								}
 							]
 						}
@@ -1793,7 +1837,7 @@
 								"id": "m1",
 								"widgetId": "mentor-signals",
 								"gridX": 0,
-								"gridY": 3,
+								"gridY": 5,
 								"gridWidth": 8,
 								"gridHeight": 6,
 								"showTitle": true
@@ -1802,7 +1846,7 @@
 								"id": "m2",
 								"widgetId": "mentor-open-signals",
 								"gridX": 8,
-								"gridY": 3,
+								"gridY": 5,
 								"gridWidth": 2,
 								"gridHeight": 2,
 								"showTitle": false,
@@ -1812,7 +1856,7 @@
 								"id": "m4",
 								"widgetId": "today-nearing",
 								"gridX": 8,
-								"gridY": 5,
+								"gridY": 7,
 								"gridWidth": 4,
 								"gridHeight": 4,
 								"showTitle": true
@@ -1821,7 +1865,7 @@
 								"id": "m-group-day",
 								"widgetId": "mentor-group-day",
 								"gridX": 0,
-								"gridY": 9,
+								"gridY": 11,
 								"gridWidth": 8,
 								"gridHeight": 5,
 								"showTitle": true
@@ -1830,17 +1874,17 @@
 								"id": "m5",
 								"widgetId": "mentor-role-tiles",
 								"gridX": 0,
-								"gridY": 14,
-								"gridWidth": 8,
+								"gridY": 3,
+								"gridWidth": 12,
 								"gridHeight": 2,
-								"showTitle": true,
+								"showTitle": false,
 								"sizeToContent": true
 							},
 							{
 								"id": "m6",
 								"widgetId": "mentor-parent-messages",
 								"gridX": 8,
-								"gridY": 9,
+								"gridY": 11,
 								"gridWidth": 4,
 								"gridHeight": 5,
 								"showTitle": true,

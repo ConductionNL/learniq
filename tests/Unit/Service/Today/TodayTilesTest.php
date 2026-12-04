@@ -230,6 +230,47 @@ class TodayTilesTest extends TestCase {
 	}//end testARoleWithoutTilesReadsNothing()
 
 	/**
+	 * Pieter Jansen's Mentor view: four tiles over 3HV-B only (board vaartveld/LqRoleB).
+	 *
+	 * @return void
+	 */
+	public function testTheMentorCountsHerMentorGroupInFourTiles(): void {
+		$service = $this->service(role: 'instructor', segment: 'vo', time: '10:15');
+		$this->reader->expects(self::once())->method('groupsToday')->with(self::anything(), false)->willReturn(
+			[
+				[
+					'cohort' => ['id' => 'h4b', 'mentorId' => 'daan', 'learnerIds' => ['p1', 'p2', 'p3']],
+					'sessions' => [['id' => 's1']],
+					'marks' => ['s1' => ['p1' => ['status' => 'absent-unexcused'], 'p2' => ['status' => 'present']]],
+					'reportRows' => [],
+				],
+				['cohort' => ['id' => 'v4c', 'mentorId' => 'sanne', 'learnerIds' => ['q1']], 'sessions' => [], 'marks' => []],
+			]
+		);
+		$this->reader->method('rows')->willReturnCallback(
+			static fn (string $schema, array $filters=[]): array => match ([$schema, $filters]) {
+				['attendance-flag', []] => [['learnerId' => 'p3', 'lifecycle' => 'reported'], ['learnerId' => 'q1', 'lifecycle' => 'open']],
+				['conference-slot', ['teacherId' => 'daan']] => [['learnerId' => 'p2', 'lifecycle' => 'booked', 'startsAt' => '2026-10-13T16:10:00+02:00']],
+				['final-grade', ['current' => true]] => [['learnerId' => 'p2', 'value' => 6.84]],
+				default => [],
+			}
+		);
+
+		$answer = $service->tilesFor(user: $this->daan(), view: 'mentor');
+
+		self::assertSame(expected: 'mentor', actual: $answer['role']);
+		self::assertSame(
+			expected: [
+				['id' => 'present-today', 'count' => 2, 'total' => 3],
+				['id' => 'pupils-with-signal', 'count' => 1, 'total' => 3],
+				['id' => 'talks-planned', 'count' => 1, 'total' => 3, 'open' => 2],
+				['id' => 'class-average', 'count' => 6.8, 'grades' => 1],
+			],
+			actual: $answer['tiles']
+		);
+	}//end testTheMentorCountsHerMentorGroupInFourTiles()
+
+	/**
 	 * Every tile is keyed by the camelCase form of its id, which a caption token can name.
 	 *
 	 * @return void
@@ -250,6 +291,10 @@ class TodayTilesTest extends TestCase {
 				'parentReportsWaiting',
 				'conferenceTimes',
 				'submissionsToMark',
+				'presentToday',
+				'pupilsWithSignal',
+				'talksPlanned',
+				'classAverage',
 				'plansEnding',
 				'registersFilledPerGroup',
 				'insufficientPerYear',

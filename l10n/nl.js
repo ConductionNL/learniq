@@ -7209,7 +7209,13 @@ OC.L10N.register(
         "Lesson hour %1$s": "%1$se uur",
         "This lesson does not take place": "Deze les gaat niet door",
         "Not in %1$s": "Niet in %1$s",
-        "%1$s %2$s minutes late": "%1$s %2$s minuten te laat"
+        "%1$s %2$s minutes late": "%1$s %2$s minuten te laat",
+        "Present today": "Aanwezig vandaag",
+        "Pupils with a signal": "Leerlingen met een signaal",
+        "Talks planned": "Gesprekken gepland",
+        "Class average": "Gemiddelde van de klas",
+        "of {byTile.presentToday.total}": "van {byTile.presentToday.total}",
+        "of {byTile.talksPlanned.total}": "van {byTile.talksPlanned.total}"
     },
     "nplurals=2; plural=(n != 1);"
 )
