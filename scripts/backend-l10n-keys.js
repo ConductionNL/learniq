@@ -8,18 +8,19 @@
 //
 //   Nextcloud decodes an app's WHOLE l10n/<lang>.json whenever PHP translates
 //   one of its strings: every portal page and mail PHP renders for learniq
-//   decodes the whole nl.json (learniq 637 KB; dossiq's 1.36 MB costs ~6.5 ms
+//   decoded the whole nl.json (learniq 704 KB; dossiq's 1.36 MB cost ~6.5 ms
 //   per render, perf-K2, 29 Nov 2026),
 //   while PHP uses a few percent of those keys. The browser reads only
 //   l10n/<lang>.js. The decision (FINISH-ORDER.md DECISIONS, 29 Nov 2026,
 //   "fleet backend l10n catalogue size", option (a)) is to let the .json hold
 //   only what PHP translates, with this scanner FIRST, so a key the server
 //   translates is never dropped and rendered in English.
+//   scripts/build-l10n-js.js writes that slice from l10n/source/<lang>.json.
 //
 // WHAT COUNTS AS A BACKEND KEY
 //
 //   A catalogue key is a backend key when it appears as a string literal
-//   anywhere in the server tree: lib/, templates/ and appinfo/, in PHP, JSON
+//   anywhere in the server tree's code: lib/, templates/ and appinfo/, in PHP
 //   and XML. That is a deliberate superset. It covers the literal
 //   `$l->t('…')` calls, and also every key PHP translates through a variable,
 //   because in learniq each such key is itself written somewhere in that tree:
@@ -28,6 +29,18 @@
 //   Literals joined with PHP's `.` count as the one string they make, and in a
 //   template only the code between `<?php` and `?>` is read. A plural key
 //   `_<singular>_::_<plural>_` counts when both forms appear.
+//
+//   JSON in that tree (schemas, seeds, example sets, portal declarations) is
+//   NOT read by default: PHP translates none of it unless a dynamic site below
+//   passes it to t(), and every dynamic site is declared. Audited 4 Dec 2026:
+//   one source does, the register file. PortalFieldWords labels a portal field
+//   by its schema property's title and its enum by `x-enum-labels` when the
+//   declaration sets neither, and PortalLabelTranslator translates both, so its
+//   two sites name lib/Settings/learniq_register.json under `json` (paths
+//   relative to the app root). A site may narrow a file to the values under
+//   some property names with `jsonFields` (here `title` and `x-enum-labels`:
+//   the register's descriptions and seed rows reach no t()); without it every
+//   string in the file counts.
 //
 //   What the superset cannot see is a key that reaches `t()` from OUTSIDE the
 //   tree (another app's sentence, a stored row). So every call of `t()` or
@@ -55,8 +68,11 @@ const REPO_ROOT = path.resolve(__dirname, '..')
 /** The directories whose files the server reads. */
 const SERVER_DIRS = ['lib', 'templates', 'appinfo']
 
-/** The file types in those directories that can carry a translatable string. */
-const SERVER_EXTENSIONS = ['.php', '.json', '.xml']
+/**
+ * The file types in those directories whose strings PHP can translate. JSON
+ * counts only for the files a declared site names under `json`.
+ */
+const SERVER_EXTENSIONS = ['.php', '.xml']
 
 /** Where the dynamic call sites are declared. */
 const SITES_FILE = path.join('scripts', 'backend-l10n-dynamic-sites.json')
@@ -360,6 +376,10 @@ function siteProblems(found, declared) {
 		} else if (entry.source !== 'tree' && entry.source !== 'external') {
 			problems.push(`site source must be "tree" or "external": ${site}`)
 		} else if (
+			(entry.json || []).some((rel) => !fs.existsSync(path.join(REPO_ROOT, rel)))
+		) {
+			problems.push(`site names a json file that does not exist: ${site}`)
+		} else if (
 			entry.source === 'external'
 			&& !(Array.isArray(entry.keys) && entry.keys.length > 0)
 		) {
@@ -370,6 +390,62 @@ function siteProblems(found, declared) {
 }
 
 /**
+ * The JSON files the declared sites read, each with the property names whose
+ * values reach t() (`jsonFields`), or null when the whole file counts. A file
+ * that one site reads whole counts whole.
+ *
+ * @param {object} declared - the declared sites
+ * @return {Map<string, Set<string>|null>} file -> property names, or null
+ */
+function jsonSources(declared) {
+	const sources = new Map()
+	for (const entry of Object.values(declared)) {
+		for (const rel of entry.json || []) {
+			const fields = Array.isArray(entry.jsonFields) ? entry.jsonFields : null
+			if (fields === null || sources.get(rel) === null) {
+				sources.set(rel, null)
+				continue
+			}
+			sources.set(rel, new Set([...(sources.get(rel) || []), ...fields]))
+		}
+	}
+	return sources
+}
+
+/**
+ * Every string held under one of the named properties, at any depth: the
+ * value itself, or the strings in the array or map it holds.
+ *
+ * @param {object|Array|string|number|boolean|null} node - the parsed JSON
+ * @param {Set<string>} fields - the property names to collect
+ * @return {string[]} the strings found
+ */
+function valuesUnder(node, fields) {
+	const found = []
+	const strings = (value) => {
+		if (typeof value === 'string') {
+			found.push(value)
+		} else if (value !== null && typeof value === 'object') {
+			Object.values(value).forEach(strings)
+		}
+	}
+	const walk = (value) => {
+		if (value === null || typeof value !== 'object') {
+			return
+		}
+		for (const [key, child] of Object.entries(value)) {
+			if (!Array.isArray(value) && fields.has(key)) {
+				strings(child)
+			} else {
+				walk(child)
+			}
+		}
+	}
+	walk(node)
+	return found
+}
+
+/**
  * Scan the app.
  *
  * @param {string} root The app root.
@@ -377,7 +453,7 @@ function siteProblems(found, declared) {
  */
 function scan(root = REPO_ROOT) {
 	const catalogue =
-		JSON.parse(fs.readFileSync(path.join(root, 'l10n', 'en.json'), 'utf8'))
+		JSON.parse(fs.readFileSync(path.join(root, 'l10n', 'source', 'en.json'), 'utf8'))
 			.translations || {}
 	const literals = new Set()
 	const sites = []
@@ -389,6 +465,15 @@ function scan(root = REPO_ROOT) {
 		}
 	}
 	const declared = declaredSites(root)
+	for (const [rel, fields] of jsonSources(declared)) {
+		const file = path.join(root, rel)
+		if (!fs.existsSync(file)) {
+			continue
+		}
+		const text = fs.readFileSync(file, 'utf8')
+		const found = fields === null ? literalsIn(text, '.json') : valuesUnder(JSON.parse(text), fields)
+		found.forEach((l) => literals.add(l))
+	}
 	const external = Object.values(declared)
 		.filter((entry) => entry.source === 'external')
 		.flatMap((entry) => entry.keys || [])
@@ -396,6 +481,7 @@ function scan(root = REPO_ROOT) {
 	const keys = backendKeys(Object.keys(catalogue), literals)
 	return {
 		keys,
+		literals,
 		total: Object.keys(catalogue).length,
 		sites,
 		problems: siteProblems(sites, declared),
@@ -428,5 +514,6 @@ module.exports = {
 	literalsIn,
 	pluralForms,
 	scan,
+	valuesUnder,
 	siteProblems,
 }

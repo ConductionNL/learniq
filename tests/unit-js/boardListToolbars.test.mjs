@@ -22,8 +22,8 @@ function readJson(rel) {
 }
 
 const REGISTER = readJson('../../lib/Settings/learniq_register.json')
-const EN = readJson('../../l10n/en.json').translations
-const NL = readJson('../../l10n/nl.json').translations
+const EN = readJson('../../l10n/source/en.json').translations
+const NL = readJson('../../l10n/source/nl.json').translations
 const SCHEMAS = {}
 for (const [key, s] of Object.entries(REGISTER.components.schemas)) {
 	SCHEMAS[key] = s

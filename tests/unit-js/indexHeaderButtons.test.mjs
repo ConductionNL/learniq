@@ -36,7 +36,7 @@ const lists = {
 	ConcernReports: ['confidential-counsel.json', ['export'], null],
 }
 
-const nl = JSON.parse(readFileSync(resolve(root, 'l10n/nl.json'), 'utf8')).translations
+const nl = JSON.parse(readFileSync(resolve(root, 'l10n/source/nl.json'), 'utf8')).translations
 
 for (const [id, [fragment, actions, primary]] of Object.entries(lists)) {
 	test(`${id} draws its board's header buttons`, () => {

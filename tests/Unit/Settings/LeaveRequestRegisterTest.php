@@ -123,7 +123,7 @@ class LeaveRequestRegisterTest extends TestCase {
 	 * @spec openspec/changes/archive/2026-11-24-leave-requests-decided-by-the-school/tasks.md
 	 */
 	public function testEverySchemaStringIsInTheCatalogue(): void {
-		$root = __DIR__ . '/../../../l10n/';
+		$root = __DIR__ . '/../../../l10n/source/';
 		$en   = json_decode((string)file_get_contents($root . 'en.json'), true)['translations'];
 		$nl   = json_decode((string)file_get_contents($root . 'nl.json'), true)['translations'];
 

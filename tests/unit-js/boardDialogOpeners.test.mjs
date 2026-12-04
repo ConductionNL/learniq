@@ -24,8 +24,8 @@ for (const [key, s] of Object.entries(REGISTER.components.schemas)) {
 	SCHEMAS[key] = s
 	SCHEMAS[s.slug] = s
 }
-const EN = readJson('../../l10n/en.json').translations
-const NL = readJson('../../l10n/nl.json').translations
+const EN = readJson('../../l10n/source/en.json').translations
+const NL = readJson('../../l10n/source/nl.json').translations
 const MANIFEST_DIR = new URL('../../src/manifest.d/', import.meta.url)
 const PAGES = readdirSync(MANIFEST_DIR)
 	.filter((f) => f.endsWith('.json'))

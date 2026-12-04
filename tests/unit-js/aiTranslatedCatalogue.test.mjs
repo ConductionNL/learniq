@@ -66,7 +66,7 @@ test('the sidecar is an object with only $comment, language and keys', () => {
 
 test('the language names a catalogue that exists', () => {
 	assert.equal(sidecar.language, 'nl')
-	assert.ok(existsSync(resolve(root, `l10n/${sidecar.language}.json`)))
+	assert.ok(existsSync(resolve(root, `l10n/source/${sidecar.language}.json`)))
 })
 
 test('keys is a non-empty array of non-empty strings, unique and sorted by code point', () => {
@@ -90,7 +90,7 @@ test('keys is a non-empty array of non-empty strings, unique and sorted by code 
 })
 
 test('every listed key exists in the catalogue of that language', () => {
-	const catalogue = readJson(`l10n/${sidecar.language}.json`).translations
+	const catalogue = readJson(`l10n/source/${sidecar.language}.json`).translations
 	const missing = sidecar.keys.filter((key) => !(key in catalogue))
 	assert.deepEqual(
 		missing,

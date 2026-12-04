@@ -27,7 +27,7 @@ function read(path) {
 	return readFileSync(resolve(root, path), 'utf8')
 }
 
-const nl = JSON.parse(read('l10n/nl.json')).translations
+const nl = JSON.parse(read('l10n/source/nl.json')).translations
 const dashboards = JSON.parse(read('src/manifest.d/dashboard.json')).pages.filter(
 	(page) => ['Dashboard', 'DashboardAdmin', 'DashboardTeacher', 'DashboardStudent'].includes(page.id),
 )

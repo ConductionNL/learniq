@@ -1,5 +1,5 @@
 {
-    "$comment": "Catalogue keys whose value in l10n/nl.json was written by an AI build lane and not yet reviewed by a human translator. Reviewing one removes it here (Administration > Learniq > AI-translated strings, or by hand in a pull request). New AI-written keys are added in the same pull request that adds them. Convention: docs/Technical/ai-translated-catalogue.md.",
+    "$comment": "Catalogue keys whose value in l10n/source/nl.json was written by an AI build lane and not yet reviewed by a human translator. Reviewing one removes it here (Administration > Learniq > AI-translated strings, or by hand in a pull request). New AI-written keys are added in the same pull request that adds them. Convention: docs/Technical/ai-translated-catalogue.md.",
     "language": "nl",
     "keys": [
         "%1$s of %2$s groups with lessons today filled theirs in.",

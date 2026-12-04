@@ -11,11 +11,25 @@
 		},
 		"lib/Portal/PortalLabelTranslator.php::translateEntry::$entry->value": {
 			"source": "tree",
-			"from": "the English portal manifests learniq builds as PHP arrays in lib/Portal (PortalContributionProvider and the *SitePages classes)"
+			"from": "the English portal manifests learniq builds as PHP arrays in lib/Portal (PortalContributionProvider and the *SitePages classes); and, through PortalFieldWords, a field's schema title and its x-enum-labels from the register file when the declaration sets no label",
+			"json": [
+				"lib/Settings/learniq_register.json"
+			],
+			"jsonFields": [
+				"title",
+				"x-enum-labels"
+			]
 		},
 		"lib/Portal/PortalLabelTranslator.php::translateValueLabels::$label": {
 			"source": "tree",
-			"from": "the value-label maps of PortalValueLabels and the portal manifests in lib/Portal"
+			"from": "the value-label maps of PortalValueLabels and the portal manifests in lib/Portal; and, through PortalFieldWords, a field's schema title and its x-enum-labels from the register file when the declaration sets no label",
+			"json": [
+				"lib/Settings/learniq_register.json"
+			],
+			"jsonFields": [
+				"title",
+				"x-enum-labels"
+			]
 		},
 		"lib/Portal/PortalMessageContacts.php::roleOf::$word": {
 			"source": "tree",

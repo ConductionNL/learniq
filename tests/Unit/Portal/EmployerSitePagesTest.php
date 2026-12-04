@@ -501,7 +501,7 @@ class EmployerSitePagesTest extends TestCase {
 	 */
 	public function testAnOpenedBookingNamesEveryField(): void {
 		$collections = array_column(self::manifest()['collections'], null, 'id');
-		$dutch = json_decode((string)file_get_contents(__DIR__ . '/../../../l10n/nl.json'), true)['translations'];
+		$dutch = json_decode((string)file_get_contents(__DIR__ . '/../../../l10n/source/nl.json'), true)['translations'];
 		foreach (['employerBookings', 'employerComingBookings'] as $id) {
 			$configs = $collections[$id]['fieldConfigs'];
 			foreach (array_diff($collections[$id]['fields'], ['organisationRef']) as $field) {

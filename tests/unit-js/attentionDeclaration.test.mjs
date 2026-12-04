@@ -185,8 +185,8 @@ test('it opens the list the card opens, with the filter the card links with', ()
 
 test('the title, the reason and the action label are in English and in Dutch', () => {
 	// LaunchPad translates with THIS app's catalogues, on the server.
-	const en = readJson('l10n/en.json').translations
-	const nl = readJson('l10n/nl.json').translations
+	const en = readJson('l10n/source/en.json').translations
+	const nl = readJson('l10n/source/nl.json').translations
 	for (const entry of declaration.items) {
 		for (const text of [entry.title, entry.reason, entry.action.label]) {
 			// English reads as written, Dutch is a translation.

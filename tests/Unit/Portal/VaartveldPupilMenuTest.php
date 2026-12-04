@@ -117,7 +117,7 @@ class VaartveldPupilMenuTest extends TestCase {
 		self::assertSame('Mentor talk', $talks[0]['label']);
 		self::assertArrayNotHasKey('menu', $talks[0]);
 
-		$nl = json_decode((string)file_get_contents(__DIR__ . '/../../../l10n/nl.json'), true, 512, JSON_THROW_ON_ERROR);
+		$nl = json_decode((string)file_get_contents(__DIR__ . '/../../../l10n/source/nl.json'), true, 512, JSON_THROW_ON_ERROR);
 		self::assertSame('Mentorgesprek', $nl['translations']['Mentor talk']);
 	}//end testHerMentorTalksAreInTheMenu()
 
@@ -138,7 +138,7 @@ class VaartveldPupilMenuTest extends TestCase {
 		self::assertSame(['cohortName', 'courseName'], array_column($collection['columns'], 'field'));
 		self::assertContains('courseName', $collection['fields']);
 
-		$nl = json_decode((string)file_get_contents(__DIR__ . '/../../../l10n/nl.json'), true, 512, JSON_THROW_ON_ERROR);
+		$nl = json_decode((string)file_get_contents(__DIR__ . '/../../../l10n/source/nl.json'), true, 512, JSON_THROW_ON_ERROR);
 		self::assertSame('Vakken en profiel', $nl['translations']['Subjects and profile']);
 	}//end testHerSubjectsAreInTheMenu()
 }//end class

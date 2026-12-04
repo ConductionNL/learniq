@@ -18,7 +18,7 @@ function readJson(rel) {
 	return JSON.parse(readFileSync(new URL(rel, import.meta.url), 'utf8'))
 }
 const REGISTER = readJson('../../lib/Settings/learniq_register.json')
-const NL = readJson('../../l10n/nl.json').translations
+const NL = readJson('../../l10n/source/nl.json').translations
 const SCHEMAS = Object.fromEntries(
 	Object.values(REGISTER.components.schemas).map((s) => [s.slug, s]),
 )

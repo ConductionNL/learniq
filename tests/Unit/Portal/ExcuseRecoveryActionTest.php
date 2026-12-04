@@ -145,7 +145,7 @@ class ExcuseRecoveryActionTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheSeenLineIsDutch(): void {
-		$nl = json_decode((string)file_get_contents(__DIR__ . '/../../../l10n/nl.json'), true)['translations'];
+		$nl = json_decode((string)file_get_contents(__DIR__ . '/../../../l10n/source/nl.json'), true)['translations'];
 
 		self::assertSame('Gezien door {name} om {time} uur', $nl['Seen by {name} at {time}']);
 		self::assertSame('Beter melden', $nl['Report better']);

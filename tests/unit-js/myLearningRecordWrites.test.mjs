@@ -248,6 +248,6 @@ test('Scenario "A learner takes their record to a new school": the page names wh
 	assert.ok(branch.includes(message), 'a generated export shows the message')
 	assert.ok(branch.includes('{ ref: latestExport.bundleRef }'), 'the message names the bundle\'s place in Files')
 
-	const dutch = JSON.parse(readFileSync(new URL('../../l10n/nl.json', import.meta.url), 'utf8')).translations
+	const dutch = JSON.parse(readFileSync(new URL('../../l10n/source/nl.json', import.meta.url), 'utf8')).translations
 	assert.match(dutch[message], /\{ref\}.*Bestanden/, 'and says so in Dutch too')
 })

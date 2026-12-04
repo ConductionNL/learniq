@@ -4,7 +4,7 @@
  * Learniq PortalLabelTranslator tests
  *
  * The guardian's portal labels arrive in her language: every visible string
- * of the parent manifest has a Dutch entry in l10n/nl.json, the provider
+ * of the parent manifest has a Dutch entry in l10n/source/nl.json, the provider
  * hands the Dutch catalogue's words to portaliq, and identifiers never move.
  *
  * @category Tests
@@ -56,7 +56,7 @@ class PortalLabelTranslatorTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$file = dirname(__DIR__, 3).'/l10n/nl.json';
+		$file = dirname(__DIR__, 3).'/l10n/source/nl.json';
 		$this->dutch = json_decode((string) file_get_contents($file), true)['translations'];
 	}//end setUp()
 
@@ -174,7 +174,7 @@ class PortalLabelTranslatorTest extends TestCase {
 
 		self::assertNotEmpty($strings);
 		$missing = array_values(array_filter($strings, fn (string $text): bool => isset($this->dutch[$text]) === false));
-		self::assertSame([], $missing, 'Parent portal strings without a Dutch entry in l10n/nl.json');
+		self::assertSame([], $missing, 'Parent portal strings without a Dutch entry in l10n/source/nl.json');
 	}//end testEveryParentLabelHasADutchEntry()
 
 	/**
@@ -222,7 +222,7 @@ class PortalLabelTranslatorTest extends TestCase {
 		);
 
 		$missing = array_values(array_filter($strings, fn (string $text): bool => isset($this->dutch[$text]) === false));
-		self::assertSame([], $missing, 'Employer portal strings without a Dutch entry in l10n/nl.json');
+		self::assertSame([], $missing, 'Employer portal strings without a Dutch entry in l10n/source/nl.json');
 	}//end testEveryEmployerLabelHasADutchEntry()
 
 	/**
@@ -235,7 +235,7 @@ class PortalLabelTranslatorTest extends TestCase {
 
 		self::assertNotEmpty($strings);
 		$missing = array_values(array_filter($strings, fn (string $text): bool => isset($this->dutch[$text]) === false));
-		self::assertSame([], $missing, 'Participant portal strings without a Dutch entry in l10n/nl.json');
+		self::assertSame([], $missing, 'Participant portal strings without a Dutch entry in l10n/source/nl.json');
 	}//end testEveryParticipantLabelHasADutchEntry()
 
 	/**
@@ -250,7 +250,7 @@ class PortalLabelTranslatorTest extends TestCase {
 
 		self::assertNotEmpty($strings);
 		$missing = array_values(array_filter($strings, fn (string $text): bool => isset($this->dutch[$text]) === false));
-		self::assertSame([], $missing, 'Pupil portal strings without a Dutch entry in l10n/nl.json');
+		self::assertSame([], $missing, 'Pupil portal strings without a Dutch entry in l10n/source/nl.json');
 	}//end testEveryStudentLabelHasADutchEntry()
 
 	/**
@@ -311,7 +311,7 @@ class PortalLabelTranslatorTest extends TestCase {
 			$strings = self::visibleStrings(manifest: $english);
 			self::assertNotEmpty($strings, $audience);
 			$missing = array_values(array_filter($strings, fn (string $text): bool => isset($this->dutch[$text]) === false));
-			self::assertSame([], $missing, $audience . ' strings without a Dutch entry in l10n/nl.json');
+			self::assertSame([], $missing, $audience . ' strings without a Dutch entry in l10n/source/nl.json');
 		}
 
 		$factory = $this->createMock(IFactory::class);

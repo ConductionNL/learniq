@@ -20,7 +20,7 @@ function readJson (rel) {
   return JSON.parse(readFileSync(new URL(rel, import.meta.url), 'utf8'))
 }
 const REGISTER = readJson('../../lib/Settings/learniq_register.json')
-const NL = readJson('../../l10n/nl.json').translations
+const NL = readJson('../../l10n/source/nl.json').translations
 const PAGES = [
 	...readJson('../../src/manifest.d/guardian-meetings.json').pages,
 	...readJson('../../src/manifest.d/school-calendar.json').pages,

@@ -20,7 +20,7 @@ const VIEW = readFileSync(
 	'utf8',
 )
 const NL = JSON.parse(
-	readFileSync(new URL('../../l10n/nl.json', import.meta.url), 'utf8'),
+	readFileSync(new URL('../../l10n/source/nl.json', import.meta.url), 'utf8'),
 ).translations
 
 test('the screen sends no owner, requester or tenant field', () => {

@@ -290,7 +290,7 @@ class AssessorSitePagesTest extends TestCase {
 			actual: $draft['properties']['criteria']
 		);
 
-		$dutch = json_decode(json: (string) file_get_contents(filename: __DIR__.'/../../../l10n/nl.json'), associative: true)['translations'];
+		$dutch = json_decode(json: (string) file_get_contents(filename: __DIR__.'/../../../l10n/source/nl.json'), associative: true)['translations'];
 		foreach ($action['steps'] as $step) {
 			self::assertArrayHasKey(key: $step['title'], array: $dutch, message: $step['title']);
 			if (isset($step['description']) === true) {
@@ -334,7 +334,7 @@ class AssessorSitePagesTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheSharePageReadsDutch(): void {
-		$dutch = json_decode((string) file_get_contents(dirname(__DIR__, 3).'/l10n/nl.json'), true)['translations'];
+		$dutch = json_decode((string) file_get_contents(dirname(__DIR__, 3).'/l10n/source/nl.json'), true)['translations'];
 		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text): string => ($dutch[$text] ?? $text));
 		$factory = $this->createMock(IFactory::class);

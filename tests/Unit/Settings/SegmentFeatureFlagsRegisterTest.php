@@ -94,7 +94,7 @@ class SegmentFeatureFlagsRegisterTest extends TestCase {
 		self::assertSame($segment['enum'], array_keys($labels));
 		self::assertSame('Training institute', $labels['training']);
 
-		$l10n = __DIR__ . '/../../../l10n/';
+		$l10n = __DIR__ . '/../../../l10n/source/';
 		$en   = json_decode((string)file_get_contents($l10n . 'en.json'), true)['translations'];
 		$nl   = json_decode((string)file_get_contents($l10n . 'nl.json'), true)['translations'];
 		foreach ($labels as $code => $label) {
