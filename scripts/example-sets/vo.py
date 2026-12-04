@@ -2778,17 +2778,27 @@ PUBLIC_TEST_WEEK = [
 ]
 
 
+TEST_WEEK_PUPIL_NOTE = "Kijk goed welke toetsen meetellen voor je schoolexamen."
+
+
 def add_public_test_week(b: Builder, courses: dict) -> None:
     """Toetsweek 1 (9 to 13 November 2026), marked public, with the four 4 havo sittings of the vaartveld Editor
     board (portal-public-index). Runs last and draws no random number, so no earlier uuid or value moves."""
     by_name = {c["name"]: c for c in b.buckets["cohort"]}
     rooms = {r["name"]: r for r in b.buckets["room"]}
     h4 = by_name["4H1"]
+    # Fenna's 3HV-B sits it too (the calendar's "Toetsweek 1, bovenbouw"); the four public sittings stay 4H1's.
+    # Published on 30 September with the message board vaartveld/Berichten draws: written here as
+    # ExamPeriodNoticeHandler writes it at publish, because a load fires no transition.
     period = b.add("exam-period", {
         "name": "Toetsweek 1", "startsOn": "2026-11-09", "endsOn": "2026-11-13",
-        "cohortIds": [h4["uuid"]], "courseIds": [courses[s]["uuid"] for s, *_ in PUBLIC_TEST_WEEK],
+        "cohortIds": [h4["uuid"], by_name["3HV-B"]["uuid"]], "courseIds": [courses[s]["uuid"] for s, *_ in PUBLIC_TEST_WEEK],
         "lifecycle": "published", "public": True,
         "bringList": "Je schoolpas, pennen en potlood, een geodriehoek en je grafische rekenmachine.",
+        "pupilNote": TEST_WEEK_PUPIL_NOTE, "senderLine": "Meneer Smit, teamleider bovenbouw",
+        "noticeSubject": "Toetsweek 1: je rooster staat klaar",
+        "noticeText": "De toetsweek is van 9 tot en met 13 november. " + TEST_WEEK_PUPIL_NOTE,
+        "noticeAt": "2026-09-30T12:05:00+02:00", "pupilNotice": True,
     })
     for s, starts, ends, room in PUBLIC_TEST_WEEK:
         name = courses[s]["name"]

@@ -202,7 +202,7 @@ class PortalContributionProviderTest extends TestCase {
 		$this->assertSame([], $manifest['notifications']);
 
 		$collections = $manifest['collections'];
-		$this->assertCount(expectedCount: 27, haystack: $collections);
+		$this->assertCount(expectedCount: 28, haystack: $collections);
 		$this->assertSame(
 			[
 				'studentGrades',
@@ -223,6 +223,8 @@ class PortalContributionProviderTest extends TestCase {
 				'studentInbox',
 				// Her own new grades as messages, with her mark and average (vaartveld/Berichten).
 				'studentGradeNotices',
+				// Her test week's schedule is ready, as a message (vaartveld/Berichten).
+				'studentTestWeekNotices',
 				// bpv-hours-per-day: the weeks her trainer sent back, as messages.
 				'studentReturnedHours',
 				'studentTests',
@@ -306,6 +308,18 @@ class PortalContributionProviderTest extends TestCase {
 				$via = $collection['via'];
 				$this->assertSame(expected: ['enrolment', 'learnerRef', 'learnerRef'], actual: [$via['schema'], $via['scopeField'], $via['targetField']]);
 				$this->assertArrayNotHasKey(key: 'match', array: $via);
+				continue;
+			}
+
+			if ($collection['id'] === 'studentTestWeekNotices') {
+				// A test week belongs to classes: reached through her live enrolments' groups, as her timetable.
+				$via = $collection['via'];
+				$this->assertSame('cohortIds', $collection['scopeField']);
+				$this->assertSame(
+					expected: ['enrolment', 'learnerRef', 'cohortId', 'scopeField'],
+					actual: [$via['schema'], $via['scopeField'], $via['targetField'], $via['match']]
+				);
+				$this->assertSame(['lifecycle' => 'published', 'pupilNotice' => true], $collection['filter']);
 				continue;
 			}
 

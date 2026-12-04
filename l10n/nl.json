@@ -7299,7 +7299,16 @@
         "A copy of the round's message text.": "Een kopie van de berichttekst van de ronde.",
         "A copy of who the round's message is from; portaliq shows it as the message's sender line.": "Een kopie van van wie het bericht van de ronde is; portaliq toont het als afzenderregel van het bericht.",
         "A copy of the moment the round opens for booking: when the message reaches the pupil.": "Een kopie van het moment waarop de ronde opengaat om te boeken: wanneer het bericht de leerling bereikt.",
-        "The button under the pupil's message (Kies een tijd): her page with the times and this invitation chosen. Written by the server only when the round lets pupils book; portaliq draws it only as a path on its own site.": "De knop onder het bericht van de leerling (Kies een tijd): haar pagina met de tijden, met deze uitnodiging gekozen. De server schrijft hem alleen als leerlingen in de ronde zelf boeken; portaliq toont hem alleen als pad op de eigen site."
+        "The button under the pupil's message (Kies een tijd): her page with the times and this invitation chosen. Written by the server only when the round lets pupils book; portaliq draws it only as a path on its own site.": "De knop onder het bericht van de leerling (Kies een tijd): haar pagina met de tijden, met deze uitnodiging gekozen. De server schrijft hem alleen als leerlingen in de ronde zelf boeken; portaliq toont hem alleen als pad op de eigen site.",
+        "Note to pupils": "Bericht aan leerlingen",
+        "What the pupils of these classes read under the dates when the schedule is published, for example: Kijk goed welke toetsen meetellen voor je schoolexamen.": "Wat de leerlingen van deze klassen onder de data lezen als het rooster gepubliceerd is, bijvoorbeeld: Kijk goed welke toetsen meetellen voor je schoolexamen.",
+        "Who the pupils read the message from, with their role, for example: Meneer Smit, teamleider bovenbouw.": "Van wie de leerlingen het bericht krijgen, met de functie erbij, bijvoorbeeld: Meneer Smit, teamleider bovenbouw.",
+        "The line the pupils of these classes read in their messages when the schedule is published (\"Toetsweek 1: je rooster staat klaar\"). Written by the server at publish (ExamPeriodNoticeHandler).": "De regel die de leerlingen van deze klassen in hun berichten lezen als het rooster gepubliceerd is (\"Toetsweek 1: je rooster staat klaar\"). Schrijft de server bij het publiceren.",
+        "The text of that message: the dates of the test week and the note to pupils. Written by the server at publish.": "De tekst van dat bericht: de data van de toetsweek en het bericht aan leerlingen. Schrijft de server bij het publiceren.",
+        "Message sent": "Bericht verstuurd",
+        "When the schedule was published and the message sent. Written by the server at publish.": "Wanneer het rooster gepubliceerd is en het bericht verstuurd. Schrijft de server bij het publiceren.",
+        "Pupils notified": "Leerlingen bericht gestuurd",
+        "Whether the server wrote the pupils' message about this test week; their messages list only such weeks.": "Of de server het bericht aan de leerlingen over deze toetsweek geschreven heeft; hun berichten tonen alleen zulke weken."
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"

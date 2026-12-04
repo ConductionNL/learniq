@@ -884,6 +884,22 @@ When a grade entry of a pupil is published, the grade roll-up MUST write her own
 - **THEN** the text is "Je leest je beoordeling bij Cijfers." and names no mark or average
 - @e2e exclude asserted in GradeNoticeTest
 
+### Requirement: A pupil reads that her test week schedule is ready
+
+When a test week (`exam-period`) is published, the server MUST write the message its classes' pupils read on the test week (`noticeSubject`, `noticeText`, `noticeAt`, `pupilNotice: true`; ExamPeriodNoticeHandler), and a pupil's Berichten MUST list it (collection `studentTestWeekNotices`, `kind: inbox`, over `exam-period` with `lifecycle: published` and `pupilNotice: true`) when one of its `cohortIds` is a group of one of her active enrolments, the same join her timetable uses. The line is the test week's name with "je rooster staat klaar" ("Toetsweek 1: je rooster staat klaar"); the text names its days ("De toetsweek is van 9 tot en met 13 november.") followed by the planner's own `pupilNote`; the sender is the test week's `senderLine` ("Meneer Smit, teamleider bovenbouw"). A test week still in planning, or one of a class she is not in, is not listed.
+
+#### Scenario: Fenna reads that Toetsweek 1 is ready
+- **GIVEN** Toetsweek 1 of 3HV-B, 9 to 13 November, is published with the note "Kijk goed welke toetsen meetellen voor je schoolexamen."
+- **WHEN** Fenna opens Berichten
+- **THEN** she reads "Toetsweek 1: je rooster staat klaar" from "Meneer Smit, teamleider bovenbouw" with "De toetsweek is van 9 tot en met 13 november. Kijk goed welke toetsen meetellen voor je schoolexamen."
+- @e2e exclude checked live on the vo set (NC 34, PostgreSQL 16) and asserted in ExamPeriodNoticeHandlerTest and TestWeekNoticeTest
+
+#### Scenario: A test week in planning sends nothing
+- **GIVEN** Toetsweek 2 is still in planning
+- **WHEN** Fenna opens Berichten
+- **THEN** no message about Toetsweek 2 is listed
+- @e2e exclude the collection filters on `lifecycle: published` and `pupilNotice`; asserted by the manifest golden
+
 ### Requirement: An employer sends a colleague in place of a participant, before the deadline
 
 The employer audience MUST offer `substituteParticipant` as "Collega in zijn plaats" or "Collega in haar plaats" on a participant row of her own organisation's booking, replacing that participant by another person of her organisation while keeping the booking's place, until the course day's substitution deadline. The replaced participant's enrolment MUST be withdrawn with the reason in words and the new participant's enrolment created; after the deadline the action MUST be refused in words.

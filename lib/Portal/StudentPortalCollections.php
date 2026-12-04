@@ -297,6 +297,50 @@ class StudentPortalCollections {
 	];
 
 	/**
+	 * Her test week's schedule as a message (board vaartveld/Berichten):
+	 * "Toetsweek 1: je rooster staat klaar", with the dates and the
+	 * planner's note, from whoever the school names. A test week belongs to
+	 * classes, not to a pupil, so it is read through her live enrolments, as
+	 * her timetable is: a week counts when one of its `cohortIds` is a group
+	 * she is enrolled in. Every value is written on the week by the server
+	 * when it is published (ExamPeriodNoticeHandler).
+	 */
+	private const STUDENT_TEST_WEEK_NOTICES = [
+		'id' => 'studentTestWeekNotices',
+		'kind' => 'inbox',
+		'register' => self::REGISTER,
+		'schema' => 'exam-period',
+		'scopeField' => 'cohortIds',
+		'scopeClaim' => 'learnerRef',
+		'via' => [
+			'register' => self::REGISTER,
+			'schema' => 'enrolment',
+			'scopeField' => 'learnerRef',
+			'targetField' => 'cohortId',
+			'match' => 'scopeField',
+			'when' => ['field' => 'lifecycle', 'in' => ['active']],
+		],
+		'filter' => ['lifecycle' => 'published', 'pupilNotice' => true],
+		'label' => 'Test weeks',
+		'listable' => true,
+		'minTrust' => 'low',
+		'fields' => [
+			'name',
+			'noticeSubject',
+			'noticeText',
+			'senderLine',
+			'noticeAt',
+			'lifecycle',
+		],
+		'messageFields' => [
+			'subject' => 'noticeSubject',
+			'body' => 'noticeText',
+			'receivedAt' => 'noticeAt',
+		],
+		'senderRoleField' => 'senderLine',
+	];
+
+	/**
 	 * Her weeks of hours her workplace trainer sent back, as messages: the
 	 * line names the day ("Vraag over je uren van dinsdag 29 september"),
 	 * the text is the trainer's question (bpv-hours-per-day). A week drops
@@ -468,7 +512,7 @@ class StudentPortalCollections {
 	/**
 	 * Her absence reports, her inbox and her trainer's questions about her hours.
 	 *
-	 * @return array<int, array<string, mixed>> Four collections.
+	 * @return array<int, array<string, mixed>> Five collections.
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md
 	 */
@@ -480,6 +524,8 @@ class StudentPortalCollections {
 			// `kind: inbox` collections in the shared inbox surface.
 			self::STUDENT_INBOX,
 			self::STUDENT_GRADE_NOTICES,
+			// Her test week's schedule is ready (vaartveld/Berichten).
+			self::STUDENT_TEST_WEEK_NOTICES,
 			self::STUDENT_RETURNED_HOURS,
 		];
 
