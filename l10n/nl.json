@@ -7397,7 +7397,39 @@
         "_Ill today. %n day ill since the summer_::_Ill today. %n days ill since the summer_": [
             "Vandaag ziek. %n dag ziek sinds de zomer",
             "Vandaag ziek. %n dagen ziek sinds de zomer"
-        ]
+        ],
+        "Mentor talks next week": "Mentorgesprekken volgende week",
+        "No time chosen yet": "Nog geen tijd gekozen",
+        "Send a reminder": "Herinnering sturen",
+        "No mentor talks next week": "Volgende week geen mentorgesprekken",
+        "No times on this day": "Geen tijden op deze dag",
+        "%1$s of %2$s planned": "%1$s van %2$s gepland",
+        "Still free": "Nog vrij",
+        "A pupil": "Een leerling",
+        "%1$s and %2$s": "%1$s en %2$s",
+        "Your mentor talks could not be read. Try again.": "Uw mentorgesprekken konden niet worden gelezen. Probeer het opnieuw.",
+        "Every pupil of your mentor group has chosen a time, or choosing has closed.": "Alle leerlingen van uw mentorklas hebben een tijd gekozen, of kiezen kan niet meer.",
+        "These pupils were reminded less than a day ago.": "Deze leerlingen kregen minder dan een dag geleden een herinnering.",
+        "_%n pupil has not chosen a time yet. Choosing is possible until %1$s._::_%n pupils have not chosen a time yet. Choosing is possible until %1$s._": [
+            "%n leerling koos nog geen tijd. Kiezen kan tot en met %1$s.",
+            "%n leerlingen kozen nog geen tijd. Kiezen kan tot en met %1$s."
+        ],
+        "_And %n talk until %1$s_::_And %n talks until %1$s_": [
+            "En %n gesprek tot %1$s uur",
+            "En %n gesprekken tot %1$s uur"
+        ],
+        "_And %n free time until %1$s_::_And %n free times until %1$s_": [
+            "En %n vrije tijd tot %1$s uur",
+            "En %n vrije tijden tot %1$s uur"
+        ],
+        "_%n pupil has been reminded to choose a time._::_%n pupils have been reminded to choose a time._": [
+            "%n leerling kreeg een herinnering om een tijd te kiezen.",
+            "%n leerlingen kregen een herinnering om een tijd te kiezen."
+        ],
+        "Reminder": "Herinnering",
+        "Reminded at": "Herinnerd op",
+        "'sent' once the mentor reminded the pupil to choose a time (Herinnering sturen on her Today); the pupil's portal tells her. Written by the server (MentorTalkReminders); a value sent for it is replaced.": "'sent' zodra de mentor de leerling eraan herinnerde een tijd te kiezen (Herinnering sturen op haar Vandaag); het portaal van de leerling laat het haar weten. Door de server geschreven (MentorTalkReminders); een meegestuurde waarde wordt vervangen.",
+        "When the mentor last reminded the pupil. At most one reminder a day. Written by the server.": "Wanneer de mentor de leerling het laatst herinnerde. Hoogstens één herinnering per dag. Door de server geschreven."
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"

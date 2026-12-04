@@ -9594,6 +9594,71 @@
                 }
             }
         },
+        "/today/mentor-talks": {
+            "get": {
+                "operationId": "mentor-talks-index",
+                "summary": "The mentor's talks of next week, per day",
+                "description": "Mentor talks next week (board vaartveld/LqRoleB, Mentorgesprekken volgende week): the signed-in user's own conference slots of next week in the rounds of the groups she mentors, one group per day {id, name, items: [{id, time, who, free}], rest}; also line ('16 van 27 gepland · Lokaal 1.12'), room, planned, total, open, pending ([{label}] while a round is open for booking and a pupil has no time) and canRemind. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "today-first"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "503": {
+                        "$ref": "#/components/responses/Problem503"
+                    }
+                }
+            }
+        },
+        "/today/mentor-talks/reminders": {
+            "post": {
+                "operationId": "mentor-talks-remind",
+                "summary": "Remind the pupils of her mentor group who chose no time yet",
+                "description": "Herinnering sturen on the mentor talks card: the open conference invitation of every pupil of the groups the signed-in user mentors who has no chosen time, in her rounds open for booking, gets reminder 'sent' and remindedAt, which the pupil's portal notification rule conference.reminder answers. At most once a day per pupil. Answers {reminded, skipped, message}; 404 when nobody waits.",
+                "tags": [
+                    "today-first"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "503": {
+                        "$ref": "#/components/responses/Problem503"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem404"
+                    }
+                }
+            }
+        },
         "/today/bpv-hours/reminders": {
             "post": {
                 "operationId": "bpv-hours-reminder-remind",

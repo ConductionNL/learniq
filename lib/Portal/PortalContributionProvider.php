@@ -598,7 +598,8 @@ class PortalContributionProvider {
 			'actions' => $actions,
 			// The overview and a short menu (site-pupil-portal-design).
 			'pages' => $site->pages(collections: $collections, actions: $actions),
-			'notifications' => [],
+			// The pupil hears when her mentor reminds her to choose a time for the mentor talk.
+			'notifications' => [$booking->conferenceReminderRule()],
 			// Her own school and groups, so the school's events reach her (example-set-declares-its-events T3).
 			'learnerAudience' => StudentPortalCollections::LEARNER_AUDIENCE,
 		];

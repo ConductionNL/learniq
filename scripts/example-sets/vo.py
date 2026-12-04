@@ -2139,7 +2139,9 @@ class FennaStory:
     def add_mentor_talks(self) -> None:
         """Mentor talks: Tuesday 13 October after school and Thursday 15 October in the evening."""
         mentor_name = TEACHER_BY_ID[STORY_MENTOR][1]
-        blocks = [(dt.date(2026, 10, 13), (16, 10), (17, 20)), (dt.date(2026, 10, 15), (18, 30), (19, 40))]
+        # Two evenings of talks every 20 minutes, Tuesday 16.10-19.10 and Thursday 18.30-21.30 (board vaartveld/LqRoleB,
+        # "Mentorgesprekken volgende week").
+        blocks = [(dt.date(2026, 10, 13), (16, 10), (19, 20)), (dt.date(2026, 10, 15), (18, 30), (21, 40))]
         talks = self.b.add("conference-round", {
             "name": "Mentorgesprekken 3HV-B, oktober 2026", "cohortIds": [self.h4b["uuid"]], "teacherIds": [STORY_MENTOR],
             "slotDurationMinutes": 10, "bufferMinutes": 10,
@@ -2165,9 +2167,16 @@ class FennaStory:
             "conferenceRoundId": talks["uuid"], "teacherId": STORY_MENTOR,
             "blocks": [{"startsAt": stamp(d, *s), "endsAt": stamp(d, *e)} for d, s, e in blocks], "lifecycle": "submitted",
         })
-        # Two times are taken already: Tuesday 16.10 and Thursday 18.50, by the parents of two classmates.
-        taken = {(dt.date(2026, 10, 13), 16, 10): (self.others[0], stamp(TODAY, 8, 5)),
-                 (dt.date(2026, 10, 15), 18, 50): (self.others[1], stamp(TODAY, 9, 40))}
+        # Sixteen of the 27 have a time (the mentor's tile and card read "16 van 27 gepland"): Tuesday 16.10 and
+        # Thursday 18.50 by the parents of two classmates first, then fourteen more, booked by a parent or, every
+        # third one, by the pupil herself. Tuesday 16.30 stays free for Noor's story; 11 pupils still have to choose.
+        tue, thu = dt.date(2026, 10, 13), dt.date(2026, 10, 15)
+        taken = {(tue, 16, 10): (self.others[0], stamp(TODAY, 8, 5), "guardian"),
+                 (thu, 18, 50): (self.others[1], stamp(TODAY, 9, 40), "guardian")}
+        more = [(tue, 16, 50), (tue, 17, 10), (tue, 17, 30), (tue, 17, 50), (tue, 18, 30), (tue, 18, 50), (tue, 19, 10),
+                (thu, 18, 30), (thu, 19, 50), (thu, 20, 10), (thu, 20, 30), (thu, 20, 50), (thu, 21, 10), (thu, 21, 30)]
+        for index, (key, pupil) in enumerate(zip(more, self.others[2:])):
+            taken[key] = (pupil, stamp(TODAY, 10 + index // 4, (index % 4) * 15), "pupil" if index % 3 == 2 else "guardian")
         for day, (sh, sm), (eh, em) in blocks:
             start = dt.datetime(day.year, day.month, day.day, sh, sm, tzinfo=AMS)
             end_of_block = dt.datetime(day.year, day.month, day.day, eh, em, tzinfo=AMS)
@@ -2182,9 +2191,11 @@ class FennaStory:
                 }
                 booked = taken.get((day, start.hour, start.minute))
                 if booked is not None:
-                    pupil, at = booked
+                    pupil, at, by = booked
                     slot.update({"learnerId": pupil["nc"], "learnerRef": pupil["profile_obj"]["uuid"],
-                                 "guardianRef": pupil["guardians"][0]["uuid"], "bookedAt": at, "lifecycle": "booked"})
+                                 "bookedAt": at, "lifecycle": "booked"})
+                    if by == "guardian":
+                        slot["guardianRef"] = pupil["guardians"][0]["uuid"]
                 self.b.add("conference-slot", slot)
                 start = end + dt.timedelta(minutes=10)
 

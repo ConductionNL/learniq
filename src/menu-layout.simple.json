@@ -1384,6 +1384,55 @@
 						}
 					},
 					{
+						"id": "mentor-talks",
+						"type": "grouped-cards",
+						"title": "Mentor talks next week",
+						"_note": "Board vaartveld/LqRoleB 'Mentorgesprekken volgende week'. GET /apps/learniq/api/today/mentor-talks answers the reader's talk times of next week in the rounds of the groups she mentors (lib/Service/Today/MentorTalks): one group per day ('Dinsdag 13 oktober'), its first four times with who comes ('Lisa van Dijk', the pupil and the parent who booked: 'Noor Bakker en Arjen Bakker') or 'Nog vrij', and one line for the rest of the day ('En 5 gesprekken tot 19:10'). `line` is '16 van 27 gepland · Lokaal 1.12' (the same count as the Talks planned tile); `pending` says how many of her pupils chose no time yet and until when they can. Herinnering sturen posts /api/today/mentor-talks/reminders: the open invitation of every pupil without a time gets reminder 'sent' and her portal's rule conference.reminder (StudentSelfBooking::conferenceReminderRule) tells her; at most once a day per pupil. The button shows only while a round is open for booking and somebody still has to choose.",
+						"content": {
+							"endpointSource": {
+								"url": "/apps/learniq/api/today/mentor-talks"
+							},
+							"heading": "{line}",
+							"columns": 2,
+							"groupsPath": "groups",
+							"groupTitle": "{name}",
+							"itemTitle": "{time}",
+							"itemMeta": "{who}",
+							"groupLines": [
+								{
+									"text": "{rest}",
+									"when": {
+										"field": "rest",
+										"op": "notEmpty"
+									}
+								}
+							],
+							"extraGroup": {
+								"path": "pending",
+								"title": "No time chosen yet",
+								"itemText": "{label}"
+							},
+							"actions": [
+								{
+									"id": "remind-mentor-talks",
+									"type": "api-call",
+									"label": "Send a reminder",
+									"icon": "BellOutline",
+									"url": "/apps/learniq/api/today/mentor-talks/reminders",
+									"method": "POST",
+									"visibleWhen": {
+										"endpoint": "/apps/learniq/api/today/mentor-talks",
+										"field": "canRemind",
+										"op": "eq",
+										"value": true
+									}
+								}
+							],
+							"emptyText": "No mentor talks next week",
+							"groupEmptyText": "No times on this day"
+						}
+					},
+					{
 						"id": "mentor-group-day",
 						"type": "record-list",
 						"title": "Today in my mentor group",
@@ -1873,10 +1922,19 @@
 								"showTitle": true
 							},
 							{
+								"id": "m-talks",
+								"widgetId": "mentor-talks",
+								"gridX": 0,
+								"gridY": 11,
+								"gridWidth": 8,
+								"gridHeight": 6,
+								"showTitle": true
+							},
+							{
 								"id": "m-group-day",
 								"widgetId": "mentor-group-day",
 								"gridX": 0,
-								"gridY": 11,
+								"gridY": 17,
 								"gridWidth": 8,
 								"gridHeight": 5,
 								"showTitle": true
@@ -1905,7 +1963,7 @@
 								"id": "m3",
 								"widgetId": "today-dashboards",
 								"gridX": 0,
-								"gridY": 16,
+								"gridY": 22,
 								"gridWidth": 12,
 								"gridHeight": 3,
 								"showTitle": false,

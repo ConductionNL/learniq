@@ -199,7 +199,8 @@ class PortalContributionProviderTest extends TestCase {
 
 		$this->assertIsArray($manifest);
 		$this->assertSame('Learniq', $manifest['label']);
-		$this->assertSame([], $manifest['notifications']);
+		// The pupil hears when her mentor reminds her to choose a time (conference.reminder).
+		$this->assertSame(['conference.reminder'], array_column($manifest['notifications'], 'ruleKey'));
 
 		$collections = $manifest['collections'];
 		$this->assertCount(expectedCount: 29, haystack: $collections);
