@@ -99,6 +99,19 @@ The setup wizard MUST offer a `segment` choice step titled "What kind of organis
 - **WHEN** the answer is saved
 - **THEN** it is refused with HTTP 400 and nothing is written
 
+### Requirement: An administrator chooses the kind of organisation from the command line
+`occ learniq:setup --segment <code> [--by <uid>]` MUST store the segment exactly as the wizard's `segment` step does, through the same SegmentService call, so a script without a web server (an image seed) can choose it. An unknown code MUST be refused with nothing written. `setBy` MUST be the `--by` user, which MUST exist, or else the alphabetically first member of the `admin` group.
+
+#### Scenario: An image seed chooses secondary school
+- **GIVEN** a fresh install with user `admin` in group `admin`
+- **WHEN** `occ learniq:setup --segment vo` runs
+- **THEN** the current `LearniqSettings` record carries `segment: vo` and `setBy: admin`
+- **AND** the wizard's `segment` step reports done
+
+#### Scenario: An unknown code is refused
+- **WHEN** `occ learniq:setup --segment kindergarten` runs
+- **THEN** it exits non-zero and nothing is written
+
 ### Requirement: The company set is one consistent company
 `lib/Settings/profiles/corporate.json` MUST describe one fictional company through the 2025-2026 training year: one `School` record for the company, two `Vestiging` sites, eight department cohorts ("Directie en staf", "Financiën en administratie", "ICT", "Verkoop en klantenservice", "Planning en werkvoorbereiding", "Installatie en service", "Magazijn en logistiek", "Werkplaats"), and between 190 and 210 employee profiles. Every employee MUST sit in exactly one department cohort, MUST have a manager in the set (the director excepted), and MUST be enrolled in the code of conduct and the information security courses. An HR adviser and a compliance officer MUST be on Staff. Every attendance mark MUST sit on a session of its own cohort, every session on a working day of the year that is not a public holiday, no room MAY be booked twice at once, and no employee MAY be present in two sessions at once. Every name, address, company and certificate MUST be fictional: credentials carry the signature "voorbeeldgegevens-niet-ondertekend" and an issuer DID on the reserved `.example` domain, and no object MAY carry a BSN.
 

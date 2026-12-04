@@ -416,6 +416,8 @@ Vrij en open source onder de EUPL-1.2-licentie.
         <command>OCA\Learniq\Command\ExampleSetLoadCommand</command>
         <!-- attendance-timetable-calendar-feed: an administrator gives a user a feed address (for a seed). -->
         <command>OCA\Learniq\Command\TimetableFeedAddressCommand</command>
+        <!-- The wizard's segment step for scripts without a web server (an image seed). -->
+        <command>OCA\Learniq\Command\SetupSegmentCommand</command>
     </commands>
 
     <settings>
