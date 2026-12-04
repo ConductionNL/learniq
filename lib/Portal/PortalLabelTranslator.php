@@ -54,6 +54,8 @@ class PortalLabelTranslator {
 	private const VISIBLE_KEYS = [
 		'label',
 		'submitLabel',
+		// The button once a time is chosen, its `{choice}` place filled by portaliq.
+		'choiceSubmitLabel',
 		'successMessage',
 		'unit',
 		'fallback',

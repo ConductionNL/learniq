@@ -122,6 +122,7 @@ class StudentSelfBookingTest extends TestCase {
 		self::assertSame(expected: 'noticeAction', actual: $notices['actionField']);
 		// The times inside the message: portaliq draws the booking form there.
 		self::assertSame(expected: (new StudentSelfBooking())->bookConferenceSlotAction()['id'], actual: $notices['formAction']);
+		self::assertSame(expected: ['slotId'], actual: $notices['formFields'], message: 'the message asks only the time');
 		foreach (['noticeSubject', 'noticeText', 'senderLine', 'noticeAt', 'noticeAction'] as $field) {
 			self::assertContains(needle: $field, haystack: $notices['fields']);
 		}
@@ -169,6 +170,8 @@ class StudentSelfBookingTest extends TestCase {
 		self::assertSame(expected: 'startsAt', actual: $action['optionsProviders']['slotId']['startsField']);
 		self::assertContains(needle: 'startsAt', haystack: $times['fields']);
 		self::assertSame(expected: 'timeChoices', actual: $action['fieldConfigs']['slotId']['widget']);
+		// Once chosen, the button names the time ("Dinsdag 16:30 uur vastleggen").
+		self::assertSame(expected: 'Book {choice}', actual: $action['choiceSubmitLabel']);
 	}//end testSheBooksHerOwnTimeFromTheTimesSheMayBook()
 
 	/**
