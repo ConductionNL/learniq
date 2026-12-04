@@ -99,7 +99,10 @@ class ExamPeriodNoticeHandler implements IEventListener {
 
 		$this->objectService->saveObject(
 			object: $period,
-			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: self::REGISTER, schema: self::SCHEMA))
+			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: self::REGISTER, schema: self::SCHEMA)),
+			// A server write: whoever changed the source may not update every row it touches.
+			_rbac: false,
+			_multitenancy: false
 		);
 	}//end handle()
 
