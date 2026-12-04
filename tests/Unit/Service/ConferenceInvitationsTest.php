@@ -241,6 +241,24 @@ class ConferenceInvitationsTest extends TestCase {
 	}//end testSyncRoundReadsTheRoundsTimesAndIsIdempotent()
 
 	/**
+	 * After a bulk load, which writes rounds without create events, one call
+	 * writes the invitations of every round, and a second writes nothing.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/parent-conferences/spec.md#requirement-loading-a-set-writes-the-invitations-of-its-rounds
+	 */
+	public function testSyncAllRoundsWritesEveryRoundsInvitations(): void {
+		$store = new RegisterFaithfulStore();
+		$store->rows['conference-round'] = [$this->round()];
+		$service = new ConferenceInvitations(objectService: $this->objectService(store: $store));
+
+		self::assertSame(expected: 2, actual: $service->syncAllRounds());
+		self::assertCount(expectedCount: 2, haystack: $store->rows['conference-invitation']);
+		self::assertSame(expected: 0, actual: $service->syncAllRounds(), message: 'a second run writes nothing');
+	}//end testSyncAllRoundsWritesEveryRoundsInvitations()
+
+	/**
 	 * The po set's seeded invitations are what the service would write: one
 	 * row per invited child of each open round, Vera's booked through her
 	 * acknowledged time and Sami's open, every row valid against the schema.

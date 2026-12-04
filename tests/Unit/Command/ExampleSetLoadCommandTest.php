@@ -242,4 +242,31 @@ class ExampleSetLoadCommandTest extends TestCase {
 			actual: ExampleSetLoadCommand::describeFiles(files: ['added' => 1, 'kept' => 2, 'missing' => 3, 'failed' => 4])
 		);
 	}//end testTheFilesAreReported()
+	/**
+	 * The load writes the invitations of the set's conference rounds and says how many.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/parent-conferences/spec.md#requirement-loading-a-set-writes-the-invitations-of-its-rounds
+	 */
+	public function testTheLoadWritesTheConferenceInvitations(): void {
+		$invitations = $this->getMockBuilder(\OCA\Learniq\Service\ConferenceInvitations::class)
+			->disableOriginalConstructor()
+			->onlyMethods(['syncAllRounds'])
+			->getMock();
+		$invitations->expects(self::once())->method('syncAllRounds')->willReturn(27);
+
+		$tester = new CommandTester(
+			new ExampleSetLoadCommand(
+				$this->sets(known: true, result: ['objects' => 1, 'skipped' => 0]),
+				$this->portals(accounts: null),
+				$this->grants(result: null),
+				null,
+				$invitations
+			)
+		);
+		$tester->execute(['set' => 'mbo', '--no-accounts' => true]);
+
+		self::assertStringContainsString(needle: 'Conference invitations: 27 written.', haystack: $tester->getDisplay());
+	}//end testTheLoadWritesTheConferenceInvitations()
 }//end class

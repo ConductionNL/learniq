@@ -60,6 +60,11 @@ class ConferenceInvitations implements ConferenceInvitationsInterface {
 	private const SLOT_SCHEMA = 'conference-slot';
 
 	/**
+	 * The rounds' schema.
+	 */
+	private const ROUND_SCHEMA = 'conference-round';
+
+	/**
 	 * Slot states that mean the child has a conversation time.
 	 */
 	public const TIME_TAKEN = ['booked', 'acknowledged', 'proposed', 'confirmed', 'completed'];
@@ -149,6 +154,38 @@ class ConferenceInvitations implements ConferenceInvitationsInterface {
 
 		return count($writes);
 	}//end syncRound()
+
+	/**
+	 * Bring the invitation rows of every round in step. A bulk load (an
+	 * example set) writes its rounds without the create events that
+	 * ConferenceInvitationSync answers, so the load calls this once after it.
+	 *
+	 * @return int How many rows were written.
+	 *
+	 * @spec openspec/specs/parent-conferences/spec.md#requirement-loading-a-set-writes-the-invitations-of-its-rounds
+	 */
+	public function syncAllRounds(): int {
+		$objects = $this->objectService->findAll(
+			[
+				'filters' => ['register' => self::REGISTER, 'schema' => self::ROUND_SCHEMA],
+				'limit' => 5000,
+			],
+			_rbac: false,
+			_multitenancy: false
+		);
+
+		$written = 0;
+		foreach ($objects as $round) {
+			if (is_array($round) === false) {
+				$round = $round->jsonSerialize();
+			}
+
+			$round['id'] = (string) ($round['id'] ?? ($round['uuid'] ?? ($round['@self']['id'] ?? '')));
+			$written += $this->syncRound(round: $round);
+		}
+
+		return $written;
+	}//end syncAllRounds()
 
 	/**
 	 * The rows to write for a round: a new or changed row per invited child,

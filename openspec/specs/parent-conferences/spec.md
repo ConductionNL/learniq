@@ -461,3 +461,14 @@ The booking page MUST let a guardian pick the round, the child and the teachers 
 - **GIVEN** a round whose `teacherIds` do not include a certain teacher
 - **WHEN** the guardian opens the teacher list
 - **THEN** that teacher is not offered
+
+### Requirement: Loading a set writes the invitations of its rounds
+
+An example-set load writes its conference rounds without the create events that keep a round's invitation rows in step, so `occ learniq:example-set:load` MUST bring the invitation rows of every round in step once after the import (`ConferenceInvitations::syncAllRounds`) and print how many it wrote. A second load writes none. A failure is reported and does not fail the load.
+
+#### Scenario: The vo set's mentor talks reach the pupils after one load
+
+- **GIVEN** the vo set's round "Mentorgesprekken 3HV-B" lets pupils book and invites 27 pupils
+- **WHEN** the set is loaded once
+- **THEN** the load prints "Conference invitations: 27 written." and Fenna reads "Kies een tijd voor het mentorgesprek" in her Berichten
+- @e2e exclude checked live on the vo set (NC 34, PostgreSQL 16); asserted in ConferenceInvitationsTest and ExampleSetLoadCommandTest

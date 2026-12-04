@@ -33,6 +33,7 @@ namespace OCA\Learniq\Command;
 use OCA\Learniq\Kernel\Contracts\ExamplePortalAccountGrantsInterface;
 use OCA\Learniq\Kernel\Contracts\ExamplePortalProvisionerInterface;
 use OCA\Learniq\Kernel\Contracts\SeedProfileServiceInterface;
+use OCA\Learniq\Service\ConferenceInvitations;
 use OCA\Learniq\Service\ElectiveLessonRows;
 use DateTimeImmutable;
 use Symfony\Component\Console\Command\Command;
@@ -57,6 +58,7 @@ class ExampleSetLoadCommand extends Command {
 	 * @param ExamplePortalProvisionerInterface   $portals Creates or names the set's accounts.
 	 * @param ExamplePortalAccountGrantsInterface $grants  Gives the declared learners their portal account.
 	 * @param ElectiveLessonRows|null             $lessons Writes the lesson rows of the set's open optional lessons.
+	 * @param ConferenceInvitations|null          $invitations Writes the invitation rows of the set's conference rounds.
 	 *
 	 * @return void
 	 */
@@ -65,6 +67,7 @@ class ExampleSetLoadCommand extends Command {
 		private readonly ExamplePortalProvisionerInterface $portals,
 		private readonly ExamplePortalAccountGrantsInterface $grants,
 		private readonly ?ElectiveLessonRows $lessons=null,
+		private readonly ?ConferenceInvitations $invitations=null,
 	) {
 		parent::__construct();
 	}//end __construct()
@@ -125,6 +128,17 @@ class ExampleSetLoadCommand extends Command {
 				$output->writeln('Optional lesson dates: ' . $this->lessons->syncOpenOffers(now: new DateTimeImmutable()) . ' written or removed.');
 			} catch (Throwable $exception) {
 				$output->writeln('<comment>Optional lesson dates were not written: ' . $exception->getMessage() . '</comment>');
+			}
+		}
+
+		// The invitations of the set's conference rounds: the load writes the
+		// rounds without the create events that write them otherwise, so a
+		// guardian's task and a pupil's mentor message would be missing.
+		if ($this->invitations !== null) {
+			try {
+				$output->writeln('Conference invitations: ' . $this->invitations->syncAllRounds() . ' written.');
+			} catch (Throwable $exception) {
+				$output->writeln('<comment>Conference invitations were not written: ' . $exception->getMessage() . '</comment>');
 			}
 		}
 
