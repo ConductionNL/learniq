@@ -870,47 +870,54 @@
 					},
 					{
 						"id": "mentor-signals",
-						"type": "object-table",
-						"title": "Signals in my mentor group",
+						"type": "record-list",
+						"title": "Signals in my class",
+						"_note": "Board vaartveld/LqRoleB 'Signalen in mijn klas'. GET /apps/learniq/api/today/mentor-signals answers one row per pupil of the groups the reader mentors who has a signal (lib/Service/Today/MentorSignals), with its kind, the first of: attendance (an attendance flag not resolved, '4 lesuren afwezig zonder melding'), grades (a current final grade below its pass mark, 'Wiskunde A staat op 5,2', or 'Staat 3 vakken onvoldoende, gemiddeld 5,4'), illness (reported ill for today, 'Vandaag ziek. 6 dagen ziek sinds de zomer') and care (a dossier note by somebody else of the last 14 days, 'Nieuwe notitie van Anouk Visser, zorgcoördinator', else a support request still open). The rows are listed in that order of kinds. The Pupils with a signal tile counts the same rows. The header link All pupils opens the pupil list.",
 						"content": {
-							"source": {
-								"register": "learniq",
-								"schema": "attendance-flag",
-								"filter": {
-									"lifecycle": "open",
-									"mentorId": "@me"
-								},
-								"limit": 8
+							"endpointSource": {
+								"url": "/apps/learniq/api/today/mentor-signals",
+								"responsePath": "rows"
 							},
-							"columns": [
-								{
-									"key": "learnerId",
-									"label": "Pupil",
-									"widget": "avatar"
-								},
-								{
-									"key": "flagKind",
-									"label": "Signal",
-									"widget": "badge"
-								},
-								{
-									"key": "daysSinceFlag",
-									"label": "Days",
-									"cellClass": "cn-cell--muted"
-								}
-							],
-							"rowRoute": "AttendanceFlagDetail",
-							"viewAllRoute": {
-								"name": "AttendanceFlags",
-								"query": {
-									"lifecycle": "open",
-									"mentorId": "@me"
-								}
+							"presentation": "rows",
+							"avatar": {
+								"text": "{name}",
+								"letters": 2
 							},
-							"viewAllLabel": "View all",
-							"hideHeader": true,
-							"borderless": true,
-							"emptyText": "No open signals for the pupils you mentor"
+							"title": "{name}",
+							"meta": "{what}",
+							"strongTitle": true,
+							"chevron": false,
+							"pill": {
+								"field": "kindLabel",
+								"variantWhen": [
+									{
+										"when": {
+											"field": "kind",
+											"op": "eq",
+											"value": "attendance"
+										},
+										"variant": "error"
+									},
+									{
+										"when": {
+											"field": "kind",
+											"op": "eq",
+											"value": "grades"
+										},
+										"variant": "warning"
+									},
+									{
+										"when": {
+											"field": "kind",
+											"op": "eq",
+											"value": "illness"
+										},
+										"variant": "primary"
+									}
+								],
+								"variant": "default"
+							},
+							"emptyText": "No signals for the pupils you mentor"
 						}
 					},
 					{
@@ -1259,7 +1266,7 @@
 						"id": "mentor-role-tiles",
 						"type": "stat-grid",
 						"title": "To do today",
-						"_note": "Board vaartveld/LqRoleB: the Mentor view's four tiles over the groups she mentors, right under the first card (lib/Service/Today/MentorGroupFacts): Present today (her pupils less those a register of today marks away or a parent reported), Pupils with a signal (an attendance flag not resolved), Talks planned (a time chosen in one of her slots still to come) and Class average (the mean of their current final grades, one decimal). today-first-per-school-role T4: the reader's own role tiles. GET /apps/learniq/api/today/counts?view=mentor answers the tiles of her role (lib/Service/Today/TodayTiles::TILES) with `byTile`, the same tiles keyed by a camelCase id; a cell shows only while its count is in that answer, so a role draws only its own tiles, in the order the boards draw them. Each cell opens the list it counts. The widget is hidden when the role has no tiles.",
+						"_note": "Board vaartveld/LqRoleB: the Mentor view's four tiles over the groups she mentors, right under the first card (lib/Service/Today/MentorGroupFacts): Present today (her pupils less those a register of today marks away or a parent reported), Pupils with a signal (her pupils with a row in Signals in my class: an attendance flag not resolved, a final grade below its pass mark, reported ill today, or a recent care note or open support request), Talks planned (a time chosen in one of her slots still to come) and Class average (the mean of their current final grades, one decimal). today-first-per-school-role T4: the reader's own role tiles. GET /apps/learniq/api/today/counts?view=mentor answers the tiles of her role (lib/Service/Today/TodayTiles::TILES) with `byTile`, the same tiles keyed by a camelCase id; a cell shows only while its count is in that answer, so a role draws only its own tiles, in the order the boards draw them. Each cell opens the list it counts. The widget is hidden when the role has no tiles.",
 						"visibleWhen": {
 							"endpoint": "/apps/learniq/api/today/counts?view=mentor",
 							"field": "tiles",
@@ -1840,7 +1847,11 @@
 								"gridY": 5,
 								"gridWidth": 8,
 								"gridHeight": 6,
-								"showTitle": true
+								"showTitle": true,
+								"headerLink": {
+									"label": "All pupils",
+									"route": "LearnerProfiles"
+								}
 							},
 							{
 								"id": "m2",

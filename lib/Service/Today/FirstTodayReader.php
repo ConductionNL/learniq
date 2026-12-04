@@ -190,6 +190,50 @@ class FirstTodayReader {
 	}//end profilesOf()
 
 	/**
+	 * What the signals of a mentor's pupils are made of, read with the caller's own rights: their attendance
+	 * flags, current final grades, absence reports, dossier notes and support requests.
+	 *
+	 * @param list<string> $learnerIds The pupils.
+	 *
+	 * @return array<string, list<array<string, mixed>>> `flags`, `finalGrades`, `reports`, `notes`, `supportRequests`.
+	 *
+	 * @spec openspec/specs/dashboard/spec.md#requirement-a-mentors-today-lists-the-signals-in-her-class-one-row-per-pupil
+	 */
+	public function signalSources(array $learnerIds): array {
+		if ($learnerIds === []) {
+			return ['flags' => [], 'finalGrades' => [], 'reports' => [], 'notes' => [], 'supportRequests' => []];
+		}
+
+		$mine = ['learnerId' => $learnerIds];
+		return [
+			'flags' => $this->rows(schema: 'attendance-flag', filters: $mine),
+			'finalGrades' => $this->rows(schema: 'final-grade', filters: $mine + ['current' => true]),
+			'reports' => $this->rows(schema: 'excuse-request', filters: $mine),
+			'notes' => $this->rows(schema: 'dossier-note', filters: $mine),
+			'supportRequests' => $this->rows(schema: 'support-request', filters: $mine),
+		];
+	}//end signalSources()
+
+	/**
+	 * Staff rows keyed by Nextcloud user id, read with the caller's own rights.
+	 *
+	 * @return array<string, array<string, mixed>>
+	 *
+	 * @spec openspec/specs/dashboard/spec.md#requirement-a-mentors-today-lists-the-signals-in-her-class-one-row-per-pupil
+	 */
+	public function staffByUser(): array {
+		$staff = [];
+		foreach ($this->rows(schema: 'staff') as $row) {
+			$uid = (string)($row['ncUserId'] ?? '');
+			if ($uid !== '') {
+				$staff[$uid] = $row;
+			}
+		}
+
+		return $staff;
+	}//end staffByUser()
+
+	/**
 	 * Rows of a schema, read with the caller's own rights.
 	 *
 	 * @param string               $schema  The schema slug.

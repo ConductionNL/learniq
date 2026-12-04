@@ -7376,7 +7376,26 @@
         "Talks planned": "Gesprekken gepland",
         "Class average": "Gemiddelde van de klas",
         "of {byTile.presentToday.total}": "van {byTile.presentToday.total}",
-        "of {byTile.talksPlanned.total}": "van {byTile.talksPlanned.total}"
+        "of {byTile.talksPlanned.total}": "van {byTile.talksPlanned.total}",
+        "Signals in my class": "Signalen in mijn klas",
+        "No signals for the pupils you mentor": "Geen signalen bij de leerlingen van wie u mentor bent",
+        "The signals in your class could not be read. Try again.": "De signalen in uw klas konden niet worden gelezen. Probeer het opnieuw.",
+        "An attendance flag is open": "Er staat een verzuimsignaal open",
+        "%1$s stands at %2$s": "%1$s staat op %2$s",
+        "New note from %1$s": "Nieuwe notitie van %1$s",
+        "Support request: %1$s": "Ondersteuningsvraag: %1$s",
+        "_%n lesson hour absent without notice_::_%n lesson hours absent without notice_": [
+            "%n lesuur afwezig zonder melding",
+            "%n lesuren afwezig zonder melding"
+        ],
+        "_%n subject below a pass, average %1$s_::_%n subjects below a pass, average %1$s_": [
+            "Staat %n vak onvoldoende, gemiddeld %1$s",
+            "Staat %n vakken onvoldoende, gemiddeld %1$s"
+        ],
+        "_Ill today. %n day ill since the summer_::_Ill today. %n days ill since the summer_": [
+            "Vandaag ziek. %n dag ziek sinds de zomer",
+            "Vandaag ziek. %n dagen ziek sinds de zomer"
+        ]
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"

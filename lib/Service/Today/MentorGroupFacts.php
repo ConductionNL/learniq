@@ -42,13 +42,6 @@ final class MentorGroupFacts {
 	private const THERE = ['present', 'late', 'left-early'];
 
 	/**
-	 * Flag states that are still a signal.
-	 *
-	 * @var list<string>
-	 */
-	private const SIGNAL = ['open', 'in-handling', 'reported'];
-
-	/**
 	 * Slot states in which a time is chosen.
 	 *
 	 * @var list<string>
@@ -136,21 +129,21 @@ final class MentorGroupFacts {
 	}//end presentToday()
 
 	/**
-	 * Pupils with a signal: an attendance flag that is not resolved.
+	 * Pupils with a signal: her pupils with a row in Signals in my class (MentorSignals::signals()).
 	 *
-	 * @param list<array<string, mixed>> $groups Her mentor groups.
-	 * @param list<array<string, mixed>> $flags  Attendance flags.
+	 * @param list<array<string, mixed>> $groups  Her mentor groups.
+	 * @param list<array<string, mixed>> $signals Her pupils' signals, one per pupil.
 	 *
 	 * @return array{count: int, total: int}
 	 *
 	 * @spec openspec/specs/dashboard/spec.md#requirement-a-mentors-today-counts-her-mentor-group-in-four-tiles
 	 */
-	public function withSignal(array $groups, array $flags): array {
+	public function withSignal(array $groups, array $signals): array {
 		$pupils = $this->pupils(groups: $groups);
 		$signal = [];
-		foreach ($flags as $flag) {
-			$learnerId = (string)($flag['learnerId'] ?? '');
-			if (isset($pupils[$learnerId]) === true && in_array(($flag['lifecycle'] ?? ''), self::SIGNAL, true) === true) {
+		foreach ($signals as $row) {
+			$learnerId = (string)($row['learnerId'] ?? '');
+			if (isset($pupils[$learnerId]) === true) {
 				$signal[$learnerId] = true;
 			}
 		}

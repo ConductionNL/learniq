@@ -207,7 +207,7 @@ final class TodayTiles {
 
 		return match ($tile) {
 			self::PRESENT_TODAY => $this->mentor->presentToday(groups: $groups),
-			self::PUPILS_WITH_SIGNAL => $this->mentor->withSignal(groups: $groups, flags: $this->reader->rows(schema: 'attendance-flag')),
+			self::PUPILS_WITH_SIGNAL => $this->mentor->withSignal(groups: $groups, signals: $this->signalsOf(groups: $groups, context: $context)),
 			self::TALKS_PLANNED => $this->mentor->talksPlanned(
 				groups: $groups,
 				slots: $this->reader->rows(schema: 'conference-slot', filters: ['teacherId' => $uid]),
@@ -219,6 +219,32 @@ final class TodayTiles {
 			),
 		};
 	}//end mentorCount()
+
+	/**
+	 * The signals of the pupils of her mentor groups, one per pupil (Signals in my class).
+	 *
+	 * @param list<array<string, mixed>> $groups  Her mentor groups.
+	 * @param TodayContext               $context The caller and now.
+	 *
+	 * @return list<array<string, mixed>>
+	 *
+	 * @spec openspec/specs/dashboard/spec.md#requirement-a-mentors-today-lists-the-signals-in-her-class-one-row-per-pupil
+	 */
+	public function signalsOf(array $groups, TodayContext $context): array {
+		$pupils     = $this->mentor->pupils(groups: $groups);
+		$reportRows = [];
+		foreach ($groups as $group) {
+			$reportRows += (array)($group['reportRows'] ?? []);
+		}
+
+		return (new MentorSignals())->signals(
+			pupils: $pupils,
+			reportRows: $reportRows,
+			sources: $this->reader->signalSources(learnerIds: array_map('strval', array_keys($pupils))),
+			uid: $context->uid(),
+			today: $context->today()
+		);
+	}//end signalsOf()
 
 	/**
 	 * Hand-ins without a grade on the published assignments of the caller's groups.

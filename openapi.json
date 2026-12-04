@@ -9563,6 +9563,37 @@
                 }
             }
         },
+        "/today/mentor-signals": {
+            "get": {
+                "operationId": "today-first-signals",
+                "summary": "The signals in the mentor's class, one row per pupil",
+                "description": "Signals in my class (board vaartveld/LqRoleB, Signalen in mijn klas): one row per pupil of the groups the signed-in user mentors who has a signal, with its kind: attendance (an attendance flag not resolved, '4 lesuren afwezig zonder melding'), grades (a current final grade below its pass mark, 'Wiskunde A staat op 5,2'), illness (reported ill for today, 'Vandaag ziek. 6 dagen ziek sinds de zomer') or care (a dossier note by somebody else of the last 14 days, 'Nieuwe notitie van Anouk Visser, zorgcoördinator', else a support request still open). Each row {learnerId, name, initials, kind, kindLabel, what}; also groupName. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "today-first"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "503": {
+                        "$ref": "#/components/responses/Problem503"
+                    }
+                }
+            }
+        },
         "/today/bpv-hours/reminders": {
             "post": {
                 "operationId": "bpv-hours-reminder-remind",

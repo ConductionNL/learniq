@@ -15,6 +15,7 @@ namespace OCA\Learniq\Tests\Unit\Controller;
 
 use OCA\Learniq\Controller\TodayFirstController;
 use OCA\Learniq\Service\Today\FirstTodayService;
+use OCA\Learniq\Service\Today\MentorSignalsService;
 use OCP\AppFramework\Http;
 use OCP\IL10N;
 use OCP\IRequest;
@@ -31,13 +32,19 @@ class TodayFirstControllerTest extends TestCase {
 	/**
 	 * The controller with a signed-in user, or none.
 	 *
-	 * @param FirstTodayService    $service  The service double.
-	 * @param bool                 $signedIn Whether a user is signed in.
-	 * @param array<string, mixed> $params   The query parameters.
+	 * @param FirstTodayService         $service  The service double.
+	 * @param bool                      $signedIn Whether a user is signed in.
+	 * @param array<string, mixed>      $params   The query parameters.
+	 * @param MentorSignalsService|null $signals  The Signals in my class double.
 	 *
 	 * @return TodayFirstController
 	 */
-	private function controller(FirstTodayService $service, bool $signedIn=true, array $params=[]): TodayFirstController {
+	private function controller(
+		FirstTodayService $service,
+		bool $signedIn=true,
+		array $params=[],
+		?MentorSignalsService $signals=null
+	): TodayFirstController {
 		$session = $this->createMock(originalClassName: IUserSession::class);
 		$user = null;
 		if ($signedIn === true) {
@@ -51,7 +58,13 @@ class TodayFirstControllerTest extends TestCase {
 		$request = $this->createMock(originalClassName: IRequest::class);
 		$request->method('getParam')->willReturnCallback(static fn (string $key, mixed $default=null): mixed => ($params[$key] ?? $default));
 
-		return new TodayFirstController(request: $request, userSession: $session, firstToday: $service, l10n: $l10n);
+		return new TodayFirstController(
+			request: $request,
+			userSession: $session,
+			firstToday: $service,
+			l10n: $l10n,
+			signals: $signals ?? $this->createMock(originalClassName: MentorSignalsService::class)
+		);
 	}//end controller()
 
 	/**
@@ -243,4 +256,22 @@ class TodayFirstControllerTest extends TestCase {
 		self::assertSame(expected: Http::STATUS_SERVICE_UNAVAILABLE, actual: $response->getStatus());
 		self::assertSame(expected: 'What waits for the exam committee could not be read. Try again.', actual: $response->getData()['error']);
 	}//end testExamCommitteeAnswersTheListsWithTheAgendaInWords()
+	/**
+	 * Signals in my class comes back as the service answers it; a failed read is a 503.
+	 *
+	 * @return void
+	 */
+	public function testSignalsAnswerTheMentorsRowsOrA503(): void {
+		$signals = $this->createMock(originalClassName: MentorSignalsService::class);
+		$signals->expects(self::exactly(count: 2))->method('signalsFor')->willReturnOnConsecutiveCalls(
+			['rows' => [['learnerId' => 'fenna', 'kind' => 'grades']], 'groupName' => '3HV-B'],
+			null
+		);
+		$controller = $this->controller(service: $this->createMock(originalClassName: FirstTodayService::class), signals: $signals);
+
+		$first = $controller->signals();
+		self::assertSame(expected: 200, actual: $first->getStatus());
+		self::assertSame(expected: '3HV-B', actual: $first->getData()['groupName']);
+		self::assertSame(expected: 503, actual: $controller->signals()->getStatus());
+	}//end testSignalsAnswerTheMentorsRowsOrA503()
 }//end class

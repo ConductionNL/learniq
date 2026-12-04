@@ -603,3 +603,17 @@ The Mentor view of Today (board vaartveld/LqRoleB) MUST show, right under the fi
 - **GIVEN** Pieter Jansen mentors 3HV-B, 27 pupils; the 1st-hour register marks Lucas van Dijk absent; one pupil has an absence flag reported to the municipality; two parents booked a mentor talk next week; Fenna de Jong's eight current final grades average 6,72
 - **WHEN** he opens the Mentor view of Today
 - **THEN** the tiles read "Aanwezig vandaag 26 van 27", "Leerlingen met een signaal 1", "Gesprekken gepland 2 van 27" and "Gemiddelde van de klas 6,7"
+
+### Requirement: A mentor's Today lists the signals in her class, one row per pupil
+
+The Mentor view of Today (board vaartveld/LqRoleB, "Signalen in mijn klas") MUST list, as "Signals in my class", one row per pupil of the groups whose mentor is the reader who has a signal, with its kind as a pill. A pupil's kind MUST be the first that applies of: Absence (Afwezigheid: an attendance flag on her that is open, in handling or reported; the line counts the lesson hours it was raised for, "4 lesuren afwezig zonder melding"), Grades (Cijfers: a current final grade below its pass mark, 5.5 when it names none; one subject reads "<subject> staat op <grade>", more read "Staat <n> vakken onvoldoende, gemiddeld <mean of her current final grades>"), Illness (Ziekte: an absence report with reason illness that covers today; the line counts the school days reported ill since 1 August, today included, "Vandaag ziek. 6 dagen ziek sinds de zomer") and Care (Zorg: a dossier note on her by somebody other than the reader of the last 14 days, "Nieuwe notitie van <name>, <first qualification>", else a support request that is sent and not yet decided, "Ondersteuningsvraag: <domain>"). The rows MUST be listed in that order of kinds. Each row MUST show the pupil's initials, full name, the line and the pill; every row is read with the reader's own rights. The Pupils with a signal tile MUST count the same rows. GET /api/today/mentor-signals answers `{rows, groupName}`; a teacher who mentors no group gets no rows.
+
+#### Scenario: Pieter Jansen's 3HV-B on Monday
+- **GIVEN** Pieter Jansen mentors 3HV-B; Joep Boekweitrode has a reported attendance flag over 5 lesson hours; Fenna de Jong's current final grade for Wiskunde A is 5.2 and her other seven are sufficient; Daan Visser has no flag or failing grade, no report for today, a dossier note Pieter wrote himself and a support request in deliberation on "Gedrag en sociaal-emotionele ontwikkeling"
+- **WHEN** he opens the Mentor view of Today
+- **THEN** Signalen in mijn klas reads, in order, "Joep Boekweitrode · 5 lesuren afwezig zonder melding" (Afwezigheid), "Fenna de Jong · Wiskunde A staat op 5,2" (Cijfers) and "Daan Visser · Ondersteuningsvraag: Gedrag en sociaal-emotionele ontwikkeling" (Zorg), and Leerlingen met een signaal reads 3
+
+#### Scenario: A pupil reported ill today
+- **GIVEN** a parent reported Daan Visser ill for today, and earlier this school year for a Thursday to the next Tuesday
+- **WHEN** his mentor opens the Mentor view of Today
+- **THEN** his row reads "Vandaag ziek. 5 dagen ziek sinds de zomer" with pill Ziekte, and no second row for his support request
