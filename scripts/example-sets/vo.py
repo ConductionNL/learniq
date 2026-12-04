@@ -2003,7 +2003,7 @@ class FennaStory:
             "cohortId": self.h4b["uuid"], "courseId": self.courses[s]["uuid"] if s else None,
             "title": SUBJECTS[s][0] if s else "Mentoruur",
             "startsAt": stamp(day, sh, sm), "endsAt": stamp(day, eh, em),
-            "location": room["name"], "roomId": room["uuid"], "lifecycle": lifecycle,
+            "location": room["name"], "roomId": room["uuid"], "lifecycle": lifecycle, "lessonHour": hour,
         })
 
     def add_lessons(self) -> None:
@@ -2022,6 +2022,13 @@ class FennaStory:
         today[7].update({
             "lifecycle": "cancelled", "changeReasonKind": "teacher-absence", "changeReason": "De docent is afwezig.",
             "affectedLearnerIds": list(self.h4b["learnerIds"]), "affectedParentIds": self.parent_ids,
+        })
+        # The day's message to 3HV-B on its first changed lesson (vaartveld/Berichten), as TimetableDayNoticeHandler
+        # writes it; a load fires no transition.
+        today[3].update({
+            "noticeSubject": "Roosterwijziging voor maandag 5 oktober",
+            "noticeText": "Economie zit het 3e uur in lokaal 0.21. Het 7e uur lichamelijke opvoeding vervalt.",
+            "senderLine": "Roosterkamer", "noticeAt": "2026-10-05T07:30:00+02:00", "pupilNotice": True,
         })
         tuesday = dt.date(2026, 10, 6)
         tuesday_first = self.lesson(tuesday, 1, "EC", "1.08", "scheduled")
@@ -2717,7 +2724,7 @@ def add_lesson_and_store_boards(b: Builder, courses: dict) -> None:
             "cohortId": h4b["uuid"], "courseId": courses[s]["uuid"] if s else None,
             "title": SUBJECTS[s][0] if s else "Mentoruur",
             "startsAt": stamp(WEDNESDAY, sh, sm), "endsAt": stamp(WEDNESDAY, eh, em),
-            "location": rooms[code]["name"], "roomId": rooms[code]["uuid"], **change, **affected,
+            "location": rooms[code]["name"], "roomId": rooms[code]["uuid"], "lessonHour": hour, **change, **affected,
         })
     for s in ("BI", "FA"):
         b.add("subjectteacherassignment", {"cohortId": h4b["uuid"], "courseId": courses[s]["uuid"], "teacherId": SUBJECT_TEACHER[s][1]})

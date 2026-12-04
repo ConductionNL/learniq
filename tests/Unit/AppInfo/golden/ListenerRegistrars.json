@@ -319,6 +319,22 @@
                 "OCA\\Learniq\\Listener\\SessionMoveNoticeHandler",
                 "int"
             ]
+        ],
+        [
+            "registerEventListener",
+            [
+                "OCA\\OpenRegister\\Event\\ObjectTransitionedEvent",
+                "OCA\\Learniq\\Listener\\TimetableDayNoticeHandler",
+                "int"
+            ]
+        ],
+        [
+            "registerEventListener",
+            [
+                "OCA\\OpenRegister\\Event\\ObjectUpdatedEvent",
+                "OCA\\Learniq\\Listener\\TimetableDayNoticeHandler",
+                "int"
+            ]
         ]
     ],
     "filtered": [

@@ -7154,7 +7154,16 @@ OC.L10N.register(
         "Message sent": "Bericht verstuurd",
         "When the schedule was published and the message sent. Written by the server at publish.": "Wanneer het rooster gepubliceerd is en het bericht verstuurd. Schrijft de server bij het publiceren.",
         "Pupils notified": "Leerlingen bericht gestuurd",
-        "Whether the server wrote the pupils' message about this test week; their messages list only such weeks.": "Of de server het bericht aan de leerlingen over deze toetsweek geschreven heeft; hun berichten tonen alleen zulke weken."
+        "Whether the server wrote the pupils' message about this test week; their messages list only such weeks.": "Of de server het bericht aan de leerlingen over deze toetsweek geschreven heeft; hun berichten tonen alleen zulke weken.",
+        "Lesson hour": "Lesuur",
+        "Which lesson hour of the school day this is, 1 for the first. Messages about a change then say \"het 3e uur\" instead of the start time.": "Het hoeveelste lesuur van de schooldag dit is, 1 voor het eerste. Een bericht over een wijziging zegt dan \"het 3e uur\" in plaats van de begintijd.",
+        "The line the group's pupils read about the changes to this day (\"Roosterwijziging voor maandag 5 oktober\"). Written by the server on the day's first changed lesson (TimetableDayNoticeHandler).": "De regel die de leerlingen van de groep lezen over de wijzigingen van deze dag (\"Roosterwijziging voor maandag 5 oktober\"). Schrijft de server op de eerste gewijzigde les van de dag.",
+        "The text of that message: one sentence per changed lesson of the day. Written by the server.": "De tekst van dat bericht: een zin per gewijzigde les van de dag. Schrijft de server.",
+        "Who the pupils read the message from. Written by the server.": "Van wie de leerlingen het bericht krijgen. Schrijft de server.",
+        "When the message about this day was last written. Written by the server.": "Wanneer het bericht over deze dag het laatst geschreven is. Schrijft de server.",
+        "Carries the day's message": "Draagt het bericht van de dag",
+        "Whether this lesson carries the group's message about the changes to this day; the pupils' messages list only such lessons.": "Of deze les het bericht aan de groep over de wijzigingen van deze dag draagt; de berichten van de leerlingen tonen alleen zulke lessen.",
+        "Timetable changes": "Roosterwijzigingen"
     },
     "nplurals=2; plural=(n != 1);"
 )

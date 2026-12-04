@@ -341,6 +341,49 @@ class StudentPortalCollections {
 	];
 
 	/**
+	 * The changes to a day of her timetable as one message (board
+	 * vaartveld/Berichten): "Roosterwijziging voor maandag 5 oktober" from
+	 * the Roosterkamer, with "Economie zit het 3e uur in lokaal 0.21. Het 7e
+	 * uur lichamelijke opvoeding vervalt." The server keeps the message on
+	 * the group's first changed lesson of that day (TimetableDayNoticeHandler);
+	 * lessons belong to groups, so it is read through her live enrolments,
+	 * as her timetable is. Never the affected pupils, parents or substitute.
+	 */
+	private const STUDENT_TIMETABLE_CHANGE_NOTICES = [
+		'id' => 'studentTimetableChangeNotices',
+		'kind' => 'inbox',
+		'register' => self::REGISTER,
+		'schema' => 'session',
+		'scopeField' => 'cohortId',
+		'scopeClaim' => 'learnerRef',
+		'via' => [
+			'register' => self::REGISTER,
+			'schema' => 'enrolment',
+			'scopeField' => 'learnerRef',
+			'targetField' => 'cohortId',
+			'match' => 'scopeField',
+			'when' => ['field' => 'lifecycle', 'in' => ['active']],
+		],
+		'filter' => ['pupilNotice' => true],
+		'label' => 'Timetable changes',
+		'listable' => true,
+		'minTrust' => 'low',
+		'fields' => [
+			'cohortId',
+			'noticeSubject',
+			'noticeText',
+			'senderLine',
+			'noticeAt',
+		],
+		'messageFields' => [
+			'subject' => 'noticeSubject',
+			'body' => 'noticeText',
+			'receivedAt' => 'noticeAt',
+		],
+		'senderRoleField' => 'senderLine',
+	];
+
+	/**
 	 * Her weeks of hours her workplace trainer sent back, as messages: the
 	 * line names the day ("Vraag over je uren van dinsdag 29 september"),
 	 * the text is the trainer's question (bpv-hours-per-day). A week drops
@@ -512,7 +555,7 @@ class StudentPortalCollections {
 	/**
 	 * Her absence reports, her inbox and her trainer's questions about her hours.
 	 *
-	 * @return array<int, array<string, mixed>> Five collections.
+	 * @return array<int, array<string, mixed>> Six collections.
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md
 	 */
@@ -526,6 +569,8 @@ class StudentPortalCollections {
 			self::STUDENT_GRADE_NOTICES,
 			// Her test week's schedule is ready (vaartveld/Berichten).
 			self::STUDENT_TEST_WEEK_NOTICES,
+			// The changes to a day of her timetable (vaartveld/Berichten).
+			self::STUDENT_TIMETABLE_CHANGE_NOTICES,
 			self::STUDENT_RETURNED_HOURS,
 		];
 

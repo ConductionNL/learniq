@@ -900,6 +900,22 @@ When a test week (`exam-period`) is published, the server MUST write the message
 - **THEN** no message about Toetsweek 2 is listed
 - @e2e exclude the collection filters on `lifecycle: published` and `pupilNotice`; asserted by the manifest golden
 
+### Requirement: A pupil reads the changes to her timetable of a day
+
+When a lesson of a group is cancelled, given a substitute, moved or changed for a stated reason, the server MUST keep one message for that group and day on the day's first changed lesson (`noticeSubject`, `noticeText`, `senderLine`, `noticeAt`, `pupilNotice: true`; TimetableDayNoticeHandler) and clear it from the group's other lessons of that day; a pupil's Berichten MUST list it (collection `studentTimetableChangeNotices`, `kind: inbox`, over `session` with `pupilNotice: true`) through her active enrolments' groups, as her timetable is read. The line is "Roosterwijziging voor" with the day ("Roosterwijziging voor maandag 5 oktober"); the text has one sentence per changed lesson in the order of the day, naming the lesson hour when the lesson has a `lessonHour` and its start time otherwise ("Economie zit het 3e uur in lokaal 0.21. Het 7e uur lichamelijke opvoeding vervalt."); the sender is "Roosterkamer". A substitute is told without a name; the affected pupils and parents are never read.
+
+#### Scenario: Fenna reads her Monday's changes
+- **GIVEN** on Monday 5 October 3HV-B's economie (3rd hour) is in lokaal 0.21 and lichamelijke opvoeding (7th hour) is cancelled
+- **WHEN** Fenna opens Berichten
+- **THEN** she reads one message "Roosterwijziging voor maandag 5 oktober" from "Roosterkamer" with "Economie zit het 3e uur in lokaal 0.21. Het 7e uur lichamelijke opvoeding vervalt."
+- @e2e exclude checked live on the vo set (NC 34, PostgreSQL 16) and asserted in TimetableDayNoticeHandlerTest and TimetableDayNoticeTest
+
+#### Scenario: Undoing the first change moves the message
+- **GIVEN** the day's message is on the economie lesson
+- **WHEN** economie's change is undone and lichamelijke opvoeding stays cancelled
+- **THEN** the message is cleared from economie and written on lichamelijke opvoeding with only its sentence
+- @e2e exclude asserted in TimetableDayNoticeHandlerTest
+
 ### Requirement: An employer sends a colleague in place of a participant, before the deadline
 
 The employer audience MUST offer `substituteParticipant` as "Collega in zijn plaats" or "Collega in haar plaats" on a participant row of her own organisation's booking, replacing that participant by another person of her organisation while keeping the booking's place, until the course day's substitution deadline. The replaced participant's enrolment MUST be withdrawn with the reason in words and the new participant's enrolment created; after the deadline the action MUST be refused in words.
