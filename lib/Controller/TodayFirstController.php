@@ -144,7 +144,7 @@ class TodayFirstController extends Controller {
 	/**
 	 * The hand-ins the signed-in teacher has to mark, per assignment of hers (Marking).
 	 *
-	 * @return JSONResponse `{rows, toMark, assignments, arrivedToday}`; 401 without a user; 503 when the read failed.
+	 * @return JSONResponse `{rows, toMark, assignments, arrivedToday, arrivedLine}`; 401 without a user; 503 when the read failed.
 	 *
 	 * @spec openspec/specs/dashboard/spec.md#requirement-a-teachers-today-lists-the-hand-ins-she-has-to-mark-per-assignment
 	 */
@@ -159,7 +159,7 @@ class TodayFirstController extends Controller {
 	/**
 	 * The pupils absent in the signed-in teacher's lessons of today, with why (Absent in my lessons).
 	 *
-	 * @return JSONResponse `{rows, absent, pupils}`; 401 without a user; 503 when the read failed.
+	 * @return JSONResponse `{rows, absent, pupils, pupilsLine}`; 401 without a user; 503 when the read failed.
 	 *
 	 * @spec openspec/specs/dashboard/spec.md#requirement-a-teachers-today-lists-the-pupils-absent-in-her-lessons-with-why
 	 */

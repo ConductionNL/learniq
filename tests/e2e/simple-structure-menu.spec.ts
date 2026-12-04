@@ -184,25 +184,12 @@ test.describe('The simple structure', () => {
 		await expect(
 			lessons.getByRole('link', { name: /^(Week timetable|Weekrooster)$/ }),
 		).toBeVisible()
-		for (const label of [
-			/Lessons today|Lessen vandaag/,
-			/Lessons this week|Lessen deze week/,
-			/Assignments due|Opdrachten deze week/,
-			/Unexcused today|Ongeoorloofd vandaag/,
-		]) {
+		// The two side tiles of board vaartveld/LqToday.
+		for (const label of [/To mark|Na te kijken/, /Reported absent|Afwezig gemeld/]) {
 			await expect(page.getByText(label).first()).toBeVisible({
 				timeout: 30_000,
 			})
 		}
-
-		// A count opens its list by address, not a page that does not exist.
-		// The counter, not the table of the same name drawn above it.
-		await page
-			.getByRole('group', { name: 'today-lessons-today' })
-			.getByRole('link', { name: /^(Lessons today|Lessen vandaag)/ })
-			.click()
-		await expect(page).toHaveURL(/\/sessions\/today/, { timeout: 30_000 })
-		await page.goBack()
 
 		// The role dashboards are one card away.
 		await page

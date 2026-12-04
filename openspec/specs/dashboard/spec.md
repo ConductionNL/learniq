@@ -567,3 +567,12 @@ Today's "Absent in my lessons" (board vaartveld/LqToday, "Afwezig in mijn lessen
 - **GIVEN** Pieter Jansen teaches Nederlands in 3HV-B in the 1st hour; Daan Visser's mother reported him ill at 07:48 today, Lotte de Jong was reported last week for the dentist in the 2nd hour, and the register of his lesson marks Tim Bos absent without a report
 - **WHEN** he opens Today
 - **THEN** Afwezig in mijn lessen reads "Daan Visser · 3HV-B" with "Ziek · gemeld door een ouder om 07:48 uur" and "Tim Bos · 3HV-B" with "Afwezig zonder melding in het 1e uur", and not Lotte de Jong, whose report covers only the 2nd hour
+
+### Requirement: A teacher's Today shows how much she has to mark and how many pupils are reported absent, as two tiles
+
+Today's side column (board vaartveld/LqToday) MUST start with two tiles side by side: "To mark" ("Na te kijken") with the hand-ins of her own assignments she has not marked yet and under it how many of those came in today ("19 kwamen vandaag binnen", "vandaag niets binnengekomen" at zero), and "Reported absent" ("Afwezig gemeld") with the pupils absent in her lessons today and under it the pupils of her groups with a lesson of hers today ("van 102 leerlingen"). Each tile MUST read the same answer as the list under it (GET /api/today/review, GET /api/today/absent), which words the line under the number (arrivedLine, pupilsLine) so one and zero read right. They replace the four register counters Lessons today, Lessons this week, Assignments due and Unexcused today, which the board no longer draws.
+
+#### Scenario: Pieter Jansen's two tiles
+- **GIVEN** Pieter Jansen has 31 hand-ins to mark, 19 of which came in today, and 3 of the 102 pupils with a lesson of his today are absent
+- **WHEN** he opens Today
+- **THEN** the side column starts with "Na te kijken 31 / 19 kwamen vandaag binnen" beside "Afwezig gemeld 3 / van 102 leerlingen", with Afwezig in mijn lessen under them

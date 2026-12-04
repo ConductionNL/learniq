@@ -198,7 +198,7 @@ class FirstTodayService {
 	 * @param IUser $user The teacher.
 	 * @param IL10N $l10n The teacher's language.
 	 *
-	 * @return array{rows: list<array<string, mixed>>, toMark: int, assignments: int, arrivedToday: int}|null
+	 * @return array{rows: list<array<string, mixed>>, toMark: int, assignments: int, arrivedToday: int, arrivedLine: string}|null
 	 *
 	 * @spec openspec/specs/dashboard/spec.md#requirement-a-teachers-today-lists-the-hand-ins-she-has-to-mark-per-assignment
 	 */
@@ -240,7 +240,7 @@ class FirstTodayService {
 	 * @param IUser $user The teacher.
 	 * @param IL10N $l10n The teacher's language.
 	 *
-	 * @return array{rows: list<array<string, mixed>>, absent: int, pupils: int}|null
+	 * @return array{rows: list<array<string, mixed>>, absent: int, pupils: int, pupilsLine: string}|null
 	 *
 	 * @spec openspec/specs/dashboard/spec.md#requirement-a-teachers-today-lists-the-pupils-absent-in-her-lessons-with-why
 	 */

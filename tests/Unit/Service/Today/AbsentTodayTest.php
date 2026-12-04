@@ -40,6 +40,9 @@ class AbsentTodayTest extends TestCase {
 				return $text;
 			}
 		);
+		$l10n->method('n')->willReturnCallback(
+			static fn (string $singular, string $plural, int $count): string => str_replace('%n', (string)$count, ($count === 1 ? $singular : $plural))
+		);
 		$l10n->method('getLanguageCode')->willReturn('nl');
 		return $l10n;
 	}//end l10n()
@@ -128,6 +131,7 @@ class AbsentTodayTest extends TestCase {
 		self::assertSame('Absent without a report in lesson hour 1', $answer['rows'][1]['why']);
 		self::assertSame(2, $answer['absent']);
 		self::assertSame(4, $answer['pupils']);
+		self::assertSame('of 4 pupils', $answer['pupilsLine']);
 	}//end testSheSeesWhoMissesHerLessonsAndWhy()
 
 	/**
@@ -163,5 +167,6 @@ class AbsentTodayTest extends TestCase {
 
 		self::assertSame([], $answer['rows']);
 		self::assertSame(0, $answer['pupils']);
+		self::assertSame('of 0 pupils', $answer['pupilsLine']);
 	}//end testNoLessonOfHersNoRows()
 }//end class
