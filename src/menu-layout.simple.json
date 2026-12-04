@@ -665,7 +665,7 @@
 						"id": "today-lessons",
 						"type": "record-list",
 						"title": "My lessons today",
-						"_note": "Board vaartveld/LqToday 'Mijn lessen vandaag'. GET /apps/learniq/api/today/lessons answers the reader's own lessons of today (lib/Service/Today/LessonsToday): a lesson is hers when she covers it, when the group's subject teacher assignments name her for its course, when it has no course and she mentors the group (the mentor hour), or when the group has no subject teacher assignments. Each row has its lesson hour, its time, subject and group, its room with the marks of a filled register or the group's size, and what its register says: Filled in, To fill in (started without marks, with 'Fill in' opening the roll call of that lesson), Later or Cancelled; her next lesson says so. A free hour between two of her lessons is a row of its own. The board draws the time as a column of its own and the next lesson on a tinted band; the record list draws the hour in front and the time on the meta line. A lesson still to come that holds a test (a published assignment on it that counts in a plan, curriculumPlanComponentId) names the test on its line and reads Test (Toets) in its pill, as the board's 'SO spelling'.",
+						"_note": "Board vaartveld/LqToday 'Mijn lessen vandaag'. GET /apps/learniq/api/today/lessons answers the reader's own lessons of today (lib/Service/Today/LessonsToday): a lesson is hers when she covers it, when the group's subject teacher assignments name her for its course, when it has no course and she mentors the group (the mentor hour), or when the group has no subject teacher assignments. Each row has its lesson hour, its time, subject and group, its room with the marks of a filled register or the group's size, and what its register says: Filled in, To fill in (started without marks, with 'Fill in' opening the roll call of that lesson), Later or Cancelled; her next lesson says so. A free hour between two of her lessons is a row of its own. The time is a column of its own after the hour (secondLeading) and her next lesson sits on a tinted band (bandWhen next), as the board draws them. A lesson still to come that holds a test (a published assignment on it that counts in a plan, curriculumPlanComponentId) names the test on its line and reads Test (Toets) in its pill, as the board's 'SO spelling'.",
 						"content": {
 							"endpointSource": {
 								"url": "/apps/learniq/api/today/lessons",
@@ -673,8 +673,14 @@
 							},
 							"presentation": "rows",
 							"leading": "{hour}",
+							"secondLeading": "{time}",
+							"bandWhen": {
+								"field": "next",
+								"op": "eq",
+								"value": true
+							},
 							"title": "{title}",
-							"meta": "{time} · {line}",
+							"meta": "{line}",
 							"strongTitle": true,
 							"chevron": false,
 							"pill": {
@@ -733,7 +739,7 @@
 						"id": "today-review",
 						"type": "record-list",
 						"title": "Marking",
-						"_note": "Board vaartveld/LqToday 'Nakijken'. GET /apps/learniq/api/today/review answers per published or closed assignment of the reader's own groups and courses (lib/Service/Today/ReviewToday; an assignment is hers as a lesson is, by the group's subject teacher assignments) how many pupils handed in, how many of those she marked and what its deadline says, the latest deadline first, at most five. An assignment shows while it holds hand-ins she has not marked, or while it is published and due within a week. Each row is the assignment and its group, '19 of 27 handed in · today is the last day', '0 of 19 marked' at its end and a bar of the marked share; it opens the assignment. The answer also carries toMark, assignments and arrivedToday for a count. The board's header note '31 stukken in 2 opdrachten' sums a field over the rows, which a record list's header note cannot yet (it fills {total} and {count:...} only).",
+						"_note": "Board vaartveld/LqToday 'Nakijken'. GET /apps/learniq/api/today/review answers per published or closed assignment of the reader's own groups and courses (lib/Service/Today/ReviewToday; an assignment is hers as a lesson is, by the group's subject teacher assignments) how many pupils handed in, how many of those she marked and what its deadline says, the latest deadline first, at most five. An assignment shows while it holds hand-ins she has not marked, or while it is published and due within a week. Each row is the assignment and its group, '19 of 27 handed in · today is the last day', '0 of 19 marked' at its end and a bar of the marked share; it opens the assignment. The answer also carries toMark, assignments and arrivedToday for a count. The header note is the board's '31 stukken in 2 opdrachten': the sum of the rows' toMark over the rows that hold hand-ins to mark (hasOpen); a published assignment due within a week with nothing in yet is a row but not counted there.",
 						"content": {
 							"endpointSource": {
 								"url": "/apps/learniq/api/today/review",
@@ -751,6 +757,7 @@
 							},
 							"rowRoute": "AssignmentDetail",
 							"rowIdField": "id",
+							"headerNote": "{sum:toMark} pieces in {count:hasOpen=true} assignments",
 							"emptyText": "Nothing to mark"
 						}
 					},

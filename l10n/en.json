@@ -6625,6 +6625,7 @@
         "Your lessons of today could not be read. Try again.": "Your lessons of today could not be read. Try again.",
         "No lessons today": "No lessons today",
         "Marking": "Marking",
+        "{sum:toMark} pieces in {count:hasOpen=true} assignments": "{sum:toMark} pieces in {count:hasOpen=true} assignments",
         "Nothing to mark": "Nothing to mark",
         "All assignments": "All assignments",
         "%1$s of %2$s handed in": "%1$s of %2$s handed in",

@@ -223,6 +223,7 @@ final class ReviewToday {
 			'handedIn' => $entry['handedIn'],
 			'marked'   => $entry['marked'],
 			'toMark'   => $entry['open'],
+			'hasOpen'  => ($entry['open'] > 0),
 		];
 	}//end row()
 
