@@ -830,6 +830,28 @@
 						}
 					},
 					{
+						"id": "today-absent",
+						"type": "record-list",
+						"title": "Absent in my lessons",
+						"_note": "Board vaartveld/LqToday 'Afwezig in mijn lessen'. GET /apps/learniq/api/today/absent answers the pupils who miss one of the reader's own lessons of today (lib/Service/Today/AbsentToday; her lessons as in My lessons today): an approved or open absence report that covers today and that lesson's hour, or an absence mark in its register. Each row is the pupil and group with their initials and why: 'Ziek · gemeld door een ouder om 07:48 uur', 'Tandarts in het 2e uur · vooraf gemeld', 'Ziek sinds vrijdag', 'Afwezig zonder melding in het 3e uur'; in the order of her lessons. The answer also carries absent and pupils for a count ('3 van 102 leerlingen').",
+						"content": {
+							"endpointSource": {
+								"url": "/apps/learniq/api/today/absent",
+								"responsePath": "rows"
+							},
+							"presentation": "rows",
+							"avatar": {
+								"text": "{name}",
+								"letters": 2
+							},
+							"title": "{who}",
+							"meta": "{why}",
+							"strongTitle": true,
+							"chevron": false,
+							"emptyText": "Nobody is absent in your lessons"
+						}
+					},
+					{
 						"id": "today-signals",
 						"type": "object-table",
 						"title": "Open attendance flags",
@@ -1730,6 +1752,15 @@
 									"label": "All assignments",
 									"route": "Assignments"
 								}
+							},
+							{
+								"id": "t15",
+								"widgetId": "today-absent",
+								"gridX": 8,
+								"gridY": 7,
+								"gridWidth": 4,
+								"gridHeight": 4,
+								"showTitle": true
 							},
 							{
 								"id": "t10",

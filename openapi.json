@@ -9501,6 +9501,37 @@
                 }
             }
         },
+        "/today/absent": {
+            "get": {
+                "operationId": "today-first-absent",
+                "summary": "The pupils absent in the teacher's lessons of today",
+                "description": "Absent in my lessons (board vaartveld/LqToday, Afwezig in mijn lessen): the pupils who miss one of the signed-in teacher's own lessons of today, by an approved or open absence report that covers today and that lesson's hour or by an absence mark in its register, each with the pupil and group and why ('Ziek · gemeld door een ouder om 07:48 uur', 'Tandarts in het 2e uur · vooraf gemeld', 'Ziek sinds vrijdag', 'Afwezig zonder melding in het 3e uur'), in the order of her lessons. Also the totals: pupils absent and pupils in her groups with a lesson of hers today. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "today-first"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "503": {
+                        "$ref": "#/components/responses/Problem503"
+                    }
+                }
+            }
+        },
         "/today/bpv-hours/reminders": {
             "post": {
                 "operationId": "bpv-hours-reminder-remind",

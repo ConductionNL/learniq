@@ -558,3 +558,12 @@ Today's "Marking" (board vaartveld/LqToday, "Nakijken") MUST list, per published
 - **GIVEN** Pieter Jansen teaches Nederlands in 3HV-B, the Leesverslag of 3HV-B (27 pupils) is due today and 19 pupils handed it in, none marked, and Wiskunde A of 3HV-B (taught by Sander Bos) has hand-ins too
 - **WHEN** he opens Today
 - **THEN** Nakijken reads "Leesverslag · 3HV-B", "19 van 27 ingeleverd · vandaag is de laatste dag" and "0 van 19 nagekeken" with an empty bar, and the Wiskunde A assignment is not in his list
+
+### Requirement: A teacher's Today lists the pupils absent in her lessons, with why
+
+Today's "Absent in my lessons" (board vaartveld/LqToday, "Afwezig in mijn lessen") MUST list the pupils who miss one of the reader's own lessons of today (her lessons as in My lessons today, cancelled lessons left out): a pupil with an approved or open absence report that covers today and that lesson's hour (a report without lesson hours covers the whole day), and a pupil the lesson's register marks absent. Each row MUST show the pupil and group with their initials and why: for an illness that began before today since when ("Ziek sinds vrijdag"); otherwise the reason (Ziek for an illness, else the reporter's own words, else its category), its lesson hours when the report names them, and who reported it at what time when that was today ("gemeld door een ouder om 07:48 uur") or that it was reported in advance; a pupil without a report reads as absent, or absent without a report, in that lesson hour. Rows MUST follow her lessons in order, then the pupil's name. The answer MUST also carry the pupils absent and the pupils of her groups with a lesson of hers today (GET /api/today/absent).
+
+#### Scenario: Pieter Jansen's 3HV-B on Monday
+- **GIVEN** Pieter Jansen teaches Nederlands in 3HV-B in the 1st hour; Daan Visser's mother reported him ill at 07:48 today, Lotte de Jong was reported last week for the dentist in the 2nd hour, and the register of his lesson marks Tim Bos absent without a report
+- **WHEN** he opens Today
+- **THEN** Afwezig in mijn lessen reads "Daan Visser · 3HV-B" with "Ziek · gemeld door een ouder om 07:48 uur" and "Tim Bos · 3HV-B" with "Afwezig zonder melding in het 1e uur", and not Lotte de Jong, whose report covers only the 2nd hour
