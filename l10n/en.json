@@ -6592,7 +6592,16 @@
         "A copy of the round's message text.": "A copy of the round's message text.",
         "A copy of who the round's message is from; portaliq shows it as the message's sender line.": "A copy of who the round's message is from; portaliq shows it as the message's sender line.",
         "A copy of the moment the round opens for booking: when the message reaches the pupil.": "A copy of the moment the round opens for booking: when the message reaches the pupil.",
-        "The button under the pupil's message (Kies een tijd): her page with the times and this invitation chosen. Written by the server only when the round lets pupils book; portaliq draws it only as a path on its own site.": "The button under the pupil's message (Kies een tijd): her page with the times and this invitation chosen. Written by the server only when the round lets pupils book; portaliq draws it only as a path on its own site."
+        "The button under the pupil's message (Kies een tijd): her page with the times and this invitation chosen. Written by the server only when the round lets pupils book; portaliq draws it only as a path on its own site.": "The button under the pupil's message (Kies een tijd): her page with the times and this invitation chosen. Written by the server only when the round lets pupils book; portaliq draws it only as a path on its own site.",
+        "Note to pupils": "Note to pupils",
+        "What the pupils of these classes read under the dates when the schedule is published, for example: Kijk goed welke toetsen meetellen voor je schoolexamen.": "What the pupils of these classes read under the dates when the schedule is published, for example: Kijk goed welke toetsen meetellen voor je schoolexamen.",
+        "Who the pupils read the message from, with their role, for example: Meneer Smit, teamleider bovenbouw.": "Who the pupils read the message from, with their role, for example: Meneer Smit, teamleider bovenbouw.",
+        "The line the pupils of these classes read in their messages when the schedule is published (\"Toetsweek 1: je rooster staat klaar\"). Written by the server at publish (ExamPeriodNoticeHandler).": "The line the pupils of these classes read in their messages when the schedule is published (\"Toetsweek 1: je rooster staat klaar\"). Written by the server at publish (ExamPeriodNoticeHandler).",
+        "The text of that message: the dates of the test week and the note to pupils. Written by the server at publish.": "The text of that message: the dates of the test week and the note to pupils. Written by the server at publish.",
+        "Message sent": "Message sent",
+        "When the schedule was published and the message sent. Written by the server at publish.": "When the schedule was published and the message sent. Written by the server at publish.",
+        "Pupils notified": "Pupils notified",
+        "Whether the server wrote the pupils' message about this test week; their messages list only such weeks.": "Whether the server wrote the pupils' message about this test week; their messages list only such weeks."
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"
