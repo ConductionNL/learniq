@@ -199,10 +199,12 @@ class StudentSelfBooking {
 	/**
 	 * The same invitation as a message in her Berichten (board
 	 * vaartveld/Berichten): the mentor's line and text, who sends it, and
-	 * "Kies een tijd" under it, which opens the page with the times and this
-	 * invitation chosen. Listed while she still has to book, in a round she
-	 * books herself; every value is written on the invitation by the server
-	 * (ConferenceInvitations), so the portal only reads fields.
+	 * the free times inside the message (`formAction`: portaliq draws the
+	 * booking form in the message, its times under their day). Listed while
+	 * she still has to book, in a round she books herself; every value is
+	 * written on the invitation by the server (ConferenceInvitations), so the
+	 * portal only reads fields. `noticeAction` ("Kies een tijd", the page with
+	 * the times) stays for a portal that draws no form in a message.
 	 */
 	private const CONFERENCE_NOTICES = [
 		'id' => 'studentConferenceNotices',
@@ -231,6 +233,9 @@ class StudentSelfBooking {
 		],
 		'senderRoleField' => 'senderLine',
 		'actionField' => 'noticeAction',
+		'formAction' => 'bookConferenceSlotAsPupil',
+		// The message asks only the time (the note stays on the booking page).
+		'formFields' => ['slotId'],
 	];
 
 	/**
@@ -244,10 +249,12 @@ class StudentSelfBooking {
 		'schema' => 'conference-slot',
 		'labelField' => 'slotLabel',
 		'valueField' => 'id',
+		// The moment of each time: the picker groups the times by day.
+		'startsField' => 'startsAt',
 	];
 
 	private const BOOK_TIME_FIELD_CONFIGS = [
-		'slotId' => ['label' => 'Time', 'required' => true],
+		'slotId' => ['label' => 'Time', 'required' => true, 'widget' => 'timeChoices'],
 		'notes' => ['label' => 'Anything your mentor should know beforehand'],
 	];
 
@@ -441,6 +448,8 @@ class StudentSelfBooking {
 			'optionsProviders' => ['slotId' => self::BOOK_TIME_OPTIONS],
 			'fieldConfigs' => self::BOOK_TIME_FIELD_CONFIGS,
 			'submitLabel' => 'Book this time',
+			// Once a time is chosen the button names it: "Dinsdag 16:30 uur vastleggen".
+			'choiceSubmitLabel' => 'Book {choice}',
 			'successMessage' => 'The time is yours. Your parents get a message about it.',
 		];
 	}//end bookConferenceSlotAction()

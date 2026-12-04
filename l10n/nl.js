@@ -3874,6 +3874,7 @@ OC.L10N.register(
         "Free times you can book": "Vrije tijden die u kunt boeken",
         "Book a time": "Tijd boeken",
         "Book this time": "Deze tijd boeken",
+        "Book {choice}": "{choice} vastleggen",
         "The time is yours. The teacher still acknowledges it; you see the status under your conference times.": "De tijd is voor u. De leerkracht bevestigt hem nog; de status ziet u bij uw gesprekstijden.",
         "Cancel this time": "Deze tijd annuleren",
         "The time is cancelled. You can book another free time while booking is open.": "De tijd is geannuleerd. Zolang het boeken open is, kunt u een andere vrije tijd kiezen.",
