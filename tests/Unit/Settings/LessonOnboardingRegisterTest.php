@@ -165,7 +165,7 @@ class LessonOnboardingRegisterTest extends TestCase {
 		$this->assertNotContains('teacherNote', $lesson['properties']['blocks']['items']['properties']['type']['enum']);
 		$this->assertTrue(version_compare($lesson['version'], '0.5.0', '>='));
 		$this->assertTrue(version_compare($this->config['info']['version'], '0.25.0', '>='));
-		$this->assertStringContainsString('office-file-lesson-onboarding', $this->config['info']['x-changelog']);
+		$this->assertStringContainsString(needle: 'office-file-lesson-onboarding', haystack: $this->config['info']['x-changelog']);
 
 	}//end testTeacherNotesAreNotLessonBlocks()
 }//end class
