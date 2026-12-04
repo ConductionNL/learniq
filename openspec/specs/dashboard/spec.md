@@ -540,3 +540,12 @@ Today MUST offer per role the tiles of the proposal's table that learniq can cou
 - **GIVEN** seven of eight groups filled their register
 - **WHEN** the directeur opens Today
 - **THEN** "Aanwezigheid per groep" reads "7 van 8 registers ingevuld", and opening it lists groep 3 as not filled
+
+### Requirement: A teacher's Today lists her own lessons of the day with what each register says
+
+Today's "My lessons today" (board vaartveld/LqToday, "Mijn lessen vandaag") MUST list the reader's own lessons of today in order: a lesson she covers, a lesson whose course the group's subject teacher assignments give her, a lesson without a course in a group she mentors, and every lesson of a group without subject teacher assignments. Each row MUST show its lesson hour and time, subject and group, its room and what its register says: Filled in with the saved marks (present, ill, late, absent), To fill in when it started without marks with an action that opens the roll call of that lesson, Later with the group's size, or Cancelled. Her first lesson still to start that is not cancelled MUST say it is her next lesson. A lesson hour between two of her lessons MUST show as a free period. The list MUST read only groups whose register she may open (GET /api/today/lessons).
+
+#### Scenario: Pieter Jansen at the break
+- **GIVEN** Pieter Jansen teaches Nederlands in 3HV-B in the 1st and 4th hour, mentors it, and filled the register of the 1st hour (25 present, 1 ill, 1 late)
+- **WHEN** he opens Today at 10:15
+- **THEN** he reads "1 · Nederlands · 3HV-B · 08:30 - 09:20 · Lokaal 1.12 · 25 aanwezig, 1 ziek, 1 te laat" with "Ingevuld", then "Tussenuur" for the 2nd and 3rd hour, then the 4th hour with "uw volgende les" and "Straks", and the Mentoruur in the 6th hour; Wiskunde A and Economie of 3HV-B are not in his list

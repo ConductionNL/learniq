@@ -746,52 +746,61 @@
 					},
 					{
 						"id": "today-lessons",
-						"type": "object-table",
-						"title": "Lessons today",
+						"type": "record-list",
+						"title": "My lessons today",
+						"_note": "Board vaartveld/LqToday 'Mijn lessen vandaag'. GET /apps/learniq/api/today/lessons answers the reader's own lessons of today (lib/Service/Today/LessonsToday): a lesson is hers when she covers it, when the group's subject teacher assignments name her for its course, when it has no course and she mentors the group (the mentor hour), or when the group has no subject teacher assignments. Each row has its lesson hour, its time, subject and group, its room with the marks of a filled register or the group's size, and what its register says: Filled in, To fill in (started without marks, with 'Fill in' opening the roll call of that lesson), Later or Cancelled; her next lesson says so. A free hour between two of her lessons is a row of its own. The board draws the time as a column of its own and the next lesson on a tinted band; the record list draws the hour in front and the time on the meta line.",
 						"content": {
-							"source": {
-								"register": "learniq",
-								"schema": "Session",
-								"filter": {
-									"startsAt": {
-										"gte": "@today",
-										"lt": "@today+1d"
+							"endpointSource": {
+								"url": "/apps/learniq/api/today/lessons",
+								"responsePath": "lessons"
+							},
+							"presentation": "rows",
+							"leading": "{hour}",
+							"title": "{title}",
+							"meta": "{time} · {line}",
+							"strongTitle": true,
+							"chevron": false,
+							"pill": {
+								"field": "stateLabel",
+								"variantWhen": [
+									{
+										"when": {
+											"field": "state",
+											"op": "eq",
+											"value": "filled"
+										},
+										"variant": "success"
+									},
+									{
+										"when": {
+											"field": "state",
+											"op": "eq",
+											"value": "open"
+										},
+										"variant": "warning"
+									},
+									{
+										"when": {
+											"field": "state",
+											"op": "eq",
+											"value": "cancelled"
+										},
+										"variant": "error"
+									}
+								],
+								"variant": "default"
+							},
+							"rowAction": {
+								"type": "navigate",
+								"label": "",
+								"labels": {
+									"field": "state",
+									"map": {
+										"open": "Fill in"
 									}
 								},
-								"order": {
-									"startsAt": "asc"
-								},
-								"limit": 8
+								"target": "@object.fillPath"
 							},
-							"columns": [
-								{
-									"key": "startsAt",
-									"label": "Time",
-									"widget": "date",
-									"widgetProps": {
-										"timeOnly": true
-									},
-									"width": "6rem",
-									"cellClass": "cn-cell--strong"
-								},
-								{
-									"key": "title",
-									"label": "Lesson",
-									"cellClass": "cn-cell--strong"
-								},
-								{
-									"key": "location",
-									"label": "Room",
-									"cellClass": "cn-cell--muted"
-								}
-							],
-							"rowRoute": "SessionDetail",
-							"viewAllRoute": {
-								"name": "SessionsToday"
-							},
-							"viewAllLabel": "View all",
-							"hideHeader": true,
-							"borderless": true,
 							"emptyText": "No lessons today"
 						}
 					},

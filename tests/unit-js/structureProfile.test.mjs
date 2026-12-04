@@ -1934,14 +1934,30 @@ test('Today sits in two columns as the board draws it', () => {
 	)
 })
 
+test('My lessons today reads her own lessons and fills a register in place', () => {
+	const lessons = TEACHER.widgets.find((widget) => widget.id === 'today-lessons')
+	assert.equal(lessons.type, 'record-list')
+	assert.equal(lessons.content.endpointSource.url, '/apps/learniq/api/today/lessons')
+	assert.equal(lessons.content.endpointSource.responsePath, 'lessons')
+	// Only a lesson to fill in carries the action, and it opens the roll call the row names.
+	assert.equal(lessons.content.rowAction.type, 'navigate')
+	assert.equal(lessons.content.rowAction.label, '')
+	assert.deepEqual(lessons.content.rowAction.labels, { field: 'state', map: { open: 'Fill in' } })
+	assert.equal(lessons.content.rowAction.target, '@object.fillPath')
+	const routes = readFileSync(new URL('../../appinfo/routes.php', import.meta.url), 'utf8')
+	assert.match(routes, /'todayFirst#lessons', 'url' => '\/api\/today\/lessons'/)
+})
+
 test('the two lists on Today open what they show', () => {
 	const pages = build(SIMPLE, 'instructor').pages
 	const pageOf = (name) => pages.find((candidate) => candidate.id === name)
 	const lists = TEACHER.widgets.filter(
 		(widget) => widget.type === 'object-table',
 	)
-	// Three since attendance-warns-before-the-threshold added Nearly 16 hours.
-	assert.equal(lists.length, 3)
+	// Three since attendance-warns-before-the-threshold added Nearly 16 hours;
+	// two since My lessons today reads the teacher's own lessons from an
+	// endpoint (board vaartveld/LqToday).
+	assert.equal(lists.length, 2)
 	for (const list of lists) {
 		const { source, columns, rowRoute, viewAllRoute } = list.content
 		const schema = schemaOf(source.schema)

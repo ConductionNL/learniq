@@ -29,6 +29,7 @@ namespace OCA\Learniq\Service\Today;
 
 use OCA\Learniq\Kernel\Contracts\DashboardRoleServiceInterface;
 use OCA\Learniq\Kernel\Contracts\SegmentServiceInterface;
+use OCP\IL10N;
 use OCP\IUser;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -160,6 +161,39 @@ class FirstTodayService {
 			return null;
 		}
 	}//end tilesFor()
+
+	/**
+	 * The signed-in teacher's own lessons of today, for My lessons today.
+	 *
+	 * Null when the read failed, so the page says so instead of showing an
+	 * empty day.
+	 *
+	 * @param IUser $user The teacher.
+	 * @param IL10N $l10n The teacher's language.
+	 *
+	 * @return array{lessons: list<array<string, mixed>>}|null
+	 *
+	 * @spec openspec/specs/dashboard/spec.md#requirement-a-teachers-today-lists-her-own-lessons-of-the-day-with-what-each-register-says
+	 */
+	public function lessonsFor(IUser $user, IL10N $l10n): ?array {
+		try {
+			$context = $this->reader->contextFor(user: $user);
+			$groups = [];
+			foreach ($this->reader->groupsToday(context: $context, own: true) as $group) {
+				$cohort = (array)($group['cohort'] ?? []);
+				$group['subjectTeachers'] = $this->reader->subjectTeachersOf(cohortId: (string)($cohort['id'] ?? ($cohort['uuid'] ?? '')));
+				$groups[] = $group;
+			}
+
+			return ['lessons' => (new LessonsToday(l10n: $l10n))->rows(groups: $groups, uid: $context->uid(), now: $context->now)];
+		} catch (Throwable $exception) {
+			$this->logger->error(
+				'[FirstTodayService] My lessons today could not be read: {msg}',
+				['msg' => $exception->getMessage(), 'exception' => $exception]
+			);
+			return null;
+		}
+	}//end lessonsFor()
 
 	/**
 	 * The hours of the user's BPV students that wait for their company, per company, or null when they could not be read.

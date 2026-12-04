@@ -6610,7 +6610,20 @@
         "When the message about this day was last written. Written by the server.": "When the message about this day was last written. Written by the server.",
         "Carries the day's message": "Carries the day's message",
         "Whether this lesson carries the group's message about the changes to this day; the pupils' messages list only such lessons.": "Whether this lesson carries the group's message about the changes to this day; the pupils' messages list only such lessons.",
-        "Timetable changes": "Timetable changes"
+        "Timetable changes": "Timetable changes",
+        "My lessons today": "My lessons today",
+        "Filled in": "Filled in",
+        "To fill in": "To fill in",
+        "Later": "Later",
+        "Free period": "Free period",
+        "No lesson": "No lesson",
+        "your next lesson": "your next lesson",
+        "%1$s present": "%1$s present",
+        "%1$s ill": "%1$s ill",
+        "%1$s late": "%1$s late",
+        "%1$s absent": "%1$s absent",
+        "Your lessons of today could not be read. Try again.": "Your lessons of today could not be read. Try again.",
+        "No lessons today": "No lessons today"
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"
