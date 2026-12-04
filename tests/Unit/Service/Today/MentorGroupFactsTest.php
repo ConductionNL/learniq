@@ -74,22 +74,20 @@ class MentorGroupFactsTest extends TestCase {
 	}//end testPresentTodayLeavesOutTheAbsentAndTheReported()
 
 	/**
-	 * A signal is a flag not resolved on one of her pupils, counted once per pupil.
+	 * Pupils with a signal: her pupils with a row in Signals in my class, counted once per pupil.
 	 *
 	 * @return void
 	 */
 	public function testPupilsWithASignal(): void {
-		$facts  = new MentorGroupFacts();
-		$groups = $facts->mentored(groups: $this->h4bDay(), uid: 'pieter');
-		$flags  = [
-			['learnerId' => 'lucas', 'lifecycle' => 'open'],
-			['learnerId' => 'lucas', 'lifecycle' => 'reported'],
-			['learnerId' => 'daan', 'lifecycle' => 'in-handling'],
-			['learnerId' => 'noor', 'lifecycle' => 'resolved'],
-			['learnerId' => 'sem', 'lifecycle' => 'open'],
+		$facts   = new MentorGroupFacts();
+		$groups  = $facts->mentored(groups: $this->h4bDay(), uid: 'pieter');
+		$signals = [
+			['learnerId' => 'lucas', 'kind' => 'attendance'],
+			['learnerId' => 'daan', 'kind' => 'illness'],
+			['learnerId' => 'sem', 'kind' => 'care'],
 		];
 
-		self::assertSame(expected: ['count' => 2, 'total' => 5], actual: $facts->withSignal(groups: $groups, flags: $flags));
+		self::assertSame(expected: ['count' => 2, 'total' => 5], actual: $facts->withSignal(groups: $groups, signals: $signals));
 	}//end testPupilsWithASignal()
 
 	/**

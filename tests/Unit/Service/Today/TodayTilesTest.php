@@ -249,11 +249,14 @@ class TodayTilesTest extends TestCase {
 		);
 		$this->reader->method('rows')->willReturnCallback(
 			static fn (string $schema, array $filters=[]): array => match ([$schema, $filters]) {
-				['attendance-flag', []] => [['learnerId' => 'p3', 'lifecycle' => 'reported'], ['learnerId' => 'q1', 'lifecycle' => 'open']],
 				['conference-slot', ['teacherId' => 'daan']] => [['learnerId' => 'p2', 'lifecycle' => 'booked', 'startsAt' => '2026-10-13T16:10:00+02:00']],
 				['final-grade', ['current' => true]] => [['learnerId' => 'p2', 'value' => 6.84]],
 				default => [],
 			}
+		);
+
+		$this->reader->method('signalSources')->with(['p1', 'p2', 'p3'])->willReturn(
+			['flags' => [['learnerId' => 'p3', 'lifecycle' => 'reported']], 'finalGrades' => [['learnerId' => 'p2', 'value' => 6.84]]]
 		);
 
 		$answer = $service->tilesFor(user: $this->daan(), view: 'mentor');

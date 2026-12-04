@@ -113,7 +113,10 @@ OC.L10N.register(
         "_{date}: {course} at {body}, %n participant_::_{date}: {course} at {body}, %n participants_": ["{date}: {course} at {body}, %n participant","{date}: {course} at {body}, %n participants"],
         "_%n participant_::_%n participants_": ["%n participant","%n participants"],
         "_%n came in today_::_%n came in today_": ["%n came in today","%n came in today"],
-        "_of %n pupil_::_of %n pupils_": ["of %n pupil","of %n pupils"]
+        "_of %n pupil_::_of %n pupils_": ["of %n pupil","of %n pupils"],
+        "_%n lesson hour absent without notice_::_%n lesson hours absent without notice_": ["%n lesson hour absent without notice","%n lesson hours absent without notice"],
+        "_%n subject below a pass, average %1$s_::_%n subjects below a pass, average %1$s_": ["%n subject below a pass, average %1$s","%n subjects below a pass, average %1$s"],
+        "_Ill today. %n day ill since the summer_::_Ill today. %n days ill since the summer_": ["Ill today. %n day ill since the summer","Ill today. %n days ill since the summer"]
     },
     "nplurals=2; plural=(n != 1);"
 )

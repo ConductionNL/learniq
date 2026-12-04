@@ -2324,12 +2324,14 @@ test('the BPV view is offered to a school coach and counts only her own placemen
 	}
 })
 
-test('the Mentor view counts and lists the same signals: open, of the pupils the reader mentors', () => {
+test('the Mentor view lists the signals in her class per pupil and counts her open attendance flags', () => {
 	const mine = { lifecycle: 'open', mentorId: '@me' }
-	const list = MENTOR.widgets.find((widget) => widget.type === 'object-table')
+	const list = MENTOR.widgets.find((widget) => widget.id === 'mentor-signals')
 	const tile = MENTOR.widgets.find((widget) => widget.type === 'stat')
-	assert.deepEqual(list.content.source.filter, mine)
-	assert.deepEqual(list.content.viewAllRoute.query, mine)
+	// Board vaartveld/LqRoleB 'Signalen in mijn klas': one row per pupil with its kind, read from the server.
+	assert.equal(list.type, 'record-list')
+	assert.equal(list.content.endpointSource.url, '/apps/learniq/api/today/mentor-signals')
+	assert.equal(list.content.pill.field, 'kindLabel')
 	assert.deepEqual(tile.content.source.filter, mine)
 	assert.deepEqual(tile.content.route, { name: 'AttendanceFlags', query: mine })
 	assert.ok(tile.content.label.length <= 18, tile.content.label)

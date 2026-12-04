@@ -33,6 +33,7 @@ namespace OCA\Learniq\Controller;
 use OCA\Learniq\Kernel\AppIdentity;
 use OCA\Learniq\Service\Today\FirstTodayCard;
 use OCA\Learniq\Service\Today\FirstTodayService;
+use OCA\Learniq\Service\Today\MentorSignalsService;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -54,8 +55,9 @@ class TodayFirstController extends Controller {
 	 *
 	 * @param IRequest          $request     The request.
 	 * @param IUserSession      $userSession The signed-in user.
-	 * @param FirstTodayService $firstToday  The First today rules; it logs a failed read.
-	 * @param IL10N             $l10n        Translations.
+	 * @param FirstTodayService         $firstToday  The First today rules; it logs a failed read.
+	 * @param IL10N                     $l10n        Translations.
+	 * @param MentorSignalsService      $signals     Signals in my class; it logs a failed read.
 	 *
 	 * @return void
 	 */
@@ -64,6 +66,7 @@ class TodayFirstController extends Controller {
 		private readonly IUserSession $userSession,
 		private readonly FirstTodayService $firstToday,
 		private readonly IL10N $l10n,
+		private readonly MentorSignalsService $signals,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
@@ -188,6 +191,24 @@ class TodayFirstController extends Controller {
 			failed: $this->l10n->t('The day of your mentor group could not be read. Try again.')
 		);
 	}//end groupDay()
+
+	/**
+	 * Signals in my class: one row per pupil of the signed-in mentor's groups who has a signal, with its kind.
+	 *
+	 * @return JSONResponse `{rows, groupName}`; 401 without a user; 503 when the read failed.
+	 *
+	 * @spec openspec/specs/dashboard/spec.md#requirement-a-mentors-today-lists-the-signals-in-her-class-one-row-per-pupil
+	 *
+	 * @no-admin-idor-exempt the list is the caller's own: only the groups RollCallAccess::cohortsFor() lets her
+	 *  open and whose mentor she is are read, and every row with her own rights. No id is taken from the request.
+	 */
+	#[NoAdminRequired]
+	public function signals(): JSONResponse {
+		return $this->answer(
+			read: fn (IUser $user): ?array => $this->signals->signalsFor(user: $user, l10n: $this->l10n),
+			failed: $this->l10n->t('The signals in your class could not be read. Try again.')
+		);
+	}//end signals()
 
 	/**
 	 * What waits for the exam committee: the results to establish per sitting and the agenda of open items.

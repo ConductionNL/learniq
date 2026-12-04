@@ -6662,7 +6662,26 @@
         "Lesson hour %1$s": "Lesson hour %1$s",
         "This lesson does not take place": "This lesson does not take place",
         "Not in %1$s": "Not in %1$s",
-        "%1$s %2$s minutes late": "%1$s %2$s minutes late"
+        "%1$s %2$s minutes late": "%1$s %2$s minutes late",
+        "Signals in my class": "Signals in my class",
+        "No signals for the pupils you mentor": "No signals for the pupils you mentor",
+        "The signals in your class could not be read. Try again.": "The signals in your class could not be read. Try again.",
+        "An attendance flag is open": "An attendance flag is open",
+        "%1$s stands at %2$s": "%1$s stands at %2$s",
+        "New note from %1$s": "New note from %1$s",
+        "Support request: %1$s": "Support request: %1$s",
+        "_%n lesson hour absent without notice_::_%n lesson hours absent without notice_": [
+            "%n lesson hour absent without notice",
+            "%n lesson hours absent without notice"
+        ],
+        "_%n subject below a pass, average %1$s_::_%n subjects below a pass, average %1$s_": [
+            "%n subject below a pass, average %1$s",
+            "%n subjects below a pass, average %1$s"
+        ],
+        "_Ill today. %n day ill since the summer_::_Ill today. %n days ill since the summer_": [
+            "Ill today. %n day ill since the summer",
+            "Ill today. %n days ill since the summer"
+        ]
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"
