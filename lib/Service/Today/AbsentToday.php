@@ -66,7 +66,7 @@ final class AbsentToday {
 	 * @param string                              $uid      The teacher.
 	 * @param DateTimeImmutable                   $now      Now, in the teacher's time zone.
 	 *
-	 * @return array{rows: list<array<string, mixed>>, absent: int, pupils: int}
+	 * @return array{rows: list<array<string, mixed>>, absent: int, pupils: int, pupilsLine: string}
 	 *
 	 * @spec openspec/specs/dashboard/spec.md#requirement-a-teachers-today-lists-the-pupils-absent-in-her-lessons-with-why
 	 */
@@ -126,7 +126,12 @@ final class AbsentToday {
 			static fn (array $one, array $two): int => [$one['order'], $one['name']] <=> [$two['order'], $two['name']]
 		);
 
-		return ['rows' => $rows, 'absent' => count($rows), 'pupils' => count($pupils)];
+		return [
+			'rows'       => $rows,
+			'absent'     => count($rows),
+			'pupils'     => count($pupils),
+			'pupilsLine' => $this->l10n->n('of %n pupil', 'of %n pupils', count($pupils)),
+		];
 	}//end rows()
 
 	/**

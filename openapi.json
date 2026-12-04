@@ -9474,7 +9474,7 @@
             "get": {
                 "operationId": "today-first-review",
                 "summary": "The hand-ins the teacher has to mark on Today",
-                "description": "Marking (board vaartveld/LqToday, Nakijken): per published or closed assignment of the signed-in teacher's own groups and courses, how many pupils handed in, how many of those she marked and what its deadline says, the latest deadline first, at most five; an assignment shows while it holds unmarked hand-ins or while it is published with its deadline within a week. Also the totals: hand-ins to mark, assignments with work to mark, hand-ins that came in today. Needs a signed-in Nextcloud user.",
+                "description": "Marking (board vaartveld/LqToday, Nakijken): per published or closed assignment of the signed-in teacher's own groups and courses, how many pupils handed in, how many of those she marked and what its deadline says, the latest deadline first, at most five; an assignment shows while it holds unmarked hand-ins or while it is published with its deadline within a week. Also the totals: hand-ins to mark, assignments with work to mark, hand-ins that came in today, and that last one worded for the Marking tile (arrivedLine, '19 came in today'). Needs a signed-in Nextcloud user.",
                 "tags": [
                     "today-first"
                 ],
@@ -9505,7 +9505,7 @@
             "get": {
                 "operationId": "today-first-absent",
                 "summary": "The pupils absent in the teacher's lessons of today",
-                "description": "Absent in my lessons (board vaartveld/LqToday, Afwezig in mijn lessen): the pupils who miss one of the signed-in teacher's own lessons of today, by an approved or open absence report that covers today and that lesson's hour or by an absence mark in its register, each with the pupil and group and why ('Ziek · gemeld door een ouder om 07:48 uur', 'Tandarts in het 2e uur · vooraf gemeld', 'Ziek sinds vrijdag', 'Afwezig zonder melding in het 3e uur'), in the order of her lessons. Also the totals: pupils absent and pupils in her groups with a lesson of hers today. Needs a signed-in Nextcloud user.",
+                "description": "Absent in my lessons (board vaartveld/LqToday, Afwezig in mijn lessen): the pupils who miss one of the signed-in teacher's own lessons of today, by an approved or open absence report that covers today and that lesson's hour or by an absence mark in its register, each with the pupil and group and why ('Ziek · gemeld door een ouder om 07:48 uur', 'Tandarts in het 2e uur · vooraf gemeld', 'Ziek sinds vrijdag', 'Afwezig zonder melding in het 3e uur'), in the order of her lessons. Also the totals: pupils absent and pupils in her groups with a lesson of hers today, that last one worded for the Absent tile (pupilsLine, 'of 102 pupils'). Needs a signed-in Nextcloud user.",
                 "tags": [
                     "today-first"
                 ],

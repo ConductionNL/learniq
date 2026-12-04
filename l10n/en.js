@@ -111,7 +111,9 @@ OC.L10N.register(
         "_On {date} there is still %n place free._::_On {date} there are still %n places free._": ["On {date} there is still %n place free.","On {date} there are still %n places free."],
         "_%n trainer_::_%n trainers_": ["%n trainer","%n trainers"],
         "_{date}: {course} at {body}, %n participant_::_{date}: {course} at {body}, %n participants_": ["{date}: {course} at {body}, %n participant","{date}: {course} at {body}, %n participants"],
-        "_%n participant_::_%n participants_": ["%n participant","%n participants"]
+        "_%n participant_::_%n participants_": ["%n participant","%n participants"],
+        "_%n came in today_::_%n came in today_": ["%n came in today","%n came in today"],
+        "_of %n pupil_::_of %n pupils_": ["of %n pupil","of %n pupils"]
     },
     "nplurals=2; plural=(n != 1);"
 )

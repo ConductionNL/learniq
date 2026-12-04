@@ -6643,7 +6643,17 @@
         "reported by a parent at %1$s": "reported by a parent at %1$s",
         "reported by the pupil at %1$s": "reported by the pupil at %1$s",
         "reported at %1$s": "reported at %1$s",
-        "Absent without a report": "Absent without a report"
+        "Absent without a report": "Absent without a report",
+        "To mark": "To mark",
+        "nothing came in today": "nothing came in today",
+        "_%n came in today_::_%n came in today_": [
+            "%n came in today",
+            "%n came in today"
+        ],
+        "_of %n pupil_::_of %n pupils_": [
+            "of %n pupil",
+            "of %n pupils"
+        ]
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"

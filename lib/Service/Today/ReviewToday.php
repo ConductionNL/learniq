@@ -88,7 +88,7 @@ final class ReviewToday {
 	 * @param string                     $uid         The teacher.
 	 * @param DateTimeImmutable          $now         Now, in the teacher's time zone.
 	 *
-	 * @return array{rows: list<array<string, mixed>>, toMark: int, assignments: int, arrivedToday: int}
+	 * @return array{rows: list<array<string, mixed>>, toMark: int, assignments: int, arrivedToday: int, arrivedLine: string}
 	 *
 	 * @spec openspec/specs/dashboard/spec.md#requirement-a-teachers-today-lists-the-hand-ins-she-has-to-mark-per-assignment
 	 */
@@ -168,8 +168,24 @@ final class ReviewToday {
 			'toMark'       => $toMark,
 			'assignments'  => count(array_filter($shown, static fn (array $entry): bool => $entry['open'] > 0)),
 			'arrivedToday' => $arrived,
+			'arrivedLine'  => $this->arrivedLine(arrived: $arrived),
 		];
 	}//end rows()
+
+	/**
+	 * The line under the Marking tile's number (board vaartveld/LqToday '19 kwamen vandaag binnen').
+	 *
+	 * @param int $arrived The hand-ins still to mark that came in today.
+	 *
+	 * @return string
+	 */
+	private function arrivedLine(int $arrived): string {
+		if ($arrived === 0) {
+			return $this->l10n->t('nothing came in today');
+		}
+
+		return $this->l10n->n('%n came in today', '%n came in today', $arrived);
+	}//end arrivedLine()
 
 	/**
 	 * One assignment's row.

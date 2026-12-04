@@ -40,6 +40,9 @@ class ReviewTodayTest extends TestCase {
 				return $text;
 			}
 		);
+		$l10n->method('n')->willReturnCallback(
+			static fn (string $singular, string $plural, int $count): string => str_replace('%n', (string)$count, ($count === 1 ? $singular : $plural))
+		);
 		$l10n->method('getLanguageCode')->willReturn('nl');
 		return $l10n;
 	}//end l10n()
@@ -131,6 +134,7 @@ class ReviewTodayTest extends TestCase {
 		self::assertSame(31, $answer['toMark']);
 		self::assertSame(2, $answer['assignments']);
 		self::assertSame(4, $answer['arrivedToday']);
+		self::assertSame('4 came in today', $answer['arrivedLine']);
 	}//end testSheSeesWhatSheHasToMarkPerAssignment()
 
 	/**
@@ -160,5 +164,6 @@ class ReviewTodayTest extends TestCase {
 		self::assertSame('0 of 27 handed in · hand in by vrijdag 9 oktober', $answer['rows'][0]['line']);
 		self::assertSame(0, $answer['toMark']);
 		self::assertSame(0, $answer['assignments']);
+		self::assertSame('nothing came in today', $answer['arrivedLine']);
 	}//end testAComingDeadlineShowsAndAFinishedOneDoesNot()
 }//end class

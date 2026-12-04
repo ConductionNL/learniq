@@ -7196,7 +7196,11 @@ OC.L10N.register(
         "reported by the pupil at %1$s": "door de leerling gemeld om %1$s uur",
         "reported at %1$s": "gemeld om %1$s uur",
         "Absent without a report": "Afwezig zonder melding",
-        "{who}": "{who}"
+        "{who}": "{who}",
+        "To mark": "Na te kijken",
+        "nothing came in today": "vandaag niets binnengekomen",
+        "_%n came in today_::_%n came in today_": ["%n kwam vandaag binnen","%n kwamen vandaag binnen"],
+        "_of %n pupil_::_of %n pupils_": ["van %n leerling","van %n leerlingen"]
     },
     "nplurals=2; plural=(n != 1);"
 )

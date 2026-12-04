@@ -284,6 +284,12 @@ function dashboardLinks(page) {
 			names.push(routeName(action.route))
 		}
 	}
+	// A widget's header link on a view of the page ('All assignments' on Marking).
+	for (const view of page.config?.views || []) {
+		for (const item of view.layout || []) {
+			names.push(routeName(item.headerLink?.route))
+		}
+	}
 	return names.filter(Boolean)
 }
 
@@ -397,9 +403,18 @@ const TEACHING = [
 	'ReportCardsMenu',
 	'TimetablesMenu',
 ]
+/**
+ * The session lists of today and this week were opened by the Lessons today
+ * and Lessons this week counters on Today. Board vaartveld/LqToday draws To
+ * mark and Reported absent in their place (4 December 2026), so a role whose
+ * simple menu has no Lessons loses those two doors; My lessons today and the
+ * week timetable stay.
+ */
+const SESSION_LISTS = ['SessionsThisWeekMenu', 'SessionsTodayMenu']
 const KNOWN_UNLINKED = {
 	admin: [
 		...CONCERN,
+		...SESSION_LISTS,
 		// ExamSittings is linked from the compliance landing (exam-committee-today-and-keuzedelen T3).
 		...PLANNING.filter((id) => id !== 'ExamSittingsMenu'),
 		...TEACHING,
@@ -447,6 +462,7 @@ const KNOWN_UNLINKED = {
 	hr: [...CONCERN, 'DashboardAdmin', 'DashboardStudent'],
 	'administration-manager': [
 		...CONCERN,
+		...SESSION_LISTS,
 		...PLANNING,
 		...TEACHING,
 		'AdmissionsReviewBoardMenu',
@@ -1081,7 +1097,8 @@ function asQuery(filter) {
 function todayCounts() {
 	const counts = []
 	for (const widget of TEACHER.widgets) {
-		if (widget.type === 'stat') {
+		// A tile that reads an endpoint (To mark, Reported absent) counts no records.
+		if (widget.type === 'stat' && widget.content.source) {
 			counts.push({
 				id: widget.id,
 				source: widget.content.source,
@@ -1199,7 +1216,7 @@ test('the Other dashboards card has one frame and one title', () => {
 
 test('a tile label is at most eighteen characters', () => {
 	const tiles = TEACHER.widgets.filter((widget) => widget.type === 'stat')
-	assert.equal(tiles.length, 4)
+	assert.equal(tiles.length, 2)
 	for (const tile of tiles) {
 		assert.ok(tile.content.label.length <= 18, tile.content.label)
 		assert.equal(tile.title, tile.content.label)
@@ -1209,7 +1226,7 @@ test('a tile label is at most eighteen characters', () => {
 test('every number on Today uses the filter of the list it opens', () => {
 	const pages = build(FULL, 'admin').pages
 	const counts = todayCounts()
-	assert.equal(counts.length, 5)
+	assert.equal(counts.length, 1)
 	for (const { id, source, routes } of counts) {
 		const properties = schemaOf(source.schema).properties
 		for (const field of Object.keys(source.filter)) {
@@ -1251,6 +1268,28 @@ test('every number on Today uses the filter of the list it opens', () => {
 			}
 		}
 	}
+})
+
+test('the two side tiles read the endpoints of the lists under them, as LqToday draws them', () => {
+	// Board vaartveld/LqToday: 'Na te kijken 31 / 19 kwamen vandaag binnen'
+	// and 'Afwezig gemeld 3 / van 102 leerlingen'. The line under the number
+	// is worded by the server (arrivedLine, pupilsLine), so one and zero read right.
+	const tile = (id) => TEACHER.widgets.find((widget) => widget.id === id)
+	const expected = {
+		'today-to-mark': ['/apps/learniq/api/today/review', 'toMark', '{arrivedLine}', 'today-review'],
+		'today-reported-absent': ['/apps/learniq/api/today/absent', 'absent', '{pupilsLine}', 'today-absent'],
+	}
+	for (const [id, [url, valueField, caption, list]] of Object.entries(expected)) {
+		const content = tile(id).content
+		assert.equal(content.endpointSource.url, url, id)
+		assert.equal(content.valueField, valueField, id)
+		assert.equal(content.caption, caption, id)
+		assert.equal(content.source, undefined, id)
+		assert.equal(tile(list).content.endpointSource.url, url, `${id} reads another answer than ${list}`)
+	}
+	const php = (file) => readText(`lib/Service/Today/${file}`)
+	assert.ok(php('ReviewToday.php').includes("'arrivedLine'"))
+	assert.ok(php('AbsentToday.php').includes("'pupilsLine'"))
 })
 
 test('the First today card counts with a flat filter', () => {
@@ -1456,7 +1495,8 @@ test('no address a Today number asks or opens carries an operator as JSON', asyn
 			}
 		}
 	}
-	assert.equal(lists, 5)
+	// The First today card's one action; the two side tiles read endpoints.
+	assert.equal(lists, 1)
 })
 
 test('every widget type on Today is one the installed library build registers', () => {
@@ -1912,7 +1952,7 @@ test('Today sits in two columns as the board draws it', () => {
 	const tiles = TEACHER.widgets.filter((widget) => widget.type === 'stat')
 	for (const tile of tiles) {
 		const item = placed(tile.id)
-		// Two by two in the side column, as LqDashboard draws its tiles. The
+		// Side by side atop the side column, as LqToday draws its tiles. The
 		// horizontal card cut its label to "Assignm" at two columns (seen
 		// live, 6 October 2026); the stacked tile puts the label on a line of
 		// its own above the number, so two columns hold it.
@@ -1921,7 +1961,10 @@ test('Today sits in two columns as the board draws it', () => {
 		assert.equal(item.gridWidth, 2, tile.id)
 	}
 	const tileRows = tiles.map((tile) => placed(tile.id).gridY)
-	assert.deepEqual(tileRows, [3, 3, 5, 5])
+	assert.deepEqual(tileRows, [3, 3])
+	// Absent in my lessons sits right under the two tiles (board vaartveld/LqToday).
+	assert.equal(placed('today-absent').gridY, 5)
+	assert.equal(placed('today-absent').gridX, 8)
 	const grid = placed('today-dashboards')
 	assert.equal(grid.gridWidth, 12)
 	assert.ok(
