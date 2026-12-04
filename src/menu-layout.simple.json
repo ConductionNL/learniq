@@ -375,6 +375,7 @@
 						"coordinator",
 						"hr",
 						"administration-manager",
+						"team-lead",
 						"admin"
 					]
 				}
@@ -393,6 +394,7 @@
 						"coordinator",
 						"hr",
 						"administration-manager",
+						"team-lead",
 						"admin"
 					]
 				}
@@ -540,6 +542,7 @@
 						"instructor",
 						"coordinator",
 						"administration-manager",
+						"team-lead",
 						"admin"
 					]
 				}
@@ -565,6 +568,7 @@
 						"instructor",
 						"coordinator",
 						"administration-manager",
+						"team-lead",
 						"admin"
 					]
 				}
@@ -1164,6 +1168,49 @@
 									"caption": "without an evaluation"
 								},
 								{
+									"key": "pupils-present-today",
+									"label": "Present today",
+									"icon": "AccountCheckOutline",
+									"valueField": "byTile.pupilsPresentToday.count",
+									"format": {
+										"style": "decimal",
+										"decimals": 0
+									},
+									"route": {
+										"name": "AttendanceRecords"
+									},
+									"visibleWhen": {
+										"endpoint": "/apps/learniq/api/today/counts",
+										"field": "byTile.pupilsPresentToday.count",
+										"op": "gte",
+										"value": 0
+									},
+									"caption": "of {byTile.pupilsPresentToday.total} · {byTile.pupilsPresentToday.reported} reported absent, {byTile.pupilsPresentToday.unreported} without notice"
+								},
+								{
+									"key": "unexcused-hours-this-week",
+									"label": "Without notice, this week",
+									"icon": "ClockAlertOutline",
+									"valueField": "byTile.unexcusedHoursThisWeek.count",
+									"format": {
+										"style": "decimal",
+										"decimals": 0
+									},
+									"route": {
+										"name": "AttendanceRecords",
+										"query": {
+											"status": "absent-unexcused"
+										}
+									},
+									"visibleWhen": {
+										"endpoint": "/apps/learniq/api/today/counts",
+										"field": "byTile.unexcusedHoursThisWeek.count",
+										"op": "gte",
+										"value": 0
+									},
+									"caption": "lesson hours · last week {byTile.unexcusedHoursThisWeek.lastWeek}"
+								},
+								{
 									"key": "registers-filled-per-group",
 									"label": "Attendance per group",
 									"icon": "ClipboardListOutline",
@@ -1182,6 +1229,25 @@
 										"value": 0
 									},
 									"caption": "of {byTile.registersFilledPerGroup.total} registers filled"
+								},
+								{
+									"key": "lessons-cancelled-today",
+									"label": "Lessons cancelled today",
+									"icon": "CalendarRemoveOutline",
+									"valueField": "byTile.lessonsCancelledToday.count",
+									"format": {
+										"style": "decimal",
+										"decimals": 0
+									},
+									"route": {
+										"name": "SessionsToday"
+									},
+									"visibleWhen": {
+										"endpoint": "/apps/learniq/api/today/counts",
+										"field": "byTile.lessonsCancelledToday.count",
+										"op": "gte",
+										"value": 0
+									}
 								},
 								{
 									"key": "insufficient-per-year",
@@ -1205,25 +1271,6 @@
 										"value": 0
 									},
 									"caption": "counted per school year"
-								},
-								{
-									"key": "lessons-cancelled-today",
-									"label": "Lessons cancelled today",
-									"icon": "CalendarRemoveOutline",
-									"valueField": "byTile.lessonsCancelledToday.count",
-									"format": {
-										"style": "decimal",
-										"decimals": 0
-									},
-									"route": {
-										"name": "SessionsToday"
-									},
-									"visibleWhen": {
-										"endpoint": "/apps/learniq/api/today/counts",
-										"field": "byTile.lessonsCancelledToday.count",
-										"op": "gte",
-										"value": 0
-									}
 								},
 								{
 									"key": "leave-to-decide",

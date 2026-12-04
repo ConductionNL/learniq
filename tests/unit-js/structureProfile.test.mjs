@@ -182,7 +182,7 @@ const BPV = todayView('bpv')
 /** The roles that get Report a concern as a button on their start page. */
 const CONCERN_ROLES = ['learner', 'guardian']
 /** The roles the Today dashboard is for. */
-const TODAY_ROLES = ['instructor', 'coordinator', 'administration-manager', 'admin']
+const TODAY_ROLES = ['instructor', 'coordinator', 'administration-manager', 'team-lead', 'admin']
 
 function flat(items) {
 	return items.flatMap((item) => [item, ...flat(item.children || [])])
@@ -248,6 +248,7 @@ const FIRST_TODAY_RULES = {
 	],
 	coordinator: ['plan-ending', 'signal-not-taken-up'],
 	'administration-manager': ['leave-past-half', 'over-limit-not-reported', 'registers-not-filled-at-930'],
+	'team-lead': ['leave-past-half', 'over-limit-not-reported', 'registers-not-filled-at-930'],
 	admin: ['leave-past-half', 'over-limit-not-reported', 'registers-not-filled-at-930'],
 	// The exam committee's own Today (exam-committee-today-and-keuzedelen T3), in a school only.
 	'compliance-officer': ['objection-past-half', 'results-waiting'],
@@ -492,12 +493,12 @@ const KNOWN_UNLINKED = {
 		...CONCERN,
 		...PLANNING,
 		'ConferenceScheduleBoardMenu',
-		'DashboardStudent',
-		'DashboardTeacher',
 		'GradeCorrectionsMenu',
 		'PermissionRequestsMenu',
 		'SchoolActivitiesMenu',
 		'SchoolEventsMenu',
+		// Opened from his Today (board vaartveld/LqRoleC): Lessons cancelled today.
+		'SessionsTodayMenu',
 	],
 	coordinator: [
 		...CONCERN,
@@ -1617,13 +1618,16 @@ const TODAY_TILES = {
 	'subject-teacher': ['registers-not-filled', 'submissions-to-mark', 'parent-reports-waiting'],
 	mentor: ['present-today', 'pupils-with-signal', 'talks-planned', 'class-average'],
 	'care-coordinator': ['plans-ending'],
-	head: ['registers-filled-per-group', 'insufficient-per-year', 'lessons-cancelled-today', 'leave-to-decide'],
+	head: ['registers-filled-per-group', 'lessons-cancelled-today', 'insufficient-per-year', 'leave-to-decide'],
+	// TodayTiles::TILES_BY_SCHOOL_KIND: the head in secondary education (board vaartveld/LqRoleC, teamleider).
+	'head (vo)': ['pupils-present-today', 'unexcused-hours-this-week', 'lessons-cancelled-today', 'insufficient-per-year'],
 }
 const TILE_ROLES = {
 	instructor: ['group-teacher', 'subject-teacher', 'mentor'],
 	coordinator: ['care-coordinator'],
-	'administration-manager': ['head'],
-	admin: ['head'],
+	'administration-manager': ['head', 'head (vo)'],
+	'team-lead': ['head', 'head (vo)'],
+	admin: ['head', 'head (vo)'],
 }
 
 test('each Today view draws the reader\'s own role tiles from /api/today/counts', () => {
@@ -1631,7 +1635,7 @@ test('each Today view draws the reader\'s own role tiles from /api/today/counts'
 	// once; a cell shows only while its tile is in the answer, so a role
 	// draws its own tiles in the order TodayTiles::TILES gives them.
 	for (const [view, endpoint, roles] of [
-		[TEACHER, '/apps/learniq/api/today/counts', ['group-teacher', 'subject-teacher', 'care-coordinator', 'head']],
+		[TEACHER, '/apps/learniq/api/today/counts', ['group-teacher', 'subject-teacher', 'care-coordinator', 'head', 'head (vo)']],
 		[MENTOR, '/apps/learniq/api/today/counts?view=mentor', ['mentor']],
 	]) {
 		const grids = view.widgets.filter((widget) => widget.type === 'stat-grid')

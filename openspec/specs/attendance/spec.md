@@ -537,7 +537,7 @@ All in OpenRegister. New: `AttendanceRecord`, `ExcuseRequest`, `AttendanceThresh
 
 ### Requirement: A leave request is asked in advance and decided by the head of the school
 
-learniq MUST keep a `leave-request` per pupil and range of days, with who asked, the kind, the reason, the number of school days in the range and the date by which the school must decide. A request of at most ten school days MUST be decided ("Toestaan" or "Afwijzen") by a member of staff with the `administration-manager` role for the pupil's school; a request of more than ten school days MUST be marked `forwarded` and MUST NOT be allowed or refused by the school itself. A refusal MUST carry a decision note. Every decision MUST record who decided and when.
+learniq MUST keep a `leave-request` per pupil and range of days, with who asked, the kind, the reason, the number of school days in the range and the date by which the school must decide. A request of at most ten school days MUST be decided ("Toestaan" or "Afwijzen") by a member of staff with the `administration-manager` or `team-lead` role (the directeur or the teamleider) for the pupil's school; a request of more than ten school days MUST be marked `forwarded` and MUST NOT be allowed or refused by the school itself. A refusal MUST carry a decision note. Every decision MUST record who decided and when.
 
 #### Scenario: The directeur allows a wedding
 - **GIVEN** Hamza's parents asked leave for Thursday 29 and Friday 30 October for a wedding, on Wednesday 30 September
@@ -611,7 +611,7 @@ The roll-call page MUST list every pupil of one group for one day, each starting
 - **THEN** nothing is written and the answer names the pupil
 
 ### Requirement: Who may open which group's register
-A member of `instructors` MUST open only the registers of groups whose `teacherIds` or `teacherAssignments` list them. Members of `coordinators`, `administration-managers` and `admin` MUST open the register of any group. Anyone else MUST be refused. The server MUST check this on every read and save, and MUST write the records itself.
+A member of `instructors` MUST open only the registers of groups whose `teacherIds` or `teacherAssignments` list them. Members of `coordinators`, `administration-managers`, `team-leads` (the teamleider, who reads the head's Today) and `admin` MUST open the register of any group. Anyone else MUST be refused. The server MUST check this on every read and save, and MUST write the records itself.
 
 #### Scenario: A teacher cannot open another group
 @e2e exclude Access rule on the endpoint; covered by tests/Unit/Service/Attendance/RollCallServiceTest.php (testATeacherCannotOpenAnotherGroup).

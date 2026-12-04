@@ -52,7 +52,7 @@ class RollCallAccess {
 	use RollCallRows;
 
 	private const TEACHER_GROUP = 'instructors';
-	private const SCHOOL_WIDE_GROUPS = ['coordinators', 'administration-managers'];
+	private const SCHOOL_WIDE_GROUPS = ['coordinators', 'administration-managers', 'team-leads'];
 
 	/**
 	 * The page's lock reasons.

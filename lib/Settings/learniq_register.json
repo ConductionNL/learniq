@@ -39181,6 +39181,7 @@
                         },
                         "coordinators",
                         "administration-managers",
+                        "team-leads",
                         "compliance-officers"
                     ],
                     "create": [
@@ -39189,6 +39190,7 @@
                     ],
                     "update": [
                         "administration-managers",
+                        "team-leads",
                         "compliance-officers"
                     ]
                 },

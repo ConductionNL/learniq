@@ -70,8 +70,32 @@ class MentorGroupFactsTest extends TestCase {
 		$facts  = new MentorGroupFacts();
 		$groups = $facts->mentored(groups: $this->h4bDay(), uid: 'pieter');
 
-		self::assertSame(expected: ['count' => 3, 'total' => 5], actual: $facts->presentToday(groups: $groups));
+		self::assertSame(
+			expected: ['count' => 3, 'total' => 5, 'reported' => 1, 'unreported' => 1],
+			actual: $facts->presentToday(groups: $groups)
+		);
 	}//end testPresentTodayLeavesOutTheAbsentAndTheReported()
+
+	/**
+	 * A pupil a parent reported counts as reported, also when a register marks her absent without notice.
+	 *
+	 * @return void
+	 */
+	public function testAReportedPupilIsNotWithoutNotice(): void {
+		$groups = [
+			[
+				'cohort' => ['id' => 'h5b', 'learnerIds' => ['kevin', 'sara']],
+				'sessions' => [['id' => 's1', 'lifecycle' => 'scheduled']],
+				'marks' => ['s1' => ['kevin' => ['status' => 'absent-unexcused'], 'sara' => ['status' => 'absent-unexcused']]],
+				'reportRows' => ['sara' => ['reason' => 'ill']],
+			],
+		];
+
+		self::assertSame(
+			expected: ['count' => 0, 'total' => 2, 'reported' => 1, 'unreported' => 1],
+			actual: (new MentorGroupFacts())->presentToday(groups: $groups)
+		);
+	}//end testAReportedPupilIsNotWithoutNotice()
 
 	/**
 	 * Pupils with a signal: her pupils with a row in Signals in my class, counted once per pupil.

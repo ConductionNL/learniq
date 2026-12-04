@@ -81,7 +81,7 @@ class RollCallServiceTest extends TestCase {
 		parent::setUp();
 		$this->saved = [];
 		$this->queries = [];
-		$this->groups = ['juf-7' => ['instructors'], 'juf-3' => ['instructors'], 'ib' => ['coordinators'], 'parent' => []];
+		$this->groups = ['juf-7' => ['instructors'], 'juf-3' => ['instructors'], 'ib' => ['coordinators'], 'teamleider' => ['team-leads'], 'parent' => []];
 		$this->store = [
 			'cohort' => [
 				['id' => self::G7, 'name' => 'Groep 7', 'teacherIds' => ['juf-7'], 'teacherAssignments' => [['teacherId' => 'duo-7']], 'learnerIds' => ['vera', 'daan', 'noor'], 'lifecycle' => 'active', 'tenant_id' => self::TENANT, 'courseId' => 'd0000000-0000-4000-8000-000000000001'],
@@ -314,6 +314,20 @@ class RollCallServiceTest extends TestCase {
 		self::assertSame(self::G3, $register['cohortId']);
 		self::assertSame(['sem'], array_column($register['pupils'], 'learnerId'));
 	}//end testACoordinatorOpensAnyGroup()
+
+	/**
+	 * A teamleider opens any group: he reads the head's Today, which counts every group.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/attendance/spec.md#requirement-who-may-open-which-groups-register
+	 */
+	public function testATeamLeaderOpensAnyGroup(): void {
+		$register = $this->service()->open(user: $this->user('teamleider'), cohortId: self::G7, date: null, sessionId: null);
+
+		self::assertSame([['id' => self::G3, 'name' => 'Groep 3'], ['id' => self::G7, 'name' => 'Groep 7']], $register['cohorts']);
+		self::assertSame(self::G7, $register['cohortId']);
+	}//end testATeamLeaderOpensAnyGroup()
 
 	/**
 	 * One late and one unauthorised absence; the unchanged pupil is recorded present.

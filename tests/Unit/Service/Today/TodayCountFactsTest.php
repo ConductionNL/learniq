@@ -168,4 +168,33 @@ class TodayCountFactsTest extends TestCase {
 		self::assertSame(expected: ['count' => 2], actual: $facts->lessonsCancelledToday(groups: $groups));
 		self::assertSame(expected: ['count' => 0], actual: $facts->lessonsCancelledToday(groups: []));
 	}//end testLessonsCancelledTodayCountsEachLessonOnce()
+
+	/**
+	 * Hours without notice count per week from Monday 00:00, by the pupils counted, weighted by lesuren.
+	 *
+	 * @return void
+	 */
+	public function testUnexcusedHoursCountsThisWeekAndLastWeek(): void {
+		$now     = new DateTimeImmutable('2026-10-07T10:00:00+02:00');
+		$records = [
+			['status' => 'absent-unexcused', 'learnerId' => 'kevin', 'markedAt' => '2026-10-05T08:40:00+02:00'],
+			['status' => 'absent-unexcused', 'learnerId' => 'kevin', 'markedAt' => '2026-10-06T09:30:00+02:00', 'lesuren' => 2],
+			['status' => 'absent-unexcused', 'learnerId' => 'sara', 'markedAt' => '2026-10-04T21:59:00Z'],
+			['status' => 'absent-unexcused', 'learnerId' => 'sara', 'markedAt' => '2026-09-29T11:00:00+02:00'],
+			['status' => 'absent-unexcused', 'learnerId' => 'sara', 'markedAt' => '2026-09-27T11:00:00+02:00'],
+			['status' => 'absent-unexcused', 'learnerId' => 'sara', 'markedAt' => '2026-10-07T13:00:00+02:00'],
+			['status' => 'absent-excused', 'learnerId' => 'kevin', 'markedAt' => '2026-10-06T10:30:00+02:00'],
+			['status' => 'absent-unexcused', 'learnerId' => 'milan', 'markedAt' => '2026-10-06T10:30:00+02:00'],
+			['status' => 'absent-unexcused', 'learnerId' => 'kevin'],
+		];
+
+		self::assertSame(
+			expected: ['count' => 3, 'lastWeek' => 2],
+			actual: (new TodayCountFacts())->unexcusedHours(records: $records, learnerIds: ['kevin' => true, 'sara' => true], now: $now)
+		);
+		self::assertSame(
+			expected: ['count' => 0, 'lastWeek' => 0],
+			actual: (new TodayCountFacts())->unexcusedHours(records: [], learnerIds: [], now: $now)
+		);
+	}//end testUnexcusedHoursCountsThisWeekAndLastWeek()
 }//end class

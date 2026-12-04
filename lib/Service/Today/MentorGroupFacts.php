@@ -95,14 +95,24 @@ final class MentorGroupFacts {
 	 *
 	 * @param list<array<string, mixed>> $groups Her mentor groups with today's sessions, marks and reports.
 	 *
-	 * @return array{count: int, total: int}
+	 * @return array{count: int, total: int, reported: int, unreported: int} reported: pupils a parent reported
+	 *                                                                    for today; unreported: pupils a
+	 *                                                                    register marks absent without notice.
 	 *
 	 * @spec openspec/specs/dashboard/spec.md#requirement-a-mentors-today-counts-her-mentor-group-in-four-tiles
+	 * @spec openspec/specs/dashboard/spec.md#requirement-a-team-leaders-today-counts-her-pupils-in-four-tiles
 	 */
 	public function presentToday(array $groups): array {
-		$pupils = $this->pupils(groups: $groups);
-		$away   = [];
+		$pupils     = $this->pupils(groups: $groups);
+		$away       = [];
+		$reported   = [];
+		$unreported = [];
 		foreach ($groups as $group) {
+			foreach (array_keys((array)($group['reportRows'] ?? [])) as $learnerId) {
+				$away[(string)$learnerId]     = true;
+				$reported[(string)$learnerId] = true;
+			}
+
 			$marks = (array)($group['marks'] ?? []);
 			foreach ((array)($group['sessions'] ?? []) as $session) {
 				$session = (array)$session;
@@ -116,16 +126,21 @@ final class MentorGroupFacts {
 					if ($status !== '' && in_array($status, self::THERE, true) === false) {
 						$away[(string)$learnerId] = true;
 					}
-				}
-			}
 
-			foreach (array_keys((array)($group['reportRows'] ?? [])) as $learnerId) {
-				$away[(string)$learnerId] = true;
+					if ($status === 'absent-unexcused') {
+						$unreported[(string)$learnerId] = true;
+					}
+				}
 			}
 		}//end foreach
 
 		$total = count($pupils);
-		return ['count' => ($total - count(array_intersect_key($away, $pupils))), 'total' => $total];
+		return [
+			'count' => ($total - count(array_intersect_key($away, $pupils))),
+			'total' => $total,
+			'reported' => count(array_intersect_key($reported, $pupils)),
+			'unreported' => count(array_diff_key(array_intersect_key($unreported, $pupils), $reported)),
+		];
 	}//end presentToday()
 
 	/**

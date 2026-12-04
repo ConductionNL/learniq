@@ -84,7 +84,7 @@ class LeaveRequestRegisterTest extends TestCase {
 	}//end testEveryDecisionIsGuardedAndStamped()
 
 	/**
-	 * A teacher reads the leave of their own pupils only; the deciders read and decide.
+	 * A teacher reads the leave of their own pupils only; the deciders (directeur, teamleider) read and decide.
 	 *
 	 * @return void
 	 */
@@ -92,9 +92,9 @@ class LeaveRequestRegisterTest extends TestCase {
 		$authorization = $this->schema()['authorization'];
 		$scoped = ['group' => 'instructors', 'match' => ['teacherIds' => ['$contains' => '$userId']]];
 
-		$this->assertSame([$scoped, 'coordinators', 'administration-managers', 'compliance-officers'], $authorization['read']);
+		$this->assertSame([$scoped, 'coordinators', 'administration-managers', 'team-leads', 'compliance-officers'], $authorization['read']);
 		$this->assertSame(['coordinators', 'administration-managers'], $authorization['create']);
-		$this->assertSame(['administration-managers', 'compliance-officers'], $authorization['update']);
+		$this->assertSame(['administration-managers', 'team-leads', 'compliance-officers'], $authorization['update']);
 	}//end testWhoReadsAndWhoDecides()
 	/**
 	 * The decider's dialog names each decision and asks the explanation, required on a refusal only.
