@@ -100,7 +100,7 @@ class FirstTodayReader {
 	 * @param TodayContext $context The caller and now.
 	 * @param bool         $own     Only the groups she teaches.
 	 *
-	 * @return list<array<string, mixed>> Each `{cohort, sessions, records, reports}`.
+	 * @return list<array<string, mixed>> Each `{cohort, sessions, records, tallies, reports}`.
 	 *
 	 * @spec openspec/changes/archive/2026-11-25-today-first-per-school-role/tasks.md#T1
 	 */
@@ -122,9 +122,12 @@ class FirstTodayReader {
 			$cohortId = (string)($cohort['id'] ?? ($cohort['uuid'] ?? ''));
 			$sessions = $this->reader->sessionsOn(cohortId: $cohortId, date: $today, zone: $context->zone());
 			$records = [];
+			$tallies = [];
 			foreach ($sessions as $session) {
 				$sessionId = (string)($session['id'] ?? ($session['uuid'] ?? ''));
-				$records[$sessionId] = count($this->reader->recordsOf(sessionId: $sessionId));
+				$marks = $this->reader->recordsOf(sessionId: $sessionId);
+				$records[$sessionId] = count($marks);
+				$tallies[$sessionId] = LessonsToday::tally(marks: $marks);
 			}
 
 			$learnerIds = array_values(
@@ -134,12 +137,36 @@ class FirstTodayReader {
 				'cohort' => $cohort,
 				'sessions' => $sessions,
 				'records' => $records,
+				'tallies' => $tallies,
 				'reports' => count($this->reader->reportsOn(learnerIds: $learnerIds, date: $today)),
 			];
 		}//end foreach
 
 		return $groups;
 	}//end groupsToday()
+
+	/**
+	 * The teachers of each course of a group, from its subject teacher
+	 * assignments read with the caller's own rights: `courseId => uids`.
+	 *
+	 * @param string $cohortId The group.
+	 *
+	 * @return array<string, list<string>>
+	 *
+	 * @spec openspec/specs/dashboard/spec.md#requirement-a-teachers-today-lists-her-own-lessons-of-the-day-with-what-each-register-says
+	 */
+	public function subjectTeachersOf(string $cohortId): array {
+		$teachers = [];
+		foreach ($this->rows(schema: 'subjectteacherassignment', filters: ['cohortId' => $cohortId]) as $assignment) {
+			$courseId = (string)($assignment['courseId'] ?? '');
+			$uid = (string)($assignment['teacherId'] ?? '');
+			if (($assignment['cohortId'] ?? null) === $cohortId && $courseId !== '' && $uid !== '') {
+				$teachers[$courseId][] = $uid;
+			}
+		}
+
+		return $teachers;
+	}//end subjectTeachersOf()
 
 	/**
 	 * Rows of a schema, read with the caller's own rights.

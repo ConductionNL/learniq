@@ -9439,6 +9439,37 @@
                 }
             }
         },
+        "/today/lessons": {
+            "get": {
+                "operationId": "today-first-lessons",
+                "summary": "The teacher's own lessons of today on Today",
+                "description": "My lessons today (board vaartveld/LqToday): the signed-in teacher's own lessons of today in order, each with its lesson hour, time, subject and group, room, the marks of a filled register or the group's size, and its register state (filled, open with the roll-call address, later, cancelled), the next lesson marked; a free hour between two of her lessons is a row of its own. Only groups whose register she may open. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "today-first"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "503": {
+                        "$ref": "#/components/responses/Problem503"
+                    }
+                }
+            }
+        },
         "/today/bpv-hours/reminders": {
             "post": {
                 "operationId": "bpv-hours-reminder-remind",

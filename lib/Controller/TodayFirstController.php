@@ -127,6 +127,21 @@ class TodayFirstController extends Controller {
 	}//end bpvHours()
 
 	/**
+	 * The signed-in teacher's own lessons of today, with what each register says (My lessons today).
+	 *
+	 * @return JSONResponse `{lessons}`; 401 without a user; 503 when the read failed.
+	 *
+	 * @spec openspec/specs/dashboard/spec.md#requirement-a-teachers-today-lists-her-own-lessons-of-the-day-with-what-each-register-says
+	 */
+	#[NoAdminRequired]
+	public function lessons(): JSONResponse {
+		return $this->answer(
+			read: fn (IUser $user): ?array => $this->firstToday->lessonsFor(user: $user, l10n: $this->l10n),
+			failed: $this->l10n->t('Your lessons of today could not be read. Try again.')
+		);
+	}//end lessons()
+
+	/**
 	 * What waits for the exam committee: the results to establish per sitting and the agenda of open items.
 	 *
 	 * @return JSONResponse `{sittings: [{sittingId, title, startsAt, results}], agenda: [{key, item, count}]}`, or 401 / 503.

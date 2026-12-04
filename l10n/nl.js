@@ -7163,7 +7163,19 @@ OC.L10N.register(
         "When the message about this day was last written. Written by the server.": "Wanneer het bericht over deze dag het laatst geschreven is. Schrijft de server.",
         "Carries the day's message": "Draagt het bericht van de dag",
         "Whether this lesson carries the group's message about the changes to this day; the pupils' messages list only such lessons.": "Of deze les het bericht aan de groep over de wijzigingen van deze dag draagt; de berichten van de leerlingen tonen alleen zulke lessen.",
-        "Timetable changes": "Roosterwijzigingen"
+        "Timetable changes": "Roosterwijzigingen",
+        "My lessons today": "Mijn lessen vandaag",
+        "Filled in": "Ingevuld",
+        "To fill in": "Nog invullen",
+        "Later": "Straks",
+        "Free period": "Tussenuur",
+        "No lesson": "Geen les",
+        "your next lesson": "uw volgende les",
+        "%1$s present": "%1$s aanwezig",
+        "%1$s ill": "%1$s ziek",
+        "%1$s late": "%1$s te laat",
+        "%1$s absent": "%1$s afwezig",
+        "Your lessons of today could not be read. Try again.": "Uw lessen van vandaag konden niet worden gelezen. Probeer het opnieuw."
     },
     "nplurals=2; plural=(n != 1);"
 )
