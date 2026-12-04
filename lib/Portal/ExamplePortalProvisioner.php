@@ -96,6 +96,7 @@ class ExamplePortalProvisioner implements ExamplePortalProvisionerInterface {
 		'footer',
 		'accountLabel',
 		'residentMenu',
+		'texts',
 	];
 
 	/**

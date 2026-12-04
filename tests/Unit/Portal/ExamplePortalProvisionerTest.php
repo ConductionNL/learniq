@@ -531,6 +531,40 @@ class ExamplePortalProvisionerTest extends TestCase {
 	}//end testListsAreKeptWholeAndEmptySettingsAreFilled()
 
 	/**
+	 * The pupils' portal says je where portaliq's own texts say u: the set's
+	 * `texts` reach a new portal, and an existing portal keeps a text it
+	 * worded itself and gets the ones it lacks.
+	 *
+	 * @return void
+	 */
+	public function testThePortalGetsItsOwnWordsAndKeepsAnEditedOne(): void {
+		$declared = self::declared(set: 'vo', key: 'portal')['texts']['nl'];
+		$prompt   = 'Add an e-mail address so we can tell you when something changes.';
+		self::assertSame('Voeg een e-mailadres toe. Dan laten we je weten als er iets verandert.', $declared[$prompt]);
+		foreach ($declared as $key => $text) {
+			self::assertDoesNotMatchRegularExpression('/(^|[^\\p{L}])[Uu]w?([^\\p{L}]|$)/u', $text, 'no u-form left in "' . $key . '"');
+			self::assertStringNotContainsString('—', $text);
+		}
+
+		$this->provisioner()->provision('vo');
+		self::assertSame($declared, $this->store['portal'][0]['texts']['nl']);
+
+		$this->store  = [];
+		$this->writes = [];
+		$this->store['portal'] = [[
+			'slug'  => 'vaartveld',
+			'title' => 'Mijn Zuiddrecht',
+			'texts' => ['nl' => ['Your message' => 'Wat wil je vragen?']],
+			'@self' => ['id' => 'portal-vv'],
+		]];
+
+		self::assertSame('filled', $this->provisioner()->provision('vo')['status']);
+		$texts = $this->store['portal'][0]['texts']['nl'];
+		self::assertSame('Wat wil je vragen?', $texts['Your message'], 'a text the school worded itself is kept');
+		self::assertSame('Je hoeft nu niets te doen.', $texts['You have nothing to do right now.']);
+	}//end testThePortalGetsItsOwnWordsAndKeepsAnEditedOne()
+
+	/**
 	 * A stored portal without an id is never saved, so no second portal is made.
 	 *
 	 * @return void
