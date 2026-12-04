@@ -320,7 +320,7 @@ class FirstTodayService {
 			$uid = $context->uid();
 			$groups = [];
 			$learnerIds = [];
-			foreach ($this->reader->groupsToday(context: $context, own: false) as $group) {
+			foreach ($this->reader->groupsToday(context: $context, own: false, withCancelled: true) as $group) {
 				$cohort = (array)($group['cohort'] ?? []);
 				if (($cohort['mentorId'] ?? null) !== $uid) {
 					continue;
