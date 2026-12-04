@@ -31,8 +31,10 @@ namespace OCA\Learniq\Service\Today;
 
 use OCA\Learniq\Service\Attendance\RollCallAccess;
 use OCA\Learniq\Service\Attendance\RollCallException;
+use DateTimeImmutable;
 use OCA\Learniq\Service\Pupil\PortaliqStaffMessages;
 use OCP\IUser;
+use OCP\IUserManager;
 
 /**
  * The newest conversations with parents of the signed-in teacher.
@@ -55,11 +57,13 @@ class ParentMessagesService {
 	 * @param RollCallAccess        $access   Which groups the caller may open.
 	 * @param FirstTodayReader      $reader   Reads rows with the caller's own rights.
 	 * @param PortaliqStaffMessages $messages Portaliq's staff messaging.
+	 * @param IUserManager          $users    Names a colleague the staff row does not.
 	 */
 	public function __construct(
 		private readonly RollCallAccess $access,
 		private readonly FirstTodayReader $reader,
 		private readonly PortaliqStaffMessages $messages,
+		private readonly IUserManager $users,
 	) {
 	}//end __construct()
 
@@ -80,21 +84,27 @@ class ParentMessagesService {
 	public function for(IUser $user, string $view): array {
 		$staffRef = $user->getUID();
 		$pupilRefs = null;
+		$colleagues = [];
 		if ($view === self::MENTOR_VIEW) {
-			$pupilRefs = $this->mentorPupilRefs(user: $user);
+			$mentored = $this->mentoredCohorts(user: $user);
+			if ($mentored !== null) {
+				$pupilRefs = $this->pupilRefsOf(cohorts: $mentored);
+				$colleagues = $this->colleagueRows(cohorts: $mentored, staffRef: $staffRef);
+			}
 		}
 
 		$answer = ['available' => false, 'view' => $this->viewOf(pupilRefs: $pupilRefs)];
 		$threads = $this->messages->threads(staffRef: $staffRef);
 		if ($threads === null) {
-			return array_merge($answer, ['threads' => [], 'unreadCount' => 0, 'total' => 0]);
+			return array_merge($answer, (new ParentMessages())->newest(threads: [], byThread: [], staffRef: $staffRef, others: $colleagues));
 		}
 
 		$threads = (new ParentMessages())->about(threads: $threads, pupilRefs: $pupilRefs);
 		$newest = (new ParentMessages())->newest(
 			threads: $threads,
 			byThread: $this->messagesOf(threads: $threads, staffRef: $staffRef),
-			staffRef: $staffRef
+			staffRef: $staffRef,
+			others: $colleagues
 		);
 
 		return array_merge($answer, ['available' => true], $newest);
@@ -118,15 +128,13 @@ class ParentMessagesService {
 	}//end messagesOf()
 
 	/**
-	 * The references of the pupils in the groups the caller is the mentor of:
-	 * their user ids, profile ids and enrolment ids, since a conversation is
-	 * about one of those records. Null when she mentors no group.
+	 * The groups the caller is the mentor of, or null when she mentors none.
 	 *
 	 * @param IUser $user The caller.
 	 *
-	 * @return list<string>|null
+	 * @return list<array<string, mixed>>|null
 	 */
-	private function mentorPupilRefs(IUser $user): ?array {
+	private function mentoredCohorts(IUser $user): ?array {
 		try {
 			$cohorts = $this->access->cohortsFor(user: $user);
 		} catch (RollCallException) {
@@ -134,18 +142,158 @@ class ParentMessagesService {
 		}
 
 		$uid = $user->getUID();
-		$mentored = array_filter($cohorts, static fn (array $cohort): bool => (string)($cohort['mentorId'] ?? '') === $uid);
+		$mentored = array_values(array_filter($cohorts, static fn (array $cohort): bool => (string)($cohort['mentorId'] ?? '') === $uid));
 		if ($mentored === []) {
 			return null;
 		}
 
+		return $mentored;
+	}//end mentoredCohorts()
+
+	/**
+	 * The references of the pupils in the mentor's groups: their user ids,
+	 * profile ids and enrolment ids, since a conversation is about one of
+	 * those records.
+	 *
+	 * @param list<array<string, mixed>> $cohorts The mentor's groups.
+	 *
+	 * @return list<string>
+	 */
+	private function pupilRefsOf(array $cohorts): array {
 		$refs = [];
-		foreach ($mentored as $cohort) {
+		foreach ($cohorts as $cohort) {
 			$refs = array_merge($refs, $this->refsOfCohort(cohort: $cohort));
 		}
 
 		return array_values(array_unique(array_filter($refs, static fn (string $ref): bool => $ref !== '')));
-	}//end mentorPupilRefs()
+	}//end pupilRefsOf()
+
+	/**
+	 * What colleagues wrote lately in the dossiers of the mentor's pupils, as
+	 * rows beside the parents' conversations, read with her own rights.
+	 *
+	 * @param list<array<string, mixed>> $cohorts  The mentor's groups.
+	 * @param string                     $staffRef The mentor.
+	 *
+	 * @return list<array<string, mixed>>
+	 *
+	 * @spec openspec/specs/dashboard/spec.md#requirement-a-mentors-today-lists-what-parents-and-colleagues-wrote-about-her-class
+	 */
+	private function colleagueRows(array $cohorts, string $staffRef): array {
+		$learnerIds = [];
+		$subjectOf = [];
+		foreach ($cohorts as $cohort) {
+			$learnerIds = array_merge($learnerIds, array_map('strval', array_values((array)($cohort['learnerIds'] ?? []))));
+			foreach ($this->reader->subjectTeachersOf(cohortId: self::idOf(row: $cohort)) as $courseId => $teachers) {
+				foreach ($teachers as $teacher) {
+					$subjectOf[$teacher] ??= (string)$courseId;
+				}
+			}
+		}
+
+		$learnerIds = array_values(array_unique(array_filter($learnerIds)));
+		if ($learnerIds === []) {
+			return [];
+		}
+
+		$notes = $this->reader->rows(schema: 'dossier-note', filters: ['learnerId' => $learnerIds]);
+		$notes = array_values(array_filter($notes, static fn (array $note): bool => (string)($note['authorId'] ?? '') !== $staffRef));
+		if ($notes === []) {
+			return [];
+		}
+
+		$staff = $this->reader->staffByUser();
+		return (new ColleagueNotes())->rows(
+			notes: $notes,
+			staffRef: $staffRef,
+			today: new DateTimeImmutable('today'),
+			pupilNames: $this->pupilNames(learnerIds: $learnerIds),
+			authorNames: $this->authorNames(notes: $notes, staff: $staff),
+			subjectNames: $this->subjectNames(subjectOf: $subjectOf) + $this->firstQualifications(staff: $staff)
+		);
+	}//end colleagueRows()
+
+	/**
+	 * The pupils' names, keyed by user id.
+	 *
+	 * @param list<string> $learnerIds The pupils.
+	 *
+	 * @return array<string, string>
+	 */
+	private function pupilNames(array $learnerIds): array {
+		$names = [];
+		foreach ($this->reader->profilesOf(learnerIds: $learnerIds) as $uid => $profile) {
+			$names[(string)$uid] = trim((string)($profile['givenName'] ?? '') . ' ' . (string)($profile['familyName'] ?? ''));
+		}
+
+		return $names;
+	}//end pupilNames()
+
+	/**
+	 * The authors' names, keyed by user id: the staff row's name, else the Nextcloud display name.
+	 *
+	 * @param list<array<string, mixed>>          $notes The notes.
+	 * @param array<string, array<string, mixed>> $staff Staff rows by user id.
+	 *
+	 * @return array<string, string>
+	 */
+	private function authorNames(array $notes, array $staff): array {
+		$names = [];
+		foreach ($notes as $note) {
+			$uid = (string)($note['authorId'] ?? '');
+			if ($uid === '' || isset($names[$uid]) === true) {
+				continue;
+			}
+
+			$name = trim((string)($staff[$uid]['name'] ?? ''));
+			if ($name === '') {
+				$name = (string)($this->users->getDisplayName($uid) ?? $uid);
+			}
+
+			$names[$uid] = $name;
+		}
+
+		return $names;
+	}//end authorNames()
+
+	/**
+	 * Each staff member's first qualification ("zorgcoördinator"), for a colleague who teaches the class nothing.
+	 *
+	 * @param array<string, array<string, mixed>> $staff Staff rows by user id.
+	 *
+	 * @return array<string, string>
+	 */
+	private function firstQualifications(array $staff): array {
+		$first = [];
+		foreach ($staff as $uid => $row) {
+			$what = (array)($row['qualifications'] ?? []);
+			if (isset($what[0]) === true && is_string($what[0]) === true && $what[0] !== '') {
+				$first[(string)$uid] = $what[0];
+			}
+		}
+
+		return $first;
+	}//end firstQualifications()
+
+	/**
+	 * The subject each teacher teaches the mentor's class, by course name.
+	 *
+	 * @param array<string, string> $subjectOf Teacher user id => course id.
+	 *
+	 * @return array<string, string>
+	 */
+	private function subjectNames(array $subjectOf): array {
+		if ($subjectOf === []) {
+			return [];
+		}
+
+		$courses = [];
+		foreach ($this->reader->rows(schema: 'course') as $course) {
+			$courses[self::idOf(row: $course)] = (string)($course['name'] ?? '');
+		}
+
+		return array_filter(array_map(static fn (string $courseId): string => ($courses[$courseId] ?? ''), $subjectOf));
+	}//end subjectNames()
 
 	/**
 	 * The user, profile and enrolment ids of one group's pupils.

@@ -29,6 +29,7 @@ use OCA\Learniq\Service\Pupil\PortaliqStaffMessages;
 use OCA\Learniq\Service\Today\FirstTodayReader;
 use OCA\Learniq\Service\Today\ParentMessagesService;
 use OCP\IUser;
+use OCP\IUserManager;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -66,6 +67,13 @@ class ParentMessagesServiceTest extends TestCase {
 	private IUser&MockObject $user;
 
 	/**
+	 * Names a colleague the staff row does not.
+	 *
+	 * @var IUserManager&MockObject
+	 */
+	private IUserManager&MockObject $users;
+
+	/**
 	 * Set up the doubles.
 	 *
 	 * @return void
@@ -76,6 +84,8 @@ class ParentMessagesServiceTest extends TestCase {
 		$this->messages = $this->createMock(originalClassName: PortaliqStaffMessages::class);
 		$this->user = $this->createMock(originalClassName: IUser::class);
 		$this->user->method('getUID')->willReturn('sanne');
+		$this->users = $this->createMock(originalClassName: IUserManager::class);
+		$this->users->method('getDisplayName')->willReturnMap([['sander', 'Sander Bos']]);
 	}//end setUp()
 
 	/**
@@ -84,7 +94,7 @@ class ParentMessagesServiceTest extends TestCase {
 	 * @return ParentMessagesService
 	 */
 	private function service(): ParentMessagesService {
-		return new ParentMessagesService(access: $this->access, reader: $this->reader, messages: $this->messages);
+		return new ParentMessagesService(access: $this->access, reader: $this->reader, messages: $this->messages, users: $this->users);
 	}//end service()
 
 	/**
@@ -120,8 +130,12 @@ class ParentMessagesServiceTest extends TestCase {
 				['id' => 'h5a', 'mentorId' => 'joost', 'learnerIds' => ['yusuf']],
 			]
 		);
-		$this->reader->expects($this->once())->method('rows')->with('enrolment', ['cohortId' => 'h4b'])
-			->willReturn([['id' => 'enr-milan', 'learnerId' => 'milan', 'learnerRef' => 'profile-milan']]);
+		$this->reader->method('rows')->willReturnCallback(
+			static fn (string $schema, array $filters=[]): array => match ([$schema, $filters]) {
+				['enrolment', ['cohortId' => 'h4b']] => [['id' => 'enr-milan', 'learnerId' => 'milan', 'learnerRef' => 'profile-milan']],
+				default => [],
+			}
+		);
 		$this->messages->method('threads')->willReturn(
 			[
 				['id' => 'a', 'title' => 'Noor', 'recordRef' => 'noor'],
@@ -179,4 +193,71 @@ class ParentMessagesServiceTest extends TestCase {
 			actual: $this->service()->for(user: $this->user, view: '')
 		);
 	}//end testWithoutPortaliqTheAnswerIsEmpty()
+	/**
+	 * The Mentor view adds what a colleague wrote lately in a pupil's dossier, named by the subject they teach her
+	 * class, newest first with the parents; her own notes, old notes and care-team notes she is not on stay out.
+	 *
+	 * @return void
+	 */
+	public function testTheMentorViewAddsWhatColleaguesWroteInTheDossiers(): void {
+		$today = (new \DateTimeImmutable('today'))->format('Y-m-d');
+		$old = (new \DateTimeImmutable('today'))->modify('-30 days')->format('Y-m-d');
+		$this->access->method('cohortsFor')->willReturn([['id' => 'h4b', 'mentorId' => 'sanne', 'learnerIds' => ['noor']]]);
+		$this->reader->method('subjectTeachersOf')->with('h4b')->willReturn(['course-wa' => ['sander']]);
+		$this->reader->method('profilesOf')->willReturn(['noor' => ['givenName' => 'Noor', 'familyName' => 'Bakker']]);
+		$this->reader->method('staffByUser')->willReturn(['sander' => ['qualifications' => ['eerstegraads bevoegdheid wiskunde']]]);
+		$this->reader->method('rows')->willReturnCallback(
+			static fn (string $schema, array $filters=[]): array => match ($schema) {
+				'dossier-note' => [
+					self::note(id: 'n1', author: 'sander', date: $today, body: 'Noor Bakker komt morgen naar de steunles.'),
+					self::note(id: 'n2', author: 'sanne', date: $today, body: 'Mijn eigen notitie.'),
+					self::note(id: 'n3', author: 'sander', date: $old, body: 'Oud.'),
+					array_merge(
+						self::note(id: 'n4', author: 'zorg', date: $today, body: 'Vertrouwelijk.'),
+						['confidentiality' => 'care-team-only', 'careTeamUserIds' => ['zorg']]
+					),
+				],
+				'course' => [['id' => 'course-wa', 'name' => 'Wiskunde A']],
+				default => [],
+			}
+		);
+		$this->messages->method('threads')->willReturn([['id' => 'a', 'title' => 'Vader van Noor', 'recordRef' => 'noor']]);
+		$this->messages->method('messages')->willReturn([['senderRef' => 'vader', 'sentAt' => '2020-01-01T08:00:00+01:00', 'body' => 'Bellen?']]);
+
+		$answer = $this->service()->for(user: $this->user, view: 'mentor');
+
+		self::assertSame(expected: ['n1', 'a'], actual: array_column($answer['threads'], 'threadId'));
+		self::assertSame(expected: 'Sander Bos, Wiskunde A', actual: $answer['threads'][0]['title']);
+		self::assertSame(expected: 'colleague', actual: $answer['threads'][0]['kind']);
+		self::assertSame(expected: 'Noor Bakker komt morgen naar de steunles.', actual: $answer['threads'][0]['line']);
+		self::assertSame(expected: 'parent', actual: $answer['threads'][1]['kind']);
+		self::assertSame(expected: 1, actual: $answer['unreadCount']);
+	}//end testTheMentorViewAddsWhatColleaguesWroteInTheDossiers()
+
+	/**
+	 * The Teacher view reads no dossier notes.
+	 *
+	 * @return void
+	 */
+	public function testTheTeacherViewAddsNoColleagues(): void {
+		$this->messages->method('threads')->willReturn([]);
+		$this->reader->expects($this->never())->method('rows');
+
+		$answer = $this->service()->for(user: $this->user, view: '');
+
+		self::assertSame(expected: [], actual: $answer['threads']);
+	}//end testTheTeacherViewAddsNoColleagues()
+	/**
+	 * A team-visible dossier note on Noor.
+	 *
+	 * @param string $id     Its id.
+	 * @param string $author Who wrote it.
+	 * @param string $date   When.
+	 * @param string $body   What.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function note(string $id, string $author, string $date, string $body): array {
+		return ['id' => $id, 'learnerId' => 'noor', 'authorId' => $author, 'date' => $date, 'body' => $body, 'confidentiality' => 'team-visible'];
+	}//end note()
 }//end class

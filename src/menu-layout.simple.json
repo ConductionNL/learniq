@@ -1368,9 +1368,9 @@
 					{
 						"id": "mentor-parent-messages",
 						"type": "record-list",
-						"title": "Messages from parents",
+						"title": "From parents and colleagues",
 						"icon": "MessageTextOutline",
-						"_note": "today-first-per-school-role T5: the reader's newest three conversations with parents, read only. GET /apps/learniq/api/today/parent-messages reads portaliq's staff messaging with her own reference, so only conversations she takes part in come back (lib/Service/Today/ParentMessages, ParentMessagesService); each row is the conversation's title, the pupil it is about and its last line, newest first. Without portaliq the list is empty. The Mentor view narrows them to the pupils of her mentor class.",
+						"_note": "today-first-per-school-role T5: the reader's newest three conversations with parents, read only. GET /apps/learniq/api/today/parent-messages reads portaliq's staff messaging with her own reference, so only conversations she takes part in come back (lib/Service/Today/ParentMessages, ParentMessagesService); each row is the conversation's title, the pupil it is about and its last line, newest first. Without portaliq the list is empty. The Mentor view narrows them to the pupils of her mentor class, and adds what colleagues wrote in their dossiers in the last 14 days (team-visible, or she is on the note's care team), as board vaartveld/LqRoleB 'Van ouders en collega's' draws: 'Sander Bos, Wiskunde A' and the note (lib/Service/Today/ColleagueNotes).",
 						"content": {
 							"endpointSource": {
 								"url": "/apps/learniq/api/today/parent-messages?view=mentor",
@@ -1380,7 +1380,7 @@
 							"title": "{title}",
 							"meta": "{about}",
 							"text": "{line}",
-							"emptyText": "No messages from parents"
+							"emptyText": "No messages from parents or colleagues"
 						}
 					},
 					{
