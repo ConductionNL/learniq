@@ -448,6 +448,8 @@ class StudentSelfBooking {
 			'optionsProviders' => ['slotId' => self::BOOK_TIME_OPTIONS],
 			'fieldConfigs' => self::BOOK_TIME_FIELD_CONFIGS,
 			'submitLabel' => 'Book this time',
+			// The booking is the proof; no formal receipt in her Berichten (board vaartveld/Berichten).
+			'receipt' => false,
 			// Once a time is chosen the button names it: "Dinsdag 16:30 uur vastleggen".
 			'choiceSubmitLabel' => 'Book {choice}',
 			'successMessage' => 'The time is yours. Your parents get a message about it.',

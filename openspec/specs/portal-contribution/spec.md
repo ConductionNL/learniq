@@ -1890,3 +1890,16 @@ Handing in SHALL stay the `handIn` endpoint's decision (SubmissionWindowGuard: `
 #### Scenario: Fenna keeps a concept
 - **WHEN** she presses "Bewaren als concept" instead
 - **THEN** the submission stays a draft and "Je inleveringen" shows it as Concept with "Inleveren"
+
+### Requirement: A pupil's booking and hand-in write no portal receipt
+
+The pupil's `bookConferenceSlotAsPupil` and `createSubmission` actions MUST declare `receipt: false`
+(portaliq portal-contribution-contract "A create action may write no receipt"), so booking a
+mentor-talk time or handing in work leaves no "Bevestiging van ontvangst" in her Berichten; the
+booking or the submission itself is the proof, and board vaartveld/Berichten draws no receipt row.
+
+#### Scenario: Fenna books her mentor-talk time
+- **GIVEN** the vo example set, and Fenna de Jong signed in to Mijn Zuiddrecht
+- **WHEN** she books a time from the mentor message in Berichten
+- **THEN** her Berichten holds no message "Bevestiging van ontvangst"
+- @e2e exclude the declaration is manifest data, covered by PHPUnit PortalManifestGoldenTest; portaliq covers the skip
