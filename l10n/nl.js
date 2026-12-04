@@ -7175,7 +7175,16 @@ OC.L10N.register(
         "%1$s ill": "%1$s ziek",
         "%1$s late": "%1$s te laat",
         "%1$s absent": "%1$s afwezig",
-        "Your lessons of today could not be read. Try again.": "Uw lessen van vandaag konden niet worden gelezen. Probeer het opnieuw."
+        "Your lessons of today could not be read. Try again.": "Uw lessen van vandaag konden niet worden gelezen. Probeer het opnieuw.",
+        "Marking": "Nakijken",
+        "Nothing to mark": "Niets na te kijken",
+        "All assignments": "Alle opdrachten",
+        "%1$s of %2$s handed in": "%1$s van %2$s ingeleverd",
+        "%1$s of %2$s marked": "%1$s van %2$s nagekeken",
+        "today is the last day": "vandaag is de laatste dag",
+        "hand in by %1$s": "inleveren tot %1$s",
+        "deadline was %1$s": "deadline was %1$s",
+        "The work to mark could not be read. Try again.": "Het werk om na te kijken kon niet worden gelezen. Probeer het opnieuw."
     },
     "nplurals=2; plural=(n != 1);"
 )

@@ -549,3 +549,12 @@ Today's "My lessons today" (board vaartveld/LqToday, "Mijn lessen vandaag") MUST
 - **GIVEN** Pieter Jansen teaches Nederlands in 3HV-B in the 1st and 4th hour, mentors it, and filled the register of the 1st hour (25 present, 1 ill, 1 late)
 - **WHEN** he opens Today at 10:15
 - **THEN** he reads "1 · Nederlands · 3HV-B · 08:30 - 09:20 · Lokaal 1.12 · 25 aanwezig, 1 ziek, 1 te laat" with "Ingevuld", then "Tussenuur" for the 2nd and 3rd hour, then the 4th hour with "uw volgende les" and "Straks", and the Mentoruur in the 6th hour; Wiskunde A and Economie of 3HV-B are not in his list
+
+### Requirement: A teacher's Today lists the hand-ins she has to mark, per assignment
+
+Today's "Marking" (board vaartveld/LqToday, "Nakijken") MUST list, per published or closed assignment of the reader's own groups whose course is hers (by the group's subject teacher assignments, as for her lessons), how many pupils handed in out of the pupils it is for, how many of those hand-ins she marked (a hand-in is marked when it carries a grade or was returned), and what its deadline says: today is the last day, the day it closes, or the day it closed. Each row MUST show a bar of the marked share and open the assignment. An assignment MUST show while it holds hand-ins she has not marked, or while it is published and due within a week; the latest deadline comes first, at most five rows. The answer MUST also carry the hand-ins to mark, the assignments with work to mark and the hand-ins that came in today (GET /api/today/review).
+
+#### Scenario: Pieter Jansen's reading reports
+- **GIVEN** Pieter Jansen teaches Nederlands in 3HV-B, the Leesverslag of 3HV-B (27 pupils) is due today and 19 pupils handed it in, none marked, and Wiskunde A of 3HV-B (taught by Sander Bos) has hand-ins too
+- **WHEN** he opens Today
+- **THEN** Nakijken reads "Leesverslag · 3HV-B", "19 van 27 ingeleverd · vandaag is de laatste dag" and "0 van 19 nagekeken" with an empty bar, and the Wiskunde A assignment is not in his list

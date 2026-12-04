@@ -9470,6 +9470,37 @@
                 }
             }
         },
+        "/today/review": {
+            "get": {
+                "operationId": "today-first-review",
+                "summary": "The hand-ins the teacher has to mark on Today",
+                "description": "Marking (board vaartveld/LqToday, Nakijken): per published or closed assignment of the signed-in teacher's own groups and courses, how many pupils handed in, how many of those she marked and what its deadline says, the latest deadline first, at most five; an assignment shows while it holds unmarked hand-ins or while it is published with its deadline within a week. Also the totals: hand-ins to mark, assignments with work to mark, hand-ins that came in today. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "today-first"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "503": {
+                        "$ref": "#/components/responses/Problem503"
+                    }
+                }
+            }
+        },
         "/today/bpv-hours/reminders": {
             "post": {
                 "operationId": "bpv-hours-reminder-remind",

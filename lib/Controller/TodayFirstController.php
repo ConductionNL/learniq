@@ -142,6 +142,21 @@ class TodayFirstController extends Controller {
 	}//end lessons()
 
 	/**
+	 * The hand-ins the signed-in teacher has to mark, per assignment of hers (Marking).
+	 *
+	 * @return JSONResponse `{rows, toMark, assignments, arrivedToday}`; 401 without a user; 503 when the read failed.
+	 *
+	 * @spec openspec/specs/dashboard/spec.md#requirement-a-teachers-today-lists-the-hand-ins-she-has-to-mark-per-assignment
+	 */
+	#[NoAdminRequired]
+	public function review(): JSONResponse {
+		return $this->answer(
+			read: fn (IUser $user): ?array => $this->firstToday->reviewFor(user: $user, l10n: $this->l10n),
+			failed: $this->l10n->t('The work to mark could not be read. Try again.')
+		);
+	}//end review()
+
+	/**
 	 * What waits for the exam committee: the results to establish per sitting and the agenda of open items.
 	 *
 	 * @return JSONResponse `{sittings: [{sittingId, title, startsAt, results}], agenda: [{key, item, count}]}`, or 401 / 503.
