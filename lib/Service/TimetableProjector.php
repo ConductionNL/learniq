@@ -310,6 +310,9 @@ class TimetableProjector implements TimetableProjectorInterface {
 			'changeReasonKind' => $session['changeReasonKind'] ?? null,
 			'changeReason' => $session['changeReason'] ?? null,
 			'changedAt' => $session['changedAt'] ?? null,
+			// A lesson moved outside a batch, and the room it left (week-timetable-grid T2).
+			'movedAt' => $session['movedAt'] ?? null,
+			'movedFromRoom' => (string)($session['movedFromRoom'] ?? ''),
 			// Where the lesson lives: `learniq` (a Session) or `planninq` (the
 			// school timetable, sessions-from-planninq). A page opens only a
 			// learniq Session as a learniq Session.
@@ -324,7 +327,7 @@ class TimetableProjector implements TimetableProjectorInterface {
 	 *
 	 * @return string|null
 	 *
-	 * @spec openspec/changes/timetabling-online-lesson-link/specs/timetable-online-lesson-link/spec.md#requirement-online-meeting-link-on-a-lesson
+	 * @spec openspec/specs/timetable-online-lesson-link/spec.md#requirement-online-meeting-link-on-a-lesson
 	 */
 	public function httpsOrNull(mixed $value): ?string {
 		if (is_string($value) === false || preg_match('#^https://[^\s/?\#]+\S*$#', $value) !== 1) {

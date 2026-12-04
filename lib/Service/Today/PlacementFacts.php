@@ -22,7 +22,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bpv-coach-today-and-placement-board/tasks.md#T5
+ * @spec openspec/changes/archive/2026-11-29-bpv-coach-today-and-placement-board/tasks.md#T5
  */
 
 declare(strict_types=1);
@@ -32,7 +32,7 @@ namespace OCA\Learniq\Service\Today;
 /**
  * The facts of the BPV-begeleider's First today rules.
  *
- * @spec openspec/changes/bpv-coach-today-and-placement-board/tasks.md#T5
+ * @spec openspec/changes/archive/2026-11-29-bpv-coach-today-and-placement-board/tasks.md#T5
  */
 final class PlacementFacts {
 	use RowValues;
@@ -52,7 +52,7 @@ final class PlacementFacts {
 	 *
 	 * @return array<string, mixed> count, learnerRef and lateLabel (of the first).
 	 *
-	 * @spec openspec/changes/bpv-coach-today-and-placement-board/tasks.md#T5
+	 * @spec openspec/changes/archive/2026-11-29-bpv-coach-today-and-placement-board/tasks.md#T5
 	 */
 	public function placementWithoutCompany(array $placements, TodayContext $context): array {
 		$searching = [];
@@ -78,7 +78,7 @@ final class PlacementFacts {
 	 *
 	 * @return array<string, mixed> count, visitId and learnerRef (of the first).
 	 *
-	 * @spec openspec/changes/bpv-coach-today-and-placement-board/tasks.md#T5
+	 * @spec openspec/changes/archive/2026-11-29-bpv-coach-today-and-placement-board/tasks.md#T5
 	 */
 	public function visitWithoutDate(array $visits, string $uid): array {
 		$open = array_values(
@@ -103,7 +103,7 @@ final class PlacementFacts {
 	 *
 	 * @return array<string, mixed> count (weeks), hours (waiting over them), isoWeek (the longest waiting).
 	 *
-	 * @spec openspec/changes/bpv-coach-today-and-placement-board/tasks.md#T5
+	 * @spec openspec/changes/archive/2026-11-29-bpv-coach-today-and-placement-board/tasks.md#T5
 	 */
 	public function hoursWaiting(array $bpv, TodayContext $context): array {
 		$mine = array_map(
@@ -128,6 +128,68 @@ final class PlacementFacts {
 			'isoWeek' => (string)($waiting[0]['isoWeek'] ?? ''),
 		];
 	}//end hoursWaiting()
+
+	/**
+	 * The coach's submitted hour weeks per training company, the longest waiting company first.
+	 *
+	 * @param array<string, list<array<string, mixed>>> $bpv     `placements` (the coach's) and `weeks` (submitted hour weeks).
+	 * @param TodayContext                              $context The coach and now.
+	 *
+	 * @return list<array<string, mixed>> Per company: company, students, weeks, hours, oldestSubmittedAt, oldestWeek.
+	 *
+	 * @spec openspec/specs/bpv/spec.md#requirement-the-bpv-begeleiders-today-gathers-her-students
+	 */
+	public function hoursPerCompany(array $bpv, TodayContext $context): array {
+		$companyOf = [];
+		foreach (($bpv['placements'] ?? []) as $placement) {
+			if (($placement['schoolCoachId'] ?? null) === $context->uid()) {
+				$companyOf[self::idOf(row: $placement)] = trim((string)($placement['trainingCompanyName'] ?? ''));
+			}
+		}
+
+		$companies = [];
+		foreach (($bpv['weeks'] ?? []) as $week) {
+			$placementId = (string)($week['bpvPlacementId'] ?? '');
+			if (($week['lifecycle'] ?? '') !== 'submitted' || array_key_exists($placementId, $companyOf) === false) {
+				continue;
+			}
+
+			$name = $companyOf[$placementId];
+			$row = ($companies[$name] ?? [
+				'company' => $name,
+				'placements' => [],
+				'weeks' => 0,
+				'hours' => 0.0,
+				'oldestSubmittedAt' => '',
+				'oldestWeek' => '',
+			]);
+			$row['placements'][$placementId] = true;
+			$row['weeks']++;
+			$row['hours'] += (float)($week['hoursSubmitted'] ?? 0);
+			$submitted = (string)($week['submittedAt'] ?? '');
+			if ($row['oldestSubmittedAt'] === '' || ($submitted !== '' && strcmp($submitted, $row['oldestSubmittedAt']) < 0)) {
+				$row['oldestSubmittedAt'] = $submitted;
+				$row['oldestWeek'] = (string)($week['isoWeek'] ?? '');
+			}
+
+			$companies[$name] = $row;
+		}
+
+		$rows = array_map(
+			static fn (array $row): array => [
+				'company' => $row['company'],
+				'students' => count($row['placements']),
+				'weeks' => $row['weeks'],
+				'hours' => $row['hours'],
+				'oldestSubmittedAt' => $row['oldestSubmittedAt'],
+				'oldestWeek' => $row['oldestWeek'],
+			],
+			array_values($companies)
+		);
+		usort($rows, static fn (array $one, array $two): int => strcmp($one['oldestSubmittedAt'], $two['oldestSubmittedAt']));
+
+		return $rows;
+	}//end hoursPerCompany()
 
 	/**
 	 * Whether a placement's BPV period has started and not ended on a day.

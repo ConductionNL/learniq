@@ -28,7 +28,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/invite-a-trainer-and-an-assessor/specs/portal-identity/spec.md#requirement-a-school-invites-a-trainer-or-an-assessor-it-already-created
+ * @spec openspec/specs/portal-identity/spec.md#requirement-a-school-invites-a-trainer-or-an-assessor-it-already-created
  */
 
 declare(strict_types=1);
@@ -36,6 +36,8 @@ declare(strict_types=1);
 namespace OCA\Learniq\Portal;
 
 use OCA\Learniq\Kernel\Contracts\BpvPortalInvitationInterface;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventDispatcher;
@@ -45,7 +47,7 @@ use Throwable;
 /**
  * Provisions a trainer's or an assessor's portal account and writes its claim.
  *
- * @spec openspec/changes/invite-a-trainer-and-an-assessor/specs/portal-identity/spec.md#requirement-a-school-invites-a-trainer-or-an-assessor-it-already-created
+ * @spec openspec/specs/portal-identity/spec.md#requirement-a-school-invites-a-trainer-or-an-assessor-it-already-created
  */
 class BpvPortalInvitation implements BpvPortalInvitationInterface {
 
@@ -72,13 +74,16 @@ class BpvPortalInvitation implements BpvPortalInvitationInterface {
 	 * by. The claim names are the `scopeClaim` values of
 	 * `TrainerSitePages` and `AssessorSitePages`.
 	 *
-	 * @var array<string, array{schema: string, audience: string, claim: string}>
+	 * @var array<string, array{schema: string, audience: string, claim: string, subjectField?: string}>
 	 */
 	private const ROLES = [
 		'trainer' => [
 			'schema' => 'praktijkopleider',
 			'audience' => 'praktijkopleider',
 			'claim' => 'practicalTrainerId',
+			// Her portal account, kept on her record so learniq can raise
+			// her open steps as portal tasks (TrainerStepTasks).
+			'subjectField' => 'portalSubjectRef',
 		],
 		'assessor' => [
 			'schema' => 'external-assessor',
@@ -112,7 +117,7 @@ class BpvPortalInvitation implements BpvPortalInvitationInterface {
 	 *
 	 * @return array<int, string>
 	 *
-	 * @spec openspec/changes/invite-a-trainer-and-an-assessor/specs/portal-identity/spec.md#requirement-a-school-invites-a-trainer-or-an-assessor-it-already-created
+	 * @spec openspec/specs/portal-identity/spec.md#requirement-a-school-invites-a-trainer-or-an-assessor-it-already-created
 	 */
 	public static function roles(): array {
 		return array_keys(self::ROLES);
@@ -128,7 +133,7 @@ class BpvPortalInvitation implements BpvPortalInvitationInterface {
 	 *
 	 * @return array{status: string, reason?: string, subjectRef?: string}
 	 *
-	 * @spec openspec/changes/invite-a-trainer-and-an-assessor/specs/portal-identity/spec.md#requirement-a-school-invites-a-trainer-or-an-assessor-it-already-created
+	 * @spec openspec/specs/portal-identity/spec.md#requirement-a-school-invites-a-trainer-or-an-assessor-it-already-created
 	 */
 	public function invite(string $role, string $personRef, string $organisation, string $email = ''): array {
 		$definition = (self::ROLES[$role] ?? null);
@@ -176,7 +181,7 @@ class BpvPortalInvitation implements BpvPortalInvitationInterface {
 	/**
 	 * Ask portaliq for the account, then write the claim on it.
 	 *
-	 * @param array{schema: string, audience: string, claim: string} $definition The role.
+	 * @param array{schema: string, audience: string, claim: string, subjectField?: string} $definition The role.
 	 * @param array<string, mixed>                                   $person     The person's row.
 	 * @param string                                                 $email      The address to invite.
 	 * @param string                                                 $organisation The portal organisation.
@@ -193,6 +198,8 @@ class BpvPortalInvitation implements BpvPortalInvitationInterface {
 			if ($this->claim(definition: $definition, subjectRef: $subjectRef, personRef: (string)$person['id']) === false) {
 				return self::refused(reason: 'claim-refused');
 			}
+
+			$this->remember(definition: $definition, person: $person, subjectRef: $subjectRef);
 		} catch (Throwable $exception) {
 			$this->logger->warning(
 				'[BpvPortalInvitation] Could not invite {audience} {person}: {msg}',
@@ -289,7 +296,7 @@ class BpvPortalInvitation implements BpvPortalInvitationInterface {
 	/**
 	 * Ask portaliq for the account; answers its subjectRef or ''.
 	 *
-	 * @param array{schema: string, audience: string, claim: string} $definition   The role.
+	 * @param array{schema: string, audience: string, claim: string, subjectField?: string} $definition   The role.
 	 * @param array<string, mixed>                                   $person       The person's row.
 	 * @param string                                                 $email        The address to invite.
 	 * @param string                                                 $organisation The portal organisation.
@@ -316,7 +323,7 @@ class BpvPortalInvitation implements BpvPortalInvitationInterface {
 	/**
 	 * Write the role's claim on the account.
 	 *
-	 * @param array{schema: string, audience: string, claim: string} $definition The role.
+	 * @param array{schema: string, audience: string, claim: string, subjectField?: string} $definition The role.
 	 * @param string                                                 $subjectRef The account's subjectRef.
 	 * @param string                                                 $personRef  The person's uuid.
 	 *
@@ -333,6 +340,43 @@ class BpvPortalInvitation implements BpvPortalInvitationInterface {
 
 		return $event->getResult() === 'ok';
 	}//end claim()
+
+	/**
+	 * Keep the account on the person's record, for the roles that need it
+	 * there. A failure leaves the invitation standing: she can sign in, and
+	 * her next invitation remembers it.
+	 *
+	 * @param array{schema: string, audience: string, claim: string, subjectField?: string} $definition The role.
+	 * @param array<string, mixed>                                                          $person     The person's row.
+	 * @param string                                                                        $subjectRef The account's subjectRef.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-site-workplace-trainer-portal-design/tasks.md#task-T5
+	 */
+	private function remember(array $definition, array $person, string $subjectRef): void {
+		$field = ($definition['subjectField'] ?? '');
+		if ($field === '' || ($person[$field] ?? '') === $subjectRef) {
+			return;
+		}
+
+		try {
+			$this->objectService->saveObject(
+				object: array_merge(array_diff_key($person, ['@self' => true, 'id' => true]), [$field => $subjectRef]),
+				options: new ObjectSaveOptions(
+					target: new ObjectFindTarget(register: self::REGISTER, schema: $definition['schema']),
+					uuid: (string)$person['id']
+				),
+				_rbac: false,
+				_multitenancy: false
+			);
+		} catch (Throwable $exception) {
+			$this->logger->warning(
+				'[BpvPortalInvitation] Could not remember the portal account of {person}: {msg}',
+				['person' => ($person['id'] ?? '?'), 'msg' => $exception->getMessage()]
+			);
+		}
+	}//end remember()
 
 	/**
 	 * Dispatch one typed event.

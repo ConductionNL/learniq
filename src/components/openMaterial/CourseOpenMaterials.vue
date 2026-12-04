@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: EUPL-1.2 -->
 <!-- Copyright (C) 2026 Conduction B.V. -->
 <!--
- CourseOpenMaterials: the Lesmateriaal tab of a course (learniq/LqLesmateriaal).
+ CourseOpenMaterials: the Lesmateriaal tab of a course (learniq/LqLearningMaterial).
  Every Material of the course as a card with its badge (link, copy in
  Nextcloud, own file), its source line and attribution, and the search for
  open learning material. In a paid or corporate course an NC Material is

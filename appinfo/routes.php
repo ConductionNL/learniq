@@ -79,6 +79,8 @@ return \OCA\Learniq\Middleware\Support\ApiPathAliases::withVersionedAliases([
         ['name' => 'cmi5KeyAdmin#generateKey', 'url' => '/api/cmi5/admin/generate-key', 'verb' => 'POST'],
         ['name' => 'cmi5KeyAdmin#keyStatus',   'url' => '/api/cmi5/admin/key-status',   'verb' => 'GET'],
         ['name' => 'cmi5Launch#launch',        'url' => '/api/lessons/{lessonId}/cmi5-launch', 'verb' => 'POST'],
+        // Controller: LessonPackageController: one file of a SCORM lesson's unpacked package for the player iframe.
+        ['name' => 'lessonPackage#file',        'url' => '/api/lessons/{lessonId}/package/{path}', 'verb' => 'GET', 'requirements' => ['path' => '.+']],
         ['name' => 'cmi5Launch#fetch',         'url' => '/api/cmi5/fetch/{code}',       'verb' => 'POST'],
         ['name' => 'lrs#postStatements',       'url' => '/api/lrs/statements',          'verb' => 'POST'],
         ['name' => 'lrs#getStatements',        'url' => '/api/lrs/statements',          'verb' => 'GET'],
@@ -219,13 +221,21 @@ return \OCA\Learniq\Middleware\Support\ApiPathAliases::withVersionedAliases([
         ['name' => 'portalPracticalExam#draft',  'url' => '/api/portal/practical-exam-assessments/draft', 'verb' => 'GET'],
         // The second half of the exam: each assessor signs the submitted assessment, and reads his sitting's documents.
         ['name' => 'portalPracticalExam#sign',    'url' => '/api/portal/practical-exam-assessments/{id}/signatures', 'verb' => 'POST'],
+        // The portal's signing action: the candidate at a sitting, the server finds the one submitted assessment.
+        ['name' => 'portalPracticalExam#signCandidate', 'url' => '/api/portal/practical-exam-signatures', 'verb' => 'POST'],
         ['name' => 'portalPracticalExam#sitting', 'url' => '/api/portal/practical-exam-sittings/{id}', 'verb' => 'GET'],
+        // An applicant's application to an open admissions round, from the school portal (capability-rows 2.2).
+        ['name' => 'portalApplication#submit', 'url' => '/api/portal/applications', 'verb' => 'POST'],
         // The exam board's practical exam results: only those both assessors signed.
         ['name' => 'practicalExamResults#index',  'url' => '/api/practical-exam-results', 'verb' => 'GET'],
         // internship-hours: the trainer approves or corrects one week of her
         // student's hours. Same assertion receiver pattern: the assertion is
         // the only place her sign-in level can be read.
         ['name' => 'portalHourWeek#approve',     'url' => '/api/portal/hour-weeks/approve', 'verb' => 'POST'],
+        // The trainer signs a praktijkovereenkomst
+        // (an-invited-trainer-may-activate-a-placement). Same assertion
+        // receiver pattern: the assertion is where her sign-in level is.
+        ['name' => 'portalPokSignature#sign',    'url' => '/api/portal/pok-signatures', 'verb' => 'POST'],
         // bpv-coach-today-and-placement-board: the trainer accepts or answers a
         // visit date the school coach proposed. Same assertion receiver pattern.
         ['name' => 'portalBpvVisit#answer',      'url' => '/api/portal/bpv-visits/answer', 'verb' => 'POST'],
@@ -241,12 +251,16 @@ return \OCA\Learniq\Middleware\Support\ApiPathAliases::withVersionedAliases([
         ['name' => 'portalEmployer#supplyBirthDate', 'url' => '/api/portal/employer/birth-date',   'verb' => 'POST'],
         // employer-substitutes-a-colleague: a colleague in a participant's place, before the deadline.
         ['name' => 'portalEmployer#substitute',      'url' => '/api/portal/employer/substitutions', 'verb' => 'POST'],
+        // School-documents-on-the-portal T5: one ZIP of her people's valid certificates.
+        ['name' => 'portalEmployerCertificates#bundle', 'url' => '/api/portal/employer/certificates-archive', 'verb' => 'POST'],
 
         // Personal timetable — the caller's own sessions for a window, resolved
         // from cohort membership (teacher/learner) via ObjectService (RBAC-scoped).
         // Read-only; #[NoAdminRequired] (any signed-in user) + #[NoCSRFRequired] (GET read).
         // Controller: TimetableController (slug: timetable).
         ['name' => 'timetable#mine', 'url' => '/api/timetable/mine', 'verb' => 'GET'],
+        // The groups the caller mentors, for the Mentor class scope of My timetable (week-timetable-grid T3).
+        ['name' => 'timetable#mentorClasses', 'url' => '/api/timetable/mentor-classes', 'verb' => 'GET'],
         // Cohort timetable: one cohort's sessions from the current timetable source
         // (planninq when installed, else Session), after an RBAC read of the cohort
         // (sessions-from-planninq).
@@ -313,6 +327,20 @@ return \OCA\Learniq\Middleware\Support\ApiPathAliases::withVersionedAliases([
         ['name' => 'elective#place', 'url' => '/api/electives/{offerId}/place', 'verb' => 'POST', 'requirements' => ['offerId' => '[^/]+']],
         // school-activities-staff-side: the staff side of portaliq's term-long activities, behind activity.manage.
         ['name' => 'schoolActivity#index', 'url' => '/api/school-activities', 'verb' => 'GET'],
+        // School-activities-create-close-supervise: create, close and supervisors, so portaliq's admin can drop its staff routes.
+        ['name' => 'schoolActivityPlanning#create', 'url' => '/api/school-activities', 'verb' => 'POST'],
+        [
+            'name' => 'schoolActivityPlanning#close',
+            'url' => '/api/school-activities/{id}/close',
+            'verb' => 'PUT',
+            'requirements' => ['id' => '[^/]+'],
+        ],
+        [
+            'name' => 'schoolActivityPlanning#supervisors',
+            'url' => '/api/school-activities/{id}/supervisors',
+            'verb' => 'PUT',
+            'requirements' => ['id' => '[^/]+'],
+        ],
         ['name' => 'schoolActivity#open', 'url' => '/api/school-activities/{id}/open', 'verb' => 'PUT', 'requirements' => ['id' => '[^/]+']],
         ['name' => 'schoolActivity#roster', 'url' => '/api/school-activities/{id}/roster', 'verb' => 'GET', 'requirements' => ['id' => '[^/]+']],
         ['name' => 'schoolActivity#attendance', 'url' => '/api/school-activities/{id}/attendance', 'verb' => 'PUT', 'requirements' => ['id' => '[^/]+']],
@@ -356,6 +384,8 @@ return \OCA\Learniq\Middleware\Support\ApiPathAliases::withVersionedAliases([
         ['name' => 'portalCheckIn#checkIn', 'url' => '/api/portal/check-in', 'verb' => 'POST'],
         // Controller: PortalProofOfEnrolmentController (school-documents-on-the-portal T4).
         ['name' => 'portalProofOfEnrolment#request', 'url' => '/api/portal/proof-of-enrolment', 'verb' => 'POST'],
+        // The overview of her results, the same flow (school-documents-on-the-portal T3).
+        ['name' => 'portalProofOfEnrolment#results', 'url' => '/api/portal/results-overview', 'verb' => 'POST'],
         // Roll-call (attendance-roll-call): the day's register of one group.
         // A group teacher opens their own groups, coordinators and
         // administration-managers every group; the server writes the records
@@ -408,8 +438,33 @@ return \OCA\Learniq\Middleware\Support\ApiPathAliases::withVersionedAliases([
         ['name' => 'pupilConversation#show', 'url' => '/api/pupils/{learnerId}/conversation', 'verb' => 'GET'],
         ['name' => 'pupilConversation#reply', 'url' => '/api/pupils/{learnerId}/conversation', 'verb' => 'POST'],
         ['name' => 'pupilList#index', 'url' => '/api/pupil-list', 'verb' => 'GET'],
+        ['name' => 'cohortSyncLine#show', 'url' => '/api/cohorts/sync-line', 'verb' => 'GET'],
         // The First today card (today-first-per-school-role T1) of the signed-in user (the first rule of her role's ordered list that has a row).
         ['name' => 'todayFirst#show', 'url' => '/api/today/first', 'verb' => 'GET'],
+        // The role tiles on Today (today-first-per-school-role T2): per tile the signed-in user's role acts on, its count.
+        ['name' => 'todayFirst#counts', 'url' => '/api/today/counts', 'verb' => 'GET'],
+        // The BPV-begeleider's hours waiting per company (bpv-coach-today-and-placement-board T5), the longest waiting first.
+        // My lessons today on a teacher's Today (board vaartveld/LqToday): her own lessons with what each register says.
+        ['name' => 'todayFirst#lessons', 'url' => '/api/today/lessons', 'verb' => 'GET'],
+        // Marking on a teacher's Today (board vaartveld/LqToday, Nakijken): per assignment of hers, handed in and marked.
+        ['name' => 'todayFirst#review', 'url' => '/api/today/review', 'verb' => 'GET'],
+        // Absent in my lessons on a teacher's Today (board vaartveld/LqToday): who misses one of her lessons today, and why.
+        ['name' => 'todayFirst#absent', 'url' => '/api/today/absent', 'verb' => 'GET'],
+        // Today in my mentor group on a mentor's Today (board vaartveld/LqRoleB, Vandaag in H4b): her group's lessons worth knowing about.
+        ['name' => 'todayFirst#groupDay', 'url' => '/api/today/mentor-group', 'verb' => 'GET'],
+        // Signals in my class on a mentor's Today (board vaartveld/LqRoleB): one row per pupil with a signal, with its kind.
+        ['name' => 'todayFirst#signals', 'url' => '/api/today/mentor-signals', 'verb' => 'GET'],
+        // Mentor talks next week on a mentor's Today (board vaartveld/LqRoleB): her times per day and who still has to choose.
+        ['name' => 'mentorTalks#index', 'url' => '/api/today/mentor-talks', 'verb' => 'GET'],
+        // "Herinnering sturen" on that card: remind her pupils who chose no time yet.
+        ['name' => 'mentorTalks#remind', 'url' => '/api/today/mentor-talks/reminders', 'verb' => 'POST'],
+        ['name' => 'todayFirst#bpvHours', 'url' => '/api/today/bpv-hours', 'verb' => 'GET'],
+        // "Herinneren" on the hours card: remind a company of the hours waiting for it (bpv-coach-today-and-placement-board T5).
+        ['name' => 'bpvHoursReminder#remind', 'url' => '/api/today/bpv-hours/reminders', 'verb' => 'POST'],
+        // What waits for the exam committee (exam-committee-today-and-keuzedelen T3): results to establish per sitting and the agenda.
+        ['name' => 'todayFirst#examCommittee', 'url' => '/api/today/exam-committee', 'verb' => 'GET'],
+        // Messages from parents on Today (today-first-per-school-role T5): the newest conversations through portaliq, read only.
+        ['name' => 'todayMessages#parentMessages', 'url' => '/api/today/parent-messages', 'verb' => 'GET'],
         // Course catalogue (enrolment-catalogue-self-signup): the signed-in
         // learner lists what they may sign up for, signs up for a course or a
         // programme, and withdraws an own sign-up; every write is for the

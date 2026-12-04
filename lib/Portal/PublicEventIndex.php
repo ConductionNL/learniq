@@ -20,7 +20,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/portal-public-index/specs/portal-contribution/spec.md#requirement-a-school-offers-its-portal-an-index-of-its-public-courses-programmes-and-school-days
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-a-school-offers-its-portal-an-index-of-its-public-courses-programmes-and-school-days
  */
 
 declare(strict_types=1);
@@ -30,7 +30,7 @@ namespace OCA\Learniq\Portal;
 /**
  * Builds the calendar items of the public index.
  *
- * @spec openspec/changes/portal-public-index/specs/portal-contribution/spec.md#requirement-a-school-offers-its-portal-an-index-of-its-public-courses-programmes-and-school-days
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-a-school-offers-its-portal-an-index-of-its-public-courses-programmes-and-school-days
  */
 class PublicEventIndex {
 
@@ -52,7 +52,7 @@ class PublicEventIndex {
 	 *
 	 * @return array<int, array<string, mixed>>
 	 *
-	 * @spec openspec/changes/portal-public-index/specs/portal-contribution/spec.md#requirement-a-school-offers-its-portal-an-index-of-its-public-courses-programmes-and-school-days
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-school-offers-its-portal-an-index-of-its-public-courses-programmes-and-school-days
 	 */
 	public function items(string $namespace, string $today): array {
 		$out = [];
@@ -127,7 +127,7 @@ class PublicEventIndex {
 	 *
 	 * @return string `holiday`, `day-off`, `parent-evening` or `activity`.
 	 *
-	 * @spec openspec/changes/portal-public-index/specs/portal-contribution/spec.md#requirement-every-school-day-in-the-index-has-a-category
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-every-school-day-in-the-index-has-a-category
 	 */
 	public static function categoryOf(string $kind): string {
 		return match ($kind) {

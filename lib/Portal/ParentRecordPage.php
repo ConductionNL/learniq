@@ -88,6 +88,8 @@ class ParentRecordPage {
 		'recordLabelFields' => ['givenName'],
 		'composeLabel' => 'A message to the teacher',
 		'composeHint' => 'The teacher usually answers within two school days. Is it urgent? Call the school.',
+		// Where the teacher opens the child from portaliq's Conversations page.
+		'recordLink' => '/apps/learniq/learner-profiles/{id}',
 	];
 
 	private const PARENT_CHILDREN_COLUMNS = [
@@ -206,7 +208,7 @@ class ParentRecordPage {
 	 * @return array<string, mixed> The parentChildren collection.
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-parent-audience-exposes-per-child-and-per-guardian-group-directory-data-req-pcon-006
-	 * @spec openspec/changes/guardian-reports-and-documents/specs/portal-contribution/spec.md#requirement-a-guardian-reads-her-childrens-published-reports-and-the-schools-papers-on-one-page
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-guardian-reads-her-childrens-published-reports-and-the-schools-papers-on-one-page
 	 */
 	public function childrenCollection(): array {
 		return [
@@ -307,9 +309,9 @@ class ParentRecordPage {
 	 * @return array<int, array<string, mixed>>
 	 *
 	 * @spec openspec/changes/portal-parent-child-record/specs/portal-contribution/spec.md#requirement-a-guardian-opens-one-child-and-sees-everything-about-them
-	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-guardian-menu-is-grouped-per-child
-	 * @spec openspec/changes/school-portals-match-their-boards/specs/portal-contribution/spec.md#requirement-the-guardian-overview-holds-only-what-the-board-shows
-	 * @spec openspec/changes/guardian-reports-and-documents/specs/portal-contribution/spec.md#requirement-a-guardian-reads-her-childrens-published-reports-and-the-schools-papers-on-one-page
+	 * @spec openspec/changes/archive/2026-10-30-site-guardian-portal-design/specs/portal-contribution/spec.md#requirement-the-guardian-menu-is-grouped-per-child
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-guardian-overview-holds-only-what-the-board-shows
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-guardian-reads-her-childrens-published-reports-and-the-schools-papers-on-one-page
 	 */
 	public function pages(array $collections, array $actions, ParentPortalCollections $sections): array {
 		$site = new ParentSitePages();
@@ -350,7 +352,8 @@ class ParentRecordPage {
 			'id' => 'parentChildren',
 			'label' => 'Grades and report cards',
 			'icon' => 'AccountChild',
-			'record' => ['collection' => 'parentChildren', 'titleFields' => ['givenName', 'familyName']],
+			// The child's name is the page's heading (board wilgenboom/Detail: "Vera Hulstkamp"), the page label above it.
+			'record' => ['collection' => 'parentChildren', 'titleFields' => ['givenName', 'familyName'], 'heading' => 'record'],
 			// In the menu: "Mijn kinderen" with one entry per child and the group line under the name
 			// (lane L1 resident menu: `group` + `records.subtitleFields` on a perRecord page; portaliq
 			// keeps `subtitleFields` on `records`, not on `record`, so the page declares both).
@@ -449,7 +452,7 @@ class ParentRecordPage {
 	 *
 	 * @return array<int, array<string, mixed>>
 	 *
-	 * @spec openspec/changes/school-portals-match-their-boards/specs/portal-contribution/spec.md#requirement-the-guardian-overview-holds-only-what-the-board-shows
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-guardian-overview-holds-only-what-the-board-shows
 	 */
 	private function childSources(): array {
 		$school = ['recordField' => 'schoolId', 'recordKey' => 'schoolId'];

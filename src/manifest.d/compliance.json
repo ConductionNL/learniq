@@ -422,7 +422,7 @@
 			"config": {
 				"register": "data-subject-requests",
 				"schema": "dataSubjectRequest",
-				"_note": "Boards LqCfInzageverzoek and LqCfPrivacyverzoek (G2): the request as a card (kind, subject, received, statutory term, handler, request) with the note on data about others for an access request; days left as a header pill. The copy assembly table waits on the backend (lane E).",
+				"_note": "Boards LqCfAccessRequest and LqCfPrivacyRequest (G2): the request as a card (kind, subject, received, statutory term, handler, request) with the note on data about others for an access request; days left as a header pill. The copy assembly table waits on the backend (lane E).",
 				"lifecycleActions": {
 					"field": "status"
 				},
@@ -804,6 +804,54 @@
 									"order": 80,
 									"icon": "FolderAccountOutline",
 									"description": "Exam-board integrity cases",
+									"visibleIf": {
+										"workspace.segment": {
+											"in": [
+												"vo",
+												"mbo",
+												"he",
+												"corporate",
+												"training"
+											]
+										},
+										"workspace.chosenSegment": {
+											"notIn": [
+												"corporate"
+											]
+										}
+									}
+								},
+								{
+									"id": "ExamObjectionsMenu",
+									"label": "Exam objections",
+									"route": "ExamObjections",
+									"order": 82,
+									"icon": "Gavel",
+									"description": "Objections the exam committee decides",
+									"visibleIf": {
+										"workspace.segment": {
+											"in": [
+												"vo",
+												"mbo",
+												"he",
+												"corporate",
+												"training"
+											]
+										},
+										"workspace.chosenSegment": {
+											"notIn": [
+												"corporate"
+											]
+										}
+									}
+								},
+								{
+									"id": "ExamCommitteeSittingsMenu",
+									"label": "Exam sittings",
+									"route": "ExamSittings",
+									"order": 84,
+									"icon": "ClipboardTextClockOutline",
+									"description": "Sittings whose results the exam committee establishes",
 									"visibleIf": {
 										"workspace.segment": {
 											"in": [

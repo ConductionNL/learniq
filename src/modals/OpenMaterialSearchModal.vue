@@ -1,8 +1,8 @@
 <!-- SPDX-License-Identifier: EUPL-1.2 -->
 <!-- Copyright (C) 2026 Conduction B.V. -->
 <!--
- OpenMaterialSearchModal: "Zoek open lesmateriaal" (learniq/LqOpenLesmateriaal,
- LqOpenLesmateriaalDetail, LqOpenLesmateriaalStaten). Opened from the media
+ OpenMaterialSearchModal: "Zoek open lesmateriaal" (learniq/LqOpenLearningMaterial,
+ LqOpenLearningMaterialDetail, LqOpenLearningMaterialStates). Opened from the media
  block in the lesson editor and from a course's Lesmateriaal tab. It searches
  Edurep through learniq and integriq, shows facets with counts and the result
  cards, a result's licence in plain words, and adds a result as a Material.
@@ -241,6 +241,8 @@ export default {
 		 *
 		 * @param {boolean} keepFacets Whether the current counts stay.
 		 * @return {Promise<void>}
+		 *
+		 * @spec openspec/specs/open-learning-material/spec.md#requirement-the-search-panel-shows-results-with-facets-and-three-states
 		 */
 		async showSearch(keepFacets) {
 			const found = await searchMaterial(axios, generateUrl, { ...this.$data, facets: !keepFacets })
@@ -337,6 +339,8 @@ export default {
 		/**
 		 * @param {string} value A licence.
 		 * @return {string} Its label, or that it is no open licence.
+		 *
+		 * @spec openspec/specs/open-learning-material/spec.md#requirement-the-search-panel-shows-results-with-facets-and-three-states
 		 */
 		licenceFacetLabel(value) {
 			return licenceLabel(value) || this.t('learniq', 'No open licence')
@@ -345,6 +349,8 @@ export default {
 		/**
 		 * @param {string} value A collection.
 		 * @return {string} Its name; KlasCement is named as Flemish.
+		 *
+		 * @spec openspec/specs/open-learning-material/spec.md#requirement-the-search-panel-shows-results-with-facets-and-three-states
 		 */
 		collectionFacetLabel(value) {
 			return value === 'KlasCement' ? this.t('learniq', 'KlasCement (Flanders)') : collectionName(value)
@@ -353,6 +359,8 @@ export default {
 		/**
 		 * @param {string} value A format.
 		 * @return {string} Its name, in words for a webpage or a video.
+		 *
+		 * @spec openspec/specs/open-learning-material/spec.md#requirement-the-search-panel-shows-results-with-facets-and-three-states
 		 */
 		formatFacetLabel(value) {
 			return { webpage: this.t('learniq', 'Webpage'), video: this.t('learniq', 'Video') }[formatName(value)] || formatName(value)

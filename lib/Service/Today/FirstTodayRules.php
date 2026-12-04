@@ -11,7 +11,7 @@
  * card shows the first rule that has at least one row, and no card when no
  * rule has one. The order is written here once, so a reviewer changes it in
  * one place. A rule is a name; what it counts is FirstTodayFacts', and what
- * the card says is the manifest's, one card per rule.
+ * the card says and opens is FirstTodayCard's.
  *
  * @category Service
  * @package  OCA\Learniq\Service\Today
@@ -22,7 +22,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/today-first-per-school-role/specs/dashboard/spec.md#requirement-today-shows-one-first-today-card-per-role-from-the-roles-ordered-rules
+ * @spec openspec/changes/archive/2026-11-25-today-first-per-school-role/specs/dashboard/spec.md#requirement-today-shows-one-first-today-card-per-role-from-the-roles-ordered-rules
  */
 
 declare(strict_types=1);
@@ -32,7 +32,7 @@ namespace OCA\Learniq\Service\Today;
 /**
  * Which role reads which rules, in which order, and which rule wins.
  *
- * @spec openspec/changes/today-first-per-school-role/specs/dashboard/spec.md#requirement-today-shows-one-first-today-card-per-role-from-the-roles-ordered-rules
+ * @spec openspec/changes/archive/2026-11-25-today-first-per-school-role/specs/dashboard/spec.md#requirement-today-shows-one-first-today-card-per-role-from-the-roles-ordered-rules
  */
 final class FirstTodayRules {
 
@@ -136,7 +136,7 @@ final class FirstTodayRules {
 	 *
 	 * @return string|null
 	 *
-	 * @spec openspec/changes/today-first-per-school-role/specs/dashboard/spec.md#requirement-today-shows-one-first-today-card-per-role-from-the-roles-ordered-rules
+	 * @spec openspec/changes/archive/2026-11-25-today-first-per-school-role/specs/dashboard/spec.md#requirement-today-shows-one-first-today-card-per-role-from-the-roles-ordered-rules
 	 */
 	public function roleFor(string $primaryRole, string $segment): ?string {
 		if ($primaryRole === 'instructor') {
@@ -169,7 +169,7 @@ final class FirstTodayRules {
 	 *
 	 * @return string|null
 	 *
-	 * @spec openspec/changes/exam-committee-today-and-keuzedelen/tasks.md#T3
+	 * @spec openspec/changes/archive/2026-11-25-exam-committee-today-and-keuzedelen/tasks.md#T3
 	 */
 	private function examCommittee(string $segment): ?string {
 		if (in_array($segment, self::EXAM_SCHOOLS, true) === true) {
@@ -191,8 +191,8 @@ final class FirstTodayRules {
 	 *
 	 * @return string|null
 	 *
-	 * @spec openspec/changes/today-first-per-school-role/specs/dashboard/spec.md#requirement-a-mentor-switches-today-to-her-mentor-class
-	 * @spec openspec/changes/bpv-coach-today-and-placement-board/tasks.md#T5
+	 * @spec openspec/changes/archive/2026-11-25-today-first-per-school-role/specs/dashboard/spec.md#requirement-a-mentor-switches-today-to-her-mentor-class
+	 * @spec openspec/changes/archive/2026-11-29-bpv-coach-today-and-placement-board/tasks.md#T5
 	 */
 	public function inView(?string $role, string $view): ?string {
 		if (in_array($role, [self::ROLE_GROUP_TEACHER, self::ROLE_SUBJECT_TEACHER], true) === false) {
@@ -219,7 +219,7 @@ final class FirstTodayRules {
 	 *
 	 * @return array<string, mixed>|null `role`, `rule`, `count` and the rule's other facts; null when no rule has a row.
 	 *
-	 * @spec openspec/changes/today-first-per-school-role/specs/dashboard/spec.md#requirement-today-shows-one-first-today-card-per-role-from-the-roles-ordered-rules
+	 * @spec openspec/changes/archive/2026-11-25-today-first-per-school-role/specs/dashboard/spec.md#requirement-today-shows-one-first-today-card-per-role-from-the-roles-ordered-rules
 	 */
 	public function first(string $role, callable $probe): ?array {
 		foreach ((self::ORDER[$role] ?? []) as $rule) {
@@ -239,7 +239,7 @@ final class FirstTodayRules {
 	 *
 	 * @return list<string>
 	 *
-	 * @spec openspec/changes/today-first-per-school-role/tasks.md#T1
+	 * @spec openspec/changes/archive/2026-11-25-today-first-per-school-role/tasks.md#T1
 	 */
 	public function allRules(): array {
 		$rules = [];

@@ -45,7 +45,7 @@ interface ConferenceInvitationsInterface {
 	 *
 	 * @return int How many rows were written.
 	 *
-	 * @spec openspec/changes/guardian-tasks-per-child-and-self-assessment/specs/parent-conferences/spec.md#requirement-the-guardian-gets-one-task-per-child-per-open-conference-round
+	 * @spec openspec/specs/parent-conferences/spec.md#requirement-the-guardian-gets-one-task-per-child-per-open-conference-round
 	 */
 	public function syncRound(array $round): int;
 }//end interface

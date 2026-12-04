@@ -270,7 +270,7 @@ class AttestationSigningGuardTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/capability-rows-say-what-they-do/specs/compliance-audit/spec.md#scenario-a-learner-signs-after-finishing-the-training
+	 * @spec openspec/specs/compliance-audit/spec.md#scenario-a-learner-signs-after-finishing-the-training
 	 */
 	public function testTheLearnerSignsTheirOwnAttestationOnceTheyConfirm(): void {
 		$attestation = array_merge($this->attestationObject(), ['readAndUnderstood' => true]);
@@ -283,7 +283,7 @@ class AttestationSigningGuardTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/capability-rows-say-what-they-do/specs/compliance-audit/spec.md#requirement-a-learner-confirms-and-signs-their-own-attestation-after-the-training
+	 * @spec openspec/specs/compliance-audit/spec.md#requirement-a-learner-confirms-and-signs-their-own-attestation-after-the-training
 	 */
 	public function testTheLearnerCannotSignWithoutConfirming(): void {
 		foreach ([null, false, 'true', 1] as $confirmation) {
@@ -301,7 +301,7 @@ class AttestationSigningGuardTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/capability-rows-say-what-they-do/specs/compliance-audit/spec.md#scenario-a-learner-who-has-not-finished-cannot-sign
+	 * @spec openspec/specs/compliance-audit/spec.md#scenario-a-learner-who-has-not-finished-cannot-sign
 	 */
 	public function testALearnerWhoHasNotFinishedCannotSign(): void {
 		$objectService = $this->createMock(originalClassName: ObjectService::class);

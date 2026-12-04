@@ -33,6 +33,7 @@ namespace OCA\Learniq\Tests\Unit\Settings;
 
 use OCA\Learniq\Bpv\PlacementPhase;
 use DateTimeImmutable;
+use OCA\Learniq\Service\HourReturnSubject;
 use OCA\Learniq\Service\ExampleSetPreparation;
 use OCA\Learniq\Service\ExampleSetSources;
 use DateTimeZone;
@@ -531,7 +532,8 @@ class VocationalCollegeExampleSetTest extends TestCase {
 			sources: new ExampleSetSources(
 				appManager: $appManager,
 				demoData: $demo,
-				loadedSets: $this->createMock(\OCA\Learniq\Service\LoadedExampleSets::class)
+				loadedSets: $this->createMock(originalClassName: \OCA\Learniq\Service\LoadedExampleSets::class),
+				files: $this->createMock(originalClassName: \OCA\Learniq\Service\ExampleSetFiles::class)
 			),
 			preparation: new ExampleSetPreparation(
 				sharedCodes: $this->createMock(\OCA\Learniq\Service\SharedCodeFilter::class),
@@ -641,7 +643,7 @@ class VocationalCollegeExampleSetTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bpv-coach-today-and-placement-board/specs/bpv/spec.md#requirement-a-placement-has-a-phase-that-follows-its-facts-and-says-when-it-is-late
+	 * @spec openspec/specs/bpv/spec.md#requirement-a-placement-has-a-phase-that-follows-its-facts-and-says-when-it-is-late
 	 */
 	public function testThePlacementBoardHasAPlacementInEveryPhase(): void {
 		$visits = [];
@@ -724,7 +726,7 @@ class VocationalCollegeExampleSetTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/invite-a-trainer-and-an-assessor/specs/example-sets/spec.md#requirement-the-vocational-set-seeds-an-assessor-with-work-to-read
+	 * @spec openspec/specs/example-sets/spec.md#requirement-the-vocational-set-seeds-an-assessor-with-work-to-read
 	 */
 	public function testTheSetSeedsAnAssessorWithPortfoliosToRead(): void {
 		$assessors = self::of('external-assessor');
@@ -785,7 +787,7 @@ class VocationalCollegeExampleSetTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/practical-exam-assessment/specs/exam-board/spec.md#requirement-an-assessor-is-linked-to-an-exam-sitting-by-a-record
+	 * @spec openspec/specs/exam-board/spec.md#requirement-an-assessor-is-linked-to-an-exam-sitting-by-a-record
 	 */
 	public function testTheSetSeedsASittingWithTwoAssessorsAndThreeCandidates(): void {
 		$assignments = self::of('exam-assessor-assignment');
@@ -797,6 +799,7 @@ class VocationalCollegeExampleSetTest extends TestCase {
 		$exam = self::by(self::of('exam'), 'uuid')[$sitting['assessmentId']];
 		$learners = self::by(self::of('learner-profile'), 'uuid');
 		$assessors = self::by(self::of('external-assessor'), 'uuid');
+		$rooms = self::by(rows: self::of(schema: 'room'), field: 'uuid');
 
 		$roles = [];
 		foreach ($assignments as $assignment) {
@@ -806,6 +809,9 @@ class VocationalCollegeExampleSetTest extends TestCase {
 			self::assertSame($learner['givenName'] . ' ' . $learner['familyName'], $assignment['learnerName'], $assignment['slug']);
 			self::assertSame($sitting['startsAt'], $assignment['sittingStartsAt'], $assignment['slug']);
 			self::assertSame($exam['title'], $assignment['examTitle'], $assignment['slug']);
+			// His day reads the sitting's end and its room off the row (practical-exam-assessment T5).
+			self::assertSame(expected: $sitting['endsAt'], actual: $assignment['sittingEndsAt'], message: $assignment['slug']);
+			self::assertSame(expected: $rooms[$sitting['roomIds'][0]]['name'], actual: $assignment['sittingRoom'], message: $assignment['slug']);
 			$roles[$assignment['learnerRef']][$assignment['role']] = $assignment['externalAssessorId'];
 		}
 
@@ -1048,6 +1054,7 @@ class VocationalCollegeExampleSetTest extends TestCase {
 				self::assertSame($week['note'], $week['days'][1]['returnedQuestion']);
 				self::assertArrayNotHasKey('returnedQuestion', $week['days'][0]);
 				self::assertSame('Vraag over je uren van dinsdag 29 september', $week['returnSubject']);
+				self::assertSame(expected: (new HourReturnSubject())->linkFor(weekId: $week['uuid']), actual: $week['returnAction']);
 				self::assertEquals($week['hoursSubmitted'], array_sum(array_column($week['days'], 'hours')));
 			}
 		}
@@ -1103,4 +1110,51 @@ class VocationalCollegeExampleSetTest extends TestCase {
 		self::assertSame('2026-10-09T12:15:00+02:00', $friday[2]['endsAt']);
 		self::assertSame(['Engels', 'cancelled'], [$courses[$friday[1]['courseId']]['name'], $friday[1]['lifecycle']]);
 	}//end testTheEsdoornveenStoryIsInTheSet()
+
+	/**
+	 * Milan works Monday to Wednesday, and his placement lists exactly the
+	 * dates of the day lines its weeks hold, as HourWeekTotalRollup writes
+	 * them: on Tuesday 6 October his overview asks for that day's hours.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-student-writes-hours-per-day-and-keeps-a-draft
+	 */
+	public function testMilansPlacementListsHisWorkdaysAndWrittenDays(): void {
+		$placements = self::by(rows: self::of(schema: 'bpv-placement'), field: 'uuid');
+		$milan      = $placements['ee030015-0000-4000-8000-000000000152'];
+		self::assertSame(expected: [1, 2, 3], actual: $milan['workdays']);
+
+		$weeks = array_values(
+			array_filter(
+				self::of(schema: 'bpv-hour-week'),
+				static fn (array $week): bool => $week['bpvPlacementId'] === $milan['uuid']
+			)
+		);
+		self::assertSame(expected: \OCA\Learniq\Listener\HourWeekTotalRollup::dayDatesOf(rows: $weeks), actual: $milan['hourDayDates']);
+		self::assertNotContains(needle: '2026-10-06', haystack: $milan['hourDayDates'], message: 'Tuesday 6 October is still to write');
+	}//end testMilansPlacementListsHisWorkdaysAndWrittenDays()
+
+	/**
+	 * Milan's placement agreement carries a PDF, so his Documenten page lists it
+	 * with its signing state (school-documents-on-the-portal T6).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#requirement-an-example-sets-papers-carry-a-readable-file
+	 */
+	public function testMilansAgreementCarriesItsFile(): void {
+		$path  = dirname(path: __DIR__, levels: 3) . '/lib/Settings/profiles/mbo.json';
+		$set   = json_decode(json: (string)file_get_contents(filename: $path), associative: true);
+		$files = $set['x-example-files'];
+		$milan = self::by(rows: self::of(schema: 'learner-profile'), field: 'ncUserId')['mbo-student-251'];
+
+		self::assertCount(expectedCount: 1, haystack: $files);
+		$agreement = self::by(rows: self::of(schema: 'praktijkovereenkomst'), field: 'uuid')[$files[0]['uuid']];
+		$placement = self::by(rows: self::of(schema: 'bpv-placement'), field: 'uuid')[$agreement['bpvPlacementId']];
+		self::assertSame(expected: $milan['uuid'], actual: $placement['learnerRef']);
+		self::assertSame(expected: 'praktijkovereenkomst', actual: $files[0]['schema']);
+		self::assertSame(expected: 'Praktijkovereenkomst Bakker Techniek BV.pdf', actual: $files[0]['fileName']);
+		self::assertContains(needle: $agreement['terms'], haystack: $files[0]['lines']);
+	}//end testMilansAgreementCarriesItsFile()
 }//end class

@@ -3,7 +3,7 @@
 /**
  * Learniq ParentDocumentsPage
  *
- * The guardian's "Rapporten en documenten" (wilgenboom/Documenten, MijnMenu
+ * The guardian's "Rapporten en documenten" (wilgenboom/Documenten, MyMenu
  * "Van school"): a group per child with that child's published reports, then
  * a group per school of her children with the school's papers for parents.
  * Both are portaliq documents blocks for each record: the site lists every
@@ -24,7 +24,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/guardian-reports-and-documents/specs/portal-contribution/spec.md#requirement-a-guardian-reads-her-childrens-published-reports-and-the-schools-papers-on-one-page
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-a-guardian-reads-her-childrens-published-reports-and-the-schools-papers-on-one-page
  */
 
 declare(strict_types=1);
@@ -34,7 +34,7 @@ namespace OCA\Learniq\Portal;
 /**
  * Declares the guardian's documents page and the schools it reads.
  *
- * @spec openspec/changes/guardian-reports-and-documents/specs/portal-contribution/spec.md#requirement-a-guardian-reads-her-childrens-published-reports-and-the-schools-papers-on-one-page
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-a-guardian-reads-her-childrens-published-reports-and-the-schools-papers-on-one-page
  */
 class ParentDocumentsPage {
 
@@ -79,7 +79,7 @@ class ParentDocumentsPage {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/guardian-reports-and-documents/specs/portal-contribution/spec.md#requirement-a-guardian-reads-her-childrens-published-reports-and-the-schools-papers-on-one-page
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-guardian-reads-her-childrens-published-reports-and-the-schools-papers-on-one-page
 	 */
 	public function schoolsCollection(array $childJoin): array {
 		return [
@@ -103,7 +103,7 @@ class ParentDocumentsPage {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/guardian-reports-and-documents/specs/portal-contribution/spec.md#requirement-a-guardian-reads-her-childrens-published-reports-and-the-schools-papers-on-one-page
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-guardian-reads-her-childrens-published-reports-and-the-schools-papers-on-one-page
 	 */
 	public function page(): array {
 		return [

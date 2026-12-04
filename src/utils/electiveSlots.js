@@ -7,7 +7,7 @@
  * `{ weekday, start, end }` with weekday 1 (Monday) to 7 and times as `HH:MM`
  * in the reader's time zone, as `GET /api/timetable/course-slots` returns them.
  *
- * @spec openspec/changes/timetabling-student-choice-placement/specs/timetable-student-choice/spec.md#requirement-clash-warning-when-choosing
+ * @spec openspec/specs/timetable-student-choice/spec.md#requirement-clash-warning-when-choosing
  */
 
 const TIME = /^([01]\d|2[0-3]):[0-5]\d$/
@@ -32,7 +32,7 @@ function minutes(value) {
  * @param {object} a A slot.
  * @param {object} b Another slot.
  * @return {boolean} True when they overlap.
- * @spec openspec/changes/timetabling-student-choice-placement/specs/timetable-student-choice/spec.md#requirement-clash-warning-when-choosing
+ * @spec openspec/specs/timetable-student-choice/spec.md#requirement-clash-warning-when-choosing
  */
 export function slotsOverlap(a, b) {
 	if (!onSameWeekday(a, b)) {
@@ -94,7 +94,7 @@ function firstOverlap(first, second) {
  * @param {Array<{id: string, label: string, slots: Array<object>}>} chosen The chosen electives.
  * @param {Array<{weekday: number, start: string, end: string, label: string}>} core The learner's core lessons.
  * @return {Array<{first: string, second: string, slot: object}>} The clashes.
- * @spec openspec/changes/timetabling-student-choice-placement/specs/timetable-student-choice/spec.md#requirement-clash-warning-when-choosing
+ * @spec openspec/specs/timetable-student-choice/spec.md#requirement-clash-warning-when-choosing
  */
 export function clashes(chosen, core) {
 	const list = Array.isArray(chosen) ? chosen : []
@@ -129,7 +129,7 @@ export function clashes(chosen, core) {
  * @param {object} slot   A slot.
  * @param {string} locale A BCP 47 locale, such as `nl` or `en`.
  * @return {string} The label.
- * @spec openspec/changes/timetabling-student-choice-placement/specs/timetable-student-choice/spec.md#requirement-clash-warning-when-choosing
+ * @spec openspec/specs/timetable-student-choice/spec.md#requirement-clash-warning-when-choosing
  */
 export function slotLabel(slot, locale) {
 	// 1 January 2024 is a Monday, so day `weekday` of that week names the day.

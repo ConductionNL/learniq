@@ -19,7 +19,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/site-external-assessor-portal-design/specs/portal-contribution/spec.md
+ * @spec openspec/specs/portal-contribution/spec.md
  */
 
 declare(strict_types=1);
@@ -30,14 +30,16 @@ use OCA\Learniq\Service\ReadableCopies;
 use OCA\Learniq\Portal\AssessorSitePages;
 use OCA\Learniq\Portal\PortalContributionProvider;
 use OCA\Learniq\Portal\PortalLabelTranslator;
+use OCA\OpenRegister\Service\ObjectService;
 use OCP\IL10N;
+use OCP\IUserManager;
 use OCP\L10N\IFactory;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for the assessor's shared entries and share page.
  *
- * @spec openspec/changes/site-external-assessor-portal-design/specs/portal-contribution/spec.md
+ * @spec openspec/specs/portal-contribution/spec.md
  */
 class AssessorSitePagesTest extends TestCase {
 
@@ -195,6 +197,107 @@ class AssessorSitePagesTest extends TestCase {
 			self::assertNotContains($hidden, $entries['fields'], $hidden);
 		}
 	}//end testTheEntriesProjectOnlyWhatHeMayRead()
+
+	/**
+	 * His overview opens with his exams of today: a day calendar over his own
+	 * live assignments, each entry reading the time span, the candidate, the
+	 * exam and the room, every one of them a field the collection projects.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/exam-board/spec.md#requirement-an-assessor-is-linked-to-an-exam-sitting-by-a-record
+	 */
+	public function testHisDayListsTodaysExamsWithTimeCandidateExamAndRoom(): void {
+		$contribution = (new AssessorSitePages())->contribution();
+		$overview = array_column(array: $contribution['pages'], column_key: null, index_key: 'id')['eaOverview'];
+		$today = $overview['blocks'][0];
+
+		self::assertSame(expected: 'calendar', actual: $today['type']);
+		self::assertSame(expected: 'day', actual: $today['range']);
+		self::assertSame(expected: 'Your exams today', actual: $today['label']);
+		self::assertSame(
+			expected: [
+				[
+					'collection' => 'eaExams',
+					'startField' => 'sittingStartsAt',
+					'endField' => 'sittingEndsAt',
+					'titleField' => 'learnerName',
+					'metaField' => 'examTitle',
+					'noteField' => 'sittingRoom',
+				],
+			],
+			actual: $today['sources']
+		);
+
+		// The source is his own live assignments: scoped by his claim, a withdrawn one grants nothing.
+		$exams = self::collections()['eaExams'];
+		self::assertSame(expected: 'externalAssessorId', actual: $exams['scopeField']);
+		self::assertSame(expected: ['lifecycle' => 'assigned'], actual: $exams['filter']);
+		foreach (['sittingStartsAt', 'sittingEndsAt', 'learnerName', 'examTitle', 'sittingRoom'] as $field) {
+			self::assertContains(needle: $field, haystack: $exams['fields'], message: $field);
+		}
+
+		// Every field the calendar reads is a readable copy the server stamps on the assignment.
+		$copies = new ReadableCopies(
+			objectService: $this->createMock(originalClassName: ObjectService::class),
+			users: $this->createMock(originalClassName: IUserManager::class)
+		);
+		foreach (['sittingStartsAt', 'sittingEndsAt', 'learnerName', 'examTitle', 'sittingRoom'] as $field) {
+			self::assertContains(needle: $field, haystack: $copies->fields(slug: 'exam-assessor-assignment'), message: $field);
+		}
+	}//end testHisDayListsTodaysExamsWithTimeCandidateExamAndRoom()
+
+	/**
+	 * The assessment form runs in steps, every step kept as a draft on its own
+	 * draft schema: every field of the form is on a step, the draft schema
+	 * holds every field and the assessor the portal stamps, requires nothing,
+	 * and the steps read in Dutch.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-11-28-practical-exam-assessment/tasks.md#T6
+	 */
+	public function testEveryStepOfTheAssessmentIsKeptAsADraft(): void {
+		$actions = array_column(array: (new AssessorSitePages())->contribution()['actions'], column_key: null, index_key: 'id');
+		$action  = $actions['assessPracticalExam'];
+
+		self::assertSame(expected: 'endpoint-forward', actual: $action['type']);
+		self::assertSame(expected: ['retentionDays' => 30], actual: $action['draft']);
+		self::assertSame(expected: ['register' => 'learniq', 'schema' => 'practical-exam-assessment-draft'], actual: $action['draftSchema']);
+
+		// Every field of the form is asked on exactly one step, and the last step is the review.
+		$stepFields = [];
+		foreach ($action['steps'] as $step) {
+			$stepFields = array_merge($stepFields, ($step['fields'] ?? []));
+		}
+
+		self::assertSame(expected: $action['fields'], actual: $stepFields);
+		self::assertTrue(condition: end($action['steps'])['review']);
+
+		$register = json_decode(json: (string) file_get_contents(filename: __DIR__.'/../../../lib/Settings/learniq_register.json'), associative: true);
+		$schemas  = array_column(array: $register['components']['schemas'], column_key: null, index_key: 'slug');
+		self::assertContains(needle: 'practical-exam-assessment-draft', haystack: $register['components']['registers']['learniq']['schemas']);
+		$draft = $schemas['practical-exam-assessment-draft'];
+		self::assertSame(expected: [], actual: $draft['required']);
+		self::assertTrue(condition: $draft['x-openregister']['hardDelete']);
+		foreach (array_merge($action['fields'], [$action['subjectField']]) as $field) {
+			self::assertArrayHasKey(key: $field, array: $draft['properties'], message: $field);
+		}
+
+		// The criteria a dropped connection must not lose keep the shape of the real assessment.
+		self::assertSame(
+			expected: $schemas['practical-exam-assessment']['properties']['criteria'],
+			actual: $draft['properties']['criteria']
+		);
+
+		$dutch = json_decode(json: (string) file_get_contents(filename: __DIR__.'/../../../l10n/nl.json'), associative: true)['translations'];
+		foreach ($action['steps'] as $step) {
+			self::assertArrayHasKey(key: $step['title'], array: $dutch, message: $step['title']);
+			if (isset($step['description']) === true) {
+				self::assertArrayHasKey(key: $step['description'], array: $dutch, message: $step['description']);
+			}
+		}
+	}//end testEveryStepOfTheAssessmentIsKeptAsADraft()
 
 	/**
 	 * A share's own page says until when his access runs, has words for a share

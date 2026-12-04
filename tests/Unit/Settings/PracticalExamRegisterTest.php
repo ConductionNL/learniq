@@ -16,7 +16,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/practical-exam-assessment/specs/exam-board/spec.md
+ * @spec openspec/specs/exam-board/spec.md
  */
 
 declare(strict_types=1);
@@ -119,7 +119,7 @@ class PracticalExamRegisterTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/practical-exam-assessment/tasks.md#t4
+	 * @spec openspec/changes/archive/2026-11-28-practical-exam-assessment/tasks.md#t4
 	 */
 	public function testBothAssessorsSignTheAssessmentWithTheirAssuranceLevel(): void {
 		$signature = [

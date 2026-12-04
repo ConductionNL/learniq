@@ -397,3 +397,78 @@ The parent audience MUST offer two forms. "Kies een tijd" (`bookConferenceSlot`)
 - WHEN the guardian opens "Een gesprek met de docenten van uw kind aanvragen", picks the round and Vera, and sends
 - THEN the request is stored without a time, and the form showed no time field
 - @e2e tests/e2e/po-parent-flows.spec.ts
+
+### Requirement: A conference round says whether pupils may book
+
+A conference round MUST carry `pupilMayBook`, default false. Only when it is true MAY a learner book a time of that round for herself; a guardian's booking for the same learner and round MUST then be refused as already booked, and the other way round. The round's invitation notice to a pupil MUST link to the booking page and MUST NOT carry the times themselves.
+
+#### Scenario: Pupils may not book a parent evening
+- **GIVEN** a round for groep 7 parents with `pupilMayBook: false`
+- **WHEN** a pupil account tries to book a time
+- **THEN** the booking is refused and no time changes
+- @e2e exclude refusal asserted in the guard's unit tests
+
+### Requirement: The guardian gets one task per child per open conference round
+
+For every conference round in `booking-open`, the system MUST keep one invitation row per invited child. The row MUST be `open` while that child has no conversation time in the round, `booked` once the child has one, and `closed` when the round is no longer open for booking or the child is no longer invited. A booked, cancelled or declined time MUST move the child's row right after the write. The round itself MUST NOT be changed.
+
+#### Scenario: One child booked, the other not
+- **GIVEN** groep 7's round is open with Vera's time acknowledged, and groep 4's round is open with no time for Sami
+- **WHEN** the invitations are written
+- **THEN** Vera's row in groep 7's round is `booked` and Sami's row in groep 4's round is `open`
+- @e2e exclude covered by PHPUnit `ConferenceInvitationsTest::testTheSeededInvitationsAreWhatTheServiceWrites`
+
+#### Scenario: A cancelled time asks again
+- **GIVEN** Sami's row is `booked` through a booked time
+- **WHEN** the guardian cancels that time
+- **THEN** Sami's row is `open` again
+- @e2e exclude covered by PHPUnit `ConferenceInvitationSyncTest::testABookedTimeEndsTheTaskAndACancelBringsItBack`
+
+#### Scenario: A closed round asks nothing
+- **GIVEN** a round in `booking-closed`
+- **WHEN** its invitations are synced
+- **THEN** no new row is written and an open row becomes `closed`
+- @e2e exclude covered by PHPUnit `ConferenceInvitationsTest::testAClosedRoundAsksNothing`
+
+### Requirement: A teacher enters and submits their own free times for a conference round
+
+A teacher MUST be able to create a `TeacherAvailability` for a conference round with their user id as `teacherId` and one or more time blocks, and submit it. Submitting MUST move it from `draft` to `submitted`. Only a submitted or locked availability MUST be used when free slots are made or a schedule is planned.
+
+#### Scenario: A teacher submits her free evening
+
+- **GIVEN** a conference round "Oudergesprekken november" in `draft` or `invitations-sent`
+- **WHEN** a teacher adds an availability for that round from 18:00 to 20:00 on Thursday and chooses "Submit"
+- **THEN** the availability is stored with her as teacher, her display name and that block, and reads `submitted`
+
+#### Scenario: A draft availability is not used
+
+- **GIVEN** a teacher's availability that is still `draft`
+- **WHEN** booking opens for the round
+- **THEN** no free slot is made from it
+
+### Requirement: A guardian chooses which teachers they want to speak to in a signup
+
+The booking page MUST let a guardian pick the round, the child and the teachers they want to speak to, in order of preference, from the round's `teacherIds`. The signup MUST store that order in `requestedTeacherIds`, and the scheduling generator MUST walk it in that order. A signup without a chosen teacher MUST NOT be submitted from that page.
+
+#### Scenario: A guardian asks for the mentor and the maths teacher
+
+- **GIVEN** a round offering five teachers and a guardian linked to the child
+- **WHEN** the guardian picks the round, the child, then the mentor and the maths teacher in that order, and submits
+- **THEN** the signup is `submitted` with `requestedTeacherIds` holding the mentor first and the maths teacher second
+
+#### Scenario: A teacher outside the round cannot be asked for
+
+- **GIVEN** a round whose `teacherIds` do not include a certain teacher
+- **WHEN** the guardian opens the teacher list
+- **THEN** that teacher is not offered
+
+### Requirement: Loading a set writes the invitations of its rounds
+
+An example-set load writes its conference rounds without the create events that keep a round's invitation rows in step, so `occ learniq:example-set:load` MUST bring the invitation rows of every round in step once after the import (`ConferenceInvitations::syncAllRounds`) and print how many it wrote. A second load writes none. A failure is reported and does not fail the load.
+
+#### Scenario: The vo set's mentor talks reach the pupils after one load
+
+- **GIVEN** the vo set's round "Mentorgesprekken 3HV-B" lets pupils book and invites 27 pupils
+- **WHEN** the set is loaded once
+- **THEN** the load prints "Conference invitations: 27 written." and Fenna reads "Kies een tijd voor het mentorgesprek" in her Berichten
+- @e2e exclude checked live on the vo set (NC 34, PostgreSQL 16); asserted in ConferenceInvitationsTest and ExampleSetLoadCommandTest

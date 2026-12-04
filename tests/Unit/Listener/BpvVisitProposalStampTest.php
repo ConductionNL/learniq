@@ -16,7 +16,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bpv-coach-today-and-placement-board/specs/bpv/spec.md#requirement-a-school-coach-plans-visits-and-the-company-agrees-the-date
+ * @spec openspec/specs/bpv/spec.md#requirement-a-school-coach-plans-visits-and-the-company-agrees-the-date
  */
 
 declare(strict_types=1);

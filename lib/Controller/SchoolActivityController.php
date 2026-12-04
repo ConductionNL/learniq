@@ -20,7 +20,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/school-activities-staff-side/specs/school-activities/spec.md
+ * @spec openspec/specs/school-activities/spec.md
  */
 
 declare(strict_types=1);
@@ -43,7 +43,7 @@ use OCP\IUserSession;
 /**
  * Staff endpoints of school activities.
  *
- * @spec openspec/changes/school-activities-staff-side/specs/school-activities/spec.md
+ * @spec openspec/specs/school-activities/spec.md
  */
 class SchoolActivityController extends Controller {
 
@@ -58,6 +58,7 @@ class SchoolActivityController extends Controller {
 	private const STATUS = [
 		SchoolActivityStaffInterface::REASON_NOT_FOUND => Http::STATUS_NOT_FOUND,
 		SchoolActivityStaffInterface::REASON_NO_PLACES => Http::STATUS_UNPROCESSABLE_ENTITY,
+		SchoolActivityStaffInterface::REASON_NO_CONSENT_STATEMENT => Http::STATUS_UNPROCESSABLE_ENTITY,
 		SchoolActivityStaffInterface::REASON_UNKNOWN_SESSION => Http::STATUS_UNPROCESSABLE_ENTITY,
 		SchoolActivityStaffInterface::REASON_NOT_CONFIRMED => Http::STATUS_UNPROCESSABLE_ENTITY,
 		SchoolActivityStaffInterface::REASON_INVALID_STATUS => Http::STATUS_UNPROCESSABLE_ENTITY,
@@ -86,7 +87,7 @@ class SchoolActivityController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/school-activities-staff-side/specs/school-activities/spec.md#requirement-staff-must-set-an-activitys-places-by-capacity-and-supervision
+	 * @spec openspec/specs/school-activities/spec.md#requirement-staff-must-set-an-activitys-places-by-capacity-and-supervision
 	 */
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
@@ -105,13 +106,14 @@ class SchoolActivityController extends Controller {
 	}//end index()
 
 	/**
-	 * Open an activity: 422 `no_places` when it has no place, and it stays a draft.
+	 * Open an activity: 422 `no_places` when it has no place, 422
+	 * `no_consent_statement` when it needs consent without a text; it stays a draft.
 	 *
 	 * @param string $id The activity.
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/school-activities-staff-side/specs/school-activities/spec.md#requirement-staff-must-set-an-activitys-places-by-capacity-and-supervision
+	 * @spec openspec/specs/school-activities/spec.md#requirement-staff-must-set-an-activitys-places-by-capacity-and-supervision
 	 */
 	#[NoAdminRequired]
 	public function open(string $id): JSONResponse {
@@ -130,7 +132,7 @@ class SchoolActivityController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/school-activities-staff-side/specs/school-activities/spec.md#requirement-where-photos-are-taken-the-staff-roster-must-show-each-childs-photo-consent
+	 * @spec openspec/specs/school-activities/spec.md#requirement-where-photos-are-taken-the-staff-roster-must-show-each-childs-photo-consent
 	 */
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
@@ -153,7 +155,7 @@ class SchoolActivityController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/school-activities-staff-side/specs/school-activities/spec.md#requirement-staff-must-be-able-to-mark-attendance-per-session
+	 * @spec openspec/specs/school-activities/spec.md#requirement-staff-must-be-able-to-mark-attendance-per-session
 	 */
 	#[NoAdminRequired]
 	public function attendance(string $id, string $sessionId = '', string $childRef = '', string $status = ''): JSONResponse {

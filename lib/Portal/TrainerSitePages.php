@@ -30,21 +30,38 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/site-workplace-trainer-portal-design/specs/portal-contribution/spec.md#requirement-a-workplace-trainer-lands-on-what-is-waiting-for-her
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-a-workplace-trainer-lands-on-what-is-waiting-for-her
  */
 
 declare(strict_types=1);
 
 namespace OCA\Learniq\Portal;
 
+use OCA\Learniq\Service\Today\BpvHoursReminder;
+
 /**
  * Builds the trainer's own-assessment collection, her overview and her menu.
  *
- * @spec openspec/changes/site-workplace-trainer-portal-design/specs/portal-contribution/spec.md#requirement-a-workplace-trainer-lands-on-what-is-waiting-for-her
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-a-workplace-trainer-lands-on-what-is-waiting-for-her
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-every-trainer-label-on-the-site-reads-in-dutch-school-terms-explained
  */
 class TrainerSitePages {
 
 	private const REGISTER = 'learniq';
+
+	/**
+	 * One line per school term a workplace trainer meets on her forms, shown
+	 * as the help text of the first field that names the term. Dutch through
+	 * `PortalLabelTranslator` (`help` is a visible key).
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-every-trainer-label-on-the-site-reads-in-dutch-school-terms-explained
+	 */
+	public const SCHOOL_TERMS = [
+		'bpv' => 'BPV (beroepspraktijkvorming) is the part of the training the student learns at your company.',
+		'werkproces' => 'A werkproces is one task from the student\'s qualification that you see the student do at work.',
+		'kwalificatiedossier' => 'The kwalificatiedossier is the national description of what a student of this training must be able to do.',
+		'praktijkovereenkomst' => 'Praktijkovereenkomst (POK): the agreements between you, the student and the school.',
+	];
 
 	private const PO_WERKPROCES_ASSESSMENTS_FIELDS = [
 		'bpvPlacementId',
@@ -66,6 +83,9 @@ class TrainerSitePages {
 		'bpvPlacementId',
 		'learnerRef',
 		'isoWeek',
+		// Readable copies (trainer-reads-whose-week-it-is): whose week it is and its days in words.
+		'learnerName',
+		'weekLabel',
 		'hoursSubmitted',
 		'submittedAt',
 		'lifecycle',
@@ -144,13 +164,16 @@ class TrainerSitePages {
 		'eindgesprek' => 'Final assessment',
 	];
 
+	// The student and the days in words before the hours (trainer-reads-whose-week-it-is):
+	// "2026-W40" alone did not tell her whose week it was.
 	private const PO_HOUR_WEEKS_COLUMNS = [
-		['field' => 'isoWeek', 'label' => 'Week'],
+		['field' => 'learnerName', 'label' => 'Student'],
+		['field' => 'weekLabel', 'label' => 'Week'],
 		['field' => 'hoursSubmitted', 'label' => 'Hours'],
 	];
 
 	private const PO_OVERVIEW_BLOCKS = [
-		// The board (school-design esdoornveen, MobielHome of the
+		// The board (school-design esdoornveen, MobileHome of the
 		// company): today's date and her name first (lane L2's
 		// greeting), then what waits for her as a highlight.
 		['type' => 'greeting'],
@@ -162,7 +185,8 @@ class TrainerSitePages {
 			'display' => 'highlight',
 			'collection' => 'poHourWeeks',
 			'dueField' => 'submittedAt',
-			'titleFields' => ['isoWeek'],
+			// The task is titled with the student's name and the week's days (trainer-reads-whose-week-it-is).
+			'titleFields' => ['learnerName', 'weekLabel'],
 		],
 		// Her students by name, each card with its placement period looked
 		// up on her placements (a placement's `learnerRef` holds the
@@ -257,6 +281,9 @@ class TrainerSitePages {
 				// (bpv-hours-match-the-board).
 				'hoursWaitingTotal',
 				'hoursReturnedTotal',
+				// The school coach's "Herinneren" (bpv-coach-today-and-placement-board T5):
+				// hoursReminderRule() answers its change.
+				'hoursReminder',
 				'lifecycle',
 			],
 		],
@@ -306,6 +333,13 @@ class TrainerSitePages {
 		],
 	];
 
+	/**
+	 * The schema portaliq keeps a trainer's unfinished assessment on.
+	 *
+	 * @var string
+	 */
+	public const ASSESSMENT_DRAFT_SCHEMA = 'werkproces-assessment-draft';
+
 	private const CREATE_WERKPROCES_ASSESSMENT_FIELDS = [
 		'bpvPlacementId',
 		'curriculumPlanId',
@@ -321,7 +355,8 @@ class TrainerSitePages {
 
 	private const CREATE_WERKPROCES_ASSESSMENT_FIELD_CONFIGS = [
 		'bpvPlacementId' => ['label' => 'The placement', 'required' => true],
-		'werkprocesCode' => ['label' => 'Work process code', 'required' => true],
+		'kwalificatiedossierCode' => ['help' => self::SCHOOL_TERMS['kwalificatiedossier']],
+		'werkprocesCode' => ['label' => 'Work process code', 'required' => true, 'help' => self::SCHOOL_TERMS['werkproces']],
 		'werkprocesLabel' => ['label' => 'Work process', 'required' => true],
 		'assessment' => [
 			'label' => 'Your judgement',
@@ -378,7 +413,7 @@ class TrainerSitePages {
 			],
 		],
 		'fieldConfigs' => [
-			'hourWeekId' => ['label' => 'The week you are approving', 'required' => true],
+			'hourWeekId' => ['label' => 'The week you are approving', 'required' => true, 'help' => self::SCHOOL_TERMS['bpv']],
 			'outcome' => ['label' => 'Your decision', 'widget' => 'choices'],
 			// Left empty, she approves the hours the student wrote.
 			'hoursApproved' => ['label' => 'Hours you approve'],
@@ -432,20 +467,28 @@ class TrainerSitePages {
 
 	private const SIGN_PRAKTIJKOVEREENKOMST = [
 		'id' => 'signPraktijkovereenkomst',
-		'type' => 'create',
+		// Through learniq's own endpoint, for the reason the assessment moved
+		// there: a portal create carries no assertion, and the assertion is
+		// where her sign-in level is. An invited trainer may sign (Ruben, 25
+		// November 2026); the server stamps the level she really reached, so
+		// a signature from an invitation says `basic`, and a school may demand
+		// more through `bpv_pok_min_assurance`.
+		'type' => 'endpoint-forward',
 		'label' => 'Sign the praktijkovereenkomst',
-		'register' => self::REGISTER,
-		'schema' => 'pok-signature',
-		'scopeField' => 'signerId',
+		'endpoint' => '/apps/learniq/api/portal/pok-signatures',
+		'method' => 'POST',
+		'minTrust' => 'low',
+		'subjectField' => 'practicalTrainerId',
 		'scopeClaim' => 'practicalTrainerId',
-		'minTrust' => 'substantial',
-		'fields' => [
-			'subjectId',
-			'subjectVersion',
-			'assuranceLevel',
-			'method',
-			'evidenceRef',
+		// Only the agreement: who signed, in which role, when, how and how
+		// surely are written by the server.
+		'fields' => ['subjectId'],
+		'requiredFields' => ['subjectId'],
+		'fieldConfigs' => [
+			'subjectId' => ['label' => 'The agreement you sign', 'required' => true, 'help' => self::SCHOOL_TERMS['praktijkovereenkomst']],
 		],
+		'submitLabel' => 'Sign the agreement',
+		'successMessage' => 'Your signature is stored. The school sees that you signed and how you signed in.',
 	];
 
 	/**
@@ -458,7 +501,7 @@ class TrainerSitePages {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/site-workplace-trainer-portal-design/specs/portal-contribution/spec.md#requirement-new-a-trainer-reads-the-assessments-she-wrote
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-new-a-trainer-reads-the-assessments-she-wrote
 	 */
 	public function assessmentsCollection(): array {
 		return [
@@ -486,7 +529,7 @@ class TrainerSitePages {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/site-workplace-trainer-portal-design/specs/portal-contribution/spec.md
+	 * @spec openspec/specs/portal-contribution/spec.md
 	 */
 	public function learnersCollection(): array {
 		return [
@@ -516,6 +559,7 @@ class TrainerSitePages {
 	 * @return array<string, mixed>
 	 *
 	 * @spec openspec/specs/bpv/spec.md#requirement-a-week-of-bpv-hours-is-a-record-of-its-own
+	 * @spec openspec/specs/bpv/spec.md#requirement-the-trainer-reads-whose-week-it-is
 	 */
 	public function hourWeeksCollection(): array {
 		return [
@@ -551,7 +595,7 @@ class TrainerSitePages {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/bpv-coach-today-and-placement-board/specs/bpv/spec.md#requirement-a-school-coach-plans-visits-and-the-company-agrees-the-date
+	 * @spec openspec/specs/bpv/spec.md#requirement-a-school-coach-plans-visits-and-the-company-agrees-the-date
 	 */
 	public function visitsCollection(): array {
 		return [
@@ -578,7 +622,7 @@ class TrainerSitePages {
 	 *
 	 * @return array<int, array<string, mixed>>
 	 *
-	 * @spec openspec/changes/site-workplace-trainer-portal-design/specs/portal-contribution/spec.md#requirement-a-workplace-trainer-lands-on-what-is-waiting-for-her
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-workplace-trainer-lands-on-what-is-waiting-for-her
 	 */
 	public function pages(array $collections, array $actions): array {
 		$pages = [$this->overviewPage()];
@@ -596,7 +640,7 @@ class TrainerSitePages {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/site-workplace-trainer-portal-design/specs/portal-contribution/spec.md#requirement-a-workplace-trainer-lands-on-what-is-waiting-for-her
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-workplace-trainer-lands-on-what-is-waiting-for-her
 	 */
 	private function overviewPage(): array {
 		return [
@@ -695,7 +739,7 @@ class TrainerSitePages {
 			'label' => 'Learniq',
 			'collections' => self::TRAINER_COLLECTIONS,
 			'actions' => $this->actions(),
-			'notifications' => [],
+			'notifications' => [$this->hoursReminderRule()],
 		];
 		$contribution['collections'][] = $this->assessmentsCollection();
 		$contribution['collections'][] = $this->hourWeeksCollection();
@@ -709,13 +753,48 @@ class TrainerSitePages {
 	}//end contribution()
 
 	/**
+	 * The notice when the school coach reminds her of the hours that wait
+	 * for her approval ("Herinneren" on the BPV-begeleider's Today).
+	 *
+	 * Fires when a placement she supervises gets `hoursReminder` `sent`
+	 * (BpvHoursReminder); the placement names her in `practicalTrainerId`,
+	 * the claim her portal account holds.
+	 *
+	 * @return array<string, mixed> The rule.
+	 *
+	 * @spec openspec/specs/bpv/spec.md#requirement-the-bpv-begeleiders-today-gathers-her-students
+	 */
+	public function hoursReminderRule(): array {
+		return [
+			'ruleKey' => 'placement.hours-reminder',
+			'collection' => 'poBpvPlacements',
+			'on' => ['field' => 'hoursReminder', 'operator' => 'changed'],
+			'titleField' => 'trainingCompanyName',
+			'recipients' => ['field' => 'practicalTrainerId', 'claim' => 'practicalTrainerId'],
+			'messages' => [
+				BpvHoursReminder::SENT => [
+					'subject' => [
+						'nl' => 'Uren wachten op uw goedkeuring',
+						'en' => 'Hours are waiting for your approval',
+					],
+					'body' => [
+						'nl' => 'De school vraagt u de uren van uw student bij {trainingCompanyName} goed te keuren of terug te sturen.',
+						'en' => 'The school asks you to approve or return the hours of your student at {trainingCompanyName}.',
+					],
+				],
+			],
+		];
+	}//end hoursReminderRule()
+
+	/**
 	 * The trainer submits a werkproces assessment through learniq's own
 	 * endpoint, in steps with a review and a draft she can finish later.
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/an-invited-trainer-may-assess/specs/bpv/spec.md#requirement-an-invited-trainer-may-submit-a-werkproces-assessment
-	 * @spec openspec/changes/site-workplace-trainer-portal-design/specs/portal-contribution/spec.md#requirement-new-a-trainer-assesses-a-werkproces-in-plain-words
+	 * @spec openspec/specs/bpv/spec.md#requirement-an-invited-trainer-may-submit-a-werkproces-assessment
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-new-a-trainer-assesses-a-werkproces-in-plain-words
+	 * @spec openspec/specs/bpv/spec.md#requirement-a-trainers-unfinished-assessment-is-kept-apart-from-the-assessments
 	 */
 	private function assessmentAction(): array {
 		return [
@@ -739,6 +818,11 @@ class TrainerSitePages {
 			// site-multi-step-forms REQ-SMF-020). The draft is kept 30 days.
 			'steps' => self::CREATE_WERKPROCES_ASSESSMENT_STEPS,
 			'draft' => ['retentionDays' => 30],
+			// An endpoint action has no schema of its own: portaliq keeps the
+			// unfinished assessment as an OpenRegister draft here, the endpoint
+			// receives only the finished one (portaliq endpoint-forward-draft-schema;
+			// an older portaliq drops the key and offers no draft).
+			'draftSchema' => ['register' => 'learniq', 'schema' => self::ASSESSMENT_DRAFT_SCHEMA],
 			'requiredFields' => ['bpvPlacementId', 'werkprocesCode', 'werkprocesLabel', 'assessment'],
 			'optionsProviders' => self::CREATE_WERKPROCES_ASSESSMENT_OPTIONS_PROVIDERS,
 			'fieldConfigs' => self::CREATE_WERKPROCES_ASSESSMENT_FIELD_CONFIGS,
@@ -754,8 +838,9 @@ class TrainerSitePages {
 	 *
 	 * @return array<int, array<string, mixed>>
 	 *
-	 * @spec openspec/changes/an-invited-trainer-may-assess/specs/bpv/spec.md#requirement-an-invited-trainer-may-submit-a-werkproces-assessment
+	 * @spec openspec/specs/bpv/spec.md#requirement-an-invited-trainer-may-submit-a-werkproces-assessment
 	 * @spec openspec/specs/bpv/spec.md#requirement-a-week-of-bpv-hours-is-a-record-of-its-own
+	 * @spec openspec/specs/bpv/spec.md#requirement-an-invited-trainer-may-sign-a-praktijkovereenkomst
 	 */
 	private function actions(): array {
 		return [

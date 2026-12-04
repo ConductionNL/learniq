@@ -37,6 +37,7 @@ use OCA\Learniq\Kernel\Contracts\BsaProgressEvaluatorInterface;
 use OCA\Learniq\Kernel\Contracts\BulkEnrolServiceInterface;
 use OCA\Learniq\Kernel\Contracts\CallerTenantResolverInterface;
 use OCA\Learniq\Kernel\Contracts\CatalogueMessagesInterface;
+use OCA\Learniq\Kernel\Contracts\PageBootReadsInterface;
 use OCA\Learniq\Kernel\Contracts\PortalElectiveSignUpInterface;
 use OCA\Learniq\Kernel\Contracts\CatalogueReaderInterface;
 use OCA\Learniq\Kernel\Contracts\CatalogueSignUpServiceInterface;
@@ -47,6 +48,7 @@ use OCA\Learniq\Kernel\Contracts\CheckInCodeServiceInterface;
 use OCA\Learniq\Kernel\Contracts\CheckInMessagesInterface;
 use OCA\Learniq\Kernel\Contracts\CheckInServiceInterface;
 use OCA\Learniq\Kernel\Contracts\ProofOfEnrolmentInterface;
+use OCA\Learniq\Kernel\Contracts\EmployerCertificatesArchiveInterface;
 use OCA\Learniq\Kernel\Contracts\Cmi5LaunchSessionsInterface;
 use OCA\Learniq\Kernel\Contracts\Cmi5LaunchTokenServiceInterface;
 use OCA\Learniq\Kernel\Contracts\CohortNameRestampInterface;
@@ -136,7 +138,9 @@ use OCA\Learniq\Kernel\Contracts\PokParentSignatureRuleInterface;
 use OCA\Learniq\Kernel\Contracts\PortalAttemptServiceInterface;
 use OCA\Learniq\Kernel\Contracts\PortalEmployerBookingsInterface;
 use OCA\Learniq\Kernel\Contracts\PortalHourDayWriteInterface;
+use OCA\Learniq\Kernel\Contracts\HourDayPhotoInterface;
 use OCA\Learniq\Kernel\Contracts\PortalHourWeekApprovalInterface;
+use OCA\Learniq\Kernel\Contracts\PortalPokSigningInterface;
 use OCA\Learniq\Kernel\Contracts\PortalVisitAnswerInterface;
 use OCA\Learniq\Kernel\Contracts\PortalPermissionAnswerInterface;
 use OCA\Learniq\Kernel\Contracts\PortalLearnerResolverInterface;
@@ -199,9 +203,11 @@ use OCA\Learniq\Kernel\Contracts\XapiDocumentRequestInterface;
 use OCA\Learniq\Kernel\Contracts\XapiDocumentStoreInterface;
 use OCA\Learniq\Kernel\Contracts\XapiEnrolmentCompletionInterface;
 use OCA\Learniq\Kernel\Contracts\XapiStatementIngestInterface;
+use OCA\Learniq\Kernel\Contracts\SchoolActivityPlanningInterface;
 use OCA\Learniq\Kernel\Contracts\SchoolActivityStaffInterface;
 use OCA\Learniq\Kernel\Contracts\SchoolPhoneInterface;
 use OCA\Learniq\Service\Pupil\PupilPageService;
+use OCA\Learniq\Service\SchoolActivity\SchoolActivityPlanning;
 use OCA\Learniq\Service\SchoolActivity\SchoolActivityStaff;
 use OCA\Learniq\Service\Accessibility\ConformanceEvidence;
 use OCA\Learniq\Service\Attendance\AttendanceSummaryService;
@@ -214,6 +220,7 @@ use OCA\Learniq\Service\CheckIn\CheckInCodeService;
 use OCA\Learniq\Service\CheckIn\CheckInMessages;
 use OCA\Learniq\Service\CheckIn\CheckInService;
 use OCA\Learniq\Service\Portal\ProofOfEnrolment;
+use OCA\Learniq\Service\Portal\EmployerCertificatesArchive;
 use OCA\Learniq\Service\Course\CourseTemplateService;
 use OCA\Learniq\Service\CourseDay\CourseDayStatusService;
 use OCA\Learniq\Service\CourseDay\PlannerTodayService;
@@ -240,6 +247,7 @@ use OCA\Learniq\Service\Portal\PortalAttemptService;
 use OCA\Learniq\Service\Portal\PortalElectiveSignUp;
 use OCA\Learniq\Service\Portal\PortalEmployerBookings;
 use OCA\Learniq\Service\Portal\PortalHourDayWrite;
+use OCA\Learniq\Service\Portal\HourDayPhoto;
 use OCA\Learniq\Service\Portal\PortalHourWeekApproval;
 use OCA\Learniq\Service\Portal\PortalVisitAnswer;
 use OCA\Learniq\Service\Portal\PortalPermissionAnswer;
@@ -247,6 +255,7 @@ use OCA\Learniq\Service\Portal\PortalLearnerResolver;
 use OCA\Learniq\Service\Portal\PortalMessages;
 use OCA\Learniq\Service\Portal\PortalResultReader;
 use OCA\Learniq\Service\Portal\PortalSubmissionHandIn;
+use OCA\Learniq\Service\Portal\PortalPokSigning;
 use OCA\Learniq\Service\Portal\PortalWerkprocesAssessment;
 use OCA\Learniq\Service\Portal\PortalExamSittingDocuments;
 use OCA\Learniq\Service\Portal\PortalPracticalExamAssessment;
@@ -302,6 +311,7 @@ final class ContractBindings {
 		BulkEnrolServiceInterface::class => BulkEnrolService::class,
 		CallerTenantResolverInterface::class => CallerTenantResolver::class,
 		CatalogueMessagesInterface::class => CatalogueMessages::class,
+		PageBootReadsInterface::class => PageBootReads::class,
 		PortalElectiveSignUpInterface::class => PortalElectiveSignUp::class,
 		CatalogueReaderInterface::class => CatalogueReader::class,
 		CatalogueSignUpServiceInterface::class => CatalogueSignUpService::class,
@@ -312,6 +322,7 @@ final class ContractBindings {
 		CheckInMessagesInterface::class => CheckInMessages::class,
 		CheckInServiceInterface::class => CheckInService::class,
 		ProofOfEnrolmentInterface::class => ProofOfEnrolment::class,
+		EmployerCertificatesArchiveInterface::class => EmployerCertificatesArchive::class,
 		Cmi5LaunchSessionsInterface::class => Cmi5LaunchSessions::class,
 		Cmi5LaunchTokenServiceInterface::class => Cmi5LaunchTokenService::class,
 		CohortNameRestampInterface::class => CohortNameRestamp::class,
@@ -350,6 +361,7 @@ final class ContractBindings {
 		ElectiveSlotServiceInterface::class => ElectiveSlotService::class,
 		PupilPageServiceInterface::class => PupilPageService::class,
 		SchoolActivityStaffInterface::class => SchoolActivityStaff::class,
+		SchoolActivityPlanningInterface::class => SchoolActivityPlanning::class,
 		SchoolPhoneInterface::class => SchoolPhone::class,
 		EmployerBookingProjectionInterface::class => EmployerBookingProjection::class,
 		EmployerBookingStepsInterface::class => EmployerBookingSteps::class,
@@ -404,7 +416,9 @@ final class ContractBindings {
 		PortalAttemptServiceInterface::class => PortalAttemptService::class,
 		PortalEmployerBookingsInterface::class => PortalEmployerBookings::class,
 		PortalHourDayWriteInterface::class => PortalHourDayWrite::class,
+		HourDayPhotoInterface::class => HourDayPhoto::class,
 		PortalHourWeekApprovalInterface::class => PortalHourWeekApproval::class,
+		PortalPokSigningInterface::class => PortalPokSigning::class,
 		PortalVisitAnswerInterface::class => PortalVisitAnswer::class,
 		PortalPermissionAnswerInterface::class => PortalPermissionAnswer::class,
 		PortalLearnerResolverInterface::class => PortalLearnerResolver::class,

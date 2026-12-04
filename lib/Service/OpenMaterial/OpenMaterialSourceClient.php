@@ -67,6 +67,9 @@ class OpenMaterialSourceClient {
 		'unknown-source'       => 'Integriq does not know this source.',
 		'unknown-operation'    => 'Integriq does not offer this operation.',
 		'failed'               => 'Integriq could not reach the source.',
+		'not-found'            => 'The source no longer has this material.',
+		'file-not-copyable'    => 'The source does not let this file be copied.',
+		'file-too-large'       => 'The file is too large to copy.',
 	];
 
 	/**
@@ -74,6 +77,8 @@ class OpenMaterialSourceClient {
 	 *
 	 * @param IEventDispatcher $dispatcher Dispatches integriq's event.
 	 * @param IAppManager      $appManager Tells whether integriq is enabled.
+	 *
+	 * @spec openspec/specs/open-learning-material/spec.md#requirement-the-search-panel-shows-results-with-facets-and-three-states
 	 */
 	public function __construct(
 		private readonly IEventDispatcher $dispatcher,
@@ -132,6 +137,30 @@ class OpenMaterialSourceClient {
 	}//end find()
 
 	/**
+	 * Fetch one open file of a record through integriq, for a copy in Nextcloud.
+	 *
+	 * Integriq fetches it (never the browser) and only when the record names it
+	 * on https with open access.
+	 *
+	 * @param string $sourceId The record identifier.
+	 * @param string $url      The file's address, one of the record's files.
+	 *
+	 * @return array<string, mixed> name, mimeType, size and contentBase64.
+	 *
+	 * @throws IntegriqUnavailableException When integriq refused the file or did not answer.
+	 *
+	 * @spec openspec/specs/open-learning-material/spec.md#requirement-licence-rules-are-enforced-on-the-server
+	 */
+	public function download(string $sourceId, string $url): array {
+		$answer = $this->ask(request: ['operation' => 'download', 'id' => $sourceId, 'url' => $url]);
+		if ($answer === null) {
+			throw new IntegriqUnavailableException(message: self::REFUSALS['not-found'] . ' (not-found)');
+		}
+
+		return $answer;
+	}//end download()
+
+	/**
 	 * Dispatch one request and read its answer.
 	 *
 	 * @param array<string, mixed> $request The request, with its operation.
@@ -139,6 +168,8 @@ class OpenMaterialSourceClient {
 	 * @return array<string, mixed>|null The answer, null when the source has nothing.
 	 *
 	 * @throws IntegriqUnavailableException When nobody handled it, or integriq refused.
+	 *
+	 * @spec openspec/specs/open-learning-material/spec.md#requirement-the-search-panel-shows-results-with-facets-and-three-states
 	 */
 	private function ask(array $request): ?array {
 		$event = $this->newEvent(request: array_merge(['source' => self::SOURCE], $request));
@@ -164,6 +195,8 @@ class OpenMaterialSourceClient {
 	 * @return Event The event.
 	 *
 	 * @throws IntegriqUnavailableException When integriq or the event class is absent.
+	 *
+	 * @spec openspec/specs/open-learning-material/spec.md#requirement-the-search-panel-shows-results-with-facets-and-three-states
 	 */
 	private function newEvent(array $request): Event {
 		if ($this->isAvailable() === false) {
@@ -191,6 +224,8 @@ class OpenMaterialSourceClient {
 	 * @return void
 	 *
 	 * @throws IntegriqUnavailableException When integriq refused or the source did not answer.
+	 *
+	 * @spec openspec/specs/open-learning-material/spec.md#requirement-the-search-panel-shows-results-with-facets-and-three-states
 	 */
 	private function throwRefusal(mixed $refusal): void {
 		if (is_array($refusal) === false) {
@@ -208,6 +243,8 @@ class OpenMaterialSourceClient {
 	 * @param string $getter The getter's name.
 	 *
 	 * @return mixed The value, or null when the getter does not exist.
+	 *
+	 * @spec openspec/specs/open-learning-material/spec.md#requirement-the-search-panel-shows-results-with-facets-and-three-states
 	 */
 	private function read(Event $event, string $getter): mixed {
 		return (new EventGetter())->value(event: $event, getter: $getter);
@@ -217,6 +254,8 @@ class OpenMaterialSourceClient {
 	 * Integriq's request event class, kept a plain string for static analysis.
 	 *
 	 * @return string The class name.
+	 *
+	 * @spec openspec/specs/open-learning-material/spec.md#requirement-the-search-panel-shows-results-with-facets-and-three-states
 	 */
 	private function eventClass(): string {
 		return self::REQUEST_EVENT;

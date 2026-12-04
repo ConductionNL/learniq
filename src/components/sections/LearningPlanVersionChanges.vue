@@ -6,7 +6,7 @@
  added, removed or changed, and nothing the two versions share unchanged.
  Hidden on a first version. Reads the earlier version through OpenRegister,
  under the reader's own rights.
- @spec openspec/changes/capability-rows-say-what-they-do/specs/learning-plan/spec.md#requirement-a-user-opens-a-plans-earlier-versions-and-sees-what-changed-between-them
+ @spec openspec/specs/learning-plan/spec.md#requirement-a-user-opens-a-plans-earlier-versions-and-sees-what-changed-between-them
 -->
 <template>
 	<section v-if="supersedesId" class="plan-version-changes" data-testid="learning-plan-version-changes">
@@ -36,6 +36,7 @@ import { generateUrl } from '@nextcloud/router'
 import { NcLoadingIcon, NcNoteCard } from '@nextcloud/vue'
 import { objectsUrl, oneObject } from '../../utils/customPages.js'
 import { planVersionChanges } from '../../utils/planVersionChanges.js'
+import { sectionObject } from '../../utils/sectionContext.js'
 
 export default {
 	name: 'LearningPlanVersionChanges',
@@ -51,15 +52,15 @@ export default {
 	computed: {
 		/**
 		 * @return {object|null} The plan being read.
-		 * @spec openspec/changes/capability-rows-say-what-they-do/specs/learning-plan/spec.md#requirement-a-user-opens-a-plans-earlier-versions-and-sees-what-changed-between-them
+		 * @spec openspec/specs/learning-plan/spec.md#requirement-a-user-opens-a-plans-earlier-versions-and-sees-what-changed-between-them
 		 */
 		plan() {
-			return this.cnSectionContext?.value?.object ?? null
+			return sectionObject(this.cnSectionContext)
 		},
 
 		/**
 		 * @return {string} The id of the version this plan replaces, or ''.
-		 * @spec openspec/changes/capability-rows-say-what-they-do/specs/learning-plan/spec.md#requirement-a-user-opens-a-plans-earlier-versions-and-sees-what-changed-between-them
+		 * @spec openspec/specs/learning-plan/spec.md#requirement-a-user-opens-a-plans-earlier-versions-and-sees-what-changed-between-them
 		 */
 		supersedesId() {
 			return String(this.plan?.supersedesId ?? '')
@@ -67,7 +68,7 @@ export default {
 
 		/**
 		 * @return {string|number} The earlier version's number, else one below this one.
-		 * @spec openspec/changes/capability-rows-say-what-they-do/specs/learning-plan/spec.md#requirement-a-user-opens-a-plans-earlier-versions-and-sees-what-changed-between-them
+		 * @spec openspec/specs/learning-plan/spec.md#requirement-a-user-opens-a-plans-earlier-versions-and-sees-what-changed-between-them
 		 */
 		previousVersion() {
 			const own = Number(this.plan?.version)
@@ -76,7 +77,7 @@ export default {
 
 		/**
 		 * @return {Array<object>} The changes against the earlier version.
-		 * @spec openspec/changes/capability-rows-say-what-they-do/specs/learning-plan/spec.md#scenario-a-coordinator-sees-what-changed-between-two-versions
+		 * @spec openspec/specs/learning-plan/spec.md#scenario-a-coordinator-sees-what-changed-between-two-versions
 		 */
 		changes() {
 			return this.previous ? planVersionChanges(this.plan, this.previous) : []
@@ -98,7 +99,7 @@ export default {
 		 *
 		 * @param {string} id The earlier version's id.
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/capability-rows-say-what-they-do/specs/learning-plan/spec.md#scenario-a-coordinator-sees-what-changed-between-two-versions
+		 * @spec openspec/specs/learning-plan/spec.md#scenario-a-coordinator-sees-what-changed-between-two-versions
 		 */
 		async load(id) {
 			this.previous = null

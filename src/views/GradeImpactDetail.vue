@@ -276,7 +276,7 @@ export default {
 		 * Computed in the browser from the published grades on the page; never saved.
 		 *
 		 * @return {object|null}
-		 * @spec openspec/changes/capability-rows-say-what-they-do/specs/grading/spec.md#scenario-a-learner-tries-a-possible-next-mark
+		 * @spec openspec/specs/grading/spec.md#scenario-a-learner-tries-a-possible-next-mark
 		 */
 		forecast() {
 			return forecastAverage({
@@ -626,12 +626,12 @@ export default {
 
 .grade-impact__lifecycle-badge--concept {
 	background: var(--color-warning);
-	color: var(--color-main-background);
+	color: var(--color-warning-text);
 }
 
 .grade-impact__lifecycle-badge--published {
 	background: var(--color-success);
-	color: var(--color-main-background);
+	color: var(--color-success-text);
 }
 
 .grade-impact__lifecycle-badge--revised {
@@ -641,7 +641,7 @@ export default {
 
 .grade-impact__lifecycle-badge--scheduled {
 	background: var(--color-warning);
-	color: var(--color-main-background);
+	color: var(--color-warning-text);
 }
 
 .grade-impact__dl {
@@ -688,12 +688,12 @@ export default {
 }
 
 .grade-impact__pass {
-	color: var(--color-success);
+	color: var(--color-success-text);
 	font-weight: 500;
 }
 
 .grade-impact__fail {
-	color: var(--color-error);
+	color: var(--color-error-text);
 	font-weight: 500;
 }
 

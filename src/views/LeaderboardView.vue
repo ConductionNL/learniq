@@ -336,7 +336,7 @@ export default {
 }
 
 .leaderboard-view__error {
-	color: var(--color-error);
+	color: var(--color-error-text);
 }
 
 .leaderboard-view__rankings {

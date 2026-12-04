@@ -177,6 +177,8 @@ function todayView(id) {
 const TEACHER = todayView('teacher')
 /** The Mentor view of Today: the signals of the pupils the reader mentors. */
 const MENTOR = todayView('mentor')
+/** The BPV-begeleider view of Today: her students, visits and hours (bpv-coach-today-and-placement-board T5). */
+const BPV = todayView('bpv')
 /** The roles that get Report a concern as a button on their start page. */
 const CONCERN_ROLES = ['learner', 'guardian']
 /** The roles the Today dashboard is for. */
@@ -232,6 +234,42 @@ function routeName(route) {
 }
 
 /**
+ * The First today rules each primary role on Today reads, as
+ * lib/Service/Today/FirstTodayRules::roleFor() and inView() resolve them: a
+ * teacher is the group or the subject teacher by school kind and reads the
+ * mentor's rules in the Mentor view.
+ */
+const FIRST_TODAY_RULES = {
+	instructor: [
+		'register-not-filled', 'bookings-to-confirm', 'nearing-limit',
+		'lesson-register-open', 'missing-hand-ins',
+		'unauthorised-absence', 'mentor-talks-closing',
+		'placement-without-company', 'visit-without-date', 'hours-waiting',
+	],
+	coordinator: ['plan-ending', 'signal-not-taken-up'],
+	'administration-manager': ['leave-past-half', 'over-limit-not-reported', 'registers-not-filled-at-930'],
+	admin: ['leave-past-half', 'over-limit-not-reported', 'registers-not-filled-at-930'],
+	// The exam committee's own Today (exam-committee-today-and-keuzedelen T3), in a school only.
+	'compliance-officer': ['objection-past-half', 'results-waiting'],
+}
+
+/**
+ * The pages the First today card can open for a primary role: the page of
+ * each of its rules in lib/Service/Today/first-today-pages.json, which the
+ * server answers as `page` and the card's action opens as `@subject.page`.
+ *
+ * @param {string} role The primary role.
+ * @return {Array<string>} The page ids.
+ */
+function firstTodayPages(role) {
+	const pages = readJson('lib/Service/Today/first-today-pages.json')
+	return (FIRST_TODAY_RULES[role] || []).map((rule) => {
+		assert.equal(typeof pages[rule], 'string', `${rule} has no page`)
+		return pages[rule]
+	})
+}
+
+/**
  * The pages a dashboard's tiles and cards open: a tile's `route` and a
  * banner's action routes.
  *
@@ -244,6 +282,12 @@ function dashboardLinks(page) {
 		names.push(routeName(widget.content?.route))
 		for (const action of widget.content?.actions || []) {
 			names.push(routeName(action.route))
+		}
+	}
+	// A widget's header link on a view of the page ('All assignments' on Marking).
+	for (const view of page.config?.views || []) {
+		for (const item of view.layout || []) {
+			names.push(routeName(item.headerLink?.route))
 		}
 	}
 	return names.filter(Boolean)
@@ -359,10 +403,20 @@ const TEACHING = [
 	'ReportCardsMenu',
 	'TimetablesMenu',
 ]
+/**
+ * The session lists of today and this week were opened by the Lessons today
+ * and Lessons this week counters on Today. Board vaartveld/LqToday draws To
+ * mark and Reported absent in their place (4 December 2026), so a role whose
+ * simple menu has no Lessons loses those two doors; My lessons today and the
+ * week timetable stay.
+ */
+const SESSION_LISTS = ['SessionsThisWeekMenu', 'SessionsTodayMenu']
 const KNOWN_UNLINKED = {
 	admin: [
 		...CONCERN,
-		...PLANNING,
+		...SESSION_LISTS,
+		// ExamSittings is linked from the compliance landing (exam-committee-today-and-keuzedelen T3).
+		...PLANNING.filter((id) => id !== 'ExamSittingsMenu'),
 		...TEACHING,
 		'AdmissionsReviewBoardMenu',
 		'BehaviourIncidentsMenu',
@@ -371,6 +425,7 @@ const KNOWN_UNLINKED = {
 		'ConferenceScheduleBoardMenu',
 		'CourseDaysMenu',
 		'CourseParticipantsMenu',
+		'InvoicesNeedingAttentionMenu',
 		'DossierNotesMenu',
 		'ExamAccommodationsMenu',
 		'ExamRegistrationsMenu',
@@ -407,12 +462,14 @@ const KNOWN_UNLINKED = {
 	hr: [...CONCERN, 'DashboardAdmin', 'DashboardStudent'],
 	'administration-manager': [
 		...CONCERN,
+		...SESSION_LISTS,
 		...PLANNING,
 		...TEACHING,
 		'AdmissionsReviewBoardMenu',
 		'ConferenceScheduleBoardMenu',
 		'CourseDaysMenu',
 		'CourseParticipantsMenu',
+		'InvoicesNeedingAttentionMenu',
 		'DossierReviewsMenu',
 		'ExamAccommodationsMenu',
 		'ExamRegistrationsMenu',
@@ -639,30 +696,34 @@ test('the full profile is exactly the plain manifest build', () => {
 	// footer for every signed-in user (footer 2 -> 3).
 	// 117 with Exam registrations (exam-registration-and-certificate-issue);
 	// 118 since school-activities-staff-side added Activities at the top
-	// level, beside the School calendar and Permission slips.
-	assert.equal(entries.length, 118)
+	// level, beside the School calendar and Permission slips; 119 with
+	// Invoices needing attention (academy-invoices-on-the-portal T3).
+	assert.equal(entries.length, 119)
 	// 29 top-level items: the AI disclosure and Activities are two of them.
 	assert.equal(plain.menu.length, 29)
 	// 106 in main: Course days, Permission slips, Leave to decide and
-	// Participants each added one; 108 with Exam registrations and Activities.
+	// Participants each added one; 108 with Exam registrations and Activities;
+	// 109 with Invoices needing attention.
 	assert.deepEqual(
 		[count('main'), count('footer'), count('settings')],
-		[108, 3, 7],
+		[109, 3, 7],
 	)
 	// 347 since the four unreached pages (BulkEnrol, CohortTimetable,
 	// MarkAttendanceView, SubmitExcuseModal) became actions; 348 with
-	// SignUpRequests (Aanmeldverzoeken); 349 with MyGrades (LqLlCijfers); 348 once
+	// SignUpRequests (Aanmeldverzoeken); 349 with MyGrades (LqLearnerGrades); 348 once
 	// MyGrades became the learner lens of GradeEntries; 349 with
 	// AttendanceNearingLimit (attendance-warns-before-the-threshold); 350 with
 	// CourseDays (training-provider-course-days); 352 with the permission-slips
-	// list and detail; 353 with GroupPupils (learner-list-and-page-follow-the-boards, LqLijst);
+	// list and detail; 353 with GroupPupils (learner-list-and-page-follow-the-boards, LqList);
 	// 355 with LeaveRequests and LeaveRequestDetail (leave-requests-decided-by-the-school);
 	// 356 with company visits (bpv-coach-today-and-placement-board; its placement
 	// board is a view mode of BpvPlacements, not a page); 358 with
 	// CourseParticipants and CourseParticipantDetail (training-provider-course-days T7).
 	// One more with ExamRegistrations (exam-registration-and-certificate-issue);
-	// 361 with SchoolActivities (school-activities-staff-side).
-	assert.equal(plain.pages.length, 361)
+	// 361 with SchoolActivities (school-activities-staff-side); 363 with
+	// ExamObjections and ExamObjectionDetail (exam-committee-today-and-keuzedelen T3);
+	// 364 with InvoicesNeedingAttention (academy-invoices-on-the-portal T3).
+	assert.equal(plain.pages.length, 364)
 })
 
 test('menu-layout.json holds no profile key, so the full profile cannot gain an overlay', () => {
@@ -839,7 +900,8 @@ test('every simple entry has a label, a registered icon and a page', () => {
 })
 
 test('a gate in the simple file names only roles the resolver can emit', () => {
-	const resolver = readText('lib/Service/DashboardRoleService.php')
+	// The role => group map is declared on the resolver's contract since the kernel split.
+	const resolver = readText('lib/Service/DashboardRoleService.php') + readText('lib/Kernel/Contracts/DashboardRoleServiceInterface.php')
 	const known = new Set(['admin', 'learner'])
 	const block = resolver.match(/GROUP_BACKED_ROLES\s*=\s*\[([\s\S]*?)\];/)
 	assert.ok(block, 'GROUP_BACKED_ROLES not found')
@@ -1035,14 +1097,16 @@ function asQuery(filter) {
 function todayCounts() {
 	const counts = []
 	for (const widget of TEACHER.widgets) {
-		if (widget.type === 'stat') {
+		// A tile that reads an endpoint (To mark, Reported absent) counts no records.
+		if (widget.type === 'stat' && widget.content.source) {
 			counts.push({
 				id: widget.id,
 				source: widget.content.source,
 				routes: [widget.content.route],
 			})
 		}
-		if (widget.type === 'banner') {
+		// The First today rule card reads /api/today/first, not a count.
+		if (widget.type === 'banner' && widget.content.visibleWhen.source) {
 			counts.push({
 				id: widget.id,
 				source: widget.content.visibleWhen.source,
@@ -1152,7 +1216,7 @@ test('the Other dashboards card has one frame and one title', () => {
 
 test('a tile label is at most eighteen characters', () => {
 	const tiles = TEACHER.widgets.filter((widget) => widget.type === 'stat')
-	assert.equal(tiles.length, 4)
+	assert.equal(tiles.length, 2)
 	for (const tile of tiles) {
 		assert.ok(tile.content.label.length <= 18, tile.content.label)
 		assert.equal(tile.title, tile.content.label)
@@ -1162,7 +1226,7 @@ test('a tile label is at most eighteen characters', () => {
 test('every number on Today uses the filter of the list it opens', () => {
 	const pages = build(FULL, 'admin').pages
 	const counts = todayCounts()
-	assert.equal(counts.length, 5)
+	assert.equal(counts.length, 1)
 	for (const { id, source, routes } of counts) {
 		const properties = schemaOf(source.schema).properties
 		for (const field of Object.keys(source.filter)) {
@@ -1204,6 +1268,28 @@ test('every number on Today uses the filter of the list it opens', () => {
 			}
 		}
 	}
+})
+
+test('the two side tiles read the endpoints of the lists under them, as LqToday draws them', () => {
+	// Board vaartveld/LqToday: 'Na te kijken 31 / 19 kwamen vandaag binnen'
+	// and 'Afwezig gemeld 3 / van 102 leerlingen'. The line under the number
+	// is worded by the server (arrivedLine, pupilsLine), so one and zero read right.
+	const tile = (id) => TEACHER.widgets.find((widget) => widget.id === id)
+	const expected = {
+		'today-to-mark': ['/apps/learniq/api/today/review', 'toMark', '{arrivedLine}', 'today-review'],
+		'today-reported-absent': ['/apps/learniq/api/today/absent', 'absent', '{pupilsLine}', 'today-absent'],
+	}
+	for (const [id, [url, valueField, caption, list]] of Object.entries(expected)) {
+		const content = tile(id).content
+		assert.equal(content.endpointSource.url, url, id)
+		assert.equal(content.valueField, valueField, id)
+		assert.equal(content.caption, caption, id)
+		assert.equal(content.source, undefined, id)
+		assert.equal(tile(list).content.endpointSource.url, url, `${id} reads another answer than ${list}`)
+	}
+	const php = (file) => readText(`lib/Service/Today/${file}`)
+	assert.ok(php('ReviewToday.php').includes("'arrivedLine'"))
+	assert.ok(php('AbsentToday.php').includes("'pupilsLine'"))
 })
 
 test('the First today card counts with a flat filter', () => {
@@ -1409,7 +1495,8 @@ test('no address a Today number asks or opens carries an operator as JSON', asyn
 			}
 		}
 	}
-	assert.equal(lists, 5)
+	// The First today card's one action; the two side tiles read endpoints.
+	assert.equal(lists, 1)
 })
 
 test('every widget type on Today is one the installed library build registers', () => {
@@ -1463,9 +1550,13 @@ test('every widget type on Today is one the installed library build registers', 
 	// The two that only exist since 2.60.0, by name, in the catalog itself.
 	assert.ok(registered.has('week-strip'))
 	assert.ok(registered.has('header'))
-	const greeting = readText(
-		`${lib}dist/esm/components/CnHeaderWidget/CnHeaderWidget.vue2.js`,
-	)
+	// The bundler names the compiled parts CnHeaderWidget.vue2.js or
+	// CnHeaderWidget2.vue.js depending on the release; read them all.
+	const headerDir = `${lib}dist/esm/components/CnHeaderWidget/`
+	const greeting = readdirSync(new URL(headerDir, root))
+		.filter((file) => /^CnHeaderWidget.*\.js$/.test(file))
+		.map((file) => readText(`${headerDir}${file}`))
+		.join('\n')
 	assert.ok(greeting.includes('greetingText'), 'this build has no greeting header')
 
 	const pkg = readJson(`${lib}package.json`)
@@ -1496,7 +1587,9 @@ test('Today links no page the full menu keeps from a role it is for', () => {
 		const simple = build(SIMPLE, role)
 		const page = simple.pages.find((candidate) => candidate.id === 'Dashboard')
 		const links = [
-			...dashboardLinks(page),
+			...dashboardLinks(page).flatMap((link) =>
+				link === '@subject.page' ? firstTodayPages(role) : [link],
+			),
 			...page.config.headerActions.map((action) => action.target),
 		]
 		for (const widget of page.config.widgets) {
@@ -1510,6 +1603,104 @@ test('Today links no page the full menu keeps from a role it is for', () => {
 		for (const link of links) {
 			assert.ok(offered.has(link), `${role} gets a link to ${link}`)
 		}
+	}
+})
+
+/**
+ * The role tiles each primary role on Today reads, mirroring
+ * lib/Service/Today/TodayTiles::TILES through FirstTodayRules::roleFor():
+ * an instructor is the group teacher (po) or the subject teacher (vo, mbo),
+ * and the mentor in the Mentor view.
+ */
+const TODAY_TILES = {
+	'group-teacher': ['registers-not-filled', 'parent-reports-waiting', 'conference-times'],
+	'subject-teacher': ['registers-not-filled', 'submissions-to-mark', 'parent-reports-waiting'],
+	mentor: ['present-today', 'pupils-with-signal', 'talks-planned', 'class-average'],
+	'care-coordinator': ['plans-ending'],
+	head: ['registers-filled-per-group', 'insufficient-per-year', 'lessons-cancelled-today', 'leave-to-decide'],
+}
+const TILE_ROLES = {
+	instructor: ['group-teacher', 'subject-teacher', 'mentor'],
+	coordinator: ['care-coordinator'],
+	'administration-manager': ['head'],
+	admin: ['head'],
+}
+
+test('each Today view draws the reader\'s own role tiles from /api/today/counts', () => {
+	// today-first-per-school-role T4: one stat-grid per view reads the counts
+	// once; a cell shows only while its tile is in the answer, so a role
+	// draws its own tiles in the order TodayTiles::TILES gives them.
+	for (const [view, endpoint, roles] of [
+		[TEACHER, '/apps/learniq/api/today/counts', ['group-teacher', 'subject-teacher', 'care-coordinator', 'head']],
+		[MENTOR, '/apps/learniq/api/today/counts?view=mentor', ['mentor']],
+	]) {
+		const grids = view.widgets.filter((widget) => widget.type === 'stat-grid')
+		assert.equal(grids.length, 1)
+		const [grid] = grids
+		assert.deepEqual(grid.visibleWhen, { endpoint, field: 'tiles', op: 'notEmpty' })
+		assert.equal(grid.content.endpointSource.url, endpoint)
+		const keys = grid.content.cells.map((cell) => cell.key)
+		for (const role of roles) {
+			const drawn = keys.filter((key) => TODAY_TILES[role].includes(key))
+			assert.deepEqual(drawn, TODAY_TILES[role], `${role} draws its tiles in order`)
+		}
+		for (const cell of grid.content.cells) {
+			const camel = cell.key.replace(/-([a-z])/g, (whole, letter) => letter.toUpperCase())
+			assert.equal(cell.valueField, `byTile.${camel}.count`)
+			assert.deepEqual(cell.visibleWhen, { endpoint, field: `byTile.${camel}.count`, op: 'gte', value: 0 })
+			assert.equal(typeof routeName(cell.route), 'string', `${cell.key} opens a list`)
+			for (const token of (cell.caption || '').match(/\{[^}]*\}/g) || []) {
+				assert.match(token, /^\{byTile\.[A-Za-z0-9_.]+\}$/, `${cell.key}: ${token}`)
+			}
+		}
+		assert.ok(view.layout.some((item) => item.widgetId === grid.id))
+	}
+})
+
+test('a role tile opens only a page the full menu offers the roles it is for', () => {
+	const cells = TODAY.config.widgets
+		.filter((widget) => widget.type === 'stat-grid')
+		.flatMap((widget) => widget.content.cells)
+	for (const role of TODAY_ROLES) {
+		const offered = reachable(build(FULL, role))
+		const mine = new Set(TILE_ROLES[role].flatMap((tileRole) => TODAY_TILES[tileRole]))
+		for (const cell of cells.filter((candidate) => mine.has(candidate.key))) {
+			assert.ok(offered.has(routeName(cell.route)), `${role} gets a tile to ${routeName(cell.route)}`)
+		}
+	}
+})
+
+test('each Today view has one First today card, read from the server once', () => {
+	// today-first-per-school-role T1: the card is the first rule of the
+	// reader's own role, so the page asks /api/today/first once and draws
+	// what it answers; a role never gets another role's card.
+	for (const [view, endpoint] of [
+		[TEACHER, '/apps/learniq/api/today/first'],
+		[MENTOR, '/apps/learniq/api/today/first?view=mentor'],
+		[BPV, '/apps/learniq/api/today/first?view=bpv'],
+	]) {
+		const cards = view.widgets.filter(
+			(widget) => widget.type === 'banner' && widget.content.kicker === 'First today',
+		)
+		assert.equal(cards.length, 1)
+		const [card] = cards
+		assert.deepEqual(card.content.visibleWhen, { endpoint, field: 'title', op: 'notEmpty' })
+		assert.equal(card.content.title, '{subject.title}')
+		assert.equal(card.content.reason, '{subject.reason}')
+		assert.deepEqual(card.content.actions.map((action) => action.route), [{ name: '@subject.page' }])
+	}
+	// Every page the server can answer is a page of the manifest.
+	const ids = new Set(build(FULL, 'admin').pages.map((page) => page.id))
+	const pages = readJson('lib/Service/Today/first-today-pages.json')
+	for (const [rule, page] of Object.entries(pages)) {
+		if (!rule.startsWith('$')) {
+			assert.ok(ids.has(page), `${rule} opens ${page}, which is no page`)
+		}
+	}
+	// The mirror of the rule list covers every rule that has a page.
+	const mirrored = new Set(Object.values(FIRST_TODAY_RULES).flat())
+	for (const rule of Object.keys(pages).filter((key) => !key.startsWith('$'))) {
+		assert.ok(mirrored.has(rule), `${rule} is read by no role on Today`)
 	}
 })
 
@@ -1535,6 +1726,80 @@ test('the Today page is a valid page of the installed manifest schema', () => {
 		true,
 		JSON.stringify(validate.errors?.slice(0, 5)),
 	)
+})
+
+/** The exam committee's Today: the Dashboard overlay for compliance officers in a school. */
+const EXAM_TODAY = SIMPLE.pages.find(
+	(overlay) => overlay.id === 'Dashboard' && overlay.page && overlay.when?.['user.primaryRole']?.in?.includes('compliance-officer'),
+)
+
+test('the exam committee gets its own Today in a school, and keeps the role dashboard elsewhere', () => {
+	// exam-committee-today-and-keuzedelen T3 (LqRoleC).
+	const school = { segment: 'mbo', chosen: 'mbo' }
+	const inSchool = build(SIMPLE, 'compliance-officer', school).pages.find((page) => page.id === 'Dashboard')
+	assert.equal(inSchool.type, 'dashboard')
+	assert.equal(inSchool.config.widgets.length, 4)
+	const inCompany = build(SIMPLE, 'compliance-officer', NEVER).pages.find((page) => page.id === 'Dashboard')
+	assert.notEqual(inCompany.config?.widgets?.[0]?.id, 'exam-first-rule')
+	// A teacher in a school keeps the teachers' Today.
+	const teacher = build(SIMPLE, 'instructor', school).pages.find((page) => page.id === 'Dashboard')
+	assert.ok(teacher.config.widgets.some((widget) => widget.id === 'today-first-rule'))
+	assert.ok(!teacher.config.widgets.some((widget) => widget.id === 'exam-first-rule'))
+})
+
+test('the exam committee\'s Today reads its server lists and links only pages the full menu offers it', () => {
+	const widgets = Object.fromEntries(EXAM_TODAY.config.widgets.map((widget) => [widget.id, widget]))
+	assert.deepEqual(widgets['exam-first-rule'].content.visibleWhen, { endpoint: '/apps/learniq/api/today/first', field: 'title', op: 'notEmpty' })
+	assert.deepEqual(widgets['exam-results-per-sitting'].content.endpointSource, { url: '/apps/learniq/api/today/exam-committee', responsePath: 'sittings' })
+	assert.deepEqual(widgets['exam-agenda'].content.endpointSource, { url: '/apps/learniq/api/today/exam-committee', responsePath: 'agenda' })
+	assert.deepEqual(widgets['exam-coming-sittings'].content.filter, { lifecycle: 'planned', startsAt: { gte: '@today' } })
+	const placed = new Set(EXAM_TODAY.config.layout.map((item) => item.widgetId))
+	assert.deepEqual([...placed].sort(), Object.keys(widgets).sort())
+	for (const state of [{ segment: 'vo', chosen: 'vo' }, { segment: 'mbo', chosen: 'mbo' }, { segment: 'he', chosen: 'he' }]) {
+		const offered = reachable(build(FULL, 'compliance-officer', state))
+		const links = [
+			...firstTodayPages('compliance-officer'),
+			...EXAM_TODAY.config.layout.map((item) => item.headerLink?.route).filter(Boolean),
+		]
+		for (const link of links) {
+			assert.ok(offered.has(link), `${state.segment}: the committee gets a link to ${link}`)
+		}
+	}
+	for (const widget of Object.values(widgets)) {
+		if (widget.content.rowRoute) {
+			assert.ok(build(FULL, 'admin').pages.some((page) => page.id === widget.content.rowRoute), widget.content.rowRoute)
+		}
+	}
+	// The overlay is a valid page of the installed manifest schema.
+	const require = createRequire(import.meta.url)
+	const Ajv = require('ajv/dist/2020').default || require('ajv/dist/2020')
+	const validate = new Ajv({ allErrors: true, strict: false }).compile(
+		readJson('node_modules/@conduction/nextcloud-vue/src/schemas/app-manifest-v2.schema.json'),
+	)
+	const page = { id: 'Dashboard', route: '/', type: EXAM_TODAY.page.type, title: EXAM_TODAY.page.title, config: EXAM_TODAY.config }
+	assert.equal(validate({ ...structuredClone(BASE), pages: [page], menu: [] }), true, JSON.stringify(validate.errors?.slice(0, 5)))
+	// Every string has a Dutch one.
+	const dutch = readJson('l10n/nl.json').translations
+	const strings = [EXAM_TODAY.page.title]
+	for (const widget of Object.values(widgets)) {
+		strings.push(widget.title)
+		for (const key of ['emptyText', 'kicker']) {
+			if (widget.content[key]) {
+				strings.push(widget.content[key])
+			}
+		}
+		for (const trailing of widget.content.trailing || []) {
+			strings.push(trailing)
+		}
+	}
+	for (const item of EXAM_TODAY.config.layout) {
+		if (item.headerLink) {
+			strings.push(item.headerLink.label)
+		}
+	}
+	for (const text of strings) {
+		assert.ok(dutch[text], `no Dutch for ${text}`)
+	}
 })
 
 test('only the word full selects the full structure', () => {
@@ -1590,7 +1855,7 @@ test('the admin section reads the stored structure and refuses a save that store
 })
 
 // The navigation of the simple profile: a brand block and one primary button
-// (LqDashboard, AppZijbalk). The school's name and logo are the instance's
+// (LqDashboard, AppSidebar). The school's name and logo are the instance's
 // theming capabilities, read at boot; the app names no school.
 const THEMING = { name: 'Gemeente Zuiddrecht', logo: '/apps/theming/image/logo?v=1' }
 
@@ -1687,7 +1952,7 @@ test('Today sits in two columns as the board draws it', () => {
 	const tiles = TEACHER.widgets.filter((widget) => widget.type === 'stat')
 	for (const tile of tiles) {
 		const item = placed(tile.id)
-		// Two by two in the side column, as LqDashboard draws its tiles. The
+		// Side by side atop the side column, as LqToday draws its tiles. The
 		// horizontal card cut its label to "Assignm" at two columns (seen
 		// live, 6 October 2026); the stacked tile puts the label on a line of
 		// its own above the number, so two columns hold it.
@@ -1696,7 +1961,10 @@ test('Today sits in two columns as the board draws it', () => {
 		assert.equal(item.gridWidth, 2, tile.id)
 	}
 	const tileRows = tiles.map((tile) => placed(tile.id).gridY)
-	assert.deepEqual(tileRows, [3, 3, 5, 5])
+	assert.deepEqual(tileRows, [3, 3])
+	// Absent in my lessons sits right under the two tiles (board vaartveld/LqToday).
+	assert.equal(placed('today-absent').gridY, 5)
+	assert.equal(placed('today-absent').gridX, 8)
 	const grid = placed('today-dashboards')
 	assert.equal(grid.gridWidth, 12)
 	assert.ok(
@@ -1709,14 +1977,30 @@ test('Today sits in two columns as the board draws it', () => {
 	)
 })
 
+test('My lessons today reads her own lessons and fills a register in place', () => {
+	const lessons = TEACHER.widgets.find((widget) => widget.id === 'today-lessons')
+	assert.equal(lessons.type, 'record-list')
+	assert.equal(lessons.content.endpointSource.url, '/apps/learniq/api/today/lessons')
+	assert.equal(lessons.content.endpointSource.responsePath, 'lessons')
+	// Only a lesson to fill in carries the action, and it opens the roll call the row names.
+	assert.equal(lessons.content.rowAction.type, 'navigate')
+	assert.equal(lessons.content.rowAction.label, '')
+	assert.deepEqual(lessons.content.rowAction.labels, { field: 'state', map: { open: 'Fill in' } })
+	assert.equal(lessons.content.rowAction.target, '@object.fillPath')
+	const routes = readFileSync(new URL('../../appinfo/routes.php', import.meta.url), 'utf8')
+	assert.match(routes, /'todayFirst#lessons', 'url' => '\/api\/today\/lessons'/)
+})
+
 test('the two lists on Today open what they show', () => {
 	const pages = build(SIMPLE, 'instructor').pages
 	const pageOf = (name) => pages.find((candidate) => candidate.id === name)
 	const lists = TEACHER.widgets.filter(
 		(widget) => widget.type === 'object-table',
 	)
-	// Three since attendance-warns-before-the-threshold added Nearly 16 hours.
-	assert.equal(lists.length, 3)
+	// Three since attendance-warns-before-the-threshold added Nearly 16 hours;
+	// two since My lessons today reads the teacher's own lessons from an
+	// endpoint (board vaartveld/LqToday).
+	assert.equal(lists.length, 2)
 	for (const list of lists) {
 		const { source, columns, rowRoute, viewAllRoute } = list.content
 		const schema = schemaOf(source.schema)
@@ -1982,22 +2266,72 @@ test('learners and guardians get no Learners caption', () => {
 test('Today offers the role choice Docent | Mentor as the board draws it', () => {
 	assert.deepEqual(
 		TODAY.config.views.map((view) => [view.id, view.label]),
-		[['teacher', 'Teacher'], ['mentor', 'Mentor']],
+		[['teacher', 'Teacher'], ['mentor', 'Mentor'], ['bpv', 'BPV coach']],
 	)
 	assert.equal(TODAY.config.defaultView, 'teacher')
 	assert.deepEqual(TODAY.config.layout, [])
-	const placed = new Set([...TEACHER.layout, ...MENTOR.layout].map((item) => item.widgetId))
+	const placed = new Set([...TEACHER.layout, ...MENTOR.layout, ...BPV.layout].map((item) => item.widgetId))
 	for (const widget of TODAY.config.widgets) {
 		assert.ok(placed.has(widget.id), `${widget.id} is placed in no view`)
 	}
 })
 
-test('the Mentor view counts and lists the same signals: open, of the pupils the reader mentors', () => {
+test('the BPV view is offered to a school coach and counts only her own placements', () => {
+	// bpv-coach-today-and-placement-board T5 (LqRoleB): her First today, her
+	// visits of the week as day columns, her students per phase.
+	const view = TODAY.config.views.find((candidate) => candidate.id === 'bpv')
+	const mine = { schoolCoachId: '@me' }
+	assert.deepEqual(view.visibleWhen, {
+		source: { register: 'learniq', schema: 'bpv-placement', filter: mine },
+		op: 'gt',
+		value: 0,
+	})
+	const week = BPV.widgets.find((widget) => widget.type === 'week-strip')
+	assert.equal(week.content.source.schema, 'bpv-visit')
+	assert.deepEqual(week.content.source.filter, { ...mine, lifecycle: 'planned' })
+	assert.equal(week.content.dateField, 'plannedAt')
+	const phases = BPV.widgets.find((widget) => widget.type === 'stat-grid')
+	const register = readJson('lib/Settings/learniq_register.json')
+	const order = register.components.schemas.BpvPlacement.properties.phase.enum
+	assert.deepEqual(phases.content.cells.map((cell) => cell.key), order)
+	for (const cell of phases.content.cells) {
+		assert.deepEqual(cell.source, {
+			register: 'learniq',
+			schema: 'bpv-placement',
+			metric: 'count',
+			filter: { ...mine, phase: cell.key },
+		})
+		assert.deepEqual(cell.route, { name: 'BpvPlacements', query: { _view: 'board', phase: cell.key } })
+	}
+	assert.deepEqual(phases.headerLink.query, { _view: 'board' })
+	// Her hours waiting per company, the longest waiting first, from the server.
+	const hours = BPV.widgets.find((widget) => widget.type === 'record-list')
+	assert.deepEqual(hours.content.endpointSource, { url: '/apps/learniq/api/today/bpv-hours', responsePath: 'companies' })
+	assert.equal(hours.content.title, '{company}')
+	for (const item of BPV.layout) {
+		assert.ok(item.gridX + item.gridWidth <= 12, `${item.widgetId} is too wide`)
+	}
+	// Every page the view opens is one the full menu offers a teacher.
+	const offered = reachable(build(FULL, 'instructor'))
+	const links = [
+		...phases.content.cells.map((cell) => routeName(cell.route)),
+		phases.headerLink.route,
+		week.content.moreRoute,
+		...BPV.layout.map((item) => item.headerLink?.route).filter(Boolean),
+	]
+	for (const link of links) {
+		assert.ok(offered.has(link), `a teacher gets a link to ${link}`)
+	}
+})
+
+test('the Mentor view lists the signals in her class per pupil and counts her open attendance flags', () => {
 	const mine = { lifecycle: 'open', mentorId: '@me' }
-	const list = MENTOR.widgets.find((widget) => widget.type === 'object-table')
+	const list = MENTOR.widgets.find((widget) => widget.id === 'mentor-signals')
 	const tile = MENTOR.widgets.find((widget) => widget.type === 'stat')
-	assert.deepEqual(list.content.source.filter, mine)
-	assert.deepEqual(list.content.viewAllRoute.query, mine)
+	// Board vaartveld/LqRoleB 'Signalen in mijn klas': one row per pupil with its kind, read from the server.
+	assert.equal(list.type, 'record-list')
+	assert.equal(list.content.endpointSource.url, '/apps/learniq/api/today/mentor-signals')
+	assert.equal(list.content.pill.field, 'kindLabel')
 	assert.deepEqual(tile.content.source.filter, mine)
 	assert.deepEqual(tile.content.route, { name: 'AttendanceFlags', query: mine })
 	assert.ok(tile.content.label.length <= 18, tile.content.label)

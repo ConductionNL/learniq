@@ -176,6 +176,9 @@ const ENGAGEMENT_AND_EVALUATION_CARDS = [
 const EXAM_BOARD_CARDS = [
 	'ExemptionCasesMenu',
 	'FraudCasesMenu',
+	// exam-committee-today-and-keuzedelen T3: the committee's objections and sittings.
+	'ExamObjectionsMenu',
+	'ExamCommitteeSittingsMenu',
 	'ItemRevisionFlagsMenu',
 ].map((id) => `card:ComplianceLanding:${id}`)
 const COMPANY_CARDS = ['Compliance', 'ExternalTraining'].map(
@@ -374,6 +377,7 @@ function validateWith(name, mutate) {
 		'src/manifest.json',
 		'src/menu-layout.json',
 		'lib/Service/DashboardRoleService.php',
+		'lib/Kernel/Contracts/DashboardRoleServiceInterface.php',
 		'lib/Settings/learniq_register.json',
 	]) {
 		mkdirSync(dirname(join(root, rel)), { recursive: true })

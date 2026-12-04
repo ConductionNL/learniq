@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: EUPL-1.2
 // Copyright (C) 2026 Conduction B.V.
 //
-// Aanmeldverzoeken (learniq/LqTlAanmeldverzoeken): the self sign-ups grouped
+// Aanmeldverzoeken (learniq/LqTeacherRegistrationRequests): the self sign-ups grouped
 // under "Wachten op besluit", each pending row with an Acties menu that
 // approves or rejects it with a reason.
 

@@ -19,7 +19,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/site-pupil-portal-design/specs/portal-contribution/spec.md#requirement-new-a-pupil-sees-her-own-timetable
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-new-a-pupil-sees-her-own-timetable
  */
 
 declare(strict_types=1);
@@ -143,7 +143,8 @@ class StudentTimetableTest extends TestCase {
 		$fields = self::sessions()['fields'];
 		$pages = array_column(self::manifest()['pages'], null, 'id');
 
-		$today = $pages['studentOverview']['blocks'][1];
+		// The overview's timetable is its calendar block, wherever the board puts it.
+		$today = array_values(array_filter($pages['studentOverview']['blocks'], static fn (array $b): bool => $b['type'] === 'calendar'))[0];
 		$week = $pages['studentSessions']['blocks'][0];
 		self::assertSame(['calendar', 'timetable', 'day'], [$today['type'], $today['display'], $today['range']]);
 		self::assertSame(['calendar', 'timetable', 'week'], [$week['type'], $week['display'], $week['range']]);
@@ -220,7 +221,7 @@ class StudentTimetableTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/vo-timetable-every-school-day/specs/example-sets/spec.md#requirement-noor-has-a-timetable-on-every-school-day-of-the-story-week
+	 * @spec openspec/specs/example-sets/spec.md#requirement-noor-has-a-timetable-on-every-school-day-of-the-story-week
 	 */
 	public function testFennaHasLessonsOnEverySchoolDayOfTheStoryWeek(): void {
 		$profile = json_decode((string)file_get_contents(__DIR__ . '/../../../lib/Settings/profiles/vo.json'), true);

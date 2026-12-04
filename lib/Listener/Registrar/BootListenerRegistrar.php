@@ -52,6 +52,7 @@ use OCA\Learniq\Listener\LearnerEngagementRollupHandler;
 use OCA\Learniq\Listener\LessonProgressHandler;
 use OCA\Learniq\Listener\SessionConflictListener;
 use OCA\Learniq\Listener\ShillinqContributionSettledListener;
+use OCA\Learniq\Listener\BookingInvoiceSettledListener;
 use OCA\Learniq\Listener\SubjectChoiceValidator;
 use OCP\EventDispatcher\IEventDispatcher;
 
@@ -190,18 +191,22 @@ class BootListenerRegistrar {
 	 * @return void
 	 *
 	 * @spec openspec/specs/payments/spec.md#requirement-a-settled-shillinq-contribution-grants-the-learners-entitlement
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-paid-invoice-reads-paid-on-its-booking
 	 */
 	private function registerPaymentListeners(IEventDispatcher $dispatcher, string $appId): void {
-		$this->registerFilteredObjectListener(
-			dispatcher: $dispatcher,
-			subscription: [
-				'appId' => $appId,
-				'event' => ObjectUpdatedEvent::class,
-				'listener' => ShillinqContributionSettledListener::class,
-				'registers' => ['shillinq'],
-				'schemas' => ['PaymentRequest'],
-			]
-		);
+		// A settled fee grants the entitlement; a settled booking invoice marks the booking paid (academy-invoices-on-the-portal T3).
+		foreach ([ShillinqContributionSettledListener::class, BookingInvoiceSettledListener::class] as $listener) {
+			$this->registerFilteredObjectListener(
+				dispatcher: $dispatcher,
+				subscription: [
+					'appId' => $appId,
+					'event' => ObjectUpdatedEvent::class,
+					'listener' => $listener,
+					'registers' => ['shillinq'],
+					'schemas' => ['PaymentRequest'],
+				]
+			);
+		}
 	}//end registerPaymentListeners()
 
 	/**
@@ -216,7 +221,7 @@ class BootListenerRegistrar {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/attendance-summary-per-school-year/specs/attendance/spec.md#requirement-the-summary-follows-every-attendance-write
+	 * @spec openspec/specs/attendance/spec.md#requirement-the-summary-follows-every-attendance-write
 	 */
 	private function registerAttendanceListeners(IEventDispatcher $dispatcher, string $appId): void {
 		foreach ([ObjectCreatedEvent::class, ObjectUpdatedEvent::class, ObjectDeletedEvent::class] as $event) {
@@ -272,11 +277,14 @@ class BootListenerRegistrar {
 
 		// Loud on purpose. This fallback is correct but UNFILTERED, and while it
 		// was silent it was indistinguishable from a working narrowing.
-		\OCP\Server::get('Psr\\Log\\LoggerInterface')->warning(
-			'OpenRegister ObjectEventSubscription unavailable: ' . $listener
+		// Raised, not looked up: a container lookup during boot can recurse
+		// outside a booted Nextcloud (openregister #3523), and Nextcloud's
+		// error handler writes a user warning to its log.
+		trigger_error(
+			'[' . $subscription['appId'] . '] OpenRegister ObjectEventSubscription unavailable: ' . $listener
 			. ' fell back to an UNFILTERED registration for ' . $event
 			. ' and will be invoked on every object write instance-wide.',
-			['app' => $subscription['appId']]
+			E_USER_WARNING
 		);
 
 		$dispatcher->addServiceListener($event, $listener);

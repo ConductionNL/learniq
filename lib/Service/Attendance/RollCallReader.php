@@ -22,7 +22,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/attendance-roll-call/specs/attendance/spec.md#requirement-a-group-teacher-takes-the-days-register-of-their-group-in-one-screen
+ * @spec openspec/specs/attendance/spec.md#requirement-a-group-teacher-takes-the-days-register-of-their-group-in-one-screen
  */
 
 declare(strict_types=1);
@@ -37,7 +37,7 @@ use Throwable;
 /**
  * Reads what one group's register of one day needs.
  *
- * @spec openspec/changes/attendance-roll-call/specs/attendance/spec.md#requirement-a-group-teacher-takes-the-days-register-of-their-group-in-one-screen
+ * @spec openspec/specs/attendance/spec.md#requirement-a-group-teacher-takes-the-days-register-of-their-group-in-one-screen
  */
 class RollCallReader {
 	use RollCallRows;
@@ -72,7 +72,7 @@ class RollCallReader {
 	 *
 	 * @return array<int, array<string, mixed>>
 	 *
-	 * @spec openspec/changes/attendance-roll-call/specs/attendance/spec.md#requirement-who-may-open-which-groups-register
+	 * @spec openspec/specs/attendance/spec.md#requirement-who-may-open-which-groups-register
 	 */
 	public function currentCohorts(): array {
 		$cohorts = array_filter(
@@ -91,7 +91,7 @@ class RollCallReader {
 	 *
 	 * @return array<int, string>
 	 *
-	 * @spec openspec/changes/attendance-roll-call/specs/attendance/spec.md#requirement-who-may-open-which-groups-register
+	 * @spec openspec/specs/attendance/spec.md#requirement-who-may-open-which-groups-register
 	 */
 	public function teachersOf(array $cohort): array {
 		$ids = (array)($cohort['teacherIds'] ?? []);
@@ -105,7 +105,7 @@ class RollCallReader {
 	}//end teachersOf()
 
 	/**
-	 * The group's lessons on a day, not cancelled, in order.
+	 * The group's lessons on a day, in order; cancelled ones only when asked.
 	 *
 	 * The query asks a window around the day and the day itself is decided in
 	 * PHP, in the caller's time zone, so a lesson is never matched on the
@@ -113,13 +113,15 @@ class RollCallReader {
 	 *
 	 * @param string       $cohortId The group.
 	 * @param string       $date     The day, `Y-m-d`.
-	 * @param DateTimeZone $zone     The caller's time zone.
+	 * @param DateTimeZone $zone          The caller's time zone.
+	 * @param bool         $withCancelled Also the cancelled lessons (a mentor's Today names them; a register never does).
 	 *
 	 * @return array<int, array<string, mixed>>
 	 *
-	 * @spec openspec/changes/attendance-roll-call/specs/attendance/spec.md#requirement-a-day-without-a-lesson-gets-one-when-the-register-is-saved
+	 * @spec openspec/specs/attendance/spec.md#requirement-a-day-without-a-lesson-gets-one-when-the-register-is-saved
+	 * @spec openspec/specs/dashboard/spec.md#requirement-a-mentors-today-lists-what-happens-in-her-mentor-groups-lessons-today
 	 */
-	public function sessionsOn(string $cohortId, string $date, DateTimeZone $zone): array {
+	public function sessionsOn(string $cohortId, string $date, DateTimeZone $zone, bool $withCancelled=false): array {
 		$start = new DateTimeImmutable($date . 'T00:00:00', $zone);
 		$rows = $this->rows(
 			schema: 'session',
@@ -136,7 +138,7 @@ class RollCallReader {
 		$sessions = array_filter(
 			$rows,
 			fn (array $row): bool => ($row['cohortId'] ?? null) === $cohortId
-				&& ($row['lifecycle'] ?? null) !== 'cancelled'
+				&& ($withCancelled === true || ($row['lifecycle'] ?? null) !== 'cancelled')
 				&& $this->localDate(value: ($row['startsAt'] ?? null), zone: $zone) === $date
 		);
 		usort($sessions, fn (array $left, array $right): int => ($this->timestampOf(row: $left) <=> $this->timestampOf(row: $right)));
@@ -151,7 +153,7 @@ class RollCallReader {
 	 *
 	 * @return array<string, array<string, mixed>>
 	 *
-	 * @spec openspec/changes/attendance-roll-call/specs/attendance/spec.md#requirement-a-group-teacher-takes-the-days-register-of-their-group-in-one-screen
+	 * @spec openspec/specs/attendance/spec.md#requirement-a-group-teacher-takes-the-days-register-of-their-group-in-one-screen
 	 */
 	public function recordsOf(?string $sessionId): array {
 		if ($sessionId === null) {
@@ -189,7 +191,7 @@ class RollCallReader {
 	 *
 	 * @return array<string, array<string, mixed>>
 	 *
-	 * @spec openspec/changes/attendance-roll-call/specs/attendance/spec.md#requirement-a-group-teacher-takes-the-days-register-of-their-group-in-one-screen
+	 * @spec openspec/specs/attendance/spec.md#requirement-a-group-teacher-takes-the-days-register-of-their-group-in-one-screen
 	 */
 	public function profilesOf(array $learnerIds): array {
 		if ($learnerIds === []) {
@@ -216,7 +218,7 @@ class RollCallReader {
 	 *
 	 * @return array<string, array<string, mixed>>
 	 *
-	 * @spec openspec/changes/attendance-roll-call/specs/attendance/spec.md#requirement-an-approved-absence-report-fills-in-the-register
+	 * @spec openspec/specs/attendance/spec.md#requirement-an-approved-absence-report-fills-in-the-register
 	 */
 	public function reportsOn(array $learnerIds, string $date): array {
 		if ($learnerIds === []) {
@@ -246,7 +248,7 @@ class RollCallReader {
 	 *
 	 * @return array<string, array<string, mixed>>
 	 *
-	 * @spec openspec/changes/leave-requests-decided-by-the-school/tasks.md
+	 * @spec openspec/changes/archive/2026-11-24-leave-requests-decided-by-the-school/tasks.md
 	 */
 	public function allowedLeaveOn(array $learnerIds, string $date): array {
 		if ($learnerIds === []) {
@@ -287,7 +289,7 @@ class RollCallReader {
 	 *
 	 * @return array<string, array<string, mixed>>
 	 *
-	 * @spec openspec/changes/leave-requests-decided-by-the-school/tasks.md
+	 * @spec openspec/changes/archive/2026-11-24-leave-requests-decided-by-the-school/tasks.md
 	 */
 	public static function withLeave(array $reports, array $leave): array {
 		foreach ($leave as $learnerId => $report) {
@@ -382,7 +384,7 @@ class RollCallReader {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/absence-reports-seen-and-ended/specs/attendance/spec.md#requirement-a-report-may-cover-lesson-hours-and-an-illness-may-stay-open-until-the-pupil-is-better
+	 * @spec openspec/specs/attendance/spec.md#requirement-a-report-may-cover-lesson-hours-and-an-illness-may-stay-open-until-the-pupil-is-better
 	 */
 	private function covers(array $report, string $date): bool {
 		$from = substr((string)($report['dateFrom'] ?? ''), 0, 10);

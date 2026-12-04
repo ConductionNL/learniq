@@ -1335,6 +1335,56 @@ A `Course` MUST be able to carry `name_nl` next to `name`, and a `language`. The
 - **WHEN** the teacher enters "Werken op hoogte" as the Dutch name and saves
 - **THEN** the course stores `name` "Working at height" and `name_nl` "Werken op hoogte"
 
+### Requirement: Material carries source, attribution and access rights
+
+`Material` MUST carry `source` (`own`, `edurep`, `edusources`), `sourceId`, `sourceUrl`, `authors`,
+`accessRights` and `nonCommercial` next to the existing `license`, and `fileRef` MUST be optional so a
+linked material has no file. The register `info.version` MUST be bumped (0.21.0 to 0.22.0) with the Material
+schema at 0.2.0. A media block MUST be able to reference a linked Material the same way it references a
+file-backed one: by UUID only. The media block in the lesson editor MUST offer Zoek open lesmateriaal next
+to Nieuw bestand uploaden, opening the search panel of `open-learning-material`.
+
+#### Scenario: A media block references a linked open material
+- **GIVEN** a `Material` with `kind: link`, `source: edurep` and no `fileRef`
+- **WHEN** the instructional designer picks it in a media block
+- **THEN** the block persists only the Material's UUID
+- **AND** the learner view renders the link with the attribution sentence and opens the source
+
+#### Scenario: The media block opens the search panel
+- **GIVEN** a teacher editing a lesson with a media block
+- **WHEN** she clicks Zoek open lesmateriaal
+- **THEN** the search panel opens with the lesson preselected as the target
+- **AND** adding a result selects the new Material in the block without leaving the editor
+
+### Requirement: A designer attaches a new file to a lesson as a Material
+
+In a media block of the lesson composer, an instructional designer MUST be able to pick a file from their Nextcloud files. The system MUST then create a `Material` linked to the lesson, with the file's name as title, a kind that fits the file type and the file path as `fileRef`, and MUST select that Material in the block.
+
+#### Scenario: A designer adds a video to a lesson
+
+- **GIVEN** an instructional designer editing a lesson with a media block
+- **WHEN** they choose "Upload a new file…" and pick `intro.mp4` from their files
+- **THEN** a `Material` with title `intro.mp4`, kind `video` and that `fileRef` exists for the lesson
+- **AND** the media block now points at that Material
+
+#### Scenario: The designer closes the picker
+
+- **GIVEN** the file picker is open from a media block
+- **WHEN** the designer closes it without choosing a file
+- **THEN** no Material is created and no error is shown
+
+### Requirement: An import report marks a reduced resource as degraded with its reason
+
+When the importer keeps a resource only in reduced form, the report entry for it MUST have outcome `degraded`, name the object it became and give a reason that says what is missing. The report MUST count it in `resourcesDegraded` and MUST resolve to `partial`.
+
+#### Scenario: An LTI link arrives without a deployment
+
+- **GIVEN** a Common Cartridge package with a `basiclti` resource
+- **WHEN** the package is imported
+- **THEN** the report entry for that resource has outcome `degraded` and target type `lti-tool-placement`
+- **AND** its reason says an admin must bind a deployment before the tool can be launched
+- **AND** the report counts one degraded resource and resolves to `partial`
+
 ## Standards
 SCORM, xAPI, cmi5, LTI 1.3, Common Cartridge, NL LOM, VDEX, OAI-PMH, OOAPI 5.0, Schema.org `Course` / `CourseInstance`, ECTS, Bologna. LTI 1.3 / LTI Advantage (Assignment & Grade Services, Deep Linking 2.0) protocol implementation lives entirely in openconnector's `lti-13-platform` adapter; Scholiq covers only the consuming-app placement and launch-delegation contract. WCAG 2.1 AA (reorder keyboard-operability, course-authoring-ux).
 
@@ -1345,3 +1395,54 @@ See `docs/ARCHITECTURE.md`. Uses entities: `Course`, `Module`, `Lesson`, `Learni
 - Authoring tool for SCORM packages themselves (use external authoring; we run, not author).
 - Real-time collaborative lesson editing (V2).
 - Marketplace / paid course storefront (separate spec if pursued).
+
+### Requirement: The package import accepts a SCORM zip
+
+The course package import MUST accept a zip whose root holds an `imsmanifest.xml` declaring SCORM 1.2 or SCORM 2004. It MUST read the manifest's organizations and resources, create one lesson per SCO in manifest order, and unpack the package into the course's folder in Nextcloud Files. Each lesson MUST get `contentType` `scorm12` or `scorm2004` by the manifest's schema version and `contentRef` set to the SCO's launch file.
+
+#### Scenario: A single-SCO SCORM 1.2 package
+
+- **GIVEN** a course and a SCORM 1.2 zip with one SCO whose launch file is `index.html`
+- **WHEN** a teacher uploads it on the import screen and chooses "Pakket importeren"
+- **THEN** the course has one new lesson with `contentType: scorm12` and a `contentRef` that points at the unpacked `index.html`
+- **AND** the import report lists the SCO as imported
+
+#### Scenario: A package with three SCOs
+
+- **GIVEN** a SCORM 1.2 zip whose manifest lists three SCOs
+- **WHEN** it is imported
+- **THEN** the course gets three lessons in the manifest's order
+
+#### Scenario: A zip that is not a SCORM package
+
+- **GIVEN** a zip without `imsmanifest.xml` and without a Common Cartridge or Moodle signature
+- **WHEN** it is uploaded
+- **THEN** the import is refused with a message that names the accepted formats
+
+### Requirement: An imported SCORM 1.2 lesson reports its own completion
+
+A lesson imported from a SCORM 1.2 package MUST play through the SCORM 1.2 runtime, and its completion MUST reach the learner's enrolment through the existing statement ingest.
+
+#### Scenario: The learner finishes the SCO
+
+- **GIVEN** a learner enrolled in a course with an imported SCORM 1.2 lesson
+- **WHEN** the package sets `cmi.core.lesson_status` to `completed`
+- **THEN** the lesson counts as completed for that enrolment
+
+### Requirement: The import report is honest about what does not play
+
+The import report MUST list a SCORM 2004 SCO as reduced with the reason "SCORM 2004 is not played yet", and MUST list a zip entry outside the package root, with `..` or an absolute path, as dropped. Such an entry MUST NOT be written.
+
+#### Scenario: A SCORM 2004 package
+
+- **GIVEN** a SCORM 2004 zip with one SCO
+- **WHEN** it is imported
+- **THEN** the lesson exists with `contentType: scorm2004`
+- **AND** the report lists it as reduced with the reason
+
+#### Scenario: A zip entry tries to escape the folder
+
+- **GIVEN** a SCORM zip with an entry `../../config.php`
+- **WHEN** it is imported
+- **THEN** that entry is not written anywhere
+- **AND** the report lists it as dropped

@@ -22,7 +22,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/portal-public-index/specs/portal-contribution/spec.md#requirement-a-school-offers-its-portal-an-index-of-its-public-courses-programmes-and-school-days
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-a-school-offers-its-portal-an-index-of-its-public-courses-programmes-and-school-days
  */
 
 declare(strict_types=1);
@@ -32,7 +32,7 @@ namespace OCA\Learniq\Portal;
 /**
  * Builds the programme items of the public index.
  *
- * @spec openspec/changes/portal-public-index/specs/portal-contribution/spec.md#requirement-a-school-offers-its-portal-an-index-of-its-public-courses-programmes-and-school-days
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-a-school-offers-its-portal-an-index-of-its-public-courses-programmes-and-school-days
  */
 class PublicProgrammeIndex {
 
@@ -58,7 +58,7 @@ class PublicProgrammeIndex {
 	 *
 	 * @return array<int, array<string, mixed>>
 	 *
-	 * @spec openspec/changes/portal-public-index/specs/portal-contribution/spec.md#requirement-a-school-offers-its-portal-an-index-of-its-public-courses-programmes-and-school-days
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-school-offers-its-portal-an-index-of-its-public-courses-programmes-and-school-days
 	 */
 	public function items(string $namespace): array {
 		$out = [];
@@ -89,6 +89,9 @@ class PublicProgrammeIndex {
 			'title'   => $name,
 			'summary' => $description,
 		];
+		// The address of the item's own page on the portal (portaliq public-detail-page-for-a-provider-item).
+		$item = $this->reads->withSlug(item: $item);
+
 
 		$facets = [];
 		$meta   = [];

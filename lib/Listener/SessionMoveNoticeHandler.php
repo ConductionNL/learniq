@@ -34,7 +34,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/capability-rows-say-what-they-do/specs/timetabling/spec.md#requirement-a-lesson-moved-to-another-room-or-time-notifies-the-affected-learners-and-parents
+ * @spec openspec/specs/timetabling/spec.md#requirement-a-lesson-moved-to-another-room-or-time-notifies-the-affected-learners-and-parents
  */
 
 declare(strict_types=1);
@@ -60,7 +60,7 @@ use Throwable;
  *
  * @implements IEventListener<Event>
  *
- * @spec openspec/changes/capability-rows-say-what-they-do/specs/timetabling/spec.md#requirement-a-lesson-moved-to-another-room-or-time-notifies-the-affected-learners-and-parents
+ * @spec openspec/specs/timetabling/spec.md#requirement-a-lesson-moved-to-another-room-or-time-notifies-the-affected-learners-and-parents
  */
 class SessionMoveNoticeHandler implements IEventListener {
 
@@ -93,8 +93,8 @@ class SessionMoveNoticeHandler implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/capability-rows-say-what-they-do/specs/timetabling/spec.md#scenario-a-single-lesson-moves-to-another-room
-	 * @spec openspec/changes/capability-rows-say-what-they-do/specs/timetabling/spec.md#scenario-a-lesson-moves-to-another-time
+	 * @spec openspec/specs/timetabling/spec.md#scenario-a-single-lesson-moves-to-another-room
+	 * @spec openspec/specs/timetabling/spec.md#scenario-a-lesson-moves-to-another-time
 	 */
 	public function handle(Event $event): void {
 		if (($event instanceof ObjectUpdatedEvent) === false || $event->getOldObject() === null) {
@@ -116,7 +116,7 @@ class SessionMoveNoticeHandler implements IEventListener {
 		}
 
 		try {
-			$this->writeNotice(session: $new, move: $move);
+			$this->writeNotice(session: $new, move: $move, old: $old);
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'[SessionMoveNoticeHandler] Could not write the move notice of Session {id}: {msg}',
@@ -134,7 +134,7 @@ class SessionMoveNoticeHandler implements IEventListener {
 	 *
 	 * @return string|null
 	 *
-	 * @spec openspec/changes/capability-rows-say-what-they-do/specs/timetabling/spec.md#requirement-a-lesson-moved-to-another-room-or-time-notifies-the-affected-learners-and-parents
+	 * @spec openspec/specs/timetabling/spec.md#requirement-a-lesson-moved-to-another-room-or-time-notifies-the-affected-learners-and-parents
 	 */
 	public function moveOf(array $old, array $new): ?string {
 		if (($new['changeBatchId'] ?? null) !== ($old['changeBatchId'] ?? null)) {
@@ -172,7 +172,7 @@ class SessionMoveNoticeHandler implements IEventListener {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/capability-rows-say-what-they-do/specs/timetabling/spec.md#scenario-a-single-lesson-moves-to-another-room
+	 * @spec openspec/specs/timetabling/spec.md#scenario-a-single-lesson-moves-to-another-room
 	 */
 	public function noticeText(array $session, string $move): string {
 		$parts = [];
@@ -195,16 +195,26 @@ class SessionMoveNoticeHandler implements IEventListener {
 	}//end noticeText()
 
 	/**
-	 * Write the affected people, the notice and movedAt onto the lesson.
+	 * Write the affected people, the notice, movedAt and the room it left onto the lesson.
 	 *
 	 * @param array<string,mixed> $session The Session after the update.
 	 * @param string              $move    What moved.
+	 * @param array<string,mixed> $old     The Session before the update.
 	 *
 	 * @return void
-	 * @spec openspec/changes/capability-rows-say-what-they-do/specs/timetabling/spec.md#requirement-a-lesson-moved-to-another-room-or-time-notifies-the-affected-learners-and-parents
+	 * @spec openspec/specs/timetabling/spec.md#requirement-a-lesson-moved-to-another-room-or-time-notifies-the-affected-learners-and-parents
+	 * @spec openspec/specs/personal-timetable/spec.md#requirement-a-teacher-reads-her-week-as-day-columns-and-lesson-hours
 	 */
-	private function writeNotice(array $session, string $move): void {
+	private function writeNotice(array $session, string $move, array $old=[]): void {
 		$people = $this->notices->affectedPeople(session: $session);
+		$movedFrom = '';
+		if ($move !== 'time') {
+			// The room the lesson left, so the week grid can say "not in 1.12"
+			// beside the pill with its new room (week-timetable-grid T2).
+			$movedFrom = $this->roomName(session: $old);
+		}
+
+		$session['movedFromRoom'] = $movedFrom;
 
 		$session['affectedLearnerIds'] = $people['learnerIds'];
 		$session['affectedParentIds'] = $people['parentIds'];
@@ -228,7 +238,7 @@ class SessionMoveNoticeHandler implements IEventListener {
 	 * @param array<string,mixed> $session The Session.
 	 *
 	 * @return string
-	 * @spec openspec/changes/capability-rows-say-what-they-do/specs/timetabling/spec.md#requirement-a-lesson-moved-to-another-room-or-time-notifies-the-affected-learners-and-parents
+	 * @spec openspec/specs/timetabling/spec.md#requirement-a-lesson-moved-to-another-room-or-time-notifies-the-affected-learners-and-parents
 	 */
 	private function roomName(array $session): string {
 		$roomId = $session['roomId'] ?? null;
@@ -261,7 +271,7 @@ class SessionMoveNoticeHandler implements IEventListener {
 	 * @param mixed $value The ISO 8601 time.
 	 *
 	 * @return string
-	 * @spec openspec/changes/capability-rows-say-what-they-do/specs/timetabling/spec.md#requirement-a-lesson-moved-to-another-room-or-time-notifies-the-affected-learners-and-parents
+	 * @spec openspec/specs/timetabling/spec.md#requirement-a-lesson-moved-to-another-room-or-time-notifies-the-affected-learners-and-parents
 	 */
 	private function displayTime($value): string {
 		$time = $this->instant(value: $value);
@@ -279,7 +289,7 @@ class SessionMoveNoticeHandler implements IEventListener {
 	 * @param mixed $right The other.
 	 *
 	 * @return bool
-	 * @spec openspec/changes/capability-rows-say-what-they-do/specs/timetabling/spec.md#requirement-a-lesson-moved-to-another-room-or-time-notifies-the-affected-learners-and-parents
+	 * @spec openspec/specs/timetabling/spec.md#requirement-a-lesson-moved-to-another-room-or-time-notifies-the-affected-learners-and-parents
 	 */
 	private function sameInstant($left, $right): bool {
 		$a = $this->instant(value: $left);
@@ -297,7 +307,7 @@ class SessionMoveNoticeHandler implements IEventListener {
 	 * @param mixed $value The time.
 	 *
 	 * @return DateTimeImmutable|null
-	 * @spec openspec/changes/capability-rows-say-what-they-do/specs/timetabling/spec.md#requirement-a-lesson-moved-to-another-room-or-time-notifies-the-affected-learners-and-parents
+	 * @spec openspec/specs/timetabling/spec.md#requirement-a-lesson-moved-to-another-room-or-time-notifies-the-affected-learners-and-parents
 	 */
 	private function instant($value): ?DateTimeImmutable {
 		if (is_string($value) === false || trim($value) === '') {

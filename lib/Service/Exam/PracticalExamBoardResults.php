@@ -25,7 +25,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/practical-exam-assessment/specs/exam-board/spec.md#requirement-a-practical-exam-result-needs-both-assessors
+ * @spec openspec/specs/exam-board/spec.md#requirement-a-practical-exam-result-needs-both-assessors
  */
 
 declare(strict_types=1);
@@ -39,7 +39,7 @@ use OCA\OpenRegister\Service\ObjectService;
 /**
  * Lists the co-signed practical exam results of a sitting.
  *
- * @spec openspec/changes/practical-exam-assessment/specs/exam-board/spec.md#requirement-a-practical-exam-result-needs-both-assessors
+ * @spec openspec/specs/exam-board/spec.md#requirement-a-practical-exam-result-needs-both-assessors
  */
 class PracticalExamBoardResults implements PracticalExamBoardResultsInterface {
 
@@ -81,7 +81,7 @@ class PracticalExamBoardResults implements PracticalExamBoardResultsInterface {
 	 *
 	 * @return array<int, array<string, mixed>> One row per co-signed assessment, with both signatures.
 	 *
-	 * @spec openspec/changes/practical-exam-assessment/specs/exam-board/spec.md#requirement-a-practical-exam-result-needs-both-assessors
+	 * @spec openspec/specs/exam-board/spec.md#requirement-a-practical-exam-result-needs-both-assessors
 	 */
 	public function forSitting(string $sittingId): array {
 		if ($sittingId === '') {

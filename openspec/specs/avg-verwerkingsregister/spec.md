@@ -72,7 +72,7 @@ Scholiq SHALL provide manifest index and detail pages for its verwerkingsregiste
 <!-- @e2e tests/e2e/spec-coverage/avg-verwerkingsregister.spec.ts -->
 
 - **GIVEN** a user holding the privacy-officer delegation in OpenRegister
-- **WHEN** they open the section Verwerkingsregister (AVG artikel 30) on App-instellingen (learniq/LqAppInstellingen)
+- **WHEN** they open the section Verwerkingsregister (AVG artikel 30) on App-instellingen (learniq/LqAppSettings)
 - **THEN** the section opens the learniq-slice activities in OpenRegister (index + detail), served over the platform API; the Compliance page carries no card for it
 
 #### Scenario: Non-privileged user cannot edit
@@ -276,3 +276,56 @@ A schema's processing block MUST be able to declare `reviewIntervalMonths` and `
 - **GIVEN** a schema whose processing block declares `reviewIntervalMonths: 12` and a `nextReviewAt`
 - **WHEN** learniq registers that processing purpose
 - **THEN** the registered purpose carries the review interval and the next review date
+
+### Requirement: Every schema that holds personal data declares its processing
+
+Every schema in learniq's register that has a field naming or pointing at a person MUST carry an `x-openregister-processing` block with `code`, `naam`, `doelbinding`, `rechtsgrond`, `dataCategories` and `retentionReference`. The `code` MUST name a processing activity in learniq's processing catalogue.
+
+#### Scenario: Grades appear in the record
+
+- **GIVEN** the register is imported on an instance with OpenRegister's processing register
+- **WHEN** the privacy officer exports the record of processing
+- **THEN** the export has an activity for assessment and results that lists `GradeEntry`, `FinalGrade` and `ReportCard`
+
+#### Scenario: An audit entry carries its purpose
+
+- **GIVEN** a teacher publishes a grade entry
+- **WHEN** the audit trail records the change
+- **THEN** the entry carries the processing activity of `GradeEntry`
+
+### Requirement: The new processing activities ship as drafts
+
+The processing catalogue seed MUST contain each activity the register refers to, in state draft, so the privacy officer reviews and adopts it before it counts as the school's own.
+
+#### Scenario: The privacy officer reviews a new activity
+
+- **GIVEN** learniq has registered its ten processing activities
+- **WHEN** the privacy officer opens "Verwerkingen van learniq" in the app settings
+- **THEN** "Toetsing en beoordeling" is there with the status "Concept" and "aangemeld door learniq, nog te beoordelen", with its purpose, its legal basis "Publieke taak" and its schemas filled in
+
+### Requirement: The build fails on a personal-data schema without a processing block
+
+The register check MUST fail when a schema has a property whose name is in the personal-data field list and no `x-openregister-processing` block, and MUST name the schema.
+
+#### Scenario: A new schema without a block
+
+- **GIVEN** a developer adds a schema `MentorMeeting` with a `learnerId` property and no processing block
+- **WHEN** `npm run check:register` runs
+- **THEN** it fails with "MentorMeeting holds personal data and declares no x-openregister-processing"
+
+### Requirement: A schema that is added or changed reaches the record of processing without anyone editing the record
+
+The record of processing MUST be built from the `x-openregister-processing` blocks of learniq's schemas when the register is imported. A schema that is added or whose processing block changes MUST appear, or change, in the record on the next import. Nobody MUST have to edit the record by hand for it.
+
+#### Scenario: A new schema shows up in the record
+
+- **GIVEN** a release adds a schema `MentorMeeting` with a processing block naming the activity "Leerlingbegeleiding"
+- **WHEN** the register is imported on an instance with OpenRegister's processing register
+- **THEN** the exported record of processing lists `MentorMeeting` under "Leerlingbegeleiding"
+- **AND** no person edited the record
+
+#### Scenario: A changed data category shows up in the record
+
+- **GIVEN** a release adds a health data category to the processing block of `SupportRequest`
+- **WHEN** the register is imported again
+- **THEN** the record's activity for `SupportRequest` lists the health data category

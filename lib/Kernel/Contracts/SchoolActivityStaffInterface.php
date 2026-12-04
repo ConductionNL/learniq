@@ -51,6 +51,11 @@ interface SchoolActivityStaffInterface {
 	public const REASON_NO_PLACES = 'no_places';
 
 	/**
+	 * The activity needs a guardian's consent but has no consent text, so it does not open.
+	 */
+	public const REASON_NO_CONSENT_STATEMENT = 'no_consent_statement';
+
+	/**
 	 * The session is not one of the activity's sessions.
 	 */
 	public const REASON_UNKNOWN_SESSION = 'unknown_session';
@@ -75,7 +80,7 @@ interface SchoolActivityStaffInterface {
 	 *
 	 * @return array<int, array<string, mixed>>|null The activities, or null when the records cannot be read.
 	 *
-	 * @spec openspec/changes/school-activities-staff-side/specs/school-activities/spec.md#requirement-staff-must-set-an-activitys-places-by-capacity-and-supervision
+	 * @spec openspec/specs/school-activities/spec.md#requirement-staff-must-set-an-activitys-places-by-capacity-and-supervision
 	 */
 	public function board(): ?array;
 
@@ -86,7 +91,7 @@ interface SchoolActivityStaffInterface {
 	 *
 	 * @return array<string, mixed> The opened activity, or `['error' => reason]`.
 	 *
-	 * @spec openspec/changes/school-activities-staff-side/specs/school-activities/spec.md#requirement-staff-must-set-an-activitys-places-by-capacity-and-supervision
+	 * @spec openspec/specs/school-activities/spec.md#requirement-staff-must-set-an-activitys-places-by-capacity-and-supervision
 	 */
 	public function open(string $activityId): array;
 
@@ -97,7 +102,7 @@ interface SchoolActivityStaffInterface {
 	 *
 	 * @return array<string, mixed> The roster, or `['error' => reason]`.
 	 *
-	 * @spec openspec/changes/school-activities-staff-side/specs/school-activities/spec.md#requirement-where-photos-are-taken-the-staff-roster-must-show-each-childs-photo-consent
+	 * @spec openspec/specs/school-activities/spec.md#requirement-where-photos-are-taken-the-staff-roster-must-show-each-childs-photo-consent
 	 */
 	public function roster(string $activityId): array;
 
@@ -112,7 +117,7 @@ interface SchoolActivityStaffInterface {
 	 *
 	 * @return array<string, mixed> The attendance row, or `['error' => reason]`.
 	 *
-	 * @spec openspec/changes/school-activities-staff-side/specs/school-activities/spec.md#requirement-staff-must-be-able-to-mark-attendance-per-session
+	 * @spec openspec/specs/school-activities/spec.md#requirement-staff-must-be-able-to-mark-attendance-per-session
 	 */
 	public function mark(string $activityId, string $sessionId, string $childRef, string $status, string $markedByRef): array;
 }//end interface

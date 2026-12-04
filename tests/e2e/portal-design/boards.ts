@@ -10,7 +10,7 @@
  * (reported, not failing) when the portal runs on the fallback theme: the
  * designed token sets ship in a thematiq release the instance may not have.
  *
- * @spec openspec/changes/example-portal-declares-its-site/specs/example-sets/spec.md
+ * @spec openspec/changes/archive/2026-11-28-example-portal-declares-its-site/specs/example-sets/spec.md
  * @spec openspec/changes/portal-board-checks-run-on-a-real-instance/specs/example-sets/spec.md#requirement-the-board-checks-run-against-any-instance-that-loaded-the-sets
  */
 
@@ -369,8 +369,15 @@ export async function signInAs(
 		pass === '',
 		'PORTAL_DESIGN_PASSWORD is not set: the story accounts have random passwords until the spin-up sets one',
 	)
+	// An empty storage state: Playwright Test hands the project's `use`
+	// options, the admin's saved session included, to a context made here,
+	// and the admin has no portal account (no_portal_account).
 	const page = await (
-		await browser.newContext({ locale: 'nl-NL', viewport })
+		await browser.newContext({
+			locale: 'nl-NL',
+			viewport,
+			storageState: { cookies: [], origins: [] },
+		})
 	).newPage()
 	await page.goto(`${siteUrl(portal)}&route=${encodeURIComponent('/mijn')}`)
 	await page.getByTestId('site-account-signin').waitFor({ timeout: 20_000 })

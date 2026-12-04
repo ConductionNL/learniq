@@ -19,7 +19,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/portal-message-contacts/specs/portal-contribution/spec.md#requirement-a-guardian-and-a-pupil-may-write-to-the-teachers-of-the-pupils-current-groups
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-a-guardian-and-a-pupil-may-write-to-the-teachers-of-the-pupils-current-groups
  */
 
 declare(strict_types=1);
@@ -227,8 +227,9 @@ class PortalMessageContactsTest extends TestCase {
 
 	/**
 	 * The manifests declare the two providers on the collections portaliq
-	 * reads the records from, and the provider answers through them; without
-	 * the service it answers nobody.
+	 * reads the records from, with the page where a teacher opens each record,
+	 * and the provider answers through them; without the service it answers
+	 * nobody.
 	 *
 	 * @return void
 	 */
@@ -243,6 +244,8 @@ class PortalMessageContactsTest extends TestCase {
 		self::assertSame('ownMessageContacts', $student['studentEnrolments']['contacts']['provider']);
 		self::assertTrue(method_exists($provider, 'childMessageContacts'));
 		self::assertSame([], $provider->ownMessageContacts('x'));
+		self::assertSame('/apps/learniq/learner-profiles/{id}', $parent['parentChildren']['contacts']['recordLink'], 'the teacher opens the child from portaliq');
+		self::assertSame('/apps/learniq/enrolments/{id}', $student['studentEnrolments']['contacts']['recordLink'], 'the teacher opens the enrolment from portaliq');
 
 		$vera = self::row(set: 'po', schema: 'learner-profile', match: ['ncUserId' => 'po-leerling-147']);
 		$with = new PortalContributionProvider(records: new PortalRecordProviders(contacts: $this->over(set: 'po')));

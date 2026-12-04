@@ -701,7 +701,7 @@ export default {
 		 * @param {string} schema The schema slug.
 		 * @param {string} objectId The object UUID.
 		 * @return {Promise<object|null>} The object, or null when absent or not readable.
-		 * @spec openspec/changes/hermiq-ai-tooling/specs/mcp-tool-surface/spec.md#requirement-an-agent-grade-is-a-concept-a-teacher-publishes-req-009
+		 * @spec openspec/specs/mcp-tool-surface/spec.md#requirement-an-agent-grade-is-a-concept-a-teacher-publishes-req-009
 		 */
 		async fetchLearniqObject(schema, objectId) {
 			const read = await readObject(
@@ -1102,7 +1102,7 @@ export default {
 	margin-left: var(--default-grid-baseline, 8px);
 	padding: 2px 6px;
 	background-color: var(--color-warning);
-	color: var(--color-main-background);
+	color: var(--color-warning-text);
 	border-radius: 3px;
 	font-size: 0.85em;
 }
@@ -1134,7 +1134,7 @@ export default {
 
 
 .mark-submission-view__effective-grade {
-	color: var(--color-warning);
+	color: var(--color-warning-text);
 	font-size: 0.9em;
 }
 
@@ -1195,7 +1195,7 @@ export default {
 }
 
 .mark-submission-view__save-error {
-	color: var(--color-error);
+	color: var(--color-error-text);
 	font-size: 0.9em;
 	margin-top: var(--default-grid-baseline, 8px);
 	text-align: right;

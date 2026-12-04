@@ -20,7 +20,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/practical-exam-assessment/specs/exam-board/spec.md#requirement-a-practical-exam-assessment-records-who-assessed-and-how-sure-the-school-is
+ * @spec openspec/specs/exam-board/spec.md#requirement-a-practical-exam-assessment-records-who-assessed-and-how-sure-the-school-is
  */
 
 declare(strict_types=1);
@@ -45,7 +45,7 @@ use OCP\IRequest;
 /**
  * Receives the assessor's practical exam form from portaliq.
  *
- * @spec openspec/changes/practical-exam-assessment/specs/exam-board/spec.md#requirement-a-practical-exam-assessment-records-who-assessed-and-how-sure-the-school-is
+ * @spec openspec/specs/exam-board/spec.md#requirement-a-practical-exam-assessment-records-who-assessed-and-how-sure-the-school-is
  */
 class PortalPracticalExamController extends Controller {
 
@@ -94,7 +94,7 @@ class PortalPracticalExamController extends Controller {
 	 *
 	 * @return JSONResponse 201 / 200 `{assessmentId, assuranceLevel, lifecycle}`, or 401 / 403 / 409 / 422 / 502.
 	 *
-	 * @spec openspec/changes/practical-exam-assessment/specs/exam-board/spec.md#requirement-a-practical-exam-assessment-records-who-assessed-and-how-sure-the-school-is
+	 * @spec openspec/specs/exam-board/spec.md#requirement-a-practical-exam-assessment-records-who-assessed-and-how-sure-the-school-is
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]
@@ -115,7 +115,7 @@ class PortalPracticalExamController extends Controller {
 	 *
 	 * @return JSONResponse 200 `{draft}`, or 401 / 403 / 422 / 502.
 	 *
-	 * @spec openspec/changes/practical-exam-assessment/specs/exam-board/spec.md#requirement-a-practical-exam-assessment-records-who-assessed-and-how-sure-the-school-is
+	 * @spec openspec/specs/exam-board/spec.md#requirement-a-practical-exam-assessment-records-who-assessed-and-how-sure-the-school-is
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]
@@ -138,7 +138,7 @@ class PortalPracticalExamController extends Controller {
 	 *
 	 * @return JSONResponse 201 `{signatureId, role, assuranceLevel, signedAt}`, or 401 / 403 / 409 / 422 / 502.
 	 *
-	 * @spec openspec/changes/practical-exam-assessment/specs/exam-board/spec.md#requirement-a-practical-exam-result-needs-both-assessors
+	 * @spec openspec/specs/exam-board/spec.md#requirement-a-practical-exam-result-needs-both-assessors
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]
@@ -155,13 +155,40 @@ class PortalPracticalExamController extends Controller {
 	}//end sign()
 
 	/**
+	 * Sign the submitted assessment of a candidate at a sitting: the portal's signing action.
+	 *
+	 * The assessor picks the exam and the candidate from his own assignments,
+	 * so the form sends `examSittingId` and `learnerRef`, never an assessment
+	 * id he could not read.
+	 *
+	 * @return JSONResponse 201 `{signatureId, role, assuranceLevel, signedAt}`, or 401 / 403 / 409 / 422 / 502.
+	 *
+	 * @spec openspec/changes/archive/2026-11-28-practical-exam-assessment/tasks.md#t9
+	 * @spec openspec/specs/exam-board/spec.md#requirement-a-practical-exam-result-needs-both-assessors
+	 */
+	#[PublicPage]
+	#[NoCSRFRequired]
+	#[AnonRateLimit(limit: 600, period: 60)]
+	#[BruteForceProtection(action: self::THROTTLE_ACTION)]
+	public function signCandidate(): JSONResponse {
+		return $this->forAssessor(
+			call: fn (string $assessorRef, array $claims): PortalOutcome => $this->signing->signForCandidate(
+				assessorRef: $assessorRef,
+				trust: (string)($claims['trust'] ?? ''),
+				sittingId: $this->stringParam(name: 'examSittingId'),
+				learnerRef: $this->stringParam(name: 'learnerRef')
+			)
+		);
+	}//end signCandidate()
+
+	/**
 	 * One exam sitting and its documents, for an assessor assigned to it.
 	 *
 	 * @param string $id The sitting.
 	 *
 	 * @return JSONResponse 200 `{id, startsAt, endsAt, roomIds, lifecycle, documents}`, or 401 / 403 / 422 / 502.
 	 *
-	 * @spec openspec/changes/practical-exam-assessment/specs/exam-board/spec.md#requirement-an-assessor-is-linked-to-an-exam-sitting-by-a-record
+	 * @spec openspec/specs/exam-board/spec.md#requirement-an-assessor-is-linked-to-an-exam-sitting-by-a-record
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]

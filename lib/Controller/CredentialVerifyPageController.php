@@ -4,7 +4,7 @@
  * Learniq Credential Verify Page Controller
  *
  * The public page a person sees when they open a certificate's verification
- * link in a browser (board LqVerifieren). The page itself reads nothing: its
+ * link in a browser (board LqVerify). The page itself reads nothing: its
  * script asks GET /api/credentials/{id}/verify for the answer, so the lookup,
  * the rate limit and the guess throttle stay in one place, and the page can
  * never show more than the route answers.
@@ -80,7 +80,7 @@ class CredentialVerifyPageController extends Controller {
 	 *
 	 * @return TemplateResponse The app's template in Nextcloud's public layout.
 	 *
-	 * @spec openspec/changes/certificate-verification-and-key-rotation/specs/certification/spec.md#requirement-the-verification-link-opens-a-page-that-says-in-words-what-was-checked
+	 * @spec openspec/specs/certification/spec.md#requirement-the-verification-link-opens-a-page-that-says-in-words-what-was-checked
 	 */
 	#[NoCSRFRequired]
 	#[PublicPage]
@@ -102,7 +102,7 @@ class CredentialVerifyPageController extends Controller {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/certificate-verification-and-key-rotation/specs/certification/spec.md#requirement-the-verification-link-opens-a-page-that-says-in-words-what-was-checked
+	 * @spec openspec/specs/certification/spec.md#requirement-the-verification-link-opens-a-page-that-says-in-words-what-was-checked
 	 */
 	public static function wantsPage(IRequest $request): bool {
 		$accept = strtolower($request->getHeader('Accept'));

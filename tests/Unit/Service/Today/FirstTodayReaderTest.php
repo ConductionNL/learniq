@@ -6,7 +6,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/today-first-per-school-role/specs/dashboard/spec.md#requirement-each-role-tile-counts-what-that-role-acts-on-and-opens-the-list-it-counts
+ * @spec openspec/changes/archive/2026-11-25-today-first-per-school-role/specs/dashboard/spec.md#requirement-each-role-tile-counts-what-that-role-acts-on-and-opens-the-list-it-counts
  */
 
 declare(strict_types=1);
@@ -22,6 +22,7 @@ use OCA\Learniq\Service\Today\FirstTodayReader;
 use OCA\Learniq\Service\Today\TodayContext;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\AppFramework\Utility\ITimeFactory;
+use OCP\IUserManager;
 use OCP\IUser;
 use PHPUnit\Framework\TestCase;
 
@@ -162,4 +163,34 @@ class FirstTodayReaderTest extends TestCase {
 			actual: $reader->rows(schema: 'leave-request', filters: ['lifecycle' => 'submitted'])
 		);
 	}//end testRowsAreReadWithTheCallersRights()
+	/**
+	 * A staff row without a name (the staff schema declares none) is named by the account's display name.
+	 *
+	 * @return void
+	 */
+	public function testAStaffRowWithoutANameTakesTheDisplayName(): void {
+		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$objects->method('findAll')->willReturn(
+			[
+				['ncUserId' => 'vo-docent-07', 'qualifications' => []],
+				['ncUserId' => 'zorg', 'name' => 'Anouk Visser'],
+				['name' => 'no account'],
+			]
+		);
+		$users = $this->createMock(originalClassName: IUserManager::class);
+		$users->method('getDisplayName')->willReturnMap([['vo-docent-07', 'Sander Bos']]);
+
+		$reader = new FirstTodayReader(
+			objectService: $objects,
+			access: $this->createMock(originalClassName: RollCallAccess::class),
+			reader: $this->createMock(originalClassName: RollCallReader::class),
+			time: $this->createMock(originalClassName: ITimeFactory::class),
+			users: $users
+		);
+
+		$staff = $reader->staffByUser();
+		self::assertSame(expected: ['vo-docent-07', 'zorg'], actual: array_keys($staff));
+		self::assertSame(expected: 'Sander Bos', actual: $staff['vo-docent-07']['name']);
+		self::assertSame(expected: 'Anouk Visser', actual: $staff['zorg']['name']);
+	}//end testAStaffRowWithoutANameTakesTheDisplayName()
 }//end class

@@ -2,7 +2,7 @@
   "openapi": "3.0.0",
   "info": {
     "title": "learniq demo data",
-    "version": "1.1.53",
+    "version": "1.1.54",
     "description": "Demo data covering every schema this app supplies, offered as the first step of the app's setup walkthrough. Generated from the schemas themselves, so every object satisfies the schema that will validate it."
   },
   "x-openregister": {
@@ -1409,6 +1409,48 @@
         "studiekeuzeadviesGivenAt": "2026-03-03T09:00:00+00:00",
         "schoolAdviceLevel": "vmbo-kb",
         "progressionTestLevel": "vmbo-kb"
+      },
+      {
+        "@self": {
+          "register": "learniq",
+          "schema": "admission-advice",
+          "slug": "admission-advice-admissionadvice-1-1",
+          "id": "ee00ffb1-0000-4000-8000-000000000001"
+        },
+        "applicationId": "ee000006-0000-4000-8000-000000000001",
+        "advice": "place",
+        "tenant_id": "00000000-0000-4000-8000-000000000000",
+        "note": "Voorbeeld Note 1",
+        "memberId": "Voorbeeld Memberid 1",
+        "memberName": "Voorbeeld Membername 1"
+      },
+      {
+        "@self": {
+          "register": "learniq",
+          "schema": "admission-advice",
+          "slug": "admission-advice-admissionadvice-2-2",
+          "id": "ee00ffb1-0000-4000-8000-000000000002"
+        },
+        "applicationId": "ee000006-0000-4000-8000-000000000002",
+        "advice": "waitlist",
+        "tenant_id": "00000000-0000-4000-8000-000000000001",
+        "note": "Voorbeeld Note 2",
+        "memberId": "Voorbeeld Memberid 2",
+        "memberName": "Voorbeeld Membername 2"
+      },
+      {
+        "@self": {
+          "register": "learniq",
+          "schema": "admission-advice",
+          "slug": "admission-advice-admissionadvice-3-3",
+          "id": "ee00ffb1-0000-4000-8000-000000000003"
+        },
+        "applicationId": "ee000006-0000-4000-8000-000000000003",
+        "advice": "reject",
+        "tenant_id": "00000000-0000-4000-8000-000000000002",
+        "note": "Voorbeeld Note 3",
+        "memberId": "Voorbeeld Memberid 3",
+        "memberName": "Voorbeeld Membername 3"
       },
       {
         "@self": {
@@ -6977,6 +7019,108 @@
         "assessedAt": "2026-03-03",
         "notes": "Voorbeeld Notes 3",
         "lifecycle": "confirmed"
+      },
+      {
+        "@self": {
+          "register": "learniq",
+          "schema": "werkproces-assessment-draft",
+          "slug": "werkprocesassessmentdraft-werkprocesassessmentdraft-1-1",
+          "id": "ee00ffc1-0000-4000-8000-000000000001"
+        },
+        "bpvPlacementId": "ee000011-0000-4000-8000-000000000001",
+        "werkprocesCode": "Voorbeeld Werkprocescode 1",
+        "werkprocesLabel": "Voorbeeld Werkproceslabel 1",
+        "assessment": "competent",
+        "practicalTrainerId": "ee00005b-0000-4000-8000-000000000001"
+      },
+      {
+        "@self": {
+          "register": "learniq",
+          "schema": "werkproces-assessment-draft",
+          "slug": "werkprocesassessmentdraft-werkprocesassessmentdraft-2-2",
+          "id": "ee00ffc1-0000-4000-8000-000000000002"
+        },
+        "bpvPlacementId": "ee000011-0000-4000-8000-000000000002",
+        "werkprocesCode": "Voorbeeld Werkprocescode 2",
+        "werkprocesLabel": "Voorbeeld Werkproceslabel 2",
+        "assessment": "nog-niet-competent",
+        "practicalTrainerId": "ee00005b-0000-4000-8000-000000000002"
+      },
+      {
+        "@self": {
+          "register": "learniq",
+          "schema": "werkproces-assessment-draft",
+          "slug": "werkprocesassessmentdraft-werkprocesassessmentdraft-3-3",
+          "id": "ee00ffc1-0000-4000-8000-000000000003"
+        },
+        "bpvPlacementId": "ee000011-0000-4000-8000-000000000003",
+        "werkprocesCode": "Voorbeeld Werkprocescode 3",
+        "werkprocesLabel": "Voorbeeld Werkproceslabel 3",
+        "assessment": "competent",
+        "practicalTrainerId": "ee00005b-0000-4000-8000-000000000003"
+      },
+      {
+        "@self": {
+          "register": "learniq",
+          "schema": "practical-exam-assessment-draft",
+          "slug": "practicalexamassessmentdraft-practicalexamassessmentdraft-1-1",
+          "id": "ee00ffc2-0000-4000-8000-000000000001"
+        },
+        "examSittingId": "ee000098-0000-4000-8000-000000000001",
+        "learnerRef": "ee000046-0000-4000-8000-000000000001",
+        "assessmentModelId": "ee000065-0000-4000-8000-000000000001",
+        "criteria": [
+          {
+            "criterionId": "Voorbeeld Criterionid 1",
+            "label": "Voorbeeld Label 1",
+            "score": 1.0,
+            "notes": "Voorbeeld Notes 1"
+          }
+        ],
+        "outcome": "pass",
+        "externalAssessorId": "ee000034-0000-4000-8000-000000000001"
+      },
+      {
+        "@self": {
+          "register": "learniq",
+          "schema": "practical-exam-assessment-draft",
+          "slug": "practicalexamassessmentdraft-practicalexamassessmentdraft-2-2",
+          "id": "ee00ffc2-0000-4000-8000-000000000002"
+        },
+        "examSittingId": "ee000098-0000-4000-8000-000000000002",
+        "learnerRef": "ee000046-0000-4000-8000-000000000002",
+        "assessmentModelId": "ee000065-0000-4000-8000-000000000002",
+        "criteria": [
+          {
+            "criterionId": "Voorbeeld Criterionid 2",
+            "label": "Voorbeeld Label 2",
+            "score": 2.0,
+            "notes": "Voorbeeld Notes 2"
+          }
+        ],
+        "outcome": null,
+        "externalAssessorId": "ee000034-0000-4000-8000-000000000002"
+      },
+      {
+        "@self": {
+          "register": "learniq",
+          "schema": "practical-exam-assessment-draft",
+          "slug": "practicalexamassessmentdraft-practicalexamassessmentdraft-3-3",
+          "id": "ee00ffc2-0000-4000-8000-000000000003"
+        },
+        "examSittingId": "ee000098-0000-4000-8000-000000000003",
+        "learnerRef": "ee000046-0000-4000-8000-000000000003",
+        "assessmentModelId": "ee000065-0000-4000-8000-000000000003",
+        "criteria": [
+          {
+            "criterionId": "Voorbeeld Criterionid 3",
+            "label": "Voorbeeld Label 3",
+            "score": 3.0,
+            "notes": "Voorbeeld Notes 3"
+          }
+        ],
+        "outcome": "fail",
+        "externalAssessorId": "ee000034-0000-4000-8000-000000000003"
       },
       {
         "@self": {

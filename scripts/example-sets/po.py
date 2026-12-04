@@ -109,6 +109,10 @@ SCHEMAS = [
     "permission-response",
     # Appended last (leave-requests-decided-by-the-school, after permission-slips): every earlier schema keeps its uuid namespace.
     "leave-request",
+    # Appended last (today-first-per-school-role): every earlier schema keeps its uuid namespace.
+    "learning-plan",
+    # Appended last (guardian-reports-and-documents T6): every earlier schema keeps its uuid namespace.
+    "school-document",
 ]
 
 # School events a parent sees in the portal calendar: (title, start, end, kind, groups or None for the whole
@@ -668,7 +672,7 @@ class SchoolYear:
             "window": {"type": "rolling-weeks", "weeks": 4, "termId": None}, "metric": "unexcused-lesuren", "limit": 16,
             "lessonHourMinutes": 60,
             # attendance-warns-before-the-threshold: the school warns from a quarter of the limit, so the head
-            # of school sees Finn and Ryan (board wilgenboom/LqRolC) long before a report is due.
+            # of school sees Finn and Ryan (board wilgenboom/LqRoleC) long before a report is due.
             "warnAtHours": PO_WARN_AT_HOURS,
             "onCross": {"notify": True, "notifyRoles": ["mentor", "coordinator"], "createFlag": True, "dataExchangeTarget": None},
             "active": True, "lifecycle": "active",
@@ -935,6 +939,8 @@ class SchoolYear:
         add_group7_today(self.b, self.pupils, self.cohorts)
         # leave-requests-decided-by-the-school: added last, so no uuid moves.
         add_leave_requests(self.b, LEAVE_REQUESTS)
+        # today-first-per-school-role: the intern begeleider's plan that ends on Friday, after every other object.
+        add_tess_plan(self.b, self.pupils, self.cohorts)
         stamp_group_labels(self.b)
 
     def assemble(self) -> dict:
@@ -983,6 +989,8 @@ class SchoolYear:
             },
             "paths": {},
             "components": {},
+            # The PDFs the load attaches to these rows (ExampleSetFiles); the import never reads this key.
+            "x-example-files": example_files(objects),
         }
 
 
@@ -1090,6 +1098,67 @@ STORY_HOMEWORK = [
 ]
 
 
+# De Wilgenboom's papers (guardian-reports-and-documents T6): title, audience, lifecycle, published at, and the
+# lines of the PDF a published one carries (None: no file).
+SCHOOL_PAPERS = [
+    ("Schoolgids 2026-2027", "guardians", "published", "2026-08-24T09:00:00+02:00"),
+    ("Jaarkalender 2026-2027", "guardians", "published", "2026-08-24T09:00:00+02:00"),
+    ("Nieuwsbrief oktober (concept)", "staff", "draft", None),
+]
+SCHOOL_PAPER_LINES = {
+    "Schoolgids 2026-2027": [
+        "Basisschool De Wilgenboom, Zuiddrecht",
+        "",
+        "Onze school: groep 1 tot en met 8 op twee locaties, ongeveer 200 leerlingen.",
+        "Schooltijden: maandag tot en met vrijdag van 8.30 tot 14.15 uur. De deur gaat om 8.20 uur open.",
+        "Ziekmelden: in het ouderportaal voor 8.30 uur, onder Ziek of afwezig melden.",
+        "Verlof buiten de vakanties: vraag het aan in het ouderportaal, uiterlijk acht weken van tevoren.",
+        "Oudergesprekken: twee keer per jaar, u kiest zelf een tijd in het portaal.",
+        "Rapporten: in februari en juli, te lezen onder Rapporten en documenten.",
+    ],
+    "Jaarkalender 2026-2027": [
+        "Basisschool De Wilgenboom, Zuiddrecht",
+        "",
+        "Herfstvakantie: 17 tot en met 25 oktober 2026",
+        "Kerstvakantie: 19 december 2026 tot en met 3 januari 2027",
+        "Voorjaarsvakantie: 13 tot en met 21 februari 2027",
+        "Meivakantie: 24 april tot en met 9 mei 2027",
+        "Zomervakantie: 17 juli tot en met 29 augustus 2027",
+        "",
+        "Rapport 1: februari 2027. Rapport 2: juli 2027.",
+        "Oudergesprekken: oktober 2026 en maart 2027.",
+    ],
+}
+DUTCH_MONTHS = ["januari", "februari", "maart", "april", "mei", "juni", "juli", "augustus", "september", "oktober", "november", "december"]
+# The children whose report cards carry their PDF: the Hulstkamp family of the parent portal boards.
+FILED_FAMILY = "Hulstkamp"
+
+
+def example_files(buckets: dict[str, list[dict]]) -> list[dict]:
+    """The files the load attaches (guardian-reports-and-documents T6): a PDF of each published report card
+    of Vera and Sami Hulstkamp, and of each published school paper. Draws no random number."""
+    profiles = {p["uuid"]: p for p in buckets.get("learner-profile", [])}
+    files = []
+    for card in buckets.get("report-card", []):
+        child = profiles.get(card["learnerRef"], {})
+        if child.get("familyName") != FILED_FAMILY or card.get("lifecycle") != "published-to-parents":
+            continue
+        month = DUTCH_MONTHS[int(card["composedAt"][5:7]) - 1]
+        name = f"{card['periodName']}, {month} {card['composedAt'][:4]}"
+        child_name = f"{child['givenName']} {child['familyName']}"
+        files.append({
+            "uuid": card["uuid"], "schema": "report-card", "fileName": name + ".pdf",
+            "title": f"{name}: {child_name}",
+            "lines": ["Basisschool De Wilgenboom", "", *card.get("gradeLines", []), "", card.get("mentorComment") or ""],
+        })
+    for paper in buckets.get("school-document", []):
+        lines = SCHOOL_PAPER_LINES.get(paper["title"])
+        if paper.get("lifecycle") != "published" or lines is None:
+            continue
+        files.append({"uuid": paper["uuid"], "schema": "school-document", "fileName": paper["title"] + ".pdf", "title": paper["title"], "lines": lines})
+    return files
+
+
 def add_story(b: Builder, pupils: list[dict], cohorts: dict, school: dict, subject_courses: dict, names_by_uuid: dict) -> None:
     """The Hulstkamp family's autumn of 2026, as the designed portal shows it.
 
@@ -1128,6 +1197,7 @@ class HulstkampStory:
         self.add_school_calendar()
         self.add_group7_homework()
         self.add_permission_slips()
+        self.add_school_papers()
 
     def update_report_card(self) -> None:
         """Vera's report 2 of June 2026 carries the grades on the board."""
@@ -1306,8 +1376,18 @@ class HulstkampStory:
                 "answeredAt": stamp(dt.date(2026, 9, 14 + index % 4), 19, 10 + index), "assuranceLevel": "substantial",
             })
 
+    def add_school_papers(self) -> None:
+        """De Wilgenboom's two papers for parents (guardian-reports-and-documents T6): the school guide and the
+        year calendar, published for guardians, and a draft newsletter that stays inside the school. Their PDFs
+        are declared in the descriptor's x-example-files (example_files)."""
+        for title, audience, lifecycle, published in SCHOOL_PAPERS:
+            self.b.add("school-document", {
+                "title": title, "schoolId": self.school["uuid"], "audience": audience, "lifecycle": lifecycle,
+                "publishedAt": published,
+            })
 
-# attendance-warns-before-the-threshold (board wilgenboom/LqRolC): the pupils the head of school is warned about.
+
+# attendance-warns-before-the-threshold (board wilgenboom/LqRoleC): the pupils the head of school is warned about.
 PO_LIMIT_HOURS = 16
 PO_WARN_AT_HOURS = 4
 # Per pupil: given name, family name, birth date, guardian's given name (None: an existing pupil) and the story
@@ -1399,7 +1479,7 @@ def nearing_pupil(b: Builder, pupils: list[dict], group: dict, person: tuple) ->
     return nc, profile["uuid"]
 
 
-# learner-list-and-page-follow-the-boards (board wilgenboom/LqLijst): groep 7 on Monday 5 October 2026. Per pupil:
+# learner-list-and-page-follow-the-boards (board wilgenboom/LqList): groep 7 on Monday 5 October 2026. Per pupil:
 # given name, family name, birth date, guardian's given name, the report the guardian made this morning (reason,
 # reasonKind, when) and the teacher's roll-call mark (absenceReasonKind, minutes in class today).
 GROUP7_TODAY = [
@@ -1414,15 +1494,15 @@ GROUP7_UNTIL = {"Lina": "11:30"}
 def add_group7_today(b: Builder, pupils: list[dict], cohorts: dict) -> None:
     """Lina at the dentist until 11.30 and Hamza reported ill, so the list of groep 7 reads two absent today.
 
-    Both are new pupils with a guardian who reported them this morning; Daan approved both reports
-    and marked them at the 08.30 roll call. Each gets the summary of 2026-2027 the attendance
-    recount writes from that mark (an excused absence at roll call counts as a day). Added after every other object and
-    with no random numbers, so no existing uuid or value moves.
+    Both are new pupils with a guardian who reported them this morning; Daan approved both reports.
+    The register itself is still open (today-first-per-school-role: Today's board at 8.30 reads "Het
+    register van vandaag is nog niet ingevuld" with two parent reports), so neither is marked yet.
+    Each gets the summary of 2026-2027 with no absent day, as the recount leaves it before the mark. Added after
+    every other object and with no random numbers, so no existing uuid moves.
     """
     group = cohorts["Groep 7"]
-    lesson = next(s for s in b.buckets["session"] if s["cohortId"] == group["uuid"] and s["startsAt"][:10] == STORY_TODAY.isoformat())
     teacher = TEACHERS["Groep 7"][0][0]
-    for given, family, birth, guardian_name, (reason, kind, at), (mark_kind, minutes) in GROUP7_TODAY:
+    for given, family, birth, guardian_name, (reason, kind, _at), _mark in GROUP7_TODAY:
         nc, ref = nearing_pupil(b, pupils, group, (given, family, birth, guardian_name))
         profile = next(o for o in b.buckets["learner-profile"] if o["uuid"] == ref)
         guardian = next(o for o in b.buckets["learner-profile"] if o["uuid"] == profile["guardianRefs"][0])
@@ -1433,17 +1513,44 @@ def add_group7_today(b: Builder, pupils: list[dict], cohorts: dict) -> None:
             "decisionNote": None, "lifecycle": "approved",
             **({"untilTime": GROUP7_UNTIL[given]} if given in GROUP7_UNTIL else {}),
         })
-        b.add("attendance-record", {
-            "sessionId": lesson["uuid"], "learnerId": nc, "learnerRef": ref, "cohortId": group["uuid"],
-            "status": "absent-excused", "minutesAttended": minutes, "markedBy": teacher, "markedAt": stamp(STORY_TODAY, 8, 30),
-            "reason": "Afgemeld door ouder", "excuseRequestId": report["uuid"], "lateMinutes": None, "absenceReasonKind": mark_kind,
-        })
+        # today-first-per-school-role: the register of groep 7 is still open on Today's board (8.30, before
+        # roll call), so the two reports wait in it unmarked; the list reads their state from the reports alone
+        # (TodayState::of). No mark means the recount writes no absent day yet.
         b.add("attendance-summary", {
             "learnerId": nc, "learnerRef": ref, "schoolYear": STORY_YEAR,
-            "absentDays": 1, "absentAuthorisedDays": 1, "absentUnauthorisedDays": 0,
-            "lateCount": 0, "lateMinutes": 0, "updatedAt": stamp(STORY_TODAY, 8, 30), **window_fields(0.0),
+            "absentDays": 0, "absentAuthorisedDays": 0, "absentUnauthorisedDays": 0,
+            "lateCount": 0, "lateMinutes": 0, "updatedAt": stamp(STORY_TODAY, 8, 10), **window_fields(0.0),
             "teacherIds": sorted(set(group["teacherIds"]) | {a["teacherId"] for a in group["teacherAssignments"]}),
         })
+
+
+# today-first-per-school-role (board wilgenboom/LqRoleB): the intern begeleider's First today reads "Het plan van
+# Tess Bakker loopt vrijdag af zonder evaluatie". Tess is a new pupil of groep 5/6 with a guardian; her plan is
+# active (no evaluation under way) and due for review on Friday 9 October 2026, within the rule's seven days.
+TESS = ("Tess", "Bakker", "2016-03-14", "Ilse")
+TESS_REVIEW = "2026-10-09"
+
+
+def add_tess_plan(b: Builder, pupils: list[dict], cohorts: dict) -> dict:
+    """Tess Bakker's active learning plan of groep 5/6 that ends on Friday without an evaluation.
+
+    The plan is coordinated by the intern begeleider, so it is hers to read on Today (FollowUpFacts::planEnding).
+    Added after every other object and with no random numbers, so no existing uuid moves.
+
+    @spec openspec/changes/today-first-per-school-role/tasks.md#T6
+    """
+    group = cohorts["Groep 5/6"]
+    nc, _ref = nearing_pupil(b, pupils, group, TESS)
+    # nearing_pupil enrols in leerjaar 7 (groep 7's pupils); Tess is in groep 6 of the combination group.
+    b.buckets["enrolment"][-1]["leerjaar"] = 6
+    return b.add("learning-plan", {
+        "learnerId": nc, "kind": "handelingsplan", "cohortId": group["uuid"], "coordinatorId": IB,
+        "goals": [{"goalId": "lezen-avi-e5", "domain": "leren-en-ontwikkeling", "description": "Leest een AVI E5-tekst vloeiend voor."}],
+        "supportMeasures": [{"measureId": "duolezen", "description": "Drie keer per week tien minuten duolezen met de onderwijsassistent.",
+                             "responsibleId": "po-onderwijsassistent-01"}],
+        "period": STORY_YEAR, "reviewCadenceMonths": 2, "nextReviewAt": TESS_REVIEW, "version": 1,
+        "lifecycle": "active",
+    })
 
 
 def stamp_group_labels(b: Builder) -> None:
@@ -1547,7 +1654,7 @@ def add_leave_requests(b: Builder, rows: list[tuple]) -> None:
     """An open leave request per row, asked by the pupil's first guardian, for the first pupil of the class on
     its list that the row does not skip. Runs last and draws no random number, so no earlier uuid moves.
 
-    @spec openspec/changes/leave-requests-decided-by-the-school/tasks.md
+    @spec openspec/changes/archive/2026-11-24-leave-requests-decided-by-the-school/tasks.md
     """
     profiles = {p["ncUserId"]: p for p in b.buckets["learner-profile"]}
     for class_name, skip, kind, first, last, reason, school_days, decide_by in rows:

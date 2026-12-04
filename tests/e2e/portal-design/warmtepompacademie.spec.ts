@@ -15,14 +15,15 @@
  * `org_presentation_<organisation uuid>.oidc.eherkenning = {issuer, clientId}`
  * in portaliq's app config, and `oidc_secret_<organisation uuid>_eherkenning`.
  *
- * @spec openspec/changes/example-portal-declares-its-site/specs/example-sets/spec.md
- * @spec openspec/changes/employer-portal-audience/specs/portal-contribution/spec.md
- * @spec openspec/changes/portal-certificates/specs/portal-contribution/spec.md
- * @spec openspec/changes/participant-portal/specs/portal-contribution/spec.md
+ * @spec openspec/changes/archive/2026-11-28-example-portal-declares-its-site/specs/example-sets/spec.md
+ * @spec openspec/specs/portal-contribution/spec.md
+ * @spec openspec/specs/portal-contribution/spec.md
+ * @spec openspec/specs/portal-contribution/spec.md
  * @spec openspec/changes/employer-signs-in-with-eherkenning/specs/portal-identity/spec.md
  * @spec openspec/changes/portal-board-checks-run-on-a-real-instance/specs/example-sets/spec.md#requirement-the-board-checks-run-against-any-instance-that-loaded-the-sets
- * @spec openspec/changes/school-portals-match-their-boards/specs/example-sets/spec.md#requirement-the-portal-declarations-follow-their-boards
- * @spec openspec/changes/employer-substitutes-a-colleague/specs/portal-contribution/spec.md#requirement-an-employer-sends-a-colleague-in-place-of-a-participant-before-the-deadline
+ * @spec openspec/specs/example-sets/spec.md#requirement-the-portal-declarations-follow-their-boards
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-an-employer-sends-a-colleague-in-place-of-a-participant-before-the-deadline
+ * @spec openspec/specs/portal-contribution/spec.md#scenario-the-certificaten-table-puts-the-f-gassen-group-on-top
  */
 
 import { expect, request, test } from '@playwright/test'
@@ -30,6 +31,7 @@ import path from 'node:path'
 import { baseUrl } from '../base-url.ts'
 import { SITE_TOKEN_KEY, siteUrl } from '../helpers/portal-fixture.ts'
 import { ACR_SUBSTANTIAL } from '../helpers/stub-digid.ts'
+import { runLearniqJobs } from '../live-fixtures.ts'
 import {
 	ADMIN_CREDENTIALS,
 	boardShot,
@@ -153,7 +155,7 @@ test.describe('warmtepompacademie: the website', () => {
 		await boardShot(
 			page,
 			PORTAL,
-			info.project.name === 'phone' ? 'MobielHome-signed-out' : 'Home',
+			info.project.name === 'phone' ? 'MobileHome-signed-out' : 'Home',
 			info,
 		)
 	})
@@ -184,7 +186,7 @@ test.describe('warmtepompacademie: the website', () => {
 })
 
 test.describe('warmtepompacademie: Mijn academie (Linda Jansen, employer)', () => {
-	test('MijnOverzicht: what waits for her and the coming course days', async ({
+	test('MyOverview: what waits for her and the coming course days', async ({
 		browser,
 	}, info) => {
 		await ensurePortalAccount(LINDA.user, 'employer', LINDA.claims, LINDA.name)
@@ -225,10 +227,10 @@ test.describe('warmtepompacademie: Mijn academie (Linda Jansen, employer)', () =
 			await expectNoHorizontalScroll(page)
 		}
 		await expectNoSeriousAxeFinding(page)
-		await boardShot(page, PORTAL, 'MijnOverzicht', info)
+		await boardShot(page, PORTAL, 'MyOverview', info)
 	})
 
-	test('MijnLijst and Detail: the bookings, the steps and the participants', async ({
+	test('MyList and Detail: the bookings, the steps and the participants', async ({
 		browser,
 	}, info) => {
 		await ensurePortalAccount(LINDA.user, 'employer', LINDA.claims, LINDA.name)
@@ -304,7 +306,7 @@ test.describe('warmtepompacademie: Mijn academie (Linda Jansen, employer)', () =
 })
 
 test.describe('warmtepompacademie: Mijn academie (Tom Verbeek, participant)', () => {
-	test('MobielHome: his next course day and his certificate', async ({
+	test('MobileHome: his next course day and his certificate', async ({
 		browser,
 	}, info) => {
 		await ensurePortalAccount(
@@ -341,7 +343,7 @@ test.describe('warmtepompacademie: Mijn academie (Tom Verbeek, participant)', ()
 		await boardShot(
 			page,
 			PORTAL,
-			info.project.name === 'phone' ? 'MobielHome' : 'MobielHome-desktop',
+			info.project.name === 'phone' ? 'MobileHome' : 'MobileHome-desktop',
 			info,
 		)
 	})
@@ -439,6 +441,52 @@ test.describe.serial('warmtepompacademie: Linda sends a colleague instead', () =
 			extraHTTPHeaders: { 'OCS-APIRequest': 'true' },
 		})
 
+	/**
+	 * The course dates a colleague may still be sent to, first course day first.
+	 * The deadline is the cohort's `substituteUntil`, else the working day
+	 * before the first course day at 12.00 Amsterdam time (SubstitutionDeadline).
+	 *
+	 * @param {Array<Record<string, any>>} editions The bookable course dates.
+	 * @return {Promise<Array<Record<string, any>>>} Those whose deadline lies ahead.
+	 */
+	const openForSubstitution = async (
+		editions: Array<Record<string, any>>,
+	): Promise<Array<Record<string, any>>> => {
+		const api = await admin()
+		const local = (moment: Date) =>
+			moment.toLocaleString('sv-SE', { timeZone: 'Europe/Amsterdam' })
+		const now = local(new Date())
+		const open: Array<{ edition: Record<string, any>; firstDay: string }> = []
+		for (const edition of editions) {
+			const res = await api.get(
+				`/apps/openregister/api/objects/learniq/session?cohortId=${edition.id}&_limit=100`,
+			)
+			const sessions = res.ok() ? (((await res.json()).results ?? []) as Array<Record<string, any>>) : []
+			const firstDay = sessions
+				.filter((row) => String(row.startsAt ?? '') !== '')
+				.map((row) => local(new Date(String(row.startsAt))).slice(0, 10))
+				.sort()[0]
+			if (firstDay === undefined) {
+				continue
+			}
+			const cohort = await (
+				await api.get(`/apps/openregister/api/objects/learniq/cohort/${edition.id}`)
+			).json()
+			const before = new Date(`${firstDay}T12:00:00Z`)
+			do {
+				before.setUTCDate(before.getUTCDate() - 1)
+			} while (before.getUTCDay() === 0 || before.getUTCDay() === 6)
+			const deadline = String(cohort.substituteUntil ?? '') !== ''
+				? local(new Date(cohort.substituteUntil))
+				: `${before.toISOString().slice(0, 10)} 12:00:00`
+			if (now <= deadline) {
+				open.push({ edition, firstDay })
+			}
+		}
+		await api.dispose()
+		return open.sort((a, b) => a.firstDay.localeCompare(b.firstDay)).map((row) => row.edition)
+	}
+
 	test.afterAll(async () => {
 		if (bookingId === '') {
 			return
@@ -451,11 +499,25 @@ test.describe.serial('warmtepompacademie: Linda sends a colleague instead', () =
 		for (const row of rows) {
 			await api.delete(`/apps/openregister/api/objects/learniq/enrolment/${row.id}`).catch(() => null)
 		}
-		await api.delete(`/apps/openregister/api/objects/learniq/course-booking/${bookingId}`).catch(() => null)
+		// course-booking is an archival schema: OpenRegister refuses a delete
+		// (SCHEMA_ARCHIVAL_IMMUTABLE), so the run's own booking is cancelled
+		// instead and leaves Linda's overview and the next run's dates as they were.
+		const cancelled = await api.patch(`/apps/openregister/api/objects/learniq/course-booking/${bookingId}`, {
+			data: { lifecycle: 'cancelled' },
+		})
+		expect(cancelled.status(), await cancelled.text()).toBeLessThan(300)
 		await api.dispose()
+		// The cancel re-derives the booking in a deferred job (EmployerBookingCascade).
+		// The rig runs no cron, so run it now: until it runs the booking is still
+		// 'upcoming' and pushes the board's own bookings off Linda's overview,
+		// which the phone project reads next.
+		runLearniqJobs(
+			'OCA\\Learniq\\BackgroundJob\\EmployerBookingRestampJob',
+			(argument) => JSON.stringify(argument).includes(bookingId),
+		)
 	})
 
-	// @e2e openspec/changes/employer-substitutes-a-colleague/specs/portal-contribution/spec.md#requirement-an-employer-sends-a-colleague-in-place-of-a-participant-before-the-deadline
+	// @e2e openspec/specs/portal-contribution/spec.md#requirement-an-employer-sends-a-colleague-in-place-of-a-participant-before-the-deadline
 	test('Collega in zijn plaats: the place stays, the participant is replaced', async ({
 		browser,
 	}, info) => {
@@ -487,8 +549,13 @@ test.describe.serial('warmtepompacademie: Linda sends a colleague instead', () =
 		test.skip(editions.length === 0, 'no course date of the academy is open for booking')
 
 		// The first coming course date whose substitution deadline has not passed.
+		// A load moves the dates by whole weeks to the load week, so late in the
+		// week or at the weekend the set's first 'planned' dates already lie behind
+		// their deadline; the collection's order says nothing about that.
+		const open = await openForSubstitution(editions)
+		test.skip(open.length === 0, 'every bookable course date is past its substitution deadline')
 		let enrolmentId = ''
-		for (const edition of editions.slice(0, 4)) {
+		for (const edition of open.slice(0, 4)) {
 			const booked = await act('enrolEmployees', { cohortId: edition.id, participantCount: 1 })
 			if (booked.status() >= 300) {
 				continue
@@ -541,6 +608,54 @@ test.describe.serial('warmtepompacademie: Linda sends a colleague instead', () =
 		).json()
 		expect(Number(booking.participantCount)).toBe(1)
 		await api.dispose()
+		await page.context().close()
+	})
+})
+
+test.describe('warmtepompacademie: a refused booking names its field', () => {
+	// @e2e openspec/specs/portal-contribution/spec.md#requirement-a-portal-endpoint-refusal-names-the-fields-to-change
+	test('Linda asks for 13 places: learniq names the field, the form keeps 12', async ({
+		browser,
+	}, info) => {
+		test.skip(info.project.name === 'phone', 'the refusal is the same on the phone; the desktop project runs it')
+		await ensurePortalAccount(LINDA.user, 'employer', LINDA.claims, LINDA.name)
+		const page = await signInAs(browser, PORTAL, LINDA.user, { width: 1440, height: 1000 })
+		const token =
+			(await page.evaluate((key) => sessionStorage.getItem(key), SITE_TOKEN_KEY)) ?? ''
+		expect(token, "Linda's bearer").not.toBe('')
+
+		// What the form forwards: learniq names the field and the kind of mistake.
+		const editions = await page.request.get(
+			'/apps/portaliq/portal/api/collections/learniq/cohort?collection=employerEditions',
+			{ headers: { Authorization: `Bearer ${token}` } },
+		)
+		expect(editions.status(), await editions.text()).toBe(200)
+		const edition = ((await editions.json()).objects ?? [])[0]
+		test.skip(!edition, 'no course date of the academy is open for booking')
+		const refused = await page.request.post(
+			'/apps/portaliq/portal/api/actions/learniq/enrolEmployees',
+			{ headers: { Authorization: `Bearer ${token}` }, data: { cohortId: edition.id, participantCount: 13 } },
+		)
+		expect(refused.status()).toBe(422)
+		expect((await refused.json()).invalid).toEqual({ participantCount: 'range' })
+
+		// The form: the count is a number input, and 13 is refused on that field.
+		await page.getByRole('button', { name: 'Medewerkers inschrijven' }).first().click()
+		const form = page.locator('form').filter({ hasText: 'Aantal deelnemers' })
+		await form.getByLabel('Cursus en datum').selectOption(String(edition.id))
+		const count = form.getByRole('spinbutton', { name: 'Aantal deelnemers' })
+		await expect(count).toHaveAttribute('type', 'number')
+		// The stepper keeps a typed count within 1 to 12 (portaliq site-forms), so
+		// the form never sends 13: the box and the line show the 12 it would send,
+		// also when 13 is typed a second time.
+		const line = form.getByTestId('f-enrolEmployees-participantCount-line')
+		for (const attempt of [1, 2]) {
+			await count.fill('13')
+			await count.press('Tab')
+			await expect(count, `typed 13, attempt ${attempt}`).toHaveValue('12')
+			await expect(line).toHaveText('12 deelnemers')
+		}
+		await form.getByTestId('schema-form-cancel').click()
 		await page.context().close()
 	})
 })

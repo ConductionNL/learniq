@@ -86,7 +86,7 @@ Enforced by `FraudCaseDecisionGuard` (an ADR-031 lifecycle-guard exception).
 
 ### Requirement: A decided FraudCase stamps the appeal deadline from the school's appeal term
 When `FraudCase.decide` succeeds, `FraudCaseDecisionGuard` MUST stamp `appealDeadline` onto the transition
-payload as `decidedAt` plus the school's appeal term in days (app setting `examBoardAppealDays`, default 42, the CBE 6-week appeal window, journey 1745; set on learniq/LqInstellingen under Examencommissie, decision 333) — a guard-stamped computed
+payload as `decidedAt` plus the school's appeal term in days (app setting `examBoardAppealDays`, default 42, the CBE 6-week appeal window, journey 1745; set on learniq/LqSettings under Examencommissie, decision 333) — a guard-stamped computed
 field, the same pattern `ExternalTrainingVerificationGuard` uses for `verifiedBy`/`verifiedAt`, not a
 declarative `x-openregister-calculations` expression (this register's calculation DSL has confirmed
 precedent only for `today()` comparisons, not date arithmetic).
@@ -177,3 +177,86 @@ manifest detail page cannot express. No PHP CRUD controllers.
 - **THEN** index/detail pages come from `src/manifest.json` and the only custom page is
   `ExamCaseDossierView`, with no PHP CRUD controllers
 
+### Requirement: A student objects against a result, and the committee decides within its term
+
+learniq MUST keep an `exam-objection` against one grade entry, with the moment it was submitted, the decision deadline from the exam regulation's term in working days, the examiner's response and the committee's decision with a rationale. A decision MUST NOT be saved without a rationale; a decision that changes the result MUST write the new result through the existing grade publish path and MUST leave the old one in the audit trail.
+
+#### Scenario: Engels spreken
+- **GIVEN** a student of MT3A objected on Friday 25 September, and the term is ten working days
+- **WHEN** the committee opens the objection
+- **THEN** it reads "beslissen voor vrijdag 9 oktober" and shows the examiner's response
+- @e2e exclude staff screen; spec-only proposal
+
+### Requirement: The committee establishes the results of a sitting
+
+The results of an exam sitting MUST stay provisional until the exam committee establishes them; establishing MUST record who and when for all results of the sitting at once, and the committee's Today MUST count the results waiting per sitting.
+
+#### Scenario: Fourteen results
+- **GIVEN** 14 results from 3 sittings are not established
+- **WHEN** a committee member opens Today
+- **THEN** "Resultaten vaststellen" reads "14 resultaten uit 3 afnames"
+- @e2e exclude as above
+
+### Requirement: An assessor is linked to an exam sitting by a record
+
+An external assessor's access to an exam MUST come from an `ExamAssessorAssignment` naming the sitting, the assessor, the candidate and the assessor's role. The portal MUST scope every exam list by that assignment, and a sitting without an assignment for the caller MUST resolve nothing — including its documents.
+
+#### Scenario: His day lists only his own candidates
+- GIVEN Ruud is assigned to three sittings today and another assessor to a fourth
+- WHEN he opens his portal
+- THEN he sees his three, each with its time, candidate, exam and room, and not the fourth
+- @e2e tests/e2e/assessor-flows.spec.ts
+
+#### Scenario: A sitting he is not assigned to grants nothing
+- GIVEN a sitting with no assignment for Ruud
+- WHEN he asks for it or for its documents by id
+- THEN both are refused
+- @e2e tests/e2e/assessor-flows.spec.ts
+
+### Requirement: A practical exam assessment records who assessed and how sure the school is
+
+A `PracticalExamAssessment` MUST record the assessor it came from and the assurance level of the session it was written in, the way a werkproces assessment does. The server MUST write both from the assertion; a value sent for either MUST be replaced.
+
+#### Scenario: An invited assessor fills the form
+- GIVEN Ruud signed in with the account the school gave him, so his session is `low`
+- WHEN he submits his assessment of Daan
+- THEN the row names him and records `assuranceLevel: basic`
+- @e2e tests/e2e/assessor-flows.spec.ts
+
+#### Scenario: The form loses nothing when the connection drops
+- GIVEN Ruud has filled three of five criteria
+- WHEN the connection drops and he returns
+- THEN his draft is there, with the three criteria he scored
+- @e2e exclude a dropped connection is asserted in the endpoint's unit tests; the e2e covers the completed form
+
+### Requirement: A practical exam result needs both assessors
+
+A practical exam assessment MUST NOT reach the exam board until both the first and the second assessor have signed it, and each signature MUST record the assurance level it was made at.
+
+#### Scenario: One signature is not enough
+- GIVEN only the first assessor has signed
+- WHEN the exam board asks for the results of the day
+- THEN that assessment is not among them
+- @e2e exclude asserted from the caller in the exam-board service's unit tests
+
+#### Scenario: Both have signed
+- GIVEN both assessors have signed the same assessment
+- WHEN the exam board asks again
+- THEN the result is there, with both signatures and the assurance level of each
+- @e2e exclude as above
+
+### Requirement: A fraud case moves from report to a scheduled and held hearing
+
+A `FraudCase` MUST start in `reported`. Staff MUST be able to schedule the hearing, which MUST be refused without a `hearingDate`, and then record that the hearing was held, moving the case to `heard` so it can be decided.
+
+#### Scenario: A hearing is scheduled and held
+
+- **GIVEN** a fraud case in `reported`
+- **WHEN** an exam board member schedules the hearing for 14 March and later records that it was held
+- **THEN** the case moves to `hearing-scheduled` with that `hearingDate`, and then to `heard`
+
+#### Scenario: A hearing without a date
+
+- **GIVEN** a fraud case in `reported`
+- **WHEN** an exam board member schedules the hearing without a date
+- **THEN** the transition is refused with a message that the hearing needs a date

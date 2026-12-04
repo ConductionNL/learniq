@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/school-activities-staff-side/specs/school-activities/spec.md
+ * @spec openspec/specs/school-activities/spec.md
  */
 
 declare(strict_types=1);
@@ -72,6 +72,7 @@ class SchoolActivityControllerTest extends TestCase {
 			static fn (string $id): array => match ($id) {
 				'act-1' => ['id' => 'act-1', 'status' => 'open'],
 				'act-2' => ['error' => SchoolActivityStaffInterface::REASON_NO_PLACES],
+				'act-3' => ['error' => SchoolActivityStaffInterface::REASON_NO_CONSENT_STATEMENT],
 				default => ['error' => SchoolActivityStaffInterface::REASON_NOT_FOUND],
 			}
 		);
@@ -127,6 +128,7 @@ class SchoolActivityControllerTest extends TestCase {
 		self::assertSame(Http::STATUS_UNPROCESSABLE_ENTITY, $refused->getStatus());
 		self::assertSame(['error' => 'no_places'], $refused->getData());
 		self::assertSame(Http::STATUS_NOT_FOUND, $controller->open('nope')->getStatus());
+		self::assertSame(expected: Http::STATUS_UNPROCESSABLE_ENTITY, actual: $controller->open(id: 'act-3')->getStatus());
 		self::assertSame(Http::STATUS_BAD_GATEWAY, $controller->roster('act-1')->getStatus());
 	}//end testOpenAnswers()
 

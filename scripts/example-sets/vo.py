@@ -52,11 +52,13 @@ from __future__ import annotations
 import argparse
 import datetime as dt
 import json
+import math
 import os
 import random
 from decimal import ROUND_HALF_UP, Decimal
 import sys
 from zoneinfo import ZoneInfo
+from example_set import file_of, report_card_file
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 OUT = os.path.join(ROOT, "lib", "Settings", "profiles", "vo.json")
@@ -284,7 +286,7 @@ CLASSES = [
     ("6V1", 6, "vwo", 25, "hoofd", "H1.07", [8, 7, 6, 8, 5]),
 ]
 EXAM_CLASSES = {"5H1": "havo 5", "6V1": "vwo 6"}
-# The class name people read, in the scheme the boards draw (LqCoToetsweek: 2A to 2D,
+# The class name people read, in the scheme the boards draw (LqCoTestWeek: 2A to 2D,
 # 3HV-A, 3HV-B, 4H1, 4V1). Only a display string: the keys above stay the script's own.
 # The story layer's class of 2026-2027 is 3HV-B.
 CLASS_NAMES = {
@@ -502,6 +504,7 @@ class SchoolYear:
         self.add_visibility_rules()
         self.add_story_layer()
         self.add_board_layer()
+        stamp_subject_standing(self.b)
         return self.assemble()
 
     def add_school_and_rooms(self) -> None:
@@ -1625,6 +1628,12 @@ class SchoolYear:
         add_guardian_and_item_bank_boards(self.b)
         add_leave_requests(self.b, LEAVE_REQUESTS)
         add_public_test_week(self.b, self.courses)
+        add_next_steunles(self.b)
+        add_extra_steunles(self.b)
+        add_hand_in_states(self.b)
+        add_teacher_day(self.b, self.courses)
+        add_mentor_group_day(self.b)
+        add_colleague_note(self.b)
 
     def assemble(self) -> dict:
         """The profile file's content, without the private working fields."""
@@ -1674,7 +1683,35 @@ class SchoolYear:
             },
             "paths": {},
             "components": {},
+            # The PDFs the load attaches to these rows (ExampleSetFiles); the import never reads this key.
+            "x-example-files": example_files(objects),
         }
+
+
+# The pupil whose papers carry their PDF (school-documents-on-the-portal T6): Fenna de Jong, the student portal's story.
+FILED_LEARNER = "vo-leerling-121"
+
+
+def example_files(buckets: dict[str, list[dict]]) -> list[dict]:
+    """The files the load attaches (school-documents-on-the-portal T6): a PDF of each of Fenna's published report
+    cards and of her approved profile choice, so her Documenten page lists them. Draws no random number."""
+    profile = next(p for p in buckets["learner-profile"] if p.get("ncUserId") == FILED_LEARNER)
+    child = f"{profile['givenName']} {profile['familyName']}"
+    school = buckets["school"][0]["name"]
+    files = [report_card_file(card, child, school) for card in buckets["report-card"]
+             if card["learnerRef"] == profile["uuid"] and card.get("lifecycle") == "published-to-parents"]
+    courses = {c["uuid"]: c["name"] for c in buckets["course"]}
+    programmes = {p["uuid"]: p["name"] for p in buckets.get("programme", [])}
+    for choice in buckets.get("subject-choice", []):
+        if choice.get("learnerRef") != profile["uuid"] or choice.get("lifecycle") not in ("approved", "locked"):
+            continue
+        name = f"Profielkeuze {choice['academicYear']}"
+        files.append(file_of(choice, name + ".pdf", f"{name}: {child}", [
+            school, "", f"Opleiding: {programmes.get(choice['programmeId'], '')}",
+            "Gekozen vakken: " + ", ".join(courses[c] for c in choice.get("selectedElectiveCourseIds", []) if c in courses),
+            "Akkoord van een ouder: " + ("ja" if choice.get("guardianConsentGiven") else "nee"),
+        ]))
+    return files
 
 
 # --- the story layer: Fenna de Jong's autumn of 2026-2027 (example-sets-are-the-four-schools) -----------
@@ -1696,7 +1733,7 @@ H4B_MONDAY = [(1, "NE", "1.12"), (2, "WA", "2.14"), (3, "EC", "1.08"), (4, "EN",
 # first hour (economie) and eighth hour (steunles wiskunde) are written with the story's Tuesday.
 H4B_WEEK = {
     1: [(2, "NE", "1.12"), (3, "MA", "1.05"), (4, "WA", "2.14"), (5, "BE", "1.08"), (6, "EN", "1.05")],
-    # Wednesday as LqLlVandaag draws it; its 6th and 7th hour come with add_lesson_and_store_boards().
+    # Wednesday as LqLearnerToday draws it; its 6th and 7th hour come with add_lesson_and_store_boards().
     2: [(1, "NE", "1.12"), (2, "WA", "2.03"), (3, "BI", "2.10"), (4, "EN", "2.04"), (5, "GS", "1.08")],
     3: [(1, "WA", "2.14"), (2, "EC", "1.08"), (3, "BE", "1.08"), (4, "GS", "2.03"), (5, "LO", "H-GYM"), (6, "NE", "1.12")],
     4: [(1, "EN", "1.05"), (2, "AK", "1.05"), (3, "WA", "2.14"), (4, "MA", "1.05"), (5, "EC", "1.08")],
@@ -1735,7 +1772,8 @@ STORY_HOMEWORK = [
      "Lever je leesverslag in bij meneer Jansen. Neem ook je leesboek mee."),
     ("WA", "Paragraaf 3.2, opgave 14 tot en met 22", stamp(TODAY, 9, 20), 2, None, "Maak de opgaven en neem ze mee naar de les."),
     ("EN", "SO woordjes unit 2", stamp(TODAY, 11, 20), 4, "so-woordjes-u2", "Leer de woorden van unit 2. Het SO telt 1 keer mee."),
-    ("EC", "Hoofdstuk 2, opgave 8 tot en met 15", stamp(dt.date(2026, 10, 6), 8, 30), 1, None, "Maak de opgaven en neem ze mee naar de les."),
+    # Due last Friday, as board vaartveld/MyOverview draws it ("Vrijdag 2 okt", handed in late).
+    ("EC", "Hoofdstuk 2, opgave 8 tot en met 15", stamp(dt.date(2026, 10, 2), 8, 30), None, None, "Maak de opgaven en neem ze mee naar de les."),
     ("GS", "Toets tijdvak 3 en 4", stamp(dt.date(2026, 10, 8), 8, 30), None, "toets-t34", "Leer tijdvak 3 en 4. De toets telt 3 keer mee."),
     ("WA", "Paragraaf 3.3, opgave 23 tot en met 31", stamp(dt.date(2026, 10, 8), 8, 30), None, None, "Maak de opgaven en neem ze mee naar de les."),
     ("WA", "Toets hoofdstuk 3 en 4", stamp(dt.date(2026, 11, 10), 8, 30), None, "toets-h34", "In de toetsweek. De toets telt 3 keer mee."),
@@ -1751,6 +1789,75 @@ def story_weighted(entries: list[tuple[str, float, float]]) -> tuple[float, dict
         "components": {c: {"value": v, "weight": float(w), "contribution": v * w} for c, v, w in entries},
     }
     return round(total / weight_sum, 4), breakdown
+
+
+def story_one_decimal(value: float) -> float:
+    """A number to one decimal, halves up, as SubjectStanding writes it."""
+    return round(value + 1e-9, 1)
+
+
+STANDING_FIELDS = ["weightedSum", "weightTotal", "passMark", "nextTestName", "nextTestWeight", "nextTestDueAt", "markNeeded",
+                   "ifLowerMark", "ifLowerAverage", "ifMark", "ifAverage", "ifHigherMark", "ifHigherAverage"]
+
+
+def subject_standing(plan: dict, breakdown: dict, due: str | None) -> dict:
+    """The standing fields lib/Grading/SubjectStanding.php writes on a final grade: her marks
+    added up, the plan's next component without a mark, the mark that brings her back to the
+    pass mark and the average three whole marks give (vaartveld/Detail)."""
+    out = dict.fromkeys(STANDING_FIELDS)
+    graded = breakdown["components"]
+    total = sum(c["value"] * c["weight"] for c in graded.values() if "value" in c)
+    weight_sum = sum(c["weight"] for c in graded.values() if "value" in c)
+    if plan.get("formula", "weighted-average") != "weighted-average" or weight_sum <= 0:
+        return out
+    pass_mark = next((float(r["minValue"]) for r in plan.get("passRules", []) if r.get("componentId") is None), None)
+    out.update({"weightedSum": story_one_decimal(total), "weightTotal": float(weight_sum), "passMark": pass_mark})
+    nxt = next((c for c in plan["components"] if c["componentId"] not in graded), None)
+    if nxt is None:
+        return out
+    weight = float(nxt["weight"])
+    needed = None
+    if pass_mark is not None and total / weight_sum < pass_mark:
+        mark = math.ceil(((pass_mark * (weight_sum + weight) - total) / weight) * 10 - 1e-9) / 10
+        needed = max(mark, 1.0) if mark <= 10 else None
+    centre = needed if needed is not None else story_one_decimal(total / weight_sum)
+    middle = min(max(float(math.floor(centre + 0.5)), 2.0), 9.0)
+    marks = [middle - 1.0, middle, middle + 1.0]
+    effects = [story_one_decimal((total + m * weight) / (weight_sum + weight)) for m in marks]
+    out.update({
+        "nextTestName": nxt["label"], "nextTestWeight": weight, "nextTestDueAt": due, "markNeeded": needed,
+        "ifLowerMark": marks[0], "ifLowerAverage": effects[0], "ifMark": marks[1], "ifAverage": effects[1],
+        "ifHigherMark": marks[2], "ifHigherAverage": effects[2],
+    })
+    return out
+
+
+def dutch_mark(value: float) -> str:
+    """A mark as a Dutch pupil reads it, as GradeNotice::mark() writes it: one decimal, a comma."""
+    return f"{value:.1f}".replace(".", ",")
+
+
+def stamp_subject_standing(b: Builder) -> None:
+    """After every layer: fill the standing fields of each current final grade from its plan as it
+    stands, the next test's date from the earliest assignment of her group that tests it, as
+    lib/Service/SubjectStandingReader.php reads them."""
+    plans = {p["uuid"]: p for p in b.buckets["curriculum-plan"]}
+    cohorts = {}
+    for entry in b.buckets["grade-entry"]:
+        cohorts.setdefault((entry["learnerId"], entry["curriculumPlanId"]), entry.get("cohortId"))
+    for final in b.buckets["final-grade"]:
+        if final.get("current") is not True:
+            continue
+        plan = plans[final["curriculumPlanId"]]
+        nxt = next((c["componentId"] for c in plan["components"] if c["componentId"] not in final["breakdown"]["components"]), None)
+        group = cohorts.get((final["learnerId"], final["curriculumPlanId"]))
+        dues = sorted(
+            (a["dueAt"] for a in b.buckets["assignment"]
+             if nxt is not None and a.get("curriculumPlanComponentId") == nxt and a.get("courseId") == final["courseId"]
+             and a.get("dueAt") and (group is None or not a.get("cohortId") or a["cohortId"] == group)),
+            key=lambda d: dt.datetime.fromisoformat(d),
+        )
+        final.update(subject_standing(plan, final["breakdown"], dues[0] if dues else None))
 
 
 def add_story(b: Builder, school: dict, locations: dict, rooms: dict, courses: dict, streams: dict, programmes: dict,
@@ -1846,6 +1953,8 @@ class FennaStory:
             "teacherIds": list(dict.fromkeys(teacher_ids)), "learnerIds": [p["nc"] for p in self.havo3],
             "period": "Schooljaar", "academicYear": STORY_YEAR, "lifecycle": "active", "locationId": hoofd["uuid"],
             "teacherAssignments": [{"teacherId": STORY_MENTOR, "role": "primary", "days": list(WEEKDAYS)}],
+            # The class's mentor, who switches My timetable to its week (week-timetable-grid T3).
+            "mentorId": STORY_MENTOR,
             "notes": "Havo/vwo leerjaar 3, de klas van meneer Jansen.", "kind": "teaching", "programmeYear": 3,
         })
         self.learner_refs = [p["profile_obj"]["uuid"] for p in self.havo3]
@@ -1886,7 +1995,7 @@ class FennaStory:
             "name": "Periode 1", "academicYear": STORY_YEAR, "periodCode": "1", "startDate": STORY_FIRST_DAY.isoformat(),
             "endDate": "2026-11-27", "curriculumPlanIds": [self.plans[s]["uuid"] for s in self.subjects], "cohortIds": [self.h4b["uuid"]],
             "lockDate": stamp(dt.date(2026, 12, 4), 17, 0), "attendanceIncluded": True, "lifecycle": "open",
-            "holidays": [{"name": "Herfstvakantie", "startDate": "2026-10-17", "endDate": "2026-10-25"}],
+            "holidays": [{"name": "Vakantie", "startDate": "2026-10-17", "endDate": "2026-10-25"}],
             "studyDays": [], "schoolId": self.school["uuid"],
         })
 
@@ -1897,7 +2006,7 @@ class FennaStory:
             "cohortId": self.h4b["uuid"], "courseId": self.courses[s]["uuid"] if s else None,
             "title": SUBJECTS[s][0] if s else "Mentoruur",
             "startsAt": stamp(day, sh, sm), "endsAt": stamp(day, eh, em),
-            "location": room["name"], "roomId": room["uuid"], "lifecycle": lifecycle,
+            "location": room["name"], "roomId": room["uuid"], "lifecycle": lifecycle, "lessonHour": hour,
         })
 
     def add_lessons(self) -> None:
@@ -1917,6 +2026,13 @@ class FennaStory:
             "lifecycle": "cancelled", "changeReasonKind": "teacher-absence", "changeReason": "De docent is afwezig.",
             "affectedLearnerIds": list(self.h4b["learnerIds"]), "affectedParentIds": self.parent_ids,
         })
+        # The day's message to 3HV-B on its first changed lesson (vaartveld/Berichten), as TimetableDayNoticeHandler
+        # writes it; a load fires no transition.
+        today[3].update({
+            "noticeSubject": "Roosterwijziging voor maandag 5 oktober",
+            "noticeText": "Economie zit het 3e uur in lokaal 0.21. Het 7e uur lichamelijke opvoeding vervalt.",
+            "senderLine": "Roosterkamer", "noticeAt": "2026-10-05T07:30:00+02:00", "pupilNotice": True,
+        })
         tuesday = dt.date(2026, 10, 6)
         tuesday_first = self.lesson(tuesday, 1, "EC", "1.08", "scheduled")
         self.steunles = self.lesson(tuesday, 8, "WA", "2.14", "scheduled")
@@ -1930,27 +2046,41 @@ class FennaStory:
         for s in self.subjects:
             course = self.courses[s]
             if s in STORY_JUDGED:
-                comp_id, _label, day, value = STORY_JUDGED[s]
-                rows = [(comp_id, day, value, 1, self.words)]
+                comp_id, label, day, value = STORY_JUDGED[s]
+                rows = [(comp_id, label, day, value, 1, self.words)]
             else:
-                rows = [(c, d, v, w, self.numeric) for c, _l, w, _k, d, v in STORY_COMPONENTS[s] if v is not None]
+                rows = [(c, l_, d, v, w, self.numeric) for c, l_, w, _k, d, v in STORY_COMPONENTS[s] if v is not None]
             stored = []
-            for comp_id, day, value, weight, scale in rows:
+            for comp_id, label, day, value, weight, scale in rows:
                 # The English reading test is the newest grade, entered on Friday 2 October at 15.42.
                 when = stamp(day, 15, 42) if (s, comp_id) == ("EN", "leestoets") else stamp(day, 16, 0)
                 stored.append(self.b.add("grade-entry", {
                     "learnerId": self.noor["nc"], "learnerRef": self.profile["uuid"], "curriculumPlanId": self.plans[s]["uuid"],
-                    "componentId": comp_id, "courseId": course["uuid"], "courseName": course["name"], "cohortId": self.h4b["uuid"],
+                    "componentId": comp_id, "courseId": course["uuid"], "courseName": course["name"], "componentLabel": label, "cohortId": self.h4b["uuid"],
                     "sourceKind": "manual", "value": value, "gradeScaleId": scale["uuid"], "weight": weight, "period": "1",
                     "grader": STORY_TEACHERS[s], "gradedAt": when, "visibleFrom": when, "lifecycle": "published",
                 }))
             if s in STORY_JUDGED:
                 continue
             value, breakdown = story_weighted([(e["componentId"], e["value"], e["weight"]) for e in stored])
+            if s == "EN":
+                # Her message about the newest grade, as the roll-up writes it at publish
+                # (lib/Service/GradeNotice.php, vaartveld/Berichten). Older grades carry none:
+                # the set starts after she read them.
+                newest = next(e for e in stored if e["componentId"] == "leestoets")
+                newest.update({
+                    "noticeSubject": f"Je cijfer voor de leestoets {course['name']} staat erin",
+                    "noticeText": f"Je hebt een {dutch_mark(newest['value'])}. Je gemiddelde voor {course['name']} is nu {dutch_mark(value)}.",
+                    "pupilNotice": True,
+                })
             finals[s] = self.b.add("final-grade", {
                 "learnerId": self.noor["nc"], "learnerRef": self.profile["uuid"], "courseId": course["uuid"],
                 "programmeId": self.programmes["havo"]["uuid"], "curriculumPlanId": self.plans[s]["uuid"], "gradeScaleId": self.numeric["uuid"],
                 "value": value, "passed": value >= 5.5, "breakdown": breakdown,
+                # What her next test does, as the roll-up writes it (vaartveld/Detail).
+                "courseName": course["name"], "current": True, **dict.fromkeys(STANDING_FIELDS),
+                # Who teaches her the subject, for "Stuur meneer Demir een bericht" (vaartveld/Detail).
+                "teacherName": TEACHER_BY_ID[STORY_TEACHERS[s]][1], "teacherRef": STORY_TEACHERS[s],
                 "lastRecomputedAt": max(e["gradedAt"] for e in stored),
             })
 
@@ -1988,7 +2118,9 @@ class FennaStory:
         """Steunles wiskunde: Tuesday's 8th hour, 12 places, 6 taken."""
         offer = self.b.add("elective-offer", {
             "name": "Steunles wiskunde",
-            "description": "Elke dinsdag het 8e uur, van 15.20 tot 16.10 uur in lokaal 2.14. Meneer Bos legt uit wat je lastig vindt.",
+            "description": "Elke dinsdag het 8e uur, van 15.20 tot 16.10 uur in lokaal 2.14. Meneer Bos legt uit wat je lastig vindt. Je schrijft je per keer in.",
+            # The subject it supports: Fenna's page of wiskunde A lists it with its sign-up (vaartveld/Detail).
+            "courseId": self.steunles["courseId"],
             "sessionIds": [self.steunles["uuid"]], "timetableSessionRefs": [], "capacityPerLesson": 12,
             "eligibleCohortIds": [self.h4b["uuid"]], "windowMode": "relative", "opensDaysBefore": 7, "closesHoursBefore": 12,
             "lifecycle": "open", "teacherName": "Meneer Bos",
@@ -2007,15 +2139,27 @@ class FennaStory:
     def add_mentor_talks(self) -> None:
         """Mentor talks: Tuesday 13 October after school and Thursday 15 October in the evening."""
         mentor_name = TEACHER_BY_ID[STORY_MENTOR][1]
-        blocks = [(dt.date(2026, 10, 13), (16, 10), (17, 20)), (dt.date(2026, 10, 15), (18, 30), (19, 40))]
+        # Two evenings of talks every 20 minutes, Tuesday 16.10-19.10 and Thursday 18.30-21.30 (board vaartveld/LqRoleB,
+        # "Mentorgesprekken volgende week").
+        blocks = [(dt.date(2026, 10, 13), (16, 10), (19, 20)), (dt.date(2026, 10, 15), (18, 30), (21, 40))]
         talks = self.b.add("conference-round", {
             "name": "Mentorgesprekken 3HV-B, oktober 2026", "cohortIds": [self.h4b["uuid"]], "teacherIds": [STORY_MENTOR],
             "slotDurationMinutes": 10, "bufferMinutes": 10,
-            "bookingOpensAt": stamp(TODAY, 7, 50), "bookingClosesAt": stamp(dt.date(2026, 10, 9), 23, 59),
+            "bookingOpensAt": stamp(TODAY, 7, 50),
+            # Booking closes the evening before the first talks, so a set loaded on a
+            # Saturday or Sunday (which shifts to the week before) can still be booked.
+            "bookingClosesAt": stamp(dt.date(2026, 10, 12), 23, 59),
             "invitedLearnerIds": list(self.h4b["learnerIds"]), "invitedLearnerRefs": self.learner_refs,
             "bookingMode": "direct", "maxBookingsPerChild": 1, "lifecycle": "booking-open",
             # Noor books her own talk; her father gets a notice (pupil-books-support-lessons-and-mentor-talks).
             "pupilMayBook": True,
+            # The message every invited pupil reads in her Berichten, with "Kies een tijd" under it
+            # (board vaartveld/Berichten). Weekdays only: a load moves the dates by whole weeks.
+            "invitationSubject": "Kies een tijd voor het mentorgesprek",
+            "invitationText": "Hoi, volgende week zijn de mentorgesprekken. We praten tien minuten over hoe het gaat, "
+                              "samen met je vader of moeder. Kies een tijd die jullie past: dinsdag na school of "
+                              "donderdag in de avond. Kiezen kan tot en met maandag.",
+            "invitationSender": f"{mentor_name}, je mentor",
             "evenings": [{"date": d.isoformat(), "from": f"{sh:02d}:{sm:02d}", "until": f"{eh:02d}:{em:02d}"}
                          for d, (sh, sm), (eh, em) in blocks],
         })
@@ -2023,9 +2167,16 @@ class FennaStory:
             "conferenceRoundId": talks["uuid"], "teacherId": STORY_MENTOR,
             "blocks": [{"startsAt": stamp(d, *s), "endsAt": stamp(d, *e)} for d, s, e in blocks], "lifecycle": "submitted",
         })
-        # Two times are taken already: Tuesday 16.10 and Thursday 18.50, by the parents of two classmates.
-        taken = {(dt.date(2026, 10, 13), 16, 10): (self.others[0], stamp(TODAY, 8, 5)),
-                 (dt.date(2026, 10, 15), 18, 50): (self.others[1], stamp(TODAY, 9, 40))}
+        # Sixteen of the 27 have a time (the mentor's tile and card read "16 van 27 gepland"): Tuesday 16.10 and
+        # Thursday 18.50 by the parents of two classmates first, then fourteen more, booked by a parent or, every
+        # third one, by the pupil herself. Tuesday 16.30 stays free for Noor's story; 11 pupils still have to choose.
+        tue, thu = dt.date(2026, 10, 13), dt.date(2026, 10, 15)
+        taken = {(tue, 16, 10): (self.others[0], stamp(TODAY, 8, 5), "guardian"),
+                 (thu, 18, 50): (self.others[1], stamp(TODAY, 9, 40), "guardian")}
+        more = [(tue, 16, 50), (tue, 17, 10), (tue, 17, 30), (tue, 17, 50), (tue, 18, 30), (tue, 18, 50), (tue, 19, 10),
+                (thu, 18, 30), (thu, 19, 50), (thu, 20, 10), (thu, 20, 30), (thu, 20, 50), (thu, 21, 10), (thu, 21, 30)]
+        for index, (key, pupil) in enumerate(zip(more, self.others[2:])):
+            taken[key] = (pupil, stamp(TODAY, 10 + index // 4, (index % 4) * 15), "pupil" if index % 3 == 2 else "guardian")
         for day, (sh, sm), (eh, em) in blocks:
             start = dt.datetime(day.year, day.month, day.day, sh, sm, tzinfo=AMS)
             end_of_block = dt.datetime(day.year, day.month, day.day, eh, em, tzinfo=AMS)
@@ -2040,9 +2191,11 @@ class FennaStory:
                 }
                 booked = taken.get((day, start.hour, start.minute))
                 if booked is not None:
-                    pupil, at = booked
+                    pupil, at, by = booked
                     slot.update({"learnerId": pupil["nc"], "learnerRef": pupil["profile_obj"]["uuid"],
-                                 "guardianRef": pupil["guardians"][0]["uuid"], "bookedAt": at, "lifecycle": "booked"})
+                                 "bookedAt": at, "lifecycle": "booked"})
+                    if by == "guardian":
+                        slot["guardianRef"] = pupil["guardians"][0]["uuid"]
                 self.b.add("conference-slot", slot)
                 start = end + dt.timedelta(minutes=10)
 
@@ -2051,7 +2204,7 @@ class FennaStory:
         events = [
             ("Mentorgesprekken", "2026-10-13", "2026-10-15", "event", None,
              "Op dinsdag 13 oktober na school en donderdag 15 oktober in de avond. Kies een tijd in Mijn Zuiddrecht."),
-            ("Herfstvakantie", "2026-10-17", "2026-10-25", "other", None, "De school is dicht."),
+            ("Vakantie", "2026-10-17", "2026-10-25", "other", None, "De school is dicht."),
             ("Informatieavond profielkeuze, klas 3", "2026-11-03T19:30:00+01:00", "2026-11-03T21:00:00+01:00", "event", None,
              "Voor leerlingen van klas 3 havo en vwo en hun ouders, in de aula. Je hoort hoe de profielkeuze gaat en wat je met elk profiel kunt."),
             ("Toetsweek 1, bovenbouw", "2026-11-09", "2026-11-13", "other", [self.h4b],
@@ -2087,12 +2240,179 @@ class FennaStory:
                 self.lesson(day, hour, s, code, "scheduled")
 
 
+# Where Fenna's own work stands on her homework, as board vaartveld/MyOverview draws it:
+# (title, submittedAt, lifecycle). Leesverslag inleveren stays open: she saved it as a draft, which
+# board vaartveld/HandIn lists under "Je inleveringen" as Concept with its Inleveren button.
+FENNA_HAND_INS = [
+    ("Paragraaf 3.2, opgave 14 tot en met 22", stamp(dt.date(2026, 10, 4), 19, 40), "submitted"),
+    ("Hoofdstuk 2, opgave 8 tot en met 15", stamp(dt.date(2026, 10, 3), 16, 5), "late"),
+    ("Leesverslag inleveren", None, "draft"),
+]
+
+
+# Pieter Jansen's other lessons of Monday 5 October, as board vaartveld/LqToday draws the teacher's day: his
+# Nederlands in three more of his groups, all in his own room, with the 3rd hour free between them. 3HV-B's
+# 1st hour (Nederlands) and 6th hour (mentor hour) are written with the story's Monday. Each group is a class of
+# 2026-2027 made from a class he teaches Nederlands in 2025-2026, the way 3HV-B is made from 3H1:
+# lesson hour, the class of 2025-2026, the class of 2026-2027.
+TEACHER_DAY = [(2, "5V1", "5V2"), (4, "4V1", "4V2"), (5, "4H1", "4H2")]
+
+
+def add_teacher_day(b: Builder, courses: dict) -> None:
+    """The story teacher's other groups and their lessons on the story Monday (board vaartveld/LqToday, Mijn lessen vandaag).
+
+    Each class of 2026-2027 takes over its 2025-2026 class's pupils, teachers and subject teacher assignments
+    (so Nederlands is his), and its pupils' enrolment moves to it as 3HV-B's does: last year's is completed.
+    Nothing is marked: the 2nd hour is still to fill in, the 4th and 5th are to come. Added last and draws no
+    random number, so no earlier uuid or value moves.
+    """
+    by_name = {c["name"]: c for c in b.buckets["cohort"]}
+    room = next(r for r in b.buckets["room"] if r["name"] == "Lokaal 1.12")
+    for hour, source, name in TEACHER_DAY:
+        old = by_name[source]
+        assert STORY_MENTOR in old["teacherIds"], f"{STORY_MENTOR} teaches {source}"
+        group = b.add("cohort", {
+            **{key: old[key] for key in ("programmeId", "courseId", "period", "lifecycle", "locationId", "kind", "programmeYear")},
+            "name": name, "teacherIds": list(old["teacherIds"]), "learnerIds": list(old["learnerIds"]),
+            "academicYear": STORY_YEAR, "teacherAssignments": [dict(t) for t in old.get("teacherAssignments") or []],
+            "notes": f"De klas van {STORY_YEAR}, met de leerlingen van {source}.",
+        })
+        for enrolment in [e for e in b.buckets["enrolment"] if e.get("cohortId") == old["uuid"] and e.get("lifecycle") == "active"]:
+            enrolment["lifecycle"] = "completed"
+            b.add("enrolment", {
+                **{key: enrolment[key] for key in ("learnerId", "learnerRef", "courseId", "inschrijvingDate", "volgnummer", "locationId", "leerjaar")},
+                "source": "system", "cohortId": group["uuid"], "cohortName": name, "lifecycle": "active",
+            })
+        for assignment in [a for a in b.buckets["subjectteacherassignment"] if a["cohortId"] == old["uuid"]]:
+            b.add("subjectteacherassignment", {"cohortId": group["uuid"], "courseId": assignment["courseId"], "teacherId": assignment["teacherId"]})
+        (sh, sm), (eh, em) = BELL[hour - 1]
+        b.add("session", {
+            "cohortId": group["uuid"], "courseId": courses["NE"]["uuid"], "title": SUBJECTS["NE"][0],
+            "startsAt": stamp(TODAY, sh, sm), "endsAt": stamp(TODAY, eh, em),
+            "location": room["name"], "roomId": room["uuid"], "lifecycle": "scheduled", "lessonHour": hour,
+        })
+
+def add_mentor_group_day(b: Builder) -> None:
+    """3HV-B's Monday as its mentor reads it (board vaartveld/LqRoleB, Vandaag in H4b).
+
+    Economie's 3rd hour moved from Lokaal 1.08 to 0.21, so it carries the room it left, as SessionMoveNoticeHandler
+    writes it ("Niet in Lokaal 1.08"). The mentor's own 1st hour of Nederlands is filled in: every pupil not already
+    marked is present, beside Lucas van Dijk's absence (add_board_pupils), so the line reads "26 aanwezig, Lucas
+    afwezig". Added last and draws no random number, so no earlier uuid or value moves.
+    """
+    h4b = next(c for c in b.buckets["cohort"] if c["name"] == "3HV-B")
+    monday = [s for s in b.buckets["session"] if s["cohortId"] == h4b["uuid"] and s["startsAt"].startswith(TODAY.isoformat())]
+    economie = next(s for s in monday if s.get("lessonHour") == 3)
+    assert economie["title"] == "Economie" and economie["changeReasonKind"] == "room-unavailable"
+    economie["movedFromRoom"] = "Lokaal 1.08"
+    first = next(s for s in monday if s.get("lessonHour") == 1)
+    marked = {r["learnerId"] for r in b.buckets["attendance-record"] if r["sessionId"] == first["uuid"]}
+    profiles = {p["ncUserId"]: p for p in b.buckets["learner-profile"]}
+    for nc in h4b["learnerIds"]:
+        if nc in marked:
+            continue
+        b.add("attendance-record", {
+            "sessionId": first["uuid"], "learnerId": nc, "learnerRef": profiles[nc]["uuid"], "cohortId": h4b["uuid"],
+            "status": "present", "minutesAttended": LESSON, "markedBy": STORY_MENTOR, "markedAt": stamp(TODAY, 8, 40),
+            "markedVia": "teacher",
+        })
+
+
+def add_colleague_note(b: Builder) -> None:
+    """A colleague's note on a pupil of 3HV-B, the row board vaartveld/LqRoleB draws under Van ouders en collega's.
+
+    The 3HV-B teacher of the steunles's subject writes on the day of the story that the first pupil signed up for
+    Tuesday's steunles comes to it tomorrow (team-visible, so the mentor reads it on her Today). Added last and draws
+    no random number, so no earlier uuid or value moves.
+    """
+    h4b = next(c for c in b.buckets["cohort"] if c["name"] == "3HV-B")
+    offer = next(o for o in b.buckets["elective-offer"] if o["name"] == "Steunles wiskunde")
+    teacher = next(a["teacherId"] for a in b.buckets["subjectteacherassignment"]
+                   if a["cohortId"] == h4b["uuid"] and a["courseId"] == offer["courseId"])
+    assert teacher != STORY_MENTOR, teacher
+    sign_up = next(s for s in b.buckets["elective-sign-up"] if s["offerId"] == offer["uuid"] and s["sessionId"] == offer["sessionIds"][0])
+    pupil = next(p for p in b.buckets["learner-profile"] if p["ncUserId"] == sign_up["learnerId"])
+    assert pupil["ncUserId"] in h4b["learnerIds"], pupil["ncUserId"]
+    b.add("dossier-note", {
+        "learnerId": pupil["ncUserId"], "authorId": teacher, "date": TODAY.isoformat(), "category": "observation",
+        "body": f"{pupil['givenName']} {pupil['familyName']} komt morgen naar de steunles.",
+        "confidentiality": "team-visible", "careTeamUserIds": [ZORG, STORY_MENTOR],
+    })
+
+
+def add_hand_in_states(b: Builder) -> None:
+    """Fenna's hand-ins of week 41: one on time, one late and one draft (homework-reads-where-her-work-stands, vaartveld/HandIn).
+
+    Added last, so no earlier submission moves its uuid.
+    """
+    fenna = next(p for p in b.buckets["learner-profile"]
+                 if p.get("givenName") == "Fenna" and p.get("familyName") == "de Jong")
+    for title, submitted_at, lifecycle in FENNA_HAND_INS:
+        assignment = next(a for a in b.buckets["assignment"] if a["title"] == title)
+        row = {
+            "assignmentId": assignment["uuid"], "learnerIds": [fenna["ncUserId"]], "learnerRefs": [fenna["uuid"]],
+            "learnerRef": fenna["uuid"], "attachmentRefs": [],
+        }
+        if submitted_at is not None:
+            # A draft is not handed in yet, so it has no submittedAt (as the Betoog drafts).
+            row["submittedAt"] = submitted_at
+        row.update({"isLate": lifecycle == "late", "markerIds": [], "lifecycle": lifecycle})
+        b.add("submission", row)
+
+
+def add_next_steunles(b: Builder) -> None:
+    """The steunles of the next Tuesday, so a load on any day of the week has a lesson to sign up for.
+
+    The steunles is "elke dinsdag"; with only Tuesday 6 October, a set loaded on a Wednesday (the
+    load moves the week to the week it runs in) has no next lesson, so the offer carries no places
+    and Fenna reads no "Nog 12 plekken". Written last, so every session above keeps its uuid.
+    """
+    offer = next(o for o in b.buckets["elective-offer"] if o["name"] == "Steunles wiskunde")
+    first = next(s for s in b.buckets["session"] if s["uuid"] == offer["sessionIds"][0])
+    week = dt.timedelta(days=7)
+    lesson = b.add("session", {
+        **{key: first[key] for key in ("cohortId", "courseId", "title", "location", "roomId")},
+        "startsAt": (dt.datetime.fromisoformat(first["startsAt"]) + week).isoformat(),
+        "endsAt": (dt.datetime.fromisoformat(first["endsAt"]) + week).isoformat(),
+        "lifecycle": "scheduled",
+    })
+    offer["sessionIds"].append(lesson["uuid"])
+
+
+def add_extra_steunles(b: Builder) -> None:
+    """An extra steunles before the test, Thursday 8 October, 8th hour, with all 12 places taken.
+
+    Board vaartveld/Detail lists the steunles per date: Tuesday with places left and its sign-up,
+    Thursday's extra lesson full ("Deze steunles is vol"). Fenna is not on it; twelve other pupils
+    of her group are. Written after add_next_steunles, so every object above keeps its uuid. The
+    lesson rows her page reads (elective-lesson) are written by the load, not by this set.
+    """
+    offer = next(o for o in b.buckets["elective-offer"] if o["name"] == "Steunles wiskunde")
+    first = next(s for s in b.buckets["session"] if s["uuid"] == offer["sessionIds"][0])
+    two_days = dt.timedelta(days=2)
+    extra = b.add("session", {
+        **{key: first[key] for key in ("cohortId", "courseId", "location", "roomId")},
+        "title": "Extra steunles voor de toets",
+        "startsAt": (dt.datetime.fromisoformat(first["startsAt"]) + two_days).isoformat(),
+        "endsAt": (dt.datetime.fromisoformat(first["endsAt"]) + two_days).isoformat(),
+        "lifecycle": "scheduled",
+    })
+    offer["sessionIds"].append(extra["uuid"])
+    group = next(c for c in b.buckets["cohort"] if c["uuid"] == offer["eligibleCohortIds"][0])
+    others = [nc for nc in group["learnerIds"] if nc != FILED_LEARNER]
+    for nc in others[:offer["capacityPerLesson"]]:
+        b.add("elective-sign-up", {
+            "offerId": offer["uuid"], "sessionId": extra["uuid"], "timetableSessionRef": None, "learnerId": nc,
+            "status": "signed-up", "madeBy": nc, "madeVia": "learner",
+        })
+
+
 def add_boards(b: Builder, courses: dict) -> None:
     """One record for each learniq detail board the rest of the set has no row for
-    (identity.conduction.nl/screens): a grade scale with bands (LqCijferschaal),
-    toetsweek 2 (LqCoToetsweek), a decided fraud case (LqExZaak), a voluntary
-    school trip (LqSchoolkosten) and a confidential note by the school's
-    confidential counsellor (LqZoNotitie). Dated in the story's autumn, so the
+    (identity.conduction.nl/screens): a grade scale with bands (LqGradeScale),
+    toetsweek 2 (LqCoTestWeek), a decided fraud case (LqExCase), a voluntary
+    school trip (LqSchoolCosts) and a confidential note by the school's
+    confidential counsellor (LqCareNote). Dated in the story's autumn, so the
     load moves them with the story week. Runs after the story and draws no
     random number, so no earlier uuid moves; the only earlier values it edits
     are the names of the fraud case's pupil and his mother."""
@@ -2119,7 +2439,7 @@ def add_boards(b: Builder, courses: dict) -> None:
     v6 = by_name["6V1"]["uuid"]
     grade = next(g for g in b.buckets["grade-entry"]
                  if g["cohortId"] == v6 and g["courseId"] == courses["WB"]["uuid"] and g["componentId"] == "se1")
-    # He and his mother carry the names LqExZaak draws: Sem Bakker.
+    # He and his mother carry the names LqExCase draws: Sem Bakker.
     profiles = {p["uuid"]: p for p in b.buckets["learner-profile"]}
     accused = profiles[grade["learnerRef"]]
     old_given = accused["givenName"]
@@ -2173,7 +2493,7 @@ def add_boards(b: Builder, courses: dict) -> None:
 
 # The 3HV-B pupils the boards draw, given to classmates of Fenna who carry no other story:
 # (pupil, given name, family name, the guardians' given names in the order the set holds them). Daan's
-# father is Jeroen Visser, as LqZoOndersteuning draws him.
+# father is Jeroen Visser, as LqCareSupport draws him.
 BOARD_PUPILS = [
     ("vo-leerling-118", "Daan", "Visser", ["Samira", "Jeroen"]),
     ("vo-leerling-126", "Lucas", "van Dijk", ["Esther", "Bas"]),
@@ -2183,15 +2503,15 @@ BOARD_PUPILS = [
 
 def add_board_pupils(b: Builder, courses: dict) -> None:
     """The records the 3HV-B detail boards draw (identity.conduction.nl/screens):
-    Daan Visser's care note and support request (LqNotitie, LqDossierTijdlijn,
-    LqZoOndersteuning), Julia Peters's concept 8,2 for Nederlands (LqCijfer),
-    Lucas van Dijk's unexcused absence (LqRegistratie), the class's Biologie and
-    Nederlands tests (LqToetsInstellingen, LqLlToetsMaken, LqToetsNakijken),
-    Betoog schrijven with its submissions and marks (LqOpdracht,
-    LqBeoordelaars, LqInleveringNakijken), Emma de Vries after her intake in
-    the 2027-2028 round (LqCoAanmelding), the school's own 8-hour threshold
-    (LqVerzuimgrens), Biologie 3 tweetalig (LqCursusInstellingen) and the
-    Meldcode (LqCfVerplichting). Runs after the board layer and draws no random
+    Daan Visser's care note and support request (LqNote, LqDossierTimeline,
+    LqCareSupport), Julia Peters's concept 8,2 for Nederlands (LqGrade),
+    Lucas van Dijk's unexcused absence (LqAttendanceRecord), the class's Biologie and
+    Nederlands tests (LqTestSettings, LqLearnerTakeTest, LqMarkTest),
+    Betoog schrijven with its submissions and marks (LqAssignment,
+    LqAssessors, LqMarkSubmission), Emma de Vries after her intake in
+    the 2027-2028 round (LqCoRegistration), the school's own 8-hour threshold
+    (LqAbsenceThreshold), Biologie 3 tweetalig (LqCourseSettings) and the
+    Meldcode (LqCfObligation). Runs after the board layer and draws no random
     number, so no earlier uuid moves; the only earlier values it edits are the
     names of three classmates and their parents, and one component on the
     Nederlands toetsplan of 3HV-B.
@@ -2374,7 +2694,7 @@ def add_board_pupils(b: Builder, courses: dict) -> None:
 
 # --- the lesson and store boards: Fenna's Biologie lesson, her Wednesday and the course store ---------------------
 WEDNESDAY = TODAY + dt.timedelta(days=2)
-# Biologie leerjaar 3 havo/vwo, as LqLlLesVolgen draws it: ten lessons, the third one with its blocks.
+# Biologie leerjaar 3 havo/vwo, as LqLearnerFollowLesson draws it: ten lessons, the third one with its blocks.
 BIO_LESSONS = [
     ("Les 1: wat is leven?", "Je noemt de kenmerken van leven."),
     ("Les 2: de microscoop", "Je kent de onderdelen van een microscoop."),
@@ -2405,7 +2725,7 @@ STORE_PACKAGES = [
 
 
 def add_lesson_and_store_boards(b: Builder, courses: dict) -> None:
-    """The records LqLlLesVolgen, LqLlVandaag, LqLlRooster and LqStore draw
+    """The records LqLearnerFollowLesson, LqLearnerToday, LqLearnerTimetable and LqStore draw
     (identity.conduction.nl/screens): the course Biologie leerjaar 3 havo/vwo
     with ten lessons, the third one with a reading text, a video, a quiz and an
     assignment; Fenna's Wednesday 7 October with Frans cancelled in the 6th
@@ -2453,6 +2773,12 @@ def add_lesson_and_store_boards(b: Builder, courses: dict) -> None:
         }))
     for current, following in zip(lessons, lessons[1:]):
         current["defaultNextLessonId"] = following["uuid"]
+    # The import writes rows in file order and LessonNextStepGuard refuses a lesson whose next step it cannot
+    # find yet, so the chain is written last lesson first; a first-to-last chain lost nine of ten lessons on a
+    # fresh load. Only the bucket's order changes: every uuid stays.
+    chain = {lesson["uuid"] for lesson in lessons}
+    others = [row for row in b.buckets["lesson"] if row["uuid"] not in chain]
+    b.buckets["lesson"][:] = others + list(reversed(lessons))
 
     # --- lesson 3: reading, video, quiz and assignment -----------------------------------------------------------
     lesson = lessons[2]
@@ -2502,7 +2828,7 @@ def add_lesson_and_store_boards(b: Builder, courses: dict) -> None:
             "cohortId": h4b["uuid"], "courseId": courses[s]["uuid"] if s else None,
             "title": SUBJECTS[s][0] if s else "Mentoruur",
             "startsAt": stamp(WEDNESDAY, sh, sm), "endsAt": stamp(WEDNESDAY, eh, em),
-            "location": rooms[code]["name"], "roomId": rooms[code]["uuid"], **change, **affected,
+            "location": rooms[code]["name"], "roomId": rooms[code]["uuid"], "lessonHour": hour, **change, **affected,
         })
     for s in ("BI", "FA"):
         b.add("subjectteacherassignment", {"cohortId": h4b["uuid"], "courseId": courses[s]["uuid"], "teacherId": SUBJECT_TEACHER[s][1]})
@@ -2531,7 +2857,7 @@ def add_lesson_and_store_boards(b: Builder, courses: dict) -> None:
         })
 
 
-# (item title, interaction type, max score, difficulty or None, lifecycle) of the first items LqItembank draws.
+# (item title, interaction type, max score, difficulty or None, lifecycle) of the first items LqItemBank draws.
 NE_ITEMS = [
     ("Hoofdgedachte tekst Schermtijd", "choice", 1, 0.42, "published"),
     ("Signaalwoorden herkennen", "textEntry", 2, 0.61, "published"),
@@ -2563,17 +2889,27 @@ PUBLIC_TEST_WEEK = [
 ]
 
 
+TEST_WEEK_PUPIL_NOTE = "Kijk goed welke toetsen meetellen voor je schoolexamen."
+
+
 def add_public_test_week(b: Builder, courses: dict) -> None:
     """Toetsweek 1 (9 to 13 November 2026), marked public, with the four 4 havo sittings of the vaartveld Editor
     board (portal-public-index). Runs last and draws no random number, so no earlier uuid or value moves."""
     by_name = {c["name"]: c for c in b.buckets["cohort"]}
     rooms = {r["name"]: r for r in b.buckets["room"]}
     h4 = by_name["4H1"]
+    # Fenna's 3HV-B sits it too (the calendar's "Toetsweek 1, bovenbouw"); the four public sittings stay 4H1's.
+    # Published on 30 September with the message board vaartveld/Berichten draws: written here as
+    # ExamPeriodNoticeHandler writes it at publish, because a load fires no transition.
     period = b.add("exam-period", {
         "name": "Toetsweek 1", "startsOn": "2026-11-09", "endsOn": "2026-11-13",
-        "cohortIds": [h4["uuid"]], "courseIds": [courses[s]["uuid"] for s, *_ in PUBLIC_TEST_WEEK],
+        "cohortIds": [h4["uuid"], by_name["3HV-B"]["uuid"]], "courseIds": [courses[s]["uuid"] for s, *_ in PUBLIC_TEST_WEEK],
         "lifecycle": "published", "public": True,
         "bringList": "Je schoolpas, pennen en potlood, een geodriehoek en je grafische rekenmachine.",
+        "pupilNote": TEST_WEEK_PUPIL_NOTE, "senderLine": "Meneer Smit, teamleider bovenbouw",
+        "noticeSubject": "Toetsweek 1: je rooster staat klaar",
+        "noticeText": "De toetsweek is van 9 tot en met 13 november. " + TEST_WEEK_PUPIL_NOTE,
+        "noticeAt": "2026-09-30T12:05:00+02:00", "pupilNotice": True,
     })
     for s, starts, ends, room in PUBLIC_TEST_WEEK:
         name = courses[s]["name"]
@@ -2596,7 +2932,7 @@ def add_leave_requests(b: Builder, rows: list[tuple]) -> None:
     """An open leave request per row, asked by the pupil's first guardian, for the first pupil of the class on
     its list that the row does not skip. Runs last and draws no random number, so no earlier uuid moves.
 
-    @spec openspec/changes/leave-requests-decided-by-the-school/tasks.md
+    @spec openspec/changes/archive/2026-11-24-leave-requests-decided-by-the-school/tasks.md
     """
     profiles = {p["ncUserId"]: p for p in b.buckets["learner-profile"]}
     for class_name, skip, kind, first, last, reason, school_days, decide_by in rows:
@@ -2611,8 +2947,8 @@ def add_leave_requests(b: Builder, rows: list[tuple]) -> None:
 
 
 def add_guardian_and_item_bank_boards(b: Builder) -> None:
-    """The records the guardian boards (LqOuRooster, LqOuMijnLeren, LqOuVakkenKiezen, LqOuLeerdossier),
-    LqLlCertificaat, LqPeerreview, LqItembank and LqItemanalyse draw (identity.conduction.nl/screens): a second
+    """The records the guardian boards (LqParentTimetable, LqParentMyLearning, LqParentChooseSubjects, LqParentLearningFile),
+    LqLearnerCertificate, LqPeerReview, LqItemBank and LqItemAnalysis draw (identity.conduction.nl/screens): a second
     child for Marieke de Jong, so "Voor welk kind" has a choice; Fenna's Certificaat rekenen 2F; Fenna's peer
     review of a classmate's betoog; and the item bank Nederlands onderbouw with 48 items, readable by every
     teacher. Runs last and draws no random number, so no earlier uuid moves; the only earlier value it edits is

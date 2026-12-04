@@ -60,7 +60,7 @@ interface ElectiveSlotServiceInterface {
 	 *
 	 * @throws RuntimeException When the timetable source does not answer.
 	 *
-	 * @spec openspec/changes/timetabling-student-choice-placement/specs/timetable-student-choice/spec.md#requirement-clash-warning-when-choosing
+	 * @spec openspec/specs/timetable-student-choice/spec.md#requirement-clash-warning-when-choosing
 	 */
 	public function slots(string $uid, array $query): array;
 }//end interface

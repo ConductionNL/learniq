@@ -48,7 +48,6 @@ use OCP\EventDispatcher\IEventListener;
  */
 class EnrolmentProgressRollupHandler implements IEventListener {
 
-	private const LEARNIQ_REGISTER = 'learniq';
 	private const LESSON_COMPLETION_SCHEMA = 'lesson-completion';
 
 	/**
@@ -84,9 +83,10 @@ class EnrolmentProgressRollupHandler implements IEventListener {
 
 		$objectEntity = $event->getObject();
 
-		if ($this->schemaResolver->registerSlug(entity: $objectEntity) !== self::LEARNIQ_REGISTER
-			|| $this->schemaResolver->schemaSlug(entity: $objectEntity) !== self::LESSON_COMPLETION_SCHEMA
-		) {
+		// Read guardSchemaSlug(): the roll-up only queues a recount of this
+		// completion's enrolment, so it does not wait on the default-off
+		// listener slug contract (see CompletedXapiStatement).
+		if ($this->schemaResolver->guardSchemaSlug(entity: $objectEntity) !== self::LESSON_COMPLETION_SCHEMA) {
 			return;
 		}
 

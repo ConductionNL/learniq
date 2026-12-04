@@ -21,19 +21,21 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/learner-list-and-page-follow-the-boards/specs/pupil-dossier/spec.md#requirement-the-pupils-page-opens-with-a-header-one-next-step-and-the-people-around-the-pupil
+ * @spec openspec/specs/pupil-dossier/spec.md#requirement-the-pupils-page-opens-with-a-header-one-next-step-and-the-people-around-the-pupil
  */
 
 declare(strict_types=1);
 
 namespace OCA\Learniq\Service\Pupil;
 
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Service\ObjectService;
+use Throwable;
 
 /**
  * Reads a pupil's records for the pupil's page.
  *
- * @spec openspec/changes/learner-list-and-page-follow-the-boards/specs/pupil-dossier/spec.md#requirement-the-pupils-page-opens-with-a-header-one-next-step-and-the-people-around-the-pupil
+ * @spec openspec/specs/pupil-dossier/spec.md#requirement-the-pupils-page-opens-with-a-header-one-next-step-and-the-people-around-the-pupil
  */
 class PupilPageReader {
 
@@ -72,7 +74,7 @@ class PupilPageReader {
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @spec openspec/changes/learner-list-and-page-follow-the-boards/tasks.md#T3
+	 * @spec openspec/changes/archive/2026-11-29-learner-list-and-page-follow-the-boards/tasks.md#T3
 	 */
 	public function profileOf(string $learnerId): ?array {
 		foreach ($this->rows(schema: 'learner-profile', filters: ['ncUserId' => $learnerId]) as $row) {
@@ -91,21 +93,67 @@ class PupilPageReader {
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @spec openspec/changes/learner-list-and-page-follow-the-boards/tasks.md#T3
+	 * @spec openspec/changes/archive/2026-11-29-learner-list-and-page-follow-the-boards/tasks.md#T3
 	 */
 	public function profileById(string $profileId): ?array {
 		if ($profileId === '') {
 			return null;
 		}
 
-		foreach ($this->rows(schema: 'learner-profile', filters: ['id' => $profileId]) as $row) {
-			if ($this->idOf(row: $row) === $profileId) {
-				return $row;
-			}
+		return $this->byId(schema: 'learner-profile', id: $profileId);
+	}//end profileById()
+
+	/**
+	 * One row of a schema by its id, or null when it is not there.
+	 *
+	 * @param string $schema The schema slug.
+	 * @param string $id     The row's uuid.
+	 *
+	 * @return array<string, mixed>|null
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-learner-list-and-page-follow-the-boards/tasks.md#T4
+	 */
+	public function byId(string $schema, string $id): ?array {
+		if ($id === '') {
+			return null;
 		}
 
-		return null;
-	}//end profileById()
+		// By its id with find(): a findAll() filter on `id` is not a property
+		// filter, so OpenRegister answers it with nothing. A missing row throws.
+		try {
+			$options = new ObjectFindOptions(register: self::REGISTER, schema: $schema);
+			$row     = self::asArray(object: $this->objectService->find(id: $id, options: $options, _rbac: false, _multitenancy: false));
+		} catch (Throwable) {
+			return null;
+		}
+
+		if ($row === [] || $this->idOf(row: $row) !== $id) {
+			return null;
+		}
+
+		return $row;
+	}//end byId()
+
+	/**
+	 * The support lesson the pupil follows, as its row in the people column:
+	 * none, or the one SupportLessonFollowed picks from her sign-ups.
+	 *
+	 * @param string $learnerId The pupil's Nextcloud user id.
+	 * @param string $today     Today as Y-m-d.
+	 *
+	 * @return list<array<string, mixed>>
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-learner-list-and-page-follow-the-boards/tasks.md#T4
+	 */
+	public function supportLessonOf(string $learnerId, string $today): array {
+		$followed = new SupportLessonFollowed();
+		$signUp   = $followed->pick(signUps: $this->ofPupil(schema: 'elective-sign-up', learnerId: $learnerId), today: $today);
+		if ($signUp === null) {
+			return [];
+		}
+
+		return [$followed->line(signUp: $signUp, offer: $this->byId(schema: 'elective-offer', id: (string)($signUp['offerId'] ?? '')))];
+	}//end supportLessonOf()
 
 	/**
 	 * Rows of a schema that belong to the pupil (their `learnerId`).
@@ -115,7 +163,7 @@ class PupilPageReader {
 	 *
 	 * @return list<array<string, mixed>>
 	 *
-	 * @spec openspec/changes/learner-list-and-page-follow-the-boards/tasks.md#T3
+	 * @spec openspec/changes/archive/2026-11-29-learner-list-and-page-follow-the-boards/tasks.md#T3
 	 */
 	public function ofPupil(string $schema, string $learnerId): array {
 		return array_values(
@@ -135,7 +183,7 @@ class PupilPageReader {
 	 *
 	 * @return array<string, list<array<string, mixed>>>
 	 *
-	 * @spec openspec/changes/learner-list-and-page-follow-the-boards/tasks.md#T2
+	 * @spec openspec/changes/archive/2026-11-29-learner-list-and-page-follow-the-boards/tasks.md#T2
 	 */
 	public function ofPupils(string $schema, array $learnerIds, string $field='learnerId'): array {
 		$learnerIds = array_values(array_filter($learnerIds, static fn (mixed $id): bool => is_string($id) === true && $id !== ''));
@@ -161,7 +209,7 @@ class PupilPageReader {
 	 *
 	 * @return list<array<string, mixed>>
 	 *
-	 * @spec openspec/changes/learner-list-and-page-follow-the-boards/tasks.md#T3
+	 * @spec openspec/changes/archive/2026-11-29-learner-list-and-page-follow-the-boards/tasks.md#T3
 	 */
 	public function visitsOf(array $placementIds): array {
 		$placementIds = array_values(array_filter($placementIds, static fn (string $id): bool => $id !== ''));
@@ -184,7 +232,7 @@ class PupilPageReader {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/learner-list-and-page-follow-the-boards/tasks.md#T3
+	 * @spec openspec/changes/archive/2026-11-29-learner-list-and-page-follow-the-boards/tasks.md#T3
 	 */
 	public function idOf(array $row): string {
 		$id = ($row['id'] ?? ($row['uuid'] ?? ''));

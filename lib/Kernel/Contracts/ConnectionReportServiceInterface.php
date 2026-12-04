@@ -52,7 +52,7 @@ interface ConnectionReportServiceInterface {
 	 *
 	 * @return string|null
 	 *
-	 * @spec openspec/changes/credential-wallet-offer-for-the-learner/specs/certification/spec.md#requirement-the-setup-check-names-the-missing-wallet-token
+	 * @spec openspec/specs/certification/spec.md#requirement-the-setup-check-names-the-missing-wallet-token
 	 */
 	public function lastStatus(string $key): ?string;
 

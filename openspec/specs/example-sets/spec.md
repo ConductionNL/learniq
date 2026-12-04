@@ -653,6 +653,12 @@ When portaliq is installed, loading an example set MUST leave its school with a 
 - **THEN** the set is imported, one log line says the set gets no portal, and OpenRegister is not asked for a portal
 - @e2e exclude covered by PHPUnit `ExamplePortalProvisionerTest::testWithoutPortaliqNothingIsReadOrWritten`
 
+#### Scenario: A school setup without portaliq loads its set cleanly
+- **GIVEN** portaliq (and buildiq) are not installed, as in the education demo without the school portal
+- **WHEN** the operator runs `occ learniq:example-set:load vo`
+- **THEN** the command exits 0, its output says `Portal vaartveld: skipped, portaliq is not installed; the rest of the set works without it` and `Portal accounts: skipped, portaliq is not installed.`, and the staff accounts are still created
+- @e2e exclude covered by PHPUnit `ExamplePortalProvisionerTest::testTheSummaryLineNamesEveryPart` and `ExampleSetLoadCommandTest::testDescribeGrantsWordsEachOutcome`; checked live on Nextcloud 34 with PostgreSQL 16
+
 ### Requirement: The primary school set has a record for every drawn detail page
 
 The po example set MUST contain an aanmelding in an open admissions round, an issued certificate of one of its pupils, an assessment item in an item bank, a peer review by a pupil other than the one who handed in, and a lesson delivered as cmi5, each with a fixed uuid in the set's namespace.
@@ -736,3 +742,263 @@ The vo portal MUST leave the BPV hours page (`learniq:studentHourWeeks`) out of 
 - **WHEN** she opens Mijn Vaartveld
 - **THEN** her menu has no "BPV en uren"
 - @e2e exclude declaration covered by PHPUnit `ExamplePortalDeclarationsTest::testEverySchoolPortalLeavesOutTheCaseItems`
+
+### Requirement: The training set holds the employer's story
+
+The training set MUST seed Jansen Installatietechniek BV as a `client-organisation` with its four employees pointing at it, and the bookings I-2026-0377, I-2026-0412, I-2026-0425 and I-2026-0431 with their participants' enrolments, carrying exactly the readable copies and status the server would derive. The training portal declaration MUST give Linda Jansen (`training-contactpersoon-007`) a Nextcloud account.
+
+#### Scenario: The seeded bookings agree with the server
+- **GIVEN** the training set
+- **WHEN** EmployerBookingFacts derives each seeded booking
+- **THEN** every derived field equals the seeded one, and the statuses are completed, waiting-for-you, confirmed and received
+- @e2e exclude seed check, covered by PHPUnit `EmployerBookingFactsTest::testTheSeededBookingsAgreeWithTheServer`
+
+### Requirement: A load moves every date to the week it runs in
+
+Loading an example set MUST move every date of the set by the whole weeks between Monday 5 October 2026 and the Monday of the week the load runs in (Europe/Amsterdam). This covers ISO dates, ISO date-times, ISO weeks, Dutch day-month phrases and day-month-year numbers, in the seed objects and in the portal's pages and news. A date-time MUST keep its weekday and its wall-clock time. A value without a date MUST NOT change.
+
+#### Scenario: A load three weeks after the boards' week
+- **GIVEN** the vo set and a load on Thursday 22 October 2026
+- **WHEN** the operator loads it
+- **THEN** Noor's lessons of Monday 5 October are on Monday 19 October at the same times, and a lesson titled "maandag 5 oktober 2026" reads "maandag 19 oktober 2026"
+- @e2e exclude covered by PHPUnit `DemoDatesTest::testALoadInAnotherWeekKeepsTheWeekdayPattern` over the four shipped sets; the rendered "Je rooster vandaag" by `tests/e2e/portal-design/vaartveld.spec.ts`
+
+### Requirement: A reload in another week moves what exists, and a reload in the same week writes nothing
+
+The load MUST remember the offset each set carries. A load in another week MUST first move the set's existing objects, and its portal's declared pages and news, by the difference, then import what is missing. A load in the same week MUST move nothing. A set loaded before offsets were kept MUST count as offset 0.
+
+#### Scenario: A reload two weeks later
+- **GIVEN** the po set loaded with offset 7
+- **WHEN** the operator loads it again with offset 21
+- **THEN** the existing objects move by 14 days before the import, and the offset 21 is remembered
+- @e2e exclude covered by PHPUnit `SeedProfileServiceTest::testAReloadInALaterWeekMovesWhatExistsFirst` and `ExampleSetDatesTest`
+
+#### Scenario: A reload in the same week
+- **GIVEN** the po set loaded this week
+- **WHEN** the operator loads it again
+- **THEN** no existing object is written
+- @e2e exclude covered by PHPUnit `SeedProfileServiceTest::testASameWeekReloadMovesNothingThatExists`
+
+### Requirement: Noor has a timetable on every school day of the story week
+
+The vo example set MUST give H4b lessons on every school day of the story week, Monday to Friday, so a pupil's "Je rooster vandaag" is never empty on a school day after the load moves the week.
+
+#### Scenario: Noor on a Thursday
+- **GIVEN** the vo set is loaded this week
+- **WHEN** Noor opens her overview on Thursday
+- **THEN** "Je rooster vandaag" lists that day's lessons
+- @e2e exclude covered by PHPUnit `StudentTimetableTest::testNoorHasLessonsOnEverySchoolDayOfTheStoryWeek`
+
+### Requirement: The install guide names every step a fresh portal install needs
+
+The installation guide MUST name, in order, the steps that make a loaded school set a working portal: the loads, `occ maintenance:repair` with cron, the portal's organisation, the organisation's DigiD and eHerkenning issuer, and that a second load after the organisation gives the learners their portal accounts.
+
+#### Scenario: An operator follows the guide on a fresh instance
+- **GIVEN** a fresh instance with openregister, thematiq, portaliq and learniq enabled
+- **WHEN** the operator follows "Example portals: load a set from the command line" in `docs/installation.md`
+- **THEN** every step portal proof run 1 had to work out by hand is in the guide
+- @e2e exclude documentation only
+
+### Requirement: Loading a set gives its declared learners a portal account
+
+A declared account with a `portal` entry MUST get, on load, an active portal account for the `nextcloud` sign-in of its set's portal, with that audience and the declared claims, through portaliq's events and never through portaliq's register. An account that already has the audience, the active status and every declared claim MUST be kept without any request to portaliq. Without an organisation on the portal the account MUST wait and the load MUST say so. A portaliq without the Nextcloud provisioning MUST be asked nothing. A refusal MUST be reported with its reason and MUST NOT be followed by a claim.
+
+#### Scenario: Tom gets his participant account once
+- **GIVEN** the training set's portal `warmtepompacademie` with organisation `default-organisation`, and Tom Verbeek's Nextcloud account
+- **WHEN** the operator loads the training set, then loads it again
+- **THEN** the first load gives Tom an active `participant` account with `learnerRef` `ee06000c-0000-4000-8000-000000000158`, and the second load asks portaliq nothing
+- @e2e exclude covered by PHPUnit `ExamplePortalAccountGrantsTest`; the sign-in itself by `tests/e2e/portal-design/warmtepompacademie.spec.ts`
+
+### Requirement: The demo trainer gets her accounts through the load
+
+The mbo set MUST declare a demo account for the trainer Petra Bakker of Bakker Techniek BV, with a `praktijkopleider` portal entry whose `practicalTrainerId` claim is her trainer record in the set. The load MUST give her the Nextcloud account and the portal account the same way it gives the learners theirs. A real trainer MUST keep the invitation, which completes on her first eHerkenning sign-in.
+
+#### Scenario: Petra approves Milan's hours on a fresh install
+- **GIVEN** a fresh instance where the mbo set was loaded, the portal linked to its organisation, and the set loaded again
+- **WHEN** Petra signs in to Esdoornveen with her Nextcloud account
+- **THEN** she sees Milan's placement and can approve his week, without any account made by hand
+- @e2e exclude declaration and provisioning covered by PHPUnit `ExamplePortalAccountGrantsTest` and `ExamplePortalDeclarationsTest`; the approval itself by the proof run's function probe
+
+### Requirement: Each example set declares its portal site in one file
+
+The po, vo, mbo and training example sets MUST each ship `lib/Settings/portals/<set>.json` naming the portal (slug, title, tagline, theme and fallback theme, sign-in modes, footer), its menus, its website pages, its news items and the accounts its pages name. Every menu link inside the site MUST point at a page the same declaration declares or at `/mijn`. Every account MUST be a person of the set and every news audience an object of the set. The copy MUST contain no em or en dashes.
+
+#### Scenario: The four designed schools declare their sites
+- **GIVEN** the shipped declarations
+- **WHEN** they are read
+- **THEN** po declares `wilgenboom` "Mijn Wilgenboom" with mode `digid`, vo `vaartveld` with `nextcloud` and `digid`, mbo `esdoornveen` and training `warmtepompacademie` with `nextcloud` and `eherkenning`, each with a home page, a header menu and a colophon
+- @e2e exclude configuration files, covered by PHPUnit `ExamplePortalProvisionerTest::testEveryDesignedSchoolDeclaresItsSite` and `ExamplePortalDeclarationsTest`
+
+### Requirement: Loading a set writes its declared site once
+
+Loading an example set MUST create a missing portal with the whole declaration, and every declared menu, page and news item the portal does not have. A menu MUST be matched by position and title, a page by route, a news item by title; a match MUST NOT be written. An existing portal MUST keep every value it has and MUST only get declared values for fields that are empty, key by key inside `authentication` and `footer`. A failure MUST NOT fail the import of the set.
+
+#### Scenario: A second load writes nothing
+- **GIVEN** the po set was loaded and its site written
+- **WHEN** the operator loads the po set again
+- **THEN** the portal is `unchanged`, zero menus, pages and news items are created, and OpenRegister receives no write
+- @e2e exclude covered by PHPUnit `ExamplePortalProvisionerTest::testAFreshLoadWritesTheSiteAndASecondLoadWritesNothing`; the rendered pages are checked by `tests/e2e/portal-design/`
+
+#### Scenario: An existing portal keeps what was chosen
+- **GIVEN** portal `wilgenboom` with theme `rijkshuisstijl`, modes `digid` and `nextcloud`, and a colophon
+- **WHEN** the operator loads the po set
+- **THEN** the theme, the modes, the title, the organisation and the colophon stay, and the empty footer description and the mode labels are filled
+- @e2e exclude covered by PHPUnit `ExamplePortalProvisionerTest::testAnExistingPortalKeepsItsChoicesAndGetsWhatIsEmpty`
+
+#### Scenario: An edited page is never written over
+- **GIVEN** portal `wilgenboom` already has a page at `/` and a header menu
+- **WHEN** the operator loads the po set
+- **THEN** neither is written and both are counted as kept
+- @e2e exclude covered by PHPUnit `ExamplePortalProvisionerTest::testAnEditedPageOrMenuIsKept`
+
+#### Scenario: An older set's portal under the slug is left alone
+- **GIVEN** portal `esdoornveen` titled "Ouderportaal Esdoornveen" from the old vo set
+- **WHEN** the operator loads the mbo set
+- **THEN** the answer is `kept-legacy` and nothing is written
+- @e2e exclude covered by PHPUnit `ExamplePortalProvisionerTest::testAnOlderSetsPortalUnderTheSlugIsLeftAlone`
+
+### Requirement: A portal gets its designed theme and falls back when thematiq lacks it
+
+A new portal MUST get the declaration's `theme` when the installed thematiq names that id in `token-sets.json` and ships `css/tokens/<id>.css`, and the declaration's `themeFallback` otherwise. A missing set MUST be logged and MUST NOT fail the load.
+
+#### Scenario: Thematiq without the new set
+- **GIVEN** thematiq does not ship `wilgenboom`
+- **WHEN** the operator loads the po set
+- **THEN** the portal gets `example-basisschool` and the answer says it is the fallback
+- @e2e exclude covered by PHPUnit `ExamplePortalProvisionerTest::testAFreshLoadWritesTheSiteAndASecondLoadWritesNothing`, `testANamedSetWithoutItsTokenFileGivesTheFallback` and `testThePortalGetsTheDesignedThemeWhenThematiqShipsIt`
+
+### Requirement: The staff a portal names have accounts with those names
+
+`occ learniq:example-set:load <set>` MUST give every account the declaration lists a Nextcloud account whose display name is the declared one, unless `--no-accounts` is given. A missing account MUST be created with a random password that is never shown or logged. An existing account MUST be named only when its display name is empty or its user id. The account MUST join each declared group that exists; no group is created and no membership removed. The setup wizard MUST NOT create accounts.
+
+#### Scenario: Meester Daan has his name
+- **GIVEN** a fresh instance
+- **WHEN** the operator runs `occ learniq:example-set:load po`
+- **THEN** account `po-leerkracht-09` exists with display name "Meester Daan" in group `instructors`, and a second run reports it as kept
+- @e2e exclude covered by PHPUnit `ExampleAccountProvisionerTest`; the portal pages that show the name are checked by `tests/e2e/portal-design/wilgenboom.spec.ts`
+
+### Requirement: An example account may declare its email address
+
+An account in a portal declaration MAY declare an `email`. The load MUST write it on the account when the account has no email address of its own, and MUST keep an address the account already has. A demo uses the address to give the account a mailbox. Every declared address MUST be fictitious (an `.example` domain).
+
+#### Scenario: Pieter Jansen gets his school address
+- **GIVEN** a fresh instance
+- **WHEN** the operator runs `occ learniq:example-set:load vo`
+- **THEN** account `vo-docent-01` has email `pieter.jansen@zuiddrechtcollege.example`, and an account that already had an address keeps it
+- @e2e exclude covered by PHPUnit `ExampleAccountProvisionerTest::testADeclaredEmailIsWrittenOnlyWhereNoneIsSet`
+
+### Requirement: An example set loads from occ
+
+`occ learniq:example-set:load <set>` MUST import the set as the setup wizard does, provision its portal and site, print what it did, and exit non-zero for an unknown set, a failed import, a failed portal or a failed account.
+
+#### Scenario: A spin-up loads the four sets
+- **GIVEN** a fresh instance with OpenRegister, portaliq and thematiq
+- **WHEN** a script runs `occ learniq:example-set:load` for po, vo, mbo and training
+- **THEN** each exits 0 and prints the object count, the portal status with its theme, and the menus, pages, news and accounts created
+- @e2e exclude an occ command; its parts are covered by PHPUnit, the result by `tests/e2e/portal-design/`
+
+### Requirement: The website of an example portal is public
+
+Every example portal declaration MUST list `public` first among its sign-in modes, because portaliq serves no site content to a signed-out visitor on a portal without it. A portal that already exists keeps the mode list somebody chose; when it lacks a declared mode the load MUST name the missing modes in its answer and its log, and MUST NOT add them.
+
+#### Scenario: A fresh portal is public
+- **GIVEN** a fresh instance
+- **WHEN** the operator loads the po set
+- **THEN** portal `wilgenboom` offers `public` and `digid`, and its home page is served to a visitor who is not signed in
+- @e2e tests/e2e/portal-design/wilgenboom.spec.ts
+
+#### Scenario: A chosen mode list is kept and the gap is named
+- **GIVEN** portal `wilgenboom` with modes `digid` and `nextcloud`
+- **WHEN** the operator loads the po set
+- **THEN** the modes stay as they are and the answer says the portal does not offer `public`
+- @e2e exclude covered by PHPUnit `ExamplePortalProvisionerTest::testAnExistingPortalKeepsItsChoicesAndGetsWhatIsEmpty`
+
+### Requirement: The vocational set seeds an assessor with work to read
+
+The vocational college set MUST seed one active `ExternalAssessor`, and at least two `PortfolioShare` rows granted to that assessor, each `active` and each naming a `Portfolio` of the same set. Every share MUST carry the readable copies the server stamps on a live save: the portfolio's own title and the learner's name. The portfolios MUST belong to students who are on a placement in the set, so the assessor reads about people the rest of the set knows.
+
+#### Scenario: The assessor has candidates
+- GIVEN the vocational set is loaded
+- WHEN the assessor's portal reads the shares granted to him
+- THEN he sees two candidates, each with the portfolio title and the date his access runs to
+- @e2e exclude covered by tests/Unit/Settings/VocationalCollegeExampleSetTest.php
+
+#### Scenario: The seeded rows pass the schemas that validate them
+- GIVEN the seeded assessor, portfolios, entries and shares
+- WHEN each is validated against its shipped fragment
+- THEN each is accepted, and a share without its portfolio is refused
+- @e2e exclude covered by VocationalCollegeExampleSetTest::testTheNewRowsPassTheRealSchemas
+
+### Requirement: An example set's papers carry a readable file
+
+An example set MAY list files for the rows it loads under its descriptor key `x-example-files`: per file the row's `uuid` and `schema`, a `fileName`, and the `title` and `lines` of the page. After the import, loading the set MUST attach to each listed row that exists a one-page PDF of that title and those lines under that name, tagged `example-set`, and MUST NOT hand the list to OpenRegister's import. A row that already holds a file of that name MUST keep it, so a second load adds no file. A row the import left out MUST be counted as waiting, and a file that cannot be kept MUST be logged and counted while the set stays loaded. `occ learniq:example-set:load` MUST report the files added and kept. The po set MUST carry De Wilgenboom's "Schoolgids 2026-2027" and "Jaarkalender 2026-2027" as `school-document` records published for guardians, each with its PDF, a draft newsletter without one, and a PDF on each of Vera's and Sami Hulstkamp's report cards in `published-to-parents`.
+
+#### Scenario: A load attaches the report PDFs and the school guide
+- GIVEN the po set is loaded on an instance where none of its rows hold a file
+- WHEN the load attaches the declared files
+- THEN Vera's report card "Rapport 1" holds "Rapport 1, februari 2026.pdf", a PDF with her grades and her teacher's words
+- AND De Wilgenboom's published "Schoolgids 2026-2027" holds "Schoolgids 2026-2027.pdf"
+- AND the draft newsletter holds no file
+- @e2e exclude the attach step and the data are covered by PHPUnit `ExampleSetFilesTest`, `ExamplePdfTest`, `SeedProfileServiceTest` and `PrimarySchoolExampleSetTest`; what a guardian then reads is the documents page of the portal-contribution requirement
+
+#### Scenario: A second load adds no file
+- GIVEN the po set was loaded and its rows hold their files
+- WHEN the set is loaded again
+- THEN no file is added and each declared file is reported as kept
+- @e2e exclude covered by PHPUnit `ExampleSetFilesTest::testASecondLoadKeepsTheFile`
+
+### Requirement: The board data has a place in the schemas and in the seeds
+
+The cohort MUST offer an optional `capacity`. The placement MUST offer optional `workdaysLabel`, `workplaceAddress`, `qualificationName` and `crebo`. A student's hours and own estimate per work process MUST live in `werkproces-progress`, a sibling of `werkproces-assessment`. These additions MUST NOT change the type, format or required list of an existing property. The example sets MUST fill them from the boards, and every seeded row MUST validate against the shipped schema fragment.
+
+#### Scenario: A fresh load carries the board's data
+- **GIVEN** a fresh instance
+- **WHEN** the operator loads the mbo and training sets
+- **THEN** the F-gassen course date has 4 places, Milan's placement names his workdays and crebo 25743, and his six work processes carry their hours
+- @e2e exclude covered by PHPUnit `BoardDataSchemaAdditionsTest` (the real seed payloads against the real schema fragments) and the generator checks (`scripts/example-sets/*.py --check`)
+
+### Requirement: A set may declare events and a news item may name one
+
+An example set's portal declaration MAY list `events`, each a portaliq `schoolEvent`. Loading the set MUST write each declared event that does not exist yet, matched by title, as `published`, and MUST NOT write over an event that exists. A declared news item MAY name an event by its title in `event`; the load MUST write that event's id as the item's `eventRef` and MUST NOT write the `event` key. The events' dates MUST move with the load week like the pages and news.
+
+#### Scenario: the vo set publishes the evening with its event
+- GIVEN the vo set declares the event "Informatieavond profielkeuze, klas 3" and a news item that names it
+- WHEN the set is loaded on a portal without them
+- THEN the event is written once, published, with `rsvpBy` guardian and learner and seats asked
+- AND the news item carries the event's id as `eventRef` and no `event` key
+
+#### Scenario: a second load writes no second event
+- GIVEN the event exists
+- WHEN the set is loaded again
+- THEN no event is written and the load reports it as kept
+
+#### Scenario: a news item names an event that is not there
+- GIVEN a news item names an event the set does not declare
+- WHEN the set is loaded
+- THEN the item is written without `eventRef` and without `event`
+
+### Requirement: The portal declarations follow their boards
+
+Each portal declaration MUST give the footer one Contact column, from `footer.contact`, and no footer menu named "Contact". Every school hero MUST declare `variant: plain`, and a hero with a search box MUST declare `headingVisible: true`. A banner MUST be the notice strip: `kind: notice`, a lead, `band: true`, not closable. On the po and vo home pages the sign-in card and the calendar MUST stand beside the news, the calendar right under the card. The content page that explains how to report absence (po, vo, mbo) or enrol staff (training) MUST open with its title as a level-1 `nlHeading`, put its side list at the top of the right column, keep every other block in the left 8 columns, and show its table `boxed`. The mbo home MUST show "Kies je richting" over four cards. No school board shows portaliq's own case, task or access items, so every school portal MUST declare `residentMenu.leaveOut: [cases, tasks, access]`. The academy hero MUST hold its course days as an `nlEventList` aside that reads the portal's own catalogue, with the authored days as a fallback; the Esdoornveen hero MUST mark its photo with `asideImage`.
+
+#### Scenario: A fresh load renders one footer Contact column and one page title
+- **GIVEN** a fresh instance
+- **WHEN** the operator loads the po set
+- **THEN** the footer has one Contact column and the page opens with "Uw kind afwezig melden" as its level-1 heading
+- @e2e exclude declaration file, covered by PHPUnit `ExamplePortalDeclarationsTest::testTheDeclarationsFollowTheBoards`; the rendered pages are compared by `tests/e2e/portal-design/`
+
+### Requirement: An example portal may bind the instance's default organisation
+
+A portal declaration MAY say `bindsDefaultOrganisation: true`. Loading the set MUST then write the slug of the instance's default organisation (the organisation the set's rows carry) as the portal's `organisation`, on a new portal and on a stored portal whose `organisation` is empty, so the same load gives the declared learners their portal account. A portal whose `organisation` is set MUST keep it. A declaration without the key, or an instance whose default organisation cannot be resolved, MUST leave the portal unbound, as before. The vo set (Zuiddrecht College, portal `vaartveld`) declares it.
+
+#### Scenario: one load binds the vo portal and gives its pupil a portal account
+- **GIVEN** a fresh instance with portaliq installed
+- **WHEN** the operator runs `occ learniq:example-set:load vo` once
+- **THEN** portal `vaartveld` carries the default organisation's slug and the load reports its declared pupil's portal account as given
+- @e2e exclude provisioning step, covered by PHPUnit `ExamplePortalProvisionerTest::testAPortalThatBindsTheDefaultOrganisationGetsItOnce`
+
+#### Scenario: an operator's organisation is kept
+- **GIVEN** portal `vaartveld` is bound to another organisation
+- **WHEN** the set is loaded again
+- **THEN** the portal keeps that organisation
+- @e2e exclude provisioning step, covered by PHPUnit `ExamplePortalProvisionerTest::testOnlyAnEmptyOrganisationIsFilledAndOnlyWhenAsked`

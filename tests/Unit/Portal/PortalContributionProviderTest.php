@@ -40,6 +40,7 @@ declare(strict_types=1);
 namespace OCA\Learniq\Tests\Unit\Portal;
 
 use OCA\Learniq\Portal\PortalContributionProvider;
+use OCA\Learniq\Service\HourReturnSubject;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -198,10 +199,11 @@ class PortalContributionProviderTest extends TestCase {
 
 		$this->assertIsArray($manifest);
 		$this->assertSame('Learniq', $manifest['label']);
-		$this->assertSame([], $manifest['notifications']);
+		// The pupil hears when her mentor reminds her to choose a time (conference.reminder).
+		$this->assertSame(['conference.reminder'], array_column($manifest['notifications'], 'ruleKey'));
 
 		$collections = $manifest['collections'];
-		$this->assertCount(expectedCount: 22, haystack: $collections);
+		$this->assertCount(expectedCount: 29, haystack: $collections);
 		$this->assertSame(
 			[
 				'studentGrades',
@@ -220,6 +222,12 @@ class PortalContributionProviderTest extends TestCase {
 				'studentSchoolCoaches',
 				'studentExcuseRequests',
 				'studentInbox',
+				// Her own new grades as messages, with her mark and average (vaartveld/Berichten).
+				'studentGradeNotices',
+				// Her test week's schedule is ready, as a message (vaartveld/Berichten).
+				'studentTestWeekNotices',
+				// The changes to a day of her timetable, as one message (vaartveld/Berichten).
+				'studentTimetableChangeNotices',
 				// bpv-hours-per-day: the weeks her trainer sent back, as messages.
 				'studentReturnedHours',
 				'studentTests',
@@ -228,11 +236,18 @@ class PortalContributionProviderTest extends TestCase {
 				'studentAttendanceSummary',
 				// site-pupil-portal-design T1: her timetable (its page still follows the overview).
 				'studentSessions',
+				// Her own school, for the events that reach her (example-set-declares-its-events).
+				'studentOwnSchool',
+				// Her current final grade per subject, for one subject's page (vaartveld/Detail).
+				'studentSubjects',
 				// Pupil-books-support-lessons-and-mentor-talks: the support lessons of her groups and her sign-ups.
 				'studentElectiveOffers',
+				// One row per coming lesson: she signs up for the date she chooses (vaartveld/Detail).
+				'studentElectiveLessons',
 				'studentElectiveSignUps',
 				// Her invitation to a talk she books herself, its free times, and her talks.
 				'studentConferenceInvitations',
+				'studentConferenceNotices',
 				'studentConferenceTimes',
 				'studentConferenceSignups',
 			],
@@ -269,7 +284,7 @@ class PortalContributionProviderTest extends TestCase {
 				continue;
 			}
 
-			if ($collection['id'] === 'studentElectiveOffers') {
+			if (in_array($collection['id'], ['studentElectiveOffers', 'studentElectiveLessons'], true) === true) {
 				// An offer belongs to groups: reached through her own live
 				// enrolments, as her lessons are, and only while it is open.
 				$this->assertSame(expected: 'eligibleCohortIds', actual: $collection['scopeField']);
@@ -277,13 +292,47 @@ class PortalContributionProviderTest extends TestCase {
 					expected: ['enrolment', 'learnerRef', 'cohortId'],
 					actual: [$collection['via']['schema'], $collection['via']['scopeField'], $collection['via']['targetField']]
 				);
-				$this->assertSame(expected: ['lifecycle' => 'open'], actual: $collection['filter']);
+				// The lesson rows are written for open offers only, and list a full lesson too.
+				$this->assertSame(
+					expected: ($collection['id'] === 'studentElectiveOffers' ? ['lifecycle' => 'open'] : null),
+					actual: ($collection['filter'] ?? null)
+				);
 				continue;
 			}
 
 			if (in_array($collection['id'], ['studentTrainers', 'studentSchoolCoaches'], true) === true) {
 				// Her supervisors: reached through her own placements, never by a field on the person.
 				$this->assertSame(['bpv-placement', 'learnerRef'], [$collection['via']['schema'], $collection['via']['scopeField']]);
+				continue;
+			}
+
+			if ($collection['id'] === 'studentOwnSchool') {
+				// Her own profile, reached through her own enrolments (forward join on the row's own id).
+				$via = $collection['via'];
+				$this->assertSame(expected: ['enrolment', 'learnerRef', 'learnerRef'], actual: [$via['schema'], $via['scopeField'], $via['targetField']]);
+				$this->assertArrayNotHasKey(key: 'match', array: $via);
+				continue;
+			}
+
+			if ($collection['id'] === 'studentTimetableChangeNotices') {
+				// Lessons belong to groups: reached through her live enrolments' groups, as her timetable.
+				$via = $collection['via'];
+				$this->assertSame('cohortId', $collection['scopeField']);
+				$this->assertSame(['enrolment', 'learnerRef', 'cohortId'], [$via['schema'], $via['scopeField'], $via['targetField']]);
+				$this->assertNotContains('affectedLearnerIds', $collection['fields']);
+				$this->assertNotContains('substituteTeacherId', $collection['fields']);
+				continue;
+			}
+
+			if ($collection['id'] === 'studentTestWeekNotices') {
+				// A test week belongs to classes: reached through her live enrolments' groups, as her timetable.
+				$via = $collection['via'];
+				$this->assertSame('cohortIds', $collection['scopeField']);
+				$this->assertSame(
+					expected: ['enrolment', 'learnerRef', 'cohortId', 'scopeField'],
+					actual: [$via['schema'], $via['scopeField'], $via['targetField'], $via['match']]
+				);
+				$this->assertSame(['lifecycle' => 'published', 'pupilNotice' => true], $collection['filter']);
 				continue;
 			}
 
@@ -300,7 +349,7 @@ class PortalContributionProviderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/pupil-books-support-lessons-and-mentor-talks/specs/portal-contribution/spec.md#requirement-a-pupil-may-book-her-own-mentor-talk-when-the-round-allows-it
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-pupil-may-book-her-own-mentor-talk-when-the-round-allows-it
 	 */
 	public function testTheGuardianReadsTheTalksHerChildBooked(): void {
 		$byId = array_column($this->provider->getContribution(self::PARENT_SUBJECT)['collections'], null, 'id');
@@ -337,6 +386,49 @@ class PortalContributionProviderTest extends TestCase {
 	}//end testStudentInboxIsScopedInbox()
 
 	/**
+	 * Her own document is a create on `learner-document` scoped to her own
+	 * learnerRef, taking only a title, a note and one file, and her
+	 * Documents page offers it beside the proof of enrolment.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-learner-adds-a-document-to-her-own-dossier
+	 */
+	public function testTheLearnerAddsADocumentToHerOwnDossier(): void {
+		$manifest = $this->provider->getContribution(self::STUDENT_SUBJECT);
+		$action   = array_column($manifest['actions'], null, 'id')['uploadStudentDocument'];
+
+		$this->assertSame(
+			expected: ['create', 'learniq', 'learner-document', 'learnerRef', 'learnerRef', 'low'],
+			actual: [$action['type'], $action['register'], $action['schema'], $action['scopeField'], $action['scopeClaim'], $action['minTrust']]
+		);
+		$this->assertSame(expected: ['title', 'note', 'attachmentRef'], actual: $action['fields']);
+		$this->assertSame(expected: 'file', actual: $action['fieldConfigs']['attachmentRef']['type']);
+		$this->assertFalse(condition: $action['fieldConfigs']['attachmentRef']['multiple']);
+		$this->assertTrue(condition: $action['fieldConfigs']['title']['required']);
+
+		$page   = array_column($manifest['pages'], null, 'id')['studentDocuments'];
+		$offers = array_column(array_filter($page['blocks'], static fn (array $block): bool => $block['type'] === 'action'), 'action');
+		$this->assertSame(expected: ['requestProofOfEnrolment', 'requestResultsOverview', 'uploadStudentDocument'], actual: $offers);
+
+		// Within each enrolment the rows read under their kind (Rapporten, Keuzes en verklaringen, ...).
+		$documents = array_values(array_filter($page['blocks'], static fn (array $block): bool => $block['type'] === 'documents'));
+		$this->assertSame(expected: 'group', actual: $documents[0]['groupBy']);
+
+		// The shipped schema holds every field the action asks and the learner it stamps.
+		$register = json_decode((string) file_get_contents(__DIR__.'/../../../lib/Settings/learniq_register.json'), true);
+		$schemas  = array_column($register['components']['schemas'], null, 'slug');
+		$this->assertContains(needle: 'learner-document', haystack: $register['components']['registers']['learniq']['schemas']);
+		$schema = $schemas['learner-document'];
+		foreach (array_merge($action['fields'], [$action['scopeField']]) as $field) {
+			$this->assertArrayHasKey(key: $field, array: $schema['properties'], message: $field);
+		}
+
+		$this->assertSame(expected: ['learnerRef', 'title'], actual: $schema['required']);
+		$this->assertSame(expected: ['learnerRef'], actual: $schema['x-openregister-processing']['dataCategories']);
+	}//end testTheLearnerAddsADocumentToHerOwnDossier()
+
+	/**
 	 * Student create-actions whitelist intake fields only — no grade, status,
 	 * lifecycle or staff field is exposed.
 	 *
@@ -368,7 +460,10 @@ class PortalContributionProviderTest extends TestCase {
 				'leaveWorkGroup',
 				'checkIn',
 				'requestProofOfEnrolment',
+				'requestResultsOverview',
+				'uploadStudentDocument',
 				'signUpForElective',
+				'signUpForElectiveLesson',
 				'bookConferenceSlotAsPupil'
 			],
 			array_column($actions, 'id')
@@ -382,12 +477,22 @@ class PortalContributionProviderTest extends TestCase {
 		$this->assertSame(expected: '/apps/learniq/api/portal/proof-of-enrolment', actual: $proof['endpoint']);
 		$this->assertSame(expected: [], actual: $proof['fields']);
 		$this->assertSame(expected: 'learnerRef', actual: $proof['scopeClaim']);
+		// The PDF is kept on her enrolment: the site reads her enrolments again after it.
+		$this->assertSame(expected: ['learniq', 'enrolment'], actual: [$proof['register'], $proof['schema']]);
+
+		// T3: the overview of her results is asked the same way.
+		$results = $byId['requestResultsOverview'];
+		$this->assertSame(expected: 'endpoint-forward', actual: $results['type']);
+		$this->assertSame(expected: '/apps/learniq/api/portal/results-overview', actual: $results['endpoint']);
+		$this->assertSame(expected: [], actual: $results['fields']);
+		$this->assertSame(expected: 'learnerRef', actual: $results['scopeClaim']);
+		$this->assertSame(expected: ['learniq', 'enrolment'], actual: [$results['register'], $results['schema']]);
 
 		$submission = $byId['createSubmission'];
 		$this->assertSame('create', $submission['type']);
 		$this->assertSame('submission', $submission['schema']);
 		$this->assertSame('learnerRef', $submission['scopeField']);
-		$this->assertSame(['assignmentId', 'attachmentRefs'], $submission['fields']);
+		$this->assertSame(['assignmentId', 'attachmentRefs', 'learnerNote'], $submission['fields']);
 
 		// internship-hours: she enters a week of her own placement's hours and
 		// nothing else. Who she is, when she sent it, the hours her trainer
@@ -474,7 +579,7 @@ class PortalContributionProviderTest extends TestCase {
 		$this->assertArrayHasKey('fieldConfigs', $submission);
 		// Every field she is asked for carries a label, the file field included
 		// (pupil-flows.spec.ts found the form drawn with its field names).
-		$this->assertSame(['assignmentId', 'attachmentRefs'], array_keys($submission['fieldConfigs']));
+		$this->assertSame(['assignmentId', 'attachmentRefs', 'learnerNote'], array_keys($submission['fieldConfigs']));
 
 		$file = $submission['fieldConfigs']['attachmentRefs'];
 		$this->assertContains('attachmentRefs', $submission['fields']);
@@ -666,7 +771,7 @@ class PortalContributionProviderTest extends TestCase {
 
 		// Parent grade/attendance/excuse projections mirror the student ones.
 		// site-guardian-portal-design: a grade names its subject, its test and its weight.
-		$gradeFields = ['learnerRef', 'courseId', 'courseName', 'methodName', 'methodBlock', 'weight', 'curriculumPlanId', 'componentId', 'value', 'gradeScaleId', 'period', 'gradedAt'];
+		$gradeFields = ['learnerRef', 'courseId', 'courseName', 'componentLabel', 'methodName', 'methodBlock', 'weight', 'curriculumPlanId', 'componentId', 'value', 'gradeScaleId', 'period', 'gradedAt'];
 		$this->assertSame($gradeFields, $byId['parentGrades']['fields']);
 		$student = [];
 		foreach ((new PortalContributionProvider())->getContribution(['audience' => 'student'])['collections'] as $collection) {
@@ -883,8 +988,9 @@ class PortalContributionProviderTest extends TestCase {
 		// The absence report, ending an open illness, then the three conference
 		// actions (direct-conference-booking, absence-reports-seen-and-ended),
 		// then the permission answer (permission-slips), then the leave request
-		// (leave-requests-decided-by-the-school).
-		$this->assertCount(7, $manifest['actions']);
+		// (leave-requests-decided-by-the-school), then the application for a
+		// place (capability-rows-say-what-they-do 2.2).
+		$this->assertCount(expectedCount: 8, haystack: $manifest['actions']);
 		$this->assertSame('reportRecovered', $manifest['actions'][1]['id']);
 		$action = $manifest['actions'][0];
 
@@ -920,7 +1026,8 @@ class PortalContributionProviderTest extends TestCase {
 
 		$this->assertIsArray($manifest);
 		$this->assertSame('Learniq', $manifest['label']);
-		$this->assertSame([], $manifest['notifications']);
+		// One notice: the school coach's reminder of waiting hours (bpv-coach-today-and-placement-board T5).
+		$this->assertSame(expected: ['placement.hours-reminder'], actual: array_column($manifest['notifications'], 'ruleKey'));
 
 		$collections = $manifest['collections'];
 		// Her placements, the portfolios shared with her, the assessments she
@@ -994,7 +1101,7 @@ class PortalContributionProviderTest extends TestCase {
 		$this->assertSame([], $manifest['notifications']);
 		// Read-only — zero create-actions.
 		// Read-only apart from the assessment he is assigned to, through learniq's own endpoint.
-		$this->assertSame(['assessPracticalExam'], array_column($manifest['actions'], 'id'));
+		$this->assertSame(expected: ['assessPracticalExam', 'signPracticalExam'], actual: array_column($manifest['actions'], 'id'));
 		$this->assertSame('endpoint-forward', $manifest['actions'][0]['type']);
 		$this->assertSame('/apps/learniq/api/portal/practical-exam-assessments', $manifest['actions'][0]['endpoint']);
 		$this->assertSame('externalAssessorId', $manifest['actions'][0]['subjectField']);
@@ -1011,7 +1118,10 @@ class PortalContributionProviderTest extends TestCase {
 		$this->assertSame('externalAssessorId', $exams['scopeField']);
 		$this->assertSame('externalAssessorId', $exams['scopeClaim']);
 		$this->assertSame(['lifecycle' => 'assigned'], $exams['filter']);
-		$this->assertSame(['sittingStartsAt', 'learnerName', 'examTitle', 'role'], array_column($exams['columns'], 'field'));
+		$this->assertSame(
+			expected: ['sittingStartsAt', 'learnerName', 'examTitle', 'sittingRoom', 'role'],
+			actual: array_column(array: $exams['columns'], column_key: 'field')
+		);
 		foreach (array_column($exams['columns'], 'field') as $field) {
 			$this->assertContains($field, $exams['fields'], $field);
 		}
@@ -1113,21 +1223,25 @@ class PortalContributionProviderTest extends TestCase {
 			$this->assertNotContains($server, $visit['fields'], $server);
 		}
 
-		// The POK signature is a contract signature, not an assessment: it keeps
-		// its substantial floor until Ruben says otherwise.
+		// Since an-invited-trainer-may-activate-a-placement an invited trainer
+		// may sign the POK (Ruben, 25 November 2026). It posts to learniq's own
+		// endpoint, because only a forward carries the sign-in level, and the
+		// form sends only the agreement: who signed, in which role, when, how
+		// and how surely are the server's.
 		$signature = $byId['signPraktijkovereenkomst'];
-		$this->assertSame('substantial', $signature['minTrust']);
-		$this->assertSame('create', $signature['type']);
-		$this->assertSame('pok-signature', $signature['schema']);
-		$this->assertSame('signerId', $signature['scopeField']);
+		$this->assertSame(expected: 'endpoint-forward', actual: $signature['type']);
+		$this->assertSame(expected: '/apps/learniq/api/portal/pok-signatures', actual: $signature['endpoint']);
+		$this->assertSame(expected: 'POST', actual: $signature['method']);
+		$this->assertArrayNotHasKey(key: 'schema', array: $signature);
+		$this->assertSame(expected: 'practicalTrainerId', actual: $signature['subjectField']);
 		$this->assertSame('practicalTrainerId', $signature['scopeClaim']);
-		$this->assertSame('substantial', $signature['minTrust']);
-		$this->assertSame(
-			['subjectId', 'subjectVersion', 'assuranceLevel', 'method', 'evidenceRef'],
-			$signature['fields']
-		);
+		$this->assertSame(expected: 'low', actual: $signature['minTrust']);
+		$this->assertSame(expected: ['subjectId'], actual: $signature['fields']);
+		foreach (['signerRole', 'subjectVersion', 'assuranceLevel', 'method'] as $server) {
+			$this->assertNotContains(needle: $server, haystack: $signature['fields'], message: $server);
+		}
 
-		// Neither create lets the client set a staff/grade/status field.
+		// Neither action lets the client set a staff/grade/status field.
 		foreach (['assessorId', 'signerId', 'lifecycle', 'signedAt'] as $forbidden) {
 			$this->assertNotContains($forbidden, $assessment['fields']);
 			$this->assertNotContains($forbidden, $signature['fields']);
@@ -1203,7 +1317,11 @@ class PortalContributionProviderTest extends TestCase {
 				$props = $propsBySlug[$slug];
 
 				// A forward join (match: id) compares the row's own identity token.
-				$identity = (($collection['via']['match'] ?? '') === 'id') ? ['id'] : [];
+				// A forward join (match: id, or no match at all) compares the row's own identity token.
+				$identity = [];
+				if (isset($collection['via']) === true && in_array(($collection['via']['match'] ?? 'id'), ['id'], true) === true) {
+					$identity = ['id'];
+				}
 				$this->assertContains($collection['scopeField'], array_merge($props, $identity), "scopeField on '$slug' not in register");
 				foreach (($collection['fields'] ?? []) as $field) {
 					$this->assertContains($field, $props, "field '$field' on '$slug' not in register");
@@ -1280,6 +1398,33 @@ class PortalContributionProviderTest extends TestCase {
 		$this->assertSame(['lifecycle' => 'booking-open'], $rounds['filter']);
 	}//end testParentBooksAConferenceForTheirOwnChildOnly()
 	/**
+	 * The student contribution tells portaliq where her own school and
+	 * groups are, so the school's events reach the pupil herself; the
+	 * school collection reads only her own profile's schoolId.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-student-contribution-declares-the-pupils-own-audience
+	 */
+	public function testTheStudentContributionDeclaresHerOwnAudience(): void {
+		$manifest = $this->provider->getContribution(subject: self::STUDENT_SUBJECT);
+		$collections = array_column($manifest['collections'], null, 'id');
+
+		$this->assertSame(expected: ['collection' => 'studentOwnSchool', 'field' => 'schoolId'], actual: $manifest['learnerAudience']['school']);
+		$this->assertSame(expected: ['collection' => 'studentEnrolments', 'field' => 'cohortId'], actual: $manifest['learnerAudience']['groups']);
+
+		$school = $collections['studentOwnSchool'];
+		$this->assertSame(expected: 'learner-profile', actual: $school['schema']);
+		$this->assertSame(expected: 'learnerRef', actual: $school['scopeClaim']);
+		$this->assertSame(expected: ['enrolment', 'learnerRef'], actual: [$school['via']['schema'], $school['via']['scopeField']]);
+		$this->assertFalse(condition: $school['listable']);
+		$this->assertSame(expected: ['schoolId'], actual: $school['fields']);
+
+		$this->assertSame(expected: 'learnerRef', actual: $collections['studentEnrolments']['scopeField']);
+		$this->assertContains(needle: 'cohortId', haystack: $collections['studentEnrolments']['fields']);
+	}//end testTheStudentContributionDeclaresHerOwnAudience()
+
+	/**
 	 * The parent contribution tells portaliq which collections give the
 	 * guardian's news audience, and each named collection exists.
 	 *
@@ -1329,7 +1474,7 @@ class PortalContributionProviderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/student-portal-reads-like-the-boards/specs/portal-contribution/spec.md#requirement-the-student-pages-use-the-words-of-the-boards
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-student-pages-use-the-words-of-the-boards
 	 */
 	public function testStudentGradesHaveReadableColumns(): void {
 		$manifest = $this->provider->getContribution(self::STUDENT_SUBJECT);
@@ -1355,7 +1500,7 @@ class PortalContributionProviderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/student-portal-reads-like-the-boards/specs/portal-contribution/spec.md#requirement-the-student-pages-use-the-words-of-the-boards
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-student-pages-use-the-words-of-the-boards
 	 */
 	public function testHoursPageIsInTheMenuAndASentBackWeekSaysSo(): void {
 		$manifest = $this->provider->getContribution(self::STUDENT_SUBJECT);
@@ -1368,6 +1513,27 @@ class PortalContributionProviderTest extends TestCase {
 		$status = array_column($weeks['columns'], null, 'field')['lifecycle'];
 		$this->assertSame('Sent back', $status['valueLabels']['rejected']);
 	}//end testHoursPageIsInTheMenuAndASentBackWeekSaysSo()
+
+	/**
+	 * A returned week's message carries "Uren aanpassen": the inbox
+	 * collection reads the week's server-written link, and the hours page it
+	 * opens holds the day form (bpv-hours-per-day T3).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/bpv/spec.md#requirement-a-returned-week-names-the-day-and-the-question
+	 */
+	public function testAReturnedWeekMessageLinksToTheDayForm(): void {
+		$manifest = $this->provider->getContribution(self::STUDENT_SUBJECT);
+		$returned = array_column($manifest['collections'], null, 'id')['studentReturnedHours'];
+		self::assertSame(expected: 'returnAction', actual: $returned['actionField']);
+		self::assertContains(needle: 'returnAction', haystack: $returned['fields']);
+
+		$page = array_column($manifest['pages'], null, 'id')['studentHourWeeks'];
+		self::assertStringStartsWith(prefix: '/mijn/learniq/' . $page['id'] . '/', string: (new HourReturnSubject())->linkFor(weekId: 'w1')['href']);
+		self::assertContains(needle: ['type' => 'action', 'action' => 'writeHourDay'], haystack: $page['blocks']);
+		self::assertContains(needle: 'writeHourDay', haystack: array_column($manifest['actions'], 'id'));
+	}//end testAReturnedWeekMessageLinksToTheDayForm()
 
 	/**
 	 * The placement reads in words (no "Period From" or "Lifecycle State"),
@@ -1407,7 +1573,7 @@ class PortalContributionProviderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/board-data-the-schemas-lacked/specs/portal-contribution/spec.md#requirement-the-placement-page-shows-the-agreements-and-the-work-processes
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-placement-page-shows-the-agreements-and-the-work-processes
 	 */
 	public function testThePlacementShowsItsAgreementsAndWorkProcesses(): void {
 		$manifest    = $this->provider->getContribution(self::STUDENT_SUBJECT);
@@ -1432,5 +1598,10 @@ class PortalContributionProviderTest extends TestCase {
 		self::assertSame('Agreements', $blocks['detail']['label']);
 		$table = array_values(array_filter($page['blocks'], static fn (array $b): bool => ($b['collection'] ?? '') === 'studentWorkProcesses'))[0];
 		self::assertSame('bpvPlacementId', $table['recordField']);
+
+		// "Je begeleiders" names the trainer as one name, "Petra Bakker" (portaliq dated-row-title-template).
+		$supervisors = array_values(array_filter($page['blocks'], static fn (array $b): bool => ($b['collection'] ?? '') === 'studentTrainers'))[0];
+		self::assertSame(expected: '{givenName} {familyName}', actual: $supervisors['titleTemplate']);
+		self::assertSame(expected: ['givenName', 'familyName'], actual: $supervisors['titleFields']);
 	}//end testThePlacementShowsItsAgreementsAndWorkProcesses()
 }//end class

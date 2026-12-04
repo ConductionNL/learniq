@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/pupil-books-support-lessons-and-mentor-talks/specs/portal-contribution/spec.md#requirement-a-pupil-reads-her-schools-open-support-lessons-and-signs-herself-up
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-a-pupil-reads-her-schools-open-support-lessons-and-signs-herself-up
  */
 
 declare(strict_types=1);
@@ -26,6 +26,7 @@ namespace OCA\Learniq\Tests\Unit\Listener;
 
 use OCA\Learniq\Kernel\Contracts\ElectiveServiceInterface;
 use OCA\Learniq\Listener\ElectiveOfferCopiesStamp;
+use OCA\Learniq\Service\ElectiveLessonRows;
 use OCA\Learniq\Service\ElectiveOfferCopies;
 use OCA\Learniq\Service\ListenerSchemaResolver;
 use OCA\Learniq\Tests\Support\OrEntityFactory;
@@ -69,6 +70,13 @@ class ElectiveOfferCopiesStampTest extends TestCase {
 	private array $asked = [];
 
 	/**
+	 * The offers whose lesson rows were brought in line.
+	 *
+	 * @var array<int, string>
+	 */
+	private array $synced = [];
+
+	/**
 	 * The listener.
 	 *
 	 * @param array<string, mixed>|null $stored The stored offer.
@@ -105,7 +113,26 @@ class ElectiveOfferCopiesStampTest extends TestCase {
 			}
 		);
 
-		return new ElectiveOfferCopiesStamp(schemas: $resolver, electives: $electives, copies: $copies, objects: $objects, logger: new NullLogger());
+		$lessonRows = $this->createMock(originalClassName: ElectiveLessonRows::class);
+		$lessonRows->method('sync')->willReturnCallback(
+			function (array $offer) use ($throws): int {
+				if ($throws === true) {
+					throw new RuntimeException('locked');
+				}
+
+				$this->synced[] = (string)$offer['id'];
+				return 1;
+			}
+		);
+
+		return new ElectiveOfferCopiesStamp(
+			schemas: $resolver,
+			electives: $electives,
+			copies: $copies,
+			lessonRows: $lessonRows,
+			objects: $objects,
+			logger: new NullLogger()
+		);
 	}//end stamp()
 
 	/**
@@ -140,7 +167,7 @@ class ElectiveOfferCopiesStampTest extends TestCase {
 	}//end testAnOfferWriteCarriesTheCopies()
 
 	/**
-	 * A saved sign-up saves its offer again with fresh copies, without RBAC;
+	 * A saved sign-up saves its offer again, without RBAC, so its updating event stamps fresh copies;
 	 * an unchanged offer, an unknown offer or a sign-up without one is not saved.
 	 *
 	 * @return void
@@ -151,7 +178,8 @@ class ElectiveOfferCopiesStampTest extends TestCase {
 		$this->stamp(stored: $stored)->handle(new ObjectCreatedEvent($signUp));
 
 		self::assertCount(expectedCount: 1, haystack: $this->saved);
-		self::assertSame(expected: array_merge($stored, self::COPIES), actual: $this->saved[0]['object']);
+		// Saved as stored: the read-only copies are written by the save's own updating event.
+		self::assertSame(expected: $stored, actual: $this->saved[0]['object']);
 		self::assertSame(expected: 'offer-1', actual: $this->saved[0]['uuid']);
 		self::assertSame(expected: 'elective-offer', actual: $this->saved[0]['schema']);
 		self::assertFalse(condition: $this->saved[0]['_rbac']);
@@ -165,7 +193,27 @@ class ElectiveOfferCopiesStampTest extends TestCase {
 		$this->stamp(stored: $stored)->handle(new ObjectCreatedEvent(OrEntityFactory::make(['status' => 'signed-up'], 'elective-sign-up')));
 		$this->stamp(stored: $stored)->handle(new ObjectCreatedEvent(OrEntityFactory::make(['offerId' => 'offer-1'], 'session')));
 		self::assertCount(expectedCount: 2, haystack: $this->saved);
+		// Every sign-up write of a known offer brings its lesson rows in line, changed copies or not.
+		self::assertSame(expected: ['offer-1', 'offer-1', 'offer-1'], actual: $this->synced);
 	}//end testASignUpRefreshesItsOffer()
+
+	/**
+	 * A written offer brings its own lesson rows in line; an offer write
+	 * still being made (the creating event) does not, its rows follow once
+	 * it is stored.
+	 *
+	 * @return void
+	 */
+	public function testAWrittenOfferSyncsItsLessonRows(): void {
+		$offer = OrEntityFactory::make(['name' => 'Steunles'], 'elective-offer', uuid: 'offer-1');
+		$this->stamp(stored: ['id' => 'offer-1', 'lifecycle' => 'open'])->handle(new ObjectCreatingEvent($offer));
+		self::assertSame(expected: [], actual: $this->synced);
+
+		$this->stamp(stored: ['id' => 'offer-1', 'lifecycle' => 'open'])->handle(new ObjectCreatedEvent($offer));
+		$this->stamp(stored: ['id' => 'offer-1', 'lifecycle' => 'open'])->handle(new ObjectUpdatedEvent($offer, $offer));
+		self::assertSame(expected: ['offer-1', 'offer-1'], actual: $this->synced);
+		self::assertSame(expected: [], actual: $this->saved, message: 'an offer write saves no offer');
+	}//end testAWrittenOfferSyncsItsLessonRows()
 
 	/**
 	 * A failing save is logged, never thrown into the sign-up it follows.

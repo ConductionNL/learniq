@@ -22,7 +22,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/board-data-the-schemas-lacked/specs/portal-contribution/spec.md#requirement-a-course-row-says-how-many-places-are-left
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-a-course-row-says-how-many-places-are-left
  */
 
 declare(strict_types=1);
@@ -32,7 +32,7 @@ namespace OCA\Learniq\Portal;
 /**
  * Places left on a course date.
  *
- * @spec openspec/changes/board-data-the-schemas-lacked/specs/portal-contribution/spec.md#requirement-a-course-row-says-how-many-places-are-left
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-a-course-row-says-how-many-places-are-left
  */
 class CoursePlaces {
 
@@ -72,7 +72,7 @@ class CoursePlaces {
 	 *
 	 * @return array<string, int>
 	 *
-	 * @spec openspec/changes/board-data-the-schemas-lacked/specs/portal-contribution/spec.md#requirement-a-course-row-says-how-many-places-are-left
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-course-row-says-how-many-places-are-left
 	 */
 	public function taken(string $namespace): array {
 		$taken = [];
@@ -102,7 +102,7 @@ class CoursePlaces {
 	 *
 	 * @return int|null
 	 *
-	 * @spec openspec/changes/board-data-the-schemas-lacked/specs/portal-contribution/spec.md#requirement-a-course-row-says-how-many-places-are-left
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-course-row-says-how-many-places-are-left
 	 */
 	public function left(mixed $capacity, int $taken): ?int {
 		if (is_int($capacity) === false) {
@@ -120,7 +120,7 @@ class CoursePlaces {
 	 *
 	 * @return array<string, string>
 	 *
-	 * @spec openspec/changes/board-data-the-schemas-lacked/specs/portal-contribution/spec.md#requirement-a-course-row-says-how-many-places-are-left
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-course-row-says-how-many-places-are-left
 	 */
 	public function note(?int $left): array {
 		if ($left === null) {

@@ -97,11 +97,27 @@ class PortalContributionProvider {
 			'accept' => ['.pdf', '.doc', '.docx', '.odt', '.pptx', '.jpg', '.png'],
 			'maxSizeMb' => 20,
 		],
+		// "Toelichting (hoeft niet)" under the files (vaartveld/HandIn).
+		'learnerNote' => ['label' => 'Explanation', 'required' => false, 'size' => 'large'],
 	];
 
 	private const CREATE_SUBMISSION_FIELDS = [
 		'assignmentId',
 		'attachmentRefs',
+		'learnerNote',
+	];
+
+	/**
+	 * "Inleveren" creates the draft and hands it in through `handIn`;
+	 * "Bewaren als concept" keeps the draft (vaartveld/HandIn, portaliq
+	 * create-action-follow-up). Older portaliq drops the key and keeps
+	 * one button that saves the draft, as before.
+	 */
+	private const CREATE_SUBMISSION_FOLLOW_UP = [
+		'action' => 'handIn',
+		'collection' => 'studentSubmissions',
+		'skipLabel' => 'Keep as draft',
+		'note' => 'After Hand in, your teacher sees your work at once. Only you see a draft, until you hand it in.',
 	];
 
 	private const EXCUSE_REQUEST_REASON_KIND = [
@@ -182,6 +198,17 @@ class PortalContributionProvider {
 		'help' => 'Ill and not better yet? Leave it empty and report better later.',
 	];
 
+	// The guardian's one "Wanneer?" question fills `dateFrom` and `dateTo`
+	// (trainer-reads-whose-week-it-is T3, portaliq REQ-SDR-001).
+	private const PARENT_EXCUSE_REQUEST_WHEN = [
+		'label' => 'When?',
+		'required' => true,
+		'widget' => 'dateChoices',
+		'dateChoices' => 2,
+		'rangeEnd' => 'dateTo',
+		'openEndWhen' => ['field' => 'reasonKind', 'values' => ['illness']],
+	];
+
 	private const PARENT_EXCUSE_REQUEST_CONFIRMATION = [
 		'title' => 'Your report has been sent',
 		'body' => 'The teacher sees it in the class right away. In the list of absence reports you see when the teacher has decided.',
@@ -193,6 +220,8 @@ class PortalContributionProvider {
 		// Readable copies and the weight (site-guardian-portal-design):
 		// the subject and test a grade is for, and how often it counts.
 		'courseName',
+		// The test's name from the plan (vaartveld/Detail).
+		'componentLabel',
 		'methodName',
 		'methodBlock',
 		'weight',
@@ -297,11 +326,27 @@ class PortalContributionProvider {
 	 *
 	 * @return array<int, array<string, mixed>>
 	 *
-	 * @spec openspec/changes/portal-public-index/specs/portal-contribution/spec.md#requirement-a-school-offers-its-portal-an-index-of-its-public-courses-programmes-and-school-days
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-school-offers-its-portal-an-index-of-its-public-courses-programmes-and-school-days
 	 */
 	public function getPublicIndex(string $portal): array {
 		return ($this->publicIndex?->forPortal(portal: $portal) ?? []);
 	}//end getPublicIndex()
+
+	/**
+	 * The page of one public course or programme (portaliq
+	 * public-detail-page-for-a-provider-item); null when the portal's index
+	 * does not list it, or without the service.
+	 *
+	 * @param string $portal The portal slug.
+	 * @param string $id     The item's id in the public index.
+	 *
+	 * @return array<string, mixed>|null
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-public-course-or-programme-has-a-page-of-its-own
+	 */
+	public function getPublicDetail(string $portal, string $id): ?array {
+		return $this->publicIndex?->detailFor(portal: $portal, id: $id);
+	}//end getPublicDetail()
 
 	/**
 	 * The steps of a work placement, for the student's and the trainer's placement page.
@@ -312,7 +357,7 @@ class PortalContributionProvider {
 	 *
 	 * @return array<int, array<string, string>>
 	 *
-	 * @spec openspec/changes/site-workplace-trainer-portal-design/specs/portal-contribution/spec.md#requirement-new-a-placement-shows-where-it-stands
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-new-a-placement-shows-where-it-stands
 	 */
 	public function bpvPlacementSteps(string $id): array {
 		return ($this->placementSteps?->forPlacement(placementId: $id) ?? []);
@@ -328,7 +373,7 @@ class PortalContributionProvider {
 	 *
 	 * @return array<int, array{staffRef: string, name: string, role: string}>
 	 *
-	 * @spec openspec/changes/portal-message-contacts/specs/portal-contribution/spec.md#requirement-a-guardian-and-a-pupil-may-write-to-the-teachers-of-the-pupils-current-groups
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-guardian-and-a-pupil-may-write-to-the-teachers-of-the-pupils-current-groups
 	 */
 	public function childMessageContacts(string $id): array {
 		return ($this->records?->contacts?->childContacts(profileId: $id) ?? []);
@@ -341,7 +386,7 @@ class PortalContributionProvider {
 	 *
 	 * @return array<int, array{staffRef: string, name: string, role: string}>
 	 *
-	 * @spec openspec/changes/portal-message-contacts/specs/portal-contribution/spec.md#requirement-a-guardian-and-a-pupil-may-write-to-the-teachers-of-the-pupils-current-groups
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-guardian-and-a-pupil-may-write-to-the-teachers-of-the-pupils-current-groups
 	 */
 	public function ownMessageContacts(string $id): array {
 		return ($this->records?->contacts?->ownContacts(enrolmentId: $id) ?? []);
@@ -356,7 +401,7 @@ class PortalContributionProvider {
 	 *
 	 * @return array<int, array<string, mixed>>
 	 *
-	 * @spec openspec/changes/guardian-reports-and-documents/specs/portal-contribution/spec.md#requirement-a-guardian-reads-her-childrens-published-reports-and-the-schools-papers-on-one-page
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-guardian-reads-her-childrens-published-reports-and-the-schools-papers-on-one-page
 	 */
 	public function childDocuments(string $id): array {
 		return ($this->records?->documents?->childReports(profileId: $id) ?? []);
@@ -370,7 +415,7 @@ class PortalContributionProvider {
 	 *
 	 * @return array<int, array<string, mixed>>
 	 *
-	 * @spec openspec/changes/guardian-reports-and-documents/specs/portal-contribution/spec.md#requirement-a-guardian-reads-her-childrens-published-reports-and-the-schools-papers-on-one-page
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-guardian-reads-her-childrens-published-reports-and-the-schools-papers-on-one-page
 	 */
 	public function schoolDocuments(string $id): array {
 		return ($this->records?->documents?->schoolPapers(schoolId: $id) ?? []);
@@ -386,11 +431,27 @@ class PortalContributionProvider {
 	 *
 	 * @return array<int, array<string, mixed>>
 	 *
-	 * @spec openspec/changes/school-documents-on-the-portal/specs/portal-contribution/spec.md#requirement-each-school-audience-offers-its-own-documents-grouped-per-record
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-each-school-audience-offers-its-own-documents-grouped-per-record
 	 */
 	public function studentDocuments(string $id): array {
 		return ($this->records?->learner?->forEnrolment(enrolmentId: $id) ?? []);
 	}//end studentDocuments()
+
+	/**
+	 * The `documents` provider of `employerCompany`: the files kept on her
+	 * company's row, such as the ZIP of every valid certificate she asked
+	 * for. Portaliq calls this only for the company row it read through
+	 * her own scoped collection.
+	 *
+	 * @param string $id The company's client-organisation id.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-an-employer-downloads-every-valid-certificate-at-once
+	 */
+	public function employerDocuments(string $id): array {
+		return ($this->records?->files?->forRecord(schema: 'client-organisation', row: ['id' => $id]) ?? []);
+	}//end employerDocuments()
 
 	/**
 	 * The audiences this provider contributes to (contract v2, preferred).
@@ -403,7 +464,7 @@ class PortalContributionProvider {
 	 * @spec openspec/specs/portal-contribution/spec.md
 	 * @spec openspec/specs/bpv/spec.md#requirement-praktijkopleider-portal-access-is-a-direct-scope-portalcontributionprovider-audience
 	 * @spec openspec/specs/eportfolio/spec.md#requirement-bpv-praktijkopleider-and-external-assessor-sharing-reuse-the-adr-046-portal-audience-mechanism
-	 * @spec openspec/changes/employer-portal-audience/specs/portal-contribution/spec.md#requirement-an-employer-reads-only-her-own-companys-people-and-bookings
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-an-employer-reads-only-her-own-companys-people-and-bookings
 	 */
 	public function getAudiences(): array {
 		return ['student', 'parent', 'praktijkopleider', 'external-assessor', EmployerSitePages::AUDIENCE, ParticipantSitePages::AUDIENCE];
@@ -488,7 +549,7 @@ class PortalContributionProvider {
 	 *
 	 * @return array<int, array<string, string>>
 	 *
-	 * @spec openspec/changes/employer-portal-audience/specs/portal-contribution/spec.md#requirement-a-booking-tells-the-employer-what-still-waits-for-her
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-booking-tells-the-employer-what-still-waits-for-her
 	 */
 	public function employerBookingSteps(string $id): array {
 		return ($this->bookingSteps?->forBooking(bookingId: $id) ?? []);
@@ -517,6 +578,7 @@ class PortalContributionProvider {
 			$own->studentResultCollections(),
 			$own->studentActivityCollections(site: $site),
 			[$own->studentTestsCollection(), $site->homeworkCollection(), $site->attendanceSummaryCollection(), $site->sessionsCollection()],
+			[$own->studentOwnSchoolCollection(), (new StudentSubjectPage())->collection()],
 			$booking->electiveCollections(),
 			$booking->conferenceCollections()
 		);
@@ -527,7 +589,7 @@ class PortalContributionProvider {
 			(new CatalogueFlowActions())->actions(),
 			(new WorkGroupFlowActions())->actions(),
 			(new StudentFlowActions())->actions(),
-			[$booking->signUpForElectiveAction(), $booking->bookConferenceSlotAction()]
+			[$booking->signUpForElectiveAction(), $booking->signUpForElectiveLessonAction(), $booking->bookConferenceSlotAction()]
 		);
 
 		return [
@@ -536,7 +598,10 @@ class PortalContributionProvider {
 			'actions' => $actions,
 			// The overview and a short menu (site-pupil-portal-design).
 			'pages' => $site->pages(collections: $collections, actions: $actions),
-			'notifications' => [],
+			// The pupil hears when her mentor reminds her to choose a time for the mentor talk.
+			'notifications' => [$booking->conferenceReminderRule()],
+			// Her own school and groups, so the school's events reach her (example-set-declares-its-events T3).
+			'learnerAudience' => StudentPortalCollections::LEARNER_AUDIENCE,
 		];
 
 	}//end studentContribution()
@@ -671,7 +736,10 @@ class PortalContributionProvider {
 			'minTrust' => 'low',
 			'fields' => self::CREATE_SUBMISSION_FIELDS,
 			'fieldConfigs' => self::CREATE_SUBMISSION_FIELD_CONFIGS,
-			'submitLabel' => 'Hand in your work',
+			'submitLabel' => 'Hand in',
+			'followUp' => self::CREATE_SUBMISSION_FOLLOW_UP,
+			// Her hand-in is the proof; no formal receipt in her Berichten (board vaartveld/Berichten).
+			'receipt' => false,
 		];
 
 	}//end submissionAction()
@@ -784,7 +852,9 @@ class PortalContributionProvider {
 			$this->parentActions(childJoin: $childJoin),
 			$extras->conferenceActions(),
 			(new ParentPermissionSlips())->actions(),
-			[$leave->action(childJoin: $childJoin)]
+			[$leave->action(childJoin: $childJoin)],
+			// Apply for a place in an open admissions round (capability-rows 2.2).
+			[ParentApplication::ACTION]
 		);
 
 		return [
@@ -792,7 +862,10 @@ class PortalContributionProvider {
 			'label' => 'School',
 			'collections' => $collections,
 			// One page per child, the calendar, then every other section.
-			'pages' => $record->pages(collections: $collections, actions: $actions, sections: $extras),
+			'pages' => array_merge(
+				$record->pages(collections: $collections, actions: $actions, sections: $extras),
+				[(new ParentApplication())->page()]
+			),
 			// Cross-references are checked against the guardian's children (portaliq#607).
 			'actions' => $actions,
 			// The guardian hears when the teacher answers a conference booking.
@@ -822,6 +895,7 @@ class PortalContributionProvider {
 	 * @return array<int, array<string, mixed>> Parent create-actions.
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-parent-audience-can-report-a-childs-absence-validated-against-the-callers-own-children-req-pcon-007
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-guardian-says-when-in-one-question
 	 */
 	private function parentActions(array $childJoin): array {
 		return [
@@ -844,9 +918,11 @@ class PortalContributionProvider {
 				'fieldConfigs' => [
 					// One card per child (wilgenboom/MobielDetail "Wie is er afwezig?").
 					'learnerRef' => ['label' => 'Child', 'required' => true, 'widget' => 'choices'],
-					// Today and the next day as cards, then "Een andere dag" (portaliq
-					// site-multi-step-forms REQ-SMF-005, LearniqAbsence.dc.html).
-					'dateFrom' => ['label' => 'First day absent', 'required' => true, 'widget' => 'dateChoices', 'dateChoices' => 2],
+					// One "Wanneer?" (wilgenboom/MobielDetail): today and the next day as
+					// cards, "Een andere dag" and "Meerdere dagen" (portaliq REQ-SMF-005,
+					// REQ-SDR-001). A one-day answer sends its day as `dateTo` too, an
+					// illness leaves `dateTo` open until the child is better.
+					'dateFrom' => self::PARENT_EXCUSE_REQUEST_WHEN,
 					'dateTo' => self::PARENT_EXCUSE_REQUEST_DATE_TO,
 					'reason' => ['label' => 'Reason', 'required' => true],
 					// Two cards and "Een andere reden" for the other four kinds, as the
@@ -858,7 +934,7 @@ class PortalContributionProvider {
 				],
 				'submitLabel' => 'Report the absence',
 				'successMessage' => "The school has your report. You see the teacher's decision in the list of absence reports.",
-				// The sentence above the send button and on the confirmation (board MobielDetail:
+				// The sentence above the send button and on the confirmation (board MobileDetail:
 				// "Sami is vandaag de hele dag ziek."). A date answer reads as "vandaag", "morgen" or
 				// a weekday in the page language; the child reads as the option's own label (L2-3).
 				'summary' => self::PARENT_EXCUSE_REQUEST_SUMMARY,

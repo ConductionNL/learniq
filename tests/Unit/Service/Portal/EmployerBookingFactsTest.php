@@ -16,7 +16,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/employer-portal-audience/specs/portal-contribution/spec.md#requirement-a-booking-tells-the-employer-what-still-waits-for-her
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-a-booking-tells-the-employer-what-still-waits-for-her
  */
 
 declare(strict_types=1);
@@ -101,7 +101,7 @@ class EmployerBookingFactsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/past-course-days-drop-off/specs/portal-contribution/spec.md#requirement-a-course-day-that-has-passed-is-no-longer-coming
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-course-day-that-has-passed-is-no-longer-coming
 	 */
 	public function testABookingStopsBeingComingAfterItsLastDay(): void {
 		$zone = new \DateTimeZone('Europe/Amsterdam');

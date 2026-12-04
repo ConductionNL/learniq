@@ -18,7 +18,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/capability-rows-say-what-they-do/specs/school-structure/spec.md#requirement-a-minor-s-own-subject-choice-waits-for-a-guardian-s-consent
+ * @spec openspec/specs/school-structure/spec.md#requirement-a-minor-s-own-subject-choice-waits-for-a-guardian-s-consent
  */
 
 declare(strict_types=1);
@@ -41,7 +41,7 @@ use OCP\AppFramework\Utility\ITimeFactory;
  * submit guard already refuses a learner without a profile, and holding on a
  * missing date would block every adult whose date was never entered.
  *
- * @spec openspec/changes/capability-rows-say-what-they-do/specs/school-structure/spec.md#requirement-a-minor-s-own-subject-choice-waits-for-a-guardian-s-consent
+ * @spec openspec/specs/school-structure/spec.md#requirement-a-minor-s-own-subject-choice-waits-for-a-guardian-s-consent
  */
 class GuardianConsentHold {
 
@@ -84,7 +84,7 @@ class GuardianConsentHold {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/capability-rows-say-what-they-do/specs/school-structure/spec.md#scenario-a-15-year-old-submits-their-own-choice
+	 * @spec openspec/specs/school-structure/spec.md#scenario-a-15-year-old-submits-their-own-choice
 	 */
 	public function isMinor(array $object): bool {
 		$profile = $this->profileOf(object: $object);
@@ -100,7 +100,7 @@ class GuardianConsentHold {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/capability-rows-say-what-they-do/specs/school-structure/spec.md#scenario-the-guardian-consents
+	 * @spec openspec/specs/school-structure/spec.md#scenario-the-guardian-consents
 	 */
 	public function holds(array $object): bool {
 		$profile = $this->profileOf(object: $object);
@@ -119,7 +119,7 @@ class GuardianConsentHold {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/capability-rows-say-what-they-do/specs/school-structure/spec.md#scenario-the-guardian-consents
+	 * @spec openspec/specs/school-structure/spec.md#scenario-the-guardian-consents
 	 */
 	public static function guardianConsented(array $object, array $profile): bool {
 		$by = ($object['guardianConsentBy'] ?? null);
@@ -139,7 +139,7 @@ class GuardianConsentHold {
 	 *
 	 * @return bool False when the age cannot be read.
 	 *
-	 * @spec openspec/changes/capability-rows-say-what-they-do/specs/school-structure/spec.md#scenario-a-15-year-old-submits-their-own-choice
+	 * @spec openspec/specs/school-structure/spec.md#scenario-a-15-year-old-submits-their-own-choice
 	 */
 	public static function isMinorProfile(array $profile, DateTimeImmutable $today): bool {
 		$age = self::ageOf(profile: $profile, today: $today);

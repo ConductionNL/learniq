@@ -22,6 +22,7 @@ declare(strict_types=1);
 namespace OCA\Learniq\Tests\Unit\BackgroundJob;
 
 use OCA\Learniq\BackgroundJob\EmployerBookingRestampJob;
+use OCA\Learniq\Service\Portal\BookingInvoiceRequest;
 use OCA\Learniq\Service\Portal\EmployerBookingProjection;
 use OCA\Learniq\Tests\Support\CapturingLogger;
 use OCA\Learniq\BackgroundJob\ActorForwarding;
@@ -42,6 +43,7 @@ require_once __DIR__ . '/../../Support/CapturingLogger.php';
  * or through a learner's enrolments.
  *
  * @covers \OCA\Learniq\BackgroundJob\EmployerBookingRestampJob
+ * @uses   \OCA\Learniq\Service\Portal\BookingInvoiceRequest
  * @uses   \OCA\Learniq\BackgroundJob\ForwardedJob
  * @uses   \OCA\Learniq\BackgroundJob\ActorForwarding
  */
@@ -109,6 +111,35 @@ class EmployerBookingRestampJobTest extends TestCase {
 		self::assertSame(['b-1', 'b-2'], $projected);
 		self::assertSame([], $logger->records);
 	}//end testProjectsEveryTouchedBookingOnce()
+
+	/**
+	 * Every stored booking is handed to the invoice request; a missing one is not.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-confirmed-booking-asks-shillinq-for-its-invoice
+	 */
+	public function testAStoredBookingIsHandedToTheInvoiceRequest(): void {
+		$projection = $this->createMock(originalClassName: EmployerBookingProjection::class);
+		$projection->method('project')->willReturnCallback(
+			static fn (string $bookingId): ?array => match ($bookingId) {
+				'b-1' => ['id' => 'b-1', 'lifecycle' => 'confirmed'],
+				default => null,
+			}
+		);
+		$invoices = $this->createMock(originalClassName: BookingInvoiceRequest::class);
+		$invoices->expects(self::once())->method('requestFor')->with(['id' => 'b-1', 'lifecycle' => 'confirmed'])->willReturn('inv-1');
+
+		$this->runDeferred(
+			job: new EmployerBookingRestampJob(
+				forwarding: $this->forwarding(),
+				log: new CapturingLogger(),
+				projection: $projection,
+				invoices: $invoices
+			),
+			entries: [['bookingRef' => 'b-1'], ['bookingRef' => 'b-gone']]
+		);
+	}//end testAStoredBookingIsHandedToTheInvoiceRequest()
 
 	/**
 	 * The learner lookup asks for that learner's enrolments.

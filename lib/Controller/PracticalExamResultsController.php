@@ -20,7 +20,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/practical-exam-assessment/specs/exam-board/spec.md#requirement-a-practical-exam-result-needs-both-assessors
+ * @spec openspec/specs/exam-board/spec.md#requirement-a-practical-exam-result-needs-both-assessors
  */
 
 declare(strict_types=1);
@@ -41,7 +41,7 @@ use Throwable;
 /**
  * Lists a sitting's co-signed practical exam results.
  *
- * @spec openspec/changes/practical-exam-assessment/specs/exam-board/spec.md#requirement-a-practical-exam-result-needs-both-assessors
+ * @spec openspec/specs/exam-board/spec.md#requirement-a-practical-exam-result-needs-both-assessors
  */
 class PracticalExamResultsController extends Controller {
 
@@ -71,7 +71,7 @@ class PracticalExamResultsController extends Controller {
 	 *
 	 * @return JSONResponse 200 `{results}`, or 401 / 422 / 502.
 	 *
-	 * @spec openspec/changes/practical-exam-assessment/specs/exam-board/spec.md#requirement-a-practical-exam-result-needs-both-assessors
+	 * @spec openspec/specs/exam-board/spec.md#requirement-a-practical-exam-result-needs-both-assessors
 	 */
 	#[NoAdminRequired]
 	public function index(string $examSittingId = ''): JSONResponse {

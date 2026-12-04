@@ -65,6 +65,13 @@ class SeedProfileService implements SeedProfileServiceInterface {
 	private const PROFILE_DIR = '/lib/Settings/profiles';
 
 	/**
+	 * Each descriptor's wizard card, so listing the sets does not decode them.
+	 *
+	 * @var SeedProfileCardCache
+	 */
+	private readonly SeedProfileCardCache $cards;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ExampleSetSources     $sources     The app manager, the generated set and the loaded sets record.
@@ -73,6 +80,8 @@ class SeedProfileService implements SeedProfileServiceInterface {
 	 * @param LoggerInterface       $logger      Records what was imported or skipped.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#requirement-the-wizard-lists-the-shipped-sets-next-to-the-generated-one
 	 */
 	public function __construct(
 		private readonly ExampleSetSources $sources,
@@ -80,6 +89,7 @@ class SeedProfileService implements SeedProfileServiceInterface {
 		private readonly ContainerInterface $container,
 		private readonly LoggerInterface $logger,
 	) {
+		$this->cards = new SeedProfileCardCache(container: $this->container);
 	}//end __construct()
 
 	/**
@@ -186,14 +196,21 @@ class SeedProfileService implements SeedProfileServiceInterface {
 	 *
 	 * @param string $profileId The set to import.
 	 *
-	 * @return array{objects: int, skipped: int, profile: string, portal?: array{status: string, slug?: string, theme?: string}} What was imported.
+	 * @return array{
+	 *     objects: int,
+	 *     skipped: int,
+	 *     profile: string,
+	 *     portal?: array{status: string, slug?: string, theme?: string},
+	 *     files?: array{added: int, kept: int, missing: int, failed: int}
+	 * } What was imported.
 	 *
 	 * @throws RuntimeException When the id is unknown, OpenRegister is absent, no default
 	 *                          organisation resolves, or a row could not be given it.
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-loading-a-set-imports-exactly-its-descriptor
-	 * @spec openspec/changes/demo-dates-follow-the-load-week/specs/example-sets/spec.md#requirement-a-load-moves-every-date-to-the-week-it-runs-in
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-load-moves-every-date-to-the-week-it-runs-in
 	 * @spec openspec/specs/example-sets/spec.md#requirement-example-set-rows-carry-the-instances-organisation
+	 * @spec openspec/specs/example-sets/spec.md#requirement-an-example-sets-papers-carry-a-readable-file
 	 */
 	public function install(string $profileId): array {
 		if ($profileId === self::GENERATED_PROFILE) {
@@ -225,7 +242,7 @@ class SeedProfileService implements SeedProfileServiceInterface {
 		// NIS2 in the company and training sets).
 		$result = $importer->importFromApp(
 			appId: $this->importAppId(profileId: $profileId),
-			data: $this->preparation->sharedCodes->withoutCodesHeldElsewhere(data: $data),
+			data: $this->preparation->sharedCodes->withoutCodesHeldElsewhere(data: (new ExampleSetFileList(data: $data))->descriptor()),
 			version: $this->sources->appManager->getAppVersion(AppIdentity::APP_ID),
 			force: true
 		);
@@ -233,6 +250,10 @@ class SeedProfileService implements SeedProfileServiceInterface {
 		// The seed import writes rows without an organisation; each gets the
 		// instance's, which also fixes rows an earlier load left without one.
 		$this->preparation->organisation->stamp(objects: $this->objectsOf(data: $data), organisation: $organisation);
+
+		// The papers the set declares get their file (a report card's PDF, the
+		// school guide); a row that holds one keeps it, so a reload adds nothing.
+		$files = $this->sources->files->attach(declarations: (new ExampleSetFileList(data: $data))->declared());
 
 		$this->sources->loadedSets->recordFromChoices(setId: $profileId, choices: [$data['x-openregister']['profile']]);
 
@@ -251,6 +272,7 @@ class SeedProfileService implements SeedProfileServiceInterface {
 			'skipped' => $this->sources->demoData->skippedIn(result: (array)$result),
 			'profile' => $profileId,
 			'portal'  => $portal,
+			'files'   => $files,
 		];
 	}//end install()
 
@@ -466,23 +488,33 @@ class SeedProfileService implements SeedProfileServiceInterface {
 	 * A malformed or non-profile file is SKIPPED rather than fatal: one bad
 	 * file must not make every other example set unreachable.
 	 *
+	 * Answered from the card cache while this exact file (path, size, mtime)
+	 * was read before, so listing the sets costs a stat per file.
+	 *
 	 * @param string $path The descriptor path.
 	 *
 	 * @return array{id: string, segment: string, label: string, description: string, order: int, objectCount: int, icon: string}|null The block.
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#requirement-the-wizard-lists-the-shipped-sets-next-to-the-generated-one
 	 */
 	private function readProfileMeta(string $path): ?array {
-		$data = $this->decode(path: $path);
-		if ($data === null) {
-			$this->logger->warning('[SeedProfileService] unreadable or malformed example set: ' . basename($path));
-			return null;
-		}
+		return $this->cards->remember(
+			path: $path,
+			read: function () use ($path): ?array {
+				$data = $this->decode(path: $path);
+				if ($data === null) {
+					$this->logger->warning('[SeedProfileService] unreadable or malformed example set: ' . basename($path));
+					return null;
+				}
 
-		$meta = (new SeedProfileCards())->metaOf(data: $data);
-		if ($meta === null) {
-			$this->logger->warning('[SeedProfileService] example set declares no profile block: ' . basename($path));
-		}
+				$meta = (new SeedProfileCards())->metaOf(data: $data);
+				if ($meta === null) {
+					$this->logger->warning('[SeedProfileService] example set declares no profile block: ' . basename($path));
+				}
 
-		return $meta;
+				return $meta;
+			}
+		);
 	}//end readProfileMeta()
 
 	/**

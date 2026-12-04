@@ -2,7 +2,7 @@
     "openapi": "3.0.3",
     "info": {
         "title": "Learniq",
-        "version": "0.3.15-unstable.20261121125550",
+        "version": "0.3.36-unstable.20261130132232",
         "description": "The JSON API of Learniq, the learning app for Nextcloud: courses and lessons, enrolments, assessments and submissions, attendance and check-in, timetables, credentials, the learner portal and the settings behind them. The learning records themselves are stored in OpenRegister and read and written through its API; this document covers the endpoints Learniq adds on top.\n\nEvery path is served under `/api/v1/`, the version this document describes. The unversioned `/api/` paths keep working, are deprecated, and name their `/api/v1/` successor in a `Link` header next to a `Deprecation` header. Errors are RFC 9457 problem details (`application/problem+json`), and every response carries an `API-Version` header. Paths that implement an external standard keep the formats of that standard and are not described here.",
         "contact": {
             "name": "Conduction B.V.",
@@ -78,6 +78,10 @@
         {
             "name": "cmi5-launch",
             "description": "cmi5 launch start and fetch-URL token redemption."
+        },
+        {
+            "name": "lesson-package",
+            "description": "Files of a SCORM lesson's unpacked package, for the lesson player."
         },
         {
             "name": "compliance-rollup",
@@ -256,6 +260,10 @@
             "description": "Receives one week's approval from the trainer's portal form."
         },
         {
+            "name": "portal-pok-signature",
+            "description": "The trainer signs a praktijkovereenkomst from the portal."
+        },
+        {
             "name": "portal-submission",
             "description": "Receives portaliq's hand-in forward for one pupil."
         },
@@ -372,6 +380,10 @@
             "description": "Certificates taken over from the previous system."
         },
         {
+            "name": "portal-application",
+            "description": "Applications for a place, sent from the school portal."
+        },
+        {
             "name": "portal-practical-exam",
             "description": "Receives the assessor's practical exam form from portaliq."
         },
@@ -434,6 +446,10 @@
         {
             "name": "portal-elective",
             "description": "Receives portaliq's optional-lesson sign-up forward for one pupil."
+        },
+        {
+            "name": "cohort-sync-line",
+            "description": "When the groups the caller may open were last synced from the student administration."
         }
     ],
     "paths": {
@@ -1481,6 +1497,47 @@
                     },
                     "403": {
                         "$ref": "#/components/responses/Problem403"
+                    }
+                }
+            }
+        },
+        "/cohorts/sync-line": {
+            "get": {
+                "operationId": "cohortSyncLine-show",
+                "summary": "The line saying when the caller's groups were last synced",
+                "description": "The line saying when the groups the caller may open were last synced from the student administration, or '' when none of them is synced. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "cohort-sync-line"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "503": {
+                        "description": "The groups could not be read.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
                     }
                 }
             }
@@ -4069,6 +4126,60 @@
                 }
             }
         },
+        "/lessons/{lessonId}/package/{path}": {
+            "get": {
+                "operationId": "lesson-package-file",
+                "summary": "One file of a SCORM lesson's unpacked package",
+                "description": "One file of a SCORM lesson's unpacked package, for the lesson player's iframe; relative links inside the package resolve against the same route. Read under the caller's own read of the lesson; a path leaving the package folder answers 404. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "lesson-package"
+                ],
+                "parameters": [
+                    {
+                        "name": "lessonId",
+                        "in": "path",
+                        "required": true,
+                        "description": "The lesson UUID.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "path",
+                        "in": "path",
+                        "required": true,
+                        "description": "The file path inside the package folder, e.g. index.html or img/logo.png.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The file, with its own content type.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/octet-stream": {
+                                "schema": {
+                                    "type": "string",
+                                    "format": "binary"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem404"
+                    }
+                }
+            }
+        },
         "/lessons/{lessonId}/release-status": {
             "get": {
                 "operationId": "lesson-release-status",
@@ -4545,6 +4656,39 @@
                     },
                     "404": {
                         "$ref": "#/components/responses/Problem404"
+                    }
+                }
+            }
+        },
+        "/portal/applications": {
+            "post": {
+                "operationId": "portal-application-submit",
+                "summary": "An applicant's application to an open admissions round, sent from the school portal",
+                "description": "An applicant's application to an open admissions round, sent from the school portal after a DigiD sign-in. The applicant is the signed portal subject; a closed or another school's round is refused. Public: it needs no login.",
+                "tags": [
+                    "portal-application"
+                ],
+                "security": [],
+                "parameters": [],
+                "responses": {
+                    "201": {
+                        "description": "The application was stored and submitted.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem403"
                     }
                 }
             }
@@ -5042,6 +5186,41 @@
                 "description": "Store the trainer's decision on one week of her student's hours. Public: it needs no login.",
                 "tags": [
                     "portal-hour-week"
+                ],
+                "security": [],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem403"
+                    },
+                    "502": {
+                        "$ref": "#/components/responses/Problem502"
+                    }
+                }
+            }
+        },
+        "/portal/pok-signatures": {
+            "post": {
+                "operationId": "portal-pok-signature-sign",
+                "summary": "Store the trainer's signature on a praktijkovereenkomst",
+                "description": "Store the trainer's signature on a praktijkovereenkomst, stamped with the assurance her sign-in reached. Public: it needs no login.",
+                "tags": [
+                    "portal-pok-signature"
                 ],
                 "security": [],
                 "responses": {
@@ -6869,6 +7048,34 @@
                 }
             }
         },
+        "/timetable/mentor-classes": {
+            "get": {
+                "operationId": "timetable-mentorClasses",
+                "summary": "The groups the caller is the mentor of",
+                "description": "The groups the caller is the mentor of, for the Mentor class scope of My timetable. Reads the cohorts with the caller's own rights and keeps those whose `mentorId` is the caller. A caller who mentors no group gets an empty list. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "timetable"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    }
+                }
+            }
+        },
         "/timetable/of": {
             "get": {
                 "operationId": "timetable-visibility-timetable",
@@ -7347,6 +7554,39 @@
                 }
             }
         },
+        "/portal/practical-exam-signatures": {
+            "post": {
+                "operationId": "portal-practical-exam-sign-candidate",
+                "summary": "Sign the submitted assessment of a candidate at a sitting: the portal's signing action",
+                "description": "Sign the submitted assessment of a candidate at a sitting: the portal's signing action. Public: it needs no login.",
+                "tags": [
+                    "portal-practical-exam"
+                ],
+                "security": [],
+                "parameters": [],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem403"
+                    }
+                }
+            }
+        },
         "/portal/practical-exam-sittings/{id}": {
             "get": {
                 "operationId": "portal-practical-exam-sitting",
@@ -7563,6 +7803,38 @@
                 }
             }
         },
+        "/portal/employer/certificates-archive": {
+            "post": {
+                "operationId": "portal-employer-certificates-bundle",
+                "summary": "Bundle every valid certificate of the company's people into one ZIP, kept with the company's documents",
+                "description": "Bundle every valid certificate of the company's people into one ZIP, kept with the company's documents for her to download. Public: it needs no login; the portal's signed assertion is the credential.",
+                "tags": [
+                    "portal-employer"
+                ],
+                "security": [],
+                "responses": {
+                    "201": {
+                        "description": "The ZIP is kept.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem403"
+                    }
+                }
+            }
+        },
         "/keuzedelen": {
             "get": {
                 "operationId": "keuzedeel-mine",
@@ -7674,13 +7946,102 @@
                         "$ref": "#/components/responses/Problem502"
                     }
                 }
+            },
+            "post": {
+                "operationId": "school-activity-create",
+                "summary": "Create a draft activity from the request body",
+                "description": "Create a draft activity from the request body: 400 `invalid_activity` without a title, kind, target, term start or capacity. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "school-activity"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "title": {
+                                        "type": "string",
+                                        "description": "The title."
+                                    },
+                                    "kind": {
+                                        "type": "string",
+                                        "enum": [
+                                            "club",
+                                            "sport",
+                                            "culture",
+                                            "trip",
+                                            "course",
+                                            "other"
+                                        ],
+                                        "description": "The kind of activity."
+                                    },
+                                    "target": {
+                                        "type": "object",
+                                        "description": "The school (schoolRef), groups (groupRefs) or children (childRefs)."
+                                    },
+                                    "termStart": {
+                                        "type": "string",
+                                        "description": "The first day of the term."
+                                    },
+                                    "capacity": {
+                                        "type": "integer",
+                                        "minimum": 1,
+                                        "description": "The most children with a place."
+                                    }
+                                },
+                                "required": [
+                                    "title",
+                                    "kind",
+                                    "target",
+                                    "termStart",
+                                    "capacity"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/Problem400"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem403"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem404"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Problem422"
+                    },
+                    "502": {
+                        "$ref": "#/components/responses/Problem502"
+                    }
+                }
             }
         },
         "/school-activities/{id}/open": {
             "put": {
                 "operationId": "school-activity-open",
                 "summary": "Open an activity:",
-                "description": "Open an activity: 422 `no_places` when it has no place, and it stays a draft. Needs a signed-in Nextcloud user.",
+                "description": "Open an activity: 422 `no_places` when it has no place, 422 `no_consent_statement` when it needs consent without a text; it stays a draft. Needs a signed-in Nextcloud user.",
                 "tags": [
                     "school-activity"
                 ],
@@ -7695,6 +8056,128 @@
                         }
                     }
                 ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem403"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem404"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Problem422"
+                    },
+                    "502": {
+                        "$ref": "#/components/responses/Problem502"
+                    }
+                }
+            }
+        },
+        "/school-activities/{id}/close": {
+            "put": {
+                "operationId": "school-activity-close",
+                "summary": "Close an activity for sign-up",
+                "description": "Close an activity for sign-up; it stays visible. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "school-activity"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "description": "The activity.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem403"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem404"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/Problem422"
+                    },
+                    "502": {
+                        "$ref": "#/components/responses/Problem502"
+                    }
+                }
+            }
+        },
+        "/school-activities/{id}/supervisors": {
+            "put": {
+                "operationId": "school-activity-supervisors",
+                "summary": "Replace the supervisors",
+                "description": "Replace the supervisors; answers `{activity, promoted}`. More places confirm the children who waited longest; fewer never takes a place away. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "school-activity"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "description": "The activity.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": false,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "supervisorRefs": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "string"
+                                        },
+                                        "description": "The new supervisors."
+                                    }
+                                },
+                                "additionalProperties": false
+                            }
+                        }
+                    }
+                },
                 "responses": {
                     "200": {
                         "description": "The request succeeded.",
@@ -7859,6 +8342,32 @@
                 "operationId": "portal-proof-of-enrolment-request",
                 "summary": "Render the learner's proof of enrolment for the current school year",
                 "description": "Render the learner's proof of enrolment for the current school year. Public: it needs no login.",
+                "tags": [
+                    "portal-proof-of-enrolment"
+                ],
+                "security": [],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/portal/results-overview": {
+            "post": {
+                "operationId": "portal-proof-of-enrolment-results",
+                "summary": "Render the learner's overview of results for the current school year",
+                "description": "Render the learner's overview of results for the current school year. Public: it needs no login.",
                 "tags": [
                     "portal-proof-of-enrolment"
                 ],
@@ -8829,6 +9338,415 @@
                             ]
                         }
                     }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "503": {
+                        "$ref": "#/components/responses/Problem503"
+                    }
+                }
+            }
+        },
+        "/today/counts": {
+            "get": {
+                "operationId": "today-first-counts",
+                "summary": "The role tiles on Today: per tile the user's role acts on, its count",
+                "description": "The role tiles of the signed-in user on Today: her role and, per tile that role acts on, its count (registers not filled, parent reports waiting, submissions to mark, conference times, plans ending, registers filled per group, pupils with three or more insufficient grades per year, lessons cancelled today, leave to decide). Every count covers only rows she may read. Query parameter view: '' or mentor. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "today-first"
+                ],
+                "parameters": [
+                    {
+                        "name": "view",
+                        "in": "query",
+                        "required": false,
+                        "description": "The view: empty for the user's own role, mentor for the Mentor view.",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "",
+                                "mentor"
+                            ]
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "503": {
+                        "$ref": "#/components/responses/Problem503"
+                    }
+                }
+            }
+        },
+        "/today/bpv-hours": {
+            "get": {
+                "operationId": "today-first-bpv-hours",
+                "summary": "The BPV-begeleider's hours waiting per company on Today",
+                "description": "The submitted hour weeks of the placements where the signed-in user is the school coach, per training company, the longest waiting company first: per company the students, the weeks, the hours and the oldest submitted week. Only rows she may read. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "today-first"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "503": {
+                        "$ref": "#/components/responses/Problem503"
+                    }
+                }
+            }
+        },
+        "/today/lessons": {
+            "get": {
+                "operationId": "today-first-lessons",
+                "summary": "The teacher's own lessons of today on Today",
+                "description": "My lessons today (board vaartveld/LqToday): the signed-in teacher's own lessons of today in order, each with its lesson hour, time, subject and group, room, the marks of a filled register or the group's size, and its register state (filled, open with the roll-call address, later, cancelled), the next lesson marked; a free hour between two of her lessons is a row of its own. Only groups whose register she may open. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "today-first"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "503": {
+                        "$ref": "#/components/responses/Problem503"
+                    }
+                }
+            }
+        },
+        "/today/review": {
+            "get": {
+                "operationId": "today-first-review",
+                "summary": "The hand-ins the teacher has to mark on Today",
+                "description": "Marking (board vaartveld/LqToday, Nakijken): per published or closed assignment of the signed-in teacher's own groups and courses, how many pupils handed in, how many of those she marked and what its deadline says, the latest deadline first, at most five; an assignment shows while it holds unmarked hand-ins or while it is published with its deadline within a week. Also the totals: hand-ins to mark, assignments with work to mark, hand-ins that came in today, and that last one worded for the Marking tile (arrivedLine, '19 came in today'). Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "today-first"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "503": {
+                        "$ref": "#/components/responses/Problem503"
+                    }
+                }
+            }
+        },
+        "/today/absent": {
+            "get": {
+                "operationId": "today-first-absent",
+                "summary": "The pupils absent in the teacher's lessons of today",
+                "description": "Absent in my lessons (board vaartveld/LqToday, Afwezig in mijn lessen): the pupils who miss one of the signed-in teacher's own lessons of today, by an approved or open absence report that covers today and that lesson's hour or by an absence mark in its register, each with the pupil and group and why ('Ziek · gemeld door een ouder om 07:48 uur', 'Tandarts in het 2e uur · vooraf gemeld', 'Ziek sinds vrijdag', 'Afwezig zonder melding in het 3e uur'), in the order of her lessons. Also the totals: pupils absent and pupils in her groups with a lesson of hers today, that last one worded for the Absent tile (pupilsLine, 'of 102 pupils'). Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "today-first"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "503": {
+                        "$ref": "#/components/responses/Problem503"
+                    }
+                }
+            }
+        },
+        "/today/mentor-group": {
+            "get": {
+                "operationId": "today-first-group-day",
+                "summary": "The lessons of today of the mentor's group worth knowing about",
+                "description": "Today in my mentor group (board vaartveld/LqRoleB, Vandaag in H4b): the lessons of today of the groups the signed-in user mentors that she should know about, first lesson first: the ones she teaches herself ('Nederlands, bij u' with what its register says by name, '26 aanwezig, Lucas afwezig'), and every lesson that is cancelled (its reason, pill Vervalt), moved to another room ('Economie in Lokaal 0.21', 'Niet in Lokaal 1.08', pill Ander lokaal) or taught by a substitute (pill Invaller). Also groupName. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "today-first"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "503": {
+                        "$ref": "#/components/responses/Problem503"
+                    }
+                }
+            }
+        },
+        "/today/mentor-signals": {
+            "get": {
+                "operationId": "today-first-signals",
+                "summary": "The signals in the mentor's class, one row per pupil",
+                "description": "Signals in my class (board vaartveld/LqRoleB, Signalen in mijn klas): one row per pupil of the groups the signed-in user mentors who has a signal, with its kind: attendance (an attendance flag not resolved, '4 lesuren afwezig zonder melding'), grades (a current final grade below its pass mark, 'Wiskunde A staat op 5,2'), illness (reported ill for today, 'Vandaag ziek. 6 dagen ziek sinds de zomer') or care (a dossier note by somebody else of the last 14 days, 'Nieuwe notitie van Anouk Visser, zorgcoördinator', else a support request still open). Each row {learnerId, name, initials, kind, kindLabel, what}; also groupName. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "today-first"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "503": {
+                        "$ref": "#/components/responses/Problem503"
+                    }
+                }
+            }
+        },
+        "/today/mentor-talks": {
+            "get": {
+                "operationId": "mentor-talks-index",
+                "summary": "The mentor's talks of next week, per day",
+                "description": "Mentor talks next week (board vaartveld/LqRoleB, Mentorgesprekken volgende week): the signed-in user's own conference slots of next week in the rounds of the groups she mentors, one group per day {id, name, items: [{id, time, who, free}], rest}; also line ('16 van 27 gepland · Lokaal 1.12'), room, planned, total, open, pending ([{label}] while a round is open for booking and a pupil has no time) and canRemind. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "today-first"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "503": {
+                        "$ref": "#/components/responses/Problem503"
+                    }
+                }
+            }
+        },
+        "/today/mentor-talks/reminders": {
+            "post": {
+                "operationId": "mentor-talks-remind",
+                "summary": "Remind the pupils of her mentor group who chose no time yet",
+                "description": "Herinnering sturen on the mentor talks card: the open conference invitation of every pupil of the groups the signed-in user mentors who has no chosen time, in her rounds open for booking, gets reminder 'sent' and remindedAt, which the pupil's portal notification rule conference.reminder answers. At most once a day per pupil. Answers {reminded, skipped, message}; 404 when nobody waits.",
+                "tags": [
+                    "today-first"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "503": {
+                        "$ref": "#/components/responses/Problem503"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem404"
+                    }
+                }
+            }
+        },
+        "/today/bpv-hours/reminders": {
+            "post": {
+                "operationId": "bpv-hours-reminder-remind",
+                "summary": "Remind a training company of the hours waiting for its approval",
+                "description": "Remind a training company of the hours waiting for its approval: the school coach's placements there with a submitted week get hoursReminder 'sent', which the trainer's portal notification rule answers. At most once a day per placement. Query parameter company: the company's name as the hours card lists it.",
+                "tags": [
+                    "today-first"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "503": {
+                        "$ref": "#/components/responses/Problem503"
+                    }
+                },
+                "parameters": [
+                    {
+                        "name": "company",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "The training company's name, as GET /today/bpv-hours lists it."
+                    }
+                ]
+            }
+        },
+        "/today/parent-messages": {
+            "get": {
+                "operationId": "today-messages-parent-messages",
+                "summary": "The signed-in teacher's newest conversations with parents on Today",
+                "description": "The newest three conversations with parents the signed-in user takes part in, read through portaliq's staff messaging (read only), each with its title, the pupil it is about, the last line and whether it is unread; view=mentor narrows them to the pupils of her mentor class. Without portaliq the answer has available false and no rows. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "today-first"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    }
+                },
+                "parameters": [
+                    {
+                        "name": "view",
+                        "in": "query",
+                        "required": false,
+                        "description": "The Today view; mentor narrows to the mentor class.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ]
+            }
+        },
+        "/today/exam-committee": {
+            "get": {
+                "operationId": "today-first-exam-committee",
+                "summary": "What waits for the exam committee on Today",
+                "description": "For a member of a school's exam committee: the published results not yet established, per exam sitting (the earliest sitting first), and the open items of the next meeting (objections to decide, results to establish, exemption requests to decide) with their counts. Anybody else gets two empty lists. Only rows she may read. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "today-first"
                 ],
                 "responses": {
                     "200": {

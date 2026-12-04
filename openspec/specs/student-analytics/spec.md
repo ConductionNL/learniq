@@ -61,7 +61,7 @@ ADR-005 gate, in a separate change — it MUST NOT be built as local Scholiq log
 
 - **GIVEN** a learner's prior `EngagementRiskFlag` is `resolved`
 - **WHEN** their `EngagementScore.score` crosses back below the threshold on new activity
-- **THEN** the resolved `EngagementRiskFlag` is reopened (`open`) with its history kept, as learniq/LqBetrokkenheid shows; the idempotency guard only suppresses duplicates
+- **THEN** the resolved `EngagementRiskFlag` is reopened (`open`) with its history kept, as learniq/LqEngagement shows; the idempotency guard only suppresses duplicates
   while a flag is already `open`/`in-handling`
 
 ### Requirement: Cohort/group test-score trend renders as a heat map over existing data

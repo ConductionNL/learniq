@@ -35,6 +35,8 @@ namespace OCA\Learniq\Listener\Registrar;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectTransitionedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
+use OCA\OpenRegister\Event\ObjectUpdatingEvent;
+use OCA\Learniq\Listener\AdmissionAdviceStamp;
 use OCA\Learniq\Listener\AdmissionsWaitlistPromoter;
 use OCA\Learniq\Listener\ApplicationConversionHandler;
 use OCA\Learniq\Listener\ApplicationSubmittedAtStamp;
@@ -42,6 +44,7 @@ use OCA\Learniq\Listener\AssessmentAttemptGateListener;
 use OCA\Learniq\Listener\EnrolmentPrerequisiteListener;
 use OCA\Learniq\Listener\SessionChangeNoticeHandler;
 use OCA\Learniq\Listener\SessionMoveNoticeHandler;
+use OCA\Learniq\Listener\TimetableDayNoticeHandler;
 use OCA\Learniq\Listener\SubjectChoiceEnrolmentBridge;
 use OCA\Learniq\Listener\SubjectChoiceValidator;
 use OCA\Learniq\Listener\WalletOfferConcludedListener;
@@ -81,6 +84,9 @@ class SchedulingListenerRegistrar {
 		// prerequisite gate above, and for the same reason not narrowed
 		// through ObjectEventSubscription.
 		[ObjectCreatingEvent::class, AssessmentAttemptGateListener::class],
+		// Review panel advice: only the round's panel members advise, once each, before the decision.
+		[ObjectCreatingEvent::class, AdmissionAdviceStamp::class],
+		[ObjectUpdatingEvent::class, AdmissionAdviceStamp::class],
 	];
 
 	/**
@@ -131,6 +137,10 @@ class SchedulingListenerRegistrar {
 		// affected learners/parents, moveNotice and movedAt written onto it,
 		// so the declared lessonMoved notification reaches them.
 		[ObjectUpdatedEvent::class, SessionMoveNoticeHandler::class],
+		// A group's changes of one day as one message to its pupils, on the
+		// day's first changed lesson (vaartveld/Berichten).
+		[ObjectTransitionedEvent::class, TimetableDayNoticeHandler::class],
+		[ObjectUpdatedEvent::class, TimetableDayNoticeHandler::class],
 	];
 
 	/**

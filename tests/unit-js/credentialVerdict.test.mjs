@@ -3,7 +3,7 @@
 //
 // The public certificate page's verdict from each answer of
 // GET /api/credentials/{id}/verify (certificate-verification-and-key-rotation).
-// @spec openspec/changes/certificate-verification-and-key-rotation/specs/certification/spec.md#requirement-the-verification-link-opens-a-page-that-says-in-words-what-was-checked
+// @spec openspec/specs/certification/spec.md#requirement-the-verification-link-opens-a-page-that-says-in-words-what-was-checked
 //
 // Run via `node --test tests/unit-js/` (package.json `test:js-unit`).
 

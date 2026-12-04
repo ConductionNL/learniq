@@ -142,7 +142,7 @@ class SubjectChoiceValidator implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/capability-rows-say-what-they-do/specs/school-structure/spec.md#scenario-the-guardian-consents
+	 * @spec openspec/specs/school-structure/spec.md#scenario-the-guardian-consents
 	 */
 	private function handleConsent(ObjectUpdatedEvent $event): void {
 		$entity = $event->getNewObject();
@@ -174,7 +174,7 @@ class SubjectChoiceValidator implements IEventListener {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/capability-rows-say-what-they-do/specs/school-structure/spec.md#scenario-a-15-year-old-submits-their-own-choice
+	 * @spec openspec/specs/school-structure/spec.md#scenario-a-15-year-old-submits-their-own-choice
 	 */
 	private function waitsForConsent(array $choice): bool {
 		if ($this->consentHold === null || $this->consentHold->holds(object: $choice) === false) {

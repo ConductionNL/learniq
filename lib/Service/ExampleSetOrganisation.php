@@ -95,6 +95,59 @@ class ExampleSetOrganisation {
 	}//end resolve()
 
 	/**
+	 * The slug of the instance's default organisation, or '' when it has none.
+	 *
+	 * A portal names its organisation by slug, so an example portal that binds
+	 * itself to the organisation its set's rows carry needs this, not the uuid.
+	 * Never throws: an unresolved organisation leaves the portal unbound.
+	 *
+	 * @return string
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#requirement-an-example-portal-may-bind-the-instances-default-organisation
+	 */
+	public function slug(): string {
+		try {
+			return trim((string)$this->organisations->ensureDefaultOrganisation()->getSlug());
+		} catch (Throwable $exception) {
+			$this->logger->warning(
+				'[ExampleSetOrganisation] the default organisation could not be resolved: {msg}',
+				['msg' => $exception->getMessage()]
+			);
+			return '';
+		}
+	}//end slug()
+
+	/**
+	 * A declared portal with its `organisation` set to the instance's default
+	 * one when the declaration says `bindsDefaultOrganisation`, else without one.
+	 *
+	 * The set's rows carry that organisation already, so a demo portal bound
+	 * to it lets the same load give the set's learners their portal account.
+	 * The provisioner only fills an empty field, so a portal an operator bound
+	 * keeps its organisation.
+	 *
+	 * @param array<string, mixed> $portal The declared portal.
+	 *
+	 * @return array<string, mixed> The portal without the flag, with the slug when bound.
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#requirement-an-example-portal-may-bind-the-instances-default-organisation
+	 */
+	public function bindPortal(array $portal): array {
+		$binds = (($portal['bindsDefaultOrganisation'] ?? false) === true);
+		unset($portal['bindsDefaultOrganisation'], $portal['organisation']);
+		$slug = '';
+		if ($binds === true) {
+			$slug = $this->slug();
+		}
+
+		if ($slug !== '') {
+			$portal['organisation'] = $slug;
+		}
+
+		return $portal;
+	}//end bindPortal()
+
+	/**
 	 * Give each listed row that exists and has no organisation the given one.
 	 *
 	 * Every row is tried before a failure is reported, so one bad row does not

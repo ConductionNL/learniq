@@ -6,7 +6,7 @@ kind: code
 
 ## Why
 
-Seven learniq boards draw a detail page whose object the primary school example set (po) did not contain: an aanmelding (LqCoAanmelding), a certificate and its public verification (LqLlCertificaat, LqVerifieren), an assessment item's analysis (LqItemanalyse), a peer review (LqPeerreview) and a lesson delivered as cmi5 (LqLlLesCmi5). On the demo instance every credential was soft-deleted and none of the others existed, so the boards had no id to open.
+Seven learniq boards draw a detail page whose object the primary school example set (po) did not contain: an aanmelding (LqCoRegistration), a certificate and its public verification (LqLearnerCertificate, LqVerify), an assessment item's analysis (LqItemAnalysis), a peer review (LqPeerReview) and a lesson delivered as cmi5 (LqLearnerLessonCmi5). On the demo instance every credential was soft-deleted and none of the others existed, so the boards had no id to open.
 
 ## What changes
 
@@ -14,4 +14,4 @@ Seven learniq boards draw a detail page whose object the primary school example 
 
 ## Not covered
 
-LqCfPrivacyverzoek reads OpenRegister's shared data-subject-requests register, which a learniq profile may not write (the contract allows only learniq's own register).
+LqCfPrivacyRequest reads OpenRegister's shared data-subject-requests register, which a learniq profile may not write (the contract allows only learniq's own register).

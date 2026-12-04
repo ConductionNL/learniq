@@ -16,7 +16,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/capability-rows-say-what-they-do/specs/timetabling/spec.md#requirement-a-lesson-moved-to-another-room-or-time-notifies-the-affected-learners-and-parents
+ * @spec openspec/specs/timetabling/spec.md#requirement-a-lesson-moved-to-another-room-or-time-notifies-the-affected-learners-and-parents
  */
 
 declare(strict_types=1);
@@ -151,7 +151,7 @@ class SessionMoveNoticeHandlerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/capability-rows-say-what-they-do/specs/timetabling/spec.md#scenario-a-single-lesson-moves-to-another-room
+	 * @spec openspec/specs/timetabling/spec.md#scenario-a-single-lesson-moves-to-another-room
 	 */
 	public function testASingleLessonMovedToAnotherRoomNotifiesTheGroupAndParents(): void {
 		$this->update(old: $this->lesson(), new: $this->lesson(changes: ['roomId' => self::ROOM_108]));
@@ -170,7 +170,7 @@ class SessionMoveNoticeHandlerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/capability-rows-say-what-they-do/specs/timetabling/spec.md#scenario-a-lesson-moves-to-another-time
+	 * @spec openspec/specs/timetabling/spec.md#scenario-a-lesson-moves-to-another-time
 	 */
 	public function testALessonMovedToAnotherTimeNamesTheNewTime(): void {
 		$this->update(
@@ -182,6 +182,51 @@ class SessionMoveNoticeHandlerTest extends TestCase {
 		self::assertSame(expected: 'Wiskunde B, 4 havo, 17-11-2026 13:00', actual: $this->saved[0]['moveNotice']);
 		self::assertSame(expected: ['fenna', 'daan'], actual: $this->saved[0]['affectedLearnerIds']);
 	}//end testALessonMovedToAnotherTimeNamesTheNewTime()
+
+	/**
+	 * A lesson moved to another room records the room it left, for the week grid.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/personal-timetable/spec.md#scenario-a-change-from-the-roosterkamer
+	 */
+	public function testARoomMoveRecordsTheRoomItLeft(): void {
+		$this->update(old: $this->lesson(), new: $this->lesson(changes: ['roomId' => self::ROOM_108]));
+
+		self::assertSame(expected: '2.14', actual: $this->saved[0]['movedFromRoom']);
+	}//end testARoomMoveRecordsTheRoomItLeft()
+
+	/**
+	 * A lesson moved in time only records no room it left.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/personal-timetable/spec.md#scenario-a-change-from-the-roosterkamer
+	 */
+	public function testATimeMoveRecordsNoRoomItLeft(): void {
+		$this->update(
+			old: $this->lesson(),
+			new: $this->lesson(changes: ['startsAt' => '2026-11-17T13:00:00+01:00', 'endsAt' => '2026-11-17T13:50:00+01:00'])
+		);
+
+		self::assertSame(expected: '', actual: $this->saved[0]['movedFromRoom']);
+	}//end testATimeMoveRecordsNoRoomItLeft()
+
+	/**
+	 * A location move records the location it left.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/personal-timetable/spec.md#scenario-a-change-from-the-roosterkamer
+	 */
+	public function testALocationMoveRecordsTheLocationItLeft(): void {
+		$this->update(
+			old: $this->lesson(changes: ['roomId' => null, 'location' => 'Gym']),
+			new: $this->lesson(changes: ['roomId' => null, 'location' => 'Aula'])
+		);
+
+		self::assertSame(expected: 'Gym', actual: $this->saved[0]['movedFromRoom']);
+	}//end testALocationMoveRecordsTheLocationItLeft()
 
 	/**
 	 * A lesson without a room row names its location label.
@@ -213,7 +258,7 @@ class SessionMoveNoticeHandlerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/capability-rows-say-what-they-do/specs/timetabling/spec.md#scenario-a-coordinator-moves-three-weeks-of-a-lesson-to-another-room
+	 * @spec openspec/specs/timetabling/spec.md#scenario-a-coordinator-moves-three-weeks-of-a-lesson-to-another-room
 	 */
 	public function testALessonChangedByABatchSendsNoMessageOfItsOwn(): void {
 		$this->update(old: $this->lesson(), new: $this->lesson(changes: ['roomId' => self::ROOM_108, 'changeBatchId' => 'batch-1']));

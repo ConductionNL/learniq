@@ -24,13 +24,14 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/school-documents-on-the-portal/specs/portal-contribution/spec.md#requirement-each-school-audience-offers-its-own-documents-grouped-per-record
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-each-school-audience-offers-its-own-documents-grouped-per-record
  */
 
 declare(strict_types=1);
 
 namespace OCA\Learniq\Portal;
 
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\IL10N;
 use OCP\L10N\IFactory;
@@ -40,7 +41,7 @@ use Throwable;
 /**
  * The documents of one of the learner's enrolments, grouped per kind.
  *
- * @spec openspec/changes/school-documents-on-the-portal/specs/portal-contribution/spec.md#requirement-each-school-audience-offers-its-own-documents-grouped-per-record
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-each-school-audience-offers-its-own-documents-grouped-per-record
  */
 class LearnerDocuments {
 
@@ -60,6 +61,13 @@ class LearnerDocuments {
 	 * The agreement states a learner sees: on its way to signing, or signed.
 	 */
 	private const OFFERED_AGREEMENT = ['pending-signatures', 'active', 'completed'];
+
+	/**
+	 * The schema of a document she adds to her own dossier herself.
+	 *
+	 * @var string
+	 */
+	public const OWN_SCHEMA = 'learner-document';
 
 	/**
 	 * Constructor.
@@ -85,7 +93,8 @@ class LearnerDocuments {
 	 *
 	 * @return array<int, array<string, mixed>>
 	 *
-	 * @spec openspec/changes/school-documents-on-the-portal/specs/portal-contribution/spec.md#requirement-each-school-audience-offers-its-own-documents-grouped-per-record
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-each-school-audience-offers-its-own-documents-grouped-per-record
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-learner-adds-a-document-to-her-own-dossier
 	 */
 	public function forEnrolment(string $enrolmentId): array {
 		$enrolment  = $this->enrolment(id: $enrolmentId);
@@ -102,7 +111,13 @@ class LearnerDocuments {
 			// Files kept on the enrolment itself, such as her proof of enrolment (T4).
 			$this->grouped(rows: [$enrolment], schema: 'enrolment', group: $l10n->t('Choices and statements')),
 			$this->agreements(learnerRef: $learnerRef, l10n: $l10n),
-			$this->grouped(rows: $this->certificates(enrolmentId: $enrolmentId), schema: 'credential', group: $l10n->t('Certificates'))
+			$this->grouped(rows: $this->certificates(enrolmentId: $enrolmentId), schema: 'credential', group: $l10n->t('Certificates')),
+			// What she added herself (uploadStudentDocument), once, under her current enrolment.
+			$this->grouped(
+				rows: $this->ownDocuments(enrolment: $enrolment, learnerRef: $learnerRef),
+				schema: self::OWN_SCHEMA,
+				group: $l10n->t('Added by you')
+			)
 		);
 	}//end forEnrolment()
 
@@ -116,7 +131,7 @@ class LearnerDocuments {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/school-documents-on-the-portal/specs/portal-contribution/spec.md#requirement-each-school-audience-offers-its-own-documents-grouped-per-record
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-each-school-audience-offers-its-own-documents-grouped-per-record
 	 */
 	public function signingState(array $agreement, array $signatures, IL10N $l10n): string {
 		$required = ['student', 'school', 'praktijkopleider'];
@@ -141,6 +156,72 @@ class LearnerDocuments {
 			default => $l10n->t('Waiting for your parent'),
 		};
 	}//end signingState()
+
+	/**
+	 * The documents she added to her own dossier, listed only under her
+	 * current enrolment (the active one most recently enrolled, the one her
+	 * proof of enrolment proves), so a learner with two enrolments reads
+	 * each document once. Another learner's document never shows.
+	 *
+	 * @param array<string, mixed> $enrolment  The enrolment the group is for.
+	 * @param string               $learnerRef Her learner profile.
+	 *
+	 * @return array<int, array<string, mixed>> Her own `learner-document` rows, or none.
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-learner-adds-a-document-to-her-own-dossier
+	 */
+	private function ownDocuments(array $enrolment, string $learnerRef): array {
+		if ($this->isCurrent(enrolment: $enrolment, learnerRef: $learnerRef) === false) {
+			return [];
+		}
+
+		$rows = $this->matching(
+			rows: $this->read(schema: self::OWN_SCHEMA, filters: ['learnerRef' => $learnerRef]),
+			field: 'learnerRef',
+			value: $learnerRef,
+			states: []
+		);
+		usort($rows, static fn (array $a, array $b): int => strcmp((string)($b['@self']['created'] ?? ''), (string)($a['@self']['created'] ?? '')));
+
+		return $rows;
+	}//end ownDocuments()
+
+	/**
+	 * Whether this enrolment is her current one: active, and of her active
+	 * enrolments the one enrolled most recently (ties keep the first id).
+	 *
+	 * @param array<string, mixed> $enrolment  The enrolment the group is for.
+	 * @param string               $learnerRef Her learner profile.
+	 *
+	 * @return bool True for her current enrolment.
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-learner-adds-a-document-to-her-own-dossier
+	 */
+	private function isCurrent(array $enrolment, string $learnerRef): bool {
+		if ((string)($enrolment['lifecycle'] ?? '') !== 'active') {
+			return false;
+		}
+
+		$active = $this->matching(
+			rows: $this->read(schema: 'enrolment', filters: ['learnerRef' => $learnerRef, 'lifecycle' => 'active']),
+			field: 'learnerRef',
+			value: $learnerRef,
+			states: ['active']
+		);
+		usort(
+			$active,
+			static function (array $a, array $b): int {
+				$byDate = strcmp((string)($b['inschrijvingDate'] ?? ''), (string)($a['inschrijvingDate'] ?? ''));
+				if ($byDate !== 0) {
+					return $byDate;
+				}
+
+				return strcmp((string)($a['id'] ?? ''), (string)($b['id'] ?? ''));
+			}
+		);
+
+		return $active !== [] && (string)($active[0]['id'] ?? '') === (string)($enrolment['id'] ?? '');
+	}//end isCurrent()
 
 	/**
 	 * The learner's report cards published to her and her parents.
@@ -283,6 +364,10 @@ class LearnerDocuments {
 	/**
 	 * The enrolment as an array; empty when it cannot be read.
 	 *
+	 * Read by its id with `find()`: a `findAll()` filter on `id` is not a
+	 * property filter, so OpenRegister answers it with nothing and every
+	 * group of the page stayed empty.
+	 *
 	 * @param string $id The enrolment's id.
 	 *
 	 * @return array<string, mixed>
@@ -292,13 +377,24 @@ class LearnerDocuments {
 			return [];
 		}
 
-		foreach ($this->read(schema: 'enrolment', filters: ['id' => $id]) as $row) {
-			if ((string)($row['id'] ?? '') === $id) {
-				return $row;
-			}
+		try {
+			$found = $this->objectService->find(
+				id: $id,
+				options: new ObjectFindOptions(register: self::REGISTER, schema: 'enrolment'),
+				_rbac: false,
+				_multitenancy: false
+			);
+		} catch (Throwable $e) {
+			$this->logger->warning('Learniq: the enrolment of the learner portal documents could not be read', ['reason' => $e->getMessage()]);
+			return [];
 		}
 
-		return [];
+		$row = (array)($found?->jsonSerialize() ?? []);
+		if ((string)($row['id'] ?? '') !== $id) {
+			return [];
+		}
+
+		return $row;
 	}//end enrolment()
 
 	/**

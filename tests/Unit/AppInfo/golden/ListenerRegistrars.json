@@ -243,6 +243,22 @@
         [
             "registerEventListener",
             [
+                "OCA\\OpenRegister\\Event\\ObjectCreatingEvent",
+                "OCA\\Learniq\\Listener\\AdmissionAdviceStamp",
+                "int"
+            ]
+        ],
+        [
+            "registerEventListener",
+            [
+                "OCA\\OpenRegister\\Event\\ObjectUpdatingEvent",
+                "OCA\\Learniq\\Listener\\AdmissionAdviceStamp",
+                "int"
+            ]
+        ],
+        [
+            "registerEventListener",
+            [
                 "OCA\\OpenRegister\\Event\\ObjectUpdatingEvent",
                 "OCA\\Learniq\\Listener\\AssessmentAttemptTimeLimitListener",
                 "int"
@@ -301,6 +317,22 @@
             [
                 "OCA\\OpenRegister\\Event\\ObjectUpdatedEvent",
                 "OCA\\Learniq\\Listener\\SessionMoveNoticeHandler",
+                "int"
+            ]
+        ],
+        [
+            "registerEventListener",
+            [
+                "OCA\\OpenRegister\\Event\\ObjectTransitionedEvent",
+                "OCA\\Learniq\\Listener\\TimetableDayNoticeHandler",
+                "int"
+            ]
+        ],
+        [
+            "registerEventListener",
+            [
+                "OCA\\OpenRegister\\Event\\ObjectUpdatedEvent",
+                "OCA\\Learniq\\Listener\\TimetableDayNoticeHandler",
                 "int"
             ]
         ]
@@ -431,6 +463,17 @@
             "learniq",
             "OCA\\OpenRegister\\Event\\ObjectUpdatedEvent",
             "OCA\\Learniq\\Listener\\ShillinqContributionSettledListener",
+            [
+                "shillinq"
+            ],
+            [
+                "PaymentRequest"
+            ]
+        ],
+        [
+            "learniq",
+            "OCA\\OpenRegister\\Event\\ObjectUpdatedEvent",
+            "OCA\\Learniq\\Listener\\BookingInvoiceSettledListener",
             [
                 "shillinq"
             ],

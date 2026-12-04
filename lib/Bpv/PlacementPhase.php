@@ -22,7 +22,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bpv-coach-today-and-placement-board/specs/bpv/spec.md#requirement-a-placement-has-a-phase-that-follows-its-facts-and-says-when-it-is-late
+ * @spec openspec/specs/bpv/spec.md#requirement-a-placement-has-a-phase-that-follows-its-facts-and-says-when-it-is-late
  */
 
 declare(strict_types=1);
@@ -47,7 +47,7 @@ use DateTimeImmutable;
  * @license EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link    https://conduction.nl
  *
- * @spec openspec/changes/bpv-coach-today-and-placement-board/specs/bpv/spec.md#requirement-a-placement-has-a-phase-that-follows-its-facts-and-says-when-it-is-late
+ * @spec openspec/specs/bpv/spec.md#requirement-a-placement-has-a-phase-that-follows-its-facts-and-says-when-it-is-late
  */
 final class PlacementPhase {
 
@@ -111,7 +111,7 @@ final class PlacementPhase {
 	 *
 	 * @return array{phase: string, phaseDueAt: ?string, lateLabel: string}
 	 *
-	 * @spec openspec/changes/bpv-coach-today-and-placement-board/specs/bpv/spec.md#requirement-a-placement-has-a-phase-that-follows-its-facts-and-says-when-it-is-late
+	 * @spec openspec/specs/bpv/spec.md#requirement-a-placement-has-a-phase-that-follows-its-facts-and-says-when-it-is-late
 	 */
 	public function derive(array $placement, array $visits, DateTimeImmutable $today): array {
 		[$phase, $due] = $this->phaseAndDue(placement: $placement, visits: $visits, today: $today);
@@ -130,7 +130,7 @@ final class PlacementPhase {
 	 *
 	 * @return string The key.
 	 *
-	 * @spec openspec/changes/bpv-coach-today-and-placement-board/specs/bpv/spec.md#requirement-a-placement-has-a-phase-that-follows-its-facts-and-says-when-it-is-late
+	 * @spec openspec/specs/bpv/spec.md#requirement-a-placement-has-a-phase-that-follows-its-facts-and-says-when-it-is-late
 	 */
 	public function factsKey(array $placement, array $visits): string {
 		$facts = [
@@ -251,7 +251,7 @@ final class PlacementPhase {
 	 *
 	 * @return string The line, '' when not late.
 	 *
-	 * @spec openspec/changes/bpv-coach-today-and-placement-board/specs/bpv/spec.md#requirement-a-placement-has-a-phase-that-follows-its-facts-and-says-when-it-is-late
+	 * @spec openspec/specs/bpv/spec.md#requirement-a-placement-has-a-phase-that-follows-its-facts-and-says-when-it-is-late
 	 */
 	public static function lateLabel(?string $due, DateTimeImmutable $today): string {
 		$dueAt = self::date(value: $due);

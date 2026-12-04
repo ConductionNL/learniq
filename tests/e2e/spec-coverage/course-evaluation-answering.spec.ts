@@ -5,8 +5,8 @@
  * (assessment-course-evaluation-answer-page, task 1.2b).
  *
  * Covers:
- *   @e2e openspec/changes/assessment-course-evaluation-answer-page/specs/course-evaluation-answering/spec.md#scenario-a-learner-answers-an-invitation
- *   @e2e openspec/changes/assessment-course-evaluation-answer-page/specs/course-evaluation-answering/spec.md#scenario-a-learner-cannot-answer-twice
+ *   @e2e openspec/specs/course-evaluation-answering/spec.md#scenario-a-learner-answers-an-invitation
+ *   @e2e openspec/specs/course-evaluation-answering/spec.md#scenario-a-learner-cannot-answer-twice
  *
  * The run makes its own learner account, an open built-in campaign with one
  * likert and one free-text question on a borrowed course, and one invitation
@@ -60,11 +60,27 @@ async function signIn(
 			viewport: { width: 1400, height: 1000 },
 		})
 	).newPage()
+	// nextcloud-vue greets a new account with its "Support Learniq" dialog,
+	// which takes every click; close it the way live-fixtures' signInAs() does.
+	await page.addLocatorHandler(
+		page.locator('[data-testid-modal="cn-support-dialog"]'),
+		async (dialog) => {
+			await dialog.getByRole('button', { name: /close/i }).first().click()
+		},
+	)
 	await page.goto('/index.php/login')
 	await page.locator('input[name="user"]').fill(who.user)
 	await page.locator('input[name="password"]').fill(who.pass)
 	await page.locator('button[type="submit"]').click()
 	await page.waitForURL((url) => !url.pathname.includes('/login'))
+	await page.evaluate(() => {
+		try {
+			window.localStorage.setItem('cn-support-dialog-shown:learniq', '1')
+			window.localStorage.setItem('cn-walkthrough-seen:learniq', '999.0.0')
+		} catch {
+			// Storage refused: the locator handler above still closes it.
+		}
+	})
 	return page
 }
 
@@ -156,7 +172,7 @@ test.describe.serial('course-evaluation-answering: a learner answers once', () =
 		await admin.dispose()
 	})
 
-	// @e2e openspec/changes/assessment-course-evaluation-answer-page/specs/course-evaluation-answering/spec.md#scenario-a-learner-answers-an-invitation
+	// @e2e openspec/specs/course-evaluation-answering/spec.md#scenario-a-learner-answers-an-invitation
 	test('she answers her open evaluation and it leaves the page', async () => {
 		const page = learner!
 		await page.goto(MY_EVALUATIONS_URL)
@@ -198,7 +214,7 @@ test.describe.serial('course-evaluation-answering: a learner answers once', () =
 		expect((await stored.json()).hasResponded).toBe(true)
 	})
 
-	// @e2e openspec/changes/assessment-course-evaluation-answer-page/specs/course-evaluation-answering/spec.md#scenario-a-learner-cannot-answer-twice
+	// @e2e openspec/specs/course-evaluation-answering/spec.md#scenario-a-learner-cannot-answer-twice
 	test('a second answer is refused', async () => {
 		const page = learner!
 		const requestToken = await page.evaluate(

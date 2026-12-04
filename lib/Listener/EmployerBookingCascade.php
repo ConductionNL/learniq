@@ -5,7 +5,8 @@
  *
  * Keeps a company's booking right when staff change what it is made of: a
  * participant's enrolment confirmed, withdrawn or moved, a participant's
- * birth date or name filled in in Nextcloud, or the number of places changed.
+ * birth date or name filled in in Nextcloud, the number of places changed,
+ * or the booking cancelled (so it leaves the employer's coming course days).
  * It only queues the booking; EmployerBookingRestampJob re-derives it after
  * the request (ADR-078), so a save is never slowed down or broken by it
  * (employer-portal-audience).
@@ -26,7 +27,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/employer-portal-audience/specs/portal-contribution/spec.md#requirement-a-booking-tells-the-employer-what-still-waits-for-her
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-a-booking-tells-the-employer-what-still-waits-for-her
  */
 
 declare(strict_types=1);
@@ -48,7 +49,7 @@ use Throwable;
  *
  * @implements IEventListener<Event>
  *
- * @spec openspec/changes/employer-portal-audience/specs/portal-contribution/spec.md#requirement-a-booking-tells-the-employer-what-still-waits-for-her
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-a-booking-tells-the-employer-what-still-waits-for-her
  */
 class EmployerBookingCascade implements IEventListener {
 
@@ -86,7 +87,7 @@ class EmployerBookingCascade implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/employer-portal-audience/specs/portal-contribution/spec.md#requirement-a-booking-tells-the-employer-what-still-waits-for-her
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-booking-tells-the-employer-what-still-waits-for-her
 	 */
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectCreatedEvent === false && $event instanceof ObjectUpdatedEvent === false) {
@@ -105,7 +106,9 @@ class EmployerBookingCascade implements IEventListener {
 		}
 
 		$new = array_merge(($entity->getObject() ?? []), ['id' => (string)$entity->getUuid()]);
-		if ($old !== [] && self::unchanged(fields: self::WATCHED[$slug], old: $old, new: $new) === true) {
+		if ($old !== [] && self::unchanged(fields: self::WATCHED[$slug], old: $old, new: $new) === true
+			&& self::cancelled(slug: $slug, old: $old, new: $new) === false
+		) {
 			return;
 		}
 
@@ -118,6 +121,25 @@ class EmployerBookingCascade implements IEventListener {
 	}//end handle()
 
 	/**
+	 * Whether staff just cancelled a booking. The projection never derives
+	 * `cancelled` (it only keeps it), so this is never its own write and
+	 * cannot loop; without it a cancelled booking stays `upcoming`.
+	 *
+	 * @param string               $slug The schema slug.
+	 * @param array<string, mixed> $old  The row before the save.
+	 * @param array<string, mixed> $new  The row after the save.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-booking-tells-the-employer-what-still-waits-for-her
+	 */
+	public static function cancelled(string $slug, array $old, array $new): bool {
+		return $slug === 'course-booking'
+			&& ($new['lifecycle'] ?? null) === 'cancelled'
+			&& ($old['lifecycle'] ?? null) !== 'cancelled';
+	}//end cancelled()
+
+	/**
 	 * What to queue for a changed row, or null when it touches no booking.
 	 *
 	 * @param string               $slug    The schema slug.
@@ -126,7 +148,7 @@ class EmployerBookingCascade implements IEventListener {
 	 *
 	 * @return array<string, string>|null
 	 *
-	 * @spec openspec/changes/employer-portal-audience/specs/portal-contribution/spec.md#requirement-a-booking-tells-the-employer-what-still-waits-for-her
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-booking-tells-the-employer-what-still-waits-for-her
 	 */
 	public static function entry(string $slug, array $row, bool $created): ?array {
 		if ($slug === 'enrolment') {

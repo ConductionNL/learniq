@@ -30,7 +30,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/portal-fields-read-in-words/specs/portal-contribution/spec.md#requirement-every-field-a-portal-reader-sees-reads-in-words
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-every-field-a-portal-reader-sees-reads-in-words
  */
 
 declare(strict_types=1);
@@ -40,7 +40,7 @@ namespace OCA\Learniq\Portal;
 /**
  * Fills the missing field labels and value labels of a manifest.
  *
- * @spec openspec/changes/portal-fields-read-in-words/specs/portal-contribution/spec.md#requirement-every-field-a-portal-reader-sees-reads-in-words
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-every-field-a-portal-reader-sees-reads-in-words
  */
 class PortalFieldWords {
 
@@ -78,6 +78,7 @@ class PortalFieldWords {
 		'assessment-result.startedAt' => 'Started on',
 		'assignment.allowLateSubmission' => 'Can be handed in late',
 		'assignment.instructions' => 'What to do',
+		'submission.learnerNote' => 'Explanation',
 		'attendance-record.status' => 'Present',
 		'attendance-record.markedAt' => 'Recorded on',
 		'attendance-record.minutesAttended' => 'Minutes in class',
@@ -102,6 +103,21 @@ class PortalFieldWords {
 		'excuse-request.reasonKind' => 'Kind of absence',
 		'final-grade.lastRecomputedAt' => 'Worked out on',
 		'final-grade.value' => 'Grade',
+		'final-grade.courseName' => 'Subject',
+		'final-grade.weightedSum' => 'Added up',
+		'final-grade.weightTotal' => 'Counts in total',
+		'final-grade.passMark' => 'Pass mark',
+		'final-grade.nextTestName' => 'Next test',
+		'final-grade.nextTestWeight' => 'Next test counts',
+		'final-grade.nextTestDueAt' => 'Next test on',
+		'final-grade.markNeeded' => 'Grade you need',
+		'final-grade.ifLowerMark' => 'Lower grade',
+		'final-grade.ifLowerAverage' => 'Average after a lower grade',
+		'final-grade.ifMark' => 'Middle grade',
+		'final-grade.ifAverage' => 'Average after the middle grade',
+		'final-grade.ifHigherMark' => 'Higher grade',
+		'final-grade.ifHigherAverage' => 'Average after a higher grade',
+		'grade-entry.componentLabel' => 'Test',
 		'grade-entry.componentId' => 'Part of the test plan',
 		'grade-entry.methodBlock' => 'Chapter',
 		'grade-entry.methodName' => 'Method',
@@ -214,7 +230,7 @@ class PortalFieldWords {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/portal-fields-read-in-words/specs/portal-contribution/spec.md#requirement-every-field-a-portal-reader-sees-reads-in-words
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-every-field-a-portal-reader-sees-reads-in-words
 	 */
 	public function apply(array $manifest): array {
 		foreach (($manifest['collections'] ?? []) as $index => $collection) {

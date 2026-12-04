@@ -27,7 +27,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/pupil-books-support-lessons-and-mentor-talks/specs/portal-contribution/spec.md#requirement-a-pupil-reads-her-schools-open-support-lessons-and-signs-herself-up
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-a-pupil-reads-her-schools-open-support-lessons-and-signs-herself-up
  */
 
 declare(strict_types=1);
@@ -43,7 +43,7 @@ use Throwable;
 /**
  * Computes an offer's next-lesson copies.
  *
- * @spec openspec/changes/pupil-books-support-lessons-and-mentor-talks/specs/portal-contribution/spec.md#requirement-a-pupil-reads-her-schools-open-support-lessons-and-signs-herself-up
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-a-pupil-reads-her-schools-open-support-lessons-and-signs-herself-up
  */
 class ElectiveOfferCopies {
 
@@ -80,7 +80,7 @@ class ElectiveOfferCopies {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/pupil-books-support-lessons-and-mentor-talks/specs/portal-contribution/spec.md#requirement-a-pupil-reads-her-schools-open-support-lessons-and-signs-herself-up
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-pupil-reads-her-schools-open-support-lessons-and-signs-herself-up
 	 */
 	public function copies(array $offer, DateTimeImmutable $now): array {
 		$lesson = $this->nextLesson(offer: $offer, now: $now);
@@ -114,7 +114,7 @@ class ElectiveOfferCopies {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/pupil-books-support-lessons-and-mentor-talks/specs/portal-contribution/spec.md#requirement-a-pupil-reads-her-schools-open-support-lessons-and-signs-herself-up
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-pupil-reads-her-schools-open-support-lessons-and-signs-herself-up
 	 */
 	public function differ(array $offer, array $copies): bool {
 		foreach (self::FIELDS as $field) {
@@ -129,12 +129,19 @@ class ElectiveOfferCopies {
 	/**
 	 * The places left in words: "No places left" at none, else "%n places left".
 	 *
+	 * The line is stored on the offer and read by every pupil, so it is written
+	 * in the instance's language, never in the language of whoever's write
+	 * triggered the copy (an English admin's teardown left an English line for
+	 * Dutch pupils), as ReportCardPublishHandler does for its stored subject.
+	 *
 	 * @param int $left The places left.
 	 *
 	 * @return string
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md
 	 */
-	private function placesLeftLine(int $left): string {
-		$l10n = $this->l10nFactory->get(AppIdentity::APP_ID);
+	public function placesLeftLine(int $left): string {
+		$l10n = $this->l10nFactory->get(AppIdentity::APP_ID, $this->l10nFactory->findGenericLanguage(AppIdentity::APP_ID));
 		if ($left === 0) {
 			return $l10n->t('No places left');
 		}

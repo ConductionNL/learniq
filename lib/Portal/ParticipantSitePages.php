@@ -4,7 +4,7 @@
  * Learniq ParticipantSitePages
  *
  * The course participant's portal at a training institute (the
- * Warmtepompacademie board, MobielHome and MobielDetail: Tom Verbeek): his
+ * Warmtepompacademie board, MobileHome and MobileDetail: Tom Verbeek): his
  * next course day with when, where and who teaches it, his certificates with
  * their expiry, and his later course days (participant-portal).
  *
@@ -31,7 +31,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/participant-portal/specs/portal-contribution/spec.md#requirement-a-participant-lands-on-his-next-course-day
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-a-participant-lands-on-his-next-course-day
  */
 
 declare(strict_types=1);
@@ -43,7 +43,7 @@ use OCA\Learniq\Service\Portal\PortalEmployerBookings;
 /**
  * Builds the participant's collections and pages.
  *
- * @spec openspec/changes/participant-portal/specs/portal-contribution/spec.md#requirement-a-participant-lands-on-his-next-course-day
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-a-participant-lands-on-his-next-course-day
  */
 class ParticipantSitePages {
 
@@ -75,6 +75,11 @@ class ParticipantSitePages {
 		'lifecycle',
 	];
 
+	/**
+	 * The certificates table; the verify column reads "Controleren" (linkLabel).
+	 *
+	 * @spec openspec/changes/archive/2026-11-26-certificates-group-the-first-to-expire-first/tasks.md#T2
+	 */
 	private const PARTICIPANT_CERTIFICATES_EXTRA = [
 		// A certificate names its holder by the profile uuid in `learnerId`.
 		'scopeField' => 'learnerId',
@@ -85,7 +90,8 @@ class ParticipantSitePages {
 			['field' => 'courseName', 'label' => 'Certificate'],
 			['field' => 'expiresAt', 'label' => 'Valid until', 'render' => 'date'],
 			['field' => 'expiryLabel', 'label' => 'Status'],
-			['field' => 'verificationUrl', 'label' => 'Check or download', 'render' => 'link'],
+			// The link reads "Controleren", not the bare address (live check of the warmtepompacademie board).
+			['field' => 'verificationUrl', 'label' => 'Check or download', 'render' => 'link', 'linkLabel' => 'Check'],
 			// The open wallet offer as a QR code with its link (portaliq link-field-qr-code).
 			['field' => 'walletOfferUri', 'label' => 'Wallet', 'render' => 'qr', 'linkLabel' => 'Add to wallet'],
 		],
@@ -166,7 +172,7 @@ class ParticipantSitePages {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/participant-portal/specs/portal-contribution/spec.md#requirement-a-participant-lands-on-his-next-course-day
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-participant-lands-on-his-next-course-day
 	 */
 	public function contribution(): array {
 		return [
@@ -188,7 +194,7 @@ class ParticipantSitePages {
 	 *
 	 * @return array<string, mixed> The rule.
 	 *
-	 * @spec openspec/changes/employer-substitutes-a-colleague/specs/portal-contribution/spec.md#requirement-an-employer-sends-a-colleague-in-place-of-a-participant-before-the-deadline
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-an-employer-sends-a-colleague-in-place-of-a-participant-before-the-deadline
 	 */
 	public function substitutedRule(): array {
 		return [
@@ -217,7 +223,7 @@ class ParticipantSitePages {
 	 *
 	 * @return array<int, array<string, mixed>>
 	 *
-	 * @spec openspec/changes/participant-portal/specs/portal-contribution/spec.md#requirement-a-participant-lands-on-his-next-course-day
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-participant-lands-on-his-next-course-day
 	 */
 	public function collections(): array {
 		$dayFields = ['learnerRef', 'courseName', 'firstDay', 'dayLabel', 'timeLabel', 'placeLabel', 'trainerName', 'bringList', 'upcoming', 'lifecycle'];
@@ -263,11 +269,11 @@ class ParticipantSitePages {
 	}//end collections()
 
 	/**
-	 * His overview (board MobielHome), his course days (MobielDetail) and his certificates.
+	 * His overview (board MobileHome), his course days (MobileDetail) and his certificates.
 	 *
 	 * @return array<int, array<string, mixed>>
 	 *
-	 * @spec openspec/changes/participant-portal/specs/portal-contribution/spec.md#requirement-a-participant-lands-on-his-next-course-day
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-participant-lands-on-his-next-course-day
 	 */
 	public function pages(): array {
 		return [

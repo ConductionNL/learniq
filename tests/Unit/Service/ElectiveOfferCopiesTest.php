@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/pupil-books-support-lessons-and-mentor-talks/specs/portal-contribution/spec.md#requirement-a-pupil-reads-her-schools-open-support-lessons-and-signs-herself-up
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-a-pupil-reads-her-schools-open-support-lessons-and-signs-herself-up
  */
 
 declare(strict_types=1);
@@ -61,6 +61,7 @@ class ElectiveOfferCopiesTest extends TestCase {
 	 * @return ElectiveOfferCopies
 	 */
 	private function copies(): ElectiveOfferCopies {
+		$this->languages = [];
 		$objects = $this->createMock(originalClassName: ObjectService::class);
 		$objects->method('findAll')->willReturnCallback(
 			fn (array $config): array => match ($config['filters']['schema'] ?? '') {
@@ -75,10 +76,23 @@ class ElectiveOfferCopiesTest extends TestCase {
 			static fn (string $one, string $many, int $count): string => str_replace('%n', (string)$count, [1 => $one][$count] ?? $many)
 		);
 		$factory = $this->createMock(originalClassName: IFactory::class);
-		$factory->method('get')->willReturn($l10n);
+		$factory->method('findGenericLanguage')->willReturn('nl');
+		$factory->method('get')->willReturnCallback(
+			function (string $app, ?string $lang = null) use ($l10n): IL10N {
+				$this->languages[] = $lang;
+				return $l10n;
+			}
+		);
 
 		return new ElectiveOfferCopies(electives: new ElectiveService(objectService: $objects), l10nFactory: $factory);
 	}//end copies()
+
+	/**
+	 * The language each translation was asked in.
+	 *
+	 * @var array<int, string|null>
+	 */
+	private array $languages = [];
 
 	/**
 	 * The support lesson of the board: Tuesdays, capacity 12.
@@ -181,4 +195,20 @@ class ElectiveOfferCopiesTest extends TestCase {
 		self::assertTrue(condition: $service->differ(offer: array_merge($this->offer(), $fresh, ['placesLeft' => 11]), copies: $fresh));
 		self::assertTrue(condition: $service->differ(offer: $this->offer(), copies: $fresh), message: 'an offer without copies differs');
 	}//end testNoLessonLeftEmptiesTheCopiesAndDifferComparesThem()
+
+	/**
+	 * The stored line is written in the instance's language, not the caller's:
+	 * every translation is asked with the generic language explicitly.
+	 *
+	 * @return void
+	 */
+	public function testTheLineIsWrittenInTheInstancesLanguage(): void {
+		$this->sessions = [['id' => 'tue-6', 'startsAt' => '2026-10-06T15:20:00+02:00', 'endsAt' => '2026-10-06T16:10:00+02:00', 'location' => '2.14']];
+		$this->signUps  = [];
+
+		$copies = $this->copies()->copies(offer: $this->offer(), now: new DateTimeImmutable('2026-10-05T12:00:00+02:00'));
+
+		self::assertSame(expected: '12 places left', actual: $copies['placesLeftLine']);
+		self::assertSame(expected: ['nl'], actual: $this->languages);
+	}//end testTheLineIsWrittenInTheInstancesLanguage()
 }//end class

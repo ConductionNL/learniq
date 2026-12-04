@@ -22,11 +22,11 @@ import { expect, test } from '@playwright/test'
  * Base URL from the environment (base-url.ts). Not run in the change that
  * wrote it (decision 139): the live pass runs it.
  *
- * @spec openspec/changes/content-scorm-package-upload/specs/course-management/spec.md
+ * @spec openspec/specs/course-management/spec.md
  */
 import { readFileSync } from 'fs'
 import { join } from 'path'
-import { LiveFixtures, signInAs } from './live-fixtures.ts'
+import { LiveFixtures, runLearniqJobs, signInAs } from './live-fixtures.ts'
 
 const IMPORT_URL = '/index.php/apps/learniq/api/course-management/course-package-import'
 
@@ -157,8 +157,8 @@ test.describe('a SCORM 1.2 package reports its own completion', () => {
 		await fx.teardown()
 	})
 
-	// @e2e openspec/changes/content-scorm-package-upload/specs/course-management/spec.md#scenario-a-single-sco-scorm-12-package
-	// @e2e openspec/changes/content-scorm-package-upload/specs/course-management/spec.md#scenario-the-learner-finishes-the-sco
+	// @e2e openspec/specs/course-management/spec.md#scenario-a-single-sco-scorm-12-package
+	// @e2e openspec/specs/course-management/spec.md#scenario-the-learner-finishes-the-sco
 	test('upload the single-SCO package, play it as a learner, and the enrolment progresses', async ({
 		browser,
 	}) => {
@@ -201,6 +201,15 @@ test.describe('a SCORM 1.2 package reports its own completion', () => {
 		)
 		expect(published.ok(), `publish lesson -> ${published.status()}`).toBeTruthy()
 
+		// An import lands as a draft course; a learner reads published courses
+		// only (the Course schema's read rule), so publish it as a teacher would.
+		const course = await (await api.get(`/index.php/apps/openregister/api/objects/learniq/course/${courseId}`)).json()
+		const coursePublished = await api.put(
+			`/index.php/apps/openregister/api/objects/learniq/course/${courseId}`,
+			{ data: { ...course, lifecycle: 'published' } },
+		)
+		expect(coursePublished.ok(), `publish course -> ${coursePublished.status()}`).toBeTruthy()
+
 		// Enrol a temporary learner.
 		const learner = await fx.user('learner', ['learners'])
 		await fx.object('enrolment', {
@@ -220,14 +229,20 @@ test.describe('a SCORM 1.2 package reports its own completion', () => {
 		const frame = page.frameLocator('.lesson-player__scorm-frame')
 		await expect(frame.locator('#state')).toHaveText('completed', { timeout: 60_000 })
 
-		// The completion reaches the enrolment.
+		// The completion reaches the enrolment. The statement's follow-up and
+		// the progress roll-up are background jobs, and the rig runs no cron,
+		// so each poll runs this course's queued ones by hand.
+		const forThisCourse = (argument: Record<string, unknown>) => JSON.stringify(argument).includes(courseId)
 		await expect
 			.poll(
-				async () =>
-					Number(
+				async () => {
+					runLearniqJobs('OCA\\Learniq\\BackgroundJob\\XapiStatementFollowUpJob', forThisCourse)
+					runLearniqJobs('OCA\\Learniq\\BackgroundJob\\EnrolmentProgressRollupJob', forThisCourse)
+					return Number(
 						(await fx.find('enrolment', { learnerId: learner.id, courseId }))[0]
 							?.progressPercent ?? 0,
-					),
+					)
+				},
 				{ timeout: 90_000 },
 			)
 			.toBe(100)

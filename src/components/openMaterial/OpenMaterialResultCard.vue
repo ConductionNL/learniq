@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: EUPL-1.2 -->
 <!-- Copyright (C) 2026 Conduction B.V. -->
 <!--
- OpenMaterialResultCard: one search result on LqOpenLesmateriaal. Title,
+ OpenMaterialResultCard: one search result on LqOpenLearningMaterial. Title,
  licence badge, description, makers and collection, and the add button the
  server's licence decision allows (link, copy or none).
 

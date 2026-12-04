@@ -37,11 +37,6 @@ use OCP\EventDispatcher\Event;
 final class CompletedXapiStatement {
 
 	/**
-	 * OR register slug for Learniq objects.
-	 */
-	private const LEARNIQ_REGISTER = 'learniq';
-
-	/**
 	 * OR schema slug for xAPI statement objects.
 	 */
 	private const XAPI_SCHEMA = 'xapi-statement';
@@ -62,10 +57,14 @@ final class CompletedXapiStatement {
 			return null;
 		}
 
+		// Read guardSchemaSlug(), not schemaSlug(): the follow-up only queues a job
+		// for the statement just saved, so it does not wait on the
+		// default-off listener slug contract. With the contract off,
+		// schemaSlug() returns the raw schema id and no completion ever
+		// reached the enrolment (live-learniq-1, 30 Nov 2026). guardSchemaSlug()
+		// also answers '' for an object outside Learniq's own register.
 		$entity = $event->getObject();
-		if ($schemaResolver->registerSlug(entity: $entity) !== self::LEARNIQ_REGISTER
-			|| $schemaResolver->schemaSlug(entity: $entity) !== self::XAPI_SCHEMA
-		) {
+		if ($schemaResolver->guardSchemaSlug(entity: $entity) !== self::XAPI_SCHEMA) {
 			return null;
 		}
 

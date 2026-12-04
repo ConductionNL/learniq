@@ -578,7 +578,7 @@ export default {
 
 .proctoring-review-queue__pending-count {
 	font-weight: bold;
-	color: var(--color-warning);
+	color: var(--color-warning-text);
 }
 
 .proctoring-review-queue__flags {
@@ -641,11 +641,11 @@ export default {
 }
 
 .proctoring-review-queue__flag-decided--allowed {
-	color: var(--color-success);
+	color: var(--color-success-text);
 }
 
 .proctoring-review-queue__flag-decided--annulled {
-	color: var(--color-error);
+	color: var(--color-error-text);
 }
 
 .proctoring-review-queue__flag-reviewer {
@@ -662,7 +662,7 @@ export default {
 .proctoring-review-queue__error-inline {
 	margin: var(--default-grid-baseline, 8px)
 		calc(var(--default-grid-baseline, 8px) * 2);
-	color: var(--color-error);
+	color: var(--color-error-text);
 	font-size: 0.9em;
 }
 </style>

@@ -41,7 +41,7 @@
  * never undone.
  *
  * @spec openspec/specs/example-sets/spec.md
- * @spec openspec/changes/example-portal-declares-its-site/specs/example-sets/spec.md
+ * @spec openspec/changes/archive/2026-11-28-example-portal-declares-its-site/specs/example-sets/spec.md
  */
 
 declare(strict_types=1);
@@ -49,6 +49,7 @@ declare(strict_types=1);
 namespace OCA\Learniq\Portal;
 
 use OCA\Learniq\Kernel\Contracts\ExamplePortalProvisionerInterface;
+use OCA\Learniq\Service\ExampleSetOrganisation;
 use OCP\App\IAppManager;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -79,18 +80,23 @@ class ExamplePortalProvisioner implements ExamplePortalProvisionerInterface {
 
 	/**
 	 * Portal fields filled on an existing portal when they are empty. The
-	 * title, slug, status, domains and organisation are never touched.
+	 * title, slug, status and domains are never touched; the organisation
+	 * only when the declaration binds the default one
+	 * (ExampleSetOrganisation::bindPortal()).
 	 */
 	private const FILLABLE = [
+		'organisation',
 		'tagline',
 		'theme',
 		'headerVariant',
+		'breadcrumb',
 		'locales',
 		'authentication',
 		'headerSearch',
 		'footer',
 		'accountLabel',
 		'residentMenu',
+		'texts',
 	];
 
 	/**
@@ -102,6 +108,7 @@ class ExamplePortalProvisioner implements ExamplePortalProvisionerInterface {
 	 * @param ExampleThemeResolver       $themes        Picks the designed theme or its fallback.
 	 * @param ExampleAccountProvisioner  $accounts      Creates or names the declared accounts.
 	 * @param ExamplePortalContent       $content       Reads and writes the portal's objects in portaliq.
+	 * @param ExampleSetOrganisation     $organisation  Names the instance's default organisation.
 	 *
 	 * @return void
 	 */
@@ -112,6 +119,7 @@ class ExamplePortalProvisioner implements ExamplePortalProvisionerInterface {
 		private readonly ExampleThemeResolver $themes,
 		private readonly ExampleAccountProvisioner $accounts,
 		private readonly ExamplePortalContent $content,
+		private readonly ExampleSetOrganisation $organisation,
 	) {
 	}//end __construct()
 
@@ -145,8 +153,8 @@ class ExamplePortalProvisioner implements ExamplePortalProvisionerInterface {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/example-portal-declares-its-site/specs/example-sets/spec.md#requirement-loading-a-set-writes-its-declared-site-once
-	 * @spec openspec/changes/demo-dates-follow-the-load-week/specs/example-sets/spec.md#requirement-a-load-moves-every-date-to-the-week-it-runs-in
+	 * @spec openspec/changes/archive/2026-11-28-example-portal-declares-its-site/specs/example-sets/spec.md#requirement-loading-a-set-writes-its-declared-site-once
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-load-moves-every-date-to-the-week-it-runs-in
 	 */
 	public function provision(string $profileId, int $days=0, ?int $previous=null): array {
 		$shipped = $this->declarationFor(profileId: $profileId);
@@ -189,7 +197,7 @@ class ExamplePortalProvisioner implements ExamplePortalProvisionerInterface {
 	 *
 	 * @return array{theme: string, fallback: bool}
 	 *
-	 * @spec openspec/changes/example-portal-declares-its-site/specs/example-sets/spec.md#requirement-loading-a-set-writes-its-declared-site-once
+	 * @spec openspec/changes/archive/2026-11-28-example-portal-declares-its-site/specs/example-sets/spec.md#requirement-loading-a-set-writes-its-declared-site-once
 	 */
 	private function themeFor(array $declaration): array {
 		$portal = $declaration['portal'];
@@ -216,7 +224,7 @@ class ExamplePortalProvisioner implements ExamplePortalProvisionerInterface {
 	 *
 	 * @return array<string, mixed>|null What apply() answered, or null when it failed.
 	 *
-	 * @spec openspec/changes/example-portal-declares-its-site/specs/example-sets/spec.md#requirement-loading-a-set-writes-its-declared-site-once
+	 * @spec openspec/changes/archive/2026-11-28-example-portal-declares-its-site/specs/example-sets/spec.md#requirement-loading-a-set-writes-its-declared-site-once
 	 */
 	private function applyOrReport(array $declaration, array $context): ?array {
 		try {
@@ -238,15 +246,21 @@ class ExamplePortalProvisioner implements ExamplePortalProvisionerInterface {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/example-portal-declares-its-site/specs/example-sets/spec.md#requirement-loading-a-set-writes-its-declared-site-once
+	 * @spec openspec/changes/archive/2026-11-28-example-portal-declares-its-site/specs/example-sets/spec.md#requirement-loading-a-set-writes-its-declared-site-once
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-set-may-declare-events-and-a-news-item-may-name-one
+	 * @spec openspec/specs/example-sets/spec.md#requirement-loading-a-set-gives-its-school-a-themed-portal
 	 */
 	public function describe(array $result): string {
+		if ($result['status'] === 'portaliq-absent') {
+			return 'Portal ' . ($result['slug'] ?? '-') . ': skipped, portaliq is not installed; the rest of the set works without it';
+		}
+
 		$line = 'Portal ' . ($result['slug'] ?? '-') . ': ' . (string)$result['status'] . self::themeNote(result: $result);
 		if (($result['missingModes'] ?? []) !== []) {
 			$line .= '; does not offer ' . implode(', ', $result['missingModes']);
 		}
 
-		foreach (['menus', 'pages', 'news'] as $part) {
+		foreach (['menus', 'pages', 'events', 'news'] as $part) {
 			if (isset($result[$part]) === true) {
 				$line .= '; ' . $part . ' ' . (int)$result[$part]['created'] . ' created, ' . (int)$result[$part]['kept'] . ' kept';
 			}
@@ -286,7 +300,7 @@ class ExamplePortalProvisioner implements ExamplePortalProvisionerInterface {
 	 *
 	 * @return array{created: int, named: int, kept: int, failed: int}
 	 *
-	 * @spec openspec/changes/example-portal-declares-its-site/specs/example-sets/spec.md#requirement-the-staff-a-portal-names-have-accounts-with-those-names
+	 * @spec openspec/changes/archive/2026-11-28-example-portal-declares-its-site/specs/example-sets/spec.md#requirement-the-staff-a-portal-names-have-accounts-with-those-names
 	 */
 	public function provisionAccounts(string $profileId): array {
 		$declaration = $this->declarations->forSet(setId: $profileId);
@@ -322,17 +336,20 @@ class ExamplePortalProvisioner implements ExamplePortalProvisionerInterface {
 	}//end declarationFor()
 
 	/**
-	 * Write the portal, then its menus, pages and news.
+	 * Write the portal, then its menus, pages, events and news.
 	 *
 	 * @param array<string, mixed> $declaration The set's declaration, dates moved.
 	 * @param string               $theme       The theme to write.
 	 * @param array<string, mixed> $move        The shipped declaration, the previous offset and this load's offset.
 	 *
 	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-set-may-declare-events-and-a-news-item-may-name-one
 	 */
 	private function apply(array $declaration, string $theme, array $move=[]): array {
 		$portal          = $declaration['portal'];
 		$portal['theme'] = $theme;
+		$portal          = $this->organisation->bindPortal(portal: $portal);
 		unset($portal['themeFallback']);
 
 		$existing = $this->content->findOne(schema: self::SCHEMA, match: static fn (array $row): bool => ($row['slug'] ?? null) === $portal['slug']);
@@ -356,6 +373,7 @@ class ExamplePortalProvisioner implements ExamplePortalProvisionerInterface {
 			'missingModes' => $missing,
 			'menus'        => $this->content->menus(declaration: $declaration, refs: $refs),
 			'pages'        => $this->content->pages(declaration: $declaration, refs: $refs),
+			'events'       => $this->content->events(declaration: $declaration),
 			'news'         => $this->content->news(declaration: $declaration),
 		];
 	}//end apply()
@@ -368,7 +386,7 @@ class ExamplePortalProvisioner implements ExamplePortalProvisionerInterface {
 	 *
 	 * @return boolean
 	 *
-	 * @spec openspec/changes/example-portal-declares-its-site/specs/example-sets/spec.md#requirement-loading-a-set-writes-its-declared-site-once
+	 * @spec openspec/changes/archive/2026-11-28-example-portal-declares-its-site/specs/example-sets/spec.md#requirement-loading-a-set-writes-its-declared-site-once
 	 */
 	private function isLegacy(?array $existing, array $declaration): bool {
 		if ($existing === null || in_array((string)($existing['title'] ?? ''), (array)($declaration['legacyTitles'] ?? []), true) === false) {
@@ -393,7 +411,7 @@ class ExamplePortalProvisioner implements ExamplePortalProvisionerInterface {
 	 *
 	 * @return array{status: string, missing: array<int, string>, refs: array<int, string>}
 	 *
-	 * @spec openspec/changes/example-portal-declares-its-site/specs/example-sets/spec.md#requirement-loading-a-set-writes-its-declared-site-once
+	 * @spec openspec/changes/archive/2026-11-28-example-portal-declares-its-site/specs/example-sets/spec.md#requirement-loading-a-set-writes-its-declared-site-once
 	 */
 	private function refreshExisting(array $existing, array $context): array {
 		$portal  = $context['portal'];
@@ -439,7 +457,7 @@ class ExamplePortalProvisioner implements ExamplePortalProvisionerInterface {
 	 *
 	 * @return array<int, string>
 	 *
-	 * @spec openspec/changes/example-portal-declares-its-site/specs/example-sets/spec.md#requirement-the-website-of-an-example-portal-is-public
+	 * @spec openspec/changes/archive/2026-11-28-example-portal-declares-its-site/specs/example-sets/spec.md#requirement-the-website-of-an-example-portal-is-public
 	 */
 	private function missingModes(array $existing, array $portal): array {
 		$stored  = (array)($existing['authentication']['modes'] ?? []);
@@ -462,8 +480,9 @@ class ExamplePortalProvisioner implements ExamplePortalProvisionerInterface {
 	/**
 	 * The object a new portal is saved as.
 	 *
-	 * No `domains` and no `organisation`: binding a hostname and an identity
-	 * provider is a deployment decision, so the portal answers by slug at
+	 * No `domains`, and no `organisation` unless the declaration binds the
+	 * default one: binding a hostname and an identity provider is a
+	 * deployment decision, so the portal answers by slug at
 	 * `/apps/portaliq/site?portal=<slug>` until an operator does that.
 	 *
 	 * @param array<string, mixed> $portal The declared portal, theme resolved.

@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/past-course-days-drop-off/specs/portal-contribution/spec.md#requirement-a-course-day-that-has-passed-is-no-longer-coming
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-a-course-day-that-has-passed-is-no-longer-coming
  */
 
 declare(strict_types=1);
@@ -41,7 +41,7 @@ use ReflectionMethod;
  * Tom's F-gassen day was yesterday: the booking and his course day stop
  * being coming, and a booking still to come is left alone.
  *
- * @spec openspec/changes/past-course-days-drop-off/specs/portal-contribution/spec.md#requirement-a-course-day-that-has-passed-is-no-longer-coming
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-a-course-day-that-has-passed-is-no-longer-coming
  */
 class PastCourseDaysJobTest extends TestCase {
 

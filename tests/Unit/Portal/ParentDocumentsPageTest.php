@@ -2,7 +2,7 @@
 
 /**
  * The guardian's "Rapporten en documenten" page as wilgenboom/Documenten and
- * MijnMenu draw it: a group per child, a group per school, in the menu under
+ * MyMenu draw it: a group per child, a group per school, in the menu under
  * "Van school", in Dutch.
  *
  * @category Test
@@ -18,7 +18,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/guardian-reports-and-documents/specs/portal-contribution/spec.md#requirement-a-guardian-reads-her-childrens-published-reports-and-the-schools-papers-on-one-page
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-a-guardian-reads-her-childrens-published-reports-and-the-schools-papers-on-one-page
  */
 
 declare(strict_types=1);
@@ -82,7 +82,7 @@ class ParentDocumentsPageTest extends TestCase {
 	}//end testTheBlocksReadScopedCollectionsWithAProvider()
 
 	/**
-	 * The menu puts it under "Van school" after the news (MijnMenu).
+	 * The menu puts it under "Van school" after the news (MyMenu).
 	 *
 	 * @return void
 	 */

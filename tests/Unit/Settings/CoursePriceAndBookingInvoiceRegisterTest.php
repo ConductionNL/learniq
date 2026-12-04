@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/academy-invoices-on-the-portal/specs/portal-contribution/spec.md#requirement-a-course-carries-its-price
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-a-course-carries-its-price
  */
 
 declare(strict_types=1);
@@ -68,7 +68,7 @@ class CoursePriceAndBookingInvoiceRegisterTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/academy-invoices-on-the-portal/specs/portal-contribution/spec.md#requirement-an-employer-reads-the-invoices-of-her-bookings
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-an-employer-reads-the-invoices-of-her-bookings
 	 */
 	public function testABookingHoldsItsInvoiceReferenceAndStatus(): void {
 		foreach (['open', 'paid', 'overdue', 'credited'] as $status) {

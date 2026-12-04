@@ -18,7 +18,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/pupil-books-support-lessons-and-mentor-talks/specs/portal-contribution/spec.md#requirement-a-pupil-reads-her-schools-open-support-lessons-and-signs-herself-up
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-a-pupil-reads-her-schools-open-support-lessons-and-signs-herself-up
  */
 
 declare(strict_types=1);
@@ -61,7 +61,7 @@ class SecondarySchoolPupilBookingTest extends TestCase {
 		self::assertNotEmpty(actual: $offer['eligibleCohortIds']);
 		$taken = array_filter(
 			$objects['elective-sign-up'],
-			static fn (array $s): bool => $s['offerId'] === $offer['uuid'] && $s['status'] !== 'withdrawn'
+			static fn (array $s): bool => $s['offerId'] === $offer['uuid'] && $s['sessionId'] === $offer['sessionIds'][0] && $s['status'] !== 'withdrawn'
 		);
 		self::assertCount(expectedCount: 6, haystack: $taken);
 		self::assertSame(
@@ -73,6 +73,35 @@ class SecondarySchoolPupilBookingTest extends TestCase {
 		self::assertSame(expected: [$lesson['startsAt'], $lesson['endsAt']], actual: [$offer['nextLessonStartsAt'], $offer['nextLessonEndsAt']]);
 		self::assertSame(expected: '2026-10-06T15:20:00+02:00', actual: $lesson['startsAt']);
 	}//end testTheSupportLessonHasSixPlacesLeft()
+
+	/**
+	 * Board vaartveld/Detail lists the steunles per date: Thursday 8
+	 * October's extra lesson before the test has all twelve places taken,
+	 * and Fenna is not on it.
+	 *
+	 * @return void
+	 */
+	public function testTheExtraSupportLessonIsFull(): void {
+		$objects = self::objects();
+		$offer = array_values(array_filter($objects['elective-offer'], static fn (array $o): bool => $o['name'] === 'Steunles wiskunde'))[0];
+		$extra = array_values(
+			array_filter(
+				$objects['session'],
+				static fn (array $s): bool => in_array($s['uuid'], $offer['sessionIds'], true) && $s['title'] === 'Extra steunles voor de toets'
+			)
+		);
+		self::assertCount(expectedCount: 1, haystack: $extra);
+		self::assertSame(expected: '2026-10-08T15:20:00+02:00', actual: $extra[0]['startsAt']);
+
+		$taken = array_values(
+			array_filter(
+				$objects['elective-sign-up'],
+				static fn (array $s): bool => $s['sessionId'] === $extra[0]['uuid'] && $s['status'] !== 'withdrawn'
+			)
+		);
+		self::assertCount(expectedCount: 12, haystack: $taken);
+		self::assertNotContains(needle: 'vo-leerling-121', haystack: array_column($taken, 'learnerId'));
+	}//end testTheExtraSupportLessonIsFull()
 
 	/**
 	 * The mentor-talk round lets pupils book, and so does every one of its

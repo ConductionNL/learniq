@@ -36,7 +36,7 @@ use RuntimeException;
 /**
  * A synced cohort's source fields are read only for people; learniq's own fields stay editable; the sync passes.
  *
- * @spec openspec/changes/enrolment-sync-classes-from-student-administration/specs/enrolment/spec.md#requirement-the-sources-fields-are-read-only-on-a-synced-cohort
+ * @spec openspec/specs/enrolment/spec.md#requirement-the-sources-fields-are-read-only-on-a-synced-cohort
  */
 class SyncedCohortGuardTest extends TestCase {
 
@@ -103,7 +103,7 @@ class SyncedCohortGuardTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/enrolment-sync-classes-from-student-administration/specs/enrolment/spec.md#scenario-a-coordinator-renames-a-synced-class
+	 * @spec openspec/specs/enrolment/spec.md#scenario-a-coordinator-renames-a-synced-class
 	 */
 	public function testACoordinatorRenamesASyncedClass(): void {
 		$event = $this->update(changes: ['name' => '3HV-B (mentorgroep)']);
@@ -150,7 +150,7 @@ class SyncedCohortGuardTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/enrolment-sync-classes-from-student-administration/specs/enrolment/spec.md#scenario-a-teacher-adds-a-note
+	 * @spec openspec/specs/enrolment/spec.md#scenario-a-teacher-adds-a-note
 	 */
 	public function testATeacherAddsANote(): void {
 		$event = $this->update(

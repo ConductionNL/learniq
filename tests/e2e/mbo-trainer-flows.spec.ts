@@ -40,9 +40,9 @@
  *
  * Screenshots land in `test-results/audience-flow/mbo-trainer/`.
  *
- * @e2e openspec/changes/site-workplace-trainer-portal-design/specs/portal-contribution/spec.md#scenario-karin-sees-her-two-students
- * @e2e openspec/changes/site-workplace-trainer-portal-design/specs/portal-contribution/spec.md#scenario-saving-halfway
- * @e2e openspec/changes/site-workplace-trainer-portal-design/specs/portal-contribution/spec.md#scenario-karin-finds-what-she-sent
+ * @e2e openspec/specs/portal-contribution/spec.md#scenario-karin-sees-her-two-students
+ * @e2e openspec/specs/portal-contribution/spec.md#scenario-saving-halfway
+ * @e2e openspec/specs/portal-contribution/spec.md#scenario-karin-finds-what-she-sent
  */
 
 import type { APIRequestContext, Locator } from '@playwright/test'
@@ -106,8 +106,8 @@ const CODES: Record<string, string> = {
 }
 // The action's label and its buttons, as the Dutch site shows them.
 const FORM = 'Beoordeling van een werkproces versturen'
-const NEXT = /^(Volgende|Verder)$/
-const KEEP = /Bewaren voor later/
+const NEXT = /^(Volgende|Verder)( stap)?$/
+const KEEP = /Bewaren voor later|Opslaan en later verdergaan/
 
 /**
  * A field the form draws under its own name, found by that name in any
@@ -119,7 +119,8 @@ const KEEP = /Bewaren voor later/
  */
 function codeField(form: Locator, key: string): Locator {
 	const words = key.replace(/([a-z])([A-Z])/g, '$1 $2').split(' ')
-	return form.getByRole('textbox', { name: new RegExp(`^${words.join('\\s*')}$`, 'i') })
+	// An optional field reads "(niet verplicht)" after its name.
+	return form.getByRole('textbox', { name: new RegExp(`^${words.join('\\s*')}(\\s*\\(niet verplicht\\))?$`, 'i') })
 }
 
 test.describe.configure({ mode: 'serial' })
@@ -216,6 +217,17 @@ test.describe('mbo trainer: a student, and an assessment finished later', () => 
 			periodFrom: '2026-09-01',
 			periodTo: '2027-01-31',
 			agreedHours: 640,
+			// A placement is confirmed only for a verified training company
+			// (BpvConfirmationGuard); the seeded placements carry the same.
+			trainingCompanyVerification: {
+				provider: 'sbb',
+				status: 'verified',
+				verifiedAt: '2026-08-15T10:00:00+02:00',
+				expiresAt: '2029-08-15T23:59:00+02:00',
+			},
+			// Created as proposed and moved through checkLeerbedrijf, confirm
+			// and activate by createRow (OpenRegister refuses a non-initial
+			// state on create).
 			lifecycle: 'active',
 			tenant_id: TENANT,
 		})
@@ -256,7 +268,7 @@ test.describe('mbo trainer: a student, and an assessment finished later', () => 
 		await trainer?.page.close()
 	})
 
-	// @e2e openspec/changes/site-workplace-trainer-portal-design/specs/portal-contribution/spec.md#scenario-karin-sees-her-two-students
+	// @e2e openspec/specs/portal-contribution/spec.md#scenario-karin-sees-her-two-students
 	test('a. she opens her student from "Mijn studenten"', async () => {
 		const students = await portalRows(trainer, 'learner-profile', 'poLearners')
 		expect(students.map((row) => `${row.givenName ?? ''} ${row.familyName ?? ''}`.trim())).toContain(studentName)
@@ -270,7 +282,7 @@ test.describe('mbo trainer: a student, and an assessment finished later', () => 
 		await shot(trainer.page, SHOTS, 'a2-student')
 	})
 
-	// @e2e openspec/changes/site-workplace-trainer-portal-design/specs/portal-contribution/spec.md#scenario-saving-halfway
+	// @e2e openspec/specs/portal-contribution/spec.md#scenario-saving-halfway
 	test('b. she saves the assessment halfway and leaves', async () => {
 		test.skip(!draftKept, "this instance's portaliq drops the action's draft key (portaliq #1152 not landed)")
 		const form = await openForm()
@@ -289,29 +301,33 @@ test.describe('mbo trainer: a student, and an assessment finished later', () => 
 			.getByRole('group', { name: 'Uw oordeel', exact: true })
 			.getByRole('radio', { name: 'Competent', exact: true })
 			.check()
-		await form.getByRole('textbox', { name: 'Waarom', exact: true }).fill(NOTES)
+		await form.getByRole('textbox', { name: /^Waarom(\s*\(niet verplicht\))?$/ }).fill(NOTES)
 		await shot(trainer.page, SHOTS, 'b1-halfway')
 		await form.getByRole('button', { name: KEEP }).click()
+		// The site asks whether to save and stop; she saves.
+		await trainer.page.getByRole('dialog').getByRole('button', { name: 'Opslaan en stoppen', exact: true }).click()
+		await expect(trainer.page.getByRole('dialog')).toHaveCount(0)
 
 		// Learniq writes no draft assessment from the portal.
 		await openHome(trainer.page, PORTAL)
 		expect(await assessments()).toEqual([])
 	})
 
-	// @e2e openspec/changes/site-workplace-trainer-portal-design/specs/portal-contribution/spec.md#scenario-saving-halfway
-	// @e2e openspec/changes/site-workplace-trainer-portal-design/specs/portal-contribution/spec.md#scenario-karin-finds-what-she-sent
+	// @e2e openspec/specs/portal-contribution/spec.md#scenario-saving-halfway
+	// @e2e openspec/specs/portal-contribution/spec.md#scenario-karin-finds-what-she-sent
 	test('c. she finishes it later, and it is on her page as sent', async () => {
 		test.skip(!draftKept, "this instance's portaliq drops the action's draft key (portaliq #1152 not landed)")
 		const form = await openForm()
 
-		// The form continues with her answers.
-		await expect(form.getByRole('textbox', { name: 'Werkproces', exact: true })).toHaveValue(WERKPROCES_LABEL)
-		await form.getByRole('button', { name: NEXT }).click()
-		await expect(form.getByRole('textbox', { name: 'Waarom', exact: true })).toHaveValue(NOTES)
-		await form.getByRole('button', { name: NEXT }).click()
+		// The site offers her saved answers; she continues with them.
+		await trainer.page.getByRole('dialog').getByRole('button', { name: 'Verder met mijn antwoorden', exact: true }).click()
 
-		// The review step, then send.
+		// Every step holds an answer, so the form opens on its review step
+		// (portaliq lands a resumed draft on its first step with a gap), shown
+		// as Voorlopig, with her answers.
+		await expect(form.getByText('Voorlopig').first()).toBeVisible()
 		await expect(form.getByText(WERKPROCES_LABEL).first()).toBeVisible()
+		await expect(form.getByText(NOTES).first()).toBeVisible()
 		await form.getByRole('button', { name: 'Beoordeling versturen', exact: true }).click()
 		await expect(trainer.page.getByText('Uw beoordeling is verstuurd').first()).toBeVisible({ timeout: 20_000 })
 		await shot(trainer.page, SHOTS, 'c1-sent')

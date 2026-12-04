@@ -585,7 +585,7 @@ export default {
 
 		/**
 		 * Read out where an item went and that the order is saved, as the
-		 * board LqCursus draws it: "Les Signaalwoorden verplaatst naar
+		 * board LqCourse draws it: "Les Signaalwoorden verplaatst naar
 		 * positie 2 van 5. Opgeslagen."
 		 *
 		 * @param {{list: Array<object>, to: number, schema: string}} move The finished move.
@@ -923,12 +923,12 @@ export default {
 }
 
 .course-builder__inline-error {
-	color: var(--color-error);
+	color: var(--color-error-text);
 	margin-top: 8px;
 }
 
 .course-builder__inline-success {
-	color: var(--color-success);
+	color: var(--color-success-text);
 	margin-top: 8px;
 }
 </style>

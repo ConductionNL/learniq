@@ -59,7 +59,7 @@ import random
 import sys
 from zoneinfo import ZoneInfo
 
-from example_set import Builder, Script, SetIdentity, document, main, stamp_group_labels
+from example_set import Builder, Script, SetIdentity, document, file_of, main, stamp_group_labels
 
 AMS = ZoneInfo("Europe/Amsterdam")
 SET = "mbo"
@@ -633,6 +633,31 @@ STEPS = (
 )
 
 
+# The student whose papers carry their PDF (school-documents-on-the-portal T6): Milan de Groot, the student portal's story.
+FILED_LEARNER = "mbo-student-251"
+
+
+def example_files(buckets: dict[str, list[dict]]) -> list[dict]:
+    """The files the load attaches (school-documents-on-the-portal T6): the PDF of each of Milan's placement
+    agreements, so his Documenten page lists it with its signing state. Draws no random number."""
+    profile = next(p for p in buckets["learner-profile"] if p.get("ncUserId") == FILED_LEARNER)
+    placements = {p["uuid"]: p for p in buckets.get("bpv-placement", []) if p.get("learnerRef") == profile["uuid"]}
+    school = buckets["school"][0]["name"]
+    files = []
+    for agreement in buckets.get("praktijkovereenkomst", []):
+        placement = placements.get(agreement.get("bpvPlacementId"))
+        if placement is None:
+            continue
+        company = placement.get("trainingCompanyName", "")
+        files.append(file_of(agreement, f"Praktijkovereenkomst {company}.pdf",
+                             f"Praktijkovereenkomst: {profile['givenName']} {profile['familyName']}", [
+                                 school, "", f"Opleiding: {placement.get('qualificationName', '')}",
+                                 f"Leerbedrijf: {company}", f"Periode: {agreement['periodFrom']} tot en met {agreement['periodTo']}",
+                                 "", agreement.get("terms", ""),
+                             ]))
+    return files
+
+
 def build() -> dict:
     return SchoolYear().build()
 
@@ -649,7 +674,10 @@ class SchoolYear:
     def build(self) -> dict:
         for step in STEPS:
             getattr(self, step)()
-        return document(PROFILE, self.b)
+        data = document(PROFILE, self.b)
+        # The PDFs the load attaches to these rows (ExampleSetFiles); the import never reads this key.
+        data["x-example-files"] = example_files(self.b.buckets)
+        return data
 
     # --- college, locations, rooms ------------------------------------------
     def add_college(self) -> None:
@@ -1775,11 +1803,12 @@ class SchoolYear:
             "title": "Proeve van bekwaamheid installeren", "description": "Praktijkexamen: de kandidaat installeert en meet na, twee beoordelaars kijken mee.",
             "scoringScheme": "passMark", "passMark": 5.5, "timeLimitMinutes": 180, "maxAttempts": 1, "lifecycle": "published",
         })
-        starts = stamp(dt.date(2026, 11, 16), 9, 0)
+        starts, ends = stamp(dt.date(2026, 11, 16), 9, 0), stamp(dt.date(2026, 11, 16), 12, 0)
+        room = self.rooms[candidates[0]["class"]]
         sitting = self.b.add("exam-sitting", {
             "examPeriodId": period["uuid"], "assessmentId": exam["uuid"], "cohortIds": period["cohortIds"],
-            "startsAt": starts, "endsAt": stamp(dt.date(2026, 11, 16), 12, 0),
-            "roomIds": [self.rooms[candidates[0]["class"]]["uuid"]], "headcount": len(candidates), "invigilatorsNeeded": 0,
+            "startsAt": starts, "endsAt": ends,
+            "roomIds": [room["uuid"]], "headcount": len(candidates), "invigilatorsNeeded": 0,
             "lifecycle": "planned",
         })
         for s in candidates:
@@ -1788,6 +1817,8 @@ class SchoolYear:
                     "examSittingId": sitting["uuid"], "externalAssessorId": assessor["uuid"], "learnerRef": s["profile"]["uuid"],
                     "role": role, "lifecycle": "assigned", "learnerName": f"{s['given']} {s['surname']}",
                     "sittingStartsAt": starts, "examTitle": exam["title"],
+                    # His day reads the sitting's end and room too (practical-exam-assessment T5).
+                    "sittingEndsAt": ends, "sittingRoom": room["name"],
                 })
 
 
@@ -2128,11 +2159,16 @@ def stamp_hour_totals(b: Builder) -> None:
     """Every placement's waiting and returned hours, as HourWeekTotalRollup keeps them on a live save
     (bpv-hours-match-the-board): waiting is the hours submitted on a week still `submitted`, returned the
     hours submitted on a `rejected` week less what was approved. Runs last and draws no random number, so
-    it only adds two values to each placement."""
+    it only adds these values to each placement."""
     for placement in b.buckets["bpv-placement"]:
         weeks = [w for w in b.buckets["bpv-hour-week"] if w["bpvPlacementId"] == placement["uuid"]]
         placement["hoursWaitingTotal"] = waiting_hours(weeks)
         placement["hoursReturnedTotal"] = returned_hours(weeks)
+        # The dates of its day lines, once each and in order, as the rollup writes
+        # them (bpv-hours-per-day T4); only on a placement whose weeks hold days.
+        dates = sorted({line["date"] for w in weeks for line in w.get("days", [])})
+        if dates:
+            placement["hourDayDates"] = dates
 
 
 def waiting_hours(weeks: list[dict]) -> int:
@@ -2200,7 +2236,7 @@ STORY_LESSONS = [
     (dt.date(2026, 10, 9), (10, 0), (11, 0), "MT-2.6", "B1.08", "cancelled"),
     (dt.date(2026, 10, 9), (11, 15), (12, 15), "MT-2.7", "B1.08", None),
 ]
-# attendance-warns-before-the-threshold (board esdoornveen/LqVandaag): Sem Visser, 17, in MT4-2A, missed 14
+# attendance-warns-before-the-threshold (board esdoornveen/LqToday): Sem Visser, 17, in MT4-2A, missed 14
 # lesuren without permission in the four weeks up to Monday 5 October 2026. The class's past lessons follow the
 # timetable above (Thursday and Friday); per day, the units he was not there for.
 SEM = "mbo-student-253"
@@ -2219,7 +2255,7 @@ LEERPLICHT_WARN_AT = 12
 STORY_UNIT_NAMES = {c[0]: c[1] for c in STORY_UNITS}
 
 
-# The placement board of MT4-2A on Monday 5 October 2026 (esdoornveen/LqBord,
+# The placement board of MT4-2A on Monday 5 October 2026 (esdoornveen/LqBoard,
 # bpv-coach-today-and-placement-board T6): a placement in every phase. Daan
 # Smits has no company five weeks into the period; Jesse Kok's tussentijdse
 # beoordeling has no date yet. Student, given name, family name, birth date.
@@ -2478,6 +2514,8 @@ class StoryAutumn:
         # his workdays, where he works and the qualification with its crebo.
         self.placements[MILAN].update({
             "workdaysLabel": "Maandag tot en met woensdag, 08.00 tot 16.30 uur",
+            # The same days as ISO weekdays, for today's hours on his overview (bpv-hours-per-day T4).
+            "workdays": [1, 2, 3],
             "workplaceAddress": "[adres leerbedrijf], Zuiddrecht",
             "qualificationName": "Mechatronica niveau 4",
             "crebo": "25743",
@@ -2555,6 +2593,8 @@ class StoryAutumn:
         }))
         returned["days"] = story_days(dt.date(2026, 9, 28), 3, {1: question})
         returned["returnSubject"] = "Vraag over je uren van dinsdag 29 september"
+        # "Uren aanpassen" under his message: his hours page with this week chosen (HourReturnSubject.linkFor).
+        returned["returnAction"] = {"label": "Uren aanpassen", "href": "/mijn/learniq/studentHourWeeks/" + returned["uuid"]}
         draft = self.week(MILAN, (dt.date(2026, 10, 5), 8, 0, None))
         draft["days"] = story_days(dt.date(2026, 10, 5), 1, {})
         draft["lifecycle"] = "draft"

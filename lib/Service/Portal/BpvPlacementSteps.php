@@ -33,7 +33,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/site-workplace-trainer-portal-design/specs/portal-contribution/spec.md#requirement-new-a-placement-shows-where-it-stands
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-new-a-placement-shows-where-it-stands
  */
 
 declare(strict_types=1);
@@ -51,7 +51,7 @@ use Throwable;
 /**
  * Answers a placement's steps.
  *
- * @spec openspec/changes/site-workplace-trainer-portal-design/specs/portal-contribution/spec.md#requirement-new-a-placement-shows-where-it-stands
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-new-a-placement-shows-where-it-stands
  */
 class BpvPlacementSteps implements BpvPlacementStepsInterface {
 
@@ -88,7 +88,7 @@ class BpvPlacementSteps implements BpvPlacementStepsInterface {
 	 *
 	 * @return array<int, array<string, string>>
 	 *
-	 * @spec openspec/changes/site-workplace-trainer-portal-design/specs/portal-contribution/spec.md#requirement-new-a-placement-shows-where-it-stands
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-new-a-placement-shows-where-it-stands
 	 */
 	public function forPlacement(string $placementId): array {
 		try {
@@ -121,7 +121,7 @@ class BpvPlacementSteps implements BpvPlacementStepsInterface {
 	 *
 	 * @return array<int, array<string, string>>
 	 *
-	 * @spec openspec/changes/site-workplace-trainer-portal-design/specs/portal-contribution/spec.md#requirement-new-a-placement-shows-where-it-stands
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-new-a-placement-shows-where-it-stands
 	 */
 	public function stepsOf(array $placement, array $signatures, array $visits, ?IL10N $l10n): array {
 		$signedAt = $this->latest(rows: $signatures, field: 'signedAt');
@@ -157,7 +157,7 @@ class BpvPlacementSteps implements BpvPlacementStepsInterface {
 	 *
 	 * @return array<int, array<string, string>>
 	 *
-	 * @spec openspec/changes/board-data-the-schemas-lacked/specs/portal-contribution/spec.md#requirement-the-placement-page-shows-the-agreements-and-the-work-processes
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-placement-page-shows-the-agreements-and-the-work-processes
 	 */
 	private function withCurrent(array $steps, array $visits): array {
 		foreach ($steps as $index => $step) {

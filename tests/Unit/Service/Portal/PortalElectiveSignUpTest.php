@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/pupil-books-support-lessons-and-mentor-talks/specs/portal-contribution/spec.md#requirement-a-pupil-reads-her-schools-open-support-lessons-and-signs-herself-up
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-a-pupil-reads-her-schools-open-support-lessons-and-signs-herself-up
  */
 
 declare(strict_types=1);
@@ -27,6 +27,7 @@ namespace OCA\Learniq\Tests\Unit\Service\Portal;
 use DateTimeImmutable;
 use Exception;
 use OCA\Learniq\Listener\ElectiveSignUpRules;
+use OCA\Learniq\Service\ElectiveLessonRows;
 use OCA\Learniq\Service\ElectiveService;
 use OCA\Learniq\Service\Portal\PortalElectiveSignUp;
 use OCA\Learniq\Service\Portal\PortalLearner;
@@ -145,7 +146,20 @@ class PortalElectiveSignUpTest extends TestCase {
 		$factory = $this->createMock(originalClassName: IFactory::class);
 		$factory->method('get')->willReturn($l10n);
 
-		return new PortalElectiveSignUp(electives: new ElectiveService(objectService: $objects), objects: $objects, l10nFactory: $factory);
+		$lessonRows = $this->createMock(originalClassName: ElectiveLessonRows::class);
+		$lessonRows->method('find')->willReturnCallback(
+			static fn (string $lessonId): ?array => [
+				'row-tue-13' => ['id' => 'row-tue-13', 'offerId' => 'offer-1', 'lessonKey' => 'tue-13'],
+				'row-gone' => ['id' => 'row-gone', 'offerId' => 'offer-1', 'lessonKey' => 'tue-29-sep'],
+			][$lessonId] ?? null
+		);
+
+		return new PortalElectiveSignUp(
+			electives: new ElectiveService(objectService: $objects),
+			objects: $objects,
+			l10nFactory: $factory,
+			lessonRows: $lessonRows
+		);
 	}//end service()
 
 	/**
@@ -217,6 +231,32 @@ class PortalElectiveSignUpTest extends TestCase {
 		self::assertSame(expected: 'noor', actual: $this->saved[0]['as']);
 		self::assertFalse(condition: $this->saved[0]['_rbac']);
 	}//end testSheSignsUpForTheNextOpenLessonAsHerself()
+
+	/**
+	 * She chooses the Tuesday after (board vaartveld/Detail: one sign-up per
+	 * date): she is signed up for that lesson, not the next one; before its
+	 * window opens, she is told it is closed; a row of a lesson no longer
+	 * in the offer, or no row at all, is not found.
+	 *
+	 * @return void
+	 */
+	public function testSheSignsUpForTheLessonSheChose(): void {
+		$outcome = $this->service()->signUpForLesson(learner: $this->noor(), lessonId: 'row-tue-13', now: new DateTimeImmutable('2026-10-07T12:00:00+02:00'));
+		self::assertSame(expected: [200, '2026-10-13T15:20:00+02:00'], actual: [$outcome->status, $outcome->body['startsAt']]);
+		self::assertSame(expected: ['tue-13', 'noor'], actual: [$this->saved[0]['object']['sessionId'], $this->saved[0]['as']]);
+
+		$early = $this->service()->signUpForLesson(learner: $this->noor(), lessonId: 'row-tue-13', now: new DateTimeImmutable('2026-10-05T12:00:00+02:00'));
+		self::assertSame(expected: [422, 'closed'], actual: [$early->status, $early->reason]);
+
+		$now = new DateTimeImmutable('2026-10-07T12:00:00+02:00');
+		self::assertSame(expected: 'not-found', actual: $this->service()->signUpForLesson(learner: $this->noor(), lessonId: 'row-gone', now: $now)->reason);
+		self::assertSame(expected: 'not-found', actual: $this->service()->signUpForLesson(learner: $this->noor(), lessonId: 'nope', now: $now)->reason);
+
+		$other = new PortalLearner(profileRef: 'lp-sem', ncUserId: 'sem', tenantId: '', user: $this->user);
+		$this->offer['eligibleCohortIds'] = ['h4b'];
+		self::assertSame(expected: 'not-found', actual: $this->service()->signUpForLesson(learner: $other, lessonId: 'row-tue-13', now: $now)->reason);
+		self::assertCount(expectedCount: 1, haystack: $this->saved);
+	}//end testSheSignsUpForTheLessonSheChose()
 
 	/**
 	 * Once Tuesday's lesson has begun she gets the next week's, whose window

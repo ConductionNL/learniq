@@ -176,8 +176,8 @@
       "type": "library",
       "name": "core",
       "group": "@babel",
-      "version": "7.29.13",
-      "bom-ref": "learniq@0.1.0|@babel/core@7.29.13",
+      "version": "7.29.16",
+      "bom-ref": "learniq@0.1.0|@babel/core@7.29.16",
       "licenses": [
         {
           "license": {
@@ -185,15 +185,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40babel/core@7.29.13",
+      "purl": "pkg:npm/%40babel/core@7.29.16",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/@babel/core/-/core-7.29.13.tgz",
+          "url": "https://registry.npmjs.org/@babel/core/-/core-7.29.16.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "8f59ef390099612829ec72e68ac9c25c54e956f14e0e28a343d40790e45f18a587e980edb244c4782252ede579e39199f54073aead1edb1b0e779410e4f8c8ab"
+              "content": "a8ae34a4e791781258ec1d095fa08221f6ae30b01ad0896fb95609f9a64160b549c263544efb10704bb4127f6154c98d8de494490630be98b52605e7e6298843"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -210,8 +210,8 @@
       "type": "library",
       "name": "generator",
       "group": "@babel",
-      "version": "7.29.14",
-      "bom-ref": "learniq@0.1.0|@babel/generator@7.29.14",
+      "version": "7.29.16",
+      "bom-ref": "learniq@0.1.0|@babel/generator@7.29.16",
       "licenses": [
         {
           "license": {
@@ -219,15 +219,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40babel/generator@7.29.14",
+      "purl": "pkg:npm/%40babel/generator@7.29.16",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/@babel/generator/-/generator-7.29.14.tgz",
+          "url": "https://registry.npmjs.org/@babel/generator/-/generator-7.29.16.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "a92639ea3816e499d25f3b9e90b56297acda390c4e0ad38789dafae4a91a301c3bef622e018dbc431e19ca401c0e7f3e151175e6a93cd17ccac2049cfd1616ea"
+              "content": "c91b5d76dadc61d2c9b7497bd1a3fbbac6f662930735701d02f256da15dd91ae5ba11e2f28c4bf179053479b142e46e1b7dc4f93f10acdb63698273332eb59a9"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -312,8 +312,8 @@
       "type": "library",
       "name": "helper-create-class-features-plugin",
       "group": "@babel",
-      "version": "7.29.7",
-      "bom-ref": "learniq@0.1.0|@babel/helper-create-class-features-plugin@7.29.7",
+      "version": "7.29.13",
+      "bom-ref": "learniq@0.1.0|@babel/helper-create-class-features-plugin@7.29.13",
       "licenses": [
         {
           "license": {
@@ -321,15 +321,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40babel/helper-create-class-features-plugin@7.29.7",
+      "purl": "pkg:npm/%40babel/helper-create-class-features-plugin@7.29.13",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/@babel/helper-create-class-features-plugin/-/helper-create-class-features-plugin-7.29.7.tgz",
+          "url": "https://registry.npmjs.org/@babel/helper-create-class-features-plugin/-/helper-create-class-features-plugin-7.29.13.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "218dd90fd4e6a28aabdd35217370d45b18aea3cc71d4358b85de4cee143e65625a9aa33605b6a5ac125bd8c8ac48ba18a2b3a3ef9534dea50b0b141363daf786"
+              "content": "7e8f3f16be38fc3315ef51508e4fc70343699aeddba390c5a164c25b5761511f15c773457c055e132d136dc069b787be85dd9085d996826b291e8ffd8968fc44"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -516,8 +516,8 @@
       "type": "library",
       "name": "helper-module-transforms",
       "group": "@babel",
-      "version": "7.29.14",
-      "bom-ref": "learniq@0.1.0|@babel/helper-module-transforms@7.29.14",
+      "version": "7.29.16",
+      "bom-ref": "learniq@0.1.0|@babel/helper-module-transforms@7.29.16",
       "licenses": [
         {
           "license": {
@@ -525,15 +525,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40babel/helper-module-transforms@7.29.14",
+      "purl": "pkg:npm/%40babel/helper-module-transforms@7.29.16",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/@babel/helper-module-transforms/-/helper-module-transforms-7.29.14.tgz",
+          "url": "https://registry.npmjs.org/@babel/helper-module-transforms/-/helper-module-transforms-7.29.16.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "d970ef41577d24449a3a019ce234f6fe3aae4c03bba690399e84d942a1fe32667cf728c2cd270bc2d08f6d6b643d9ca52fe4cb591e3d2305a693e424451e06b0"
+              "content": "8f3756f6744d2576cd01f71bb5f640ef9bdc40af1cfcf4678b034bd4a210ba48a9b6bc9be4994297e9f08b789d3928fad75b4c8226716fd3ee2a0d4523406f55"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -686,8 +686,8 @@
       "type": "library",
       "name": "helper-skip-transparent-expression-wrappers",
       "group": "@babel",
-      "version": "7.29.7",
-      "bom-ref": "learniq@0.1.0|@babel/helper-skip-transparent-expression-wrappers@7.29.7",
+      "version": "7.29.13",
+      "bom-ref": "learniq@0.1.0|@babel/helper-skip-transparent-expression-wrappers@7.29.13",
       "licenses": [
         {
           "license": {
@@ -695,15 +695,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40babel/helper-skip-transparent-expression-wrappers@7.29.7",
+      "purl": "pkg:npm/%40babel/helper-skip-transparent-expression-wrappers@7.29.13",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/@babel/helper-skip-transparent-expression-wrappers/-/helper-skip-transparent-expression-wrappers-7.29.7.tgz",
+          "url": "https://registry.npmjs.org/@babel/helper-skip-transparent-expression-wrappers/-/helper-skip-transparent-expression-wrappers-7.29.13.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "6eb70c190695cc87946feebf6ecd40bf47fc62e34d8ca636272bdf442b05b85b1d29c70443919eb36cbbe03ef8359d51cfc94a27d92c2647eac10149fe2344c9"
+              "content": "01b9b8aca207d2d9826b224bc1ca1e3a4773a585298536cee767c78721011e7ed2d11fa78b87a934b23ff27ab52f40cdd81974bb9aa68169b63a0ff3e1f05bf9"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -720,8 +720,8 @@
       "type": "library",
       "name": "helper-string-parser",
       "group": "@babel",
-      "version": "7.29.14",
-      "bom-ref": "learniq@0.1.0|@babel/helper-string-parser@7.29.14",
+      "version": "7.29.15",
+      "bom-ref": "learniq@0.1.0|@babel/helper-string-parser@7.29.15",
       "licenses": [
         {
           "license": {
@@ -729,15 +729,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40babel/helper-string-parser@7.29.14",
+      "purl": "pkg:npm/%40babel/helper-string-parser@7.29.15",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/@babel/helper-string-parser/-/helper-string-parser-7.29.14.tgz",
+          "url": "https://registry.npmjs.org/@babel/helper-string-parser/-/helper-string-parser-7.29.15.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "097bca305bccf348a123b568c7d8dbfa44239f28c449034f33ebc1ed4d19cfa4d6b9903e67f14bd103cc1f7d34877dea26d231f9111e0615ea58e3d6e3c4dc01"
+              "content": "0b616e6a94362a1d4e9d51c0a0b8b9ac3dc6049f0239bf50eb4f53e871292ea681028e7ad0f0cfe4ec4113974223f87de753013bff9b094614e5267ef19955fb"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -856,8 +856,8 @@
       "type": "library",
       "name": "helpers",
       "group": "@babel",
-      "version": "7.29.14",
-      "bom-ref": "learniq@0.1.0|@babel/helpers@7.29.14",
+      "version": "7.29.16",
+      "bom-ref": "learniq@0.1.0|@babel/helpers@7.29.16",
       "licenses": [
         {
           "license": {
@@ -865,15 +865,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40babel/helpers@7.29.14",
+      "purl": "pkg:npm/%40babel/helpers@7.29.16",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/@babel/helpers/-/helpers-7.29.14.tgz",
+          "url": "https://registry.npmjs.org/@babel/helpers/-/helpers-7.29.16.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "e84dcc8b5af4074ba6ababe665ae3fefcabeeb87ea3b6618d131d47630cf29408a84d6f4c90cb935021a3c70920f7af24e0893b2cfff3f826c592f3402c67a2d"
+              "content": "24635bc84caf380bdc78b0d0a0ee9bff0fc76d6e8a5f7b1d5a0acf085700c877e17eca91a11375e2f7da1b7199f748367552bb5047bae608a8a6e95d7a29818e"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -890,8 +890,8 @@
       "type": "library",
       "name": "parser",
       "group": "@babel",
-      "version": "7.29.14",
-      "bom-ref": "learniq@0.1.0|@babel/parser@7.29.14",
+      "version": "7.29.15",
+      "bom-ref": "learniq@0.1.0|@babel/parser@7.29.15",
       "licenses": [
         {
           "license": {
@@ -899,15 +899,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40babel/parser@7.29.14",
+      "purl": "pkg:npm/%40babel/parser@7.29.15",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/@babel/parser/-/parser-7.29.14.tgz",
+          "url": "https://registry.npmjs.org/@babel/parser/-/parser-7.29.15.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "54bdb6d2f5eec8edb3deb34843063b7ed8fd530a6a3adfb7dec1feb015a439e91bb1247683b1043273b1db8665087d31380dc333fdf74a27d51466e7243f2bff"
+              "content": "469296ca2b07a0ff35b70b520a0984d36894d119cf72ad433796c111ba5478fae303d437c1786e7e7089aeb6b23e9a1989ea85877cf2650ab0b522b480671c44"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -1026,8 +1026,8 @@
       "type": "library",
       "name": "plugin-bugfix-safari-rest-destructuring-rhs-array",
       "group": "@babel",
-      "version": "7.29.7",
-      "bom-ref": "learniq@0.1.0|@babel/plugin-bugfix-safari-rest-destructuring-rhs-array@7.29.7",
+      "version": "7.29.13",
+      "bom-ref": "learniq@0.1.0|@babel/plugin-bugfix-safari-rest-destructuring-rhs-array@7.29.13",
       "licenses": [
         {
           "license": {
@@ -1035,15 +1035,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40babel/plugin-bugfix-safari-rest-destructuring-rhs-array@7.29.7",
+      "purl": "pkg:npm/%40babel/plugin-bugfix-safari-rest-destructuring-rhs-array@7.29.13",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/@babel/plugin-bugfix-safari-rest-destructuring-rhs-array/-/plugin-bugfix-safari-rest-destructuring-rhs-array-7.29.7.tgz",
+          "url": "https://registry.npmjs.org/@babel/plugin-bugfix-safari-rest-destructuring-rhs-array/-/plugin-bugfix-safari-rest-destructuring-rhs-array-7.29.13.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "a013550af9cee6d343fb14a8a56bd5f163467e94df80fe19aff6175d28fccdf99c3e4b69e4abbf69996c228c20483e1f8e68079fab06981f403d5b14e7339d84"
+              "content": "ed1a4480566af713511ec5b03cb150a633ce8b4644084d906563017acfaf80aec4d3692b8ce7cf898b671d32141769c20f278224fbd2023d003f835355fe21b3"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -1400,8 +1400,8 @@
       "type": "library",
       "name": "plugin-transform-block-scoping",
       "group": "@babel",
-      "version": "7.29.7",
-      "bom-ref": "learniq@0.1.0|@babel/plugin-transform-block-scoping@7.29.7",
+      "version": "7.29.15",
+      "bom-ref": "learniq@0.1.0|@babel/plugin-transform-block-scoping@7.29.15",
       "licenses": [
         {
           "license": {
@@ -1409,15 +1409,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40babel/plugin-transform-block-scoping@7.29.7",
+      "purl": "pkg:npm/%40babel/plugin-transform-block-scoping@7.29.15",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/@babel/plugin-transform-block-scoping/-/plugin-transform-block-scoping-7.29.7.tgz",
+          "url": "https://registry.npmjs.org/@babel/plugin-transform-block-scoping/-/plugin-transform-block-scoping-7.29.15.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "38dcabe3e01984a87cc8a5889d5c54f405c0f446ecc9e2dc2fa574749cba336ffadafbafa469b6f73ceeca66d3a5d738e75184a4321d0323cb3f7afe3fad7229"
+              "content": "8df25630d398c49510dd531d305d0aa663daba048a45bc0b62ac4cf141ce81aee32a795b85ed7cca104ac2202468e5abc66c5eb0e363021b44a93ca7dab076aa"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -1468,8 +1468,8 @@
       "type": "library",
       "name": "plugin-transform-class-static-block",
       "group": "@babel",
-      "version": "7.29.7",
-      "bom-ref": "learniq@0.1.0|@babel/plugin-transform-class-static-block@7.29.7",
+      "version": "7.29.14",
+      "bom-ref": "learniq@0.1.0|@babel/plugin-transform-class-static-block@7.29.14",
       "licenses": [
         {
           "license": {
@@ -1477,15 +1477,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40babel/plugin-transform-class-static-block@7.29.7",
+      "purl": "pkg:npm/%40babel/plugin-transform-class-static-block@7.29.14",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/@babel/plugin-transform-class-static-block/-/plugin-transform-class-static-block-7.29.7.tgz",
+          "url": "https://registry.npmjs.org/@babel/plugin-transform-class-static-block/-/plugin-transform-class-static-block-7.29.14.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "9226c982611d5f688cc2c1d8dad499343823f0fc08942433ec52bd2ae18a3bccecba8530484868367355a7f7a6296adb6381de3ba9245df74ca9128a297066d8"
+              "content": "e2bafa58a4aef43ccc62971395b8c7c3a845464d06932b370f9e26a8d138b4ec98405393adfdd10619ed607eb679cfdf6ef80611501387972a1998ccd9873783"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -1502,8 +1502,8 @@
       "type": "library",
       "name": "plugin-transform-classes",
       "group": "@babel",
-      "version": "7.29.7",
-      "bom-ref": "learniq@0.1.0|@babel/plugin-transform-classes@7.29.7",
+      "version": "7.29.11",
+      "bom-ref": "learniq@0.1.0|@babel/plugin-transform-classes@7.29.11",
       "licenses": [
         {
           "license": {
@@ -1511,15 +1511,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40babel/plugin-transform-classes@7.29.7",
+      "purl": "pkg:npm/%40babel/plugin-transform-classes@7.29.11",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/@babel/plugin-transform-classes/-/plugin-transform-classes-7.29.7.tgz",
+          "url": "https://registry.npmjs.org/@babel/plugin-transform-classes/-/plugin-transform-classes-7.29.11.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "a95d0e18605569c76ecd01c4eb8f49c829de38523f99a4fe60ab0ef8ae188b7c6fdb04cf36333f5b6a3681dcccc04019cfb7d73531c07b435c4a0df46c837af6"
+              "content": "7fc9130ccfe74efa4b79a7dbf932788dba05aff63705b0be43380fa4f1b348a26a58b9e3f4b5b458baafe17280d752d7e6cafe120bcb13a231dd8b0212eb2877"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -1570,8 +1570,8 @@
       "type": "library",
       "name": "plugin-transform-destructuring",
       "group": "@babel",
-      "version": "7.29.7",
-      "bom-ref": "learniq@0.1.0|@babel/plugin-transform-destructuring@7.29.7",
+      "version": "7.29.13",
+      "bom-ref": "learniq@0.1.0|@babel/plugin-transform-destructuring@7.29.13",
       "licenses": [
         {
           "license": {
@@ -1579,15 +1579,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40babel/plugin-transform-destructuring@7.29.7",
+      "purl": "pkg:npm/%40babel/plugin-transform-destructuring@7.29.13",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/@babel/plugin-transform-destructuring/-/plugin-transform-destructuring-7.29.7.tgz",
+          "url": "https://registry.npmjs.org/@babel/plugin-transform-destructuring/-/plugin-transform-destructuring-7.29.13.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "88f5fc683e87f73579b3b66ca9374da1c3cdfcc190e6c48c9c494aae4b718c944c9c1da337fd69dbe47b1a47c3e82018a1516acb90385e748851e1a0273216a6"
+              "content": "5f699e5c1dfd34e3cf9a6b21491273c9de74857f6e0b36ec70d4305428cb0adab7eb73d9209145c4921e64fa6001ec02e7bd2fa5d7862074dc96dc1dd1052526"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -1842,8 +1842,8 @@
       "type": "library",
       "name": "plugin-transform-for-of",
       "group": "@babel",
-      "version": "7.29.7",
-      "bom-ref": "learniq@0.1.0|@babel/plugin-transform-for-of@7.29.7",
+      "version": "7.29.15",
+      "bom-ref": "learniq@0.1.0|@babel/plugin-transform-for-of@7.29.15",
       "licenses": [
         {
           "license": {
@@ -1851,15 +1851,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40babel/plugin-transform-for-of@7.29.7",
+      "purl": "pkg:npm/%40babel/plugin-transform-for-of@7.29.15",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/@babel/plugin-transform-for-of/-/plugin-transform-for-of-7.29.7.tgz",
+          "url": "https://registry.npmjs.org/@babel/plugin-transform-for-of/-/plugin-transform-for-of-7.29.15.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "cde4881e1d3e135526d562515c21651d062eda278935d8af2cb8e5044a7e74806edd2e759fe4996662178f19c8b70ea9cf9e829fe2af2baf0120156cc6ad8989"
+              "content": "2476b441f5441b6de0a17c15d63f074f7d4410867c9d424128d4c9fd45350307d1a98fbbc5704483d33ad536f3eb4b312a8984d8c401037be8bc46e994bf7ae1"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -2046,8 +2046,8 @@
       "type": "library",
       "name": "plugin-transform-modules-amd",
       "group": "@babel",
-      "version": "7.29.7",
-      "bom-ref": "learniq@0.1.0|@babel/plugin-transform-modules-amd@7.29.7",
+      "version": "7.29.14",
+      "bom-ref": "learniq@0.1.0|@babel/plugin-transform-modules-amd@7.29.14",
       "licenses": [
         {
           "license": {
@@ -2055,15 +2055,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40babel/plugin-transform-modules-amd@7.29.7",
+      "purl": "pkg:npm/%40babel/plugin-transform-modules-amd@7.29.14",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/@babel/plugin-transform-modules-amd/-/plugin-transform-modules-amd-7.29.7.tgz",
+          "url": "https://registry.npmjs.org/@babel/plugin-transform-modules-amd/-/plugin-transform-modules-amd-7.29.14.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "7f1b50a07de6e72c144887da1f41460b35aee0c72c6289f96c3dcae179ec902edff8ec90323eebb0e322e0dbef989f375b00408385027bea2fe15665a84bf27b"
+              "content": "9f40b39905f7068c8fab7a77fae75635df7d61a83d3493ca03577fd92039c0b652d91adea7c05220feae5dfc33df274960bdb271720cb2e7b0da6b5261a706d4"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -2080,8 +2080,8 @@
       "type": "library",
       "name": "plugin-transform-modules-commonjs",
       "group": "@babel",
-      "version": "7.29.7",
-      "bom-ref": "learniq@0.1.0|@babel/plugin-transform-modules-commonjs@7.29.7",
+      "version": "7.29.14",
+      "bom-ref": "learniq@0.1.0|@babel/plugin-transform-modules-commonjs@7.29.14",
       "licenses": [
         {
           "license": {
@@ -2089,15 +2089,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40babel/plugin-transform-modules-commonjs@7.29.7",
+      "purl": "pkg:npm/%40babel/plugin-transform-modules-commonjs@7.29.14",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/@babel/plugin-transform-modules-commonjs/-/plugin-transform-modules-commonjs-7.29.7.tgz",
+          "url": "https://registry.npmjs.org/@babel/plugin-transform-modules-commonjs/-/plugin-transform-modules-commonjs-7.29.14.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "8f4bc295dc9b3c2e5be5dc0240e276d6e2ad1f3b7b8712f28094e0f5e17549c7da8a410335fce7f785e85b9162fac7814749c2c8bdb7c5a045164abb75333c5d"
+              "content": "99bbf6cb2e5da8fe9edc36eeb02c7ee40ca95e415bc890ff2611b8fd7840f812000cec39a3b5be5f47b04a9fe1df0ee044bde8479ca7cb6fcaf258e2c9d8f8b8"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -2148,8 +2148,8 @@
       "type": "library",
       "name": "plugin-transform-modules-umd",
       "group": "@babel",
-      "version": "7.29.7",
-      "bom-ref": "learniq@0.1.0|@babel/plugin-transform-modules-umd@7.29.7",
+      "version": "7.29.14",
+      "bom-ref": "learniq@0.1.0|@babel/plugin-transform-modules-umd@7.29.14",
       "licenses": [
         {
           "license": {
@@ -2157,15 +2157,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40babel/plugin-transform-modules-umd@7.29.7",
+      "purl": "pkg:npm/%40babel/plugin-transform-modules-umd@7.29.14",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/@babel/plugin-transform-modules-umd/-/plugin-transform-modules-umd-7.29.7.tgz",
+          "url": "https://registry.npmjs.org/@babel/plugin-transform-modules-umd/-/plugin-transform-modules-umd-7.29.14.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "0785246932b7429802c099ebc4a7cc3ca768f7608dece297025a4002733750fbb44349420a4e7bca503d0096d1cb6bfc74328e3c001672847a08cc9ea07c1108"
+              "content": "47d0daae03b211a5e1aec64db144e87f7454c59ba94a94a6c10e7c7a661b99d51afda32b644fe62e9784663cdee119e28d4ca2bf28c99cb6bf85b54407bb32df"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -2726,8 +2726,8 @@
       "type": "library",
       "name": "plugin-transform-spread",
       "group": "@babel",
-      "version": "7.29.8",
-      "bom-ref": "learniq@0.1.0|@babel/plugin-transform-spread@7.29.8",
+      "version": "7.29.15",
+      "bom-ref": "learniq@0.1.0|@babel/plugin-transform-spread@7.29.15",
       "licenses": [
         {
           "license": {
@@ -2735,15 +2735,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40babel/plugin-transform-spread@7.29.8",
+      "purl": "pkg:npm/%40babel/plugin-transform-spread@7.29.15",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/@babel/plugin-transform-spread/-/plugin-transform-spread-7.29.8.tgz",
+          "url": "https://registry.npmjs.org/@babel/plugin-transform-spread/-/plugin-transform-spread-7.29.15.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "e12f64b0c195594b21be02b498a7ef664cbb95eb86e7fba8155c0ca40a2627c6cca0326234745599cd44825c16fc2986552aaa5a911b5e6f4599b462b76daaa0"
+              "content": "a518d72fb6fd681973290ec1020cdde1f6a577ccfab4f0aba45ba7d6586774c624f24dbee5c7110d59450df82c9d52b99693fcf72c9dac274cab1079b0c36272"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -2998,8 +2998,8 @@
       "type": "library",
       "name": "preset-env",
       "group": "@babel",
-      "version": "7.29.7",
-      "bom-ref": "learniq@0.1.0|@babel/preset-env@7.29.7",
+      "version": "7.29.14",
+      "bom-ref": "learniq@0.1.0|@babel/preset-env@7.29.14",
       "licenses": [
         {
           "license": {
@@ -3007,15 +3007,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40babel/preset-env@7.29.7",
+      "purl": "pkg:npm/%40babel/preset-env@7.29.14",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/@babel/preset-env/-/preset-env-7.29.7.tgz",
+          "url": "https://registry.npmjs.org/@babel/preset-env/-/preset-env-7.29.14.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "198cd7dfa9f59ec72221bd2ec87d061f0c70b4dc0f408729c527a254b0ed1bf07b8c1e715e07219e62f57ff8c25f9a3ea709da0c1b4eeb438d4898440497f160"
+              "content": "562823e6f953bd0554533c3981e19113b48b437c040c758fd343ccc6633cd1e58d51f2cf0abbda2adb4df9baaabba7afe20f86276e082de978b2d50df833c053"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -3134,8 +3134,8 @@
       "type": "library",
       "name": "traverse",
       "group": "@babel",
-      "version": "7.29.14",
-      "bom-ref": "learniq@0.1.0|@babel/traverse@7.29.14",
+      "version": "7.29.16",
+      "bom-ref": "learniq@0.1.0|@babel/traverse@7.29.16",
       "licenses": [
         {
           "license": {
@@ -3143,15 +3143,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40babel/traverse@7.29.14",
+      "purl": "pkg:npm/%40babel/traverse@7.29.16",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/@babel/traverse/-/traverse-7.29.14.tgz",
+          "url": "https://registry.npmjs.org/@babel/traverse/-/traverse-7.29.16.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "44075026b0609881f5156bcdd17fb58680f1cccce53f872fff5662e1d9f8b46d47d1c4dbfabc3b0b3531409869d5fe0035df23e6f1f77f2f010161469010c4b0"
+              "content": "6b5e9a87d7532ce2d4ab904becd12527b91e79f83fdbbeaf81f4df1310dfd4f8b375d61ba2a4674170d3a2854f6f4540ac8aab29ef0a2e58219d3c65645119b5"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -3168,8 +3168,8 @@
       "type": "library",
       "name": "types",
       "group": "@babel",
-      "version": "7.29.14",
-      "bom-ref": "learniq@0.1.0|@babel/types@7.29.14",
+      "version": "7.29.15",
+      "bom-ref": "learniq@0.1.0|@babel/types@7.29.15",
       "licenses": [
         {
           "license": {
@@ -3177,15 +3177,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40babel/types@7.29.14",
+      "purl": "pkg:npm/%40babel/types@7.29.15",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/@babel/types/-/types-7.29.14.tgz",
+          "url": "https://registry.npmjs.org/@babel/types/-/types-7.29.15.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "52323f74a9b02704fda4eb33262b6ad86e8439b64f9ec6547dd0abf76cf64e51771192bd27711d7ce294ac2cc797ac05b616f3c21ce5d52a1cfd4230c518aaeb"
+              "content": "fd72a92836a42fffcb67ae9bab55ec64eb30baa788e4c66a3cb0eed7ca375dd914d5f349edb74fb7382773864d4be6c11875741491bc8e36fc4b0702de735541"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -3754,8 +3754,8 @@
       "type": "library",
       "name": "nextcloud-vue",
       "group": "@conduction",
-      "version": "2.180.0",
-      "bom-ref": "learniq@0.1.0|@conduction/nextcloud-vue@2.180.0",
+      "version": "2.270.0",
+      "bom-ref": "learniq@0.1.0|@conduction/nextcloud-vue@2.270.0",
       "licenses": [
         {
           "license": {
@@ -3763,15 +3763,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40conduction/nextcloud-vue@2.180.0",
+      "purl": "pkg:npm/%40conduction/nextcloud-vue@2.270.0",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/@conduction/nextcloud-vue/-/nextcloud-vue-2.180.0.tgz",
+          "url": "https://registry.npmjs.org/@conduction/nextcloud-vue/-/nextcloud-vue-2.270.0.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "6deed18686d29c1328f786009a99a14fab4cf52e8a8aa2ea6f0035c1d4eaa77f5d064ff23fe6142873a61e9201ac1ac40e28e56cfc9ae96ce536608df4ed7493"
+              "content": "b95215be95dcda89ba20ad1b76a7f2d09c5977a188d2d532fee632aaec1511f95c32a444106d101a986004e8f4b6286db86720919ab17abe31e6d49aff31979e"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -3789,7 +3789,7 @@
           "name": "dialogs",
           "group": "@nextcloud",
           "version": "7.6.0",
-          "bom-ref": "learniq@0.1.0|@conduction/nextcloud-vue@2.180.0|@nextcloud/dialogs@7.6.0",
+          "bom-ref": "learniq@0.1.0|@conduction/nextcloud-vue@2.270.0|@nextcloud/dialogs@7.6.0",
           "licenses": [
             {
               "license": {
@@ -3823,7 +3823,7 @@
               "name": "core",
               "group": "@vueuse",
               "version": "15.0.0",
-              "bom-ref": "learniq@0.1.0|@conduction/nextcloud-vue@2.180.0|@nextcloud/dialogs@7.6.0|@vueuse/core@15.0.0",
+              "bom-ref": "learniq@0.1.0|@conduction/nextcloud-vue@2.270.0|@nextcloud/dialogs@7.6.0|@vueuse/core@15.0.0",
               "licenses": [
                 {
                   "license": {
@@ -3859,7 +3859,7 @@
           "name": "metadata",
           "group": "@vueuse",
           "version": "15.0.0",
-          "bom-ref": "learniq@0.1.0|@conduction/nextcloud-vue@2.180.0|@vueuse/metadata@15.0.0",
+          "bom-ref": "learniq@0.1.0|@conduction/nextcloud-vue@2.270.0|@vueuse/metadata@15.0.0",
           "licenses": [
             {
               "license": {
@@ -3893,7 +3893,7 @@
           "name": "shared",
           "group": "@vueuse",
           "version": "15.0.0",
-          "bom-ref": "learniq@0.1.0|@conduction/nextcloud-vue@2.180.0|@vueuse/shared@15.0.0",
+          "bom-ref": "learniq@0.1.0|@conduction/nextcloud-vue@2.270.0|@vueuse/shared@15.0.0",
           "licenses": [
             {
               "license": {
@@ -3928,8 +3928,8 @@
       "type": "library",
       "name": "css-calc",
       "group": "@csstools",
-      "version": "3.3.0",
-      "bom-ref": "learniq@0.1.0|@csstools/css-calc@3.3.0",
+      "version": "3.4.4",
+      "bom-ref": "learniq@0.1.0|@csstools/css-calc@3.4.4",
       "licenses": [
         {
           "license": {
@@ -3937,15 +3937,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40csstools/css-calc@3.3.0",
+      "purl": "pkg:npm/%40csstools/css-calc@3.4.4",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/@csstools/css-calc/-/css-calc-3.3.0.tgz",
+          "url": "https://registry.npmjs.org/@csstools/css-calc/-/css-calc-3.4.4.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "7398a162c3e4746e890a4536cd3326e3e93aafb457b86c6d59886ee431cc222175147ceb7e61cbe6ca35d40a05a54bffb6eeb5c5f7264f80262a815f30fa2a75"
+              "content": "270a3567c0d4b19f3154e2c174b31f863245bd60faa6a6944e504d419faa201da2f60ef21bc91dfd40498f673d27d4f0afebbcedc8f2f418e499fbcc6f23a4dd"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -3966,8 +3966,8 @@
       "type": "library",
       "name": "css-parser-algorithms",
       "group": "@csstools",
-      "version": "4.0.0",
-      "bom-ref": "learniq@0.1.0|@csstools/css-parser-algorithms@4.0.0",
+      "version": "4.0.3",
+      "bom-ref": "learniq@0.1.0|@csstools/css-parser-algorithms@4.0.3",
       "licenses": [
         {
           "license": {
@@ -3975,15 +3975,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40csstools/css-parser-algorithms@4.0.0",
+      "purl": "pkg:npm/%40csstools/css-parser-algorithms@4.0.3",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/@csstools/css-parser-algorithms/-/css-parser-algorithms-4.0.0.tgz",
+          "url": "https://registry.npmjs.org/@csstools/css-parser-algorithms/-/css-parser-algorithms-4.0.3.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "f81f3ba92edf206dcbe61deac09fc815b8e856839efdba4e761f610235dbbf1d28f08984994b065cdd229c53a79360a108582a92418543e4e9339adb86429ee3"
+              "content": "12909f503689b70a213c70bb7a0a17c4f193fd1d7f5b2c80870f3b30a07fec13cf66f654f88704aa8e1eaf91692e76f2d86bf0b7d2e9c72f963440f2163a17b4"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -4004,8 +4004,8 @@
       "type": "library",
       "name": "css-syntax-patches-for-csstree",
       "group": "@csstools",
-      "version": "1.1.12",
-      "bom-ref": "learniq@0.1.0|@csstools/css-syntax-patches-for-csstree@1.1.12",
+      "version": "1.1.17",
+      "bom-ref": "learniq@0.1.0|@csstools/css-syntax-patches-for-csstree@1.1.17",
       "licenses": [
         {
           "license": {
@@ -4013,15 +4013,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40csstools/css-syntax-patches-for-csstree@1.1.12",
+      "purl": "pkg:npm/%40csstools/css-syntax-patches-for-csstree@1.1.17",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/@csstools/css-syntax-patches-for-csstree/-/css-syntax-patches-for-csstree-1.1.12.tgz",
+          "url": "https://registry.npmjs.org/@csstools/css-syntax-patches-for-csstree/-/css-syntax-patches-for-csstree-1.1.17.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "def2d02be757c6104c4765b1f7d3d30a27c4faf1ed5b69dd656ca56bcc8af35ddebfaa068729fc2e36bc8c2c860164c9f8b11864aec456d271ac38fcced7af27"
+              "content": "20fc7d5b7dfeb7462de5355bf98ee8202ad384e22bcb44d8e86b977d21ce6adc40d2e887a9bce2f7c19a8bdd399690405f59bf2c7ee223de9ef63708ec392fc7"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -4042,8 +4042,8 @@
       "type": "library",
       "name": "css-tokenizer",
       "group": "@csstools",
-      "version": "4.0.0",
-      "bom-ref": "learniq@0.1.0|@csstools/css-tokenizer@4.0.0",
+      "version": "4.0.3",
+      "bom-ref": "learniq@0.1.0|@csstools/css-tokenizer@4.0.3",
       "licenses": [
         {
           "license": {
@@ -4051,15 +4051,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40csstools/css-tokenizer@4.0.0",
+      "purl": "pkg:npm/%40csstools/css-tokenizer@4.0.3",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/@csstools/css-tokenizer/-/css-tokenizer-4.0.0.tgz",
+          "url": "https://registry.npmjs.org/@csstools/css-tokenizer/-/css-tokenizer-4.0.3.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "43150b1c09bb70dbbbdb0f7b25434204538315a5e96c383e74ff1bfe8585019d8c4d1a69037534d18d8bd47a9a4b827ac81ab1c1afd8de73016b154a6c1fcdb0"
+              "content": "81d9057bf678294d6af18e52dc661271719c3a73b9e9d816c08b39fbdec88f5548288488b4e2149425d4ab854b6dd9d172517e492438f6c2ec9f729e575d7500"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -4080,8 +4080,8 @@
       "type": "library",
       "name": "media-query-list-parser",
       "group": "@csstools",
-      "version": "5.0.0",
-      "bom-ref": "learniq@0.1.0|@csstools/media-query-list-parser@5.0.0",
+      "version": "5.0.3",
+      "bom-ref": "learniq@0.1.0|@csstools/media-query-list-parser@5.0.3",
       "licenses": [
         {
           "license": {
@@ -4089,15 +4089,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40csstools/media-query-list-parser@5.0.0",
+      "purl": "pkg:npm/%40csstools/media-query-list-parser@5.0.3",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/@csstools/media-query-list-parser/-/media-query-list-parser-5.0.0.tgz",
+          "url": "https://registry.npmjs.org/@csstools/media-query-list-parser/-/media-query-list-parser-5.0.3.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "4fd95799939f9da9b778c1113ecb338d8e4d2b48d7f119938669a6f7d159f1bef3f3231a15958ac0b58666e4f074eddd7516397f2d771a69846195c1e08f7c12"
+              "content": "7788a864efd076ac25da75923f5a8285320a58518e74f2a27e9ab90f931b8c6f1eb6bea31b6e28c680fc32fbae21746b84b0e9f1b1672d802fdd324b7dea6ee4"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -4118,8 +4118,8 @@
       "type": "library",
       "name": "selector-resolve-nested",
       "group": "@csstools",
-      "version": "4.0.1",
-      "bom-ref": "learniq@0.1.0|@csstools/selector-resolve-nested@4.0.1",
+      "version": "4.0.2",
+      "bom-ref": "learniq@0.1.0|@csstools/selector-resolve-nested@4.0.2",
       "licenses": [
         {
           "license": {
@@ -4127,15 +4127,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40csstools/selector-resolve-nested@4.0.1",
+      "purl": "pkg:npm/%40csstools/selector-resolve-nested@4.0.2",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/@csstools/selector-resolve-nested/-/selector-resolve-nested-4.0.1.tgz",
+          "url": "https://registry.npmjs.org/@csstools/selector-resolve-nested/-/selector-resolve-nested-4.0.2.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "8f7bdd42ed17c0b304e6a3935b19bc7279afb1fe36dd1d982fa0db2a49421d9c240e6ed474a36ee913e5c3844420985294a048098dc1ef4ffb41976270ba9982"
+              "content": "2698cd049140fb83a70072912b800ca7cc6b6322e123d5daa4e78194fd8f85153f232952c3ed5ea7704535392c0499eb4d2dca4fa92a28d55fa732cbc19516e5"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -4156,8 +4156,8 @@
       "type": "library",
       "name": "selector-specificity",
       "group": "@csstools",
-      "version": "6.0.0",
-      "bom-ref": "learniq@0.1.0|@csstools/selector-specificity@6.0.0",
+      "version": "6.0.1",
+      "bom-ref": "learniq@0.1.0|@csstools/selector-specificity@6.0.1",
       "licenses": [
         {
           "license": {
@@ -4165,15 +4165,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40csstools/selector-specificity@6.0.0",
+      "purl": "pkg:npm/%40csstools/selector-specificity@6.0.1",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/@csstools/selector-specificity/-/selector-specificity-6.0.0.tgz",
+          "url": "https://registry.npmjs.org/@csstools/selector-specificity/-/selector-specificity-6.0.1.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "e2c4a097bf0eb4e5c45ffd9dfbef00f37cc735383008931a476e05bec60bed47ff552f07664f4f4f0479d5e9536c6a8cbb01f7b332efbce5c46959ea9f4677cc"
+              "content": "301baa14822faa4e12e7ddcc180b244e43e911453364dbc6ce1f26331130977a07c234255e6a87103c4d6cddd8d13b21fb18e67a6e066637a0ec8d2a930062be"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -4343,8 +4343,8 @@
       "type": "library",
       "name": "config-array",
       "group": "@eslint",
-      "version": "0.23.6",
-      "bom-ref": "learniq@0.1.0|@eslint/config-array@0.23.6",
+      "version": "0.23.7",
+      "bom-ref": "learniq@0.1.0|@eslint/config-array@0.23.7",
       "licenses": [
         {
           "license": {
@@ -4352,15 +4352,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40eslint/config-array@0.23.6",
+      "purl": "pkg:npm/%40eslint/config-array@0.23.7",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/@eslint/config-array/-/config-array-0.23.6.tgz",
+          "url": "https://registry.npmjs.org/@eslint/config-array/-/config-array-0.23.7.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "5ab4c7ee78a823d40f6383591a7b32c2679cb3025d81eab804233beaaa24f558234cedbd66053352f72e24b54f61540ce2e0db68f054d0cdf747d0c8c48f17df"
+              "content": "231d6d9998c0eff3a613b44e01f3917bcde1567aa50f32e96551c58c742de66bcb9b5534dea31ec696b12aa1482f7eb6415df64a83da66a98a42bded76a158db"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -4380,8 +4380,8 @@
         {
           "type": "library",
           "name": "minimatch",
-          "version": "11.0.8",
-          "bom-ref": "learniq@0.1.0|@eslint/config-array@0.23.6|minimatch@11.0.8",
+          "version": "11.0.9",
+          "bom-ref": "learniq@0.1.0|@eslint/config-array@0.23.7|minimatch@11.0.9",
           "licenses": [
             {
               "license": {
@@ -4389,15 +4389,15 @@
               }
             }
           ],
-          "purl": "pkg:npm/minimatch@11.0.8",
+          "purl": "pkg:npm/minimatch@11.0.9",
           "externalReferences": [
             {
-              "url": "https://registry.npmjs.org/minimatch/-/minimatch-11.0.8.tgz",
+              "url": "https://registry.npmjs.org/minimatch/-/minimatch-11.0.9.tgz",
               "type": "distribution",
               "hashes": [
                 {
                   "alg": "SHA-512",
-                  "content": "9c542e6124d5ac6bf2b15069b39221fb405d9d814dfc28f70bcd7aafafa9ef22be147ad52c61383b837d005c3292b94d96f3361d8b7e45a775522ae8ea1f3c22"
+                  "content": "2821647f28ea7ab3654acb6396120635720a64603fe8ee15e1196167e0ecafadb548f3f0d26ce5ca913d0fd64ea0f89579f1c80fe8fbfd7b8c325a9f0ff17ad1"
                 }
               ],
               "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -6136,8 +6136,8 @@
       "type": "library",
       "name": "password-confirmation",
       "group": "@nextcloud",
-      "version": "6.1.0",
-      "bom-ref": "learniq@0.1.0|@nextcloud/password-confirmation@6.1.0",
+      "version": "6.2.1",
+      "bom-ref": "learniq@0.1.0|@nextcloud/password-confirmation@6.2.1",
       "licenses": [
         {
           "license": {
@@ -6145,15 +6145,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40nextcloud/password-confirmation@6.1.0",
+      "purl": "pkg:npm/%40nextcloud/password-confirmation@6.2.1",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/@nextcloud/password-confirmation/-/password-confirmation-6.1.0.tgz",
+          "url": "https://registry.npmjs.org/@nextcloud/password-confirmation/-/password-confirmation-6.2.1.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "3760a15c36cf7147100a80238f5c9ceb9cdf73ad7288aa5d337aa6ff2dd8ff2fff346ed758d348370060f3996a2764884a09954ada6c4357746e5a450a841791"
+              "content": "151450d0b02c513ec8f4e1b25103a0f3a4312322d354b98121b3d6ee57ddba3f5a0ed619cabaedc878d396df1c6947ddbb643fb42afcf2f85b17386f47db8c85"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -6581,120 +6581,6 @@
     },
     {
       "type": "library",
-      "name": "fs.scandir",
-      "group": "@nodelib",
-      "version": "2.1.5",
-      "bom-ref": "learniq@0.1.0|@nodelib/fs.scandir@2.1.5",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "purl": "pkg:npm/%40nodelib/fs.scandir@2.1.5",
-      "externalReferences": [
-        {
-          "url": "https://registry.npmjs.org/@nodelib/fs.scandir/-/fs.scandir-2.1.5.tgz",
-          "type": "distribution",
-          "hashes": [
-            {
-              "alg": "SHA-512",
-              "content": "beadb806adf29b91c4426d8d282af7c970f08dceef4ec1138510e7929d832bda75baa2d1f831eeae6fcd393a34286ec760753b7a9a4a663dcccaa62e3017fada"
-            }
-          ],
-          "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
-        }
-      ],
-      "properties": [
-        {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
-        {
-          "name": "cdx:npm:package:path",
-          "value": "node_modules/@nodelib/fs.scandir"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "name": "fs.stat",
-      "group": "@nodelib",
-      "version": "2.0.5",
-      "bom-ref": "learniq@0.1.0|@nodelib/fs.stat@2.0.5",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "purl": "pkg:npm/%40nodelib/fs.stat@2.0.5",
-      "externalReferences": [
-        {
-          "url": "https://registry.npmjs.org/@nodelib/fs.stat/-/fs.stat-2.0.5.tgz",
-          "type": "distribution",
-          "hashes": [
-            {
-              "alg": "SHA-512",
-              "content": "46484f3e9db3aea0c0400ff68cd867ced70f025bfae17761229edaef8e78039a2f23b06e93182decc5fbb9dc00bb7ce0d437293d4d2bcf7555d5279aaaf638f8"
-            }
-          ],
-          "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
-        }
-      ],
-      "properties": [
-        {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
-        {
-          "name": "cdx:npm:package:path",
-          "value": "node_modules/@nodelib/fs.stat"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "name": "fs.walk",
-      "group": "@nodelib",
-      "version": "1.2.8",
-      "bom-ref": "learniq@0.1.0|@nodelib/fs.walk@1.2.8",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "purl": "pkg:npm/%40nodelib/fs.walk@1.2.8",
-      "externalReferences": [
-        {
-          "url": "https://registry.npmjs.org/@nodelib/fs.walk/-/fs.walk-1.2.8.tgz",
-          "type": "distribution",
-          "hashes": [
-            {
-              "alg": "SHA-512",
-              "content": "a0607e53196059c810920c28f067041b07a6a1316ddc520ef5a6da6c199a1b05c8a01299f864f2d293f5f396de1a0ecb96287f3521d25765c0b35967ce7a1c4a"
-            }
-          ],
-          "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
-        }
-      ],
-      "properties": [
-        {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
-        {
-          "name": "cdx:npm:package:path",
-          "value": "node_modules/@nodelib/fs.walk"
-        }
-      ]
-    },
-    {
-      "type": "library",
       "name": "pluginutils",
       "group": "@rolldown",
       "version": "1.1.0",
@@ -6724,44 +6610,6 @@
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@rolldown/pluginutils"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "name": "merge-streams",
-      "group": "@sindresorhus",
-      "version": "4.0.0",
-      "bom-ref": "learniq@0.1.0|@sindresorhus/merge-streams@4.0.0",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "purl": "pkg:npm/%40sindresorhus/merge-streams@4.0.0",
-      "externalReferences": [
-        {
-          "url": "https://registry.npmjs.org/@sindresorhus/merge-streams/-/merge-streams-4.0.0.tgz",
-          "type": "distribution",
-          "hashes": [
-            {
-              "alg": "SHA-512",
-              "content": "b65a98f71ab9ba4c53519066a0ea7e9bad5cab0403e691c9b45637327f0203ca6ceb28212c7fc7c3c50f76a83838b9855b720595c5e740d9a8fdd87c1f35d821"
-            }
-          ],
-          "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
-        }
-      ],
-      "properties": [
-        {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
-        {
-          "name": "cdx:npm:package:path",
-          "value": "node_modules/@sindresorhus/merge-streams"
         }
       ]
     },
@@ -8390,8 +8238,8 @@
       "type": "library",
       "name": "compiler-core",
       "group": "@vue",
-      "version": "3.5.45",
-      "bom-ref": "learniq@0.1.0|@vue/compiler-core@3.5.45",
+      "version": "3.5.46",
+      "bom-ref": "learniq@0.1.0|@vue/compiler-core@3.5.46",
       "licenses": [
         {
           "license": {
@@ -8399,15 +8247,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40vue/compiler-core@3.5.45",
+      "purl": "pkg:npm/%40vue/compiler-core@3.5.46",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/@vue/compiler-core/-/compiler-core-3.5.45.tgz",
+          "url": "https://registry.npmjs.org/@vue/compiler-core/-/compiler-core-3.5.46.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "5c61c9acceae7d901101cff0fadc8eb304adc3db5d2a2a8228149c23880668dc43f9a686bbf1d05a0289f8922d8d12cfa9e9d0ee213b1bc0090bb4f97b0d69fa"
+              "content": "c9bf8df3f9a005ca1ea8224f572248fc3dcea612eb48c5e707765050d9912d4ff57ec316e1b15f74958d8bda088fbf8403750b28a90fedbfd50a97184187a2b9"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -8424,7 +8272,7 @@
           "type": "library",
           "name": "entities",
           "version": "7.0.1",
-          "bom-ref": "learniq@0.1.0|@vue/compiler-core@3.5.45|entities@7.0.1",
+          "bom-ref": "learniq@0.1.0|@vue/compiler-core@3.5.46|entities@7.0.1",
           "licenses": [
             {
               "license": {
@@ -8459,8 +8307,8 @@
       "type": "library",
       "name": "compiler-dom",
       "group": "@vue",
-      "version": "3.5.45",
-      "bom-ref": "learniq@0.1.0|@vue/compiler-dom@3.5.45",
+      "version": "3.5.46",
+      "bom-ref": "learniq@0.1.0|@vue/compiler-dom@3.5.46",
       "licenses": [
         {
           "license": {
@@ -8468,15 +8316,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40vue/compiler-dom@3.5.45",
+      "purl": "pkg:npm/%40vue/compiler-dom@3.5.46",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/@vue/compiler-dom/-/compiler-dom-3.5.45.tgz",
+          "url": "https://registry.npmjs.org/@vue/compiler-dom/-/compiler-dom-3.5.46.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "2db3f6775f4648e6063e6bcc04109525596fed32ad8ccd427decaeddc6226bbdb4a649d93fed5c2d7ec7e4c55ab6faee4fa32e26188fb8d6d0056fcc0e7fc4c0"
+              "content": "063de5092c370d09c3443c70d75e57a9d2c3774fb5f0d7ed96077c3974861beb9def8871248135ede62b33e556810ad332cbc96cb87d1f37f6324c00cebbb7e9"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -8493,8 +8341,8 @@
       "type": "library",
       "name": "compiler-sfc",
       "group": "@vue",
-      "version": "3.5.45",
-      "bom-ref": "learniq@0.1.0|@vue/compiler-sfc@3.5.45",
+      "version": "3.5.46",
+      "bom-ref": "learniq@0.1.0|@vue/compiler-sfc@3.5.46",
       "licenses": [
         {
           "license": {
@@ -8502,15 +8350,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40vue/compiler-sfc@3.5.45",
+      "purl": "pkg:npm/%40vue/compiler-sfc@3.5.46",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/@vue/compiler-sfc/-/compiler-sfc-3.5.45.tgz",
+          "url": "https://registry.npmjs.org/@vue/compiler-sfc/-/compiler-sfc-3.5.46.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "30a1636f6517d0cfe5fe385fcea30bac8f15338a5fbc5286de9a8566449914744bb4d95dfcee11b543d91564b086ba3fd78a8ff3c5101245b31f1019010d2db3"
+              "content": "86352f3311a1f902207a0c24b1fa7a05105895e13f6bcbde647bd347ab1afa8f9b3381d4f969eb5199613745fea4372c97c2e1c266eeef6c4fbcb324dd7530a2"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -8527,8 +8375,8 @@
       "type": "library",
       "name": "compiler-ssr",
       "group": "@vue",
-      "version": "3.5.45",
-      "bom-ref": "learniq@0.1.0|@vue/compiler-ssr@3.5.45",
+      "version": "3.5.46",
+      "bom-ref": "learniq@0.1.0|@vue/compiler-ssr@3.5.46",
       "licenses": [
         {
           "license": {
@@ -8536,15 +8384,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40vue/compiler-ssr@3.5.45",
+      "purl": "pkg:npm/%40vue/compiler-ssr@3.5.46",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/@vue/compiler-ssr/-/compiler-ssr-3.5.45.tgz",
+          "url": "https://registry.npmjs.org/@vue/compiler-ssr/-/compiler-ssr-3.5.46.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "445e6c6d939f633e402b4d2d389527d8fc055d1d9f4b5bb61d5cc8f03f5517dac6005c6e181aa0d9b075909dd91cca6ba9296d5e74fd31913522caa348cf287b"
+              "content": "a9e6c284bdda3f49b593e4e549ff9f656bcec007f77e50428b9a3e9f4d72911dc35f899321685e165b66a22435dbecfaebfe1c19e5ea6c1d8feec3d690685035"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -8561,8 +8409,8 @@
       "type": "library",
       "name": "devtools-api",
       "group": "@vue",
-      "version": "7.7.10",
-      "bom-ref": "learniq@0.1.0|@vue/devtools-api@7.7.10",
+      "version": "8.2.1",
+      "bom-ref": "learniq@0.1.0|@vue/devtools-api@8.2.1",
       "licenses": [
         {
           "license": {
@@ -8570,15 +8418,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40vue/devtools-api@7.7.10",
+      "purl": "pkg:npm/%40vue/devtools-api@8.2.1",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/@vue/devtools-api/-/devtools-api-7.7.10.tgz",
+          "url": "https://registry.npmjs.org/@vue/devtools-api/-/devtools-api-8.2.1.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "2b1b44a5438ea45cffa8e191ac0c00dfa405ec3a8803e157802622b7d9a4f708db699b74b17385cfcd4494e66d280e076d61d4770363647045b05172a7905988"
+              "content": "eaee2f5c19480400b5c0ca65219829c8f9fbba1fece017fa1796cccef2eff84749d1a1ecffee01ed882ff3ae044ad4128d16ec4734e4a3f9141b503521e8d0dc"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -8595,8 +8443,8 @@
       "type": "library",
       "name": "devtools-kit",
       "group": "@vue",
-      "version": "7.7.10",
-      "bom-ref": "learniq@0.1.0|@vue/devtools-kit@7.7.10",
+      "version": "8.2.1",
+      "bom-ref": "learniq@0.1.0|@vue/devtools-kit@8.2.1",
       "licenses": [
         {
           "license": {
@@ -8604,15 +8452,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40vue/devtools-kit@7.7.10",
+      "purl": "pkg:npm/%40vue/devtools-kit@8.2.1",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/@vue/devtools-kit/-/devtools-kit-7.7.10.tgz",
+          "url": "https://registry.npmjs.org/@vue/devtools-kit/-/devtools-kit-8.2.1.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "dd6362d8aab8b5ba556e686697b462a61980b74dbbf688777ca35e58c408ae5b5f5fc43dd5be22e4f2fc0edc8d29dc2672c1ab5787e0f9eaf058e983d3908b23"
+              "content": "148188baadc0591784a5b00763f71119e1c37c8d2a39bf0e090dd88db1005f4e2e6b12036c673dae191b55c1bbae77c73d713746c5392ab58ebbd57fa2477c01"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -8629,8 +8477,8 @@
       "type": "library",
       "name": "devtools-shared",
       "group": "@vue",
-      "version": "7.7.10",
-      "bom-ref": "learniq@0.1.0|@vue/devtools-shared@7.7.10",
+      "version": "8.2.1",
+      "bom-ref": "learniq@0.1.0|@vue/devtools-shared@8.2.1",
       "licenses": [
         {
           "license": {
@@ -8638,15 +8486,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40vue/devtools-shared@7.7.10",
+      "purl": "pkg:npm/%40vue/devtools-shared@8.2.1",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/@vue/devtools-shared/-/devtools-shared-7.7.10.tgz",
+          "url": "https://registry.npmjs.org/@vue/devtools-shared/-/devtools-shared-8.2.1.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "c0e3ec97307cbd3be9c7075a39c476a806f09ae48fd0bfab869a02e827f9e95dc98a9f8759becf4105ce50f801350011a57b1b417ffe9af8bc90ab9c981191c1"
+              "content": "16469cee551d1917a1ea954e8b70183d119ef362d0a919807d3856ed14658a03803f4640fd9d73f572c70ccf5dbf7e295761d173bf432bcb8a3de1b67cb9c0fe"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -8663,8 +8511,8 @@
       "type": "library",
       "name": "reactivity",
       "group": "@vue",
-      "version": "3.5.45",
-      "bom-ref": "learniq@0.1.0|@vue/reactivity@3.5.45",
+      "version": "3.5.46",
+      "bom-ref": "learniq@0.1.0|@vue/reactivity@3.5.46",
       "licenses": [
         {
           "license": {
@@ -8672,15 +8520,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40vue/reactivity@3.5.45",
+      "purl": "pkg:npm/%40vue/reactivity@3.5.46",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/@vue/reactivity/-/reactivity-3.5.45.tgz",
+          "url": "https://registry.npmjs.org/@vue/reactivity/-/reactivity-3.5.46.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "5aa932b9b356a48e0e6013a2a52ae322cb0c7493bc2b58bd66db3f5a6f04af5d3fd26b0e1300b25965af667008ed65b7910b13a2783a0c9a7c09b6febdde1c3c"
+              "content": "f851ed613bc6c601685f7a11b3bb28cfa2478b31afe74436e9624de8f5ad5ee4cb5d17e47d4a4351346ea1303f92265556df0d31e329b0f40b87d87ef917948d"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -8697,8 +8545,8 @@
       "type": "library",
       "name": "runtime-core",
       "group": "@vue",
-      "version": "3.5.45",
-      "bom-ref": "learniq@0.1.0|@vue/runtime-core@3.5.45",
+      "version": "3.5.46",
+      "bom-ref": "learniq@0.1.0|@vue/runtime-core@3.5.46",
       "licenses": [
         {
           "license": {
@@ -8706,15 +8554,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40vue/runtime-core@3.5.45",
+      "purl": "pkg:npm/%40vue/runtime-core@3.5.46",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/@vue/runtime-core/-/runtime-core-3.5.45.tgz",
+          "url": "https://registry.npmjs.org/@vue/runtime-core/-/runtime-core-3.5.46.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "6f320edfe140063a63f39b8829273e4278f7ebfb310cd237b5c1fd8bac3ac4a03593a7b47a3bf41b48cc09f78906f2b7c862f95db2770cc663f8296ac821c563"
+              "content": "78953328051a1c09ad9f2b3f97da9db8fcd49c1ad83249ac094ed337ebdb48e4a99bc91c1134fb9da70ac483b83017a3fd788eada573abe952799bfba35fff8d"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -8731,8 +8579,8 @@
       "type": "library",
       "name": "runtime-dom",
       "group": "@vue",
-      "version": "3.5.45",
-      "bom-ref": "learniq@0.1.0|@vue/runtime-dom@3.5.45",
+      "version": "3.5.46",
+      "bom-ref": "learniq@0.1.0|@vue/runtime-dom@3.5.46",
       "licenses": [
         {
           "license": {
@@ -8740,15 +8588,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40vue/runtime-dom@3.5.45",
+      "purl": "pkg:npm/%40vue/runtime-dom@3.5.46",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/@vue/runtime-dom/-/runtime-dom-3.5.45.tgz",
+          "url": "https://registry.npmjs.org/@vue/runtime-dom/-/runtime-dom-3.5.46.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "66f45314c0e07ea4c3616bc97e8569413271d5137933a97b3f277ac1f758d8d697cdb3d0561f5ecde41815b34f3fa6c8711567d92a92491db937f8d25baf4117"
+              "content": "e8bee56c1bd74d804516322ddb96b4a607699a7dcdb3c46a52735589b4731786e0ca2589bea3a12845793176162a50adb5913768678937c9af7a8fba22b20a5c"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -8765,8 +8613,8 @@
       "type": "library",
       "name": "server-renderer",
       "group": "@vue",
-      "version": "3.5.45",
-      "bom-ref": "learniq@0.1.0|@vue/server-renderer@3.5.45",
+      "version": "3.5.46",
+      "bom-ref": "learniq@0.1.0|@vue/server-renderer@3.5.46",
       "licenses": [
         {
           "license": {
@@ -8774,15 +8622,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40vue/server-renderer@3.5.45",
+      "purl": "pkg:npm/%40vue/server-renderer@3.5.46",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/@vue/server-renderer/-/server-renderer-3.5.45.tgz",
+          "url": "https://registry.npmjs.org/@vue/server-renderer/-/server-renderer-3.5.46.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "d5f357507861b167f81152f85e2c5b18153998a76221724007cd9f787453c8f3e8e99504616209b8479497799557a403069e741c9397e286cb87161796b8ebcc"
+              "content": "e2673461644473a399e690c28a0bca3c3cc8515f9a722887f76cafc934bac5a1c7c56ffcd2b31c790427d75a587bb384101b76610818591f7317c405df418951"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -8799,8 +8647,8 @@
       "type": "library",
       "name": "shared",
       "group": "@vue",
-      "version": "3.5.45",
-      "bom-ref": "learniq@0.1.0|@vue/shared@3.5.45",
+      "version": "3.5.46",
+      "bom-ref": "learniq@0.1.0|@vue/shared@3.5.46",
       "licenses": [
         {
           "license": {
@@ -8808,15 +8656,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40vue/shared@3.5.45",
+      "purl": "pkg:npm/%40vue/shared@3.5.46",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/@vue/shared/-/shared-3.5.45.tgz",
+          "url": "https://registry.npmjs.org/@vue/shared/-/shared-3.5.46.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "b9ef5f80799534f94fee25b7f9cc68057fc29e5c39ddd1e5552c3424a198eb3d6539b83ca47a23f76f0cda7cc6e3fc95b0c67735a459dacdb3eb5b82d7a343c1"
+              "content": "3f559e3db7731eb7087225ad998d889bd10585d6a4777ad9c58aaf6a539add27e8c6d177e50f148668f5b4a9fa6d63f8bad70ea4df1aa3a06825422dab451ffa"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -9991,80 +9839,6 @@
     },
     {
       "type": "library",
-      "name": "ansi-regex",
-      "version": "6.3.0",
-      "bom-ref": "learniq@0.1.0|ansi-regex@6.3.0",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "purl": "pkg:npm/ansi-regex@6.3.0",
-      "externalReferences": [
-        {
-          "url": "https://registry.npmjs.org/ansi-regex/-/ansi-regex-6.3.0.tgz",
-          "type": "distribution",
-          "hashes": [
-            {
-              "alg": "SHA-512",
-              "content": "5a90df2fb34eea3eed1fcf080c13557542710e1f67982b5e0155bd76c7a9f38e977701789da0812befed18b5f728981ca603115c21654ccda1286a0af45b1dad"
-            }
-          ],
-          "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
-        }
-      ],
-      "properties": [
-        {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
-        {
-          "name": "cdx:npm:package:path",
-          "value": "node_modules/ansi-regex"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "name": "ansi-styles",
-      "version": "4.3.0",
-      "bom-ref": "learniq@0.1.0|ansi-styles@4.3.0",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "purl": "pkg:npm/ansi-styles@4.3.0",
-      "externalReferences": [
-        {
-          "url": "https://registry.npmjs.org/ansi-styles/-/ansi-styles-4.3.0.tgz",
-          "type": "distribution",
-          "hashes": [
-            {
-              "alg": "SHA-512",
-              "content": "cdb07dac22404f5adb8e25436f686a2851cd60bc60b64f0d511c59dc86700f717a36dc5b5d94029e74a2d4b931f880e885d3e5169db6db05402c885e64941212"
-            }
-          ],
-          "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
-        }
-      ],
-      "properties": [
-        {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
-        {
-          "name": "cdx:npm:package:path",
-          "value": "node_modules/ansi-styles"
-        }
-      ]
-    },
-    {
-      "type": "library",
       "name": "anynum",
       "version": "1.0.1",
       "bom-ref": "learniq@0.1.0|anynum@1.0.1",
@@ -10126,43 +9900,6 @@
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/apexcharts"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "name": "argparse",
-      "version": "2.0.1",
-      "bom-ref": "learniq@0.1.0|argparse@2.0.1",
-      "licenses": [
-        {
-          "license": {
-            "id": "Python-2.0"
-          }
-        }
-      ],
-      "purl": "pkg:npm/argparse@2.0.1",
-      "externalReferences": [
-        {
-          "url": "https://registry.npmjs.org/argparse/-/argparse-2.0.1.tgz",
-          "type": "distribution",
-          "hashes": [
-            {
-              "alg": "SHA-512",
-              "content": "f3ef56a9e6db173a57f4e47e59ae8edbd6ac22881e44ccdc1ad00835da4c1c7c80835d1fd3969215505b704a867ff3d7c35123019faadbf6c4060dc3beeacadd"
-            }
-          ],
-          "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
-        }
-      ],
-      "properties": [
-        {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
-        {
-          "name": "cdx:npm:package:path",
-          "value": "node_modules/argparse"
         }
       ]
     },
@@ -10438,43 +10175,6 @@
     },
     {
       "type": "library",
-      "name": "astral-regex",
-      "version": "2.0.0",
-      "bom-ref": "learniq@0.1.0|astral-regex@2.0.0",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "purl": "pkg:npm/astral-regex@2.0.0",
-      "externalReferences": [
-        {
-          "url": "https://registry.npmjs.org/astral-regex/-/astral-regex-2.0.0.tgz",
-          "type": "distribution",
-          "hashes": [
-            {
-              "alg": "SHA-512",
-              "content": "67bb4cc35cad4d7b798ea31c38ff8e42d794d55b8d2bd634daeb89b4a4354afebd8d740a2a0e5c89b2f0189a30f32cd93fe780735f0498b18f6a5d1ba77eabbd"
-            }
-          ],
-          "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
-        }
-      ],
-      "properties": [
-        {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
-        {
-          "name": "cdx:npm:package:path",
-          "value": "node_modules/astral-regex"
-        }
-      ]
-    },
-    {
-      "type": "library",
       "name": "asynckit",
       "version": "0.4.0",
       "bom-ref": "learniq@0.1.0|asynckit@0.4.0",
@@ -10509,8 +10209,8 @@
     {
       "type": "library",
       "name": "axe-core",
-      "version": "4.13.0",
-      "bom-ref": "learniq@0.1.0|axe-core@4.13.0",
+      "version": "4.14.1",
+      "bom-ref": "learniq@0.1.0|axe-core@4.14.1",
       "licenses": [
         {
           "license": {
@@ -10518,15 +10218,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/axe-core@4.13.0",
+      "purl": "pkg:npm/axe-core@4.14.1",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/axe-core/-/axe-core-4.13.0.tgz",
+          "url": "https://registry.npmjs.org/axe-core/-/axe-core-4.14.1.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "5331adf3383b372f1d8db60c871976cee11ebd56bbaf68098d86392f0af5c4cefe5d4da777a0a421615355c0886c03fadef4b3ef535a572cae4a4f651ca732d0"
+              "content": "1477dafa598d8d065f273d6af302aa203c02e83131707b7fa648cd41bd3d6b734f8c22a0dab86ee6a6f64b8afbe804b214d36db85a2826965edfb3a0b9d546b5"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -11011,43 +10711,6 @@
     },
     {
       "type": "library",
-      "name": "braces",
-      "version": "3.0.3",
-      "bom-ref": "learniq@0.1.0|braces@3.0.3",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "purl": "pkg:npm/braces@3.0.3",
-      "externalReferences": [
-        {
-          "url": "https://registry.npmjs.org/braces/-/braces-3.0.3.tgz",
-          "type": "distribution",
-          "hashes": [
-            {
-              "alg": "SHA-512",
-              "content": "c906d780efce499543d88b222e5ae8fbb1dfe90d7c109aca484b1da0ccca78f29772dde0bc3f282dc390748cc6ba9af9163f840def203bf9717350737cca71bc"
-            }
-          ],
-          "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
-        }
-      ],
-      "properties": [
-        {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
-        {
-          "name": "cdx:npm:package:path",
-          "value": "node_modules/braces"
-        }
-      ]
-    },
-    {
-      "type": "library",
       "name": "browserslist",
       "version": "4.28.8",
       "bom-ref": "learniq@0.1.0|browserslist@4.28.8",
@@ -11216,43 +10879,6 @@
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/call-bind-apply-helpers"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "name": "callsites",
-      "version": "3.1.0",
-      "bom-ref": "learniq@0.1.0|callsites@3.1.0",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "purl": "pkg:npm/callsites@3.1.0",
-      "externalReferences": [
-        {
-          "url": "https://registry.npmjs.org/callsites/-/callsites-3.1.0.tgz",
-          "type": "distribution",
-          "hashes": [
-            {
-              "alg": "SHA-512",
-              "content": "3fc06302c5ef652f95203508d7584709012fef8613ebb6148b924914d588a8bdb7e6c0668d7e3eab1f4cbaf96ce62bf234435cb71e3ac502d0dda4ee13bb2c69"
-            }
-          ],
-          "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
-        }
-      ],
-      "properties": [
-        {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
-        {
-          "name": "cdx:npm:package:path",
-          "value": "node_modules/callsites"
         }
       ]
     },
@@ -11625,83 +11251,9 @@
     },
     {
       "type": "library",
-      "name": "color-convert",
-      "version": "2.0.1",
-      "bom-ref": "learniq@0.1.0|color-convert@2.0.1",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "purl": "pkg:npm/color-convert@2.0.1",
-      "externalReferences": [
-        {
-          "url": "https://registry.npmjs.org/color-convert/-/color-convert-2.0.1.tgz",
-          "type": "distribution",
-          "hashes": [
-            {
-              "alg": "SHA-512",
-              "content": "4511023ec8fb8aeff16f9a0a61cb051d2a6914d9ec8ffe763954d129be333f9a275f0545df3566993a0d70e7c60be0910e97cafd4e7ce1f320dfc64709a12529"
-            }
-          ],
-          "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
-        }
-      ],
-      "properties": [
-        {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
-        {
-          "name": "cdx:npm:package:path",
-          "value": "node_modules/color-convert"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "name": "color-name",
-      "version": "1.1.4",
-      "bom-ref": "learniq@0.1.0|color-name@1.1.4",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "purl": "pkg:npm/color-name@1.1.4",
-      "externalReferences": [
-        {
-          "url": "https://registry.npmjs.org/color-name/-/color-name-1.1.4.tgz",
-          "type": "distribution",
-          "hashes": [
-            {
-              "alg": "SHA-512",
-              "content": "74ecbedc0b96ddadb035b64722e319a537208c6b8b53fb812ffb9b71917d3976c3a3c7dfe0ef32569e417f479f4bcb84a18a39ab8171edd63d3a04065e002c40"
-            }
-          ],
-          "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
-        }
-      ],
-      "properties": [
-        {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
-        {
-          "name": "cdx:npm:package:path",
-          "value": "node_modules/color-name"
-        }
-      ]
-    },
-    {
-      "type": "library",
       "name": "colord",
-      "version": "2.10.0",
-      "bom-ref": "learniq@0.1.0|colord@2.10.0",
+      "version": "2.14.0",
+      "bom-ref": "learniq@0.1.0|colord@2.14.0",
       "licenses": [
         {
           "license": {
@@ -11709,15 +11261,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/colord@2.10.0",
+      "purl": "pkg:npm/colord@2.14.0",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/colord/-/colord-2.10.0.tgz",
+          "url": "https://registry.npmjs.org/colord/-/colord-2.14.0.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "022749a6da412668d3725029f4190bc098b44fdddfa397a92676da66c96983a415ce91e3022bde179e6613d01c50988632a44780c0d8f2ca0cb10b6e3583077f"
+              "content": "79274c7a5f4406f745c6772139ba7b8258d1a2a6102ebfb35e16b18e4ca6eecc95a61c3514885f43082c03906fde302b7e564f2446b5ae642d1a96bb35173b47"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -11901,39 +11453,6 @@
     },
     {
       "type": "library",
-      "name": "copy-anything",
-      "version": "4.0.5",
-      "bom-ref": "learniq@0.1.0|copy-anything@4.0.5",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "purl": "pkg:npm/copy-anything@4.0.5",
-      "externalReferences": [
-        {
-          "url": "https://registry.npmjs.org/copy-anything/-/copy-anything-4.0.5.tgz",
-          "type": "distribution",
-          "hashes": [
-            {
-              "alg": "SHA-512",
-              "content": "ed5bfa6ac8d2e2030eb882da6c3de5ef7f6db1ac454260be6bba4b666d36cf2becf29f7bedb2f7cc482adf20e4e6b9fd0743db62022ffbe8e61dcb9469be1184"
-            }
-          ],
-          "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
-        }
-      ],
-      "properties": [
-        {
-          "name": "cdx:npm:package:path",
-          "value": "node_modules/copy-anything"
-        }
-      ]
-    },
-    {
-      "type": "library",
       "name": "core-js-compat",
       "version": "3.50.0",
       "bom-ref": "learniq@0.1.0|core-js-compat@3.50.0",
@@ -12001,8 +11520,8 @@
     {
       "type": "library",
       "name": "cosmiconfig",
-      "version": "9.0.2",
-      "bom-ref": "learniq@0.1.0|cosmiconfig@9.0.2",
+      "version": "10.0.1",
+      "bom-ref": "learniq@0.1.0|cosmiconfig@10.0.1",
       "licenses": [
         {
           "license": {
@@ -12010,15 +11529,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/cosmiconfig@9.0.2",
+      "purl": "pkg:npm/cosmiconfig@10.0.1",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/cosmiconfig/-/cosmiconfig-9.0.2.tgz",
+          "url": "https://registry.npmjs.org/cosmiconfig/-/cosmiconfig-10.0.1.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "82d4d9c530dabb5c0bed8ef389f73675df231d22bf93a053c7fd97a7f06976501d9e5616155b7baa126a8308bbeb7ef2470450dea2f866275b07823cb40e553a"
+              "content": "ff3bc6a189f4cb6ed04c198afb407ea0f7443c2e1f28652626c31341b0e3aa9874d13ae4a9f5455bf33e0bac9ae78b180a01c2e900b02bf988e9d8edf1c1061d"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -12032,6 +11551,82 @@
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/cosmiconfig"
+        }
+      ],
+      "components": [
+        {
+          "type": "library",
+          "name": "js-yaml",
+          "version": "5.5.0",
+          "bom-ref": "learniq@0.1.0|cosmiconfig@10.0.1|js-yaml@5.5.0",
+          "licenses": [
+            {
+              "license": {
+                "id": "MIT"
+              }
+            }
+          ],
+          "purl": "pkg:npm/js-yaml@5.5.0",
+          "externalReferences": [
+            {
+              "url": "https://registry.npmjs.org/js-yaml/-/js-yaml-5.5.0.tgz",
+              "type": "distribution",
+              "hashes": [
+                {
+                  "alg": "SHA-512",
+                  "content": "a5a36be0b14814f8de7929b035876b6fc15a7cb2c6fc2af601fdc68dbb072790b12231f8af47367a696645d02da4f02278fd60455ce4e9bb816d53f980130602"
+                }
+              ],
+              "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
+            }
+          ],
+          "properties": [
+            {
+              "name": "cdx:npm:package:development",
+              "value": "true"
+            },
+            {
+              "name": "cdx:npm:package:path",
+              "value": "node_modules/cosmiconfig/node_modules/js-yaml"
+            }
+          ]
+        },
+        {
+          "type": "library",
+          "name": "argparse",
+          "version": "3.0.4",
+          "bom-ref": "learniq@0.1.0|cosmiconfig@10.0.1|argparse@3.0.4",
+          "licenses": [
+            {
+              "license": {
+                "id": "PSF-2.0"
+              }
+            }
+          ],
+          "purl": "pkg:npm/argparse@3.0.4",
+          "externalReferences": [
+            {
+              "url": "https://registry.npmjs.org/argparse/-/argparse-3.0.4.tgz",
+              "type": "distribution",
+              "hashes": [
+                {
+                  "alg": "SHA-512",
+                  "content": "7f058add9ab6da5e172498f1e667011c68a4224fa126a3bedf674f9b426eafbfabb46e71d6c70e8d27dd4fd64a7961cfa6cc9afe5d071cae2d0c8981913aedbc"
+                }
+              ],
+              "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
+            }
+          ],
+          "properties": [
+            {
+              "name": "cdx:npm:package:development",
+              "value": "true"
+            },
+            {
+              "name": "cdx:npm:package:path",
+              "value": "node_modules/cosmiconfig/node_modules/argparse"
+            }
+          ]
         }
       ]
     },
@@ -12140,43 +11735,6 @@
     },
     {
       "type": "library",
-      "name": "css-functions-list",
-      "version": "3.3.3",
-      "bom-ref": "learniq@0.1.0|css-functions-list@3.3.3",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "purl": "pkg:npm/css-functions-list@3.3.3",
-      "externalReferences": [
-        {
-          "url": "https://registry.npmjs.org/css-functions-list/-/css-functions-list-3.3.3.tgz",
-          "type": "distribution",
-          "hashes": [
-            {
-              "alg": "SHA-512",
-              "content": "f0714404f2a13a924f10fbbbd302497ad8cab5af3a1b0f7e082c829c1decba2daa41f3af472a81cb820a2ca280c1d32959bda51d75a4f566f867a0266944f53e"
-            }
-          ],
-          "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
-        }
-      ],
-      "properties": [
-        {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
-        {
-          "name": "cdx:npm:package:path",
-          "value": "node_modules/css-functions-list"
-        }
-      ]
-    },
-    {
-      "type": "library",
       "name": "css-tree",
       "version": "3.2.1",
       "bom-ref": "learniq@0.1.0|css-tree@3.2.1",
@@ -12215,8 +11773,8 @@
     {
       "type": "library",
       "name": "csstype",
-      "version": "3.2.3",
-      "bom-ref": "learniq@0.1.0|csstype@3.2.3",
+      "version": "3.2.4",
+      "bom-ref": "learniq@0.1.0|csstype@3.2.4",
       "licenses": [
         {
           "license": {
@@ -12224,15 +11782,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/csstype@3.2.3",
+      "purl": "pkg:npm/csstype@3.2.4",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/csstype/-/csstype-3.2.3.tgz",
+          "url": "https://registry.npmjs.org/csstype/-/csstype-3.2.4.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "cf51c629c632db103c00641fc2b9f43c0cbe3c1ed7fc64a3dd45495bda8aca7e37c566be825e675e6538aaa2cc4735952c50bc2aeb145fc4ffd240a2398a4021"
+              "content": "3e829aa0fcd06a99c4a2a5129c7c75bba5ba92ef0254480ab27a669b35379b59f09227693c143c57f66adbe6d636bb0e2a828bc1319d6f1eb117b0573f5ccb55"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -12846,8 +12404,8 @@
     {
       "type": "library",
       "name": "dexie",
-      "version": "4.4.6",
-      "bom-ref": "learniq@0.1.0|dexie@4.4.6",
+      "version": "4.4.7",
+      "bom-ref": "learniq@0.1.0|dexie@4.4.7",
       "licenses": [
         {
           "license": {
@@ -12855,15 +12413,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/dexie@4.4.6",
+      "purl": "pkg:npm/dexie@4.4.7",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/dexie/-/dexie-4.4.6.tgz",
+          "url": "https://registry.npmjs.org/dexie/-/dexie-4.4.7.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "8493ff04eea68c1fad5fa853a083b5926c582cd9ae9fdd3061b7dca00a0ba4a1320d86a5fe4df7760d1301fa147b64c3b1b6cba1523396327704dd946d1e443a"
+              "content": "c1e9858829770d30a77f3caa7a95135f5ba06d86e44ebc3768464e1bb62300e5281100798393eb132c0fce4e49a5b5ff4b1a90f48be3529c420c8123a0e5847c"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -12990,22 +12548,22 @@
     {
       "type": "library",
       "name": "dompurify",
-      "version": "3.4.17",
-      "bom-ref": "learniq@0.1.0|dompurify@3.4.17",
+      "version": "3.5.0",
+      "bom-ref": "learniq@0.1.0|dompurify@3.5.0",
       "licenses": [
         {
           "expression": "(MPL-2.0 OR Apache-2.0)"
         }
       ],
-      "purl": "pkg:npm/dompurify@3.4.17",
+      "purl": "pkg:npm/dompurify@3.5.0",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/dompurify/-/dompurify-3.4.17.tgz",
+          "url": "https://registry.npmjs.org/dompurify/-/dompurify-3.5.0.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "07fa52958547439f24a88483ff20e3b89d727f3237e26d60178940a1dd9bc1246188de0ae429771fc01fee1a81d8f9932fdd75b5d12e7679d79f9167851a33d3"
+              "content": "2d80b466413c3f5578d89b11613c0c7667bfd844fc4a939ce4003678e1633ff21a76f45dd9fc224f84d5cf9be47f2d17531d76692d946919139df54f34ebfdbf"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -13262,43 +12820,6 @@
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/env-paths"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "name": "error-ex",
-      "version": "1.3.4",
-      "bom-ref": "learniq@0.1.0|error-ex@1.3.4",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "purl": "pkg:npm/error-ex@1.3.4",
-      "externalReferences": [
-        {
-          "url": "https://registry.npmjs.org/error-ex/-/error-ex-1.3.4.tgz",
-          "type": "distribution",
-          "hashes": [
-            {
-              "alg": "SHA-512",
-              "content": "b2a41a9809d1d785600abd40eb5f00dec1abca07292be1c46de9c0fc7884024914c1c648201fed816a871715a03b20e1e270782424629a1efd751e58c1cf4c0d"
-            }
-          ],
-          "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
-        }
-      ],
-      "properties": [
-        {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
-        {
-          "name": "cdx:npm:package:path",
-          "value": "node_modules/error-ex"
         }
       ]
     },
@@ -13690,8 +13211,8 @@
     {
       "type": "library",
       "name": "eslint",
-      "version": "10.15.0",
-      "bom-ref": "learniq@0.1.0|eslint@10.15.0",
+      "version": "10.16.0",
+      "bom-ref": "learniq@0.1.0|eslint@10.16.0",
       "licenses": [
         {
           "license": {
@@ -13699,15 +13220,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/eslint@10.15.0",
+      "purl": "pkg:npm/eslint@10.16.0",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/eslint/-/eslint-10.15.0.tgz",
+          "url": "https://registry.npmjs.org/eslint/-/eslint-10.16.0.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "fb95a0e29fb37b7b06d5612b62050eff71f521021f141ca6554034168fd74de04e2d2e9440851e929489f2c751927eceef08e1f386f9e70feba2a6af1f669272"
+              "content": "5eedcf44b1bfc02699599db482413151c36a2f69965ac5d347e2e59f74a87f863d5ae03aefc7c7f61ae543c07a50dc1b4e7b0a74374160e7768f1b7271755319"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -13728,7 +13249,7 @@
           "type": "library",
           "name": "ajv",
           "version": "6.15.0",
-          "bom-ref": "learniq@0.1.0|eslint@10.15.0|ajv@6.15.0",
+          "bom-ref": "learniq@0.1.0|eslint@10.16.0|ajv@6.15.0",
           "licenses": [
             {
               "license": {
@@ -13765,7 +13286,7 @@
           "type": "library",
           "name": "eslint-visitor-keys",
           "version": "5.0.1",
-          "bom-ref": "learniq@0.1.0|eslint@10.15.0|eslint-visitor-keys@5.0.1",
+          "bom-ref": "learniq@0.1.0|eslint@10.16.0|eslint-visitor-keys@5.0.1",
           "licenses": [
             {
               "license": {
@@ -13802,7 +13323,7 @@
           "type": "library",
           "name": "espree",
           "version": "11.2.0",
-          "bom-ref": "learniq@0.1.0|eslint@10.15.0|espree@11.2.0",
+          "bom-ref": "learniq@0.1.0|eslint@10.16.0|espree@11.2.0",
           "licenses": [
             {
               "license": {
@@ -13839,7 +13360,7 @@
           "type": "library",
           "name": "minimatch",
           "version": "11.0.8",
-          "bom-ref": "learniq@0.1.0|eslint@10.15.0|minimatch@11.0.8",
+          "bom-ref": "learniq@0.1.0|eslint@10.16.0|minimatch@11.0.8",
           "licenses": [
             {
               "license": {
@@ -13876,7 +13397,7 @@
           "type": "library",
           "name": "json-schema-traverse",
           "version": "0.4.1",
-          "bom-ref": "learniq@0.1.0|eslint@10.15.0|json-schema-traverse@0.4.1",
+          "bom-ref": "learniq@0.1.0|eslint@10.16.0|json-schema-traverse@0.4.1",
           "licenses": [
             {
               "license": {
@@ -14329,82 +13850,6 @@
     },
     {
       "type": "library",
-      "name": "fast-glob",
-      "version": "3.3.3",
-      "bom-ref": "learniq@0.1.0|fast-glob@3.3.3",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "purl": "pkg:npm/fast-glob@3.3.3",
-      "externalReferences": [
-        {
-          "url": "https://registry.npmjs.org/fast-glob/-/fast-glob-3.3.3.tgz",
-          "type": "distribution",
-          "hashes": [
-            {
-              "alg": "SHA-512",
-              "content": "ecca6d2fc53472a705773233c0e4c7a22957f71e41acdab27bb67f2ee0bb9023118a8d44312caa44adc1100503eec5d1ab8893e00cd356e65d8604364c2bd82e"
-            }
-          ],
-          "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
-        }
-      ],
-      "properties": [
-        {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
-        {
-          "name": "cdx:npm:package:path",
-          "value": "node_modules/fast-glob"
-        }
-      ],
-      "components": [
-        {
-          "type": "library",
-          "name": "glob-parent",
-          "version": "5.1.2",
-          "bom-ref": "learniq@0.1.0|fast-glob@3.3.3|glob-parent@5.1.2",
-          "licenses": [
-            {
-              "license": {
-                "id": "ISC"
-              }
-            }
-          ],
-          "purl": "pkg:npm/glob-parent@5.1.2",
-          "externalReferences": [
-            {
-              "url": "https://registry.npmjs.org/glob-parent/-/glob-parent-5.1.2.tgz",
-              "type": "distribution",
-              "hashes": [
-                {
-                  "alg": "SHA-512",
-                  "content": "00e22049009ea62258c0fdc04671b1fb95674eed870587736c63f8e5e2f0d6faf7cc1def64b7b279dd6c0bd8676dc39cf7f4ab33233944f42b906cf8692f59a3"
-                }
-              ],
-              "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
-            }
-          ],
-          "properties": [
-            {
-              "name": "cdx:npm:package:development",
-              "value": "true"
-            },
-            {
-              "name": "cdx:npm:package:path",
-              "value": "node_modules/fast-glob/node_modules/glob-parent"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "type": "library",
       "name": "fast-json-stable-stringify",
       "version": "2.1.0",
       "bom-ref": "learniq@0.1.0|fast-json-stable-stringify@2.1.0",
@@ -14578,80 +14023,6 @@
     },
     {
       "type": "library",
-      "name": "fastest-levenshtein",
-      "version": "1.0.16",
-      "bom-ref": "learniq@0.1.0|fastest-levenshtein@1.0.16",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "purl": "pkg:npm/fastest-levenshtein@1.0.16",
-      "externalReferences": [
-        {
-          "url": "https://registry.npmjs.org/fastest-levenshtein/-/fastest-levenshtein-1.0.16.tgz",
-          "type": "distribution",
-          "hashes": [
-            {
-              "alg": "SHA-512",
-              "content": "7919c2b534ed199169402c2126250ebb13d05915d52980e7d1bd8f7877d72fafd98b9dd22c0cc01df5615562b602bc82fd61f4e6419fc611483ef4c5d125d0ce"
-            }
-          ],
-          "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
-        }
-      ],
-      "properties": [
-        {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
-        {
-          "name": "cdx:npm:package:path",
-          "value": "node_modules/fastest-levenshtein"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "name": "fastq",
-      "version": "1.20.3",
-      "bom-ref": "learniq@0.1.0|fastq@1.20.3",
-      "licenses": [
-        {
-          "license": {
-            "id": "ISC"
-          }
-        }
-      ],
-      "purl": "pkg:npm/fastq@1.20.3",
-      "externalReferences": [
-        {
-          "url": "https://registry.npmjs.org/fastq/-/fastq-1.20.3.tgz",
-          "type": "distribution",
-          "hashes": [
-            {
-              "alg": "SHA-512",
-              "content": "5cabf99e72ecea72c5ef536088a24b21914b90fc8812e3ac7a52c6eee8d99c6ad17d02bc1e9bd8f96a8a84025401d2e89b054712b552e0b7f11653ead3f15303"
-            }
-          ],
-          "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
-        }
-      ],
-      "properties": [
-        {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
-        {
-          "name": "cdx:npm:package:path",
-          "value": "node_modules/fastq"
-        }
-      ]
-    },
-    {
-      "type": "library",
       "name": "fdir",
       "version": "6.5.0",
       "bom-ref": "learniq@0.1.0|fdir@6.5.0",
@@ -14750,43 +14121,6 @@
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/file-entry-cache"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "name": "fill-range",
-      "version": "7.1.1",
-      "bom-ref": "learniq@0.1.0|fill-range@7.1.1",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "purl": "pkg:npm/fill-range@7.1.1",
-      "externalReferences": [
-        {
-          "url": "https://registry.npmjs.org/fill-range/-/fill-range-7.1.1.tgz",
-          "type": "distribution",
-          "hashes": [
-            {
-              "alg": "SHA-512",
-              "content": "62c1a97b75872caf19622e2d583836272dde6d1cf6ad7a300f19e57786e4401d3471cff5670f405a70b48bdced0c98ad8afb50bda23d29a2f22ab73e8415b4ca"
-            }
-          ],
-          "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
-        }
-      ],
-      "properties": [
-        {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
-        {
-          "name": "cdx:npm:package:path",
-          "value": "node_modules/fill-range"
         }
       ]
     },
@@ -15166,43 +14500,6 @@
     },
     {
       "type": "library",
-      "name": "get-east-asian-width",
-      "version": "1.6.0",
-      "bom-ref": "learniq@0.1.0|get-east-asian-width@1.6.0",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "purl": "pkg:npm/get-east-asian-width@1.6.0",
-      "externalReferences": [
-        {
-          "url": "https://registry.npmjs.org/get-east-asian-width/-/get-east-asian-width-1.6.0.tgz",
-          "type": "distribution",
-          "hashes": [
-            {
-              "alg": "SHA-512",
-              "content": "4116ef0c86f1e9892551ee91c5e4de95e311d32bf77181fa3ec3d91dc9d59fbc6fef33b504737caf45c44eef27e987b743e6a1b526ab7375a0b4d5a67a12017c"
-            }
-          ],
-          "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
-        }
-      ],
-      "properties": [
-        {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
-        {
-          "name": "cdx:npm:package:path",
-          "value": "node_modules/get-east-asian-width"
-        }
-      ]
-    },
-    {
-      "type": "library",
       "name": "get-intrinsic",
       "version": "1.3.0",
       "bom-ref": "learniq@0.1.0|get-intrinsic@1.3.0",
@@ -15306,232 +14603,6 @@
     },
     {
       "type": "library",
-      "name": "global-modules",
-      "version": "2.0.0",
-      "bom-ref": "learniq@0.1.0|global-modules@2.0.0",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "purl": "pkg:npm/global-modules@2.0.0",
-      "externalReferences": [
-        {
-          "url": "https://registry.npmjs.org/global-modules/-/global-modules-2.0.0.tgz",
-          "type": "distribution",
-          "hashes": [
-            {
-              "alg": "SHA-512",
-              "content": "3466df989069f71f08c722527753fea2d60af2fa27a0969cb4ea20ad57c5448004635ba48a5f1148a0f3d98a3bc21d688a1979d65febe96e1ea6478a247a8bf0"
-            }
-          ],
-          "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
-        }
-      ],
-      "properties": [
-        {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
-        {
-          "name": "cdx:npm:package:path",
-          "value": "node_modules/global-modules"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "name": "global-prefix",
-      "version": "3.0.0",
-      "bom-ref": "learniq@0.1.0|global-prefix@3.0.0",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "purl": "pkg:npm/global-prefix@3.0.0",
-      "externalReferences": [
-        {
-          "url": "https://registry.npmjs.org/global-prefix/-/global-prefix-3.0.0.tgz",
-          "type": "distribution",
-          "hashes": [
-            {
-              "alg": "SHA-512",
-              "content": "6b00a89c9495087546343eb1ded98c68a710bf05cb8637649a89b2d96f86a1aba2f183e06205c965ec218377d60be0e57eaa90b9683c030aa31930f69c03d55a"
-            }
-          ],
-          "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
-        }
-      ],
-      "properties": [
-        {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
-        {
-          "name": "cdx:npm:package:path",
-          "value": "node_modules/global-prefix"
-        }
-      ],
-      "components": [
-        {
-          "type": "library",
-          "name": "which",
-          "version": "1.3.1",
-          "bom-ref": "learniq@0.1.0|global-prefix@3.0.0|which@1.3.1",
-          "licenses": [
-            {
-              "license": {
-                "id": "ISC"
-              }
-            }
-          ],
-          "purl": "pkg:npm/which@1.3.1",
-          "externalReferences": [
-            {
-              "url": "https://registry.npmjs.org/which/-/which-1.3.1.tgz",
-              "type": "distribution",
-              "hashes": [
-                {
-                  "alg": "SHA-512",
-                  "content": "1f125d616ab53132106c9de7c3472ab2c1e84cd536ebb2a5ac3b866755989710d2b54b4a52139a266875d76fd36661f1c547ee26a3d748e9bbb43c9ab3439221"
-                }
-              ],
-              "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
-            }
-          ],
-          "properties": [
-            {
-              "name": "cdx:npm:package:development",
-              "value": "true"
-            },
-            {
-              "name": "cdx:npm:package:path",
-              "value": "node_modules/global-prefix/node_modules/which"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "name": "globby",
-      "version": "16.2.4",
-      "bom-ref": "learniq@0.1.0|globby@16.2.4",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "purl": "pkg:npm/globby@16.2.4",
-      "externalReferences": [
-        {
-          "url": "https://registry.npmjs.org/globby/-/globby-16.2.4.tgz",
-          "type": "distribution",
-          "hashes": [
-            {
-              "alg": "SHA-512",
-              "content": "73c07f54d2e6c51726aaa7a7440f6dfbd2323a37fdf95ea54f13da5092ea38238d7509166741136205f4a9bb49a8fb2008dbac4fd319e497a2770f046fdb67da"
-            }
-          ],
-          "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
-        }
-      ],
-      "properties": [
-        {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
-        {
-          "name": "cdx:npm:package:path",
-          "value": "node_modules/globby"
-        }
-      ],
-      "components": [
-        {
-          "type": "library",
-          "name": "ignore",
-          "version": "7.0.8",
-          "bom-ref": "learniq@0.1.0|globby@16.2.4|ignore@7.0.8",
-          "licenses": [
-            {
-              "license": {
-                "id": "MIT"
-              }
-            }
-          ],
-          "purl": "pkg:npm/ignore@7.0.8",
-          "externalReferences": [
-            {
-              "url": "https://registry.npmjs.org/ignore/-/ignore-7.0.8.tgz",
-              "type": "distribution",
-              "hashes": [
-                {
-                  "alg": "SHA-512",
-                  "content": "61836c4a55c18cc93dd922a7930bc1e4b39549ae8ece794550672cbeb1603496c909dd0cd5729e15545cf19072782ab3df6162bd8347255a282e676aae6be9fd"
-                }
-              ],
-              "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
-            }
-          ],
-          "properties": [
-            {
-              "name": "cdx:npm:package:development",
-              "value": "true"
-            },
-            {
-              "name": "cdx:npm:package:path",
-              "value": "node_modules/globby/node_modules/ignore"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "name": "globjoin",
-      "version": "0.1.4",
-      "bom-ref": "learniq@0.1.0|globjoin@0.1.4",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "purl": "pkg:npm/globjoin@0.1.4",
-      "externalReferences": [
-        {
-          "url": "https://registry.npmjs.org/globjoin/-/globjoin-0.1.4.tgz",
-          "type": "distribution",
-          "hashes": [
-            {
-              "alg": "SHA-512",
-              "content": "c587e7c3ad82286f272e46417d66e15b00f0d36087b72f3a8df3dc73672bdd97deb8af72b2854f3c45317f6d5b003feb580824e764ae06b2c995e7cdcbc9af16"
-            }
-          ],
-          "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
-        }
-      ],
-      "properties": [
-        {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
-        {
-          "name": "cdx:npm:package:path",
-          "value": "node_modules/globjoin"
-        }
-      ]
-    },
-    {
-      "type": "library",
       "name": "gopd",
       "version": "1.2.0",
       "bom-ref": "learniq@0.1.0|gopd@1.2.0",
@@ -15603,8 +14674,8 @@
     {
       "type": "library",
       "name": "gridstack",
-      "version": "12.6.0",
-      "bom-ref": "learniq@0.1.0|gridstack@12.6.0",
+      "version": "14.1.1",
+      "bom-ref": "learniq@0.1.0|gridstack@14.1.1",
       "licenses": [
         {
           "license": {
@@ -15612,15 +14683,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/gridstack@12.6.0",
+      "purl": "pkg:npm/gridstack@14.1.1",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/gridstack/-/gridstack-12.6.0.tgz",
+          "url": "https://registry.npmjs.org/gridstack/-/gridstack-14.1.1.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "754aeab28ae64b26c59ffd8fe03cfc020a6b7ed283e5efc8895ed4982d172d053e1befd6b6401e16209234ba001a13c35e827f3bad57b63de096363f0ecf37c9"
+              "content": "ee8c68b2bfe1b61798d900a038db7232dfe54004b4cffdf8690a626fb5ff5440d35ac20d222250fda23bfb2540be85b5188ec18510656e8fe05e55e12ccfcb3a"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -16076,46 +15147,9 @@
     },
     {
       "type": "library",
-      "name": "html-tags",
-      "version": "5.1.0",
-      "bom-ref": "learniq@0.1.0|html-tags@5.1.0",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "purl": "pkg:npm/html-tags@5.1.0",
-      "externalReferences": [
-        {
-          "url": "https://registry.npmjs.org/html-tags/-/html-tags-5.1.0.tgz",
-          "type": "distribution",
-          "hashes": [
-            {
-              "alg": "SHA-512",
-              "content": "9fa979b9c6bbff2e63a316772d478f87398115427e536616ce131af1751379c49e4a542265d1795c077f437fd6525d15b17814c168bc23b08d230748e5637549"
-            }
-          ],
-          "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
-        }
-      ],
-      "properties": [
-        {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
-        {
-          "name": "cdx:npm:package:path",
-          "value": "node_modules/html-tags"
-        }
-      ]
-    },
-    {
-      "type": "library",
       "name": "htmlparser2",
-      "version": "8.0.2",
-      "bom-ref": "learniq@0.1.0|htmlparser2@8.0.2",
+      "version": "9.1.0",
+      "bom-ref": "learniq@0.1.0|htmlparser2@9.1.0",
       "licenses": [
         {
           "license": {
@@ -16123,15 +15157,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/htmlparser2@8.0.2",
+      "purl": "pkg:npm/htmlparser2@9.1.0",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/htmlparser2/-/htmlparser2-8.0.2.tgz",
+          "url": "https://registry.npmjs.org/htmlparser2/-/htmlparser2-9.1.0.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "19876358a0e46d12e467981eb87b39358d69b89f8f5f03fbf9f1cf473d3a122aec6fdba07fa77c9245dabfa00385c38384514f3085f2c64c52b8c7f70fa34214"
+              "content": "e737e0ea61d4a1a7abffded3c671a9c666d1ef326d3f021814c67f1f9b9c4e53d984abedba6d39ca23cadcc81a8b76b40f2571bfba98aa8c1e6847769eb610cd"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -16215,43 +15249,6 @@
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/ignore"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "name": "import-fresh",
-      "version": "3.3.1",
-      "bom-ref": "learniq@0.1.0|import-fresh@3.3.1",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "purl": "pkg:npm/import-fresh@3.3.1",
-      "externalReferences": [
-        {
-          "url": "https://registry.npmjs.org/import-fresh/-/import-fresh-3.3.1.tgz",
-          "type": "distribution",
-          "hashes": [
-            {
-              "alg": "SHA-512",
-              "content": "4d1dca7eb4d94d82cf07a8d48dfc7a305f56716ac72fdb2ee5339b2b866462005d58a3ce1684a8408744b93b91f36a66b711f6b29586f61e9eb707ebd692c1a9"
-            }
-          ],
-          "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
-        }
-      ],
-      "properties": [
-        {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
-        {
-          "name": "cdx:npm:package:path",
-          "value": "node_modules/import-fresh"
         }
       ]
     },
@@ -16359,43 +15356,6 @@
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/inherits"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "name": "ini",
-      "version": "1.3.8",
-      "bom-ref": "learniq@0.1.0|ini@1.3.8",
-      "licenses": [
-        {
-          "license": {
-            "id": "ISC"
-          }
-        }
-      ],
-      "purl": "pkg:npm/ini@1.3.8",
-      "externalReferences": [
-        {
-          "url": "https://registry.npmjs.org/ini/-/ini-1.3.8.tgz",
-          "type": "distribution",
-          "hashes": [
-            {
-              "alg": "SHA-512",
-              "content": "255ff2ba0576bb35b988c4528990320ed41dfa7c6d5278de2edd1a70d770f7c90a2ebbee455c81f34b6c444384ef2bc65606a5859e913570a61079142812b17b"
-            }
-          ],
-          "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
-        }
-      ],
-      "properties": [
-        {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
-        {
-          "name": "cdx:npm:package:path",
-          "value": "node_modules/ini"
         }
       ]
     },
@@ -16528,43 +15488,6 @@
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/is-alphanumerical"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "name": "is-arrayish",
-      "version": "0.2.1",
-      "bom-ref": "learniq@0.1.0|is-arrayish@0.2.1",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "purl": "pkg:npm/is-arrayish@0.2.1",
-      "externalReferences": [
-        {
-          "url": "https://registry.npmjs.org/is-arrayish/-/is-arrayish-0.2.1.tgz",
-          "type": "distribution",
-          "hashes": [
-            {
-              "alg": "SHA-512",
-              "content": "cf3d3a4bcb74a33a035cc1beb9b7b6eb37824cd5dc2883c96498bc841ac5e227422e6b38086f50b4aeea065d5ba22e4e0f31698ecc1be493e61c26cca63698ce"
-            }
-          ],
-          "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
-        }
-      ],
-      "properties": [
-        {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
-        {
-          "name": "cdx:npm:package:path",
-          "value": "node_modules/is-arrayish"
         }
       ]
     },
@@ -16706,43 +15629,6 @@
     },
     {
       "type": "library",
-      "name": "is-fullwidth-code-point",
-      "version": "3.0.0",
-      "bom-ref": "learniq@0.1.0|is-fullwidth-code-point@3.0.0",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "purl": "pkg:npm/is-fullwidth-code-point@3.0.0",
-      "externalReferences": [
-        {
-          "url": "https://registry.npmjs.org/is-fullwidth-code-point/-/is-fullwidth-code-point-3.0.0.tgz",
-          "type": "distribution",
-          "hashes": [
-            {
-              "alg": "SHA-512",
-              "content": "cf29a6e7ebbeb02b125b20fda8d69e8d5dc316f84229c94a762cd868952e1c0f3744b8dbee74ae1a775d0871afd2193e298ec130096c59e2b851e83a115e9742"
-            }
-          ],
-          "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
-        }
-      ],
-      "properties": [
-        {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
-        {
-          "name": "cdx:npm:package:path",
-          "value": "node_modules/is-fullwidth-code-point"
-        }
-      ]
-    },
-    {
-      "type": "library",
       "name": "is-glob",
       "version": "4.0.3",
       "bom-ref": "learniq@0.1.0|is-glob@4.0.3",
@@ -16813,80 +15699,6 @@
     },
     {
       "type": "library",
-      "name": "is-number",
-      "version": "7.0.0",
-      "bom-ref": "learniq@0.1.0|is-number@7.0.0",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "purl": "pkg:npm/is-number@7.0.0",
-      "externalReferences": [
-        {
-          "url": "https://registry.npmjs.org/is-number/-/is-number-7.0.0.tgz",
-          "type": "distribution",
-          "hashes": [
-            {
-              "alg": "SHA-512",
-              "content": "e350a27e483a7bc4f2952a5db53a5e2d532abd20445734edb47bc4443ef8d7ea6767c00dbf4d34e0c44be3740a3c394af5c1af369e8d6566540656c65d8c719e"
-            }
-          ],
-          "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
-        }
-      ],
-      "properties": [
-        {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
-        {
-          "name": "cdx:npm:package:path",
-          "value": "node_modules/is-number"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "name": "is-path-inside",
-      "version": "4.0.0",
-      "bom-ref": "learniq@0.1.0|is-path-inside@4.0.0",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "purl": "pkg:npm/is-path-inside@4.0.0",
-      "externalReferences": [
-        {
-          "url": "https://registry.npmjs.org/is-path-inside/-/is-path-inside-4.0.0.tgz",
-          "type": "distribution",
-          "hashes": [
-            {
-              "alg": "SHA-512",
-              "content": "949255ff97584be45c2fcb907410d6f5cf6e5852cb04d4721619c0297c39b55a8b94a67844c1992aff9843f200dce843f91a5b25ad4b2c53351503c6c885ef38"
-            }
-          ],
-          "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
-        }
-      ],
-      "properties": [
-        {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
-        {
-          "name": "cdx:npm:package:path",
-          "value": "node_modules/is-path-inside"
-        }
-      ]
-    },
-    {
-      "type": "library",
       "name": "is-plain-obj",
       "version": "4.1.0",
       "bom-ref": "learniq@0.1.0|is-plain-obj@4.1.0",
@@ -16921,8 +15733,8 @@
     {
       "type": "library",
       "name": "is-plain-object",
-      "version": "5.0.0",
-      "bom-ref": "learniq@0.1.0|is-plain-object@5.0.0",
+      "version": "5.1.0",
+      "bom-ref": "learniq@0.1.0|is-plain-object@5.1.0",
       "licenses": [
         {
           "license": {
@@ -16930,15 +15742,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/is-plain-object@5.0.0",
+      "purl": "pkg:npm/is-plain-object@5.1.0",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/is-plain-object/-/is-plain-object-5.0.0.tgz",
+          "url": "https://registry.npmjs.org/is-plain-object/-/is-plain-object-5.1.0.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "5514b32a46cc9b98cc0e828b6e5b4090543942bed50e24c5197c581575e8c158f7f3b19e18d382b0e1fa32ccb4d12199dc5a7ce1bd4d69ad69b2a81c08810fe5"
+              "content": "6d48bfca39ad298711554b56446af4500eb110587623acd653032b517077b3b6e6602699f1afb466c4d192b6b087f9b39520f56343e1f1ba7f53e4ef06958337"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -17056,39 +15868,6 @@
     },
     {
       "type": "library",
-      "name": "is-what",
-      "version": "5.5.0",
-      "bom-ref": "learniq@0.1.0|is-what@5.5.0",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "purl": "pkg:npm/is-what@5.5.0",
-      "externalReferences": [
-        {
-          "url": "https://registry.npmjs.org/is-what/-/is-what-5.5.0.tgz",
-          "type": "distribution",
-          "hashes": [
-            {
-              "alg": "SHA-512",
-              "content": "a06edc81b9a0e642d869ed8de4855dde39b6b3ebe5763c49ccad6972ef4b7e91ae43ddcc412ce8d2892f4676beef2e627eb0fedb4144f05be3bacc866b3d787f"
-            }
-          ],
-          "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
-        }
-      ],
-      "properties": [
-        {
-          "name": "cdx:npm:package:path",
-          "value": "node_modules/is-what"
-        }
-      ]
-    },
-    {
-      "type": "library",
       "name": "isexe",
       "version": "2.0.0",
       "bom-ref": "learniq@0.1.0|isexe@2.0.0",
@@ -17196,43 +15975,6 @@
     },
     {
       "type": "library",
-      "name": "js-yaml",
-      "version": "4.3.2",
-      "bom-ref": "learniq@0.1.0|js-yaml@4.3.2",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "purl": "pkg:npm/js-yaml@4.3.2",
-      "externalReferences": [
-        {
-          "url": "https://registry.npmjs.org/js-yaml/-/js-yaml-4.3.2.tgz",
-          "type": "distribution",
-          "hashes": [
-            {
-              "alg": "SHA-512",
-              "content": "48534ebd227e0e07fff409fdd38631f828129483c2908a5aa38aa8e7596979edb94c845e8dd1f7ae1478119306a0dc77fd33f73bec335ae893165e2ca9b96dcc"
-            }
-          ],
-          "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
-        }
-      ],
-      "properties": [
-        {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
-        {
-          "name": "cdx:npm:package:path",
-          "value": "node_modules/js-yaml"
-        }
-      ]
-    },
-    {
-      "type": "library",
       "name": "jsesc",
       "version": "3.1.0",
       "bom-ref": "learniq@0.1.0|jsesc@3.1.0",
@@ -17261,43 +16003,6 @@
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/jsesc"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "name": "json-parse-even-better-errors",
-      "version": "2.3.1",
-      "bom-ref": "learniq@0.1.0|json-parse-even-better-errors@2.3.1",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "purl": "pkg:npm/json-parse-even-better-errors@2.3.1",
-      "externalReferences": [
-        {
-          "url": "https://registry.npmjs.org/json-parse-even-better-errors/-/json-parse-even-better-errors-2.3.1.tgz",
-          "type": "distribution",
-          "hashes": [
-            {
-              "alg": "SHA-512",
-              "content": "c72170ca1ae8fc91287fa1a17b68b3d8d717a23dac96836c5abfd7b044432bfa223c27da36197938d7e9fa341d01945043420958dcc7f7321917b962f75921db"
-            }
-          ],
-          "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
-        }
-      ],
-      "properties": [
-        {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
-        {
-          "name": "cdx:npm:package:path",
-          "value": "node_modules/json-parse-even-better-errors"
         }
       ]
     },
@@ -17438,43 +16143,6 @@
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/keyv"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "name": "kind-of",
-      "version": "6.0.3",
-      "bom-ref": "learniq@0.1.0|kind-of@6.0.3",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "purl": "pkg:npm/kind-of@6.0.3",
-      "externalReferences": [
-        {
-          "url": "https://registry.npmjs.org/kind-of/-/kind-of-6.0.3.tgz",
-          "type": "distribution",
-          "hashes": [
-            {
-              "alg": "SHA-512",
-              "content": "75c4b5ba5fbdb66783f794fec76f3f7a12e077d98435adcbb2f0d3b739b7bf20443bb44fa6dbc00feb78e165576948d305172ba45785942f160abb94478e7a87"
-            }
-          ],
-          "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
-        }
-      ],
-      "properties": [
-        {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
-        {
-          "name": "cdx:npm:package:path",
-          "value": "node_modules/kind-of"
         }
       ]
     },
@@ -17653,43 +16321,6 @@
     },
     {
       "type": "library",
-      "name": "lines-and-columns",
-      "version": "1.2.4",
-      "bom-ref": "learniq@0.1.0|lines-and-columns@1.2.4",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "purl": "pkg:npm/lines-and-columns@1.2.4",
-      "externalReferences": [
-        {
-          "url": "https://registry.npmjs.org/lines-and-columns/-/lines-and-columns-1.2.4.tgz",
-          "type": "distribution",
-          "hashes": [
-            {
-              "alg": "SHA-512",
-              "content": "ef297295eb1943f3d5dbd8e110397751f8e8e995fb802a89af917b3caaea73ddefedfcd2ca6b75069c0453c9c0517b3cab3cefaa16e384ae50660e8cb7f1e406"
-            }
-          ],
-          "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
-        }
-      ],
-      "properties": [
-        {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
-        {
-          "name": "cdx:npm:package:path",
-          "value": "node_modules/lines-and-columns"
-        }
-      ]
-    },
-    {
-      "type": "library",
       "name": "linkifyjs",
       "version": "4.4.0",
       "bom-ref": "learniq@0.1.0|linkifyjs@4.4.0",
@@ -17817,43 +16448,6 @@
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/lodash.debounce"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "name": "lodash.truncate",
-      "version": "4.4.2",
-      "bom-ref": "learniq@0.1.0|lodash.truncate@4.4.2",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "purl": "pkg:npm/lodash.truncate@4.4.2",
-      "externalReferences": [
-        {
-          "url": "https://registry.npmjs.org/lodash.truncate/-/lodash.truncate-4.4.2.tgz",
-          "type": "distribution",
-          "hashes": [
-            {
-              "alg": "SHA-512",
-              "content": "8edb6645eedb46c7b9d8eb1620c0cb697c56a91026b4851c70043781aaef882a898da7d739f34c3b4c8c7cda5d0facdb19a4d4d0fe4dcfb7bb8004fa70a98947"
-            }
-          ],
-          "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
-        }
-      ],
-      "properties": [
-        {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
-        {
-          "name": "cdx:npm:package:path",
-          "value": "node_modules/lodash.truncate"
         }
       ]
     },
@@ -18151,43 +16745,6 @@
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/math-intrinsics"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "name": "mathml-tag-names",
-      "version": "4.0.0",
-      "bom-ref": "learniq@0.1.0|mathml-tag-names@4.0.0",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "purl": "pkg:npm/mathml-tag-names@4.0.0",
-      "externalReferences": [
-        {
-          "url": "https://registry.npmjs.org/mathml-tag-names/-/mathml-tag-names-4.0.0.tgz",
-          "type": "distribution",
-          "hashes": [
-            {
-              "alg": "SHA-512",
-              "content": "69ae805363dcc7454ffd75a787c2062f44984a04070d3e9472ba2bda3da65de14094ddda85a36cf0466d1b5622b6270c9122e3dc6b7a54f15f66882dec6e6215"
-            }
-          ],
-          "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
-        }
-      ],
-      "properties": [
-        {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
-        {
-          "name": "cdx:npm:package:path",
-          "value": "node_modules/mathml-tag-names"
         }
       ]
     },
@@ -18661,43 +17218,6 @@
     },
     {
       "type": "library",
-      "name": "meow",
-      "version": "14.1.0",
-      "bom-ref": "learniq@0.1.0|meow@14.1.0",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "purl": "pkg:npm/meow@14.1.0",
-      "externalReferences": [
-        {
-          "url": "https://registry.npmjs.org/meow/-/meow-14.1.0.tgz",
-          "type": "distribution",
-          "hashes": [
-            {
-              "alg": "SHA-512",
-              "content": "103628e95966b67ba695c0426e1d602c9ffff63bccfe77571df557205ad956be9f19cc1353209314d4cb08ab98ddf7db2bc2fffb7333aa7779f11a23899a8757"
-            }
-          ],
-          "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
-        }
-      ],
-      "properties": [
-        {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
-        {
-          "name": "cdx:npm:package:path",
-          "value": "node_modules/meow"
-        }
-      ]
-    },
-    {
-      "type": "library",
       "name": "merge-stream",
       "version": "2.0.0",
       "bom-ref": "learniq@0.1.0|merge-stream@2.0.0",
@@ -18730,43 +17250,6 @@
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/merge-stream"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "name": "merge2",
-      "version": "1.4.1",
-      "bom-ref": "learniq@0.1.0|merge2@1.4.1",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "purl": "pkg:npm/merge2@1.4.1",
-      "externalReferences": [
-        {
-          "url": "https://registry.npmjs.org/merge2/-/merge2-1.4.1.tgz",
-          "type": "distribution",
-          "hashes": [
-            {
-              "alg": "SHA-512",
-              "content": "f2aed51203095b827cb5c7d53f2f20d3d35c43065d6f0144aa17bf5999282338e7ff74c60f0b4e098b571b10373bcb4fce97330820e0bfe3f63f9cb4d1924e3a"
-            }
-          ],
-          "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
-        }
-      ],
-      "properties": [
-        {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
-        {
-          "name": "cdx:npm:package:path",
-          "value": "node_modules/merge2"
         }
       ]
     },
@@ -19465,82 +17948,6 @@
     },
     {
       "type": "library",
-      "name": "micromatch",
-      "version": "4.0.8",
-      "bom-ref": "learniq@0.1.0|micromatch@4.0.8",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "purl": "pkg:npm/micromatch@4.0.8",
-      "externalReferences": [
-        {
-          "url": "https://registry.npmjs.org/micromatch/-/micromatch-4.0.8.tgz",
-          "type": "distribution",
-          "hashes": [
-            {
-              "alg": "SHA-512",
-              "content": "3d7c1f06162ed210423f0f039f413e58361beda7f77522d558a8b71c6bfce08745e13c85a02d32b3115dd06a31c3b9d2bf84ff3f3109431b18b0488508aa3604"
-            }
-          ],
-          "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
-        }
-      ],
-      "properties": [
-        {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
-        {
-          "name": "cdx:npm:package:path",
-          "value": "node_modules/micromatch"
-        }
-      ],
-      "components": [
-        {
-          "type": "library",
-          "name": "picomatch",
-          "version": "2.3.2",
-          "bom-ref": "learniq@0.1.0|micromatch@4.0.8|picomatch@2.3.2",
-          "licenses": [
-            {
-              "license": {
-                "id": "MIT"
-              }
-            }
-          ],
-          "purl": "pkg:npm/picomatch@2.3.2",
-          "externalReferences": [
-            {
-              "url": "https://registry.npmjs.org/picomatch/-/picomatch-2.3.2.tgz",
-              "type": "distribution",
-              "hashes": [
-                {
-                  "alg": "SHA-512",
-                  "content": "57bfaf404274e99f9ce6d4b27bc4be9c751f239d71a172178c743df5c42d294910aaa3b590efca08951f657b81e3b87f60194385a8761f785d5065e7f227b4a0"
-                }
-              ],
-              "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
-            }
-          ],
-          "properties": [
-            {
-              "name": "cdx:npm:package:development",
-              "value": "true"
-            },
-            {
-              "name": "cdx:npm:package:path",
-              "value": "node_modules/micromatch/node_modules/picomatch"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "type": "library",
       "name": "mime-db",
       "version": "1.52.0",
       "bom-ref": "learniq@0.1.0|mime-db@1.52.0",
@@ -19676,39 +18083,6 @@
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/minimizer-webpack-plugin"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "name": "mitt",
-      "version": "3.0.1",
-      "bom-ref": "learniq@0.1.0|mitt@3.0.1",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "purl": "pkg:npm/mitt@3.0.1",
-      "externalReferences": [
-        {
-          "url": "https://registry.npmjs.org/mitt/-/mitt-3.0.1.tgz",
-          "type": "distribution",
-          "hashes": [
-            {
-              "alg": "SHA-512",
-              "content": "bca8af0137ebf7b976fd00426009176036eb2163ccd8820a125ed83e18c2bca946de4136826fae068ea71172b7339fc57e1fc52e9284c73390dc926824614a07"
-            }
-          ],
-          "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
-        }
-      ],
-      "properties": [
-        {
-          "name": "cdx:npm:package:path",
-          "value": "node_modules/mitt"
         }
       ]
     },
@@ -20083,43 +18457,6 @@
     },
     {
       "type": "library",
-      "name": "normalize-path",
-      "version": "3.0.0",
-      "bom-ref": "learniq@0.1.0|normalize-path@3.0.0",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "purl": "pkg:npm/normalize-path@3.0.0",
-      "externalReferences": [
-        {
-          "url": "https://registry.npmjs.org/normalize-path/-/normalize-path-3.0.0.tgz",
-          "type": "distribution",
-          "hashes": [
-            {
-              "alg": "SHA-512",
-              "content": "e9e66ce4bb375ad0a2b075a9f52d86532f1daa4a468b80554b3dc66aa884e9ecee6f4e75d844b3b57530501e82e8829b4246363e76ff983e166288c24707302c"
-            }
-          ],
-          "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
-        }
-      ],
-      "properties": [
-        {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
-        {
-          "name": "cdx:npm:package:path",
-          "value": "node_modules/normalize-path"
-        }
-      ]
-    },
-    {
-      "type": "library",
       "name": "nostics",
       "version": "1.3.0",
       "bom-ref": "learniq@0.1.0|nostics@1.3.0",
@@ -20392,43 +18729,6 @@
     },
     {
       "type": "library",
-      "name": "parent-module",
-      "version": "1.0.1",
-      "bom-ref": "learniq@0.1.0|parent-module@1.0.1",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "purl": "pkg:npm/parent-module@1.0.1",
-      "externalReferences": [
-        {
-          "url": "https://registry.npmjs.org/parent-module/-/parent-module-1.0.1.tgz",
-          "type": "distribution",
-          "hashes": [
-            {
-              "alg": "SHA-512",
-              "content": "190d84591a5057cfe8f80c3c62ab5f6593df3515996246e2744f64e6ba65fe10b7bed1c705f1a6d887e2eaa595f9ca031a4ad42990311372e8b7991cb11961fa"
-            }
-          ],
-          "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
-        }
-      ],
-      "properties": [
-        {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
-        {
-          "name": "cdx:npm:package:path",
-          "value": "node_modules/parent-module"
-        }
-      ]
-    },
-    {
-      "type": "library",
       "name": "parse-entities",
       "version": "4.0.2",
       "bom-ref": "learniq@0.1.0|parse-entities@4.0.2",
@@ -20493,43 +18793,6 @@
               "value": "node_modules/parse-entities/node_modules/@types/unist"
             }
           ]
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "name": "parse-json",
-      "version": "5.2.0",
-      "bom-ref": "learniq@0.1.0|parse-json@5.2.0",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "purl": "pkg:npm/parse-json@5.2.0",
-      "externalReferences": [
-        {
-          "url": "https://registry.npmjs.org/parse-json/-/parse-json-5.2.0.tgz",
-          "type": "distribution",
-          "hashes": [
-            {
-              "alg": "SHA-512",
-              "content": "6b208abe6fe98421b13a461148233cda20f072df3f1289d2120092c56c43eef7ba8c7820b059787d955004f44d810a0a8ae57fa1d845ac6cd05d9c1b89f0bc46"
-            }
-          ],
-          "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
-        }
-      ],
-      "properties": [
-        {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
-        {
-          "name": "cdx:npm:package:path",
-          "value": "node_modules/parse-json"
         }
       ]
     },
@@ -20771,8 +19034,8 @@
     {
       "type": "library",
       "name": "perfect-debounce",
-      "version": "1.0.0",
-      "bom-ref": "learniq@0.1.0|perfect-debounce@1.0.0",
+      "version": "2.1.0",
+      "bom-ref": "learniq@0.1.0|perfect-debounce@2.1.0",
       "licenses": [
         {
           "license": {
@@ -20780,15 +19043,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/perfect-debounce@1.0.0",
+      "purl": "pkg:npm/perfect-debounce@2.1.0",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/perfect-debounce/-/perfect-debounce-1.0.0.tgz",
+          "url": "https://registry.npmjs.org/perfect-debounce/-/perfect-debounce-2.1.0.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "c42cbd574e7918b12aa05687a02d52a0b21a2e659cb60094681696c4367bfd9c78093c97edc2502c93a893fa2b7e364087d9046298c96b877429c26609b72d64"
+              "content": "2e381d4f2b5515779482d1d9afd59856261233f83c3247133d80e53daddc0ea322ac78ca89264f61de83a0bee92bc00942bfae5a442f0a31cd76232ab2b26cfa"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -20870,8 +19133,8 @@
     {
       "type": "library",
       "name": "pinia",
-      "version": "3.0.4",
-      "bom-ref": "learniq@0.1.0|pinia@3.0.4",
+      "version": "4.1.0",
+      "bom-ref": "learniq@0.1.0|pinia@4.1.0",
       "licenses": [
         {
           "license": {
@@ -20879,15 +19142,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/pinia@3.0.4",
+      "purl": "pkg:npm/pinia@4.1.0",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/pinia/-/pinia-3.0.4.tgz",
+          "url": "https://registry.npmjs.org/pinia/-/pinia-4.1.0.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "97ba6a2d415323ff844979fa9379eedf4648cd6e44d96645fcb687244a68aba12570b0fec1db99a01da404dd7d76ee8aff8143a4f31acd8db026bf889dd06d43"
+              "content": "fb9fc732e5636107ca9420f9c50ef37d79f5c54cd81446bba5dd0340ae5268c7d909a1514c795a1ff734d8dd45a0639d9734a2c1fe4438f809c7fff5403c3a83"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -20936,8 +19199,8 @@
     {
       "type": "library",
       "name": "postcss-html",
-      "version": "1.8.1",
-      "bom-ref": "learniq@0.1.0|postcss-html@1.8.1",
+      "version": "2.0.1",
+      "bom-ref": "learniq@0.1.0|postcss-html@2.0.1",
       "licenses": [
         {
           "license": {
@@ -20945,15 +19208,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/postcss-html@1.8.1",
+      "purl": "pkg:npm/postcss-html@2.0.1",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/postcss-html/-/postcss-html-1.8.1.tgz",
+          "url": "https://registry.npmjs.org/postcss-html/-/postcss-html-2.0.1.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "38b17a3fba9cb5f0166b23a12e97159d31aa55e273bb65b75a92187a57f3dbe255e681b17e4704bf078df54e17a5ea84d0ff7c75c0fdb2cbac1b0945d132b4b9"
+              "content": "16abad237bba0fb8f6f1982f8841631826c8775ef84c7695c4500c7bfc9de98ffe052422758621da7442c4593c6edc0457ae1fdd3bdf373eeeade1a7933aad98"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -20974,7 +19237,7 @@
           "type": "library",
           "name": "js-tokens",
           "version": "9.0.1",
-          "bom-ref": "learniq@0.1.0|postcss-html@1.8.1|js-tokens@9.0.1",
+          "bom-ref": "learniq@0.1.0|postcss-html@2.0.1|js-tokens@9.0.1",
           "licenses": [
             {
               "license": {
@@ -21049,8 +19312,8 @@
     {
       "type": "library",
       "name": "postcss-resolve-nested-selector",
-      "version": "0.1.6",
-      "bom-ref": "learniq@0.1.0|postcss-resolve-nested-selector@0.1.6",
+      "version": "0.1.7",
+      "bom-ref": "learniq@0.1.0|postcss-resolve-nested-selector@0.1.7",
       "licenses": [
         {
           "license": {
@@ -21058,15 +19321,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/postcss-resolve-nested-selector@0.1.6",
+      "purl": "pkg:npm/postcss-resolve-nested-selector@0.1.7",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/postcss-resolve-nested-selector/-/postcss-resolve-nested-selector-0.1.6.tgz",
+          "url": "https://registry.npmjs.org/postcss-resolve-nested-selector/-/postcss-resolve-nested-selector-0.1.7.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "d2c82522cf569a4cdbafc950c04c88ce50ce382f5b1a67d529c2536b1bf7bcc99ddeea38a380deac2dc49f46e79a071e7aa97d05f0bc851929edc8347e3755ab"
+              "content": "94572e8110905d631a9eaee7c99d1d0ed8abe76c1cee029825f5a94aecf81b1be719ceddb65a57719617e00d1ab1ab734eeaa94379e00ddc83f901bfb337975b"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -21086,8 +19349,8 @@
     {
       "type": "library",
       "name": "postcss-safe-parser",
-      "version": "6.0.0",
-      "bom-ref": "learniq@0.1.0|postcss-safe-parser@6.0.0",
+      "version": "7.1.0",
+      "bom-ref": "learniq@0.1.0|postcss-safe-parser@7.1.0",
       "licenses": [
         {
           "license": {
@@ -21095,15 +19358,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/postcss-safe-parser@6.0.0",
+      "purl": "pkg:npm/postcss-safe-parser@7.1.0",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/postcss-safe-parser/-/postcss-safe-parser-6.0.0.tgz",
+          "url": "https://registry.npmjs.org/postcss-safe-parser/-/postcss-safe-parser-7.1.0.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "14044737ca701fe5a24b638f0b1248f05b912694d59e7e993458aa00cd9a796d8bc131d65a65a0232282e9c528d0bf1a78a885ff5e0c36f9e996ce91d8f05e31"
+              "content": "d56cd9c512da005c0487a0e8fb3c86a63595de7189371c61ba1ed46eefead4808898c8192672f0868684a516c6e29269a69d98d6770bf5f7c0d9ff8b86b79f42"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -21234,8 +19497,8 @@
     {
       "type": "library",
       "name": "postcss",
-      "version": "8.5.32",
-      "bom-ref": "learniq@0.1.0|postcss@8.5.32",
+      "version": "8.5.33",
+      "bom-ref": "learniq@0.1.0|postcss@8.5.33",
       "licenses": [
         {
           "license": {
@@ -21243,15 +19506,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/postcss@8.5.32",
+      "purl": "pkg:npm/postcss@8.5.33",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/postcss/-/postcss-8.5.32.tgz",
+          "url": "https://registry.npmjs.org/postcss/-/postcss-8.5.33.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "2c994a08201414a3ae6718a951d630d4dcc821312c3dc832386f4b92f449bee2a3fdb4736ee458d00457bcbd29586a6c66f9fc8e4bbe2cc7a9d9e534b1e1e9f2"
+              "content": "4551c453dfcfa751678ebfcca4026c668003ba408a85f222d793ae9c46221a4b489182e43d5bc2d6c8a85a89460d2ed7072313c7d9bf2066eba3426cd77ce19d"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -21812,43 +20075,6 @@
     },
     {
       "type": "library",
-      "name": "queue-microtask",
-      "version": "1.2.3",
-      "bom-ref": "learniq@0.1.0|queue-microtask@1.2.3",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "purl": "pkg:npm/queue-microtask@1.2.3",
-      "externalReferences": [
-        {
-          "url": "https://registry.npmjs.org/queue-microtask/-/queue-microtask-1.2.3.tgz",
-          "type": "distribution",
-          "hashes": [
-            {
-              "alg": "SHA-512",
-              "content": "36e68d49ae9f94a4f925a498433268934e09cd32f5080e9a1a1bf9adf2d6dcf82a03e3360a1a59427002f21f22e19164052f17e51aa40c11c0eebe217a3dcaf4"
-            }
-          ],
-          "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
-        }
-      ],
-      "properties": [
-        {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
-        {
-          "name": "cdx:npm:package:path",
-          "value": "node_modules/queue-microtask"
-        }
-      ]
-    },
-    {
-      "type": "library",
       "name": "readdirp",
       "version": "5.1.1",
       "bom-ref": "learniq@0.1.0|readdirp@5.1.1",
@@ -22344,43 +20570,6 @@
     },
     {
       "type": "library",
-      "name": "resolve-from",
-      "version": "4.0.0",
-      "bom-ref": "learniq@0.1.0|resolve-from@4.0.0",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "purl": "pkg:npm/resolve-from@4.0.0",
-      "externalReferences": [
-        {
-          "url": "https://registry.npmjs.org/resolve-from/-/resolve-from-4.0.0.tgz",
-          "type": "distribution",
-          "hashes": [
-            {
-              "alg": "SHA-512",
-              "content": "a5bfcc6265ecb40932b11171f2988d235b4614d408140def904dc6ab812e035745ea01e9ffebe066ab021896a9bf2f0ddd0fb8a3b170beab8f25c9d9ed1632e2"
-            }
-          ],
-          "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
-        }
-      ],
-      "properties": [
-        {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
-        {
-          "name": "cdx:npm:package:path",
-          "value": "node_modules/resolve-from"
-        }
-      ]
-    },
-    {
-      "type": "library",
       "name": "resolve",
       "version": "1.22.12",
       "bom-ref": "learniq@0.1.0|resolve@1.22.12",
@@ -22414,76 +20603,6 @@
     },
     {
       "type": "library",
-      "name": "reusify",
-      "version": "1.1.0",
-      "bom-ref": "learniq@0.1.0|reusify@1.1.0",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "purl": "pkg:npm/reusify@1.1.0",
-      "externalReferences": [
-        {
-          "url": "https://registry.npmjs.org/reusify/-/reusify-1.1.0.tgz",
-          "type": "distribution",
-          "hashes": [
-            {
-              "alg": "SHA-512",
-              "content": "83a4147dfd38a19a47b34786e69f37ac52e11de574d2e83f61ff6764ce9f2de52b3e0b814e44d039da40596b29321e794d97d54033da37735025f6d5440c5d23"
-            }
-          ],
-          "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
-        }
-      ],
-      "properties": [
-        {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
-        {
-          "name": "cdx:npm:package:path",
-          "value": "node_modules/reusify"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "name": "rfdc",
-      "version": "1.4.1",
-      "bom-ref": "learniq@0.1.0|rfdc@1.4.1",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "purl": "pkg:npm/rfdc@1.4.1",
-      "externalReferences": [
-        {
-          "url": "https://registry.npmjs.org/rfdc/-/rfdc-1.4.1.tgz",
-          "type": "distribution",
-          "hashes": [
-            {
-              "alg": "SHA-512",
-              "content": "ab56f737942445459497b8b2ca569a8f790ea484f43768bd32a2044173fbdc656c37d730ddf771f17eb77049968491a2d8f3c2176dc88e9ee4b66777f6b6b020"
-            }
-          ],
-          "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
-        }
-      ],
-      "properties": [
-        {
-          "name": "cdx:npm:package:path",
-          "value": "node_modules/rfdc"
-        }
-      ]
-    },
-    {
-      "type": "library",
       "name": "rope-sequence",
       "version": "1.3.4",
       "bom-ref": "learniq@0.1.0|rope-sequence@1.3.4",
@@ -22512,43 +20631,6 @@
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/rope-sequence"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "name": "run-parallel",
-      "version": "1.2.0",
-      "bom-ref": "learniq@0.1.0|run-parallel@1.2.0",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "purl": "pkg:npm/run-parallel@1.2.0",
-      "externalReferences": [
-        {
-          "url": "https://registry.npmjs.org/run-parallel/-/run-parallel-1.2.0.tgz",
-          "type": "distribution",
-          "hashes": [
-            {
-              "alg": "SHA-512",
-              "content": "e65e15c9947ce8b67f943c594d1ea3a8bf00144d92d0814b30fdba01b8ec2d5003c4776107f734194b07fb2dfd51f0a2dddcf3f0e950b8f9a768938ca031d004"
-            }
-          ],
-          "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
-        }
-      ],
-      "properties": [
-        {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
-        {
-          "name": "cdx:npm:package:path",
-          "value": "node_modules/run-parallel"
         }
       ]
     },
@@ -22834,80 +20916,6 @@
     },
     {
       "type": "library",
-      "name": "slash",
-      "version": "5.1.0",
-      "bom-ref": "learniq@0.1.0|slash@5.1.0",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "purl": "pkg:npm/slash@5.1.0",
-      "externalReferences": [
-        {
-          "url": "https://registry.npmjs.org/slash/-/slash-5.1.0.tgz",
-          "type": "distribution",
-          "hashes": [
-            {
-              "alg": "SHA-512",
-              "content": "640ea84774ffa44caeab032000a4f4fe102ff28017724cdb926474524528b10f8c7384711a8264466c07807b9f69e9e5c80804d4cc60a5d72b7fbe72e977270e"
-            }
-          ],
-          "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
-        }
-      ],
-      "properties": [
-        {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
-        {
-          "name": "cdx:npm:package:path",
-          "value": "node_modules/slash"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "name": "slice-ansi",
-      "version": "4.0.0",
-      "bom-ref": "learniq@0.1.0|slice-ansi@4.0.0",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "purl": "pkg:npm/slice-ansi@4.0.0",
-      "externalReferences": [
-        {
-          "url": "https://registry.npmjs.org/slice-ansi/-/slice-ansi-4.0.0.tgz",
-          "type": "distribution",
-          "hashes": [
-            {
-              "alg": "SHA-512",
-              "content": "a8c08c7e1634e347151d3e372bd045ca0a986d43c564a1ce83b2bbde6b5358945bf29c8fddfcdfe08c5de52cdd10943a311520fd606738bc60859b4a2aeac435"
-            }
-          ],
-          "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
-        }
-      ],
-      "properties": [
-        {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
-        {
-          "name": "cdx:npm:package:path",
-          "value": "node_modules/slice-ansi"
-        }
-      ]
-    },
-    {
-      "type": "library",
       "name": "sortablejs",
       "version": "1.14.0",
       "bom-ref": "learniq@0.1.0|sortablejs@1.14.0",
@@ -22942,8 +20950,8 @@
     {
       "type": "library",
       "name": "source-map-js",
-      "version": "1.2.2",
-      "bom-ref": "learniq@0.1.0|source-map-js@1.2.2",
+      "version": "1.2.4",
+      "bom-ref": "learniq@0.1.0|source-map-js@1.2.4",
       "licenses": [
         {
           "license": {
@@ -22951,15 +20959,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/source-map-js@1.2.2",
+      "purl": "pkg:npm/source-map-js@1.2.4",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/source-map-js/-/source-map-js-1.2.2.tgz",
+          "url": "https://registry.npmjs.org/source-map-js/-/source-map-js-1.2.4.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "2868fff18e37c77e5a6550edb7e27898ad61a0b18750b3187d290e0c93508cd0c2de85b53ea3e8c4cc28d292d4b1633f5041b338dfcdc5e1f2c047cd5cd3f757"
+              "content": "27b66332f1ddf4ed5f713ff9574f5059a69297605b5b1dc5e8ed3cb2975ef3635a99ff540741b145520f88d6d5b1d2a4a22cc7892a53a1da37be9d9b032f7530"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -23076,39 +21084,6 @@
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/space-separated-tokens"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "name": "speakingurl",
-      "version": "14.0.1",
-      "bom-ref": "learniq@0.1.0|speakingurl@14.0.1",
-      "licenses": [
-        {
-          "license": {
-            "id": "BSD-3-Clause"
-          }
-        }
-      ],
-      "purl": "pkg:npm/speakingurl@14.0.1",
-      "externalReferences": [
-        {
-          "url": "https://registry.npmjs.org/speakingurl/-/speakingurl-14.0.1.tgz",
-          "type": "distribution",
-          "hashes": [
-            {
-              "alg": "SHA-512",
-              "content": "d4f398bfbbafda05e8c861690429a90d548d57be087ec5a50d6db5e943e36d6b9f35ff9b494e8675b0ecc5d731b5fc1be31948df2c73393282954a2cc40458ad"
-            }
-          ],
-          "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
-        }
-      ],
-      "properties": [
-        {
-          "name": "cdx:npm:package:path",
-          "value": "node_modules/speakingurl"
         }
       ]
     },
@@ -23276,43 +21251,6 @@
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/stringify-entities"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "name": "strip-ansi",
-      "version": "7.2.0",
-      "bom-ref": "learniq@0.1.0|strip-ansi@7.2.0",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "purl": "pkg:npm/strip-ansi@7.2.0",
-      "externalReferences": [
-        {
-          "url": "https://registry.npmjs.org/strip-ansi/-/strip-ansi-7.2.0.tgz",
-          "type": "distribution",
-          "hashes": [
-            {
-              "alg": "SHA-512",
-              "content": "c833cc363a785b27d80641e78c844b7dc6b58ba28cc860adb1582829eff3d7eeafba481a10d76018166df9998a3dce206afbc46793a01df1ddadace180dc86ef"
-            }
-          ],
-          "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
-        }
-      ],
-      "properties": [
-        {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
-        {
-          "name": "cdx:npm:package:path",
-          "value": "node_modules/strip-ansi"
         }
       ]
     },
@@ -23554,8 +21492,8 @@
     {
       "type": "library",
       "name": "stylelint-config-recommended-scss",
-      "version": "17.0.1",
-      "bom-ref": "learniq@0.1.0|stylelint-config-recommended-scss@17.0.1",
+      "version": "18.0.0",
+      "bom-ref": "learniq@0.1.0|stylelint-config-recommended-scss@18.0.0",
       "licenses": [
         {
           "license": {
@@ -23563,15 +21501,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/stylelint-config-recommended-scss@17.0.1",
+      "purl": "pkg:npm/stylelint-config-recommended-scss@18.0.0",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/stylelint-config-recommended-scss/-/stylelint-config-recommended-scss-17.0.1.tgz",
+          "url": "https://registry.npmjs.org/stylelint-config-recommended-scss/-/stylelint-config-recommended-scss-18.0.0.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "c790d57a1cc9b9d730174a1ddec1a9824967d8f2cbada9c513bb70c1ba7b76a0c8342c99bf0cc590c73a4cb84d3af6b346254125801340ba2e258d313c607c58"
+              "content": "8668cf51a5c207386b9708d8ff83aee48e323de0541dd533c0d808b998129b759aa323da3082abbf3736a07e16895d28fd455c9463af906aa160ea733bc5b609"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -23591,8 +21529,8 @@
     {
       "type": "library",
       "name": "stylelint-config-recommended-vue",
-      "version": "1.6.1",
-      "bom-ref": "learniq@0.1.0|stylelint-config-recommended-vue@1.6.1",
+      "version": "2.0.0",
+      "bom-ref": "learniq@0.1.0|stylelint-config-recommended-vue@2.0.0",
       "licenses": [
         {
           "license": {
@@ -23600,15 +21538,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/stylelint-config-recommended-vue@1.6.1",
+      "purl": "pkg:npm/stylelint-config-recommended-vue@2.0.0",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/stylelint-config-recommended-vue/-/stylelint-config-recommended-vue-1.6.1.tgz",
+          "url": "https://registry.npmjs.org/stylelint-config-recommended-vue/-/stylelint-config-recommended-vue-2.0.0.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "94b5bb85320c0624df8de9c6b83ab69321c0e9f05677ff837fb30ee3f0163b18857973fd7256e92a0836ee41dfc00dc7ed434c182eda78fde6365641e4b32611"
+              "content": "4ab1817f1817f829b146814e97a1c785f2aba7ee98bc69ee8878ff37efdd788df5d1e18d862c7c6993ad3c71be39ea81ebee528b905b8ec6620be9142d43b50d"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -23629,7 +21567,7 @@
           "type": "library",
           "name": "semver",
           "version": "7.8.5",
-          "bom-ref": "learniq@0.1.0|stylelint-config-recommended-vue@1.6.1|semver@7.8.5",
+          "bom-ref": "learniq@0.1.0|stylelint-config-recommended-vue@2.0.0|semver@7.8.5",
           "licenses": [
             {
               "license": {
@@ -23667,8 +21605,8 @@
     {
       "type": "library",
       "name": "stylelint-config-recommended",
-      "version": "18.0.0",
-      "bom-ref": "learniq@0.1.0|stylelint-config-recommended@18.0.0",
+      "version": "19.1.0",
+      "bom-ref": "learniq@0.1.0|stylelint-config-recommended@19.1.0",
       "licenses": [
         {
           "license": {
@@ -23676,15 +21614,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/stylelint-config-recommended@18.0.0",
+      "purl": "pkg:npm/stylelint-config-recommended@19.1.0",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/stylelint-config-recommended/-/stylelint-config-recommended-18.0.0.tgz",
+          "url": "https://registry.npmjs.org/stylelint-config-recommended/-/stylelint-config-recommended-19.1.0.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "9b1813d9763a619dc75967b70e2f2e986e9a0665a61d36e54e0bbf7f5d2ba855e7c96c63296c0d7634969209300adc482a7aa3489cef1663d3e7269b54847166"
+              "content": "0eead7073bf3d9c9955f6accd4930309b3c8abe3112a120f63be379459350e3528cb1ee088b7cdf8747c1e2970fa41369c4e5b95a5e155feba79dbd01a72ddc0"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -23704,8 +21642,8 @@
     {
       "type": "library",
       "name": "stylelint-scss",
-      "version": "7.2.0",
-      "bom-ref": "learniq@0.1.0|stylelint-scss@7.2.0",
+      "version": "7.5.0",
+      "bom-ref": "learniq@0.1.0|stylelint-scss@7.5.0",
       "licenses": [
         {
           "license": {
@@ -23713,15 +21651,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/stylelint-scss@7.2.0",
+      "purl": "pkg:npm/stylelint-scss@7.5.0",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/stylelint-scss/-/stylelint-scss-7.2.0.tgz",
+          "url": "https://registry.npmjs.org/stylelint-scss/-/stylelint-scss-7.5.0.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "e84efd05a721bf4233d20a9151981da9d5c2b22ab6e8358158804d1d8b634e6029df026ee9ca7f237ed57d6ec13e7b66876a6e1776d8d3d5d69781d91ab2e1cf"
+              "content": "a116e14c3bbca1cc966e045fa7b9d60af217d433f9d2a9c3f733ebb4ec6421ab094a219968c58a3f481c765d07ccd5353d17b96537e91edbc122eaed0e3be297"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -23778,8 +21716,8 @@
     {
       "type": "library",
       "name": "stylelint",
-      "version": "17.15.0",
-      "bom-ref": "learniq@0.1.0|stylelint@17.15.0",
+      "version": "18.1.0",
+      "bom-ref": "learniq@0.1.0|stylelint@18.1.0",
       "licenses": [
         {
           "license": {
@@ -23787,15 +21725,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/stylelint@17.15.0",
+      "purl": "pkg:npm/stylelint@18.1.0",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/stylelint/-/stylelint-17.15.0.tgz",
+          "url": "https://registry.npmjs.org/stylelint/-/stylelint-18.1.0.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "9962247ac610bd08dfe0abdd7aef67b3420bf3f2bfc2d8da1b13eab0f77a0e52d9bda4311b2b09b28731503ac17321d0e5595e024e2e48c6ade3232b5440fb3c"
+              "content": "41b17f218eca63a959461614fef98f535298c5cef5c209177607a9b6acd387795b9d9a6ce961dab247cf8e92fa161e09682cf090a2a2b5570cae97d04d2c303c"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -23815,8 +21753,8 @@
         {
           "type": "library",
           "name": "ignore",
-          "version": "7.0.6",
-          "bom-ref": "learniq@0.1.0|stylelint@17.15.0|ignore@7.0.6",
+          "version": "7.0.16",
+          "bom-ref": "learniq@0.1.0|stylelint@18.1.0|ignore@7.0.16",
           "licenses": [
             {
               "license": {
@@ -23824,15 +21762,15 @@
               }
             }
           ],
-          "purl": "pkg:npm/ignore@7.0.6",
+          "purl": "pkg:npm/ignore@7.0.16",
           "externalReferences": [
             {
-              "url": "https://registry.npmjs.org/ignore/-/ignore-7.0.6.tgz",
+              "url": "https://registry.npmjs.org/ignore/-/ignore-7.0.16.tgz",
               "type": "distribution",
               "hashes": [
                 {
                   "alg": "SHA-512",
-                  "content": "04083a42413c5be4ee40baebc34520afb1de81776e46eba3f3fb62da448e73e8f3d5d9b1f3f58d723afa5c69eae58a435b1170c1a6afa83d3e8c850e29e953b3"
+                  "content": "e7637e6381d130e2666cb9abf83a8ee22491cb207b379da09bb3d6093ea1d29f7bf3ea0a6ea1c207b808248c19bc152c8e549d59bac116a51298814d64ca67d0"
                 }
               ],
               "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -23848,113 +21786,6 @@
               "value": "node_modules/stylelint/node_modules/ignore"
             }
           ]
-        },
-        {
-          "type": "library",
-          "name": "postcss-safe-parser",
-          "version": "7.0.1",
-          "bom-ref": "learniq@0.1.0|stylelint@17.15.0|postcss-safe-parser@7.0.1",
-          "licenses": [
-            {
-              "license": {
-                "id": "MIT"
-              }
-            }
-          ],
-          "purl": "pkg:npm/postcss-safe-parser@7.0.1",
-          "externalReferences": [
-            {
-              "url": "https://registry.npmjs.org/postcss-safe-parser/-/postcss-safe-parser-7.0.1.tgz",
-              "type": "distribution",
-              "hashes": [
-                {
-                  "alg": "SHA-512",
-                  "content": "d008a8342259d833d8cf90014fa6dd748aa5860c21a4767f97ae58018a34042227d31883a6c9d31f3d209e84c6934397656d0946cf9c0f02fcbbfb5e45dcfef0"
-                }
-              ],
-              "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
-            }
-          ],
-          "properties": [
-            {
-              "name": "cdx:npm:package:development",
-              "value": "true"
-            },
-            {
-              "name": "cdx:npm:package:path",
-              "value": "node_modules/stylelint/node_modules/postcss-safe-parser"
-            }
-          ]
-        },
-        {
-          "type": "library",
-          "name": "string-width",
-          "version": "8.2.2",
-          "bom-ref": "learniq@0.1.0|stylelint@17.15.0|string-width@8.2.2",
-          "licenses": [
-            {
-              "license": {
-                "id": "MIT"
-              }
-            }
-          ],
-          "purl": "pkg:npm/string-width@8.2.2",
-          "externalReferences": [
-            {
-              "url": "https://registry.npmjs.org/string-width/-/string-width-8.2.2.tgz",
-              "type": "distribution",
-              "hashes": [
-                {
-                  "alg": "SHA-512",
-                  "content": "19a3d487981f76b633a9e54d66f51f4f6def618c57cca62275472732d260ff7af1455eb7105672de4eb17ca9667de243d35efa967515fd4b2bdd77304af173a6"
-                }
-              ],
-              "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
-            }
-          ],
-          "properties": [
-            {
-              "name": "cdx:npm:package:development",
-              "value": "true"
-            },
-            {
-              "name": "cdx:npm:package:path",
-              "value": "node_modules/stylelint/node_modules/string-width"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "name": "superjson",
-      "version": "2.2.6",
-      "bom-ref": "learniq@0.1.0|superjson@2.2.6",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "purl": "pkg:npm/superjson@2.2.6",
-      "externalReferences": [
-        {
-          "url": "https://registry.npmjs.org/superjson/-/superjson-2.2.6.tgz",
-          "type": "distribution",
-          "hashes": [
-            {
-              "alg": "SHA-512",
-              "content": "1feb9ef19a38bc9995da7463a71f3a3f7e65cf00d3de722d9c8b28720ba682bd211cc43e646ab9beb11183d909068e405869b16438730e8f9654826a901d1c18"
-            }
-          ],
-          "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
-        }
-      ],
-      "properties": [
-        {
-          "name": "cdx:npm:package:path",
-          "value": "node_modules/superjson"
         }
       ]
     },
@@ -23997,119 +21828,6 @@
     },
     {
       "type": "library",
-      "name": "supports-hyperlinks",
-      "version": "4.5.0",
-      "bom-ref": "learniq@0.1.0|supports-hyperlinks@4.5.0",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "purl": "pkg:npm/supports-hyperlinks@4.5.0",
-      "externalReferences": [
-        {
-          "url": "https://registry.npmjs.org/supports-hyperlinks/-/supports-hyperlinks-4.5.0.tgz",
-          "type": "distribution",
-          "hashes": [
-            {
-              "alg": "SHA-512",
-              "content": "656d8ebdf7825eb3536cb6a43d4ce3406f76d8478608eb5e1525687a4e43292b5387cf7cc1fef382db8597340df077d90b10b7121d36c8956b456e758400dffb"
-            }
-          ],
-          "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
-        }
-      ],
-      "properties": [
-        {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
-        {
-          "name": "cdx:npm:package:path",
-          "value": "node_modules/supports-hyperlinks"
-        }
-      ],
-      "components": [
-        {
-          "type": "library",
-          "name": "has-flag",
-          "version": "5.0.1",
-          "bom-ref": "learniq@0.1.0|supports-hyperlinks@4.5.0|has-flag@5.0.1",
-          "licenses": [
-            {
-              "license": {
-                "id": "MIT"
-              }
-            }
-          ],
-          "purl": "pkg:npm/has-flag@5.0.1",
-          "externalReferences": [
-            {
-              "url": "https://registry.npmjs.org/has-flag/-/has-flag-5.0.1.tgz",
-              "type": "distribution",
-              "hashes": [
-                {
-                  "alg": "SHA-512",
-                  "content": "0ac354b79c7d2d4771ea19e4fc4d9264bb03caf7ea00d65252ae3e0f70fc4730c9d8cf870d322417ad226d2d6f1da2b9e6fce0899c356c43c51bdc87ee5df7c0"
-                }
-              ],
-              "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
-            }
-          ],
-          "properties": [
-            {
-              "name": "cdx:npm:package:development",
-              "value": "true"
-            },
-            {
-              "name": "cdx:npm:package:path",
-              "value": "node_modules/supports-hyperlinks/node_modules/has-flag"
-            }
-          ]
-        },
-        {
-          "type": "library",
-          "name": "supports-color",
-          "version": "10.2.2",
-          "bom-ref": "learniq@0.1.0|supports-hyperlinks@4.5.0|supports-color@10.2.2",
-          "licenses": [
-            {
-              "license": {
-                "id": "MIT"
-              }
-            }
-          ],
-          "purl": "pkg:npm/supports-color@10.2.2",
-          "externalReferences": [
-            {
-              "url": "https://registry.npmjs.org/supports-color/-/supports-color-10.2.2.tgz",
-              "type": "distribution",
-              "hashes": [
-                {
-                  "alg": "SHA-512",
-                  "content": "492fa3c78e461754238045d0c78349655f489aa98ed8d3f3e4536c207aec0e387662c1e76b0a5a9fb48d435a3c36e86b6c7672f4066122809488279a5bf0bcd2"
-                }
-              ],
-              "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
-            }
-          ],
-          "properties": [
-            {
-              "name": "cdx:npm:package:development",
-              "value": "true"
-            },
-            {
-              "name": "cdx:npm:package:path",
-              "value": "node_modules/supports-hyperlinks/node_modules/supports-color"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "type": "library",
       "name": "supports-preserve-symlinks-flag",
       "version": "1.0.0",
       "bom-ref": "learniq@0.1.0|supports-preserve-symlinks-flag@1.0.0",
@@ -24143,36 +21861,6 @@
     },
     {
       "type": "library",
-      "name": "svg-tags",
-      "version": "1.0.0",
-      "bom-ref": "learniq@0.1.0|svg-tags@1.0.0",
-      "purl": "pkg:npm/svg-tags@1.0.0",
-      "externalReferences": [
-        {
-          "url": "https://registry.npmjs.org/svg-tags/-/svg-tags-1.0.0.tgz",
-          "type": "distribution",
-          "hashes": [
-            {
-              "alg": "SHA-512",
-              "content": "a2fb2ccac4136be96e87b03959ebb746d6ba1499450416c89e33a1ef6d8b22dea4969536fc7b5d51bb338eefc6e1d7af72f93c3c6b7b1422efe707edbb74c750"
-            }
-          ],
-          "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
-        }
-      ],
-      "properties": [
-        {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
-        {
-          "name": "cdx:npm:package:path",
-          "value": "node_modules/svg-tags"
-        }
-      ]
-    },
-    {
-      "type": "library",
       "name": "tabbable",
       "version": "6.5.1",
       "bom-ref": "learniq@0.1.0|tabbable@6.5.1",
@@ -24201,193 +21889,6 @@
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/tabbable"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "name": "table",
-      "version": "6.9.0",
-      "bom-ref": "learniq@0.1.0|table@6.9.0",
-      "licenses": [
-        {
-          "license": {
-            "id": "BSD-3-Clause"
-          }
-        }
-      ],
-      "purl": "pkg:npm/table@6.9.0",
-      "externalReferences": [
-        {
-          "url": "https://registry.npmjs.org/table/-/table-6.9.0.tgz",
-          "type": "distribution",
-          "hashes": [
-            {
-              "alg": "SHA-512",
-              "content": "f6463e0b283260cea3d36b796051db373d85379426606bfdcc08d5a789420e3942c3b6a675c917944b7f6e33215087e3e13846444e200941f9fb21a736e3e8e4"
-            }
-          ],
-          "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
-        }
-      ],
-      "properties": [
-        {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
-        {
-          "name": "cdx:npm:package:path",
-          "value": "node_modules/table"
-        }
-      ],
-      "components": [
-        {
-          "type": "library",
-          "name": "string-width",
-          "version": "4.2.3",
-          "bom-ref": "learniq@0.1.0|table@6.9.0|string-width@4.2.3",
-          "licenses": [
-            {
-              "license": {
-                "id": "MIT"
-              }
-            }
-          ],
-          "purl": "pkg:npm/string-width@4.2.3",
-          "externalReferences": [
-            {
-              "url": "https://registry.npmjs.org/string-width/-/string-width-4.2.3.tgz",
-              "type": "distribution",
-              "hashes": [
-                {
-                  "alg": "SHA-512",
-                  "content": "c0ac90450a63274b08a7ad84ad265d1ac8cc256b1aa79a1136284786ee86ec954effd8c807a5327af2feb57b8eaab9e0f23fdcc4a4d6c96530bd24eb8a2673fe"
-                }
-              ],
-              "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
-            }
-          ],
-          "properties": [
-            {
-              "name": "cdx:npm:package:development",
-              "value": "true"
-            },
-            {
-              "name": "cdx:npm:package:path",
-              "value": "node_modules/table/node_modules/string-width"
-            }
-          ]
-        },
-        {
-          "type": "library",
-          "name": "strip-ansi",
-          "version": "6.0.1",
-          "bom-ref": "learniq@0.1.0|table@6.9.0|strip-ansi@6.0.1",
-          "licenses": [
-            {
-              "license": {
-                "id": "MIT"
-              }
-            }
-          ],
-          "purl": "pkg:npm/strip-ansi@6.0.1",
-          "externalReferences": [
-            {
-              "url": "https://registry.npmjs.org/strip-ansi/-/strip-ansi-6.0.1.tgz",
-              "type": "distribution",
-              "hashes": [
-                {
-                  "alg": "SHA-512",
-                  "content": "637f153d21dcaa416b0a916743dbee4979aabaebf9a1738aa46793e9a1abaf7a3719cf409556ba2417d448e0a76f1186645fbfd28a08ecaacfb944b3b54754e4"
-                }
-              ],
-              "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
-            }
-          ],
-          "properties": [
-            {
-              "name": "cdx:npm:package:development",
-              "value": "true"
-            },
-            {
-              "name": "cdx:npm:package:path",
-              "value": "node_modules/table/node_modules/strip-ansi"
-            }
-          ]
-        },
-        {
-          "type": "library",
-          "name": "emoji-regex",
-          "version": "8.0.0",
-          "bom-ref": "learniq@0.1.0|table@6.9.0|emoji-regex@8.0.0",
-          "licenses": [
-            {
-              "license": {
-                "id": "MIT"
-              }
-            }
-          ],
-          "purl": "pkg:npm/emoji-regex@8.0.0",
-          "externalReferences": [
-            {
-              "url": "https://registry.npmjs.org/emoji-regex/-/emoji-regex-8.0.0.tgz",
-              "type": "distribution",
-              "hashes": [
-                {
-                  "alg": "SHA-512",
-                  "content": "3128d8cdc58d380d1ec001e9cf4331a5816fc20eb28f2d4d1b7c6d7a8ab3eb8e150a8fd13e09ebd7f186b7e89cde2253cd0f04bb74dd335e126b09d5526184e8"
-                }
-              ],
-              "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
-            }
-          ],
-          "properties": [
-            {
-              "name": "cdx:npm:package:development",
-              "value": "true"
-            },
-            {
-              "name": "cdx:npm:package:path",
-              "value": "node_modules/table/node_modules/emoji-regex"
-            }
-          ]
-        },
-        {
-          "type": "library",
-          "name": "ansi-regex",
-          "version": "5.0.1",
-          "bom-ref": "learniq@0.1.0|table@6.9.0|ansi-regex@5.0.1",
-          "licenses": [
-            {
-              "license": {
-                "id": "MIT"
-              }
-            }
-          ],
-          "purl": "pkg:npm/ansi-regex@5.0.1",
-          "externalReferences": [
-            {
-              "url": "https://registry.npmjs.org/ansi-regex/-/ansi-regex-5.0.1.tgz",
-              "type": "distribution",
-              "hashes": [
-                {
-                  "alg": "SHA-512",
-                  "content": "aae2505e54d25062f62c7f52517a3c570b18e2ca1a9e1828e8b3529bce04d4b05c13cb373b4c29762473c91f73fd9649325316bf7eea38e6fda5d26531410a15"
-                }
-              ],
-              "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
-            }
-          ],
-          "properties": [
-            {
-              "name": "cdx:npm:package:development",
-              "value": "true"
-            },
-            {
-              "name": "cdx:npm:package:path",
-              "value": "node_modules/table/node_modules/ansi-regex"
-            }
-          ]
         }
       ]
     },
@@ -24534,43 +22035,6 @@
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/tinyglobby"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "name": "to-regex-range",
-      "version": "5.0.1",
-      "bom-ref": "learniq@0.1.0|to-regex-range@5.0.1",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "purl": "pkg:npm/to-regex-range@5.0.1",
-      "externalReferences": [
-        {
-          "url": "https://registry.npmjs.org/to-regex-range/-/to-regex-range-5.0.1.tgz",
-          "type": "distribution",
-          "hashes": [
-            {
-              "alg": "SHA-512",
-              "content": "eb93fb8b3e97e7212bd5cc1c82f4316db230ed493780ecb974876d678ac3bde2ea86b7493fe2e2fc7c7ab722b43446fed860b29de08c2621aaac00c248d93cb1"
-            }
-          ],
-          "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
-        }
-      ],
-      "properties": [
-        {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
-        {
-          "name": "cdx:npm:package:path",
-          "value": "node_modules/to-regex-range"
         }
       ]
     },
@@ -25082,43 +22546,6 @@
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/unicode-property-aliases-ecmascript"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "name": "unicorn-magic",
-      "version": "0.4.0",
-      "bom-ref": "learniq@0.1.0|unicorn-magic@0.4.0",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "purl": "pkg:npm/unicorn-magic@0.4.0",
-      "externalReferences": [
-        {
-          "url": "https://registry.npmjs.org/unicorn-magic/-/unicorn-magic-0.4.0.tgz",
-          "type": "distribution",
-          "hashes": [
-            {
-              "alg": "SHA-512",
-              "content": "c07e7dd15f55360607f60de51fdc168d3ad4a0ab232c5eac18b8e1478b07d4b5a92e608e1f465fecfba484303c0624bb2877b8a0f3647131ea6248fb48e1943b"
-            }
-          ],
-          "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
-        }
-      ],
-      "properties": [
-        {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
-        {
-          "name": "cdx:npm:package:path",
-          "value": "node_modules/unicorn-magic"
         }
       ]
     },
@@ -25756,8 +23183,8 @@
     {
       "type": "library",
       "name": "vue-eslint-parser",
-      "version": "10.4.1",
-      "bom-ref": "learniq@0.1.0|vue-eslint-parser@10.4.1",
+      "version": "10.4.2",
+      "bom-ref": "learniq@0.1.0|vue-eslint-parser@10.4.2",
       "licenses": [
         {
           "license": {
@@ -25765,15 +23192,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/vue-eslint-parser@10.4.1",
+      "purl": "pkg:npm/vue-eslint-parser@10.4.2",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/vue-eslint-parser/-/vue-eslint-parser-10.4.1.tgz",
+          "url": "https://registry.npmjs.org/vue-eslint-parser/-/vue-eslint-parser-10.4.2.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "1a4ea04438f49ff7e445adc2de5d1b0617a805c914abf46cd05fd3bcc5884ba9f3cf1ebb6a601588c7bd0a4360b0fdad5f240e36f1a21d01121f016d6776980c"
+              "content": "58ca73ba56f9d246fab27821ce81b34befbadb070eb33024fe9898727bf3752b4cf169e2fc19a881896da68385bf678af610db5f1bf0150827c191a902851fa4"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -25794,7 +23221,7 @@
           "type": "library",
           "name": "semver",
           "version": "7.8.5",
-          "bom-ref": "learniq@0.1.0|vue-eslint-parser@10.4.1|semver@7.8.5",
+          "bom-ref": "learniq@0.1.0|vue-eslint-parser@10.4.2|semver@7.8.5",
           "licenses": [
             {
               "license": {
@@ -25930,40 +23357,6 @@
       "components": [
         {
           "type": "library",
-          "name": "devtools-api",
-          "group": "@vue",
-          "version": "8.2.1",
-          "bom-ref": "learniq@0.1.0|vue-router@5.5.0|@vue/devtools-api@8.2.1",
-          "licenses": [
-            {
-              "license": {
-                "id": "MIT"
-              }
-            }
-          ],
-          "purl": "pkg:npm/%40vue/devtools-api@8.2.1",
-          "externalReferences": [
-            {
-              "url": "https://registry.npmjs.org/@vue/devtools-api/-/devtools-api-8.2.1.tgz",
-              "type": "distribution",
-              "hashes": [
-                {
-                  "alg": "SHA-512",
-                  "content": "eaee2f5c19480400b5c0ca65219829c8f9fbba1fece017fa1796cccef2eff84749d1a1ecffee01ed882ff3ae044ad4128d16ec4734e4a3f9141b503521e8d0dc"
-                }
-              ],
-              "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
-            }
-          ],
-          "properties": [
-            {
-              "name": "cdx:npm:package:path",
-              "value": "node_modules/vue-router/node_modules/@vue/devtools-api"
-            }
-          ]
-        },
-        {
-          "type": "library",
           "name": "confbox",
           "version": "0.3.2",
           "bom-ref": "learniq@0.1.0|vue-router@5.5.0|confbox@0.3.2",
@@ -26027,107 +23420,6 @@
               "value": "node_modules/vue-router/node_modules/magic-string"
             }
           ]
-        },
-        {
-          "type": "library",
-          "name": "devtools-kit",
-          "group": "@vue",
-          "version": "8.2.1",
-          "bom-ref": "learniq@0.1.0|vue-router@5.5.0|@vue/devtools-kit@8.2.1",
-          "licenses": [
-            {
-              "license": {
-                "id": "MIT"
-              }
-            }
-          ],
-          "purl": "pkg:npm/%40vue/devtools-kit@8.2.1",
-          "externalReferences": [
-            {
-              "url": "https://registry.npmjs.org/@vue/devtools-kit/-/devtools-kit-8.2.1.tgz",
-              "type": "distribution",
-              "hashes": [
-                {
-                  "alg": "SHA-512",
-                  "content": "148188baadc0591784a5b00763f71119e1c37c8d2a39bf0e090dd88db1005f4e2e6b12036c673dae191b55c1bbae77c73d713746c5392ab58ebbd57fa2477c01"
-                }
-              ],
-              "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
-            }
-          ],
-          "properties": [
-            {
-              "name": "cdx:npm:package:path",
-              "value": "node_modules/vue-router/node_modules/@vue/devtools-kit"
-            }
-          ]
-        },
-        {
-          "type": "library",
-          "name": "devtools-shared",
-          "group": "@vue",
-          "version": "8.2.1",
-          "bom-ref": "learniq@0.1.0|vue-router@5.5.0|@vue/devtools-shared@8.2.1",
-          "licenses": [
-            {
-              "license": {
-                "id": "MIT"
-              }
-            }
-          ],
-          "purl": "pkg:npm/%40vue/devtools-shared@8.2.1",
-          "externalReferences": [
-            {
-              "url": "https://registry.npmjs.org/@vue/devtools-shared/-/devtools-shared-8.2.1.tgz",
-              "type": "distribution",
-              "hashes": [
-                {
-                  "alg": "SHA-512",
-                  "content": "16469cee551d1917a1ea954e8b70183d119ef362d0a919807d3856ed14658a03803f4640fd9d73f572c70ccf5dbf7e295761d173bf432bcb8a3de1b67cb9c0fe"
-                }
-              ],
-              "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
-            }
-          ],
-          "properties": [
-            {
-              "name": "cdx:npm:package:path",
-              "value": "node_modules/vue-router/node_modules/@vue/devtools-shared"
-            }
-          ]
-        },
-        {
-          "type": "library",
-          "name": "perfect-debounce",
-          "version": "2.1.0",
-          "bom-ref": "learniq@0.1.0|vue-router@5.5.0|perfect-debounce@2.1.0",
-          "licenses": [
-            {
-              "license": {
-                "id": "MIT"
-              }
-            }
-          ],
-          "purl": "pkg:npm/perfect-debounce@2.1.0",
-          "externalReferences": [
-            {
-              "url": "https://registry.npmjs.org/perfect-debounce/-/perfect-debounce-2.1.0.tgz",
-              "type": "distribution",
-              "hashes": [
-                {
-                  "alg": "SHA-512",
-                  "content": "2e381d4f2b5515779482d1d9afd59856261233f83c3247133d80e53daddc0ea322ac78ca89264f61de83a0bee92bc00942bfae5a442f0a31cd76232ab2b26cfa"
-                }
-              ],
-              "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
-            }
-          ],
-          "properties": [
-            {
-              "name": "cdx:npm:package:path",
-              "value": "node_modules/vue-router/node_modules/perfect-debounce"
-            }
-          ]
         }
       ]
     },
@@ -26167,8 +23459,8 @@
     {
       "type": "library",
       "name": "vue",
-      "version": "3.5.45",
-      "bom-ref": "learniq@0.1.0|vue@3.5.45",
+      "version": "3.5.46",
+      "bom-ref": "learniq@0.1.0|vue@3.5.46",
       "licenses": [
         {
           "license": {
@@ -26176,15 +23468,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/vue@3.5.45",
+      "purl": "pkg:npm/vue@3.5.46",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/vue/-/vue-3.5.45.tgz",
+          "url": "https://registry.npmjs.org/vue/-/vue-3.5.46.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "ddcbec89bf26f5cd2f076e3e3032ac81c5b8f836b8c5a065f59ff94db9b6a66488b113f172297871d5e35e556c989da0eb85c9a3987e21177baec7464fda596b"
+              "content": "d245b90a07e330f06a987d79f34e3d49a1359aeb9fa7e2bf672af0bd2130af0624cba401ef32f6cbc9177ebba778a6fd3b5d9e874c4024be82552a736fda342a"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -26657,8 +23949,8 @@
     {
       "type": "library",
       "name": "write-file-atomic",
-      "version": "7.0.1",
-      "bom-ref": "learniq@0.1.0|write-file-atomic@7.0.1",
+      "version": "8.0.0",
+      "bom-ref": "learniq@0.1.0|write-file-atomic@8.0.0",
       "licenses": [
         {
           "license": {
@@ -26666,15 +23958,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/write-file-atomic@7.0.1",
+      "purl": "pkg:npm/write-file-atomic@8.0.0",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/write-file-atomic/-/write-file-atomic-7.0.1.tgz",
+          "url": "https://registry.npmjs.org/write-file-atomic/-/write-file-atomic-8.0.0.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "393224f2247cfda091581aafc6bcf1474860c56a676016e56354b984358141f93f545989c3398981014ddd6b2850a1c84afd9e0307be3e96d4cf22f508a4cb5e"
+              "content": "758c3266b79d97aec6c8b2c81c99d13378763dc3a63794a47200bb78ce433c310e125e9d2c5a95acc83717511adf6bac8f8552559b5dd87e0cb4a4cd39fea73e"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""

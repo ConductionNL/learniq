@@ -2,7 +2,7 @@
 // Copyright (C) 2026 Conduction B.V.
 //
 // The staff page Activiteiten (school-activities-staff-side T1, board
-// learniq/LqActiviteiten): the activities of the school with their places,
+// learniq/LqActivities): the activities of the school with their places,
 // confirmed sign-ups and waiting list. The page draws the rows of
 // GET /api/school-activities (SchoolActivityStaff::board()), so its columns
 // are the keys that method answers, its "Open for sign-up" action calls the
@@ -10,7 +10,7 @@
 // activity.manage is seeded for, and every word it shows has a Dutch entry.
 //
 // Run via `node --test tests/unit-js/` (package.json `test:js-unit`).
-// @spec openspec/changes/school-activities-staff-side/specs/school-activities/spec.md#requirement-staff-must-set-an-activitys-places-by-capacity-and-supervision
+// @spec openspec/specs/school-activities/spec.md#requirement-staff-must-set-an-activitys-places-by-capacity-and-supervision
 
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
@@ -66,6 +66,20 @@ test('a draft activity opens through the PUT route, and only a draft shows the a
 	assert.equal(action.url, '/apps/learniq/api/school-activities/@objectId/open')
 	assert.match(ROUTES, /'url' => '\/api\/school-activities\/\{id\}\/open', 'verb' => 'PUT'/)
 	assert.deepEqual(action.visibleWhen, { field: 'status', op: 'eq', value: 'draft' })
+})
+
+test('an open activity closes through the PUT route, and only an open one shows the action', () => {
+	const action = page.config.actions.find((a) => a.id === 'close-activity')
+	assert.equal(action.type, 'api-call')
+	assert.equal(action.method, 'PUT')
+	assert.equal(action.url, '/apps/learniq/api/school-activities/@objectId/close')
+	assert.match(ROUTES, /'url' => '\/api\/school-activities\/\{id\}\/close',\s+'verb' => 'PUT'/)
+	assert.deepEqual(action.visibleWhen, { field: 'status', op: 'eq', value: 'open' })
+})
+
+test('create and supervisors have their routes for the page\'s later forms', () => {
+	assert.match(ROUTES, /'name' => 'schoolActivityPlanning#create', 'url' => '\/api\/school-activities', 'verb' => 'POST'/)
+	assert.match(ROUTES, /'url' => '\/api\/school-activities\/\{id\}\/supervisors',\s+'verb' => 'PUT'/)
 })
 
 test('the page adds, imports and deletes nothing: guardians sign up on the portal', () => {

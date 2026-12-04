@@ -431,7 +431,7 @@ export default {
 		 * groups, or no filter for school-wide roles.
 		 *
 		 * @return {{cohorts: object, courses: object, sessions: object, assignments: object}}
-		 * @spec openspec/changes/teacher-dashboard-own-groups/specs/dashboard/spec.md#requirement-the-teacher-dashboard-of-a-group-teacher-lists-only-their-own-groups
+		 * @spec openspec/specs/dashboard/spec.md#requirement-the-teacher-dashboard-of-a-group-teacher-lists-only-their-own-groups
 		 */
 		teacherFilters() {
 			return teacherWidgetFilters(getCurrentUser()?.uid ?? '', this.scope)
@@ -442,7 +442,7 @@ export default {
 		 * today or earlier, newest first (attendance-roll-call).
 		 *
 		 * @return {object}
-		 * @spec openspec/changes/attendance-roll-call/specs/attendance/spec.md#requirement-the-teacher-reaches-the-register-from-the-menu-and-the-dashboard
+		 * @spec openspec/specs/attendance/spec.md#requirement-the-teacher-reaches-the-register-from-the-menu-and-the-dashboard
 		 */
 		sessionsToMark() {
 			return sessionsToMarkFilter(this.teacherFilters.sessions, new Date())
@@ -634,7 +634,7 @@ export default {
 		 * Work out the teacher scope when the teacher view opens.
 		 *
 		 * @return {void}
-		 * @spec openspec/changes/teacher-dashboard-own-groups/specs/dashboard/spec.md#requirement-the-teacher-dashboard-of-a-group-teacher-lists-only-their-own-groups
+		 * @spec openspec/specs/dashboard/spec.md#requirement-the-teacher-dashboard-of-a-group-teacher-lists-only-their-own-groups
 		 */
 		activeRole() {
 			this.loadTeacherScope()
@@ -722,7 +722,7 @@ export default {
 		 *
 		 * @param {object} session A Session row.
 		 * @return {object} A vue-router location.
-		 * @spec openspec/changes/attendance-roll-call/specs/attendance/spec.md#requirement-the-teacher-reaches-the-register-from-the-menu-and-the-dashboard
+		 * @spec openspec/specs/attendance/spec.md#requirement-the-teacher-reaches-the-register-from-the-menu-and-the-dashboard
 		 */
 		rollCallRoute(session) {
 			return rollCallRoute(session)
@@ -750,7 +750,7 @@ export default {
 		 * the teacher with empty lists, never the whole school.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/teacher-dashboard-own-groups/specs/dashboard/spec.md#requirement-the-teacher-dashboard-of-a-group-teacher-lists-only-their-own-groups
+		 * @spec openspec/specs/dashboard/spec.md#requirement-the-teacher-dashboard-of-a-group-teacher-lists-only-their-own-groups
 		 */
 		async loadTeacherScope() {
 			const userId = getCurrentUser()?.uid ?? ''
@@ -900,7 +900,7 @@ export default {
 		 * @param {string} schema The schema.
 		 * @param {object} filter The list filter.
 		 * @return {Promise<object[]>}
-		 * @spec openspec/changes/teacher-dashboard-own-groups/specs/dashboard/spec.md#requirement-the-teacher-dashboard-of-a-group-teacher-lists-only-their-own-groups
+		 * @spec openspec/specs/dashboard/spec.md#requirement-the-teacher-dashboard-of-a-group-teacher-lists-only-their-own-groups
 		 */
 		async listObjects(schema, filter) {
 			const params = appendFilter(

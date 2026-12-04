@@ -566,7 +566,8 @@ class TrainingExampleSetTest extends TestCase {
 			sources: new ExampleSetSources(
 				appManager: $appManager,
 				demoData: $demo,
-				loadedSets: $this->createMock(\OCA\Learniq\Service\LoadedExampleSets::class)
+				loadedSets: $this->createMock(originalClassName: \OCA\Learniq\Service\LoadedExampleSets::class),
+				files: $this->createMock(originalClassName: \OCA\Learniq\Service\ExampleSetFiles::class)
 			),
 			preparation: new ExampleSetPreparation(
 				sharedCodes: $this->createMock(\OCA\Learniq\Service\SharedCodeFilter::class),
@@ -952,4 +953,71 @@ class TrainingExampleSetTest extends TestCase {
 		);
 		self::assertStringNotContainsString(needle: '1988-06-12', haystack: json_encode($list), message: 'the list carries no birth date');
 	}//end testTheExamRegistrationOfTheFGassenDay()
+	/**
+	 * The company's four valid certificates carry their PDF, so Linda's
+	 * "Alle geldige certificaten downloaden" bundles four files: the load
+	 * attaches each one under the name the ZIP gives it and writes its id
+	 * onto the certificate's pdfDocumentRef. Sanne's proof of participation
+	 * is a badge and carries none.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-school-documents-on-the-portal/tasks.md#task-T6
+	 */
+	public function testTheCompanysCertificatesCarryTheirFiles(): void {
+		$set         = json_decode((string)file_get_contents(dirname(__DIR__, 3) . '/lib/Settings/profiles/training.json'), true);
+		$credentials = self::by(rows: self::of(schema: 'credential'), field: 'uuid');
+		$names       = [];
+		foreach ($set['x-example-files'] as $file) {
+			$certificate = $credentials[$file['uuid']];
+			self::assertSame(expected: 'credential', actual: $file['schema']);
+			self::assertSame(expected: 'pdfDocumentRef', actual: $file['fileIdField']);
+			self::assertSame(expected: 'certificate', actual: $certificate['kind']);
+			self::assertSame(expected: 'issued', actual: $certificate['lifecycle']);
+			self::assertSame(expected: 'rendered', actual: $certificate['pdfRenderStatus']);
+			self::assertContains(needle: 'Controleer dit certificaat op ' . $certificate['verificationUrl'], haystack: $file['lines']);
+			$names[] = $file['fileName'];
+		}
+
+		self::assertSame(
+			expected: [
+				'Tom Verbeek - F-gassen categorie 1.pdf',
+				'Youssef El Amrani - F-gassen categorie 1.pdf',
+				'Sanne Kok - F-gassen categorie 1.pdf',
+				'Sanne Kok - BRL 6000-21, bovengronds deel.pdf',
+			],
+			actual: $names
+		);
+	}//end testTheCompanysCertificatesCarryTheirFiles()
+
+	/**
+	 * The board's two invoices (warmtepompacademie/Documenten): F-gassen, 3
+	 * places at 450 excluding 21% VAT, open; Waterzijdig inregelen paid. A
+	 * confirmed booking without an invoice is on the administration's list,
+	 * the two invoiced ones are not (academy-invoices-on-the-portal T4).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-administration-sees-the-invoices-that-need-attention
+	 */
+	public function testTheTwoInvoicesOfTheBoard(): void {
+		$bookings = self::by(rows: self::of(schema: 'course-booking'), field: 'bookingNumber');
+		$courses = self::by(rows: self::of(schema: 'course'), field: 'uuid');
+
+		$fgas = $bookings['I-2026-0412'];
+		$this->assertSame(expected: 3, actual: $fgas['participantCount']);
+		$this->assertSame(expected: 'open', actual: $fgas['invoiceStatus']);
+		$this->assertSame(expected: 'a0c40000-0000-4000-8000-000000001184', actual: $fgas['invoiceRef']);
+		$this->assertEquals(expected: ['amount' => 450, 'currency' => 'EUR'], actual: $courses[$fgas['courseId']]['price']);
+		$this->assertSame(expected: 21, actual: $courses[$fgas['courseId']]['vatRate']);
+
+		$wzi = $bookings['I-2026-0377'];
+		$this->assertSame(expected: 'paid', actual: $wzi['invoiceStatus']);
+		$this->assertSame(expected: 'a0c40000-0000-4000-8000-000000001122', actual: $wzi['invoiceRef']);
+
+		$this->assertFalse(condition: $fgas['invoiceAttention']);
+		$this->assertFalse(condition: $wzi['invoiceAttention']);
+		$this->assertTrue(condition: $bookings['I-2026-0425']['invoiceAttention']);
+		$this->assertFalse(condition: $bookings['I-2026-0431']['invoiceAttention']);
+	}//end testTheTwoInvoicesOfTheBoard()
 }//end class

@@ -19,17 +19,19 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/school-documents-on-the-portal/specs/portal-contribution/spec.md#requirement-a-pupil-asks-for-a-proof-of-enrolment
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-a-pupil-asks-for-a-proof-of-enrolment
  */
 
 declare(strict_types=1);
 
 namespace OCA\Learniq\Tests\Unit\Service\Portal;
 
+use OCA\Learniq\Service\Portal\EnrolmentReads;
 use OCA\Learniq\Service\Portal\PortalLearner;
 use OCA\Learniq\Service\Portal\PortalOutcome;
 use OCA\Learniq\Service\Portal\ProofOfEnrolment;
-use OCA\Learniq\Service\Portal\ProofOfEnrolmentPdf;
+use OCA\Learniq\Service\Portal\RecordPdf;
+use OCA\Learniq\Service\Portal\ResultLines;
 use OCA\Learniq\Support\FleetAppId;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\File\FileUpload;
@@ -56,6 +58,8 @@ use RuntimeException;
  * Tests for ProofOfEnrolment.
  */
 #[CoversClass(ProofOfEnrolment::class)]
+#[UsesClass(EnrolmentReads::class)]
+#[UsesClass(ResultLines::class)]
 #[UsesClass(PortalLearner::class)]
 #[UsesClass(PortalOutcome::class)]
 #[UsesClass(FleetAppId::class)]
@@ -144,9 +148,12 @@ class ProofOfEnrolmentTest extends TestCase {
 
 		$logger = $this->createMock(originalClassName: LoggerInterface::class);
 
+		$reads = new EnrolmentReads(objectService: $store, logger: $logger);
+
 		return new ProofOfEnrolment(
-			objectService: $store,
-			pdf: new ProofOfEnrolmentPdf(
+			reads: $reads,
+			results: new ResultLines(reads: $reads),
+			pdf: new RecordPdf(
 				objectService: $store,
 				fileService: $files,
 				clientService: $clients,
@@ -156,8 +163,7 @@ class ProofOfEnrolmentTest extends TestCase {
 				logger: $logger
 			),
 			l10nFactory: $factory,
-			time: $time,
-			logger: $logger
+			time: $time
 		);
 	}//end service()
 
@@ -261,10 +267,10 @@ class ProofOfEnrolmentTest extends TestCase {
 	 * @return void
 	 */
 	public function testThePdfInARenderAnswer(): void {
-		self::assertSame(expected: '%PDF-1.4 x', actual: ProofOfEnrolmentPdf::pdfFrom('%PDF-1.4 x'));
-		self::assertSame(expected: '%PDF-1.4 y', actual: ProofOfEnrolmentPdf::pdfFrom(json_encode(['content' => base64_encode('%PDF-1.4 y')])));
-		self::assertNull(actual: ProofOfEnrolmentPdf::pdfFrom(json_encode(['content' => base64_encode('<html>')])));
-		self::assertNull(actual: ProofOfEnrolmentPdf::pdfFrom(json_encode(['content' => '***'])));
-		self::assertNull(actual: ProofOfEnrolmentPdf::pdfFrom('{"documentRef":"d"}'));
+		self::assertSame(expected: '%PDF-1.4 x', actual: RecordPdf::pdfFrom('%PDF-1.4 x'));
+		self::assertSame(expected: '%PDF-1.4 y', actual: RecordPdf::pdfFrom(json_encode(['content' => base64_encode('%PDF-1.4 y')])));
+		self::assertNull(actual: RecordPdf::pdfFrom(json_encode(['content' => base64_encode('<html>')])));
+		self::assertNull(actual: RecordPdf::pdfFrom(json_encode(['content' => '***'])));
+		self::assertNull(actual: RecordPdf::pdfFrom('{"documentRef":"d"}'));
 	}//end testThePdfInARenderAnswer()
 }//end class

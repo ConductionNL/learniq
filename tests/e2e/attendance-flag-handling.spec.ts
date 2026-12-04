@@ -13,10 +13,10 @@
  * two steps that need one skip and the take-up step checks the flag only.
  *
  * Covers:
- *   @e2e openspec/changes/attendance-flag-report-actions/specs/attendance/spec.md#scenario-a-mentor-takes-up-an-open-flag
- *   @e2e openspec/changes/attendance-flag-report-actions/specs/attendance/spec.md#scenario-the-exchange-has-succeeded
- *   @e2e openspec/changes/attendance-flag-report-actions/specs/attendance/spec.md#scenario-the-exchange-is-still-running
- *   @e2e openspec/changes/attendance-flag-report-actions/specs/attendance/spec.md#scenario-a-coordinator-records-the-mas-route
+ *   @e2e openspec/specs/attendance/spec.md#scenario-a-mentor-takes-up-an-open-flag
+ *   @e2e openspec/specs/attendance/spec.md#scenario-the-exchange-has-succeeded
+ *   @e2e openspec/specs/attendance/spec.md#scenario-the-exchange-is-still-running
+ *   @e2e openspec/specs/attendance/spec.md#scenario-a-coordinator-records-the-mas-route
  */
 import type { APIRequestContext, Page } from '@playwright/test'
 import type { TempUser } from './live-fixtures.ts'
@@ -98,6 +98,10 @@ test.describe('handle an attendance flag from its page', () => {
 		const res = await admin.post(JOBS, {
 			data: {
 				name: 'Verzuimmelding',
+				// integriq's job schema requires the class that runs it; an exchange job's
+				// is ExchangeJobAction. Disabled, so cron never runs this fixture.
+				jobClass: 'OCA\\Integriq\\Service\\Job\\ExchangeJobAction',
+				isEnabled: false,
 				ownerApp: 'learniq',
 				ownerRef: `attendance-flag/${flagId}`,
 				exchangeTarget: 'leerplicht',
@@ -146,7 +150,7 @@ test.describe('handle an attendance flag from its page', () => {
 		await fx.teardown()
 	})
 
-	// @e2e openspec/changes/attendance-flag-report-actions/specs/attendance/spec.md#scenario-a-mentor-takes-up-an-open-flag
+	// @e2e openspec/specs/attendance/spec.md#scenario-a-mentor-takes-up-an-open-flag
 	test('a mentor takes up an open flag and the exchange job is released', async ({ browser }) => {
 		test.setTimeout(180_000)
 		const flagId = await openFlag('open')
@@ -182,7 +186,7 @@ test.describe('handle an attendance flag from its page', () => {
 		await page.context().close()
 	})
 
-	// @e2e openspec/changes/attendance-flag-report-actions/specs/attendance/spec.md#scenario-the-exchange-has-succeeded
+	// @e2e openspec/specs/attendance/spec.md#scenario-the-exchange-has-succeeded
 	test('with a succeeded exchange job the mentor marks the flag reported', async ({ browser }) => {
 		test.skip(!withIntegriq, 'integriq is not enabled on this instance, so no exchange job can be read')
 		test.setTimeout(180_000)
@@ -196,7 +200,7 @@ test.describe('handle an attendance flag from its page', () => {
 		await page.context().close()
 	})
 
-	// @e2e openspec/changes/attendance-flag-report-actions/specs/attendance/spec.md#scenario-the-exchange-is-still-running
+	// @e2e openspec/specs/attendance/spec.md#scenario-the-exchange-is-still-running
 	test('with a running exchange job the page shows why the flag waits', async ({ browser }) => {
 		test.skip(!withIntegriq, 'integriq is not enabled on this instance, so no exchange job can be read')
 		test.setTimeout(180_000)
@@ -211,12 +215,8 @@ test.describe('handle an attendance flag from its page', () => {
 		await page.context().close()
 	})
 
-	// @e2e openspec/changes/attendance-flag-report-actions/specs/attendance/spec.md#scenario-a-coordinator-records-the-mas-route
+	// @e2e openspec/specs/attendance/spec.md#scenario-a-coordinator-records-the-mas-route
 	test('a compliance officer records the MAS route on a reported flag', async ({ browser }) => {
-		test.fixme(
-			true,
-			'MunicipalityFeedbackGuard::AUTHORISED_GROUPS is admin and coordinators, so a user in compliance-officers only is refused. The spec names compliance-officers; which group may record is a decision, so this stays a known failure.',
-		)
 		test.setTimeout(180_000)
 		// No job linked: the guard allows the report straight away (the manual route).
 		const flagId = await openFlag('answer')

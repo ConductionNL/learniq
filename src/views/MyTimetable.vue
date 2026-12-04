@@ -51,6 +51,13 @@
 						@click="setMode('week')">
 						{{ t('learniq', 'Week') }}
 					</NcButton>
+					<NcButton
+						:variant="mode === 'grid' ? 'primary' : 'secondary'"
+						:disabled="loading"
+						data-testid="timetable-mode-grid"
+						@click="setMode('grid')">
+						{{ t('learniq', 'Lesson hours') }}
+					</NcButton>
 				</div>
 				<NcButton
 					variant="secondary"
@@ -59,6 +66,25 @@
 					{{ t('learniq', 'Subscribe in your calendar') }}
 				</NcButton>
 			</div>
+		</div>
+
+		<!-- week-timetable-grid T3: a mentor switches to her mentor class's week. -->
+		<div
+			v-if="scopes.length > 1"
+			class="my-timetable__scopes"
+			role="group"
+			:aria-label="t('learniq', 'Whose timetable')"
+			data-testid="timetable-scopes">
+			<NcButton
+				v-for="option in scopes"
+				:key="option.id"
+				:variant="scope === option.id ? 'primary' : 'secondary'"
+				:aria-pressed="scope === option.id ? 'true' : 'false'"
+				:disabled="loading"
+				:data-testid="'timetable-scope-' + option.id"
+				@click="setScope(option.id)">
+				{{ option.label }}
+			</NcButton>
 		</div>
 
 		<NcLoadingIcon v-if="loading" :size="44" class="my-timetable__loading" />
@@ -119,6 +145,16 @@
 					<span class="icon-calendar" />
 				</template>
 			</NcEmptyContent>
+			<!-- week-timetable-grid T2: the week as day columns and lesson hours. -->
+			<CnWeekGrid
+				v-else-if="mode === 'grid'"
+				:week="weekStart"
+				:rows="gridRows"
+				:items="gridItems"
+				:caption="gridCaption"
+				:navigation="false"
+				data-testid="timetable-week-grid"
+				@itemClick="(item) => openSession(item.session)" />
 			<div
 				v-else
 				class="my-timetable__grid"
@@ -288,18 +324,21 @@
 </template>
 
 <script>
-import { CnDetailCard, CnPageHeader } from '@conduction/nextcloud-vue'
+import { CnDetailCard, CnPageHeader, CnWeekGrid } from '@conduction/nextcloud-vue'
 import { NcButton, NcEmptyContent, NcLoadingIcon, NcNoteCard } from '@nextcloud/vue'
 import NoteTextOutline from 'vue-material-design-icons/NoteTextOutline.vue'
 import LessonNoteDialog from '../dialogs/LessonNoteDialog.vue'
 import SubstitutionModal from '../dialogs/SubstitutionModal.vue'
 import TimetableCalendarFeedDialog from '../dialogs/TimetableCalendarFeedDialog.vue'
 import {
+	fetchCohortTimetable,
+	fetchMentorClasses,
 	fetchMyStandby,
 	fetchMyTimetable,
 	isLearniqSession,
 } from '../api/timetable.js'
 import { joinUrl } from '../utils/onlineLesson.js'
+import { isoWeek, lessonHourRows, timetableScopes, weekGridItems } from '../utils/weekGrid.js'
 
 /**
  * Compute the Monday (00:00, local) of the week containing `date`.
@@ -321,6 +360,7 @@ export default {
 	components: {
 		CnDetailCard,
 		CnPageHeader,
+		CnWeekGrid,
 		LessonNoteDialog,
 		NcButton,
 		NcEmptyContent,
@@ -353,10 +393,24 @@ export default {
 			source: 'learniq',
 			// The caller's standby blocks this week (timetabling-standby-slots).
 			standby: [],
+			// The groups the caller mentors (week-timetable-grid T3), and the
+			// scope in view: `mine`, or the id of one of those groups.
+			mentorClasses: [],
+			scope: 'mine',
 		}
 	},
 
 	computed: {
+		/**
+		 * The scopes the page offers: her own week, then each group she mentors.
+		 *
+		 * @return {Array<{id: string, label: string}>}
+		 * @spec openspec/specs/personal-timetable/spec.md#requirement-a-teacher-reads-her-week-as-day-columns-and-lesson-hours
+		 */
+		scopes() {
+			return timetableScopes(this.mentorClasses, (text, vars) => t('learniq', text, vars))
+		},
+
 		/**
 		 * Title of the card that lists today's changed sessions.
 		 *
@@ -428,6 +482,41 @@ export default {
 		 * @return {Array<object>} The visible day descriptors.
 		 * @spec openspec/specs/personal-timetable/spec.md#requirement-a-signed-in-user-can-see-their-own-upcoming-sessions
 		 */
+		/**
+		 * The lesson hours of the viewed week, for the grid mode (week-timetable-grid T2).
+		 *
+		 * @spec openspec/specs/personal-timetable/spec.md#requirement-a-teacher-reads-her-week-as-day-columns-and-lesson-hours
+		 * @return {Array<object>} The CnWeekGrid rows.
+		 */
+		gridRows() {
+			return lessonHourRows(this.sessions, (text, vars) => t('learniq', text, vars))
+		},
+
+		/**
+		 * The viewed week's sessions as grid entries, each with its change pill.
+		 *
+		 * @spec openspec/specs/personal-timetable/spec.md#requirement-a-teacher-reads-her-week-as-day-columns-and-lesson-hours
+		 * @return {Array<object>} The CnWeekGrid items.
+		 */
+		gridItems() {
+			return weekGridItems(this.sessions, (text, vars) => t('learniq', text, vars))
+		},
+
+		/**
+		 * The grid's caption: the week number, its days and how many lessons it has.
+		 *
+		 * @spec openspec/specs/personal-timetable/spec.md#requirement-a-teacher-reads-her-week-as-day-columns-and-lesson-hours
+		 * @return {string} The caption.
+		 */
+		gridCaption() {
+			const lessons = this.sessions.filter((session) => session.lifecycle !== 'cancelled').length
+			return t('learniq', 'Week {week} · {range} · {count} lessons', {
+				week: isoWeek(this.weekStart),
+				range: this.rangeLabel,
+				count: lessons,
+			})
+		},
+
 		visibleDays() {
 			if (this.mode === 'today') {
 				const todayCol = this.days.find((d) => d.isToday)
@@ -460,6 +549,11 @@ export default {
 		 * @spec openspec/specs/personal-timetable/spec.md#requirement-a-signed-in-user-can-see-their-own-upcoming-sessions
 		 */
 		emptyDescription() {
+			if (this.scope !== 'mine') {
+				return this.mode === 'today'
+					? t('learniq', 'This group has no lessons today.')
+					: t('learniq', 'This group has no lessons this week.')
+			}
 			return this.mode === 'today'
 				? t('learniq', 'You have no sessions scheduled for today.')
 				: t(
@@ -482,8 +576,15 @@ export default {
 		},
 	},
 
+	/**
+	 * Load the week, and the groups the caller mentors for the scope switch.
+	 *
+	 * @return {void}
+	 * @spec openspec/specs/personal-timetable/spec.md#requirement-a-teacher-reads-her-week-as-day-columns-and-lesson-hours
+	 */
 	mounted() {
 		this.load()
+		this.loadMentorClasses()
 	},
 
 	methods: {
@@ -512,6 +613,20 @@ export default {
 			this.loading = true
 			this.error = ''
 			try {
+				if (this.scope !== 'mine') {
+					// A mentor class's week: its lessons only. Today's changes and
+					// standby blocks are the caller's own, so they stay out.
+					const result = await fetchCohortTimetable(
+						this.scope,
+						this.weekStart.toISOString(),
+						this.weekEnd.toISOString(),
+					)
+					this.sessions = result.sessions
+					this.changes = []
+					this.source = result.source
+					this.standby = []
+					return
+				}
 				const result = await fetchMyTimetable(
 					this.weekStart.toISOString(),
 					this.weekEnd.toISOString(),
@@ -533,6 +648,31 @@ export default {
 			} finally {
 				this.loading = false
 			}
+		},
+
+		/**
+		 * Read the groups the caller mentors; she mentors none when the read fails.
+		 *
+		 * @return {Promise<void>}
+		 * @spec openspec/specs/personal-timetable/spec.md#requirement-a-teacher-reads-her-week-as-day-columns-and-lesson-hours
+		 */
+		async loadMentorClasses() {
+			this.mentorClasses = await fetchMentorClasses()
+		},
+
+		/**
+		 * Switch between her own week and a mentor class's week.
+		 *
+		 * @param {string} scope `mine`, or a mentor class id.
+		 * @return {void}
+		 * @spec openspec/specs/personal-timetable/spec.md#requirement-a-teacher-reads-her-week-as-day-columns-and-lesson-hours
+		 */
+		setScope(scope) {
+			if (scope === this.scope) {
+				return
+			}
+			this.scope = scope
+			this.load()
 		},
 
 		/**
@@ -749,6 +889,13 @@ export default {
 		margin-inline-start: 12px;
 	}
 
+	&__scopes {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 4px;
+		margin-block-end: 12px;
+	}
+
 	&__loading {
 		margin: 48px auto;
 	}
@@ -907,7 +1054,7 @@ export default {
 
 		&--cancelled {
 			background: var(--color-error);
-			color: white;
+			color: var(--color-error-text);
 		}
 
 		&--cover {
@@ -943,7 +1090,7 @@ export default {
 		padding: 1px 6px;
 		border-radius: var(--border-radius-pill, 12px);
 		background: var(--color-error);
-		color: white;
+		color: var(--color-error-text);
 	}
 
 	&__change-reason {

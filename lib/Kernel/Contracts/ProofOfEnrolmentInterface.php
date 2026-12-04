@@ -20,7 +20,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/school-documents-on-the-portal/specs/portal-contribution/spec.md#requirement-a-pupil-asks-for-a-proof-of-enrolment
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-a-pupil-asks-for-a-proof-of-enrolment
  */
 
 declare(strict_types=1);
@@ -34,7 +34,7 @@ use OCP\IUser;
 /**
  * Renders and keeps a learner's proof of enrolment.
  *
- * @spec openspec/changes/school-documents-on-the-portal/specs/portal-contribution/spec.md#requirement-a-pupil-asks-for-a-proof-of-enrolment
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-a-pupil-asks-for-a-proof-of-enrolment
  */
 interface ProofOfEnrolmentInterface {
 
@@ -46,9 +46,22 @@ interface ProofOfEnrolmentInterface {
 	 *
 	 * @return PortalOutcome 201 with the document's title, or a refusal with its reason.
 	 *
-	 * @spec openspec/changes/school-documents-on-the-portal/specs/portal-contribution/spec.md#requirement-a-pupil-asks-for-a-proof-of-enrolment
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-pupil-asks-for-a-proof-of-enrolment
 	 */
 	public function request(PortalLearner $learner): PortalOutcome;
+
+	/**
+	 * Render the final grades of the learner's active enrolment that carry a
+	 * value as one overview for the current school year and keep it with that
+	 * enrolment's documents.
+	 *
+	 * @param PortalLearner $learner The learner, as the portal proved her.
+	 *
+	 * @return PortalOutcome 201 with the document's title, or a refusal with its reason.
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-learner-asks-for-an-overview-of-her-results
+	 */
+	public function requestResults(PortalLearner $learner): PortalOutcome;
 
 	/**
 	 * A refusal reason in the learner's words.
@@ -58,7 +71,7 @@ interface ProofOfEnrolmentInterface {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/school-documents-on-the-portal/specs/portal-contribution/spec.md#requirement-a-pupil-asks-for-a-proof-of-enrolment
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-pupil-asks-for-a-proof-of-enrolment
 	 */
 	public function message(string $reason, ?IUser $user): string;
 }//end interface

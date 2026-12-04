@@ -30,7 +30,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bpv-hours-per-day/specs/portal-contribution/spec.md#requirement-a-student-writes-hours-per-day-and-keeps-a-draft
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-a-student-writes-hours-per-day-and-keeps-a-draft
  */
 
 declare(strict_types=1);
@@ -60,7 +60,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Receives portaliq's day-of-hours forward for one student.
  *
- * @spec openspec/changes/bpv-hours-per-day/specs/portal-contribution/spec.md#requirement-a-student-writes-hours-per-day-and-keeps-a-draft
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-a-student-writes-hours-per-day-and-keeps-a-draft
  */
 class PortalHourDayController extends Controller {
 
@@ -68,6 +68,11 @@ class PortalHourDayController extends Controller {
 	 * The brute-force bucket for rejected assertions, shared with the other portal receivers.
 	 */
 	private const THROTTLE_ACTION = 'learniq_portal_assertion';
+
+	/**
+	 * The file field the day's photo arrives under (portaliq `files.field`).
+	 */
+	public const PHOTO_FIELD = 'photo';
 
 	/**
 	 * The fields the form may send, as the action whitelists them.
@@ -113,7 +118,7 @@ class PortalHourDayController extends Controller {
 	 *
 	 * @return JSONResponse 200 `{hourWeekId, isoWeek, lifecycle, hoursSubmitted}`, or 401 / 403 / 409 / 422 / 502.
 	 *
-	 * @spec openspec/changes/bpv-hours-per-day/specs/portal-contribution/spec.md#requirement-a-student-writes-hours-per-day-and-keeps-a-draft
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-student-writes-hours-per-day-and-keeps-a-draft
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]
@@ -122,15 +127,32 @@ class PortalHourDayController extends Controller {
 	public function write(): JSONResponse {
 		$failure = new PortalForwardFailure(logger: $this->logger, message: '[PortalHourDayController] A day of hours could not be written: {msg}');
 		$forward = new PortalLearnerForward(gate: new PortalForwardGate(verifier: $this->verifier, request: $this->request), learners: $this->learners);
-		$step = fn (PortalLearner $learner): PortalOutcome => $this->days->write(learnerRef: $learner->profileRef, body: $this->body());
+		$step = fn (PortalLearner $learner): PortalOutcome => $this->writeDay(learnerRef: $learner->profileRef);
 
 		return $forward->respond(step: new PortalLearnerStep(run: $step, messages: $this->messages->message(...)), failure: $failure);
 	}//end write()
 
 	/**
-	 * The whitelisted fields the form sent.
+	 * Write the day, with the photo the form carries (bpv-hours-per-day T4).
+	 *
+	 * @param string $learnerRef The student's learner profile.
+	 *
+	 * @return PortalOutcome
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-student-adds-a-photo-to-a-day
+	 */
+	private function writeDay(string $learnerRef): PortalOutcome {
+		return $this->days->write(learnerRef: $learnerRef, body: $this->body(), upload: $this->request->getUploadedFile(self::PHOTO_FIELD));
+	}//end writeDay()
+
+	/**
+	 * The whitelisted fields the form sent. A form that carries a photo
+	 * arrives multipart, where portaliq sends a list as its JSON; the work
+	 * process codes are read back as the list they were.
 	 *
 	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-student-adds-a-photo-to-a-day
 	 */
 	private function body(): array {
 		$body = [];
@@ -138,6 +160,14 @@ class PortalHourDayController extends Controller {
 			$value = $this->request->getParam($field);
 			if ($value !== null) {
 				$body[$field] = $value;
+			}
+		}
+
+		$codes = ($body['werkprocesCodes'] ?? null);
+		if (is_string($codes) === true && str_starts_with(trim($codes), '[') === true) {
+			$decoded = json_decode($codes, true);
+			if (is_array($decoded) === true) {
+				$body['werkprocesCodes'] = $decoded;
 			}
 		}
 

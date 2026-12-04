@@ -6,6 +6,7 @@
  * Receives portaliq's forward of `requestProofOfEnrolment` for one learner:
  * the assertion is verified, the learner resolved from it, and her proof of
  * enrolment for the current school year rendered and kept with her documents.
+ * `requestResultsOverview` takes the same path for her overview of results.
  *
  * @category Controller
  * @package  OCA\Learniq\Controller
@@ -21,7 +22,8 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/school-documents-on-the-portal/specs/portal-contribution/spec.md#requirement-a-pupil-asks-for-a-proof-of-enrolment
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-a-pupil-asks-for-a-proof-of-enrolment
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-a-learner-asks-for-an-overview-of-her-results
  */
 
 declare(strict_types=1);
@@ -49,7 +51,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Receives portaliq's proof-of-enrolment forward for one learner.
  *
- * @spec openspec/changes/school-documents-on-the-portal/specs/portal-contribution/spec.md#requirement-a-pupil-asks-for-a-proof-of-enrolment
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-a-pupil-asks-for-a-proof-of-enrolment
  */
 class PortalProofOfEnrolmentController extends Controller {
 
@@ -86,25 +88,55 @@ class PortalProofOfEnrolmentController extends Controller {
 	 *
 	 * @return JSONResponse 201 `{status, title}`, or 401 / 403 / 409 / 502.
 	 *
-	 * @spec openspec/changes/school-documents-on-the-portal/specs/portal-contribution/spec.md#requirement-a-pupil-asks-for-a-proof-of-enrolment
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-pupil-asks-for-a-proof-of-enrolment
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]
 	#[AnonRateLimit(limit: 120, period: 60)]
 	#[BruteForceProtection(action: self::THROTTLE_ACTION)]
 	public function request(): JSONResponse {
-		$failure = new PortalForwardFailure(logger: $this->logger, message: '[PortalProofOfEnrolmentController] A proof of enrolment failed: {msg}');
+		return $this->forward(document: 'proof');
+	}//end request()
+
+	/**
+	 * Render the learner's overview of results for the current school year.
+	 *
+	 * Rate limit: an overview is asked for now and then, never in bulk.
+	 *
+	 * @return JSONResponse 201 `{status, title, count}`, or 401 / 403 / 409 / 502.
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-learner-asks-for-an-overview-of-her-results
+	 */
+	#[PublicPage]
+	#[NoCSRFRequired]
+	#[AnonRateLimit(limit: 120, period: 60)]
+	#[BruteForceProtection(action: self::THROTTLE_ACTION)]
+	public function results(): JSONResponse {
+		return $this->forward(document: 'results');
+	}//end results()
+
+	/**
+	 * Verify the assertion, resolve the learner and run one document request for her.
+	 *
+	 * @param string $document `proof` for the proof of enrolment, `results` for the overview of results.
+	 *
+	 * @return JSONResponse
+	 */
+	private function forward(string $document): JSONResponse {
+		$run = fn (PortalLearner $learner) => $this->proofs->request(learner: $learner);
+		if ($document === 'results') {
+			$run = fn (PortalLearner $learner) => $this->proofs->requestResults(learner: $learner);
+		}
+
+		$failure = new PortalForwardFailure(logger: $this->logger, message: '[PortalProofOfEnrolmentController] An enrolment document failed: {msg}');
 		$forward = new PortalLearnerForward(
 			gate: new PortalForwardGate(verifier: $this->verifier, request: $this->request),
 			learners: $this->learners
 		);
 
 		return $forward->respond(
-			step: new PortalLearnerStep(
-				run: fn (PortalLearner $learner) => $this->proofs->request(learner: $learner),
-				messages: $this->proofs->message(...)
-			),
+			step: new PortalLearnerStep(run: $run, messages: $this->proofs->message(...)),
 			failure: $failure
 		);
-	}//end request()
+	}//end forward()
 }//end class

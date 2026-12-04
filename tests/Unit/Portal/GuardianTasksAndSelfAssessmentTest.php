@@ -53,7 +53,7 @@ class GuardianTasksAndSelfAssessmentTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/guardian-tasks-per-child-and-self-assessment/specs/portal-contribution/spec.md#requirement-the-guardian-reads-one-task-per-child-with-the-childs-name
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-guardian-reads-one-task-per-child-with-the-childs-name
 	 */
 	public function testTheGuardianTaskIsOnePerChildAndNamesTheChild(): void {
 		$manifest = self::manifest(audience: 'parent');
@@ -85,7 +85,7 @@ class GuardianTasksAndSelfAssessmentTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/guardian-tasks-per-child-and-self-assessment/specs/portal-contribution/spec.md#requirement-the-guardian-reads-one-task-per-child-with-the-childs-name
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-guardian-reads-one-task-per-child-with-the-childs-name
 	 */
 	public function testTheTaskOpensThePageWithTheBookingForms(): void {
 		$manifest = self::manifest(audience: 'parent');
@@ -114,7 +114,7 @@ class GuardianTasksAndSelfAssessmentTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/guardian-tasks-per-child-and-self-assessment/specs/portal-contribution/spec.md#requirement-the-student-fills-in-her-own-estimate-per-work-process
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-student-fills-in-her-own-estimate-per-work-process
 	 */
 	public function testSheFillsInOnlyHerOwnEstimate(): void {
 		$manifest = self::manifest(audience: 'student');
@@ -153,7 +153,7 @@ class GuardianTasksAndSelfAssessmentTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/guardian-tasks-per-child-and-self-assessment/specs/portal-contribution/spec.md#requirement-the-next-step-card-opens-her-self-assessment
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-next-step-card-opens-her-self-assessment
 	 */
 	public function testTheNextStepOpensHerSelfAssessment(): void {
 		$pages = array_column(self::manifest(audience: 'student')['pages'], null, 'id');

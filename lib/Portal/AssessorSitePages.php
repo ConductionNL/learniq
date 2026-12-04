@@ -14,10 +14,10 @@
  * no heading, so the overview lists the shares with the longest access first
  * and each row names the date his access runs to.
  *
- * The exam day, the assessment form, offline tolerance, joint sign-off and the
- * exam documents are not here: no schema links an assessor to an exam. They
- * stay in the change's tasks, with `mbo-practical-exam-assessment` as the
- * proposed follow-up.
+ * His exam day (practical-exam-assessment) opens the overview: a day
+ * calendar over his own live assignments, so only today's exams show, each
+ * with its time span, candidate, exam and room. The list of all his exams
+ * follows it.
  *
  * @category Portal
  * @package  OCA\Learniq\Portal
@@ -32,7 +32,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/site-external-assessor-portal-design/specs/portal-contribution/spec.md#requirement-an-external-assessor-lands-on-what-is-shared-with-him-and-until-when
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-an-external-assessor-lands-on-what-is-shared-with-him-and-until-when
  */
 
 declare(strict_types=1);
@@ -42,7 +42,7 @@ namespace OCA\Learniq\Portal;
 /**
  * Builds the assessor's overview and his menu.
  *
- * @spec openspec/changes/site-external-assessor-portal-design/specs/portal-contribution/spec.md#requirement-an-external-assessor-lands-on-what-is-shared-with-him-and-until-when
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-an-external-assessor-lands-on-what-is-shared-with-him-and-until-when
  */
 class AssessorSitePages {
 
@@ -54,9 +54,20 @@ class AssessorSitePages {
 	private const REGISTER = 'learniq';
 
 	private const EA_OVERVIEW_BLOCKS = [
-		// His exams first, earliest first: the mockup's day opens with the
-		// exams he assesses (practical-exam-assessment). Each row names the
-		// time, the candidate and the exam.
+		// His day first: today's exams he assesses, as a day calendar over his
+		// own assignments (practical-exam-assessment T5). The calendar's day
+		// range is what keeps it to today; each entry reads the time span, the
+		// candidate, and the exam with its room.
+		[
+			'type' => 'calendar',
+			'label' => 'Your exams today',
+			'display' => 'timetable',
+			'range' => 'day',
+			'firstLabel' => 'Your first exam',
+			'sources' => self::EXAMS_TODAY_SOURCES,
+		],
+		// Then all his exams, earliest first. Each row names the time, the
+		// candidate, the exam and the room.
 		[
 			'type' => 'collection',
 			'label' => 'Your exams',
@@ -75,6 +86,22 @@ class AssessorSitePages {
 			'sort' => ['field' => 'expiresAt', 'direction' => 'desc'],
 		],
 		['type' => 'inbox', 'label' => 'Messages', 'limit' => 2],
+	];
+
+	/**
+	 * The day calendar's source: his live assignments (`eaExams`), placed at
+	 * the sitting's start and end, titled by the candidate, with the exam as
+	 * the meta line and the room as the note.
+	 */
+	public const EXAMS_TODAY_SOURCES = [
+		[
+			'collection' => 'eaExams',
+			'startField' => 'sittingStartsAt',
+			'endField' => 'sittingEndsAt',
+			'titleField' => 'learnerName',
+			'metaField' => 'examTitle',
+			'noteField' => 'sittingRoom',
+		],
 	];
 
 	/**
@@ -151,11 +178,50 @@ class AssessorSitePages {
 	];
 
 	/**
+	 * The schema portaliq keeps an assessor's unfinished assessment on.
+	 *
+	 * @var string
+	 */
+	public const ASSESSMENT_DRAFT_SCHEMA = 'practical-exam-assessment-draft';
+
+	/**
+	 * The steps of the assessment form: who and what, the scores, a review.
+	 *
+	 * @spec openspec/changes/archive/2026-11-28-practical-exam-assessment/tasks.md#T6
+	 */
+	private const ASSESS_STEPS = [
+		[
+			'id' => 'candidate',
+			'title' => 'Which candidate',
+			'description' => 'Choose the exam and the candidate you assess.',
+			'fields' => ['examSittingId', 'learnerRef', 'assessmentModelId'],
+		],
+		[
+			'id' => 'criteria',
+			'title' => 'The criteria',
+			'description' => 'Score each criterion of the assessment model. What you fill in is kept as you go.',
+			'fields' => ['criteria'],
+		],
+		[
+			'id' => 'judgement',
+			'title' => 'Your judgement',
+			'description' => 'Say whether the candidate passed the practical exam.',
+			'fields' => ['outcome'],
+		],
+		['id' => 'check', 'title' => 'Check and send', 'review' => true],
+	];
+
+	/**
 	 * The assessment form (practical-exam-assessment): through learniq's own
 	 * endpoint, because only a forwarded request carries the assertion, and
 	 * the assertion is where his sign-in level is. The server only accepts it
 	 * for a candidate at a sitting he holds a live assignment for, writes who
-	 * assessed and at which assurance level, and keeps every step as a draft.
+	 * assessed and at which assurance level. The form runs in steps, and
+	 * portaliq keeps every step as an OpenRegister draft on
+	 * `practical-exam-assessment-draft`, so a dropped connection loses nothing
+	 * and the endpoint receives only the finished assessment.
+	 *
+	 * @spec openspec/changes/archive/2026-11-28-practical-exam-assessment/tasks.md#T6
 	 */
 	public const ASSESS_ACTION = [
 		'id' => 'assessPracticalExam',
@@ -168,6 +234,14 @@ class AssessorSitePages {
 		'scopeClaim' => 'externalAssessorId',
 		'fields' => ['examSittingId', 'learnerRef', 'assessmentModelId', 'criteria', 'outcome'],
 		'requiredFields' => ['examSittingId', 'learnerRef', 'outcome'],
+		// In steps with a review (portaliq site-multi-step-forms); every step
+		// is saved as a draft he resumes after a dropped connection, kept 30
+		// days. An endpoint action has no schema of its own, so the draft is
+		// kept on its own draft schema (portaliq endpoint-forward-draft-schema;
+		// an older portaliq drops the key and offers no draft).
+		'steps' => self::ASSESS_STEPS,
+		'draft' => ['retentionDays' => 30],
+		'draftSchema' => ['register' => self::REGISTER, 'schema' => self::ASSESSMENT_DRAFT_SCHEMA],
 		// He picks the exam and the candidate from his own assignments: the
 		// collection provider reads the subject-scoped `eaExams`.
 		'optionsProviders' => [
@@ -196,6 +270,37 @@ class AssessorSitePages {
 		'confirmation' => [
 			'title' => 'Your assessment has been sent',
 			'body' => 'It reaches the exam board once the second assessor has signed it too.',
+		],
+	];
+
+	/**
+	 * His signature on a submitted assessment (practical-exam-assessment T9):
+	 * the result reaches the exam board only once both assessors signed. The
+	 * assessment was written by the other assessor and is not in his
+	 * listings, so he names the exam and the candidate from his own
+	 * assignments and the server signs the one submitted assessment there,
+	 * at the assurance level of his session.
+	 */
+	public const SIGN_ACTION = [
+		'id' => 'signPracticalExam',
+		'type' => 'endpoint-forward',
+		'label' => 'Sign a practical exam assessment',
+		'endpoint' => '/apps/learniq/api/portal/practical-exam-signatures',
+		'method' => 'POST',
+		'minTrust' => 'low',
+		'subjectField' => 'externalAssessorId',
+		'scopeClaim' => 'externalAssessorId',
+		'fields' => ['examSittingId', 'learnerRef'],
+		'requiredFields' => ['examSittingId', 'learnerRef'],
+		'optionsProviders' => self::ASSESS_ACTION['optionsProviders'],
+		'fieldConfigs' => [
+			'examSittingId' => ['label' => 'The exam', 'required' => true],
+			'learnerRef' => ['label' => 'The candidate', 'required' => true],
+		],
+		'submitLabel' => 'Sign the assessment',
+		'confirmation' => [
+			'title' => 'Your signature has been stored',
+			'body' => 'The result reaches the exam board once both assessors have signed.',
 		],
 	];
 
@@ -252,11 +357,12 @@ class AssessorSitePages {
 			'minTrust' => 'low',
 			// A withdrawn assignment grants nothing.
 			'filter' => ['lifecycle' => 'assigned'],
-			'fields' => ['examSittingId', 'learnerRef', 'role', 'lifecycle', 'learnerName', 'sittingStartsAt', 'examTitle'],
+			'fields' => ['examSittingId', 'learnerRef', 'role', 'lifecycle', 'learnerName', 'sittingStartsAt', 'sittingEndsAt', 'examTitle', 'sittingRoom'],
 			'columns' => [
 				['field' => 'sittingStartsAt', 'label' => 'Time', 'render' => 'datetime'],
 				['field' => 'learnerName', 'label' => 'Candidate'],
 				['field' => 'examTitle', 'label' => 'Exam'],
+				['field' => 'sittingRoom', 'label' => 'Room'],
 				['field' => 'role', 'label' => 'As assessor'],
 			],
 		],
@@ -273,7 +379,7 @@ class AssessorSitePages {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/site-external-assessor-portal-design/specs/portal-contribution/spec.md#requirement-new-a-share-names-its-candidate-and-portfolio
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-new-a-share-names-its-candidate-and-portfolio
 	 */
 	public function withReadableNames(array $collection): array {
 		$collection['fields'] = array_values(
@@ -296,7 +402,7 @@ class AssessorSitePages {
 	 *
 	 * @return array<int, array<string, mixed>>
 	 *
-	 * @spec openspec/changes/site-external-assessor-portal-design/specs/portal-contribution/spec.md#requirement-an-external-assessor-lands-on-what-is-shared-with-him-and-until-when
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-an-external-assessor-lands-on-what-is-shared-with-him-and-until-when
 	 */
 	public function pages(array $collections): array {
 		$pages = [$this->overviewPage()];
@@ -331,7 +437,7 @@ class AssessorSitePages {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/site-external-assessor-portal-design/specs/portal-contribution/spec.md#requirement-new-an-external-assessor-opens-the-shared-entries-and-only-those
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-new-an-external-assessor-opens-the-shared-entries-and-only-those
 	 */
 	public function sharePage(): array {
 		return [
@@ -358,12 +464,13 @@ class AssessorSitePages {
 	}//end sharePage()
 
 	/**
-	 * The overview: how long his access runs, then every candidate shared with
-	 * him, then his messages.
+	 * The overview: his exams today, all his exams, then every candidate
+	 * shared with him and until when, then his messages.
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/site-external-assessor-portal-design/specs/portal-contribution/spec.md#requirement-an-external-assessor-lands-on-what-is-shared-with-him-and-until-when
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-an-external-assessor-lands-on-what-is-shared-with-him-and-until-when
+	 * @spec openspec/specs/exam-board/spec.md#requirement-an-assessor-is-linked-to-an-exam-sitting-by-a-record
 	 */
 	private function overviewPage(): array {
 		return [
@@ -397,8 +504,9 @@ class AssessorSitePages {
 		$contribution = [
 			'label' => 'Learniq',
 			'collections' => self::ASSESSOR_COLLECTIONS,
-			// Read-only apart from the assessment he is assigned to (practical-exam-assessment).
-			'actions' => [self::ASSESS_ACTION],
+			// Read-only apart from the assessment he is assigned to and his
+			// signature on it (practical-exam-assessment).
+			'actions' => [self::ASSESS_ACTION, self::SIGN_ACTION],
 			'notifications' => [],
 		];
 		// The share names its candidate and portfolio, and the assessor gets an

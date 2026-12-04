@@ -28,7 +28,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/pupil-books-support-lessons-and-mentor-talks/specs/portal-contribution/spec.md#requirement-a-pupil-reads-her-schools-open-support-lessons-and-signs-herself-up
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-a-pupil-reads-her-schools-open-support-lessons-and-signs-herself-up
  */
 
 declare(strict_types=1);
@@ -40,6 +40,7 @@ use OCA\Learniq\Kernel\AppIdentity;
 use OCA\Learniq\Kernel\Contracts\ElectiveServiceInterface;
 use OCA\Learniq\Kernel\Contracts\PortalElectiveSignUpInterface;
 use OCA\Learniq\Listener\ElectiveSignUpRules;
+use OCA\Learniq\Service\ElectiveLessonRows;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Service\ObjectService;
@@ -51,7 +52,7 @@ use Throwable;
 /**
  * Signs a portal pupil up for an offer's next lesson.
  *
- * @spec openspec/changes/pupil-books-support-lessons-and-mentor-talks/specs/portal-contribution/spec.md#requirement-a-pupil-reads-her-schools-open-support-lessons-and-signs-herself-up
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-a-pupil-reads-her-schools-open-support-lessons-and-signs-herself-up
  *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects) At the threshold: the sign-up reads the
  * offer, checks the rules, saves as the learner and answers in her language.
@@ -88,6 +89,7 @@ class PortalElectiveSignUp implements PortalElectiveSignUpInterface {
 	 * @param ElectiveServiceInterface $electives   Offers, lessons and windows.
 	 * @param ObjectService            $objects     Saves the sign-up as the pupil.
 	 * @param IFactory                 $l10nFactory Translations.
+	 * @param ElectiveLessonRows       $lessonRows  The lesson row she chose.
 	 *
 	 * @return void
 	 */
@@ -95,6 +97,7 @@ class PortalElectiveSignUp implements PortalElectiveSignUpInterface {
 		private readonly ElectiveServiceInterface $electives,
 		private readonly ObjectService $objects,
 		private readonly IFactory $l10nFactory,
+		private readonly ElectiveLessonRows $lessonRows,
 	) {
 	}//end __construct()
 
@@ -107,7 +110,7 @@ class PortalElectiveSignUp implements PortalElectiveSignUpInterface {
 	 *
 	 * @return PortalOutcome 200 `{signUpId, offerId, startsAt}`, or 404 / 422 with a reason.
 	 *
-	 * @spec openspec/changes/pupil-books-support-lessons-and-mentor-talks/specs/portal-contribution/spec.md#requirement-a-pupil-reads-her-schools-open-support-lessons-and-signs-herself-up
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-pupil-reads-her-schools-open-support-lessons-and-signs-herself-up
 	 */
 	public function signUp(PortalLearner $learner, string $offerId, ?DateTimeImmutable $now=null): PortalOutcome {
 		$now = ($now ?? new DateTimeImmutable());
@@ -121,6 +124,60 @@ class PortalElectiveSignUp implements PortalElectiveSignUpInterface {
 			return $this->refusal(status: Http::STATUS_UNPROCESSABLE_ENTITY, reason: 'closed');
 		}
 
+		return $this->write(learner: $learner, offer: $offer, lesson: $lesson);
+	}//end signUp()
+
+	/**
+	 * Sign the pupil up for one lesson of an offer, the row she chose
+	 * (board vaartveld/Detail: "Inschrijven voor dinsdag 6 oktober"). The
+	 * row names the offer and the lesson; the offer must be one she may see
+	 * and the lesson must not have started and must take sign-ups now. The
+	 * sign-up rules still refuse a full lesson and a second sign-up.
+	 *
+	 * @param PortalLearner          $learner  The pupil.
+	 * @param string                 $lessonId The lesson row (ElectiveLessonRows).
+	 * @param DateTimeImmutable|null $now      Now.
+	 *
+	 * @return PortalOutcome
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-pupil-signs-up-for-one-lesson-of-a-support-lesson
+	 */
+	public function signUpForLesson(PortalLearner $learner, string $lessonId, ?DateTimeImmutable $now=null): PortalOutcome {
+		$now = ($now ?? new DateTimeImmutable());
+		$row = $this->lessonRows->find(lessonId: $lessonId);
+		if ($row === null) {
+			return $this->refusal(status: Http::STATUS_NOT_FOUND, reason: 'not-found');
+		}
+
+		$offerId = (string)($row['offerId'] ?? '');
+		$offer = $this->visibleOffer(learner: $learner, offerId: $offerId);
+		$lesson = null;
+		if ($offer !== null) {
+			$lesson = ($this->electives->lessons(offer: $offer)[(string)($row['lessonKey'] ?? '')] ?? null);
+		}
+
+		if ($offer === null || $lesson === null) {
+			return $this->refusal(status: Http::STATUS_NOT_FOUND, reason: 'not-found');
+		}
+
+		if ($this->takesSignUps(offer: $offer, lesson: $lesson, now: $now) === false) {
+			return $this->refusal(status: Http::STATUS_UNPROCESSABLE_ENTITY, reason: 'closed');
+		}
+
+		return $this->write(learner: $learner, offer: $offer, lesson: $lesson);
+	}//end signUpForLesson()
+
+	/**
+	 * Write her sign-up for one lesson, as her.
+	 *
+	 * @param PortalLearner        $learner The pupil.
+	 * @param array<string, mixed> $offer   The offer, with its `id`.
+	 * @param array<string, mixed> $lesson  The lesson.
+	 *
+	 * @return PortalOutcome
+	 */
+	private function write(PortalLearner $learner, array $offer, array $lesson): PortalOutcome {
+		$offerId = (string)$offer['id'];
 		$signUp = [
 			'offerId' => $offerId,
 			'learnerId' => $learner->ncUserId,
@@ -160,7 +217,7 @@ class PortalElectiveSignUp implements PortalElectiveSignUpInterface {
 			status: Http::STATUS_OK,
 			body: ['signUpId' => $this->uuid(saved: $saved), 'offerId' => $offerId, 'startsAt' => $lesson['startsAt']]
 		);
-	}//end signUp()
+	}//end write()
 
 	/**
 	 * The pupil-facing message for a reason, in her language.
@@ -170,7 +227,7 @@ class PortalElectiveSignUp implements PortalElectiveSignUpInterface {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/pupil-books-support-lessons-and-mentor-talks/specs/portal-contribution/spec.md#requirement-a-pupil-reads-her-schools-open-support-lessons-and-signs-herself-up
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-pupil-reads-her-schools-open-support-lessons-and-signs-herself-up
 	 */
 	public function message(string $reason, ?IUser $user): string {
 		$l10n = $this->l10nFactory->get(AppIdentity::APP_ID, $this->l10nFactory->getUserLanguage($user));
@@ -224,14 +281,38 @@ class PortalElectiveSignUp implements PortalElectiveSignUpInterface {
 				continue;
 			}
 
-			$window = $this->electives->window(offer: $offer, startsAt: (string)$lesson['startsAt']);
-			if ($this->electives->isOpen(window: $window, now: $now) === true) {
+			if ($this->takesSignUps(offer: $offer, lesson: $lesson, now: $now) === true) {
 				return $lesson;
 			}
 		}
 
 		return null;
 	}//end nextOpenLesson()
+
+	/**
+	 * Whether a lesson has not started and its sign-up window is open now.
+	 *
+	 * @param array<string, mixed> $offer  The offer.
+	 * @param array<string, mixed> $lesson The lesson.
+	 * @param DateTimeImmutable    $now    Now.
+	 *
+	 * @return bool
+	 */
+	private function takesSignUps(array $offer, array $lesson, DateTimeImmutable $now): bool {
+		try {
+			$start = new DateTimeImmutable((string)$lesson['startsAt']);
+		} catch (Throwable $exception) {
+			return false;
+		}
+
+		if ($start <= $now) {
+			return false;
+		}
+
+		$window = $this->electives->window(offer: $offer, startsAt: (string)$lesson['startsAt']);
+
+		return $this->electives->isOpen(window: $window, now: $now);
+	}//end takesSignUps()
 
 	/**
 	 * The reason a rules veto stands for, or null when the exception is no veto.

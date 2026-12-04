@@ -36,7 +36,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/employer-portal-audience/specs/portal-contribution/spec.md#requirement-an-employer-reads-only-her-own-companys-people-and-bookings
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-an-employer-reads-only-her-own-companys-people-and-bookings
  */
 
 declare(strict_types=1);
@@ -48,7 +48,7 @@ use OCA\Learniq\Kernel\Contracts\EmployerSitePagesInterface;
 /**
  * Builds the employer's collections, actions and pages.
  *
- * @spec openspec/changes/employer-portal-audience/specs/portal-contribution/spec.md#requirement-an-employer-reads-only-her-own-companys-people-and-bookings
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-an-employer-reads-only-her-own-companys-people-and-bookings
  */
 class EmployerSitePages implements EmployerSitePagesInterface {
 
@@ -177,11 +177,21 @@ class EmployerSitePages implements EmployerSitePagesInterface {
 		['field' => 'employerStatus', 'label' => 'Status', 'valueLabels' => self::BOOKING_STATUS],
 	];
 
+	/**
+	 * The certificates table; the verify column reads "Controleren" (linkLabel).
+	 *
+	 * @spec openspec/changes/archive/2026-11-26-certificates-group-the-first-to-expire-first/tasks.md#T2
+	 */
 	private const EMPLOYER_CERTIFICATES_EXTRA = [
 		'filter' => ['lifecycle' => 'issued', 'kind' => 'certificate'],
 		'defaultSort' => ['field' => 'expiresAt', 'direction' => 'asc'],
 		// One group per certificate, the holders under it, as the board (REPORT-2, item 9).
 		'groupByField' => 'courseName',
+		// The groups stand where their first row stands in the expiry order, so the
+		// certificate that expires first is on top (portaliq collection-group-order;
+		// an older portaliq drops the key and orders the groups by heading).
+		// @spec openspec/changes/archive/2026-11-26-certificates-group-the-first-to-expire-first/tasks.md#T1
+		'groupOrder' => 'rows',
 		'fieldConfigs' => ['expiryStatus' => ['valueLabels' => self::EXPIRY_STATUS]],
 		'columns' => [
 			['field' => 'learnerName', 'label' => 'Employee'],
@@ -189,7 +199,8 @@ class EmployerSitePages implements EmployerSitePagesInterface {
 			['field' => 'expiresAt', 'label' => 'Valid until', 'render' => 'date'],
 			['field' => 'expiryLabel', 'label' => 'Status'],
 			['field' => 'renewalLine', 'label' => 'Renewal'],
-			['field' => 'verificationUrl', 'label' => 'Check or download', 'render' => 'link'],
+			// The link reads "Controleren", not the bare address (live check of the warmtepompacademie board).
+			['field' => 'verificationUrl', 'label' => 'Check or download', 'render' => 'link', 'linkLabel' => 'Check'],
 		],
 	];
 
@@ -268,7 +279,19 @@ class EmployerSitePages implements EmployerSitePagesInterface {
 		'label' => 'Certificates',
 		'icon' => 'CertificateOutline',
 		'group' => self::GROUP_COURSES,
-		'blocks' => [['type' => 'collection', 'collection' => 'employerCertificates']],
+		'blocks' => [
+			['type' => 'collection', 'collection' => 'employerCertificates'],
+			// "Alle geldige certificaten downloaden": one ZIP, kept with her
+			// company's documents below (school-documents-on-the-portal T5).
+			['type' => 'action', 'action' => 'employerCertificatesDownload'],
+			[
+				'type' => 'documents',
+				'collection' => 'employerCompany',
+				'eachRecord' => true,
+				'titleFields' => ['name'],
+				'emptyLabel' => 'Ask for the download above; the file appears here.',
+			],
+		],
 	];
 
 	private const BOOKING_ROWS = [
@@ -331,7 +354,7 @@ class EmployerSitePages implements EmployerSitePagesInterface {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/employer-portal-audience/specs/portal-contribution/spec.md#requirement-an-employer-reads-only-her-own-companys-people-and-bookings
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-an-employer-reads-only-her-own-companys-people-and-bookings
 	 */
 	public function contribution(): array {
 		$collections = $this->collections();
@@ -355,7 +378,7 @@ class EmployerSitePages implements EmployerSitePagesInterface {
 	 *
 	 * @return array<int, array<string, mixed>>
 	 *
-	 * @spec openspec/changes/employer-portal-audience/specs/portal-contribution/spec.md#requirement-an-employer-reads-only-her-own-companys-people-and-bookings
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-an-employer-reads-only-her-own-companys-people-and-bookings
 	 */
 	public function collections(): array {
 		$statusConfig = self::bookingFieldConfigs();
@@ -410,6 +433,7 @@ class EmployerSitePages implements EmployerSitePagesInterface {
 				extra: self::EMPLOYER_EMPLOYEES_EXTRA
 			),
 			$this->certificatesCollection(),
+			$this->companyCollection(),
 			self::EMPLOYER_EDITIONS,
 		];
 	}//end collections()
@@ -421,7 +445,7 @@ class EmployerSitePages implements EmployerSitePagesInterface {
 	 *
 	 * @return array<string, array<string, mixed>>
 	 *
-	 * @spec openspec/changes/board-checks-follow-the-live-week/specs/portal-contribution/spec.md#requirement-an-opened-booking-names-its-fields-in-the-readers-language
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-an-opened-booking-names-its-fields-in-the-readers-language
 	 */
 	public static function bookingFieldConfigs(): array {
 		return [
@@ -446,13 +470,36 @@ class EmployerSitePages implements EmployerSitePagesInterface {
 	}//end bookingFieldConfigs()
 
 	/**
+	 * Her own company's row, read only for its documents: the certificates
+	 * ZIP she asked for is kept on it (school-documents-on-the-portal T5).
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-an-employer-downloads-every-valid-certificate-at-once
+	 */
+	public function companyCollection(): array {
+		return $this->direct(
+			id: 'employerCompany',
+			schema: 'client-organisation',
+			label: 'Your company',
+			fields: ['name'],
+			extra: [
+				// The row's own id is her company: the organisationRef claim.
+				'scopeField' => 'id',
+				'listable' => false,
+				'documents' => ['label' => 'Downloads', 'provider' => 'employerDocuments'],
+			]
+		);
+	}//end companyCollection()
+
+	/**
 	 * The certificates her people hold, the first to expire first. Only
 	 * issued certificates: a proof of participation is a badge and lives on
 	 * the booking, a revoked or replaced one is history (portal-certificates).
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/portal-certificates/specs/portal-contribution/spec.md#requirement-an-employer-sees-her-peoples-certificates-the-first-to-expire-first
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-an-employer-sees-her-peoples-certificates-the-first-to-expire-first
 	 */
 	public function certificatesCollection(): array {
 		return $this->direct(
@@ -471,7 +518,7 @@ class EmployerSitePages implements EmployerSitePagesInterface {
 	 *
 	 * @return array<int, array<string, mixed>>
 	 *
-	 * @spec openspec/changes/employer-portal-audience/specs/portal-contribution/spec.md#requirement-an-employer-books-places-and-names-her-participants
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-an-employer-books-places-and-names-her-participants
 	 */
 	public function actions(): array {
 		return [
@@ -522,8 +569,33 @@ class EmployerSitePages implements EmployerSitePagesInterface {
 					'successMessage' => 'The birth date is saved. The participant can take the exam.',
 				]
 			),
+			$this->certificatesDownloadAction(),
 		];
 	}//end actions()
+
+	/**
+	 * "Alle geldige certificaten downloaden": one ZIP of every valid
+	 * certificate of her people, kept on her company's row and listed under
+	 * Downloads on the certificates page (school-documents-on-the-portal T5).
+	 * Nothing to fill in: the company comes from the claim.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-an-employer-downloads-every-valid-certificate-at-once
+	 */
+	public function certificatesDownloadAction(): array {
+		return $this->endpoint(
+			id: 'employerCertificatesDownload',
+			path: 'certificates-archive',
+			schema: 'client-organisation',
+			label: 'Download all valid certificates',
+			fields: [],
+			extra: [
+				'submitLabel' => 'Download all valid certificates',
+				'successMessage' => 'The file with all valid certificates is ready under Downloads.',
+			]
+		);
+	}//end certificatesDownloadAction()
 
 	/**
 	 * "Collega in zijn plaats": a row action on her participants that sends
@@ -534,7 +606,7 @@ class EmployerSitePages implements EmployerSitePagesInterface {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/employer-substitutes-a-colleague/specs/portal-contribution/spec.md#requirement-an-employer-sends-a-colleague-in-place-of-a-participant-before-the-deadline
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-an-employer-sends-a-colleague-in-place-of-a-participant-before-the-deadline
 	 */
 	public function substituteAction(): array {
 		return $this->endpoint(
@@ -561,7 +633,7 @@ class EmployerSitePages implements EmployerSitePagesInterface {
 	 *
 	 * @return array<int, array<string, mixed>>
 	 *
-	 * @spec openspec/changes/employer-portal-audience/specs/portal-contribution/spec.md#requirement-an-employer-lands-on-what-waits-for-her
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-an-employer-lands-on-what-waits-for-her
 	 */
 	public function pages(): array {
 		return [
@@ -574,12 +646,12 @@ class EmployerSitePages implements EmployerSitePagesInterface {
 	}//end pages()
 
 	/**
-	 * The overview (board MijnOverzicht): the greeting with the booking
+	 * The overview (board MyOverview): the greeting with the booking
 	 * button, the one thing that waits for her, and the coming course days.
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/employer-portal-audience/specs/portal-contribution/spec.md#requirement-an-employer-lands-on-what-waits-for-her
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-an-employer-lands-on-what-waits-for-her
 	 */
 	private function overviewPage(): array {
 		return [
@@ -600,7 +672,7 @@ class EmployerSitePages implements EmployerSitePagesInterface {
 	}//end overviewPage()
 
 	/**
-	 * The bookings (boards MijnLijst and Detail): every booking as a dated
+	 * The bookings (boards MyList and Detail): every booking as a dated
 	 * row, then the open booking (chosen with the switcher) with its steps,
 	 * its participants and its course day, and the two forms.
 	 *
@@ -609,7 +681,7 @@ class EmployerSitePages implements EmployerSitePagesInterface {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/employer-portal-audience/specs/portal-contribution/spec.md#requirement-a-booking-tells-the-employer-what-still-waits-for-her
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-booking-tells-the-employer-what-still-waits-for-her
 	 */
 	private function bookingsPage(): array {
 		return [
@@ -623,12 +695,12 @@ class EmployerSitePages implements EmployerSitePagesInterface {
 	}//end bookingsPage()
 
 	/**
-	 * The certificates on the overview (board MijnOverzicht): the course, who
+	 * The certificates on the overview (board MyOverview): the course, who
 	 * holds it, the expiry as a pill and in words, and the booked renewal.
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/portal-certificates/specs/portal-contribution/spec.md#requirement-an-employer-sees-her-peoples-certificates-the-first-to-expire-first
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-an-employer-sees-her-peoples-certificates-the-first-to-expire-first
 	 */
 	private function certificateRows(): array {
 		return [

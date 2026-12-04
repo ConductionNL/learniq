@@ -251,7 +251,8 @@ class PrimarySchoolExampleSetTest extends TestCase {
 			sources: new ExampleSetSources(
 				appManager: $appManager,
 				demoData: $demo,
-				loadedSets: $this->createMock(\OCA\Learniq\Service\LoadedExampleSets::class)
+				loadedSets: $this->createMock(originalClassName: \OCA\Learniq\Service\LoadedExampleSets::class),
+				files: $this->createMock(originalClassName: \OCA\Learniq\Service\ExampleSetFiles::class)
 			),
 			preparation: new ExampleSetPreparation(
 				sharedCodes: $this->createMock(\OCA\Learniq\Service\SharedCodeFilter::class),
@@ -416,7 +417,7 @@ class PrimarySchoolExampleSetTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/permission-slips/tasks.md
+	 * @spec openspec/changes/archive/2026-11-24-permission-slips/tasks.md
 	 */
 	public function testGroupSevenHasAnOpenAndAClosedPermissionSlip(): void {
 		$cohorts  = self::by(self::of('cohort'), 'uuid');
@@ -446,4 +447,56 @@ class PrimarySchoolExampleSetTest extends TestCase {
 		self::assertCount(count(array_unique(array_column($byRequest[$sports['uuid']], 'learnerRef'))), $byRequest[$sports['uuid']]);
 		self::assertContains('no', array_column($byRequest[$sports['uuid']], 'answer'));
 	}//end testGroupSevenHasAnOpenAndAClosedPermissionSlip()
+
+	/**
+	 * De Wilgenboom's school guide and year calendar are published for guardians
+	 * and carry a PDF, as do Vera's and Sami's published report cards; the draft
+	 * newsletter carries none (guardian-reports-and-documents T6).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#scenario-a-load-attaches-the-report-pdfs-and-the-school-guide
+	 */
+	public function testThePapersAndReportsCarryTheirFiles(): void {
+		$path  = dirname(path: __DIR__, levels: 3) . '/lib/Settings/profiles/po.json';
+		$set   = json_decode(json: (string)file_get_contents(filename: $path), associative: true);
+		$files = self::by(rows: $set['x-example-files'], field: 'uuid');
+
+		$school = self::of(schema: 'school')[0];
+		$papers = self::by(rows: self::of(schema: 'school-document'), field: 'title');
+		foreach (['Schoolgids 2026-2027', 'Jaarkalender 2026-2027'] as $title) {
+			self::assertSame(expected: $school['uuid'], actual: $papers[$title]['schoolId']);
+			self::assertSame(expected: ['guardians', 'published'], actual: [$papers[$title]['audience'], $papers[$title]['lifecycle']]);
+			self::assertSame(expected: $title . '.pdf', actual: $files[$papers[$title]['uuid']]['fileName']);
+			self::assertSame(expected: 'school-document', actual: $files[$papers[$title]['uuid']]['schema']);
+		}
+
+		self::assertSame(expected: 'draft', actual: $papers['Nieuwsbrief oktober (concept)']['lifecycle']);
+		self::assertArrayNotHasKey(key: $papers['Nieuwsbrief oktober (concept)']['uuid'], array: $files);
+
+		$profiles = self::by(rows: self::of(schema: 'learner-profile'), field: 'uuid');
+		$filed    = [];
+		foreach (self::of(schema: 'report-card') as $card) {
+			if (isset($files[$card['uuid']]) === false) {
+				continue;
+			}
+
+			$child = $profiles[$card['learnerRef']];
+			self::assertSame(expected: 'published-to-parents', actual: $card['lifecycle']);
+			self::assertSame(expected: 'report-card', actual: $files[$card['uuid']]['schema']);
+			self::assertContains(needle: $card['mentorComment'], haystack: $files[$card['uuid']]['lines']);
+			$filed[] = $child['givenName'] . ': ' . $files[$card['uuid']]['fileName'];
+		}
+
+		sort(array: $filed);
+		self::assertSame(
+			expected: [
+				'Sami: Rapport 1, februari 2026.pdf',
+				'Sami: Rapport 2, juli 2026.pdf',
+				'Vera: Rapport 1, februari 2026.pdf',
+				'Vera: Rapport 2, juli 2026.pdf',
+			],
+			actual: $filed
+		);
+	}//end testThePapersAndReportsCarryTheirFiles()
 }//end class

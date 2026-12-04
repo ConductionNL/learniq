@@ -148,7 +148,7 @@ On upgrade, before the register import, learniq MUST write every `order`, `order
 
 ### Requirement: Learniq keeps FeeItem and Entitlement and no pay screen of its own
 
-Learniq MUST keep the `FeeItem` and `Entitlement` index and detail pages, as "Kostenposten" under "De app inrichten" with the breadcrumb "Betalingen / Schoolkosten" (learniq/LqSchoolkosten). It MUST NOT ship an order, order line or payment transaction schema, page or route, nor a pay screen: the pay action is portaliq's, contributed by shillinq.
+Learniq MUST keep the `FeeItem` and `Entitlement` index and detail pages, as "Kostenposten" under "De app inrichten" with the breadcrumb "Betalingen / Schoolkosten" (learniq/LqSchoolCosts). It MUST NOT ship an order, order line or payment transaction schema, page or route, nor a pay screen: the pay action is portaliq's, contributed by shillinq.
 
 #### Scenario: An administrator looks for fee items
 

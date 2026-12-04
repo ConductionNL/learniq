@@ -16,7 +16,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/example-portal-declares-its-site/specs/example-sets/spec.md
+ * @spec openspec/changes/archive/2026-11-28-example-portal-declares-its-site/specs/example-sets/spec.md
  */
 
 declare(strict_types=1);
@@ -46,14 +46,14 @@ class ExamplePortalDeclarationsTest extends TestCase {
 	/**
 	 * The sign-in modes portaliq's portal schema allows.
 	 */
-	private const MODES = ['public', 'nextcloud', 'local', 'oidc', 'digid', 'eherkenning', 'eidas'];
+	private const MODES = ['public', 'nextcloud', 'local', 'oidc', 'digid', 'eherkenning', 'eidas', 'email-link'];
 
 	/**
 	 * Every declaration: a grid that fits, known widgets, unique routes, menu links that resolve to a page.
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/example-portal-declares-its-site/specs/example-sets/spec.md#requirement-each-example-set-declares-its-portal-site-in-one-file
+	 * @spec openspec/changes/archive/2026-11-28-example-portal-declares-its-site/specs/example-sets/spec.md#requirement-each-example-set-declares-its-portal-site-in-one-file
 	 */
 	public function testEveryDeclarationIsWellFormed(): void {
 		$declarations = new ExamplePortalDeclarations();
@@ -100,7 +100,7 @@ class ExamplePortalDeclarationsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/example-portal-declares-its-site/specs/example-sets/spec.md#requirement-the-staff-a-portal-names-have-accounts-with-those-names
+	 * @spec openspec/changes/archive/2026-11-28-example-portal-declares-its-site/specs/example-sets/spec.md#requirement-the-staff-a-portal-names-have-accounts-with-those-names
 	 */
 	public function testAccountsAndAudiencesExistInTheSet(): void {
 		$declarations = new ExamplePortalDeclarations();
@@ -155,6 +155,7 @@ class ExamplePortalDeclarationsTest extends TestCase {
 			$portal = $declarations->forSet(setId: $set)['portal'];
 			self::assertSame('public', $portal['authentication']['modes'][0], $set . ': the website is public');
 			self::assertNotSame('', (string)($portal['accountLabel'] ?? ''), $set . ': accountLabel');
+			self::assertSame('page', $portal['breadcrumb'] ?? null, $set . ': breadcrumb');
 			self::assertNotEmpty($portal['footer']['contact']['lines'] ?? [], $set . ': footer.contact');
 			self::assertNotSame('', (string)($portal['authentication']['signInPage']['title'] ?? ''), $set . ': signInPage');
 			foreach ($declarations->forSet(setId: $set)['pages'] as $page) {
@@ -175,11 +176,114 @@ class ExamplePortalDeclarationsTest extends TestCase {
 	}//end testTheChromeIconsAndNewsAudienceAreDeclared()
 
 	/**
+	 * Each school's article page runs its trail through the news section and
+	 * puts the light sign-in card first in the aside, as the Artikel boards draw.
+
+	 * Each school's search page asks for the facets and styles its board draws.
+
+	 * De Wilgenboom's absence page draws its callouts, steps and table as
+	 * wilgenboom/Contentpagina does, and every school's content table has row headers.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-each-portal-declares-the-chrome-its-board-shows
+	 */
+	public function testTheArticlePageNamesItsSectionAsTheBoardsDraw(): void {
+		$declarations = new ExamplePortalDeclarations();
+		$sections     = ['po' => 'Nieuws en documenten', 'vo' => 'Nieuws en documenten', 'mbo' => 'Nieuws'];
+		foreach ($sections as $set => $label) {
+			$pages = $declarations->forSet(setId: $set)['pages'];
+			$page  = array_values(array: array_filter(array: $pages, callback: static fn (array $p): bool => $p['route'] === '/nieuws'))[0];
+			$byKey = [];
+			foreach ($page['body']['widgets'] as $widget) {
+				$byKey[$widget['widgetKey']] = $widget;
+			}
+
+			self::assertSame(expected: '/zoeken', actual: $byKey['nlNewsArticle']['props']['sectionHref'], message: $set);
+			self::assertSame(expected: $label, actual: $byKey['nlNewsArticle']['props']['sectionLabel'], message: $set);
+			self::assertSame(expected: 'Nieuws', actual: $byKey['nlNewsArticle']['props']['kindLabel'], message: $set);
+			if (isset($byKey['nlSignIn']) === true) {
+				$card = $byKey['nlSignIn'];
+				self::assertSame(
+					expected: [8, 0, 4, 'light'],
+					actual: [$card['gridX'], $card['gridY'], $card['gridWidth'], $card['props']['tone']],
+					message: $set . ': the card heads the aside'
+				);
+				self::assertSame(expected: $byKey['nlSignIn']['gridHeight'], actual: $byKey['nlNewsList']['gridY'], message: $set . ': more news under the card');
+			}
+		}
+	}//end testTheArticlePageNamesItsSectionAsTheBoardsDraw()
+
+	/**
+	 * Each set's search page asks the catalogue for the facets, card style and search placement its board draws.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-11-28-example-portal-declares-its-site/specs/example-sets/spec.md#requirement-each-example-set-declares-its-portal-site-in-one-file
+	 */
+	public function testTheSearchPagesDeclareTheirBoardsFiltersAndStyles(): void {
+		$declarations = new ExamplePortalDeclarations();
+		$wanted       = [
+			'po'       => ['/zoeken', ['kindFacet' => 'Soort', 'audienceFacet' => 'Voor wie', 'labelHidden' => true]],
+			'vo'       => ['/zoeken', ['kindFacet' => 'Soort', 'audienceFacet' => 'Voor wie', 'labelHidden' => true]],
+			'mbo'      => ['/opleidingen', ['cardStyle' => 'meta', 'labelHidden' => true, 'sort' => 'relevance']],
+			'training' => ['/cursusaanbod', ['cardStyle' => 'meta', 'searchPlacement' => 'rail']],
+		];
+		foreach ($wanted as $set => [$route, $props]) {
+			$pages = $declarations->forSet(setId: $set)['pages'];
+			$page  = array_values(array: array_filter(array: $pages, callback: static fn (array $p): bool => $p['route'] === $route))[0];
+			$isList = static fn (array $w): bool => $w['widgetKey'] === 'nlCatalogue';
+			$block  = array_values(array: array_filter(array: $page['body']['widgets'], callback: $isList))[0];
+			foreach ($props as $key => $value) {
+				self::assertSame(expected: $value, actual: $block['props'][$key] ?? null, message: $set . ': ' . $key);
+			}
+		}
+	}//end testTheSearchPagesDeclareTheirBoardsFiltersAndStyles()
+
+	/**
+	 * Each set's content pages draw their callouts, numbered steps and tables with row headers as the boards do.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-11-28-example-portal-declares-its-site/specs/example-sets/spec.md#requirement-each-example-set-declares-its-portal-site-in-one-file
+	 */
+	public function testTheContentPagesDrawTheirCalloutsStepsAndTablesAsTheBoards(): void {
+		$declarations = new ExamplePortalDeclarations();
+		$pages        = $declarations->forSet(setId: 'po')['pages'];
+		$isAbsence    = static fn (array $p): bool => $p['route'] === '/praktisch/afwezig-melden';
+		$page         = array_values(array: array_filter(array: $pages, callback: $isAbsence))[0];
+		$byId         = array_column(array: $page['body']['widgets'], column_key: null, index_key: 'id');
+
+		self::assertSame(expected: ['label' => 'Afwezig melden', 'href' => '/mijn'], actual: $byId['wb-afwezig-03-nlalert']['props']['action']);
+		self::assertArrayNotHasKey(key: 'wb-afwezig-05-nlbuttonlink', array: $byId, message: 'the button sits inside its callout');
+		self::assertSame(expected: 'plain', actual: $byId['wb-afwezig-04-nlalert']['props']['kind']);
+		self::assertStringContainsString(needle: '**[telefoonnummer]**', haystack: $byId['wb-afwezig-04-nlalert']['props']['text']);
+		self::assertSame(expected: 'numbered', actual: $byId['wb-afwezig-05b-nllist']['props']['display']);
+		self::assertSame(expected: 'warning', actual: $byId['wb-afwezig-09-nlalert']['props']['kind']);
+
+		$routes = [
+			'po'       => '/praktisch/afwezig-melden',
+			'vo'       => '/praktisch/ziek-melden',
+			'mbo'      => '/voor-studenten/ziek-melden',
+			'training' => '/voor-werkgevers/medewerkers-inschrijven',
+		];
+		foreach ($routes as $set => $route) {
+			$all  = $declarations->forSet(setId: $set)['pages'];
+			$page = array_values(array: array_filter(array: $all, callback: static fn (array $p): bool => $p['route'] === $route))[0];
+			foreach ($page['body']['widgets'] as $widget) {
+				if ($widget['widgetKey'] === 'nlTable') {
+					self::assertTrue(condition: $widget['props']['rowHeaders'] ?? false, message: $set . ': rowHeaders');
+				}
+			}
+		}
+	}//end testTheContentPagesDrawTheirCalloutsStepsAndTablesAsTheBoards()
+
+	/**
 	 * The copy follows the writing rules: no em or en dashes.
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/example-portal-declares-its-site/specs/example-sets/spec.md#requirement-each-example-set-declares-its-portal-site-in-one-file
+	 * @spec openspec/changes/archive/2026-11-28-example-portal-declares-its-site/specs/example-sets/spec.md#requirement-each-example-set-declares-its-portal-site-in-one-file
 	 */
 	public function testTheCopyHasNoLongDashes(): void {
 		foreach (glob(dirname(__DIR__, 3) . '/lib/Settings/portals/*.json') as $file) {
@@ -226,7 +330,7 @@ class ExamplePortalDeclarationsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/school-portals-match-their-boards/specs/example-sets/spec.md#requirement-the-portal-declarations-follow-their-boards
+	 * @spec openspec/specs/example-sets/spec.md#requirement-the-portal-declarations-follow-their-boards
 	 */
 	public function testTheDeclarationsFollowTheBoards(): void {
 		$declarations = new ExamplePortalDeclarations();
@@ -296,12 +400,12 @@ class ExamplePortalDeclarationsTest extends TestCase {
 	}//end testTheDeclarationsFollowTheBoards()
 
 	/**
-	 * No school board shows portaliq's own "Zaken en taken" items (MijnMenu of
+	 * No school board shows portaliq's own "Zaken en taken" items (MyMenu of
 	 * each school), so every school portal leaves them out (portaliq #1394).
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/school-portals-match-their-boards/specs/example-sets/spec.md#requirement-the-portal-declarations-follow-their-boards
+	 * @spec openspec/specs/example-sets/spec.md#requirement-the-portal-declarations-follow-their-boards
 	 */
 	public function testEverySchoolPortalLeavesOutTheCaseItems(): void {
 		$declarations = new ExamplePortalDeclarations();
@@ -331,7 +435,7 @@ class ExamplePortalDeclarationsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/school-portals-match-their-boards/specs/example-sets/spec.md#requirement-the-portal-declarations-follow-their-boards
+	 * @spec openspec/specs/example-sets/spec.md#requirement-the-portal-declarations-follow-their-boards
 	 */
 	public function testTheSchoolHeroesHoldTheirAside(): void {
 		$declarations = new ExamplePortalDeclarations();
@@ -382,4 +486,55 @@ class ExamplePortalDeclarationsTest extends TestCase {
 		self::assertSame(['nlLinkList', 'card'], [$companies['widgetKey'], $companies['props']['display']]);
 		self::assertSame(['Inloggen als leerbedrijf', 'Leerbedrijf worden'], array_column($companies['props']['links'], 'label'));
 	}//end testTheHomesMarkTheLeadPhotoAndInviteCompaniesWithLinks()
+
+	/**
+	 * The vo set publishes the profile evening as an event a pupil answers
+	 * for herself with seats, and its news item names that event
+	 * (portaliq event-sign-up-by-a-pupil-with-seats T5).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-set-may-declare-events-and-a-news-item-may-name-one
+	 */
+	public function testTheVoSetDeclaresTheEveningItsNewsItemNames(): void {
+		$declaration = (new ExamplePortalDeclarations())->forSet(setId: 'vo');
+		$events      = array_column($declaration['events'], null, 'title');
+		$named       = array_values(array_filter($declaration['news'], static fn (array $item): bool => isset($item['event'])));
+
+		self::assertCount(expectedCount: 1, haystack: $named, message: 'one news item names an event');
+		self::assertSame(expected: 'Informatieavond profielkeuze op dinsdag 3 november', actual: $named[0]['title']);
+		self::assertArrayHasKey(key: $named[0]['event'], array: $events, message: 'the named event is declared');
+
+		$evening = $events[$named[0]['event']];
+		self::assertSame(expected: ['guardian', 'learner'], actual: $evening['rsvpBy']);
+		self::assertTrue(condition: $evening['askSeats']);
+		self::assertSame(expected: 3, actual: $evening['maxSeatsPerAnswer']);
+		self::assertSame(expected: 300, actual: $evening['capacity']);
+		self::assertSame(expected: '2026-10-30', actual: $evening['signupDeadline']);
+		self::assertSame(expected: '2026-11-03T19:30:00+01:00', actual: $evening['start']);
+		self::assertSame(expected: $named[0]['target'], actual: $evening['target'], message: 'the evening reaches the school the news item reaches');
+		self::assertArrayNotHasKey(key: 'status', array: $evening, message: 'the load publishes it');
+	}//end testTheVoSetDeclaresTheEveningItsNewsItemNames()
+
+	/**
+	 * The academy offers its participants the e-mail link the warmtepompacademie/Inloggen board draws,
+	 * next to the invitation account (deviation D-6) and eHerkenning for the employer. Portaliq only
+	 * shows the card once its admin switch `email_link_signin` is on.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-11-28-example-portal-declares-its-site/specs/example-sets/spec.md#requirement-each-example-set-declares-its-portal-site-in-one-file
+	 */
+	public function testTheAcademyDeclaresTheEmailLinkForItsParticipants(): void {
+		$declaration = (new ExamplePortalDeclarations())->forSet(setId: 'training');
+		self::assertNotNull(actual: $declaration);
+		$auth = $declaration['portal']['authentication'];
+
+		self::assertContains(needle: 'email-link', haystack: $auth['modes']);
+		self::assertContains(needle: 'eherkenning', haystack: $auth['modes'], message: 'the employer keeps eHerkenning');
+		self::assertContains(needle: 'nextcloud', haystack: $auth['modes'], message: 'the invitation account stays while the switch is off');
+		self::assertSame(expected: 'Stuur mij een inloglink', actual: $auth['modeLabels']['email-link']['button']);
+		self::assertSame(expected: 'Het e-mailadres waarmee u bent ingeschreven.', actual: $auth['modeLabels']['email-link']['hint']);
+
+	}//end testTheAcademyDeclaresTheEmailLinkForItsParticipants()
 }//end class

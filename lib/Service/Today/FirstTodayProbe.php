@@ -20,7 +20,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/today-first-per-school-role/specs/dashboard/spec.md#requirement-today-shows-one-first-today-card-per-role-from-the-roles-ordered-rules
+ * @spec openspec/changes/archive/2026-11-25-today-first-per-school-role/specs/dashboard/spec.md#requirement-today-shows-one-first-today-card-per-role-from-the-roles-ordered-rules
  */
 
 declare(strict_types=1);
@@ -30,7 +30,7 @@ namespace OCA\Learniq\Service\Today;
 /**
  * Reads and counts one rule for a caller.
  *
- * @spec openspec/changes/today-first-per-school-role/specs/dashboard/spec.md#requirement-today-shows-one-first-today-card-per-role-from-the-roles-ordered-rules
+ * @spec openspec/changes/archive/2026-11-25-today-first-per-school-role/specs/dashboard/spec.md#requirement-today-shows-one-first-today-card-per-role-from-the-roles-ordered-rules
  */
 class FirstTodayProbe {
 
@@ -101,7 +101,7 @@ class FirstTodayProbe {
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @spec openspec/changes/today-first-per-school-role/tasks.md#T1
+	 * @spec openspec/changes/archive/2026-11-25-today-first-per-school-role/tasks.md#T1
 	 */
 	public function facts(string $rule, TodayContext $context): ?array {
 		$uid = $context->uid();
@@ -135,7 +135,7 @@ class FirstTodayProbe {
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @spec openspec/changes/today-first-per-school-role/tasks.md#T1
+	 * @spec openspec/changes/archive/2026-11-25-today-first-per-school-role/tasks.md#T1
 	 */
 	private function followUpFacts(string $rule, TodayContext $context): ?array {
 		$uid = $context->uid();
@@ -180,8 +180,8 @@ class FirstTodayProbe {
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @spec openspec/changes/bpv-coach-today-and-placement-board/tasks.md#T5
-	 * @spec openspec/changes/exam-committee-today-and-keuzedelen/tasks.md#T3
+	 * @spec openspec/changes/archive/2026-11-29-bpv-coach-today-and-placement-board/tasks.md#T5
+	 * @spec openspec/changes/archive/2026-11-25-exam-committee-today-and-keuzedelen/tasks.md#T3
 	 */
 	private function programmeFacts(string $rule, TodayContext $context): ?array {
 		$uid = $context->uid();
@@ -221,8 +221,10 @@ class FirstTodayProbe {
 	 * @param bool         $own     Only the groups she teaches.
 	 *
 	 * @return list<array<string, mixed>>
+	 *
+	 * @spec openspec/changes/archive/2026-11-25-today-first-per-school-role/tasks.md#T2
 	 */
-	private function groups(TodayContext $context, bool $own): array {
+	public function groups(TodayContext $context, bool $own): array {
 		$key = $context->uid() . '|' . (int)$own . '|' . $context->today();
 		if (isset($this->groupsRead[$key]) === false) {
 			$this->groupsRead[$key] = $this->reader->groupsToday(context: $context, own: $own);
@@ -237,8 +239,10 @@ class FirstTodayProbe {
 	 * @param TodayContext $context The caller and now.
 	 *
 	 * @return list<array<string, mixed>>
+	 *
+	 * @spec openspec/changes/archive/2026-11-25-today-first-per-school-role/tasks.md#T2
 	 */
-	private function ownSessions(TodayContext $context): array {
+	public function ownSessions(TodayContext $context): array {
 		$sessions = [];
 		foreach ($this->groups(context: $context, own: true) as $group) {
 			foreach ((array)$group['sessions'] as $session) {

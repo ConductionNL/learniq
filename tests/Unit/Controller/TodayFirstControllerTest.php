@@ -6,7 +6,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/today-first-per-school-role/specs/dashboard/spec.md#requirement-today-shows-one-first-today-card-per-role-from-the-roles-ordered-rules
+ * @spec openspec/changes/archive/2026-11-25-today-first-per-school-role/specs/dashboard/spec.md#requirement-today-shows-one-first-today-card-per-role-from-the-roles-ordered-rules
  */
 
 declare(strict_types=1);
@@ -15,6 +15,8 @@ namespace OCA\Learniq\Tests\Unit\Controller;
 
 use OCA\Learniq\Controller\TodayFirstController;
 use OCA\Learniq\Service\Today\FirstTodayService;
+use OCA\Learniq\Service\Today\MentorSignalsService;
+use OCP\AppFramework\Http;
 use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUser;
@@ -23,19 +25,26 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\Learniq\Controller\TodayFirstController
+ * @uses   \OCA\Learniq\Service\Today\FirstTodayCard
  */
 class TodayFirstControllerTest extends TestCase {
 
 	/**
 	 * The controller with a signed-in user, or none.
 	 *
-	 * @param FirstTodayService    $service  The service double.
-	 * @param bool                 $signedIn Whether a user is signed in.
-	 * @param array<string, mixed> $params   The query parameters.
+	 * @param FirstTodayService         $service  The service double.
+	 * @param bool                      $signedIn Whether a user is signed in.
+	 * @param array<string, mixed>      $params   The query parameters.
+	 * @param MentorSignalsService|null $signals  The Signals in my class double.
 	 *
 	 * @return TodayFirstController
 	 */
-	private function controller(FirstTodayService $service, bool $signedIn=true, array $params=[]): TodayFirstController {
+	private function controller(
+		FirstTodayService $service,
+		bool $signedIn=true,
+		array $params=[],
+		?MentorSignalsService $signals=null
+	): TodayFirstController {
 		$session = $this->createMock(originalClassName: IUserSession::class);
 		$user = null;
 		if ($signedIn === true) {
@@ -45,10 +54,17 @@ class TodayFirstControllerTest extends TestCase {
 		$session->method('getUser')->willReturn($user);
 		$l10n = $this->createMock(originalClassName: IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
+		$l10n->method('n')->willReturnArgument(1);
 		$request = $this->createMock(originalClassName: IRequest::class);
 		$request->method('getParam')->willReturnCallback(static fn (string $key, mixed $default=null): mixed => ($params[$key] ?? $default));
 
-		return new TodayFirstController(request: $request, userSession: $session, firstToday: $service, l10n: $l10n);
+		return new TodayFirstController(
+			request: $request,
+			userSession: $session,
+			firstToday: $service,
+			l10n: $l10n,
+			signals: $signals ?? $this->createMock(originalClassName: MentorSignalsService::class)
+		);
 	}//end controller()
 
 	/**
@@ -67,6 +83,28 @@ class TodayFirstControllerTest extends TestCase {
 		self::assertSame(expected: 200, actual: $response->getStatus());
 		self::assertSame(expected: 'unauthorised-absence', actual: $response->getData()['rule']);
 	}//end testShowAnswersTheCardForTheViewAsked()
+
+	/**
+	 * A rule Today has a card for comes back with the card's sentence, line and page; no rule comes back without.
+	 *
+	 * @return void
+	 */
+	public function testShowAddsWhatTheCardSaysAndOpens(): void {
+		$service = $this->createMock(originalClassName: FirstTodayService::class);
+		$service->method('cardFor')->willReturnOnConsecutiveCalls(
+			['role' => 'mentor', 'rule' => 'unauthorised-absence', 'count' => 2],
+			['role' => 'mentor', 'rule' => null, 'count' => 0]
+		);
+		$controller = $this->controller(service: $service, params: ['view' => 'mentor']);
+
+		$card = $controller->show()->getData();
+		$none = $controller->show()->getData();
+
+		self::assertSame(expected: 'AttendanceFlags', actual: $card['page']);
+		self::assertNotSame(expected: '', actual: $card['title']);
+		self::assertSame(expected: 'In the last two weeks, and not yet handled.', actual: $card['reason']);
+		self::assertArrayNotHasKey(key: 'title', array: $none);
+	}//end testShowAddsWhatTheCardSaysAndOpens()
 
 	/**
 	 * A view that is no string is read as the default view.
@@ -106,4 +144,134 @@ class TodayFirstControllerTest extends TestCase {
 		self::assertSame(expected: 503, actual: $response->getStatus());
 		self::assertSame(expected: 'What comes first today could not be read. Try again.', actual: $response->getData()['error']);
 	}//end testAFailedReadAnswers503()
+
+	/**
+	 * The role tiles come back as the service answers them, for the view asked.
+	 *
+	 * @return void
+	 */
+	public function testCountsAnswersTheTilesForTheViewAsked(): void {
+		$tiles = ['role' => 'mentor', 'tiles' => [['id' => 'conference-times', 'count' => 1, 'chosen' => 16, 'total' => 27]]];
+		$service = $this->createMock(originalClassName: FirstTodayService::class);
+		$service->expects(self::once())->method('tilesFor')->with(self::isInstanceOf(className: IUser::class), 'mentor')->willReturn($tiles);
+
+		$response = $this->controller(service: $service, params: ['view' => 'mentor'])->counts();
+
+		self::assertSame(expected: Http::STATUS_OK, actual: $response->getStatus());
+		self::assertSame(expected: $tiles, actual: $response->getData());
+	}//end testCountsAnswersTheTilesForTheViewAsked()
+
+	/**
+	 * The role tiles: a view that is no string is the default view.
+	 *
+	 * @return void
+	 */
+	public function testCountsReadsAViewThatIsNoStringAsTheDefault(): void {
+		$service = $this->createMock(originalClassName: FirstTodayService::class);
+		$service->expects(self::once())->method('tilesFor')->with(self::anything(), '')->willReturn(['role' => null, 'tiles' => []]);
+
+		self::assertSame(expected: Http::STATUS_OK, actual: $this->controller(service: $service, params: ['view' => ['x']])->counts()->getStatus());
+	}//end testCountsReadsAViewThatIsNoStringAsTheDefault()
+
+	/**
+	 * The role tiles: nobody signed in answers 401 and reads nothing.
+	 *
+	 * @return void
+	 */
+	public function testCountsRefusesWithoutASignedInUser(): void {
+		$service = $this->createMock(originalClassName: FirstTodayService::class);
+		$service->expects(self::never())->method('tilesFor');
+
+		self::assertSame(expected: Http::STATUS_UNAUTHORIZED, actual: $this->controller(service: $service, signedIn: false)->counts()->getStatus());
+	}//end testCountsRefusesWithoutASignedInUser()
+
+	/**
+	 * The role tiles: a failed read answers 503 with a message.
+	 *
+	 * @return void
+	 */
+	public function testCountsAnswers503WhenTheReadFailed(): void {
+		$service = $this->createMock(originalClassName: FirstTodayService::class);
+		$service->method('tilesFor')->willReturn(null);
+
+		$response = $this->controller(service: $service)->counts();
+
+		self::assertSame(expected: Http::STATUS_SERVICE_UNAVAILABLE, actual: $response->getStatus());
+		self::assertSame(expected: 'The counts on Today could not be read. Try again.', actual: $response->getData()['error']);
+	}//end testCountsAnswers503WhenTheReadFailed()
+
+	/**
+	 * The BPV hours per company come back as the service answers them; nobody signed in gets 401; a failed read 503.
+	 *
+	 * @return void
+	 */
+	public function testBpvHoursAnswersTheCompaniesOr401Or503(): void {
+		$companies = ['companies' => [['company' => 'Van Dijk Machinebouw', 'students' => 2, 'weeks' => 2, 'hours' => 56.0]]];
+		$service = $this->createMock(originalClassName: FirstTodayService::class);
+		$service->expects(self::once())->method('hoursPerCompanyFor')->with(self::isInstanceOf(className: IUser::class))->willReturn($companies);
+
+		$response = $this->controller(service: $service)->bpvHours();
+		self::assertSame(expected: Http::STATUS_OK, actual: $response->getStatus());
+		self::assertSame(expected: $companies, actual: $response->getData());
+
+		$none = $this->createMock(originalClassName: FirstTodayService::class);
+		$none->expects(self::never())->method('hoursPerCompanyFor');
+		self::assertSame(expected: Http::STATUS_UNAUTHORIZED, actual: $this->controller(service: $none, signedIn: false)->bpvHours()->getStatus());
+
+		$failed = $this->createMock(originalClassName: FirstTodayService::class);
+		$failed->method('hoursPerCompanyFor')->willReturn(null);
+		$response = $this->controller(service: $failed)->bpvHours();
+		self::assertSame(expected: Http::STATUS_SERVICE_UNAVAILABLE, actual: $response->getStatus());
+		self::assertSame(expected: 'The BPV hours on Today could not be read. Try again.', actual: $response->getData()['error']);
+	}//end testBpvHoursAnswersTheCompaniesOr401Or503()
+
+	/**
+	 * The committee's lists come back with the agenda in words; nobody signed in gets 401; a failed read 503.
+	 *
+	 * @return void
+	 */
+	public function testExamCommitteeAnswersTheListsWithTheAgendaInWords(): void {
+		$service = $this->createMock(originalClassName: FirstTodayService::class);
+		$service->expects(self::once())->method('examCommitteeFor')->willReturn(
+			['sittings' => [], 'agenda' => [['key' => 'objections', 'count' => 1], ['key' => 'exemptions', 'count' => 2]]]
+		);
+
+		$response = $this->controller(service: $service)->examCommittee();
+		self::assertSame(expected: Http::STATUS_OK, actual: $response->getStatus());
+		self::assertSame(
+			expected: [
+				['key' => 'objections', 'count' => 1, 'item' => 'Objections to decide'],
+				['key' => 'exemptions', 'count' => 2, 'item' => 'Exemption requests to decide'],
+			],
+			actual: $response->getData()['agenda']
+		);
+
+		$none = $this->createMock(originalClassName: FirstTodayService::class);
+		$none->expects(self::never())->method('examCommitteeFor');
+		self::assertSame(expected: Http::STATUS_UNAUTHORIZED, actual: $this->controller(service: $none, signedIn: false)->examCommittee()->getStatus());
+
+		$failed = $this->createMock(originalClassName: FirstTodayService::class);
+		$failed->method('examCommitteeFor')->willReturn(null);
+		$response = $this->controller(service: $failed)->examCommittee();
+		self::assertSame(expected: Http::STATUS_SERVICE_UNAVAILABLE, actual: $response->getStatus());
+		self::assertSame(expected: 'What waits for the exam committee could not be read. Try again.', actual: $response->getData()['error']);
+	}//end testExamCommitteeAnswersTheListsWithTheAgendaInWords()
+	/**
+	 * Signals in my class comes back as the service answers it; a failed read is a 503.
+	 *
+	 * @return void
+	 */
+	public function testSignalsAnswerTheMentorsRowsOrA503(): void {
+		$signals = $this->createMock(originalClassName: MentorSignalsService::class);
+		$signals->expects(self::exactly(count: 2))->method('signalsFor')->willReturnOnConsecutiveCalls(
+			['rows' => [['learnerId' => 'fenna', 'kind' => 'grades']], 'groupName' => '3HV-B'],
+			null
+		);
+		$controller = $this->controller(service: $this->createMock(originalClassName: FirstTodayService::class), signals: $signals);
+
+		$first = $controller->signals();
+		self::assertSame(expected: 200, actual: $first->getStatus());
+		self::assertSame(expected: '3HV-B', actual: $first->getData()['groupName']);
+		self::assertSame(expected: 503, actual: $controller->signals()->getStatus());
+	}//end testSignalsAnswerTheMentorsRowsOrA503()
 }//end class

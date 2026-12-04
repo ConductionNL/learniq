@@ -22,7 +22,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/timetabling-student-choice-placement/specs/timetable-student-choice/spec.md#requirement-clash-warning-when-choosing
+ * @spec openspec/specs/timetable-student-choice/spec.md#requirement-clash-warning-when-choosing
  */
 
 declare(strict_types=1);
@@ -75,7 +75,7 @@ class ElectiveSlotsController extends Controller {
 	 *
 	 * @return JSONResponse `{courses: {id: slots}, core: slots}`; 401 without a user; 400 for too many courses; 503 when the source does not answer.
 	 *
-	 * @spec openspec/changes/timetabling-student-choice-placement/specs/timetable-student-choice/spec.md#requirement-clash-warning-when-choosing
+	 * @spec openspec/specs/timetable-student-choice/spec.md#requirement-clash-warning-when-choosing
 	 */
 	#[NoAdminRequired]
 	public function slots(string $courseIds = '', string $withCore = '0'): JSONResponse {

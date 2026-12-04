@@ -403,7 +403,7 @@ export default {
 
 .timetable-conflict-queue__error-inline {
 	width: 100%;
-	color: var(--color-error);
+	color: var(--color-error-text);
 	font-size: 0.85em;
 }
 </style>

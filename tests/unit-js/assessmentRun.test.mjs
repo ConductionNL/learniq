@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: EUPL-1.2
 // Copyright (C) 2026 Conduction B.V.
 //
-// Taking an assessment runs through CnChecklistRunWidget (learniq/LqLlToetsMaken):
+// Taking an assessment runs through CnChecklistRunWidget (learniq/LqLearnerTakeTest):
 // one item a page, each answer saved a moment after it is given, resumed at the
 // first open item, handed in from any page.
 

@@ -189,7 +189,7 @@ STREETS = [
     "Klaproosstraat", "Vlinderhof", "Distelweg", "Korenbloemlaan", "Stationsplein Voorbeeldhoven", "Campuslaan",
 ]
 TOWNS = ["Zuiddrecht", "Zuiddrecht", "Zuiddrecht", "Voorbeeldhoven", "Voorbeeldveen"]
-# The students the learniq boards LqBsaBesluit and LqStudievoortgang draw, on the
+# The students the learniq boards LqBsaDecision and LqStudyProgress draw, on the
 # user ids of the first-year HBO-V students flagged at the interim BSA check:
 # he-student-008 holds the negative decision. Set after numbering, so the order,
 # every draw and every uuid stay the same.

@@ -30,7 +30,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/guardian-tasks-per-child-and-self-assessment/specs/parent-conferences/spec.md#requirement-the-guardian-gets-one-task-per-child-per-open-conference-round
+ * @spec openspec/specs/parent-conferences/spec.md#requirement-the-guardian-gets-one-task-per-child-per-open-conference-round
  */
 
 declare(strict_types=1);
@@ -54,7 +54,7 @@ use Throwable;
  *
  * @template-implements IEventListener<Event>
  *
- * @spec openspec/changes/guardian-tasks-per-child-and-self-assessment/specs/parent-conferences/spec.md#requirement-the-guardian-gets-one-task-per-child-per-open-conference-round
+ * @spec openspec/specs/parent-conferences/spec.md#requirement-the-guardian-gets-one-task-per-child-per-open-conference-round
  */
 class ConferenceInvitationSync implements IEventListener {
 
@@ -67,7 +67,20 @@ class ConferenceInvitationSync implements IEventListener {
 	/**
 	 * The round fields an invitation depends on.
 	 */
-	private const ROUND_FIELDS = ['invitedLearnerRefs', 'lifecycle', 'name', 'bookingClosesAt', 'bookingMode', 'pupilMayBook', 'tenant_id'];
+	private const ROUND_FIELDS = [
+		'invitedLearnerRefs',
+		'lifecycle',
+		'name',
+		'bookingClosesAt',
+		'bookingMode',
+		'pupilMayBook',
+		'tenant_id',
+		// The pupil's message about the round (board vaartveld/Berichten).
+		'invitationSubject',
+		'invitationText',
+		'invitationSender',
+		'bookingOpensAt',
+	];
 
 	/**
 	 * Constructor.
@@ -101,7 +114,7 @@ class ConferenceInvitationSync implements IEventListener {
 	 * child's time changes state, and does at most three reads and one save
 	 * per invited child whose row changed (normally one).
 	 *
-	 * @spec openspec/changes/guardian-tasks-per-child-and-self-assessment/specs/parent-conferences/spec.md#requirement-the-guardian-gets-one-task-per-child-per-open-conference-round
+	 * @spec openspec/specs/parent-conferences/spec.md#requirement-the-guardian-gets-one-task-per-child-per-open-conference-round
 	 */
 	public function handle(Event $event): void {
 		[$new, $old] = $this->entities(event: $event);
@@ -123,7 +136,7 @@ class ConferenceInvitationSync implements IEventListener {
 	 *
 	 * @return array<string, mixed>|null The round to sync.
 	 *
-	 * @spec openspec/changes/guardian-tasks-per-child-and-self-assessment/specs/parent-conferences/spec.md#requirement-the-guardian-gets-one-task-per-child-per-open-conference-round
+	 * @spec openspec/specs/parent-conferences/spec.md#requirement-the-guardian-gets-one-task-per-child-per-open-conference-round
 	 */
 	private function roundToSync(ObjectEntity $new, ?ObjectEntity $old): ?array {
 		$schema = $this->schemaResolver->guardSchemaSlug(entity: $new);
@@ -145,7 +158,7 @@ class ConferenceInvitationSync implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/guardian-tasks-per-child-and-self-assessment/specs/parent-conferences/spec.md#requirement-the-guardian-gets-one-task-per-child-per-open-conference-round
+	 * @spec openspec/specs/parent-conferences/spec.md#requirement-the-guardian-gets-one-task-per-child-per-open-conference-round
 	 */
 	private function syncRound(array $round): void {
 		try {

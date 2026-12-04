@@ -22,6 +22,10 @@ const OBJECTS = '/index.php/apps/openregister/api/objects'
 const COMPLETED = 'http://adlnet.gov/expapi/verbs/completed'
 
 test.describe('a signed attestation is frozen', () => {
+	// Serial: the revoke test reads the attestation the first test signed. Under
+	// fullyParallel it ran in another worker on a fresh, still drafted fixture.
+	test.describe.configure({ mode: 'serial' })
+
 	const fx = new LiveFixtures()
 	let officer: TempUser
 	let api: APIRequestContext

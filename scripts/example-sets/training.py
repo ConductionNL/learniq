@@ -62,7 +62,7 @@ from dataclasses import dataclass
 from xml.sax.saxutils import escape
 from zoneinfo import ZoneInfo
 
-from example_set import Builder, Script, SetIdentity, main, stamp_group_labels
+from example_set import Builder, Script, SetIdentity, file_of, main, stamp_group_labels
 
 AMS = ZoneInfo("Europe/Amsterdam")
 SET = "training"
@@ -644,6 +644,22 @@ STORY_COURSES = {
                           "Storingscodes lezen, meten aan de koudekringloop en de storing verhelpen aan een opstelling in de hal.")]},
 }
 
+# academy-invoices-on-the-portal T4. The two invoiced courses of the boards, priced excluding VAT
+# (board Artikel: "Prijs zonder btw, met examen en lunch"): (amount, VAT rate, price note).
+STORY_PRICES = {
+    "FGAS-H": (450.0, 21, "Met examen en lunch."),
+    "WZI": (295.5, 21, "Met lunch."),
+}
+# The board's two invoices (warmtepompacademie/Documenten): booking number -> (shillinq invoice id, status).
+# Shillinq owns the invoice; learniq keeps only its id and status on the booking. F-2026-1184 is the
+# F-gassen booking of 3 places, open until 22 October; F-2026-1122 is Waterzijdig inregelen, paid on
+# 24 September. The ids name shillinq objects, so they are outside this set's ee06 namespace (which
+# the descriptor contract resolves inside the set); a shillinq academy example set carries them.
+STORY_INVOICES = {
+    412: ("a0c40000-0000-4000-8000-000000001184", "open"),
+    377: ("a0c40000-0000-4000-8000-000000001122", "paid"),
+}
+
 # The company's register entries (invented: a KvK number starting with 0 is never issued).
 STORY_KVK = "09412000"
 # The identity reference the eHerkenning stub returns for Linda; the employer account is invited with it.
@@ -663,7 +679,7 @@ STORY_PEOPLE = [
 # exam-registration-and-certificate-issue. Where the employees were born: the examining body asks for it
 # besides the name and the birth date. Only the export of the registration list carries it.
 STORY_BIRTHPLACE = {"tom": "Utrecht", "youssef": "Amersfoort", "sanne": "Zeist", "daan": "Houten"}
-# The registration of the 8 October F-gassen exam: closes on Wednesday 7 October at 12.00 (board LqRolC);
+# The registration of the 8 October F-gassen exam: closes on Wednesday 7 October at 12.00 (board LqRoleC);
 # Linda's task for Youssef's birth date was seen on the morning of today.
 STORY_EXAM_CLOSES = (dt.date(2026, 10, 7), 12, 0)
 STORY_EMPLOYER_TOLD = (STORY_TODAY, 7, 45)
@@ -690,15 +706,15 @@ STORY_CAPACITY = {
 }
 
 
-# training-provider-course-days. What a participant brings to an F-gassen day (board MobielDetail, "Meenemen").
+# training-provider-course-days. What a participant brings to an F-gassen day (board MobileDetail, "Meenemen").
 STORY_BRING_LIST = {
     "FGAS-H": ["Een geldig legitimatiebewijs", "Uw huidige F-gassencertificaat", "Werkschoenen en werkkleding"],
 }
 # A second client company whose bookings fill the course days of the planner's Today (invented KvK number).
 STORY_OTHER_COMPANY = ("Klimaattechniek De Boer", "09413000")
 # Course days with a minimum and a decision date: (course, day, trainer, capacity, minimum, decide by, places booked, booking state).
-# Hybride warmtepomp on 22 October has 4 of minimum 6 and is decided by Thursday 8 October (board LqVandaag);
-# 26 November has 9 places free. The 5 October practical day is split into a morning and an afternoon (board LqRolB).
+# Hybride warmtepomp on 22 October has 4 of minimum 6 and is decided by Thursday 8 October (board LqToday);
+# 26 November has 9 places free. The 5 October practical day is split into a morning and an afternoon (board LqRoleB).
 STORY_COURSE_DAYS = [
     ("WP-HY", dt.date(2026, 10, 22), FATIMA, 12, 6, dt.date(2026, 10, 8), 4, "confirmed"),
     ("WP-HY", dt.date(2026, 11, 26), FATIMA, 12, 6, dt.date(2026, 11, 12), 3, "received"),
@@ -862,6 +878,13 @@ def booking_due(first: dt.date | None) -> str | None:
     return stamp(d, 12, 0)
 
 
+def invoice_attention(booking: dict) -> bool:
+    """CourseBooking.invoiceAttention, the calculation the register declares: confirmed or completed, and no
+    invoice yet or an overdue one (academy-invoices-on-the-portal T3)."""
+    past_confirmation = booking.get("lifecycle") in ("confirmed", "completed")
+    return past_confirmation and (not booking.get("invoiceRef") or booking.get("invoiceStatus") == "overdue")
+
+
 def booking_lifecycle(booking: dict, states: list[str]) -> str:
     """The booking's lifecycle, read from its participants' enrolments."""
     if not states:
@@ -986,6 +1009,27 @@ def stamp_certificate_copies(b: Builder) -> None:
         c["renewalLine"] = renewal
 
 
+def certificate_files(b: Builder) -> list[dict]:
+    """The PDF of every issued certificate of the story company (school-documents-on-the-portal T6), so Linda's
+    "Alle geldige certificaten downloaden" bundles them. The file is named as the ZIP names it (holder - course),
+    and its id is written onto the certificate's pdfDocumentRef once the load keeps it; the certificate reads
+    rendered from the start. Runs after stamp_certificate_copies; draws no random number."""
+    company = next(o["uuid"] for o in b.buckets["client-organisation"] if o["name"] == STORY_COMPANY)
+    files = []
+    for c in b.buckets["credential"]:
+        if c.get("organisationRef") != company or c.get("kind") != "certificate" or c.get("lifecycle") != "issued":
+            continue
+        c["pdfRenderStatus"] = "rendered"
+        issued = dt.datetime.fromisoformat(c["issuedAt"]).astimezone(AMS)
+        entry = file_of(c, f"{c['learnerName']} - {c['courseName']}.pdf", f"{c['courseName']}: {c['learnerName']}", [
+            f"Uitgegeven door {c['issuedBy']} op {issued.day} {MAAND[issued.month - 1]} {issued.year}",
+            c.get("validUntilLabel") or "Zonder einddatum", "", f"Controleer dit certificaat op {c['verificationUrl']}",
+        ])
+        entry["fileIdField"] = "pdfDocumentRef"
+        files.append(entry)
+    return files
+
+
 def add_story(b: Builder, school: dict, location: dict) -> None:
     """Jansen Installatietechniek BV and its four installers at the Warmtepompacademie, week 41 of 2026.
 
@@ -1015,6 +1059,7 @@ class JansenStory:
         self.add_credentials()
         self.add_course_days()
         self.add_booking_facts()
+        self.add_invoices()
         self.add_exam_registration()
 
     def add_rooms(self) -> None:
@@ -1037,6 +1082,9 @@ class JansenStory:
             }
             if spec["regulation"]:
                 fields["regulationSlug"] = spec["regulation"]
+            if key in STORY_PRICES:
+                amount, vat, note = STORY_PRICES[key]
+                fields.update({"price": {"amount": amount, "currency": "EUR"}, "vatRate": vat, "priceNote": note})
             self.courses[key] = self.b.add("course", fields)
             self.lessons[key] = []
             for order, (title, day, part, text) in enumerate(spec["lessons"], start=1):
@@ -1235,6 +1283,15 @@ class JansenStory:
             booking.update(facts["booking"])
             for e in rows:
                 e.update(facts["enrolments"][e["uuid"]])
+
+    def add_invoices(self) -> None:
+        """academy-invoices-on-the-portal T4: the board's two invoices on their bookings, and every booking's
+        invoiceAttention as OpenRegister materialises it (past confirmation, and no invoice or an overdue one)."""
+        for booking, _course, _sessions, _rows in self.bookings:
+            number = int(str(booking["bookingNumber"]).rsplit("-", 1)[-1]) if booking.get("bookingNumber") else None
+            if number in STORY_INVOICES:
+                booking["invoiceRef"], booking["invoiceStatus"] = STORY_INVOICES[number]
+            booking["invoiceAttention"] = invoice_attention(booking)
 
     def add_exam_registration(self) -> None:
         """exam-registration-and-certificate-issue: the registration list of the 8 October F-gassen exam with the
@@ -2154,6 +2211,7 @@ class TrainingYear:
         add_story(self.b, self.school, self.location)
         stamp_employer_copies(self.b)
         stamp_certificate_copies(self.b)
+        files = certificate_files(self.b)
 
         shipped = {r["slug"] for r in self.b.buckets["regulation"]}
         for rows in self.b.buckets.values():
@@ -2207,6 +2265,8 @@ class TrainingYear:
             },
             "paths": {},
             "components": {},
+            # The PDFs the load attaches to these rows (ExampleSetFiles); the import never reads this key.
+            "x-example-files": files,
         }
 
 

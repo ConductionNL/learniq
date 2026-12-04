@@ -214,9 +214,60 @@ class ExampleSetLoadCommandTest extends TestCase {
 			ExampleSetLoadCommand::describeGrants(grants: ['status' => 'portaliq-too-old'])
 		);
 		self::assertSame('Portal accounts: none to give.', ExampleSetLoadCommand::describeGrants(grants: ['status' => 'no-portal']));
+		self::assertSame('Portal accounts: skipped, portaliq is not installed.', ExampleSetLoadCommand::describeGrants(grants: ['status' => 'portaliq-absent']));
 		self::assertSame(
 			"Portal accounts: 1 given, 2 kept, 3 failed. 4 wait for the portal's organisation: set it, then load the set again. Refused: no-email, duplicate.",
 			ExampleSetLoadCommand::describeGrants(grants: ['status' => 'done', 'granted' => 1, 'kept' => 2, 'failed' => 3, 'waiting' => 4, 'reasons' => ['no-email', 'duplicate']])
 		);
 	}//end testDescribeGrantsWordsEachOutcome()
+
+	/**
+	 * The file step's line follows the set's line and words each outcome.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#requirement-an-example-sets-papers-carry-a-readable-file
+	 */
+	public function testTheFilesAreReported(): void {
+		$tester = $this->tester(
+			sets: $this->sets(known: true, result: ['objects' => 5, 'skipped' => 0, 'files' => ['added' => 6, 'kept' => 0, 'missing' => 0, 'failed' => 0]]),
+			portals: $this->portals(accounts: null),
+			grants: $this->grants(result: null)
+		);
+
+		self::assertSame(expected: Command::SUCCESS, actual: $tester->execute(['set' => 'mbo', '--no-accounts' => true]));
+		self::assertSame(expected: "Example set mbo: 5 objects in the set, 0 skipped.\nFiles: 6 added, 0 kept.\n", actual: $tester->getDisplay());
+
+		self::assertSame(
+			expected: 'Files: 1 added, 2 kept. 3 wait for a row the set did not load. 4 could not be kept: load the set again.',
+			actual: ExampleSetLoadCommand::describeFiles(files: ['added' => 1, 'kept' => 2, 'missing' => 3, 'failed' => 4])
+		);
+	}//end testTheFilesAreReported()
+	/**
+	 * The load writes the invitations of the set's conference rounds and says how many.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/parent-conferences/spec.md#requirement-loading-a-set-writes-the-invitations-of-its-rounds
+	 */
+	public function testTheLoadWritesTheConferenceInvitations(): void {
+		$invitations = $this->getMockBuilder(\OCA\Learniq\Service\ConferenceInvitations::class)
+			->disableOriginalConstructor()
+			->onlyMethods(['syncAllRounds'])
+			->getMock();
+		$invitations->expects(self::once())->method('syncAllRounds')->willReturn(27);
+
+		$tester = new CommandTester(
+			new ExampleSetLoadCommand(
+				$this->sets(known: true, result: ['objects' => 1, 'skipped' => 0]),
+				$this->portals(accounts: null),
+				$this->grants(result: null),
+				null,
+				$invitations
+			)
+		);
+		$tester->execute(['set' => 'mbo', '--no-accounts' => true]);
+
+		self::assertStringContainsString(needle: 'Conference invitations: 27 written.', haystack: $tester->getDisplay());
+	}//end testTheLoadWritesTheConferenceInvitations()
 }//end class

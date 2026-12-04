@@ -20,7 +20,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/today-first-per-school-role/specs/dashboard/spec.md#requirement-today-shows-one-first-today-card-per-role-from-the-roles-ordered-rules
+ * @spec openspec/changes/archive/2026-11-25-today-first-per-school-role/specs/dashboard/spec.md#requirement-today-shows-one-first-today-card-per-role-from-the-roles-ordered-rules
  */
 
 declare(strict_types=1);
@@ -29,6 +29,7 @@ namespace OCA\Learniq\Service\Today;
 
 use OCA\Learniq\Kernel\Contracts\DashboardRoleServiceInterface;
 use OCA\Learniq\Kernel\Contracts\SegmentServiceInterface;
+use OCP\IL10N;
 use OCP\IUser;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -36,7 +37,7 @@ use Throwable;
 /**
  * Answers the First today card for a user.
  *
- * @spec openspec/changes/today-first-per-school-role/specs/dashboard/spec.md#requirement-today-shows-one-first-today-card-per-role-from-the-roles-ordered-rules
+ * @spec openspec/changes/archive/2026-11-25-today-first-per-school-role/specs/dashboard/spec.md#requirement-today-shows-one-first-today-card-per-role-from-the-roles-ordered-rules
  */
 class FirstTodayService {
 
@@ -53,6 +54,13 @@ class FirstTodayService {
 	 * @var FirstTodayProbe
 	 */
 	private readonly FirstTodayProbe $probe;
+
+	/**
+	 * The role tiles on Today.
+	 *
+	 * @var TodayTiles
+	 */
+	private readonly TodayTiles $tiles;
 
 	/**
 	 * Constructor.
@@ -72,6 +80,7 @@ class FirstTodayService {
 	) {
 		$this->rules = new FirstTodayRules();
 		$this->probe = new FirstTodayProbe(reader: $reader);
+		$this->tiles = new TodayTiles(reader: $reader, probe: $this->probe);
 	}//end __construct()
 
 	/**
@@ -83,8 +92,8 @@ class FirstTodayService {
 	 * @return array<string, mixed>|null `role` (null when Today has no card for her), `rule` (null when nothing
 	 *                                   is first), `count` (0 when nothing is first) and the winning rule's facts.
 	 *
-	 * @spec openspec/changes/today-first-per-school-role/specs/dashboard/spec.md#requirement-today-shows-one-first-today-card-per-role-from-the-roles-ordered-rules
-	 * @spec openspec/changes/today-first-per-school-role/specs/dashboard/spec.md#requirement-a-mentor-switches-today-to-her-mentor-class
+	 * @spec openspec/changes/archive/2026-11-25-today-first-per-school-role/specs/dashboard/spec.md#requirement-today-shows-one-first-today-card-per-role-from-the-roles-ordered-rules
+	 * @spec openspec/changes/archive/2026-11-25-today-first-per-school-role/specs/dashboard/spec.md#requirement-a-mentor-switches-today-to-her-mentor-class
 	 */
 	public function cardFor(IUser $user, string $view=''): ?array {
 		try {
@@ -106,13 +115,10 @@ class FirstTodayService {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/today-first-per-school-role/specs/dashboard/spec.md#requirement-today-shows-one-first-today-card-per-role-from-the-roles-ordered-rules
+	 * @spec openspec/changes/archive/2026-11-25-today-first-per-school-role/specs/dashboard/spec.md#requirement-today-shows-one-first-today-card-per-role-from-the-roles-ordered-rules
 	 */
 	public function forUser(IUser $user, string $view=''): array {
-		$role = $this->rules->inView(
-			role: $this->rules->roleFor(primaryRole: $this->roles->resolvePrimaryRole(user: $user), segment: $this->segments->currentSegment()),
-			view: $view
-		);
+		$role = $this->roleOf(user: $user, view: $view);
 		if ($role === null) {
 			return ['role' => null, 'rule' => null, 'count' => 0];
 		}
@@ -125,5 +131,336 @@ class FirstTodayService {
 
 		return ($first ?? ['role' => $role, 'rule' => null, 'count' => 0]);
 	}//end forUser()
+
+	/**
+	 * The user's role tiles on Today, or null when they could not be read.
+	 *
+	 * @param IUser  $user The caller.
+	 * @param string $view The view asked for: '' or `mentor`.
+	 *
+	 * @return array<string, mixed>|null `role` (null when Today has no card for her), `tiles`, each
+	 *                                   `{id, count, ...}`, and `byTile`, the same tiles keyed for the manifest.
+	 *
+	 * @spec openspec/changes/archive/2026-11-25-today-first-per-school-role/specs/dashboard/spec.md#requirement-each-role-tile-counts-what-that-role-acts-on-and-opens-the-list-it-counts
+	 * @spec openspec/changes/archive/2026-11-25-today-first-per-school-role/tasks.md#T4
+	 */
+	public function tilesFor(IUser $user, string $view=''): ?array {
+		try {
+			$role = $this->roleOf(user: $user, view: $view);
+			if ($this->tiles->hasTiles(role: $role) === false) {
+				return ['role' => $role, 'tiles' => [], 'byTile' => []];
+			}
+
+			$tiles = $this->tiles->forRole(role: (string)$role, context: $this->reader->contextFor(user: $user));
+			return ['role' => $role, 'tiles' => $tiles, 'byTile' => $this->tiles->byTile(tiles: $tiles)];
+		} catch (Throwable $exception) {
+			$this->logger->error(
+				'[FirstTodayService] The tiles on Today could not be read: {msg}',
+				['msg' => $exception->getMessage(), 'exception' => $exception]
+			);
+			return null;
+		}
+	}//end tilesFor()
+
+	/**
+	 * The signed-in teacher's own lessons of today, for My lessons today.
+	 *
+	 * Null when the read failed, so the page says so instead of showing an
+	 * empty day.
+	 *
+	 * @param IUser $user The teacher.
+	 * @param IL10N $l10n The teacher's language.
+	 *
+	 * @return array{lessons: list<array<string, mixed>>}|null
+	 *
+	 * @spec openspec/specs/dashboard/spec.md#requirement-a-teachers-today-lists-her-own-lessons-of-the-day-with-what-each-register-says
+	 */
+	public function lessonsFor(IUser $user, IL10N $l10n): ?array {
+		try {
+			$context = $this->reader->contextFor(user: $user);
+			$groups = $this->ownGroups(context: $context);
+
+			return [
+				'lessons' => (new LessonsToday(l10n: $l10n))->rows(
+					groups: $groups,
+					uid: $context->uid(),
+					now: $context->now,
+					tests: $this->testsBySession()
+				),
+			];
+		} catch (Throwable $exception) {
+			$this->logger->error(
+				'[FirstTodayService] My lessons today could not be read: {msg}',
+				['msg' => $exception->getMessage(), 'exception' => $exception]
+			);
+			return null;
+		}
+	}//end lessonsFor()
+
+	/**
+	 * Per lesson id the title of the test it holds: a published assignment on that lesson that counts in a plan
+	 * (curriculumPlanComponentId), as the vo set writes 'SO woordjes unit 2' on the 4th hour.
+	 *
+	 * @return array<string, string>
+	 */
+	private function testsBySession(): array {
+		$tests = [];
+		foreach ($this->reader->rows(schema: 'assignment', filters: ['lifecycle' => 'published']) as $assignment) {
+			$assignment = (array)$assignment;
+			$sessionId  = (string)($assignment['sessionId'] ?? '');
+			$title      = (string)($assignment['title'] ?? '');
+			if ($sessionId === '' || $title === '' || (string)($assignment['curriculumPlanComponentId'] ?? '') === '') {
+				continue;
+			}
+
+			$tests[$sessionId] = ($tests[$sessionId] ?? $title);
+		}
+
+		return $tests;
+	}//end testsBySession()
+
+	/**
+	 * The hand-ins the signed-in teacher has to mark, per assignment of hers, for Marking.
+	 *
+	 * Null when the read failed, so the page says so instead of showing nothing to mark.
+	 *
+	 * @param IUser $user The teacher.
+	 * @param IL10N $l10n The teacher's language.
+	 *
+	 * @return array{rows: list<array<string, mixed>>, toMark: int, assignments: int, arrivedToday: int, arrivedLine: string}|null
+	 *
+	 * @spec openspec/specs/dashboard/spec.md#requirement-a-teachers-today-lists-the-hand-ins-she-has-to-mark-per-assignment
+	 */
+	public function reviewFor(IUser $user, IL10N $l10n): ?array {
+		try {
+			$context = $this->reader->contextFor(user: $user);
+			$groups = $this->ownGroups(context: $context);
+
+			$assignments = array_merge(
+				$this->reader->rows(schema: 'assignment', filters: ['lifecycle' => 'published']),
+				$this->reader->rows(schema: 'assignment', filters: ['lifecycle' => 'closed'])
+			);
+			$submissions = [];
+			foreach (['submitted', 'late', 'returned'] as $lifecycle) {
+				$submissions = array_merge($submissions, $this->reader->rows(schema: 'submission', filters: ['lifecycle' => $lifecycle]));
+			}
+
+			return (new ReviewToday(l10n: $l10n))->rows(
+				assignments: $assignments,
+				submissions: $submissions,
+				groups: $groups,
+				uid: $context->uid(),
+				now: $context->now
+			);
+		} catch (Throwable $exception) {
+			$this->logger->error(
+				'[FirstTodayService] Marking could not be read: {msg}',
+				['msg' => $exception->getMessage(), 'exception' => $exception]
+			);
+			return null;
+		}
+	}//end reviewFor()
+
+	/**
+	 * The pupils absent in the signed-in teacher's lessons of today, with why, for Absent in my lessons.
+	 *
+	 * Null when the read failed, so the page says so instead of showing nobody absent.
+	 *
+	 * @param IUser $user The teacher.
+	 * @param IL10N $l10n The teacher's language.
+	 *
+	 * @return array{rows: list<array<string, mixed>>, absent: int, pupils: int, pupilsLine: string}|null
+	 *
+	 * @spec openspec/specs/dashboard/spec.md#requirement-a-teachers-today-lists-the-pupils-absent-in-her-lessons-with-why
+	 */
+	public function absentFor(IUser $user, IL10N $l10n): ?array {
+		try {
+			$context = $this->reader->contextFor(user: $user);
+			$groups = $this->ownGroups(context: $context);
+			$learnerIds = [];
+			foreach ($groups as $group) {
+				foreach ((array)(((array)($group['cohort'] ?? []))['learnerIds'] ?? []) as $learnerId) {
+					if (is_string($learnerId) === true && $learnerId !== '') {
+						$learnerIds[$learnerId] = $learnerId;
+					}
+				}
+			}
+
+			return (new AbsentToday(l10n: $l10n))->rows(
+				groups: $groups,
+				profiles: $this->reader->profilesOf(learnerIds: array_values($learnerIds)),
+				uid: $context->uid(),
+				now: $context->now
+			);
+		} catch (Throwable $exception) {
+			$this->logger->error(
+				'[FirstTodayService] Absent in my lessons could not be read: {msg}',
+				['msg' => $exception->getMessage(), 'exception' => $exception]
+			);
+			return null;
+		}
+	}//end absentFor()
+
+	/**
+	 * The lessons of today of the groups the signed-in mentor mentors that she should know about, for Today in my
+	 * mentor group: the ones she teaches, cancelled ones, moved ones and ones a substitute teaches.
+	 *
+	 * Null when the read failed, so the page says so instead of showing a quiet day.
+	 *
+	 * @param IUser $user The mentor.
+	 * @param IL10N $l10n The mentor's language.
+	 *
+	 * @return array{rows: list<array<string, mixed>>, groupName: string}|null
+	 *
+	 * @spec openspec/specs/dashboard/spec.md#requirement-a-mentors-today-lists-what-happens-in-her-mentor-groups-lessons-today
+	 */
+	public function groupDayFor(IUser $user, IL10N $l10n): ?array {
+		try {
+			$context = $this->reader->contextFor(user: $user);
+			$uid = $context->uid();
+			$groups = [];
+			$learnerIds = [];
+			foreach ($this->reader->groupsToday(context: $context, own: false, withCancelled: true) as $group) {
+				$cohort = (array)($group['cohort'] ?? []);
+				if (($cohort['mentorId'] ?? null) !== $uid) {
+					continue;
+				}
+
+				$group['subjectTeachers'] = $this->reader->subjectTeachersOf(cohortId: (string)($cohort['id'] ?? ($cohort['uuid'] ?? '')));
+				$groups[] = $group;
+				foreach ((array)($cohort['learnerIds'] ?? []) as $learnerId) {
+					if (is_string($learnerId) === true && $learnerId !== '') {
+						$learnerIds[$learnerId] = $learnerId;
+					}
+				}
+			}
+
+			return (new GroupDayToday(l10n: $l10n))->rows(
+				groups: $groups,
+				profiles: $this->reader->profilesOf(learnerIds: array_values($learnerIds)),
+				uid: $uid
+			);
+		} catch (Throwable $exception) {
+			$this->logger->error(
+				'[FirstTodayService] Today in my mentor group could not be read: {msg}',
+				['msg' => $exception->getMessage(), 'exception' => $exception]
+			);
+			return null;
+		}
+	}//end groupDayFor()
+
+	/**
+	 * The teacher's own groups of today, each with its subject teachers per course.
+	 *
+	 * @param TodayContext $context The teacher and now.
+	 *
+	 * @return list<array<string, mixed>>
+	 */
+	private function ownGroups(TodayContext $context): array {
+		$groups = [];
+		foreach ($this->reader->groupsToday(context: $context, own: true) as $group) {
+			$cohort = (array)($group['cohort'] ?? []);
+			$group['subjectTeachers'] = $this->reader->subjectTeachersOf(cohortId: (string)($cohort['id'] ?? ($cohort['uuid'] ?? '')));
+			$groups[] = $group;
+		}
+
+		return $groups;
+	}//end ownGroups()
+
+	/**
+	 * The hours of the user's BPV students that wait for their company, per company, or null when they could not be read.
+	 *
+	 * @param IUser $user The caller, as school coach.
+	 *
+	 * @return array<string, mixed>|null `companies`, the longest waiting first (PlacementFacts::hoursPerCompany()).
+	 *
+	 * @spec openspec/specs/bpv/spec.md#requirement-the-bpv-begeleiders-today-gathers-her-students
+	 */
+	public function hoursPerCompanyFor(IUser $user): ?array {
+		try {
+			$context = $this->reader->contextFor(user: $user);
+			$placements = $this->reader->rows(schema: 'bpv-placement', filters: ['schoolCoachId' => $context->uid()]);
+			if ($placements === []) {
+				return ['companies' => []];
+			}
+
+			return [
+				'companies' => (new PlacementFacts())->hoursPerCompany(
+					bpv: [
+						'placements' => $placements,
+						'weeks' => $this->reader->rows(schema: 'bpv-hour-week', filters: ['lifecycle' => 'submitted']),
+					],
+					context: $context
+				),
+			];
+		} catch (Throwable $exception) {
+			$this->logger->error(
+				'[FirstTodayService] The BPV hours on Today could not be read: {msg}',
+				['msg' => $exception->getMessage(), 'exception' => $exception]
+			);
+			return null;
+		}
+	}//end hoursPerCompanyFor()
+
+	/**
+	 * What waits for the exam committee: the results to establish per sitting and the open items, or null when they could not be read.
+	 *
+	 * Only a member of a school's exam committee (FirstTodayRules::ROLE_EXAM_COMMITTEE) reads anything; for
+	 * everybody else both lists are empty.
+	 *
+	 * @param IUser $user The caller.
+	 *
+	 * @return array<string, mixed>|null `sittings` (ExamFacts::resultsPerSitting()) and `agenda` (ExamFacts::agenda()).
+	 *
+	 * @spec openspec/changes/archive/2026-11-25-exam-committee-today-and-keuzedelen/tasks.md#T3
+	 */
+	public function examCommitteeFor(IUser $user): ?array {
+		try {
+			if ($this->roleOf(user: $user, view: '') !== FirstTodayRules::ROLE_EXAM_COMMITTEE) {
+				return ['sittings' => [], 'agenda' => []];
+			}
+
+			$facts = new ExamFacts();
+			$results = $this->reader->rows(schema: 'grade-entry', filters: ['lifecycle' => 'published']);
+
+			return [
+				'sittings' => $facts->resultsPerSitting(
+					exam: [
+						'results' => $results,
+						'sittings' => $this->reader->rows(schema: 'exam-sitting', filters: ['lifecycle' => 'planned']),
+						'exams' => $this->reader->rows(schema: 'exam'),
+					]
+				),
+				'agenda' => $facts->agenda(
+					open: [
+						'objections' => $this->reader->rows(schema: 'exam-objection'),
+						'results' => $results,
+						'exemptions' => $this->reader->rows(schema: 'exemption-case'),
+					]
+				),
+			];
+		} catch (Throwable $exception) {
+			$this->logger->error(
+				'[FirstTodayService] What waits for the exam committee could not be read: {msg}',
+				['msg' => $exception->getMessage(), 'exception' => $exception]
+			);
+			return null;
+		}
+	}//end examCommitteeFor()
+
+	/**
+	 * The user's role on Today in the view she asked for.
+	 *
+	 * @param IUser  $user The caller.
+	 * @param string $view The view asked for: '' or `mentor`.
+	 *
+	 * @return string|null A role of FirstTodayRules, or null when Today has none for her.
+	 */
+	private function roleOf(IUser $user, string $view): ?string {
+		return $this->rules->inView(
+			role: $this->rules->roleFor(primaryRole: $this->roles->resolvePrimaryRole(user: $user), segment: $this->segments->currentSegment()),
+			view: $view
+		);
+	}//end roleOf()
 
 }//end class

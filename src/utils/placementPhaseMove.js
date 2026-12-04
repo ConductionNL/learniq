@@ -9,7 +9,7 @@
  * write of `phase`; it sends `phaseOverride: { phase }`, which the server
  * stamps with who and when and keeps until one of the facts changes.
  *
- * @spec openspec/changes/bpv-coach-today-and-placement-board/specs/bpv/spec.md#requirement-a-placement-has-a-phase-that-follows-its-facts-and-says-when-it-is-late
+ * @spec openspec/specs/bpv/spec.md#requirement-a-placement-has-a-phase-that-follows-its-facts-and-says-when-it-is-late
  */
 
 import { objectsUrl } from './customPages.js'
@@ -23,7 +23,7 @@ export const PLACEMENT_PHASES = ['searching', 'agreement', 'running', 'assessmen
  * @param {string} phase The column the card was dropped in.
  * @return {{phaseOverride: {phase: string}}} The PATCH body.
  * @throws {Error} When the column is not a phase.
- * @spec openspec/changes/bpv-coach-today-and-placement-board/specs/bpv/spec.md#requirement-a-placement-has-a-phase-that-follows-its-facts-and-says-when-it-is-late
+ * @spec openspec/specs/bpv/spec.md#requirement-a-placement-has-a-phase-that-follows-its-facts-and-says-when-it-is-late
  */
 export function phaseMovePatch(phase) {
 	if (!PLACEMENT_PHASES.includes(phase)) {
@@ -38,7 +38,7 @@ export function phaseMovePatch(phase) {
  * @param {{patch: (url: string, body: object) => Promise<{data: object}>}} http An axios-like client.
  * @param {(url: string) => string} [urlOf] Makes the app-relative URL absolute (generateUrl).
  * @return {(move: {card: object, toKey: string, value?: string}) => Promise<object>} The handler.
- * @spec openspec/changes/bpv-coach-today-and-placement-board/specs/bpv/spec.md#requirement-a-placement-has-a-phase-that-follows-its-facts-and-says-when-it-is-late
+ * @spec openspec/specs/bpv/spec.md#requirement-a-placement-has-a-phase-that-follows-its-facts-and-says-when-it-is-late
  */
 export function placementPhaseMover(http, urlOf = (url) => url) {
 	return async ({ card, toKey, value }) => {

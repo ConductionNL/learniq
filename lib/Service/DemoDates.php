@@ -30,7 +30,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/demo-dates-follow-the-load-week/specs/example-sets/spec.md#requirement-a-load-moves-every-date-to-the-week-it-runs-in
+ * @spec openspec/specs/example-sets/spec.md#requirement-a-load-moves-every-date-to-the-week-it-runs-in
  */
 
 declare(strict_types=1);
@@ -44,7 +44,7 @@ use Throwable;
 /**
  * Moves the dates of an example set by whole weeks.
  *
- * @spec openspec/changes/demo-dates-follow-the-load-week/specs/example-sets/spec.md#requirement-a-load-moves-every-date-to-the-week-it-runs-in
+ * @spec openspec/specs/example-sets/spec.md#requirement-a-load-moves-every-date-to-the-week-it-runs-in
  */
 class DemoDates {
 
@@ -72,10 +72,12 @@ class DemoDates {
 
 	/**
 	 * What may stand between two days of one phrase: "3, 4 en 10", "17 - 25",
-	 * "17 tot en met zondag 25". A weekday only after a range word, so
-	 * "Groep 7, maandag 5 oktober" keeps its group number.
+	 * "17 tot en met zondag 25", "dinsdag 20 en woensdag 21". A weekday only
+	 * after "en" or a range word, never after a comma, so "Groep 7, maandag
+	 * 5 oktober" keeps its group number. A load moves whole weeks, so the
+	 * weekday words stay true.
 	 */
-	private const SEPARATOR = '(?:, | en |(?: - | tot en met | t\/m )(?:(?:maandag|dinsdag|woensdag|donderdag|vrijdag|zaterdag|zondag) )?)';
+	private const SEPARATOR = '(?:, |(?: en | - | tot en met | t\/m )(?:(?:maandag|dinsdag|woensdag|donderdag|vrijdag|zaterdag|zondag) )?)';
 
 	/**
 	 * The full month names, by number.
@@ -105,7 +107,7 @@ class DemoDates {
 	 *
 	 * @return int Days, a multiple of 7; negative before the boards' week.
 	 *
-	 * @spec openspec/changes/demo-dates-follow-the-load-week/specs/example-sets/spec.md#requirement-a-load-moves-every-date-to-the-week-it-runs-in
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-load-moves-every-date-to-the-week-it-runs-in
 	 */
 	public function offsetFor(DateTimeImmutable $today): int {
 		$zone   = new DateTimeZone(self::ZONE);
@@ -124,7 +126,7 @@ class DemoDates {
 	 *
 	 * @return mixed
 	 *
-	 * @spec openspec/changes/demo-dates-follow-the-load-week/specs/example-sets/spec.md#requirement-a-load-moves-every-date-to-the-week-it-runs-in
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-load-moves-every-date-to-the-week-it-runs-in
 	 */
 	public function shift(mixed $value, int $days): mixed {
 		if ($days === 0) {
@@ -154,7 +156,7 @@ class DemoDates {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/demo-dates-follow-the-load-week/specs/example-sets/spec.md#requirement-a-load-moves-every-date-to-the-week-it-runs-in
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-load-moves-every-date-to-the-week-it-runs-in
 	 */
 	public function shiftString(string $text, int $days): string {
 		if ($days === 0 || preg_match('/\d/', $text) !== 1) {

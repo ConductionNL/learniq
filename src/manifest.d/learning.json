@@ -565,6 +565,21 @@
 					}
 				},
 				{
+					"id": "InvoicesNeedingAttentionMenu",
+					"label": "Invoices needing attention",
+					"icon": "Cash",
+					"route": "InvoicesNeedingAttention",
+					"order": 55,
+					"visibleIf": {
+						"user.primaryRole": {
+							"in": [
+								"administration-manager",
+								"admin"
+							]
+						}
+					}
+				},
+				{
 					"id": "SessionsThisWeekMenu",
 					"label": "This week's sessions",
 					"icon": "Calendar",
@@ -739,7 +754,7 @@
 			"config": {
 				"register": "learniq",
 				"schema": "Course",
-				"_note": "Board LqCursus (G2): the lessons first, then the course as a card with its figures, the other lists as tabs, sharing outside the school beside it. The outline editor (chapters with lessons, move and add inline) is an nc-vue widget still to come.",
+				"_note": "Board LqCourse (G2): the lessons first, then the course as a card with its figures, the other lists as tabs, sharing outside the school beside it. The outline editor (chapters with lessons, move and add inline) is an nc-vue widget still to come.",
 				"lifecycleActions": {
 					"field": "lifecycle"
 				},
@@ -2401,6 +2416,11 @@
 					"showMassDelete": true
 				},
 				"countText": "{shown} of {total} groups",
+				"headerMeta": "{source}",
+				"headerMetaSource": {
+					"url": "/apps/learniq/api/cohorts/sync-line",
+					"responsePath": "line"
+				},
 				"searchPlaceholder": "Search by group or mentor",
 				"quickFilters": [
 					{
@@ -2441,7 +2461,7 @@
 			"config": {
 				"register": "learniq",
 				"schema": "Cohort",
-				"_note": "Board LqGroep (G2): figures (lessons, enrolments, open signals), lessons today and attendance signals on the overview, the group facts and notes; teachers, work groups and the class space beside it.",
+				"_note": "Board LqGroup (G2): figures (lessons, enrolments, open signals), lessons today and attendance signals on the overview, the group facts and notes; teachers, work groups and the class space beside it.",
 				"lifecycleActions": {
 					"field": "lifecycle"
 				},
@@ -3336,6 +3356,85 @@
 			}
 		},
 		{
+			"id": "InvoicesNeedingAttention",
+			"route": "/course-bookings/invoices-needing-attention",
+			"type": "index",
+			"title": "Invoices needing attention",
+			"_note": "academy-invoices-on-the-portal T3 (board warmtepompacademie/LqRoleC, 'Facturen die aandacht vragen'): the company bookings past confirmation whose invoice is missing (no price, no company e-mail address, no shillinq administration, or a refused raise) or overdue. invoiceAttention is OpenRegister's materialised calculation on the booking; shillinq owns the invoice itself, so the list shows the booking and its invoice status only. Read only: a booking is fixed at its course or company, after which the next re-derivation asks shillinq again.",
+			"config": {
+				"register": "learniq",
+				"schema": "CourseBooking",
+				"showTitle": true,
+				"readOnly": true,
+				"filter": {
+					"invoiceAttention": true
+				},
+				"columns": [
+					{
+						"key": "bookingNumber",
+						"label": "Booking number"
+					},
+					{
+						"key": "courseName",
+						"label": "Course"
+					},
+					{
+						"key": "dayLabel",
+						"label": "Course day"
+					},
+					{
+						"key": "participantCount",
+						"label": "Places"
+					},
+					{
+						"key": "confirmedAt",
+						"label": "Confirmed on",
+						"formatter": "date"
+					},
+					{
+						"key": "invoiceStatus",
+						"label": "Invoice",
+						"enum": [
+							"open",
+							"paid",
+							"overdue",
+							"credited"
+						],
+						"enumLabels": {
+							"open": "Open",
+							"paid": "Paid",
+							"overdue": "Overdue",
+							"credited": "Credited"
+						},
+						"colorMap": {
+							"open": "default",
+							"paid": "success",
+							"overdue": "error",
+							"credited": "default"
+						}
+					}
+				],
+				"quickFilters": [
+					{
+						"label": "All",
+						"filter": {},
+						"showCount": true,
+						"default": true
+					},
+					{
+						"label": "Overdue",
+						"filter": {
+							"invoiceStatus": "overdue"
+						},
+						"showCount": true
+					}
+				],
+				"defaultSort": "confirmedAt",
+				"countText": "{shown} of {total} bookings",
+				"bulkNoun": "bookings"
+			}
+		},
+		{
 			"id": "CourseParticipantDetail",
 			"route": "/course-participants/:id",
 			"type": "detail",
@@ -3780,7 +3879,7 @@
 			"config": {
 				"register": "learniq",
 				"schema": "Session",
-				"_note": "Board LqLes (G2): presence and assignments as figures, notes and assignments on the overview, online joining, materials and the agenda beside it. The check-in code card stays the header action (SelfCheckInDialog).",
+				"_note": "Board LqLesson (G2): presence and assignments as figures, notes and assignments on the overview, online joining, materials and the agenda beside it. The check-in code card stays the header action (SelfCheckInDialog).",
 				"lifecycleActions": {
 					"field": "lifecycle"
 				},
@@ -5694,7 +5793,7 @@
 			"config": {
 				"register": "learniq",
 				"schema": "item-bank",
-				"_note": "Board LqItembank (G2): the bank as a card and its items under it, the items as a tab too. QTI import stays a header action (lane C owns the dialog).",
+				"_note": "Board LqItemBank (G2): the bank as a card and its items under it, the items as a tab too. QTI import stays a header action (lane C owns the dialog).",
 				"lifecycleActions": {
 					"field": "lifecycle"
 				},
@@ -5979,7 +6078,7 @@
 			"config": {
 				"register": "learniq",
 				"schema": "exam",
-				"_note": "Board LqToetsInstellingen (G2): when and for whom the test is open (window, access code), the test settings, results and accommodations as tabs; course and group beside it.",
+				"_note": "Board LqTestSettings (G2): when and for whom the test is open (window, access code), the test settings, results and accommodations as tabs; course and group beside it.",
 				"lifecycleActions": {
 					"field": "lifecycle"
 				},
@@ -6845,7 +6944,7 @@
 			"config": {
 				"register": "learniq",
 				"schema": "grade-scale",
-				"_note": "Board LqCijferschaal (G2): figures (lowest and highest grade, pass mark, entries in use), the scale as a card, its bands from the record, and the grades on this scale as a tab. @spec openspec/specs/grading/spec.md#requirement-a-school-defines-its-own-grade-scales @spec openspec/specs/grading/spec.md#requirement-the-scale-decides-how-a-final-grade-is-rounded-and-whether-it-passes",
+				"_note": "Board LqGradeScale (G2): figures (lowest and highest grade, pass mark, entries in use), the scale as a card, its bands from the record, and the grades on this scale as a tab. @spec openspec/specs/grading/spec.md#requirement-a-school-defines-its-own-grade-scales @spec openspec/specs/grading/spec.md#requirement-the-scale-decides-how-a-final-grade-is-rounded-and-whether-it-passes",
 				"lifecycleActions": {
 					"field": "lifecycle"
 				},
@@ -7295,7 +7394,7 @@
 			"config": {
 				"register": "learniq",
 				"schema": "grade-entry",
-				"_note": "Board LqCijfer (G2): the grade large with its weight and period, the facts of the entry and the comment for the learner; linked test, learner and group beside it. Lifecycle (publish) stays in the header actions.",
+				"_note": "Board LqGrade (G2): the grade large with its weight and period, the facts of the entry and the comment for the learner; linked test, learner and group beside it. Lifecycle (publish) stays in the header actions.",
 				"lifecycleActions": {
 					"field": "lifecycle"
 				},
@@ -8159,7 +8258,7 @@
 			"config": {
 				"register": "learniq",
 				"schema": "learning-plan",
-				"_note": "Board LqLeerplan (G2): goals and support measures from the record, evaluations and support requests, the OPP outflow and growth beside it when set; the plan documents as a tab.",
+				"_note": "Board LqLearningPlan (G2): goals and support measures from the record, evaluations and support requests, the OPP outflow and growth beside it when set; the plan documents as a tab.",
 				"lifecycleActions": {
 					"field": "lifecycle"
 				},
@@ -8705,7 +8804,7 @@
 			"config": {
 				"register": "learniq",
 				"schema": "group-plan",
-				"_note": "Board LqGroepsplan (G2): the plan as a card, the group goals from the record, subgroups and evaluations as tabs, the results analysis beside it.",
+				"_note": "Board LqGroupPlan (G2): the plan as a card, the group goals from the record, subgroups and evaluations as tabs, the results analysis beside it.",
 				"lifecycleActions": {
 					"field": "lifecycle"
 				},

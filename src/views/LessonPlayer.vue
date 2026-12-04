@@ -185,6 +185,10 @@
 									class="lesson-player__block-video"
 									controls
 									:src="materialFor(block).url">
+									<track
+										v-if="captionsFor(materialFor(block))"
+										v-bind="captionsFor(materialFor(block))"
+										default>
 									{{ materialFor(block).title }}
 								</video>
 								<a
@@ -434,6 +438,7 @@ import BookOpenPageVariantOutline from 'vue-material-design-icons/BookOpenPageVa
 import LockOutline from 'vue-material-design-icons/LockOutline.vue'
 import MaterialAttribution from '../components/openMaterial/MaterialAttribution.vue'
 import { OPEN_MATERIAL_API } from '../services/openMaterial.js'
+import { captionTrack } from '../utils/captionTrack.js'
 import { buildCmi5LaunchUrl } from '../utils/cmi5Launch.js'
 import { playerVisibleBlocks } from '../utils/lessonBlocks.js'
 import { completionBelongsTo, currentEnrolment } from '../utils/lessonCompletion.js'
@@ -1137,6 +1142,19 @@ export default {
 		},
 
 		/**
+		 * The captions track of a video material, or null when it names no
+		 * captions file (WCAG 2.1 SC 1.2.2).
+		 *
+		 * @param {object} material The Material object.
+		 * @return {object|null} The `<track>` attributes.
+		 *
+		 * @spec openspec/changes/own-conformance-record-passes-wcag-aa/specs/accessibility-evidence/spec.md#requirement-a-video-material-carries-its-captions
+		 */
+		captionsFor(material) {
+			return captionTrack(material, (lang) => this.t('learniq', 'Captions ({language})', { language: lang }))
+		},
+
+		/**
 		 * Human-readable label for a Material.kind value.
 		 *
 		 * @param {string} kind Material.kind value.
@@ -1594,24 +1612,22 @@ export default {
 		 * Resolve `Lesson.contentRef` (an nc:files path, per the schema's own
 		 * description) into a URL the browser can load in an iframe.
 		 *
-		 * No backend controller resolves this path today (grepped
-		 * `lib/Controller/*.php` and `appinfo/routes.php`: zero hits) — this
-		 * calls OpenRegister's existing generic per-object files download
-		 * route as the best-evidenced integration point
-		 * (design.md Decision 4). Isolated in its own method exactly so a
-		 * wrong guess here costs one method, not the SCORM/cmi5 runtime logic.
+		 * Served by learniq's `GET /api/lessons/{lessonId}/package/{path}`
+		 * (LessonPackageController), under the caller's read of the lesson.
+		 * OpenRegister's per-object files download zips every file of the
+		 * object and ignores `path`, so the SCO never loaded through it.
 		 *
 		 * @return {string}
-		 * @spec openspec/changes/archive/2026-09-28-lesson-player-runtime/design.md#decision-4-content-url-resolution--openregisters-generic-object-files-endpoint-documented-as-unverified
+		 * @spec openspec/specs/course-management/spec.md#scenario-a-single-sco-scorm-12-package
 		 */
 		resolveContentUrl() {
-			const contentRef = this.lesson?.contentRef ?? ''
-			return generateUrl(
-				'/apps/openregister/api/objects/learniq/lesson/'
-					+ this.lessonId
-					+ '/files/download?path='
-					+ encodeURIComponent(contentRef),
-			)
+			// The package is unpacked under Learniq/<tenant>/<courseId>/scorm/ in the
+			// importer's Files; learniq serves its files per lesson, so the SCO's
+			// relative links (images, scripts, pages) resolve against the same route.
+			const contentRef = String(this.lesson?.contentRef ?? '')
+			const launch = contentRef.replace(/^\/?Learniq\/[^/]+\/[^/]+\/scorm\//, '')
+			return generateUrl('/apps/learniq/api/lessons/{lessonId}/package/', { lessonId: this.lessonId })
+				+ launch.split('/').map(encodeURIComponent).join('/')
 		},
 
 		/**
@@ -1815,7 +1831,7 @@ export default {
 }
 
 .lesson-player__manual-complete-error {
-	color: var(--color-error);
+	color: var(--color-error-text);
 	margin: 0;
 	font-size: 0.9em;
 }

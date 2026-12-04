@@ -7,15 +7,15 @@
  * account (`PORTAL_DESIGN_PASSWORD`). The company boards (Petra Bakker,
  * eHerkenning) are wave 2 (W2-7) and not checked here.
  *
- * @spec openspec/changes/example-portal-declares-its-site/specs/example-sets/spec.md
+ * @spec openspec/changes/archive/2026-11-28-example-portal-declares-its-site/specs/example-sets/spec.md
  * @spec openspec/specs/bpv/spec.md#requirement-the-hours-bar-shows-approved-waiting-and-returned-hours
- * @spec openspec/changes/site-workplace-trainer-portal-design/specs/portal-contribution/spec.md
+ * @spec openspec/specs/portal-contribution/spec.md
  * @spec openspec/changes/portal-board-checks-run-on-a-real-instance/specs/example-sets/spec.md#requirement-the-board-checks-run-against-any-instance-that-loaded-the-sets
- * @spec openspec/changes/school-portals-match-their-boards/specs/example-sets/spec.md#requirement-the-portal-declarations-follow-their-boards
- * @spec openspec/changes/school-documents-on-the-portal/specs/portal-contribution/spec.md#requirement-each-school-audience-offers-its-own-documents-grouped-per-record
- * @spec openspec/changes/bpv-hours-per-day/specs/bpv/spec.md#requirement-a-week-of-bpv-hours-holds-its-days
- * @spec openspec/changes/bpv-hours-per-day/specs/bpv/spec.md#requirement-a-returned-week-names-the-day-and-the-question
- * @spec openspec/changes/bpv-hours-per-day/specs/portal-contribution/spec.md#requirement-a-student-writes-hours-per-day-and-keeps-a-draft
+ * @spec openspec/specs/example-sets/spec.md#requirement-the-portal-declarations-follow-their-boards
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-each-school-audience-offers-its-own-documents-grouped-per-record
+ * @spec openspec/specs/bpv/spec.md#requirement-a-week-of-bpv-hours-holds-its-days
+ * @spec openspec/specs/bpv/spec.md#requirement-a-returned-week-names-the-day-and-the-question
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-a-student-writes-hours-per-day-and-keeps-a-draft
  */
 
 import type { APIRequestContext } from '@playwright/test'
@@ -101,7 +101,7 @@ test.describe('esdoornveen: the website', () => {
 		await boardShot(
 			page,
 			PORTAL,
-			info.project.name === 'phone' ? 'MobielHome-signed-out' : 'Home',
+			info.project.name === 'phone' ? 'MobileHome-signed-out' : 'Home',
 			info,
 		)
 	})
@@ -187,13 +187,14 @@ test.describe('esdoornveen: Mijn Esdoornveen (Milan de Groot)', () => {
 			'Werkplan gemaakt',
 			'Tussenbeoordeling',
 			dated('13 oktober 2026'),
-			'januari 2027',
+			// The end of his placement, moved with the load week like every date.
+			dated('januari 2027'),
 		])
 		await expectNoSeriousAxeFinding(page)
 		await boardShot(page, PORTAL, 'Detail', info)
 	})
 
-	test('MijnLijst: the hours bar', async ({ browser }, info) => {
+	test('MyList: the hours bar', async ({ browser }, info) => {
 		await ensurePortalAccount(
 			MILAN.user,
 			'student',
@@ -215,7 +216,8 @@ test.describe('esdoornveen: Mijn Esdoornveen (Milan de Groot)', () => {
 			'96',
 			'Wacht op goedkeuring',
 			'Teruggestuurd',
-			'2026-W40',
+			// A week of the set, moved with the load week (2026-W40 on the board).
+			/\b\d{4}-W\d{2}\b/,
 		])
 		if (info.project.name === 'phone') {
 			await expectNoHorizontalScroll(page)
@@ -224,12 +226,15 @@ test.describe('esdoornveen: Mijn Esdoornveen (Milan de Groot)', () => {
 		await boardShot(
 			page,
 			PORTAL,
-			info.project.name === 'phone' ? 'MobielDetail' : 'MijnLijst',
+			info.project.name === 'phone' ? 'MobileDetail' : 'MyList',
 			info,
 		)
 	})
 
-	test('Documenten: his agreement waits on the company', async ({ browser }, info) => {
+	// school-documents-on-the-portal T7, decision 29 Nov 2026 (option (a)): the mbo set
+	// seeds Milan's POK signed by all three, so the page reads that; the board's
+	// "Wacht op leerbedrijf" is the state of a POK still waiting on the company.
+	test('Documenten: his agreement is signed by all three', async ({ browser }, info) => {
 		await ensurePortalAccount(
 			MILAN.user,
 			'student',
@@ -248,13 +253,46 @@ test.describe('esdoornveen: Mijn Esdoornveen (Milan de Groot)', () => {
 		await expectTexts(page, [
 			'Overeenkomsten',
 			'Bakker Techniek BV',
-			'Wacht op leerbedrijf',
+			'Ondertekend door alle drie',
 		])
 		if (info.project.name === 'phone') {
 			await expectNoHorizontalScroll(page)
 		}
 		await expectNoSeriousAxeFinding(page)
 		await boardShot(page, PORTAL, 'Documenten', info)
+	})
+
+	// school-documents-on-the-portal T3: he asks for an overview of his
+	// results; the set gives him one final grade (Mechatronica (niveau 4),
+	// 6.7, achieved), so the overview is made and joins his documents.
+	// @e2e portal-contribution::milans-results-for-a-job-application
+	test('Documenten: he asks for an overview of his results', async ({ browser }, info) => {
+		await ensurePortalAccount(
+			MILAN.user,
+			'student',
+			{ learnerRef: MILAN.ref },
+			MILAN.name,
+		)
+		const page = await signInAs(
+			browser,
+			PORTAL,
+			MILAN.user,
+			info.project.use.viewport ?? { width: 1440, height: 1000 },
+		)
+		await page.goto(
+			`${siteUrl(PORTAL)}&route=${encodeURIComponent('/mijn/learniq/studentDocuments')}`,
+		)
+		await page
+			.getByRole('button', { name: 'Vraag een cijferoverzicht aan' })
+			.first()
+			.click()
+		await expect(
+			page.getByText(/Cijferoverzicht, schooljaar \d{4}-\d{4}/).first(),
+		).toBeVisible({ timeout: 15_000 })
+		if (info.project.name === 'phone') {
+			await expectNoHorizontalScroll(page)
+		}
+		await expectNoSeriousAxeFinding(page)
 	})
 })
 
@@ -449,6 +487,45 @@ test.describe.serial('esdoornveen: hours per day (Milan and Petra)', () => {
 		await expectTexts(milan!.page, [row.isoWeek, 'Bewaard voor later'])
 	})
 
+	test('he adds a photo to his Monday, and it stays when he saves the day again', async () => {
+		// The phone form sends the day multipart with its photo beside it
+		// (bpv-hours-per-day T4; portaliq an-endpoint-form-may-carry-files).
+		const jpeg = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10, 0x4a, 0x46, 0x49, 0x46, 0x00, 0xff, 0xd9])
+		const withPhoto = await milan!.page.request.post(
+			'/apps/portaliq/portal/api/actions/learniq/writeHourDay',
+			{
+				headers: { Authorization: `Bearer ${milan!.token}` },
+				multipart: {
+					...day('08:00', 'keep'),
+					'photo[]': { name: 'bord.jpg', mimeType: 'image/jpeg', buffer: jpeg },
+				},
+			},
+		)
+		expect(withPhoto.status(), await withPhoto.text()).toBeLessThan(300)
+		expect((await withPhoto.json()).photoKept).toBe(true)
+		const photoRef = String((await storedWeek()).days[0].photoRef ?? '')
+		expect(photoRef, 'the Monday names its photo').not.toBe('')
+
+		// A file that is no image is refused, and the day stays as it was.
+		const pdf = await milan!.page.request.post(
+			'/apps/portaliq/portal/api/actions/learniq/writeHourDay',
+			{
+				headers: { Authorization: `Bearer ${milan!.token}` },
+				multipart: {
+					...day('09:00', 'keep'),
+					'photo[]': { name: 'notes.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4') },
+				},
+			},
+		)
+		expect(pdf.status()).toBe(422)
+		expect(Number((await storedWeek()).days[0].hours)).toBe(8)
+
+		// Saving the day again without a photo keeps the one he added.
+		const again = await act(milan!, 'writeHourDay', day('08:00', 'keep'))
+		expect(again.status(), await again.text()).toBeLessThan(300)
+		expect(String((await storedWeek()).days[0].photoRef ?? '')).toBe(photoRef)
+	})
+
 	test('he sends the week, and it waits for Petra', async () => {
 		const sent = await act(milan!, 'writeHourDay', day('08:00', 'send'))
 		expect(sent.status(), await sent.text()).toBeLessThan(300)
@@ -463,6 +540,27 @@ test.describe.serial('esdoornveen: hours per day (Milan and Petra)', () => {
 				{ timeout: 20_000 },
 			)
 			.toBe(true)
+	})
+
+	// @e2e openspec/specs/bpv/spec.md#requirement-the-trainer-reads-whose-week-it-is
+	test('Petra\'s overview names the student and the days of the waiting week', async () => {
+		// The readable copies on the week, stamped on its write.
+		const row = await storedWeek()
+		expect(row.learnerName).toBe(MILAN.name)
+		expect(String(row.weekLabel)).toMatch(/^\d{1,2} (\S+ )?tot en met \d{1,2} \S+$/)
+
+		// Her "Hours to approve" task reads them, not "2026-W40".
+		await petra!.page.goto(`${siteUrl(PORTAL)}&route=${encodeURIComponent('/mijn')}`)
+		const tasks = petra!.page.getByTestId('mijn-tasks-block')
+		await expect(
+			tasks.getByText(String(row.weekLabel), { exact: false }).first(),
+			'the waiting week by its days',
+		).toBeVisible({ timeout: 20_000 })
+		await expect(
+			tasks.getByText(MILAN.name, { exact: false }).first(),
+			'the waiting week by its student',
+		).toBeVisible()
+		await expect(tasks.getByText(String(row.isoWeek), { exact: true })).toHaveCount(0)
 	})
 
 	test('Petra returns the week naming the Monday, with her question', async () => {
@@ -517,5 +615,108 @@ test.describe.serial('esdoornveen: hours per day (Milan and Petra)', () => {
 		expect(locked.status()).toBe(409)
 		const messages = await portalRows(milan!, 'bpv-hour-week', 'studentReturnedHours')
 		expect(messages.find((m) => String(m.id) === weekId)).toBeFalsy()
+	})
+
+	// @e2e openspec/specs/portal-contribution/spec.md#requirement-a-portal-endpoint-refusal-names-the-fields-to-change
+	test('Petra approves the week in the form, the hours as a number', async () => {
+		const page = petra!.page
+		await page.goto(`${siteUrl(PORTAL)}&route=${encodeURIComponent('/mijn')}`)
+		await page.getByRole('button', { name: 'Uren goedkeuren' }).first().click()
+		const form = page.locator('form').filter({ hasText: 'De week die u goedkeurt' })
+		const isoWeek = String((await storedWeek()).isoWeek)
+		await form.getByLabel('De week die u goedkeurt').selectOption({ label: isoWeek })
+		await form.getByText('De week goedkeuren', { exact: true }).click()
+
+		// `approveHourWeek` declares its schema, so the hours are a number input.
+		const hours = form.getByLabel('Uren die u goedkeurt')
+		await expect(hours).toHaveAttribute('type', 'number')
+		await hours.fill('5.5')
+		await form.getByTestId('schema-form-submit').click()
+
+		await expect.poll(async () => (await storedWeek()).lifecycle, { timeout: 20_000 }).toBe('approved')
+		const row = await storedWeek()
+		// Sent as a number, stored as one.
+		expect(row.hoursApproved).toBe(5.5)
+	})
+})
+
+/**
+ * bpv-hours-per-day T4 with portaliq a-task-on-its-own-weekdays: on a day he
+ * works at Bakker Techniek his overview asks for today's hours until he has
+ * written them; on any other day it does not. The run makes today one of his
+ * workdays (and then a written day) on his placement and puts the placement
+ * back as it was afterwards, so the check holds on whatever day it runs.
+ * Desktop only: the phone draws the same block.
+ */
+test.describe.serial('esdoornveen: today\'s hours on his overview (Milan)', () => {
+	let placementId = ''
+	let original: { workdays: unknown, hourDayDates: unknown } = { workdays: [], hourDayDates: [] }
+	const local = new Date().toLocaleString('sv-SE', { timeZone: 'Europe/Amsterdam' })
+	const today = local.slice(0, 10)
+	const weekday = ((new Date(`${today}T12:00:00Z`).getUTCDay() + 6) % 7) + 1
+
+	const admin = async () =>
+		await request.newContext({
+			baseURL: baseUrl(),
+			httpCredentials: ADMIN_CREDENTIALS,
+			extraHTTPHeaders: { 'OCS-APIRequest': 'true' },
+		})
+	const placementSet = async (data: Record<string, unknown>) => {
+		const api = await admin()
+		const res = await api.patch(`/apps/openregister/api/objects/learniq/bpv-placement/${placementId}`, { data })
+		expect(res.status(), await res.text()).toBeLessThan(300)
+		await api.dispose()
+	}
+	const overview = async (browser: Parameters<Parameters<typeof test>[1]>[0]['browser']) => {
+		await ensurePortalAccount(MILAN.user, 'student', { learnerRef: MILAN.ref }, MILAN.name)
+		const page = await signInAs(browser, PORTAL, MILAN.user, { width: 1440, height: 1000 })
+		// The tasks block has read his placements, so a line that is absent is absent.
+		const placements = page.waitForResponse((res) => res.url().includes('/collections/learniq/bpv-placement') && res.ok())
+		await page.goto(`${siteUrl(PORTAL)}&route=${encodeURIComponent('/mijn')}`)
+		await placements
+		await expectTexts(page, ['Milan'])
+		return page
+	}
+
+	test.beforeAll(async () => {
+		const api = await admin()
+		const res = await api.get(`/apps/openregister/api/objects/learniq/bpv-placement?learnerRef=${MILAN.ref}&lifecycle=active&_limit=5`)
+		const rows = ((await res.json()).results ?? []) as Array<Record<string, any>>
+		await api.dispose()
+		test.skip(rows.length === 0, 'Milan has no active placement on this instance')
+		placementId = String(rows[0].id)
+		original = { workdays: rows[0].workdays ?? [], hourDayDates: rows[0].hourDayDates ?? [] }
+	})
+
+	test.afterAll(async () => {
+		if (placementId !== '') {
+			await placementSet(original)
+		}
+	})
+
+	// @e2e openspec/specs/portal-contribution/spec.md
+	test('a workday asks for today\'s hours, another day and a written day do not', async ({ browser }, info) => {
+		test.skip(info.project.name === 'phone', 'the phone draws the same block; the desktop project runs it')
+		const asked = 'Je uren van vandaag zijn nog niet geschreven'
+		const others = [1, 2, 3, 4, 5, 6, 7].filter((day) => day !== weekday)
+		const done = (Array.isArray(original.hourDayDates) ? original.hourDayDates as string[] : []).filter((day) => day !== today)
+
+		// Not a workday today: nothing is asked.
+		await placementSet({ workdays: others.slice(0, 3), hourDayDates: done })
+		let page = await overview(browser)
+		await expect(page.getByText(asked)).toHaveCount(0)
+		await page.context().close()
+
+		// Today is a workday and nothing is written yet: the line and its button.
+		await placementSet({ workdays: [weekday], hourDayDates: done })
+		page = await overview(browser)
+		await expectTexts(page, [asked, 'Bakker Techniek BV', 'Uren van vandaag schrijven'])
+		await page.context().close()
+
+		// Today's hours are written: the line is gone.
+		await placementSet({ workdays: [weekday], hourDayDates: [...done, today] })
+		page = await overview(browser)
+		await expect(page.getByText(asked)).toHaveCount(0)
+		await page.context().close()
 	})
 })

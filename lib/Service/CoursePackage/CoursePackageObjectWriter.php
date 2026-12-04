@@ -30,6 +30,7 @@ declare(strict_types=1);
 
 namespace OCA\Learniq\Service\CoursePackage;
 
+use OCA\Learniq\Kernel\Contracts\SegmentServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
@@ -43,14 +44,35 @@ class CoursePackageObjectWriter {
 	private const LEARNIQ_REGISTER = 'learniq';
 
 	/**
+	 * The Course `level` an imported course gets, per instance segment.
+	 *
+	 * The Course schema allows po, vo, mbo, hbo, wo and corporate. An imported
+	 * package names no level, so the course takes the one of the school this
+	 * instance runs as: higher education maps to hbo, a training institute to
+	 * corporate.
+	 *
+	 * @var array<string, string>
+	 */
+	private const LEVEL_BY_SEGMENT = [
+		'po'        => 'po',
+		'vo'        => 'vo',
+		'mbo'       => 'mbo',
+		'he'        => 'hbo',
+		'corporate' => 'corporate',
+		'training'  => 'corporate',
+	];
+
+	/**
 	 * Constructor.
 	 *
-	 * @param ObjectService $objectService OR object service for creating/persisting objects.
+	 * @param ObjectService                $objectService OR object service for creating/persisting objects.
+	 * @param SegmentServiceInterface|null $segments      The instance segment an imported course takes its level from.
 	 *
 	 * @return void
 	 */
 	public function __construct(
 		private readonly ObjectService $objectService,
+		private readonly ?SegmentServiceInterface $segments=null,
 	) {
 	}//end __construct()
 
@@ -76,7 +98,7 @@ class CoursePackageObjectWriter {
 		$object = [
 			'code' => 'IMPORT-' . substr(md5($title . microtime()), 0, 8),
 			'name' => $title,
-			'level' => 'other',
+			'level' => $this->importLevel(),
 			'language' => 'en',
 			'parentCourseId' => $parentCourseId,
 			'lifecycle' => 'draft',
@@ -88,6 +110,23 @@ class CoursePackageObjectWriter {
 			object: array_merge($object, (new CourseMetadataFilter())->filter(course: $metadata))
 		);
 	}//end createCourse()
+
+	/**
+	 * The level an imported course starts with: the instance segment's.
+	 *
+	 * Before this the writer wrote `other`, which the Course schema refuses,
+	 * so every SCORM, Common Cartridge and Moodle import failed on its course.
+	 *
+	 * @return string One of the Course schema's levels.
+	 *
+	 * @spec openspec/specs/course-management/spec.md#requirement-import-a-common-cartridge-or-moodle-course-package-into-the-courselessonmaterial-hierarchy
+	 * @spec openspec/specs/course-management/spec.md#requirement-the-package-import-accepts-a-scorm-zip
+	 */
+	private function importLevel(): string {
+		$segment = $this->segments?->currentSegment() ?? SegmentServiceInterface::DEFAULT_SEGMENT;
+
+		return self::LEVEL_BY_SEGMENT[$segment] ?? 'corporate';
+	}//end importLevel()
 
 	/**
 	 * Create a draft Lesson.

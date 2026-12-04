@@ -341,7 +341,7 @@ export default {
 }
 
 .learning-record-import__error {
-	color: var(--color-error);
+	color: var(--color-error-text);
 	margin-top: var(--default-grid-baseline, 8px);
 }
 
@@ -396,12 +396,12 @@ export default {
 
 .learning-record-import__badge--recognized {
 	background: var(--color-success);
-	color: var(--color-primary-element-text, #fff);
+	color: var(--color-success-text);
 }
 
 .learning-record-import__badge--unrecognized {
 	background: var(--color-error);
-	color: var(--color-primary-element-text, #fff);
+	color: var(--color-error-text);
 }
 
 .learning-record-import__empty {

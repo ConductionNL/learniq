@@ -438,6 +438,115 @@ The `Credential` authorization MUST grant read to `hr`, to `compliance-officers`
 - **WHEN** another learner lists credentials
 - **THEN** that certificate is not returned
 
+### Requirement: Anyone checks a certificate from its link without logging in
+
+Every issued `Credential` SHALL carry a `verificationUrl` that points at `GET /api/credentials/{id}/verify`. The route SHALL need no account, and SHALL be rate limited and protected against guessing. It SHALL check the signature against the school's key and answer whether the certificate is valid, with its issue date, expiry date and issuer. A revoked certificate SHALL answer not valid, with the revocation date and reason. An expired one SHALL answer not valid with its expiry date. A failed signature SHALL answer not valid with `signature_invalid`. An unknown id SHALL answer 404 and count as a guess. The answer SHALL carry the certificate title and the holder's display name only for a valid or an expired certificate, never for an unknown id.
+
+#### Scenario: An employer checks a valid certificate
+
+- **GIVEN** an issued certificate with an intact signature and no expiry
+- **WHEN** an employer opens its verification link, signed out
+- **THEN** the answer says valid, with the issue date and the school as issuer
+
+#### Scenario: A revoked certificate
+
+- **GIVEN** a certificate the school revoked with the reason "issued in error"
+- **WHEN** someone opens its verification link
+- **THEN** the answer says not valid, with the revocation date and "issued in error"
+
+#### Scenario: Guessing ids is slowed down
+
+- **GIVEN** an anonymous caller
+- **WHEN** the caller requests ids that do not exist, one after another
+- **THEN** each answers 404 and the brute-force throttle slows the next request
+
+#### Scenario: An unknown id reveals no name
+
+- **GIVEN** an anonymous caller
+- **WHEN** the caller requests an id that does not exist
+- **THEN** the 404 answer carries no certificate title and no holder name
+
+### Requirement: Rotating the signing key keeps earlier certificates checkable
+
+An administrator SHALL be able to rotate the school's credential signing key. Rotation SHALL make a new key pair active and keep the previous public key for checking only, up to the 32 most recent previous keys. The private key of a previous pair SHALL NOT be kept. A certificate's proof SHALL name its key (`kid`), and checking SHALL use the key it names, active or kept. New certificates SHALL be signed with the active key only.
+
+#### Scenario: A certificate from before the rotation
+
+- **GIVEN** a certificate signed in 2025 with the key that was active then
+- **WHEN** the administrator rotates the key and an employer checks the certificate afterwards
+- **THEN** the answer says valid
+
+#### Scenario: A certificate after the rotation
+
+- **GIVEN** a rotated key
+- **WHEN** a new certificate is issued
+- **THEN** its proof names the new key
+
+### Requirement: The verification link opens a page that says in words what was checked
+
+Opening `verificationUrl` in a browser SHALL show a public page, as LqVerify draws it, without an account. The page SHALL say whether the certificate is real and still valid. For a valid or an expired certificate it SHALL show the certificate title, the holder's name, the issuer, the issue date, the expiry date or "no end date", and when it was checked. It SHALL list the four checks with one sentence each: the signature is right, it is not revoked, it is not expired, and its content has not changed. It SHALL show nothing else from the learner's record. For an unknown id it SHALL say that no certificate was found, and show no title and no name. A program asking for JSON SHALL keep getting the answer of the route.
+
+#### Scenario: Someone opens a link they were given
+
+- **GIVEN** a valid certificate "Certificaat rekenen 2F" for Fenna de Jong
+- **WHEN** someone opens its verification link in a browser, signed out
+- **THEN** the page says "Echt en geldig" with the title, the name and the four checks
+
+#### Scenario: A revoked certificate in the browser
+
+- **GIVEN** a revoked certificate
+- **WHEN** someone opens its link in a browser
+- **THEN** the page says it is no longer valid, with the revocation date, and shows no title or name
+
+#### Scenario: An expired certificate in the browser
+
+- **GIVEN** a certificate "Certificaat rekenen 2F" for Fenna de Jong that expired on 1 September 2026
+- **WHEN** someone opens its link in a browser
+- **THEN** the page says it is no longer valid, with the expiry date, the title and the name
+
+#### Scenario: An unknown id in the browser
+
+- **GIVEN** an id that matches no certificate
+- **WHEN** someone opens a verification link with that id in a browser
+- **THEN** the page says no certificate was found and shows no title and no name
+
+### Requirement: Completing a course issues its certificate without a staff action
+
+When an `Enrolment` moves from `active` to `completed` and its course has a certificate template, the system MUST create a signed `Credential` for that learner in state `issued`, dated at the completion moment. When the credential cannot be signed, the system MUST save no credential and MUST log that the signing key is missing.
+
+#### Scenario: A learner finishes a course with a certificate
+
+- **GIVEN** a course with a certificate template and a learner with an `active` enrolment in it
+- **WHEN** the enrolment moves to `completed`
+- **THEN** a `Credential` for that learner exists in state `issued` with `issuedAt` equal to the completion moment
+- **AND** it carries a signature, an Open Badges 3.0 payload and the issuer
+
+#### Scenario: No signing key is set up
+
+- **GIVEN** a school without a credential signing key
+- **WHEN** a learner's enrolment in a course with a certificate template completes
+- **THEN** no credential is saved and the log names the missing signing key
+
+### Requirement: A certificate whose signature was altered is answered as not genuine
+
+The verification route MUST check a certificate's stored signature against the school's key before it answers valid. When the signature does not match the certificate's content, it MUST answer not valid with `signature_invalid`.
+
+#### Scenario: Someone alters the signature of a certificate
+
+- **GIVEN** an issued certificate whose stored signature was changed after issue
+- **WHEN** an employer opens its verification link, signed out
+- **THEN** the answer says not valid with `signature_invalid`
+
+### Requirement: Hr and compliance officers read every certificate of their school
+
+A user in `hr` or `compliance-officers` MUST be able to read and list every `Credential` of their school, whoever holds it.
+
+#### Scenario: A compliance officer opens a learner's certificate
+
+- **GIVEN** a certificate held by learner `f.elamrani`
+- **WHEN** a user in `compliance-officers` lists credentials
+- **THEN** that certificate is returned and its details can be opened
+
 ## Standards
 EDCI (Europass), Open Badges 3.0, E-Portfolio NL, Bologna Diploma Supplement, Schema.org `EducationalOccupationalCredential`.
 
@@ -448,3 +557,126 @@ See `docs/ARCHITECTURE.md`. Uses: `Certificate`, `CertificateTemplate`, `Credent
 - Blockchain-anchored credential storage (V2; verifiable URL + signed JSON is enough at MVP).
 - Manual paper certificate printing (handed to docudesk if needed).
 - Cross-institution badge wallet (handled by edubadges.nl federation).
+
+### Requirement: Certificates from the previous system are uploaded with a dry run first
+
+The system MUST let hr and compliance-officers upload a CSV of existing certificates with the columns learner (id or email), course code or regulation, issued on, valid until, old certificate number and issuing body. It MUST first return a per-row result (ready, or refused with the reason) without writing anything, and MUST write only the ready rows when the user confirms.
+
+#### Scenario: A clean file
+
+- **GIVEN** a CSV with 3 rows whose learners and courses exist
+- **WHEN** a compliance officer uploads it
+- **THEN** the preview shows 3 rows as ready and nothing is stored
+- **AND** after "Overnemen" 3 certificates exist with `source: migrated`
+
+#### Scenario: A row with an unknown learner
+
+- **GIVEN** a CSV row with an email nobody at the organisation has
+- **WHEN** it is uploaded
+- **THEN** the preview shows that row as refused with "Geen medewerker met dit e-mailadres"
+- **AND** the other rows are still written on confirm
+
+#### Scenario: The same file twice
+
+- **GIVEN** a file that was already taken over
+- **WHEN** it is uploaded again
+- **THEN** every row shows as already present and nothing new is written
+
+### Requirement: A migrated certificate keeps its dates and is not signed as learniq's own
+
+A migrated `Credential` MUST keep `issuedAt` and `expiresAt` as given, MUST carry `legacyNumber`, `legacyIssuer`, `migratedAt` and `migratedBy`, and MUST NOT get a learniq signature or Open Badges payload. Its public verification page MUST say that it was taken over from the previous system, when, and that learniq did not issue it.
+
+#### Scenario: Someone verifies a migrated certificate
+
+- **GIVEN** a migrated certificate with old number VCA-2023-0112
+- **WHEN** an employer opens its verification link
+- **THEN** the page shows the holder, the course, the validity, the old number and the issuing body
+- **AND** it says the certificate was taken over on that date and not issued by learniq
+
+### Requirement: Migrated certificates count like any other
+
+Migrated certificates MUST count toward compliance coverage while valid, and the expiry warnings and the refresher sign-up MUST run on them.
+
+#### Scenario: Coverage on day one
+
+- **GIVEN** a regulation with 10 learners in scope and 8 migrated certificates still valid for it
+- **WHEN** the compliance officer opens the coverage page
+- **THEN** the regulation shows 80 percent
+
+#### Scenario: A migrated certificate lapses
+
+- **GIVEN** a migrated certificate that expires today, for a course with a refresher
+- **WHEN** it expires
+- **THEN** the learner is signed up for the refresher
+
+### Requirement: The credential keeps the wallet offer link while the offer is open
+
+When `offerToWallet` succeeds, `Credential.walletOfferUri` MUST hold the link a wallet app opens: the `offerUrl` integriq returned (`openid-credential-offer://?credential_offer_uri=...`, the same value as its `qrPayload`), or that link built from `credentialOfferUri` when `offerUrl` is missing. When the offer is claimed, revoked or fails, `walletOfferUri` MUST be cleared in the same save. On a revocation it MUST be cleared even when integriq could not be told.
+
+#### Scenario: An offer is created
+
+- **GIVEN** an issued credential and integriq answering with `{offerUrl, credentialOfferUri, qrPayload}`
+- **WHEN** a user in `hr` runs `offerToWallet`
+- **THEN** `walletOfferStatus` is `offered` and `walletOfferUri` is the `offerUrl`
+- @e2e exclude service outcome; covered by tests/Unit/Service/WalletOfferDelegationServiceTest.php (testHandledResponseRecordsOfferFields) and tests/Unit/Settings/CredentialWalletOfferUriRegisterTest.php
+
+#### Scenario: The wallet claims it
+
+- **GIVEN** a credential with an open offer
+- **WHEN** `recordWalletClaim` records the claim
+- **THEN** `walletOfferUri` is empty and `walletClaimedAt` is set
+- @e2e exclude service outcome; covered by tests/Unit/Service/WalletClaimSyncServiceTest.php
+
+#### Scenario: The credential is revoked
+
+- **GIVEN** a credential with an open offer
+- **WHEN** it is revoked
+- **THEN** `walletOfferUri` is empty
+- @e2e exclude service outcome; covered by tests/Unit/Service/WalletRevocationPropagationServiceTest.php
+
+### Requirement: The setup check names the missing wallet token
+
+The admin overview MUST name `learniq.openconnector_api_token` while it is empty: as a warning once a wallet offer has failed on it, as a note before any offer was tried. With the token set it MUST report that certificates can be offered.
+
+#### Scenario: An offer failed for want of the token
+
+- **GIVEN** no `learniq.openconnector_api_token` and a wallet offer that failed on it
+- **WHEN** the admin opens the overview
+- **THEN** a warning names `learniq.openconnector_api_token`
+- @e2e exclude admin setup check; covered by tests/Unit/SetupCheck/WalletOfferTokenCheckTest.php
+
+### Requirement: The holder sees the offer on their own certificate
+
+On `CredentialDetail`, a section MUST show the holder (the user whose id is `learnerUserId`) a QR code (`CnQrCode`) and an "Naar wallet" link for `walletOfferUri` while the offer is open, the claim date once claimed, a sentence that the certificate stays valid after a failed offer, and a sentence to ask the school when there is no offer (learniq/LqLearnerCertificate, "In je wallet"). The holder MUST NOT start an offer from this section (design D2). The section MUST NOT render for any other user.
+
+#### Scenario: The learner scans the offer
+
+- **GIVEN** a learner whose certificate has an open wallet offer
+- **WHEN** the learner opens the certificate
+- **THEN** the page shows a QR code that encodes `walletOfferUri` and an "Naar wallet" link to it
+- @e2e tests/e2e/credential-wallet-offer.spec.ts
+
+#### Scenario: No offer yet
+
+- **GIVEN** a learner whose certificate has no wallet offer
+- **WHEN** the learner opens it
+- **THEN** the section says "Ask your school to put this certificate in your wallet."
+- @e2e exclude needs a learner session; covered by tests/unit-js/credentialWalletOffer.test.mjs
+
+#### Scenario: Staff do not get the QR code
+
+- **GIVEN** a user in `hr` and a certificate with an open offer
+- **WHEN** that user opens the certificate
+- **THEN** the wallet section is not shown
+- @e2e tests/e2e/credential-wallet-offer.spec.ts
+
+### Requirement: The course participant finds the offer in the portal
+
+The participant portal's "My certificates" collection MUST include `walletOfferUri` and MUST show it as a `qr` column (portaliq `link-field-qr-code`): a QR code with an "Add to wallet" link on a certificate with an open offer. A `link` column cannot carry it: portaliq follows only http(s) and site links there.
+
+#### Scenario: A participant with an open offer
+
+- **GIVEN** a course participant signed in to the portal and an issued certificate of theirs with an open offer
+- **WHEN** they open "My certificates"
+- **THEN** that certificate shows an "Add to wallet" link to `walletOfferUri` and a QR code for it
+- @e2e exclude manifest shape; covered by tests/Unit/Portal/ParticipantSitePagesTest.php (testTheOverviewShowsTheNextCourseDayFirst)

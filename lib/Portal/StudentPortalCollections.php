@@ -61,6 +61,8 @@ class StudentPortalCollections {
 			// Readable copies and the weight (site-guardian-portal-design):
 			// the subject and test a grade is for, and how often it counts.
 			'courseName',
+			// The test's name beside the mark on her subject page (vaartveld/Detail).
+			'componentLabel',
 			'methodName',
 			'methodBlock',
 			'weight',
@@ -128,6 +130,46 @@ class StudentPortalCollections {
 		],
 	];
 
+	/**
+	 * Her own school, not listed in the portal menu. Portaliq reads it to
+	 * know which school events reach the pupil herself
+	 * (`learnerAudience.school`); only `schoolId` is projected.
+	 *
+	 * Reached as a forward join through her own enrolments: OpenRegister
+	 * ignores an `id` filter, so a direct scope on the profile's own id read
+	 * nothing live (29 Nov 2026), while the join selects the profile by its
+	 * id. Only her own profile qualifies: the enrolments are scoped by her
+	 * `learnerRef` claim.
+	 */
+	private const STUDENT_OWN_SCHOOL = [
+		'id' => 'studentOwnSchool',
+		'register' => self::REGISTER,
+		'schema' => 'learner-profile',
+		// Not read in forward join mode; portaliq matches the row's own id.
+		'scopeField' => 'id',
+		'scopeClaim' => 'learnerRef',
+		'via' => [
+			'register' => self::REGISTER,
+			'schema' => 'enrolment',
+			'scopeField' => 'learnerRef',
+			'targetField' => 'learnerRef',
+		],
+		'label' => 'Your school',
+		'listable' => false,
+		'minTrust' => 'low',
+		'fields' => ['schoolId'],
+	];
+
+	/**
+	 * Where portaliq reads the pupil's own audience: her school from her
+	 * profile and her groups from her enrolments, so school and group events
+	 * reach her and not only her guardians.
+	 */
+	public const LEARNER_AUDIENCE = [
+		'school' => ['collection' => 'studentOwnSchool', 'field' => 'schoolId'],
+		'groups' => ['collection' => 'studentEnrolments', 'field' => 'cohortId'],
+	];
+
 	private const STUDENT_ENROLMENTS = [
 		'id' => 'studentEnrolments',
 		'register' => self::REGISTER,
@@ -145,6 +187,13 @@ class StudentPortalCollections {
 			'regulationSlug',
 			'cohortId',
 			'cohortName',
+			'courseName',
+		],
+		// Her "Vakken en profiel" page (vaartveld/MyMenu): her class and
+		// programme by name, never the group or course uuid.
+		'columns' => [
+			['field' => 'cohortName', 'label' => 'Class'],
+			['field' => 'courseName', 'label' => 'Programme'],
 		],
 		// Who she may write to: the teachers of each active group
 		// (portal-message-contacts, portaliq site-messages-per-record).
@@ -152,6 +201,8 @@ class StudentPortalCollections {
 			'provider' => 'ownMessageContacts',
 			'composeLabel' => 'A message to your teacher',
 			'composeHint' => 'Your teacher usually answers within two school days.',
+			// Where the teacher opens the enrolment from portaliq's Conversations page.
+			'recordLink' => '/apps/learniq/enrolments/{id}',
 		],
 		// Her own documents per enrolment (school-documents-on-the-portal T3):
 		// reports, statements, agreements with their signing state, certificates.
@@ -165,6 +216,8 @@ class StudentPortalCollections {
 		'scopeField' => 'learnerRef',
 		'scopeClaim' => 'learnerRef',
 		'label' => 'My submissions',
+		// The line under "Je inleveringen" (vaartveld/HandIn).
+		'intro' => 'This school year, newest first',
 		'listable' => true,
 		// Portal-assignment-hand-in-endpoint: a per-row hand-in on the
 		// pupil's drafts (portaliq contribution-pay-screen row actions).
@@ -172,7 +225,12 @@ class StudentPortalCollections {
 		'fields' => [
 			'learnerRef',
 			'assignmentId',
+			// What the hand-in is for, the copies ReadableCopies writes (vaartveld/HandIn).
+			'assignmentTitle',
+			'courseName',
 			'attachmentRefs',
+			// What she wrote with her work, "Toelichting" (vaartveld/HandIn).
+			'learnerNote',
 			'submittedAt',
 			'feedbackText',
 			'lifecycle',
@@ -204,6 +262,128 @@ class StudentPortalCollections {
 	];
 
 	/**
+	 * Her own new grades as messages (board vaartveld/Berichten): "Je cijfer
+	 * voor de leestoets Engels staat erin", with her mark and her new average
+	 * in the text. The server writes both on the grade when it is published
+	 * and rolled up (GradeRollupHandler, GradeNotice) and marks it
+	 * `pupilNotice`; a grade held back by the teacher stays out until its
+	 * `visibleFrom`, as on her grades page.
+	 */
+	private const STUDENT_GRADE_NOTICES = [
+		'id' => 'studentGradeNotices',
+		'kind' => 'inbox',
+		'register' => self::REGISTER,
+		'schema' => 'grade-entry',
+		'scopeField' => 'learnerRef',
+		'scopeClaim' => 'learnerRef',
+		'filter' => ['lifecycle' => 'published', 'pupilNotice' => true],
+		'label' => 'New grades',
+		'listable' => true,
+		'minTrust' => 'low',
+		'fields' => [
+			'learnerRef',
+			'courseName',
+			'noticeSubject',
+			'noticeText',
+			'visibleFrom',
+			'lifecycle',
+		],
+		'visibleFromField' => 'visibleFrom',
+		'messageFields' => [
+			'subject' => 'noticeSubject',
+			'body' => 'noticeText',
+			'receivedAt' => 'visibleFrom',
+		],
+	];
+
+	/**
+	 * Her test week's schedule as a message (board vaartveld/Berichten):
+	 * "Toetsweek 1: je rooster staat klaar", with the dates and the
+	 * planner's note, from whoever the school names. A test week belongs to
+	 * classes, not to a pupil, so it is read through her live enrolments, as
+	 * her timetable is: a week counts when one of its `cohortIds` is a group
+	 * she is enrolled in. Every value is written on the week by the server
+	 * when it is published (ExamPeriodNoticeHandler).
+	 */
+	private const STUDENT_TEST_WEEK_NOTICES = [
+		'id' => 'studentTestWeekNotices',
+		'kind' => 'inbox',
+		'register' => self::REGISTER,
+		'schema' => 'exam-period',
+		'scopeField' => 'cohortIds',
+		'scopeClaim' => 'learnerRef',
+		'via' => [
+			'register' => self::REGISTER,
+			'schema' => 'enrolment',
+			'scopeField' => 'learnerRef',
+			'targetField' => 'cohortId',
+			'match' => 'scopeField',
+			'when' => ['field' => 'lifecycle', 'in' => ['active']],
+		],
+		'filter' => ['lifecycle' => 'published', 'pupilNotice' => true],
+		'label' => 'Test weeks',
+		'listable' => true,
+		'minTrust' => 'low',
+		'fields' => [
+			'name',
+			'noticeSubject',
+			'noticeText',
+			'senderLine',
+			'noticeAt',
+			'lifecycle',
+		],
+		'messageFields' => [
+			'subject' => 'noticeSubject',
+			'body' => 'noticeText',
+			'receivedAt' => 'noticeAt',
+		],
+		'senderRoleField' => 'senderLine',
+	];
+
+	/**
+	 * The changes to a day of her timetable as one message (board
+	 * vaartveld/Berichten): "Roosterwijziging voor maandag 5 oktober" from
+	 * the Roosterkamer, with "Economie zit het 3e uur in lokaal 0.21. Het 7e
+	 * uur lichamelijke opvoeding vervalt." The server keeps the message on
+	 * the group's first changed lesson of that day (TimetableDayNoticeHandler);
+	 * lessons belong to groups, so it is read through her live enrolments,
+	 * as her timetable is. Never the affected pupils, parents or substitute.
+	 */
+	private const STUDENT_TIMETABLE_CHANGE_NOTICES = [
+		'id' => 'studentTimetableChangeNotices',
+		'kind' => 'inbox',
+		'register' => self::REGISTER,
+		'schema' => 'session',
+		'scopeField' => 'cohortId',
+		'scopeClaim' => 'learnerRef',
+		'via' => [
+			'register' => self::REGISTER,
+			'schema' => 'enrolment',
+			'scopeField' => 'learnerRef',
+			'targetField' => 'cohortId',
+			'match' => 'scopeField',
+			'when' => ['field' => 'lifecycle', 'in' => ['active']],
+		],
+		'filter' => ['pupilNotice' => true],
+		'label' => 'Timetable changes',
+		'listable' => true,
+		'minTrust' => 'low',
+		'fields' => [
+			'cohortId',
+			'noticeSubject',
+			'noticeText',
+			'senderLine',
+			'noticeAt',
+		],
+		'messageFields' => [
+			'subject' => 'noticeSubject',
+			'body' => 'noticeText',
+			'receivedAt' => 'noticeAt',
+		],
+		'senderRoleField' => 'senderLine',
+	];
+
+	/**
 	 * Her weeks of hours her workplace trainer sent back, as messages: the
 	 * line names the day ("Vraag over je uren van dinsdag 29 september"),
 	 * the text is the trainer's question (bpv-hours-per-day). A week drops
@@ -224,8 +404,10 @@ class StudentPortalCollections {
 			'learnerRef',
 			'isoWeek',
 			'returnSubject',
+			'returnAction',
 			'note',
 			'approvedByName',
+			'senderLine',
 			'approvedAt',
 			'lifecycle',
 		],
@@ -234,6 +416,12 @@ class StudentPortalCollections {
 			'body' => 'note',
 			'receivedAt' => 'approvedAt',
 		],
+		// "Uren aanpassen" under the message: her hours page with this week
+		// chosen, where she writes the day again (bpv-hours-per-day T3, D-5).
+		'actionField' => 'returnAction',
+		// "Petra Bakker, Praktijkopleider, Bakker Techniek BV" above it (board esdoornveen/Berichten;
+		// portaliq a-message-names-its-record-and-links-its-action).
+		'senderRoleField' => 'senderLine',
 	];
 
 	private const STUDENT_EXCUSE_REQUESTS = [
@@ -257,6 +445,18 @@ class StudentPortalCollections {
 			'seenAt',
 			'fromLessonHour',
 			'toLessonHour',
+		],
+		// The columns her guardian's list has, so her list reads "Goedgekeurd"
+		// and not `approved`: the site's list draws a column's value words, not
+		// those of a field without one (portal-fields-read-in-words T3, live).
+		'columns' => [
+			['field' => 'dateFrom', 'label' => 'From'],
+			['field' => 'dateTo', 'label' => 'Until'],
+			['field' => 'reason', 'label' => 'Reason'],
+			['field' => 'reasonKind', 'label' => 'Kind of absence', 'valueLabels' => PortalValueLabels::ABSENCE_KIND],
+			['field' => 'lifecycle', 'label' => 'Status', 'valueLabels' => PortalValueLabels::EXCUSE_STATUS],
+			['field' => 'decidedAt', 'label' => 'Decided on'],
+			['field' => 'seenAt', 'label' => 'Seen at', 'render' => 'datetime'],
 		],
 		// She ends her own open illness (absence-reports-seen-and-ended T4).
 		'rowActions' => [ExcuseRecoveryAction::ID],
@@ -288,7 +488,7 @@ class StudentPortalCollections {
 	 * @return array<int, array<string, mixed>> Student result collections.
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md
-	 * @spec openspec/changes/student-portal-reads-like-the-boards/specs/portal-contribution/spec.md#requirement-the-student-pages-use-the-words-of-the-boards
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-student-pages-use-the-words-of-the-boards
 	 */
 	public function studentResultCollections(): array {
 		return [
@@ -339,11 +539,23 @@ class StudentPortalCollections {
 
 	}//end studentEnrolmentAndSubmissionCollections()
 
+	/**
+	 * Her own school, read by portaliq for the events that reach her.
+	 *
+	 * @return array<string, mixed> The collection.
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-student-contribution-declares-the-pupils-own-audience
+	 */
+	public function studentOwnSchoolCollection(): array {
+		return self::STUDENT_OWN_SCHOOL;
+
+	}//end studentOwnSchoolCollection()
+
 
 	/**
 	 * Her absence reports, her inbox and her trainer's questions about her hours.
 	 *
-	 * @return array<int, array<string, mixed>> Three collections.
+	 * @return array<int, array<string, mixed>> Six collections.
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md
 	 */
@@ -354,6 +566,11 @@ class StudentPortalCollections {
 			// notifications, scoped by learnerRef. Portaliq renders
 			// `kind: inbox` collections in the shared inbox surface.
 			self::STUDENT_INBOX,
+			self::STUDENT_GRADE_NOTICES,
+			// Her test week's schedule is ready (vaartveld/Berichten).
+			self::STUDENT_TEST_WEEK_NOTICES,
+			// The changes to a day of her timetable (vaartveld/Berichten).
+			self::STUDENT_TIMETABLE_CHANGE_NOTICES,
 			self::STUDENT_RETURNED_HOURS,
 		];
 

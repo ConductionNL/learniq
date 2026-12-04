@@ -679,6 +679,26 @@ class SecondarySchoolExampleSetTest extends TestCase {
 	}//end shown()
 
 	/**
+	 * 3HV-B names its mentor, so her My timetable offers "Mentor class 3HV-B",
+	 * and no other group names one: the switch only shows where the data says so.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/personal-timetable/spec.md#requirement-a-teacher-reads-her-week-as-day-columns-and-lesson-hours
+	 */
+	public function testThreeHvbNamesItsMentor(): void {
+		$mentored = array_column(
+			array: array_filter(array: self::of(schema: 'cohort'), callback: static fn (array $c): bool => ($c['mentorId'] ?? null) !== null),
+			column_key: 'mentorId',
+			index_key: 'name'
+		);
+
+		self::assertSame(expected: ['3HV-B' => 'vo-docent-01'], actual: $mentored);
+		$staff = array_column(array: self::of(schema: 'staff'), column_key: 'name', index_key: 'ncUserId');
+		self::assertSame(expected: 'Pieter Jansen', actual: $staff['vo-docent-01']);
+	}//end testThreeHvbNamesItsMentor()
+
+	/**
 	 * Zuiddrecht College on Monday 5 October 2026: Fenna de Jong of 3HV-B, her
 	 * father Erik, her mentor Pieter Jansen, her seven lessons with the room
 	 * change and the cancelled lesson, and the people on the boards.
@@ -850,7 +870,7 @@ class SecondarySchoolExampleSetTest extends TestCase {
 				'Leesverslag inleveren 2026-10-05',
 				'Paragraaf 3.2, opgave 14 tot en met 22 2026-10-05',
 				'SO woordjes unit 2 2026-10-05',
-				'Hoofdstuk 2, opgave 8 tot en met 15 2026-10-06',
+				'Hoofdstuk 2, opgave 8 tot en met 15 2026-10-02',
 				'Toets tijdvak 3 en 4 2026-10-08',
 				'Paragraaf 3.3, opgave 23 tot en met 31 2026-10-08',
 				'Toets hoofdstuk 3 en 4 2026-11-10',
@@ -888,18 +908,30 @@ class SecondarySchoolExampleSetTest extends TestCase {
 			[
 				'10-13T16:10' => 'booked',
 				'10-13T16:30' => 'free',
-				'10-13T16:50' => 'free',
-				'10-13T17:10' => 'free',
-				'10-15T18:30' => 'free',
+				'10-13T16:50' => 'booked',
+				'10-13T17:10' => 'booked',
+				'10-13T17:30' => 'booked',
+				'10-13T17:50' => 'booked',
+				'10-13T18:10' => 'free',
+				'10-13T18:30' => 'booked',
+				'10-13T18:50' => 'booked',
+				'10-13T19:10' => 'booked',
+				'10-15T18:30' => 'booked',
 				'10-15T18:50' => 'booked',
 				'10-15T19:10' => 'free',
 				'10-15T19:30' => 'free',
+				'10-15T19:50' => 'booked',
+				'10-15T20:10' => 'booked',
+				'10-15T20:30' => 'booked',
+				'10-15T20:50' => 'booked',
+				'10-15T21:10' => 'booked',
+				'10-15T21:30' => 'booked',
 			],
 			$times
 		);
 
 		$events = array_column(self::of('school-event'), 'startsAt', 'title');
-		self::assertSame('2026-10-17', $events['Herfstvakantie']);
+		self::assertSame('2026-10-17', $events['Vakantie']);
 		self::assertSame('2026-11-09', $events['Toetsweek 1, bovenbouw']);
 		self::assertSame('2026-11-03T19:30:00+01:00', $events['Informatieavond profielkeuze, klas 3']);
 		self::assertSame('2026-10-13', $events['Mentorgesprekken']);
@@ -923,7 +955,8 @@ class SecondarySchoolExampleSetTest extends TestCase {
 			sources: new ExampleSetSources(
 				appManager: $appManager,
 				demoData: $demo,
-				loadedSets: $this->createMock(\OCA\Learniq\Service\LoadedExampleSets::class)
+				loadedSets: $this->createMock(originalClassName: \OCA\Learniq\Service\LoadedExampleSets::class),
+				files: $this->createMock(originalClassName: \OCA\Learniq\Service\ExampleSetFiles::class)
 			),
 			preparation: new ExampleSetPreparation(
 				sharedCodes: $this->createMock(\OCA\Learniq\Service\SharedCodeFilter::class),
@@ -970,4 +1003,34 @@ class SecondarySchoolExampleSetTest extends TestCase {
 
 		self::assertSame(0, $exitCode, implode("\n", $output));
 	}//end testTheFileIsWhatTheGeneratorProduces()
+
+	/**
+	 * Fenna's published report cards and her approved profile choice carry a PDF,
+	 * so her Documenten page lists them (school-documents-on-the-portal T6).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#requirement-an-example-sets-papers-carry-a-readable-file
+	 */
+	public function testFennasPapersCarryTheirFiles(): void {
+		$path  = dirname(path: __DIR__, levels: 3) . '/lib/Settings/profiles/vo.json';
+		$set   = json_decode(json: (string)file_get_contents(filename: $path), associative: true);
+		$files = self::by(rows: $set['x-example-files'], field: 'uuid');
+		$fenna = self::by(rows: self::of(schema: 'learner-profile'), field: 'ncUserId')['vo-leerling-121'];
+
+		$names = [];
+		foreach (self::of(schema: 'report-card') as $card) {
+			if ($card['learnerRef'] === $fenna['uuid'] && $card['lifecycle'] === 'published-to-parents') {
+				self::assertContains(needle: $card['mentorComment'], haystack: $files[$card['uuid']]['lines']);
+				$names[] = $files[$card['uuid']]['fileName'];
+			}
+		}
+
+		self::assertSame(expected: ['Periode 1, november 2025.pdf', 'Periode 2, maart 2026.pdf', 'Periode 3, juli 2026.pdf'], actual: $names);
+
+		$choice = self::by(rows: self::of(schema: 'subject-choice'), field: 'uuid')['ee020011-0000-4000-8000-000000000010'];
+		self::assertSame(expected: [$fenna['uuid'], 'approved'], actual: [$choice['learnerRef'], $choice['lifecycle']]);
+		self::assertSame(expected: 'Profielkeuze 2026-2027.pdf', actual: $files[$choice['uuid']]['fileName']);
+		self::assertCount(expectedCount: 4, haystack: $files);
+	}//end testFennasPapersCarryTheirFiles()
 }//end class

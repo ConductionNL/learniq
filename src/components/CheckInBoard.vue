@@ -3,7 +3,7 @@
 
 <!--
  CheckInBoard: the self check-in code full screen, for the classroom board
- (board LqLes "Zelf inchecken, op het bord"). Escape or "Back" returns to the
+ (board LqLesson "Zelf inchecken, op het bord"). Escape or "Back" returns to the
  self check-in dialog; the window stays open until the teacher closes it there.
 
  @spec openspec/specs/attendance/spec.md#scenario-a-teacher-shows-the-check-in-code-on-the-board

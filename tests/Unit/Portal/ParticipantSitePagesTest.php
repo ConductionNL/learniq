@@ -16,7 +16,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/participant-portal/specs/portal-contribution/spec.md#requirement-a-participant-lands-on-his-next-course-day
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-a-participant-lands-on-his-next-course-day
  */
 
 declare(strict_types=1);
@@ -62,6 +62,30 @@ class ParticipantSitePagesTest extends TestCase {
 			self::assertContains($expected, $collection['fields'], $collection['id']);
 		}
 	}//end testEveryReadIsHisOwn()
+
+	/**
+	 * His certificates link to their check page with a word, not with the bare address.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-11-26-certificates-group-the-first-to-expire-first/tasks.md#T2
+	 */
+	public function testHisCertificatesLinkToTheirCheckPageWithAWord(): void {
+		$links = [];
+		foreach (self::manifest()['collections'] as $collection) {
+			foreach (($collection['columns'] ?? []) as $column) {
+				if ($column['field'] === 'verificationUrl') {
+					$links[] = $column;
+				}
+			}
+		}
+
+		self::assertNotSame(expected: [], actual: $links);
+		foreach ($links as $column) {
+			self::assertSame(expected: 'link', actual: $column['render']);
+			self::assertSame(expected: 'Check', actual: $column['linkLabel']);
+		}
+	}//end testHisCertificatesLinkToTheirCheckPageWithAWord()
 
 	/**
 	 * The overview opens with the greeting and the next course day as a highlight,
@@ -153,7 +177,7 @@ class ParticipantSitePagesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/employer-substitutes-a-colleague/specs/portal-contribution/spec.md#requirement-an-employer-sends-a-colleague-in-place-of-a-participant-before-the-deadline
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-an-employer-sends-a-colleague-in-place-of-a-participant-before-the-deadline
 	 */
 	public function testHeIsToldWhenAColleagueGoesInHisPlace(): void {
 		$manifest = self::manifest();

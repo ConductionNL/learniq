@@ -28,7 +28,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/site-pupil-portal-design/specs/portal-contribution/spec.md#requirement-a-pupil-lands-on-an-overview-of-today
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-a-pupil-lands-on-an-overview-of-today
  */
 
 declare(strict_types=1);
@@ -39,7 +39,7 @@ namespace OCA\Learniq\Portal;
  * Builds the pupil's homework collection, her BPV placement and hour weeks,
  * her overview and her menu.
  *
- * @spec openspec/changes/site-pupil-portal-design/specs/portal-contribution/spec.md#requirement-a-pupil-lands-on-an-overview-of-today
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-a-pupil-lands-on-an-overview-of-today
  */
 class StudentPortalPages {
 
@@ -49,17 +49,23 @@ class StudentPortalPages {
 	 * The collection pages that stay in the pupil's menu, with their menu
 	 * label: Inleveren, Cijfers, Toetsen, BPV en uren, Afwezig melden.
 	 *
-	 * @spec openspec/changes/student-portal-reads-like-the-boards/specs/portal-contribution/spec.md#requirement-the-student-pages-use-the-words-of-the-boards
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-student-pages-use-the-words-of-the-boards
 	 */
 	private const MENU_PAGES = [
-		'studentSessions'       => 'Timetable',
-		'studentHomework'       => 'Hand in',
-		'studentGrades'         => 'Grades',
-		'studentTests'          => 'Tests',
-		'studentExcuseRequests' => 'Report an absence',
+		'studentSessions'          => 'Timetable',
+		'studentHomework'          => 'Hand in',
+		'studentGrades'            => 'Grades',
+		'studentTests'             => 'Tests',
+		'studentExcuseRequests'    => 'Report an absence',
 		// The student's BPV hours page, "BPV en uren" on the esdoornveen
-		// board (MijnMenu). A pupil without a placement sees an empty list.
-		'studentHourWeeks'      => 'BPV and hours',
+		// board (MyMenu). A pupil without a placement sees an empty list.
+		'studentHourWeeks'         => 'BPV and hours',
+		// Her mentor talks, "Mentorgesprek" under Regelen on the vaartveld
+		// board (MyMenu): the talks she or her parents booked.
+		'studentConferenceSignups' => 'Mentor talk',
+		// Her subjects and groups, "Vakken en profiel" under Regelen on the
+		// vaartveld board (MyMenu): her own enrolments, each with its group.
+		'studentEnrolments'        => 'Subjects and profile',
 	];
 
 	/**
@@ -141,25 +147,9 @@ class StudentPortalPages {
 		// Followed like a case: the placement has steps (placement-steps-and-assessment-draft).
 		'kind' => 'cases',
 		'steps' => ['label' => 'Where do you stand?', 'provider' => 'bpvPlacementSteps'],
-		// The school's own people and the SBB payload stay out, the same
-		// projection her trainer reads.
-		'fields' => [
-			'learnerRef',
-			'trainingCompanyName',
-			'periodFrom',
-			'periodTo',
-			'agreedHours',
-			'hoursApprovedTotal',
-			// The bar on her hours page: approved, waiting and sent back (bpv-hours-match-the-board).
-			'hoursWaitingTotal',
-			'hoursReturnedTotal',
-			'lifecycle',
-			// The agreements on the board (Detail, "Afspraken"; board-data-the-schemas-lacked).
-			'workdaysLabel',
-			'workplaceAddress',
-			'qualificationName',
-			'crebo',
-		],
+		// The facts her trainer reads too, plus the two lists for today's hours (StudentHoursToday).
+		'fields' => [...StudentHoursToday::AGREEMENT_FIELDS, 'workdays', 'hourDayDates'],
+		'detail' => ['fields' => StudentHoursToday::AGREEMENT_FIELDS],
 		'columns' => [
 			['field' => 'trainingCompanyName', 'label' => 'Training company'],
 			['field' => 'hoursApprovedTotal', 'label' => 'Hours approved'],
@@ -198,8 +188,7 @@ class StudentPortalPages {
 	private const STUDENT_HOUR_WEEKS_COLUMNS = [
 		['field' => 'isoWeek', 'label' => 'Week'],
 		['field' => 'hoursSubmitted', 'label' => 'Hours you entered'],
-		// When she sent it, which is what answers "have I actually
-		// handed in week 39?" while the week waits.
+		// When she sent it, which is what answers "have I actually handed in week 39?" while the week waits.
 		['field' => 'submittedAt', 'label' => 'Sent on', 'render' => 'date'],
 		['field' => 'hoursApproved', 'label' => 'Hours approved'],
 		// A corrected week says so in words. Reading "approved"
@@ -292,7 +281,7 @@ class StudentPortalPages {
 	];
 
 	/**
-	 * The phone form of one day (board MobielDetail): the placement and the
+	 * The phone form of one day (board MobileDetail): the placement and the
 	 * day, when she started and stopped, her break, what she did and the work
 	 * processes it belongs to, and whether she keeps the week or sends it.
 	 */
@@ -347,34 +336,21 @@ class StudentPortalPages {
 	];
 
 	/**
-	 * Work to hand in on the overview. Her own submission is looked up per
-	 * assignment; work handed in, handed in late or marked leaves the list,
-	 * a draft or no submission keeps it (portaliq REQ-SMO-025).
+	 * "Laatste cijfers" as the board draws it (vaartveld/MyOverview): one row
+	 * per grade with the subject as its title, the test under it and the
+	 * grade on the right, the way the guardian's overview shows them
+	 * (pupil-overview-holds-only-what-the-board-shows).
 	 *
-	 * @spec openspec/changes/site-pupil-portal-design/specs/portal-contribution/spec.md
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-pupil-overview-holds-only-what-the-board-shows
 	 */
-	private const STUDENT_HOMEWORK_TASKS_BLOCK = [
-		'type' => 'tasks',
-		'label' => 'Homework and tests',
-		'display' => 'highlight',
-		'collection' => 'studentHomework',
-		'dueField' => 'dueAt',
-		'titleFields' => ['title'],
-		'lookups' => [
-			[
-				'as' => 'submission',
-				'collection' => 'studentSubmissions',
-				'matchField' => 'assignmentId',
-				'valueField' => 'lifecycle',
-			],
-		],
-		'excludeWhen' => ['lookup' => 'submission', 'in' => ['submitted', 'late', 'returned']],
-	];
-
 	private const STUDENT_LATEST_GRADES_BLOCK = [
 		'type' => 'collection',
 		'label' => 'Latest grades',
 		'collection' => 'studentGrades',
+		'display' => 'rows',
+		'titleFields' => ['courseName'],
+		'subtitleField' => 'methodName',
+		'statusField' => 'value',
 		'limit' => 3,
 		'sort' => ['field' => 'gradedAt', 'direction' => 'desc'],
 	];
@@ -385,6 +361,7 @@ class StudentPortalPages {
 		'collection' => 'studentTrainers',
 		'display' => 'rows',
 		'titleFields' => ['givenName', 'familyName'],
+		'titleTemplate' => '{givenName} {familyName}',
 		'subtitleField' => 'trainingCompanyName',
 	];
 
@@ -416,7 +393,7 @@ class StudentPortalPages {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/site-pupil-portal-design/specs/portal-contribution/spec.md#requirement-new-a-pupil-sees-her-own-timetable
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-new-a-pupil-sees-her-own-timetable
 	 */
 	public function sessionsCollection(): array {
 		return [
@@ -446,7 +423,7 @@ class StudentPortalPages {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/site-pupil-portal-design/specs/portal-contribution/spec.md#requirement-new-a-pupil-sees-her-own-timetable
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-new-a-pupil-sees-her-own-timetable
 	 */
 	public function timetableBlock(string $label, string $range): array {
 		return [
@@ -464,7 +441,7 @@ class StudentPortalPages {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/site-pupil-portal-design/specs/portal-contribution/spec.md#requirement-new-a-pupil-sees-the-work-she-has-to-hand-in
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-new-a-pupil-sees-the-work-she-has-to-hand-in
 	 */
 	public function homeworkCollection(): array {
 		return [
@@ -479,7 +456,7 @@ class StudentPortalPages {
 			'label' => 'To hand in',
 			'listable' => true,
 			'minTrust' => 'low',
-			'fields' => ['title', 'instructions', 'dueAt', 'cohortId', 'allowLateSubmission', 'lifecycle'],
+			'fields' => ['title', 'instructions', 'dueAt', 'cohortId', 'courseName', 'allowLateSubmission', 'lifecycle'],
 			'columns' => self::STUDENT_HOMEWORK_COLUMNS,
 		];
 	}//end homeworkCollection()
@@ -492,7 +469,7 @@ class StudentPortalPages {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/site-pupil-portal-design/specs/portal-contribution/spec.md#requirement-the-pupil-overview-follows-the-designed-board
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-pupil-overview-follows-the-designed-board
 	 */
 	public function attendanceSummaryCollection(): array {
 		return [
@@ -571,7 +548,7 @@ class StudentPortalPages {
 	 *
 	 * @return array<int, array<string, mixed>> Two collections.
 	 *
-	 * @spec openspec/changes/board-data-the-schemas-lacked/specs/portal-contribution/spec.md#requirement-the-placement-page-shows-the-agreements-and-the-work-processes
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-placement-page-shows-the-agreements-and-the-work-processes
 	 */
 	public function supervisorCollections(): array {
 		return [
@@ -587,7 +564,7 @@ class StudentPortalPages {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/board-data-the-schemas-lacked/specs/portal-contribution/spec.md#requirement-the-placement-page-shows-the-agreements-and-the-work-processes
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-placement-page-shows-the-agreements-and-the-work-processes
 	 */
 	public function workProcessesCollection(): array {
 		return [
@@ -641,24 +618,25 @@ class StudentPortalPages {
 		'submitLabel' => 'Send these hours',
 		'successMessage' => 'Your hours are with your workplace trainer. You see her decision in the list.',
 		];
-
 	}//end hourWeekAction()
 
 	/**
-	 * She writes the hours of one day (board MobielDetail): the day becomes a
+	 * She writes the hours of one day (board MobileDetail): the day becomes a
 	 * line of her week, created as a draft when she has none for it, and she
 	 * keeps the week for later or sends it to her workplace trainer.
 	 *
 	 * Through learniq's own endpoint, because a day is a line inside the week
 	 * that must be added or replaced, not a record of its own. The placement
 	 * is checked there to be hers, and the hours are worked out there, never
-	 * taken from the form. The photo of the board is not part of the form:
-	 * portaliq writes files only through its own upload into a record's
-	 * folder, and a day line is not a record.
+	 * taken from the form. Her photo of the day goes beside the fields
+	 * (portaliq an-endpoint-form-may-carry-files): learniq keeps it in the
+	 * week's folder and names it on the day line (HourDayPhoto). A portaliq
+	 * without that answer drops `files`, and the form asks no photo.
 	 *
 	 * @return array<string, mixed> The endpoint-forward action.
 	 *
-	 * @spec openspec/changes/bpv-hours-per-day/specs/portal-contribution/spec.md#requirement-a-student-writes-hours-per-day-and-keeps-a-draft
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-student-writes-hours-per-day-and-keeps-a-draft
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-student-adds-a-photo-to-a-day
 	 */
 	public function hourDayAction(): array {
 		return [
@@ -673,6 +651,8 @@ class StudentPortalPages {
 			'fields' => self::WRITE_HOUR_DAY_FIELDS,
 			'optionsProviders' => self::WRITE_HOUR_DAY_OPTIONS_PROVIDERS,
 			'fieldConfigs' => self::WRITE_HOUR_DAY_FIELD_CONFIGS,
+			// One photo of the day (board esdoornveen/MobielDetail "Foto toevoegen", bpv-hours-per-day T4).
+			'files' => ['field' => 'photo', 'max' => 1, 'maxBytes' => 10485760, 'label' => 'Add a photo'],
 			'submitLabel' => 'Save this day',
 			'successMessage' => 'Your day is saved. A week you sent is with your workplace trainer; a week you keep waits for you.',
 		];
@@ -688,7 +668,7 @@ class StudentPortalPages {
 	 *
 	 * @return array<int, array<string, mixed>>
 	 *
-	 * @spec openspec/changes/site-pupil-portal-design/specs/portal-contribution/spec.md#requirement-the-pupil-menu-is-short
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-pupil-menu-is-short
 	 */
 	public function pages(array $collections, array $actions): array {
 		$pages = [$this->overviewPage()];
@@ -714,6 +694,11 @@ class StudentPortalPages {
 			$pages[] = (new StudentSelfAssessment())->page();
 		}
 
+		// One subject's grades and what her next test does (vaartveld/Detail).
+		if (in_array(StudentSubjectPage::COLLECTION, array_column($collections, 'id'), true) === true) {
+			$pages[] = (new StudentSubjectPage())->page();
+		}
+
 		// Her documents, a group per enrolment (school-documents-on-the-portal T3).
 		if (in_array('studentEnrolments', array_column($collections, 'id'), true) === true) {
 			$pages[] = $this->documentsPage();
@@ -730,7 +715,8 @@ class StudentPortalPages {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/school-documents-on-the-portal/specs/portal-contribution/spec.md#requirement-each-school-audience-offers-its-own-documents-grouped-per-record
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-each-school-audience-offers-its-own-documents-grouped-per-record
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-learner-adds-a-document-to-her-own-dossier
 	 */
 	public function documentsPage(): array {
 		return [
@@ -740,13 +726,13 @@ class StudentPortalPages {
 			'group' => ParentSitePages::GROUP,
 			'blocks' => [
 				['type' => 'richText', 'markdown' => 'Your reports, choices, agreements and certificates. You can download and keep them all.'],
-				// A proof of enrolment for a side job or a travel card (school-documents-on-the-portal T4).
-				['type' => 'action', 'action' => 'requestProofOfEnrolment'],
+				...(new StudentFlowActions())->documentBlocks(),
 				[
 					'type' => 'documents',
 					'collection' => 'studentEnrolments',
 					'eachRecord' => true,
 					'titleFields' => ['cohortName'],
+					'groupBy' => 'group',
 					'emptyLabel' => 'There are no documents yet.',
 				],
 			],
@@ -755,19 +741,21 @@ class StudentPortalPages {
 
 	/**
 	 * The overview, in the order of the board (school-design vaartveld,
-	 * MijnOverzicht): the greeting with today's date, homework and tests as
-	 * the first thing to do, the newest grades, then the absence strip, the
-	 * two quick actions and the messages. Today's timetable sits between the
-	 * greeting and the homework, with a link to the whole week
-	 * (site-pupil-portal-design T5b).
+	 * MyOverview): the greeting with today's date, homework and tests as
+	 * the first thing to do, the newest grades, then the absence strip, and
+	 * nothing after it: handing in, reporting an absence and the messages
+	 * are in the menu, not on the board's overview
+	 * (pupil-overview-holds-only-what-the-board-shows). Today's timetable
+	 * sits between the greeting and the homework, with a link to the whole
+	 * week (site-pupil-portal-design T5b).
 	 *
 	 * The greeting and the highlight display are lane L2's block contract;
 	 * portaliq drops a key it does not know yet.
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/site-pupil-portal-design/specs/portal-contribution/spec.md#requirement-a-pupil-lands-on-an-overview-of-today
-	 * @spec openspec/changes/site-pupil-portal-design/specs/portal-contribution/spec.md#requirement-the-pupil-overview-follows-the-designed-board
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-pupil-lands-on-an-overview-of-today
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-pupil-overview-follows-the-designed-board
 	 */
 	private function overviewPage(): array {
 		return [
@@ -778,16 +766,20 @@ class StudentPortalPages {
 			'home' => true,
 			'blocks' => [
 				['type' => 'greeting'],
+				// The first work to hand in under the greeting, as the board's card.
+				StudentHomework::FIRST_TO_HAND_IN,
 				$this->timetableBlock(label: 'Your timetable today', range: 'day'),
 				['type' => 'cta', 'page' => 'studentSessions', 'label' => 'Whole week'],
-				self::STUDENT_HOMEWORK_TASKS_BLOCK,
+				StudentHoursToday::BLOCK,
+				StudentHomework::ROWS,
+				// "Alles van deze week" under the homework, as on the board.
+				['type' => 'cta', 'page' => 'studentHomework', 'label' => 'All of this week'],
 				// Her talk invitation links to the booking page (pupil-books-support-lessons-and-mentor-talks, D-5).
 				(new StudentSelfBooking())->invitationTasksBlock(),
 				self::STUDENT_LATEST_GRADES_BLOCK,
+				// "Alle cijfers" under the grades, as on the board.
+				['type' => 'cta', 'page' => 'studentGrades', 'label' => 'All grades'],
 				$this->absenceFigures(),
-				['type' => 'cta', 'action' => 'createSubmission', 'label' => 'Hand in work'],
-				['type' => 'cta', 'action' => 'createExcuseRequest', 'label' => 'Report an absence'],
-				['type' => 'inbox', 'label' => 'Messages', 'collection' => 'studentInbox', 'limit' => 2],
 			],
 		];
 	}//end overviewPage()
@@ -875,19 +867,20 @@ class StudentPortalPages {
 	}//end timetablePage()
 
 	/**
-	 * The blocks above and of a collection's list: the hours bar of the hour
-	 * weeks, the collection's first create form, then the list itself.
+	 * A list page's blocks: the hour weeks' hours bar and day form, the first create form, the list.
 	 *
 	 * @param array<string, mixed>            $collection The collection.
 	 * @param array<int, array<string, mixed>> $actions    The audience's actions.
 	 *
 	 * @return array<int, array<string, mixed>>
+	 *
+	 * @spec openspec/specs/bpv/spec.md#requirement-a-returned-week-names-the-day-and-the-question
 	 */
 	private function listBlocks(array $collection, array $actions): array {
 		$id = (string)$collection['id'];
 		$blocks = [];
 		if ($id === 'studentHourWeeks') {
-			$blocks[] = $this->hoursBar(collection: 'studentBpvPlacements');
+			$blocks = [$this->hoursBar(collection: 'studentBpvPlacements'), ['type' => 'action', 'action' => 'writeHourDay']];
 		}
 
 		$form = $this->firstCreateFor(schema: $this->formSchema(collection: $collection), actions: $actions);
@@ -896,6 +889,15 @@ class StudentPortalPages {
 		}
 
 		$blocks[] = ['type' => 'collection', 'collection' => $id];
+		if ($id === 'studentGrades') {
+			// Each subject opens on its own page (vaartveld/Detail).
+			$blocks[] = ['type' => 'cta', 'page' => StudentSubjectPage::PAGE, 'label' => 'Grades per subject'];
+		}
+
+		if ($id === 'studentHomework') {
+			// Her own hand-ins under the homework, "Je inleveringen" (vaartveld/HandIn).
+			$blocks[] = StudentHomework::HAND_INS;
+		}
 
 		return $blocks;
 	}//end listBlocks()
@@ -980,7 +982,7 @@ class StudentPortalPages {
 	 *
 	 * @return array<int, array<string, mixed>>
 	 *
-	 * @spec openspec/changes/board-data-the-schemas-lacked/specs/portal-contribution/spec.md#requirement-the-placement-page-shows-the-agreements-and-the-work-processes
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-placement-page-shows-the-agreements-and-the-work-processes
 	 */
 	private function recordTail(string $id): array {
 		if ($id !== 'studentBpvPlacements') {
@@ -998,8 +1000,8 @@ class StudentPortalPages {
 	}//end recordTail()
 
 	/**
-	 * The hours bar of the board (school-design esdoornveen, MijnLijst and
-	 * MijnOverzicht): approved, waiting and sent-back hours against the hours
+	 * The hours bar of the board (school-design esdoornveen, MyList and
+	 * MyOverview): approved, waiting and sent-back hours against the hours
 	 * agreed for the placement, read from the placement's own totals, which
 	 * HourWeekTotalRollup keeps. `display: segmented` is lane L2's contract.
 	 *

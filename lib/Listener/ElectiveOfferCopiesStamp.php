@@ -29,7 +29,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/pupil-books-support-lessons-and-mentor-talks/specs/portal-contribution/spec.md#requirement-a-pupil-reads-her-schools-open-support-lessons-and-signs-herself-up
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-a-pupil-reads-her-schools-open-support-lessons-and-signs-herself-up
  */
 
 declare(strict_types=1);
@@ -39,6 +39,7 @@ namespace OCA\Learniq\Listener;
 use DateTimeImmutable;
 use OCA\Learniq\Kernel\Contracts\ElectiveServiceInterface;
 use OCA\Learniq\Kernel\Contracts\ListenerSchemaResolverInterface;
+use OCA\Learniq\Service\ElectiveLessonRows;
 use OCA\Learniq\Service\ElectiveOfferCopies;
 use OCA\Learniq\Service\ElectiveService;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
@@ -58,7 +59,7 @@ use Throwable;
  *
  * @template-implements IEventListener<Event>
  *
- * @spec openspec/changes/pupil-books-support-lessons-and-mentor-talks/specs/portal-contribution/spec.md#requirement-a-pupil-reads-her-schools-open-support-lessons-and-signs-herself-up
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-a-pupil-reads-her-schools-open-support-lessons-and-signs-herself-up
  *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects) It listens to the four object events
  * (creating, updating, created, updated) and saves through OpenRegister's value objects;
@@ -69,11 +70,12 @@ class ElectiveOfferCopiesStamp implements IEventListener {
 	/**
 	 * Constructor.
 	 *
-	 * @param ListenerSchemaResolverInterface $schemas   Entity schema id to slug.
-	 * @param ElectiveServiceInterface        $electives Reads the offer of a sign-up.
-	 * @param ElectiveOfferCopies             $copies    Computes the copies.
-	 * @param ObjectService                   $objects   Saves the offer again.
-	 * @param LoggerInterface                 $logger    PSR logger.
+	 * @param ListenerSchemaResolverInterface $schemas    Entity schema id to slug.
+	 * @param ElectiveServiceInterface        $electives  Reads the offer of a sign-up.
+	 * @param ElectiveOfferCopies             $copies     Computes the copies.
+	 * @param ElectiveLessonRows              $lessonRows Brings the offer's lesson rows in line.
+	 * @param ObjectService                   $objects    Saves the offer again.
+	 * @param LoggerInterface                 $logger     PSR logger.
 	 *
 	 * @return void
 	 */
@@ -81,6 +83,7 @@ class ElectiveOfferCopiesStamp implements IEventListener {
 		private readonly ListenerSchemaResolverInterface $schemas,
 		private readonly ElectiveServiceInterface $electives,
 		private readonly ElectiveOfferCopies $copies,
+		private readonly ElectiveLessonRows $lessonRows,
 		private readonly ObjectService $objects,
 		private readonly LoggerInterface $logger,
 	) {
@@ -93,7 +96,7 @@ class ElectiveOfferCopiesStamp implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/pupil-books-support-lessons-and-mentor-talks/specs/portal-contribution/spec.md#requirement-a-pupil-reads-her-schools-open-support-lessons-and-signs-herself-up
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-pupil-reads-her-schools-open-support-lessons-and-signs-herself-up
 	 */
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectCreatingEvent || $event instanceof ObjectUpdatingEvent) {
@@ -103,11 +106,13 @@ class ElectiveOfferCopiesStamp implements IEventListener {
 
 		if ($event instanceof ObjectCreatedEvent) {
 			$this->refreshOfferOf(entity: $event->getObject());
+			$this->syncLessonRowsOf(entity: $event->getObject());
 			return;
 		}
 
 		if ($event instanceof ObjectUpdatedEvent) {
 			$this->refreshOfferOf(entity: $event->getNewObject());
+			$this->syncLessonRowsOf(entity: $event->getNewObject());
 		}
 	}//end handle()
 
@@ -160,11 +165,14 @@ class ElectiveOfferCopiesStamp implements IEventListener {
 	}//end entityOf()
 
 	/**
-	 * Save a sign-up's offer again when its copies changed.
+	 * Save a sign-up's offer again when its copies changed; the save's own
+	 * updating event stamps the fresh copies.
 	 *
 	 * @param object $entity The saved sign-up.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-pupil-reads-her-schools-open-support-lessons-and-signs-herself-up
 	 */
 	private function refreshOfferOf(object $entity): void {
 		if ($this->slug(entity: $entity) !== ElectiveServiceInterface::SIGN_UP_SCHEMA) {
@@ -187,8 +195,11 @@ class ElectiveOfferCopiesStamp implements IEventListener {
 				return;
 			}
 
+			// The offer is saved as stored: its copies are read-only
+			// properties, which OpenRegister lets only the write's own
+			// ObjectUpdatingEvent set, so stampOffer() writes the fresh ones.
 			$this->objects->saveObject(
-				object: array_merge($offer, $copies),
+				object: $offer,
 				options: new ObjectSaveOptions(
 					target: new ObjectFindTarget(register: ElectiveServiceInterface::REGISTER, schema: ElectiveService::OFFER_SCHEMA),
 					uuid: $offerId
@@ -202,6 +213,46 @@ class ElectiveOfferCopiesStamp implements IEventListener {
 			);
 		}
 	}//end refreshOfferOf()
+
+	/**
+	 * After an offer or one of its sign-ups is written, bring the offer's
+	 * lesson rows in line (ElectiveLessonRows): one row per coming lesson,
+	 * with its places left, for the pupil's portal. A failure is logged and
+	 * never stops the write itself.
+	 *
+	 * @param object $entity The written object.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-pupil-signs-up-for-one-lesson-of-a-support-lesson
+	 */
+	private function syncLessonRowsOf(object $entity): void {
+		$slug = $this->slug(entity: $entity);
+		$offerId = '';
+		if ($slug === ElectiveService::OFFER_SCHEMA) {
+			$offerId = (string)($entity->getUuid() ?? '');
+		} else if ($slug === ElectiveServiceInterface::SIGN_UP_SCHEMA) {
+			$offerId = (string)((($entity->getObject() ?? [])['offerId'] ?? ''));
+		}
+
+		if ($offerId === '') {
+			return;
+		}
+
+		try {
+			$offer = $this->electives->offer(offerId: $offerId);
+			if ($offer === null) {
+				return;
+			}
+
+			$this->lessonRows->sync(offer: $offer, now: new DateTimeImmutable());
+		} catch (Throwable $exception) {
+			$this->logger->warning(
+				'[ElectiveOfferCopiesStamp] The lesson rows of an offer could not be refreshed: {msg}',
+				['msg' => $exception->getMessage()]
+			);
+		}
+	}//end syncLessonRowsOf()
 
 	/**
 	 * The entity's schema slug, '' when it cannot be read.

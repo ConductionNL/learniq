@@ -49,9 +49,21 @@ interface PortalElectiveSignUpInterface {
 	 *
 	 * @return PortalOutcome
 	 *
-	 * @spec openspec/changes/pupil-books-support-lessons-and-mentor-talks/specs/portal-contribution/spec.md#requirement-a-pupil-reads-her-schools-open-support-lessons-and-signs-herself-up
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-pupil-reads-her-schools-open-support-lessons-and-signs-herself-up
 	 */
 	public function signUp(PortalLearner $learner, string $offerId): PortalOutcome;
+
+	/**
+	 * Sign the pupil up for the one lesson she chose.
+	 *
+	 * @param PortalLearner $learner  The pupil.
+	 * @param string        $lessonId The lesson row.
+	 *
+	 * @return PortalOutcome
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-pupil-signs-up-for-one-lesson-of-a-support-lesson
+	 */
+	public function signUpForLesson(PortalLearner $learner, string $lessonId): PortalOutcome;
 
 	/**
 	 * The pupil-facing message for a refusal reason, in her language.
@@ -61,7 +73,7 @@ interface PortalElectiveSignUpInterface {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/pupil-books-support-lessons-and-mentor-talks/specs/portal-contribution/spec.md#requirement-a-pupil-reads-her-schools-open-support-lessons-and-signs-herself-up
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-pupil-reads-her-schools-open-support-lessons-and-signs-herself-up
 	 */
 	public function message(string $reason, ?IUser $user): string;
 }//end interface

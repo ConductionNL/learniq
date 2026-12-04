@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/capability-rows-say-what-they-do/specs/attendance/spec.md#requirement-a-reported-attendance-flag-is-not-closed-until-the-municipalitys-feedback-is-recorded
+ * @spec openspec/specs/attendance/spec.md#requirement-a-reported-attendance-flag-is-not-closed-until-the-municipalitys-feedback-is-recorded
  */
 
 declare(strict_types=1);

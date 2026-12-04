@@ -62,7 +62,7 @@ class ParentSitePages {
 
 	/**
 	 * The overview, in the order of the board (school-design wilgenboom,
-	 * MijnOverzicht): the greeting with today's date and the absence action,
+	 * MyOverview): the greeting with today's date and the absence action,
 	 * what the guardian still has to do, the children as cards, the newest
 	 * school news, this month's calendar and the latest grades with a link to
 	 * the reports. Nothing else: the board has no figures, absence reports or
@@ -80,9 +80,9 @@ class ParentSitePages {
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-guardian-lands-on-an-overview-of-one-child-at-a-time
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-overview-puts-open-tasks-first
-	 * @spec openspec/changes/school-portals-match-their-boards/specs/portal-contribution/spec.md#requirement-the-guardian-overview-holds-only-what-the-board-shows
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-guardian-overview-holds-only-what-the-board-shows
 	 * @spec openspec/changes/guardian-and-participant-pages-follow-the-boards/specs/portal-contribution/spec.md#requirement-the-guardian-overview-and-absence-page-are-about-both-children
-	 * @spec openspec/changes/guardian-tasks-per-child-and-self-assessment/specs/portal-contribution/spec.md#requirement-the-guardian-reads-one-task-per-child-with-the-childs-name
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-guardian-reads-one-task-per-child-with-the-childs-name
 	 */
 	public function overviewPage(array $sources): array {
 		return [
@@ -104,7 +104,7 @@ class ParentSitePages {
 	 *
 	 * @return array<int, array<string, mixed>>
 	 *
-	 * @spec openspec/changes/school-portals-match-their-boards/specs/portal-contribution/spec.md#requirement-the-guardian-overview-holds-only-what-the-board-shows
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-guardian-overview-holds-only-what-the-board-shows
 	 */
 	private static function overviewBlocks(array $sources): array {
 		return [
@@ -130,7 +130,7 @@ class ParentSitePages {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/guardian-tasks-per-child-and-self-assessment/specs/portal-contribution/spec.md#requirement-the-guardian-reads-one-task-per-child-with-the-childs-name
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-guardian-reads-one-task-per-child-with-the-childs-name
 	 */
 	private static function tasksBlock(): array {
 		return [
@@ -160,7 +160,7 @@ class ParentSitePages {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/school-portals-match-their-boards/specs/portal-contribution/spec.md#requirement-a-childs-card-says-where-the-child-is-today
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-childs-card-says-where-the-child-is-today
 	 */
 	private static function childrenBlock(): array {
 		return [
@@ -185,7 +185,7 @@ class ParentSitePages {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/school-portals-match-their-boards/specs/portal-contribution/spec.md#requirement-the-guardian-overview-holds-only-what-the-board-shows
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-guardian-overview-holds-only-what-the-board-shows
 	 */
 	public static function latestGradesBlock(): array {
 		return [
@@ -207,7 +207,7 @@ class ParentSitePages {
 	 *
 	 * @return array<string, string>
 	 *
-	 * @spec openspec/changes/guardian-tasks-per-child-and-self-assessment/specs/portal-contribution/spec.md#requirement-the-guardian-reads-one-task-per-child-with-the-childs-name
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-guardian-reads-one-task-per-child-with-the-childs-name
 	 */
 	public static function childNameLookup(): array {
 		return [
@@ -227,7 +227,7 @@ class ParentSitePages {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/guardian-tasks-per-child-and-self-assessment/specs/portal-contribution/spec.md#requirement-the-guardian-reads-one-task-per-child-with-the-childs-name
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-guardian-reads-one-task-per-child-with-the-childs-name
 	 */
 	public function invitationPage(): array {
 		return [
@@ -251,7 +251,7 @@ class ParentSitePages {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/school-portals-match-their-boards/specs/portal-contribution/spec.md#requirement-a-childs-card-says-where-the-child-is-today
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-childs-card-says-where-the-child-is-today
 	 */
 	public static function childStatus(): array {
 		return [
@@ -271,7 +271,7 @@ class ParentSitePages {
 	/**
 	 * The absence page of one child: the form, that child's figures, then the
 	 * reports as rows with a date tile, the reason, the status and who decided
-	 * (board MijnLijst; the `rows` display is lane L2's contract).
+	 * (board MyList; the `rows` display is lane L2's contract).
 	 *
 	 * @return array<string, mixed>
 	 *
@@ -283,7 +283,7 @@ class ParentSitePages {
 			'id' => 'parentAbsence',
 			'label' => 'Absence',
 			'icon' => 'CalendarRemove',
-			// One page for both children, as the board (MijnLijst): the form
+			// One page for both children, as the board (MyList): the form
 			// and every report, newest first (REPORT-2, item 4).
 			'blocks' => [
 				['type' => 'action', 'action' => 'createExcuseRequest'],
@@ -332,10 +332,13 @@ class ParentSitePages {
 			'id' => 'parentConferences',
 			'label' => 'Parent-teacher conversations',
 			'icon' => 'AccountVoice',
-			// The menu's count of rounds still open for booking (board MijnMenu: "Oudergesprekken 1").
+			// The menu's count of rounds still open for booking (board MyMenu: "Oudergesprekken 1").
 			'badge' => ['collection' => 'parentConferenceRounds', 'label' => '{count} to choose'],
-			'record' => ['collection' => self::CHILDREN, 'titleFields' => ['givenName', 'familyName']],
-			'perRecord' => self::CHILDREN,
+			// One menu item with its count, as board wilgenboom/MijnOverzicht draws it
+			// ("Oudergesprekken 1"); the page opens on the first child and switches
+			// between them (`records`). Listed per child it read "Oudergesprekken"
+			// once per child, without the count.
+			'records' => ['collection' => self::CHILDREN, 'titleFields' => ['givenName', 'familyName']],
 			'blocks' => self::PARENT_CONFERENCES_BLOCKS,
 		];
 	}//end conferencesPage()

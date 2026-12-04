@@ -18,13 +18,14 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/school-documents-on-the-portal/specs/portal-contribution/spec.md#requirement-a-pupil-asks-for-a-proof-of-enrolment
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-a-pupil-asks-for-a-proof-of-enrolment
  */
 
 declare(strict_types=1);
 
 namespace OCA\Learniq\Tests\Unit\Controller;
 
+use Closure;
 use OCA\Learniq\Controller\PortalProofOfEnrolmentController;
 use OCA\Learniq\Portal\PortalAssertionVerifier;
 use OCA\Learniq\Service\Portal\PortalLearner;
@@ -81,17 +82,17 @@ class PortalProofOfEnrolmentControllerTest extends TestCase {
 
 		$learners->method('resolve')->willReturn($learner);
 
-		$proofs = $this->createMock(originalClassName: ProofOfEnrolment::class);
-		$proofs->method('request')->willReturnCallback(
-			function (PortalLearner $learner) use ($outcome): PortalOutcome {
-				$this->asked[] = $learner->profileRef;
-				if ($outcome === null) {
-					throw new RuntimeException('SQLSTATE secret');
-				}
-
-				return $outcome;
+		$proofs  = $this->createMock(originalClassName: ProofOfEnrolment::class);
+		$answers = fn (string $kind): Closure => function (PortalLearner $learner) use ($outcome, $kind): PortalOutcome {
+			$this->asked[] = $kind.':'.$learner->profileRef;
+			if ($outcome === null) {
+				throw new RuntimeException('SQLSTATE secret');
 			}
-		);
+
+			return $outcome;
+		};
+		$proofs->method('request')->willReturnCallback($answers('proof'));
+		$proofs->method('requestResults')->willReturnCallback($answers('results'));
 		$proofs->method('message')->willReturnCallback(static fn (string $reason, ?IUser $u): string => 'msg:'.$reason);
 
 		return new PortalProofOfEnrolmentController(
@@ -109,11 +110,13 @@ class PortalProofOfEnrolmentControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheReceiverIsAPublicRateLimitedRoute(): void {
-		$method = new ReflectionMethod(PortalProofOfEnrolmentController::class, 'request');
+		foreach (['request', 'results'] as $name) {
+			$method = new ReflectionMethod(PortalProofOfEnrolmentController::class, $name);
 
-		self::assertNotEmpty(actual: $method->getAttributes(PublicPage::class));
-		self::assertNotEmpty(actual: $method->getAttributes(NoCSRFRequired::class));
-		self::assertNotEmpty(actual: $method->getAttributes(AnonRateLimit::class));
+			self::assertNotEmpty(actual: $method->getAttributes(PublicPage::class), message: $name);
+			self::assertNotEmpty(actual: $method->getAttributes(NoCSRFRequired::class), message: $name);
+			self::assertNotEmpty(actual: $method->getAttributes(AnonRateLimit::class), message: $name);
+		}
 	}//end testTheReceiverIsAPublicRateLimitedRoute()
 
 	/**
@@ -149,10 +152,31 @@ class PortalProofOfEnrolmentControllerTest extends TestCase {
 		)->request();
 		self::assertSame(expected: 409, actual: $refused->getStatus());
 		self::assertSame(expected: 'msg:no-active-enrolment', actual: $refused->getData()['message']);
-		self::assertSame(expected: ['lp-1', 'lp-1'], actual: $this->asked);
+		self::assertSame(expected: ['proof:lp-1', 'proof:lp-1'], actual: $this->asked);
 
 		$failed = $this->receiver(claims: ['audience' => 'student'])->request();
 		self::assertSame(expected: 502, actual: $failed->getStatus());
 		self::assertSame(expected: ['error' => 'downstream_error'], actual: $failed->getData());
 	}//end testTheProofIsAskedForTheProvedLearner()
+
+	/**
+	 * The overview of results is asked for the proved learner through the
+	 * same gate: a parent's assertion never reaches the service, and a
+	 * refusal is worded.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-learner-asks-for-an-overview-of-her-results
+	 */
+	public function testTheOverviewIsAskedForTheProvedLearner(): void {
+		self::assertSame(expected: 403, actual: $this->receiver(claims: ['audience' => 'parent'])->results()->getStatus());
+
+		$refused = $this->receiver(
+			claims: ['audience' => 'student'],
+			outcome: new PortalOutcome(status: 409, body: ['error' => 'no_results'], reason: 'no-results')
+		)->results();
+		self::assertSame(expected: 409, actual: $refused->getStatus());
+		self::assertSame(expected: 'msg:no-results', actual: $refused->getData()['message']);
+		self::assertSame(expected: ['results:lp-1'], actual: $this->asked);
+	}//end testTheOverviewIsAskedForTheProvedLearner()
 }//end class

@@ -1156,7 +1156,7 @@
       },
       "screen": {
         "canvas": "design-system",
-        "board": "LqCfVerplichtingen"
+        "board": "LqCfObligations"
       }
     },
     {
@@ -1192,7 +1192,7 @@
       },
       "screen": {
         "canvas": "design-system",
-        "board": "LqCfVerplichting"
+        "board": "LqCfObligation"
       }
     },
     {
@@ -1205,8 +1205,10 @@
         "owner": "ConductionNL/learniq",
         "reachedOn": "/enrolments/bulk",
         "change": "enrolment",
-        "requirement": "openspec/specs/enrolment :: Bulk enrolment via cohort, role, department or CSV",
-        "plan": "openspec/changes/regulation-assign-by-audience"
+        "requirement": [
+          "openspec/specs/enrolment :: Bulk enrolment via cohort, role, department or CSV",
+          "openspec/specs/compliance-rule-coverage :: An assignment can be narrowed to one audience"
+        ]
       },
       "provider": "self",
       "providerHow": "read: the logic is in this repository, at the path in built.evidence",
@@ -1230,7 +1232,7 @@
       "note": "Downgraded 2026-09-27 from built.state 'built' and learniq 'yes' (learniq#947): the BulkEnrol page names CnWizardDialog, which src/registry.js does not register, so /enrolments/bulk renders 'This page is empty'. The manifest page is there; the screen is not. Built 2026-09-27 (learniq#947): /enrolments/bulk now mounts BulkEnrolView, which enrols a whole department (and everything under it), a cohort or picked learners in one course and skips learners with an open enrolment.",
       "screen": {
         "canvas": "design-system",
-        "board": "LqCfGroepInschrijven"
+        "board": "LqCfEnrolGroup"
       }
     },
     {
@@ -1266,9 +1268,9 @@
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
         "board": [
-          "LqMijnLeren",
-          "LqLlMijnLeren",
-          "LqZoVandaag"
+          "LqMyLearning",
+          "LqLearnerMyLearning",
+          "LqCareToday"
         ]
       }
     },
@@ -1305,7 +1307,7 @@
       },
       "screen": {
         "canvas": "design-system",
-        "board": "LqCfVerplichting"
+        "board": "LqCfObligation"
       }
     },
     {
@@ -1341,7 +1343,7 @@
       },
       "screen": {
         "canvas": "design-system",
-        "board": "LqCfVerplichting"
+        "board": "LqCfObligation"
       }
     },
     {
@@ -1355,9 +1357,9 @@
         "change": "compliance-audit",
         "requirement": [
           "openspec/specs/compliance-audit :: Capture attestations with full provenance",
-          "openspec/changes/capability-rows-say-what-they-do/specs/compliance-audit :: A learner confirms and signs their own attestation after the training"
+          "openspec/specs/compliance-audit :: A learner confirms and signs their own attestation after the training"
         ],
-        "plan": "openspec/changes/capability-rows-say-what-they-do"
+        "plan": "openspec/changes/archive/2026-11-30-capability-rows-say-what-they-do"
       },
       "provider": "self",
       "providerHow": "read: the logic is in this repository, at the path in built.evidence",
@@ -1380,7 +1382,7 @@
       },
       "screen": {
         "canvas": "design-system",
-        "board": "LqCfVerplichting"
+        "board": "LqCfObligation"
       }
     },
     {
@@ -1416,7 +1418,7 @@
       },
       "screen": {
         "canvas": "design-system",
-        "board": "LqCfVerplichting"
+        "board": "LqCfObligation"
       }
     },
     {
@@ -1453,7 +1455,7 @@
       },
       "screen": {
         "canvas": "design-system",
-        "board": "LqCfTrainingVastleggen"
+        "board": "LqCfRecordTraining"
       }
     },
     {
@@ -1488,7 +1490,7 @@
       },
       "screen": {
         "canvas": "design-system",
-        "board": "LqCfTrainingVastleggen"
+        "board": "LqCfRecordTraining"
       }
     },
     {
@@ -1502,7 +1504,7 @@
         "change": "2026-06-15-external-training-recording",
         "requirement": [
           "openspec/specs/external-training-recording :: Verification MUST be gated and tamper-resistant",
-          "openspec/changes/capability-rows-say-what-they-do/specs/external-training-recording :: A second officer verifies outside training before it counts toward coverage"
+          "openspec/specs/external-training-recording :: A second officer verifies outside training before it counts toward coverage"
         ]
       },
       "provider": "self",
@@ -1526,7 +1528,7 @@
       },
       "screen": {
         "canvas": "design-system",
-        "board": "LqCfTrainingVastleggen"
+        "board": "LqCfRecordTraining"
       }
     },
     {
@@ -1563,7 +1565,7 @@
       "note": "Downgraded 2026-09-27 from built.state 'built' and learniq 'yes' (learniq#952): POST /api/external-training/bulk exists (appinfo/routes.php:82) but nothing in src/ calls /api/external-training/, so no page offers the bulk upload.",
       "screen": {
         "canvas": "design-system",
-        "board": "LqCfTrainingVastleggen"
+        "board": "LqCfRecordTraining"
       }
     },
     {
@@ -1598,7 +1600,7 @@
       },
       "screen": {
         "canvas": "design-system",
-        "board": "LqCfAuditpakket"
+        "board": "LqCfAuditPack"
       }
     },
     {
@@ -1612,7 +1614,7 @@
         "change": "compliance-audit",
         "requirement": [
           "openspec/specs/compliance-audit :: Maintain an append-only signed evidence log",
-          "openspec/changes/capability-rows-say-what-they-do/specs/compliance-audit :: The audit pack report says the evidence chain is intact when nothing changed"
+          "openspec/specs/compliance-audit :: The audit pack report says the evidence chain is intact when nothing changed"
         ]
       },
       "provider": "openregister",
@@ -1636,7 +1638,7 @@
       },
       "screen": {
         "canvas": "design-system",
-        "board": "LqCfAuditpakket"
+        "board": "LqCfAuditPack"
       }
     },
     {
@@ -1780,7 +1782,7 @@
       },
       "screen": {
         "canvas": "design-system",
-        "board": "LqCfVerplichtingen"
+        "board": "LqCfObligations"
       }
     },
     {
@@ -1817,7 +1819,7 @@
       },
       "screen": {
         "canvas": "design-system",
-        "board": "LqCfVerplichting"
+        "board": "LqCfObligation"
       }
     },
     {
@@ -1853,8 +1855,8 @@
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
         "board": [
-          "LqMijnLeren",
-          "LqLlMijnLeren"
+          "LqMyLearning",
+          "LqLearnerMyLearning"
         ]
       }
     },
@@ -1869,7 +1871,7 @@
         "change": "certification",
         "requirement": [
           "openspec/specs/certification :: Issue EDCI/Europass and Open Badges 3.0 credentials",
-          "openspec/changes/capability-rows-say-what-they-do/specs/certification :: Completing a course issues its certificate without a staff action"
+          "openspec/specs/certification :: Completing a course issues its certificate without a staff action"
         ]
       },
       "provider": "self",
@@ -1943,8 +1945,8 @@
         "owner": "ConductionNL/learniq",
         "change": "certification",
         "requirement": [
-          "openspec/changes/certificate-verification-and-key-rotation/specs/certification :: Anyone checks a certificate from its link without logging in",
-          "openspec/changes/capability-rows-say-what-they-do/specs/certification :: A certificate whose signature was altered is answered as not genuine"
+          "openspec/specs/certification :: Anyone checks a certificate from its link without logging in",
+          "openspec/specs/certification :: A certificate whose signature was altered is answered as not genuine"
         ]
       },
       "provider": "self",
@@ -1981,12 +1983,11 @@
         "evidence": "lib/Controller/CredentialVerifyController.php, route /api/credentials/{id}/verify",
         "owner": "ConductionNL/learniq",
         "change": "certification",
-        "spec": "openspec/changes/certificate-verification-and-key-rotation/specs/certification",
+        "spec": "openspec/specs/certification",
         "requirement": [
-          "openspec/changes/certificate-verification-and-key-rotation/specs/certification :: Anyone checks a certificate from its link without logging in",
-          "openspec/changes/certificate-verification-and-key-rotation/specs/certification :: The verification link opens a page that says in words what was checked"
-        ],
-        "plan": "openspec/changes/certificate-verification-and-key-rotation"
+          "openspec/specs/certification :: Anyone checks a certificate from its link without logging in",
+          "openspec/specs/certification :: The verification link opens a page that says in words what was checked"
+        ]
       },
       "provider": "self",
       "providerHow": "read: the logic is in this repository, at the path in built.evidence",
@@ -2009,7 +2010,7 @@
       },
       "screen": {
         "canvas": "design-system",
-        "board": "LqVerifieren"
+        "board": "LqVerify"
       }
     },
     {
@@ -2044,7 +2045,7 @@
       },
       "screen": {
         "canvas": "design-system",
-        "board": "LqCertificaten"
+        "board": "LqCertificates"
       }
     },
     {
@@ -2092,8 +2093,7 @@
         "evidence": "lib/Settings/learniq_register.json Credential.x-openregister-lifecycle.transitions.revoke, properties.revocationReason",
         "owner": "ConductionNL/openregister",
         "change": "certification",
-        "requirement": "openspec/specs/certification :: Revoking a certificate requires a reason",
-        "plan": "openspec/changes/board-dialog-inputs-and-row-names"
+        "requirement": "openspec/specs/certification :: Revoking a certificate requires a reason"
       },
       "provider": "openregister",
       "providerHow": "read: declared in lib/Settings/learniq_register.json and executed by Open Register",
@@ -2116,7 +2116,7 @@
       },
       "screen": {
         "canvas": "design-system",
-        "board": "LqCertificaten"
+        "board": "LqCertificates"
       }
     },
     {
@@ -2130,7 +2130,7 @@
         "spec": "openspec/specs/nextcloud-app",
         "requirement": [
           "openspec/specs/certification :: A certificate is read by its holder and the certificate managers only",
-          "openspec/changes/capability-rows-say-what-they-do/specs/certification :: Hr and compliance officers read every certificate of their school"
+          "openspec/specs/certification :: Hr and compliance officers read every certificate of their school"
         ]
       },
       "provider": "openregister",
@@ -2162,24 +2162,24 @@
       "area": "credentials",
       "name": "Push a certificate into someone's European digital identity wallet.",
       "built": {
-        "state": "building",
-        "evidence": "CredentialDetail (src/manifest.d/people.json:679, lifecycleActions :687) offers offerToWallet (lib/Settings/learniq_register.json:569, a self-loop issued to issued). Its requires guard never runs on a self-loop (openregister#4074, open), but the transition event does: lib/Listener/CredentialWalletTransitionListener.php:102 calls WalletOfferDelegationService::offer() (:194), which posts to integriq POST /api/eudi/credential-offers (integriq appinfo/routes.php:347; :320 here) and stores walletOfferStatus, walletOfferedAt and walletAttestationRef on the credential. Missing: no page shows the learner the offer link or QR code (the credential carries status fields only: walletOfferStatus, walletOfferedAt, walletOfferError), so no wallet can claim it; and lib/Settings/connections.json:35 needs openconnector_api_token set.",
+        "state": "built",
+        "evidence": "Staff run offerToWallet on CredentialDetail; lib/Listener/CredentialWalletTransitionListener.php calls lib/Service/WalletOfferDelegationService.php, which posts the signed payload to integriq POST /api/eudi/credential-offers (consumer JWT in learniq.openconnector_api_token) and stores walletOfferUri on the credential; the holder sees it as a QR code with a To wallet link in src/components/sections/CredentialWalletOffer.vue (body section on CredentialDetail, only for learnerUserId). Live 29 Nov 2026 with integriq development: tests/e2e/credential-wallet-offer.spec.ts 3/3 passed.",
         "owner": "ConductionNL/integriq",
         "change": "credential-wallet-offer-for-the-learner",
-        "reachedOn": "/credentials/:id > Actions > offerToWallet (staff); nothing for the learner",
-        "readOn": "2026-10-07",
+        "reachedOn": "/credentials/:id > Actions > offerToWallet (staff); the holder's In your wallet block on /credentials/:id",
+        "readOn": "2026-11-29",
         "note": "Spec round part 3 (7 Oct): the delivered part is 2026-07-13-eudi-wallet-credential-push; the missing part is specified in credential-wallet-offer-for-the-learner.",
         "spec": "openspec/specs/certification",
         "requirement": [
           "openspec/specs/certification :: offerToWallet transition pushes an issued Credential to the EUDI wallet",
-          "openspec/changes/credential-wallet-offer-for-the-learner/specs/certification :: The holder sees the offer on their own certificate"
+          "openspec/specs/certification :: The holder sees the offer on their own certificate"
         ]
       },
       "provider": "integriq",
       "providerHow": "read: the call site is in this repository and the adapter belongs to Integriq",
       "feature": "edci-and-europass-credentials",
       "featureConfidence": "medium",
-      "learniq": "partial",
+      "learniq": "yes",
       "moodle": "no",
       "moodle-workplace": "unknown",
       "ilias": "no",
@@ -2196,7 +2196,7 @@
       },
       "screen": {
         "canvas": "design-system",
-        "board": "LqLlCertificaat"
+        "board": "LqLearnerCertificate"
       }
     },
     {
@@ -2233,7 +2233,7 @@
       },
       "screen": {
         "canvas": "design-system",
-        "board": "LqLlCertificaat"
+        "board": "LqLearnerCertificate"
       }
     },
     {
@@ -2268,7 +2268,7 @@
       },
       "screen": {
         "canvas": "design-system",
-        "board": "LqCfTrainingVastleggen"
+        "board": "LqCfRecordTraining"
       }
     },
     {
@@ -2280,9 +2280,9 @@
         "evidence": "lib/Service/KeyManagementService.php, lib/Controller/KeyAdminController.php routes generate-key and key-status",
         "owner": "ConductionNL/learniq",
         "change": "certification",
-        "spec": "openspec/changes/certificate-verification-and-key-rotation/specs/certification",
+        "spec": "openspec/specs/certification",
         "requirement": [
-          "openspec/changes/certificate-verification-and-key-rotation/specs/certification :: Rotating the signing key keeps earlier certificates checkable",
+          "openspec/specs/certification :: Rotating the signing key keeps earlier certificates checkable",
           "openspec/specs/nextcloud-app :: Allow the credential signing key to be rotated from settings"
         ]
       },
@@ -2307,7 +2307,7 @@
       },
       "screen": {
         "canvas": "design-system",
-        "board": "LqAppInstellingen"
+        "board": "LqAppSettings"
       }
     },
     {
@@ -2343,7 +2343,7 @@
       },
       "screen": {
         "canvas": "design-system",
-        "board": "LqLlCertificaat"
+        "board": "LqLearnerCertificate"
       }
     },
     {
@@ -2351,17 +2351,18 @@
       "area": "credentials",
       "name": "Print the certificate as a PDF on your own template.",
       "built": {
-        "state": "building",
-        "evidence": "lib/Settings/learniq_register.json Course.properties.certificateTemplate holds an nc:files path; no renderer in lib/ consumes it",
+        "state": "built",
+        "evidence": "lib/Listener/CredentialIssuanceHandler.php asks lib/Service/CertificatePdfDelegationService.php for the PDF after signing (Course.certificateTemplateSlug names the filinq template; fail soft, pdfRenderStatus/pdfRenderError on the Credential); filinq renders it at api/v1/documents/render; GET /api/credentials/{id}/pdf (lib/Controller/CredentialController.php pdf(), holder/hr/compliance-officers) streams it through lib/Service/CertificatePdfFile.php. Live 29 Nov 2026: tests/e2e/credential-certificate-pdf.spec.ts passed.",
         "owner": "ConductionNL/filinq",
         "change": "credentials-certificate-pdf",
-        "requirement": "openspec/changes/credentials-certificate-pdf/specs/certification :: Issuing a certificate renders its PDF, fail soft"
+        "requirement": "openspec/changes/credentials-certificate-pdf/specs/certification :: Issuing a certificate renders its PDF, fail soft",
+        "readOn": "2026-11-29"
       },
       "provider": "filinq",
       "providerHow": "read: this repository posts to Filinq and does not render the document itself",
       "feature": "certification",
       "featureConfidence": "high",
-      "learniq": "partial",
+      "learniq": "yes",
       "moodle": "no",
       "moodle-workplace": "yes",
       "ilias": "yes",
@@ -2379,8 +2380,8 @@
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
         "board": [
-          "LqCursus",
-          "LqLlCertificaat"
+          "LqCourse",
+          "LqLearnerCertificate"
         ]
       }
     },
@@ -2417,7 +2418,7 @@
       },
       "screen": {
         "canvas": "design-system",
-        "board": "LqLlCertificaat"
+        "board": "LqLearnerCertificate"
       }
     },
     {
@@ -2426,15 +2427,14 @@
       "name": "Give a learner one page with all their certificates.",
       "built": {
         "state": "built",
-        "evidence": "src/manifest.d/people.json page Credentials plus /my-learning.json MyLearningRecordView",
+        "evidence": "src/manifest.d/people.json page Credentials plus /my-learning.json MyLearningRecordView; extended through openspec/changes/archive/2026-11-24-participant-portal; e2e tests/e2e/portal-design/warmtepompacademie.spec.ts (written, runs in nightly)",
         "owner": "ConductionNL/learniq",
         "change": "certification",
         "spec": "openspec/specs/portable-learning-record",
         "requirement": [
           "openspec/specs/portable-learning-record :: `LearningRecordAggregationService` composes a learner's trajectory live, with no materialized rollup",
           "openspec/specs/certification :: A certificate is read by its holder and the certificate managers only"
-        ],
-        "plan": "openspec/changes/participant-portal"
+        ]
       },
       "provider": "self",
       "providerHow": "read: the logic is in this repository, at the path in built.evidence",
@@ -2457,7 +2457,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "LqLlLeerdossier"
+        "board": "LqLearnerLearningFile"
       }
     },
     {
@@ -2496,7 +2496,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "LqCursus"
+        "board": "LqCourse"
       }
     },
     {
@@ -2531,7 +2531,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "LqCursus"
+        "board": "LqCourse"
       }
     },
     {
@@ -2566,7 +2566,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "LqCursus"
+        "board": "LqCourse"
       }
     },
     {
@@ -2580,7 +2580,7 @@
         "change": "2026-07-16-course-authoring-ux",
         "requirement": [
           "openspec/specs/course-management :: A Lesson's body is authored as an ordered list of typed content blocks",
-          "openspec/changes/capability-rows-say-what-they-do/specs/course-management :: A designer attaches a new file to a lesson as a Material"
+          "openspec/specs/course-management :: A designer attaches a new file to a lesson as a Material"
         ]
       },
       "provider": "nextcloud",
@@ -2604,7 +2604,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "LqLesMaken"
+        "board": "LqCreateLesson"
       }
     },
     {
@@ -2639,7 +2639,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "LqLesmap"
+        "board": "LqLessonFolder"
       }
     },
     {
@@ -2674,7 +2674,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "LqLesmap"
+        "board": "LqLessonFolder"
       }
     },
     {
@@ -2688,7 +2688,7 @@
         "change": "2026-07-16-course-package-import-export",
         "requirement": [
           "openspec/specs/course-management :: Every course-package import produces a CoursePackageImportReport naming every resource's outcome",
-          "openspec/changes/capability-rows-say-what-they-do/specs/course-management :: An import report marks a reduced resource as degraded with its reason"
+          "openspec/specs/course-management :: An import report marks a reduced resource as degraded with its reason"
         ]
       },
       "provider": "self",
@@ -2712,7 +2712,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "LqLesmap"
+        "board": "LqLessonFolder"
       }
     },
     {
@@ -2748,8 +2748,8 @@
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
         "board": [
-          "LqCursusDelen",
-          "LqTlPubliceren"
+          "LqShareCourse",
+          "LqTeacherPublish"
         ]
       }
     },
@@ -2758,20 +2758,20 @@
       "area": "content",
       "name": "Upload a SCORM package and have it report its own completion.",
       "built": {
-        "state": "building",
-        "evidence": "The SCORM 1.2 runtime (src/utils/scorm12Runtime.js) reports completion to POST /api/lrs/statements (archived cmi5-xapi-lrs-ingest). Not built: unpacking an uploaded SCORM zip; the player serves one lesson file by contentRef. SCORM 2004 is a follow-up.",
+        "state": "built",
+        "evidence": "lib/Service/CoursePackage/ScormManifestParser.php reads imsmanifest.xml; ScormPackageUnpacker unpacks the zip into the course folder, refusing escaping paths; ScormCourseImporter creates one Lesson per SCO and reports what does not play; the SCORM 1.2 runtime (src/utils/scorm12Runtime.js) reports completion to POST /api/lrs/statements. Tests: ScormManifestParserTest, ScormPackageUnpackerTest, ScormCourseImporterTest, ScormLessonPayloadSchemaTest; e2e tests/e2e/content-scorm-package-upload.spec.ts (written, runs in nightly). SCORM 2004 and a cmi5 package importer remain follow-ups.",
         "owner": "ConductionNL/learniq",
         "change": "content-scorm-package-upload",
         "requirement": [
-          "openspec/changes/content-scorm-package-upload/specs/course-management :: An imported SCORM 1.2 lesson reports its own completion",
-          "openspec/changes/content-scorm-package-upload/specs/course-management :: The package import accepts a SCORM zip"
+          "openspec/specs/course-management :: An imported SCORM 1.2 lesson reports its own completion",
+          "openspec/specs/course-management :: The package import accepts a SCORM zip"
         ]
       },
       "provider": "self",
       "providerHow": "read: the logic is in this repository, at the path in built.evidence",
       "feature": "scorm-and-cmi5-content-runtime",
       "featureConfidence": "medium",
-      "learniq": "partial",
+      "learniq": "yes",
       "moodle": "yes",
       "moodle-workplace": "yes",
       "ilias": "yes",
@@ -2788,7 +2788,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "LqLesmap"
+        "board": "LqLessonFolder"
       }
     },
     {
@@ -2824,7 +2824,7 @@
       },
       "screen": {
         "canvas": "design-system",
-        "board": "LqLlLesCmi5"
+        "board": "LqLearnerLessonCmi5"
       }
     },
     {
@@ -2899,7 +2899,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "LqLesMaken"
+        "board": "LqCreateLesson"
       }
     },
     {
@@ -2970,7 +2970,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "LqLlLesVolgen"
+        "board": "LqLearnerFollowLesson"
       }
     },
     {
@@ -3005,7 +3005,7 @@
       },
       "screen": {
         "canvas": "design-system",
-        "board": "LqCursusInstellingen"
+        "board": "LqCourseSettings"
       }
     },
     {
@@ -3040,7 +3040,7 @@
       },
       "screen": {
         "canvas": "design-system",
-        "board": "LqCursusInstellingen"
+        "board": "LqCourseSettings"
       }
     },
     {
@@ -3075,7 +3075,7 @@
       },
       "screen": {
         "canvas": "design-system",
-        "board": "LqCursusInstellingen"
+        "board": "LqCourseSettings"
       }
     },
     {
@@ -3111,8 +3111,8 @@
       "screen": {
         "canvas": "design-system",
         "board": [
-          "LqCursusInstellingen",
-          "LqBsaBesluit"
+          "LqCourseSettings",
+          "LqBsaDecision"
         ]
       }
     },
@@ -3149,9 +3149,9 @@
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
         "board": [
-          "LqGroep",
-          "LqLeerling",
-          "LqLeerlingen"
+          "LqGroup",
+          "LqLearner",
+          "LqLearners"
         ]
       }
     },
@@ -3188,9 +3188,9 @@
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
         "board": [
-          "LqGroepen",
-          "LqGroep",
-          "LqNieuweGroep"
+          "LqGroups",
+          "LqGroup",
+          "LqNewGroup"
         ]
       }
     },
@@ -3227,7 +3227,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "LqGroep"
+        "board": "LqGroup"
       }
     },
     {
@@ -3263,8 +3263,8 @@
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
         "board": [
-          "LqMijnLeren",
-          "LqLlMijnLeren"
+          "LqMyLearning",
+          "LqLearnerMyLearning"
         ]
       }
     },
@@ -3278,8 +3278,7 @@
         "owner": "ConductionNL/openregister",
         "change": "enrolment",
         "spec": "openspec/specs/enrolment",
-        "requirement": "openspec/specs/enrolment :: Enrolment carries a destination school on withdrawal",
-        "plan": "openspec/changes/board-dialog-inputs-and-row-names"
+        "requirement": "openspec/specs/enrolment :: Enrolment carries a destination school on withdrawal"
       },
       "provider": "openregister",
       "providerHow": "read: declared in lib/Settings/learniq_register.json and executed by Open Register",
@@ -3302,7 +3301,7 @@
       },
       "screen": {
         "canvas": "design-system",
-        "board": "LqLeerlingInschrijvingen"
+        "board": "LqLearnerEnrolments"
       }
     },
     {
@@ -3341,8 +3340,8 @@
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
         "board": [
-          "LqMijnLeren",
-          "LqLlMijnLeren"
+          "LqMyLearning",
+          "LqLearnerMyLearning"
         ]
       }
     },
@@ -3351,15 +3350,15 @@
       "area": "enrolment",
       "name": "Take applications from people who want to join.",
       "built": {
-        "state": "specified",
-        "evidence": "lib/Settings/learniq_register.json components.schemas.Application and .AdmissionsRound; src/manifest.d/admissions.json Not built: no applicant-facing application form (admissions pages are staff pages only), and the Application submit transition has no guard checking that the round is open.",
+        "state": "built",
+        "evidence": "lib/Settings/learniq_register.json components.schemas.Application and .AdmissionsRound; src/manifest.d/admissions.json (staff pages). The applicant applies on the school portal after a DigiD sign-in: lib/Portal/ParentApplication.php (submitApplication, off-menu page parentApplication, linked from Vaartveld's /aanmelden), lib/Controller/PortalApplicationController.php (POST /api/portal/applications, verified parent assertion, applicant from its sub), lib/Service/Portal/PortalApplicationSubmission.php, PortalApplicationRounds.php and PortalApplicationDraft.php (the portal organisation's open round only, stored with applicantSubjectRef and submitted through the guarded submit transition as the system); lib/Lifecycle/ApplicationRoundOpenGuard.php refuses a submit to a round that is not open. Tests: tests/Unit/Service/Portal/PortalApplicationSubmissionTest.php, tests/Unit/Controller/PortalApplicationControllerTest.php, tests/Unit/Lifecycle/ApplicationRoundOpenGuardTest.php.",
         "owner": "ConductionNL/learniq",
         "change": "2026-07-16-admissions-and-subject-choice",
         "requirement": [
           "openspec/specs/enrolment :: Persist AdmissionsRound and Application domain objects in OpenRegister",
-          "openspec/changes/capability-rows-say-what-they-do/specs/enrolment :: An applicant submits an application to an open admissions round"
+          "openspec/specs/enrolment :: An applicant submits an application to an open admissions round"
         ],
-        "plan": "openspec/changes/capability-rows-say-what-they-do"
+        "plan": "openspec/changes/archive/2026-11-30-capability-rows-say-what-they-do"
       },
       "provider": "self",
       "providerHow": "read: the logic is in this repository, at the path in built.evidence",
@@ -3383,8 +3382,8 @@
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
         "board": [
-          "LqCoAanmeldingen",
-          "LqCoAanmelding"
+          "LqCoRegistrations",
+          "LqCoRegistration"
         ]
       }
     },
@@ -3393,15 +3392,15 @@
       "area": "enrolment",
       "name": "Let a review panel decide on applications together.",
       "built": {
-        "state": "specified",
-        "evidence": "src/manifest.d/admissions.json AdmissionsReviewBoard; lib/Lifecycle/AdmissionsDecisionGuard.php Not built: no panel, per-member advice or joint decision exists; one coordinator decides through AdmissionsDecisionGuard.",
+        "state": "built",
+        "evidence": "lib/Lifecycle/ReviewPanelDecision.php (every panel member advised and more than half advised the outcome); lib/Lifecycle/AdmissionsDecisionGuard.php (refuses place, waitlist and reject until the round's panel reached it); lib/Listener/AdmissionAdviceStamp.php (only panel members advise, once each, before the decision, stamped from the session); src/manifest.d/admissions.json ApplicationDetail 'Review panel' tab; tests/Unit/Lifecycle/AdmissionsDecisionGuardTest.php, tests/Unit/Lifecycle/ReviewPanelDecisionTest.php, tests/Unit/Listener/AdmissionAdviceStampTest.php",
         "owner": "ConductionNL/learniq",
         "change": "2026-07-16-admissions-and-subject-choice",
         "requirement": [
           "openspec/specs/enrolment :: Applications are decided from the admissions review board",
-          "openspec/changes/capability-rows-say-what-they-do/specs/enrolment :: A review panel decides an application together"
+          "openspec/specs/enrolment :: A review panel decides an application together"
         ],
-        "plan": "openspec/changes/capability-rows-say-what-they-do"
+        "plan": "openspec/changes/archive/2026-11-30-capability-rows-say-what-they-do"
       },
       "provider": "self",
       "providerHow": "read: the logic is in this repository, at the path in built.evidence",
@@ -3424,7 +3423,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "LqCoBeoordelen"
+        "board": "LqCoAdmissions"
       }
     },
     {
@@ -3459,7 +3458,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "LqCoAanmelding"
+        "board": "LqCoRegistration"
       }
     },
     {
@@ -3494,7 +3493,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "LqCoAanmelding"
+        "board": "LqCoRegistration"
       }
     },
     {
@@ -3508,7 +3507,7 @@
         "change": "2026-07-16-admissions-and-subject-choice",
         "requirement": [
           "openspec/specs/school-structure :: A submitted subject choice is validated against the plan's elective rules, not persisted unchecked",
-          "openspec/changes/capability-rows-say-what-they-do/specs/school-structure :: A learner picks and submits their electives from the picker"
+          "openspec/specs/school-structure :: A learner picks and submits their electives from the picker"
         ]
       },
       "provider": "self",
@@ -3533,8 +3532,8 @@
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
         "board": [
-          "LqLlVakkenKiezen",
-          "LqOuVakkenKiezen"
+          "LqLearnerChooseSubjects",
+          "LqParentChooseSubjects"
         ]
       }
     },
@@ -3549,9 +3548,9 @@
         "change": "2026-07-16-admissions-and-subject-choice",
         "requirement": [
           "openspec/specs/school-structure :: Guardian consent gates a minor's subject-choice submission",
-          "openspec/changes/capability-rows-say-what-they-do/specs/school-structure :: A minor's own subject choice waits for a guardian's consent"
+          "openspec/specs/school-structure :: A minor's own subject choice waits for a guardian's consent"
         ],
-        "plan": "openspec/changes/capability-rows-say-what-they-do"
+        "plan": "openspec/changes/archive/2026-11-30-capability-rows-say-what-they-do"
       },
       "provider": "self",
       "providerHow": "read: the logic is in this repository, at the path in built.evidence",
@@ -3574,7 +3573,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "LqOuVakkenKiezen"
+        "board": "LqParentChooseSubjects"
       }
     },
     {
@@ -3613,7 +3612,7 @@
       },
       "screen": {
         "canvas": "design-system",
-        "board": "LqSchooljaar"
+        "board": "LqSchoolYear"
       }
     },
     {
@@ -3648,7 +3647,7 @@
       },
       "screen": {
         "canvas": "design-system",
-        "board": "LqSchooljaar"
+        "board": "LqSchoolYear"
       }
     },
     {
@@ -3683,7 +3682,7 @@
       },
       "screen": {
         "canvas": "design-system",
-        "board": "LqSchooljaar"
+        "board": "LqSchoolYear"
       }
     },
     {
@@ -3718,7 +3717,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "LqCoAanmelding"
+        "board": "LqCoRegistration"
       }
     },
     {
@@ -3753,7 +3752,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "LqItembank"
+        "board": "LqItemBank"
       }
     },
     {
@@ -3788,7 +3787,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "LqItembank"
+        "board": "LqItemBank"
       }
     },
     {
@@ -3823,7 +3822,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "LqItembank"
+        "board": "LqItemBank"
       }
     },
     {
@@ -3859,8 +3858,8 @@
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
         "board": [
-          "LqLessen",
-          "LqItembank"
+          "LqLessons",
+          "LqItemBank"
         ]
       }
     },
@@ -3875,7 +3874,7 @@
         "change": "2026-07-16-assessment-item-pools-and-analysis",
         "requirement": [
           "openspec/specs/assessment :: Assessment supports a pooled random item draw as an alternative to a fixed item list",
-          "openspec/changes/capability-rows-say-what-they-do/specs/assessment :: Each learner gets their own random draw from the item pool"
+          "openspec/specs/assessment :: Each learner gets their own random draw from the item pool"
         ]
       },
       "provider": "self",
@@ -3899,7 +3898,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "LqItembank"
+        "board": "LqItemBank"
       }
     },
     {
@@ -3913,7 +3912,7 @@
         "change": "2026-07-16-assessment-item-pools-and-analysis",
         "requirement": [
           "openspec/specs/assessment :: Per-attempt item-order and answer-option shuffle are independently configurable",
-          "openspec/changes/capability-rows-say-what-they-do/specs/assessment :: Each learner sees the answer options in their own order"
+          "openspec/specs/assessment :: Each learner sees the answer options in their own order"
         ]
       },
       "provider": "self",
@@ -3937,7 +3936,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "LqItembank"
+        "board": "LqItemBank"
       }
     },
     {
@@ -3972,7 +3971,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "LqToetsNakijken"
+        "board": "LqMarkTest"
       }
     },
     {
@@ -4007,7 +4006,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "LqLlToetsMaken"
+        "board": "LqLearnerTakeTest"
       }
     },
     {
@@ -4042,7 +4041,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "LqToetsNakijken"
+        "board": "LqMarkTest"
       }
     },
     {
@@ -4077,7 +4076,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "LqItemanalyse"
+        "board": "LqItemAnalysis"
       }
     },
     {
@@ -4091,7 +4090,7 @@
         "change": "2026-07-16-assessment-item-pools-and-analysis",
         "requirement": [
           "openspec/specs/assessment :: Per-assessment reliability (Cronbach's alpha) is computed with a minimum sample size",
-          "openspec/changes/capability-rows-say-what-they-do/specs/assessment :: Cronbach's alpha is computed once 30 graded attempts exist"
+          "openspec/specs/assessment :: Cronbach's alpha is computed once 30 graded attempts exist"
         ]
       },
       "provider": "self",
@@ -4115,7 +4114,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "LqItemanalyse"
+        "board": "LqItemAnalysis"
       }
     },
     {
@@ -4150,7 +4149,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "LqItemanalyse"
+        "board": "LqItemAnalysis"
       }
     },
     {
@@ -4260,7 +4259,7 @@
       },
       "screen": {
         "canvas": "design-system",
-        "board": "LqLeerlingInschrijvingen"
+        "board": "LqLearnerEnrolments"
       }
     },
     {
@@ -4295,7 +4294,7 @@
       },
       "screen": {
         "canvas": "design-system",
-        "board": "LqExZaken"
+        "board": "LqExCases"
       }
     },
     {
@@ -4309,7 +4308,7 @@
         "change": "2026-07-13-exam-board-case-handling",
         "requirement": [
           "openspec/specs/exam-board :: FraudCase decisions require a verdict, rationale, and — when fraud is proven — a capped sanction",
-          "openspec/changes/capability-rows-say-what-they-do/specs/exam-board :: A fraud case moves from report to a scheduled and held hearing"
+          "openspec/specs/exam-board :: A fraud case moves from report to a scheduled and held hearing"
         ]
       },
       "provider": "self",
@@ -4333,7 +4332,7 @@
       },
       "screen": {
         "canvas": "design-system",
-        "board": "LqExZaak"
+        "board": "LqExCase"
       }
     },
     {
@@ -4368,7 +4367,7 @@
       },
       "screen": {
         "canvas": "design-system",
-        "board": "LqExZaak"
+        "board": "LqExCase"
       }
     },
     {
@@ -4404,8 +4403,8 @@
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
         "board": [
-          "LqLessen",
-          "LqOpdracht"
+          "LqLessons",
+          "LqAssignment"
         ]
       }
     },
@@ -4414,15 +4413,15 @@
       "area": "assignments",
       "name": "Let a learner hand in a file from their own drive.",
       "built": {
-        "state": "specified",
-        "evidence": "lib/Settings/learniq_register.json components.schemas.Submission references Nextcloud files; src/views/SubmitWorkView.vue creates the draft as the learner, which Submission.authorization allows since learniq#973 (create for signed-in users, update on the learner's own draft; SubmissionWindowGuard refuses a hand-in in another learner's name); src/manifest.d/learning.json SubmitWorkModal Not built: SubmitWorkView's CnRichSubmitDialog takes a file from the device and has no picker for the learner's Nextcloud files.",
+        "state": "built",
+        "evidence": "lib/Settings/learniq_register.json components.schemas.Submission references Nextcloud files; src/views/SubmitWorkView.vue creates the draft as the learner, which Submission.authorization allows since learniq#973; its \"Choose from my files\" (CnRichSubmitDialog file-sources slot, nextcloud-vue#2336) reads the picked files over WebDAV (src/utils/myFiles.js) and attaches them through filesMultipart; tests/unit-js/submitFromMyFiles.test.mjs",
         "owner": "ConductionNL/learniq",
         "change": "assignments",
         "requirement": [
           "openspec/specs/assignments :: A learner hands in their own work and the teacher marks it",
-          "openspec/changes/capability-rows-say-what-they-do/specs/assignments :: A learner hands in a file from their own Nextcloud files"
+          "openspec/specs/assignments :: A learner hands in a file from their own Nextcloud files"
         ],
-        "plan": "openspec/changes/capability-rows-say-what-they-do"
+        "plan": "openspec/changes/archive/2026-11-30-capability-rows-say-what-they-do"
       },
       "provider": "nextcloud",
       "providerHow": "read: the platform provides it and this repository consumes it",
@@ -4445,7 +4444,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "LqLlInleveren"
+        "board": "LqLearnerHandIn"
       }
     },
     {
@@ -4459,7 +4458,7 @@
         "change": "assignments",
         "requirement": [
           "openspec/specs/assignments :: A learner hands in their own work and the teacher marks it",
-          "openspec/changes/capability-rows-say-what-they-do/specs/assignments :: A hand-in after the deadline is refused when late work is not accepted"
+          "openspec/specs/assignments :: A hand-in after the deadline is refused when late work is not accepted"
         ]
       },
       "provider": "self",
@@ -4483,7 +4482,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "LqOpdracht"
+        "board": "LqAssignment"
       }
     },
     {
@@ -4519,8 +4518,8 @@
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
         "board": [
-          "LqOpdracht",
-          "LqLlInleveren"
+          "LqAssignment",
+          "LqLearnerHandIn"
         ]
       }
     },
@@ -4556,7 +4555,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "LqInleveringNakijken"
+        "board": "LqMarkSubmission"
       }
     },
     {
@@ -4570,9 +4569,9 @@
         "change": "assignments",
         "requirement": [
           "openspec/specs/assignments :: PeerReview captures one reviewer's rubric-based assessment with its own lifecycle",
-          "openspec/changes/capability-rows-say-what-they-do/specs/assignments :: A teacher's mark is not released while a rubric criterion is unscored"
+          "openspec/specs/assignments :: A teacher's mark is not released while a rubric criterion is unscored"
         ],
-        "plan": "openspec/changes/capability-rows-say-what-they-do"
+        "plan": "openspec/changes/archive/2026-11-30-capability-rows-say-what-they-do"
       },
       "provider": "self",
       "providerHow": "read: the logic is in this repository, at the path in built.evidence",
@@ -4595,7 +4594,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "LqInleveringNakijken"
+        "board": "LqMarkSubmission"
       }
     },
     {
@@ -4630,7 +4629,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "LqPeerreview"
+        "board": "LqPeerReview"
       }
     },
     {
@@ -4665,7 +4664,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "LqOpdracht"
+        "board": "LqAssignment"
       }
     },
     {
@@ -4700,7 +4699,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "LqInleveringNakijken"
+        "board": "LqMarkSubmission"
       }
     },
     {
@@ -4736,7 +4735,7 @@
       },
       "screen": {
         "canvas": "design-system",
-        "board": "LqLlCijfers"
+        "board": "LqLearnerGrades"
       }
     },
     {
@@ -4801,7 +4800,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "LqInleveringNakijken"
+        "board": "LqMarkSubmission"
       }
     },
     {
@@ -4840,7 +4839,7 @@
       },
       "screen": {
         "canvas": "design-system",
-        "board": "LqCijferschaal"
+        "board": "LqGradeScale"
       }
     },
     {
@@ -4879,9 +4878,9 @@
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
         "board": [
-          "LqCijferInvoeren",
-          "LqCijferlijst",
-          "LqCijfers"
+          "LqEnterGrade",
+          "LqGradeList",
+          "LqGrades"
         ]
       }
     },
@@ -4896,7 +4895,7 @@
         "change": "grading",
         "requirement": [
           "openspec/specs/grading :: Roll-up is a declared calculation, not a TimedJob",
-          "openspec/changes/capability-rows-say-what-they-do/specs/grading :: The final grade is the weighted average of its component marks"
+          "openspec/specs/grading :: The final grade is the weighted average of its component marks"
         ]
       },
       "provider": "self",
@@ -4920,7 +4919,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "LqCijferlijst"
+        "board": "LqGradeList"
       }
     },
     {
@@ -4934,9 +4933,9 @@
         "change": "grading",
         "requirement": [
           "openspec/specs/grading :: A grade shows what it does to the final grade",
-          "openspec/changes/capability-rows-say-what-they-do/specs/grading :: A learner sees what one more mark would do to their average"
+          "openspec/specs/grading :: A learner sees what one more mark would do to their average"
         ],
-        "plan": "openspec/changes/capability-rows-say-what-they-do"
+        "plan": "openspec/changes/archive/2026-11-30-capability-rows-say-what-they-do"
       },
       "provider": "self",
       "providerHow": "read: the logic is in this repository, at the path in built.evidence",
@@ -4959,7 +4958,7 @@
       },
       "screen": {
         "canvas": "design-system",
-        "board": "LqLlCijfers"
+        "board": "LqLearnerGrades"
       }
     },
     {
@@ -4994,7 +4993,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "LqCijferlijst"
+        "board": "LqGradeList"
       }
     },
     {
@@ -5029,7 +5028,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "LqRapportvergadering"
+        "board": "LqReportMeeting"
       }
     },
     {
@@ -5043,7 +5042,7 @@
         "change": "2026-07-16-report-card-composer",
         "requirement": [
           "openspec/specs/report-card :: Lock date is enforced by a materialised calculation and guards, not an automatic transition",
-          "openspec/changes/governance-four-eyes-on-approved-data/specs/governance-four-eyes :: Second approver for changes to approved data"
+          "openspec/specs/governance-four-eyes :: Second approver for changes to approved data"
         ]
       },
       "provider": "self",
@@ -5067,7 +5066,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "LqRapportvergadering"
+        "board": "LqReportMeeting"
       }
     },
     {
@@ -5102,7 +5101,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "LqRapportvergadering"
+        "board": "LqReportMeeting"
       }
     },
     {
@@ -5110,24 +5109,23 @@
       "area": "grading",
       "name": "Send the report card home as a PDF.",
       "built": {
-        "state": "building",
-        "evidence": "On a finalised card renderToPdf (rerenderToPdf once published) has lib/Service/ReportCardPdfDelegationService.php post to filinq POST api/v1/documents/render, which filinq development serves (appinfo/routes.php:300, ReportRenderService) and stores docudeskDocumentRef. Missing: nothing renders on publishToParents, the PDF is not a file on the report card, and the guardian collection parentReportCards (lib/Portal/PortalContributionProvider.php:1030) has no filesDownload, so no guardian can download it.",
+        "state": "built",
+        "evidence": "lib/Listener/ReportCardPdfTransitionListener.php renders the PDF through lib/Service/ReportCardPdfDelegationService.php (filinq POST api/v1/documents/render) after publishToParents; lib/Service/ReportCardPdfAttacher.php attaches it to the report card as one OpenRegister file; lib/Portal/PortalContributionProvider.php parentReportCards declares filesDownload; src/manifest.d/learning.json ReportCardDetail shows the file, the render status and Render the PDF again. Tests: ReportCardPdfTransitionListenerTest, ReportCardPdfAttacherTest, PortalContributionProviderTest; e2e tests/e2e/report-card-pdf.spec.ts (written, runs in nightly)",
         "owner": "ConductionNL/learniq",
         "change": "report-card-pdf-to-guardians",
         "note": "Spec round part 3 (7 Oct): the delivered part is filinq/filinq-configurable-report-templates; the missing part is specified in report-card-pdf-to-guardians.",
         "readOn": "2026-10-07",
-        "reachedOn": "/report-cards/:id > Actions > renderToPdf (staff); nothing for the guardian",
+        "reachedOn": "portal > child > report cards > Download as PDF",
         "requirement": [
-          "openspec/changes/report-card-pdf-to-guardians/specs/report-card :: Publishing a report card renders its PDF",
-          "openspec/changes/report-card-pdf-to-guardians/specs/report-card :: A guardian downloads the published report card"
-        ],
-        "plan": "openspec/changes/guardian-reports-and-documents"
+          "openspec/specs/report-card :: Publishing a report card renders its PDF",
+          "openspec/specs/report-card :: A guardian downloads the published report card"
+        ]
       },
       "provider": "filinq",
       "providerHow": "read: this repository posts to Filinq and does not render the document itself",
       "feature": "report-card",
       "featureConfidence": "high",
-      "learniq": "partial",
+      "learniq": "yes",
       "moodle": "partial",
       "moodle-workplace": "unknown",
       "ilias": "no",
@@ -5144,7 +5142,7 @@
       },
       "screen": {
         "canvas": "design-system",
-        "board": "LqLlCijfers"
+        "board": "LqLearnerGrades"
       }
     },
     {
@@ -5193,7 +5191,7 @@
         "change": "2026-07-16-competency-framework",
         "requirement": [
           "openspec/specs/competency :: Competency is a recursive taxonomy node, and a leaf Competency is the learning outcome",
-          "openspec/changes/capability-rows-say-what-they-do/specs/competency :: A school loads a competency framework and marks against its outcomes"
+          "openspec/specs/competency :: A school loads a competency framework and marks against its outcomes"
         ]
       },
       "provider": "self",
@@ -5217,7 +5215,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "LqLesMaken"
+        "board": "LqCreateLesson"
       }
     },
     {
@@ -5252,7 +5250,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "LqVoortgang"
+        "board": "LqProgress"
       }
     },
     {
@@ -5266,9 +5264,9 @@
         "change": "2026-07-16-competency-framework",
         "requirement": [
           "openspec/specs/competency :: Skills-gap view compares required competencies (by Programme and by role) against attained ones",
-          "openspec/changes/capability-rows-say-what-they-do/specs/competency :: A group view shows which skills are thin across a cohort"
+          "openspec/specs/competency :: A group view shows which skills are thin across a cohort"
         ],
-        "plan": "openspec/changes/capability-rows-say-what-they-do"
+        "plan": "openspec/changes/archive/2026-11-30-capability-rows-say-what-they-do"
       },
       "provider": "self",
       "providerHow": "read: the logic is in this repository, at the path in built.evidence",
@@ -5292,8 +5290,8 @@
       "screen": {
         "canvas": "design-system",
         "board": [
-          "LqVaardigheden",
-          "LqDekkingsmatrix"
+          "LqSkills",
+          "LqCoverageMatrix"
         ]
       }
     },
@@ -5329,7 +5327,7 @@
       },
       "screen": {
         "canvas": "design-system",
-        "board": "LqStudievoortgang"
+        "board": "LqStudyProgress"
       }
     },
     {
@@ -5367,7 +5365,7 @@
       },
       "screen": {
         "canvas": "design-system",
-        "board": "LqBsaBesluit"
+        "board": "LqBsaDecision"
       }
     },
     {
@@ -5381,7 +5379,7 @@
         "change": "2026-07-13-bsa-study-progress-guard",
         "requirement": [
           "openspec/specs/study-progress :: The year-end decision records a full evidence trail including the right to be heard",
-          "openspec/changes/capability-rows-say-what-they-do/specs/study-progress :: A decided study decision keeps the credits and warnings it rests on"
+          "openspec/specs/study-progress :: A decided study decision keeps the credits and warnings it rests on"
         ]
       },
       "provider": "self",
@@ -5405,7 +5403,7 @@
       },
       "screen": {
         "canvas": "design-system",
-        "board": "LqBsaBesluit"
+        "board": "LqBsaDecision"
       }
     },
     {
@@ -5441,8 +5439,8 @@
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
         "board": [
-          "LqVoortgang",
-          "LqTlVandaag"
+          "LqProgress",
+          "LqTeacherToday"
         ]
       }
     },
@@ -5478,7 +5476,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "LqGroepstrend"
+        "board": "LqGroupTrend"
       }
     },
     {
@@ -5492,9 +5490,9 @@
         "change": "learning-plan",
         "requirement": [
           "openspec/specs/learning-plan :: Persist LearningPlan domain objects in OpenRegister",
-          "openspec/changes/capability-rows-say-what-they-do/specs/learning-plan :: A coordinator writes a plan of a chosen kind for a named learner and it shows on that learner"
+          "openspec/specs/learning-plan :: A coordinator writes a plan of a chosen kind for a named learner and it shows on that learner"
         ],
-        "plan": "openspec/changes/capability-rows-say-what-they-do"
+        "plan": "openspec/changes/archive/2026-11-30-capability-rows-say-what-they-do"
       },
       "provider": "self",
       "providerHow": "read: the logic is in this repository, at the path in built.evidence",
@@ -5517,7 +5515,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "LqLeerplan"
+        "board": "LqLearningPlan"
       }
     },
     {
@@ -5552,7 +5550,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "LqLeerplan"
+        "board": "LqLearningPlan"
       }
     },
     {
@@ -5566,9 +5564,9 @@
         "change": "learning-plan",
         "requirement": [
           "openspec/specs/learning-plan :: Append-on-version with immutable prior versions",
-          "openspec/changes/capability-rows-say-what-they-do/specs/learning-plan :: A user opens a plan's earlier versions and sees what changed between them"
+          "openspec/specs/learning-plan :: A user opens a plan's earlier versions and sees what changed between them"
         ],
-        "plan": "openspec/changes/capability-rows-say-what-they-do"
+        "plan": "openspec/changes/archive/2026-11-30-capability-rows-say-what-they-do"
       },
       "provider": "openregister",
       "providerHow": "read: declared in lib/Settings/learniq_register.json and executed by Open Register",
@@ -5591,7 +5589,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "LqLeerplan"
+        "board": "LqLearningPlan"
       }
     },
     {
@@ -5605,7 +5603,7 @@
         "change": "learning-plan",
         "requirement": [
           "openspec/specs/learning-plan :: Parent co-signs are verified against the learner's profile found on ncUserId",
-          "openspec/changes/capability-rows-say-what-they-do/specs/learning-plan :: The learner's own signature is required and counted when the template asks for it"
+          "openspec/specs/learning-plan :: The learner's own signature is required and counted when the template asks for it"
         ]
       },
       "provider": "self",
@@ -5629,7 +5627,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "LqLeerplan"
+        "board": "LqLearningPlan"
       }
     },
     {
@@ -5664,7 +5662,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "LqLeerplan"
+        "board": "LqLearningPlan"
       }
     },
     {
@@ -5678,7 +5676,7 @@
         "change": "2026-07-16-groepsplan",
         "requirement": [
           "openspec/specs/learning-plan :: Persist GroupPlan, GroupPlanSubgroup, and GroupPlanEvaluation domain objects in OpenRegister",
-          "openspec/changes/capability-rows-say-what-they-do/specs/learning-plan :: A coordinator plans a class in ability subgroups with learners assigned to each"
+          "openspec/specs/learning-plan :: A coordinator plans a class in ability subgroups with learners assigned to each"
         ]
       },
       "provider": "self",
@@ -5702,7 +5700,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "LqGroepsplan"
+        "board": "LqGroupPlan"
       }
     },
     {
@@ -5737,7 +5735,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "LqGroepsplan"
+        "board": "LqGroupPlan"
       }
     },
     {
@@ -5774,8 +5772,8 @@
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
         "board": [
           "LqDossier",
-          "LqNotitie",
-          "LqNieuweNotitie"
+          "LqNote",
+          "LqNewNote"
         ]
       }
     },
@@ -5813,8 +5811,8 @@
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
         "board": [
           "LqDossier",
-          "LqNieuweNotitie",
-          "LqDossierTijdlijn"
+          "LqNewNote",
+          "LqDossierTimeline"
         ]
       }
     },
@@ -5856,7 +5854,7 @@
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
         "board": [
           "LqDossier",
-          "LqDossierTijdlijn"
+          "LqDossierTimeline"
         ]
       }
     },
@@ -5892,7 +5890,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "LqDossierTijdlijn"
+        "board": "LqDossierTimeline"
       }
     },
     {
@@ -5928,7 +5926,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "LqLeerplan"
+        "board": "LqLearningPlan"
       }
     },
     {
@@ -5942,7 +5940,7 @@
         "change": "2026-07-13-zorgvraag-swv-tlv-chain",
         "requirement": [
           "openspec/specs/learning-plan :: Persist SupportRequest, TlvApplication, and DeliberationRecord domain objects in OpenRegister",
-          "openspec/changes/capability-rows-say-what-they-do/specs/learning-plan :: A TLV application is made for a support request and points back to it"
+          "openspec/specs/learning-plan :: A TLV application is made for a support request and points back to it"
         ]
       },
       "provider": "self",
@@ -5966,7 +5964,7 @@
       },
       "screen": {
         "canvas": "design-system",
-        "board": "LqZoOndersteuning"
+        "board": "LqCareSupport"
       }
     },
     {
@@ -6001,7 +5999,7 @@
       },
       "screen": {
         "canvas": "design-system",
-        "board": "LqZoOndersteuning"
+        "board": "LqCareSupport"
       }
     },
     {
@@ -6015,9 +6013,9 @@
         "change": "2026-07-13-zorgvraag-swv-tlv-chain",
         "requirement": [
           "openspec/specs/attendance :: The municipality's feedback on a leerplicht report is recorded on the attendance flag",
-          "openspec/changes/capability-rows-say-what-they-do/specs/attendance :: A reported attendance flag is not closed until the municipality's feedback is recorded"
+          "openspec/specs/attendance :: A reported attendance flag is not closed until the municipality's feedback is recorded"
         ],
-        "plan": "openspec/changes/capability-rows-say-what-they-do"
+        "plan": "openspec/changes/archive/2026-11-30-capability-rows-say-what-they-do"
       },
       "provider": "self",
       "providerHow": "read: the logic is in this repository, at the path in built.evidence",
@@ -6040,7 +6038,7 @@
       },
       "screen": {
         "canvas": "design-system",
-        "board": "LqVerzuimsignaal"
+        "board": "LqAbsenceSignal"
       }
     },
     {
@@ -6053,8 +6051,8 @@
         "owner": "ConductionNL/learniq",
         "reachedOn": "/attendance/roll-call",
         "change": "attendance",
-        "spec": "openspec/changes/attendance-roll-call/specs/attendance",
-        "requirement": "openspec/changes/attendance-roll-call/specs/attendance :: A group teacher takes the day's register of their group in one screen"
+        "spec": "openspec/specs/attendance",
+        "requirement": "openspec/specs/attendance :: A group teacher takes the day's register of their group in one screen"
       },
       "provider": "self",
       "providerHow": "read: the logic is in this repository, at the path in built.evidence",
@@ -6079,9 +6077,9 @@
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
         "board": [
-          "LqAanwezigheid",
-          "LqLes",
-          "LqRegistratie"
+          "LqAttendance",
+          "LqLesson",
+          "LqAttendanceRecord"
         ]
       }
     },
@@ -6091,11 +6089,10 @@
       "name": "Let a learner or guardian send in an absence note.",
       "built": {
         "state": "built",
-        "evidence": "lib/Settings/learniq_register.json components.schemas.ExcuseRequest; src/manifest.d/people.json SubmitExcuseModal",
+        "evidence": "lib/Settings/learniq_register.json components.schemas.ExcuseRequest; src/manifest.d/people.json SubmitExcuseModal; extended through openspec/changes/archive/2026-11-24-absence-reports-seen-and-ended; e2e tests/e2e/portal-design/wilgenboom.spec.ts (written, runs in nightly)",
         "owner": "ConductionNL/learniq",
         "change": "attendance",
-        "requirement": "openspec/specs/attendance :: The server stamps who an excuse request is about and who filed it",
-        "plan": "openspec/changes/absence-reports-seen-and-ended"
+        "requirement": "openspec/specs/attendance :: The server stamps who an excuse request is about and who filed it"
       },
       "provider": "self",
       "providerHow": "read: the logic is in this repository, at the path in built.evidence",
@@ -6127,15 +6124,14 @@
       "name": "Have an approved note update the register by itself.",
       "built": {
         "state": "built",
-        "evidence": "lib/Lifecycle/ExcuseApprovalHandler.php",
+        "evidence": "lib/Lifecycle/ExcuseApprovalHandler.php; extended through openspec/changes/archive/2026-11-24-absence-reports-seen-and-ended; e2e tests/e2e/portal-design/wilgenboom.spec.ts (written, runs in nightly)",
         "owner": "ConductionNL/learniq",
         "change": "attendance",
-        "spec": "openspec/changes/attendance-roll-call/specs/attendance",
+        "spec": "openspec/specs/attendance",
         "requirement": [
-          "openspec/changes/attendance-roll-call/specs/attendance :: An approved absence report fills in the register",
+          "openspec/specs/attendance :: An approved absence report fills in the register",
           "openspec/specs/attendance :: A decision on an absence report records who decided and when"
-        ],
-        "plan": "openspec/changes/absence-reports-seen-and-ended"
+        ]
       },
       "provider": "self",
       "providerHow": "read: the logic is in this repository, at the path in built.evidence",
@@ -6158,7 +6154,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "LqAanwezigheidLijst"
+        "board": "LqAttendanceList"
       }
     },
     {
@@ -6173,7 +6169,7 @@
         "spec": "openspec/specs/attendance",
         "requirement": [
           "openspec/specs/attendance :: Threshold crossing is a declared calculation trigger",
-          "openspec/changes/capability-rows-say-what-they-do/specs/attendance :: A school sets its own absence limit next to the statutory one"
+          "openspec/specs/attendance :: A school sets its own absence limit next to the statutory one"
         ]
       },
       "provider": "self",
@@ -6197,7 +6193,7 @@
       },
       "screen": {
         "canvas": "design-system",
-        "board": "LqVerzuimgrens"
+        "board": "LqAbsenceThreshold"
       }
     },
     {
@@ -6234,7 +6230,7 @@
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
         "board": [
           "LqDashboard",
-          "LqGroep"
+          "LqGroup"
         ]
       }
     },
@@ -6243,17 +6239,17 @@
       "area": "attendance",
       "name": "Report persistent absence onward to the authority.",
       "built": {
-        "state": "specified",
-        "evidence": "Backend path built, no page starts it. A new flag asks integriq for a leerplicht job (lib/Lifecycle/AttendanceFlagCreationHandler.php:295 and :364 requestExchangeJob, IntegriqExchangeClient::requestJob), integriq routes it to the Verzuimloket adapter (integriq lib/EventListener/ExchangeJobRequestedListener.php:69, lib/Service/Exchange/ExchangeTargetDispatcher.php:314), and AttendanceFlagReportGuard.php:119 allows `report` once that job succeeded. But the job waits until a person takes the flag up (lib/Service/ExchangeGateService.php:179 refuses while the flag is open), and AttendanceFlagDetail (src/manifest.d/people.json:1610) is readOnly with no lifecycleActions, so no page offers startHandling or report. Missing: the lifecycle actions on the flag detail page. Learniq half: 2026-09-28-data-exchange-to-integriq; integriq half: integriq/2026-09-29-learniq-exchange-jobs-native (both archived). integriq connectors-data-exchange-dispatch is superseded except the acknowledgement.",
+        "state": "built",
+        "evidence": "src/manifest.d/people.json AttendanceFlagDetail carries lifecycleActions over the attendance-flag lifecycle, so the page header offers Take up, Mark as reported, Close and Record the municipality's answer (labels on the transitions in lib/Settings/learniq_register.json, Dutch in l10n/nl.json); the fields stay read only. Mark as reported succeeds only when lib/Lifecycle/AttendanceFlagReportGuard.php allows it (the linked integriq job succeeded, or no job is linked) and the page shows its refusal sentence; the flag-exchange-job card shows the job's exchangeStatus; lib/Lifecycle/MunicipalityFeedbackGuard.php admits compliance-officers beside admin and coordinators to record the MAS route; the AttendanceFlags list facets on lifecycle. Tests: tests/Unit/Lifecycle/AttendanceFlagReportGuardTest.php, tests/Unit/Lifecycle/MunicipalityFeedbackGuardTest.php, tests/Unit/Register/LifecycleWriteActionsTest.php, tests/Unit/Settings/VerzuimReportComposerRegisterTest.php, tests/unit-js/attendanceFlagExchangeJob.test.mjs; e2e tests/e2e/attendance-flag-handling.spec.ts (live 25 Nov 2026: 3 passed; the fourth, the MAS route, unblocked by the access decision of that day and left to the live lane). Recorded in openspec/changes/archive/2026-11-29-attendance-flag-report-actions/tasks.md.",
         "owner": "ConductionNL/integriq",
-        "change": "attendance-flag-report-actions",
-        "reachedOn": "nothing: /attendance/flags/:id shows the flag but no transition",
-        "readOn": "2026-10-07",
+        "change": "2026-11-29-attendance-flag-report-actions",
+        "reachedOn": "/attendance/flags/:id > Actions",
+        "readOn": "2026-11-29",
         "note": "Spec round part 3 (7 Oct): the delivered part is 2026-09-28-data-exchange-to-integriq; the missing part is specified in attendance-flag-report-actions.",
-        "spec": "openspec/changes/attendance-flag-report-actions/specs/attendance",
+        "spec": "openspec/specs/attendance",
         "requirement": [
-          "openspec/changes/attendance-flag-report-actions/specs/attendance :: A flag is handled from its own page",
-          "openspec/changes/attendance-flag-report-actions/specs/attendance :: Marking a flag as reported waits for the exchange",
+          "openspec/specs/attendance :: A flag is handled from its own page",
+          "openspec/specs/attendance :: Marking a flag as reported waits for the exchange",
           "openspec/specs/attendance :: External authority reporting via DataExchangeJob"
         ]
       },
@@ -6261,7 +6257,7 @@
       "providerHow": "read: the call site is in this repository and the adapter belongs to Integriq",
       "feature": "attendance",
       "featureConfidence": "high",
-      "learniq": "no",
+      "learniq": "yes",
       "moodle": "no",
       "moodle-workplace": "unknown",
       "ilias": "no",
@@ -6279,8 +6275,8 @@
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
         "board": [
-          "LqAanwezigheidLijst",
-          "LqVerzuimsignaal"
+          "LqAttendanceList",
+          "LqAbsenceSignal"
         ]
       }
     },
@@ -6316,7 +6312,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "LqLesBeheren"
+        "board": "LqManageLesson"
       }
     },
     {
@@ -6329,10 +6325,10 @@
         "owner": "ConductionNL/learniq",
         "change": "2026-07-16-timetabling-and-substitution",
         "requirement": [
-          "openspec/changes/capability-rows-say-what-they-do/specs/timetabling :: A planner books a room or lab for a session and an overfull booking is flagged",
-          "openspec/changes/capability-rows-say-what-they-do/specs/timetabling :: Conflict detection flags double-bookings and capacity overruns without resolving them"
+          "openspec/specs/timetabling :: A planner books a room or lab for a session and an overfull booking is flagged",
+          "openspec/specs/timetabling :: Conflict detection flags double-bookings and capacity overruns without resolving them"
         ],
-        "plan": "openspec/changes/capability-rows-say-what-they-do"
+        "plan": "openspec/changes/archive/2026-11-30-capability-rows-say-what-they-do"
       },
       "provider": "self",
       "providerHow": "read: the logic is in this repository, at the path in built.evidence",
@@ -6356,8 +6352,8 @@
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
         "board": [
-          "LqLesBeheren",
-          "LqCoConflicten"
+          "LqManageLesson",
+          "LqCoConflicts"
         ]
       }
     },
@@ -6393,7 +6389,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "LqCoConflicten"
+        "board": "LqCoConflicts"
       }
     },
     {
@@ -6407,7 +6403,7 @@
         "change": "2026-07-16-timetabling-and-substitution",
         "requirement": [
           "openspec/specs/timetabling :: Detected conflicts are queued for coordinator review",
-          "openspec/changes/capability-rows-say-what-they-do/specs/timetabling :: A coordinator acknowledges and resolves a timetable conflict by hand"
+          "openspec/specs/timetabling :: A coordinator acknowledges and resolves a timetable conflict by hand"
         ]
       },
       "provider": "self",
@@ -6431,7 +6427,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "LqCoConflicten"
+        "board": "LqCoConflicts"
       }
     },
     {
@@ -6447,7 +6443,7 @@
         "readOn": "2026-10-07",
         "requirement": [
           "openspec/specs/timetabling :: Timetable import delegates the wire protocol to OpenConnector via DataExchangeJob",
-          "openspec/changes/capability-rows-say-what-they-do/specs/timetabling :: An import started from the timetable page reports its outcome and refreshes the conflicts"
+          "openspec/specs/timetabling :: An import started from the timetable page reports its outcome and refreshes the conflicts"
         ]
       },
       "provider": "integriq",
@@ -6471,7 +6467,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "LqCoRoosterImporteren"
+        "board": "LqCoImportTimetable"
       }
     },
     {
@@ -6485,9 +6481,9 @@
         "change": "2026-07-16-timetabling-and-substitution",
         "requirement": [
           "openspec/specs/timetabling :: Cancellation or substitution notifies affected learners and parents",
-          "openspec/changes/capability-rows-say-what-they-do/specs/timetabling :: A lesson moved to another room or time notifies the affected learners and parents"
+          "openspec/specs/timetabling :: A lesson moved to another room or time notifies the affected learners and parents"
         ],
-        "plan": "openspec/changes/capability-rows-say-what-they-do"
+        "plan": "openspec/changes/archive/2026-11-30-capability-rows-say-what-they-do"
       },
       "provider": "self",
       "providerHow": "read: the logic is in this repository, at the path in built.evidence",
@@ -6511,10 +6507,10 @@
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
         "board": [
-          "LqLesBeheren",
-          "LqRooster",
-          "LqLlRooster",
-          "LqOuRooster"
+          "LqManageLesson",
+          "LqTimetable",
+          "LqLearnerTimetable",
+          "LqParentTimetable"
         ]
       }
     },
@@ -6524,13 +6520,12 @@
       "name": "Give each person their own timetable, not the whole school's.",
       "built": {
         "state": "built",
-        "evidence": "lib/Controller/TimetableController.php mine() (:125), route /api/timetable/mine, through lib/Service/PersonalTimetableService.php, which also reads sessionsForTeacher() so a substitute teacher sees the lessons they cover (learniq#1134 fixed); src/manifest.d/my-learning.json MyTimetable.",
+        "evidence": "lib/Controller/TimetableController.php mine() (:125), route /api/timetable/mine, through lib/Service/PersonalTimetableService.php, which also reads sessionsForTeacher() so a substitute teacher sees the lessons they cover (learniq#1134 fixed); src/manifest.d/my-learning.json MyTimetable. The week as day columns and lesson hours: src/views/MyTimetable.vue Lesson hours mode over CnWeekGrid (src/utils/weekGrid.js), with a mentor's switch to her mentor class (Cohort.mentorId, GET /api/timetable/mentor-classes through PersonalTimetableService::mentorClasses, the class's week through /api/timetable/cohort/{id}). Tests: TimetableControllerTest, tests/unit-js/weekGrid.test.mjs, SecondarySchoolExampleSetTest::testThreeHvbNamesItsMentor.",
         "owner": "ConductionNL/learniq",
         "change": "2026-07-07-personal-timetable",
-        "requirement": "openspec/specs/personal-timetable :: A signed-in user can see their own upcoming sessions",
-        "plan": [
-          "openspec/changes/site-pupil-portal-design",
-          "openspec/changes/week-timetable-grid"
+        "requirement": [
+          "openspec/specs/personal-timetable :: A signed-in user can see their own upcoming sessions",
+          "openspec/specs/personal-timetable :: A teacher reads her week as day columns and lesson hours"
         ]
       },
       "provider": "self",
@@ -6556,10 +6551,10 @@
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
         "board": [
-          "LqRooster",
-          "LqRoosters",
-          "LqLesNotitie",
-          "LqLlRooster"
+          "LqTimetable",
+          "LqTimetables",
+          "LqLessonNote",
+          "LqLearnerTimetable"
         ]
       }
     },
@@ -6597,8 +6592,8 @@
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
         "board": [
-          "LqAgendaAbonneren",
-          "LqLlRooster"
+          "LqSubscribeCalendar",
+          "LqLearnerTimetable"
         ]
       }
     },
@@ -6612,12 +6607,7 @@
         "owner": "ConductionNL/learniq",
         "change": "dashboard",
         "spec": "openspec/specs/dashboard",
-        "requirement": "openspec/specs/dashboard :: Per-role group-gated dashboard menu items",
-        "plan": [
-          "openspec/changes/site-pupil-portal-design",
-          "openspec/changes/participant-portal",
-          "openspec/changes/student-portal-reads-like-the-boards"
-        ]
+        "requirement": "openspec/specs/dashboard :: Per-role group-gated dashboard menu items"
       },
       "provider": "self",
       "providerHow": "read: the logic is in this repository, at the path in built.evidence",
@@ -6640,7 +6630,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "LqLlVandaag"
+        "board": "LqLearnerToday"
       }
     },
     {
@@ -6652,12 +6642,11 @@
         "evidence": "openspec/specs/portal-identity/spec.md and lib/Portal/PortalContributionProvider.php define the seam; the portal itself ships in portaliq",
         "owner": "ConductionNL/portaliq",
         "change": "integriq/portal-idp-broker-config",
-        "note": "Missing half specified in integriq/portal-idp-broker-config (spec round part 3, 2026-10-07); delivered half: portal-parent-child-record.",
+        "note": "Missing half specified in integriq/portal-idp-broker-config (spec round part 3, 2026-10-07); delivered half: portal-parent-child-record and guardian-reports-and-documents (archived 2026-11-28).",
         "requirement": "openspec/specs/portal-contribution :: A guardian opens one child and sees everything about them",
         "plan": [
           "integriq/portal-idp-broker-config",
-          "openspec/changes/guardian-reports-and-documents",
-          "openspec/changes/school-portals-match-their-boards"
+          "openspec/changes/archive/2026-11-29-school-portals-match-their-boards"
         ]
       },
       "provider": "portaliq",
@@ -6682,10 +6671,10 @@
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
         "board": [
-          "LqOuLeerdossier",
-          "LqOuMijnLeren",
-          "LqOuRooster",
-          "LqOuVandaag"
+          "LqParentLearningFile",
+          "LqParentMyLearning",
+          "LqParentTimetable",
+          "LqParentToday"
         ]
       }
     },
@@ -6695,11 +6684,10 @@
       "name": "Plan a round of parent-teacher conversations.",
       "built": {
         "state": "built",
-        "evidence": "lib/Settings/learniq_register.json components.schemas.ConferenceRound; src/manifest.d/guardian-meetings.json",
+        "evidence": "lib/Settings/learniq_register.json components.schemas.ConferenceRound; src/manifest.d/guardian-meetings.json; extended through openspec/changes/archive/2026-11-24-pupil-books-support-lessons-and-mentor-talks; e2e tests/e2e/portal-design/vaartveld.spec.ts (written, runs in nightly)",
         "owner": "ConductionNL/learniq",
         "change": "2026-07-13-parent-evening-planner",
-        "requirement": "openspec/specs/parent-conferences :: A conference round declares its scope, slot duration, and buffer time",
-        "plan": "openspec/changes/pupil-books-support-lessons-and-mentor-talks"
+        "requirement": "openspec/specs/parent-conferences :: A conference round declares its scope, slot duration, and buffer time"
       },
       "provider": "self",
       "providerHow": "read: the logic is in this repository, at the path in built.evidence",
@@ -6722,7 +6710,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "LqCoPlanbord"
+        "board": "LqCoPlanningBoard"
       }
     },
     {
@@ -6736,9 +6724,8 @@
         "change": "2026-07-13-parent-evening-planner",
         "requirement": [
           "openspec/specs/parent-conferences :: Teachers publish free times from their availability",
-          "openspec/changes/capability-rows-say-what-they-do/specs/parent-conferences :: A teacher enters and submits their own free times for a conference round"
-        ],
-        "plan": "openspec/changes/board-dialog-inputs-and-row-names"
+          "openspec/specs/parent-conferences :: A teacher enters and submits their own free times for a conference round"
+        ]
       },
       "provider": "self",
       "providerHow": "read: the logic is in this repository, at the path in built.evidence",
@@ -6761,7 +6748,7 @@
       },
       "screen": {
         "canvas": "design-system",
-        "board": "LqGesprekBeschikbaarheid"
+        "board": "LqMeetingAvailability"
       }
     },
     {
@@ -6775,11 +6762,7 @@
         "change": "2026-07-13-parent-evening-planner",
         "requirement": [
           "openspec/specs/parent-conferences :: A guardian or self-signup submission is gated by a per-object authorization guard",
-          "openspec/changes/capability-rows-say-what-they-do/specs/parent-conferences :: A guardian chooses which teachers they want to speak to in a signup"
-        ],
-        "plan": [
-          "openspec/changes/guardian-tasks-per-child-and-self-assessment",
-          "openspec/changes/parent-row-actions-only-where-they-apply"
+          "openspec/specs/parent-conferences :: A guardian chooses which teachers they want to speak to in a signup"
         ]
       },
       "provider": "self",
@@ -6803,7 +6786,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "LqOuGesprekBoeken"
+        "board": "LqParentBookMeeting"
       }
     },
     {
@@ -6838,7 +6821,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "LqCoPlanbord"
+        "board": "LqCoPlanningBoard"
       }
     },
     {
@@ -6908,7 +6891,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "LqGespreksverslag"
+        "board": "LqMeetingReport"
       }
     },
     {
@@ -6981,7 +6964,7 @@
       },
       "screen": {
         "canvas": "design-system",
-        "board": "LqLlPortfolio"
+        "board": "LqLearnerPortfolio"
       }
     },
     {
@@ -7051,7 +7034,7 @@
       },
       "screen": {
         "canvas": "design-system",
-        "board": "LqLlPortfolio"
+        "board": "LqLearnerPortfolio"
       }
     },
     {
@@ -7065,7 +7048,7 @@
         "change": "2026-07-16-portable-learning-record",
         "requirement": [
           "openspec/specs/portable-learning-record :: A learner-initiated export produces a signed, dual-shaped bundle",
-          "openspec/changes/capability-rows-say-what-they-do/specs/portable-learning-record :: A learner downloads the signed bundle of their record and it carries a verifiable signature"
+          "openspec/specs/portable-learning-record :: A learner downloads the signed bundle of their record and it carries a verifiable signature"
         ]
       },
       "provider": "self",
@@ -7090,8 +7073,8 @@
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
         "board": [
-          "LqLlLeerdossier",
-          "LqOuLeerdossier"
+          "LqLearnerLearningFile",
+          "LqParentLearningFile"
         ]
       }
     },
@@ -7128,7 +7111,7 @@
       },
       "screen": {
         "canvas": "design-system",
-        "board": "LqVerifieren"
+        "board": "LqVerify"
       }
     },
     {
@@ -7164,7 +7147,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "LqLlLeerdossier"
+        "board": "LqLearnerLearningFile"
       }
     },
     {
@@ -7173,17 +7156,17 @@
       "name": "Let a guardian or a pupil write to the teachers of the pupil's current groups.",
       "origin": "change",
       "built": {
-        "state": "building",
-        "evidence": "Partly built through openspec/changes/portal-message-contacts; its open tasks carry the rest.",
+        "state": "built",
+        "evidence": "lib/Portal/PortalMessageContacts.php names the teachers of the pupil's current groups (childContacts, ownContacts) on parentChildren and studentEnrolments; portaliq's site-messages-per-record starts the conversation; live 28 Nov 2026: a guardian and a pupil write to their teacher, a non-contact is refused",
         "owner": "ConductionNL/learniq",
         "change": "portal-message-contacts",
-        "requirement": "openspec/changes/portal-message-contacts/specs/portal-contribution :: A guardian and a pupil may write to the teachers of the pupil's current groups",
-        "plan": "openspec/changes/portal-message-contacts"
+        "spec": "openspec/specs/portal-contribution",
+        "requirement": "openspec/specs/portal-contribution :: A guardian and a pupil may write to the teachers of the pupil's current groups"
       },
       "provider": "self",
       "providerHow": "read: the logic is in this repository, at the path in built.evidence",
       "feature": "portal-message-contacts",
-      "learniq": "partial",
+      "learniq": "yes",
       "moodle": "unknown",
       "moodle-workplace": "unknown",
       "ilias": "unknown",
@@ -7202,17 +7185,16 @@
       "name": "Ask guardians for permission for a trip and see who has not answered yet.",
       "origin": "change",
       "built": {
-        "state": "specified",
-        "evidence": "Not built yet: openspec/changes/permission-slips carries the work.",
+        "state": "built",
+        "evidence": "Built through openspec/changes/archive/2026-11-24-permission-slips (its tasks.md names the code and the unit tests); e2e tests/e2e/po-parent-flows.spec.ts (written, runs in nightly)",
         "owner": "ConductionNL/learniq",
         "change": "permission-slips",
-        "requirement": "openspec/changes/permission-slips/specs/portal-contribution :: A school asks a guardian for permission, and the answer is recorded",
-        "plan": "openspec/changes/permission-slips"
+        "requirement": "openspec/specs/portal-contribution :: A school asks a guardian for permission, and the answer is recorded"
       },
       "provider": "self",
       "providerHow": "read: the logic is in this repository, at the path in built.evidence",
       "feature": "permission-slips",
-      "learniq": "no",
+      "learniq": "yes",
       "moodle": "unknown",
       "moodle-workplace": "unknown",
       "ilias": "unknown",
@@ -7222,7 +7204,7 @@
       "note": "Row added 12 Nov 2026 (decision 395): open change permission-slips built a capability no row had.",
       "screen": {
         "canvas": "design-system",
-        "board": "LqToestemmingen"
+        "board": "LqConsents"
       }
     },
     {
@@ -7231,24 +7213,31 @@
       "name": "Offer guardians, pupils and employers their own documents on the portal, grouped per child or record.",
       "origin": "change",
       "built": {
-        "state": "specified",
-        "evidence": "Not built yet: openspec/changes/school-documents-on-the-portal carries the work.",
+        "state": "built",
+        "evidence": "lib/Portal/DocumentRow.php shapes every documents row (group, title, meta, status, download); lib/Portal/LearnerDocuments.php is the student's documents provider (reports, choices and statements, placement agreements with their signing state, certificates), the guardian's reports per child come from guardian-reports-and-documents, and the employer's certificates archive from lib/Service/Portal/EmployerCertificatesArchive.php. The proof of enrolment (lib/Service/Portal/ProofOfEnrolment.php) and the results overview render through filinq's api/v1/documents/render (lib/Service/Portal/RecordPdf.php); uploadStudentDocument writes a learner-document. Live 29 Nov 2026: the Documenten pages of wilgenboom, vaartveld and esdoornveen, 8 passed on desktop and phone.",
         "owner": "ConductionNL/learniq",
         "change": "school-documents-on-the-portal",
-        "requirement": "openspec/changes/school-documents-on-the-portal/specs/portal-contribution :: Each school audience offers its own documents, grouped per record",
-        "plan": "openspec/changes/school-documents-on-the-portal"
+        "spec": "openspec/specs/portal-contribution",
+        "readOn": "2026-11-29",
+        "requirement": [
+          "openspec/specs/portal-contribution :: Each school audience offers its own documents, grouped per record",
+          "openspec/specs/portal-contribution :: A pupil asks for a proof of enrolment",
+          "openspec/specs/portal-contribution :: A learner asks for an overview of her results",
+          "openspec/specs/portal-contribution :: An employer downloads every valid certificate at once",
+          "openspec/specs/portal-contribution :: A learner adds a document to her own dossier"
+        ]
       },
       "provider": "self",
       "providerHow": "read: the logic is in this repository, at the path in built.evidence",
       "feature": "school-documents-on-the-portal",
-      "learniq": "no",
+      "learniq": "yes",
       "moodle": "unknown",
       "moodle-workplace": "unknown",
       "ilias": "unknown",
       "totara": "unknown",
       "chamilo": "unknown",
       "ispring-learn": "unknown",
-      "note": "Row added 12 Nov 2026 (decision 395): open change school-documents-on-the-portal built a capability no row had.",
+      "note": "Row added 12 Nov 2026 (decision 395): open change school-documents-on-the-portal built a capability no row had. Built and archived 29 Nov 2026.",
       "screen": {
         "canvas": "design-system",
         "board": "wilgenboom/Documenten"
@@ -7260,12 +7249,12 @@
       "name": "Match a learner to a company for their work placement.",
       "built": {
         "state": "built",
-        "evidence": "lib/Settings/learniq_register.json components.schemas.BpvPlacement; src/manifest.d/work-placement.json",
+        "evidence": "lib/Settings/learniq_register.json components.schemas.BpvPlacement; src/manifest.d/work-placement.json; lib/Lifecycle/BpvCompanyNamedGuard.php (tests/Unit/Lifecycle/BpvCompanyNamedGuardTest.php)",
         "owner": "ConductionNL/learniq",
         "change": "2026-07-13-bpv-praktijkovereenkomst",
         "requirement": [
           "openspec/specs/bpv :: Persist BPV domain objects in OpenRegister",
-          "openspec/changes/capability-rows-say-what-they-do/specs/bpv :: A coordinator links a learner to a training company in a placement"
+          "openspec/specs/bpv :: A coordinator links a learner to a training company in a placement"
         ]
       },
       "provider": "self",
@@ -7289,7 +7278,7 @@
       },
       "screen": {
         "canvas": "design-system",
-        "board": "LqBpvPlaatsingen"
+        "board": "LqBpvPlacements"
       }
     },
     {
@@ -7297,18 +7286,18 @@
       "area": "workplace",
       "name": "Check the company is an approved training company first.",
       "built": {
-        "state": "specified",
-        "evidence": "Not built: lib/Bpv/ProvidesLeerbedrijfVerification.php is an interface; lib/Settings/connections.json states no verification provider ships in learniq or integriq, so a placement cannot confirm its leerbedrijf",
+        "state": "built",
+        "evidence": "lib/Bpv/IntegriqLeerbedrijfVerification.php asks integriq's sbb source (TrainingCompanyLookupRequestedEvent); BpvLeerbedrijfVerificationHandler stores the answer and BpvConfirmationGuard confirms only a verified placement; live 28 Nov 2026: verified, rejected, expired, pending",
         "owner": "ConductionNL/integriq",
         "change": "workplace-leerbedrijf-check-through-integriq",
-        "requirement": "openspec/changes/workplace-leerbedrijf-check-through-integriq/specs/bpv :: The check stores SBB's answer on the placement",
-        "plan": "openspec/changes/workplace-leerbedrijf-check-through-integriq"
+        "spec": "openspec/specs/bpv",
+        "requirement": "openspec/specs/bpv :: The check stores SBB's answer on the placement"
       },
       "provider": "integriq",
       "providerHow": "read: the call site is in this repository and the adapter belongs to Integriq",
       "feature": "bpv",
       "featureConfidence": "high",
-      "learniq": "no",
+      "learniq": "yes",
       "moodle": "no",
       "moodle-workplace": "unknown",
       "ilias": "no",
@@ -7325,7 +7314,7 @@
       },
       "screen": {
         "canvas": "design-system",
-        "board": "LqBpvPlaatsingen"
+        "board": "LqBpvPlacements"
       }
     },
     {
@@ -7360,7 +7349,7 @@
       },
       "screen": {
         "canvas": "design-system",
-        "board": "LqBpvPlaatsing"
+        "board": "LqBpvPlacement"
       }
     },
     {
@@ -7372,8 +7361,10 @@
         "evidence": "lib/Settings/learniq_register.json components.schemas.PokSignature, append-only; src/manifest.d/work-placement.json SignPokModal",
         "owner": "ConductionNL/learniq",
         "change": "2026-07-13-bpv-praktijkovereenkomst",
-        "requirement": "openspec/specs/bpv :: Three-party POK signing reuses the Signature pattern via PokSignature",
-        "plan": "openspec/changes/an-invited-trainer-may-activate-a-placement"
+        "requirement": [
+          "openspec/specs/bpv :: Three-party POK signing reuses the Signature pattern via PokSignature",
+          "openspec/specs/bpv :: An invited trainer may sign a praktijkovereenkomst"
+        ]
       },
       "provider": "self",
       "providerHow": "read: the logic is in this repository, at the path in built.evidence",
@@ -7396,7 +7387,7 @@
       },
       "screen": {
         "canvas": "design-system",
-        "board": "LqBpvPlaatsing"
+        "board": "LqBpvPlacement"
       }
     },
     {
@@ -7412,10 +7403,7 @@
           "openspec/specs/bpv :: WerkprocesAssessment aligns to the kwalificatiedossier and emits a GradeEntry",
           "openspec/specs/bpv :: Praktijkopleider portal actions never trust client-supplied identity"
         ],
-        "plan": [
-          "openspec/changes/site-workplace-trainer-portal-design",
-          "openspec/changes/an-invited-trainer-may-assess"
-        ]
+        "plan": "openspec/changes/archive/2026-11-29-site-workplace-trainer-portal-design"
       },
       "provider": "self",
       "providerHow": "read: the logic is in this repository, at the path in built.evidence",
@@ -7438,7 +7426,7 @@
       },
       "screen": {
         "canvas": "design-system",
-        "board": "LqBpvPlaatsing"
+        "board": "LqBpvPlacement"
       }
     },
     {
@@ -7474,7 +7462,7 @@
       },
       "screen": {
         "canvas": "design-system",
-        "board": "LqBpvPlaatsing"
+        "board": "LqBpvPlacement"
       }
     },
     {
@@ -7488,7 +7476,7 @@
         "change": "2026-07-13-bpv-praktijkovereenkomst",
         "requirement": [
           "openspec/specs/bpv :: BpvVisitReport links to the learner dossier with a declared reminder",
-          "openspec/changes/capability-rows-say-what-they-do/specs/bpv :: A school coach writes up a visit or a three-way conversation for a placement"
+          "openspec/specs/bpv :: A school coach writes up a visit or a three-way conversation for a placement"
         ]
       },
       "provider": "self",
@@ -7512,7 +7500,7 @@
       },
       "screen": {
         "canvas": "design-system",
-        "board": "LqBpvPlaatsing"
+        "board": "LqBpvPlacement"
       }
     },
     {
@@ -7525,7 +7513,7 @@
         "owner": "ConductionNL/learniq",
         "change": "2026-07-13-bpv-praktijkovereenkomst",
         "requirement": "openspec/specs/bpv :: The workplace supervisor is kept on record as a person",
-        "plan": "openspec/changes/site-workplace-trainer-portal-design"
+        "plan": "openspec/changes/archive/2026-11-29-site-workplace-trainer-portal-design"
       },
       "provider": "self",
       "providerHow": "read: the logic is in this repository, at the path in built.evidence",
@@ -7548,7 +7536,7 @@
       },
       "screen": {
         "canvas": "design-system",
-        "board": "LqBpvPlaatsing"
+        "board": "LqBpvPlacement"
       }
     },
     {
@@ -7560,11 +7548,7 @@
         "evidence": "lib/Settings/learniq_register.json components.schemas.ExternalAssessor and .PortfolioShare",
         "owner": "ConductionNL/learniq",
         "change": "2026-07-16-eportfolio",
-        "requirement": "openspec/specs/eportfolio :: BPV praktijkopleider and external-assessor sharing reuse the ADR-046 portal audience mechanism",
-        "plan": [
-          "openspec/changes/invite-a-trainer-and-an-assessor",
-          "openspec/changes/site-external-assessor-portal-design"
-        ]
+        "requirement": "openspec/specs/eportfolio :: BPV praktijkopleider and external-assessor sharing reuse the ADR-046 portal audience mechanism"
       },
       "provider": "self",
       "providerHow": "read: the logic is in this repository, at the path in built.evidence",
@@ -7587,7 +7571,7 @@
       },
       "screen": {
         "canvas": "design-system",
-        "board": "LqLlPortfolio"
+        "board": "LqLearnerPortfolio"
       }
     },
     {
@@ -7622,7 +7606,7 @@
       },
       "screen": {
         "canvas": "design-system",
-        "board": "LqBpvPlaatsingen"
+        "board": "LqBpvPlacements"
       }
     },
     {
@@ -7631,17 +7615,17 @@
       "name": "Let a student write placement hours per day and have the company approve or return the week.",
       "origin": "change",
       "built": {
-        "state": "specified",
-        "evidence": "Not built yet: openspec/changes/bpv-hours-per-day carries the work.",
+        "state": "built",
+        "evidence": "lib/Service/HourDayLines.php, lib/Service/Portal/PortalHourDayWrite.php, lib/Service/Portal/HourDayPhoto.php",
         "owner": "ConductionNL/learniq",
         "change": "bpv-hours-per-day",
-        "requirement": "openspec/changes/bpv-hours-per-day/specs/bpv :: A week of BPV hours holds its days",
-        "plan": "openspec/changes/bpv-hours-per-day"
+        "spec": "openspec/specs/bpv",
+        "requirement": "openspec/specs/bpv :: A week of BPV hours holds its days"
       },
       "provider": "self",
       "providerHow": "read: the logic is in this repository, at the path in built.evidence",
       "feature": "bpv-hours-per-day",
-      "learniq": "no",
+      "learniq": "yes",
       "moodle": "unknown",
       "moodle-workplace": "unknown",
       "ilias": "unknown",
@@ -7660,17 +7644,16 @@
       "name": "Follow every placement by its phase on one board, with late ones named and visits planned.",
       "origin": "change",
       "built": {
-        "state": "specified",
-        "evidence": "Not built yet: openspec/changes/bpv-coach-today-and-placement-board carries the work.",
+        "state": "built",
+        "evidence": "lib/Bpv/PlacementPhase.php derives phase, phaseDueAt and lateLabel, written on every placement save (BpvPlacementPhaseStamp) and visit change (BpvVisitPhaseRollup); the placement board is the board view of /bpv/placements (?_view=board), one column per phase with the late line; bpv-visit proposals the praktijkopleider answers in her portal; the BPV-begeleider's Today with the hours per company and Herinneren (BpvHoursReminder). Tests: tests/Unit/Bpv/PlacementPhaseTest.php, tests/Unit/Listener/BpvPlacementPhaseListenersTest.php, tests/Unit/Service/Today/BpvHoursReminderTest.php. Recorded in openspec/changes/archive/2026-11-29-bpv-coach-today-and-placement-board/tasks.md.",
         "owner": "ConductionNL/learniq",
-        "change": "bpv-coach-today-and-placement-board",
-        "requirement": "openspec/changes/bpv-coach-today-and-placement-board/specs/bpv :: A placement has a phase that follows its facts, and says when it is late",
-        "plan": "openspec/changes/bpv-coach-today-and-placement-board"
+        "change": "2026-11-29-bpv-coach-today-and-placement-board",
+        "requirement": "openspec/specs/bpv :: A placement has a phase that follows its facts, and says when it is late"
       },
       "provider": "self",
       "providerHow": "read: the logic is in this repository, at the path in built.evidence",
       "feature": "bpv-coach-today-and-placement-board",
-      "learniq": "no",
+      "learniq": "yes",
       "moodle": "unknown",
       "moodle-workplace": "unknown",
       "ilias": "unknown",
@@ -7680,7 +7663,7 @@
       "note": "Row added 12 Nov 2026 (decision 395): open change bpv-coach-today-and-placement-board built a capability no row had.",
       "screen": {
         "canvas": "design-system",
-        "board": "esdoornveen/LqBord"
+        "board": "esdoornveen/LqBoard"
       }
     },
     {
@@ -7788,7 +7771,7 @@
       },
       "screen": {
         "canvas": "design-system",
-        "board": "LqBeheerRechten"
+        "board": "LqAdminPermissions"
       }
     },
     {
@@ -7823,7 +7806,7 @@
       },
       "screen": {
         "canvas": "design-system",
-        "board": "LqBeheerRechten"
+        "board": "LqAdminPermissions"
       }
     },
     {
@@ -7931,15 +7914,15 @@
       "area": "governance",
       "name": "Keep the GDPR record of processing up to date by itself.",
       "built": {
-        "state": "building",
-        "evidence": "lib/Settings/learniq_register.json only 14 of 118 schemas carry an x-openregister-processing block, so the record covers the sensitive schemas and not the whole data model Not built: only 15 of 165 schemas carry x-openregister-processing, and npm run check:register (tests/validate-register.js) does not check for the block.",
+        "state": "built",
+        "evidence": "lib/Settings/learniq_register.json: every schema holding personal data carries an x-openregister-processing block (82 of 177 schemas; the others hold none); npm run check:register runs tests/validate-processing-coverage.js, which refuses a release with a personal-data schema without a complete block (tests/unit-js/processingRecordFollowsSchemas.test.mjs, tests/Unit/Settings/ProcessingCoverageTest.php). OpenRegister writes the declared activities into the record on import (openregister#11402, ProcessingCatalogueSeeder). Live 28 Nov 2026 (NC 34, MariaDB): the import creates 23 activities as drafts, the record goes from 9 to 32, /api/avg/accountability lists all 23, the 85 schemas with a block attribute to exactly those codes; a re-import keeps them and leaves an officer's edits alone. Recorded in the archived tasks.md.",
         "owner": "ConductionNL/openregister",
-        "change": "governance-processing-record-every-schema",
+        "change": "2026-11-29-governance-processing-record-every-schema",
         "requirement": [
-          "openspec/changes/governance-processing-record-every-schema/specs/avg-verwerkingsregister :: Every schema that holds personal data declares its processing",
-          "openspec/changes/capability-rows-say-what-they-do/specs/avg-verwerkingsregister :: A schema that is added or changed reaches the record of processing without anyone editing the record"
+          "openspec/specs/avg-verwerkingsregister :: Every schema that holds personal data declares its processing",
+          "openspec/specs/avg-verwerkingsregister :: A schema that is added or changed reaches the record of processing without anyone editing the record"
         ],
-        "plan": "openspec/changes/capability-rows-say-what-they-do"
+        "plan": "openspec/changes/archive/2026-11-30-capability-rows-say-what-they-do"
       },
       "provider": "openregister",
       "providerHow": "read: declared in lib/Settings/learniq_register.json and executed by Open Register",
@@ -7964,7 +7947,7 @@
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
         "board": [
           "LqCfPartners",
-          "LqAppInstellingen"
+          "LqAppSettings"
         ]
       }
     },
@@ -8001,8 +7984,8 @@
       "screen": {
         "canvas": "design-system",
         "board": [
-          "LqAppInstellingen",
-          "LqCfAuditpakket"
+          "LqAppSettings",
+          "LqCfAuditPack"
         ]
       }
     },
@@ -8041,8 +8024,8 @@
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
         "board": [
-          "LqCfPrivacyverzoeken",
-          "LqCfPrivacyverzoek"
+          "LqCfPrivacyRequests",
+          "LqCfPrivacyRequest"
         ]
       }
     },
@@ -8079,8 +8062,8 @@
       "screen": {
         "canvas": "design-system",
         "board": [
-          "LqAppInstellingen",
-          "LqCfAuditpakket"
+          "LqAppSettings",
+          "LqCfAuditPack"
         ]
       }
     },
@@ -8116,7 +8099,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "LqCfToegankelijkheid"
+        "board": "LqCfAccessibility"
       }
     },
     {
@@ -8153,8 +8136,8 @@
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
         "board": [
-          "LqCfToegankelijkheid",
-          "LqCfBeperkingen"
+          "LqCfAccessibility",
+          "LqCfLimitations"
         ]
       }
     },
@@ -8190,7 +8173,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "LqBarriereMelden"
+        "board": "LqReportBarrier"
       }
     },
     {
@@ -8225,7 +8208,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "LqCfAiVerwerking"
+        "board": "LqCfAiProcessing"
       }
     },
     {
@@ -8264,7 +8247,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "LqCfAiVerwerking"
+        "board": "LqCfAiProcessing"
       }
     },
     {
@@ -8299,7 +8282,7 @@
       },
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "LqCfAiVerwerking"
+        "board": "LqCfAiProcessing"
       }
     },
     {
@@ -8354,7 +8337,7 @@
         "readOn": "2026-10-07",
         "requirement": [
           "openspec/specs/data-exchange :: Learniq asks integriq to carry an exchange",
-          "openspec/changes/capability-rows-say-what-they-do/specs/data-exchange :: A user requests an export to a chosen target from the data exchange page"
+          "openspec/specs/data-exchange :: A user requests an export to a chosen target from the data exchange page"
         ]
       },
       "provider": "integriq",
@@ -8474,16 +8457,18 @@
       "name": "Charge for a course or a school trip and take the payment.",
       "built": {
         "state": "built",
-        "evidence": "FeeItemDetail /payments/fee-items/:id (src/manifest.d/payments.json:51) has the header action \"Raise contributions in shillinq\" (:60-68), which posts to POST /api/fee-items/{id}/contributions (appinfo/routes.php:444, lib/Controller/ContributionController.php:90, lib/Service/ContributionRaiser.php:179, lib/Service/ShillinqContributionClient.php raise()) and lands in shillinq's ContributionRaiseService, which invoices the contribution and takes the payment (shillinq PaymentRequestWebhookController, PortalPaymentInitiationController). When shillinq settles it, lib/Listener/ShillinqContributionSettledListener.php:116 grants the learner's Entitlement (EntitlementPaymentSettledGuard). Needs shillinq installed and shillinq_administration_id set (lib/Settings/connections.json:43). A voluntary fee grants nothing, as the Wet vrijwillige ouderbijdrage requires.",
+        "evidence": "FeeItemDetail /payments/fee-items/:id (src/manifest.d/payments.json:51) has the header action \"Raise contributions in shillinq\" (:60-68), which posts to POST /api/fee-items/{id}/contributions (appinfo/routes.php:444, lib/Controller/ContributionController.php:90, lib/Service/ContributionRaiser.php:179, lib/Service/ShillinqContributionClient.php raise()) and lands in shillinq's ContributionRaiseService, which invoices the contribution and takes the payment (shillinq PaymentRequestWebhookController, PortalPaymentInitiationController). When shillinq settles it, lib/Listener/ShillinqContributionSettledListener.php:116 grants the learner's Entitlement (EntitlementPaymentSettledGuard). Needs shillinq installed and shillinq_administration_id set (lib/Settings/connections.json:43). A voluntary fee grants nothing, as the Wet vrijwillige ouderbijdrage requires. A company's course booking (academy-invoices-on-the-portal, archived 2026-11-29): once confirmed, lib/Service/Portal/BookingInvoiceRequest.php asks shillinq for one invoice (places x course price, the course's VAT rate, the company's KvK number on the debtor); lib/Listener/BookingInvoiceSettledListener.php marks it paid on shillinq's settled edge; the administration lists bookings whose invoice is missing or overdue at /course-bookings/invoices-needing-attention; the employer reads and pays the invoice in shillinq's own employer contribution.",
         "owner": "ConductionNL/shillinq",
         "change": "2026-09-28-payments-to-shillinq-migration",
         "reachedOn": "/payments/fee-items/:id > Raise contributions in shillinq",
         "readOn": "2026-10-07",
         "requirement": [
           "openspec/specs/payments :: A school raises a fee's contributions in shillinq from learniq",
-          "openspec/specs/payments :: A settled shillinq contribution grants the learner's entitlement"
-        ],
-        "plan": "openspec/changes/academy-invoices-on-the-portal"
+          "openspec/specs/payments :: A settled shillinq contribution grants the learner's entitlement",
+          "openspec/specs/portal-contribution :: A confirmed booking asks shillinq for its invoice",
+          "openspec/specs/portal-contribution :: A paid invoice reads paid on its booking",
+          "openspec/specs/portal-contribution :: The administration sees the invoices that need attention"
+        ]
       },
       "provider": "shillinq",
       "providerHow": "read: learniq raises the fee and grants the entitlement; shillinq invoices and takes the payment",
@@ -8506,7 +8491,7 @@
       },
       "screen": {
         "canvas": "design-system",
-        "board": "LqSchoolkosten"
+        "board": "LqSchoolCosts"
       }
     },
     {
@@ -8541,7 +8526,7 @@
       },
       "screen": {
         "canvas": "design-system",
-        "board": "LqSchoolkosten"
+        "board": "LqSchoolCosts"
       }
     },
     {
@@ -8558,7 +8543,7 @@
           "openspec/specs/mcp-tool-surface :: Exactly five curated schemas declare the MCP dialect (REQ-001)",
           "openspec/specs/mcp-tool-surface :: Draft and archived content is not readable by non-admin callers (REQ-005)"
         ],
-        "plan": "openspec/changes/hermiq-ai-tooling"
+        "plan": "openspec/changes/archive/2026-11-30-hermiq-ai-tooling"
       },
       "provider": "self",
       "providerHow": "read: the logic is in this repository, at the path in built.evidence",
@@ -8654,7 +8639,7 @@
       },
       "screen": {
         "canvas": "design-system",
-        "board": "LqInstallatie"
+        "board": "LqInstallation"
       }
     },
     {
@@ -8668,7 +8653,7 @@
         "spec": "openspec/specs/i18n-locale-parity",
         "requirement": [
           "openspec/specs/i18n-locale-parity :: Every shipped locale MUST be checked for key parity against the English source on every PR",
-          "openspec/changes/capability-rows-say-what-they-do/specs/i18n-locale-parity :: A user on the Dutch locale reads the screens and notifications in Dutch"
+          "openspec/specs/i18n-locale-parity :: A user on the Dutch locale reads the screens and notifications in Dutch"
         ]
       },
       "provider": "self",
@@ -8692,7 +8677,7 @@
       },
       "screen": {
         "canvas": "design-system",
-        "board": "LqCursusInstellingen"
+        "board": "LqCourseSettings"
       }
     },
     {
@@ -8730,7 +8715,7 @@
       "note": "Demand-signal row added 2026-09-26 (tender). ProRail LMS tender 2026, requirement 84950/84951: compliance dashboard per department with certification percentage, upcoming deadlines and expired qualifications, aggregated to director level. built.state was 'partial', outside the schema enum; set to 'building' 2026-09-27, the value this file uses for a partly built row. Built 2026-09-27 (learniq#951): LearnerProfile.department is a path (Operations/Infra/Team A) and the compliance page shows one row per level, team to department to directorate, with coverage percentage (only learners each regulation's audience scope covers), mandatory training due within 30 days, overdue, and expired credentials.",
       "screen": {
         "canvas": "design-system",
-        "board": "LqCfVerplichtingen"
+        "board": "LqCfObligations"
       }
     },
     {
@@ -8740,17 +8725,22 @@
       "origin": "tender",
       "originUrl": "https://www.tenderned.nl/aankondigingen/overzicht/411287",
       "built": {
-        "state": "building",
-        "evidence": "lib/Service/RegulationAssignmentService.php assign() + lib/Service/RegulationAudienceResolver.php covers(), run on Regulation publish (lib/Listener/RegulationAssignmentHandler.php) and POST /api/compliance/regulations/{id}/assign; tests/Unit/Service/DepartmentComplianceTest.php",
+        "state": "built",
+        "evidence": "integriq writes the HR fields: lib/Settings/register.d/hr-learner-profiles.json in integriq (integriq#4143, change connectors-hr-learner-profiles) ships the dormant synchronizations hr-humaniq-to-learniq-profiles (humaniq's people feed) and hr-afas-to-learniq-profiles (an AFAS Profit GetConnector), each writing department, jobTitle, managerId, hrSource and hrSyncedAt onto learniq/learner-profile matched on ncUserId. learniq reacts: lib/Listener/ProfileScopeChangeHandler.php calls RegulationAssignmentService::assignPerson() on the profile's created and updated events and marks enrolments that fell out of scope (outOfScopeSince); lib/Listener/HrFieldOwnershipGuard.php refuses hand edits of the HR fields on a profile with hrSource. Tests: tests/Unit/Listener/HrProfileListenersTest.php, tests/Unit/Service/RegulationAssignPersonTest.php; integriq tests/Unit/Settings/HrLearnerProfilesSetTest.php. Live 25 Nov 2026: a profile written by the feed account into an in-scope department got its enrolment at once.",
         "owner": "ConductionNL/integriq",
-        "reachedOn": "/compliance/regulations/:id (publish action)",
+        "reachedOn": "/compliance (the out-of-scope tile); /learner-profiles/:id (HR fields read-only with the source named)",
         "change": "compliance-assign-from-hr-roles",
-        "requirement": "openspec/changes/compliance-assign-from-hr-roles/specs/compliance-rule-coverage :: A change of department, roles or job title re-runs the assignment for that person"
+        "requirement": [
+          "openspec/specs/compliance-rule-coverage :: The HR system owns a person's department, roles, manager and job title",
+          "openspec/specs/compliance-rule-coverage :: A change of department, roles or job title re-runs the assignment for that person",
+          "openspec/specs/compliance-rule-coverage :: Dropping out of scope is marked, never withdrawn"
+        ],
+        "readOn": "2026-11-29"
       },
       "provider": "integriq",
-      "providerHow": "learniq assigns a regulation's mandatory courses from the department and roles on each LearnerProfile, honouring audienceScope; the HR feed that would fill those fields would come through integriq's data exchange, which connections.json marks unavailable, so the job and role data must be entered or imported by hand.",
+      "providerHow": "learniq assigns a regulation's mandatory courses from the department, roles and job title on each LearnerProfile and re-runs that on every profile change; integriq's HR feeds (humaniq people feed, AFAS Profit GetConnector) write those fields, matched on the Nextcloud user.",
       "feature": "compliance-audit",
-      "learniq": "partial",
+      "learniq": "yes",
       "evidence": {
         "moodle": "source read at moodle/moodle v5.2.3: public/enrol/database/lib.php:325 sync_enrolments + public/enrol/database/settings.php:73 (remote enrolment table); an external database enrolment plugin can enrol people from a table the HR system fills, and enrol/ldap does the same from directory groups. Both are shipped but disabled by default (public/lib/db/install.php:121 enables only manual, guest, self, cohort). There is no rule that maps a job or role to mandatory training; the HR side must already compute the course list. No AFAS connector.",
         "moodle-workplace": "read 2026-09-26: https://docs.moodle.org/502/en/Dynamic_rules_Configuration; conditions \"User is in department\" (with \"Include subdepartments\" and job start date) and \"User has position\" drive actions \"Allocate users to certifications\", \"Allocate users to programs\" and \"Enrol users into a course\". Jobs load via CSV fields jobdepartment1 and jobposition1 (https://docs.moodle.org/502/en/Upload_users_in_Moodle_Workplace); the features page says Workplace integrates with \"HR platforms ... thanks to its comprehensive API\" (https://moodle.com/solutions/workplace/workplace-features/). AFAS is not named.",
@@ -8768,7 +8758,7 @@
       "note": "Demand-signal row added 2026-09-26 (tender). ProRail requirement 84953: automated link with AFAS, staff, function and role data used to assign and monitor learning and compliance obligations. Partly built 2026-09-27 (learniq#951): publishing a regulation enrols the learners its audience scope covers (department with sub-departments, or roles) in its mandatory courses; no HR (AFAS) connection yet, so the row stays partial.",
       "screen": {
         "canvas": "design-system",
-        "board": "LqCfVerplichting"
+        "board": "LqCfObligation"
       }
     },
     {
@@ -8806,7 +8796,7 @@
       "note": "Demand-signal row added 2026-09-26 (tender). ProRail requirement 84940: compliance processes with recertification, signals, and recording exceptions and exemptions. built.state was 'partial', outside the schema enum; set to 'building' 2026-09-27, the value this file uses for a partly built row.",
       "screen": {
         "canvas": "design-system",
-        "board": "LqCfVrijstellingen"
+        "board": "LqCfExemptions"
       }
     },
     {
@@ -8816,20 +8806,20 @@
       "origin": "tender",
       "originUrl": "https://www.tenderned.nl/aankondigingen/overzicht/411287",
       "built": {
-        "state": "building",
-        "evidence": "lib/Settings/learniq_register.json:445",
-        "owner": "ConductionNL/openregister",
-        "reachedOn": "/credentials (list import)",
-        "change": "credentials-migrate-with-validity",
+        "state": "built",
+        "evidence": "lib/Service/CredentialMigrationService.php behind POST /api/credentials/migrate (dry run, then commit; dedupe on learner, course or regulation and old number), the Credential migration fields in lib/Settings/learniq_register.json, CredentialSigningService and CredentialVerifyController treating source migrated, and the Take over certificates dialog on the Credentials index. Tests: CredentialMigrationServiceTest, the controller test, tests/e2e/credential-migration.spec.ts. Checked live 25 Nov 2026: 20 rows twice, coverage moved once (0 to 19 of 484), the expiring row signed up for its refresher. Built through openspec/changes/archive/2026-11-25-credentials-migrate-with-validity.",
+        "owner": "ConductionNL/learniq",
+        "reachedOn": "/credentials > Take over certificates",
+        "change": "2026-11-25-credentials-migrate-with-validity",
         "requirement": [
-          "openspec/changes/credentials-migrate-with-validity/specs/certification :: Certificates from the previous system are uploaded with a dry run first",
-          "openspec/changes/credentials-migrate-with-validity/specs/certification :: A migrated certificate keeps its dates and is not signed as learniq's own"
+          "openspec/specs/certification :: Certificates from the previous system are uploaded with a dry run first",
+          "openspec/specs/certification :: A migrated certificate keeps its dates and is not signed as learniq's own"
         ]
       },
-      "provider": "openregister",
-      "providerHow": "OpenRegister's generic object import on the index page carries the rows; learniq only supplies the schema with a migrated source value.",
+      "provider": "self",
+      "providerHow": "read: the logic is in this repository, at the path in built.evidence",
       "feature": "certification",
-      "learniq": "partial",
+      "learniq": "yes",
       "evidence": {
         "moodle": "source read at moodle/moodle v5.2.3: Searched public/admin/tool/uploaduser, uploadcourse and badges for timecompleted, dateissued, import: none take historic completions or awards. public/badges/classes/badge.php:441 sets the expiry from the moment of issue ($now), so a badge cannot be issued with an old start date. Nearest is course backup and restore with user data, Moodle to Moodle only. Marketplace plugins (tool_certificate, local_recompletion) are not shipped.",
         "moodle-workplace": "read 2026-09-26: https://docs.moodle.org/502/en/Certifications_Configuration; an admin can \"Certify user\" and \"Select date\" for a custom past date, one user at a time; certificates can be issued with \"an expiry date (absolute and relative)\" (https://docs.moodle.org/502/en/Certificates_Configuration). Migrations move \"Issued certificates and templates\" and certification allocations between Workplace sites (https://docs.moodle.org/502/en/Migrations_Configuration), but its CSV import \"only supports departments and positions\", so a bulk import from a non-Workplace system is not documented.",
@@ -8847,7 +8837,7 @@
       "note": "Demand-signal row added 2026-09-26 (tender). ProRail requirement 84942: migrate mandatory certifications for at least 4000 staff with start and end dates from the previous system. built.state was 'partial', outside the schema enum; set to 'building' 2026-09-27, the value this file uses for a partly built row.",
       "screen": {
         "canvas": "design-system",
-        "board": "LqCertificaten"
+        "board": "LqCertificates"
       }
     },
     {
@@ -8917,7 +8907,7 @@
       "note": "Demand-signal row added 2026-09-26 (tender). ProRail requirement 84943: a test can only be taken in specific time slots or under conditions such as a password. built.state was 'partial', outside the schema enum; set to 'building' 2026-09-27, the value this file uses for a partly built row. Built 2026-09-27 (learniq#946): the window is enforced on the server when an attempt is created, evaluated live from the dates, and an optional write-only access code gates the start. No per-person window overrides or IP range, which Moodle and ILIAS also offer.",
       "screen": {
         "canvas": "design-system",
-        "board": "LqToetsInstellingen"
+        "board": "LqTestSettings"
       }
     },
     {
@@ -8955,7 +8945,7 @@
       "note": "Demand-signal row added 2026-09-26 (tender). ProRail requirement 84945: test results down to detail level for the manager, including the individual answers per employee. Built 2026-09-27 (learniq#949): x-property-rbac was never read by OpenRegister, so results were readable by every signed-in user. The enforced authorization block now grants read to the learner, their manager (stamped from LearnerProfile.managerId) and the course's teachers (stamped from Cohort.teacherIds), responses included. Results created before this change carry no stamp, so only the learner and admins see those.",
       "screen": {
         "canvas": "design-system",
-        "board": "LqTeamResultaten"
+        "board": "LqTeamResults"
       }
     },
     {
@@ -8994,8 +8984,8 @@
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
         "board": [
-          "LqMijnLeren",
-          "LqLlMijnLeren"
+          "LqMyLearning",
+          "LqLearnerMyLearning"
         ]
       }
     },
@@ -9075,7 +9065,7 @@
       "note": "Demand-signal row added 2026-09-26 (tender). ProRail requirement 84955 and Grafisch Lyceum Rotterdam requirement 206638: external providers' courses offered inside the LMS.",
       "screen": {
         "canvas": "design-system",
-        "board": "LqLlAanbod"
+        "board": "LqLearnerOffer"
       }
     },
     {
@@ -9117,17 +9107,17 @@
       "origin": "tender",
       "originUrl": "https://www.tenderned.nl/aankondigingen/overzicht/415112",
       "built": {
-        "state": "building",
-        "evidence": "lib/Lifecycle/ReportPeriodLockGuard.php asks lib/Service/Grading/CorrectionApprovals.php: a grade in a locked report period is published only on a DataCorrectionRequest approved by someone other than the requester and the publisher, carrying the approved value; the lone role override is gone. DataCorrectionDecisionGuard, DataCorrectionRequestStamp, CorrectionAppliedHandler. Open: the Playwright flow (task 2.1b).",
+        "state": "built",
+        "evidence": "lib/Lifecycle/ReportPeriodLockGuard.php asks lib/Service/Grading/CorrectionApprovals.php: a grade in a locked report period is published only on a DataCorrectionRequest approved by someone other than the requester and the publisher, carrying the approved value; the lone role override is gone. DataCorrectionDecisionGuard, DataCorrectionRequestStamp, CorrectionAppliedHandler. Tests: DataCorrectionDecisionGuardTest, ReportPeriodLockGuardTest, CorrectionAppliedHandlerTest, DataCorrectionRequestRegisterTest; e2e tests/e2e/grade-correction-four-eyes.spec.ts (written, runs in nightly).",
         "owner": "ConductionNL/learniq",
         "reachedOn": "/report-periods, /report-cards, /grades/entries (lifecycle actions), /grades/corrections",
         "change": "governance-four-eyes-on-approved-data",
-        "requirement": "openspec/changes/governance-four-eyes-on-approved-data/specs/governance-four-eyes :: Second approver for changes to approved data"
+        "requirement": "openspec/specs/governance-four-eyes :: Second approver for changes to approved data"
       },
       "provider": "self",
       "providerHow": "learniq's lifecycle guards enforce the lock; no dual control is built.",
       "feature": "access-control",
-      "learniq": "partial",
+      "learniq": "yes",
       "evidence": {
         "moodle": "source read at moodle/moodle v5.2.3: public/grade/edit/tree/grade_form.php:99 (lock a grade) + public/lib/db/access.php:1799 moodle/grade:lock and :1808 moodle/grade:unlock; approved grades can be locked, and marking workflow gates release. Any single user holding grade:unlock can unlock and change it, so there is no second approver.",
         "moodle-workplace": "read 2026-09-26: not documented: searched the Workplace pages (Programs_Configuration, Certifications_Configuration, Dynamic_rules_Configuration) and release notes (https://docs.moodle.org/502/en/Moodle_Workplace_release_notes) for approval or dual control.",
@@ -9146,8 +9136,8 @@
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
         "board": [
-          "LqCijfer",
-          "LqCijfers"
+          "LqGrade",
+          "LqGrades"
         ]
       }
     },
@@ -9186,7 +9176,7 @@
       "note": "Demand-signal row added 2026-09-26 (tender). GLR requirement 206628: adaptivity, learners are led automatically to the next part when they complete a question or component correctly. Also on the ILIAS roadmap. built.state was 'partial', outside the schema enum; set to 'building' 2026-09-27, the value this file uses for a partly built row.",
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "LqLesMaken"
+        "board": "LqCreateLesson"
       }
     },
     {
@@ -9224,7 +9214,7 @@
       "note": "Demand-signal row added 2026-09-26 (tender). GLR requirement 206630: teachers view the material and learning environment from the student's perspective. built.state was 'partial', outside the schema enum; set to 'building' 2026-09-27, the value this file uses for a partly built row.",
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "LqCursus"
+        "board": "LqCourse"
       }
     },
     {
@@ -9263,8 +9253,8 @@
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
         "board": [
-          "LqGroep",
-          "LqLlWerkgroepen"
+          "LqGroup",
+          "LqLearnerWorkGroups"
         ]
       }
     },
@@ -9307,22 +9297,22 @@
       "origin": "tender",
       "originUrl": "https://www.tenderned.nl/aankondigingen/overzicht/415112",
       "built": {
-        "state": "building",
-        "evidence": "lib/Lifecycle/CourseEvaluationEligibilityGuard.php:110",
+        "state": "built",
+        "evidence": "lib/Lifecycle/CourseEvaluationEligibilityGuard.php:110; the learner's My evaluations page and answer form, and the campaign result figures with the five-response rule (CourseEvaluationAnswerServiceTest, tests/unit-js/evaluationAnswers.test.mjs); e2e tests/e2e/spec-coverage/course-evaluation-answering.spec.ts (written, runs in nightly)",
         "owner": "ConductionNL/learniq",
-        "reachedOn": "/course-evaluation/campaigns (staff); no learner answer page",
+        "reachedOn": "/course-evaluation/campaigns (staff); My evaluations (learner)",
         "change": "assessment-course-evaluation-answer-page",
         "spec": "openspec/specs/course-evaluation",
         "requirement": [
           "openspec/specs/course-evaluation :: A campaign scopes its courses/cohorts, academic period, and instrument",
-          "openspec/changes/assessment-course-evaluation-answer-page/specs/course-evaluation-answering :: Learner answers an evaluation",
-          "openspec/changes/assessment-course-evaluation-answer-page/specs/course-evaluation-answering :: Campaign results for staff"
+          "openspec/specs/course-evaluation-answering :: Learner answers an evaluation",
+          "openspec/specs/course-evaluation-answering :: Campaign results for staff"
         ]
       },
       "provider": "self",
       "providerHow": "learniq's evaluation schemas and handlers; Nextcloud Forms is only linked, not integrated.",
       "feature": "assessment",
-      "learniq": "partial",
+      "learniq": "yes",
       "evidence": {
         "moodle": "source read at moodle/moodle v5.2.3: public/mod/feedback/lib.php:83 feedback_add_instance + public/mod/feedback/edit.php + public/mod/feedback/manage_templates.php (reusable question templates) + public/mod/feedback/analysis.php; the feedback activity builds surveys and course evaluations, anonymous or named, with saved templates.",
         "moodle-workplace": "read 2026-09-26: https://docs.moodle.org/502/en/Feedback_activity; teachers \"create and conduct surveys to collect feedback\", \"ideal for course or teacher evaluations\". Workplace includes core per https://support.moodle.com/support/solutions/articles/80001074804-difference-between-moodle-workplace-and-moodle-lms: \"Moodle Workplace is built on Moodle LMS and contains all its features plus more\"; Workplace 5.2.3 is based on Moodle LMS 5.2.3 (https://docs.moodle.org/502/en/Moodle_Workplace_release_notes).",
@@ -9340,7 +9330,7 @@
       "note": "Demand-signal row added 2026-09-26 (tender). GLR requirement 206641: create, change and use surveys and evaluations in a standardised way. built.state was 'partial', outside the schema enum; set to 'building' 2026-09-27, the value this file uses for a partly built row.",
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "LqLlEvaluaties"
+        "board": "LqLearnerEvaluations"
       }
     },
     {
@@ -9389,9 +9379,9 @@
         "change": "2026-10-02-governance-wcag-evidence-report",
         "requirement": [
           "openspec/specs/accessibility-evidence :: Evidence on request",
-          "openspec/changes/capability-rows-say-what-they-do/specs/accessibility-evidence :: Learniq's own conformance record shows every WCAG 2.1 A and AA criterion as passing"
+          "openspec/changes/own-conformance-record-passes-wcag-aa/specs/accessibility-evidence :: Learniq's own conformance record shows every WCAG 2.1 A and AA criterion as passing"
         ],
-        "plan": "openspec/changes/capability-rows-say-what-they-do"
+        "plan": "openspec/changes/own-conformance-record-passes-wcag-aa"
       },
       "provider": "self",
       "providerHow": "learniq's accessibility statement schemas and guard, with the nextcloud-vue components carrying most of the markup.",
@@ -9414,7 +9404,7 @@
       "note": "Demand-signal row added 2026-09-26 (tender). GLR requirement 206617: WCAG 2.1 level AA for interface, navigation and content, demonstrated on request. built.state was 'partial', outside the schema enum; set to 'building' 2026-09-27, the value this file uses for a partly built row.",
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "LqCfToegankelijkheid"
+        "board": "LqCfAccessibility"
       }
     },
     {
@@ -9424,20 +9414,22 @@
       "origin": "featureRequest",
       "originUrl": "https://moodle.atlassian.net/browse/MDL-61534",
       "built": {
-        "state": "building",
-        "evidence": "lib/Settings/learniq_register.json:15717",
+        "state": "built",
+        "evidence": "integriq reads classes, enrollments and users from a OneRoster source (OneRosterClassRoster) and hands class-roster records over in an import job; lib/Service/ExchangeImportLanding.php lands them through lib/Service/ClassRosterSync.php: one Cohort per class on externalId + externalSource with syncedAt, joiners get the cohort's enrolments with source roster-sync, leavers' open enrolments go to withdrawn (never deleted); lib/Listener/SyncedCohortGuard.php refuses manual changes to the source's fields; the groups list shows the sync line from GET /api/cohorts/sync-line (lib/Controller/CohortSyncLineController.php). Live 25 Nov (learniq#2823) and 29 Nov with integriq development (integriq#4140): class lands, replay 0 changes, joiner enrolled, leaver withdrawn.",
         "owner": "ConductionNL/integriq",
-        "reachedOn": "nothing",
+        "reachedOn": "integriq import job of target class-roster (a OneRoster source); Groepen sync line and the group's read-only Student administration block",
         "change": "enrolment-sync-classes-from-student-administration",
         "requirement": [
-          "openspec/changes/enrolment-sync-classes-from-student-administration/specs/enrolment :: Classes from the student administration land as cohorts",
-          "openspec/changes/enrolment-sync-classes-from-student-administration/specs/enrolment :: Joining and leaving a class follow the source"
-        ]
+          "openspec/specs/enrolment :: Classes from the student administration land as cohorts",
+          "openspec/specs/enrolment :: Joining and leaving a class follow the source"
+        ],
+        "readOn": "2026-11-29",
+        "spec": "openspec/specs/enrolment"
       },
       "provider": "integriq",
-      "providerHow": "Imports are meant to run through integriq sources, which do not exist yet.",
+      "providerHow": "read: the landing and sync are in this repository; the OneRoster read and mapping belong to Integriq (class-roster import target)",
       "feature": "enrolment",
-      "learniq": "no",
+      "learniq": "yes",
       "evidence": {
         "moodle": "source read at moodle/moodle v5.2.3: public/enrol/database/lib.php:325 sync_enrolments + public/enrol/flatfile/lib.php:145 + public/enrol/imsenterprise/lib.php:39 + public/admin/tool/uploadcourse; classes and enrolments can be kept in step from an external database, a file or an IMS Enterprise XML feed, all shipped but disabled by default. No OneRoster or other rostering standard.",
         "moodle-workplace": "read 2026-09-26: https://docs.moodle.org/502/en/External_database_enrolment; \"A scheduled task called 'Synchronise external database enrolments task' synchronises all user enrolments at once, both adding and removing\". Groups are not synced and no student administration or OneRoster connector is documented. Workplace includes core per https://support.moodle.com/support/solutions/articles/80001074804-difference-between-moodle-workplace-and-moodle-lms: \"Moodle Workplace is built on Moodle LMS and contains all its features plus more\"; Workplace 5.2.3 is based on Moodle LMS 5.2.3 (https://docs.moodle.org/502/en/Moodle_Workplace_release_notes).",
@@ -9456,8 +9448,8 @@
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
         "board": [
-          "LqGroepen",
-          "LqGroep"
+          "LqGroups",
+          "LqGroup"
         ]
       }
     },
@@ -9497,8 +9489,8 @@
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
         "board": [
-          "LqBeoordelaars",
-          "LqOpdracht"
+          "LqAssessors",
+          "LqAssignment"
         ]
       }
     },
@@ -9538,8 +9530,8 @@
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
         "board": [
-          "LqMijnLeren",
-          "LqLlMijnLeren"
+          "LqMyLearning",
+          "LqLearnerMyLearning"
         ]
       }
     },
@@ -9550,10 +9542,10 @@
       "origin": "featureRequest",
       "originUrl": "https://moodle.atlassian.net/browse/MDL-24443",
       "built": {
-        "state": "building",
-        "evidence": "lib/Lifecycle/LearnerMergeGuard.php:67 check() on the LearnerProfile merge transition (lib/Settings/learniq_register.json:5663) refuses a missing, inactive or self target and two open seats in one course (lib/Service/LearnerMergeService.php:136); lib/Listener/LearnerMergeHandler.php:77 then runs LearnerMergeService::moveRecords() (:177), which re-points every learner-owned record to the survivor; tests/Unit/Listener/LearnerMergeHandlerTest.php. Missing: LearnerProfileDetail (src/manifest.d/people.json:1760) declares no lifecycleActions, so no page offers the merge; it runs through OpenRegister's lifecycle API only.",
+        "state": "built",
+        "evidence": "lib/Lifecycle/LearnerMergeGuard.php:67 check() on the LearnerProfile merge transition (lib/Settings/learniq_register.json:5663) refuses a missing, inactive or self target and two open seats in one course (lib/Service/LearnerMergeService.php:136); lib/Listener/LearnerMergeHandler.php:77 then runs LearnerMergeService::moveRecords() (:177), which re-points every learner-owned record to the survivor; tests/Unit/Listener/LearnerMergeHandlerTest.php. LearnerProfileDetail (src/manifest.d/people.json) offers Merge into another account as a lifecycle action with a picker of active profiles, and shows mergedInto as a link; e2e tests/e2e/learner-merge.spec.ts (written, runs in nightly).",
         "owner": "ConductionNL/learniq",
-        "reachedOn": "nothing: no page offers the merge transition; OpenRegister lifecycle API only",
+        "reachedOn": "/learner-profiles/:id > Actions > Merge into another account",
         "spec": "openspec/specs/learner-account-merge",
         "readOn": "2026-10-07",
         "change": "learner-merge-page-action",
@@ -9563,7 +9555,7 @@
       "provider": "self",
       "providerHow": "read: the logic is in this repository, at the path in built.evidence",
       "feature": "sign-in-and-accounts",
-      "learniq": "partial",
+      "learniq": "yes",
       "evidence": {
         "moodle": "source read at moodle/moodle v5.2.3: Searched public/ for mergeuser, merge_user, mergeaccount outside vendored libs and tests: no hits. Nearest is public/admin/user/user_bulk.php:1 (bulk delete, suspend, cohort add), which has no merge action. Marketplace tool_mergeusers adds it, not shipped.",
         "moodle-workplace": "read 2026-09-26: not documented: searched the Workplace release notes and Workplace user pages (https://docs.moodle.org/502/en/Upload_users_in_Moodle_Workplace); no merge-users feature is described.",
@@ -9581,7 +9573,7 @@
       "note": "Demand-signal row added 2026-09-26 (featureRequest). moodle featureRequest: https://moodle.atlassian.net/browse/MDL-24443 (New Feature, Open, 87 votes): \"Merge Users: Add functionality to Moodle that allows site admins to merge two user profiles.\" (core lacks it; a contributed plugin fills it) built.state was 'partial', outside the schema enum; set to 'building' 2026-09-27, the value this file uses for a partly built row. Built 2026-09-27 (learniq#950): the merge transition requires LearnerMergeGuard (mergedInto must name another active profile, no open enrolment in the same course on both accounts) and LearnerMergeHandler moves enrolments, grades, attendance, credentials, portfolio entries and every other learner-owned record to the surviving profile; mergedInto stays set and the merged profile is kept for audit.",
       "screen": {
         "canvas": "design-system",
-        "board": "LqAccountsSamenvoegen"
+        "board": "LqMergeAccounts"
       }
     },
     {
@@ -9619,7 +9611,7 @@
       "note": "Demand-signal row added 2026-09-26 (changelog). moodle-workplace changelog: https://docs.moodle.org/501/en/Moodle_Workplace_release_notes : Workplace 5.1 \"Bulk Certificate Regeneration for Compliance: Administrators can now regenerate all issued certificates\" based on templates",
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "LqCursus"
+        "board": "LqCourse"
       }
     },
     {
@@ -9628,17 +9620,16 @@
       "name": "Let a client company see its employees' certificates, the first to lapse first.",
       "origin": "change",
       "built": {
-        "state": "building",
-        "evidence": "Partly built through openspec/changes/portal-certificates; its open tasks carry the rest.",
+        "state": "built",
+        "evidence": "Built through openspec/changes/archive/2026-11-24-portal-certificates (its tasks.md names the code and the unit tests); e2e tests/e2e/portal-design/warmtepompacademie.spec.ts (written, runs in nightly)",
         "owner": "ConductionNL/learniq",
         "change": "portal-certificates",
-        "requirement": "openspec/changes/portal-certificates/specs/portal-contribution :: An employer sees her people's certificates, the first to expire first",
-        "plan": "openspec/changes/portal-certificates"
+        "requirement": "openspec/specs/portal-contribution :: An employer sees her people's certificates, the first to expire first"
       },
       "provider": "self",
       "providerHow": "read: the logic is in this repository, at the path in built.evidence",
       "feature": "portal-certificates",
-      "learniq": "partial",
+      "learniq": "yes",
       "moodle": "unknown",
       "moodle-workplace": "unknown",
       "ilias": "unknown",
@@ -9676,7 +9667,7 @@
       "note": "Row added 12 Nov 2026 (decision 395): open change exam-registration-and-certificate-issue built a capability no row had.",
       "screen": {
         "canvas": "design-system",
-        "board": "warmtepompacademie/LqRolC"
+        "board": "warmtepompacademie/LqRoleC"
       }
     },
     {
@@ -9715,8 +9706,8 @@
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
         "board": [
-          "LqLes",
-          "LqLlInchecken"
+          "LqLesson",
+          "LqLearnerCheckIn"
         ]
       }
     },
@@ -9756,8 +9747,8 @@
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
         "board": [
-          "LqAanwezigheid",
-          "LqRegistratie"
+          "LqAttendance",
+          "LqAttendanceRecord"
         ]
       }
     },
@@ -9796,11 +9787,11 @@
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
         "board": [
-          "LqZorgMelden",
-          "LqLlZorgMelden",
-          "LqOuZorgMelden",
-          "LqZoMeldingen",
-          "LqZoMelding"
+          "LqReportCare",
+          "LqLearnerReportCare",
+          "LqParentReportCare",
+          "LqCareReports",
+          "LqCareReport"
         ]
       }
     },
@@ -9850,7 +9841,7 @@
         "spec": "openspec/specs/assessment",
         "requirement": [
           "openspec/specs/assessment :: A teacher scores open answers question by question and a finished attempt stays immutable",
-          "openspec/changes/capability-rows-say-what-they-do/specs/assessment :: A teacher scores the same open question across every learner's attempt before the next question"
+          "openspec/specs/assessment :: A teacher scores the same open question across every learner's attempt before the next question"
         ]
       },
       "provider": "self",
@@ -9874,7 +9865,7 @@
       "note": "Demand-signal row added 2026-09-26 (changelog). ilias changelog: https://www.ilias.de/en/download-ilias/ : ILIAS 11 (v11.0, May 2026) redesigned Scoring tab allows marking on a \"participant-by-participant basis or on a question-by-question basis\" built.state was 'partial', outside the schema enum; set to 'building' 2026-09-27, the value this file uses for a partly built row.",
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "LqToetsNakijken"
+        "board": "LqMarkTest"
       }
     },
     {
@@ -9916,9 +9907,9 @@
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
         "board": [
-          "LqLlCatalogus",
-          "LqTlAanmeldverzoeken",
-          "LqTlAfwijzen"
+          "LqLearnerCatalogue",
+          "LqTeacherRegistrationRequests",
+          "LqTeacherReject"
         ]
       }
     },
@@ -9951,8 +9942,8 @@
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
         "board": [
-          "LqLlVandaag",
-          "LqZoVandaag"
+          "LqLearnerToday",
+          "LqCareToday"
         ]
       }
     },
@@ -9961,23 +9952,23 @@
       "area": "assessment",
       "name": "Plan an exam week with rooms, extra time and invigilators, and see the clashes.",
       "built": {
-        "state": "building",
-        "evidence": "Pages ExamPeriods, ExamPeriodDetail, ExamSittings and ExamSittingDetail (src/manifest.d/exam-schedule.json, detail :217) plan the week; lib/Listener/ExamSittingPlacementCheck.php:102-112 records rooms, capacity and clashWarnings on save, and the sitting detail lists invigilation requests answered through InvigilatorAssignmentCheck and InvigilatorResponseGuard. Missing: the extra time per learner and the invigilators who are free. lib/Service/ExamSittingOverview.php:79 overview() computes each accommodated learner's end time and room, and :101 availableInvigilators() the free colleagues, served at GET /api/exam-sittings/{id}/overview and /available-invigilators (appinfo/routes.php:346-347, lib/Controller/ExamScheduleController.php:84, :107), but no page or component in src/ calls either route.",
+        "state": "built",
+        "evidence": "Pages ExamPeriods, ExamPeriodDetail, ExamSittings and ExamSittingDetail (src/manifest.d/exam-schedule.json) plan the week; lib/Listener/ExamSittingPlacementCheck.php records rooms, capacity and clashWarnings on save, and the sitting detail lists invigilation requests answered through InvigilatorAssignmentCheck and InvigilatorResponseGuard. The section src/components/sections/ExamSittingOverview.vue on ExamSittingDetail shows each accommodated learner's end time (lib/Service/ExamSittingOverview.php overview(), GET /api/exam-sittings/{id}/overview) and the colleagues free for the whole sitting with Ask (availableInvigilators(), GET /api/exam-sittings/{id}/available-invigilators). e2e tests/e2e/exam-sitting-overview.spec.ts passed live 2026-11-25; node tests/unit-js/examSittingOverview.test.mjs.",
         "owner": "ConductionNL/learniq",
         "change": "exam-sitting-overview-section",
-        "reachedOn": "/exam-periods, /exam-sittings/:id (rooms and clashes); extra time and free invigilators: nothing",
-        "readOn": "2026-10-07",
+        "reachedOn": "/exam-sittings/:id > Extra time and invigilators",
+        "readOn": "2026-11-25",
         "note": "Spec round part 3 (7 Oct): the delivered part is 2026-09-29-timetabling-exam-schedule; the missing part is specified in exam-sitting-overview-section.",
         "requirement": [
           "openspec/specs/exam-schedule :: Exam periods and sittings",
-          "openspec/changes/exam-sitting-overview-section/specs/exam-schedule :: An exam sitting shows each accommodated learner's end time",
-          "openspec/changes/exam-sitting-overview-section/specs/exam-schedule :: An exam sitting shows its invigilator places and who is free"
+          "openspec/specs/exam-schedule :: An exam sitting shows each accommodated learner's end time",
+          "openspec/specs/exam-schedule :: An exam sitting shows its invigilator places and who is free"
         ]
       },
       "provider": "self",
       "providerHow": "read: the logic is in this repository, at the path in built.evidence",
       "feature": "assessment",
-      "learniq": "partial",
+      "learniq": "yes",
       "moodle": "unknown",
       "moodle-workplace": "unknown",
       "ilias": "unknown",
@@ -9987,7 +9978,7 @@
       "source": "spec-round-2026-10-07",
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "LqCoToetsweek"
+        "board": "LqCoTestWeek"
       }
     },
     {
@@ -9996,17 +9987,17 @@
       "name": "Let two assigned assessors score a practical exam and sign the result together.",
       "origin": "change",
       "built": {
-        "state": "specified",
-        "evidence": "Not built yet: openspec/changes/practical-exam-assessment carries the work.",
+        "state": "built",
+        "evidence": "lib/Settings/learniq_register.json components.schemas ExamAssessorAssignment and PracticalExamAssessment; the assessor portal (lib/Portal/AssessorSitePages.php) over lib/Service/Portal/PortalPracticalExamAssessment.php and PortalPracticalExamSigning.php; the exam board's results (lib/Service/Exam/PracticalExamBoardResults.php, GET /api/practical-exam-results) list a result only on both assessors' signatures. Tests: PortalPracticalExamAssessmentTest, PortalPracticalExamSigningTest, PracticalExamBoardResultsTest, AssessorSitePagesTest. Built through openspec/changes/archive/2026-11-28-practical-exam-assessment; tests/e2e/assessor-flows.spec.ts 7/7 live on 28 Nov 2026.",
         "owner": "ConductionNL/learniq",
-        "change": "practical-exam-assessment",
-        "requirement": "openspec/changes/practical-exam-assessment/specs/exam-board :: A practical exam result needs both assessors",
-        "plan": "openspec/changes/practical-exam-assessment"
+        "change": "2026-11-28-practical-exam-assessment",
+        "requirement": "openspec/specs/exam-board :: A practical exam result needs both assessors",
+        "reachedOn": "assessor portal > Your exams > the candidate's assessment form"
       },
       "provider": "self",
       "providerHow": "read: the logic is in this repository, at the path in built.evidence",
       "feature": "practical-exam-assessment",
-      "learniq": "no",
+      "learniq": "yes",
       "moodle": "unknown",
       "moodle-workplace": "unknown",
       "ilias": "unknown",
@@ -10016,7 +10007,7 @@
       "note": "Row added 12 Nov 2026 (decision 395): open change practical-exam-assessment built a capability no row had.",
       "screen": {
         "canvas": "design-system",
-        "board": "warmtepompacademie/LqExamenBeoordeling"
+        "board": "warmtepompacademie/LqExamAssessment"
       }
     },
     {
@@ -10025,17 +10016,17 @@
       "name": "Let a student object to a result and have the exam committee decide within its term.",
       "origin": "change",
       "built": {
-        "state": "specified",
-        "evidence": "Not built yet: openspec/changes/exam-committee-today-and-keuzedelen carries the work.",
+        "state": "built",
+        "evidence": "lib/Lifecycle/ExamObjectionDeadlineStamp.php, ExamObjectionDecisionGuard.php and ExamObjectionDecisionHandler.php over schema ExamObjection; the committee's Today (src/menu-layout.simple.json, GET /api/today/exam-committee, lib/Service/Today/ExamFacts.php) and the Exam objections list and detail (src/manifest.d/assessment-board.json). Tests: WorkingDaysTest, ExamObjectionDeadlineStampTest, ExamObjectionDecisionGuardTest, ExamObjectionDecisionHandlerTest, ProgrammeFactsTest, FirstTodayCardTest. Built through openspec/changes/archive/2026-11-25-exam-committee-today-and-keuzedelen; not checked live.",
         "owner": "ConductionNL/learniq",
-        "change": "exam-committee-today-and-keuzedelen",
-        "requirement": "openspec/changes/exam-committee-today-and-keuzedelen/specs/exam-board :: A student objects against a result, and the committee decides within its term",
-        "plan": "openspec/changes/exam-committee-today-and-keuzedelen"
+        "change": "2026-11-25-exam-committee-today-and-keuzedelen",
+        "requirement": "openspec/specs/exam-board :: A student objects against a result, and the committee decides within its term",
+        "reachedOn": "/exam-board/objections"
       },
       "provider": "self",
       "providerHow": "read: the logic is in this repository, at the path in built.evidence",
       "feature": "exam-committee-today-and-keuzedelen",
-      "learniq": "no",
+      "learniq": "yes",
       "moodle": "unknown",
       "moodle-workplace": "unknown",
       "ilias": "unknown",
@@ -10045,7 +10036,7 @@
       "note": "Row added 12 Nov 2026 (decision 395): open change exam-committee-today-and-keuzedelen built a capability no row had.",
       "screen": {
         "canvas": "design-system",
-        "board": "esdoornveen/LqRolC"
+        "board": "esdoornveen/LqRoleC"
       }
     },
     {
@@ -10062,11 +10053,8 @@
           "openspec/specs/example-sets :: Loading a set imports exactly its descriptor"
         ],
         "plan": [
-          "openspec/changes/demo-dates-follow-the-load-week",
-          "openspec/changes/example-portal-declares-its-site",
-          "openspec/changes/example-portal-install-steps",
-          "openspec/changes/school-portals-match-their-boards",
-          "openspec/changes/vo-timetable-every-school-day"
+          "openspec/changes/archive/2026-11-28-example-portal-declares-its-site",
+          "openspec/changes/archive/2026-11-29-school-portals-match-their-boards"
         ]
       },
       "provider": "self",
@@ -10083,8 +10071,8 @@
       "screen": {
         "canvas": "design-system",
         "board": [
-          "LqInstallatie",
-          "LqInstellingen"
+          "LqInstallation",
+          "LqSettings"
         ]
       }
     },
@@ -10100,9 +10088,9 @@
         "requirement": [
           "openspec/specs/identity-federation :: Persist SsoAttributeMapping",
           "openspec/specs/identity-federation :: Apply attribute mappings to compute LearnerProfile updates",
-          "openspec/changes/capability-rows-say-what-they-do/specs/identity-federation :: Signing in writes the mapped fields to the learner's profile"
+          "openspec/specs/identity-federation :: Signing in writes the mapped fields to the learner's profile"
         ],
-        "plan": "openspec/changes/capability-rows-say-what-they-do"
+        "plan": "openspec/changes/archive/2026-11-30-capability-rows-say-what-they-do"
       },
       "provider": "self",
       "providerHow": "read: the logic is in this repository, at the path in built.evidence",
@@ -10150,10 +10138,10 @@
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
         "board": [
-          "LqLeerling",
-          "LqGroep",
-          "LqLes",
-          "LqOpdracht"
+          "LqLearner",
+          "LqGroup",
+          "LqLesson",
+          "LqAssignment"
         ]
       }
     },
@@ -10168,7 +10156,7 @@
         "change": "2026-09-29-adopt-connection-registry",
         "requirement": [
           "openspec/specs/integrations :: REQ-INT-CONN-003 An admin reads learniq's connections on an Integrations page",
-          "openspec/changes/capability-rows-say-what-they-do/specs/integrations :: Each connection on the Integrations page says what it is missing"
+          "openspec/specs/integrations :: Each connection on the Integrations page says what it is missing"
         ]
       },
       "provider": "self",
@@ -10184,7 +10172,7 @@
       "source": "spec-round-2026-10-07",
       "screen": {
         "canvas": "design-system",
-        "board": "LqKoppelingen"
+        "board": "LqIntegrations"
       }
     },
     {
@@ -10239,7 +10227,7 @@
       "source": "spec-round-2026-10-07",
       "screen": {
         "canvas": "design-system",
-        "board": "LqInstellingen"
+        "board": "LqSettings"
       }
     },
     {
@@ -10272,7 +10260,7 @@
       "source": "spec-round-2026-10-08",
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "LqCoContacturen"
+        "board": "LqCoContactHours"
       }
     },
     {
@@ -10281,17 +10269,16 @@
       "name": "Count each learner's absent days, with and without permission, and late arrivals per school year.",
       "origin": "change",
       "built": {
-        "state": "building",
-        "evidence": "Partly built through openspec/changes/attendance-summary-per-school-year; its open tasks carry the rest.",
+        "state": "built",
+        "evidence": "lib/Service/Attendance/AttendanceSummaryCalculator.php and AttendanceSummaryService.php, kept current by AttendanceSummaryListener through AttendanceSummaryRecomputeJob, backfilled by the BackfillAttendanceSummaries repair step; schema AttendanceSummary. Tests: AttendanceSummaryCalculatorTest, AttendanceSummaryServiceTest, AttendanceSummaryRegisterTest. Checked live 25 Nov 2026 after a roll-call (openspec/changes/archive/2026-11-25-attendance-summary-per-school-year task 1.8).",
         "owner": "ConductionNL/learniq",
-        "change": "attendance-summary-per-school-year",
-        "requirement": "openspec/changes/attendance-summary-per-school-year/specs/attendance :: Absence and lateness are counted per learner per school year",
-        "plan": "openspec/changes/attendance-summary-per-school-year"
+        "change": "2026-11-25-attendance-summary-per-school-year",
+        "requirement": "openspec/specs/attendance :: Absence and lateness are counted per learner per school year"
       },
       "provider": "self",
       "providerHow": "read: the logic is in this repository, at the path in built.evidence",
       "feature": "attendance-summary-per-school-year",
-      "learniq": "partial",
+      "learniq": "yes",
       "moodle": "unknown",
       "moodle-workplace": "unknown",
       "ilias": "unknown",
@@ -10310,17 +10297,16 @@
       "name": "Let a guardian ask leave for her child in advance and have the head of the school decide it.",
       "origin": "change",
       "built": {
-        "state": "specified",
-        "evidence": "Not built yet: openspec/changes/leave-requests-decided-by-the-school carries the work.",
+        "state": "built",
+        "evidence": "Built through openspec/changes/archive/2026-11-24-leave-requests-decided-by-the-school (its tasks.md names the code and the unit tests); e2e tests/e2e/portal-design/wilgenboom.spec.ts (written, runs in nightly)",
         "owner": "ConductionNL/learniq",
         "change": "leave-requests-decided-by-the-school",
-        "requirement": "openspec/changes/leave-requests-decided-by-the-school/specs/attendance :: A leave request is asked in advance and decided by the head of the school",
-        "plan": "openspec/changes/leave-requests-decided-by-the-school"
+        "requirement": "openspec/specs/attendance :: A leave request is asked in advance and decided by the head of the school"
       },
       "provider": "self",
       "providerHow": "read: the logic is in this repository, at the path in built.evidence",
       "feature": "leave-requests-decided-by-the-school",
-      "learniq": "no",
+      "learniq": "yes",
       "moodle": "unknown",
       "moodle-workplace": "unknown",
       "ilias": "unknown",
@@ -10330,7 +10316,7 @@
       "note": "Row added 12 Nov 2026 (decision 395): open change leave-requests-decided-by-the-school built a capability no row had.",
       "screen": {
         "canvas": "design-system",
-        "board": "wilgenboom/LqRolC"
+        "board": "wilgenboom/LqRoleC"
       }
     },
     {
@@ -10339,27 +10325,36 @@
       "name": "Set an activity's places, read its roster with photo consent and mark attendance per session.",
       "origin": "change",
       "built": {
-        "state": "specified",
-        "evidence": "Not built yet: openspec/changes/school-activities-staff-side carries the work.",
+        "state": "built",
+        "evidence": "lib/Service/SchoolActivity/SchoolActivityStaff.php (board, open with no_places and no_consent_statement, roster with photo consent, attendance per session) and lib/Service/SchoolActivity/SchoolActivityPlanning.php (create, close, supervisors with waiting-list promotion) behind lib/Controller/SchoolActivityController.php and lib/Controller/SchoolActivityPlanningController.php (action activity.manage); the Activities page /school-activities (src/manifest.d/school-calendar.json) with Open and Close for sign-up. The records are portaliq's activityOffer, activitySignup and activityAttendance rows, read and written through OpenRegister (lib/Service/SchoolActivity/ActivityRecords.php); portaliq keeps only the guardian side and the contribution raise (portaliq#2991).",
         "owner": "ConductionNL/learniq",
         "change": "school-activities-staff-side",
-        "requirement": "openspec/changes/school-activities-staff-side/specs/school-activities :: Staff MUST set an activity's places by capacity and supervision",
-        "plan": "openspec/changes/school-activities-staff-side"
+        "spec": "openspec/specs/school-activities",
+        "requirement": [
+          "openspec/specs/school-activities :: Staff MUST set an activity's places by capacity and supervision",
+          "openspec/specs/school-activities :: Where photos are taken, the staff roster MUST show each child's photo consent",
+          "openspec/specs/school-activities :: Staff MUST be able to mark attendance per session",
+          "openspec/specs/school-activities :: Staff must be able to create a draft activity",
+          "openspec/specs/school-activities :: Staff must be able to close an activity for sign-up",
+          "openspec/specs/school-activities :: Changing the supervisors must give new places to the children who waited longest",
+          "openspec/specs/school-activities :: An activity that needs consent must not open without its consent text"
+        ],
+        "readOn": "2026-11-29"
       },
       "provider": "self",
       "providerHow": "read: the logic is in this repository, at the path in built.evidence",
       "feature": "school-activities-staff-side",
-      "learniq": "no",
+      "learniq": "yes",
       "moodle": "unknown",
       "moodle-workplace": "unknown",
       "ilias": "unknown",
       "totara": "unknown",
       "chamilo": "unknown",
       "ispring-learn": "unknown",
-      "note": "Row added 12 Nov 2026 (decision 395): open change school-activities-staff-side built a capability no row had.",
+      "note": "Row added 12 Nov 2026 (decision 395): open change school-activities-staff-side built a capability no row had. Built and archived 29 Nov 2026; create, close and supervisors came with school-activities-create-close-supervise (archived 29 Nov 2026, e2e 4 passed live).",
       "screen": {
         "canvas": "design-system",
-        "board": "LqActiviteiten"
+        "board": "LqActivities"
       }
     },
     {
@@ -10369,10 +10364,14 @@
       "origin": "change",
       "built": {
         "state": "built",
-        "evidence": "lib/Settings/learniq_register.json Session.properties.onlineMeetingUrl (learniq#1597); only the live check, Playwright and archive tasks are open",
+        "evidence": "lib/Settings/learniq_register.json Session.properties.onlineMeetingUrl (learniq#1597), the Join action in src/views/MyTimetable.vue; with planninq as the source PlanninqTimetableSource carries planninq's onlineMeetingUrl (contract v2), e2e online-lesson-link.spec.ts and planninq-lessons.spec.ts passed live",
         "owner": "ConductionNL/learniq",
         "change": "timetabling-online-lesson-link",
-        "requirement": "openspec/changes/timetabling-online-lesson-link/specs/timetable-online-lesson-link :: Online meeting link on a lesson"
+        "requirement": [
+          "openspec/specs/timetable-online-lesson-link :: Online meeting link on a lesson"
+        ],
+        "spec": "openspec/specs/timetable-online-lesson-link",
+        "readOn": "2026-11-29"
       },
       "provider": "self",
       "providerHow": "read: the logic is in this repository, at the path in built.evidence",
@@ -10384,10 +10383,10 @@
       "totara": "unknown",
       "chamilo": "unknown",
       "ispring-learn": "unknown",
-      "note": "Row added 12 Nov 2026 (decision 395): open change timetabling-online-lesson-link built a capability no row had.",
+      "note": "Row added 12 Nov 2026 (decision 395): open change timetabling-online-lesson-link built a capability no row had. Archived 29 Nov 2026 after the live check with planninq on contract v2 (planninq-lessons.spec.ts).",
       "screen": {
         "canvas": "design-system",
-        "board": "LqLes"
+        "board": "LqLesson"
       }
     },
     {
@@ -10397,10 +10396,15 @@
       "origin": "change",
       "built": {
         "state": "built",
-        "evidence": "TimetableSource::sessionsForCourses in lib/Timetabling, the clash warning in src/views/SubjectChoicePicker.vue",
+        "evidence": "TimetableSource::sessionsForCourses in lib/Timetabling (PlanninqTimetableSource asks planninq by courseId on contract v2), the clash warning in src/views/SubjectChoicePicker.vue; e2e elective-overlap-picker.spec.ts and planninq-lessons.spec.ts passed live",
         "owner": "ConductionNL/learniq",
         "change": "timetabling-student-choice-placement",
-        "requirement": "openspec/changes/timetabling-student-choice-placement/specs/timetable-student-choice :: Elective sessions in the personal timetable"
+        "requirement": [
+          "openspec/specs/timetable-student-choice :: Elective sessions in the personal timetable",
+          "openspec/specs/timetable-student-choice :: Clash warning when choosing"
+        ],
+        "spec": "openspec/specs/timetable-student-choice",
+        "readOn": "2026-11-29"
       },
       "provider": "self",
       "providerHow": "read: the logic is in this repository, at the path in built.evidence",
@@ -10412,10 +10416,10 @@
       "totara": "unknown",
       "chamilo": "unknown",
       "ispring-learn": "unknown",
-      "note": "Row added 12 Nov 2026 (decision 395): open change timetabling-student-choice-placement built a capability no row had.",
+      "note": "Row added 12 Nov 2026 (decision 395): open change timetabling-student-choice-placement built a capability no row had. Archived 29 Nov 2026 after the live check with planninq on contract v2 (planninq-lessons.spec.ts).",
       "screen": {
         "canvas": "design-system",
-        "board": "LqLlVakkenKiezen"
+        "board": "LqLearnerChooseSubjects"
       }
     },
     {
@@ -10424,16 +10428,15 @@
       "name": "Sign up for or withdraw from a single optional lesson, and see free places and when sign-up opens or closes.",
       "built": {
         "state": "built",
-        "evidence": "appinfo/routes.php:271-274 (mine, sign-up, roster, place); lib/Listener/ElectiveSignUpRules.php:12-16 (window, capacity, one sign-up per lesson, for every writer); src/views/MyElectives.vue:28-66 (free places, sign up, withdraw, window label); src/manifest.d/my-learning.json:532",
+        "evidence": "appinfo/routes.php:271-274 (mine, sign-up, roster, place); lib/Listener/ElectiveSignUpRules.php:12-16 (window, capacity, one sign-up per lesson, for every writer); src/views/MyElectives.vue:28-66 (free places, sign up, withdraw, window label); src/manifest.d/my-learning.json:532; extended through openspec/changes/archive/2026-11-24-pupil-books-support-lessons-and-mentor-talks; e2e tests/e2e/portal-design/vaartveld.spec.ts (written, runs in nightly)",
         "owner": "ConductionNL/learniq",
         "readOn": "2026-10-08",
         "change": "2026-09-29-timetabling-elective-lesson-signup",
         "note": "Board differences, not specced: the board shows room and teacher per lesson and a count line under the title; lib/Service/ElectiveService.php:131-153 returns neither room nor teacher.",
         "requirement": [
           "openspec/specs/enrolment :: A learner signs up for an optional lesson inside the window",
-          "openspec/changes/capability-rows-say-what-they-do/specs/enrolment :: A learner withdraws from an optional lesson and sees when sign-up opens"
-        ],
-        "plan": "openspec/changes/pupil-books-support-lessons-and-mentor-talks"
+          "openspec/specs/enrolment :: A learner withdraws from an optional lesson and sees when sign-up opens"
+        ]
       },
       "provider": "self",
       "providerHow": "read: the logic is in this repository, at the path in built.evidence",
@@ -10449,7 +10452,7 @@
       "source": "spec-round-2026-10-08",
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "LqLlKeuzelessen"
+        "board": "LqLearnerElectives"
       }
     },
     {
@@ -10491,12 +10494,12 @@
       "origin": "change",
       "built": {
         "state": "built",
-        "evidence": "lib/Service/OpenMaterial/MaterialLicenceRules.php, src/modals/OpenMaterialSearchModal.vue, Material.accessRights in lib/Settings/learniq_register.json (learniq#2111; tasks.md not ticked)",
+        "evidence": "lib/Service/OpenMaterial/MaterialLicenceRules.php, lib/Service/OpenMaterial/OpenMaterialFileCopy.php, lib/Listener/MaterialAttributionKeeper.php, src/modals/OpenMaterialSearchModal.vue, Material.accessRights in lib/Settings/learniq_register.json (learniq#2111, #2741; change archived 2026-11-24)",
         "owner": "ConductionNL/learniq",
         "change": "open-learning-material",
         "requirement": [
-          "openspec/changes/open-learning-material/specs/open-learning-material :: The search panel shows results with facets and three states",
-          "openspec/changes/open-learning-material/specs/open-learning-material :: Material carries its source and attribution"
+          "openspec/specs/open-learning-material :: The search panel shows results with facets and three states",
+          "openspec/specs/open-learning-material :: Material carries its source and attribution"
         ]
       },
       "provider": "self",
@@ -10512,7 +10515,7 @@
       "note": "Row added 12 Nov 2026 (decision 395): open change open-learning-material built a capability no row had.",
       "screen": {
         "canvas": "design-system",
-        "board": "LqOpenLesmateriaal"
+        "board": "LqOpenLearningMaterial"
       }
     },
     {
@@ -10543,9 +10546,9 @@
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
         "board": [
-          "LqZoNotities",
-          "LqZoNotitie",
-          "LqZoNieuweNotitie"
+          "LqCareNotes",
+          "LqCareNote",
+          "LqCareNewNote"
         ]
       }
     },
@@ -10555,17 +10558,21 @@
       "name": "Open a pupil's page on her state today, one next step and the people around her.",
       "origin": "change",
       "built": {
-        "state": "specified",
-        "evidence": "Not built yet: openspec/changes/learner-list-and-page-follow-the-boards carries the work.",
+        "state": "built",
+        "evidence": "lib/Service/Pupil/PupilPage.php (header, state pill, people around the pupil) and lib/Service/Pupil/NextStep.php (the 'Wat nu?' rule) behind lib/Controller/PupilPageController.php (GET /api/pupils/{learnerId}/page); the list in lib/Service/Pupil/PupilList.php behind lib/Controller/PupilListController.php; the guardian conversation in lib/Service/Pupil/GuardianConversation.php through portaliq's staff messages; pages LearnerProfileDetail and GroupPupils in the manifest. Example data: the po set (scripts/example-sets/po.py) and the Wilgenboom set's portaliq thread (portaliq#3019, openregister#11448).",
         "owner": "ConductionNL/learniq",
         "change": "learner-list-and-page-follow-the-boards",
-        "requirement": "openspec/changes/learner-list-and-page-follow-the-boards/specs/pupil-dossier :: The pupil's page opens with a header, one next step and the people around the pupil",
-        "plan": "openspec/changes/learner-list-and-page-follow-the-boards"
+        "spec": "openspec/specs/pupil-dossier",
+        "requirement": [
+          "openspec/specs/pupil-dossier :: The pupil list shows what the school kind acts on, and its saved views count",
+          "openspec/specs/pupil-dossier :: The pupil's page opens with a header, one next step and the people around the pupil",
+          "openspec/specs/pupil-dossier :: The conversation with the guardians is on the pupil's page"
+        ]
       },
       "provider": "self",
       "providerHow": "read: the logic is in this repository, at the path in built.evidence",
       "feature": "learner-list-and-page-follow-the-boards",
-      "learniq": "no",
+      "learniq": "yes",
       "moodle": "unknown",
       "moodle-workplace": "unknown",
       "ilias": "unknown",
@@ -10604,7 +10611,7 @@
       "source": "spec-round-2026-10-08",
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "LqPortfolioBeoordelen"
+        "board": "LqAssessPortfolio"
       }
     },
     {
@@ -10634,7 +10641,7 @@
       "source": "spec-round-2026-10-08",
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "LqCfPrivacygovernance"
+        "board": "LqCfPrivacyGovernance"
       }
     },
     {
@@ -10642,13 +10649,13 @@
       "area": "governance",
       "name": "Choose which learniq notifications reach me, with quiet hours.",
       "built": {
-        "state": "specified",
-        "evidence": "src/App.vue:46 and src/views/LearniqNotificationSettings.vue:27-40 (per-notification switches through OpenRegister notification-preferences: works); src/views/LearniqNotificationSettings.vue:333-352 saves quiet hours to notification-preferences, which refuses them, while OpenRegister serves /api/notification-delivery-window (openregister appinfo/routes.php:1437-1438)",
+        "state": "built",
+        "evidence": "src/App.vue CnAppRoot :quietHours=\"true\": nextcloud-vue CnNotificationPreferences draws the per-notification switches (OpenRegister notification-preferences) and the CnQuietHours block, which reads and saves GET/PUT /apps/openregister/api/notification-delivery-window with the browser time zone and says the window applies to every app. Tests: tests/unit-js/quietHoursInSettings.test.mjs; tests/e2e/notification-quiet-hours.spec.ts (live 1/1, 25 Nov 2026).",
         "owner": "ConductionNL/learniq",
-        "readOn": "2026-10-08",
-        "change": "notification-quiet-hours-through-openregister",
+        "readOn": "2026-11-25",
+        "change": "2026-11-25-notification-quiet-hours-through-openregister",
         "requirement": [
-          "openspec/changes/notification-quiet-hours-through-openregister/specs/scholiq-notifications :: Quiet hours are read and saved through OpenRegister's delivery window",
+          "openspec/specs/scholiq-notifications :: Quiet hours are read and saved through OpenRegister's delivery window",
           "openspec/specs/scholiq-notifications :: Notification delivery MUST honor the per-user override preference"
         ]
       },
@@ -10656,7 +10663,7 @@
       "providerHow": "read: the switches and quiet hours are stored and enforced by Open Register; learniq draws the panel",
       "feature": "scholiq-notifications",
       "featureConfidence": "high",
-      "learniq": "partial",
+      "learniq": "yes",
       "moodle": "unknown",
       "moodle-workplace": "unknown",
       "ilias": "unknown",
@@ -10666,7 +10673,7 @@
       "source": "spec-round-2026-10-08",
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "LqMeldingen"
+        "board": "LqNotifications"
       }
     },
     {
@@ -10675,17 +10682,17 @@
       "name": "Show each school role one card with the first thing it must act on today.",
       "origin": "change",
       "built": {
-        "state": "specified",
-        "evidence": "Not built yet: openspec/changes/today-first-per-school-role carries the work.",
+        "state": "built",
+        "evidence": "lib/Service/Today (FirstTodayRules, FirstTodayProbe, FirstTodayCard, TodayTiles, TodayCountFacts, ParentMessages), lib/Controller/TodayFirstController.php and TodayMessagesController.php (GET /api/today/first, /api/today/counts, /api/today/parent-messages), and Today's First today card, role tiles, Teacher/Mentor switch and messages from parents in src/menu-layout.simple.json; the po and vo example sets carry the boards' Monday states. Tests: FirstTodayRulesTest, FirstTodayFactsTest, FirstTodayServiceTest, TodayTilesTest, ParentMessagesTest, ParentMessagesServiceTest, TodayFirstExampleStatesTest, structureProfile.test.mjs, todayMentorView.test.mjs. Not checked in a browser. Built through openspec/changes/archive/2026-11-25-today-first-per-school-role.",
         "owner": "ConductionNL/learniq",
-        "change": "today-first-per-school-role",
-        "requirement": "openspec/changes/today-first-per-school-role/specs/dashboard :: Today shows one First today card per role, from the role's ordered rules",
-        "plan": "openspec/changes/today-first-per-school-role"
+        "change": "2026-11-25-today-first-per-school-role",
+        "requirement": "openspec/specs/dashboard :: Today shows one First today card per role, from the role's ordered rules",
+        "reachedOn": "/"
       },
       "provider": "self",
       "providerHow": "read: the logic is in this repository, at the path in built.evidence",
       "feature": "today-first-per-school-role",
-      "learniq": "no",
+      "learniq": "yes",
       "moodle": "unknown",
       "moodle-workplace": "unknown",
       "ilias": "unknown",
@@ -10695,7 +10702,7 @@
       "note": "Row added 12 Nov 2026 (decision 395): open change today-first-per-school-role built a capability no row had.",
       "screen": {
         "canvas": "design-system",
-        "board": "wilgenboom/LqVandaag"
+        "board": "wilgenboom/LqToday"
       }
     },
     {
@@ -10725,7 +10732,7 @@
         "canvas": "design-system",
         "board": [
           "LqDashboard",
-          "LqInstellingen"
+          "LqSettings"
         ]
       }
     },
@@ -10736,11 +10743,10 @@
       "origin": "change",
       "built": {
         "state": "building",
-        "evidence": "Partly built through openspec/changes/archive/2026-11-21-simple-today-dashboard (Today in src/menu-layout.simple.json); the First today card per role, the marking count and the signals per pupil are planned in today-first-per-school-role.",
+        "evidence": "Built through openspec/changes/archive/2026-11-21-simple-today-dashboard (Today in src/menu-layout.simple.json) and openspec/changes/archive/2026-11-25-today-first-per-school-role (the First today card per role, the role tiles with the marking count, the Teacher/Mentor switch and the messages from parents); the signals per pupil are not on Today yet.",
         "owner": "ConductionNL/learniq",
         "change": "simple-today-dashboard",
-        "requirement": "openspec/specs/dashboard :: REQ-STD-001 The start page is Today for the teaching roles in the simple structure",
-        "plan": "openspec/changes/today-first-per-school-role"
+        "requirement": "openspec/specs/dashboard :: REQ-STD-001 The start page is Today for the teaching roles in the simple structure"
       },
       "provider": "self",
       "providerHow": "read: the logic is in this repository, at the path in built.evidence",
@@ -10785,7 +10791,7 @@
       "source": "spec-round-2026-10-08",
       "screen": {
         "canvas": "QAAxpcsFKBCvDUGbQbwtCa",
-        "board": "LqHrPersonen"
+        "board": "LqHrPeople"
       }
     },
     {
@@ -10813,7 +10819,7 @@
       "note": "Row added 12 Nov 2026 (decision 395): open change school-year-setting built a capability no row had.",
       "screen": {
         "canvas": "design-system",
-        "board": "LqInstellingen"
+        "board": "LqSettings"
       }
     },
     {
@@ -10823,10 +10829,10 @@
       "origin": "change",
       "built": {
         "state": "built",
-        "evidence": "lib/Portal/CoursePlaces.php: places left are the cohort capacity minus the live bookings, and a full date reads \"Vol\". Only the live proof run (task T5) of board-data-the-schemas-lacked is open.",
+        "evidence": "lib/Portal/CoursePlaces.php: places left are the cohort capacity minus the live bookings, and a full date reads \"Vol\". Checked live on warmtepompacademie Home on 29 Nov 2026 (openspec/changes/archive/2026-11-29-board-data-the-schemas-lacked T5).",
         "owner": "ConductionNL/learniq",
-        "change": "board-data-the-schemas-lacked",
-        "requirement": "openspec/changes/board-data-the-schemas-lacked/specs/portal-contribution :: A course row says how many places are left"
+        "change": "2026-11-29-board-data-the-schemas-lacked",
+        "requirement": "openspec/specs/portal-contribution :: A course row says how many places are left"
       },
       "provider": "self",
       "providerHow": "read: the logic is in this repository, at the path in built.evidence",
@@ -10850,17 +10856,16 @@
       "name": "Let a client company book places on a course and name its employees for them.",
       "origin": "change",
       "built": {
-        "state": "building",
-        "evidence": "Partly built through openspec/changes/employer-portal-audience; its open tasks carry the rest.",
+        "state": "built",
+        "evidence": "Built through openspec/changes/archive/2026-11-24-employer-portal-audience (its tasks.md names the code and the unit tests); e2e tests/e2e/portal-design/warmtepompacademie.spec.ts (written, runs in nightly)",
         "owner": "ConductionNL/learniq",
         "change": "employer-portal-audience",
-        "requirement": "openspec/changes/employer-portal-audience/specs/portal-contribution :: An employer books places and names her participants",
-        "plan": "openspec/changes/employer-portal-audience"
+        "requirement": "openspec/specs/portal-contribution :: An employer books places and names her participants"
       },
       "provider": "self",
       "providerHow": "read: the logic is in this repository, at the path in built.evidence",
       "feature": "employer-portal-audience",
-      "learniq": "partial",
+      "learniq": "yes",
       "moodle": "unknown",
       "moodle-workplace": "unknown",
       "ilias": "unknown",
@@ -10879,17 +10884,17 @@
       "name": "Show a group teacher a dashboard of only their own groups, courses, lessons and assignments.",
       "origin": "change",
       "built": {
-        "state": "building",
-        "evidence": "Partly built through openspec/changes/teacher-dashboard-own-groups; its open tasks carry the rest.",
+        "state": "built",
+        "evidence": "src/utils/teacherScope.js, src/views/LearniqDashboards.vue and src/views/widgets/ManageListWidget.vue scope the teacher dashboard to the cohorts a group teacher teaches; Cohort and Session authorization.read admit coordinators and administration-managers (register 0.75.0). Tests: tests/unit-js/teacherScope.test.mjs, dashboardTeacherScope.test.mjs, manageListWidgetFetch.test.mjs, TeacherDashboardReadRegisterTest. Checked live 25 Nov 2026 in a browser as po-leerkracht-09, po-ib-01 and po-directeur-01. Built through openspec/changes/archive/2026-11-25-teacher-dashboard-own-groups.",
         "owner": "ConductionNL/learniq",
-        "change": "teacher-dashboard-own-groups",
-        "requirement": "openspec/changes/teacher-dashboard-own-groups/specs/dashboard :: The teacher dashboard of a group teacher lists only their own groups",
-        "plan": "openspec/changes/teacher-dashboard-own-groups"
+        "change": "2026-11-25-teacher-dashboard-own-groups",
+        "requirement": "openspec/specs/dashboard :: The teacher dashboard of a group teacher lists only their own groups",
+        "reachedOn": "/"
       },
       "provider": "self",
       "providerHow": "read: the logic is in this repository, at the path in built.evidence",
       "feature": "teacher-dashboard-own-groups",
-      "learniq": "partial",
+      "learniq": "yes",
       "moodle": "unknown",
       "moodle-workplace": "unknown",
       "ilias": "unknown",
@@ -10899,7 +10904,7 @@
       "note": "Row added 12 Nov 2026 (decision 395): open change teacher-dashboard-own-groups built a capability no row had.",
       "screen": {
         "canvas": "design-system",
-        "board": "LqTlVandaag"
+        "board": "LqTeacherToday"
       }
     },
     {
@@ -10928,7 +10933,7 @@
       "note": "Row added 12 Nov 2026 (decision 395): open change training-provider-course-days built a capability no row had.",
       "screen": {
         "canvas": "design-system",
-        "board": "warmtepompacademie/LqBord"
+        "board": "warmtepompacademie/LqBoard"
       }
     },
     {
@@ -10937,17 +10942,16 @@
       "name": "Let an employer send a colleague in place of a booked participant before the deadline.",
       "origin": "change",
       "built": {
-        "state": "specified",
-        "evidence": "Not built yet: openspec/changes/employer-substitutes-a-colleague carries the work.",
+        "state": "built",
+        "evidence": "Built through openspec/changes/archive/2026-11-24-employer-substitutes-a-colleague (its tasks.md names the code and the unit tests); e2e tests/e2e/portal-design/warmtepompacademie.spec.ts (written, runs in nightly)",
         "owner": "ConductionNL/learniq",
         "change": "employer-substitutes-a-colleague",
-        "requirement": "openspec/changes/employer-substitutes-a-colleague/specs/portal-contribution :: An employer sends a colleague in place of a participant, before the deadline",
-        "plan": "openspec/changes/employer-substitutes-a-colleague"
+        "requirement": "openspec/specs/portal-contribution :: An employer sends a colleague in place of a participant, before the deadline"
       },
       "provider": "self",
       "providerHow": "read: the logic is in this repository, at the path in built.evidence",
       "feature": "employer-substitutes-a-colleague",
-      "learniq": "no",
+      "learniq": "yes",
       "moodle": "unknown",
       "moodle-workplace": "unknown",
       "ilias": "unknown",
@@ -10966,17 +10970,17 @@
       "name": "Show a school's offered courses, programmes and school days on its public website.",
       "origin": "change",
       "built": {
-        "state": "building",
-        "evidence": "lib/Portal/PortalPublicIndex.php builds the index; the test schedule (task T5) is not built",
+        "state": "built",
+        "evidence": "lib/Portal/PortalPublicIndex.php builds the index (courses with runs, programmes, school days with a category, the public test schedule) and a page per course and programme; the example portals place nlCatalogue; live 29 Nov 2026 on all four example sites",
         "owner": "ConductionNL/learniq",
         "change": "portal-public-index",
-        "requirement": "openspec/changes/portal-public-index/specs/portal-contribution :: A school offers its portal an index of its public courses, programmes and school days",
-        "plan": "openspec/changes/portal-public-index"
+        "spec": "openspec/specs/portal-contribution",
+        "requirement": "openspec/specs/portal-contribution :: A school offers its portal an index of its public courses, programmes and school days"
       },
       "provider": "self",
       "providerHow": "read: the logic is in this repository, at the path in built.evidence",
       "feature": "portal-public-index",
-      "learniq": "partial",
+      "learniq": "yes",
       "moodle": "unknown",
       "moodle-workplace": "unknown",
       "ilias": "unknown",
@@ -11180,27 +11184,27 @@
   "specScreens": {
     "ai-translated-catalogue": {
       "board": [
-        "LqInstellingen"
+        "LqSettings"
       ]
     },
     "compliance-exemptions": {
       "board": [
-        "LqCfVrijstellingen"
+        "LqCfExemptions"
       ]
     },
     "external-training-upload": {
       "board": [
-        "LqCfTrainingVastleggen"
+        "LqCfRecordTraining"
       ]
     },
     "integrations": {
       "board": [
-        "LqKoppelingen"
+        "LqIntegrations"
       ]
     },
     "first-time-setup": {
       "board": [
-        "LqInstallatie"
+        "LqInstallation"
       ]
     },
     "apphost-adoption": {
@@ -11241,32 +11245,32 @@
     },
     "compliance-rule-coverage": {
       "board": [
-        "LqCfVerplichtingen"
+        "LqCfObligations"
       ]
     },
     "learner-account-merge": {
       "board": [
-        "LqAccountsSamenvoegen"
+        "LqMergeAccounts"
       ]
     },
     "payments": {
       "board": [
-        "LqSchoolkosten"
+        "LqSchoolCosts"
       ]
     },
     "school-year-rollover": {
       "board": [
-        "LqSchooljaar"
+        "LqSchoolYear"
       ]
     },
     "study-progress": {
       "board": [
-        "LqStudievoortgang"
+        "LqStudyProgress"
       ]
     },
     "external-training-recording": {
       "board": [
-        "LqCfTrainingVastleggen"
+        "LqCfRecordTraining"
       ]
     },
     "i18n-locale-parity": {

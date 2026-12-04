@@ -206,7 +206,7 @@ class LocalSessionTimetableSource implements TimetableSource {
 	 *
 	 * @return array<int,array<string,mixed>>
 	 *
-	 * @spec openspec/changes/timetabling-student-choice-placement/specs/timetable-student-choice/spec.md#requirement-elective-sessions-in-the-personal-timetable
+	 * @spec openspec/specs/timetable-student-choice/spec.md#requirement-elective-sessions-in-the-personal-timetable
 	 */
 	public function sessionsForCourses(array $courseIds, ?string $from, ?string $to): array {
 		unset($from, $to);
