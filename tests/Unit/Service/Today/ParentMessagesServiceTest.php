@@ -29,7 +29,6 @@ use OCA\Learniq\Service\Pupil\PortaliqStaffMessages;
 use OCA\Learniq\Service\Today\FirstTodayReader;
 use OCA\Learniq\Service\Today\ParentMessagesService;
 use OCP\IUser;
-use OCP\IUserManager;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -67,13 +66,6 @@ class ParentMessagesServiceTest extends TestCase {
 	private IUser&MockObject $user;
 
 	/**
-	 * Names a colleague the staff row does not.
-	 *
-	 * @var IUserManager&MockObject
-	 */
-	private IUserManager&MockObject $users;
-
-	/**
 	 * Set up the doubles.
 	 *
 	 * @return void
@@ -84,8 +76,6 @@ class ParentMessagesServiceTest extends TestCase {
 		$this->messages = $this->createMock(originalClassName: PortaliqStaffMessages::class);
 		$this->user = $this->createMock(originalClassName: IUser::class);
 		$this->user->method('getUID')->willReturn('sanne');
-		$this->users = $this->createMock(originalClassName: IUserManager::class);
-		$this->users->method('getDisplayName')->willReturnMap([['sander', 'Sander Bos']]);
 	}//end setUp()
 
 	/**
@@ -94,7 +84,7 @@ class ParentMessagesServiceTest extends TestCase {
 	 * @return ParentMessagesService
 	 */
 	private function service(): ParentMessagesService {
-		return new ParentMessagesService(access: $this->access, reader: $this->reader, messages: $this->messages, users: $this->users);
+		return new ParentMessagesService(access: $this->access, reader: $this->reader, messages: $this->messages);
 	}//end service()
 
 	/**
@@ -205,7 +195,7 @@ class ParentMessagesServiceTest extends TestCase {
 		$this->access->method('cohortsFor')->willReturn([['id' => 'h4b', 'mentorId' => 'sanne', 'learnerIds' => ['noor']]]);
 		$this->reader->method('subjectTeachersOf')->with('h4b')->willReturn(['course-wa' => ['sander']]);
 		$this->reader->method('profilesOf')->willReturn(['noor' => ['givenName' => 'Noor', 'familyName' => 'Bakker']]);
-		$this->reader->method('staffByUser')->willReturn(['sander' => ['qualifications' => ['eerstegraads bevoegdheid wiskunde']]]);
+		$this->reader->method('staffByUser')->willReturn(['sander' => ['name' => 'Sander Bos', 'qualifications' => ['eerstegraads bevoegdheid wiskunde']]]);
 		$this->reader->method('rows')->willReturnCallback(
 			static fn (string $schema, array $filters=[]): array => match ($schema) {
 				'dossier-note' => [
