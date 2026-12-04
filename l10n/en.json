@@ -6601,7 +6601,16 @@
         "Message sent": "Message sent",
         "When the schedule was published and the message sent. Written by the server at publish.": "When the schedule was published and the message sent. Written by the server at publish.",
         "Pupils notified": "Pupils notified",
-        "Whether the server wrote the pupils' message about this test week; their messages list only such weeks.": "Whether the server wrote the pupils' message about this test week; their messages list only such weeks."
+        "Whether the server wrote the pupils' message about this test week; their messages list only such weeks.": "Whether the server wrote the pupils' message about this test week; their messages list only such weeks.",
+        "Lesson hour": "Lesson hour",
+        "Which lesson hour of the school day this is, 1 for the first. Messages about a change then say \"het 3e uur\" instead of the start time.": "Which lesson hour of the school day this is, 1 for the first. Messages about a change then say \"het 3e uur\" instead of the start time.",
+        "The line the group's pupils read about the changes to this day (\"Roosterwijziging voor maandag 5 oktober\"). Written by the server on the day's first changed lesson (TimetableDayNoticeHandler).": "The line the group's pupils read about the changes to this day (\"Roosterwijziging voor maandag 5 oktober\"). Written by the server on the day's first changed lesson (TimetableDayNoticeHandler).",
+        "The text of that message: one sentence per changed lesson of the day. Written by the server.": "The text of that message: one sentence per changed lesson of the day. Written by the server.",
+        "Who the pupils read the message from. Written by the server.": "Who the pupils read the message from. Written by the server.",
+        "When the message about this day was last written. Written by the server.": "When the message about this day was last written. Written by the server.",
+        "Carries the day's message": "Carries the day's message",
+        "Whether this lesson carries the group's message about the changes to this day; the pupils' messages list only such lessons.": "Whether this lesson carries the group's message about the changes to this day; the pupils' messages list only such lessons.",
+        "Timetable changes": "Timetable changes"
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"

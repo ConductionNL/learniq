@@ -44,6 +44,7 @@ use OCA\Learniq\Listener\AssessmentAttemptGateListener;
 use OCA\Learniq\Listener\EnrolmentPrerequisiteListener;
 use OCA\Learniq\Listener\SessionChangeNoticeHandler;
 use OCA\Learniq\Listener\SessionMoveNoticeHandler;
+use OCA\Learniq\Listener\TimetableDayNoticeHandler;
 use OCA\Learniq\Listener\SubjectChoiceEnrolmentBridge;
 use OCA\Learniq\Listener\SubjectChoiceValidator;
 use OCA\Learniq\Listener\WalletOfferConcludedListener;
@@ -136,6 +137,10 @@ class SchedulingListenerRegistrar {
 		// affected learners/parents, moveNotice and movedAt written onto it,
 		// so the declared lessonMoved notification reaches them.
 		[ObjectUpdatedEvent::class, SessionMoveNoticeHandler::class],
+		// A group's changes of one day as one message to its pupils, on the
+		// day's first changed lesson (vaartveld/Berichten).
+		[ObjectTransitionedEvent::class, TimetableDayNoticeHandler::class],
+		[ObjectUpdatedEvent::class, TimetableDayNoticeHandler::class],
 	];
 
 	/**
