@@ -403,7 +403,7 @@ class ReadableCopies implements ReadableCopiesInterface {
 	 *
 	 * @throws \Throwable When OpenRegister cannot be read.
 	 *
-	 * @spec openspec/changes/hand-ins-list-on-the-homework-page/specs/portal-contribution/spec.md#requirement-a-hand-in-names-its-assignment-and-subject
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-hand-in-names-its-assignment-and-subject
 	 */
 	private function submissionCopies(mixed $assignmentId): array {
 		$assignment = $this->read(schema: 'assignment', id: $assignmentId);

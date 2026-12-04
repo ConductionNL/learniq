@@ -16,8 +16,8 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/hand-ins-list-on-the-homework-page/specs/portal-contribution/spec.md#requirement-a-hand-in-names-its-assignment-and-subject
- * @spec openspec/changes/hand-ins-list-on-the-homework-page/specs/portal-contribution/spec.md#requirement-the-homework-page-lists-her-own-hand-ins
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-a-hand-in-names-its-assignment-and-subject
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-the-homework-page-lists-her-own-hand-ins
  */
 
 declare(strict_types=1);

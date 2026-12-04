@@ -1851,3 +1851,42 @@ The mentor talk to book MUST be a `tasks` block without a label, so it reads und
 - **AND** "Laatste cijfers" lists each grade as the subject with the grade beside it, then "Alle cijfers"
 - **AND** after "Afwezigheid dit schooljaar" there is no "Werk inleveren", "Afwezig melden" or "Berichten" block
 - @e2e tests/e2e/portal-design/vaartveld.spec.ts
+
+### Requirement: A hand-in names its assignment and subject
+
+A submission MUST carry `assignmentTitle`, the title of its assignment, and `courseName`, the name of that assignment's course, written by the server on every save; a value sent for either MUST be replaced, and a submission whose assignment or course cannot be read MUST carry none for it.
+
+#### Scenario: Fenna's draft of the leesverslag
+- **GIVEN** an assignment "Leesverslag inleveren" whose course is Nederlands
+- **WHEN** a submission for it is saved
+- **THEN** its `assignmentTitle` reads "Leesverslag inleveren" and its `courseName` reads "Nederlands"
+- @e2e exclude server copy, covered by PHPUnit HandInsOnTheHomeworkPageTest
+
+### Requirement: The homework page lists her own hand-ins
+
+The pupil's homework page MUST end with "Je inleveringen", the rows of her own submissions with the intro "Dit schooljaar, nieuwste bovenaan", sorted by `submittedAt` newest first. Each row MUST carry the subject above the assignment's title and a pill with the submission's stage: "Concept", "Ingeleverd", "Te laat ingeleverd" or "Nagekeken". A draft MUST offer the `handIn` row action.
+
+#### Scenario: Fenna opens Huiswerk en toetsen
+- **GIVEN** the vo example set, and Fenna de Jong signed in to Mijn Zuiddrecht
+- **WHEN** she opens her homework page
+- **THEN** "Je inleveringen" lists the leesverslag as "Concept" with "Inleveren", Paragraaf 3.2 as "Ingeleverd" and Hoofdstuk 2 as "Te laat ingeleverd"
+- **AND** each row names its subject above its title, such as "Nederlands"
+- @e2e exclude the manifest is data served to portaliq; covered by PHPUnit HandInsOnTheHomeworkPageTest and the student manifest golden; not yet checked on a live instance
+
+### Requirement: The hand-in form hands in at once or keeps a draft
+
+The pupil's hand-in form (`createSubmission`) SHALL offer "Inleveren", which creates the submission
+and hands it in through the `handIn` row action on `studentSubmissions` (portaliq `followUp`), and
+"Bewaren als concept", which creates the submission as a draft only, with under both "Na Inleveren
+ziet je docent je werk meteen. Een concept ziet alleen jij, tot je het inlevert." The form SHALL ask
+an optional "Toelichting" (`learnerNote`, at most 2000 characters), and her own hand-in SHALL show it.
+Handing in SHALL stay the `handIn` endpoint's decision (SubmissionWindowGuard: `submit` or
+`submitLate`).
+
+#### Scenario: Fenna hands in her leesverslag with a note
+- **WHEN** Fenna chooses Leesverslag inleveren, adds her file, writes "Hoofdstuk 4 heb ik samen met Eva besproken, de rest is van mij." and presses "Inleveren"
+- **THEN** the submission is created with her note and handed in, and "Je inleveringen" shows it as Ingeleverd
+
+#### Scenario: Fenna keeps a concept
+- **WHEN** she presses "Bewaren als concept" instead
+- **THEN** the submission stays a draft and "Je inleveringen" shows it as Concept with "Inleveren"

@@ -16,7 +16,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/hand-in-form-keeps-a-draft/specs/portal-contribution/spec.md#requirement-the-hand-in-form-hands-in-at-once-or-keeps-a-draft
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-the-hand-in-form-hands-in-at-once-or-keeps-a-draft
  */
 
 declare(strict_types=1);

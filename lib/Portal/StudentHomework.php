@@ -109,7 +109,7 @@ final class StudentHomework {
 	 * (Concept, Ingeleverd, Te laat ingeleverd, Nagekeken). A draft keeps
 	 * its "Inleveren" row action from the collection's `rowActions`.
 	 *
-	 * @spec openspec/changes/hand-ins-list-on-the-homework-page/specs/portal-contribution/spec.md#requirement-the-homework-page-lists-her-own-hand-ins
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-homework-page-lists-her-own-hand-ins
 	 */
 	public const HAND_INS = [
 		'type' => 'collection',
