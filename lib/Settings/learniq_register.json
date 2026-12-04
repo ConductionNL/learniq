@@ -27154,6 +27154,19 @@
                                                 "title": "Sent at",
                         "description": "A copy of the moment the round opens for booking: when the message reaches the pupil."
                     },
+                    "reminder": {
+                        "type": "string",
+                        "nullable": true,
+                        "title": "Reminder",
+                        "description": "'sent' once the mentor reminded the pupil to choose a time (Herinnering sturen on her Today); the pupil's portal tells her. Written by the server (MentorTalkReminders); a value sent for it is replaced."
+                    },
+                    "remindedAt": {
+                        "type": "string",
+                        "format": "date-time",
+                        "nullable": true,
+                        "title": "Reminded at",
+                        "description": "When the mentor last reminded the pupil. At most one reminder a day. Written by the server."
+                    },
                     "noticeAction": {
                         "type": "object",
                         "nullable": true,

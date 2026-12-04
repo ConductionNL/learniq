@@ -626,3 +626,26 @@ The Mentor view of Today (board vaartveld/LqRoleB, "Signalen in mijn klas") MUST
 - **GIVEN** a parent reported Daan Visser ill for today, and earlier this school year for a Thursday to the next Tuesday
 - **WHEN** his mentor opens the Mentor view of Today
 - **THEN** his row reads "Vandaag ziek. 5 dagen ziek sinds de zomer" with pill Ziekte, and no second row for his support request
+
+### Requirement: A mentor's Today lists her mentor talks of next week per day
+
+The Mentor view of Today (board vaartveld/LqRoleB, "Mentorgesprekken volgende week") MUST show, as "Mentor talks next week", the reader's own conference slots (`teacherId` is the reader) in the week after the current one, of the rounds in which she holds talks (`teacherIds`) for a group she mentors (`cohortIds`), leaving out draft, cancelled and completed rounds and cancelled or declined slots. The slots MUST be grouped per day, earliest first, each day titled by its weekday and date in the reader's language ("Dinsdag 13 oktober"). A day MUST list its first four times with who comes: a chosen time (booked, acknowledged or confirmed) the pupil's full name, followed by the name of the parent who booked it when a parent did ("Noor Bakker en Arjen Bakker"); a free time "Nog vrij". The rest of the day MUST be one line: the talks chosen in it and the start of its last time ("En 5 gesprekken tot 19:10 uur"), or, when none is chosen, its free times. Above the days the card MUST read the planned count of the Talks planned tile out of her pupils, and the room most of the week's talks are in ("16 van 27 gepland · Lokaal 1.12"). While one of those rounds is open for booking and a pupil of hers has no chosen time, the card MUST say how many have not and until when they can ("11 leerlingen kozen nog geen tijd. Kiezen kan tot en met maandag 12 oktober."). Every row is read with the reader's own rights. GET /api/today/mentor-talks answers `{groups, line, room, planned, total, open, pending, canRemind}`; a teacher who mentors no group gets no groups.
+
+#### Scenario: Pieter Jansen's talks for 3HV-B
+- **GIVEN** Pieter Jansen mentors 3HV-B (27 pupils), it is Monday 5 October, and his round of mentor talks has times on Tuesday 13 October from 16:10 to 19:10 and Thursday 15 October from 18:30 to 21:30, every 20 minutes in Lokaal 1.12, of which 16 are booked and the round is open for booking until Monday 12 October
+- **WHEN** he opens the Mentor view of Today
+- **THEN** the card reads "16 van 27 gepland · Lokaal 1.12", a group "Dinsdag 13 oktober" with 16:10, 16:30, 16:50 and 17:10 and who comes or "Nog vrij", a line "En 5 gesprekken tot 19:10 uur", a group "Donderdag 15 oktober" likewise, and "11 leerlingen kozen nog geen tijd. Kiezen kan tot en met maandag 12 oktober."
+
+#### Scenario: No talks next week
+- **GIVEN** a mentor with no slot in the week after this one
+- **WHEN** she opens the Mentor view of Today
+- **THEN** the card reads "Volgende week geen mentorgesprekken"
+
+### Requirement: A mentor reminds the pupils who chose no time yet
+
+The card "Mentor talks next week" MUST carry the button "Send a reminder" (Herinnering sturen) while `canRemind` holds. POST /api/today/mentor-talks/reminders MUST write `reminder` `sent` and `remindedAt` on the open conference invitation of every pupil of the groups the caller mentors who has no chosen time, in her rounds that are open for booking, at most once a day per invitation (a later reminder first clears the mark, so the change fires again). The pupil's portal MUST tell her through the rule `conference.reminder` on her mentor talk messages ("Kies nog een tijd voor je mentorgesprek"). The answer is `{reminded, skipped, message}`; 404 when nobody waits or no round is open; nothing is taken from the request.
+
+#### Scenario: Pieter reminds the 11 pupils without a time
+- **GIVEN** 11 pupils of 3HV-B have no time in the open round
+- **WHEN** Pieter Jansen presses Herinnering sturen
+- **THEN** their 11 open invitations read reminder sent, each pupil gets the notice in Mijn Zuiddrecht, and the answer reads "11 leerlingen kregen een herinnering om een tijd te kiezen."; pressed again the same day it reminds nobody

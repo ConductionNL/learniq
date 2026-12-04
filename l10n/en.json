@@ -6681,7 +6681,40 @@
         "_Ill today. %n day ill since the summer_::_Ill today. %n days ill since the summer_": [
             "Ill today. %n day ill since the summer",
             "Ill today. %n days ill since the summer"
-        ]
+        ],
+        "Mentor talks next week": "Mentor talks next week",
+        "No time chosen yet": "No time chosen yet",
+        "Send a reminder": "Send a reminder",
+        "No mentor talks next week": "No mentor talks next week",
+        "No times on this day": "No times on this day",
+        "%1$s of %2$s planned": "%1$s of %2$s planned",
+        "Still free": "Still free",
+        "A pupil": "A pupil",
+        "%1$s and %2$s": "%1$s and %2$s",
+        "Your mentor talks could not be read. Try again.": "Your mentor talks could not be read. Try again.",
+        "Every pupil of your mentor group has chosen a time, or choosing has closed.": "Every pupil of your mentor group has chosen a time, or choosing has closed.",
+        "These pupils were reminded less than a day ago.": "These pupils were reminded less than a day ago.",
+        "The reminder could not be sent. Try again.": "The reminder could not be sent. Try again.",
+        "_%n pupil has not chosen a time yet. Choosing is possible until %1$s._::_%n pupils have not chosen a time yet. Choosing is possible until %1$s._": [
+            "%n pupil has not chosen a time yet. Choosing is possible until %1$s.",
+            "%n pupils have not chosen a time yet. Choosing is possible until %1$s."
+        ],
+        "_And %n talk until %1$s_::_And %n talks until %1$s_": [
+            "And %n talk until %1$s",
+            "And %n talks until %1$s"
+        ],
+        "_And %n free time until %1$s_::_And %n free times until %1$s_": [
+            "And %n free time until %1$s",
+            "And %n free times until %1$s"
+        ],
+        "_%n pupil has been reminded to choose a time._::_%n pupils have been reminded to choose a time._": [
+            "%n pupil has been reminded to choose a time.",
+            "%n pupils have been reminded to choose a time."
+        ],
+        "Reminder": "Reminder",
+        "Reminded at": "Reminded at",
+        "'sent' once the mentor reminded the pupil to choose a time (Herinnering sturen on her Today); the pupil's portal tells her. Written by the server (MentorTalkReminders); a value sent for it is replaced.": "'sent' once the mentor reminded the pupil to choose a time (Herinnering sturen on her Today); the pupil's portal tells her. Written by the server (MentorTalkReminders); a value sent for it is replaced.",
+        "When the mentor last reminded the pupil. At most one reminder a day. Written by the server.": "When the mentor last reminded the pupil. At most one reminder a day. Written by the server."
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"

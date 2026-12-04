@@ -42,6 +42,8 @@ declare(strict_types=1);
 
 namespace OCA\Learniq\Portal;
 
+use OCA\Learniq\Service\Today\MentorTalkReminders;
+
 /**
  * The pupil's own bookings: optional lessons and her mentor talk.
  *
@@ -225,6 +227,8 @@ class StudentSelfBooking {
 			'noticeAt',
 			'noticeAction',
 			'status',
+			// The mentor's reminder (MentorTalksService); conferenceReminderRule() tells her.
+			'reminder',
 		],
 		'messageFields' => [
 			'subject' => 'noticeSubject',
@@ -374,6 +378,40 @@ class StudentSelfBooking {
 			'rowWhen' => self::SIGN_UP_ROW_WHEN,
 		];
 	}//end signUpForElectiveLessonAction()
+	/**
+	 * The notice when her mentor reminds her to choose a time ("Herinnering
+	 * sturen" on the mentor's Today, board vaartveld/LqRoleB).
+	 *
+	 * Fires when her open invitation gets `reminder` `sent`
+	 * (MentorTalksService); the invitation names her in `learnerRef`, the
+	 * claim her portal account holds.
+	 *
+	 * @return array<string, mixed> The rule.
+	 *
+	 * @spec openspec/specs/dashboard/spec.md#requirement-a-mentor-reminds-the-pupils-who-chose-no-time-yet
+	 */
+	public function conferenceReminderRule(): array {
+		return [
+			'ruleKey' => 'conference.reminder',
+			'collection' => 'studentConferenceNotices',
+			'on' => ['field' => 'reminder', 'operator' => 'changed'],
+			'titleField' => 'noticeSubject',
+			'recipients' => ['field' => 'learnerRef', 'claim' => 'learnerRef'],
+			'messages' => [
+				MentorTalkReminders::SENT => [
+					'subject' => [
+						'nl' => 'Kies nog een tijd voor je mentorgesprek',
+						'en' => 'Choose a time for your mentor talk',
+					],
+					'body' => [
+						'nl' => 'Je mentor vraagt je nog een tijd te kiezen voor het mentorgesprek. Kies een tijd die jou en je ouders past.',
+						'en' => 'Your mentor asks you to choose a time for the mentor talk. Pick a time that suits you and your parents.',
+					],
+				],
+			],
+		];
+	}//end conferenceReminderRule()
+
 	/**
 	 * The pupil's talk collections: the free times she may book herself, and
 	 * her talks.

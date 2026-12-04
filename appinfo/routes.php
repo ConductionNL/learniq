@@ -454,6 +454,10 @@ return \OCA\Learniq\Middleware\Support\ApiPathAliases::withVersionedAliases([
         ['name' => 'todayFirst#groupDay', 'url' => '/api/today/mentor-group', 'verb' => 'GET'],
         // Signals in my class on a mentor's Today (board vaartveld/LqRoleB): one row per pupil with a signal, with its kind.
         ['name' => 'todayFirst#signals', 'url' => '/api/today/mentor-signals', 'verb' => 'GET'],
+        // Mentor talks next week on a mentor's Today (board vaartveld/LqRoleB): her times per day and who still has to choose.
+        ['name' => 'mentorTalks#index', 'url' => '/api/today/mentor-talks', 'verb' => 'GET'],
+        // "Herinnering sturen" on that card: remind her pupils who chose no time yet.
+        ['name' => 'mentorTalks#remind', 'url' => '/api/today/mentor-talks/reminders', 'verb' => 'POST'],
         ['name' => 'todayFirst#bpvHours', 'url' => '/api/today/bpv-hours', 'verb' => 'GET'],
         // "Herinneren" on the hours card: remind a company of the hours waiting for it (bpv-coach-today-and-placement-board T5).
         ['name' => 'bpvHoursReminder#remind', 'url' => '/api/today/bpv-hours/reminders', 'verb' => 'POST'],

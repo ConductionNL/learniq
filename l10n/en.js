@@ -116,7 +116,11 @@ OC.L10N.register(
         "_of %n pupil_::_of %n pupils_": ["of %n pupil","of %n pupils"],
         "_%n lesson hour absent without notice_::_%n lesson hours absent without notice_": ["%n lesson hour absent without notice","%n lesson hours absent without notice"],
         "_%n subject below a pass, average %1$s_::_%n subjects below a pass, average %1$s_": ["%n subject below a pass, average %1$s","%n subjects below a pass, average %1$s"],
-        "_Ill today. %n day ill since the summer_::_Ill today. %n days ill since the summer_": ["Ill today. %n day ill since the summer","Ill today. %n days ill since the summer"]
+        "_Ill today. %n day ill since the summer_::_Ill today. %n days ill since the summer_": ["Ill today. %n day ill since the summer","Ill today. %n days ill since the summer"],
+        "_%n pupil has not chosen a time yet. Choosing is possible until %1$s._::_%n pupils have not chosen a time yet. Choosing is possible until %1$s._": ["%n pupil has not chosen a time yet. Choosing is possible until %1$s.","%n pupils have not chosen a time yet. Choosing is possible until %1$s."],
+        "_And %n talk until %1$s_::_And %n talks until %1$s_": ["And %n talk until %1$s","And %n talks until %1$s"],
+        "_And %n free time until %1$s_::_And %n free times until %1$s_": ["And %n free time until %1$s","And %n free times until %1$s"],
+        "_%n pupil has been reminded to choose a time._::_%n pupils have been reminded to choose a time._": ["%n pupil has been reminded to choose a time.","%n pupils have been reminded to choose a time."]
     },
     "nplurals=2; plural=(n != 1);"
 )
