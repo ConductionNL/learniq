@@ -248,8 +248,13 @@ class ExamplePortalProvisioner implements ExamplePortalProvisionerInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-11-28-example-portal-declares-its-site/specs/example-sets/spec.md#requirement-loading-a-set-writes-its-declared-site-once
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-set-may-declare-events-and-a-news-item-may-name-one
+	 * @spec openspec/specs/example-sets/spec.md#requirement-loading-a-set-gives-its-school-a-themed-portal
 	 */
 	public function describe(array $result): string {
+		if ($result['status'] === 'portaliq-absent') {
+			return 'Portal ' . ($result['slug'] ?? '-') . ': skipped, portaliq is not installed; the rest of the set works without it';
+		}
+
 		$line = 'Portal ' . ($result['slug'] ?? '-') . ': ' . (string)$result['status'] . self::themeNote(result: $result);
 		if (($result['missingModes'] ?? []) !== []) {
 			$line .= '; does not offer ' . implode(', ', $result['missingModes']);

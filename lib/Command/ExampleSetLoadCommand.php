@@ -200,6 +200,10 @@ class ExampleSetLoadCommand extends Command {
 	 * @spec openspec/specs/example-sets/spec.md#requirement-loading-a-set-gives-its-declared-learners-a-portal-account
 	 */
 	public static function describeGrants(array $grants): string {
+		if ($grants['status'] === 'portaliq-absent') {
+			return 'Portal accounts: skipped, portaliq is not installed.';
+		}
+
 		if ($grants['status'] === 'portaliq-too-old') {
 			return 'Portal accounts: portaliq is too old to give a Nextcloud user a portal account; update portaliq and load the set again.';
 		}

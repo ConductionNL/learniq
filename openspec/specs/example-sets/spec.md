@@ -653,6 +653,12 @@ When portaliq is installed, loading an example set MUST leave its school with a 
 - **THEN** the set is imported, one log line says the set gets no portal, and OpenRegister is not asked for a portal
 - @e2e exclude covered by PHPUnit `ExamplePortalProvisionerTest::testWithoutPortaliqNothingIsReadOrWritten`
 
+#### Scenario: A school setup without portaliq loads its set cleanly
+- **GIVEN** portaliq (and buildiq) are not installed, as in the education demo without the school portal
+- **WHEN** the operator runs `occ learniq:example-set:load vo`
+- **THEN** the command exits 0, its output says `Portal vaartveld: skipped, portaliq is not installed; the rest of the set works without it` and `Portal accounts: skipped, portaliq is not installed.`, and the staff accounts are still created
+- @e2e exclude covered by PHPUnit `ExamplePortalProvisionerTest::testTheSummaryLineNamesEveryPart` and `ExampleSetLoadCommandTest::testDescribeGrantsWordsEachOutcome`; checked live on Nextcloud 34 with PostgreSQL 16
+
 ### Requirement: The primary school set has a record for every drawn detail page
 
 The po example set MUST contain an aanmelding in an open admissions round, an issued certificate of one of its pupils, an assessment item in an item bank, a peer review by a pupil other than the one who handed in, and a lesson delivered as cmi5, each with a fixed uuid in the set's namespace.
