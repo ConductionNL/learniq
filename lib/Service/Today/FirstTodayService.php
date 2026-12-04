@@ -178,12 +178,7 @@ class FirstTodayService {
 	public function lessonsFor(IUser $user, IL10N $l10n): ?array {
 		try {
 			$context = $this->reader->contextFor(user: $user);
-			$groups = [];
-			foreach ($this->reader->groupsToday(context: $context, own: true) as $group) {
-				$cohort = (array)($group['cohort'] ?? []);
-				$group['subjectTeachers'] = $this->reader->subjectTeachersOf(cohortId: (string)($cohort['id'] ?? ($cohort['uuid'] ?? '')));
-				$groups[] = $group;
-			}
+			$groups = $this->ownGroups(context: $context);
 
 			return ['lessons' => (new LessonsToday(l10n: $l10n))->rows(groups: $groups, uid: $context->uid(), now: $context->now)];
 		} catch (Throwable $exception) {
@@ -194,6 +189,106 @@ class FirstTodayService {
 			return null;
 		}
 	}//end lessonsFor()
+
+	/**
+	 * The hand-ins the signed-in teacher has to mark, per assignment of hers, for Marking.
+	 *
+	 * Null when the read failed, so the page says so instead of showing nothing to mark.
+	 *
+	 * @param IUser $user The teacher.
+	 * @param IL10N $l10n The teacher's language.
+	 *
+	 * @return array{rows: list<array<string, mixed>>, toMark: int, assignments: int, arrivedToday: int}|null
+	 *
+	 * @spec openspec/specs/dashboard/spec.md#requirement-a-teachers-today-lists-the-hand-ins-she-has-to-mark-per-assignment
+	 */
+	public function reviewFor(IUser $user, IL10N $l10n): ?array {
+		try {
+			$context = $this->reader->contextFor(user: $user);
+			$groups = $this->ownGroups(context: $context);
+
+			$assignments = array_merge(
+				$this->reader->rows(schema: 'assignment', filters: ['lifecycle' => 'published']),
+				$this->reader->rows(schema: 'assignment', filters: ['lifecycle' => 'closed'])
+			);
+			$submissions = [];
+			foreach (['submitted', 'late', 'returned'] as $lifecycle) {
+				$submissions = array_merge($submissions, $this->reader->rows(schema: 'submission', filters: ['lifecycle' => $lifecycle]));
+			}
+
+			return (new ReviewToday(l10n: $l10n))->rows(
+				assignments: $assignments,
+				submissions: $submissions,
+				groups: $groups,
+				uid: $context->uid(),
+				now: $context->now
+			);
+		} catch (Throwable $exception) {
+			$this->logger->error(
+				'[FirstTodayService] Marking could not be read: {msg}',
+				['msg' => $exception->getMessage(), 'exception' => $exception]
+			);
+			return null;
+		}
+	}//end reviewFor()
+
+	/**
+	 * The pupils absent in the signed-in teacher's lessons of today, with why, for Absent in my lessons.
+	 *
+	 * Null when the read failed, so the page says so instead of showing nobody absent.
+	 *
+	 * @param IUser $user The teacher.
+	 * @param IL10N $l10n The teacher's language.
+	 *
+	 * @return array{rows: list<array<string, mixed>>, absent: int, pupils: int}|null
+	 *
+	 * @spec openspec/specs/dashboard/spec.md#requirement-a-teachers-today-lists-the-pupils-absent-in-her-lessons-with-why
+	 */
+	public function absentFor(IUser $user, IL10N $l10n): ?array {
+		try {
+			$context = $this->reader->contextFor(user: $user);
+			$groups = $this->ownGroups(context: $context);
+			$learnerIds = [];
+			foreach ($groups as $group) {
+				foreach ((array)(((array)($group['cohort'] ?? []))['learnerIds'] ?? []) as $learnerId) {
+					if (is_string($learnerId) === true && $learnerId !== '') {
+						$learnerIds[$learnerId] = $learnerId;
+					}
+				}
+			}
+
+			return (new AbsentToday(l10n: $l10n))->rows(
+				groups: $groups,
+				profiles: $this->reader->profilesOf(learnerIds: array_values($learnerIds)),
+				uid: $context->uid(),
+				now: $context->now
+			);
+		} catch (Throwable $exception) {
+			$this->logger->error(
+				'[FirstTodayService] Absent in my lessons could not be read: {msg}',
+				['msg' => $exception->getMessage(), 'exception' => $exception]
+			);
+			return null;
+		}
+	}//end absentFor()
+
+	/**
+	 * The teacher's own groups of today, each with its subject teachers per course.
+	 *
+	 * @param TodayContext $context The teacher and now.
+	 *
+	 * @return list<array<string, mixed>>
+	 */
+	private function ownGroups(TodayContext $context): array {
+		$groups = [];
+		foreach ($this->reader->groupsToday(context: $context, own: true) as $group) {
+			$cohort = (array)($group['cohort'] ?? []);
+			$group['subjectTeachers'] = $this->reader->subjectTeachersOf(cohortId: (string)($cohort['id'] ?? ($cohort['uuid'] ?? '')));
+			$groups[] = $group;
+		}
+
+		return $groups;
+	}//end ownGroups()
 
 	/**
 	 * The hours of the user's BPV students that wait for their company, per company, or null when they could not be read.

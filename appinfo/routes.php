@@ -446,6 +446,10 @@ return \OCA\Learniq\Middleware\Support\ApiPathAliases::withVersionedAliases([
         // The BPV-begeleider's hours waiting per company (bpv-coach-today-and-placement-board T5), the longest waiting first.
         // My lessons today on a teacher's Today (board vaartveld/LqToday): her own lessons with what each register says.
         ['name' => 'todayFirst#lessons', 'url' => '/api/today/lessons', 'verb' => 'GET'],
+        // Marking on a teacher's Today (board vaartveld/LqToday, Nakijken): per assignment of hers, handed in and marked.
+        ['name' => 'todayFirst#review', 'url' => '/api/today/review', 'verb' => 'GET'],
+        // Absent in my lessons on a teacher's Today (board vaartveld/LqToday): who misses one of her lessons today, and why.
+        ['name' => 'todayFirst#absent', 'url' => '/api/today/absent', 'verb' => 'GET'],
         ['name' => 'todayFirst#bpvHours', 'url' => '/api/today/bpv-hours', 'verb' => 'GET'],
         // "Herinneren" on the hours card: remind a company of the hours waiting for it (bpv-coach-today-and-placement-board T5).
         ['name' => 'bpvHoursReminder#remind', 'url' => '/api/today/bpv-hours/reminders', 'verb' => 'POST'],
