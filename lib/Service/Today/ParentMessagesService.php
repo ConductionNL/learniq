@@ -34,7 +34,6 @@ use OCA\Learniq\Service\Attendance\RollCallException;
 use DateTimeImmutable;
 use OCA\Learniq\Service\Pupil\PortaliqStaffMessages;
 use OCP\IUser;
-use OCP\IUserManager;
 
 /**
  * The newest conversations with parents of the signed-in teacher.
@@ -57,13 +56,11 @@ class ParentMessagesService {
 	 * @param RollCallAccess        $access   Which groups the caller may open.
 	 * @param FirstTodayReader      $reader   Reads rows with the caller's own rights.
 	 * @param PortaliqStaffMessages $messages Portaliq's staff messaging.
-	 * @param IUserManager          $users    Names a colleague the staff row does not.
 	 */
 	public function __construct(
 		private readonly RollCallAccess $access,
 		private readonly FirstTodayReader $reader,
 		private readonly PortaliqStaffMessages $messages,
-		private readonly IUserManager $users,
 	) {
 	}//end __construct()
 
@@ -208,7 +205,7 @@ class ParentMessagesService {
 			staffRef: $staffRef,
 			today: new DateTimeImmutable('today'),
 			pupilNames: $this->pupilNames(learnerIds: $learnerIds),
-			authorNames: $this->authorNames(notes: $notes, staff: $staff),
+			authorNames: array_filter(array_map(static fn (array $row): string => trim((string)($row['name'] ?? '')), $staff)),
 			subjectNames: $this->subjectNames(subjectOf: $subjectOf) + $this->firstQualifications(staff: $staff)
 		);
 	}//end colleagueRows()
@@ -228,33 +225,6 @@ class ParentMessagesService {
 
 		return $names;
 	}//end pupilNames()
-
-	/**
-	 * The authors' names, keyed by user id: the staff row's name, else the Nextcloud display name.
-	 *
-	 * @param list<array<string, mixed>>          $notes The notes.
-	 * @param array<string, array<string, mixed>> $staff Staff rows by user id.
-	 *
-	 * @return array<string, string>
-	 */
-	private function authorNames(array $notes, array $staff): array {
-		$names = [];
-		foreach ($notes as $note) {
-			$uid = (string)($note['authorId'] ?? '');
-			if ($uid === '' || isset($names[$uid]) === true) {
-				continue;
-			}
-
-			$name = trim((string)($staff[$uid]['name'] ?? ''));
-			if ($name === '') {
-				$name = (string)($this->users->getDisplayName($uid) ?? $uid);
-			}
-
-			$names[$uid] = $name;
-		}
-
-		return $names;
-	}//end authorNames()
 
 	/**
 	 * Each staff member's first qualification ("zorgcoördinator"), for a colleague who teaches the class nothing.

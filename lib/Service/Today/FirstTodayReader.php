@@ -35,6 +35,7 @@ use OCA\Learniq\Service\Attendance\RollCallReader;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IUser;
+use OCP\IUserManager;
 
 /**
  * Reads the rows the First today rules count.
@@ -64,6 +65,7 @@ class FirstTodayReader {
 	 * @param RollCallAccess $access        Who may open which group, the time zone and today.
 	 * @param RollCallReader $reader        The groups, their lessons, marks and absence reports.
 	 * @param ITimeFactory   $time          The clock.
+	 * @param IUserManager   $users         Names a staff member her row does not.
 	 *
 	 * @return void
 	 */
@@ -72,6 +74,7 @@ class FirstTodayReader {
 		private readonly RollCallAccess $access,
 		private readonly RollCallReader $reader,
 		private readonly ITimeFactory $time,
+		private readonly ?IUserManager $users=null,
 	) {
 	}//end __construct()
 
@@ -215,7 +218,8 @@ class FirstTodayReader {
 	}//end signalSources()
 
 	/**
-	 * Staff rows keyed by Nextcloud user id, read with the caller's own rights.
+	 * Staff rows keyed by Nextcloud user id, read with the caller's own rights. The staff schema declares no
+	 * `name`, so OpenRegister keeps none: a row without one is named by the account's display name.
 	 *
 	 * @return array<string, array<string, mixed>>
 	 *
@@ -225,9 +229,15 @@ class FirstTodayReader {
 		$staff = [];
 		foreach ($this->rows(schema: 'staff') as $row) {
 			$uid = (string)($row['ncUserId'] ?? '');
-			if ($uid !== '') {
-				$staff[$uid] = $row;
+			if ($uid === '') {
+				continue;
 			}
+
+			if (trim((string)($row['name'] ?? '')) === '' && $this->users !== null) {
+				$row['name'] = (string)($this->users->getDisplayName($uid) ?? '');
+			}
+
+			$staff[$uid] = $row;
 		}
 
 		return $staff;
