@@ -47,6 +47,8 @@ final class TodayTiles {
 	public const PUPILS_WITH_SIGNAL = 'pupils-with-signal';
 	public const TALKS_PLANNED = 'talks-planned';
 	public const CLASS_AVERAGE = 'class-average';
+	public const PUPILS_PRESENT_TODAY = 'pupils-present-today';
+	public const UNEXCUSED_HOURS_THIS_WEEK = 'unexcused-hours-this-week';
 
 	/**
 	 * The tiles per role on Today, in the order the boards draw them.
@@ -61,9 +63,28 @@ final class TodayTiles {
 		FirstTodayRules::ROLE_CARE_COORDINATOR => [self::PLANS_ENDING],
 		FirstTodayRules::ROLE_HEAD => [
 			self::REGISTERS_FILLED_PER_GROUP,
-			self::INSUFFICIENT_PER_YEAR,
 			self::LESSONS_CANCELLED_TODAY,
+			self::INSUFFICIENT_PER_YEAR,
 			self::LEAVE_TO_DECIDE,
+		],
+	];
+
+	/**
+	 * Tiles of a role that differ by school kind, in the order that school's board draws them; a role
+	 * and kind not listed read TILES.
+	 *
+	 * @var array<string, array<string, list<string>>>
+	 */
+	public const TILES_BY_SCHOOL_KIND = [
+		FirstTodayRules::ROLE_HEAD => [
+			// Board vaartveld/LqRoleC (teamleider bovenbouw): Aanwezig vandaag, Zonder melding deze week,
+			// Lesuitval vandaag, 3 of meer vakken onvoldoende.
+			'vo' => [
+				self::PUPILS_PRESENT_TODAY,
+				self::UNEXCUSED_HOURS_THIS_WEEK,
+				self::LESSONS_CANCELLED_TODAY,
+				self::INSUFFICIENT_PER_YEAR,
+			],
 		],
 	];
 
@@ -115,14 +136,15 @@ final class TodayTiles {
 	 *
 	 * @param string       $role    A role of FirstTodayRules.
 	 * @param TodayContext $context The caller and now.
+	 * @param string       $segment The school kind (po, vo, mbo, ...), for TILES_BY_SCHOOL_KIND.
 	 *
 	 * @return list<array<string, mixed>> Each `{id, count, ...}`.
 	 *
 	 * @spec openspec/changes/archive/2026-11-25-today-first-per-school-role/specs/dashboard/spec.md#requirement-each-role-tile-counts-what-that-role-acts-on-and-opens-the-list-it-counts
 	 */
-	public function forRole(string $role, TodayContext $context): array {
+	public function forRole(string $role, TodayContext $context, string $segment=''): array {
 		$tiles = [];
-		foreach ((self::TILES[$role] ?? []) as $tile) {
+		foreach ((self::TILES_BY_SCHOOL_KIND[$role][$segment] ?? (self::TILES[$role] ?? [])) as $tile) {
 			$tiles[] = array_merge(['id' => $tile], $this->count(tile: $tile, context: $context));
 		}
 
@@ -183,10 +205,31 @@ final class TodayTiles {
 			),
 			self::LESSONS_CANCELLED_TODAY => $this->facts->lessonsCancelledToday(groups: $this->probe->groups(context: $context, own: false)),
 			self::LEAVE_TO_DECIDE => ['count' => count($this->reader->rows(schema: 'leave-request', filters: ['lifecycle' => 'submitted']))],
+			self::PUPILS_PRESENT_TODAY => $this->mentor->presentToday(groups: $this->probe->groups(context: $context, own: false)),
+			self::UNEXCUSED_HOURS_THIS_WEEK => $this->unexcusedHours(context: $context),
 			self::PRESENT_TODAY, self::PUPILS_WITH_SIGNAL, self::TALKS_PLANNED, self::CLASS_AVERAGE => $this->mentorCount(tile: $tile, context: $context),
 			default => ['count' => 0],
 		};
 	}//end count()
+
+	/**
+	 * Lesson hours without notice this week and last, over the pupils of every group the caller may open.
+	 *
+	 * @param TodayContext $context The caller and now.
+	 *
+	 * @return array{count: int, lastWeek: int}
+	 *
+	 * @spec openspec/specs/dashboard/spec.md#requirement-a-team-leaders-today-counts-her-pupils-in-four-tiles
+	 */
+	private function unexcusedHours(TodayContext $context): array {
+		$pupils = $this->mentor->pupils(groups: $this->probe->groups(context: $context, own: false));
+
+		return $this->facts->unexcusedHours(
+			records: $this->reader->unexcusedOf(learnerIds: array_map('strval', array_keys($pupils))),
+			learnerIds: $pupils,
+			now: $context->now
+		);
+	}//end unexcusedHours()
 
 	/**
 	 * One count over the groups the caller mentors (board vaartveld/LqRoleB).

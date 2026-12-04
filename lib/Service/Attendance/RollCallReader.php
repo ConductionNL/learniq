@@ -165,6 +165,31 @@ class RollCallReader {
 	}//end recordsOf()
 
 	/**
+	 * The marks that record the given pupils absent without notice.
+	 *
+	 * Read past OpenRegister's rights like every read here: the caller's
+	 * access was checked when her groups were chosen (RollCallAccess::cohortsFor),
+	 * and only the pupils of those groups are asked for.
+	 *
+	 * @param list<string> $learnerIds The pupils.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 *
+	 * @spec openspec/specs/dashboard/spec.md#requirement-a-team-leaders-today-counts-her-pupils-in-four-tiles
+	 */
+	public function unexcusedOf(array $learnerIds): array {
+		if ($learnerIds === []) {
+			return [];
+		}
+
+		return $this->rows(
+			schema: 'attendance-record',
+			filters: ['status' => 'absent-unexcused', 'learnerId' => array_values($learnerIds)],
+			limit: self::MAX_ROWS
+		);
+	}//end unexcusedOf()
+
+	/**
 	 * The rows of one lesson that name a pupil, keyed by pupil; a later row wins.
 	 *
 	 * @param array<int, array<string, mixed>> $rows      The rows read.

@@ -271,6 +271,7 @@
 								"instructor",
 								"coordinator",
 								"administration-manager",
+								"team-lead",
 								"admin"
 							]
 						}
@@ -511,6 +512,7 @@
 								"instructor",
 								"coordinator",
 								"administration-manager",
+								"team-lead",
 								"admin"
 							]
 						}

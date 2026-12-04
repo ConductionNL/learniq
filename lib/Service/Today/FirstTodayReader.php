@@ -218,6 +218,20 @@ class FirstTodayReader {
 	}//end signalSources()
 
 	/**
+	 * The marks that record these pupils absent without notice, for the pupils of groups the caller may
+	 * open (groupsToday()); read as the register reads them.
+	 *
+	 * @param list<string> $learnerIds The pupils.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 *
+	 * @spec openspec/specs/dashboard/spec.md#requirement-a-team-leaders-today-counts-her-pupils-in-four-tiles
+	 */
+	public function unexcusedOf(array $learnerIds): array {
+		return $this->reader->unexcusedOf(learnerIds: $learnerIds);
+	}//end unexcusedOf()
+
+	/**
 	 * Staff rows keyed by Nextcloud user id, read with the caller's own rights. The staff schema declares no
 	 * `name`, so OpenRegister keeps none: a row without one is named by the account's display name.
 	 *

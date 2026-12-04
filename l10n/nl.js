@@ -7247,7 +7247,10 @@ OC.L10N.register(
         "Reminder": "Herinnering",
         "Reminded at": "Herinnerd op",
         "'sent' once the mentor reminded the pupil to choose a time (Herinnering sturen on her Today); the pupil's portal tells her. Written by the server (MentorTalkReminders); a value sent for it is replaced.": "'sent' zodra de mentor de leerling eraan herinnerde een tijd te kiezen (Herinnering sturen op haar Vandaag); het portaal van de leerling laat het haar weten. Door de server geschreven (MentorTalkReminders); een meegestuurde waarde wordt vervangen.",
-        "When the mentor last reminded the pupil. At most one reminder a day. Written by the server.": "Wanneer de mentor de leerling het laatst herinnerde. Hoogstens één herinnering per dag. Door de server geschreven."
+        "When the mentor last reminded the pupil. At most one reminder a day. Written by the server.": "Wanneer de mentor de leerling het laatst herinnerde. Hoogstens één herinnering per dag. Door de server geschreven.",
+        "Without notice, this week": "Zonder melding, deze week",
+        "of {byTile.pupilsPresentToday.total} · {byTile.pupilsPresentToday.reported} reported absent, {byTile.pupilsPresentToday.unreported} without notice": "van {byTile.pupilsPresentToday.total} · {byTile.pupilsPresentToday.reported} afgemeld, {byTile.pupilsPresentToday.unreported} zonder melding",
+        "lesson hours · last week {byTile.unexcusedHoursThisWeek.lastWeek}": "lesuren · vorige week {byTile.unexcusedHoursThisWeek.lastWeek}"
     },
     "nplurals=2; plural=(n != 1);"
 )

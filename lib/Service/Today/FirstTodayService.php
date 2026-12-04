@@ -151,7 +151,11 @@ class FirstTodayService {
 				return ['role' => $role, 'tiles' => [], 'byTile' => []];
 			}
 
-			$tiles = $this->tiles->forRole(role: (string)$role, context: $this->reader->contextFor(user: $user));
+			$tiles = $this->tiles->forRole(
+				role: (string)$role,
+				context: $this->reader->contextFor(user: $user),
+				segment: $this->segments->currentSegment()
+			);
 			return ['role' => $role, 'tiles' => $tiles, 'byTile' => $this->tiles->byTile(tiles: $tiles)];
 		} catch (Throwable $exception) {
 			$this->logger->error(

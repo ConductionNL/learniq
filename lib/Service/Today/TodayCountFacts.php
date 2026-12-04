@@ -227,6 +227,52 @@ final class TodayCountFacts {
 	}//end insufficientPerYear()
 
 	/**
+	 * Lesson hours missed without notice this week and last week, by the given pupils.
+	 *
+	 * A record counts with its `lesuren` (one when it has none) when it marks the pupil
+	 * `absent-unexcused` and was marked from Monday 00:00 of the week on. The weeks are
+	 * those of `$now`, in its time zone.
+	 *
+	 * @param list<array<string, mixed>> $records    Attendance records marked absent-unexcused.
+	 * @param array<string, true>        $learnerIds The pupils counted, by id.
+	 * @param DateTimeImmutable          $now        Now.
+	 *
+	 * @return array{count: int, lastWeek: int} count (this week up to now), lastWeek.
+	 *
+	 * @spec openspec/specs/dashboard/spec.md#requirement-a-team-leaders-today-counts-her-pupils-in-four-tiles
+	 */
+	public function unexcusedHours(array $records, array $learnerIds, DateTimeImmutable $now): array {
+		$monday   = $now->modify('monday this week')->setTime(0, 0);
+		$before   = $monday->modify('-7 days');
+		$thisWeek = 0.0;
+		$lastWeek = 0.0;
+		foreach ($records as $record) {
+			if (($record['status'] ?? '') !== 'absent-unexcused' || isset($learnerIds[(string)($record['learnerId'] ?? '')]) === false) {
+				continue;
+			}
+
+			$markedAt = self::moment(value: $record['markedAt'] ?? null);
+			if ($markedAt === null || $markedAt > $now || $markedAt < $before) {
+				continue;
+			}
+
+			$hours = 1.0;
+			if (is_numeric($record['lesuren'] ?? null) === true) {
+				$hours = (float)$record['lesuren'];
+			}
+
+			if ($markedAt >= $monday) {
+				$thisWeek += $hours;
+				continue;
+			}
+
+			$lastWeek += $hours;
+		}//end foreach
+
+		return ['count' => (int)round($thisWeek), 'lastWeek' => (int)round($lastWeek)];
+	}//end unexcusedHours()
+
+	/**
 	 * Lessons of today that were cancelled, over the given groups.
 	 *
 	 * @param list<array<string, mixed>> $groups Groups with today's lessons.

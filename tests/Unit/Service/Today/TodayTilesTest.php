@@ -144,12 +144,12 @@ class TodayTilesTest extends TestCase {
 	}//end testTheSubjectTeacherCountsHisMarkingStack()
 
 	/**
-	 * The head reads every group: registers filled, pupils with three fails, cancelled lessons and leave to decide.
+	 * The head reads every group: registers filled, cancelled lessons, pupils with three fails and leave to decide.
 	 *
 	 * @return void
 	 */
 	public function testTheHeadCountsTheSchool(): void {
-		$service = $this->service(role: 'administration-manager', segment: 'vo');
+		$service = $this->service(role: 'administration-manager', segment: 'po');
 		$this->reader->expects(self::once())->method('groupsToday')->with(self::anything(), false)->willReturn(
 			[
 				[
@@ -180,13 +180,61 @@ class TodayTilesTest extends TestCase {
 		self::assertSame(
 			expected: [
 				['id' => 'registers-filled-per-group', 'count' => 1, 'total' => 2],
-				['id' => 'insufficient-per-year', 'count' => 1, 'perYear' => [4 => 1]],
 				['id' => 'lessons-cancelled-today', 'count' => 1],
+				['id' => 'insufficient-per-year', 'count' => 1, 'perYear' => [4 => 1]],
 				['id' => 'leave-to-decide', 'count' => 2],
 			],
 			actual: $answer['tiles']
 		);
 	}//end testTheHeadCountsTheSchool()
+
+	/**
+	 * A head in secondary education (board vaartveld/LqRoleC, teamleider) counts present pupils, hours without
+	 * notice this week, cancelled lessons and pupils with three fails, in that order.
+	 *
+	 * @return void
+	 */
+	public function testTheHeadOfASecondarySchoolCountsTheTeamLeadersTiles(): void {
+		$service = $this->service(role: 'team-lead', segment: 'vo', time: '10:15');
+		$this->reader->method('groupsToday')->willReturn(
+			[
+				[
+					'cohort' => ['id' => 'h4b', 'programmeYear' => 4, 'learnerIds' => ['yusuf', 'lisa', 'tim']],
+					'sessions' => [['id' => 'a'], ['id' => 'b', 'lifecycle' => 'cancelled']],
+					'records' => ['a' => 3],
+					'marks' => ['a' => ['yusuf' => ['status' => 'absent-unexcused'], 'lisa' => ['status' => 'present']]],
+					'reportRows' => ['tim' => ['reason' => 'ill']],
+				],
+			]
+		);
+		$this->reader->method('rows')->willReturnCallback(
+			static fn (string $schema): array => match ($schema) {
+				'final-grade' => array_fill(0, 3, ['learnerId' => 'yusuf', 'passed' => false]),
+				default => [],
+			}
+		);
+		$this->reader->expects(self::once())->method('unexcusedOf')->with(['yusuf', 'lisa', 'tim'])->willReturn(
+			[
+				['status' => 'absent-unexcused', 'learnerId' => 'yusuf', 'markedAt' => '2026-10-05T08:40:00+02:00'],
+				['status' => 'absent-unexcused', 'learnerId' => 'someone-else', 'markedAt' => '2026-10-05T08:40:00+02:00'],
+			]
+		);
+
+		$answer = $service->tilesFor(user: $this->daan());
+
+		self::assertSame(expected: 'head', actual: $answer['role']);
+		self::assertSame(
+			expected: ['pupils-present-today', 'unexcused-hours-this-week', 'lessons-cancelled-today', 'insufficient-per-year'],
+			actual: array_column($answer['tiles'], 'id')
+		);
+		self::assertSame(
+			expected: ['count' => 1, 'total' => 3, 'reported' => 1, 'unreported' => 1],
+			actual: array_diff_key($answer['byTile']['pupilsPresentToday'], ['id' => true])
+		);
+		self::assertSame(expected: 1, actual: $answer['byTile']['unexcusedHoursThisWeek']['count']);
+		self::assertSame(expected: 1, actual: $answer['byTile']['lessonsCancelledToday']['count']);
+		self::assertSame(expected: 1, actual: $answer['byTile']['insufficientPerYear']['count']);
+	}//end testTheHeadOfASecondarySchoolCountsTheTeamLeadersTiles()
 
 	/**
 	 * The intern begeleider counts plans that end within seven days.
@@ -264,7 +312,7 @@ class TodayTilesTest extends TestCase {
 		self::assertSame(expected: 'mentor', actual: $answer['role']);
 		self::assertSame(
 			expected: [
-				['id' => 'present-today', 'count' => 2, 'total' => 3],
+				['id' => 'present-today', 'count' => 2, 'total' => 3, 'reported' => 0, 'unreported' => 1],
 				['id' => 'pupils-with-signal', 'count' => 1, 'total' => 3],
 				['id' => 'talks-planned', 'count' => 1, 'total' => 3, 'open' => 2],
 				['id' => 'class-average', 'count' => 6.8, 'grades' => 1],
@@ -280,7 +328,7 @@ class TodayTilesTest extends TestCase {
 	 */
 	public function testByTileKeysEveryTileInCamelCase(): void {
 		$tiles = [];
-		foreach (TodayTiles::TILES as $ids) {
+		foreach (array_merge(array_values(TodayTiles::TILES), ...array_values(array_map('array_values', TodayTiles::TILES_BY_SCHOOL_KIND))) as $ids) {
 			foreach ($ids as $id) {
 				$tiles[$id] = ['id' => $id, 'count' => 2];
 			}
@@ -300,9 +348,11 @@ class TodayTilesTest extends TestCase {
 				'classAverage',
 				'plansEnding',
 				'registersFilledPerGroup',
-				'insufficientPerYear',
 				'lessonsCancelledToday',
+				'insufficientPerYear',
 				'leaveToDecide',
+				'pupilsPresentToday',
+				'unexcusedHoursThisWeek',
 			],
 			actual: array_keys($keyed)
 		);
