@@ -3330,6 +3330,7 @@
         "Free times you can book": "Free times you can book",
         "Book a time": "Book a time",
         "Book this time": "Book this time",
+        "Book {choice}": "Book {choice}",
         "The time is yours. The teacher still acknowledges it; you see the status under your conference times.": "The time is yours. The teacher still acknowledges it; you see the status under your conference times.",
         "Cancel this time": "Cancel this time",
         "The time is cancelled. You can book another free time while booking is open.": "The time is cancelled. You can book another free time while booking is open.",
