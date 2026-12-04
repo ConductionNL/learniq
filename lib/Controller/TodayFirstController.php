@@ -172,6 +172,24 @@ class TodayFirstController extends Controller {
 	}//end absent()
 
 	/**
+	 * The lessons of today of the signed-in mentor's group that she should know about (Today in my mentor group).
+	 *
+	 * @return JSONResponse `{rows, groupName}`; 401 without a user; 503 when the read failed.
+	 *
+	 * @spec openspec/specs/dashboard/spec.md#requirement-a-mentors-today-lists-what-happens-in-her-mentor-groups-lessons-today
+	 *
+	 * @no-admin-idor-exempt the list is the caller's own: only the groups RollCallAccess::cohortsFor() lets her
+	 *  open and whose mentor she is are read, with her own rights. No id is taken from the request.
+	 */
+	#[NoAdminRequired]
+	public function groupDay(): JSONResponse {
+		return $this->answer(
+			read: fn (IUser $user): ?array => $this->firstToday->groupDayFor(user: $user, l10n: $this->l10n),
+			failed: $this->l10n->t('The day of your mentor group could not be read. Try again.')
+		);
+	}//end groupDay()
+
+	/**
 	 * What waits for the exam committee: the results to establish per sitting and the agenda of open items.
 	 *
 	 * @return JSONResponse `{sittings: [{sittingId, title, startsAt, results}], agenda: [{key, item, count}]}`, or 401 / 503.

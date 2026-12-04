@@ -302,6 +302,54 @@ class FirstTodayService {
 	}//end absentFor()
 
 	/**
+	 * The lessons of today of the groups the signed-in mentor mentors that she should know about, for Today in my
+	 * mentor group: the ones she teaches, cancelled ones, moved ones and ones a substitute teaches.
+	 *
+	 * Null when the read failed, so the page says so instead of showing a quiet day.
+	 *
+	 * @param IUser $user The mentor.
+	 * @param IL10N $l10n The mentor's language.
+	 *
+	 * @return array{rows: list<array<string, mixed>>, groupName: string}|null
+	 *
+	 * @spec openspec/specs/dashboard/spec.md#requirement-a-mentors-today-lists-what-happens-in-her-mentor-groups-lessons-today
+	 */
+	public function groupDayFor(IUser $user, IL10N $l10n): ?array {
+		try {
+			$context = $this->reader->contextFor(user: $user);
+			$uid = $context->uid();
+			$groups = [];
+			$learnerIds = [];
+			foreach ($this->reader->groupsToday(context: $context, own: false) as $group) {
+				$cohort = (array)($group['cohort'] ?? []);
+				if (($cohort['mentorId'] ?? null) !== $uid) {
+					continue;
+				}
+
+				$group['subjectTeachers'] = $this->reader->subjectTeachersOf(cohortId: (string)($cohort['id'] ?? ($cohort['uuid'] ?? '')));
+				$groups[] = $group;
+				foreach ((array)($cohort['learnerIds'] ?? []) as $learnerId) {
+					if (is_string($learnerId) === true && $learnerId !== '') {
+						$learnerIds[$learnerId] = $learnerId;
+					}
+				}
+			}
+
+			return (new GroupDayToday(l10n: $l10n))->rows(
+				groups: $groups,
+				profiles: $this->reader->profilesOf(learnerIds: array_values($learnerIds)),
+				uid: $uid
+			);
+		} catch (Throwable $exception) {
+			$this->logger->error(
+				'[FirstTodayService] Today in my mentor group could not be read: {msg}',
+				['msg' => $exception->getMessage(), 'exception' => $exception]
+			);
+			return null;
+		}
+	}//end groupDayFor()
+
+	/**
 	 * The teacher's own groups of today, each with its subject teachers per course.
 	 *
 	 * @param TodayContext $context The teacher and now.

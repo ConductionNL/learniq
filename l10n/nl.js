@@ -7200,7 +7200,16 @@ OC.L10N.register(
         "To mark": "Na te kijken",
         "nothing came in today": "vandaag niets binnengekomen",
         "_%n came in today_::_%n came in today_": ["%n kwam vandaag binnen","%n kwamen vandaag binnen"],
-        "_of %n pupil_::_of %n pupils_": ["van %n leerling","van %n leerlingen"]
+        "_of %n pupil_::_of %n pupils_": ["van %n leerling","van %n leerlingen"],
+        "Today in my mentor group": "Vandaag in mijn mentorklas",
+        "Nothing changes in your mentor group's lessons today": "Vandaag verandert er niets aan de lessen van uw mentorklas",
+        "The day of your mentor group could not be read. Try again.": "De dag van uw mentorklas kon niet worden gelezen. Probeer het opnieuw.",
+        "%1$s in %2$s": "%1$s in %2$s",
+        "%1$s, with you": "%1$s, bij u",
+        "Lesson hour %1$s": "%1$se uur",
+        "This lesson does not take place": "Deze les gaat niet door",
+        "Not in %1$s": "Niet in %1$s",
+        "%1$s %2$s minutes late": "%1$s %2$s minuten te laat"
     },
     "nplurals=2; plural=(n != 1);"
 )

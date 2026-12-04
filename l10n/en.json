@@ -6653,7 +6653,16 @@
         "_of %n pupil_::_of %n pupils_": [
             "of %n pupil",
             "of %n pupils"
-        ]
+        ],
+        "Today in my mentor group": "Today in my mentor group",
+        "Nothing changes in your mentor group's lessons today": "Nothing changes in your mentor group's lessons today",
+        "The day of your mentor group could not be read. Try again.": "The day of your mentor group could not be read. Try again.",
+        "%1$s in %2$s": "%1$s in %2$s",
+        "%1$s, with you": "%1$s, with you",
+        "Lesson hour %1$s": "Lesson hour %1$s",
+        "This lesson does not take place": "This lesson does not take place",
+        "Not in %1$s": "Not in %1$s",
+        "%1$s %2$s minutes late": "%1$s %2$s minutes late"
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"
