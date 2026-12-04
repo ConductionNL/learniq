@@ -737,6 +737,8 @@ class PortalContributionProvider {
 			'fieldConfigs' => self::CREATE_SUBMISSION_FIELD_CONFIGS,
 			'submitLabel' => 'Hand in',
 			'followUp' => self::CREATE_SUBMISSION_FOLLOW_UP,
+			// Her hand-in is the proof; no formal receipt in her Berichten (board vaartveld/Berichten).
+			'receipt' => false,
 		];
 
 	}//end submissionAction()
