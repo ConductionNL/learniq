@@ -485,6 +485,10 @@ class ExamplePortalProvisionerTest extends TestCase {
 
 		self::assertSame('Portal -: unmapped', $provisioner->describe(['status' => 'unmapped']));
 		self::assertSame(
+			'Portal vaartveld: skipped, portaliq is not installed; the rest of the set works without it',
+			$provisioner->describe(['status' => 'portaliq-absent', 'slug' => 'vaartveld'])
+		);
+		self::assertSame(
 			'Portal wilgenboom: created (theme example-basisschool)',
 			$provisioner->describe(['slug' => 'wilgenboom', 'status' => 'created', 'theme' => 'example-basisschool', 'themeFallback' => false, 'missingModes' => []])
 		);

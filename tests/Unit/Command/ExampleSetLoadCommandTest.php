@@ -214,6 +214,7 @@ class ExampleSetLoadCommandTest extends TestCase {
 			ExampleSetLoadCommand::describeGrants(grants: ['status' => 'portaliq-too-old'])
 		);
 		self::assertSame('Portal accounts: none to give.', ExampleSetLoadCommand::describeGrants(grants: ['status' => 'no-portal']));
+		self::assertSame('Portal accounts: skipped, portaliq is not installed.', ExampleSetLoadCommand::describeGrants(grants: ['status' => 'portaliq-absent']));
 		self::assertSame(
 			"Portal accounts: 1 given, 2 kept, 3 failed. 4 wait for the portal's organisation: set it, then load the set again. Refused: no-email, duplicate.",
 			ExampleSetLoadCommand::describeGrants(grants: ['status' => 'done', 'granted' => 1, 'kept' => 2, 'failed' => 3, 'waiting' => 4, 'reasons' => ['no-email', 'duplicate']])
