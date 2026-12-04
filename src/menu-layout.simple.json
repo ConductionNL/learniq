@@ -739,7 +739,7 @@
 						"id": "today-review",
 						"type": "record-list",
 						"title": "Marking",
-						"_note": "Board vaartveld/LqToday 'Nakijken'. GET /apps/learniq/api/today/review answers per published or closed assignment of the reader's own groups and courses (lib/Service/Today/ReviewToday; an assignment is hers as a lesson is, by the group's subject teacher assignments) how many pupils handed in, how many of those she marked and what its deadline says, the latest deadline first, at most five. An assignment shows while it holds hand-ins she has not marked, or while it is published and due within a week. Each row is the assignment and its group, '19 of 27 handed in · today is the last day', '0 of 19 marked' at its end and a bar of the marked share; it opens the assignment. The answer also carries toMark, assignments and arrivedToday for a count. The header note is the board's '31 stukken in 2 opdrachten': the sum of the rows' toMark over the rows that hold hand-ins to mark (hasOpen); a published assignment due within a week with nothing in yet is a row but not counted there.",
+						"_note": "Board vaartveld/LqToday 'Nakijken'. GET /apps/learniq/api/today/review answers per published or closed assignment of the reader's own groups and courses (lib/Service/Today/ReviewToday; an assignment is hers as a lesson is, by the group's subject teacher assignments) how many pupils handed in, how many of those she marked and what its deadline says, the latest deadline first, at most five. An assignment shows while it holds hand-ins she has not marked, or while it is published and due within a week. Each row is the assignment and its group, '19 of 27 handed in · today is the last day', '0 of 19 marked' at its end and a bar of the marked share; it opens the assignment. The answer also carries toMark, assignments and arrivedToday for a count. The board's header note '31 stukken in 2 opdrachten' is not drawn: a header note can sum a field now ({sum:toMark}, nc-vue #2790), but it cannot choose a plural form, so one assignment would read '1 opdrachten'.",
 						"content": {
 							"endpointSource": {
 								"url": "/apps/learniq/api/today/review",
@@ -757,7 +757,6 @@
 							},
 							"rowRoute": "AssignmentDetail",
 							"rowIdField": "id",
-							"headerNote": "{sum:toMark} pieces in {count:hasOpen=true} assignments",
 							"emptyText": "Nothing to mark"
 						}
 					},

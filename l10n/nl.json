@@ -7334,7 +7334,6 @@
         "%1$s absent": "%1$s afwezig",
         "Your lessons of today could not be read. Try again.": "Uw lessen van vandaag konden niet worden gelezen. Probeer het opnieuw.",
         "Marking": "Nakijken",
-        "{sum:toMark} pieces in {count:hasOpen=true} assignments": "{sum:toMark} stukken in {count:hasOpen=true} opdrachten",
         "Nothing to mark": "Niets na te kijken",
         "All assignments": "Alle opdrachten",
         "%1$s of %2$s handed in": "%1$s van %2$s ingeleverd",

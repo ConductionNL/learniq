@@ -131,8 +131,6 @@ class ReviewTodayTest extends TestCase {
 		self::assertSame([19, 0], [$rows[0]['handedIn'], $rows[0]['marked']]);
 		self::assertSame('24 of 27 handed in · deadline was vrijdag 2 oktober', $rows[1]['line']);
 		self::assertSame('12 of 24 marked', $rows[1]['done']);
-		self::assertSame([19, 12], array_column($rows, 'toMark'));
-		self::assertSame([true, true], array_column($rows, 'hasOpen'), 'The Marking header counts the rows that hold hand-ins to mark.');
 		self::assertSame(31, $answer['toMark']);
 		self::assertSame(2, $answer['assignments']);
 		self::assertSame(4, $answer['arrivedToday']);
@@ -164,7 +162,6 @@ class ReviewTodayTest extends TestCase {
 
 		self::assertSame(['soon'], array_column($answer['rows'], 'id'));
 		self::assertSame('0 of 27 handed in · hand in by vrijdag 9 oktober', $answer['rows'][0]['line']);
-		self::assertFalse($answer['rows'][0]['hasOpen'], 'A coming deadline with nothing in is a row the header does not count.');
 		self::assertSame(0, $answer['toMark']);
 		self::assertSame(0, $answer['assignments']);
 		self::assertSame('nothing came in today', $answer['arrivedLine']);
