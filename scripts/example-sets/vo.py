@@ -1633,6 +1633,7 @@ class SchoolYear:
         add_hand_in_states(self.b)
         add_teacher_day(self.b, self.courses)
         add_mentor_group_day(self.b)
+        add_colleague_note(self.b)
 
     def assemble(self) -> dict:
         """The profile file's content, without the private working fields."""
@@ -2304,6 +2305,28 @@ def add_mentor_group_day(b: Builder) -> None:
             "status": "present", "minutesAttended": LESSON, "markedBy": STORY_MENTOR, "markedAt": stamp(TODAY, 8, 40),
             "markedVia": "teacher",
         })
+
+
+def add_colleague_note(b: Builder) -> None:
+    """A colleague's note on a pupil of 3HV-B, the row board vaartveld/LqRoleB draws under Van ouders en collega's.
+
+    The 3HV-B teacher of the steunles's subject writes on the day of the story that the first pupil signed up for
+    Tuesday's steunles comes to it tomorrow (team-visible, so the mentor reads it on her Today). Added last and draws
+    no random number, so no earlier uuid or value moves.
+    """
+    h4b = next(c for c in b.buckets["cohort"] if c["name"] == "3HV-B")
+    offer = next(o for o in b.buckets["elective-offer"] if o["name"] == "Steunles wiskunde")
+    teacher = next(a["teacherId"] for a in b.buckets["subjectteacherassignment"]
+                   if a["cohortId"] == h4b["uuid"] and a["courseId"] == offer["courseId"])
+    assert teacher != STORY_MENTOR, teacher
+    sign_up = next(s for s in b.buckets["elective-sign-up"] if s["offerId"] == offer["uuid"] and s["sessionId"] == offer["sessionIds"][0])
+    pupil = next(p for p in b.buckets["learner-profile"] if p["ncUserId"] == sign_up["learnerId"])
+    assert pupil["ncUserId"] in h4b["learnerIds"], pupil["ncUserId"]
+    b.add("dossier-note", {
+        "learnerId": pupil["ncUserId"], "authorId": teacher, "date": TODAY.isoformat(), "category": "observation",
+        "body": f"{pupil['givenName']} {pupil['familyName']} komt morgen naar de steunles.",
+        "confidentiality": "team-visible", "careTeamUserIds": [ZORG, STORY_MENTOR],
+    })
 
 
 def add_hand_in_states(b: Builder) -> None:

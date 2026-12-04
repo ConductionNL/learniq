@@ -84,12 +84,13 @@ final class ParentMessages {
 	 * @param list<array<string, mixed>>                $threads  The caller's threads, as portaliq lists them.
 	 * @param array<string, list<array<string, mixed>>> $byThread The messages per thread id.
 	 * @param string                                    $staffRef The caller's own reference (her user id).
+	 * @param list<array<string, mixed>>                $others   Rows of the same shape from elsewhere (a colleague's note), ranked with them.
 	 *
-	 * @return array<string, mixed> threads (threadId, title, about, line, sentAt, fromMe, unread), unreadCount, total.
+	 * @return array<string, mixed> threads (threadId, kind, title, about, line, sentAt, fromMe, unread), unreadCount, total.
 	 *
 	 * @spec openspec/changes/archive/2026-11-25-today-first-per-school-role/proposal.md
 	 */
-	public function newest(array $threads, array $byThread, string $staffRef): array {
+	public function newest(array $threads, array $byThread, string $staffRef, array $others=[]): array {
 		$rows = [];
 		foreach ($threads as $thread) {
 			$threadId = self::idOf(row: $thread);
@@ -98,6 +99,7 @@ final class ParentMessages {
 			}
 		}
 
+		$rows = array_merge($rows, $others);
 		usort($rows, static fn (array $one, array $two): int => strcmp((string)$two['sentAt'], (string)$one['sentAt']));
 
 		return [
@@ -133,6 +135,7 @@ final class ParentMessages {
 
 		return [
 			'threadId' => $threadId,
+			'kind' => 'parent',
 			'title' => (string)($thread['title'] ?? ''),
 			'about' => (string)($thread['recordLabel'] ?? ''),
 			'line' => self::line(body: (string)($last['body'] ?? '')),
@@ -148,8 +151,10 @@ final class ParentMessages {
 	 * @param string $body The message.
 	 *
 	 * @return string
+	 *
+	 * @spec openspec/specs/dashboard/spec.md#requirement-a-mentors-today-lists-what-parents-and-colleagues-wrote-about-her-class
 	 */
-	private static function line(string $body): string {
+	public static function line(string $body): string {
 		$line = trim((string)preg_replace('/\s+/u', ' ', $body));
 		if (mb_strlen($line) <= self::LINE_LENGTH) {
 			return $line;

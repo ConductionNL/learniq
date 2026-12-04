@@ -6670,6 +6670,8 @@ OC.L10N.register(
         "Decide before %1$s. The examiner has responded.": "Beslis voor %1$s. De reactie van de beoordelaar is binnen.",
         "Decide before %1$s.": "Beslis voor %1$s.",
         "Messages from parents": "Berichten van ouders",
+        "From parents and colleagues": "Van ouders en collega's",
+        "No messages from parents or colleagues": "Geen berichten van ouders of collega's",
         "No messages from parents": "Geen berichten van ouders",
         "{title}": "{title}",
         "Organisation": "Organisatie",
