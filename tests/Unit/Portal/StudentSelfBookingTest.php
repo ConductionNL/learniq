@@ -120,6 +120,8 @@ class StudentSelfBookingTest extends TestCase {
 		);
 		self::assertSame(expected: 'senderLine', actual: $notices['senderRoleField']);
 		self::assertSame(expected: 'noticeAction', actual: $notices['actionField']);
+		// The times inside the message: portaliq draws the booking form there.
+		self::assertSame(expected: (new StudentSelfBooking())->bookConferenceSlotAction()['id'], actual: $notices['formAction']);
 		foreach (['noticeSubject', 'noticeText', 'senderLine', 'noticeAt', 'noticeAction'] as $field) {
 			self::assertContains(needle: $field, haystack: $notices['fields']);
 		}
@@ -163,6 +165,10 @@ class StudentSelfBookingTest extends TestCase {
 		self::assertSame(expected: ['slotId', 'notes'], actual: $action['fields']);
 		self::assertSame(expected: ['slotId'], actual: $action['requiredFields']);
 		self::assertSame(expected: 'conference-slot', actual: $action['optionsProviders']['slotId']['schema']);
+		// The times as radio cards under their day, from the moment the free-times row projects.
+		self::assertSame(expected: 'startsAt', actual: $action['optionsProviders']['slotId']['startsField']);
+		self::assertContains(needle: 'startsAt', haystack: $times['fields']);
+		self::assertSame(expected: 'timeChoices', actual: $action['fieldConfigs']['slotId']['widget']);
 	}//end testSheBooksHerOwnTimeFromTheTimesSheMayBook()
 
 	/**
