@@ -7184,7 +7184,19 @@ OC.L10N.register(
         "today is the last day": "vandaag is de laatste dag",
         "hand in by %1$s": "inleveren tot %1$s",
         "deadline was %1$s": "deadline was %1$s",
-        "The work to mark could not be read. Try again.": "Het werk om na te kijken kon niet worden gelezen. Probeer het opnieuw."
+        "The work to mark could not be read. Try again.": "Het werk om na te kijken kon niet worden gelezen. Probeer het opnieuw.",
+        "Absent in my lessons": "Afwezig in mijn lessen",
+        "Nobody is absent in your lessons": "Niemand is afwezig in uw lessen",
+        "The pupils absent in your lessons could not be read. Try again.": "De afwezige leerlingen in uw lessen konden niet worden gelezen. Probeer het opnieuw.",
+        "Ill since %1$s": "Ziek sinds %1$s",
+        "%1$s in lesson hour %2$s": "%1$s in het %2$se uur",
+        "%1$s in lesson hours %2$s to %3$s": "%1$s in het %2$se tot en met het %3$se uur",
+        "reported in advance": "vooraf gemeld",
+        "reported by a parent at %1$s": "gemeld door een ouder om %1$s uur",
+        "reported by the pupil at %1$s": "door de leerling gemeld om %1$s uur",
+        "reported at %1$s": "gemeld om %1$s uur",
+        "Absent without a report": "Afwezig zonder melding",
+        "{who}": "{who}"
     },
     "nplurals=2; plural=(n != 1);"
 )

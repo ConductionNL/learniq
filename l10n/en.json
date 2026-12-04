@@ -6632,7 +6632,18 @@
         "today is the last day": "today is the last day",
         "hand in by %1$s": "hand in by %1$s",
         "deadline was %1$s": "deadline was %1$s",
-        "The work to mark could not be read. Try again.": "The work to mark could not be read. Try again."
+        "The work to mark could not be read. Try again.": "The work to mark could not be read. Try again.",
+        "Absent in my lessons": "Absent in my lessons",
+        "Nobody is absent in your lessons": "Nobody is absent in your lessons",
+        "The pupils absent in your lessons could not be read. Try again.": "The pupils absent in your lessons could not be read. Try again.",
+        "Ill since %1$s": "Ill since %1$s",
+        "%1$s in lesson hour %2$s": "%1$s in lesson hour %2$s",
+        "%1$s in lesson hours %2$s to %3$s": "%1$s in lesson hours %2$s to %3$s",
+        "reported in advance": "reported in advance",
+        "reported by a parent at %1$s": "reported by a parent at %1$s",
+        "reported by the pupil at %1$s": "reported by the pupil at %1$s",
+        "reported at %1$s": "reported at %1$s",
+        "Absent without a report": "Absent without a report"
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"

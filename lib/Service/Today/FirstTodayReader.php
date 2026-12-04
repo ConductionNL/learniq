@@ -100,7 +100,9 @@ class FirstTodayReader {
 	 * @param TodayContext $context The caller and now.
 	 * @param bool         $own     Only the groups she teaches.
 	 *
-	 * @return list<array<string, mixed>> Each `{cohort, sessions, records, tallies, reports}`.
+	 * @return list<array<string, mixed>> Each `{cohort, sessions, records, tallies, marks, reports, reportRows}`:
+	 *                                    `marks` per lesson the saved marks by pupil, `reportRows`
+	 *                                    the reports that cover today by pupil.
 	 *
 	 * @spec openspec/changes/archive/2026-11-25-today-first-per-school-role/tasks.md#T1
 	 */
@@ -123,22 +125,27 @@ class FirstTodayReader {
 			$sessions = $this->reader->sessionsOn(cohortId: $cohortId, date: $today, zone: $context->zone());
 			$records = [];
 			$tallies = [];
+			$marksBySession = [];
 			foreach ($sessions as $session) {
 				$sessionId = (string)($session['id'] ?? ($session['uuid'] ?? ''));
 				$marks = $this->reader->recordsOf(sessionId: $sessionId);
 				$records[$sessionId] = count($marks);
 				$tallies[$sessionId] = LessonsToday::tally(marks: $marks);
+				$marksBySession[$sessionId] = $marks;
 			}
 
 			$learnerIds = array_values(
 				array_filter((array)($cohort['learnerIds'] ?? []), static fn (mixed $id): bool => is_string($id) === true && $id !== '')
 			);
+			$reports = $this->reader->reportsOn(learnerIds: $learnerIds, date: $today);
 			$groups[] = [
 				'cohort' => $cohort,
 				'sessions' => $sessions,
 				'records' => $records,
 				'tallies' => $tallies,
-				'reports' => count($this->reader->reportsOn(learnerIds: $learnerIds, date: $today)),
+				'marks' => $marksBySession,
+				'reports' => count($reports),
+				'reportRows' => $reports,
 			];
 		}//end foreach
 
@@ -167,6 +174,19 @@ class FirstTodayReader {
 
 		return $teachers;
 	}//end subjectTeachersOf()
+
+	/**
+	 * The pupils' profiles, keyed by user id, read with the caller's own rights.
+	 *
+	 * @param list<string> $learnerIds The pupils.
+	 *
+	 * @return array<string, array<string, mixed>>
+	 *
+	 * @spec openspec/specs/dashboard/spec.md#requirement-a-teachers-today-lists-the-pupils-absent-in-her-lessons-with-why
+	 */
+	public function profilesOf(array $learnerIds): array {
+		return $this->reader->profilesOf(learnerIds: $learnerIds);
+	}//end profilesOf()
 
 	/**
 	 * Rows of a schema, read with the caller's own rights.

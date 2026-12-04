@@ -434,8 +434,10 @@ final class LessonsToday {
 	 * @param array<string, mixed> $session The lesson.
 	 *
 	 * @return int|null
+	 *
+	 * @spec openspec/specs/dashboard/spec.md#requirement-a-teachers-today-lists-her-own-lessons-of-the-day-with-what-each-register-says
 	 */
-	private static function hourOf(array $session): ?int {
+	public static function hourOf(array $session): ?int {
 		$hour = $session['lessonHour'] ?? null;
 		if (is_int($hour) === true && $hour > 0) {
 			return $hour;
