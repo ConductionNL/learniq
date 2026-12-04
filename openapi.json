@@ -9532,6 +9532,37 @@
                 }
             }
         },
+        "/today/mentor-group": {
+            "get": {
+                "operationId": "today-first-group-day",
+                "summary": "The lessons of today of the mentor's group worth knowing about",
+                "description": "Today in my mentor group (board vaartveld/LqRoleB, Vandaag in H4b): the lessons of today of the groups the signed-in user mentors that she should know about, first lesson first: the ones she teaches herself ('Nederlands, bij u' with what its register says by name, '26 aanwezig, Lucas afwezig'), and every lesson that is cancelled (its reason, pill Vervalt), moved to another room ('Economie in Lokaal 0.21', 'Niet in Lokaal 1.08', pill Ander lokaal) or taught by a substitute (pill Invaller). Also groupName. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "today-first"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "503": {
+                        "$ref": "#/components/responses/Problem503"
+                    }
+                }
+            }
+        },
         "/today/bpv-hours/reminders": {
             "post": {
                 "operationId": "bpv-hours-reminder-remind",

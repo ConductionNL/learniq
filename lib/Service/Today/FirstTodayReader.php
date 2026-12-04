@@ -97,8 +97,9 @@ class FirstTodayReader {
 	 * she may open (all current groups for school-wide staff). A caller who
 	 * may open no register gets no groups.
 	 *
-	 * @param TodayContext $context The caller and now.
-	 * @param bool         $own     Only the groups she teaches.
+	 * @param TodayContext $context       The caller and now.
+	 * @param bool         $own           Only the groups she teaches.
+	 * @param bool         $withCancelled Also the cancelled lessons (Today in my mentor group).
 	 *
 	 * @return list<array<string, mixed>> Each `{cohort, sessions, records, tallies, marks, reports, reportRows}`:
 	 *                                    `marks` per lesson the saved marks by pupil, `reportRows`
@@ -106,7 +107,7 @@ class FirstTodayReader {
 	 *
 	 * @spec openspec/changes/archive/2026-11-25-today-first-per-school-role/tasks.md#T1
 	 */
-	public function groupsToday(TodayContext $context, bool $own): array {
+	public function groupsToday(TodayContext $context, bool $own, bool $withCancelled=false): array {
 		try {
 			$cohorts = $this->access->cohortsFor(user: $context->user);
 		} catch (RollCallException) {
@@ -122,7 +123,7 @@ class FirstTodayReader {
 			}
 
 			$cohortId = (string)($cohort['id'] ?? ($cohort['uuid'] ?? ''));
-			$sessions = $this->reader->sessionsOn(cohortId: $cohortId, date: $today, zone: $context->zone());
+			$sessions = $this->reader->sessionsOn(cohortId: $cohortId, date: $today, zone: $context->zone(), withCancelled: $withCancelled);
 			$records = [];
 			$tallies = [];
 			$marksBySession = [];

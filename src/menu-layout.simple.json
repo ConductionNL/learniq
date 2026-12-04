@@ -1333,6 +1333,55 @@
 						}
 					},
 					{
+						"id": "mentor-group-day",
+						"type": "record-list",
+						"title": "Today in my mentor group",
+						"_note": "Board vaartveld/LqRoleB 'Vandaag in H4b'. GET /apps/learniq/api/today/mentor-group answers the lessons of today of the groups the reader mentors that she should know about (lib/Service/Today/GroupDayToday): the ones she teaches herself ('Nederlands, bij u', with what its register says by name: '26 aanwezig, Lucas afwezig'), and every lesson that is cancelled (its reason, pill Vervalt), moved to another room ('Economie in Lokaal 0.21', 'Niet in Lokaal 1.08', pill Ander lokaal) or taught by a substitute (pill Invaller). The other lessons of the group's day are left out.",
+						"content": {
+							"endpointSource": {
+								"url": "/apps/learniq/api/today/mentor-group",
+								"responsePath": "rows"
+							},
+							"presentation": "rows",
+							"leading": "{hourLabel}",
+							"title": "{title}",
+							"meta": "{line}",
+							"strongTitle": true,
+							"chevron": false,
+							"pill": {
+								"field": "stateLabel",
+								"variantWhen": [
+									{
+										"when": {
+											"field": "change",
+											"op": "eq",
+											"value": "cancelled"
+										},
+										"variant": "error"
+									},
+									{
+										"when": {
+											"field": "change",
+											"op": "eq",
+											"value": "room"
+										},
+										"variant": "warning"
+									},
+									{
+										"when": {
+											"field": "change",
+											"op": "eq",
+											"value": "substitute"
+										},
+										"variant": "primary"
+									}
+								],
+								"variant": "default"
+							},
+							"emptyText": "Nothing changes in your mentor group's lessons today"
+						}
+					},
+					{
 						"id": "bpv-first-rule",
 						"type": "banner",
 						"title": "First today",
@@ -1769,10 +1818,19 @@
 								"showTitle": true
 							},
 							{
+								"id": "m-group-day",
+								"widgetId": "mentor-group-day",
+								"gridX": 0,
+								"gridY": 9,
+								"gridWidth": 8,
+								"gridHeight": 5,
+								"showTitle": true
+							},
+							{
 								"id": "m5",
 								"widgetId": "mentor-role-tiles",
 								"gridX": 0,
-								"gridY": 9,
+								"gridY": 14,
 								"gridWidth": 8,
 								"gridHeight": 2,
 								"showTitle": true,
@@ -1784,7 +1842,7 @@
 								"gridX": 8,
 								"gridY": 9,
 								"gridWidth": 4,
-								"gridHeight": 2,
+								"gridHeight": 5,
 								"showTitle": true,
 								"sizeToContent": true
 							},
@@ -1792,7 +1850,7 @@
 								"id": "m3",
 								"widgetId": "today-dashboards",
 								"gridX": 0,
-								"gridY": 11,
+								"gridY": 16,
 								"gridWidth": 12,
 								"gridHeight": 3,
 								"showTitle": false,

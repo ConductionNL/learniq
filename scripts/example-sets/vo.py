@@ -1632,6 +1632,7 @@ class SchoolYear:
         add_extra_steunles(self.b)
         add_hand_in_states(self.b)
         add_teacher_day(self.b, self.courses)
+        add_mentor_group_day(self.b)
 
     def assemble(self) -> dict:
         """The profile file's content, without the private working fields."""
@@ -2278,6 +2279,32 @@ def add_teacher_day(b: Builder, courses: dict) -> None:
             "startsAt": stamp(TODAY, sh, sm), "endsAt": stamp(TODAY, eh, em),
             "location": room["name"], "roomId": room["uuid"], "lifecycle": "scheduled", "lessonHour": hour,
         })
+
+def add_mentor_group_day(b: Builder) -> None:
+    """3HV-B's Monday as its mentor reads it (board vaartveld/LqRoleB, Vandaag in H4b).
+
+    Economie's 3rd hour moved from Lokaal 1.08 to 0.21, so it carries the room it left, as SessionMoveNoticeHandler
+    writes it ("Niet in Lokaal 1.08"). The mentor's own 1st hour of Nederlands is filled in: every pupil not already
+    marked is present, beside Lucas van Dijk's absence (add_board_pupils), so the line reads "26 aanwezig, Lucas
+    afwezig". Added last and draws no random number, so no earlier uuid or value moves.
+    """
+    h4b = next(c for c in b.buckets["cohort"] if c["name"] == "3HV-B")
+    monday = [s for s in b.buckets["session"] if s["cohortId"] == h4b["uuid"] and s["startsAt"].startswith(TODAY.isoformat())]
+    economie = next(s for s in monday if s.get("lessonHour") == 3)
+    assert economie["title"] == "Economie" and economie["changeReasonKind"] == "room-unavailable"
+    economie["movedFromRoom"] = "Lokaal 1.08"
+    first = next(s for s in monday if s.get("lessonHour") == 1)
+    marked = {r["learnerId"] for r in b.buckets["attendance-record"] if r["sessionId"] == first["uuid"]}
+    profiles = {p["ncUserId"]: p for p in b.buckets["learner-profile"]}
+    for nc in h4b["learnerIds"]:
+        if nc in marked:
+            continue
+        b.add("attendance-record", {
+            "sessionId": first["uuid"], "learnerId": nc, "learnerRef": profiles[nc]["uuid"], "cohortId": h4b["uuid"],
+            "status": "present", "minutesAttended": LESSON, "markedBy": STORY_MENTOR, "markedAt": stamp(TODAY, 8, 40),
+            "markedVia": "teacher",
+        })
+
 
 def add_hand_in_states(b: Builder) -> None:
     """Fenna's hand-ins of week 41: one on time, one late and one draft (homework-reads-where-her-work-stands, vaartveld/HandIn).
