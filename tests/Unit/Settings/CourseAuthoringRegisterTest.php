@@ -380,7 +380,7 @@ class CourseAuthoringRegisterTest extends TestCase {
 		// with timetabling-and-substitution (0.17.0); this test only asserts
 		// that course-authoring-ux's own bump is still present in the
 		// description, not that it is the latest entry.
-		$this->assertStringContainsString('course-authoring-ux', $this->config['info']['description'] ?? '');
+		$this->assertStringContainsString('course-authoring-ux', $this->config['info']['x-changelog'] ?? '');
 
 		// A floor, not an exact value: later changes (goal-alignment-depth,
 		// 0.4.0) bump these schemas again, and course-authoring-ux's own bump
