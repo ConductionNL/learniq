@@ -180,7 +180,14 @@ class FirstTodayService {
 			$context = $this->reader->contextFor(user: $user);
 			$groups = $this->ownGroups(context: $context);
 
-			return ['lessons' => (new LessonsToday(l10n: $l10n))->rows(groups: $groups, uid: $context->uid(), now: $context->now)];
+			return [
+				'lessons' => (new LessonsToday(l10n: $l10n))->rows(
+					groups: $groups,
+					uid: $context->uid(),
+					now: $context->now,
+					tests: $this->testsBySession()
+				),
+			];
 		} catch (Throwable $exception) {
 			$this->logger->error(
 				'[FirstTodayService] My lessons today could not be read: {msg}',
@@ -189,6 +196,28 @@ class FirstTodayService {
 			return null;
 		}
 	}//end lessonsFor()
+
+	/**
+	 * Per lesson id the title of the test it holds: a published assignment on that lesson that counts in a plan
+	 * (curriculumPlanComponentId), as the vo set writes 'SO woordjes unit 2' on the 4th hour.
+	 *
+	 * @return array<string, string>
+	 */
+	private function testsBySession(): array {
+		$tests = [];
+		foreach ($this->reader->rows(schema: 'assignment', filters: ['lifecycle' => 'published']) as $assignment) {
+			$assignment = (array)$assignment;
+			$sessionId  = (string)($assignment['sessionId'] ?? '');
+			$title      = (string)($assignment['title'] ?? '');
+			if ($sessionId === '' || $title === '' || (string)($assignment['curriculumPlanComponentId'] ?? '') === '') {
+				continue;
+			}
+
+			$tests[$sessionId] = ($tests[$sessionId] ?? $title);
+		}
+
+		return $tests;
+	}//end testsBySession()
 
 	/**
 	 * The hand-ins the signed-in teacher has to mark, per assignment of hers, for Marking.

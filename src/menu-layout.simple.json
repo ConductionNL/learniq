@@ -665,7 +665,7 @@
 						"id": "today-lessons",
 						"type": "record-list",
 						"title": "My lessons today",
-						"_note": "Board vaartveld/LqToday 'Mijn lessen vandaag'. GET /apps/learniq/api/today/lessons answers the reader's own lessons of today (lib/Service/Today/LessonsToday): a lesson is hers when she covers it, when the group's subject teacher assignments name her for its course, when it has no course and she mentors the group (the mentor hour), or when the group has no subject teacher assignments. Each row has its lesson hour, its time, subject and group, its room with the marks of a filled register or the group's size, and what its register says: Filled in, To fill in (started without marks, with 'Fill in' opening the roll call of that lesson), Later or Cancelled; her next lesson says so. A free hour between two of her lessons is a row of its own. The board draws the time as a column of its own and the next lesson on a tinted band; the record list draws the hour in front and the time on the meta line.",
+						"_note": "Board vaartveld/LqToday 'Mijn lessen vandaag'. GET /apps/learniq/api/today/lessons answers the reader's own lessons of today (lib/Service/Today/LessonsToday): a lesson is hers when she covers it, when the group's subject teacher assignments name her for its course, when it has no course and she mentors the group (the mentor hour), or when the group has no subject teacher assignments. Each row has its lesson hour, its time, subject and group, its room with the marks of a filled register or the group's size, and what its register says: Filled in, To fill in (started without marks, with 'Fill in' opening the roll call of that lesson), Later or Cancelled; her next lesson says so. A free hour between two of her lessons is a row of its own. The board draws the time as a column of its own and the next lesson on a tinted band; the record list draws the hour in front and the time on the meta line. A lesson still to come that holds a test (a published assignment on it that counts in a plan, curriculumPlanComponentId) names the test on its line and reads Test (Toets) in its pill, as the board's 'SO spelling'.",
 						"content": {
 							"endpointSource": {
 								"url": "/apps/learniq/api/today/lessons",
@@ -703,6 +703,14 @@
 											"value": "cancelled"
 										},
 										"variant": "error"
+									},
+									{
+										"when": {
+											"field": "state",
+											"op": "eq",
+											"value": "test"
+										},
+										"variant": "primary"
 									}
 								],
 								"variant": "default"

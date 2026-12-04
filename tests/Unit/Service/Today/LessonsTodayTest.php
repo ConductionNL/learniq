@@ -139,6 +139,35 @@ class LessonsTodayTest extends TestCase {
 	}//end testSheSeesHerOwnLessonsWithWhatEachRegisterSays()
 
 	/**
+	 * A lesson still to come that holds a test names it and reads Test; a filled one keeps its register state.
+	 *
+	 * @return void
+	 */
+	public function testALessonWithATestSaysSo(): void {
+		$group = self::group(
+			sessions: [
+				self::lesson(id: 's1', hour: 1, start: '08:30', end: '09:20', title: 'Nederlands', courseId: 'nl'),
+				self::lesson(id: 's5', hour: 5, start: '12:40', end: '13:30', title: 'Nederlands', courseId: 'nl'),
+			],
+			tallies: ['s1' => LessonsToday::tally(marks: array_fill(0, 27, ['status' => 'present']))]
+		);
+
+		$rows = (new LessonsToday(l10n: $this->l10n()))->rows(
+			groups: [$group],
+			uid: 'pieter',
+			now: self::at('10:15'),
+			tests: ['s1' => 'Toets fictie', 's5' => 'SO spelling']
+		);
+
+		self::assertSame('filled', $rows[0]['state']);
+		self::assertSame('Lokaal 1.12 · 27 present · Toets fictie', $rows[0]['line']);
+		$last = $rows[array_key_last($rows)];
+		self::assertSame('test', $last['state']);
+		self::assertSame('Test', $last['stateLabel']);
+		self::assertSame('Lokaal 1.12 · 27 pupils · SO spelling · your next lesson', $last['line']);
+	}//end testALessonWithATestSaysSo()
+
+	/**
 	 * A lesson that started without marks is to fill in, and opens its roll call.
 	 *
 	 * @return void

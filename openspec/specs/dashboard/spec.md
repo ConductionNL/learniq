@@ -550,6 +550,15 @@ Today's "My lessons today" (board vaartveld/LqToday, "Mijn lessen vandaag") MUST
 - **WHEN** he opens Today at 10:15
 - **THEN** he reads "1 · Nederlands · 3HV-B · 08:30 - 09:20 · Lokaal 1.12 · 25 aanwezig, 1 ziek, 1 te laat" with "Ingevuld", then "Tussenuur" for the 2nd and 3rd hour, then the 4th hour with "uw volgende les" and "Straks", and the Mentoruur in the 6th hour; Wiskunde A and Economie of 3HV-B are not in his list
 
+### Requirement: A lesson on a teacher's Today that holds a test says so
+
+On Today's "My lessons today" a lesson of hers that holds a test (a published assignment on that lesson that counts in a plan, curriculumPlanComponentId) MUST name the test on its line after the pupils, and a lesson still to come MUST read "Test" ("Toets") in its pill instead of "Later" (board vaartveld/LqToday, "Lokaal 1.12 · 25 leerlingen · SO spelling" with pill Toets). A lesson whose register is filled in or to fill in keeps that state in its pill; a cancelled lesson names no test.
+
+#### Scenario: Sander Bos's SO
+- **GIVEN** Sander Bos teaches Wiskunde A in 3HV-B in the 3rd hour today and the published assignment "SO paragraaf 3.2" on that lesson counts in the plan
+- **WHEN** he opens Today before that lesson
+- **THEN** its row reads "Lokaal 2.14 · 27 leerlingen · SO paragraaf 3.2 · uw volgende les" with the pill Toets
+
 ### Requirement: A teacher's Today lists the hand-ins she has to mark, per assignment
 
 Today's "Marking" (board vaartveld/LqToday, "Nakijken") MUST list, per published or closed assignment of the reader's own groups whose course is hers (by the group's subject teacher assignments, as for her lessons), how many pupils handed in out of the pupils it is for, how many of those hand-ins she marked (a hand-in is marked when it carries a grade or was returned), and what its deadline says: today is the last day, the day it closes, or the day it closed. Each row MUST show a bar of the marked share and open the assignment. An assignment MUST show while it holds hand-ins she has not marked, or while it is published and due within a week; the latest deadline comes first, at most five rows. The answer MUST also carry the hand-ins to mark, the assignments with work to mark and the hand-ins that came in today (GET /api/today/review).

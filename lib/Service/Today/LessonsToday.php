@@ -74,12 +74,13 @@ final class LessonsToday {
 	 * @param list<array<string, mixed>> $groups The groups of today.
 	 * @param string                     $uid    The teacher.
 	 * @param DateTimeImmutable          $now    Now, in the teacher's time zone.
+	 * @param array<string, string>      $tests  Per lesson id the title of the test it holds (a published assignment on it that counts in a plan).
 	 *
 	 * @return list<array<string, mixed>>
 	 *
 	 * @spec openspec/specs/dashboard/spec.md#requirement-a-teachers-today-lists-her-own-lessons-of-the-day-with-what-each-register-says
 	 */
-	public function rows(array $groups, string $uid, DateTimeImmutable $now): array {
+	public function rows(array $groups, string $uid, DateTimeImmutable $now, array $tests=[]): array {
 		$zone    = $now->getTimezone();
 		$lessons = [];
 		$hours   = [];
@@ -113,7 +114,7 @@ final class LessonsToday {
 				}
 			}
 
-			$rows[] = $this->lessonRow(lesson: $lesson, nextId: $nextId, now: $now);
+			$rows[] = $this->lessonRow(lesson: $lesson, nextId: $nextId, now: $now, tests: $tests);
 			if ($hour !== null) {
 				$before = $hour;
 			}
@@ -220,10 +221,11 @@ final class LessonsToday {
 	 * @param array{session: array<string, mixed>, group: array<string, mixed>} $lesson The lesson and its group.
 	 * @param string|null                                                       $nextId Her next lesson.
 	 * @param DateTimeImmutable                                                 $now    Now.
+	 * @param array<string, string>                                             $tests  Per lesson id the title of its test.
 	 *
 	 * @return array<string, mixed>
 	 */
-	private function lessonRow(array $lesson, ?string $nextId, DateTimeImmutable $now): array {
+	private function lessonRow(array $lesson, ?string $nextId, DateTimeImmutable $now, array $tests=[]): array {
 		$session  = $lesson['session'];
 		$group    = $lesson['group'];
 		$cohort   = (array)($group['cohort'] ?? []);
@@ -235,6 +237,15 @@ final class LessonsToday {
 		$pupils   = count((array)($cohort['learnerIds'] ?? []));
 		$parts    = [self::roomOf(session: $session)];
 		$parts[]  = $this->summaryOf(state: $state, tally: $tally, pupils: $pupils);
+		// A lesson still to come that holds a test says so (board vaartveld/LqToday 'SO spelling', pill Toets).
+		$test = (string)($tests[$id] ?? '');
+		if ($test !== '' && $state !== 'cancelled') {
+			$parts[] = $test;
+			if ($state === 'later') {
+				$state = 'test';
+			}
+		}
+
 		if ($isNext === true) {
 			$parts[] = $this->l10n->t('your next lesson');
 		}
@@ -329,6 +340,7 @@ final class LessonsToday {
 	private function stateLabel(string $state): string {
 		return match ($state) {
 			'cancelled' => $this->l10n->t('Cancelled'),
+			'test' => $this->l10n->t('Test'),
 			'filled' => $this->l10n->t('Filled in'),
 			'open' => $this->l10n->t('To fill in'),
 			default => $this->l10n->t('Later'),
