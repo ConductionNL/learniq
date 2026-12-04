@@ -805,6 +805,31 @@
 						}
 					},
 					{
+						"id": "today-review",
+						"type": "record-list",
+						"title": "Marking",
+						"_note": "Board vaartveld/LqToday 'Nakijken'. GET /apps/learniq/api/today/review answers per published or closed assignment of the reader's own groups and courses (lib/Service/Today/ReviewToday; an assignment is hers as a lesson is, by the group's subject teacher assignments) how many pupils handed in, how many of those she marked and what its deadline says, the latest deadline first, at most five. An assignment shows while it holds hand-ins she has not marked, or while it is published and due within a week. Each row is the assignment and its group, '19 of 27 handed in · today is the last day', '0 of 19 marked' at its end and a bar of the marked share; it opens the assignment. The answer also carries toMark, assignments and arrivedToday for a count. The board's header note '31 stukken in 2 opdrachten' sums a field over the rows, which a record list's header note cannot yet (it fills {total} and {count:...} only).",
+						"content": {
+							"endpointSource": {
+								"url": "/apps/learniq/api/today/review",
+								"responsePath": "rows"
+							},
+							"presentation": "rows",
+							"title": "{title}",
+							"meta": "{line}",
+							"trailing": "{done}",
+							"strongTitle": true,
+							"chevron": false,
+							"bar": {
+								"valueField": "marked",
+								"maxField": "handedIn"
+							},
+							"rowRoute": "AssignmentDetail",
+							"rowIdField": "id",
+							"emptyText": "Nothing to mark"
+						}
+					},
+					{
 						"id": "today-signals",
 						"type": "object-table",
 						"title": "Open attendance flags",
@@ -1694,10 +1719,23 @@
 								}
 							},
 							{
+								"id": "t14",
+								"widgetId": "today-review",
+								"gridX": 0,
+								"gridY": 7,
+								"gridWidth": 8,
+								"gridHeight": 4,
+								"showTitle": true,
+								"headerLink": {
+									"label": "All assignments",
+									"route": "Assignments"
+								}
+							},
+							{
 								"id": "t10",
 								"widgetId": "today-signals",
 								"gridX": 0,
-								"gridY": 7,
+								"gridY": 11,
 								"gridWidth": 8,
 								"gridHeight": 5,
 								"showTitle": true,
@@ -1710,7 +1748,7 @@
 								"id": "t11",
 								"widgetId": "today-nearing",
 								"gridX": 8,
-								"gridY": 7,
+								"gridY": 11,
 								"gridWidth": 4,
 								"gridHeight": 5,
 								"showTitle": true
@@ -1719,7 +1757,7 @@
 								"id": "t12",
 								"widgetId": "today-role-tiles",
 								"gridX": 0,
-								"gridY": 12,
+								"gridY": 16,
 								"gridWidth": 8,
 								"gridHeight": 2,
 								"showTitle": true,
@@ -1729,7 +1767,7 @@
 								"id": "t13",
 								"widgetId": "today-parent-messages",
 								"gridX": 8,
-								"gridY": 12,
+								"gridY": 16,
 								"gridWidth": 4,
 								"gridHeight": 2,
 								"showTitle": true,
@@ -1739,7 +1777,7 @@
 								"id": "t8",
 								"widgetId": "today-dashboards",
 								"gridX": 0,
-								"gridY": 14,
+								"gridY": 18,
 								"gridWidth": 12,
 								"gridHeight": 3,
 								"showTitle": false,
