@@ -1615,7 +1615,7 @@ test('Today links no page the full menu keeps from a role it is for', () => {
 const TODAY_TILES = {
 	'group-teacher': ['registers-not-filled', 'parent-reports-waiting', 'conference-times'],
 	'subject-teacher': ['registers-not-filled', 'submissions-to-mark', 'parent-reports-waiting'],
-	mentor: ['conference-times', 'parent-reports-waiting'],
+	mentor: ['present-today', 'pupils-with-signal', 'talks-planned', 'class-average'],
 	'care-coordinator': ['plans-ending'],
 	head: ['registers-filled-per-group', 'insufficient-per-year', 'lessons-cancelled-today', 'leave-to-decide'],
 }
