@@ -1631,6 +1631,7 @@ class SchoolYear:
         add_next_steunles(self.b)
         add_extra_steunles(self.b)
         add_hand_in_states(self.b)
+        add_teacher_day(self.b, self.courses)
 
     def assemble(self) -> dict:
         """The profile file's content, without the private working fields."""
@@ -2235,6 +2236,48 @@ FENNA_HAND_INS = [
     ("Leesverslag inleveren", None, "draft"),
 ]
 
+
+# Pieter Jansen's other lessons of Monday 5 October, as board vaartveld/LqToday draws the teacher's day: his
+# Nederlands in three more of his groups, all in his own room, with the 3rd hour free between them. 3HV-B's
+# 1st hour (Nederlands) and 6th hour (mentor hour) are written with the story's Monday. Each group is a class of
+# 2026-2027 made from a class he teaches Nederlands in 2025-2026, the way 3HV-B is made from 3H1:
+# lesson hour, the class of 2025-2026, the class of 2026-2027.
+TEACHER_DAY = [(2, "5V1", "5V2"), (4, "4V1", "4V2"), (5, "4H1", "4H2")]
+
+
+def add_teacher_day(b: Builder, courses: dict) -> None:
+    """The story teacher's other groups and their lessons on the story Monday (board vaartveld/LqToday, Mijn lessen vandaag).
+
+    Each class of 2026-2027 takes over its 2025-2026 class's pupils, teachers and subject teacher assignments
+    (so Nederlands is his), and its pupils' enrolment moves to it as 3HV-B's does: last year's is completed.
+    Nothing is marked: the 2nd hour is still to fill in, the 4th and 5th are to come. Added last and draws no
+    random number, so no earlier uuid or value moves.
+    """
+    by_name = {c["name"]: c for c in b.buckets["cohort"]}
+    room = next(r for r in b.buckets["room"] if r["name"] == "Lokaal 1.12")
+    for hour, source, name in TEACHER_DAY:
+        old = by_name[source]
+        assert STORY_MENTOR in old["teacherIds"], f"{STORY_MENTOR} teaches {source}"
+        group = b.add("cohort", {
+            **{key: old[key] for key in ("programmeId", "courseId", "period", "lifecycle", "locationId", "kind", "programmeYear")},
+            "name": name, "teacherIds": list(old["teacherIds"]), "learnerIds": list(old["learnerIds"]),
+            "academicYear": STORY_YEAR, "teacherAssignments": [dict(t) for t in old.get("teacherAssignments") or []],
+            "notes": f"De klas van {STORY_YEAR}, met de leerlingen van {source}.",
+        })
+        for enrolment in [e for e in b.buckets["enrolment"] if e.get("cohortId") == old["uuid"] and e.get("lifecycle") == "active"]:
+            enrolment["lifecycle"] = "completed"
+            b.add("enrolment", {
+                **{key: enrolment[key] for key in ("learnerId", "learnerRef", "courseId", "inschrijvingDate", "volgnummer", "locationId", "leerjaar")},
+                "source": "system", "cohortId": group["uuid"], "cohortName": name, "lifecycle": "active",
+            })
+        for assignment in [a for a in b.buckets["subjectteacherassignment"] if a["cohortId"] == old["uuid"]]:
+            b.add("subjectteacherassignment", {"cohortId": group["uuid"], "courseId": assignment["courseId"], "teacherId": assignment["teacherId"]})
+        (sh, sm), (eh, em) = BELL[hour - 1]
+        b.add("session", {
+            "cohortId": group["uuid"], "courseId": courses["NE"]["uuid"], "title": SUBJECTS["NE"][0],
+            "startsAt": stamp(TODAY, sh, sm), "endsAt": stamp(TODAY, eh, em),
+            "location": room["name"], "roomId": room["uuid"], "lifecycle": "scheduled", "lessonHour": hour,
+        })
 
 def add_hand_in_states(b: Builder) -> None:
     """Fenna's hand-ins of week 41: one on time, one late and one draft (homework-reads-where-her-work-stands, vaartveld/HandIn).
