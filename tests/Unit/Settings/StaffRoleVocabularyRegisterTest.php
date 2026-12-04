@@ -118,13 +118,13 @@ class StaffRoleVocabularyRegisterTest extends TestCase {
 
 		self::assertSame($items['enum'], array_keys($labels));
 
-		$en = json_decode((string)file_get_contents(__DIR__ . '/../../../l10n/en.json'), true)['translations'];
-		$nl = json_decode((string)file_get_contents(__DIR__ . '/../../../l10n/nl.json'), true)['translations'];
+		$en = json_decode((string)file_get_contents(__DIR__ . '/../../../l10n/source/en.json'), true)['translations'];
+		$nl = json_decode((string)file_get_contents(__DIR__ . '/../../../l10n/source/nl.json'), true)['translations'];
 
 		foreach ($labels as $value => $label) {
 			self::assertNotSame('', trim($label), "Staff.roles '$value' has an empty label.");
-			self::assertArrayHasKey($label, $en, "Label '$label' has no l10n/en.json key.");
-			self::assertArrayHasKey($label, $nl, "Label '$label' has no l10n/nl.json value.");
+			self::assertArrayHasKey($label, $en, "Label '$label' has no l10n/source/en.json key.");
+			self::assertArrayHasKey($label, $nl, "Label '$label' has no l10n/source/nl.json value.");
 		}
 
 		self::assertSame('Examensecretaris', $nl['Exam secretary']);

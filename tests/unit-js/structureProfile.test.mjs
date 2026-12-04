@@ -1003,7 +1003,7 @@ test('every string of the simple profile has a Dutch one', () => {
 	// en.json is a partial catalogue here: an English source string is its
 	// own fallback. Dutch is the strict locale (check:l10n), so Dutch is what
 	// a new string must have.
-	const dutch = readJson('l10n/nl.json').translations
+	const dutch = readJson('l10n/source/nl.json').translations
 	const strings = []
 	for (const item of SIMPLE.menu) {
 		if (item.label) {
@@ -1779,7 +1779,7 @@ test('the exam committee\'s Today reads its server lists and links only pages th
 	const page = { id: 'Dashboard', route: '/', type: EXAM_TODAY.page.type, title: EXAM_TODAY.page.title, config: EXAM_TODAY.config }
 	assert.equal(validate({ ...structuredClone(BASE), pages: [page], menu: [] }), true, JSON.stringify(validate.errors?.slice(0, 5)))
 	// Every string has a Dutch one.
-	const dutch = readJson('l10n/nl.json').translations
+	const dutch = readJson('l10n/source/nl.json').translations
 	const strings = [EXAM_TODAY.page.title]
 	for (const widget of Object.values(widgets)) {
 		strings.push(widget.title)
@@ -1924,7 +1924,7 @@ test('the primary button opens the register of today, for the Today roles only',
 	)
 	assert.ok(readText('src/icons.js').includes('ClipboardCheckOutline'))
 	assert.equal(
-		readJson('l10n/nl.json').translations['Fill in attendance'],
+		readJson('l10n/source/nl.json').translations['Fill in attendance'],
 		'Aanwezigheid invullen',
 	)
 })
@@ -2175,7 +2175,7 @@ test('the pupil field on a concern report is optional and opens nothing to anyon
 	const learner = schemaOf('learner-profile')
 	assert.ok(!JSON.stringify(learner).includes('ConcernReport'))
 	// Dutch label and help text.
-	const dutch = readJson('l10n/nl.json').translations
+	const dutch = readJson('l10n/source/nl.json').translations
 	assert.equal(dutch[field.title], 'Leerling')
 	assert.ok(dutch[field.description])
 	// The pupil's own form asks no pupil: the Report a concern page and the

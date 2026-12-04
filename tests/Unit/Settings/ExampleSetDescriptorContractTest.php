@@ -458,7 +458,7 @@ class ExampleSetDescriptorContractTest extends TestCase {
 		static $nl = null;
 		static $icons = null;
 		if ($nl === null) {
-			$nl    = json_decode((string)file_get_contents(self::root() . '/l10n/nl.json'), true)['translations'];
+			$nl    = json_decode((string)file_get_contents(self::root() . '/l10n/source/nl.json'), true)['translations'];
 			$icons = (string)file_get_contents(self::root() . '/src/icons.js');
 		}
 

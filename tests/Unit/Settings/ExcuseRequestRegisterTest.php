@@ -176,7 +176,7 @@ class ExcuseRequestRegisterTest extends TestCase {
 		self::assertSame(['type' => 'string'], $field['items']);
 		self::assertNotContains('teacherIds', $this->schema()['required'], 'stamped by the server, never sent by the portal');
 
-		$nl = json_decode((string)file_get_contents(__DIR__ . '/../../../l10n/nl.json'), true)['translations'];
+		$nl = json_decode((string)file_get_contents(__DIR__ . '/../../../l10n/source/nl.json'), true)['translations'];
 		foreach ([$field['title'], $field['description']] as $text) {
 			self::assertArrayHasKey($text, $nl);
 			self::assertNotSame($text, $nl[$text]);

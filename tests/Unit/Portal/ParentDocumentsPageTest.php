@@ -117,7 +117,7 @@ class ParentDocumentsPageTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheWordsAreDutch(): void {
-		$nl = json_decode((string)file_get_contents(__DIR__ . '/../../../l10n/nl.json'), true, 512, JSON_THROW_ON_ERROR)['translations'];
+		$nl = json_decode((string)file_get_contents(__DIR__ . '/../../../l10n/source/nl.json'), true, 512, JSON_THROW_ON_ERROR)['translations'];
 
 		self::assertSame('Rapporten en documenten', $nl['Reports and documents']);
 		self::assertSame('De rapporten van uw kinderen en de papieren van school. U kunt alles downloaden en bewaren.', $nl["Your children's reports and the school's papers. You can download and keep them all."]);

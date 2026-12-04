@@ -48,8 +48,8 @@ describe('connection formatters', () => {
 	})
 
 	test('ships an English and a Dutch label for every string the page itself declares', () => {
-		const en = readJson('l10n/en.json').translations
-		const nl = readJson('l10n/nl.json').translations
+		const en = readJson('l10n/source/en.json').translations
+		const nl = readJson('l10n/source/nl.json').translations
 		const labels = [
 			page.title,
 			page.config.headerActions[0].label,

@@ -132,7 +132,7 @@ class PlacementPagesTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheStepsReadInDutch(): void {
-		$dutch = json_decode((string)file_get_contents(__DIR__ . '/../../../l10n/nl.json'), true)['translations'];
+		$dutch = json_decode((string)file_get_contents(__DIR__ . '/../../../l10n/source/nl.json'), true)['translations'];
 		$action = array_column(self::manifest(audience: 'praktijkopleider')['actions'], null, 'id')['createWerkprocesAssessment'];
 		$texts = ['Agreement signed', 'Work plan made', 'Midterm review', 'Final review', 'Placement finished', 'Where do you stand?', 'Where does the placement stand?'];
 		foreach ($action['steps'] as $step) {

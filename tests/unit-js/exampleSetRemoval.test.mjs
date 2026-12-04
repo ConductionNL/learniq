@@ -139,7 +139,7 @@ test('the admin page carries the section and every new string has Dutch', () => 
 		'utf8',
 	)
 	const nl = JSON.parse(
-		readFileSync(new URL('../../l10n/nl.json', import.meta.url), 'utf8'),
+		readFileSync(new URL('../../l10n/source/nl.json', import.meta.url), 'utf8'),
 	).translations
 	const keys = [
 		...section.matchAll(/t\(\s*'learniq',\s*'((?:[^'\\]|\\.)+)'/g),

@@ -124,8 +124,8 @@ class CourseContentMetadataRegisterTest extends TestCase {
 	 * @return void
 	 */
 	public function testLabelsAndTitlesAreTranslated(): void {
-		$en = json_decode((string)file_get_contents(__DIR__ . '/../../../l10n/en.json'), true)['translations'];
-		$nl = json_decode((string)file_get_contents(__DIR__ . '/../../../l10n/nl.json'), true)['translations'];
+		$en = json_decode((string)file_get_contents(__DIR__ . '/../../../l10n/source/en.json'), true)['translations'];
+		$nl = json_decode((string)file_get_contents(__DIR__ . '/../../../l10n/source/nl.json'), true)['translations'];
 
 		foreach ($this->schemas() as $name => $schema) {
 			$properties = $schema['properties'];
@@ -142,8 +142,8 @@ class CourseContentMetadataRegisterTest extends TestCase {
 			}
 
 			foreach ($labels as $label) {
-				self::assertArrayHasKey($label, $en, "'$label' has no l10n/en.json key.");
-				self::assertArrayHasKey($label, $nl, "'$label' has no l10n/nl.json value.");
+				self::assertArrayHasKey($label, $en, "'$label' has no l10n/source/en.json key.");
+				self::assertArrayHasKey($label, $nl, "'$label' has no l10n/source/nl.json value.");
 			}
 		}
 

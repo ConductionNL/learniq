@@ -216,7 +216,12 @@ class AiTranslatedCatalogue implements AiTranslatedCatalogueInterface {
 			return [];
 		}
 
-		$contents = $this->readFile(path: $this->l10nDir . '/' . $locale . '.json');
+		// THE SOURCE CATALOGUE, NOT THE SERVER'S. l10n/<locale>.json holds
+		// only the keys PHP translates (scripts/build-l10n-js.js), so most
+		// listed keys are absent there; l10n/source/<locale>.json is complete.
+		// A package without the source falls back to the server's file.
+		$contents = ($this->readFile(path: $this->l10nDir . '/source/' . $locale . '.json')
+			?? $this->readFile(path: $this->l10nDir . '/' . $locale . '.json'));
 		if ($contents === null) {
 			return [];
 		}

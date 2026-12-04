@@ -12,7 +12,7 @@ import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 
 const readJson = (path) => JSON.parse(readFileSync(new URL(path, import.meta.url), 'utf8'))
-const NL = readJson('../../l10n/nl.json').translations
+const NL = readJson('../../l10n/source/nl.json').translations
 
 /**
  * One page of a manifest fragment.

@@ -34,7 +34,7 @@ test('a role without a text line has no line', () => {
 })
 
 test('the HR line names the school on every dashboard page, in Dutch', () => {
-	const nl = JSON.parse(read('l10n/nl.json')).translations
+	const nl = JSON.parse(read('l10n/source/nl.json')).translations
 	const pages = JSON.parse(read('src/manifest.d/dashboard.json')).pages.filter(
 		(page) => ['Dashboard', 'DashboardAdmin', 'DashboardTeacher', 'DashboardStudent'].includes(page.id),
 	)

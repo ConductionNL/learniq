@@ -21,8 +21,8 @@ function readJson (rel) {
 const PEOPLE = readJson('../../src/manifest.d/people.json').pages
 const DATA_EXCHANGE = readJson('../../src/manifest.d/data-exchange.json').pages
 const REGISTER = readJson('../../lib/Settings/learniq_register.json')
-const NL = readJson('../../l10n/nl.json').translations
-const EN = readJson('../../l10n/en.json').translations
+const NL = readJson('../../l10n/source/nl.json').translations
+const EN = readJson('../../l10n/source/en.json').translations
 
 const page = PEOPLE.find((p) => p.id === 'AttendanceFlagDetail')
 const widget = page.config.widgets.find((w) => w.id === 'flag-exchange-job')

@@ -73,7 +73,7 @@ App-level decision records are in [`openspec/architecture/`](openspec/architectu
 - Entities, lifecycles, notifications and dashboard widgets are declared as configuration, not hand-coded in PHP services ([README.md](README.md)). The schemas are in `lib/Settings/learniq_register.json` (OpenAPI 3.0.0), imported into OpenRegister. Check them with `npm run check:register`.
 - Data lives in OpenRegister, not in app database tables ([openspec/config.yaml](openspec/config.yaml)).
 - Pages and menus are manifest configuration: `src/manifest.json` plus fragments in `src/manifest.d/`. Check them with `npm run check:manifest`.
-- Every user-visible string is translated; see `l10n/` and `npm run check:l10n`.
+- Every user-visible string is translated; see `l10n/` and `npm run check:l10n`. Edit the catalogues in `l10n/source/<lang>.json` only, then run `npm run l10n:build`: it generates `l10n/<lang>.js` (browser) and `l10n/<lang>.json` (only the strings PHP translates; Nextcloud decodes that file whole per request).
 
 ## Commits
 

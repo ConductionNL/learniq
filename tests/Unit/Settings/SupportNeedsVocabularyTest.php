@@ -57,7 +57,7 @@ class SupportNeedsVocabularyTest extends TestCase {
 	/**
 	 * Catalogues scanned: the English source and the Dutch translation.
 	 */
-	private const CATALOGUES = ['l10n/en.json', 'l10n/nl.json'];
+	private const CATALOGUES = ['l10n/source/en.json', 'l10n/source/nl.json'];
 
 	/**
 	 * Directories never scanned: dependencies and build output.
@@ -203,8 +203,8 @@ class SupportNeedsVocabularyTest extends TestCase {
 	public function testTheDifferentiationFormsReadPlainly(): void {
 		$register = json_decode((string)file_get_contents(self::root() . '/lib/Settings/learniq_register.json'), true);
 		$schemas  = $register['components']['schemas'];
-		$en       = json_decode((string)file_get_contents(self::root() . '/l10n/en.json'), true)['translations'];
-		$nl       = json_decode((string)file_get_contents(self::root() . '/l10n/nl.json'), true)['translations'];
+		$en       = json_decode((string)file_get_contents(self::root() . '/l10n/source/en.json'), true)['translations'];
+		$nl       = json_decode((string)file_get_contents(self::root() . '/l10n/source/nl.json'), true)['translations'];
 
 		self::assertSame('Group plan', $schemas['GroupPlan']['title']);
 		self::assertSame('Instruction group', $schemas['GroupPlanSubgroup']['title']);
@@ -232,8 +232,8 @@ class SupportNeedsVocabularyTest extends TestCase {
 			}
 
 			foreach ($strings as $string) {
-				self::assertArrayHasKey($string, $en, "$name: '$string' has no l10n/en.json key.");
-				self::assertArrayHasKey($string, $nl, "$name: '$string' has no l10n/nl.json value.");
+				self::assertArrayHasKey($string, $en, "$name: '$string' has no l10n/source/en.json key.");
+				self::assertArrayHasKey($string, $nl, "$name: '$string' has no l10n/source/nl.json value.");
 				self::assertFalse(self::carriesWording(text: $string));
 			}
 		}

@@ -12,7 +12,7 @@ import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { programmeWords } from '../../src/utils/programmeWords.js'
 
-const nl = JSON.parse(readFileSync(new URL('../../l10n/nl.json', import.meta.url), 'utf8')).translations
+const nl = JSON.parse(readFileSync(new URL('../../l10n/source/nl.json', import.meta.url), 'utf8')).translations
 
 /**
  * The Dutch text of a catalogue key, with the placeholders filled.

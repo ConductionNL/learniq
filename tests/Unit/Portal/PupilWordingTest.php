@@ -41,7 +41,7 @@ class PupilWordingTest extends TestCase {
 	 * @return void
 	 */
 	public function testThePupilReadsJe(): void {
-		$dutch = json_decode((string)file_get_contents(__DIR__ . '/../../../l10n/nl.json'), true)['translations'];
+		$dutch = json_decode((string)file_get_contents(__DIR__ . '/../../../l10n/source/nl.json'), true)['translations'];
 		$formal = [];
 		$walk = static function (mixed $value) use (&$walk, &$formal, $dutch): void {
 			if (is_array($value) === true) {

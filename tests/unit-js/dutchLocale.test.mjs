@@ -57,21 +57,21 @@ function untranslated(english, dutch) {
 }
 
 test('Scenario "A Dutch teacher opens the app": every string of the server catalogue has a Dutch value', () => {
-	const english = json('l10n/en.json').translations
+	const english = json('l10n/source/en.json').translations
 	assert.ok(Object.keys(english).length > 1000, 'the English catalogue is read')
-	assert.deepEqual(untranslated(english, json('l10n/nl.json').translations), [])
+	assert.deepEqual(untranslated(english, json('l10n/source/nl.json').translations), [])
 })
 
 test('every string of the browser catalogue has a Dutch value, so the screens read in Dutch', () => {
 	// The browser's key list is en.json's: en.js leaves out the English
 	// entries that equal their key, which t() answers with the key anyway.
-	const english = json('l10n/en.json').translations
+	const english = json('l10n/source/en.json').translations
 	assert.ok(Object.keys(english).length > 1000, 'the English catalogue is read')
 	assert.deepEqual(untranslated(english, browserCatalogue('l10n/nl.js')), [])
 })
 
 test('the English browser catalogue ships only what differs from its key, and every such entry', () => {
-	const english = json('l10n/en.json').translations
+	const english = json('l10n/source/en.json').translations
 	const shipped = browserCatalogue('l10n/en.js')
 	assert.deepEqual(Object.entries(shipped).filter(([key, value]) => value === key), [])
 	const differing = Object.fromEntries(Object.entries(english).filter(([key, value]) => value !== key))
@@ -79,8 +79,8 @@ test('the English browser catalogue ships only what differs from its key, and ev
 })
 
 test('every schema name of the register is in the catalogue and has a Dutch name for its forms', () => {
-	const english = json('l10n/en.json').translations
-	const dutch = json('l10n/nl.json').translations
+	const english = json('l10n/source/en.json').translations
+	const dutch = json('l10n/source/nl.json').translations
 	const schemas = Object.values(json('lib/Settings/learniq_register.json').components.schemas)
 	const titles = schemas.map((schema) => schema.title).filter((title) => typeof title === 'string' && title !== '')
 	assert.ok(titles.length > 150, 'the register\'s schema names are read')

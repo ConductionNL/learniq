@@ -102,7 +102,7 @@ class TrainerSchoolTermsTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheExplanationsReadDutch(): void {
-		$dutch = json_decode((string) file_get_contents(dirname(__DIR__, 3).'/l10n/nl.json'), true)['translations'];
+		$dutch = json_decode((string) file_get_contents(dirname(__DIR__, 3).'/l10n/source/nl.json'), true)['translations'];
 		$l10n = $this->createMock(originalClassName: IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text): string => ($dutch[$text] ?? $text));
 		$factory = $this->createMock(originalClassName: IFactory::class);

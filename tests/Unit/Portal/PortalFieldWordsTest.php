@@ -49,7 +49,7 @@ class PortalFieldWordsTest extends TestCase {
 	 * @return void
 	 */
 	public function testEveryReadFieldHasALabelAndEveryValueWords(): void {
-		$dutch = json_decode((string)file_get_contents(__DIR__ . '/../../../l10n/nl.json'), true)['translations'];
+		$dutch = json_decode((string)file_get_contents(__DIR__ . '/../../../l10n/source/nl.json'), true)['translations'];
 		$properties = PortalFieldWords::properties();
 		$provider = new PortalContributionProvider();
 		$checked = 0;

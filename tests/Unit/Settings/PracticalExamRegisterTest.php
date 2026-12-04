@@ -45,7 +45,7 @@ class PracticalExamRegisterTest extends TestCase {
 	 * @return array<string, string>
 	 */
 	private static function catalogue(string $locale): array {
-		$file = json_decode((string)file_get_contents(__DIR__ . '/../../../l10n/' . $locale . '.json'), true);
+		$file = json_decode((string)file_get_contents(__DIR__ . '/../../../l10n/source/' . $locale . '.json'), true);
 
 		return $file['translations'];
 	}//end catalogue()

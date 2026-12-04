@@ -18,7 +18,7 @@ import { test } from 'node:test'
 
 const read = (rel) => readFileSync(new URL(rel, import.meta.url), 'utf8')
 const FRAGMENT = JSON.parse(read('../../src/manifest.d/school-calendar.json'))
-const NL = JSON.parse(read('../../l10n/nl.json')).translations
+const NL = JSON.parse(read('../../l10n/source/nl.json')).translations
 const ROUTES = read('../../appinfo/routes.php')
 const STAFF = read('../../lib/Service/SchoolActivity/SchoolActivityStaff.php')
 const SEED = JSON.parse(read('../../lib/actions.seed.json'))
