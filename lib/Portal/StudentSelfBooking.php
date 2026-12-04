@@ -234,6 +234,8 @@ class StudentSelfBooking {
 		'senderRoleField' => 'senderLine',
 		'actionField' => 'noticeAction',
 		'formAction' => 'bookConferenceSlotAsPupil',
+		// The message asks only the time (the note stays on the booking page).
+		'formFields' => ['slotId'],
 	];
 
 	/**
@@ -446,6 +448,8 @@ class StudentSelfBooking {
 			'optionsProviders' => ['slotId' => self::BOOK_TIME_OPTIONS],
 			'fieldConfigs' => self::BOOK_TIME_FIELD_CONFIGS,
 			'submitLabel' => 'Book this time',
+			// Once a time is chosen the button names it: "Dinsdag 16:30 uur vastleggen".
+			'choiceSubmitLabel' => 'Book {choice}',
 			'successMessage' => 'The time is yours. Your parents get a message about it.',
 		];
 	}//end bookConferenceSlotAction()
