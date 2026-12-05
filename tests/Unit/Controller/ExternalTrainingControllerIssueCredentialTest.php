@@ -166,7 +166,11 @@ class ExternalTrainingControllerIssueCredentialTest extends TestCase {
 				ObjectService::class => $objectService,
 				ExternalTrainingService::class => $training,
 				CredentialSigningService::class => $signing,
-				ExternalTrainingCredentialIssuer::class => new ExternalTrainingCredentialIssuer(trainingService: $training, signingService: $signing, objectService: $objectService),
+				ExternalTrainingCredentialIssuer::class => new ExternalTrainingCredentialIssuer(
+					trainingService: $training,
+					signingService: $signing,
+					objectService: $objectService
+				),
 				// requireAction() returns void on success: the authorised case.
 				ActionAuthService::class => $this->createMock(ActionAuthService::class),
 				CallerTenantResolver::class => $this->callerTenant(objectService: $objectService),
