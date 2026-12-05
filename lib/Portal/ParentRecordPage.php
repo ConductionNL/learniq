@@ -268,6 +268,19 @@ class ParentRecordPage {
 				),
 				self::PARENT_HOMEWORK_LISTING
 			),
+			// The lessons of her children's groups, for "Om 13:15 uur heeft ze gym."
+			// (wilgenboom/Detail); `learnerRefs` is server stamped and never projected.
+			array_merge(
+				$this->hidden(
+					id: 'parentLessons',
+					schema: 'session',
+					scopeField: 'learnerRefs',
+					via: $childJoin,
+					label: 'Lessons',
+					fields: ['title', 'startsAt', 'endsAt', 'cohortId']
+				),
+				['filter' => ['lifecycle' => 'scheduled']]
+			),
 			$this->hidden(
 				id: 'parentSubmissions',
 				schema: 'submission',
@@ -381,8 +394,8 @@ class ParentRecordPage {
 	 * Where the child is today, on a line under the buttons (board
 	 * wilgenboom/Detail: "Vera is vandaag op school."), from the same
 	 * absence reports as the child's card (portaliq text block `status`).
-	 * The next lesson of the day ("Om 13:15 uur heeft ze gym.") waits for a
-	 * guardian collection over the group's lessons (wilgenboom-story-data T3).
+	 * Then the next lesson of the child's groups today ("Om 13:15 uur heeft
+	 * Vera gym."), from the group's lessons (parentLessons, portaliq `next`).
 	 *
 	 * @return array<string, mixed>
 	 *
@@ -391,11 +404,18 @@ class ParentRecordPage {
 	private static function childTodayLine(): array {
 		return [
 			'type' => 'richText',
-			'template' => '{givenName} {today}.',
+			'template' => '{givenName} {today}. At {nextTime} {givenName} has {nextTitle}.',
 			'status' => [
 				'label' => 'is reported sick today',
 				'otherLabel' => 'is at school today',
 			] + ParentSitePages::childStatus(),
+			// The first lesson of the child's groups that starts later today.
+			'next' => [
+				'collection' => 'parentLessons',
+				'startField' => 'startsAt',
+				'titleField' => 'title',
+				'recordGroupsField' => 'cohortId',
+			],
 		];
 	}//end childTodayLine()
 

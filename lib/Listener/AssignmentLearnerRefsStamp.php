@@ -9,6 +9,8 @@
  * guardian's children, and that join needs a scope key on the assignment
  * that names the pupil (portal-parent-child-record). The list is never
  * projected to the portal, so no guardian sees another pupil's uuid.
+ * A session (a lesson of the group) is stamped the same way, so the
+ * guardian's child page can say what comes next today (wilgenboom/Detail).
  *
  * A client value is always overwritten. When the group cannot be read the
  * stored list stays, so a passing database hiccup never empties a guardian's
@@ -55,7 +57,12 @@ class AssignmentLearnerRefsStamp implements IEventListener {
 
 	private const REGISTER = 'learniq';
 
-	private const ASSIGNMENT_SCHEMA = 'assignment';
+	/**
+	 * The schemas bound to a group whose pupils are stamped: an assignment
+	 * (homework) and a session (a lesson, wilgenboom/Detail "Om 13:15 uur
+	 * heeft ze gym.").
+	 */
+	private const GROUP_SCHEMAS = ['assignment', 'session'];
 
 	private const ENROLMENT_SCHEMA = 'enrolment';
 
@@ -106,7 +113,7 @@ class AssignmentLearnerRefsStamp implements IEventListener {
 			return;
 		}
 
-		if ($slug !== self::ASSIGNMENT_SCHEMA) {
+		if (in_array($slug, self::GROUP_SCHEMAS, true) === false) {
 			return;
 		}
 
