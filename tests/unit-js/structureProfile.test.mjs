@@ -725,8 +725,9 @@ test('the full profile is exactly the plain manifest build', () => {
 	// One more with ExamRegistrations (exam-registration-and-certificate-issue);
 	// 361 with SchoolActivities (school-activities-staff-side); 363 with
 	// ExamObjections and ExamObjectionDetail (exam-committee-today-and-keuzedelen T3);
-	// 364 with InvoicesNeedingAttention (academy-invoices-on-the-portal T3).
-	assert.equal(plain.pages.length, 364)
+	// 364 with InvoicesNeedingAttention (academy-invoices-on-the-portal T3);
+	// 363 once the screen address page became a dialog (secret-address-card).
+	assert.equal(plain.pages.length, 363)
 })
 
 test('menu-layout.json holds no profile key, so the full profile cannot gain an overlay', () => {
