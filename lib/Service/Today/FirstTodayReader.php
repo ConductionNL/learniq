@@ -344,6 +344,61 @@ class FirstTodayReader {
 	}//end pupilNamesOf()
 
 	/**
+	 * The name and group of pupils by their Nextcloud user ids, keyed by user id: only `fullName`, `givenName`,
+	 * `familyName` and `groupLabel`.
+	 *
+	 * Read without the caller's rights on purpose, and only for pupils that a record she could read points at
+	 * (an attendance flag's `learnerId`): a teamleider sees which pupils the school must report but may not read
+	 * a pupil's profile. Nothing else of the profile leaves this method.
+	 *
+	 * @param list<string> $userIds The pupils' user ids.
+	 *
+	 * @return array<string, array{fullName: string, givenName: string, familyName: string, groupLabel: string}>
+	 *
+	 * @spec openspec/specs/dashboard/spec.md#requirement-a-heads-today-lists-the-pupils-to-report-to-the-attendance-officer
+	 */
+	public function pupilNamesByUser(array $userIds): array {
+		$userIds = array_values(array_unique(array_filter($userIds, static fn ($id): bool => is_string($id) === true && $id !== '')));
+		if ($userIds === []) {
+			return [];
+		}
+
+		$found = $this->objectService->findAll(
+			config: [
+				'filters' => ['register' => self::REGISTER, 'schema' => 'learner-profile', 'ncUserId' => $userIds],
+				'limit'   => count($userIds),
+			],
+			_rbac: false
+		);
+
+		$names = [];
+		foreach ($found as $object) {
+			$row = $object;
+			if (is_object($object) === true && method_exists($object, 'jsonSerialize') === true) {
+				$row = $object->jsonSerialize();
+			}
+
+			$userId = '';
+			if (is_array($row) === true) {
+				$userId = (string)($row['ncUserId'] ?? '');
+			}
+
+			if ($userId === '' || in_array($userId, $userIds, true) === false || isset($names[$userId]) === true) {
+				continue;
+			}
+
+			$names[$userId] = [
+				'fullName'   => (string)($row['fullName'] ?? ''),
+				'givenName'  => (string)($row['givenName'] ?? ''),
+				'familyName' => (string)($row['familyName'] ?? ''),
+				'groupLabel' => (string)($row['groupLabel'] ?? ''),
+			];
+		}
+
+		return $names;
+	}//end pupilNamesByUser()
+
+	/**
 	 * Rows of a schema, read with the caller's own rights.
 	 *
 	 * @param string               $schema  The schema slug.

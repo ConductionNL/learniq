@@ -196,6 +196,25 @@ class TodayFirstController extends Controller {
 	}//end dropped()
 
 	/**
+	 * The pupils the school must still report to the attendance officer, for a head's Today (To report to the
+	 * attendance officer).
+	 *
+	 * @return JSONResponse `{rows, pupils}`; 401 without a user; 503 when the read failed.
+	 *
+	 * @spec openspec/specs/dashboard/spec.md#requirement-a-heads-today-lists-the-pupils-to-report-to-the-attendance-officer
+	 *
+	 * @no-admin-idor-exempt the attendance flags are read for the session user with her own rights; no id is
+	 *  taken from the request.
+	 */
+	#[NoAdminRequired]
+	public function toReport(): JSONResponse {
+		return $this->answer(
+			read: fn (IUser $user): ?array => $this->firstToday->toReportFor(user: $user, l10n: $this->l10n),
+			failed: $this->l10n->t('The pupils to report could not be read. Try again.')
+		);
+	}//end toReport()
+
+	/**
 	 * The pupils absent in the signed-in teacher's lessons of today, with why (Absent in my lessons).
 	 *
 	 * @return JSONResponse `{rows, absent, pupils, pupilsLine}`; 401 without a user; 503 when the read failed.

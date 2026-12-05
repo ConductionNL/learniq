@@ -7267,7 +7267,14 @@ OC.L10N.register(
         "Cancelled for %s.": "Vervalt voor %s.",
         "The cancelled lessons could not be read. Try again.": "De vervallen lessen konden niet worden gelezen. Probeer het opnieuw.",
         "lesson hours": "lesuren",
-        "_%n lesson hour_::_%n lesson hours_": ["%n lesuur","%n lesuren"]
+        "_%n lesson hour_::_%n lesson hours_": ["%n lesuur","%n lesuren"],
+        "To report to the attendance officer": "Te melden bij leerplicht",
+        "Nobody to report to the attendance officer": "Niemand te melden bij leerplicht",
+        "All absence": "Alle afwezigheid",
+        "no contact with home yet": "nog geen contact met thuis",
+        "last contact on %s": "laatste contact op %s",
+        "Mentor %1$s · %2$s": "Mentor %1$s · %2$s",
+        "The pupils to report could not be read. Try again.": "De te melden leerlingen konden niet worden gelezen. Probeer het opnieuw."
     },
     "nplurals=2; plural=(n != 1);"
 )
