@@ -38,6 +38,45 @@ function actionRuns(body: any, key: string): any[] {
 	return entries.filter((entry: any) => entry?.auditAction === 'action.run' && entry?.action === key)
 }
 
+/**
+ * A verified external-training record, made as a user would: the learner's
+ * profile, the record the learner submitted, an evidence file on it, and
+ * admin verifying it (the verification guard asks for evidence and refuses a
+ * verifier who submitted the record).
+ *
+ * @param fx The run's fixtures.
+ * @param learnerUid The learner's Nextcloud user id.
+ * @param record The record's own fields.
+ * @return The record's uuid.
+ */
+async function verifiedRecord(
+	fx: LiveFixtures,
+	learnerUid: string,
+	record: Record<string, unknown>,
+): Promise<string> {
+	const profileId = await fx.object('learner-profile', { ncUserId: learnerUid })
+	const recordId = await fx.object('external-training-record', {
+		...record,
+		learnerId: profileId,
+		submittedBy: learnerUid,
+	})
+	const admin = await fx.api()
+	const evidence = await admin.post(`${OBJECTS}/external-training-record/${recordId}/files`, {
+		data: { name: `bewijs-${fx.run}.txt`, content: 'Certificaat van deelname' },
+	})
+	if (!evidence.ok()) {
+		throw new Error(`uploading the evidence was refused: HTTP ${evidence.status()} ${(await evidence.text()).slice(0, 400)}`)
+	}
+	const verified = await admin.patch(`${OBJECTS}/external-training-record/${recordId}`, {
+		data: { lifecycle: 'verified' },
+	})
+	const body = await verified.json().catch(() => null)
+	if (!verified.ok() || body?.lifecycle !== 'verified') {
+		throw new Error(`verifying the record was refused: HTTP ${verified.status()} ${JSON.stringify(body).slice(0, 400)}`)
+	}
+	return recordId
+}
+
 test.describe('publish and sign as object actions', () => {
 	test.describe.configure({ mode: 'serial', timeout: 240_000 })
 
@@ -131,15 +170,12 @@ test.describe('publish and sign as object actions', () => {
 		await fx.ensureSigningKey()
 		const officer = await fx.user('officer', ['compliance-officers'])
 		const learner = await fx.user('signlearner', ['learners'])
-		const recordId = await fx.object('external-training-record', {
-			learnerId: learner.id,
+		const recordId = await verifiedRecord(fx, learner.id, {
 			title: `BHV herhaling ${fx.run}`,
 			provider: 'Extern opleidingsinstituut',
 			kind: 'classroom',
 			completedAt: '2026-11-02T09:00:00+01:00',
 			validUntil: '2028-11-02T00:00:00+01:00',
-			submittedBy: 'admin',
-			lifecycle: 'verified',
 		})
 
 		const api = await apiAs(officer.id, officer.password)
@@ -166,14 +202,11 @@ test.describe('publish and sign as object actions', () => {
 
 	test('a learner may not run sign', async () => {
 		const learner = await fx.user('signlearner2', ['learners'])
-		const recordId = await fx.object('external-training-record', {
-			learnerId: learner.id,
+		const recordId = await verifiedRecord(fx, learner.id, {
 			title: `EHBO ${fx.run}`,
 			provider: 'Extern opleidingsinstituut',
 			kind: 'classroom',
 			completedAt: '2026-11-03T09:00:00+01:00',
-			submittedBy: 'admin',
-			lifecycle: 'verified',
 		})
 
 		const api = await apiAs(learner.id, learner.password)
