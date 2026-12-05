@@ -39,7 +39,7 @@ use DateTimeImmutable;
 use DateTimeZone;
 use OCA\Learniq\Kernel\Contracts\SubmissionWindowGuardInterface;
 use OCA\OpenRegister\Lifecycle\GuardResult;
-use OCA\OpenRegister\Lifecycle\LifecycleGuardInterface;
+use OCA\OpenRegister\Lifecycle\LifecycleTransitionGuardInterface;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\IGroupManager;
 use Psr\Log\LoggerInterface;
@@ -61,7 +61,17 @@ use Psr\Log\LoggerInterface;
  *
  * @spec openspec/specs/assignments/spec.md#requirement-a-learner-hands-in-their-own-work-and-the-teacher-marks-it
  */
-class SubmissionWindowGuard implements LifecycleGuardInterface, SubmissionWindowGuardInterface {
+class SubmissionWindowGuard implements LifecycleTransitionGuardInterface, SubmissionWindowGuardInterface {
+	use DecidesOnStoredOwnership;
+
+	/**
+	 * The fields that say whose object this is; read from the stored object, not the payload.
+	 *
+	 * @return array<int, string>
+	 */
+	protected function storedOwnershipFields(): array {
+		return ['assignmentId', 'learnerIds'];
+	}//end storedOwnershipFields()
 
 	/**
 	 * OR register slug for Learniq objects.

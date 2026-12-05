@@ -44,7 +44,7 @@ declare(strict_types=1);
 namespace OCA\Learniq\Lifecycle;
 
 use OCA\OpenRegister\Lifecycle\GuardResult;
-use OCA\OpenRegister\Lifecycle\LifecycleGuardInterface;
+use OCA\OpenRegister\Lifecycle\LifecycleTransitionGuardInterface;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Service\TenantKeyService;
 use Psr\Log\LoggerInterface;
@@ -60,7 +60,17 @@ use Psr\Log\LoggerInterface;
  *
  * @spec openspec/specs/study-progress/spec.md#requirement-a-negative-bsa-decision-must-be-blocked-without-a-logged-issued-warning
  */
-class BsaDecisionGuard implements LifecycleGuardInterface {
+class BsaDecisionGuard implements LifecycleTransitionGuardInterface {
+	use DecidesOnStoredOwnership;
+
+	/**
+	 * The fields that say whose object this is; read from the stored object, not the payload.
+	 *
+	 * @return array<int, string>
+	 */
+	protected function storedOwnershipFields(): array {
+		return ['learnerId', 'programmeId', 'academicYear'];
+	}//end storedOwnershipFields()
 
 	private const LEARNIQ_REGISTER = 'learniq';
 	private const BSA_WARNING_SCHEMA = 'bsa-warning';

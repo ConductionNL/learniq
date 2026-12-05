@@ -36,7 +36,7 @@ namespace OCA\Learniq\Lifecycle;
 
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Lifecycle\GuardResult;
-use OCA\OpenRegister\Lifecycle\LifecycleGuardInterface;
+use OCA\OpenRegister\Lifecycle\LifecycleTransitionGuardInterface;
 use OCA\OpenRegister\Service\ObjectService;
 
 /**
@@ -44,7 +44,17 @@ use OCA\OpenRegister\Service\ObjectService;
  *
  * @spec openspec/specs/nextcloud-app/spec.md#requirement-a-learner-runs-the-transitions-on-their-own-rows
  */
-class LearnerOwnRowGuard implements LifecycleGuardInterface {
+class LearnerOwnRowGuard implements LifecycleTransitionGuardInterface {
+	use DecidesOnStoredOwnership;
+
+	/**
+	 * The fields that say whose object this is; read from the stored object, not the payload.
+	 *
+	 * @return array<int, string>
+	 */
+	protected function storedOwnershipFields(): array {
+		return ['learnerId', 'learningRecordExportId'];
+	}//end storedOwnershipFields()
 
 	/**
 	 * Constructor.

@@ -33,7 +33,7 @@ namespace OCA\Learniq\Lifecycle;
 use OCA\Learniq\Kernel\Contracts\CorrectionApprovalsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Lifecycle\GuardResult;
-use OCA\OpenRegister\Lifecycle\LifecycleGuardInterface;
+use OCA\OpenRegister\Lifecycle\LifecycleTransitionGuardInterface;
 use OCA\OpenRegister\Service\ObjectService;
 use Throwable;
 
@@ -42,7 +42,17 @@ use Throwable;
  *
  * @spec openspec/specs/governance-four-eyes/spec.md#requirement-second-approver-for-changes-to-approved-data
  */
-class DataCorrectionDecisionGuard implements LifecycleGuardInterface {
+class DataCorrectionDecisionGuard implements LifecycleTransitionGuardInterface {
+	use DecidesOnStoredOwnership;
+
+	/**
+	 * The fields that say whose object this is; read from the stored object, not the payload.
+	 *
+	 * @return array<int, string>
+	 */
+	protected function storedOwnershipFields(): array {
+		return ['requestedBy'];
+	}//end storedOwnershipFields()
 
 	/**
 	 * Constructor.
