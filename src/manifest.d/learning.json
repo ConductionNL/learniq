@@ -756,6 +756,8 @@
 			"config": {
 				"register": "learniq",
 				"schema": "Course",
+				"actionsFrom": "openregister",
+				"actionsInclude": ["publish"],
 				"_note": "Board LqCourse (G2): the lessons first, then the course as a card with its figures, the other lists as tabs, sharing outside the school beside it. The outline editor (chapters with lessons, move and add inline) is an nc-vue widget still to come.",
 				"lifecycleActions": {
 					"field": "lifecycle"

@@ -38,13 +38,10 @@ namespace OCA\Learniq\Controller;
 
 use OCA\Learniq\Kernel\AppIdentity;
 use OCA\Learniq\Kernel\Contracts\CallerTenantResolverInterface;
-use OCA\Learniq\Kernel\Contracts\CredentialSigningServiceInterface;
 use OCA\Learniq\Kernel\Contracts\ExternalTrainingImportInterface;
 use OCA\Learniq\Kernel\Contracts\ExternalTrainingServiceInterface;
+use OCA\Learniq\Kernel\Contracts\TrainingCredentialIssuerInterface;
 use OCA\Learniq\Service\ActionAuthService;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
-use OCA\OpenRegister\Service\ObjectService;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -65,8 +62,7 @@ class ExternalTrainingController extends Controller {
 	 * @param IUserSession $userSession Current user session.
 	 * @param ActionAuthService $actionAuth ADR-023 action authorization.
 	 * @param ExternalTrainingServiceInterface $trainingService External-training business logic.
-	 * @param ObjectService $objectService OR object query/persistence.
-	 * @param CredentialSigningServiceInterface $signingService Signs a credential before it is saved.
+	 * @param TrainingCredentialIssuerInterface $credentialIssuer Signs, saves and links a record's credential.
 	 * @param CallerTenantResolverInterface $callerTenant Resolves the caller's tenant.
 	 * @param ExternalTrainingImportInterface $trainingImport Checks and records an uploaded list.
 	 */
@@ -75,8 +71,7 @@ class ExternalTrainingController extends Controller {
 		private readonly IUserSession $userSession,
 		private readonly ActionAuthService $actionAuth,
 		private readonly ExternalTrainingServiceInterface $trainingService,
-		private readonly ObjectService $objectService,
-		private readonly CredentialSigningServiceInterface $signingService,
+		private readonly TrainingCredentialIssuerInterface $credentialIssuer,
 		private readonly CallerTenantResolverInterface $callerTenant,
 		private readonly ExternalTrainingImportInterface $trainingImport,
 	) {
@@ -197,6 +192,7 @@ class ExternalTrainingController extends Controller {
 	 *
 	 * @spec openspec/changes/archive/2026-06-15-external-training-recording/tasks.md
 	 * @spec openspec/changes/archive/2026-09-29-fix-cross-tenant-idor-planid-lookups/tasks.md#task-2
+	 * @spec openspec/changes/publish-and-sign-as-object-actions/tasks.md#1-shared-services
 	 */
 	#[NoAdminRequired]
 	public function issueCredential(string $recordId = ''): JSONResponse {
@@ -219,79 +215,16 @@ class ExternalTrainingController extends Controller {
 			return new JSONResponse(data: ['error' => 'Record not found'], statusCode: Http::STATUS_NOT_FOUND);
 		}
 
-		if (($record['lifecycle'] ?? '') !== 'verified') {
-			return new JSONResponse(
-				data: ['error' => 'Credential can only be issued for a verified record'],
-				statusCode: Http::STATUS_CONFLICT
-			);
-		}
+		$result = $this->credentialIssuer->issue(record: $record, issuedBy: $user->getUID());
 
-		if (($record['credentialId'] ?? '') !== '') {
-			// Idempotent: a credential already exists for this record.
-			return new JSONResponse(data: ['credentialId' => $record['credentialId']], statusCode: Http::STATUS_OK);
-		}
+		$response = new JSONResponse(data: $result['body'], statusCode: $result['status']);
+		// Deprecated: the record's declared `sign` action runs the same issuer.
+		$successor = '/index.php/apps/openregister/api/objects/learniq/external-training-record/' . rawurlencode($recordId) . '/actions/sign';
+		$response->addHeader('Deprecation', '@1796428800');
+		$response->addHeader('Link', '<' . $successor . '>; rel="successor-version"');
 
-		$payload = $this->trainingService->buildManualCredentialPayload(record: $record, issuedBy: $user->getUID());
-
-		$credentialId = $this->saveSignedCredential(payload: $payload, record: $record);
-		if ($credentialId === null) {
-			return new JSONResponse(
-				data: ['error' => 'The credential could not be signed. Generate the credential signing key in the Learniq admin settings first.'],
-				statusCode: Http::STATUS_CONFLICT
-			);
-		}
-
-		return new JSONResponse(data: ['credentialId' => $credentialId], statusCode: Http::STATUS_CREATED);
+		return $response;
 	}//end issueCredential()
-
-	/**
-	 * Sign a manual credential, save it, and link it back onto its record.
-	 *
-	 * Signs before the save: OR runs no lifecycle guard or action on a create
-	 * (learniq#182), and the signed fields are required. `lifecycle` is left to
-	 * OR's declared initial `issued`, as in CredentialIssuanceHandler. Nothing is
-	 * saved when the credential cannot be signed.
-	 *
-	 * @param array<string, mixed> $payload The unsigned credential payload.
-	 * @param array<string, mixed> $record  The verified external-training record.
-	 *
-	 * @return string|null The saved credential's id ('' when OR returned none), or null when unsigned.
-	 *
-	 * @throws \Exception When OpenRegister refuses the credential or the record save; it reaches the caller as before.
-	 *
-	 * @spec openspec/changes/archive/2026-06-15-external-training-recording/tasks.md
-	 */
-	private function saveSignedCredential(array $payload, array $record): ?string {
-		$signed = $this->signingService->sign(credential: $payload);
-		if ($signed === null) {
-			return null;
-		}
-
-		$signedId = (string)$signed['id'];
-		unset($signed['id']);
-
-		$saved = $this->objectService->saveObject(
-			object: $signed,
-			options: new ObjectSaveOptions(
-				target: new ObjectFindTarget(register: 'learniq', schema: 'credential'),
-				uuid: $signedId
-			)
-		);
-
-		$savedArr = $saved->jsonSerialize();
-		$credentialId = (string)($savedArr['id'] ?? ($savedArr['uuid'] ?? ''));
-
-		// Write the credentialId back onto the record so the link is queryable.
-		if ($credentialId !== '') {
-			$record['credentialId'] = $credentialId;
-			$this->objectService->saveObject(
-				object: $record,
-				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'learniq', schema: 'external-training-record'))
-			);
-		}
-
-		return $credentialId;
-	}//end saveSignedCredential()
 
 	/**
 	 * Report whether a learner is covered for a regulation, and by which class.

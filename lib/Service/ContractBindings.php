@@ -71,6 +71,7 @@ use OCA\Learniq\Kernel\Contracts\CourseQualityScoreEvaluatorInterface;
 use OCA\Learniq\Kernel\Contracts\CourseShareExportServiceInterface;
 use OCA\Learniq\Kernel\Contracts\CourseStoreDescriptorInterface;
 use OCA\Learniq\Kernel\Contracts\CourseStoreInstallerInterface;
+use OCA\Learniq\Kernel\Contracts\CourseStorePublicationInterface;
 use OCA\Learniq\Kernel\Contracts\CourseStorePublisherInterface;
 use OCA\Learniq\Kernel\Contracts\CourseTemplateServiceInterface;
 use OCA\Learniq\Kernel\Contracts\CredentialLearnerInterface;
@@ -99,6 +100,7 @@ use OCA\Learniq\Kernel\Contracts\ExchangeDisclosureInterface;
 use OCA\Learniq\Kernel\Contracts\ExchangeGateServiceInterface;
 use OCA\Learniq\Kernel\Contracts\ExchangeImportLandingInterface;
 use OCA\Learniq\Kernel\Contracts\ExcuseRequestStaffOwnerInterface;
+use OCA\Learniq\Kernel\Contracts\TrainingCredentialIssuerInterface;
 use OCA\Learniq\Kernel\Contracts\ExternalTrainingImportInterface;
 use OCA\Learniq\Kernel\Contracts\ExternalTrainingServiceInterface;
 use OCA\Learniq\Kernel\Contracts\HourPlanActivityServiceInterface;
@@ -227,6 +229,7 @@ use OCA\Learniq\Service\CourseDay\PlannerTodayService;
 use OCA\Learniq\Service\CourseDay\SessionPartsService;
 use OCA\Learniq\Service\CourseStore\CourseStoreDescriptor;
 use OCA\Learniq\Service\CourseStore\CourseStoreInstaller;
+use OCA\Learniq\Service\CourseStore\CourseStorePublication;
 use OCA\Learniq\Service\CourseStore\CourseStorePublisher;
 use OCA\Learniq\Service\CourseStore\StoreAccessService;
 use OCA\Learniq\Service\Enrolment\BulkEnrolService;
@@ -345,6 +348,7 @@ final class ContractBindings {
 		CourseShareExportServiceInterface::class => CourseShareExportService::class,
 		CourseStoreDescriptorInterface::class => CourseStoreDescriptor::class,
 		CourseStoreInstallerInterface::class => CourseStoreInstaller::class,
+		CourseStorePublicationInterface::class => CourseStorePublication::class,
 		CourseStorePublisherInterface::class => CourseStorePublisher::class,
 		CourseTemplateServiceInterface::class => CourseTemplateService::class,
 		CredentialLearnerInterface::class => CredentialLearner::class,
@@ -377,6 +381,7 @@ final class ContractBindings {
 		ExchangeGateServiceInterface::class => ExchangeGateService::class,
 		ExchangeImportLandingInterface::class => ExchangeImportLanding::class,
 		ExcuseRequestStaffOwnerInterface::class => ExcuseRequestStaffOwner::class,
+		TrainingCredentialIssuerInterface::class => ExternalTrainingCredentialIssuer::class,
 		ExternalTrainingImportInterface::class => ExternalTrainingImport::class,
 		ExternalTrainingServiceInterface::class => ExternalTrainingService::class,
 		HourPlanActivityServiceInterface::class => HourPlanActivityService::class,
