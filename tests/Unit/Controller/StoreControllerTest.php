@@ -28,6 +28,7 @@ use OCA\Learniq\Service\ActionAuthService;
 use OCA\Learniq\Service\CourseShareExportService;
 use OCA\Learniq\Service\CourseStore\CourseStoreDescriptor;
 use OCA\Learniq\Service\CourseStore\CourseStoreInstaller;
+use OCA\Learniq\Service\CourseStore\CourseStorePublication;
 use OCA\Learniq\Service\CourseStore\CourseStorePublisher;
 use OCA\OpenRegister\AppHost\Service\GenericStoreService;
 use OCA\OpenRegister\AppHost\Service\StoreDescriptor;
@@ -45,6 +46,7 @@ use Psr\Log\NullLogger;
  * @uses   \OCA\Learniq\Service\CourseStore\CourseStoreDescriptor
  * @uses   \OCA\Learniq\Exception\SharingBlockedException
  * @uses   \OCA\Learniq\Controller\CourseInstallRequest
+ * @uses   \OCA\Learniq\Service\CourseStore\CourseStorePublication
  */
 class StoreControllerTest extends TestCase {
 
@@ -114,8 +116,7 @@ class StoreControllerTest extends TestCase {
 			storeService: $this->storeService,
 			descriptor: new CourseStoreDescriptor($this->createMock(ActionAuthService::class)),
 			installer: $this->installer,
-			publisher: $this->publisher,
-			shareService: $this->shareService,
+			publication: new CourseStorePublication($this->publisher, $this->shareService, ($this->logger ?? new NullLogger())),
 			userSession: $userSession,
 			actionAuth: $this->actionAuth,
 			logger: ($this->logger ?? new NullLogger()),

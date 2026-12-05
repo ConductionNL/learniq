@@ -25,6 +25,7 @@ use OCA\Learniq\Controller\ExternalTrainingController;
 use OCA\Learniq\Service\ActionAuthService;
 use OCA\Learniq\Service\CallerTenantResolver;
 use OCA\Learniq\Service\CredentialSigningService;
+use OCA\Learniq\Service\ExternalTrainingCredentialIssuer;
 use OCA\Learniq\Service\ExternalTrainingImport;
 use OCA\Learniq\Service\ExternalTrainingService;
 use OCA\OpenRegister\Service\ObjectService;
@@ -91,8 +92,11 @@ class ExternalTrainingControllerBulkRecordTest extends TestCase {
 			userSession: $session,
 			actionAuth: $this->createMock(ActionAuthService::class),
 			trainingService: $this->training,
-			objectService: $this->objects,
-			signingService: $this->createMock(CredentialSigningService::class),
+			credentialIssuer: new ExternalTrainingCredentialIssuer(
+				$this->training,
+				$this->createMock(CredentialSigningService::class),
+				$this->objects
+			),
 			callerTenant: $this->tenant,
 			trainingImport: $this->import,
 		);

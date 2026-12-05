@@ -29,6 +29,7 @@ use OCA\Learniq\Controller\ExternalTrainingController;
 use OCA\Learniq\Service\ActionAuthService;
 use OCA\Learniq\Service\CallerTenantResolver;
 use OCA\Learniq\Service\CredentialSigningService;
+use OCA\Learniq\Service\ExternalTrainingCredentialIssuer;
 use OCA\Learniq\Service\ExternalTrainingService;
 use OCA\Learniq\Tests\Support\ContractImplementations;
 use OCA\Learniq\Tests\Support\OrEntityFactory;
@@ -194,6 +195,11 @@ class ExternalTrainingControllerCrossTenantTest extends TestCase {
 				ExternalTrainingService::class => ($training ?? $this->createMock(ExternalTrainingService::class)),
 				CredentialSigningService::class => ($signing ?? $this->createMock(CredentialSigningService::class)),
 				CallerTenantResolver::class => new CallerTenantResolver($config, $objectService),
+				ExternalTrainingCredentialIssuer::class => new ExternalTrainingCredentialIssuer(
+					($training ?? $this->createMock(ExternalTrainingService::class)),
+					($signing ?? $this->createMock(CredentialSigningService::class)),
+					$objectService
+				),
 				// requireAction() returns void on success: the authorised case.
 				ActionAuthService::class => $this->createMock(ActionAuthService::class),
 				default => $this->createStub($type->getName()),
