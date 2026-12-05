@@ -280,7 +280,7 @@ class ExternalTrainingServiceTest extends TestCase {
 
 		$this->assertSame('learner-1', $payload['learnerId']);
 		$this->assertSame('manual', $payload['source']);
-		$this->assertSame('certificate', $payload['kind'], 'a kind the Credential schema allows');
+		$this->assertSame(expected: 'certificate', actual: $payload['kind'], message: 'a kind the Credential schema allows');
 		$this->assertSame('2027-06-10T10:00:00Z', $payload['expiresAt'], 'validUntil maps to expiresAt');
 		$this->assertSame('2026-06-10T10:00:00Z', $payload['issuedAt']);
 		$this->assertSame('NIS2', $payload['regulationSlug']);
