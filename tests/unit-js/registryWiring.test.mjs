@@ -76,7 +76,7 @@ test('a page entry is exactly the page() wrapper shape', () => {
 	for (const [name, entry] of pages) {
 		assert.deepEqual(Object.keys(entry).sort(), ['component', 'kind'], name)
 	}
-	assert.equal(registry.RollCallView.component.file, './views/RollCallView.vue')
+	assert.equal(registry.CheckInPage.component.file, './views/CheckInPage.vue')
 })
 
 test('a modal that declares its props declares an object schema', () => {
