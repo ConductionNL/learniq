@@ -435,8 +435,52 @@ class EmployerSitePages implements EmployerSitePagesInterface {
 			$this->certificatesCollection(),
 			$this->companyCollection(),
 			self::EMPLOYER_EDITIONS,
+			$this->noticesCollection(),
 		];
 	}//end collections()
+
+	/**
+	 * The institute's messages about her company's enrolments, in her
+	 * Berichten (board warmtepompacademie/Berichten): the line, the text,
+	 * who sent it in which role ("Rob Maas, administratie") and the
+	 * enrolment it is about ("inschrijving I-2026-0412"), linked to that
+	 * enrolment's page. CourseNoticeStamp writes the sender line, the
+	 * enrolment line and the link on every save, so the portal only reads
+	 * fields.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-company-reads-the-institutes-messages-about-its-enrolments
+	 */
+	public function noticesCollection(): array {
+		return $this->direct(
+			id: 'employerNotices',
+			schema: 'course-notice',
+			label: 'Messages from the academy',
+			fields: [
+				self::CLAIM,
+				'bookingRef',
+				'noticeSubject',
+				'noticeText',
+				'noticeAt',
+				'senderLine',
+				'aboutLine',
+				'aboutLink',
+			],
+			extra: [
+				'kind' => 'inbox',
+				'defaultSort' => ['field' => 'noticeAt', 'direction' => 'desc'],
+				'messageFields' => [
+					'subject' => 'noticeSubject',
+					'body' => 'noticeText',
+					'receivedAt' => 'noticeAt',
+				],
+				'senderRoleField' => 'senderLine',
+				'aboutField' => 'aboutLine',
+				'aboutLinkField' => 'aboutLink',
+			]
+		);
+	}//end noticesCollection()
 
 	/**
 	 * Every booking field she reads on an opened booking, in words: portaliq

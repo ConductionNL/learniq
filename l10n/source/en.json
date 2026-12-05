@@ -6761,7 +6761,24 @@
         "_of %n talk planned_::_of %n talks planned_": [
             "of %n talk planned",
             "of %n talks planned"
-        ]
+        ],
+        "Course notice": "Course notice",
+        "A message from the institute to a company about one of its enrolments (a course booking): the line, the text, who sent it in which role and when. The company's contact reads it in her Berichten, with the enrolment it is about and a link to it. The sender line, the enrolment line and the link are written by the server on every save (CourseNoticeStamp), so the portal only reads fields. Any course provider uses the same shape.": "A message from the institute to a company about one of its enrolments (a course booking): the line, the text, who sent it in which role and when. The company's contact reads it in her Berichten, with the enrolment it is about and a link to it. The sender line, the enrolment line and the link are written by the server on every save (CourseNoticeStamp), so the portal only reads fields. Any course provider uses the same shape.",
+        "The company the message is for, the key the employer's portal reads it by.": "The company the message is for, the key the employer's portal reads it by.",
+        "The enrolment (course booking) the message is about.": "The enrolment (course booking) the message is about.",
+        "Enrolment number": "Enrolment number",
+        "A copy of the enrolment's number, for example \"I-2026-0412\".": "A copy of the enrolment's number, for example \"I-2026-0412\".",
+        "The line the company reads in its messages.": "The line the company reads in its messages.",
+        "The text of the message.": "The text of the message.",
+        "The name of the person at the institute who sent it.": "The name of the person at the institute who sent it.",
+        "Sender's role": "Sender's role",
+        "The sender's role at the institute, for example \"administratie\" or \"planning\".": "The sender's role at the institute, for example \"administratie\" or \"planning\".",
+        "When the message reached the company.": "When the message reached the company.",
+        "Who sent it, in which role (\"Rob Maas, administratie\"). Written by the server from the sender's name and role; a value sent for it is replaced.": "Who sent it, in which role (\"Rob Maas, administratie\"). Written by the server from the sender's name and role; a value sent for it is replaced.",
+        "The enrolment the message is about (\"inschrijving I-2026-0412\"). Written by the server from the enrolment number; a value sent for it is replaced.": "The enrolment the message is about (\"inschrijving I-2026-0412\"). Written by the server from the enrolment number; a value sent for it is replaced.",
+        "About link": "About link",
+        "The path of the enrolment on the company's portal. Written by the server from the enrolment; portaliq draws it only as a path on its own site.": "The path of the enrolment on the company's portal. Written by the server from the enrolment; portaliq draws it only as a path on its own site.",
+        "Messages from the academy": "Messages from the academy"
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"
