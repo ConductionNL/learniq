@@ -672,7 +672,8 @@
 						"gridX": 0,
 						"gridY": 0,
 						"gridWidth": 12,
-						"gridHeight": 8
+						"gridHeight": 8,
+						"showTitle": false
 					}
 				]
 			}
@@ -831,7 +832,8 @@
 						"gridX": 0,
 						"gridY": 0,
 						"gridWidth": 12,
-						"gridHeight": 8
+						"gridHeight": 8,
+						"showTitle": false
 					}
 				]
 			}
