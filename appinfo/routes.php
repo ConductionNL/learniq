@@ -456,6 +456,8 @@ return \OCA\Learniq\Middleware\Support\ApiPathAliases::withVersionedAliases([
         ['name' => 'todayFirst#dropped', 'url' => '/api/today/dropped', 'verb' => 'GET'],
         // To report to the attendance officer on a head's Today (board vaartveld/LqRoleC, Te melden bij leerplicht).
         ['name' => 'todayFirst#toReport', 'url' => '/api/today/to-report', 'verb' => 'GET'],
+        // Absence and results per year on a head's Today (board vaartveld/LqRoleC, Afwezigheid en resultaten per leerjaar).
+        ['name' => 'todayFirst#perYear', 'url' => '/api/today/per-year', 'verb' => 'GET'],
         // Today in my mentor group on a mentor's Today (board vaartveld/LqRoleB, Vandaag in H4b): her group's lessons worth knowing about.
         ['name' => 'todayFirst#groupDay', 'url' => '/api/today/mentor-group', 'verb' => 'GET'],
         // Signals in my class on a mentor's Today (board vaartveld/LqRoleB): one row per pupil with a signal, with its kind.

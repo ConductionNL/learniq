@@ -6742,7 +6742,17 @@
         "no contact with home yet": "no contact with home yet",
         "last contact on %s": "last contact on %s",
         "Mentor %1$s · %2$s": "Mentor %1$s · %2$s",
-        "The pupils to report could not be read. Try again.": "The pupils to report could not be read. Try again."
+        "The pupils to report could not be read. Try again.": "The pupils to report could not be read. Try again.",
+        "Absence and results per year": "Absence and results per year",
+        "Present today": "Present today",
+        "Without notice": "Without notice",
+        "3 or more insufficient": "3 or more insufficient",
+        "Absence over four weeks": "Absence over four weeks",
+        "No groups with a year": "No groups with a year",
+        "Absence and results per year could not be read. Try again.": "Absence and results per year could not be read. Try again.",
+        "Year %s": "Year %s",
+        "%1$s of %2$s": "%1$s of %2$s",
+        "Year group": "Year group"
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"

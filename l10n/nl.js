@@ -7274,7 +7274,16 @@ OC.L10N.register(
         "no contact with home yet": "nog geen contact met thuis",
         "last contact on %s": "laatste contact op %s",
         "Mentor %1$s · %2$s": "Mentor %1$s · %2$s",
-        "The pupils to report could not be read. Try again.": "De te melden leerlingen konden niet worden gelezen. Probeer het opnieuw."
+        "The pupils to report could not be read. Try again.": "De te melden leerlingen konden niet worden gelezen. Probeer het opnieuw.",
+        "Absence and results per year": "Afwezigheid en resultaten per leerjaar",
+        "Without notice": "Zonder melding",
+        "3 or more insufficient": "3 of meer onvoldoendes",
+        "Absence over four weeks": "Afwezigheid over vier weken",
+        "No groups with a year": "Geen groepen met een leerjaar",
+        "Absence and results per year could not be read. Try again.": "Afwezigheid en resultaten per leerjaar konden niet worden gelezen. Probeer het opnieuw.",
+        "Year %s": "Leerjaar %s",
+        "%1$s of %2$s": "%1$s van %2$s",
+        "Year group": "Leerjaar"
     },
     "nplurals=2; plural=(n != 1);"
 )
