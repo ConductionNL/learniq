@@ -7250,7 +7250,9 @@ OC.L10N.register(
         "When the mentor last reminded the pupil. At most one reminder a day. Written by the server.": "Wanneer de mentor de leerling het laatst herinnerde. Hoogstens één herinnering per dag. Door de server geschreven.",
         "Without notice, this week": "Zonder melding, deze week",
         "of {byTile.pupilsPresentToday.total} · {byTile.pupilsPresentToday.reported} reported absent, {byTile.pupilsPresentToday.unreported} without notice": "van {byTile.pupilsPresentToday.total} · {byTile.pupilsPresentToday.reported} afgemeld, {byTile.pupilsPresentToday.unreported} zonder melding",
-        "lesson hours · last week {byTile.unexcusedHoursThisWeek.lastWeek}": "lesuren · vorige week {byTile.unexcusedHoursThisWeek.lastWeek}"
+        "lesson hours · last week {byTile.unexcusedHoursThisWeek.lastWeek}": "lesuren · vorige week {byTile.unexcusedHoursThisWeek.lastWeek}",
+        "School today": "School vandaag",
+        "Nothing to act on for the school today": "Vandaag niets te doen voor de school"
     },
     "nplurals=2; plural=(n != 1);"
 )

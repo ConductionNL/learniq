@@ -173,6 +173,8 @@ function todayView(id) {
 	const placed = new Set(layout.map((item) => item.widgetId))
 	return { widgets: TODAY.config.widgets.filter((widget) => placed.has(widget.id)), layout }
 }
+/** The head's view of Today: the first card and her tiles right under it (board vaartveld/LqRoleC). */
+const SCHOOL = todayView('school')
 /** The Docent view of Today: the grid LqDashboard draws. */
 const TEACHER = todayView('teacher')
 /** The Mentor view of Today: the signals of the pupils the reader mentors. */
@@ -2270,14 +2272,33 @@ test('learners and guardians get no Learners caption', () => {
 test('Today offers the role choice Docent | Mentor as the board draws it', () => {
 	assert.deepEqual(
 		TODAY.config.views.map((view) => [view.id, view.label]),
-		[['teacher', 'Teacher'], ['mentor', 'Mentor'], ['bpv', 'BPV coach']],
+		[['school', 'School today'], ['teacher', 'Teacher'], ['mentor', 'Mentor'], ['bpv', 'BPV coach']],
 	)
-	assert.equal(TODAY.config.defaultView, 'teacher')
+	// A view that is not offered is skipped, so a teacher still opens on Teacher.
+	assert.equal(TODAY.config.defaultView, 'school')
 	assert.deepEqual(TODAY.config.layout, [])
-	const placed = new Set([...TEACHER.layout, ...MENTOR.layout, ...BPV.layout].map((item) => item.widgetId))
+	const placed = new Set([...SCHOOL.layout, ...TEACHER.layout, ...MENTOR.layout, ...BPV.layout].map((item) => item.widgetId))
 	for (const widget of TODAY.config.widgets) {
 		assert.ok(placed.has(widget.id), `${widget.id} is placed in no view`)
 	}
+})
+
+test('a head gets the School today view, the first card with her tiles right under it, and no Teacher view', () => {
+	// Board vaartveld/LqRoleC: the teamleider's Today has no view switch and
+	// no teacher widgets; the head's four tiles sit right under the first card.
+	const counts = '/apps/learniq/api/today/counts'
+	const condition = (id) => TODAY.config.views.find((view) => view.id === id).visibleWhen
+	assert.deepEqual(condition('school'), { endpoint: counts, field: 'role', op: 'eq', value: 'head' })
+	assert.deepEqual(condition('teacher'), { endpoint: counts, field: 'role', op: 'neq', value: 'head' })
+	const rows = [...SCHOOL.layout].sort((a, b) => a.gridY - b.gridY).map((item) => [item.widgetId, item.gridX, item.gridWidth])
+	assert.deepEqual(rows, [
+		['today-first-rule', 0, 12],
+		['today-role-tiles', 0, 12],
+		['today-dashboards', 0, 12],
+	])
+	const first = SCHOOL.layout.find((item) => item.widgetId === 'today-first-rule')
+	const tiles = SCHOOL.layout.find((item) => item.widgetId === 'today-role-tiles')
+	assert.equal(tiles.gridY, first.gridY + first.gridHeight)
 })
 
 test('the BPV view is offered to a school coach and counts only her own placements', () => {
