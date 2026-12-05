@@ -321,7 +321,6 @@
 			v-if="subscribing"
 			dialog
 			v-bind="calendarFeed"
-			data-testid="calendar-feed-dialog"
 			@close="subscribing = false" />
 	</div>
 </template>
