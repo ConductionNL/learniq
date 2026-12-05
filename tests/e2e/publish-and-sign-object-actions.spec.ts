@@ -25,14 +25,17 @@ import { apiAs, LiveFixtures } from './live-fixtures.ts'
 const OBJECTS = '/index.php/apps/openregister/api/objects/learniq'
 
 /**
- * The action-run entries in an object's action history.
+ * The action-run entries in an object's action history. The history route
+ * answers `{results: [...]}`; each entry names the declared action in
+ * `action` and the audit kind in `auditAction` (`action.run`).
  *
  * @param body The parsed history response.
- * @return The entries whose action is `action.run`.
+ * @param key The declared action's key.
+ * @return The entries that are runs of that action.
  */
-function actionRuns(body: any): any[] {
+function actionRuns(body: any, key: string): any[] {
 	const entries = Array.isArray(body) ? body : (body?.results ?? body?.history ?? [])
-	return entries.filter((entry: any) => entry?.action === 'action.run')
+	return entries.filter((entry: any) => entry?.auditAction === 'action.run' && entry?.action === key)
 }
 
 test.describe('publish and sign as object actions', () => {
@@ -73,7 +76,7 @@ test.describe('publish and sign as object actions', () => {
 
 		const history = await api.get(`${OBJECTS}/course/${courseId}/actions/history`)
 		expect(history.ok()).toBe(true)
-		expect(actionRuns(await history.json())).toHaveLength(1)
+		expect(actionRuns(await history.json(), 'publish')).toHaveLength(1)
 	})
 
 	test('publish refuses confirmations that are not true, per field', async () => {
@@ -87,13 +90,24 @@ test.describe('publish and sign as object actions', () => {
 		})
 
 		const api = await apiAs(lead.id, lead.password)
-		const run = await api.post(`${OBJECTS}/course/${courseId}/actions/publish`, {
-			data: { inputs: { noPupilData: false } },
-		})
-		expect(run.status()).toBe(422)
-		const text = JSON.stringify(await run.json())
-		expect(text).toContain('noPupilData')
-		expect(text).toContain('rightsCleared')
+		// OpenRegister names the field it refuses (`errors[].field`); it reports
+		// the first failing field, so each confirmation is refused on its own.
+		for (const [field, inputs] of [
+			['noPupilData', { noPupilData: false, rightsCleared: true }],
+			['rightsCleared', { noPupilData: true, rightsCleared: false }],
+		] as const) {
+			const run = await api.post(`${OBJECTS}/course/${courseId}/actions/publish`, {
+				data: { inputs },
+			})
+			expect(run.status()).toBe(422)
+			const body = await run.json()
+			expect(body.error).toBe('invalid-inputs')
+			expect((body.errors ?? []).map((e: any) => e.field)).toContain(field)
+		}
+
+		// Nothing ran: a refused input writes no run.
+		const history = await api.get(`${OBJECTS}/course/${courseId}/actions/history`)
+		expect(actionRuns(await history.json(), 'publish')).toHaveLength(0)
 	})
 
 	test('a learner may not run publish', async () => {
@@ -147,7 +161,7 @@ test.describe('publish and sign as object actions', () => {
 
 		const history = await api.get(`${OBJECTS}/external-training-record/${recordId}/actions/history`)
 		expect(history.ok()).toBe(true)
-		expect(actionRuns(await history.json())).toHaveLength(1)
+		expect(actionRuns(await history.json(), 'sign')).toHaveLength(1)
 	})
 
 	test('a learner may not run sign', async () => {
