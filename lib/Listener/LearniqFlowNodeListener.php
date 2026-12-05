@@ -83,7 +83,7 @@ class LearniqFlowNodeListener implements IEventListener {
 	 * @return void
 	 */
 	public function handle(Event $event): void {
-		if (is_a($event, self::EVENT) === false || method_exists($event, 'registerNode') === false) {
+		if (is_a($event, self::EVENT) === false) {
 			return;
 		}
 
