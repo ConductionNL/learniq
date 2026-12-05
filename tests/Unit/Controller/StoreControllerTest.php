@@ -116,7 +116,7 @@ class StoreControllerTest extends TestCase {
 			storeService: $this->storeService,
 			descriptor: new CourseStoreDescriptor($this->createMock(ActionAuthService::class)),
 			installer: $this->installer,
-			publication: new CourseStorePublication($this->publisher, $this->shareService, ($this->logger ?? new NullLogger())),
+			publication: new CourseStorePublication(publisher: $this->publisher, shareService: $this->shareService, logger: ($this->logger ?? new NullLogger())),
 			userSession: $userSession,
 			actionAuth: $this->actionAuth,
 			logger: ($this->logger ?? new NullLogger()),

@@ -37,10 +37,25 @@ use PHPUnit\Framework\TestCase;
  */
 class ExternalTrainingCredentialIssuerTest extends TestCase {
 
+	/**
+	 * The training double.
+	 *
+	 * @var ExternalTrainingService&MockObject
+	 */
 	private ExternalTrainingService&MockObject $training;
 
+	/**
+	 * The signing double.
+	 *
+	 * @var CredentialSigningService&MockObject
+	 */
 	private CredentialSigningService&MockObject $signing;
 
+	/**
+	 * The objects double.
+	 *
+	 * @var ObjectService&MockObject
+	 */
 	private ObjectService&MockObject $objects;
 
 	/**
@@ -57,9 +72,9 @@ class ExternalTrainingCredentialIssuerTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->training = $this->createMock(ExternalTrainingService::class);
-		$this->signing  = $this->createMock(CredentialSigningService::class);
-		$this->objects  = $this->createMock(ObjectService::class);
+		$this->training = $this->createMock(originalClassName: ExternalTrainingService::class);
+		$this->signing  = $this->createMock(originalClassName: CredentialSigningService::class);
+		$this->objects  = $this->createMock(originalClassName: ObjectService::class);
 		$this->saves    = [];
 		$this->objects->method('saveObject')->willReturnCallback(
 			function (array|ObjectEntity $object, ObjectSaveOptions $options = new ObjectSaveOptions()): ObjectEntity {
@@ -82,7 +97,7 @@ class ExternalTrainingCredentialIssuerTest extends TestCase {
 	 * @return ExternalTrainingCredentialIssuer
 	 */
 	private function issuer(): ExternalTrainingCredentialIssuer {
-		return new ExternalTrainingCredentialIssuer($this->training, $this->signing, $this->objects);
+		return new ExternalTrainingCredentialIssuer(trainingService: $this->training, signingService: $this->signing, objectService: $this->objects);
 	}//end issuer()
 
 	/**
@@ -105,11 +120,11 @@ class ExternalTrainingCredentialIssuerTest extends TestCase {
 	public function testNotVerified(): void {
 		$this->signing->expects(self::never())->method('sign');
 
-		$result = $this->issuer()->issue(self::record('submitted'), 'officer-1');
+		$result = $this->issuer()->issue(self::record(lifecycle: 'submitted'), 'officer-1');
 
-		self::assertSame(Http::STATUS_CONFLICT, $result['status']);
-		self::assertSame('Credential can only be issued for a verified record', $result['body']['error']);
-		self::assertSame([], $this->saves);
+		self::assertSame(expected: Http::STATUS_CONFLICT, actual: $result['status']);
+		self::assertSame(expected: 'Credential can only be issued for a verified record', actual: $result['body']['error']);
+		self::assertSame(expected: [], actual: $this->saves);
 	}//end testNotVerified()
 
 	/**
@@ -120,10 +135,10 @@ class ExternalTrainingCredentialIssuerTest extends TestCase {
 	public function testAlreadyIssued(): void {
 		$this->signing->expects(self::never())->method('sign');
 
-		$result = $this->issuer()->issue(self::record('verified', 'cred-9'), 'officer-1');
+		$result = $this->issuer()->issue(self::record(lifecycle: 'verified', credentialId: 'cred-9'), 'officer-1');
 
-		self::assertSame(['status' => Http::STATUS_OK, 'body' => ['credentialId' => 'cred-9']], $result);
-		self::assertSame([], $this->saves);
+		self::assertSame(expected: ['status' => Http::STATUS_OK, 'body' => ['credentialId' => 'cred-9']], actual: $result);
+		self::assertSame(expected: [], actual: $this->saves);
 	}//end testAlreadyIssued()
 
 	/**
@@ -135,13 +150,13 @@ class ExternalTrainingCredentialIssuerTest extends TestCase {
 		$this->training->method('buildManualCredentialPayload')->willReturn(['name' => 'BHV']);
 		$this->signing->method('sign')->willReturn(null);
 
-		$result = $this->issuer()->issue(self::record('verified'), 'officer-1');
+		$result = $this->issuer()->issue(self::record(lifecycle: 'verified'), 'officer-1');
 
 		self::assertSame(
-			['status' => Http::STATUS_CONFLICT, 'body' => ['error' => ExternalTrainingCredentialIssuer::NO_SIGNING_KEY]],
-			$result
+			expected: ['status' => Http::STATUS_CONFLICT, 'body' => ['error' => ExternalTrainingCredentialIssuer::NO_SIGNING_KEY]],
+			actual: $result
 		);
-		self::assertSame([], $this->saves);
+		self::assertSame(expected: [], actual: $this->saves);
 	}//end testNoSigningKey()
 
 	/**
@@ -151,19 +166,19 @@ class ExternalTrainingCredentialIssuerTest extends TestCase {
 	 */
 	public function testIssued(): void {
 		$this->training->expects(self::once())->method('buildManualCredentialPayload')
-			->with(self::record('verified'), 'officer-1')
+			->with(self::record(lifecycle: 'verified'), 'officer-1')
 			->willReturn(['name' => 'BHV']);
 		$this->signing->method('sign')->with(['name' => 'BHV'])
 			->willReturn(['id' => 'cred-1', 'name' => 'BHV', 'signature' => 'signed-value']);
 
-		$result = $this->issuer()->issue(self::record('verified'), 'officer-1');
+		$result = $this->issuer()->issue(self::record(lifecycle: 'verified'), 'officer-1');
 
-		self::assertSame(['status' => Http::STATUS_CREATED, 'body' => ['credentialId' => 'cred-1']], $result);
-		self::assertCount(2, $this->saves);
-		self::assertSame('credential', $this->saves[0]['schema']);
-		self::assertSame('cred-1', $this->saves[0]['uuid']);
-		self::assertArrayNotHasKey('id', $this->saves[0]['object']);
-		self::assertSame('external-training-record', $this->saves[1]['schema']);
-		self::assertSame('cred-1', $this->saves[1]['object']['credentialId']);
+		self::assertSame(expected: ['status' => Http::STATUS_CREATED, 'body' => ['credentialId' => 'cred-1']], actual: $result);
+		self::assertCount(expectedCount: 2, haystack: $this->saves);
+		self::assertSame(expected: 'credential', actual: $this->saves[0]['schema']);
+		self::assertSame(expected: 'cred-1', actual: $this->saves[0]['uuid']);
+		self::assertArrayNotHasKey(key: 'id', array: $this->saves[0]['object']);
+		self::assertSame(expected: 'external-training-record', actual: $this->saves[1]['schema']);
+		self::assertSame(expected: 'cred-1', actual: $this->saves[1]['object']['credentialId']);
 	}//end testIssued()
 }//end class

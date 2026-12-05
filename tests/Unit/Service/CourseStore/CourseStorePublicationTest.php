@@ -37,10 +37,25 @@ use Psr\Log\NullLogger;
  */
 class CourseStorePublicationTest extends TestCase {
 
+	/**
+	 * The publisher double.
+	 *
+	 * @var CourseStorePublisher&MockObject
+	 */
 	private CourseStorePublisher&MockObject $publisher;
 
+	/**
+	 * The shareService double.
+	 *
+	 * @var CourseShareExportService&MockObject
+	 */
 	private CourseShareExportService&MockObject $shareService;
 
+	/**
+	 * The user double.
+	 *
+	 * @var IUser&MockObject
+	 */
 	private IUser&MockObject $user;
 
 	/**
@@ -50,9 +65,9 @@ class CourseStorePublicationTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->publisher    = $this->createMock(CourseStorePublisher::class);
-		$this->shareService = $this->createMock(CourseShareExportService::class);
-		$this->user         = $this->createMock(IUser::class);
+		$this->publisher    = $this->createMock(originalClassName: CourseStorePublisher::class);
+		$this->shareService = $this->createMock(originalClassName: CourseShareExportService::class);
+		$this->user         = $this->createMock(originalClassName: IUser::class);
 		$this->user->method('getUID')->willReturn('docent-07');
 	}//end setUp()
 
@@ -62,7 +77,7 @@ class CourseStorePublicationTest extends TestCase {
 	 * @return CourseStorePublication
 	 */
 	private function publication(): CourseStorePublication {
-		return new CourseStorePublication($this->publisher, $this->shareService, new NullLogger());
+		return new CourseStorePublication(publisher: $this->publisher, shareService: $this->shareService, logger: new NullLogger());
 	}//end publication()
 
 	/**
@@ -88,7 +103,7 @@ class CourseStorePublicationTest extends TestCase {
 
 		$result = $this->publication()->publish($this->user, 'course-1', true, true);
 
-		self::assertSame(['status' => Http::STATUS_OK, 'body' => ['outcome' => 'not_configured', 'slug' => '']], $result);
+		self::assertSame(expected: ['status' => Http::STATUS_OK, 'body' => ['outcome' => 'not_configured', 'slug' => '']], actual: $result);
 	}//end testNotConfigured()
 
 	/**
@@ -104,8 +119,8 @@ class CourseStorePublicationTest extends TestCase {
 
 		$result = $this->publication()->publish($this->user, 'course-1', true, true);
 
-		self::assertSame(Http::STATUS_NOT_IMPLEMENTED, $result['status']);
-		self::assertSame('publish_not_supported', $result['body']['outcome']);
+		self::assertSame(expected: Http::STATUS_NOT_IMPLEMENTED, actual: $result['status']);
+		self::assertSame(expected: 'publish_not_supported', actual: $result['body']['outcome']);
 	}//end testNotSupported()
 
 	/**
@@ -121,8 +136,8 @@ class CourseStorePublicationTest extends TestCase {
 
 		$result = $this->publication()->publish($this->user, 'course-1', true, true);
 
-		self::assertSame(Http::STATUS_FORBIDDEN, $result['status']);
-		self::assertSame('forbidden', $result['body']['outcome']);
+		self::assertSame(expected: Http::STATUS_FORBIDDEN, actual: $result['status']);
+		self::assertSame(expected: 'forbidden', actual: $result['body']['outcome']);
 	}//end testForbidden()
 
 	/**
@@ -133,14 +148,14 @@ class CourseStorePublicationTest extends TestCase {
 	public function testSharingBlocked(): void {
 		$this->planeOpen();
 		$blockers = [['code' => 'licence-missing', 'id' => 'course-1', 'name' => 'Betoog']];
-		$this->shareService->method('buildPackage')->willThrowException(new SharingBlockedException($blockers));
+		$this->shareService->method('buildPackage')->willThrowException(new SharingBlockedException(blockers: $blockers));
 		$this->publisher->expects(self::never())->method('publish');
 
 		$result = $this->publication()->publish($this->user, 'course-1', true, true);
 
-		self::assertSame(Http::STATUS_UNPROCESSABLE_ENTITY, $result['status']);
-		self::assertSame($blockers, $result['body']['blockers']);
-		self::assertArrayHasKey('error', $result['body']);
+		self::assertSame(expected: Http::STATUS_UNPROCESSABLE_ENTITY, actual: $result['status']);
+		self::assertSame(expected: $blockers, actual: $result['body']['blockers']);
+		self::assertArrayHasKey(key: 'error', array: $result['body']);
 	}//end testSharingBlocked()
 
 	/**
@@ -155,8 +170,8 @@ class CourseStorePublicationTest extends TestCase {
 		$result = $this->publication()->publish($this->user, 'course-1', true, true);
 
 		self::assertSame(
-			['status' => Http::STATUS_INTERNAL_SERVER_ERROR, 'body' => ['error' => 'The course could not be prepared for the store.']],
-			$result
+			expected: ['status' => Http::STATUS_INTERNAL_SERVER_ERROR, 'body' => ['error' => 'The course could not be prepared for the store.']],
+			actual: $result
 		);
 	}//end testAPackageThatCannotBeBuilt()
 
@@ -176,8 +191,8 @@ class CourseStorePublicationTest extends TestCase {
 		$result = $this->publication()->publish($this->user, 'course-1', true, false);
 
 		self::assertSame(
-			['status' => Http::STATUS_OK, 'body' => ['outcome' => 'ok', 'slug' => 'course-package-betoog-1a2b3c4d']],
-			$result
+			expected: ['status' => Http::STATUS_OK, 'body' => ['outcome' => 'ok', 'slug' => 'course-package-betoog-1a2b3c4d']],
+			actual: $result
 		);
 	}//end testPublished()
 
@@ -191,6 +206,6 @@ class CourseStorePublicationTest extends TestCase {
 		$this->shareService->method('buildPackage')->willReturn(['course' => []]);
 		$this->publisher->method('publish')->willReturn(['outcome' => 'something_new', 'slug' => '']);
 
-		self::assertSame(Http::STATUS_BAD_GATEWAY, $this->publication()->publish($this->user, 'course-1', true, true)['status']);
+		self::assertSame(expected: Http::STATUS_BAD_GATEWAY, actual: $this->publication()->publish($this->user, 'course-1', true, true)['status']);
 	}//end testAnUnknownOutcomeIsABadGateway()
 }//end class

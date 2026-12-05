@@ -93,9 +93,9 @@ class ExternalTrainingControllerBulkRecordTest extends TestCase {
 			actionAuth: $this->createMock(ActionAuthService::class),
 			trainingService: $this->training,
 			credentialIssuer: new ExternalTrainingCredentialIssuer(
-				$this->training,
-				$this->createMock(CredentialSigningService::class),
-				$this->objects
+				trainingService: $this->training,
+				signingService: $this->createMock(originalClassName: CredentialSigningService::class),
+				objectService: $this->objects
 			),
 			callerTenant: $this->tenant,
 			trainingImport: $this->import,
