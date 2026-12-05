@@ -40,6 +40,7 @@ use OCA\OpenRegister\Event\ObjectTransitionedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
+use OCA\OpenRegister\Service\Flow\RegisterFlowNodesEvent;
 use OCA\OpenRegister\Service\Lifecycle\TransitionActor;
 use OCA\OpenRegister\Service\Lifecycle\TransitionMove;
 use OCA\Portaliq\Event\PortalClaimScopeEvent;
@@ -247,6 +248,8 @@ class RegisteredListenersHandleRealEventsTest extends TestCase {
 			ExchangeJobConcludedEvent::class => new ExchangeJobConcludedEvent('learniq', 'job-1', 'swv', 'export', 'support-request/minimal-object', 'succeeded'),
 			ExchangeRecordsReceivedEvent::class => new ExchangeRecordsReceivedEvent('job-1', 'learniq', 'lvs-results', 'import', '', [], []),
 			HourPlanActivitiesQueryEvent::class => new HourPlanActivitiesQueryEvent(sourceApp: 'integriq', academicYear: '2026-2027'),
+			// OpenRegister asks apps for their flow nodes (publish-and-sign-as-object-actions).
+			RegisterFlowNodesEvent::class => new RegisterFlowNodesEvent(),
 			// Portaliq's claim scope check: learniq's employer claim, so the listener reaches its tenancy check.
 			PortalClaimScopeEvent::class => new PortalClaimScopeEvent(
 				claim: ['appId' => 'learniq', 'claimName' => 'organisationRef'],
