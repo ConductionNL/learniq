@@ -77,6 +77,7 @@ class ExternalTrainingCredentialIssuer implements TrainingCredentialIssuerInterf
 	 * @spec openspec/changes/publish-and-sign-as-object-actions/tasks.md#1-shared-services
 	 * @spec openspec/changes/archive/2026-06-15-external-training-recording/tasks.md
 	 */
+	#[\Override]
 	public function issue(array $record, string $issuedBy): array {
 		if (($record['lifecycle'] ?? '') !== 'verified') {
 			return self::result(status: Http::STATUS_CONFLICT, body: ['error' => 'Credential can only be issued for a verified record']);

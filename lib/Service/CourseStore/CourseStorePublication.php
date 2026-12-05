@@ -91,6 +91,7 @@ class CourseStorePublication implements CourseStorePublicationInterface {
 	 * @spec openspec/specs/course-management/spec.md#requirement-publishing-sends-a-gated-package-to-the-registry
 	 * @spec openspec/specs/course-management/spec.md#requirement-the-plane-decides-who-may-publish-before-a-package-is-built
 	 */
+	#[\Override]
 	public function publish(IUser $user, string $courseId, bool $noPupilData, bool $rightsCleared): array {
 		$blocked = $this->publishBlocked(user: $user);
 		if ($blocked !== null) {
