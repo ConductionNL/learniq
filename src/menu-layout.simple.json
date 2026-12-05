@@ -787,6 +787,25 @@
 						}
 					},
 					{
+						"id": "today-dropped",
+						"type": "record-list",
+						"title": "Lessons cancelled today",
+						"_note": "Board vaartveld/LqRoleC 'Lesuitval vandaag', on a head's School today view. GET /apps/learniq/api/today/dropped answers today's cancelled lessons (lifecycle cancelled) of every group the reader may open, read with her own rights, one row per teacher, the teacher with the most lesson hours on top, at most five (lib/Service/Today/LessonsDroppedToday). A lesson's teacher is the group's subject teacher of its course, else the group's mentor. Each row is the teacher and what she teaches ('Rachid El Idrissi, Lichamelijke opvoeding'), why and for which groups ('Afwezig. Vervalt voor H4b, H5a en V4c.') and the lesson hours at its end ('4 lesuren'). The answer also carries hours and teachers; the tile Lessons cancelled today counts the same lessons.",
+						"content": {
+							"endpointSource": {
+								"url": "/apps/learniq/api/today/dropped",
+								"responsePath": "rows"
+							},
+							"presentation": "rows",
+							"title": "{title}",
+							"meta": "{line}",
+							"trailing": "{hours}",
+							"strongTitle": true,
+							"chevron": false,
+							"emptyText": "No lessons cancelled today"
+						}
+					},
+					{
 						"id": "today-leave",
 						"type": "record-list",
 						"title": "Leave requests",
@@ -1271,7 +1290,8 @@
 										"field": "byTile.lessonsCancelledToday.count",
 										"op": "gte",
 										"value": 0
-									}
+									},
+									"caption": "lesson hours"
 								},
 								{
 									"key": "insufficient-per-year",
@@ -1845,10 +1865,19 @@
 								"sizeToContent": true
 							},
 							{
+								"id": "s5",
+								"widgetId": "today-dropped",
+								"gridX": 8,
+								"gridY": 5,
+								"gridWidth": 4,
+								"gridHeight": 4,
+								"showTitle": true
+							},
+							{
 								"id": "s4",
 								"widgetId": "today-leave",
 								"gridX": 8,
-								"gridY": 5,
+								"gridY": 9,
 								"gridWidth": 4,
 								"gridHeight": 4,
 								"showTitle": true
@@ -1857,7 +1886,7 @@
 								"id": "s3",
 								"widgetId": "today-dashboards",
 								"gridX": 0,
-								"gridY": 9,
+								"gridY": 13,
 								"gridWidth": 12,
 								"gridHeight": 3,
 								"showTitle": false,

@@ -178,6 +178,24 @@ class TodayFirstController extends Controller {
 	}//end leave()
 
 	/**
+	 * The lessons cancelled today, one row per teacher, for a head's Today (Lessons cancelled today).
+	 *
+	 * @return JSONResponse `{rows, hours, teachers}`; 401 without a user; 503 when the read failed.
+	 *
+	 * @spec openspec/specs/dashboard/spec.md#requirement-a-heads-today-lists-the-lessons-cancelled-today-per-teacher
+	 *
+	 * @no-admin-idor-exempt the lessons are read for the session user with her own rights over the groups she may
+	 *  open; no id is taken from the request.
+	 */
+	#[NoAdminRequired]
+	public function dropped(): JSONResponse {
+		return $this->answer(
+			read: fn (IUser $user): ?array => $this->firstToday->droppedFor(user: $user, l10n: $this->l10n),
+			failed: $this->l10n->t('The cancelled lessons could not be read. Try again.')
+		);
+	}//end dropped()
+
+	/**
 	 * The pupils absent in the signed-in teacher's lessons of today, with why (Absent in my lessons).
 	 *
 	 * @return JSONResponse `{rows, absent, pupils, pupilsLine}`; 401 without a user; 503 when the read failed.

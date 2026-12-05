@@ -636,6 +636,15 @@ The School today view (board vaartveld/LqRoleC, "Verlofaanvragen") MUST list, as
 - **WHEN** Jeroen Smit, teamleider, opens Today
 - **THEN** Verlofaanvragen counts 2 and lists "Tim Bos · V4c · Wedstrijddag topsport op donderdag 5 november" above "Lisa van Dijk · H4b · Bruiloft in de familie op vrijdag 30 oktober", each with Beoordelen
 
+### Requirement: A head's Today lists the lessons cancelled today per teacher
+
+The School today view (board vaartveld/LqRoleC, "Lesuitval vandaag") MUST list, as "Lessons cancelled today", today's cancelled lessons (lifecycle `cancelled`) of every group the reader may open, read with her own rights, one row per teacher, the teacher with the most cancelled lesson hours first (then by name), at most five. A lesson's teacher is the group's subject teacher of the lesson's course, else the group's mentor. Each row MUST be titled with the teacher's name and, after a comma, what the cancelled lessons are ("Rachid El Idrissi, Lichamelijke opvoeding"), MUST read why ("Afwezig" for an absent teacher, else the reason the timetable gave) and for which groups ("Afwezig. Vervalt voor H4b, H5a en V4c."), and MUST end with the lesson hours ("4 lesuren"). The tile "Lessons cancelled today" MUST count the same lessons, in lesson hours. GET /api/today/dropped answers `{rows, hours, teachers}`, each row `{id, title, line, hours, count}`.
+
+#### Scenario: Two teachers are absent on Monday
+- **GIVEN** Rachid El Idrissi (lichamelijke opvoeding) is absent and his lessons for H4b, H5a, V4c and V5a are cancelled, and Claire Dubois (Frans) is ill and her lessons for V4a, V5b and H5b are cancelled
+- **WHEN** Jeroen Smit, teamleider, opens Today
+- **THEN** the tile Lessen vervallen vandaag reads 7 lesuren and Lesuitval vandaag lists "Rachid El Idrissi, Lichamelijke opvoeding · Afwezig. Vervalt voor H4b, H5a, V4c en V5a. · 4 lesuren" above Claire Dubois's row with 3 lesuren
+
 ### Requirement: A mentor's Today lists what parents and colleagues wrote about her class
 
 The Mentor view of Today (board vaartveld/LqRoleB, "Van ouders en collega's") MUST title its messages card "From parents and colleagues" and list, besides the conversations with parents about the pupils of the groups whose mentor is the reader, what a colleague wrote in the dossier of one of those pupils in the last 14 days up to today: a dossier note by somebody other than the reader that is team-visible or names her on its care team. A colleague's row MUST be titled with the colleague's name and, after a comma, the subject they teach her class (the course of their subject teacher assignment), else their first qualification ("Sander Bos, Wiskunde A"); its line is the note. The rows MUST be ranked together, newest first, and the card MUST keep its limit of three. Every row is read with the reader's own rights; the Teacher view reads no dossier notes. GET /api/today/parent-messages?view=mentor answers the colleague rows in `threads` with `kind: colleague` (a conversation has `kind: parent`); they are never unread. Without portaliq the colleague rows still come back.

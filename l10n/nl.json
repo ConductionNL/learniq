@@ -2551,7 +2551,15 @@
         "%1$s on %2$s": "%1$s op %2$s",
         "%1$s from %2$s to %3$s": "%1$s van %2$s tot en met %3$s",
         "Leave requested": "Verlof aangevraagd",
-        "The leave requests could not be read. Try again.": "De verlofaanvragen konden niet worden gelezen. Probeer het opnieuw."
+        "The leave requests could not be read. Try again.": "De verlofaanvragen konden niet worden gelezen. Probeer het opnieuw.",
+        "No room available": "Geen lokaal beschikbaar",
+        "Teacher not known": "Docent onbekend",
+        "Cancelled for %s.": "Vervalt voor %s.",
+        "The cancelled lessons could not be read. Try again.": "De vervallen lessen konden niet worden gelezen. Probeer het opnieuw.",
+        "_%n lesson hour_::_%n lesson hours_": [
+            "%n lesuur",
+            "%n lesuren"
+        ]
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"
