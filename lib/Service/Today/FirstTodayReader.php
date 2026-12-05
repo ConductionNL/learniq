@@ -258,6 +258,63 @@ class FirstTodayReader {
 	}//end staffByUser()
 
 	/**
+	 * The name and group of pupils by their profile ids, keyed by id: only `fullName`, `givenName`, `familyName`
+	 * and `groupLabel`.
+	 *
+	 * Read without the caller's rights on purpose, and only for profiles that a record she could read points at
+	 * (a leave request's `learnerRef`): a teamleider decides leave but may not read a pupil's profile, with its
+	 * address and medical lines, and the request she decides must still say whose it is. Nothing else of the
+	 * profile leaves this method.
+	 *
+	 * @param list<string> $ids The profile ids.
+	 *
+	 * @return array<string, array{fullName: string, givenName: string, familyName: string, groupLabel: string}>
+	 *
+	 * @spec openspec/specs/dashboard/spec.md#requirement-a-heads-today-lists-the-leave-requests-to-decide
+	 */
+	public function pupilNamesOf(array $ids): array {
+		$ids = array_values(array_unique(array_filter($ids, static fn ($id): bool => is_string($id) === true && $id !== '')));
+		if ($ids === []) {
+			return [];
+		}
+
+		$found = $this->objectService->findAll(
+			config: [
+				'filters' => ['register' => self::REGISTER, 'schema' => 'learner-profile'],
+				'ids'     => $ids,
+				'limit'   => count($ids),
+			],
+			_rbac: false
+		);
+
+		$names = [];
+		foreach ($found as $object) {
+			$row = $object;
+			if (is_object($object) === true && method_exists($object, 'jsonSerialize') === true) {
+				$row = $object->jsonSerialize();
+			}
+
+			if (is_array($row) === false) {
+				continue;
+			}
+
+			$id = (string)($row['id'] ?? ($row['uuid'] ?? ($row['@self']['id'] ?? '')));
+			if ($id === '' || in_array($id, $ids, true) === false) {
+				continue;
+			}
+
+			$names[$id] = [
+				'fullName'   => (string)($row['fullName'] ?? ''),
+				'givenName'  => (string)($row['givenName'] ?? ''),
+				'familyName' => (string)($row['familyName'] ?? ''),
+				'groupLabel' => (string)($row['groupLabel'] ?? ''),
+			];
+		}
+
+		return $names;
+	}//end pupilNamesOf()
+
+	/**
 	 * Rows of a schema, read with the caller's own rights.
 	 *
 	 * @param string               $schema  The schema slug.

@@ -160,6 +160,24 @@ class TodayFirstController extends Controller {
 	}//end review()
 
 	/**
+	 * The leave requests that wait for a decision, for a head's Today (Leave requests).
+	 *
+	 * @return JSONResponse `{rows, waiting}`; 401 without a user; 503 when the read failed.
+	 *
+	 * @spec openspec/specs/dashboard/spec.md#requirement-a-heads-today-lists-the-leave-requests-to-decide
+	 *
+	 * @no-admin-idor-exempt the requests are read for the session user with her own rights (the leave-request
+	 *  schema lets only the directeur and the teamleider read them); no id is taken from the request.
+	 */
+	#[NoAdminRequired]
+	public function leave(): JSONResponse {
+		return $this->answer(
+			read: fn (IUser $user): ?array => $this->firstToday->leaveFor(user: $user, l10n: $this->l10n),
+			failed: $this->l10n->t('The leave requests could not be read. Try again.')
+		);
+	}//end leave()
+
+	/**
 	 * The pupils absent in the signed-in teacher's lessons of today, with why (Absent in my lessons).
 	 *
 	 * @return JSONResponse `{rows, absent, pupils, pupilsLine}`; 401 without a user; 503 when the read failed.

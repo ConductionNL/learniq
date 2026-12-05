@@ -2875,7 +2875,7 @@ NE_ITEM_TOPICS = ["Woordenschat", "Spelling", "Tekstverbanden", "Leesstrategie"]
 # board's El Idrissi and Jansen.
 LEAVE_REQUESTS = [
     ("4H1", set(), "religious-observance", "2026-11-19", "2026-11-19", "Religieuze feestdag in de familie.", 1, "2026-10-12"),
-    ("5V1", set(), "family-circumstance", "2026-11-26", "2026-11-27", "Begrafenis van een oudoom in Groningen; we reizen een dag eerder.", 2, "2026-10-13"),
+    ("5V1", set(), "family-circumstance", "2026-11-26", "2026-11-27", "Begrafenis van een oudoom in Groningen.", 2, "2026-10-13"),
 ]
 
 

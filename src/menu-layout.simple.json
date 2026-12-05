@@ -787,6 +787,30 @@
 						}
 					},
 					{
+						"id": "today-leave",
+						"type": "record-list",
+						"title": "Leave requests",
+						"_note": "Board vaartveld/LqRoleC 'Verlofaanvragen', on a head's School today view. GET /apps/learniq/api/today/leave answers the leave requests that wait for a decision (lifecycle submitted), read with the reader's own rights (the leave-request schema lets the directeur and the teamleider read them all), the one to decide first on top, at most five (lib/Service/Today/LeaveToDecide). Each row is the pupil and group ('Lisa van Dijk · H4b'), the reason with the day or days asked ('Bruiloft in de familie op vrijdag 30 oktober') and Beoordelen, which opens the request on LeaveRequestDetail, where Allow, Refuse and Forward are its transitions. The pupil's name and group are read without the reader's rights and nothing else of the profile: a teamleider decides leave but may not read a pupil's profile. The card's title carries the number of requests listed as a chip (headerCount), where the board draws the pill '2 nieuw': a dashboard card does not draw the pill a record list reports (headerPillFrom), nextcloud-vue 2.312.0-dev.8.",
+						"content": {
+							"endpointSource": {
+								"url": "/apps/learniq/api/today/leave",
+								"responsePath": "rows"
+							},
+							"headerCount": true,
+							"presentation": "rows",
+							"title": "{title}",
+							"meta": "{line}",
+							"strongTitle": true,
+							"chevron": false,
+							"rowAction": {
+								"type": "navigate",
+								"label": "Assess request",
+								"target": "@object.openPath"
+							},
+							"emptyText": "No leave requests to decide"
+						}
+					},
+					{
 						"id": "today-signals",
 						"type": "object-table",
 						"title": "Open attendance flags",
@@ -1821,10 +1845,19 @@
 								"sizeToContent": true
 							},
 							{
+								"id": "s4",
+								"widgetId": "today-leave",
+								"gridX": 8,
+								"gridY": 5,
+								"gridWidth": 4,
+								"gridHeight": 4,
+								"showTitle": true
+							},
+							{
 								"id": "s3",
 								"widgetId": "today-dashboards",
 								"gridX": 0,
-								"gridY": 5,
+								"gridY": 9,
 								"gridWidth": 12,
 								"gridHeight": 3,
 								"showTitle": false,

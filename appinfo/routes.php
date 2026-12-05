@@ -450,6 +450,8 @@ return \OCA\Learniq\Middleware\Support\ApiPathAliases::withVersionedAliases([
         ['name' => 'todayFirst#review', 'url' => '/api/today/review', 'verb' => 'GET'],
         // Absent in my lessons on a teacher's Today (board vaartveld/LqToday): who misses one of her lessons today, and why.
         ['name' => 'todayFirst#absent', 'url' => '/api/today/absent', 'verb' => 'GET'],
+        // Leave requests on a head's Today (board vaartveld/LqRoleC, Verlofaanvragen): the requests that wait for a decision.
+        ['name' => 'todayFirst#leave', 'url' => '/api/today/leave', 'verb' => 'GET'],
         // Today in my mentor group on a mentor's Today (board vaartveld/LqRoleB, Vandaag in H4b): her group's lessons worth knowing about.
         ['name' => 'todayFirst#groupDay', 'url' => '/api/today/mentor-group', 'verb' => 'GET'],
         // Signals in my class on a mentor's Today (board vaartveld/LqRoleB): one row per pupil with a signal, with its kind.

@@ -9532,6 +9532,37 @@
                 }
             }
         },
+        "/today/leave": {
+            "get": {
+                "operationId": "today-first-leave",
+                "summary": "The leave requests that wait for a decision, for a head's Today",
+                "description": "Leave requests on a head's Today (board vaartveld/LqRoleC, Verlofaanvragen): the leave requests that wait for a decision (lifecycle submitted) that the signed-in user may read, the one to decide first on top, at most five; each with the pupil and group ('Lisa van Dijk · H4b'), the reason with the day or days asked ('Bruiloft in de familie op vrijdag 30 oktober') and the path that opens the request. Also how many wait (waiting). Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "today-first"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "503": {
+                        "$ref": "#/components/responses/Problem503"
+                    }
+                }
+            }
+        },
         "/today/mentor-group": {
             "get": {
                 "operationId": "today-first-group-day",

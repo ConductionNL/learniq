@@ -2547,7 +2547,11 @@
             "%n leerlingen kregen een herinnering om een tijd te kiezen."
         ],
         "Reminder": "Herinnering",
-        "Reminded at": "Herinnerd op"
+        "Reminded at": "Herinnerd op",
+        "%1$s on %2$s": "%1$s op %2$s",
+        "%1$s from %2$s to %3$s": "%1$s van %2$s tot en met %3$s",
+        "Leave requested": "Verlof aangevraagd",
+        "The leave requests could not be read. Try again.": "De verlofaanvragen konden niet worden gelezen. Probeer het opnieuw."
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"

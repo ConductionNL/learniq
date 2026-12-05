@@ -6716,7 +6716,14 @@
         "'sent' once the mentor reminded the pupil to choose a time (Herinnering sturen on her Today); the pupil's portal tells her. Written by the server (MentorTalkReminders); a value sent for it is replaced.": "'sent' once the mentor reminded the pupil to choose a time (Herinnering sturen on her Today); the pupil's portal tells her. Written by the server (MentorTalkReminders); a value sent for it is replaced.",
         "When the mentor last reminded the pupil. At most one reminder a day. Written by the server.": "When the mentor last reminded the pupil. At most one reminder a day. Written by the server.",
         "School today": "School today",
-        "Nothing to act on for the school today": "Nothing to act on for the school today"
+        "Nothing to act on for the school today": "Nothing to act on for the school today",
+        "%1$s on %2$s": "%1$s on %2$s",
+        "%1$s from %2$s to %3$s": "%1$s from %2$s to %3$s",
+        "Leave requested": "Leave requested",
+        "The leave requests could not be read. Try again.": "The leave requests could not be read. Try again.",
+        "No leave requests to decide": "No leave requests to decide",
+        "All leave requests": "All leave requests",
+        "Assess request": "Assess request"
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"
