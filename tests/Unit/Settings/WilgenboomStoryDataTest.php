@@ -16,7 +16,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/wilgenboom-story-data/specs/example-sets/spec.md
+ * @spec openspec/specs/example-sets/spec.md
  */
 
 declare(strict_types=1);
@@ -79,7 +79,7 @@ class WilgenboomStoryDataTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/wilgenboom-story-data/specs/example-sets/spec.md#requirement-the-po-set-holds-what-the-guardian-boards-show
+	 * @spec openspec/specs/example-sets/spec.md#requirement-the-po-set-holds-what-the-guardian-boards-show
 	 */
 	public function testVerasGroupHasGymAtQuarterPastOneToday(): void {
 		$group7 = self::one(schema: 'cohort', field: 'name', value: 'Groep 7');
@@ -107,7 +107,7 @@ class WilgenboomStoryDataTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/wilgenboom-story-data/specs/example-sets/spec.md#requirement-the-po-set-holds-what-the-guardian-boards-show
+	 * @spec openspec/specs/example-sets/spec.md#requirement-the-po-set-holds-what-the-guardian-boards-show
 	 */
 	public function testThePhotographerLineIsTheBoards(): void {
 		self::assertSame(
