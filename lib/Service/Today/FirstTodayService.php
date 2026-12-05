@@ -306,6 +306,39 @@ class FirstTodayService {
 	}//end absentFor()
 
 	/**
+	 * The leave requests that wait for a decision, for a head's Today (board vaartveld/LqRoleC, Verlofaanvragen).
+	 *
+	 * Read with the reader's own rights, so only a reader who may decide leave (the directeur, the teamleider)
+	 * gets rows. Null when the read failed, so the page says so instead of showing no requests.
+	 *
+	 * @param IUser $user The reader.
+	 * @param IL10N $l10n The reader's language.
+	 *
+	 * @return array{rows: list<array<string, string>>, waiting: int}|null
+	 *
+	 * @spec openspec/specs/dashboard/spec.md#requirement-a-heads-today-lists-the-leave-requests-to-decide
+	 */
+	public function leaveFor(IUser $user, IL10N $l10n): ?array {
+		try {
+			$context  = $this->reader->contextFor(user: $user);
+			$requests = $this->reader->rows(schema: 'leave-request', filters: ['lifecycle' => 'submitted']);
+			$pupils   = array_map(static fn (array $request): string => (string)($request['learnerRef'] ?? ''), $requests);
+
+			return (new LeaveToDecide(l10n: $l10n))->rows(
+				requests: $requests,
+				profiles: $this->reader->pupilNamesOf(ids: $pupils),
+				zone: $context->zone()
+			);
+		} catch (Throwable $exception) {
+			$this->logger->error(
+				'[FirstTodayService] The leave requests on Today could not be read: {msg}',
+				['msg' => $exception->getMessage(), 'exception' => $exception]
+			);
+			return null;
+		}
+	}//end leaveFor()
+
+	/**
 	 * The lessons of today of the groups the signed-in mentor mentors that she should know about, for Today in my
 	 * mentor group: the ones she teaches, cancelled ones, moved ones and ones a substitute teaches.
 	 *

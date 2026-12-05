@@ -7252,7 +7252,14 @@ OC.L10N.register(
         "of {byTile.pupilsPresentToday.total} · {byTile.pupilsPresentToday.reported} reported absent, {byTile.pupilsPresentToday.unreported} without notice": "van {byTile.pupilsPresentToday.total} · {byTile.pupilsPresentToday.reported} afgemeld, {byTile.pupilsPresentToday.unreported} zonder melding",
         "lesson hours · last week {byTile.unexcusedHoursThisWeek.lastWeek}": "lesuren · vorige week {byTile.unexcusedHoursThisWeek.lastWeek}",
         "School today": "School vandaag",
-        "Nothing to act on for the school today": "Vandaag niets te doen voor de school"
+        "Nothing to act on for the school today": "Vandaag niets te doen voor de school",
+        "%1$s on %2$s": "%1$s op %2$s",
+        "%1$s from %2$s to %3$s": "%1$s van %2$s tot en met %3$s",
+        "Leave requested": "Verlof aangevraagd",
+        "The leave requests could not be read. Try again.": "De verlofaanvragen konden niet worden gelezen. Probeer het opnieuw.",
+        "No leave requests to decide": "Geen verlofaanvragen om te beoordelen",
+        "All leave requests": "Alle verlofaanvragen",
+        "Assess request": "Beoordelen"
     },
     "nplurals=2; plural=(n != 1);"
 )

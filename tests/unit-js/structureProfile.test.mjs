@@ -2294,8 +2294,14 @@ test('a head gets the School today view, the first card with her tiles right und
 	assert.deepEqual(rows, [
 		['today-first-rule', 0, 12],
 		['today-role-tiles', 0, 12],
+		['today-leave', 8, 4],
 		['today-dashboards', 0, 12],
 	])
+	// Verlofaanvragen: the requests that wait for a decision, each opening its request.
+	const leave = TODAY.config.widgets.find((widget) => widget.id === 'today-leave')
+	assert.deepEqual(leave.content.endpointSource, { url: '/apps/learniq/api/today/leave', responsePath: 'rows' })
+	assert.equal(leave.content.headerCount, true)
+	assert.equal(leave.content.rowAction.target, '@object.openPath')
 	const first = SCHOOL.layout.find((item) => item.widgetId === 'today-first-rule')
 	const tiles = SCHOOL.layout.find((item) => item.widgetId === 'today-role-tiles')
 	assert.equal(tiles.gridY, first.gridY + first.gridHeight)

@@ -627,6 +627,15 @@ Today MUST offer a reader whose Today role is the head (the directeur, the teaml
 - **WHEN** he opens Today
 - **THEN** the Teacher view opens, the switch offers Teacher and Mentor, and School today is not offered
 
+### Requirement: A head's Today lists the leave requests to decide
+
+The School today view (board vaartveld/LqRoleC, "Verlofaanvragen") MUST list, as "Leave requests", the leave requests that wait for a decision (lifecycle `submitted`) that the reader may read, the one with the earliest decide-by date first (then the earliest first day), at most five. Each row MUST be titled with the pupil's name and group ("Lisa van Dijk · H4b"), MUST read the reason with the day asked ("Bruiloft in de familie op vrijdag 30 oktober") or, for more days, the first and the last day ("van donderdag 26 tot en met vrijdag 27 november"), and MUST carry "Assess request" (Beoordelen), which opens the request, where Allow, Refuse and Forward decide it. The card's title MUST carry the number of requests it lists. The requests are read with the reader's own rights; the pupil's name and group, and nothing else of her profile, are read without them, because a teamleider decides leave but may not read a pupil's profile. GET /api/today/leave answers `{rows, waiting}`, each row `{id, title, line, openPath}`.
+
+#### Scenario: Two requests wait for Jeroen Smit
+- **GIVEN** Lisa van Dijk (H4b) asked leave for a wedding in the family on Friday 30 October, to decide by 20 October, and Tim Bos (V4c) for a top-sport match day on Thursday 5 November, to decide by 15 October; an older request was allowed
+- **WHEN** Jeroen Smit, teamleider, opens Today
+- **THEN** Verlofaanvragen counts 2 and lists "Tim Bos · V4c · Wedstrijddag topsport op donderdag 5 november" above "Lisa van Dijk · H4b · Bruiloft in de familie op vrijdag 30 oktober", each with Beoordelen
+
 ### Requirement: A mentor's Today lists what parents and colleagues wrote about her class
 
 The Mentor view of Today (board vaartveld/LqRoleB, "Van ouders en collega's") MUST title its messages card "From parents and colleagues" and list, besides the conversations with parents about the pupils of the groups whose mentor is the reader, what a colleague wrote in the dossier of one of those pupils in the last 14 days up to today: a dossier note by somebody other than the reader that is team-visible or names her on its care team. A colleague's row MUST be titled with the colleague's name and, after a comma, the subject they teach her class (the course of their subject teacher assignment), else their first qualification ("Sander Bos, Wiskunde A"); its line is the note. The rows MUST be ranked together, newest first, and the card MUST keep its limit of three. Every row is read with the reader's own rights; the Teacher view reads no dossier notes. GET /api/today/parent-messages?view=mentor answers the colleague rows in `threads` with `kind: colleague` (a conversation has `kind: parent`); they are never unread. Without portaliq the colleague rows still come back.
