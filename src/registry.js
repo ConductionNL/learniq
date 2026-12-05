@@ -32,6 +32,7 @@ import ConfidentialNoteCreateDialog from './dialogs/ConfidentialNoteCreateDialog
 import CredentialMigrationDialog from './dialogs/CredentialMigrationDialog.vue'
 import CredentialRevokeDialog from './dialogs/CredentialRevokeDialog.vue'
 import DeclineSignUpDialog from './dialogs/DeclineSignUpDialog.vue'
+import DisplayScreenAddressDialog from './dialogs/DisplayScreenAddressDialog.vue'
 import DossierNoteCreateDialog from './dialogs/DossierNoteCreateDialog.vue'
 import EnrolmentWithdrawDialog from './dialogs/EnrolmentWithdrawDialog.vue'
 import ExemptionDecisionDialog from './dialogs/ExemptionDecisionDialog.vue'
@@ -41,7 +42,6 @@ import RegulationExemptionDecisionDialog from './dialogs/RegulationExemptionDeci
 import SelfCheckInDialog from './dialogs/SelfCheckInDialog.vue'
 import SubmissionReopenDialog from './dialogs/SubmissionReopenDialog.vue'
 import TeacherAvailabilityDialog from './dialogs/TeacherAvailabilityDialog.vue'
-import TimetableCalendarFeedDialog from './dialogs/TimetableCalendarFeedDialog.vue'
 // admissions-and-subject-choice: the two genuine new custom views this
 // change adds — the coordinator's admissions review board (queue of
 // intake-completed Applications cross-referenced against their round's
@@ -241,6 +241,12 @@ export default {
 		component: SelfCheckInDialog,
 		propsSchema: { type: 'object', properties: { sessionId: { type: 'string' } }, required: ['sessionId'] },
 	},
+	// The display screen's "Address" header action.
+	DisplayScreenAddressDialog: {
+		kind: 'modal',
+		component: DisplayScreenAddressDialog,
+		propsSchema: { type: 'object', properties: { objectId: { type: 'string' } }, required: ['objectId'] },
+	},
 	// The "Reject" row action on Aanmeldverzoeken.
 	DeclineSignUpDialog: {
 		kind: 'modal',
@@ -321,11 +327,6 @@ export default {
 		kind: 'modal',
 		component: TeacherAvailabilityDialog,
 		propsSchema: { type: 'object', properties: { conferenceRoundId: { type: 'string' } }, required: ['conferenceRoundId'] },
-	},
-	TimetableCalendarFeedDialog: {
-		kind: 'modal',
-		component: TimetableCalendarFeedDialog,
-		propsSchema: { type: 'object', properties: {} },
 	},
 	CheckInPage: page(CheckInPage),
 	CourseCatalogue: page(CourseCatalogue),

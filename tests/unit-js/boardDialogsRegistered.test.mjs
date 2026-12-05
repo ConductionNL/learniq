@@ -31,7 +31,6 @@ const DIALOGS = [
 	'RegulationExemptionDecisionDialog',
 	'SubmissionReopenDialog',
 	'TeacherAvailabilityDialog',
-	'TimetableCalendarFeedDialog',
 ]
 
 for (const name of DIALOGS) {

@@ -317,19 +317,21 @@
 			@close="notingSession = null"
 			@saved="onChanged" />
 
-		<TimetableCalendarFeedDialog
+		<CnSecretAddressCard
 			v-if="subscribing"
+			dialog
+			v-bind="calendarFeed"
 			@close="subscribing = false" />
 	</div>
 </template>
 
 <script>
-import { CnDetailCard, CnPageHeader, CnWeekGrid } from '@conduction/nextcloud-vue'
+import { CnDetailCard, CnPageHeader, CnSecretAddressCard, CnWeekGrid } from '@conduction/nextcloud-vue'
+import { loadState } from '@nextcloud/initial-state'
 import { NcButton, NcEmptyContent, NcLoadingIcon, NcNoteCard } from '@nextcloud/vue'
 import NoteTextOutline from 'vue-material-design-icons/NoteTextOutline.vue'
 import LessonNoteDialog from '../dialogs/LessonNoteDialog.vue'
 import SubstitutionModal from '../dialogs/SubstitutionModal.vue'
-import TimetableCalendarFeedDialog from '../dialogs/TimetableCalendarFeedDialog.vue'
 import {
 	fetchCohortTimetable,
 	fetchMentorClasses,
@@ -337,6 +339,7 @@ import {
 	fetchMyTimetable,
 	isLearniqSession,
 } from '../api/timetable.js'
+import { calendarFeedCardProps } from '../utils/calendarFeedCard.js'
 import { joinUrl } from '../utils/onlineLesson.js'
 import { isoWeek, lessonHourRows, timetableScopes, weekGridItems } from '../utils/weekGrid.js'
 
@@ -360,6 +363,7 @@ export default {
 	components: {
 		CnDetailCard,
 		CnPageHeader,
+		CnSecretAddressCard,
 		CnWeekGrid,
 		LessonNoteDialog,
 		NcButton,
@@ -368,7 +372,6 @@ export default {
 		NcNoteCard,
 		NoteTextOutline,
 		SubstitutionModal,
-		TimetableCalendarFeedDialog,
 	},
 
 	data() {
@@ -401,6 +404,16 @@ export default {
 	},
 
 	computed: {
+		/**
+		 * The calendar feed card's props, worded for the caller's role.
+		 *
+		 * @return {object}
+		 * @spec openspec/changes/attendance-timetable-calendar-feed/specs/timetable-calendar-feed/spec.md#requirement-calendar-subscription-feed
+		 */
+		calendarFeed() {
+			return calendarFeedCardProps(loadState('learniq', 'primaryRole', 'learner'))
+		},
+
 		/**
 		 * The scopes the page offers: her own week, then each group she mentors.
 		 *
