@@ -136,16 +136,22 @@ test('every declared column is a property the list may show', () => {
 
 test('a list that only gained the pupil name kept its other columns', () => {
 	// The 38 pages beyond the three reported ones show what they showed,
-	// less the tenant id and the fields that repeat the pupil.
-	const repeats = ['tenant_id', 'learnerRef', 'learnerRefs', ...ACCOUNT_KEYS]
+	// less the tenant id and the fields that repeat the pupil. These are the
+	// columns of #1735; a list may gain columns since, but loses none of these.
+	// (Comparing with every visible property broke each time a schema gained
+	// a field the list need not show, such as the portal-only copies on Submission.)
 	// DossierNotes shows the columns board LqDossier draws (boardListToolbars).
-	for (const id of ['SupportRequests', 'Submissions', 'Sessions', 'FraudCases']) {
-		const schema = SCHEMAS[page(id).config.schema]
-		const shown = Object.entries(schema.properties)
-			.filter(([key, prop]) => prop.visible !== false && prop.type !== 'object' && !repeats.includes(key))
-			.map(([key]) => key)
-			.sort()
-		assert.deepEqual(page(id).config.columns.map(keyOf).sort(), shown, id)
+	const kept = {
+		SupportRequests: ['learnerId', 'dataExchangeJobId', 'description', 'learningPlanId', 'lifecycle', 'originGroupPlanSubgroupId', 'raisedBy', 'supportDomain', 'urgency'],
+		Submissions: ['learnerIds', 'assignmentId', 'attachmentRefs', 'effectiveGrade', 'feedbackText', 'finalGradeRuleApplied', 'finalGradeSetBy', 'gradeEntryId', 'isLate', 'lifecycle', 'markerIds', 'plagiarismCheckedAt', 'plagiarismScore', 'plagiarismStatus', 'proposedGrade', 'resubmissionDueAt', 'rubricScores', 'submittedAt'],
+		Sessions: ['affectedLearnerIds', 'affectedParentIds', 'assignmentIds', 'changeBatchId', 'changedAt', 'changeReason', 'changeReasonKind', 'cohortId', 'courseId', 'durationMinutes', 'endsAt', 'externalRef', 'isPast', 'lessonId', 'lifecycle', 'location', 'materialIds', 'onlineMeetingUrl', 'roomId', 'sessionDayBucket', 'startsAt', 'substituteTeacherId', 'title'],
+		FraudCases: ['accusedLearnerId', 'allegation', 'appealDeadline', 'appealLodged', 'appealOutcome', 'assessmentResultId', 'contestedGradeEntryId', 'decidedAt', 'decidedBy', 'decisionRationale', 'hearingDate', 'hearingRecords', 'lifecycle', 'reportedAt', 'reporterId', 'sanctionDurationMonths', 'sanctionScope', 'sanctionType', 'sessionId', 'sourceKind', 'submissionId', 'verdict'],
+	}
+	const repeats = ['tenant_id', 'learnerRef', 'learnerRefs', ...ACCOUNT_KEYS]
+	for (const [id, keys] of Object.entries(kept)) {
+		const shown = page(id).config.columns.map(keyOf)
+		assert.deepEqual(keys.filter((k) => !shown.includes(k)), [], `${id} lost a column`)
+		assert.deepEqual(shown.filter((k) => repeats.includes(k)), [], `${id} repeats the pupil or shows the tenant`)
 	}
 })
 
