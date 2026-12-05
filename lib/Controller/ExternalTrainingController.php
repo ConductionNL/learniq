@@ -217,7 +217,7 @@ class ExternalTrainingController extends Controller {
 		$result   = $this->credentialIssuer->issue(record: $record, issuedBy: $user->getUID());
 		$response = new JSONResponse(data: $result['body'], statusCode: $result['status']);
 		// Deprecated: the record's declared `sign` action runs the same issuer.
-		$response->addHeader('Deprecation', 'true');
+		$response->addHeader('Deprecation', '@1796428800');
 		$successor = '/index.php/apps/openregister/api/objects/learniq/external-training-record/' . rawurlencode($recordId) . '/actions/sign';
 		$response->addHeader('Link', '<' . $successor . '>; rel="successor-version"');
 
