@@ -65,7 +65,6 @@ const views = {
 	CourseBuilder: 3,
 	CourseCatalogue: 1,
 	CoursePreviewView: 1,
-	DisplayScreenAddressView: 1,
 	GradeImpactDetail: 4,
 	GroupPlanSubgroupLearnerContext: 2,
 	HourPlanActivities: 1,

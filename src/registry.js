@@ -101,7 +101,6 @@ import CurriculumCoverageMatrixView from './views/CurriculumCoverageMatrixView.v
 import DashboardAdmin from './views/DashboardAdmin.vue'
 import DashboardStudent from './views/DashboardStudent.vue'
 import DashboardTeacher from './views/DashboardTeacher.vue'
-import DisplayScreenAddressView from './views/DisplayScreenAddressView.vue'
 import EnrolmentForecastView from './views/EnrolmentForecastView.vue'
 // assessment-course-evaluation-answer-page: a campaign's figures for staff.
 import EvaluationCampaignResultsView from './views/EvaluationCampaignResultsView.vue'
@@ -347,7 +346,6 @@ export default {
 	ContactHoursReport: page(ContactHoursReport),
 	CourseBuilder: page(CourseBuilder),
 	CoursePackageImportView: page(CoursePackageImportView),
-	DisplayScreenAddressView: page(DisplayScreenAddressView),
 	EnrolmentForecastView: page(EnrolmentForecastView),
 	EvaluationCampaignResultsView: page(EvaluationCampaignResultsView),
 	MyEvaluationsView: page(MyEvaluationsView),
