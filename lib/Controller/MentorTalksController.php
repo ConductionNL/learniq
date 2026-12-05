@@ -90,6 +90,34 @@ class MentorTalksController extends Controller {
 	}//end index()
 
 	/**
+	 * The mentor talks over the school, for a head's Today (Mentor talks).
+	 *
+	 * @return JSONResponse `{rows, planned, total, days, closing}`; 401 without a user; 503 when the read failed.
+	 *
+	 * @spec openspec/specs/dashboard/spec.md#requirement-a-heads-today-shows-the-mentor-talks-over-the-school
+	 *
+	 * @no-admin-idor-exempt the groups are the ones the session user may open (RollCallAccess), the rounds and
+	 *  slots are read with her own rights; no id is taken from the request.
+	 */
+	#[NoAdminRequired]
+	public function school(): JSONResponse {
+		$user = $this->userSession->getUser();
+		if ($user === null) {
+			return new JSONResponse(data: ['error' => $this->l10n->t('Sign in to open this page.')], statusCode: Http::STATUS_UNAUTHORIZED);
+		}
+
+		$card = $this->talks->schoolFor(user: $user, l10n: $this->l10n);
+		if ($card === null) {
+			return new JSONResponse(
+				data: ['error' => $this->l10n->t('The mentor talks over the school could not be read. Try again.')],
+				statusCode: Http::STATUS_SERVICE_UNAVAILABLE
+			);
+		}
+
+		return new JSONResponse(data: $card);
+	}//end school()
+
+	/**
 	 * "Herinnering sturen": remind her pupils who chose no time yet.
 	 *
 	 * @return JSONResponse 200 `{reminded, skipped, message}`, or 401 / 404 / 503.

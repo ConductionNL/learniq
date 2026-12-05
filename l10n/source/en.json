@@ -6752,7 +6752,16 @@
         "Absence and results per year could not be read. Try again.": "Absence and results per year could not be read. Try again.",
         "Year %s": "Year %s",
         "%1$s of %2$s": "%1$s of %2$s",
-        "Year group": "Year group"
+        "Year group": "Year group",
+        "Mentor talks": "Mentor talks",
+        "No mentor talks planned": "No mentor talks planned",
+        "On %s.": "On %s.",
+        "Choosing is possible until %s.": "Choosing is possible until %s.",
+        "The mentor talks over the school could not be read. Try again.": "The mentor talks over the school could not be read. Try again.",
+        "_of %n talk planned_::_of %n talks planned_": [
+            "of %n talk planned",
+            "of %n talks planned"
+        ]
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"

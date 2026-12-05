@@ -2298,6 +2298,7 @@ test('a head gets the School today view, the first card with her tiles right und
 		['today-dropped', 8, 4],
 		['today-leave', 8, 4],
 		['today-to-report', 0, 8],
+		['today-school-talks', 8, 4],
 		['today-dashboards', 0, 12],
 	])
 	// Te melden bij leerplicht: one row per pupil, her lesson hours at its end, beside Lesuitval vandaag.
@@ -2324,6 +2325,15 @@ test('a head gets the School today view, the first card with her tiles right und
 	assert.deepEqual(leave.content.endpointSource, { url: '/apps/learniq/api/today/leave', responsePath: 'rows' })
 	assert.equal(leave.content.headerCount, true)
 	assert.equal(leave.content.rowAction.target, '@object.openPath')
+	// Mentorgesprekken: the planned count over the school with a bar, under Verlofaanvragen; the days and the
+	// booking deadline read from the same answer.
+	const talks = TODAY.config.widgets.find((widget) => widget.id === 'today-school-talks')
+	assert.deepEqual(talks.content.endpointSource, { url: '/apps/learniq/api/today/school-talks', responsePath: 'rows' })
+	assert.deepEqual(talks.content.bar, { valueField: 'planned', maxField: 'total' })
+	assert.deepEqual(talks.content.footnote, { path: 'closing', text: '{value}' })
+	const leaveItem = SCHOOL.layout.find((item) => item.widgetId === 'today-leave')
+	const talksItem = SCHOOL.layout.find((item) => item.widgetId === 'today-school-talks')
+	assert.equal(talksItem.gridY, leaveItem.gridY + leaveItem.gridHeight)
 	const first = SCHOOL.layout.find((item) => item.widgetId === 'today-first-rule')
 	const tiles = SCHOOL.layout.find((item) => item.widgetId === 'today-role-tiles')
 	assert.equal(tiles.gridY, first.gridY + first.gridHeight)
