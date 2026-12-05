@@ -94,7 +94,12 @@ class EmployerPortalInvitationReadTest extends TestCase {
 				}
 
 				// Inside the context OpenRegister returns only the context organisation's rows.
-				return array_values(array_filter($answer, fn (mixed $row): bool => is_array($row) === false || (($row['@self']['organisation'] ?? null) === $this->context)));
+				return array_values(
+					array: array_filter(
+						array: $answer,
+						callback: fn (mixed $row): bool => is_array(value: $row) === false || (($row['@self']['organisation'] ?? null) === $this->context)
+					)
+				);
 			}
 		);
 		$objects->method('runForOrganisation')->willReturnCallback(
@@ -181,7 +186,11 @@ class EmployerPortalInvitationReadTest extends TestCase {
 
 		$entity = OrEntityFactory::make(['name' => 'Eigen BV', 'contactEmail' => 'linda@eigen.example'], 'client-organisation', 'learniq', 'co-1');
 		$entityResult = $this->invitation(answer: [$entity])->invite(organisationRef: 'co-1', tenant: $tenant);
-		self::assertSame('invited', ($entityResult['status'] ?? ''), 'acting for the portal, OpenRegister has already scoped the entity row');
+		self::assertSame(
+			expected: 'invited',
+			actual: ($entityResult['status'] ?? ''),
+			message: 'acting for the portal, OpenRegister has already scoped the entity row'
+		);
 
 		self::assertSame(
 			[['filters' => ['register' => 'learniq', 'schema' => 'client-organisation'], 'ids' => ['co-1'], 'limit' => 1], false, true, 'uuid-a'],
@@ -200,10 +209,12 @@ class EmployerPortalInvitationReadTest extends TestCase {
 	public function testTheOccPathActsForThePortalOrganisation(): void {
 		$unknown = ['status' => 'refused', 'reason' => 'company-unknown'];
 
-		self::assertSame($unknown, $this->invitation(answer: [self::company([])])->invite(organisationRef: 'co-1', tenant: new PortalTenant(slug: 'org', uuid: 'uuid-gone')));
-		self::assertSame($unknown, $this->invitation(answer: [self::company([])])->invite(organisationRef: 'co-1', tenant: new PortalTenant(slug: 'org', uuid: '')));
-		self::assertSame([], $this->reads);
-		self::assertSame([], $this->warnings);
+		$gone = new PortalTenant(slug: 'org', uuid: 'uuid-gone');
+		$none = new PortalTenant(slug: 'org', uuid: '');
+		self::assertSame(expected: $unknown, actual: $this->invitation(answer: [self::company(fields: [])])->invite(organisationRef: 'co-1', tenant: $gone));
+		self::assertSame(expected: $unknown, actual: $this->invitation(answer: [self::company(fields: [])])->invite(organisationRef: 'co-1', tenant: $none));
+		self::assertSame(expected: [], actual: $this->reads);
+		self::assertSame(expected: [], actual: $this->warnings);
 	}//end testTheOccPathActsForThePortalOrganisation()
 
 	/**
@@ -228,10 +239,19 @@ class EmployerPortalInvitationReadTest extends TestCase {
 		self::assertSame(['[EmployerPortalInvitation] Could not read company  co-1: store down'], $this->warnings);
 
 		$this->invitation(answer: [self::company([])])->inviteAsCaller(organisationRef: 'co-1', tenant: $tenant);
-		self::assertSame([true, true, null], array_slice(end($this->reads), 1), 'the caller path reads with the caller\'s rights, outside a context');
+		$lastRead = $this->reads[array_key_last(array: $this->reads)];
+		self::assertSame(
+			expected: [true, true, null],
+			actual: array_slice(array: $lastRead, offset: 1),
+			message: 'the caller path reads with the caller\'s rights, outside a context'
+		);
 
-		$other = $this->invitation(answer: [self::company(['@self' => ['organisation' => 'uuid-b']])])->inviteAsCaller(organisationRef: 'co-1', tenant: $tenant);
-		self::assertSame(['status' => 'refused', 'reason' => 'company-unknown'], $other, 'the caller path still compares the company with the portal');
+		$elsewhere = self::company(fields: ['@self' => ['organisation' => 'uuid-b']]);
+		self::assertSame(
+			expected: ['status' => 'refused', 'reason' => 'company-unknown'],
+			actual: $this->invitation(answer: [$elsewhere])->inviteAsCaller(organisationRef: 'co-1', tenant: $tenant),
+			message: 'the caller path still compares the company with the portal'
+		);
 	}//end testEmptyRefsFailingReadsAndTheCallerPath()
 
 	/**

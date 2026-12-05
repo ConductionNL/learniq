@@ -393,7 +393,24 @@ class EmployerSitePagesTest extends TestCase {
 		$objectService->method('findAll')->willReturnCallback(
 			static function (array $config = []) use ($store, &$context): array {
 				// Acting for an organisation, OpenRegister returns only that organisation's rows.
-				return array_values(array_filter($store->findAll($config, false, false), static fn (mixed $row): bool => $context === null || ((is_array($row) === true ? $row : (array)$row->jsonSerialize())['@self']['organisation'] ?? null) === $context));
+				$rows = $store->findAll($config, false, false);
+				if ($context === null) {
+					return $rows;
+				}
+
+				$inContext = [];
+				foreach ($rows as $row) {
+					$serialised = $row;
+					if (is_array(value: $row) === false) {
+						$serialised = (array)$row->jsonSerialize();
+					}
+
+					if (($serialised['@self']['organisation'] ?? null) === $context) {
+						$inContext[] = $row;
+					}
+				}
+
+				return $inContext;
 			}
 		);
 		$objectService->method('runForOrganisation')->willReturnCallback(
