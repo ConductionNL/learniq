@@ -89,6 +89,36 @@ class MentorTalksService {
 	}//end talksFor()
 
 	/**
+	 * The mentor talks over the school for a head's Today (board vaartveld/LqRoleC, Mentorgesprekken), over the
+	 * groups the reader may open, or null when it could not be read.
+	 *
+	 * @param IUser $user The reader.
+	 * @param IL10N $l10n Her language.
+	 *
+	 * @return array{rows: list<array<string, mixed>>, planned: int, total: int, days: string, closing: string}|null
+	 *
+	 * @spec openspec/specs/dashboard/spec.md#requirement-a-heads-today-shows-the-mentor-talks-over-the-school
+	 */
+	public function schoolFor(IUser $user, IL10N $l10n): ?array {
+		try {
+			$context = $this->reader->contextFor(user: $user);
+
+			return (new SchoolTalks(l10n: $l10n))->card(
+				groups: $this->reader->groupsToday(context: $context, own: false),
+				rounds: $this->reader->rows(schema: 'conference-round'),
+				slots: $this->reader->rows(schema: 'conference-slot'),
+				now: $context->now
+			);
+		} catch (Throwable $exception) {
+			$this->logger->error(
+				'[MentorTalksService] The mentor talks over the school could not be read: {msg}',
+				['msg' => $exception->getMessage(), 'exception' => $exception]
+			);
+			return null;
+		}
+	}//end schoolFor()
+
+	/**
 	 * "Herinnering sturen": remind every pupil of her mentor groups without a time,
 	 * on the open invitation of a round that is still open for booking.
 	 *

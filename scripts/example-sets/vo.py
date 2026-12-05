@@ -1634,6 +1634,7 @@ class SchoolYear:
         add_teacher_day(self.b, self.courses)
         add_mentor_group_day(self.b)
         add_colleague_note(self.b)
+        add_school_talks(self.b)
 
     def assemble(self) -> dict:
         """The profile file's content, without the private working fields."""
@@ -2338,6 +2339,68 @@ def add_colleague_note(b: Builder) -> None:
         "body": f"{pupil['givenName']} {pupil['familyName']} komt morgen naar de steunles.",
         "confidentiality": "team-visible", "careTeamUserIds": [ZORG, STORY_MENTOR],
     })
+
+
+
+# The share of each class that has chosen a mentor-talk time on the story Monday: a head's Today reads the school's
+# talks as board vaartveld/LqRoleC draws them ("214 van 342 gesprekken gepland", 63%).
+SCHOOL_TALKS_PLANNED = 0.63
+# The two talk evenings of the school round, as 3HV-B's (Tuesday 13 and Thursday 15 October 2026).
+SCHOOL_TALK_DAYS = ((dt.date(2026, 10, 13), (15, 30)), (dt.date(2026, 10, 15), (18, 0)))
+
+
+def add_school_talks(b: Builder) -> None:
+    """The mentor-talk round of every other class (board vaartveld/LqRoleC, "Mentorgesprekken 13 en 15 oktober").
+
+    One round per class of the school year the head opens, held by its mentor (the primary teacher), open for
+    booking by the parents until Friday 9 October: one ten-minute time per pupil, half on Tuesday 13 October from 15.30 and half on
+    Thursday 15 October from 18.00, the first 63% of the class chosen. Added last and draws no random number, so no
+    earlier uuid or value moves. 3HV-B keeps its own round, the only one in which pupils book themselves, so
+    3HV-A, whose pupils are 3HV-B's, gets none: Noor's story sees no second round.
+    """
+    refs = {p["ncUserId"]: p["uuid"] for p in b.buckets["learner-profile"] if p.get("ncUserId")}
+    guardian_of = {p["ncUserId"]: (p.get("guardianRefs") or [None])[0] for p in b.buckets["learner-profile"] if p.get("ncUserId")}
+    story = {p for c in b.buckets["cohort"] if c["name"] == "3HV-B" for p in c["learnerIds"]}
+    classes = [c for c in b.buckets["cohort"]
+               if c.get("kind") == "teaching" and c.get("academicYear") == "2025-2026" and c.get("lifecycle") == "active"
+               and not story & set(c["learnerIds"])]
+    for index, cohort in enumerate(classes):
+        mentor = next(a["teacherId"] for a in cohort["teacherAssignments"] if a["role"] == "primary")
+        mentor_name = TEACHER_BY_ID[mentor][1]
+        pupils = list(cohort["learnerIds"])
+        pupil_refs = [refs[p] for p in pupils if p in refs]
+        room = f"Lokaal {STORY_ROOMS[index % len(STORY_ROOMS)]}"
+        talks = b.add("conference-round", {
+            "name": f"Mentorgesprekken {cohort['name']}, oktober 2026", "cohortIds": [cohort["uuid"]], "teacherIds": [mentor],
+            "slotDurationMinutes": 10, "bufferMinutes": 0,
+            "bookingOpensAt": stamp(TODAY - dt.timedelta(days=7), 8, 0),
+            "bookingClosesAt": stamp(TODAY + dt.timedelta(days=4), 23, 59),
+            "invitedLearnerIds": pupils, "invitedLearnerRefs": pupil_refs,
+            "bookingMode": "direct", "maxBookingsPerChild": 1, "lifecycle": "booking-open", "pupilMayBook": False,
+            "invitationSubject": "Kies een tijd voor het mentorgesprek",
+            "invitationText": "Volgende week zijn de mentorgesprekken. We praten tien minuten over hoe het gaat met uw kind. "
+                              "Kies een tijd op dinsdag of donderdag. Kiezen kan tot en met vrijdag.",
+            "invitationSender": f"{mentor_name}, je mentor",
+            "evenings": [{"date": day.isoformat(), "from": f"{h:02d}:{m:02d}", "until": None} for day, (h, m) in SCHOOL_TALK_DAYS],
+        })
+        chosen = round(len(pupils) * SCHOOL_TALKS_PLANNED)
+        half = (len(pupils) + 1) // 2
+        for number, pupil in enumerate(pupils):
+            day, (hour, minute) = SCHOOL_TALK_DAYS[0 if number < half else 1]
+            start = dt.datetime(day.year, day.month, day.day, hour, minute, tzinfo=AMS) + dt.timedelta(minutes=10 * (number % half))
+            end = start + dt.timedelta(minutes=10)
+            slot = {
+                "conferenceRoundId": talks["uuid"], "teacherId": mentor, "teacherName": mentor_name,
+                "startsAt": start.isoformat(), "endsAt": end.isoformat(),
+                "slotLabel": f"{start:%d-%m-%Y %H:%M}-{end:%H:%M}, {mentor_name}",
+                "eligibleLearnerRefs": pupil_refs, "location": room, "lifecycle": "free", "pupilMayBook": False,
+            }
+            if number < chosen and pupil in refs:
+                slot.update({"learnerId": pupil, "learnerRef": refs[pupil], "lifecycle": "booked", "guardianRef": guardian_of[pupil],
+                             "bookedAt": stamp(TODAY - dt.timedelta(days=3 - number % 3), 19, 10 * (number % 6))})
+            b.add("conference-slot", slot)
+        for evening in talks["evenings"]:
+            evening["until"] = f"{(dt.datetime(2026, 1, 1, *[int(x) for x in evening['from'].split(':')]) + dt.timedelta(minutes=10 * half)):%H:%M}"
 
 
 def add_hand_in_states(b: Builder) -> None:

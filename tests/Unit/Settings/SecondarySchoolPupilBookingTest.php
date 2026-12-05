@@ -104,15 +104,16 @@ class SecondarySchoolPupilBookingTest extends TestCase {
 	}//end testTheExtraSupportLessonIsFull()
 
 	/**
-	 * The mentor-talk round lets pupils book, and so does every one of its
-	 * times; Tuesday 16.30 is still free for Noor.
+	 * 3HV-B's mentor-talk round lets pupils book, and so does every one of its
+	 * times; Tuesday 16.30 is still free for Noor. The other classes' rounds
+	 * (a head's Mentorgesprekken) are booked by the parents.
 	 *
 	 * @return void
 	 */
 	public function testTheMentorTalksLetThePupilBook(): void {
 		$objects = self::objects();
 		$rounds = array_values(
-			array_filter($objects['conference-round'], static fn (array $r): bool => str_starts_with($r['name'], 'Mentorgesprekken'))
+			array_filter($objects['conference-round'], static fn (array $r): bool => str_starts_with($r['name'], 'Mentorgesprekken 3HV-B'))
 		);
 		self::assertCount(expectedCount: 1, haystack: $rounds);
 		self::assertTrue(condition: $rounds[0]['pupilMayBook']);

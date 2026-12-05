@@ -7283,7 +7283,13 @@ OC.L10N.register(
         "Absence and results per year could not be read. Try again.": "Afwezigheid en resultaten per leerjaar konden niet worden gelezen. Probeer het opnieuw.",
         "Year %s": "Leerjaar %s",
         "%1$s of %2$s": "%1$s van %2$s",
-        "Year group": "Leerjaar"
+        "Year group": "Leerjaar",
+        "Mentor talks": "Mentorgesprekken",
+        "No mentor talks planned": "Geen mentorgesprekken gepland",
+        "On %s.": "Op %s.",
+        "Choosing is possible until %s.": "Kiezen kan tot en met %s.",
+        "The mentor talks over the school could not be read. Try again.": "De mentorgesprekken van de school konden niet worden gelezen. Probeer het opnieuw.",
+        "_of %n talk planned_::_of %n talks planned_": ["van %n gesprek gepland","van %n gesprekken gepland"]
     },
     "nplurals=2; plural=(n != 1);"
 )

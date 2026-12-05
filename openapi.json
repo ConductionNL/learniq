@@ -9625,6 +9625,37 @@
                 }
             }
         },
+        "/today/school-talks": {
+            "get": {
+                "operationId": "today-first-school-talks",
+                "summary": "The mentor talks over the school, for a head's Today",
+                "description": "The mentor talks on a head's Today (board vaartveld/LqRoleC, Mentorgesprekken 13 en 15 oktober): over the groups the signed-in user may open, how many of the pupils a current conference round invites have a chosen time from today on, out of how many ('214 van 342 gesprekken gepland'), the days of the talks ('13 en 15 oktober') and, while a round is open for booking and somebody still has to choose, until when a time can be chosen. One row, or none without a current round. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "today-first"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "503": {
+                        "$ref": "#/components/responses/Problem503"
+                    }
+                }
+            }
+        },
         "/today/leave": {
             "get": {
                 "operationId": "today-first-leave",

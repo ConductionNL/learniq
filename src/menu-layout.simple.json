@@ -825,6 +825,33 @@
 						}
 					},
 					{
+						"id": "today-school-talks",
+						"type": "record-list",
+						"title": "Mentor talks",
+						"_note": "Board vaartveld/LqRoleC 'Mentorgesprekken 13 en 15 oktober', on a head's School today view, the last card of the right column. GET /apps/learniq/api/today/school-talks answers one row over the groups the reader may open, as the head's tiles count them (lib/Service/Today/SchoolTalks): of the pupils a current conference round invites (not draft, cancelled or completed; its cohortIds), how many have a chosen time from today on (count '214') and the line 'van 342 gesprekken gepland', drawn with a bar of planned over total; the footnote reads the answer's closing, the days of the talks and, while a round is open for booking and somebody still has to choose, until when ('Op 13 en 15 oktober. Kiezen kan tot en met vrijdag 9 oktober.'). The board carries the days in the card's title; a dashboard card's title is fixed text, so they are in the footnote. The board's 'De mentoren sturen woensdag een herinnering' has no data behind it (a mentor sends the reminder herself, from her own Today) and is left out. No current round, no row.",
+						"content": {
+							"endpointSource": {
+								"url": "/apps/learniq/api/today/school-talks",
+								"responsePath": "rows"
+							},
+							"presentation": "rows",
+							"title": "{count}",
+							"meta": "{line}",
+							"metaBeside": true,
+							"strongTitle": true,
+							"chevron": false,
+							"bar": {
+								"valueField": "planned",
+								"maxField": "total"
+							},
+							"footnote": {
+								"path": "closing",
+								"text": "{value}"
+							},
+							"emptyText": "No mentor talks planned"
+						}
+					},
+					{
 						"id": "today-to-report",
 						"type": "record-list",
 						"title": "To report to the attendance officer",
@@ -1963,6 +1990,15 @@
 								"gridY": 9,
 								"gridWidth": 4,
 								"gridHeight": 4,
+								"showTitle": true
+							},
+							{
+								"id": "s8",
+								"widgetId": "today-school-talks",
+								"gridX": 8,
+								"gridY": 13,
+								"gridWidth": 4,
+								"gridHeight": 3,
 								"showTitle": true
 							},
 							{
