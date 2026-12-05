@@ -862,6 +862,28 @@ When a conference round sets `pupilMayBook`, each open invitation of that round 
 - **THEN** they carry no message line, text, sender, moment or button, and her Berichten lists nothing for it
 - @e2e exclude asserted in ConferenceInvitationsTest
 
+### Requirement: A company reads the institute's messages about its enrolments
+
+The institute's messages to a company about one of its enrolments MUST be records (`course-notice`: the company `organisationRef`, the enrolment `bookingRef` and its `bookingNumber`, the line `noticeSubject`, the text `noticeText`, the sender's `senderName` and `senderRole`, and `noticeAt`), so any course provider uses the same shape. The company's contact MUST read them in her Berichten (collection `employerNotices`, `kind: inbox`, scoped by her `organisationRef` claim, newest first) with the sender line as `senderRoleField` ("Rob Maas, administratie"), the enrolment line as `aboutField` ("inschrijving I-2026-0412") and the enrolment's page as `aboutLinkField` (`/mijn/learniq/employerBookings/<booking>`). The server MUST write `senderLine`, `aboutLine` and `aboutLink` on every save (CourseNoticeStamp), replacing any value sent for them, so the portal only reads fields; a link is written only for a plain id.
+
+#### Scenario: Linda reads that one birth date is still missing
+- **GIVEN** Rob Maas of the administration wrote to Jansen Installatietechniek BV about enrolment I-2026-0412 "Nog één gegeven nodig voor het examen van donderdag"
+- **WHEN** Linda Jansen opens Berichten
+- **THEN** she reads that line, the text, "Rob Maas, administratie" and "inschrijving I-2026-0412", which opens that enrolment
+- @e2e exclude asserted in EmployerSitePagesTest and CourseNoticeLinesTest; the training example set carries the board's four messages
+
+#### Scenario: A sent sender line is not kept
+- **GIVEN** a course notice saved with its own `senderLine`, `aboutLine` or `aboutLink`
+- **WHEN** it is saved
+- **THEN** each is written again from the sender, the enrolment number and the enrolment, or removed when that is missing
+- @e2e exclude asserted in CourseNoticeStampTest and CourseNoticeLinesTest
+
+#### Scenario: Another company's messages stay out
+- **GIVEN** a message to Klimaattechniek De Boer
+- **WHEN** Linda opens Berichten
+- **THEN** it is not listed, because every read is matched on her own `organisationRef`
+- @e2e exclude asserted in EmployerSitePagesTest (every employer collection is scoped by her company)
+
 ### Requirement: A pupil reads a new grade of hers in her messages
 
 When a grade entry of a pupil is published, the grade roll-up MUST write her own message about it on the entry (`noticeSubject`, `noticeText`, `pupilNotice: true`), and her Berichten MUST list it (collection `studentGradeNotices`, `kind: inbox`, over `grade-entry` with `lifecycle: published` and `pupilNotice: true`), from the entry's `visibleFrom` and never before. The line names the test and the subject ("Je cijfer voor de leestoets Engels staat erin"); the text names her mark and her recomputed average for the subject, each with one decimal and a comma ("Je hebt een 6,9. Je gemiddelde voor Engels is nu 7,1."). A mark on a scale that is not numeric is not named; the text points to her grades instead. The grade and the average are hers to read: a guardian's grade notice (`grade-notification`) still carries neither.

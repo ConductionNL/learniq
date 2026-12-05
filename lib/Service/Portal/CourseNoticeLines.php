@@ -60,8 +60,9 @@ final class CourseNoticeLines {
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-company-reads-the-institutes-messages-about-its-enrolments
 	 */
 	public function stamped(array $notice): array {
-		$lines = [
-			'senderLine' => $this->senderLine(name: self::text(value: ($notice['senderName'] ?? null)), role: self::text(value: ($notice['senderRole'] ?? null))),
+		$sender = $this->senderLine(name: self::text(value: ($notice['senderName'] ?? null)), role: self::text(value: ($notice['senderRole'] ?? null)));
+		$lines  = [
+			'senderLine' => $sender,
 			'aboutLine' => $this->aboutLine(bookingNumber: self::text(value: ($notice['bookingNumber'] ?? null))),
 			'aboutLink' => $this->aboutLink(bookingRef: self::text(value: ($notice['bookingRef'] ?? null))),
 		];
@@ -83,6 +84,8 @@ final class CourseNoticeLines {
 	 * @param string $role The sender's role at the institute.
 	 *
 	 * @return string|null Null without a name.
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-company-reads-the-institutes-messages-about-its-enrolments
 	 */
 	public function senderLine(string $name, string $role): ?string {
 		if ($name === '') {
@@ -102,6 +105,8 @@ final class CourseNoticeLines {
 	 * @param string $bookingNumber The enrolment's number.
 	 *
 	 * @return string|null Null without a number.
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-company-reads-the-institutes-messages-about-its-enrolments
 	 */
 	public function aboutLine(string $bookingNumber): ?string {
 		if ($bookingNumber === '') {
@@ -117,6 +122,8 @@ final class CourseNoticeLines {
 	 * @param string $bookingRef The enrolment's id.
 	 *
 	 * @return string|null Null when the id is missing or not a plain id.
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-company-reads-the-institutes-messages-about-its-enrolments
 	 */
 	public function aboutLink(string $bookingRef): ?string {
 		if (preg_match('/^[A-Za-z0-9-]+\z/', $bookingRef) !== 1) {

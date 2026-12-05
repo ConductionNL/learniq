@@ -82,8 +82,9 @@ class CourseNoticeStampTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnEditedNoticeFollowsItsSender(): void {
-		$event = new ObjectUpdatingEvent(
-			newObject: OrEntityFactory::make(data: array_merge(self::NOTICE, ['senderName' => 'Sophie van Dam', 'senderRole' => 'planning']), schema: 'course-notice'),
+		$edited = array_merge(self::NOTICE, ['senderName' => 'Sophie van Dam', 'senderRole' => 'planning']);
+		$event  = new ObjectUpdatingEvent(
+			newObject: OrEntityFactory::make(data: $edited, schema: 'course-notice'),
 			oldObject: OrEntityFactory::make(data: self::NOTICE, schema: 'course-notice')
 		);
 
