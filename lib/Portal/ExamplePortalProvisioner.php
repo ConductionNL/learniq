@@ -97,6 +97,8 @@ class ExamplePortalProvisioner implements ExamplePortalProvisionerInterface {
 		'accountLabel',
 		'residentMenu',
 		'texts',
+		// Sender and record on one line under a message's text (portaliq inboxFromLine).
+		'inboxFromLine',
 	];
 
 	/**

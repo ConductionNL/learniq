@@ -168,6 +168,8 @@ class ExamplePortalDeclarationsTest extends TestCase {
 		}
 
 		self::assertSame('U regelt het voor', $declarations->forSet(setId: 'training')['portal']['residentMenu']['cardLabel']);
+		// Board warmtepompacademie/Berichten: sender and enrolment on one line under the text.
+		self::assertTrue($declarations->forSet(setId: 'training')['portal']['inboxFromLine']);
 		foreach ($declarations->forSet(setId: 'po')['news'] as $item) {
 			if ($item['public'] === true) {
 				self::assertNotSame('', (string)($item['audienceLabel'] ?? ''), $item['title']);
@@ -425,6 +427,8 @@ class ExamplePortalDeclarationsTest extends TestCase {
 
 		// The academy keeps its own card line next to it.
 		self::assertSame('U regelt het voor', $declarations->forSet(setId: 'training')['portal']['residentMenu']['cardLabel']);
+		// Board warmtepompacademie/Berichten: sender and enrolment on one line under the text.
+		self::assertTrue($declarations->forSet(setId: 'training')['portal']['inboxFromLine']);
 	}//end testEverySchoolPortalLeavesOutTheCaseItems()
 
 	/**

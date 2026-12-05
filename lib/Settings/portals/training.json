@@ -9,6 +9,7 @@
     "themeFallback": "example-opleider",
     "headerVariant": "double",
     "breadcrumb": "page",
+    "inboxFromLine": true,
     "locales": [
       "nl",
       "en"
