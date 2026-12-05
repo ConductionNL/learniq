@@ -30,6 +30,7 @@ namespace OCA\Learniq\Listener\Registrar;
 
 use OCA\Learniq\Event\HourPlanActivitiesQueryEvent;
 use OCA\Learniq\Listener\HourPlanActivitiesQueryListener;
+use OCA\Learniq\Listener\LearniqFlowNodeListener;
 use OCA\Learniq\Listener\PortalClaimScopeListener;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 
@@ -61,6 +62,13 @@ class QueryListenerRegistrar {
 		$context->registerEventListener(
 			event: PortalClaimScopeListener::EVENT,
 			listener: PortalClaimScopeListener::class
+		);
+
+		// OpenRegister asks for app flow nodes: the steps of the declared
+		// `publish` and `sign` actions (publish-and-sign-as-object-actions).
+		$context->registerEventListener(
+			event: LearniqFlowNodeListener::EVENT,
+			listener: LearniqFlowNodeListener::class
 		);
 	}//end register()
 }//end class

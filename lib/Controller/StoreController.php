@@ -268,7 +268,8 @@ class StoreController extends Controller implements StoreActionsInterface {
 		$response = new JSONResponse(data: $result['body'], statusCode: $result['status']);
 		// Deprecated: the course's declared `publish` action runs the same publication.
 		$response->addHeader('Deprecation', 'true');
-		$response->addHeader('Link', '</index.php/apps/openregister/api/objects/learniq/course/' . rawurlencode($courseId) . '/actions/publish>; rel="successor-version"');
+		$successor = '/index.php/apps/openregister/api/objects/learniq/course/' . rawurlencode($courseId) . '/actions/publish';
+		$response->addHeader('Link', '<' . $successor . '>; rel="successor-version"');
 
 		return $response;
 

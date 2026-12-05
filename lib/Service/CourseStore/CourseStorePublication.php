@@ -84,7 +84,8 @@ class CourseStorePublication {
 	 * @param bool   $noPupilData   The person confirms the course holds no pupil data.
 	 * @param bool   $rightsCleared The person confirms the rights are cleared.
 	 *
-	 * @return array{status: int, body: array<string, mixed>} `{outcome, slug}`; 403 forbidden; 422 with `blockers`; 501 not supported; 500 when the package cannot be built; see PUBLISH_STATUS.
+	 * @return array{status: int, body: array<string, mixed>} `{outcome, slug}`; 403 forbidden; 422 with `blockers`;
+	 *   501 not supported; 500 when the package cannot be built; see PUBLISH_STATUS.
 	 *
 	 * @spec openspec/specs/course-management/spec.md#requirement-publishing-sends-a-gated-package-to-the-registry
 	 * @spec openspec/specs/course-management/spec.md#requirement-the-plane-decides-who-may-publish-before-a-package-is-built

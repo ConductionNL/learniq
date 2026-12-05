@@ -1,0 +1,174 @@
+<?php
+
+/**
+ * Learniq Issue Credential Node
+ *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ *
+ * Flow node `learniq.issue-credential`: issues the linked manual credential of
+ * each verified external-training record, for the person the run acts for.
+ * The record's declared `sign` action runs it. The record is read again for
+ * the person's tenant, as the route does, so another tenant's record reads as
+ * absent. An existing credential is returned, not issued twice. Each item
+ * leaves carrying its `credentialId`.
+ *
+ * @category Flow
+ * @package  OCA\Learniq\Flow
+ *
+ * @author    Conduction Development Team <dev@conductio.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @version GIT: <git-id>
+ *
+ * @link https://conduction.nl
+ *
+ * @spec openspec/changes/publish-and-sign-as-object-actions/tasks.md
+ */
+
+declare(strict_types=1);
+
+namespace OCA\Learniq\Flow;
+
+use OCA\Learniq\Kernel\Contracts\CallerTenantResolverInterface;
+use OCA\Learniq\Service\ExternalTrainingCredentialIssuer;
+use OCA\OpenRegister\Service\Flow\FlowNodeCall;
+use OCA\OpenRegister\Service\Flow\ICallFlowNode;
+use OCP\IL10N;
+use OCP\IURLGenerator;
+use OCP\IUserSession;
+use OCP\WorkflowEngine\IManager;
+use RuntimeException;
+
+/**
+ * Issues the credential of each verified record.
+ *
+ * @spec openspec/changes/publish-and-sign-as-object-actions/tasks.md
+ */
+class IssueCredentialNode implements ICallFlowNode {
+
+	/**
+	 * The node type.
+	 */
+	public const TYPE = 'learniq.issue-credential';
+
+	/**
+	 * Constructor.
+	 *
+	 * @param ExternalTrainingCredentialIssuer $issuer       Issues a verified record's credential.
+	 * @param CallerTenantResolverInterface    $callerTenant Reads the record for the person's tenant.
+	 * @param IUserSession                     $session      The person the run acts for.
+	 * @param IL10N                            $l10n         Translations.
+	 * @param IURLGenerator                    $urls         Builds the icon URL.
+	 */
+	public function __construct(
+		private readonly ExternalTrainingCredentialIssuer $issuer,
+		private readonly CallerTenantResolverInterface $callerTenant,
+		private readonly IUserSession $session,
+		private readonly IL10N $l10n,
+		private readonly IURLGenerator $urls,
+	) {
+	}//end __construct()
+
+	/**
+	 * The node type.
+	 *
+	 * @return string
+	 */
+	public function getId(): string {
+		return self::TYPE;
+	}//end getId()
+
+	/**
+	 * The palette name.
+	 *
+	 * @return string
+	 */
+	public function getDisplayName(): string {
+		return $this->l10n->t('Issue the credential of a training');
+	}//end getDisplayName()
+
+	/**
+	 * The palette description.
+	 *
+	 * @return string
+	 */
+	public function getDescription(): string {
+		return $this->l10n->t('Sign and save the credential of a verified external training, and link it to the record.');
+	}//end getDescription()
+
+	/**
+	 * The palette icon.
+	 *
+	 * @return string
+	 */
+	public function getIcon(): string {
+		return $this->urls->imagePath('core', 'actions/checkmark.svg');
+	}//end getIcon()
+
+	/**
+	 * Available in admin and personal flows; a run acts for the person who started it.
+	 *
+	 * @param int $scope The workflow scope.
+	 *
+	 * @return bool
+	 */
+	public function isAvailableForScope(int $scope): bool {
+		return in_array($scope, [IManager::SCOPE_ADMIN, IManager::SCOPE_USER], true);
+	}//end isAvailableForScope()
+
+	/**
+	 * The node takes no configuration.
+	 *
+	 * @param array $config The step's configuration.
+	 *
+	 * @return void
+	 */
+	public function validateConfig(array $config): void {
+	}//end validateConfig()
+
+	/**
+	 * Issue each item's credential; each item leaves with its `credentialId`.
+	 *
+	 * @param FlowNodeCall $call The items.
+	 *
+	 * @return array The items, each carrying `credentialId`.
+	 *
+	 * @throws RuntimeException With the reason a credential was not issued.
+	 *
+	 * @spec openspec/changes/publish-and-sign-as-object-actions/tasks.md
+	 */
+	public function execute(FlowNodeCall $call): array {
+		$user = FlowSubject::actor(session: $this->session);
+		$out  = [];
+
+		foreach ($call->items as $item) {
+			$recordId = FlowSubject::id(record: FlowSubject::record(item: $item));
+			$record   = null;
+			if ($recordId !== '') {
+				$record = $this->callerTenant->findOwned(user: $user, id: $recordId, schema: 'external-training-record');
+			}
+
+			if ($record === null) {
+				throw new RuntimeException('Record not found');
+			}
+
+			$result = $this->issuer->issue(record: $record, issuedBy: $user->getUID());
+			if ($result['status'] >= 300) {
+				throw new RuntimeException((string)($result['body']['error'] ?? 'The credential could not be issued.'));
+			}
+
+			$json                 = FlowSubject::record(item: $item);
+			$json['credentialId'] = (string)$result['body']['credentialId'];
+			if (is_array($item) === true && is_array($item['json'] ?? null) === true) {
+				$out[] = array_merge($item, ['json' => $json]);
+				continue;
+			}
+
+			$out[] = $json;
+		}
+
+		return $out;
+	}//end execute()
+}//end class
