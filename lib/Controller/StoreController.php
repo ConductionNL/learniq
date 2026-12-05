@@ -42,21 +42,18 @@ declare(strict_types=1);
 
 namespace OCA\Learniq\Controller;
 
-use OCA\Learniq\Exception\SharingBlockedException;
 use OCA\Learniq\Kernel\AppIdentity;
-use OCA\Learniq\Kernel\Contracts\CourseShareExportServiceInterface;
 use OCA\Learniq\Kernel\Contracts\CourseStoreDescriptorInterface;
 use OCA\Learniq\Kernel\Contracts\CourseStoreInstallerInterface;
-use OCA\Learniq\Kernel\Contracts\CourseStorePublisherInterface;
 use OCA\Learniq\Kernel\Contracts\StoreActionsInterface;
 use OCA\Learniq\Service\ActionAuthService;
+use OCA\Learniq\Service\CourseStore\CourseStorePublication;
 use OCA\OpenRegister\AppHost\Service\GenericStoreService;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
-use OCP\IUser;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -70,30 +67,13 @@ use Throwable;
 class StoreController extends Controller implements StoreActionsInterface {
 
 	/**
-	 * Publish outcome => HTTP status.
-	 */
-	private const PUBLISH_STATUS = [
-		CourseStorePublisherInterface::OUTCOME_OK              => Http::STATUS_OK,
-		CourseStorePublisherInterface::OUTCOME_NOT_CONFIGURED  => Http::STATUS_OK,
-		CourseStorePublisherInterface::OUTCOME_TOO_LARGE       => Http::STATUS_REQUEST_ENTITY_TOO_LARGE,
-		CourseStorePublisherInterface::OUTCOME_RATE_LIMITED    => Http::STATUS_TOO_MANY_REQUESTS,
-		CourseStorePublisherInterface::OUTCOME_UNREACHABLE     => Http::STATUS_BAD_GATEWAY,
-		CourseStorePublisherInterface::OUTCOME_REJECTED        => Http::STATUS_BAD_GATEWAY,
-		CourseStorePublisherInterface::OUTCOME_INVALID         => Http::STATUS_BAD_GATEWAY,
-		// The descriptor did not opt in: a learniq defect, not the user's.
-		CourseStorePublisherInterface::OUTCOME_NOT_PUBLISHABLE => Http::STATUS_INTERNAL_SERVER_ERROR,
-		CourseStorePublisherInterface::OUTCOME_NOT_SUPPORTED   => Http::STATUS_NOT_IMPLEMENTED,
-	];
-
-	/**
 	 * Constructor.
 	 *
 	 * @param IRequest                 $request      HTTP request.
 	 * @param GenericStoreService      $storeService OpenRegister's store plane client.
 	 * @param CourseStoreDescriptorInterface    $descriptor   Learniq's store parameters.
 	 * @param CourseStoreInstallerInterface     $installer    Imports a shared course as a copy.
-	 * @param CourseStorePublisherInterface     $publisher    Sends a gated package to the registry.
-	 * @param CourseShareExportServiceInterface $shareService The sharing gate and consent record.
+	 * @param CourseStorePublication            $publication  One course to the store for one person.
 	 * @param IUserSession             $userSession  Nextcloud user session.
 	 * @param ActionAuthService        $actionAuth   ADR-023 action authorization.
 	 * @param LoggerInterface          $logger       Server-side diagnostics only.
@@ -105,8 +85,7 @@ class StoreController extends Controller implements StoreActionsInterface {
 		private readonly GenericStoreService $storeService,
 		private readonly CourseStoreDescriptorInterface $descriptor,
 		private readonly CourseStoreInstallerInterface $installer,
-		private readonly CourseStorePublisherInterface $publisher,
-		private readonly CourseShareExportServiceInterface $shareService,
+		private readonly CourseStorePublication $publication,
 		private readonly IUserSession $userSession,
 		private readonly ActionAuthService $actionAuth,
 		private readonly LoggerInterface $logger,
@@ -279,107 +258,21 @@ class StoreController extends Controller implements StoreActionsInterface {
 			return new JSONResponse(data: ['error' => 'courseId is required'], statusCode: Http::STATUS_BAD_REQUEST);
 		}
 
-		$blocked = $this->publishBlocked(user: $user);
-		if ($blocked !== null) {
-			return $blocked;
-		}
+		$result = $this->publication->publish(
+			user: $user,
+			courseId: $courseId,
+			noPupilData: $this->confirmed(key: 'noPupilData'),
+			rightsCleared: $this->confirmed(key: 'rightsCleared')
+		);
 
-		return $this->publishCourse(courseId: $courseId, userId: $user->getUID());
+		$response = new JSONResponse(data: $result['body'], statusCode: $result['status']);
+		// Deprecated: the course's declared `publish` action runs the same publication.
+		$response->addHeader('Deprecation', 'true');
+		$response->addHeader('Link', '</index.php/apps/openregister/api/objects/learniq/course/' . rawurlencode($courseId) . '/actions/publish>; rel="successor-version"');
+
+		return $response;
 
 	}//end publish()
-
-	/**
-	 * Why nothing is published for this caller before a package is built:
-	 * no registry is configured, or the plane refuses; null when neither.
-	 *
-	 * @param IUser $user The caller.
-	 *
-	 * @return JSONResponse|null
-	 */
-	private function publishBlocked(IUser $user): ?JSONResponse {
-		// No registry, no gate run and no consent record: nothing would leave.
-		if ($this->publisher->isConfigured() === false) {
-			return new JSONResponse(data: ['outcome' => CourseStorePublisherInterface::OUTCOME_NOT_CONFIGURED, 'slug' => '']);
-		}
-
-		return $this->publishRefusal(user: $user);
-	}//end publishBlocked()
-
-	/**
-	 * Build a course's store package behind the sharing gate and publish it.
-	 *
-	 * @param string $courseId UUID of the course.
-	 * @param string $userId   The publishing user's id.
-	 *
-	 * @return JSONResponse `{outcome, slug}`; 422 with `blockers`; 500 when the package cannot be built; see PUBLISH_STATUS.
-	 */
-	private function publishCourse(string $courseId, string $userId): JSONResponse {
-		try {
-			$package = $this->storePackage(courseId: $courseId, userId: $userId);
-		} catch (SharingBlockedException $e) {
-			return new JSONResponse(
-				data: ['error' => $e->getMessage(), 'blockers' => $e->getBlockers()],
-				statusCode: Http::STATUS_UNPROCESSABLE_ENTITY
-			);
-		} catch (Throwable $e) {
-			$this->logger->error(message: 'Learniq course store: publish failed for ' . $courseId . ': ' . $e->getMessage());
-			return new JSONResponse(data: ['error' => 'The course could not be prepared for the store.'], statusCode: Http::STATUS_INTERNAL_SERVER_ERROR);
-		}
-
-		$result = $this->publisher->publish(package: $package);
-
-		return new JSONResponse(data: $result, statusCode: (self::PUBLISH_STATUS[$result['outcome']] ?? Http::STATUS_BAD_GATEWAY));
-	}//end publishCourse()
-
-	/**
-	 * A course's store package, with the caller's two confirmations.
-	 *
-	 * @param string $courseId UUID of the course.
-	 * @param string $userId   The publishing user's id.
-	 *
-	 * @return mixed The package.
-	 *
-	 * @throws SharingBlockedException When the sharing gate refuses the course.
-	 */
-	private function storePackage(string $courseId, string $userId): mixed {
-		return $this->shareService->buildPackage(
-			courseId: $courseId,
-			userId: $userId,
-			noPupilData: $this->confirmed(key: 'noPupilData'),
-			rightsCleared: $this->confirmed(key: 'rightsCleared'),
-			purpose: CourseShareExportServiceInterface::PURPOSE_STORE
-		);
-	}//end storePackage()
-
-	/**
-	 * Why the plane will not take a publish from this user, as a response, or
-	 * null when it will. Asked before the sharing gate runs, so a refusal
-	 * records no consent and builds no package.
-	 *
-	 * @param IUser $user The signed-in user.
-	 *
-	 * @return JSONResponse|null 501 when OpenRegister has no publish path, 403 when the plane refuses the user.
-	 *
-	 * @spec openspec/specs/course-management/spec.md#requirement-the-plane-decides-who-may-publish-before-a-package-is-built
-	 */
-	private function publishRefusal(IUser $user): ?JSONResponse {
-		if ($this->publisher->supportsPublish() === false) {
-			return new JSONResponse(
-				data: ['outcome' => CourseStorePublisherInterface::OUTCOME_NOT_SUPPORTED, 'slug' => ''],
-				statusCode: Http::STATUS_NOT_IMPLEMENTED
-			);
-		}
-
-		if ($this->publisher->mayPublish(user: $user) === false) {
-			return new JSONResponse(
-				data: ['outcome' => CourseStorePublisherInterface::OUTCOME_FORBIDDEN, 'slug' => ''],
-				statusCode: Http::STATUS_FORBIDDEN
-			);
-		}
-
-		return null;
-
-	}//end publishRefusal()
 
 	/**
 	 * A trimmed, non-empty string request parameter, or null.

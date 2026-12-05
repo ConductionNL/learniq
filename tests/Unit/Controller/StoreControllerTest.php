@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\Learniq\Tests\Unit\Controller;
 
 use OCA\Learniq\Controller\StoreController;
+use OCA\Learniq\Service\CourseStore\CourseStorePublication;
 use OCA\Learniq\Exception\SharingBlockedException;
 use OCA\Learniq\Service\ActionAuthService;
 use OCA\Learniq\Service\CourseShareExportService;
@@ -114,8 +115,11 @@ class StoreControllerTest extends TestCase {
 			storeService: $this->storeService,
 			descriptor: new CourseStoreDescriptor($this->createMock(ActionAuthService::class)),
 			installer: $this->installer,
-			publisher: $this->publisher,
-			shareService: $this->shareService,
+			publication: new CourseStorePublication(
+				publisher: $this->publisher,
+				shareService: $this->shareService,
+				logger: ($this->logger ?? new NullLogger())
+			),
 			userSession: $userSession,
 			actionAuth: $this->actionAuth,
 			logger: ($this->logger ?? new NullLogger()),

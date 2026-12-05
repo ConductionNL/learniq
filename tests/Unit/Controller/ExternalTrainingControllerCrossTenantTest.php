@@ -29,6 +29,7 @@ use OCA\Learniq\Controller\ExternalTrainingController;
 use OCA\Learniq\Service\ActionAuthService;
 use OCA\Learniq\Service\CallerTenantResolver;
 use OCA\Learniq\Service\CredentialSigningService;
+use OCA\Learniq\Service\ExternalTrainingCredentialIssuer;
 use OCA\Learniq\Service\ExternalTrainingService;
 use OCA\Learniq\Tests\Support\ContractImplementations;
 use OCA\Learniq\Tests\Support\OrEntityFactory;
@@ -183,6 +184,9 @@ class ExternalTrainingControllerCrossTenantTest extends TestCase {
 			static fn (string $key, mixed $default = ''): mixed => ($key === 'instanceid' ? 'instance-x' : $default)
 		);
 
+		$training ??= $this->createMock(ExternalTrainingService::class);
+		$signing  ??= $this->createMock(CredentialSigningService::class);
+
 		$class = new ReflectionClass(ExternalTrainingController::class);
 		$arguments = [];
 		foreach (($class->getConstructor()?->getParameters() ?? []) as $parameter) {
@@ -191,8 +195,9 @@ class ExternalTrainingControllerCrossTenantTest extends TestCase {
 			$arguments[$parameter->getName()] = match (ContractImplementations::concrete($type->getName())) {
 				IUserSession::class => $userSession,
 				ObjectService::class => $objectService,
-				ExternalTrainingService::class => ($training ?? $this->createMock(ExternalTrainingService::class)),
-				CredentialSigningService::class => ($signing ?? $this->createMock(CredentialSigningService::class)),
+				ExternalTrainingService::class => $training,
+				CredentialSigningService::class => $signing,
+				ExternalTrainingCredentialIssuer::class => new ExternalTrainingCredentialIssuer($training, $signing, $objectService),
 				CallerTenantResolver::class => new CallerTenantResolver($config, $objectService),
 				// requireAction() returns void on success: the authorised case.
 				ActionAuthService::class => $this->createMock(ActionAuthService::class),
