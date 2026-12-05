@@ -189,7 +189,8 @@ class EmployerInviteTenancyHarnessTest extends TestCase {
 	}//end testTheCallerInviteRefusesTheOtherOrganisationsCompany()
 
 	/**
-	 * The occ path reads as the system and still refuses the other organisation's company.
+	 * The occ path reads acting for the portal organisation, so OpenRegister's
+	 * organisation filter refuses the other organisation's company.
 	 *
 	 * @return void
 	 */
@@ -209,7 +210,7 @@ class EmployerInviteTenancyHarnessTest extends TestCase {
 			expected: ['status' => 'invited', 'subjectRef' => 'contact-account'],
 			actual: $invitation->invite(organisationRef: 'co-home', tenant: $tenant)
 		);
-		self::assertSame(expected: [[false, false], [false, false]], actual: $this->reads);
+		self::assertSame(expected: [[false, true], [false, true]], actual: $this->reads);
 	}//end testTheCommandInviteRefusesTheOtherOrganisationsCompany()
 
 	/**
@@ -254,6 +255,10 @@ class EmployerInviteTenancyHarnessTest extends TestCase {
 				$this->reads[] = [$_rbac, $_multitenancy];
 				return $this->companies(ids: (array)($config['ids'] ?? []), flags: [$_rbac, $_multitenancy]);
 			}
+		);
+		// The harness scopes every multitenant read to org-home, the organisation the command acts for.
+		$objects->method('runForOrganisation')->willReturnCallback(
+			static fn (string $organisationUuid, callable $operation): mixed => $operation()
 		);
 
 		return new EmployerPortalInvitation(
