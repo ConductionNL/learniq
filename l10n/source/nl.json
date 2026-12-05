@@ -7441,7 +7441,18 @@
         "The leave requests could not be read. Try again.": "De verlofaanvragen konden niet worden gelezen. Probeer het opnieuw.",
         "No leave requests to decide": "Geen verlofaanvragen om te beoordelen",
         "All leave requests": "Alle verlofaanvragen",
-        "Assess request": "Beoordelen"
+        "Assess request": "Beoordelen",
+        "No lessons cancelled today": "Geen lessen vervallen vandaag",
+        "No room available": "Geen lokaal beschikbaar",
+        "Teacher not known": "Docent onbekend",
+        "%1$s, %2$s": "%1$s, %2$s",
+        "Cancelled for %s.": "Vervalt voor %s.",
+        "The cancelled lessons could not be read. Try again.": "De vervallen lessen konden niet worden gelezen. Probeer het opnieuw.",
+        "lesson hours": "lesuren",
+        "_%n lesson hour_::_%n lesson hours_": [
+            "%n lesuur",
+            "%n lesuren"
+        ]
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"

@@ -203,7 +203,7 @@ final class TodayTiles {
 				finalGrades: $this->reader->rows(schema: 'final-grade', filters: ['passed' => false]),
 				cohorts: array_map(static fn (array $group): array => (array)$group['cohort'], $this->probe->groups(context: $context, own: false))
 			),
-			self::LESSONS_CANCELLED_TODAY => $this->facts->lessonsCancelledToday(groups: $this->probe->groups(context: $context, own: false)),
+			self::LESSONS_CANCELLED_TODAY => $this->facts->lessonsCancelledToday(groups: $this->reader->groupsToday(context: $context, own: false, withCancelled: true)),
 			self::LEAVE_TO_DECIDE => ['count' => count($this->reader->rows(schema: 'leave-request', filters: ['lifecycle' => 'submitted']))],
 			self::PUPILS_PRESENT_TODAY => $this->mentor->presentToday(groups: $this->probe->groups(context: $context, own: false)),
 			self::UNEXCUSED_HOURS_THIS_WEEK => $this->unexcusedHours(context: $context),

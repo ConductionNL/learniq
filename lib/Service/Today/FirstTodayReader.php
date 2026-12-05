@@ -157,6 +157,35 @@ class FirstTodayReader {
 	}//end groupsToday()
 
 	/**
+	 * Today's groups the caller may open that have a cancelled lesson today, each with its subject teachers.
+	 *
+	 * @param TodayContext $context The caller and now.
+	 *
+	 * @return list<array<string, mixed>>
+	 *
+	 * @spec openspec/specs/dashboard/spec.md#requirement-a-heads-today-lists-the-lessons-cancelled-today-per-teacher
+	 */
+	public function droppedGroupsToday(TodayContext $context): array {
+		$groups = [];
+		foreach ($this->groupsToday(context: $context, own: false, withCancelled: true) as $group) {
+			$cancelled = array_filter(
+				(array)$group['sessions'],
+				static fn (mixed $session): bool => (((array)$session)['lifecycle'] ?? null) === 'cancelled'
+			);
+			if ($cancelled === []) {
+				continue;
+			}
+
+			$cohort = (array)$group['cohort'];
+			$group['sessions'] = array_values($cancelled);
+			$group['subjectTeachers'] = $this->subjectTeachersOf(cohortId: (string)($cohort['id'] ?? ($cohort['uuid'] ?? '')));
+			$groups[] = $group;
+		}
+
+		return $groups;
+	}//end droppedGroupsToday()
+
+	/**
 	 * The teachers of each course of a group, from its subject teacher
 	 * assignments read with the caller's own rights: `courseId => uids`.
 	 *

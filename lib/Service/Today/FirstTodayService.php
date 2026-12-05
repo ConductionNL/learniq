@@ -339,6 +339,37 @@ class FirstTodayService {
 	}//end leaveFor()
 
 	/**
+	 * The lessons of today that are cancelled, one row per teacher, for a head's Today (board vaartveld/LqRoleC,
+	 * Lesuitval vandaag).
+	 *
+	 * Read with the reader's own rights over every group she may open, so a head reads the whole school and a
+	 * teacher only her own groups. Null when the read failed, so the page says so instead of showing no lessons.
+	 *
+	 * @param IUser $user The reader.
+	 * @param IL10N $l10n The reader's language.
+	 *
+	 * @return array{rows: list<array<string, string|int>>, hours: int, teachers: int}|null
+	 *
+	 * @spec openspec/specs/dashboard/spec.md#requirement-a-heads-today-lists-the-lessons-cancelled-today-per-teacher
+	 */
+	public function droppedFor(IUser $user, IL10N $l10n): ?array {
+		try {
+			$context = $this->reader->contextFor(user: $user);
+
+			return (new LessonsDroppedToday(l10n: $l10n))->rows(
+				groups: $this->reader->droppedGroupsToday(context: $context),
+				staff: $this->reader->staffByUser()
+			);
+		} catch (Throwable $exception) {
+			$this->logger->error(
+				'[FirstTodayService] The lessons cancelled today could not be read: {msg}',
+				['msg' => $exception->getMessage(), 'exception' => $exception]
+			);
+			return null;
+		}
+	}//end droppedFor()
+
+	/**
 	 * The lessons of today of the groups the signed-in mentor mentors that she should know about, for Today in my
 	 * mentor group: the ones she teaches, cancelled ones, moved ones and ones a substitute teaches.
 	 *

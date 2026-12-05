@@ -9532,6 +9532,37 @@
                 }
             }
         },
+        "/today/dropped": {
+            "get": {
+                "operationId": "today-first-dropped",
+                "summary": "The lessons cancelled today, one row per teacher, for a head's Today",
+                "description": "Lessons cancelled today on a head's Today (board vaartveld/LqRoleC, Lesuitval vandaag): today's cancelled lessons (lifecycle cancelled) of every group the signed-in user may open, one row per teacher, the most lesson hours on top, at most five; each with the teacher and subject ('Rachid El Idrissi, Lichamelijke opvoeding'), why and for which groups ('Afwezig. Vervalt voor H4b, H5a en V4c.') and the lesson hours ('4 lesuren'). Also the lesson hours (hours) and teachers (teachers) in all. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "today-first"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "503": {
+                        "$ref": "#/components/responses/Problem503"
+                    }
+                }
+            }
+        },
         "/today/leave": {
             "get": {
                 "operationId": "today-first-leave",

@@ -6723,7 +6723,19 @@
         "The leave requests could not be read. Try again.": "The leave requests could not be read. Try again.",
         "No leave requests to decide": "No leave requests to decide",
         "All leave requests": "All leave requests",
-        "Assess request": "Assess request"
+        "Assess request": "Assess request",
+        "Lessons cancelled today": "Lessons cancelled today",
+        "No lessons cancelled today": "No lessons cancelled today",
+        "No room available": "No room available",
+        "Teacher not known": "Teacher not known",
+        "%1$s, %2$s": "%1$s, %2$s",
+        "Cancelled for %s.": "Cancelled for %s.",
+        "The cancelled lessons could not be read. Try again.": "The cancelled lessons could not be read. Try again.",
+        "lesson hours": "lesson hours",
+        "_%n lesson hour_::_%n lesson hours_": [
+            "%n lesson hour",
+            "%n lesson hours"
+        ]
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"

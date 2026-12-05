@@ -150,7 +150,8 @@ class TodayTilesTest extends TestCase {
 	 */
 	public function testTheHeadCountsTheSchool(): void {
 		$service = $this->service(role: 'administration-manager', segment: 'po');
-		$this->reader->expects(self::once())->method('groupsToday')->with(self::anything(), false)->willReturn(
+		// Read once for the registers, once with the cancelled lessons for the cancelled-lessons tile.
+		$this->reader->expects(self::exactly(2))->method('groupsToday')->with(self::anything(), false)->willReturn(
 			[
 				[
 					'cohort' => ['id' => 'h4b', 'programmeYear' => 4, 'learnerIds' => ['yusuf']],
