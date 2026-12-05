@@ -54,7 +54,7 @@ class PortalContributionProviderTest extends TestCase {
 	 * The collections the parent record page adds (portal-parent-child-record),
 	 * asserted in ParentRecordPageTest.
 	 */
-	private const RECORD_PAGE_COLLECTIONS = ['parentAttendanceSummary', 'parentHomework', 'parentSubmissions', 'parentSchoolEvents', 'parentSchoolCalendar'];
+	private const RECORD_PAGE_COLLECTIONS = ['parentAttendanceSummary', 'parentHomework', 'parentLessons', 'parentSubmissions', 'parentSchoolEvents', 'parentSchoolCalendar'];
 
 	/**
 	 * The provider under test.
@@ -698,7 +698,7 @@ class PortalContributionProviderTest extends TestCase {
 		$this->assertSame(['conference.answered'], array_column($manifest['notifications'], 'ruleKey'), 'one rule: the teacher answered a booking');
 
 		$collections = $manifest['collections'];
-		$this->assertCount(expectedCount: 25, haystack: $collections);
+		$this->assertCount(expectedCount: 26, haystack: $collections);
 		$this->assertSame(
 			[
 				'parentChildren',
@@ -719,6 +719,7 @@ class PortalContributionProviderTest extends TestCase {
 				'parentPupilBookingInbox',
 				'parentAttendanceSummary',
 				'parentHomework',
+				'parentLessons',
 				'parentSubmissions',
 				'parentSchoolEvents',
 				'parentSchoolCalendar',
@@ -951,6 +952,8 @@ class PortalContributionProviderTest extends TestCase {
 			$expected = [
 				'parentConferenceRounds' => 'invitedLearnerRefs',
 				'parentHomework' => 'learnerRefs',
+				// The lessons of her children's groups (wilgenboom/Detail "Om 13:15 uur heeft ze gym.").
+				'parentLessons' => 'learnerRefs',
 				'parentPermissionRequests' => 'learnerRefs',
 				'parentSchoolEvents' => 'schoolId',
 				'parentSchoolCalendar' => 'schoolId',

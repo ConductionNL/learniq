@@ -93,6 +93,20 @@ class AssignmentLearnerRefsStampTest extends TestCase {
 	}//end testAGroupAssignmentGetsItsPupils()
 
 	/**
+	 * A lesson of the group gets the group's pupils too, so a guardian's
+	 * child page can say what comes next today (wilgenboom/Detail).
+	 *
+	 * @return void
+	 */
+	public function testAGroupSessionGetsItsPupils(): void {
+		$stamp = $this->makeStamp(slug: 'session');
+		$event = new ObjectCreatingEvent(OrEntityFactory::make(['title' => 'Gym', 'cohortId' => 'groep-7'], 'session'));
+		$stamp->handle($event);
+
+		self::assertSame(['lp-1', 'lp-2'], $event->getModifiedData()['learnerRefs']);
+	}//end testAGroupSessionGetsItsPupils()
+
+	/**
 	 * Moving an assignment to another group stamps that group's pupils.
 	 *
 	 * @return void

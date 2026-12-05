@@ -90,7 +90,8 @@ class ParentRecordPageTest extends TestCase {
 			array_column($page['blocks'], 'type')
 		);
 		// "Vera is vandaag op school." under the buttons, from the card's own status (wilgenboom/Detail).
-		self::assertSame('{givenName} {today}.', $page['blocks'][3]['template']);
+		self::assertSame('{givenName} {today}. At {nextTime} {givenName} has {nextTitle}.', $page['blocks'][3]['template']);
+		self::assertSame(['collection' => 'parentLessons', 'startField' => 'startsAt', 'titleField' => 'title', 'recordGroupsField' => 'cohortId'], $page['blocks'][3]['next']);
 		self::assertSame('is at school today', $page['blocks'][3]['status']['otherLabel']);
 		self::assertSame('parentExcuseRequests', $page['blocks'][3]['status']['collection']);
 		// The page opens with "Vera ziek of afwezig melden" and "Bericht aan meester Daan" (wilgenboom/Detail).
