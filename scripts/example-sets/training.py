@@ -121,6 +121,8 @@ SCHEMAS = [
     "course-booking",
     # The exam registration list of the F-gassen day (exam-registration-and-certificate-issue).
     "exam-registration",
+    # The academy's messages about Linda's enrolments (notices-name-their-sender-and-link-their-action T3).
+    "course-notice",
 ]
 IDENTITY = SetIdentity(SET, SET_NUMBER, SCHEMAS)
 
@@ -593,6 +595,24 @@ STORY_STAFF = {
     "training-trainer-10": "Henk Dekker",
     "training-trainer-11": "Fatima Ouali",
 }
+# The academy's messages to Linda on the Berichten board: enrolment, sender, role, sent at, line, text.
+STORY_NOTICES = [
+    ("I-2026-0412", "training-administratie-01", "administratie", (dt.date(2026, 10, 5), 8, 12),
+     "Nog één gegeven nodig voor het examen van donderdag",
+     "Wij missen de geboortedatum van Youssef El Amrani. Vul hem in voor woensdag 7 oktober, 12:00 uur. "
+     "Daarna sluit de aanmelding voor het examen."),
+    ("I-2026-0431", PLANNER, "planning", (dt.date(2026, 10, 2), 15, 40),
+     "Wij hebben uw inschrijving ontvangen",
+     "Tom Verbeek en Sanne Kok staan genoteerd voor Lucht-water warmtepomp op 3, 4 en 10 november. "
+     "U krijgt uiterlijk dinsdag 6 oktober een bevestiging."),
+    ("I-2026-0377", "training-administratie-01", "administratie", (dt.date(2026, 10, 1), 16, 52),
+     "Het bewijs van deelname van Sanne Kok staat klaar",
+     "Sanne Kok heeft de cursus Waterzijdig inregelen afgerond. U vindt het bewijs van deelname bij de certificaten."),
+    ("I-2026-0412", PLANNER, "planning", (dt.date(2026, 9, 16), 10, 5),
+     "Uw inschrijving is bevestigd: drie plekken op 8 oktober",
+     "Tom Verbeek, Youssef El Amrani en Sanne Kok doen op donderdag 8 oktober de herhaling F-gassen met examen. "
+     "Zij hebben zelf de praktische informatie gekregen."),
+]
 HENK = "training-trainer-10"
 FATIMA = "training-trainer-11"
 # A day in the praktijkhal: theory in the morning, the hall after lunch.
@@ -1061,6 +1081,7 @@ class JansenStory:
         self.add_booking_facts()
         self.add_invoices()
         self.add_exam_registration()
+        self.add_notices()
 
     def add_rooms(self) -> None:
         """Rooms in the praktijkhal."""
@@ -1292,6 +1313,20 @@ class JansenStory:
             if number in STORY_INVOICES:
                 booking["invoiceRef"], booking["invoiceStatus"] = STORY_INVOICES[number]
             booking["invoiceAttention"] = invoice_attention(booking)
+
+    def add_notices(self) -> None:
+        """notices-name-their-sender-and-link-their-action T3: the four messages about Linda's enrolments on the
+        Berichten board, with the sender line, the enrolment line and the link CourseNoticeStamp writes on save."""
+        bookings = {b["bookingNumber"]: b for b, _course, _sessions, _rows in self.bookings}
+        for number, staff, role, (day, hour, minute), subject, text in STORY_NOTICES:
+            booking = bookings[number]
+            name = STORY_STAFF[staff]
+            self.b.add("course-notice", {
+                "organisationRef": booking["organisationRef"], "bookingRef": booking["uuid"], "bookingNumber": number,
+                "noticeSubject": subject, "noticeText": text, "senderName": name, "senderRole": role,
+                "noticeAt": stamp(day, hour, minute), "senderLine": f"{name}, {role}",
+                "aboutLine": f"inschrijving {number}", "aboutLink": f"/mijn/learniq/employerBookings/{booking['uuid']}",
+            })
 
     def add_exam_registration(self) -> None:
         """exam-registration-and-certificate-issue: the registration list of the 8 October F-gassen exam with the

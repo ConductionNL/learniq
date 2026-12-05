@@ -2572,7 +2572,12 @@
         "_of %n talk planned_::_of %n talks planned_": [
             "van %n gesprek gepland",
             "van %n gesprekken gepland"
-        ]
+        ],
+        "Course notice": "Cursusbericht",
+        "Enrolment number": "Inschrijvingsnummer",
+        "Sender's role": "Rol van de afzender",
+        "About link": "Link naar de inschrijving",
+        "Messages from the academy": "Berichten van de academie"
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"

@@ -512,4 +512,27 @@ class EmployerSitePagesTest extends TestCase {
 			self::assertSame('Confirmed', $configs['lifecycle']['valueLabels']['confirmed']);
 		}
 	}//end testAnOpenedBookingNamesEveryField()
+
+	/**
+	 * The institute's messages about her enrolments reach her Berichten: an
+	 * inbox over course notices, scoped to her company, naming the sender
+	 * line, the enrolment line and its link as message fields.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-company-reads-the-institutes-messages-about-its-enrolments
+	 */
+	public function testTheAcademysMessagesNameTheirSenderAndEnrolment(): void {
+		$notices = array_column(self::manifest()['collections'], null, 'id')['employerNotices'];
+		self::assertSame(expected: ['inbox', 'course-notice'], actual: [$notices['kind'], $notices['schema']]);
+		self::assertSame(expected: ['organisationRef', 'organisationRef'], actual: [$notices['scopeField'], $notices['scopeClaim']]);
+		self::assertSame(expected: ['subject' => 'noticeSubject', 'body' => 'noticeText', 'receivedAt' => 'noticeAt'], actual: $notices['messageFields']);
+		self::assertSame(
+			expected: ['senderLine', 'aboutLine', 'aboutLink'],
+			actual: [$notices['senderRoleField'], $notices['aboutField'], $notices['aboutLinkField']]
+		);
+		foreach (['senderLine', 'aboutLine', 'aboutLink', 'noticeSubject', 'noticeText', 'noticeAt'] as $field) {
+			self::assertContains(needle: $field, haystack: $notices['fields']);
+		}
+	}//end testTheAcademysMessagesNameTheirSenderAndEnrolment()
 }//end class

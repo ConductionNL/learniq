@@ -59,6 +59,7 @@ use OCA\Learniq\Listener\HourWeekTotalRollup;
 use OCA\Learniq\Listener\LearnerGroupLabelCascade;
 use OCA\Learniq\Listener\CourseDayStatusCascade;
 use OCA\Learniq\Listener\EmployerBookingCascade;
+use OCA\Learniq\Listener\CourseNoticeStamp;
 use OCA\Learniq\Listener\ReadableCopyStamp;
 use OCA\Learniq\Listener\SubmissionLearnerRefsStamp;
 use OCA\Learniq\Listener\SubjectChoiceConsentStamp;
@@ -399,6 +400,16 @@ class IntegrityListenerRegistrar {
 		$context->registerEventListener(
 			event: ObjectUpdatedEvent::class,
 			listener: EmployerBookingCascade::class
+		);
+		// A course notice's sender line, enrolment line and link, on every save
+		// (notices-name-their-sender-and-link-their-action T3).
+		$context->registerEventListener(
+			event: ObjectCreatingEvent::class,
+			listener: CourseNoticeStamp::class
+		);
+		$context->registerEventListener(
+			event: ObjectUpdatingEvent::class,
+			listener: CourseNoticeStamp::class
 		);
 		$this->registerCourseDayStatus(context: $context);
 		// Who entered a week of hours, when, for which student and for which

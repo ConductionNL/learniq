@@ -7289,7 +7289,24 @@ OC.L10N.register(
         "On %s.": "Op %s.",
         "Choosing is possible until %s.": "Kiezen kan tot en met %s.",
         "The mentor talks over the school could not be read. Try again.": "De mentorgesprekken van de school konden niet worden gelezen. Probeer het opnieuw.",
-        "_of %n talk planned_::_of %n talks planned_": ["van %n gesprek gepland","van %n gesprekken gepland"]
+        "_of %n talk planned_::_of %n talks planned_": ["van %n gesprek gepland","van %n gesprekken gepland"],
+        "Course notice": "Cursusbericht",
+        "A message from the institute to a company about one of its enrolments (a course booking): the line, the text, who sent it in which role and when. The company's contact reads it in her Berichten, with the enrolment it is about and a link to it. The sender line, the enrolment line and the link are written by the server on every save (CourseNoticeStamp), so the portal only reads fields. Any course provider uses the same shape.": "Een bericht van het instituut aan een bedrijf over een van zijn inschrijvingen (een cursusboeking): de regel, de tekst, wie het stuurde in welke rol en wanneer. De contactpersoon van het bedrijf leest het in haar Berichten, met de inschrijving waar het over gaat en een link ernaar. De afzenderregel, de inschrijvingsregel en de link schrijft de server bij elke opslag (CourseNoticeStamp), zodat het portaal alleen velden leest. Elke cursusaanbieder gebruikt dezelfde vorm.",
+        "The company the message is for, the key the employer's portal reads it by.": "Het bedrijf waarvoor het bericht is, de sleutel waarop het werkgeversportaal het leest.",
+        "The enrolment (course booking) the message is about.": "De inschrijving (cursusboeking) waar het bericht over gaat.",
+        "Enrolment number": "Inschrijvingsnummer",
+        "A copy of the enrolment's number, for example \"I-2026-0412\".": "Een kopie van het nummer van de inschrijving, bijvoorbeeld \"I-2026-0412\".",
+        "The line the company reads in its messages.": "De regel die het bedrijf in zijn berichten leest.",
+        "The text of the message.": "De tekst van het bericht.",
+        "The name of the person at the institute who sent it.": "De naam van de persoon bij het instituut die het stuurde.",
+        "Sender's role": "Rol van de afzender",
+        "The sender's role at the institute, for example \"administratie\" or \"planning\".": "De rol van de afzender bij het instituut, bijvoorbeeld \"administratie\" of \"planning\".",
+        "When the message reached the company.": "Wanneer het bericht het bedrijf bereikte.",
+        "Who sent it, in which role (\"Rob Maas, administratie\"). Written by the server from the sender's name and role; a value sent for it is replaced.": "Wie het stuurde, in welke rol (\"Rob Maas, administratie\"). De server schrijft het uit de naam en rol van de afzender; een meegestuurde waarde wordt vervangen.",
+        "The enrolment the message is about (\"inschrijving I-2026-0412\"). Written by the server from the enrolment number; a value sent for it is replaced.": "De inschrijving waar het bericht over gaat (\"inschrijving I-2026-0412\"). De server schrijft het uit het inschrijvingsnummer; een meegestuurde waarde wordt vervangen.",
+        "About link": "Link naar de inschrijving",
+        "The path of the enrolment on the company's portal. Written by the server from the enrolment; portaliq draws it only as a path on its own site.": "Het pad van de inschrijving op het portaal van het bedrijf. De server schrijft het uit de inschrijving; portaliq toont het alleen als pad op de eigen site.",
+        "Messages from the academy": "Berichten van de academie"
     },
     "nplurals=2; plural=(n != 1);"
 )
