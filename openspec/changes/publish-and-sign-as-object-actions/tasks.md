@@ -7,9 +7,7 @@ From openregister `object-actions-declared-and-run` task 5.5 (design D-9). OpenR
 ## 1. Shared services
 
 - [x] 1.1 `CourseStorePublication`: the checks `StoreController::publishBlocked()` makes (registry configured, the plane supports and allows publishing) and `publishCourse()` (package behind the sharing gate, publish, outcome), returning the outcome and its status. `StoreController::publish` delegates to it. Verify: PHPUnit for not configured, not supported, forbidden, sharing blocked (422 with blockers), published.
-  - 5 Dec 2026 (or-x2): `lib/Service/CourseStore/CourseStorePublication.php`; `StoreController::publish` keeps the 401/right/courseId checks and delegates. `StoreControllerTest` (20) drives the real service: not configured, not supported (501), forbidden (403), sharing blocked (422 with blockers), published, every plane outcome's status.
 - [x] 1.2 `ExternalTrainingCredentialIssuer`: the verified-record check, the idempotent return of an existing credential, signing and the write-back of `credentialId` from `ExternalTrainingController::issueCredential` / `saveSignedCredential()`. The controller delegates to it. Verify: PHPUnit for not verified (409), already issued, no signing key (409), issued.
-  - 5 Dec 2026 (or-x2): `lib/Service/ExternalTrainingCredentialIssuer.php`; the controller resolves the record for the caller's tenant and delegates. `ExternalTrainingControllerIssueCredentialTest` (issued 201, no signing key 409) and `ExternalTrainingControllerBulkRecordTest` (not verified 409, already issued 200) run through the real issuer.
 
 ## 2. Nodes
 

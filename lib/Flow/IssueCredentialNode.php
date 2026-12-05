@@ -32,7 +32,7 @@ declare(strict_types=1);
 namespace OCA\Learniq\Flow;
 
 use OCA\Learniq\Kernel\Contracts\CallerTenantResolverInterface;
-use OCA\Learniq\Service\ExternalTrainingCredentialIssuer;
+use OCA\Learniq\Kernel\Contracts\TrainingCredentialIssuerInterface;
 use OCA\OpenRegister\Service\Flow\FlowNodeCall;
 use OCA\OpenRegister\Service\Flow\ICallFlowNode;
 use OCP\IL10N;
@@ -56,14 +56,14 @@ class IssueCredentialNode implements ICallFlowNode {
 	/**
 	 * Constructor.
 	 *
-	 * @param ExternalTrainingCredentialIssuer $issuer       Issues a verified record's credential.
+	 * @param TrainingCredentialIssuerInterface $issuer       Issues a verified record's credential.
 	 * @param CallerTenantResolverInterface    $callerTenant Reads the record for the person's tenant.
 	 * @param IUserSession                     $session      The person the run acts for.
 	 * @param IL10N                            $l10n         Translations.
 	 * @param IURLGenerator                    $urls         Builds the icon URL.
 	 */
 	public function __construct(
-		private readonly ExternalTrainingCredentialIssuer $issuer,
+		private readonly TrainingCredentialIssuerInterface $issuer,
 		private readonly CallerTenantResolverInterface $callerTenant,
 		private readonly IUserSession $session,
 		private readonly IL10N $l10n,

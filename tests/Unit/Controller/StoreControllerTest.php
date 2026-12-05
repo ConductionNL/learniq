@@ -23,12 +23,12 @@ declare(strict_types=1);
 namespace OCA\Learniq\Tests\Unit\Controller;
 
 use OCA\Learniq\Controller\StoreController;
-use OCA\Learniq\Service\CourseStore\CourseStorePublication;
 use OCA\Learniq\Exception\SharingBlockedException;
 use OCA\Learniq\Service\ActionAuthService;
 use OCA\Learniq\Service\CourseShareExportService;
 use OCA\Learniq\Service\CourseStore\CourseStoreDescriptor;
 use OCA\Learniq\Service\CourseStore\CourseStoreInstaller;
+use OCA\Learniq\Service\CourseStore\CourseStorePublication;
 use OCA\Learniq\Service\CourseStore\CourseStorePublisher;
 use OCA\OpenRegister\AppHost\Service\GenericStoreService;
 use OCA\OpenRegister\AppHost\Service\StoreDescriptor;
@@ -46,6 +46,7 @@ use Psr\Log\NullLogger;
  * @uses   \OCA\Learniq\Service\CourseStore\CourseStoreDescriptor
  * @uses   \OCA\Learniq\Exception\SharingBlockedException
  * @uses   \OCA\Learniq\Controller\CourseInstallRequest
+ * @uses   \OCA\Learniq\Service\CourseStore\CourseStorePublication
  */
 class StoreControllerTest extends TestCase {
 

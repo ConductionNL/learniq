@@ -45,9 +45,9 @@ namespace OCA\Learniq\Controller;
 use OCA\Learniq\Kernel\AppIdentity;
 use OCA\Learniq\Kernel\Contracts\CourseStoreDescriptorInterface;
 use OCA\Learniq\Kernel\Contracts\CourseStoreInstallerInterface;
+use OCA\Learniq\Kernel\Contracts\CourseStorePublicationInterface;
 use OCA\Learniq\Kernel\Contracts\StoreActionsInterface;
 use OCA\Learniq\Service\ActionAuthService;
-use OCA\Learniq\Service\CourseStore\CourseStorePublication;
 use OCA\OpenRegister\AppHost\Service\GenericStoreService;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -62,7 +62,7 @@ use Throwable;
  * Course store search, install and publish.
  *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects) One collaborator per store operation (plane, descriptor,
- *   installer, publisher, sharing gate); grouping them would hide which path each action takes.
+ *   installer, publication); grouping them would hide which path each action takes.
  */
 class StoreController extends Controller implements StoreActionsInterface {
 
@@ -73,7 +73,7 @@ class StoreController extends Controller implements StoreActionsInterface {
 	 * @param GenericStoreService      $storeService OpenRegister's store plane client.
 	 * @param CourseStoreDescriptorInterface    $descriptor   Learniq's store parameters.
 	 * @param CourseStoreInstallerInterface     $installer    Imports a shared course as a copy.
-	 * @param CourseStorePublication            $publication  One course to the store for one person.
+	 * @param CourseStorePublicationInterface   $publication  The checks, the sharing gate and the publish.
 	 * @param IUserSession             $userSession  Nextcloud user session.
 	 * @param ActionAuthService        $actionAuth   ADR-023 action authorization.
 	 * @param LoggerInterface          $logger       Server-side diagnostics only.
@@ -85,7 +85,7 @@ class StoreController extends Controller implements StoreActionsInterface {
 		private readonly GenericStoreService $storeService,
 		private readonly CourseStoreDescriptorInterface $descriptor,
 		private readonly CourseStoreInstallerInterface $installer,
-		private readonly CourseStorePublication $publication,
+		private readonly CourseStorePublicationInterface $publication,
 		private readonly IUserSession $userSession,
 		private readonly ActionAuthService $actionAuth,
 		private readonly LoggerInterface $logger,
@@ -240,10 +240,12 @@ class StoreController extends Controller implements StoreActionsInterface {
 	 *
 	 * @param string $courseId UUID of the course.
 	 *
-	 * @return JSONResponse `{outcome, slug}`; 403 `forbidden`; 422 with `blockers`; 501 `publish_not_supported`; see PUBLISH_STATUS for the rest.
+	 * @return JSONResponse `{outcome, slug}`; 403 `forbidden`; 422 with `blockers`; 501 `publish_not_supported`;
+	 *                      see CourseStorePublication::PUBLISH_STATUS for the rest.
 	 *
 	 * @spec openspec/specs/course-management/spec.md#requirement-publishing-sends-a-gated-package-to-the-registry
 	 * @spec openspec/specs/course-management/spec.md#requirement-the-plane-decides-who-may-publish-before-a-package-is-built
+	 * @spec openspec/changes/publish-and-sign-as-object-actions/tasks.md#1-shared-services
 	 */
 	#[NoAdminRequired]
 	public function publish(string $courseId=''): JSONResponse {
@@ -267,8 +269,8 @@ class StoreController extends Controller implements StoreActionsInterface {
 
 		$response = new JSONResponse(data: $result['body'], statusCode: $result['status']);
 		// Deprecated: the course's declared `publish` action runs the same publication.
-		$response->addHeader('Deprecation', '@1796428800');
 		$successor = '/index.php/apps/openregister/api/objects/learniq/course/' . rawurlencode($courseId) . '/actions/publish';
+		$response->addHeader('Deprecation', '@1796428800');
 		$response->addHeader('Link', '<' . $successor . '>; rel="successor-version"');
 
 		return $response;

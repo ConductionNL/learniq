@@ -6,12 +6,11 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Publishes one course to the course store for one person: the checks before
- * a package is built (a registry is configured, the plane can publish and lets
- * this person), the package behind the sharing gate with the two
- * confirmations, and the publish itself. Shared by the store route
- * (`POST /api/store/publish`) and the `learniq.store-package` flow node that
- * the course's declared `publish` action runs.
+ * Publishes one course to the course store: the checks made before a package
+ * is built (a registry is configured, the plane has a publish path and takes a
+ * publish from this user), then the package behind the sharing gate, then the
+ * publish itself. StoreController's publish route and the `learniq.store-package`
+ * flow node both go through here, so the two paths cannot drift.
  *
  * @category Service
  * @package  OCA\Learniq\Service\CourseStore
@@ -24,7 +23,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/publish-and-sign-as-object-actions/tasks.md
+ * @spec openspec/changes/publish-and-sign-as-object-actions/tasks.md#1-shared-services
  */
 
 declare(strict_types=1);
@@ -33,6 +32,7 @@ namespace OCA\Learniq\Service\CourseStore;
 
 use OCA\Learniq\Exception\SharingBlockedException;
 use OCA\Learniq\Kernel\Contracts\CourseShareExportServiceInterface;
+use OCA\Learniq\Kernel\Contracts\CourseStorePublicationInterface;
 use OCA\Learniq\Kernel\Contracts\CourseStorePublisherInterface;
 use OCP\AppFramework\Http;
 use OCP\IUser;
@@ -40,11 +40,11 @@ use Psr\Log\LoggerInterface;
 use Throwable;
 
 /**
- * One course to the store, as an outcome and its HTTP status.
+ * The checks, the sharing gate and the publish of one course.
  *
- * @spec openspec/changes/publish-and-sign-as-object-actions/tasks.md
+ * @spec openspec/specs/course-management/spec.md#requirement-publishing-sends-a-gated-package-to-the-registry
  */
-class CourseStorePublication {
+class CourseStorePublication implements CourseStorePublicationInterface {
 
 	/**
 	 * Publish outcome => HTTP status.
@@ -77,21 +77,23 @@ class CourseStorePublication {
 	}//end __construct()
 
 	/**
-	 * Publish a course for a person.
+	 * Publish a course to the course store, behind the sharing gate.
 	 *
-	 * @param IUser  $user          The publishing person.
+	 * @param IUser  $user          The publishing user.
 	 * @param string $courseId      UUID of the course.
-	 * @param bool   $noPupilData   The person confirms the course holds no pupil data.
-	 * @param bool   $rightsCleared The person confirms the rights are cleared.
+	 * @param bool   $noPupilData   The user confirms the course holds no pupil data.
+	 * @param bool   $rightsCleared The user confirms the rights are cleared.
 	 *
-	 * @return array{status: int, body: array<string, mixed>} `{outcome, slug}`; 403 forbidden; 422 with `blockers`;
-	 *   501 not supported; 500 when the package cannot be built; see PUBLISH_STATUS.
+	 * @return array{status: int, body: array<string, mixed>} `{outcome, slug}`; 403 `forbidden`; 422 with
+	 *                                                      `blockers`; 501 `publish_not_supported`; see PUBLISH_STATUS.
 	 *
+	 * @spec openspec/changes/publish-and-sign-as-object-actions/tasks.md#1-shared-services
 	 * @spec openspec/specs/course-management/spec.md#requirement-publishing-sends-a-gated-package-to-the-registry
 	 * @spec openspec/specs/course-management/spec.md#requirement-the-plane-decides-who-may-publish-before-a-package-is-built
 	 */
+	#[\Override]
 	public function publish(IUser $user, string $courseId, bool $noPupilData, bool $rightsCleared): array {
-		$blocked = $this->blocked(user: $user);
+		$blocked = $this->publishBlocked(user: $user);
 		if ($blocked !== null) {
 			return $blocked;
 		}
@@ -105,40 +107,77 @@ class CourseStorePublication {
 				purpose: CourseShareExportServiceInterface::PURPOSE_STORE
 			);
 		} catch (SharingBlockedException $e) {
-			return ['status' => Http::STATUS_UNPROCESSABLE_ENTITY, 'body' => ['error' => $e->getMessage(), 'blockers' => $e->getBlockers()]];
+			return self::result(
+				status: Http::STATUS_UNPROCESSABLE_ENTITY,
+				body: ['error' => $e->getMessage(), 'blockers' => $e->getBlockers()]
+			);
 		} catch (Throwable $e) {
 			$this->logger->error(message: 'Learniq course store: publish failed for ' . $courseId . ': ' . $e->getMessage());
-			return ['status' => Http::STATUS_INTERNAL_SERVER_ERROR, 'body' => ['error' => 'The course could not be prepared for the store.']];
+			return self::result(
+				status: Http::STATUS_INTERNAL_SERVER_ERROR,
+				body: ['error' => 'The course could not be prepared for the store.']
+			);
 		}
 
-		$result = $this->publisher->publish(package: $package);
+		$outcome = $this->publisher->publish(package: $package);
 
-		return ['status' => (self::PUBLISH_STATUS[$result['outcome']] ?? Http::STATUS_BAD_GATEWAY), 'body' => $result];
+		return self::result(status: (self::PUBLISH_STATUS[$outcome['outcome']] ?? Http::STATUS_BAD_GATEWAY), body: $outcome);
+
 	}//end publish()
 
 	/**
-	 * Why nothing is published for this person before a package is built, or
-	 * null. Asked before the sharing gate runs, so a refusal records no
-	 * consent and builds no package.
+	 * Why nothing is published for this caller before a package is built: no
+	 * registry is configured, OpenRegister has no publish path, or the plane
+	 * refuses the user; null when none of these. A refusal records no consent
+	 * and builds no package.
 	 *
-	 * @param IUser $user The person.
+	 * @param IUser $user The caller.
 	 *
 	 * @return array{status: int, body: array<string, mixed>}|null
+	 *
+	 * @spec openspec/changes/publish-and-sign-as-object-actions/tasks.md#1-shared-services
 	 */
-	private function blocked(IUser $user): ?array {
+	private function publishBlocked(IUser $user): ?array {
 		// No registry, no gate run and no consent record: nothing would leave.
 		if ($this->publisher->isConfigured() === false) {
-			return ['status' => Http::STATUS_OK, 'body' => ['outcome' => CourseStorePublisherInterface::OUTCOME_NOT_CONFIGURED, 'slug' => '']];
+			return self::outcome(status: Http::STATUS_OK, outcome: CourseStorePublisherInterface::OUTCOME_NOT_CONFIGURED);
 		}
 
 		if ($this->publisher->supportsPublish() === false) {
-			return ['status' => Http::STATUS_NOT_IMPLEMENTED, 'body' => ['outcome' => CourseStorePublisherInterface::OUTCOME_NOT_SUPPORTED, 'slug' => '']];
+			return self::outcome(status: Http::STATUS_NOT_IMPLEMENTED, outcome: CourseStorePublisherInterface::OUTCOME_NOT_SUPPORTED);
 		}
 
 		if ($this->publisher->mayPublish(user: $user) === false) {
-			return ['status' => Http::STATUS_FORBIDDEN, 'body' => ['outcome' => CourseStorePublisherInterface::OUTCOME_FORBIDDEN, 'slug' => '']];
+			return self::outcome(status: Http::STATUS_FORBIDDEN, outcome: CourseStorePublisherInterface::OUTCOME_FORBIDDEN);
 		}
 
 		return null;
-	}//end blocked()
+
+	}//end publishBlocked()
+
+	/**
+	 * A refusal before anything was built: the outcome and an empty slug.
+	 *
+	 * @param int    $status  The HTTP status.
+	 * @param string $outcome The outcome code.
+	 *
+	 * @return array{status: int, body: array<string, mixed>}
+	 */
+	private static function outcome(int $status, string $outcome): array {
+		return self::result(status: $status, body: ['outcome' => $outcome, 'slug' => '']);
+
+	}//end outcome()
+
+	/**
+	 * One result.
+	 *
+	 * @param int                  $status The HTTP status.
+	 * @param array<string, mixed> $body   The response body.
+	 *
+	 * @return array{status: int, body: array<string, mixed>}
+	 */
+	private static function result(int $status, array $body): array {
+		return ['status' => $status, 'body' => $body];
+
+	}//end result()
 }//end class

@@ -153,7 +153,7 @@ class ExternalTrainingControllerIssueCredentialTest extends TestCase {
 		$userSession->method('getUser')->willReturn($user);
 
 		$objectService = $this->objectService();
-		$training      = new ExternalTrainingService($objectService, $this->createStub(LoggerInterface::class));
+		$training      = new ExternalTrainingService(objectService: $objectService, logger: $this->createStub(originalClassName: LoggerInterface::class));
 		$signing       = $this->signingService(tenantHasKey: $tenantHasKey);
 
 		$class = new ReflectionClass(ExternalTrainingController::class);
@@ -166,7 +166,11 @@ class ExternalTrainingControllerIssueCredentialTest extends TestCase {
 				ObjectService::class => $objectService,
 				ExternalTrainingService::class => $training,
 				CredentialSigningService::class => $signing,
-				ExternalTrainingCredentialIssuer::class => new ExternalTrainingCredentialIssuer($training, $signing, $objectService),
+				ExternalTrainingCredentialIssuer::class => new ExternalTrainingCredentialIssuer(
+					trainingService: $training,
+					signingService: $signing,
+					objectService: $objectService
+				),
 				// requireAction() returns void on success: the authorised case.
 				ActionAuthService::class => $this->createMock(ActionAuthService::class),
 				CallerTenantResolver::class => $this->callerTenant(objectService: $objectService),

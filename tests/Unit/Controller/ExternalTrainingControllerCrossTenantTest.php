@@ -184,9 +184,6 @@ class ExternalTrainingControllerCrossTenantTest extends TestCase {
 			static fn (string $key, mixed $default = ''): mixed => ($key === 'instanceid' ? 'instance-x' : $default)
 		);
 
-		$training ??= $this->createMock(ExternalTrainingService::class);
-		$signing  ??= $this->createMock(CredentialSigningService::class);
-
 		$class = new ReflectionClass(ExternalTrainingController::class);
 		$arguments = [];
 		foreach (($class->getConstructor()?->getParameters() ?? []) as $parameter) {
@@ -195,10 +192,14 @@ class ExternalTrainingControllerCrossTenantTest extends TestCase {
 			$arguments[$parameter->getName()] = match (ContractImplementations::concrete($type->getName())) {
 				IUserSession::class => $userSession,
 				ObjectService::class => $objectService,
-				ExternalTrainingService::class => $training,
-				CredentialSigningService::class => $signing,
-				ExternalTrainingCredentialIssuer::class => new ExternalTrainingCredentialIssuer($training, $signing, $objectService),
+				ExternalTrainingService::class => ($training ?? $this->createMock(ExternalTrainingService::class)),
+				CredentialSigningService::class => ($signing ?? $this->createMock(CredentialSigningService::class)),
 				CallerTenantResolver::class => new CallerTenantResolver($config, $objectService),
+				ExternalTrainingCredentialIssuer::class => new ExternalTrainingCredentialIssuer(
+					trainingService: ($training ?? $this->createMock(originalClassName: ExternalTrainingService::class)),
+					signingService: ($signing ?? $this->createMock(originalClassName: CredentialSigningService::class)),
+					objectService: $objectService
+				),
 				// requireAction() returns void on success: the authorised case.
 				ActionAuthService::class => $this->createMock(ActionAuthService::class),
 				default => $this->createStub($type->getName()),

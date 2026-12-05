@@ -40,8 +40,8 @@ use OCA\Learniq\Kernel\AppIdentity;
 use OCA\Learniq\Kernel\Contracts\CallerTenantResolverInterface;
 use OCA\Learniq\Kernel\Contracts\ExternalTrainingImportInterface;
 use OCA\Learniq\Kernel\Contracts\ExternalTrainingServiceInterface;
+use OCA\Learniq\Kernel\Contracts\TrainingCredentialIssuerInterface;
 use OCA\Learniq\Service\ActionAuthService;
-use OCA\Learniq\Service\ExternalTrainingCredentialIssuer;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -62,7 +62,7 @@ class ExternalTrainingController extends Controller {
 	 * @param IUserSession $userSession Current user session.
 	 * @param ActionAuthService $actionAuth ADR-023 action authorization.
 	 * @param ExternalTrainingServiceInterface $trainingService External-training business logic.
-	 * @param ExternalTrainingCredentialIssuer $credentialIssuer Issues a verified record's credential.
+	 * @param TrainingCredentialIssuerInterface $credentialIssuer Signs, saves and links a record's credential.
 	 * @param CallerTenantResolverInterface $callerTenant Resolves the caller's tenant.
 	 * @param ExternalTrainingImportInterface $trainingImport Checks and records an uploaded list.
 	 */
@@ -71,7 +71,7 @@ class ExternalTrainingController extends Controller {
 		private readonly IUserSession $userSession,
 		private readonly ActionAuthService $actionAuth,
 		private readonly ExternalTrainingServiceInterface $trainingService,
-		private readonly ExternalTrainingCredentialIssuer $credentialIssuer,
+		private readonly TrainingCredentialIssuerInterface $credentialIssuer,
 		private readonly CallerTenantResolverInterface $callerTenant,
 		private readonly ExternalTrainingImportInterface $trainingImport,
 	) {
@@ -192,6 +192,7 @@ class ExternalTrainingController extends Controller {
 	 *
 	 * @spec openspec/changes/archive/2026-06-15-external-training-recording/tasks.md
 	 * @spec openspec/changes/archive/2026-09-29-fix-cross-tenant-idor-planid-lookups/tasks.md#task-2
+	 * @spec openspec/changes/publish-and-sign-as-object-actions/tasks.md#1-shared-services
 	 */
 	#[NoAdminRequired]
 	public function issueCredential(string $recordId = ''): JSONResponse {
@@ -214,11 +215,12 @@ class ExternalTrainingController extends Controller {
 			return new JSONResponse(data: ['error' => 'Record not found'], statusCode: Http::STATUS_NOT_FOUND);
 		}
 
-		$result   = $this->credentialIssuer->issue(record: $record, issuedBy: $user->getUID());
+		$result = $this->credentialIssuer->issue(record: $record, issuedBy: $user->getUID());
+
 		$response = new JSONResponse(data: $result['body'], statusCode: $result['status']);
 		// Deprecated: the record's declared `sign` action runs the same issuer.
-		$response->addHeader('Deprecation', '@1796428800');
 		$successor = '/index.php/apps/openregister/api/objects/learniq/external-training-record/' . rawurlencode($recordId) . '/actions/sign';
+		$response->addHeader('Deprecation', '@1796428800');
 		$response->addHeader('Link', '<' . $successor . '>; rel="successor-version"');
 
 		return $response;

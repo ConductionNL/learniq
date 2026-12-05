@@ -21,7 +21,7 @@ use OCA\Learniq\Kernel\Contracts\CourseShareExportServiceInterface;
 use OCA\Learniq\Kernel\Contracts\CourseStorePublisherInterface;
 use OCA\Learniq\Listener\LearniqFlowNodeListener;
 use OCA\Learniq\Service\CourseStore\CourseStorePublication;
-use OCA\Learniq\Service\ExternalTrainingCredentialIssuer;
+use OCA\Learniq\Kernel\Contracts\TrainingCredentialIssuerInterface;
 use OCA\OpenRegister\Service\Flow\FlowNodeCall;
 use OCA\OpenRegister\Service\Flow\RegisterFlowNodesEvent;
 use OCP\IL10N;
@@ -164,7 +164,7 @@ class PublishAndSignNodesTest extends TestCase {
 				default => null,
 			}
 		);
-		$issuer = $this->createMock(ExternalTrainingCredentialIssuer::class);
+		$issuer = $this->createMock(TrainingCredentialIssuerInterface::class);
 		$issuer->method('issue')->willReturnCallback(
 			static fn (array $record, string $issuedBy): array => match ($record['id']) {
 				'rec-1' => ['status' => 201, 'body' => ['credentialId' => 'cred-new']],
