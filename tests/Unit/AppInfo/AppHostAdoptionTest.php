@@ -45,16 +45,16 @@ final class AppHostAdoptionTest extends TestCase {
 	 * @return void
 	 */
 	public function testMissingAppHostIsSkippedWithoutThrowing(): void {
-		$context = $this->createMock(IRegistrationContext::class);
+		$context = $this->createMock(originalClassName: IRegistrationContext::class);
 		$context->expects($this->never())->method($this->anything());
 
 		$adopted = AppHostAdoption::register(
 			context: $context,
 			appId: 'learniq',
-			bootstrapClass: 'OCA\\OpenRegister\\AppHost\\NoSuchBootstrap'
+			classes: ['bootstrap' => 'OCA\\OpenRegister\\AppHost\\NoSuchBootstrap']
 		);
 
-		$this->assertFalse($adopted);
+		$this->assertFalse(condition: $adopted);
 
 	}//end testMissingAppHostIsSkippedWithoutThrowing()
 
@@ -65,14 +65,13 @@ final class AppHostAdoptionTest extends TestCase {
 	 */
 	public function testMissingAdoptionClassIsSkipped(): void {
 		$adopted = AppHostAdoption::register(
-			context: $this->createMock(IRegistrationContext::class),
+			context: $this->createMock(originalClassName: IRegistrationContext::class),
 			appId: 'learniq',
-			bootstrapClass: RecordingBootstrap::class,
-			adoptionClass: 'OCA\\OpenRegister\\AppHost\\NoSuchAdoption'
+			classes: ['bootstrap' => RecordingBootstrap::class, 'adoption' => 'OCA\\OpenRegister\\AppHost\\NoSuchAdoption']
 		);
 
-		$this->assertFalse($adopted);
-		$this->assertSame([], RecordingBootstrap::$calls);
+		$this->assertFalse(condition: $adopted);
+		$this->assertSame(expected: [], actual: RecordingBootstrap::$calls);
 
 	}//end testMissingAdoptionClassIsSkipped()
 
@@ -82,21 +81,20 @@ final class AppHostAdoptionTest extends TestCase {
 	 * @return void
 	 */
 	public function testPresentAppHostIsAdopted(): void {
-		$context = $this->createMock(IRegistrationContext::class);
+		$context = $this->createMock(originalClassName: IRegistrationContext::class);
 
 		$adopted = AppHostAdoption::register(
 			context: $context,
 			appId: 'learniq',
 			options: ['namespace' => 'OCA\\Learniq'],
-			bootstrapClass: RecordingBootstrap::class,
-			adoptionClass: RecordingAdoption::class
+			classes: ['bootstrap' => RecordingBootstrap::class, 'adoption' => RecordingAdoption::class]
 		);
 
-		$this->assertTrue($adopted);
-		$this->assertCount(1, RecordingBootstrap::$calls);
-		$this->assertSame($context, RecordingBootstrap::$calls[0]['context']);
-		$this->assertSame('learniq', RecordingBootstrap::$calls[0]['adoption']->appId);
-		$this->assertSame(['namespace' => 'OCA\\Learniq'], RecordingBootstrap::$calls[0]['adoption']->options);
+		$this->assertTrue(condition: $adopted);
+		$this->assertCount(expectedCount: 1, haystack: RecordingBootstrap::$calls);
+		$this->assertSame(expected: $context, actual: RecordingBootstrap::$calls[0]['context']);
+		$this->assertSame(expected: 'learniq', actual: RecordingBootstrap::$calls[0]['adoption']->appId);
+		$this->assertSame(expected: ['namespace' => 'OCA\\Learniq'], actual: RecordingBootstrap::$calls[0]['adoption']->options);
 
 	}//end testPresentAppHostIsAdopted()
 
@@ -106,8 +104,8 @@ final class AppHostAdoptionTest extends TestCase {
 	 * @return void
 	 */
 	public function testDefaultsNameOpenRegistersAppHost(): void {
-		$this->assertSame('OCA\\OpenRegister\\AppHost\\Bootstrap', AppHostAdoption::BOOTSTRAP_CLASS);
-		$this->assertSame('OCA\\OpenRegister\\AppHost\\LeafAdoption', AppHostAdoption::ADOPTION_CLASS);
+		$this->assertSame(expected: 'OCA\\OpenRegister\\AppHost\\Bootstrap', actual: AppHostAdoption::BOOTSTRAP_CLASS);
+		$this->assertSame(expected: 'OCA\\OpenRegister\\AppHost\\LeafAdoption', actual: AppHostAdoption::ADOPTION_CLASS);
 
 	}//end testDefaultsNameOpenRegistersAppHost()
 }//end class

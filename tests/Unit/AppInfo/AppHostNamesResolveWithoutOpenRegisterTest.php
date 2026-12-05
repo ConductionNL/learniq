@@ -40,7 +40,7 @@ final class AppHostNamesResolveWithoutOpenRegisterTest extends TestCase {
 				array_values(class_implements($class))
 			);
 			foreach ($names as $name) {
-				$this->assertStringStartsNotWith('OCA\\OpenRegister\\', $name, $class.' depends on '.$name);
+				$this->assertStringStartsNotWith(prefix: 'OCA\\OpenRegister\\', string: $name, message: $class.' depends on '.$name);
 			}
 		}
 
@@ -54,9 +54,9 @@ final class AppHostNamesResolveWithoutOpenRegisterTest extends TestCase {
 	public function testInertAdminSettingsShowNothing(): void {
 		$settings = new AdminSettings();
 
-		$this->assertInstanceOf(IDelegatedSettings::class, $settings);
-		$this->assertNull($settings->getSection());
-		$this->assertSame([], $settings->getAuthorizedAppConfig());
+		$this->assertInstanceOf(expected: IDelegatedSettings::class, actual: $settings);
+		$this->assertNull(actual: $settings->getSection());
+		$this->assertSame(expected: [], actual: $settings->getAuthorizedAppConfig());
 
 	}//end testInertAdminSettingsShowNothing()
 
@@ -68,8 +68,8 @@ final class AppHostNamesResolveWithoutOpenRegisterTest extends TestCase {
 	public function testInertSectionKeepsTheId(): void {
 		$section = new SettingsSection();
 
-		$this->assertInstanceOf(IIconSection::class, $section);
-		$this->assertSame('learniq', $section->getID());
+		$this->assertInstanceOf(expected: IIconSection::class, actual: $section);
+		$this->assertSame(expected: 'learniq', actual: $section->getID());
 
 	}//end testInertSectionKeepsTheId()
 }//end class

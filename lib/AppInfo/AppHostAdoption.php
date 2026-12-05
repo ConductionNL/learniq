@@ -54,11 +54,11 @@ final class AppHostAdoption {
 	 * Call after `OpenRegisterAutoloader::register()`: before it, the probe
 	 * answers false even with OpenRegister enabled.
 	 *
-	 * @param IRegistrationContext $context        The registration context.
-	 * @param string               $appId          This app's id.
-	 * @param array<string,mixed>  $options        LeafAdoption options.
-	 * @param string               $bootstrapClass Bootstrap class (tests pass another).
-	 * @param string               $adoptionClass  LeafAdoption class (tests pass another).
+	 * @param IRegistrationContext $context The registration context.
+	 * @param string               $appId   This app's id.
+	 * @param array<string,mixed>  $options LeafAdoption options.
+	 * @param array<string,string> $classes `bootstrap` and `adoption` class names; tests pass others,
+	 *                                      a missing key falls back to OpenRegister's own class.
 	 *
 	 * @return bool True when the AppHost was adopted.
 	 *
@@ -68,9 +68,10 @@ final class AppHostAdoption {
 		IRegistrationContext $context,
 		string $appId,
 		array $options=[],
-		string $bootstrapClass=self::BOOTSTRAP_CLASS,
-		string $adoptionClass=self::ADOPTION_CLASS
+		array $classes=[]
 	): bool {
+		$bootstrapClass = ($classes['bootstrap'] ?? self::BOOTSTRAP_CLASS);
+		$adoptionClass  = ($classes['adoption'] ?? self::ADOPTION_CLASS);
 		if (class_exists($bootstrapClass) === false || class_exists($adoptionClass) === false) {
 			return false;
 		}
