@@ -362,6 +362,7 @@ class ParentRecordPage {
 			'blocks' => [
 				['type' => 'collection', 'collection' => 'parentChildren'],
 				...self::CHILD_PAGE_CTAS,
+				self::childTodayLine(),
 				$this->attendanceFigures(),
 				['type' => 'collection', 'collection' => 'parentReportCards', 'recordField' => 'learnerRef'],
 				// The latest report as a bar per subject, with the teacher's words (board Detail).
@@ -375,6 +376,28 @@ class ParentRecordPage {
 		];
 
 	}//end recordPage()
+
+	/**
+	 * Where the child is today, on a line under the buttons (board
+	 * wilgenboom/Detail: "Vera is vandaag op school."), from the same
+	 * absence reports as the child's card (portaliq text block `status`).
+	 * The next lesson of the day ("Om 13:15 uur heeft ze gym.") waits for a
+	 * guardian collection over the group's lessons (wilgenboom-story-data T3).
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-childs-card-says-where-the-child-is-today
+	 */
+	private static function childTodayLine(): array {
+		return [
+			'type' => 'richText',
+			'template' => '{givenName} {today}.',
+			'status' => [
+				'label' => 'is reported sick today',
+				'otherLabel' => 'is at school today',
+			] + ParentSitePages::childStatus(),
+		];
+	}//end childTodayLine()
 
 	/**
 	 * The three figure cards Ruben chose (2026-10-02): absence this school

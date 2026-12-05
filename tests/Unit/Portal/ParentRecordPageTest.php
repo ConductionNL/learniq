@@ -86,9 +86,13 @@ class ParentRecordPageTest extends TestCase {
 		self::assertSame('parentChildren', $page['id']);
 		self::assertSame(['collection' => 'parentChildren', 'titleFields' => ['givenName', 'familyName'], 'heading' => 'record'], $page['record']);
 		self::assertSame(
-			['collection', 'cta', 'cta', 'kpi', 'collection', 'collection', 'collection', 'collection', 'collection', 'calendar', 'news'],
+			['collection', 'cta', 'cta', 'richText', 'kpi', 'collection', 'collection', 'collection', 'collection', 'collection', 'calendar', 'news'],
 			array_column($page['blocks'], 'type')
 		);
+		// "Vera is vandaag op school." under the buttons, from the card's own status (wilgenboom/Detail).
+		self::assertSame('{givenName} {today}.', $page['blocks'][3]['template']);
+		self::assertSame('is at school today', $page['blocks'][3]['status']['otherLabel']);
+		self::assertSame('parentExcuseRequests', $page['blocks'][3]['status']['collection']);
 		// The page opens with "Vera ziek of afwezig melden" and "Bericht aan meester Daan" (wilgenboom/Detail).
 		self::assertSame(['type' => 'cta', 'action' => 'createExcuseRequest', 'label' => 'Report {givenName} ill or absent', 'withRecord' => true], $page['blocks'][1]);
 		self::assertSame('teacherRef', $page['blocks'][2]['messageTo']);
@@ -118,7 +122,7 @@ class ParentRecordPageTest extends TestCase {
 	 * @spec openspec/changes/portal-parent-child-record/specs/portal-contribution/spec.md#requirement-a-guardian-reads-her-childs-attendance-figures
 	 */
 	public function testTheFigureCardsReadTheAttendanceSummary(): void {
-		$kpi = (array_column($this->manifest['pages'], null, 'id')['parentChildren'])['blocks'][3];
+		$kpi = (array_column($this->manifest['pages'], null, 'id')['parentChildren'])['blocks'][4];
 		$summary = $this->schemas['AttendanceSummary']['properties'];
 
 		self::assertSame(['field' => 'schoolYear', 'direction' => 'desc'], $kpi['pick']);
@@ -144,7 +148,7 @@ class ParentRecordPageTest extends TestCase {
 	 * @spec openspec/changes/parent-figures-singular-and-plural/specs/portal-contribution/spec.md#requirement-the-figure-cards-count-in-singular-and-plural
 	 */
 	public function testTheFigureCardsCountInSingularAndPlural(): void {
-		$cards = (array_column($this->manifest['pages'], null, 'id')['parentChildren'])['blocks'][3]['cards'];
+		$cards = (array_column($this->manifest['pages'], null, 'id')['parentChildren'])['blocks'][4]['cards'];
 
 		self::assertSame(['one' => 'day', 'other' => 'days'], $cards[0]['unit']);
 		self::assertSame(['one' => 'time', 'other' => 'times'], $cards[1]['unit']);
@@ -169,7 +173,7 @@ class ParentRecordPageTest extends TestCase {
 		self::assertNotContains('learnerRefs', $homework['fields'], 'no guardian reads another pupil\'s uuid');
 		self::assertTrue($this->schemas['Assignment']['properties']['learnerRefs']['readOnly']);
 
-		$lookup = (array_column($this->manifest['pages'], null, 'id')['parentChildren'])['blocks'][7]['lookups'][0];
+		$lookup = (array_column($this->manifest['pages'], null, 'id')['parentChildren'])['blocks'][8]['lookups'][0];
 		self::assertSame('parentSubmissions', $lookup['collection']);
 		self::assertSame('learnerRef', $lookup['recordField']);
 		self::assertSame('Open', $lookup['fallback']);
@@ -194,7 +198,7 @@ class ParentRecordPageTest extends TestCase {
 
 		self::assertContains('schoolId', $this->collection('parentChildren')['fields']);
 
-		$sources = (array_column($this->manifest['pages'], null, 'id')['parentChildren'])['blocks'][9]['sources'];
+		$sources = (array_column($this->manifest['pages'], null, 'id')['parentChildren'])['blocks'][10]['sources'];
 		self::assertSame(['parentSchoolEvents', 'parentSchoolCalendar', 'parentSchoolCalendar', 'parentConferenceSlots'], array_column($sources, 'collection'));
 		self::assertSame('cohortIds', $sources[0]['recordGroupsField']);
 		self::assertSame(['field' => 'holidays', 'startField' => 'startDate', 'endField' => 'endDate', 'titleField' => 'name'], $sources[1]['expand']);
