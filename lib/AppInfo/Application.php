@@ -29,8 +29,6 @@ use OCA\Learniq\Listener\ListenerContractBindings;
 use OCA\Learniq\Portal\PortalContractBindings;
 use OCA\Learniq\Proctoring\ProctoringContractBindings;
 use OCA\Learniq\Timetabling\TimetablingContractBindings;
-use OCA\OpenRegister\AppHost\Bootstrap;
-use OCA\OpenRegister\AppHost\LeafAdoption;
 use OCA\Learniq\Kernel\AppIdentity;
 use OCA\Learniq\Listener\Registrar\EventListenerWiring;
 use OCA\Learniq\Middleware\ActionForbiddenMiddleware;
@@ -134,9 +132,9 @@ class Application extends App implements IBootstrap {
 		// here without help — an accident of the alphabet, not a design property.
 		// The 2026 rename to `learniq` is exactly the scenario that accident could
 		// not survive: `learniq` sorts BEFORE `openregister`, so without the call
-		// below OCA\OpenRegister\ would NOT yet be autoloadable here. The
-		// Bootstrap::register() call below is UNGUARDED, so the resulting \Error
-		// would abort this ENTIRE register() — Coordinator catches it, logs an
+		// below OCA\OpenRegister\ would NOT yet be autoloadable here. An unguarded
+		// Bootstrap::register() call would then throw an \Error that aborts this
+		// ENTIRE register() — Coordinator catches it, logs an
 		// 'emergency' and continues, leaving Learniq enabled and serving with the
 		// two registrars below silently never wired.
 		//
@@ -148,15 +146,15 @@ class Application extends App implements IBootstrap {
 		// Coordinator::bootApp(), booting it before its own register() has run.
 		OpenRegisterAutoloader::register();
 
-		Bootstrap::register(
+		// Guarded: with OpenRegister disabled the AppHost classes do not
+		// resolve, and an unguarded call would abort every registration below.
+		AppHostAdoption::register(
 			context: $context,
-			adoption: new LeafAdoption(
-				appId: self::APP_ID,
-				options: [
-					'namespace' => 'OCA\\Learniq',
-					'sectionName' => 'Learniq',
-				]
-			)
+			appId: self::APP_ID,
+			options: [
+				'namespace' => 'OCA\\Learniq',
+				'sectionName' => 'Learniq',
+			]
 		);
 
 		// Override cookbook (ADR-040): re-point the settings controller/service,
