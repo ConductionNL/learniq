@@ -2294,9 +2294,10 @@ test('a head gets the School today view, the first card with her tiles right und
 	assert.deepEqual(rows, [
 		['today-first-rule', 0, 12],
 		['today-role-tiles', 0, 12],
-		['today-to-report', 0, 8],
+		['today-per-year', 0, 8],
 		['today-dropped', 8, 4],
 		['today-leave', 8, 4],
+		['today-to-report', 0, 8],
 		['today-dashboards', 0, 12],
 	])
 	// Te melden bij leerplicht: one row per pupil, her lesson hours at its end, beside Lesuitval vandaag.
@@ -2305,7 +2306,14 @@ test('a head gets the School today view, the first card with her tiles right und
 	assert.equal(report.content.trailing, '{hours}')
 	const reportItem = SCHOOL.layout.find((item) => item.widgetId === 'today-to-report')
 	const droppedItem = SCHOOL.layout.find((item) => item.widgetId === 'today-dropped')
-	assert.equal(reportItem.gridY, droppedItem.gridY)
+	// Afwezigheid en resultaten per leerjaar: the first card of the left column, a table of five columns.
+	const perYear = TODAY.config.widgets.find((widget) => widget.id === 'today-per-year')
+	assert.deepEqual(perYear.content.endpointSource, { url: '/apps/learniq/api/today/per-year', responsePath: 'rows' })
+	assert.equal(perYear.content.presentation, 'table')
+	assert.deepEqual(perYear.content.columns.map((column) => column.value), ['{year}', '{present}', '{unexcused}', '{average}', '{insufficient}'])
+	const perYearItem = SCHOOL.layout.find((item) => item.widgetId === 'today-per-year')
+	assert.equal(perYearItem.gridY, droppedItem.gridY)
+	assert.equal(reportItem.gridY, perYearItem.gridY + perYearItem.gridHeight)
 	assert.equal(reportItem.headerLink.route, 'AttendanceRecords')
 	// Lesuitval vandaag: one row per teacher, the lesson hours at its end.
 	const dropped = TODAY.config.widgets.find((widget) => widget.id === 'today-dropped')

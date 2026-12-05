@@ -787,6 +787,44 @@
 						}
 					},
 					{
+						"id": "today-per-year",
+						"type": "record-list",
+						"title": "Absence and results per year",
+						"_note": "Board vaartveld/LqRoleC 'Afwezigheid en resultaten per leerjaar', on a head's School today view, the first card of the left column. GET /apps/learniq/api/today/per-year answers one row per year of a programme ('4 havo': the cohort's programmeYear and its programme's name) over the groups the reader may open, as the head's tiles count them (lib/Service/Today/YearOverview): present today ('76 van 82', as the tile Present today), lesson hours without notice over the last four weeks ('61 lesuren'), the average of the current final grades ('6,5') and the pupils with three or more insufficient final grades ('12 leerlingen', as the tile Pupils with 3+ insufficient). The cells come formatted in the reader's language; the table presentation draws them.",
+						"content": {
+							"endpointSource": {
+								"url": "/apps/learniq/api/today/per-year",
+								"responsePath": "rows"
+							},
+							"presentation": "table",
+							"tableLook": "data",
+							"columns": [
+								{
+									"label": "Year group",
+									"value": "{year}"
+								},
+								{
+									"label": "Present today",
+									"value": "{present}"
+								},
+								{
+									"label": "Without notice",
+									"value": "{unexcused}"
+								},
+								{
+									"label": "Average",
+									"value": "{average}"
+								},
+								{
+									"label": "3 or more insufficient",
+									"value": "{insufficient}"
+								}
+							],
+							"headerNote": "Absence over four weeks",
+							"emptyText": "No groups with a year"
+						}
+					},
+					{
 						"id": "today-to-report",
 						"type": "record-list",
 						"title": "To report to the attendance officer",
@@ -1888,10 +1926,19 @@
 								"sizeToContent": true
 							},
 							{
+								"id": "s7",
+								"widgetId": "today-per-year",
+								"gridX": 0,
+								"gridY": 5,
+								"gridWidth": 8,
+								"gridHeight": 6,
+								"showTitle": true
+							},
+							{
 								"id": "s6",
 								"widgetId": "today-to-report",
 								"gridX": 0,
-								"gridY": 5,
+								"gridY": 11,
 								"gridWidth": 8,
 								"gridHeight": 4,
 								"showTitle": true,
@@ -1922,7 +1969,7 @@
 								"id": "s3",
 								"widgetId": "today-dashboards",
 								"gridX": 0,
-								"gridY": 13,
+								"gridY": 15,
 								"gridWidth": 12,
 								"gridHeight": 3,
 								"showTitle": false,

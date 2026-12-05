@@ -215,6 +215,24 @@ class TodayFirstController extends Controller {
 	}//end toReport()
 
 	/**
+	 * Absence and results per year of a programme, for a head's Today (Absence and results per year).
+	 *
+	 * @return JSONResponse `{rows}`; 401 without a user; 503 when the read failed.
+	 *
+	 * @spec openspec/specs/dashboard/spec.md#requirement-a-heads-today-shows-absence-and-results-per-year
+	 *
+	 * @no-admin-idor-exempt the groups are the ones the session user may open (RollCallAccess), the grades are read
+	 *  with her own rights; no id is taken from the request.
+	 */
+	#[NoAdminRequired]
+	public function perYear(): JSONResponse {
+		return $this->answer(
+			read: fn (IUser $user): ?array => $this->firstToday->perYearFor(user: $user, l10n: $this->l10n),
+			failed: $this->l10n->t('Absence and results per year could not be read. Try again.')
+		);
+	}//end perYear()
+
+	/**
 	 * The pupils absent in the signed-in teacher's lessons of today, with why (Absent in my lessons).
 	 *
 	 * @return JSONResponse `{rows, absent, pupils, pupilsLine}`; 401 without a user; 503 when the read failed.

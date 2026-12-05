@@ -2562,7 +2562,10 @@
         ],
         "no contact with home yet": "nog geen contact met thuis",
         "last contact on %s": "laatste contact op %s",
-        "The pupils to report could not be read. Try again.": "De te melden leerlingen konden niet worden gelezen. Probeer het opnieuw."
+        "The pupils to report could not be read. Try again.": "De te melden leerlingen konden niet worden gelezen. Probeer het opnieuw.",
+        "Absence and results per year could not be read. Try again.": "Afwezigheid en resultaten per leerjaar konden niet worden gelezen. Probeer het opnieuw.",
+        "Year %s": "Leerjaar %s",
+        "%1$s of %2$s": "%1$s van %2$s"
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"

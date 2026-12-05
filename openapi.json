@@ -9594,6 +9594,37 @@
                 }
             }
         },
+        "/today/per-year": {
+            "get": {
+                "operationId": "today-first-per-year",
+                "summary": "Absence and results per year of a programme, for a head's Today",
+                "description": "Absence and results per year on a head's Today (board vaartveld/LqRoleC, Afwezigheid en resultaten per leerjaar): one row per year of a programme ('4 havo') over the groups the signed-in user may open: present today ('76 van 82'), lesson hours without notice over the last four weeks ('61 lesuren'), the average of the current final grades ('6,5') and the pupils with three or more insufficient final grades ('12 leerlingen'), formatted in the reader's language, with the plain numbers beside them. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "today-first"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "503": {
+                        "$ref": "#/components/responses/Problem503"
+                    }
+                }
+            }
+        },
         "/today/leave": {
             "get": {
                 "operationId": "today-first-leave",

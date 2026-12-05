@@ -406,6 +406,48 @@ class FirstTodayService {
 	}//end toReportFor()
 
 	/**
+	 * Absence and results per year of a programme, for a head's Today (board vaartveld/LqRoleC, Afwezigheid en
+	 * resultaten per leerjaar).
+	 *
+	 * Over the groups the reader may open (as the head's tiles count them): present today, lesson hours without
+	 * notice over four weeks, the average of the current final grades and the pupils with three or more
+	 * insufficient final grades. Null when the read failed.
+	 *
+	 * @param IUser $user The reader.
+	 * @param IL10N $l10n The reader's language.
+	 *
+	 * @return array{rows: list<array<string, mixed>>}|null
+	 *
+	 * @spec openspec/specs/dashboard/spec.md#requirement-a-heads-today-shows-absence-and-results-per-year
+	 */
+	public function perYearFor(IUser $user, IL10N $l10n): ?array {
+		try {
+			$context    = $this->reader->contextFor(user: $user);
+			$groups     = $this->probe->groups(context: $context, own: false);
+			$pupils     = (new MentorGroupFacts())->pupils(groups: $groups);
+			$programmes = [];
+			foreach ($this->reader->rows(schema: 'programme') as $programme) {
+				$programmes[(string)($programme['id'] ?? ($programme['uuid'] ?? ''))] = $programme;
+			}
+
+			return (new YearOverview(l10n: $l10n))->rows(
+				groups: $groups,
+				programmes: $programmes,
+				unexcused: $this->reader->unexcusedOf(learnerIds: array_map('strval', array_keys($pupils))),
+				finalGrades: $this->reader->rows(schema: 'final-grade', filters: ['current' => true]),
+				fails: $this->reader->rows(schema: 'final-grade', filters: ['passed' => false]),
+				now: $context->now
+			);
+		} catch (Throwable $exception) {
+			$this->logger->error(
+				'[FirstTodayService] Absence and results per year could not be read: {msg}',
+				['msg' => $exception->getMessage(), 'exception' => $exception]
+			);
+			return null;
+		}
+	}//end perYearFor()
+
+	/**
 	 * The lessons of today of the groups the signed-in mentor mentors that she should know about, for Today in my
 	 * mentor group: the ones she teaches, cancelled ones, moved ones and ones a substitute teaches.
 	 *
