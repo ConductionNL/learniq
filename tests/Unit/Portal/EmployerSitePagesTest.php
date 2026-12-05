@@ -389,7 +389,40 @@ class EmployerSitePagesTest extends TestCase {
 			],
 		];
 		$objectService = $this->createMock(ObjectService::class);
-		$objectService->method('findAll')->willReturnCallback(fn (array $config = []): array => $store->findAll($config, false, false));
+		$context = null;
+		$objectService->method('findAll')->willReturnCallback(
+			static function (array $config = []) use ($store, &$context): array {
+				// Acting for an organisation, OpenRegister returns only that organisation's rows.
+				$rows = $store->findAll($config, false, false);
+				if ($context === null) {
+					return $rows;
+				}
+
+				$inContext = [];
+				foreach ($rows as $row) {
+					$serialised = $row;
+					if (is_array(value: $row) === false) {
+						$serialised = (array)$row->jsonSerialize();
+					}
+
+					if (($serialised['@self']['organisation'] ?? null) === $context) {
+						$inContext[] = $row;
+					}
+				}
+
+				return $inContext;
+			}
+		);
+		$objectService->method('runForOrganisation')->willReturnCallback(
+			static function (string $organisationUuid, callable $operation) use (&$context): mixed {
+				$context = $organisationUuid;
+				try {
+					return $operation();
+				} finally {
+					$context = null;
+				}
+			}
+		);
 		$dispatched = [];
 		$dispatcher = $this->createMock(IEventDispatcher::class);
 		$dispatcher->method('dispatchTyped')->willReturnCallback(function (object $event) use (&$dispatched): void {

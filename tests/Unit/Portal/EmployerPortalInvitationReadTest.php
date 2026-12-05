@@ -28,6 +28,7 @@ declare(strict_types=1);
 
 namespace OCA\Learniq\Tests\Unit\Portal;
 
+use InvalidArgumentException;
 use OCA\Learniq\Portal\EmployerPortalInvitation;
 use OCA\Learniq\Portal\PortalTenant;
 use OCA\Learniq\Tests\Support\OrEntityFactory;
@@ -59,6 +60,13 @@ class EmployerPortalInvitationReadTest extends TestCase {
 	private array $invited = [];
 
 	/**
+	 * The organisation the store is acting for, or null outside a context.
+	 *
+	 * @var string|null
+	 */
+	private ?string $context = null;
+
+	/**
 	 * Warnings logged.
 	 *
 	 * @var list<string>
@@ -76,12 +84,36 @@ class EmployerPortalInvitationReadTest extends TestCase {
 		$objects = $this->createMock(ObjectService::class);
 		$objects->method('findAll')->willReturnCallback(
 			function (array $config = [], bool $_rbac = true, bool $_multitenancy = true) use ($answer): array {
-				$this->reads[] = [$config, $_rbac, $_multitenancy];
+				$this->reads[] = [$config, $_rbac, $_multitenancy, $this->context];
 				if ($answer === null) {
 					throw new RuntimeException('store down');
 				}
 
-				return $answer;
+				if ($this->context === null) {
+					return $answer;
+				}
+
+				// Inside the context OpenRegister returns only the context organisation's rows.
+				return array_values(
+					array: array_filter(
+						array: $answer,
+						callback: fn (mixed $row): bool => is_array(value: $row) === false || (($row['@self']['organisation'] ?? null) === $this->context)
+					)
+				);
+			}
+		);
+		$objects->method('runForOrganisation')->willReturnCallback(
+			function (string $organisationUuid, callable $operation): mixed {
+				if ($organisationUuid === 'uuid-gone') {
+					throw new InvalidArgumentException('no such organisation');
+				}
+
+				$this->context = $organisationUuid;
+				try {
+					return $operation();
+				} finally {
+					$this->context = null;
+				}
 			}
 		);
 		$dispatcher = $this->createMock(IEventDispatcher::class);
@@ -154,13 +186,36 @@ class EmployerPortalInvitationReadTest extends TestCase {
 
 		$entity = OrEntityFactory::make(['name' => 'Eigen BV', 'contactEmail' => 'linda@eigen.example'], 'client-organisation', 'learniq', 'co-1');
 		$entityResult = $this->invitation(answer: [$entity])->invite(organisationRef: 'co-1', tenant: $tenant);
-		self::assertSame('company-unknown', ($entityResult['reason'] ?? ''), 'an entity row carries no portal organisation');
+		self::assertSame(
+			expected: 'invited',
+			actual: ($entityResult['status'] ?? ''),
+			message: 'acting for the portal, OpenRegister has already scoped the entity row'
+		);
 
 		self::assertSame(
-			[['filters' => ['register' => 'learniq', 'schema' => 'client-organisation'], 'ids' => ['co-1'], 'limit' => 1], false, false],
-			$this->reads[0]
+			[['filters' => ['register' => 'learniq', 'schema' => 'client-organisation'], 'ids' => ['co-1'], 'limit' => 1], false, true, 'uuid-a'],
+			$this->reads[0],
+			'the occ path reads acting for the portal organisation'
 		);
 	}//end testOnlyTheActiveCompanyWithThisRefCounts()
+
+	/**
+	 * The occ path leaves the tenancy to OpenRegister's organisation context:
+	 * a portal organisation OpenRegister does not know, or a portal without
+	 * one, refuses the company like an unknown one, without a read.
+	 *
+	 * @return void
+	 */
+	public function testTheOccPathActsForThePortalOrganisation(): void {
+		$unknown = ['status' => 'refused', 'reason' => 'company-unknown'];
+
+		$gone = new PortalTenant(slug: 'org', uuid: 'uuid-gone');
+		$none = new PortalTenant(slug: 'org', uuid: '');
+		self::assertSame(expected: $unknown, actual: $this->invitation(answer: [self::company(fields: [])])->invite(organisationRef: 'co-1', tenant: $gone));
+		self::assertSame(expected: $unknown, actual: $this->invitation(answer: [self::company(fields: [])])->invite(organisationRef: 'co-1', tenant: $none));
+		self::assertSame(expected: [], actual: $this->reads);
+		self::assertSame(expected: [], actual: $this->warnings);
+	}//end testTheOccPathActsForThePortalOrganisation()
 
 	/**
 	 * An empty ref is never read; a failing read is logged and reported as
@@ -184,7 +239,19 @@ class EmployerPortalInvitationReadTest extends TestCase {
 		self::assertSame(['[EmployerPortalInvitation] Could not read company  co-1: store down'], $this->warnings);
 
 		$this->invitation(answer: [self::company([])])->inviteAsCaller(organisationRef: 'co-1', tenant: $tenant);
-		self::assertSame([true, true], array_slice(end($this->reads), 1));
+		$lastRead = $this->reads[array_key_last(array: $this->reads)];
+		self::assertSame(
+			expected: [true, true, null],
+			actual: array_slice(array: $lastRead, offset: 1),
+			message: 'the caller path reads with the caller\'s rights, outside a context'
+		);
+
+		$elsewhere = self::company(fields: ['@self' => ['organisation' => 'uuid-b']]);
+		self::assertSame(
+			expected: ['status' => 'refused', 'reason' => 'company-unknown'],
+			actual: $this->invitation(answer: [$elsewhere])->inviteAsCaller(organisationRef: 'co-1', tenant: $tenant),
+			message: 'the caller path still compares the company with the portal'
+		);
 	}//end testEmptyRefsFailingReadsAndTheCallerPath()
 
 	/**

@@ -61,6 +61,13 @@ class PortalEmployerInviteTenantTest extends TestCase {
 	private array $reads = [];
 
 	/**
+	 * The organisation the store acts for, or null outside a context.
+	 *
+	 * @var string|null
+	 */
+	private ?string $context = null;
+
+	/**
 	 * An hr member of tenant A invites a company of tenant B, an unknown uuid, and a company of tenant A.
 	 *
 	 * @return void
@@ -96,11 +103,12 @@ class PortalEmployerInviteTenantTest extends TestCase {
 	}//end testACompanyWithoutAnOrganisationIsRefused()
 
 	/**
-	 * The occ path reads as the system and still refuses another organisation's company.
+	 * The occ path reads acting for the portal's organisation, so OpenRegister
+	 * refuses another organisation's company.
 	 *
 	 * @return void
 	 */
-	public function testTheCommandPathReadsAsTheSystemWithinThePortalsOrganisation(): void {
+	public function testTheCommandPathActsForThePortalsOrganisation(): void {
 		$invitation = $this->invitation();
 		$tenant     = new PortalTenant(slug: 'org', uuid: 'uuid-a');
 		self::assertSame(
@@ -111,8 +119,8 @@ class PortalEmployerInviteTenantTest extends TestCase {
 			expected: ['status' => 'invited', 'subjectRef' => 'linda-account'],
 			actual: $invitation->invite(organisationRef: 'co-tenant-a', tenant: $tenant)
 		);
-		self::assertSame(expected: [[false, false], [false, false]], actual: $this->reads);
-	}//end testTheCommandPathReadsAsTheSystemWithinThePortalsOrganisation()
+		self::assertSame(expected: [[false, true], [false, true]], actual: $this->reads);
+	}//end testTheCommandPathActsForThePortalsOrganisation()
 
 	/**
 	 * The invitation over a store that holds a company in tenants A and B and one in none; every read sees them all.
@@ -142,12 +150,24 @@ class PortalEmployerInviteTenantTest extends TestCase {
 			function (array $config = [], bool $_rbac = true, bool $_multitenancy = true) use ($companies): array {
 				$this->reads[] = [$_rbac, $_multitenancy];
 				$ids = ($config['ids'] ?? []);
+				$context = $this->context;
 				return array_values(
 					array_filter(
 						$companies,
-						static fn (array $row): bool => in_array($row['id'], $ids, true)
+						static fn (array $row): bool => in_array($row['id'], $ids, true) && ($context === null || $row['@self']['organisation'] === $context)
 					)
 				);
+			}
+		);
+		// Acting for an organisation, OpenRegister's organisation filter applies whatever the read rule says.
+		$objects->method('runForOrganisation')->willReturnCallback(
+			function (string $organisationUuid, callable $operation): mixed {
+				$this->context = $organisationUuid;
+				try {
+					return $operation();
+				} finally {
+					$this->context = null;
+				}
 			}
 		);
 		return new EmployerPortalInvitation(
