@@ -22,11 +22,15 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 const today = JSON.parse(readFileSync(resolve(root, 'src/menu-layout.simple.json'), 'utf8')).pages.find((p) => p.id === 'Dashboard')
 const views = today.config.views
 
-test('Today opens the Teacher view for everyone and offers no condition on it', () => {
-	assert.equal(today.config.defaultView, 'teacher')
+test('Today opens the Teacher view for everyone but a head, who opens on School today', () => {
+	// Board vaartveld/LqRoleC: a head's Today has no teacher widgets. The
+	// default names School today; a view that is not offered is skipped, so
+	// every reader who is not a head still opens on Teacher.
+	assert.equal(today.config.defaultView, 'school')
 	const teacher = views.find((view) => view.id === 'teacher')
-	assert.ok(teacher)
-	assert.equal(teacher.visibleWhen, undefined)
+	const school = views.find((view) => view.id === 'school')
+	assert.deepEqual(teacher.visibleWhen, { endpoint: '/apps/learniq/api/today/counts', field: 'role', op: 'neq', value: 'head' })
+	assert.deepEqual(school.visibleWhen, { endpoint: '/apps/learniq/api/today/counts', field: 'role', op: 'eq', value: 'head' })
 })
 
 test('the Mentor view is offered only when the reader mentors a group', () => {
