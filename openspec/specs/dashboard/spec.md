@@ -613,6 +613,20 @@ In secondary education (school kind `vo`) the head's Today (board vaartveld/LqRo
 - **WHEN** he opens Today
 - **THEN** the tiles read "Aanwezig vandaag 1 · van 3 · 1 afgemeld, 1 zonder melding" and "Zonder melding, deze week 1 · lesuren · vorige week 0", followed by Lessen vervallen vandaag and Leerlingen met 3+ onvoldoendes
 
+### Requirement: A head's Today holds only what a head acts on
+
+Today MUST offer a reader whose Today role is the head (the directeur, the teamleider and an administrator: GET /api/today/counts answers `role: head`) the School today view (board vaartveld/LqRoleC), opened by default: the First today card across the full width, the head's tiles right under it and then the other dashboards. The Teacher view MUST NOT be offered to a head, because its lessons, marking and absences are a teacher's own and read empty for her; with no other view offered the page draws no view switch, as the board draws none. Every other reader MUST keep the Teacher view, opened by default, and MUST NOT be offered the School today view. A head who mentors a group is still offered the Mentor view.
+
+#### Scenario: Jeroen Smit opens Today
+- **GIVEN** Jeroen Smit is teamleider bovenbouw (group team-leads) of a vo school and mentors no group
+- **WHEN** he opens Today
+- **THEN** the page shows the First today card and right under it the four tiles Aanwezig vandaag, Zonder melding deze week, Lessen vervallen vandaag and Leerlingen met 3+ onvoldoendes, with no view switch and none of the Teacher view's lessons, marking or absences
+
+#### Scenario: Pieter Jansen opens Today
+- **GIVEN** Pieter Jansen teaches Nederlands and mentors 3HV-B
+- **WHEN** he opens Today
+- **THEN** the Teacher view opens, the switch offers Teacher and Mentor, and School today is not offered
+
 ### Requirement: A mentor's Today lists what parents and colleagues wrote about her class
 
 The Mentor view of Today (board vaartveld/LqRoleB, "Van ouders en collega's") MUST title its messages card "From parents and colleagues" and list, besides the conversations with parents about the pupils of the groups whose mentor is the reader, what a colleague wrote in the dossier of one of those pupils in the last 14 days up to today: a dossier note by somebody other than the reader that is team-visible or names her on its care team. A colleague's row MUST be titled with the colleague's name and, after a comma, the subject they teach her class (the course of their subject teacher assignment), else their first qualification ("Sander Bos, Wiskunde A"); its line is the note. The rows MUST be ranked together, newest first, and the card MUST keep its limit of three. Every row is read with the reader's own rights; the Teacher view reads no dossier notes. GET /api/today/parent-messages?view=mentor answers the colleague rows in `threads` with `kind: colleague` (a conversation has `kind: parent`); they are never unread. Without portaliq the colleague rows still come back.
