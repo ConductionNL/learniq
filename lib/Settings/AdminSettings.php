@@ -51,6 +51,7 @@ class AdminSettings implements IDelegatedSettings {
 	 *
 	 * @spec openspec/specs/apphost-adoption/spec.md
 	 */
+	#[\Override]
 	public function getForm(): TemplateResponse {
 		return new TemplateResponse(appName: AppIdentity::APP_ID, templateName: 'index', params: [], renderAs: TemplateResponse::RENDER_AS_BLANK);
 
@@ -63,6 +64,7 @@ class AdminSettings implements IDelegatedSettings {
 	 *
 	 * @spec openspec/specs/apphost-adoption/spec.md
 	 */
+	#[\Override]
 	public function getSection(): ?string {
 		return null;
 
@@ -75,6 +77,7 @@ class AdminSettings implements IDelegatedSettings {
 	 *
 	 * @spec openspec/specs/apphost-adoption/spec.md
 	 */
+	#[\Override]
 	public function getPriority(): int {
 		return 10;
 
@@ -87,6 +90,7 @@ class AdminSettings implements IDelegatedSettings {
 	 *
 	 * @spec openspec/specs/apphost-adoption/spec.md
 	 */
+	#[\Override]
 	public function getName(): ?string {
 		return null;
 
@@ -99,6 +103,7 @@ class AdminSettings implements IDelegatedSettings {
 	 *
 	 * @spec openspec/specs/apphost-adoption/spec.md
 	 */
+	#[\Override]
 	public function getAuthorizedAppConfig(): array {
 		return [];
 

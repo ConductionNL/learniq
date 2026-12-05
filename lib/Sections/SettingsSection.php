@@ -49,6 +49,7 @@ class SettingsSection implements IIconSection {
 	 *
 	 * @spec openspec/specs/apphost-adoption/spec.md
 	 */
+	#[\Override]
 	public function getID(): string {
 		return AppIdentity::APP_ID;
 
@@ -61,6 +62,7 @@ class SettingsSection implements IIconSection {
 	 *
 	 * @spec openspec/specs/apphost-adoption/spec.md
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Learniq';
 
@@ -73,6 +75,7 @@ class SettingsSection implements IIconSection {
 	 *
 	 * @spec openspec/specs/apphost-adoption/spec.md
 	 */
+	#[\Override]
 	public function getPriority(): int {
 		return 75;
 
@@ -85,6 +88,7 @@ class SettingsSection implements IIconSection {
 	 *
 	 * @spec openspec/specs/apphost-adoption/spec.md
 	 */
+	#[\Override]
 	public function getIcon(): string {
 		return '';
 
