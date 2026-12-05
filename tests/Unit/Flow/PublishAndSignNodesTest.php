@@ -1,0 +1,229 @@
+<?php
+
+/**
+ * The flow nodes the declared `publish` and `sign` actions run, and their registration.
+ *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ *
+ * @spec openspec/changes/publish-and-sign-as-object-actions/tasks.md
+ */
+
+declare(strict_types=1);
+
+namespace OCA\Learniq\Tests\Unit\Flow;
+
+use OCA\Learniq\Exception\SharingBlockedException;
+use OCA\Learniq\Flow\IssueCredentialNode;
+use OCA\Learniq\Flow\StorePackageNode;
+use OCA\Learniq\Kernel\Contracts\CallerTenantResolverInterface;
+use OCA\Learniq\Kernel\Contracts\CourseShareExportServiceInterface;
+use OCA\Learniq\Kernel\Contracts\CourseStorePublisherInterface;
+use OCA\Learniq\Listener\LearniqFlowNodeListener;
+use OCA\Learniq\Service\CourseStore\CourseStorePublication;
+use OCA\Learniq\Kernel\Contracts\TrainingCredentialIssuerInterface;
+use OCA\OpenRegister\Service\Flow\FlowNodeCall;
+use OCA\OpenRegister\Service\Flow\RegisterFlowNodesEvent;
+use OCP\IL10N;
+use OCP\IURLGenerator;
+use OCP\IUser;
+use OCP\IUserSession;
+use PHPUnit\Framework\TestCase;
+use Psr\Container\ContainerInterface;
+use Psr\Log\LoggerInterface;
+use Psr\Log\NullLogger;
+use RuntimeException;
+
+/**
+ * StorePackageNode, IssueCredentialNode and LearniqFlowNodeListener.
+ */
+class PublishAndSignNodesTest extends TestCase {
+
+	/**
+	 * A session for a signed-in person, or nobody.
+	 *
+	 * @param bool $signedIn Whether a person is signed in.
+	 *
+	 * @return IUserSession
+	 */
+	private function session(bool $signedIn=true): IUserSession {
+		$user = $this->createMock(IUser::class);
+		$user->method('getUID')->willReturn('docent-07');
+		$session = $this->createMock(IUserSession::class);
+		$session->method('getUser')->willReturn($signedIn === true ? $user : null);
+
+		return $session;
+	}//end session()
+
+	/**
+	 * A store node over a real publication with the given publisher and gate.
+	 *
+	 * @param CourseStorePublisherInterface     $publisher The publisher double.
+	 * @param CourseShareExportServiceInterface $gate      The sharing gate double.
+	 * @param bool                              $signedIn  Whether a person is signed in.
+	 *
+	 * @return StorePackageNode
+	 */
+	private function storeNode(CourseStorePublisherInterface $publisher, CourseShareExportServiceInterface $gate, bool $signedIn=true): StorePackageNode {
+		return new StorePackageNode(
+			new CourseStorePublication($publisher, $gate, new NullLogger()),
+			$this->session(signedIn: $signedIn),
+			$this->createMock(IL10N::class),
+			$this->createMock(IURLGenerator::class)
+		);
+	}//end storeNode()
+
+	/**
+	 * A publisher that is configured, supported and allows the person.
+	 *
+	 * @param string $outcome What publish() answers.
+	 *
+	 * @return CourseStorePublisherInterface
+	 */
+	private function openPublisher(string $outcome=CourseStorePublisherInterface::OUTCOME_OK): CourseStorePublisherInterface {
+		$publisher = $this->createMock(CourseStorePublisherInterface::class);
+		$publisher->method('isConfigured')->willReturn(true);
+		$publisher->method('supportsPublish')->willReturn(true);
+		$publisher->method('mayPublish')->willReturn(true);
+		$publisher->method('publish')->willReturn(['outcome' => $outcome, 'slug' => 'course-x']);
+
+		return $publisher;
+	}//end openPublisher()
+
+	/**
+	 * The course from `@self.id` and the confirmations from the inputs reach the gate; the items pass on.
+	 *
+	 * @return void
+	 */
+	public function testStoreNodePublishesTheItemsCourseWithTheInputs(): void {
+		$gate = $this->createMock(CourseShareExportServiceInterface::class);
+		$gate->expects(self::once())->method('buildPackage')->with(
+			'course-1',
+			'docent-07',
+			true,
+			true,
+			CourseShareExportServiceInterface::PURPOSE_STORE
+		)->willReturn(['package']);
+
+		$items = [['json' => ['title' => 'Rekenen', '@self' => ['id' => 'course-1']]]];
+		$out   = $this->storeNode($this->openPublisher(), $gate)->execute(
+			new FlowNodeCall(items: $items, context: ['inputs' => ['noPupilData' => true, 'rightsCleared' => 'true']])
+		);
+
+		self::assertSame($items, $out);
+	}//end testStoreNodePublishesTheItemsCourseWithTheInputs()
+
+	/**
+	 * Each refusal fails the step with its reason, and a refused plane builds no package.
+	 *
+	 * @return void
+	 */
+	public function testStoreNodeFailsTheStepWithTheReason(): void {
+		$call = new FlowNodeCall(items: [['json' => ['@self' => ['id' => 'course-1']]]]);
+
+		$unconfigured = $this->createMock(CourseStorePublisherInterface::class);
+		$unconfigured->method('isConfigured')->willReturn(false);
+		$gate = $this->createMock(CourseShareExportServiceInterface::class);
+		$gate->expects(self::never())->method('buildPackage');
+		$this->assertFails(fn () => $this->storeNode($unconfigured, $gate)->execute($call), 'No course store is configured.');
+
+		$forbidden = $this->createMock(CourseStorePublisherInterface::class);
+		$forbidden->method('isConfigured')->willReturn(true);
+		$forbidden->method('supportsPublish')->willReturn(true);
+		$forbidden->method('mayPublish')->willReturn(false);
+		$this->assertFails(fn () => $this->storeNode($forbidden, $gate)->execute($call), 'You may not publish to the course store.');
+
+		$blocking = $this->createMock(CourseShareExportServiceInterface::class);
+		$blocking->method('buildPackage')->willThrowException(
+			new SharingBlockedException([['code' => 'pupil-work', 'id' => 'a1', 'name' => 'Toets 1']])
+		);
+		$this->assertFails(fn () => $this->storeNode($this->openPublisher(), $blocking)->execute($call), 'This course may not leave the school yet. (Toets 1)');
+
+		$okGate = $this->createMock(CourseShareExportServiceInterface::class);
+		$okGate->method('buildPackage')->willReturn(['package']);
+		$this->assertFails(
+			fn () => $this->storeNode($this->openPublisher(CourseStorePublisherInterface::OUTCOME_RATE_LIMITED), $okGate)->execute($call),
+			'The course store did not take the course (rate_limited).'
+		);
+
+		$this->assertFails(fn () => $this->storeNode($this->openPublisher(), $okGate, false)->execute($call), 'This step runs for a signed-in person only.');
+	}//end testStoreNodeFailsTheStepWithTheReason()
+
+	/**
+	 * The record is read for the person's tenant, issued once, and the item leaves with its credentialId.
+	 *
+	 * @return void
+	 */
+	public function testIssueNodeIssuesAndCarriesTheCredentialId(): void {
+		$tenant = $this->createMock(CallerTenantResolverInterface::class);
+		$tenant->method('findOwned')->willReturnCallback(
+			static fn (IUser $user, string $id, string $schema): ?array => match ($id) {
+				'rec-1' => ['id' => 'rec-1', 'lifecycle' => 'verified', 'credentialId' => ''],
+				'rec-2' => ['id' => 'rec-2', 'lifecycle' => 'verified', 'credentialId' => 'cred-9'],
+				'rec-3' => ['id' => 'rec-3', 'lifecycle' => 'submitted'],
+				default => null,
+			}
+		);
+		$issuer = $this->createMock(TrainingCredentialIssuerInterface::class);
+		$issuer->method('issue')->willReturnCallback(
+			static fn (array $record, string $issuedBy): array => match ($record['id']) {
+				'rec-1' => ['status' => 201, 'body' => ['credentialId' => 'cred-new']],
+				'rec-2' => ['status' => 200, 'body' => ['credentialId' => 'cred-9']],
+				default => ['status' => 409, 'body' => ['error' => 'Credential can only be issued for a verified record']],
+			}
+		);
+		$node = new IssueCredentialNode($issuer, $tenant, $this->session(), $this->createMock(IL10N::class), $this->createMock(IURLGenerator::class));
+
+		$out = $node->execute(new FlowNodeCall(items: [
+			['json' => ['@self' => ['id' => 'rec-1']]],
+			['json' => ['@self' => ['id' => 'rec-2']]],
+		]));
+		self::assertSame('cred-new', $out[0]['json']['credentialId']);
+		self::assertSame('cred-9', $out[1]['json']['credentialId'], 'an existing credential is returned, not issued twice');
+
+		$this->assertFails(fn () => $node->execute(new FlowNodeCall(items: [['json' => ['@self' => ['id' => 'rec-3']]]])), 'Credential can only be issued for a verified record');
+		$this->assertFails(fn () => $node->execute(new FlowNodeCall(items: [['json' => ['@self' => ['id' => 'other-tenant']]]])), 'Record not found');
+	}//end testIssueNodeIssuesAndCarriesTheCredentialId()
+
+	/**
+	 * Both nodes are registered; one that cannot be built is logged and skipped.
+	 *
+	 * @return void
+	 */
+	public function testTheListenerRegistersTheNodesAndSkipsABrokenOne(): void {
+		$store     = $this->storeNode($this->openPublisher(), $this->createMock(CourseShareExportServiceInterface::class));
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturnCallback(
+			static fn (string $class): object => $class === StorePackageNode::class ? $store : throw new RuntimeException('no signing service')
+		);
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects(self::once())->method('warning');
+
+		$event = new RegisterFlowNodesEvent();
+		(new LearniqFlowNodeListener($container, $logger))->handle($event);
+
+		self::assertSame(LearniqFlowNodeListener::EVENT, RegisterFlowNodesEvent::class);
+		self::assertSame([$store], $event->nodes);
+		self::assertSame('learniq.store-package', $event->nodes[0]->getId());
+		self::assertSame([StorePackageNode::class, IssueCredentialNode::class], LearniqFlowNodeListener::NODES);
+	}//end testTheListenerRegistersTheNodesAndSkipsABrokenOne()
+
+	/**
+	 * Assert a call throws a RuntimeException with exactly this message.
+	 *
+	 * @param callable $call    The call.
+	 * @param string   $message The expected message.
+	 *
+	 * @return void
+	 */
+	private function assertFails(callable $call, string $message): void {
+		try {
+			$call();
+		} catch (RuntimeException $e) {
+			self::assertSame($message, $e->getMessage());
+			return;
+		}
+
+		self::fail('Expected the step to fail with: ' . $message);
+	}//end assertFails()
+}//end class

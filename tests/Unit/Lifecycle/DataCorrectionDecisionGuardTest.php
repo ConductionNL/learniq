@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/governance-four-eyes-on-approved-data/specs/governance-four-eyes/spec.md#requirement-second-approver-for-changes-to-approved-data
+ * @spec openspec/specs/governance-four-eyes/spec.md#requirement-second-approver-for-changes-to-approved-data
  */
 
 declare(strict_types=1);
@@ -28,6 +28,8 @@ use OCA\Learniq\Lifecycle\DataCorrectionDecisionGuard;
 use OCA\Learniq\Service\Grading\CorrectionApprovals;
 use OCA\Learniq\Tests\Support\GuardVerdicts;
 use OCA\Learniq\Tests\Support\OrEntityFactory;
+use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Lifecycle\LifecycleGuardContext;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use PHPUnit\Framework\TestCase;
@@ -35,7 +37,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * DataCorrectionDecisionGuard over a grade entry store.
  *
- * @spec openspec/changes/governance-four-eyes-on-approved-data/specs/governance-four-eyes/spec.md#requirement-second-approver-for-changes-to-approved-data
+ * @spec openspec/specs/governance-four-eyes/spec.md#requirement-second-approver-for-changes-to-approved-data
  */
 class DataCorrectionDecisionGuardTest extends TestCase {
 
@@ -85,7 +87,7 @@ class DataCorrectionDecisionGuardTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/governance-four-eyes-on-approved-data/specs/governance-four-eyes/spec.md#scenario-a-second-person-approves-a-correction
+	 * @spec openspec/specs/governance-four-eyes/spec.md#scenario-a-second-person-approves-a-correction
 	 */
 	public function testASecondPersonApproves(): void {
 		self::assertAllowed($this->guard()->check(self::REQUEST, 'approve', 'principal-b'));
@@ -96,7 +98,7 @@ class DataCorrectionDecisionGuardTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/governance-four-eyes-on-approved-data/specs/governance-four-eyes/spec.md#scenario-the-requester-cannot-approve
+	 * @spec openspec/specs/governance-four-eyes/spec.md#scenario-the-requester-cannot-approve
 	 */
 	public function testTheRequesterCannotApprove(): void {
 		$verdict = $this->guard()->check(self::REQUEST, 'approve', 'teacher-a');
@@ -107,12 +109,31 @@ class DataCorrectionDecisionGuardTest extends TestCase {
 	}//end testTheRequesterCannotApprove()
 
 	/**
+	 * Teacher A can not approve their own request by naming someone else as requester in the approving write.
+	 *
+	 * @return void
+	 *
+	 * @spec openregister:openspec/changes/lifecycle-guards-see-the-stored-object/tasks.md#2.1
+	 */
+	public function testTheRequesterCannotRenameTheRequesterToApprove(): void {
+		$stored = new ObjectEntity();
+		$stored->setObject(self::REQUEST);
+		$payload = ['requestedBy' => 'principal-b'] + self::REQUEST;
+
+		$byRequester = new LifecycleGuardContext(object: $payload, stored: $stored, action: 'approve', userId: 'teacher-a');
+		self::assertDenied(verdict: $this->guard()->checkTransition(context: $byRequester));
+
+		$bySecond = new LifecycleGuardContext(object: $payload, stored: $stored, action: 'approve', userId: 'principal-b');
+		self::assertAllowed(verdict: $this->guard()->checkTransition(context: $bySecond));
+	}//end testTheRequesterCannotRenameTheRequesterToApprove()
+
+	/**
 	 * A request is applied when its grade is published with the approved
 	 * value, not while the grade is still revised or carries another value.
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/governance-four-eyes-on-approved-data/specs/governance-four-eyes/spec.md#scenario-an-auditor-reads-the-trail
+	 * @spec openspec/specs/governance-four-eyes/spec.md#scenario-an-auditor-reads-the-trail
 	 */
 	public function testApplyWaitsForThePublishedApprovedValue(): void {
 		$published = ['id' => self::ENTRY, 'value' => 6.5, 'lifecycle' => 'published'];

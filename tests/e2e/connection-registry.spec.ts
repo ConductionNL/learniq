@@ -97,9 +97,12 @@ test.describe('Integrations over the connection registry', () => {
 			// Matched through the title cell, not an anchored row name: a row's
 			// accessible name starts with its "Select row" checkbox, so `^title`
 			// can never match (proven in keepiq#717).
+			// The connection cell reads its title over a description line, so
+			// its accessible name starts with the title; the title line itself
+			// is the cell's exact text.
 			await expect(
 				page.getByRole('row').filter({
-					has: page.getByRole('cell', { name: title, exact: true }),
+					has: page.getByRole('cell').getByText(title, { exact: true }),
 				}),
 			).toHaveCount(1)
 		}
@@ -119,7 +122,7 @@ test.describe('Integrations over the connection registry', () => {
 
 		expect(dataExchange?.status).not.toBe('unavailable')
 		expect(dataExchange?.settingsUrl).toBe(
-			'/settings/admin/learniq#section-data-exchange',
+			'/settings/admin/learniq#data-exchange',
 		)
 	})
 
@@ -138,7 +141,7 @@ test.describe('Integrations over the connection registry', () => {
 		expect(lti?.status).toBe(report?.status)
 		// Integriq ships the launch event wherever this suite runs (CI installs it).
 		expect(lti?.status).toBe('configured')
-		expect(lti?.settingsUrl).toBe('/settings/admin/learniq#section-lti')
+		expect(lti?.settingsUrl).toBe('/settings/admin/learniq#lti')
 	})
 
 	test('sends Add integration to integriq instead of offering a form', async ({

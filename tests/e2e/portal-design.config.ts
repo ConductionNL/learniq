@@ -14,7 +14,7 @@
  * 390 wide (Mobiel boards). One worker: the specs sign in as the story's
  * people and share their sessions with nothing else.
  *
- * @spec openspec/changes/example-portal-declares-its-site/specs/example-sets/spec.md
+ * @spec openspec/changes/archive/2026-11-28-example-portal-declares-its-site/specs/example-sets/spec.md
  */
 
 import { defineConfig, devices } from '@playwright/test'
@@ -34,6 +34,10 @@ export default defineConfig({
 	use: {
 		baseURL: baseUrl(),
 		locale: 'nl-NL',
+		// The schools are Dutch and so is their day: the specs reckon "today"
+		// in Europe/Amsterdam, and a browser on a UTC runner would disagree
+		// between 23.00 and 01.00.
+		timezoneId: 'Europe/Amsterdam',
 		trace: 'retain-on-failure',
 		screenshot: 'only-on-failure',
 		headless: true,

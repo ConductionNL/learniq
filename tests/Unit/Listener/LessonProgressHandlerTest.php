@@ -38,6 +38,7 @@ use OCP\AppFramework\Utility\ITimeFactory;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
  * Tests for LessonProgressHandler::handle() on ObjectCreatedEvent<XapiStatement>.
@@ -105,6 +106,7 @@ class LessonProgressHandlerTest extends TestCase {
 	private function stubResolver(string $schemaSlug): void {
 		$this->schemaResolver->method('registerSlug')->willReturn('learniq');
 		$this->schemaResolver->method('schemaSlug')->willReturn($schemaSlug);
+		$this->schemaResolver->method('guardSchemaSlug')->willReturn($schemaSlug);
 
 	}//end stubResolver()
 
@@ -153,7 +155,10 @@ class LessonProgressHandlerTest extends TestCase {
 		);
 
 		$objectService->method('saveObject')->willReturnCallback(
-			function (array|ObjectEntity $object, ?array $extend = [], $register = null, $schema = null): ObjectEntity {
+			function (array|ObjectEntity $object, ObjectSaveOptions $options = new ObjectSaveOptions()): ObjectEntity {
+				$extend = $options->extend ?? [];
+				$register = $options->target->register;
+				$schema = $options->target->schema;
 				$schema = (string)$schema;
 				$object = ($object instanceof ObjectEntity) ? $object->jsonSerialize() : $object;
 

@@ -7,7 +7,7 @@
  * `{ weekday, start, end }` with weekday 1 (Monday) to 7 and times as `HH:MM`
  * in the reader's time zone, as `GET /api/timetable/course-slots` returns them.
  *
- * @spec openspec/changes/timetabling-student-choice-placement/specs/timetable-student-choice/spec.md#requirement-clash-warning-when-choosing
+ * @spec openspec/specs/timetable-student-choice/spec.md#requirement-clash-warning-when-choosing
  */
 
 const TIME = /^([01]\d|2[0-3]):[0-5]\d$/
@@ -32,10 +32,10 @@ function minutes(value) {
  * @param {object} a A slot.
  * @param {object} b Another slot.
  * @return {boolean} True when they overlap.
- * @spec openspec/changes/timetabling-student-choice-placement/specs/timetable-student-choice/spec.md#requirement-clash-warning-when-choosing
+ * @spec openspec/specs/timetable-student-choice/spec.md#requirement-clash-warning-when-choosing
  */
 export function slotsOverlap(a, b) {
-	if (!a || !b || Number(a.weekday) !== Number(b.weekday)) {
+	if (!onSameWeekday(a, b)) {
 		return false
 	}
 	const [aStart, aEnd, bStart, bEnd] = [a.start, a.end, b.start, b.end].map(
@@ -48,6 +48,27 @@ export function slotsOverlap(a, b) {
 }
 
 /**
+ * Whether two slots are both given and fall on the same weekday.
+ *
+ * @param {object|null} a A slot.
+ * @param {object|null} b Another slot.
+ * @return {boolean}
+ */
+function onSameWeekday(a, b) {
+	return !(!a || !b || Number(a.weekday) !== Number(b.weekday))
+}
+
+/**
+ * A slot list, or none when the value is not a list.
+ *
+ * @param {Array<object>|null|undefined} slots The slots as given.
+ * @return {Array<object>}
+ */
+function slotList(slots) {
+	return Array.isArray(slots) ? slots : []
+}
+
+/**
  * The first overlapping slot of two slot lists, or null.
  *
  * @param {Array<object>} first  Slots.
@@ -55,8 +76,8 @@ export function slotsOverlap(a, b) {
  * @return {object|null} The slot of `first` that overlaps.
  */
 function firstOverlap(first, second) {
-	for (const a of Array.isArray(first) ? first : []) {
-		for (const b of Array.isArray(second) ? second : []) {
+	for (const a of slotList(first)) {
+		for (const b of slotList(second)) {
 			if (slotsOverlap(a, b)) {
 				return a
 			}
@@ -73,7 +94,7 @@ function firstOverlap(first, second) {
  * @param {Array<{id: string, label: string, slots: Array<object>}>} chosen The chosen electives.
  * @param {Array<{weekday: number, start: string, end: string, label: string}>} core The learner's core lessons.
  * @return {Array<{first: string, second: string, slot: object}>} The clashes.
- * @spec openspec/changes/timetabling-student-choice-placement/specs/timetable-student-choice/spec.md#requirement-clash-warning-when-choosing
+ * @spec openspec/specs/timetable-student-choice/spec.md#requirement-clash-warning-when-choosing
  */
 export function clashes(chosen, core) {
 	const list = Array.isArray(chosen) ? chosen : []
@@ -108,7 +129,7 @@ export function clashes(chosen, core) {
  * @param {object} slot   A slot.
  * @param {string} locale A BCP 47 locale, such as `nl` or `en`.
  * @return {string} The label.
- * @spec openspec/changes/timetabling-student-choice-placement/specs/timetable-student-choice/spec.md#requirement-clash-warning-when-choosing
+ * @spec openspec/specs/timetable-student-choice/spec.md#requirement-clash-warning-when-choosing
  */
 export function slotLabel(slot, locale) {
 	// 1 January 2024 is a Monday, so day `weekday` of that week names the day.

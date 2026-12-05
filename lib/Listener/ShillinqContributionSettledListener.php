@@ -3,6 +3,9 @@
 /**
  * Learniq Shillinq Contribution Settled Listener
  *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ *
  * Grants a learner's Entitlement when shillinq reports the school contribution
  * for it settled (D19, payments-to-shillinq-migration; shillinq contract
  * extracurricular-fee-to-shillinq v1).
@@ -39,8 +42,6 @@
  * @copyright 2026 Conduction B.V.
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
- * SPDX-License-Identifier: EUPL-1.2
- *
  * @version GIT: <git-id>
  *
  * @link https://conduction.nl
@@ -52,9 +53,10 @@ declare(strict_types=1);
 
 namespace OCA\Learniq\Listener;
 
-use OCA\Learniq\Service\ContributionBeneficiaryResolver;
-use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\Learniq\Kernel\Contracts\ContributionBeneficiaryResolverInterface;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Service\Lifecycle\TransitionEngine;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\EventDispatcher\Event;
@@ -70,6 +72,7 @@ use Throwable;
  * @spec openspec/specs/payments/spec.md#requirement-a-settled-shillinq-contribution-grants-the-learners-entitlement
  */
 class ShillinqContributionSettledListener implements IEventListener {
+	use SettledPaymentRequest;
 
 	private const LEARNIQ_REGISTER = 'learniq';
 	private const ENTITLEMENT_SCHEMA = 'entitlement';
@@ -83,7 +86,7 @@ class ShillinqContributionSettledListener implements IEventListener {
 	 * Constructor.
 	 *
 	 * @param ObjectService $objectService OpenRegister object access.
-	 * @param ContributionBeneficiaryResolver $contributions Reads the request's chargeable and beneficiary.
+	 * @param ContributionBeneficiaryResolverInterface $contributions Reads the request's chargeable and beneficiary.
 	 * @param TransitionEngine $transitionEngine Fires the Entitlement grant transition.
 	 * @param LoggerInterface $logger PSR logger.
 	 *
@@ -91,7 +94,7 @@ class ShillinqContributionSettledListener implements IEventListener {
 	 */
 	public function __construct(
 		private readonly ObjectService $objectService,
-		private readonly ContributionBeneficiaryResolver $contributions,
+		private readonly ContributionBeneficiaryResolverInterface $contributions,
 		private readonly TransitionEngine $transitionEngine,
 		private readonly LoggerInterface $logger,
 	) {
@@ -118,9 +121,8 @@ class ShillinqContributionSettledListener implements IEventListener {
 			return;
 		}
 
-		$new = $this->dataOf(entity: $event->getNewObject());
-		$old = $this->dataOf(entity: $event->getOldObject());
-		if ($this->isSettledEdge(new: $new, old: $old) === false) {
+		$new = $this->settledRequest(event: $event);
+		if ($new === null) {
 			return;
 		}
 
@@ -152,18 +154,6 @@ class ShillinqContributionSettledListener implements IEventListener {
 	}//end handle()
 
 	/**
-	 * Whether this update is the settled edge: no settledAt before, one now.
-	 *
-	 * @param array<string,mixed> $new The request after the update.
-	 * @param array<string,mixed> $old The request before the update.
-	 *
-	 * @return bool
-	 */
-	private function isSettledEdge(array $new, array $old): bool {
-		return empty($new['settledAt']) === false && empty($old['settledAt']) === true;
-	}//end isSettledEdge()
-
-	/**
 	 * Stamp the settled request on one pending Entitlement and fire `grant`.
 	 *
 	 * @param array<string,mixed> $entitlement The pending Entitlement.
@@ -188,9 +178,10 @@ class ShillinqContributionSettledListener implements IEventListener {
 						'paymentSettledVia' => ($request['settledVia'] ?? null),
 					]
 				),
-				register: self::LEARNIQ_REGISTER,
-				schema: self::ENTITLEMENT_SCHEMA,
-				uuid: $entitlementId,
+				options: new ObjectSaveOptions(
+					target: new ObjectFindTarget(register: self::LEARNIQ_REGISTER, schema: self::ENTITLEMENT_SCHEMA),
+					uuid: $entitlementId
+				),
 				_rbac: false,
 				_multitenancy: false
 			);
@@ -238,24 +229,4 @@ class ShillinqContributionSettledListener implements IEventListener {
 
 		return $pending;
 	}//end pendingEntitlements()
-
-	/**
-	 * An entity's object data, or [] when there is none.
-	 *
-	 * @param ObjectEntity|null $entity The entity.
-	 *
-	 * @return array<string,mixed>
-	 */
-	private function dataOf(?ObjectEntity $entity): array {
-		if ($entity === null) {
-			return [];
-		}
-
-		$data = $entity->getObject();
-		if (is_array($data) === false) {
-			return [];
-		}
-
-		return $data;
-	}//end dataOf()
 }//end class

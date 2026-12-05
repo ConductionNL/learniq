@@ -4,7 +4,7 @@
  * Learniq PortalLabelTranslator tests
  *
  * The guardian's portal labels arrive in her language: every visible string
- * of the parent manifest has a Dutch entry in l10n/nl.json, the provider
+ * of the parent manifest has a Dutch entry in l10n/source/nl.json, the provider
  * hands the Dutch catalogue's words to portaliq, and identifiers never move.
  *
  * @category Tests
@@ -56,7 +56,7 @@ class PortalLabelTranslatorTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$file = dirname(__DIR__, 3).'/l10n/nl.json';
+		$file = dirname(__DIR__, 3).'/l10n/source/nl.json';
 		$this->dutch = json_decode((string) file_get_contents($file), true)['translations'];
 	}//end setUp()
 
@@ -86,7 +86,17 @@ class PortalLabelTranslatorTest extends TestCase {
 		$found = [];
 		foreach ($manifest as $key => $value) {
 			$here = $path.'/'.$key;
-			if ($key === 'valueLabels' && is_array($value) === true) {
+			// A range question's open end is a rule, not words (portaliq REQ-SDR-001).
+			if ($key === 'openEndWhen') {
+				continue;
+			}
+
+			// A lookup's fallback without `values` stands in for a stored value, not words.
+			if ($key === 'fallback' && preg_match('#/lookups/\d+$#', $path) === 1 && array_key_exists('values', $manifest) === false) {
+				continue;
+			}
+
+			if (in_array($key, ['valueLabels', 'statusLabels'], true) === true && is_array($value) === true) {
 				foreach ($value as $stored => $label) {
 					$found[$here.'/'.$stored] = $label;
 				}
@@ -117,13 +127,40 @@ class PortalLabelTranslatorTest extends TestCase {
 	 * @return bool
 	 */
 	private static function isVisible(string $path): bool {
-		return preg_match('#/(label|submitLabel|successMessage|unit|fallback|group|otherLabel|requiredMessage|buttonLabel|template|eyebrow|soonLabel|noteLabel|help)$#', $path) === 1
+		$keys = implode(
+			separator: '|',
+			array: [
+				'label', 'submitLabel', 'successMessage', 'unit', 'fallback', 'group', 'otherLabel',
+				'requiredMessage', 'buttonLabel', 'template', 'eyebrow', 'soonLabel', 'noteLabel', 'help',
+				'composeLabel', 'composeHint', 'firstLabel', 'titleTemplate', 'subtitle', 'emptyLabel',
+				'labelWhenEmpty', 'markdown',
+			]
+		);
+
+		return preg_match(pattern: '#/(' . $keys . ')$#', subject: $path) === 1
 			|| preg_match('#/confirmation/(title|body|next)$#', $path) === 1
 			|| preg_match('#/phrases/[^/]+/[^/]+$#', $path) === 1
 			|| preg_match('#/(label|unit)/(one|other)$#', $path) === 1
 			|| preg_match('#/sources/\d+/(kind|title)$#', $path) === 1
 			|| preg_match('#/values/[^/]+$#', $path) === 1;
 	}//end isVisible()
+
+	/**
+	 * A range question's open end keeps its answer values in every language,
+	 * so the site still compares them with the chosen kind.
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-guardian-says-when-in-one-question
+	 *
+	 * @return void
+	 */
+	public function testARangeOpenEndIsNotTranslated(): void {
+		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n->method('t')->willReturnCallback(static fn (string $text): string => 'NL '.$text);
+		$rule   = ['field' => 'reasonKind', 'values' => ['illness']];
+		$config = (new PortalLabelTranslator(l10n: $l10n))->translate(manifest: ['label' => 'When?', 'openEndWhen' => $rule]);
+
+		self::assertSame(expected: ['label' => 'NL When?', 'openEndWhen' => $rule], actual: $config);
+	}//end testARangeOpenEndIsNotTranslated()
 
 	/**
 	 * Every visible parent string has a Dutch entry, so no guardian on a
@@ -137,7 +174,7 @@ class PortalLabelTranslatorTest extends TestCase {
 
 		self::assertNotEmpty($strings);
 		$missing = array_values(array_filter($strings, fn (string $text): bool => isset($this->dutch[$text]) === false));
-		self::assertSame([], $missing, 'Parent portal strings without a Dutch entry in l10n/nl.json');
+		self::assertSame([], $missing, 'Parent portal strings without a Dutch entry in l10n/source/nl.json');
 	}//end testEveryParentLabelHasADutchEntry()
 
 	/**
@@ -185,7 +222,7 @@ class PortalLabelTranslatorTest extends TestCase {
 		);
 
 		$missing = array_values(array_filter($strings, fn (string $text): bool => isset($this->dutch[$text]) === false));
-		self::assertSame([], $missing, 'Employer portal strings without a Dutch entry in l10n/nl.json');
+		self::assertSame([], $missing, 'Employer portal strings without a Dutch entry in l10n/source/nl.json');
 	}//end testEveryEmployerLabelHasADutchEntry()
 
 	/**
@@ -198,7 +235,7 @@ class PortalLabelTranslatorTest extends TestCase {
 
 		self::assertNotEmpty($strings);
 		$missing = array_values(array_filter($strings, fn (string $text): bool => isset($this->dutch[$text]) === false));
-		self::assertSame([], $missing, 'Participant portal strings without a Dutch entry in l10n/nl.json');
+		self::assertSame([], $missing, 'Participant portal strings without a Dutch entry in l10n/source/nl.json');
 	}//end testEveryParticipantLabelHasADutchEntry()
 
 	/**
@@ -213,7 +250,7 @@ class PortalLabelTranslatorTest extends TestCase {
 
 		self::assertNotEmpty($strings);
 		$missing = array_values(array_filter($strings, fn (string $text): bool => isset($this->dutch[$text]) === false));
-		self::assertSame([], $missing, 'Pupil portal strings without a Dutch entry in l10n/nl.json');
+		self::assertSame([], $missing, 'Pupil portal strings without a Dutch entry in l10n/source/nl.json');
 	}//end testEveryStudentLabelHasADutchEntry()
 
 	/**
@@ -238,6 +275,28 @@ class PortalLabelTranslatorTest extends TestCase {
 		self::assertSame('Je werk', $actions['createSubmission']['fieldConfigs']['attachmentRefs']['label']);
 		self::assertSame('Toetsen die je kunt maken', $actions['listTests']['label']);
 		self::assertSame('Afwezig melden', $actions['createExcuseRequest']['label']);
+
+		// Her timetable (site-pupil-portal-design T5b): the label over the first lesson and the word of a change.
+		$pages = array_column($manifest['pages'], null, 'id');
+		self::assertSame('Je rooster vandaag', $pages['studentOverview']['blocks'][2]['label']);
+		self::assertSame('Je eerste les', $pages['studentOverview']['blocks'][2]['firstLabel']);
+		// Today's hours on her overview (bpv-hours-per-day T4, board esdoornveen/MijnOverzicht).
+		self::assertSame(
+			expected: ['Je uren van vandaag zijn nog niet geschreven', 'Uren van vandaag schrijven'],
+			actual: [$pages['studentOverview']['blocks'][4]['titleTemplate'], $pages['studentOverview']['blocks'][4]['buttonLabel']]
+		);
+		// Her homework's pill in Dutch, its stored values and the lookup's stand-in kept (homework-reads-where-her-work-stands).
+		$homework = $pages['studentOverview']['blocks'][5];
+		self::assertSame('Huiswerk en toetsen', $homework['label']);
+		self::assertSame(
+			expected: ['not-handed-in' => 'Open', 'draft' => 'Open', 'submitted' => 'Ingeleverd', 'late' => 'Te laat ingeleverd', 'returned' => 'Nagekeken'],
+			actual: $homework['statusLabels']
+		);
+		self::assertSame('not-handed-in', $homework['lookups'][0]['fallback']);
+		self::assertSame('Alles van deze week', $pages['studentOverview']['blocks'][6]['label']);
+		self::assertSame('Rooster', $pages['studentSessions']['label']);
+		$sessions = array_column($manifest['collections'], null, 'id')['studentSessions'];
+		self::assertSame('Ander lokaal', $sessions['fieldConfigs']['changeReasonKind']['valueLabels']['room-unavailable']);
 	}//end testTheStudentManifestArrivesInDutch()
 
 	/**
@@ -252,7 +311,7 @@ class PortalLabelTranslatorTest extends TestCase {
 			$strings = self::visibleStrings(manifest: $english);
 			self::assertNotEmpty($strings, $audience);
 			$missing = array_values(array_filter($strings, fn (string $text): bool => isset($this->dutch[$text]) === false));
-			self::assertSame([], $missing, $audience . ' strings without a Dutch entry in l10n/nl.json');
+			self::assertSame([], $missing, $audience . ' strings without a Dutch entry in l10n/source/nl.json');
 		}
 
 		$factory = $this->createMock(IFactory::class);
@@ -364,6 +423,8 @@ class PortalLabelTranslatorTest extends TestCase {
 		$labelSets  = [
 			[PortalValueLabels::EXCUSE_STATUS, 'excuse-request', 'lifecycle'],
 			[PortalValueLabels::ABSENCE_KIND, 'excuse-request', 'reasonKind'],
+			[PortalValueLabels::LEAVE_STATUS, 'leave-request', 'lifecycle'],
+			[PortalValueLabels::LEAVE_KIND, 'leave-request', 'kind'],
 			[PortalValueLabels::ATTENDANCE_STATUS, 'attendance-record', 'status'],
 			[PortalValueLabels::SIGNUP_STATUS, 'conference-signup', 'lifecycle'],
 			[PortalValueLabels::SLOT_STATUS, 'conference-slot', 'lifecycle'],
@@ -386,4 +447,37 @@ class PortalLabelTranslatorTest extends TestCase {
 
 		self::assertSame($manifest, (new PortalLabelTranslator())->translate(manifest: $manifest));
 	}//end testWithoutATranslatorTheManifestStaysEnglish()
+
+	/**
+	 * The child-card chip and the other words the school boards brought in
+	 * (school-portals-match-their-boards, student-portal-reads-like-the-boards)
+	 * reach a Dutch guardian and pupil in Dutch: "Ziek gemeld", "Op school",
+	 * "BPV en uren", "Teruggestuurd", the grade columns and the conversation tile.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-childs-card-says-where-the-child-is-today
+	 */
+	public function testTheBoardWordsArriveInDutch(): void {
+		$factory = $this->createMock(IFactory::class);
+		$factory->method('get')->with('learniq')->willReturn($this->dutchL10n());
+		$provider = new PortalContributionProvider(l10nFactory: $factory);
+
+		$parent   = $provider->getContribution(['audience' => 'parent']);
+		$overview = array_column($parent['pages'], null, 'id')['parentOverview'];
+		$cards    = array_values(array_filter($overview['blocks'], static fn (array $b): bool => ($b['display'] ?? '') === 'cards'))[0];
+		self::assertSame(['Ziek gemeld', 'Op school'], [$cards['status']['label'], $cards['status']['otherLabel']]);
+		$calendar = array_values(array_filter($overview['blocks'], static fn (array $b): bool => $b['type'] === 'calendar'))[0];
+		$slots    = array_values(array_filter($calendar['sources'], static fn (array $src): bool => $src['collection'] === 'parentConferenceSlots'))[0];
+		self::assertSame($this->dutch['Parent-teacher conversation'], $slots['title']);
+		self::assertNotSame('Parent-teacher conversation', $slots['title']);
+
+		$student = $provider->getContribution(['audience' => 'student']);
+		$pages   = array_column($student['pages'], null, 'id');
+		self::assertSame('BPV en uren', $pages['studentHourWeeks']['label']);
+		$collections = array_column($student['collections'], null, 'id');
+		self::assertSame(['Vak', 'Datum', 'Cijfer'], array_column($collections['studentGrades']['columns'], 'label'));
+		$status = array_column($collections['studentHourWeeks']['columns'], null, 'field')['lifecycle'];
+		self::assertSame('Teruggestuurd', $status['valueLabels']['rejected']);
+	}//end testTheBoardWordsArriveInDutch()
 }//end class

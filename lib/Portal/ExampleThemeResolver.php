@@ -23,7 +23,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/example-portal-declares-its-site/specs/example-sets/spec.md
+ * @spec openspec/changes/archive/2026-11-28-example-portal-declares-its-site/specs/example-sets/spec.md
  */
 
 declare(strict_types=1);
@@ -36,7 +36,7 @@ use Throwable;
 /**
  * Picks the theme id a portal gets: the preferred set when thematiq has it, else the fallback.
  *
- * @spec openspec/changes/example-portal-declares-its-site/specs/example-sets/spec.md
+ * @spec openspec/changes/archive/2026-11-28-example-portal-declares-its-site/specs/example-sets/spec.md
  */
 class ExampleThemeResolver {
 
@@ -70,7 +70,7 @@ class ExampleThemeResolver {
 	 *
 	 * @return array{theme: string, fallback: bool}
 	 *
-	 * @spec openspec/changes/example-portal-declares-its-site/specs/example-sets/spec.md#requirement-a-portal-gets-its-designed-theme-and-falls-back-when-thematiq-lacks-it
+	 * @spec openspec/changes/archive/2026-11-28-example-portal-declares-its-site/specs/example-sets/spec.md#requirement-a-portal-gets-its-designed-theme-and-falls-back-when-thematiq-lacks-it
 	 */
 	public function resolve(string $preferred, string $fallback): array {
 		if ($preferred !== '' && $this->isAvailable(setId: $preferred) === true) {

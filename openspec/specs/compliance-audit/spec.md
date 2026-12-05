@@ -139,6 +139,89 @@ round-trips; and a malformed write is rejected without corrupting the stored mat
 - **THEN** the endpoint returns a 4xx response
 - **AND** the previously-stored matrix is unchanged
 
+### Requirement: A signed attestation cannot be edited
+
+The system MUST refuse any update that changes an evidence field of an `Attestation` in state `signed` or `revoked`. The refusal MUST apply to every user, administrators included. The evidence fields are `learnerId`, `lessonId`, `courseId`, `regulationSlug`, `actorIp`, `employeeId`, `score`, `xapiStatementId`, `signature`, `signingKeyId`, `signedAt` and `tenant_id`. An attestation in state `drafted` MUST stay editable for hr and compliance-officers.
+
+#### Scenario: A compliance officer edits a signed attestation
+
+- **GIVEN** an attestation in state `signed`
+- **WHEN** a compliance officer saves it with a different `score`
+- **THEN** the save is refused with a message that a signed attestation cannot be changed
+- **AND** the stored attestation keeps its original `score` and `signature`
+
+#### Scenario: An administrator edits a signed attestation
+
+- **GIVEN** an attestation in state `signed`
+- **WHEN** a Nextcloud administrator saves it with a different `learnerId`
+- **THEN** the save is refused
+
+#### Scenario: A drafted attestation is corrected
+
+- **GIVEN** an attestation in state `drafted`
+- **WHEN** an hr user changes its `courseId`
+- **THEN** the save succeeds
+
+### Requirement: Revoking a signed attestation records a reason and changes nothing else
+
+The `revoke` transition MUST require a non-empty `revocationReason` and MUST stay available to hr and compliance-officers. It MUST write only `lifecycle` and `revocationReason`. The signing transition MUST stamp `signedAt`.
+
+#### Scenario: Revoke with a reason
+
+- **GIVEN** an attestation in state `signed`
+- **WHEN** a compliance officer runs `revoke` with the reason "Signed for the wrong course"
+- **THEN** the attestation moves to `revoked` with that reason
+- **AND** its evidence fields and signature are unchanged
+
+#### Scenario: Revoke without a reason
+
+- **GIVEN** an attestation in state `signed`
+- **WHEN** a compliance officer runs `revoke` without a reason
+- **THEN** the transition is refused
+
+### Requirement: The audit pack states the freeze
+
+The audit pack MUST state, for each signed or revoked attestation, its `signedAt` and that its evidence fields have been frozen since then.
+
+#### Scenario: An auditor opens the pack
+
+- **GIVEN** an audit pack exported for a regulation with two signed attestations
+- **WHEN** the auditor opens `signature-verification.txt`
+- **THEN** each attestation line shows its `signedAt` and the words "frozen since signing"
+
+### Requirement: A learner confirms and signs their own attestation after the training
+
+When a learner finishes a mandatory compliance lesson, the system MUST ask the learner to confirm that they read and understood the training. The learner MUST be able to sign that attestation themselves, and the `sign` transition MUST then record their confirmation with the signed evidence.
+
+#### Scenario: A learner signs after finishing the training
+
+- **GIVEN** a learner who completed a mandatory compliance lesson and has a `drafted` `Attestation` for it
+- **WHEN** the learner confirms they read and understood the training and chooses to sign
+- **THEN** the attestation moves to `signed` in the learner's own name
+- **AND** the signed record carries the learner's confirmation, the timestamp and the signature
+
+#### Scenario: A learner who has not finished cannot sign
+
+- **GIVEN** a learner with no completion statement for the lesson
+- **WHEN** the learner tries to sign the attestation
+- **THEN** the signing is refused with a message that the lesson is not completed yet
+
+### Requirement: The audit pack report says the evidence chain is intact when nothing changed
+
+The `signature-verification.txt` file in an exported audit pack MUST state status `valid`, the number of entries verified and the sentence "All HMAC signatures verified. Evidence log is intact." when the HMAC chain over the exported range has no break. When the chain breaks, it MUST state status `broken` and name the entry id where it broke.
+
+#### Scenario: An auditor reads an untouched pack
+
+- **GIVEN** a regulation whose evidence entries in the period were never changed after they were recorded
+- **WHEN** an authorised officer exports the audit pack and the auditor opens `signature-verification.txt`
+- **THEN** the report shows status `valid`, the number of entries verified and "Evidence log is intact."
+
+#### Scenario: An auditor reads a pack with a broken chain
+
+- **GIVEN** an evidence entry in the period that was changed after it was recorded
+- **WHEN** the auditor opens `signature-verification.txt` in the exported pack
+- **THEN** the report shows status `broken` and names the entry id where the chain broke
+
 ## Standards
 NIS2 / Cyberbeveiligingswet, AVG, AVG-Onderwijs, BIO/BIO2, Schema.org `EducationalOccupationalCredential`, ISO 27001 evidence patterns.
 

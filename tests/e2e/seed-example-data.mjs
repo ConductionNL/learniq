@@ -32,6 +32,8 @@ import { request as httpRequest } from 'node:http'
 import { request as httpsRequest } from 'node:https'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { lifecycleOf, lifecyclePath } from './seed-lifecycle.mjs'
+import { SEED_TENANT } from './seed-tenant.mjs'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
 const REPO_ROOT = join(__dirname, '..', '..')
@@ -468,65 +470,131 @@ async function objectExists(slug, markerField, markerValue) {
 	return items.length > 0 ? items[0] : null
 }
 
+const id = (o) => o && (o.uuid ?? o.id ?? o['@self']?.uuid)
+
 async function createObject(slug, body) {
 	const r = await api(
 		'POST',
 		`/index.php/apps/openregister/api/objects/${REGISTER_SLUG}/${slug}`,
 		body,
 	)
+	const refusal = r.json?.errors
+	if (r.status === 422 && refusal?.code === 'lifecycle-invalid-initial') {
+		return createThenTransition(slug, body, refusal)
+	}
 	if (!r.ok) {
-		warn(
-			`  ! create ${slug} failed (status ${r.status}): ${(r.text || '').slice(0, 160)}`,
-		)
+		const why = r.json?.errors ? JSON.stringify(r.json.errors) : r.text || ''
+		warn(`  ! create ${slug} failed (status ${r.status}): ${why.slice(0, 400)}`)
 		return null
 	}
 	return r.json
 }
 
-// Seed in dependency order. Returns a map slug -> first created object (for refs).
-async function seedObjects(presentSlugs) {
-	const created = {}
-	const counts = {}
-	async function seed(slug, marker, body) {
-		if (!presentSlugs.has(slug)) {
+/**
+ * Create a fixture in its lifecycle's initial state, then walk the declared
+ * transitions to the state the fixture asked for.
+ *
+ * @param {string} slug The schema slug.
+ * @param {object} body The fixture, carrying the wanted state.
+ * @param {object} refusal OpenRegister's `lifecycle-invalid-initial` answer.
+ * @return {Promise<object|null>} The object in the wanted state, or null.
+ */
+async function createThenTransition(slug, body, refusal) {
+	const { field, initial, attempted } = refusal
+	const path = lifecyclePath(lifecycleOf(loadRegister(), slug), initial, attempted)
+	if (path === null) {
+		warn(`  ! create ${slug} failed: no transition path from "${initial}" to "${attempted}"`)
+		return null
+	}
+	let obj = await createObject(slug, { ...body, [field]: initial })
+	for (const action of path) {
+		if (!obj) {
 			return null
 		}
-		const existing = await objectExists(slug, marker.field, marker.value)
-		if (existing) {
-			counts[slug] = (counts[slug] ?? 0) + 1
-			if (!created[slug]) created[slug] = existing
-			return existing
+		const t = await api(
+			'POST',
+			`/index.php/apps/openregister/api/objects/${id(obj)}/transition`,
+			{ action },
+		)
+		if (!t.ok) {
+			warn(
+				`  ! ${slug} ${id(obj)}: transition ${action} refused (status ${t.status}): ${(t.text || '').slice(0, 300)}`,
+			)
+			return null
 		}
-		const obj = await createObject(slug, body)
-		if (obj) {
-			counts[slug] = (counts[slug] ?? 0) + 1
-			if (!created[slug]) created[slug] = obj
-		}
+		obj = t.json?.object ?? t.json
+	}
+	return obj
+}
+
+
+/**
+ * Bring an object that already exists to a fixture's fields and state.
+ *
+ * A row can exist before its seeding step runs: composing a report period
+ * creates a draft ReportCard per learner, so the step's marker finds that
+ * draft and the card the scenario needs never reaches its state. Write the
+ * fixture's other fields, then walk the declared transitions to its state.
+ *
+ * @param {string} slug The schema slug.
+ * @param {object|null} obj The existing object.
+ * @param {object} body The fixture, carrying the wanted state.
+ * @return {Promise<object|null>} The object in the wanted state, or null.
+ */
+async function bringToState(slug, obj, body) {
+	const lifecycle = lifecycleOf(loadRegister(), slug)
+	const field = lifecycle?.property ?? 'lifecycle'
+	const wanted = body[field]
+	if (!obj || typeof wanted !== 'string' || obj[field] === wanted) {
 		return obj
 	}
-	const id = (o) => o && (o.uuid ?? o.id ?? o['@self']?.uuid)
-	// tenant_id must be a UUID. Use OR's active organisation if we can discover it;
-	// otherwise a fixed demo UUID (OR may still reject it on multitenancy grounds —
-	// then those creates 400 and we just log + continue).
-	let TENANT = '00000000-0000-0000-0000-00000000d3a0'
-	try {
-		const meR = await api(
-			'GET',
-			'/index.php/apps/openregister/api/registers?limit=1',
-		)
-		const items =
-			meR.json?.results
-			?? meR.json?.data
-			?? (Array.isArray(meR.json) ? meR.json : [])
-		const org = items[0]?.organisation
-		if (typeof org === 'string' && /^[0-9a-f-]{36}$/i.test(org)) {
-			TENANT = org
-			log(`using active org as tenant_id: ${TENANT}`)
-		}
-	} catch {
-		/* keep the fixed demo UUID */
+	const path = lifecyclePath(lifecycle, String(obj[field] ?? lifecycle?.initial ?? ''), wanted)
+	if (path === null) {
+		warn(`  ! ${slug} ${id(obj)}: no transition path from "${obj[field]}" to "${wanted}"`)
+		return obj
 	}
+	const { [field]: _state, ...fields } = body
+	const patched = await api(
+		'PATCH',
+		`/index.php/apps/openregister/api/objects/${REGISTER_SLUG}/${slug}/${id(obj)}`,
+		fields,
+	)
+	if (!patched.ok) {
+		warn(`  ! ${slug} ${id(obj)}: update refused (status ${patched.status}): ${(patched.text || '').slice(0, 300)}`)
+		return obj
+	}
+	let current = patched.json ?? obj
+	for (const action of path) {
+		const t = await api(
+			'POST',
+			`/index.php/apps/openregister/api/objects/${id(obj)}/transition`,
+			{ action },
+		)
+		if (!t.ok) {
+			warn(`  ! ${slug} ${id(obj)}: transition ${action} refused (status ${t.status}): ${(t.text || '').slice(0, 300)}`)
+			return current
+		}
+		current = t.json?.object ?? t.json
+	}
+	return current
+}
 
+/**
+ * The tenant_id every seeded object carries.
+ *
+ * @return {Promise<string>} learniq's default tenant (seed-tenant.mjs)
+ */
+async function resolveTenant() {
+	return SEED_TENANT
+}
+
+/**
+ * The demo programme and its curriculum plan.
+ *
+ * @param {object} ctx The seeding context: seed(), TENANT and the objects earlier steps made.
+ */
+async function seedProgrammeAndPlan(ctx) {
+	const { seed, TENANT } = ctx
 	// Programme + CurriculumPlan
 	const prog = await seed(
 		'programme',
@@ -573,6 +641,16 @@ async function seedObjects(presentSlugs) {
 			tenant_id: TENANT,
 		},
 	)
+	Object.assign(ctx, { plan, prog })
+}
+
+/**
+ * The courses: a root course, a sub-course and a compliance course.
+ *
+ * @param {object} ctx The seeding context: seed(), TENANT and the objects earlier steps made.
+ */
+async function seedCourses(ctx) {
+	const { seed, TENANT, plan, prog } = ctx
 	// Courses (one recursive)
 	const courseRoot = await seed(
 		'course',
@@ -614,6 +692,16 @@ async function seedObjects(presentSlugs) {
 			tenant_id: TENANT,
 		},
 	)
+	Object.assign(ctx, { courseCompliance, courseRoot, courseSub })
+}
+
+/**
+ * The lessons of the root course and the compliance lesson.
+ *
+ * @param {object} ctx The seeding context: seed(), TENANT and the objects earlier steps made.
+ */
+async function seedLessons(ctx) {
+	const { seed, TENANT, courseCompliance, courseRoot, courseSub } = ctx
 	// Lessons
 	let complianceLesson = null
 	for (const [n, cid] of [
@@ -638,6 +726,16 @@ async function seedObjects(presentSlugs) {
 		)
 		if (n === 5) complianceLesson = l
 	}
+	Object.assign(ctx, { complianceLesson })
+}
+
+/**
+ * The cohort and its learner profiles.
+ *
+ * @param {object} ctx The seeding context: seed(), TENANT and the objects earlier steps made.
+ */
+async function seedCohortAndLearners(ctx) {
+	const { seed, TENANT, courseRoot, prog } = ctx
 	// Cohort + LearnerProfiles
 	const cohort = await seed(
 		'cohort',
@@ -665,6 +763,16 @@ async function seedObjects(presentSlugs) {
 			},
 		)
 	}
+	Object.assign(ctx, { cohort })
+}
+
+/**
+ * The cohort's sessions.
+ *
+ * @param {object} ctx The seeding context: seed(), TENANT and the objects earlier steps made.
+ */
+async function seedSessions(ctx) {
+	const { seed, TENANT, cohort, courseRoot } = ctx
 	// Sessions
 	let firstSession = null
 	for (const [n, when] of [
@@ -687,6 +795,16 @@ async function seedObjects(presentSlugs) {
 		)
 		if (n === 1) firstSession = sess
 	}
+	Object.assign(ctx, { firstSession })
+}
+
+/**
+ * The course materials.
+ *
+ * @param {object} ctx The seeding context: seed(), TENANT and the objects earlier steps made.
+ */
+async function seedMaterials(ctx) {
+	const { seed, TENANT, courseRoot } = ctx
 	// Materials
 	for (const n of [1, 2])
 		await seed(
@@ -701,6 +819,15 @@ async function seedObjects(presentSlugs) {
 				...(id(courseRoot) ? { courseId: id(courseRoot) } : {}),
 			},
 		)
+}
+
+/**
+ * The rubric, the assignments and their submissions.
+ *
+ * @param {object} ctx The seeding context: seed(), TENANT and the objects earlier steps made.
+ */
+async function seedAssignments(ctx) {
+	const { seed, TENANT, courseCompliance, courseRoot } = ctx
 	// Rubric + Assignments + Submissions
 	const rubric = await seed(
 		'rubric',
@@ -763,11 +890,20 @@ async function seedObjects(presentSlugs) {
 					assignmentId: id(a1),
 					learnerIds: [ln],
 					attachmentRefs: [`demo://sub/${ln}`],
-					submittedAt: '2026-09-30',
+					submittedAt: '2026-09-30T12:00:00Z',
 					tenant_id: TENANT,
 				},
 			)
 	}
+}
+
+/**
+ * The assessment, its item and a result.
+ *
+ * @param {object} ctx The seeding context: seed(), TENANT and the objects earlier steps made.
+ */
+async function seedAssessments(ctx) {
+	const { seed, TENANT, courseRoot } = ctx
 	// Assessment + Item + Result
 	const item = await seed(
 		'item',
@@ -809,6 +945,15 @@ async function seedObjects(presentSlugs) {
 				tenant_id: TENANT,
 			},
 		)
+}
+
+/**
+ * The grade scale, the grade entries and the final grade.
+ *
+ * @param {object} ctx The seeding context: seed(), TENANT and the objects earlier steps made.
+ */
+async function seedGrades(ctx) {
+	const { seed, TENANT, courseRoot, plan } = ctx
 	// GradeScale + GradeEntries + FinalGrade.
 	// GradeScale.kind, GradeEntry.curriculumPlanId/gradeScaleId and
 	// FinalGrade.curriculumPlanId/gradeScaleId are all in the register's
@@ -851,6 +996,16 @@ async function seedObjects(presentSlugs) {
 			},
 		)
 	}
+	Object.assign(ctx, { scale })
+}
+
+/**
+ * The learning plan template, a learning plan and its evaluation and signature.
+ *
+ * @param {object} ctx The seeding context: seed(), TENANT and the objects earlier steps made.
+ */
+async function seedLearningPlans(ctx) {
+	const { seed, TENANT, cohort } = ctx
 	// LearningPlan stack
 	const lpt = await seed(
 		'learning-plan-template',
@@ -916,6 +1071,15 @@ async function seedObjects(presentSlugs) {
 			},
 		)
 	}
+}
+
+/**
+ * The attendance threshold, records and flag.
+ *
+ * @param {object} ctx The seeding context: seed(), TENANT and the objects earlier steps made.
+ */
+async function seedAttendance(ctx) {
+	const { seed, TENANT, cohort, firstSession } = ctx
 	// Attendance stack
 	const thr = await seed(
 		'attendance-threshold',
@@ -957,11 +1121,13 @@ async function seedObjects(presentSlugs) {
 			},
 		)
 	}
+	const learner3 = await objectExists('learner-profile', 'ncUserId', 'demo-learner-3')
 	await seed(
 		'excuse-request',
 		{ field: 'learnerId', value: 'demo-learner-3' },
 		{
 			learnerId: 'demo-learner-3',
+			...(id(learner3) ? { learnerRef: id(learner3) } : {}),
 			submittedBy: 'parent-3',
 			dateFrom: '2026-09-08',
 			dateTo: '2026-09-09',
@@ -985,6 +1151,15 @@ async function seedObjects(presentSlugs) {
 				tenant_id: TENANT,
 			},
 		)
+}
+
+/**
+ * Regulations, attestations, credentials and enrolments.
+ *
+ * @param {object} ctx The seeding context: seed(), TENANT and the objects earlier steps made.
+ */
+async function seedCompliance(ctx) {
+	const { seed, TENANT, created, cohort, complianceLesson, courseCompliance, courseRoot } = ctx
 	// Compliance: Regulations, Attestations, Credentials, Enrolments.
 	// `audienceScope` (Regulation) and `issuerDid`/`signature`/`openbadges3Payload`
 	// (Credential) are required; Credential.learnerId is `format: uuid`, so the
@@ -1047,7 +1222,7 @@ async function seedObjects(presentSlugs) {
 					type: ['VerifiableCredential', 'OpenBadgeCredential'],
 				},
 				issuedBy: `Conduction ${n}`,
-				source: 'system',
+				source: 'auto',
 				regulationSlug: 'AVG',
 				lifecycle: 'issued',
 				tenant_id: TENANT,
@@ -1081,6 +1256,15 @@ async function seedObjects(presentSlugs) {
 				...(id(cohort) ? { cohortId: id(cohort) } : {}),
 			},
 		)
+}
+
+/**
+ * The xAPI statement and the data exchange objects.
+ *
+ * @param {object} ctx The seeding context: seed(), TENANT and the objects earlier steps made.
+ */
+async function seedXapiAndDataExchange(ctx) {
+	const { seed, TENANT, cohort } = ctx
 	// xAPI, DataExchange. (AiFeature governance is delegated to Hermiq — learniq seeds no AiFeature objects.)
 	// `stored` (XapiStatement), `direction`/`sourceSchema` (DataMappingProfile)
 	// and `requestedAt` (DataExchangeJob) are required and were all missing.
@@ -1121,7 +1305,15 @@ async function seedObjects(presentSlugs) {
 			tenant_id: TENANT,
 		},
 	)
+}
 
+/**
+ * The portfolio and its entries.
+ *
+ * @param {object} ctx The seeding context: seed(), TENANT and the objects earlier steps made.
+ */
+async function seedPortfolio(ctx) {
+	const { seed, TENANT } = ctx
 	// Portfolio + PortfolioEntry — the third schema OpenRegister 500s on. Seeded
 	// so its index page has a row once the allOf-strip retry lands it.
 	const portfolio = await seed(
@@ -1148,7 +1340,15 @@ async function seedObjects(presentSlugs) {
 			},
 		)
 	}
+}
 
+/**
+ * Lessons in the states adaptive-release and progress-tracking look for.
+ *
+ * @param {object} ctx The seeding context: seed(), TENANT and the objects earlier steps made.
+ */
+async function seedReleaseLessons(ctx) {
+	const { seed, TENANT, courseRoot, courseSub } = ctx
 	// ── Fixtures for scenarios that were SKIPPING rather than running ──────
 	//
 	// Fourteen spec-coverage scenarios stood down on `test.skip(!row, 'No X
@@ -1179,7 +1379,7 @@ async function seedObjects(presentSlugs) {
 			tenant_id: TENANT,
 		},
 	)
-	await seed(
+	const cmi5Lesson = await seed(
 		'lesson',
 		{ field: 'name', value: 'Demo lesson 7 (cmi5)' },
 		{
@@ -1191,21 +1391,13 @@ async function seedObjects(presentSlugs) {
 			tenant_id: TENANT,
 		},
 	)
-	// ⚠️ NO `lessonId`, AND THIS GATE THEREFORE DOES NOT GATE.
-	//
-	// Sending one made OpenRegister refuse the whole create with
-	// `403 Unresolved reference: schema:///Lesson#` — it does not resolve a
-	// $ref inside an ARRAY ITEM, even a self-referential one, even when the
-	// target exists (ConductionNL/openregister#2179).
-	//
-	// Dropping it makes the write succeed, because
-	// `releaseConditions.items.required` is `["kind"]` alone. But
-	// LessonReleaseEvaluator::evaluateLessonCompletedCondition() returns
-	// `blocked => false` immediately when `lessonId` is empty, so this Lesson
-	// is never actually locked. The row exists to keep the discovery predicate
-	// honest — it is NOT a working release gate, and the scenario that needs a
-	// real one is `test.fixme` in adaptive-release.spec.ts rather than passing
-	// against this stand-in.
+	// Gated on Demo lesson 7 (cmi5): only a verified xAPI completion satisfies
+	// a lesson-completed condition, and nothing in the suite completes the cmi5
+	// lesson as admin, so this Lesson stays locked for the admin session.
+	// `lessonId` used to be left out because OpenRegister refused the
+	// array-item `$ref` (openregister#2179), which left a gate that never
+	// gated (LessonReleaseEvaluator treats an empty lessonId as not blocking).
+	// OpenRegister main resolves it now (measured 30 Nov 2026).
 	await seed(
 		'lesson',
 		{ field: 'name', value: 'Demo lesson 8 (gated on a prerequisite)' },
@@ -1216,7 +1408,9 @@ async function seedObjects(presentSlugs) {
 			contentType: 'text',
 			lifecycle: 'published',
 			tenant_id: TENANT,
-			releaseConditions: [{ kind: 'lesson-completed' }],
+			releaseConditions: [
+				{ kind: 'lesson-completed', ...(id(cmi5Lesson) ? { lessonId: id(cmi5Lesson) } : {}) },
+			],
 		},
 	)
 	await seed(
@@ -1232,7 +1426,15 @@ async function seedObjects(presentSlugs) {
 			tenant_id: TENANT,
 		},
 	)
+}
 
+/**
+ * The report periods: one locked, one composed.
+ *
+ * @param {object} ctx The seeding context: seed(), TENANT and the objects earlier steps made.
+ */
+async function seedReportPeriods(ctx) {
+	const { seed, TENANT, cohort, plan } = ctx
 	// ReportPeriods. `isLocked` is a MATERIALISED calculation, not a stored
 	// field — the register declares it as `lockDate` set AND `lockDate < now`,
 	// which ReportPeriodComposeGuard reads directly. So a period is made
@@ -1283,7 +1485,16 @@ async function seedObjects(presentSlugs) {
 					},
 				)
 			: null
+	Object.assign(ctx, { periodComposed })
+}
 
+/**
+ * The grade entries the report period guards and the visibility window act on.
+ *
+ * @param {object} ctx The seeding context: seed(), TENANT and the objects earlier steps made.
+ */
+async function seedPeriodGradeEntries(ctx) {
+	const { seed, TENANT, plan, scale } = ctx
 	// A concept GradeEntry inside the locked period's scope — the row the
 	// ReportPeriodLockGuard scenario needs something to refuse.
 	if (id(plan) && id(scale)) {
@@ -1308,7 +1519,7 @@ async function seedObjects(presentSlugs) {
 	// the scenario with it — a fixture that stops matching on a given date is
 	// the same silent hole this whole block exists to close.
 	if (id(plan) && id(scale)) {
-		await seed(
+		ctx.futureGrade = await seed(
 			'grade-entry',
 			{ field: 'componentId', value: 'c-future' },
 			{
@@ -1316,7 +1527,8 @@ async function seedObjects(presentSlugs) {
 				curriculumPlanId: id(plan),
 				gradeScaleId: id(scale),
 				value: 8,
-				period: 'P1',
+				// No report period governs P3: publishing into the locked P1 is refused.
+				period: 'P3',
 				componentId: 'c-future',
 				weight: 1,
 				lifecycle: 'published',
@@ -1325,7 +1537,25 @@ async function seedObjects(presentSlugs) {
 			},
 		)
 	}
+}
 
+/**
+ * The report cards on the composed period.
+ *
+ * @param {object} ctx The seeding context: seed(), TENANT and the objects earlier steps made.
+ */
+async function seedReportCards(ctx) {
+	const { seed, TENANT, cohort, periodComposed, plan, futureGrade } = ctx
+	// One subject row: finalise is guarded on a mentor comment AND subject
+	// grades (ReportCard finalise: "needs a mentor comment and subject grades"),
+	// so a card that should reach finalised or published carries one.
+	const subjectRow = (sources) => (id(plan)
+		? { subjectGrades: [{ curriculumPlanId: id(plan), periodAverage: 7.5, passed: true, sourceGradeEntryIds: sources }] }
+		: {})
+	// A composed period already holds a draft card per learner, which the
+	// learnerId marker finds: bring that card to the fixture's state.
+	const seedCard = async (marker, body) =>
+		bringToState('report-card', await seed('report-card', marker, body), body)
 	// ReportCards, one per lifecycle state the review surface is asserted in.
 	//
 	// ⚠️ ALL OF THEM HANG OFF THE **COMPOSED** PERIOD, NOT THE LOCKED ONE.
@@ -1344,8 +1574,7 @@ async function seedObjects(presentSlugs) {
 	// composition, so a card on a period that has not been composed is not a
 	// state the app can reach.
 	if (id(periodComposed)) {
-		await seed(
-			'report-card',
+		await seedCard(
 			{ field: 'learnerId', value: 'demo-learner-1' },
 			{
 				learnerId: 'demo-learner-1',
@@ -1356,21 +1585,15 @@ async function seedObjects(presentSlugs) {
 				...(id(cohort) ? { cohortId: id(cohort) } : {}),
 			},
 		)
-		// ⚠️ NO `subjectGrades`. Sending it made OpenRegister refuse the create
-		// with `403 Unresolved reference: schema:///CurriculumPlan#` — the same
-		// array-item $ref limitation that stopped the gated Lesson above, and
-		// here it cannot be worked around: `subjectGrades.items.required` is
-		// `["curriculumPlanId"]`, so a subject row without it is invalid too.
-		//
-		// The finalised-card scenario only reads `lifecycle`, so it is served.
-		// The narrower scenario — a finalised card CITING the not-yet-visible
-		// GradeEntry through `subjectGrades[].sourceGradeEntryIds` — cannot be
-		// seeded through this API at all until that $ref resolution is fixed,
-		// and is left failing rather than papered over with a skip. A red test
-		// naming a real platform limitation is worth more than a green one that
-		// asserts nothing.
-		await seed(
-			'report-card',
+		// The finalised card carries a subject row citing the not-yet-visible
+		// GradeEntry. It used to be left out:
+		// OpenRegister refused the array-item `$ref: "CurriculumPlan"` with
+		// `403 Unresolved reference`, which also kept the finalise guard (mentor
+		// comment AND subject grades) from ever passing, so no finalised or
+		// published card was seeded and both review scenarios failed on a
+		// missing fixture. OpenRegister main resolves it now (measured
+		// 30 Nov 2026 on a sandbox: the create answers 201 with the row).
+		await seedCard(
 			{ field: 'learnerId', value: 'demo-learner-2' },
 			{
 				learnerId: 'demo-learner-2',
@@ -1378,14 +1601,16 @@ async function seedObjects(presentSlugs) {
 				mentorComment: 'Goede vooruitgang dit rapport.',
 				lifecycle: 'finalised',
 				composedAt: '2026-12-20T12:00:00Z',
+				// Cites the GradeEntry whose window opens in 2099, for the
+				// publish-blocked-while-visibility-window-not-open scenario.
+				...subjectRow(id(futureGrade) ? [id(futureGrade)] : []),
 				tenant_id: TENANT,
 				...(id(cohort) ? { cohortId: id(cohort) } : {}),
 			},
 		)
 	}
 	if (id(periodComposed)) {
-		await seed(
-			'report-card',
+		await seedCard(
 			{ field: 'learnerId', value: 'demo-learner-3' },
 			{
 				learnerId: 'demo-learner-3',
@@ -1393,12 +1618,21 @@ async function seedObjects(presentSlugs) {
 				mentorComment: 'Rapport gedeeld met ouders.',
 				lifecycle: 'published-to-parents',
 				composedAt: '2027-03-20T12:00:00Z',
+				...subjectRow([]),
 				tenant_id: TENANT,
 				...(id(cohort) ? { cohortId: id(cohort) } : {}),
 			},
 		)
 	}
+}
 
+/**
+ * The group plan and its intensief subgroup.
+ *
+ * @param {object} ctx The seeding context: seed(), TENANT and the objects earlier steps made.
+ */
+async function seedGroupPlan(ctx) {
+	const { seed, TENANT, cohort } = ctx
 	// GroupPlan + an intensief subgroup that actually has members. The
 	// subgroup scenario reads learnerIds, so an empty subgroup would leave it
 	// skipping exactly as before.
@@ -1434,7 +1668,56 @@ async function seedObjects(presentSlugs) {
 			},
 		)
 	}
+}
 
+// Seed in dependency order: each step reads the objects the earlier ones made.
+const SEED_STEPS = [
+	seedProgrammeAndPlan,
+	seedCourses,
+	seedLessons,
+	seedCohortAndLearners,
+	seedSessions,
+	seedMaterials,
+	seedAssignments,
+	seedAssessments,
+	seedGrades,
+	seedLearningPlans,
+	seedAttendance,
+	seedCompliance,
+	seedXapiAndDataExchange,
+	seedPortfolio,
+	seedReleaseLessons,
+	seedReportPeriods,
+	seedPeriodGradeEntries,
+	seedReportCards,
+	seedGroupPlan,
+]
+
+// Seed in dependency order. Returns a map slug -> first created object (for refs).
+async function seedObjects(presentSlugs) {
+	const created = {}
+	const counts = {}
+	async function seed(slug, marker, body) {
+		if (!presentSlugs.has(slug)) {
+			return null
+		}
+		const existing = await objectExists(slug, marker.field, marker.value)
+		if (existing) {
+			counts[slug] = (counts[slug] ?? 0) + 1
+			if (!created[slug]) created[slug] = existing
+			return existing
+		}
+		const obj = await createObject(slug, body)
+		if (obj) {
+			counts[slug] = (counts[slug] ?? 0) + 1
+			if (!created[slug]) created[slug] = obj
+		}
+		return obj
+	}
+	const ctx = { seed, created, TENANT: await resolveTenant() }
+	for (const step of SEED_STEPS) {
+		await step(ctx)
+	}
 	return counts
 }
 

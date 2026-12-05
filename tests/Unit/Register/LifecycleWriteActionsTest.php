@@ -45,7 +45,10 @@ class LifecycleWriteActionsTest extends TestCase {
 			'Attestation.sign' => [
 				'Attestation',
 				'sign',
-				['OCA\\Learniq\\Lifecycle\\Action\\TenantSignatureAction' => []],
+				[
+					'OCA\\Learniq\\Lifecycle\\Action\\StampTransitionTimeAction' => ['timeField' => 'signedAt'],
+					'OCA\\Learniq\\Lifecycle\\Action\\TenantSignatureAction' => [],
+				],
 				[],
 			],
 			'BsaWarning.issue' => [
@@ -253,7 +256,10 @@ class LifecycleWriteActionsTest extends TestCase {
 		);
 
 		self::assertSame(expected: $spec['from'], actual: $spec['to'], message: 'recordMunicipalityFeedback is expected to be a self-loop');
-		self::assertContains(needle: 'municipalityFeedback', haystack: $declared);
+		// Dotted inputs inside the feedback object (openregister#11221): the
+		// MAS route is required, the note is not.
+		self::assertContains(needle: 'municipalityFeedback.masRoute', haystack: $declared);
+		self::assertContains(needle: 'municipalityFeedback.note', haystack: $declared);
 	}//end testRecordMunicipalityFeedbackAcceptsTheFeedback()
 
 	/**

@@ -1,0 +1,171 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ *
+ * publish-and-sign-as-object-actions, task 5.1: publishing a course to the
+ * course store and signing a verified external-training record run as
+ * declared object actions through OpenRegister's action route
+ * (`POST /api/objects/{register}/{schema}/{id}/actions/{key}`). Each run
+ * leaves one `action.run` entry in the object's action history, and a person
+ * the action matrix does not admit is refused.
+ *
+ * Actors: a temporary team lead (`course-package.share`), a compliance officer
+ * (`external-training.issue-credential`) and a learner (neither). Admin
+ * creates the course and the verified record.
+ *
+ * A published run needs a course registry: on an instance without one the
+ * publish step fails with its message (422), which still writes the run's
+ * audit entry. Signing needs the tenant's signing key, which the spec makes.
+ *
+ * @e2e openspec/changes/publish-and-sign-as-object-actions/tasks.md#5-tests-and-retirement
+ */
+import { expect, test } from './fixtures.ts'
+import { apiAs, LiveFixtures } from './live-fixtures.ts'
+
+const OBJECTS = '/index.php/apps/openregister/api/objects/learniq'
+
+/**
+ * The action-run entries in an object's action history.
+ *
+ * @param body The parsed history response.
+ * @return The entries whose action is `action.run`.
+ */
+function actionRuns(body: any): any[] {
+	const entries = Array.isArray(body) ? body : (body?.results ?? body?.history ?? [])
+	return entries.filter((entry: any) => entry?.action === 'action.run')
+}
+
+test.describe('publish and sign as object actions', () => {
+	test.describe.configure({ mode: 'serial', timeout: 240_000 })
+
+	const fx = new LiveFixtures()
+
+	test.afterAll(async () => {
+		await fx.teardown()
+	})
+
+	test('a team lead runs publish on a course; the run is audited once', async () => {
+		const lead = await fx.user('teamlead', ['team-leads'])
+		const courseId = await fx.object('course', {
+			code: `OA${fx.run}`.toUpperCase().slice(0, 20),
+			name: `Object action course ${fx.run}`,
+			level: 'corporate',
+			language: 'nl',
+			lifecycle: 'published',
+		})
+
+		const api = await apiAs(lead.id, lead.password)
+		const listed = await api.get(`${OBJECTS}/course/${courseId}/actions`)
+		expect(listed.ok()).toBe(true)
+		expect(JSON.stringify(await listed.json())).toContain('publish')
+
+		const run = await api.post(`${OBJECTS}/course/${courseId}/actions/publish`, {
+			data: { inputs: { noPupilData: true, rightsCleared: true } },
+		})
+		const body = await run.json().catch(() => null)
+		if (run.status() === 422) {
+			// No course registry on this instance: the step fails with its message.
+			expect(JSON.stringify(body)).toMatch(/course store/i)
+		} else {
+			expect(run.status()).toBe(200)
+			expect(JSON.stringify(body)).toContain('storeSlug')
+		}
+
+		const history = await api.get(`${OBJECTS}/course/${courseId}/actions/history`)
+		expect(history.ok()).toBe(true)
+		expect(actionRuns(await history.json())).toHaveLength(1)
+	})
+
+	test('publish refuses confirmations that are not true, per field', async () => {
+		const lead = await fx.user('teamlead2', ['team-leads'])
+		const courseId = await fx.object('course', {
+			code: `OB${fx.run}`.toUpperCase().slice(0, 20),
+			name: `Object action course two ${fx.run}`,
+			level: 'corporate',
+			language: 'nl',
+			lifecycle: 'published',
+		})
+
+		const api = await apiAs(lead.id, lead.password)
+		const run = await api.post(`${OBJECTS}/course/${courseId}/actions/publish`, {
+			data: { inputs: { noPupilData: false } },
+		})
+		expect(run.status()).toBe(422)
+		const text = JSON.stringify(await run.json())
+		expect(text).toContain('noPupilData')
+		expect(text).toContain('rightsCleared')
+	})
+
+	test('a learner may not run publish', async () => {
+		const learner = await fx.user('learner', ['learners'])
+		const courseId = await fx.object('course', {
+			code: `OC${fx.run}`.toUpperCase().slice(0, 20),
+			name: `Object action course three ${fx.run}`,
+			level: 'corporate',
+			language: 'nl',
+			lifecycle: 'published',
+		})
+
+		const api = await apiAs(learner.id, learner.password)
+		const run = await api.post(`${OBJECTS}/course/${courseId}/actions/publish`, {
+			data: { inputs: { noPupilData: true, rightsCleared: true } },
+		})
+		expect(run.status()).toBe(403)
+	})
+
+	test('a compliance officer signs a verified record once; the run is audited once', async () => {
+		await fx.ensureSigningKey()
+		const officer = await fx.user('officer', ['compliance-officers'])
+		const learner = await fx.user('signlearner', ['learners'])
+		const recordId = await fx.object('external-training-record', {
+			learnerId: learner.id,
+			title: `BHV herhaling ${fx.run}`,
+			provider: 'Extern opleidingsinstituut',
+			kind: 'classroom',
+			completedAt: '2026-11-02T09:00:00+01:00',
+			validUntil: '2028-11-02T00:00:00+01:00',
+			submittedBy: 'admin',
+			lifecycle: 'verified',
+		})
+
+		const api = await apiAs(officer.id, officer.password)
+		const run = await api.post(`${OBJECTS}/external-training-record/${recordId}/actions/sign`, {
+			data: { inputs: {} },
+		})
+		expect(run.status()).toBe(200)
+
+		const record = await fx.read('external-training-record', recordId)
+		expect(typeof record.credentialId).toBe('string')
+		expect(record.credentialId).not.toBe('')
+
+		// The record has its credential: `when` no longer holds.
+		const again = await api.post(`${OBJECTS}/external-training-record/${recordId}/actions/sign`, {
+			data: { inputs: {} },
+		})
+		expect(again.status()).toBe(409)
+		expect(JSON.stringify(await again.json())).toContain('action-precondition-unmet')
+
+		const history = await api.get(`${OBJECTS}/external-training-record/${recordId}/actions/history`)
+		expect(history.ok()).toBe(true)
+		expect(actionRuns(await history.json())).toHaveLength(1)
+	})
+
+	test('a learner may not run sign', async () => {
+		const learner = await fx.user('signlearner2', ['learners'])
+		const recordId = await fx.object('external-training-record', {
+			learnerId: learner.id,
+			title: `EHBO ${fx.run}`,
+			provider: 'Extern opleidingsinstituut',
+			kind: 'classroom',
+			completedAt: '2026-11-03T09:00:00+01:00',
+			submittedBy: 'admin',
+			lifecycle: 'verified',
+		})
+
+		const api = await apiAs(learner.id, learner.password)
+		const run = await api.post(`${OBJECTS}/external-training-record/${recordId}/actions/sign`, {
+			data: { inputs: {} },
+		})
+		expect(run.status()).toBe(403)
+	})
+})

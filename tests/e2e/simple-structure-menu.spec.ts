@@ -15,8 +15,9 @@
  * holds on an empty navigation. So the entries are asserted PRESENT and in
  * order first, and absence is only read after that.
  *
- * The signed-in user is the Nextcloud administrator, whose menu is the
- * teacher's menu plus Timetables and Compliance. The menus of the other roles
+ * The signed-in user is the Nextcloud administrator, whose menu the boards
+ * draw as hr's: Onderwijs with their own timetable, catalogue and record,
+ * Leerlingen with pupils, attendance, people and compliance. The menus of the other roles
  * are held by tests/unit-js/structureProfile.test.mjs, which builds the menu
  * for every role with the library's own evaluator.
  */
@@ -30,25 +31,21 @@ const SETTINGS_API = '/index.php/apps/learniq/api/settings'
 
 /** The administrator's main menu in the simple structure, captions included, in order. */
 const MAIN = [
-	'cn-nav-caption-HomeCaption',
 	'cn-nav-entry-Dashboard',
 	'cn-nav-entry-GroupMyLearning',
-	'cn-nav-entry-GroupsSimple',
 	'cn-nav-caption-TeachingCaption',
 	'cn-nav-entry-MyTimetableMenu',
-	'cn-nav-entry-TimetablesMenu',
-	'cn-nav-entry-GroupLearning',
-	'cn-nav-entry-GradesSimple',
+	'cn-nav-entry-CatalogueMenu',
+	'cn-nav-entry-MyLearningRecordMenu',
 	'cn-nav-caption-LearnersCaption',
 	'cn-nav-entry-LearnersSimple',
 	'cn-nav-entry-AttendanceSimple',
-	'cn-nav-entry-GroupProgress',
-	'cn-nav-entry-CareSimple',
+	'cn-nav-entry-GroupPeople',
 	'cn-nav-entry-GroupCompliance',
 ]
 
-/** Entries the full structure nests under Learning and People. The simple one links to them. */
-const NESTED = ['Courses', 'Assignments', 'RollCallMenu', 'Enrolments']
+/** Entries the full structure nests under Learning and People, and the teaching entries an administrator no longer has. */
+const NESTED = ['Courses', 'Assignments', 'RollCallMenu', 'Enrolments', 'GroupLearning', 'GroupsSimple']
 
 /**
  * The CSRF token for a write.
@@ -102,9 +99,13 @@ test.describe('The simple structure', () => {
 			baseURL,
 			storageState: testInfo.project.use.storageState,
 		})
-		const current = await api.get(SETTINGS_API)
+		// A cookie session without the OCS header is refused by Nextcloud's
+		// CSRF check (412), exactly as the PUT below would be without its token.
+		const current = await api.get(SETTINGS_API, {
+			headers: { 'OCS-APIRequest': 'true' },
+		})
 		expect(current.status(), 'GET /api/settings').toBe(200)
-		before = String((await current.json()).menu_structure ?? '')
+		before = String((await current.json()).menu_structure ?? '') || 'simple'
 		expect(await store(api, 'simple')).toBe('simple')
 		await api.dispose()
 	})
@@ -115,12 +116,16 @@ test.describe('The simple structure', () => {
 			storageState: testInfo.project.use.storageState,
 		})
 		// An instance that never set the key gets `simple` back, which is what
-		// an unset key reads as.
-		await store(api, before === 'full' ? 'full' : 'simple')
+		// an unset key reads as. When beforeAll never read the value, nothing
+		// was changed, so nothing is put back: writing `simple` then would leave
+		// every later spec on the simple menu.
+		if (before !== '') {
+			await store(api, before === 'full' ? 'full' : 'simple')
+		}
 		await api.dispose()
 	})
 
-	// @e2e openspec/changes/simple-structure-profile/specs/navigation/spec.md#an-administrator-opens-learniq-on-the-simple-structure
+	// @e2e openspec/specs/navigation/spec.md#an-administrator-opens-learniq-on-the-simple-structure
 	test('the menu shows the daily entries under three captions', async ({
 		page,
 	}) => {
@@ -152,7 +157,7 @@ test.describe('The simple structure', () => {
 		}
 	})
 
-	// @e2e openspec/changes/simple-today-dashboard/specs/dashboard/spec.md#an-administrator-opens-learniq-on-the-simple-structure-and-lands-on-today
+	// @e2e openspec/specs/dashboard/spec.md#an-administrator-opens-learniq-on-the-simple-structure-and-lands-on-today
 	test('the start page is the Today dashboard', async ({ page }) => {
 		await page.goto(`${APP_BASE}/`, { waitUntil: 'domcontentloaded' })
 		await expect(page.locator('[data-testid="cn-nav"]')).toBeVisible({
@@ -161,37 +166,30 @@ test.describe('The simple structure', () => {
 		await dismissSetupWizard(page)
 
 		await expect(
-			page.getByRole('heading', { name: /^(Today|Vandaag)$/ }).first(),
+			page.getByRole('heading', { level: 1, name: /^(Today|Vandaag)$/ }),
 		).toBeVisible({ timeout: 60_000 })
-		// The greeting carries today's date. An empty header card is what a
-		// build against a library without the greeting looks like.
-		await expect(page.getByTestId('cn-header-widget-date')).toBeVisible({
+		// The page header's subtitle carries today's date.
+		await expect(page.getByTestId('cn-dashboard-page-subtitle')).toBeVisible({
 			timeout: 60_000,
 		})
 		await expect(page.locator('.cn-dashboard-page__unknown')).toHaveCount(0)
-		// The week strip is a widget only the Today dashboard has. The role
-		// dashboard it replaces for an administrator never renders one.
-		await expect(page.getByTestId('cn-week-strip')).toBeVisible({
-			timeout: 60_000,
-		})
-		for (const label of [
-			/Lessons today|Lessen vandaag/,
-			/Lessons this week|Lessen deze week/,
-			/Assignments due|Opdrachten deze week/,
-			/Unexcused today|Ongeoorloofd vandaag/,
-		]) {
+		// "Mijn lessen vandaag" with its link to the week timetable is a widget
+		// only the Today dashboard has (dashboard spec, the simple-structure
+		// scenario). The role dashboard it replaces for an administrator never
+		// renders one. The week strip moved to the BPV view (learniq#2789).
+		const lessons = page.getByRole('group', { name: 'today-lessons' })
+		await expect(
+			lessons.getByRole('heading', { level: 2, name: /^(Lessons today|Mijn lessen vandaag)$/ }),
+		).toBeVisible({ timeout: 60_000 })
+		await expect(
+			lessons.getByRole('link', { name: /^(Week timetable|Weekrooster)$/ }),
+		).toBeVisible()
+		// The two side tiles of board vaartveld/LqToday.
+		for (const label of [/To mark|Na te kijken/, /Reported absent|Afwezig gemeld/]) {
 			await expect(page.getByText(label).first()).toBeVisible({
 				timeout: 30_000,
 			})
 		}
-
-		// A count opens its list by address, not a page that does not exist.
-		await page
-			.getByText(/Lessons today|Lessen vandaag/)
-			.first()
-			.click()
-		await expect(page).toHaveURL(/\/sessions\/today/, { timeout: 30_000 })
-		await page.goBack()
 
 		// The role dashboards are one card away.
 		await page
@@ -201,7 +199,7 @@ test.describe('The simple structure', () => {
 		await expect(page).toHaveURL(/\/dashboards\/teaching/, { timeout: 30_000 })
 	})
 
-	// @e2e openspec/changes/simple-structure-profile/specs/navigation/spec.md#a-list-that-left-the-menu-is-one-link-away
+	// @e2e openspec/specs/navigation/spec.md#a-list-that-left-the-menu-is-one-link-away
 	test("today's register is one link away from Attendance, and a page still opens by address", async ({
 		page,
 	}) => {
@@ -213,9 +211,15 @@ test.describe('The simple structure', () => {
 		})
 		await dismissSetupWizard(page)
 
-		// A list keeps its header links in the Actions menu of its toolbar.
+		// A list keeps its header links in the Actions menu of its page header.
+		// The row context menu (CnContextMenu) renders its own hidden trigger,
+		// also named "Actions" and marked `inert`; when it lands first in the DOM
+		// (seen under a 4-worker run) `.first()` picked it and the click waited
+		// out the test. Only a trigger that can take a click counts.
 		await page
-			.locator('[data-testid="cn-actions-bar"] .action-item button')
+			.locator('main')
+			.getByRole('button', { name: /^(Actions|Acties)$/ })
+			.and(page.locator(':not([inert])'))
 			.first()
 			.click()
 		const name = /^(Today's register|Presentie van vandaag)$/i

@@ -27,7 +27,7 @@ use OCA\OpenRegister\Service\ObjectService;
 use OCA\Learniq\Controller\ExternalTrainingController;
 use OCA\Learniq\Service\ActionAuthService;
 use OCA\Learniq\Service\CallerTenantResolver;
-use OCA\Learniq\Service\CredentialSigningService;
+use OCA\Learniq\Service\ExternalTrainingCredentialIssuer;
 use OCA\Learniq\Service\ExternalTrainingImport;
 use OCA\Learniq\Service\ExternalTrainingService;
 use OCP\AppFramework\Http;
@@ -67,8 +67,7 @@ class ExternalTrainingControllerNotFoundTest extends TestCase {
 			userSession: $userSession,
 			actionAuth: $actionAuth,
 			trainingService: $this->createMock(ExternalTrainingService::class),
-			objectService: $objectService,
-			signingService: $this->createMock(CredentialSigningService::class),
+			credentialIssuer: $this->createMock(originalClassName: ExternalTrainingCredentialIssuer::class),
 			callerTenant: $this->createMock(CallerTenantResolver::class),
 			trainingImport: $this->createMock(ExternalTrainingImport::class),
 		);
@@ -137,8 +136,7 @@ class ExternalTrainingControllerNotFoundTest extends TestCase {
 			userSession: $userSession,
 			actionAuth: $this->createMock(ActionAuthService::class),
 			trainingService: $trainingService,
-			objectService: $objectService,
-			signingService: $this->createMock(CredentialSigningService::class),
+			credentialIssuer: $this->createMock(originalClassName: ExternalTrainingCredentialIssuer::class),
 			callerTenant: $callerTenant,
 			trainingImport: $this->createMock(ExternalTrainingImport::class),
 		);

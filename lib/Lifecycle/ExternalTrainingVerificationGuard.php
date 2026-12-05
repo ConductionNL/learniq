@@ -38,7 +38,7 @@ declare(strict_types=1);
 namespace OCA\Learniq\Lifecycle;
 
 use OCA\OpenRegister\Lifecycle\GuardResult;
-use OCA\OpenRegister\Lifecycle\LifecycleGuardInterface;
+use OCA\OpenRegister\Lifecycle\LifecycleTransitionGuardInterface;
 use OCA\OpenRegister\Service\FileService;
 use OCP\IGroupManager;
 use OCP\IUserManager;
@@ -61,7 +61,18 @@ use Psr\Log\LoggerInterface;
  *
  * @spec openspec/changes/archive/2026-06-15-external-training-recording/tasks.md
  */
-class ExternalTrainingVerificationGuard implements LifecycleGuardInterface {
+class ExternalTrainingVerificationGuard implements LifecycleTransitionGuardInterface {
+	use DecidesOnStoredOwnership;
+
+	/**
+	 * The fields that say whose object this is; read from the stored object, not the payload.
+	 *
+	 * @return array<int, string>
+	 */
+	protected function storedOwnershipFields(): array {
+		return ['submittedBy'];
+	}//end storedOwnershipFields()
+
 	/**
 	 * Groups whose members may verify an external-training record.
 	 *
@@ -153,14 +164,9 @@ class ExternalTrainingVerificationGuard implements LifecycleGuardInterface {
 	 * @return bool True when the user is in admin / compliance-officer / hr.
 	 */
 	private function actorIsVerifier(string $actor): bool {
-		$user = $this->userManager->get($actor);
-		if ($user === null) {
-			return false;
-		}
+		$groups = new ActorGroups(userManager: $this->userManager, groupManager: $this->groupManager);
 
-		$actorGroups = $this->groupManager->getUserGroupIds($user);
-
-		return count(array_intersect($actorGroups, self::VERIFIER_GROUPS)) > 0;
+		return $groups->isInAny(actor: $actor, groups: self::VERIFIER_GROUPS);
 	}//end actorIsVerifier()
 
 	/**

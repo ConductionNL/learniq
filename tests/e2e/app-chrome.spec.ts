@@ -77,9 +77,13 @@ test.describe('app chrome (ADR-114)', () => {
 		await dismissSetupWizard(page)
 	})
 
-	test('the footer reads Documentation, Store, Features & roadmap, each with a glyph', async ({
+	test('the footer reads Documentation, AI processing disclosure, Marketplace, each with a glyph', async ({
 		page,
 	}) => {
+		// Decision 280 names the store Marketplace in the UI (learniq#2023), and
+		// the AppSidebar fold of the learniq boards puts Features & roadmap in
+		// the settings foldout under Over de app (src/menu-layout.json
+		// settingsSection), not in the footer.
 		const footer = page.locator(
 			'[data-testid="cn-nav"] .cn-app-nav__footer-list',
 		)
@@ -90,22 +94,29 @@ test.describe('app chrome (ADR-114)', () => {
 			.map((t) => t.trim())
 			.filter(Boolean)
 
-		const seen = texts.filter((t) =>
-			/Documentation|Store|Reports|roadmap/i.test(t),
-		)
-		expect(seen.length).toBe(3)
-		expect(seen[0]).toMatch(/Documentation/i)
-		expect(seen[1]).toMatch(/Store/i)
-		expect(seen[2]).toMatch(/roadmap/i)
+		expect(texts).toEqual([
+			expect.stringMatching(/^Documentation/),
+			expect.stringMatching(/^AI processing disclosure/),
+			expect.stringMatching(/^Marketplace/),
+		])
 
 		for (const row of await rows.all()) {
 			await expect(
 				row.locator('svg, .material-design-icon').first(),
 			).toBeAttached()
 		}
+
+		const nav = page.locator('[data-testid="cn-nav"]')
+		await expect(
+			nav.locator('[data-testid="cn-nav-entry-FeaturesRoadmapMenu"]'),
+			'Features & roadmap sits in the settings foldout',
+		).toBeAttached()
+		await expect(
+			footer.locator('[data-testid="cn-nav-entry-FeaturesRoadmapMenu"]'),
+		).toHaveCount(0)
 	})
 
-	test('Reports lists all seven readings', async ({ page }) => {
+	test('Reports lists the readings of the workspace segment', async ({ page }) => {
 		const nav = page.locator('[data-testid="cn-nav"]')
 		// Reports sits in the Advanced foldout, so open it first.
 		await nav.locator('[data-testid="cn-nav-settings"]').click()
@@ -116,19 +127,42 @@ test.describe('app chrome (ADR-114)', () => {
 		await expect(page).toHaveURL(/\/apps\/learniq\/reports(\?|$)/, {
 			timeout: 15_000,
 		})
+		const main = page.locator('main')
 
 		for (const label of [
-			'Study progress risk',
 			'Engagement flags',
 			'Group trends',
 			'Skills gaps',
 			'Item statistics',
 			'Course quality',
-			'Workplace visits',
 		]) {
 			await expect(
-				page.getByText(label, { exact: false }).first(),
+				main.getByText(label, { exact: false }).first(),
 			).toBeVisible({ timeout: 15_000 })
+		}
+
+		// Study progress risk (binding study advice) and Workplace visits (BPV)
+		// are segment readings: src/manifest.json shows them only for a he or
+		// mbo workspace, never when corporate was chosen. Read the segment the
+		// instance runs and assert each card follows it.
+		const initial = async (key: string): Promise<string> =>
+			await page.evaluate((k) => {
+				const el = document.getElementById(`initial-state-learniq-${k}`) as HTMLInputElement | null
+				return el === null ? '' : String(JSON.parse(atob(el.value)) ?? '')
+			}, key)
+		const segment = await initial('segment')
+		const chosen = await initial('chosenSegment')
+		const shows = (allowed: string[]) =>
+			allowed.includes(segment) && chosen !== 'corporate'
+		for (const [label, allowed] of [
+			['Study progress risk', ['he', 'corporate']],
+			['Workplace visits', ['mbo', 'corporate']],
+		] as Array<[string, string[]]>) {
+			if (shows(allowed)) {
+				await expect(main.getByText(label).first()).toBeVisible()
+			} else {
+				await expect(main.getByText(label)).toHaveCount(0)
+			}
 		}
 	})
 
@@ -204,14 +238,14 @@ test.describe('app chrome (ADR-114)', () => {
 		).toHaveCount(0)
 	})
 
-	test('Store opens the hosted store surface, which this app writes no backend for', async ({
+	test('Marketplace opens the hosted store surface, which this app writes no backend for', async ({
 		page,
 	}) => {
 		const footer = page.locator(
 			'[data-testid="cn-nav"] .cn-app-nav__footer-list',
 		)
 		await footer
-			.getByRole('link', { name: /^Store$/ })
+			.getByRole('link', { name: /^Marketplace$/ })
 			.first()
 			.click()
 

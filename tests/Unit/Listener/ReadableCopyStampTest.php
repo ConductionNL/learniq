@@ -21,7 +21,7 @@ declare(strict_types=1);
 
 namespace OCA\Learniq\Tests\Unit\Listener;
 
-use OCA\Learniq\AppInfo\Registrar\IntegrityListenerRegistrar;
+use OCA\Learniq\Listener\Registrar\IntegrityListenerRegistrar;
 use OCA\Learniq\Listener\CohortNameCascade;
 use OCA\Learniq\Listener\ReadableCopyStamp;
 use OCA\Learniq\Service\ListenerSchemaResolver;
@@ -108,7 +108,7 @@ class ReadableCopyStampTest extends TestCase {
 		$event = new ObjectCreatingEvent(OrEntityFactory::make(['courseId' => 'course-rekenen', 'value' => '8,0'], 'grade-entry'));
 		$this->makeStamp(slug: 'grade-entry')->handle($event);
 
-		self::assertSame(['courseName' => 'Rekenen'], $event->getModifiedData());
+		self::assertSame(['courseName' => 'Rekenen', 'componentLabel' => null], $event->getModifiedData());
 		self::assertFalse($event->isPropagationStopped());
 	}//end testAGradeGetsItsCourseName()
 
@@ -118,7 +118,7 @@ class ReadableCopyStampTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/employer-portal-audience/specs/portal-contribution/spec.md#requirement-an-employer-reads-only-her-own-companys-people-and-bookings
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-an-employer-reads-only-her-own-companys-people-and-bookings
 	 */
 	public function testAnEnrolmentNamesItsParticipantCourseAndEmployer(): void {
 		$event = new ObjectCreatingEvent(OrEntityFactory::make(['learnerRef' => 'profile-daan', 'courseId' => 'course-rekenen', 'organisationRef' => 'co-other'], 'enrolment'));
@@ -164,8 +164,76 @@ class ReadableCopyStampTest extends TestCase {
 		);
 		$this->makeStamp(slug: 'portfolio-share')->handle($event);
 
-		self::assertSame(['portfolioTitle' => 'Proeve meterkast', 'learnerName' => 'Daan Visser'], $event->getModifiedData());
+		self::assertSame(['portfolioTitle' => 'Proeve meterkast', 'learnerName' => 'Daan Visser', 'wholePortfolioId' => 'portfolio-1'], $event->getModifiedData());
 	}//end testAShareNamesItsPortfolioAndLearner()
+
+	/**
+	 * A week of BPV hours names its student and its working days, whatever
+	 * the client sent; a week without its own student is named through its
+	 * placement (trainer-reads-whose-week-it-is).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/bpv/spec.md#requirement-the-trainer-reads-whose-week-it-is
+	 */
+	public function testAWeekOfHoursNamesItsStudentAndDays(): void {
+		$sent = ['learnerRef' => 'profile-daan', 'isoWeek' => '2026-W40', 'learnerName' => 'Iemand anders', 'weekLabel' => 'x'];
+		$event = new ObjectCreatingEvent(OrEntityFactory::make($sent, 'bpv-hour-week'));
+		$this->makeStamp(slug: 'bpv-hour-week')->handle($event);
+		self::assertSame(
+			expected: ['learnerName' => 'Daan Visser', 'weekLabel' => '28 september tot en met 2 oktober'],
+			actual: $event->getModifiedData()
+		);
+
+		$this->store->rows['bpv-placement'] = [['id' => 'placement-1', 'learnerRef' => 'profile-daan']];
+		$copies = new ReadableCopies(objectService: $this->objectServiceOverStore(), users: $this->users());
+		self::assertSame(
+			expected: ['learnerName' => 'Daan Visser', 'weekLabel' => '29 december tot en met 2 januari'],
+			actual: $copies->derive(slug: 'bpv-hour-week', row: ['bpvPlacementId' => 'placement-1', 'isoWeek' => '2026-W01'])
+		);
+		self::assertSame(
+			expected: ['learnerName' => null, 'weekLabel' => null],
+			actual: $copies->derive(slug: 'bpv-hour-week', row: ['isoWeek' => '2026-W54'])
+		);
+	}//end testAWeekOfHoursNamesItsStudentAndDays()
+
+	/**
+	 * An ObjectService mock that reads the fake store.
+	 *
+	 * @return ObjectService
+	 */
+	private function objectServiceOverStore(): ObjectService {
+		$objectService = $this->createMock(originalClassName: ObjectService::class);
+		$objectService->method('findAll')->willReturnCallback(
+			fn (array $config = [], bool $_rbac = true, bool $_multitenancy = true): array => $this->store->findAll($config, $_rbac, $_multitenancy)
+		);
+
+		return $objectService;
+	}//end objectServiceOverStore()
+
+	/**
+	 * A share opens its portfolio whole only without a selection: then the
+	 * server stamps the portfolio id, which the assessor portal joins on; a
+	 * share that selects entries stamps none, and a value a client sends is
+	 * replaced.
+	 *
+	 * @return void
+	 */
+	public function testOnlyAShareWithoutASelectionOpensTheWholePortfolio(): void {
+		$selection = new ObjectCreatingEvent(
+			OrEntityFactory::make(['portfolioId' => 'portfolio-1', 'entryIds' => ['entry-1'], 'wholePortfolioId' => 'portfolio-1'], 'portfolio-share')
+		);
+		$this->makeStamp(slug: 'portfolio-share')->handle($selection);
+		self::assertNull($selection->getModifiedData()['wholePortfolioId']);
+
+		$empty = new ObjectCreatingEvent(OrEntityFactory::make(['portfolioId' => 'portfolio-1', 'entryIds' => []], 'portfolio-share'));
+		$this->makeStamp(slug: 'portfolio-share')->handle($empty);
+		self::assertSame('portfolio-1', $empty->getModifiedData()['wholePortfolioId']);
+
+		self::assertNull(ReadableCopies::wholePortfolioOf(share: ['entryIds' => null, 'portfolioId' => '  ']));
+		self::assertNull(ReadableCopies::wholePortfolioOf(share: ['portfolioId' => 42]));
+		self::assertSame('portfolio-2', ReadableCopies::wholePortfolioOf(share: ['entryIds' => null, 'portfolioId' => ' portfolio-2 ']));
+	}//end testOnlyAShareWithoutASelectionOpensTheWholePortfolio()
 
 	/**
 	 * A teacher availability gets the teacher's display name, and a name a
@@ -229,7 +297,7 @@ class ReadableCopyStampTest extends TestCase {
 		$this->store->failReads = 'database gone';
 		$stamp->handle($event);
 
-		self::assertSame(['portfolioTitle' => null, 'learnerName' => null], $event->getModifiedData());
+		self::assertSame(['portfolioTitle' => null, 'learnerName' => null, 'wholePortfolioId' => null], $event->getModifiedData());
 		self::assertFalse($event->isPropagationStopped());
 	}//end testAFailedReadStoresNoNamesOnCreate()
 
@@ -239,8 +307,8 @@ class ReadableCopyStampTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnotherSchemaIsLeftAlone(): void {
-		$event = new ObjectCreatingEvent(OrEntityFactory::make(['courseId' => 'course-rekenen'], 'final-grade'));
-		$this->makeStamp(slug: 'final-grade')->handle($event);
+		$event = new ObjectCreatingEvent(OrEntityFactory::make(['courseId' => 'course-rekenen'], 'grade-scale'));
+		$this->makeStamp(slug: 'grade-scale')->handle($event);
 
 		self::assertSame([], $event->getModifiedData());
 	}//end testAnotherSchemaIsLeftAlone()
@@ -293,15 +361,22 @@ class ReadableCopyStampTest extends TestCase {
 		);
 		$copies = new ReadableCopies(objectService: $objectService, users: $this->users());
 
-		self::assertFalse($copies->covers(slug: 'final-grade'));
-		self::assertSame([], $copies->derive(slug: 'final-grade', row: ['courseId' => 'course-blank']));
-		self::assertSame(['courseName' => null], $copies->derive(slug: 'grade-entry', row: ['courseId' => 'course-blank']));
+		self::assertFalse($copies->covers(slug: 'grade-scale'));
+		self::assertSame([], $copies->derive(slug: 'grade-scale', row: ['courseId' => 'course-blank']));
+		self::assertSame(['courseName' => null, 'teacherName' => null, 'teacherRef' => null], $copies->derive(slug: 'final-grade', row: ['courseId' => 'course-blank']));
+		self::assertSame(['courseName' => null, 'componentLabel' => null], $copies->derive(slug: 'grade-entry', row: ['courseId' => 'course-blank']));
 		// A grade without a course, or with an empty pointer, names none.
-		self::assertSame(['courseName' => null], $copies->derive(slug: 'grade-entry', row: []));
+		self::assertSame(['courseName' => null, 'componentLabel' => null], $copies->derive(slug: 'grade-entry', row: []));
 		self::assertSame(['cohortName' => null, 'learnerName' => null, 'courseName' => null, 'organisationRef' => null], $copies->derive(slug: 'enrolment', row: ['cohortId' => '']));
-		self::assertSame(['portfolioTitle' => null, 'learnerName' => null], $copies->derive(slug: 'portfolio-share', row: ['portfolioId' => 'portfolio-gone']));
-		self::assertSame(['portfolioTitle' => 'Proeve', 'learnerName' => 'Visser'], $copies->derive(slug: 'portfolio-share', row: ['portfolioId' => 'portfolio-1']));
-		self::assertSame(['portfolioTitle', 'learnerName'], $copies->fields(slug: 'portfolio-share'));
+		self::assertSame(
+			['portfolioTitle' => null, 'learnerName' => null, 'wholePortfolioId' => 'portfolio-gone'],
+			$copies->derive(slug: 'portfolio-share', row: ['portfolioId' => 'portfolio-gone'])
+		);
+		self::assertSame(
+			['portfolioTitle' => 'Proeve', 'learnerName' => 'Visser', 'wholePortfolioId' => 'portfolio-1'],
+			$copies->derive(slug: 'portfolio-share', row: ['portfolioId' => 'portfolio-1'])
+		);
+		self::assertSame(['portfolioTitle', 'learnerName', 'wholePortfolioId'], $copies->fields(slug: 'portfolio-share'));
 	}//end testTheServiceHandlesOddRows()
 
 	/**
@@ -340,6 +415,14 @@ class ReadableCopyStampTest extends TestCase {
 			'GradeEntry' => ['learnerId' => 'pupil-1', 'curriculumPlanId' => 'ee010005-0000-4000-8000-000000000001', 'componentId' => 'c-1', 'gradeScaleId' => 'ee010006-0000-4000-8000-000000000001', 'courseId' => 'ee010004-0000-4000-8000-000000000001', 'courseName' => 'Rekenen', 'value' => 8.0, 'weight' => 2, 'tenant_id' => self::TENANT],
 			'Enrolment' => ['learnerId' => 'pupil-1', 'courseId' => 'ee010004-0000-4000-8000-000000000001', 'source' => 'admission', 'cohortId' => 'ee010003-0000-4000-8000-000000000007', 'cohortName' => 'Groep 6', 'tenant_id' => self::TENANT],
 			'PortfolioShare' => ['portfolioId' => 'ee010009-0000-4000-8000-000000000001', 'portfolioTitle' => 'Proeve meterkast', 'learnerName' => 'Daan Visser', 'sharedWithKind' => 'external-assessor', 'sharedBy' => 'teacher-1', 'tenant_id' => self::TENANT],
+			'BpvHourWeek' => [
+				'bpvPlacementId' => 'ee010015-0000-4000-8000-000000000001',
+				'learnerRef' => 'ee01000c-0000-4000-8000-000000000001',
+				'isoWeek' => '2026-W40',
+				'learnerName' => 'Daan Visser',
+				'weekLabel' => '28 september tot en met 2 oktober',
+				'tenant_id' => self::TENANT,
+			],
 			'TeacherAvailability' => ['conferenceRoundId' => 'ee010020-0000-4000-8000-000000000001', 'teacherId' => 'po-leerkracht-09', 'teacherName' => 'Meester Daan', 'blocks' => [['startsAt' => '2026-10-15T16:00:00+00:00', 'endsAt' => '2026-10-15T18:00:00+00:00']], 'tenant_id' => self::TENANT, 'lifecycle' => 'submitted'],
 		];
 
@@ -349,7 +432,7 @@ class ReadableCopyStampTest extends TestCase {
 			self::assertTrue($result->isValid(), $schema . ': ' . json_encode($result->error()?->message()));
 
 			$nulls = $row;
-			foreach (['courseName', 'cohortName', 'portfolioTitle', 'learnerName', 'teacherName'] as $copy) {
+			foreach (['courseName', 'cohortName', 'portfolioTitle', 'learnerName', 'teacherName', 'weekLabel'] as $copy) {
 				if (array_key_exists($copy, $nulls) === true) {
 					$nulls[$copy] = null;
 				}
