@@ -28,6 +28,8 @@ use OCA\Learniq\Lifecycle\DataCorrectionDecisionGuard;
 use OCA\Learniq\Service\Grading\CorrectionApprovals;
 use OCA\Learniq\Tests\Support\GuardVerdicts;
 use OCA\Learniq\Tests\Support\OrEntityFactory;
+use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Lifecycle\LifecycleGuardContext;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use PHPUnit\Framework\TestCase;
@@ -105,6 +107,25 @@ class DataCorrectionDecisionGuardTest extends TestCase {
 
 		self::assertDenied($this->guard()->check(self::REQUEST, 'approve', ''));
 	}//end testTheRequesterCannotApprove()
+
+	/**
+	 * Teacher A can not approve their own request by naming someone else as requester in the approving write.
+	 *
+	 * @return void
+	 *
+	 * @spec openregister:openspec/changes/lifecycle-guards-see-the-stored-object/tasks.md#2.1
+	 */
+	public function testTheRequesterCannotRenameTheRequesterToApprove(): void {
+		$stored = new ObjectEntity();
+		$stored->setObject(self::REQUEST);
+		$payload = ['requestedBy' => 'principal-b'] + self::REQUEST;
+
+		$byRequester = new LifecycleGuardContext(object: $payload, stored: $stored, action: 'approve', userId: 'teacher-a');
+		self::assertDenied(verdict: $this->guard()->checkTransition(context: $byRequester));
+
+		$bySecond = new LifecycleGuardContext(object: $payload, stored: $stored, action: 'approve', userId: 'principal-b');
+		self::assertAllowed(verdict: $this->guard()->checkTransition(context: $bySecond));
+	}//end testTheRequesterCannotRenameTheRequesterToApprove()
 
 	/**
 	 * A request is applied when its grade is published with the approved
