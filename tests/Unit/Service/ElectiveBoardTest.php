@@ -29,6 +29,7 @@ use OCA\Learniq\Service\ElectiveBoard;
 use OCA\Learniq\Service\ElectiveService;
 use OCA\Learniq\Tests\Support\OrEntityFactory;
 use OCA\OpenRegister\Service\ObjectService;
+use OCP\IUserManager;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -42,6 +43,15 @@ class ElectiveBoardTest extends TestCase {
 	 * @return ElectiveBoard
 	 */
 	private function board(): ElectiveBoard {
+		return new ElectiveBoard(electives: $this->service());
+	}//end board()
+
+	/**
+	 * The elective service behind board(): one offer with a learniq lesson and a planninq lesson.
+	 *
+	 * @return ElectiveService
+	 */
+	private function service(): ElectiveService {
 		$offer = [
 			'id' => 'offer-1', 'name' => 'Keuzewerktijd wiskunde', 'lifecycle' => 'open', 'capacityPerLesson' => 24,
 			'sessionIds' => ['lesson-1'], 'eligibleCohortIds' => ['cohort-h4'], 'windowMode' => 'relative',
@@ -64,8 +74,8 @@ class ElectiveBoardTest extends TestCase {
 			}
 		);
 
-		return new ElectiveBoard(new ElectiveService($objects));
-	}//end board()
+		return new ElectiveService($objects);
+	}//end service()
 
 	/**
 	 * The learner sees both lessons with free places, the window and their own sign-up.
@@ -81,6 +91,8 @@ class ElectiveBoardTest extends TestCase {
 		self::assertSame([23, 23], array_column($lessons, 'freePlaces'));
 		self::assertTrue($lessons[0]['windowOpen']);
 		self::assertFalse($lessons[1]['windowOpen'], 'The planninq lesson opens 7 days before 15 October.');
+		self::assertFalse(condition: $lessons[0]['opensLater'], message: 'an open window is not still to open');
+		self::assertTrue(condition: $lessons[1]['opensLater'], message: 'the planninq lesson has yet to open, so it says when');
 		self::assertSame('su-1', $lessons[0]['mySignUpId']);
 		self::assertNull($lessons[1]['mySignUpId']);
 	}//end testALearnerSeesFreePlacesAndTheWindow()
@@ -106,7 +118,29 @@ class ElectiveBoardTest extends TestCase {
 		self::assertSame(['t.smit', 'a.jansen'], $roster['lessons'][0]['notSignedUp']);
 		self::assertFalse($roster['lessons'][0]['windowOpen']);
 		self::assertSame(['j.bakker', 'a.jansen'], $roster['lessons'][1]['notSignedUp']);
+		self::assertFalse(condition: $roster['lessons'][0]['opensLater'], message: 'the window of 8 October has closed, not yet to open');
 	}//end testRosterListsWhoDidNotSignUp()
+
+	/**
+	 * The roster names every learner by display name, the uid for an unknown account.
+	 *
+	 * @return void
+	 */
+	public function testRosterNamesTheLearners(): void {
+		$users = $this->createMock(originalClassName: IUserManager::class);
+		$users->method('getDisplayName')->willReturnCallback(
+			callback: static fn (string $uid): ?string => ['j.bakker' => 'Jan Bakker', 't.smit' => 'Tess Smit'][$uid] ?? null
+		);
+		$board  = new ElectiveBoard(electives: $this->service(), users: $users);
+		$lesson = $board->roster(offerId: 'offer-1', now: new DateTimeImmutable(datetime: '2026-10-08T09:00:00+02:00'))['lessons'][0];
+
+		self::assertSame(expected: 'offer-1', actual: $lesson['offerId'], message: 'a lesson names its offer, for Place');
+		self::assertSame(expected: ['Jan Bakker'], actual: array_column(array: $lesson['signUps'], column_key: 'learnerName'));
+		self::assertSame(
+			expected: [['learnerId' => 't.smit', 'learnerName' => 'Tess Smit'], ['learnerId' => 'a.jansen', 'learnerName' => 'a.jansen']],
+			actual: $lesson['notSignedUpLearners']
+		);
+	}//end testRosterNamesTheLearners()
 
 	/**
 	 * One offer of 13 places on a Thursday lesson, over the given sign-ups.

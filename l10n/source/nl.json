@@ -7499,7 +7499,18 @@
         "The enrolment the message is about (\"inschrijving I-2026-0412\"). Written by the server from the enrolment number; a value sent for it is replaced.": "De inschrijving waar het bericht over gaat (\"inschrijving I-2026-0412\"). De server schrijft het uit het inschrijvingsnummer; een meegestuurde waarde wordt vervangen.",
         "About link": "Link naar de inschrijving",
         "The path of the enrolment on the company's portal. Written by the server from the enrolment; portaliq draws it only as a path on its own site.": "Het pad van de inschrijving op het portaal van het bedrijf. De server schrijft het uit de inschrijving; portaliq toont het alleen als pad op de eigen site.",
-        "Messages from the academy": "Berichten van de academie"
+        "Messages from the academy": "Berichten van de academie",
+        "Sign-up is open until {selfJoinUntil|date}.": "Aanmelden kan tot {selfJoinUntil|date}.",
+        "Sign-up is open.": "Aanmelden is open.",
+        "{count} free place": "{count} vrije plek",
+        "{count} free places": "{count} vrije plekken",
+        "No work groups in this set": "Geen werkgroepen in deze set",
+        "{count} place free": "{count} plek vrij",
+        "{count} places free": "{count} plekken vrij",
+        "Sign-up opens {opensAt|datetime}": "Inschrijven kan vanaf {opensAt|datetime}",
+        "This offer has no lessons yet": "Dit aanbod heeft nog geen lessen",
+        "{count} signed up": "{count} ingeschreven",
+        "Nobody has signed up yet": "Nog niemand ingeschreven"
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"
