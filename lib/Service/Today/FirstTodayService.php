@@ -370,6 +370,42 @@ class FirstTodayService {
 	}//end droppedFor()
 
 	/**
+	 * The pupils the school must still report to the attendance officer, for a head's Today (board
+	 * vaartveld/LqRoleC, Te melden bij leerplicht).
+	 *
+	 * The attendance flags are read with the reader's own rights; the pupils' names and groups without them (only
+	 * those four fields, only for the flags she could read). Null when the read failed, so the page says so instead
+	 * of showing nobody.
+	 *
+	 * @param IUser $user The reader.
+	 * @param IL10N $l10n The reader's language.
+	 *
+	 * @return array{rows: list<array<string, mixed>>, pupils: int}|null
+	 *
+	 * @spec openspec/specs/dashboard/spec.md#requirement-a-heads-today-lists-the-pupils-to-report-to-the-attendance-officer
+	 */
+	public function toReportFor(IUser $user, IL10N $l10n): ?array {
+		try {
+			$context = $this->reader->contextFor(user: $user);
+			$flags   = $this->reader->rows(schema: 'attendance-flag', filters: ['lifecycle' => ['open', 'in-handling']]);
+			$pupils  = array_map(static fn (array $flag): string => (string)($flag['learnerId'] ?? ''), $flags);
+
+			return (new AbsenceToReport(l10n: $l10n))->rows(
+				flags: $flags,
+				pupils: $this->reader->pupilNamesByUser(userIds: $pupils),
+				staff: $this->reader->staffByUser(),
+				zone: $context->zone()
+			);
+		} catch (Throwable $exception) {
+			$this->logger->error(
+				'[FirstTodayService] The pupils to report on Today could not be read: {msg}',
+				['msg' => $exception->getMessage(), 'exception' => $exception]
+			);
+			return null;
+		}
+	}//end toReportFor()
+
+	/**
 	 * The lessons of today of the groups the signed-in mentor mentors that she should know about, for Today in my
 	 * mentor group: the ones she teaches, cancelled ones, moved ones and ones a substitute teaches.
 	 *

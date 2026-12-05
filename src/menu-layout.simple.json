@@ -787,6 +787,29 @@
 						}
 					},
 					{
+						"id": "today-to-report",
+						"type": "record-list",
+						"title": "To report to the attendance officer",
+						"_note": "Board vaartveld/LqRoleC 'Te melden bij leerplicht', on a head's School today view, left of Lesuitval vandaag. GET /apps/learniq/api/today/to-report answers the pupils whose absence the school must still report (lib/Service/Today/AbsenceToReport): an attendance flag of long relative absence or of a pupil at home, or a 16-hour flag holding at least 16 lesson hours, while it is open or in handling; one row per pupil, the most lesson hours on top, at most five. Each row is the pupil and her group ('Kevin de Groot · H5b'), her mentor and where the contact with home stands ('Mentor Thomas Willems · laatste contact op 29 september', else 'nog geen contact met thuis') and the lesson hours at its end ('19 lesuren'). The First today card's rule 'over the attendance limit and not reported' counts the same pupils. The flags are read with the reader's own rights (the teamleider reads attendance flags); name and group without them.",
+						"content": {
+							"endpointSource": {
+								"url": "/apps/learniq/api/today/to-report",
+								"responsePath": "rows"
+							},
+							"presentation": "rows",
+							"avatar": {
+								"text": "{name}",
+								"letters": 2
+							},
+							"title": "{title}",
+							"meta": "{line}",
+							"trailing": "{hours}",
+							"strongTitle": true,
+							"chevron": false,
+							"emptyText": "Nobody to report to the attendance officer"
+						}
+					},
+					{
 						"id": "today-dropped",
 						"type": "record-list",
 						"title": "Lessons cancelled today",
@@ -1863,6 +1886,19 @@
 								"gridHeight": 2,
 								"showTitle": false,
 								"sizeToContent": true
+							},
+							{
+								"id": "s6",
+								"widgetId": "today-to-report",
+								"gridX": 0,
+								"gridY": 5,
+								"gridWidth": 8,
+								"gridHeight": 4,
+								"showTitle": true,
+								"headerLink": {
+									"label": "All absence",
+									"route": "AttendanceRecords"
+								}
 							},
 							{
 								"id": "s5",

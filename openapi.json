@@ -9563,6 +9563,37 @@
                 }
             }
         },
+        "/today/to-report": {
+            "get": {
+                "operationId": "today-first-to-report",
+                "summary": "The pupils the school must still report to the attendance officer, for a head's Today",
+                "description": "To report to the attendance officer on a head's Today (board vaartveld/LqRoleC, Te melden bij leerplicht): one row per pupil whose attendance flag the school must still report (long relative absence, a pupil at home, or a 16-hour flag of at least 16 lesson hours, open or in handling), the most lesson hours on top, at most five; each with the pupil and her group ('Kevin de Groot · H5b'), her mentor and where the contact with home stands ('Mentor Thomas Willems · laatste contact op 29 september') and the lesson hours ('19 lesuren'). Also the number of pupils in all (pupils). Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "today-first"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "503": {
+                        "$ref": "#/components/responses/Problem503"
+                    }
+                }
+            }
+        },
         "/today/leave": {
             "get": {
                 "operationId": "today-first-leave",

@@ -378,7 +378,8 @@ class FirstTodayFactsTest extends TestCase {
 	}//end testLeaveRequestsPastHalfTheirDecisionTime()
 
 	/**
-	 * Pupils over the limit with a flag not reported yet; a reported, an early signal or a course requirement does not count.
+	 * Pupils over the limit with a flag not reported yet, a 16-hour flag from 16 lesson hours; a reported, an early
+	 * signal or a course requirement does not count.
 	 *
 	 * @return void
 	 */
@@ -390,9 +391,11 @@ class FirstTodayFactsTest extends TestCase {
 			['learnerId' => 'c', 'flagKind' => 'langdurig-relatief-verzuim', 'lifecycle' => 'reported'],
 			['learnerId' => 'd', 'flagKind' => 'signal-verzuim', 'lifecycle' => 'open'],
 			['learnerId' => 'e', 'flagKind' => 'attendance-requirement', 'lifecycle' => 'open'],
+			['learnerId' => 'f', 'flagKind' => 'signal-verzuim', 'lifecycle' => 'open', 'metricValue' => 16],
+			['learnerId' => 'g', 'flagKind' => 'signal-verzuim', 'lifecycle' => 'reported', 'metricValue' => 30],
 		];
 
-		self::assertSame(expected: ['count' => 2], actual: (new AttendanceFacts())->overLimitNotReported(flags: $flags));
+		self::assertSame(expected: ['count' => 3], actual: (new AttendanceFacts())->overLimitNotReported(flags: $flags));
 		self::assertSame(expected: ['count' => 0], actual: (new AttendanceFacts())->overLimitNotReported(flags: []));
 	}//end testPupilsOverTheLimitNotYetReported()
 }//end class

@@ -43,20 +43,6 @@ final class AttendanceFacts {
 	public const ABSENCE_WINDOW_DAYS = 14;
 
 	/**
-	 * Attendance flag kinds that the school reports to the attendance officer.
-	 *
-	 * @var list<string>
-	 */
-	private const REPORTABLE_FLAG = ['langdurig-relatief-verzuim', 'thuiszitter'];
-
-	/**
-	 * Attendance flag states that are not reported yet.
-	 *
-	 * @var list<string>
-	 */
-	private const UNREPORTED_FLAG = ['open', 'in-handling'];
-
-	/**
 	 * Pupils of the caller's groups whose absence is nearing the attendance limit.
 	 *
 	 * @param list<array<string, mixed>> $summaries Attendance summaries.
@@ -115,7 +101,8 @@ final class AttendanceFacts {
 	}//end unauthorisedAbsence()
 
 	/**
-	 * Pupils over the attendance limit whose flag is not reported yet.
+	 * Pupils over the attendance limit whose flag is not reported yet: the same pupils as To report to the
+	 * attendance officer (AbsenceToReport::toReport).
 	 *
 	 * @param list<array<string, mixed>> $flags Attendance flags.
 	 *
@@ -126,9 +113,7 @@ final class AttendanceFacts {
 	public function overLimitNotReported(array $flags): array {
 		$learners = [];
 		foreach ($flags as $flag) {
-			if (in_array(($flag['flagKind'] ?? ''), self::REPORTABLE_FLAG, true) === true
-				&& in_array(($flag['lifecycle'] ?? ''), self::UNREPORTED_FLAG, true) === true
-			) {
+			if (is_array($flag) === true && AbsenceToReport::toReport(flag: $flag) === true) {
 				$learners[(string)($flag['learnerId'] ?? '')] = true;
 			}
 		}

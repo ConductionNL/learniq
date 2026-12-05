@@ -22534,7 +22534,8 @@
                 "authorization": {
                     "read": [
                         "instructors",
-                        "compliance-officers"
+                        "compliance-officers",
+                        "team-leads"
                     ],
                     "create": [
                         "instructors",

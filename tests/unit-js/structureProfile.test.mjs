@@ -2294,10 +2294,19 @@ test('a head gets the School today view, the first card with her tiles right und
 	assert.deepEqual(rows, [
 		['today-first-rule', 0, 12],
 		['today-role-tiles', 0, 12],
+		['today-to-report', 0, 8],
 		['today-dropped', 8, 4],
 		['today-leave', 8, 4],
 		['today-dashboards', 0, 12],
 	])
+	// Te melden bij leerplicht: one row per pupil, her lesson hours at its end, beside Lesuitval vandaag.
+	const report = TODAY.config.widgets.find((widget) => widget.id === 'today-to-report')
+	assert.deepEqual(report.content.endpointSource, { url: '/apps/learniq/api/today/to-report', responsePath: 'rows' })
+	assert.equal(report.content.trailing, '{hours}')
+	const reportItem = SCHOOL.layout.find((item) => item.widgetId === 'today-to-report')
+	const droppedItem = SCHOOL.layout.find((item) => item.widgetId === 'today-dropped')
+	assert.equal(reportItem.gridY, droppedItem.gridY)
+	assert.equal(reportItem.headerLink.route, 'AttendanceRecords')
 	// Lesuitval vandaag: one row per teacher, the lesson hours at its end.
 	const dropped = TODAY.config.widgets.find((widget) => widget.id === 'today-dropped')
 	assert.deepEqual(dropped.content.endpointSource, { url: '/apps/learniq/api/today/dropped', responsePath: 'rows' })
