@@ -148,15 +148,15 @@ test.describe('work groups', () => {
 			await page.goto(`${APP}/my-work-groups`, {
 				waitUntil: 'domcontentloaded',
 			})
-			const set = page.locator('.my-work-groups__set', { hasText: setName })
+			const set = page.getByTestId('cn-grouped-cards-group').filter({ hasText: setName })
 			await expect(set).toBeVisible({ timeout: 60_000 })
 
-			const full = set.locator('.my-work-groups__group', {
+			const full = set.getByTestId('cn-grouped-cards-item').filter({
 				hasText: 'Groep vol',
 			})
 			await expect(full.getByRole('button')).toHaveCount(0)
 
-			const free = set.locator('.my-work-groups__group', {
+			const free = set.getByTestId('cn-grouped-cards-item').filter({
 				hasText: 'Groep vrij',
 			})
 			await free.getByRole('button', { name: 'Join', exact: true }).click()
@@ -228,9 +228,9 @@ test.describe('work groups', () => {
 			await page.goto(`${APP}/my-work-groups`, {
 				waitUntil: 'domcontentloaded',
 			})
-			const set = page.locator('.my-work-groups__set', { hasText: setName })
+			const set = page.getByTestId('cn-grouped-cards-group').filter({ hasText: setName })
 			await expect(set).toBeVisible({ timeout: 60_000 })
-			const five = set.locator('.my-work-groups__group', {
+			const five = set.getByTestId('cn-grouped-cards-item').filter({
 				hasText: 'Groep 5',
 			})
 			await five

@@ -56,16 +56,26 @@
 		<template #tenant-badge>
 			<span hidden />
 		</template>
+		<!-- The personal calendar feed, beside the library's default sections
+		     (attendance-timetable-calendar-feed, nextcloud-vue secret-address-card). -->
+		<template #user-settings-sections>
+			<NcAppSettingsSection id="learniq-calendar-feed" :name="translateForApp(calendarFeed.title)">
+				<CnSecretAddressCard v-bind="calendarFeed" />
+			</NcAppSettingsSection>
+		</template>
 	</CnAppRoot>
 </template>
 
 <script>
-import { CnAppRoot } from '@conduction/nextcloud-vue'
+import { CnAppRoot, CnSecretAddressCard } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
+import { loadState } from '@nextcloud/initial-state'
 import { getCanonicalLocale, translate as ncT } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
+import { NcAppSettingsSection } from '@nextcloud/vue'
 import { markRaw } from 'vue'
 import LearnerNameCell from './components/cells/LearnerNameCell.vue'
+import { calendarFeedCardProps } from './utils/calendarFeedCard.js'
 import { callerTenantOrganisation } from './utils/callerTenant.js'
 import { createConnectionHandlers } from './utils/connectionRegistry.js'
 import { createCourseDayHandlers } from './utils/courseDayBoard.js'
@@ -76,6 +86,8 @@ export default {
 
 	components: {
 		CnAppRoot,
+		CnSecretAddressCard,
+		NcAppSettingsSection,
 	},
 
 	props: {
@@ -154,6 +166,16 @@ export default {
 	},
 
 	computed: {
+		/**
+		 * The calendar feed card's props, worded for the caller's role
+		 * (the user settings section).
+		 *
+		 * @return {object}
+		 */
+		calendarFeed() {
+			return calendarFeedCardProps(loadState('learniq', 'primaryRole', 'learner'))
+		},
+
 		/**
 		 * The tenant context's organisation entity (src/utils/callerTenant.js):
 		 * learniq's tenant is no OpenRegister organisation, so the library must

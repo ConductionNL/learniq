@@ -259,8 +259,9 @@ class ExternalTrainingServiceTest extends TestCase {
 	}//end testBulkRecordRefusesWithoutRequiredFields()
 
 	/**
-	 * The manual-credential payload maps validUntil → expiresAt and uses source manual.
+	 * The manual-credential payload maps validUntil → expiresAt, uses source manual and kind certificate.
 	 *
+	 * @spec openspec/changes/publish-and-sign-as-object-actions/tasks.md#5-tests-and-retirement
 	 * @return void
 	 */
 	public function testBuildManualCredentialPayload(): void {
@@ -279,6 +280,7 @@ class ExternalTrainingServiceTest extends TestCase {
 
 		$this->assertSame('learner-1', $payload['learnerId']);
 		$this->assertSame('manual', $payload['source']);
+		$this->assertSame(expected: 'certificate', actual: $payload['kind'], message: 'a kind the Credential schema allows');
 		$this->assertSame('2027-06-10T10:00:00Z', $payload['expiresAt'], 'validUntil maps to expiresAt');
 		$this->assertSame('2026-06-10T10:00:00Z', $payload['issuedAt']);
 		$this->assertSame('NIS2', $payload['regulationSlug']);

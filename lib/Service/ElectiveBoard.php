@@ -31,6 +31,7 @@ namespace OCA\Learniq\Service;
 use DateTimeImmutable;
 use DateTimeInterface;
 use OCA\Learniq\Kernel\Contracts\ElectiveBoardInterface;
+use OCP\IUserManager;
 
 /**
  * The learner's offers and the coordinator's roster.
@@ -42,10 +43,12 @@ class ElectiveBoard implements ElectiveBoardInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param ElectiveService $electives Offers, lessons and places.
+	 * @param ElectiveService   $electives Offers, lessons and places.
+	 * @param IUserManager|null $users     Display names on the roster; the uid without it.
 	 */
 	public function __construct(
 		private readonly ElectiveService $electives,
+		private readonly ?IUserManager $users=null,
 	) {
 	}//end __construct()
 
@@ -89,7 +92,8 @@ class ElectiveBoard implements ElectiveBoardInterface {
 	}//end forLearner()
 
 	/**
-	 * Per lesson who signed up and which eligible learners did not.
+	 * Per lesson who signed up and which eligible learners did not, each with
+	 * the learner's display name.
 	 *
 	 * @param string            $offerId The offer.
 	 * @param DateTimeImmutable|null $now     Now; the current time when null.
@@ -110,19 +114,26 @@ class ElectiveBoard implements ElectiveBoardInterface {
 		$lessons = [];
 		foreach ($this->electives->lessons(offer: $offer) as $key => $lesson) {
 			$here = array_values(array_filter($signUps, fn (array $row): bool => $this->electives->lessonKey(row: $row) === $key));
+			$missing = array_values(array_diff($eligible, array_column($here, 'learnerId')));
 			$lessons[] = array_merge(
 				$this->lessonState(offer: $offer, lesson: $lesson, signUps: $signUps, now: $now),
 				[
+					'offerId' => $offerId,
 					'signUps' => array_map(
-						static fn (array $row): array => [
+						fn (array $row): array => [
 							'id' => (string)($row['id'] ?? ''),
 							'learnerId' => (string)($row['learnerId'] ?? ''),
+							'learnerName' => $this->displayName(uid: (string)($row['learnerId'] ?? '')),
 							'status' => (string)($row['status'] ?? ''),
 							'madeVia' => $row['madeVia'] ?? null,
 						],
 						$here
 					),
-					'notSignedUp' => array_values(array_diff($eligible, array_column($here, 'learnerId'))),
+					'notSignedUp' => $missing,
+					'notSignedUpLearners' => array_map(
+						fn (string $uid): array => ['learnerId' => $uid, 'learnerName' => $this->displayName(uid: $uid)],
+						$missing
+					),
 				]
 			);
 		}
@@ -136,7 +147,8 @@ class ElectiveBoard implements ElectiveBoardInterface {
 	}//end roster()
 
 	/**
-	 * A lesson's times, window and free places.
+	 * A lesson's times, window and free places; `opensLater` while its window
+	 * has yet to open (else a closed window has closed).
 	 *
 	 * @param array<string, mixed>             $offer   The offer.
 	 * @param array<string, mixed>             $lesson  The lesson.
@@ -160,8 +172,20 @@ class ElectiveBoard implements ElectiveBoardInterface {
 			'opensAt' => $window['opensAt']?->format(DateTimeInterface::ATOM),
 			'closesAt' => $window['closesAt']?->format(DateTimeInterface::ATOM),
 			'windowOpen' => $this->electives->isOpen(window: $window, now: $now),
+			'opensLater' => ($window['opensAt'] !== null && $window['opensAt'] > $now),
 		];
 	}//end lessonState()
+
+	/**
+	 * A learner's display name, or the uid when the account is unknown.
+	 *
+	 * @param string $uid The learner.
+	 *
+	 * @return string
+	 */
+	private function displayName(string $uid): string {
+		return (string)($this->users?->getDisplayName($uid) ?? $uid);
+	}//end displayName()
 
 	/**
 	 * The learner's own active sign-up on a lesson.

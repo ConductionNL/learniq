@@ -113,7 +113,6 @@ const PARAM_SCHEMAS: Record<string, string> = {
  */
 const PAGE_PARAM_SCHEMAS: Record<string, Record<string, { register?: string, schema: string }>> = {
 	FlowDetail: { id: { register: 'flows', schema: 'flow' } },
-	DisplayScreenAddress: { id: { schema: 'display-screen' } },
 	ElectiveRoster: { id: { schema: 'elective-offer' } },
 	MarkSubmissionView: { id: { schema: 'submission' } },
 	PeerReviewMarkingView: { id: { schema: 'peer-review' } },

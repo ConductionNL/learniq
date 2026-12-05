@@ -757,7 +757,9 @@
 				"register": "learniq",
 				"schema": "Course",
 				"actionsFrom": "openregister",
-				"actionsInclude": ["publish"],
+				"actionsInclude": [
+					"publish"
+				],
 				"_note": "Board LqCourse (G2): the lessons first, then the course as a card with its figures, the other lists as tabs, sharing outside the school beside it. The outline editor (chapters with lessons, move and add inline) is an nc-vue widget still to come.",
 				"lifecycleActions": {
 					"field": "lifecycle"
@@ -4551,9 +4553,12 @@
 					{
 						"id": "screen-address",
 						"label": "Address",
-						"type": "navigate",
+						"type": "open-modal",
 						"icon": "LinkVariant",
-						"target": "/display-screens/@objectId/address"
+						"target": "DisplayScreenAddressDialog",
+						"props": {
+							"objectId": "@objectId"
+						}
 					}
 				],
 				"widgets": [
@@ -4610,15 +4615,7 @@
 					]
 				}
 			},
-			"_note": "timetabling-display-screens: the Address action opens DisplayScreenAddress, which creates, renews or revokes the screen's secret address and shows a new address once."
-		},
-		{
-			"id": "DisplayScreenAddress",
-			"route": "/display-screens/:id/address",
-			"type": "custom",
-			"title": "Screen address",
-			"component": "DisplayScreenAddressView",
-			"_note": "timetabling-display-screens: POST /api/display-screens/{id}/token answers the address once; POST .../revoke stops it at once."
+			"_note": "timetabling-display-screens: the Address action opens DisplayScreenAddressDialog, the library's CnSecretAddressCard in its dialog: POST /api/display-screens/{id}/token answers the address once, POST .../revoke stops it at once."
 		},
 		{
 			"id": "ElectiveOffers",
@@ -4707,10 +4704,101 @@
 		{
 			"id": "ElectiveRoster",
 			"route": "/electives/offers/:id/roster",
-			"type": "custom",
+			"type": "detail",
 			"title": "Sign-ups",
-			"component": "ElectiveRosterView",
-			"_note": "timetabling-elective-lesson-signup: GET /api/electives/{offerId}/roster and POST .../place, behind elective.manage."
+			"_note": "timetabling-elective-lesson-signup: the offer's roster from GET /api/electives/{offerId}/roster, behind elective.manage: one group per lesson with its free places and window, the learners who signed up (by name, 'placed' when a coordinator placed them) and, under 'Not signed up', the eligible learners who did not, each with Place (POST .../place with the learner and the lesson's session, else its timetable reference; ElectiveSignUpRules decides). A library grouped-cards widget on the offer's detail page, so no custom view (nextcloud-vue grouped-cards-item-actions).",
+			"config": {
+				"register": "learniq",
+				"schema": "elective-offer",
+				"id": "@route.id",
+				"widgets": [
+					{
+						"id": "elective-roster",
+						"type": "grouped-cards",
+						"title": "Sign-ups",
+						"content": {
+							"endpointSource": {
+								"url": "/apps/learniq/api/electives/@objectId/roster"
+							},
+							"groupsPath": "lessons",
+							"itemsKey": "signUps",
+							"groupTitle": [
+								"{startsAt|datetime} · {title}",
+								"{startsAt|datetime}"
+							],
+							"groupCount": {
+								"one": "{count} signed up",
+								"other": "{count} signed up"
+							},
+							"groupLines": [
+								{
+									"count": "freePlaces",
+									"one": "{count} place free",
+									"other": "{count} places free"
+								},
+								{
+									"text": "Sign-up has closed",
+									"when": {
+										"field": "windowOpen",
+										"op": "eq",
+										"value": false
+									}
+								}
+							],
+							"itemTitle": "{learnerName}",
+							"itemMeta": [
+								{
+									"text": "placed",
+									"when": {
+										"field": "status",
+										"op": "eq",
+										"value": "placed"
+									}
+								}
+							],
+							"extraItemsKey": "notSignedUpLearners",
+							"extraItemsHeading": "Not signed up",
+							"extraItemTitle": "{learnerName}",
+							"extraItemActions": [
+								{
+									"id": "place-elective",
+									"type": "api-call",
+									"label": "Place",
+									"method": "POST",
+									"url": "/apps/learniq/api/electives/@group.offerId/place",
+									"payload": {
+										"learnerId": "@item.learnerId",
+										"sessionId": "@group.sessionId",
+										"timetableSessionRef": "@group.timetableSessionRef"
+									},
+									"visibleWhen": {
+										"field": "group.freePlaces",
+										"op": "gt",
+										"value": 0
+									}
+								}
+							],
+							"columns": 2,
+							"emptyText": "This offer has no lessons yet",
+							"groupEmptyText": "Nobody has signed up yet"
+						}
+					}
+				],
+				"layout": [
+					{
+						"id": "1",
+						"widgetId": "elective-roster",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 8,
+						"showTitle": false
+					}
+				],
+				"sidebar": {
+					"enabled": false
+				}
+			}
 		},
 		{
 			"id": "ContactHoursReport",

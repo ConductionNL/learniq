@@ -32,11 +32,16 @@ test.describe('timetabling-display-screens: hall screen', () => {
 		const screen = await created.json()
 		const id = screen.id || screen['@self']?.id
 
-		await page.goto(`/index.php/apps/learniq/display-screens/${id}/address`)
-		await page.getByRole('button', { name: 'Create address' }).click()
-		const address = page.getByTestId('screen-address')
+		// The screen's Address header action opens the library's secret
+		// address card in a dialog (CnSecretAddressCard).
+		await page.goto(`/index.php/apps/learniq/display-screens/${id}`)
+		await page.getByRole('button', { name: 'More' }).click()
+		await page.getByRole('menuitem', { name: 'Address' }).click()
+		const dialog = page.getByTestId('cn-secret-address-dialog')
+		await dialog.getByTestId('cn-secret-address-create').click()
+		const address = dialog.locator('[data-testid="cn-secret-address-value"] input, input[data-testid="cn-secret-address-value"]').first()
 		await expect(address).toBeVisible({ timeout: 15_000 })
-		const url = (await address.locator('code').innerText()).trim()
+		const url = (await address.inputValue()).trim()
 
 		const anonymous = await browser.newContext()
 		const screenPage = await anonymous.newPage()

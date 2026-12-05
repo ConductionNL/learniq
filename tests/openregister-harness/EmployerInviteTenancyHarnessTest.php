@@ -13,9 +13,10 @@
  * OpenRegister builds for `client-organisation` with learniq's own read rule
  * (lib/Settings/learniq_register.json), run against an in-memory SQLite
  * table. The caller is a member of `hr` in organisation org-home. Her read
- * rule is a plain group rule, so OpenRegister lifts the organisation filter
- * and returns the company of org-other too; the invitation must refuse it
- * itself.
+ * rule is a plain group rule without `crossOrganisation`, so since
+ * OpenRegister's rbac-cross-organisation-is-explicit it keeps the
+ * organisation filter and does not return the company of org-other; the
+ * invitation refuses that company like an unknown one either way.
  *
  * @category Tests
  * @package  OCA\Learniq\Tests\OpenRegisterHarness
@@ -41,9 +42,14 @@ use Doctrine\DBAL\Platforms\SqlitePlatform;
 use OCA\Learniq\Portal\EmployerPortalInvitation;
 use OCA\Learniq\Portal\PortalTenant;
 use OCA\OpenRegister\Db\MagicMapper;
+use OCA\OpenRegister\Db\MagicMapper\MagicMapperIdentity;
 use OCA\OpenRegister\Db\MagicMapper\MagicOrganizationHandler;
 use OCA\OpenRegister\Db\MagicMapper\MagicRbacHandler;
+use OCA\OpenRegister\Db\MagicMapper\MagicRbacSettings;
+use OCA\OpenRegister\Db\MagicMapper\MagicRbacSupport;
+use OCA\OpenRegister\Db\MagicMapper\MagicReadTable;
 use OCA\OpenRegister\Db\MagicMapper\MagicSearchHandler;
+use OCA\OpenRegister\Db\MagicMapper\WhereClauseRequest;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\Schema;
@@ -156,17 +162,25 @@ class EmployerInviteTenancyHarnessTest extends TestCase {
 			}
 		);
 
-		$this->rbac = new MagicRbacHandler($userSession, $groupManager, $userManager, $appConfig, $conditionMatcher, $container, $logger);
+		$this->rbac = new MagicRbacHandler(
+			identity: new MagicMapperIdentity(userSession: $userSession, groupManager: $groupManager, userManager: $userManager),
+			settings: new MagicRbacSettings(appConfig: $appConfig),
+			support: new MagicRbacSupport(conditionMatcher: $conditionMatcher, container: $container, logger: $logger)
+		);
 	}//end setUp()
 
 	/**
-	 * The control: OpenRegister itself hands the hr member the other organisation's company.
+	 * The control: OpenRegister keeps the organisation filter for the hr member's plain group rule.
+	 *
+	 * A read rule crosses organisations only when it says `"crossOrganisation": true`
+	 * (OpenRegister rbac-cross-organisation-is-explicit); learniq's ClientOrganisation
+	 * rule does not, so the other organisation's company is not returned.
 	 *
 	 * @return void
 	 */
-	public function testOpenRegistersReadRuleReturnsTheOtherOrganisationsCompany(): void {
-		self::assertSame(expected: ['co-home', 'co-other'], actual: $this->visibleUuids(ids: ['co-home', 'co-other'], flags: [true, true]));
-	}//end testOpenRegistersReadRuleReturnsTheOtherOrganisationsCompany()
+	public function testOpenRegistersReadRuleKeepsTheOrganisationFilter(): void {
+		self::assertSame(expected: ['co-home'], actual: $this->visibleUuids(ids: ['co-home', 'co-other'], flags: [true, true]));
+	}//end testOpenRegistersReadRuleKeepsTheOrganisationFilter()
 
 	/**
 	 * The invitation refuses the other organisation's company exactly like an unknown one, and invites its own.
@@ -304,7 +318,9 @@ class EmployerInviteTenancyHarnessTest extends TestCase {
 	 * @return array<int, string> The uuids returned, sorted.
 	 */
 	private function visibleUuids(array $ids, array $flags): array {
-		$conditions = $this->searchHandler()->buildWhereConditionsSql(query: ['_rbac' => $flags[0], '_multitenancy' => $flags[1]], schema: self::schema());
+		$conditions = $this->searchHandler()->buildWhereClause(
+			request: new WhereClauseRequest(query: ['_rbac' => $flags[0], '_multitenancy' => $flags[1]], table: new MagicReadTable(schema: self::schema()))
+		);
 
 		$pdo = new PDO('sqlite::memory:');
 		$pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);

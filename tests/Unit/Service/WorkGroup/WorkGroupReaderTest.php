@@ -169,6 +169,8 @@ class WorkGroupReaderTest extends TestCase {
 		self::assertNull($project['selfJoinUntil'], 'the set takes its first group\'s deadline');
 		self::assertTrue($project['open']);
 		self::assertFalse($practicum['open']);
+		self::assertTrue(condition: $project['joined'], message: 'ana is in group B of the project set, so its other groups offer Move here');
+		self::assertFalse(condition: $practicum['joined'], message: 'ana is in no practicum group, so its groups offer Join');
 
 		self::assertSame(
 			['id' => 'g-a', 'name' => 'A', 'maxMembers' => 3, 'free' => 2, 'members' => ['Bo Smit'], 'mine' => false, 'memberIds' => []],

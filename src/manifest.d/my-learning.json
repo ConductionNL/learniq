@@ -510,10 +510,173 @@
 		{
 			"id": "MyWorkGroups",
 			"route": "/my-work-groups",
-			"type": "custom",
+			"type": "dashboard",
 			"title": "My work groups",
-			"component": "MyWorkGroups",
-			"_note": "Mounts MyWorkGroups (enrolment-self-join-work-group): the work group sets of the learner's classes from learniq's GET /api/my/work-groups with Join, Move and Leave through learniq's own endpoints, because learners cannot read WorkGroup through the object API. Custom on purpose: grouped sets with per-group actions against learniq endpoints, not an index of one schema."
+			"_note": "enrolment-self-join-work-group: the work group sets of the learner's classes from learniq's GET /api/my/work-groups, one group of cards per set, one card per work group with its free places and members, and Join, Move here or Leave through learniq's own endpoints (learners cannot read WorkGroup through the object API; learniq checks class membership, the sign-up date, a free place under a lock and one group per set, and answers in plain words). A library grouped-cards widget, so no custom view (nextcloud-vue grouped-cards-item-actions).",
+			"config": {
+				"allowEdit": false,
+				"showActionsMenu": false,
+				"widgets": [
+					{
+						"id": "my-work-groups",
+						"type": "grouped-cards",
+						"title": "My work groups",
+						"content": {
+							"endpointSource": {
+								"url": "/apps/learniq/api/my/work-groups"
+							},
+							"groupsPath": "sets",
+							"itemsKey": "groups",
+							"groupTitle": "{setName} · {cohortName}",
+							"groupLines": [
+								{
+									"text": "Sign-up is open until {selfJoinUntil|date}.",
+									"when": {
+										"all": [
+											{
+												"field": "open",
+												"op": "eq",
+												"value": true
+											},
+											{
+												"field": "selfJoinUntil",
+												"op": "notEmpty"
+											}
+										]
+									}
+								},
+								{
+									"text": "Sign-up is open.",
+									"when": {
+										"all": [
+											{
+												"field": "open",
+												"op": "eq",
+												"value": true
+											},
+											{
+												"field": "selfJoinUntil",
+												"op": "empty"
+											}
+										]
+									}
+								},
+								{
+									"text": "Sign-up has closed. Ask your teacher to change your group.",
+									"when": {
+										"field": "open",
+										"op": "eq",
+										"value": false
+									}
+								}
+							],
+							"itemTitle": "{name}",
+							"itemMeta": [
+								{
+									"count": "free",
+									"one": "{count} free place",
+									"other": "{count} free places"
+								},
+								"{members}"
+							],
+							"itemActions": [
+								{
+									"id": "join-work-group",
+									"type": "api-call",
+									"label": "Join",
+									"method": "POST",
+									"url": "/apps/learniq/api/work-groups/@item.id/join",
+									"visibleWhen": {
+										"all": [
+											{
+												"field": "group.open",
+												"op": "eq",
+												"value": true
+											},
+											{
+												"field": "group.joined",
+												"op": "eq",
+												"value": false
+											},
+											{
+												"field": "item.free",
+												"op": "gt",
+												"value": 0
+											}
+										]
+									}
+								},
+								{
+									"id": "move-work-group",
+									"type": "api-call",
+									"label": "Move here",
+									"method": "POST",
+									"url": "/apps/learniq/api/work-groups/@item.id/join",
+									"visibleWhen": {
+										"all": [
+											{
+												"field": "group.open",
+												"op": "eq",
+												"value": true
+											},
+											{
+												"field": "group.joined",
+												"op": "eq",
+												"value": true
+											},
+											{
+												"field": "item.mine",
+												"op": "eq",
+												"value": false
+											},
+											{
+												"field": "item.free",
+												"op": "gt",
+												"value": 0
+											}
+										]
+									}
+								},
+								{
+									"id": "leave-work-group",
+									"type": "api-call",
+									"label": "Leave",
+									"method": "POST",
+									"url": "/apps/learniq/api/work-groups/@item.id/leave",
+									"visibleWhen": {
+										"all": [
+											{
+												"field": "group.open",
+												"op": "eq",
+												"value": true
+											},
+											{
+												"field": "item.mine",
+												"op": "eq",
+												"value": true
+											}
+										]
+									}
+								}
+							],
+							"columns": 2,
+							"emptyText": "Your teachers have not made work groups for your classes yet.",
+							"groupEmptyText": "No work groups in this set"
+						}
+					}
+				],
+				"layout": [
+					{
+						"id": 1,
+						"widgetId": "my-work-groups",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 8,
+						"showTitle": false
+					}
+				]
+			}
 		},
 		{
 			"id": "CourseCatalogue",
@@ -526,10 +689,154 @@
 		{
 			"id": "MyElectives",
 			"route": "/my-electives",
-			"type": "custom",
+			"type": "dashboard",
 			"title": "Optional lessons",
-			"component": "MyElectives",
-			"_note": "timetabling-elective-lesson-signup: open offers the learner may sign up for, through GET /api/electives; sign-up and withdrawal go through learniq's own endpoints so ElectiveSignUpRules decides."
+			"_note": "timetabling-elective-lesson-signup: open offers the learner may sign up for, through GET /api/electives, one group of cards per offer and one card per lesson with its time, free places and window. Sign up and Withdraw go through learniq's own endpoints so ElectiveSignUpRules decides; a refusal comes back as the server's reason. Sign up names the lesson's session, else its timetable reference (the server takes sessionId when it is set). A library grouped-cards widget, so no custom view (nextcloud-vue grouped-cards-item-actions).",
+			"config": {
+				"allowEdit": false,
+				"showActionsMenu": false,
+				"widgets": [
+					{
+						"id": "my-electives",
+						"type": "grouped-cards",
+						"title": "Optional lessons",
+						"content": {
+							"endpointSource": {
+								"url": "/apps/learniq/api/electives"
+							},
+							"groupsPath": "offers",
+							"itemsKey": "lessons",
+							"groupTitle": "{name}",
+							"groupLines": [
+								"{description}"
+							],
+							"actions": [
+								{
+									"id": "to-keuzedelen",
+									"type": "open-page",
+									"label": "Choose a keuzedeel",
+									"target": "MyKeuzedelen"
+								}
+							],
+							"itemTitle": "{startsAt|datetime}",
+							"itemMeta": [
+								"{title}",
+								{
+									"count": "freePlaces",
+									"one": "{count} place free",
+									"other": "{count} places free"
+								},
+								{
+									"text": "You are signed up",
+									"when": {
+										"field": "mySignUpId",
+										"op": "notEmpty"
+									}
+								},
+								{
+									"text": "Sign-up opens {opensAt|datetime}",
+									"when": {
+										"all": [
+											{
+												"field": "windowOpen",
+												"op": "eq",
+												"value": false
+											},
+											{
+												"field": "opensLater",
+												"op": "eq",
+												"value": true
+											}
+										]
+									}
+								},
+								{
+									"text": "Sign-up has closed",
+									"when": {
+										"all": [
+											{
+												"field": "windowOpen",
+												"op": "eq",
+												"value": false
+											},
+											{
+												"field": "opensLater",
+												"op": "eq",
+												"value": false
+											}
+										]
+									}
+								}
+							],
+							"itemActions": [
+								{
+									"id": "withdraw-elective",
+									"type": "api-call",
+									"label": "Withdraw",
+									"method": "POST",
+									"url": "/apps/learniq/api/elective-sign-ups/@item.mySignUpId/withdraw",
+									"visibleWhen": {
+										"all": [
+											{
+												"field": "item.mySignUpId",
+												"op": "notEmpty"
+											},
+											{
+												"field": "item.windowOpen",
+												"op": "eq",
+												"value": true
+											}
+										]
+									}
+								},
+								{
+									"id": "sign-up-elective",
+									"type": "api-call",
+									"label": "Sign up",
+									"method": "POST",
+									"url": "/apps/learniq/api/electives/@group.id/sign-up",
+									"payload": {
+										"sessionId": "@item.sessionId",
+										"timetableSessionRef": "@item.timetableSessionRef"
+									},
+									"visibleWhen": {
+										"all": [
+											{
+												"field": "item.mySignUpId",
+												"op": "empty"
+											},
+											{
+												"field": "item.windowOpen",
+												"op": "eq",
+												"value": true
+											},
+											{
+												"field": "item.freePlaces",
+												"op": "gt",
+												"value": 0
+											}
+										]
+									}
+								}
+							],
+							"columns": 1,
+							"emptyText": "There are no optional lessons for you right now.",
+							"groupEmptyText": "This offer has no lessons yet"
+						}
+					}
+				],
+				"layout": [
+					{
+						"id": 1,
+						"widgetId": "my-electives",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 8,
+						"showTitle": false
+					}
+				]
+			}
 		},
 		{
 			"id": "MyEvaluations",

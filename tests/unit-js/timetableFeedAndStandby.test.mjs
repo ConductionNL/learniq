@@ -83,35 +83,6 @@ test('standby duty is empty when the answer has no list or the call fails', asyn
 	assert.deepEqual(await api.fetchMyStandby('a', 'b'), [])
 })
 
-test('the feed exists only when the server says exactly true', async () => {
-	const calls = stub('get', () => ({ data: { exists: true } }))
-	assert.equal(await api.fetchCalendarFeedStatus(), true)
-	assert.deepEqual(calls, [['/index.php/apps/learniq/api/timetable/feed']])
-
-	stub('get', () => ({ data: { exists: 'yes' } }))
-	assert.equal(await api.fetchCalendarFeedStatus(), false)
-
-	stub('get', () => ({ data: {} }))
-	assert.equal(await api.fetchCalendarFeedStatus(), false)
-})
-
-test('creating the feed posts and returns both addresses as strings', async () => {
-	const calls = stub('post', () => ({ data: { url: 'https://cloud.test/feed.ics', webcalUrl: 'webcal://cloud.test/feed.ics' } }))
-
-	assert.deepEqual(await api.createCalendarFeed(), { url: 'https://cloud.test/feed.ics', webcalUrl: 'webcal://cloud.test/feed.ics' })
-	assert.deepEqual(calls, [['/index.php/apps/learniq/api/timetable/feed']])
-
-	stub('post', () => ({ data: null }))
-	assert.deepEqual(await api.createCalendarFeed(), { url: '', webcalUrl: '' })
-})
-
-test('removing the feed deletes it', async () => {
-	const calls = stub('delete', () => ({ data: null }))
-
-	assert.equal(await api.removeCalendarFeed(), undefined)
-	assert.deepEqual(calls, [['/index.php/apps/learniq/api/timetable/feed']])
-})
-
 test('a session is learniq\'s own when it has an id and no other source', () => {
 	assert.equal(api.isLearniqSession({ id: 'x' }), true)
 	assert.equal(api.isLearniqSession({ id: 'x', source: 'learniq' }), true)

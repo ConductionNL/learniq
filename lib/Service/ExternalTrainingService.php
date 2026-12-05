@@ -265,7 +265,13 @@ class ExternalTrainingService implements ExternalTrainingServiceInterface {
 	 *
 	 * @return array<string,mixed> The Credential object payload to save.
 	 *
+	 * The credential's `kind` is `certificate`: the Credential schema allows
+	 * diploma, certificate, badge or microcredential, and an outside training is
+	 * proven by the provider's certificate; `source: manual` and the record's
+	 * `credentialId` say where it came from.
+	 *
 	 * @spec openspec/changes/archive/2026-06-15-external-training-recording/tasks.md
+	 * @spec openspec/changes/publish-and-sign-as-object-actions/tasks.md#5-tests-and-retirement
 	 */
 	public function buildManualCredentialPayload(array $record, string $issuedBy): array {
 		// ExternalTrainingRecord.learnerId is already the LearnerProfile uuid,
@@ -276,7 +282,7 @@ class ExternalTrainingService implements ExternalTrainingServiceInterface {
 		return [
 			'learnerId' => $learnerId,
 			'learnerUserId' => $this->profileUserId(profileId: $learnerId),
-			'kind' => 'external-training',
+			'kind' => 'certificate',
 			'issuedAt' => (string)($record['completedAt'] ?? ''),
 			'expiresAt' => ($record['validUntil'] ?? null),
 			'issuedBy' => $issuedBy,
