@@ -391,26 +391,7 @@ class IntegrityListenerRegistrar {
 			event: ObjectUpdatedEvent::class,
 			listener: LearnerGroupLabelCascade::class
 		);
-		// A company booking follows its participants' enrolments, birth dates and
-		// names, deferred (employer-portal-audience).
-		$context->registerEventListener(
-			event: ObjectCreatedEvent::class,
-			listener: EmployerBookingCascade::class
-		);
-		$context->registerEventListener(
-			event: ObjectUpdatedEvent::class,
-			listener: EmployerBookingCascade::class
-		);
-		// A course notice's sender line, enrolment line and link, on every save
-		// (notices-name-their-sender-and-link-their-action T3).
-		$context->registerEventListener(
-			event: ObjectCreatingEvent::class,
-			listener: CourseNoticeStamp::class
-		);
-		$context->registerEventListener(
-			event: ObjectUpdatingEvent::class,
-			listener: CourseNoticeStamp::class
-		);
+		$this->registerEmployerListeners(context: $context);
 		$this->registerCourseDayStatus(context: $context);
 		// Who entered a week of hours, when, for which student and for which
 		// school, all from the placement the week names: the pupil's form may
@@ -524,4 +505,35 @@ class IntegrityListenerRegistrar {
 			listener: CourseDayStatusCascade::class
 		);
 	}//end registerCourseDayStatus()
+	/**
+	 * The employer portal's listeners: a company booking follows its
+	 * participants' enrolments, birth dates and names, deferred
+	 * (employer-portal-audience); a course notice gets its sender line,
+	 * enrolment line and link on every save
+	 * (notices-name-their-sender-and-link-their-action T3).
+	 *
+	 * @param IRegistrationContext $context The registration context.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-company-reads-the-institutes-messages-about-its-enrolments
+	 */
+	private function registerEmployerListeners(IRegistrationContext $context): void {
+		$context->registerEventListener(
+			event: ObjectCreatedEvent::class,
+			listener: EmployerBookingCascade::class
+		);
+		$context->registerEventListener(
+			event: ObjectUpdatedEvent::class,
+			listener: EmployerBookingCascade::class
+		);
+		$context->registerEventListener(
+			event: ObjectCreatingEvent::class,
+			listener: CourseNoticeStamp::class
+		);
+		$context->registerEventListener(
+			event: ObjectUpdatingEvent::class,
+			listener: CourseNoticeStamp::class
+		);
+	}//end registerEmployerListeners()
 }//end class
