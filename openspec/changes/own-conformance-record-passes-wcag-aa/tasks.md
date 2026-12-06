@@ -18,6 +18,7 @@ Moved from `capability-rows-say-what-they-do` task 2.15 (decision 30 Nov 2026 02
   1.2.2 captions: a video material had no way to carry captions. Material gains `captionsUrl`/`captionsLanguage` and the lesson player renders them as a captions track on by default (`src/utils/captionTrack.js`, `tests/unit-js/captionTrack.test.mjs`).
 - [x] 2.2 Rerun the audit on the fixed pages.
   2026-11-30: with every fix in the bundle (nextcloud-vue#2569's build included) admin 364/364 scanned, 0 violations; teacher and learner reruns of the fixed pages clean. Repeat FlowDetail and FraudCaseDetail on the release build after the raise.
+  2026-12-06: repeated on learniq development ede86a0f with `@conduction/nextcloud-vue` 2.312.0-dev.23 (holds nextcloud-vue#2569): FlowDetail and FraudCaseDetail as admin, 0 violations each (axe leaves one `color-contrast` incomplete on each for a human, as on every page). `wcag-audit.spec.ts` now opens FlowDetail on a flow from OpenRegister's native flow store (`/api/flows?app=learniq`); its lookup in the `flows` object register found none, so the page read as unreachable.
 
 ## 3. Ship the record
 
