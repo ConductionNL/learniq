@@ -348,7 +348,7 @@ class CredentialReissueServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/credentials-certificate-pdf/specs/certification/spec.md#requirement-reissuing-renders-the-pdf-again
+	 * @spec openspec/changes/archive/2026-12-06-credentials-certificate-pdf/specs/certification/spec.md#requirement-reissuing-renders-the-pdf-again
 	 */
 	public function testAReissueRendersThePdfAgainOnTheCurrentTemplate(): void {
 		$service = $this->service();
@@ -375,7 +375,7 @@ class CredentialReissueServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/credentials-certificate-pdf/specs/certification/spec.md#requirement-issuing-a-certificate-renders-its-pdf-fail-soft
+	 * @spec openspec/changes/archive/2026-12-06-credentials-certificate-pdf/specs/certification/spec.md#requirement-issuing-a-certificate-renders-its-pdf-fail-soft
 	 */
 	public function testAFailedRenderIsRecordedAndTheReissueGoesOn(): void {
 		$service = $this->service();

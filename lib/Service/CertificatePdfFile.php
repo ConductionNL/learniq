@@ -22,7 +22,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/credentials-certificate-pdf/specs/certification/spec.md#requirement-only-the-holder-and-the-certificates-managers-download-the-pdf
+ * @spec openspec/changes/archive/2026-12-06-credentials-certificate-pdf/specs/certification/spec.md#requirement-only-the-holder-and-the-certificates-managers-download-the-pdf
  */
 
 declare(strict_types=1);
@@ -40,7 +40,7 @@ use Throwable;
 /**
  * Reads a rendered certificate PDF by its document reference.
  *
- * @spec openspec/changes/credentials-certificate-pdf/specs/certification/spec.md#requirement-only-the-holder-and-the-certificates-managers-download-the-pdf
+ * @spec openspec/changes/archive/2026-12-06-credentials-certificate-pdf/specs/certification/spec.md#requirement-only-the-holder-and-the-certificates-managers-download-the-pdf
  */
 class CertificatePdfFile implements CertificatePdfFileInterface {
 
@@ -78,7 +78,7 @@ class CertificatePdfFile implements CertificatePdfFileInterface {
 	 *
 	 * @return string|null The PDF bytes.
 	 *
-	 * @spec openspec/changes/credentials-certificate-pdf/specs/certification/spec.md#requirement-only-the-holder-and-the-certificates-managers-download-the-pdf
+	 * @spec openspec/changes/archive/2026-12-06-credentials-certificate-pdf/specs/certification/spec.md#requirement-only-the-holder-and-the-certificates-managers-download-the-pdf
 	 */
 	public function read(string $documentRef): ?string {
 		$documentRef = trim($documentRef);
@@ -112,7 +112,7 @@ class CertificatePdfFile implements CertificatePdfFileInterface {
 	 *
 	 * @return Node|null
 	 *
-	 * @spec openspec/changes/credentials-certificate-pdf/tasks.md#task-5.1
+	 * @spec openspec/changes/archive/2026-12-06-credentials-certificate-pdf/tasks.md#task-5.1
 	 */
 	private function node(int $fileId): ?Node {
 		$storageUser = $this->appConfig->getValueString(self::FILINQ_APP, self::STORAGE_USER_KEY, '');

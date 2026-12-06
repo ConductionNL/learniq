@@ -49,7 +49,7 @@ interface CertificatePdfDelegationServiceInterface {
 	 *
 	 * @return array<string,mixed> The Credential with the render outcome applied.
 	 *
-	 * @spec openspec/changes/credentials-certificate-pdf/specs/certification/spec.md#requirement-issuing-a-certificate-renders-its-pdf-fail-soft
+	 * @spec openspec/changes/archive/2026-12-06-credentials-certificate-pdf/specs/certification/spec.md#requirement-issuing-a-certificate-renders-its-pdf-fail-soft
 	 */
 	public function render(array $credential, array $course): array;
 }//end interface

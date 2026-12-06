@@ -11,7 +11,7 @@
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link      https://github.com/ConductionNL/learniq
  *
- * @spec openspec/changes/credentials-certificate-pdf/tasks.md#task-2.3
+ * @spec openspec/changes/archive/2026-12-06-credentials-certificate-pdf/tasks.md#task-2.3
  */
 
 declare(strict_types=1);
