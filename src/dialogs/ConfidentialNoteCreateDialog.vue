@@ -23,12 +23,14 @@
 				:label="t('learniq', 'Short name of the case')"
 				:helperText="t('learniq', 'Leave names out.')"
 				:disabled="busy"
+				required
 				data-testid="confidential-note-title" />
 			<NcTextArea
 				v-model="form.note"
 				:label="t('learniq', 'Note')"
 				:helperText="t('learniq', 'What was discussed and agreed. Only you and the people you add can read it.')"
 				:disabled="busy"
+				required
 				rows="4"
 				data-testid="confidential-note-note" />
 			<DialogUserSelect
@@ -44,6 +46,7 @@
 					:options="statusOptions"
 					:reduce="(option) => option.value"
 					:clearable="false"
+					:required="true"
 					:disabled="busy"
 					label="label" />
 				<NcTextField
@@ -54,6 +57,7 @@
 					:disabled="busy" />
 			</div>
 			<DialogNoticeFallback :notice="notice" />
+			<DialogMissingFields :fields="missingLabels" />
 		</div>
 		<template #actions>
 			<CnDialogActions
@@ -70,16 +74,17 @@
 <script>
 import { CnDialog, CnDialogActions } from '@conduction/nextcloud-vue'
 import { NcSelect, NcTextArea, NcTextField } from '@nextcloud/vue'
+import DialogMissingFields from './DialogMissingFields.vue'
 import DialogNoticeFallback from './DialogNoticeFallback.vue'
 import DialogUserSelect from './DialogUserSelect.vue'
-import { canSaveConfidentialNote, confidentialNoteBody } from './dialogBodies.js'
+import { canSaveConfidentialNote, confidentialNoteBody, missingConfidentialNoteFields } from './dialogBodies.js'
 import { dialogNoticeProps, requestRefusal } from './dialogNotice.js'
 import { announceSaved, callerTenant, createObject, currentUserId } from './dialogRequests.js'
 
 export default {
 	name: 'ConfidentialNoteCreateDialog',
 
-	components: { CnDialog, CnDialogActions, DialogNoticeFallback, DialogUserSelect, NcSelect, NcTextArea, NcTextField },
+	components: { CnDialog, CnDialogActions, DialogMissingFields, DialogNoticeFallback, DialogUserSelect, NcSelect, NcTextArea, NcTextField },
 
 	emits: ['close'],
 
@@ -109,6 +114,18 @@ export default {
 		 */
 		ready() {
 			return canSaveConfidentialNote(this.form)
+		},
+
+		/**
+		 * @return {string[]} The labels of the required fields still empty.
+		 * @spec openspec/changes/own-conformance-record-passes-wcag-aa/tasks.md
+		 */
+		missingLabels() {
+			const labels = {
+				title: this.t('learniq', 'Short name of the case'),
+				note: this.t('learniq', 'Note'),
+			}
+			return missingConfidentialNoteFields(this.form).map((key) => labels[key])
 		},
 
 		/**

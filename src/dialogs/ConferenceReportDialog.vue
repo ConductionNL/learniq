@@ -29,6 +29,7 @@
 					:reduce="(option) => option.value"
 					:loading="loadingSlots"
 					:clearable="false"
+					:required="true"
 					:disabled="busy || Boolean(conferenceSlotId)"
 					label="label"
 					data-testid="conference-report-slot" />
@@ -60,6 +61,7 @@
 				{{ t('learniq', 'A draft you can still change. Choose Record report when the report is ready.') }}
 			</p>
 			<DialogNoticeFallback :notice="notice" />
+			<DialogMissingFields :fields="slotId ? [] : [t('learniq', 'Conversation')]" />
 		</div>
 		<template #actions>
 			<NcButton
@@ -88,6 +90,7 @@ import { CnDialog } from '@conduction/nextcloud-vue'
 import { getCurrentUser } from '@nextcloud/auth'
 import { getLanguage } from '@nextcloud/l10n'
 import { NcButton, NcSelect, NcTextArea, NcTextField } from '@nextcloud/vue'
+import DialogMissingFields from './DialogMissingFields.vue'
 import DialogNoticeFallback from './DialogNoticeFallback.vue'
 import { profileName } from '../utils/learnerName.js'
 import { conferenceReportBody, dayLabel } from './dialogBodies.js'
@@ -97,7 +100,7 @@ import { announceSaved, callerTenant, createObject, currentUserId, listObjects, 
 export default {
 	name: 'ConferenceReportDialog',
 
-	components: { CnDialog, DialogNoticeFallback, NcButton, NcSelect, NcTextArea, NcTextField },
+	components: { CnDialog, DialogMissingFields, DialogNoticeFallback, NcButton, NcSelect, NcTextArea, NcTextField },
 
 	props: {
 		/** The ConferenceSlot the report is about, when the opener knows it. */
@@ -112,7 +115,9 @@ export default {
 		return {
 			slots: [],
 			loadingSlots: true,
-			slotId: this.conferenceSlotId,
+			// null, not '', while nothing is picked: NcSelect marks itself
+			// required (WCAG 3.3.2) only for a null value.
+			slotId: this.conferenceSlotId || null,
 			learnerName: '',
 			attendees: '',
 			narrative: '',

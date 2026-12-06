@@ -39,6 +39,7 @@
 				:label="t('learniq', 'What happened')"
 				:helperText="descriptionHelp"
 				:disabled="busy"
+				required
 				rows="4"
 				data-testid="concern-report-description" />
 			<NcTextField
@@ -61,6 +62,7 @@
 				{{ followUpLine }}
 			</p>
 			<DialogNoticeFallback :notice="notice" />
+			<DialogMissingFields :fields="missingLabels" />
 		</div>
 		<template #actions>
 			<CnDialogActions
@@ -78,6 +80,7 @@
 import { CnChoiceCards, CnDialog, CnDialogActions } from '@conduction/nextcloud-vue'
 import { loadState } from '@nextcloud/initial-state'
 import { NcTextArea, NcTextField } from '@nextcloud/vue'
+import DialogMissingFields from './DialogMissingFields.vue'
 import DialogNoticeFallback from './DialogNoticeFallback.vue'
 import { profileName } from '../utils/learnerName.js'
 import {
@@ -85,6 +88,7 @@ import {
 	CONCERN_TOPICS,
 	concernAudience,
 	concernReportBody,
+	missingConcernFields,
 } from './dialogBodies.js'
 import { dialogNoticeProps, requestRefusal } from './dialogNotice.js'
 import { announceSaved, createObject, readObject } from './dialogRequests.js'
@@ -92,7 +96,7 @@ import { announceSaved, createObject, readObject } from './dialogRequests.js'
 export default {
 	name: 'ConcernReportDialog',
 
-	components: { CnChoiceCards, CnDialog, CnDialogActions, DialogNoticeFallback, NcTextArea, NcTextField },
+	components: { CnChoiceCards, CnDialog, CnDialogActions, DialogMissingFields, DialogNoticeFallback, NcTextArea, NcTextField },
 
 	props: {
 		/** The pupil's learner profile uuid, when staff file from the pupil's page. */
@@ -220,6 +224,18 @@ export default {
 		 */
 		ready() {
 			return canSendConcern(this.form)
+		},
+
+		/**
+		 * @return {string[]} The labels of the required fields still empty.
+		 * @spec openspec/changes/own-conformance-record-passes-wcag-aa/tasks.md
+		 */
+		missingLabels() {
+			const labels = {
+				topic: this.t('learniq', 'What is it about'),
+				description: this.t('learniq', 'What happened'),
+			}
+			return missingConcernFields(this.form).map((key) => labels[key])
 		},
 
 		/**
