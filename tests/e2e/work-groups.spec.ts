@@ -95,10 +95,9 @@ test.describe('work groups', () => {
 			await teacher.goto(`${APP}/cohorts/${cohortId}`, {
 				waitUntil: 'domcontentloaded',
 			})
-			const widget = teacher.getByRole('group', {
-				name: 'coh-work-groups',
-				exact: true,
-			})
+			// The widget sits in the page's side column, which draws no named
+			// group around a card; the side item carries the widget id.
+			const widget = teacher.getByTestId('cn-detail-page-side-coh-work-groups')
 			await expect
 				.poll(
 					async () => {
@@ -149,15 +148,15 @@ test.describe('work groups', () => {
 			await page.goto(`${APP}/my-work-groups`, {
 				waitUntil: 'domcontentloaded',
 			})
-			const set = page.locator('.my-work-groups__set', { hasText: setName })
+			const set = page.getByTestId('cn-grouped-cards-group').filter({ hasText: setName })
 			await expect(set).toBeVisible({ timeout: 60_000 })
 
-			const full = set.locator('.my-work-groups__group', {
+			const full = set.getByTestId('cn-grouped-cards-item').filter({
 				hasText: 'Groep vol',
 			})
 			await expect(full.getByRole('button')).toHaveCount(0)
 
-			const free = set.locator('.my-work-groups__group', {
+			const free = set.getByTestId('cn-grouped-cards-item').filter({
 				hasText: 'Groep vrij',
 			})
 			await free.getByRole('button', { name: 'Join', exact: true }).click()
@@ -203,9 +202,19 @@ test.describe('work groups', () => {
 			selfJoinUntil: nextWeek,
 			lifecycle: 'open',
 		})
+		// An assignment is published only with a course or a session
+		// (the publish guard), so it belongs to a course.
+		const courseId = await fx.object('course', {
+			code: `R5-WG-${fx.run}`,
+			name: `r5 Marketing ${fx.run}`,
+			level: 'mbo',
+			language: 'nl',
+			lifecycle: 'published',
+		})
 		const assignmentId = await fx.object('assignment', {
 			title: `r5 Campagneplan ${fx.run}`,
 			maxPoints: 10,
+			courseId,
 			cohortId,
 			groupSubmission: true,
 			workGroupSetName: setName,
@@ -219,9 +228,9 @@ test.describe('work groups', () => {
 			await page.goto(`${APP}/my-work-groups`, {
 				waitUntil: 'domcontentloaded',
 			})
-			const set = page.locator('.my-work-groups__set', { hasText: setName })
+			const set = page.getByTestId('cn-grouped-cards-group').filter({ hasText: setName })
 			await expect(set).toBeVisible({ timeout: 60_000 })
-			const five = set.locator('.my-work-groups__group', {
+			const five = set.getByTestId('cn-grouped-cards-item').filter({
 				hasText: 'Groep 5',
 			})
 			await five

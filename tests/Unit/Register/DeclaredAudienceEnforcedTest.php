@@ -102,6 +102,28 @@ class DeclaredAudienceEnforcedTest extends TestCase {
 	}//end self()
 
 	/**
+	 * The self-match entries of a grade: the caller is the learner in `$field`,
+	 * the grade is published (or revised) and its `visibleFrom` has passed or
+	 * is not set.
+	 *
+	 * @param string $field The object field holding a user id.
+	 *
+	 * @return list<array<string, mixed>>
+	 */
+	private static function released(string $field): array {
+		$rule = static fn (array $visibleFrom): array => [
+			'group' => 'authenticated',
+			'match' => [
+				$field        => '$userId',
+				'lifecycle'   => ['$in' => ['published', 'revised']],
+				'visibleFrom' => $visibleFrom,
+			],
+		];
+
+		return [$rule(['$lte' => '$now']), $rule(['$exists' => false])];
+	}//end released()
+
+	/**
 	 * Assert the exact enforced read audience of each named schema.
 	 *
 	 * @param array<string, list<mixed>> $expected Schema name to read rules.
@@ -118,6 +140,21 @@ class DeclaredAudienceEnforcedTest extends TestCase {
 			);
 		}
 	}//end assertReadAudience()
+
+	/**
+	 * The pupil administration reads the applications, so its start page can
+	 * show the waiting list. The block keeps the staff groups the register's
+	 * read-write role gave the schema before it had a block of its own, for
+	 * read, create and update alike (Ruben, 2 Dec 2026).
+	 *
+	 * @return void
+	 */
+	public function testThePupilAdministrationReadsTheApplications(): void {
+		$this->assertReadAudience(['Application' => [self::I, self::HR, self::CO, self::TL, self::AM]]);
+		$block = self::schemas()['Application']['authorization'];
+		$this->assertSame(self::CASCADE_WRITERS, $block['create']);
+		$this->assertSame(self::CASCADE_WRITERS, $block['update']);
+	}//end testThePupilAdministrationReadsTheApplications()
 
 	/**
 	 * No schema declares an audience in `x-property-rbac` without an
@@ -158,7 +195,7 @@ class DeclaredAudienceEnforcedTest extends TestCase {
 					$value = ['$contains' => '$userId'];
 				}
 
-				if (in_array(['group' => 'authenticated', 'match' => [$field => $value]], $read, true) === false) {
+				if (self::hasSelfEntry(read: $read, field: $field, value: $value) === false) {
 					$unenforced[] = $name . '.' . $field;
 				}
 			}
@@ -166,6 +203,30 @@ class DeclaredAudienceEnforcedTest extends TestCase {
 
 		$this->assertSame([], $unenforced, 'self-match rules without an enforced read entry');
 	}//end testEverySelfMatchIsEnforced()
+
+	/**
+	 * Whether a read entry grants the person in `$field`, possibly narrowed by
+	 * further conditions on the row.
+	 *
+	 * @param list<mixed> $read  The enforced read entries.
+	 * @param string      $field The object field holding a user id.
+	 * @param mixed       $value The match value on that field.
+	 *
+	 * @return bool
+	 */
+	private static function hasSelfEntry(array $read, string $field, mixed $value): bool {
+		foreach ($read as $entry) {
+			if (is_array($entry) === true
+				&& ($entry['group'] ?? null) === 'authenticated'
+				&& array_key_exists($field, ($entry['match'] ?? [])) === true
+				&& $entry['match'][$field] === $value
+			) {
+				return true;
+			}
+		}
+
+		return false;
+	}//end hasSelfEntry()
 
 	/**
 	 * A match can only compare a field on the row, so every matched field is
@@ -192,7 +253,8 @@ class DeclaredAudienceEnforcedTest extends TestCase {
 
 	/**
 	 * Every group an authorization block names is one the register declares
-	 * (and so provisions), or the `authenticated` pseudo-group.
+	 * (and so provisions), the `authenticated` pseudo-group, or Nextcloud's
+	 * own `admin` group.
 	 *
 	 * @return void
 	 */
@@ -200,6 +262,7 @@ class DeclaredAudienceEnforcedTest extends TestCase {
 		self::schemas();
 		$declared = array_keys(self::$register['components']['securitySchemes']['oauth2']['flows']['authorizationCode']['scopes']);
 		$declared[] = 'authenticated';
+		$declared[] = 'admin';
 
 		$undeclared = [];
 		foreach (self::schemas() as $name => $schema) {
@@ -225,7 +288,7 @@ class DeclaredAudienceEnforcedTest extends TestCase {
 	 * teaching staff read them for rosters, gradebooks and progress views.
 	 * Enrolment, GradeEntry and FinalGrade add instructors and team-leads
 	 * beyond their declared audience because CohortGradebookView and
-	 * GradeImpactDetail read them; Enrolment keeps hr and compliance-officers
+	 * GradeImpactDetail read them; Enrolment keeps hr, compliance-officers and administration-managers
 	 * for the admin dashboard; ReportCard adds instructors for the teacher
 	 * comment in RapportvergaderingReviewView; EngagementRiskFlag is read by
 	 * the teacher-view groups because the teacher dashboard counts flags.
@@ -236,8 +299,8 @@ class DeclaredAudienceEnforcedTest extends TestCase {
 		$this->assertReadAudience(
 			[
 				'LessonCompletion'     => [self::I, self::TL, self::C, self::AM, self::self('learnerId')],
-				'Enrolment'            => [self::I, self::TL, self::HR, self::CO, self::self('learnerId'), self::self('managerId')],
-				'GradeEntry'           => [self::I, self::TL, self::CO, self::self('learnerId')],
+				'Enrolment'            => [self::I, self::TL, self::HR, self::CO, self::AM, self::self('learnerId'), self::self('managerId')],
+				'GradeEntry'           => [self::I, self::TL, self::CO, ...self::released(field: 'learnerId')],
 				'FinalGrade'           => [self::I, self::TL, self::CO, self::self('learnerId')],
 				'ReportCard'           => [self::I, self::TL, self::AM, self::self('learnerId')],
 				'CompetencyAttainment' => [self::HR, self::TL, self::AM, self::self('learnerId')],
@@ -334,7 +397,7 @@ class DeclaredAudienceEnforcedTest extends TestCase {
 			[
 				'Credential'             => ['hr', 'compliance-officers', self::self('learnerUserId')],
 				'ExternalTrainingRecord' => ['hr', 'compliance-officers', self::self('learnerUserId'), self::self('submittedBy')],
-				'LearnerProfile'         => ['instructors', 'hr', 'compliance-officers', self::self('ncUserId')],
+				'LearnerProfile'         => ['instructors', 'hr', 'compliance-officers', 'administration-managers', self::self('ncUserId')],
 				'Submission'             => ['instructors', ...$staff, ['group' => 'authenticated', 'match' => ['learnerIds' => ['$contains' => '$userId']]]],
 				'PeerReview'             => [...$staff, self::self('reviewerId')],
 				'SelfAssessment'         => [...$staff, self::self('learnerId')],
@@ -366,8 +429,9 @@ class DeclaredAudienceEnforcedTest extends TestCase {
 		// Enrolment adds one write after the staff grants: the learner's
 		// manager approves or declines a pending self sign-up of their own
 		// report (enrolment-catalogue-self-signup), pinned in
-		// CatalogueSignUpRegisterTest.
-		$learnerWrites = ['Portfolio', 'PortfolioEntry', 'LearningRecordExport', 'LearningRecordShare', 'Enrolment'];
+		// CatalogueSignUpRegisterTest. LessonCompletion adds the learner's own
+		// completion (decision 30 Nov 2026), pinned in LessonCompletionAccessTest.
+		$learnerWrites = ['Portfolio', 'PortfolioEntry', 'LearningRecordExport', 'LearningRecordShare', 'Enrolment', 'LessonCompletion'];
 		$names = [
 			'LessonCompletion', 'Enrolment', 'RolloverPlan', 'TimetableConflict', 'ExamAccommodation',
 			'ItemStatistics', 'AssessmentReliability', 'ItemRevisionFlag', 'GradeEntry', 'FinalGrade',

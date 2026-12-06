@@ -13,7 +13,7 @@ openspec_changes:
 
 ## Purpose
 
-Present per-role dashboard surfaces (ADR-009 §6) as **three group-gated menu items** — Administration / Teaching / My learning — each routing to the shared dashboard component in its role view (admin / teacher / student); menu visibility follows `scholiq-{role}` Nextcloud group membership (admins see all three) and there is no in-page role switcher. Built exclusively on `@conduction/nextcloud-vue` dashboard primitives. Exactly one `CnDashboardPage` renders per route (no dashboard-in-dashboard nesting), and heavy cross-tenant analytics deep-link into launchpad rather than being reimplemented.
+Present per-role dashboard surfaces (ADR-009 §6) as **three group-gated menu items** — Administration / Teaching / My learning — each routing to the shared dashboard component in its role view (admin / teacher / student); menu visibility follows `scholiq-{role}` Nextcloud group membership (admins see all three). The one "Vandaag" item carries the role choice the board learniq/LqDashboard draws (Docent, Mentor) on the page. Built exclusively on `@conduction/nextcloud-vue` dashboard primitives. Exactly one `CnDashboardPage` renders per route (no dashboard-in-dashboard nesting), and heavy cross-tenant analytics deep-link into launchpad rather than being reimplemented.
 
 ## Why
 "Analytics dashboard" (#17, 39 demand) and "Student Analytics" (#18, 34 demand) score in the top 20 canonical features. Insight #16: OSS LMS leaders share dated UX — a modern Vue / NL-Design dashboard surface is the structural differentiator. Eight stories across six roles (mentor pattern view, manager team progress, board compliance %, board renewal report, principal Cito overview, parent grade digest, pupil grade-impact view, civil-servant RADIO progress) anchor this spec.
@@ -37,27 +37,33 @@ Per-role landing dashboards composed via `@conduction/nextcloud-vue` primitives 
 ## Requirements
 
 ### Requirement: Per-role group-gated dashboard menu items
-The system MUST present a **separate top-level dashboard menu item per role** — Administration (admin), Teaching (teacher), My learning (student) — per ADR-009 §6. Each item MUST be visible only to users whose resolved dashboard-view set includes that role, derived server-side from `scholiq-{role}` Nextcloud group membership (with the NC admin group short-circuiting to all three); an admin therefore sees all three items, and the view set always includes `student` so every Scholiq user reaches their own My-learning view. The system MUST NOT render an in-page role switcher. Each menu item routes to the shared dashboard component rendering that role's view (exactly one `CnDashboardPage` per route). The application root route MUST land each user on the dashboard view matching their resolved `primaryRole`; when the role cannot be resolved the system MUST fall back to the least-privileged (student) view.
+The system MUST present one dashboard menu item, "Vandaag", for every role (the boards learniq/LqDashboard and the Vandaag boards per role). A user with more than one role chooses the view on the page with the role choice the board draws (Docent, Mentor); a user with one role gets that view without a choice. Per ADR-009 §6 the view is still resolved per role. Each item MUST be visible only to users whose resolved dashboard-view set includes that role, derived server-side from `scholiq-{role}` Nextcloud group membership (with the NC admin group short-circuiting to all three); an admin therefore sees all three items, and the view set always includes `student` so every Scholiq user reaches their own My-learning view. In the simple structure the role choice is the Today page's view switch: "Docent" holds the Today grid and "Mentor" the open attendance flags of the pupils the reader mentors (`AttendanceFlag.mentorId`), with their count. Each menu item routes to the shared dashboard component rendering that role's view (exactly one `CnDashboardPage` per route). The application root route MUST land each user on the dashboard view matching their resolved `primaryRole`; when the role cannot be resolved the system MUST fall back to the least-privileged (student) view.
 
 #### Scenario: Learner sees only the My learning item and lands on it
 - **GIVEN** a signed-in user in the `scholiq-student` group only
 - **WHEN** they open the Scholiq app
-- **THEN** the navigation shows a single **My learning** dashboard item (no Administration or Teaching item)
+- **THEN** the navigation shows "Vandaag" and no role choice
 - **AND** the app root lands on the student dashboard (my enrolments, my grades, due assignments, mandatory training)
 <!-- @e2e exclude Group-gated nav visibility requires provisioning a `scholiq-student`-only Nextcloud user and logging in as them; the scholiq e2e harness runs a single admin session and cannot switch group membership per test. Verified live instead. -->
 
 #### Scenario: Instructor sees Teaching + My learning
 - **GIVEN** a signed-in user in the `scholiq-teacher` group
 - **WHEN** they open the navigation
-- **THEN** a **Teaching** item and a **My learning** item are shown (no Administration item)
+- **THEN** "Vandaag" opens the teacher view, with the role choice offering the views this user has (Docent, and Mentor when they mentor a group)
 - **AND** the Teaching item renders the teacher dashboard (my courses, assignments to grade, sessions to mark, my cohorts)
 <!-- @e2e exclude Requires a `scholiq-teacher` group member session (multi-user / per-test group membership) that the single-admin scholiq e2e harness cannot provision. Verified live instead. -->
+
+#### Scenario: A teacher switches Today to the mentor view
+<!-- @e2e exclude The Today overlay applies to the teaching roles only, and the learniq e2e harness runs a single admin session on the full structure; covered by tests/unit-js/structureProfile.test.mjs ("Today offers the role choice", "the Mentor view counts and lists the same signals"). -->
+- **GIVEN** a teacher who mentors 3B, on "Vandaag" in the simple structure
+- **WHEN** they choose "Mentor" in the role choice
+- **THEN** the page shows the open attendance flags of the pupils whose mentor they are, with their count, and the choice is kept for their next visit
 
 #### Scenario: Admin sees all three dashboard items
 - **GIVEN** a signed-in user in the Nextcloud admin group
 - **WHEN** they open the navigation
-- **THEN** **Administration**, **Teaching** and **My learning** items are all shown
-- **AND** each routes to its own dashboard view without any in-page role switcher
+- **THEN** "Vandaag" opens the administrator view
+- **AND** the role choice on the page switches to the teacher and learner views; there is no menu item per role
 <!-- @e2e exclude Asserts three group-gated nav items are simultaneously visible to an NC-admin-group member; the admin short-circuit is a server-side group resolution not reproducible as a pure scholiq DOM flow in the current e2e harness. Verified live instead. -->
 
 ### Requirement: Use @conduction/nextcloud-vue dashboard components
@@ -328,6 +334,7 @@ new top-level menu entry is added.
   lives only on the existing People dashboard page
 
 ### Requirement: The engagement tiles of a group teacher count only their own groups
+The boards draw the engagement tiles school-wide on learniq/LqTeacherToday (team leader); the teacher's own-groups version and the no-number case have no board yet.
 When the user's primary role is `instructor`, the teacher dashboard's "Avg. engagement score" and "Open engagement flags" tiles MUST aggregate only engagement rows whose `learnerId` is listed in `learnerIds` of a cohort whose `teacherIds` lists the user. Any other role that reaches the teacher view MUST keep the school-wide tiles. While the scope is loading, and when the scope holds no pupils, a tile MUST NOT ask the server for an unfiltered aggregate.
 
 #### Scenario: The teacher of Groep 7 sees the engagement of Groep 7
@@ -350,6 +357,32 @@ When the user's primary role is `instructor`, the teacher dashboard's "Avg. enga
 - **THEN** both tiles show no number
 - **AND** the dashboard never asks for an unfiltered engagement aggregate
 
+### Requirement: The HR Today subtitle names the school
+
+The Today page MUST end an HR employee's subtitle with the name of the school when the instance holds exactly one `school` row the reader can see. With no school, several schools or a failed read, the subtitle MUST stay the line without a name. The page MUST read the school only for a role whose manifest config has a line that names it.
+
+#### Scenario: One school
+- **GIVEN** an instance with the one school Zuiddrecht College
+- **WHEN** an HR employee opens Today in Dutch
+- **THEN** the line after the date reads "hr-medewerker · schoolbreed, alle locaties van Zuiddrecht College"
+- @e2e exclude covered by `tests/unit-js/schoolName.test.mjs`; measured live on LqHrToday
+
+#### Scenario: Several schools
+- **GIVEN** an instance with two schools
+- **WHEN** an HR employee opens Today in Dutch
+- **THEN** the line after the date reads "hr-medewerker · schoolbreed, alle locaties"
+- @e2e exclude covered by `tests/unit-js/schoolName.test.mjs`
+
+### Requirement: HR reads learners, enrolments, attendance and diplomas on one searchable page
+
+The People dashboard MUST show counts and short lists of learners, enrolments, attendance and certificates for the whole school, and a search across them. The menu entry MUST be visible to `hr` among the staff groups.
+
+#### Scenario: An HR officer searches the People dashboard
+
+- **GIVEN** an HR officer
+- **WHEN** they open the People dashboard and type a learner's name
+- **THEN** the page shows the four counts and the matching learner
+
 ## Standards
 NL Design System, WCAG 2.1 AA, Schema.org `Dataset` / `Observation`, Caliper Analytics for event source.
 
@@ -360,3 +393,328 @@ See `docs/ARCHITECTURE.md`. Uses: `RoleAssignment`, `DashboardPreference`. Reads
 - Custom-report builder (V2; launchpad territory).
 - Cross-tenant benchmarking / sectoraal vergelijken (launchpad + Specter feeds).
 - Mobile-native apps (responsive Vue is MVP).
+
+### Requirement: REQ-STD-001 The start page is Today for the teaching roles in the simple structure
+
+In the simple structure the page at `/` MUST be a typed dashboard titled Today for a user whose primary role is `instructor`, `coordinator`, `administration-manager` or `admin`. For every other role, and in the full structure, the page MUST be the role dashboard the manifest declares. The page MUST keep its id and its address, and MUST hold library widgets only.
+
+#### Scenario: An administrator opens learniq on the simple structure and lands on Today
+- **GIVEN** `menu_structure` is unset or `simple`
+- **WHEN** a Nextcloud administrator opens learniq
+- **THEN** the page MUST be titled Today
+- **AND** it MUST show "Mijn lessen vandaag" with a link to "Weekrooster", and the counters "Lessen vandaag", "Deze week", "In te leveren", "Ongeoorloofd", "Na te kijken" and "Aanwezig vandaag"
+- **AND** the Teaching dashboard MUST be one card away
+
+#### Scenario: A school's teacher reads the counters of her own day
+@e2e exclude Example-set wording; the boards wilgenboom/LqToday and vaartveld/LqToday are the reference.
+- **GIVEN** a teacher in an example school set
+- **WHEN** she opens Today
+- **THEN** in the primary school she reads "Verwacht in de klas" and "Wacht op u"
+- **AND** in the secondary school she reads "Na te kijken" and "Afwezig gemeld"
+
+#### Scenario: A learner keeps the role dashboard
+@e2e exclude A comparison of built pages per role; asserted in tests/unit-js/structureProfile.test.mjs with the library's buildManifest and visibleIf evaluator.
+- **GIVEN** a user whose primary role is not one of the four
+- **WHEN** the simple structure is built
+- **THEN** the page at `/` MUST equal the manifest's page
+
+#### Scenario: The full structure is unchanged
+@e2e exclude A comparison of built pages per role; asserted in tests/unit-js/structureProfile.test.mjs.
+- **GIVEN** `menu_structure` is `full`
+- **WHEN** the manifest is built for any role
+- **THEN** the page at `/` MUST equal the manifest's page
+
+#### Scenario: A condition nobody can judge leaves the page alone
+@e2e exclude A rule on the build function; asserted in tests/unit-js/structureProfile.test.mjs.
+- **GIVEN** an overlay with a `when` and no evaluator
+- **WHEN** the manifest is built
+- **THEN** the overlay MUST be skipped
+
+### Requirement: REQ-STD-002 Every number on Today opens the list it counts
+
+Each of the four counts "Lessen vandaag", "Deze week", "In te leveren" and "Ongeoorloofd" MUST be a filter on fields the schema has, and MUST open a list of the same schema with the same filter: either a list that carries that filter itself, or a list opened with the filter in the address. "Na te kijken" and "Aanwezig vandaag" are figures and open nothing. A tile label MUST be at most eighteen characters. The First today card MUST show only when its count is above zero, and its button MUST open exactly the records it counts.
+
+#### Scenario: A tile and its list agree
+@e2e exclude A comparison of each tile's filter with its list's filter or address; asserted in tests/unit-js/structureProfile.test.mjs against the register.
+- **GIVEN** a count on Today
+- **WHEN** its filter and its link are read
+- **THEN** every field in the filter MUST exist on the schema
+- **AND** the list it opens MUST show the same schema with the same filter
+
+#### Scenario: Nothing open, no card
+@e2e exclude A reading of the card's condition; asserted in tests/unit-js/structureProfile.test.mjs. The live card depends on seeded attendance flags.
+- **GIVEN** no attendance flag is open
+- **WHEN** Today renders
+- **THEN** the First today card MUST NOT show
+
+### Requirement: REQ-STD-003 Today links no page a role could not already reach
+
+Every page Today links for a role MUST be a page the full menu puts within one step for that role.
+
+#### Scenario: The links follow the role
+@e2e exclude A comparison per role; asserted in tests/unit-js/structureProfile.test.mjs.
+- **GIVEN** one of the four roles
+- **WHEN** the links on Today are read
+- **THEN** each MUST open a page the full menu offers that role, in the menu or one step from it
+
+### Requirement: REQ-STD-004 Today is laid out in two columns as the board draws it
+
+Under the attention card, Today MUST show a main column with "Mijn lessen vandaag" and "Signalen in mijn groepen", and a side column with the six counters in two columns, then "Nakijken" and "Berichten van ouders", so no label is cut. The lessons list MUST read sessions that start today and open a lesson and the Lessons today list; the flags list MUST read open flags and open a flag and the Attendance flags list with the same filter. Both lists MUST be library widgets. Other dashboards MUST follow below at full width.
+
+#### Scenario: The two lists open what they show
+@e2e exclude A reading of the two widgets against the pages, asserted in structureProfile.test.mjs.
+- **GIVEN** the Today dashboard
+- **WHEN** its lists are read
+- **THEN** each row opens a detail page of the schema the list reads
+- **AND** "View all" opens an index page of that schema with the same filter
+
+#### Scenario: The columns hold what the board draws
+@e2e exclude A reading of the layout, asserted in structureProfile.test.mjs.
+- **GIVEN** the Today dashboard
+- **WHEN** its layout is read
+- **THEN** the lessons and the signals sit at the left
+- **AND** the six counters sit at the right in two columns, with "Nakijken" and "Berichten van ouders" under them
+
+### Requirement: The teacher dashboard of a group teacher lists only their own groups
+When the user's primary role is `instructor`, the teacher dashboard's cohort list MUST show only cohorts whose `teacherIds` lists the user. Its session and assignment lists MUST show only rows whose `cohortId` is one of those cohorts. Its course list MUST show only the courses those cohorts run: their `courseId`, and the `courseIds` of their programme. Any other role that reaches the teacher view MUST keep the school-wide lists. A list whose scope is empty MUST show no rows and MUST NOT ask the server for an unfiltered list. Each list MUST show fields its schema declares, never a raw reference id.
+
+#### Scenario: The teacher of Groep 7 sees Groep 7
+@e2e exclude Dashboard list scoping; pinned by tests/unit-js/teacherScope.test.mjs (the scope is the cohorts the teacher teaches and the courses they run; each widget gets the filter of its schema), and checked live as po-leerkracht-09.
+- **GIVEN** `po-leerkracht-09` teaches Groep 7 and no other group
+- **WHEN** they open the teacher dashboard
+- **THEN** "Mijn groepen" lists Groep 7 only
+- **AND** the session and assignment lists show only Groep 7's rows
+- **AND** the course list shows only the courses Groep 7 runs
+
+#### Scenario: A coordinator keeps the school-wide view
+@e2e exclude Dashboard list scoping; pinned by tests/unit-js/teacherScope.test.mjs (only a group teacher is scoped; school-wide roles get no filter), and checked live as po-ib-01 and po-directeur-01.
+- **GIVEN** `po-ib-01` is a coordinator
+- **WHEN** they open the teacher dashboard
+- **THEN** the lists show every group in the school
+
+#### Scenario: A teacher without a group sees empty lists
+@e2e exclude Dashboard list scoping; pinned by tests/unit-js/teacherScope.test.mjs (a teacher without a group gets lists that match nothing, not the whole school).
+- **GIVEN** a new teacher who teaches no group yet
+- **WHEN** they open the teacher dashboard
+- **THEN** the session, assignment and course lists are empty
+- **AND** the dashboard never asks for those lists without a filter
+
+#### Scenario: The lists show names, not ids
+@e2e exclude Column choice; pinned by tests/unit-js/teacherScope.test.mjs (every column of the teacher widgets is a field the schema has).
+- **WHEN** a teacher opens the teacher dashboard
+- **THEN** the cohort list shows each group's name, period and status, not a programme uuid
+- **AND** the session and assignment lists show each row's title
+
+### Requirement: Today shows one First today card per role, from the role's ordered rules
+
+For the group teacher, subject teacher, mentor, intern begeleider and head of school, Today MUST show at most one First today card: the first rule of that role's ordered list (design.md) that has at least one row, as one sentence, one line of context and at most two actions. When no rule has a row, no card MUST show.
+
+#### Scenario: Meester Daan before 8.45
+@e2e exclude spec-only proposal; rule order asserted in the rule list's unit tests
+- **GIVEN** groep 7's register for Monday 5 October is not filled and two pupils were reported absent by their parents
+- **WHEN** Daan opens Today at 8.30
+- **THEN** the card reads "Het register van vandaag is nog niet ingevuld" with "Twee leerlingen zijn afgemeld door hun ouders" and the action "Register invullen"
+
+#### Scenario: Nothing first
+@e2e exclude spec-only proposal; the empty case is asserted in FirstTodayRulesTest
+- **GIVEN** the register is filled and nothing waits
+- **WHEN** Daan opens Today
+- **THEN** no First today card shows
+
+### Requirement: A mentor switches Today to her mentor class
+
+A teacher who is the mentor of a cohort MUST be able to switch Today between Docent and Mentor; the Mentor view MUST narrow signals, conference counts and messages to the pupils of her mentor class. A teacher who is no mentor MUST NOT see the switch.
+
+#### Scenario: Mevrouw Kramer as mentor
+@e2e exclude staff screen; spec-only proposal
+- **GIVEN** Sanne Kramer is mentor of H4b
+- **WHEN** she switches to Mentor
+- **THEN** she reads "Mentorgesprekken volgende week, 16 van 27 gepland" and the signals of H4b only
+
+### Requirement: Each role tile counts what that role acts on and opens the list it counts
+
+Today MUST offer per role the tiles of the proposal's table that learniq can count: registers not filled, parent reports waiting, submissions to mark, conference times chosen and to confirm, plans ending without evaluation, registers filled per group, pupils with three or more insufficient grades per year, lessons cancelled today, leave to decide. Each tile MUST open the list it counts with the same filter, and MUST count only rows the user may read.
+
+#### Scenario: The directeur at 9.05
+@e2e exclude staff screen; spec-only proposal
+- **GIVEN** seven of eight groups filled their register
+- **WHEN** the directeur opens Today
+- **THEN** "Aanwezigheid per groep" reads "7 van 8 registers ingevuld", and opening it lists groep 3 as not filled
+
+### Requirement: A teacher's Today lists her own lessons of the day with what each register says
+
+Today's "My lessons today" (board vaartveld/LqToday, "Mijn lessen vandaag") MUST list the reader's own lessons of today in order: a lesson she covers, a lesson whose course the group's subject teacher assignments give her, a lesson without a course in a group she mentors, and every lesson of a group without subject teacher assignments. Each row MUST show its lesson hour and time, subject and group, its room and what its register says: Filled in with the saved marks (present, ill, late, absent), To fill in when it started without marks with an action that opens the roll call of that lesson, Later with the group's size, or Cancelled. Her first lesson still to start that is not cancelled MUST say it is her next lesson. A lesson hour between two of her lessons MUST show as a free period. The list MUST read only groups whose register she may open (GET /api/today/lessons).
+
+#### Scenario: Pieter Jansen at the break
+- **GIVEN** Pieter Jansen teaches Nederlands in 3HV-B in the 1st and 4th hour, mentors it, and filled the register of the 1st hour (25 present, 1 ill, 1 late)
+- **WHEN** he opens Today at 10:15
+- **THEN** he reads "1 · Nederlands · 3HV-B · 08:30 - 09:20 · Lokaal 1.12 · 25 aanwezig, 1 ziek, 1 te laat" with "Ingevuld", then "Tussenuur" for the 2nd and 3rd hour, then the 4th hour with "uw volgende les" and "Straks", and the Mentoruur in the 6th hour; Wiskunde A and Economie of 3HV-B are not in his list
+
+### Requirement: A lesson on a teacher's Today that holds a test says so
+
+On Today's "My lessons today" a lesson of hers that holds a test (a published assignment on that lesson that counts in a plan, curriculumPlanComponentId) MUST name the test on its line after the pupils, and a lesson still to come MUST read "Test" ("Toets") in its pill instead of "Later" (board vaartveld/LqToday, "Lokaal 1.12 · 25 leerlingen · SO spelling" with pill Toets). A lesson whose register is filled in or to fill in keeps that state in its pill; a cancelled lesson names no test.
+
+#### Scenario: Sander Bos's SO
+- **GIVEN** Sander Bos teaches Wiskunde A in 3HV-B in the 3rd hour today and the published assignment "SO paragraaf 3.2" on that lesson counts in the plan
+- **WHEN** he opens Today before that lesson
+- **THEN** its row reads "Lokaal 2.14 · 27 leerlingen · SO paragraaf 3.2 · uw volgende les" with the pill Toets
+
+### Requirement: A teacher's Today lists the hand-ins she has to mark, per assignment
+
+Today's "Marking" (board vaartveld/LqToday, "Nakijken") MUST list, per published or closed assignment of the reader's own groups whose course is hers (by the group's subject teacher assignments, as for her lessons), how many pupils handed in out of the pupils it is for, how many of those hand-ins she marked (a hand-in is marked when it carries a grade or was returned), and what its deadline says: today is the last day, the day it closes, or the day it closed. Each row MUST show a bar of the marked share and open the assignment. An assignment MUST show while it holds hand-ins she has not marked, or while it is published and due within a week; the latest deadline comes first, at most five rows. The answer MUST also carry the hand-ins to mark, the assignments with work to mark and the hand-ins that came in today (GET /api/today/review).
+
+#### Scenario: Pieter Jansen's reading reports
+- **GIVEN** Pieter Jansen teaches Nederlands in 3HV-B, the Leesverslag of 3HV-B (27 pupils) is due today and 19 pupils handed it in, none marked, and Wiskunde A of 3HV-B (taught by Sander Bos) has hand-ins too
+- **WHEN** he opens Today
+- **THEN** Nakijken reads "Leesverslag · 3HV-B", "19 van 27 ingeleverd · vandaag is de laatste dag" and "0 van 19 nagekeken" with an empty bar, and the Wiskunde A assignment is not in his list
+
+### Requirement: A teacher's Today lists the pupils absent in her lessons, with why
+
+Today's "Absent in my lessons" (board vaartveld/LqToday, "Afwezig in mijn lessen") MUST list the pupils who miss one of the reader's own lessons of today (her lessons as in My lessons today, cancelled lessons left out): a pupil with an approved or open absence report that covers today and that lesson's hour (a report without lesson hours covers the whole day), and a pupil the lesson's register marks absent. Each row MUST show the pupil and group with their initials and why: for an illness that began before today since when ("Ziek sinds vrijdag"); otherwise the reason (Ziek for an illness, else the reporter's own words, else its category), its lesson hours when the report names them, and who reported it at what time when that was today ("gemeld door een ouder om 07:48 uur") or that it was reported in advance; a pupil without a report reads as absent, or absent without a report, in that lesson hour. Rows MUST follow her lessons in order, then the pupil's name. The answer MUST also carry the pupils absent and the pupils of her groups with a lesson of hers today (GET /api/today/absent).
+
+#### Scenario: Pieter Jansen's 3HV-B on Monday
+- **GIVEN** Pieter Jansen teaches Nederlands in 3HV-B in the 1st hour; Daan Visser's mother reported him ill at 07:48 today, Lotte de Jong was reported last week for the dentist in the 2nd hour, and the register of his lesson marks Tim Bos absent without a report
+- **WHEN** he opens Today
+- **THEN** Afwezig in mijn lessen reads "Daan Visser · 3HV-B" with "Ziek · gemeld door een ouder om 07:48 uur" and "Tim Bos · 3HV-B" with "Afwezig zonder melding in het 1e uur", and not Lotte de Jong, whose report covers only the 2nd hour
+
+### Requirement: A teacher's Today shows how much she has to mark and how many pupils are reported absent, as two tiles
+
+Today's side column (board vaartveld/LqToday) MUST start with two tiles side by side: "To mark" ("Na te kijken") with the hand-ins of her own assignments she has not marked yet and under it how many of those came in today ("19 kwamen vandaag binnen", "vandaag niets binnengekomen" at zero), and "Reported absent" ("Afwezig gemeld") with the pupils absent in her lessons today and under it the pupils of her groups with a lesson of hers today ("van 102 leerlingen"). Each tile MUST read the same answer as the list under it (GET /api/today/review, GET /api/today/absent), which words the line under the number (arrivedLine, pupilsLine) so one and zero read right. They replace the four register counters Lessons today, Lessons this week, Assignments due and Unexcused today, which the board no longer draws.
+
+#### Scenario: Pieter Jansen's two tiles
+- **GIVEN** Pieter Jansen has 31 hand-ins to mark, 19 of which came in today, and 3 of the 102 pupils with a lesson of his today are absent
+- **WHEN** he opens Today
+- **THEN** the side column starts with "Na te kijken 31 / 19 kwamen vandaag binnen" beside "Afwezig gemeld 3 / van 102 leerlingen", with Afwezig in mijn lessen under them
+
+### Requirement: A mentor's Today lists what happens in her mentor group's lessons today
+
+The Mentor view of Today (board vaartveld/LqRoleB, "Vandaag in H4b") MUST list, as "Today in my mentor group", the lessons of today of the groups whose mentor is the reader that she should know about, first lesson first: the lessons she teaches herself (she covers it, the group's subject teacher assignments name her for its course, or it has no course: the mentor hour), and every lesson that is cancelled, moved to another room (it carries the room it left, or its change reason is room-unavailable) or taught by a substitute other than her. The group's other lessons MUST be left out. Each row MUST show its lesson hour ("1e uur"), its title, a line and, for a change, a pill: a cancelled lesson its change reason (pill Vervalt); a moved lesson "<subject> in <room>" with "Niet in <old room>" (pill Ander lokaal); a lesson a substitute teaches its change reason (pill Invaller); her own lesson "<subject>, bij u" with what its register says once it has marks, the pupils present and then up to three pupils by given name ("26 aanwezig, Lucas afwezig", "25 aanwezig, Daan ziek, Yusuf 12 minuten te laat"; with more it counts them), else its room and the group's size. A mentor of several groups reads each title with its group. GET /api/today/mentor-group answers `{rows, groupName}`; a teacher who mentors no group gets no rows.
+
+#### Scenario: Pieter Jansen's 3HV-B on Monday
+- **GIVEN** Pieter Jansen mentors 3HV-B and teaches its Nederlands in the 1st hour, whose register marks 26 pupils present and Lucas van Dijk absent; Economie in the 3rd hour moved from Lokaal 1.08 to Lokaal 0.21; the 6th hour is the mentor hour; Lichamelijke opvoeding in the 7th hour is cancelled because the teacher is absent; the other lessons are as planned
+- **WHEN** he opens the Mentor view of Today
+- **THEN** Vandaag in mijn mentorklas reads, in order, "1e uur · Nederlands, bij u · 26 aanwezig, Lucas afwezig", "3e uur · Economie in Lokaal 0.21 · Niet in Lokaal 1.08" with pill Ander lokaal, "6e uur · Mentoruur, bij u" and "7e uur · Lichamelijke opvoeding · De docent is afwezig." with pill Vervalt, and no row for the 2nd, 4th or 5th hour
+
+### Requirement: A mentor's Today counts her mentor group in four tiles
+
+The Mentor view of Today (board vaartveld/LqRoleB) MUST show, right under the first card, four tiles over the pupils of the groups whose mentor is the reader: "Present today" (Aanwezig vandaag), her pupils less those a register of today's lessons that are not cancelled marks away (any mark other than present, late or left early) or a parent reported for today, "of <pupils>"; "Pupils with a signal" (Leerlingen met een signaal), her pupils with an attendance flag that is open, being handled or reported; "Talks planned" (Gesprekken gepland), her pupils with a time chosen (booked, acknowledged or confirmed) in one of her conference slots that starts today or later, "of <pupils>"; and "Class average" (Gemiddelde van de klas), the mean of her pupils' current final grades to one decimal, left out when there is none. GET /api/today/counts?view=mentor answers them as the mentor role's tiles (`present-today`, `pupils-with-signal`, `talks-planned`, `class-average`); a teacher who mentors no group counts zero. Each tile opens the list it counts.
+
+#### Scenario: Pieter Jansen's tiles on Monday
+- **GIVEN** Pieter Jansen mentors 3HV-B, 27 pupils; the 1st-hour register marks Lucas van Dijk absent; one pupil has an absence flag reported to the municipality; two parents booked a mentor talk next week; Fenna de Jong's eight current final grades average 6,72
+- **WHEN** he opens the Mentor view of Today
+- **THEN** the tiles read "Aanwezig vandaag 26 van 27", "Leerlingen met een signaal 1", "Gesprekken gepland 2 van 27" and "Gemiddelde van de klas 6,7"
+
+### Requirement: A team leader's Today counts her pupils in four tiles
+
+In secondary education (school kind `vo`) the head's Today (board vaartveld/LqRoleC, teamleider; the directeur and the teamleider read the head's rules) MUST show, right under the first card, four tiles over the pupils of every group the reader may open, in this order: "Present today" (Aanwezig vandaag), those pupils less the ones a register of today's lessons that are not cancelled marks away or a parent reported for today, "of <pupils> · <n> reported absent, <n> without notice" (reported: a parent reported her for today; without notice: a register marks her absent-unexcused and no parent reported her); "Without notice, this week" (Zonder melding, deze week), the lesson hours those pupils were marked absent-unexcused from Monday 00:00 up to now (a record counts its `lesuren`, else one), "lesson hours · last week <n>" for the week before; "Lessons cancelled today" (Lessen vervallen vandaag); and "Pupils with 3+ insufficient" (Leerlingen met 3+ onvoldoendes). GET /api/today/counts answers them as the head's tiles (`pupils-present-today`, `unexcused-hours-this-week`, `lessons-cancelled-today`, `insufficient-per-year`); a head of another school kind keeps the head's tiles. Each tile opens the list it counts.
+
+#### Scenario: Jeroen Smit's tiles on Monday
+- **GIVEN** Jeroen Smit is teamleider bovenbouw (group team-leads) of a vo school; in his groups three pupils are in school today, of whom a register marks Yusuf absent without notice and a parent reported Tim ill; Yusuf missed one lesson hour without notice this morning
+- **WHEN** he opens Today
+- **THEN** the tiles read "Aanwezig vandaag 1 · van 3 · 1 afgemeld, 1 zonder melding" and "Zonder melding, deze week 1 · lesuren · vorige week 0", followed by Lessen vervallen vandaag and Leerlingen met 3+ onvoldoendes
+
+### Requirement: A head's Today holds only what a head acts on
+
+Today MUST offer a reader whose Today role is the head (the directeur, the teamleider and an administrator: GET /api/today/counts answers `role: head`) the School today view (board vaartveld/LqRoleC), opened by default: the First today card across the full width, the head's tiles right under it and then the other dashboards. The Teacher view MUST NOT be offered to a head, because its lessons, marking and absences are a teacher's own and read empty for her; with no other view offered the page draws no view switch, as the board draws none. Every other reader MUST keep the Teacher view, opened by default, and MUST NOT be offered the School today view. A head who mentors a group is still offered the Mentor view.
+
+#### Scenario: Jeroen Smit opens Today
+- **GIVEN** Jeroen Smit is teamleider bovenbouw (group team-leads) of a vo school and mentors no group
+- **WHEN** he opens Today
+- **THEN** the page shows the First today card and right under it the four tiles Aanwezig vandaag, Zonder melding deze week, Lessen vervallen vandaag and Leerlingen met 3+ onvoldoendes, with no view switch and none of the Teacher view's lessons, marking or absences
+
+#### Scenario: Pieter Jansen opens Today
+- **GIVEN** Pieter Jansen teaches Nederlands and mentors 3HV-B
+- **WHEN** he opens Today
+- **THEN** the Teacher view opens, the switch offers Teacher and Mentor, and School today is not offered
+
+### Requirement: A head's Today lists the leave requests to decide
+
+The School today view (board vaartveld/LqRoleC, "Verlofaanvragen") MUST list, as "Leave requests", the leave requests that wait for a decision (lifecycle `submitted`) that the reader may read, the one with the earliest decide-by date first (then the earliest first day), at most five. Each row MUST be titled with the pupil's name and group ("Lisa van Dijk · H4b"), MUST read the reason with the day asked ("Bruiloft in de familie op vrijdag 30 oktober") or, for more days, the first and the last day ("van donderdag 26 tot en met vrijdag 27 november"), and MUST carry "Assess request" (Beoordelen), which opens the request, where Allow, Refuse and Forward decide it. The card's title MUST carry the number of requests it lists. The requests are read with the reader's own rights; the pupil's name and group, and nothing else of her profile, are read without them, because a teamleider decides leave but may not read a pupil's profile. GET /api/today/leave answers `{rows, waiting}`, each row `{id, title, line, openPath}`.
+
+#### Scenario: Two requests wait for Jeroen Smit
+- **GIVEN** Lisa van Dijk (H4b) asked leave for a wedding in the family on Friday 30 October, to decide by 20 October, and Tim Bos (V4c) for a top-sport match day on Thursday 5 November, to decide by 15 October; an older request was allowed
+- **WHEN** Jeroen Smit, teamleider, opens Today
+- **THEN** Verlofaanvragen counts 2 and lists "Tim Bos · V4c · Wedstrijddag topsport op donderdag 5 november" above "Lisa van Dijk · H4b · Bruiloft in de familie op vrijdag 30 oktober", each with Beoordelen
+
+### Requirement: A head's Today lists the lessons cancelled today per teacher
+
+The School today view (board vaartveld/LqRoleC, "Lesuitval vandaag") MUST list, as "Lessons cancelled today", today's cancelled lessons (lifecycle `cancelled`) of every group the reader may open, read with her own rights, one row per teacher, the teacher with the most cancelled lesson hours first (then by name), at most five. A lesson's teacher is the group's subject teacher of the lesson's course, else the group's mentor. Each row MUST be titled with the teacher's name and, after a comma, what the cancelled lessons are ("Rachid El Idrissi, Lichamelijke opvoeding"), MUST read why ("Afwezig" for an absent teacher, else the reason the timetable gave) and for which groups ("Afwezig. Vervalt voor H4b, H5a en V4c."), and MUST end with the lesson hours ("4 lesuren"). The tile "Lessons cancelled today" MUST count the same lessons, in lesson hours. GET /api/today/dropped answers `{rows, hours, teachers}`, each row `{id, title, line, hours, count}`.
+
+#### Scenario: Two teachers are absent on Monday
+- **GIVEN** Rachid El Idrissi (lichamelijke opvoeding) is absent and his lessons for H4b, H5a, V4c and V5a are cancelled, and Claire Dubois (Frans) is ill and her lessons for V4a, V5b and H5b are cancelled
+- **WHEN** Jeroen Smit, teamleider, opens Today
+- **THEN** the tile Lessen vervallen vandaag reads 7 lesuren and Lesuitval vandaag lists "Rachid El Idrissi, Lichamelijke opvoeding · Afwezig. Vervalt voor H4b, H5a, V4c en V5a. · 4 lesuren" above Claire Dubois's row with 3 lesuren
+
+
+### Requirement: A head's Today shows absence and results per year
+
+The School today view (board vaartveld/LqRoleC, "Afwezigheid en resultaten per leerjaar") MUST show, as "Absence and results per year", the first card of its left column, a table with one row per year of a programme over the groups the reader may open (the groups the head's tiles count), the lowest year first. A group belongs to its cohort's `programmeYear` and its programme; the row is labelled with the year and the programme's name ("4 havo"); a group without a year is left out. Its columns MUST be "Year group" (Leerjaar), "Present today" (Aanwezig vandaag, "76 van 82", counted as the tile Present today), "Without notice" (Zonder melding, the lesson hours marked absent-unexcused in the last four weeks, a record counting its `lesuren`, else one: "61 lesuren"), "Average" (Gemiddelde, the average of the pupils' current final grades with one decimal, "6,5") and "3 or more insufficient" (3 of meer onvoldoendes, the pupils with three or more final grades not passed, counted as the tile Pupils with 3+ insufficient: "12 leerlingen"). The card's note reads "Absence over four weeks". GET /api/today/per-year answers `{rows}`, each row `{id, year, pupilsLabel, pupils, present, unexcused, unexcusedHours, average, insufficient, insufficientCount}`, the cells formatted in the reader's language.
+
+#### Scenario: The teamleider reads her years
+- **GIVEN** 4 havo has 82 pupils of whom 76 are present today, 61 lesson hours without notice in the last four weeks, an average of 6,5 and 12 pupils with three or more insufficient final grades
+- **WHEN** Jeroen Smit, teamleider, opens Today
+- **THEN** Afwezigheid en resultaten per leerjaar has a row "4 havo · 76 van 82 · 61 lesuren · 6,5 · 12 leerlingen", above the row of 5 havo
+
+### Requirement: A head's Today shows the mentor talks over the school
+
+The School today view (board vaartveld/LqRoleC, "Mentorgesprekken 13 en 15 oktober") MUST show, as "Mentor talks", the last card of its right column, how far the mentor talks over the school are planned. Over the groups the reader may open (the groups the head's tiles count), a pupil counts when her group's cohort is invited by a current conference round (lifecycle not `draft`, `cancelled` or `completed`; the cohort in its `cohortIds`); she is planned when a slot of such a round from today on, not cancelled or declined, is chosen for her (`booked`, `acknowledged` or `confirmed`). The card MUST read the planned count with "of 342 talks planned" (nl "214 van 342 gesprekken gepland") and a bar of planned over invited. Under it, it MUST name the days of the talks of those rounds from today on, the days of one month sharing its name ("Op 13 en 15 oktober."), and, while one of the rounds is open for booking and somebody still has to choose, the last day a time can be chosen ("Kiezen kan tot en met vrijdag 9 oktober."). Without a current round for any of her groups the card shows "No mentor talks planned". GET /api/today/school-talks answers `{rows, planned, total, days, closing}`, `rows` one row `{id, count, line, planned, total}` or none.
+
+#### Scenario: The teamleider sees how far the talks are planned
+- **GIVEN** a round open for booking until Friday 9 October invites the bovenbouw groups, 342 pupils, of whom 214 chose a time on 13 or 15 October
+- **WHEN** Jeroen Smit, teamleider, opens Today
+- **THEN** Mentorgesprekken reads "214 van 342 gesprekken gepland" over a bar filled to 63%, and "Op 13 en 15 oktober. Kiezen kan tot en met vrijdag 9 oktober."
+
+### Requirement: A head's Today lists the pupils to report to the attendance officer
+
+The School today view (board vaartveld/LqRoleC, "Te melden bij leerplicht") MUST list, as "To report to the attendance officer", the pupils whose absence the school must still report: an attendance flag of long relative absence (`langdurig-relatief-verzuim`) or of a pupil at home (`thuiszitter`), or a 16-hour flag (`signal-verzuim`) whose `metricValue` holds at least the statutory 16 lesson hours, while its lifecycle is `open` or `in-handling`. A flag under a school's own lower limit and a course's attendance requirement do not count. The flags MUST be read with the reader's own rights (the teamleider, group `team-leads`, reads attendance flags); the pupil's name and group, and nothing else of her profile, are read without them. One row per pupil (her flag with the most hours), the most lesson hours first, at most five. Each row MUST be titled with the pupil's name and group ("Kevin de Groot · H5b"), MUST name her mentor and where the contact with home stands, the day the school last wrote down a step on the flag ("Mentor Thomas Willems · laatste contact op 29 september") or "nog geen contact met thuis" when nobody did yet, and MUST end with the lesson hours ("19 lesuren"). The card's header link "All absence" (Alle afwezigheid) opens the attendance records. The First today card's head rule "over the attendance limit and not reported" MUST count the same pupils. GET /api/today/to-report answers `{rows, pupils}`, each row `{id, name, title, line, hours, count, openPath}`.
+
+#### Scenario: Three pupils missed 16 lesson hours or more
+- **GIVEN** Kevin de Groot (H5b, 19 lesuren, his mentor spoke to his parents on 29 September), Sara Yildiz (H4c, 17 lesuren) and Milan Peeters (V6a, 16 lesuren, no step written down) each have an open 16-hour flag, and a pupil of 4 havo has an open flag of 11 lesuren under the school's own limit
+- **WHEN** Jeroen Smit, teamleider, opens Today
+- **THEN** Te melden bij leerplicht lists Kevin, Sara and Milan in that order, Kevin's row reading "Kevin de Groot · H5b", "Mentor Thomas Willems · laatste contact op 29 september" and "19 lesuren", Milan's reading "nog geen contact met thuis", and the First today card counts the same three pupils
+
+### Requirement: A mentor's Today lists what parents and colleagues wrote about her class
+
+The Mentor view of Today (board vaartveld/LqRoleB, "Van ouders en collega's") MUST title its messages card "From parents and colleagues" and list, besides the conversations with parents about the pupils of the groups whose mentor is the reader, what a colleague wrote in the dossier of one of those pupils in the last 14 days up to today: a dossier note by somebody other than the reader that is team-visible or names her on its care team. A colleague's row MUST be titled with the colleague's name and, after a comma, the subject they teach her class (the course of their subject teacher assignment), else their first qualification ("Sander Bos, Wiskunde A"); its line is the note. The rows MUST be ranked together, newest first, and the card MUST keep its limit of three. Every row is read with the reader's own rights; the Teacher view reads no dossier notes. GET /api/today/parent-messages?view=mentor answers the colleague rows in `threads` with `kind: colleague` (a conversation has `kind: parent`); they are never unread. Without portaliq the colleague rows still come back.
+
+#### Scenario: Pieter Jansen's 3HV-B on Monday
+- **GIVEN** Pieter Jansen mentors 3HV-B, and Sander Bos, who teaches 3HV-B Wiskunde A, wrote today in Joep Boekweitrode's dossier "Joep Boekweitrode komt morgen naar de steunles." (team-visible)
+- **WHEN** Pieter opens the Mentor view of Today
+- **THEN** Van ouders en collega's lists "Sander Bos, Wiskunde A · Joep Boekweitrode komt morgen naar de steunles." beside the parents' conversations, newest first
+
+### Requirement: A mentor's Today lists the signals in her class, one row per pupil
+
+The Mentor view of Today (board vaartveld/LqRoleB, "Signalen in mijn klas") MUST list, as "Signals in my class", one row per pupil of the groups whose mentor is the reader who has a signal, with its kind as a pill. A pupil's kind MUST be the first that applies of: Absence (Afwezigheid: an attendance flag on her that is open, in handling or reported; the line counts the lesson hours it was raised for, "4 lesuren afwezig zonder melding"), Grades (Cijfers: a current final grade below its pass mark, 5.5 when it names none; one subject reads "<subject> staat op <grade>", more read "Staat <n> vakken onvoldoende, gemiddeld <mean of her current final grades>"), Illness (Ziekte: an absence report with reason illness that covers today; the line counts the school days reported ill since 1 August, today included, "Vandaag ziek. 6 dagen ziek sinds de zomer") and Care (Zorg: a dossier note on her by somebody other than the reader of the last 14 days, "Nieuwe notitie van <name>, <first qualification>", else a support request that is sent and not yet decided, "Ondersteuningsvraag: <domain>"). The rows MUST be listed in that order of kinds. Each row MUST show the pupil's initials, full name, the line and the pill; every row is read with the reader's own rights. The Pupils with a signal tile MUST count the same rows. GET /api/today/mentor-signals answers `{rows, groupName}`; a teacher who mentors no group gets no rows.
+
+#### Scenario: Pieter Jansen's 3HV-B on Monday
+- **GIVEN** Pieter Jansen mentors 3HV-B; Joep Boekweitrode has a reported attendance flag over 5 lesson hours; Fenna de Jong's current final grade for Wiskunde A is 5.2 and her other seven are sufficient; Daan Visser has no flag or failing grade, no report for today, a dossier note Pieter wrote himself and a support request in deliberation on "Gedrag en sociaal-emotionele ontwikkeling"
+- **WHEN** he opens the Mentor view of Today
+- **THEN** Signalen in mijn klas reads, in order, "Joep Boekweitrode · 5 lesuren afwezig zonder melding" (Afwezigheid), "Fenna de Jong · Wiskunde A staat op 5,2" (Cijfers) and "Daan Visser · Ondersteuningsvraag: Gedrag en sociaal-emotionele ontwikkeling" (Zorg), and Leerlingen met een signaal reads 3
+
+#### Scenario: A pupil reported ill today
+- **GIVEN** a parent reported Daan Visser ill for today, and earlier this school year for a Thursday to the next Tuesday
+- **WHEN** his mentor opens the Mentor view of Today
+- **THEN** his row reads "Vandaag ziek. 5 dagen ziek sinds de zomer" with pill Ziekte, and no second row for his support request
+
+### Requirement: A mentor's Today lists her mentor talks of next week per day
+
+The Mentor view of Today (board vaartveld/LqRoleB, "Mentorgesprekken volgende week") MUST show, as "Mentor talks next week", the reader's own conference slots (`teacherId` is the reader) in the week after the current one, of the rounds in which she holds talks (`teacherIds`) for a group she mentors (`cohortIds`), leaving out draft, cancelled and completed rounds and cancelled or declined slots. The slots MUST be grouped per day, earliest first, each day titled by its weekday and date in the reader's language ("Dinsdag 13 oktober"). A day MUST list its first four times with who comes: a chosen time (booked, acknowledged or confirmed) the pupil's full name, followed by the name of the parent who booked it when a parent did ("Noor Bakker en Arjen Bakker"); a free time "Nog vrij". The rest of the day MUST be one line: the talks chosen in it and the start of its last time ("En 5 gesprekken tot 19:10 uur"), or, when none is chosen, its free times. Above the days the card MUST read the planned count of the Talks planned tile out of her pupils, and the room most of the week's talks are in ("16 van 27 gepland · Lokaal 1.12"). While one of those rounds is open for booking and a pupil of hers has no chosen time, the card MUST say how many have not and until when they can ("11 leerlingen kozen nog geen tijd. Kiezen kan tot en met maandag 12 oktober."). Every row is read with the reader's own rights. GET /api/today/mentor-talks answers `{groups, line, room, planned, total, open, pending, canRemind}`; a teacher who mentors no group gets no groups.
+
+#### Scenario: Pieter Jansen's talks for 3HV-B
+- **GIVEN** Pieter Jansen mentors 3HV-B (27 pupils), it is Monday 5 October, and his round of mentor talks has times on Tuesday 13 October from 16:10 to 19:10 and Thursday 15 October from 18:30 to 21:30, every 20 minutes in Lokaal 1.12, of which 16 are booked and the round is open for booking until Monday 12 October
+- **WHEN** he opens the Mentor view of Today
+- **THEN** the card reads "16 van 27 gepland · Lokaal 1.12", a group "Dinsdag 13 oktober" with 16:10, 16:30, 16:50 and 17:10 and who comes or "Nog vrij", a line "En 5 gesprekken tot 19:10 uur", a group "Donderdag 15 oktober" likewise, and "11 leerlingen kozen nog geen tijd. Kiezen kan tot en met maandag 12 oktober."
+
+#### Scenario: No talks next week
+- **GIVEN** a mentor with no slot in the week after this one
+- **WHEN** she opens the Mentor view of Today
+- **THEN** the card reads "Volgende week geen mentorgesprekken"
+
+### Requirement: A mentor reminds the pupils who chose no time yet
+
+The card "Mentor talks next week" MUST carry the button "Send a reminder" (Herinnering sturen) while `canRemind` holds. POST /api/today/mentor-talks/reminders MUST write `reminder` `sent` and `remindedAt` on the open conference invitation of every pupil of the groups the caller mentors who has no chosen time, in her rounds that are open for booking, at most once a day per invitation (a later reminder first clears the mark, so the change fires again). The pupil's portal MUST tell her through the rule `conference.reminder` on her mentor talk messages ("Kies nog een tijd voor je mentorgesprek"). The answer is `{reminded, skipped, message}`; 404 when nobody waits or no round is open; nothing is taken from the request.
+
+#### Scenario: Pieter reminds the 11 pupils without a time
+- **GIVEN** 11 pupils of 3HV-B have no time in the open round
+- **WHEN** Pieter Jansen presses Herinnering sturen
+- **THEN** their 11 open invitations read reminder sent, each pupil gets the notice in Mijn Zuiddrecht, and the answer reads "11 leerlingen kregen een herinnering om een tijd te kiezen."; pressed again the same day it reminds nobody

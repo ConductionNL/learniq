@@ -2,11 +2,11 @@
 	"_meta": {
 		"spdx-license": "EUPL-1.2",
 		"spdx-copyright": "2026 Conduction B.V.",
-		"description": "The SIMPLE structure profile, and the default one (openspec/changes/simple-structure-profile). `menu-layout.json` is the FULL profile and is untouched: an administrator brings it back with the setting `menu_structure`. Both profiles are built from the same manifest and the same fragments, so nothing is deleted and every page stays routable; this file only decides what the navigation offers first. THE STANDARD KEYS (`removals`, `settingsSection`) go to the library's buildManifest exactly as the full file's do. `relocations` is ABSENT on purpose, and must stay absent rather than become `{}`: the simple menu is flat, and the library's relocation step ends by dropping every entry that has no route, no href, no action and no children, which is what a caption is. THE TWO PROFILE KEYS are read by src/utils/structureProfile.js. `menu` is merged BEFORE the manifest's own menu. buildManifest merges entries by id and the FIRST definition of a key wins, so an entry here that carries only `id` and `order` takes its label, icon, route and visibleIf from the manifest, and an entry the manifest does not know (the three captions, the entries whose id ends in Simple) is added as written. `pages` holds page overlays: `configAppend` appends header links and report cards to pages the simple menu opens. One overlay is of another kind: `Dashboard` carries `when`, `page` and `config`, and turns the page at `/` into the Today dashboard for the roles it names (see its own _note).",
-		"roleNote": "THE MENU FOLLOWS THE ROLE, with the signal learniq already has: `user.primaryRole`, resolved on the server by DashboardRoleService from the Nextcloud groups. A `visibleIf` written here may only NARROW the one the manifest has for that route, never widen it. tests/unit-js/structureProfile.test.mjs builds both profiles for every role and fails when an entry here shows to a role the full menu does not show that page to. The ceiling is ten main entries for every role, twelve for a Nextcloud administrator (who sees the teacher's menu plus Timetables and Compliance), and two more for somebody who is also the confidential counsellor or a line manager.",
+		"description": "The SIMPLE structure profile, and the default one (openspec/changes/archive/2026-11-21-simple-structure-profile). `menu-layout.json` is the FULL profile and is untouched: an administrator brings it back with the setting `menu_structure`. Both profiles are built from the same manifest and the same fragments, so nothing is deleted and every page stays routable; this file only decides what the navigation offers first. THE STANDARD KEYS (`removals`, `settingsSection`) go to the library's buildManifest exactly as the full file's do. `relocations` is ABSENT on purpose, and must stay absent rather than become `{}`: the simple menu is flat, and the library's relocation step ends by dropping every entry that has no route, no href, no action and no children, which is what a caption is. THE TWO PROFILE KEYS are read by src/utils/structureProfile.js. `menu` is merged BEFORE the manifest's own menu. buildManifest merges entries by id and the FIRST definition of a key wins, so an entry here that carries only `id` and `order` takes its label, icon, route and visibleIf from the manifest, and an entry the manifest does not know (the three captions, the entries whose id ends in Simple) is added as written. `pages` holds page overlays: `configAppend` appends header links and report cards to pages the simple menu opens. One overlay is of another kind: `Dashboard` carries `when`, `page` and `config`, and turns the page at `/` into the Today dashboard for the roles it names (see its own _note).",
+		"roleNote": "THE MENU FOLLOWS THE ROLE, with the signal learniq already has: `user.primaryRole`, resolved on the server by DashboardRoleService from the Nextcloud groups. A `visibleIf` written here may only NARROW the one the manifest has for that route, never widen it. tests/unit-js/structureProfile.test.mjs builds both profiles for every role and fails when an entry here shows to a role the full menu does not show that page to. The menus follow the per-role table of specs/navigation, read off the sidebars of the learniq boards: an administrator and the administration get hr's menu, without Groups, Lessons, Grades, Progress or Timetables. The ceiling is ten main entries for every role, twelve for a Nextcloud administrator, and two more for somebody who is also the confidential counsellor or a line manager.",
 		"simpleIdsNote": "Six entries end in `Simple`. Without a relocation step a child stays under its group, so Learners and Attendance (children of People), Grades (child of Learning), Dossier notes (child of the pupil dossier group), Pick electives and Book a conversation (children of groups this profile empties) cannot be lifted to the top level by id. Each gets a top-level twin here with its own id, and the original is removed by name. GroupsSimple opens a page that had no menu entry at all: Cohorts. The design's Nakijken has no entry: learniq lists submissions per assignment only (`/assignments/:assignmentId/submissions`), so there is no page a menu entry could open.",
 		"removalsNote": "Every leaf of the manifest menu that is not in this profile's main menu, footer or settings. A group with no route disappears once its children are gone. Removed is not unreachable: the header links and report cards in `pages`, the cards on Progress and Compliance and the lists on Lessons and assignments and People link most of them. The ones nothing links yet are listed by name in KNOWN_UNLINKED in the test, per role, waiting for the link-cards hub page.",
-		"settingsNote": "The full profile lifts two entries into the settings foldout. This profile adds the set-up lists (templates, periods, rooms, screens, locations, schools, staff, fees, rounds) and the import, export and exchange tools. Each keeps its own visibleIf."
+		"settingsNote": "The full profile lifts four entries into the settings foldout. This profile adds the set-up lists (templates, periods, rooms, screens, locations, schools, staff, fees, rounds), the course-package tools, the one Uitwisselingen entry (DataExchange, admin only; its page links the rejections, teldatum checks and parent reviews) and Marktplaats and Functies en roadmap. Three captions group the foldout as the AppSidebar fold draws it: Rapportages en automatisering, De app inrichten, Over de app; the order values in `menu` put each entry under its caption. Each keeps its own visibleIf."
 	},
 	"removals": [
 		"AbsenceReportsComplianceMenu",
@@ -15,7 +15,6 @@
 		"AccessibilityFeedbacksMenu",
 		"AccessibilityLimitationsMenu",
 		"AdmissionsReviewBoardMenu",
-		"AiProcessingDisclosureMenu",
 		"ApplicationsMenu",
 		"Assessments",
 		"Assignments",
@@ -25,6 +24,7 @@
 		"BpvHourWeeksMenu",
 		"BpvPlacementsMenu",
 		"BpvVisitReportsMenu",
+		"BpvVisitsMenu",
 		"BsaDecisionsMenu",
 		"BsaRiskDashboardMenu",
 		"BsaTrajectoriesMenu",
@@ -36,6 +36,10 @@
 		"Compliance",
 		"ConferenceReportsMenu",
 		"ConferenceScheduleBoardMenu",
+		"CourseDaysMenu",
+		"ExamRegistrationsMenu",
+		"CourseParticipantsMenu",
+		"InvoicesNeedingAttentionMenu",
 		"CourseEvaluationResponsesMenu",
 		"CoursePackageImportReportsMenu",
 		"CourseQualityReportMenu",
@@ -50,6 +54,7 @@
 		"DashboardStudent",
 		"DashboardTeacher",
 		"DossierNotesMenu",
+		"DossierReviewsMenu",
 		"ElectiveOffersMenu",
 		"EngagementLevelsMenu",
 		"EngagementRiskFlagsMenu",
@@ -59,6 +64,8 @@
 		"EvaluationCampaignsMenu",
 		"ExamAccommodationsMenu",
 		"ExamSittingsMenu",
+		"ExchangeJobsMenu",
+		"ExchangeRejectionsMenu",
 		"ExemptionCasesMenu",
 		"ExternalAssessorsMenu",
 		"ExternalTraining",
@@ -69,6 +76,7 @@
 		"GroupPlans",
 		"GroupTrendHeatmapMenu",
 		"HourPlanActivitiesMenu",
+		"ImportExportToolsMenu",
 		"ImportedCoursesMenu",
 		"ImprovementActionsMenu",
 		"InvigilatorAssignmentsMenu",
@@ -79,7 +87,9 @@
 		"LearnerEngagementsMenu",
 		"LearnerProfilesMenu",
 		"LearningPlans",
+		"LeaveRequestsMenu",
 		"LessonCompletionsMenu",
+		"PermissionRequestsMenu",
 		"PointAwardsMenu",
 		"PointRulesMenu",
 		"PortfolioEntriesMenu",
@@ -89,9 +99,12 @@
 		"PraktijkopleidersMenu",
 		"PraktijkovereenkomstenMenu",
 		"PrivacyGovernanceDashboardMenu",
+		"ProctoringReviewComplianceMenu",
+		"ProctoringReviewMenu",
 		"ReportCardsMenu",
 		"ReportConcernMenu",
 		"RollCallMenu",
+		"SchoolActivitiesMenu",
 		"SchoolAdviezenMenu",
 		"SchoolEventsMenu",
 		"SessionsThisWeekMenu",
@@ -103,6 +116,7 @@
 		"SubjectChoicesMenu",
 		"SupportRequests",
 		"TeacherAvailabilitiesMenu",
+		"TeldatumChecksMenu",
 		"TimetableConflictQueueMenu",
 		"TrajectoriesMenu",
 		"WellbeingCheckInsMenu",
@@ -127,13 +141,11 @@
 		"AdmissionsRoundsMenu",
 		"ConferenceRoundsMenu",
 		"ExamPeriodsMenu",
-		"ExchangeJobsMenu",
-		"ExchangeRejectionsMenu",
-		"TeldatumChecksMenu",
-		"ImportExportToolsMenu",
-		"DossierReviewsMenu",
 		"CoursePackageImportMenu",
-		"CoursePackageExportMenu"
+		"CoursePackageExportMenu",
+		"DataExchange",
+		"StoreMenu",
+		"FeaturesRoadmapMenu"
 	],
 	"menu": [
 		{
@@ -156,9 +168,7 @@
 				"user.primaryRole": {
 					"in": [
 						"instructor",
-						"coordinator",
-						"administration-manager",
-						"admin"
+						"coordinator"
 					]
 				}
 			}
@@ -166,7 +176,7 @@
 		{
 			"id": "TeachingCaption",
 			"type": "caption",
-			"label": "Teaching",
+			"label": "Learning",
 			"order": 20
 		},
 		{
@@ -181,9 +191,7 @@
 					"in": [
 						"coordinator",
 						"team-lead",
-						"compliance-officer",
-						"administration-manager",
-						"admin"
+						"compliance-officer"
 					]
 				}
 			}
@@ -191,7 +199,15 @@
 		{
 			"id": "GroupLearning",
 			"label": "Lessons and assignments",
-			"order": 24
+			"order": 24,
+			"visibleIf": {
+				"user.primaryRole": {
+					"in": [
+						"instructor",
+						"coordinator"
+					]
+				}
+			}
 		},
 		{
 			"id": "GradesSimple",
@@ -202,8 +218,7 @@
 			"visibleIf": {
 				"user.primaryRole": {
 					"in": [
-						"instructor",
-						"admin"
+						"instructor"
 					]
 				}
 			}
@@ -217,7 +232,9 @@
 						"learner",
 						"hr",
 						"team-lead",
-						"compliance-officer"
+						"compliance-officer",
+						"administration-manager",
+						"admin"
 					]
 				}
 			}
@@ -233,7 +250,9 @@
 						"hr",
 						"team-lead",
 						"compliance-officer",
-						"confidential-counsellor"
+						"confidential-counsellor",
+						"administration-manager",
+						"admin"
 					]
 				}
 			}
@@ -333,7 +352,15 @@
 			"id": "LearnersCaption",
 			"type": "caption",
 			"label": "Learners",
-			"order": 40
+			"order": 40,
+			"visibleIf": {
+				"user.primaryRole": {
+					"notIn": [
+						"learner",
+						"guardian"
+					]
+				}
+			}
 		},
 		{
 			"id": "LearnersSimple",
@@ -348,6 +375,7 @@
 						"coordinator",
 						"hr",
 						"administration-manager",
+						"team-lead",
 						"admin"
 					]
 				}
@@ -366,6 +394,7 @@
 						"coordinator",
 						"hr",
 						"administration-manager",
+						"team-lead",
 						"admin"
 					]
 				}
@@ -373,7 +402,16 @@
 		},
 		{
 			"id": "GroupProgress",
-			"order": 46
+			"order": 46,
+			"visibleIf": {
+				"user.primaryRole": {
+					"in": [
+						"instructor",
+						"coordinator",
+						"team-lead"
+					]
+				}
+			}
 		},
 		{
 			"id": "CareSimple",
@@ -385,8 +423,7 @@
 				"user.primaryRole": {
 					"in": [
 						"instructor",
-						"coordinator",
-						"admin"
+						"coordinator"
 					]
 				}
 			}
@@ -398,7 +435,8 @@
 				"user.primaryRole": {
 					"in": [
 						"hr",
-						"administration-manager"
+						"administration-manager",
+						"admin"
 					]
 				}
 			}
@@ -444,10 +482,51 @@
 		{
 			"id": "ConcernReportsMenu",
 			"order": 61
+		},
+		{
+			"id": "ReportsCaption",
+			"type": "caption",
+			"label": "Reports and automation",
+			"section": "settings",
+			"order": -10
+		},
+		{
+			"id": "ReportsMenu",
+			"order": -9
+		},
+		{
+			"id": "FlowsMenu",
+			"order": -8
+		},
+		{
+			"id": "XapiStatementsMenu",
+			"order": -7
+		},
+		{
+			"id": "SetUpCaption",
+			"type": "caption",
+			"label": "Set up the app",
+			"section": "settings",
+			"order": 0
+		},
+		{
+			"id": "AboutCaption",
+			"type": "caption",
+			"label": "About the app",
+			"section": "settings",
+			"order": 990
+		},
+		{
+			"id": "StoreMenu",
+			"order": 991
+		},
+		{
+			"id": "FeaturesRoadmapMenu",
+			"order": 992
 		}
 	],
 	"nav": {
-		"_note": "The brand block and the primary button of the navigation (LqDashboard, AppZijbalk). The caption is the instance's own theming name and the logo its emblem (thematiq's `nldesign.logos.emblem`, the shield), falling back to the theming logo, resolved at boot by structureProfile.js: no school is written here. The board captions the brand 'Voor docenten'; the caption here is the instance, the way the other apps' boards draw it, until that role caption is decided. Fill in attendance opens the register of today (RollCall), which the Today dashboard already offers, and only for the roles the Today dashboard is for: the library has no gate on a primary action, so the profile judges this one at boot.",
+		"_note": "The brand block and the primary button of the navigation (LqDashboard, AppSidebar). The caption is the instance's own theming name and the logo its emblem (thematiq's `nldesign.logos.emblem`, the shield), falling back to the theming logo, resolved at boot by structureProfile.js: no school is written here. The board captions the brand 'Voor docenten'; the caption here is the instance, the way the other apps' boards draw it, until that role caption is decided. Fill in attendance opens the register of today (RollCall), which the Today dashboard already offers, and only for the roles the Today dashboard is for: the library has no gate on a primary action, so the profile judges this one at boot.",
 		"brand": {
 			"name": "learniq",
 			"caption": "@theming.name",
@@ -463,6 +542,7 @@
 						"instructor",
 						"coordinator",
 						"administration-manager",
+						"team-lead",
 						"admin"
 					]
 				}
@@ -481,13 +561,14 @@
 	"pages": [
 		{
 			"id": "Dashboard",
-			"_note": "The Today dashboard (openspec/changes/simple-today-dashboard). In the simple structure the page at `/` becomes a typed dashboard for the four roles that teach or run teaching, and stays the role dashboard it was for everybody else and in the full structure. `when` names those roles, `page` changes the page's kind, `config` holds library widgets only. EVERY NUMBER IS A FILTER ON REAL FIELDS, AND THE SAME FILTER AS THE LIST IT OPENS: Lessons today and Lessons this week open the two session lists that carry the same filter themselves; Due this week, Unexcused today and the First today card pass their filter in the address. The card's count filter is written flat, because the library's count source writes a nested operator as JSON. THE BOARD (LqDashboard, 6 October 2026) PUTS THE PAGE IN TWO COLUMNS under the card: a main column eight wide with the lessons of today (an object-table on Session, startsAt today, opening a lesson and the Lessons today list), and the open attendance flags (an object-table on attendance-flag, lifecycle open, opening a flag and the Attendance flags list with the same filter), and a side column four wide with the four counters two by two, as the board draws them (the stacked tile of nextcloud-vue 2.64.0 puts the label on its own line, so two columns hold it; the horizontal card cut it to 'Assignm' and 'Unexcus', seen live 6 October 2026). The board has no week strip, so the simple Today has none (7 October 2026). The flags table carries no 'my groups': the flag names a cohort, not a teacher, and no filter says which cohorts are the reader's. WHAT THE DESIGN SHOWS AND THIS DOES NOT, because learniq has no data or page for it: to mark (submissions are listed per assignment), the present percentage, signals per pupil by name, messages from parents, the filled-in state per lesson and the Docent / Mentor switch. The three role dashboards stay one card away. THE CARD CARRIES `text` EQUAL TO ITS TITLE: nextcloud-vue 2.60.0 collapses any banner whose `content.text` is empty before it looks at `visibleWhen` (CnDashboardPage isCollapsedWidget), so a card with a title and no text could never show. The attention layout draws the title, not the text. A TILE'S `route` IS ALWAYS `{ name }`: a bare string is read as a path, so `SessionsToday` opened `/apps/learniq/SessionsToday`, which is no page (seen in a browser, 5 October 2026). THE OTHER DASHBOARDS CARD DRAWS ITS OWN FRAME: the card grid wraps itself in a titled card (default title Explore), so the dashboard's frame around it is switched off (`showTitle` and `showActions` false on the layout item) and the title is passed to the grid. The grid's own Actions menu has no switch.",
+			"_note": "The Today dashboard (openspec/changes/archive/2026-11-21-simple-today-dashboard). In the simple structure the page at `/` becomes a typed dashboard for the four roles that teach or run teaching, and stays the role dashboard it was for everybody else and in the full structure. `when` names those roles, `page` changes the page's kind, `config` holds library widgets only. EVERY NUMBER IS A FILTER ON REAL FIELDS, AND THE SAME FILTER AS THE LIST IT OPENS: The First today card passes its filter in the address. The card's count filter is written flat, because the library's count source writes a nested operator as JSON. THE BOARD (LqDashboard, 6 October 2026) PUTS THE PAGE IN TWO COLUMNS under the card: a main column eight wide with the lessons of today (an object-table on Session, startsAt today, opening a lesson and the Lessons today list), and the open attendance flags (an object-table on attendance-flag, lifecycle open, opening a flag and the Attendance flags list with the same filter), and a side column four wide with two counters side by side, To mark and Reported absent (board vaartveld/LqToday, 4 December 2026; they read the endpoints of Marking and Absent in my lessons and replace the four register counters Lessons today, Lessons this week, Assignments due and Unexcused today) (the stacked tile of nextcloud-vue 2.64.0 puts the label on its own line, so two columns hold it; the horizontal card cut it to 'Assignm' and 'Unexcus', seen live 6 October 2026). The board has no week strip, so the simple Today has none (7 October 2026). The flags table carries no 'my groups': the flag names a cohort, not a teacher, and no filter says which cohorts are the reader's. WHAT THE DESIGN SHOWS AND THIS DOES NOT, because learniq has no data or page for it: to mark (submissions are listed per assignment), the present percentage, signals per pupil by name, messages from parents, the filled-in state per lesson. The three role dashboards stay one card away. THE CARD CARRIES `text` EQUAL TO ITS TITLE: nextcloud-vue 2.60.0 collapses any banner whose `content.text` is empty before it looks at `visibleWhen` (CnDashboardPage isCollapsedWidget), so a card with a title and no text could never show. The attention layout draws the title, not the text. A TILE'S `route` IS ALWAYS `{ name }`: a bare string is read as a path, so `SessionsToday` opened `/apps/learniq/SessionsToday`, which is no page (seen in a browser, 5 October 2026). THE OTHER DASHBOARDS CARD DRAWS ITS OWN FRAME: the card grid wraps itself in a titled card (default title Explore), so the dashboard's frame around it is switched off (`showTitle` and `showActions` false on the layout item) and the title is passed to the grid. The grid's own Actions menu has no switch. THE ROLE CHOICE (Docent | Mentor, as LqDashboard draws it) is the page's `views`: Teacher holds the Today grid, Mentor the open attendance flags of the pupils the reader mentors (AttendanceFlag.mentorId = @me) with their count. Both views share the widget definitions in `widgets`; the page's own `layout` is empty so the grid sits in the region the choice controls. The library has no per-view visibility, so every role that gets Today sees both views; a teacher who mentors nobody sees the mentor view's empty text. THE SCHOOL VIEW (board vaartveld/LqRoleC, the teamleider's Today; 5 December 2026) is the Today of a head: the directeur, the teamleider and an administrator, the readers GET /api/today/counts answers with role `head` (FirstTodayRules::roleFor). It holds only what a head acts on, in the board's order: the First today card across the full width, the head's four tiles right under it, then the other dashboards. The Teacher view is offered to every other reader (role not `head`): its lessons, marking and absences are a teacher's own and read empty for a head, so a head who does not teach gets no view switch, as the board draws none; a head who mentors a group still gets School | Mentor. `defaultView` is `school`: a view that is not offered is skipped, so a teacher opens on Teacher as before.",
 			"when": {
 				"user.primaryRole": {
 					"in": [
 						"instructor",
 						"coordinator",
 						"administration-manager",
+						"team-lead",
 						"admin"
 					]
 				}
@@ -499,7 +580,6 @@
 			},
 			"config": {
 				"allowEdit": false,
-				"description": "Your lessons and what needs you today",
 				"headerActions": [
 					{
 						"id": "open-roll-call",
@@ -511,23 +591,13 @@
 				],
 				"widgets": [
 					{
-						"id": "today-greeting",
-						"type": "header",
-						"title": "Greeting",
-						"content": {
-							"title": "Today",
-							"showDate": true,
-							"ground": true
-						}
-					},
-					{
 						"id": "today-first",
 						"type": "banner",
 						"title": "First today",
 						"content": {
 							"layout": "attention",
 							"variant": "error",
-							"kicker": "First today",
+							"kicker": "Attendance",
 							"title": "Attendance flags nobody has picked up",
 							"text": "Attendance flags nobody has picked up",
 							"reason": "{value} attendance flags are still open. Open one to start the follow-up.",
@@ -556,177 +626,295 @@
 						}
 					},
 					{
-						"id": "today-lessons-today",
+						"id": "today-to-mark",
 						"type": "stat",
-						"title": "Lessons today",
+						"title": "To mark",
+						"_note": "Board vaartveld/LqToday, the side tile 'Na te kijken 31 / 19 kwamen vandaag binnen'. The number is toMark of GET /apps/learniq/api/today/review (the hand-ins of her own assignments she has not marked yet), the line under it that answer's arrivedLine (the ones that came in today, worded by the server so one and zero read right). It reads the endpoint the Marking list below reads, so it opens no list of its own. It and Reported absent replace the four register counters (Lessons today, Lessons this week, Assignments due, Unexcused today) the board no longer draws; those lists stay one menu entry away.",
 						"content": {
-							"label": "Lessons today",
-							"icon": "Calendar",
-							"format": {
-								"style": "decimal",
-								"decimals": 0
-							},
-							"source": {
-								"register": "learniq",
-								"schema": "Session",
-								"metric": "count",
-								"filter": {
-									"startsAt": {
-										"gte": "@today",
-										"lt": "@today+1d"
-									}
-								}
-							},
-							"route": {
-								"name": "SessionsToday"
-							},
-							"layout": "stacked"
-						}
-					},
-					{
-						"id": "today-lessons-week",
-						"type": "stat",
-						"title": "Lessons this week",
-						"content": {
-							"label": "Lessons this week",
-							"icon": "TableClock",
-							"format": {
-								"style": "decimal",
-								"decimals": 0
-							},
-							"source": {
-								"register": "learniq",
-								"schema": "Session",
-								"metric": "count",
-								"filter": {
-									"startsAt": {
-										"gte": "@today",
-										"lt": "@today+7d"
-									}
-								}
-							},
-							"route": {
-								"name": "SessionsThisWeek"
-							},
-							"layout": "stacked"
-						}
-					},
-					{
-						"id": "today-due-week",
-						"type": "stat",
-						"title": "Assignments due",
-						"content": {
-							"label": "Assignments due",
+							"label": "To mark",
 							"icon": "ClipboardTextOutline",
 							"format": {
 								"style": "decimal",
 								"decimals": 0
 							},
-							"source": {
-								"register": "learniq",
-								"schema": "Assignment",
-								"metric": "count",
-								"filter": {
-									"lifecycle": "published",
-									"dueAt": {
-										"gte": "@today",
-										"lt": "@today+7d"
-									}
-								}
+							"endpointSource": {
+								"url": "/apps/learniq/api/today/review"
 							},
-							"route": {
-								"name": "Assignments",
-								"query": {
-									"lifecycle": "published",
-									"dueAt[gte]": "@today",
-									"dueAt[lt]": "@today+7d"
-								}
-							},
+							"valueField": "toMark",
+							"caption": "{arrivedLine}",
 							"layout": "stacked"
 						}
 					},
 					{
-						"id": "today-unexcused",
+						"id": "today-reported-absent",
 						"type": "stat",
-						"title": "Unexcused today",
+						"title": "Reported absent",
+						"_note": "Board vaartveld/LqToday, the side tile 'Afwezig gemeld 3 / van 102 leerlingen'. The number is absent of GET /apps/learniq/api/today/absent (the pupils who miss one of her lessons today), the line under it that answer's pupilsLine (the pupils of her groups with a lesson of hers today). It reads the endpoint the Absent in my lessons list below reads.",
 						"content": {
-							"label": "Unexcused today",
+							"label": "Reported absent",
 							"icon": "AccountAlertOutline",
 							"format": {
 								"style": "decimal",
 								"decimals": 0
 							},
-							"source": {
-								"register": "learniq",
-								"schema": "attendance-record",
-								"metric": "count",
-								"filter": {
-									"status": "absent-unexcused",
-									"markedAt": {
-										"gte": "@today"
-									}
-								}
+							"endpointSource": {
+								"url": "/apps/learniq/api/today/absent"
 							},
-							"route": {
-								"name": "AttendanceRecords",
-								"query": {
-									"status": "absent-unexcused",
-									"markedAt[gte]": "@today"
-								}
-							},
-							"variant": "warning",
+							"valueField": "absent",
+							"caption": "{pupilsLine}",
 							"layout": "stacked"
 						}
 					},
 					{
 						"id": "today-lessons",
-						"type": "object-table",
-						"title": "Lessons today",
+						"type": "record-list",
+						"title": "My lessons today",
+						"_note": "Board vaartveld/LqToday 'Mijn lessen vandaag'. GET /apps/learniq/api/today/lessons answers the reader's own lessons of today (lib/Service/Today/LessonsToday): a lesson is hers when she covers it, when the group's subject teacher assignments name her for its course, when it has no course and she mentors the group (the mentor hour), or when the group has no subject teacher assignments. Each row has its lesson hour, its time, subject and group, its room with the marks of a filled register or the group's size, and what its register says: Filled in, To fill in (started without marks, with 'Fill in' opening the roll call of that lesson), Later or Cancelled; her next lesson says so. A free hour between two of her lessons is a row of its own. The time is a column of its own after the hour (secondLeading) and her next lesson sits on a tinted band (bandWhen next), as the board draws them. A lesson still to come that holds a test (a published assignment on it that counts in a plan, curriculumPlanComponentId) names the test on its line and reads Test (Toets) in its pill, as the board's 'SO spelling'.",
 						"content": {
-							"source": {
-								"register": "learniq",
-								"schema": "Session",
-								"filter": {
-									"startsAt": {
-										"gte": "@today",
-										"lt": "@today+1d"
+							"endpointSource": {
+								"url": "/apps/learniq/api/today/lessons",
+								"responsePath": "lessons"
+							},
+							"presentation": "rows",
+							"leading": "{hour}",
+							"secondLeading": "{time}",
+							"bandWhen": {
+								"field": "next",
+								"op": "eq",
+								"value": true
+							},
+							"title": "{title}",
+							"meta": "{line}",
+							"strongTitle": true,
+							"chevron": false,
+							"pill": {
+								"field": "stateLabel",
+								"variantWhen": [
+									{
+										"when": {
+											"field": "state",
+											"op": "eq",
+											"value": "filled"
+										},
+										"variant": "success"
+									},
+									{
+										"when": {
+											"field": "state",
+											"op": "eq",
+											"value": "open"
+										},
+										"variant": "warning"
+									},
+									{
+										"when": {
+											"field": "state",
+											"op": "eq",
+											"value": "cancelled"
+										},
+										"variant": "error"
+									},
+									{
+										"when": {
+											"field": "state",
+											"op": "eq",
+											"value": "test"
+										},
+										"variant": "primary"
+									}
+								],
+								"variant": "default"
+							},
+							"rowAction": {
+								"type": "navigate",
+								"label": "",
+								"labels": {
+									"field": "state",
+									"map": {
+										"open": "Fill in"
 									}
 								},
-								"order": {
-									"startsAt": "asc"
-								},
-								"limit": 8
+								"target": "@object.fillPath"
 							},
+							"emptyText": "No lessons today"
+						}
+					},
+					{
+						"id": "today-review",
+						"type": "record-list",
+						"title": "Marking",
+						"_note": "Board vaartveld/LqToday 'Nakijken'. GET /apps/learniq/api/today/review answers per published or closed assignment of the reader's own groups and courses (lib/Service/Today/ReviewToday; an assignment is hers as a lesson is, by the group's subject teacher assignments) how many pupils handed in, how many of those she marked and what its deadline says, the latest deadline first, at most five. An assignment shows while it holds hand-ins she has not marked, or while it is published and due within a week. Each row is the assignment and its group, '19 of 27 handed in · today is the last day', '0 of 19 marked' at its end and a bar of the marked share; it opens the assignment. The answer also carries toMark, assignments and arrivedToday for a count. The board's header note '31 stukken in 2 opdrachten' is not drawn: a header note can sum a field now ({sum:toMark}, nc-vue #2790), but it cannot choose a plural form, so one assignment would read '1 opdrachten'.",
+						"content": {
+							"endpointSource": {
+								"url": "/apps/learniq/api/today/review",
+								"responsePath": "rows"
+							},
+							"presentation": "rows",
+							"title": "{title}",
+							"meta": "{line}",
+							"trailing": "{done}",
+							"strongTitle": true,
+							"chevron": false,
+							"bar": {
+								"valueField": "marked",
+								"maxField": "handedIn"
+							},
+							"rowRoute": "AssignmentDetail",
+							"rowIdField": "id",
+							"emptyText": "Nothing to mark"
+						}
+					},
+					{
+						"id": "today-absent",
+						"type": "record-list",
+						"title": "Absent in my lessons",
+						"_note": "Board vaartveld/LqToday 'Afwezig in mijn lessen'. GET /apps/learniq/api/today/absent answers the pupils who miss one of the reader's own lessons of today (lib/Service/Today/AbsentToday; her lessons as in My lessons today): an approved or open absence report that covers today and that lesson's hour, or an absence mark in its register. Each row is the pupil and group with their initials and why: 'Ziek · gemeld door een ouder om 07:48 uur', 'Tandarts in het 2e uur · vooraf gemeld', 'Ziek sinds vrijdag', 'Afwezig zonder melding in het 3e uur'; in the order of her lessons. The answer also carries absent and pupils for a count ('3 van 102 leerlingen').",
+						"content": {
+							"endpointSource": {
+								"url": "/apps/learniq/api/today/absent",
+								"responsePath": "rows"
+							},
+							"presentation": "rows",
+							"avatar": {
+								"text": "{name}",
+								"letters": 2
+							},
+							"title": "{who}",
+							"meta": "{why}",
+							"strongTitle": true,
+							"chevron": false,
+							"emptyText": "Nobody is absent in your lessons"
+						}
+					},
+					{
+						"id": "today-per-year",
+						"type": "record-list",
+						"title": "Absence and results per year",
+						"_note": "Board vaartveld/LqRoleC 'Afwezigheid en resultaten per leerjaar', on a head's School today view, the first card of the left column. GET /apps/learniq/api/today/per-year answers one row per year of a programme ('4 havo': the cohort's programmeYear and its programme's name) over the groups the reader may open, as the head's tiles count them (lib/Service/Today/YearOverview): present today ('76 van 82', as the tile Present today), lesson hours without notice over the last four weeks ('61 lesuren'), the average of the current final grades ('6,5') and the pupils with three or more insufficient final grades ('12 leerlingen', as the tile Pupils with 3+ insufficient). The cells come formatted in the reader's language; the table presentation draws them.",
+						"content": {
+							"endpointSource": {
+								"url": "/apps/learniq/api/today/per-year",
+								"responsePath": "rows"
+							},
+							"presentation": "table",
+							"tableLook": "data",
 							"columns": [
 								{
-									"key": "startsAt",
-									"label": "Time",
-									"widget": "date",
-									"widgetProps": {
-										"timeOnly": true
-									},
-									"width": "6rem",
-									"cellClass": "cn-cell--strong"
+									"label": "Year group",
+									"value": "{year}"
 								},
 								{
-									"key": "title",
-									"label": "Lesson",
-									"cellClass": "cn-cell--strong"
+									"label": "Present today",
+									"value": "{present}"
 								},
 								{
-									"key": "location",
-									"label": "Room",
-									"cellClass": "cn-cell--muted"
+									"label": "Without notice",
+									"value": "{unexcused}"
+								},
+								{
+									"label": "Average",
+									"value": "{average}"
+								},
+								{
+									"label": "3 or more insufficient",
+									"value": "{insufficient}"
 								}
 							],
-							"rowRoute": "SessionDetail",
-							"viewAllRoute": {
-								"name": "SessionsToday"
+							"headerNote": "Absence over four weeks",
+							"emptyText": "No groups with a year"
+						}
+					},
+					{
+						"id": "today-school-talks",
+						"type": "record-list",
+						"title": "Mentor talks",
+						"_note": "Board vaartveld/LqRoleC 'Mentorgesprekken 13 en 15 oktober', on a head's School today view, the last card of the right column. GET /apps/learniq/api/today/school-talks answers one row over the groups the reader may open, as the head's tiles count them (lib/Service/Today/SchoolTalks): of the pupils a current conference round invites (not draft, cancelled or completed; its cohortIds), how many have a chosen time from today on (count '214') and the line 'van 342 gesprekken gepland', drawn with a bar of planned over total; the footnote reads the answer's closing, the days of the talks and, while a round is open for booking and somebody still has to choose, until when ('Op 13 en 15 oktober. Kiezen kan tot en met vrijdag 9 oktober.'). The board carries the days in the card's title; a dashboard card's title is fixed text, so they are in the footnote. The board's 'De mentoren sturen woensdag een herinnering' has no data behind it (a mentor sends the reminder herself, from her own Today) and is left out. No current round, no row.",
+						"content": {
+							"endpointSource": {
+								"url": "/apps/learniq/api/today/school-talks",
+								"responsePath": "rows"
 							},
-							"viewAllLabel": "View all",
-							"hideHeader": true,
-							"borderless": true,
-							"emptyText": "No lessons today"
+							"presentation": "rows",
+							"title": "{count}",
+							"meta": "{line}",
+							"metaBeside": true,
+							"strongTitle": true,
+							"chevron": false,
+							"bar": {
+								"valueField": "planned",
+								"maxField": "total"
+							},
+							"footnote": {
+								"path": "closing",
+								"text": "{value}"
+							},
+							"emptyText": "No mentor talks planned"
+						}
+					},
+					{
+						"id": "today-to-report",
+						"type": "record-list",
+						"title": "To report to the attendance officer",
+						"_note": "Board vaartveld/LqRoleC 'Te melden bij leerplicht', on a head's School today view, left of Lesuitval vandaag. GET /apps/learniq/api/today/to-report answers the pupils whose absence the school must still report (lib/Service/Today/AbsenceToReport): an attendance flag of long relative absence or of a pupil at home, or a 16-hour flag holding at least 16 lesson hours, while it is open or in handling; one row per pupil, the most lesson hours on top, at most five. Each row is the pupil and her group ('Kevin de Groot · H5b'), her mentor and where the contact with home stands ('Mentor Thomas Willems · laatste contact op 29 september', else 'nog geen contact met thuis') and the lesson hours at its end ('19 lesuren'). The First today card's rule 'over the attendance limit and not reported' counts the same pupils. The flags are read with the reader's own rights (the teamleider reads attendance flags); name and group without them.",
+						"content": {
+							"endpointSource": {
+								"url": "/apps/learniq/api/today/to-report",
+								"responsePath": "rows"
+							},
+							"presentation": "rows",
+							"avatar": {
+								"text": "{name}",
+								"letters": 2
+							},
+							"title": "{title}",
+							"meta": "{line}",
+							"trailing": "{hours}",
+							"strongTitle": true,
+							"chevron": false,
+							"emptyText": "Nobody to report to the attendance officer"
+						}
+					},
+					{
+						"id": "today-dropped",
+						"type": "record-list",
+						"title": "Lessons cancelled today",
+						"_note": "Board vaartveld/LqRoleC 'Lesuitval vandaag', on a head's School today view. GET /apps/learniq/api/today/dropped answers today's cancelled lessons (lifecycle cancelled) of every group the reader may open, read with her own rights, one row per teacher, the teacher with the most lesson hours on top, at most five (lib/Service/Today/LessonsDroppedToday). A lesson's teacher is the group's subject teacher of its course, else the group's mentor. Each row is the teacher and what she teaches ('Rachid El Idrissi, Lichamelijke opvoeding'), why and for which groups ('Afwezig. Vervalt voor H4b, H5a en V4c.') and the lesson hours at its end ('4 lesuren'). The answer also carries hours and teachers; the tile Lessons cancelled today counts the same lessons.",
+						"content": {
+							"endpointSource": {
+								"url": "/apps/learniq/api/today/dropped",
+								"responsePath": "rows"
+							},
+							"presentation": "rows",
+							"title": "{title}",
+							"meta": "{line}",
+							"trailing": "{hours}",
+							"strongTitle": true,
+							"chevron": false,
+							"emptyText": "No lessons cancelled today"
+						}
+					},
+					{
+						"id": "today-leave",
+						"type": "record-list",
+						"title": "Leave requests",
+						"_note": "Board vaartveld/LqRoleC 'Verlofaanvragen', on a head's School today view. GET /apps/learniq/api/today/leave answers the leave requests that wait for a decision (lifecycle submitted), read with the reader's own rights (the leave-request schema lets the directeur and the teamleider read them all), the one to decide first on top, at most five (lib/Service/Today/LeaveToDecide). Each row is the pupil and group ('Lisa van Dijk · H4b'), the reason with the day or days asked ('Bruiloft in de familie op vrijdag 30 oktober') and Beoordelen, which opens the request on LeaveRequestDetail, where Allow, Refuse and Forward are its transitions. The pupil's name and group are read without the reader's rights and nothing else of the profile: a teamleider decides leave but may not read a pupil's profile. The card's title carries the number of requests listed as a chip (headerCount), where the board draws the pill '2 nieuw': a dashboard card does not draw the pill a record list reports (headerPillFrom), nextcloud-vue 2.312.0-dev.8.",
+						"content": {
+							"endpointSource": {
+								"url": "/apps/learniq/api/today/leave",
+								"responsePath": "rows"
+							},
+							"headerCount": true,
+							"presentation": "rows",
+							"title": "{title}",
+							"meta": "{line}",
+							"strongTitle": true,
+							"chevron": false,
+							"rowAction": {
+								"type": "navigate",
+								"label": "Assess request",
+								"target": "@object.openPath"
+							},
+							"emptyText": "No leave requests to decide"
 						}
 					},
 					{
@@ -820,22 +1008,1457 @@
 								}
 							]
 						}
+					},
+					{
+						"id": "mentor-signals",
+						"type": "record-list",
+						"title": "Signals in my class",
+						"_note": "Board vaartveld/LqRoleB 'Signalen in mijn klas'. GET /apps/learniq/api/today/mentor-signals answers one row per pupil of the groups the reader mentors who has a signal (lib/Service/Today/MentorSignals), with its kind, the first of: attendance (an attendance flag not resolved, '4 lesuren afwezig zonder melding'), grades (a current final grade below its pass mark, 'Wiskunde A staat op 5,2', or 'Staat 3 vakken onvoldoende, gemiddeld 5,4'), illness (reported ill for today, 'Vandaag ziek. 6 dagen ziek sinds de zomer') and care (a dossier note by somebody else of the last 14 days, 'Nieuwe notitie van Anouk Visser, zorgcoördinator', else a support request still open). The rows are listed in that order of kinds. The Pupils with a signal tile counts the same rows. The header link All pupils opens the pupil list.",
+						"content": {
+							"endpointSource": {
+								"url": "/apps/learniq/api/today/mentor-signals",
+								"responsePath": "rows"
+							},
+							"presentation": "rows",
+							"avatar": {
+								"text": "{name}",
+								"letters": 2
+							},
+							"title": "{name}",
+							"meta": "{what}",
+							"strongTitle": true,
+							"chevron": false,
+							"pill": {
+								"field": "kindLabel",
+								"variantWhen": [
+									{
+										"when": {
+											"field": "kind",
+											"op": "eq",
+											"value": "attendance"
+										},
+										"variant": "error"
+									},
+									{
+										"when": {
+											"field": "kind",
+											"op": "eq",
+											"value": "grades"
+										},
+										"variant": "warning"
+									},
+									{
+										"when": {
+											"field": "kind",
+											"op": "eq",
+											"value": "illness"
+										},
+										"variant": "primary"
+									}
+								],
+								"variant": "default"
+							},
+							"emptyText": "No signals for the pupils you mentor"
+						}
+					},
+					{
+						"id": "mentor-open-signals",
+						"type": "stat",
+						"title": "Open signals",
+						"content": {
+							"label": "Open signals",
+							"icon": "AccountAlertOutline",
+							"layout": "stacked",
+							"format": {
+								"style": "decimal",
+								"decimals": 0
+							},
+							"source": {
+								"register": "learniq",
+								"schema": "attendance-flag",
+								"metric": "count",
+								"filter": {
+									"lifecycle": "open",
+									"mentorId": "@me"
+								}
+							},
+							"route": {
+								"name": "AttendanceFlags",
+								"query": {
+									"lifecycle": "open",
+									"mentorId": "@me"
+								}
+							}
+						}
+					},
+					{
+						"id": "today-nearing",
+						"type": "object-table",
+						"title": "Nearly 16 hours",
+						"content": {
+							"source": {
+								"register": "learniq",
+								"schema": "attendance-summary",
+								"filter": {
+									"thresholdNearing": true
+								},
+								"order": {
+									"unauthorisedHoursWindow": "desc"
+								},
+								"limit": 5
+							},
+							"columns": [
+								{
+									"key": "learnerId",
+									"label": "Pupil",
+									"widget": "avatar"
+								},
+								{
+									"key": "windowLabel",
+									"label": "Hours of the limit",
+									"cellClass": "cn-cell--muted"
+								}
+							],
+							"viewAllRoute": {
+								"name": "AttendanceNearingLimit"
+							},
+							"viewAllLabel": "View all",
+							"hideHeader": true,
+							"borderless": true,
+							"emptyText": "Nobody is close to the limit"
+						}
+					},
+					{
+						"id": "today-first-rule",
+						"type": "banner",
+						"title": "First today",
+						"_note": "today-first-per-school-role T1: the reader's own First today card. GET /api/today/first answers the first rule of her role's ordered list with a row, and for a rule Today has a card for its sentence (title), its line (reason) and the page its action opens (page, from lib/Service/Today/first-today-pages.json). The page asks once; a role only ever reads its own rule, and every page in that file is one each role of the rule reaches (REQ-STD-003). No rule, no title, no card.",
+						"content": {
+							"layout": "attention",
+							"variant": "warning",
+							"kicker": "First today",
+							"title": "{subject.title}",
+							"text": "{subject.title}",
+							"reason": "{subject.reason}",
+							"visibleWhen": {
+								"endpoint": "/apps/learniq/api/today/first",
+								"field": "title",
+								"op": "notEmpty"
+							},
+							"actions": [
+								{
+									"label": "Open",
+									"route": {
+										"name": "@subject.page"
+									}
+								}
+							]
+						}
+					},
+					{
+						"id": "mentor-first-rule",
+						"type": "banner",
+						"title": "First today",
+						"_note": "today-first-per-school-role T1: the reader's own First today card. GET /api/today/first answers the first rule of her role's ordered list with a row, and for a rule Today has a card for its sentence (title), its line (reason) and the page its action opens (page, from lib/Service/Today/first-today-pages.json). The page asks once; a role only ever reads its own rule, and every page in that file is one each role of the rule reaches (REQ-STD-003). No rule, no title, no card.",
+						"content": {
+							"layout": "attention",
+							"variant": "warning",
+							"kicker": "First today",
+							"title": "{subject.title}",
+							"text": "{subject.title}",
+							"reason": "{subject.reason}",
+							"visibleWhen": {
+								"endpoint": "/apps/learniq/api/today/first?view=mentor",
+								"field": "title",
+								"op": "notEmpty"
+							},
+							"actions": [
+								{
+									"label": "Open",
+									"route": {
+										"name": "@subject.page"
+									}
+								}
+							]
+						}
+					},
+					{
+						"id": "today-role-tiles",
+						"type": "stat-grid",
+						"title": "To do today",
+						"_note": "today-first-per-school-role T4: the reader's own role tiles. GET /apps/learniq/api/today/counts answers the tiles of her role (lib/Service/Today/TodayTiles::TILES) with `byTile`, the same tiles keyed by a camelCase id; a cell shows only while its count is in that answer, so a role draws only its own tiles, in the order the boards draw them. Each cell opens the list it counts. The widget is hidden when the role has no tiles.",
+						"visibleWhen": {
+							"endpoint": "/apps/learniq/api/today/counts",
+							"field": "tiles",
+							"op": "notEmpty"
+						},
+						"content": {
+							"columns": 4,
+							"endpointSource": {
+								"url": "/apps/learniq/api/today/counts"
+							},
+							"cells": [
+								{
+									"key": "registers-not-filled",
+									"label": "Registers to fill in",
+									"icon": "ClipboardCheckOutline",
+									"valueField": "byTile.registersNotFilled.count",
+									"format": {
+										"style": "decimal",
+										"decimals": 0
+									},
+									"route": {
+										"name": "RollCall"
+									},
+									"visibleWhen": {
+										"endpoint": "/apps/learniq/api/today/counts",
+										"field": "byTile.registersNotFilled.count",
+										"op": "gte",
+										"value": 0
+									},
+									"caption": "of {byTile.registersNotFilled.total} lessons so far"
+								},
+								{
+									"key": "submissions-to-mark",
+									"label": "Hand-ins to mark",
+									"icon": "FileDocumentEditOutline",
+									"valueField": "byTile.submissionsToMark.count",
+									"format": {
+										"style": "decimal",
+										"decimals": 0
+									},
+									"route": {
+										"name": "Assignments"
+									},
+									"visibleWhen": {
+										"endpoint": "/apps/learniq/api/today/counts",
+										"field": "byTile.submissionsToMark.count",
+										"op": "gte",
+										"value": 0
+									},
+									"caption": "over {byTile.submissionsToMark.assignments} assignments"
+								},
+								{
+									"key": "parent-reports-waiting",
+									"label": "Parent reports today",
+									"icon": "MessageAlertOutline",
+									"valueField": "byTile.parentReportsWaiting.count",
+									"format": {
+										"style": "decimal",
+										"decimals": 0
+									},
+									"route": {
+										"name": "ExcuseRequests"
+									},
+									"visibleWhen": {
+										"endpoint": "/apps/learniq/api/today/counts",
+										"field": "byTile.parentReportsWaiting.count",
+										"op": "gte",
+										"value": 0
+									},
+									"caption": "in {byTile.parentReportsWaiting.groups} groups"
+								},
+								{
+									"key": "conference-times",
+									"label": "Conference times to confirm",
+									"icon": "CalendarClockOutline",
+									"valueField": "byTile.conferenceTimes.count",
+									"format": {
+										"style": "decimal",
+										"decimals": 0
+									},
+									"route": {
+										"name": "ConferenceRounds"
+									},
+									"visibleWhen": {
+										"endpoint": "/apps/learniq/api/today/counts",
+										"field": "byTile.conferenceTimes.count",
+										"op": "gte",
+										"value": 0
+									},
+									"caption": "{byTile.conferenceTimes.chosen} of {byTile.conferenceTimes.total} chosen"
+								},
+								{
+									"key": "plans-ending",
+									"label": "Plans ending this week",
+									"icon": "ClipboardTextClockOutline",
+									"valueField": "byTile.plansEnding.count",
+									"format": {
+										"style": "decimal",
+										"decimals": 0
+									},
+									"route": {
+										"name": "LearningPlans"
+									},
+									"visibleWhen": {
+										"endpoint": "/apps/learniq/api/today/counts",
+										"field": "byTile.plansEnding.count",
+										"op": "gte",
+										"value": 0
+									},
+									"caption": "without an evaluation"
+								},
+								{
+									"key": "pupils-present-today",
+									"label": "Present today",
+									"icon": "AccountCheckOutline",
+									"valueField": "byTile.pupilsPresentToday.count",
+									"format": {
+										"style": "decimal",
+										"decimals": 0
+									},
+									"route": {
+										"name": "AttendanceRecords"
+									},
+									"visibleWhen": {
+										"endpoint": "/apps/learniq/api/today/counts",
+										"field": "byTile.pupilsPresentToday.count",
+										"op": "gte",
+										"value": 0
+									},
+									"caption": "of {byTile.pupilsPresentToday.total} · {byTile.pupilsPresentToday.reported} reported absent, {byTile.pupilsPresentToday.unreported} without notice"
+								},
+								{
+									"key": "unexcused-hours-this-week",
+									"label": "Without notice, this week",
+									"icon": "ClockAlertOutline",
+									"valueField": "byTile.unexcusedHoursThisWeek.count",
+									"format": {
+										"style": "decimal",
+										"decimals": 0
+									},
+									"route": {
+										"name": "AttendanceRecords",
+										"query": {
+											"status": "absent-unexcused"
+										}
+									},
+									"visibleWhen": {
+										"endpoint": "/apps/learniq/api/today/counts",
+										"field": "byTile.unexcusedHoursThisWeek.count",
+										"op": "gte",
+										"value": 0
+									},
+									"caption": "lesson hours · last week {byTile.unexcusedHoursThisWeek.lastWeek}"
+								},
+								{
+									"key": "registers-filled-per-group",
+									"label": "Attendance per group",
+									"icon": "ClipboardListOutline",
+									"valueField": "byTile.registersFilledPerGroup.count",
+									"format": {
+										"style": "decimal",
+										"decimals": 0
+									},
+									"route": {
+										"name": "SessionsToday"
+									},
+									"visibleWhen": {
+										"endpoint": "/apps/learniq/api/today/counts",
+										"field": "byTile.registersFilledPerGroup.count",
+										"op": "gte",
+										"value": 0
+									},
+									"caption": "of {byTile.registersFilledPerGroup.total} registers filled"
+								},
+								{
+									"key": "lessons-cancelled-today",
+									"label": "Lessons cancelled today",
+									"icon": "CalendarRemoveOutline",
+									"valueField": "byTile.lessonsCancelledToday.count",
+									"format": {
+										"style": "decimal",
+										"decimals": 0
+									},
+									"route": {
+										"name": "SessionsToday"
+									},
+									"visibleWhen": {
+										"endpoint": "/apps/learniq/api/today/counts",
+										"field": "byTile.lessonsCancelledToday.count",
+										"op": "gte",
+										"value": 0
+									},
+									"caption": "lesson hours"
+								},
+								{
+									"key": "insufficient-per-year",
+									"label": "Pupils with 3+ insufficient",
+									"icon": "AlertCircleOutline",
+									"valueField": "byTile.insufficientPerYear.count",
+									"format": {
+										"style": "decimal",
+										"decimals": 0
+									},
+									"route": {
+										"name": "FinalGrades",
+										"query": {
+											"passed": "false"
+										}
+									},
+									"visibleWhen": {
+										"endpoint": "/apps/learniq/api/today/counts",
+										"field": "byTile.insufficientPerYear.count",
+										"op": "gte",
+										"value": 0
+									},
+									"caption": "counted per school year"
+								},
+								{
+									"key": "leave-to-decide",
+									"label": "Leave requests to decide",
+									"icon": "CalendarQuestion",
+									"valueField": "byTile.leaveToDecide.count",
+									"format": {
+										"style": "decimal",
+										"decimals": 0
+									},
+									"route": {
+										"name": "LeaveRequests",
+										"query": {
+											"lifecycle": "submitted"
+										}
+									},
+									"visibleWhen": {
+										"endpoint": "/apps/learniq/api/today/counts",
+										"field": "byTile.leaveToDecide.count",
+										"op": "gte",
+										"value": 0
+									}
+								}
+							]
+						}
+					},
+					{
+						"id": "today-parent-messages",
+						"type": "record-list",
+						"title": "Messages from parents",
+						"icon": "MessageTextOutline",
+						"_note": "today-first-per-school-role T5: the reader's newest three conversations with parents, read only. GET /apps/learniq/api/today/parent-messages reads portaliq's staff messaging with her own reference, so only conversations she takes part in come back (lib/Service/Today/ParentMessages, ParentMessagesService); each row is the conversation's title, the pupil it is about and its last line, newest first. Without portaliq the list is empty.",
+						"content": {
+							"endpointSource": {
+								"url": "/apps/learniq/api/today/parent-messages",
+								"responsePath": "threads"
+							},
+							"presentation": "rows",
+							"title": "{title}",
+							"meta": "{about}",
+							"text": "{line}",
+							"emptyText": "No messages from parents"
+						}
+					},
+					{
+						"id": "mentor-role-tiles",
+						"type": "stat-grid",
+						"title": "To do today",
+						"_note": "Board vaartveld/LqRoleB: the Mentor view's four tiles over the groups she mentors, right under the first card (lib/Service/Today/MentorGroupFacts): Present today (her pupils less those a register of today marks away or a parent reported), Pupils with a signal (her pupils with a row in Signals in my class: an attendance flag not resolved, a final grade below its pass mark, reported ill today, or a recent care note or open support request), Talks planned (a time chosen in one of her slots still to come) and Class average (the mean of their current final grades, one decimal). today-first-per-school-role T4: the reader's own role tiles. GET /apps/learniq/api/today/counts?view=mentor answers the tiles of her role (lib/Service/Today/TodayTiles::TILES) with `byTile`, the same tiles keyed by a camelCase id; a cell shows only while its count is in that answer, so a role draws only its own tiles, in the order the boards draw them. Each cell opens the list it counts. The widget is hidden when the role has no tiles.",
+						"visibleWhen": {
+							"endpoint": "/apps/learniq/api/today/counts?view=mentor",
+							"field": "tiles",
+							"op": "notEmpty"
+						},
+						"content": {
+							"columns": 4,
+							"endpointSource": {
+								"url": "/apps/learniq/api/today/counts?view=mentor"
+							},
+							"cells": [
+								{
+									"key": "present-today",
+									"label": "Present today",
+									"icon": "AccountCheckOutline",
+									"valueField": "byTile.presentToday.count",
+									"format": {
+										"style": "decimal",
+										"decimals": 0
+									},
+									"route": {
+										"name": "AttendanceRecords"
+									},
+									"visibleWhen": {
+										"endpoint": "/apps/learniq/api/today/counts?view=mentor",
+										"field": "byTile.presentToday.count",
+										"op": "gte",
+										"value": 0
+									},
+									"caption": "of {byTile.presentToday.total}"
+								},
+								{
+									"key": "pupils-with-signal",
+									"label": "Pupils with a signal",
+									"icon": "AccountAlertOutline",
+									"valueField": "byTile.pupilsWithSignal.count",
+									"format": {
+										"style": "decimal",
+										"decimals": 0
+									},
+									"route": {
+										"name": "AttendanceFlags",
+										"query": {
+											"mentorId": "@me"
+										}
+									},
+									"visibleWhen": {
+										"endpoint": "/apps/learniq/api/today/counts?view=mentor",
+										"field": "byTile.pupilsWithSignal.count",
+										"op": "gte",
+										"value": 0
+									}
+								},
+								{
+									"key": "talks-planned",
+									"label": "Talks planned",
+									"icon": "CalendarClockOutline",
+									"valueField": "byTile.talksPlanned.count",
+									"format": {
+										"style": "decimal",
+										"decimals": 0
+									},
+									"route": {
+										"name": "ConferenceRounds"
+									},
+									"visibleWhen": {
+										"endpoint": "/apps/learniq/api/today/counts?view=mentor",
+										"field": "byTile.talksPlanned.count",
+										"op": "gte",
+										"value": 0
+									},
+									"caption": "of {byTile.talksPlanned.total}"
+								},
+								{
+									"key": "class-average",
+									"label": "Class average",
+									"icon": "ChartLine",
+									"valueField": "byTile.classAverage.count",
+									"format": {
+										"style": "decimal",
+										"decimals": 1
+									},
+									"route": {
+										"name": "FinalGrades",
+										"query": {
+											"current": true
+										}
+									},
+									"visibleWhen": {
+										"endpoint": "/apps/learniq/api/today/counts?view=mentor",
+										"field": "byTile.classAverage.count",
+										"op": "gte",
+										"value": 0
+									}
+								}
+							]
+						}
+					},
+					{
+						"id": "mentor-parent-messages",
+						"type": "record-list",
+						"title": "From parents and colleagues",
+						"icon": "MessageTextOutline",
+						"_note": "today-first-per-school-role T5: the reader's newest three conversations with parents, read only. GET /apps/learniq/api/today/parent-messages reads portaliq's staff messaging with her own reference, so only conversations she takes part in come back (lib/Service/Today/ParentMessages, ParentMessagesService); each row is the conversation's title, the pupil it is about and its last line, newest first. Without portaliq the list is empty. The Mentor view narrows them to the pupils of her mentor class, and adds what colleagues wrote in their dossiers in the last 14 days (team-visible, or she is on the note's care team), as board vaartveld/LqRoleB 'Van ouders en collega's' draws: 'Sander Bos, Wiskunde A' and the note (lib/Service/Today/ColleagueNotes).",
+						"content": {
+							"endpointSource": {
+								"url": "/apps/learniq/api/today/parent-messages?view=mentor",
+								"responsePath": "threads"
+							},
+							"presentation": "rows",
+							"title": "{title}",
+							"meta": "{about}",
+							"text": "{line}",
+							"emptyText": "No messages from parents or colleagues"
+						}
+					},
+					{
+						"id": "mentor-talks",
+						"type": "grouped-cards",
+						"title": "Mentor talks next week",
+						"_note": "Board vaartveld/LqRoleB 'Mentorgesprekken volgende week'. GET /apps/learniq/api/today/mentor-talks answers the reader's talk times of next week in the rounds of the groups she mentors (lib/Service/Today/MentorTalks): one group per day ('Dinsdag 13 oktober'), its first four times with who comes ('Lisa van Dijk', the pupil and the parent who booked: 'Noor Bakker en Arjen Bakker') or 'Nog vrij', and one line for the rest of the day ('En 5 gesprekken tot 19:10'). `line` is '16 van 27 gepland · Lokaal 1.12' (the same count as the Talks planned tile); `pending` says how many of her pupils chose no time yet and until when they can. Herinnering sturen posts /api/today/mentor-talks/reminders: the open invitation of every pupil without a time gets reminder 'sent' and her portal's rule conference.reminder (StudentSelfBooking::conferenceReminderRule) tells her; at most once a day per pupil. The button shows only while a round is open for booking and somebody still has to choose.",
+						"content": {
+							"endpointSource": {
+								"url": "/apps/learniq/api/today/mentor-talks"
+							},
+							"heading": "{line}",
+							"columns": 2,
+							"groupsPath": "groups",
+							"groupTitle": "{name}",
+							"itemTitle": "{time}",
+							"itemMeta": "{who}",
+							"groupLines": [
+								{
+									"text": "{rest}",
+									"when": {
+										"field": "rest",
+										"op": "notEmpty"
+									}
+								}
+							],
+							"extraGroup": {
+								"path": "pending",
+								"title": "No time chosen yet",
+								"itemText": "{label}"
+							},
+							"actions": [
+								{
+									"id": "remind-mentor-talks",
+									"type": "api-call",
+									"label": "Send a reminder",
+									"icon": "BellOutline",
+									"url": "/apps/learniq/api/today/mentor-talks/reminders",
+									"method": "POST",
+									"visibleWhen": {
+										"endpoint": "/apps/learniq/api/today/mentor-talks",
+										"field": "canRemind",
+										"op": "eq",
+										"value": true
+									}
+								}
+							],
+							"emptyText": "No mentor talks next week",
+							"groupEmptyText": "No times on this day"
+						}
+					},
+					{
+						"id": "mentor-group-day",
+						"type": "record-list",
+						"title": "Today in my mentor group",
+						"_note": "Board vaartveld/LqRoleB 'Vandaag in H4b'. GET /apps/learniq/api/today/mentor-group answers the lessons of today of the groups the reader mentors that she should know about (lib/Service/Today/GroupDayToday): the ones she teaches herself ('Nederlands, bij u', with what its register says by name: '26 aanwezig, Lucas afwezig'), and every lesson that is cancelled (its reason, pill Vervalt), moved to another room ('Economie in Lokaal 0.21', 'Niet in Lokaal 1.08', pill Ander lokaal) or taught by a substitute (pill Invaller). The other lessons of the group's day are left out.",
+						"content": {
+							"endpointSource": {
+								"url": "/apps/learniq/api/today/mentor-group",
+								"responsePath": "rows"
+							},
+							"presentation": "rows",
+							"leading": "{hourLabel}",
+							"title": "{title}",
+							"meta": "{line}",
+							"strongTitle": true,
+							"chevron": false,
+							"pill": {
+								"field": "stateLabel",
+								"variantWhen": [
+									{
+										"when": {
+											"field": "change",
+											"op": "eq",
+											"value": "cancelled"
+										},
+										"variant": "error"
+									},
+									{
+										"when": {
+											"field": "change",
+											"op": "eq",
+											"value": "room"
+										},
+										"variant": "warning"
+									},
+									{
+										"when": {
+											"field": "change",
+											"op": "eq",
+											"value": "substitute"
+										},
+										"variant": "primary"
+									}
+								],
+								"variant": "default"
+							},
+							"emptyText": "Nothing changes in your mentor group's lessons today"
+						}
+					},
+					{
+						"id": "bpv-first-rule",
+						"type": "banner",
+						"title": "First today",
+						"_note": "bpv-coach-today-and-placement-board T5: the BPV-begeleider's own First today card. GET /api/today/first?view=bpv answers the first of her rules with a row (a student of hers without a company while the BPV period runs, a company visit of hers without a date, hour weeks of her students waiting more than seven days) with its sentence, its line and the page it opens (lib/Service/Today/first-today-pages.json). No rule, no title, no card. The BPV view (today-first-per-school-role T3: it joins the same switch) is offered only to a reader who is the school coach of at least one placement.",
+						"content": {
+							"layout": "attention",
+							"variant": "warning",
+							"kicker": "First today",
+							"title": "{subject.title}",
+							"text": "{subject.title}",
+							"reason": "{subject.reason}",
+							"visibleWhen": {
+								"endpoint": "/apps/learniq/api/today/first?view=bpv",
+								"field": "title",
+								"op": "notEmpty"
+							},
+							"actions": [
+								{
+									"label": "Open",
+									"route": {
+										"name": "@subject.page"
+									}
+								}
+							]
+						}
+					},
+					{
+						"id": "bpv-visits-week",
+						"type": "week-strip",
+						"title": "Company visits this week",
+						"_note": "bpv-coach-today-and-placement-board T5: her company visits of the week as day columns (LqRoleB 'Bedrijfsbezoeken in week 42'), on the agreed moment (`plannedAt`). A visit without a date has no day: the First today card and the Company visits list name those.",
+						"content": {
+							"source": {
+								"register": "learniq",
+								"schema": "bpv-visit",
+								"filter": {
+									"schoolCoachId": "@me",
+									"lifecycle": "planned"
+								},
+								"extend": [
+									"learnerRef",
+									"bpvPlacementId"
+								]
+							},
+							"dateField": "plannedAt",
+							"titleField": "learnerRef.fullName",
+							"metaFields": [
+								"bpvPlacementId.trainingCompanyName",
+								"visitKind"
+							],
+							"emptyText": "No visits",
+							"moreRoute": "BpvVisits"
+						}
+					},
+					{
+						"id": "bpv-phases",
+						"type": "stat-grid",
+						"title": "Students per phase",
+						"_note": "bpv-coach-today-and-placement-board T5: her students per phase (LqRoleB 'Studenten per fase'), counted on bpv-placement where she is the school coach, one figure per phase in the board's column order, each opening the placement board on that phase; the header link opens the whole board ('Naar het bord').",
+						"headerLink": {
+							"label": "To the board",
+							"route": "BpvPlacements",
+							"query": {
+								"_view": "board"
+							}
+						},
+						"content": {
+							"columns": 3,
+							"cells": [
+								{
+									"key": "searching",
+									"label": "Searching",
+									"format": {
+										"style": "decimal",
+										"decimals": 0
+									},
+									"source": {
+										"register": "learniq",
+										"schema": "bpv-placement",
+										"metric": "count",
+										"filter": {
+											"schoolCoachId": "@me",
+											"phase": "searching"
+										}
+									},
+									"route": {
+										"name": "BpvPlacements",
+										"query": {
+											"_view": "board",
+											"phase": "searching"
+										}
+									}
+								},
+								{
+									"key": "agreement",
+									"label": "Agreement",
+									"format": {
+										"style": "decimal",
+										"decimals": 0
+									},
+									"source": {
+										"register": "learniq",
+										"schema": "bpv-placement",
+										"metric": "count",
+										"filter": {
+											"schoolCoachId": "@me",
+											"phase": "agreement"
+										}
+									},
+									"route": {
+										"name": "BpvPlacements",
+										"query": {
+											"_view": "board",
+											"phase": "agreement"
+										}
+									}
+								},
+								{
+									"key": "running",
+									"label": "Running",
+									"format": {
+										"style": "decimal",
+										"decimals": 0
+									},
+									"source": {
+										"register": "learniq",
+										"schema": "bpv-placement",
+										"metric": "count",
+										"filter": {
+											"schoolCoachId": "@me",
+											"phase": "running"
+										}
+									},
+									"route": {
+										"name": "BpvPlacements",
+										"query": {
+											"_view": "board",
+											"phase": "running"
+										}
+									}
+								},
+								{
+									"key": "assessment",
+									"label": "Being assessed",
+									"format": {
+										"style": "decimal",
+										"decimals": 0
+									},
+									"source": {
+										"register": "learniq",
+										"schema": "bpv-placement",
+										"metric": "count",
+										"filter": {
+											"schoolCoachId": "@me",
+											"phase": "assessment"
+										}
+									},
+									"route": {
+										"name": "BpvPlacements",
+										"query": {
+											"_view": "board",
+											"phase": "assessment"
+										}
+									}
+								},
+								{
+									"key": "rounding-off",
+									"label": "Rounding off",
+									"format": {
+										"style": "decimal",
+										"decimals": 0
+									},
+									"source": {
+										"register": "learniq",
+										"schema": "bpv-placement",
+										"metric": "count",
+										"filter": {
+											"schoolCoachId": "@me",
+											"phase": "rounding-off"
+										}
+									},
+									"route": {
+										"name": "BpvPlacements",
+										"query": {
+											"_view": "board",
+											"phase": "rounding-off"
+										}
+									}
+								},
+								{
+									"key": "done",
+									"label": "Done",
+									"format": {
+										"style": "decimal",
+										"decimals": 0
+									},
+									"source": {
+										"register": "learniq",
+										"schema": "bpv-placement",
+										"metric": "count",
+										"filter": {
+											"schoolCoachId": "@me",
+											"phase": "done"
+										}
+									},
+									"route": {
+										"name": "BpvPlacements",
+										"query": {
+											"_view": "board",
+											"phase": "done"
+										}
+									}
+								}
+							]
+						}
+					},
+					{
+						"id": "bpv-hours-per-company",
+						"type": "record-list",
+						"title": "Hours waiting for a company",
+						"_note": "bpv-coach-today-and-placement-board T5: LqRoleB 'Uren die wachten op een leerbedrijf, langst wachtend eerst'. GET /api/today/bpv-hours answers the submitted hour weeks of the placements she coaches, per training company, the longest waiting company first. 'Herinneren' posts the company to /api/today/bpv-hours/reminders: her waiting placements there get hoursReminder 'sent', and the trainer's portal notification rule (TrainerSitePages::hoursReminderRule) tells the praktijkopleider; at most once a day.",
+						"content": {
+							"endpointSource": {
+								"url": "/apps/learniq/api/today/bpv-hours",
+								"responsePath": "companies"
+							},
+							"presentation": "rows",
+							"title": "{company}",
+							"meta": "{students} students · {weeks} weeks · waiting since {oldestWeek}",
+							"trailing": [
+								"{hours} h"
+							],
+							"emptyText": "No hours waiting for a company",
+							"rowActionsInline": true,
+							"rowActions": [
+								{
+									"id": "remind-company",
+									"label": "Remind",
+									"endpoint": "/apps/learniq/api/today/bpv-hours/reminders?company={company}",
+									"method": "POST"
+								}
+							]
+						}
+					}
+				],
+				"layout": [],
+				"title": "Today",
+				"greeting": "date",
+				"subtitleByRole": null,
+				"subtitleOfSchoolByRole": null,
+				"showActionsMenu": false,
+				"showWidgetActions": false,
+				"viewsLabel": "Role",
+				"defaultView": "school",
+				"views": [
+					{
+						"id": "school",
+						"label": "School today",
+						"visibleWhen": {
+							"endpoint": "/apps/learniq/api/today/counts",
+							"field": "role",
+							"op": "eq",
+							"value": "head"
+						},
+						"layout": [
+							{
+								"id": "s1",
+								"widgetId": "today-first-rule",
+								"gridX": 0,
+								"gridY": 1,
+								"gridWidth": 12,
+								"gridHeight": 2,
+								"showTitle": false,
+								"sizeToContent": true
+							},
+							{
+								"id": "s2",
+								"widgetId": "today-role-tiles",
+								"gridX": 0,
+								"gridY": 3,
+								"gridWidth": 12,
+								"gridHeight": 2,
+								"showTitle": false,
+								"sizeToContent": true
+							},
+							{
+								"id": "s7",
+								"widgetId": "today-per-year",
+								"gridX": 0,
+								"gridY": 5,
+								"gridWidth": 8,
+								"gridHeight": 6,
+								"showTitle": true
+							},
+							{
+								"id": "s6",
+								"widgetId": "today-to-report",
+								"gridX": 0,
+								"gridY": 11,
+								"gridWidth": 8,
+								"gridHeight": 4,
+								"showTitle": true,
+								"headerLink": {
+									"label": "All absence",
+									"route": "AttendanceRecords"
+								}
+							},
+							{
+								"id": "s5",
+								"widgetId": "today-dropped",
+								"gridX": 8,
+								"gridY": 5,
+								"gridWidth": 4,
+								"gridHeight": 4,
+								"showTitle": true
+							},
+							{
+								"id": "s4",
+								"widgetId": "today-leave",
+								"gridX": 8,
+								"gridY": 9,
+								"gridWidth": 4,
+								"gridHeight": 4,
+								"showTitle": true
+							},
+							{
+								"id": "s8",
+								"widgetId": "today-school-talks",
+								"gridX": 8,
+								"gridY": 13,
+								"gridWidth": 4,
+								"gridHeight": 3,
+								"showTitle": true
+							},
+							{
+								"id": "s3",
+								"widgetId": "today-dashboards",
+								"gridX": 0,
+								"gridY": 15,
+								"gridWidth": 12,
+								"gridHeight": 3,
+								"showTitle": false,
+								"showActions": false
+							}
+						],
+						"emptyText": "Nothing to act on for the school today"
+					},
+					{
+						"id": "teacher",
+						"label": "Teacher",
+						"layout": [
+							{
+								"id": "t1",
+								"widgetId": "today-first-rule",
+								"gridX": 0,
+								"gridY": 1,
+								"gridWidth": 8,
+								"gridHeight": 2,
+								"showTitle": false,
+								"sizeToContent": true
+							},
+							{
+								"id": "t2",
+								"widgetId": "today-first",
+								"gridX": 8,
+								"gridY": 1,
+								"gridWidth": 4,
+								"gridHeight": 2,
+								"showTitle": false,
+								"sizeToContent": true
+							},
+							{
+								"id": "t3",
+								"widgetId": "today-to-mark",
+								"gridX": 8,
+								"gridY": 3,
+								"gridWidth": 2,
+								"gridHeight": 2,
+								"showTitle": false,
+								"dateChip": false
+							},
+							{
+								"id": "t4",
+								"widgetId": "today-reported-absent",
+								"gridX": 10,
+								"gridY": 3,
+								"gridWidth": 2,
+								"gridHeight": 2,
+								"showTitle": false,
+								"dateChip": false
+							},
+							{
+								"id": "t9",
+								"widgetId": "today-lessons",
+								"gridX": 0,
+								"gridY": 3,
+								"gridWidth": 8,
+								"gridHeight": 4,
+								"showTitle": true,
+								"headerLink": {
+									"label": "Week timetable",
+									"route": "MyTimetable"
+								}
+							},
+							{
+								"id": "t14",
+								"widgetId": "today-review",
+								"gridX": 0,
+								"gridY": 7,
+								"gridWidth": 8,
+								"gridHeight": 4,
+								"showTitle": true,
+								"headerLink": {
+									"label": "All assignments",
+									"route": "Assignments"
+								}
+							},
+							{
+								"id": "t15",
+								"widgetId": "today-absent",
+								"gridX": 8,
+								"gridY": 5,
+								"gridWidth": 4,
+								"gridHeight": 6,
+								"showTitle": true
+							},
+							{
+								"id": "t10",
+								"widgetId": "today-signals",
+								"gridX": 0,
+								"gridY": 11,
+								"gridWidth": 8,
+								"gridHeight": 5,
+								"showTitle": true,
+								"headerLink": {
+									"label": "All learners",
+									"route": "LearnerProfiles"
+								}
+							},
+							{
+								"id": "t11",
+								"widgetId": "today-nearing",
+								"gridX": 8,
+								"gridY": 11,
+								"gridWidth": 4,
+								"gridHeight": 5,
+								"showTitle": true
+							},
+							{
+								"id": "t12",
+								"widgetId": "today-role-tiles",
+								"gridX": 0,
+								"gridY": 16,
+								"gridWidth": 8,
+								"gridHeight": 2,
+								"showTitle": true,
+								"sizeToContent": true
+							},
+							{
+								"id": "t13",
+								"widgetId": "today-parent-messages",
+								"gridX": 8,
+								"gridY": 16,
+								"gridWidth": 4,
+								"gridHeight": 2,
+								"showTitle": true,
+								"sizeToContent": true
+							},
+							{
+								"id": "t8",
+								"widgetId": "today-dashboards",
+								"gridX": 0,
+								"gridY": 18,
+								"gridWidth": 12,
+								"gridHeight": 3,
+								"showTitle": false,
+								"showActions": false
+							}
+						],
+						"visibleWhen": {
+							"endpoint": "/apps/learniq/api/today/counts",
+							"field": "role",
+							"op": "neq",
+							"value": "head"
+						}
+					},
+					{
+						"id": "mentor",
+						"label": "Mentor",
+						"visibleWhen": {
+							"endpoint": "/apps/learniq/api/timetable/mentor-classes",
+							"field": "classes",
+							"op": "notEmpty"
+						},
+						"layout": [
+							{
+								"id": "m0",
+								"widgetId": "mentor-first-rule",
+								"gridX": 0,
+								"gridY": 1,
+								"gridWidth": 12,
+								"gridHeight": 2,
+								"showTitle": false,
+								"sizeToContent": true
+							},
+							{
+								"id": "m1",
+								"widgetId": "mentor-signals",
+								"gridX": 0,
+								"gridY": 5,
+								"gridWidth": 8,
+								"gridHeight": 6,
+								"showTitle": true,
+								"headerLink": {
+									"label": "All pupils",
+									"route": "LearnerProfiles"
+								}
+							},
+							{
+								"id": "m2",
+								"widgetId": "mentor-open-signals",
+								"gridX": 8,
+								"gridY": 5,
+								"gridWidth": 2,
+								"gridHeight": 2,
+								"showTitle": false,
+								"dateChip": false
+							},
+							{
+								"id": "m4",
+								"widgetId": "today-nearing",
+								"gridX": 8,
+								"gridY": 7,
+								"gridWidth": 4,
+								"gridHeight": 4,
+								"showTitle": true
+							},
+							{
+								"id": "m-talks",
+								"widgetId": "mentor-talks",
+								"gridX": 0,
+								"gridY": 11,
+								"gridWidth": 8,
+								"gridHeight": 6,
+								"showTitle": true
+							},
+							{
+								"id": "m-group-day",
+								"widgetId": "mentor-group-day",
+								"gridX": 0,
+								"gridY": 17,
+								"gridWidth": 8,
+								"gridHeight": 5,
+								"showTitle": true
+							},
+							{
+								"id": "m5",
+								"widgetId": "mentor-role-tiles",
+								"gridX": 0,
+								"gridY": 3,
+								"gridWidth": 12,
+								"gridHeight": 2,
+								"showTitle": false,
+								"sizeToContent": true
+							},
+							{
+								"id": "m6",
+								"widgetId": "mentor-parent-messages",
+								"gridX": 8,
+								"gridY": 11,
+								"gridWidth": 4,
+								"gridHeight": 5,
+								"showTitle": true,
+								"sizeToContent": true
+							},
+							{
+								"id": "m3",
+								"widgetId": "today-dashboards",
+								"gridX": 0,
+								"gridY": 22,
+								"gridWidth": 12,
+								"gridHeight": 3,
+								"showTitle": false,
+								"showActions": false
+							}
+						],
+						"emptyText": "No open signals for the pupils you mentor"
+					},
+					{
+						"id": "bpv",
+						"label": "BPV coach",
+						"visibleWhen": {
+							"source": {
+								"register": "learniq",
+								"schema": "bpv-placement",
+								"filter": {
+									"schoolCoachId": "@me"
+								}
+							},
+							"op": "gt",
+							"value": 0
+						},
+						"layout": [
+							{
+								"id": "b0",
+								"widgetId": "bpv-first-rule",
+								"gridX": 0,
+								"gridY": 1,
+								"gridWidth": 12,
+								"gridHeight": 2,
+								"showTitle": false,
+								"sizeToContent": true
+							},
+							{
+								"id": "b1",
+								"widgetId": "bpv-visits-week",
+								"gridX": 0,
+								"gridY": 3,
+								"gridWidth": 12,
+								"gridHeight": 4,
+								"showTitle": true,
+								"headerLink": {
+									"label": "All visits",
+									"route": "BpvVisits"
+								}
+							},
+							{
+								"id": "b2",
+								"widgetId": "bpv-phases",
+								"gridX": 0,
+								"gridY": 7,
+								"gridWidth": 6,
+								"gridHeight": 3,
+								"showTitle": true
+							},
+							{
+								"id": "b4",
+								"widgetId": "bpv-hours-per-company",
+								"gridX": 6,
+								"gridY": 7,
+								"gridWidth": 6,
+								"gridHeight": 3,
+								"showTitle": true,
+								"headerLink": {
+									"label": "BPV placements",
+									"route": "BpvPlacements"
+								}
+							},
+							{
+								"id": "b3",
+								"widgetId": "today-dashboards",
+								"gridX": 0,
+								"gridY": 10,
+								"gridWidth": 12,
+								"gridHeight": 3,
+								"showTitle": false,
+								"showActions": false
+							}
+						],
+						"emptyText": "No placements where you are the school coach"
+					}
+				]
+			}
+		},
+		{
+			"id": "Dashboard",
+			"_note": "The exam committee's Today (exam-committee-today-and-keuzedelen T3, board esdoornveen/LqRoleC). In a school (vo, mbo, he) the compliance officers are the exam committee (DashboardRoleService::EXAM_BOARD_GROUP), so for them the page at `/` becomes their own day: the First today card (GET /api/today/first: an objection past half its term, then results not established five working days after grading), the results to establish per sitting and the open items of the next meeting (GET /api/today/exam-committee), and the coming sittings. A company's or training provider's compliance officer keeps the role dashboard: it has no exam committee. The meeting itself and its minutes stay out (decidiq handles meetings); the agenda only lists what waits for the committee. Every page it opens is one the compliance landing offers the committee (Exam objections, Exam sittings).",
+			"when": {
+				"user.primaryRole": {
+					"in": [
+						"compliance-officer"
+					]
+				},
+				"workspace.segment": {
+					"in": [
+						"vo",
+						"mbo",
+						"he"
+					]
+				}
+			},
+			"page": {
+				"type": "dashboard",
+				"title": "Today",
+				"component": null
+			},
+			"config": {
+				"allowEdit": false,
+				"title": "Today",
+				"greeting": "date",
+				"showActionsMenu": false,
+				"showWidgetActions": false,
+				"widgets": [
+					{
+						"id": "exam-first-rule",
+						"type": "banner",
+						"title": "First today",
+						"content": {
+							"layout": "attention",
+							"variant": "warning",
+							"kicker": "First today",
+							"title": "{subject.title}",
+							"text": "{subject.title}",
+							"reason": "{subject.reason}",
+							"visibleWhen": {
+								"endpoint": "/apps/learniq/api/today/first",
+								"field": "title",
+								"op": "notEmpty"
+							},
+							"actions": [
+								{
+									"label": "Open",
+									"route": {
+										"name": "@subject.page"
+									}
+								}
+							]
+						}
+					},
+					{
+						"id": "exam-results-per-sitting",
+						"type": "record-list",
+						"title": "Results to establish",
+						"content": {
+							"endpointSource": {
+								"url": "/apps/learniq/api/today/exam-committee",
+								"responsePath": "sittings"
+							},
+							"presentation": "rows",
+							"title": "{title}",
+							"meta": "{startsAt|date}",
+							"trailing": [
+								"{results} results"
+							],
+							"rowRoute": "ExamSittingDetail",
+							"rowIdField": "sittingId",
+							"emptyText": "No results to establish"
+						}
+					},
+					{
+						"id": "exam-agenda",
+						"type": "record-list",
+						"title": "Open items for the next meeting",
+						"content": {
+							"endpointSource": {
+								"url": "/apps/learniq/api/today/exam-committee",
+								"responsePath": "agenda"
+							},
+							"presentation": "rows",
+							"title": "{item}",
+							"trailing": [
+								"{count}"
+							],
+							"emptyText": "Nothing waits for the committee"
+						}
+					},
+					{
+						"id": "exam-coming-sittings",
+						"type": "record-list",
+						"title": "Coming sittings",
+						"content": {
+							"register": "learniq",
+							"schema": "exam-sitting",
+							"filter": {
+								"lifecycle": "planned",
+								"startsAt": {
+									"gte": "@today"
+								}
+							},
+							"sort": {
+								"field": "startsAt",
+								"direction": "asc"
+							},
+							"limit": 5,
+							"extend": [
+								"assessmentId"
+							],
+							"presentation": "rows",
+							"title": "{assessmentId.title}",
+							"meta": "{startsAt|date}",
+							"trailing": [
+								"{headcount} candidates"
+							],
+							"rowRoute": "ExamSittingDetail",
+							"emptyText": "No sittings planned"
+						}
 					}
 				],
 				"layout": [
 					{
-						"id": "t1",
-						"widgetId": "today-greeting",
-						"gridX": 0,
-						"gridY": 0,
-						"gridWidth": 12,
-						"gridHeight": 1,
-						"showTitle": false,
-						"sizeToContent": true
-					},
-					{
-						"id": "t2",
-						"widgetId": "today-first",
+						"id": "e0",
+						"widgetId": "exam-first-rule",
 						"gridX": 0,
 						"gridY": 1,
 						"gridWidth": 12,
@@ -844,84 +2467,45 @@
 						"sizeToContent": true
 					},
 					{
-						"id": "t3",
-						"widgetId": "today-lessons-today",
-						"gridX": 8,
-						"gridY": 3,
-						"gridWidth": 2,
-						"gridHeight": 2,
-						"showTitle": false,
-						"dateChip": false
-					},
-					{
-						"id": "t4",
-						"widgetId": "today-lessons-week",
-						"gridX": 10,
-						"gridY": 3,
-						"gridWidth": 2,
-						"gridHeight": 2,
-						"showTitle": false,
-						"dateChip": false
-					},
-					{
-						"id": "t5",
-						"widgetId": "today-due-week",
-						"gridX": 8,
-						"gridY": 5,
-						"gridWidth": 2,
-						"gridHeight": 2,
-						"showTitle": false,
-						"dateChip": false
-					},
-					{
-						"id": "t6",
-						"widgetId": "today-unexcused",
-						"gridX": 10,
-						"gridY": 5,
-						"gridWidth": 2,
-						"gridHeight": 2,
-						"showTitle": false,
-						"dateChip": false
-					},
-					{
-						"id": "t9",
-						"widgetId": "today-lessons",
+						"id": "e1",
+						"widgetId": "exam-results-per-sitting",
 						"gridX": 0,
 						"gridY": 3,
-						"gridWidth": 8,
+						"gridWidth": 6,
 						"gridHeight": 4,
 						"showTitle": true,
 						"headerLink": {
-							"label": "Week timetable",
-							"route": "MyTimetable"
+							"label": "Exam sittings",
+							"route": "ExamSittings"
 						}
 					},
 					{
-						"id": "t10",
-						"widgetId": "today-signals",
-						"gridX": 0,
-						"gridY": 7,
-						"gridWidth": 8,
-						"gridHeight": 5,
+						"id": "e2",
+						"widgetId": "exam-agenda",
+						"gridX": 6,
+						"gridY": 3,
+						"gridWidth": 6,
+						"gridHeight": 4,
 						"showTitle": true,
 						"headerLink": {
-							"label": "All learners",
-							"route": "LearnerProfiles"
+							"label": "Exam objections",
+							"route": "ExamObjections"
 						}
 					},
 					{
-						"id": "t8",
-						"widgetId": "today-dashboards",
+						"id": "e3",
+						"widgetId": "exam-coming-sittings",
 						"gridX": 0,
-						"gridY": 12,
+						"gridY": 7,
 						"gridWidth": 12,
-						"gridHeight": 3,
-						"showTitle": false,
-						"showActions": false
+						"gridHeight": 4,
+						"showTitle": true,
+						"headerLink": {
+							"label": "Exam sittings",
+							"route": "ExamSittings"
+						}
 					}
-				],
-				"showHeader": false,
-				"showWidgetActions": false
+				]
 			}
 		},
 		{
@@ -967,6 +2551,75 @@
 			}
 		},
 		{
+			"id": "GradeEntries",
+			"_note": "LqLearnerGrades: the learner reads their own grades in the one grade-entries list, as the lenses Mijn cijfers / Concept / Alle cijfers, not on a page of their own (gate 68, duplicate index pages). The GradeEntry read rule already limits a learner to their own released entries, so the lens filters narrow presentation and grant nothing. The list is read only, repeats no learner column, and a row opens GradeImpactDetail, what that grade does to the period average. Only the full structure lacks this overlay: there a learner gets the staff lenses, whose All grades lens is the same list.",
+			"when": {
+				"user.primaryRole": {
+					"in": [
+						"learner"
+					]
+				}
+			},
+			"config": {
+				"readOnly": true,
+				"headerButtons": [],
+				"rowRoute": "GradeImpactDetail",
+				"searchPlaceholder": "Search by course",
+				"quickFilters": [
+					{
+						"label": "My grades",
+						"filter": {
+							"learnerId": "@me",
+							"lifecycle": "published"
+						},
+						"showCount": true,
+						"default": true
+					},
+					{
+						"label": "Draft",
+						"filter": {
+							"lifecycle": "concept"
+						},
+						"showCount": true
+					},
+					{
+						"label": "All grades",
+						"filter": {},
+						"showCount": true
+					}
+				],
+				"columns": [
+					{
+						"key": "courseName",
+						"label": "Course"
+					},
+					{
+						"key": "value",
+						"label": "Grade",
+						"widget": "number"
+					},
+					{
+						"key": "weight",
+						"label": "Weight"
+					},
+					{
+						"key": "period",
+						"label": "Period"
+					},
+					{
+						"key": "gradedAt",
+						"label": "Graded At",
+						"formatter": "date"
+					},
+					{
+						"key": "comment",
+						"label": "Comment"
+					}
+				],
+				"massActionNameField": "courseName"
+			}
+		},
+		{
 			"id": "LearnerProfiles",
 			"configAppend": {
 				"headerActions": [
@@ -976,6 +2629,13 @@
 						"icon": "AccountGroup",
 						"handler": "navigate",
 						"route": "Enrolments"
+					},
+					{
+						"id": "open-sign-up-requests",
+						"label": "Sign-up requests",
+						"icon": "AccountClockOutline",
+						"handler": "navigate",
+						"route": "SignUpRequests"
 					},
 					{
 						"id": "open-credentials",
@@ -1011,6 +2671,20 @@
 						"icon": "CalendarRemoveOutline",
 						"handler": "navigate",
 						"route": "ExcuseRequests"
+					},
+					{
+						"id": "open-leave-requests",
+						"label": "Leave to decide",
+						"icon": "CalendarQuestion",
+						"handler": "navigate",
+						"route": "LeaveRequests"
+					},
+					{
+						"id": "open-nearing-limit",
+						"label": "Nearly 16 hours",
+						"icon": "AlertCircleOutline",
+						"handler": "navigate",
+						"route": "AttendanceNearingLimit"
 					}
 				]
 			}
@@ -1138,13 +2812,10 @@
 				"headerActions": [
 					{
 						"id": "report-a-concern",
-						"type": "open-form",
+						"type": "open-modal",
+						"target": "ConcernReportDialog",
 						"label": "Report a concern",
-						"formTitle": "Report a concern",
 						"icon": "ShieldAlertOutline",
-						"register": "learniq",
-						"schema": "concern-report",
-						"successMessage": "Your concern is sent to the confidential counsellor.",
 						"props": {
 							"learnerId": "@objectId"
 						}
@@ -1178,6 +2849,160 @@
 							"learnerId"
 						],
 						"successMessage": "Your concern is sent to the confidential counsellor."
+					}
+				]
+			}
+		},
+		{
+			"id": "ExchangeJobs",
+			"configAppend": {
+				"headerActions": [
+					{
+						"id": "open-exchange-rejections",
+						"label": "Rejections",
+						"icon": "CloseCircleOutline",
+						"handler": "navigate",
+						"route": "ExchangeRejections"
+					},
+					{
+						"id": "open-teldatum-checks",
+						"label": "Teldatum checks",
+						"icon": "CalendarCheckOutline",
+						"handler": "navigate",
+						"route": "TeldatumChecks"
+					},
+					{
+						"id": "open-parent-reviews",
+						"label": "Parent reviews",
+						"icon": "AccountCheckOutline",
+						"handler": "navigate",
+						"route": "DossierReviews"
+					}
+				]
+			}
+		},
+		{
+			"id": "GroupPupils",
+			"_note": "LqList vaartveld (vo): the mentor's list shows a signal, absence this year, the grade average and the mentor talk, with the pupils who have a signal first. The data is the same GET /api/pupil-list; only the columns and the order change.",
+			"when": {
+				"workspace.segment": "vo"
+			},
+			"config": {
+				"columns": [
+					{
+						"key": "name",
+						"label": "Pupil",
+						"widget": "avatar",
+						"widgetProps": {
+							"nameField": "name"
+						}
+					},
+					{
+						"key": "signal",
+						"label": "Signal",
+						"enum": [
+							"attendance-flag",
+							"nearing-threshold",
+							"insufficient-grades"
+						],
+						"enumLabels": {
+							"attendance-flag": "Attendance signal",
+							"nearing-threshold": "Close to the absence limit",
+							"insufficient-grades": "Three or more insufficient grades"
+						}
+					},
+					{
+						"key": "absentDays",
+						"label": "Absent this year",
+						"widget": "number",
+						"widgetProps": {
+							"unit": {
+								"one": "{count} day",
+								"other": "{count} days"
+							}
+						}
+					},
+					{
+						"key": "average",
+						"label": "Average",
+						"widget": "number"
+					},
+					{
+						"key": "conferenceAt",
+						"label": "Mentor talk",
+						"formatter": "datetime"
+					}
+				],
+				"sourceConfig": {
+					"url": "/apps/learniq/api/pupil-list",
+					"rowsPath": "results",
+					"totalPath": "total",
+					"refusedText": "Only the teachers of a group and school-wide staff see its pupils.",
+					"sort": "signal-first"
+				}
+			}
+		},
+		{
+			"id": "GroupPupils",
+			"_note": "LqList esdoornveen (mbo): a student's company, approved placement hours, absence and the placement's state, from the running bpv-placement in GET /api/pupil-list.",
+			"when": {
+				"workspace.segment": "mbo"
+			},
+			"config": {
+				"columns": [
+					{
+						"key": "name",
+						"label": "Student",
+						"widget": "avatar",
+						"widgetProps": {
+							"nameField": "name"
+						}
+					},
+					{
+						"key": "company",
+						"label": "Company"
+					},
+					{
+						"key": "bpvHoursApproved",
+						"label": "Approved placement hours",
+						"widget": "number",
+						"widgetProps": {
+							"unit": {
+								"one": "{count} hour",
+								"other": "{count} hours"
+							}
+						}
+					},
+					{
+						"key": "absentDays",
+						"label": "Absent this year",
+						"widget": "number",
+						"widgetProps": {
+							"unit": {
+								"one": "{count} day",
+								"other": "{count} days"
+							}
+						}
+					},
+					{
+						"key": "placementState",
+						"label": "Status",
+						"enum": [
+							"proposed",
+							"sbb-verification-pending",
+							"confirmed",
+							"active",
+							"completed",
+							"terminated"
+						],
+						"enumLabels": {
+							"proposed": "Proposed",
+							"sbb-verification-pending": "Awaiting SBB check",
+							"confirmed": "Confirmed",
+							"active": "Placement running",
+							"completed": "Completed",
+							"terminated": "Ended early"
+						}
 					}
 				]
 			}

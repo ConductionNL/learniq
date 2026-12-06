@@ -23,7 +23,7 @@ declare(strict_types=1);
 
 namespace OCA\Learniq\Tests\Unit\Listener;
 
-use OCA\Learniq\AppInfo\Registrar\IntegrityListenerRegistrar;
+use OCA\Learniq\Listener\Registrar\IntegrityListenerRegistrar;
 use OCA\Learniq\Listener\AssignmentLearnerRefsStamp;
 use OCA\Learniq\Service\ListenerSchemaResolver;
 use OCA\Learniq\Tests\Support\OrEntityFactory;
@@ -91,6 +91,20 @@ class AssignmentLearnerRefsStampTest extends TestCase {
 		self::assertSame(['lp-1', 'lp-2'], $event->getModifiedData()['learnerRefs']);
 		self::assertFalse($this->store->reads[0]['rbac'], 'the stamp reads the group as the server');
 	}//end testAGroupAssignmentGetsItsPupils()
+
+	/**
+	 * A lesson of the group gets the group's pupils too, so a guardian's
+	 * child page can say what comes next today (wilgenboom/Detail).
+	 *
+	 * @return void
+	 */
+	public function testAGroupSessionGetsItsPupils(): void {
+		$stamp = $this->makeStamp(slug: 'session');
+		$event = new ObjectCreatingEvent(OrEntityFactory::make(['title' => 'Gym', 'cohortId' => 'groep-7'], 'session'));
+		$stamp->handle($event);
+
+		self::assertSame(['lp-1', 'lp-2'], $event->getModifiedData()['learnerRefs']);
+	}//end testAGroupSessionGetsItsPupils()
 
 	/**
 	 * Moving an assignment to another group stamps that group's pupils.

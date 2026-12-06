@@ -42,6 +42,8 @@ use OCA\Learniq\Tests\Support\OrEntityFactory;
 use OCA\Learniq\Tests\Support\RegisterFaithfulStore;
 use OCP\AppFramework\Utility\ITimeFactory;
 use PHPUnit\Framework\TestCase;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
  * Tests for GradeRollupHandler::handle() on GradeEntry → published.
@@ -89,7 +91,11 @@ class GradeRollupHandlerTest extends TestCase {
 		$objectService = $this->createMock(ObjectService::class);
 
 		$objectService->method('find')->willReturnCallback(
-			function (int|string $id, ?array $_extend = [], bool $files = false, $register = null, $schema = null) use ($curriculumPlan): ?ObjectEntity {
+			function (int|string $id, ?ObjectFindOptions $options = null) use ($curriculumPlan): ?ObjectEntity {
+				$_extend = $options?->extend ?? [];
+				$files = $options?->files ?? false;
+				$register = $options?->register;
+				$schema = $options?->schema;
 				if ($schema === 'curriculum-plan' && $curriculumPlan !== null) {
 					return OrEntityFactory::make($curriculumPlan, 'curriculum-plan');
 				}
@@ -122,7 +128,10 @@ class GradeRollupHandlerTest extends TestCase {
 		);
 
 		$objectService->method('saveObject')->willReturnCallback(
-			function (array|ObjectEntity $object, ?array $extend = [], $register = null, $schema = null): ObjectEntity {
+			function (array|ObjectEntity $object, ObjectSaveOptions $options = new ObjectSaveOptions()): ObjectEntity {
+				$extend = $options->extend ?? [];
+				$register = $options->target->register;
+				$schema = $options->target->schema;
 				$data = ($object instanceof ObjectEntity) ? $object->jsonSerialize() : $object;
 				$this->savedObjects[] = [
 					'register' => (string)$register,
@@ -486,4 +495,77 @@ class GradeRollupHandlerTest extends TestCase {
 		self::assertArrayHasKey('programmeId', $saves[0]['object']);
 		self::assertNull($saves[0]['object']['programmeId']);
 	}//end testAPlanWithoutAProgrammeLeavesProgrammeIdNull()
+	/**
+	 * A stored FinalGrade read back as an entity is merged like an array row:
+	 * its id, programme and course carry over where the entry names none.
+	 *
+	 * @return void
+	 */
+	public function testAnEntityFinalGradeIsMergedLikeARow(): void {
+		$now = new DateTime('2026-07-13 12:00:00', new DateTimeZone('Europe/Amsterdam'));
+		$existing = OrEntityFactory::make(
+			[
+				'id' => 'final-2',
+				'learnerId' => 'learner-1',
+				'curriculumPlanId' => 'plan-9',
+				'programmeId' => 'programme-kept',
+				'courseId' => 'course-kept',
+				'gradeScaleId' => 'scale-kept',
+				'cohortId' => 'cohort-old',
+			],
+			'final-grade'
+		);
+
+		$handler = $this->makeHandler(curriculumPlan: ['id' => 'plan-9'], parentIds: [], now: $now, finalGrades: [$existing]);
+		$handler->handle(
+			$this->makeEvent(['id' => 'entry-1', 'learnerId' => 'learner-1', 'curriculumPlanId' => 'plan-9', 'tenant_id' => 'tenant-a', 'lifecycle' => 'published'])
+		);
+
+		$saves = array_values(array_filter($this->savedObjects, static fn ($s) => $s['schema'] === 'final-grade'));
+		self::assertCount(1, $saves);
+		$saved = $saves[0]['object'];
+		self::assertSame('final-2', $saved['id']);
+		self::assertSame('programme-kept', $saved['programmeId']);
+		self::assertSame('course-kept', $saved['courseId']);
+		self::assertSame('scale-kept', $saved['gradeScaleId']);
+		self::assertSame('tenant-a', $saved['tenant_id']);
+		self::assertArrayNotHasKey('cohortId', $saved);
+	}//end testAnEntityFinalGradeIsMergedLikeARow()
+	/**
+	 * A published grade carries the pupil's own message about it: the line
+	 * names the test and subject, the text her mark and her recomputed
+	 * average, and `pupilNotice` lists it in her messages (vaartveld/Berichten).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-pupil-reads-a-new-grade-of-hers-in-her-messages
+	 */
+	public function testAPublishedGradeCarriesThePupilsMessage(): void {
+		$now = new DateTime('2026-10-02 15:42:00', new DateTimeZone('Europe/Amsterdam'));
+		$handler = $this->makeHandler(curriculumPlan: ['id' => 'plan-1', 'gradeVisibilityPolicy' => null], parentIds: [], now: $now);
+
+		$handler->handle(
+			$this->makeEvent(
+				[
+					'id' => 'entry-1',
+					'learnerId' => 'learner-1',
+					'curriculumPlanId' => 'plan-1',
+					'componentLabel' => 'Leestoets',
+					'courseName' => 'Engels',
+					'value' => 6.9,
+					'tenant_id' => 'tenant-a',
+					'lifecycle' => 'published',
+				]
+			)
+		);
+
+		$gradeEntrySaves = array_values(array_filter($this->savedObjects, static fn ($s) => $s['schema'] === 'grade-entry'));
+		self::assertCount(1, $gradeEntrySaves);
+		$saved = $gradeEntrySaves[0]['object'];
+		self::assertSame('Je cijfer voor de leestoets Engels staat erin', $saved['noticeSubject']);
+		self::assertSame('Je hebt een 6,9. Je gemiddelde voor Engels is nu 8,0.', $saved['noticeText']);
+		self::assertTrue($saved['pupilNotice']);
+		self::assertSame(6.9, $saved['value']);
+
+	}//end testAPublishedGradeCarriesThePupilsMessage()
 }//end class

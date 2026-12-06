@@ -1,7 +1,7 @@
 # exam-board Specification
 
 ## Purpose
-TBD - created by archiving change exam-board-case-handling. Update Purpose after archive.
+Let the exam board handle exemption requests and fraud cases, each decided with a rationale. A granted exemption feeds grading, a proven fraud carries a capped sanction and an appeal term the school sets, 42 days by default, and the accused learner does not see the hearing record.
 ## Requirements
 ### Requirement: Persist exam-board domain objects in OpenRegister
 The system MUST persist `ExemptionCase` and `FraudCase` as OpenRegister objects. `ExemptionCase` has
@@ -84,9 +84,9 @@ Enforced by `FraudCaseDecisionGuard` (an ADR-031 lifecycle-guard exception).
 - **THEN** `FraudCaseDecisionGuard` blocks it until `sanctionType`, `sanctionScope`, and a
   `sanctionDurationMonths` of at most 12 are supplied
 
-### Requirement: A decided FraudCase stamps a 42-day appeal deadline
+### Requirement: A decided FraudCase stamps the appeal deadline from the school's appeal term
 When `FraudCase.decide` succeeds, `FraudCaseDecisionGuard` MUST stamp `appealDeadline` onto the transition
-payload as `decidedAt` + 42 days (the CBE 6-week appeal window, journey 1745) — a guard-stamped computed
+payload as `decidedAt` plus the school's appeal term in days (app setting `examBoardAppealDays`, default 42, the CBE 6-week appeal window, journey 1745; set on learniq/LqSettings under Examencommissie, decision 333) — a guard-stamped computed
 field, the same pattern `ExternalTrainingVerificationGuard` uses for `verifiedBy`/`verifiedAt`, not a
 declarative `x-openregister-calculations` expression (this register's calculation DSL has confirmed
 precedent only for `today()` comparisons, not date arithmetic).
@@ -94,7 +94,12 @@ precedent only for `today()` comparisons, not date arithmetic).
 #### Scenario: Deciding a case stamps the appeal deadline
 - **GIVEN** a `FraudCase` in `heard` with a valid decision payload
 - **WHEN** `decide` succeeds
-- **THEN** `decidedAt` is set to the current time and `appealDeadline` is stamped at `decidedAt + 42 days`
+- **THEN** `decidedAt` is set to the current time and `appealDeadline` is stamped at `decidedAt` plus the school's appeal term, 42 days by default
+
+#### Scenario: The school sets its own appeal term
+- **GIVEN** an administrator sets the appeal term to 28 days on the settings page under Examencommissie
+- **WHEN** a case is decided afterwards
+- **THEN** `appealDeadline` is `decidedAt + 28 days`, and the case page shows that date; cases decided earlier keep their deadline
 
 ### Requirement: A fraud-proven decision invalidates a still-concept contested GradeEntry
 The system MUST drive a linked, still-`concept` `GradeEntry` through its new `invalidate` transition
@@ -128,28 +133,37 @@ dialect only (ADR-031), no imperative dispatch.
 - **THEN** the requesting learner (exemption) or the accused learner and reporter (fraud case) receive a
   notification per the declared rule
 
-### Requirement: FraudCase read access is restricted; hearing/decision internals are UI-gated within that set
-`FraudCase.x-property-rbac.read` MUST restrict read access to `admin`, the `examboard` role, the accused
-learner (`accusedLearnerId` match), and the reporter (`reporterId` match) — fail-closed for anyone else, the
-same `anyOf`-role-plus-self-match shape as `ExternalTrainingRecord`. Within that readable set,
-`ExamCaseDossierView` MUST additionally withhold `hearingRecords` and decision-internal detail from anyone
-who is not the accused, the reporter, or an `examboard` member — this is an application-level UI convention,
-**not** a server-enforced field-level RBAC guarantee (this register has no field-level read/write RBAC
-primitive at HEAD, the same documented residual gap as `ProctoringSession.flags[].reviewDecision`); anyone
-holding object-level read access can retrieve the full object via the generic object API.
+### Requirement: FraudCase read access is restricted; hearing/decision internals are withheld by the server
+`FraudCase.authorization.read` MUST restrict read access to `instructors`, `compliance-officers`, the accused
+learner (`accusedLearnerUserId` match) and the reporter (`reporterId` match), fail-closed for anyone else.
+Within that readable set, `hearingRecords`, `decisionRationale`, `sanctionType`, `sanctionDurationMonths` and
+`sanctionScope` MUST carry a property `authorization` block that lets only the exam board
+(`compliance-officers`) read and update them, so OpenRegister strips them from every response to anyone else,
+including the accused and the reporter. `DashboardRoleService::resolveViews()` MUST add `exam-board` for exam
+board members and admins, and `ExamCaseDossierView` MUST render the decision forms (start assessment, grant,
+reject, schedule hearing, record hearing held, decide, dismiss) and the internals block for `exam-board` only.
 
 #### Scenario: An uninvolved user cannot read a FraudCase at all
-- **GIVEN** a user who is not `admin`, not an `examboard` member, not the accused learner, and not the
-  reporter
+- **GIVEN** a user who is not `admin`, not an `instructors` or `compliance-officers` member, not the accused
+  learner, and not the reporter
 - **WHEN** that user requests the `FraudCase` object
-- **THEN** the request is denied by `x-property-rbac.read` (fail-closed)
+- **THEN** the request is denied (fail-closed)
 
-#### Scenario: The accused learner can read the case but the UI withholds hearing internals pre-decision
+#### Scenario: The accused learner reads the case without its internals
 - **GIVEN** the accused learner, who has object-level read access to their own `FraudCase`
-- **WHEN** they open `ExamCaseDossierView` for a case still `hearing-scheduled` or `heard`
-- **THEN** the UI withholds `hearingRecords` detail from their view
-- **AND** this withholding is a client-side convention only — the accused learner's read grant at the
-  OpenRegister API layer is unchanged and unrestricted at the field level
+- **WHEN** they read the object through the OpenRegister object API
+- **THEN** the response carries the allegation, the verdict and the appeal deadline
+- **AND** it carries no `hearingRecords`, `decisionRationale` or sanction fields
+
+#### Scenario: The reporter reads the case without its internals
+- **GIVEN** the instructor who reported the case
+- **WHEN** they read the object
+- **THEN** the response carries no `hearingRecords`, `decisionRationale` or sanction fields
+
+#### Scenario: Only the exam board gets the decision forms
+- **GIVEN** a user whose `dashboardRoles` initial state does not include `exam-board`
+- **WHEN** they open `ExamCaseDossierView`
+- **THEN** no decision form or decision button renders
 
 ### Requirement: Frontend is declarative with one shared custom detail view
 The frontend MUST be declarative: `src/manifest.json` index/detail pages for `ExemptionCase` and `FraudCase`.
@@ -163,3 +177,86 @@ manifest detail page cannot express. No PHP CRUD controllers.
 - **THEN** index/detail pages come from `src/manifest.json` and the only custom page is
   `ExamCaseDossierView`, with no PHP CRUD controllers
 
+### Requirement: A student objects against a result, and the committee decides within its term
+
+learniq MUST keep an `exam-objection` against one grade entry, with the moment it was submitted, the decision deadline from the exam regulation's term in working days, the examiner's response and the committee's decision with a rationale. A decision MUST NOT be saved without a rationale; a decision that changes the result MUST write the new result through the existing grade publish path and MUST leave the old one in the audit trail.
+
+#### Scenario: Engels spreken
+- **GIVEN** a student of MT3A objected on Friday 25 September, and the term is ten working days
+- **WHEN** the committee opens the objection
+- **THEN** it reads "beslissen voor vrijdag 9 oktober" and shows the examiner's response
+- @e2e exclude staff screen; spec-only proposal
+
+### Requirement: The committee establishes the results of a sitting
+
+The results of an exam sitting MUST stay provisional until the exam committee establishes them; establishing MUST record who and when for all results of the sitting at once, and the committee's Today MUST count the results waiting per sitting.
+
+#### Scenario: Fourteen results
+- **GIVEN** 14 results from 3 sittings are not established
+- **WHEN** a committee member opens Today
+- **THEN** "Resultaten vaststellen" reads "14 resultaten uit 3 afnames"
+- @e2e exclude as above
+
+### Requirement: An assessor is linked to an exam sitting by a record
+
+An external assessor's access to an exam MUST come from an `ExamAssessorAssignment` naming the sitting, the assessor, the candidate and the assessor's role. The portal MUST scope every exam list by that assignment, and a sitting without an assignment for the caller MUST resolve nothing — including its documents.
+
+#### Scenario: His day lists only his own candidates
+- GIVEN Ruud is assigned to three sittings today and another assessor to a fourth
+- WHEN he opens his portal
+- THEN he sees his three, each with its time, candidate, exam and room, and not the fourth
+- @e2e tests/e2e/assessor-flows.spec.ts
+
+#### Scenario: A sitting he is not assigned to grants nothing
+- GIVEN a sitting with no assignment for Ruud
+- WHEN he asks for it or for its documents by id
+- THEN both are refused
+- @e2e tests/e2e/assessor-flows.spec.ts
+
+### Requirement: A practical exam assessment records who assessed and how sure the school is
+
+A `PracticalExamAssessment` MUST record the assessor it came from and the assurance level of the session it was written in, the way a werkproces assessment does. The server MUST write both from the assertion; a value sent for either MUST be replaced.
+
+#### Scenario: An invited assessor fills the form
+- GIVEN Ruud signed in with the account the school gave him, so his session is `low`
+- WHEN he submits his assessment of Daan
+- THEN the row names him and records `assuranceLevel: basic`
+- @e2e tests/e2e/assessor-flows.spec.ts
+
+#### Scenario: The form loses nothing when the connection drops
+- GIVEN Ruud has filled three of five criteria
+- WHEN the connection drops and he returns
+- THEN his draft is there, with the three criteria he scored
+- @e2e exclude a dropped connection is asserted in the endpoint's unit tests; the e2e covers the completed form
+
+### Requirement: A practical exam result needs both assessors
+
+A practical exam assessment MUST NOT reach the exam board until both the first and the second assessor have signed it, and each signature MUST record the assurance level it was made at.
+
+#### Scenario: One signature is not enough
+- GIVEN only the first assessor has signed
+- WHEN the exam board asks for the results of the day
+- THEN that assessment is not among them
+- @e2e exclude asserted from the caller in the exam-board service's unit tests
+
+#### Scenario: Both have signed
+- GIVEN both assessors have signed the same assessment
+- WHEN the exam board asks again
+- THEN the result is there, with both signatures and the assurance level of each
+- @e2e exclude as above
+
+### Requirement: A fraud case moves from report to a scheduled and held hearing
+
+A `FraudCase` MUST start in `reported`. Staff MUST be able to schedule the hearing, which MUST be refused without a `hearingDate`, and then record that the hearing was held, moving the case to `heard` so it can be decided.
+
+#### Scenario: A hearing is scheduled and held
+
+- **GIVEN** a fraud case in `reported`
+- **WHEN** an exam board member schedules the hearing for 14 March and later records that it was held
+- **THEN** the case moves to `hearing-scheduled` with that `hearingDate`, and then to `heard`
+
+#### Scenario: A hearing without a date
+
+- **GIVEN** a fraud case in `reported`
+- **WHEN** an exam board member schedules the hearing without a date
+- **THEN** the transition is refused with a message that the hearing needs a date

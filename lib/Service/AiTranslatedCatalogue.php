@@ -29,12 +29,14 @@ declare(strict_types=1);
 
 namespace OCA\Learniq\Service;
 
+use OCA\Learniq\Kernel\Contracts\AiTranslatedCatalogueInterface;
+
 /**
  * The AI-translated catalogue sidecar: read it, and remove a reviewed key.
  *
  * @spec openspec/specs/ai-translated-catalogue/spec.md#requirement-the-admin-settings-list-the-keys-with-source-and-dutch-value
  */
-class AiTranslatedCatalogue {
+class AiTranslatedCatalogue implements AiTranslatedCatalogueInterface {
 	/**
 	 * The sidecar's file name inside the l10n directory.
 	 */
@@ -44,16 +46,6 @@ class AiTranslatedCatalogue {
 	 * Outcome: the key left the list.
 	 */
 	public const REVIEWED = 'reviewed';
-
-	/**
-	 * Outcome: the key is not on the list.
-	 */
-	public const NOT_LISTED = 'not-listed';
-
-	/**
-	 * Outcome: the sidecar cannot be written here (an app store install).
-	 */
-	public const READ_ONLY = 'read-only';
 
 	/**
 	 * The l10n directory the sidecar and the catalogues live in.
@@ -224,7 +216,12 @@ class AiTranslatedCatalogue {
 			return [];
 		}
 
-		$contents = $this->readFile(path: $this->l10nDir . '/' . $locale . '.json');
+		// THE SOURCE CATALOGUE, NOT THE SERVER'S. l10n/<locale>.json holds
+		// only the keys PHP translates (scripts/build-l10n-js.js), so most
+		// listed keys are absent there; l10n/source/<locale>.json is complete.
+		// A package without the source falls back to the server's file.
+		$contents = ($this->readFile(path: $this->l10nDir . '/source/' . $locale . '.json')
+			?? $this->readFile(path: $this->l10nDir . '/' . $locale . '.json'));
 		if ($contents === null) {
 			return [];
 		}

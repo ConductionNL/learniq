@@ -24,7 +24,7 @@ function readJson(rel) {
 	return JSON.parse(readFileSync(new URL(rel, import.meta.url), 'utf8'))
 }
 const REGISTER = readJson('../../lib/Settings/learniq_register.json')
-const NL = readJson('../../l10n/nl.json').translations
+const NL = readJson('../../l10n/source/nl.json').translations
 const SCHEMAS = Object.fromEntries(
 	Object.values(REGISTER.components.schemas).flatMap((s) => [[s.slug, s], [s.title, s]]),
 )
@@ -197,10 +197,12 @@ test('every learnerName column reads its schema\'s own learner fields', () => {
 				assert.ok(refField in schema.properties, `${list.where}: ${refField} not on ${list.schema}`)
 			}
 			// One pupil reads "Learner"; a list of them may say what they are
-			// to the row (remaining-lists-read-pupil-names).
+			// to the row (remaining-lists-read-pupil-names). A board may name
+			// the pupil as it reads there: a BPV student, or the learner with
+			// the note's date under the name (LqBpvPlacements, LqDossier).
 			const labels = Array.isArray(schema.properties[c.key].items) || schema.properties[c.key].type === 'array'
 				? ['Learner', 'Learners', 'Affected learners']
-				: ['Learner']
+				: ['Learner', 'Student', 'Learner and date']
 			assert.ok(labels.includes(c.label), `${list.where}: ${c.key} is headed "${c.label}"`)
 		}
 	}

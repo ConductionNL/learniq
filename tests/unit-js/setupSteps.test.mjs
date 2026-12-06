@@ -49,7 +49,7 @@ test('the segment is pre-selected from the example set picked earlier', () => {
 test('the segment step says the menus follow the answer', () => {
 	assert.match(step('segment').body, /menus that fit/)
 	const nl = JSON.parse(
-		readFileSync(new URL('../../l10n/nl.json', import.meta.url), 'utf8'),
+		readFileSync(new URL('../../l10n/source/nl.json', import.meta.url), 'utf8'),
 	).translations
 	assert.ok(
 		nl[step('segment').body],
@@ -72,7 +72,7 @@ test('the wizard has no removal step', () => {
 		'no step removes data',
 	)
 	const nl = JSON.parse(
-		readFileSync(new URL('../../l10n/nl.json', import.meta.url), 'utf8'),
+		readFileSync(new URL('../../l10n/source/nl.json', import.meta.url), 'utf8'),
 	).translations
 	assert.ok(
 		nl[step('example-set').body],

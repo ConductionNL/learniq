@@ -17,8 +17,8 @@ function readJson (rel) {
 	return JSON.parse(readFileSync(new URL(rel, import.meta.url), 'utf8'))
 }
 const REGISTER = readJson('../../lib/Settings/learniq_register.json')
-const NL = readJson('../../l10n/nl.json').translations
-const EN = readJson('../../l10n/en.json').translations
+const NL = readJson('../../l10n/source/nl.json').translations
+const EN = readJson('../../l10n/source/en.json').translations
 const PEOPLE = readJson('../../src/manifest.d/people.json').pages
 
 const schema = Object.values(REGISTER.components.schemas).find((s) => s.slug === 'excuse-request')

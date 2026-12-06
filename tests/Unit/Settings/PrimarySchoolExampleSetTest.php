@@ -30,6 +30,8 @@ declare(strict_types=1);
 namespace OCA\Learniq\Tests\Unit\Settings;
 
 use OCA\Learniq\Service\DemoDataService;
+use OCA\Learniq\Service\ExampleSetPreparation;
+use OCA\Learniq\Service\ExampleSetSources;
 use OCA\Learniq\Service\SeedProfileService;
 use OCP\App\IAppManager;
 use PHPUnit\Framework\TestCase;
@@ -245,7 +247,22 @@ class PrimarySchoolExampleSetTest extends TestCase {
 		$appManager->method('getAppPath')->willReturn(dirname(__DIR__, 3));
 		$demo = $this->createMock(DemoDataService::class);
 		$demo->method('listChoices')->willReturn([]);
-		$service = new SeedProfileService($appManager, $this->createMock(ContainerInterface::class), $this->createMock(LoggerInterface::class), $demo, $this->createMock(\OCA\Learniq\Service\SharedCodeFilter::class), $this->createMock(\OCA\Learniq\Service\LoadedExampleSets::class), $this->createMock(\OCA\Learniq\Portal\ExamplePortalProvisioner::class));
+		$service = new SeedProfileService(
+			sources: new ExampleSetSources(
+				appManager: $appManager,
+				demoData: $demo,
+				loadedSets: $this->createMock(originalClassName: \OCA\Learniq\Service\LoadedExampleSets::class),
+				files: $this->createMock(originalClassName: \OCA\Learniq\Service\ExampleSetFiles::class)
+			),
+			preparation: new ExampleSetPreparation(
+				sharedCodes: $this->createMock(\OCA\Learniq\Service\SharedCodeFilter::class),
+				dates: $this->createMock(\OCA\Learniq\Service\ExampleSetDates::class),
+				organisation: $this->createMock(\OCA\Learniq\Service\ExampleSetOrganisation::class),
+				examplePortals: $this->createMock(\OCA\Learniq\Portal\ExamplePortalProvisioner::class)
+			),
+			container: $this->createMock(ContainerInterface::class),
+			logger: $this->createMock(LoggerInterface::class)
+		);
 
 		$offered = array_values(array_filter($service->listChoices(), static fn (array $c): bool => $c['id'] === 'po'))[0];
 		self::of('school');
@@ -345,6 +362,9 @@ class PrimarySchoolExampleSetTest extends TestCase {
 		self::assertSame('Sami heeft buikgriep', $today[0]['reason']);
 		self::assertSame('submitted', $today[0]['lifecycle']);
 		self::assertSame($fatima['uuid'], $today[0]['submittedByRef']);
+		// Seen by juf Esra at 8.12, before anyone decided (absence-reports-seen-and-ended T6).
+		self::assertSame('po-leerkracht-07', $today[0]['seenBy']);
+		self::assertSame('2026-10-05T08:12:00+02:00', $today[0]['seenAt']);
 		$marks = array_values(array_filter(self::of('attendance-record'), static fn (array $m): bool => $m['excuseRequestId'] === $today[0]['uuid']));
 		self::assertCount(1, $marks);
 		self::assertSame('2026-10-05T08:12:00+02:00', $marks[0]['markedAt']);
@@ -389,4 +409,94 @@ class PrimarySchoolExampleSetTest extends TestCase {
 		self::assertCount(1, $cards);
 		self::assertSame([7.9, 8.3, 7.9, 7.7, 7.7, 8.2], array_column($cards[0]['subjectGrades'], 'periodAverage'));
 	}//end testTheWilgenboomStoryIsInTheData()
+
+	/**
+	 * Groep 7's permission slips: the trip to the Openluchtmuseum open with
+	 * nobody answered, so Vera's guardian can answer, and the sports day
+	 * closed with every pupil but four answered by a guardian of their own.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-11-24-permission-slips/tasks.md
+	 */
+	public function testGroupSevenHasAnOpenAndAClosedPermissionSlip(): void {
+		$cohorts  = self::by(self::of('cohort'), 'uuid');
+		$requests = self::by(self::of('permission-request'), 'title');
+		self::assertSame(['Schoolreisje naar het Openluchtmuseum', 'Sportdag op het sportpark'], array_keys($requests));
+
+		$trip   = $requests['Schoolreisje naar het Openluchtmuseum'];
+		$sports = $requests['Sportdag op het sportpark'];
+		self::assertSame('Groep 7', $cohorts[$trip['cohortId']]['name']);
+		self::assertSame(['open', '2026-10-22', '2026-10-16T17:00:00+02:00', true], [$trip['lifecycle'], $trip['happensOn'], $trip['respondBy'], $trip['treatSilenceAsRefusal']]);
+		self::assertSame('closed', $sports['lifecycle']);
+		self::assertSame($trip['learnerRefs'], $sports['learnerRefs']);
+
+		$profiles = self::by(self::of('learner-profile'), 'uuid');
+		$vera     = array_values(array_filter($profiles, static fn (array $p): bool => $p['givenName'] === 'Vera' && $p['familyName'] === 'Hulstkamp'))[0];
+		self::assertContains($vera['uuid'], $trip['learnerRefs']);
+
+		$byRequest = [];
+		foreach (self::of('permission-response') as $response) {
+			$byRequest[$response['permissionRequestId']][] = $response;
+			self::assertContains($response['learnerRef'], $sports['learnerRefs']);
+			self::assertContains($response['answeredByRef'], $profiles[$response['learnerRef']]['guardianRefs']);
+		}
+
+		self::assertArrayNotHasKey($trip['uuid'], $byRequest);
+		self::assertCount(count($sports['learnerRefs']) - 4, $byRequest[$sports['uuid']]);
+		self::assertCount(count(array_unique(array_column($byRequest[$sports['uuid']], 'learnerRef'))), $byRequest[$sports['uuid']]);
+		self::assertContains('no', array_column($byRequest[$sports['uuid']], 'answer'));
+	}//end testGroupSevenHasAnOpenAndAClosedPermissionSlip()
+
+	/**
+	 * De Wilgenboom's school guide and year calendar are published for guardians
+	 * and carry a PDF, as do Vera's and Sami's published report cards; the draft
+	 * newsletter carries none (guardian-reports-and-documents T6).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#scenario-a-load-attaches-the-report-pdfs-and-the-school-guide
+	 */
+	public function testThePapersAndReportsCarryTheirFiles(): void {
+		$path  = dirname(path: __DIR__, levels: 3) . '/lib/Settings/profiles/po.json';
+		$set   = json_decode(json: (string)file_get_contents(filename: $path), associative: true);
+		$files = self::by(rows: $set['x-example-files'], field: 'uuid');
+
+		$school = self::of(schema: 'school')[0];
+		$papers = self::by(rows: self::of(schema: 'school-document'), field: 'title');
+		foreach (['Schoolgids 2026-2027', 'Jaarkalender 2026-2027'] as $title) {
+			self::assertSame(expected: $school['uuid'], actual: $papers[$title]['schoolId']);
+			self::assertSame(expected: ['guardians', 'published'], actual: [$papers[$title]['audience'], $papers[$title]['lifecycle']]);
+			self::assertSame(expected: $title . '.pdf', actual: $files[$papers[$title]['uuid']]['fileName']);
+			self::assertSame(expected: 'school-document', actual: $files[$papers[$title]['uuid']]['schema']);
+		}
+
+		self::assertSame(expected: 'draft', actual: $papers['Nieuwsbrief oktober (concept)']['lifecycle']);
+		self::assertArrayNotHasKey(key: $papers['Nieuwsbrief oktober (concept)']['uuid'], array: $files);
+
+		$profiles = self::by(rows: self::of(schema: 'learner-profile'), field: 'uuid');
+		$filed    = [];
+		foreach (self::of(schema: 'report-card') as $card) {
+			if (isset($files[$card['uuid']]) === false) {
+				continue;
+			}
+
+			$child = $profiles[$card['learnerRef']];
+			self::assertSame(expected: 'published-to-parents', actual: $card['lifecycle']);
+			self::assertSame(expected: 'report-card', actual: $files[$card['uuid']]['schema']);
+			self::assertContains(needle: $card['mentorComment'], haystack: $files[$card['uuid']]['lines']);
+			$filed[] = $child['givenName'] . ': ' . $files[$card['uuid']]['fileName'];
+		}
+
+		sort(array: $filed);
+		self::assertSame(
+			expected: [
+				'Sami: Rapport 1, februari 2026.pdf',
+				'Sami: Rapport 2, juli 2026.pdf',
+				'Vera: Rapport 1, februari 2026.pdf',
+				'Vera: Rapport 2, juli 2026.pdf',
+			],
+			actual: $filed
+		);
+	}//end testThePapersAndReportsCarryTheirFiles()
 }//end class

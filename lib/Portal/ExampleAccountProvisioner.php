@@ -23,7 +23,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/example-portal-declares-its-site/specs/example-sets/spec.md
+ * @spec openspec/changes/archive/2026-11-28-example-portal-declares-its-site/specs/example-sets/spec.md
  */
 
 declare(strict_types=1);
@@ -40,7 +40,7 @@ use Throwable;
 /**
  * Creates or names the accounts of one example set.
  *
- * @spec openspec/changes/example-portal-declares-its-site/specs/example-sets/spec.md
+ * @spec openspec/changes/archive/2026-11-28-example-portal-declares-its-site/specs/example-sets/spec.md
  */
 class ExampleAccountProvisioner {
 
@@ -73,12 +73,14 @@ class ExampleAccountProvisioner {
 	 *   kept.
 	 * - The account joins each declared group that exists. A group is never
 	 *   created here, and membership is never removed.
+	 * - A declared email address is written when the account has none, so a
+	 *   demo can give the account a mailbox; an address of its own is kept.
 	 *
-	 * @param array<int, array{userId?: string, displayName?: string, groups?: array<int, string>}> $accounts The declared accounts.
+	 * @param array<int, array{userId?: string, displayName?: string, email?: string, groups?: array<int, string>}> $accounts The declared accounts.
 	 *
 	 * @return array{created: int, named: int, kept: int, failed: int}
 	 *
-	 * @spec openspec/changes/example-portal-declares-its-site/specs/example-sets/spec.md#requirement-the-staff-a-portal-names-have-accounts-with-those-names
+	 * @spec openspec/changes/archive/2026-11-28-example-portal-declares-its-site/specs/example-sets/spec.md#requirement-the-staff-a-portal-names-have-accounts-with-those-names
 	 */
 	public function provision(array $accounts): array {
 		$counts = ['created' => 0, 'named' => 0, 'kept' => 0, 'failed' => 0];
@@ -90,7 +92,12 @@ class ExampleAccountProvisioner {
 			}
 
 			try {
-				$outcome = $this->one(userId: $userId, displayName: $displayName, groups: (array)($account['groups'] ?? []));
+				$outcome = $this->one(
+					userId: $userId,
+					displayName: $displayName,
+					email: trim((string)($account['email'] ?? '')),
+					groups: (array)($account['groups'] ?? [])
+				);
 			} catch (Throwable $exception) {
 				$this->logger->warning(
 					'[ExampleAccountProvisioner] account "{user}" could not be written: {msg}',
@@ -110,11 +117,12 @@ class ExampleAccountProvisioner {
 	 *
 	 * @param string             $userId      The user id.
 	 * @param string             $displayName The display name.
+	 * @param string             $email       The declared email address, or ''.
 	 * @param array<int, string> $groups      The role groups.
 	 *
 	 * @return string `created`, `named` or `kept`.
 	 */
-	private function one(string $userId, string $displayName, array $groups): string {
+	private function one(string $userId, string $displayName, string $email, array $groups): string {
 		$user    = $this->userManager->get($userId);
 		$outcome = 'kept';
 		if ($user === null) {
@@ -131,6 +139,10 @@ class ExampleAccountProvisioner {
 		} else if (in_array(trim($user->getDisplayName()), ['', $userId], true) === true) {
 			$user->setDisplayName($displayName);
 			$outcome = 'named';
+		}
+
+		if ($email !== '' && trim((string)$user->getSystemEMailAddress()) === '') {
+			$user->setSystemEMailAddress($email);
 		}
 
 		foreach ($groups as $groupId) {

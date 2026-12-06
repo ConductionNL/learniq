@@ -178,7 +178,7 @@ class PlanninqTimetableCallerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/timetabling-student-choice-placement/specs/timetable-student-choice/spec.md#requirement-elective-sessions-in-the-personal-timetable
+	 * @spec openspec/specs/timetable-student-choice/spec.md#requirement-elective-sessions-in-the-personal-timetable
 	 */
 	public function testTwoOverlappingPlanninqElectivesBothShowTheirSlot(): void {
 		$objects = $this->objects();
@@ -214,7 +214,7 @@ class PlanninqTimetableCallerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/timetabling-online-lesson-link/specs/timetable-online-lesson-link/spec.md#requirement-online-meeting-link-on-a-lesson
+	 * @spec openspec/specs/timetable-online-lesson-link/spec.md#requirement-online-meeting-link-on-a-lesson
 	 */
 	public function testAPlanninqLessonLinkReachesTheTimetable(): void {
 		[, $timetable] = $this->timetable(objects: $this->objects());
