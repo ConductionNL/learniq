@@ -533,6 +533,7 @@ export default {
 		 * inputs (OpenRegister object actions; the run is audited).
 		 *
 		 * @return {Promise<object>} The axios response.
+		 * @spec openspec/specs/course-management/spec.md#requirement-publishing-sends-a-gated-package-to-the-registry
 		 */
 		sendPublish() {
 			return axios.post(
