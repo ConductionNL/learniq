@@ -2,7 +2,8 @@
 // Copyright (C) 2026 Conduction B.V.
 //
 // learniq#952: recording one external training for many learners had no
-// screen, so POST /api/external-training/bulk, /{recordId}/credential and
+// screen, so POST /api/external-training/bulk, /{recordId}/credential (now the
+// record's `sign` object action) and
 // /coverage had no caller in src/. These tests pin the screen's wiring (a
 // registered custom page, reachable from the External training index) and
 // the pure payload builder the view posts with.
@@ -19,7 +20,9 @@ import {
 	BULK_URL,
 	bulkMissingFields,
 	coverageUrl,
-	credentialUrl,
+	signActionUrl,
+	signedCredentialId,
+	signRefusal,
 } from '../../src/utils/externalTrainingBulk.js'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
@@ -50,16 +53,18 @@ test('the External training index links to the bulk screen', () => {
 	)
 })
 
-test('the view calls all three external-training routes', () => {
+test('the view calls the bulk and coverage routes and the record\'s sign action', () => {
 	const view = read('src/views/ExternalTrainingBulkRecordView.vue')
-	for (const name of ['BULK_URL', 'credentialUrl', 'coverageUrl']) {
+	for (const name of ['BULK_URL', 'signActionUrl', 'coverageUrl']) {
 		assert.ok(view.includes(name), `view does not use ${name}`)
 	}
 	assert.equal(BULK_URL, '/apps/learniq/api/external-training/bulk')
 	assert.equal(
-		credentialUrl('abc'),
-		'/apps/learniq/api/external-training/abc/credential',
+		signActionUrl('a b'),
+		'/apps/openregister/api/objects/learniq/external-training-record/a%20b/actions/sign',
 	)
+	// publish-and-sign-as-object-actions 5.2: nothing in src/ calls the deprecated route.
+	assert.ok(!view.includes('/credential'), 'view still calls the deprecated credential route')
 	assert.equal(
 		coverageUrl('l 1', 'vca/basis'),
 		'/apps/learniq/api/external-training/coverage?learnerId=l%201&regulationSlug=vca%2Fbasis',
@@ -158,4 +163,18 @@ test('missing fields treat a missing form and blank text as missing', () => {
 		bulkMissingFields({ learners: [{ id: 'a' }], training: { title: '  ', provider: 0, completedAt: 'x' } }),
 		['title'],
 	)
+})
+
+test('a sign run answers the credential id or a reason', () => {
+	assert.equal(signedCredentialId({ object: { credentialId: 'c-1' } }), 'c-1')
+	assert.equal(signedCredentialId({ object: { '@self': { credentialId: 'c-2' } } }), 'c-2')
+	assert.equal(signedCredentialId({ outcome: 'completed' }), '')
+	assert.equal(signedCredentialId(undefined), '')
+	assert.equal(
+		signRefusal({ error: 'action-precondition-unmet', message: 'Only a verified record can be signed.' }),
+		'Only a verified record can be signed.',
+	)
+	assert.equal(signRefusal({ error: 'You may not perform "sign" on this object.' }), 'You may not perform "sign" on this object.')
+	assert.equal(signRefusal({ error: 'action-precondition-unmet' }), '')
+	assert.equal(signRefusal(undefined), '')
 })

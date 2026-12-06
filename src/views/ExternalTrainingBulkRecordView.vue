@@ -6,12 +6,13 @@
  learners at once (learniq#952).
 
  A custom view because no manifest page can post one form for a list of
- picked learners. It is the only caller of ExternalTrainingController:
+ picked learners. It calls ExternalTrainingController and one object action:
    - POST /api/external-training/bulk records the training for every picked
      learner under one batchId,
    - the batch table then lists the created records, issues a credential for
-     a verified one (POST /{recordId}/credential), and checks each learner's
-     coverage for the regulation (GET /coverage).
+     a verified one through the record's `sign` object action (OpenRegister
+     /objects/learniq/external-training-record/{id}/actions/sign), and checks
+     each learner's coverage for the regulation (GET /coverage).
  Reached from the External training index header action. Opening the page
  with ?batchId=<id> reloads an earlier batch. Upload a spreadsheet opens
  ExternalTrainingUploadDialog (compliance-external-training-spreadsheet-upload);
@@ -206,8 +207,10 @@ import {
 	BULK_URL,
 	bulkMissingFields,
 	coverageUrl,
-	credentialUrl,
 	learnerId,
+	signActionUrl,
+	signedCredentialId,
+	signRefusal,
 } from '../utils/externalTrainingBulk.js'
 
 const OBJECTS = '/apps/openregister/api/objects/learniq'
@@ -455,27 +458,45 @@ export default {
 		},
 
 		/**
-		 * Issue a credential for one verified record.
+		 * Issue a credential for one verified record, through the record's
+		 * declared `sign` action (the old credential route is deprecated).
 		 *
 		 * @param {object} record The external-training record.
 		 * @return {Promise<void>}
 		 * @spec openspec/specs/external-training-recording/spec.md
+		 * @spec openspec/changes/publish-and-sign-as-object-actions/tasks.md#5-tests-and-retirement
 		 */
 		async issueCredential(record) {
 			this.issuing = record.id
 			try {
 				const response = await axios.post(
-					generateUrl(credentialUrl(record.id)),
-					{},
+					generateUrl(signActionUrl(record.id)),
+					{ inputs: {} },
 				)
-				record.credentialId = response.data.credentialId
+				record.credentialId =
+					signedCredentialId(response.data)
+					|| (await this.readCredentialId(record.id))
 			} catch (e) {
 				this.error =
-					e?.response?.data?.error
+					signRefusal(e?.response?.data)
 					|| this.t('learniq', 'The credential could not be issued.')
 			} finally {
 				this.issuing = ''
 			}
+		},
+
+		/**
+		 * Read the credential id a run wrote back onto the record.
+		 *
+		 * @param {string} recordId The record's UUID.
+		 * @return {Promise<string>} The credential UUID, or ''.
+		 * @spec openspec/changes/publish-and-sign-as-object-actions/tasks.md#5-tests-and-retirement
+		 */
+		async readCredentialId(recordId) {
+			const response = await axios.get(
+				generateUrl(`${OBJECTS}/external-training-record/${encodeURIComponent(recordId)}`),
+			)
+			return String(response.data?.credentialId ?? '')
 		},
 
 		/**
