@@ -16,7 +16,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/credentials-certificate-pdf/tasks.md#task-1.1
+ * @spec openspec/changes/archive/2026-12-06-credentials-certificate-pdf/tasks.md#task-1.1
  */
 
 declare(strict_types=1);

@@ -49,7 +49,7 @@ test.describe('certificate issuance', () => {
 			level: 'corporate',
 			language: 'nl',
 			lifecycle: 'published',
-			certificateTemplate: '/Templates/r5-certificate.pdf',
+			certificateTemplateSlug: 'r5-certificate',
 		})
 		const enrolmentId = await fx.object('enrolment', {
 			learnerId: learner.id,

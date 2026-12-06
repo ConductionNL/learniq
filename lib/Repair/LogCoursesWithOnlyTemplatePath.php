@@ -26,7 +26,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/credentials-certificate-pdf/tasks.md#task-1.1
+ * @spec openspec/changes/archive/2026-12-06-credentials-certificate-pdf/tasks.md#task-1.1
  */
 
 declare(strict_types=1);
@@ -43,7 +43,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Logs the courses whose certificate template is only the retired file path.
  *
- * @spec openspec/changes/credentials-certificate-pdf/tasks.md#task-1.1
+ * @spec openspec/changes/archive/2026-12-06-credentials-certificate-pdf/tasks.md#task-1.1
  */
 class LogCoursesWithOnlyTemplatePath implements IRepairStep {
 
@@ -76,7 +76,7 @@ class LogCoursesWithOnlyTemplatePath implements IRepairStep {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/credentials-certificate-pdf/tasks.md#task-1.1
+	 * @spec openspec/changes/archive/2026-12-06-credentials-certificate-pdf/tasks.md#task-1.1
 	 */
 	#[Override]
 	public function getName(): string {
@@ -90,7 +90,7 @@ class LogCoursesWithOnlyTemplatePath implements IRepairStep {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/credentials-certificate-pdf/tasks.md#task-1.1
+	 * @spec openspec/changes/archive/2026-12-06-credentials-certificate-pdf/tasks.md#task-1.1
 	 */
 	#[Override]
 	public function run(IOutput $output): void {
@@ -113,7 +113,7 @@ class LogCoursesWithOnlyTemplatePath implements IRepairStep {
 	 *
 	 * @return string|null Counter to bump, or null when the course needs nothing.
 	 *
-	 * @spec openspec/changes/credentials-certificate-pdf/tasks.md#task-1.1
+	 * @spec openspec/changes/archive/2026-12-06-credentials-certificate-pdf/tasks.md#task-1.1
 	 */
 	private function logRow(array $row): ?string {
 		$path = ($row['certificateTemplate'] ?? null);

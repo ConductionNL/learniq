@@ -2355,7 +2355,7 @@
         "evidence": "lib/Listener/CredentialIssuanceHandler.php asks lib/Service/CertificatePdfDelegationService.php for the PDF after signing (Course.certificateTemplateSlug names the filinq template; fail soft, pdfRenderStatus/pdfRenderError on the Credential); filinq renders it at api/v1/documents/render; GET /api/credentials/{id}/pdf (lib/Controller/CredentialController.php pdf(), holder/hr/compliance-officers) streams it through lib/Service/CertificatePdfFile.php. Live 29 Nov 2026: tests/e2e/credential-certificate-pdf.spec.ts passed.",
         "owner": "ConductionNL/filinq",
         "change": "credentials-certificate-pdf",
-        "requirement": "openspec/changes/credentials-certificate-pdf/specs/certification :: Issuing a certificate renders its PDF, fail soft",
+        "requirement": "openspec/changes/archive/2026-12-06-credentials-certificate-pdf/specs/certification :: Issuing a certificate renders its PDF, fail soft",
         "readOn": "2026-11-29"
       },
       "provider": "filinq",

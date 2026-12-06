@@ -13,7 +13,7 @@
  * reason when filinq is not enabled. The spec writes its own filinq template
  * (namespace `learniq`) and removes it again.
  *
- * @e2e openspec/changes/credentials-certificate-pdf/specs/certification/spec.md#scenario-a-teacher-sets-the-template
+ * @e2e openspec/changes/archive/2026-12-06-credentials-certificate-pdf/specs/certification/spec.md#scenario-a-teacher-sets-the-template
  */
 import { expect, test } from './fixtures.ts'
 import { LiveFixtures, signInAs } from './live-fixtures.ts'

@@ -258,7 +258,7 @@ class CredentialReissueService implements CredentialReissueServiceInterface {
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @spec openspec/changes/credentials-certificate-pdf/specs/certification/spec.md#requirement-reissuing-renders-the-pdf-again
+	 * @spec openspec/changes/archive/2026-12-06-credentials-certificate-pdf/specs/certification/spec.md#requirement-reissuing-renders-the-pdf-again
 	 */
 	private function rebuilt(array $credential, CredentialReissueRun $run, array $course): ?array {
 		$current = $this->currentCredential(credential: $credential);
@@ -288,7 +288,7 @@ class CredentialReissueService implements CredentialReissueServiceInterface {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/credentials-certificate-pdf/specs/certification/spec.md#requirement-reissuing-renders-the-pdf-again
+	 * @spec openspec/changes/archive/2026-12-06-credentials-certificate-pdf/specs/certification/spec.md#requirement-reissuing-renders-the-pdf-again
 	 */
 	private function withPdf(array $signed, array $course, array $data): array {
 		if (trim((string)($course['certificateTemplateSlug'] ?? '')) === '') {
