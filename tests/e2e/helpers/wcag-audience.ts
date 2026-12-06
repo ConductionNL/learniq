@@ -12,8 +12,15 @@ import type { Browser, Page } from '@playwright/test'
 export const AUDIENCE = process.env.WCAG_AUDIENCE ?? 'admin'
 
 /**
+ * The signed-in page of this worker, reused by every test it runs. A new
+ * context per test was never closed and ran the sandbox out of memory after
+ * about 70 pages (6 Dec 2026); one sign-in per worker is also faster.
+ */
+let signedIn: Page | null = null
+
+/**
  * Sign in as the audience under audit. Admin uses the suite's stored session;
- * any other audience signs in with WCAG_USER / WCAG_PASSWORD.
+ * any other audience signs in with WCAG_USER / WCAG_PASSWORD, once per worker.
  *
  * @param browser The browser.
  * @param page The default (admin) page.
@@ -22,6 +29,9 @@ export const AUDIENCE = process.env.WCAG_AUDIENCE ?? 'admin'
 export async function audiencePage(browser: Browser, page: Page): Promise<Page> {
 	if (AUDIENCE === 'admin') {
 		return page
+	}
+	if (signedIn !== null && !signedIn.isClosed() && signedIn.context().browser() === browser) {
+		return signedIn
 	}
 	const context = await browser.newContext({ storageState: { cookies: [], origins: [] } })
 	const p = await context.newPage()
@@ -37,5 +47,6 @@ export async function audiencePage(browser: Browser, page: Page): Promise<Page> 
 			window.localStorage.setItem(`cn-setup-wizard-dismissed:learniq:${v}`, '1')
 		}
 	})
+	signedIn = p
 	return p
 }
