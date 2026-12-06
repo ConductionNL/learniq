@@ -38,6 +38,10 @@ import { expect, test } from './fixtures.ts'
  *   its background; the lowest is recorded for review, a part under 3:1 is a
  *   finding.
  *
+ * - An inventory for the criteria judged across pages: the document title
+ *   (2.4.2), the page language (3.1.1) and the navigation's entries in order
+ *   (3.2.3); an empty title or language is a finding.
+ *
  * Hover is not measured: WCAG's Understanding 1.4.11 does not require a
  * hover indicator to reach 3:1. Disabled controls are inactive components
  * and exempt; they are counted only.
@@ -62,7 +66,7 @@ const OUT_DIR = process.env.WCAG_AUDIT_DIR
 const pages = (effectiveManifest as any).pages
 	.filter((p: any) => typeof p.route === 'string' && !p.route.includes(':'))
 
-type Box = { target: string, x: number, y: number, w: number, h: number }
+type Box = { target: string, scroller: string, x: number, y: number, fx: number, fy: number, w: number, h: number }
 
 /**
  * Press Tab and return the box of the element that then has focus, when it
@@ -91,18 +95,39 @@ async function tabBox(page: Page): Promise<Box | 'outside' | null> {
 		const label = (el.getAttribute('aria-label') ?? el.innerText ?? '').trim().slice(0, 30)
 		// Layout position, not viewport position: the content scrolls inside
 		// its own container as focus moves, so add back the scroll offset of
-		// the content and its ancestors. A widget's own scroll area inside the
-		// content is left as it is: its focused row stays within the widget.
+		// the content and its ancestors (x, y). A scroll area inside the
+		// content (a widget, a board column) scrolls too; within one such area
+		// the full offsets are used (fx, fy), between areas the outer ones, as
+		// the inner offsets would push an area's rows past the areas below it.
 		let sx = window.scrollX
 		let sy = window.scrollY
 		for (let a: Element | null = content; a; a = a.parentElement) {
 			sx += a.scrollLeft
 			sy += a.scrollTop
 		}
+		let fx = sx
+		let fy = sy
+		let scroller = ''
+		for (let a = el.parentElement; a && a !== content; a = a.parentElement) {
+			fx += a.scrollLeft
+			fy += a.scrollTop
+			const cs = getComputedStyle(a)
+			if (scroller === '' && /(auto|scroll)/.test(cs.overflowY + cs.overflowX)
+				&& (a.scrollHeight > a.clientHeight || a.scrollWidth > a.clientWidth)) {
+				const h = a as HTMLElement
+				if (!h.dataset.kbScroller) {
+					h.dataset.kbScroller = String(document.querySelectorAll('[data-kb-scroller]').length + 1)
+				}
+				scroller = h.dataset.kbScroller
+			}
+		}
 		return {
 			target: `${el.tagName.toLowerCase()}${id}${cls}${label ? ` "${label}"` : ''}`,
+			scroller,
 			x: Math.round(r.left + sx),
 			y: Math.round(r.top + sy),
+			fx: Math.round(r.left + fx),
+			fy: Math.round(r.top + fy),
 			w: Math.round(r.width),
 			h: Math.round(r.height),
 		}
@@ -339,7 +364,12 @@ async function measureStates(page: Page) {
 		}
 
 		const disabled = content.querySelectorAll('[disabled], [aria-disabled="true"]').length
-		return { selected, icons, graphics, disabled }
+		// Inventory for the criteria a person judges across pages: the title
+		// (2.4.2), the language (3.1.1) and the navigation's order (3.2.3).
+		const nav = Array.from(document.querySelectorAll('#app-navigation-vue a, .app-navigation a'))
+			.map((a) => (a as HTMLElement).innerText.trim().split('\n')[0])
+			.filter((t) => t !== '')
+		return { selected, icons, graphics, disabled, title: document.title, lang: document.documentElement.lang, nav }
 	}, NON_TEXT_CONTRAST)
 }
 
@@ -353,8 +383,10 @@ async function measureStates(page: Page) {
 function backwardSteps(boxes: Box[]): string[] {
 	const out: string[] = []
 	for (let i = 1; i < boxes.length; i++) {
-		const prev = boxes[i - 1]
-		const next = boxes[i]
+		const same = boxes[i - 1].scroller !== '' && boxes[i - 1].scroller === boxes[i].scroller
+		const at = (b: Box) => (same ? { ...b, x: b.fx, y: b.fy } : b)
+		const prev = at(boxes[i - 1])
+		const next = at(boxes[i])
 		const whollyAbove = next.y + next.h <= prev.y - 4
 		const nextColumn = next.x >= prev.x + prev.w
 		if (whollyAbove && !nextColumn) {
@@ -411,12 +443,16 @@ test.describe(`learniq WCAG 2.1 states pass (${pages.length} pages)`, () => {
 				record.iconControls = states.icons
 				record.graphics = states.graphics
 				record.disabledCount = states.disabled
+				record.title = states.title
+				record.lang = states.lang
+				record.navigation = states.nav
 				const lowSelected = states.selected.filter((s) => !s.pass).map((s) => `${s.target} ${s.cue} ${s.ratio ?? ''}`)
 				const lowIcons = states.icons.filter((s) => !s.pass).map((s) => `${s.target} ${s.ratio}:1`)
 				const lowGraphics = states.graphics.filter((s) => !s.pass).map((s) => `${s.target} ${s.lowest}:1`)
-				record.findings = { backward, lowSelected, lowIcons, lowGraphics }
-				expect({ backward, lowSelected, lowIcons, lowGraphics }, `${p.id}: states findings`)
-					.toEqual({ backward: [], lowSelected: [], lowIcons: [], lowGraphics: [] })
+				const untitled = states.title.trim() === '' || states.lang.trim() === ''
+				record.findings = { backward, lowSelected, lowIcons, lowGraphics, untitled }
+				expect({ backward, lowSelected, lowIcons, lowGraphics, untitled }, `${p.id}: states findings`)
+					.toEqual({ backward: [], lowSelected: [], lowIcons: [], lowGraphics: [], untitled: false })
 			} finally {
 				fs.writeFileSync(path.join(OUT_DIR, `${p.id}.json`), JSON.stringify(record, null, '\t'))
 			}
