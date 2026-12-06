@@ -147,10 +147,12 @@ function idOf(o: any): string | null {
  * @return The object, or null when none is readable.
  */
 async function firstObject(page: Page, register: string, schema: string): Promise<any | null> {
-	const res = await page.request.get(
-		`/index.php/apps/openregister/api/objects/${register}/${schema}?_limit=1`,
-		{ failOnStatusCode: false },
-	)
+	// Flows live in OpenRegister's native flow store (ADR-065), not in an
+	// object register: read learniq's own flows there.
+	const url = register === 'flows' && schema === 'flow'
+		? '/index.php/apps/openregister/api/flows?app=learniq&_limit=1'
+		: `/index.php/apps/openregister/api/objects/${register}/${schema}?_limit=1`
+	const res = await page.request.get(url, { failOnStatusCode: false })
 	if (!res.ok()) {
 		return null
 	}
