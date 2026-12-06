@@ -7,7 +7,7 @@
  @spec openspec/specs/enrolment/spec.md#requirement-a-request-waits-for-a-teacher-or-manager
 -->
 <template>
-	<NcDialog
+	<CnDialog
 		:open="true"
 		:name="t('learniq', 'Reject sign-up')"
 		size="normal"
@@ -37,18 +37,19 @@
 				{{ t('learniq', 'Reject') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
-import { NcButton, NcDialog, NcNoteCard, NcTextArea } from '@nextcloud/vue'
+import { CnDialog } from '@conduction/nextcloud-vue'
+import { NcButton, NcNoteCard, NcTextArea } from '@nextcloud/vue'
 import { canDecline } from '../utils/signUpDecision.js'
 import { declineSignUp } from '../utils/signUpDecisionRequest.js'
 
 export default {
 	name: 'DeclineSignUpDialog',
 
-	components: { NcButton, NcDialog, NcNoteCard, NcTextArea },
+	components: { NcButton, CnDialog, NcNoteCard, NcTextArea },
 
 	props: {
 		/** The Enrolment's uuid. */

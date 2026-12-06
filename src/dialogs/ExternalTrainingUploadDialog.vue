@@ -14,7 +14,7 @@
  @spec openspec/changes/compliance-external-training-spreadsheet-upload/specs/external-training-upload/spec.md#requirement-import-result-report
 -->
 <template>
-	<NcDialog
+	<CnDialog
 		:open="true"
 		size="large"
 		:name="t('learniq', 'Upload a spreadsheet')"
@@ -97,13 +97,14 @@
 				{{ t('learniq', 'Close') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'
-import { NcButton, NcDialog, NcNoteCard } from '@nextcloud/vue'
+import { NcButton, NcNoteCard } from '@nextcloud/vue'
 import {
 	failedRowsCsv,
 	IMPORT_URL,
@@ -123,7 +124,7 @@ export default {
 
 	components: {
 		NcButton,
-		NcDialog,
+		CnDialog,
 		NcNoteCard,
 	},
 

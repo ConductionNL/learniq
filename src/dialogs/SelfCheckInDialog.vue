@@ -14,7 +14,7 @@
 		v-if="onBoard && checkInWindow"
 		:checkInWindow="checkInWindow"
 		@close="onBoard = false" />
-	<NcDialog
+	<CnDialog
 		v-else
 		:open="true"
 		:name="t('learniq', 'Self check-in')"
@@ -28,18 +28,18 @@
 			v-model:checkInWindow="checkInWindow"
 			:sessionId="sessionId"
 			@board="onBoard = true" />
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
-import { NcDialog } from '@nextcloud/vue'
+import { CnDialog } from '@conduction/nextcloud-vue'
 import CheckInBoard from '../components/CheckInBoard.vue'
 import SelfCheckInPanel from '../components/SelfCheckInPanel.vue'
 
 export default {
 	name: 'SelfCheckInDialog',
 
-	components: { CheckInBoard, NcDialog, SelfCheckInPanel },
+	components: { CheckInBoard, CnDialog, SelfCheckInPanel },
 
 	props: {
 		/** The uuid of the lesson (Session). */

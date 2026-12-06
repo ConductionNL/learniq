@@ -31,7 +31,7 @@
  @spec openspec/specs/timetabling/spec.md#requirement-a-coordinator-applies-one-change-to-several-weeks
 -->
 <template>
-	<NcDialog
+	<CnDialog
 		:open="true"
 		:name="dialogTitle"
 		@update:open="
@@ -204,16 +204,16 @@
 				{{ saving ? t('learniq', 'Saving…') : submitLabel }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'
 import {
 	NcButton,
 	NcCheckboxRadioSwitch,
-	NcDialog,
 	NcNoteCard,
 	NcSelect,
 } from '@nextcloud/vue'
@@ -232,7 +232,7 @@ export default {
 	components: {
 		NcButton,
 		NcCheckboxRadioSwitch,
-		NcDialog,
+		CnDialog,
 		NcNoteCard,
 		NcSelect,
 	},

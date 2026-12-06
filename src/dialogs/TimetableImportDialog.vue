@@ -13,7 +13,7 @@
  @spec openspec/specs/timetabling/spec.md#requirement-the-timetable-page-offers-the-import-to-whoever-may-request-an-exchange
 -->
 <template>
-	<NcDialog
+	<CnDialog
 		:open="true"
 		:name="t('learniq', 'Import a timetable')"
 		@update:open="
@@ -55,13 +55,14 @@
 				{{ t('learniq', 'Import') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'
-import { NcButton, NcDialog, NcNoteCard, NcSelect } from '@nextcloud/vue'
+import { NcButton, NcNoteCard, NcSelect } from '@nextcloud/vue'
 import { IMPORT_URL, SOURCE_LABELS } from '../utils/timetableExchangeSettings.js'
 
 export default {
@@ -69,7 +70,7 @@ export default {
 
 	components: {
 		NcButton,
-		NcDialog,
+		CnDialog,
 		NcNoteCard,
 		NcSelect,
 	},
