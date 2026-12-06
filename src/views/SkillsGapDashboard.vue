@@ -68,7 +68,7 @@
 						<span class="skills-gap-dashboard__item-code">{{ row.code }}</span>
 						<span class="skills-gap-dashboard__item-title">{{ row.title }}</span>
 						<span class="skills-gap-dashboard__count">{{
-							t('learniq', '{below} of {total} learners below the target level', {
+							n('learniq', '{below} of {total} learner below the target level', '{below} of {total} learners below the target level', row.total, {
 								below: row.below,
 								total: row.total,
 							})
