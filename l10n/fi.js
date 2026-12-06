@@ -108,7 +108,7 @@ OC.L10N.register(
         "Mark submission": "Arvioi palautus",
         "Assignment: {title}": "Tehtävä: {title}",
         "Late — {penalty}% penalty": "Myöhässä — {penalty}% sakko",
-        "Learner(s): {ids}": "Oppija/oppijat: {ids}",
+        "_Learner: {ids}_::_Learners: {ids}_": ["Oppija: {ids}","Oppijat: {ids}"],
         "Submitted files": "Palautetut tiedostot",
         "No files attached.": "Ei liitettyjä tiedostoja.",
         "Rubric: {name}": "Arviointikriteeri: {name}",

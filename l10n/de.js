@@ -108,7 +108,7 @@ OC.L10N.register(
         "Mark submission": "Einreichung bewerten",
         "Assignment: {title}": "Aufgabe: {title}",
         "Late — {penalty}% penalty": "Verspätet — {penalty}% Abzug",
-        "Learner(s): {ids}": "Lernende(r): {ids}",
+        "_Learner: {ids}_::_Learners: {ids}_": ["Lernende Person: {ids}","Lernende: {ids}"],
         "Submitted files": "Eingereichte Dateien",
         "No files attached.": "Keine Dateien angehängt.",
         "Rubric: {name}": "Bewertungsraster: {name}",

@@ -108,7 +108,7 @@ OC.L10N.register(
         "Mark submission": "Gefa einkunn á skilabreyting",
         "Assignment: {title}": "Verkefni: {title}",
         "Late — {penalty}% penalty": "Seint — {penalty}% sekt",
-        "Learner(s): {ids}": "Nemandi(ar): {ids}",
+        "_Learner: {ids}_::_Learners: {ids}_": ["Nemandi: {ids}","Nemendur: {ids}"],
         "Submitted files": "Skilaðar skrár",
         "No files attached.": "Engar skrár hengdar við.",
         "Rubric: {name}": "Matsviðmið: {name}",

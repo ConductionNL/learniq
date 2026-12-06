@@ -46,6 +46,7 @@ OC.L10N.register(
         "scholiq.page.submit_work.title": "Submit Work",
         "scholiq.page.mark_submission.title": "Mark Submission",
         "scholiq.nav.assignments": "Assignments",
+        "_Learner: {ids}_::_Learners: {ids}_": ["Learner: {ids}","Learners: {ids}"],
         "scholiq.nav.assessments": "Assessments",
         "scholiq.page.item_banks.title": "Item Banks",
         "scholiq.page.item_bank.detail.title": "Item Bank",

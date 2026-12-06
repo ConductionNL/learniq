@@ -107,7 +107,11 @@
         "Mark submission": "Оценить работу",
         "Assignment: {title}": "Задание: {title}",
         "Late — {penalty}% penalty": "Поздно — штраф {penalty}%",
-        "Learner(s): {ids}": "Учащийся(ся): {ids}",
+        "_Learner: {ids}_::_Learners: {ids}_": [
+            "Учащийся: {ids}",
+            "Учащиеся: {ids}",
+            "Учащиеся: {ids}"
+        ],
         "Submitted files": "Отправленные файлы",
         "No files attached.": "Файлы не прикреплены.",
         "Rubric: {name}": "Критерий: {name}",

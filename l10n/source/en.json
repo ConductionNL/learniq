@@ -284,7 +284,10 @@
         "Mark submission": "Mark submission",
         "Assignment: {title}": "Assignment: {title}",
         "Late — {penalty}% penalty": "Late — {penalty}% penalty",
-        "Learner(s): {ids}": "Learner(s): {ids}",
+        "_Learner: {ids}_::_Learners: {ids}_": [
+            "Learner: {ids}",
+            "Learners: {ids}"
+        ],
         "Submitted files": "Submitted files",
         "No files attached.": "No files attached.",
         "Rubric: {name}": "Rubric: {name}",

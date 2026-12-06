@@ -354,7 +354,7 @@ OC.L10N.register(
         "Mark submission": "Inzending beoordelen",
         "Assignment: {title}": "Opdracht: {title}",
         "Late — {penalty}% penalty": "Te laat — {penalty}% toeslag",
-        "Learner(s): {ids}": "Cursist(en): {ids}",
+        "_Learner: {ids}_::_Learners: {ids}_": ["Cursist: {ids}","Cursisten: {ids}"],
         "Submitted files": "Ingediende bestanden",
         "No files attached.": "Geen bestanden bijgevoegd.",
         "Rubric: {name}": "Rubriek: {name}",

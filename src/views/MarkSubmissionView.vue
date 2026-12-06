@@ -104,7 +104,7 @@
 				</p>
 				<p class="mark-submission-view__learners">
 					{{
-						t('learniq', 'Learner(s): {ids}', {
+						n('learniq', 'Learner: {ids}', 'Learners: {ids}', (submission.learnerIds || []).length, {
 							ids: (submission.learnerIds || []).join(', '),
 						})
 					}}
