@@ -40,6 +40,9 @@ import { AUDIENCE, audiencePage } from './helpers/wcag-audience.ts'
  *   its background; the lowest is recorded for review, a part under 3:1 is a
  *   finding.
  *
+ * - 1.4.13 Content on hover or focus: the first 25 visible controls are
+ *   hovered; content the page draws itself (not a native title) must stay
+ *   while the pointer moves onto it and go away on Escape.
  * - An inventory for the criteria judged across pages: the document title
  *   (2.4.2), the page language (3.1.1) and the navigation's entries in order
  *   (3.2.3); an empty title or language is a finding.
@@ -61,6 +64,7 @@ import { AUDIENCE, audiencePage } from './helpers/wcag-audience.ts'
 
 const APP_BASE = '/index.php/apps/learniq'
 const TAB_STEPS = 40
+const HOVER_PROBES = 25
 const NON_TEXT_CONTRAST = 3
 const OUT_DIR = process.env.WCAG_AUDIT_DIR
 	?? path.resolve(__dirname, '..', '..', 'test-results', 'wcag-states', AUDIENCE)
@@ -375,6 +379,59 @@ async function measureStates(page: Page) {
 	}, NON_TEXT_CONTRAST)
 }
 
+/** Content a page draws on hover or focus itself (not a native title). */
+const HOVER_CONTENT = '[role="tooltip"], .v-popper__popper--shown, .popover, .tooltip'
+
+/**
+ * WCAG 1.4.13 Content on hover or focus: hover the first HOVER_PROBES
+ * visible controls of the content. Where the page draws content of its own
+ * (a tooltip or popover, not a native title, which the browser controls),
+ * it must be hoverable (it stays while the pointer moves onto it) and
+ * dismissible (Escape removes it without moving the pointer or focus).
+ *
+ * @param page The page.
+ * @return One record per control that showed content.
+ */
+async function hoverContent(page: Page): Promise<Array<{ target: string, hoverable: boolean, dismissible: boolean }>> {
+	const shown = () => page.evaluate((sel) => Array.from(document.querySelectorAll(sel))
+		.filter((e) => (e as HTMLElement).offsetParent !== null || getComputedStyle(e).position === 'fixed').length, HOVER_CONTENT)
+	const out: Array<{ target: string, hoverable: boolean, dismissible: boolean }> = []
+	const controls = await page.locator('#app-content-vue button, #app-content-vue a[href], main.app-content button, main.app-content a[href]').all()
+	let probed = 0
+	for (const control of controls) {
+		if (probed >= HOVER_PROBES) {
+			break
+		}
+		if (!(await control.isVisible().catch(() => false))) {
+			continue
+		}
+		probed++
+		const before = await shown()
+		await control.hover({ timeout: 2_000 }).catch(() => undefined)
+		await page.waitForTimeout(350)
+		if (await shown() <= before) {
+			continue
+		}
+		const target = ((await control.getAttribute('aria-label')) ?? (await control.innerText().catch(() => '')) ?? '').trim().slice(0, 40)
+		// Hoverable: move the pointer onto the content; it must stay.
+		const box = await page.locator(HOVER_CONTENT).last().boundingBox().catch(() => null)
+		if (box) {
+			await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 4 })
+			await page.waitForTimeout(300)
+		}
+		const hoverable = (await shown()) > before
+		// Dismissible: back on the control, Escape must remove it.
+		await control.hover({ timeout: 2_000 }).catch(() => undefined)
+		await page.waitForTimeout(300)
+		await page.keyboard.press('Escape')
+		await page.waitForTimeout(300)
+		const dismissible = (await shown()) <= before
+		out.push({ target, hoverable, dismissible })
+		await page.mouse.move(0, 0)
+	}
+	return out
+}
+
 /**
  * Steps that go backwards in the reading order: wholly above the previous
  * focused box and not starting to its right (which would be a next column).
@@ -439,6 +496,10 @@ test.describe(`learniq WCAG 2.1 states pass as ${AUDIENCE} (${pages.length} page
 					}
 				}
 				const backward = backwardSteps(boxes)
+				const hovers = await hoverContent(page)
+				record.hoverContent = hovers
+				const hoverFindings = hovers.filter((h) => !h.hoverable || !h.dismissible)
+					.map((h) => `${h.target}${h.hoverable ? '' : ' not hoverable'}${h.dismissible ? '' : ' not dismissible'}`)
 				record.status = 'scanned'
 				record.focusSteps = boxes.length
 				record.backwardSteps = backward
@@ -453,9 +514,9 @@ test.describe(`learniq WCAG 2.1 states pass as ${AUDIENCE} (${pages.length} page
 				const lowIcons = states.icons.filter((s) => !s.pass).map((s) => `${s.target} ${s.ratio}:1`)
 				const lowGraphics = states.graphics.filter((s) => !s.pass).map((s) => `${s.target} ${s.lowest}:1`)
 				const untitled = states.title.trim() === '' || states.lang.trim() === ''
-				record.findings = { backward, lowSelected, lowIcons, lowGraphics, untitled }
-				expect({ backward, lowSelected, lowIcons, lowGraphics, untitled }, `${p.id}: states findings`)
-					.toEqual({ backward: [], lowSelected: [], lowIcons: [], lowGraphics: [], untitled: false })
+				record.findings = { backward, lowSelected, lowIcons, lowGraphics, untitled, hoverFindings }
+				expect({ backward, lowSelected, lowIcons, lowGraphics, untitled, hoverFindings }, `${p.id}: states findings`)
+					.toEqual({ backward: [], lowSelected: [], lowIcons: [], lowGraphics: [], untitled: false, hoverFindings: [] })
 			} finally {
 				fs.writeFileSync(path.join(OUT_DIR, `${p.id}.json`), JSON.stringify(record, null, '\t'))
 			}
