@@ -32,7 +32,7 @@
 		<template v-else>
 			<p class="learniq-ai-review__count">
 				{{
-					t('learniq', '{shown} of {total} strings', {
+					n('learniq', '{shown} of {total} string', '{shown} of {total} strings', items.length, {
 						shown: filtered.length,
 						total: items.length,
 					})

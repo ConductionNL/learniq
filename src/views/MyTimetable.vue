@@ -523,7 +523,7 @@ export default {
 		 */
 		gridCaption() {
 			const lessons = this.sessions.filter((session) => session.lifecycle !== 'cancelled').length
-			return t('learniq', 'Week {week} · {range} · {count} lessons', {
+			return this.n('learniq', 'Week {week} · {range} · {count} lesson', 'Week {week} · {range} · {count} lessons', lessons, {
 				week: isoWeek(this.weekStart),
 				range: this.rangeLabel,
 				count: lessons,

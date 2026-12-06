@@ -2071,7 +2071,10 @@
         "AI-translated strings": "AI-translated strings",
         "These Dutch texts in the app were written by AI and not yet checked by a translator. Check each one, fix it in the catalogue if needed, then mark it as reviewed.": "These Dutch texts in the app were written by AI and not yet checked by a translator. Check each one, fix it in the catalogue if needed, then mark it as reviewed.",
         "Loading…": "Loading…",
-        "{shown} of {total} strings": "{shown} of {total} strings",
+        "_{shown} of {total} string_::_{shown} of {total} strings_": [
+            "{shown} of {total} string",
+            "{shown} of {total} strings"
+        ],
         "Filter by English or Dutch text": "Filter by English or Dutch text",
         "Every AI-written string has been reviewed.": "Every AI-written string has been reviewed.",
         "AI-translated strings awaiting review": "AI-translated strings awaiting review",
@@ -5675,7 +5678,10 @@
         "The levelId of proficiencyLevels a learner must reach for a competency to count as attained in the skills-gap views. Null: any recorded level counts.": "The levelId of proficiencyLevels a learner must reach for a competency to count as attained in the skills-gap views. Null: any recorded level counts.",
         "Skills gap of {cohort}": "Skills gap of {cohort}",
         "The programme of this cohort requires no competencies.": "The programme of this cohort requires no competencies.",
-        "{below} of {total} learners below the target level": "{below} of {total} learners below the target level",
+        "_{below} of {total} learner below the target level_::_{below} of {total} learners below the target level_": [
+            "{below} of {total} learner below the target level",
+            "{below} of {total} learners below the target level"
+        ],
         "Visit dates to agree": "Visit dates to agree",
         "Visit": "Visit",
         "Progress visit": "Progress visit",
@@ -6119,7 +6125,10 @@
         "Check training company": "Check training company",
         "Hour {n}": "Hour {n}",
         "Room {room}": "Room {room}",
-        "Week {week} · {range} · {count} lessons": "Week {week} · {range} · {count} lessons",
+        "_Week {week} · {range} · {count} lesson_::_Week {week} · {range} · {count} lessons_": [
+            "Week {week} · {range} · {count} lesson",
+            "Week {week} · {range} · {count} lessons"
+        ],
         "Not in {room}": "Not in {room}",
         "Course days this week": "Course days this week",
         "No course day. The hall is free.": "No course day. The hall is free.",
