@@ -22,14 +22,49 @@ const REQUIRED_TRAINING_FIELDS = ['title', 'provider', 'completedAt']
 const OPTIONAL_TRAINING_FIELDS = ['regulationSlug', 'evidenceNote']
 
 /**
- * The credential route for one verified record, ExternalTrainingController::issueCredential.
+ * The record's declared `sign` action, run through OpenRegister's object
+ * actions (publish-and-sign-as-object-actions). It replaces the deprecated
+ * `POST /api/external-training/{recordId}/credential`: the same issuer runs,
+ * the run is audited as `action.run`, and the `when` of the declaration
+ * (verified, no credential yet) is checked before it.
  *
  * @param {string} recordId UUID of the external-training record.
- * @return {string} The app-relative URL.
- * @spec openspec/specs/external-training-recording/spec.md
+ * @return {string} The app-relative URL (POST, body `{inputs: {}}`).
+ * @spec openspec/changes/publish-and-sign-as-object-actions/tasks.md#5-tests-and-retirement
  */
-export function credentialUrl(recordId) {
-	return `/apps/learniq/api/external-training/${encodeURIComponent(recordId)}/credential`
+export function signActionUrl(recordId) {
+	return `/apps/openregister/api/objects/learniq/external-training-record/${encodeURIComponent(recordId)}/actions/sign`
+}
+
+/**
+ * The credential id a `sign` run left on the record: from the run's object
+ * when the answer carries it, else '' (the caller reads the record again).
+ *
+ * @param {object} body The action run's answer.
+ * @return {string} The credential UUID, or ''.
+ * @spec openspec/changes/publish-and-sign-as-object-actions/tasks.md#5-tests-and-retirement
+ */
+export function signedCredentialId(body) {
+	const object = body?.object ?? {}
+	return String(object.credentialId ?? object['@self']?.credentialId ?? '')
+}
+
+/**
+ * What a refused `sign` run says: OpenRegister's `message` (a `when` that
+ * does not hold) or `error` (no right, a failed step), else ''.
+ *
+ * @param {object} body The refusal body.
+ * @return {string} The reason, or '' when it gives none.
+ * @spec openspec/changes/publish-and-sign-as-object-actions/tasks.md#5-tests-and-retirement
+ */
+export function signRefusal(body) {
+	for (const key of ['message', 'error']) {
+		const value = body?.[key]
+		if (typeof value === 'string' && value !== '' && value !== 'action-precondition-unmet') {
+			return value
+		}
+	}
+	return ''
 }
 
 /**
