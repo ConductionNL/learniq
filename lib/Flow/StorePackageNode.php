@@ -58,6 +58,11 @@ class StorePackageNode implements ICallFlowNode {
 	private const REFUSAL = 'OCA\\OpenRegister\\Exception\\FlowStepRefusedException';
 
 	/**
+	 * The refusal's outcome when the sharing gate stopped the course.
+	 */
+	public const SHARING_BLOCKED = 'sharing_blocked';
+
+	/**
 	 * Constructor.
 	 *
 	 * @param CourseStorePublicationInterface $publication One course to the store for one person.
@@ -166,11 +171,12 @@ class StorePackageNode implements ICallFlowNode {
 	}//end execute()
 
 	/**
-	 * The step's failure: with the sharing blockers as details where OpenRegister takes them.
+	 * The step's failure: with the outcome and the sharing blockers as details where OpenRegister takes them.
 	 *
 	 * An OpenRegister that knows `FlowStepRefusedException` answers the action's
-	 * 422 with `details.blockers`, so the export page can list each blocker in the
-	 * user's language; an older one gets the same sentence as before.
+	 * 422 with `details.outcome` (the store outcome, or `sharing_blocked`) and,
+	 * for a sharing refusal, `details.blockers`, so the export page can say why
+	 * in the user's language; an older one gets the same sentence as before.
 	 *
 	 * @param array<string, mixed> $body The publication's answer.
 	 *
@@ -179,14 +185,20 @@ class StorePackageNode implements ICallFlowNode {
 	 * @spec openspec/changes/publish-and-sign-as-object-actions/tasks.md
 	 */
 	private function refusal(array $body): RuntimeException {
-		$reason   = $this->reason(body: $body);
-		$blockers = array_values(array_filter((array)($body['blockers'] ?? []), 'is_array'));
-		if ($blockers === [] || class_exists(self::REFUSAL) === false) {
+		$reason = $this->reason(body: $body);
+		if (class_exists(self::REFUSAL) === false) {
 			return new RuntimeException($reason);
 		}
 
+		$blockers = array_values(array_filter((array)($body['blockers'] ?? []), 'is_array'));
+		$details  = ['outcome' => (string)($body['outcome'] ?? '')];
+		if ($blockers !== []) {
+			$details['outcome']  = self::SHARING_BLOCKED;
+			$details['blockers'] = $blockers;
+		}
+
 		$refusal = self::REFUSAL;
-		return new $refusal($reason, ['blockers' => $blockers]);
+		return new $refusal($reason, $details);
 	}//end refusal()
 
 	/**

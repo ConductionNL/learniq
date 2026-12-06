@@ -231,11 +231,11 @@ test('a refused export shows the server\'s error, else a general sentence', asyn
 	assert.deepEqual(vm.blockers, [])
 })
 
-test('a publish sends the confirmations and reports the outcome', async () => {
+test('a publish runs the course\'s publish action with the confirmations', async () => {
 	const vm = page('course-package', { courseId: 'c1', noPupilData: true, rightsCleared: true })
-	http.answer = { data: { outcome: 'ok' } }
+	http.answer = { data: { run: 'r1', outcome: 'completed', action: 'publish' } }
 	await vm.publish()
-	assert.deepEqual(http.calls, [['post', '/nc/apps/learniq/api/store/publish', { courseId: 'c1', noPupilData: true, rightsCleared: true }]])
+	assert.deepEqual(http.calls, [['post', '/nc/apps/openregister/api/objects/learniq/course/c1/actions/publish', { inputs: { noPupilData: true, rightsCleared: true } }]])
 	assert.equal(vm.done, 'Published to the course marketplace.')
 	assert.equal(vm.error, '')
 	assert.equal(vm.busy, false)
@@ -243,7 +243,7 @@ test('a publish sends the confirmations and reports the outcome', async () => {
 
 test('a publish the store declined shows that outcome\'s sentence', async () => {
 	const vm = page('course-package', { courseId: 'c1' })
-	http.answer = { data: { outcome: 'too_large' } }
+	http.answer = refused(422, { error: 'The course store did not take the course (too_large).', outcome: 'failed', details: { outcome: 'too_large' } })
 	await vm.publish()
 	assert.equal(vm.error, 'This course is too large for the marketplace.')
 	assert.equal(vm.done, '')
@@ -251,15 +251,23 @@ test('a publish the store declined shows that outcome\'s sentence', async () => 
 
 test('a refused publish shows the gate\'s reasons, else the outcome', async () => {
 	const vm = page('course-package', { courseId: 'c1' })
-	http.answer = refused(422, { blockers: [{ code: 'rights_not_cleared' }] })
+	http.answer = refused(422, { error: 'x', outcome: 'failed', details: { outcome: 'sharing_blocked', blockers: [{ code: 'rights_not_cleared' }] } })
 	await vm.publish()
 	assert.deepEqual(vm.blockers, [{ code: 'rights_not_cleared' }])
 	assert.equal(vm.error, '')
 
-	http.answer = refused(403, { outcome: 'forbidden', blockers: [] })
+	http.answer = refused(422, { error: 'No course store is configured.', outcome: 'failed', details: { outcome: 'not_configured' } })
+	await vm.publish()
+	assert.equal(vm.error, 'No course marketplace is set up yet. Ask your administrator.')
+	assert.deepEqual(vm.blockers, [])
+
+	http.answer = refused(403, { error: 'Forbidden' })
 	await vm.publish()
 	assert.equal(vm.error, 'You may not publish courses to the marketplace. Your administrator decides who may.')
-	assert.deepEqual(vm.blockers, [])
+
+	http.answer = refused(422, { error: 'The run ended failed.', outcome: 'failed' })
+	await vm.publish()
+	assert.equal(vm.error, 'The course could not be published.')
 
 	http.answer = new Error('Network Error')
 	await vm.publish()

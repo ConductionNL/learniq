@@ -12,9 +12,9 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { expandBoardDetailPages } from '../../src/utils/boardDetail.js'
 import {
-	coursePackagePublishUrl,
 	coursePackageShareUrl,
 	coursePackageUrl,
+	coursePublishActionUrl,
 	oneObject,
 } from '../../src/utils/customPages.js'
 import { nextSchoolYear } from '../../src/utils/hourPlan.js'
@@ -74,7 +74,7 @@ test('customPages: the course-package URLs', () => {
 		'/apps/learniq/api/course-management/course-package-export?courseId=a+b%26c&format=scholiq-json',
 	)
 	assert.equal(coursePackageShareUrl(), '/apps/learniq/api/course-management/course-package-share')
-	assert.equal(coursePackagePublishUrl(), '/apps/learniq/api/store/publish')
+	assert.equal(coursePublishActionUrl('c 1'), '/apps/openregister/api/objects/learniq/course/c%201/actions/publish')
 })
 
 test('lessonCompletion: currentEnrolment takes the newest active one, by @self.created, then created', () => {
