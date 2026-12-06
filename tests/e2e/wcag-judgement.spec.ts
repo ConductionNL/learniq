@@ -81,7 +81,7 @@ async function inventory(page: Page) {
 		const linkRoots = [content, document.querySelector('#app-navigation-vue, .app-navigation')].filter(Boolean) as Element[]
 		const links = linkRoots.flatMap((root) => [...root.querySelectorAll('a[href]')])
 			.filter(visible)
-			.map((a) => ({ name: nameOf(a), href: new URL((a as HTMLAnchorElement).href).pathname.replace(/\/index\.php/, '') }))
+			.map((a) => ({ name: nameOf(a), href: a.getAttribute('href') === '#' ? '#' : new URL((a as HTMLAnchorElement).href).pathname.replace(/\/index\.php/, '') }))
 		const toggles: string[] = []
 		for (const group of content.querySelectorAll('[role="group"]')) {
 			const buttons = [...group.querySelectorAll(':scope > button, :scope > * > button')].filter(visible)

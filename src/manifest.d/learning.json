@@ -634,7 +634,7 @@
 				},
 				{
 					"id": "ElectiveOffersMenu",
-					"label": "Optional lessons",
+					"label": "Optional lesson offers",
 					"icon": "CalendarCheckOutline",
 					"route": "ElectiveOffers",
 					"order": 70,
