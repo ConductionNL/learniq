@@ -50,18 +50,21 @@
 				:aria-label="t('learniq', 'Action')">
 				<NcButton
 					:variant="mode === 'cancel' ? 'primary' : 'secondary'"
+					:aria-pressed="mode === 'cancel' ? 'true' : 'false'"
 					:disabled="saving"
 					@click="mode = 'cancel'">
 					{{ t('learniq', 'Cancel session') }}
 				</NcButton>
 				<NcButton
 					:variant="mode === 'substitute' ? 'primary' : 'secondary'"
+					:aria-pressed="mode === 'substitute' ? 'true' : 'false'"
 					:disabled="saving"
 					@click="mode = 'substitute'">
 					{{ t('learniq', 'Assign substitute teacher') }}
 				</NcButton>
 				<NcButton
 					:variant="mode === 'room' ? 'primary' : 'secondary'"
+					:aria-pressed="mode === 'room' ? 'true' : 'false'"
 					:disabled="saving"
 					@click="selectRoomMode">
 					{{ t('learniq', 'Other room') }}

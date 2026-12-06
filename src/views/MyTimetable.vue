@@ -41,18 +41,21 @@
 					:aria-label="t('learniq', 'View mode')">
 					<NcButton
 						:variant="mode === 'today' ? 'primary' : 'secondary'"
+						:aria-pressed="mode === 'today' ? 'true' : 'false'"
 						:disabled="loading"
 						@click="setMode('today')">
 						{{ t('learniq', 'Today') }}
 					</NcButton>
 					<NcButton
 						:variant="mode === 'week' ? 'primary' : 'secondary'"
+						:aria-pressed="mode === 'week' ? 'true' : 'false'"
 						:disabled="loading"
 						@click="setMode('week')">
 						{{ t('learniq', 'Week') }}
 					</NcButton>
 					<NcButton
 						:variant="mode === 'grid' ? 'primary' : 'secondary'"
+						:aria-pressed="mode === 'grid' ? 'true' : 'false'"
 						:disabled="loading"
 						data-testid="timetable-mode-grid"
 						@click="setMode('grid')">
