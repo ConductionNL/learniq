@@ -11,8 +11,9 @@
      outside the school" on, it posts the two confirmations to
      POST /api/course-management/course-package-share instead and lists the
      sharing gate's reasons when it refuses (lesson-sharing-consent-gate);
-     "Publish to the course store" posts the same confirmations to
-     POST /api/store/publish (lesson-sharing-via-store-plane);
+     "Publish to the course store" runs the course's `publish` object action
+     in OpenRegister with the same confirmations as its inputs
+     (lesson-sharing-via-store-plane, publish-and-sign-as-object-actions);
    - data-exchange (/data-exchange/request): creates a queued export
      DataExchangeJob for a named connection and scope, then links to it.
 
@@ -149,14 +150,15 @@ import {
 } from '@nextcloud/vue'
 import {
 	auditPackUrl,
-	coursePackagePublishUrl,
 	coursePackageShareUrl,
 	coursePackageUrl,
+	coursePublishActionUrl,
 	exchangeRequestBody,
 	exchangeRequestUrl,
 	listRows,
 	objectId,
 	objectsUrl,
+	publishRefusal,
 } from '../utils/customPages.js'
 import { blockerText, publishText } from '../utils/exportOutcomeTexts.js'
 import { normaliseStoreAccess } from '../utils/storeAccess.js'
@@ -517,51 +519,47 @@ export default {
 			this.done = ''
 			this.blockers = []
 			try {
-				const response = await this.sendPublish()
-				this.showPublishOutcome(response.data?.outcome)
+				await this.sendPublish()
+				this.done = this.t('learniq', 'Published to the course marketplace.')
 			} catch (e) {
-				this.showPublishFailure(e?.response?.data ?? {})
+				this.showPublishFailure(e?.response?.status, e?.response?.data ?? {})
 			} finally {
 				this.busy = false
 			}
 		},
 
 		/**
-		 * Send the course and its confirmations to the publish endpoint.
+		 * Run the course's `publish` action with the two confirmations as its
+		 * inputs (OpenRegister object actions; the run is audited).
 		 *
 		 * @return {Promise<object>} The axios response.
+		 * @spec openspec/specs/course-management/spec.md#requirement-publishing-sends-a-gated-package-to-the-registry
 		 */
 		sendPublish() {
 			return axios.post(
-				generateUrl(coursePackagePublishUrl()),
-				this.shareConfirmations(),
+				generateUrl(coursePublishActionUrl(this.courseId)),
+				{
+					inputs: {
+						noPupilData: this.noPupilData,
+						rightsCleared: this.rightsCleared,
+					},
+				},
 			)
 		},
 
 		/**
-		 * Show what a publish answered.
+		 * Show a refused publish: the sharing gate's reasons, else the store
+		 * outcome's sentence in the user's language.
 		 *
-		 * @param {string} outcome The server's outcome.
+		 * @param {number|undefined} status The HTTP status, if any.
+		 * @param {object} body The refusal body.
 		 * @return {void}
 		 * @spec openspec/specs/course-management/spec.md#requirement-the-plane-decides-who-may-publish-before-a-package-is-built
 		 */
-		showPublishOutcome(outcome) {
-			if (outcome === 'ok') {
-				this.done = this.t('learniq', 'Published to the course marketplace.')
-			} else {
-				this.error = publishText(outcome)
-			}
-		},
-
-		/**
-		 * Show a failed publish: the sharing gate's reasons, else the outcome.
-		 *
-		 * @param {object} body The error body.
-		 * @return {void}
-		 */
-		showPublishFailure(body) {
-			if (!this.takeBlockers(body)) {
-				this.error = publishText(body.outcome)
+		showPublishFailure(status, body) {
+			const refusal = publishRefusal(status, body)
+			if (!this.takeBlockers(refusal)) {
+				this.error = publishText(refusal.outcome)
 			}
 		},
 

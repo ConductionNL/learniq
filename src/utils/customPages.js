@@ -386,13 +386,40 @@ export function coursePackageShareUrl() {
 }
 
 /**
- * The course store publish URL.
+ * The course's declared `publish` action, run through OpenRegister's object
+ * actions (publish-and-sign-as-object-actions). It replaces the deprecated
+ * `POST /api/store/publish`: the same publication runs behind the sharing
+ * gate, the run is audited as `action.run`, and a refusal answers 422 with
+ * `details.outcome` and, when the gate stopped it, `details.blockers`.
  *
- * @return {string} The app-relative URL (POST).
+ * @param {string} courseId UUID of the course.
+ * @return {string} The app-relative URL (POST, body `{inputs: {noPupilData, rightsCleared}}`).
  * @spec openspec/specs/course-management/spec.md#requirement-publishing-sends-a-gated-package-to-the-registry
+ * @spec openspec/changes/publish-and-sign-as-object-actions/tasks.md#5-tests-and-retirement
  */
-export function coursePackagePublishUrl() {
-	return '/apps/learniq/api/store/publish'
+export function coursePublishActionUrl(courseId) {
+	return `/apps/openregister/api/objects/learniq/course/${encodeURIComponent(courseId)}/actions/publish`
+}
+
+/**
+ * What a refused `publish` run means for the export page: the sharing
+ * gate's blockers, else the store outcome from the refusal's details
+ * (`forbidden` for a 403 without details), else '' for a general sentence.
+ * The run's own top-level `outcome` (`failed`) is not a store outcome.
+ *
+ * @param {number|undefined} status The HTTP status, if any.
+ * @param {object} body The refusal body.
+ * @return {{blockers: Array<object>, outcome: string}} The reasons to show.
+ * @spec openspec/changes/publish-and-sign-as-object-actions/tasks.md#5-tests-and-retirement
+ */
+export function publishRefusal(status, body) {
+	const details = body?.details ?? {}
+	const blockers = Array.isArray(details.blockers) ? details.blockers : []
+	let outcome = typeof details.outcome === 'string' ? details.outcome : ''
+	if (outcome === '' && status === 403) {
+		outcome = 'forbidden'
+	}
+	return { blockers, outcome }
 }
 
 /** What each signable subject needs: its schema, its sign endpoint and the roles that sign in learniq. */

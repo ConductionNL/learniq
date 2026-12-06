@@ -151,7 +151,7 @@ class PublishAndSignNodesTest extends TestCase {
 	}//end testStoreNodeFailsTheStepWithTheReason()
 
 	/**
-	 * A sharing refusal hands its blockers to OpenRegister as details; other refusals carry none.
+	 * A refusal hands its outcome to OpenRegister as details, a sharing refusal also its blockers; nobody signed in carries none.
 	 *
 	 * @return void
 	 */
@@ -169,13 +169,31 @@ class PublishAndSignNodesTest extends TestCase {
 			self::fail(message: 'Expected the step to refuse.');
 		} catch (FlowStepRefusedException $e) {
 			self::assertSame(expected: 'This course may not leave the school yet. (Toets 1, Rekenen)', actual: $e->getMessage());
-			self::assertSame(expected: ['blockers' => $blockers], actual: $e->getDetails());
+			self::assertSame(expected: ['outcome' => StorePackageNode::SHARING_BLOCKED, 'blockers' => $blockers], actual: $e->getDetails());
 		}
 
 		$unconfigured = $this->createMock(originalClassName: CourseStorePublisherInterface::class);
 		$unconfigured->method('isConfigured')->willReturn(false);
 		try {
 			$this->storeNode(publisher: $unconfigured, gate: $blocking)->execute(call: $call);
+			self::fail(message: 'Expected the step to refuse.');
+		} catch (FlowStepRefusedException $e) {
+			self::assertSame(expected: 'No course store is configured.', actual: $e->getMessage());
+			self::assertSame(expected: ['outcome' => CourseStorePublisherInterface::OUTCOME_NOT_CONFIGURED], actual: $e->getDetails());
+		}
+
+		$okGate = $this->createMock(originalClassName: CourseShareExportServiceInterface::class);
+		$okGate->method('buildPackage')->willReturn(['package']);
+		$busy = $this->openPublisher(outcome: CourseStorePublisherInterface::OUTCOME_RATE_LIMITED);
+		try {
+			$this->storeNode(publisher: $busy, gate: $okGate)->execute(call: $call);
+			self::fail(message: 'Expected the step to refuse.');
+		} catch (FlowStepRefusedException $e) {
+			self::assertSame(expected: ['outcome' => CourseStorePublisherInterface::OUTCOME_RATE_LIMITED], actual: $e->getDetails());
+		}
+
+		try {
+			$this->storeNode(publisher: $this->openPublisher(), gate: $okGate, signedIn: false)->execute(call: $call);
 			self::fail(message: 'Expected the step to fail.');
 		} catch (RuntimeException $e) {
 			self::assertNotInstanceOf(expected: FlowStepRefusedException::class, actual: $e);
