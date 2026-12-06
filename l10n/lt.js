@@ -108,7 +108,7 @@ OC.L10N.register(
         "Mark submission": "Pažymėti pateikimą",
         "Assignment: {title}": "Užduotis: {title}",
         "Late — {penalty}% penalty": "Vėlu — {penalty}% bauda",
-        "Learner(s): {ids}": "Mokinys(-iai): {ids}",
+        "_Learner: {ids}_::_Learners: {ids}_": ["Mokinys: {ids}","Mokiniai: {ids}","Mokiniai: {ids}"],
         "Submitted files": "Pateikti failai",
         "No files attached.": "Nėra pridėtų failų.",
         "Rubric: {name}": "Vertinimo kriterijus: {name}",

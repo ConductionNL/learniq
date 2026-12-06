@@ -108,7 +108,7 @@ OC.L10N.register(
         "Mark submission": "Ocijeni predaju",
         "Assignment: {title}": "Zadatak: {title}",
         "Late — {penalty}% penalty": "Zakašnjelo — kazna od {penalty}%",
-        "Learner(s): {ids}": "Učenik/ci: {ids}",
+        "_Learner: {ids}_::_Learners: {ids}_": ["Učenik: {ids}","Učenici: {ids}","Učenici: {ids}"],
         "Submitted files": "Predane datoteke",
         "No files attached.": "Nema priloženih datoteka.",
         "Rubric: {name}": "Rubrika: {name}",

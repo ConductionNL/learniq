@@ -282,7 +282,7 @@ export default {
 			}).length
 
 			const remaining = Math.max(0, round.capacity - placedCount)
-			return this.t('learniq', '{remaining} of {capacity} seat(s) remaining', {
+			return this.n('learniq', '{remaining} of {capacity} seat remaining', '{remaining} of {capacity} seats remaining', round.capacity, {
 				remaining,
 				capacity: round.capacity,
 			})

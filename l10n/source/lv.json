@@ -107,7 +107,11 @@
         "Mark submission": "Atzīmēt iesniegumu",
         "Assignment: {title}": "Uzdevums: {title}",
         "Late — {penalty}% penalty": "Nokavēts — {penalty}% sods",
-        "Learner(s): {ids}": "Students(-i): {ids}",
+        "_Learner: {ids}_::_Learners: {ids}_": [
+            "Studenti: {ids}",
+            "Students: {ids}",
+            "Studenti: {ids}"
+        ],
         "Submitted files": "Iesniegtie faili",
         "No files attached.": "Nav pievienotu failu.",
         "Rubric: {name}": "Vērtēšanas kritērijs: {name}",

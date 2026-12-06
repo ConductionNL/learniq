@@ -155,8 +155,11 @@
 						<h3>{{ t('learniq', 'Sanction') }}</h3>
 						<p>
 							{{ caseObject.sanctionType }} —
-							{{ caseObject.sanctionDurationMonths }}
-							{{ t('learniq', 'month(s)') }} —
+							{{
+								n('learniq', '{count} month', '{count} months', Number(caseObject.sanctionDurationMonths), {
+									count: caseObject.sanctionDurationMonths,
+								})
+							}} —
 							{{ caseObject.sanctionScope }}
 						</p>
 					</template>

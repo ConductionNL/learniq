@@ -108,7 +108,7 @@ OC.L10N.register(
         "Mark submission": "Βαθμολόγηση υποβολής",
         "Assignment: {title}": "Εργασία: {title}",
         "Late — {penalty}% penalty": "Εκπρόθεσμο — ποινή {penalty}%",
-        "Learner(s): {ids}": "Εκπαιδευόμενος(-οι): {ids}",
+        "_Learner: {ids}_::_Learners: {ids}_": ["Εκπαιδευόμενος: {ids}","Εκπαιδευόμενοι: {ids}"],
         "Submitted files": "Υποβληθέντα αρχεία",
         "No files attached.": "Δεν έχουν επισυναφθεί αρχεία.",
         "Rubric: {name}": "Ρουμπρίκα: {name}",
