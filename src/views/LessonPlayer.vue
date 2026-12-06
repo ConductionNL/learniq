@@ -191,6 +191,20 @@
 										default>
 									{{ materialFor(block).title }}
 								</video>
+								<ul
+									v-if="alternativesFor(materialFor(block)).length > 0"
+									class="lesson-player__block-media-alternatives">
+									<li
+										v-for="alternative in alternativesFor(materialFor(block))"
+										:key="alternative.kind">
+										<a
+											:href="alternative.href"
+											target="_blank"
+											rel="noopener noreferrer">
+											{{ alternative.label }}
+										</a>
+									</li>
+								</ul>
 								<a
 									v-else-if="
 										materialFor(block).kind === 'link'
@@ -449,6 +463,7 @@ import {
 	writeHeaders,
 } from '../utils/lessonPreview.js'
 import { buildLtiLaunchForm, isLaunchForm } from '../utils/ltiLaunchForm.js'
+import { mediaAlternatives } from '../utils/mediaAlternatives.js'
 import { createScorm12Api } from '../utils/scorm12Runtime.js'
 
 /**
@@ -1152,6 +1167,22 @@ export default {
 		 */
 		captionsFor(material) {
 			return captionTrack(material, (lang) => this.t('learniq', 'Captions ({language})', { language: lang }))
+		},
+
+		/**
+		 * The transcript and audio-described version of a material, as links
+		 * (WCAG 2.1 SC 1.2.1, 1.2.3 and 1.2.5).
+		 *
+		 * @param {object} material The Material object.
+		 * @return {Array<object>} The links, empty when it names none.
+		 *
+		 * @spec openspec/changes/own-conformance-record-passes-wcag-aa/specs/accessibility-evidence/spec.md#requirement-a-video-material-carries-a-transcript-and-a-described-version
+		 */
+		alternativesFor(material) {
+			return mediaAlternatives(material, {
+				transcript: this.t('learniq', 'Transcript'),
+				described: this.t('learniq', 'Version with audio description'),
+			})
 		},
 
 		/**
@@ -1875,6 +1906,19 @@ export default {
 
 .lesson-player__block-video {
 	max-width: 100%;
+}
+
+.lesson-player__block-media-alternatives {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px 16px;
+	margin: 8px 0 0;
+	padding: 0;
+	list-style: none;
+}
+
+.lesson-player__block-media-alternatives a {
+	text-decoration: underline;
 }
 
 .lesson-player__block-empty {

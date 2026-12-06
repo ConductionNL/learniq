@@ -7332,7 +7332,12 @@ OC.L10N.register(
         "Report card template (optional)": "Rapportsjabloon (niet verplicht)",
         "Compliance overview": "Compliance-overzicht",
         "Learner dashboard": "Dashboard leerling",
-        "Optional lesson offers": "Aanbod keuzelessen"
+        "Optional lesson offers": "Aanbod keuzelessen",
+        "Transcript": "Transcriptie",
+        "Version with audio description": "Versie met audiodescriptie",
+        "Version With Audio Description": "Versie met audiodescriptie",
+        "A text version of a video or audio material: what is said and what is shown. The lesson player links it under the material (WCAG 2.1 SC 1.2.1 and 1.2.3).": "Een tekstversie van een video of geluidsfragment: wat er gezegd en getoond wordt. De lesspeler linkt ernaar onder het materiaal (WCAG 2.1 SC 1.2.1 en 1.2.3).",
+        "A version of the video with audio description: a voice that tells what is shown. The lesson player links it under the video (WCAG 2.1 SC 1.2.5).": "Een versie van de video met audiodescriptie: een stem vertelt wat er te zien is. De lesspeler linkt ernaar onder de video (WCAG 2.1 SC 1.2.5)."
     },
     "nplurals=2; plural=(n != 1);"
 )

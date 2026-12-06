@@ -2581,7 +2581,9 @@
         "Enrolment number": "Inschrijvingsnummer",
         "Sender's role": "Rol van de afzender",
         "About link": "Link naar de inschrijving",
-        "Messages from the academy": "Berichten van de academie"
+        "Messages from the academy": "Berichten van de academie",
+        "Transcript": "Transcriptie",
+        "Version With Audio Description": "Versie met audiodescriptie"
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"
