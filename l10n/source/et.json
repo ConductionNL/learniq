@@ -107,7 +107,10 @@
         "Mark submission": "Hinda esitamist",
         "Assignment: {title}": "Ülesanne: {title}",
         "Late — {penalty}% penalty": "Hilinenenud — {penalty}% karistus",
-        "Learner(s): {ids}": "Õppija(d): {ids}",
+        "_Learner: {ids}_::_Learners: {ids}_": [
+            "Õppija: {ids}",
+            "Õppijad: {ids}"
+        ],
         "Submitted files": "Esitatud failid",
         "No files attached.": "Faile pole lisatud.",
         "Rubric: {name}": "Ruubrik: {name}",

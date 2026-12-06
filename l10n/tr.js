@@ -108,7 +108,7 @@ OC.L10N.register(
         "Mark submission": "Gönderimi değerlendir",
         "Assignment: {title}": "Ödev: {title}",
         "Late — {penalty}% penalty": "Geç — {penalty}% ceza",
-        "Learner(s): {ids}": "Öğrenci(ler): {ids}",
+        "_Learner: {ids}_::_Learners: {ids}_": ["Öğrenci: {ids}"],
         "Submitted files": "Gönderilen dosyalar",
         "No files attached.": "Dosya eklenmedi.",
         "Rubric: {name}": "Puanlama anahtarı: {name}",

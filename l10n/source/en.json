@@ -284,7 +284,10 @@
         "Mark submission": "Mark submission",
         "Assignment: {title}": "Assignment: {title}",
         "Late — {penalty}% penalty": "Late — {penalty}% penalty",
-        "Learner(s): {ids}": "Learner(s): {ids}",
+        "_Learner: {ids}_::_Learners: {ids}_": [
+            "Learner: {ids}",
+            "Learners: {ids}"
+        ],
         "Submitted files": "Submitted files",
         "No files attached.": "No files attached.",
         "Rubric: {name}": "Rubric: {name}",
@@ -742,7 +745,10 @@
         "Verdict": "Verdict",
         "Warning": "Warning",
         "Withdraw": "Withdraw",
-        "month(s)": "month(s)",
+        "_{count} month_::_{count} months_": [
+            "{count} month",
+            "{count} months"
+        ],
         "Exam board": "Exam board",
         "Group trend heat map": "Group trend heat map",
         "Average published grade per cohort and grading period, sourced from existing grade data.": "Average published grade per cohort and grading period, sourced from existing grade data.",
@@ -913,7 +919,10 @@
         "VO schooladvies/doorstroomtoets": "VO schooladvies/doorstroomtoets",
         "Generic": "Generic",
         "Capacity: uncapped": "Capacity: uncapped",
-        "{remaining} of {capacity} seat(s) remaining": "{remaining} of {capacity} seat(s) remaining",
+        "_{remaining} of {capacity} seat remaining_::_{remaining} of {capacity} seats remaining_": [
+            "{remaining} of {capacity} seat remaining",
+            "{remaining} of {capacity} seats remaining"
+        ],
         "not set": "not set",
         "Pick electives (vakkenpakket)": "Pick electives (vakkenpakket)",
         "No curriculum plans with electives found": "No curriculum plans with electives found",

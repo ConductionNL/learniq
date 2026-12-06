@@ -108,7 +108,7 @@ OC.L10N.register(
         "Mark submission": "Beadás értékelése",
         "Assignment: {title}": "Feladat: {title}",
         "Late — {penalty}% penalty": "Késős — {penalty}% büntetés",
-        "Learner(s): {ids}": "Tanuló(k): {ids}",
+        "_Learner: {ids}_::_Learners: {ids}_": ["Tanuló: {ids}","Tanulók: {ids}"],
         "Submitted files": "Beadott fájlok",
         "No files attached.": "Nincsenek csatolt fájlok.",
         "Rubric: {name}": "Értékelési szempont: {name}",

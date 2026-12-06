@@ -107,7 +107,11 @@
         "Mark submission": "Notați predarea",
         "Assignment: {title}": "Temă: {title}",
         "Late — {penalty}% penalty": "Întârziat — penalizare {penalty}%",
-        "Learner(s): {ids}": "Cursant(ți): {ids}",
+        "_Learner: {ids}_::_Learners: {ids}_": [
+            "Cursant: {ids}",
+            "Cursanți: {ids}",
+            "Cursanți: {ids}"
+        ],
         "Submitted files": "Fișiere predate",
         "No files attached.": "Nu există fișiere atașate.",
         "Rubric: {name}": "Rubrică: {name}",

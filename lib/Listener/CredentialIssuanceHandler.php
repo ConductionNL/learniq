@@ -5,8 +5,7 @@
  *
  * Listens for OpenRegister's ObjectTransitionedEvent on the Enrolment schema.
  * When the transition is `active → completed` and the associated Course names a
- * certificate template (`certificateTemplateSlug`, or the retired
- * `certificateTemplate` path while courses still carry it), this handler calls CredentialSigningService
+ * certificate template (`certificateTemplateSlug`), this handler calls CredentialSigningService
  * to build and sign an OB3 payload, then writes the signed Credential via OR.
  * OR sets `lifecycle` to the schema's initial `issued`, and the created object
  * triggers the declared `issuedToLearner` notification.
@@ -100,7 +99,7 @@ class CredentialIssuanceHandler implements IEventListener {
 	 *
 	 * Only acts on Enrolment objects transitioning to `completed` within the
 	 * learniq register. When the related Course names a certificate template
-	 * (`certificateTemplateSlug`, else the retired `certificateTemplate` path),
+	 * (`certificateTemplateSlug`),
 	 * signs a Credential and creates it via OR. A credential that cannot be
 	 * signed is not saved: the public verify route could never verify it.
 	 *
@@ -109,7 +108,7 @@ class CredentialIssuanceHandler implements IEventListener {
 	 * @return void
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-annotate-scholiq/tasks.md#task-3
-	 * @spec openspec/changes/credentials-certificate-pdf/tasks.md#task-1.1
+	 * @spec openspec/changes/archive/2026-12-06-credentials-certificate-pdf/tasks.md#task-1.1
 	 */
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectTransitionedEvent === false) {
@@ -162,26 +161,22 @@ class CredentialIssuanceHandler implements IEventListener {
 	/**
 	 * Whether a course names the template its certificates are issued on.
 	 *
-	 * The filinq template slug (`certificateTemplateSlug`) is the gate; a course
-	 * that still carries only the retired `certificateTemplate` file path keeps
-	 * issuing until that property leaves the register, so retiring the path
-	 * never stops a certificate (coordinator decision 29 Nov 2026, option (a)).
+	 * The filinq template slug (`certificateTemplateSlug`) is the gate. The
+	 * retired `certificateTemplate` file path left the register one release
+	 * after the slug arrived (coordinator decision 29 Nov 2026, option (a));
+	 * a course that still carries only that path issues nothing, and the
+	 * LogCoursesWithOnlyTemplatePath repair step names it.
 	 *
 	 * @param array<string, mixed> $course The course.
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/credentials-certificate-pdf/tasks.md#task-1.1
+	 * @spec openspec/changes/archive/2026-12-06-credentials-certificate-pdf/tasks.md#task-1.2
 	 */
 	public static function namesACertificateTemplate(array $course): bool {
-		foreach (['certificateTemplateSlug', 'certificateTemplate'] as $field) {
-			$value = ($course[$field] ?? null);
-			if (is_string($value) === true && trim($value) !== '') {
-				return true;
-			}
-		}
+		$value = ($course['certificateTemplateSlug'] ?? null);
 
-		return false;
+		return is_string($value) === true && trim($value) !== '';
 	}//end namesACertificateTemplate()
 
 	/**
@@ -255,7 +250,7 @@ class CredentialIssuanceHandler implements IEventListener {
 	 * @return void
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-annotate-scholiq/tasks.md#task-3
-	 * @spec openspec/changes/credentials-certificate-pdf/specs/certification/spec.md#requirement-issuing-a-certificate-renders-its-pdf-fail-soft
+	 * @spec openspec/changes/archive/2026-12-06-credentials-certificate-pdf/specs/certification/spec.md#requirement-issuing-a-certificate-renders-its-pdf-fail-soft
 	 */
 	private function saveSignedCredential(array $course, array $credential): void {
 		$signed = $this->signingService->sign(credential: $credential);

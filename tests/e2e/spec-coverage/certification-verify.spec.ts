@@ -98,7 +98,7 @@ test.describe('the certificate verification page, signed out', () => {
 			lifecycle: 'published',
 			// The issuance gate certifies only a course that names its
 			// certificate template (as credential-issuance.spec.ts does).
-			certificateTemplate: '/Templates/r5-certificate.pdf',
+			certificateTemplateSlug: 'r5-certificate',
 		})
 		const enrolmentId = await fx.object('enrolment', {
 			learnerId: learner.id,

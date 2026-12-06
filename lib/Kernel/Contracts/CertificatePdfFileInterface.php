@@ -43,7 +43,7 @@ interface CertificatePdfFileInterface {
 	 *
 	 * @return string|null The PDF bytes.
 	 *
-	 * @spec openspec/changes/credentials-certificate-pdf/specs/certification/spec.md#requirement-only-the-holder-and-the-certificates-managers-download-the-pdf
+	 * @spec openspec/changes/archive/2026-12-06-credentials-certificate-pdf/specs/certification/spec.md#requirement-only-the-holder-and-the-certificates-managers-download-the-pdf
 	 */
 	public function read(string $documentRef): ?string;
 }//end interface

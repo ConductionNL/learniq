@@ -107,7 +107,10 @@
         "Mark submission": "Calificar entrega",
         "Assignment: {title}": "Tarea: {title}",
         "Late — {penalty}% penalty": "Tardía — penalización del {penalty}%",
-        "Learner(s): {ids}": "Estudiante(s): {ids}",
+        "_Learner: {ids}_::_Learners: {ids}_": [
+            "Estudiante: {ids}",
+            "Estudiantes: {ids}"
+        ],
         "Submitted files": "Archivos entregados",
         "No files attached.": "No hay archivos adjuntos.",
         "Rubric: {name}": "Rúbrica: {name}",

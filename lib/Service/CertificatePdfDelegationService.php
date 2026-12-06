@@ -25,7 +25,7 @@
  * @version   GIT: <git_id>
  * @link      https://github.com/ConductionNL/learniq
  *
- * @spec openspec/changes/credentials-certificate-pdf/specs/certification/spec.md#requirement-issuing-a-certificate-renders-its-pdf-fail-soft
+ * @spec openspec/changes/archive/2026-12-06-credentials-certificate-pdf/specs/certification/spec.md#requirement-issuing-a-certificate-renders-its-pdf-fail-soft
  */
 
 declare(strict_types=1);
@@ -45,7 +45,7 @@ use Throwable;
 /**
  * Renders a certificate's PDF through filinq, fail soft.
  *
- * @spec openspec/changes/credentials-certificate-pdf/specs/certification/spec.md#requirement-issuing-a-certificate-renders-its-pdf-fail-soft
+ * @spec openspec/changes/archive/2026-12-06-credentials-certificate-pdf/specs/certification/spec.md#requirement-issuing-a-certificate-renders-its-pdf-fail-soft
  */
 class CertificatePdfDelegationService implements CertificatePdfDelegationServiceInterface {
 
@@ -74,7 +74,7 @@ class CertificatePdfDelegationService implements CertificatePdfDelegationService
 	 * @param ReadableCopiesInterface $copies The certificate's readable copies (holder and course names, validity),
 	 *                                        which OpenRegister writes only on the save that follows the render.
 	 *
-	 * @spec openspec/changes/credentials-certificate-pdf/specs/certification/spec.md#requirement-issuing-a-certificate-renders-its-pdf-fail-soft
+	 * @spec openspec/changes/archive/2026-12-06-credentials-certificate-pdf/specs/certification/spec.md#requirement-issuing-a-certificate-renders-its-pdf-fail-soft
 	 */
 	public function __construct(
 		private readonly IClientService $clientService,
@@ -94,7 +94,7 @@ class CertificatePdfDelegationService implements CertificatePdfDelegationService
 	 *
 	 * @return array<string,mixed> The Credential with the render outcome applied.
 	 *
-	 * @spec openspec/changes/credentials-certificate-pdf/specs/certification/spec.md#requirement-issuing-a-certificate-renders-its-pdf-fail-soft
+	 * @spec openspec/changes/archive/2026-12-06-credentials-certificate-pdf/specs/certification/spec.md#requirement-issuing-a-certificate-renders-its-pdf-fail-soft
 	 */
 	public function render(array $credential, array $course): array {
 		$slug = trim((string)($course['certificateTemplateSlug'] ?? ''));
@@ -142,7 +142,7 @@ class CertificatePdfDelegationService implements CertificatePdfDelegationService
 	 *
 	 * @return array<string,mixed>
 	 *
-	 * @spec openspec/changes/credentials-certificate-pdf/specs/certification/spec.md#scenario-every-pdf-shows-how-to-check-it
+	 * @spec openspec/changes/archive/2026-12-06-credentials-certificate-pdf/specs/certification/spec.md#scenario-every-pdf-shows-how-to-check-it
 	 */
 	public static function payload(array $credential, array $course, string $slug): array {
 		$verificationUrl = self::stringOrNull(value: ($credential['verificationUrl'] ?? null));

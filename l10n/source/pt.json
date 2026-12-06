@@ -107,7 +107,10 @@
         "Mark submission": "Marcar submissão",
         "Assignment: {title}": "Tarefa: {title}",
         "Late — {penalty}% penalty": "Atrasado — penalização de {penalty}%",
-        "Learner(s): {ids}": "Estudante(s): {ids}",
+        "_Learner: {ids}_::_Learners: {ids}_": [
+            "Estudante: {ids}",
+            "Estudantes: {ids}"
+        ],
         "Submitted files": "Ficheiros submetidos",
         "No files attached.": "Nenhum ficheiro anexado.",
         "Rubric: {name}": "Rubrica: {name}",

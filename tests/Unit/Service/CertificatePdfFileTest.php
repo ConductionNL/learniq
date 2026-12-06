@@ -10,7 +10,7 @@
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link      https://github.com/ConductionNL/learniq
  *
- * @spec openspec/changes/credentials-certificate-pdf/specs/certification/spec.md#requirement-only-the-holder-and-the-certificates-managers-download-the-pdf
+ * @spec openspec/changes/archive/2026-12-06-credentials-certificate-pdf/specs/certification/spec.md#requirement-only-the-holder-and-the-certificates-managers-download-the-pdf
  */
 
 declare(strict_types=1);
@@ -152,7 +152,7 @@ class CertificatePdfFileTest extends TestCase {
 	 * With filinq's storage user configured, the PDF is found in that account's
 	 * files, which are not mounted for the holder who downloads it.
 	 *
-	 * @spec openspec/changes/credentials-certificate-pdf/tasks.md#task-5.1
+	 * @spec openspec/changes/archive/2026-12-06-credentials-certificate-pdf/tasks.md#task-5.1
 	 *
 	 * @return void
 	 */
