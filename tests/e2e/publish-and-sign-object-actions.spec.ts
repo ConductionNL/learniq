@@ -106,8 +106,10 @@ test.describe('publish and sign as object actions', () => {
 		})
 		const body = await run.json().catch(() => null)
 		if (run.status() === 422) {
-			// No course registry on this instance: the step fails with its message.
+			// No course registry on this instance: the step fails with its message,
+			// and the store outcome rides along as details for the export page.
 			expect(JSON.stringify(body)).toMatch(/course store/i)
+			expect(body.details?.outcome).toBe('not_configured')
 		} else {
 			expect(run.status()).toBe(200)
 			expect(JSON.stringify(body)).toContain('storeSlug')
