@@ -14,7 +14,7 @@
  @spec openspec/specs/certification/spec.md#requirement-certificates-from-the-previous-system-are-uploaded-with-a-dry-run-first
 -->
 <template>
-	<NcDialog
+	<CnDialog
 		:open="true"
 		size="large"
 		:name="t('learniq', 'Take over certificates')"
@@ -108,13 +108,14 @@
 				{{ t('learniq', 'Take over') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'
-import { NcButton, NcDialog, NcNoteCard } from '@nextcloud/vue'
+import { NcButton, NcNoteCard } from '@nextcloud/vue'
 import {
 	canTakeOver,
 	MIGRATE_URL,
@@ -135,7 +136,7 @@ export default {
 
 	components: {
 		NcButton,
-		NcDialog,
+		CnDialog,
 		NcNoteCard,
 	},
 

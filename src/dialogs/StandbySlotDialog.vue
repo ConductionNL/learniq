@@ -11,7 +11,7 @@
  @spec openspec/specs/timetabling/spec.md#requirement-a-coordinator-plans-standby-hours
 -->
 <template>
-	<NcDialog
+	<CnDialog
 		:open="true"
 		:name="t('learniq', 'Add standby')"
 		@update:open="
@@ -63,15 +63,15 @@
 				{{ t('learniq', 'Save') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'
 import {
 	NcButton,
-	NcDialog,
 	NcNoteCard,
 	NcSelect,
 	NcTextField,
@@ -82,7 +82,7 @@ import { schoolYearBounds, WEEKDAYS } from '../utils/standby.js'
 export default {
 	name: 'StandbySlotDialog',
 
-	components: { NcButton, NcDialog, NcNoteCard, NcSelect, NcTextField },
+	components: { NcButton, CnDialog, NcNoteCard, NcSelect, NcTextField },
 
 	props: {
 		/** Teacher options, `{value, label}`. */
