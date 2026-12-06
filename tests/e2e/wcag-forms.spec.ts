@@ -93,7 +93,8 @@ async function readDialog(page: Page) {
 					// is "optional" or "required" to the person filling the form.
 					fixed: i.readOnly || (i.getAttribute('role') === 'combobox'
 						&& !!i.closest('.v-select')?.querySelector('.vs__selected')
-						&& !i.closest('.v-select')?.querySelector('.vs__clear')),
+						&& !Array.from(i.closest('.v-select')?.querySelectorAll('.vs__clear') ?? [])
+							.some((c) => getComputedStyle(c).display !== 'none')),
 					// Empty as the user sees it: a text field without a value. A
 					// select's search input is always empty, whatever is picked, so
 					// a select is never read as empty here.
