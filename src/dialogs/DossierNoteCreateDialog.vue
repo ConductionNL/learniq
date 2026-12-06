@@ -29,7 +29,8 @@
 					type="date"
 					:label="t('learniq', 'Date')"
 					:helperText="t('learniq', 'The day it happened.')"
-					:disabled="busy" />
+					:disabled="busy"
+					required />
 			</div>
 			<CnChoiceCards
 				v-model="form.category"
@@ -41,6 +42,7 @@
 				v-model="form.body"
 				:label="t('learniq', 'Note')"
 				:disabled="busy"
+				required
 				rows="4"
 				data-testid="dossier-note-body" />
 			<CnChoiceCards
@@ -58,6 +60,7 @@
 				:helperText="t('learniq', 'Type a name to add a colleague.')"
 				:disabled="busy" />
 			<DialogNoticeFallback :notice="notice" />
+			<DialogMissingFields :fields="missingLabels" />
 		</div>
 		<template #actions>
 			<CnDialogActions
@@ -74,16 +77,17 @@
 <script>
 import { CnChoiceCards, CnDialog, CnDialogActions } from '@conduction/nextcloud-vue'
 import { NcTextArea, NcTextField } from '@nextcloud/vue'
+import DialogMissingFields from './DialogMissingFields.vue'
 import DialogNoticeFallback from './DialogNoticeFallback.vue'
 import DialogUserSelect from './DialogUserSelect.vue'
-import { canSaveDossierNote, dossierNoteBody, localDay, NOTE_CATEGORIES, NOTE_CONFIDENTIALITY } from './dialogBodies.js'
+import { canSaveDossierNote, dossierNoteBody, localDay, missingDossierNoteFields, NOTE_CATEGORIES, NOTE_CONFIDENTIALITY } from './dialogBodies.js'
 import { dialogNoticeProps, requestRefusal } from './dialogNotice.js'
 import { announceSaved, callerTenant, createObject, currentUserId } from './dialogRequests.js'
 
 export default {
 	name: 'DossierNoteCreateDialog',
 
-	components: { CnChoiceCards, CnDialog, CnDialogActions, DialogNoticeFallback, DialogUserSelect, NcTextArea, NcTextField },
+	components: { CnChoiceCards, CnDialog, CnDialogActions, DialogMissingFields, DialogNoticeFallback, DialogUserSelect, NcTextArea, NcTextField },
 
 	props: {
 		/** The pupil's Nextcloud user id, when the note is written from the pupil's page. */
@@ -143,6 +147,21 @@ export default {
 		 */
 		ready() {
 			return canSaveDossierNote(this.form)
+		},
+
+		/**
+		 * @return {string[]} The labels of the required fields still empty.
+		 * @spec openspec/changes/own-conformance-record-passes-wcag-aa/tasks.md
+		 */
+		missingLabels() {
+			const labels = {
+				learnerId: this.t('learniq', 'Pupil'),
+				date: this.t('learniq', 'Date'),
+				category: this.t('learniq', 'Kind of note'),
+				body: this.t('learniq', 'Note'),
+				confidentiality: this.t('learniq', 'Who sees this note'),
+			}
+			return missingDossierNoteFields(this.form).map((key) => labels[key])
 		},
 
 		/**

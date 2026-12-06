@@ -24,17 +24,20 @@
 				:label="t('learniq', 'Name')"
 				:helperText="t('learniq', 'As the school calls the group, for example 3HV-C.')"
 				:disabled="busy"
+				required
 				data-testid="cohort-create-name" />
 			<div class="cohort-create__pair">
 				<NcTextField
 					v-model="form.academicYear"
 					:label="t('learniq', 'School year')"
-					:disabled="busy" />
+					:disabled="busy"
+					required />
 				<NcSelect
 					v-model="form.period"
 					:inputLabel="t('learniq', 'Period')"
 					:options="periodOptions"
 					:clearable="false"
+					:required="true"
 					:disabled="busy" />
 			</div>
 			<CnChoiceCards
@@ -49,7 +52,7 @@
 					v-model="form.programmeId"
 					register="learniq"
 					schema="programme"
-					:inputLabel="t('learniq', 'Programme')"
+					:inputLabel="t('learniq', 'Programme (optional)')"
 					:allowCreate="false"
 					:preload="true"
 					:disabled="busy" />
@@ -70,7 +73,7 @@
 					v-model="form.locationId"
 					register="learniq"
 					schema="vestiging"
-					:inputLabel="t('learniq', 'Location')"
+					:inputLabel="t('learniq', 'Location (optional)')"
 					:allowCreate="false"
 					:preload="true"
 					:disabled="busy" />
@@ -78,7 +81,7 @@
 					v-model="form.courseId"
 					register="learniq"
 					schema="course"
-					:inputLabel="t('learniq', 'Course')"
+					:inputLabel="t('learniq', 'Course (optional)')"
 					:allowCreate="false"
 					:preload="true"
 					:disabled="busy" />
@@ -99,7 +102,7 @@
 					v-model="form.reportCardTemplateId"
 					register="learniq"
 					schema="report-card-template"
-					:inputLabel="t('learniq', 'Report card template')"
+					:inputLabel="t('learniq', 'Report card template (optional)')"
 					:allowCreate="false"
 					:preload="true"
 					:disabled="busy" />
@@ -110,6 +113,7 @@
 				:disabled="busy"
 				rows="3" />
 			<DialogNoticeFallback :notice="notice" />
+			<DialogMissingFields :fields="missingLabels" />
 		</div>
 		<template #actions>
 			<CnDialogActions
@@ -126,9 +130,10 @@
 <script>
 import { CnChoiceCards, CnDialog, CnDialogActions, CnResourceSelect } from '@conduction/nextcloud-vue'
 import { NcSelect, NcTextArea, NcTextField } from '@nextcloud/vue'
+import DialogMissingFields from './DialogMissingFields.vue'
 import DialogNoticeFallback from './DialogNoticeFallback.vue'
 import DialogUserSelect from './DialogUserSelect.vue'
-import { canCreateCohort, COHORT_KINDS, cohortBody } from './dialogBodies.js'
+import { canCreateCohort, COHORT_KINDS, cohortBody, missingCohortFields } from './dialogBodies.js'
 import { dialogNoticeProps, requestRefusal } from './dialogNotice.js'
 import { announceSaved, callerTenant, createObject } from './dialogRequests.js'
 
@@ -147,7 +152,7 @@ function schoolYear(now) {
 export default {
 	name: 'CohortCreateDialog',
 
-	components: { CnChoiceCards, CnDialog, CnDialogActions, CnResourceSelect, DialogNoticeFallback, DialogUserSelect, NcSelect, NcTextArea, NcTextField },
+	components: { CnChoiceCards, CnDialog, CnDialogActions, CnResourceSelect, DialogMissingFields, DialogNoticeFallback, DialogUserSelect, NcSelect, NcTextArea, NcTextField },
 
 	emits: ['close'],
 
@@ -208,6 +213,19 @@ export default {
 		 */
 		ready() {
 			return canCreateCohort(this.form)
+		},
+
+		/**
+		 * @return {string[]} The labels of the required fields still empty.
+		 * @spec openspec/changes/own-conformance-record-passes-wcag-aa/tasks.md
+		 */
+		missingLabels() {
+			const labels = {
+				name: this.t('learniq', 'Name'),
+				academicYear: this.t('learniq', 'School year'),
+				period: this.t('learniq', 'Period'),
+			}
+			return missingCohortFields(this.form).map((key) => labels[key])
 		},
 
 		/**

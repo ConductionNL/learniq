@@ -110,7 +110,19 @@ export function concernReportBody(form) {
  * @spec openspec/specs/confidential-counsel/spec.md
  */
 export function canSendConcern(form) {
-	return CONCERN_TOPICS.includes(form.topic) && text(form.description) !== ''
+	return missingConcernFields(form).length === 0
+}
+
+/**
+ * The required fields of a concern report still empty, in form order.
+ *
+ * @param {object} form The dialog's fields.
+ * @return {string[]} The keys: topic, description.
+ * @spec openspec/changes/own-conformance-record-passes-wcag-aa/tasks.md
+ */
+export function missingConcernFields(form) {
+	const filled = { topic: CONCERN_TOPICS.includes(form.topic), description: text(form.description) !== '' }
+	return Object.keys(filled).filter((key) => !filled[key])
 }
 
 /** AccessibilityFeedback.severity, worst first. */
@@ -204,7 +216,31 @@ export function cohortBody(form, tenant) {
  * @spec openspec/specs/school-structure/spec.md
  */
 export function canCreateCohort(form) {
-	return text(form.name) !== '' && text(form.academicYear) !== '' && text(form.period) !== ''
+	return missingCohortFields(form).length === 0
+}
+
+/**
+ * The required fields of a new group still empty, in form order.
+ *
+ * @param {object} form The dialog's fields.
+ * @return {string[]} The keys: name, academicYear, period.
+ * @spec openspec/changes/own-conformance-record-passes-wcag-aa/tasks.md
+ */
+export function missingCohortFields(form) {
+	return ['name', 'academicYear', 'period'].filter((key) => text(form[key]) === '')
+}
+
+/**
+ * The "Fill in: ..." line of a dialog, or '' when nothing is missing.
+ *
+ * @param {string[]} labels The labels of the empty required fields.
+ * @param {function(string): string} phrase Turns the joined labels into the translated line.
+ * @return {string} The line.
+ * @spec openspec/changes/own-conformance-record-passes-wcag-aa/tasks.md
+ */
+export function missingFieldsLine(labels, phrase) {
+	const named = (Array.isArray(labels) ? labels : []).filter((label) => typeof label === 'string' && label !== '')
+	return named.length === 0 ? '' : phrase(named.join(', '))
 }
 
 /** DossierNote.category, in the order the board draws them. */
@@ -249,11 +285,25 @@ export function dossierNoteBody(form, authorId, tenant) {
  * @spec openspec/specs/pupil-dossier/spec.md
  */
 export function canSaveDossierNote(form) {
-	return text(form.learnerId) !== ''
-		&& text(form.date) !== ''
-		&& NOTE_CATEGORIES.includes(form.category)
-		&& text(form.body) !== ''
-		&& NOTE_CONFIDENTIALITY.includes(form.confidentiality)
+	return missingDossierNoteFields(form).length === 0
+}
+
+/**
+ * The required fields of a dossier note still empty, in form order.
+ *
+ * @param {object} form The dialog's fields.
+ * @return {string[]} The keys: learnerId, date, category, body, confidentiality.
+ * @spec openspec/changes/own-conformance-record-passes-wcag-aa/tasks.md
+ */
+export function missingDossierNoteFields(form) {
+	const filled = {
+		learnerId: text(form.learnerId) !== '',
+		date: text(form.date) !== '',
+		category: NOTE_CATEGORIES.includes(form.category),
+		body: text(form.body) !== '',
+		confidentiality: NOTE_CONFIDENTIALITY.includes(form.confidentiality),
+	}
+	return Object.keys(filled).filter((key) => !filled[key])
 }
 
 /**
@@ -286,7 +336,18 @@ export function confidentialNoteBody(form, authorId, tenant) {
  * @spec openspec/specs/confidential-counsel/spec.md
  */
 export function canSaveConfidentialNote(form) {
-	return text(form.title) !== '' && text(form.note) !== ''
+	return missingConfidentialNoteFields(form).length === 0
+}
+
+/**
+ * The required fields of a confidential note still empty, in form order.
+ *
+ * @param {object} form The dialog's fields.
+ * @return {string[]} The keys: title, note.
+ * @spec openspec/changes/own-conformance-record-passes-wcag-aa/tasks.md
+ */
+export function missingConfidentialNoteFields(form) {
+	return ['title', 'note'].filter((key) => text(form[key]) === '')
 }
 
 /**

@@ -39,6 +39,11 @@ import {
 	groupEnrolBody,
 	groupEnrolCanSend,
 	groupEnrolPreviewParams,
+	missingCohortFields,
+	missingConcernFields,
+	missingConfidentialNoteFields,
+	missingDossierNoteFields,
+	missingFieldsLine,
 	pickedFromBlocks,
 	refusalNotice,
 	reopenData,
@@ -209,4 +214,38 @@ test('a refusal is an alert banner and a day reads in the reader\'s language', (
 	assert.deepEqual(refusalNotice('Niet verstuurd.', 'Probeer het later.'), { variant: 'error', role: 'alert', layout: 'stacked', title: 'Niet verstuurd.', text: 'Probeer het later.' })
 	assert.equal(dayLabel('2025-10-14T12:00:00Z', 'nl'), '14 oktober 2025')
 	assert.equal(dayLabel('', 'nl'), '')
+})
+
+// own-conformance-record-passes-wcag-aa 2.1: a hand-built dialog names the
+// required fields still empty (WCAG 3.3.1), from the same rule as its button.
+test('a new group names its empty required fields in form order', () => {
+	assert.deepEqual(missingCohortFields({ name: '', academicYear: ' ', period: '' }), ['name', 'academicYear', 'period'])
+	assert.deepEqual(missingCohortFields({ name: '3HV-C', academicYear: '2026-2027', period: '' }), ['period'])
+	assert.deepEqual(missingCohortFields({ name: '3HV-C', academicYear: '2026-2027', period: 'Periode 1' }), [])
+})
+
+test('a dossier note names a missing pupil, date, kind, note or audience', () => {
+	const full = { learnerId: 'vo-leerling-112', date: '2026-10-05', category: 'conversation', body: 'Gesprek', confidentiality: 'team-visible' }
+	assert.deepEqual(missingDossierNoteFields(full), [])
+	assert.deepEqual(missingDossierNoteFields({ ...full, category: 'gossip', body: '  ' }), ['category', 'body'])
+	assert.deepEqual(missingDossierNoteFields({}), ['learnerId', 'date', 'category', 'body', 'confidentiality'])
+})
+
+test('a confidential note names a missing case name or note', () => {
+	assert.deepEqual(missingConfidentialNoteFields({ title: '', note: '' }), ['title', 'note'])
+	assert.deepEqual(missingConfidentialNoteFields({ title: 'Casus A', note: '' }), ['note'])
+	assert.deepEqual(missingConfidentialNoteFields({ title: 'Casus A', note: 'Afspraak' }), [])
+})
+
+test('a concern report names a missing topic or description', () => {
+	assert.deepEqual(missingConcernFields({ topic: '', description: '' }), ['topic', 'description'])
+	assert.deepEqual(missingConcernFields({ topic: 'bullying', description: 'Op het plein' }), [])
+})
+
+test('the fill-in line joins the labels and is empty when nothing is missing', () => {
+	const phrase = (fields) => `Fill in: ${fields}`
+	assert.equal(missingFieldsLine(['Name', 'Period'], phrase), 'Fill in: Name, Period')
+	assert.equal(missingFieldsLine([], phrase), '')
+	assert.equal(missingFieldsLine(['', null, 'Note'], phrase), 'Fill in: Note')
+	assert.equal(missingFieldsLine(undefined, phrase), '')
 })

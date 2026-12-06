@@ -7514,7 +7514,10 @@
         "Sign-up opens {opensAt|datetime}": "Inschrijven kan vanaf {opensAt|datetime}",
         "This offer has no lessons yet": "Dit aanbod heeft nog geen lessen",
         "{count} signed up": "{count} ingeschreven",
-        "Nobody has signed up yet": "Nog niemand ingeschreven"
+        "Nobody has signed up yet": "Nog niemand ingeschreven",
+        "Programme (optional)": "Opleiding (niet verplicht)",
+        "Location (optional)": "Locatie (niet verplicht)",
+        "Report card template (optional)": "Rapportsjabloon (niet verplicht)"
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"

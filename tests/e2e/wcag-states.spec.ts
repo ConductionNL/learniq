@@ -8,13 +8,15 @@ import * as fs from 'fs'
 import * as path from 'path'
 import { effectiveManifest } from './effective-manifest.ts'
 import { expect, test } from './fixtures.ts'
+import { AUDIENCE, audiencePage } from './helpers/wcag-audience.ts'
 
 /**
  * The scripted states part of learniq's WCAG 2.1 manual pass: what
  * wcag-keyboard.spec.ts left to a human that a script can still measure.
  *
  * Per page (every manifest page without a route parameter), signed in as
- * admin:
+ * the audience of WCAG_AUDIENCE (admin by default; any other signs in with
+ * WCAG_USER / WCAG_PASSWORD, as wcag-audit.spec.ts):
  *
  * - 2.4.3 Focus order against the visual order: Tab is pressed up to
  *   TAB_STEPS times from the start of the content and the box of every
@@ -61,7 +63,7 @@ const APP_BASE = '/index.php/apps/learniq'
 const TAB_STEPS = 40
 const NON_TEXT_CONTRAST = 3
 const OUT_DIR = process.env.WCAG_AUDIT_DIR
-	?? path.resolve(__dirname, '..', '..', 'test-results', 'wcag-states')
+	?? path.resolve(__dirname, '..', '..', 'test-results', 'wcag-states', AUDIENCE)
 
 const pages = (effectiveManifest as any).pages
 	.filter((p: any) => typeof p.route === 'string' && !p.route.includes(':'))
@@ -396,15 +398,16 @@ function backwardSteps(boxes: Box[]): string[] {
 	return out
 }
 
-test.describe(`learniq WCAG 2.1 states pass (${pages.length} pages)`, () => {
+test.describe(`learniq WCAG 2.1 states pass as ${AUDIENCE} (${pages.length} pages)`, () => {
 	test.describe.configure({ mode: 'parallel' })
 	test.skip(process.env.WCAG_AUDIT !== '1', 'opt-in: set WCAG_AUDIT=1')
 	test.beforeAll(() => fs.mkdirSync(OUT_DIR, { recursive: true }))
 
 	for (const p of pages) {
-		test(`${p.id} (${p.route})`, async ({ loggedInPage: page }) => {
-			test.setTimeout(120_000)
-			const record: Record<string, unknown> = { page: p.id, route: p.route, date: new Date().toISOString() }
+		test(`${p.id} (${p.route})`, async ({ browser, loggedInPage }) => {
+			test.setTimeout(150_000)
+			const page = await audiencePage(browser, loggedInPage)
+			const record: Record<string, unknown> = { page: p.id, route: p.route, audience: AUDIENCE, date: new Date().toISOString() }
 			try {
 				await page.goto(`${APP_BASE}${p.route}`, { waitUntil: 'domcontentloaded', timeout: 30_000 })
 				await page.waitForFunction(

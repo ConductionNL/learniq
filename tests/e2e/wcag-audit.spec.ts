@@ -1,4 +1,4 @@
-import type { Browser, Page } from '@playwright/test'
+import type { Page } from '@playwright/test'
 
 /**
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
@@ -9,6 +9,7 @@ import * as fs from 'fs'
 import * as path from 'path'
 import { effectiveManifest } from './effective-manifest.ts'
 import { expect, test } from './fixtures.ts'
+import { AUDIENCE, audiencePage } from './helpers/wcag-audience.ts'
 
 /**
  * The full WCAG 2.1 A/AA audit of learniq's own screens (axe-core).
@@ -39,7 +40,6 @@ const APP_BASE = '/index.php/apps/learniq'
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']
 const BLOCKING_IMPACTS = new Set(['serious', 'critical'])
 
-const AUDIENCE = process.env.WCAG_AUDIENCE ?? 'admin'
 const OUT_DIR = process.env.WCAG_AUDIT_DIR
 	?? path.resolve(__dirname, '..', '..', 'test-results', 'wcag-audit', AUDIENCE)
 
@@ -57,35 +57,6 @@ const pages: ManifestPage[] = (effectiveManifest as any).pages
 function schemaOf(p: ManifestPage): string | null {
 	const c = p.config ?? {}
 	return c.schema ?? c.objectType ?? c.detail?.schema ?? null
-}
-
-/**
- * Sign in as the audience under audit. Admin uses the suite's stored session;
- * any other audience signs in with WCAG_USER / WCAG_PASSWORD.
- *
- * @param browser The browser.
- * @param page The default (admin) page.
- * @return The page to audit with.
- */
-async function audiencePage(browser: Browser, page: Page): Promise<Page> {
-	if (AUDIENCE === 'admin') {
-		return page
-	}
-	const context = await browser.newContext({ storageState: { cookies: [], origins: [] } })
-	const p = await context.newPage()
-	await p.goto('/index.php/login', { waitUntil: 'domcontentloaded' })
-	await p.locator('input[name="user"]').fill(process.env.WCAG_USER ?? '')
-	await p.locator('input[name="password"]').fill(process.env.WCAG_PASSWORD ?? '')
-	await p.locator('#submit, button[type="submit"], input[type="submit"]').first().click()
-	await p.waitForURL((url) => !url.pathname.includes('/login'), { timeout: 120_000, waitUntil: 'commit' })
-	await p.evaluate(() => {
-		window.localStorage.setItem('cn-walkthrough-seen:learniq', '999.0.0')
-		window.localStorage.setItem('cn-support-dialog-shown:learniq', '1')
-		for (let v = 0; v <= 20; v++) {
-			window.localStorage.setItem(`cn-setup-wizard-dismissed:learniq:${v}`, '1')
-		}
-	})
-	return p
 }
 
 /**

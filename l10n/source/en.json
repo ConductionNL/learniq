@@ -6798,7 +6798,11 @@
         "Sign-up opens {opensAt|datetime}": "Sign-up opens {opensAt|datetime}",
         "This offer has no lessons yet": "This offer has no lessons yet",
         "{count} signed up": "{count} signed up",
-        "Nobody has signed up yet": "Nobody has signed up yet"
+        "Nobody has signed up yet": "Nobody has signed up yet",
+        "Fill in: {fields}": "Fill in: {fields}",
+        "Programme (optional)": "Programme (optional)",
+        "Location (optional)": "Location (optional)",
+        "Report card template (optional)": "Report card template (optional)"
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"
