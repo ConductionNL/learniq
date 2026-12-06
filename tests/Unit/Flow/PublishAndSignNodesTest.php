@@ -22,6 +22,7 @@ use OCA\Learniq\Kernel\Contracts\CourseStorePublisherInterface;
 use OCA\Learniq\Listener\LearniqFlowNodeListener;
 use OCA\Learniq\Service\CourseStore\CourseStorePublication;
 use OCA\Learniq\Kernel\Contracts\TrainingCredentialIssuerInterface;
+use OCA\OpenRegister\Exception\FlowStepRefusedException;
 use OCA\OpenRegister\Service\Flow\FlowNodeCall;
 use OCA\OpenRegister\Service\Flow\RegisterFlowNodesEvent;
 use OCP\IL10N;
@@ -148,6 +149,35 @@ class PublishAndSignNodesTest extends TestCase {
 
 		$this->assertFails(fn () => $this->storeNode($this->openPublisher(), $okGate, false)->execute($call), 'This step runs for a signed-in person only.');
 	}//end testStoreNodeFailsTheStepWithTheReason()
+
+	/**
+	 * A sharing refusal hands its blockers to OpenRegister as details; other refusals carry none.
+	 *
+	 * @return void
+	 */
+	public function testStoreNodeHandsTheBlockersOnAsDetails(): void {
+		$call     = new FlowNodeCall(items: [['json' => ['@self' => ['id' => 'course-1']]]]);
+		$blockers = [['code' => 'pupil-work', 'id' => 'a1', 'name' => 'Toets 1'], ['code' => 'rights-not-confirmed', 'id' => 'course-1', 'name' => 'Rekenen']];
+		$blocking = $this->createMock(CourseShareExportServiceInterface::class);
+		$blocking->method('buildPackage')->willThrowException(new SharingBlockedException($blockers));
+
+		try {
+			$this->storeNode($this->openPublisher(), $blocking)->execute($call);
+			self::fail('Expected the step to refuse.');
+		} catch (FlowStepRefusedException $e) {
+			self::assertSame('This course may not leave the school yet. (Toets 1, Rekenen)', $e->getMessage());
+			self::assertSame(['blockers' => $blockers], $e->getDetails());
+		}
+
+		$unconfigured = $this->createMock(CourseStorePublisherInterface::class);
+		$unconfigured->method('isConfigured')->willReturn(false);
+		try {
+			$this->storeNode($unconfigured, $blocking)->execute($call);
+			self::fail('Expected the step to fail.');
+		} catch (RuntimeException $e) {
+			self::assertNotInstanceOf(FlowStepRefusedException::class, $e);
+		}
+	}//end testStoreNodeHandsTheBlockersOnAsDetails()
 
 	/**
 	 * The record is read for the person's tenant, issued once, and the item leaves with its credentialId.
