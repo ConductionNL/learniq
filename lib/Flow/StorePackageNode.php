@@ -53,6 +53,11 @@ class StorePackageNode implements ICallFlowNode {
 	public const TYPE = 'learniq.store-package';
 
 	/**
+	 * OpenRegister's refusal with details (openregister action-refusal-carries-details); absent on older releases.
+	 */
+	private const REFUSAL = 'OCA\\OpenRegister\\Exception\\FlowStepRefusedException';
+
+	/**
 	 * Constructor.
 	 *
 	 * @param CourseStorePublicationInterface $publication One course to the store for one person.
@@ -153,12 +158,36 @@ class StorePackageNode implements ICallFlowNode {
 				rightsCleared: filter_var(($inputs['rightsCleared'] ?? false), FILTER_VALIDATE_BOOLEAN)
 			);
 			if (($result['body']['outcome'] ?? null) !== CourseStorePublisherInterface::OUTCOME_OK) {
-				throw new RuntimeException($this->reason(body: $result['body']));
+				throw $this->refusal(body: $result['body']);
 			}
 		}
 
 		return $call->items;
 	}//end execute()
+
+	/**
+	 * The step's failure: with the sharing blockers as details where OpenRegister takes them.
+	 *
+	 * An OpenRegister that knows `FlowStepRefusedException` answers the action's
+	 * 422 with `details.blockers`, so the export page can list each blocker in the
+	 * user's language; an older one gets the same sentence as before.
+	 *
+	 * @param array<string, mixed> $body The publication's answer.
+	 *
+	 * @return RuntimeException The failure.
+	 *
+	 * @spec openspec/changes/publish-and-sign-as-object-actions/tasks.md
+	 */
+	private function refusal(array $body): RuntimeException {
+		$reason   = $this->reason(body: $body);
+		$blockers = array_values(array_filter((array)($body['blockers'] ?? []), 'is_array'));
+		if ($blockers === [] || class_exists(self::REFUSAL) === false) {
+			return new RuntimeException($reason);
+		}
+
+		$refusal = self::REFUSAL;
+		return new $refusal($reason, ['blockers' => $blockers]);
+	}//end refusal()
 
 	/**
 	 * Why a course was not published, in words.
