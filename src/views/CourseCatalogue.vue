@@ -66,7 +66,7 @@
 						<span v-if="entry.ectsCredits">
 							·
 							{{
-								t('learniq', '{credits} credits', {
+								n('learniq', '{credits} credit', '{credits} credits', Number(entry.ectsCredits), {
 									credits: entry.ectsCredits,
 								})
 							}}</span
