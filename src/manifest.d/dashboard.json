@@ -270,7 +270,7 @@
 			"id": "DashboardStudent",
 			"route": "/dashboards/my-learning",
 			"type": "custom",
-			"title": "My learning",
+			"title": "Learner dashboard",
 			"component": "DashboardStudent",
 			"_note": "Per-role dashboard (ADR-009 §6): DashboardStudent renders LearniqDashboards in its student view. Backs the group-gated My learning menu item (visibleIf user.canLearnDashboard).",
 			"config": {
@@ -290,7 +290,7 @@
 			"id": "Compliance",
 			"route": "/compliance",
 			"type": "custom",
-			"title": "Compliance",
+			"title": "Compliance overview",
 			"component": "LearniqCompliance",
 			"_note": "Compliance overview surface (regulation coverage, attestations); officer/hr gated; no generic lib index/detail analogue."
 		},

@@ -6820,7 +6820,10 @@
         "Fill in: {fields}": "Fill in: {fields}",
         "Programme (optional)": "Programme (optional)",
         "Location (optional)": "Location (optional)",
-        "Report card template (optional)": "Report card template (optional)"
+        "Report card template (optional)": "Report card template (optional)",
+        "Compliance overview": "Compliance overview",
+        "Learner dashboard": "Learner dashboard",
+        "Optional lesson offers": "Optional lesson offers"
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"

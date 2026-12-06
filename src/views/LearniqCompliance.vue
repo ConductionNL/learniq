@@ -13,7 +13,7 @@
 -->
 <template>
 	<CnDashboardPage
-		:title="t('learniq', 'Compliance')"
+		:title="t('learniq', 'Compliance overview')"
 		:widgets="widgets"
 		:layout="layout"
 		:showActionsMenu="false">

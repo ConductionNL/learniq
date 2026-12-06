@@ -634,7 +634,7 @@
 				},
 				{
 					"id": "ElectiveOffersMenu",
-					"label": "Optional lessons",
+					"label": "Optional lesson offers",
 					"icon": "CalendarCheckOutline",
 					"route": "ElectiveOffers",
 					"order": 70,
@@ -4621,7 +4621,7 @@
 			"id": "ElectiveOffers",
 			"route": "/electives/offers",
 			"type": "index",
-			"title": "Optional lessons",
+			"title": "Optional lesson offers",
 			"config": {
 				"showTitle": true,
 				"register": "learniq",

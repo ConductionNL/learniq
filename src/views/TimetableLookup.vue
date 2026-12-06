@@ -35,6 +35,7 @@
 						v-for="option in kinds"
 						:key="option.value"
 						:variant="kind === option.value ? 'primary' : 'secondary'"
+						:aria-pressed="kind === option.value ? 'true' : 'false'"
 						@click="setKind(option.value)">
 						{{ option.label }}
 					</NcButton>
