@@ -99,7 +99,7 @@ class CredentialIssuanceHandler implements IEventListener {
 	 *
 	 * Only acts on Enrolment objects transitioning to `completed` within the
 	 * learniq register. When the related Course names a certificate template
-	 * (`certificateTemplateSlug`, else the retired `certificateTemplate` path),
+	 * (`certificateTemplateSlug`),
 	 * signs a Credential and creates it via OR. A credential that cannot be
 	 * signed is not saved: the public verify route could never verify it.
 	 *

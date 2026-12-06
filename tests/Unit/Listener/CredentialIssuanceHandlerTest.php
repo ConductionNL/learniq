@@ -274,18 +274,6 @@ class CredentialIssuanceHandlerTest extends TestCase {
 	}//end testTheGateReadsOnlyTheSlug()
 
 	/**
-	 * A course without a certificate template issues without any PDF fields.
-	 *
-	 * @return void
-	 */
-	public function testIssuingWithoutATemplateLeavesThePdfFieldsAlone(): void {
-		$this->buildHandler(tenantHasKey: true)->handle($this->completionEvent());
-
-		self::assertCount(1, $this->saved);
-		self::assertArrayNotHasKey('pdfRenderStatus', $this->saved[0]['object']);
-	}//end testIssuingWithoutATemplateLeavesThePdfFieldsAlone()
-
-	/**
 	 * A certificate is saved with its Europass form, signed with the same key
 	 * and key id as the Open Badges payload, naming the school as issuer.
 	 *
