@@ -18,7 +18,7 @@ import { expect, test } from './fixtures.ts'
  *
  * - 2.4.3 Focus order against the visual order: Tab is pressed up to
  *   TAB_STEPS times from the start of the content and the box of every
- *   focused element is kept (page coordinates). A step whose box lies wholly
+ *   focused element is kept (layout coordinates, scroll offsets added back). A step whose box lies wholly
  *   above the previous one and does not start to its right (a next column)
  *   goes backwards in the reading order and is recorded.
  * - 1.4.11 Non-text contrast of selected states (aria-selected, aria-current,
@@ -89,10 +89,20 @@ async function tabBox(page: Page): Promise<Box | 'outside' | null> {
 			? '.' + el.className.trim().split(/\s+/).slice(0, 2).join('.')
 			: ''
 		const label = (el.getAttribute('aria-label') ?? el.innerText ?? '').trim().slice(0, 30)
+		// Layout position, not viewport position: the content scrolls inside
+		// its own container as focus moves, so add back the scroll offset of
+		// the content and its ancestors. A widget's own scroll area inside the
+		// content is left as it is: its focused row stays within the widget.
+		let sx = window.scrollX
+		let sy = window.scrollY
+		for (let a: Element | null = content; a; a = a.parentElement) {
+			sx += a.scrollLeft
+			sy += a.scrollTop
+		}
 		return {
 			target: `${el.tagName.toLowerCase()}${id}${cls}${label ? ` "${label}"` : ''}`,
-			x: Math.round(r.left + window.scrollX),
-			y: Math.round(r.top + window.scrollY),
+			x: Math.round(r.left + sx),
+			y: Math.round(r.top + sy),
 			w: Math.round(r.width),
 			h: Math.round(r.height),
 		}
