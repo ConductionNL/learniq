@@ -823,7 +823,10 @@
         "Verdict": "Oordeel",
         "Warning": "Waarschuwing",
         "Withdraw": "Intrekken",
-        "month(s)": "maand(en)",
+        "_{count} month_::_{count} months_": [
+            "{count} maand",
+            "{count} maanden"
+        ],
         "Exam board": "Examencommissie",
         "Group trend heat map": "Groepstrend heatmap",
         "Average published grade per cohort and grading period, sourced from existing grade data.": "Gemiddeld gepubliceerd cijfer per cohort en beoordelingsperiode, gebaseerd op bestaande cijfergegevens.",
@@ -994,7 +997,10 @@
         "VO schooladvies/doorstroomtoets": "VO schooladvies/doorstroomtoets",
         "Generic": "Algemeen",
         "Capacity: uncapped": "Capaciteit: onbeperkt",
-        "{remaining} of {capacity} seat(s) remaining": "{remaining} van {capacity} plek(ken) beschikbaar",
+        "_{remaining} of {capacity} seat remaining_::_{remaining} of {capacity} seats remaining_": [
+            "{remaining} van {capacity} plek beschikbaar",
+            "{remaining} van {capacity} plekken beschikbaar"
+        ],
         "not set": "niet ingesteld",
         "Pick electives (vakkenpakket)": "Vakken kiezen (vakkenpakket)",
         "No curriculum plans with electives found": "Geen leerplannen met keuzevakken gevonden",

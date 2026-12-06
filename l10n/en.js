@@ -88,6 +88,8 @@ OC.L10N.register(
         "scholiq.page.data_exchange_job.detail.title": "Data Exchange Job",
         "scholiq.page.request_export.title": "Request Data Exchange",
         "scholiq.page.oso_dossier_review.title": "OSO Dossier Review",
+        "_{count} month_::_{count} months_": ["{count} month","{count} months"],
+        "_{remaining} of {capacity} seat remaining_::_{remaining} of {capacity} seats remaining_": ["{remaining} of {capacity} seat remaining","{remaining} of {capacity} seats remaining"],
         "_Publish %n mark_::_Publish %n marks_": ["Publish %n mark","Publish %n marks"],
         "_Publish %n mark? Pupils and parents are notified according to their own settings._::_Publish %n marks? Pupils and parents are notified according to their own settings._": ["Publish %n mark? Pupils and parents are notified according to their own settings.","Publish %n marks? Pupils and parents are notified according to their own settings."],
         "_%n mark published._::_%n marks published._": ["%n mark published.","%n marks published."],
