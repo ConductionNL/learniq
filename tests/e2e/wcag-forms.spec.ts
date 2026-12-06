@@ -22,9 +22,11 @@ import { expect, test } from './fixtures.ts'
  *   every other field is (so the label tells which fields must be filled);
  *   checkboxes, switches and radios have no empty state and are left out.
  * - 3.3.1 Error identification: with the required fields empty the dialog
- *   either refuses in text that names each empty required field (the "Fill
- *   in: ..." line next to a disabled Create), or, when Create can be
+ *   either refuses in text that names each empty required text field (the
+ *   "Fill in: ..." line next to a disabled Create), or, when Create can be
  *   pressed, marks the empty required fields aria-invalid after pressing it.
+ *   A select or combobox is not read (its value is not in its input); a disabled Create
+ *   without any refusal text is a finding.
  * - 4.1.3 Status messages: that text sits in a live region (aria-live,
  *   role status or alert), so a screen reader hears it without focus moving.
  *
@@ -84,6 +86,13 @@ async function readDialog(page: Page) {
 					// A checkbox, switch or radio has no empty state: unticked is an
 					// answer, so the "(optional)" convention does not apply to it.
 					choice: i.type === 'checkbox' || i.type === 'radio',
+					// Empty as the user sees it: a text field without a value. A
+					// select's search input is always empty, whatever is picked, so
+					// a select is never read as empty here.
+					type: i.getAttribute('role') === 'combobox' ? 'combobox' : (i.type || i.tagName.toLowerCase()),
+					empty: !i.classList.contains('vs__search') && i.getAttribute('role') !== 'combobox'
+						&& i.type !== 'checkbox' && i.type !== 'radio'
+						&& (i.tagName === 'TEXTAREA' || i.tagName === 'INPUT') && i.value === '',
 				}
 			})
 		// The refusal: a "Fill in: ..." line, wherever the dialog draws it.
@@ -160,15 +169,16 @@ test.describe(`learniq WCAG 2.1 forms pass (${pages.length} pages)`, () => {
 				// label's first words) or, after Create was pressed, it is
 				// aria-invalid.
 				const short = (label: string) => label.replace(/\(optional\)/i, '').trim().split(' ').slice(0, 2).join(' ').toLowerCase()
-				const unidentified = required.filter((f) => !f.invalid
+				const unidentified = required.filter((f) => f.empty && !f.invalid
 					&& !(dialog!.refusal ?? '').toLowerCase().includes(short(f.label))).map((f) => f.label)
 				const refusalNotLive = dialog.refusal !== null && !dialog.refusalLive
+				const silentRefusal = dialog.submitDisabled === true && dialog.refusal === null
 				record.status = 'scanned'
 				record.dialog = dialog
-				record.findings = { unnamed, optionalButRequired, unmarkedNotRequired, unidentified, refusalNotLive }
+				record.findings = { unnamed, optionalButRequired, unmarkedNotRequired, unidentified, refusalNotLive, silentRefusal }
 				await page.keyboard.press('Escape')
-				expect({ unnamed, optionalButRequired, unmarkedNotRequired, unidentified, refusalNotLive }, `${p.id}: form findings`)
-					.toEqual({ unnamed: [], optionalButRequired: [], unmarkedNotRequired: [], unidentified: [], refusalNotLive: false })
+				expect({ unnamed, optionalButRequired, unmarkedNotRequired, unidentified, refusalNotLive, silentRefusal }, `${p.id}: form findings`)
+					.toEqual({ unnamed: [], optionalButRequired: [], unmarkedNotRequired: [], unidentified: [], refusalNotLive: false, silentRefusal: false })
 			} finally {
 				fs.writeFileSync(path.join(OUT_DIR, `${p.id}.json`), JSON.stringify(record, null, '\t'))
 			}
