@@ -10660,10 +10660,90 @@
 		{
 			"id": "StandbyPlanning",
 			"route": "/standby",
-			"type": "custom",
+			"type": "dashboard",
 			"title": "Standby hours",
-			"component": "StandbyPlanning",
-			"_note": "timetabling-standby-slots: the week's standby hours as a weekday by time grid; a coordinator adds or removes a teacher. The substitution dialog lists these teachers first."
+			"_note": "timetabling-standby-slots on the library's slot-grid widget (nextcloud-vue slot-grid): the week's standby hours as a time by weekday grid; a coordinator adds a teacher to a cell (the standby-slot create form with the cell's weekday and times filled in, the teacher as a user picker) or removes one after a confirm. One-off dated slots stay out of the weekly grid. The server stamps the school year as validFrom/validUntil when the form leaves them empty. The substitution dialog lists these teachers first.",
+			"config": {
+				"description": "Who is on standby to cover a colleague. The substitution dialog lists these teachers first.",
+				"allowEdit": false,
+				"showWidgetActions": false,
+				"widgets": [
+					{
+						"id": "standby",
+						"type": "slot-grid",
+						"title": "Standby hours",
+						"content": {
+							"source": {
+								"register": "learniq",
+								"schema": "standby-slot"
+							},
+							"rowFields": [
+								"startsAt",
+								"endsAt"
+							],
+							"rowLabel": "{startsAt}–{endsAt}",
+							"rowHeader": "Time",
+							"columnField": "weekday",
+							"columns": [
+								{
+									"value": "monday",
+									"label": "Monday"
+								},
+								{
+									"value": "tuesday",
+									"label": "Tuesday"
+								},
+								{
+									"value": "wednesday",
+									"label": "Wednesday"
+								},
+								{
+									"value": "thursday",
+									"label": "Thursday"
+								},
+								{
+									"value": "friday",
+									"label": "Friday"
+								}
+							],
+							"skipWhenField": "date",
+							"itemLabelField": "teacherId",
+							"itemLabelKind": "user",
+							"cellAction": {
+								"label": "Add standby on {column} {startsAt}",
+								"includeFields": [
+									"teacherId",
+									"weekday",
+									"startsAt",
+									"endsAt",
+									"vestigingId",
+									"validFrom",
+									"validUntil"
+								]
+							},
+							"addAction": {
+								"label": "Add standby"
+							},
+							"removeAction": {
+								"label": "Remove {item} from standby"
+							},
+							"emptyText": "No standby hours yet",
+							"caption": "Teachers on standby per weekday and time"
+						}
+					}
+				],
+				"layout": [
+					{
+						"id": "1",
+						"widgetId": "standby",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 10,
+						"showTitle": false
+					}
+				]
+			}
 		},
 		{
 			"id": "HourPlanEditor",
