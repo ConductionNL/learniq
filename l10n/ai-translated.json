@@ -109,7 +109,7 @@
         "Add regulation",
         "Add reviewers by hand from the peer reviews list.",
         "Add standby",
-        "Add standby on {day} {time}",
+        "Add standby on {column} {startsAt}",
         "Address",
         "Address & contact",
         "Address created at",
@@ -1996,7 +1996,7 @@
         "Remove the example set \"{set}\"? Its {count} objects move to the trash of OpenRegister. Anything you made yourself stays.",
         "Remove the stored token",
         "Remove this group",
-        "Remove {name} from standby",
+        "Remove {item} from standby",
         "Renewal Cycle (Months)",
         "Renewal Enrolment ID",
         "Repeats",
@@ -3436,6 +3436,7 @@
         "_Publish %n mark_::_Publish %n marks_",
         "_Record for %n learner_::_Record for %n learners_",
         "_of %n pupil_::_of %n pupils_",
+        "_{shown} of {total} string_::_{shown} of {total} strings_",
         "already took place or cancelled",
         "at random",
         "below the margin",
@@ -3515,7 +3516,6 @@
         "{planned} of {goals} goals are planned and {assessed} are assessed.",
         "{present} present, {late} late, {authorised} absent with permission, {unauthorised} absent without permission",
         "{programme}, intake {year}, {status}",
-        "{revoked} revoked and {expired} expired certificates are left as they are. Learners keep their certificate number, issue date and expiry.",
-        "{shown} of {total} strings"
+        "{revoked} revoked and {expired} expired certificates are left as they are. Learners keep their certificate number, issue date and expiry."
     ]
 }

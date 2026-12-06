@@ -239,51 +239,6 @@ test('CriterionResultDialog: the form starts from the row, offers only open limi
 	assert.equal(fresh.vm.blocksPublishing, false)
 })
 
-test('StandbySlotDialog: a complete slot posts a weekly standby-slot for the school year and closes', async () => {
-	const { vm, http, emitted } = await dialog('StandbySlotDialog.vue', { teacherOptions: [], initialWeekday: 'wednesday', initialStartsAt: '10:00', initialEndsAt: '11:00' })
-	vm.teacherId = 'teacher-3'
-	vm.validFrom = '2026-08-01'
-	vm.validUntil = '2027-07-31'
-	assert.equal(vm.canSave, true)
-
-	await vm.save()
-
-	assert.deepEqual(http.calls.map(({ method, url, body }) => ({ method, url, body })), [{
-		method: 'post',
-		url: `${OBJECTS}/standby-slot`,
-		body: { teacherId: 'teacher-3', weekday: 'wednesday', date: null, startsAt: '10:00', endsAt: '11:00', validFrom: '2026-08-01', validUntil: '2027-07-31' },
-	}])
-	assert.deepEqual(emitted, [['saved'], ['close']])
-})
-
-test('StandbySlotDialog: the slot is only saveable with a teacher and an end after the start', async () => {
-	const { vm } = await dialog('StandbySlotDialog.vue', { teacherOptions: [], initialWeekday: 'monday', initialStartsAt: '10:00', initialEndsAt: '11:00' })
-	assert.equal(vm.weekday, 'monday')
-	assert.equal(vm.canSave, false)
-	vm.teacherId = 't'
-	assert.equal(vm.canSave, true)
-	vm.endsAt = '10:00'
-	assert.equal(vm.canSave, false)
-	vm.endsAt = '09:30'
-	assert.equal(vm.canSave, false)
-	assert.match(vm.validFrom, /^\d{4}-08-01$/)
-	assert.match(vm.validUntil, /^\d{4}-07-31$/)
-	assert.equal(Number(vm.validUntil.slice(0, 4)), Number(vm.validFrom.slice(0, 4)) + 1)
-	assert.equal(vm.weekdayOptions.length, 5)
-	assert.deepEqual(vm.weekdayOptions.map((o) => o.value), ['monday', 'tuesday', 'wednesday', 'thursday', 'friday'])
-})
-
-test('StandbySlotDialog: a refused save names who may plan standby hours and closes nothing', async () => {
-	const { vm, emitted } = await dialog('StandbySlotDialog.vue', { teacherOptions: [], initialWeekday: 'friday', initialStartsAt: '10:00', initialEndsAt: '11:00' }, { reply: () => { throw refusal(403) } })
-	vm.teacherId = 't'
-
-	await vm.save()
-
-	assert.equal(vm.error, 'The standby could not be saved. Only team leads and compliance officers can plan standby hours.')
-	assert.equal(vm.saving, false)
-	assert.deepEqual(emitted, [])
-})
-
 test('TimetableImportDialog: the import posts the chosen roster source and reports the state planninq answered', async () => {
 	const { vm, http, emitted } = await dialog('TimetableImportDialog.vue', {}, { reply: () => ({ data: { state: 'queued', id: 'imp-1' } }) })
 	assert.deepEqual(vm.sourceOptions, [

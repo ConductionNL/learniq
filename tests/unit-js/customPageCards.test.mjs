@@ -77,7 +77,6 @@ const views = {
 	ReissueCertificatesView: 1,
 	SelfAssessmentView: 2,
 	SignatureView: 1,
-	StandbyPlanning: 1,
 }
 
 /**
