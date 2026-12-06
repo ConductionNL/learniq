@@ -32,6 +32,7 @@ export const createRouter = (options) => { const router = { router: true, ...opt
 	pinia: 'export const createPinia = () => ({ pinia: true })',
 	'@conduction/nextcloud-vue': `const call = (name) => (...a) => globalThis.__boot.call(name, a)
 export const CnPageRenderer = { name: 'CnPageRenderer' }
+export const createLeanWebHistory = (createWebHistory, base) => createWebHistory(base)
 export const defaultPageTypes = { index: 'IndexType', detail: 'DetailType' }
 export const buildManifest = (...a) => globalThis.__boot.buildManifest(...a)
 export const installIntegrationRegistry = call('installIntegrationRegistry')
