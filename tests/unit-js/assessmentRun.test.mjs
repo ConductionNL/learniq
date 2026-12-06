@@ -43,4 +43,20 @@ test('the run saves each answer through the view and offers hand-in on every pag
 	assert.ok(view.includes('<CnChecklistRunWidget'))
 	assert.ok(view.includes('cnDispatchAction'))
 	assert.ok(!view.includes('scheduleAutosave'), 'the widget waits, not the view')
+	assert.equal(content.confirmFinishText, undefined, 'no question without one')
+})
+
+test('handing in asks first (WCAG 3.3.4), with its own buttons', () => {
+	const content = runContent({
+		submit: 'Toets inleveren',
+		saved: 'Je antwoorden zijn opgeslagen',
+		confirm: 'Je hebt {answered} van de {total} vragen beantwoord. Inleveren?',
+		confirmSubmit: 'Inleveren',
+		back: 'Terug naar de vragen',
+	})
+	assert.equal(content.confirmFinishText, 'Je hebt {answered} van de {total} vragen beantwoord. Inleveren?')
+	assert.equal(content.confirmFinishLabel, 'Inleveren')
+	assert.equal(content.cancelFinishLabel, 'Terug naar de vragen')
+	const view = readFileSync(new URL('../../src/views/TakeAssessmentView.vue', import.meta.url), 'utf8')
+	assert.ok(view.includes("confirm: this.t('learniq'"), 'the view asks')
 })

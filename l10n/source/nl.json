@@ -7543,7 +7543,9 @@
         "Version with audio description": "Versie met audiodescriptie",
         "Version With Audio Description": "Versie met audiodescriptie",
         "A text version of a video or audio material: what is said and what is shown. The lesson player links it under the material (WCAG 2.1 SC 1.2.1 and 1.2.3).": "Een tekstversie van een video of geluidsfragment: wat er gezegd en getoond wordt. De lesspeler linkt ernaar onder het materiaal (WCAG 2.1 SC 1.2.1 en 1.2.3).",
-        "A version of the video with audio description: a voice that tells what is shown. The lesson player links it under the video (WCAG 2.1 SC 1.2.5).": "Een versie van de video met audiodescriptie: een stem vertelt wat er te zien is. De lesspeler linkt ernaar onder de video (WCAG 2.1 SC 1.2.5)."
+        "A version of the video with audio description: a voice that tells what is shown. The lesson player links it under the video (WCAG 2.1 SC 1.2.5).": "Een versie van de video met audiodescriptie: een stem vertelt wat er te zien is. De lesspeler linkt ernaar onder de video (WCAG 2.1 SC 1.2.5).",
+        "You answered {answered} of {total} questions. Hand in your answers? You cannot change them afterwards.": "Je hebt {answered} van de {total} vragen beantwoord. Wil je je antwoorden inleveren? Je kunt ze daarna niet meer wijzigen.",
+        "Back to the questions": "Terug naar de vragen"
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"

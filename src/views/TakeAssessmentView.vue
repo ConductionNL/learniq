@@ -339,6 +339,10 @@ export default {
 			return runContent({
 				submit: this.t('learniq', 'Submit assessment'),
 				saved: this.t('learniq', 'Your answers are saved'),
+				// {answered} and {total} are filled in by the run widget, not by t().
+				confirm: this.t('learniq', 'You answered {answered} of {total} questions. Hand in your answers? You cannot change them afterwards.'),
+				confirmSubmit: this.t('learniq', 'Hand in'),
+				back: this.t('learniq', 'Back to the questions'),
 			})
 		},
 
