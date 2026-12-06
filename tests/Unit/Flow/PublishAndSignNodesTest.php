@@ -157,25 +157,28 @@ class PublishAndSignNodesTest extends TestCase {
 	 */
 	public function testStoreNodeHandsTheBlockersOnAsDetails(): void {
 		$call     = new FlowNodeCall(items: [['json' => ['@self' => ['id' => 'course-1']]]]);
-		$blockers = [['code' => 'pupil-work', 'id' => 'a1', 'name' => 'Toets 1'], ['code' => 'rights-not-confirmed', 'id' => 'course-1', 'name' => 'Rekenen']];
-		$blocking = $this->createMock(CourseShareExportServiceInterface::class);
-		$blocking->method('buildPackage')->willThrowException(new SharingBlockedException($blockers));
+		$blockers = [
+			['code' => 'pupil-work', 'id' => 'a1', 'name' => 'Toets 1'],
+			['code' => 'rights-not-confirmed', 'id' => 'course-1', 'name' => 'Rekenen'],
+		];
+		$blocking = $this->createMock(originalClassName: CourseShareExportServiceInterface::class);
+		$blocking->method('buildPackage')->willThrowException(new SharingBlockedException(blockers: $blockers));
 
 		try {
-			$this->storeNode($this->openPublisher(), $blocking)->execute($call);
-			self::fail('Expected the step to refuse.');
+			$this->storeNode(publisher: $this->openPublisher(), gate: $blocking)->execute(call: $call);
+			self::fail(message: 'Expected the step to refuse.');
 		} catch (FlowStepRefusedException $e) {
-			self::assertSame('This course may not leave the school yet. (Toets 1, Rekenen)', $e->getMessage());
-			self::assertSame(['blockers' => $blockers], $e->getDetails());
+			self::assertSame(expected: 'This course may not leave the school yet. (Toets 1, Rekenen)', actual: $e->getMessage());
+			self::assertSame(expected: ['blockers' => $blockers], actual: $e->getDetails());
 		}
 
-		$unconfigured = $this->createMock(CourseStorePublisherInterface::class);
+		$unconfigured = $this->createMock(originalClassName: CourseStorePublisherInterface::class);
 		$unconfigured->method('isConfigured')->willReturn(false);
 		try {
-			$this->storeNode($unconfigured, $blocking)->execute($call);
-			self::fail('Expected the step to fail.');
+			$this->storeNode(publisher: $unconfigured, gate: $blocking)->execute(call: $call);
+			self::fail(message: 'Expected the step to fail.');
 		} catch (RuntimeException $e) {
-			self::assertNotInstanceOf(FlowStepRefusedException::class, $e);
+			self::assertNotInstanceOf(expected: FlowStepRefusedException::class, actual: $e);
 		}
 	}//end testStoreNodeHandsTheBlockersOnAsDetails()
 
