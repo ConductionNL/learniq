@@ -36126,7 +36126,7 @@
             "StandbySlot": {
                 "slug": "standby-slot",
                 "icon": "AccountClockOutline",
-                "version": "0.2.0",
+                "version": "0.2.1",
                 "title": "Standby slot",
                 "description": "A time in which a teacher is on standby to cover a colleague's lesson: every week on a weekday, or on one date. The substitution dialog lists the teachers on standby first.",
                 "type": "object",
@@ -36144,6 +36144,7 @@
                     "teacherId": {
                         "type": "string",
                         "description": "Nextcloud user id of the teacher on standby.",
+                        "widget": "user",
                         "title": "Teacher"
                     },
                     "weekday": {
