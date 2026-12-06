@@ -7329,7 +7329,10 @@ OC.L10N.register(
         "Nobody has signed up yet": "Nog niemand ingeschreven",
         "Programme (optional)": "Opleiding (niet verplicht)",
         "Location (optional)": "Locatie (niet verplicht)",
-        "Report card template (optional)": "Rapportsjabloon (niet verplicht)"
+        "Report card template (optional)": "Rapportsjabloon (niet verplicht)",
+        "Compliance overview": "Compliance-overzicht",
+        "Learner dashboard": "Dashboard leerling",
+        "Optional lesson offers": "Aanbod keuzelessen"
     },
     "nplurals=2; plural=(n != 1);"
 )

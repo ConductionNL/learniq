@@ -4621,7 +4621,7 @@
 			"id": "ElectiveOffers",
 			"route": "/electives/offers",
 			"type": "index",
-			"title": "Optional lessons",
+			"title": "Optional lesson offers",
 			"config": {
 				"showTitle": true,
 				"register": "learniq",
