@@ -45,7 +45,92 @@
         "Access code": "Kodiċi tal-aċċess",
         "The access code is not correct.": "Il-kodiċi tal-aċċess mhux korrett.",
         "Teachers": "Għalliema",
-        "Manager": "Maniġer"
+        "Manager": "Maniġer",
+        "_%n pupil_::_%n pupils_": [
+            "%n alunn",
+            "%n alunni",
+            "%n alunni",
+            "%n alunni"
+        ],
+        "_%n place left_::_%n places left_": [
+            "Fadal %n post",
+            "Fadal %n postijiet",
+            "Fadal %n postijiet",
+            "Fadal %n postijiet"
+        ],
+        "_%n came in today_::_%n came in today_": [
+            "%n daħal illum",
+            "%n daħlu llum",
+            "%n daħlu llum",
+            "%n daħlu llum"
+        ],
+        "_of %n pupil_::_of %n pupils_": [
+            "minn %n alunn",
+            "minn %n alunni",
+            "minn %n alunni",
+            "minn %n alunni"
+        ],
+        "_%1$s %n minute late_::_%1$s %n minutes late_": [
+            "%1$s %n minuta tard",
+            "%1$s %n minuti tard",
+            "%1$s %n minuti tard",
+            "%1$s %n minuti tard"
+        ],
+        "_%n lesson hour absent without notice_::_%n lesson hours absent without notice_": [
+            "%n siegħa ta' lezzjoni assenti mingħajr avviż",
+            "%n sigħat ta' lezzjoni assenti mingħajr avviż",
+            "%n sigħat ta' lezzjoni assenti mingħajr avviż",
+            "%n sigħat ta' lezzjoni assenti mingħajr avviż"
+        ],
+        "_%n subject below a pass, average %1$s_::_%n subjects below a pass, average %1$s_": [
+            "%n suġġett taħt il-pass, medja %1$s",
+            "%n suġġetti taħt il-pass, medja %1$s",
+            "%n suġġetti taħt il-pass, medja %1$s",
+            "%n suġġetti taħt il-pass, medja %1$s"
+        ],
+        "_Ill today. %n day ill since the summer_::_Ill today. %n days ill since the summer_": [
+            "Marid illum. %n jum marid mis-sajf",
+            "Marid illum. %n ijiem marid mis-sajf",
+            "Marid illum. %n ijiem marid mis-sajf",
+            "Marid illum. %n ijiem marid mis-sajf"
+        ],
+        "_%n pupil has not chosen a time yet. Choosing is possible until %1$s._::_%n pupils have not chosen a time yet. Choosing is possible until %1$s._": [
+            "%n alunn għadu ma għażilx ħin. Tista' tagħżel sa %1$s.",
+            "%n alunni għadhom ma għażlux ħin. Tista' tagħżel sa %1$s.",
+            "%n alunni għadhom ma għażlux ħin. Tista' tagħżel sa %1$s.",
+            "%n alunni għadhom ma għażlux ħin. Tista' tagħżel sa %1$s."
+        ],
+        "_And %n talk until %1$s_::_And %n talks until %1$s_": [
+            "U %n taħdita sa %1$s",
+            "U %n taħditiet sa %1$s",
+            "U %n taħditiet sa %1$s",
+            "U %n taħditiet sa %1$s"
+        ],
+        "_And %n free time until %1$s_::_And %n free times until %1$s_": [
+            "U %n ħin liberu sa %1$s",
+            "U %n ħinijiet liberi sa %1$s",
+            "U %n ħinijiet liberi sa %1$s",
+            "U %n ħinijiet liberi sa %1$s"
+        ],
+        "_%n pupil has been reminded to choose a time._::_%n pupils have been reminded to choose a time._": [
+            "%n alunn ġie mfakkar biex jagħżel ħin.",
+            "%n alunni ġew imfakkra biex jagħżlu ħin.",
+            "%n alunni ġew imfakkra biex jagħżlu ħin.",
+            "%n alunni ġew imfakkra biex jagħżlu ħin."
+        ],
+        "_%n lesson hour_::_%n lesson hours_": [
+            "%n siegħa ta' lezzjoni",
+            "%n sigħat ta' lezzjoni",
+            "%n sigħat ta' lezzjoni",
+            "%n sigħat ta' lezzjoni"
+        ],
+        "_of %n talk planned_::_of %n talks planned_": [
+            "minn %n taħdita ppjanata",
+            "minn %n taħditiet ippjanati",
+            "minn %n taħditiet ippjanati",
+            "minn %n taħditiet ippjanati"
+        ]
     },
-    "plurals": null
+    "plurals": null,
+    "pluralForm": "nplurals=4; plural=(n==1 ? 0 : n==0 || (n%100>1 && n%100<11) ? 1 : (n%100>10 && n%100<20) ? 2 : 3);"
 }
