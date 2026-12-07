@@ -25,6 +25,10 @@ Every GET route in `appinfo/routes.php`, one folder per controller. Each route g
 - brute-force protected routes (the portal routes and token links) get one
   anonymous call only: every refused call counts as an attempt against the
   runner's address, and a second one per route trips Nextcloud's 429 throttle.
+  All portal routes share one throttle action (`learniq_portal_assertion`), so
+  after Nextcloud's ten attempts the later portal calls of the run are refused
+  with 429 instead of 401. The portal anonymous calls therefore accept 401 or
+  429 and assert that neither answer carries portal data.
 
 `00 setup` creates the non-admin user `newman-reach-user`, an app password per
 user, and force-imports the learniq register (`POST /api/settings/load`, the
