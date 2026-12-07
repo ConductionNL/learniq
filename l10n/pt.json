@@ -46,7 +46,63 @@
         "Access code": "Código de acesso",
         "The access code is not correct.": "O código de acesso não está correto.",
         "Teachers": "Docentes",
-        "Manager": "Responsável"
+        "Manager": "Responsável",
+        "_%n pupil_::_%n pupils_": [
+            "%n aluno",
+            "%n alunos"
+        ],
+        "_%n place left_::_%n places left_": [
+            "Resta %n lugar",
+            "Restam %n lugares"
+        ],
+        "_%n came in today_::_%n came in today_": [
+            "%n recebido hoje",
+            "%n recebidos hoje"
+        ],
+        "_of %n pupil_::_of %n pupils_": [
+            "de %n aluno",
+            "de %n alunos"
+        ],
+        "_%1$s %n minute late_::_%1$s %n minutes late_": [
+            "%1$s %n minuto atrasado",
+            "%1$s %n minutos atrasado"
+        ],
+        "_%n lesson hour absent without notice_::_%n lesson hours absent without notice_": [
+            "%n hora letiva de falta não justificada",
+            "%n horas letivas de falta não justificada"
+        ],
+        "_%n subject below a pass, average %1$s_::_%n subjects below a pass, average %1$s_": [
+            "%n disciplina com negativa, média %1$s",
+            "%n disciplinas com negativa, média %1$s"
+        ],
+        "_Ill today. %n day ill since the summer_::_Ill today. %n days ill since the summer_": [
+            "Doente hoje. %n dia doente desde o verão",
+            "Doente hoje. %n dias doente desde o verão"
+        ],
+        "_%n pupil has not chosen a time yet. Choosing is possible until %1$s._::_%n pupils have not chosen a time yet. Choosing is possible until %1$s._": [
+            "%n aluno ainda não escolheu uma hora. É possível escolher até %1$s, inclusive.",
+            "%n alunos ainda não escolheram uma hora. É possível escolher até %1$s, inclusive."
+        ],
+        "_And %n talk until %1$s_::_And %n talks until %1$s_": [
+            "E %n reunião até às %1$s",
+            "E %n reuniões até às %1$s"
+        ],
+        "_And %n free time until %1$s_::_And %n free times until %1$s_": [
+            "E %n horário livre até às %1$s",
+            "E %n horários livres até às %1$s"
+        ],
+        "_%n pupil has been reminded to choose a time._::_%n pupils have been reminded to choose a time._": [
+            "%n aluno recebeu um lembrete para escolher uma hora.",
+            "%n alunos receberam um lembrete para escolher uma hora."
+        ],
+        "_%n lesson hour_::_%n lesson hours_": [
+            "%n hora letiva",
+            "%n horas letivas"
+        ],
+        "_of %n talk planned_::_of %n talks planned_": [
+            "de %n reunião planeada",
+            "de %n reuniões planeadas"
+        ]
     },
     "plurals": null
 }
