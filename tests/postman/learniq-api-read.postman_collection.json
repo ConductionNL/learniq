@@ -5362,17 +5362,21 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test(\"GET /api/portal/practical-exam-assessments/draft as anonymous answers 401\", function () {",
-									"    pm.response.to.have.status(401);",
+									"// Every portal route shares the brute-force action learniq_portal_assertion: each refused",
+									"// call is an attempt, and past Nextcloud's max attempts the same refusal comes as a 429.",
+									"pm.test(\"GET /api/portal/practical-exam-assessments/draft as anonymous is refused (401, or 429 once the shared portal throttle is full)\", function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([401, 429]);",
 									"});",
-									"pm.test(\"anonymous answers JSON\", function () {",
-									"    pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json');",
-									"});",
-									"pm.test(\"the 401 body is an error object\", function () {",
-									"    const b = pm.response.json();",
-									"    pm.expect(b).to.be.an('object');",
-									"    pm.expect(b).to.have.property(\"error\");",
-									"    pm.expect(JSON.stringify(b)).to.not.include('\"results\":[{');",
+									"pm.test('the refusal carries no portal data', function () {",
+									"    if (pm.response.code === 401) {",
+									"        pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json');",
+									"        const b = pm.response.json();",
+									"        pm.expect(b).to.be.an('object');",
+									"        pm.expect(b).to.have.property('error');",
+									"        pm.expect(JSON.stringify(b)).to.not.include('\"results\":[{');",
+									"    } else {",
+									"        pm.expect(pm.response.text()).to.not.include('\"results\":[{');",
+									"    }",
 									"});"
 								]
 							}
@@ -5421,17 +5425,21 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test(\"GET /api/portal/practical-exam-sittings/{id} as anonymous answers 401\", function () {",
-									"    pm.response.to.have.status(401);",
+									"// Every portal route shares the brute-force action learniq_portal_assertion: each refused",
+									"// call is an attempt, and past Nextcloud's max attempts the same refusal comes as a 429.",
+									"pm.test(\"GET /api/portal/practical-exam-sittings/{id} as anonymous is refused (401, or 429 once the shared portal throttle is full)\", function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([401, 429]);",
 									"});",
-									"pm.test(\"anonymous answers JSON\", function () {",
-									"    pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json');",
-									"});",
-									"pm.test(\"the 401 body is an error object\", function () {",
-									"    const b = pm.response.json();",
-									"    pm.expect(b).to.be.an('object');",
-									"    pm.expect(b).to.have.property(\"error\");",
-									"    pm.expect(JSON.stringify(b)).to.not.include('\"results\":[{');",
+									"pm.test('the refusal carries no portal data', function () {",
+									"    if (pm.response.code === 401) {",
+									"        pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json');",
+									"        const b = pm.response.json();",
+									"        pm.expect(b).to.be.an('object');",
+									"        pm.expect(b).to.have.property('error');",
+									"        pm.expect(JSON.stringify(b)).to.not.include('\"results\":[{');",
+									"    } else {",
+									"        pm.expect(pm.response.text()).to.not.include('\"results\":[{');",
+									"    }",
 									"});"
 								]
 							}
