@@ -187,7 +187,10 @@ export default {
 		 */
 		conversationLength() {
 			return this.round.slotDurationMinutes
-				? this.t('learniq', '{minutes} minutes, with {pause} minutes between two conversations', { minutes: this.round.slotDurationMinutes, pause: this.round.bufferMinutes ?? 0 })
+				? this.t('learniq', '{length}, with {pause} between two conversations', {
+					length: this.n('learniq', '{minutes} minute', '{minutes} minutes', this.round.slotDurationMinutes, { minutes: this.round.slotDurationMinutes }),
+					pause: this.n('learniq', '{minutes} minute', '{minutes} minutes', this.round.bufferMinutes ?? 0, { minutes: this.round.bufferMinutes ?? 0 }),
+				})
 				: ''
 		},
 

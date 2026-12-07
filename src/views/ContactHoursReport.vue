@@ -133,7 +133,7 @@
 							<td>{{ courseName(cohort, course.courseId) }}</td>
 							<td>
 								{{
-									t('learniq', '{attended} of {given} hours', {
+									n('learniq', '{attended} of {given} hour', '{attended} of {given} hours', Number(course.given ?? 0), {
 										attended: hours(course.attended),
 										given: hours(course.given),
 									})
@@ -153,7 +153,7 @@
 <script>
 import { CnDetailCard, CnPageHeader } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
-import { translate as t } from '@nextcloud/l10n'
+import { translatePlural as n, translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
 import { NcButton, NcNoteCard } from '@nextcloud/vue'
 
@@ -229,6 +229,7 @@ export default {
 
 	methods: {
 		t,
+		n,
 
 		/**
 		 * Load the report for the chosen window.
