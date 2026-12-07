@@ -256,6 +256,60 @@ class TodayFirstControllerTest extends TestCase {
 		self::assertSame(expected: Http::STATUS_SERVICE_UNAVAILABLE, actual: $response->getStatus());
 		self::assertSame(expected: 'What waits for the exam committee could not be read. Try again.', actual: $response->getData()['error']);
 	}//end testExamCommitteeAnswersTheListsWithTheAgendaInWords()
+
+	/**
+	 * The lists of Today that the service words with the caller's translations, with their 503 message.
+	 *
+	 * @return array<string, array{0: string, 1: string, 2: string}>
+	 */
+	public static function wordedLists(): array {
+		return [
+			'my lessons today' => ['lessons', 'lessonsFor', 'Your lessons of today could not be read. Try again.'],
+			'marking' => ['review', 'reviewFor', 'The work to mark could not be read. Try again.'],
+			'leave requests' => ['leave', 'leaveFor', 'The leave requests could not be read. Try again.'],
+			'lessons cancelled' => ['dropped', 'droppedFor', 'The cancelled lessons could not be read. Try again.'],
+			'to report' => ['toReport', 'toReportFor', 'The pupils to report could not be read. Try again.'],
+			'per year' => ['perYear', 'perYearFor', 'Absence and results per year could not be read. Try again.'],
+			'absent in my lessons' => ['absent', 'absentFor', 'The pupils absent in your lessons could not be read. Try again.'],
+			'my mentor group today' => ['groupDay', 'groupDayFor', 'The day of your mentor group could not be read. Try again.'],
+		];
+	}//end wordedLists()
+
+	/**
+	 * Each list is read for the signed-in user with the translations and answered as is; a failed read is a 503
+	 * with its own sentence, and nobody signed in gets 401 without a read.
+	 *
+	 * @param string $endpoint The controller method.
+	 * @param string $read     The service method it reads.
+	 * @param string $failed   The sentence of a failed read.
+	 *
+	 * @return void
+	 *
+	 * @dataProvider wordedLists
+	 */
+	public function testAWordedListAnswersTheReadOr401Or503(string $endpoint, string $read, string $failed): void {
+		$rows    = ['rows' => [['id' => $endpoint]], 'total' => 1];
+		$service = $this->createMock(originalClassName: FirstTodayService::class);
+		$service->expects(self::exactly(count: 2))->method($read)
+			->with(self::isInstanceOf(className: IUser::class), self::isInstanceOf(className: IL10N::class))
+			->willReturnOnConsecutiveCalls($rows, null);
+		$controller = $this->controller(service: $service);
+
+		$response = $controller->$endpoint();
+		self::assertSame(expected: Http::STATUS_OK, actual: $response->getStatus());
+		self::assertSame(expected: $rows, actual: $response->getData());
+
+		$response = $controller->$endpoint();
+		self::assertSame(expected: Http::STATUS_SERVICE_UNAVAILABLE, actual: $response->getStatus());
+		self::assertSame(expected: ['error' => $failed], actual: $response->getData());
+
+		$none = $this->createMock(originalClassName: FirstTodayService::class);
+		$none->expects(self::never())->method($read);
+		$response = $this->controller(service: $none, signedIn: false)->$endpoint();
+		self::assertSame(expected: Http::STATUS_UNAUTHORIZED, actual: $response->getStatus());
+		self::assertSame(expected: ['error' => 'Sign in to open this page.'], actual: $response->getData());
+	}//end testAWordedListAnswersTheReadOr401Or503()
+
 	/**
 	 * Signals in my class comes back as the service answers it; a failed read is a 503.
 	 *
