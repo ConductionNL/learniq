@@ -69,6 +69,13 @@ class ElectiveLessonRowsTest extends TestCase {
 	private array $deleted = [];
 
 	/**
+	 * The open offers the store holds.
+	 *
+	 * @var array<int, array<string, mixed>>
+	 */
+	private array $openOffers = [];
+
+	/**
 	 * The offer: Tuesday's steunles, Thursday's extra one, the Tuesday after.
 	 *
 	 * @return array<string, mixed>
@@ -125,6 +132,10 @@ class ElectiveLessonRowsTest extends TestCase {
 
 				if ($schema === ElectiveLessonRows::SCHEMA) {
 					return $this->stored;
+				}
+
+				if ($schema === 'elective-offer') {
+					return $this->openOffers;
 				}
 
 				return [];
@@ -235,4 +246,95 @@ class ElectiveLessonRowsTest extends TestCase {
 		self::assertSame(expected: [6, 'tue-13'], actual: [$this->saved[0]['object']['placesLeft'], $this->saved[1]['object']['lessonKey']]);
 		self::assertSame(expected: ['row-tue-29-sep'], actual: $this->deleted);
 	}//end testSyncWritesChangedRowsAndRemovesStartedOnes()
+
+	/**
+	 * An offer without an id syncs nothing and touches no row.
+	 *
+	 * @return void
+	 */
+	public function testSyncOfAnOfferWithoutIdChangesNothing(): void {
+		$this->stored = [['id' => 'row-x', 'offerId' => '', 'lessonKey' => 'x']];
+
+		$offer = $this->offer();
+		unset($offer['id']);
+		self::assertSame(expected: 0, actual: $this->rows()->sync(offer: $offer, now: new DateTimeImmutable('2026-10-05T12:00:00+02:00')));
+		self::assertSame(expected: [], actual: $this->saved);
+		self::assertSame(expected: [], actual: $this->deleted);
+	}//end testSyncOfAnOfferWithoutIdChangesNothing()
+
+	/**
+	 * Every open offer is synced under the id its metadata carries, and the
+	 * changes add up.
+	 *
+	 * @return void
+	 */
+	public function testSyncOpenOffersSyncsEachOfferUnderItsId(): void {
+		$offer = $this->offer();
+		unset($offer['id']);
+		$offer['@self'] = ['id' => 'offer-1'];
+		$this->openOffers = [$offer];
+
+		$changes = $this->rows()->syncOpenOffers(now: new DateTimeImmutable('2026-10-05T12:00:00+02:00'));
+
+		self::assertSame(expected: 3, actual: $changes);
+		self::assertSame(
+			expected: ['offer-1', 'offer-1', 'offer-1'],
+			actual: array_map(static fn (array $saved): string => $saved['object']['offerId'], $this->saved)
+		);
+
+		$this->saved = [];
+		$this->openOffers = [];
+		self::assertSame(expected: 0, actual: $this->rows()->syncOpenOffers(now: new DateTimeImmutable('2026-10-05T12:00:00+02:00')));
+	}//end testSyncOpenOffersSyncsEachOfferUnderItsId()
+
+	/**
+	 * Find returns the row whose id matches, read from an array or an
+	 * entity; an empty or unknown id finds nothing.
+	 *
+	 * @return void
+	 */
+	public function testFindReturnsTheRowWithThatId(): void {
+		$entity = new class implements \JsonSerializable {
+			/**
+			 * The serialised row.
+			 *
+			 * @return array<string, mixed>
+			 */
+			public function jsonSerialize(): array {
+				return ['uuid' => 'row-b', 'lessonKey' => 'thu-8'];
+			}
+		};
+		$this->stored = [['id' => 'row-a', 'lessonKey' => 'tue-6'], new \stdClass(), $entity];
+		$service = $this->rows();
+
+		self::assertSame(expected: ['id' => 'row-a', 'lessonKey' => 'tue-6'], actual: $service->find(lessonId: 'row-a'));
+		self::assertSame(expected: ['uuid' => 'row-b', 'lessonKey' => 'thu-8'], actual: $service->find(lessonId: 'row-b'));
+		self::assertNull(actual: $service->find(lessonId: 'row-c'));
+		self::assertNull(actual: $service->find(lessonId: ''));
+	}//end testFindReturnsTheRowWithThatId()
+
+	/**
+	 * A full lesson of an offer without a teacher gets the note without a
+	 * name; a lesson without a start or with an unreadable one is no row.
+	 *
+	 * @return void
+	 */
+	public function testFullNoteWithoutTeacherAndLessonsWithoutAStart(): void {
+		$offer = array_merge(
+			$this->offer(),
+			[
+				'teacherName' => '  ',
+				'timetableSessionRefs' => [
+					['sourceSystem' => 'zermelo', 'externalRef' => 'no-start'],
+					['sourceSystem' => 'zermelo', 'externalRef' => 'bad-start', 'startsAt' => 'not a moment'],
+				],
+			]
+		);
+
+		$rows = $this->rows()->rows(offer: $offer, now: new DateTimeImmutable('2026-10-05T12:00:00+02:00'));
+
+		self::assertSame(expected: ['tue-6', 'thu-8', 'tue-13'], actual: array_keys($rows));
+		self::assertSame(expected: 'nl:This lesson is full. Another lesson may still have places.', actual: $rows['thu-8']['note']);
+		self::assertNull(actual: $rows['thu-8']['teacherName']);
+	}//end testFullNoteWithoutTeacherAndLessonsWithoutAStart()
 }//end class

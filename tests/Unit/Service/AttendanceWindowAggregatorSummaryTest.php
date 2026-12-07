@@ -25,12 +25,17 @@ declare(strict_types=1);
 namespace OCA\Learniq\Tests\Unit\Service;
 
 use OCA\Learniq\Service\AttendanceWindowAggregator;
+use OCA\Learniq\Support\EntityRow;
 use OCA\OpenRegister\Service\ObjectService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * Tests for the per-learner attendance summary.
+ * Tests for the per-learner attendance summary and the window's sessions.
  */
+#[CoversClass(AttendanceWindowAggregator::class)]
+#[UsesClass(EntityRow::class)]
 class AttendanceWindowAggregatorSummaryTest extends TestCase {
 
 	/**
@@ -128,4 +133,76 @@ class AttendanceWindowAggregatorSummaryTest extends TestCase {
 		self::assertSame(33.33, $this->aggregator($records)->buildAttendanceSummary('lea', ['s1'])['attendancePercent']);
 		self::assertNull($this->aggregator($records)->buildAttendanceSummary('lea', ['s9'])['attendancePercent']);
 	}//end testRoundingAndNoRecordInWindow()
+
+	/**
+	 * The aggregator over sessions per cohort.
+	 *
+	 * @param array<string,array<int,mixed>> $sessionsByCohort Rows findAll returns per cohortId.
+	 *
+	 * @return AttendanceWindowAggregator
+	 */
+	private function sessionAggregator(array $sessionsByCohort): AttendanceWindowAggregator {
+		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$objects->method('findAll')->willReturnCallback(
+			function (array $config) use ($sessionsByCohort): array {
+				$this->queries[] = $config;
+				return ($sessionsByCohort[$config['filters']['cohortId']] ?? []);
+			}
+		);
+
+		return new AttendanceWindowAggregator(objectService: $objects);
+	}//end sessionAggregator()
+
+	/**
+	 * Only sessions overlapping the window are returned, deduplicated, one query per cohort.
+	 *
+	 * @return void
+	 */
+	public function testWindowSessionsOverlapTheWindow(): void {
+		$sessions = [
+			'c1' => [
+				['id' => 'inside', 'startsAt' => '2026-03-10T09:00:00Z', 'endsAt' => '2026-03-10T10:00:00Z'],
+				['uuid' => 'by-uuid', 'startsAt' => '2026-03-11T09:00:00Z'],
+				['id' => 'ends-on-start', 'startsAt' => '2026-02-28T09:00:00Z', 'endsAt' => '2026-03-01T00:00:00Z'],
+				['id' => 'ends-before', 'startsAt' => '2026-02-28T09:00:00Z', 'endsAt' => '2026-02-28T10:00:00Z'],
+				['id' => 'starts-after', 'startsAt' => '2026-04-02T09:00:00Z', 'endsAt' => '2026-04-02T10:00:00Z'],
+				['id' => 'starts-on-end', 'startsAt' => '2026-03-31T00:00:00Z'],
+				['id' => 'no-start'],
+				['id' => 'bad-start', 'startsAt' => 'not a date'],
+				['id' => 'bad-end-in', 'startsAt' => '2026-03-12T09:00:00Z', 'endsAt' => 'garbage'],
+				['id' => 'bad-end-before', 'startsAt' => '2026-02-01T09:00:00Z', 'endsAt' => 'garbage'],
+				['startsAt' => '2026-03-13T09:00:00Z'],
+			],
+			'c2' => [
+				['id' => 'inside', 'startsAt' => '2026-03-10T09:00:00Z', 'endsAt' => '2026-03-10T10:00:00Z'],
+				['id' => 'other', 'startsAt' => '2026-03-20T09:00:00Z', 'endsAt' => '2026-03-20T10:00:00Z'],
+			],
+		];
+
+		$ids = $this->sessionAggregator(sessionsByCohort: $sessions)->fetchWindowSessionIds(['c1', 'c2'], '2026-03-01', '2026-03-31');
+
+		self::assertSame(expected: ['inside', 'by-uuid', 'ends-on-start', 'starts-on-end', 'bad-end-in', 'other'], actual: $ids);
+		self::assertSame(
+			expected: [
+				['filters' => ['register' => 'learniq', 'schema' => 'session', 'cohortId' => 'c1'], 'limit' => 5000],
+				['filters' => ['register' => 'learniq', 'schema' => 'session', 'cohortId' => 'c2'], 'limit' => 5000],
+			],
+			actual: $this->queries
+		);
+	}//end testWindowSessionsOverlapTheWindow()
+
+	/**
+	 * Unparseable window bounds include every session, even one without a start.
+	 *
+	 * @return void
+	 */
+	public function testUnparseableWindowIncludesEverySession(): void {
+		$sessions = ['c1' => [['id' => 'a', 'startsAt' => '1999-01-01'], ['id' => 'b']]];
+
+		$aggregator = $this->sessionAggregator(sessionsByCohort: $sessions);
+
+		self::assertSame(expected: ['a', 'b'], actual: $aggregator->fetchWindowSessionIds(['c1'], 'nope', '2026-03-31'));
+		self::assertSame(expected: ['a', 'b'], actual: $aggregator->fetchWindowSessionIds(['c1'], '2026-03-01', 'nope'));
+		self::assertSame(expected: [], actual: $aggregator->fetchWindowSessionIds([], '2026-03-01', '2026-03-31'));
+	}//end testUnparseableWindowIncludesEverySession()
 }//end class
