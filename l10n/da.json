@@ -43,7 +43,63 @@
         "Access code": "Adgangskode",
         "The access code is not correct.": "Adgangskoden er ikke korrekt.",
         "Teachers": "Undervisere",
-        "Manager": "Leder"
+        "Manager": "Leder",
+        "_%n pupil_::_%n pupils_": [
+            "%n elev",
+            "%n elever"
+        ],
+        "_%n place left_::_%n places left_": [
+            "%n plads tilbage",
+            "%n pladser tilbage"
+        ],
+        "_%n came in today_::_%n came in today_": [
+            "%n kom ind i dag",
+            "%n kom ind i dag"
+        ],
+        "_of %n pupil_::_of %n pupils_": [
+            "af %n elev",
+            "af %n elever"
+        ],
+        "_%1$s %n minute late_::_%1$s %n minutes late_": [
+            "%1$s %n minut for sent",
+            "%1$s %n minutter for sent"
+        ],
+        "_%n lesson hour absent without notice_::_%n lesson hours absent without notice_": [
+            "%n lektion fravær uden besked",
+            "%n lektioner fravær uden besked"
+        ],
+        "_%n subject below a pass, average %1$s_::_%n subjects below a pass, average %1$s_": [
+            "%n fag under bestået, gennemsnit %1$s",
+            "%n fag under bestået, gennemsnit %1$s"
+        ],
+        "_Ill today. %n day ill since the summer_::_Ill today. %n days ill since the summer_": [
+            "Syg i dag. %n dag syg siden sommeren",
+            "Syg i dag. %n dage syg siden sommeren"
+        ],
+        "_%n pupil has not chosen a time yet. Choosing is possible until %1$s._::_%n pupils have not chosen a time yet. Choosing is possible until %1$s._": [
+            "%n elev har ikke valgt et tidspunkt endnu. Du kan vælge til og med %1$s.",
+            "%n elever har ikke valgt et tidspunkt endnu. Du kan vælge til og med %1$s."
+        ],
+        "_And %n talk until %1$s_::_And %n talks until %1$s_": [
+            "Og %n samtale til %1$s",
+            "Og %n samtaler til %1$s"
+        ],
+        "_And %n free time until %1$s_::_And %n free times until %1$s_": [
+            "Og %n ledig tid til %1$s",
+            "Og %n ledige tider til %1$s"
+        ],
+        "_%n pupil has been reminded to choose a time._::_%n pupils have been reminded to choose a time._": [
+            "%n elev har fået en påmindelse om at vælge et tidspunkt.",
+            "%n elever har fået en påmindelse om at vælge et tidspunkt."
+        ],
+        "_%n lesson hour_::_%n lesson hours_": [
+            "%n lektion",
+            "%n lektioner"
+        ],
+        "_of %n talk planned_::_of %n talks planned_": [
+            "af %n planlagt samtale",
+            "af %n planlagte samtaler"
+        ]
     },
     "plurals": null
 }
