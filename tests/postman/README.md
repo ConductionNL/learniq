@@ -40,6 +40,33 @@ Left out, and why (measured on a clean NC34 + PG16, 7 Dec 2026):
 | Route | Why |
 |---|---|
 | `GET /api/school-activities` | answers 502 `{"error":"unavailable"}` on a clean instance: `SchoolActivityStaff::board()` gets null rows for the activity offer or sign-up schema. Add it once fixed. |
-| `GET /api/open-material/search` | answers 503: the installed integriq is too old to search open learning material. Add it once integriq has the search. |
 
-POST, PUT and DELETE routes are the next collection.
+`GET /api/open-material/search` is in: its 503 with a JSON error is learniq's own
+answer when integriq cannot search open learning material, so it is asserted as an
+error path (and will need updating when integriq gains the search).
+
+## learniq-api-write.postman_collection.json
+
+Every POST, PUT and DELETE route in `appinfo/routes.php`, one folder per controller,
+in the same pattern:
+
+- an anonymous call that must be refused (401/403), or for the public routes (LRS,
+  cmi5 fetch, credential verification, the portal) its anonymous answer.
+- a non-admin call that must answer 403 where the route is admin-only or role-gated.
+- the admin call with an empty JSON body and made-up ids: the error path (400, 404,
+  409, 422), or the app's own JSON 503/409 when an optional app or service is missing
+  (shillinq, planninq, cmi5 playback). The few idempotent ones (`PUT
+  /api/lesson-onboarding/folder`, `PUT /api/preferences/{key}`, `POST` then `DELETE
+  /api/timetable/feed`) assert their answer and its shape.
+
+Admin calls left out on purpose (their anonymous and non-admin refusals still run):
+key generation and rotation (`/api/credentials/admin/generate-key`,
+`/api/settings/signing-key/rotate`, `/api/cmi5/admin/generate-key`), settings writes
+(`/api/settings`, `/api/setup/config`, `/api/admin/action-matrix`,
+`/api/admin/store-registry`, `/api/admin/timetable-exchange`,
+`/api/l10n/ai-translated/reviewed`), `/api/credentials/migrate` (migrates every
+credential), the two `/api/today/.../reminders` routes (notify people) and
+`/api/settings/load` (the setup step calls it).
+
+Happy paths with seeded objects (create, then read back) are the next step; these
+two collections reach 240 of the 241 API routes.

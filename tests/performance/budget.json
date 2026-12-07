@@ -35,6 +35,18 @@
 			"reason": "Newman error paths only: a made-up id makes OpenRegister look in every magic table before it answers not found. Measured 230-315 ms on a clean NC34+PG16 php -S stack (7 Dec 2026, max of five runs), at the 300 ms PR budget; the lookup needs an OpenRegister speed pass."
 		},
 		{
+			"request": "POST /index.php/apps/learniq/api/*00000000-0000-4000-8000-000000000000*",
+			"budgetMs": 150,
+			"expires": "2027-03-01",
+			"reason": "Newman error paths only: a made-up id makes OpenRegister look in every magic table before it answers not found. Measured 230-315 ms on a clean NC34+PG16 php -S stack (7 Dec 2026, max of five runs), at the 300 ms PR budget; the lookup needs an OpenRegister speed pass."
+		},
+		{
+			"request": "PUT /index.php/apps/learniq/api/*00000000-0000-4000-8000-000000000000*",
+			"budgetMs": 150,
+			"expires": "2027-03-01",
+			"reason": "Newman error paths only: a made-up id makes OpenRegister look in every magic table before it answers not found. Measured 230-315 ms on a clean NC34+PG16 php -S stack (7 Dec 2026, max of five runs), at the 300 ms PR budget; the lookup needs an OpenRegister speed pass."
+		},
+		{
 			"request": "GET /index.php/apps/learniq/api/setup/status",
 			"budgetMs": 150,
 			"expires": "2027-03-01",
