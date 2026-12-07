@@ -27,6 +27,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\IUserManager;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -34,6 +35,9 @@ use PHPUnit\Framework\TestCase;
  */
 #[CoversClass(SubjectStandingReader::class)]
 #[CoversClass(ReadableCopies::class)]
+#[UsesClass(\OCA\Learniq\Support\ObjectRow::class)]
+#[UsesClass(\OCA\Learniq\Grading\NextMarkEffect::class)]
+#[UsesClass(\OCA\Learniq\Grading\SubjectStanding::class)]
 class SubjectStandingReaderTest extends TestCase {
 
 	private const PLAN = [

@@ -41,9 +41,13 @@ class RegisterSeedObjectsTest extends TestCase {
 	/**
 	 * The schemas whose rows the register may seed: shared reference codes the
 	 * example sets point at by code (example-sets spec, "A set does not
-	 * re-ship a row the register seeds").
+	 * re-ship a row the register seeds"), plus learniq's own WCAG 2.1
+	 * conformance record (accessibility-evidence spec, "Learniq's own
+	 * conformance record shows every WCAG 2.1 A and AA criterion as passing"):
+	 * one statement and its criterion results describe
+	 * the app itself, so every install carries them.
 	 */
-	private const REFERENCE_SCHEMAS = ['regulation'];
+	private const REFERENCE_SCHEMAS = ['regulation', 'accessibility-statement', 'accessibility-criterion-result'];
 
 	/**
 	 * The register's seed objects as shipped.

@@ -36,6 +36,7 @@ use RuntimeException;
  * @uses   \OCA\Learniq\Service\Today\TodayContext
  * @uses   \OCA\Learniq\Service\Today\PlacementFacts
  * @uses   \OCA\Learniq\Service\Today\ExamFacts
+ * @uses   \OCA\Learniq\Service\Today\TodayTiles
  */
 class FirstTodayServiceTest extends TestCase {
 

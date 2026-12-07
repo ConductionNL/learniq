@@ -61,6 +61,8 @@ use RuntimeException;
 #[UsesClass(CommercialCourseCheck::class)]
 #[UsesClass(IntegrityListenerRegistrar::class)]
 #[UsesClass(ActorForwarding::class)]
+#[UsesClass(\OCA\Learniq\BackgroundJob\ForwardedJob::class)]
+#[UsesClass(\OCA\Learniq\Listener\Registrar\EvidenceFreezeListenerRegistrar::class)]
 class NonCommercialWithholdingTest extends TestCase {
 
 	private const COURSE = 'c0000000-0000-4000-8000-00000000c001';

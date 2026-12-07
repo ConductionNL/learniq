@@ -36,6 +36,8 @@ use Psr\Log\NullLogger;
  * Tests for TimetableDayNoticeHandler: one message per group per day, on the first changed lesson.
  *
  * @covers \OCA\Learniq\Listener\TimetableDayNoticeHandler
+ * @uses   \OCA\Learniq\Service\ListenerSchemaResolver
+ * @uses   \OCA\Learniq\Service\TimetableDayNotice
  */
 class TimetableDayNoticeHandlerTest extends TestCase {
 

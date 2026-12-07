@@ -42,6 +42,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @uses   \OCA\Learniq\Service\Portal\CourseDayLines
  * @uses   \OCA\Learniq\Support\SerialisedRow
  * @uses   \OCA\Learniq\Support\TextValue
+ * @uses   \OCA\Learniq\Service\Portal\PortalAnswers
  */
 class EmployerBookingOrganisationTest extends TestCase {
 

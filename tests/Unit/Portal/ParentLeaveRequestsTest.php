@@ -33,6 +33,18 @@ use PHPUnit\Framework\TestCase;
  * A guardian asks leave for her own child, reads the decision and sees what still waits.
  *
  * @covers \OCA\Learniq\Portal\ParentLeaveRequests
+ * @uses   \OCA\Learniq\Portal\ExcuseAttachmentField
+ * @uses   \OCA\Learniq\Portal\ExcuseRecoveryAction
+ * @uses   \OCA\Learniq\Portal\ParentApplication
+ * @uses   \OCA\Learniq\Portal\ParentDocumentsPage
+ * @uses   \OCA\Learniq\Portal\ParentInboxCollections
+ * @uses   \OCA\Learniq\Portal\ParentPermissionSlips
+ * @uses   \OCA\Learniq\Portal\ParentPortalCollections
+ * @uses   \OCA\Learniq\Portal\ParentRecordPage
+ * @uses   \OCA\Learniq\Portal\ParentSitePages
+ * @uses   \OCA\Learniq\Portal\PortalContributionProvider
+ * @uses   \OCA\Learniq\Portal\PortalFieldWords
+ * @uses   \OCA\Learniq\Portal\PortalLabelTranslator
  */
 class ParentLeaveRequestsTest extends TestCase {
 

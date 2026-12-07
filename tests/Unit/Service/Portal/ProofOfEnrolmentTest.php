@@ -63,6 +63,9 @@ use RuntimeException;
 #[UsesClass(PortalLearner::class)]
 #[UsesClass(PortalOutcome::class)]
 #[UsesClass(FleetAppId::class)]
+#[UsesClass(\OCA\Learniq\Service\Portal\EnrolmentDocument::class)]
+#[UsesClass(\OCA\Learniq\Service\Portal\PdfTarget::class)]
+#[UsesClass(\OCA\Learniq\Service\Portal\RecordPdf::class)]
 class ProofOfEnrolmentTest extends TestCase {
 
 	/**

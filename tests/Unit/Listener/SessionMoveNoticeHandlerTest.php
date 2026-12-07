@@ -40,6 +40,7 @@ use Psr\Log\NullLogger;
  * Tests for SessionMoveNoticeHandler: one lesson moved to another room or time.
  *
  * @covers \OCA\Learniq\Listener\SessionMoveNoticeHandler
+ * @uses   \OCA\Learniq\Service\ListenerSchemaResolver
  */
 class SessionMoveNoticeHandlerTest extends TestCase {
 

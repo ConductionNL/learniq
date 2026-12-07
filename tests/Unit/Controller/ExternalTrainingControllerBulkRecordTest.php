@@ -39,6 +39,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\Learniq\Controller\ExternalTrainingController
+ * @uses   \OCA\Learniq\Service\ExternalTrainingCredentialIssuer
  */
 class ExternalTrainingControllerBulkRecordTest extends TestCase {
 

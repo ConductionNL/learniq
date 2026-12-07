@@ -39,6 +39,7 @@ use RuntimeException;
  * @covers \OCA\Learniq\BackgroundJob\AttendanceWindowSweepJob
  * @uses   \OCA\Learniq\Support\SchoolYear
  * @uses   \OCA\Learniq\Support\ObjectRow
+ * @uses   \OCA\Learniq\Service\Calendar\SchoolYear
  */
 class AttendanceWindowSweepJobTest extends TestCase {
 
