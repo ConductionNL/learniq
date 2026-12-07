@@ -51,6 +51,13 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
  * Tests for the curated agent tools.
+ *
+ * @covers \OCA\Learniq\Service\LearniqAgentTools
+ * @uses   \OCA\Learniq\Mcp\LearniqScannableServices
+ * @uses   \OCA\Learniq\Service\AgentToolAnswer
+ * @uses   \OCA\Learniq\Service\AssignmentGradePlan
+ * @uses   \OCA\Learniq\Service\CredentialLearner
+ * @uses   \OCA\Learniq\Service\LearnerRefResolver
  */
 class LearniqAgentToolsTest extends TestCase {
 
@@ -90,6 +97,27 @@ class LearniqAgentToolsTest extends TestCase {
 	private int $reads = 0;
 
 	/**
+	 * Whether a user is signed in.
+	 *
+	 * @var bool
+	 */
+	private bool $signedIn = true;
+
+	/**
+	 * When true, find() and findAll() throw (OpenRegister unavailable).
+	 *
+	 * @var bool
+	 */
+	private bool $readsFail = false;
+
+	/**
+	 * When true, findAll() returns entities instead of arrays.
+	 *
+	 * @var bool
+	 */
+	private bool $entityRows = false;
+
+	/**
 	 * Build the tools over in-memory objects.
 	 *
 	 * @return LearniqAgentTools
@@ -103,6 +131,10 @@ class LearniqAgentToolsTest extends TestCase {
 				$register = $options?->register;
 				$schema = $options?->schema;
 				$this->reads++;
+				if ($this->readsFail === true) {
+					throw new RuntimeException('register down');
+				}
+
 				foreach ($this->objects[(string)$schema] ?? [] as $row) {
 					if (($row['id'] ?? null) === $id) {
 						return $this->entity(data: $row);
@@ -115,6 +147,10 @@ class LearniqAgentToolsTest extends TestCase {
 		$objects->method('findAll')->willReturnCallback(
 			function (array $config): array {
 				$this->reads++;
+				if ($this->readsFail === true) {
+					throw new RuntimeException('register down');
+				}
+
 				$filters = $config['filters'];
 				$schema  = $filters['schema'];
 				unset($filters['register'], $filters['schema']);
@@ -137,7 +173,12 @@ class LearniqAgentToolsTest extends TestCase {
 					)
 				);
 
-				return array_slice($matches, (int)($config['offset'] ?? 0), $config['limit'] ?? null);
+				$page = array_slice($matches, (int)($config['offset'] ?? 0), $config['limit'] ?? null);
+				if ($this->entityRows === true) {
+					return array_map(fn (array $row): ObjectEntity => $this->entity(data: $row), $page);
+				}
+
+				return $page;
 			}
 		);
 		$objects->method('saveObject')->willReturnCallback(
@@ -158,7 +199,15 @@ class LearniqAgentToolsTest extends TestCase {
 		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('teacher1');
 		$session = $this->createMock(IUserSession::class);
-		$session->method('getUser')->willReturn($user);
+		$session->method('getUser')->willReturnCallback(
+			function () use ($user): ?IUser {
+				if ($this->signedIn === false) {
+					return null;
+				}
+
+				return $user;
+			}
+		);
 
 		$auth = $this->createMock(ActionAuthService::class);
 		$auth->method('requireAction')->willReturnCallback(
@@ -443,4 +492,99 @@ class LearniqAgentToolsTest extends TestCase {
 			);
 		}
 	}//end testTheAppRegistersScannableServicesAndNoToolProvider()
+
+	/**
+	 * Without a signed-in user every write tool refuses and nothing is read.
+	 *
+	 * @return void
+	 */
+	public function testNobodySignedInIsRefused(): void {
+		$this->signedIn = false;
+		$this->objects = ['course' => [['id' => 'c1']]];
+		$tools = $this->tools();
+
+		self::assertSame(expected: 'invalid', actual: $tools->enrolLearner(learnerId: 'pupil1', courseId: 'c1')['error']['code']);
+		self::assertSame(expected: 'forbidden', actual: $tools->gradeSubmission(submissionId: 'sub1', value: 7.5)['error']['code']);
+		self::assertSame(expected: 'invalid', actual: $tools->listExpiringCredentials(before: '2026-12-31')['error']['code']);
+		self::assertSame(expected: 0, actual: $this->reads);
+		self::assertSame(expected: [], actual: $this->saves);
+	}//end testNobodySignedInIsRefused()
+
+	/**
+	 * An unknown course, session or submission is not found and nothing is saved.
+	 *
+	 * @return void
+	 */
+	public function testUnknownTargetsAreNotFound(): void {
+		$tools = $this->tools();
+
+		$enrol = $tools->enrolLearner(learnerId: 'pupil1', courseId: 'nope');
+		$attend = $tools->recordAttendance(sessionId: 'nope', learnerId: 'pupil1', status: 'present');
+		$grade = $tools->gradeSubmission(submissionId: 'nope', value: 7.0);
+
+		foreach ([$enrol, $attend, $grade] as $answer) {
+			self::assertSame(expected: 'not_found', actual: $answer['error']['code']);
+		}
+
+		self::assertSame(expected: [], actual: $this->saves);
+	}//end testUnknownTargetsAreNotFound()
+
+	/**
+	 * A register that cannot be read is treated as nothing found.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableRegisterFindsNothing(): void {
+		$this->objects = ['credential' => [['id' => 'cr1', 'lifecycle' => 'issued', 'expiresAt' => '2026-01-01']]];
+		$this->readsFail = true;
+		$tools = $this->tools();
+
+		self::assertSame(expected: 'not_found', actual: $tools->enrolLearner(learnerId: 'pupil1', courseId: 'c1')['error']['code']);
+		self::assertSame(
+			expected: ['ok' => true, 'credentials' => [], 'truncated' => false],
+			actual: $tools->listExpiringCredentials(before: '2026-12-31')
+		);
+	}//end testAnUnreadableRegisterFindsNothing()
+
+	/**
+	 * A date that is no date is invalid; a course filter narrows the scan; entity rows read as arrays.
+	 *
+	 * @return void
+	 */
+	public function testExpiringCredentialsValidateTheDateAndFilterByCourse(): void {
+		$this->entityRows = true;
+		$this->objects = [
+			'credential' => [
+				['id' => 'cr1', 'lifecycle' => 'issued', 'courseId' => 'c1', 'expiresAt' => '2026-01-01'],
+				['id' => 'cr2', 'lifecycle' => 'issued', 'courseId' => 'c2', 'expiresAt' => '2026-01-01'],
+			],
+			'course'     => [['id' => 'c1', 'title' => 'BHV']],
+		];
+		$tools = $this->tools();
+
+		$invalid = $tools->listExpiringCredentials(before: 'not a date');
+		self::assertSame(expected: 'invalid', actual: $invalid['error']['code']);
+
+		$result = $tools->listExpiringCredentials(before: '2026-12-31', courseId: 'c1');
+		self::assertSame(expected: ['cr1'], actual: array_column($result['credentials'], 'credentialId'));
+		self::assertSame(expected: 'BHV', actual: $result['credentials'][0]['courseTitle']);
+	}//end testExpiringCredentialsValidateTheDateAndFilterByCourse()
+
+	/**
+	 * An existing attendance record without an id is written as a new record.
+	 *
+	 * @return void
+	 */
+	public function testAnExistingRecordWithoutAnIdIsCreatedAfresh(): void {
+		$this->objects = [
+			'session'           => [['id' => 's1', 'cohortId' => 'k1']],
+			'attendance-record' => [['sessionId' => 's1', 'learnerId' => 'pupil1']],
+		];
+
+		$result = $this->tools()->recordAttendance(sessionId: 's1', learnerId: 'pupil1', status: 'present');
+
+		self::assertTrue(condition: $result['ok']);
+		self::assertTrue(condition: $result['created']);
+		self::assertNull(actual: $this->saves[0][2]);
+	}//end testAnExistingRecordWithoutAnIdIsCreatedAfresh()
 }//end class
