@@ -107,7 +107,7 @@ OC.L10N.register(
         "Grade: {grade} / {max}": "Hinne: {grade} / {max}",
         "Mark submission": "Hinda esitamist",
         "Assignment: {title}": "Ülesanne: {title}",
-        "Late — {penalty}% penalty": "Hilinenenud — {penalty}% karistus",
+        "Late, {penalty}% penalty": "Hilinenenud, {penalty}% karistus",
         "_Learner: {ids}_::_Learners: {ids}_": ["Õppija: {ids}","Õppijad: {ids}"],
         "Submitted files": "Esitatud failid",
         "No files attached.": "Faile pole lisatud.",

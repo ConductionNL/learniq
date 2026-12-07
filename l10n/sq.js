@@ -107,7 +107,7 @@ OC.L10N.register(
         "Grade: {grade} / {max}": "Nota: {grade} / {max}",
         "Mark submission": "Vlerëso dorëzimin",
         "Assignment: {title}": "Detyra: {title}",
-        "Late — {penalty}% penalty": "Me vonesë — penalizim {penalty}%",
+        "Late, {penalty}% penalty": "Me vonesë, penalizim {penalty}%",
         "_Learner: {ids}_::_Learners: {ids}_": ["Nxënës: {ids}","Nxënës: {ids}"],
         "Submitted files": "Skedarët e dorëzuar",
         "No files attached.": "Nuk ka skedarë të bashkangjitur.",

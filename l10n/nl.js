@@ -353,7 +353,7 @@ OC.L10N.register(
         "Grade: {grade} / {max}": "Cijfer: {grade} / {max}",
         "Mark submission": "Inzending beoordelen",
         "Assignment: {title}": "Opdracht: {title}",
-        "Late — {penalty}% penalty": "Te laat — {penalty}% toeslag",
+        "Late, {penalty}% penalty": "Te laat, {penalty}% toeslag",
         "_Learner: {ids}_::_Learners: {ids}_": ["Cursist: {ids}","Cursisten: {ids}"],
         "Submitted files": "Ingediende bestanden",
         "No files attached.": "Geen bestanden bijgevoegd.",

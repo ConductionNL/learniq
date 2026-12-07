@@ -106,7 +106,7 @@
         "Grade: {grade} / {max}": "Grad: {grade} / {max}",
         "Mark submission": "Immarka s-sottomissjoni",
         "Assignment: {title}": "Assignment: {title}",
-        "Late — {penalty}% penalty": "Tard — penali ta' {penalty}%",
+        "Late, {penalty}% penalty": "Tard, penali ta' {penalty}%",
         "_Learner: {ids}_::_Learners: {ids}_": [
             "Student: {ids}",
             "Studenti: {ids}",

@@ -107,7 +107,7 @@ OC.L10N.register(
         "Grade: {grade} / {max}": "Nota: {grade} / {max}",
         "Mark submission": "Marcar submissão",
         "Assignment: {title}": "Tarefa: {title}",
-        "Late — {penalty}% penalty": "Atrasado — penalização de {penalty}%",
+        "Late, {penalty}% penalty": "Atrasado, penalização de {penalty}%",
         "_Learner: {ids}_::_Learners: {ids}_": ["Estudante: {ids}","Estudantes: {ids}"],
         "Submitted files": "Ficheiros submetidos",
         "No files attached.": "Nenhum ficheiro anexado.",

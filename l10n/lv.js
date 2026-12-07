@@ -107,7 +107,7 @@ OC.L10N.register(
         "Grade: {grade} / {max}": "Atzīme: {grade} / {max}",
         "Mark submission": "Atzīmēt iesniegumu",
         "Assignment: {title}": "Uzdevums: {title}",
-        "Late — {penalty}% penalty": "Nokavēts — {penalty}% sods",
+        "Late, {penalty}% penalty": "Nokavēts, {penalty}% sods",
         "_Learner: {ids}_::_Learners: {ids}_": ["Studenti: {ids}","Students: {ids}","Studenti: {ids}"],
         "Submitted files": "Iesniegtie faili",
         "No files attached.": "Nav pievienotu failu.",

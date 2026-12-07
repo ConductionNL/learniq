@@ -107,7 +107,7 @@ OC.L10N.register(
         "Grade: {grade} / {max}": "Grad: {grade} / {max}",
         "Mark submission": "Immarka s-sottomissjoni",
         "Assignment: {title}": "Assignment: {title}",
-        "Late — {penalty}% penalty": "Tard — penali ta' {penalty}%",
+        "Late, {penalty}% penalty": "Tard, penali ta' {penalty}%",
         "_Learner: {ids}_::_Learners: {ids}_": ["Student: {ids}","Studenti: {ids}","Studenti: {ids}","Studenti: {ids}"],
         "Submitted files": "Fajls mibgħuta",
         "No files attached.": "L-ebda fajl mehmuż.",
