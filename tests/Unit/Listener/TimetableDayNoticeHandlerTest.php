@@ -26,8 +26,13 @@ namespace OCA\Learniq\Tests\Unit\Listener;
 use OCA\Learniq\Listener\TimetableDayNoticeHandler;
 use OCA\Learniq\Tests\Support\TransitionScope;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\Learniq\Tests\Support\OrEntityFactory;
 use OCA\OpenRegister\Event\ObjectTransitionedEvent;
+use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\OpenRegister\Service\ObjectService;
+use OCP\EventDispatcher\Event;
+use Psr\Log\LoggerInterface;
+use RuntimeException;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
@@ -165,4 +170,62 @@ class TimetableDayNoticeHandlerTest extends TestCase {
 		self::assertNull($this->saved[0]['noticeText']);
 		self::assertSame('Het 7e uur lichamelijke opvoeding vervalt.', $this->saved[1]['noticeText']);
 	}//end testTheMessageMovesWhenTheFirstChangeIsUndone()
+
+	/**
+	 * An update of a lesson writes the day's message; lessons stored as entities are read too.
+	 *
+	 * @return void
+	 */
+	public function testAnUpdatedLessonWritesTheDayFromEntities(): void {
+		$this->stored = array_map(static fn (array $row): ObjectEntity => OrEntityFactory::make(data: $row, schema: 'session'), $this->stored);
+		$lesson = OrEntityFactory::make(data: ['id' => 'les-7', 'cohortId' => '3hv-b', 'startsAt' => '2026-10-05T14:30:00+02:00'], schema: 'session');
+
+		$this->handler()->handle(event: new ObjectUpdatedEvent($lesson));
+
+		self::assertSame(expected: ['les-3'], actual: array_column($this->saved, 'id'));
+		self::assertSame(expected: 'Roosterwijziging voor maandag 5 oktober', actual: $this->saved[0]['noticeSubject']);
+	}//end testAnUpdatedLessonWritesTheDayFromEntities()
+
+	/**
+	 * Writes of another schema or register, other events and lessons without a group or a day write nothing.
+	 *
+	 * @return void
+	 */
+	public function testWhatIsNotALessonOfAGroupDayIsIgnored(): void {
+		$this->objectService->expects($this->never())->method('findAll');
+		$handler = $this->handler();
+
+		$handler->handle(event: new ObjectUpdatedEvent(OrEntityFactory::make(data: $this->stored[0], schema: 'cohort')));
+		$handler->handle(event: new ObjectUpdatedEvent(OrEntityFactory::make(data: $this->stored[0], schema: 'session', register: 'opencatalogi')));
+		$handler->handle(event: new Event());
+
+		$other = $this->createMock(originalClassName: ObjectTransitionedEvent::class);
+		$other->method('getRegister')->willReturn(TransitionScope::LEARNIQ_REGISTER_ID);
+		$other->method('getSchema')->willReturn(TransitionScope::schemaId('cohort'));
+		$other->expects($this->never())->method('getObject');
+		$handler->handle(event: $other);
+
+		$handler->handle(event: $this->cancelled(lesson: array_merge($this->stored[2], ['cohortId' => ''])));
+		$handler->handle(event: $this->cancelled(lesson: array_merge($this->stored[2], ['startsAt' => null])));
+
+		self::assertSame(expected: [], actual: $this->saved);
+	}//end testWhatIsNotALessonOfAGroupDayIsIgnored()
+
+	/**
+	 * A failing read is logged with the group and the day, not thrown.
+	 *
+	 * @return void
+	 */
+	public function testAFailingWriteIsLogged(): void {
+		$objectService = $this->createMock(originalClassName: ObjectService::class);
+		$objectService->method('findAll')->willThrowException(new RuntimeException(message: 'database gone'));
+		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')->with(
+			'[TimetableDayNoticeHandler] Could not write the day message of group {cohort} on {day}: {msg}',
+			['cohort' => '3hv-b', 'day' => '2026-10-05', 'msg' => 'database gone']
+		);
+		$handler = new TimetableDayNoticeHandler(objectService: $objectService, schemas: TransitionScope::resolver(), logger: $logger);
+
+		$handler->handle(event: $this->cancelled(lesson: $this->stored[2]));
+	}//end testAFailingWriteIsLogged()
 }//end class
