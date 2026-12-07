@@ -34,15 +34,23 @@ use OCA\OpenRegister\Service\ObjectService;
 use OCA\Learniq\Exception\IntegriqUnavailableException;
 use OCA\Learniq\Lifecycle\AttendanceFlagCreationHandler;
 use OCA\Learniq\Service\IntegriqExchangeClient;
+use OCA\Learniq\Service\ListenerSchemaResolver;
+use OCA\Learniq\Tests\Support\TransitionScope;
 use OCA\Learniq\Tests\Support\OrEntityFactory;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
+use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
  * Tests for AttendanceFlagCreationHandler::handle() on the check-threshold transition.
  */
+#[CoversClass(AttendanceFlagCreationHandler::class)]
+#[UsesClass(ListenerSchemaResolver::class)]
+#[UsesClass(IntegriqUnavailableException::class)]
 class AttendanceFlagCreationHandlerTest extends TestCase {
 
 	/**
@@ -424,4 +432,107 @@ class AttendanceFlagCreationHandlerTest extends TestCase {
 			self::assertFalse($write['rbac'], 'attendance-flag is written with _rbac: false');
 		}
 	}//end testAttendanceFlagIsWrittenAsTheSystem()
+
+	/**
+	 * A transition of another register or of another schema creates no flag.
+	 *
+	 * @return void
+	 */
+	public function testAnotherRegisterOrSchemaIsIgnored(): void {
+		foreach ([['opencatalogi', 'attendance-threshold'], ['learniq', 'session']] as [$register, $schema]) {
+			$objectService = $this->createMock(originalClassName: ObjectService::class);
+			$objectService->expects($this->never())->method('findAll');
+			$objectService->expects($this->never())->method('saveObject');
+			$event = $this->createMock(originalClassName: ObjectTransitionedEvent::class);
+			$event->method('getRegister')->willReturn($register);
+			$event->method('getSchema')->willReturn($schema);
+			$event->method('getAction')->willReturn('check-threshold');
+			$event->expects($this->never())->method('getObject');
+
+			$handler = new AttendanceFlagCreationHandler(
+				objectService: $objectService,
+				integriq: $this->createMock(originalClassName: IntegriqExchangeClient::class),
+				logger: new NullLogger(),
+				schemas: TransitionScope::resolver()
+			);
+			$handler->handle(event: $event);
+		}
+	}//end testAnotherRegisterOrSchemaIsIgnored()
+
+	/**
+	 * A threshold without an id falls back to its uuid; the learner's mentor
+	 * comes from the profile's managerId, read from an entity.
+	 *
+	 * @return void
+	 */
+	public function testUuidFallbackAndMentorFromAnEntityProfile(): void {
+		$handler = $this->makeHandler();
+		$profile = OrEntityFactory::make(data: ['ncUserId' => 'learner-1', 'managerId' => 'mentor-9'], schema: 'learner-profile');
+		$this->findAllResults['learner-profile'] = [$profile];
+
+		$handler->handle(
+			event: $this->makeEvent(
+				thresholdData: ['id' => '', 'uuid' => 'threshold-u', 'learnerId' => 'learner-1', 'unexcusedLesuren' => 12, 'checkedWindowStart' => '2026-08-01']
+			)
+		);
+
+		self::assertCount(expectedCount: 1, haystack: $this->savedObjects);
+		$flag = $this->savedObjects[0]['object'];
+		self::assertSame(
+			expected: ['threshold-u', 'learner-1', 'mentor-9', 12.0],
+			actual: [$flag['attendanceThresholdId'], $flag['learnerId'], $flag['mentorId'], $flag['metricValue']]
+		);
+	}//end testUuidFallbackAndMentorFromAnEntityProfile()
+
+	/**
+	 * A profile with an empty or missing managerId gives no mentor; one with a managerId as an array gives it.
+	 *
+	 * @return void
+	 */
+	public function testMentorFromAnArrayProfile(): void {
+		$threshold = ['id' => 'threshold-1', 'checkedLearnerId' => 'learner-1', 'checkedMetricValue' => 3, 'checkedWindowStart' => '2026-08-01'];
+		$mentors = [];
+		foreach ([[['managerId' => '']], [['ncUserId' => 'learner-1']], [['managerId' => 'mentor-2']]] as $profiles) {
+			$this->savedObjects = [];
+			$handler = $this->makeHandler();
+			$this->findAllResults['learner-profile'] = $profiles;
+			$handler->handle(event: $this->makeEvent(thresholdData: $threshold));
+			$mentors[] = $this->savedObjects[0]['object']['mentorId'];
+		}
+
+		self::assertSame(expected: [null, null, 'mentor-2'], actual: $mentors);
+	}//end testMentorFromAnArrayProfile()
+
+	/**
+	 * A saved flag without an id asks integriq for no job, and says so.
+	 *
+	 * @return void
+	 */
+	public function testASavedFlagWithoutIdAsksForNoJob(): void {
+		$objectService = $this->createMock(originalClassName: ObjectService::class);
+		$objectService->method('findAll')->willReturn([]);
+		$saved = OrEntityFactory::make(data: ['learnerId' => 'learner-1'], schema: 'attendance-flag');
+		$objectService->expects($this->once())->method('saveObject')->willReturn($saved);
+		$integriq = $this->createMock(originalClassName: IntegriqExchangeClient::class);
+		$integriq->expects($this->never())->method('requestJob');
+		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')->with(
+			'[AttendanceFlagCreationHandler] The saved flag has no id, so no exchange job is requested.'
+		);
+
+		$handler = new AttendanceFlagCreationHandler(
+			objectService: $objectService,
+			integriq: $integriq,
+			logger: $logger,
+			schemas: TransitionScope::resolver()
+		);
+		$handler->handle(
+			event: $this->makeEvent(
+				thresholdData: [
+					'id' => 'threshold-1', 'checkedLearnerId' => 'learner-1', 'checkedMetricValue' => 3,
+					'onCross' => ['dataExchangeTarget' => 'leerplicht'],
+				]
+			)
+		);
+	}//end testASavedFlagWithoutIdAsksForNoJob()
 }//end class

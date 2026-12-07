@@ -16,12 +16,17 @@ namespace OCA\Learniq\Tests\Unit\Service\Today;
 use DateTimeImmutable;
 use DateTimeZone;
 use OCA\Learniq\Service\Today\AbsentToday;
+use OCA\Learniq\Service\Today\LessonsToday;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * @spec openspec/specs/dashboard/spec.md#requirement-a-teachers-today-lists-the-pupils-absent-in-her-lessons-with-why
  */
+#[CoversClass(AbsentToday::class)]
+#[UsesClass(LessonsToday::class)]
 class AbsentTodayTest extends TestCase {
 
 	/**
@@ -169,4 +174,68 @@ class AbsentTodayTest extends TestCase {
 		self::assertSame(0, $answer['pupils']);
 		self::assertSame('of 0 pupils', $answer['pupilsLine']);
 	}//end testNoLessonOfHersNoRows()
+
+	/**
+	 * Every reason category without the parent's words, an hour range, and
+	 * each kind of reporter; a pupil without a profile shows by id.
+	 *
+	 * @return void
+	 */
+	public function testEveryReasonAndReporter(): void {
+		$group = [
+			'cohort' => ['id' => 'g1', 'learnerIds' => ['a', 'b', 'c', 'd', 'e', 'f']],
+			'sessions' => [self::lesson(id: 's1', hour: 2, start: '09:20', courseId: 'nl')],
+			'reportRows' => [
+				'a' => [
+					'reasonKind' => 'medical-appointment', 'reason' => '  ', 'fromLessonHour' => 1, 'toLessonHour' => 3,
+					'submittedBy' => 'a', 'created' => '2026-10-05T06:05:00Z',
+				],
+				'b' => ['reasonKind' => 'family-circumstance', 'fromLessonHour' => '2'],
+				'c' => ['reasonKind' => 'religious-observance', 'submittedBy' => 'secretariaat', 'created' => '2026-10-05T07:00:00+02:00'],
+				'd' => ['reasonKind' => 'bereavement', 'created' => 'not a moment'],
+				'e' => ['reasonKind' => 'other', 'fromLessonHour' => 2, 'toLessonHour' => 2],
+				'f' => ['reasonKind' => 'other', 'fromLessonHour' => 1],
+			],
+			'subjectTeachers' => ['nl' => ['pieter']],
+		];
+
+		$answer = (new AbsentToday(l10n: $this->l10n()))->rows(groups: [$group], profiles: [], uid: 'pieter', now: self::now());
+
+		self::assertSame(
+			expected: [
+				['a', 'a', 'Medical appointment in lesson hours 1 to 3 · reported by the pupil at 08:05'],
+				['b', 'b', 'Family circumstance in lesson hour 2'],
+				['c', 'c', 'Religious observance · reported at 07:00'],
+				['d', 'd', 'Bereavement'],
+				['e', 'e', 'Reported absent in lesson hour 2'],
+			],
+			actual: array_map(static fn (array $row): array => [$row['id'], $row['who'], $row['why']], $answer['rows']),
+			message: 'f\'s report covers only the 1st hour.'
+		);
+		self::assertTrue(condition: $answer['rows'][0]['reported']);
+		self::assertSame(expected: 'g1', actual: $answer['rows'][0]['cohortId']);
+	}//end testEveryReasonAndReporter()
+
+	/**
+	 * A lesson without an hour: the mark reads without one, and a report
+	 * with hours covers it.
+	 *
+	 * @return void
+	 */
+	public function testALessonWithoutAnHour(): void {
+		$lesson = self::lesson(id: 's1', hour: 1, start: '08:30', courseId: null);
+		unset($lesson['lessonHour']);
+		$group = [
+			'cohort' => ['id' => 'g1', 'name' => '3HV-B', 'learnerIds' => ['tim', 'noor']],
+			'sessions' => [$lesson, array_merge(self::lesson(id: 's0', hour: 1, start: '08:00', courseId: null), ['lifecycle' => 'cancelled'])],
+			'marks' => ['s1' => ['tim' => ['status' => 'absent'], 'noor' => ['status' => '']], 's0' => ['noor' => ['status' => 'absent']]],
+			'reportRows' => ['noor' => ['reasonKind' => 'other', 'reason' => 'Rijexamen', 'fromLessonHour' => 5]],
+		];
+
+		$answer = (new AbsentToday(l10n: $this->l10n()))->rows(groups: [$group], profiles: self::profiles(), uid: 'pieter', now: self::now());
+
+		self::assertSame(expected: ['Noor Bakker', 'Tim Bos'], actual: array_column($answer['rows'], 'name'));
+		self::assertSame(expected: ['Rijexamen in lesson hour 5', 'Absent'], actual: array_column($answer['rows'], 'why'));
+		self::assertSame(expected: [true, false], actual: array_column($answer['rows'], 'reported'));
+	}//end testALessonWithoutAnHour()
 }//end class

@@ -95,4 +95,41 @@ class TimetableDayNoticeTest extends TestCase {
 		self::assertSame('2026-10-05', TimetableDayNotice::dayOf(startsAt: '2026-10-04T22:30:00Z'));
 		self::assertSame('', TimetableDayNotice::dayOf(startsAt: null));
 	}//end testWhatCountsAsChanged()
+
+	/**
+	 * The fallbacks: no readable day, no title, no hour or start, no room, an
+	 * abbreviation kept as written, and lessons without a start last.
+	 *
+	 * @return void
+	 */
+	public function testFallbacks(): void {
+		self::assertSame(expected: 'Roosterwijziging', actual: TimetableDayNotice::subject(day: 'maandag'));
+		self::assertSame(expected: '', actual: TimetableDayNotice::dayOf(startsAt: 'not a moment'));
+		self::assertSame(expected: '', actual: TimetableDayNotice::dayOf(startsAt: '  '));
+		self::assertSame(
+			expected: 'De les vandaag vervalt.',
+			actual: TimetableDayNotice::sentence(session: ['title' => ' ', 'startsAt' => 'garbage', 'lifecycle' => 'cancelled'])
+		);
+		self::assertSame(
+			expected: 'Wiskunde is het 2e uur anders dan in je rooster.',
+			actual: TimetableDayNotice::sentence(session: ['title' => 'wiskunde', 'lessonHour' => '2', 'movedAt' => '2026-10-05T07:00:00Z'])
+		);
+		self::assertSame(
+			expected: 'Het 3e uur CKV vervalt.',
+			actual: TimetableDayNotice::sentence(session: ['title' => 'CKV', 'lessonHour' => 3, 'lifecycle' => 'cancelled'])
+		);
+		self::assertSame(
+			expected: 'Biologie zit het 1e uur in BIO-lab.',
+			actual: TimetableDayNotice::sentence(session: ['title' => 'Biologie', 'lessonHour' => 1, 'location' => 'BIO-lab', 'changeReasonKind' => 'room'])
+		);
+		self::assertSame(
+			expected: 'Het 1e uur biologie vervalt. Muziek vandaag vervalt.',
+			actual: TimetableDayNotice::text(
+				sessions: [
+					['title' => 'Muziek', 'lifecycle' => 'cancelled'],
+					['title' => 'Biologie', 'lessonHour' => 1, 'startsAt' => '2026-10-05T08:30:00+02:00', 'lifecycle' => 'cancelled'],
+				]
+			)
+		);
+	}//end testFallbacks()
 }//end class
