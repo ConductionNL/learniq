@@ -484,7 +484,272 @@
         "Teachers": "Għalliema",
         "Manager": "Maniġer",
         "Teachers of the course who may see and mark this attempt. Filled in by the server.": "Għalliema tal-kors li jistgħu jaraw u jimmarkaw dan it-tentattiv. Jimtela mis-server.",
-        "Manager of the learner, who may see this attempt. Filled in by the server.": "Maniġer tal-istudent, li jista jara dan it-tentattiv. Jimtela mis-server."
+        "Manager of the learner, who may see this attempt. Filled in by the server.": "Maniġer tal-istudent, li jista jara dan it-tentattiv. Jimtela mis-server.",
+        "_{count} month_::_{count} months_": [
+            "{count} xahar",
+            "{count} xhur",
+            "{count} xhur",
+            "{count} xhur"
+        ],
+        "_{remaining} of {capacity} seat remaining_::_{remaining} of {capacity} seats remaining_": [
+            "Fadal {remaining} minn {capacity} post",
+            "Fadal {remaining} minn {capacity} postijiet",
+            "Fadal {remaining} minn {capacity} postijiet",
+            "Fadal {remaining} minn {capacity} postijiet"
+        ],
+        "_Publish %n mark_::_Publish %n marks_": [
+            "Ippubblika %n marka",
+            "Ippubblika %n marki",
+            "Ippubblika %n marki",
+            "Ippubblika %n marki"
+        ],
+        "_Publish %n mark? Pupils and parents are notified according to their own settings._::_Publish %n marks? Pupils and parents are notified according to their own settings._": [
+            "Ippubblika %n marka? L-istudenti u l-ġenituri jiġu notifikati skont is-settings tagħhom.",
+            "Ippubblika %n marki? L-istudenti u l-ġenituri jiġu notifikati skont is-settings tagħhom.",
+            "Ippubblika %n marki? L-istudenti u l-ġenituri jiġu notifikati skont is-settings tagħhom.",
+            "Ippubblika %n marki? L-istudenti u l-ġenituri jiġu notifikati skont is-settings tagħhom."
+        ],
+        "_%n mark published._::_%n marks published._": [
+            "%n marka ġiet ippubblikata.",
+            "%n marki ġew ippubblikati.",
+            "%n marki ġew ippubblikati.",
+            "%n marki ġew ippubblikati."
+        ],
+        "_Each submission gets %n reviewer, allocated {strategy}._::_Each submission gets %n reviewers, allocated {strategy}._": [
+            "Kull sottomissjoni tieħu %n reviżur, allokat {strategy}.",
+            "Kull sottomissjoni tieħu %n reviżuri, allokati {strategy}.",
+            "Kull sottomissjoni tieħu %n reviżuri, allokati {strategy}.",
+            "Kull sottomissjoni tieħu %n reviżuri, allokati {strategy}."
+        ],
+        "_%n already has an open enrolment and is skipped._::_%n already have an open enrolment and are skipped._": [
+            "%n diġà għandu reġistrazzjoni miftuħa u jinqabeż.",
+            "%n diġà għandhom reġistrazzjoni miftuħa u jinqabżu.",
+            "%n diġà għandhom reġistrazzjoni miftuħa u jinqabżu.",
+            "%n diġà għandhom reġistrazzjoni miftuħa u jinqabżu."
+        ],
+        "_%n item imported._::_%n items imported._": [
+            "%n oġġett ġie importat.",
+            "%n oġġetti ġew importati.",
+            "%n oġġetti ġew importati.",
+            "%n oġġetti ġew importati."
+        ],
+        "_%n learner enrolled._::_%n learners enrolled._": [
+            "%n student ġie rreġistrat.",
+            "%n studenti ġew irreġistrati.",
+            "%n studenti ġew irreġistrati.",
+            "%n studenti ġew irreġistrati."
+        ],
+        "_%n learner will be enrolled._::_%n learners will be enrolled._": [
+            "%n student se jiġi rreġistrat.",
+            "%n studenti se jiġu rreġistrati.",
+            "%n studenti se jiġu rreġistrati.",
+            "%n studenti se jiġu rreġistrati."
+        ],
+        "_{shown} of {total} string_::_{shown} of {total} strings_": [
+            "{shown} minn {total} sekwenza",
+            "{shown} minn {total} sekwenzi",
+            "{shown} minn {total} sekwenzi",
+            "{shown} minn {total} sekwenzi"
+        ],
+        "_%n mark allocated._::_%n marks allocated._": [
+            "%n marka ġiet allokata.",
+            "%n marki ġew allokati.",
+            "%n marki ġew allokati.",
+            "%n marki ġew allokati."
+        ],
+        "_{credits} credit_::_{credits} credits_": [
+            "{credits} kreditu",
+            "{credits} krediti",
+            "{credits} krediti",
+            "{credits} krediti"
+        ],
+        "_%n free place_::_%n free places_": [
+            "%n post liberu",
+            "%n postijiet liberi",
+            "%n postijiet liberi",
+            "%n postijiet liberi"
+        ],
+        "_%n learner checked in_::_%n learners checked in_": [
+            "%n student irreġistra d-dħul",
+            "%n studenti rreġistraw id-dħul",
+            "%n studenti rreġistraw id-dħul",
+            "%n studenti rreġistraw id-dħul"
+        ],
+        "_%n issued certificate will be rebuilt and signed again._::_%n issued certificates will be rebuilt and signed again._": [
+            "%n ċertifikat maħruġ se jerġa' jinbena u jiġi ffirmat mill-ġdid.",
+            "%n ċertifikati maħruġa se jerġgħu jinbnew u jiġu ffirmati mill-ġdid.",
+            "%n ċertifikati maħruġa se jerġgħu jinbnew u jiġu ffirmati mill-ġdid.",
+            "%n ċertifikati maħruġa se jerġgħu jinbnew u jiġu ffirmati mill-ġdid."
+        ],
+        "_%n place free_::_%n places free_": [
+            "%n post liberu",
+            "%n postijiet liberi",
+            "%n postijiet liberi",
+            "%n postijiet liberi"
+        ],
+        "_{attended} of {given} hour_::_{attended} of {given} hours_": [
+            "{attended} minn {given} siegħa",
+            "{attended} minn {given} sigħat",
+            "{attended} minn {given} sigħat",
+            "{attended} minn {given} sigħat"
+        ],
+        "_%n pupil_::_%n pupils_": [
+            "%n alunn",
+            "%n alunni",
+            "%n alunni",
+            "%n alunni"
+        ],
+        "_{done} of {total} lesson completed_::_{done} of {total} lessons completed_": [
+            "{done} minn {total} lezzjoni mlestija",
+            "{done} minn {total} lezzjonijiet imlestija",
+            "{done} minn {total} lezzjonijiet imlestija",
+            "{done} minn {total} lezzjonijiet imlestija"
+        ],
+        "_{minutes} minute_::_{minutes} minutes_": [
+            "{minutes} minuta",
+            "{minutes} minuti",
+            "{minutes} minuti",
+            "{minutes} minuti"
+        ],
+        "_%n result from Edurep_::_%n results from Edurep_": [
+            "%n riżultat minn Edurep",
+            "%n riżultati minn Edurep",
+            "%n riżultati minn Edurep",
+            "%n riżultati minn Edurep"
+        ],
+        "_%n place left_::_%n places left_": [
+            "Fadal %n post",
+            "Fadal %n postijiet",
+            "Fadal %n postijiet",
+            "Fadal %n postijiet"
+        ],
+        "_%n certificate has no end date and stays valid without expiry._::_%n certificates have no end date and stay valid without expiry._": [
+            "%n ċertifikat m'għandux data tat-tmiem u jibqa' validu mingħajr skadenza.",
+            "%n ċertifikati m'għandhomx data tat-tmiem u jibqgħu validi mingħajr skadenza.",
+            "%n ċertifikati m'għandhomx data tat-tmiem u jibqgħu validi mingħajr skadenza.",
+            "%n ċertifikati m'għandhomx data tat-tmiem u jibqgħu validi mingħajr skadenza."
+        ],
+        "_{below} of {total} learner below the target level_::_{below} of {total} learners below the target level_": [
+            "{below} minn {total} student taħt il-livell mira",
+            "{below} minn {total} studenti taħt il-livell mira",
+            "{below} minn {total} studenti taħt il-livell mira",
+            "{below} minn {total} studenti taħt il-livell mira"
+        ],
+        "_%n enrolment to confirm_::_%n enrolments to confirm_": [
+            "%n reġistrazzjoni x'tikkonferma",
+            "%n reġistrazzjonijiet x'tikkonferma",
+            "%n reġistrazzjonijiet x'tikkonferma",
+            "%n reġistrazzjonijiet x'tikkonferma"
+        ],
+        "_{course} on {date} has %n participant. The minimum is {minimum}._::_{course} on {date} has %n participants. The minimum is {minimum}._": [
+            "{course} fil-{date} għandu %n parteċipant. Il-minimu huwa {minimum}.",
+            "{course} fil-{date} għandu %n parteċipanti. Il-minimu huwa {minimum}.",
+            "{course} fil-{date} għandu %n parteċipanti. Il-minimu huwa {minimum}.",
+            "{course} fil-{date} għandu %n parteċipanti. Il-minimu huwa {minimum}."
+        ],
+        "_On {date} there is still %n place free._::_On {date} there are still %n places free._": [
+            "Fil-{date} għad hemm %n post liberu.",
+            "Fil-{date} għad hemm %n postijiet liberi.",
+            "Fil-{date} għad hemm %n postijiet liberi.",
+            "Fil-{date} għad hemm %n postijiet liberi."
+        ],
+        "_%n trainer_::_%n trainers_": [
+            "%n trejner",
+            "%n trejners",
+            "%n trejners",
+            "%n trejners"
+        ],
+        "_{date}: {course} at {body}, %n participant_::_{date}: {course} at {body}, %n participants_": [
+            "{date}: {course} f'{body}, %n parteċipant",
+            "{date}: {course} f'{body}, %n parteċipanti",
+            "{date}: {course} f'{body}, %n parteċipanti",
+            "{date}: {course} f'{body}, %n parteċipanti"
+        ],
+        "_Week {week} · {range} · {count} lesson_::_Week {week} · {range} · {count} lessons_": [
+            "Ġimgħa {week} · {range} · {count} lezzjoni",
+            "Ġimgħa {week} · {range} · {count} lezzjonijiet",
+            "Ġimgħa {week} · {range} · {count} lezzjonijiet",
+            "Ġimgħa {week} · {range} · {count} lezzjonijiet"
+        ],
+        "_%n participant_::_%n participants_": [
+            "%n parteċipant",
+            "%n parteċipanti",
+            "%n parteċipanti",
+            "%n parteċipanti"
+        ],
+        "_%n came in today_::_%n came in today_": [
+            "%n daħal illum",
+            "%n daħlu llum",
+            "%n daħlu llum",
+            "%n daħlu llum"
+        ],
+        "_of %n pupil_::_of %n pupils_": [
+            "minn %n alunn",
+            "minn %n alunni",
+            "minn %n alunni",
+            "minn %n alunni"
+        ],
+        "_%1$s %n minute late_::_%1$s %n minutes late_": [
+            "%1$s %n minuta tard",
+            "%1$s %n minuti tard",
+            "%1$s %n minuti tard",
+            "%1$s %n minuti tard"
+        ],
+        "_%n lesson hour absent without notice_::_%n lesson hours absent without notice_": [
+            "%n siegħa ta' lezzjoni assenti mingħajr avviż",
+            "%n sigħat ta' lezzjoni assenti mingħajr avviż",
+            "%n sigħat ta' lezzjoni assenti mingħajr avviż",
+            "%n sigħat ta' lezzjoni assenti mingħajr avviż"
+        ],
+        "_%n subject below a pass, average %1$s_::_%n subjects below a pass, average %1$s_": [
+            "%n suġġett taħt il-pass, medja %1$s",
+            "%n suġġetti taħt il-pass, medja %1$s",
+            "%n suġġetti taħt il-pass, medja %1$s",
+            "%n suġġetti taħt il-pass, medja %1$s"
+        ],
+        "_Ill today. %n day ill since the summer_::_Ill today. %n days ill since the summer_": [
+            "Marid illum. %n jum marid mis-sajf",
+            "Marid illum. %n ijiem marid mis-sajf",
+            "Marid illum. %n ijiem marid mis-sajf",
+            "Marid illum. %n ijiem marid mis-sajf"
+        ],
+        "_%n pupil has not chosen a time yet. Choosing is possible until %1$s._::_%n pupils have not chosen a time yet. Choosing is possible until %1$s._": [
+            "%n alunn għadu ma għażilx ħin. Tista' tagħżel sa %1$s.",
+            "%n alunni għadhom ma għażlux ħin. Tista' tagħżel sa %1$s.",
+            "%n alunni għadhom ma għażlux ħin. Tista' tagħżel sa %1$s.",
+            "%n alunni għadhom ma għażlux ħin. Tista' tagħżel sa %1$s."
+        ],
+        "_And %n talk until %1$s_::_And %n talks until %1$s_": [
+            "U %n taħdita sa %1$s",
+            "U %n taħditiet sa %1$s",
+            "U %n taħditiet sa %1$s",
+            "U %n taħditiet sa %1$s"
+        ],
+        "_And %n free time until %1$s_::_And %n free times until %1$s_": [
+            "U %n ħin liberu sa %1$s",
+            "U %n ħinijiet liberi sa %1$s",
+            "U %n ħinijiet liberi sa %1$s",
+            "U %n ħinijiet liberi sa %1$s"
+        ],
+        "_%n pupil has been reminded to choose a time._::_%n pupils have been reminded to choose a time._": [
+            "%n alunn ġie mfakkar biex jagħżel ħin.",
+            "%n alunni ġew imfakkra biex jagħżlu ħin.",
+            "%n alunni ġew imfakkra biex jagħżlu ħin.",
+            "%n alunni ġew imfakkra biex jagħżlu ħin."
+        ],
+        "_%n lesson hour_::_%n lesson hours_": [
+            "%n siegħa ta' lezzjoni",
+            "%n sigħat ta' lezzjoni",
+            "%n sigħat ta' lezzjoni",
+            "%n sigħat ta' lezzjoni"
+        ],
+        "_of %n talk planned_::_of %n talks planned_": [
+            "minn %n taħdita ppjanata",
+            "minn %n taħditiet ippjanati",
+            "minn %n taħditiet ippjanati",
+            "minn %n taħditiet ippjanati"
+        ]
     },
-    "plurals": null
+    "plurals": null,
+    "pluralForm": "nplurals=4; plural=(n==1 ? 0 : n==0 || (n%100>1 && n%100<11) ? 1 : (n%100>10 && n%100<20) ? 2 : 3);"
 }

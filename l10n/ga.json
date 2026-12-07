@@ -46,7 +46,78 @@
         "Access code": "Cód rochtana",
         "The access code is not correct.": "Níl an cód rochtana ceart.",
         "Teachers": "Múinteoirí",
-        "Manager": "Bainisteoir"
+        "Manager": "Bainisteoir",
+        "_%n pupil_::_%n pupils_": [
+            "%n dalta",
+            "%n daltaí",
+            "%n daltaí"
+        ],
+        "_%n place left_::_%n places left_": [
+            "%n áit fágtha",
+            "%n áiteanna fágtha",
+            "%n áiteanna fágtha"
+        ],
+        "_%n came in today_::_%n came in today_": [
+            "Tháinig %n isteach inniu",
+            "Tháinig %n isteach inniu",
+            "Tháinig %n isteach inniu"
+        ],
+        "_of %n pupil_::_of %n pupils_": [
+            "as %n dalta",
+            "as %n daltaí",
+            "as %n daltaí"
+        ],
+        "_%1$s %n minute late_::_%1$s %n minutes late_": [
+            "%1$s %n nóiméad déanach",
+            "%1$s %n nóiméid déanach",
+            "%1$s %n nóiméid déanach"
+        ],
+        "_%n lesson hour absent without notice_::_%n lesson hours absent without notice_": [
+            "%n uair ranga as láthair gan fógra",
+            "%n uaireanta ranga as láthair gan fógra",
+            "%n uaireanta ranga as láthair gan fógra"
+        ],
+        "_%n subject below a pass, average %1$s_::_%n subjects below a pass, average %1$s_": [
+            "%n ábhar faoi bhun pas, meán %1$s",
+            "%n ábhair faoi bhun pas, meán %1$s",
+            "%n ábhair faoi bhun pas, meán %1$s"
+        ],
+        "_Ill today. %n day ill since the summer_::_Ill today. %n days ill since the summer_": [
+            "Tinn inniu. %n lá tinn ón samhradh",
+            "Tinn inniu. %n laethanta tinn ón samhradh",
+            "Tinn inniu. %n laethanta tinn ón samhradh"
+        ],
+        "_%n pupil has not chosen a time yet. Choosing is possible until %1$s._::_%n pupils have not chosen a time yet. Choosing is possible until %1$s._": [
+            "Níor roghnaigh %n dalta am fós. Is féidir roghnú go dtí %1$s.",
+            "Níor roghnaigh %n daltaí am fós. Is féidir roghnú go dtí %1$s.",
+            "Níor roghnaigh %n daltaí am fós. Is féidir roghnú go dtí %1$s."
+        ],
+        "_And %n talk until %1$s_::_And %n talks until %1$s_": [
+            "Agus %n comhrá go dtí %1$s",
+            "Agus %n comhráite go dtí %1$s",
+            "Agus %n comhráite go dtí %1$s"
+        ],
+        "_And %n free time until %1$s_::_And %n free times until %1$s_": [
+            "Agus %n am saor go dtí %1$s",
+            "Agus %n amanna saor go dtí %1$s",
+            "Agus %n amanna saor go dtí %1$s"
+        ],
+        "_%n pupil has been reminded to choose a time._::_%n pupils have been reminded to choose a time._": [
+            "Cuireadh i gcuimhne do %n dalta am a roghnú.",
+            "Cuireadh i gcuimhne do %n daltaí am a roghnú.",
+            "Cuireadh i gcuimhne do %n daltaí am a roghnú."
+        ],
+        "_%n lesson hour_::_%n lesson hours_": [
+            "%n uair ranga",
+            "%n uaireanta ranga",
+            "%n uaireanta ranga"
+        ],
+        "_of %n talk planned_::_of %n talks planned_": [
+            "as %n comhrá pleanáilte",
+            "as %n comhráite pleanáilte",
+            "as %n comhráite pleanáilte"
+        ]
     },
-    "plurals": null
+    "plurals": null,
+    "pluralForm": "nplurals=3; plural=(n==1 ? 0 : n==2 ? 1 : 2);"
 }
