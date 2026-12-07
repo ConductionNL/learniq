@@ -118,7 +118,7 @@ export default {
 
 		/**
 		 * @return {string[]} The labels of the required fields still empty.
-		 * @spec openspec/changes/own-conformance-record-passes-wcag-aa/tasks.md
+		 * @spec openspec/changes/archive/2026-12-07-own-conformance-record-passes-wcag-aa/tasks.md
 		 */
 		missingLabels() {
 			const labels = {

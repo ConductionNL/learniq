@@ -36,7 +36,7 @@ import { AUDIENCE, audiencePage } from './helpers/wcag-audience.ts'
  * One JSON record per page lands in WCAG_AUDIT_DIR (default
  * test-results/wcag-structure/<audience>).
  *
- * @e2e openspec/changes/own-conformance-record-passes-wcag-aa/tasks.md#1-audit
+ * @e2e openspec/changes/archive/2026-12-07-own-conformance-record-passes-wcag-aa/tasks.md#1-audit
  */
 
 const APP_BASE = '/index.php/apps/learniq'

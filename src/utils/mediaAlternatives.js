@@ -12,7 +12,7 @@
  * Plain ES module so it is importable from the Node test runner, same pattern
  * as `src/utils/captionTrack.js`.
  *
- * @spec openspec/changes/own-conformance-record-passes-wcag-aa/specs/accessibility-evidence/spec.md#requirement-a-video-material-carries-a-transcript-and-a-described-version
+ * @spec openspec/specs/accessibility-evidence/spec.md#requirement-a-video-material-carries-a-transcript-and-a-described-version
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
@@ -35,7 +35,7 @@ function address(value) {
  * @param {{transcript: string, described: string}} labels The link texts.
  * @return {Array<{kind: string, href: string, label: string}>} The links, empty when there are none.
  *
- * @spec openspec/changes/own-conformance-record-passes-wcag-aa/specs/accessibility-evidence/spec.md#requirement-a-video-material-carries-a-transcript-and-a-described-version
+ * @spec openspec/specs/accessibility-evidence/spec.md#requirement-a-video-material-carries-a-transcript-and-a-described-version
  */
 export function mediaAlternatives(material, labels = { transcript: 'Transcript', described: 'Version with audio description' }) {
 	const links = []

@@ -7,7 +7,7 @@
  hears what is missing without moving focus (WCAG 3.3.1, 4.1.3). The element
  stays in place (and visible) while empty, so the region is in the
  accessibility tree before its text changes.
- @spec openspec/changes/own-conformance-record-passes-wcag-aa/tasks.md
+ @spec openspec/changes/archive/2026-12-07-own-conformance-record-passes-wcag-aa/tasks.md
 -->
 <template>
 	<p class="dialog-missing-fields" aria-live="polite" data-testid="dialog-missing-fields">
@@ -29,7 +29,7 @@ export default {
 	computed: {
 		/**
 		 * @return {string} The line, or '' when nothing is missing.
-		 * @spec openspec/changes/own-conformance-record-passes-wcag-aa/tasks.md
+		 * @spec openspec/changes/archive/2026-12-07-own-conformance-record-passes-wcag-aa/tasks.md
 		 */
 		text() {
 			return missingFieldsLine(this.fields, (fields) => this.t('learniq', 'Fill in: {fields}', { fields }, undefined, { escape: false }))

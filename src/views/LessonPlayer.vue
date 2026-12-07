@@ -1163,7 +1163,7 @@ export default {
 		 * @param {object} material The Material object.
 		 * @return {object|null} The `<track>` attributes.
 		 *
-		 * @spec openspec/changes/own-conformance-record-passes-wcag-aa/specs/accessibility-evidence/spec.md#requirement-a-video-material-carries-its-captions
+		 * @spec openspec/specs/accessibility-evidence/spec.md#requirement-a-video-material-carries-its-captions
 		 */
 		captionsFor(material) {
 			return captionTrack(material, (lang) => this.t('learniq', 'Captions ({language})', { language: lang }))
@@ -1176,7 +1176,7 @@ export default {
 		 * @param {object} material The Material object.
 		 * @return {Array<object>} The links, empty when it names none.
 		 *
-		 * @spec openspec/changes/own-conformance-record-passes-wcag-aa/specs/accessibility-evidence/spec.md#requirement-a-video-material-carries-a-transcript-and-a-described-version
+		 * @spec openspec/specs/accessibility-evidence/spec.md#requirement-a-video-material-carries-a-transcript-and-a-described-version
 		 */
 		alternativesFor(material) {
 			return mediaAlternatives(material, {

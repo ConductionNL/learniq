@@ -21,7 +21,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/own-conformance-record-passes-wcag-aa/specs/accessibility-evidence/spec.md#requirement-learniqs-own-conformance-record-shows-every-wcag-21-a-and-aa-criterion-as-passing
+ * @spec openspec/specs/accessibility-evidence/spec.md#requirement-learniqs-own-conformance-record-shows-every-wcag-21-a-and-aa-criterion-as-passing
  */
 
 declare(strict_types=1);
@@ -63,7 +63,7 @@ class OwnConformanceRecordTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/own-conformance-record-passes-wcag-aa/specs/accessibility-evidence/spec.md#scenario-a-procurement-officer-reads-learniqs-conformance
+	 * @spec openspec/specs/accessibility-evidence/spec.md#scenario-a-procurement-officer-reads-learniqs-conformance
 	 */
 	public function testEveryCriterionPassesWithItsEvidence(): void {
 		$statements = self::shipped(schema: 'accessibility-statement');
@@ -100,7 +100,7 @@ class OwnConformanceRecordTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/own-conformance-record-passes-wcag-aa/specs/accessibility-evidence/spec.md#scenario-a-procurement-officer-reads-learniqs-conformance
+	 * @spec openspec/specs/accessibility-evidence/spec.md#scenario-a-procurement-officer-reads-learniqs-conformance
 	 */
 	public function testOnlyTheAuditsNotApplicableCriteriaAreNotAPass(): void {
 		$notApplicable = [];
