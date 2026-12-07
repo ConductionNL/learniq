@@ -24,6 +24,7 @@ use OCA\Learniq\Controller\ExamScheduleController;
 use OCA\Learniq\Service\ExamSittingOverview;
 use OCA\Learniq\Tests\Support\ExamScheduleFixture;
 use OCA\OpenRegister\Service\ObjectService;
+use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http;
 use OCP\IGroupManager;
 use OCP\IRequest;
@@ -120,6 +121,20 @@ class ExamSittingOverviewTest extends TestCase {
 	public function testAnUnknownSittingIsNull(): void {
 		self::assertNull($this->overview()->overview(sittingId: 'sit-nope'));
 	}//end testAnUnknownSittingIsNull()
+
+	/**
+	 * OpenRegister throws for an id it does not know; that is an unknown sitting too (404), not a crash (500).
+	 *
+	 * @return void
+	 */
+	public function testASittingOpenRegisterDoesNotKnowIsNull(): void {
+		$objects = $this->createMock(ObjectService::class);
+		$objects->method('find')->willThrowException(new DoesNotExistException('Object not found in any magic table'));
+		$overview = new ExamSittingOverview(objectService: $objects);
+
+		self::assertNull($overview->overview(sittingId: '00000000-0000-4000-8000-000000000000'));
+		self::assertNull($overview->availableInvigilators(sittingId: '00000000-0000-4000-8000-000000000000'));
+	}//end testASittingOpenRegisterDoesNotKnowIsNull()
 
 	/**
 	 * The controller for a caller in the given groups.

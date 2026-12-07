@@ -36,6 +36,7 @@ use DateTimeImmutable;
 use OCA\Learniq\Kernel\Contracts\ExamSittingOverviewInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Service\ObjectService;
+use OCP\AppFramework\Db\DoesNotExistException;
 
 /**
  * Accommodations, invigilator places and available invigilators for a sitting.
@@ -130,7 +131,13 @@ class ExamSittingOverview implements ExamSittingOverviewInterface {
 			return null;
 		}
 
-		$entity = $this->objectService->find(id: $sittingId, options: new ObjectFindOptions(register: self::REGISTER, schema: 'exam-sitting'));
+		// OpenRegister throws for an unknown id rather than returning null; both mean "no such sitting" (404, not 500).
+		try {
+			$entity = $this->objectService->find(id: $sittingId, options: new ObjectFindOptions(register: self::REGISTER, schema: 'exam-sitting'));
+		} catch (DoesNotExistException) {
+			return null;
+		}
+
 		if ($entity === null) {
 			return null;
 		}
@@ -300,7 +307,12 @@ class ExamSittingOverview implements ExamSittingOverviewInterface {
 	private function cohortLearners(array $sitting): array {
 		$learners = [];
 		foreach ((array)($sitting['cohortIds'] ?? []) as $cohortId) {
-			$cohort = $this->objectService->find(id: (string)$cohortId, options: new ObjectFindOptions(register: self::REGISTER, schema: 'cohort'));
+			try {
+				$cohort = $this->objectService->find(id: (string)$cohortId, options: new ObjectFindOptions(register: self::REGISTER, schema: 'cohort'));
+			} catch (DoesNotExistException) {
+				continue;
+			}
+
 			foreach ((array)(($cohort?->getObject() ?? [])['learnerIds'] ?? []) as $learner) {
 				$learners[(string)$learner] = true;
 			}
