@@ -3754,8 +3754,8 @@
       "type": "library",
       "name": "nextcloud-vue",
       "group": "@conduction",
-      "version": "2.312.0-dev.23",
-      "bom-ref": "learniq@0.1.0|@conduction/nextcloud-vue@2.312.0-dev.23",
+      "version": "2.312.0-dev.50",
+      "bom-ref": "learniq@0.1.0|@conduction/nextcloud-vue@2.312.0-dev.50",
       "licenses": [
         {
           "license": {
@@ -3763,15 +3763,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40conduction/nextcloud-vue@2.312.0-dev.23",
+      "purl": "pkg:npm/%40conduction/nextcloud-vue@2.312.0-dev.50",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/@conduction/nextcloud-vue/-/nextcloud-vue-2.312.0-dev.23.tgz",
+          "url": "https://registry.npmjs.org/@conduction/nextcloud-vue/-/nextcloud-vue-2.312.0-dev.50.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "5aa63db01a5d8fd942b25a7f9936536fa3e1485e7a31651b3132a0cd8c916a1b6e872215441cee69dd1268ab3d2fbc35cc86007770a49402bcc3825dbb946873"
+              "content": "b95b0a9daf4561ebea7d29bebb31d7dd2a546cd5c131e57aa171c78444afe20987bac7c90a5af84104d04f753762640460244fd688ddc04ecdbc43fd0a033636"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -3781,146 +3781,6 @@
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@conduction/nextcloud-vue"
-        }
-      ],
-      "components": [
-        {
-          "type": "library",
-          "name": "dialogs",
-          "group": "@nextcloud",
-          "version": "7.6.0",
-          "bom-ref": "learniq@0.1.0|@conduction/nextcloud-vue@2.312.0-dev.23|@nextcloud/dialogs@7.6.0",
-          "licenses": [
-            {
-              "license": {
-                "id": "AGPL-3.0-or-later"
-              }
-            }
-          ],
-          "purl": "pkg:npm/%40nextcloud/dialogs@7.6.0",
-          "externalReferences": [
-            {
-              "url": "https://registry.npmjs.org/@nextcloud/dialogs/-/dialogs-7.6.0.tgz",
-              "type": "distribution",
-              "hashes": [
-                {
-                  "alg": "SHA-512",
-                  "content": "b3a3d90cd8a82be8966d59bf636bad96958308aaa5c5f874a1468e9224166b166af23e5442c875888d5b2809e109116535cff22a68f510e5413114361031a435"
-                }
-              ],
-              "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
-            }
-          ],
-          "properties": [
-            {
-              "name": "cdx:npm:package:path",
-              "value": "node_modules/@conduction/nextcloud-vue/node_modules/@nextcloud/dialogs"
-            }
-          ],
-          "components": [
-            {
-              "type": "library",
-              "name": "core",
-              "group": "@vueuse",
-              "version": "15.0.0",
-              "bom-ref": "learniq@0.1.0|@conduction/nextcloud-vue@2.312.0-dev.23|@nextcloud/dialogs@7.6.0|@vueuse/core@15.0.0",
-              "licenses": [
-                {
-                  "license": {
-                    "id": "MIT"
-                  }
-                }
-              ],
-              "purl": "pkg:npm/%40vueuse/core@15.0.0",
-              "externalReferences": [
-                {
-                  "url": "https://registry.npmjs.org/@vueuse/core/-/core-15.0.0.tgz",
-                  "type": "distribution",
-                  "hashes": [
-                    {
-                      "alg": "SHA-512",
-                      "content": "66febb8799ab93b6070c9b1139bc7e0d7682073e91281529c6a2deb09fb7c5934f1bacae42cee36bb920def785aeba2e60b580ab2750ec2c0611b2d5c41e3736"
-                    }
-                  ],
-                  "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
-                }
-              ],
-              "properties": [
-                {
-                  "name": "cdx:npm:package:path",
-                  "value": "node_modules/@conduction/nextcloud-vue/node_modules/@nextcloud/dialogs/node_modules/@vueuse/core"
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "type": "library",
-          "name": "metadata",
-          "group": "@vueuse",
-          "version": "15.0.0",
-          "bom-ref": "learniq@0.1.0|@conduction/nextcloud-vue@2.312.0-dev.23|@vueuse/metadata@15.0.0",
-          "licenses": [
-            {
-              "license": {
-                "id": "MIT"
-              }
-            }
-          ],
-          "purl": "pkg:npm/%40vueuse/metadata@15.0.0",
-          "externalReferences": [
-            {
-              "url": "https://registry.npmjs.org/@vueuse/metadata/-/metadata-15.0.0.tgz",
-              "type": "distribution",
-              "hashes": [
-                {
-                  "alg": "SHA-512",
-                  "content": "b1f584e4b00300a2742a78ed1a588c75237c223fcbeee3faad72199603e5a00238cefbde7dbc3a1f92edeca240e91a90398815a961791ae8f9d071cc233ca006"
-                }
-              ],
-              "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
-            }
-          ],
-          "properties": [
-            {
-              "name": "cdx:npm:package:path",
-              "value": "node_modules/@conduction/nextcloud-vue/node_modules/@vueuse/metadata"
-            }
-          ]
-        },
-        {
-          "type": "library",
-          "name": "shared",
-          "group": "@vueuse",
-          "version": "15.0.0",
-          "bom-ref": "learniq@0.1.0|@conduction/nextcloud-vue@2.312.0-dev.23|@vueuse/shared@15.0.0",
-          "licenses": [
-            {
-              "license": {
-                "id": "MIT"
-              }
-            }
-          ],
-          "purl": "pkg:npm/%40vueuse/shared@15.0.0",
-          "externalReferences": [
-            {
-              "url": "https://registry.npmjs.org/@vueuse/shared/-/shared-15.0.0.tgz",
-              "type": "distribution",
-              "hashes": [
-                {
-                  "alg": "SHA-512",
-                  "content": "bdb357846adb579df13ce312c8eccc1d046f84c8197fba0d0f0d910a151eb55c704c81242274358e867d25b4f41b7cf69f6009363be609678cf72498ae7be880"
-                }
-              ],
-              "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
-            }
-          ],
-          "properties": [
-            {
-              "name": "cdx:npm:package:path",
-              "value": "node_modules/@conduction/nextcloud-vue/node_modules/@vueuse/shared"
-            }
-          ]
         }
       ]
     },
@@ -7345,40 +7205,6 @@
     },
     {
       "type": "library",
-      "name": "toastify-js",
-      "group": "@types",
-      "version": "1.12.4",
-      "bom-ref": "learniq@0.1.0|@types/toastify-js@1.12.4",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "purl": "pkg:npm/%40types/toastify-js@1.12.4",
-      "externalReferences": [
-        {
-          "url": "https://registry.npmjs.org/@types/toastify-js/-/toastify-js-1.12.4.tgz",
-          "type": "distribution",
-          "hashes": [
-            {
-              "alg": "SHA-512",
-              "content": "cdf647538b4a7df3c29d945eee98effde14acd3547a3329ec0508a6828d9e201629ca809473fedd1b91988c0972713e1bff66878318d39e443d3d47491067f9f"
-            }
-          ],
-          "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
-        }
-      ],
-      "properties": [
-        {
-          "name": "cdx:npm:package:path",
-          "value": "node_modules/@types/toastify-js"
-        }
-      ]
-    },
-    {
-      "type": "library",
       "name": "trusted-types",
       "group": "@types",
       "version": "2.0.7",
@@ -8231,6 +8057,74 @@
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@vue-macros/common"
+        }
+      ],
+      "components": [
+        {
+          "type": "library",
+          "name": "local-pkg",
+          "version": "1.2.1",
+          "bom-ref": "learniq@0.1.0|@vue-macros/common@3.1.4|local-pkg@1.2.1",
+          "licenses": [
+            {
+              "license": {
+                "id": "MIT"
+              }
+            }
+          ],
+          "purl": "pkg:npm/local-pkg@1.2.1",
+          "externalReferences": [
+            {
+              "url": "https://registry.npmjs.org/local-pkg/-/local-pkg-1.2.1.tgz",
+              "type": "distribution",
+              "hashes": [
+                {
+                  "alg": "SHA-512",
+                  "content": "fbe814a910c4bdc9cde9986aaebfb2fc2915107865ad1f7abd99f79d964f63331c054c81b532b307d35a74294522c2154acbbede2f6d7e4fdeaeacbd9009aded"
+                }
+              ],
+              "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
+            }
+          ],
+          "properties": [
+            {
+              "name": "cdx:npm:package:path",
+              "value": "node_modules/@vue-macros/common/node_modules/local-pkg"
+            }
+          ]
+        },
+        {
+          "type": "library",
+          "name": "quansync",
+          "version": "0.2.11",
+          "bom-ref": "learniq@0.1.0|@vue-macros/common@3.1.4|quansync@0.2.11",
+          "licenses": [
+            {
+              "license": {
+                "id": "MIT"
+              }
+            }
+          ],
+          "purl": "pkg:npm/quansync@0.2.11",
+          "externalReferences": [
+            {
+              "url": "https://registry.npmjs.org/quansync/-/quansync-0.2.11.tgz",
+              "type": "distribution",
+              "hashes": [
+                {
+                  "alg": "SHA-512",
+                  "content": "0227d3ed011b5bd36b8b8b40c11e4cfeece906ea9f65ffb3c1a10cfd09331238fb341b850f6ac1bb2d0addd13ef3096d6decc357b24c03459f9c23d845261b5c"
+                }
+              ],
+              "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
+            }
+          ],
+          "properties": [
+            {
+              "name": "cdx:npm:package:path",
+              "value": "node_modules/@vue-macros/common/node_modules/quansync"
+            }
+          ]
         }
       ]
     },
@@ -11110,39 +11004,6 @@
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/charenc"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "name": "chokidar",
-      "version": "5.0.0",
-      "bom-ref": "learniq@0.1.0|chokidar@5.0.0",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "purl": "pkg:npm/chokidar@5.0.0",
-      "externalReferences": [
-        {
-          "url": "https://registry.npmjs.org/chokidar/-/chokidar-5.0.0.tgz",
-          "type": "distribution",
-          "hashes": [
-            {
-              "alg": "SHA-512",
-              "content": "4d0326737c3ee40c63a4bf22222c1e6c5ef77510c5e1f04889e02a1a7f5118259a115c10e856f67067b7d589ecd11448ce28b982827563bc5b330a354f132997"
-            }
-          ],
-          "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
-        }
-      ],
-      "properties": [
-        {
-          "name": "cdx:npm:package:path",
-          "value": "node_modules/chokidar"
         }
       ]
     },
@@ -22040,39 +21901,6 @@
     },
     {
       "type": "library",
-      "name": "toastify-js",
-      "version": "1.12.0",
-      "bom-ref": "learniq@0.1.0|toastify-js@1.12.0",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "purl": "pkg:npm/toastify-js@1.12.0",
-      "externalReferences": [
-        {
-          "url": "https://registry.npmjs.org/toastify-js/-/toastify-js-1.12.0.tgz",
-          "type": "distribution",
-          "hashes": [
-            {
-              "alg": "SHA-512",
-              "content": "1de30708ef722cfbcff64d1aa4649d3d45ab51b2e7c5428d173814a19a753c708ba65a085ffe03490ed5f07db979ffa1e223bd9f485eec899f72776737a9c3ad"
-            }
-          ],
-          "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
-        }
-      ],
-      "properties": [
-        {
-          "name": "cdx:npm:package:path",
-          "value": "node_modules/toastify-js"
-        }
-      ]
-    },
-    {
-      "type": "library",
       "name": "tributejs",
       "version": "5.1.3",
       "bom-ref": "learniq@0.1.0|tributejs@5.1.3",
@@ -23357,9 +23185,9 @@
       "components": [
         {
           "type": "library",
-          "name": "confbox",
-          "version": "0.3.2",
-          "bom-ref": "learniq@0.1.0|vue-router@5.6.1|confbox@0.3.2",
+          "name": "chokidar",
+          "version": "6.0.0",
+          "bom-ref": "learniq@0.1.0|vue-router@5.6.1|chokidar@6.0.0",
           "licenses": [
             {
               "license": {
@@ -23367,15 +23195,15 @@
               }
             }
           ],
-          "purl": "pkg:npm/confbox@0.3.2",
+          "purl": "pkg:npm/chokidar@6.0.0",
           "externalReferences": [
             {
-              "url": "https://registry.npmjs.org/confbox/-/confbox-0.3.2.tgz",
+              "url": "https://registry.npmjs.org/chokidar/-/chokidar-6.0.0.tgz",
               "type": "distribution",
               "hashes": [
                 {
                   "alg": "SHA-512",
-                  "content": "65400a84a96408eac818a73c723ef37a4f6cf73d66bde1e27ffdb99d4b21236073091cc5eca1fb2876be2e7876b9babe7b5b4895a16e3fbeb79b35b8a95a1e86"
+                  "content": "11cd99ef0a5c28188ca51ec3c6d7a8a92fecab91b97760387e9c733efebe7c3ef134d76b4e0867ecbd7563057910dd41de2ef612b7375d54f91645880f1f74f8"
                 }
               ],
               "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -23384,7 +23212,7 @@
           "properties": [
             {
               "name": "cdx:npm:package:path",
-              "value": "node_modules/vue-router/node_modules/confbox"
+              "value": "node_modules/vue-router/node_modules/chokidar"
             }
           ]
         },
