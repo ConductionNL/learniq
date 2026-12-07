@@ -18489,6 +18489,1712 @@
 			]
 		},
 		{
+			"name": "10 seeded: display screen address",
+			"description": "Seeded success path (cov-newman-1): create a hall screen, issue, read, renew and revoke its public address, delete it. Role refusals and the refused revoked address are asserted on the same screen. The one refused public call comes last: every refused token read is a brute-force attempt that slows later reads of the same route.",
+			"item": [
+				{
+					"name": "display screen flow: admin creates a screen",
+					"protocolProfileBehavior": {
+						"disableCookies": true,
+						"followRedirects": false
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/objects/learniq/display-screen",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n \"name\": \"Newman scherm\",\n \"tenant_id\": \"00000000-0000-4000-8000-000000000000\",\n \"roomIds\": [],\n \"cohortIds\": [],\n \"shows\": \"today\",\n \"showTeacherCodes\": false,\n \"status\": \"active\"\n}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('the screen is created (201) with its id', function () {",
+									"    pm.response.to.have.status(201);",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.id).to.be.a('string').and.not.empty;",
+									"    pm.expect(b.name).to.equal('Newman scherm');",
+									"    pm.collectionVariables.set('flow_screen_id', b.id);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "display screen flow: non-admin may not issue an address",
+					"protocolProfileBehavior": {
+						"disableCookies": true,
+						"followRedirects": false
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/learniq/api/display-screens/{{flow_screen_id}}/token",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{user_name}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('a user without display-screen.manage is refused (403)', function () {",
+									"    pm.response.to.have.status(403);",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.error).to.include('display-screen.manage');",
+									"    pm.expect(b).to.not.have.property('address');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "display screen flow: admin issues the address",
+					"protocolProfileBehavior": {
+						"disableCookies": true,
+						"followRedirects": false
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/learniq/api/display-screens/{{flow_screen_id}}/token",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('the address is issued once (201) and points at this screen', function () {",
+									"    pm.response.to.have.status(201);",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.note).to.be.a('string').and.not.empty;",
+									"    const m = b.address.match(/\\/index\\.php\\/apps\\/learniq\\/display\\/([^/?#]+)$/);",
+									"    pm.expect(m, 'address ' + b.address).to.not.equal(null);",
+									"    pm.expect(m[1].indexOf(pm.collectionVariables.get('flow_screen_id') + '.')).to.equal(0);",
+									"    pm.collectionVariables.set('flow_screen_token', m[1]);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "display screen flow: the screen reads its board without a login",
+					"protocolProfileBehavior": {
+						"disableCookies": true,
+						"followRedirects": false
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/learniq/api/public/display/{{flow_screen_token}}",
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('the public board answers 200 with the screen name and a lesson list', function () {",
+									"    pm.response.to.have.status(200);",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.name).to.equal('Newman scherm');",
+									"    pm.expect(b.lessons).to.be.an('array');",
+									"    pm.expect(b.updatedAt).to.be.a('string').and.not.empty;",
+									"});",
+									"pm.test('the board leaks no secret', function () {",
+									"    pm.expect(pm.response.text()).to.not.include('tokenHash');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "display screen flow: the screen page opens without a login",
+					"protocolProfileBehavior": {
+						"disableCookies": true,
+						"followRedirects": false
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "text/html"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/learniq/display/{{flow_screen_token}}",
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('the display page answers 200 HTML', function () {",
+									"    pm.response.to.have.status(200);",
+									"    pm.expect(pm.response.headers.get('Content-Type')).to.include('text/html');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "display screen flow: admin renews the address",
+					"protocolProfileBehavior": {
+						"disableCookies": true,
+						"followRedirects": false
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/learniq/api/display-screens/{{flow_screen_id}}/token",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('a new address is issued (201), different from the first', function () {",
+									"    pm.response.to.have.status(201);",
+									"    const t = pm.response.json().address.split('/').pop();",
+									"    pm.expect(t).to.not.equal(pm.collectionVariables.get('flow_screen_token'));",
+									"    pm.collectionVariables.set('flow_screen_token', t);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "display screen flow: the renewed address works",
+					"protocolProfileBehavior": {
+						"disableCookies": true,
+						"followRedirects": false
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/learniq/api/public/display/{{flow_screen_token}}",
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('the renewed address reads the board (200)', function () {",
+									"    pm.response.to.have.status(200);",
+									"    pm.expect(pm.response.json().name).to.equal('Newman scherm');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "display screen flow: non-admin may not revoke",
+					"protocolProfileBehavior": {
+						"disableCookies": true,
+						"followRedirects": false
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/learniq/api/display-screens/{{flow_screen_id}}/revoke",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{user_name}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('a user without display-screen.manage cannot revoke (403)', function () {",
+									"    pm.response.to.have.status(403);",
+									"    pm.expect(pm.response.json().error).to.include('display-screen.manage');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "display screen flow: admin revokes the address",
+					"protocolProfileBehavior": {
+						"disableCookies": true,
+						"followRedirects": false
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/learniq/api/display-screens/{{flow_screen_id}}/revoke",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('the address is revoked (200)', function () {",
+									"    pm.response.to.have.status(200);",
+									"    pm.expect(pm.response.json().status).to.equal('revoked');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "display screen flow: admin deletes the screen",
+					"protocolProfileBehavior": {
+						"disableCookies": true,
+						"followRedirects": false
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/objects/learniq/display-screen/{{flow_screen_id}}",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('the screen is deleted', function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([200, 204]);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "display screen flow: no address for a deleted screen",
+					"protocolProfileBehavior": {
+						"disableCookies": true,
+						"followRedirects": false
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/learniq/api/display-screens/{{flow_screen_id}}/token",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('issuing for the deleted screen answers 404', function () {",
+									"    pm.response.to.have.status(404);",
+									"    pm.expect(pm.response.json()).to.have.property('error');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "display screen flow: the revoked address reads nothing",
+					"protocolProfileBehavior": {
+						"disableCookies": true,
+						"followRedirects": false
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/learniq/api/public/display/{{flow_screen_token}}",
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('the revoked address is refused (404) and shows no board', function () {",
+									"    pm.response.to.have.status(404);",
+									"    pm.expect(pm.response.json()).to.not.have.property('lessons');",
+									"});"
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "11 seeded: course template round trip",
+			"description": "Seeded success path (cov-newman-1): a course with one module and one lesson, its structure, save as template, create a new course from it and check the copy, then delete everything it created.",
+			"item": [
+				{
+					"name": "course template flow: admin creates a course",
+					"protocolProfileBehavior": {
+						"disableCookies": true,
+						"followRedirects": false
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/objects/learniq/course",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n \"code\": \"NEWMAN-BRON\",\n \"name\": \"Newman bron\",\n \"level\": \"mbo\",\n \"language\": \"nl\",\n \"tenant_id\": \"00000000-0000-4000-8000-000000000000\"\n}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('the course is created (201)', function () {",
+									"    pm.response.to.have.status(201);",
+									"    pm.collectionVariables.set('flow_course_id', pm.response.json().id);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "course template flow: admin adds a module",
+					"protocolProfileBehavior": {
+						"disableCookies": true,
+						"followRedirects": false
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/objects/learniq/course",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n \"code\": \"NEWMAN-BRON-M1\",\n \"name\": \"Newman module een\",\n \"level\": \"mbo\",\n \"language\": \"nl\",\n \"tenant_id\": \"00000000-0000-4000-8000-000000000000\",\n \"parentCourseId\": \"{{flow_course_id}}\",\n \"order\": 1\n}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('the module is created under the course (201)', function () {",
+									"    pm.response.to.have.status(201);",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.parentCourseId).to.equal(pm.collectionVariables.get('flow_course_id'));",
+									"    pm.collectionVariables.set('flow_module_id', b.id);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "course template flow: admin adds a lesson",
+					"protocolProfileBehavior": {
+						"disableCookies": true,
+						"followRedirects": false
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/objects/learniq/lesson",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n \"courseId\": \"{{flow_module_id}}\",\n \"name\": \"Newman les een\",\n \"order\": 1,\n \"contentType\": \"text\",\n \"tenant_id\": \"00000000-0000-4000-8000-000000000000\"\n}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('the lesson is created in the module (201)', function () {",
+									"    pm.response.to.have.status(201);",
+									"    pm.collectionVariables.set('flow_lesson_id', pm.response.json().id);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "course template flow: the structure shows module and lesson",
+					"protocolProfileBehavior": {
+						"disableCookies": true,
+						"followRedirects": false
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/learniq/api/courses/{{flow_course_id}}/structure",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('structure answers the course with its one module and lesson', function () {",
+									"    pm.response.to.have.status(200);",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.course.name).to.equal('Newman bron');",
+									"    pm.expect(b.modules).to.have.lengthOf(1);",
+									"    pm.expect(b.modules[0].name).to.equal('Newman module een');",
+									"    pm.expect(b.modules[0].lessons.map(function (l) { return l.name; })).to.eql(['Newman les een']);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "course template flow: non-admin cannot read the structure",
+					"protocolProfileBehavior": {
+						"disableCookies": true,
+						"followRedirects": false
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/learniq/api/courses/{{flow_course_id}}/structure",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{user_name}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('a user outside the course gets 404 and no structure', function () {",
+									"    pm.response.to.have.status(404);",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.reason).to.equal('course-not-found');",
+									"    pm.expect(b).to.not.have.property('modules');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "course template flow: a blank name is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true,
+						"followRedirects": false
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/learniq/api/courses/{{flow_course_id}}/save-as-template",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n \"name\": \"   \"\n}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('save-as-template without a real name answers 422 invalid-name', function () {",
+									"    pm.response.to.have.status(422);",
+									"    pm.expect(pm.response.json().reason).to.equal('invalid-name');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "course template flow: admin saves the course as a template",
+					"protocolProfileBehavior": {
+						"disableCookies": true,
+						"followRedirects": false
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/learniq/api/courses/{{flow_course_id}}/save-as-template",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n \"name\": \"Newman sjabloon\",\n \"description\": \"Uit de newman-flow\"\n}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('the template is created (201) with its id', function () {",
+									"    pm.response.to.have.status(201);",
+									"    const id = pm.response.json().id;",
+									"    pm.expect(id).to.be.a('string').and.not.empty;",
+									"    pm.collectionVariables.set('flow_template_id', id);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "course template flow: the template keeps the course skeleton",
+					"protocolProfileBehavior": {
+						"disableCookies": true,
+						"followRedirects": false
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/objects/learniq/course-template/{{flow_template_id}}",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('the template holds name, level, source and the module/lesson skeleton', function () {",
+									"    pm.response.to.have.status(200);",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.name).to.equal('Newman sjabloon');",
+									"    pm.expect(b.description).to.equal('Uit de newman-flow');",
+									"    pm.expect(b.level).to.equal('mbo');",
+									"    pm.expect(b.sourceCoursesId).to.equal(pm.collectionVariables.get('flow_course_id'));",
+									"    pm.expect(b.moduleStructure).to.have.lengthOf(1);",
+									"    pm.expect(b.moduleStructure[0].name).to.equal('Newman module een');",
+									"    pm.expect(b.moduleStructure[0].lessons.map(function (l) { return l.name; })).to.eql(['Newman les een']);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "course template flow: non-admin may not instantiate",
+					"protocolProfileBehavior": {
+						"disableCookies": true,
+						"followRedirects": false
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/learniq/api/course-templates/{{flow_template_id}}/instantiate",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{user_name}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n \"name\": \"Mag niet\"\n}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('a user without the right is refused (403 not-allowed)', function () {",
+									"    pm.response.to.have.status(403);",
+									"    pm.expect(pm.response.json().reason).to.equal('not-allowed');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "course template flow: admin creates a course from the template",
+					"protocolProfileBehavior": {
+						"disableCookies": true,
+						"followRedirects": false
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/learniq/api/course-templates/{{flow_template_id}}/instantiate",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n \"name\": \"Newman uit sjabloon\",\n \"language\": \"en\"\n}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('a new course is created (201), not the source', function () {",
+									"    pm.response.to.have.status(201);",
+									"    const id = pm.response.json().id;",
+									"    pm.expect(id).to.be.a('string').and.not.empty;",
+									"    pm.expect(id).to.not.equal(pm.collectionVariables.get('flow_course_id'));",
+									"    pm.collectionVariables.set('flow_new_course_id', id);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "course template flow: the new course has the template structure",
+					"protocolProfileBehavior": {
+						"disableCookies": true,
+						"followRedirects": false
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/learniq/api/courses/{{flow_new_course_id}}/structure",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('the new course carries name, language, level and a copy of the module and lesson', function () {",
+									"    pm.response.to.have.status(200);",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.course.name).to.equal('Newman uit sjabloon');",
+									"    pm.expect(b.course.language).to.equal('en');",
+									"    pm.expect(b.course.level).to.equal('mbo');",
+									"    pm.expect(b.course.code).to.be.a('string').and.not.empty;",
+									"    pm.expect(b.modules).to.have.lengthOf(1);",
+									"    const m = b.modules[0];",
+									"    pm.expect(m.name).to.equal('Newman module een');",
+									"    pm.expect(m.id).to.not.equal(pm.collectionVariables.get('flow_module_id'));",
+									"    pm.expect(m.parentCourseId).to.equal(pm.collectionVariables.get('flow_new_course_id'));",
+									"    pm.expect(m.lessons.map(function (l) { return l.name; })).to.eql(['Newman les een']);",
+									"    const ids = [b.course.id, m.id].concat(m.lessons.map(function (l) { return l.id; }));",
+									"    pm.collectionVariables.set('flow_new_ids', JSON.stringify(ids));",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "course template flow: clean up the lesson",
+					"protocolProfileBehavior": {
+						"disableCookies": true,
+						"followRedirects": false
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/objects/learniq/lesson/{{flow_lesson_id}}",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('the seeded lesson is deleted', function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([200, 204]);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "course template flow: clean up the module",
+					"protocolProfileBehavior": {
+						"disableCookies": true,
+						"followRedirects": false
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/objects/learniq/course/{{flow_module_id}}",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('the seeded module is deleted', function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([200, 204]);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "course template flow: clean up the course",
+					"protocolProfileBehavior": {
+						"disableCookies": true,
+						"followRedirects": false
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/objects/learniq/course/{{flow_course_id}}",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('the seeded course is deleted', function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([200, 204]);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "course template flow: clean up the template",
+					"protocolProfileBehavior": {
+						"disableCookies": true,
+						"followRedirects": false
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/objects/learniq/course-template/{{flow_template_id}}",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('the template is deleted', function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([200, 204]);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "course template flow: the deleted template cannot be used",
+					"protocolProfileBehavior": {
+						"disableCookies": true,
+						"followRedirects": false
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/learniq/api/course-templates/{{flow_template_id}}/instantiate",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n \"name\": \"Te laat\"\n}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('instantiating a deleted template answers 404', function () {",
+									"    pm.response.to.have.status(404);",
+									"    pm.expect(pm.response.json()).to.have.property('error');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "course template flow: clean up the copied lesson",
+					"protocolProfileBehavior": {
+						"disableCookies": true,
+						"followRedirects": false
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/objects/learniq/lesson/{{flow_new_del_id}}",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"const ids = JSON.parse(pm.collectionVariables.get('flow_new_ids') || '[]');",
+									"pm.collectionVariables.set('flow_new_del_id', ids[2] || 'missing');"
+								]
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('the copied lesson is deleted', function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([200, 204]);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "course template flow: clean up the copied module",
+					"protocolProfileBehavior": {
+						"disableCookies": true,
+						"followRedirects": false
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/objects/learniq/course/{{flow_new_del_id}}",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"const ids = JSON.parse(pm.collectionVariables.get('flow_new_ids') || '[]');",
+									"pm.collectionVariables.set('flow_new_del_id', ids[1] || 'missing');"
+								]
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('the copied module is deleted', function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([200, 204]);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "course template flow: clean up the new course",
+					"protocolProfileBehavior": {
+						"disableCookies": true,
+						"followRedirects": false
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/objects/learniq/course/{{flow_new_del_id}}",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"const ids = JSON.parse(pm.collectionVariables.get('flow_new_ids') || '[]');",
+									"pm.collectionVariables.set('flow_new_del_id', ids[0] || 'missing');"
+								]
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('the new course is deleted', function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([200, 204]);",
+									"});"
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
 			"name": "99 teardown",
 			"item": [
 				{
@@ -18655,6 +20361,42 @@
 		},
 		{
 			"key": "user_token",
+			"value": ""
+		},
+		{
+			"key": "flow_screen_id",
+			"value": ""
+		},
+		{
+			"key": "flow_screen_token",
+			"value": ""
+		},
+		{
+			"key": "flow_course_id",
+			"value": ""
+		},
+		{
+			"key": "flow_module_id",
+			"value": ""
+		},
+		{
+			"key": "flow_lesson_id",
+			"value": ""
+		},
+		{
+			"key": "flow_template_id",
+			"value": ""
+		},
+		{
+			"key": "flow_new_course_id",
+			"value": ""
+		},
+		{
+			"key": "flow_new_ids",
+			"value": ""
+		},
+		{
+			"key": "flow_new_del_id",
 			"value": ""
 		}
 	]
