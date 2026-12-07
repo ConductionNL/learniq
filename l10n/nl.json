@@ -2592,7 +2592,20 @@
         "About link": "Link naar de inschrijving",
         "Messages from the academy": "Berichten van de academie",
         "Transcript": "Transcriptie",
-        "Version With Audio Description": "Versie met audiodescriptie"
+        "Version With Audio Description": "Versie met audiodescriptie",
+        "Average after the higher mark": "Gemiddelde na het hogere cijfer",
+        "Average after the lower mark": "Gemiddelde na het lagere cijfer",
+        "Average after the middle mark": "Gemiddelde na het middelste cijfer",
+        "Current": "Huidig",
+        "Higher mark": "Hoger cijfer",
+        "Lower mark": "Lager cijfer",
+        "Mark needed": "Benodigd cijfer",
+        "Marks times weights": "Cijfers maal weging",
+        "Middle mark": "Middelste cijfer",
+        "Pupil notified": "Leerling ingelicht",
+        "The course holds no pupil data": "De cursus bevat geen leerlinggegevens",
+        "The rights to the material are cleared": "De rechten op het materiaal zijn geregeld",
+        "Weights": "Wegingen"
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"
