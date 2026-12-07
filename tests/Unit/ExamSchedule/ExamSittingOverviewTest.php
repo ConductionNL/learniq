@@ -128,12 +128,12 @@ class ExamSittingOverviewTest extends TestCase {
 	 * @return void
 	 */
 	public function testASittingOpenRegisterDoesNotKnowIsNull(): void {
-		$objects = $this->createMock(ObjectService::class);
+		$objects = $this->createMock(originalClassName: ObjectService::class);
 		$objects->method('find')->willThrowException(new DoesNotExistException('Object not found in any magic table'));
 		$overview = new ExamSittingOverview(objectService: $objects);
 
-		self::assertNull($overview->overview(sittingId: '00000000-0000-4000-8000-000000000000'));
-		self::assertNull($overview->availableInvigilators(sittingId: '00000000-0000-4000-8000-000000000000'));
+		self::assertNull(actual: $overview->overview(sittingId: '00000000-0000-4000-8000-000000000000'));
+		self::assertNull(actual: $overview->availableInvigilators(sittingId: '00000000-0000-4000-8000-000000000000'));
 	}//end testASittingOpenRegisterDoesNotKnowIsNull()
 
 	/**
