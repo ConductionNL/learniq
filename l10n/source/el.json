@@ -482,7 +482,183 @@
         "Teachers": "Εκπαιδευτικοί",
         "Manager": "Προϊστάμενος",
         "Teachers of the course who may see and mark this attempt. Filled in by the server.": "Εκπαιδευτικοί του μαθήματος που μπορούν να δουν και να βαθμολογήσουν αυτή την προσπάθεια. Συμπληρώνεται από τον διακομιστή.",
-        "Manager of the learner, who may see this attempt. Filled in by the server.": "Προϊστάμενος του εκπαιδευόμενου, που μπορεί να δει αυτή την προσπάθεια. Συμπληρώνεται από τον διακομιστή."
+        "Manager of the learner, who may see this attempt. Filled in by the server.": "Προϊστάμενος του εκπαιδευόμενου, που μπορεί να δει αυτή την προσπάθεια. Συμπληρώνεται από τον διακομιστή.",
+        "_{count} month_::_{count} months_": [
+            "{count} μήνας",
+            "{count} μήνες"
+        ],
+        "_{remaining} of {capacity} seat remaining_::_{remaining} of {capacity} seats remaining_": [
+            "{remaining} από {capacity} θέση διαθέσιμη",
+            "{remaining} από {capacity} θέσεις διαθέσιμες"
+        ],
+        "_Publish %n mark_::_Publish %n marks_": [
+            "Δημοσίευση %n βαθμού",
+            "Δημοσίευση %n βαθμών"
+        ],
+        "_Publish %n mark? Pupils and parents are notified according to their own settings._::_Publish %n marks? Pupils and parents are notified according to their own settings._": [
+            "Δημοσίευση %n βαθμού; Οι μαθητές και οι γονείς ειδοποιούνται σύμφωνα με τις δικές τους ρυθμίσεις.",
+            "Δημοσίευση %n βαθμών; Οι μαθητές και οι γονείς ειδοποιούνται σύμφωνα με τις δικές τους ρυθμίσεις."
+        ],
+        "_%n mark published._::_%n marks published._": [
+            "Δημοσιεύτηκε %n βαθμός.",
+            "Δημοσιεύτηκαν %n βαθμοί."
+        ],
+        "_Each submission gets %n reviewer, allocated {strategy}._::_Each submission gets %n reviewers, allocated {strategy}._": [
+            "Κάθε υποβολή λαμβάνει %n αξιολογητή, κατανομή: {strategy}.",
+            "Κάθε υποβολή λαμβάνει %n αξιολογητές, κατανομή: {strategy}."
+        ],
+        "_%n already has an open enrolment and is skipped._::_%n already have an open enrolment and are skipped._": [
+            "%n έχει ήδη ανοιχτή εγγραφή και παραλείπεται.",
+            "%n έχουν ήδη ανοιχτή εγγραφή και παραλείπονται."
+        ],
+        "_%n item imported._::_%n items imported._": [
+            "Εισήχθη %n στοιχείο.",
+            "Εισήχθησαν %n στοιχεία."
+        ],
+        "_%n learner enrolled._::_%n learners enrolled._": [
+            "Εγγράφηκε %n συμμετέχων.",
+            "Εγγράφηκαν %n συμμετέχοντες."
+        ],
+        "_%n learner will be enrolled._::_%n learners will be enrolled._": [
+            "Θα εγγραφεί %n συμμετέχων.",
+            "Θα εγγραφούν %n συμμετέχοντες."
+        ],
+        "_{shown} of {total} string_::_{shown} of {total} strings_": [
+            "{shown} από {total} κείμενο",
+            "{shown} από {total} κείμενα"
+        ],
+        "_%n mark allocated._::_%n marks allocated._": [
+            "Ανατέθηκε %n αξιολόγηση.",
+            "Ανατέθηκαν %n αξιολογήσεις."
+        ],
+        "_{credits} credit_::_{credits} credits_": [
+            "{credits} πιστωτική μονάδα",
+            "{credits} πιστωτικές μονάδες"
+        ],
+        "_%n free place_::_%n free places_": [
+            "%n ελεύθερη θέση",
+            "%n ελεύθερες θέσεις"
+        ],
+        "_%n learner checked in_::_%n learners checked in_": [
+            "%n συμμετέχων δήλωσε παρουσία",
+            "%n συμμετέχοντες δήλωσαν παρουσία"
+        ],
+        "_%n issued certificate will be rebuilt and signed again._::_%n issued certificates will be rebuilt and signed again._": [
+            "%n εκδοθέν πιστοποιητικό θα δημιουργηθεί ξανά και θα υπογραφεί εκ νέου.",
+            "%n εκδοθέντα πιστοποιητικά θα δημιουργηθούν ξανά και θα υπογραφούν εκ νέου."
+        ],
+        "_%n place free_::_%n places free_": [
+            "%n θέση ελεύθερη",
+            "%n θέσεις ελεύθερες"
+        ],
+        "_{attended} of {given} hour_::_{attended} of {given} hours_": [
+            "{attended} από {given} ώρα",
+            "{attended} από {given} ώρες"
+        ],
+        "_%n pupil_::_%n pupils_": [
+            "%n μαθητής",
+            "%n μαθητές"
+        ],
+        "_{done} of {total} lesson completed_::_{done} of {total} lessons completed_": [
+            "{done} από {total} μάθημα ολοκληρώθηκε",
+            "{done} από {total} μαθήματα ολοκληρώθηκαν"
+        ],
+        "_{minutes} minute_::_{minutes} minutes_": [
+            "{minutes} λεπτό",
+            "{minutes} λεπτά"
+        ],
+        "_%n result from Edurep_::_%n results from Edurep_": [
+            "%n αποτέλεσμα από το Edurep",
+            "%n αποτελέσματα από το Edurep"
+        ],
+        "_%n place left_::_%n places left_": [
+            "Απομένει %n θέση",
+            "Απομένουν %n θέσεις"
+        ],
+        "_%n certificate has no end date and stays valid without expiry._::_%n certificates have no end date and stay valid without expiry._": [
+            "%n πιστοποιητικό δεν έχει ημερομηνία λήξης και παραμένει έγκυρο χωρίς λήξη.",
+            "%n πιστοποιητικά δεν έχουν ημερομηνία λήξης και παραμένουν έγκυρα χωρίς λήξη."
+        ],
+        "_{below} of {total} learner below the target level_::_{below} of {total} learners below the target level_": [
+            "{below} από {total} μαθητή κάτω από το επίπεδο-στόχο",
+            "{below} από {total} μαθητές κάτω από το επίπεδο-στόχο"
+        ],
+        "_%n enrolment to confirm_::_%n enrolments to confirm_": [
+            "%n εγγραφή προς επιβεβαίωση",
+            "%n εγγραφές προς επιβεβαίωση"
+        ],
+        "_{course} on {date} has %n participant. The minimum is {minimum}._::_{course} on {date} has %n participants. The minimum is {minimum}._": [
+            "Το {course} στις {date} έχει %n συμμετέχοντα. Το ελάχιστο είναι {minimum}.",
+            "Το {course} στις {date} έχει %n συμμετέχοντες. Το ελάχιστο είναι {minimum}."
+        ],
+        "_On {date} there is still %n place free._::_On {date} there are still %n places free._": [
+            "Στις {date} υπάρχει ακόμη %n ελεύθερη θέση.",
+            "Στις {date} υπάρχουν ακόμη %n ελεύθερες θέσεις."
+        ],
+        "_%n trainer_::_%n trainers_": [
+            "%n εκπαιδευτής",
+            "%n εκπαιδευτές"
+        ],
+        "_{date}: {course} at {body}, %n participant_::_{date}: {course} at {body}, %n participants_": [
+            "{date}: {course} στο {body}, %n συμμετέχων",
+            "{date}: {course} στο {body}, %n συμμετέχοντες"
+        ],
+        "_Week {week} · {range} · {count} lesson_::_Week {week} · {range} · {count} lessons_": [
+            "Εβδομάδα {week} · {range} · {count} μάθημα",
+            "Εβδομάδα {week} · {range} · {count} μαθήματα"
+        ],
+        "_%n participant_::_%n participants_": [
+            "%n συμμετέχων",
+            "%n συμμετέχοντες"
+        ],
+        "_%n came in today_::_%n came in today_": [
+            "%n παραδόθηκε σήμερα",
+            "%n παραδόθηκαν σήμερα"
+        ],
+        "_of %n pupil_::_of %n pupils_": [
+            "από %n μαθητή",
+            "από %n μαθητές"
+        ],
+        "_%1$s %n minute late_::_%1$s %n minutes late_": [
+            "%1$s %n λεπτό καθυστέρηση",
+            "%1$s %n λεπτά καθυστέρηση"
+        ],
+        "_%n lesson hour absent without notice_::_%n lesson hours absent without notice_": [
+            "%n διδακτική ώρα αδικαιολόγητης απουσίας",
+            "%n διδακτικές ώρες αδικαιολόγητης απουσίας"
+        ],
+        "_%n subject below a pass, average %1$s_::_%n subjects below a pass, average %1$s_": [
+            "%n μάθημα κάτω από τη βάση, μέσος όρος %1$s",
+            "%n μαθήματα κάτω από τη βάση, μέσος όρος %1$s"
+        ],
+        "_Ill today. %n day ill since the summer_::_Ill today. %n days ill since the summer_": [
+            "Άρρωστος σήμερα. %n ημέρα ασθένειας από το καλοκαίρι",
+            "Άρρωστος σήμερα. %n ημέρες ασθένειας από το καλοκαίρι"
+        ],
+        "_%n pupil has not chosen a time yet. Choosing is possible until %1$s._::_%n pupils have not chosen a time yet. Choosing is possible until %1$s._": [
+            "%n μαθητής δεν έχει επιλέξει ακόμη ώρα. Η επιλογή είναι δυνατή έως και %1$s.",
+            "%n μαθητές δεν έχουν επιλέξει ακόμη ώρα. Η επιλογή είναι δυνατή έως και %1$s."
+        ],
+        "_And %n talk until %1$s_::_And %n talks until %1$s_": [
+            "Και %n συνάντηση έως τις %1$s",
+            "Και %n συναντήσεις έως τις %1$s"
+        ],
+        "_And %n free time until %1$s_::_And %n free times until %1$s_": [
+            "Και %n ελεύθερος χρόνος έως τις %1$s",
+            "Και %n ελεύθεροι χρόνοι έως τις %1$s"
+        ],
+        "_%n pupil has been reminded to choose a time._::_%n pupils have been reminded to choose a time._": [
+            "%n μαθητής έλαβε υπενθύμιση να επιλέξει ώρα.",
+            "%n μαθητές έλαβαν υπενθύμιση να επιλέξουν ώρα."
+        ],
+        "_%n lesson hour_::_%n lesson hours_": [
+            "%n διδακτική ώρα",
+            "%n διδακτικές ώρες"
+        ],
+        "_of %n talk planned_::_of %n talks planned_": [
+            "από %n προγραμματισμένη συνάντηση",
+            "από %n προγραμματισμένες συναντήσεις"
+        ]
     },
     "plurals": null
 }

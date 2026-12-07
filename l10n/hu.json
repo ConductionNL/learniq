@@ -46,7 +46,63 @@
         "Access code": "Hozzáférési kód",
         "The access code is not correct.": "A hozzáférési kód nem megfelelő.",
         "Teachers": "Oktatók",
-        "Manager": "Vezető"
+        "Manager": "Vezető",
+        "_%n pupil_::_%n pupils_": [
+            "%n tanuló",
+            "%n tanuló"
+        ],
+        "_%n place left_::_%n places left_": [
+            "Még %n hely",
+            "Még %n hely"
+        ],
+        "_%n came in today_::_%n came in today_": [
+            "%n érkezett ma",
+            "%n érkezett ma"
+        ],
+        "_of %n pupil_::_of %n pupils_": [
+            "/ %n tanuló",
+            "/ %n tanuló"
+        ],
+        "_%1$s %n minute late_::_%1$s %n minutes late_": [
+            "%1$s %n perc késés",
+            "%1$s %n perc késés"
+        ],
+        "_%n lesson hour absent without notice_::_%n lesson hours absent without notice_": [
+            "%n tanóra igazolatlan hiányzás",
+            "%n tanóra igazolatlan hiányzás"
+        ],
+        "_%n subject below a pass, average %1$s_::_%n subjects below a pass, average %1$s_": [
+            "%n tárgy elégtelen, átlag %1$s",
+            "%n tárgy elégtelen, átlag %1$s"
+        ],
+        "_Ill today. %n day ill since the summer_::_Ill today. %n days ill since the summer_": [
+            "Ma beteg. %n betegnap a nyár óta",
+            "Ma beteg. %n betegnap a nyár óta"
+        ],
+        "_%n pupil has not chosen a time yet. Choosing is possible until %1$s._::_%n pupils have not chosen a time yet. Choosing is possible until %1$s._": [
+            "%n tanuló még nem választott időpontot. %1$s napig lehet választani.",
+            "%n tanuló még nem választott időpontot. %1$s napig lehet választani."
+        ],
+        "_And %n talk until %1$s_::_And %n talks until %1$s_": [
+            "És %n beszélgetés %1$s-ig",
+            "És %n beszélgetés %1$s-ig"
+        ],
+        "_And %n free time until %1$s_::_And %n free times until %1$s_": [
+            "És %n szabad időpont %1$s-ig",
+            "És %n szabad időpont %1$s-ig"
+        ],
+        "_%n pupil has been reminded to choose a time._::_%n pupils have been reminded to choose a time._": [
+            "%n tanuló emlékeztetőt kapott, hogy válasszon időpontot.",
+            "%n tanuló emlékeztetőt kapott, hogy válasszon időpontot."
+        ],
+        "_%n lesson hour_::_%n lesson hours_": [
+            "%n tanóra",
+            "%n tanóra"
+        ],
+        "_of %n talk planned_::_of %n talks planned_": [
+            "/ %n tervezett beszélgetés",
+            "/ %n tervezett beszélgetés"
+        ]
     },
     "plurals": null
 }

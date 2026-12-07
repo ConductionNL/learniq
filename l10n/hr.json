@@ -45,7 +45,78 @@
         "Access code": "Pristupni kod",
         "The access code is not correct.": "Pristupni kod nije točan.",
         "Teachers": "Nastavnici",
-        "Manager": "Voditelj"
+        "Manager": "Voditelj",
+        "_%n pupil_::_%n pupils_": [
+            "%n učenik",
+            "%n učenika",
+            "%n učenika"
+        ],
+        "_%n place left_::_%n places left_": [
+            "Još %n mjesto",
+            "Još %n mjesta",
+            "Još %n mjesta"
+        ],
+        "_%n came in today_::_%n came in today_": [
+            "Danas je stigao %n rad",
+            "Danas su stigla %n rada",
+            "Danas je stiglo %n radova"
+        ],
+        "_of %n pupil_::_of %n pupils_": [
+            "od %n učenika",
+            "od %n učenika",
+            "od %n učenika"
+        ],
+        "_%1$s %n minute late_::_%1$s %n minutes late_": [
+            "%1$s kasni %n minutu",
+            "%1$s kasni %n minute",
+            "%1$s kasni %n minuta"
+        ],
+        "_%n lesson hour absent without notice_::_%n lesson hours absent without notice_": [
+            "%n školski sat izostanka bez najave",
+            "%n školska sata izostanka bez najave",
+            "%n školskih sati izostanka bez najave"
+        ],
+        "_%n subject below a pass, average %1$s_::_%n subjects below a pass, average %1$s_": [
+            "%n predmet nedovoljan, prosjek %1$s",
+            "%n predmeta nedovoljna, prosjek %1$s",
+            "%n predmeta nedovoljno, prosjek %1$s"
+        ],
+        "_Ill today. %n day ill since the summer_::_Ill today. %n days ill since the summer_": [
+            "Danas bolestan. %n dan bolovanja od ljeta",
+            "Danas bolestan. %n dana bolovanja od ljeta",
+            "Danas bolestan. %n dana bolovanja od ljeta"
+        ],
+        "_%n pupil has not chosen a time yet. Choosing is possible until %1$s._::_%n pupils have not chosen a time yet. Choosing is possible until %1$s._": [
+            "%n učenik još nije odabrao termin. Odabir je moguć do uključivo %1$s.",
+            "%n učenika još nisu odabrala termin. Odabir je moguć do uključivo %1$s.",
+            "%n učenika još nije odabralo termin. Odabir je moguć do uključivo %1$s."
+        ],
+        "_And %n talk until %1$s_::_And %n talks until %1$s_": [
+            "I %n razgovor do %1$s",
+            "I %n razgovora do %1$s",
+            "I %n razgovora do %1$s"
+        ],
+        "_And %n free time until %1$s_::_And %n free times until %1$s_": [
+            "I %n slobodan termin do %1$s",
+            "I %n slobodna termina do %1$s",
+            "I %n slobodnih termina do %1$s"
+        ],
+        "_%n pupil has been reminded to choose a time._::_%n pupils have been reminded to choose a time._": [
+            "%n učeniku poslan je podsjetnik za odabir termina.",
+            "%n učenicima poslan je podsjetnik za odabir termina.",
+            "%n učenika podsjećeno je na odabir termina."
+        ],
+        "_%n lesson hour_::_%n lesson hours_": [
+            "%n školski sat",
+            "%n školska sata",
+            "%n školskih sati"
+        ],
+        "_of %n talk planned_::_of %n talks planned_": [
+            "od %n planiranog razgovora",
+            "od %n planirana razgovora",
+            "od %n planiranih razgovora"
+        ]
     },
-    "plurals": null
+    "plurals": null,
+    "pluralForm": "nplurals=3; plural=n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2;"
 }

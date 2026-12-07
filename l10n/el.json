@@ -46,7 +46,63 @@
         "Access code": "Κωδικός πρόσβασης",
         "The access code is not correct.": "Ο κωδικός πρόσβασης δεν είναι σωστός.",
         "Teachers": "Εκπαιδευτικοί",
-        "Manager": "Προϊστάμενος"
+        "Manager": "Προϊστάμενος",
+        "_%n pupil_::_%n pupils_": [
+            "%n μαθητής",
+            "%n μαθητές"
+        ],
+        "_%n place left_::_%n places left_": [
+            "Απομένει %n θέση",
+            "Απομένουν %n θέσεις"
+        ],
+        "_%n came in today_::_%n came in today_": [
+            "%n παραδόθηκε σήμερα",
+            "%n παραδόθηκαν σήμερα"
+        ],
+        "_of %n pupil_::_of %n pupils_": [
+            "από %n μαθητή",
+            "από %n μαθητές"
+        ],
+        "_%1$s %n minute late_::_%1$s %n minutes late_": [
+            "%1$s %n λεπτό καθυστέρηση",
+            "%1$s %n λεπτά καθυστέρηση"
+        ],
+        "_%n lesson hour absent without notice_::_%n lesson hours absent without notice_": [
+            "%n διδακτική ώρα αδικαιολόγητης απουσίας",
+            "%n διδακτικές ώρες αδικαιολόγητης απουσίας"
+        ],
+        "_%n subject below a pass, average %1$s_::_%n subjects below a pass, average %1$s_": [
+            "%n μάθημα κάτω από τη βάση, μέσος όρος %1$s",
+            "%n μαθήματα κάτω από τη βάση, μέσος όρος %1$s"
+        ],
+        "_Ill today. %n day ill since the summer_::_Ill today. %n days ill since the summer_": [
+            "Άρρωστος σήμερα. %n ημέρα ασθένειας από το καλοκαίρι",
+            "Άρρωστος σήμερα. %n ημέρες ασθένειας από το καλοκαίρι"
+        ],
+        "_%n pupil has not chosen a time yet. Choosing is possible until %1$s._::_%n pupils have not chosen a time yet. Choosing is possible until %1$s._": [
+            "%n μαθητής δεν έχει επιλέξει ακόμη ώρα. Η επιλογή είναι δυνατή έως και %1$s.",
+            "%n μαθητές δεν έχουν επιλέξει ακόμη ώρα. Η επιλογή είναι δυνατή έως και %1$s."
+        ],
+        "_And %n talk until %1$s_::_And %n talks until %1$s_": [
+            "Και %n συνάντηση έως τις %1$s",
+            "Και %n συναντήσεις έως τις %1$s"
+        ],
+        "_And %n free time until %1$s_::_And %n free times until %1$s_": [
+            "Και %n ελεύθερος χρόνος έως τις %1$s",
+            "Και %n ελεύθεροι χρόνοι έως τις %1$s"
+        ],
+        "_%n pupil has been reminded to choose a time._::_%n pupils have been reminded to choose a time._": [
+            "%n μαθητής έλαβε υπενθύμιση να επιλέξει ώρα.",
+            "%n μαθητές έλαβαν υπενθύμιση να επιλέξουν ώρα."
+        ],
+        "_%n lesson hour_::_%n lesson hours_": [
+            "%n διδακτική ώρα",
+            "%n διδακτικές ώρες"
+        ],
+        "_of %n talk planned_::_of %n talks planned_": [
+            "από %n προγραμματισμένη συνάντηση",
+            "από %n προγραμματισμένες συναντήσεις"
+        ]
     },
     "plurals": null
 }

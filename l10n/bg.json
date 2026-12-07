@@ -46,7 +46,63 @@
         "Access code": "Код за достъп",
         "The access code is not correct.": "Кодът за достъп не е правилен.",
         "Teachers": "Преподаватели",
-        "Manager": "Ръководител"
+        "Manager": "Ръководител",
+        "_%n pupil_::_%n pupils_": [
+            "%n ученик",
+            "%n ученици"
+        ],
+        "_%n place left_::_%n places left_": [
+            "Остава %n място",
+            "Остават %n места"
+        ],
+        "_%n came in today_::_%n came in today_": [
+            "%n получена днес",
+            "%n получени днес"
+        ],
+        "_of %n pupil_::_of %n pupils_": [
+            "от %n ученик",
+            "от %n ученици"
+        ],
+        "_%1$s %n minute late_::_%1$s %n minutes late_": [
+            "%1$s %n минута закъснение",
+            "%1$s %n минути закъснение"
+        ],
+        "_%n lesson hour absent without notice_::_%n lesson hours absent without notice_": [
+            "%n учебен час отсъствие без уведомление",
+            "%n учебни часа отсъствие без уведомление"
+        ],
+        "_%n subject below a pass, average %1$s_::_%n subjects below a pass, average %1$s_": [
+            "%n предмет под минималната оценка, среден успех %1$s",
+            "%n предмета под минималната оценка, среден успех %1$s"
+        ],
+        "_Ill today. %n day ill since the summer_::_Ill today. %n days ill since the summer_": [
+            "Болен днес. %n ден болничен от лятото",
+            "Болен днес. %n дни болничен от лятото"
+        ],
+        "_%n pupil has not chosen a time yet. Choosing is possible until %1$s._::_%n pupils have not chosen a time yet. Choosing is possible until %1$s._": [
+            "%n ученик още не е избрал час. Изборът е възможен до %1$s включително.",
+            "%n ученици още не са избрали час. Изборът е възможен до %1$s включително."
+        ],
+        "_And %n talk until %1$s_::_And %n talks until %1$s_": [
+            "И %n разговор до %1$s",
+            "И %n разговора до %1$s"
+        ],
+        "_And %n free time until %1$s_::_And %n free times until %1$s_": [
+            "И %n свободен час до %1$s",
+            "И %n свободни часа до %1$s"
+        ],
+        "_%n pupil has been reminded to choose a time._::_%n pupils have been reminded to choose a time._": [
+            "%n ученик получи напомняне да избере час.",
+            "%n ученици получиха напомняне да изберат час."
+        ],
+        "_%n lesson hour_::_%n lesson hours_": [
+            "%n учебен час",
+            "%n учебни часа"
+        ],
+        "_of %n talk planned_::_of %n talks planned_": [
+            "от %n планиран разговор",
+            "от %n планирани разговора"
+        ]
     },
     "plurals": null
 }

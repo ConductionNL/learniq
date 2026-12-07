@@ -44,7 +44,78 @@
         "Entries": "Intrări",
         "Access code": "Cod de acces",
         "The access code is not correct.": "Codul de acces nu este corect.",
-        "Teachers": "Profesori"
+        "Teachers": "Profesori",
+        "_%n pupil_::_%n pupils_": [
+            "%n elev",
+            "%n elevi",
+            "%n de elevi"
+        ],
+        "_%n place left_::_%n places left_": [
+            "Încă %n loc",
+            "Încă %n locuri",
+            "Încă %n de locuri"
+        ],
+        "_%n came in today_::_%n came in today_": [
+            "%n primită azi",
+            "%n primite azi",
+            "%n primite azi"
+        ],
+        "_of %n pupil_::_of %n pupils_": [
+            "din %n elev",
+            "din %n elevi",
+            "din %n de elevi"
+        ],
+        "_%1$s %n minute late_::_%1$s %n minutes late_": [
+            "%1$s %n minut întârziere",
+            "%1$s %n minute întârziere",
+            "%1$s %n de minute întârziere"
+        ],
+        "_%n lesson hour absent without notice_::_%n lesson hours absent without notice_": [
+            "%n oră de curs absent fără anunț",
+            "%n ore de curs absent fără anunț",
+            "%n de ore de curs absent fără anunț"
+        ],
+        "_%n subject below a pass, average %1$s_::_%n subjects below a pass, average %1$s_": [
+            "%n materie sub nota de trecere, media %1$s",
+            "%n materii sub nota de trecere, media %1$s",
+            "%n de materii sub nota de trecere, media %1$s"
+        ],
+        "_Ill today. %n day ill since the summer_::_Ill today. %n days ill since the summer_": [
+            "Bolnav azi. %n zi de boală de la vară",
+            "Bolnav azi. %n zile de boală de la vară",
+            "Bolnav azi. %n de zile de boală de la vară"
+        ],
+        "_%n pupil has not chosen a time yet. Choosing is possible until %1$s._::_%n pupils have not chosen a time yet. Choosing is possible until %1$s._": [
+            "%n elev nu a ales încă o oră. Alegerea este posibilă până la %1$s inclusiv.",
+            "%n elevi nu au ales încă o oră. Alegerea este posibilă până la %1$s inclusiv.",
+            "%n de elevi nu au ales încă o oră. Alegerea este posibilă până la %1$s inclusiv."
+        ],
+        "_And %n talk until %1$s_::_And %n talks until %1$s_": [
+            "Și %n discuție până la %1$s",
+            "Și %n discuții până la %1$s",
+            "Și %n de discuții până la %1$s"
+        ],
+        "_And %n free time until %1$s_::_And %n free times until %1$s_": [
+            "Și %n interval liber până la %1$s",
+            "Și %n intervale libere până la %1$s",
+            "Și %n de intervale libere până la %1$s"
+        ],
+        "_%n pupil has been reminded to choose a time._::_%n pupils have been reminded to choose a time._": [
+            "%n elev a primit un memento să aleagă o oră.",
+            "%n elevi au primit un memento să aleagă o oră.",
+            "%n de elevi au primit un memento să aleagă o oră."
+        ],
+        "_%n lesson hour_::_%n lesson hours_": [
+            "%n oră de curs",
+            "%n ore de curs",
+            "%n de ore de curs"
+        ],
+        "_of %n talk planned_::_of %n talks planned_": [
+            "din %n discuție planificată",
+            "din %n discuții planificate",
+            "din %n de discuții planificate"
+        ]
     },
-    "plurals": null
+    "plurals": null,
+    "pluralForm": "nplurals=3; plural=(n==1?0:(((n%100>19)||((n%100==0)&&(n!=0)))?2:1));"
 }
