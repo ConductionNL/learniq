@@ -8544,6 +8544,189 @@
 			"name": "schoolActivity",
 			"item": [
 				{
+					"name": "GET /api/school-activities (admin)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/learniq/api/school-activities",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"learniq",
+								"api",
+								"school-activities"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"GET /api/school-activities as admin answers 502\", function () {",
+									"    pm.response.to.have.status(502);",
+									"});",
+									"pm.test(\"admin answers JSON\", function () {",
+									"    pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json');",
+									"});",
+									"pm.test(\"the 502 body is an error object\", function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b).to.have.property(\"error\");",
+									"    pm.expect(JSON.stringify(b)).to.not.include('\"results\":[{');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET /api/school-activities (non-admin refused)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/learniq/api/school-activities",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"learniq",
+								"api",
+								"school-activities"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{user_name}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"GET /api/school-activities refuses a non-admin caller (403)\", function () {",
+									"    pm.response.to.have.status(403);",
+									"});",
+									"pm.test('the refusal leaks no data', function () {",
+									"    pm.expect(pm.response.text()).to.not.include('\"results\":[{');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "GET /api/school-activities (anonymous refused)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/learniq/api/school-activities",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"learniq",
+								"api",
+								"school-activities"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"GET /api/school-activities refuses an anonymous caller\", function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([401, 403]);",
+									"});",
+									"pm.test('the refusal leaks no data', function () {",
+									"    pm.expect(pm.response.text()).to.not.include('\"results\":[{');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
 					"name": "GET /api/school-activities/{id}/roster (admin)",
 					"protocolProfileBehavior": {
 						"disableCookies": true
