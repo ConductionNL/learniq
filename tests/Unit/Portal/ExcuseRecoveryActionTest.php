@@ -44,6 +44,14 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\Learniq\Portal\ParentRecordPage
  * @uses   \OCA\Learniq\Portal\PortalFieldWords
  * @uses   \OCA\Learniq\Portal\PortalLabelTranslator
+ * @uses   \OCA\Learniq\Portal\CatalogueFlowActions
+ * @uses   \OCA\Learniq\Portal\StudentFlowActions
+ * @uses   \OCA\Learniq\Portal\StudentPortalCollections
+ * @uses   \OCA\Learniq\Portal\StudentPortalPages
+ * @uses   \OCA\Learniq\Portal\StudentSelfAssessment
+ * @uses   \OCA\Learniq\Portal\StudentSelfBooking
+ * @uses   \OCA\Learniq\Portal\StudentSubjectPage
+ * @uses   \OCA\Learniq\Portal\WorkGroupFlowActions
  */
 class ExcuseRecoveryActionTest extends TestCase {
 
