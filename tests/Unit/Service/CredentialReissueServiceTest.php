@@ -35,12 +35,18 @@ use OCA\OpenRegister\Service\ObjectService;
 use OCP\IAppConfig;
 use OCP\IUser;
 use PHPUnit\Framework\TestCase;
-use Psr\Log\NullLogger;
+use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * A run over a register-faithful store; signing and the Europass form are
  * doubles, the transition is recorded with the data it writes.
+ *
+ * @covers \OCA\Learniq\Service\CredentialReissueService
+ * @uses   \OCA\Learniq\Service\CredentialReissueRun
+ * @uses   \OCA\Learniq\Service\ReissueDecision
+ * @uses   \OCA\Learniq\Service\CredentialPage
+ * @uses   \OCA\Learniq\Service\CredentialSigningService
  */
 class CredentialReissueServiceTest extends TestCase {
 
@@ -101,6 +107,41 @@ class CredentialReissueServiceTest extends TestCase {
 	private array $renders = [];
 
 	/**
+	 * Credential ids the signer cannot sign (it answers null).
+	 *
+	 * @var array<int, string>
+	 */
+	private array $unsignable = [];
+
+	/**
+	 * Whether reading the course throws.
+	 *
+	 * @var boolean
+	 */
+	private bool $courseThrows = false;
+
+	/**
+	 * What app config holds, by key, for getValueString().
+	 *
+	 * @var array<string, string>
+	 */
+	private array $held = [];
+
+	/**
+	 * Warnings logged: message and context.
+	 *
+	 * @var array<int, array{0: string, 1: array<string, mixed>}>
+	 */
+	private array $warnings = [];
+
+	/**
+	 * Contexts of the errors logged.
+	 *
+	 * @var array<int, array<string, mixed>>
+	 */
+	private array $errors = [];
+
+	/**
 	 * The service; credential ids in `$failing` make the transition throw.
 	 *
 	 * @param array<int, string> $failing Credential ids whose transition fails.
@@ -151,13 +192,31 @@ class CredentialReissueServiceTest extends TestCase {
 
 		$signer = $this->createMock(CredentialSigningService::class);
 		$signer->method('sign')->willReturnCallback(
-			static fn (array $credential): array => $credential + ['openbadges3Payload' => ['issuer' => ['name' => $credential['issuedBy']]], 'signature' => 'new', 'issuerDid' => 'did:web:new', 'verificationUrl' => 'https://x/verify']
+			function (array $credential): ?array {
+				if (in_array($credential['id'], $this->unsignable, true) === true) {
+					return null;
+				}
+
+				$signed = ['openbadges3Payload' => ['issuer' => ['name' => $credential['issuedBy']]], 'signature' => 'new', 'issuerDid' => 'did:web:new'];
+
+				return $credential + $signed + ['verificationUrl' => 'https://x/verify'];
+			}
 		);
 		$europass = $this->createMock(EuropassIssuer::class);
 		$europass->method('withEuropass')->willReturnCallback(static fn (array $credential): array => $credential + ['edciPayload' => ['id' => 'urn:uuid:' . $credential['id']]]);
 
 		$objects->method('find')->willReturnCallback(
-			fn (mixed $id): ?ObjectEntity => ($this->course !== null && $id === 'c-bhv') ? OrEntityFactory::make($this->course, 'course') : null
+			function (mixed $id): ?ObjectEntity {
+				if ($this->courseThrows === true) {
+					throw new RuntimeException('register down');
+				}
+
+				if ($this->course === null || $id !== 'c-bhv') {
+					return null;
+				}
+
+				return OrEntityFactory::make($this->course, 'course');
+			}
 		);
 
 		$certificatePdf = $this->createMock(CertificatePdfDelegationServiceInterface::class);
@@ -179,8 +238,27 @@ class CredentialReissueServiceTest extends TestCase {
 			$this->config[$key] = $value;
 			return true;
 		});
+		$config->method('getValueString')->willReturnCallback(
+			fn (string $app, string $key, string $default = ''): string => $this->held[$app . '/' . $key] ?? $default
+		);
 
-		return new CredentialReissueService(objects: $objects, transitions: $transitions, signer: $signer, europass: $europass, config: $config, logger: new NullLogger(), certificatePdf: $certificatePdf);
+		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger->method('warning')->willReturnCallback(function (string $message, array $context = []): void {
+			$this->warnings[] = [$message, $context];
+		});
+		$logger->method('error')->willReturnCallback(function (string $message, array $context = []): void {
+			$this->errors[] = $context;
+		});
+
+		return new CredentialReissueService(
+			objects: $objects,
+			transitions: $transitions,
+			signer: $signer,
+			europass: $europass,
+			config: $config,
+			logger: $logger,
+			certificatePdf: $certificatePdf
+		);
 	}//end service()
 
 	/**
@@ -410,4 +488,76 @@ class CredentialReissueServiceTest extends TestCase {
 			self::assertArrayNotHasKey('pdfRenderStatus', $fired['data']);
 		}
 	}//end testACourseWithoutATemplateRendersNothing()
+	/**
+	 * A stored run summary is answered as an array; none, or one that is
+	 * not JSON, as null.
+	 *
+	 * @return void
+	 */
+	public function testTheSummaryOfARunIsReadFromAppConfig(): void {
+		$service = $this->service();
+		$this->held['learniq/reissue_run_run-1'] = '{"processed":2,"courseId":"c-bhv"}';
+		$this->held['learniq/reissue_run_run-2'] = 'not json';
+
+		self::assertSame(expected: ['processed' => 2, 'courseId' => 'c-bhv'], actual: $service->summary(runId: 'run-1'));
+		self::assertNull(actual: $service->summary(runId: 'run-2'));
+		self::assertNull(actual: $service->summary(runId: 'run-unknown'));
+	}//end testTheSummaryOfARunIsReadFromAppConfig()
+
+	/**
+	 * A credential the signer cannot sign is counted as failed, nothing is
+	 * fired for it, and the run goes on.
+	 *
+	 * @return void
+	 */
+	public function testACredentialThatCannotBeSignedFails(): void {
+		$service = $this->service();
+		$this->unsignable = ['cr-2'];
+
+		$totals = $service->run(courseId: 'c-bhv', runId: 'run-s', reason: 'r', actor: $this->hr());
+
+		self::assertSame(expected: ['processed' => 2, 'skipped' => 2, 'failed' => 1], actual: $totals);
+		self::assertSame(expected: ['cr-1', 'cr-5'], actual: array_column($this->fired, 'id'));
+		self::assertSame(expected: [['id' => 'cr-2', 'run' => 'run-s', 'msg' => 'the credential could not be signed']], actual: $this->errors);
+	}//end testACredentialThatCannotBeSignedFails()
+
+	/**
+	 * A course that cannot be read is logged, and the reissue goes on
+	 * without a PDF render.
+	 *
+	 * @return void
+	 */
+	public function testACourseThatCannotBeReadIsLoggedAndNothingIsRendered(): void {
+		$service = $this->service();
+		$this->courseThrows = true;
+
+		$totals = $service->run(courseId: 'c-bhv', runId: 'run-c', reason: 'r', actor: $this->hr());
+
+		self::assertSame(expected: ['processed' => 3, 'skipped' => 2, 'failed' => 0], actual: $totals);
+		self::assertSame(expected: [], actual: $this->renders);
+		self::assertCount(expectedCount: 1, haystack: $this->warnings);
+		self::assertStringContainsString(needle: 'could not be read for the PDF render', haystack: $this->warnings[0][0]);
+		self::assertSame(expected: ['id' => 'c-bhv', 'msg' => 'register down'], actual: $this->warnings[0][1]);
+		foreach ($this->fired as $fired) {
+			self::assertArrayNotHasKey(key: 'pdfRenderStatus', array: $fired['data']);
+		}
+	}//end testACourseThatCannotBeReadIsLoggedAndNothingIsRendered()
+
+	/**
+	 * Without a School for the tenant, or one without a name, the stored
+	 * issuer name is kept.
+	 *
+	 * @return void
+	 */
+	public function testWithoutANamedSchoolTheStoredIssuerIsKept(): void {
+		$service = $this->service();
+		$this->store->rows['school'] = [];
+		$service->run(courseId: 'c-bhv', runId: 'run-n1', reason: 'r', actor: $this->hr());
+		self::assertSame(expected: ['Oude naam', 'Oude naam', 'Oude naam'], actual: array_column(array_column($this->fired, 'data'), 'issuedBy'));
+
+		$this->fired = [];
+		$this->store->rows['school'] = [['id' => 's-1', 'name' => '', 'tenant_id' => 't1']];
+		$service->run(courseId: 'c-bhv', runId: 'run-n2', reason: 'r', actor: $this->hr());
+		self::assertSame(expected: ['Oude naam', 'Oude naam', 'Oude naam'], actual: array_column(array_column($this->fired, 'data'), 'issuedBy'));
+	}//end testWithoutANamedSchoolTheStoredIssuerIsKept()
 }//end class
