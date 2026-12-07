@@ -19,6 +19,8 @@ import { expect, test } from './fixtures.ts'
 
 const OBJECTS = '/index.php/apps/openregister/api/objects/learniq'
 const CAPTIONS = 'https://media.example.org/les1.nl.vtt'
+const TRANSCRIPT = 'https://media.example.org/les1.nl.html'
+const DESCRIBED = 'https://media.example.org/les1.ad.mp4'
 
 /**
  * Create an object and return it.
@@ -34,7 +36,7 @@ async function create(api: APIRequestContext, schema: string, body: Record<strin
 	return res.json()
 }
 
-test.describe('lesson player: a video material carries its captions', () => {
+test.describe('lesson player: a video material carries its captions, transcript and described version', () => {
 	const made: Array<[string, string]> = []
 
 	test.afterAll(async ({ playwright, baseURL }) => {
@@ -68,6 +70,8 @@ test.describe('lesson player: a video material carries its captions', () => {
 			kind: 'video',
 			url: 'https://media.example.org/les1.mp4',
 			captionsUrl: CAPTIONS,
+			transcriptUrl: TRANSCRIPT,
+			describedVersionUrl: DESCRIBED,
 			lessonId: lesson.id,
 			tenant_id: tenant,
 		})
@@ -104,5 +108,14 @@ test.describe('lesson player: a video material carries its captions', () => {
 		await expect(track).toHaveAttribute('default', /.*/)
 
 		await expect(videos.nth(1).locator('track')).toHaveCount(0)
+
+		// WCAG 1.2.1, 1.2.3 and 1.2.5: the transcript and the described version, linked under the video.
+		const alternatives = page.locator('.lesson-player__block-media').nth(0).locator('.lesson-player__block-media-alternatives a')
+		await expect(alternatives).toHaveCount(2)
+		await expect(alternatives.nth(0)).toHaveAttribute('href', TRANSCRIPT)
+		await expect(alternatives.nth(0)).toHaveText('Transcript')
+		await expect(alternatives.nth(1)).toHaveAttribute('href', DESCRIBED)
+		await expect(alternatives.nth(1)).toHaveText('Version with audio description')
+		await expect(page.locator('.lesson-player__block-media').nth(1).locator('.lesson-player__block-media-alternatives')).toHaveCount(0)
 	})
 })
