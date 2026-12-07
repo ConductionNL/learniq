@@ -51,6 +51,48 @@
 			"budgetMs": 150,
 			"expires": "2027-03-01",
 			"reason": "Measured 243-316 ms on a clean NC34+PG16 php -S stack (7 Dec 2026, max of five runs), at or over the 300 ms PR budget; it is the first learniq request of the run and checks the register, every schema and the example sets per call."
+		},
+		{
+			"request": "course template flow: admin creates a course from the template",
+			"budgetMs": 300,
+			"expires": "2027-03-01",
+			"reason": "Newman seeded flow only (cov-newman-1): one instantiate writes a course, its module and the module's lesson through OpenRegister and rolls back on failure; 338-415 ms. Measured on a clean NC34+PG16 php -S stack (7 Dec 2026, max of three runs)."
+		},
+		{
+			"request": "POST /index.php/apps/openregister/api/objects/learniq/*",
+			"budgetMs": 200,
+			"expires": "2027-03-01",
+			"reason": "Newman seeded flow only (cov-newman-1): OpenRegister object creates that seed the display-screen and course-template flows (not a learniq route); 229-301 ms. Measured on a clean NC34+PG16 php -S stack (7 Dec 2026, max of three runs)."
+		},
+		{
+			"request": "DELETE /index.php/apps/openregister/api/objects/learniq/*",
+			"budgetMs": 200,
+			"expires": "2027-03-01",
+			"reason": "Newman seeded flow only (cov-newman-1): OpenRegister object deletes that clean up after the seeded flows (not a learniq route); 195-295 ms. Measured on a clean NC34+PG16 php -S stack (7 Dec 2026, max of three runs)."
+		},
+		{
+			"request": "display screen flow: admin issues the address",
+			"budgetMs": 200,
+			"expires": "2027-03-01",
+			"reason": "Newman seeded flow only (cov-newman-1): a write that saves the screen or a new template through OpenRegister (an object read plus an object save); 274-321 ms. Measured on a clean NC34+PG16 php -S stack (7 Dec 2026, max of three runs)."
+		},
+		{
+			"request": "display screen flow: admin renews the address",
+			"budgetMs": 200,
+			"expires": "2027-03-01",
+			"reason": "Newman seeded flow only (cov-newman-1): a write that saves the screen or a new template through OpenRegister (an object read plus an object save); 233-271 ms. Measured on a clean NC34+PG16 php -S stack (7 Dec 2026, max of three runs)."
+		},
+		{
+			"request": "display screen flow: admin revokes the address",
+			"budgetMs": 200,
+			"expires": "2027-03-01",
+			"reason": "Newman seeded flow only (cov-newman-1): a write that saves the screen or a new template through OpenRegister (an object read plus an object save); 256-316 ms. Measured on a clean NC34+PG16 php -S stack (7 Dec 2026, max of three runs)."
+		},
+		{
+			"request": "course template flow: admin saves the course as a template",
+			"budgetMs": 200,
+			"expires": "2027-03-01",
+			"reason": "Newman seeded flow only (cov-newman-1): a write that saves the screen or a new template through OpenRegister (an object read plus an object save); 261-308 ms. Measured on a clean NC34+PG16 php -S stack (7 Dec 2026, max of three runs)."
 		}
 	]
 }
