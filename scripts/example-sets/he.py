@@ -477,11 +477,24 @@ def pearson(xs: list[float], ys: list[float]) -> float:
     return num / math.sqrt(sxx * syy)
 
 
+def plain_sum(xs) -> float:
+    """Left-to-right float sum, as PHP's array_sum() and Python before 3.12 add.
+
+    Python 3.12 made the builtin sum() of floats compensated (Neumaier), which
+    moves the last digit of a variance and made he.json differ by the Python
+    version that ran this script. A plain loop gives the same bits everywhere.
+    """
+    total = 0.0
+    for x in xs:
+        total += x
+    return total
+
+
 def variance(xs: list[float]) -> float:
     """ItemAnalysisService::sampleVariance()."""
     n = len(xs)
-    m = sum(xs) / n
-    return sum((x - m) ** 2 for x in xs) / (n - 1)
+    m = plain_sum(xs) / n
+    return plain_sum((x - m) ** 2 for x in xs) / (n - 1)
 
 
 def flag_reasons(p_value: float, correlation: float) -> list[str]:
@@ -1282,7 +1295,7 @@ class AcademicYear:
         sample = ExamSample(exam, rows, totals, high_and_low(totals))
         matrix = [self.add_item_statistic(sample, idx) for idx in range(len(exam["items"]))]
         k = len(exam["items"])
-        alpha = (k / (k - 1)) * (1 - sum(variance(col) for col in matrix) / variance(totals))
+        alpha = (k / (k - 1)) * (1 - plain_sum(variance(col) for col in matrix) / variance(totals))
         self.b.add("assessment-reliability", {"assessmentId": exam["obj"]["uuid"], "sampleSize": len(rows), "itemCount": k,
                                               "cronbachAlpha": alpha, "insufficientData": False, "computedAt": stamp(RESULTS_DAY["B1"], 8, 0)})
 
