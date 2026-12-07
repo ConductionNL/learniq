@@ -46,7 +46,78 @@
         "Access code": "Prieigos kodas",
         "The access code is not correct.": "Prieigos kodas neteisingas.",
         "Teachers": "Mokytojai",
-        "Manager": "Vadovas"
+        "Manager": "Vadovas",
+        "_%n pupil_::_%n pupils_": [
+            "%n mokinys",
+            "%n mokiniai",
+            "%n mokinių"
+        ],
+        "_%n place left_::_%n places left_": [
+            "Liko %n vieta",
+            "Liko %n vietos",
+            "Liko %n vietų"
+        ],
+        "_%n came in today_::_%n came in today_": [
+            "Šiandien gautas %n darbas",
+            "Šiandien gauti %n darbai",
+            "Šiandien gauta %n darbų"
+        ],
+        "_of %n pupil_::_of %n pupils_": [
+            "iš %n mokinio",
+            "iš %n mokinių",
+            "iš %n mokinių"
+        ],
+        "_%1$s %n minute late_::_%1$s %n minutes late_": [
+            "%1$s vėluoja %n minutę",
+            "%1$s vėluoja %n minutes",
+            "%1$s vėluoja %n minučių"
+        ],
+        "_%n lesson hour absent without notice_::_%n lesson hours absent without notice_": [
+            "%n pamoka praleista be pranešimo",
+            "%n pamokos praleistos be pranešimo",
+            "%n pamokų praleista be pranešimo"
+        ],
+        "_%n subject below a pass, average %1$s_::_%n subjects below a pass, average %1$s_": [
+            "%n dalykas neigiamas, vidurkis %1$s",
+            "%n dalykai neigiami, vidurkis %1$s",
+            "%n dalykų neigiami, vidurkis %1$s"
+        ],
+        "_Ill today. %n day ill since the summer_::_Ill today. %n days ill since the summer_": [
+            "Šiandien serga. %n diena ligos nuo vasaros",
+            "Šiandien serga. %n dienos ligos nuo vasaros",
+            "Šiandien serga. %n dienų ligos nuo vasaros"
+        ],
+        "_%n pupil has not chosen a time yet. Choosing is possible until %1$s._::_%n pupils have not chosen a time yet. Choosing is possible until %1$s._": [
+            "%n mokinys dar nepasirinko laiko. Pasirinkti galima iki %1$s imtinai.",
+            "%n mokiniai dar nepasirinko laiko. Pasirinkti galima iki %1$s imtinai.",
+            "%n mokinių dar nepasirinko laiko. Pasirinkti galima iki %1$s imtinai."
+        ],
+        "_And %n talk until %1$s_::_And %n talks until %1$s_": [
+            "Ir %n pokalbis iki %1$s",
+            "Ir %n pokalbiai iki %1$s",
+            "Ir %n pokalbių iki %1$s"
+        ],
+        "_And %n free time until %1$s_::_And %n free times until %1$s_": [
+            "Ir %n laisvas laikas iki %1$s",
+            "Ir %n laisvi laikai iki %1$s",
+            "Ir %n laisvų laikų iki %1$s"
+        ],
+        "_%n pupil has been reminded to choose a time._::_%n pupils have been reminded to choose a time._": [
+            "%n mokiniui priminta pasirinkti laiką.",
+            "%n mokiniams priminta pasirinkti laiką.",
+            "%n mokinių priminta pasirinkti laiką."
+        ],
+        "_%n lesson hour_::_%n lesson hours_": [
+            "%n pamoka",
+            "%n pamokos",
+            "%n pamokų"
+        ],
+        "_of %n talk planned_::_of %n talks planned_": [
+            "iš %n suplanuoto pokalbio",
+            "iš %n suplanuotų pokalbių",
+            "iš %n suplanuotų pokalbių"
+        ]
     },
-    "plurals": null
+    "plurals": null,
+    "pluralForm": "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && (n%100<10 || n%100>=20) ? 1 : 2);"
 }
