@@ -45,7 +45,92 @@
         "Access code": "Kod dostępu",
         "The access code is not correct.": "Kod dostępu jest nieprawidłowy.",
         "Teachers": "Nauczyciele",
-        "Manager": "Przełożony"
+        "Manager": "Przełożony",
+        "_%n pupil_::_%n pupils_": [
+            "%n uczeń",
+            "%n uczniów",
+            "%n uczniów",
+            "%n ucznia"
+        ],
+        "_%n place left_::_%n places left_": [
+            "Zostało %n miejsce",
+            "Zostały %n miejsca",
+            "Zostało %n miejsc",
+            "Zostało %n miejsca"
+        ],
+        "_%n came in today_::_%n came in today_": [
+            "Dziś wpłynęła %n praca",
+            "Dziś wpłynęły %n prace",
+            "Dziś wpłynęło %n prac",
+            "Dziś wpłynęło %n pracy"
+        ],
+        "_of %n pupil_::_of %n pupils_": [
+            "z %n ucznia",
+            "z %n uczniów",
+            "z %n uczniów",
+            "z %n ucznia"
+        ],
+        "_%1$s %n minute late_::_%1$s %n minutes late_": [
+            "%1$s spóźnienie o %n minutę",
+            "%1$s spóźnienie o %n minuty",
+            "%1$s spóźnienie o %n minut",
+            "%1$s spóźnienie o %n minuty"
+        ],
+        "_%n lesson hour absent without notice_::_%n lesson hours absent without notice_": [
+            "%n godzina lekcyjna nieobecności bez zgłoszenia",
+            "%n godziny lekcyjne nieobecności bez zgłoszenia",
+            "%n godzin lekcyjnych nieobecności bez zgłoszenia",
+            "%n godziny lekcyjnej nieobecności bez zgłoszenia"
+        ],
+        "_%n subject below a pass, average %1$s_::_%n subjects below a pass, average %1$s_": [
+            "%n przedmiot poniżej oceny dopuszczającej, średnia %1$s",
+            "%n przedmioty poniżej oceny dopuszczającej, średnia %1$s",
+            "%n przedmiotów poniżej oceny dopuszczającej, średnia %1$s",
+            "%n przedmiotu poniżej oceny dopuszczającej, średnia %1$s"
+        ],
+        "_Ill today. %n day ill since the summer_::_Ill today. %n days ill since the summer_": [
+            "Dziś chory. %n dzień choroby od lata",
+            "Dziś chory. %n dni choroby od lata",
+            "Dziś chory. %n dni choroby od lata",
+            "Dziś chory. %n dnia choroby od lata"
+        ],
+        "_%n pupil has not chosen a time yet. Choosing is possible until %1$s._::_%n pupils have not chosen a time yet. Choosing is possible until %1$s._": [
+            "%n uczeń nie wybrał jeszcze terminu. Wybór jest możliwy do %1$s włącznie.",
+            "%n uczniów nie wybrało jeszcze terminu. Wybór jest możliwy do %1$s włącznie.",
+            "%n uczniów nie wybrało jeszcze terminu. Wybór jest możliwy do %1$s włącznie.",
+            "%n ucznia nie wybrało jeszcze terminu. Wybór jest możliwy do %1$s włącznie."
+        ],
+        "_And %n talk until %1$s_::_And %n talks until %1$s_": [
+            "I %n rozmowa do %1$s",
+            "I %n rozmowy do %1$s",
+            "I %n rozmów do %1$s",
+            "I %n rozmowy do %1$s"
+        ],
+        "_And %n free time until %1$s_::_And %n free times until %1$s_": [
+            "I %n wolny termin do %1$s",
+            "I %n wolne terminy do %1$s",
+            "I %n wolnych terminów do %1$s",
+            "I %n wolnego terminu do %1$s"
+        ],
+        "_%n pupil has been reminded to choose a time._::_%n pupils have been reminded to choose a time._": [
+            "%n uczniowi przypomniano o wyborze terminu.",
+            "%n uczniom przypomniano o wyborze terminu.",
+            "%n uczniom przypomniano o wyborze terminu.",
+            "%n ucznia przypomniano o wyborze terminu."
+        ],
+        "_%n lesson hour_::_%n lesson hours_": [
+            "%n godzina lekcyjna",
+            "%n godziny lekcyjne",
+            "%n godzin lekcyjnych",
+            "%n godziny lekcyjnej"
+        ],
+        "_of %n talk planned_::_of %n talks planned_": [
+            "z %n zaplanowanej rozmowy",
+            "z %n zaplanowanych rozmów",
+            "z %n zaplanowanych rozmów",
+            "z %n zaplanowanej rozmowy"
+        ]
     },
-    "plurals": null
+    "plurals": null,
+    "pluralForm": "nplurals=4; plural=(n==1 ? 0 : (n%10>=2 && n%10<=4) && (n%100<12 || n%100>14) ? 1 : n!=1 && (n%10>=0 && n%10<=1) || (n%10>=5 && n%10<=9) || (n%100>=12 && n%100<=14) ? 2 : 3);"
 }
