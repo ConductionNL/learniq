@@ -63,8 +63,10 @@ export function applyAnswer(responses, answer) {
 /**
  * The widget config: questions and answers on the attempt record, one item a
  * page, each answer saved through SAVE_ANSWER, resumed at the first open item.
+ * Handing in asks first (WCAG 2.1 SC 3.3.4): the learner confirms or goes
+ * back; when the time runs out the run hands in without asking.
  *
- * @param {{submit: string, saved: string}} labels The translated button and saved line.
+ * @param {{submit: string, saved: string, confirm?: string, confirmSubmit?: string, back?: string}} labels The translated button, saved line and hand-in question.
  * @return {object} The CnChecklistRunWidget content.
  * @spec openspec/specs/assessment/spec.md#scenario-answers-are-saved-while-the-learner-works
  */
@@ -81,5 +83,6 @@ export function runContent(labels) {
 		startAt: 'firstOpen',
 		submitLabel: labels.submit,
 		savedText: labels.saved,
+		...(labels.confirm ? { confirmFinishText: labels.confirm, confirmFinishLabel: labels.confirmSubmit ?? labels.submit, cancelFinishLabel: labels.back } : {}),
 	}
 }

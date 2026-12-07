@@ -6826,7 +6826,14 @@
         "Report card template (optional)": "Report card template (optional)",
         "Compliance overview": "Compliance overview",
         "Learner dashboard": "Learner dashboard",
-        "Optional lesson offers": "Optional lesson offers"
+        "Optional lesson offers": "Optional lesson offers",
+        "Transcript": "Transcript",
+        "Version with audio description": "Version with audio description",
+        "Version With Audio Description": "Version With Audio Description",
+        "A text version of a video or audio material: what is said and what is shown. The lesson player links it under the material (WCAG 2.1 SC 1.2.1 and 1.2.3).": "A text version of a video or audio material: what is said and what is shown. The lesson player links it under the material (WCAG 2.1 SC 1.2.1 and 1.2.3).",
+        "A version of the video with audio description: a voice that tells what is shown. The lesson player links it under the video (WCAG 2.1 SC 1.2.5).": "A version of the video with audio description: a voice that tells what is shown. The lesson player links it under the video (WCAG 2.1 SC 1.2.5).",
+        "You answered {answered} of {total} questions. Hand in your answers? You cannot change them afterwards.": "You answered {answered} of {total} questions. Hand in your answers? You cannot change them afterwards.",
+        "Back to the questions": "Back to the questions"
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"
