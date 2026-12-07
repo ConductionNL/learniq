@@ -9372,8 +9372,8 @@
       "origin": "tender",
       "originUrl": "https://www.tenderned.nl/aankondigingen/overzicht/415112",
       "built": {
-        "state": "specified",
-        "evidence": "lib/Lifecycle/AccessibilityStatementPublishGuard.php:134. Live flow passed on the dev instance 2026-10-02, recorded in the archived tasks.md. Not built: no AccessibilityCriterionResult rows for learniq itself are shipped, so no criterion is recorded as AA-passing.",
+        "state": "built",
+        "evidence": "tests/Unit/Settings/OwnConformanceRecordTest.php: the register ships learniq's own published statement with a pass or not-applicable result, method, evidence reference and date for each of the 50 WCAG 2.1 A and AA criteria (lib/Settings/learniq_register.json, from openspec/changes/archive/2026-12-07-own-conformance-record-passes-wcag-aa/audit-2026-11-30.md). Publish guard: lib/Lifecycle/AccessibilityStatementPublishGuard.php:134.",
         "owner": "ConductionNL/learniq",
         "reachedOn": "/accessibility; /accessibility/limitations",
         "change": "2026-10-02-governance-wcag-evidence-report",
