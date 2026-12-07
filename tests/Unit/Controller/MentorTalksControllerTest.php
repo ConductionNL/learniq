@@ -32,6 +32,8 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for MentorTalksController.
+ *
+ * @covers \OCA\Learniq\Controller\MentorTalksController
  */
 class MentorTalksControllerTest extends TestCase {
 
@@ -41,10 +43,11 @@ class MentorTalksControllerTest extends TestCase {
 	 * @param array<string, mixed>|null $card     What talksFor() answers.
 	 * @param array<string, int>|null   $result   What remind() answers.
 	 * @param bool                      $signedIn Whether a user is signed in.
+	 * @param array<string, mixed>|null $school   What schoolFor() answers.
 	 *
 	 * @return MentorTalksController
 	 */
-	private function controller(?array $card=null, ?array $result=null, bool $signedIn=true): MentorTalksController {
+	private function controller(?array $card=null, ?array $result=null, bool $signedIn=true, ?array $school=null): MentorTalksController {
 		$user    = $this->createMock(originalClassName: IUser::class);
 		$session = $this->createMock(originalClassName: IUserSession::class);
 		$signedInUser = null;
@@ -55,6 +58,7 @@ class MentorTalksControllerTest extends TestCase {
 		$session->method('getUser')->willReturn($signedInUser);
 		$talks = $this->createMock(originalClassName: MentorTalksService::class);
 		$talks->method('talksFor')->willReturn($card);
+		$talks->method('schoolFor')->with($user, self::isInstanceOf(className: IL10N::class))->willReturn($school);
 		$talks->method('remind')->willReturn(($result ?? ['status' => 503, 'reminded' => 0, 'skipped' => 0]));
 
 		$l10n = $this->createMock(originalClassName: IL10N::class);
@@ -83,6 +87,30 @@ class MentorTalksControllerTest extends TestCase {
 		self::assertSame(expected: 503, actual: $this->controller()->index()->getStatus());
 		self::assertSame(expected: 401, actual: $this->controller(card: $card, signedIn: false)->index()->getStatus());
 	}//end testTheCard()
+
+	/**
+	 * The school card is answered as the service reads it; a failed read is 503 with its own message, and no user 401.
+	 *
+	 * @return void
+	 */
+	public function testTheSchoolCard(): void {
+		$card = ['rows' => [['group' => '3HV-B']], 'planned' => 7, 'total' => 10, 'days' => '13 en 15 oktober', 'closing' => ''];
+
+		$answered = $this->controller(school: $card)->school();
+		self::assertSame(expected: [200, $card], actual: [$answered->getStatus(), $answered->getData()]);
+
+		$failed = $this->controller()->school();
+		self::assertSame(
+			expected: [503, ['error' => 'The mentor talks over the school could not be read. Try again.']],
+			actual: [$failed->getStatus(), $failed->getData()]
+		);
+
+		$signedOut = $this->controller(signedIn: false, school: $card)->school();
+		self::assertSame(
+			expected: [401, ['error' => 'Sign in to open this page.']],
+			actual: [$signedOut->getStatus(), $signedOut->getData()]
+		);
+	}//end testTheSchoolCard()
 
 	/**
 	 * The reminder says how many were reminded, or that they were reminded recently.
