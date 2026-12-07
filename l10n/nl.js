@@ -3106,7 +3106,7 @@ OC.L10N.register(
         "Nothing to sign up for": "Niets om je voor aan te melden",
         "No course or programme is open for sign-up right now.": "Er staat nu geen cursus of programma open voor aanmelding.",
         "Provider: {provider}": "Aanbieder: {provider}",
-        "{credits} credits": "{credits} studiepunten",
+        "_{credits} credit_::_{credits} credits_": ["{credits} studiepunt","{credits} studiepunten"],
         "You are signed up": "Je bent aangemeld",
         "Your request is waiting for approval": "Je aanvraag wacht op goedkeuring",
         "Request a place": "Een plek aanvragen",

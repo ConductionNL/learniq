@@ -102,6 +102,7 @@ OC.L10N.register(
         "CurriculumCoverage": "Curriculum coverage",
         "_{shown} of {total} string_::_{shown} of {total} strings_": ["{shown} of {total} string","{shown} of {total} strings"],
         "_%n mark allocated._::_%n marks allocated._": ["%n mark allocated.","%n marks allocated."],
+        "_{credits} credit_::_{credits} credits_": ["{credits} credit","{credits} credits"],
         "_%n free place_::_%n free places_": ["%n free place","%n free places"],
         "_%n learner checked in_::_%n learners checked in_": ["%n learner checked in","%n learners checked in"],
         "_%n issued certificate will be rebuilt and signed again._::_%n issued certificates will be rebuilt and signed again._": ["%n issued certificate will be rebuilt and signed again.","%n issued certificates will be rebuilt and signed again."],

@@ -2540,7 +2540,10 @@
         "Nothing to sign up for": "Nothing to sign up for",
         "No course or programme is open for sign-up right now.": "No course or programme is open for sign-up right now.",
         "Provider: {provider}": "Provider: {provider}",
-        "{credits} credits": "{credits} credits",
+        "_{credits} credit_::_{credits} credits_": [
+            "{credits} credit",
+            "{credits} credits"
+        ],
         "You are signed up": "You are signed up",
         "Your request is waiting for approval": "Your request is waiting for approval",
         "Request a place": "Request a place",
