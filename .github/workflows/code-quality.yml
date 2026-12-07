@@ -192,12 +192,14 @@ jobs:
       enable-frontend: true
       enable-eslint: true
       enable-phpunit: true
-      # Newman disabled: the collections hit `localhost:8080/apps/openregister/...`
-      # (no `/index.php/` prefix → 404 under the CI PHP built-in server) and
-      # assume the Scholiq OpenRegister register/schemas are already seeded.
-      # Re-enable once the collection is rewritten to the CI base_url + a seed
-      # step provisions the `scholiq` register.
-      enable-newman: false
+      # Newman is ON and runs tests/postman/ only (switched on 7 Dec 2026):
+      # collections that seed what they need themselves (their own non-admin
+      # user and app passwords) and pass on a clean Nextcloud 34 with
+      # openregister and integriq. The older collections in tests/integration
+      # and tests/wedge-scaffolds stay where they are, each with its
+      # `@newman exclude` reason; see tests/postman/README.md.
+      enable-newman: true
+      newman-collection-path: "tests/postman"
       # scholiq's info.xml declares <app>openregister</app>/<app>openconnector</app>
       # and Application.php registers listeners for OR lifecycle events; OR's
       # `development` carries ObjectCreatedEvent/ObjectTransitionedEvent + the
@@ -262,13 +264,9 @@ jobs:
       # seed, so the import does not run twice.
       playwright-seed-command: 'bash apps/learniq/tests/e2e/ci-seed.sh'
 
-      # Integration Tests (Newman) stays OFF here, deliberately. The
-      # `enable-newman: false` further up is not a default nobody chose: it
-      # records that the collection's requests hard-code URLs with no
-      # `/index.php/` prefix (404 under the CI PHP built-in server) and assume a
-      # seeded `scholiq` register. Turning it on would produce a guaranteed red
-      # whose cause is already written down. Flipped back on in the commit that
-      # rewrites the collection to the CI base_url and adds the seed step.
+      # Integration Tests (Newman) runs tests/postman/ (switched on 7 Dec 2026,
+      # see `enable-newman` above). Each request there also carries the ADR-124
+      # request budget; the dated exceptions are in tests/performance/budget.json.
 
       # ── Frontend Check legs ──────────────────────────────────────────────
       # `frontend-checks` defaults to `[]`, and an empty list means the shared
