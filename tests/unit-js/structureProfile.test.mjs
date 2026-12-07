@@ -1938,8 +1938,14 @@ test('the primary button opens the register of today, for the Today roles only',
 
 test('the full profile has no brand and no button, and main.js reads the theming capabilities', () => {
 	assert.equal(FULL.nav, undefined)
-	assert.equal(build(FULL, 'instructor').nav, BASE.nav)
+	assert.deepEqual(build(FULL, 'instructor').nav, BASE.nav)
 	assert.ok(readText('src/main.js').includes('navTheming(getCapabilities())'))
+})
+
+test('both profiles keep the page search, a second way to every page (WCAG 2.4.5)', () => {
+	assert.equal(BASE.nav.pageSearch, true)
+	assert.equal(build(FULL, 'instructor').nav.pageSearch, true)
+	assert.equal(build(SIMPLE, 'instructor').nav.pageSearch, true)
 })
 
 test('Today sits in two columns as the board draws it', () => {

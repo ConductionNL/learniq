@@ -37,7 +37,7 @@ import { expect, test } from './fixtures.ts'
  * test-results/wcag-keyboard). A focused element without a visible focus or
  * under 3:1, a positive tabindex or a trap fails that page's test.
  *
- * @e2e openspec/changes/own-conformance-record-passes-wcag-aa/tasks.md#1-audit
+ * @e2e openspec/changes/archive/2026-12-07-own-conformance-record-passes-wcag-aa/tasks.md#1-audit
  */
 
 const APP_BASE = '/index.php/apps/learniq'

@@ -13,8 +13,8 @@ import { expect, test } from './fixtures.ts'
  * WebVTT captions file and no language, one without, then opens the lesson
  * in the lesson player. Every object it made is deleted afterwards.
  *
- * @e2e openspec/changes/own-conformance-record-passes-wcag-aa/specs/accessibility-evidence/spec.md#scenario-a-learner-who-cannot-hear-the-video-reads-its-captions
- * @e2e openspec/changes/own-conformance-record-passes-wcag-aa/specs/accessibility-evidence/spec.md#scenario-a-video-without-a-captions-file
+ * @e2e openspec/specs/accessibility-evidence/spec.md#scenario-a-learner-who-cannot-hear-the-video-reads-its-captions
+ * @e2e openspec/specs/accessibility-evidence/spec.md#scenario-a-video-without-a-captions-file
  */
 
 const OBJECTS = '/index.php/apps/openregister/api/objects/learniq'

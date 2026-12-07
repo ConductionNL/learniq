@@ -33,7 +33,7 @@ import { AUDIENCE, audiencePage } from './helpers/wcag-audience.ts'
  * `WCAG_AUDIT_DIR` (default test-results/wcag-audit/<audience>). A serious or
  * critical violation fails that page's test, as in the sampled scan.
  *
- * @e2e openspec/changes/own-conformance-record-passes-wcag-aa/tasks.md#1-audit
+ * @e2e openspec/changes/archive/2026-12-07-own-conformance-record-passes-wcag-aa/tasks.md#1-audit
  */
 
 const APP_BASE = '/index.php/apps/learniq'
@@ -147,7 +147,7 @@ async function firstObject(page: Page, register: string, schema: string): Promis
  * @param p The manifest page.
  * @return The concrete route, or null when no readable object exists.
  *
- * @spec openspec/changes/own-conformance-record-passes-wcag-aa/tasks.md#1-audit
+ * @spec openspec/changes/archive/2026-12-07-own-conformance-record-passes-wcag-aa/tasks.md#1-audit
  */
 async function concreteRoute(page: Page, p: ManifestPage): Promise<string | null> {
 	if (!p.route.includes(':')) {

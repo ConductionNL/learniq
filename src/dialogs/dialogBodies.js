@@ -118,7 +118,7 @@ export function canSendConcern(form) {
  *
  * @param {object} form The dialog's fields.
  * @return {string[]} The keys: topic, description.
- * @spec openspec/changes/own-conformance-record-passes-wcag-aa/tasks.md
+ * @spec openspec/changes/archive/2026-12-07-own-conformance-record-passes-wcag-aa/tasks.md
  */
 export function missingConcernFields(form) {
 	const filled = { topic: CONCERN_TOPICS.includes(form.topic), description: text(form.description) !== '' }
@@ -224,7 +224,7 @@ export function canCreateCohort(form) {
  *
  * @param {object} form The dialog's fields.
  * @return {string[]} The keys: name, academicYear, period.
- * @spec openspec/changes/own-conformance-record-passes-wcag-aa/tasks.md
+ * @spec openspec/changes/archive/2026-12-07-own-conformance-record-passes-wcag-aa/tasks.md
  */
 export function missingCohortFields(form) {
 	return ['name', 'academicYear', 'period'].filter((key) => text(form[key]) === '')
@@ -236,7 +236,7 @@ export function missingCohortFields(form) {
  * @param {string[]} labels The labels of the empty required fields.
  * @param {function(string): string} phrase Turns the joined labels into the translated line.
  * @return {string} The line.
- * @spec openspec/changes/own-conformance-record-passes-wcag-aa/tasks.md
+ * @spec openspec/changes/archive/2026-12-07-own-conformance-record-passes-wcag-aa/tasks.md
  */
 export function missingFieldsLine(labels, phrase) {
 	const named = (Array.isArray(labels) ? labels : []).filter((label) => typeof label === 'string' && label !== '')
@@ -293,7 +293,7 @@ export function canSaveDossierNote(form) {
  *
  * @param {object} form The dialog's fields.
  * @return {string[]} The keys: learnerId, date, category, body, confidentiality.
- * @spec openspec/changes/own-conformance-record-passes-wcag-aa/tasks.md
+ * @spec openspec/changes/archive/2026-12-07-own-conformance-record-passes-wcag-aa/tasks.md
  */
 export function missingDossierNoteFields(form) {
 	const filled = {
@@ -344,7 +344,7 @@ export function canSaveConfidentialNote(form) {
  *
  * @param {object} form The dialog's fields.
  * @return {string[]} The keys: title, note.
- * @spec openspec/changes/own-conformance-record-passes-wcag-aa/tasks.md
+ * @spec openspec/changes/archive/2026-12-07-own-conformance-record-passes-wcag-aa/tasks.md
  */
 export function missingConfidentialNoteFields(form) {
 	return ['title', 'note'].filter((key) => text(form[key]) === '')
