@@ -25,14 +25,22 @@ namespace OCA\Learniq\Tests\Unit\Service\Attendance;
 
 use OCA\Learniq\Service\Attendance\AttendanceSummaryCalculator;
 use OCA\Learniq\Service\Attendance\AttendanceSummaryService;
+use OCA\Learniq\Service\Attendance\LateMinutes;
+use OCA\Learniq\Service\Attendance\UnauthorisedHoursWindow;
+use OCA\Learniq\Service\Calendar\SchoolYear as CalendarSchoolYear;
+use OCA\Learniq\Service\LearnerManagerLookup;
 use OCA\Learniq\Service\LearnerRefResolver;
 use OCA\Learniq\Service\PupilGroupTeachers;
+use OCA\Learniq\Support\ObjectRow;
+use OCA\Learniq\Support\SchoolYear;
 use OCA\Learniq\Tests\Support\OrEntityFactory;
 use OCA\Learniq\Tests\Support\RegisterSchemaPayloads;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\AppFramework\Utility\ITimeFactory;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
@@ -41,6 +49,14 @@ use OCA\Learniq\Tests\Support\LegacyObjectArgs;
 /**
  * Recounting one learner's summaries.
  */
+#[CoversClass(AttendanceSummaryService::class)]
+#[UsesClass(AttendanceSummaryCalculator::class)]
+#[UsesClass(LateMinutes::class)]
+#[UsesClass(UnauthorisedHoursWindow::class)]
+#[UsesClass(CalendarSchoolYear::class)]
+#[UsesClass(LearnerManagerLookup::class)]
+#[UsesClass(ObjectRow::class)]
+#[UsesClass(SchoolYear::class)]
 class AttendanceSummaryServiceTest extends TestCase {
 	use RegisterSchemaPayloads;
 
@@ -72,6 +88,20 @@ class AttendanceSummaryServiceTest extends TestCase {
 	private ?array $profileRows = [];
 
 	/**
+	 * Whether the profile uuid lookup fails.
+	 *
+	 * @var boolean
+	 */
+	private bool $refFails = false;
+
+	/**
+	 * The threshold queries sent.
+	 *
+	 * @var integer
+	 */
+	private int $thresholdQueries = 0;
+
+	/**
 	 * Reset the fakes.
 	 *
 	 * @return void
@@ -90,6 +120,8 @@ class AttendanceSummaryServiceTest extends TestCase {
 		$this->teachers = ['juf-7'];
 		$this->thresholds = [];
 		$this->profileRows = [];
+		$this->refFails = false;
+		$this->thresholdQueries = 0;
 	}//end setUp()
 
 	/**
@@ -118,6 +150,7 @@ class AttendanceSummaryServiceTest extends TestCase {
 				}
 
 				if ($filters['schema'] === 'attendance-threshold') {
+					$this->thresholdQueries++;
 					return array_map(static fn (array $t): ObjectEntity => OrEntityFactory::make($t, 'attendance-threshold'), $this->thresholds);
 				}
 
@@ -167,7 +200,15 @@ class AttendanceSummaryServiceTest extends TestCase {
 		);
 
 		$profiles = $this->createMock(LearnerRefResolver::class);
-		$profiles->method('resolveAcrossTenants')->willReturn(self::PROFILE);
+		$profiles->method('resolveAcrossTenants')->willReturnCallback(
+			function (): string {
+				if ($this->refFails === true) {
+					throw new RuntimeException(message: 'profiles unreadable');
+				}
+
+				return self::PROFILE;
+			}
+		);
 
 		$time = $this->createMock(ITimeFactory::class);
 		$time->method('getTime')->willReturn(1790000000);
@@ -441,4 +482,64 @@ class AttendanceSummaryServiceTest extends TestCase {
 		self::assertSame('mentor-1', $this->savedFor('2025-2026')[0]['object']['mentorId']);
 		self::assertNull($this->savedFor('2026-2027')[0]['object']['mentorId']);
 	}//end testAFailedMentorLookupKeepsTheStoredMentor()
+
+	/**
+	 * No learner, no recount and no read.
+	 *
+	 * @return void
+	 */
+	public function testNoLearnerNoRecount(): void {
+		self::assertSame(expected: 0, actual: $this->service()->recompute(learnerId: ''));
+		self::assertSame(expected: [], actual: $this->recordQueries);
+		self::assertSame(expected: [], actual: $this->saved);
+	}//end testNoLearnerNoRecount()
+
+	/**
+	 * A year without a tenant is not written, and no threshold is read for it.
+	 *
+	 * @return void
+	 */
+	public function testAYearWithoutTenantIsNotWritten(): void {
+		self::assertSame(expected: 0, actual: $this->service()->recompute(learnerId: 'pupil-1', schoolYears: ['2025-2026']));
+		self::assertSame(expected: [], actual: $this->saved);
+		self::assertSame(expected: 0, actual: $this->thresholdQueries);
+	}//end testAYearWithoutTenantIsNotWritten()
+
+	/**
+	 * A failing profile lookup leaves the row without a profile, and is not thrown.
+	 *
+	 * @return void
+	 */
+	public function testAFailingProfileLookupLeavesNoRef(): void {
+		$this->refFails = true;
+
+		self::assertSame(expected: 1, actual: $this->service()->recompute(learnerId: 'pupil-1', schoolYears: ['2025-2026'], tenantId: self::TENANT));
+		self::assertNull(actual: $this->savedFor(year: '2025-2026')[0]['object']['learnerRef']);
+
+		$this->refFails = false;
+		$this->saved = [];
+		$this->service()->recompute(learnerId: 'pupil-1', schoolYears: ['2025-2026'], tenantId: self::TENANT);
+		self::assertSame(expected: self::PROFILE, actual: $this->savedFor(year: '2025-2026')[0]['object']['learnerRef']);
+	}//end testAFailingProfileLookupLeavesNoRef()
+
+	/**
+	 * The lowest of the tenant's thresholds applies, and it is read once per tenant.
+	 *
+	 * @return void
+	 */
+	public function testTheLowestThresholdIsReadOncePerTenant(): void {
+		$window = ['type' => 'rolling-weeks', 'weeks' => 4];
+		$perLearner = ['metric' => 'unexcused-lesuren', 'window' => $window, 'scope' => 'per-learner', 'active' => true, 'tenant_id' => self::TENANT];
+		$this->thresholds = [
+			array_merge($perLearner, ['id' => 't-16', 'limit' => 16]),
+			array_merge($perLearner, ['id' => 't-20', 'limit' => 20]),
+		];
+		$service = $this->service();
+
+		$service->recompute(learnerId: 'pupil-1', schoolYears: ['2026-2027'], tenantId: self::TENANT);
+		$service->recompute(learnerId: 'pupil-1', schoolYears: ['2026-2027'], tenantId: self::TENANT);
+
+		self::assertSame(expected: 16.0, actual: $this->savedFor(year: '2026-2027')[0]['object']['thresholdHours']);
+		self::assertSame(expected: 1, actual: $this->thresholdQueries);
+	}//end testTheLowestThresholdIsReadOncePerTenant()
 }//end class
