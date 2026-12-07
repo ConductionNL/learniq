@@ -33,6 +33,7 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\Learniq\Service\TimetableProjector
  * @uses   \OCA\Learniq\Service\LessonNoteReader
  * @uses   \OCA\Learniq\Support\ObjectRow
+ * @uses   \OCA\Learniq\Service\StaffGroupCheck
  */
 class PersonalTimetableCohortReadTest extends TestCase {
 

@@ -38,6 +38,8 @@ use Psr\Log\LoggerInterface;
  * @covers \OCA\Learniq\Service\ExamRegistration\CertificateIssueService
  * @uses   \OCA\Learniq\Service\CourseDay\CourseDayException
  * @uses   \OCA\Learniq\Support\SerialisedRow
+ * @uses   \OCA\Learniq\Service\ExamRegistration\CertificateIssueOutcome
+ * @uses   \OCA\Learniq\Service\ExamRegistration\CertificateSigners
  */
 class CertificateIssueServiceTest extends TestCase {
 

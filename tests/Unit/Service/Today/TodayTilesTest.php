@@ -40,6 +40,7 @@ use RuntimeException;
  * @uses   \OCA\Learniq\Service\Today\FirstTodayRules
  * @uses   \OCA\Learniq\Service\Today\FollowUpFacts
  * @uses   \OCA\Learniq\Service\Today\TodayContext
+ * @uses   \OCA\Learniq\Service\Today\MentorGroupFacts
  */
 class TodayTilesTest extends TestCase {
 

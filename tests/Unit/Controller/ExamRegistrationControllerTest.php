@@ -45,6 +45,7 @@ use RuntimeException;
  * @uses   \OCA\Learniq\Controller\CallerActionCheck
  * @uses   \OCA\Learniq\Service\CallerActions
  * @uses   \OCA\Learniq\Service\CourseDay\CourseDayException
+ * @uses   \OCA\Learniq\Service\ExamRegistration\ExamRegistrationServices
  */
 class ExamRegistrationControllerTest extends TestCase {
 

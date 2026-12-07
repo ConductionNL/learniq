@@ -39,6 +39,7 @@ use Psr\Log\LoggerInterface;
  *
  * @covers \OCA\Learniq\Listener\ExcuseRecoveryGuard
  * @uses   \OCA\Learniq\Listener\Registrar\IntegrityListenerRegistrar
+ * @uses   \OCA\Learniq\Listener\Registrar\EvidenceFreezeListenerRegistrar
  */
 class ExcuseRecoveryGuardTest extends TestCase {
 

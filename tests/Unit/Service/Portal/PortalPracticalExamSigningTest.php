@@ -39,7 +39,7 @@ use RuntimeException;
  * Ruud (first) and Sanne (second) sign Daan's assessment; Piet, not assigned, cannot.
  *
  * @covers \OCA\Learniq\Service\Portal\PortalPracticalExamSigning
- * @uses   PortalOutcome
+ * @uses   \OCA\Learniq\Service\Portal\PortalOutcome
  * @uses   \OCA\Learniq\Service\Portal\Support\AssessmentRowValues
  * @uses   \OCA\Learniq\Support\ObjectRow
  * @uses   \OCA\Learniq\Service\Portal\PortalPracticalExamAssessment

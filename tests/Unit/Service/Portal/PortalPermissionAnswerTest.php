@@ -34,6 +34,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @uses   \OCA\Learniq\Service\Portal\PortalOutcome
  * @uses   \OCA\Learniq\Support\SerialisedRow
  * @uses   \OCA\Learniq\Support\TextValue
+ * @uses   \OCA\Learniq\Service\Portal\PermissionAnswerStore
  */
 class PortalPermissionAnswerTest extends TestCase {
 

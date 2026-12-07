@@ -36,6 +36,7 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\Learniq\Service\CourseDay\CourseDayException
  * @uses   \OCA\Learniq\Service\CsvCellSanitizer
  * @uses   \OCA\Learniq\Support\SerialisedRow
+ * @uses   \OCA\Learniq\Service\ExamRegistration\ExamRegistrationDates
  */
 class ExamRegistrationServiceTest extends TestCase {
 
