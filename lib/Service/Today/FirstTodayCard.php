@@ -355,11 +355,22 @@ final class FirstTodayCard {
 	 */
 	private function hoursReason(float $hours, ?string $week): string {
 		$amount = rtrim(rtrim(number_format($hours, 1, '.', ''), '0'), '.');
-		if ($week === null) {
-			return $this->l10n->t('%1$s hours wait for approval.', [$amount]);
+		// The word form follows the amount shown: exactly one hour reads singular, a fraction such as 0.5 plural.
+		$form = 2;
+		if ($amount === '1') {
+			$form = 1;
 		}
 
-		return $this->l10n->t('%1$s hours wait for approval, the longest since %2$s.', [$amount, $week]);
+		if ($week === null) {
+			return $this->l10n->n('%1$s hour waits for approval.', '%1$s hours wait for approval.', $form, [$amount]);
+		}
+
+		return $this->l10n->n(
+			'%1$s hour waits for approval, the longest since %2$s.',
+			'%1$s hours wait for approval, the longest since %2$s.',
+			$form,
+			[$amount, $week]
+		);
 	}//end hoursReason()
 
 	/**

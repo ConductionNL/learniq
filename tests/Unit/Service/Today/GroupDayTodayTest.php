@@ -39,7 +39,14 @@ class GroupDayTodayTest extends TestCase {
 			}
 		);
 		$l10n->method('n')->willReturnCallback(
-			static fn (string $singular, string $plural, int $count): string => str_replace('%n', (string)$count, ($count === 1 ? $singular : $plural))
+			static function (string $singular, string $plural, int $count, array $parameters=[]): string {
+				$text = $plural;
+				if ($count === 1) {
+					$text = $singular;
+				}
+
+				return vsprintf(str_replace('%n', (string)$count, $text), $parameters);
+			}
 		);
 		return $l10n;
 	}//end l10n()
@@ -151,6 +158,20 @@ class GroupDayTodayTest extends TestCase {
 
 		$this->assertSame(['rows' => [], 'groupName' => ''], $answer);
 	}//end testATeacherWhoMentorsNoGroupGetsNoRows()
+
+	/**
+	 * One minute late reads in the singular.
+	 *
+	 * @return void
+	 */
+	public function testOneMinuteLateReadsSingular(): void {
+		$day   = new GroupDayToday(l10n: $this->l10n());
+		$marks = [
+			'tim' => ['learnerId' => 'tim', 'status' => 'late', 'lateMinutes' => 1],
+			'lucas' => ['learnerId' => 'lucas', 'status' => 'present'],
+		];
+		$this->assertSame(expected: '1 present, Tim 1 minute late', actual: $day->registerLine(marks: $marks, profiles: self::profiles()));
+	}//end testOneMinuteLateReadsSingular()
 
 	/**
 	 * A register's line names up to three pupils by given name, with minutes late, and counts beyond that.

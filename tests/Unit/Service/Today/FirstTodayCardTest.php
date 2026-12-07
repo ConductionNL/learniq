@@ -34,7 +34,10 @@ class FirstTodayCardTest extends TestCase {
 			static fn (string $text, array|string $parameters=[]): string => vsprintf($text, (array) $parameters)
 		);
 		$l10n->method('n')->willReturnCallback(
-			static fn (string $one, string $many, int $count): string => str_replace('%n', (string) $count, [$one, $many][(int) ($count !== 1)])
+			static fn (string $one, string $many, int $count, array $parameters=[]): string => vsprintf(
+				str_replace('%n', (string) $count, [$one, $many][(int) ($count !== 1)]),
+				$parameters
+			)
 		);
 
 		return new FirstTodayCard(l10n: $l10n);
@@ -171,6 +174,9 @@ class FirstTodayCardTest extends TestCase {
 		self::assertSame(expected: '30.5 hours wait for approval, the longest since 2026-W40.', actual: $hours['reason']);
 		self::assertSame(expected: 'BpvPlacements', actual: $hours['page']);
 		self::assertSame(expected: '24 hours wait for approval.', actual: $noWeek['reason']);
+
+		$oneHour = $this->card()->describe(card: ['role' => 'bpv-coach', 'rule' => 'hours-waiting', 'count' => 1, 'hours' => 1.0, 'isoWeek' => '2026-W41']);
+		self::assertSame(expected: '1 hour waits for approval, the longest since 2026-W41.', actual: $oneHour['reason']);
 	}//end testTheBpvCardsNameTheLateLineAndTheHours()
 
 	/**

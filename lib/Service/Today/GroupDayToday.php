@@ -326,7 +326,7 @@ final class GroupDayToday {
 		if (($mark['status'] ?? null) === 'late') {
 			$minutes = (int)($mark['lateMinutes'] ?? 0);
 			if ($minutes > 0) {
-				return $this->l10n->t('%1$s %2$s minutes late', [$name, $minutes]);
+				return $this->l10n->n('%1$s %n minute late', '%1$s %n minutes late', $minutes, [$name]);
 			}
 
 			return $this->l10n->t('%1$s late', [$name]);

@@ -2177,8 +2177,14 @@
         "The BPV period is running.": "De BPV-periode loopt.",
         "The BPV period is running: %1$s.": "De BPV-periode loopt: %1$s.",
         "Propose a date to the workplace trainer.": "Stel de praktijkopleider een datum voor.",
-        "%1$s hours wait for approval.": "%1$s uur wacht op goedkeuring.",
-        "%1$s hours wait for approval, the longest since %2$s.": "%1$s uur wacht op goedkeuring, het langst sinds %2$s.",
+        "_%1$s hour waits for approval._::_%1$s hours wait for approval._": [
+            "%1$s uur wacht op goedkeuring.",
+            "%1$s uur wacht op goedkeuring."
+        ],
+        "_%1$s hour waits for approval, the longest since %2$s._::_%1$s hours wait for approval, the longest since %2$s._": [
+            "%1$s uur wacht op goedkeuring, het langst sinds %2$s.",
+            "%1$s uur wacht op goedkeuring, het langst sinds %2$s."
+        ],
         "The BPV hours on Today could not be read. Try again.": "De BPV-uren op Vandaag konden niet worden gelezen. Probeer het opnieuw.",
         "Results to establish": "Resultaten vaststellen",
         "Objections to decide": "Bezwaren om over te beslissen",
@@ -2509,7 +2515,10 @@
         "Lesson hour %1$s": "%1$se uur",
         "This lesson does not take place": "Deze les gaat niet door",
         "Not in %1$s": "Niet in %1$s",
-        "%1$s %2$s minutes late": "%1$s %2$s minuten te laat",
+        "_%1$s %n minute late_::_%1$s %n minutes late_": [
+            "%1$s %n minuut te laat",
+            "%1$s %n minuten te laat"
+        ],
         "The signals in your class could not be read. Try again.": "De signalen in uw klas konden niet worden gelezen. Probeer het opnieuw.",
         "An attendance flag is open": "Er staat een verzuimsignaal open",
         "%1$s stands at %2$s": "%1$s staat op %2$s",
