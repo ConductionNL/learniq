@@ -482,7 +482,183 @@
         "Teachers": "Lærere",
         "Manager": "Leder",
         "Teachers of the course who may see and mark this attempt. Filled in by the server.": "Lærere på kurset som kan se og vurdere dette forsøket. Fylles ut av serveren.",
-        "Manager of the learner, who may see this attempt. Filled in by the server.": "Deltakerens leder, som kan se dette forsøket. Fylles ut av serveren."
+        "Manager of the learner, who may see this attempt. Filled in by the server.": "Deltakerens leder, som kan se dette forsøket. Fylles ut av serveren.",
+        "_{count} month_::_{count} months_": [
+            "{count} måned",
+            "{count} måneder"
+        ],
+        "_{remaining} of {capacity} seat remaining_::_{remaining} of {capacity} seats remaining_": [
+            "{remaining} av {capacity} plass ledig",
+            "{remaining} av {capacity} plasser ledige"
+        ],
+        "_Publish %n mark_::_Publish %n marks_": [
+            "Publiser %n karakter",
+            "Publiser %n karakterer"
+        ],
+        "_Publish %n mark? Pupils and parents are notified according to their own settings._::_Publish %n marks? Pupils and parents are notified according to their own settings._": [
+            "Publisere %n karakter? Elever og foresatte varsles etter sine egne innstillinger.",
+            "Publisere %n karakterer? Elever og foresatte varsles etter sine egne innstillinger."
+        ],
+        "_%n mark published._::_%n marks published._": [
+            "%n karakter publisert.",
+            "%n karakterer publisert."
+        ],
+        "_Each submission gets %n reviewer, allocated {strategy}._::_Each submission gets %n reviewers, allocated {strategy}._": [
+            "Hver innlevering får %n vurderer, fordeling: {strategy}.",
+            "Hver innlevering får %n vurderere, fordeling: {strategy}."
+        ],
+        "_%n already has an open enrolment and is skipped._::_%n already have an open enrolment and are skipped._": [
+            "%n har allerede en åpen påmelding og hoppes over.",
+            "%n har allerede en åpen påmelding og hoppes over."
+        ],
+        "_%n item imported._::_%n items imported._": [
+            "%n element importert.",
+            "%n elementer importert."
+        ],
+        "_%n learner enrolled._::_%n learners enrolled._": [
+            "%n deltaker påmeldt.",
+            "%n deltakere påmeldt."
+        ],
+        "_%n learner will be enrolled._::_%n learners will be enrolled._": [
+            "%n deltaker blir påmeldt.",
+            "%n deltakere blir påmeldt."
+        ],
+        "_{shown} of {total} string_::_{shown} of {total} strings_": [
+            "{shown} av {total} tekst",
+            "{shown} av {total} tekster"
+        ],
+        "_%n mark allocated._::_%n marks allocated._": [
+            "%n vurdering tildelt.",
+            "%n vurderinger tildelt."
+        ],
+        "_{credits} credit_::_{credits} credits_": [
+            "{credits} studiepoeng",
+            "{credits} studiepoeng"
+        ],
+        "_%n free place_::_%n free places_": [
+            "%n ledig plass",
+            "%n ledige plasser"
+        ],
+        "_%n learner checked in_::_%n learners checked in_": [
+            "%n deltaker sjekket inn",
+            "%n deltakere sjekket inn"
+        ],
+        "_%n issued certificate will be rebuilt and signed again._::_%n issued certificates will be rebuilt and signed again._": [
+            "%n utstedt sertifikat bygges på nytt og signeres igjen.",
+            "%n utstedte sertifikater bygges på nytt og signeres igjen."
+        ],
+        "_%n place free_::_%n places free_": [
+            "%n plass ledig",
+            "%n plasser ledige"
+        ],
+        "_{attended} of {given} hour_::_{attended} of {given} hours_": [
+            "{attended} av {given} time",
+            "{attended} av {given} timer"
+        ],
+        "_%n pupil_::_%n pupils_": [
+            "%n elev",
+            "%n elever"
+        ],
+        "_{done} of {total} lesson completed_::_{done} of {total} lessons completed_": [
+            "{done} av {total} leksjon fullført",
+            "{done} av {total} leksjoner fullført"
+        ],
+        "_{minutes} minute_::_{minutes} minutes_": [
+            "{minutes} minutt",
+            "{minutes} minutter"
+        ],
+        "_%n result from Edurep_::_%n results from Edurep_": [
+            "%n resultat fra Edurep",
+            "%n resultater fra Edurep"
+        ],
+        "_%n place left_::_%n places left_": [
+            "%n plass igjen",
+            "%n plasser igjen"
+        ],
+        "_%n certificate has no end date and stays valid without expiry._::_%n certificates have no end date and stay valid without expiry._": [
+            "%n sertifikat har ingen sluttdato og forblir gyldig uten utløp.",
+            "%n sertifikater har ingen sluttdato og forblir gyldige uten utløp."
+        ],
+        "_{below} of {total} learner below the target level_::_{below} of {total} learners below the target level_": [
+            "{below} av {total} elev under målnivået",
+            "{below} av {total} elever under målnivået"
+        ],
+        "_%n enrolment to confirm_::_%n enrolments to confirm_": [
+            "%n påmelding å bekrefte",
+            "%n påmeldinger å bekrefte"
+        ],
+        "_{course} on {date} has %n participant. The minimum is {minimum}._::_{course} on {date} has %n participants. The minimum is {minimum}._": [
+            "{course} {date} har %n deltaker. Minimum er {minimum}.",
+            "{course} {date} har %n deltakere. Minimum er {minimum}."
+        ],
+        "_On {date} there is still %n place free._::_On {date} there are still %n places free._": [
+            "{date} er det fortsatt %n ledig plass.",
+            "{date} er det fortsatt %n ledige plasser."
+        ],
+        "_%n trainer_::_%n trainers_": [
+            "%n kursholder",
+            "%n kursholdere"
+        ],
+        "_{date}: {course} at {body}, %n participant_::_{date}: {course} at {body}, %n participants_": [
+            "{date}: {course} hos {body}, %n deltaker",
+            "{date}: {course} hos {body}, %n deltakere"
+        ],
+        "_Week {week} · {range} · {count} lesson_::_Week {week} · {range} · {count} lessons_": [
+            "Uke {week} · {range} · {count} leksjon",
+            "Uke {week} · {range} · {count} leksjoner"
+        ],
+        "_%n participant_::_%n participants_": [
+            "%n deltaker",
+            "%n deltakere"
+        ],
+        "_%n came in today_::_%n came in today_": [
+            "%n kom inn i dag",
+            "%n kom inn i dag"
+        ],
+        "_of %n pupil_::_of %n pupils_": [
+            "av %n elev",
+            "av %n elever"
+        ],
+        "_%1$s %n minute late_::_%1$s %n minutes late_": [
+            "%1$s %n minutt for sent",
+            "%1$s %n minutter for sent"
+        ],
+        "_%n lesson hour absent without notice_::_%n lesson hours absent without notice_": [
+            "%n skoletime fravær uten melding",
+            "%n skoletimer fravær uten melding"
+        ],
+        "_%n subject below a pass, average %1$s_::_%n subjects below a pass, average %1$s_": [
+            "%n fag under bestått, snitt %1$s",
+            "%n fag under bestått, snitt %1$s"
+        ],
+        "_Ill today. %n day ill since the summer_::_Ill today. %n days ill since the summer_": [
+            "Syk i dag. %n dag syk siden sommeren",
+            "Syk i dag. %n dager syk siden sommeren"
+        ],
+        "_%n pupil has not chosen a time yet. Choosing is possible until %1$s._::_%n pupils have not chosen a time yet. Choosing is possible until %1$s._": [
+            "%n elev har ikke valgt tid ennå. Du kan velge til og med %1$s.",
+            "%n elever har ikke valgt tid ennå. Du kan velge til og med %1$s."
+        ],
+        "_And %n talk until %1$s_::_And %n talks until %1$s_": [
+            "Og %n samtale til %1$s",
+            "Og %n samtaler til %1$s"
+        ],
+        "_And %n free time until %1$s_::_And %n free times until %1$s_": [
+            "Og %n ledig tid til %1$s",
+            "Og %n ledige tider til %1$s"
+        ],
+        "_%n pupil has been reminded to choose a time._::_%n pupils have been reminded to choose a time._": [
+            "%n elev har fått en påminnelse om å velge tid.",
+            "%n elever har fått en påminnelse om å velge tid."
+        ],
+        "_%n lesson hour_::_%n lesson hours_": [
+            "%n skoletime",
+            "%n skoletimer"
+        ],
+        "_of %n talk planned_::_of %n talks planned_": [
+            "av %n planlagt samtale",
+            "av %n planlagte samtaler"
+        ]
     },
     "plurals": null
 }

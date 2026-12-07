@@ -46,7 +46,63 @@
         "Access code": "Pääsykoodi",
         "The access code is not correct.": "Pääsykoodi ei ole oikein.",
         "Teachers": "Opettajat",
-        "Manager": "Esihenkilö"
+        "Manager": "Esihenkilö",
+        "_%n pupil_::_%n pupils_": [
+            "%n oppilas",
+            "%n oppilasta"
+        ],
+        "_%n place left_::_%n places left_": [
+            "%n paikka jäljellä",
+            "%n paikkaa jäljellä"
+        ],
+        "_%n came in today_::_%n came in today_": [
+            "%n saapui tänään",
+            "%n saapui tänään"
+        ],
+        "_of %n pupil_::_of %n pupils_": [
+            "/ %n oppilas",
+            "/ %n oppilasta"
+        ],
+        "_%1$s %n minute late_::_%1$s %n minutes late_": [
+            "%1$s %n minuutti myöhässä",
+            "%1$s %n minuuttia myöhässä"
+        ],
+        "_%n lesson hour absent without notice_::_%n lesson hours absent without notice_": [
+            "%n oppitunti luvatonta poissaoloa",
+            "%n oppituntia luvatonta poissaoloa"
+        ],
+        "_%n subject below a pass, average %1$s_::_%n subjects below a pass, average %1$s_": [
+            "%n aine hylätty, keskiarvo %1$s",
+            "%n ainetta hylätty, keskiarvo %1$s"
+        ],
+        "_Ill today. %n day ill since the summer_::_Ill today. %n days ill since the summer_": [
+            "Sairaana tänään. %n sairauspäivä kesän jälkeen",
+            "Sairaana tänään. %n sairauspäivää kesän jälkeen"
+        ],
+        "_%n pupil has not chosen a time yet. Choosing is possible until %1$s._::_%n pupils have not chosen a time yet. Choosing is possible until %1$s._": [
+            "%n oppilas ei ole vielä valinnut aikaa. Valita voi %1$s asti.",
+            "%n oppilasta ei ole vielä valinnut aikaa. Valita voi %1$s asti."
+        ],
+        "_And %n talk until %1$s_::_And %n talks until %1$s_": [
+            "Ja %n keskustelu klo %1$s asti",
+            "Ja %n keskustelua klo %1$s asti"
+        ],
+        "_And %n free time until %1$s_::_And %n free times until %1$s_": [
+            "Ja %n vapaa aika klo %1$s asti",
+            "Ja %n vapaata aikaa klo %1$s asti"
+        ],
+        "_%n pupil has been reminded to choose a time._::_%n pupils have been reminded to choose a time._": [
+            "%n oppilaalle lähetettiin muistutus ajan valitsemisesta.",
+            "%n oppilaalle lähetettiin muistutus ajan valitsemisesta."
+        ],
+        "_%n lesson hour_::_%n lesson hours_": [
+            "%n oppitunti",
+            "%n oppituntia"
+        ],
+        "_of %n talk planned_::_of %n talks planned_": [
+            "/ %n suunniteltu keskustelu",
+            "/ %n suunniteltua keskustelua"
+        ]
     },
     "plurals": null
 }
