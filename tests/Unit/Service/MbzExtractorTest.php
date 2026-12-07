@@ -34,6 +34,9 @@ use RuntimeException;
 
 /**
  * Tests for MbzExtractor.
+ *
+ * @covers \OCA\Learniq\Service\MbzExtractor
+ * @uses   \OCA\Learniq\Service\ExtractionTarget
  */
 class MbzExtractorTest extends TestCase {
 
@@ -228,4 +231,81 @@ class MbzExtractorTest extends TestCase {
 
 		rmdir($dir);
 	}//end rrmdir()
+	/**
+	 * Run a callable with PHP warnings swallowed (the extractor's own copy()/mkdir()
+	 * warn before it throws its own, meaningful exception).
+	 *
+	 * @param callable $call The call.
+	 *
+	 * @return void
+	 */
+	private static function quietly(callable $call): void {
+		set_error_handler(static fn (): bool => true, E_WARNING);
+		try {
+			$call();
+		} finally {
+			restore_error_handler();
+		}
+	}//end quietly()
+
+	/**
+	 * A target directory that cannot be created is refused by name.
+	 *
+	 * @return void
+	 */
+	public function testUnresolvableTargetDirectoryIsRefused(): void {
+		$file = tempnam(sys_get_temp_dir(), 'learniq_mbz_notadir_');
+		$target = $file . '/sub';
+
+		try {
+			$this->expectExceptionObject(exception: new RuntimeException("Cannot resolve target directory '{$target}'."));
+			self::quietly(call: static fn () => (new MbzExtractor())->extract(self::FIXTURE, $target));
+		} finally {
+			unlink($file);
+		}
+	}//end testUnresolvableTargetDirectoryIsRefused()
+
+	/**
+	 * A backup that cannot be read is refused by name, and nothing is extracted.
+	 *
+	 * @return void
+	 */
+	public function testUnreadableBackupIsRefused(): void {
+		$tmpDir = sys_get_temp_dir() . '/learniq_test_mbz_missing_' . bin2hex(random_bytes(6));
+		$missing = $tmpDir . '-does-not-exist.mbz';
+
+		try {
+			self::quietly(call: static fn () => (new MbzExtractor())->extract($missing, $tmpDir));
+			self::fail(message: 'Expected the missing backup to be refused.');
+		} catch (RuntimeException $e) {
+			self::assertSame(expected: "Cannot read Moodle backup archive '{$missing}'.", actual: $e->getMessage());
+		}
+
+		self::assertSame(expected: [], actual: array_values(array_diff((array)scandir($tmpDir), ['.', '..'])));
+		$this->rrmdir(dir: $tmpDir);
+	}//end testUnreadableBackupIsRefused()
+
+	/**
+	 * A file that is not a gzipped tar is refused as such.
+	 *
+	 * @return void
+	 */
+	public function testNotAGzippedTarIsRefused(): void {
+		$garbage = tempnam(sys_get_temp_dir(), 'learniq_mbz_garbage_');
+		file_put_contents($garbage, 'this is not a tar archive at all');
+		$tmpDir = sys_get_temp_dir() . '/learniq_test_mbz_garbage_' . bin2hex(random_bytes(6));
+
+		try {
+			(new MbzExtractor())->extract($garbage, $tmpDir);
+			self::fail(message: 'Expected the garbage backup to be refused.');
+		} catch (RuntimeException $e) {
+			self::assertStringStartsWith(
+				prefix: "Cannot open Moodle backup archive '{$garbage}': not a valid gzipped tar (",
+				string: $e->getMessage()
+			);
+		} finally {
+			unlink($garbage);
+			$this->rrmdir(dir: $tmpDir);
+		}
+	}//end testNotAGzippedTarIsRefused()
 }//end class

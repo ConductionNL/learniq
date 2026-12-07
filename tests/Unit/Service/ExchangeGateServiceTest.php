@@ -44,6 +44,15 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 
 /**
  * The gate over an in-memory store; the records come from the real builder.
+ *
+ * @covers \OCA\Learniq\Service\ExchangeGateService
+ * @uses   \OCA\Learniq\Service\DataExchangePayloadBuilder
+ * @uses   \OCA\Learniq\Service\DataExchangeTransformer
+ * @uses   \OCA\Learniq\Service\ExchangeDisclosure
+ * @uses   \OCA\Learniq\Service\ExchangeImportInput
+ * @uses   \OCA\Learniq\Service\ImportFileRows
+ * @uses   \OCA\Learniq\Service\RodPersonalNumberResolver
+ * @uses   \OCA\Learniq\Service\RodSchoolAdviceComposer
  */
 class ExchangeGateServiceTest extends TestCase {
 
@@ -76,6 +85,27 @@ class ExchangeGateServiceTest extends TestCase {
 	private CapturingLogger $logger;
 
 	/**
+	 * Schemas whose findAll throws.
+	 *
+	 * @var array<int, string>
+	 */
+	private array $unreadable = [];
+
+	/**
+	 * Whether find() answers null instead of throwing for an absent row.
+	 *
+	 * @var bool
+	 */
+	private bool $findNull = false;
+
+	/**
+	 * Every id find() was asked for.
+	 *
+	 * @var array<int, mixed>
+	 */
+	private array $finds = [];
+
+	/**
 	 * Build the gate.
 	 *
 	 * @return void
@@ -88,6 +118,10 @@ class ExchangeGateServiceTest extends TestCase {
 			function (array $config = [], ...$rest): array {
 				$this->reads[] = $config;
 				$filters = $config['filters'] ?? [];
+				if (in_array((string)($filters['schema'] ?? ''), $this->unreadable, true) === true) {
+					throw new \RuntimeException(($filters['schema'] ?? '') . ' offline');
+				}
+
 				$key = ($filters['register'] ?? '') . '/' . ($filters['schema'] ?? '');
 				$out = [];
 				foreach (($this->rows[$key] ?? []) as $row) {
@@ -108,6 +142,7 @@ class ExchangeGateServiceTest extends TestCase {
 		);
 		$objects->method('find')->willReturnCallback(
 			function ($id, ?ObjectFindOptions $options = null, bool $_rbac = true, bool $_multitenancy = true, ...$rest): ?ObjectEntity {
+				$this->finds[] = $id;
 				$_extend = $options?->extend ?? [];
 				$files = $options?->files ?? false;
 				$register = $options?->register;
@@ -116,6 +151,10 @@ class ExchangeGateServiceTest extends TestCase {
 					if (($row['id'] ?? '') === $id) {
 						return OrEntityFactory::make($row, (string)$schema);
 					}
+				}
+
+				if ($this->findNull === true) {
+					return null;
 				}
 
 				throw new \RuntimeException('not found');
@@ -460,4 +499,72 @@ class ExchangeGateServiceTest extends TestCase {
 		$this->assertSame('allow', $decision['decision'], 'A tenant with one vestiging uses it.');
 		$this->assertSame('02VG00', $decision['records'][0]['data']['vestigingscode']);
 	}//end testAnAdviceWithoutAVestigingInATenantWithTwo()
+	/**
+	 * The refusal code of job-7's leerplicht export.
+	 *
+	 * @param string               $ownerRef The owner reference.
+	 * @param array<string, mixed> $scope    The scope.
+	 *
+	 * @return string
+	 */
+	private function codeOf(string $ownerRef, array $scope): string {
+		return $this->gate->evaluate(jobId: 'job-7', target: 'leerplicht', direction: 'export', ownerRef: $ownerRef, scope: $scope)['code'];
+	}//end codeOf()
+
+	/**
+	 * A leerplicht report whose flag cannot be found is refused, however it is missing:
+	 * no reference, a read that throws, or a read that answers nothing.
+	 *
+	 * @return void
+	 */
+	public function testAFlagThatCannotBeFoundRefusesTheReport(): void {
+		$this->job(jobId: 'job-7', mapping: 'learniq-leerplicht-export-melding');
+		$scope = ['schema' => 'attendance-flag'];
+
+		$this->assertSame(expected: 'flag-not-in-handling', actual: $this->codeOf(ownerRef: '', scope: $scope));
+		$this->assertNotContains(needle: '', haystack: $this->finds, message: 'An empty reference is never looked up.');
+		$this->assertSame(expected: 'flag-not-in-handling', actual: $this->codeOf(ownerRef: 'attendance-flag/gone', scope: $scope));
+		$this->findNull = true;
+		$this->assertSame(expected: 'flag-not-in-handling', actual: $this->codeOf(ownerRef: 'attendance-flag/gone', scope: $scope));
+	}//end testAFlagThatCannotBeFoundRefusesTheReport()
+
+	/**
+	 * Records that cannot be composed refuse the job with the reason, and are logged.
+	 *
+	 * @return void
+	 */
+	public function testRecordsThatCannotBeReadRefuseTheJob(): void {
+		$this->job(jobId: 'job-8', mapping: 'learniq-bron-rod-export-learner');
+		$this->unreadable = ['learner-profile'];
+
+		$scope    = ['schema' => 'learner-profile'];
+		$decision = $this->gate->evaluate(jobId: 'job-8', target: 'bron-rod', direction: 'export', ownerRef: 'user/admin', scope: $scope);
+
+		$this->assertSame(expected: 'refuse', actual: $decision['decision']);
+		$this->assertSame(expected: 'records-unavailable', actual: $decision['code']);
+		$this->assertSame(expected: 'learner-profile offline', actual: $decision['reason']);
+		$this->assertStringContainsString(
+			needle: '[ExchangeGateService] could not compose the records of job job-8: learner-profile offline',
+			haystack: $this->logger->dump()
+		);
+	}//end testRecordsThatCannotBeReadRefuseTheJob()
+
+	/**
+	 * An unreadable review store reads as "no review": an OSO file still waits, and the failure is logged.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableReviewKeepsTheFileWaiting(): void {
+		$this->job(jobId: 'job-9', mapping: null);
+		$this->unreadable = ['dossier-review'];
+
+		$scope    = ['schema' => 'learner-profile'];
+		$decision = $this->gate->evaluate(jobId: 'job-9', target: 'oso', direction: 'export', ownerRef: 'user/admin', scope: $scope);
+
+		$this->assertSame(expected: 'refuse', actual: $decision['decision']);
+		$this->assertStringContainsString(
+			needle: '[ExchangeGateService] dossier-review could not be read: dossier-review offline',
+			haystack: $this->logger->dump()
+		);
+	}//end testAnUnreadableReviewKeepsTheFileWaiting()
 }//end class
