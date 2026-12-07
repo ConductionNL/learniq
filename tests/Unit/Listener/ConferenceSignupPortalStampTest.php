@@ -31,14 +31,23 @@ use OCA\Learniq\Tests\Support\OrEntityFactory;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
+use OCP\EventDispatcher\Event;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
+use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
+use RuntimeException;
 
 /**
  * A guardian's portal booking is checked against the child and the round,
  * and stamped so the scheduling generator considers it.
+ *
+ * @covers \OCA\Learniq\Listener\ConferenceSignupPortalStamp
+ * @uses   \OCA\Learniq\Listener\Registrar\IntegrityListenerRegistrar
+ * @uses   \OCA\Learniq\Listener\Registrar\EvidenceFreezeListenerRegistrar
+ * @uses   \OCA\Learniq\Service\ConferenceBookingMode
+ * @uses   \OCA\Learniq\Support\TextValue
  */
 class ConferenceSignupPortalStampTest extends TestCase {
 
@@ -49,6 +58,13 @@ class ConferenceSignupPortalStampTest extends TestCase {
 
 	/** @var array<string, array<string, mixed>> */
 	private array $objects = [];
+
+	/**
+	 * When set, every profile lookup throws this.
+	 *
+	 * @var RuntimeException|null
+	 */
+	private ?RuntimeException $profileFailure = null;
 
 	/**
 	 * A family, a group and a round open for booking.
@@ -187,6 +203,86 @@ class ConferenceSignupPortalStampTest extends TestCase {
 	}//end testTheRegistrarWiresTheListener()
 
 	/**
+	 * Another event, or a create another listener already stopped, is not touched.
+	 *
+	 * @return void
+	 */
+	public function testAnotherEventOrAStoppedCreateIsNotTouched(): void {
+		$this->stamp()->handle(new Event());
+
+		$stopped = $this->portalCreate(data: ['learnerRef' => 'child-1', 'guardianRef' => 'guardian-1', 'conferenceRoundId' => 'round-1']);
+		$stopped->stopPropagation();
+		$this->stamp()->handle($stopped);
+
+		$this->assertSame(expected: [], actual: $stopped->getModifiedData());
+		$this->assertSame(expected: [], actual: $stopped->getErrors());
+	}//end testAnotherEventOrAStoppedCreateIsNotTouched()
+
+	/**
+	 * Another schema's create, or one whose schema cannot be resolved, is not touched.
+	 *
+	 * @return void
+	 */
+	public function testANonSignupOrUnresolvableSchemaIsNotTouched(): void {
+		foreach (['conference-round', null] as $slug) {
+			$event = $this->portalCreate(data: ['learnerRef' => 'child-1', 'guardianRef' => 'guardian-1', 'conferenceRoundId' => 'round-1']);
+			$this->stamp(slug: $slug)->handle($event);
+
+			$this->assertSame(expected: [], actual: $event->getModifiedData());
+			$this->assertFalse(condition: $event->isPropagationStopped());
+		}
+	}//end testANonSignupOrUnresolvableSchemaIsNotTouched()
+
+	/**
+	 * A lookup that fails refuses the booking with a retry message and logs a warning.
+	 *
+	 * @return void
+	 */
+	public function testAFailingLookupRefusesTheBookingAndLogs(): void {
+		$this->profileFailure = new RuntimeException('register offline');
+		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')->with(
+			$this->stringContains(string: 'Could not check a portal signup'),
+			['msg' => 'register offline']
+		);
+		$event = $this->portalCreate(data: ['learnerRef' => 'child-1', 'guardianRef' => 'guardian-1', 'conferenceRoundId' => 'round-1']);
+
+		$this->stamp(logger: $logger)->handle($event);
+
+		$this->assertTrue(condition: $event->isPropagationStopped());
+		$this->assertSame(expected: 'signup-lookup-failed', actual: $event->getErrors()['reason']);
+		$this->assertSame(expected: 'The booking could not be checked. Try again later.', actual: $event->getErrors()['message']);
+	}//end testAFailingLookupRefusesTheBookingAndLogs()
+
+	/**
+	 * A booking that names no round is refused as closed.
+	 *
+	 * @return void
+	 */
+	public function testABookingWithoutARoundIsRefused(): void {
+		$event = $this->portalCreate(data: ['learnerRef' => 'child-1', 'guardianRef' => 'guardian-1']);
+
+		$this->stamp()->handle($event);
+
+		$this->assertSame(expected: 'signup-round-closed', actual: $event->getErrors()['reason']);
+	}//end testABookingWithoutARoundIsRefused()
+
+	/**
+	 * With no group of the child among the round's groups, all the round's teachers are asked for.
+	 *
+	 * @return void
+	 */
+	public function testWithoutTheChildsGroupAllTheRoundsTeachersAreRequested(): void {
+		$this->objects['round-1']['cohortIds'] = ['cohort-gone', 'cohort-8'];
+		$this->objects['cohort-8'] = ['id' => 'cohort-8', 'learnerIds' => ['someone-else'], 'teacherIds' => ['po-leerkracht-09']];
+		$event = $this->portalCreate(data: ['learnerRef' => 'child-1', 'guardianRef' => 'guardian-1', 'conferenceRoundId' => 'round-1']);
+
+		$this->stamp()->handle($event);
+
+		$this->assertSame(expected: ['po-leerkracht-09', 'po-vakleerkracht-01'], actual: $event->getModifiedData()['requestedTeacherIds']);
+	}//end testWithoutTheChildsGroupAllTheRoundsTeachersAreRequested()
+
+	/**
 	 * A portal create event for a signup.
 	 *
 	 * @param array<string, mixed> $data The signup body.
@@ -200,16 +296,30 @@ class ConferenceSignupPortalStampTest extends TestCase {
 	/**
 	 * The listener wired to fakes.
 	 *
-	 * @param bool $signedIn Whether a Nextcloud user is signed in.
+	 * @param bool                 $signedIn Whether a Nextcloud user is signed in.
+	 * @param string|null          $slug     The schema slug the resolver reports; null makes it throw.
+	 * @param LoggerInterface|null $logger   The logger (default: a NullLogger).
 	 *
 	 * @return ConferenceSignupPortalStamp
 	 */
-	private function stamp(bool $signedIn=false): ConferenceSignupPortalStamp {
+	private function stamp(bool $signedIn=false, ?string $slug='conference-signup', ?LoggerInterface $logger=null): ConferenceSignupPortalStamp {
 		$resolver = $this->createMock(ListenerSchemaResolver::class);
-		$resolver->method('guardSchemaSlug')->willReturn('conference-signup');
+		if ($slug === null) {
+			$resolver->method('guardSchemaSlug')->willThrowException(new RuntimeException('unknown schema'));
+		} else {
+			$resolver->method('guardSchemaSlug')->willReturn($slug);
+		}
 
 		$profiles = $this->createMock(LearnerRefResolver::class);
-		$profiles->method('byRef')->willReturnCallback(fn (string $ref): ?array => ($this->profiles[$ref] ?? null));
+		$profiles->method('byRef')->willReturnCallback(
+			function (string $ref): ?array {
+				if ($this->profileFailure !== null) {
+					throw $this->profileFailure;
+				}
+
+				return ($this->profiles[$ref] ?? null);
+			}
+		);
 
 		$objectService = $this->createMock(ObjectService::class);
 		$objectService->method('find')->willReturnCallback(
@@ -219,6 +329,12 @@ class ConferenceSignupPortalStampTest extends TestCase {
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($signedIn === true ? $this->createMock(IUser::class) : null);
 
-		return new ConferenceSignupPortalStamp($resolver, $profiles, $objectService, $session, new NullLogger());
+		return new ConferenceSignupPortalStamp(
+			schemaResolver: $resolver,
+			profiles: $profiles,
+			objectService: $objectService,
+			userSession: $session,
+			logger: ($logger ?? new NullLogger())
+		);
 	}//end stamp()
 }//end class
