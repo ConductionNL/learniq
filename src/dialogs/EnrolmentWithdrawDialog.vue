@@ -112,7 +112,7 @@ export default {
 				{ label: this.t('learniq', 'Pupil'), value: this.learnerName },
 				{ label: this.t('learniq', 'Course'), value: this.enrolment.courseName ?? '' },
 				{ label: this.t('learniq', 'Enrolled'), value: since ? enrolled : '' },
-				{ label: this.t('learniq', 'Progress'), value: total ? this.t('learniq', '{done} of {total} lessons completed', { done, total }) : '' },
+				{ label: this.t('learniq', 'Progress'), value: total ? this.n('learniq', '{done} of {total} lesson completed', '{done} of {total} lessons completed', total, { done, total }) : '' },
 			]
 		},
 

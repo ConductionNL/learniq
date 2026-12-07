@@ -12,7 +12,7 @@ import { afterEach, beforeEach, test } from 'node:test'
 import { instanceOf, loadSfc } from './support/loadSfc.mjs'
 
 const component = await loadSfc('src/views/ContactHoursReport.vue', {
-	'@nextcloud/l10n': { translate: (app, text) => text },
+	'@nextcloud/l10n': { translate: (app, text) => text, translatePlural: (app, one, other, count) => (count === 1 ? one : other) },
 })
 
 let downloads

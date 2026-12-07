@@ -2855,7 +2855,10 @@
         "Hide learners": "Hide learners",
         "Show learners": "Show learners",
         "Attended of given": "Attended of given",
-        "{attended} of {given} hours": "{attended} of {given} hours",
+        "_{attended} of {given} hour_::_{attended} of {given} hours_": [
+            "{attended} of {given} hour",
+            "{attended} of {given} hours"
+        ],
         "below the margin": "below the margin",
         "The report could not be loaded.": "The report could not be loaded.",
         "Per group and course the contact hours owed by the hour plan, the hours given and the hours each learner attended.": "Per group and course the contact hours owed by the hour plan, the hours given and the hours each learner attended.",
@@ -5193,7 +5196,10 @@
         "Enrolment, {name}": "Enrolment, {name}",
         "Enrolment": "Enrolment",
         "Signed up themselves on {date}": "Signed up themselves on {date}",
-        "{done} of {total} lessons completed": "{done} of {total} lessons completed",
+        "_{done} of {total} lesson completed_::_{done} of {total} lessons completed_": [
+            "{done} of {total} lesson completed",
+            "{done} of {total} lessons completed"
+        ],
         "The enrolment could not be read.": "The enrolment could not be read.",
         "Not withdrawn.": "Not withdrawn.",
         "The pupil could not be withdrawn.": "The pupil could not be withdrawn.",
@@ -5287,7 +5293,11 @@
         "Submit availability": "Submit availability",
         "Availability, {name}": "Availability, {name}",
         "Conversations": "Conversations",
-        "{minutes} minutes, with {pause} minutes between two conversations": "{minutes} minutes, with {pause} minutes between two conversations",
+        "{length}, with {pause} between two conversations": "{length}, with {pause} between two conversations",
+        "_{minutes} minute_::_{minutes} minutes_": [
+            "{minutes} minute",
+            "{minutes} minutes"
+        ],
         "Parents book": "Parents book",
         "from {from} up to and including {until}": "from {from} up to and including {until}",
         "The round could not be read.": "The round could not be read.",
