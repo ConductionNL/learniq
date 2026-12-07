@@ -43,6 +43,10 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 
 /**
  * Tests for LessonReleaseEvaluator::evaluate().
+ *
+ * @covers \OCA\Learniq\Service\LessonReleaseEvaluator
+ * @uses   \OCA\Learniq\Service\AssessmentAccessPolicy
+ * @uses   \OCA\Learniq\Service\ResultResponseSum
  */
 class LessonReleaseEvaluatorTest extends TestCase {
 
@@ -671,4 +675,78 @@ class LessonReleaseEvaluatorTest extends TestCase {
 		self::assertTrue($result['available']);
 
 	}//end testLessonHasNoAbsoluteWindowCheck()
+
+	/**
+	 * Malformed release conditions are authoring errors, not gates: none of them blocks.
+	 *
+	 * @return void
+	 */
+	public function testMalformedConditionsDoNotBlock(): void {
+		$evaluator = $this->makeEvaluator();
+		$conditions = [
+			'not a condition',
+			['kind' => 'moon-phase'],
+			['kind' => 'lesson-completed'],
+			['kind' => 'assessment-min-score', 'assessmentId' => 'as-1'],
+			['kind' => 'assessment-min-score', 'minScore' => 5],
+		];
+
+		foreach ([['releaseConditions' => 'oops'], ['releaseConditions' => $conditions]] as $item) {
+			$result = $evaluator->evaluate(item: $item, itemSchema: 'lesson', learnerId: 'learner-1', enrolment: []);
+			self::assertTrue(condition: $result['available']);
+			self::assertNull(actual: $result['reason']);
+		}
+	}//end testMalformedConditionsDoNotBlock()
+
+	/**
+	 * A negative delay or an enrolment date that does not parse leaves the drip gate open.
+	 *
+	 * @return void
+	 */
+	public function testANegativeDelayOrAnUnparsableEnrolmentDateDoesNotBlock(): void {
+		$evaluator = $this->makeEvaluator();
+		$future = (new DateTimeImmutable('+30 days'))->format(DATE_ATOM);
+
+		$negative = $evaluator->evaluate(
+			item: ['availableAfterDays' => -3],
+			itemSchema: 'lesson',
+			learnerId: 'learner-1',
+			enrolment: $this->enrolmentCreatedAt(createdAt: $future)
+		);
+		$unparsable = $evaluator->evaluate(
+			item: ['availableAfterDays' => 5],
+			itemSchema: 'lesson',
+			learnerId: 'learner-1',
+			enrolment: $this->enrolmentCreatedAt(createdAt: 'not a date')
+		);
+
+		self::assertSame(expected: ['available' => true, 'reason' => null, 'availableAt' => null], actual: $negative);
+		self::assertSame(expected: ['available' => true, 'reason' => null, 'availableAt' => null], actual: $unparsable);
+	}//end testANegativeDelayOrAnUnparsableEnrolmentDateDoesNotBlock()
+
+	/**
+	 * A prerequisite that cannot be read, or that has no name, is named by its id.
+	 *
+	 * @return void
+	 */
+	public function testAnUnnamedPrerequisiteIsNamedByItsId(): void {
+		$this->seed(schema: 'lesson', record: ['id' => 'lesson-blank', 'name' => '']);
+		$evaluator = $this->makeEvaluator();
+
+		$missing = $evaluator->evaluate(
+			item: ['releaseConditions' => [['kind' => 'lesson-completed', 'lessonId' => 'lesson-gone']]],
+			itemSchema: 'lesson',
+			learnerId: 'learner-1',
+			enrolment: []
+		);
+		$blank = $evaluator->evaluate(
+			item: ['releaseConditions' => [['kind' => 'lesson-completed', 'lessonId' => 'lesson-blank']]],
+			itemSchema: 'lesson',
+			learnerId: 'learner-1',
+			enrolment: []
+		);
+
+		self::assertSame(expected: 'Complete "lesson-gone" first.', actual: $missing['reason']);
+		self::assertSame(expected: 'Complete "lesson-blank" first.', actual: $blank['reason']);
+	}//end testAnUnnamedPrerequisiteIsNamedByItsId()
 }//end class

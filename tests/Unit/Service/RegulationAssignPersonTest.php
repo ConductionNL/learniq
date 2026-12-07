@@ -235,4 +235,61 @@ class RegulationAssignPersonTest extends TestCase {
 		self::assertFalse($resolver->covers(regulation: $regulation, profile: []));
 		self::assertFalse($resolver->covers(regulation: ['audienceScope' => 'job-title'], profile: ['jobTitle' => 'Machinist']), 'an empty list covers nobody');
 	}//end testTheJobTitleScope()
+
+	/**
+	 * A regulation without a slug, or switched off, assigns nothing and reads nothing.
+	 *
+	 * @return void
+	 */
+	public function testAssignWithoutSlugOrInactiveDoesNothing(): void {
+		$zero = ['created' => 0, 'skipped' => 0, 'inScope' => 0, 'courses' => 0];
+		self::assertSame(expected: $zero, actual: $this->service()->assign(regulation: ['slug' => '']));
+		self::assertSame(expected: $zero, actual: $this->service()->assign(regulation: ['slug' => 'SPOOR', 'active' => false]));
+		self::assertSame(expected: [], actual: $this->saved);
+	}//end testAssignWithoutSlugOrInactiveDoesNothing()
+
+	/**
+	 * An enrolment without a learner id does not count as anybody enrolled;
+	 * ended enrolments do not count either.
+	 *
+	 * @return void
+	 */
+	public function testLiveEnrolledUsersSkipsAnonymousAndEnded(): void {
+		$this->store['enrolment'] = [
+			['id' => 'e-1', 'learnerId' => '', 'courseId' => 'c-spoor', 'lifecycle' => 'active'],
+			['id' => 'e-2', 'learnerId' => 'bob', 'courseId' => 'c-spoor', 'lifecycle' => 'failed'],
+			['id' => 'e-3', 'learnerId' => 'anna', 'courseId' => 'c-spoor'],
+		];
+
+		self::assertSame(expected: ['anna' => true], actual: $this->service()->liveEnrolledUsers(courseId: 'c-spoor'));
+	}//end testLiveEnrolledUsersSkipsAnonymousAndEnded()
+
+	/**
+	 * The audience a request names: none, invalid, or a trimmed kind and value.
+	 *
+	 * @return void
+	 */
+	public function testAudienceOf(): void {
+		$service = $this->service();
+		$kind = RegulationAudienceResolver::AUDIENCE_KINDS[0];
+
+		self::assertNull(actual: $service->audienceOf(kind: ' ', value: ''));
+		self::assertFalse(condition: $service->audienceOf(kind: 'planet', value: 'Mars'));
+		self::assertFalse(condition: $service->audienceOf(kind: $kind, value: '  '));
+		self::assertSame(expected: ['kind' => $kind, 'value' => 'Noord'], actual: $service->audienceOf(kind: ' ' . $kind . ' ', value: ' Noord '));
+	}//end testAudienceOf()
+
+	/**
+	 * The due date a request names: none, not a real Y-m-d date, or the date.
+	 *
+	 * @return void
+	 */
+	public function testDueDateOf(): void {
+		$service = $this->service();
+
+		self::assertNull(actual: $service->dueDateOf(value: '  '));
+		self::assertFalse(condition: $service->dueDateOf(value: '13-11-2026'));
+		self::assertFalse(condition: $service->dueDateOf(value: '2026-02-30'));
+		self::assertSame(expected: '2026-02-28', actual: $service->dueDateOf(value: ' 2026-02-28 '));
+	}//end testDueDateOf()
 }//end class
