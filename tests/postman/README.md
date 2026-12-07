@@ -35,15 +35,14 @@ app password does not, which keeps the requests inside the request budget
 (`tests/performance/budget.json`, which also holds the dated exceptions for the
 setup calls and the made-up-id lookups).
 
-Left out, and why (measured on a clean NC34 + PG16, 7 Dec 2026):
+Error paths that depend on an optional app being absent (measured on a clean NC34 +
+PG16 with openregister and integriq, 7 Dec 2026, the same apps CI installs) are asserted
+as such, and need updating when CI installs that app:
 
-| Route | Why |
+| Route | Answer on the CI instance |
 |---|---|
-| `GET /api/school-activities` | answers 502 `{"error":"unavailable"}` on a clean instance: `SchoolActivityStaff::board()` gets null rows for the activity offer or sign-up schema. Add it once fixed. |
-
-`GET /api/open-material/search` is in: its 503 with a JSON error is learniq's own
-answer when integriq cannot search open learning material, so it is asserted as an
-error path (and will need updating when integriq gains the search).
+| `GET /api/school-activities` | 502 `{"error":"unavailable"}`: the activity offers and sign-ups live in portaliq's register, and portaliq is not installed. |
+| `GET /api/open-material/search` | 503 with a JSON error: integriq cannot search open learning material yet. |
 
 ## learniq-api-write.postman_collection.json
 
@@ -69,4 +68,4 @@ credential), the two `/api/today/.../reminders` routes (notify people) and
 `/api/settings/load` (the setup step calls it).
 
 Happy paths with seeded objects (create, then read back) are the next step; these
-two collections reach 240 of the 241 API routes.
+two collections reach all 241 API routes.
