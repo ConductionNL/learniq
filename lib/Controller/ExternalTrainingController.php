@@ -42,6 +42,7 @@ use OCA\Learniq\Kernel\Contracts\ExternalTrainingImportInterface;
 use OCA\Learniq\Kernel\Contracts\ExternalTrainingServiceInterface;
 use OCA\Learniq\Kernel\Contracts\TrainingCredentialIssuerInterface;
 use OCA\Learniq\Service\ActionAuthService;
+use OCA\OpenRegister\Exception\ValidationException;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -111,7 +112,16 @@ class ExternalTrainingController extends Controller {
 		// The submitter is always the authenticated actor — never client-supplied.
 		$training['submittedBy'] = $user->getUID();
 
-		$batchId = $this->trainingService->bulkRecord(learnerIds: $learnerIds, shared: $training);
+		try {
+			$batchId = $this->trainingService->bulkRecord(learnerIds: $learnerIds, shared: $training);
+		} catch (ValidationException $invalid) {
+			// The record schema refused a field (e.g. completedAt not a date-time):
+			// the caller's input, so a 400 with the reason, never a framework 500.
+			return new JSONResponse(
+				data: ['error' => 'The training record is not valid: ' . $invalid->getMessage()],
+				statusCode: Http::STATUS_BAD_REQUEST
+			);
+		}
 
 		if ($batchId === '') {
 			return new JSONResponse(

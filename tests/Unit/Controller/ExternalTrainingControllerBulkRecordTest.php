@@ -28,6 +28,7 @@ use OCA\Learniq\Service\CredentialSigningService;
 use OCA\Learniq\Service\ExternalTrainingCredentialIssuer;
 use OCA\Learniq\Service\ExternalTrainingImport;
 use OCA\Learniq\Service\ExternalTrainingService;
+use OCA\OpenRegister\Exception\ValidationException;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
@@ -151,6 +152,25 @@ class ExternalTrainingControllerBulkRecordTest extends TestCase {
 		self::assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
 		self::assertStringContainsString('Missing required training fields', $response->getData()['error']);
 	}//end testAnIncompleteBatchIsRefused()
+
+	/**
+	 * A field the record schema refuses (completedAt not a date-time) is the
+	 * caller's input: 400 with the reason, not a framework 500.
+	 *
+	 * @return void
+	 */
+	public function testASchemaRefusalIsABadRequest(): void {
+		$controller = $this->controller();
+		$this->training->method('bulkRecord')->willThrowException(
+			new ValidationException(message: "Property 'completedAt' should match format 'date-time' but '2026-12-01' does not.")
+		);
+
+		$response = $controller->bulkRecord(['l1'], ['title' => 'BHV', 'completedAt' => '2026-12-01']);
+
+		self::assertSame(expected: Http::STATUS_BAD_REQUEST, actual: $response->getStatus());
+		self::assertStringContainsString(needle: 'The training record is not valid', haystack: $response->getData()['error']);
+		self::assertStringContainsString(needle: 'completedAt', haystack: $response->getData()['error']);
+	}//end testASchemaRefusalIsABadRequest()
 
 	/**
 	 * An over-long file is refused before the import runs.
