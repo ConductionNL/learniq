@@ -34,7 +34,10 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Service\ObjectService;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use OCP\EventDispatcher\Event;
+use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
+use RuntimeException;
 
 /**
  * Tests for SessionMoveNoticeHandler: one lesson moved to another room or time.
@@ -94,9 +97,11 @@ class SessionMoveNoticeHandlerTest extends TestCase {
 	/**
 	 * The handler, with the group's learners and their listed parents.
 	 *
+	 * @param LoggerInterface|null $logger Logger to use (default: a NullLogger).
+	 *
 	 * @return SessionMoveNoticeHandler
 	 */
-	private function handler(): SessionMoveNoticeHandler {
+	private function handler(?LoggerInterface $logger=null): SessionMoveNoticeHandler {
 		$notices = $this->createMock(originalClassName: SessionChangeNoticeHandlerInterface::class);
 		$notices->method('affectedPeople')->willReturn(['learnerIds' => ['fenna', 'daan'], 'parentIds' => ['parent-fenna']]);
 
@@ -104,7 +109,7 @@ class SessionMoveNoticeHandlerTest extends TestCase {
 			objectService: $this->objectService,
 			notices: $notices,
 			schemas: TransitionScope::resolver(),
-			logger: new NullLogger()
+			logger: ($logger ?? new NullLogger())
 		);
 	}//end handler()
 
@@ -324,4 +329,98 @@ class SessionMoveNoticeHandlerTest extends TestCase {
 
 		self::assertSame(expected: [], actual: $this->saved);
 	}//end testAnotherSchemasUpdateIsIgnored()
+
+	/**
+	 * An event that is not an update, or an update without an old object, writes nothing.
+	 *
+	 * @return void
+	 */
+	public function testANonUpdateEventOrAnUpdateWithoutOldObjectIsIgnored(): void {
+		$this->handler()->handle(new Event());
+		$this->handler()->handle(
+			new ObjectUpdatedEvent(OrEntityFactory::make($this->lesson(changes: ['roomId' => self::ROOM_108]), 'session'), null)
+		);
+
+		self::assertSame(expected: [], actual: $this->saved);
+	}//end testANonUpdateEventOrAnUpdateWithoutOldObjectIsIgnored()
+
+	/**
+	 * A failing save is logged as a warning naming the session, not rethrown.
+	 *
+	 * @return void
+	 */
+	public function testAFailingSaveIsLoggedAndSwallowed(): void {
+		$this->objectService = $this->createMock(originalClassName: ObjectService::class);
+		$this->objectService->method('saveObject')->willThrowException(new RuntimeException('db down'));
+		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')->with(
+			$this->stringContains(string: 'Could not write the move notice'),
+			['id' => 'session-1', 'msg' => 'db down']
+		);
+
+		$this->handler(logger: $logger)->handle(
+			new ObjectUpdatedEvent(
+				OrEntityFactory::make($this->lesson(changes: ['roomId' => null, 'location' => 'Aula']), 'session'),
+				OrEntityFactory::make($this->lesson(changes: ['roomId' => null, 'location' => 'Gym']), 'session')
+			)
+		);
+	}//end testAFailingSaveIsLoggedAndSwallowed()
+
+	/**
+	 * A lesson moved to another room and another time reports both.
+	 *
+	 * @return void
+	 */
+	public function testARoomAndTimeMoveIsReportedAsBoth(): void {
+		$move = $this->handler()->moveOf(
+			old: $this->lesson(),
+			new: $this->lesson(changes: ['roomId' => self::ROOM_108, 'startsAt' => '2026-11-17T13:00:00+01:00'])
+		);
+
+		self::assertSame(expected: 'room-and-time', actual: $move);
+	}//end testARoomAndTimeMoveIsReportedAsBoth()
+
+	/**
+	 * A start time appearing where none was readable counts as a time move; two unreadable times do not.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableStartTimeComparesOnlyEqualToAnotherUnreadableOne(): void {
+		$handler = $this->handler();
+
+		self::assertSame(
+			expected: 'time',
+			actual: $handler->moveOf(old: $this->lesson(changes: ['startsAt' => null]), new: $this->lesson())
+		);
+		self::assertNull(
+			actual: $handler->moveOf(old: $this->lesson(changes: ['startsAt' => 'garbage']), new: $this->lesson(changes: ['startsAt' => '  ']))
+		);
+	}//end testAnUnreadableStartTimeComparesOnlyEqualToAnotherUnreadableOne()
+
+	/**
+	 * A notice for a lesson with no title, an unreadable time and no room or location is empty.
+	 *
+	 * @return void
+	 */
+	public function testANoticeWithNothingReadableIsEmpty(): void {
+		$text = $this->handler()->noticeText(
+			session: ['title' => '  ', 'startsAt' => 'not a date', 'roomId' => null, 'location' => null],
+			move: 'room'
+		);
+
+		self::assertSame(expected: '', actual: $text);
+	}//end testANoticeWithNothingReadableIsEmpty()
+
+	/**
+	 * An unknown room falls back to the location label; a time move never names the room.
+	 *
+	 * @return void
+	 */
+	public function testAnUnknownRoomFallsBackToTheLocationAndATimeMoveOmitsTheRoom(): void {
+		$handler = $this->handler();
+		$session = ['title' => 'Biologie', 'startsAt' => '2026-11-17T08:30:00+01:00', 'roomId' => 'room-gone', 'location' => ' Aula '];
+
+		self::assertSame(expected: 'Biologie, 17-11-2026 08:30, Aula', actual: $handler->noticeText(session: $session, move: 'room'));
+		self::assertSame(expected: 'Biologie, 17-11-2026 08:30', actual: $handler->noticeText(session: $session, move: 'time'));
+	}//end testAnUnknownRoomFallsBackToTheLocationAndATimeMoveOmitsTheRoom()
 }//end class
