@@ -6702,7 +6702,10 @@
         "Lesson hour %1$s": "Lesson hour %1$s",
         "This lesson does not take place": "This lesson does not take place",
         "Not in %1$s": "Not in %1$s",
-        "%1$s %2$s minutes late": "%1$s %2$s minutes late",
+        "_%1$s %n minute late_::_%1$s %n minutes late_": [
+            "%1$s %n minute late",
+            "%1$s %n minutes late"
+        ],
         "Signals in my class": "Signals in my class",
         "No signals for the pupils you mentor": "No signals for the pupils you mentor",
         "The signals in your class could not be read. Try again.": "The signals in your class could not be read. Try again.",

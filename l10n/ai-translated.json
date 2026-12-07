@@ -3410,6 +3410,7 @@
         "Your work",
         "Your work could not be handed in.",
         "Your work is handed in.",
+        "_%1$s %n minute late_::_%1$s %n minutes late_",
         "_%n already has an open enrolment and is skipped._::_%n already have an open enrolment and are skipped._",
         "_%n assignment is due today with hand-ins missing_::_%n assignments are due today with hand-ins missing_",
         "_%n attempt graded._::_%n attempts graded._",
