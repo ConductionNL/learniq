@@ -46,7 +46,63 @@
         "Access code": "Kodi i hyrjes",
         "The access code is not correct.": "Kodi i hyrjes nuk është i saktë.",
         "Teachers": "Mësuesit",
-        "Manager": "Menaxheri"
+        "Manager": "Menaxheri",
+        "_%n pupil_::_%n pupils_": [
+            "%n nxënës",
+            "%n nxënës"
+        ],
+        "_%n place left_::_%n places left_": [
+            "Edhe %n vend",
+            "Edhe %n vende"
+        ],
+        "_%n came in today_::_%n came in today_": [
+            "%n mbërriti sot",
+            "%n mbërritën sot"
+        ],
+        "_of %n pupil_::_of %n pupils_": [
+            "nga %n nxënës",
+            "nga %n nxënës"
+        ],
+        "_%1$s %n minute late_::_%1$s %n minutes late_": [
+            "%1$s %n minutë vonesë",
+            "%1$s %n minuta vonesë"
+        ],
+        "_%n lesson hour absent without notice_::_%n lesson hours absent without notice_": [
+            "%n orë mësimi mungesë pa njoftim",
+            "%n orë mësimi mungesë pa njoftim"
+        ],
+        "_%n subject below a pass, average %1$s_::_%n subjects below a pass, average %1$s_": [
+            "%n lëndë nën kalueshmëri, mesatarja %1$s",
+            "%n lëndë nën kalueshmëri, mesatarja %1$s"
+        ],
+        "_Ill today. %n day ill since the summer_::_Ill today. %n days ill since the summer_": [
+            "I sëmurë sot. %n ditë i sëmurë që nga vera",
+            "I sëmurë sot. %n ditë i sëmurë që nga vera"
+        ],
+        "_%n pupil has not chosen a time yet. Choosing is possible until %1$s._::_%n pupils have not chosen a time yet. Choosing is possible until %1$s._": [
+            "%n nxënës nuk ka zgjedhur ende një orar. Zgjedhja është e mundur deri më %1$s përfshirë.",
+            "%n nxënës nuk kanë zgjedhur ende një orar. Zgjedhja është e mundur deri më %1$s përfshirë."
+        ],
+        "_And %n talk until %1$s_::_And %n talks until %1$s_": [
+            "Dhe %n bisedë deri në %1$s",
+            "Dhe %n biseda deri në %1$s"
+        ],
+        "_And %n free time until %1$s_::_And %n free times until %1$s_": [
+            "Dhe %n kohë e lirë deri në %1$s",
+            "Dhe %n kohë të lira deri në %1$s"
+        ],
+        "_%n pupil has been reminded to choose a time._::_%n pupils have been reminded to choose a time._": [
+            "%n nxënësi iu kujtua të zgjedhë një orar.",
+            "%n nxënësve iu kujtua të zgjedhin një orar."
+        ],
+        "_%n lesson hour_::_%n lesson hours_": [
+            "%n orë mësimi",
+            "%n orë mësimi"
+        ],
+        "_of %n talk planned_::_of %n talks planned_": [
+            "nga %n bisedë e planifikuar",
+            "nga %n biseda të planifikuara"
+        ]
     },
     "plurals": null
 }
