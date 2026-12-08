@@ -300,6 +300,14 @@ test.describe('pupil: her own portal', () => {
 				schoolCoachId: 'admin',
 				trainingCompanyName: company,
 				trainingCompanyKvkNumber: '81234567',
+				// Confirming needs a verified company (BpvConfirmationGuard), as
+				// the trainer suites seed it.
+				trainingCompanyVerification: {
+					provider: 'sbb',
+					status: 'verified',
+					verifiedAt: '2026-08-15T10:00:00+02:00',
+					expiresAt: '2029-08-15T23:59:00+02:00',
+				},
 				periodFrom: '2026-09-01',
 				periodTo: '2027-01-31',
 				agreedHours: 640,
