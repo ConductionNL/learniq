@@ -96,7 +96,7 @@
 						v-if="submission.lifecycle === 'late'"
 						class="mark-submission-view__late-badge">
 						{{
-							t('learniq', 'Late — {penalty}% penalty', {
+							t('learniq', 'Late, {penalty}% penalty', {
 								penalty: assignment.latePenaltyPercent || 0,
 							})
 						}}

@@ -107,7 +107,7 @@ OC.L10N.register(
         "Grade: {grade} / {max}": "Grád: {grade} / {max}",
         "Mark submission": "Marcáil seachadadh",
         "Assignment: {title}": "Cúram: {title}",
-        "Late — {penalty}% penalty": "Déanach — pionós {penalty}%",
+        "Late, {penalty}% penalty": "Déanach, pionós {penalty}%",
         "_Learner: {ids}_::_Learners: {ids}_": ["Foghlaimeoir: {ids}","Foghlaimeoirí: {ids}","Foghlaimeoirí: {ids}"],
         "Submitted files": "Comhaid seachadta",
         "No files attached.": "Níl aon chomhad ceangailte.",

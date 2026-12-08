@@ -107,7 +107,7 @@ OC.L10N.register(
         "Grade: {grade} / {max}": "Karakter: {grade} / {max}",
         "Mark submission": "Vurder innlevering",
         "Assignment: {title}": "Oppgave: {title}",
-        "Late — {penalty}% penalty": "Sen — {penalty}% straffepoeng",
+        "Late, {penalty}% penalty": "Sen, {penalty}% straffepoeng",
         "_Learner: {ids}_::_Learners: {ids}_": ["Elev: {ids}","Elever: {ids}"],
         "Submitted files": "Innleverte filer",
         "No files attached.": "Ingen filer vedlagt.",

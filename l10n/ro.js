@@ -107,7 +107,7 @@ OC.L10N.register(
         "Grade: {grade} / {max}": "Notă: {grade} / {max}",
         "Mark submission": "Notați predarea",
         "Assignment: {title}": "Temă: {title}",
-        "Late — {penalty}% penalty": "Întârziat — penalizare {penalty}%",
+        "Late, {penalty}% penalty": "Întârziat, penalizare {penalty}%",
         "_Learner: {ids}_::_Learners: {ids}_": ["Cursant: {ids}","Cursanți: {ids}","Cursanți: {ids}"],
         "Submitted files": "Fișiere predate",
         "No files attached.": "Nu există fișiere atașate.",

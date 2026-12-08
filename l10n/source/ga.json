@@ -106,7 +106,7 @@
         "Grade: {grade} / {max}": "Grád: {grade} / {max}",
         "Mark submission": "Marcáil seachadadh",
         "Assignment: {title}": "Cúram: {title}",
-        "Late — {penalty}% penalty": "Déanach — pionós {penalty}%",
+        "Late, {penalty}% penalty": "Déanach, pionós {penalty}%",
         "_Learner: {ids}_::_Learners: {ids}_": [
             "Foghlaimeoir: {ids}",
             "Foghlaimeoirí: {ids}",

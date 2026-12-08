@@ -106,7 +106,7 @@
         "Grade: {grade} / {max}": "Note : {grade} / {max}",
         "Mark submission": "Évaluer la soumission",
         "Assignment: {title}": "Devoir : {title}",
-        "Late — {penalty}% penalty": "Tardif — pénalité de {penalty}%",
+        "Late, {penalty}% penalty": "Tardif, pénalité de {penalty}%",
         "_Learner: {ids}_::_Learners: {ids}_": [
             "Apprenant : {ids}",
             "Apprenants : {ids}"

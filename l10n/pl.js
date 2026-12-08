@@ -107,7 +107,7 @@ OC.L10N.register(
         "Grade: {grade} / {max}": "Ocena: {grade} / {max}",
         "Mark submission": "Oceń zgłoszenie",
         "Assignment: {title}": "Zadanie: {title}",
-        "Late — {penalty}% penalty": "Spóźnione — kara {penalty}%",
+        "Late, {penalty}% penalty": "Spóźnione, kara {penalty}%",
         "_Learner: {ids}_::_Learners: {ids}_": ["Uczeń: {ids}","Uczniowie: {ids}","Uczniowie: {ids}","Uczniowie: {ids}"],
         "Submitted files": "Przesłane pliki",
         "No files attached.": "Brak załączonych plików.",
