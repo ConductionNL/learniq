@@ -147,6 +147,10 @@ test.describe('vo pupil: today and hand-in from the overview', () => {
 				instructions: 'Lever je werk in als pdf.',
 				maxPoints: 10,
 				cohortId,
+				// Publishing needs a course or a session (AssignmentPublishGuard):
+				// the borrowed, published homework has one, so take the same.
+				...(homework!.assignment.courseId ? { courseId: homework!.assignment.courseId } : {}),
+				...(homework!.assignment.sessionId ? { sessionId: homework!.assignment.sessionId } : {}),
 				dueAt: stamp(dueAt),
 				allowLateSubmission: true,
 				lifecycle: 'published',
@@ -199,16 +203,22 @@ test.describe('vo pupil: today and hand-in from the overview', () => {
 			})
 			cancelledId = String(row.id)
 		}
-		const cancelled = await admin.post(
-			`/apps/openregister/api/objects/${cancelledId}/transition`,
+		// As the timetable's change dialog does (SubstitutionModal): one PATCH
+		// with the reason and the new lifecycle, so SessionChangeGuard reads the
+		// reason on the session itself. The `cancel` transition declares no
+		// inputs, so OpenRegister refuses a reason passed to it as transition data.
+		const cancelled = await admin.patch(
+			`/apps/openregister/api/objects/learniq/session/${cancelledId}`,
 			{
 				data: {
-					action: 'cancel',
-					data: { changeReasonKind: 'teacher-absence', changeReason: 'Docent ziek' },
+					lifecycle: 'cancelled',
+					changeReasonKind: 'teacher-absence',
+					changeReason: 'Docent ziek',
 				},
 			},
 		)
 		expect(cancelled.status(), await cancelled.text()).toBeLessThan(300)
+		expect((await cancelled.json()).lifecycle).toBe('cancelled')
 
 		await grantPortalAccount(admin, created, {
 			subjectRef: PUPIL.user,
