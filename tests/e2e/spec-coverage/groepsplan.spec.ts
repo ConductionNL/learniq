@@ -228,13 +228,14 @@ test.describe('groepsplan — GroupPlanSubgroupLearnerContext resolves (registry
 		await page.waitForSelector('body', { timeout: 15_000 })
 		await page.waitForLoadState('domcontentloaded')
 
-		const bodyText = await page.innerText('body')
-		expect(bodyText.trim().length).toBeGreaterThan(0)
 		// GroupPlanSubgroup.learnerIds is never surfaced via a stored
 		// learningPlanId/learningPlanIds field — the "active learning plan"
 		// text (or its "no active learning plan" counterpart) proves the
-		// live lookup ran, not a stored reference.
-		expect(bodyText).toMatch(/learning plan/i)
+		// live lookup ran, not a stored reference. The view draws it once
+		// its reads have answered, after domcontentloaded, so wait for it.
+		await expect(page.locator('body')).toContainText(/learning plan/i, {
+			timeout: 30_000,
+		})
 
 		assertNoFatalErrors(errors)
 	})
