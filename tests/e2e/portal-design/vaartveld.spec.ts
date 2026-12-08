@@ -23,7 +23,7 @@ import type { PortalLogin } from '../helpers/portal-fixture.ts'
 
 import { expect, test } from '@playwright/test'
 import { portalRows, SITE_TOKEN_KEY, siteUrl } from '../helpers/portal-fixture.ts'
-import { LiveFixtures } from '../live-fixtures.ts'
+import { learniqConfig, LiveFixtures } from '../live-fixtures.ts'
 import {
 	boardShot,
 	dated,
@@ -213,13 +213,21 @@ test.describe('vaartveld: Mijn Zuiddrecht (Fenna de Jong)', () => {
 		)
 		await expectTexts(page, ['Rapporten', 'Keuzes en verklaringen'])
 		// She asks for a proof of enrolment; it joins her statements.
-		await page
-			.getByRole('button', { name: 'Vraag een bewijs van inschrijving aan' })
-			.first()
-			.click()
-		await expect(
-			page.getByText(/Bewijs van inschrijving, schooljaar \d{4}-\d{4}/).first(),
-		).toBeVisible({ timeout: 15_000 })
+		// The document is rendered by docudesk with learniq's render token; an
+		// instance without one answers "not available now" by design (RecordPdf).
+		const ask = page.getByRole('button', { name: 'Vraag een bewijs van inschrijving aan' }).first()
+		if (learniqConfig('docudesk_api_token') === '') {
+			test.info().annotations.push({
+				type: 'skipped step',
+				description: 'no learniq.docudesk_api_token on this instance: the document request is not made',
+			})
+			await expect(ask).toBeVisible()
+		} else {
+			await ask.click()
+			await expect(
+				page.getByText(/Bewijs van inschrijving, schooljaar \d{4}-\d{4}/).first(),
+			).toBeVisible({ timeout: 15_000 })
+		}
 		if (info.project.name === 'phone') {
 			await expectNoHorizontalScroll(page)
 		}
