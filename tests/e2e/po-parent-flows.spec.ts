@@ -948,7 +948,9 @@ test.describe('po: teacher and parent flows', () => {
 				email: GUARDIAN.email,
 				acr: ACR_SUBSTANTIAL,
 			})
-			await page.goto(SITE)
+			// The home page carries no sign-in any more; "Mijn Wilgenboom"
+			// (route /mijn) answers a signed-out guardian with the sign-in page.
+			await page.goto(`${SITE}&route=${encodeURIComponent('/mijn')}`)
 			await page
 				.getByTestId('site-account-signin')
 				.waitFor({ timeout: 15_000 })
