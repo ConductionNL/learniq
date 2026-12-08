@@ -12,6 +12,8 @@ Scholiq is a compliance-training and learning management app for organisations a
 
 ---
 
+Mirror: https://codeberg.org/Conduction/learniq (read-only; work and issues on GitHub)
+
 ## What scholiq is
 
 Scholiq replaces the deprecated `learniq` and `edudesk` concept apps. Its **Path A — compliance-audit MVP** (Wave 2) delivers:
