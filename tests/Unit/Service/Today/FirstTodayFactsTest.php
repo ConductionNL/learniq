@@ -27,6 +27,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\Learniq\Service\Today\AttendanceFacts
  * @covers \OCA\Learniq\Service\Today\FollowUpFacts
  * @uses   \OCA\Learniq\Service\Today\TodayContext
+ * @uses   \OCA\Learniq\Service\Today\AbsenceToReport
  */
 class FirstTodayFactsTest extends TestCase {
 

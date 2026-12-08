@@ -40,6 +40,27 @@ use RuntimeException;
  * A guardian asks leave for her own child only; the pupil's teachers are stamped.
  *
  * @covers \OCA\Learniq\Listener\LeaveRequestPortalStamp
+ * @uses   \OCA\Learniq\Listener\Registrar\AttemptLimitListenerRegistrar
+ * @uses   \OCA\Learniq\Listener\Registrar\CaseListenerRegistrar
+ * @uses   \OCA\Learniq\Listener\Registrar\CollaborationListenerRegistrar
+ * @uses   \OCA\Learniq\Listener\Registrar\ConferenceListenerRegistrar
+ * @uses   \OCA\Learniq\Listener\Registrar\ContentPathListenerRegistrar
+ * @uses   \OCA\Learniq\Listener\Registrar\ElectiveListenerRegistrar
+ * @uses   \OCA\Learniq\Listener\Registrar\EventListenerWiring
+ * @uses   \OCA\Learniq\Listener\Registrar\EvidenceFreezeListenerRegistrar
+ * @uses   \OCA\Learniq\Listener\Registrar\ExamScheduleListenerRegistrar
+ * @uses   \OCA\Learniq\Listener\Registrar\GovernanceListenerRegistrar
+ * @uses   \OCA\Learniq\Listener\Registrar\GradingListenerRegistrar
+ * @uses   \OCA\Learniq\Listener\Registrar\IntegrityListenerRegistrar
+ * @uses   \OCA\Learniq\Listener\Registrar\LifecycleWriteListenerRegistrar
+ * @uses   \OCA\Learniq\Listener\Registrar\OnboardingListenerRegistrar
+ * @uses   \OCA\Learniq\Listener\Registrar\PortalTaskListenerRegistrar
+ * @uses   \OCA\Learniq\Listener\Registrar\QueryListenerRegistrar
+ * @uses   \OCA\Learniq\Listener\Registrar\RegistersEventListeners
+ * @uses   \OCA\Learniq\Listener\Registrar\SafeguardingListenerRegistrar
+ * @uses   \OCA\Learniq\Listener\Registrar\SchedulingListenerRegistrar
+ * @uses   \OCA\Learniq\Listener\Registrar\StandbyListenerRegistrar
+ * @uses   \OCA\Learniq\Listener\Registrar\TransitionBridgeListenerRegistrar
  */
 class LeaveRequestPortalStampTest extends TestCase {
 

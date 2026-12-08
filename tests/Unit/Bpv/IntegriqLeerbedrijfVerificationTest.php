@@ -38,6 +38,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\Learniq\Bpv\IntegriqLeerbedrijfVerification
+ * @uses   \OCA\Learniq\Support\EventGetter
  */
 class IntegriqLeerbedrijfVerificationTest extends TestCase {
 

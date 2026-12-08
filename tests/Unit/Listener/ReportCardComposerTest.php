@@ -38,6 +38,7 @@ use OCA\Learniq\Listener\ReportCardComposer;
 use OCA\Learniq\Service\AttendanceWindowAggregator;
 use OCA\Learniq\Service\LearnerRefResolver;
 use OCA\Learniq\Service\ReportCardTemplateSectionResolver;
+use OCA\Learniq\Tests\Support\CapturingLogger;
 use OCA\Learniq\Tests\Support\OrEntityFactory;
 use OCA\Learniq\Tests\Support\RegisterFaithfulStore;
 use OCP\AppFramework\Utility\ITimeFactory;
@@ -48,6 +49,14 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
  * Tests for ReportCardComposer::handle().
+ *
+ * @covers \OCA\Learniq\Listener\ReportCardComposer
+ * @uses   \OCA\Learniq\Service\AttendanceWindowAggregator
+ * @uses   \OCA\Learniq\Service\LearnerRefResolver
+ * @uses   \OCA\Learniq\Service\ListenerSchemaResolver
+ * @uses   \OCA\Learniq\Service\ReportCardTemplateSectionResolver
+ * @uses   \OCA\Learniq\Support\EntityRow
+ * @uses   \OCA\Learniq\Support\SerialisedRow
  */
 class ReportCardComposerTest extends TestCase {
 
@@ -59,11 +68,19 @@ class ReportCardComposerTest extends TestCase {
 	private array $savedObjects = [];
 
 	/**
+	 * What the composer built by makeComposer() logged.
+	 *
+	 * @var CapturingLogger
+	 */
+	private CapturingLogger $logged;
+
+	/**
 	 * @return void
 	 */
 	protected function setUp(): void {
 		parent::setUp();
 		$this->savedObjects = [];
+		$this->logged = new CapturingLogger();
 
 	}//end setUp()
 
@@ -79,6 +96,7 @@ class ReportCardComposerTest extends TestCase {
 	 * @param array<int,array<string,mixed>> $learnerProfiles LearnerProfile rows, answered the way OpenRegister does (a filter
 	 *                                                        on a property LearnerProfile does not declare matches nothing).
 	 * @param array<string,array<string,mixed>> $templates templateId => ReportCardTemplate data (report-card-templates change).
+	 * @param array<string,array<string,mixed>> $periods periodId => ReportPeriod data, for the recompose path.
 	 *
 	 * @return ReportCardComposer
 	 */
@@ -91,11 +109,12 @@ class ReportCardComposerTest extends TestCase {
 		array $attendance = [],
 		array $learnerProfiles = [],
 		array $templates = [],
+		array $periods = [],
 	): ReportCardComposer {
 		$objectService = $this->createMock(ObjectService::class);
 
 		$objectService->method('find')->willReturnCallback(
-			function (int|string $id, ?ObjectFindOptions $options = null) use ($cohorts, $plans, $templates): ?ObjectEntity {
+			function (int|string $id, ?ObjectFindOptions $options = null) use ($cohorts, $plans, $templates, $periods): ?ObjectEntity {
 				$_extend = $options?->extend ?? [];
 				$files = $options?->files ?? false;
 				$register = $options?->register;
@@ -110,6 +129,10 @@ class ReportCardComposerTest extends TestCase {
 
 				if ($schema === 'report-card-template' && isset($templates[$id]) === true) {
 					return OrEntityFactory::make($templates[$id], 'report-card-template');
+				}
+
+				if ($schema === 'report-period' && isset($periods[$id]) === true) {
+					return OrEntityFactory::make($periods[$id], 'report-period');
 				}
 
 				return null;
@@ -170,7 +193,7 @@ class ReportCardComposerTest extends TestCase {
 		return new ReportCardComposer(
 			$objectService,
 			$timeFactory,
-			new NullLogger(),
+			$this->logged,
 			new AttendanceWindowAggregator($objectService),
 			new ReportCardTemplateSectionResolver($objectService, new NullLogger()),
 			new LearnerRefResolver($objectService),
@@ -812,4 +835,217 @@ class ReportCardComposerTest extends TestCase {
 		self::assertNull($card['attendanceSummary']);
 
 	}//end testComposeWithTemplateLimitsPopulatedSections()
+
+	/**
+	 * The report cards saved so far.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private function savedCards(): array {
+		return array_values(
+			array_map(
+				static fn (array $save): array => $save['object'],
+				array_filter($this->savedObjects, static fn (array $save): bool => $save['schema'] === 'report-card')
+			)
+		);
+	}//end savedCards()
+
+	/**
+	 * The warnings logged so far, message and context.
+	 *
+	 * @return array<int, array{0: string, 1: array<mixed>}>
+	 */
+	private function warnings(): array {
+		return array_values(
+			array_map(
+				static fn (array $record): array => [$record['message'], $record['context']],
+				array_filter($this->logged->records, static fn (array $record): bool => $record['level'] === 'warning')
+			)
+		);
+	}//end warnings()
+
+	/**
+	 * A compose transition of a ReportPeriod in another register composes nothing.
+	 *
+	 * @return void
+	 */
+	public function testAnotherRegistersPeriodComposesNothing(): void {
+		$composer = $this->makeComposer(cohorts: ['cohort-a' => ['id' => 'cohort-a', 'learnerIds' => ['learner-1']]]);
+		$objectEntity = $this->createMock(originalClassName: ObjectEntity::class);
+		$objectEntity->method('jsonSerialize')->willReturn(
+			['id' => 'period-1', 'periodCode' => '1', 'cohortIds' => ['cohort-a'], 'attendanceIncluded' => false]
+		);
+		$event = $this->createMock(originalClassName: ObjectTransitionedEvent::class);
+		$event->method('getObject')->willReturn($objectEntity);
+		$event->method('getRegister')->willReturn(\OCA\Learniq\Tests\Support\TransitionScope::OTHER_REGISTER_ID);
+		$event->method('getSchema')->willReturn('report-period');
+		$event->method('getAction')->willReturn('compose');
+
+		$composer->handle(event: $event);
+
+		$this->assertSame(expected: [], actual: $this->savedObjects);
+	}//end testAnotherRegistersPeriodComposesNothing()
+
+	/**
+	 * A ReportPeriod without an id or a periodCode is not composed, and that is logged.
+	 *
+	 * @return void
+	 */
+	public function testAPeriodWithoutIdOrCodeIsNotComposed(): void {
+		$composer = $this->makeComposer(cohorts: ['cohort-a' => ['id' => 'cohort-a', 'learnerIds' => ['learner-1']]]);
+
+		foreach ([['id' => 'period-1', 'cohortIds' => ['cohort-a']], ['periodCode' => '1', 'cohortIds' => ['cohort-a']]] as $period) {
+			$composer->handle(event: $this->makeEvent(objectData: $period, schema: 'report-period', action: 'compose', to: 'composed'));
+		}
+
+		$this->assertSame(expected: [], actual: $this->savedObjects);
+		$abort = ['[ReportCardComposer] ReportPeriod missing id/periodCode; aborting composition.', []];
+		$this->assertSame(expected: [$abort, $abort], actual: $this->warnings());
+	}//end testAPeriodWithoutIdOrCodeIsNotComposed()
+
+	/**
+	 * Unusable references are skipped, not errors: a plan or cohort that is
+	 * gone, a plan whose components are not a list, a component that is not
+	 * an object, and a period average that is not a number.
+	 *
+	 * @return void
+	 */
+	public function testComposeSkipsUnusableReferences(): void {
+		$composer = $this->makeComposer(
+			cohorts: ['cohort-a' => ['id' => 'cohort-a', 'learnerIds' => ['learner-1']]],
+			plans: [
+				'plan-flat' => ['id' => 'plan-flat', 'components' => 'period 1'],
+				'plan-mixed' => ['id' => 'plan-mixed', 'components' => ['not-a-component', ['componentId' => 'c1', 'period' => '1']]],
+			],
+			finalGrades: [
+				'learner-1|plan-mixed' => [
+					'learnerId' => 'learner-1',
+					'curriculumPlanId' => 'plan-mixed',
+					'passed' => false,
+					'breakdown' => ['periods' => ['1' => 'n/a']],
+				],
+			],
+		);
+
+		$period = [
+			'id' => 'period-1',
+			'periodCode' => '1',
+			'curriculumPlanIds' => ['plan-gone', 'plan-flat', 'plan-mixed'],
+			'cohortIds' => ['cohort-gone', 'cohort-a'],
+			'attendanceIncluded' => false,
+		];
+		$composer->handle(event: $this->makeEvent(objectData: $period, schema: 'report-period', action: 'compose', to: 'composed'));
+
+		$cards = $this->savedCards();
+		$this->assertCount(expectedCount: 1, haystack: $cards);
+		$this->assertSame(expected: 'cohort-a', actual: $cards[0]['cohortId']);
+		$this->assertSame(expected: ['plan-mixed'], actual: array_column($cards[0]['subjectGrades'], 'curriculumPlanId'));
+		$this->assertNull(actual: $cards[0]['subjectGrades'][0]['periodAverage']);
+		$this->assertFalse(condition: $cards[0]['subjectGrades'][0]['passed']);
+	}//end testComposeSkipsUnusableReferences()
+
+	/**
+	 * Id lists that are not lists compose nothing for them.
+	 *
+	 * @return void
+	 */
+	public function testIdListsThatAreNotListsAreEmpty(): void {
+		$composer = $this->makeComposer(cohorts: ['cohort-a' => ['id' => 'cohort-a', 'learnerIds' => ['learner-1']]]);
+
+		$period = ['id' => 'period-1', 'periodCode' => '1', 'curriculumPlanIds' => 'plan-bio', 'cohortIds' => 'cohort-a', 'attendanceIncluded' => false];
+		$composer->handle(event: $this->makeEvent(objectData: $period, schema: 'report-period', action: 'compose', to: 'composed'));
+
+		$this->assertSame(expected: [], actual: $this->savedCards());
+		$this->assertSame(expected: ['period' => 'period-1', 'count' => 0], actual: $this->logged->records[0]['context']);
+	}//end testIdListsThatAreNotListsAreEmpty()
+
+	/**
+	 * A card without an id, learner or period is not recomposed, and that is logged.
+	 *
+	 * @return void
+	 */
+	public function testACardMissingItsKeysIsNotRecomposed(): void {
+		$composer = $this->makeComposer(periods: ['period-1' => ['id' => 'period-1', 'periodCode' => '1', 'attendanceIncluded' => false]]);
+
+		$cards = [
+			['id' => 'card-1', 'reportPeriodId' => 'period-1'],
+			['learnerId' => 'learner-1', 'reportPeriodId' => 'period-1'],
+			['uuid' => 'card-3', 'learnerId' => 'learner-1'],
+		];
+		foreach ($cards as $card) {
+			$composer->handle(event: $this->makeEvent(objectData: $card, schema: 'report-card', action: 'recompose', to: 'draft'));
+		}
+
+		$this->assertSame(expected: [], actual: $this->savedObjects);
+		$message = '[ReportCardComposer] ReportCard {id} missing id/learnerId/reportPeriodId; aborting recompose.';
+		$this->assertSame(
+			expected: [[$message, ['id' => 'card-1']], [$message, ['id' => '']], [$message, ['id' => 'card-3']]],
+			actual: $this->warnings()
+		);
+	}//end testACardMissingItsKeysIsNotRecomposed()
+
+	/**
+	 * A card whose ReportPeriod is gone is left as it is, and that is logged.
+	 *
+	 * @return void
+	 */
+	public function testACardWithoutItsPeriodIsNotRecomposed(): void {
+		$composer = $this->makeComposer();
+
+		$card = ['id' => 'card-1', 'learnerId' => 'learner-1', 'reportPeriodId' => 'period-gone'];
+		$composer->handle(event: $this->makeEvent(objectData: $card, schema: 'report-card', action: 'recompose', to: 'draft'));
+
+		$this->assertSame(expected: [], actual: $this->savedObjects);
+		$this->assertSame(
+			expected: [
+				[
+					'[ReportCardComposer] ReportCard {id} recompose: governing ReportPeriod {period} not found.',
+					['id' => 'card-1', 'period' => 'period-gone'],
+				],
+			],
+			actual: $this->warnings()
+		);
+	}//end testACardWithoutItsPeriodIsNotRecomposed()
+
+	/**
+	 * Recomposing under a period that includes attendance recounts it over
+	 * the period's cohorts and window.
+	 *
+	 * @return void
+	 */
+	public function testRecomposeRecountsAttendance(): void {
+		$composer = $this->makeComposer(
+			sessions: [
+				['id' => 'session-1', 'cohortId' => 'cohort-a', 'startsAt' => '2026-01-10T09:00:00+00:00', 'endsAt' => '2026-01-10T10:00:00+00:00'],
+				['id' => 'session-9', 'cohortId' => 'cohort-a', 'startsAt' => '2026-03-01T09:00:00+00:00', 'endsAt' => '2026-03-01T10:00:00+00:00'],
+			],
+			attendance: [
+				['learnerId' => 'learner-1', 'sessionId' => 'session-1', 'status' => 'present'],
+				['learnerId' => 'learner-1', 'sessionId' => 'session-9', 'status' => 'absent-unexcused'],
+			],
+			periods: [
+				'period-1' => [
+					'id' => 'period-1',
+					'periodCode' => '1',
+					'curriculumPlanIds' => [],
+					'cohortIds' => ['cohort-a'],
+					'startDate' => '2026-01-01',
+					'endDate' => '2026-01-31',
+				],
+			],
+		);
+
+		$card = ['id' => 'card-1', 'learnerId' => 'learner-1', 'reportPeriodId' => 'period-1', 'attendanceSummary' => null];
+		$composer->handle(event: $this->makeEvent(objectData: $card, schema: 'report-card', action: 'recompose', to: 'draft'));
+
+		$cards = $this->savedCards();
+		$this->assertCount(expectedCount: 1, haystack: $cards);
+		$this->assertSame(expected: 1, actual: $cards[0]['attendanceSummary']['presentCount']);
+		$this->assertSame(expected: 0, actual: $cards[0]['attendanceSummary']['absentUnexcusedCount']);
+		$this->assertSame(expected: '2026-07-13T09:00:00+00:00', actual: $cards[0]['composedAt']);
+		$this->assertSame(
+			expected: [['[ReportCardComposer] ReportCard {id} recomposed.', ['id' => 'card-1']]],
+			actual: array_map(static fn (array $r): array => [$r['message'], $r['context']], $this->logged->records)
+		);
+	}//end testRecomposeRecountsAttendance()
 }//end class

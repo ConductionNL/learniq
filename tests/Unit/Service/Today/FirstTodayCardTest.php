@@ -20,6 +20,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\Learniq\Service\Today\FirstTodayCard
+ * @uses   \OCA\Learniq\Service\Today\FirstTodayRules
  */
 class FirstTodayCardTest extends TestCase {
 

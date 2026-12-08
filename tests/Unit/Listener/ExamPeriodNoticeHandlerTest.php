@@ -36,6 +36,8 @@ use Psr\Log\NullLogger;
  * Tests for ExamPeriodNoticeHandler: publishing a test week writes its pupils' message.
  *
  * @covers \OCA\Learniq\Listener\ExamPeriodNoticeHandler
+ * @uses   \OCA\Learniq\Service\ListenerSchemaResolver
+ * @uses   \OCA\Learniq\Service\TestWeekNotice
  */
 class ExamPeriodNoticeHandlerTest extends TestCase {
 

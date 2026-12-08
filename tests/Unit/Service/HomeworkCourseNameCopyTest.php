@@ -34,6 +34,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\Learniq\Service\ReadableCopies
  * @uses   \OCA\Learniq\Support\ObjectRow
+ * @uses   \OCA\Learniq\Service\SubjectTeacher
  */
 class HomeworkCourseNameCopyTest extends TestCase {
 

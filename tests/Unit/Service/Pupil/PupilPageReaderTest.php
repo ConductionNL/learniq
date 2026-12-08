@@ -25,6 +25,7 @@ use PHPUnit\Framework\TestCase;
  * Pins the queries and the filtering, over a store that ignores the filters.
  *
  * @covers \OCA\Learniq\Service\Pupil\PupilPageReader
+ * @uses   \OCA\Learniq\Service\Pupil\SupportLessonFollowed
  */
 class PupilPageReaderTest extends TestCase {
 

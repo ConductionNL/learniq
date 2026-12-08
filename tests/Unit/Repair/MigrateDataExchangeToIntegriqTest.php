@@ -46,6 +46,9 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
  * The repair step over an in-memory register and app data folder.
+ *
+ * @covers \OCA\Learniq\Repair\MigrateDataExchangeToIntegriq
+ * @uses   \OCA\Learniq\Repair\LegacyExchangeTranslator
  */
 class MigrateDataExchangeToIntegriqTest extends TestCase {
 
@@ -85,6 +88,27 @@ class MigrateDataExchangeToIntegriqTest extends TestCase {
 	private $integriq;
 
 	/**
+	 * Schemas whose reads throw.
+	 *
+	 * @var array<int, string>
+	 */
+	private array $unreadable = [];
+
+	/**
+	 * Schemas whose saves throw.
+	 *
+	 * @var array<int, string>
+	 */
+	private array $unsavable = [];
+
+	/**
+	 * Whether the app data folder cannot be opened.
+	 *
+	 * @var bool
+	 */
+	private bool $appDataBroken = false;
+
+	/**
 	 * Build the step.
 	 *
 	 * @param bool $integriqThere Whether integriq is installed.
@@ -96,6 +120,10 @@ class MigrateDataExchangeToIntegriqTest extends TestCase {
 		$objects->method('findAll')->willReturnCallback(
 			function (array $config = [], ...$rest): array {
 				$filters = $config['filters'] ?? [];
+				if (in_array((string)($filters['schema'] ?? ''), $this->unreadable, true) === true) {
+					throw new \RuntimeException('schema gone');
+				}
+
 				$rows = $this->rows[(string)($filters['schema'] ?? '')] ?? [];
 				if (isset($filters['dataExchangeJobId']) === true) {
 					$rows = array_values(array_filter($rows, static fn (array $row): bool => ($row['dataExchangeJobId'] ?? null) === $filters['dataExchangeJobId']));
@@ -110,6 +138,10 @@ class MigrateDataExchangeToIntegriqTest extends TestCase {
 				$register = $options->target->register;
 				$schema = $options->target->schema;
 				$uuid = $options->uuid;
+				if (in_array((string)$schema, $this->unsavable, true) === true) {
+					throw new \RuntimeException('save refused');
+				}
+
 				$data = ($object instanceof ObjectEntity) ? $object->jsonSerialize() : $object;
 				$this->saved[] = ['schema' => (string)$schema, 'object' => $data, 'uuid' => $uuid];
 				return OrEntityFactory::make($data, (string)$schema);
@@ -128,7 +160,11 @@ class MigrateDataExchangeToIntegriqTest extends TestCase {
 		$appData->method('getFolder')->willThrowException(new NotFoundException('data-exchange-archive'));
 		$appData->method('newFolder')->willReturn($folder);
 		$factory = $this->createMock(IAppDataFactory::class);
-		$factory->method('get')->willReturn($appData);
+		if ($this->appDataBroken === true) {
+			$factory->method('get')->willThrowException(new \RuntimeException('disk full'));
+		} else {
+			$factory->method('get')->willReturn($appData);
+		}
 
 		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(fn (string $app, string $key, string $default = ''): string => ($this->config[$key] ?? $default));
@@ -323,4 +359,97 @@ class MigrateDataExchangeToIntegriqTest extends TestCase {
 		);
 		self::assertSame(['[MigrateDataExchangeToIntegriq] mapping "Refused" not moved: integriq said no'], $warnings);
 	}//end testWhichMappingProfilesMove()
+	/**
+	 * The step names itself for the upgrade log.
+	 *
+	 * @return void
+	 */
+	public function testName(): void {
+		$this->assertSame(
+			expected: 'Move learniq\'s data exchange jobs and mappings to integriq, archiving every row first',
+			actual: $this->step(integriqThere: true)->getName()
+		);
+	}//end testName()
+
+	/**
+	 * An archive written by an earlier run is never overwritten.
+	 *
+	 * @return void
+	 */
+	public function testAnExistingArchiveIsKept(): void {
+		$this->givenRows();
+		$this->files['retired-data-exchange.json'] = 'earlier';
+		$output = $this->createMock(originalClassName: IOutput::class);
+		$output->expects($this->never())->method('info');
+
+		$this->step(integriqThere: false)->run($output);
+
+		$this->assertSame(expected: ['retired-data-exchange.json' => 'earlier'], actual: $this->files);
+	}//end testAnExistingArchiveIsKept()
+
+	/**
+	 * Every failure is logged and the rest of the move goes on: an archive that
+	 * cannot be written, an unreadable schema, a job integriq refuses, a review
+	 * that cannot be opened, a referring row without id and one that cannot be saved.
+	 *
+	 * @return void
+	 */
+	public function testFailuresAreLoggedAndTheRestGoesOn(): void {
+		$this->givenRows();
+		$this->rows['support-request'] = [['dataExchangeJobId' => 'old-2']];
+		$this->unreadable = ['exchange-error-code'];
+		$this->unsavable = ['dossier-review', 'attendance-flag'];
+		$this->appDataBroken = true;
+
+		$logs = [];
+		$logger = $this->createMock(originalClassName: \Psr\Log\LoggerInterface::class);
+		foreach (['warning', 'info'] as $level) {
+			$logger->method($level)->willReturnCallback(
+				static function (string $message) use (&$logs, $level): void {
+					$logs[] = $level . ': ' . $message;
+				}
+			);
+		}
+
+		$step = $this->step(integriqThere: true, logger: $logger);
+		$this->integriq->method('requestJob')->willReturnCallback(
+			static function (string $target): string {
+				if ($target === 'bron-rod') {
+					throw new \RuntimeException('integriq said no');
+				}
+
+				return 'new-oso';
+			}
+		);
+		$this->integriq->method('requestMapping')->willReturn('map');
+
+		$warnings = [];
+		$output = $this->createMock(originalClassName: IOutput::class);
+		$output->method('warning')->willReturnCallback(
+			static function (string $message) use (&$warnings): void {
+				$warnings[] = $message;
+			}
+		);
+
+		$step->run($output);
+
+		$this->assertSame(expected: ['Learniq data exchange: could not write the archive (disk full).'], actual: $warnings);
+		$this->assertSame(expected: [], actual: $this->files);
+		$this->assertSame(
+			expected: [],
+			actual: $this->saved,
+			message: 'Neither the review nor the flag was saved; the id-less row was skipped.'
+		);
+		$this->assertSame(
+			expected: [
+				'info: [MigrateDataExchangeToIntegriq] exchange-error-code is not readable, nothing to move: schema gone',
+				'warning: [MigrateDataExchangeToIntegriq] job old-1 not moved: integriq said no',
+				'warning: [MigrateDataExchangeToIntegriq] no review opened for job new-oso: save refused',
+				'warning: [MigrateDataExchangeToIntegriq] attendance-flag rows naming job old-2 not repointed: save refused',
+				'info: [MigrateDataExchangeToIntegriq] Learniq data exchange: 1 of 2 job(s) and 1 customised mapping(s) moved to integriq; '
+				. 'error codes archived only.',
+			],
+			actual: $logs
+		);
+	}//end testFailuresAreLoggedAndTheRestGoesOn()
 }//end class

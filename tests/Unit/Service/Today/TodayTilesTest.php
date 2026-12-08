@@ -40,6 +40,8 @@ use RuntimeException;
  * @uses   \OCA\Learniq\Service\Today\FirstTodayRules
  * @uses   \OCA\Learniq\Service\Today\FollowUpFacts
  * @uses   \OCA\Learniq\Service\Today\TodayContext
+ * @uses   \OCA\Learniq\Service\Today\MentorGroupFacts
+ * @uses   \OCA\Learniq\Service\Today\MentorSignals
  */
 class TodayTilesTest extends TestCase {
 
@@ -321,6 +323,33 @@ class TodayTilesTest extends TestCase {
 			actual: $answer['tiles']
 		);
 	}//end testTheMentorCountsHerMentorGroupInFourTiles()
+
+	/**
+	 * A mentor who mentors none of her groups counts nothing in each of the four tiles, and reads no rows.
+	 *
+	 * @return void
+	 */
+	public function testAMentorWithoutAMentorGroupCountsNothing(): void {
+		$service = $this->service(role: 'instructor', segment: 'vo', time: '10:15');
+		$this->reader->method('groupsToday')->willReturn(
+			[['cohort' => ['id' => 'v4c', 'mentorId' => 'sanne', 'learnerIds' => ['q1']], 'sessions' => [], 'marks' => []]]
+		);
+		$this->reader->expects(self::never())->method('rows');
+		$this->reader->expects(self::never())->method('signalSources');
+
+		$answer = $service->tilesFor(user: $this->daan(), view: 'mentor');
+
+		self::assertSame(expected: 'mentor', actual: $answer['role']);
+		self::assertSame(
+			expected: [
+				['id' => 'present-today', 'count' => 0, 'total' => 0],
+				['id' => 'pupils-with-signal', 'count' => 0, 'total' => 0],
+				['id' => 'talks-planned', 'count' => 0, 'total' => 0],
+				['id' => 'class-average', 'count' => 0, 'total' => 0],
+			],
+			actual: $answer['tiles']
+		);
+	}//end testAMentorWithoutAMentorGroupCountsNothing()
 
 	/**
 	 * Every tile is keyed by the camelCase form of its id, which a caption token can name.

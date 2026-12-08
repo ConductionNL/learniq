@@ -28,6 +28,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\Learniq\Service\ExamRegistration\ExamRegistrationLines
  * @uses   \OCA\Learniq\Service\CsvCellSanitizer
+ * @uses   \OCA\Learniq\Service\ExamRegistration\ExamRegistrationDates
  */
 class ExamRegistrationLinesTest extends TestCase {
 

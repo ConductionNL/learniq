@@ -30,6 +30,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\Learniq\Service\Today\FirstTodayReader
  * @uses   \OCA\Learniq\Service\Attendance\RollCallException
  * @uses   \OCA\Learniq\Service\Today\TodayContext
+ * @uses   \OCA\Learniq\Service\Today\LessonsToday
  */
 class FirstTodayReaderTest extends TestCase {
 
@@ -193,4 +194,319 @@ class FirstTodayReaderTest extends TestCase {
 		self::assertSame(expected: 'Sander Bos', actual: $staff['vo-docent-07']['name']);
 		self::assertSame(expected: 'Anouk Visser', actual: $staff['zorg']['name']);
 	}//end testAStaffRowWithoutANameTakesTheDisplayName()
+
+	/**
+	 * A reader over these doubles.
+	 *
+	 * @param ObjectService|null  $objects The object service.
+	 * @param RollCallAccess|null $access  The roll-call access.
+	 * @param RollCallReader|null $reader  The roll-call reader.
+	 *
+	 * @return FirstTodayReader
+	 */
+	private function reader(?ObjectService $objects=null, ?RollCallAccess $access=null, ?RollCallReader $reader=null): FirstTodayReader {
+		return new FirstTodayReader(
+			objectService: ($objects ?? $this->createMock(originalClassName: ObjectService::class)),
+			access: ($access ?? $this->createMock(originalClassName: RollCallAccess::class)),
+			reader: ($reader ?? $this->createMock(originalClassName: RollCallReader::class)),
+			time: $this->createMock(originalClassName: ITimeFactory::class)
+		);
+	}//end reader()
+
+	/**
+	 * An entity that serialises to a row.
+	 *
+	 * @param array<string, mixed> $row The row.
+	 *
+	 * @return object
+	 */
+	private function entity(array $row): object {
+		return new class($row) {
+			/**
+			 * Constructor.
+			 *
+			 * @param array<string, mixed> $row The row.
+			 *
+			 * @return void
+			 */
+			public function __construct(private readonly array $row) {
+			}//end __construct()
+
+			/**
+			 * The row.
+			 *
+			 * @return array<string, mixed>
+			 */
+			public function jsonSerialize(): array {
+				return $this->row;
+			}//end jsonSerialize()
+		};
+	}//end entity()
+
+	/**
+	 * Every group she may open: no teacher check, the cancelled lessons asked for, a uuid as id, the tallies kept.
+	 *
+	 * @return void
+	 */
+	public function testAllGroupsAskForCancelledLessonsByUuid(): void {
+		$access = $this->createMock(originalClassName: RollCallAccess::class);
+		$access->method('cohortsFor')->willReturn([['uuid' => 'groep-7', 'learnerIds' => ['vera', 3]]]);
+		$reader = $this->createMock(originalClassName: RollCallReader::class);
+		$reader->expects(self::never())->method('teachersOf');
+		$reader->expects(self::once())->method('sessionsOn')
+			->with('groep-7', '2026-10-05', self::isInstanceOf(className: DateTimeZone::class), true)
+			->willReturn([['uuid' => 's-1'], ['id' => 's-2']]);
+		$marks = ['vera' => ['status' => 'late'], 'sami' => ['status' => 'present']];
+		$reader->method('recordsOf')->willReturnMap([['s-1', $marks], ['s-2', []]]);
+		$reader->expects(self::once())->method('reportsOn')->with(['vera'], '2026-10-05')->willReturn(['vera' => ['id' => 'r-1']]);
+
+		$groups = $this->reader(access: $access, reader: $reader)->groupsToday(context: $this->monday(), own: false, withCancelled: true);
+
+		self::assertCount(expectedCount: 1, haystack: $groups);
+		self::assertSame(expected: ['s-1' => 2, 's-2' => 0], actual: $groups[0]['records']);
+		self::assertSame(expected: ['marks' => 2, 'present' => 1, 'late' => 1, 'ill' => 0, 'absent' => 0], actual: $groups[0]['tallies']['s-1']);
+		self::assertSame(expected: ['s-1' => $marks, 's-2' => []], actual: $groups[0]['marks']);
+		self::assertSame(expected: ['vera' => ['id' => 'r-1']], actual: $groups[0]['reportRows']);
+		self::assertSame(expected: 1, actual: $groups[0]['reports']);
+	}//end testAllGroupsAskForCancelledLessonsByUuid()
+
+	/**
+	 * The dropped groups keep only their cancelled lessons and carry their subject teachers; a group without one is left out.
+	 *
+	 * @return void
+	 */
+	public function testDroppedGroupsKeepOnlyTheCancelledLessons(): void {
+		$access = $this->createMock(originalClassName: RollCallAccess::class);
+		$access->method('cohortsFor')->willReturn([['id' => 'groep-7'], ['uuid' => 'groep-8']]);
+		$reader = $this->createMock(originalClassName: RollCallReader::class);
+		$reader->expects(self::exactly(count: 2))->method('sessionsOn')
+			->with(self::anything(), '2026-10-05', self::isInstanceOf(className: DateTimeZone::class), true)
+			->willReturnCallback(
+				static fn (string $cohortId): array => match ($cohortId) {
+					'groep-7' => [['id' => 's-1', 'lifecycle' => 'planned'], ['id' => 's-2', 'lifecycle' => 'cancelled']],
+					'groep-8' => [['id' => 's-3', 'lifecycle' => 'planned']],
+				}
+			);
+		$reader->method('recordsOf')->willReturn([]);
+		$reader->method('reportsOn')->willReturn([]);
+		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$objects->expects(self::once())->method('findAll')
+			->with(['filters' => ['register' => 'learniq', 'schema' => 'subjectteacherassignment', 'cohortId' => 'groep-7'], 'limit' => 500])
+			->willReturn([['cohortId' => 'groep-7', 'courseId' => 'c-1', 'teacherId' => 'anne']]);
+
+		$groups = $this->reader(objects: $objects, access: $access, reader: $reader)->droppedGroupsToday(context: $this->monday());
+
+		self::assertCount(expectedCount: 1, haystack: $groups);
+		self::assertSame(expected: [['id' => 's-2', 'lifecycle' => 'cancelled']], actual: $groups[0]['sessions']);
+		self::assertSame(expected: ['c-1' => ['anne']], actual: $groups[0]['subjectTeachers']);
+		self::assertSame(expected: ['id' => 'groep-7'], actual: $groups[0]['cohort']);
+	}//end testDroppedGroupsKeepOnlyTheCancelledLessons()
+
+	/**
+	 * A dropped group known by its uuid reads its subject teachers by that uuid.
+	 *
+	 * @return void
+	 */
+	public function testADroppedGroupByUuidReadsItsTeachersByUuid(): void {
+		$access = $this->createMock(originalClassName: RollCallAccess::class);
+		$access->method('cohortsFor')->willReturn([['uuid' => 'groep-8']]);
+		$reader = $this->createMock(originalClassName: RollCallReader::class);
+		$reader->method('sessionsOn')->willReturn([['id' => 's-3', 'lifecycle' => 'cancelled']]);
+		$reader->method('recordsOf')->willReturn([]);
+		$reader->method('reportsOn')->willReturn([]);
+		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$objects->expects(self::once())->method('findAll')
+			->with(['filters' => ['register' => 'learniq', 'schema' => 'subjectteacherassignment', 'cohortId' => 'groep-8'], 'limit' => 500])
+			->willReturn([]);
+
+		$groups = $this->reader(objects: $objects, access: $access, reader: $reader)->droppedGroupsToday(context: $this->monday());
+
+		self::assertSame(expected: [], actual: $groups[0]['subjectTeachers']);
+	}//end testADroppedGroupByUuidReadsItsTeachersByUuid()
+
+	/**
+	 * Subject teachers per course, only from assignments of that group with a course and a teacher.
+	 *
+	 * @return void
+	 */
+	public function testSubjectTeachersArePerCourseOfThatGroup(): void {
+		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$objects->method('findAll')->willReturn(
+			[
+				['cohortId' => 'groep-7', 'courseId' => 'c-1', 'teacherId' => 'anne'],
+				$this->entity(row: ['cohortId' => 'groep-7', 'courseId' => 'c-1', 'teacherId' => 'daan']),
+				['cohortId' => 'groep-7', 'courseId' => 'c-2', 'teacherId' => 'piet'],
+				['cohortId' => 'groep-8', 'courseId' => 'c-3', 'teacherId' => 'kees'],
+				['cohortId' => 'groep-7', 'courseId' => '', 'teacherId' => 'joop'],
+				['cohortId' => 'groep-7', 'courseId' => 'c-4'],
+			]
+		);
+
+		self::assertSame(
+			expected: ['c-1' => ['anne', 'daan'], 'c-2' => ['piet']],
+			actual: $this->reader(objects: $objects)->subjectTeachersOf(cohortId: 'groep-7')
+		);
+	}//end testSubjectTeachersArePerCourseOfThatGroup()
+
+	/**
+	 * Profiles and unexcused marks are the roll-call reader's.
+	 *
+	 * @return void
+	 */
+	public function testProfilesAndUnexcusedMarksComeFromTheRollCall(): void {
+		$reader = $this->createMock(originalClassName: RollCallReader::class);
+		$reader->expects(self::once())->method('profilesOf')->with(['vera'])->willReturn(['vera' => ['fullName' => 'Vera']]);
+		$reader->expects(self::once())->method('unexcusedOf')->with(['sami'])->willReturn([['learnerId' => 'sami']]);
+		$today = $this->reader(reader: $reader);
+
+		self::assertSame(expected: ['vera' => ['fullName' => 'Vera']], actual: $today->profilesOf(learnerIds: ['vera']));
+		self::assertSame(expected: [['learnerId' => 'sami']], actual: $today->unexcusedOf(learnerIds: ['sami']));
+	}//end testProfilesAndUnexcusedMarksComeFromTheRollCall()
+
+	/**
+	 * No pupils: no signal sources, and nothing read.
+	 *
+	 * @return void
+	 */
+	public function testNoPupilsHaveNoSignalSources(): void {
+		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$objects->expects(self::never())->method('findAll');
+
+		self::assertSame(
+			expected: ['flags' => [], 'finalGrades' => [], 'reports' => [], 'notes' => [], 'supportRequests' => []],
+			actual: $this->reader(objects: $objects)->signalSources(learnerIds: [])
+		);
+	}//end testNoPupilsHaveNoSignalSources()
+
+	/**
+	 * The signal sources are read per schema for these pupils, the final grades only current ones.
+	 *
+	 * @return void
+	 */
+	public function testSignalSourcesAreReadForThePupils(): void {
+		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$asked   = [];
+		$objects->method('findAll')->willReturnCallback(
+			static function (array $config) use (&$asked): array {
+				$filters = $config['filters'];
+				$asked[] = $filters;
+				return [['schema' => $filters['schema']]];
+			}
+		);
+
+		$sources = $this->reader(objects: $objects)->signalSources(learnerIds: ['vera', 'sami']);
+
+		$mine = ['register' => 'learniq'];
+		self::assertSame(
+			expected: [
+				$mine + ['schema' => 'attendance-flag', 'learnerId' => ['vera', 'sami']],
+				$mine + ['schema' => 'final-grade', 'learnerId' => ['vera', 'sami'], 'current' => true],
+				$mine + ['schema' => 'excuse-request', 'learnerId' => ['vera', 'sami']],
+				$mine + ['schema' => 'dossier-note', 'learnerId' => ['vera', 'sami']],
+				$mine + ['schema' => 'support-request', 'learnerId' => ['vera', 'sami']],
+			],
+			actual: $asked
+		);
+		self::assertSame(
+			expected: [
+				'flags' => [['schema' => 'attendance-flag']],
+				'finalGrades' => [['schema' => 'final-grade']],
+				'reports' => [['schema' => 'excuse-request']],
+				'notes' => [['schema' => 'dossier-note']],
+				'supportRequests' => [['schema' => 'support-request']],
+			],
+			actual: $sources
+		);
+	}//end testSignalSourcesAreReadForThePupils()
+
+	/**
+	 * Without a user manager a staff row without a name keeps none.
+	 *
+	 * @return void
+	 */
+	public function testAStaffRowWithoutANameAndNoUserManagerKeepsNoName(): void {
+		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$objects->method('findAll')->willReturn([['ncUserId' => 'anne']]);
+
+		self::assertSame(expected: ['anne' => ['ncUserId' => 'anne']], actual: $this->reader(objects: $objects)->staffByUser());
+	}//end testAStaffRowWithoutANameAndNoUserManagerKeepsNoName()
+
+	/**
+	 * No profile ids: nothing read.
+	 *
+	 * @return void
+	 */
+	public function testPupilNamesOfNoIdsReadsNothing(): void {
+		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$objects->expects(self::never())->method('findAll');
+		$today = $this->reader(objects: $objects);
+
+		self::assertSame(expected: [], actual: $today->pupilNamesOf(ids: ['', 7]));
+		self::assertSame(expected: [], actual: $today->pupilNamesByUser(userIds: ['', null]));
+	}//end testPupilNamesOfNoIdsReadsNothing()
+
+	/**
+	 * The pupils' names by profile id are read without rights, for those ids only, and carry only four fields.
+	 *
+	 * @return void
+	 */
+	public function testPupilNamesOfReadsOnlyTheNamesOfThoseProfiles(): void {
+		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$objects->expects(self::once())->method('findAll')
+			->with(
+				['filters' => ['register' => 'learniq', 'schema' => 'learner-profile'], 'ids' => ['p-1', 'p-2', 'p-3'], 'limit' => 3],
+				false
+			)
+			->willReturn(
+				[
+					['id' => 'p-1', 'fullName' => 'Vera de Vries', 'givenName' => 'Vera', 'familyName' => 'de Vries', 'groupLabel' => '3b', 'address' => 'Kade 1'],
+					$this->entity(row: ['uuid' => 'p-2', 'fullName' => 'Sami Amrani']),
+					['@self' => ['id' => 'p-3'], 'givenName' => 'Noor'],
+					['id' => 'p-9', 'fullName' => 'Not asked'],
+					['fullName' => 'No id'],
+					'junk',
+				]
+			);
+
+		self::assertSame(
+			expected: [
+				'p-1' => ['fullName' => 'Vera de Vries', 'givenName' => 'Vera', 'familyName' => 'de Vries', 'groupLabel' => '3b'],
+				'p-2' => ['fullName' => 'Sami Amrani', 'givenName' => '', 'familyName' => '', 'groupLabel' => ''],
+				'p-3' => ['fullName' => '', 'givenName' => 'Noor', 'familyName' => '', 'groupLabel' => ''],
+			],
+			actual: $this->reader(objects: $objects)->pupilNamesOf(ids: ['p-1', 'p-2', 'p-1', '', 'p-3'])
+		);
+	}//end testPupilNamesOfReadsOnlyTheNamesOfThoseProfiles()
+
+	/**
+	 * The pupils' names by user id are read without rights, the first profile per user, and carry only four fields.
+	 *
+	 * @return void
+	 */
+	public function testPupilNamesByUserReadsOnlyTheNamesOfThoseUsers(): void {
+		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$objects->expects(self::once())->method('findAll')
+			->with(
+				['filters' => ['register' => 'learniq', 'schema' => 'learner-profile', 'ncUserId' => ['vera', 'sami']], 'limit' => 2],
+				false
+			)
+			->willReturn(
+				[
+					['ncUserId' => 'vera', 'fullName' => 'Vera de Vries', 'givenName' => 'Vera', 'familyName' => 'de Vries', 'groupLabel' => '3b', 'medical' => 'x'],
+					['ncUserId' => 'vera', 'fullName' => 'Second profile'],
+					$this->entity(row: ['ncUserId' => 'sami', 'givenName' => 'Sami']),
+					['ncUserId' => 'lotte', 'fullName' => 'Not asked'],
+					['fullName' => 'No user'],
+					'junk',
+				]
+			);
+
+		self::assertSame(
+			expected: [
+				'vera' => ['fullName' => 'Vera de Vries', 'givenName' => 'Vera', 'familyName' => 'de Vries', 'groupLabel' => '3b'],
+				'sami' => ['fullName' => '', 'givenName' => 'Sami', 'familyName' => '', 'groupLabel' => ''],
+			],
+			actual: $this->reader(objects: $objects)->pupilNamesByUser(userIds: ['vera', 'sami', 'vera', ''])
+		);
+	}//end testPupilNamesByUserReadsOnlyTheNamesOfThoseUsers()
 }//end class

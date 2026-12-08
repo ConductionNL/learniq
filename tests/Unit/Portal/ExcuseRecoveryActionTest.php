@@ -34,6 +34,24 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\Learniq\Portal\ExcuseRecoveryAction
  * @covers \OCA\Learniq\Portal\ParentSitePages
  * @covers \OCA\Learniq\Portal\PortalContributionProvider
+ * @uses   \OCA\Learniq\Portal\ExcuseAttachmentField
+ * @uses   \OCA\Learniq\Portal\ParentApplication
+ * @uses   \OCA\Learniq\Portal\ParentDocumentsPage
+ * @uses   \OCA\Learniq\Portal\ParentInboxCollections
+ * @uses   \OCA\Learniq\Portal\ParentLeaveRequests
+ * @uses   \OCA\Learniq\Portal\ParentPermissionSlips
+ * @uses   \OCA\Learniq\Portal\ParentPortalCollections
+ * @uses   \OCA\Learniq\Portal\ParentRecordPage
+ * @uses   \OCA\Learniq\Portal\PortalFieldWords
+ * @uses   \OCA\Learniq\Portal\PortalLabelTranslator
+ * @uses   \OCA\Learniq\Portal\CatalogueFlowActions
+ * @uses   \OCA\Learniq\Portal\StudentFlowActions
+ * @uses   \OCA\Learniq\Portal\StudentPortalCollections
+ * @uses   \OCA\Learniq\Portal\StudentPortalPages
+ * @uses   \OCA\Learniq\Portal\StudentSelfAssessment
+ * @uses   \OCA\Learniq\Portal\StudentSelfBooking
+ * @uses   \OCA\Learniq\Portal\StudentSubjectPage
+ * @uses   \OCA\Learniq\Portal\WorkGroupFlowActions
  */
 class ExcuseRecoveryActionTest extends TestCase {
 

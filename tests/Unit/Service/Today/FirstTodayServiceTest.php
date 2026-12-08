@@ -17,12 +17,24 @@ use DateTimeImmutable;
 use DateTimeZone;
 use OCA\Learniq\Kernel\Contracts\DashboardRoleServiceInterface;
 use OCA\Learniq\Kernel\Contracts\SegmentServiceInterface;
+use OCA\Learniq\Service\Today\AbsenceToReport;
+use OCA\Learniq\Service\Today\AbsentToday;
 use OCA\Learniq\Service\Today\FirstTodayReader;
 use OCA\Learniq\Service\Today\FirstTodayService;
+use OCA\Learniq\Service\Today\GroupDayToday;
+use OCA\Learniq\Service\Today\LeaveToDecide;
+use OCA\Learniq\Service\Today\LessonsDroppedToday;
+use OCA\Learniq\Service\Today\LessonsToday;
+use OCA\Learniq\Service\Today\PlacementFacts;
+use OCA\Learniq\Service\Today\ReviewToday;
 use OCA\Learniq\Service\Today\TodayContext;
+use OCA\Learniq\Service\Today\YearOverview;
+use OCA\Learniq\Tests\Support\CapturingLogger;
+use OCP\IL10N;
 use OCP\IUser;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 use RuntimeException;
 
@@ -36,6 +48,17 @@ use RuntimeException;
  * @uses   \OCA\Learniq\Service\Today\TodayContext
  * @uses   \OCA\Learniq\Service\Today\PlacementFacts
  * @uses   \OCA\Learniq\Service\Today\ExamFacts
+ * @uses   \OCA\Learniq\Service\Today\TodayTiles
+ * @uses   \OCA\Learniq\Service\Today\TodayCountFacts
+ * @uses   \OCA\Learniq\Service\Today\MentorGroupFacts
+ * @uses   \OCA\Learniq\Service\Today\LessonsToday
+ * @uses   \OCA\Learniq\Service\Today\ReviewToday
+ * @uses   \OCA\Learniq\Service\Today\AbsentToday
+ * @uses   \OCA\Learniq\Service\Today\LeaveToDecide
+ * @uses   \OCA\Learniq\Service\Today\LessonsDroppedToday
+ * @uses   \OCA\Learniq\Service\Today\AbsenceToReport
+ * @uses   \OCA\Learniq\Service\Today\YearOverview
+ * @uses   \OCA\Learniq\Service\Today\GroupDayToday
  */
 class FirstTodayServiceTest extends TestCase {
 
@@ -49,13 +72,14 @@ class FirstTodayServiceTest extends TestCase {
 	/**
 	 * The service for a user of a role at a school kind, on Monday 5 October 2026 at a time.
 	 *
-	 * @param string $role    The primary role.
-	 * @param string $segment The school kind.
-	 * @param string $time    `H:i`, Amsterdam.
+	 * @param string               $role    The primary role.
+	 * @param string               $segment The school kind.
+	 * @param string               $time    `H:i`, Amsterdam.
+	 * @param LoggerInterface|null $logger  The logger; a NullLogger when none.
 	 *
 	 * @return FirstTodayService
 	 */
-	private function service(string $role, string $segment, string $time='08:40'): FirstTodayService {
+	private function service(string $role, string $segment, string $time='08:40', ?LoggerInterface $logger=null): FirstTodayService {
 		$roles = $this->createMock(originalClassName: DashboardRoleServiceInterface::class);
 		$roles->method('resolvePrimaryRole')->willReturn($role);
 		$segments = $this->createMock(originalClassName: SegmentServiceInterface::class);
@@ -68,7 +92,7 @@ class FirstTodayServiceTest extends TestCase {
 			)
 		);
 
-		return new FirstTodayService(roles: $roles, segments: $segments, reader: $this->reader, logger: new NullLogger());
+		return new FirstTodayService(roles: $roles, segments: $segments, reader: $this->reader, logger: ($logger ?? new NullLogger()));
 	}//end service()
 
 	/**
@@ -308,4 +332,626 @@ class FirstTodayServiceTest extends TestCase {
 
 		self::assertNull(actual: $service->examCommitteeFor(user: $this->daan()));
 	}//end testExamCommitteeForAnswersNullWhenTheReadFailed()
+
+	/**
+	 * An IL10N that fills placeholders and picks the plural by count.
+	 *
+	 * @return IL10N
+	 */
+	private function l10n(): IL10N {
+		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n->method('t')->willReturnCallback(
+			static function (string $text, array $parameters=[]): string {
+				foreach (array_values($parameters) as $index => $value) {
+					$text = str_replace('%' . ($index + 1) . '$s', (string)$value, $text);
+				}
+
+				return $text;
+			}
+		);
+		$l10n->method('n')->willReturnCallback(
+			static function (string $one, string $many, int $count): string {
+				$text = $many;
+				if ($count === 1) {
+					$text = $one;
+				}
+
+				return str_replace('%n', (string)$count, $text);
+			}
+		);
+		return $l10n;
+	}//end l10n()
+
+	/**
+	 * Now in the service's context: Monday 5 October 2026 at 8.40, Amsterdam.
+	 *
+	 * @return DateTimeImmutable
+	 */
+	private function now(): DateTimeImmutable {
+		return new DateTimeImmutable('2026-10-05T08:40:00', new DateTimeZone('Europe/Amsterdam'));
+	}//end now()
+
+	/**
+	 * Group 3b with one lesson of course c-1 at 10.00 and three pupils.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function group3b(): array {
+		return [
+			'cohort' => ['id' => 'c-3b', 'name' => '3b', 'mentorId' => 'daan', 'learnerIds' => ['vera', 'sami', '', 7]],
+			'sessions' => [
+				['id' => 's-1', 'courseId' => 'c-1', 'title' => 'Engels', 'startsAt' => '2026-10-05T10:00:00+02:00', 'endsAt' => '2026-10-05T10:50:00+02:00'],
+			],
+			'records' => ['s-1' => 0],
+			'tallies' => ['s-1' => ['marks' => 0, 'present' => 0, 'late' => 0, 'ill' => 0, 'absent' => 0]],
+			'marks' => ['s-1' => ['vera' => ['status' => 'absent']]],
+			'reports' => 0,
+			'reportRows' => [],
+		];
+	}//end group3b()
+
+	/**
+	 * The service's error log line for a failed read, as the logger received it.
+	 *
+	 * @param CapturingLogger $logger The logger.
+	 *
+	 * @return string
+	 */
+	private function loggedError(CapturingLogger $logger): string {
+		self::assertCount(expectedCount: 1, haystack: $logger->records);
+		self::assertSame(expected: 'error', actual: $logger->records[0]['level']);
+		self::assertSame(expected: 'down', actual: $logger->records[0]['context']['msg']);
+		return $logger->records[0]['message'];
+	}//end loggedError()
+
+	/**
+	 * A failed read in cardFor() is logged and answers null.
+	 *
+	 * @return void
+	 */
+	public function testCardForLogsAFailedRead(): void {
+		$logger  = new CapturingLogger();
+		$service = $this->service(role: 'coordinator', segment: 'po', logger: $logger);
+		$this->reader->method('rows')->willThrowException(new RuntimeException('down'));
+
+		self::assertNull(actual: $service->cardFor(user: $this->daan()));
+		self::assertSame(expected: '[FirstTodayService] The First today card could not be read: {msg}', actual: $this->loggedError(logger: $logger));
+	}//end testCardForLogsAFailedRead()
+
+	/**
+	 * The care coordinator's tiles are counted and keyed for the manifest.
+	 *
+	 * @return void
+	 */
+	public function testTilesForCountsTheRolesTiles(): void {
+		$service = $this->service(role: 'coordinator', segment: 'po');
+		$asked   = [];
+		$this->reader->method('rows')->willReturnCallback(
+			static function (string $schema, array $filters=[]) use (&$asked): array {
+				$asked[] = $schema;
+				return [];
+			}
+		);
+
+		$tiles = $service->tilesFor(user: $this->daan());
+
+		self::assertSame(expected: 'care-coordinator', actual: $tiles['role']);
+		self::assertSame(expected: [['id' => 'plans-ending', 'count' => 0]], actual: $tiles['tiles']);
+		self::assertSame(expected: ['plansEnding' => ['id' => 'plans-ending', 'count' => 0]], actual: $tiles['byTile']);
+		self::assertSame(expected: ['group-plan', 'learning-plan'], actual: $asked);
+	}//end testTilesForCountsTheRolesTiles()
+
+	/**
+	 * A head's tiles follow the school kind the segment service names.
+	 *
+	 * @return void
+	 */
+	public function testTilesForPassesTheSchoolKind(): void {
+		$vo = $this->service(role: 'team-lead', segment: 'vo')->tilesFor(user: $this->daan());
+		$po = $this->service(role: 'team-lead', segment: 'po')->tilesFor(user: $this->daan());
+
+		self::assertSame(
+			expected: ['pupils-present-today', 'unexcused-hours-this-week', 'lessons-cancelled-today', 'insufficient-per-year'],
+			actual: array_column($vo['tiles'], 'id')
+		);
+		self::assertSame(
+			expected: ['registers-filled-per-group', 'lessons-cancelled-today', 'insufficient-per-year', 'leave-to-decide'],
+			actual: array_column($po['tiles'], 'id')
+		);
+	}//end testTilesForPassesTheSchoolKind()
+
+	/**
+	 * A role without tiles reads nothing and gets none.
+	 *
+	 * @return void
+	 */
+	public function testTilesForARoleWithoutTilesReadsNothing(): void {
+		$service = $this->service(role: 'learner', segment: 'vo');
+		$this->reader->expects(self::never())->method('contextFor');
+		$this->reader->expects(self::never())->method('rows');
+
+		self::assertSame(expected: ['role' => null, 'tiles' => [], 'byTile' => []], actual: $service->tilesFor(user: $this->daan()));
+	}//end testTilesForARoleWithoutTilesReadsNothing()
+
+	/**
+	 * A failed tile read is logged and answers null.
+	 *
+	 * @return void
+	 */
+	public function testTilesForLogsAFailedRead(): void {
+		$logger  = new CapturingLogger();
+		$service = $this->service(role: 'coordinator', segment: 'po', logger: $logger);
+		$this->reader->method('rows')->willThrowException(new RuntimeException('down'));
+
+		self::assertNull(actual: $service->tilesFor(user: $this->daan()));
+		self::assertSame(expected: '[FirstTodayService] The tiles on Today could not be read: {msg}', actual: $this->loggedError(logger: $logger));
+	}//end testTilesForLogsAFailedRead()
+
+	/**
+	 * My lessons today: her own groups with their subject teachers, and the first test in a plan per lesson.
+	 *
+	 * @return void
+	 */
+	public function testLessonsForListsHerLessonsWithTheirTest(): void {
+		$service = $this->service(role: 'instructor', segment: 'vo');
+		$group   = $this->group3b();
+		$this->reader->expects(self::once())->method('groupsToday')
+			->with(self::isInstanceOf(className: TodayContext::class), true)
+			->willReturn([$group]);
+		$this->reader->expects(self::once())->method('subjectTeachersOf')->with('c-3b')->willReturn(['c-1' => ['daan']]);
+		$this->reader->expects(self::once())->method('rows')->with('assignment', ['lifecycle' => 'published'])->willReturn(
+			[
+				['sessionId' => 's-1', 'title' => 'Huiswerk'],
+				['sessionId' => 's-1', 'title' => '', 'curriculumPlanComponentId' => 'pta-1'],
+				['sessionId' => '', 'title' => 'Zonder les', 'curriculumPlanComponentId' => 'pta-1'],
+				['sessionId' => 's-1', 'title' => 'SO woordjes', 'curriculumPlanComponentId' => 'pta-1'],
+				['sessionId' => 's-1', 'title' => 'Tweede toets', 'curriculumPlanComponentId' => 'pta-2'],
+			]
+		);
+		$l10n = $this->l10n();
+
+		$lessons = $service->lessonsFor(user: $this->daan(), l10n: $l10n);
+
+		$group['subjectTeachers'] = ['c-1' => ['daan']];
+		$expected = (new LessonsToday(l10n: $l10n))->rows(groups: [$group], uid: 'daan', now: $this->now(), tests: ['s-1' => 'SO woordjes']);
+		self::assertSame(expected: ['lessons' => $expected], actual: $lessons);
+		self::assertCount(expectedCount: 1, haystack: $lessons['lessons']);
+		self::assertStringContainsString(needle: 'SO woordjes', haystack: $lessons['lessons'][0]['line']);
+		self::assertSame(expected: 'test', actual: $lessons['lessons'][0]['state']);
+	}//end testLessonsForListsHerLessonsWithTheirTest()
+
+	/**
+	 * A failed read of her lessons is logged and answers null.
+	 *
+	 * @return void
+	 */
+	public function testLessonsForLogsAFailedRead(): void {
+		$logger  = new CapturingLogger();
+		$service = $this->service(role: 'instructor', segment: 'vo', logger: $logger);
+		$this->reader->method('groupsToday')->willThrowException(new RuntimeException('down'));
+
+		self::assertNull(actual: $service->lessonsFor(user: $this->daan(), l10n: $this->l10n()));
+		self::assertSame(expected: '[FirstTodayService] My lessons today could not be read: {msg}', actual: $this->loggedError(logger: $logger));
+	}//end testLessonsForLogsAFailedRead()
+
+	/**
+	 * Marking reads her published and closed assignments and their submitted, late and returned hand-ins.
+	 *
+	 * @return void
+	 */
+	public function testReviewForCountsTheHandInsToMark(): void {
+		$service = $this->service(role: 'instructor', segment: 'vo');
+		$group   = $this->group3b();
+		$this->reader->method('groupsToday')->willReturn([$group]);
+		$this->reader->method('subjectTeachersOf')->willReturn(['c-1' => ['daan']]);
+		$rows = [
+			'assignment|published' => [['id' => 'a-1', 'cohortId' => 'c-3b', 'courseId' => 'c-1', 'lifecycle' => 'published', 'title' => 'Essay']],
+			'assignment|closed' => [['id' => 'a-2', 'cohortId' => 'c-3b', 'courseId' => 'c-1', 'lifecycle' => 'closed', 'title' => 'Verslag']],
+			'submission|submitted' => [['assignmentId' => 'a-1', 'lifecycle' => 'submitted', 'submittedAt' => '2026-10-05T08:00:00+02:00']],
+			'submission|late' => [['assignmentId' => 'a-2', 'lifecycle' => 'late', 'submittedAt' => '2026-10-01T08:00:00+02:00']],
+			'submission|returned' => [['assignmentId' => 'a-1', 'lifecycle' => 'returned']],
+		];
+		$asked = [];
+		$this->reader->method('rows')->willReturnCallback(
+			static function (string $schema, array $filters=[]) use ($rows, &$asked): array {
+				$asked[] = $schema . '|' . $filters['lifecycle'];
+				return $rows[$schema . '|' . $filters['lifecycle']];
+			}
+		);
+		$l10n = $this->l10n();
+
+		$review = $service->reviewFor(user: $this->daan(), l10n: $l10n);
+
+		self::assertSame(expected: array_keys($rows), actual: $asked);
+		$group['subjectTeachers'] = ['c-1' => ['daan']];
+		self::assertSame(
+			expected: (new ReviewToday(l10n: $l10n))->rows(
+				assignments: array_merge($rows['assignment|published'], $rows['assignment|closed']),
+				submissions: array_merge($rows['submission|submitted'], $rows['submission|late'], $rows['submission|returned']),
+				groups: [$group],
+				uid: 'daan',
+				now: $this->now()
+			),
+			actual: $review
+		);
+		self::assertSame(expected: 2, actual: $review['toMark']);
+		self::assertSame(expected: 2, actual: $review['assignments']);
+		self::assertSame(expected: 1, actual: $review['arrivedToday']);
+	}//end testReviewForCountsTheHandInsToMark()
+
+	/**
+	 * A failed read of Marking is logged and answers null.
+	 *
+	 * @return void
+	 */
+	public function testReviewForLogsAFailedRead(): void {
+		$logger  = new CapturingLogger();
+		$service = $this->service(role: 'instructor', segment: 'vo', logger: $logger);
+		$this->reader->method('rows')->willThrowException(new RuntimeException('down'));
+
+		self::assertNull(actual: $service->reviewFor(user: $this->daan(), l10n: $this->l10n()));
+		self::assertSame(expected: '[FirstTodayService] Marking could not be read: {msg}', actual: $this->loggedError(logger: $logger));
+	}//end testReviewForLogsAFailedRead()
+
+	/**
+	 * Absent in my lessons reads the profiles of her groups' pupils once each, skipping ids that are no pupil.
+	 *
+	 * @return void
+	 */
+	public function testAbsentForReadsTheProfilesOfHerPupils(): void {
+		$service = $this->service(role: 'instructor', segment: 'vo');
+		$group   = $this->group3b();
+		$other   = ['cohort' => ['uuid' => 'c-3c', 'learnerIds' => ['sami', 'lotte']], 'sessions' => []];
+		$this->reader->method('groupsToday')->willReturn([$group, $other]);
+		$this->reader->method('subjectTeachersOf')->willReturnMap([['c-3b', ['c-1' => ['daan']]], ['c-3c', []]]);
+		$profiles = ['vera' => ['fullName' => 'Vera de Vries']];
+		$this->reader->expects(self::once())->method('profilesOf')->with(['vera', 'sami', 'lotte'])->willReturn($profiles);
+		$l10n = $this->l10n();
+
+		$absent = $service->absentFor(user: $this->daan(), l10n: $l10n);
+
+		$group['subjectTeachers'] = ['c-1' => ['daan']];
+		$other['subjectTeachers'] = [];
+		self::assertSame(
+			expected: (new AbsentToday(l10n: $l10n))->rows(groups: [$group, $other], profiles: $profiles, uid: 'daan', now: $this->now()),
+			actual: $absent
+		);
+		self::assertSame(expected: 1, actual: $absent['absent']);
+	}//end testAbsentForReadsTheProfilesOfHerPupils()
+
+	/**
+	 * A failed read of Absent in my lessons is logged and answers null.
+	 *
+	 * @return void
+	 */
+	public function testAbsentForLogsAFailedRead(): void {
+		$logger  = new CapturingLogger();
+		$service = $this->service(role: 'instructor', segment: 'vo', logger: $logger);
+		$this->reader->method('groupsToday')->willReturn([$this->group3b()]);
+		$this->reader->method('profilesOf')->willThrowException(new RuntimeException('down'));
+
+		self::assertNull(actual: $service->absentFor(user: $this->daan(), l10n: $this->l10n()));
+		self::assertSame(expected: '[FirstTodayService] Absent in my lessons could not be read: {msg}', actual: $this->loggedError(logger: $logger));
+	}//end testAbsentForLogsAFailedRead()
+
+	/**
+	 * The leave requests to decide name their pupils by the requests' learnerRef.
+	 *
+	 * @return void
+	 */
+	public function testLeaveForNamesThePupilsOfTheRequests(): void {
+		$service  = $this->service(role: 'team-lead', segment: 'vo');
+		$requests = [
+			[
+				'id' => 'l-1',
+				'learnerRef' => 'p-1',
+				'lifecycle' => 'submitted',
+				'created' => '2026-09-28T10:00:00+02:00',
+				'decideBy' => '2026-10-12T10:00:00+02:00',
+			],
+			['id' => 'l-2', 'lifecycle' => 'submitted'],
+		];
+		$this->reader->expects(self::once())->method('rows')->with('leave-request', ['lifecycle' => 'submitted'])->willReturn($requests);
+		$names = ['p-1' => ['fullName' => 'Vera de Vries', 'givenName' => 'Vera', 'familyName' => 'de Vries', 'groupLabel' => '3b']];
+		$this->reader->expects(self::once())->method('pupilNamesOf')->with(['p-1', ''])->willReturn($names);
+		$l10n = $this->l10n();
+
+		$leave = $service->leaveFor(user: $this->daan(), l10n: $l10n);
+
+		self::assertSame(
+			expected: (new LeaveToDecide(l10n: $l10n))->rows(requests: $requests, profiles: $names, zone: new DateTimeZone('Europe/Amsterdam')),
+			actual: $leave
+		);
+		self::assertSame(expected: 2, actual: $leave['waiting']);
+	}//end testLeaveForNamesThePupilsOfTheRequests()
+
+	/**
+	 * A failed read of the leave requests is logged and answers null.
+	 *
+	 * @return void
+	 */
+	public function testLeaveForLogsAFailedRead(): void {
+		$logger  = new CapturingLogger();
+		$service = $this->service(role: 'team-lead', segment: 'vo', logger: $logger);
+		$this->reader->method('rows')->willThrowException(new RuntimeException('down'));
+
+		self::assertNull(actual: $service->leaveFor(user: $this->daan(), l10n: $this->l10n()));
+		self::assertSame(
+			expected: '[FirstTodayService] The leave requests on Today could not be read: {msg}',
+			actual: $this->loggedError(logger: $logger)
+		);
+	}//end testLeaveForLogsAFailedRead()
+
+	/**
+	 * The cancelled lessons are the reader's dropped groups, named by the staff rows.
+	 *
+	 * @return void
+	 */
+	public function testDroppedForListsTheCancelledLessonsPerTeacher(): void {
+		$service = $this->service(role: 'team-lead', segment: 'vo');
+		$groups  = [
+			[
+				'cohort' => ['id' => 'c-3b', 'name' => '3b'],
+				'sessions' => [['id' => 's-1', 'courseId' => 'c-1', 'lifecycle' => 'cancelled', 'startsAt' => '2026-10-05T10:00:00+02:00']],
+				'subjectTeachers' => ['c-1' => ['anne']],
+			],
+		];
+		$staff = ['anne' => ['ncUserId' => 'anne', 'name' => 'Anne Bakker']];
+		$this->reader->expects(self::once())->method('droppedGroupsToday')
+			->with(self::callback(callback: static fn (TodayContext $context): bool => $context->uid() === 'daan'))
+			->willReturn($groups);
+		$this->reader->expects(self::once())->method('staffByUser')->willReturn($staff);
+		$l10n = $this->l10n();
+
+		$dropped = $service->droppedFor(user: $this->daan(), l10n: $l10n);
+
+		self::assertSame(expected: (new LessonsDroppedToday(l10n: $l10n))->rows(groups: $groups, staff: $staff), actual: $dropped);
+		self::assertSame(expected: 1, actual: $dropped['hours']);
+	}//end testDroppedForListsTheCancelledLessonsPerTeacher()
+
+	/**
+	 * A failed read of the cancelled lessons is logged and answers null.
+	 *
+	 * @return void
+	 */
+	public function testDroppedForLogsAFailedRead(): void {
+		$logger  = new CapturingLogger();
+		$service = $this->service(role: 'team-lead', segment: 'vo', logger: $logger);
+		$this->reader->method('droppedGroupsToday')->willThrowException(new RuntimeException('down'));
+
+		self::assertNull(actual: $service->droppedFor(user: $this->daan(), l10n: $this->l10n()));
+		self::assertSame(
+			expected: '[FirstTodayService] The lessons cancelled today could not be read: {msg}',
+			actual: $this->loggedError(logger: $logger)
+		);
+	}//end testDroppedForLogsAFailedRead()
+
+	/**
+	 * The pupils to report are read from the open and in-handling flags, named by the flags' learnerId.
+	 *
+	 * @return void
+	 */
+	public function testToReportForNamesThePupilsOfTheFlags(): void {
+		$service = $this->service(role: 'team-lead', segment: 'vo');
+		$flags   = [
+			['id' => 'f-1', 'learnerId' => 'vera', 'lifecycle' => 'open', 'kind' => 'unauthorised-absence', 'mentorId' => 'anne'],
+			['id' => 'f-2', 'lifecycle' => 'in-handling'],
+		];
+		$this->reader->expects(self::once())->method('rows')
+			->with('attendance-flag', ['lifecycle' => ['open', 'in-handling']])
+			->willReturn($flags);
+		$names = ['vera' => ['fullName' => 'Vera de Vries', 'givenName' => 'Vera', 'familyName' => 'de Vries', 'groupLabel' => '3b']];
+		$this->reader->expects(self::once())->method('pupilNamesByUser')->with(['vera', ''])->willReturn($names);
+		$staff = ['anne' => ['name' => 'Anne Bakker']];
+		$this->reader->expects(self::once())->method('staffByUser')->willReturn($staff);
+		$l10n = $this->l10n();
+
+		self::assertSame(
+			expected: (new AbsenceToReport(l10n: $l10n))->rows(flags: $flags, pupils: $names, staff: $staff, zone: new DateTimeZone('Europe/Amsterdam')),
+			actual: $service->toReportFor(user: $this->daan(), l10n: $l10n)
+		);
+	}//end testToReportForNamesThePupilsOfTheFlags()
+
+	/**
+	 * A failed read of the pupils to report is logged and answers null.
+	 *
+	 * @return void
+	 */
+	public function testToReportForLogsAFailedRead(): void {
+		$logger  = new CapturingLogger();
+		$service = $this->service(role: 'team-lead', segment: 'vo', logger: $logger);
+		$this->reader->method('rows')->willThrowException(new RuntimeException('down'));
+
+		self::assertNull(actual: $service->toReportFor(user: $this->daan(), l10n: $this->l10n()));
+		self::assertSame(
+			expected: '[FirstTodayService] The pupils to report on Today could not be read: {msg}',
+			actual: $this->loggedError(logger: $logger)
+		);
+	}//end testToReportForLogsAFailedRead()
+
+	/**
+	 * Absence and results per year read every group she may open, the programmes by id, and her pupils' marks.
+	 *
+	 * @return void
+	 */
+	public function testPerYearForReadsTheGroupsProgrammesAndGrades(): void {
+		$service = $this->service(role: 'team-lead', segment: 'vo');
+		$groups  = [
+			['cohort' => ['id' => 'c-3b', 'name' => '3b', 'programmeId' => 'p-1', 'programmeYear' => 3, 'learnerIds' => ['vera', 'sami']], 'sessions' => []],
+			['cohort' => ['id' => 'c-4a', 'name' => '4a', 'programmeId' => 'p-2', 'programmeYear' => 4, 'learnerIds' => ['lotte', '']], 'sessions' => []],
+		];
+		$this->reader->expects(self::once())->method('groupsToday')->with(self::isInstanceOf(className: TodayContext::class), false)->willReturn($groups);
+		$programmes = [['id' => 'p-1', 'name' => 'Havo'], ['uuid' => 'p-2', 'name' => 'Vwo']];
+		$current    = [['learnerId' => 'vera', 'value' => 7.5, 'current' => true]];
+		$fails      = array_fill(start_index: 0, count: 3, value: ['learnerId' => 'sami', 'passed' => false]);
+		$this->reader->method('rows')->willReturnCallback(
+			static fn (string $schema, array $filters=[]): array => match ([$schema, $filters]) {
+				['programme', []] => $programmes,
+				['final-grade', ['current' => true]] => $current,
+				['final-grade', ['passed' => false]] => $fails,
+			}
+		);
+		$unexcused = [['learnerId' => 'lotte', 'status' => 'absent']];
+		$this->reader->expects(self::once())->method('unexcusedOf')->with(['vera', 'sami', 'lotte'])->willReturn($unexcused);
+		$l10n = $this->l10n();
+
+		$perYear = $service->perYearFor(user: $this->daan(), l10n: $l10n);
+
+		self::assertSame(
+			expected: (new YearOverview(l10n: $l10n))->rows(
+				groups: $groups,
+				programmes: ['p-1' => $programmes[0], 'p-2' => $programmes[1]],
+				unexcused: $unexcused,
+				finalGrades: $current,
+				fails: $fails,
+				now: $this->now()
+			),
+			actual: $perYear
+		);
+		self::assertSame(expected: ['3 havo', '4 vwo'], actual: array_column($perYear['rows'], 'year'));
+		self::assertSame(expected: [1, 0], actual: array_column($perYear['rows'], 'insufficientCount'));
+	}//end testPerYearForReadsTheGroupsProgrammesAndGrades()
+
+	/**
+	 * A failed read of absence and results per year is logged and answers null.
+	 *
+	 * @return void
+	 */
+	public function testPerYearForLogsAFailedRead(): void {
+		$logger  = new CapturingLogger();
+		$service = $this->service(role: 'team-lead', segment: 'vo', logger: $logger);
+		$this->reader->method('rows')->willThrowException(new RuntimeException('down'));
+
+		self::assertNull(actual: $service->perYearFor(user: $this->daan(), l10n: $this->l10n()));
+		self::assertSame(
+			expected: '[FirstTodayService] Absence and results per year could not be read: {msg}',
+			actual: $this->loggedError(logger: $logger)
+		);
+	}//end testPerYearForLogsAFailedRead()
+
+	/**
+	 * Today in my mentor group keeps only the groups she mentors, with cancelled lessons, and reads their pupils.
+	 *
+	 * @return void
+	 */
+	public function testGroupDayForKeepsTheGroupsSheMentors(): void {
+		$service = $this->service(role: 'instructor', segment: 'vo');
+		$mine    = $this->group3b();
+		$hers    = ['cohort' => ['id' => 'c-4a', 'mentorId' => 'anne', 'learnerIds' => ['lotte']], 'sessions' => []];
+		$byUuid  = ['cohort' => ['uuid' => 'c-2c', 'mentorId' => 'daan', 'learnerIds' => ['sami', 'noor']], 'sessions' => []];
+		$this->reader->expects(self::once())->method('groupsToday')
+			->with(self::isInstanceOf(className: TodayContext::class), false, true)
+			->willReturn([$mine, $hers, $byUuid]);
+		$asked = [];
+		$this->reader->method('subjectTeachersOf')->willReturnCallback(
+			static function (string $cohortId) use (&$asked): array {
+				$asked[] = $cohortId;
+				return ['c-1' => ['anne']];
+			}
+		);
+		$profiles = ['vera' => ['fullName' => 'Vera de Vries']];
+		$this->reader->expects(self::once())->method('profilesOf')->with(['vera', 'sami', 'noor'])->willReturn($profiles);
+		$l10n = $this->l10n();
+
+		$day = $service->groupDayFor(user: $this->daan(), l10n: $l10n);
+
+		self::assertSame(expected: ['c-3b', 'c-2c'], actual: $asked);
+		$mine['subjectTeachers']   = ['c-1' => ['anne']];
+		$byUuid['subjectTeachers'] = ['c-1' => ['anne']];
+		self::assertSame(
+			expected: (new GroupDayToday(l10n: $l10n))->rows(groups: [$mine, $byUuid], profiles: $profiles, uid: 'daan'),
+			actual: $day
+		);
+		self::assertSame(expected: '3b', actual: $day['groupName']);
+	}//end testGroupDayForKeepsTheGroupsSheMentors()
+
+	/**
+	 * A failed read of Today in my mentor group is logged and answers null.
+	 *
+	 * @return void
+	 */
+	public function testGroupDayForLogsAFailedRead(): void {
+		$logger  = new CapturingLogger();
+		$service = $this->service(role: 'instructor', segment: 'vo', logger: $logger);
+		$this->reader->method('groupsToday')->willThrowException(new RuntimeException('down'));
+
+		self::assertNull(actual: $service->groupDayFor(user: $this->daan(), l10n: $this->l10n()));
+		self::assertSame(
+			expected: '[FirstTodayService] Today in my mentor group could not be read: {msg}',
+			actual: $this->loggedError(logger: $logger)
+		);
+	}//end testGroupDayForLogsAFailedRead()
+
+	/**
+	 * A coach without placements reads no hour weeks and has no companies.
+	 *
+	 * @return void
+	 */
+	public function testHoursPerCompanyForWithoutPlacementsReadsNoWeeks(): void {
+		$service = $this->service(role: 'instructor', segment: 'mbo');
+		$this->reader->expects(self::once())->method('rows')->with('bpv-placement', ['schoolCoachId' => 'daan'])->willReturn([]);
+
+		self::assertSame(expected: ['companies' => []], actual: $service->hoursPerCompanyFor(user: $this->daan()));
+	}//end testHoursPerCompanyForWithoutPlacementsReadsNoWeeks()
+
+	/**
+	 * The coach's hours per company are counted over her placements and the submitted hour weeks.
+	 *
+	 * @return void
+	 */
+	public function testHoursPerCompanyForCountsHerPlacementsWeeks(): void {
+		$service    = $this->service(role: 'instructor', segment: 'mbo');
+		$placements = [['id' => 'pl-1', 'learnerRef' => 'daan-smits', 'schoolCoachId' => 'daan', 'trainingCompanyName' => 'Bakkerij Jansen']];
+		$weeks      = [['bpvPlacementId' => 'pl-1', 'lifecycle' => 'submitted', 'submittedAt' => '2026-09-28T10:00:00+02:00', 'hoursSubmitted' => 32]];
+		$this->reader->expects(self::exactly(count: 2))->method('rows')->willReturnCallback(
+			static fn (string $schema, array $filters=[]): array => match ([$schema, $filters]) {
+				['bpv-placement', ['schoolCoachId' => 'daan']] => $placements,
+				['bpv-hour-week', ['lifecycle' => 'submitted']] => $weeks,
+			}
+		);
+
+		$hours = $service->hoursPerCompanyFor(user: $this->daan());
+
+		$context = new TodayContext(user: $this->daan(), now: $this->now());
+		self::assertSame(
+			expected: ['companies' => (new PlacementFacts())->hoursPerCompany(bpv: ['placements' => $placements, 'weeks' => $weeks], context: $context)],
+			actual: $hours
+		);
+		self::assertSame(expected: 'Bakkerij Jansen', actual: $hours['companies'][0]['company']);
+		self::assertSame(expected: 32.0, actual: $hours['companies'][0]['hours']);
+	}//end testHoursPerCompanyForCountsHerPlacementsWeeks()
+
+	/**
+	 * A failed read of the BPV hours is logged and answers null.
+	 *
+	 * @return void
+	 */
+	public function testHoursPerCompanyForLogsAFailedRead(): void {
+		$logger  = new CapturingLogger();
+		$service = $this->service(role: 'instructor', segment: 'mbo', logger: $logger);
+		$this->reader->method('rows')->willThrowException(new RuntimeException('down'));
+
+		self::assertNull(actual: $service->hoursPerCompanyFor(user: $this->daan()));
+		self::assertSame(
+			expected: '[FirstTodayService] The BPV hours on Today could not be read: {msg}',
+			actual: $this->loggedError(logger: $logger)
+		);
+	}//end testHoursPerCompanyForLogsAFailedRead()
+
+	/**
+	 * A failed read of the exam committee's lists is logged.
+	 *
+	 * @return void
+	 */
+	public function testExamCommitteeForLogsAFailedRead(): void {
+		$logger  = new CapturingLogger();
+		$service = $this->service(role: 'compliance-officer', segment: 'vo', logger: $logger);
+		$this->reader->method('rows')->willThrowException(new RuntimeException('down'));
+
+		self::assertNull(actual: $service->examCommitteeFor(user: $this->daan()));
+		self::assertSame(
+			expected: '[FirstTodayService] What waits for the exam committee could not be read: {msg}',
+			actual: $this->loggedError(logger: $logger)
+		);
+	}//end testExamCommitteeForLogsAFailedRead()
 }//end class
