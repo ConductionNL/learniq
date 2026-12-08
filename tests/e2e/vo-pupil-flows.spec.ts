@@ -31,7 +31,7 @@
  *      her latest grades;
  *   b. a cancelled lesson stays on today's timetable, marked "Vervalt";
  *   c. she hands in from the overview, through "Werk inleveren";
- *   d. the work she handed in drops from "Huiswerk en toetsen";
+ *   d. the work she handed in leaves the highlight and reads "Ingeleverd";
  *   e. tapping open work opens the hand-in form.
  *
  * Screenshots land in `test-results/audience-flow/vo-pupil/`.
@@ -294,9 +294,11 @@ test.describe('vo pupil: today and hand-in from the overview', () => {
 	test('c. she hands in from the overview', async () => {
 		await openHome(pupil.page, PORTAL)
 		const main = pupil.page.locator('main').first()
+		// The overview holds no hand-in block any more (handing in stays in the
+		// menu); today's work leads to the "Inleveren" page with the form.
 		await main
-			.getByRole('link', { name: 'Werk inleveren', exact: true })
-			.or(main.getByRole('button', { name: 'Werk inleveren', exact: true }))
+			.getByRole('link', { name: 'Inleveren', exact: true })
+			.or(main.getByRole('button', { name: 'Inleveren', exact: true }))
 			.first()
 			.click()
 
@@ -308,9 +310,10 @@ test.describe('vo pupil: today and hand-in from the overview', () => {
 			.getByRole('textbox', { name: /Het werk dat (u|je) inlevert/ })
 			.fill(dueTodayId)
 		await shot(pupil.page, SHOTS, 'c1-hand-in-form')
-		await form.getByRole('button', { name: 'Werk inleveren', exact: true }).click()
+		// "Bewaren als concept" writes her draft; the row's hand-in sends it.
+		// ("Inleveren" would create and hand in at once.)
+		await form.getByRole('button', { name: 'Bewaren als concept', exact: true }).click()
 
-		// The form writes her draft; the row's hand-in sends it.
 		let submissionId = ''
 		await expect
 			.poll(
@@ -343,13 +346,18 @@ test.describe('vo pupil: today and hand-in from the overview', () => {
 	})
 
 	// @e2e openspec/specs/portal-contribution/spec.md#scenario-handed-in-work-drops-from-the-task-list
-	test('d. the work she handed in drops from "Huiswerk en toetsen"', async () => {
+	test('d. the work she handed in leaves the highlight and reads "Ingeleverd"', async () => {
 		await openHome(pupil.page, PORTAL)
 		const main = pupil.page.locator('main').first()
 		await expect(main.getByText(DUE_NEXT_WEEK).first()).toBeVisible({
 			timeout: 20_000,
 		})
-		await expect(main.getByText(DUE_TODAY)).toHaveCount(0)
+		// It leaves the "Inleveren" highlight; "Huiswerk en toetsen" keeps
+		// listing it, with its status (StudentHomework::ROWS): once, handed in.
+		await expect(main.getByText(DUE_TODAY)).toHaveCount(1)
+		await expect(
+			main.getByRole('listitem').filter({ hasText: DUE_TODAY }),
+		).toContainText(/Ingeleverd/)
 		await shot(pupil.page, SHOTS, 'd1-handed-in-dropped')
 	})
 
