@@ -97,6 +97,51 @@ class EnrolmentProgressRollupJobTest extends TestCase {
 	}//end runJob()
 
 	/**
+	 * The roll-up writes as the system, so a learner's completion still lands.
+	 *
+	 * The job runs as the learner who completed the lesson, and a learner has
+	 * no update right on Enrolment; the save must skip RBAC and multitenancy.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/enrolment/spec.md#requirement-enrolment-carries-a-declared-lesson-progress-roll-up
+	 */
+	public function testTheRollUpWritesAsTheSystem(): void {
+		$objectService = $this->createMock(originalClassName: ObjectService::class);
+		$objectService->method('findAll')->willReturn([['id' => 'enrolment-1', 'learnerId' => 'learner-1', 'courseId' => 'course-1']]);
+		$elevation = [];
+		$objectService->expects(self::once())->method('saveObject')->willReturnCallback(
+			function (mixed ...$arguments) use (&$elevation): mixed {
+				$elevation = [
+					'rbac' => $arguments['_rbac'] ?? ($arguments[2] ?? null),
+					'multitenancy' => $arguments['_multitenancy'] ?? ($arguments[3] ?? null),
+					'progress' => $arguments['object']['progressPercent'] ?? ($arguments[0]['progressPercent'] ?? null),
+				];
+				return $arguments['object'] ?? $arguments[0];
+			}
+		);
+		$evaluator = $this->createMock(originalClassName: EnrolmentProgressEvaluator::class);
+		$evaluator->method('evaluate')->willReturn(
+			['progressPercent' => 100, 'completedLessonCount' => 1, 'totalPublishedLessonCount' => 1]
+		);
+		$job = new EnrolmentProgressRollupJob(
+			forwarding: new ActorForwarding(
+				time: $this->createMock(originalClassName: ITimeFactory::class),
+				userSession: $this->createMock(originalClassName: IUserSession::class),
+				userManager: $this->createMock(originalClassName: IUserManager::class),
+				organisation: $this->createMock(originalClassName: OrganisationService::class)
+			),
+			logger: new NullLogger(),
+			objectService: $objectService,
+			evaluator: $evaluator
+		);
+
+		$this->runJob(job: $job, entries: [['learnerId' => 'learner-1', 'courseId' => 'course-1']]);
+
+		self::assertSame(expected: ['rbac' => false, 'multitenancy' => false, 'progress' => 100], actual: $elevation);
+	}//end testTheRollUpWritesAsTheSystem()
+
+	/**
 	 * A deferred entry writes progressPercent onto the active Enrolment.
 	 *
 	 * @return void
