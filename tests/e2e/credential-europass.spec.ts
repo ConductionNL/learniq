@@ -75,6 +75,9 @@ test.describe('certificate for Europass', () => {
 		credentialId = await fx.object('credential', {
 			courseId,
 			learnerId: profileId,
+			// An issued certificate carries its holder's account (the learner's
+			// read rule matches learnerUserId); without it the learner gets 404.
+			learnerUserId: learner.id,
 			kind: 'certificate',
 			issuedAt: ISSUED_AT,
 			issuerDid: 'did:web:r5-live-2.invalid',
@@ -114,8 +117,10 @@ test.describe('certificate for Europass', () => {
 			) {
 				await confirm.click()
 			}
+			// exact: the toast's text also lands in the live region as
+			// 'Success: The Europass version was created.', a second match.
 			await expect(
-				page.getByText('The Europass version was created.'),
+				page.getByText('The Europass version was created.', { exact: true }),
 			).toBeVisible({
 				timeout: 30_000,
 			})
