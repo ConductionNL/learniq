@@ -91,6 +91,9 @@ class EnrolmentProgressRollupJob extends ForwardedJob {
 	 *
 	 * @return void
 	 *
+	 * The write is the system's (see the comment at the save): the learner
+	 * who triggers the roll-up may read their Enrolment but not update it.
+	 *
 	 * @spec openspec/specs/enrolment/spec.md#requirement-enrolment-carries-a-declared-lesson-progress-roll-up
 	 */
 	protected function runDeferred(DeferredListenerContext $context): void {
@@ -118,9 +121,16 @@ class EnrolmentProgressRollupJob extends ForwardedJob {
 				// own completions, so a retake starts at zero (learniq#945).
 				$result = $this->evaluator->evaluate(learnerId: $learnerId, courseId: $courseId, enrolment: $enrolment);
 
+				// Written as the system: the job runs as the learner whose
+				// completion triggered it, and a learner may not update an
+				// Enrolment (no learner write rule, decided 30 Nov 2026). Only
+				// the server-computed progressPercent changes; the Enrolment
+				// itself was resolved with the learner's own rights above.
 				$this->objectService->saveObject(
 					object: array_merge($enrolment, ['progressPercent' => $result['progressPercent']]),
-					options: new ObjectSaveOptions(target: new ObjectFindTarget(register: self::LEARNIQ_REGISTER, schema: self::ENROLMENT_SCHEMA))
+					options: new ObjectSaveOptions(target: new ObjectFindTarget(register: self::LEARNIQ_REGISTER, schema: self::ENROLMENT_SCHEMA)),
+					_rbac: false,
+					_multitenancy: false
 				);
 			} catch (\Throwable $e) {
 				$this->logger->warning(
