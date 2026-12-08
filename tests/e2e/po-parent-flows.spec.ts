@@ -321,8 +321,9 @@ test.describe('po: teacher and parent flows', () => {
 		await staff.goto(`/index.php/apps/learniq/attendance/excuses/${excuse!.id}`)
 		await dismissTour(staff)
 		await shot(staff, 'b3-teacher-sees-report')
-		// The lifecycle actions sit in the page's Actions menu (learniq#1595).
-		await staff.getByRole('button', { name: 'Actions' }).first().click()
+		// The lifecycle actions sit in the header's More menu; the "Actions"
+		// button further down belongs to the Related card.
+		await staff.getByRole('button', { name: 'More', exact: true }).first().click()
 		await staff.getByRole('menuitem', { name: 'Approve' }).click()
 		// The detail page no longer prints the lifecycle; the record says it.
 		await expect
