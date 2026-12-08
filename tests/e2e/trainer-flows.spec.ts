@@ -106,6 +106,9 @@ const WERKPROCES_LABEL = `Voert installatiewerkzaamheden uit (${RUN})`
 // the number she approves instead. The agreed total is what her card counts
 // against; 640 is the figure the approved mockup shows.
 const ISO_WEEK = '2026-W39'
+// How the trainer's list names that week: its school days (bpv spec, "the
+// waiting week reads ... '28 september tot en met 2 oktober'").
+const WEEK_DAYS = '21 tot en met 25 september'
 const HOURS_SUBMITTED = 32
 const HOURS_APPROVED = 30
 const AGREED_HOURS = 640
@@ -503,7 +506,7 @@ test.describe('trainer: an invited workplace trainer', () => {
 
 		await openRoute(trainer.page, PORTAL, 'learniq/poHourWeeks')
 		await shot(trainer.page, SHOTS, 'f1-hours-waiting')
-		await expect(trainer.page.getByText(ISO_WEEK).first()).toBeVisible({
+		await expect(trainer.page.getByText(WEEK_DAYS).first()).toBeVisible({
 			timeout: 20_000,
 		})
 
