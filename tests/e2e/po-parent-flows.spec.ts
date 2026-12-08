@@ -247,11 +247,8 @@ test.describe('po: teacher and parent flows', () => {
 		const form = parent.getByRole('form', {
 			name: 'Afwezigheid van uw kind melden',
 		})
-		await form
-			.getByRole('combobox', { name: 'Kind', exact: true })
-			.selectOption({ label: CHILD.name })
-		await fillDate(form, 'Eerste dag afwezig', '2026-10-01')
-		await fillDate(form, 'Laatste dag afwezig', '2026-10-01')
+		await pickChild(form, CHILD.name)
+		await fillAbsenceDay(form, '2026-10-01')
 		await form.getByRole('textbox', { name: 'Reden', exact: true }).fill(reason)
 		// Two cards and "Een andere reden" (choice cards, portaliq#1137).
 		await form
@@ -392,9 +389,7 @@ test.describe('po: teacher and parent flows', () => {
 		await form
 			.getByRole('combobox', { name: 'Oudergespreksronde' })
 			.selectOption({ label: name })
-		await form
-			.getByRole('combobox', { name: 'Kind', exact: true })
-			.selectOption({ label: CHILD.name })
+		await pickChild(form, CHILD.name)
 		await form.getByLabel('Wat de leerkracht vooraf moet weten').fill(note)
 		await shot(parent, 'd0-booking-form')
 		await form
@@ -615,9 +610,7 @@ test.describe('po: teacher and parent flows', () => {
 		await openPage(parent, 'learniq/parentConferenceFreeSlots')
 		await shot(parent, 'd2-free-times')
 		const form = parent.getByRole('form', { name: 'Kies een tijd' })
-		await form
-			.getByRole('combobox', { name: 'Kind', exact: true })
-			.selectOption({ label: CHILD.name })
+		await pickChild(form, CHILD.name)
 		// The booking form names the time as its own required field
 		// (requiredFields, portaliq#1139), so it reads "Tijd" without a suffix.
 		await form
@@ -792,11 +785,8 @@ test.describe('po: teacher and parent flows', () => {
 		await parent.getByTestId('mijn-greeting-action').click()
 		const form = parent.getByTestId('schema-form').first()
 		const reason = `Koorts, vanaf het overzicht (${RUN})`
-		await form
-			.getByRole('combobox', { name: 'Kind', exact: true })
-			.selectOption({ label: CHILD.name })
-		await fillDate(form, 'Eerste dag afwezig', '2026-10-09')
-		await fillDate(form, 'Laatste dag afwezig', '2026-10-09')
+		await pickChild(form, CHILD.name)
+		await fillAbsenceDay(form, '2026-10-09')
 		await form.getByRole('textbox', { name: 'Reden', exact: true }).fill(reason)
 		await form
 			.getByRole('group', { name: 'Soort afwezigheid', exact: true })
@@ -1236,6 +1226,40 @@ async function waitForAccountPage(page: Page): Promise<void> {
  * @param {string} iso The date as YYYY-MM-DD.
  * @return {Promise<void>}
  */
+/**
+ * Choose the child a guardian's form is about: a card per child ("Vera
+ * Groep 7") where the form draws its choices as cards, else the select.
+ *
+ * @param {Locator} form The form.
+ * @param {string} name The child's first name.
+ * @return {Promise<void>}
+ */
+async function pickChild(form: Locator, name: string): Promise<void> {
+	const cards = form.getByRole('group', { name: 'Kind', exact: true })
+	if ((await cards.count()) > 0) {
+		await cards.getByRole('radio', { name: new RegExp(`^${name}\\b`) }).first().check()
+		return
+	}
+	await form.getByRole('combobox', { name: 'Kind', exact: true }).selectOption({ label: name })
+}
+
+/**
+ * Report one day of absence: the "Wanneer?" choice with "Een andere dag"
+ * where the form asks it that way, else the first and last day.
+ *
+ * @param {Locator} form The absence form.
+ * @param {string} iso The day, yyyy-mm-dd.
+ * @return {Promise<void>}
+ */
+async function fillAbsenceDay(form: Locator, iso: string): Promise<void> {
+	if ((await form.getByRole('group', { name: 'Wanneer?', exact: true }).count()) > 0) {
+		await fillDate(form, 'Wanneer?', iso)
+		return
+	}
+	await fillDate(form, 'Eerste dag afwezig', iso)
+	await fillDate(form, 'Laatste dag afwezig', iso)
+}
+
 async function fillDate(form: Locator, label: string, iso: string): Promise<void> {
 	const [year, month, day] = iso.split('-')
 	const group = form.getByRole('group', { name: label, exact: true })
