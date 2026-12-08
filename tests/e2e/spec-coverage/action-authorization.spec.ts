@@ -52,6 +52,11 @@ function cell(page: Page) {
 }
 
 test.describe('action matrix set by admins', () => {
+	// Serial: the suite runs fullyParallel, and each worker that runs a test of
+	// this describe runs its own beforeAll/afterAll. One worker's beforeAll then
+	// strips the tick another worker just saved, and its afterAll restores a
+	// matrix the other test asserts against (seen live 8 Dec 2026).
+	test.describe.configure({ mode: 'serial' })
 	const fx = new LiveFixtures()
 	let original: Matrix | null = null
 
