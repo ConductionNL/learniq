@@ -305,6 +305,37 @@ test.describe.serial('vaartveld: Fenna books a steunles and her mentor talk', ()
 		expect(offer, 'the steunles wiskunde among her support lessons').toBeTruthy()
 		offerId = String(offer!.id ?? offer!.uuid)
 		placesBefore = Number(offer!.placesLeft)
+		if (placesBefore === 0) {
+			// The offer line counts its next lesson. The vo set seeds Thursday's
+			// extra lesson full (board vaartveld/Detail: "Donderdag 8 oktober ...
+			// Deze steunles is vol"), so from Tuesday's lesson until Thursday's the
+			// next lesson has no place by design. Only that is a reason to skip:
+			// a next lesson with fewer sign-ups than places must show them.
+			const admin = await fx.api()
+			const stored = await (
+				await admin.get(`/index.php/apps/openregister/api/objects/learniq/elective-offer/${offerId}`)
+			).json()
+			const nextAt = Date.parse(String(stored.nextLessonStartsAt ?? ''))
+			let fullLesson = false
+			for (const sessionId of (stored.sessionIds ?? []) as string[]) {
+				const session = await (
+					await admin.get(`/index.php/apps/openregister/api/objects/learniq/session/${sessionId}`)
+				).json()
+				if (Date.parse(String(session.startsAt ?? '')) !== nextAt) {
+					continue
+				}
+				const signUps = await (
+					await admin.get(
+						`/index.php/apps/openregister/api/objects/learniq/elective-sign-up?offerId=${offerId}&sessionId=${sessionId}&status=signed-up&_limit=200`,
+					)
+				).json()
+				fullLesson = (signUps.results ?? []).length >= Number(stored.capacityPerLesson ?? 0)
+			}
+			test.skip(
+				fullLesson,
+				"the offer's next lesson is the set's full extra lesson (between Tuesday's and Thursday's lesson); the sign-up runs on the other days",
+			)
+		}
 		expect(placesBefore, 'a place left').toBeGreaterThan(0)
 
 		await fenna!.page.goto(
