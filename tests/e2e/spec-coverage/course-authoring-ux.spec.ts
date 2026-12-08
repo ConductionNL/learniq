@@ -158,15 +158,18 @@ test.describe('course-authoring-ux — CourseBuilder / LessonComposer / LessonPl
 		// is translated, so assert the surface that is not.
 		await expect(page.locator('.course-builder__header')).toBeVisible()
 
-		// Add two modules through the builder's own UI (no raw API POST).
+		// Add two modules through the builder's own UI (no raw API POST). Names
+		// of their own per run: the test adds to the first top-level course, so
+		// fixed names also matched an earlier run's modules (strict mode).
+		const run = Date.now()
 		const moduleNameInput = page.getByPlaceholder('New module name')
-		await moduleNameInput.fill('e2e Module A')
+		await moduleNameInput.fill(`e2e Module A ${run}`)
 		await page.getByRole('button', { name: 'Add module' }).click()
-		await moduleNameInput.fill('e2e Module B')
+		await moduleNameInput.fill(`e2e Module B ${run}`)
 		await page.getByRole('button', { name: 'Add module' }).click()
 
-		await expect(page.getByText('e2e Module A')).toBeVisible()
-		await expect(page.getByText('e2e Module B')).toBeVisible()
+		await expect(page.getByText(`e2e Module A ${run}`)).toBeVisible()
+		await expect(page.getByText(`e2e Module B ${run}`)).toBeVisible()
 
 		const fatal = fatalOnly(errors)
 		expect(fatal, `unexpected fatal errors: ${fatal.join(' | ')}`).toHaveLength(
@@ -185,13 +188,17 @@ test.describe('course-authoring-ux — CourseBuilder / LessonComposer / LessonPl
 		const errors = collectFatalErrors(page)
 		await openCourseBuilder(page, course.id ?? course.uuid)
 
+		// A name of its own per run: the test adds to the first top-level
+		// course, so a fixed name also matched the module an earlier run left
+		// on that course, and its lessons (seen on a reused live instance).
+		const moduleName = `e2e Reorder Module ${Date.now()}`
 		const moduleNameInput = page.getByPlaceholder('New module name')
-		await moduleNameInput.fill('e2e Reorder Module')
+		await moduleNameInput.fill(moduleName)
 		await page.getByRole('button', { name: 'Add module' }).click()
 
 		// The chapter's tree item: its own row carries the chapter class.
 		const moduleRow = page.locator('li.cn-tree-node').filter({
-			has: page.locator('.course-builder__module', { hasText: 'e2e Reorder Module' }),
+			has: page.locator('.course-builder__module', { hasText: moduleName }),
 		})
 		const lessonNameInput = moduleRow.getByPlaceholder('New lesson name')
 		const lessonRows = moduleRow.locator('.course-builder__lesson')
@@ -262,13 +269,16 @@ test.describe('course-authoring-ux — CourseBuilder / LessonComposer / LessonPl
 		const errors = collectFatalErrors(page)
 		await openCourseBuilder(page, course.id ?? course.uuid)
 
+		// A name of its own per run, as in the reorder test above: a fixed
+		// name also matched an earlier run's module and opened its lesson.
+		const composeModule = `e2e Compose Module ${Date.now()}`
 		const moduleNameInput = page.getByPlaceholder('New module name')
-		await moduleNameInput.fill('e2e Compose Module')
+		await moduleNameInput.fill(composeModule)
 		await page.getByRole('button', { name: 'Add module' }).click()
 
 		// The chapter's tree item: its own row carries the chapter class.
 		const moduleRow = page.locator('li.cn-tree-node').filter({
-			has: page.locator('.course-builder__module', { hasText: 'e2e Compose Module' }),
+			has: page.locator('.course-builder__module', { hasText: composeModule }),
 		})
 		const lessonNameInput = moduleRow.getByPlaceholder('New lesson name')
 		await lessonNameInput.fill('e2e Compose Lesson')
