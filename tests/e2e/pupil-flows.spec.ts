@@ -375,11 +375,8 @@ test.describe('pupil: her own portal', () => {
 
 	test('b. her grades page names the subject and the mark', async () => {
 		await openRoute(pupil.page, PORTAL, 'learniq/studentGrades')
-		await expect(pupil.page.getByText(GRADE_COMPONENT).first()).toBeVisible({
-			timeout: 20_000,
-		})
-		await shot(pupil.page, SHOTS, 'b1-grades')
-
+		// The page draws subject, date and mark; the run's component id is a
+		// key, not a column, so the row is found through the collection.
 		const grades = await portalRows(pupil, 'grade-entry', 'studentGrades')
 		const mine = grades.filter((row) => row.componentId === GRADE_COMPONENT)
 		expect(mine).toHaveLength(1)
@@ -387,9 +384,12 @@ test.describe('pupil: her own portal', () => {
 		// She reads the subject as a name, not as a uuid: the readable copy the
 		// server stamped from `courseId` (site-guardian-portal-design).
 		expect(String(mine[0].courseName ?? '')).not.toBe('')
-		await expect(
-			pupil.page.getByText(String(mine[0].courseName)).first(),
-		).toBeVisible()
+		const row = pupil.page
+			.getByRole('row')
+			.filter({ hasText: String(mine[0].courseName) })
+			.filter({ hasText: '7,5' })
+		await expect(row.first()).toBeVisible({ timeout: 20_000 })
+		await shot(pupil.page, SHOTS, 'b1-grades')
 		// Every row she reads is her own.
 		expect(new Set(grades.map((row) => row.learnerRef))).toEqual(
 			new Set([profileRef]),
