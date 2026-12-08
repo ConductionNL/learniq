@@ -90,6 +90,12 @@ async function dismissSetupWizard(page: Page): Promise<void> {
 }
 
 test.describe('The simple structure', () => {
+	// Serial: the suite runs fullyParallel, and every worker that runs a test
+	// of this describe runs its own beforeAll/afterAll. A second worker then
+	// reads the `simple` the first one stored as its `before` and puts it back
+	// last, leaving every later spec on the simple menu (course-catalogue's
+	// "My learning" group, seen live 8 Dec 2026). One worker, one restore.
+	test.describe.configure({ mode: 'serial' })
 	test.setTimeout(300_000)
 
 	let before = ''
