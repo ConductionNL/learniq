@@ -9,9 +9,13 @@
  * @e2e openspec/specs/certification/spec.md#scenario-staff-do-not-get-the-qr-code
  *
  * Staff run "offer to wallet" (`offerToWallet`, a self-loop on an issued
- * credential) against integriq: on an instance with integriq enabled the
- * transition must leave a `walletOfferUri` on the credential. On an instance
- * without integriq the staff step is skipped and the offer integriq would
+ * credential) against integriq: on an instance with integriq enabled and
+ * learniq's integriq consumer token (`openconnector_api_token`) set, the
+ * transition must leave a `walletOfferUri` on the credential. Without that
+ * token learniq records the offer as unsent (the wallet connection reads
+ * "unconfigured") and never calls integriq, so an instance with integriq
+ * enabled but not connected is treated like one without integriq: the staff
+ * step is skipped and the offer integriq would
  * have written is put on the run's own credential instead, so the learner's
  * half still runs. Then the learner signs in and sees, on her certificate,
  * the QR code and the "To wallet" link over that offer; another user sees
@@ -30,6 +34,7 @@ import {
 	removeNextcloudAccount,
 	removeRows,
 } from './helpers/portal-fixture.ts'
+import { learniqConfig } from './live-fixtures.ts'
 
 const TENANT =
 	process.env.AUDIENCE_FLOW_TENANT ?? '00000000-0000-4000-8000-000000000000'
@@ -98,7 +103,10 @@ test.describe.serial('credential-wallet-offer: the holder sees her offer', () =>
 		admin = await asUser(ADMIN)
 		await createNextcloudAccount(admin, LEARNER, LEARNER.name)
 		accountCreated = true
-		withIntegriq = await integriqEnabled(admin)
+		// Learniq only calls integriq with its consumer token; without one the
+		// offer is recorded as unsent, so the integriq path is not testable.
+		withIntegriq = (await integriqEnabled(admin))
+			&& learniqConfig('openconnector_api_token') !== ''
 
 		// The credential's learnerId is the learner's profile (format uuid); the
 		// holder is the Nextcloud account in learnerUserId.
@@ -138,7 +146,7 @@ test.describe.serial('credential-wallet-offer: the holder sees her offer', () =>
 	test('staff offer the certificate to the wallet through integriq', async () => {
 		test.skip(
 			withIntegriq === false,
-			'integriq is not enabled on this instance; the offer integriq would write is seeded instead',
+			'integriq is not enabled or learniq has no integriq consumer token on this instance; the offer integriq would write is seeded instead',
 		)
 		const offered = await admin.post(`${OR}/${credentialId}/transition`, {
 			data: { action: 'offerToWallet' },
