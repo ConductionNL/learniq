@@ -24,7 +24,7 @@
  *     "loaMap":{"urn:etoegang:core:assurance-class:loa3":"substantial"}}}}'
  *   occ config:app:set portaliq oidc_secret_<orgUuid>_digid --value=<any> --sensitive
  *
- * A fresh instance needs four more steps. Found on a clean instance, 2026-10-04:
+ * A fresh instance needs five more steps. Found on a clean instance, 2026-10-04:
  *
  *   - the wizard's segment is `po` (`POST /apps/learniq/api/setup/config`
  *     `{"segment":"po"}`), or a new conference round books by preference and d2 fails;
@@ -33,7 +33,10 @@
  *   - `occ config:system:set allow_local_remote_servers --value=true --type=boolean`,
  *     or Nextcloud refuses to reach the stub broker;
  *   - the teacher account exists: `OC_PASS=<PO_FLOW_TEACHER_PASS> occ user:add
- *     --password-from-env -g instructors po-leerkracht-09`.
+ *     --password-from-env -g instructors po-leerkracht-09`;
+ *   - the teacher's group may author portal news: portaliq's `actions` app
+ *     config lists `instructors` under `portal.author-news` (the seed grants
+ *     only `admin`), or step c answers 403. Found on a clean instance, 2026-12-08.
  *
  * Flows:
  *   a. a guardian sees her own child, attendance and report cards, and nothing of another child;
@@ -1237,11 +1240,14 @@ async function waitForAccountPage(page: Page): Promise<void> {
  */
 async function pickChild(form: Locator, name: string): Promise<void> {
 	const cards = form.getByRole('group', { name: 'Kind', exact: true })
+	const select = form.getByRole('combobox', { name: 'Kind', exact: true })
+	// Wait for the form to draw one of the two before choosing how to answer.
+	await expect(cards.or(select).first()).toBeVisible({ timeout: 20_000 })
 	if ((await cards.count()) > 0) {
 		await cards.getByRole('radio', { name: new RegExp(`^${name}\\b`) }).first().check()
 		return
 	}
-	await form.getByRole('combobox', { name: 'Kind', exact: true }).selectOption({ label: name })
+	await select.selectOption({ label: name })
 }
 
 /**
