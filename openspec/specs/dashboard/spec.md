@@ -402,7 +402,7 @@ In the simple structure the page at `/` MUST be a typed dashboard titled Today f
 - **GIVEN** `menu_structure` is unset or `simple`
 - **WHEN** a Nextcloud administrator opens learniq
 - **THEN** the page MUST be titled Today
-- **AND** it MUST show "Mijn lessen vandaag" with a link to "Weekrooster", and the counters "Lessen vandaag", "Deze week", "In te leveren", "Ongeoorloofd", "Na te kijken" and "Aanwezig vandaag"
+- **AND** it MUST open on the School today view, because an administrator's Today role is the head (see "A head's Today holds only what a head acts on"): the First today card with the head's tiles right under it, and none of the Teacher view's lessons
 - **AND** the Teaching dashboard MUST be one card away
 
 #### Scenario: A school's teacher reads the counters of her own day

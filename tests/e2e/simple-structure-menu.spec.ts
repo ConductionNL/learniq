@@ -90,6 +90,12 @@ async function dismissSetupWizard(page: Page): Promise<void> {
 }
 
 test.describe('The simple structure', () => {
+	// Serial: the suite runs fullyParallel, and every worker that runs a test
+	// of this describe runs its own beforeAll/afterAll. A second worker then
+	// reads the `simple` the first one stored as its `before` and puts it back
+	// last, leaving every later spec on the simple menu (course-catalogue's
+	// "My learning" group, seen live 8 Dec 2026). One worker, one restore.
+	test.describe.configure({ mode: 'serial' })
 	test.setTimeout(300_000)
 
 	let before = ''
@@ -173,23 +179,18 @@ test.describe('The simple structure', () => {
 			timeout: 60_000,
 		})
 		await expect(page.locator('.cn-dashboard-page__unknown')).toHaveCount(0)
-		// "Mijn lessen vandaag" with its link to the week timetable is a widget
-		// only the Today dashboard has (dashboard spec, the simple-structure
-		// scenario). The role dashboard it replaces for an administrator never
-		// renders one. The week strip moved to the BPV view (learniq#2789).
-		const lessons = page.getByRole('group', { name: 'today-lessons' })
+		// An administrator's Today role is the head, so Today opens on the
+		// School today view (dashboard spec, "A head's Today holds only what a
+		// head acts on"; board vaartveld/LqRoleC): the First today card with the
+		// head's tiles right under it. The Teacher view's lessons, marking and
+		// absences are a teacher's own and are not offered to a head.
 		await expect(
-			lessons.getByRole('heading', { level: 2, name: /^(Lessons today|Mijn lessen vandaag)$/ }),
+			page.getByRole('group', { name: 'today-first-rule' }),
 		).toBeVisible({ timeout: 60_000 })
 		await expect(
-			lessons.getByRole('link', { name: /^(Week timetable|Weekrooster)$/ }),
-		).toBeVisible()
-		// The two side tiles of board vaartveld/LqToday.
-		for (const label of [/To mark|Na te kijken/, /Reported absent|Afwezig gemeld/]) {
-			await expect(page.getByText(label).first()).toBeVisible({
-				timeout: 30_000,
-			})
-		}
+			page.getByRole('group', { name: 'today-role-tiles' }),
+		).toBeVisible({ timeout: 60_000 })
+		await expect(page.getByRole('group', { name: 'today-lessons' })).toHaveCount(0)
 
 		// The role dashboards are one card away.
 		await page
