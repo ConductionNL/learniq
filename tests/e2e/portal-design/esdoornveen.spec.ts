@@ -34,6 +34,7 @@ import {
 	SITE_TOKEN_KEY,
 	siteUrl,
 } from '../helpers/portal-fixture.ts'
+import { learniqConfig } from '../live-fixtures.ts'
 import {
 	ADMIN_CREDENTIALS,
 	boardShot,
@@ -282,13 +283,21 @@ test.describe('esdoornveen: Mijn Esdoornveen (Milan de Groot)', () => {
 		await page.goto(
 			`${siteUrl(PORTAL)}&route=${encodeURIComponent('/mijn/learniq/studentDocuments')}`,
 		)
-		await page
-			.getByRole('button', { name: 'Vraag een cijferoverzicht aan' })
-			.first()
-			.click()
-		await expect(
-			page.getByText(/Cijferoverzicht, schooljaar \d{4}-\d{4}/).first(),
-		).toBeVisible({ timeout: 15_000 })
+		// The document is rendered by docudesk with learniq's render token; an
+		// instance without one answers "not available now" by design (RecordPdf).
+		const ask = page.getByRole('button', { name: 'Vraag een cijferoverzicht aan' }).first()
+		if (learniqConfig('docudesk_api_token') === '') {
+			test.info().annotations.push({
+				type: 'skipped step',
+				description: 'no learniq.docudesk_api_token on this instance: the document request is not made',
+			})
+			await expect(ask).toBeVisible()
+		} else {
+			await ask.click()
+			await expect(
+				page.getByText(/Cijferoverzicht, schooljaar \d{4}-\d{4}/).first(),
+			).toBeVisible({ timeout: 15_000 })
+		}
 		if (info.project.name === 'phone') {
 			await expectNoHorizontalScroll(page)
 		}
