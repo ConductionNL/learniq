@@ -128,15 +128,16 @@ class CompetencyAttainmentRollupTest extends TestCase {
 	}//end testIdlessFrameworksAndCompetenciesResolveNothing()
 
 	/**
-	 * A confirmation without a competency, or whose placement is unknown, writes no attainment.
+	 * A confirmation without a competency, whose placement is unknown, or whose placement names no learner, writes no attainment.
 	 *
 	 * @return void
 	 */
 	public function testAConfirmationWithoutCompetencyOrPlacementWritesNothing(): void {
-		$rollup = $this->rollup(placements: ['bpv-1' => ['learnerId' => 'pupil-1']]);
+		$rollup = $this->rollup(placements: ['bpv-1' => ['learnerId' => 'pupil-1'], 'bpv-2' => ['tenant_id' => 't-1']]);
 		$this->writer->expects(self::never())->method('upsertAttainment');
 
 		$rollup->run(CompetencyAttainmentRollup::WERKPROCES_CONFIRMED, ['id' => 'wa-1', 'bpvPlacementId' => 'bpv-1']);
 		$rollup->run(CompetencyAttainmentRollup::WERKPROCES_CONFIRMED, ['id' => 'wa-1', 'competencyId' => 'c-1', 'bpvPlacementId' => 'bpv-gone']);
+		$rollup->run(CompetencyAttainmentRollup::WERKPROCES_CONFIRMED, ['id' => 'wa-1', 'competencyId' => 'c-1', 'bpvPlacementId' => 'bpv-2']);
 	}//end testAConfirmationWithoutCompetencyOrPlacementWritesNothing()
 }//end class
