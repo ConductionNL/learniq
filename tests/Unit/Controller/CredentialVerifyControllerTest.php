@@ -785,4 +785,108 @@ class CredentialVerifyControllerTest extends TestCase {
 		self::assertArrayNotHasKey(key: 'title', array: $data);
 		self::assertArrayNotHasKey(key: 'holderName', array: $data);
 	}//end testACertificateWithoutCopiesLeavesTheNamesOut()
+	/**
+	 * A Europass check without a file is refused before anything is read.
+	 *
+	 * @return void
+	 */
+	public function testAEuropassCheckWithoutAFileIsABadRequest(): void {
+		$this->objectService->expects($this->never())->method('find');
+
+		$response = $this->europassController(file: null)->verifyEuropass('cred-eu');
+
+		self::assertSame(400, $response->getStatus());
+		self::assertSame(['valid' => false, 'error' => 'no_file'], $response->getData());
+	}//end testAEuropassCheckWithoutAFileIsABadRequest()
+
+	/**
+	 * An unknown id on the Europass check is a counted guess answered 404.
+	 *
+	 * @return void
+	 */
+	public function testAEuropassCheckOnAnUnknownIdIsA404AndThrottled(): void {
+		[$file] = $this->signedEuropass();
+		$this->objectService->method('find')->willThrowException(new DoesNotExistException('gone'));
+		$this->throttler->expects($this->once())->method('registerAttempt');
+
+		$response = $this->europassController(file: $file)->verifyEuropass('cred-missing');
+
+		self::assertSame(404, $response->getStatus());
+		self::assertSame(['valid' => false, 'error' => 'not_found'], $response->getData());
+	}//end testAEuropassCheckOnAnUnknownIdIsA404AndThrottled()
+
+	/**
+	 * A credential read that yields nothing is a counted guess too.
+	 *
+	 * @return void
+	 */
+	public function testAEuropassCheckOnANullReadIsA404(): void {
+		[$file] = $this->signedEuropass();
+		$this->objectService->method('find')->willReturn(null);
+		$this->throttler->expects($this->once())->method('registerAttempt');
+
+		self::assertSame(404, $this->europassController(file: $file)->verifyEuropass('cred-null')->getStatus());
+	}//end testAEuropassCheckOnANullReadIsA404()
+
+	/**
+	 * A credential without a stored Europass form answers no_europass.
+	 *
+	 * @return void
+	 */
+	public function testACredentialWithoutAStoredEuropassAnswersNoEuropass(): void {
+		[$file, $stored] = $this->signedEuropass();
+		unset($stored['edciPayload']);
+		$this->objectService->method('find')->willReturn($this->stubEntity(data: $stored));
+
+		self::assertSame(
+			['valid' => false, 'error' => 'no_europass'],
+			$this->europassController(file: $file)->verifyEuropass('cred-eu')->getData()
+		);
+	}//end testACredentialWithoutAStoredEuropassAnswersNoEuropass()
+
+	/**
+	 * A failing throttler is logged and never turns the 404 into an error.
+	 *
+	 * @return void
+	 */
+	public function testAFailingThrottlerIsLoggedAndTheAnswerStands(): void {
+		$this->objectService->method('find')->willThrowException(new DoesNotExistException('gone'));
+		$this->throttler->method('registerAttempt')->willThrowException(new RuntimeException('cache down'));
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())
+			->method('warning')
+			->with('CredentialVerifyController: registerAttempt failed: cache down');
+
+		$controller = new CredentialVerifyController(
+			request: $this->createMock(IRequest::class),
+			objectService: $this->objectService,
+			proofs: new JwsProofVerifier($this->keyManagementService),
+			throttler: $this->throttler,
+			logger: $logger,
+			urlGenerator: $this->createMock(IURLGenerator::class),
+		);
+
+		self::assertSame(404, $controller->verify('cred-missing')->getStatus());
+	}//end testAFailingThrottlerIsLoggedAndTheAnswerStands()
+
+	/**
+	 * An OB3 payload without a proof block is accepted as a legacy record.
+	 *
+	 * @return void
+	 */
+	public function testAnOb3PayloadWithoutProofIsAcceptedAsLegacy(): void {
+		$this->keyManagementService->expects($this->never())->method('resolvePublicKeyByFingerprint');
+		$this->objectService->method('find')->willReturn(
+			$this->stubEntity(
+				data: [
+					'lifecycle' => 'issued',
+					'isExpired' => false,
+					'tenant_id' => 'tenant-1',
+					'openbadges3Payload' => ['id' => 'urn:uuid:legacy'],
+				]
+			)
+		);
+
+		self::assertTrue($this->controller->verify('cred-legacy')->getData()['valid']);
+	}//end testAnOb3PayloadWithoutProofIsAcceptedAsLegacy()
 }//end class
