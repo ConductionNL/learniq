@@ -171,4 +171,69 @@ class QtiPackageExtractorTest extends TestCase {
 		$extractor->removeDirectory(dir: $dir);
 		self::assertDirectoryDoesNotExist($dir);
 	}//end testRemoveDirectory()
+
+	/**
+	 * A ZIP whose central directory claims this uncompressed size for its only entry.
+	 *
+	 * @param int $size The forged uncompressed size.
+	 *
+	 * @return string The ZIP path.
+	 */
+	private function zipClaiming(int $size): string {
+		$path = $this->zip(['big.bin' => 'x']);
+		$bytes = (string)file_get_contents($path);
+		$central = strpos($bytes, "PK\x01\x02");
+		self::assertNotFalse($central);
+		$bytes = substr_replace($bytes, pack('V', $size), $central + 24, 4);
+		file_put_contents($path, $bytes);
+
+		return $path;
+	}//end zipClaiming()
+
+	/**
+	 * A file that is not a ZIP is refused with the ZipArchive error.
+	 *
+	 * @return void
+	 */
+	public function testAnUnopenableZipIsRefused(): void {
+		$path = $this->work . '/not.zip';
+		file_put_contents($path, 'plain text');
+
+		$this->expectException(RuntimeException::class);
+		$this->expectExceptionMessage("Cannot open ZIP archive '{$path}': ZipArchive error " . ZipArchive::ER_NOZIP . '.');
+
+		(new QtiPackageExtractor())->extractZip(zipPath: $path, targetDir: $this->work . '/out');
+	}//end testAnUnopenableZipIsRefused()
+
+	/**
+	 * An archive whose total uncompressed size exceeds the cap is refused before anything is extracted.
+	 *
+	 * @return void
+	 */
+	public function testAnArchiveOverTheTotalCapIsRefused(): void {
+		$zip = $this->zipClaiming(size: 268435457);
+
+		try {
+			(new QtiPackageExtractor())->extractZip(zipPath: $zip, targetDir: $this->work . '/out');
+			self::fail('an oversized archive must be refused');
+		} catch (RuntimeException $e) {
+			self::assertSame('ZIP archive exceeds maximum allowed uncompressed size (268435456 bytes).', $e->getMessage());
+		}
+
+		self::assertDirectoryDoesNotExist($this->work . '/out');
+	}//end testAnArchiveOverTheTotalCapIsRefused()
+
+	/**
+	 * A single entry over the per-file cap is refused even when the total is within the cap.
+	 *
+	 * @return void
+	 */
+	public function testAnEntryOverTheFileCapIsRefused(): void {
+		$zip = $this->zipClaiming(size: 104857601);
+
+		$this->expectException(RuntimeException::class);
+		$this->expectExceptionMessage("ZIP entry 'big.bin' exceeds maximum allowed file size (104857600 bytes).");
+
+		(new QtiPackageExtractor())->extractZip(zipPath: $zip, targetDir: $this->work . '/out');
+	}//end testAnEntryOverTheFileCapIsRefused()
 }//end class
