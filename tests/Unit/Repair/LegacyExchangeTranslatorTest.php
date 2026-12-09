@@ -76,4 +76,111 @@ class LegacyExchangeTranslatorTest extends TestCase {
 		$this->assertSame('attendance-flag/flag-1', $translator->ownerRefOf(['originFlagId' => 'flag-1'], 'old-1'));
 		$this->assertSame('data-exchange-job/old-1', $translator->ownerRefOf([], 'old-1'));
 	}//end testScopeAndOwner()
+
+	/**
+	 * The history carries the job's counts and only its own rejections, keyed by their source id.
+	 *
+	 * @return void
+	 */
+	public function testHistoryOf(): void {
+		$translator = new LegacyExchangeTranslator();
+		$job = [
+			'lifecycle' => 'completed',
+			'requestedAt' => '2026-01-01T08:00:00Z',
+			'startedAt' => '2026-01-01T08:01:00Z',
+			'finishedAt' => '2026-01-01T08:02:00Z',
+			'connectorRunId' => 'run-9',
+			'errorMessage' => 'partial',
+			'result' => ['recordsProcessed' => '5', 'recordsAccepted' => 4, 'recordsRejected' => 1, 'artefactRef' => 'file-1'],
+		];
+		$rejections = [
+			[
+				'dataExchangeJobId' => 'old-1',
+				'sourceKind' => 'enrolment',
+				'enrolmentId' => 'enr-7',
+				'errorCode' => 'E42',
+				'offendingFields' => ['startDate'],
+				'status' => 'waived',
+				'detectedAt' => 'd',
+				'correctedBy' => 'cb',
+				'correctedAt' => 'ca',
+				'waivedBy' => 'wb',
+				'waivedAt' => 'wa',
+				'waiveReason' => 'wr',
+				'correctionDeadlineAt' => 'dl',
+			],
+			['dataExchangeJobId' => 'other-job', 'sourceKind' => 'enrolment', 'enrolmentId' => 'enr-8'],
+			['dataExchangeJobId' => 'old-1', 'sourceKind' => 'unknown-kind'],
+		];
+
+		$history = $translator->historyOf($job, 'old-1', $rejections);
+
+		$this->assertSame(
+			[
+				'legacyId' => 'old-1',
+				'status' => 'completed',
+				'requestedAt' => '2026-01-01T08:00:00Z',
+				'startedAt' => '2026-01-01T08:01:00Z',
+				'finishedAt' => '2026-01-01T08:02:00Z',
+				'result' => ['recordsProcessed' => 5, 'recordsAccepted' => 4, 'recordsRejected' => 1, 'runId' => 'run-9', 'artefactRef' => 'file-1'],
+				'errorMessage' => 'partial',
+				'rejections' => [
+					[
+						'recordId' => 'enr-7',
+						'sourceKind' => 'enrolment',
+						'errorCode' => 'E42',
+						'offendingFields' => ['startDate'],
+						'status' => 'waived',
+						'detectedAt' => 'd',
+						'correctedBy' => 'cb',
+						'correctedAt' => 'ca',
+						'waivedBy' => 'wb',
+						'waivedAt' => 'wa',
+						'waiveReason' => 'wr',
+						'correctionDeadlineAt' => 'dl',
+					],
+					[
+						'recordId' => '',
+						'sourceKind' => 'unknown-kind',
+						'errorCode' => '',
+						'offendingFields' => [],
+						'status' => 'open',
+						'detectedAt' => null,
+						'correctedBy' => null,
+						'correctedAt' => null,
+						'waivedBy' => null,
+						'waivedAt' => null,
+						'waiveReason' => null,
+						'correctionDeadlineAt' => null,
+					],
+				],
+			],
+			$history
+		);
+	}//end testHistoryOf()
+
+	/**
+	 * A job without a result array has no counts, and empty fields default.
+	 *
+	 * @return void
+	 */
+	public function testHistoryOfWithoutResult(): void {
+		$translator = new LegacyExchangeTranslator();
+
+		$history = $translator->historyOf(['result' => 'not-an-array'], 'old-2', []);
+
+		$this->assertSame(
+			[
+				'legacyId' => 'old-2',
+				'status' => '',
+				'requestedAt' => null,
+				'startedAt' => null,
+				'finishedAt' => null,
+				'result' => null,
+				'errorMessage' => null,
+				'rejections' => [],
+			],
+			$history
+		);
+	}//end testHistoryOfWithoutResult()
 }//end class

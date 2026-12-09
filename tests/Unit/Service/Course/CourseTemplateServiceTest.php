@@ -81,6 +81,8 @@ class CourseTemplateServiceTest extends TestCase {
 	 * @param list<array<string, mixed>>          $lessons  Lesson rows.
 	 * @param int|null                            $failAt   The create call (1-based) that throws, if any.
 	 * @param \Throwable|null                     $failWith What that call throws.
+	 * @param bool                                $saveNone Whether every create returns no uuid.
+	 * @param \Throwable|null                     $findWith What every find throws, if anything.
 	 *
 	 * @return CourseTemplateService
 	 */
@@ -90,17 +92,27 @@ class CourseTemplateServiceTest extends TestCase {
 		array $lessons = [],
 		?int $failAt = null,
 		?\Throwable $failWith = null,
+		bool $saveNone = false,
+		?\Throwable $findWith = null,
 	): CourseTemplateService {
 		$objects = $this->createMock(ObjectService::class);
 		$objects->method('find')->willReturnCallback(
-			function (int|string $id, ?ObjectFindOptions $options = null, bool $_rbac = true) use ($records) {
+			function (int|string $id, ?ObjectFindOptions $options = null, bool $_rbac = true) use ($records, $findWith) {
 				$_extend = $options?->extend ?? [];
 				$files = $options?->files ?? false;
 				$register = $options?->register;
 				$schema = $options?->schema;
 				$this->rbac[] = ['find', $_rbac];
+				if ($findWith !== null) {
+					throw $findWith;
+				}
+
 				if (isset($records[$id]) === false) {
 					throw new DoesNotExistException('missing');
+				}
+
+				if ($records[$id] === []) {
+					return null;
 				}
 
 				return OrEntityFactory::make($records[$id]);
@@ -132,7 +144,11 @@ class CourseTemplateServiceTest extends TestCase {
 
 		$writer = $this->createMock(CoursePackageObjectWriter::class);
 		$writer->method('create')->willReturnCallback(
-			function (string $schema, array $object) use ($failAt, $failWith): string {
+			function (string $schema, array $object) use ($failAt, $failWith, $saveNone): ?string {
+				if ($saveNone === true) {
+					return null;
+				}
+
 				$call = count($this->created) + 1;
 				if ($call === $failAt) {
 					throw $failWith ?? new RuntimeException('database down');
@@ -465,4 +481,40 @@ class CourseTemplateServiceTest extends TestCase {
 
 		$this->service(records: [])->instantiate(templateId: 'tpl-404', name: 'Biology 2027', language: '');
 	}//end testInstantiatingAMissingTemplateIsRefused()
+
+	/**
+	 * A template the writer returns no uuid for is refused as not saved.
+	 *
+	 * @return void
+	 */
+	public function testSaveAsTemplateWithoutAUuidIsNotSaved(): void {
+		[$records, $modules, $lessons] = $this->tree();
+		$service = $this->service(records: $records, modules: $modules, lessons: $lessons, saveNone: true);
+
+		try {
+			$service->saveAsTemplate(courseId: 'c-1', name: 'Biology template', description: ' Kept ');
+			self::fail('Expected a refusal.');
+		} catch (CourseTemplateRefusedException $refusal) {
+			self::assertSame(500, $refusal->getStatus());
+			self::assertSame('not-saved', $refusal->getReason());
+			self::assertSame('The template could not be saved.', $refusal->getMessage());
+		}
+	}//end testSaveAsTemplateWithoutAUuidIsNotSaved()
+
+	/**
+	 * A course the user may not read, or one that reads as nothing, answers 404 like a missing one.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableOrEmptyCourseIsNotFound(): void {
+		foreach ([$this->service(records: [], findWith: new NotAuthorizedException('no')), $this->service(records: ['c-1' => []])] as $service) {
+			try {
+				$service->structure(courseId: 'c-1');
+				self::fail('Expected a refusal.');
+			} catch (CourseTemplateRefusedException $refusal) {
+				self::assertSame(404, $refusal->getStatus());
+				self::assertSame('course-not-found', $refusal->getReason());
+			}
+		}
+	}//end testAnUnreadableOrEmptyCourseIsNotFound()
 }//end class
