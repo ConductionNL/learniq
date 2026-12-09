@@ -238,6 +238,10 @@ class ConferenceInvitationsTest extends TestCase {
 		self::assertSame(expected: [self::VERA => 'booked', self::SAMI => 'open'], actual: $statuses);
 
 		self::assertSame(expected: 0, actual: $service->syncRound(round: $this->round()), message: 'a second run writes nothing');
+
+		$reads = count($store->reads);
+		self::assertSame(expected: 0, actual: $service->syncRound(round: ['id' => ''] + $this->round()), message: 'a round without an id');
+		self::assertSame(expected: $reads, actual: count($store->reads), message: 'and nothing is read for it');
 	}//end testSyncRoundReadsTheRoundsTimesAndIsIdempotent()
 
 	/**

@@ -110,6 +110,12 @@ class CertificateCopiesTest extends TestCase {
 
 		$out = $copies->derive(credential: ['learnerId' => 'nobody', 'renewalEnrolmentId' => 'e-1', 'expiresAt' => null]);
 		self::assertSame(['learnerName' => null, 'courseName' => null, 'organisationRef' => null, 'validUntilLabel' => null, 'renewalLine' => null], $out);
+
+		$noDays = new CertificateCopies(
+			rows: static fn (string $schema, mixed $id): ?array => ['enrolment' => ['e-1' => ['lifecycle' => 'pending', 'cohortId' => 'c-1']]][$schema][(string)$id] ?? null,
+			sessions: static fn (string $cohortId): array => []
+		);
+		self::assertNull($noDays->derive(credential: ['learnerId' => 'nobody', 'renewalEnrolmentId' => 'e-1', 'expiresAt' => null])['renewalLine'], 'a coming renewal without days names no day');
 	}//end testAWithdrawnRenewalAndAnUnknownHolderLeaveTheirLinesEmpty()
 
 	/**
