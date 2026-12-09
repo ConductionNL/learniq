@@ -127,4 +127,28 @@ class RodSchoolAdviceComposerTest extends TestCase {
 		self::assertNull(actual: $other['vestigingscode']);
 		self::assertNull(actual: $other['onderwijsaanbieder']);
 	}//end testAMissingOrForeignLocationIsEmpty()
+
+	/**
+	 * A tenant with two locations names none; a location of the tenant
+	 * found by id gives its school's provider code.
+	 *
+	 * @return void
+	 */
+	public function testTwoLocationsNameNoneAndAnOwnLocationGivesItsSchool(): void {
+		$composer = $this->composer();
+		$this->objects->method('findAll')->willReturn([['vestigingscode' => 'AB12CD'], ['vestigingscode' => 'EF34GH']]);
+		$this->objects->method('find')->willReturnCallback(
+			static fn (int|string $id): \OCA\OpenRegister\Db\ObjectEntity => match ($id) {
+				'v-1' => OrEntityFactory::make(['id' => 'v-1', 'tenant_id' => 't1', 'vestigingscode' => 'AB12CD', 'schoolId' => 'sch-1'], 'vestiging'),
+				'sch-1' => OrEntityFactory::make(['id' => 'sch-1', 'tenant_id' => 't1', 'onderwijsaanbiedercode' => '123A456'], 'school'),
+			}
+		);
+
+		$none = $composer->compose(advice: ['academicYear' => '2025-2026'], tenantId: 't1');
+		self::assertNull(actual: $none['vestigingscode']);
+
+		$own = $composer->compose(advice: ['vestigingId' => 'v-1'], tenantId: 't1');
+		self::assertSame(expected: 'AB12CD', actual: $own['vestigingscode']);
+		self::assertSame(expected: '123A456', actual: $own['onderwijsaanbieder']);
+	}//end testTwoLocationsNameNoneAndAnOwnLocationGivesItsSchool()
 }//end class
