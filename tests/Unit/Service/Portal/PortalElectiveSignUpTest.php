@@ -82,6 +82,20 @@ class PortalElectiveSignUpTest extends TestCase {
 	private IUser $user;
 
 	/**
+	 * Sessions served beside the two Tuesdays.
+	 *
+	 * @var array<int, array<string, mixed>>
+	 */
+	private array $extraSessions = [];
+
+	/**
+	 * Whether runAs answers without the saved entity.
+	 *
+	 * @var bool
+	 */
+	private bool $runAsReturnsNothing = false;
+
+	/**
 	 * Set up the board's offer: Tuesday lessons, sign-up from a week before to two hours before.
 	 *
 	 * @return void
@@ -112,20 +126,28 @@ class PortalElectiveSignUpTest extends TestCase {
 		$objects = $this->createMock(originalClassName: ObjectService::class);
 		$objects->method('find')->willReturnCallback(fn ($id) => ['offer-1' => OrEntityFactory::make($this->offer, 'elective-offer')][$id] ?? null);
 		$objects->method('findAll')->willReturnCallback(
-			static fn (array $config): array => match ($config['filters']['schema'] ?? '') {
-				'session' => [
-					['id' => 'tue-6', 'startsAt' => '2026-10-06T15:20:00+02:00', 'endsAt' => '2026-10-06T16:10:00+02:00'],
-					['id' => 'tue-13', 'startsAt' => '2026-10-13T15:20:00+02:00', 'endsAt' => '2026-10-13T16:10:00+02:00'],
-				],
+			fn (array $config): array => match ($config['filters']['schema'] ?? '') {
+				'session' => array_merge(
+					[
+						['id' => 'tue-6', 'startsAt' => '2026-10-06T15:20:00+02:00', 'endsAt' => '2026-10-06T16:10:00+02:00'],
+						['id' => 'tue-13', 'startsAt' => '2026-10-13T15:20:00+02:00', 'endsAt' => '2026-10-13T16:10:00+02:00'],
+					],
+					$this->extraSessions
+				),
 				'cohort' => [['id' => 'h4b', 'learnerIds' => ['noor']]],
 				default => [],
 			}
 		);
 		$current = null;
 		$objects->method('runAs')->willReturnCallback(
-			static function (IUser $user, callable $operation) use (&$current) {
+			function (IUser $user, callable $operation) use (&$current) {
 				$current = $user;
-				return $operation();
+				$saved = $operation();
+				if ($this->runAsReturnsNothing === true) {
+					return null;
+				}
+
+				return $saved;
 			}
 		);
 		$objects->method('saveObject')->willReturnCallback(
@@ -151,6 +173,7 @@ class PortalElectiveSignUpTest extends TestCase {
 			static fn (string $lessonId): ?array => [
 				'row-tue-13' => ['id' => 'row-tue-13', 'offerId' => 'offer-1', 'lessonKey' => 'tue-13'],
 				'row-gone' => ['id' => 'row-gone', 'offerId' => 'offer-1', 'lessonKey' => 'tue-29-sep'],
+				'row-bad' => ['id' => 'row-bad', 'offerId' => 'offer-1', 'lessonKey' => 'bad'],
 			][$lessonId] ?? null
 		);
 
@@ -339,4 +362,61 @@ class PortalElectiveSignUpTest extends TestCase {
 		self::assertSame(expected: 'nl:This support lesson is full.', actual: $this->service()->message(reason: 'full', user: $this->user));
 		self::assertSame(expected: 'nl:This support lesson could not be found.', actual: $this->service()->message(reason: 'whatever', user: null));
 	}//end testTheMessagesAreTranslated()
+
+	/**
+	 * A lesson whose start cannot be read is skipped for the next open lesson and closed when chosen;
+	 * a chosen lesson that has begun is closed too.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableOrStartedLessonIsClosed(): void {
+		$this->offer['sessionIds'][] = 'bad';
+		$this->extraSessions = [['id' => 'bad', 'startsAt' => 'not a date']];
+
+		$closed = $this->service()->signUp(learner: $this->noor(), offerId: 'offer-1', now: new DateTimeImmutable('2026-10-13T14:00:00+02:00'));
+		self::assertSame(expected: [422, 'closed'], actual: [$closed->status, $closed->reason]);
+
+		$chosen = $this->service()->signUpForLesson(learner: $this->noor(), lessonId: 'row-bad', now: new DateTimeImmutable('2026-10-05T12:00:00+02:00'));
+		self::assertSame(expected: [422, 'closed'], actual: [$chosen->status, $chosen->reason]);
+
+		$started = $this->service()->signUpForLesson(learner: $this->noor(), lessonId: 'row-tue-13', now: new DateTimeImmutable('2026-10-13T15:30:00+02:00'));
+		self::assertSame(expected: [422, 'closed'], actual: [$started->status, $started->reason]);
+		self::assertSame(expected: [], actual: $this->saved);
+	}//end testAnUnreadableOrStartedLessonIsClosed()
+
+	/**
+	 * An exception whose errors carry no message is no veto: it is thrown on.
+	 *
+	 * @return void
+	 */
+	public function testAnExceptionWithoutAVetoMessageIsThrown(): void {
+		$this->throws = new class('errors without message') extends Exception {
+			/**
+			 * The errors.
+			 *
+			 * @return array<string, int>
+			 */
+			public function getErrors(): array {
+				return ['code' => 42];
+			}//end getErrors()
+		};
+
+		$this->expectExceptionMessage('errors without message');
+		$this->service()->signUp(learner: $this->noor(), offerId: 'offer-1', now: new DateTimeImmutable('2026-10-05T12:00:00+02:00'));
+	}//end testAnExceptionWithoutAVetoMessageIsThrown()
+
+	/**
+	 * A save that hands back no entity still succeeds, with an empty sign-up id.
+	 *
+	 * @return void
+	 */
+	public function testASaveWithoutAnEntityHasNoSignUpId(): void {
+		$this->runAsReturnsNothing = true;
+
+		$outcome = $this->service()->signUp(learner: $this->noor(), offerId: 'offer-1', now: new DateTimeImmutable('2026-10-05T12:00:00+02:00'));
+
+		self::assertSame(expected: 200, actual: $outcome->status);
+		self::assertSame(expected: '', actual: $outcome->body['signUpId']);
+		self::assertCount(expectedCount: 1, haystack: $this->saved);
+	}//end testASaveWithoutAnEntityHasNoSignUpId()
 }//end class
