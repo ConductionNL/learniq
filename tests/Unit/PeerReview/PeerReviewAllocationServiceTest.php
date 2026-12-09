@@ -402,4 +402,22 @@ class PeerReviewAllocationServiceTest extends TestCase {
 		$this->expectExceptionMessage('database gone');
 		(new PeerReviewAllocationService($failing, $this->createMock(LoggerInterface::class)))->allocate(assignmentId: self::ASSIGNMENT_ID);
 	}//end testOnlyAMissingAssignmentReadsAsNothingToAllocate()
+
+	/**
+	 * A submission whose learners are not a list has no reviewer in the pool and excludes nobody.
+	 *
+	 * @return void
+	 */
+	public function testASubmissionWithoutALearnerListAddsNoReviewer(): void {
+		$assignment  = ['id' => self::ASSIGNMENT_ID, 'peerReviewAllocationStrategy' => 'round-robin', 'peerReviewersPerSubmission' => 1];
+		$submissions = [
+			['id' => 'sub-1', 'learnerIds' => ['learner-a'], 'submittedAt' => '2026-01-01T00:00:00+00:00', 'tenant_id' => 'tenant-1', 'lifecycle' => 'submitted'],
+			['id' => 'sub-odd', 'learnerIds' => 'learner-z', 'submittedAt' => '2026-01-02T00:00:00+00:00', 'tenant_id' => 'tenant-1', 'lifecycle' => 'submitted'],
+		];
+
+		$this->makeService($assignment, $submissions)->allocate(self::ASSIGNMENT_ID);
+
+		$pairs = array_map(static fn (array $saved): array => [$saved['object']['submissionId'], $saved['object']['reviewerId']], $this->savedObjects);
+		self::assertSame([['sub-odd', 'learner-a']], $pairs);
+	}//end testASubmissionWithoutALearnerListAddsNoReviewer()
 }//end class
