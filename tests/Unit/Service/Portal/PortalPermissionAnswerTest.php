@@ -359,4 +359,18 @@ class PortalPermissionAnswerTest extends TestCase {
 
 		self::assertSame(expected: 403, actual: $outcome->status);
 	}//end testARefusedAnswerMakesNoDocument()
+
+	/**
+	 * A request without a deadline, or with one that is no date, stays open.
+	 *
+	 * @return void
+	 */
+	public function testARequestWithoutAReadableDeadlineStaysOpen(): void {
+		foreach (['', '   ', 'na de herfstvakantie'] as $respondBy) {
+			$outcome = $this->answers(request: ['respondBy' => $respondBy])->answer(guardianRef: self::GUARDIAN, trust: 'low', body: self::body(), now: new DateTimeImmutable('2027-06-01T08:00:00+02:00'));
+
+			self::assertSame(200, $outcome->status, $respondBy);
+			self::assertCount(1, $this->store->saves, $respondBy);
+		}
+	}//end testARequestWithoutAReadableDeadlineStaysOpen()
 }//end class
