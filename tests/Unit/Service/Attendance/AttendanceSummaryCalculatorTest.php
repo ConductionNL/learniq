@@ -237,6 +237,32 @@ class AttendanceSummaryCalculatorTest extends TestCase {
 	}//end testARecordWithoutADateIsLeftOut()
 
 	/**
+	 * A record whose date looks like one but is no real moment is left out too.
+	 *
+	 * @return void
+	 */
+	public function testARecordWithAnUnreadableDateIsLeftOut(): void {
+		$years = (new AttendanceSummaryCalculator())->summarise(
+			records: [['sessionId' => 'x', 'status' => 'absent-unexcused', 'markedAt' => '2026-99-99T08:40:00+01:00']],
+			sessions: []
+		);
+
+		self::assertSame(expected: [], actual: $years);
+	}//end testARecordWithAnUnreadableDateIsLeftOut()
+
+	/**
+	 * A school year is two consecutive years; anything else is not one.
+	 *
+	 * @return void
+	 */
+	public function testIsSchoolYear(): void {
+		self::assertTrue(AttendanceSummaryCalculator::isSchoolYear('2025-2026'));
+		self::assertFalse(AttendanceSummaryCalculator::isSchoolYear('2025-2027'));
+		self::assertFalse(AttendanceSummaryCalculator::isSchoolYear('2025/2026'));
+		self::assertFalse(AttendanceSummaryCalculator::isSchoolYear(2025));
+	}//end testIsSchoolYear()
+
+	/**
 	 * The empty counts every new summary starts from.
 	 *
 	 * @return void
@@ -364,5 +390,8 @@ class AttendanceSummaryCalculatorTest extends TestCase {
 		self::assertFalse(condition: $calculator->unchanged(row: ['absentDays' => 2, 'teacherIds' => ['anna', 'jan']], data: $data));
 		self::assertTrue(condition: $calculator->unchanged(row: ['teacherIds' => null], data: ['teacherIds' => []]));
 		self::assertFalse(condition: $calculator->unchanged(row: ['lateMinutes' => null], data: ['lateMinutes' => 0]));
+		self::assertTrue(condition: $calculator->unchanged(row: ['rate' => 14], data: ['rate' => 14.0]), message: 'a stored 14 is the recounted 14.0');
+		self::assertTrue(condition: $calculator->unchanged(row: ['rate' => '14.5'], data: ['rate' => 14.5]));
+		self::assertFalse(condition: $calculator->unchanged(row: ['rate' => 'n/a'], data: ['rate' => 14.0]));
 	}//end testUnchangedComparesEveryRecountedField()
 }//end class
