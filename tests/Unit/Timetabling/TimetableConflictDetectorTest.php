@@ -557,4 +557,31 @@ class TimetableConflictDetectorTest extends TestCase {
 		self::assertCount(0, $this->saves);
 
 	}//end testScanWindowNeedsTwoLessons()
+
+	/**
+	 * A window the loader finds empty writes nothing; a window whose rows
+	 * repeat a lesson never pairs the lesson with itself and queues each
+	 * finding once.
+	 *
+	 * @return void
+	 */
+	public function testAnEmptyWindowAndARepeatedLessonInTheWindow(): void {
+		[$a, $b] = $this->overlappingPair(['roomId' => 'room-1'], ['roomId' => 'room-1']);
+		$loader = $this->createMock(SessionWindowLoader::class);
+		$loader->method('loadWindow')->willReturnOnConsecutiveCalls([], ['row-a' => $a, 'row-b' => $b, 'row-b-again' => $b]);
+		$this->objectService->method('saveObject')->willReturnCallback(
+			function (array $object, ObjectSaveOptions $options = new ObjectSaveOptions()) {
+				$this->saves[] = ['register' => (string)$options->target->register, 'schema' => (string)$options->target->schema, 'object' => $object];
+				return OrEntityFactory::make($object, (string)$options->target->schema);
+			}
+		);
+		$detector = new TimetableConflictDetector($this->objectService, $loader, new SessionOverlapEvaluator(), new NullLogger());
+
+		$detector->scan([$a, $b]);
+		self::assertSame([], $this->saves);
+
+		$detector->scan([$a, $b]);
+		self::assertSame(['room-double-booking'], array_map(static fn (array $save): string => $save['object']['kind'], $this->saves));
+		self::assertSame(['s-a', 's-b'], $this->saves[0]['object']['sessionIds']);
+	}//end testAnEmptyWindowAndARepeatedLessonInTheWindow()
 }//end class
