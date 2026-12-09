@@ -189,4 +189,36 @@ class AiTranslatedCatalogueTest extends TestCase {
 		$keys = array_column($listing['items'], 'key');
 		$this->assertContains('Everyone has handed in.', $keys);
 	}
+	/**
+	 * A sidecar language that is no locale code, or that has no catalogue,
+	 * lists the keys with the key as source and without a value.
+	 *
+	 * @return void
+	 */
+	public function testAnUnusableLanguageListsKeysWithoutValues(): void {
+		foreach (['../nl', 'fr'] as $language) {
+			$this->write('ai-translated.json', ['language' => $language, 'keys' => ['Publish marks']]);
+
+			$listing = (new AiTranslatedCatalogue($this->dir))->listing();
+
+			$this->assertSame($language, $listing['language']);
+			$this->assertSame([['key' => 'Publish marks', 'source' => 'Publish marks', 'value' => null]], $listing['items']);
+		}
+	}//end testAnUnusableLanguageListsKeysWithoutValues()
+
+	/**
+	 * A broken or translation-less catalogue reads as empty.
+	 *
+	 * @return void
+	 */
+	public function testABrokenCatalogueReadsAsEmpty(): void {
+		file_put_contents($this->dir . '/nl.json', '{broken');
+		$this->write('en.json', ['translations' => 'not a map']);
+
+		$listing = (new AiTranslatedCatalogue($this->dir))->listing();
+
+		$this->assertSame(3, $listing['total']);
+		$this->assertSame([null, null, null], array_column($listing['items'], 'value'));
+		$this->assertSame('Publish marks', $listing['items'][1]['source']);
+	}//end testABrokenCatalogueReadsAsEmpty()
 }

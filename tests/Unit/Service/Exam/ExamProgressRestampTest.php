@@ -23,7 +23,9 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Service\ObjectService;
 use PHPUnit\Framework\TestCase;
+use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
+use RuntimeException;
 
 /**
  * @covers \OCA\Learniq\Service\Exam\ExamProgressRestamp
@@ -78,6 +80,67 @@ class ExamProgressRestampTest extends TestCase {
 		self::assertFalse(condition: $restamp->restamp(''));
 		self::assertSame(expected: [], actual: $this->saved);
 	}//end testNoWriteWithoutAChange()
+
+	/**
+	 * A student without a cohort and whose programme has no plan still gets
+	 * lines, with no next sitting and nothing to pass.
+	 *
+	 * @return void
+	 */
+	public function testNoCohortAndNoPlanGivesEmptyLines(): void {
+		$restamp = $this->restamp(
+			overrides: [
+				'learner-profile' => [['id' => 'lp-1', 'ncUserId' => 'milan', 'nextExamSittingId' => 's-old']],
+				'enrolment'       => [['id' => 'en-1', 'learnerId' => 'milan', 'programmeId' => 'prog-1', 'lifecycle' => 'active']],
+				'programme'       => [['id' => 'prog-1']],
+			]
+		);
+
+		self::assertTrue(condition: $restamp->restamp('milan', new DateTimeImmutable('2026-10-05T10:00:00+02:00')));
+		self::assertNull(actual: $this->saved[0]['object']['nextExamSittingId']);
+	}//end testNoCohortAndNoPlanGivesEmptyLines()
+
+	/**
+	 * A sitting without an assessment reads with an empty exam code.
+	 *
+	 * @return void
+	 */
+	public function testASittingWithoutAnAssessmentHasNoExamCode(): void {
+		$restamp = $this->restamp(
+			overrides: [
+				'learner-profile' => [['id' => 'lp-1', 'ncUserId' => 'milan']],
+				'exam-sitting'    => [
+					['id' => 's-9', 'cohortIds' => ['mt3a'], 'startsAt' => '2026-11-03T09:00:00+01:00', 'lifecycle' => 'planned'],
+				],
+			]
+		);
+
+		self::assertTrue(condition: $restamp->restamp('milan', new DateTimeImmutable('2026-10-05T10:00:00+02:00')));
+		self::assertSame(expected: 's-9', actual: $this->saved[0]['object']['nextExamSittingId']);
+		self::assertStringNotContainsString(needle: 'NE-3F-CE', haystack: (string) $this->saved[0]['object']['nextExamLabel']);
+	}//end testASittingWithoutAnAssessmentHasNoExamCode()
+
+	/**
+	 * A failing register read is logged and answers false.
+	 *
+	 * @return void
+	 */
+	public function testAFailingReadIsLoggedNotThrown(): void {
+		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$objects->method('findAll')->willThrowException(new RuntimeException('register offline'));
+		$objects->expects($this->never())->method('saveObject');
+		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger->expects($this->once())
+			->method('warning')
+			->with(
+				$this->stringContains('could not be written'),
+				['user' => 'milan', 'msg' => 'register offline']
+			);
+
+		$restamp = new ExamProgressRestamp(objectService: $objects, logger: $logger);
+
+		self::assertFalse(condition: $restamp->restamp('milan'));
+	}//end testAFailingReadIsLoggedNotThrown()
 
 	/**
 	 * The restamp over an in-memory register.
