@@ -123,4 +123,30 @@ class CourseTemplateControllerTest extends TestCase {
 		self::assertSame(403, $response->getStatus());
 		self::assertSame(['error' => 'You are not allowed to do this.', 'reason' => 'not-allowed'], $response->getData());
 	}//end testARefusalKeepsItsStatus()
+
+	/**
+	 * Structure and save-as-template refusals keep their status too; a successful instantiate answers 201.
+	 *
+	 * @return void
+	 */
+	public function testEveryActionAnswersItsRefusalAndInstantiateCreates(): void {
+		$missing = new CourseTemplateRefusedException(status: 404, reason: 'course-not-found', message: 'The course does not exist.');
+		$service = $this->createMock(CourseTemplateService::class);
+		$service->method('structure')->willThrowException($missing);
+		$service->method('saveAsTemplate')->willThrowException(new CourseTemplateRefusedException(status: 422, reason: 'name-required', message: 'Give the template a name.'));
+		$service->expects(self::once())->method('instantiate')->with('tpl-1', 'Biology 2027', 'en')->willReturn(['id' => 'c-2']);
+		$controller = $this->controller(service: $service, params: ['name' => 'Biology 2027', 'language' => 'en']);
+
+		$structure = $controller->structure(id: 'c-9');
+		self::assertSame(404, $structure->getStatus());
+		self::assertSame(['error' => 'The course does not exist.', 'reason' => 'course-not-found'], $structure->getData());
+
+		$saved = $controller->saveAsTemplate(id: 'c-1');
+		self::assertSame(422, $saved->getStatus());
+		self::assertSame('name-required', $saved->getData()['reason']);
+
+		$created = $controller->instantiate(id: 'tpl-1');
+		self::assertSame(201, $created->getStatus());
+		self::assertSame(['id' => 'c-2'], $created->getData());
+	}//end testEveryActionAnswersItsRefusalAndInstantiateCreates()
 }//end class
