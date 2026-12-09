@@ -480,4 +480,28 @@ class GradeFormulaEvaluatorTest extends TestCase {
 		$passing = $this->averageOf545(scale: ['kind' => 'letter', 'roundingRule' => 'half-up-1dp', 'bands' => $bands]);
 		self::assertTrue($passing['passed']);
 	}//end testABandWithoutThePassFlagFails()
+
+	/**
+	 * A plan the system read cannot find gives an empty result without reading any grade; grades read back
+	 * as entities roll up like arrays.
+	 *
+	 * @return void
+	 */
+	public function testAMissingPlanIsEmptyAndEntityGradesRollUp(): void {
+		$objectService = $this->createMock(ObjectService::class);
+		$objectService->method('find')->willThrowException(new \OCP\AppFramework\Db\DoesNotExistException('no plan'));
+		$objectService->expects($this->never())->method('findAll');
+		$aggregation = new GradeAggregationEngine();
+
+		$result = (new GradeFormulaEvaluator($objectService, $aggregation, new GradePassEvaluator($aggregation)))
+			->evaluate(curriculumPlanId: 'plan-gone', learnerId: 'learner-1');
+		self::assertNull($result['value']);
+		self::assertSame([], $result['breakdown']);
+
+		$plan    = ['id' => 'plan-1', 'formula' => 'weighted-average', 'components' => [['componentId' => 'comp-a', 'weight' => 1]]];
+		$entries = [$this->makeObjectEntity(data: ['componentId' => 'comp-a', 'sourceKind' => 'assessment-result', 'value' => 6.5, 'weight' => 1], schema: 'grade-entry')];
+
+		self::assertSame(6.5, $this->makeEvaluator(plan: $plan, entries: $entries)->evaluate(curriculumPlanId: 'plan-1', learnerId: 'learner-1')['value']);
+
+	}//end testAMissingPlanIsEmptyAndEntityGradesRollUp()
 }//end class
