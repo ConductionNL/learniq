@@ -62,6 +62,13 @@ class ScormCourseImporterTest extends TestCase {
 	private array $lessons = [];
 
 	/**
+	 * Each course title asked for.
+	 *
+	 * @var list<string>
+	 */
+	private array $courseTitles = [];
+
+	/**
 	 * Each file written: path => content.
 	 *
 	 * @var array<string, string>
@@ -123,14 +130,26 @@ class ScormCourseImporterTest extends TestCase {
 	/**
 	 * The importer over recorded boundaries; the report is answered unsaved.
 	 *
+	 * @param string|null $courseId    What createCourse answers.
+	 * @param bool        $lessonsMade Whether createLesson creates the lesson.
+	 *
 	 * @return ScormCourseImporter
 	 */
-	private function importer(): ScormCourseImporter {
+	private function importer(?string $courseId = 'course-1', bool $lessonsMade = true): ScormCourseImporter {
 		$objects = $this->createMock(CoursePackageObjectWriter::class);
-		$objects->method('createCourse')->willReturn('course-1');
+		$objects->method('createCourse')->willReturnCallback(
+			function (string $title) use ($courseId): ?string {
+				$this->courseTitles[] = $title;
+				return $courseId;
+			}
+		);
 		$objects->method('createLesson')->willReturnCallback(
-			function (array $lesson): string {
+			function (array $lesson) use ($lessonsMade): ?string {
 				$this->lessons[] = $lesson;
+				if ($lessonsMade === false) {
+					return null;
+				}
+
 				return 'lesson-' . count($this->lessons);
 			}
 		);
@@ -246,4 +265,69 @@ class ScormCourseImporterTest extends TestCase {
 		$this->assertFalse($this->importer()->isScormPackage(packagePath: $this->zip(['readme.txt' => 'hi'])));
 		$this->assertFalse($this->importer()->isScormPackage(packagePath: $this->zip(['imsmanifest.xml' => '<manifest xmlns="http://www.imsglobal.org/xsd/imsccv1p3/imscp_v1p1"/>'])));
 	}//end testAZipWithoutAScormManifestIsNotScorm()
+
+	/**
+	 * A file that is no zip has no manifest: the import refuses before creating anything.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadablePackageIsRefusedWithoutACourse(): void {
+		$path = tempnam(sys_get_temp_dir(), 'scorm');
+		$this->zips[] = $path;
+		file_put_contents($path, 'not a zip');
+
+		$this->assertFalse($this->importer()->isScormPackage(packagePath: $path));
+		$report = $this->importer()->importPackage(packagePath: $path, origin: self::origin());
+
+		$this->assertSame('scorm', $report['sourceFormat']);
+		$this->assertNull($report['courseId']);
+		$this->assertSame([], $report['entries']);
+		$this->assertStringStartsWith('The SCORM manifest could not be read: ', (string)$report['errorMessage']);
+		$this->assertSame([], $this->courseTitles);
+	}//end testAnUnreadablePackageIsRefusedWithoutACourse()
+
+	/**
+	 * When the course cannot be created, the import refuses and creates no lesson.
+	 *
+	 * @return void
+	 */
+	public function testACourseThatCannotBeCreatedIsRefused(): void {
+		$zip    = $this->zip(['imsmanifest.xml' => self::manifest(name: 'single-sco-12.xml')]);
+		$report = $this->importer(courseId: null)->importPackage(packagePath: $zip, origin: self::origin());
+
+		$this->assertNull($report['courseId']);
+		$this->assertSame('The course could not be created.', $report['errorMessage']);
+		$this->assertSame([], $this->lessons);
+	}//end testACourseThatCannotBeCreatedIsRefused()
+
+	/**
+	 * A manifest without an organization title names the course after the uploaded file.
+	 *
+	 * @return void
+	 */
+	public function testAnUntitledManifestTakesTheFileName(): void {
+		$xml = str_replace('<title>Fire safety</title>', '', self::manifest(name: 'single-sco-12.xml'));
+		$zip = $this->zip(['imsmanifest.xml' => $xml]);
+
+		$this->importer()->importPackage(packagePath: $zip, origin: self::origin());
+
+		$this->assertSame(['brandveiligheid.zip'], $this->courseTitles);
+	}//end testAnUntitledManifestTakesTheFileName()
+
+	/**
+	 * A SCO whose lesson cannot be created is reported dropped with the reason.
+	 *
+	 * @return void
+	 */
+	public function testALessonThatCannotBeCreatedIsDropped(): void {
+		$zip    = $this->zip(['imsmanifest.xml' => self::manifest(name: 'single-sco-12.xml')]);
+		$report = $this->importer(lessonsMade: false)->importPackage(packagePath: $zip, origin: self::origin());
+
+		$sco = array_values(array_filter($report['entries'], static fn (array $e): bool => $e['resourceType'] === 'sco'));
+		$this->assertSame(
+			[['resourceIdentifier' => 'item-1', 'resourceType' => 'sco', 'title' => 'Fire safety basics', 'outcome' => 'dropped', 'targetType' => null, 'targetId' => null, 'reason' => 'The lesson could not be created.']],
+			$sco
+		);
+		$this->assertNull($report['errorMessage']);
+	}//end testALessonThatCannotBeCreatedIsDropped()
 }//end class
