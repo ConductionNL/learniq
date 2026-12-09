@@ -88,4 +88,23 @@ class TimetableIcsWriterTest extends TestCase {
 		$this->assertFalse(isset($events[0]->DTEND));
 		$this->assertStringEndsWith("END:VCALENDAR\r\n", $ics);
 	}//end testCancelledStatusAndUnparseableStart()
+
+	/**
+	 * A summary that is not valid UTF-8 is still folded at 75 octets, byte by byte.
+	 *
+	 * @return void
+	 */
+	public function testInvalidUtf8IsFoldedByteByByte(): void {
+		$summary = str_repeat("\xB1", 100);
+		$ics = (new TimetableIcsWriter())->write(
+			name: 'x',
+			events: [['uid' => 'a', 'start' => '2026-03-02T08:30:00Z', 'summary' => $summary]],
+			now: 1767772800
+		);
+
+		$lines = explode("\r\n", rtrim($ics, "\r\n"));
+		$start = array_values(array_filter($lines, static fn (string $line): bool => str_starts_with($line, 'SUMMARY:')))[0];
+		$this->assertSame('SUMMARY:' . str_repeat("\xB1", 67), $start);
+		$this->assertContains(' ' . str_repeat("\xB1", 33), $lines);
+	}//end testInvalidUtf8IsFoldedByteByByte()
 }//end class
