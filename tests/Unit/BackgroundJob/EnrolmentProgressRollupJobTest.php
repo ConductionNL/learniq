@@ -288,4 +288,42 @@ class EnrolmentProgressRollupJobTest extends TestCase {
 		self::assertSame('enrol-1', $this->saved[0]['object']['id']);
 
 	}//end testAnEntryWithAnEnrolmentIdRollsUpOntoThatEnrolment()
+
+	/**
+	 * A named enrolment that cannot be read falls back to the active one, read from its entity.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableNamedEnrolmentFallsBackToTheActiveEntity(): void {
+		$objectService = $this->createMock(ObjectService::class);
+		$objectService->expects(self::once())->method('find')->willThrowException(new \RuntimeException('gone'));
+		$objectService->method('findAll')->willReturn(
+			[\OCA\Learniq\Tests\Support\OrEntityFactory::make(['id' => 'enrol-active', 'learnerId' => 'learner-1', 'courseId' => 'course-1'], 'enrolment')]
+		);
+		$objectService->method('saveObject')->willReturnCallback(
+			function (mixed $object = null): mixed {
+				$this->saved[] = ['schema' => 'enrolment', 'object' => $object];
+				return $object;
+			}
+		);
+		$evaluator = $this->createMock(EnrolmentProgressEvaluator::class);
+		$evaluator->method('evaluate')->willReturn(['progressPercent' => 60, 'completedLessonCount' => 3, 'totalPublishedLessonCount' => 5]);
+
+		$job = new EnrolmentProgressRollupJob(
+			new ActorForwarding(
+				time: $this->createMock(ITimeFactory::class),
+				userSession: $this->createMock(IUserSession::class),
+				userManager: $this->createMock(IUserManager::class),
+				organisation: $this->createMock(OrganisationService::class)
+			),
+			new NullLogger(),
+			$objectService,
+			$evaluator
+		);
+
+		$this->runJob($job, [['learnerId' => 'learner-1', 'courseId' => 'course-1', 'enrolmentId' => 'enrol-gone']]);
+
+		self::assertCount(1, $this->saved);
+		self::assertSame(['enrol-active', 60], [$this->saved[0]['object']['id'], $this->saved[0]['object']['progressPercent']]);
+	}//end testAnUnreadableNamedEnrolmentFallsBackToTheActiveEntity()
 }//end class

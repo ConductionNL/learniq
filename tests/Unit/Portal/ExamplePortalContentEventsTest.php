@@ -190,4 +190,21 @@ class ExamplePortalContentEventsTest extends TestCase {
 		self::assertSame(expected: ['schoolEvent', 'ev-1'], actual: [$this->saves[0][0], $this->saves[0][1]]);
 		self::assertSame(expected: '2026-11-17T19:30:00+01:00', actual: $this->saves[0][2]['start']);
 	}//end testTheEventsDatesMoveWithTheLoadWeek()
+
+	/**
+	 * A news item naming an empty event is written without the key and without a reference, and nothing is looked up.
+	 *
+	 * @return void
+	 */
+	public function testANewsItemNamingAnEmptyEventGetsNoReference(): void {
+		$content = $this->content(stored: ['schoolEvent' => [['@self' => ['id' => 'ev-1'], 'title' => '']]]);
+		$declaration = self::declaration();
+		$declaration['news'][0]['event'] = '';
+
+		self::assertSame(expected: ['created' => 1, 'kept' => 0], actual: $content->news(declaration: $declaration));
+
+		[, , $news] = $this->saves[0];
+		self::assertArrayNotHasKey(key: 'event', array: $news);
+		self::assertArrayNotHasKey(key: 'eventRef', array: $news);
+	}//end testANewsItemNamingAnEmptyEventGetsNoReference()
 }//end class

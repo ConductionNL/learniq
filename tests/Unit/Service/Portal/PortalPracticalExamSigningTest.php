@@ -27,6 +27,7 @@ use DateTime;
 use OCA\Learniq\Service\Portal\PortalOutcome;
 use OCA\Learniq\Service\Portal\PortalPracticalExamSigning;
 use OCA\Learniq\Tests\Support\RegisterFaithfulStore;
+use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\AppFramework\Utility\ITimeFactory;
@@ -266,4 +267,43 @@ class PortalPracticalExamSigningTest extends TestCase {
 	private function signFor(string $assessor, string $trust, string $learner): PortalOutcome {
 		return $this->service()->signForCandidate(assessorRef: $assessor, trust: $trust, sittingId: self::SITTING, learnerRef: $learner);
 	}//end signFor()
+
+	/**
+	 * Rows the store answers beyond its filter are passed over, and missing ids or roles read as ''.
+	 *
+	 * @return void
+	 */
+	public function testRowsBeyondTheFilterArePassedOverAndMissingValuesReadEmpty(): void {
+		$rows = [
+			'practical-exam-assessment' => [
+				['id' => self::ASSESSMENT, 'examSittingId' => self::SITTING, 'learnerRef' => self::DAAN, 'lifecycle' => 'submitted', 'tenant_id' => 7],
+			],
+			'exam-assessor-assignment' => [
+				['id' => 'as-3', 'examSittingId' => self::SITTING, 'externalAssessorId' => self::PIET, 'learnerRef' => self::DAAN, 'lifecycle' => 'assigned'],
+				['examSittingId' => self::SITTING, 'externalAssessorId' => self::RUUD, 'learnerRef' => self::DAAN, 'lifecycle' => 'assigned'],
+			],
+			'signature' => [],
+		];
+		$saved = [];
+		$objects = $this->createMock(ObjectService::class);
+		$objects->method('findAll')->willReturnCallback(static fn (array $config): array => $rows[$config['filters']['schema']]);
+		$objects->method('saveObject')->willReturnCallback(
+			function (array $object) use (&$saved): ObjectEntity {
+				$saved[] = $object;
+				return $this->createMock(ObjectEntity::class);
+			}
+		);
+		$config = $this->createMock(IAppConfig::class);
+		$config->method('getValueString')->willReturn('basic');
+		$time = $this->createMock(ITimeFactory::class);
+		$time->method('getDateTime')->willReturn(new DateTime('2026-11-14T15:30:00+00:00'));
+		$service = new PortalPracticalExamSigning(objectService: $objects, appConfig: $config, timeFactory: $time, logger: new NullLogger());
+
+		$outcome = $service->sign(assessorRef: self::RUUD, trust: 'low', assessmentId: self::ASSESSMENT);
+
+		self::assertSame(201, $outcome->status);
+		self::assertSame(['', ''], [$outcome->body['signatureId'], $outcome->body['role']]);
+		self::assertCount(1, $saved);
+		self::assertSame(['exam-assessor-assignment:', ''], [$saved[0]['evidenceRef'], $saved[0]['tenant_id']]);
+	}
 }

@@ -892,4 +892,30 @@ class SetupControllerTest extends TestCase {
 			$this->controller()->runAction('remove-everything')->getData()
 		);
 	}//end testTheEmptyAndUnknownAnswersNameThemselves()
+
+	/**
+	 * Without a signed-in user the segment is refused, whatever groups exist.
+	 *
+	 * @return void
+	 */
+	public function testTheSegmentIsRefusedWithoutAUser(): void {
+		$this->request->method('getParam')->willReturnCallback(static fn (string $key): mixed => (['segment' => 'po'][$key] ?? null));
+		$this->segments->expects(self::never())->method('setSegment');
+		$session = $this->createMock(IUserSession::class);
+		$session->method('getUser')->willReturn(null);
+		$groups = $this->createMock(IGroupManager::class);
+		$groups->expects(self::never())->method('isInGroup');
+
+		$response = (new SetupController(
+			$this->request,
+			$this->appConfig,
+			$this->createMock(LoggerInterface::class),
+			$this->profiles,
+			$this->segments,
+			$session,
+			$groups
+		))->saveConfig();
+
+		self::assertSame(403, $response->getStatus());
+	}//end testTheSegmentIsRefusedWithoutAUser()
 }//end class

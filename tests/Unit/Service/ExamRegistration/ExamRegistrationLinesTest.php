@@ -237,4 +237,23 @@ class ExamRegistrationLinesTest extends TestCase {
 			actual: $csv
 		);
 	}//end testTheExportFollowsTheBodysColumnsAndGuardsItsCells()
+
+	/**
+	 * A single complete participant, a nameless participant and a profile without both name parts.
+	 *
+	 * @return void
+	 */
+	public function testOneCompleteOneNamelessAndAOnePartNameFallBack(): void {
+		$lines = new ExamRegistrationLines();
+
+		self::assertSame(expected: 'De deelnemer is compleet.', actual: $lines->summary(lines: [['complete' => true]]));
+		self::assertSame(
+			expected: 'Van een deelnemer ontbreekt de naam en de geboortedatum.',
+			actual: $lines->missingSentence(line: ['learnerName' => '  ', 'missing' => ['fullName', 'birthDate']])
+		);
+		self::assertSame(
+			expected: "Naam\r\nEva\r\n",
+			actual: $lines->csv(required: ['fullName'], lines: [['learnerRef' => 'p-2', 'learnerName' => 'Eva']], profiles: ['p-2' => ['givenName' => 'Eva']])
+		);
+	}//end testOneCompleteOneNamelessAndAOnePartNameFallBack()
 }//end class

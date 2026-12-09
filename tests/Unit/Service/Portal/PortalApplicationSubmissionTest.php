@@ -357,4 +357,23 @@ class PortalApplicationSubmissionTest extends TestCase {
 		self::assertSame(expected: 404, actual: $unknown->status);
 		self::assertSame(expected: [409, 'no-programme'], actual: [$bare->status, $bare->body['error']]);
 	}//end testAnUnknownPortalOrARoundWithoutProgrammeStoresNothing()
+
+	/**
+	 * A field longer than its limit, a birth date that is no text, or one written in no known way are named.
+	 *
+	 * @return void
+	 */
+	public function testOverlongFieldsAndUnreadableBirthDatesAreNamed(): void {
+		$this->objects->expects(self::never())->method('saveObject');
+
+		$long = $this->service()->submit(
+			claims: self::claims(),
+			body: (['priorSchool' => str_repeat('x', 201), 'applicantBirthDate' => 20140314] + self::form())
+		);
+		$words = $this->service()->submit(claims: self::claims(), body: (['applicantBirthDate' => 'March 14th 2014'] + self::form()));
+
+		self::assertSame(expected: 422, actual: $long->status);
+		self::assertSame(expected: ['priorSchool', 'applicantBirthDate'], actual: $long->body['fields']);
+		self::assertSame(expected: ['applicantBirthDate'], actual: $words->body['fields']);
+	}//end testOverlongFieldsAndUnreadableBirthDatesAreNamed()
 }//end class
