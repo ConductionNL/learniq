@@ -182,5 +182,26 @@ class ExamSittingOverviewTest extends TestCase {
 	 */
 	public function testAMissingSittingIs404(): void {
 		self::assertSame(Http::STATUS_NOT_FOUND, $this->controller(['admin'])->overview(id: 'sit-nope')->getStatus());
+		self::assertSame(Http::STATUS_NOT_FOUND, $this->controller(['admin'])->availableInvigilators(id: 'sit-nope')->getStatus());
 	}//end testAMissingSittingIs404()
+
+	/**
+	 * Nobody signed in is no planner.
+	 *
+	 * @return void
+	 */
+	public function testNoSessionIsForbidden(): void {
+		$session = $this->createMock(IUserSession::class);
+		$session->method('getUser')->willReturn(null);
+		$groupManager = $this->createMock(IGroupManager::class);
+		$groupManager->expects($this->never())->method('isAdmin');
+		$controller = new ExamScheduleController(
+			request: $this->createMock(IRequest::class),
+			overview: $this->overview(),
+			userSession: $session,
+			groupManager: $groupManager,
+		);
+
+		self::assertSame(Http::STATUS_FORBIDDEN, $controller->overview(id: 'sit-1')->getStatus());
+	}//end testNoSessionIsForbidden()
 }//end class
