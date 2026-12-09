@@ -240,4 +240,30 @@ class LeaveRequestPortalStampTest extends TestCase {
 		self::assertContains(ObjectCreatingEvent::class . ' => ' . LeaveRequestPortalStamp::class, $registered);
 		self::assertNotContains(ObjectUpdatingEvent::class . ' => ' . LeaveRequestPortalStamp::class, $registered);
 	}//end testTheCheckIsRegisteredOnCreate()
+
+	/**
+	 * A pupil without an account asks no teacher lookup, and a schema that
+	 * cannot be resolved is not a leave request.
+	 *
+	 * @return void
+	 */
+	public function testAPupilWithoutAccountAndAnUnresolvableSchema(): void {
+		$profiles = $this->createMock(LearnerRefResolverInterface::class);
+		$profiles->method('byRef')->willReturn(['id' => self::VERA, 'guardianRefs' => [self::FATIMA]]);
+		$teachers = $this->createMock(PupilGroupTeachersInterface::class);
+		$teachers->expects(self::never())->method('forLearner');
+		$event = self::request();
+		$this->stamp(teachers: $teachers, profiles: $profiles)->handle($event);
+		self::assertSame(['learnerRef' => self::VERA, 'teacherIds' => []], $event->getModifiedData());
+
+		$schemaResolver = $this->createMock(ListenerSchemaResolverInterface::class);
+		$schemaResolver->method('guardSchemaSlug')->willThrowException(new RuntimeException('schema table missing'));
+		$untouched = $this->createMock(LearnerRefResolverInterface::class);
+		$untouched->expects(self::never())->method('byRef');
+		$listener = new LeaveRequestPortalStamp(schemaResolver: $schemaResolver, profiles: $untouched, groupTeachers: $teachers, logger: $this->createMock(LoggerInterface::class));
+		$other = self::request(learnerRef: self::CLASSMATE);
+		$listener->handle($other);
+		self::assertFalse($other->isPropagationStopped());
+		self::assertSame([], $other->getModifiedData());
+	}//end testAPupilWithoutAccountAndAnUnresolvableSchema()
 }//end class

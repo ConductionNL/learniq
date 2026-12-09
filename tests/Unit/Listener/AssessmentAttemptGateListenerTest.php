@@ -100,6 +100,7 @@ class AssessmentAttemptGateListenerTest extends TestCase {
 	 * @param bool $isAdmin Whether the caller is a Nextcloud admin.
 	 * @param bool $hasUser Whether a user session exists.
 	 * @param bool $findThrows Whether the assessment lookup throws.
+	 * @param bool $resolverThrows Whether the schema lookup throws.
 	 *
 	 * @return AssessmentAttemptGateListener
 	 */
@@ -108,9 +109,14 @@ class AssessmentAttemptGateListenerTest extends TestCase {
 		bool $isAdmin = false,
 		bool $hasUser = true,
 		bool $findThrows = false,
+		bool $resolverThrows = false,
 	): AssessmentAttemptGateListener {
 		$resolver = $this->createMock(ListenerSchemaResolver::class);
 		$resolver->method('guardSchemaSlug')->willReturn($schemaSlug);
+		if ($resolverThrows === true) {
+			$resolver = $this->createMock(ListenerSchemaResolver::class);
+			$resolver->method('guardSchemaSlug')->willThrowException(new RuntimeException('schema table missing'));
+		}
 
 		$objectService = $this->createMock(ObjectService::class);
 		$objectService->method('find')->willReturnCallback(
@@ -442,4 +448,28 @@ class AssessmentAttemptGateListenerTest extends TestCase {
 
 		$this->assertTrue($event->isPropagationStopped());
 	}//end testUnknownAssessmentFailsClosed()
+
+	/**
+	 * Another event and a schema that cannot be resolved are left alone; an
+	 * attempt without an assessment is left to OpenRegister's validation and
+	 * still stamped.
+	 *
+	 * @return void
+	 */
+	public function testNonCreatesUnresolvableSchemasAndAttemptsWithoutAnAssessment(): void {
+		$this->makeListener()->handle(new \OCP\EventDispatcher\Event());
+		$this->assertSame(0, $this->stamps);
+
+		$unresolved = $this->makeEvent();
+		$this->makeListener(resolverThrows: true)->handle($unresolved);
+		$this->assertFalse($unresolved->isPropagationStopped());
+		$this->assertSame(0, $this->stamps);
+
+		$bare = $this->makeEvent(['assessmentId' => '']);
+		$this->makeListener()->handle($bare);
+		$this->assertFalse($bare->isPropagationStopped());
+		$this->assertSame([], $this->findCalls);
+		$this->assertSame(1, $this->stamps);
+		$this->assertSame(1, $this->portalStamps);
+	}//end testNonCreatesUnresolvableSchemasAndAttemptsWithoutAnAssessment()
 }//end class

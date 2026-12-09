@@ -482,4 +482,25 @@ class SubjectChoiceValidatorTest extends TestCase {
 			self::assertSame($errors, $this->savedObjects[0]['object']['validationErrors'], $label);
 		}
 	}//end testEveryMandatoryCombinationNamesWhatItMisses()
+
+	/**
+	 * Too many electives name the maximum; a malformed mutuallyExclusive
+	 * block or group is ignored; a plan that cannot be found imposes no rule.
+	 *
+	 * @return void
+	 */
+	public function testMaximumMalformedExclusivityAndAMissingPlan(): void {
+		$choice = ['id' => 'choice-max', 'curriculumPlanId' => 'plan-1', 'selectedElectiveCourseIds' => ['course-a', 'course-b', 'course-c'], 'tenant_id' => 'tenant-a'];
+		$this->makeHandler(plan: ['id' => 'plan-1', 'electiveRules' => ['maxElectives' => 2, 'mutuallyExclusive' => 'course-a']])->handle($this->makeEvent($choice));
+		self::assertSame('needs-revision', $this->savedObjects[0]['object']['lifecycle']);
+		self::assertSame(['At most 2 elective(s) allowed (selected 3).'], $this->savedObjects[0]['object']['validationErrors']);
+
+		$this->savedObjects = [];
+		$this->makeHandler(plan: ['id' => 'plan-1', 'electiveRules' => ['mutuallyExclusive' => ['course-a', ['course-b', 'course-c']]]])->handle($this->makeEvent($choice));
+		self::assertSame(['Mutually exclusive courses selected together: course-b, course-c.'], $this->savedObjects[0]['object']['validationErrors']);
+
+		$this->savedObjects = [];
+		$this->makeHandler(plan: null)->handle($this->makeEvent($choice));
+		self::assertSame('validated', $this->savedObjects[0]['object']['lifecycle']);
+	}//end testMaximumMalformedExclusivityAndAMissingPlan()
 }//end class

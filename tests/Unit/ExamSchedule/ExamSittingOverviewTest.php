@@ -183,4 +183,36 @@ class ExamSittingOverviewTest extends TestCase {
 	public function testAMissingSittingIs404(): void {
 		self::assertSame(Http::STATUS_NOT_FOUND, $this->controller(['admin'])->overview(id: 'sit-nope')->getStatus());
 	}//end testAMissingSittingIs404()
+
+	/**
+	 * An empty id is never looked up, a sitting without times has nobody
+	 * covering it, and a class OpenRegister no longer knows is skipped.
+	 *
+	 * @return void
+	 */
+	public function testEmptyIdUntimedSittingAndAGoneClass(): void {
+		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$objects->expects(self::never())->method('find');
+		$objects->expects(self::never())->method('findAll');
+		$bare = new ExamSittingOverview(objectService: $objects);
+		self::assertNull($bare->sitting(sittingId: ''));
+		self::assertSame([], $bare->coveringAvailability(sitting: ['examPeriodId' => 'per-1', 'startsAt' => 'never']));
+
+		$wired = $this->fx->wire($this->createMock(originalClassName: ObjectService::class));
+		$throwing = $this->createMock(originalClassName: ObjectService::class);
+		$throwing->method('findAll')->willReturnCallback(static fn (array $config = []): array => $wired->findAll($config));
+		$throwing->method('find')->willReturnCallback(
+			static function (int|string $id, ?\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions $options = null) use ($wired) {
+				if ($id === 'coh-gone') {
+					throw new DoesNotExistException('gone');
+				}
+
+				return $wired->find(id: $id, options: $options);
+			}
+		);
+		$this->fx->add('exam-sitting', ['id' => 'sit-2', 'examPeriodId' => 'per-1', 'assessmentId' => 'asm-1', 'cohortIds' => ['coh-gone', 'coh-5a'], 'startsAt' => '2026-10-06T09:00:00+00:00', 'endsAt' => '2026-10-06T10:00:00+00:00', 'tenant_id' => ExamScheduleFixture::TENANT]);
+
+		$rows = (new ExamSittingOverview(objectService: $throwing))->overview(sittingId: 'sit-2')['accommodations'];
+		self::assertSame(['lrn-1', 'lrn-3'], array_column($rows, 'learnerId'));
+	}//end testEmptyIdUntimedSittingAndAGoneClass()
 }//end class

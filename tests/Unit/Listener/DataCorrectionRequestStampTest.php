@@ -183,4 +183,29 @@ class DataCorrectionRequestStampTest extends TestCase {
 		$this->makeStamp(userId: 'principal-b')->handle($lost);
 		self::assertSame('correction-request-lost', $lost->getErrors()['reason']);
 	}//end testAnUpdateKeepsTheRequestAsAsked()
+
+	/**
+	 * Another event, a stopped write and a schema that cannot be resolved
+	 * are left alone.
+	 *
+	 * @return void
+	 */
+	public function testOtherEventsStoppedWritesAndUnresolvableSchemasAreLeftAlone(): void {
+		$this->makeStamp(userId: 'teacher-a')->handle(new \OCP\EventDispatcher\Event());
+
+		$stopped = new ObjectCreatingEvent(OrEntityFactory::make(self::POSTED, 'data-correction-request'));
+		$stopped->stopPropagation();
+		$this->makeStamp(userId: 'teacher-a')->handle($stopped);
+		self::assertSame([], $stopped->getModifiedData());
+		self::assertSame([], $stopped->getErrors());
+
+		$schemaResolver = $this->createMock(ListenerSchemaResolver::class);
+		$schemaResolver->method('guardSchemaSlug')->willThrowException(new \RuntimeException('schema table missing'));
+		$objects = $this->createMock(ObjectService::class);
+		$objects->expects(self::never())->method('find');
+		$event = new ObjectCreatingEvent(OrEntityFactory::make(self::POSTED, 'data-correction-request'));
+		(new DataCorrectionRequestStamp(schemaResolver: $schemaResolver, objects: $objects, userSession: $this->createMock(IUserSession::class)))->handle($event);
+		self::assertFalse($event->isPropagationStopped());
+		self::assertSame([], $event->getModifiedData());
+	}//end testOtherEventsStoppedWritesAndUnresolvableSchemasAreLeftAlone()
 }//end class
