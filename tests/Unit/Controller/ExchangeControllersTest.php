@@ -309,4 +309,30 @@ class ExchangeControllersTest extends TestCase {
 
 		$this->assertSame(expected: Http::STATUS_FORBIDDEN, actual: $response->getStatus());
 	}//end testAUserWithoutTheRightIsRefused()
+
+	/**
+	 * A job whose scope is not a list is checked with an empty scope; a job
+	 * the store answers with nothing is not found.
+	 *
+	 * @return void
+	 */
+	public function testAJobWithABadScopeOrNoRow(): void {
+		$objects = $this->createMock(ObjectService::class);
+		$objects->method('find')->willReturnCallback(
+			static fn (int|string $id) => ($id === 'job-1' ? OrEntityFactory::make(['id' => 'job-1', 'ownerApp' => 'learniq', 'exchangeTarget' => 'bron-rod', 'exchangeScope' => 'all'], 'job', 'integriq') : null)
+		);
+		$gate = $this->createMock(ExchangeGateService::class);
+		$gate->expects($this->once())->method('evaluate')
+			->with('job-1', 'bron-rod', '', '', [])
+			->willReturn(['decision' => 'allow', 'code' => '', 'reason' => '', 'checkedAt' => '2026-10-01T09:00:00+02:00', 'records' => []]);
+		$controller = new ExchangeGateController(
+			request: $this->request(),
+			caller: new CallerActions(userSession: $this->session(), actionAuth: $this->actions(true, 'exchange.gate-read')),
+			objectService: $objects,
+			gate: $gate
+		);
+
+		$this->assertSame('allow', $controller->show('job-1')->getData()['decision']);
+		$this->assertSame(Http::STATUS_NOT_FOUND, $controller->show('job-9')->getStatus());
+	}//end testAJobWithABadScopeOrNoRow()
 }//end class

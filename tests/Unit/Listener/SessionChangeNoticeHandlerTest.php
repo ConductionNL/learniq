@@ -362,4 +362,21 @@ class SessionChangeNoticeHandlerTest extends TestCase {
 		self::assertSame(['s-1', 's-2'], array_column($this->saved, 'id'));
 		self::assertSame(['parent-alice'], $this->saved[0]['affectedParentIds']);
 	}//end testOnlyAWatchedTransitionOutsideABatchMaterialises()
+
+	/**
+	 * A cancelled lesson without an id cannot be written: nothing is saved
+	 * and the abort is logged.
+	 *
+	 * @return void
+	 */
+	public function testALessonWithoutAnIdIsNotWritten(): void {
+		$this->wire([['id' => 'cohort-1', 'learnerIds' => ['alice']]], [['ncUserId' => 'alice', 'parentIds' => ['parent-alice']]]);
+		$logger  = new \OCA\Learniq\Tests\Support\CapturingLogger();
+		$handler = new SessionChangeNoticeHandler($this->objectService, $logger, \OCA\Learniq\Tests\Support\TransitionScope::resolver());
+
+		$handler->handle($this->makeEvent('cancel', ['cohortId' => 'cohort-1']));
+
+		self::assertCount(0, $this->saved);
+		self::assertSame('[SessionChangeNoticeHandler] Session has no id; aborting.', $logger->records[0]['message'] ?? null);
+	}//end testALessonWithoutAnIdIsNotWritten()
 }//end class
