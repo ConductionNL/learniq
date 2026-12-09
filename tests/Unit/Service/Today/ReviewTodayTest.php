@@ -166,4 +166,25 @@ class ReviewTodayTest extends TestCase {
 		self::assertSame(0, $answer['assignments']);
 		self::assertSame('nothing came in today', $answer['arrivedLine']);
 	}//end testAComingDeadlineShowsAndAFinishedOneDoesNot()
+
+	/**
+	 * A closed assignment without a deadline that still holds hand-ins shows without a deadline line.
+	 *
+	 * @return void
+	 */
+	public function testAnAssignmentWithoutADeadlineSaysNothingAboutIt(): void {
+		$now = new DateTimeImmutable('2026-10-05 10:15', new DateTimeZone('Europe/Amsterdam'));
+		$assignment = self::assignment(id: 'open-ended', title: 'Portfolio', courseId: 'nl', dueAt: '', lifecycle: 'closed');
+
+		$answer = (new ReviewToday(l10n: $this->l10n()))->rows(
+			assignments: [$assignment],
+			submissions: self::handIns(assignmentId: 'open-ended', count: 2),
+			groups: [self::group()],
+			uid: 'pieter',
+			now: $now
+		);
+
+		self::assertSame(['open-ended'], array_column($answer['rows'], 'id'));
+		self::assertSame('2 of 27 handed in', $answer['rows'][0]['line']);
+	}//end testAnAssignmentWithoutADeadlineSaysNothingAboutIt()
 }//end class

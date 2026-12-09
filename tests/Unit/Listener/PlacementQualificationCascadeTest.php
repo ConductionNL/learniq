@@ -195,6 +195,24 @@ class PlacementQualificationCascadeTest extends TestCase {
 	}//end testWhatTheCascadeLeavesAlone()
 
 	/**
+	 * An event that is no object write, and a transition whose register cannot be read, write nothing.
+	 *
+	 * @return void
+	 */
+	public function testAnotherEventOrAnUnreadableTransitionWritesNothing(): void {
+		$this->placements = [['lifecycle' => 'active', 'crebo' => '25290']];
+		$this->cascade()->handle(new \OCP\EventDispatcher\Event());
+
+		$event = $this->createMock(originalClassName: ObjectTransitionedEvent::class);
+		$event->method('getRegister')->willThrowException(new RuntimeException('no register'));
+		$event->method('getSchema')->willThrowException(new RuntimeException('no schema'));
+		$this->cascade()->handle($event);
+
+		self::assertSame(expected: [], actual: $this->saved);
+		self::assertTrue(condition: $this->cascade()->restamp(learnerId: 'milan'), message: 'the same placements would have written the line');
+	}//end testAnotherEventOrAnUnreadableTransitionWritesNothing()
+
+	/**
 	 * The cascade listens on created, updated and transitioned objects.
 	 *
 	 * @return void

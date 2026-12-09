@@ -245,4 +245,16 @@ class BackfillExcuseRequestTeachersTest extends TestCase {
 
 		self::assertCount(450, $this->store->saves);
 	}//end testWalksEveryPage()
+
+	/**
+	 * The step names what it does in the repair log.
+	 *
+	 * @return void
+	 */
+	public function testTheStepNamesItself(): void {
+		self::assertSame(
+			expected: 'Stamp the group teachers on existing absence reports so those teachers can read them',
+			actual: $this->makeStep()->getName()
+		);
+	}//end testTheStepNamesItself()
 }//end class

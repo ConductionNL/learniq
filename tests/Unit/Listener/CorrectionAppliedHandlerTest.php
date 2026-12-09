@@ -168,6 +168,9 @@ class CorrectionAppliedHandlerTest extends TestCase {
 		$this->handler(corrections: [])->handle(self::published());
 		self::assertSame([], $this->saved, 'no request');
 
+		$this->handler(corrections: [self::APPROVED])->handle(new \OCP\EventDispatcher\Event());
+		self::assertSame([], $this->saved, 'not a transition');
+
 		$this->handler(corrections: [self::APPROVED])->handle(self::published(userId: 'principal-b'));
 		self::assertSame([], $this->saved, 'the approver published');
 

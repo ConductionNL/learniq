@@ -128,4 +128,24 @@ class SessionPartAttendanceTest extends TestCase {
 		self::assertSame(1, $summary['parts'][0]['there']);
 		self::assertSame([['learnerId' => 'mehmet', 'arrivedAt' => null]], $summary['parts'][0]['late']);
 	}//end testAnInvalidArrivalTimeIsDroppedAndAParticipantCountsOnce()
+
+	public function testPartsThatAreNotAListOrHaveNoReadableStartHaveNotBegun(): void {
+		$now = new DateTimeImmutable('2026-10-05T13:05:00+02:00');
+
+		self::assertSame(
+			['parts' => [], 'due' => null],
+			SessionPartAttendance::summarise(session: ['parts' => 'morning'], records: [], participants: 3, now: $now)
+		);
+
+		$summary = SessionPartAttendance::summarise(
+			session: ['parts' => [['key' => 'morning'], ['key' => 'afternoon', 'startsAt' => 'after lunch']]],
+			records: [],
+			participants: 3,
+			now: $now
+		);
+
+		self::assertSame(['morning', 'afternoon'], array_column($summary['parts'], 'key'));
+		self::assertSame([false, false], array_column($summary['parts'], 'begun'));
+		self::assertNull($summary['due']);
+	}//end testPartsThatAreNotAListOrHaveNoReadableStartHaveNotBegun()
 }//end class

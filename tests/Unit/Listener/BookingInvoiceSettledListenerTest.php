@@ -70,4 +70,26 @@ class BookingInvoiceSettledListenerTest extends TestCase {
 
 		$this->assertSame(expected: ['bk-1122@2026-09-24T10:00:00+00:00'], actual: $marked);
 	}//end testTheSettledEdgeOfABookingInvoiceMarksItPaid()
+
+	/**
+	 * An update without a stored side counts as settled now, when the request carries settledAt.
+	 *
+	 * @return void
+	 */
+	public function testAnUpdateWithoutAStoredSideIsTheSettledEdge(): void {
+		$marked = [];
+		$bookings = $this->createMock(originalClassName: BookingInvoiceRequest::class);
+		$bookings->method('markPaid')->willReturnCallback(
+			function (array $request) use (&$marked): bool {
+				$marked[] = $request['settledAt'];
+				return true;
+			}
+		);
+
+		(new BookingInvoiceSettledListener(bookingInvoices: $bookings))->handle(
+			event: new ObjectUpdatedEvent(OrEntityFactory::make(data: ['id' => 'pr-1', 'settledAt' => '2026-09-25T09:00:00+00:00'], schema: 'PaymentRequest', register: 'shillinq'))
+		);
+
+		$this->assertSame(expected: ['2026-09-25T09:00:00+00:00'], actual: $marked);
+	}//end testAnUpdateWithoutAStoredSideIsTheSettledEdge()
 }//end class

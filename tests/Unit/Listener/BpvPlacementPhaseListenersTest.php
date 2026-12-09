@@ -313,4 +313,24 @@ final class BpvPlacementPhaseListenersTest extends TestCase {
 		(new BpvVisitPhaseRollup($resolver, $objects, new NullLogger()))->handle(new ObjectCreatedEvent($visit));
 
 	}//end testAnUnresolvableSchemaOrEmptyPlacementSavesNothing()
+
+	/**
+	 * The stamp leaves another event alone, and a placement write whose schema cannot be resolved.
+	 *
+	 * @return void
+	 */
+	public function testTheStampLeavesAnotherEventAndAnUnresolvableSchemaAlone(): void {
+		$throwing = $this->createMock(ListenerSchemaResolver::class);
+		$throwing->method('guardSchemaSlug')->willThrowException(new RuntimeException('no schema'));
+		$objects = $this->createMock(ObjectService::class);
+		$objects->expects($this->never())->method('findAll');
+		$stamp = new BpvPlacementPhaseStamp($throwing, $objects, $this->createMock(ITimeFactory::class), $this->createMock(IUserSession::class), new NullLogger());
+
+		$stamp->handle(new \OCP\EventDispatcher\Event());
+		$event = self::update(self::placement(), ['x' => 1]);
+		$stamp->handle($event);
+
+		$this->assertSame(['x' => 1], $event->getModifiedData());
+
+	}//end testTheStampLeavesAnotherEventAndAnUnresolvableSchemaAlone()
 }//end class

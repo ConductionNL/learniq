@@ -82,6 +82,44 @@ class ExamObjectionDeadlineStampTest extends TestCase {
 	}//end testAnotherSchemaIsNotStamped()
 
 	/**
+	 * An update, a create another listener already stopped, and a create whose schema cannot be resolved are left alone.
+	 *
+	 * @return void
+	 */
+	public function testWritesTheStampDoesNotOwnAreLeftAlone(): void {
+		$update = new \OCA\OpenRegister\Event\ObjectUpdatingEvent(
+			OrEntityFactory::make(['gradeEntryId' => 'ge-1'], 'exam-objection'),
+			OrEntityFactory::make(['gradeEntryId' => 'ge-1'], 'exam-objection')
+		);
+		$this->stamp(term: 10)->handle($update);
+		self::assertSame(expected: [], actual: $update->getModifiedData());
+
+		$stopped = $this->create(data: []);
+		$stopped->stopPropagation();
+		$this->stamp(term: 10)->handle($stopped);
+		self::assertSame(expected: [], actual: $stopped->getModifiedData());
+
+		$resolver = $this->createMock(originalClassName: ListenerSchemaResolver::class);
+		$resolver->method('guardSchemaSlug')->willThrowException(new \RuntimeException('schema gone'));
+		$unknown = $this->create(data: []);
+		(new ExamObjectionDeadlineStamp(schemaResolver: $resolver, appConfig: $this->createMock(originalClassName: IAppConfig::class)))->handle($unknown);
+		self::assertSame(expected: [], actual: $unknown->getModifiedData());
+	}//end testWritesTheStampDoesNotOwnAreLeftAlone()
+
+	/**
+	 * An unreadable submission date is replaced by the moment of filing.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableDateIsFiledNow(): void {
+		$event = $this->create(data: ['submittedAt' => 'last tuesday-ish at noonish']);
+
+		$this->stamp(term: 10)->handle($event);
+
+		self::assertSame(expected: date('Y-m-d'), actual: substr($event->getModifiedData()['submittedAt'], 0, 10));
+	}//end testAnUnreadableDateIsFiledNow()
+
+	/**
 	 * The stamp is wired for creates.
 	 *
 	 * @return void

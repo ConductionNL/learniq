@@ -123,4 +123,20 @@ class CourseDayStatusCascadeTest extends TestCase {
 		$this->cascade('session')->handle(new ObjectCreatedEvent(OrEntityFactory::make(['startsAt' => '2026-10-22T09:00:00+02:00'], 'session', 'learniq', 's-1')));
 		self::assertSame([], $this->deferred);
 	}//end testUnrelatedChangesQueueNothing()
+
+	/**
+	 * Another event, or a row whose schema cannot be resolved, queues nothing.
+	 *
+	 * @return void
+	 */
+	public function testAnotherEventOrAnUnresolvableSchemaQueuesNothing(): void {
+		$deferral = $this->createMock(ListenerDeferralService::class);
+		$deferral->expects($this->never())->method('defer');
+		$resolver = $this->createMock(ListenerSchemaResolver::class);
+		$resolver->expects($this->once())->method('guardSchemaSlug')->willThrowException(new \RuntimeException('no schema'));
+		$cascade = new CourseDayStatusCascade(schemaResolver: $resolver, deferral: $deferral);
+
+		$cascade->handle(new \OCP\EventDispatcher\Event());
+		$cascade->handle(self::updated('enrolment', ['cohortId' => 'c-2'], ['cohortId' => 'c-1']));
+	}//end testAnotherEventOrAnUnresolvableSchemaQueuesNothing()
 }//end class

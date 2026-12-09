@@ -240,4 +240,33 @@ class LrsControllerTest extends TestCase {
 
 		self::assertSame(['statements' => []], $response->getData());
 	}//end testQueryIsScopedToTheCaller()
+
+	/**
+	 * A store failure answers 500 with a generic message, not the cause.
+	 *
+	 * @return void
+	 */
+	public function testAStoreFailureAnswers500(): void {
+		$this->objectService = $this->createMock(ObjectService::class);
+		$this->objectService->method('saveObject')->willThrowException(new \RuntimeException('database gone'));
+
+		$response = $this->controller(params: self::SPOOFED, auth: '', sessionUid: 'pupil2', csrfOk: true, claims: null)->postStatements();
+
+		self::assertSame(Http::STATUS_INTERNAL_SERVER_ERROR, $response->getStatus());
+		self::assertSame(['error' => 'The statements could not be stored'], $response->getData());
+	}//end testAStoreFailureAnswers500()
+
+	/**
+	 * A query without a signed-in user answers 401 and reads nothing.
+	 *
+	 * @return void
+	 */
+	public function testQueryWithoutAUserAnswers401(): void {
+		$this->objectService->expects(self::never())->method('findAll');
+
+		$response = $this->controller(params: [], auth: '', sessionUid: null, csrfOk: false, claims: null)->getStatements();
+
+		self::assertSame(Http::STATUS_UNAUTHORIZED, $response->getStatus());
+		self::assertSame(['error' => 'Not authenticated'], $response->getData());
+	}//end testQueryWithoutAUserAnswers401()
 }//end class

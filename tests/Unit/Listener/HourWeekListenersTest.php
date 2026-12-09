@@ -758,4 +758,40 @@ class HourWeekListenersTest extends TestCase {
 
 		self::fail("placement $id is not in the store");
 	}//end placement()
+
+	/**
+	 * Unchanged sums with a changed list of day dates are written: the list
+	 * alone is enough of a change.
+	 *
+	 * @return void
+	 */
+	public function testAChangedDayListAloneIsWritten(): void {
+		$this->store->rows['bpv-placement'][0]['hoursApprovedTotal'] = 30;
+		$this->store->rows['bpv-placement'][0]['hoursWaitingTotal']  = 0;
+		$this->store->rows['bpv-placement'][0]['hoursReturnedTotal'] = 0;
+		$this->store->rows['bpv-placement'][0]['hourDayDates']       = ['2026-11-02'];
+		$this->store->rows['bpv-hour-week'] = [
+			['id' => 'w1', 'bpvPlacementId' => self::PLACEMENT, 'hoursApproved' => 30, 'lifecycle' => 'approved', 'days' => [['date' => '2026-11-03', 'hours' => 8]]],
+		];
+		$written = [];
+		$objectService = $this->createMock(ObjectService::class);
+		$objectService->method('findAll')->willReturnCallback(
+			fn (array $config = [], bool $_rbac = true, bool $_multitenancy = true): array => $this->store->findAll($config, $_rbac, $_multitenancy)
+		);
+		$objectService->method('saveObject')->willReturnCallback(
+			function (array $object, ObjectSaveOptions $options = new ObjectSaveOptions()) use (&$written): object {
+				$written[] = $object;
+				return $this->store->save((string)$options->target->schema, $object, ($options->uuid ?? (string)($object['id'] ?? '')));
+			}
+		);
+		$resolver = $this->createMock(ListenerSchemaResolver::class);
+		$resolver->method('guardSchemaSlug')->willReturn('bpv-hour-week');
+
+		$week = OrEntityFactory::make($this->store->rows['bpv-hour-week'][0], 'bpv-hour-week');
+		(new HourWeekTotalRollup(schemaResolver: $resolver, objectService: $objectService, logger: new NullLogger()))
+			->handle(new ObjectUpdatedEvent($week, $week));
+
+		self::assertCount(1, $written);
+		self::assertSame(['2026-11-03'], $written[0]['hourDayDates']);
+	}//end testAChangedDayListAloneIsWritten()
 }//end class

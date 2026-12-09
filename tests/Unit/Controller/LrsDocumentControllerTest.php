@@ -84,10 +84,11 @@ class LrsDocumentControllerTest extends TestCase {
 	 * @param string                $body    Raw body.
 	 * @param array<string, string> $headers Request headers.
 	 * @param string|null           $actorId The authenticated learner, or null for none.
+	 * @param \Throwable|null       $bodyFails What reading the body throws, or null when it reads.
 	 *
 	 * @return LrsDocumentController
 	 */
-	private function controller(array $query, string $body = '', array $headers = [], ?string $actorId = 'pupil1'): LrsDocumentController {
+	private function controller(array $query, string $body = '', array $headers = [], ?string $actorId = 'pupil1', ?\Throwable $bodyFails = null): LrsDocumentController {
 		$request = $this->createMock(IRequest::class);
 		$request->method('getRequestUri')->willReturn('/apps/learniq/api/lrs/activities/state?' . http_build_query($query));
 		$request->method('getHeader')->willReturnCallback(static fn (string $name): string => $headers[$name] ?? '');
@@ -104,7 +105,11 @@ class LrsDocumentControllerTest extends TestCase {
 		$callers->method('resolve')->willReturn($identity);
 
 		$raw = $this->createMock(XapiRequestBody::class);
-		$raw->method('read')->willReturn($body);
+		if ($bodyFails !== null) {
+			$raw->method('read')->willThrowException($bodyFails);
+		} else {
+			$raw->method('read')->willReturn($body);
+		}
 
 		$config = $this->createMock(IConfig::class);
 		$config->method('getUserValue')->willReturn('tenant-a');
@@ -262,6 +267,7 @@ class LrsDocumentControllerTest extends TestCase {
 		$cases = [
 			'no agent'          => array_diff_key($this->stateQuery(), ['agent' => true]),
 			'no activityId'     => array_diff_key($this->stateQuery(), ['activityId' => true]),
+			'activityId a list' => ['activityId' => [self::ACTIVITY, self::ACTIVITY]] + $this->stateQuery(),
 			'bad registration'  => ['registration' => 'nope'] + $this->stateQuery(),
 			'PUT without an id' => $this->stateQuery(''),
 		];
@@ -314,4 +320,21 @@ class LrsDocumentControllerTest extends TestCase {
 		self::assertAnswer(Http::STATUS_NOT_FOUND, $this->controller(query: $query)->getAgentProfile());
 		self::assertAnswer(Http::STATUS_BAD_REQUEST, $this->controller(query: $this->profileQuery(''), body: '{}')->putAgentProfile());
 	}//end testAgentProfileVerbs()
+
+	/**
+	 * An unexpected failure answers 500 with a generic message and stores nothing.
+	 *
+	 * @return void
+	 */
+	public function testAnUnexpectedFailureAnswers500(): void {
+		$put = $this->controller(
+			query: $this->stateQuery(),
+			headers: ['Content-Type' => 'application/json'],
+			bodyFails: new \RuntimeException('stream gone')
+		)->putState();
+
+		self::assertSame(Http::STATUS_INTERNAL_SERVER_ERROR, $put->getStatus());
+		self::assertStringContainsString('The document could not be processed', (string)json_encode($put->getData()));
+		self::assertAnswer(Http::STATUS_NOT_FOUND, $this->controller(query: $this->stateQuery())->getState());
+	}//end testAnUnexpectedFailureAnswers500()
 }//end class

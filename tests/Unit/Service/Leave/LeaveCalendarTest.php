@@ -113,6 +113,7 @@ class LeaveCalendarTest extends TestCase {
 		self::assertNull($calendar->schoolDays(from: '2026-02-30', to: '2026-03-02'));
 		self::assertNull($calendar->schoolDays(from: '', to: '2026-03-02'));
 		self::assertNull($calendar->schoolDays(from: '29-10-2026', to: '2026-10-30'));
+		self::assertNull($calendar->schoolDays(from: '2026-99-99', to: '2026-10-30'), 'a date-shaped string that is no date');
 	}//end testABadRangeHasNoCount()
 
 	/**

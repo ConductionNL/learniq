@@ -185,4 +185,29 @@ class LearningRecordCreatedTransitionTest extends TestCase {
 
 		self::assertContains(ObjectCreatedEvent::class . ' => ' . LearningRecordCreatedTransition::class, $registered);
 	}//end testTheListenerIsRegisteredOnCreated()
+
+	/**
+	 * Another event, or a row whose schema cannot be resolved, moves nothing
+	 * and never reaches the session.
+	 *
+	 * @return void
+	 */
+	public function testAnotherEventOrAnUnresolvableSchemaMovesNothing(): void {
+		$schemaResolver = $this->createMock(ListenerSchemaResolver::class);
+		$schemaResolver->expects($this->once())->method('guardSchemaSlug')->willThrowException(new RuntimeException('no schema'));
+		$session = $this->createMock(IUserSession::class);
+		$session->expects($this->never())->method('getUser');
+		$engine = $this->createMock(TransitionEngine::class);
+		$engine->expects($this->never())->method('transition');
+		$listener = new LearningRecordCreatedTransition(
+			schemaResolver: $schemaResolver,
+			transitionEngine: $engine,
+			groupManager: $this->createMock(IGroupManager::class),
+			userSession: $session,
+			logger: $this->createMock(LoggerInterface::class),
+		);
+
+		$listener->handle(new \OCP\EventDispatcher\Event());
+		$listener->handle(new ObjectCreatedEvent(OrEntityFactory::make(['id' => self::ID, 'learnerId' => 'learner', 'lifecycle' => 'requested'], 'learning-record-export')));
+	}//end testAnotherEventOrAnUnresolvableSchemaMovesNothing()
 }//end class

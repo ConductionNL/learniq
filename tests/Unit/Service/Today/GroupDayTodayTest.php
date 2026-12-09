@@ -210,4 +210,32 @@ class GroupDayTodayTest extends TestCase {
 		$this->assertTrue(GroupDayToday::taughtBy(session: ['courseId' => 'wa', 'substituteTeacherId' => 'pieter'], group: $group, uid: 'pieter'));
 		$this->assertSame('', GroupDayToday::changeOf(session: ['substituteTeacherId' => 'pieter'], uid: 'pieter'));
 	}//end testALessonIsTheMentorsOnlyWhenSheTeachesIt()
+
+	/**
+	 * A mentor of two groups reads each title with its group; a cancellation without a reason says so,
+	 * and a room change without the old room reads its reason.
+	 *
+	 * @return void
+	 */
+	public function testTwoGroupsAndChangesWithoutTheirDetails(): void {
+		$first  = [
+			'cohort' => ['id' => 'h4b', 'name' => '3HV-B', 'mentorId' => 'pieter', 'learnerIds' => []],
+			'sessions' => [self::lesson('a1', 1, '08:30', 'ne', 'Nederlands', ['lifecycle' => 'cancelled'])],
+		];
+		$second = [
+			'cohort' => ['id' => 'h4c', 'name' => '3HV-C', 'mentorId' => 'pieter', 'learnerIds' => []],
+			'sessions' => [self::lesson('b2', 2, '09:20', 'wa', 'Wiskunde A', ['location' => '', 'changeReasonKind' => 'room-unavailable', 'changeReason' => 'Lekkage'])],
+		];
+
+		$answer = (new GroupDayToday(l10n: $this->l10n()))->rows(groups: [$first, $second], profiles: [], uid: 'pieter');
+
+		$this->assertSame('3HV-B, 3HV-C', $answer['groupName']);
+		$this->assertSame(
+			[
+				['Nederlands · 3HV-B', 'This lesson does not take place', 'cancelled'],
+				['Wiskunde A · 3HV-C', 'Lekkage', 'room'],
+			],
+			array_map(static fn (array $row): array => [$row['title'], $row['line'], $row['change']], $answer['rows'])
+		);
+	}//end testTwoGroupsAndChangesWithoutTheirDetails()
 }//end class

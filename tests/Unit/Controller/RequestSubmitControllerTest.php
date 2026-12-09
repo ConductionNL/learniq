@@ -28,6 +28,8 @@ use OCA\Learniq\Service\DraftSubmitter;
 use OCA\Learniq\Service\LearnerRefResolver;
 use OCA\Learniq\Tests\Support\OrEntityFactory;
 use OCA\OpenRegister\Service\Lifecycle\TransitionEngine;
+use OCA\Learniq\Kernel\Contracts\DraftSubmitterInterface;
+use OCA\Learniq\Kernel\Contracts\LearnerRefResolverInterface;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IRequest;
@@ -238,4 +240,41 @@ class RequestSubmitControllerTest extends TestCase {
 		self::assertSame(401, $this->controller(params: ['curriculumPlanId' => self::PLAN], userId: null)->subjectChoice()->getStatus());
 		self::assertSame([], $this->saved);
 	}//end testUnknownParentsAndNoSessionWriteNothing()
+
+	/**
+	 * A signup without a session answers 401; for a round without a tenant the learner's reference is
+	 * looked up anywhere, and a lookup that fails sends no reference.
+	 *
+	 * @return void
+	 */
+	public function testASignupForARoundWithoutATenant(): void {
+		self::assertSame(401, $this->controller(params: ['conferenceRoundId' => self::ROUND], userId: null)->conferenceSignup()->getStatus());
+
+		$request = $this->createMock(IRequest::class);
+		$request->method('getParam')->willReturnCallback(
+			static fn (string $key, mixed $default = null): mixed => (['conferenceRoundId' => self::ROUND, 'learnerId' => 'lrn-1'][$key] ?? $default)
+		);
+		$session = $this->createMock(IUserSession::class);
+		$session->method('getUser')->willReturn($this->createMock(IUser::class));
+		$objects = $this->createMock(ObjectService::class);
+		$objects->method('find')->willReturn(OrEntityFactory::make(['id' => self::ROUND], 'conference-round'));
+		$profiles = $this->createMock(LearnerRefResolverInterface::class);
+		$profiles->expects($this->never())->method('resolveInTenant');
+		$profiles->expects($this->exactly(2))->method('resolve')->with('lrn-1')
+			->willReturnOnConsecutiveCalls(self::PROFILE, $this->throwException(new RuntimeException('register gone')));
+		$sent = [];
+		$submitter = $this->createMock(DraftSubmitterInterface::class);
+		$submitter->method('createAndSubmit')->willReturnCallback(
+			static function (string $schema, array $data) use (&$sent): array {
+				$sent[] = $data;
+				return ['id' => self::DRAFT];
+			}
+		);
+		$controller = new RequestSubmitController(request: $request, userSession: $session, objectService: $objects, profiles: $profiles, submitter: $submitter);
+
+		self::assertSame(201, $controller->conferenceSignup()->getStatus());
+		self::assertSame(201, $controller->conferenceSignup()->getStatus());
+		self::assertSame([self::PROFILE, null], array_column($sent, 'learnerRef'));
+		self::assertSame(['', ''], array_column($sent, 'tenant_id'));
+	}//end testASignupForARoundWithoutATenant()
 }//end class

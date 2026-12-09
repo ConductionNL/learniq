@@ -456,8 +456,40 @@ class ConferenceScheduleGeneratorTest extends TestCase {
 		$event->method('getFrom')->willReturn('booking-open');
 
 		$generator->handle($event);
+		$generator->handle(new \OCP\EventDispatcher\Event());
 
 	}//end testIgnoresUnrelatedTransitions()
+
+	/**
+	 * A confirmed slot whose times cannot be read blocks none of its teacher's minutes.
+	 *
+	 * @return void
+	 */
+	public function testAConfirmedSlotWithUnreadableTimesBlocksNothing(): void {
+		$this->fixtures['teacher-availability'] = [
+			[
+				'id' => 'ta-y',
+				'conferenceRoundId' => 'round-4',
+				'lifecycle' => 'locked',
+				'teacherId' => 'teacher-y',
+				'blocks' => [['startsAt' => '2026-09-01T09:00:00+00:00', 'endsAt' => '2026-09-01T09:10:00+00:00']],
+			],
+		];
+		$this->fixtures['conference-signup'] = [
+			['id' => 'signup-D', 'conferenceRoundId' => 'round-4', 'lifecycle' => 'scheduled', 'learnerId' => 'learner-d', 'requestedTeacherIds' => ['teacher-y'], 'createdAt' => '2026-08-01T08:00:00+00:00'],
+			['id' => 'signup-E', 'conferenceRoundId' => 'round-4', 'lifecycle' => 'waitlisted', 'learnerId' => 'learner-e', 'requestedTeacherIds' => ['teacher-y'], 'createdAt' => '2026-08-01T08:01:00+00:00'],
+		];
+		$this->fixtures['conference-slot'] = [
+			['id' => 'slot-D', 'conferenceRoundId' => 'round-4', 'teacherId' => 'teacher-y', 'signupId' => 'signup-D', 'startsAt' => 'not a time', 'endsAt' => 'not a time', 'lifecycle' => 'confirmed'],
+		];
+
+		$this->makeGenerator()->handle($this->makeEvent(['id' => 'round-4', 'tenant_id' => 'tenant-a', 'slotDurationMinutes' => 10, 'bufferMinutes' => 0], from: 'scheduled'));
+
+		$slots = $this->savedSlots();
+		self::assertCount(1, $slots);
+		self::assertSame(['signup-E', '2026-09-01T09:00:00+00:00'], [$slots[0]['signupId'], $slots[0]['startsAt']]);
+
+	}//end testAConfirmedSlotWithUnreadableTimesBlocksNothing()
 
 	/**
 	 * A planned slot carries the teacher's name, so the parent portal shows

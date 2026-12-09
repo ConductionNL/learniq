@@ -116,4 +116,24 @@ class TimetableProjectorWindowGoldenTest extends TestCase {
 			['startsAt' => '2026-11-03T08:00:00+00:00', 'endsAt' => '2026-11-03T07:00:00+00:00'],
 		];
 	}//end sessions()
+
+	/**
+	 * Today's changes are ordered by when they changed; earlier days and unstamped sessions are left out.
+	 *
+	 * @return void
+	 */
+	public function testTodaysChangesAreOrderedByWhenTheyChanged(): void {
+		$projector = new TimetableProjector(logger: new CapturingLogger(), noteReader: $this->createMock(originalClassName: LessonNoteReader::class));
+		$today = gmdate('Y-m-d');
+		$sessions = [
+			['id' => 'late', 'changedAt' => $today . 'T15:00:00+00:00', 'startsAt' => '2027-01-04T09:00:00+00:00'],
+			['id' => 'old', 'changedAt' => '2020-01-01T09:00:00+00:00'],
+			['id' => 'none'],
+			['id' => 'early', 'changedAt' => $today . 'T08:00:00+00:00', 'startsAt' => '2027-01-05T09:00:00+00:00'],
+		];
+
+		$changes = $projector->todaysChanges(rawSessions: $sessions, roomCache: []);
+
+		self::assertSame(expected: ['early', 'late'], actual: array_column($changes, 'id'));
+	}//end testTodaysChangesAreOrderedByWhenTheyChanged()
 }//end class
