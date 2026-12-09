@@ -127,6 +127,9 @@ class IntegriqLeerbedrijfVerificationTest extends TestCase {
 		$noEnd = IntegriqLeerbedrijfVerification::mapped(answer: ['found' => true, 'endDate' => '2026-02-30'], today: '2026-11-24');
 		$this->assertSame(expected: 'verified', actual: $noEnd['status']);
 		$this->assertNull(actual: $noEnd['expiresAt']);
+
+		$noDate = IntegriqLeerbedrijfVerification::mapped(answer: ['found' => true, 'endDate' => 'unknown'], today: '2026-11-24');
+		$this->assertSame(expected: ['verified', null, null], actual: [$noDate['status'], $noDate['expiresAt'], $noDate['reason']]);
 	}//end testAnUnlistedCompanyIsRejectedAndAnEndedRecognitionExpired()
 
 	/**

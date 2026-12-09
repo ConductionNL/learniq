@@ -220,4 +220,27 @@ class PortalEmployerControllerTenancyTest extends TestCase {
 
 		return new PortalEmployerController(request: $request, verifier: $verifier, bookings: $bookings, tenancy: $tenancy);
 	}//end controller()
+
+	/**
+	 * An assertion that does not verify is a throttled 401, and nothing is asked or written.
+	 *
+	 * @return void
+	 */
+	public function testAnUnverifiedAssertionIsAThrottledUnauthorised(): void {
+		$request = $this->createMock(originalClassName: IRequest::class);
+		$request->method('getHeader')->willReturn('forged');
+		$verifier = $this->createMock(originalClassName: PortalAssertionVerifier::class);
+		$verifier->expects(self::once())->method('verify')->with('forged')->willReturn(null);
+		$tenancy = $this->createMock(originalClassName: EmployerCompanyTenancy::class);
+		$tenancy->expects(self::never())->method('holds');
+		$bookings = $this->createMock(originalClassName: PortalEmployerBookings::class);
+		$bookings->expects(self::never())->method('book');
+
+		$response = (new PortalEmployerController(request: $request, verifier: $verifier, bookings: $bookings, tenancy: $tenancy))->book();
+
+		self::assertSame(expected: 401, actual: $response->getStatus());
+		self::assertSame(expected: ['error' => 'unauthorized'], actual: $response->getData());
+		self::assertTrue(condition: $response->isThrottled());
+		self::assertSame(expected: ['action' => 'learniq_portal_assertion'], actual: $response->getThrottleMetadata());
+	}//end testAnUnverifiedAssertionIsAThrottledUnauthorised()
 }//end class

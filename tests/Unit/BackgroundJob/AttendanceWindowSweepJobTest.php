@@ -246,4 +246,32 @@ class AttendanceWindowSweepJobTest extends TestCase {
 		$jobs = array_map('strval', $infoXml->xpath('/info/background-jobs/job'));
 		$this->assertContains(needle: AttendanceWindowSweepJob::class, haystack: $jobs);
 	}//end testTheJobIsRegisteredInInfoXml()
+
+	/**
+	 * A row naming no pupil is passed over, a row without a profile is
+	 * recounted with a null learnerRef, and a clock past the year 9999 holds
+	 * no school year and reads nothing (253402387200 is 10000-01-02 UTC).
+	 *
+	 * @return void
+	 */
+	public function testRowsWithoutAPupilOrProfileAndADayWithoutASchoolYear(): void {
+		$this->storeSummary('', '2026-2027', 3.0);
+		$this->storeSummary('sem', '2026-2027', 2.0);
+		$this->store->rows['attendance-summary'][1]['learnerRef'] = '';
+
+		self::runJob($this->makeJob());
+
+		$this->assertSame([['learnerId' => 'sem', 'schoolYears' => ['2026-2027'], 'tenantId' => self::TENANT, 'learnerRef' => null]], $this->recounts);
+
+		$this->recounts = [];
+		$this->store->reads = [];
+		$objects = $this->createMock(ObjectService::class);
+		$objects->expects(self::never())->method('findAll');
+		$summaries = $this->createMock(AttendanceSummaryServiceInterface::class);
+		$summaries->expects(self::never())->method('recompute');
+		$time = $this->createMock(ITimeFactory::class);
+		$time->method('getTime')->willReturn(253402387200);
+
+		self::runJob(new AttendanceWindowSweepJob(time: $time, objectService: $objects, summaries: $summaries, logger: $this->logger));
+	}//end testRowsWithoutAPupilOrProfileAndADayWithoutASchoolYear()
 }//end class
