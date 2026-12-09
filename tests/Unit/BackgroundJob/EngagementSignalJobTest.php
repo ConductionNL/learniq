@@ -85,6 +85,13 @@ class EngagementSignalJobTest extends TestCase {
 	private ?string $evaluatorThrowsFor = null;
 
 	/**
+	 * Whether findAll() answers entities instead of arrays, as OpenRegister does.
+	 *
+	 * @var bool
+	 */
+	private bool $entityRows = false;
+
+	/**
 	 * Reset fixtures before each test.
 	 *
 	 * @return void
@@ -165,6 +172,10 @@ class EngagementSignalJobTest extends TestCase {
 
 				if (isset($config['limit']) === true) {
 					$matched = array_slice($matched, 0, (int)$config['limit']);
+				}
+
+				if ($this->entityRows === true) {
+					return array_map(static fn (array $rec): ObjectEntity => OrEntityFactory::make($rec, (string)$schema), $matched);
 				}
 
 				return $matched;
@@ -338,6 +349,34 @@ class EngagementSignalJobTest extends TestCase {
 		self::assertSame(0, count($this->savedFor('engagement-risk-flag')));
 
 	}//end testScoreRecomputeAlwaysRuns()
+
+	/**
+	 * Entity rows, as OpenRegister answers them: the stored score is updated
+	 * in place and an entity threshold raises its flag.
+	 *
+	 * @return void
+	 */
+	public function testEntityRowsUpdateTheStoredScoreAndRaiseTheFlag(): void {
+		$this->entityRows = true;
+		$this->seed('engagement-score', ['id' => 'score-1', 'learnerId' => 'learner-1', 'courseId' => 'course-1', 'score' => 70, 'lastActivityAt' => '2026-07-01T09:00:00+02:00']);
+		$this->seed(
+			'engagement-risk-threshold',
+			['id' => 'threshold-1', 'kind' => 'low-engagement', 'scope' => 'per-learner', 'cohortId' => null, 'metric' => 'engagement-score-below', 'limit' => 30, 'lifecycle' => 'active']
+		);
+		$handler = $this->makeHandler(
+			evaluated: ['timeOnTaskMinutes' => 1.0, 'lastActivityAt' => '2026-07-13T09:00:00+02:00', 'score' => 20],
+			now: new DateTime('2026-07-13 10:00:00', new DateTimeZone('Europe/Amsterdam'))
+		);
+
+		$this->runOne($handler, $this->entryFrom(['verified_actor_id' => 'learner-1', 'courseId' => 'course-1', 'tenant_id' => 'tenant-a']));
+
+		$scores = $this->savedFor('engagement-score');
+		self::assertCount(1, $scores);
+		self::assertSame('score-1', $scores[0]['id'], 'the stored score is updated, not duplicated');
+		self::assertSame(20, $scores[0]['score']);
+		self::assertCount(1, $this->savedFor('engagement-risk-flag'));
+		self::assertSame('threshold-1', $this->savedFor('engagement-risk-flag')[0]['engagementRiskThresholdId']);
+	}//end testEntityRowsUpdateTheStoredScoreAndRaiseTheFlag()
 
 	/**
 	 * A learner whose score falls below an active engagement-score-below
