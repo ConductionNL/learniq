@@ -182,6 +182,16 @@ class HourPlanActivityServiceTest extends TestCase {
 		$listener->handle($bad);
 		self::assertNull($bad->getResult());
 		self::assertNotNull($bad->getError());
+
+		// An event another listener already answered, or another event, is left alone.
+		$listener->handle($event);
+		self::assertCount(2, $event->getResult()['activities']);
+		$answered = new HourPlanActivitiesQueryEvent(sourceApp: 'integriq', academicYear: 'next year');
+		$answered->setResult(['activities' => []]);
+		$listener->handle($answered);
+		self::assertNull($answered->getError());
+		self::assertSame(['activities' => []], $answered->getResult());
+		$listener->handle(new \OCP\EventDispatcher\Event());
 	}//end testQueryEventIsAnswered()
 
 	/**
