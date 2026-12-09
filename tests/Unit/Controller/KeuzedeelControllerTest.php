@@ -28,6 +28,7 @@ use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
+use RuntimeException;
 
 /**
  * @covers \OCA\Learniq\Controller\KeuzedeelController
@@ -113,14 +114,50 @@ class KeuzedeelControllerTest extends TestCase {
 	}//end testMineListsTheOffers()
 
 	/**
+	 * A save that fails is refused in words and nobody is restamped.
+	 *
+	 * @return void
+	 */
+	public function testAFailedSaveIsRefused(): void {
+		$response = $this->controller(user: 'milan', offer: ['choiceClosesOn' => '2999-12-31'], saveFails: true)->choose('kd-1');
+
+		self::assertSame(expected: 422, actual: $response->getStatus());
+		self::assertSame(expected: ['error' => 'Je keuze kon niet worden opgeslagen.'], actual: $response->getData());
+		self::assertSame(expected: [], actual: $this->restamped);
+	}//end testAFailedSaveIsRefused()
+
+	/**
+	 * An offer she holds an occupying choice of reads as chosen; a withdrawn one does not.
+	 *
+	 * @return void
+	 */
+	public function testAHeldChoiceReadsAsChosen(): void {
+		$chosen = $this->controller(
+			user: 'milan',
+			offer: ['choiceClosesOn' => '2999-12-31'],
+			choices: [['id' => 'kc-1', 'learnerId' => 'milan', 'offerId' => 'kd-1']]
+		)->mine()->getData();
+		self::assertTrue(condition: $chosen['offers'][0]['chosen']);
+
+		$withdrawn = $this->controller(
+			user: 'milan',
+			offer: ['choiceClosesOn' => '2999-12-31'],
+			choices: [['id' => 'kc-1', 'learnerId' => 'milan', 'offerId' => 'kd-1', 'lifecycle' => 'withdrawn']]
+		)->mine()->getData();
+		self::assertFalse(condition: $withdrawn['offers'][0]['chosen']);
+	}//end testAHeldChoiceReadsAsChosen()
+
+	/**
 	 * The controller over one offer for the student's programme.
 	 *
 	 * @param string|null          $user  The signed-in student, or null.
 	 * @param array<string, mixed> $offer The offer's window.
+	 * @param list<array<string, mixed>> $choices   The stored choices.
+	 * @param bool                       $saveFails Whether the save throws.
 	 *
 	 * @return KeuzedeelController
 	 */
-	private function controller(?string $user, array $offer): KeuzedeelController {
+	private function controller(?string $user, array $offer, array $choices = [], bool $saveFails = false): KeuzedeelController {
 		$store = [
 			'enrolment'        => [['id' => 'en-1', 'learnerId' => 'milan', 'programmeId' => 'p-1', 'cohortId' => 'mt3a', 'lifecycle' => 'active']],
 			'keuzedeel-offer'  => [
@@ -144,7 +181,7 @@ class KeuzedeelControllerTest extends TestCase {
 					'lifecycle' => 'offered'
 				],
 			],
-			'keuzedeel-choice' => [],
+			'keuzedeel-choice' => $choices,
 		];
 		$objects = $this->createMock(originalClassName: ObjectService::class);
 		$objects->method('findAll')->willReturnCallback(
@@ -154,7 +191,11 @@ class KeuzedeelControllerTest extends TestCase {
 			}
 		);
 		$objects->method('saveObject')->willReturnCallback(
-			function (array|ObjectEntity $object, ObjectSaveOptions $options = new ObjectSaveOptions(), bool $_rbac = true): ObjectEntity {
+			function (array|ObjectEntity $object, ObjectSaveOptions $options = new ObjectSaveOptions(), bool $_rbac = true) use ($saveFails): ObjectEntity {
+				if ($saveFails === true) {
+					throw new RuntimeException('database gone');
+				}
+
 				self::assertSame(expected: 'keuzedeel-choice', actual: $options->target->schema);
 				$this->saved[] = ['object' => (array) $object, 'rbac' => $_rbac];
 				return OrEntityFactory::make(['id' => 'kc-1'] + (array) $object, 'keuzedeel-choice');

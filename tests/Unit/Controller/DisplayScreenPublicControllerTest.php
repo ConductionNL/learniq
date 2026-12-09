@@ -27,6 +27,7 @@ namespace OCA\Learniq\Tests\Unit\Controller;
 
 use OCA\Learniq\Controller\DisplayScreenPublicController;
 use OCA\Learniq\Service\DisplayScreenBoard;
+use OCA\Learniq\Tests\Support\CapturingLogger;
 use OCA\Learniq\Service\DisplayScreenService;
 use OCA\Learniq\Timetabling\Source\TimetableSource;
 use OCA\Learniq\Timetabling\Source\TimetableSourceResolver;
@@ -39,6 +40,7 @@ use OCP\ICacheFactory;
 use OCP\IRequest;
 use OCP\Security\Bruteforce\IThrottler;
 use PHPUnit\Framework\TestCase;
+use RuntimeException;
 use Psr\Log\NullLogger;
 
 /**
@@ -208,4 +210,34 @@ class DisplayScreenPublicControllerTest extends TestCase {
 	public function testKnownTokenOpensThePage(): void {
 		self::assertInstanceOf(TemplateResponse::class, $this->controller(['id' => 'screen-1'])->page('screen-1.secret'));
 	}//end testKnownTokenOpensThePage()
+
+	/**
+	 * A board that cannot be read answers 503 and is logged; a throttler that fails still answers 404.
+	 *
+	 * @return void
+	 */
+	public function testFailuresAreLoggedNotThrown(): void {
+		$screens = $this->createMock(DisplayScreenService::class);
+		$screens->method('screenForToken')->willReturnCallback(static fn (string $token): ?array => $token === 'screen-1.ok' ? ['id' => 'screen-1'] : null);
+		$board = $this->createMock(DisplayScreenBoard::class);
+		$board->method('forScreen')->willThrowException(new RuntimeException('timetable gone'));
+		$throttler = $this->createMock(IThrottler::class);
+		$throttler->method('registerAttempt')->willThrowException(new RuntimeException('cache gone'));
+		$logger = new CapturingLogger();
+		$controller = new DisplayScreenPublicController(
+			$this->createMock(IRequest::class),
+			$screens,
+			$board,
+			$this->createMock(IInitialState::class),
+			$throttler,
+			$logger
+		);
+
+		$failed = $controller->data('screen-1.ok');
+		self::assertSame(Http::STATUS_SERVICE_UNAVAILABLE, $failed->getStatus());
+		self::assertSame(['error' => 'The timetable could not be read.'], $failed->getData());
+		self::assertSame(Http::STATUS_NOT_FOUND, $controller->data('nope.nope')->getStatus());
+
+		self::assertSame([['msg' => 'timetable gone'], ['msg' => 'cache gone']], array_column($logger->records, 'context'));
+	}//end testFailuresAreLoggedNotThrown()
 }//end class

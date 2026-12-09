@@ -25,6 +25,7 @@ namespace OCA\Learniq\Tests\Unit\Service;
 use DateTimeImmutable;
 use OCA\Learniq\Service\ExampleSetDates;
 use OCA\Learniq\Service\LoadedExampleSets;
+use OCA\Learniq\Tests\Support\CapturingLogger;
 use OCA\Learniq\Tests\Support\DelegatingDouble;
 use OCA\Learniq\Tests\Support\OrEntityFactory;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -73,6 +74,13 @@ class FakeObjectStore {
 	public array $finds = [];
 
 	/**
+	 * Ids whose find throws.
+	 *
+	 * @var array<int, string>
+	 */
+	public array $failing = [];
+
+	/**
 	 * @param string $id
 	 * @param mixed  ...$rest
 	 *
@@ -81,6 +89,10 @@ class FakeObjectStore {
 	public function find(string $id, mixed ...$rest): ?ObjectEntity {
 		$rest = LegacyObjectArgs::ordered(method: 'find', named: LegacyObjectArgs::flatten(args: $rest));
 		$this->finds[] = ['id' => $id] + $rest;
+		if (in_array($id, $this->failing, true) === true) {
+			throw new \RuntimeException('database gone');
+		}
+
 		if (isset($this->objects[$id]) === false) {
 			return null;
 		}
@@ -120,10 +132,11 @@ class ExampleSetDatesTest extends TestCase {
 	 * @param string          $today  The day.
 	 * @param array<int, string> $loaded The sets loaded before.
 	 * @param FakeObjectStore|null $store The object store.
+	 * @param LoggerInterface|null $logger The logger.
 	 *
 	 * @return ExampleSetDates
 	 */
-	private function dates(string $today, array $loaded=[], ?FakeObjectStore $store=null): ExampleSetDates {
+	private function dates(string $today, array $loaded=[], ?FakeObjectStore $store=null, ?LoggerInterface $logger=null): ExampleSetDates {
 		$config = $this->createMock(IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(fn (string $app, string $key, string $default=''): string => ($this->config[$key] ?? $default));
 		$config->method('setValueString')->willReturnCallback(
@@ -144,7 +157,7 @@ class ExampleSetDatesTest extends TestCase {
 		$sets->method('all')->willReturn(array_map(static fn (string $id): array => ['id' => $id, 'label' => $id], $loaded));
 		$objects = $this->delegatingMock(ObjectService::class, [($store ?? new FakeObjectStore()), ['find', 'saveObject']]);
 
-		return new ExampleSetDates(appConfig: $config, time: $time, loadedSets: $sets, objects: $objects, logger: $this->createMock(LoggerInterface::class));
+		return new ExampleSetDates(appConfig: $config, time: $time, loadedSets: $sets, objects: $objects, logger: ($logger ?? $this->createMock(LoggerInterface::class)));
 	}//end dates()
 
 	/**
@@ -190,4 +203,31 @@ class ExampleSetDatesTest extends TestCase {
 		$read = ['register' => 'learniq', 'schema' => 'session', '_rbac' => false, '_multitenancy' => false, '_render' => false, '_audit' => false];
 		self::assertSame([['id' => 'a'] + $read, ['id' => 'b'] + $read, ['id' => 'gone'] + $read], $store->finds);
 	}//end testExistingObjectsMoveAndOnlyThoseWithADate()
+
+	/**
+	 * A descriptor without uuid, register or schema is missing without a read; a read that
+	 * throws is a logged failure, and the other objects still move.
+	 *
+	 * @return void
+	 */
+	public function testIncompleteDescriptorsAreMissingAndFailingReadsAreFailed(): void {
+		$store = new FakeObjectStore();
+		$store->objects['a'] = new FakeStoredObject(['startsAt' => '2026-10-05T08:30:00+02:00']);
+		$store->failing = ['boom'];
+		$self    = ['register' => 'learniq', 'schema' => 'session'];
+		$objects = [
+			['@self' => $self],
+			['uuid' => 'x', '@self' => ['register' => 'learniq']],
+			['uuid' => 'boom', '@self' => $self],
+			['uuid' => 'a', '@self' => $self],
+		];
+		$logger = new CapturingLogger();
+
+		$counts = $this->dates('2026-10-12T10:00:00+02:00', [], $store, $logger)->moveExisting($objects, 7);
+
+		self::assertSame(['moved' => 1, 'unchanged' => 0, 'missing' => 2, 'failed' => 1], $counts);
+		self::assertSame(['boom', 'a'], array_column($store->finds, 'id'));
+		self::assertSame('warning', $logger->records[0]['level']);
+		self::assertSame(['uuid' => 'boom', 'msg' => 'database gone'], $logger->records[0]['context']);
+	}//end testIncompleteDescriptorsAreMissingAndFailingReadsAreFailed()
 }//end class

@@ -74,6 +74,20 @@ class SchoolActivityStaffTest extends TestCase {
 	private bool $failReads = false;
 
 	/**
+	 * Schema slugs whose reads throw.
+	 *
+	 * @var array<int, string>
+	 */
+	private array $failReadsOf = [];
+
+	/**
+	 * When set, every write throws.
+	 *
+	 * @var bool
+	 */
+	private bool $failSaves = false;
+
+	/**
 	 * A draft activity with two sessions and two confirmed children and one waiting.
 	 *
 	 * @return void
@@ -118,7 +132,7 @@ class SchoolActivityStaffTest extends TestCase {
 		$objects->method('findAll')->willReturnCallback(
 			function (array $config = [], bool $_rbac = true, bool $_multitenancy = true): array {
 				$this->reads[] = $config + ['_rbac' => $_rbac];
-				if ($this->failReads === true) {
+				if ($this->failReads === true || in_array(($config['filters']['schema'] ?? ''), $this->failReadsOf, true) === true) {
 					throw new RuntimeException('database gone');
 				}
 
@@ -150,6 +164,10 @@ class SchoolActivityStaffTest extends TestCase {
 				$schema = $options->target->schema;
 				$uuid = $options->uuid;
 				$this->saves[] = [(string)$schema, $object, $uuid, $_rbac];
+				if ($this->failSaves === true) {
+					throw new RuntimeException('disk full');
+				}
+
 				$object['id'] = ($uuid ?? ('new-' . count($this->saves)));
 				foreach (($this->rows[(string)$schema] ?? []) as $index => $row) {
 					if ($row['id'] === $object['id']) {
@@ -331,4 +349,79 @@ class SchoolActivityStaffTest extends TestCase {
 		);
 		self::assertSame([], $this->saves);
 	}//end testRefusedMarksWriteNothing()
+
+	/**
+	 * A write that fails answers `unavailable` for opening and for marking.
+	 *
+	 * @return void
+	 */
+	public function testAFailingWriteIsUnavailable(): void {
+		$this->failSaves = true;
+		$staff = $this->staff();
+
+		self::assertSame(['error' => SchoolActivityStaffInterface::REASON_UNAVAILABLE], $staff->open(activityId: 'act-1'));
+		self::assertSame(
+			['error' => SchoolActivityStaffInterface::REASON_UNAVAILABLE],
+			$staff->mark(activityId: 'act-1', sessionId: 'week-1', childRef: 'kind-1', status: 'present', markedByRef: 'juf-a')
+		);
+		self::assertCount(2, $this->saves);
+		self::assertSame([], $this->rows[ActivityRecords::ATTENDANCE]);
+	}//end testAFailingWriteIsUnavailable()
+
+	/**
+	 * A failing sign-up read answers `unavailable` for the roster and for a mark.
+	 *
+	 * @return void
+	 */
+	public function testAFailingSignupReadIsUnavailable(): void {
+		$this->failReadsOf = [ActivityRecords::SIGNUP];
+		$staff = $this->staff();
+
+		self::assertSame(['error' => SchoolActivityStaffInterface::REASON_UNAVAILABLE], $staff->roster(activityId: 'act-1'));
+		self::assertSame(
+			['error' => SchoolActivityStaffInterface::REASON_UNAVAILABLE],
+			$staff->mark(activityId: 'act-1', sessionId: 'week-1', childRef: 'kind-1', status: 'present', markedByRef: 'juf-a')
+		);
+		self::assertSame([], $this->saves);
+	}//end testAFailingSignupReadIsUnavailable()
+
+	/**
+	 * A failing read of the existing marks answers `unavailable` and writes nothing.
+	 *
+	 * @return void
+	 */
+	public function testAFailingAttendanceReadIsUnavailable(): void {
+		$this->failReadsOf = [ActivityRecords::ATTENDANCE];
+
+		self::assertSame(
+			['error' => SchoolActivityStaffInterface::REASON_UNAVAILABLE],
+			$this->staff()->mark(activityId: 'act-1', sessionId: 'week-1', childRef: 'kind-1', status: 'present', markedByRef: 'juf-a')
+		);
+		self::assertSame([], $this->saves);
+	}//end testAFailingAttendanceReadIsUnavailable()
+
+	/**
+	 * An empty session id is an unknown session.
+	 *
+	 * @return void
+	 */
+	public function testAnEmptySessionIsUnknown(): void {
+		self::assertSame(
+			['error' => SchoolActivityStaffInterface::REASON_UNKNOWN_SESSION],
+			$this->staff()->mark(activityId: 'act-1', sessionId: '', childRef: 'kind-1', status: 'present', markedByRef: 'juf-a')
+		);
+	}//end testAnEmptySessionIsUnknown()
+
+	/**
+	 * A sign-up without a guardian reads as no photo consent, even when a consent row could match the child.
+	 *
+	 * @return void
+	 */
+	public function testASignupWithoutGuardianHasNoPhotoConsent(): void {
+		unset($this->rows[ActivityRecords::SIGNUP][0]['guardianRef']);
+
+		$roster = $this->staff()->roster(activityId: 'act-1');
+
+		self::assertSame(['kind-1' => false, 'kind-2' => false], array_column($roster['confirmed'], 'photoConsent', 'childRef'));
+	}//end testASignupWithoutGuardianHasNoPhotoConsent()
 }//end class

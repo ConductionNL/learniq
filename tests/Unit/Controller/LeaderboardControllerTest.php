@@ -365,7 +365,7 @@ class LeaderboardControllerTest extends TestCase {
 				groupManager: $groupManager
 			),
 			objectService: $objectService,
-			config: $this->createMock(IConfig::class)
+			config: $this->notOptedOut()
 		);
 
 		$response = $controller->getRankings(self::COHORT_ID);
@@ -429,7 +429,7 @@ class LeaderboardControllerTest extends TestCase {
 			request: $this->createMock(IRequest::class),
 			caller: new CallerGroups(userSession: $userSession, groupManager: $this->createMock(IGroupManager::class)),
 			objectService: $objectService,
-			config: $this->createMock(IConfig::class)
+			config: $this->notOptedOut()
 		);
 
 		$response = $controller->getRankings(self::COHORT_ID);
@@ -437,4 +437,99 @@ class LeaderboardControllerTest extends TestCase {
 		self::assertSame(Http::STATUS_UNAUTHORIZED, $response->getStatus());
 		self::assertSame(['error' => 'Not authenticated'], $this->body($response));
 	}//end testAnAnonymousCallerIsRefusedBeforeAnyRead()
+
+	/**
+	 * Entity rows are serialised; a level without id, an engagement row without learner and a
+	 * blank member are skipped; a leaderboard gone by the topN read cuts nothing.
+	 *
+	 * @return void
+	 */
+	public function testEntityRowsAndIncompleteRowsAreReadDefensively(): void {
+		$objectService = $this->createMock(ObjectService::class);
+		$objectService->method('find')->willReturn(
+			OrEntityFactory::make(['id' => self::COHORT_ID, 'learnerIds' => ['learner-1', '', 7, 'learner-2'], 'teacherIds' => [], 'tenant_id' => 'tenant-a'], 'cohort')
+		);
+		$leaderboardReads = 0;
+		$objectService->method('findAll')->willReturnCallback(
+			static function (array $config) use (&$leaderboardReads): array {
+				return match ($config['filters']['schema']) {
+					'leaderboard' => (++$leaderboardReads === 1) ? [OrEntityFactory::make(['id' => 'lb-1', 'topN' => 1], 'leaderboard')] : [],
+					'engagement-level' => [
+						OrEntityFactory::make(['id' => 'level-gold', 'name' => 'Gold'], 'engagement-level'),
+						['name' => 'Nameless'],
+					],
+					'learner-engagement' => [
+						OrEntityFactory::make(['learnerId' => 'learner-2', 'totalPoints' => 50, 'levelId' => 'level-gold'], 'learner-engagement'),
+						['totalPoints' => 999],
+					],
+					default => [],
+				};
+			}
+		);
+		$user = $this->createMock(IUser::class);
+		$user->method('getUID')->willReturn('learner-1');
+		$userSession = $this->createMock(IUserSession::class);
+		$userSession->method('getUser')->willReturn($user);
+		$controller = new LeaderboardController(
+			request: $this->createMock(IRequest::class),
+			caller: new CallerGroups(userSession: $userSession, groupManager: $this->createMock(IGroupManager::class)),
+			objectService: $objectService,
+			config: $this->notOptedOut()
+		);
+
+		$response = $controller->getRankings(self::COHORT_ID);
+
+		self::assertSame(Http::STATUS_OK, $response->getStatus());
+		self::assertSame(
+			[
+				['learnerId' => 'learner-2', 'totalPoints' => 50.0, 'level' => 'Gold', 'rank' => 1],
+				['learnerId' => 'learner-1', 'totalPoints' => 0.0, 'level' => null, 'rank' => 2],
+			],
+			$this->body($response)['results']
+		);
+		self::assertSame(2, $leaderboardReads);
+	}//end testEntityRowsAndIncompleteRowsAreReadDefensively()
+
+	/**
+	 * A leaderboard entity row's topN is read through its serialisation.
+	 *
+	 * @return void
+	 */
+	public function testTheTopNOfAnEntityRowIsRead(): void {
+		$objectService = $this->createMock(ObjectService::class);
+		$objectService->method('find')->willReturn(
+			OrEntityFactory::make(['id' => self::COHORT_ID, 'learnerIds' => ['learner-1', 'learner-2'], 'tenant_id' => 'tenant-a'], 'cohort')
+		);
+		$objectService->method('findAll')->willReturnCallback(
+			static fn (array $config): array => match ($config['filters']['schema']) {
+				'leaderboard' => [OrEntityFactory::make(['id' => 'lb-1', 'topN' => 1], 'leaderboard')],
+				'learner-engagement' => [['learnerId' => 'learner-2', 'totalPoints' => 5]],
+				default => [],
+			}
+		);
+		$user = $this->createMock(IUser::class);
+		$user->method('getUID')->willReturn('learner-1');
+		$userSession = $this->createMock(IUserSession::class);
+		$userSession->method('getUser')->willReturn($user);
+		$controller = new LeaderboardController(
+			request: $this->createMock(IRequest::class),
+			caller: new CallerGroups(userSession: $userSession, groupManager: $this->createMock(IGroupManager::class)),
+			objectService: $objectService,
+			config: $this->notOptedOut()
+		);
+
+		self::assertSame(['learner-2'], array_column($this->body($controller->getRankings(self::COHORT_ID))['results'], 'learnerId'));
+	}//end testTheTopNOfAnEntityRowIsRead()
+
+	/**
+	 * A config in which nobody has opted out.
+	 *
+	 * @return IConfig
+	 */
+	private function notOptedOut(): IConfig {
+		$config = $this->createMock(IConfig::class);
+		$config->method('getUserValue')->willReturn('');
+
+		return $config;
+	}//end notOptedOut()
 }//end class

@@ -38,20 +38,24 @@ use Psr\Log\LoggerInterface;
 class FakeWordExtractor {
 
 	/**
-	 * What extract() returns next.
+	 * What extract() returns next; a Throwable is thrown instead.
 	 *
-	 * @var string|null
+	 * @var mixed
 	 */
-	public static ?string $next = null;
+	public static mixed $next = null;
 
 	/**
 	 * Mirror of WordExtractor::extract().
 	 *
 	 * @param File $file The document.
 	 *
-	 * @return string|null
+	 * @return mixed
 	 */
-	public function extract(File $file): ?string {
+	public function extract(File $file): mixed {
+		if (self::$next instanceof \Throwable) {
+			throw self::$next;
+		}
+
 		return self::$next;
 	}//end extract()
 }//end class
@@ -145,6 +149,43 @@ class OfficeLessonExtractorTest extends TestCase {
 		$this->assertSame(['status' => 'unreadable', 'lesson' => null], $read);
 
 	}//end testNoStructureAndNoFallbackIsUnreadable()
+
+	/**
+	 * A fallback that throws, returns no string or only blank lines leaves the docx unreadable;
+	 * the throw is logged with the file id and exception class only.
+	 *
+	 * @return void
+	 */
+	public function testAFailingOrEmptyFallbackIsUnreadable(): void {
+		$this->docx->method('read')->willReturn(null);
+		$file = $this->createMock(File::class);
+		$file->method('getId')->willReturn(42);
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturn(new FakeWordExtractor());
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')->with(
+			$this->stringContains('Word fallback failed'),
+			['fileId' => 42, 'exception' => \RuntimeException::class]
+		);
+		$extractor = new OfficeLessonExtractor(
+			readers: new LessonFileReaders(
+				docx: $this->docx,
+				presentation: $this->presentation,
+				document: new DocumentLessonReader(container: $container, logger: $this->createMock(LoggerInterface::class), extractorClass: 'OCA\\OpenRegister\\NoSuchDocumentExtractor'),
+			),
+			container: $container,
+			logger: $logger,
+			wordExtractorClass: FakeWordExtractor::class
+		);
+
+		FakeWordExtractor::$next = new \RuntimeException('corrupt');
+		$this->assertSame(['status' => 'unreadable', 'lesson' => null], $extractor->extract(file: $file, format: 'docx'));
+		FakeWordExtractor::$next = 42;
+		$this->assertSame(['status' => 'unreadable', 'lesson' => null], $extractor->extract(file: $file, format: 'docx'));
+		FakeWordExtractor::$next = "\n  \n";
+		$this->assertSame(['status' => 'unreadable', 'lesson' => null], $extractor->extract(file: $file, format: 'docx'));
+
+	}//end testAFailingOrEmptyFallbackIsUnreadable()
 
 	/**
 	 * pptx follows the presentation reader: unavailable, unreadable or ok.

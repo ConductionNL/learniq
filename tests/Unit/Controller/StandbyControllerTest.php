@@ -32,6 +32,7 @@ use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
+use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 
 /**
@@ -66,6 +67,10 @@ class StandbyControllerTest extends TestCase {
 				$files = $options?->files ?? false;
 				$register = $options?->register;
 				$schema = $options?->schema;
+				if ($id === 'boom') {
+					throw new RuntimeException('database gone');
+				}
+
 				$rows = [
 					'session' => ['s-1' => ['id' => 's-1', 'cohortId' => 'c-1']],
 					'cohort' => ['c-1' => ['id' => 'c-1', 'teacherIds' => ['tom']]],
@@ -107,4 +112,15 @@ class StandbyControllerTest extends TestCase {
 		self::assertSame('eva', $response->getData()['standby'][0]['uid']);
 		self::assertSame(Http::STATUS_BAD_REQUEST, $this->controller(uid: 'eva')->mine()->getStatus());
 	}//end testMine()
+
+	/**
+	 * No lesson id, or a lesson that cannot be read, is not found; without a user there are no blocks.
+	 *
+	 * @return void
+	 */
+	public function testUnreadableLessonsAndAnonymousBlocks(): void {
+		self::assertSame(Http::STATUS_NOT_FOUND, $this->controller(uid: 'tom')->candidates(sessionId: '')->getStatus());
+		self::assertSame(Http::STATUS_NOT_FOUND, $this->controller(uid: 'tom')->candidates(sessionId: 'boom')->getStatus());
+		self::assertSame(Http::STATUS_UNAUTHORIZED, $this->controller(uid: null)->mine(from: '2026-09-28T00:00:00Z', to: '2026-10-05T00:00:00Z')->getStatus());
+	}//end testUnreadableLessonsAndAnonymousBlocks()
 }//end class

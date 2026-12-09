@@ -32,6 +32,7 @@ use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
 use OCA\OpenRegister\Service\Lifecycle\TransitionActor;
 use OCA\OpenRegister\Service\Lifecycle\TransitionMove;
 use OCA\OpenRegister\Service\ObjectService;
+use OCP\EventDispatcher\Event;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -49,11 +50,12 @@ class RolloverExecutionHandlerTest extends TestCase {
 	/**
 	 * Run the handler for a plan reaching `executing` whose execution throws, and return the saved plans.
 	 *
-	 * @param Throwable $failure What execute() throws.
+	 * @param Throwable|null      $failure  What execute() throws, or null when it succeeds.
+	 * @param array<string, mixed> $progress What a successful execute() returns.
 	 *
 	 * @return list<array<string, mixed>>
 	 */
-	private function savedPlansWhenExecutionThrows(Throwable $failure): array {
+	private function savedPlansWhenExecutionThrows(?Throwable $failure, array $progress = []): array {
 		$saved   = [];
 		$objects = $this->createMock(ObjectService::class);
 		$objects->method('saveObject')->willReturnCallback(
@@ -69,7 +71,11 @@ class RolloverExecutionHandlerTest extends TestCase {
 		$rollover = $this->createMock(RolloverService::class);
 		$rollover->method('previewMatchesMappings')->willReturn(true);
 		$execution = $this->createMock(RolloverExecutionService::class);
-		$execution->method('execute')->willThrowException($failure);
+		if ($failure !== null) {
+			$execution->method('execute')->willThrowException($failure);
+		} else {
+			$execution->method('execute')->willReturn($progress);
+		}
 		$schemas = $this->createMock(ListenerSchemaResolver::class);
 		$schemas->method('eventRegister')->willReturn('learniq');
 		$schemas->method('eventSchema')->willReturn('rollover-plan');
@@ -112,4 +118,39 @@ class RolloverExecutionHandlerTest extends TestCase {
 		$this->assertSame('boom', $saved[0]['failureReason']);
 		$this->assertSame(['c0' => 'done'], $saved[0]['perMappingProgress']);
 	}//end testAnyOtherFailureKeepsThePlansProgress()
+
+	/**
+	 * A successful run completes the plan with the progress execute() returned.
+	 *
+	 * @return void
+	 */
+	public function testASuccessfulRunCompletesThePlan(): void {
+		$saved = $this->savedPlansWhenExecutionThrows(null, ['c0' => 'done', 'c1' => 'done', 'c2' => 'done']);
+
+		$this->assertCount(1, $saved);
+		$this->assertSame('completed', $saved[0]['lifecycle']);
+		$this->assertSame(['c0' => 'done', 'c1' => 'done', 'c2' => 'done'], $saved[0]['perMappingProgress']);
+		$this->assertMatchesRegularExpression('/^\d{4}-\d{2}-\d{2}T/', $saved[0]['executedAt']);
+		$this->assertArrayNotHasKey('failureReason', $saved[0]);
+	}//end testASuccessfulRunCompletesThePlan()
+
+	/**
+	 * Any event other than a transition is ignored without touching the store or the schema resolver.
+	 *
+	 * @return void
+	 */
+	public function testOtherEventsAreIgnored(): void {
+		$objects = $this->createMock(ObjectService::class);
+		$objects->expects($this->never())->method('saveObject');
+		$schemas = $this->createMock(ListenerSchemaResolver::class);
+		$schemas->expects($this->never())->method('eventRegister');
+
+		(new RolloverExecutionHandler(
+			$objects,
+			$this->createMock(RolloverService::class),
+			$this->createMock(RolloverExecutionService::class),
+			$this->createMock(LoggerInterface::class),
+			$schemas
+		))->handle(new Event());
+	}//end testOtherEventsAreIgnored()
 }//end class

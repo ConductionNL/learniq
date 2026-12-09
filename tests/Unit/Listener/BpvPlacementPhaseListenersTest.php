@@ -33,6 +33,8 @@ use OCA\Learniq\Listener\WrittenObject;
 use OCA\Learniq\Service\ListenerSchemaResolver;
 use OCA\Learniq\Support\SerialisedRow;
 use OCA\Learniq\Tests\Support\OrEntityFactory;
+use OCA\Learniq\Tests\Support\CapturingLogger;
+use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
@@ -269,4 +271,46 @@ final class BpvPlacementPhaseListenersTest extends TestCase {
 		$this->assertSame([], $this->saved);
 
 	}//end testAWrittenVisitSavesItsPlacementAgainWithoutTheStampedFields()
+
+	/**
+	 * A created visit whose placement cannot be read logs a warning; nothing is saved.
+	 *
+	 * @return void
+	 */
+	public function testAPlacementThatCannotBeReadIsLoggedAndLeftAlone(): void {
+		$resolver = $this->createMock(ListenerSchemaResolver::class);
+		$resolver->method('guardSchemaSlug')->willReturn('bpv-visit');
+		$logger = new CapturingLogger();
+		$rollup = new BpvVisitPhaseRollup($resolver, $this->objects(true), $logger);
+		$visit  = OrEntityFactory::make(['id' => 'v1', 'bpvPlacementId' => ' ' . self::PLACEMENT . ' '], 'bpv-visit');
+
+		$rollup->handle(new ObjectCreatedEvent($visit));
+
+		$this->assertSame([], $this->saved);
+		$this->assertCount(1, $logger->records);
+		$this->assertSame('warning', $logger->records[0]['level']);
+		$this->assertSame(['id' => self::PLACEMENT, 'msg' => 'database gone'], $logger->records[0]['context']);
+
+	}//end testAPlacementThatCannotBeReadIsLoggedAndLeftAlone()
+
+	/**
+	 * A resolver that cannot tell the schema, and a placement that reads as an empty row, save nothing.
+	 *
+	 * @return void
+	 */
+	public function testAnUnresolvableSchemaOrEmptyPlacementSavesNothing(): void {
+		$throwing = $this->createMock(ListenerSchemaResolver::class);
+		$throwing->method('guardSchemaSlug')->willThrowException(new RuntimeException('no schema'));
+		$objects = $this->createMock(ObjectService::class);
+		$objects->expects($this->once())->method('findAll')->willReturn([[]]);
+		$objects->expects($this->never())->method('saveObject');
+		$visit = OrEntityFactory::make(['id' => 'v1', 'bpvPlacementId' => self::PLACEMENT], 'bpv-visit');
+
+		(new BpvVisitPhaseRollup($throwing, $objects, new NullLogger()))->handle(new ObjectCreatedEvent($visit));
+
+		$resolver = $this->createMock(ListenerSchemaResolver::class);
+		$resolver->method('guardSchemaSlug')->willReturn('bpv-visit');
+		(new BpvVisitPhaseRollup($resolver, $objects, new NullLogger()))->handle(new ObjectCreatedEvent($visit));
+
+	}//end testAnUnresolvableSchemaOrEmptyPlacementSavesNothing()
 }//end class

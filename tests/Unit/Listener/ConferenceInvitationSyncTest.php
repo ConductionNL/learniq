@@ -29,6 +29,7 @@ use OCA\Learniq\Listener\ConferenceInvitationSync;
 use OCA\Learniq\Repair\BackfillConferenceInvitations;
 use OCA\Learniq\Service\ConferenceInvitations;
 use OCA\Learniq\Service\ListenerSchemaResolver;
+use OCA\Learniq\Tests\Support\CapturingLogger;
 use OCA\Learniq\Tests\Support\OrEntityFactory;
 use OCA\Learniq\Tests\Support\RegisterFaithfulStore;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
@@ -37,6 +38,7 @@ use OCA\OpenRegister\Service\ObjectService;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use OCP\Migration\IOutput;
 use PHPUnit\Framework\TestCase;
+use RuntimeException;
 use Psr\Log\NullLogger;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
@@ -160,6 +162,32 @@ class ConferenceInvitationSyncTest extends TestCase {
 			(string)file_get_contents(__DIR__.'/../../../appinfo/info.xml')
 		);
 	}//end testTheListenerAndTheRepairAreWired()
+
+	/**
+	 * A booked time in a round that does not exist, or cannot be read, leaves the rows alone;
+	 * the failed read is logged with the round id.
+	 *
+	 * @return void
+	 */
+	public function testABookingInAnUnknownOrUnreadableRoundIsLeftAlone(): void {
+		$booked = array_merge($this->slot(state: 'booked', child: self::SAMI), ['conferenceRoundId' => 'no-such-round']);
+		$this->listener()->handle(new ObjectCreatedEvent(OrEntityFactory::make($booked, 'conference-slot')));
+		self::assertSame([], $this->store->saves);
+
+		$resolver = $this->createMock(ListenerSchemaResolver::class);
+		$resolver->method('guardSchemaSlug')->willReturn('conference-slot');
+		$objects = $this->createMock(ObjectService::class);
+		$objects->method('find')->willThrowException(new RuntimeException('database gone'));
+		$objects->expects($this->never())->method('saveObject');
+		$logger = new CapturingLogger();
+		$listener = new ConferenceInvitationSync($resolver, $objects, new ConferenceInvitations($objects), $logger);
+
+		$listener->handle(new ObjectCreatedEvent(OrEntityFactory::make($this->slot(state: 'booked', child: self::SAMI), 'conference-slot')));
+
+		self::assertCount(1, $logger->records);
+		self::assertSame('warning', $logger->records[0]['level']);
+		self::assertSame(['round' => self::ROUND, 'msg' => 'database gone'], $logger->records[0]['context']);
+	}//end testABookingInAnUnknownOrUnreadableRoundIsLeftAlone()
 
 	/**
 	 * The invitation statuses by child.
