@@ -160,4 +160,27 @@ class PortfolioSubmissionGuardTest extends TestCase {
 		$this->assertTrue($guard->check($context['object'], 'submit', '')->isAllowed());
 
 	}//end testTemplateWithNoSectionsAllows()
+
+	/**
+	 * Through checkTransition() the learner is read from the stored portfolio, so a
+	 * payload that renames the learner cannot let someone else hand it in.
+	 *
+	 * @return void
+	 */
+	public function testTheStoredLearnerDecidesWhoSubmits(): void {
+		$stored = new \OCA\OpenRegister\Db\ObjectEntity();
+		$stored->setObject(['id' => 'portfolio-1', 'learnerId' => 'pupil-1', 'templateId' => null]);
+		$payload = ['id' => 'portfolio-1', 'learnerId' => 'intruder', 'templateId' => null];
+		$guard = $this->makeGuard(null);
+
+		$byIntruder = $guard->checkTransition(
+			new \OCA\OpenRegister\Lifecycle\LifecycleGuardContext(object: $payload, stored: $stored, action: 'submit', userId: 'intruder')
+		);
+		$byPupil = $guard->checkTransition(
+			new \OCA\OpenRegister\Lifecycle\LifecycleGuardContext(object: $payload, stored: $stored, action: 'submit', userId: 'pupil-1')
+		);
+
+		$this->assertSame('Only the learner this portfolio belongs to can submit it.', $byIntruder->getMessage());
+		$this->assertTrue($byPupil->isAllowed());
+	}//end testTheStoredLearnerDecidesWhoSubmits()
 }//end class

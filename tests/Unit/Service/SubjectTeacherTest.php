@@ -124,4 +124,24 @@ class SubjectTeacherTest extends TestCase {
 			$copies->derive('final-grade', ['learnerRef' => self::FENNA, 'courseId' => self::WISKUNDE_A])
 		);
 	}//end testTheFinalGradeCopiesCarryTheTeacher()
+
+	/**
+	 * Only a final grade gets teacher copies, and rows OpenRegister answers as plain arrays are read too.
+	 *
+	 * @return void
+	 */
+	public function testOnlyAFinalGradeGetsCopiesAndArrayRowsAreRead(): void {
+		$objectService = $this->createMock(ObjectService::class);
+		$objectService->method('findAll')->willReturnCallback(
+			static fn (array $config): array => match ($config['filters']['schema']) {
+				'enrolment' => [['learnerRef' => self::FENNA, 'cohortId' => '3hvb', 'lifecycle' => 'active']],
+				default => [['cohortId' => '3hvb', 'courseId' => self::WISKUNDE_A, 'teacherId' => 'vo-docent-07']],
+			}
+		);
+		$teacher = new SubjectTeacher(objectService: $objectService, users: $this->users());
+		$row = ['learnerRef' => self::FENNA, 'courseId' => self::WISKUNDE_A];
+
+		self::assertSame([], $teacher->copies(slug: 'homework', row: $row));
+		self::assertSame(['teacherName' => 'Sander Bos', 'teacherRef' => 'vo-docent-07'], $teacher->copies(slug: 'final-grade', row: $row));
+	}//end testOnlyAFinalGradeGetsCopiesAndArrayRowsAreRead()
 }//end class

@@ -333,4 +333,46 @@ class WalletOfferDelegationServiceTest extends TestCase {
 
 		self::assertTrue($this->service()->check($object, 'offerToWallet', 'admin')->isAllowed());
 	}//end testGuardAllowsAnOfferableCredential()
+
+	/**
+	 * Without a subject id in the payload the learner is the subject; without either the guard refuses.
+	 *
+	 * @return void
+	 */
+	public function testTheLearnerStandsInForAMissingSubjectAndNeitherIsRefused(): void {
+		$this->clientService->expects($this->never())->method('newClient');
+
+		$learnerOnly = [
+			'kind' => 'badge',
+			'learnerId' => 'learner-8',
+			'openbadges3Payload' => ['credentialSubject' => ['name' => 'Noor']],
+		];
+		$nobody = ['kind' => 'badge', 'openbadges3Payload' => ['credentialSubject' => ['id' => '']]];
+
+		self::assertTrue($this->service()->check($learnerOnly, 'offerToWallet', 'admin')->isAllowed());
+		self::assertFalse($this->service()->check($nobody, 'offerToWallet', 'admin')->isAllowed());
+	}//end testTheLearnerStandsInForAMissingSubjectAndNeitherIsRefused()
+
+	/**
+	 * An offer uri without a path segment carries no offer reference and fails closed.
+	 *
+	 * @return void
+	 */
+	public function testAnOfferUriWithoutPathFailsClosed(): void {
+		$this->appConfig->method('getValueString')->willReturn('token-abc');
+
+		$response = $this->createMock(IResponse::class);
+		$response->method('getBody')->willReturn(json_encode(['credentialOfferUri' => 'https://openconnector.example/']));
+
+		$client = $this->createMock(IClient::class);
+		$client->method('post')->willReturn($response);
+		$this->clientService->method('newClient')->willReturn($client);
+
+		$saved = $this->service()->offer(
+			credential: ['kind' => 'diploma', 'learnerId' => 'learner-9', 'openbadges3Payload' => ['credentialSubject' => ['id' => 'urn:x']]]
+		);
+
+		self::assertSame('OpenConnector returned no usable credentialOfferUri for the wallet offer.', $saved['walletOfferError']);
+		self::assertArrayNotHasKey('walletAttestationRef', $saved);
+	}//end testAnOfferUriWithoutPathFailsClosed()
 }//end class

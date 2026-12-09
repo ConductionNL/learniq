@@ -478,4 +478,27 @@ class ItemAnalysisRecomputeHandlerTest extends TestCase {
 			self::assertFalse($write['rbac'], 'item-revision-flag is written with _rbac: false');
 		}
 	}//end testAnalysisRowsAreWrittenAsTheSystem()
+
+	/**
+	 * An event that is no transition is ignored before anything is resolved or read.
+	 *
+	 * @return void
+	 */
+	public function testAnEventThatIsNoTransitionIsIgnored(): void {
+		$objectService = $this->createMock(ObjectService::class);
+		$objectService->expects(self::never())->method('findAll');
+		$objectService->expects(self::never())->method('saveObject');
+		$schemas = $this->createMock(\OCA\Learniq\Kernel\Contracts\ListenerSchemaResolverInterface::class);
+		$schemas->expects(self::never())->method('eventRegister');
+		$handler = new ItemAnalysisRecomputeHandler(
+			$objectService,
+			$this->createMock(\OCA\Learniq\Kernel\Contracts\ItemAnalysisServiceInterface::class),
+			$this->createMock(ITimeFactory::class),
+			$schemas
+		);
+
+		$handler->handle(new \OCP\EventDispatcher\Event());
+
+		self::assertSame([], $this->savedObjects);
+	}//end testAnEventThatIsNoTransitionIsIgnored()
 }//end class

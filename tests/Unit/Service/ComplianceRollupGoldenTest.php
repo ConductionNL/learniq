@@ -168,4 +168,30 @@ class ComplianceRollupGoldenTest extends TestCase {
 
 		return $named;
 	}//end named()
+
+	/**
+	 * A date shaped like ISO that is no real date counts as neither overdue nor expired.
+	 *
+	 * @return void
+	 */
+	public function testAnImpossibleIsoDateCountsAsNoDate(): void {
+		$store = [
+			'learner-profile' => [['id' => 'p-eva', 'ncUserId' => 'eva', 'department' => 'Ops', 'lifecycle' => 'active']],
+			'enrolment' => [['learnerId' => 'eva', 'mandatory' => true, 'lifecycle' => 'active', 'dueDate' => '2026-99-99']],
+			'credential' => [['learnerId' => 'eva', 'expiresAt' => '2020-13-45', 'lifecycle' => 'issued']],
+		];
+		$service = $this->createMock(ObjectService::class);
+		$service->method('findAll')->willReturnCallback(
+			static fn (array $config): array => ($store[(string)$config['filters']['schema']] ?? [])
+		);
+
+		$rollup = (new ComplianceRollupService($service, new RegulationAudienceResolver(), $this->createMock(ExternalTrainingService::class)))
+			->byDepartment(new DateTimeImmutable('2026-03-15T08:00:00', new DateTimeZone('UTC')));
+
+		self::assertCount(1, $rollup);
+		self::assertSame(
+			['Ops', 1, 0, 0, 0],
+			[$rollup[0]['department'], $rollup[0]['learners'], $rollup[0]['overdue'], $rollup[0]['upcomingDeadlines'], $rollup[0]['expiredCredentials']]
+		);
+	}//end testAnImpossibleIsoDateCountsAsNoDate()
 }//end class

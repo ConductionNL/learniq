@@ -190,4 +190,21 @@ class BpvHoursReminderTest extends TestCase {
 		self::assertSame(expected: 404, actual: $none['status']);
 		self::assertSame(expected: 503, actual: $failed['status']);
 	}//end testNothingWaitingIs404AndAFailureIs503()
+
+	/**
+	 * A blank company answers 404 without reading; placements OpenRegister answers as entities are read too.
+	 *
+	 * @return void
+	 */
+	public function testABlankCompanyIs404AndEntityPlacementsAreRead(): void {
+		$blank = $this->reminder(placements: [], waiting: [], fails: true)->remind(user: $this->ruud(), company: '  ');
+		$entity = $this->reminder(
+			placements: [\OCA\Learniq\Tests\Support\OrEntityFactory::make(self::placement(id: 'p-milan'), 'bpv-placement')],
+			waiting: ['p-milan']
+		)->remind(user: $this->ruud(), company: 'Van Dijk Machinebouw', now: new DateTimeImmutable(self::NOW));
+
+		self::assertSame(expected: ['status' => 404, 'reminded' => 0, 'skipped' => 0], actual: $blank);
+		self::assertSame(expected: ['status' => 200, 'reminded' => 1, 'skipped' => 0], actual: $entity);
+		self::assertSame(expected: [['p-milan', BpvHoursReminder::SENT]], actual: $this->saves);
+	}//end testABlankCompanyIs404AndEntityPlacementsAreRead()
 }//end class
