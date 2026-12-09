@@ -165,9 +165,12 @@ class LearnerGroupLabelTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheRestampSkipsAMissingProfileAndLogsAFailure(): void {
-		$restamp = new LearnerGroupLabelRestamp(objectService: $this->objects(), users: $this->users(), logger: new NullLogger());
-		self::assertFalse($restamp->restamp(''));
-		self::assertFalse($restamp->restamp('no-such-profile'));
+		$unknown = $this->createMock(ObjectService::class);
+		$unknown->expects(self::once())->method('findAll')->willReturn([['id' => 'someone-else']]);
+		$unknown->expects(self::never())->method('saveObject');
+		$restamp = new LearnerGroupLabelRestamp(objectService: $unknown, users: $this->users(), logger: new NullLogger());
+		self::assertFalse($restamp->restamp(''), 'an empty id is never read');
+		self::assertFalse($restamp->restamp('no-such-profile'), 'only the profile read, no group derived');
 
 		$failing = $this->createMock(ObjectService::class);
 		$failing->method('findAll')->willThrowException(new RuntimeException('store down'));
