@@ -257,4 +257,61 @@ class ReportCardPublishHandlerTest extends TestCase {
 		self::assertCount(1, $this->store->reads, 'A card without a learner reads no profile.');
 
 	}//end testEmptyParentIdsAndLearnerlessCardsAreSkipped()
+
+	/**
+	 * The handler over a subject-rows writer double and a register without profiles.
+	 *
+	 * @param \OCA\Learniq\Kernel\Contracts\ReportSubjectGradeRowsInterface $rows   The writer.
+	 * @param \OCA\Learniq\Tests\Support\CapturingLogger                    $logger The logger.
+	 *
+	 * @return ReportCardPublishHandler
+	 */
+	private function handlerOver(\OCA\Learniq\Kernel\Contracts\ReportSubjectGradeRowsInterface $rows, \OCA\Learniq\Tests\Support\CapturingLogger $logger): ReportCardPublishHandler {
+		$objectService = $this->createMock(ObjectService::class);
+		$objectService->method('findAll')->willReturn([]);
+
+		return new ReportCardPublishHandler(
+			$objectService,
+			$this->createMock(ITimeFactory::class),
+			$logger,
+			\OCA\Learniq\Tests\Support\TransitionScope::resolver(),
+			$this->createMock(\OCP\L10N\IFactory::class),
+			$rows
+		);
+	}//end handlerOver()
+
+	/**
+	 * A failing subject-row write is logged with the card id and does not throw.
+	 *
+	 * @return void
+	 */
+	public function testAFailingSubjectRowWriteIsLogged(): void {
+		$rows = $this->createMock(\OCA\Learniq\Kernel\Contracts\ReportSubjectGradeRowsInterface::class);
+		$rows->expects(self::once())->method('replace')->willThrowException(new \RuntimeException('schema missing'));
+		$logger = new \OCA\Learniq\Tests\Support\CapturingLogger();
+
+		$this->handlerOver($rows, $logger)->handle($this->makeEvent(['id' => 'card-9', 'learnerId' => 'learner-9']));
+
+		$warnings = array_values(array_filter($logger->records, static fn (array $r): bool => $r['level'] === 'warning'));
+		self::assertSame([['id' => 'card-9', 'msg' => 'schema missing']], array_column($warnings, 'context'));
+	}//end testAFailingSubjectRowWriteIsLogged()
+
+	/**
+	 * Another event, or a report card moving to another state, writes nothing.
+	 *
+	 * @return void
+	 */
+	public function testOtherEventsAndStatesWriteNothing(): void {
+		$rows = $this->createMock(\OCA\Learniq\Kernel\Contracts\ReportSubjectGradeRowsInterface::class);
+		$rows->expects(self::never())->method('replace');
+		$handler = $this->handlerOver($rows, new \OCA\Learniq\Tests\Support\CapturingLogger());
+
+		$handler->handle(new \OCP\EventDispatcher\Event());
+
+		$event = $this->createMock(ObjectTransitionedEvent::class);
+		$event->method('getRegister')->willReturn('learniq');
+		$event->method('getSchema')->willReturn('report-card');
+		$event->method('getTo')->willReturn('published-to-learner');
+		$handler->handle($event);
+	}//end testOtherEventsAndStatesWriteNothing()
 }//end class
