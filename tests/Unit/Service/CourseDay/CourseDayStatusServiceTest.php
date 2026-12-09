@@ -184,4 +184,33 @@ class CourseDayStatusServiceTest extends TestCase {
 
 		self::assertSame(3 + 2 + 1 + 1, CourseDayStatusService::participants(bookings: $bookings, enrolments: $enrolments));
 	}//end testPlacesCountBookingsAndEnrolmentsOnce()
+
+	/**
+	 * The places taken on a course day are its booked places and its loose enrolments.
+	 *
+	 * @return void
+	 */
+	public function testPlacesTakenOnCountsTheDay(): void {
+		$this->day(extra: 1);
+
+		self::assertSame(5, $this->service()->placesTakenOn(cohortId: 'c-22'));
+	}//end testPlacesTakenOnCountsTheDay()
+
+	/**
+	 * Another day whose maximum is no count has no free-place limit, and a
+	 * session without a valid start gives no date.
+	 *
+	 * @return void
+	 */
+	public function testAnAlternativeWithoutACountedMaximumIsOpenEnded(): void {
+		$this->day();
+		$this->rows['cohort'][] = ['id' => 'c-29', 'name' => 'Hybride 29 okt', 'courseId' => 'hybride', 'capacity' => 'twelve'];
+		$this->rows['session'][] = ['id' => 's-x', 'cohortId' => 'c-29', 'startsAt' => 'soon'];
+		$this->rows['session'][] = ['id' => 's-y', 'cohortId' => 'c-29', 'startsAt' => '2026-10-29T09:00:00+01:00'];
+
+		self::assertSame(
+			[['id' => 'c-29', 'name' => 'Hybride 29 okt', 'date' => '2026-10-29', 'free' => null]],
+			$this->service()->alternatives(cohortId: 'c-22')
+		);
+	}//end testAnAlternativeWithoutACountedMaximumIsOpenEnded()
 }//end class
