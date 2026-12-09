@@ -270,4 +270,40 @@ class ExampleSetLoadCommandTest extends TestCase {
 
 		self::assertStringContainsString(needle: 'Conference invitations: 27 written.', haystack: $tester->getDisplay());
 	}//end testTheLoadWritesTheConferenceInvitations()
+
+	/**
+	 * The optional lesson dates are written and counted; a failing write of
+	 * either the dates or the invitations is reported and does not fail the load.
+	 *
+	 * @return void
+	 */
+	public function testOptionalLessonDatesAndFailingFollowUpWrites(): void {
+		$lessons = $this->getMockBuilder(\OCA\Learniq\Service\ElectiveLessonRows::class)
+			->disableOriginalConstructor()
+			->onlyMethods(['syncOpenOffers'])
+			->getMock();
+		$lessons->expects(self::exactly(2))->method('syncOpenOffers')->willReturnOnConsecutiveCalls(5, self::throwException(new RuntimeException('lesson schema missing')));
+		$invitations = $this->getMockBuilder(\OCA\Learniq\Service\ConferenceInvitations::class)
+			->disableOriginalConstructor()
+			->onlyMethods(['syncAllRounds'])
+			->getMock();
+		$invitations->method('syncAllRounds')->willThrowException(new RuntimeException('round schema missing'));
+
+		$command = new ExampleSetLoadCommand(
+			$this->sets(known: true, result: ['objects' => 1, 'skipped' => 0]),
+			$this->portals(accounts: null),
+			$this->grants(result: null),
+			$lessons,
+			$invitations
+		);
+
+		$first = new CommandTester($command);
+		self::assertSame(0, $first->execute(['set' => 'mbo', '--no-accounts' => true]));
+		self::assertStringContainsString('Optional lesson dates: 5 written or removed.', $first->getDisplay());
+		self::assertStringContainsString('Conference invitations were not written: round schema missing', $first->getDisplay());
+
+		$second = new CommandTester($command);
+		self::assertSame(0, $second->execute(['set' => 'mbo', '--no-accounts' => true]));
+		self::assertStringContainsString('Optional lesson dates were not written: lesson schema missing', $second->getDisplay());
+	}//end testOptionalLessonDatesAndFailingFollowUpWrites()
 }//end class
