@@ -19,6 +19,7 @@ namespace OCA\Learniq\Tests\Unit\Service\Keuzedeel;
 use OCA\Learniq\Service\Keuzedeel\KeuzedeelStore;
 use OCA\Learniq\Tests\Support\OrEntityFactory;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Service\ObjectService;
 use PHPUnit\Framework\TestCase;
 
@@ -52,6 +53,30 @@ class KeuzedeelStoreTest extends TestCase {
 		self::assertNull(actual: $store->offer(''));
 		self::assertSame(expected: ['kc-1'], actual: array_column($store->choices(['learnerId' => 'milan']), 'id'));
 	}//end testOfferAndChoices()
+
+	/**
+	 * A choice is saved as the system into the keuzedeel-choice schema and comes back as stored.
+	 *
+	 * @return void
+	 */
+	public function testSaveChoiceWritesWithoutRbac(): void {
+		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$objects->expects(self::once())
+			->method('saveObject')
+			->willReturnCallback(
+				static function (array $object, ObjectSaveOptions $options, bool $_rbac = true): ObjectEntity {
+					self::assertSame(expected: 'learniq', actual: $options->target->register);
+					self::assertSame(expected: 'keuzedeel-choice', actual: $options->target->schema);
+					self::assertFalse(condition: $_rbac);
+					return OrEntityFactory::make($object + ['id' => 'kc-9'], 'keuzedeel-choice');
+				}
+			);
+
+		$saved = (new KeuzedeelStore(objectService: $objects))->saveChoice(['learnerId' => 'milan', 'offerId' => 'kd-prog']);
+
+		self::assertSame(expected: 'kc-9', actual: $saved['id']);
+		self::assertSame(expected: 'kd-prog', actual: $saved['offerId']);
+	}//end testSaveChoiceWritesWithoutRbac()
 
 	/**
 	 * The store over an in-memory register.
