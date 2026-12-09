@@ -307,4 +307,82 @@ class ExternalTrainingServiceTest extends TestCase {
 		$this->assertSame($profileId, $payload['learnerId']);
 		$this->assertSame('r.devries', $payload['learnerUserId']);
 	}//end testTheManualCredentialCarriesTheProfilesUserId()
+
+	/**
+	 * A revoked or expired credential, and one whose expiry cannot be read,
+	 * do not cover; an unreadable external-record expiry does not either.
+	 *
+	 * @return void
+	 */
+	public function testRevokedExpiredAndUnreadableExpiriesDoNotCover(): void {
+		$now = new DateTimeImmutable(self::NOW);
+		$svc = $this->serviceReturning(
+			[
+				'credential' => [
+					['lifecycle' => 'revoked', 'expiresAt' => '2030-01-01T00:00:00Z'],
+					OrEntityFactory::make(['lifecycle' => 'expired'], 'credential'),
+					['lifecycle' => 'issued', 'expiresAt' => 'not a date'],
+				],
+				'external-training-record' => [['lifecycle' => 'verified', 'validUntil' => 'also not a date']],
+			]
+		);
+
+		$this->assertFalse($svc->isLearnerCovered('learner-1', 'NIS2', $now));
+		$this->assertNull($svc->coveringEvidenceClass('learner-1', 'NIS2', $now));
+
+		$valid = $this->serviceReturning(
+			['credential' => [['lifecycle' => 'revoked'], ['lifecycle' => 'issued', 'expiresAt' => '2030-01-01T00:00:00Z']]]
+		);
+		$this->assertSame('credential', $valid->coveringEvidenceClass('learner-1', 'NIS2', $now), 'a revoked row is skipped, not decisive');
+	}//end testRevokedExpiredAndUnreadableExpiriesDoNotCover()
+
+	/**
+	 * Bulk entry without any learner creates nothing; the optional validity and
+	 * evidence note are copied when given.
+	 *
+	 * @return void
+	 */
+	public function testBulkRecordWithoutLearnersAndWithOptionalFields(): void {
+		$saved = [];
+		$objectService = $this->createMock(ObjectService::class);
+		$objectService->method('saveObject')->willReturnCallback(
+			static function (array $object, ObjectSaveOptions $options = new ObjectSaveOptions()) use (&$saved) {
+				$saved[] = $object;
+				return OrEntityFactory::make($object, (string)$options->target->schema);
+			}
+		);
+		$svc    = new ExternalTrainingService($objectService, $this->createMock(LoggerInterface::class));
+		$shared = [
+			'title' => 'BHV',
+			'provider' => 'Rode Kruis',
+			'completedAt' => '2026-06-10T10:00:00Z',
+			'submittedBy' => 'officer-1',
+			'tenant_id' => 'tenant-a',
+			'validUntil' => '2027-06-10',
+			'evidenceNote' => 'Presentielijst',
+		];
+
+		$this->assertSame('', $svc->bulkRecord(['', ''], $shared));
+		$this->assertSame([], $saved);
+
+		$this->assertNotSame('', $svc->bulkRecord(['learner-1'], $shared));
+		$this->assertSame('2027-06-10', $saved[0]['validUntil']);
+		$this->assertSame('Presentielijst', $saved[0]['evidenceNote']);
+		$this->assertArrayNotHasKey('regulationSlug', $saved[0]);
+	}//end testBulkRecordWithoutLearnersAndWithOptionalFields()
+
+	/**
+	 * A record without a learner reads no profile and carries no user id.
+	 *
+	 * @return void
+	 */
+	public function testAManualCredentialWithoutALearnerReadsNoProfile(): void {
+		$objectService = $this->createMock(ObjectService::class);
+		$objectService->expects($this->never())->method('find');
+		$svc = new ExternalTrainingService($objectService, $this->createMock(LoggerInterface::class));
+
+		$payload = $svc->buildManualCredentialPayload(['completedAt' => '2026-06-10T10:00:00Z'], 'officer-1');
+		$this->assertSame('', $payload['learnerId']);
+		$this->assertNull($payload['learnerUserId']);
+	}//end testAManualCredentialWithoutALearnerReadsNoProfile()
 }//end class
