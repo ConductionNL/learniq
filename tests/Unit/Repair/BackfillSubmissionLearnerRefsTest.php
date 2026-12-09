@@ -252,4 +252,13 @@ class BackfillSubmissionLearnerRefsTest extends TestCase {
 
 		self::assertCount(450, $this->store->saves);
 	}//end testWalksEveryPage()
+
+	/**
+	 * The step names what it does.
+	 *
+	 * @return void
+	 */
+	public function testTheStepNamesWhatItDoes(): void {
+		self::assertSame('Stamp the learner profiles on existing submissions so the portal can show them', $this->makeStep()->getName());
+	}//end testTheStepNamesWhatItDoes()
 }//end class

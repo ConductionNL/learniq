@@ -84,7 +84,8 @@ class GuardianDocumentsTest extends TestCase {
 				return array_values(
 					array_filter(
 						$rows,
-						static fn (array $row): bool => ($row['_schema'] ?? null) === $schema
+						static fn (array|\OCA\OpenRegister\Db\ObjectEntity $row): bool => is_object($row) === true
+							|| ($row['_schema'] ?? null) === $schema
 							|| (isset($row['_schema']) === false && $schema !== 'permission-response')
 					)
 				);
@@ -187,6 +188,12 @@ class GuardianDocumentsTest extends TestCase {
 		self::assertSame(['Schoolgids 2026-2027'], array_column($entries, 'title'));
 		self::assertFalse($entries[0]['isNew']);
 		self::assertSame('school-document', $entries[0]['file']['schema']);
+
+		$entity = $this->reader(
+			[\OCA\Learniq\Tests\Support\OrEntityFactory::make(['id' => 'sd-4', 'schoolId' => 'wilg', 'lifecycle' => 'published', 'audience' => 'guardians', 'title' => 'Jaarkalender'], 'school-document')],
+			['sd-4' => [$this->file(id: 84, name: 'kalender.pdf', saved: $old)]]
+		)->schoolPapers('wilg');
+		self::assertSame(['Jaarkalender'], array_column($entity, 'title'), 'a paper read as an entity is offered like a row');
 	}//end testASchoolsPapersForGuardiansAreOfferedAndNothingElse()
 
 	/**

@@ -235,4 +235,14 @@ class CompetencyAlignmentNormaliserTest extends TestCase {
 		);
 
 	}//end testStaleDepthReadsAsNullWithoutDroppingTheLink()
+
+	/**
+	 * A flat list that is not a list holds no ids.
+	 *
+	 * @return void
+	 */
+	public function testAFlatValueThatIsNoListHoldsNoIds(): void {
+		self::assertSame([], $this->normaliser->flatIds(raw: 'comp-1'));
+		self::assertSame([], $this->normaliser->flatIds(raw: null));
+	}//end testAFlatValueThatIsNoListHoldsNoIds()
 }//end class
