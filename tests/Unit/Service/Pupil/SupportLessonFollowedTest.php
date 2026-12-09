@@ -77,5 +77,11 @@ class SupportLessonFollowedTest extends TestCase {
 		$undated = $followed->pick(signUps: [['status' => 'placed', 'offerName' => 'Huiswerkklas']], today: '2026-10-05');
 		$line    = $followed->line(signUp: $undated, offer: null);
 		self::assertSame(expected: ['Huiswerkklas', null], actual: [$line['name'], $line['from']]);
+
+		$datedFirst = [
+			['offerId' => 'off-dated', 'status' => 'placed', 'lessonStartsAt' => '2026-10-06T14:00:00+02:00'],
+			['offerId' => 'off-undated', 'status' => 'placed'],
+		];
+		self::assertSame(expected: 'off-dated', actual: $followed->pick(signUps: $datedFirst, today: '2026-10-05')['offerId'], message: 'an undated place never comes before a dated one');
 	}//end testNoSupportLessonWithoutAComingPlace()
 }//end class

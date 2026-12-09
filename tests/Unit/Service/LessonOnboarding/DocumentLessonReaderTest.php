@@ -287,4 +287,28 @@ class DocumentLessonReaderTest extends TestCase {
 			$lesson['sections']
 		);
 	}//end testEverySectionShape()
+
+	/**
+	 * Fifty pictures reach the limit and the lesson says so; a file whose
+	 * content cannot be read still gives its text, without pictures.
+	 *
+	 * @return void
+	 */
+	public function testTheImageLimitAndAnUnreadableFile(): void {
+		$image = ['type' => 'image', 'target' => 'word/media/image1.png', 'external' => false, 'name' => 'a', 'description' => ''];
+		FakeDocumentExtractor::$next = ['title' => 'Plaatjes', 'sections' => [['heading' => 'Veel', 'blocks' => array_fill(0, DocxLessonReader::MAX_IMAGES, $image)]]];
+
+		$lesson = $this->reader()->read(file: $this->file())['lesson'];
+		self::assertCount(DocxLessonReader::MAX_IMAGES, $lesson['sections'][0]['images']);
+		self::assertSame(['Only the first 50 images were taken'], $lesson['notes']);
+
+		$unreadable = $this->createMock(File::class);
+		$unreadable->method('getContent')->willThrowException(new RuntimeException('locked'));
+		FakeDocumentExtractor::$next = ['title' => 'Tekst', 'sections' => [['heading' => 'Kop', 'blocks' => [['type' => 'paragraph', 'text' => 'Een'], $image]]]];
+
+		self::assertSame(
+			['title' => 'Tekst', 'sections' => [['heading' => 'Kop', 'paragraphs' => ['Een'], 'images' => [], 'notes' => '']], 'notes' => []],
+			$this->reader()->read(file: $unreadable)['lesson']
+		);
+	}//end testTheImageLimitAndAnUnreadableFile()
 }//end class

@@ -226,4 +226,20 @@ class EnrolmentProgressEvaluatorTest extends TestCase {
 		);
 		self::assertSame('lesson', $queries[1]['filters']['schema']);
 	}//end testTheCompletionQueryAndEntityRowsAsRecorded()
+
+	/**
+	 * An untied completion counts only after the enrolment started; without
+	 * a readable start or completion time it does not count.
+	 *
+	 * @return void
+	 */
+	public function testAnUntiedCompletionNeedsReadableTimes(): void {
+		$evaluator = new EnrolmentProgressEvaluator($this->createMock(ObjectService::class));
+		$enrolment = ['id' => 'enrol-1', '@self' => ['created' => '2026-09-01T09:00:00+00:00']];
+
+		self::assertTrue($evaluator->belongsToEnrolment(completion: ['completedAt' => '2026-09-02T09:00:00+00:00'], enrolment: $enrolment));
+		self::assertFalse($evaluator->belongsToEnrolment(completion: ['completedAt' => '2026-08-31T09:00:00+00:00'], enrolment: $enrolment));
+		self::assertFalse($evaluator->belongsToEnrolment(completion: ['completedAt' => 'yesterday-ish'], enrolment: $enrolment));
+		self::assertFalse($evaluator->belongsToEnrolment(completion: ['completedAt' => '2026-09-02T09:00:00+00:00'], enrolment: ['id' => 'enrol-1']));
+	}//end testAnUntiedCompletionNeedsReadableTimes()
 }//end class

@@ -245,6 +245,7 @@ class SegmentServiceTest extends TestCase {
 		};
 
 		self::assertSame('mbo', $this->service([$entity])->currentSegment());
+		self::assertSame('corporate', $this->service(['po', 42])->currentSegment(), 'a row that is no object or array names no segment');
 	}//end testReadsEntitiesThroughJsonSerialize()
 
 	/**

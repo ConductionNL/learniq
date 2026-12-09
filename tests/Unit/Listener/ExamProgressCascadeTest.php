@@ -133,4 +133,22 @@ class ExamProgressCascadeTest extends TestCase {
 
 		return new ExamProgressCascade(restamp: $restamp, objectService: $objects, schemas: TransitionScope::resolver());
 	}//end cascade()
+
+	/**
+	 * A new object whose schema cannot be read, and a sitting without
+	 * cohorts, restamp nobody.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableNewObjectAndACohortlessSittingRestampNobody(): void {
+		$cascade = $this->cascade();
+
+		$event = $this->createMock(originalClassName: ObjectCreatedEvent::class);
+		$event->method('getObject')->willThrowException(new \RuntimeException('object gone'));
+		$cascade->handle($event);
+
+		$cascade->handle($this->transitioned(schema: 'exam-sitting', to: 'planned', object: ['cohortIds' => [7, null]]));
+
+		self::assertSame(expected: [], actual: $this->restamped);
+	}//end testAnUnreadableNewObjectAndACohortlessSittingRestampNobody()
 }//end class

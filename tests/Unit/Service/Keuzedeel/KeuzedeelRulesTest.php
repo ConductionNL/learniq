@@ -62,6 +62,12 @@ class KeuzedeelRulesTest extends TestCase {
 			actual: $rules->line([self::OFFER], $mine, new DateTimeImmutable('2026-10-05'))
 		);
 		self::assertNull(actual: $rules->line([], [], new DateTimeImmutable('2026-10-05')));
+
+		$unnamed = [['offerId' => 'kd-1', 'period' => '3', 'offerName' => '  ', 'lifecycle' => 'chosen']];
+		self::assertSame(
+			expected: 'Keuzedeel periode 3: gekozen',
+			actual: $rules->line([self::OFFER], $unnamed, new DateTimeImmutable('2026-10-05'))
+		);
 	}//end testChosenAndNothing()
 
 	/**

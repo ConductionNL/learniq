@@ -132,4 +132,23 @@ class PastCourseDaysJobTest extends TestCase {
 		$job = new PastCourseDaysJob($time, $projection, new NullLogger());
 		(new ReflectionMethod($job, 'run'))->invoke($job, null);
 	}//end runAt()
+
+	/**
+	 * A failing read stops the run with a warning instead of failing the job.
+	 *
+	 * @return void
+	 */
+	public function testAFailingReadStopsEarlyWithAWarning(): void {
+		$time = $this->createMock(ITimeFactory::class);
+		$time->method('now')->willReturn(new DateTimeImmutable('2026-10-09 07:00', new DateTimeZone('Europe/Amsterdam')));
+		$projection = $this->createMock(EmployerBookingProjection::class);
+		$projection->method('many')->willThrowException(new \RuntimeException('register down'));
+		$projection->expects(self::never())->method('project');
+		$logger = new \OCA\Learniq\Tests\Support\CapturingLogger();
+
+		$job = new PastCourseDaysJob($time, $projection, $logger);
+		(new ReflectionMethod($job, 'run'))->invoke($job, null);
+
+		self::assertSame([['level' => 'warning', 'message' => '[PastCourseDaysJob] Stopped early: {msg}', 'context' => ['msg' => 'register down']]], $logger->records);
+	}//end testAFailingReadStopsEarlyWithAWarning()
 }//end class

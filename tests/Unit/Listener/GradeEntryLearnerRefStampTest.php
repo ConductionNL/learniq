@@ -267,4 +267,18 @@ class GradeEntryLearnerRefStampTest extends TestCase {
 		self::assertContains(ObjectCreatingEvent::class . ' => ' . GradeEntryLearnerRefStamp::class, $registered);
 		self::assertContains(ObjectUpdatingEvent::class . ' => ' . GradeEntryLearnerRefStamp::class, $registered);
 	}//end testTheStampIsRegisteredForCreateAndUpdate()
+
+	/**
+	 * A failed lookup on an update without a stored state stamps null.
+	 *
+	 * @return void
+	 */
+	public function testAFailedLookupOnAnUpdateWithoutStoredStateStampsNull(): void {
+		$stamp = $this->makeStamp();
+		$this->store->failReads = 'database gone';
+		$event = new ObjectUpdatingEvent(OrEntityFactory::make(['id' => 'ge-1', 'learnerId' => 'pupil-1', 'learnerRef' => 'lp-2'], 'grade-entry'));
+		$stamp->handle($event);
+
+		self::assertSame(['learnerRef' => null], $event->getModifiedData());
+	}//end testAFailedLookupOnAnUpdateWithoutStoredStateStampsNull()
 }//end class

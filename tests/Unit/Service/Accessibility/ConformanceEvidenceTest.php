@@ -296,4 +296,23 @@ class ConformanceEvidenceTest extends TestCase {
 		self::assertNull($service->publishedStatement(statementId: 'draft'));
 		self::assertNull($service->publishedStatement(statementId: 'bare'));
 	}//end testADraftIsNeverServedEvenWhenTheFilterIsIgnored()
+
+	/**
+	 * Rows OpenRegister hands back as plain arrays are read as they are, and
+	 * the catalogue reads its file once per instance.
+	 *
+	 * @return void
+	 */
+	public function testPlainArrayRowsAndACatalogueReadOnce(): void {
+		$draft = array_merge(self::statement(), ['id' => 'statement-0', 'lifecycle' => 'draft']);
+		$service = $this->service(bySchema: ['accessibility-statement' => [$draft, self::statement()]]);
+
+		self::assertSame(self::statement(), $service->publishedStatement(statementId: 'statement-1'));
+		self::assertNull($service->publishedStatement(statementId: 'statement-0'));
+
+		$catalogue = new WcagCriteriaCatalogue();
+		$first = $catalogue->all();
+		self::assertSame($first, $catalogue->all());
+		self::assertCount(50, $first);
+	}//end testPlainArrayRowsAndACatalogueReadOnce()
 }//end class

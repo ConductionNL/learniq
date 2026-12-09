@@ -252,4 +252,23 @@ class ApiContractMiddlewareTest extends TestCase {
 
 		return $property->getValue($response);
 	}//end headersOf()
+
+	/**
+	 * When the request URI does not carry the path info (a rewrite), the
+	 * successor link is the bare successor path.
+	 *
+	 * @return void
+	 */
+	public function testARewrittenUriLinksTheBareSuccessor(): void {
+		$request = $this->createMock(originalClassName: IRequest::class);
+		$request->method('getPathInfo')->willReturn('/apps/learniq/api/things/7');
+		$request->method('getRequestUri')->willReturn('/school/rooster');
+		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager->method('getAppVersion')->willReturn('1.2.3');
+
+		$response = (new ApiContractMiddleware(request: $request, appManager: $appManager))
+			->afterController(controller: null, methodName: 'any', response: new JSONResponse(data: ['id' => 7]));
+
+		$this->assertSame(expected: '</apps/learniq/api/v1/things/7>; rel="successor-version"', actual: $this->headersOf(response: $response)['Link']);
+	}//end testARewrittenUriLinksTheBareSuccessor()
 }//end class

@@ -211,4 +211,24 @@ class ElectiveOfferCopiesTest extends TestCase {
 		self::assertSame(expected: '12 places left', actual: $copies['placesLeftLine']);
 		self::assertSame(expected: ['nl'], actual: $this->languages);
 	}//end testTheLineIsWrittenInTheInstancesLanguage()
+
+	/**
+	 * A lesson without a start, or with a start that is not a time, is never
+	 * the next lesson.
+	 *
+	 * @return void
+	 */
+	public function testALessonWithoutAReadableStartIsSkipped(): void {
+		$this->sessions = [
+			['id' => 'past', 'startsAt' => '', 'endsAt' => '2026-10-06T16:10:00+02:00', 'location' => 'x'],
+			['id' => 'tue-6', 'startsAt' => 'next tuesday-ish', 'endsAt' => '2026-10-06T16:10:00+02:00', 'location' => 'y'],
+			['id' => 'tue-13', 'startsAt' => '2026-10-13T15:20:00+02:00', 'endsAt' => '2026-10-13T16:10:00+02:00', 'location' => '2.14'],
+		];
+		$this->signUps = [];
+
+		$copies = $this->copies()->copies(offer: $this->offer(), now: new DateTimeImmutable('2026-10-05T12:00:00+02:00'));
+
+		self::assertSame(expected: '2026-10-13T15:20:00+02:00', actual: $copies['nextLessonStartsAt']);
+		self::assertSame(expected: '2.14', actual: $copies['nextLessonLocation']);
+	}//end testALessonWithoutAReadableStartIsSkipped()
 }//end class

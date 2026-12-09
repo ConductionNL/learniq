@@ -110,4 +110,45 @@ class CredentialReissueControllerTest extends TestCase {
 		self::assertSame(202, $response->getStatus());
 		self::assertSame([[CredentialReissueJob::class, ['courseId' => 'c-1', 'runId' => 'run-abc', 'reason' => 'Nieuwe tekst', 'by' => 'hr.jansen']]], $this->queued);
 	}//end testHrPreviewsAndQueuesARunWithAReason()
+
+	/**
+	 * Without a session the preview is refused; an admin sees the last run's
+	 * summary, or a queued run when the run has not reported yet.
+	 *
+	 * @return void
+	 */
+	public function testNoSessionIsRefusedAndAnAdminSeesTheLastRun(): void {
+		$build = function (?IUser $user, ?array $summary): CredentialReissueController {
+			$session = $this->createMock(IUserSession::class);
+			$session->method('getUser')->willReturn($user);
+			$groupManager = $this->createMock(IGroupManager::class);
+			$groupManager->method('isAdmin')->with('admin')->willReturn(true);
+			$groupManager->expects(self::never())->method('isInGroup');
+			$config = $this->createMock(IAppConfig::class);
+			$config->method('getValueString')->willReturnCallback(
+				static fn (string $app, string $key, string $default = ''): string => ($key === 'reissue_last_' . md5('c-1') ? 'run-7' : 'unexpected key ' . $key)
+			);
+			$reissues = $this->createMock(CredentialReissueService::class);
+			$reissues->method('preview')->willReturn(['issued' => 3, 'revoked' => 0, 'expired' => 0]);
+			$reissues->method('summary')->with('run-7')->willReturn($summary);
+
+			return new CredentialReissueController(
+				request: $this->createMock(IRequest::class),
+				userSession: $session,
+				groupManager: $groupManager,
+				reissues: $reissues,
+				jobs: $this->createMock(IJobList::class),
+				random: $this->createMock(ISecureRandom::class),
+				config: $config
+			);
+		};
+
+		self::assertSame(403, $build(null, null)->preview(courseId: 'c-1')->getStatus());
+
+		$admin = $this->createMock(IUser::class);
+		$admin->method('getUID')->willReturn('admin');
+		self::assertSame(['runId' => 'run-7', 'status' => 'queued'], $build($admin, null)->preview(courseId: 'c-1')->getData()['lastRun']);
+		$done = ['runId' => 'run-7', 'status' => 'done', 'reissued' => 3];
+		self::assertSame(['issued' => 3, 'revoked' => 0, 'expired' => 0, 'lastRun' => $done], $build($admin, $done)->preview(courseId: 'c-1')->getData());
+	}//end testNoSessionIsRefusedAndAnAdminSeesTheLastRun()
 }//end class

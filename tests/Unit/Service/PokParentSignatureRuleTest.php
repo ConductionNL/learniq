@@ -248,4 +248,25 @@ class PokParentSignatureRuleTest extends TestCase {
 		self::assertSame(PokParentSignatureRule::REASON_UNKNOWN_AGE, $result['reason']);
 		self::assertSame([], $result['parentIds']);
 	}//end testAMissingPlacementFailsClosed()
+
+	/**
+	 * An empty placement id is never looked up, an unreadable signing time
+	 * falls back to today, and an impossible date of birth is unknown age.
+	 *
+	 * @return void
+	 */
+	public function testUnreadableInputsFailClosed(): void {
+		$result = $this->makeRule()->evaluate(['id' => 'pok-9', 'version' => 1], null);
+		self::assertSame(['required' => true, 'reason' => PokParentSignatureRule::REASON_UNKNOWN_AGE, 'parentIds' => []], $result);
+		self::assertSame([], $this->reads);
+
+		$pok = $this->seed(birthDate: '2010-01-15');
+		self::assertTrue($this->makeRule(today: '2026-09-27')->evaluate($pok, 'not a timestamp')['required']);
+		self::assertSame(PokParentSignatureRule::REASON_ADULT, $this->makeRule(today: '2028-01-15')->evaluate($pok, 'not a timestamp')['reason']);
+
+		$pok = $this->seed(birthDate: '2009-13-45');
+		$result = $this->makeRule()->evaluate($pok, '2025-08-22T19:05:00+02:00');
+		self::assertSame(PokParentSignatureRule::REASON_UNKNOWN_AGE, $result['reason']);
+		self::assertSame(['ouder-1', 'ouder-2'], $result['parentIds']);
+	}//end testUnreadableInputsFailClosed()
 }//end class

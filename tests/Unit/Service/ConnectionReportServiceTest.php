@@ -246,8 +246,11 @@ class ConnectionReportServiceTest extends TestCase {
 	 */
 	public function testAChangedOutcomeReplacesTheStoredOne(): void {
 		$service = $this->service();
+		$this->assertNull(actual: $service->lastStatus(key: 'eudi-wallet'), message: 'nothing observed yet');
 		$service->observe(key: 'eudi-wallet', status: 'error', reason: 'Integriq refused the wallet offer: 401.');
+		$this->assertSame(expected: 'error', actual: $service->lastStatus(key: 'eudi-wallet'));
 		$service->observe(key: 'eudi-wallet', status: 'configured', reason: 'The last wallet offer reached integriq.');
+		$this->assertSame(expected: 'configured', actual: $service->lastStatus(key: 'eudi-wallet'));
 		$service->reportObservations();
 
 		$this->assertSame(expected: 2, actual: $this->writes);

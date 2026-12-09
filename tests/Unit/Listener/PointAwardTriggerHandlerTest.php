@@ -360,6 +360,7 @@ class PointAwardTriggerHandlerTest extends TestCase {
 
 		$entry = ['id' => 'x'];
 		$handler->handle($this->makeEvent('attendance-record', 'published', $entry));
+		$handler->handle(new \OCP\EventDispatcher\Event());
 
 		self::assertCount(0, $this->savedObjects);
 

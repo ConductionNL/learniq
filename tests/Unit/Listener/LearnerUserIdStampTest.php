@@ -316,4 +316,30 @@ class LearnerUserIdStampTest extends TestCase {
 		self::assertContains(ObjectCreatingEvent::class . ' => ' . LearnerUserIdStamp::class, $registered);
 		self::assertContains(ObjectUpdatingEvent::class . ' => ' . LearnerUserIdStamp::class, $registered);
 	}//end testTheStampIsRegisteredForCreateAndUpdate()
+
+	/**
+	 * A learnerId that is not a string names nobody; a failed lookup on an
+	 * update without a stored state, or with no stored user id, keeps null.
+	 *
+	 * @return void
+	 */
+	public function testANonStringLearnerAndAFailedLookupWithNothingStored(): void {
+		$numeric = $this->creating(['learnerId' => 42, 'learnerUserId' => 'b.bakker']);
+		$this->makeStamp()->handle($numeric);
+		self::assertSame(['learnerUserId' => null], $numeric->getModifiedData());
+
+		$stamp = $this->makeStamp();
+		$this->failReads = 'database gone';
+
+		$noOld = new ObjectUpdatingEvent(OrEntityFactory::make(['id' => 'etr-1', 'learnerId' => self::PROFILE_A, 'learnerRef' => self::PROFILE_A], 'external-training-record'));
+		$stamp->handle($noOld);
+		self::assertSame(['learnerUserId' => null], $noOld->getModifiedData());
+
+		$noUser = $this->updating(
+			['id' => 'etr-1', 'learnerId' => self::PROFILE_A, 'learnerRef' => self::PROFILE_A],
+			['id' => 'etr-1', 'learnerId' => self::PROFILE_A, 'learnerUserId' => '']
+		);
+		$stamp->handle($noUser);
+		self::assertSame(['learnerUserId' => null], $noUser->getModifiedData());
+	}//end testANonStringLearnerAndAFailedLookupWithNothingStored()
 }//end class

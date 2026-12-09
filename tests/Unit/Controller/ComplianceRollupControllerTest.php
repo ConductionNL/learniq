@@ -163,6 +163,8 @@ class ComplianceRollupControllerTest extends TestCase {
 	 */
 	public function testALearnerCannotReadTheTable(): void {
 		self::assertSame(Http::STATUS_UNAUTHORIZED, $this->controller(signedIn: false)->regulations()->getStatus());
+		self::assertSame(Http::STATUS_UNAUTHORIZED, $this->controller(signedIn: false)->departments()->getStatus());
+		self::assertSame([], $this->asked, 'nobody signed in is never asked about');
 
 		$this->expectException(OCSForbiddenException::class);
 		$this->controller(allowed: false)->regulations();

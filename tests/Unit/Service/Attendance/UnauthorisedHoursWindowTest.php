@@ -220,4 +220,22 @@ class UnauthorisedHoursWindowTest extends TestCase {
 		self::assertSame($none, $window->fields(records: self::records(14), sessions: self::sessions(14, '2026-09-15'), threshold: null, today: '2026-09-21'));
 		self::assertSame($none, $window->fields(records: self::records(14), sessions: self::sessions(14, '2026-09-15'), threshold: self::threshold(['metric' => 'late-count']), today: '2026-09-21'));
 	}//end testNoThresholdNoCount()
+
+	/**
+	 * A record without its lesson falls back to the day it was marked; a
+	 * marked day that is not a date counts nothing, nor does a today that is
+	 * not a date.
+	 *
+	 * @return void
+	 */
+	public function testAMarkedDayStandsInForAMissingLesson(): void {
+		$window = new UnauthorisedHoursWindow();
+		$records = [
+			['sessionId' => 'gone', 'status' => 'absent-unexcused', 'markedAt' => '2026-09-20T10:00:00+02:00'],
+			['sessionId' => 'gone', 'status' => 'absent-unexcused', 'markedAt' => '2026-99-99T10:00:00+02:00'],
+		];
+
+		self::assertSame(1.0, $window->count(records: $records, sessions: [], threshold: self::threshold(), today: '2026-09-21'));
+		self::assertSame(0.0, $window->count(records: $records, sessions: [], threshold: self::threshold(), today: 'today'));
+	}//end testAMarkedDayStandsInForAMissingLesson()
 }//end class

@@ -90,6 +90,13 @@ class PortalAttemptClockTest extends TestCase {
 		);
 
 		self::assertSame('2026-10-01T09:10:00+00:00', $deadline?->format(DATE_ATOM));
+
+		$unreadable = (new PortalAttemptClock())->deadline(
+			attempt: ['startedAt' => 'not a time', '@self' => ['created' => '2026-10-01T09:00:00+00:00']],
+			exam: ['timeLimitMinutes' => 10],
+			extraPercentage: 0.0
+		);
+		self::assertSame('2026-10-01T09:10:00+00:00', $unreadable?->format(DATE_ATOM), 'an unreadable startedAt falls back to the creation time');
 	}//end testTheCreationTimeIsTheFallbackStart()
 
 	/**

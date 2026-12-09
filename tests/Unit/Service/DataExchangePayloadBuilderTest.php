@@ -132,4 +132,21 @@ class DataExchangePayloadBuilderTest extends TestCase {
 			$this->assertArrayNotHasKey($never, $records[0]['data']);
 		}
 	}//end testAPassThroughStripsWhatNeverLeaves()
+
+	/**
+	 * A ROD school advice is composed in DUO's own field set, not cut from the advice row.
+	 *
+	 * @return void
+	 */
+	public function testARodSchoolAdviceIsComposedInDuosFieldSet(): void {
+		$this->rows['school-advies'] = [['id' => 'ab-cd', 'learnerId' => 'pupil-1', 'academicYear' => '2025-2026', 'definitiefAdviesLevel' => 'havo', 'definitiefAdviesDate' => '2026-03-01']];
+		$this->rows['vestiging'] = [['id' => 'v-1', 'vestigingscode' => 'AB12CD', 'onderwijslocatiecode' => '123X456']];
+
+		$records = $this->builder()->composeRecords('bron-rod', \OCA\Learniq\Service\ExchangeDisclosure::ROD_SCHOOL_ADVICE_MAPPING, ['schema' => 'school-advies'], '');
+
+		$this->assertSame('ab-cd', $records[0]['recordId']);
+		$data = $records[0]['data'];
+		$this->assertSame(['abcd', '2026', 'AB12CD', '123X456', 'HAVO', '2026-03-01'], [$data['adviesvolgnummer'], $data['adviesjaar'], $data['vestigingscode'], $data['onderwijslocatie'], $data['advies2'], $data['advies2Datum']]);
+		$this->assertArrayNotHasKey('learnerId', $data);
+	}//end testARodSchoolAdviceIsComposedInDuosFieldSet()
 }//end class

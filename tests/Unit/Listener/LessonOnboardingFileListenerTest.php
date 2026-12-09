@@ -291,4 +291,41 @@ class LessonOnboardingFileListenerTest extends TestCase {
 		$this->assertNull(LessonOnboardingFileListener::formatOf('docx'));
 
 	}//end testFormatOf()
+
+	/**
+	 * A file without an owner is never looked up; a file whose path lies
+	 * outside its owner's files is recorded under its bare name.
+	 *
+	 * @return void
+	 */
+	public function testAnOwnerlessFileAndAPathOutsideTheOwnersFiles(): void {
+		$ownerless = $this->createMock(File::class);
+		$ownerless->method('getName')->willReturn('Breuken.docx');
+		$ownerless->method('getOwner')->willReturn(null);
+		$this->folderSetting->expects($this->exactly(1))->method('folderId')->with('jdevries')->willReturn(self::FOLDER_ID);
+		$this->listener->handle(new NodeCreatedEvent($ownerless));
+
+		$owner = $this->createMock(IUser::class);
+		$owner->method('getUID')->willReturn('jdevries');
+		$parent = $this->createMock(Folder::class);
+		$parent->method('getId')->willReturn(self::FOLDER_ID);
+		$shared = $this->createMock(File::class);
+		$shared->method('getName')->willReturn('Breuken.docx');
+		$shared->method('getOwner')->willReturn($owner);
+		$shared->method('getParent')->willReturn($parent);
+		$shared->method('getId')->willReturn(7);
+		$shared->method('getPath')->willReturn('/__groupfolders/3/Breuken.docx');
+		$this->objectService->method('findAll')->willReturn([]);
+		$saved = null;
+		$this->objectService->expects($this->once())->method('saveObject')->willReturnCallback(
+			function (...$args) use (&$saved) {
+				$saved = self::named(args: LegacyObjectArgs::positional(method: 'saveObject', args: $args))['object'];
+				return $this->createStub(\OCA\OpenRegister\Db\ObjectEntity::class);
+			}
+		);
+
+		$this->listener->handle(new NodeCreatedEvent($shared));
+
+		$this->assertSame('/Breuken.docx', $saved['filePath']);
+	}//end testAnOwnerlessFileAndAPathOutsideTheOwnersFiles()
 }//end class

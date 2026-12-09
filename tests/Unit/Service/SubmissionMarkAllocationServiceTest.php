@@ -165,4 +165,32 @@ class SubmissionMarkAllocationServiceTest extends TestCase {
 		self::assertSame('submission-not-found', $service->allocate(assignment: $this->assignment(), markerIds: ['a'], submissionId: 'sub-3')['error']);
 		self::assertSame([], $this->store->saves);
 	}//end testRefusalsOfTheWholeRequestWriteNothing()
+
+	/**
+	 * A row OpenRegister returns that is no object is passed over, and a
+	 * submission whose learnerIds is not a list names no learner to refuse.
+	 *
+	 * @return void
+	 */
+	public function testAJunkRowAndANonListOfLearners(): void {
+		$saved = [];
+		$objects = $this->createMock(ObjectService::class);
+		$objects->method('findAll')->willReturnCallback(
+			static fn (array $config = []): array => match ($config['filters']['schema']) {
+				'submission' => ['not a row', ['id' => 'sub-9', 'assignmentId' => 'asg-1', 'learnerIds' => 'j.devries', 'lifecycle' => 'submitted', 'tenant_id' => 't1']],
+				default => [42],
+			}
+		);
+		$objects->method('saveObject')->willReturnCallback(
+			static function (array $object, ObjectSaveOptions $options = new ObjectSaveOptions()) use (&$saved): \OCA\OpenRegister\Db\ObjectEntity {
+				$saved[] = (string)$options->target->schema . ':' . (string)($object['markerId'] ?? implode(',', (array)($object['markerIds'] ?? [])));
+				return \OCA\Learniq\Tests\Support\OrEntityFactory::make($object, (string)$options->target->schema);
+			}
+		);
+
+		$result = (new SubmissionMarkAllocationService(objectService: $objects))->allocate(assignment: $this->assignment(), markerIds: ['j.devries', 'a.bakker']);
+
+		self::assertSame([null, 1, 2, []], [$result['error'], $result['submissionsProcessed'], $result['createdCount'], $result['refused']]);
+		self::assertSame(['submission-mark:j.devries', 'submission-mark:a.bakker', 'submission:j.devries,a.bakker'], $saved);
+	}//end testAJunkRowAndANonListOfLearners()
 }//end class

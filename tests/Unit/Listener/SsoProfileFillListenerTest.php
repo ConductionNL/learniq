@@ -205,4 +205,45 @@ final class SsoProfileFillListenerTest extends TestCase {
 		(new SsoProfileFillListener(new SsoAttributeMappingApplier($objects), $objects, $session, $this->logger))->handle($this->signIn('pupil1'));
 
 	}//end testAFailingWriteIsLoggedAndDoesNotBreakTheSignIn()
+
+	/**
+	 * A profile OpenRegister returns as an entity is filled like a plain row;
+	 * a row that serialises to no array is passed over.
+	 *
+	 * @return void
+	 */
+	public function testAnEntityProfileIsFilledAndANonArrayRowSkipped(): void {
+		$objects = $this->createMock(ObjectService::class);
+		$objects->method('findAll')->willReturnCallback(
+			fn (array $config): array => match ($config['filters']['schema']) {
+				'learner-profile' => [
+					new class implements \JsonSerializable {
+						/**
+						 * Not a row.
+						 *
+						 * @return string
+						 */
+						public function jsonSerialize(): string {
+							return 'not a row';
+						}//end jsonSerialize()
+					},
+					\OCA\Learniq\Tests\Support\OrEntityFactory::make($this->rows['learner-profile'][0], 'learner-profile'),
+				],
+				default => $this->rows[$config['filters']['schema']] ?? [],
+			}
+		);
+		$objects->expects($this->once())->method('saveObject')->willReturnCallback(
+			function ($object, ObjectSaveOptions $options = new ObjectSaveOptions()) {
+				$this->saved[] = ['object' => $object, 'uuid' => $options->uuid];
+				return null;
+			}
+		);
+		$session = $this->createMock(ISession::class);
+		$session->method('get')->willReturn($this->samlData);
+
+		(new SsoProfileFillListener(new SsoAttributeMappingApplier($objects), $objects, $session, $this->logger))->handle($this->signIn('pupil1'));
+
+		$this->assertSame('p-uuid', $this->saved[0]['uuid']);
+		$this->assertSame(['learner', 'student'], $this->saved[0]['object']['roles']);
+	}//end testAnEntityProfileIsFilledAndANonArrayRowSkipped()
 }//end class
