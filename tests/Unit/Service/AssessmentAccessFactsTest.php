@@ -72,4 +72,23 @@ class AssessmentAccessFactsTest extends TestCase {
 		self::assertStringNotContainsString('room-12', (string)json_encode($result));
 
 	}//end testAssessmentAccessReadsTheWriteOnlyCodeRawAndNeverReturnsIt()
+
+	/**
+	 * When the Assessment cannot be read, no access code is reported and the
+	 * window is still judged on the rendered row.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableAssessmentNeedsNoAccessCode(): void {
+		$objectService = $this->createMock(ObjectService::class);
+		$objectService->expects($this->once())->method('find')->willThrowException(new \RuntimeException('register down'));
+		$facts = new AssessmentAccessFacts(objectService: $objectService, policy: new AssessmentAccessPolicy());
+
+		$result = $facts->assessmentAccess(
+			assessmentId: 'exam-1',
+			item: ['id' => 'exam-1', 'accessCode' => 'room-12', 'availableUntil' => (new DateTimeImmutable('-1 day'))->format(DATE_ATOM)]
+		);
+
+		self::assertSame(['reasonCode' => 'window-closed', 'requiresAccessCode' => false], $result);
+	}//end testAnUnreadableAssessmentNeedsNoAccessCode()
 }//end class
