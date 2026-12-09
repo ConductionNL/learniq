@@ -24,11 +24,13 @@ declare(strict_types=1);
 namespace OCA\Learniq\Tests\Unit\Service\Portal;
 
 use OCA\Learniq\Service\Portal\BpvPlacementSteps;
+use OCA\Learniq\Tests\Support\CapturingLogger;
 use OCA\Learniq\Tests\Support\RegisterFaithfulStore;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\IL10N;
 use OCP\L10N\IFactory;
 use PHPUnit\Framework\TestCase;
+use RuntimeException;
 use Psr\Log\NullLogger;
 
 /**
@@ -99,4 +101,35 @@ class BpvPlacementStepsTest extends TestCase {
 		self::assertSame(['current', 'todo', 'todo', 'todo', 'todo'], array_column($steps, 'state'));
 		self::assertSame([], $service->forPlacement(placementId: 'nothing'));
 	}//end testAnEmptyPlacementWaitsForItsAgreement()
+
+	/**
+	 * An empty id reads nothing; a failing read is logged and has no steps.
+	 *
+	 * @return void
+	 */
+	public function testAnEmptyIdOrAFailingReadHasNoSteps(): void {
+		$objects = $this->createMock(ObjectService::class);
+		$objects->expects($this->once())->method('findAll')->willThrowException(new RuntimeException('database gone'));
+		$logger = new CapturingLogger();
+		$service = new BpvPlacementSteps(objectService: $objects, l10n: $this->createMock(IFactory::class), logger: $logger);
+
+		self::assertSame([], $service->forPlacement(placementId: ''));
+		self::assertSame([], $logger->records);
+		self::assertSame([], $service->forPlacement(placementId: 'p-1'));
+		self::assertSame('warning', $logger->records[0]['level']);
+		self::assertSame(['msg' => 'database gone'], $logger->records[0]['context']);
+	}//end testAnEmptyIdOrAFailingReadHasNoSteps()
+
+	/**
+	 * A row OpenRegister answers that is no array is dropped, so the placement is not found.
+	 *
+	 * @return void
+	 */
+	public function testANonRowAnswerIsNoPlacement(): void {
+		$objects = $this->createMock(ObjectService::class);
+		$objects->method('findAll')->willReturn(['not-a-row']);
+		$service = new BpvPlacementSteps(objectService: $objects, l10n: $this->createMock(IFactory::class), logger: new NullLogger());
+
+		self::assertSame([], $service->forPlacement(placementId: 'p-1'));
+	}//end testANonRowAnswerIsNoPlacement()
 }//end class

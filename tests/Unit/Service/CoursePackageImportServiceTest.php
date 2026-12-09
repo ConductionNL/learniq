@@ -43,6 +43,8 @@ use OCA\Learniq\Service\CoursePackage\MoodleActivityRouter;
 use OCA\Learniq\Service\CoursePackage\MoodleCourseImporter;
 use OCA\Learniq\Service\CoursePackage\PackageXmlValueReader;
 use OCA\Learniq\Service\CoursePackage\LearniqJsonCourseImporter;
+use OCA\Learniq\Service\CoursePackage\ImportOrigin;
+use OCA\Learniq\Service\CoursePackage\ScormCourseImporter;
 use OCA\Learniq\Service\CoursePackageImportService;
 use OCA\Learniq\Service\MbzExtractor;
 use OCA\Learniq\Service\MoodleBackupParser;
@@ -76,9 +78,11 @@ class CoursePackageImportServiceTest extends TestCase {
 	 * Build a CoursePackageImportService with real parsers/extractors and
 	 * mocked persistence (ObjectService) / file-writing (IRootFolder).
 	 *
+	 * @param ScormCourseImporter|null $scorm The SCORM importer, if any.
+	 *
 	 * @return CoursePackageImportService
 	 */
-	private function service(): CoursePackageImportService {
+	private function service(?ScormCourseImporter $scorm = null): CoursePackageImportService {
 		$this->savedByschema = [];
 
 		$objectService = $this->createMock(ObjectService::class);
@@ -142,7 +146,7 @@ class CoursePackageImportServiceTest extends TestCase {
 		);
 
 		return new CoursePackageImportService(
-			new CoursePackageImporters($ccImporter, $moodleImporter, new LearniqJsonCourseImporter($objectWriter, $fileWriter, $reporter)),
+			new CoursePackageImporters($ccImporter, $moodleImporter, new LearniqJsonCourseImporter($objectWriter, $fileWriter, $reporter), $scorm),
 			new CoursePackageOutput($objectWriter, $fileWriter, $reporter),
 			$logger,
 		);
@@ -305,4 +309,55 @@ class CoursePackageImportServiceTest extends TestCase {
 			$package->withoutPaths(message: "Cannot read '/tmp/phpUP1'; nothing in '/tmp/learniq_coursepkg_ab'; /tmp/learniq_coursepkg_ab/sub/x.xml; /tmp/phpUP1 gone; /tmp/other")
 		);
 	}//end testWithoutPathsReplacesBothPaths()
+
+	/**
+	 * A zip whose manifest declares SCORM goes to the SCORM importer, as uploaded, with its origin.
+	 *
+	 * @return void
+	 */
+	public function testAScormZipGoesToTheScormImporter(): void {
+		$scorm = $this->createMock(ScormCourseImporter::class);
+		$scorm->expects($this->once())->method('isScormPackage')->with(self::CC_FIXTURE)->willReturn(true);
+		$scorm->expects($this->once())->method('importPackage')->with(
+			self::CC_FIXTURE,
+			$this->callback(static fn (ImportOrigin $origin): bool => $origin->sourceFilename === 'pkg.zip' && $origin->importedBy === 'admin' && $origin->tenantId === 'tenant-1')
+		)->willReturn(['lifecycle' => 'completed', 'sourceFormat' => 'scorm']);
+
+		self::assertSame(['lifecycle' => 'completed', 'sourceFormat' => 'scorm'], $this->service($scorm)->import(self::CC_FIXTURE, 'pkg.zip', 'admin', 'tenant-1'));
+		self::assertArrayNotHasKey('course', $this->savedByschema);
+	}//end testAScormZipGoesToTheScormImporter()
+
+	/**
+	 * A zip the SCORM importer does not claim is imported as Common Cartridge.
+	 *
+	 * @return void
+	 */
+	public function testANonScormZipIsStillACommonCartridge(): void {
+		$scorm = $this->createMock(ScormCourseImporter::class);
+		$scorm->method('isScormPackage')->willReturn(false);
+		$scorm->expects($this->never())->method('importPackage');
+
+		$report = $this->service($scorm)->import(self::CC_FIXTURE, 'minimal-cc.imscc', 'admin', 'tenant-1');
+
+		self::assertSame('common-cartridge-1.3', $report['sourceFormat']);
+		self::assertArrayHasKey('course', $this->savedByschema);
+	}//end testANonScormZipIsStillACommonCartridge()
+
+	/**
+	 * A file shorter than any magic number fails as unrecognised.
+	 *
+	 * @return void
+	 */
+	public function testATooShortFileIsUnrecognised(): void {
+		$path = tempnam(sys_get_temp_dir(), 'lq-short-');
+		file_put_contents($path, 'P');
+		try {
+			$report = $this->service()->import($path, 'x.imscc', 'admin', 'tenant-1');
+		} finally {
+			unlink($path);
+		}
+
+		self::assertSame('failed', $report['lifecycle']);
+		self::assertStringContainsString('not a recognised IMS Common Cartridge', $report['errorMessage']);
+	}//end testATooShortFileIsUnrecognised()
 }//end class

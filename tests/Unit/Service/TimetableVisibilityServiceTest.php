@@ -32,6 +32,7 @@ use OCP\App\IAppManager;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
+use OCP\IUser;
 use OCP\IUserManager;
 use PHPUnit\Framework\TestCase;
 
@@ -60,6 +61,20 @@ class TimetableVisibilityServiceTest extends TestCase {
 	 * @var TimetableDirectory|null
 	 */
 	private ?TimetableDirectory $directory = null;
+
+	/**
+	 * Admin user ids.
+	 *
+	 * @var array<int,string>
+	 */
+	private array $admins = [];
+
+	/**
+	 * Display names of the users the user manager knows.
+	 *
+	 * @var array<string,string>
+	 */
+	private array $displayNames = [];
 
 	/**
 	 * The service over the store.
@@ -93,13 +108,26 @@ class TimetableVisibilityServiceTest extends TestCase {
 		$appManager = $this->createMock(IAppManager::class);
 		$appManager->method('isInstalled')->willReturn(false);
 		$groups = $this->createMock(IGroupManager::class);
-		$groups->method('isAdmin')->willReturn(false);
+		$groups->method('isAdmin')->willReturnCallback(fn (string $u): bool => in_array($u, $this->admins, true));
 		$groups->method('isInGroup')->willReturnCallback(fn (string $u, string $g): bool => in_array($g, ($this->groups[$u] ?? []), true));
 
 		$sources = new TimetableSourceResolver($config, new LocalSessionTimetableSource($objects), new PlanninqTimetableSource($appManager, $this->createMock(IEventDispatcher::class)));
 		$this->directory = new TimetableDirectory($objects, $sources);
 
-		return new TimetableVisibilityService($this->directory, $groups, $this->createMock(IUserManager::class));
+		$users = $this->createMock(IUserManager::class);
+		$users->method('get')->willReturnCallback(
+			function (string $uid): ?IUser {
+				if (isset($this->displayNames[$uid]) === false) {
+					return null;
+				}
+
+				$user = $this->createMock(IUser::class);
+				$user->method('getDisplayName')->willReturn($this->displayNames[$uid]);
+				return $user;
+			}
+		);
+
+		return new TimetableVisibilityService($this->directory, $groups, $users);
 	}//end service()
 
 	/**
@@ -263,4 +291,34 @@ class TimetableVisibilityServiceTest extends TestCase {
 		self::assertSame([['id' => 'nina', 'label' => 'nina']], $service->options(uid: 'nina', kind: 'teacher'));
 		self::assertSame([['id' => 'jan', 'label' => 'jan']], $service->options(uid: 'jan', kind: 'teacher'));
 	}//end testOptionsFollowTheAllowedIds()
+
+	/**
+	 * The policy id is the stored policy's id, or null under the defaults.
+	 *
+	 * @return void
+	 */
+	public function testThePolicyId(): void {
+		self::assertNull($this->service()->policyId());
+
+		$this->store['timetable-visibility-policy'] = [['id' => 'p-1', 'learnerSeesRooms' => 'all']];
+		self::assertSame('p-1', $this->service()->policyId());
+	}//end testThePolicyId()
+
+	/**
+	 * An admin sees everything; a known teacher is labelled with their display name.
+	 *
+	 * @return void
+	 */
+	public function testAdminsSeeAllAndTeachersCarryTheirDisplayName(): void {
+		$this->admins = ['root'];
+		$this->displayNames = ['jan' => 'Jan de Vries'];
+		$service = $this->service();
+
+		self::assertSame('all', $service->role(uid: 'root'));
+		self::assertSame('all', $service->scope(uid: 'root', kind: 'room'));
+		self::assertSame(
+			[['id' => 'jan', 'label' => 'Jan de Vries'], ['id' => 'piet', 'label' => 'piet']],
+			$service->options(uid: 'root', kind: 'teacher')
+		);
+	}//end testAdminsSeeAllAndTeachersCarryTheirDisplayName()
 }//end class

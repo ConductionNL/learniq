@@ -30,6 +30,7 @@ declare(strict_types=1);
 
 namespace OCA\Learniq\Tests\Unit\Lifecycle;
 
+use OCA\Learniq\Tests\Support\CapturingLogger;
 use OCA\Learniq\Tests\Support\GuardVerdicts;
 use OCA\Learniq\Lifecycle\PupilVoiceGuard;
 use PHPUnit\Framework\TestCase;
@@ -181,4 +182,31 @@ class PupilVoiceGuardTest extends TestCase {
 		self::assertDenied($this->makeGuard()->check($object, 'record', ''));
 
 	}//end testBlocksWhenPupilVoiceIsMissing()
+
+	/**
+	 * A pupilVoice that is not an object blocks the record and is logged as a warning.
+	 *
+	 * @return void
+	 */
+	public function testBlocksWhenPupilVoiceIsNotAnObject(): void {
+		$logger = new CapturingLogger();
+
+		self::assertDenied((new PupilVoiceGuard($logger))->check(['uuid' => 'delib-9', 'pupilVoice' => 'heard'], 'record', ''));
+		self::assertSame('warning', $logger->records[0]['level']);
+		self::assertSame(['id' => 'delib-9'], $logger->records[0]['context']);
+	}//end testBlocksWhenPupilVoiceIsNotAnObject()
+
+	/**
+	 * A reason without the waiver blocks, and the log says the reason was set but not waived.
+	 *
+	 * @return void
+	 */
+	public function testAReasonWithoutTheWaiverBlocksAndIsLoggedAsSet(): void {
+		$logger = new CapturingLogger();
+
+		$object = ['id' => 'delib-10', 'pupilVoice' => ['heard' => false, 'waived' => false, 'waiverReason' => 'Ziek']];
+		self::assertDenied((new PupilVoiceGuard($logger))->check($object, 'record', ''));
+		self::assertSame('info', $logger->records[0]['level']);
+		self::assertSame(['id' => 'delib-10', 'waived' => 'false', 'reasonSet' => 'true'], $logger->records[0]['context']);
+	}//end testAReasonWithoutTheWaiverBlocksAndIsLoggedAsSet()
 }//end class

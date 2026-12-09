@@ -74,4 +74,26 @@ class AssessmentAccessPolicyAttemptsTest extends TestCase {
 		self::assertSame(AssessmentAccessPolicy::REASON_ATTEMPTS_USED, $block['reason']);
 		self::assertStringContainsString('all attempts', $block['message']);
 	}//end testAttemptsBlock()
+
+	/**
+	 * Without dates the isAvailable flag decides; an unparseable date counts as absent.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/assessment/spec.md#requirement-an-attempt-starts-only-inside-the-availability-window-and-with-the-access-code
+	 */
+	public function testWindowBlockWithoutUsableDates(): void {
+		$policy = new AssessmentAccessPolicy();
+		$now = new \DateTimeImmutable('2026-10-05T10:00:00+00:00');
+
+		self::assertSame(
+			['reason' => AssessmentAccessPolicy::REASON_CLOSED, 'message' => 'This assessment is outside its available window.'],
+			$policy->windowBlock(assessment: ['isAvailable' => false], now: $now)
+		);
+		self::assertSame(
+			['reason' => AssessmentAccessPolicy::REASON_CLOSED, 'message' => 'This assessment is outside its available window.'],
+			$policy->windowBlock(assessment: ['availableFrom' => 'not a date', 'availableUntil' => '  ', 'isAvailable' => false], now: $now)
+		);
+		self::assertNull($policy->windowBlock(assessment: ['availableFrom' => 'not a date'], now: $now));
+	}//end testWindowBlockWithoutUsableDates()
 }//end class
