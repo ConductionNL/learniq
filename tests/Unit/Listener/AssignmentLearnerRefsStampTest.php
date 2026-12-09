@@ -32,6 +32,8 @@ use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
+use OCP\EventDispatcher\Event;
+use RuntimeException;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
@@ -164,6 +166,29 @@ class AssignmentLearnerRefsStampTest extends TestCase {
 
 		self::assertSame(['lp-1'], $event->getModifiedData()['learnerRefs']);
 	}//end testAReadErrorKeepsTheStoredList()
+
+	/**
+	 * Other events, a refused write and a schema that cannot be told are left alone without a read.
+	 *
+	 * @return void
+	 */
+	public function testOtherEventsRefusedWritesAndUnknownSchemasAreUntouched(): void {
+		$this->makeStamp()->handle(new Event());
+
+		$refused = new ObjectCreatingEvent(OrEntityFactory::make(['title' => 'Rekenen', 'cohortId' => 'groep-7'], 'assignment'));
+		$refused->stopPropagation();
+		$this->makeStamp()->handle($refused);
+		self::assertSame([], $refused->getModifiedData());
+		self::assertSame([], $this->store->reads);
+
+		$schemaResolver = $this->createMock(ListenerSchemaResolver::class);
+		$schemaResolver->method('guardSchemaSlug')->willThrowException(new RuntimeException('no schema'));
+		$objectService = $this->createMock(ObjectService::class);
+		$objectService->expects($this->never())->method('findAll');
+		$unknown = new ObjectCreatingEvent(OrEntityFactory::make(['title' => 'Rekenen', 'cohortId' => 'groep-7'], 'assignment'));
+		(new AssignmentLearnerRefsStamp(schemaResolver: $schemaResolver, objectService: $objectService, logger: new NullLogger()))->handle($unknown);
+		self::assertSame([], $unknown->getModifiedData());
+	}//end testOtherEventsRefusedWritesAndUnknownSchemasAreUntouched()
 
 	/**
 	 * The stamp is wired on both create and update, asserted from the caller.

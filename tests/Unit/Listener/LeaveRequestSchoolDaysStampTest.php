@@ -34,6 +34,8 @@ use OCA\Learniq\Tests\Support\OrEntityFactory;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
+use OCP\EventDispatcher\Event;
+use RuntimeException;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
@@ -155,6 +157,31 @@ class LeaveRequestSchoolDaysStampTest extends TestCase {
 		$this->stamp()->handle($stopped);
 		self::assertSame([], $stopped->getModifiedData());
 	}//end testOtherWritesAreLeftAlone()
+
+	/**
+	 * Other events and a schema that cannot be told leave the write alone.
+	 *
+	 * @return void
+	 */
+	public function testOtherEventsAndUnknownSchemasAreUntouched(): void {
+		$this->stamp()->handle(new Event());
+
+		$schemaResolver = $this->createMock(ListenerSchemaResolver::class);
+		$schemaResolver->method('guardSchemaSlug')->willThrowException(new RuntimeException('no schema'));
+		$reader = $this->createMock(ContactHoursReader::class);
+		$reader->expects($this->never())->method('reportPeriods');
+		$stamp = new LeaveRequestSchoolDaysStamp(
+			schemaResolver: $schemaResolver,
+			calendar: new LeaveCalendar(reader: $reader, schoolYear: new SchoolYear(), appConfig: $this->createMock(IAppConfig::class)),
+			timeFactory: $this->createMock(ITimeFactory::class)
+		);
+		$event = new ObjectCreatingEvent(OrEntityFactory::make(self::request(), 'leave-request'));
+
+		$stamp->handle($event);
+
+		self::assertSame([], $event->getModifiedData());
+		self::assertFalse($event->isPropagationStopped());
+	}//end testOtherEventsAndUnknownSchemasAreUntouched()
 
 	/**
 	 * The stamp is wired on both create and update.
