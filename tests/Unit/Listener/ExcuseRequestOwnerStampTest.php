@@ -38,6 +38,7 @@ use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCA\OpenRegister\Service\ObjectService;
 use Opis\JsonSchema\Validator;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
+use OCP\EventDispatcher\Event;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
@@ -90,7 +91,11 @@ class ExcuseRequestOwnerStampTest extends TestCase {
 		bool $cohortsThrow = false,
 	): ExcuseRequestOwnerStamp {
 		$resolver = $this->createMock(ListenerSchemaResolver::class);
-		$resolver->method('guardSchemaSlug')->willReturn($schemaSlug);
+		if ($schemaSlug === '') {
+			$resolver->method('guardSchemaSlug')->willThrowException(new RuntimeException('schema unknown'));
+		} else {
+			$resolver->method('guardSchemaSlug')->willReturn($schemaSlug);
+		}
 
 		$lookup = $this->createMock(LearnerRefResolver::class);
 		$lookup->method('byRef')->willReturnCallback(
@@ -661,6 +666,54 @@ class ExcuseRequestOwnerStampTest extends TestCase {
 		self::assertFalse($event->isPropagationStopped());
 		self::assertSame([], $event->getModifiedData());
 	}//end testAnotherSchemaIsIgnored()
+
+	/**
+	 * Another event, and a write whose schema cannot be resolved, are not touched.
+	 *
+	 * @return void
+	 */
+	public function testOtherEventsAndUnresolvableSchemasAreIgnored(): void {
+		$other = new Event();
+		$this->makeStamp()->handle($other);
+		self::assertFalse($other->isPropagationStopped());
+
+		$event = $this->portalCreate(extra: ['learnerRef' => 'lp-1']);
+		$this->makeStamp(schemaSlug: '')->handle($event);
+		self::assertFalse($event->isPropagationStopped());
+		self::assertSame([], $event->getModifiedData());
+	}//end testOtherEventsAndUnresolvableSchemasAreIgnored()
+
+	/**
+	 * When every lookup fails, an update keeps nothing it cannot vouch for:
+	 * no stored object, a changed pupil, or a stored row without a reference
+	 * all stamp a null reference and nobody as teacher.
+	 *
+	 * @return void
+	 */
+	public function testAFailedLookupKeepsNothingItCannotVouchFor(): void {
+		$stored = ['learnerId' => 'pupil-1', 'submittedBy' => 'mentor-1', 'submittedAuthLevel' => 'basic', 'tenant_id' => self::TENANT, 'teacherIds' => ['juf-7']];
+		$cases  = [
+			'no stored object' => new ObjectUpdatingEvent(OrEntityFactory::make($stored, 'excuse-request')),
+			'pupil changed' => new ObjectUpdatingEvent(
+				OrEntityFactory::make(array_merge($stored, ['learnerId' => 'pupil-2']), 'excuse-request'),
+				OrEntityFactory::make($stored + ['learnerRef' => 'lp-1'], 'excuse-request')
+			),
+			'stored without reference' => new ObjectUpdatingEvent(
+				OrEntityFactory::make($stored, 'excuse-request'),
+				OrEntityFactory::make($stored + ['learnerRef' => ''], 'excuse-request')
+			),
+		];
+
+		foreach ($cases as $name => $event) {
+			$this->makeStamp(hasUser: true, lookupThrows: true)->handle($event);
+			self::assertFalse($event->isPropagationStopped(), $name);
+			self::assertNull($event->getModifiedData()['learnerRef'], $name);
+		}
+
+		self::assertSame([], $cases['no stored object']->getModifiedData()['teacherIds']);
+		self::assertSame([], $cases['pupil changed']->getModifiedData()['teacherIds']);
+		self::assertSame(['juf-7'], $cases['stored without reference']->getModifiedData()['teacherIds']);
+	}//end testAFailedLookupKeepsNothingItCannotVouchFor()
 
 	/**
 	 * The stamp is wired on create and update, so the rule holds for both.
