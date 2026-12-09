@@ -137,4 +137,29 @@ class PortalGuardianControllerTest extends TestCase {
 			organisations: $callerOrganisations
 		);
 	}//end controller()
+
+	/**
+	 * Without a session nobody may invite, and no group is asked.
+	 *
+	 * @return void
+	 */
+	public function testWithoutASessionNobodyInvites(): void {
+		$invitations = $this->createMock(GuardianPortalInvitation::class);
+		$invitations->expects($this->never())->method('invite');
+		$session = $this->createMock(IUserSession::class);
+		$session->method('getUser')->willReturn(null);
+		$groupManager = $this->createMock(IGroupManager::class);
+		$groupManager->expects($this->never())->method('isInGroup');
+		$controller = new PortalGuardianController(
+			request: $this->createMock(IRequest::class),
+			invitations: $invitations,
+			caller: new CallerGroups(userSession: $session, groupManager: $groupManager),
+			organisations: $this->createMock(CallerOrganisations::class)
+		);
+
+		$response = $controller->invite('g-1', 'a@example.org', 'org');
+
+		$this->assertSame(403, $response->getStatus());
+		$this->assertSame(['error' => 'forbidden'], $response->getData());
+	}//end testWithoutASessionNobodyInvites()
 }//end class

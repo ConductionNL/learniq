@@ -243,4 +243,15 @@ class SchoolAdviesVoorlopigRodTest extends TestCase {
 		self::assertIsArray($field);
 		self::assertTrue($field['nullable']);
 	}//end testTheRegisterDeclaresTheVoorlopigJobField()
+
+	/**
+	 * Another kind of event queues nothing.
+	 *
+	 * @return void
+	 */
+	public function testAnotherEventQueuesNothing(): void {
+		$this->handler()->handle(new \OCP\EventDispatcher\Event());
+
+		self::assertSame([], $this->queued);
+	}//end testAnotherEventQueuesNothing()
 }//end class

@@ -157,4 +157,30 @@ class CheckInControllerTest extends TestCase {
 
 		self::assertSame(['code' => 'ABCD2345', 'url' => 'https://x/apps/learniq/check-in?window=w-1&code=ABCD2345', 'mode' => 'link', 'secondsLeft' => 12, 'checkInCount' => 2], $data);
 	}//end testATeacherReadsTheCodeLinkAndCount()
+
+	/**
+	 * Without a session the code is not shown and nothing is read.
+	 *
+	 * @return void
+	 */
+	public function testTheCodeNeedsASession(): void {
+		$session = $this->createMock(IUserSession::class);
+		$session->method('getUser')->willReturn(null);
+		$objects = $this->createMock(ObjectService::class);
+		$objects->expects($this->never())->method('find');
+		$codes = $this->createMock(CheckInCodeService::class);
+		$codes->expects($this->never())->method('current');
+
+		$response = (new CheckInCodeController(
+			request: $this->createMock(IRequest::class),
+			userSession: $session,
+			groupManager: $this->createMock(IGroupManager::class),
+			codes: $codes,
+			objects: $objects,
+			urls: $this->createMock(IURLGenerator::class)
+		))->code(windowId: 'w-1');
+
+		self::assertSame(401, $response->getStatus());
+		self::assertSame(['error' => 'unauthorized'], $response->getData());
+	}//end testTheCodeNeedsASession()
 }//end class

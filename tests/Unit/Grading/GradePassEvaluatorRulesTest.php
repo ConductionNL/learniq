@@ -86,4 +86,20 @@ class GradePassEvaluatorRulesTest extends TestCase {
 		self::assertFalse(self::verdict('all-must-pass', 5.9, $exempt, [['componentId' => '', 'minValue' => 6.0]], null));
 		self::assertTrue(self::verdict('all-must-pass', 5.9, $exempt, [['componentId' => 'b']], null));
 	}//end testRuleKinds()
+
+	/**
+	 * Without a final value, entries that are not all exemptions leave the
+	 * verdict open.
+	 *
+	 * @return void
+	 */
+	public function testWithoutAValueAMixOfExemptionsAndGradesStaysOpen(): void {
+		$entries = [
+			['componentId' => 'a', 'value' => null, 'sourceKind' => 'exemption'],
+			['componentId' => 'b', 'value' => null, 'sourceKind' => 'grade'],
+		];
+
+		self::assertNull(self::verdict('all-must-pass', null, $entries, [], 5.5));
+		self::assertTrue(self::verdict('all-must-pass', null, [$entries[0]], [], 5.5));
+	}//end testWithoutAValueAMixOfExemptionsAndGradesStaysOpen()
 }//end class
