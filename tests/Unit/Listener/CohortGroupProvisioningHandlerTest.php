@@ -445,4 +445,19 @@ class CohortGroupProvisioningHandlerTest extends TestCase {
 		self::assertSame(['learniq-cohort-cohort-4' => ['learner-5']], $this->added);
 		self::assertSame(['learniq-cohort-cohort-4' => ['learner-5']], $this->removed);
 	}//end testOnlyCohortActivationAndEnrolmentChangesAct()
+
+	/**
+	 * A teacherIds value that is not a list adds no teacher; the learners
+	 * are still added.
+	 *
+	 * @return void
+	 */
+	public function testANonListOfTeachersAddsNoTeacher(): void {
+		$cohort = ['id' => 'cohort-6', 'teacherIds' => 'teacher-1', 'learnerIds' => ['learner-1'], 'ncGroupId' => null];
+
+		$this->makeHandler()->handle($this->makeEvent(schema: 'cohort', action: 'activate', objectData: $cohort));
+
+		self::assertSame(['learner-1'], $this->added['learniq-cohort-cohort-6'] ?? []);
+		self::assertSame('learniq-cohort-cohort-6', $this->savedObjects[0]['object']['ncGroupId']);
+	}//end testANonListOfTeachersAddsNoTeacher()
 }//end class
