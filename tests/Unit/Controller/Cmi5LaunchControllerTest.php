@@ -84,17 +84,23 @@ class Cmi5LaunchControllerTest extends TestCase {
 	 * @param bool                $enabled Whether a key is provisioned.
 	 * @param ObjectEntity|null   $lesson  What the RBAC read of the lesson returns.
 	 * @param bool                $failLaunchData Whether storing LMS.LaunchData fails.
+	 * @param bool                $signedIn       Whether a user is signed in.
+	 * @param bool                $failRead       Whether the lesson read throws.
 	 *
 	 * @return Cmi5LaunchController
 	 */
-	private function controller(bool $enabled, ?ObjectEntity $lesson, bool $failLaunchData = false): Cmi5LaunchController {
+	private function controller(bool $enabled, ?ObjectEntity $lesson, bool $failLaunchData = false, bool $signedIn = true, bool $failRead = false): Cmi5LaunchController {
 		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('pupil1');
 		$session = $this->createMock(IUserSession::class);
-		$session->method('getUser')->willReturn($user);
+		$session->method('getUser')->willReturn($signedIn === true ? $user : null);
 
 		$objects = $this->createMock(ObjectService::class);
-		$objects->method('find')->willReturn($lesson);
+		if ($failRead === true) {
+			$objects->method('find')->willThrowException(new RuntimeException('not readable'));
+		} else {
+			$objects->method('find')->willReturn($lesson);
+		}
 
 		$tokens = $this->createMock(Cmi5LaunchTokenService::class);
 		$tokens->method('isEnabled')->willReturn($enabled);
@@ -267,4 +273,22 @@ class Cmi5LaunchControllerTest extends TestCase {
 		self::assertSame('cmi5_launch_data_failed', $response->getData()['error']);
 		self::assertSame([], $this->cache, 'no fetch code was handed out');
 	}//end testNoLaunchWithoutLaunchData()
+
+	/**
+	 * Without a session the launch answers 401; a lesson read that throws
+	 * answers 404, as an unreadable lesson does.
+	 *
+	 * @return void
+	 */
+	public function testNoSessionIs401AndAFailedReadIs404(): void {
+		$lesson = $this->createMock(ObjectEntity::class);
+
+		$anonymous = $this->controller(enabled: true, lesson: $lesson, signedIn: false)->launch(lessonId: 'lesson-1');
+		self::assertSame(Http::STATUS_UNAUTHORIZED, $anonymous->getStatus());
+		self::assertSame(['error' => 'Not authenticated'], $anonymous->getData());
+
+		$failed = $this->controller(enabled: true, lesson: $lesson, failRead: true)->launch(lessonId: 'lesson-1');
+		self::assertSame(Http::STATUS_NOT_FOUND, $failed->getStatus());
+		self::assertSame([], $this->cache);
+	}//end testNoSessionIs401AndAFailedReadIs404()
 }//end class
