@@ -242,6 +242,24 @@ class AuditPackExportControllerTest extends TestCase {
 	}//end testABoundThatIsNotADateIsRefused()
 
 	/**
+	 * Without a session the export is refused; a missing regulation or bound is a bad request; neither reads.
+	 *
+	 * @return void
+	 */
+	public function testAnAnonymousCallerOrAMissingParameterIsRefused(): void {
+		$anonymous = $this->controller(signedIn: false)->export(regulationSlug: 'nis2', dateFrom: '2026-01-01', dateTo: '2026-12-31');
+		self::assertSame(Http::STATUS_UNAUTHORIZED, $anonymous->getStatus());
+
+		foreach ([['', '2026-01-01', '2026-12-31'], ['nis2', '', '2026-12-31'], ['nis2', '2026-01-01', '']] as [$slug, $from, $to]) {
+			$response = $this->controller()->export(regulationSlug: $slug, dateFrom: $from, dateTo: $to);
+			self::assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
+			self::assertSame(['error' => 'regulationSlug, dateFrom, and dateTo are required'], $response->getData());
+		}
+
+		self::assertSame([], $this->mapperCalls);
+	}//end testAnAnonymousCallerOrAMissingParameterIsRefused()
+
+	/**
 	 * Every query is scoped to the caller's tenant and the pack holds only theirs.
 	 *
 	 * @return void
@@ -564,13 +582,15 @@ class AuditPackExportControllerTest extends TestCase {
 	/**
 	 * Build the controller over the real pack builder, for a caller in CALLER_TENANT.
 	 *
+	 * @param bool $signedIn Whether the caller is signed in.
+	 *
 	 * @return AuditPackExportController
 	 */
-	private function controller(): AuditPackExportController {
+	private function controller(bool $signedIn = true): AuditPackExportController {
 		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('officer-a');
 		$userSession = $this->createMock(IUserSession::class);
-		$userSession->method('getUser')->willReturn($user);
+		$userSession->method('getUser')->willReturn($signedIn === true ? $user : null);
 
 		$config = $this->createMock(IConfig::class);
 		$config->method('getUserValue')->willReturnCallback(

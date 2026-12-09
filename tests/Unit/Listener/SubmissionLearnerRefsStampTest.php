@@ -36,6 +36,8 @@ use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
+use OCP\EventDispatcher\Event;
+use RuntimeException;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
@@ -247,6 +249,42 @@ class SubmissionLearnerRefsStampTest extends TestCase {
 
 		self::assertSame([], $event->getModifiedData());
 	}//end testARefusedWriteIsUntouched()
+
+	/**
+	 * Events other than a create or update are ignored; a schema that cannot be told is left alone.
+	 *
+	 * @return void
+	 */
+	public function testOtherEventsAndAnUnknownSchemaAreUntouched(): void {
+		$this->makeStamp()->handle(new Event());
+		self::assertSame([], $this->store->reads);
+
+		$schemaResolver = $this->createMock(ListenerSchemaResolver::class);
+		$schemaResolver->method('guardSchemaSlug')->willThrowException(new RuntimeException('no schema'));
+		$learnerRefs = $this->createMock(LearnerRefResolver::class);
+		$learnerRefs->expects($this->never())->method('resolve');
+		$stamp = new SubmissionLearnerRefsStamp(schemaResolver: $schemaResolver, learnerRefs: $learnerRefs, logger: new NullLogger());
+		$event = $this->creating(['learnerIds' => ['pupil-1']]);
+
+		$stamp->handle($event);
+
+		self::assertSame([], $event->getModifiedData());
+	}//end testOtherEventsAndAnUnknownSchemaAreUntouched()
+
+	/**
+	 * Learner ids that are not a list stamp no refs; an update without a stored object keeps none.
+	 *
+	 * @return void
+	 */
+	public function testNoListOfLearnersAndNoStoredObjectStampNothing(): void {
+		$event = $this->creating(['learnerIds' => 'pupil-1']);
+		$this->makeStamp()->handle($event);
+		self::assertSame(['learnerRefs' => []], $event->getModifiedData());
+
+		$update = new ObjectUpdatingEvent(OrEntityFactory::make(['learnerIds' => ['pupil-1', '', 'pupil-1', 3]], 'submission'));
+		$this->makeStamp()->handle($update);
+		self::assertSame(['learnerRefs' => ['lp-1']], $update->getModifiedData());
+	}//end testNoListOfLearnersAndNoStoredObjectStampNothing()
 
 	/**
 	 * The stamp is wired on both create and update, asserted from the caller.

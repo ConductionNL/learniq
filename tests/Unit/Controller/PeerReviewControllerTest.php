@@ -52,6 +52,7 @@ class PeerReviewControllerTest extends TestCase {
 	 * @param array<string,mixed>|null $session Session fixture, or null (not found).
 	 * @param bool $isAdmin Whether the caller is a Nextcloud admin.
 	 * @param string $uid The caller's uid.
+	 * @param bool $anonymous Whether nobody is signed in.
 	 *
 	 * @return PeerReviewController
 	 */
@@ -61,6 +62,7 @@ class PeerReviewControllerTest extends TestCase {
 		?array $session,
 		bool $isAdmin,
 		string $uid = 'teacher-1',
+		bool $anonymous = false,
 	): PeerReviewController {
 		$objectService = $this->createMock(ObjectService::class);
 		// OpenRegister's find() is find($id, $_extend, $files, $register, $schema, ...)
@@ -97,7 +99,7 @@ class PeerReviewControllerTest extends TestCase {
 		$user->method('getUID')->willReturn($uid);
 
 		$userSession = $this->createMock(IUserSession::class);
-		$userSession->method('getUser')->willReturn($user);
+		$userSession->method('getUser')->willReturn($anonymous === true ? null : $user);
 
 		$groupManager = $this->createMock(IGroupManager::class);
 		$groupManager->method('isAdmin')->willReturn($isAdmin);
@@ -291,4 +293,38 @@ class PeerReviewControllerTest extends TestCase {
 		self::assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
 		self::assertSame('Assignment not found', $this->body($response)['error'] ?? null);
 	}//end testUnknownAssignmentThrowingFromObjectServiceReturns404()
+
+	/**
+	 * Without a signed-in user the allocation is refused before any read.
+	 *
+	 * @return void
+	 */
+	public function testAnAnonymousCallerReceives401(): void {
+		$controller = $this->makeController(assignment: ['id' => self::ASSIGNMENT_ID], cohort: null, session: null, isAdmin: true, anonymous: true);
+
+		$response = $controller->allocate(self::ASSIGNMENT_ID);
+
+		self::assertSame(Http::STATUS_UNAUTHORIZED, $response->getStatus());
+		self::assertSame(['error' => 'Not authenticated'], $this->body($response));
+	}//end testAnAnonymousCallerReceives401()
+
+	/**
+	 * A missing cohort, a cohort whose teachers are no list, a missing session and a session
+	 * without a cohort all deny a non-admin.
+	 *
+	 * @return void
+	 */
+	public function testUnreadableCohortsAndSessionsDeny(): void {
+		$cases = [
+			'missing cohort' => [['id' => self::ASSIGNMENT_ID, 'cohortId' => 'cohort-1'], null, null],
+			'teachers no list' => [['id' => self::ASSIGNMENT_ID, 'cohortId' => 'cohort-1'], ['id' => 'cohort-1', 'teacherIds' => 'teacher-1'], null],
+			'missing session' => [['id' => self::ASSIGNMENT_ID, 'sessionId' => 'session-1'], ['id' => 'cohort-1', 'teacherIds' => ['teacher-1']], null],
+			'session without cohort' => [['id' => self::ASSIGNMENT_ID, 'sessionId' => 'session-1'], ['id' => 'cohort-1', 'teacherIds' => ['teacher-1']], ['id' => 'session-1', 'cohortId' => '']],
+		];
+		foreach ($cases as $label => [$assignment, $cohort, $session]) {
+			$response = $this->makeController(assignment: $assignment, cohort: $cohort, session: $session, isAdmin: false)->allocate(self::ASSIGNMENT_ID);
+
+			self::assertSame(Http::STATUS_FORBIDDEN, $response->getStatus(), $label);
+		}
+	}//end testUnreadableCohortsAndSessionsDeny()
 }//end class
