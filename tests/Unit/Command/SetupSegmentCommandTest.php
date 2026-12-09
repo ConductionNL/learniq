@@ -146,4 +146,20 @@ class SetupSegmentCommandTest extends TestCase {
 		self::assertSame(Command::SUCCESS, $tester->getStatusCode());
 		self::assertStringContainsString('not counted as chosen', $tester->getDisplay());
 	}//end testStoresWithoutChooserWhenNoAdminExists()
+
+	/**
+	 * An admin group without members is no chooser either.
+	 *
+	 * @return void
+	 */
+	public function testStoresWithoutChooserWhenTheAdminGroupIsEmpty(): void {
+		$segments = $this->createMock(SegmentServiceInterface::class);
+		$segments->expects(self::once())->method('setSegment')->with('vo', null);
+
+		$tester = $this->tester(segments: $segments, admins: []);
+		$tester->execute(['--segment' => 'vo']);
+
+		self::assertSame(Command::SUCCESS, $tester->getStatusCode());
+		self::assertStringContainsString('not counted as chosen', $tester->getDisplay());
+	}//end testStoresWithoutChooserWhenTheAdminGroupIsEmpty()
 }//end class
