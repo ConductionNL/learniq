@@ -120,6 +120,10 @@ class PeerReviewWorkProjectionTest extends TestCase {
 				$register = $options?->register;
 				$schema = $options?->schema;
 				$this->rbacFlags[] = $_rbac;
+				if ((string)$id === 'unreadable') {
+					throw new RuntimeException('register offline');
+				}
+
 				$row = ($this->db[(string)$schema][(string)$id] ?? null);
 				if ($row === null) {
 					return null;
@@ -281,4 +285,44 @@ class PeerReviewWorkProjectionTest extends TestCase {
 
 		self::assertSame([], $projection->project(context: $projection->resolve(peerReviewId: 'pr-1', callerId: 'bob'))['files']);
 	}//end testNoFolderMeansNoFiles()
+	/**
+	 * An anonymity value outside the three known ones withholds the author.
+	 *
+	 * @return void
+	 */
+	public function testAnUnknownAnonymityWithholdsTheAuthor(): void {
+		$this->seed(anonymity: 'semi-blind');
+
+		$context = $this->makeProjection()->resolve('pr-1', 'bob');
+
+		self::assertSame('double-blind', $context['anonymity']);
+		self::assertTrue($context['hideAuthor']);
+	}//end testAnUnknownAnonymityWithholdsTheAuthor()
+
+	/**
+	 * A review that names no submission, or whose submission cannot be read, is not found.
+	 *
+	 * @return void
+	 */
+	public function testAReviewWithoutAReadableSubmissionIsNotFound(): void {
+		$this->seed();
+		$this->db['peer-review']['pr-1']['submissionId'] = '';
+		self::assertSame(['verdict' => PeerReviewWorkProjection::NOT_FOUND], $this->makeProjection()->resolve('pr-1', 'bob'));
+
+		$this->db['peer-review']['pr-1']['submissionId'] = 'unreadable';
+		self::assertSame(['verdict' => PeerReviewWorkProjection::NOT_FOUND], $this->makeProjection()->resolve('pr-1', 'bob'));
+	}//end testAReviewWithoutAReadableSubmissionIsNotFound()
+
+	/**
+	 * A context without a submission projects no files.
+	 *
+	 * @return void
+	 */
+	public function testAContextWithoutASubmissionHasNoFiles(): void {
+		$projection = $this->makeProjection()->project(['hideAuthor' => true]);
+
+		self::assertSame([], $projection['files']);
+		self::assertSame('', $projection['submissionId']);
+		self::assertNull($projection['authorIds']);
+	}//end testAContextWithoutASubmissionHasNoFiles()
 }//end class
