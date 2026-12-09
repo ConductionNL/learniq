@@ -332,4 +332,87 @@ class AssessmentAttemptTimeLimitListenerTest extends TestCase {
 
 		self::assertContains([ObjectUpdatingEvent::class, AssessmentAttemptTimeLimitListener::class], $registered);
 	}//end testTheListenerIsRegistered()
+
+	/**
+	 * An update without a stored side has nothing to compare: it passes untouched.
+	 *
+	 * @return void
+	 */
+	public function testAnUpdateWithoutAStoredSideIsUntouched(): void {
+		$event = new ObjectUpdatingEvent(OrEntityFactory::make($this->answeredMore($this->inProgress()), 'assessment-result'));
+		$this->makeListener()->handle($event);
+
+		self::assertSame([], $event->getErrors());
+		self::assertSame([], $event->getModifiedData());
+		self::assertFalse($event->isPropagationStopped());
+	}//end testAnUpdateWithoutAStoredSideIsUntouched()
+
+	/**
+	 * A schema that cannot be resolved is not known to be ours: the write passes.
+	 *
+	 * @return void
+	 */
+	public function testAnUnresolvableSchemaIsUntouched(): void {
+		$resolver = $this->createMock(ListenerSchemaResolver::class);
+		$resolver->method('guardSchemaSlug')->willThrowException(new \RuntimeException('no schema'));
+		$session = $this->createMock(IUserSession::class);
+		$session->expects($this->never())->method('getUser');
+		$limits = $this->createMock(AssessmentAttemptLimits::class);
+		$limits->expects($this->never())->method('answersLate');
+		$listener = new AssessmentAttemptTimeLimitListener(
+			schemaResolver: $resolver,
+			userSession: $session,
+			groupManager: $this->createMock(IGroupManager::class),
+			limits: $limits,
+			logger: new NullLogger(),
+		);
+
+		$old = $this->inProgress();
+		$event = $this->update($listener, $old, array_merge($old, ['attemptNumber' => 2]));
+
+		self::assertSame([], $event->getErrors());
+		self::assertFalse($event->isPropagationStopped());
+	}//end testAnUnresolvableSchemaIsUntouched()
+
+	/**
+	 * Once the attempt is no longer in progress, its start fields are not policed here.
+	 *
+	 * @return void
+	 */
+	public function testAFinishedAttemptsStartIsNotPoliced(): void {
+		$old = array_merge($this->inProgress(), ['lifecycle' => 'graded', 'submittedAt' => '2026-09-27T09:30:00+00:00']);
+		$event = $this->update($this->makeListener(), $old, array_merge($old, ['startedAt' => '2026-09-27T08:00:00+00:00']));
+
+		self::assertSame([], $event->getErrors());
+		self::assertFalse($event->isPropagationStopped());
+	}//end testAFinishedAttemptsStartIsNotPoliced()
+
+	/**
+	 * Another event, or an update another listener already stopped, is left
+	 * alone before the schema is resolved.
+	 *
+	 * @return void
+	 */
+	public function testAnotherEventOrAStoppedUpdateIsLeftAlone(): void {
+		$resolver = $this->createMock(ListenerSchemaResolver::class);
+		$resolver->expects($this->never())->method('guardSchemaSlug');
+		$listener = new AssessmentAttemptTimeLimitListener(
+			schemaResolver: $resolver,
+			userSession: $this->createMock(IUserSession::class),
+			groupManager: $this->createMock(IGroupManager::class),
+			limits: $this->createMock(AssessmentAttemptLimits::class),
+			logger: new NullLogger(),
+		);
+		$old = $this->inProgress();
+		$event = new ObjectUpdatingEvent(
+			OrEntityFactory::make(array_merge($old, ['attemptNumber' => 2]), 'assessment-result'),
+			OrEntityFactory::make($old, 'assessment-result')
+		);
+		$event->stopPropagation();
+
+		$listener->handle(new \OCP\EventDispatcher\Event());
+		$listener->handle($event);
+
+		self::assertSame([], $event->getErrors());
+	}//end testAnotherEventOrAStoppedUpdateIsLeftAlone()
 }//end class

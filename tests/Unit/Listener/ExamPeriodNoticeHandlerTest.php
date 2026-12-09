@@ -146,4 +146,21 @@ class ExamPeriodNoticeHandlerTest extends TestCase {
 		$this->handler()->handle($this->event(action: 'close', schema: 'exam-period', data: $this->period()));
 		$this->handler()->handle($this->event(action: 'publish', schema: 'assignment', data: $this->period()));
 	}//end testOtherTransitionsWriteNothing()
+
+	/**
+	 * A test week without an id writes nothing.
+	 *
+	 * @return void
+	 */
+	public function testATestWeekWithoutAnIdWritesNothing(): void {
+		$this->objectService->expects($this->never())->method('saveObject');
+		$logger = new \OCA\Learniq\Tests\Support\CapturingLogger();
+		$period = $this->period();
+		unset($period['id']);
+
+		(new ExamPeriodNoticeHandler(objectService: $this->objectService, schemas: TransitionScope::resolver(), logger: $logger))
+			->handle($this->event(action: 'publish', schema: 'exam-period', data: $period));
+
+		self::assertStringContainsString('Test week has no id; no message written.', $logger->dump());
+	}//end testATestWeekWithoutAnIdWritesNothing()
 }//end class

@@ -232,4 +232,24 @@ class SyncedCohortGuardTest extends TestCase {
 
 		self::assertContains(needle: ObjectUpdatingEvent::class.' => '.SyncedCohortGuard::class, haystack: $pairs);
 	}//end testTheGuardIsRegistered()
+
+	/**
+	 * An absent field and an empty one read the same, and nested members
+	 * compare by their JSON text, so only a real change is refused.
+	 *
+	 * @return void
+	 */
+	public function testEmptyAndNestedValuesCompareByContent(): void {
+		$stored = array_merge(self::SYNCED, ['learnerIds' => [['id' => 'anna'], ['id' => 'bram']]]);
+		unset($stored['academicYear']);
+
+		$same = $this->update(changes: ['academicYear' => null, 'learnerIds' => [['id' => 'bram'], ['id' => 'anna']]], stored: $stored);
+		$this->guard(uid: 'coordinator')->handle($same);
+		self::assertFalse(condition: $same->isPropagationStopped());
+
+		$changed = $this->update(changes: ['learnerIds' => [['id' => 'anna'], ['id' => 'cees']]], stored: $stored);
+		$this->guard(uid: 'coordinator')->handle($changed);
+		self::assertTrue(condition: $changed->isPropagationStopped());
+		self::assertSame(expected: 'learnerIds', actual: $changed->getErrors()['field']);
+	}//end testEmptyAndNestedValuesCompareByContent()
 }//end class
