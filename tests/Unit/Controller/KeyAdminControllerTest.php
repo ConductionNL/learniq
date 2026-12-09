@@ -487,4 +487,42 @@ class KeyAdminControllerTest extends TestCase {
 		self::assertSame('unknown', $this->events[0]->getParameters()['actor']);
 		self::assertSame(CallerTenantResolver::DEFAULT_TENANT, $this->events[0]->getParameters()['tenantId']);
 	}//end testAnAnonymousRotationIsAuditedAsUnknown()
+
+	/**
+	 * Status without a tenant id is refused and never cached.
+	 *
+	 * @return void
+	 */
+	public function testKeyStatusRequiresATenant(): void {
+		$response = $this->controller(params: [])->keyStatus();
+
+		self::assertSame([400, ['error' => 'tenantId is required']], [$response->getStatus(), $response->getData()]);
+		self::assertSame(self::noCache(), self::cacheControl(response: $response));
+	}//end testKeyStatusRequiresATenant()
+
+	/**
+	 * Without a signed-in user no tenant binding is enforced.
+	 *
+	 * @return void
+	 */
+	public function testAnAnonymousCallerHasNoBoundTenant(): void {
+		$this->anonymous = true;
+
+		self::assertSame(Http::STATUS_CREATED, $this->controller(params: ['tenantId' => 'tenant-b'])->generateKey()->getStatus());
+	}//end testAnAnonymousCallerHasNoBoundTenant()
+
+	/**
+	 * A confirmed rotation of a key generated before the throttle was recorded is not throttled.
+	 *
+	 * @return void
+	 */
+	public function testARotationWithoutARecordedGenerationIsNotThrottled(): void {
+		$this->controller(params: ['tenantId' => self::TENANT])->generateKey();
+		$this->appValues = array_filter($this->appValues, static fn (string $key): bool => str_starts_with($key, 'keygen.') === false, ARRAY_FILTER_USE_KEY);
+
+		$response = $this->controller(params: ['tenantId' => self::TENANT, 'confirm' => 'true'])->generateKey();
+
+		self::assertSame(Http::STATUS_CREATED, $response->getStatus());
+		self::assertCount(2, $this->privateKeys);
+	}//end testARotationWithoutARecordedGenerationIsNotThrottled()
 }//end class

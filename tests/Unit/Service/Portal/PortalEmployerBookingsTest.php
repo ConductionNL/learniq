@@ -177,6 +177,9 @@ class PortalEmployerBookingsTest extends TestCase {
 		self::assertSame(409, $service->supplyBirthDate(organisationRef: self::COMPANY, body: ['learnerRef' => 'lp-tom', 'birthDate' => '1990-01-01'])->status);
 		self::assertSame(422, $service->supplyBirthDate(organisationRef: self::COMPANY, body: ['learnerRef' => 'lp-youssef', 'birthDate' => '14-03-1994'])->status);
 		self::assertSame(422, $service->supplyBirthDate(organisationRef: self::COMPANY, body: ['learnerRef' => 'lp-youssef', 'birthDate' => '2026-02-30'])->status);
+		$young = (new \DateTimeImmutable('today'))->modify('-10 years')->format('Y-m-d');
+		self::assertSame(422, $service->supplyBirthDate(organisationRef: self::COMPANY, body: ['learnerRef' => 'lp-youssef', 'birthDate' => $young])->status, 'younger than 14');
+		self::assertSame(422, $service->supplyBirthDate(organisationRef: self::COMPANY, body: ['learnerRef' => 'lp-youssef', 'birthDate' => '1900-01-01'])->status, 'older than 100');
 		self::assertSame('1988-06-12', array_column($this->store->rows['learner-profile'], null, 'id')['lp-tom']['birthDate']);
 		self::assertArrayNotHasKey('birthDate', array_column($this->store->rows['learner-profile'], null, 'id')['lp-youssef']);
 	}//end testABirthDateIsWrittenOnceAndOnlyForHerOwnPeople()

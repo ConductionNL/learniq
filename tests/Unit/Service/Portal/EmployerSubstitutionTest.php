@@ -60,11 +60,12 @@ class EmployerSubstitutionTest extends TestCase {
 	/**
 	 * The service at a given moment, over a booking of Tom and Youssef on Thursday 22 October.
 	 *
-	 * @param string $now The moment of the request, ISO 8601.
+	 * @param string $now   The moment of the request, ISO 8601.
+	 * @param bool   $clock Whether the service gets a clock; without one it reads the system clock.
 	 *
 	 * @return PortalEmployerBookings
 	 */
-	private function bookings(string $now): PortalEmployerBookings {
+	private function bookings(string $now, bool $clock=true): PortalEmployerBookings {
 		$this->store = new RegisterFaithfulStore();
 		$this->store->rows = [
 			'client-organisation' => [
@@ -104,6 +105,10 @@ class EmployerSubstitutionTest extends TestCase {
 		$time->method('getTime')->willReturn((new DateTimeImmutable($now))->getTimestamp());
 
 		$projection = new EmployerBookingProjection(objectService: $objectService, users: $this->createMock(IUserManager::class));
+
+		if ($clock === false) {
+			return new PortalEmployerBookings(objectService: $objectService, projection: $projection, logger: new NullLogger());
+		}
 
 		return new PortalEmployerBookings(objectService: $objectService, projection: $projection, logger: new NullLogger(), time: $time);
 	}//end bookings()
@@ -272,4 +277,55 @@ class EmployerSubstitutionTest extends TestCase {
 			SubstitutionDeadline::refusal(deadline: SubstitutionDeadline::moment(cohort: [], firstDay: '2026-10-26'), now: new DateTimeImmutable('2026-10-24T09:00:00+02:00'))
 		);
 	}//end testTheDeadline()
+
+	/**
+	 * A booking that is no longer open takes no substitute and no new
+	 * participant; an enrolment of hers that is on no booking names nobody to
+	 * replace; a withdrawn participant no longer holds a place.
+	 *
+	 * @return void
+	 */
+	public function testClosedBookingsLooseEnrolmentsAndWithdrawnParticipants(): void {
+		$service = $this->bookings(now: '2026-10-19T10:00:00+02:00');
+		$id = $this->tomAndYoussef(service: $service);
+
+		self::assertSame(200, $service->substituteParticipant(organisationRef: self::COMPANY, body: ['bookingRef' => $id, 'learnerRef' => 'lp-tom', 'substituteRef' => 'lp-bram'])->status);
+		$full = $service->addParticipant(organisationRef: self::COMPANY, body: ['bookingRef' => $id, 'learnerRef' => 'lp-tom']);
+		self::assertSame(409, $full->status, 'Tom\'s withdrawn place is not his any more, and both places are taken');
+		self::assertNotSame('already_on_booking', $full->body['error']);
+
+		$this->store->rows['enrolment'][] = ['id' => 'en-loose', 'learnerRef' => 'lp-sanne', 'organisationRef' => self::COMPANY];
+		$loose = $service->substituteParticipant(organisationRef: self::COMPANY, body: ['enrolmentId' => 'en-loose', 'substituteRef' => 'lp-bram']);
+		self::assertSame(404, $loose->status);
+		self::assertSame(['error' => 'not_on_booking'], $loose->body);
+
+		foreach ($this->store->rows['course-booking'] as $index => $booking) {
+			if (($booking['id'] ?? null) === $id) {
+				$this->store->rows['course-booking'][$index]['lifecycle'] = 'cancelled';
+			}
+		}
+
+		$closed = $service->substituteParticipant(organisationRef: self::COMPANY, body: ['bookingRef' => $id, 'learnerRef' => 'lp-youssef', 'substituteRef' => 'lp-sanne']);
+		self::assertSame(409, $closed->status);
+		self::assertSame(['error' => 'booking_closed'], $closed->body);
+		$closed = $service->addParticipant(organisationRef: self::COMPANY, body: ['bookingRef' => $id, 'learnerRef' => 'lp-sanne']);
+		self::assertSame(409, $closed->status);
+		self::assertSame(['error' => 'booking_closed'], $closed->body);
+		self::assertArrayNotHasKey('lp-sanne', $this->enrolments(bookingId: $id));
+	}//end testClosedBookingsLooseEnrolmentsAndWithdrawnParticipants()
+
+	/**
+	 * Without a clock the deadline is read against the system clock, long past this October course day.
+	 *
+	 * @return void
+	 */
+	public function testWithoutAClockTheSystemClockDecides(): void {
+		$service = $this->bookings(now: '2026-10-19T10:00:00+02:00', clock: false);
+		$id = $this->tomAndYoussef(service: $service);
+
+		$outcome = $service->substituteParticipant(organisationRef: self::COMPANY, body: ['bookingRef' => $id, 'learnerRef' => 'lp-tom', 'substituteRef' => 'lp-bram']);
+
+		self::assertSame(409, $outcome->status);
+		self::assertSame('too_late', $outcome->body['error']);
+	}//end testWithoutAClockTheSystemClockDecides()
 }//end class

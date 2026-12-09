@@ -466,6 +466,63 @@ class RolloverServiceTest extends TestCase {
 	}//end testGroupNameIsDeterministic()
 
 	/**
+	 * A dissolving cohort counts once; an empty cohort id or a null read is an empty cohort.
+	 *
+	 * @return void
+	 */
+	public function testPreviewCountsDissolveAndReadsEmptyOrNullCohortsAsEmpty(): void {
+		$objectService = $this->createMock(ObjectService::class);
+		$objectService->method('find')->willReturn(null);
+		$objectService->method('findAll')->willReturn([]);
+		$svc = $this->makeService($objectService);
+
+		$this->assertSame([], $svc->loadCohort(cohortId: ''));
+		$this->assertSame([], $svc->loadCohort(cohortId: 'c-null'));
+
+		$report = $svc->preview(
+			['toAcademicYear' => '2026/2027', 'mappings' => [['fromCohortId' => 'c1', 'action' => 'dissolve'], ['fromCohortId' => 'c2', 'action' => 'dissolve']]]
+		);
+		$this->assertSame(2, $report['counts']['dissolve']);
+		$this->assertSame(0, $report['counts']['promote']);
+		$this->assertSame([], $report['cohortsToCreate']);
+	}//end testPreviewCountsDissolveAndReadsEmptyOrNullCohortsAsEmpty()
+
+	/**
+	 * Carryable enrolments: only promoting or retained learners, never terminal ones,
+	 * mandatory ones always and non-mandatory ones only when the mapping carries them.
+	 *
+	 * @return void
+	 */
+	public function testPreviewCountsCarryableEnrolments(): void {
+		$objectService = $this->createMock(ObjectService::class);
+		$objectService->method('find')->willReturn($this->cohortEntity(['id' => 'c1', 'name' => '2A', 'learnerIds' => ['l1', 'l2', 'l3']]));
+		$asked = [];
+		$objectService->method('findAll')->willReturnCallback(
+			static function (array $config) use (&$asked): array {
+				$asked[] = $config['filters']['learnerId'];
+				return [
+					['id' => 'e1', 'mandatory' => true, 'lifecycle' => 'active'],
+					['id' => 'e2', 'mandatory' => false, 'lifecycle' => 'active'],
+					OrEntityFactory::make(['id' => 'e3', 'mandatory' => true, 'lifecycle' => 'completed'], 'enrolment'),
+				];
+			}
+		);
+		$svc  = $this->makeService($objectService);
+		$plan = [
+			'toAcademicYear' => '2026/2027',
+			'mappings' => [['fromCohortId' => 'c1', 'action' => 'promote', 'toCohortName' => '3A']],
+			'learnerOverrides' => [['learnerId' => 'l2', 'action' => 'retain'], ['learnerId' => 'l3', 'action' => 'outflow']],
+		];
+
+		$report = $svc->preview($plan);
+		$this->assertSame(2, $report['enrolmentsToCarry'], 'one mandatory, non-terminal enrolment for l1 and l2');
+		$this->assertSame(['l1', 'l2'], $asked, 'the outflowing learner is not read');
+
+		$plan['mappings'][0]['carryNonMandatory'] = true;
+		$this->assertSame(4, $svc->preview($plan)['enrolmentsToCarry'], 'non-mandatory enrolments carry too');
+	}//end testPreviewCountsCarryableEnrolments()
+
+	/**
 	 * Build the cohort ObjectEntity that ObjectService::find() returns.
 	 *
 	 * `find()` is declared `: ?ObjectEntity`, so an anonymous jsonSerialize()

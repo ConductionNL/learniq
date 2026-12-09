@@ -127,4 +127,45 @@ class SubjectStandingTest extends TestCase {
 		$this->assertNull($effect->markNeeded(passMark: 5.5, weight: 1.0));
 		$this->assertSame(2.0, $effect->average());
 	}//end testNoMarkNeededWhenNoneOfTheScaleReachesThePass()
-}//end class
+
+	/**
+	 * The next component id is the first plan component without a mark; none when all are marked.
+	 *
+	 * @return void
+	 */
+	public function testNextComponentId(): void {
+		$standing = new SubjectStanding();
+
+		$this->assertSame('toets-h34', $standing->nextComponentId(breakdown: self::BREAKDOWN, plan: self::PLAN));
+		$this->assertNull(
+			$standing->nextComponentId(
+				breakdown: ['components' => ['so-h1' => ['value' => 6.0, 'weight' => 1.0]]],
+				plan: ['components' => [['componentId' => 'so-h1']]]
+			)
+		);
+	}//end testNextComponentId()
+
+	/**
+	 * Malformed components are skipped, a plan without a pass mark needs no
+	 * mark, and an unnamed next test has no name.
+	 *
+	 * @return void
+	 */
+	public function testMalformedRowsAndNoPassMark(): void {
+		$standing = (new SubjectStanding())->fieldsOf(
+			breakdown: ['components' => ['so-h1' => ['value' => 6.0, 'weight' => 2.0], 'broken' => 'x', 'half' => ['value' => 9.0]]],
+			plan: [
+				'components' => ['not-a-component', ['weight' => 1], ['componentId' => 'so-h1'], ['componentId' => 'toets', 'label' => '  ', 'weight' => 2]],
+				'passRules' => [['componentId' => 'so-h1', 'minValue' => 5.5], ['componentId' => null, 'minValue' => 'n.v.t.']],
+			]
+		);
+
+		$this->assertSame(12.0, $standing['weightedSum']);
+		$this->assertSame(2.0, $standing['weightTotal']);
+		$this->assertNull($standing['passMark']);
+		$this->assertNull($standing['markNeeded']);
+		$this->assertNull($standing['nextTestName']);
+		$this->assertSame(2.0, $standing['nextTestWeight']);
+		$this->assertSame(6.0, $standing['ifAverage'], 'without a pass mark the effects centre on her average');
+	}//end testMalformedRowsAndNoPassMark()
+}

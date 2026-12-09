@@ -43,7 +43,24 @@ use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
+use ReflectionMethod;
+use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+
+/**
+ * A launch event class that is no Nextcloud event.
+ */
+class NotAnEventLaunch {
+
+	/**
+	 * Constructor.
+	 *
+	 * @param mixed ...$args Whatever the controller passes.
+	 */
+	public function __construct(mixed ...$args) {
+		unset($args);
+	}//end __construct()
+}//end class
 
 /**
  * Tests for LtiToolPlacementController::launch().
@@ -86,7 +103,7 @@ class LtiToolPlacementControllerTest extends TestCase {
 	 *
 	 * @return LtiToolPlacementController
 	 */
-	private function controller(bool $integriq = true, bool $signedIn = true): LtiToolPlacementController {
+	private function controller(bool|string $integriq = true, bool $signedIn = true): LtiToolPlacementController {
 		$user = null;
 		if ($signedIn === true) {
 			$user = $this->createMock(IUser::class);
@@ -103,6 +120,11 @@ class LtiToolPlacementControllerTest extends TestCase {
 				$files = $options?->files ?? false;
 				$register = $options?->register;
 				$schema = $options?->schema;
+				if (array_key_exists((string)$id, ($this->objects[(string)$schema] ?? [])) === true && $this->objects[(string)$schema][(string)$id] === null) {
+					// The store answers no object at all.
+					return null;
+				}
+
 				$row = ($this->objects[(string)$schema][(string)$id] ?? null);
 				if ($row === null) {
 					throw new DoesNotExistException('not found');
@@ -118,6 +140,10 @@ class LtiToolPlacementControllerTest extends TestCase {
 		$dispatcher->method('dispatchTyped')->willReturnCallback(
 			function ($event): void {
 				$this->dispatched = $event;
+				if ($this->listener === 'throw') {
+					throw new RuntimeException('listener crashed');
+				}
+
 				if ($this->listener === 'form') {
 					$event->setLoginInitiation(['formActionUrl' => 'https://tool.example/login', 'method' => 'post', 'fields' => ['login_hint' => 'h', 'iss' => 'i']]);
 				}
@@ -145,7 +171,7 @@ class LtiToolPlacementControllerTest extends TestCase {
 		) extends LtiToolPlacementController {
 
 			/**
-			 * @param bool             $integriq   Whether the event class resolves.
+			 * @param bool|string      $integriq   Whether the event class resolves, or the class to resolve to.
 			 * @param IRequest         $request    Request.
 			 * @param IUserSession     $session    Session.
 			 * @param ObjectService    $objects    Objects.
@@ -154,7 +180,7 @@ class LtiToolPlacementControllerTest extends TestCase {
 			 * @param IURLGenerator    $urls       URLs.
 			 */
 			public function __construct(
-				private readonly bool $integriq,
+				private readonly bool|string $integriq,
 				IRequest $request,
 				IUserSession $session,
 				ObjectService $objects,
@@ -181,6 +207,10 @@ class LtiToolPlacementControllerTest extends TestCase {
 			protected function resolveEventClass(string $eventClass): ?string {
 				if ($this->integriq === false) {
 					return null;
+				}
+
+				if (is_string($this->integriq) === true) {
+					return $this->integriq;
 				}
 
 				return parent::resolveEventClass(eventClass: $eventClass);
@@ -394,4 +424,46 @@ class LtiToolPlacementControllerTest extends TestCase {
 		);
 		self::assertSame([503, $none], $this->answerOf(new \OCP\EventDispatcher\Event(), 'resource-link'));
 	}//end testEachAnswerToTheEventIsExact()
+
+	/**
+	 * A class that builds no event, and a listener that crashes, both answer
+	 * 503 as if nobody answered.
+	 *
+	 * @return void
+	 */
+	public function testAnEventThatCannotBeRaisedAnswers503(): void {
+		$notAnEvent = $this->controller(integriq: NotAnEventLaunch::class)->launch(placementId: 'pl1');
+		self::assertSame(Http::STATUS_SERVICE_UNAVAILABLE, $notAnEvent->getStatus());
+		self::assertSame(['error' => 'No LTI launch handler answered'], $notAnEvent->getData());
+		self::assertNull($this->dispatched);
+
+		$this->listener = 'throw';
+		$crashed = $this->controller()->launch(placementId: 'pl1');
+		self::assertSame(Http::STATUS_SERVICE_UNAVAILABLE, $crashed->getStatus());
+		self::assertSame(['error' => 'No LTI launch handler answered'], $crashed->getData());
+	}//end testAnEventThatCannotBeRaisedAnswers503()
+
+	/**
+	 * A placement the store answers null for is not found.
+	 *
+	 * @return void
+	 */
+	public function testANullPlacementIsNotFound(): void {
+		$this->objects['lti-tool-placement']['pl-null'] = null;
+
+		self::assertSame(Http::STATUS_NOT_FOUND, $this->controller()->launch(placementId: 'pl-null')->getStatus());
+	}//end testANullPlacementIsNotFound()
+
+	/**
+	 * The event class resolves with a leading backslash, or not at all when it is not loaded.
+	 *
+	 * @return void
+	 */
+	public function testResolveEventClass(): void {
+		$resolve = new ReflectionMethod(LtiToolPlacementController::class, 'resolveEventClass');
+		$controller = $this->controller();
+
+		self::assertSame('\\'.LtiLaunchRequestedEvent::class, $resolve->invoke($controller, LtiLaunchRequestedEvent::class));
+		self::assertNull($resolve->invoke($controller, 'OCA\\Integriq\\Event\\NoSuchEvent'));
+	}//end testResolveEventClass()
 }//end class

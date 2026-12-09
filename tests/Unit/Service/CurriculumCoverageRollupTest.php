@@ -334,4 +334,39 @@ class CurriculumCoverageRollupTest extends TestCase {
 		self::assertFalse($this->rollup()->frameworkExists('zzz'));
 
 	}//end testFrameworkListingForTheCommand()
+
+	/**
+	 * An empty framework id reads nothing; a framework the store answers null
+	 * for does not exist; stale rows without a usable id (an entity without
+	 * uuid, a numeric id) are counted but cannot be deleted.
+	 *
+	 * @return void
+	 */
+	public function testRowsWithoutAUsableIdAndNullReads(): void {
+		$service = $this->createMock(ObjectService::class);
+		$service->method('find')->willReturnCallback(
+			function (int|string $id): ?object {
+				$this->finds[] = (string) $id;
+				return null;
+			}
+		);
+		$service->method('findAll')->willReturnCallback(
+			static fn (array $config): array => match ($config['filters']['schema']) {
+				'curriculum-coverage' => [
+					OrEntityFactory::make(['frameworkId' => 'gone', 'year' => 'groep 5', 'subjectScope' => 'all'], 'curriculum-coverage'),
+					['id' => 5, 'frameworkId' => 'gone', 'year' => 'groep 6', 'subjectScope' => 'all'],
+				],
+				default => [],
+			}
+		);
+		$service->expects(self::never())->method('deleteObject');
+		$service->expects(self::never())->method('saveObject');
+		$rollup = new CurriculumCoverageRollup(objectService: $service, calculator: $this->calculator, logger: new NullLogger());
+
+		self::assertFalse($rollup->frameworkExists(''));
+		self::assertSame([], $this->finds, 'an empty id is never read');
+		self::assertFalse($rollup->frameworkExists('fw-null'));
+
+		self::assertSame(['saved' => 0, 'deleted' => 2, 'unchanged' => 0], $rollup->recompute('gone'));
+	}//end testRowsWithoutAUsableIdAndNullReads()
 }//end class

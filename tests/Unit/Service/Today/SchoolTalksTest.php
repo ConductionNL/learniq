@@ -166,6 +166,38 @@ class SchoolTalksTest extends TestCase {
 	}//end testDaysOverTwoMonthsAndNoDeadlineWhenAllChose()
 
 	/**
+	 * A slot without a start or with an unreadable start has no day; without
+	 * any day only the deadline is named. One day stands alone.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/dashboard/spec.md#requirement-a-heads-today-shows-the-mentor-talks-over-the-school
+	 */
+	public function testSlotsWithoutAReadableStartAndASingleDay(): void {
+		$groups = [self::group(cohort: 'h4', pupils: ['a', 'b'])];
+		$rounds = [['id' => 'r1', 'cohortIds' => ['h4'], 'lifecycle' => 'booking-open', 'bookingClosesAt' => '2026-10-09T23:59:00+02:00']];
+		$talks  = new SchoolTalks(l10n: $this->l10n());
+
+		$card = $talks->card(
+			groups: $groups,
+			rounds: $rounds,
+			slots: [self::slot(round: 'r1', starts: ' ', state: 'booked', pupil: 'a'), self::slot(round: 'r1', starts: 'not a moment', state: 'booked', pupil: 'b')],
+			now: self::now()
+		);
+		self::assertSame(expected: '', actual: $card['days']);
+		self::assertSame(expected: 0, actual: $card['planned']);
+		self::assertSame(expected: 'Kiezen kan tot en met vrijdag 9 oktober.', actual: $card['closing']);
+
+		$card = $talks->card(
+			groups: $groups,
+			rounds: $rounds,
+			slots: [self::slot(round: 'r1', starts: '2026-10-13T16:10:00+02:00', state: 'booked', pupil: 'a')],
+			now: self::now()
+		);
+		self::assertSame(expected: '13 oktober', actual: $card['days']);
+	}//end testSlotsWithoutAReadableStartAndASingleDay()
+
+	/**
 	 * Without a current round for any of the groups there is no row.
 	 *
 	 * @return void
