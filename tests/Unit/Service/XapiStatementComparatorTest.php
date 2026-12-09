@@ -168,4 +168,30 @@ class XapiStatementComparatorTest extends TestCase {
 		self::assertTrue($comparator->equivalent(incoming: $bad, stored: $same));
 		self::assertFalse($comparator->equivalent(incoming: $bad, stored: $other));
 	}//end testAnUnparseableTimestampComparesAsText()
+
+	/**
+	 * A timestamp that is not text, and a context activity kind that is not a list, are compared as sent.
+	 *
+	 * @return void
+	 */
+	public function testValuesThatAreNotTheirUsualShapeCompareAsSent(): void {
+		$comparator = new XapiStatementComparator();
+		$numeric = self::statement();
+		$numeric['timestamp'] = 1790924400;
+		$text = self::statement();
+		$text['timestamp'] = '1790924400';
+
+		self::assertTrue($comparator->equivalent(incoming: $numeric, stored: $numeric));
+		self::assertFalse($comparator->equivalent(incoming: $numeric, stored: $text));
+
+		$odd = self::statement();
+		$odd['context']['contextActivities'] = ['parent' => 'https://example.test/course', 'grouping' => [['id' => 'https://example.test/g', 'definition' => ['name' => ['nl' => 'X']]]]];
+		$plain = $odd;
+		$plain['context']['contextActivities']['grouping'] = [['id' => 'https://example.test/g']];
+		$otherParent = $plain;
+		$otherParent['context']['contextActivities']['parent'] = 'https://example.test/other';
+
+		self::assertTrue($comparator->equivalent(incoming: $odd, stored: $plain));
+		self::assertFalse($comparator->equivalent(incoming: $odd, stored: $otherParent));
+	}//end testValuesThatAreNotTheirUsualShapeCompareAsSent()
 }//end class
