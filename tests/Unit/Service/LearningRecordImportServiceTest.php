@@ -425,4 +425,31 @@ class LearningRecordImportServiceTest extends TestCase {
 		);
 	}//end testTheUploadIsReadFromTheUploadersFiles()
 
+	/**
+	 * A `scholiqNative` or `elm` section that is no list adds no entries, and
+	 * a native collection is titled by its own rule, else by its schema.
+	 *
+	 * @return void
+	 */
+	public function testSectionsThatAreNoListAddNothing(): void {
+		$service = $this->makeService(rawContent: (string)json_encode(['scholiqNative' => 'not-a-section', 'elm' => 'not-a-list']));
+		$this->signingService->method('resolveIssuerDid')->willReturn(null);
+
+		$saved = $service->parse(import: $this->baseObject());
+
+		self::assertSame([], $saved['entries']);
+		self::assertSame('unverifiable', $saved['verificationStatus']);
+
+		$service = $this->makeService(rawContent: (string)json_encode(['scholiqNative' => ['reportCards' => [['id' => 'r-1']], 'werkprocesAssessments' => [['werkprocesLabel' => 'B1-K1-W2'], []]]]));
+		$this->signingService->method('resolveIssuerDid')->willReturn(null);
+
+		self::assertSame(
+			[
+				['sourceSchema' => 'werkproces-assessment', 'sourceTitle' => 'B1-K1-W2', 'outcome' => 'recognized', 'reason' => null],
+				['sourceSchema' => 'werkproces-assessment', 'sourceTitle' => 'Werkproces assessment', 'outcome' => 'recognized', 'reason' => null],
+				['sourceSchema' => 'report-card', 'sourceTitle' => 'report-card', 'outcome' => 'recognized', 'reason' => null],
+			],
+			$service->parse(import: $this->baseObject())['entries']
+		);
+	}//end testSectionsThatAreNoListAddNothing()
 }//end class

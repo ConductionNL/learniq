@@ -219,4 +219,20 @@ class RoomUtilisationServiceTest extends TestCase {
 		self::assertSame(1, $closed['teachingDays']);
 		self::assertSame(9.0, $closed['openHoursPerRoom']);
 	}//end testFiltersAndStudyDays()
+
+	/**
+	 * Only a real calendar day parses: a day that looks like a date but has no
+	 * such month or day is none, as is one that rolls over or is no date.
+	 *
+	 * @return void
+	 */
+	public function testOnlyARealDayParses(): void {
+		$service = $this->service();
+
+		self::assertSame('2026-04-20', $service->parseDay(day: '2026-04-20')?->format('Y-m-d'));
+		self::assertNull($service->parseDay(day: '2026-13-01'));
+		self::assertNull($service->parseDay(day: '2026-04-32'));
+		self::assertNull($service->parseDay(day: '2026-02-30'));
+		self::assertNull($service->parseDay(day: 'april'));
+	}//end testOnlyARealDayParses()
 }//end class

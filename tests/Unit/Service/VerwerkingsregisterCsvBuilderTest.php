@@ -214,4 +214,61 @@ class VerwerkingsregisterCsvBuilderTest extends TestCase {
 			);
 		}
 	}//end testAnUnexpectedBodyIsAWarning()
+
+	/**
+	 * Run a build while no php:// stream can be opened, so the in-memory
+	 * buffer the CSV is written to is unavailable.
+	 *
+	 * @param VerwerkingsregisterCsvBuilder $builder The builder.
+	 *
+	 * @return string
+	 */
+	private static function buildWithoutMemoryStream(VerwerkingsregisterCsvBuilder $builder): string {
+		$refusingWrapper = new class {
+
+			/**
+			 * The context PHP sets on a stream wrapper.
+			 *
+			 * @var resource|null
+			 */
+			public $context;
+
+			/**
+			 * Refuse to open any stream.
+			 *
+			 * @return bool
+			 */
+			public function stream_open(): bool {
+				return false;
+			}//end stream_open()
+		};
+
+		stream_wrapper_unregister('php');
+		stream_wrapper_register('php', $refusingWrapper::class);
+		set_error_handler(static fn (): bool => true);
+		try {
+			return $builder->build(dateFrom: '2026-01-01', dateTo: '2026-12-31');
+		} finally {
+			restore_error_handler();
+			stream_wrapper_restore('php');
+		}
+	}//end buildWithoutMemoryStream()
+
+	/**
+	 * Without an in-memory buffer the entries give no CSV, and a warning is
+	 * still loud as a single plain line.
+	 *
+	 * @return void
+	 */
+	public function testWithoutAMemoryBufferTheWarningIsAPlainLine(): void {
+		$entries = $this->builder(body: '{"results":[{"activity":"Inschrijving"}]}');
+		self::assertSame(expected: '', actual: self::buildWithoutMemoryStream(builder: $entries));
+
+		$warning = $this->builder(body: '{"error":"forbidden"}');
+		self::assertSame(
+			expected: 'WARNING,OpenRegister returned an unexpected response for the AVG processing log; '
+				. "the Art. 30 verwerkingsregister could not be included.\n",
+			actual: self::buildWithoutMemoryStream(builder: $warning)
+		);
+	}//end testWithoutAMemoryBufferTheWarningIsAPlainLine()
 }//end class

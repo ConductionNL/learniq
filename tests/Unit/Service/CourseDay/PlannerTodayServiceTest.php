@@ -180,4 +180,22 @@ class PlannerTodayServiceTest extends TestCase {
 		self::assertSame('2026-10-22', $today['decisions'][0]['date']);
 		self::assertContains('c-22', array_column($today['occupancy']['days'], 'id'));
 	}//end testAnUndatedDayTakesItsDateFromItsSessions()
+
+	/**
+	 * A stored day that is no date falls back to the sessions, and a maximum
+	 * that is no count reads as none.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableDateOrMaximumReadsAsNone(): void {
+		$this->rows['cohort'][2]['dayDate'] = 'soon';
+		$this->rows['cohort'][2]['capacity'] = 'ten';
+
+		$day = $this->service()->today()['occupancy']['days'][0];
+
+		self::assertSame('c-15', $day['id']);
+		self::assertSame('2026-10-15', $day['date']);
+		self::assertNull($day['capacity']);
+		self::assertSame(4, $day['minimum']);
+	}//end testAnUnreadableDateOrMaximumReadsAsNone()
 }//end class

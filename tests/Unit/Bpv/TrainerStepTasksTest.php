@@ -385,4 +385,46 @@ final class TrainerStepTasksTest extends TestCase {
 		self::assertSame(expected: [TrainerStep::MOOT, TrainerStep::MOOT], actual: array_map(static fn (TrainerStep $step): string => $step->state, $moot));
 		self::assertSame(expected: 'learniq:trainer-step:agreement:k1:v1:t1', actual: $moot[1]->key);
 	}//end testTheStepsFollowTheFacts()
+
+	/**
+	 * A placement whose trainer is cleared closes the former trainer's task
+	 * and raises nothing; a placement without a uuid is not read at all.
+	 *
+	 * @return void
+	 */
+	public function testAClearedTrainerOnlyClosesTheFormerTask(): void {
+		$this->byKey[self::assessmentKey()] = [new Task('task-karin', 'active', 'party:subject-karin')];
+		$this->rows['bpv-placement'][0]['practicalTrainerId'] = '  ';
+
+		$this->tasks()->syncPlacement(self::PLACEMENT, self::KARIN);
+		self::assertSame(expected: [['verb' => 'moot', 'uuid' => 'task-karin', 'source' => 'learniq']], actual: $this->writes);
+
+		$this->writes = [];
+		$this->rows['bpv-placement'][] = ['practicalTrainerId' => self::KARIN, 'lifecycle' => 'active'];
+		$this->tasks()->syncPlacement('');
+		self::assertSame(expected: [], actual: $this->writes);
+	}//end testAClearedTrainerOnlyClosesTheFormerTask()
+
+	/**
+	 * No signature is looked up for an agreement without a uuid, so one waiting
+	 * for signatures stays a step to sign.
+	 *
+	 * @return void
+	 */
+	public function testAnAgreementWithoutAUuidHasNoSignatures(): void {
+		$this->rows['werkproces-assessment'] = [
+			['id' => 'a1', 'bpvPlacementId' => self::PLACEMENT, 'assessorId' => self::KARIN, 'lifecycle' => 'confirmed'],
+		];
+		$this->rows['praktijkovereenkomst'] = [
+			['bpvPlacementId' => self::PLACEMENT, 'version' => 1, 'lifecycle' => 'pending-signatures'],
+		];
+		$this->rows['pok-signature'] = [
+			['id' => 's1', 'subjectId' => '', 'subjectVersion' => 1, 'signerRole' => 'praktijkopleider'],
+		];
+
+		$this->tasks()->syncPlacement(self::PLACEMENT);
+
+		self::assertCount(expectedCount: 1, haystack: $this->writes);
+		self::assertSame(expected: 'learniq:trainer-step:agreement::v1:' . self::KARIN, actual: $this->writes[0]['data']['taskKey']);
+	}//end testAnAgreementWithoutAUuidHasNoSignatures()
 }//end class

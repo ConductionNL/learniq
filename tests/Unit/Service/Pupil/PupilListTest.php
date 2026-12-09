@@ -306,4 +306,33 @@ class PupilListTest extends TestCase {
 		);
 		$this->assertSame(expected: 96, actual: $row['presentPercent']);
 	}//end testPresentThisYearIsAShareOfTheSchoolDaysHeld()
+
+	/**
+	 * Fields of the wrong type read as absent: a count that is no int is 0, a
+	 * text that is no string is '', an id that is no string is none and a
+	 * coming slot without a start time is no conference.
+	 *
+	 * @return void
+	 */
+	public function testFieldsOfTheWrongTypeReadAsAbsent(): void {
+		$row = self::rowOf(
+			learnerId: 'sem',
+			profile: ['id' => 42, 'fullName' => 'Sem de Vries'],
+			todayState: TodayState::IN_CLASS,
+			summary: ['absentDays' => '3', 'lateCount' => 2.5],
+			records: [
+				'bpv-placement' => [['lifecycle' => 'active', 'trainingCompanyName' => 17, 'hoursApprovedTotal' => 8]],
+				'conference-slot' => [['lifecycle' => 'booked'], ['lifecycle' => 'booked', 'startsAt' => '']],
+			],
+		);
+
+		$this->assertSame(0, $row['absentDays']);
+		$this->assertSame(0, $row['lateCount']);
+		$this->assertSame('', $row['profileId']);
+		$this->assertSame('sem', $row['id']);
+		$this->assertSame('', $row['company']);
+		$this->assertSame('active', $row['placementState']);
+		$this->assertNull($row['conferenceAt']);
+		$this->assertSame(PupilList::CONFERENCE_NONE, $row['conferenceState']);
+	}//end testFieldsOfTheWrongTypeReadAsAbsent()
 }//end class

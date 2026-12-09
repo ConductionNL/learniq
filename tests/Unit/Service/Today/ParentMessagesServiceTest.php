@@ -250,4 +250,58 @@ class ParentMessagesServiceTest extends TestCase {
 	private static function note(string $id, string $author, string $date, string $body): array {
 		return ['id' => $id, 'learnerId' => 'noor', 'authorId' => $author, 'date' => $date, 'body' => $body, 'confidentiality' => 'team-visible'];
 	}//end note()
+
+	/**
+	 * A mentor class without pupils reads no dossier notes.
+	 *
+	 * @return void
+	 */
+	public function testAMentorClassWithoutPupilsAddsNoColleagues(): void {
+		$this->access->method('cohortsFor')->willReturn([['id' => 'h4b', 'mentorId' => 'sanne', 'learnerIds' => ['', null]]]);
+		$this->reader->method('subjectTeachersOf')->willReturn([]);
+		$schemas = [];
+		$this->reader->method('rows')->willReturnCallback(
+			static function (string $schema, array $filters=[]) use (&$schemas): array {
+				$schemas[] = $schema;
+				return [];
+			}
+		);
+		$this->messages->method('threads')->willReturn([]);
+
+		$answer = $this->service()->for(user: $this->user, view: 'mentor');
+
+		self::assertSame(expected: [], actual: $answer['threads']);
+		self::assertNotContains(needle: 'dossier-note', haystack: $schemas);
+	}//end testAMentorClassWithoutPupilsAddsNoColleagues()
+
+	/**
+	 * A colleague who teaches the class nothing is named by her first
+	 * qualification, and no course is read for that.
+	 *
+	 * @return void
+	 */
+	public function testAColleagueWhoTeachesNothingIsNamedByQualification(): void {
+		$today = (new \DateTimeImmutable('today'))->format('Y-m-d');
+		$this->access->method('cohortsFor')->willReturn([['id' => 'h4b', 'mentorId' => 'sanne', 'learnerIds' => ['noor']]]);
+		$this->reader->method('subjectTeachersOf')->willReturn([]);
+		$this->reader->method('profilesOf')->willReturn(['noor' => ['givenName' => 'Noor', 'familyName' => 'Bakker']]);
+		$this->reader->method('staffByUser')->willReturn(['zorg' => ['name' => 'Ilse de Wit', 'qualifications' => ['zorgcoördinator']]]);
+		$schemas = [];
+		$this->reader->method('rows')->willReturnCallback(
+			static function (string $schema, array $filters=[]) use (&$schemas, $today): array {
+				$schemas[] = $schema;
+				return match ($schema) {
+					'dossier-note' => [self::note(id: 'n1', author: 'zorg', date: $today, body: 'Gesprek met moeder gepland.')],
+					default => [],
+				};
+			}
+		);
+		$this->messages->method('threads')->willReturn([]);
+
+		$answer = $this->service()->for(user: $this->user, view: 'mentor');
+
+		self::assertSame(expected: ['n1'], actual: array_column($answer['threads'], 'threadId'));
+		self::assertSame(expected: 'Ilse de Wit, zorgcoördinator', actual: $answer['threads'][0]['title']);
+		self::assertNotContains(needle: 'course', haystack: $schemas);
+	}//end testAColleagueWhoTeachesNothingIsNamedByQualification()
 }//end class

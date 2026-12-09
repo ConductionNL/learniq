@@ -307,4 +307,33 @@ class EmployerBookingFactsTest extends TestCase {
 		self::assertSame('Geboortedatum van 1 deelnemer ontbreekt', $steps[2]['description']);
 		self::assertSame('donderdag 8 oktober', $steps[3]['description']);
 	}//end testTheStepsOfABookingThatWaitsForADetail()
+
+	/**
+	 * Two participants without a birth date before an exam are counted in the
+	 * note; a cancelled booking without people has no line under its status.
+	 *
+	 * @return void
+	 */
+	public function testTwoMissingBirthDatesAndACancelledBooking(): void {
+		$sessions = [self::session('2026-10-08T08:30:00+02:00', '2026-10-08T16:30:00+02:00')];
+		$facts = (new EmployerBookingFacts())->derive(
+			booking: ['participantCount' => 2, 'lifecycle' => 'received'],
+			course: ['name' => 'F-gassen: herhaling en examen', 'tags' => ['examen']],
+			sessions: $sessions,
+			participants: [self::person('1', 'Tom', null), self::person('2', 'Youssef', null)]
+		);
+
+		self::assertSame('waiting-for-you', $facts['booking']['employerStatus']);
+		self::assertSame('Geboortedatum van 2 deelnemers ontbreekt', $facts['booking']['statusNote']);
+
+		$cancelled = (new EmployerBookingFacts())->derive(
+			booking: ['participantCount' => 2, 'lifecycle' => 'cancelled', 'requestedAt' => '2026-09-01T10:00:00+02:00'],
+			course: ['name' => 'F-gassen: herhaling en examen'],
+			sessions: $sessions,
+			participants: []
+		);
+
+		self::assertSame('cancelled', $cancelled['booking']['employerStatus']);
+		self::assertNull($cancelled['booking']['statusNote']);
+	}//end testTwoMissingBirthDatesAndACancelledBooking()
 }//end class

@@ -308,4 +308,18 @@ class SubjectChoiceEnrolmentBridgeTest extends TestCase {
 		$this->makeHandler(existingEnrolments: [])->handle($this->makeEvent(choiceData: $choice));
 		self::assertCount(1, $this->savedObjects);
 	}//end testOnlyLockingAnApprovedChoiceInLearniqEnrols()
+
+	/**
+	 * An existing enrolment the store returns as an entity is read through
+	 * its serialised form, so its course is not enrolled again.
+	 *
+	 * @return void
+	 */
+	public function testAnExistingEnrolmentEntityIsNotDuplicated(): void {
+		$handler = $this->makeHandler(existingEnrolments: [OrEntityFactory::make(['courseId' => 'course-a'], 'enrolment', 'learniq')]);
+
+		$handler->handle($this->makeEvent(['id' => 'choice-9', 'learnerId' => 'learner-1', 'selectedElectiveCourseIds' => ['course-a', 'course-b'], 'tenant_id' => 'tenant-a']));
+
+		self::assertSame(['course-b'], array_column(array_column($this->savedObjects, 'object'), 'courseId'));
+	}//end testAnExistingEnrolmentEntityIsNotDuplicated()
 }//end class

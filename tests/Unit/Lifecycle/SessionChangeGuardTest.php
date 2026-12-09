@@ -46,11 +46,11 @@ class SessionChangeGuardTest extends TestCase {
 	 * the given Cohort row for any cohort query.
 	 *
 	 * @param string[] $groups Group IDs 'actor-1' belongs to.
-	 * @param array<string,mixed>|null $cohort Cohort row to return, or null for "not found".
+	 * @param array<string,mixed>|object|null $cohort Cohort row (or entity) to return, or null for "not found".
 	 *
 	 * @return SessionChangeGuard
 	 */
-	private function makeGuard(array $groups, ?array $cohort): SessionChangeGuard {
+	private function makeGuard(array $groups, array|object|null $cohort): SessionChangeGuard {
 		$user = $this->createMock(IUser::class);
 
 		$userManager = $this->createMock(IUserManager::class);
@@ -266,4 +266,20 @@ class SessionChangeGuardTest extends TestCase {
 			}
 		}
 	}//end testEveryVerdictWithItsLogLine()
+
+	/**
+	 * A cohort the store returns as an entity is read through its serialised
+	 * form: its teacher may cancel, an outsider may not.
+	 *
+	 * @return void
+	 */
+	public function testACohortEntityIsReadThroughItsSerialisedForm(): void {
+		$cohort = \OCA\Learniq\Tests\Support\OrEntityFactory::make(['id' => 'cohort-1', 'teacherIds' => ['actor-1']], 'cohort', 'learniq');
+		$object = ['cohortId' => 'cohort-1', 'tenant_id' => 'tenant-a', 'changeReasonKind' => 'teacher-absence', 'lifecycle' => 'cancelled'];
+
+		self::assertAllowed($this->makeGuard([], $cohort)->check($object, 'cancel', 'actor-1'));
+
+		$other = \OCA\Learniq\Tests\Support\OrEntityFactory::make(['id' => 'cohort-1', 'teacherIds' => ['someone-else']], 'cohort', 'learniq');
+		self::assertDenied($this->makeGuard([], $other)->check($object, 'cancel', 'actor-1'));
+	}//end testACohortEntityIsReadThroughItsSerialisedForm()
 }//end class
