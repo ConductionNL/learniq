@@ -174,4 +174,27 @@ class BsaWarningSigningGuardTest extends TestCase {
 		self::assertFalse($this->makeGuard($tenantKeyService)->check($object, 'issue', 'advisor-1')->isAllowed());
 
 	}//end testUnavailableTenantKeyRejected()
+
+	/**
+	 * An improvement period without a usable end date blocks the issue, and
+	 * names the improvement period as what is missing.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/study-progress/spec.md#requirement-the-formal-warning-captures-improvement-period-guidance-and-personal-circumstances-and-is-signed-evidence
+	 */
+	public function testMissingImprovementPeriodEndBlocksIssue(): void {
+		$tenantKeyService = $this->createMock(TenantKeyService::class);
+		$tenantKeyService->expects($this->never())->method('getCurrentTenantKey');
+
+		foreach ([null, '  ', 20260315] as $endDate) {
+			$object = $this->warningObject();
+			$object['improvementPeriod']['endDate'] = $endDate;
+
+			$result = $this->makeGuard($tenantKeyService)->check($object, 'issue', 'advisor-1');
+
+			self::assertFalse($result->isAllowed(), var_export($endDate, true));
+			self::assertStringContainsString('improvement period', (string)$result->getMessage());
+		}
+	}//end testMissingImprovementPeriodEndBlocksIssue()
 }//end class
