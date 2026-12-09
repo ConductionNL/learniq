@@ -130,4 +130,23 @@ class WorkGroupControllerTest extends TestCase {
 		self::assertSame(['groupId' => 'g3'], $portal->leave()->getData());
 		self::assertSame(['mine:pupil-1', 'leave:pupil-1:g3'], $this->calls);
 	}//end testThePortalListsAndLeaves()
+
+	/**
+	 * Without a signed-in user every in-app route answers 401 and the
+	 * membership service is never asked.
+	 *
+	 * @return void
+	 */
+	public function testWithoutASessionEveryRouteIsUnauthorized(): void {
+		$session = $this->createMock(IUserSession::class);
+		$session->method('getUser')->willReturn(null);
+		$controller = new WorkGroupController(request: $this->createMock(IRequest::class), userSession: $session, memberships: $this->memberships(), messages: $this->messages());
+
+		foreach ([$controller->mine(), $controller->join(id: 'g1'), $controller->leave(id: 'g1')] as $response) {
+			self::assertSame(401, $response->getStatus());
+			self::assertSame(['error' => 'unauthorized'], $response->getData());
+		}
+
+		self::assertSame([], $this->calls);
+	}//end testWithoutASessionEveryRouteIsUnauthorized()
 }//end class

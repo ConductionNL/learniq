@@ -154,4 +154,42 @@ class ScormManifestParserTest extends TestCase {
 		$this->expectException(InvalidArgumentException::class);
 		(new ScormManifestParser())->parse(xml: $xml);
 	}//end testARefusedManifestThrows()
+
+	/**
+	 * A default naming no organization falls back to the first, and a SCO
+	 * resource without an href is not launchable.
+	 *
+	 * @return void
+	 */
+	public function testAnUnknownDefaultTakesTheFirstOrganizationAndSkipsAnHreflessSco(): void {
+		$xml = '<manifest xmlns:adlcp="http://www.adlnet.org/xsd/adlcp_rootv1p2">'
+			.'<organizations default="missing">'
+			.'<organization identifier="org-1"><title>First</title>'
+			.'<item identifier="i-1" identifierref="r-1"><title>No href</title></item>'
+			.'<item identifier="i-2" identifierref="r-2"><title>Launchable</title></item>'
+			.'</organization>'
+			.'<organization identifier="org-2"><title>Second</title></organization>'
+			.'</organizations>'
+			.'<resources>'
+			.'<resource identifier="r-1" adlcp:scormtype="sco"/>'
+			.'<resource identifier="r-2" adlcp:scormtype="sco" href="go.html"><file href="go.html"/></resource>'
+			.'</resources></manifest>';
+
+		$parsed = (new ScormManifestParser())->parse(xml: $xml);
+
+		$this->assertSame('First', $parsed['title']);
+		$this->assertSame([['identifier' => 'i-2', 'title' => 'Launchable', 'href' => 'go.html']], $parsed['scos']);
+		$this->assertSame(['go.html'], $parsed['files']);
+	}//end testAnUnknownDefaultTakesTheFirstOrganizationAndSkipsAnHreflessSco()
+
+	/**
+	 * A bare manifest, without organizations or resources, names no SCO.
+	 *
+	 * @return void
+	 */
+	public function testABareManifestNamesNoSco(): void {
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('The SCORM manifest names no SCO to launch.');
+		(new ScormManifestParser())->parse(xml: '<manifest/>');
+	}//end testABareManifestNamesNoSco()
 }//end class

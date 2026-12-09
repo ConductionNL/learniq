@@ -23,6 +23,7 @@ declare(strict_types=1);
 
 namespace OCA\Learniq\Tests\Unit\StudyProgress;
 
+use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\Learniq\Service\BsaProgressEvaluator;
 use PHPUnit\Framework\TestCase;
@@ -174,4 +175,46 @@ class BsaProgressEvaluatorTest extends TestCase {
 		self::assertSame(0.0, $result['ectsEarned']);
 
 	}//end testEmptyIdentifiersReturnZeroWithoutQuerying()
+
+	/**
+	 * A programme without courses earns nothing and never reads the grades.
+	 *
+	 * @return void
+	 */
+	public function testAProgrammeWithoutCoursesSkipsTheGrades(): void {
+		$objectService = $this->createMock(ObjectService::class);
+		$objectService->expects($this->once())->method('findAll')
+			->with($this->callback(static fn (array $config): bool => $config['filters']['schema'] === 'course'))
+			->willReturn([]);
+
+		$result = (new BsaProgressEvaluator($objectService))->evaluate(programmeId: 'prog-1', learnerId: 'learner-1');
+
+		self::assertSame(0.0, $result['ectsEarned']);
+	}//end testAProgrammeWithoutCoursesSkipsTheGrades()
+
+	/**
+	 * Courses and grades served as entities are read through their
+	 * serialisation; a course without an id or uuid counts for nothing.
+	 *
+	 * @return void
+	 */
+	public function testEntitiesAreSerialisedAndIdlessCoursesSkipped(): void {
+		$entity = function (array $data): ObjectEntity {
+			$row = $this->createMock(ObjectEntity::class);
+			$row->method('jsonSerialize')->willReturn($data);
+			return $row;
+		};
+
+		$evaluator = $this->makeEvaluator(
+			courses: [
+				$entity(['uuid' => 'course-a', 'ectsCredits' => 5]),
+				['ectsCredits' => 30],
+			],
+			finalGrades: [
+				$entity(['courseId' => 'course-a', 'passed' => true]),
+			]
+		);
+
+		self::assertSame(5.0, $evaluator->evaluate(programmeId: 'prog-1', learnerId: 'learner-1')['ectsEarned']);
+	}//end testEntitiesAreSerialisedAndIdlessCoursesSkipped()
 }//end class

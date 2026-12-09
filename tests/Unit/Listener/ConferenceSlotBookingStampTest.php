@@ -194,6 +194,42 @@ class ConferenceSlotBookingStampTest extends TestCase {
 	}//end testATimeOutsideTheChildsOfferOrAClosedOrPlannedRoundIsRefused()
 
 	/**
+	 * A time whose slot names no round, or a round that is gone, is refused
+	 * as unknown and nothing is written.
+	 *
+	 * @return void
+	 */
+	public function testATimeWithoutAReadableRoundIsUnknown(): void {
+		$this->store->rows['conference-slot'][0]['conferenceRoundId'] = '';
+		$this->store->rows['conference-slot'][1]['conferenceRoundId'] = 'aa000001-0000-4000-8000-000000000099';
+
+		$noRound = $this->booking(child: self::VERA, guardian: self::FATIMA, slot: self::SLOT_1);
+		$this->stamp()->handle($noRound);
+		$this->assertSame('slot-unknown', $noRound->getErrors()['reason']);
+
+		$goneRound = $this->booking(child: self::VERA, guardian: self::FATIMA, slot: self::SLOT_2);
+		$this->stamp()->handle($goneRound);
+		$this->assertSame('slot-unknown', $goneRound->getErrors()['reason']);
+
+		$this->assertSame([], $this->store->saves);
+	}//end testATimeWithoutAReadableRoundIsUnknown()
+
+	/**
+	 * A write whose schema cannot be resolved is no signup: left alone.
+	 *
+	 * @return void
+	 */
+	public function testAWriteOfAnUnresolvableSchemaIsLeftAlone(): void {
+		$event = $this->booking(child: self::VERA, guardian: self::FATIMA, slot: self::SLOT_1);
+
+		$this->stamp(unknownSchema: true)->handle($event);
+
+		$this->assertFalse($event->isPropagationStopped());
+		$this->assertSame([], $event->getModifiedData());
+		$this->assertSame('free', $this->slot(id: self::SLOT_1)['lifecycle']);
+	}//end testAWriteOfAnUnresolvableSchemaIsLeftAlone()
+
+	/**
 	 * Two families pick the same time one after the other: the second is
 	 * refused and the time stays with the first.
 	 *
@@ -471,12 +507,17 @@ class ConferenceSlotBookingStampTest extends TestCase {
 	 *
 	 * @param bool   $signedIn Whether a Nextcloud user is signed in.
 	 * @param string $uid      The signed-in user's id.
+	 * @param bool   $unknownSchema Whether the schema resolver throws.
 	 *
 	 * @return ConferenceSlotBookingStamp
 	 */
-	private function stamp(bool $signedIn=false, string $uid='teacher-1'): ConferenceSlotBookingStamp {
+	private function stamp(bool $signedIn=false, string $uid='teacher-1', bool $unknownSchema=false): ConferenceSlotBookingStamp {
 		$resolver = $this->createMock(ListenerSchemaResolver::class);
-		$resolver->method('guardSchemaSlug')->willReturn('conference-signup');
+		if ($unknownSchema === true) {
+			$resolver->method('guardSchemaSlug')->willThrowException(new \RuntimeException('no schema'));
+		} else {
+			$resolver->method('guardSchemaSlug')->willReturn('conference-signup');
+		}
 
 		$objectService = $this->createMock(ObjectService::class);
 		$objectService->method('findAll')->willReturnCallback(

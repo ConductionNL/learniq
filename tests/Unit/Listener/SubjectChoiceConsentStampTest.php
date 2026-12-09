@@ -30,6 +30,8 @@ use OCA\Learniq\Tests\Support\OrEntityFactory;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
+use OCP\EventDispatcher\Event;
+use RuntimeException;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
@@ -169,4 +171,29 @@ class SubjectChoiceConsentStampTest extends TestCase {
 		self::assertContains(ObjectCreatingEvent::class . ' => ' . SubjectChoiceConsentStamp::class, $registered);
 		self::assertContains(ObjectUpdatingEvent::class . ' => ' . SubjectChoiceConsentStamp::class, $registered);
 	}//end testTheStampIsRegisteredForCreateAndUpdate()
+
+	/**
+	 * Another event, a write a guard already stopped, and a write whose
+	 * schema cannot be resolved are all left alone.
+	 *
+	 * @return void
+	 */
+	public function testForeignStoppedAndUnresolvableWritesAreLeftAlone(): void {
+		$schemaResolver = $this->createMock(ListenerSchemaResolver::class);
+		$schemaResolver->expects($this->once())->method('guardSchemaSlug')->willThrowException(new RuntimeException('no schema'));
+		$session = $this->createMock(IUserSession::class);
+		$session->expects($this->never())->method('getUser');
+		$stamp = new SubjectChoiceConsentStamp(schemaResolver: $schemaResolver, userSession: $session);
+
+		$stamp->handle(new Event());
+
+		$stopped = new ObjectCreatingEvent(OrEntityFactory::make(['guardianConsentGiven' => true], 'subject-choice'));
+		$stopped->stopPropagation();
+		$stamp->handle($stopped);
+		self::assertSame([], $stopped->getModifiedData());
+
+		$unresolved = new ObjectCreatingEvent(OrEntityFactory::make(['guardianConsentGiven' => true], 'subject-choice'));
+		$stamp->handle($unresolved);
+		self::assertSame([], $unresolved->getModifiedData());
+	}//end testForeignStoppedAndUnresolvableWritesAreLeftAlone()
 }//end class

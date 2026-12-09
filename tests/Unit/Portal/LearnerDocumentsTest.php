@@ -378,4 +378,32 @@ class LearnerDocumentsTest extends TestCase {
 		self::assertSame(expected: ['41'], actual: array_column($reader->forEnrolment('enr-a'), 'id'));
 		self::assertSame(expected: [], actual: $reader->forEnrolment('enr-b'));
 	}//end testASameDayTieKeepsTheFirstId()
+
+	/**
+	 * A store row served as an entity is read through its serialisation, a
+	 * placement without an id is passed over, and a schema whose read fails
+	 * offers nothing while the other groups still reach her.
+	 *
+	 * @return void
+	 */
+	public function testEntityRowsFailedReadsAndIdlessPlacements(): void {
+		$credential = $this->createMock(originalClassName: ObjectEntity::class);
+		$credential->method('jsonSerialize')->willReturn(['id' => 'cr-1', 'enrolmentId' => 'enr-2', 'lifecycle' => 'issued']);
+		$reader = $this->reader(
+			rows: [
+				'enrolment' => [['id' => 'enr-2', 'learnerRef' => 'milan']],
+				'bpv-placement' => [['learnerRef' => 'milan'], ['id' => 'pl-1', 'learnerRef' => 'milan']],
+				'praktijkovereenkomst' => new RuntimeException('down'),
+				'credential' => [$credential],
+			],
+			files: ['cr-1' => [$this->file(id: 51, name: 'Certificaat.pdf')]]
+		);
+
+		$entries = $reader->forEnrolment('enr-2');
+
+		self::assertSame(expected: ['51'], actual: array_column($entries, 'id'));
+		self::assertSame(expected: 'nl:Certificates', actual: $entries[0]['group']);
+		// Only the placement with an id asks for its agreements.
+		self::assertSame(expected: 1, actual: count(array_keys($this->schemas, 'praktijkovereenkomst', true)));
+	}//end testEntityRowsFailedReadsAndIdlessPlacements()
 }//end class

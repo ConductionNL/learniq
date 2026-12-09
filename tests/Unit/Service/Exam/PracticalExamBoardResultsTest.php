@@ -149,4 +149,33 @@ class PracticalExamBoardResultsTest extends TestCase {
 			self::assertTrue($read['rbac'], 'every read runs with the caller\'s rights');
 		}
 	}
+
+	/**
+	 * A store that ignores the filters still cannot put another sitting's
+	 * assessment or assignment, a signature on another assessment, or an
+	 * assessment without a string id on the board.
+	 *
+	 * @return void
+	 */
+	public function testRowsTheStoreShouldHaveFilteredOutAreCheckedAgain(): void {
+		$rows    = $this->store->rows;
+		$rows['practical-exam-assessment'][0]['examSittingId'] = 'another-sitting';
+		$rows['practical-exam-assessment'][1]['id']            = 42;
+		$rows['exam-assessor-assignment'][]                    = ['examSittingId' => 'another-sitting', 'externalAssessorId' => self::PIET, 'learnerRef' => self::EVA, 'role' => 'second', 'lifecycle' => 'assigned'];
+		$rows['signature'][] = ['subjectKind' => 'practical-exam-assessment', 'subjectId' => 'another-assessment', 'signerId' => self::SANNE, 'signerRole' => 'assessor'];
+		$objects = $this->createMock(ObjectService::class);
+		$objects->method('findAll')->willReturnCallback(
+			static function (array $config) use (&$rows): array {
+				return ($rows[$config['filters']['schema']] ?? []);
+			}
+		);
+		$service = new PracticalExamBoardResults(objectService: $objects);
+
+		self::assertSame([], $service->forSitting(sittingId: self::SITTING));
+
+		// With the sitting set right again Daan's result is back: the extra
+		// rows of the other sitting and the other assessment change nothing.
+		$rows['practical-exam-assessment'][0]['examSittingId'] = self::SITTING;
+		self::assertSame([self::DAANS], array_column($service->forSitting(sittingId: self::SITTING), 'assessmentId'));
+	}
 }
