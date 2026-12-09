@@ -116,4 +116,38 @@ class SigningControllerTest extends TestCase {
 		self::assertSame(401, $anonymous->sign(subject: 'learning-plan', id: 'plan-1')->getStatus());
 		self::assertSame(401, $anonymous->roles(subject: 'learning-plan', id: 'plan-1')->getStatus());
 	}//end testARefusalAndAMissingSession()
+	/**
+	 * A role that is no string and a capture that is no object are sent as empty.
+	 *
+	 * @return void
+	 */
+	public function testAMalformedRoleAndCaptureAreSentEmpty(): void {
+		$service = $this->createMock(SigningService::class);
+		$service->expects(self::once())->method('sign')
+			->with('co', new SignatureRequest(subject: 'placement-agreement', id: 'pa-1', role: '', capture: []))
+			->willReturn(['id' => 'sig-2']);
+		$controller = new SigningController(
+			request: $this->request(['role' => ['coordinator'], 'capture' => 'typed']),
+			userSession: $this->session(),
+			signing: $service
+		);
+
+		self::assertSame(201, $controller->sign(subject: 'placement-agreement', id: 'pa-1')->getStatus());
+	}//end testAMalformedRoleAndCaptureAreSentEmpty()
+
+	/**
+	 * A refused roles lookup answers with the refusal's status and reason.
+	 *
+	 * @return void
+	 */
+	public function testARefusedRolesLookupKeepsItsStatus(): void {
+		$service = $this->createMock(SigningService::class);
+		$service->method('rolesFor')->willThrowException(new SigningRefusedException(status: 404, reason: 'not-found', message: 'Gone.'));
+		$controller = new SigningController(request: $this->request([]), userSession: $this->session(), signing: $service);
+
+		$response = $controller->roles(subject: 'learning-plan', id: 'plan-gone');
+
+		self::assertSame(404, $response->getStatus());
+		self::assertSame(['error' => 'Gone.', 'reason' => 'not-found'], $response->getData());
+	}//end testARefusedRolesLookupKeepsItsStatus()
 }//end class
