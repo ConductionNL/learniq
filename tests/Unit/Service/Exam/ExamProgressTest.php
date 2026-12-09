@@ -123,4 +123,24 @@ class ExamProgressTest extends TestCase {
 		self::assertSame(expected: '1 van 2 examenonderdelen behaald', actual: $result['examProgressLabel']);
 		self::assertSame(expected: 'Volgende: examen op 16 oktober', actual: $result['nextExamLabel']);
 	}//end testOverallRuleAndASittingWithoutCode()
+
+	/**
+	 * A pass rule that is not a row or has no numeric minimum is ignored.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadablePassRuleIsIgnored(): void {
+		$plan = [
+			'components' => [['componentId' => 'a', 'kind' => 'assessment'], ['componentId' => 'b', 'kind' => 'assessment']],
+			'passRules'  => ['not a rule', ['componentId' => 'a', 'minValue' => 'low'], ['componentId' => null, 'minValue' => 6.0]],
+		];
+		$entries = [
+			['componentId' => 'a', 'value' => 5.8, 'lifecycle' => 'published'],
+			['componentId' => 'b', 'value' => 6.0, 'lifecycle' => 'published']
+		];
+
+		$result = (new ExamProgress())->derive($plan, $entries, [], new DateTimeImmutable('2026-10-05'));
+
+		self::assertSame(expected: '1 van 2 examenonderdelen behaald', actual: $result['examProgressLabel']);
+	}//end testAnUnreadablePassRuleIsIgnored()
 }//end class

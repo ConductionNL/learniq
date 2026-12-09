@@ -328,4 +328,39 @@ class SessionChangeBatchServiceTest extends TestCase {
 		$this->service();
 		self::assertNull($this->series->series('nope'));
 	}//end testSeriesOfAnUnknownLessonIsNull()
+
+	/**
+	 * A write exception whose validation errors carry no message is reported
+	 * by its own message.
+	 *
+	 * @return void
+	 */
+	public function testValidationErrorsWithoutAMessageFallBackToTheExceptionText(): void {
+		$objects = $this->createMock(ObjectService::class);
+		$objects->method('find')->willReturnCallback(fn ($id) => OrEntityFactory::make($this->sessions[$id], 'session'));
+		$objects->method('saveObject')->willReturnCallback(
+			fn ($object, ObjectSaveOptions $options = new ObjectSaveOptions()) => OrEntityFactory::make($object, (string)$options->target->schema)
+		);
+		$engine = $this->createMock(TransitionEngine::class);
+		$engine->method('transition')->willThrowException(
+			new class('Lesson is locked.') extends \RuntimeException {
+				/**
+				 * Validation errors without a message.
+				 *
+				 * @return array<string, mixed>
+				 */
+				public function getErrors(): array {
+					return ['field' => 'startsAt', 'message' => ''];
+				}
+			}
+		);
+		$guard = $this->createMock(SessionChangeGuard::class);
+		$guard->method('check')->willReturn(GuardResult::allow());
+
+		$batch = (new SessionChangeBatchService($objects, new SessionSeries($objects), new SessionChangeInput(), $engine, $guard, $this->createMock(SessionChangeNoticeHandler::class), new NullLogger()))
+			->apply(['kind' => 'cancel', 'sessionIds' => ['s1'], 'changeReasonKind' => 'other'], 'coordinator-1');
+
+		self::assertSame(0, $batch['appliedCount']);
+		self::assertSame('Lesson is locked.', $batch['results'][0]['reason']);
+	}//end testValidationErrorsWithoutAMessageFallBackToTheExceptionText()
 }//end class

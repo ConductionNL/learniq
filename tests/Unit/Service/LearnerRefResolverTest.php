@@ -174,4 +174,19 @@ class LearnerRefResolverTest extends TestCase {
 		self::assertCount(2, $this->store->reads);
 		self::assertFalse($this->store->reads[0]['multitenancy']);
 	}//end testTheTenantLookupFindsOnlyThatTenantsProfile()
+
+	/**
+	 * A profile row without any id is skipped, not returned as an empty ref.
+	 *
+	 * @return void
+	 */
+	public function testAProfileWithoutAnIdIsSkipped(): void {
+		$resolver = $this->makeResolver();
+		$this->store->rows['learner-profile'] = [
+			['ncUserId' => 'pupil-1'],
+			['id' => 'lp-2', 'ncUserId' => 'pupil-1'],
+		];
+
+		self::assertSame('lp-2', $resolver->resolve(learnerId: 'pupil-1'));
+	}//end testAProfileWithoutAnIdIsSkipped()
 }//end class

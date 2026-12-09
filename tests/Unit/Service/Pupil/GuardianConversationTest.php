@@ -115,4 +115,23 @@ class GuardianConversationTest extends TestCase {
 		$this->assertSame('c', GuardianConversation::idOf(row: ['@self' => ['id' => 'c']]));
 		$this->assertSame('', GuardianConversation::idOf(row: []));
 	}//end testIdOf()
+
+	/**
+	 * A message with an unreadable time sorts before every dated one.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableTimeSortsFirst(): void {
+		$rows = GuardianConversation::messages(
+			[
+				't1' => [
+					['id' => 'm1', 'body' => 'Dated', 'sentAt' => '2026-11-02T09:00:00+00:00'],
+					['id' => 'm2', 'body' => 'Undated', 'sentAt' => 'not a time'],
+				],
+			],
+			static fn (string $sender): ?string => null
+		);
+
+		self::assertSame(['Undated', 'Dated'], array_column($rows, 'text'));
+	}//end testAnUnreadableTimeSortsFirst()
 }//end class
