@@ -148,6 +148,7 @@ class SchoolAdviesSendToRodHandlerTest extends TestCase {
 
 		$handler->handle($this->event(['id' => 'sa-1', 'learnerId' => 'pupil-1'], 'definitief'));
 		$handler->handle($this->event(['id' => 'sa-1']));
+		$handler->handle(new \OCP\EventDispatcher\Event());
 
 		self::assertSame([], $this->saved);
 	}//end testIgnoresOtherStatesAndAnAdviceWithoutALearner()
