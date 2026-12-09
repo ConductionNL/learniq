@@ -161,6 +161,28 @@ class HrProfileListenersTest extends TestCase {
 	}//end testEveryChangedHrFieldIsNamed()
 
 	/**
+	 * Clearing an HR field to an empty value is a change; a write whose schema cannot be resolved is not a
+	 * profile and passes.
+	 *
+	 * @return void
+	 */
+	public function testClearingAFieldIsAChangeAndAnUnknownSchemaPasses(): void {
+		$event = self::updating(
+			old: ['jobTitle' => 'Monteur', 'department' => '', 'hrSource' => 'afas'],
+			new: ['jobTitle' => '', 'department' => null, 'hrSource' => 'afas']
+		);
+		$this->guard(uid: 'hr-ellen')->handle($event);
+		self::assertSame('jobTitle comes from afas and can only be changed there.', $event->getErrors()['message']);
+
+		$resolver = $this->createMock(ListenerSchemaResolverInterface::class);
+		$resolver->method('guardSchemaSlug')->willThrowException(new RuntimeException('no schema'));
+		$unknown = self::updating(old: ['jobTitle' => 'Monteur', 'hrSource' => 'afas'], new: ['jobTitle' => 'Ploegleider', 'hrSource' => 'afas']);
+		(new HrFieldOwnershipGuard(schemaResolver: $resolver, userSession: $this->createMock(IUserSession::class), appConfig: $this->createMock(IAppConfig::class)))
+			->handle($unknown);
+		self::assertFalse($unknown->isPropagationStopped());
+	}//end testClearingAFieldIsAChangeAndAnUnknownSchemaPasses()
+
+	/**
 	 * The handler with a recording assignment service.
 	 *
 	 * @param list<array<string, mixed>> $calls Receives each assignPerson() call.
