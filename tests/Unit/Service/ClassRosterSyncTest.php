@@ -573,4 +573,44 @@ class ClassRosterSyncTest extends TestCase {
 
 		return $clean;
 	}//end validatable()
+
+	/**
+	 * A stored cohort whose members are not a list is read as empty, so every pupil joins; a period the
+	 * source names replaces the stored one.
+	 *
+	 * @return void
+	 */
+	public function testAStoredMemberListThatIsNotAListAndANamedPeriod(): void {
+		$this->pupils(ids: ['lucas']);
+		$this->db['cohort'][] = [
+			'id' => 'c-stored', 'externalId' => 'mag-3hvb-2026', 'externalSource' => 'magister', 'learnerIds' => 'lucas',
+			'period' => '2026-2027', 'tenant_id' => self::TENANT,
+		];
+		$data = array_merge(self::klass(learners: ['lucas'])['data'], ['period' => 'semester-1', 'tenant_id' => self::TENANT]);
+
+		self::assertNull((new ClassRosterSync(objectService: $this->objects(), time: $this->time()))->sync(data: $data));
+
+		$cohort = $this->writesTo(schema: 'cohort')[0];
+		self::assertSame(['lucas'], $cohort['learnerIds']);
+		self::assertSame('semester-1', $cohort['period']);
+		self::assertSame(1, $cohort['syncChanges']);
+	}//end testAStoredMemberListThatIsNotAListAndANamedPeriod()
+
+	/**
+	 * A cohort the store saves without an id stops the sync before any enrolment is touched.
+	 *
+	 * @return void
+	 */
+	public function testACohortSavedWithoutAnIdStopsTheSync(): void {
+		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$objects->method('findAll')->willReturnCallback(
+			static fn (array $config): array => ($config['filters']['schema'] === 'learner-profile' ? [['id' => 'p-lucas', 'ncUserId' => 'lucas']] : [])
+		);
+		$objects->expects($this->once())->method('saveObject')->willReturn(OrEntityFactory::make(['name' => '3HV-B'], 'cohort'));
+
+		$this->expectException(\RuntimeException::class);
+		$this->expectExceptionMessage('The cohort was saved without an id.');
+		(new ClassRosterSync(objectService: $objects, time: $this->time()))
+			->sync(data: array_merge(self::klass(learners: ['lucas'])['data'], ['tenant_id' => self::TENANT]));
+	}//end testACohortSavedWithoutAnIdStopsTheSync()
 }//end class

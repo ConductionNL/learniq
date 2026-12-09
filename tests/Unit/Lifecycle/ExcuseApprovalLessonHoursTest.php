@@ -180,6 +180,14 @@ class ExcuseApprovalLessonHoursTest extends TestCase {
 		self::assertNull($hours->hourOf(sessionId: 'odd', sessions: $sessions));
 		self::assertNull($hours->hourOf(sessionId: 'gone', sessions: $sessions));
 		self::assertFalse($hours->covers(hour: null, range: [1, 12]));
+		self::assertNull(
+			$hours->hourOf(sessionId: 'bad', sessions: [['id' => 'bad', 'startsAt' => '2026-13-45T25:99']]),
+			'a start shaped like a date-time that is none places nothing'
+		);
+		self::assertNull(
+			$hours->hourOf(sessionId: '7', sessions: [['id' => '7', 'startsAt' => '2026-10-05T08:30:00+02:00']]),
+			'a numeric id becomes an integer key and is not found again'
+		);
 		self::assertSame([3, 12], $hours->rangeOf(request: ['fromLessonHour' => 3, 'toLessonHour' => 13]));
 		self::assertNull($hours->rangeOf(request: []));
 	}//end testTheHourOfASession()
