@@ -58,6 +58,10 @@ class PortalPracticalExamAssessmentTest extends TestCase {
 
 	private bool $failSave = false;
 
+	private bool $failRead = false;
+
+	private bool $looseRead = false;
+
 	protected function setUp(): void {
 		parent::setUp();
 		$this->store = new RegisterFaithfulStore();
@@ -74,7 +78,19 @@ class PortalPracticalExamAssessmentTest extends TestCase {
 	private function service(): PortalPracticalExamAssessment {
 		$objects = $this->createMock(ObjectService::class);
 		$objects->method('findAll')->willReturnCallback(
-			fn (array $config = [], bool $_rbac = true, bool $_multitenancy = true): array => $this->store->findAll($config, $_rbac, $_multitenancy)
+			function (array $config = [], bool $_rbac = true, bool $_multitenancy = true): array {
+				if ($this->failRead === true) {
+					throw new RuntimeException('store down');
+				}
+
+				$rows = $this->store->findAll($config, $_rbac, $_multitenancy);
+				if ($this->looseRead === true) {
+					// A store that answers more than the filters asked for.
+					array_unshift($rows, ['id' => 'stray', 'examSittingId' => 'elsewhere']);
+				}
+
+				return $rows;
+			}
 		);
 		$objects->method('saveObject')->willReturnCallback(
 			function (array $object, ObjectSaveOptions $options = new ObjectSaveOptions()) {
@@ -192,4 +208,22 @@ class PortalPracticalExamAssessmentTest extends TestCase {
 		$this->failSave = true;
 		self::assertSame(502, $this->service()->submit(assessorRef: self::RUUD, trust: 'low', body: ['examSittingId' => self::SITTING, 'learnerRef' => self::DAAN])->status);
 	}
+
+	/**
+	 * A draft that cannot be read answers 502; a row the store answers beyond
+	 * the filters is not taken for the assignment.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableDraftAndAStrayRow(): void {
+		$this->looseRead = true;
+		$outcome = $this->service()->draft(assessorRef: self::RUUD, sittingId: self::SITTING, learnerRef: self::DAAN);
+		self::assertSame(200, $outcome->status);
+		self::assertNull($outcome->body['draft']);
+
+		$this->failRead = true;
+		$outcome = $this->service()->draft(assessorRef: self::RUUD, sittingId: self::SITTING, learnerRef: self::DAAN);
+		self::assertSame(502, $outcome->status);
+		self::assertSame(['error' => 'downstream_error'], $outcome->body);
+	}//end testAnUnreadableDraftAndAStrayRow()
 }
