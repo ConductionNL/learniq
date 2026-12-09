@@ -26,12 +26,15 @@ namespace OCA\Learniq\Tests\Unit\Listener;
 use OCA\Learniq\Listener\Registrar\EventListenerWiring;
 use OCA\Learniq\Listener\ConferenceWaitlistPlacement;
 use OCA\Learniq\Service\ListenerSchemaResolver;
+use OCA\Learniq\Tests\Support\CapturingLogger;
 use OCA\Learniq\Tests\Support\OrEntityFactory;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
+use OCP\EventDispatcher\Event;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
+use RuntimeException;
 
 /**
  * Tests for ConferenceWaitlistPlacement::handle().
@@ -143,4 +146,52 @@ class ConferenceWaitlistPlacementTest extends TestCase {
 
 		self::assertContains(ObjectCreatedEvent::class . ' => ' . ConferenceWaitlistPlacement::class, $registered);
 	}//end testTheListenerIsRegistered()
+
+	/**
+	 * Slots OpenRegister answers as entities count as placed too.
+	 *
+	 * @return void
+	 */
+	public function testEntitySlotsCountAsPlaced(): void {
+		$this->listener(
+			lifecycle: 'waitlisted',
+			slots: [OrEntityFactory::make(['teacherId' => 't-1'], 'conference-slot'), OrEntityFactory::make(['teacherId' => 't-2'], 'conference-slot')]
+		)->handle($this->slotCreated());
+
+		self::assertSame(['scheduled'], array_column($this->saved, 'lifecycle'));
+	}//end testEntitySlotsCountAsPlaced()
+
+	/**
+	 * Another event, or a slot naming no signup, reads nothing.
+	 *
+	 * @return void
+	 */
+	public function testOtherEventsAndUnlinkedSlotsReadNothing(): void {
+		$resolver = $this->createMock(ListenerSchemaResolver::class);
+		$resolver->method('guardSchemaSlug')->willReturn('conference-slot');
+		$objects = $this->createMock(ObjectService::class);
+		$objects->expects(self::never())->method('find');
+		$listener = new ConferenceWaitlistPlacement(schemaResolver: $resolver, objectService: $objects, logger: new NullLogger());
+
+		$listener->handle(new Event());
+		$listener->handle(new ObjectCreatedEvent(OrEntityFactory::make(['teacherId' => 't-2'], 'conference-slot')));
+	}//end testOtherEventsAndUnlinkedSlotsReadNothing()
+
+	/**
+	 * A failing read is logged as a warning, not thrown into the slot's save.
+	 *
+	 * @return void
+	 */
+	public function testAFailingReadIsLogged(): void {
+		$resolver = $this->createMock(ListenerSchemaResolver::class);
+		$resolver->method('guardSchemaSlug')->willReturn('conference-slot');
+		$objects = $this->createMock(ObjectService::class);
+		$objects->method('find')->willThrowException(new RuntimeException('register down'));
+		$logger = new CapturingLogger();
+
+		(new ConferenceWaitlistPlacement(schemaResolver: $resolver, objectService: $objects, logger: $logger))->handle($this->slotCreated());
+
+		self::assertSame('warning', $logger->records[0]['level'] ?? null);
+		self::assertSame(['msg' => 'register down'], $logger->records[0]['context']);
+	}//end testAFailingReadIsLogged()
 }//end class
