@@ -195,4 +195,34 @@ XML;
 		self::assertSame(['A', 'SECRET_B', 'C'], $choices('C,A'));
 		self::assertSame(['A', 'SECRET_B', 'C'], $choices(null));
 	}//end testTheDrawnOrderAndTheRest()
+
+	/**
+	 * A body that starts like XML but does not parse is presented by its
+	 * title alone, without choices.
+	 *
+	 * @return void
+	 */
+	public function testABodyThatDoesNotParseIsPresentedByItsTitle(): void {
+		$presented = (new PortalItemPresenter())->present(
+			item: ['id' => 'q9', 'interactionType' => 'choice', 'title' => 'Broken item', 'qtiBody' => '<assessmentItem><itemBody>', 'maxScore' => 2],
+			drawnRef: []
+		);
+
+		$this->assertSame(['itemId' => 'q9', 'type' => 'choice', 'prompt' => 'Broken item', 'points' => 2], $presented);
+	}//end testABodyThatDoesNotParseIsPresentedByItsTitle()
+
+	/**
+	 * A choice without an identifier cannot be answered, so it is not offered.
+	 *
+	 * @return void
+	 */
+	public function testAChoiceWithoutAnIdentifierIsNotOffered(): void {
+		$body = '<assessmentItem><itemBody><choiceInteraction><prompt>Pick</prompt>'
+			.'<simpleChoice>No id</simpleChoice><simpleChoice identifier="A">Has id</simpleChoice>'
+			.'</choiceInteraction></itemBody></assessmentItem>';
+
+		$presented = (new PortalItemPresenter())->present(item: ['id' => 'q8', 'interactionType' => 'choice', 'qtiBody' => $body], drawnRef: []);
+
+		$this->assertSame([['id' => 'A', 'label' => 'Has id']], $presented['choices']);
+	}//end testAChoiceWithoutAnIdentifierIsNotOffered()
 }//end class

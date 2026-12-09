@@ -198,4 +198,46 @@ class QtiExportServiceTest extends TestCase {
 		$this->expectException(RuntimeException::class);
 		(new QtiExportService($objectService))->export('missing-bank');
 	}//end testExportThrowsForUnknownItemBank()
+
+	/**
+	 * An item id that is not a string is never looked up, and an item that is
+	 * gone is left out of the package.
+	 *
+	 * @return void
+	 */
+	public function testANonStringOrMissingItemIsLeftOut(): void {
+		$lookedUp      = [];
+		$objectService = $this->createMock(ObjectService::class);
+		$objectService->method('find')->willReturnCallback(
+			static function (int|string $id, ?ObjectFindOptions $options = null) use (&$lookedUp) {
+				if ($options?->schema === 'item-bank') {
+					return OrEntityFactory::make(['id' => 'bank-1', 'name' => 'Mixed', 'itemIds' => ['item-1', 42, 'item-gone']], 'item-bank');
+				}
+
+				$lookedUp[] = $id;
+				if ($id !== 'item-1') {
+					return null;
+				}
+
+				return OrEntityFactory::make(['id' => 'item-1', 'qtiBody' => '<assessmentItem identifier="i1"/>'], 'item');
+			}
+		);
+
+		$tmpFile = tempnam(sys_get_temp_dir(), 'learniq_qti_export_test_');
+		file_put_contents($tmpFile, (new QtiExportService($objectService))->export('bank-1'));
+		$zip = new ZipArchive();
+		self::assertTrue($zip->open($tmpFile) === true);
+		$names = [];
+		for ($i = 0; $i < $zip->numFiles; $i++) {
+			$names[] = (string)$zip->getNameIndex($i);
+		}
+
+		$zip->close();
+		unlink($tmpFile);
+
+		self::assertSame(['item-1', 'item-gone'], $lookedUp);
+		self::assertContains('item-1.xml', $names);
+		self::assertNotContains('item-gone.xml', $names);
+		self::assertCount(2, $names, 'the manifest and the one item');
+	}//end testANonStringOrMissingItemIsLeftOut()
 }//end class
