@@ -39,6 +39,7 @@ use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use OCP\AppFramework\Db\DoesNotExistException;
+use OCP\EventDispatcher\Event;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
@@ -86,7 +87,11 @@ class SubmissionOwnerStampTest extends TestCase {
 	 */
 	private function makeStamp(string $schemaSlug = 'submission', bool $hasUser = false, bool $lookupThrows = false, string $uid = 'pupil-1'): SubmissionOwnerStamp {
 		$resolver = $this->createMock(ListenerSchemaResolver::class);
-		$resolver->method('guardSchemaSlug')->willReturn($schemaSlug);
+		if ($schemaSlug === '') {
+			$resolver->method('guardSchemaSlug')->willThrowException(new RuntimeException('schema unknown'));
+		} else {
+			$resolver->method('guardSchemaSlug')->willReturn($schemaSlug);
+		}
 
 		$lookup = $this->createMock(LearnerRefResolver::class);
 		$lookup->method('byRef')->willReturnCallback(
@@ -460,6 +465,62 @@ class SubmissionOwnerStampTest extends TestCase {
 		self::assertFalse($event->isPropagationStopped());
 		self::assertSame([], $event->getModifiedData());
 	}//end testOtherSchemasAreIgnored()
+
+	/**
+	 * Another event, and a write whose schema cannot be resolved, are not touched.
+	 *
+	 * @return void
+	 */
+	public function testOtherEventsAndUnresolvableSchemasAreIgnored(): void {
+		$other = new Event();
+		$this->makeStamp()->handle($other);
+		self::assertFalse($other->isPropagationStopped());
+
+		$event = $this->portalCreate();
+		$this->makeStamp(schemaSlug: '')->handle($event);
+		self::assertFalse($event->isPropagationStopped());
+		self::assertSame([], $event->getModifiedData());
+	}//end testOtherEventsAndUnresolvableSchemasAreIgnored()
+
+	/**
+	 * A portal hand-in without an assignment id is refused without a read.
+	 *
+	 * @return void
+	 */
+	public function testAPortalHandInWithoutAnAssignmentIdIsRefused(): void {
+		$this->seedPupil();
+		$event = new ObjectCreatingEvent(OrEntityFactory::make(['learnerRef' => 'lp-1'], 'submission'));
+
+		$this->makeStamp()->handle($event);
+
+		self::assertTrue($event->isPropagationStopped());
+		self::assertSame('submission-assignment-unknown', $event->getErrors()['reason']);
+	}//end testAPortalHandInWithoutAnAssignmentIdIsRefused()
+
+	/**
+	 * A failed lookup keeps nothing when the update has no stored object, or
+	 * the stored object carries no learnerRef; a non-string first learner
+	 * reads as none and refuses the write.
+	 *
+	 * @return void
+	 */
+	public function testAFailedLookupWithoutAStoredRefFailsClosed(): void {
+		$stored = ['assignmentId' => 'as-1', 'learnerIds' => ['pupil-1'], 'tenant_id' => self::TENANT];
+
+		$noOld = new ObjectUpdatingEvent(OrEntityFactory::make($stored, 'submission'));
+		$this->makeStamp(hasUser: true, lookupThrows: true)->handle($noOld);
+		self::assertFalse($noOld->isPropagationStopped());
+		self::assertSame(['learnerRef' => null], $noOld->getModifiedData());
+
+		$noRef = new ObjectUpdatingEvent(OrEntityFactory::make($stored, 'submission'), OrEntityFactory::make($stored + ['learnerRef' => ''], 'submission'));
+		$this->makeStamp(hasUser: true, lookupThrows: true)->handle($noRef);
+		self::assertSame(['learnerRef' => null], $noRef->getModifiedData());
+
+		$asked = new ObjectCreatingEvent(OrEntityFactory::make(['assignmentId' => 'as-1', 'learnerIds' => [42], 'tenant_id' => self::TENANT], 'submission'));
+		$this->makeStamp(hasUser: true)->handle($asked);
+		self::assertTrue($asked->isPropagationStopped(), 'a non-string first learner reads as no learner');
+		self::assertSame('submission-owner-missing', $asked->getErrors()['reason']);
+	}//end testAFailedLookupWithoutAStoredRefFailsClosed()
 
 	/**
 	 * The stamp is wired for create and update, asserted from the registrar.
