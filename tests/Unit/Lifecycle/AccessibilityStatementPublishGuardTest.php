@@ -256,4 +256,26 @@ class AccessibilityStatementPublishGuardTest extends TestCase {
 			self::assertSame('statement-7', $filters['accessibilityStatementId'] ?? null);
 		}
 	}//end testLimitationLookupIsScopedToTenant()
+
+	/**
+	 * An unknown status or an unknown evaluation method is incomplete evidence:
+	 * the guard refuses without reading the register.
+	 *
+	 * @return void
+	 */
+	public function testAnUnknownStatusOrMethodRefusesPublish(): void {
+		$objectService = $this->createMock(ObjectService::class);
+		$objectService->expects($this->never())->method('findAll');
+		$guard = new AccessibilityStatementPublishGuard($objectService, $this->createMock(LoggerInterface::class));
+		$object = [
+			'id' => 'statement-4',
+			'status' => 'partially-compliant',
+			'evaluationMethod' => 'automated-scan',
+			'evaluationDate' => '2026-07-01',
+			'feedbackContact' => 'accessibility@school.example',
+		];
+
+		self::assertDenied($guard->check(array_merge($object, ['status' => 'compliant-ish']), 'publish', ''));
+		self::assertDenied($guard->check(array_merge($object, ['evaluationMethod' => 'gut-feeling']), 'publish', ''));
+	}//end testAnUnknownStatusOrMethodRefusesPublish()
 }//end class

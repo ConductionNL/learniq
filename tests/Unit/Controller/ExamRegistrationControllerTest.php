@@ -75,14 +75,25 @@ class ExamRegistrationControllerTest extends TestCase {
 	 *
 	 * @param bool  $allowed The allowed.
 	 * @param array $params  The params.
+	 * @param bool  $sessionEnds Whether the session ends after the action check.
 	 *
 	 * @return ExamRegistrationController
 	 */
-	private function controller(bool $allowed=true, array $params=[]): ExamRegistrationController {
+	private function controller(bool $allowed=true, array $params=[], bool $sessionEnds=false): ExamRegistrationController {
 		$user = $this->createMock(originalClassName: IUser::class);
 		$user->method('getUID')->willReturn('rob');
 		$session = $this->createMock(originalClassName: IUserSession::class);
-		$session->method('getUser')->willReturn($user);
+		$calls   = 0;
+		$session->method('getUser')->willReturnCallback(
+			static function () use ($user, $sessionEnds, &$calls): ?IUser {
+				$calls++;
+				if ($sessionEnds === true && $calls > 1) {
+					return null;
+				}
+
+				return $user;
+			}
+		);
 
 		$auth = $this->createMock(originalClassName: ActionAuthService::class);
 		$call = $auth->method('requireAction')->with($this->anything(), ExamRegistrationController::ACTION);
@@ -226,4 +237,35 @@ class ExamRegistrationControllerTest extends TestCase {
 		self::assertSame(expected: Http::STATUS_SERVICE_UNAVAILABLE, actual: $failed->getStatus());
 		self::assertStringNotContainsString(needle: 'database', haystack: $failed->getData()['error']);
 	}//end testAFailureIsUnavailableWithoutItsCause()
+
+	/**
+	 * An exam date given with the list is passed on as the exam date.
+	 *
+	 * @return void
+	 */
+	public function testAnExamDateIsPassedOn(): void {
+		$controller = $this->controller();
+		$this->lists->expects($this->once())->method('open')
+			->with('c-8', ['bodyName' => 'X', 'closesAt' => 'c', 'examDate' => '2026-11-02', 'requiredFields' => []])
+			->willReturn(['id' => 'l-9']);
+
+		$response = $controller->open(cohortId: 'c-8', bodyName: 'X', closesAt: 'c', examDate: '2026-11-02');
+
+		self::assertSame(expected: Http::STATUS_CREATED, actual: $response->getStatus());
+	}//end testAnExamDateIsPassedOn()
+
+	/**
+	 * A session that ends after the action check answers 401 and calls nothing.
+	 *
+	 * @return void
+	 */
+	public function testASessionThatEndsAfterTheCheckIsUnauthorised(): void {
+		$controller = $this->controller(sessionEnds: true);
+		$this->lists->expects($this->never())->method($this->anything());
+
+		$response = $controller->show(id: 'l-8');
+
+		self::assertSame(expected: Http::STATUS_UNAUTHORIZED, actual: $response->getStatus());
+		self::assertSame(expected: ['error' => 'Not authenticated'], actual: $response->getData());
+	}//end testASessionThatEndsAfterTheCheckIsUnauthorised()
 }//end class

@@ -66,6 +66,7 @@ class CompetencyAlignmentListenerTest extends TestCase {
 				'goal-a' => ['code' => 'K1', 'frameworkId' => 'fw-slo'],
 				'goal-b' => ['code' => 'K2', 'frameworkId' => 'fw-slo'],
 				'goal-c' => ['code' => 'WP1', 'frameworkId' => 'fw-sbb'],
+				'goal-d' => ['code' => '', 'frameworkId' => 'fw-sbb'],
 			],
 			'competency-framework' => [
 				'fw-slo' => ['proficiencyLevels' => [['levelId' => 'introduce'], ['levelId' => 'practise'], ['levelId' => 'master']]],
@@ -329,4 +330,40 @@ class CompetencyAlignmentListenerTest extends TestCase {
 		self::assertSame([], $event->getModifiedData());
 
 	}//end testPartialPayloadNeverClearsTheLists()
+
+	/**
+	 * A goal without a usable code is named by its id in the refusal.
+	 *
+	 * @return void
+	 */
+	public function testAGoalWithoutACodeIsNamedByItsId(): void {
+		$event = $this->create(
+			$this->listener(slug: 'assignment'),
+			['competencyAlignments' => [['competencyId' => 'goal-d', 'depth' => 'master']]]
+		);
+
+		self::assertTrue($event->isPropagationStopped());
+		self::assertStringContainsString('goal-d', $event->getErrors()['message']);
+	}//end testAGoalWithoutACodeIsNamedByItsId()
+
+	/**
+	 * An event that is not a create or an update is ignored before the schema is resolved.
+	 *
+	 * @return void
+	 */
+	public function testAnotherEventIsIgnored(): void {
+		$resolver = $this->createMock(ListenerSchemaResolver::class);
+		$resolver->expects($this->never())->method('guardSchemaSlug');
+		$listener = new CompetencyAlignmentListener(
+			schemaResolver: $resolver,
+			reader: $this->createMock(ObjectRowReader::class),
+			normaliser: new CompetencyAlignmentNormaliser(),
+			logger: new NullLogger(),
+		);
+
+		$event = new \OCP\EventDispatcher\Event();
+		$listener->handle($event);
+
+		self::assertFalse($event->isPropagationStopped());
+	}//end testAnotherEventIsIgnored()
 }//end class

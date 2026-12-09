@@ -303,4 +303,24 @@ class PortalHourDayWriteTest extends TestCase {
 			self::assertSame([], $this->store->saves);
 		}
 	}//end testADayThatCannotBeReadIsRefused()
+
+	/**
+	 * A refused photo refuses the whole write: nothing is saved.
+	 *
+	 * @return void
+	 */
+	public function testARefusedPhotoRefusesTheWrite(): void {
+		$service = $this->days(weekState: 'draft');
+		$before  = $this->store->rows['bpv-hour-week'];
+
+		$outcome = $service->write(
+			learnerRef: self::LEARNER,
+			body: self::MONDAY + ['send' => 'keep'],
+			upload: ['name' => 'notes.pdf', 'type' => 'application/pdf', 'tmp_name' => '/tmp/x', 'error' => UPLOAD_ERR_OK, 'size' => 10]
+		);
+
+		self::assertSame(422, $outcome->status);
+		self::assertSame('hour-day-photo-not-an-image', $outcome->reason);
+		self::assertSame($before, $this->store->rows['bpv-hour-week']);
+	}//end testARefusedPhotoRefusesTheWrite()
 }//end class

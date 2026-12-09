@@ -543,4 +543,28 @@ class LearningRecordExportServiceGenerateTest extends TestCase {
 		$this->expectExceptionMessage('Could not store the signed bundle.');
 		$this->service->generate(export: $this->export());
 	}//end testFailedWriteThrows()
+
+	/**
+	 * A competency attainment and a wellbeing check-in are named by their kind in the coverage report.
+	 *
+	 * @return void
+	 */
+	public function testAttainmentsAndCheckInsAreNamedByTheirKind(): void {
+		$this->aggregationService->method('compose')->willReturn(['competencyAttainments' => [['id' => 'ca-1']]]);
+		$this->objectService->method('findAll')->willReturnCallback(
+			static fn (array $config): array => match ($config['filters']['schema']) {
+				'wellbeing-check-in' => [['id' => 'wb-1', 'date' => '2026-03-01']],
+				default => [],
+			}
+		);
+		$this->signerSucceeds();
+		$this->writerSucceeds();
+
+		$saved = $this->service->generate(export: $this->export(['periodFrom' => '2026-01-01', 'periodTo' => '2026-12-31']));
+
+		self::assertSame(
+			[['competency-attainment', 'Competency attainment'], ['wellbeing-check-in', 'Wellbeing check-in']],
+			array_map(static fn (array $entry): array => [$entry['sourceSchema'], $entry['sourceTitle']], $saved['coverageReport'])
+		);
+	}//end testAttainmentsAndCheckInsAreNamedByTheirKind()
 }//end class

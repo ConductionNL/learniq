@@ -63,7 +63,7 @@ class PeerFeedbackAggregatorTest extends TestCase {
 	 * @param array<string,mixed> $assignment Assignment fixture (peerReviewAnonymity).
 	 * @param array<int,array<string,mixed>> $releasedReviews Released PeerReview fixtures for the submission.
 	 * @param array<string,mixed>|null $existingSummary Existing PeerFeedbackSummary, or null.
-	 * @param array<mixed>|null $learnerIds The Submission's learnerIds, or null when the Submission cannot be read.
+	 * @param mixed $learnerIds The Submission's learnerIds, or null when the Submission cannot be read.
 	 *
 	 * @return PeerFeedbackAggregator
 	 */
@@ -71,7 +71,7 @@ class PeerFeedbackAggregatorTest extends TestCase {
 		array $assignment,
 		array $releasedReviews,
 		?array $existingSummary = null,
-		?array $learnerIds = ['learner-1']
+		mixed $learnerIds = ['learner-1']
 	): PeerFeedbackAggregator {
 		$objectService = $this->createMock(ObjectService::class);
 
@@ -301,4 +301,37 @@ class PeerFeedbackAggregatorTest extends TestCase {
 
 		self::assertEmpty($this->savedObjects);
 	}//end testIgnoresUnrelatedEvent()
+
+	/**
+	 * A learnerIds field that is not a list names no learner.
+	 *
+	 * @return void
+	 */
+	public function testALearnerIdsFieldThatIsNoListNamesNoLearner(): void {
+		$reviews = [['id' => 'pr-1', 'submissionId' => 'sub-1', 'totalScore' => 8, 'comments' => 'Good', 'rubricScores' => []]];
+
+		$aggregator = $this->makeAggregator(assignment: ['id' => 'assignment-1'], releasedReviews: $reviews, existingSummary: null, learnerIds: 'fenna');
+		$aggregator->handle($this->makeEvent(['id' => 'pr-1', 'submissionId' => 'sub-1', 'assignmentId' => 'assignment-1']));
+
+		self::assertSame(expected: [], actual: $this->savedObjects[0]['object']['learnerIds']);
+		self::assertSame(expected: 'tenant-1', actual: $this->savedObjects[0]['object']['tenant_id']);
+	}//end testALearnerIdsFieldThatIsNoListNamesNoLearner()
+
+	/**
+	 * An existing summary is updated in place: its id and tenant are kept.
+	 *
+	 * @return void
+	 */
+	public function testAnExistingSummaryKeepsItsIdAndTenant(): void {
+		$reviews = [['id' => 'pr-1', 'submissionId' => 'sub-1', 'totalScore' => 6, 'comments' => null, 'rubricScores' => []]];
+		$existing = ['id' => 'summary-1', 'submissionId' => 'sub-1', 'tenant_id' => 'tenant-old', 'reviewCount' => 0];
+
+		$aggregator = $this->makeAggregator(assignment: ['id' => 'assignment-1'], releasedReviews: $reviews, existingSummary: $existing);
+		$aggregator->handle($this->makeEvent(['id' => 'pr-1', 'submissionId' => 'sub-1', 'assignmentId' => 'assignment-1']));
+
+		$summary = $this->savedObjects[0]['object'];
+		self::assertSame(expected: 'summary-1', actual: $summary['id']);
+		self::assertSame(expected: 'tenant-old', actual: $summary['tenant_id']);
+		self::assertSame(expected: 1, actual: $summary['reviewCount']);
+	}//end testAnExistingSummaryKeepsItsIdAndTenant()
 }//end class

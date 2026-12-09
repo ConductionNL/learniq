@@ -144,4 +144,32 @@ class EmployerBookingCascadeTest extends TestCase {
 		$this->cascade('grade-entry')->handle(self::updated('grade-entry', ['value' => 8], ['value' => 7]));
 		self::assertSame([], $this->deferred);
 	}//end testABirthDateQueuesThePersonAndALooseEnrolmentNothing()
+
+	/**
+	 * A new booking is derived by whoever made it, so its creation queues nothing.
+	 *
+	 * @return void
+	 */
+	public function testANewBookingQueuesNothing(): void {
+		$this->cascade('course-booking')->handle(new ObjectCreatedEvent(OrEntityFactory::make(['participantCount' => 2], 'course-booking', 'learniq', 'row-3')));
+
+		self::assertSame([], $this->deferred);
+		self::assertNull(EmployerBookingCascade::entry(slug: 'learner-profile', row: ['id' => ''], created: false));
+	}//end testANewBookingQueuesNothing()
+
+	/**
+	 * Another event, or a row whose schema cannot be resolved, queues nothing.
+	 *
+	 * @return void
+	 */
+	public function testAnotherEventOrAnUnresolvableSchemaQueuesNothing(): void {
+		$deferral = $this->createMock(ListenerDeferralService::class);
+		$deferral->expects($this->never())->method('defer');
+		$resolver = $this->createMock(ListenerSchemaResolver::class);
+		$resolver->expects($this->once())->method('guardSchemaSlug')->willThrowException(new \RuntimeException('no schema'));
+		$cascade = new EmployerBookingCascade(schemaResolver: $resolver, deferral: $deferral);
+
+		$cascade->handle(new \OCP\EventDispatcher\Event());
+		$cascade->handle(self::updated('enrolment', ['bookingRef' => 'b-1', 'lifecycle' => 'active'], ['bookingRef' => 'b-1', 'lifecycle' => 'pending']));
+	}//end testAnotherEventOrAnUnresolvableSchemaQueuesNothing()
 }//end class

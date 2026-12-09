@@ -137,5 +137,11 @@ class BulkEnrolServiceTest extends TestCase {
 		self::assertSame(2, $make(['courseId' => self::COURSE, 'cohortId' => self::COHORT])->enrol()->getData()['enrolled']);
 		self::assertSame(404, $make(['courseId' => self::COURSE, 'cohortId' => 'nope'])->enrol()->getStatus());
 		self::assertSame(401, $make(['courseId' => self::COURSE, 'cohortId' => self::COHORT], false)->enrol()->getStatus());
+		// A missing or non-text id is no record: 404 without enrolling anyone.
+		$missing = $make(['courseId' => self::COURSE])->enrol();
+		self::assertSame(404, $missing->getStatus());
+		self::assertSame(['error' => 'not_found'], $missing->getData());
+		self::assertSame(404, $make(['courseId' => [self::COURSE], 'cohortId' => self::COHORT])->enrol()->getStatus());
+		self::assertCount(2, $this->created, 'only the first call enrolled');
 	}//end testTheEndpointEnrolsAndRefusesUnknownRecords()
 }//end class

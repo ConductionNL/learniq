@@ -54,11 +54,21 @@ class CourseDayControllerTest extends TestCase {
 
 	private PlannerTodayService&MockObject $planner;
 
-	private function controller(bool $allowed=true, bool $loggedIn=true): CourseDayController {
+	private function controller(bool $allowed=true, bool $loggedIn=true, bool $sessionEnds=false): CourseDayController {
 		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('sophie');
 		$session = $this->createMock(IUserSession::class);
-		$session->method('getUser')->willReturn($loggedIn ? $user : null);
+		$calls   = 0;
+		$session->method('getUser')->willReturnCallback(
+			static function () use ($user, $loggedIn, $sessionEnds, &$calls): ?IUser {
+				$calls++;
+				if ($loggedIn === false || ($sessionEnds === true && $calls > 1)) {
+					return null;
+				}
+
+				return $user;
+			}
+		);
 
 		$auth = $this->createMock(ActionAuthService::class);
 		$call = $auth->method('requireAction')->with($this->anything(), CourseDayController::ACTION);
@@ -182,4 +192,19 @@ class CourseDayControllerTest extends TestCase {
 		self::assertSame(Http::STATUS_SERVICE_UNAVAILABLE, $failed->getStatus());
 		self::assertStringNotContainsString('database', $failed->getData()['error']);
 	}//end testARefusalKeepsItsStatusAndAFailureIsUnavailable()
+
+	/**
+	 * A session that ends after the action check answers 401 and moves nothing.
+	 *
+	 * @return void
+	 */
+	public function testASessionThatEndsAfterTheCheckIsUnauthorised(): void {
+		$controller = $this->controller(sessionEnds: true);
+		$this->days->expects($this->never())->method('move');
+
+		$response = $controller->move(id: 'c-22', status: 'done');
+
+		self::assertSame(Http::STATUS_UNAUTHORIZED, $response->getStatus());
+		self::assertSame(['error' => 'Not authenticated'], $response->getData());
+	}//end testASessionThatEndsAfterTheCheckIsUnauthorised()
 }//end class

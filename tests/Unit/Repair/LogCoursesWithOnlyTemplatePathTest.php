@@ -187,4 +187,16 @@ class LogCoursesWithOnlyTemplatePathTest extends TestCase {
 		self::assertStringContainsString(needle: '<step>OCA\Learniq\Repair\LogCoursesWithOnlyTemplatePath</step>', haystack: $post);
 		self::assertGreaterThan(expected: strpos($post, 'InitializeSettings'), actual: strpos($post, 'LogCoursesWithOnlyTemplatePath'));
 	}//end testTheStepIsRegisteredAfterMigration()
+
+	/**
+	 * The step names what it does in the repair log.
+	 *
+	 * @return void
+	 */
+	public function testTheStepNamesItself(): void {
+		self::assertSame(
+			expected: 'Name the courses whose certificate template is only the retired file path',
+			actual: $this->makeStep(courses: [])->getName()
+		);
+	}//end testTheStepNamesItself()
 }//end class

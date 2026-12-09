@@ -407,4 +407,29 @@ class ArchiveRetiredPaymentObjectsTest extends TestCase {
 		$this->makeStep()->run($this->repairOutput());
 		self::assertSame('Learniq payments archive: payments-archive/retired-payments.json already exists, nothing to do.', end($this->messages));
 	}//end testTheNoOpMessagesAreExact()
+
+	/**
+	 * A row without any id shape reads as id-less on both sides, and an
+	 * id-less current row is never counted as archived.
+	 *
+	 * @return void
+	 */
+	public function testAnIdlessRowOnBothSidesIsNotArchived(): void {
+		$this->folderExists = true;
+		$this->files['retired-payments.json'] = (string)json_encode(['objects' => ['order' => [['name' => 'x']]]]);
+		$this->rows = ['order' => [['name' => 'x']]];
+		self::assertFalse($this->makeStep()->isFullyArchived(schema: 'order', expectedRows: 1));
+	}//end testAnIdlessRowOnBothSidesIsNotArchived()
+
+	/**
+	 * The step names what it does in the repair log.
+	 *
+	 * @return void
+	 */
+	public function testTheStepNamesItself(): void {
+		self::assertSame(
+			expected: 'Archive the retired orders, order lines and payment transactions to a JSON file',
+			actual: $this->makeStep()->getName()
+		);
+	}//end testTheStepNamesItself()
 }//end class

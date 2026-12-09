@@ -75,6 +75,13 @@ class CatalogueSignUpServiceTest extends TestCase {
 	private ?\Throwable $failure = null;
 
 	/**
+	 * What runAs() answers instead of running the operation, or null to run it.
+	 *
+	 * @var mixed
+	 */
+	private mixed $runAsAnswer = null;
+
+	/**
 	 * The service over a store with courses, a programme and a profile.
 	 *
 	 * @return CatalogueSignUpService
@@ -141,6 +148,10 @@ class CatalogueSignUpServiceTest extends TestCase {
 		$objects->method('runAs')->willReturnCallback(
 			function (IUser $user, callable $operation): mixed {
 				$this->ranAs[] = $user->getUID();
+				if ($this->runAsAnswer !== null) {
+					return $this->runAsAnswer;
+				}
+
 				return $operation();
 			}
 		);
@@ -581,4 +592,19 @@ class CatalogueSignUpServiceTest extends TestCase {
 
 		self::assertSame([], $this->enrolments());
 	}//end testErrorsWithoutAMessageAreRethrown()
+
+	/**
+	 * A write that answers no entity reports the sign-up without an enrolment id.
+	 *
+	 * @return void
+	 */
+	public function testAWriteWithoutAnEntityAnswersNoEnrolmentId(): void {
+		$service           = $this->service();
+		$this->runAsAnswer = ['id' => 'not-an-entity'];
+
+		$outcome = $service->signUpCourse(learner: $this->learner(), courseId: 'c-excel');
+
+		self::assertSame(200, $outcome->status);
+		self::assertSame(['enrolmentId' => '', 'courseId' => 'c-excel', 'lifecycle' => 'active'], $outcome->body);
+	}//end testAWriteWithoutAnEntityAnswersNoEnrolmentId()
 }//end class

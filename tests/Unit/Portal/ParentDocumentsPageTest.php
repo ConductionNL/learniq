@@ -109,6 +109,12 @@ class ParentDocumentsPageTest extends TestCase {
 
 		self::assertSame([['id' => '71']], $provider->childDocuments('vera'));
 		self::assertSame([['id' => '81']], $provider->schoolDocuments('wilg'));
+
+		// The learner's own documents go through the learner documents service, and nobody's without it.
+		self::assertSame([], (new PortalContributionProvider())->studentDocuments('enr-1'));
+		$learner = $this->createMock(\OCA\Learniq\Portal\LearnerDocuments::class);
+		$learner->method('forEnrolment')->with('enr-1')->willReturn([['id' => '91']]);
+		self::assertSame([['id' => '91']], (new PortalContributionProvider(records: new PortalRecordProviders(learner: $learner)))->studentDocuments('enr-1'));
 	}//end testTheProviderAnswersThroughTheService()
 
 	/**
