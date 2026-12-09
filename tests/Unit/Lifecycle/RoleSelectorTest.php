@@ -115,4 +115,60 @@ class RoleSelectorTest extends TestCase {
 
 		$this->assertSame('hr', $result);
 	}//end testUnknownRolesAreIgnored()
+	/**
+	 * With a user in context, a privileged role counts only when its NC group vouches for it.
+	 *
+	 * @return void
+	 */
+	public function testPrivilegedRoleNeedsBackingGroupWhenUserKnown(): void {
+		$groupManager = $this->createMock(IGroupManager::class);
+		$groupManager->method('isAdmin')->willReturn(false);
+		$groupManager->expects($this->exactly(2))
+			->method('isInGroup')
+			->willReturnCallback(
+				static fn (string $userId, string $group): bool => $userId === 'bob' && $group === 'instructors'
+			);
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())
+			->method('warning')
+			->with(
+				$this->stringContains('claims role {role}'),
+				['uid' => 'bob', 'role' => 'hr', 'group' => 'hr']
+			);
+		$user = $this->createMock(IUser::class);
+		$user->method('getUID')->willReturn('bob');
+
+		$selector = new RoleSelector($groupManager, $logger);
+
+		// 'manager' has no backing group at all, 'hr' is claimed but not vouched for,
+		// so the vouched-for 'instructor' wins.
+		$result = $selector->calculate(
+			[
+				'object' => ['roles' => ['learner', 'instructor', 'manager', 'hr']],
+				'user' => $user,
+			]
+		);
+
+		$this->assertSame('instructor', $result);
+	}//end testPrivilegedRoleNeedsBackingGroupWhenUserKnown()
+
+	/**
+	 * A user whose privileged claims are all unbacked stays a learner.
+	 *
+	 * @return void
+	 */
+	public function testUnbackedClaimsDemoteToLearner(): void {
+		$groupManager = $this->createMock(IGroupManager::class);
+		$groupManager->method('isAdmin')->willReturn(false);
+		$groupManager->method('isInGroup')->willReturn(false);
+		$user = $this->createMock(IUser::class);
+		$user->method('getUID')->willReturn('carol');
+
+		$selector = new RoleSelector($groupManager, $this->createMock(LoggerInterface::class));
+
+		$this->assertSame(
+			'learner',
+			$selector->calculate(['object' => ['roles' => ['learner', 'compliance-officer']], 'user' => $user])
+		);
+	}//end testUnbackedClaimsDemoteToLearner()
 }//end class

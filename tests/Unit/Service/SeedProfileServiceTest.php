@@ -745,6 +745,50 @@ class SeedProfileServiceTest extends TestCase {
 	}//end testUuidsForRefusesTheGeneratedSet()
 
 	/**
+	 * A descriptor whose seed objects are not a list names no uuids.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-loaded-set-can-be-removed-exactly
+	 */
+	public function testUuidsForADescriptorWithoutAnObjectListIsEmpty(): void {
+		$this->writeProfile('po.json', 'po', 1);
+		$path    = $this->appPath . '/lib/Settings/profiles/po.json';
+		$fixture = json_decode((string)file_get_contents($path), true);
+		$fixture['x-openregister']['seedData']['objects'] = 'none';
+		file_put_contents($path, json_encode($fixture));
+
+		self::assertSame([], $this->service()->uuidsFor('po'));
+	}//end testUuidsForADescriptorWithoutAnObjectListIsEmpty()
+
+	/**
+	 * An app without a profiles directory ships no curated sets, only the generated one.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#requirement-the-wizard-lists-the-shipped-sets-next-to-the-generated-one
+	 */
+	public function testWithoutAProfilesDirectoryOnlyTheGeneratedSetIsListed(): void {
+		rmdir($this->appPath . '/lib/Settings/profiles');
+
+		self::assertSame(['none', 'demo'], array_column($this->service()->listChoices(), 'id'));
+		self::assertFalse($this->service()->isKnown('po'));
+	}//end testWithoutAProfilesDirectoryOnlyTheGeneratedSetIsListed()
+
+	/**
+	 * The wizard reads the same loaded-set list the service records into.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#requirement-an-administrator-removes-a-loaded-example-set-on-the-admin-page
+	 */
+	public function testLoadedSetsIsTheRecordedList(): void {
+		$loaded = $this->createMock(originalClassName: LoadedExampleSets::class);
+
+		self::assertSame($loaded, $this->service(loaded: $loaded)->loadedSets());
+	}//end testLoadedSetsIsTheRecordedList()
+
+	/**
 	 * An importer double that records the descriptor it was handed.
 	 *
 	 * @return object

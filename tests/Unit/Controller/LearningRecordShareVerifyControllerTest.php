@@ -302,6 +302,56 @@ class LearningRecordShareVerifyControllerTest extends TestCase {
 	}//end testThrowingObjectServiceIsDeniedRatherThanPropagated()
 
 	/**
+	 * A failing throttler is logged and the unknown share still answers 404;
+	 * a failing access stamp never blocks a valid answer.
+	 *
+	 * @return void
+	 */
+	public function testThrottlerAndAccessStampFailuresNeverChangeTheAnswer(): void {
+		$throttler = $this->createMock(IThrottler::class);
+		$throttler->method('registerAttempt')->willThrowException(new \RuntimeException('cache down'));
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())
+			->method('warning')
+			->with('LearningRecordShareVerifyController: registerAttempt failed: cache down');
+		$this->objectService->method('saveObject')->willThrowException(new \RuntimeException('locked'));
+		$file = $this->createMock(File::class);
+		$file->method('getContent')->willReturnCallback(fn () => $this->bundleFileContent);
+		$folder = $this->createMock(Folder::class);
+		$folder->method('get')->willReturn($file);
+		$rootFolder = $this->createMock(IRootFolder::class);
+		$rootFolder->method('getUserFolder')->willReturn($folder);
+		$controller = new LearningRecordShareVerifyController(
+			request: $this->createMock(IRequest::class),
+			objectService: $this->objectService,
+			signingService: $this->signingService,
+			rootFolder: $rootFolder,
+			throttler: $throttler,
+			logger: $logger,
+		);
+
+		self::assertSame(404, $controller->verify('does-not-exist')->getStatus());
+
+		$this->objectsBySchemaId['learning-record-share:share-1'] = [
+			'id' => 'share-1',
+			'lifecycle' => 'active',
+			'isExpired' => false,
+			'learningRecordExportId' => 'export-1',
+		];
+		$this->objectsBySchemaId['learning-record-export:export-1'] = [
+			'id' => 'export-1',
+			'learnerId' => 'anna',
+			'bundleRef' => '/Scholiq/tenant-1/learning-record-exports/export-1.json',
+			'bundleSignature' => 'header..signature',
+			'tenant_id' => 'tenant-1',
+		];
+		$this->bundleFileContent = (string)json_encode(['scholiqNative' => ['credentials' => []]]);
+		$this->signingService->method('verify')->willReturn(true);
+
+		self::assertTrue($controller->verify('share-1')->getData()['valid']);
+	}//end testThrottlerAndAccessStampFailuresNeverChangeTheAnswer()
+
+	/**
 	 * Every refusal after the share is found, in check order, and the one
 	 * acceptance: each answers 200 with its reason, never a bundle, and only
 	 * the signature is checked with the export's own JWS, bundle and tenant.

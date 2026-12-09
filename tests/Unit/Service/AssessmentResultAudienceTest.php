@@ -217,4 +217,27 @@ class AssessmentResultAudienceTest extends TestCase {
 		$this->assertFalse($event->isPropagationStopped());
 		$this->assertSame(['teacherIds' => [], 'managerId' => null], $event->getModifiedData());
 	}//end testFailedLookupStampsAnEmptyAudience()
+	/**
+	 * A result without an assessment or learner, or whose assessment, profile
+	 * or manager cannot be found, stamps an empty audience.
+	 *
+	 * @return void
+	 */
+	public function testAnUnresolvableAudienceIsEmpty(): void {
+		$this->seedCourse();
+		$this->db['learner-profile'][] = ['id' => 'lp-2', 'ncUserId' => 'learner-2', 'managerId' => ''];
+		$empty = ['teacherIds' => [], 'managerId' => null];
+
+		foreach (
+			[
+				['assessmentId' => '', 'learnerId' => ''],
+				['assessmentId' => 'exam-gone', 'learnerId' => 'learner-unknown'],
+				['assessmentId' => 'exam-gone', 'learnerId' => 'learner-2'],
+			] as $payload
+		) {
+			$event = $this->event($payload);
+			$this->makeStamper()->stamp($event);
+			$this->assertSame($empty, $event->getModifiedData(), json_encode($payload));
+		}
+	}//end testAnUnresolvableAudienceIsEmpty()
 }//end class

@@ -26,6 +26,8 @@ declare(strict_types=1);
 namespace OCA\Learniq\Tests\Unit\Lifecycle;
 
 use OCA\Learniq\Lifecycle\ExternalTrainingVerificationGuard;
+use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Lifecycle\LifecycleGuardContext;
 use OCA\OpenRegister\Lifecycle\LifecycleGuardInterface;
 use OCA\OpenRegister\Service\FileService;
 use OCP\Files\Node;
@@ -170,4 +172,59 @@ class ExternalTrainingVerificationGuardTest extends TestCase {
 
 		$this->assertTrue($result->isAllowed());
 	}//end testAdminVerifiesOfficerSubmission()
+	/**
+	 * Through checkTransition() the submitter is read from the stored record,
+	 * so a payload that renames the submitter cannot make a self-verification pass.
+	 *
+	 * @return void
+	 */
+	public function testTheStoredSubmitterDecidesSelfVerification(): void {
+		$stored = new ObjectEntity();
+		$stored->setObject($this->recordWithEvidence(submittedBy: 'hr-1'));
+		$payload = ['submittedBy' => 'someone-else'] + $this->recordWithEvidence();
+
+		$verdict = $this->makeGuard(['hr'])->checkTransition(
+			new LifecycleGuardContext(object: $payload, stored: $stored, action: 'verify', userId: 'hr-1')
+		);
+
+		$this->assertFalse($verdict->isAllowed());
+		$this->assertSame('The person who submitted the record can not also verify it.', $verdict->getMessage());
+	}//end testTheStoredSubmitterDecidesSelfVerification()
+
+	/**
+	 * A record without an id has no files to show and is refused.
+	 *
+	 * @return void
+	 */
+	public function testARecordWithoutAnIdHasNoEvidence(): void {
+		$record = $this->recordWithEvidence();
+		unset($record['id']);
+
+		$verdict = $this->makeGuard(['hr'])->check($record, 'verify', 'hr-1');
+
+		$this->assertFalse($verdict->isAllowed());
+		$this->assertStringContainsString('evidence attachment', (string)$verdict->getMessage());
+	}//end testARecordWithoutAnIdHasNoEvidence()
+
+	/**
+	 * A file lookup that fails refuses the verification and is logged.
+	 *
+	 * @return void
+	 */
+	public function testAFailingFileLookupRefuses(): void {
+		$userManager = $this->createMock(IUserManager::class);
+		$userManager->method('get')->willReturn($this->createMock(IUser::class));
+		$groupManager = $this->createMock(IGroupManager::class);
+		$groupManager->method('getUserGroupIds')->willReturn(['hr']);
+		$fileService = $this->createMock(FileService::class);
+		$fileService->method('getFiles')->willThrowException(new \RuntimeException('folder gone'));
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())
+			->method('warning')
+			->with($this->stringContains('Could not list the files'), ['id' => 'rec-1', 'msg' => 'folder gone']);
+
+		$guard = new ExternalTrainingVerificationGuard($groupManager, $userManager, $logger, $fileService);
+
+		$this->assertFalse($guard->check($this->recordWithEvidence(), 'verify', 'hr-1')->isAllowed());
+	}//end testAFailingFileLookupRefuses()
 }//end class

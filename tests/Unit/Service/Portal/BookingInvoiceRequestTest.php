@@ -360,4 +360,76 @@ class BookingInvoiceRequestTest extends TestCase {
 
 		$this->assertSame(expected: [], actual: $this->saved);
 	}//end testOnlyALearniqCourseBookingIsMarkedPaid()
+	/**
+	 * A failing save on the settled edge is logged and answers false, never throws.
+	 *
+	 * @return void
+	 */
+	public function testAFailedPaidSaveIsLoggedNotThrown(): void {
+		$objectService = $this->createMock(originalClassName: ObjectService::class);
+		$objectService->method('find')->willReturn(
+			OrEntityFactory::make(data: ['id' => 'bk-1122', 'invoiceStatus' => 'open'], schema: 'course-booking')
+		);
+		$objectService->method('saveObject')->willThrowException(new RuntimeException('database is locked'));
+		$logger  = new CapturingLogger();
+		$service = new BookingInvoiceRequest(
+			objectService: $objectService,
+			shillinq: $this->createMock(originalClassName: ShillinqContributionClient::class),
+			appConfig: $this->createMock(originalClassName: IAppConfig::class),
+			logger: $logger
+		);
+
+		$this->assertFalse(condition: $service->markPaid(request: self::settled()));
+		$this->assertCount(expectedCount: 1, haystack: $logger->records);
+		$this->assertSame(expected: 'warning', actual: $logger->records[0]['level']);
+		$this->assertSame(
+			expected: ['booking' => 'bk-1122', 'msg' => 'database is locked'],
+			actual: $logger->records[0]['context']
+		);
+	}//end testAFailedPaidSaveIsLoggedNotThrown()
+
+	/**
+	 * A raised answer without an invoice id counts as nothing raised.
+	 *
+	 * @return void
+	 */
+	public function testARaisedAnswerWithoutAnInvoiceIdIsNoInvoice(): void {
+		$this->assertNull(
+			actual: BookingInvoiceRequest::raisedInvoiceId(result: ['results' => [['status' => 'raised', 'invoiceId' => '  ']]])
+		);
+		$this->assertSame(
+			expected: 'inv-9',
+			actual: BookingInvoiceRequest::raisedInvoiceId(result: ['results' => [['status' => 'raised', 'invoiceId' => ' inv-9 ']]])
+		);
+	}//end testARaisedAnswerWithoutAnInvoiceIdIsNoInvoice()
+
+	/**
+	 * A booking and course without any name read as a plain course booking.
+	 *
+	 * @return void
+	 */
+	public function testAnUnnamedBookingIsDescribedAsACourseBooking(): void {
+		$payload = BookingInvoiceRequest::payload(
+			booking: ['id' => 'bk-2', 'participantCount' => 2, 'bookingLabel' => ' ', 'courseName' => null],
+			course: ['price' => ['amount' => 100]],
+			company: ['name' => 'Jansen', 'contactEmail' => 'a@b.example'],
+			administrationId: 'adm-1'
+		);
+
+		$this->assertSame(expected: '2 x Course booking', actual: $payload['description']);
+		$this->assertSame(expected: 200.0, actual: $payload['amount']);
+	}//end testAnUnnamedBookingIsDescribedAsACourseBooking()
+
+	/**
+	 * A booking without a course reference reads no course and asks nothing.
+	 *
+	 * @return void
+	 */
+	public function testABookingWithoutACourseAsksNothing(): void {
+		$logger = new CapturingLogger();
+
+		$this->assertNull(actual: $this->service(logger: $logger)->requestFor(booking: self::booking(overrides: ['courseId' => ''])));
+		$this->assertSame(expected: [], actual: $this->sent);
+		$this->assertSame(expected: 'info', actual: $logger->records[0]['level']);
+	}//end testABookingWithoutACourseAsksNothing()
 }//end class

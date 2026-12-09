@@ -38,6 +38,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Service\ObjectService;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 use RuntimeException;
 
@@ -226,4 +227,48 @@ class ElectiveOfferCopiesStampTest extends TestCase {
 
 		self::assertSame(expected: [], actual: $this->saved);
 	}//end testAFailingRefreshNeverBlocksTheSignUp()
+	/**
+	 * Copies that cannot be computed leave the offer's write untouched and are logged;
+	 * an entity whose schema cannot be read is no offer and no sign-up.
+	 *
+	 * @return void
+	 */
+	public function testUnreadableCopiesOrSchemaLeaveTheWriteAlone(): void {
+		$resolver = $this->createMock(originalClassName: ListenerSchemaResolver::class);
+		$resolver->method('guardSchemaSlug')->willReturnCallback(
+			static function ($entity): string {
+				if ($entity->getSchema() === 'broken') {
+					throw new RuntimeException('no schema');
+				}
+
+				return $entity->getSchema();
+			}
+		);
+		$copies = $this->createMock(originalClassName: ElectiveOfferCopies::class);
+		$copies->method('copies')->willThrowException(new RuntimeException('calendar offline'));
+		$electives = $this->createMock(originalClassName: ElectiveServiceInterface::class);
+		$electives->expects($this->never())->method('offer');
+		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger->expects($this->once())
+			->method('warning')
+			->with($this->stringContains('next lesson of an offer'), ['msg' => 'calendar offline']);
+		$stamp = new ElectiveOfferCopiesStamp(
+			schemas: $resolver,
+			electives: $electives,
+			copies: $copies,
+			lessonRows: $this->createMock(originalClassName: ElectiveLessonRows::class),
+			objects: $this->createMock(originalClassName: ObjectService::class),
+			logger: $logger
+		);
+
+		$offerWrite = new ObjectCreatingEvent(OrEntityFactory::make(['name' => 'Steunles'], 'elective-offer', uuid: 'offer-1'));
+		$offerWrite->setModifiedData(['name' => 'Steunles']);
+		$stamp->handle($offerWrite);
+		self::assertSame(expected: ['name' => 'Steunles'], actual: $offerWrite->getModifiedData());
+
+		$broken = new ObjectCreatingEvent(OrEntityFactory::make(['name' => 'x'], 'broken'));
+		$stamp->handle($broken);
+		$stamp->handle(new ObjectCreatedEvent(OrEntityFactory::make(['offerId' => 'offer-1'], 'broken')));
+		self::assertSame(expected: [], actual: $broken->getModifiedData());
+	}//end testUnreadableCopiesOrSchemaLeaveTheWriteAlone()
 }//end class

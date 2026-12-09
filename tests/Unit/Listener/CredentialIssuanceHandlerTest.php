@@ -86,6 +86,20 @@ class CredentialIssuanceHandlerTest extends TestCase {
 	private bool $learnerHasProfile = true;
 
 	/**
+	 * Whether the tenant has a School record.
+	 *
+	 * @var bool
+	 */
+	private bool $tenantHasSchool = true;
+
+	/**
+	 * Whether an automatic credential was already issued for the enrolment.
+	 *
+	 * @var bool
+	 */
+	private bool $alreadyIssued = false;
+
+	/**
 	 * Extra properties of the course under test.
 	 * @var array<string, mixed>
 	 */
@@ -156,6 +170,8 @@ class CredentialIssuanceHandlerTest extends TestCase {
 		$this->warnings = [];
 		$this->errors = [];
 		$this->learnerHasProfile = true;
+		$this->tenantHasSchool = true;
+		$this->alreadyIssued = false;
 		$this->courseExtra = [];
 		$this->regulations = [];
 		$this->completedAt = '2026-09-28T10:00:00+02:00';
@@ -633,20 +649,58 @@ class CredentialIssuanceHandlerTest extends TestCase {
 	}//end testAMigratedCertificatesTransitionIssuesNothing()
 
 	/**
+	 * Another event, an unknown course, or an enrolment that already has its
+	 * automatic credential issues nothing.
+	 *
+	 * @return void
+	 */
+	public function testNothingIsIssuedTwiceOrForAnUnknownCourseOrAnotherEvent(): void {
+		$handler = $this->buildHandler(tenantHasKey: true);
+
+		$handler->handle(new \OCP\EventDispatcher\Event());
+		$handler->handle($this->completionEvent(overrides: ['courseId' => 'course-gone']));
+		$this->alreadyIssued = true;
+		$handler->handle($this->completionEvent());
+
+		self::assertSame([], $this->saved);
+	}//end testNothingIsIssuedTwiceOrForAnUnknownCourseOrAnotherEvent()
+
+	/**
+	 * A tenant without a School issues with an empty issuer name; an enrolment
+	 * without an id skips the duplicate check and still issues.
+	 *
+	 * @return void
+	 */
+	public function testATenantWithoutASchoolIssuesWithoutAnIssuerName(): void {
+		$this->tenantHasSchool = false;
+		$handler = $this->buildHandler(tenantHasKey: true);
+
+		$handler->handle($this->completionEvent(overrides: ['id' => null]));
+
+		self::assertCount(1, $this->saved);
+		self::assertSame('', $this->saved[0]['object']['issuedBy'] ?? '');
+	}//end testATenantWithoutASchoolIssuesWithoutAnIssuerName()
+
+	/**
 	 * The real event OpenRegister dispatches when an enrolment completes.
+	 *
+	 * @param array<string, mixed> $overrides Enrolment fields to change.
 	 *
 	 * @return ObjectTransitionedEvent
 	 */
-	private function completionEvent(): ObjectTransitionedEvent {
+	private function completionEvent(array $overrides=[]): ObjectTransitionedEvent {
 		$enrolment = OrEntityFactory::make(
-			[
-				'id' => 'enrol-0001',
-				'courseId' => 'course-bhv',
-				'learnerId' => self::LEARNER_UID,
-				'tenant_id' => self::TENANT,
-				'completedAt' => $this->completedAt,
-				'lifecycle' => 'completed',
-			],
+			array_merge(
+				[
+					'id' => 'enrol-0001',
+					'courseId' => 'course-bhv',
+					'learnerId' => self::LEARNER_UID,
+					'tenant_id' => self::TENANT,
+					'completedAt' => $this->completedAt,
+					'lifecycle' => 'completed',
+				],
+				$overrides
+			),
 			'enrolment',
 			'learniq'
 		);
@@ -749,7 +803,11 @@ class CredentialIssuanceHandlerTest extends TestCase {
 					return $rows;
 				}
 
-				if (($filters['schema'] ?? null) === 'school' && ($filters['tenant_id'] ?? null) === self::TENANT) {
+				if ($this->alreadyIssued === true && ($filters['schema'] ?? null) === 'credential') {
+					return [OrEntityFactory::make(['id' => 'cred-earlier', 'enrolmentId' => ($filters['enrolmentId'] ?? null)], 'credential')];
+				}
+
+				if ($this->tenantHasSchool === true && ($filters['schema'] ?? null) === 'school' && ($filters['tenant_id'] ?? null) === self::TENANT) {
 					return [
 						OrEntityFactory::make(
 							['id' => 'school-1', 'name' => self::SCHOOL_NAME, 'brin' => '00X6', 'tenant_id' => self::TENANT],
