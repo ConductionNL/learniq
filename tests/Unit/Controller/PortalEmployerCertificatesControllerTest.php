@@ -64,7 +64,8 @@ class PortalEmployerCertificatesControllerTest extends TestCase {
 
 	/**
 	 * Another company, another audience, a body naming another company than
-	 * the signed one, or no assertion: refused, and nothing is bundled.
+	 * the signed one or naming none as text, or no assertion: refused, and
+	 * nothing is bundled.
 	 *
 	 * @return void
 	 */
@@ -74,6 +75,8 @@ class PortalEmployerCertificatesControllerTest extends TestCase {
 		self::assertSame(expected: 403, actual: $this->controller(company: 'co-a', claim: 'co-c')->bundle()->getStatus());
 		self::assertSame(expected: 403, actual: $this->controller(company: 'co-a', claim: null)->bundle()->getStatus());
 		self::assertSame(expected: 403, actual: $this->controller(company: ' ')->bundle()->getStatus());
+		self::assertSame(expected: 403, actual: $this->controller(company: ['co-a'], claim: 'co-a')->bundle()->getStatus());
+		self::assertSame(expected: 403, actual: $this->controller(company: null, claim: 'co-a')->bundle()->getStatus());
 		self::assertSame(expected: 401, actual: $this->controller(company: 'co-a', verified: false)->bundle()->getStatus());
 
 		self::assertSame(expected: [], actual: $this->made);
@@ -82,7 +85,7 @@ class PortalEmployerCertificatesControllerTest extends TestCase {
 	/**
 	 * The receiver over a stubbed assertion.
 	 *
-	 * @param string      $company  The body's organisationRef.
+	 * @param mixed       $company  The body's organisationRef (a string, or anything else a body can carry).
 	 * @param string      $audience The signed audience.
 	 * @param bool        $verified Whether the assertion verifies.
 	 * @param string|null $claim    The signed organisationRef; '*' for the body's.
@@ -90,7 +93,7 @@ class PortalEmployerCertificatesControllerTest extends TestCase {
 	 * @return PortalEmployerCertificatesController
 	 */
 	private function controller(
-		string $company,
+		mixed $company,
 		string $audience='employer',
 		bool $verified=true,
 		?string $claim='*'
