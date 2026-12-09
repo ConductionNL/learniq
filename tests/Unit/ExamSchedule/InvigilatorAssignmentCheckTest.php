@@ -25,13 +25,17 @@ use OCA\Learniq\Listener\Registrar\EventListenerWiring;
 use OCA\Learniq\Listener\InvigilatorAssignmentCheck;
 use OCA\Learniq\Service\ExamSittingOverview;
 use OCA\Learniq\Service\ListenerSchemaResolver;
+use OCA\Learniq\Kernel\Contracts\ExamSittingOverviewInterface;
+use OCA\Learniq\Tests\Support\CapturingLogger;
 use OCA\Learniq\Tests\Support\ExamScheduleFixture;
 use OCA\Learniq\Tests\Support\OrEntityFactory;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
+use OCP\EventDispatcher\Event;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
+use RuntimeException;
 
 /**
  * An invigilator can only be asked for a sitting their availability covers.
@@ -162,4 +166,48 @@ class InvigilatorAssignmentCheckTest extends TestCase {
 
 		self::assertContains(ObjectCreatingEvent::class . ' => ' . InvigilatorAssignmentCheck::class, $pairs);
 	}//end testTheCheckIsRegisteredOnCreate()
+
+	/**
+	 * Another event, a stopped create, and an object whose schema cannot be resolved are not checked.
+	 *
+	 * @return void
+	 */
+	public function testOnlyAResolvableCreateIsChecked(): void {
+		$overview = $this->createMock(ExamSittingOverviewInterface::class);
+		$overview->expects(self::never())->method('sitting');
+		$resolver = $this->createMock(ListenerSchemaResolver::class);
+		$resolver->method('guardSchemaSlug')->willThrowException(new RuntimeException('no schema'));
+		$check = new InvigilatorAssignmentCheck(schemaResolver: $resolver, overview: $overview, logger: new NullLogger());
+
+		$check->handle(new Event());
+		$stopped = $this->create('inv-tue');
+		$stopped->stopPropagation();
+		$check->handle($stopped);
+		$unresolved = $this->create('inv-tue');
+		$check->handle($unresolved);
+
+		self::assertSame([], $unresolved->getModifiedData());
+		self::assertFalse($unresolved->isPropagationStopped());
+	}//end testOnlyAResolvableCreateIsChecked()
+
+	/**
+	 * A check that fails refuses the request, and the failure is logged.
+	 *
+	 * @return void
+	 */
+	public function testAFailingCheckRefusesTheRequest(): void {
+		$overview = $this->createMock(ExamSittingOverviewInterface::class);
+		$overview->method('sitting')->willThrowException(new RuntimeException('register down'));
+		$resolver = $this->createMock(ListenerSchemaResolver::class);
+		$resolver->method('guardSchemaSlug')->willReturn('invigilator-assignment');
+		$logger = new CapturingLogger();
+		$event = $this->create('inv-tue');
+
+		(new InvigilatorAssignmentCheck(schemaResolver: $resolver, overview: $overview, logger: $logger))->handle($event);
+
+		self::assertTrue($event->isPropagationStopped());
+		self::assertSame('invigilator-check-failed', $event->getErrors()['reason']);
+		self::assertSame(['msg' => 'register down'], $logger->records[0]['context']);
+		self::assertSame('warning', $logger->records[0]['level']);
+	}//end testAFailingCheckRefusesTheRequest()
 }//end class

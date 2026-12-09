@@ -306,4 +306,48 @@ class CertificateIssueServiceTest extends TestCase {
 		$this->expectExceptionMessage(message: 'This is not a course day.');
 		$this->service()->issue(cohortId: 'nope', userId: 'rob');
 	}//end testOnlyACourseDayInRoundingOffIssues()
+
+	/**
+	 * A completed enrolment without an id or tenant is issued without an expiry
+	 * or issuer; a rule still in draft and a tenant without a school give neither either.
+	 *
+	 * @return void
+	 */
+	public function testNoExpiryOrIssuerWithoutATenantARuleOrASchool(): void {
+		$this->rows['exam-registration'] = [];
+		$this->rows['enrolment'] = [
+			['cohortId' => 'c-old', 'learnerRef' => 'p-1', 'learnerName' => 'Anna', 'courseId' => 'hybride', 'lifecycle' => 'completed', 'tenant_id' => ''],
+		];
+
+		$outcome = $this->service()->issue(cohortId: 'c-old', userId: 'rob');
+
+		self::assertSame([''], array_column($outcome['issued'], 'enrolmentId'));
+		self::assertNull($this->credentials()[0]['expiresAt']);
+		self::assertSame('', $this->credentials()[0]['issuedBy']);
+
+		$this->saves = [];
+		$this->rows['enrolment'][0] = ['id' => 'h-1', 'tenant_id' => 't-1'] + $this->rows['enrolment'][0];
+		$this->rows['regulation'][0]['lifecycle'] = 'draft';
+		$this->rows['school'] = [];
+		$this->rows['credential'] = [];
+
+		$this->service()->issue(cohortId: 'c-old', userId: 'rob');
+
+		self::assertNull($this->credentials()[0]['expiresAt']);
+		self::assertSame('', $this->credentials()[0]['issuedBy']);
+	}//end testNoExpiryOrIssuerWithoutATenantARuleOrASchool()
+
+	/**
+	 * A list of the day that holds none of the issued participants is not rewritten.
+	 *
+	 * @return void
+	 */
+	public function testAListWithoutIssuedLinesIsNotRewritten(): void {
+		$this->rows['exam-registration'][] = ['id' => 'l-other', 'cohortId' => 'c-8', 'lifecycle' => 'sent', 'lines' => [['enrolmentId' => 'e-sanne', 'result' => null]]];
+
+		$this->service()->issue(cohortId: 'c-8', userId: 'rob');
+
+		$listSaves = array_values(array_filter($this->saves, static fn (array $save): bool => $save[0] === 'exam-registration'));
+		self::assertSame(['l-8'], array_column($listSaves, 2));
+	}//end testAListWithoutIssuedLinesIsNotRewritten()
 }//end class

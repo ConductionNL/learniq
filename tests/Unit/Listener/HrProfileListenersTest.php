@@ -28,17 +28,20 @@ use OCA\Learniq\Kernel\Contracts\ListenerSchemaResolverInterface;
 use OCA\Learniq\Kernel\Contracts\RegulationAssignmentServiceInterface;
 use OCA\Learniq\Listener\HrFieldOwnershipGuard;
 use OCA\Learniq\Listener\ProfileScopeChangeHandler;
+use OCA\Learniq\Tests\Support\CapturingLogger;
 use OCA\Learniq\Tests\Support\OrEntityFactory;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCP\AppFramework\Utility\ITimeFactory;
+use OCP\EventDispatcher\Event;
 use OCP\IAppConfig;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
+use RuntimeException;
 
 /**
  * @covers \OCA\Learniq\Listener\HrFieldOwnershipGuard
@@ -205,4 +208,44 @@ class HrProfileListenersTest extends TestCase {
 		self::assertSame('Ploegleider', $calls[2]['profile']['jobTitle']);
 		self::assertSame(['2026-11-13', '2026-11-13', '2026-11-13'], array_column($calls, 'today'));
 	}//end testAScopeChangeReRunsTheAssignmentForThatPerson()
+
+	/**
+	 * A failing assignment is logged as a warning naming the person, not thrown.
+	 *
+	 * @return void
+	 */
+	public function testAFailedAssignmentIsLoggedNotThrown(): void {
+		$assignment = $this->createMock(RegulationAssignmentServiceInterface::class);
+		$assignment->expects(self::once())->method('assignPerson')->willThrowException(new RuntimeException('register down'));
+		$logger = new CapturingLogger();
+		$handler = new ProfileScopeChangeHandler(assignment: $assignment, schemaResolver: $this->resolver(), time: $this->createMock(ITimeFactory::class), logger: $logger);
+
+		$handler->handle(new ObjectCreatedEvent(OrEntityFactory::make(['ncUserId' => 'anna'], 'learner-profile')));
+
+		self::assertCount(1, $logger->records);
+		self::assertSame('warning', $logger->records[0]['level']);
+		self::assertSame(['user' => 'anna', 'msg' => 'register down'], $logger->records[0]['context']);
+	}//end testAFailedAssignmentIsLoggedNotThrown()
+
+	/**
+	 * Another event, an unresolvable schema, and an empty value turning into a
+	 * missing one do not re-run the assignment.
+	 *
+	 * @return void
+	 */
+	public function testNonScopeEventsAreIgnored(): void {
+		$calls = [];
+		$handler = $this->handler($calls);
+		$handler->handle(new Event());
+		$handler->handle(new ObjectUpdatedEvent(OrEntityFactory::make(['department' => 'B'], 'enrolment'), OrEntityFactory::make(['department' => 'A'], 'enrolment')));
+		$handler->handle(new ObjectUpdatedEvent(OrEntityFactory::make(['ncUserId' => 'anna'], 'learner-profile'), OrEntityFactory::make(['ncUserId' => 'anna', 'department' => '', 'roles' => []], 'learner-profile')));
+		self::assertSame([], $calls);
+
+		$resolver = $this->createMock(ListenerSchemaResolverInterface::class);
+		$resolver->method('guardSchemaSlug')->willThrowException(new RuntimeException('no schema'));
+		$assignment = $this->createMock(RegulationAssignmentServiceInterface::class);
+		$assignment->expects(self::never())->method('assignPerson');
+		$broken = new ProfileScopeChangeHandler(assignment: $assignment, schemaResolver: $resolver, time: $this->createMock(ITimeFactory::class), logger: new NullLogger());
+		$broken->handle(new ObjectCreatedEvent(OrEntityFactory::make(['ncUserId' => 'anna'], 'learner-profile')));
+	}//end testNonScopeEventsAreIgnored()
 }//end class
