@@ -27,6 +27,7 @@ use OCA\Learniq\Service\ExampleSetOrganisation;
 use OCA\Learniq\Tests\Support\DelegatingDouble;
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Db\Organisation;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Service\OrganisationService;
 use PHPUnit\Framework\TestCase;
@@ -212,6 +213,75 @@ class ExampleSetOrganisationTest extends TestCase {
 
 		self::assertSame(['given' => 0, 'kept' => 0, 'missing' => 0], $counts);
 	}//end testStampWithoutRowsTouchesNothing()
+
+	/**
+	 * The slug of the default organisation binds a portal that asks for it;
+	 * a portal that does not ask, or an unresolvable organisation, stays unbound.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#requirement-an-example-portal-may-bind-the-instances-default-organisation
+	 */
+	public function testBindPortalSetsTheDefaultOrganisationsSlug(): void {
+		$organisation = new class extends Organisation {
+			/**
+			 * The slug, padded as stored.
+			 *
+			 * @return string
+			 */
+			public function getSlug(): string {
+				return ' academy ';
+			}
+		};
+		$organisations = $this->createMock(OrganisationService::class);
+		$organisations->method('ensureDefaultOrganisation')->willReturn($organisation);
+		$service = new ExampleSetOrganisation($organisations, $this->createMock(ObjectService::class), $this->createMock(MagicMapper::class), $this->createMock(LoggerInterface::class));
+
+		self::assertSame('academy', $service->slug());
+		self::assertSame(
+			['name' => 'Demo', 'organisation' => 'academy'],
+			$service->bindPortal(['name' => 'Demo', 'bindsDefaultOrganisation' => true, 'organisation' => 'other'])
+		);
+		self::assertSame(['name' => 'Demo'], $service->bindPortal(['name' => 'Demo', 'organisation' => 'other']));
+	}//end testBindPortalSetsTheDefaultOrganisationsSlug()
+
+	/**
+	 * An organisation that cannot be resolved is logged and leaves the portal unbound.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#requirement-an-example-portal-may-bind-the-instances-default-organisation
+	 */
+	public function testAnUnresolvableOrganisationLeavesThePortalUnbound(): void {
+		$organisations = $this->createMock(OrganisationService::class);
+		$organisations->method('ensureDefaultOrganisation')->willThrowException(new RuntimeException('no database'));
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects(self::once())
+			->method('warning')
+			->with(self::stringContains('could not be resolved'), ['msg' => 'no database']);
+		$service = new ExampleSetOrganisation($organisations, $this->createMock(ObjectService::class), $this->createMock(MagicMapper::class), $logger);
+
+		self::assertSame(['name' => 'Demo'], $service->bindPortal(['name' => 'Demo', 'bindsDefaultOrganisation' => true]));
+	}//end testAnUnresolvableOrganisationLeavesThePortalUnbound()
+
+	/**
+	 * A find that answers nothing counts the row missing and writes nothing.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#scenario-a-loaded-row-carries-the-instances-organisation
+	 */
+	public function testARowThatIsNotFoundIsMissing(): void {
+		$objects = $this->createMock(ObjectService::class);
+		$objects->method('find')->willReturn(null);
+		$mapper = $this->createMock(MagicMapper::class);
+		$mapper->expects(self::never())->method('update');
+		$service = new ExampleSetOrganisation($this->createMock(OrganisationService::class), $objects, $mapper, $this->createMock(LoggerInterface::class));
+
+		$counts = $service->stamp([['uuid' => 'ee000009', '@self' => ['register' => 'learniq', 'schema' => 'course']]], 'org-instance');
+
+		self::assertSame(['given' => 0, 'kept' => 0, 'missing' => 1], $counts);
+	}//end testARowThatIsNotFoundIsMissing()
 
 	/**
 	 * The organisation step over the given doubles, by OpenRegister class name; a class left out is a plain mock.
