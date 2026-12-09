@@ -29,6 +29,7 @@ declare(strict_types=1);
 namespace OCA\Learniq\Tests\Unit\Listener;
 
 use OCA\Learniq\Listener\CohortTalkRoomProvisioner;
+use OCA\Learniq\Tests\Support\CapturingLogger;
 use OCA\Learniq\Tests\Support\TransitionScope;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\TalkLink;
@@ -78,9 +79,11 @@ class CohortTalkRoomProvisionerTest extends TestCase {
 	/**
 	 * The provisioner under test, with a container that resolves Talk.
 	 *
+	 * @param LoggerInterface|null $logger The logger; a mock when absent.
+	 *
 	 * @return CohortTalkRoomProvisioner
 	 */
-	private function provisioner(): CohortTalkRoomProvisioner {
+	private function provisioner(?LoggerInterface $logger=null): CohortTalkRoomProvisioner {
 		$container = $this->createMock(originalClassName: ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			fn (string $id): object => match ($id) {
@@ -94,7 +97,7 @@ class CohortTalkRoomProvisionerTest extends TestCase {
 			talkLinkService: $this->talkLinks,
 			objectService: $this->objects,
 			container: $container,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: ($logger ?? $this->createMock(originalClassName: LoggerInterface::class)),
 			schemas: TransitionScope::resolver()
 		);
 	}//end provisioner()
@@ -184,6 +187,42 @@ class CohortTalkRoomProvisionerTest extends TestCase {
 
 		$this->provisioner()->handle($this->event(schema: 'cohort', to: 'active', data: ['id' => 'cohort-1', 'name' => 'Klas 1A']));
 	}//end testACohortWithoutActiveLearnersGetsAnEmptyRoom()
+
+	/**
+	 * A room linked without a token is no room: no learners are read or added.
+	 *
+	 * @return void
+	 */
+	public function testARoomWithoutATokenAddsNobody(): void {
+		$this->talkLinks->method('isTalkAvailable')->willReturn(true);
+		$this->talkLinks->method('getLinkedRooms')->willReturn([]);
+		$this->talkLinks->expects(self::once())->method('createAndLinkRoom')->willReturn(new TalkLink(roomToken: ''));
+		$this->objects->expects(self::never())->method('findAll');
+		$this->participants->expects(self::never())->method('addUsers');
+
+		$this->provisioner()->handle($this->event(schema: 'cohort', to: 'active', data: ['id' => 'cohort-1', 'name' => 'Klas 1A']));
+	}//end testARoomWithoutATokenAddsNobody()
+
+	/**
+	 * Adding the learners fails soft: logged, and the room stays.
+	 *
+	 * @return void
+	 */
+	public function testAddingTheLearnersFailsSoft(): void {
+		$this->talkLinks->method('isTalkAvailable')->willReturn(true);
+		$this->talkLinks->method('getLinkedRooms')->willReturn([]);
+		$this->talkLinks->expects(self::once())->method('createAndLinkRoom')->willReturn(new TalkLink(roomToken: 'tok-1'));
+		$this->objects->method('findAll')->willReturn([['learnerId' => 'fenna']]);
+		$this->manager->method('getRoomByToken')->willThrowException(new RuntimeException('room gone'));
+		$this->participants->expects(self::never())->method('addUsers');
+		$logger = new CapturingLogger();
+
+		$this->provisioner(logger: $logger)->handle($this->event(schema: 'cohort', to: 'active', data: ['id' => 'cohort-1', 'name' => 'Klas 1A']));
+
+		self::assertCount(1, $logger->records);
+		self::assertSame('warning', $logger->records[0]['level']);
+		self::assertSame(['cohort' => 'cohort-1', 'msg' => 'room gone'], $logger->records[0]['context']);
+	}//end testAddingTheLearnersFailsSoft()
 
 	/**
 	 * A cohort that already has a room gets no second one.
