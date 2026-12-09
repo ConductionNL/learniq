@@ -130,4 +130,77 @@ class EuropassIssuerLearnerTest extends TestCase {
 		self::assertIsArray($payload);
 		self::assertStringContainsString('Priya', (string)json_encode($payload['credentialSubject']));
 	}//end testALegacyUserIdLearnerIdFallsBackToNcUserId()
+
+	/**
+	 * withEuropass leaves a kind without a Europass form, and an unsignable
+	 * credential, unchanged; a signable one gets its payload. The configured
+	 * legal identifier wins over the school's BRIN; only existing competencies
+	 * become learning outcomes; a learner-less credential reads no profile.
+	 *
+	 * @return void
+	 */
+	public function testWithEuropassAndTheIssuerIdentifier(): void {
+		$objects = $this->createMock(ObjectService::class);
+		$objects->method('find')->willReturnCallback(
+			static function (int|string $id, ?ObjectFindOptions $options = null): ObjectEntity {
+				return match ($options?->schema.'/'.$id) {
+					'course/c1' => OrEntityFactory::make(['id' => 'c1', 'title' => 'Lassen', 'competencyIds' => ['k1', 'k-gone']], 'course'),
+					'competency/k1' => OrEntityFactory::make(['id' => 'k1', 'title' => 'TIG-lassen'], 'competency'),
+					default => throw new DoesNotExistException('gone'),
+				};
+			}
+		);
+		$objects->method('findAll')->willReturnCallback(
+			function (array $config = []): array {
+				$this->queries[] = ($config['filters'] ?? []);
+				return ['not-a-row'];
+			}
+		);
+		$config = $this->createMock(IAppConfig::class);
+		$config->method('getValueString')->willReturnCallback(
+			static fn (string $app, string $key, string $default = ''): string => match ($key) {
+				EuropassIssuer::IDENTIFIER_KEY => '12345678',
+				default => $default,
+			}
+		);
+		$proof  = ['type' => 'DataIntegrityProof', 'jws' => 'a..b'];
+		$signer = $this->createMock(CredentialSigningService::class);
+		$signer->method('proofFor')->willReturnCallback(
+			static fn (array $payload, string $tenantId, string $issuerDid): ?array => ($tenantId === 't-1' ? $proof : null)
+		);
+		$issuer = new EuropassIssuer(objects: $objects, builder: new EdciPayloadBuilder(), signer: $signer, config: $config);
+
+		$badge = ['id' => 'cred-0', 'kind' => 'badge', 'tenant_id' => 't-1'];
+		self::assertSame($badge, $issuer->withEuropass($badge));
+
+		$unsignable = ['id' => 'cred-1', 'kind' => 'certificate', 'issuerDid' => 'did:web:x', 'tenant_id' => 't-none'];
+		self::assertSame($unsignable, $issuer->withEuropass($unsignable));
+
+		$signed = $issuer->withEuropass(['id' => 'cred-2', 'kind' => 'certificate', 'courseId' => 'c1', 'issuerDid' => 'did:web:x', 'tenant_id' => 't-1']);
+		self::assertSame($proof, $signed['edciPayload']['proof']);
+		$json = (string)json_encode($signed['edciPayload']);
+		self::assertStringContainsString('12345678', $json);
+		self::assertStringContainsString('TIG-lassen', $json);
+		self::assertStringContainsString('urn:learniq:competency:k1', $json);
+		self::assertStringNotContainsString('k-gone', $json);
+		self::assertSame([], $this->queries, 'a configured identifier and no learner read nothing by filter');
+	}//end testWithEuropassAndTheIssuerIdentifier()
+
+	/**
+	 * A school row that is no array gives no BRIN.
+	 *
+	 * @return void
+	 */
+	public function testANonArraySchoolRowGivesNoBrin(): void {
+		$objects = $this->createMock(ObjectService::class);
+		$objects->method('find')->willThrowException(new DoesNotExistException('gone'));
+		$objects->method('findAll')->willReturn(['not-a-row']);
+		$signer = $this->createMock(CredentialSigningService::class);
+		$signer->method('proofFor')->willReturn(['jws' => 'a..b']);
+		$issuer = new EuropassIssuer(objects: $objects, builder: new EdciPayloadBuilder(), signer: $signer, config: $this->createStub(IAppConfig::class));
+
+		$payload = $issuer->payloadFor(['id' => 'cred-3', 'kind' => 'certificate', 'issuerDid' => 'did:web:x', 'tenant_id' => 't-1']);
+		self::assertIsArray($payload);
+		self::assertStringNotContainsString('BRIN', (string)json_encode($payload));
+	}//end testANonArraySchoolRowGivesNoBrin()
 }//end class
