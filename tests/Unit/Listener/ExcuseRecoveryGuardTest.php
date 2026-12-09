@@ -163,6 +163,13 @@ class ExcuseRecoveryGuardTest extends TestCase {
 			self::assertFalse($event->isPropagationStopped(), (string)$index);
 		}
 
+		$resolver = $this->createMock(ListenerSchemaResolver::class);
+		$resolver->method('guardSchemaSlug')->willThrowException(new \RuntimeException('no schema'));
+		$unknown = self::update(self::OPEN_ILLNESS, ['dateTo' => '2026-10-01']);
+		(new ExcuseRecoveryGuard(schemaResolver: $resolver, logger: $this->createMock(LoggerInterface::class), userSession: $this->createMock(IUserSession::class)))
+			->handle($unknown);
+		self::assertFalse($unknown->isPropagationStopped(), 'a schema that cannot be resolved is not ours');
+
 		$create = new ObjectCreatingEvent(OrEntityFactory::make(array_merge(self::OPEN_ILLNESS, ['dateTo' => '2026-10-01']), 'excuse-request'));
 		$this->guard()->handle($create);
 		self::assertFalse($create->isPropagationStopped());
