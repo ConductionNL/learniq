@@ -59,6 +59,7 @@ class PageControllerTest extends TestCase {
 	 * @param CallerTenantResolver|null   $tenantResolver The caller-tenant double, or a silent mock.
 	 * @param LineManagerCheck|null       $lineManager    The line-manager double, or a silent mock.
 	 * @param PageBootReadsInterface|null $bootReads      The boot-reads double, or one that carries no setup status.
+	 * @param IUserSession|null           $userSession    The session double, or one that always answers $user.
 	 *
 	 * @return PageController
 	 */
@@ -69,10 +70,13 @@ class PageControllerTest extends TestCase {
 		?StoreAccessService $storeAccess=null,
 		?CallerTenantResolver $tenantResolver=null,
 		?LineManagerCheck $lineManager=null,
-		?PageBootReadsInterface $bootReads=null
+		?PageBootReadsInterface $bootReads=null,
+		?IUserSession $userSession=null
 	): PageController {
-		$userSession = $this->createMock(IUserSession::class);
-		$userSession->method('getUser')->willReturn($user);
+		if ($userSession === null) {
+			$userSession = $this->createMock(IUserSession::class);
+			$userSession->method('getUser')->willReturn($user);
+		}
 
 		$roleService = $this->createMock(DashboardRoleService::class);
 		$roleService->method('resolvePrimaryRole')->willReturn('learner');
@@ -590,4 +594,34 @@ class PageControllerTest extends TestCase {
 		self::assertArrayNotHasKey(key: 'setup_status', array: $failed);
 		self::assertArrayNotHasKey(key: 'walkthrough_preferences', array: $failed);
 	}//end testTheSetupStatusIsLeftOutWhenItCannotBeCarried()
+
+	/**
+	 * A session that ends while the page is assembled degrades the
+	 * line-manager flag to false and the caller tenant to null, without
+	 * asking either service.
+	 *
+	 * @return void
+	 */
+	public function testASessionThatEndsMidPageDegradesTheLateFlags(): void {
+		$user = $this->createMock(IUser::class);
+		$user->method('getUID')->willReturn('manager-1');
+		$session = $this->createMock(IUserSession::class);
+		$calls = 0;
+		$session->method('getUser')->willReturnCallback(
+			static function () use (&$calls, $user): ?IUser {
+				$calls++;
+				return $calls === 1 ? $user : null;
+			}
+		);
+		$lineManager = $this->createMock(LineManagerCheck::class);
+		$lineManager->expects(self::never())->method('managesLearners');
+		$tenants = $this->createMock(CallerTenantResolver::class);
+		$tenants->expects(self::never())->method(self::anything());
+
+		$provided = [];
+		$this->controller($user, $this->recordingInitialState($provided), false, null, $tenants, $lineManager, null, $session)->index();
+
+		self::assertFalse($provided['managesLearners']);
+		self::assertNull($provided['callerTenant']);
+	}//end testASessionThatEndsMidPageDegradesTheLateFlags()
 }//end class

@@ -64,11 +64,12 @@ class PortalCheckInControllerTest extends TestCase {
 	 * @param array<string, mixed>|null $claims      What the verifier returns.
 	 * @param bool                      $pupilExists Whether learnerRef resolves.
 	 * @param bool                      $throws      Whether the service throws.
+	 * @param string                    $windowId    The windowId the forward carries.
 	 *
 	 * @return PortalCheckInController
 	 */
-	private function portal(?array $claims, bool $pupilExists = true, bool $throws = false): PortalCheckInController {
-		$params = ['learnerRef' => 'lp-1', 'windowId' => 'win-1', 'code' => 'ABCDEFGH'];
+	private function portal(?array $claims, bool $pupilExists = true, bool $throws = false, string $windowId = 'win-1'): PortalCheckInController {
+		$params = ['learnerRef' => 'lp-1', 'windowId' => $windowId, 'code' => 'ABCDEFGH'];
 		$request = $this->createMock(IRequest::class);
 		$request->method('getHeader')->willReturn('token');
 		$request->method('getParam')->willReturnCallback(static fn (string $key, $default = null) => $params[$key] ?? $default);
@@ -92,6 +93,13 @@ class PortalCheckInControllerTest extends TestCase {
 				}
 
 				return new PortalOutcome(status: 409, body: ['error' => 'already_recorded'], reason: 'already-recorded');
+			}
+		);
+
+		$checkIns->method('checkInWithCode')->willReturnCallback(
+			function (string $code, string $userId, ?string $learnerRef = null, ?IUser $runAs = null): PortalOutcome {
+				$this->calls[] = ['byCode' => $code, 'userId' => $userId, 'learnerRef' => $learnerRef, 'runAs' => $runAs?->getUID()];
+				return new PortalOutcome(status: 200, body: ['status' => 'present', 'sessionId' => 's-1']);
 			}
 		);
 
@@ -174,4 +182,16 @@ class PortalCheckInControllerTest extends TestCase {
 
 		self::assertSame(403, $controller->code(windowId: 'win-1')->getStatus());
 	}//end testOnlyStaffReadTheCode()
+
+	/**
+	 * A forward without a window checks the pupil in by the code alone.
+	 *
+	 * @return void
+	 */
+	public function testAForwardWithoutAWindowChecksInByTheCode(): void {
+		$response = $this->portal(claims: ['audience' => 'student'], windowId: '')->checkIn();
+
+		self::assertSame(200, $response->getStatus());
+		self::assertSame([['byCode' => 'ABCDEFGH', 'userId' => 'pupil-1', 'learnerRef' => 'lp-1', 'runAs' => 'pupil-1']], $this->calls);
+	}//end testAForwardWithoutAWindowChecksInByTheCode()
 }//end class
