@@ -58,9 +58,9 @@ class LearnerEngagementRollupJobTest extends TestCase {
 	/**
 	 * Existing LearnerEngagement row to return from findAll(), or null.
 	 *
-	 * @var array<string,mixed>|null
+	 * @var array<string,mixed>|ObjectEntity|null
 	 */
-	private ?array $existingEngagement = null;
+	private array|ObjectEntity|null $existingEngagement = null;
 
 	/**
 	 * Active streak-milestone PointRule rows to return from findAll().
@@ -495,4 +495,33 @@ class LearnerEngagementRollupJobTest extends TestCase {
 
 	}//end testNoForwardStreakProgressAwardsNoBonus()
 
+	/**
+	 * An engagement row and rules read back as entities are serialised; a milestone the streak had
+	 * already passed awards nothing, the one it just crossed awards its bonus.
+	 *
+	 * @return void
+	 */
+	public function testEntityRowsAndAnAlreadyPassedMilestone(): void {
+		$this->existingEngagement = OrEntityFactory::make(['learnerId' => 'learner-1', 'tenant_id' => 'tenant-a', 'currentStreakDays' => 6, 'note' => 'kept'], 'learner-engagement');
+		$this->evaluatorResult    = [
+			'totalPoints' => 30.0,
+			'levelId' => null,
+			'currentStreakDays' => 7,
+			'longestStreakDays' => 7,
+			'lastActivityDate' => '2026-07-15',
+		];
+		$this->streakRules = [
+			['id' => 'rule-streak-3', 'points' => 5, 'milestoneDays' => 3],
+			OrEntityFactory::make(['id' => 'rule-streak-7', 'points' => 20, 'milestoneDays' => 7], 'point-rule'),
+		];
+
+		$this->runOne(
+			$this->makeHandler(now: new DateTime('2026-07-15 10:00:00', new DateTimeZone('Europe/Amsterdam'))),
+			['learnerId' => 'learner-1', 'tenantId' => 'tenant-a', 'sourceKind' => 'submission']
+		);
+
+		self::assertSame('kept', $this->savesFor('learner-engagement')[0]['object']['note']);
+		self::assertSame(['rule-streak-7'], array_map(static fn (array $save): string => $save['object']['pointRuleId'], $this->savesFor('point-award')));
+
+	}//end testEntityRowsAndAnAlreadyPassedMilestone()
 }//end class
