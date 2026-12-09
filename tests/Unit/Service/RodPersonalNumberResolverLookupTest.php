@@ -137,4 +137,20 @@ class RodPersonalNumberResolverLookupTest extends TestCase {
 		self::assertFalse(RodPersonalNumberResolver::isValid('000000005', 'onderwijsnummer'));
 		self::assertTrue(RodPersonalNumberResolver::isValid('100000009', 'bsn'));
 	}//end testANegativeSumStillChecks()
+
+	/**
+	 * By profile: an empty id answers nothing without a read, and a profile
+	 * that is not found answers nothing.
+	 *
+	 * @return void
+	 */
+	public function testForProfileWithoutIdOrProfile(): void {
+		$none    = ['persoonsgebondenNummer' => null, 'persoonsgebondenNummerType' => null];
+		$objects = $this->createMock(ObjectService::class);
+		$objects->expects($this->once())->method('find')->with('lp-gone')->willReturn(null);
+		$resolver = new RodPersonalNumberResolver($objects, $this->createMock(LoggerInterface::class));
+
+		self::assertSame($none, $resolver->forProfile('', 't1'));
+		self::assertSame($none, $resolver->forProfile('lp-gone', 't1'));
+	}//end testForProfileWithoutIdOrProfile()
 }//end class

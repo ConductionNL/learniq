@@ -83,4 +83,27 @@ class SessionWindowLoaderTest extends TestCase {
 
 		$this->assertSame([['kind' => 'a'], ['kind' => 'b']], $loader->loadOpenConflicts(tenantId: 't-1'));
 	}//end testOpenConflictsAreAList()
+
+	/**
+	 * A stored day bucket is taken as it is, a start time gives its UTC date,
+	 * and a session without a readable start adds no bucket; each bucket once.
+	 *
+	 * @return void
+	 */
+	public function testDayBucketsComeFromTheBucketOrTheStart(): void {
+		$service = $this->createMock(ObjectService::class);
+		$service->expects($this->never())->method('findAll');
+		$loader = new SessionWindowLoader($service);
+
+		$buckets = $loader->dayBuckets(
+			sessions: [
+				['sessionDayBucket' => 20261125],
+				['startsAt' => '2026-11-26T08:00:00+00:00'],
+				['startsAt' => 'not a time'],
+				['sessionDayBucket' => 20261125],
+			]
+		);
+
+		$this->assertSame([20261125, '2026-11-26'], $buckets);
+	}//end testDayBucketsComeFromTheBucketOrTheStart()
 }//end class

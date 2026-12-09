@@ -151,4 +151,15 @@ class HourDayLinesTest extends TestCase {
 		self::assertSame('Tandarts om 14.00?', $lines[1]['returnedQuestion']);
 		self::assertNull(HourDayLines::withQuestion(days: $days, date: '2026-10-09', question: 'x'));
 	}//end testAQuestionLandsOnTheDayItNames()
+
+	/**
+	 * Work process codes that are not a list read as none.
+	 *
+	 * @return void
+	 */
+	public function testWorkProcessCodesThatAreNotAListReadAsNone(): void {
+		$lines = (new HourDayLines())->normalise(days: [self::day(extra: ['werkprocesCodes' => 'B1-K1-W2'])], isoWeek: '2026-W41');
+
+		self::assertSame([], $lines['days'][0]['werkprocesCodes']);
+	}//end testWorkProcessCodesThatAreNotAListReadAsNone()
 }//end class

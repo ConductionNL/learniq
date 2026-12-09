@@ -229,6 +229,26 @@ class MentorSignalsTest extends TestCase {
 	}//end testTheSchoolYearStartsInAugust()
 
 	/**
+	 * A note's author without a name reads as her user id; one without a
+	 * qualification reads as her name alone.
+	 *
+	 * @return void
+	 */
+	public function testANoteAuthorWithoutNameOrQualification(): void {
+		$rows = (new MentorSignalRows())->rows(
+			signals: [
+				['learnerId' => 'sem', 'kind' => 'care', 'authorId' => 'k.devries'],
+				['learnerId' => 'sem', 'kind' => 'care', 'authorId' => 'anouk'],
+			],
+			profiles: [],
+			staff: ['k.devries' => ['name' => '  '], 'anouk' => ['name' => 'Anouk Visser', 'qualifications' => []]],
+			l10n: $this->l10n()
+		);
+
+		self::assertSame(expected: ['New note from k.devries', 'New note from Anouk Visser'], actual: array_column($rows, 'what'));
+	}//end testANoteAuthorWithoutNameOrQualification()
+
+	/**
 	 * A grade's own pass mark decides whether it fails; an illness report
 	 * whose dates cannot be read adds no day beyond today.
 	 *

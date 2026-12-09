@@ -57,4 +57,18 @@ class PortalAnswerShapeTest extends TestCase {
 		self::assertFalse($presenter->acceptsResponse(presented: $text, response: str_repeat('a', 20001)));
 		self::assertFalse($presenter->acceptsResponse(presented: $text, response: ['not', 'text']));
 	}//end testAnswersMustFitTheItem()
+
+	/**
+	 * A match answer that is not a list of pairs is refused; an item whose
+	 * options are not a list takes any option id.
+	 *
+	 * @return void
+	 */
+	public function testAMatchMustBePairsAndUnlistedOptionsTakeAnyId(): void {
+		$presenter = new PortalAnswerShape();
+		$match     = ['type' => 'match', 'sources' => [['id' => 'K1']], 'targets' => [['id' => 'T1']]];
+
+		self::assertFalse($presenter->acceptsResponse(presented: $match, response: 'K1 T1'));
+		self::assertTrue($presenter->acceptsResponse(presented: ['type' => 'choice', 'choices' => 'not a list'], response: 'anything'));
+	}//end testAMatchMustBePairsAndUnlistedOptionsTakeAnyId()
 }//end class

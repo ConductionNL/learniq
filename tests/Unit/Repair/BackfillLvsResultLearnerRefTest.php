@@ -230,4 +230,20 @@ class BackfillLvsResultLearnerRefTest extends TestCase {
 		$steps = array_map('strval', $info->xpath('//repair-steps/post-migration/step'));
 		self::assertContains(BackfillLvsResultLearnerRef::class, $steps);
 	}//end testTheStepRunsOnUpgrade()
+
+	/**
+	 * A result whose tenant is not text is matched across tenants.
+	 *
+	 * @return void
+	 */
+	public function testAResultWithoutATextTenantIsMatchedAcrossTenants(): void {
+		$step = $this->makeStep();
+		$this->store->rows['learner-profile'][] = ['id' => 'lp-2', 'ncUserId' => 'pupil-2', 'tenant_id' => self::TENANT_B];
+		$this->store->rows['lvs-result']        = [['id' => 'lvs-x', 'learnerId' => 'pupil-2', 'tenant_id' => 7]];
+
+		$step->run($this->repairOutput());
+
+		self::assertCount(1, $this->store->saves);
+		self::assertSame('lp-2', $this->store->saves[0]['object']['learnerRef']);
+	}//end testAResultWithoutATextTenantIsMatchedAcrossTenants()
 }//end class

@@ -69,6 +69,13 @@ class ContributionRaiserTest extends TestCase {
 	private array $standing = [];
 
 	/**
+	 * Beneficiary ids shillinq answers as failed, without a request.
+	 *
+	 * @var array<int, string>
+	 */
+	private array $failing = [];
+
+	/**
 	 * Seed a group of three learners: two minors with guardians, one without an e-mail anywhere.
 	 *
 	 * @return void
@@ -126,6 +133,11 @@ class ContributionRaiserTest extends TestCase {
 				$results = [];
 				foreach ($payload['recipients'] as $index => $recipient) {
 					$key = $recipient['beneficiary']['id'];
+					if (in_array($key, $this->failing, true) === true) {
+						$results[] = ['index' => $index, 'status' => 'failed', 'reason' => 'invalid-recipient'];
+						continue;
+					}
+
 					if (isset($this->standing[$key]) === true) {
 						$results[] = ['index' => $index, 'status' => 'skipped', 'reason' => 'already-raised', 'paymentRequestId' => $this->standing[$key]];
 						continue;
@@ -334,4 +346,24 @@ class ContributionRaiserTest extends TestCase {
 			array_map(static fn (array $r): array => ['debtor' => $r['debtor'], 'beneficiary' => $r['beneficiary']], $this->sent[0]['recipients'])
 		);
 	}//end testThePayerAndTheBeneficiaryOfEachLearner()
+
+	/**
+	 * A learner shillinq could not raise the course fee for gets no
+	 * entitlement; the one it was raised for does. The raiser is available
+	 * when shillinq is.
+	 *
+	 * @return void
+	 */
+	public function testAFailedLearnerGetsNoEntitlement(): void {
+		$this->store->rows['enrolment'][] = ['id' => 'enr-3', 'courseId' => 'course-wp', 'learnerId' => 'leerling-002', 'lifecycle' => 'active'];
+		$this->failing = ['lp-2'];
+		$raiser        = $this->makeRaiser();
+
+		$result = $raiser->raise(feeItem: $this->paidCourse(), administrationId: 'adm-bedrijf');
+
+		self::assertTrue($raiser->isAvailable());
+		self::assertSame(1, $result['raised']);
+		self::assertSame(1, $result['failed']);
+		self::assertSame(['cursist-001'], array_column($this->store->rows['entitlement'], 'learnerId'));
+	}//end testAFailedLearnerGetsNoEntitlement()
 }//end class

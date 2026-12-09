@@ -158,4 +158,27 @@ class YearOverviewTest extends TestCase {
 			actual: $overview->rows(groups: [], programmes: [], unexcused: [], finalGrades: [], fails: [], now: $now)
 		);
 	}//end testUnknownProgrammeAndNoGroups()
+
+	/**
+	 * Only records of an absence without notice count: an excused absence
+	 * and a row that is not a record add no hours.
+	 *
+	 * @return void
+	 */
+	public function testOnlyAbsencesWithoutNoticeCount(): void {
+		$rows = (new YearOverview(l10n: $this->l10n()))->rows(
+			groups: [self::group(id: '4h', year: 4, programme: 'havo', pupils: ['a'])],
+			programmes: ['havo' => ['name' => 'Havo']],
+			unexcused: [
+				['learnerId' => 'a', 'status' => 'absent-excused', 'markedAt' => '2026-10-05T08:30:00+02:00', 'lesuren' => 4],
+				'not a record',
+				['learnerId' => 'a', 'status' => 'absent-unexcused', 'markedAt' => '2026-10-05T08:30:00+02:00'],
+			],
+			finalGrades: [],
+			fails: [],
+			now: new DateTimeImmutable('2026-10-05T10:00:00+02:00')
+		)['rows'];
+
+		self::assertSame(expected: '1 lesuur', actual: $rows[0]['unexcused']);
+	}//end testOnlyAbsencesWithoutNoticeCount()
 }//end class

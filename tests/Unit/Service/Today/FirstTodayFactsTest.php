@@ -399,4 +399,25 @@ class FirstTodayFactsTest extends TestCase {
 		self::assertSame(expected: ['count' => 3], actual: (new AttendanceFacts())->overLimitNotReported(flags: $flags));
 		self::assertSame(expected: ['count' => 0], actual: (new AttendanceFacts())->overLimitNotReported(flags: []));
 	}//end testPupilsOverTheLimitNotYetReported()
+
+	/**
+	 * A closing round in which every invited pupil chose a time asks
+	 * nothing, and is not the round the card names.
+	 *
+	 * @return void
+	 */
+	public function testAClosingRoundWhereEveryoneChoseAsksNothing(): void {
+		$rounds = [
+			['id' => 'r-done', 'name' => 'All chosen', 'lifecycle' => 'booking-open', 'teacherIds' => ['sanne'], 'bookingClosesAt' => '2026-10-06T17:00:00+02:00', 'invitedLearnerRefs' => ['lp-a']],
+			['id' => 'r-open', 'name' => 'One left', 'lifecycle' => 'invitations-sent', 'teacherIds' => ['sanne'], 'bookingClosesAt' => '2026-10-07T17:00:00+02:00', 'invitedLearnerIds' => ['b']],
+		];
+		$slots  = [['conferenceRoundId' => 'r-done', 'learnerRef' => 'lp-a', 'lifecycle' => 'acknowledged']];
+
+		$facts = (new FollowUpFacts())->mentorTalksClosing(conference: ['rounds' => $rounds, 'slots' => $slots], context: $this->context(uid: 'sanne', time: '08:00'));
+
+		self::assertSame(
+			expected: ['count' => 1, 'roundId' => 'r-open', 'roundName' => 'One left', 'closesAt' => '2026-10-07T17:00:00+02:00'],
+			actual: $facts
+		);
+	}//end testAClosingRoundWhereEveryoneChoseAsksNothing()
 }//end class

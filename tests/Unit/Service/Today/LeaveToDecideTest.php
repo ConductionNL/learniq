@@ -136,4 +136,20 @@ class LeaveToDecideTest extends TestCase {
 
 		$this->assertSame(['rows' => [], 'waiting' => 0], $answer);
 	}//end testNothingWaitingGivesNoRows()
+
+	/**
+	 * A request without a reason reads "Leave requested"; without a readable
+	 * first day it is the reason alone.
+	 *
+	 * @return void
+	 */
+	public function testNoReasonAndNoDayReadAsLeaveRequested(): void {
+		$rows = (new LeaveToDecide(l10n: $this->l10n()))->rows(
+			requests: [self::request('r-1', 'p-1', '', '', ' . ', '2026-10-13')],
+			profiles: [],
+			zone: new DateTimeZone('Europe/Amsterdam')
+		)['rows'];
+
+		$this->assertSame('Verlof aangevraagd', $rows[0]['line']);
+	}//end testNoReasonAndNoDayReadAsLeaveRequested()
 }//end class

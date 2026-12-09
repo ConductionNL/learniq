@@ -89,13 +89,13 @@ class MunicipalityFeedbackStampListenerTest extends TestCase {
 	/**
 	 * A transitioned event for the saved job.
 	 *
-	 * @param array<string,mixed> $feedback The municipalityFeedback the caller sent.
-	 * @param string              $action   The transition action.
-	 * @param string|null         $userId   The acting user.
+	 * @param array<string,mixed>|string $feedback The municipalityFeedback the caller sent.
+	 * @param string                     $action   The transition action.
+	 * @param string|null                $userId   The acting user.
 	 *
 	 * @return ObjectTransitionedEvent
 	 */
-	private function event(array $feedback, string $action = 'recordMunicipalityFeedback', ?string $userId = 'actor-1'): ObjectTransitionedEvent {
+	private function event(array|string $feedback, string $action = 'recordMunicipalityFeedback', ?string $userId = 'actor-1'): ObjectTransitionedEvent {
 		$entity = OrEntityFactory::make(
 			[
 				'target' => 'leerplicht',
@@ -172,4 +172,18 @@ class MunicipalityFeedbackStampListenerTest extends TestCase {
 
 		$this->makeListener()->handle($this->event([], userId: null));
 	}//end testNoActingUserThrows()
+
+	/**
+	 * Feedback that is not a record is replaced by one holding only the
+	 * recorder and the moment.
+	 *
+	 * @return void
+	 */
+	public function testFeedbackThatIsNotARecordStartsAfresh(): void {
+		$this->makeListener()->handle($this->event('jeugdhulp'));
+
+		$feedback = $this->saved[0]['object']['municipalityFeedback'];
+		self::assertSame(['recordedBy', 'receivedAt'], array_keys($feedback));
+		self::assertSame('actor-1', $feedback['recordedBy']);
+	}//end testFeedbackThatIsNotARecordStartsAfresh()
 }//end class

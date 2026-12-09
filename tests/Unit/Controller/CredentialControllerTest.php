@@ -63,6 +63,7 @@ class CredentialControllerTest extends TestCase {
 		$credentials = [
 			'cred-1' => ['id' => 'cred-1', 'learnerId' => self::TOM_PROFILE, 'learnerUserId' => 'tom', 'courseId' => 'c-1', 'issuedAt' => '2026-11-01T10:00:00+01:00', 'lifecycle' => 'issued', 'pdfRenderStatus' => 'rendered', 'pdfDocumentRef' => '4711'],
 			'cred-failed' => ['id' => 'cred-failed', 'learnerId' => self::TOM_PROFILE, 'learnerUserId' => 'tom', 'courseId' => 'c-1', 'lifecycle' => 'issued', 'pdfRenderStatus' => 'failed', 'pdfDocumentRef' => '4711', 'pdfRenderError' => 'filinq render error: down'],
+			'cred-nocourse' => ['id' => 'cred-nocourse', 'learnerId' => self::TOM_PROFILE, 'learnerUserId' => 'tom', 'issuedAt' => '2026-11-02T10:00:00+01:00', 'lifecycle' => 'issued', 'pdfRenderStatus' => 'rendered', 'pdfDocumentRef' => '4711'],
 			'cred-gone' => ['id' => 'cred-gone', 'learnerId' => self::TOM_PROFILE, 'learnerUserId' => 'tom', 'courseId' => 'c-1', 'lifecycle' => 'issued', 'pdfRenderStatus' => 'rendered', 'pdfDocumentRef' => '9999'],
 		];
 		$objects = $this->createMock(ObjectService::class);
@@ -198,4 +199,16 @@ class CredentialControllerTest extends TestCase {
 		self::assertSame(404, $gone->getStatus());
 		self::assertSame(['error' => 'pdf_missing'], $gone->getData());
 	}//end testOnlyARenderedPdfIsServed()
+
+	/**
+	 * A certificate without a course is named after its issue date alone.
+	 *
+	 * @return void
+	 */
+	public function testACertificateWithoutACourseIsNamedByItsDate(): void {
+		$response = $this->controller(userId: 'tom')->pdf(id: 'cred-nocourse');
+
+		self::assertInstanceOf(DataDownloadResponse::class, $response);
+		self::assertStringContainsString('certificaat-2026-11-02.pdf', $this->headers($response)['Content-Disposition']);
+	}//end testACertificateWithoutACourseIsNamedByItsDate()
 }//end class

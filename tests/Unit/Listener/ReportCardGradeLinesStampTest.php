@@ -33,6 +33,8 @@ use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
+use OCP\EventDispatcher\Event;
+use RuntimeException;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
@@ -195,4 +197,24 @@ class ReportCardGradeLinesStampTest extends TestCase {
 		self::assertContains(ObjectCreatingEvent::class . ' => ' . ReportCardGradeLinesStamp::class, $registered);
 		self::assertContains(ObjectUpdatingEvent::class . ' => ' . ReportCardGradeLinesStamp::class, $registered);
 	}//end testTheStampIsRegisteredForCreateAndUpdate()
+
+	/**
+	 * Another kind of event, and a write whose schema cannot be resolved,
+	 * are left alone.
+	 *
+	 * @return void
+	 */
+	public function testAnotherEventOrAnUnresolvableSchemaIsLeftAlone(): void {
+		$schemaResolver = $this->createMock(ListenerSchemaResolver::class);
+		$schemaResolver->expects($this->once())->method('guardSchemaSlug')->willThrowException(new RuntimeException('no schema'));
+		$gradeLines = $this->createMock(ReportCardGradeLines::class);
+		$gradeLines->expects($this->never())->method($this->anything());
+		$stamp = new ReportCardGradeLinesStamp(schemaResolver: $schemaResolver, gradeLines: $gradeLines, logger: new NullLogger());
+
+		$stamp->handle(new Event());
+		$event = new ObjectCreatingEvent(OrEntityFactory::make($this->card(7.9), 'report-card'));
+		$stamp->handle($event);
+
+		self::assertSame([], $event->getModifiedData());
+	}//end testAnotherEventOrAnUnresolvableSchemaIsLeftAlone()
 }//end class

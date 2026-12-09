@@ -568,4 +568,24 @@ class GradeRollupHandlerTest extends TestCase {
 		self::assertSame(6.9, $saved['value']);
 
 	}//end testAPublishedGradeCarriesThePupilsMessage()
+
+	/**
+	 * An empty parent id on the profile gets no notification; the real
+	 * parent still does.
+	 *
+	 * @return void
+	 */
+	public function testAnEmptyParentIdGetsNoNotification(): void {
+		$now     = new DateTime('2026-10-02 15:42:00', new DateTimeZone('Europe/Amsterdam'));
+		$handler = $this->makeHandler(curriculumPlan: ['id' => 'plan-1', 'gradeVisibilityPolicy' => null], parentIds: ['', 'parent-1'], now: $now);
+
+		$handler->handle(
+			$this->makeEvent(
+				['id' => 'entry-1', 'learnerId' => 'learner-1', 'curriculumPlanId' => 'plan-1', 'tenant_id' => 'tenant-a', 'courseId' => 'course-1', 'lifecycle' => 'published']
+			)
+		);
+
+		$notificationSaves = array_values(array_filter($this->savedObjects, static fn ($s) => $s['schema'] === 'grade-notification'));
+		self::assertSame(['parent-1'], array_map(static fn (array $s): string => $s['object']['recipient'], $notificationSaves));
+	}//end testAnEmptyParentIdGetsNoNotification()
 }//end class

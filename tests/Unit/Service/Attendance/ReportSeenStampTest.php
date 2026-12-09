@@ -158,4 +158,29 @@ class ReportSeenStampTest extends TestCase {
 		self::assertNull(actual: $stamp->seenOne(reportId: '', userId: 'esra'));
 		self::assertNull(actual: $stamp->seenOne(reportId: 'x-ella', userId: ''));
 	}//end testSeenOneWritesNothingButTheFirstLookOfAGroupTeacher()
+
+	/**
+	 * A report read back without a usable id is stamped under the id it was
+	 * opened by.
+	 *
+	 * @return void
+	 */
+	public function testSeenOneFallsBackToTheIdItWasOpenedBy(): void {
+		$entity = $this->createMock(originalClassName: ObjectEntity::class);
+		$entity->method('jsonSerialize')->willReturn(['id' => 42, 'lifecycle' => 'submitted', 'teacherIds' => ['esra']]);
+		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$objects->method('find')->willReturn($entity);
+		$objects->expects(self::once())->method('saveObject')->with(
+			self::anything(),
+			self::callback(callback: static fn (ObjectSaveOptions $options): bool => $options->uuid === 'x-noid'),
+			false
+		);
+		$time = $this->createMock(originalClassName: ITimeFactory::class);
+		$time->method('getTime')->willReturn(1791180720);
+
+		$report = (new ReportSeenStamp(objectService: $objects, time: $time))->seenOne(reportId: 'x-noid', userId: 'esra');
+
+		self::assertSame(expected: 'x-noid', actual: $report['id']);
+		self::assertSame(expected: 'esra', actual: $report['seenBy']);
+	}//end testSeenOneFallsBackToTheIdItWasOpenedBy()
 }//end class

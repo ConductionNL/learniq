@@ -106,4 +106,51 @@ class PersonalTimetableCohortReadTest extends TestCase {
 		// Her enrolments are still read as her.
 		$this->assertSame(expected: true, actual: $this->reads['enrolment'][0]['rbac']);
 	}//end testALearnerInLearnerIdsGetsHerCohortsLessons()
+
+	/**
+	 * A lesson she both attends and covers is listed once with the cover
+	 * mark, a lesson without an id is kept under its position, a cohort whose
+	 * teacherIds is not a list still finds her as a learner, and an enrolment
+	 * of someone else reaches nothing.
+	 *
+	 * @return void
+	 */
+	public function testCoverMarkIdlessLessonsAndForeignEnrolments(): void {
+		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$objects->method('findAll')->willReturnCallback(
+			static function (array $config): array {
+				return match ($config['filters']['schema']) {
+					'cohort' => [['id' => 'c-mine', 'teacherIds' => 'not-a-list', 'learnerIds' => ['learner-1']]],
+					'enrolment' => [['learnerId' => 'learner-2', 'cohortId' => 'c-theirs']],
+					default => [],
+				};
+			}
+		);
+
+		$window = ['startsAt' => '2026-11-25T08:00:00+00:00', 'endsAt' => '2026-11-25T09:00:00+00:00'];
+		$source = $this->createMock(originalClassName: TimetableSource::class);
+		$source->method('name')->willReturn(value: 'learniq');
+		$source->expects($this->once())->method('sessionsForCohorts')
+			->with($this->identicalTo(value: ['c-mine']))
+			->willReturn(value: [['id' => 's-1', 'cohortId' => 'c-mine', 'title' => 'Shared'] + $window, ['cohortId' => 'c-mine', 'title' => 'No id'] + $window]);
+		$source->method('sessionsForTeacher')->willReturn(value: [['id' => 's-1', 'cohortId' => 'c-mine', 'title' => 'Shared', 'cover' => true] + $window]);
+		$resolver = $this->createMock(originalClassName: TimetableSourceResolver::class);
+		$resolver->method('current')->willReturn(value: $source);
+
+		$logger  = new CapturingLogger();
+		$service = new PersonalTimetableService(
+			objectService: $objects,
+			projector: new TimetableProjector(
+				logger: $logger,
+				noteReader: new LessonNoteReader(objectService: $objects, groupManager: $this->createMock(originalClassName: IGroupManager::class), logger: $logger)
+			),
+			sources: $resolver,
+			logger: $logger
+		);
+
+		$sessions = $service->forUser(uid: 'learner-1', windowFrom: '2026-11-23T00:00:00+00:00', windowTo: '2026-11-30T00:00:00+00:00')['sessions'];
+
+		$byTitle = array_column(array: $sessions, column_key: 'cover', index_key: 'title');
+		$this->assertSame(expected: ['Shared' => true, 'No id' => false], actual: $byTitle);
+	}//end testCoverMarkIdlessLessonsAndForeignEnrolments()
 }//end class

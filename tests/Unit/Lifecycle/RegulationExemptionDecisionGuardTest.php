@@ -118,4 +118,24 @@ class RegulationExemptionDecisionGuardTest extends TestCase {
 		self::assertDenied($guard->check(self::GRANT, 'grant', ''), 'no session');
 		self::assertAllowed($guard->check(array_merge(self::GRANT, ['validUntil' => null, 'requestedBy' => 'officer-2']), 'reject', 'officer-2'), 'a reject needs no period and may come from the requester');
 	}//end testAGrantNeedsAPeriodAndASession()
+
+	/**
+	 * Through the lifecycle engine the stored requester decides: a payload
+	 * naming somebody else cannot let the requester grant her own request.
+	 *
+	 * @return void
+	 */
+	public function testTheStoredRequesterDecides(): void {
+		$context = new \OCA\OpenRegister\Lifecycle\LifecycleGuardContext(
+			object: self::GRANT,
+			stored: \OCA\Learniq\Tests\Support\OrEntityFactory::make(array_merge(self::GRANT, ['requestedBy' => 'officer-2']), 'regulation-exemption'),
+			action: 'grant',
+			userId: 'officer-2'
+		);
+
+		$verdict = $this->guard()->checkTransition($context);
+
+		self::assertDenied($verdict);
+		self::assertSame('The person who requested an exemption can not also grant it.', $verdict->getMessage());
+	}//end testTheStoredRequesterDecides()
 }//end class

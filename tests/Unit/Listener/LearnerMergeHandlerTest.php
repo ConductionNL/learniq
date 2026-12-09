@@ -405,4 +405,17 @@ class LearnerMergeHandlerTest extends TestCase {
 		$this->assertSame(LearnerMergeGuard::class, $merge['requires'] ?? null);
 
 	}//end testRegisterWiresTheGuardOnMerge()
+
+	/**
+	 * An event that is not a transition is ignored.
+	 *
+	 * @return void
+	 */
+	public function testAnotherEventIsIgnored(): void {
+		$handler = new LearnerMergeHandler(new LearnerMergeService($this->makeObjectService(), new NullLogger()), new NullLogger(), \OCA\Learniq\Tests\Support\TransitionScope::resolver());
+
+		$handler->handle(new \OCP\EventDispatcher\Event());
+
+		$this->assertSame([], $this->saved);
+	}//end testAnotherEventIsIgnored()
 }//end class

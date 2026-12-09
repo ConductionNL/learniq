@@ -600,4 +600,38 @@ class ExamplePortalProvisionerTest extends TestCase {
 		$quiet->expects(self::never())->method('warning');
 		self::assertSame([], $this->provisioner(logger: $quiet)->provision('po')['missingModes']);
 	}//end testOnlyAChosenModeListLogsWhatItLacks()
+
+	/**
+	 * The accounts of a set are the accounts its declaration lists; a set
+	 * without a declaration provisions none.
+	 *
+	 * @return void
+	 */
+	public function testProvisionAccountsHandsTheDeclaredAccountsOn(): void {
+		$declarations = $this->createMock(ExamplePortalDeclarations::class);
+		$declarations->method('forSet')->willReturnCallback(
+			static fn (string $setId): ?array => ($setId === 'primary-school' ? ['accounts' => [['uid' => 'po-leerkracht-09']]] : null)
+		);
+		$asked    = [];
+		$accounts = $this->createMock(ExampleAccountProvisioner::class);
+		$accounts->method('provision')->willReturnCallback(
+			static function (array $accounts) use (&$asked): array {
+				$asked[] = $accounts;
+				return ['created' => count($accounts), 'named' => 0, 'kept' => 0, 'failed' => 0];
+			}
+		);
+		$provisioner = new ExamplePortalProvisioner(
+			$this->createMock(IAppManager::class),
+			$this->createMock(LoggerInterface::class),
+			$declarations,
+			$this->createMock(ExampleThemeResolver::class),
+			$accounts,
+			$this->createMock(ExamplePortalContent::class),
+			$this->createMock(ExampleSetOrganisation::class)
+		);
+
+		self::assertSame(['created' => 1, 'named' => 0, 'kept' => 0, 'failed' => 0], $provisioner->provisionAccounts('primary-school'));
+		self::assertSame(['created' => 0, 'named' => 0, 'kept' => 0, 'failed' => 0], $provisioner->provisionAccounts('generated'));
+		self::assertSame([[['uid' => 'po-leerkracht-09']], []], $asked);
+	}//end testProvisionAccountsHandsTheDeclaredAccountsOn()
 }//end class

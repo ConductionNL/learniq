@@ -238,4 +238,25 @@ class PupilPageReaderTest extends TestCase {
 		$this->assertSame('', $reader->idOf(row: ['id' => 7]));
 		$this->assertSame('', $reader->idOf(row: []));
 	}//end testIdOf()
+
+	/**
+	 * A row the store answers for an id that is not its own, or an empty
+	 * row, is not the row asked for.
+	 *
+	 * @return void
+	 */
+	public function testByIdRefusesAnotherRowOrAnEmptyOne(): void {
+		$objectService = $this->createMock(ObjectService::class);
+		$objectService->method('find')->willReturnCallback(
+			function (string|int $id): ObjectEntity {
+				$entity = $this->createMock(originalClassName: ObjectEntity::class);
+				$entity->method('jsonSerialize')->willReturn($id === 'off-empty' ? [] : ['id' => 'off-other', 'name' => 'Duits']);
+				return $entity;
+			}
+		);
+		$reader = new PupilPageReader(objectService: $objectService);
+
+		$this->assertNull($reader->byId(schema: 'elective-offer', id: 'off-wia'));
+		$this->assertNull($reader->byId(schema: 'elective-offer', id: 'off-empty'));
+	}//end testByIdRefusesAnotherRowOrAnEmptyOne()
 }//end class

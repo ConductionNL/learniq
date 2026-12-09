@@ -868,4 +868,55 @@ class LtiAgsScorePollJobTest extends TestCase {
 		$jobs = array_map('strval', $infoXml->xpath('/info/background-jobs/job'));
 		self::assertContains(LtiAgsScorePollJob::class, $jobs);
 	}//end testTheJobIsDeclaredInInfoXml()
+
+	/**
+	 * Scales the score cannot be normalised on.
+	 *
+	 * @return array<string, array{0: array<string, mixed>|null}>
+	 */
+	public static function unusableScales(): array {
+		return [
+			'scale is gone' => [null],
+			'scale is not continuous' => [['id' => 'scale-1', 'kind' => 'letter', 'min' => 1, 'max' => 10]],
+			'scale has no bounds' => [['id' => 'scale-1', 'kind' => 'percentage', 'min' => null, 'max' => 100]],
+		];
+	}//end unusableScales()
+
+	/**
+	 * A score whose scale is gone, not numeric or without bounds is stored as
+	 * it came: the teacher's review of the concept grade is the safeguard.
+	 *
+	 * @param array<string, mixed>|null $scale The grade scale the placement names.
+	 *
+	 * @return void
+	 *
+	 * @dataProvider unusableScales
+	 */
+	public function testAScoreOnAnUnusableScaleIsStoredAsItCame(?array $scale): void {
+		$this->placementFixture = [
+			'id' => 'placement-1',
+			'openconnectorDeploymentId' => 'deployment-1',
+			'curriculumPlanId' => 'plan-1',
+			'gradeEntryComponentId' => 'component-1',
+			'gradeScaleId' => 'scale-1',
+			'tenant_id' => 'tenant-1',
+		];
+		$this->objectService->method('find')->willReturnCallback(
+			static fn (int|string $id): ?ObjectEntity => $scale === null ? null : OrEntityFactory::make($scale, 'grade-scale')
+		);
+
+		$this->job(
+			messages: [
+				$this->integriqMessage(
+					messageUuid: 'msg-raw',
+					deploymentUuid: 'deployment-1',
+					lineItemId: 'placement-1',
+					score: ['userId' => 'learner-3', 'scoreGiven' => 8, 'scoreMaximum' => 10]
+				),
+			]
+		)->run(null);
+
+		self::assertCount(1, $this->savedObjects);
+		self::assertSame(8.0, $this->savedObjects[0]['object']['value']);
+	}//end testAScoreOnAnUnusableScaleIsStoredAsItCame()
 }//end class

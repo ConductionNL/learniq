@@ -117,4 +117,26 @@ class CohortSyncLineTest extends TestCase {
 		self::assertSame(expected: ['line' => ''], actual: $controller->show()->getData());
 		self::assertSame(expected: 401, actual: $controller->show()->getStatus());
 	}//end testTheEndpointWordsTheLineOverTheCallersGroups()
+
+	/**
+	 * When the caller's groups cannot be read the note is left out with a 503.
+	 *
+	 * @return void
+	 */
+	public function testAFailedReadLeavesTheLineOutWith503(): void {
+		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session->method('getUser')->willReturn($this->createMock(originalClassName: IUser::class));
+		$access = $this->createMock(originalClassName: RollCallAccess::class);
+		$access->method('cohortsFor')->willThrowException(new \RuntimeException('store down'));
+
+		$response = (new CohortSyncLineController(
+			request: $this->createMock(originalClassName: IRequest::class),
+			access: $access,
+			l10n: $this->createMock(originalClassName: IL10N::class),
+			userSession: $session
+		))->show();
+
+		self::assertSame(expected: 503, actual: $response->getStatus());
+		self::assertSame(expected: ['line' => ''], actual: $response->getData());
+	}//end testAFailedReadLeavesTheLineOutWith503()
 }//end class

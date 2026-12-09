@@ -129,4 +129,20 @@ class CourseStoreRegistryObjectTest extends TestCase {
 		self::assertFalse($descriptor->isCourseSlug('course-package-'));
 		self::assertFalse($descriptor->isCourseSlug('course-package-../etc'));
 	}//end testOnlyCoursePackageSlugsCount()
+
+	/**
+	 * Levels or goals that are not a list read as none.
+	 *
+	 * @return void
+	 */
+	public function testLevelsAndGoalsThatAreNotAListReadAsNone(): void {
+		$object = (new CourseStoreRegistryObject())->build(
+			['sharing' => ['title' => 'Breuken', 'subject' => 'Rekenen', 'educationalLevels' => 'groep 6', 'goalsCovered' => 'breuken']]
+		);
+
+		self::assertSame([], $object['levels']);
+		self::assertSame('', $object['level']);
+		self::assertSame([], $object['goalsCovered']);
+		self::assertSame('Rekenen', $object['cardLine']);
+	}//end testLevelsAndGoalsThatAreNotAListReadAsNone()
 }//end class

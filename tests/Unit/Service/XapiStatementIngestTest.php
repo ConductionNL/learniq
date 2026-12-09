@@ -302,4 +302,63 @@ class XapiStatementIngestTest extends TestCase {
 		self::assertSame(expected: array_keys($cases), actual: $this->ingest()->ingest(statements: $statements, actorId: 'pupil1'));
 		self::assertSame(expected: array_keys($cases), actual: $this->saves);
 	}//end testScaledScoreInRangeIsStored()
+
+	/**
+	 * An empty batch is refused before anything is read.
+	 *
+	 * @return void
+	 */
+	public function testAnEmptyBatchIsRefused(): void {
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('Send between 1 and');
+		$this->ingest()->ingest(statements: [], actorId: 'pupil1');
+	}//end testAnEmptyBatchIsRefused()
+
+	/**
+	 * A lookup that answers null instead of throwing counts as not stored:
+	 * the statement is saved.
+	 *
+	 * @return void
+	 */
+	public function testALookupAnsweringNullMeansNotStored(): void {
+		$objects = $this->createMock(ObjectService::class);
+		$objects->method('find')->willReturn(null);
+		$objects->expects($this->once())->method('saveObject')
+			->with($this->anything(), $this->callback(static fn (ObjectSaveOptions $options): bool => $options->uuid === self::ID))
+			->willReturn(OrEntityFactory::make(self::statement(), 'xapi-statement'));
+		$config = $this->createMock(IConfig::class);
+		$config->method('getUserValue')->willReturn('tenant-a');
+		$ingest = new XapiStatementIngest(objectService: $objects, tenants: new CallerTenantResolver($config, $this->createMock(ObjectService::class)));
+
+		self::assertSame(expected: [self::ID], actual: $ingest->ingest(statements: [self::statement()], actorId: 'pupil1'));
+	}//end testALookupAnsweringNullMeansNotStored()
+
+	/**
+	 * A query keeps only the filters that were sent, scopes a non-admin to
+	 * her own statements and caps the page size.
+	 *
+	 * @return void
+	 */
+	public function testAQueryFiltersScopesAndCaps(): void {
+		$configs = [];
+		$objects = $this->createMock(ObjectService::class);
+		$objects->method('findAll')->willReturnCallback(
+			static function (array $config) use (&$configs): array {
+				$configs[] = $config;
+				return [];
+			}
+		);
+		$ingest = new XapiStatementIngest(objectService: $objects, tenants: $this->createMock(CallerTenantResolver::class));
+
+		$ingest->query(callerId: 'pupil1', isAdmin: false, filters: ['lessonId' => 'les-1', 'courseId' => ''], limit: 0);
+		$ingest->query(callerId: 'admin', isAdmin: true, filters: ['courseId' => 'crs-1'], limit: 100000);
+
+		self::assertSame(
+			expected: ['register' => 'learniq', 'schema' => 'xapi-statement', 'lessonId' => 'les-1', 'verified_actor_id' => 'pupil1'],
+			actual: $configs[0]['filters']
+		);
+		self::assertSame(expected: 1, actual: $configs[0]['limit']);
+		self::assertSame(expected: ['register' => 'learniq', 'schema' => 'xapi-statement', 'courseId' => 'crs-1'], actual: $configs[1]['filters']);
+		self::assertLessThan(expected: 100000, actual: $configs[1]['limit']);
+	}//end testAQueryFiltersScopesAndCaps()
 }//end class

@@ -398,4 +398,21 @@ class ConferenceSlotBookingSyncTest extends TestCase {
 		$sync = new ConferenceSlotBookingSync($resolver, $objects, $this->createMock(IUserSession::class), $logger);
 		$sync->handle($this->updated(old: $this->bookedSlot(), new: array_merge($this->bookedSlot(), ['lifecycle' => 'declined'])));
 	}//end testAnUnresolvableSchemaAndAFailedFollowUpAreHandled()
+
+	/**
+	 * A slot that points at no booking, or at a booking already in the new
+	 * state, writes nothing.
+	 *
+	 * @return void
+	 */
+	public function testABookingThatIsMissingOrAlreadyFollowedIsNotWritten(): void {
+		$unlinked = array_merge($this->bookedSlot(), ['signupId' => '']);
+		$this->sync(signedIn: true)->handle($this->updated(old: $unlinked, new: array_merge($unlinked, ['lifecycle' => 'acknowledged'])));
+		$this->assertSame([], $this->store->saves);
+
+		$this->store->rows['conference-signup'][0]['lifecycle'] = 'acknowledged';
+		$acknowledged = array_merge($this->bookedSlot(), ['lifecycle' => 'acknowledged']);
+		$this->sync(signedIn: true)->handle($this->updated(old: $this->bookedSlot(), new: $acknowledged));
+		$this->assertSame([], $this->store->saves);
+	}//end testABookingThatIsMissingOrAlreadyFollowedIsNotWritten()
 }//end class

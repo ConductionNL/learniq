@@ -37,6 +37,7 @@ use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\OpenRegister\Service\Deferral\ListenerDeferralService;
 use OCA\OpenRegister\Service\ObjectService;
+use OCP\EventDispatcher\Event;
 use OCP\IUserManager;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
@@ -252,4 +253,26 @@ class LearnerGroupLabelTest extends TestCase {
 			$this->arrayLabel(['enrolment' => [$found], 'cohort' => [['id' => 'g7', 'name' => 'Groep 7', 'teacherIds' => ['po-leerkracht-09']]]])->derive($vera)
 		);
 	}//end testTheEnrolmentsCopyOfTheNameIsTheFallback()
+
+	/**
+	 * Another kind of event, another schema and a schema that cannot be
+	 * resolved queue nothing.
+	 *
+	 * @return void
+	 */
+	public function testTheCascadeIgnoresOtherEventsAndSchemas(): void {
+		$deferral = $this->createMock(ListenerDeferralService::class);
+		$deferral->expects($this->never())->method('defer');
+		$resolver = $this->createMock(ListenerSchemaResolver::class);
+		$resolver->expects($this->exactly(2))->method('guardSchemaSlug')->willReturnOnConsecutiveCalls(
+			'cohort',
+			$this->throwException(new RuntimeException('no schema'))
+		);
+		$cascade = new LearnerGroupLabelCascade(schemaResolver: $resolver, deferral: $deferral);
+		$row     = ['learnerRef' => self::VERA, 'cohortId' => 'g6'];
+
+		$cascade->handle(new Event());
+		$cascade->handle(new ObjectCreatedEvent(OrEntityFactory::make($row, 'cohort')));
+		$cascade->handle(new ObjectCreatedEvent(OrEntityFactory::make($row, 'enrolment')));
+	}//end testTheCascadeIgnoresOtherEventsAndSchemas()
 }//end class

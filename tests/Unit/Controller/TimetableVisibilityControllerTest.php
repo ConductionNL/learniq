@@ -123,4 +123,18 @@ class TimetableVisibilityControllerTest extends TestCase {
 		self::assertTrue($this->controller(uid: 'lead')->policy()->getData()['canEdit']);
 		self::assertSame('own', $this->controller(uid: 'lead')->policy()->getData()['policy']['learnerSeesGroups']);
 	}//end testOptionsAndPolicy()
+
+	/**
+	 * Without a session the options and the policy answer 401.
+	 *
+	 * @return void
+	 */
+	public function testOptionsAndPolicyNeedASession(): void {
+		$controller = $this->controller(uid: null);
+
+		foreach ([$controller->options(kind: 'cohort'), $controller->policy()] as $response) {
+			self::assertSame(Http::STATUS_UNAUTHORIZED, $response->getStatus());
+			self::assertSame(['error' => 'Not authenticated'], $response->getData());
+		}
+	}//end testOptionsAndPolicyNeedASession()
 }//end class

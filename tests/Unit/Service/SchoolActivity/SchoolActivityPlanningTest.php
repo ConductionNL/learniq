@@ -63,6 +63,13 @@ class SchoolActivityPlanningTest extends TestCase {
 	private bool $failSaves = false;
 
 	/**
+	 * When set, reading the sign-ups throws.
+	 *
+	 * @var bool
+	 */
+	private bool $failSignupReads = false;
+
+	/**
 	 * The open chess club: capacity 20, 8 children per supervisor, 2 supervisors,
 	 * 16 children confirmed and 2 waiting.
 	 *
@@ -121,6 +128,10 @@ class SchoolActivityPlanningTest extends TestCase {
 				}
 
 				$schema = (string)$filters['schema'];
+				if ($schema === ActivityRecords::SIGNUP && $this->failSignupReads === true) {
+					throw new RuntimeException('signups unreadable');
+				}
+
 				return array_map(
 					static fn (array $row): ObjectEntity => OrEntityFactory::make($row, $schema, ActivityRecords::REGISTER),
 					($this->rows[$schema] ?? [])
@@ -291,4 +302,20 @@ class SchoolActivityPlanningTest extends TestCase {
 		self::assertCount(expectedCount: 16, haystack: array_filter($this->statuses(), static fn (string $status): bool => $status === 'confirmed'));
 		self::assertSame(expected: ['error' => 'not_found'], actual: $this->planning()->setSupervisors(activityId: 'nope', supervisorRefs: []));
 	}//end testOneSupervisorLessKeepsEveryPlace()
+
+	/**
+	 * When the sign-ups cannot be read, the new supervisors are saved and
+	 * nobody is promoted.
+	 *
+	 * @return void
+	 */
+	public function testUnreadableSignupsPromoteNobody(): void {
+		$this->failSignupReads = true;
+
+		$answer = $this->planning()->setSupervisors(activityId: 'act-1', supervisorRefs: ['juf-a', 'meester-b', 'juf-c']);
+
+		self::assertSame(expected: 0, actual: $answer['promoted']);
+		self::assertSame(expected: ['juf-a', 'meester-b', 'juf-c'], actual: $answer['activity']['supervisorRefs']);
+		self::assertCount(expectedCount: 1, haystack: $this->saves);
+	}//end testUnreadableSignupsPromoteNobody()
 }//end class

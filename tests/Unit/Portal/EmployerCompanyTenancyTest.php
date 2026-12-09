@@ -310,6 +310,42 @@ class EmployerCompanyTenancyTest extends TestCase {
 
 		return new PortalTenants(container: $container, logger: new NullLogger());
 	}//end tenants()
+
+	/**
+	 * A mapper that answers something other than an organisation finds no
+	 * tenant, and the answer is remembered per slug.
+	 *
+	 * @return void
+	 */
+	public function testAMapperAnsweringNoObjectFindsNoTenant(): void {
+		$mapper = new class {
+			/**
+			 * How often a slug was asked.
+			 *
+			 * @var int
+			 */
+			public int $asked = 0;
+
+			/**
+			 * No organisation, only a value.
+			 *
+			 * @param string $slug The slug.
+			 *
+			 * @return mixed
+			 */
+			public function findBySlug(string $slug): mixed {
+				$this->asked++;
+				return false;
+			}
+		};
+		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container->method('get')->with(PortalTenants::ORGANISATION_MAPPER)->willReturn($mapper);
+		$tenants = new PortalTenants(container: $container, logger: new NullLogger());
+
+		self::assertNull($tenants->bySlug(slug: ' bouwbedrijf '));
+		self::assertNull($tenants->bySlug(slug: 'bouwbedrijf'));
+		self::assertSame(1, $mapper->asked);
+	}//end testAMapperAnsweringNoObjectFindsNoTenant()
 }//end class
 
 /**

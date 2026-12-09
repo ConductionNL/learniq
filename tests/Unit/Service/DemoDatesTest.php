@@ -151,4 +151,14 @@ class DemoDatesTest extends TestCase {
 
 		self::assertSame(4, $moved, 'every school site has a date on a page');
 	}//end testThePortalDeclarationsCarryDatesThatMove()
+
+	/**
+	 * A date-shaped string that is no date is left as it is, alone or in prose.
+	 *
+	 * @return void
+	 */
+	public function testADateShapedStringThatIsNoDateStays(): void {
+		self::assertSame('2026-13-45', (new DemoDates())->shiftString('2026-13-45', 7));
+		self::assertSame('Uiterlijk 45-13-2026 inleveren', (new DemoDates())->shiftString('Uiterlijk 45-13-2026 inleveren', 7));
+	}//end testADateShapedStringThatIsNoDateStays()
 }//end class

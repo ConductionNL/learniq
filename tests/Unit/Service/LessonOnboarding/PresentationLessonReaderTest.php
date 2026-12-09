@@ -175,4 +175,16 @@ class PresentationLessonReaderTest extends TestCase {
 		parent::tearDown();
 
 	}//end tearDown()
+
+	/**
+	 * A slide entry that is not a slide is skipped without a note.
+	 *
+	 * @return void
+	 */
+	public function testASlideThatIsNotASlideIsSkipped(): void {
+		$lesson = $this->reader()->toLesson(result: ['slides' => ['junk', 7], 'truncated' => false]);
+
+		$this->assertSame([], $lesson['sections']);
+		$this->assertSame([], $lesson['notes']);
+	}//end testASlideThatIsNotASlideIsSkipped()
 }//end class
