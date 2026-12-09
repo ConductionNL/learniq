@@ -351,6 +351,32 @@ class LessonReleaseControllerTest extends TestCase {
 	}//end testUnknownLessonThrowingFromObjectServiceReturns404()
 
 	/**
+	 * Any other read failure answers 502, not a 404 and not a stack trace.
+	 *
+	 * @return void
+	 */
+	public function testAFailingReadReturns502(): void {
+		$this->signInAs('learner-1');
+
+		$objectService = $this->createMock(ObjectService::class);
+		$objectService->method('find')->willThrowException(new \RuntimeException('database gone'));
+
+		$controller = new LessonReleaseController(
+			request: $this->createMock(IRequest::class),
+			userSession: $this->userSession,
+			objectService: $objectService,
+			releaseEvaluator: $this->createMock(LessonReleaseEvaluator::class),
+			dashboardRoleService: $this->dashboardRoleService,
+			accessFacts: $this->createMock(AssessmentAccessFacts::class),
+		);
+
+		$response = $controller->status('lesson-1');
+
+		self::assertSame(Http::STATUS_BAD_GATEWAY, $response->getStatus());
+		self::assertSame(['error' => 'Failed to resolve the requested item'], $response->getData());
+	}//end testAFailingReadReturns502()
+
+	/**
 	 * A controller whose collaborators record every call into $calls.
 	 *
 	 * @param \ArrayObject<int,mixed> $calls The record.
