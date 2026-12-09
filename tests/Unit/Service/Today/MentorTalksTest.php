@@ -266,4 +266,42 @@ class MentorTalksTest extends TestCase {
 		self::assertTrue(condition: MentorTalkReminders::remindedRecently(invitation: ['remindedAt' => '2026-10-05T07:00:00+02:00'], now: $now));
 		self::assertFalse(condition: MentorTalkReminders::remindedRecently(invitation: ['remindedAt' => '2026-10-04T07:00:00+02:00'], now: $now));
 	}//end testAPupilIsRemindedAtMostOnceADay()
+
+	/**
+	 * Of the open rounds, one without a closing moment, one that cannot be read and one already closed do not count.
+	 *
+	 * @return void
+	 */
+	public function testOnlyAReadableFutureClosingCounts(): void {
+		$talks = new MentorTalks(l10n: $this->l10n());
+		$rounds = [
+			['lifecycle' => 'booking-open'],
+			['lifecycle' => 'booking-open', 'bookingClosesAt' => 'not a moment'],
+			['lifecycle' => 'booking-open', 'bookingClosesAt' => '2026-10-01T12:00:00+02:00'],
+		];
+
+		self::assertNull($talks->openUntil(rounds: $rounds, now: self::now()));
+
+		$rounds[] = ['lifecycle' => 'booking-open', 'bookingClosesAt' => '2026-10-20T12:00:00+02:00'];
+		$rounds[] = self::round();
+		self::assertSame('2026-10-12T23:59:00+02:00', $talks->openUntil(rounds: $rounds, now: self::now())?->format('c'));
+	}//end testOnlyAReadableFutureClosingCounts()
+
+	/**
+	 * A day whose remaining times are all free says so; cancelled times are no times at all.
+	 *
+	 * @return void
+	 */
+	public function testARestOfFreeTimesAndCancelledTimes(): void {
+		$slots = [];
+		foreach (['16:10', '16:30', '16:50', '17:10', '17:30', '17:50'] as $index => $time) {
+			$slots[] = self::slot(id: 'f' . $index, start: '2026-10-14T' . $time . ':00+02:00');
+		}
+
+		$slots[] = ['lifecycle' => 'cancelled'] + self::slot(id: 'c1', start: '2026-10-14T18:10:00+02:00');
+		$card = (new MentorTalks(l10n: $this->l10n()))->card(groups: self::mentorGroups(), rounds: [self::round()], slots: $slots, profiles: [], now: self::now());
+
+		self::assertSame('And 2 free times until 17:50', $card['groups'][0]['rest']);
+		self::assertCount(4, $card['groups'][0]['items']);
+	}//end testARestOfFreeTimesAndCancelledTimes()
 }//end class
