@@ -308,4 +308,84 @@ class MbzExtractorTest extends TestCase {
 			$this->rrmdir(dir: $tmpDir);
 		}
 	}//end testNotAGzippedTarIsRefused()
+
+	/**
+	 * Build a gzipped tar from sparse entries of these sizes, or of this content.
+	 *
+	 * @param array<string, int|string> $entries Entry name => size in bytes, or its content.
+	 *
+	 * @return string Absolute path to the built `.tar.gz` file.
+	 */
+	private function buildTarGz(array $entries): string {
+		self::raiseMemoryLimitTo(bytes: (1024 * 1024 * 1024));
+		$workDir = sys_get_temp_dir() . '/learniq_test_mbz_build_' . bin2hex(random_bytes(6));
+		mkdir($workDir, 0700, true);
+		$this->buildDirs[] = $workDir;
+
+		$phar = new PharData($workDir . '/built.tar');
+		foreach ($entries as $name => $entry) {
+			if (is_string($entry) === true) {
+				$phar->addFromString($name, $entry);
+				continue;
+			}
+
+			$file = $workDir . '/' . md5($name);
+			$handle = fopen($file, 'wb');
+			ftruncate($handle, $entry);
+			fclose($handle);
+			$phar->addFile($file, $name);
+		}
+
+		$phar->compress(\Phar::GZ);
+		unset($phar);
+
+		return $workDir . '/built.tar.gz';
+	}//end buildTarGz()
+
+	/**
+	 * Entries each under the per-file cap that add up past the total cap are refused, and nothing is written.
+	 *
+	 * @return void
+	 */
+	public function testExtractRejectsAnArchiveOverTheTotalCap(): void {
+		$mb = (1024 * 1024);
+		$tarGz = $this->buildTarGz(['a.bin' => (90 * $mb), 'b.bin' => (90 * $mb), 'c.bin' => (90 * $mb)]);
+		$tmpDir = sys_get_temp_dir() . '/learniq_test_mbz_total_' . bin2hex(random_bytes(6));
+
+		try {
+			(new MbzExtractor())->extract($tarGz, $tmpDir);
+			self::fail('Expected the archive to be refused.');
+		} catch (RuntimeException $e) {
+			self::assertSame('Moodle backup archive exceeds maximum allowed uncompressed size (268435456 bytes).', $e->getMessage());
+		}
+
+		self::assertSame([], array_values(array_diff((array)scandir($tmpDir), ['.', '..'])));
+		$this->rrmdir($tmpDir);
+	}//end testExtractRejectsAnArchiveOverTheTotalCap()
+
+	/**
+	 * An entry whose parent in the target is a symlink out of it is refused, and nothing lands outside.
+	 *
+	 * @return void
+	 */
+	public function testExtractRefusesAnEntryBehindASymlinkedParent(): void {
+		$tarGz = $this->buildTarGz(['course/evil.txt' => 'payload']);
+		$tmpDir = sys_get_temp_dir() . '/learniq_test_mbz_link_' . bin2hex(random_bytes(6));
+		$outside = sys_get_temp_dir() . '/learniq_test_mbz_outside_' . bin2hex(random_bytes(6));
+		mkdir($tmpDir, 0700, true);
+		mkdir($outside, 0700, true);
+		symlink($outside, $tmpDir . '/course');
+
+		try {
+			(new MbzExtractor())->extract($tarGz, $tmpDir);
+			self::fail('Expected the entry to be refused.');
+		} catch (RuntimeException $e) {
+			self::assertSame("Moodle backup entry 'course/evil.txt' would extract outside the target directory (tar-slip attack).", $e->getMessage());
+		} finally {
+			unlink($tmpDir . '/course');
+			self::assertFileDoesNotExist($outside . '/evil.txt');
+			$this->rrmdir($outside);
+			$this->rrmdir($tmpDir);
+		}
+	}//end testExtractRefusesAnEntryBehindASymlinkedParent()
 }//end class
