@@ -300,4 +300,33 @@ class RenameDutchColumnsTest extends TestCase {
 		);
 		self::assertSame('RenameDutchColumns: 0 renamed, 1 back-filled, 0 refused, across 2 shard table(s).', end($this->messages));
 	}//end testFailedReadsAreLoggedAndSkipped()
+	/**
+	 * A back-fill that fails is logged and counted in no outcome.
+	 *
+	 * @return void
+	 */
+	public function testAFailedBackFillIsNotCounted(): void {
+		$this->registers = ['learniq' => [7]];
+		$this->tables    = ['oc_openregister_table_7_4'];
+		$this->columns   = ['oc_openregister_table_7_4' => ['toelichting', 'notes']];
+		$this->failing   = ['UPDATE "oc_openregister_table_7_4" SET "notes" = "toelichting" WHERE "notes" IS NULL AND "toelichting" IS NOT NULL'];
+
+		$this->runStep();
+
+		self::assertSame($this->failing, $this->executed);
+		self::assertSame(['RenameDutchColumns: 0 renamed, 0 back-filled, 0 refused, across 1 shard table(s).'], $this->messages);
+		self::assertSame($this->failing[0], $this->logger->records[0]['context']['sql']);
+	}//end testAFailedBackFillIsNotCounted()
+
+	/**
+	 * The step names what it does.
+	 *
+	 * @return void
+	 */
+	public function testTheStepNamesWhatItDoes(): void {
+		self::assertSame(
+			'Move scholiq data from the Dutch columns to the English ones',
+			(new RenameDutchColumns($this->createMock(IDBConnection::class), $this->logger))->getName()
+		);
+	}//end testTheStepNamesWhatItDoes()
 }//end class
