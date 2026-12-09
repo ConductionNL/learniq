@@ -233,4 +233,40 @@ class CheckInWindowStampTest extends TestCase {
 		$this->makeStamp(userId: 'teacher-1')->handle(new \OCP\EventDispatcher\Event());
 		self::assertTrue(true);
 	}//end testAStoppedOrOtherEventIsLeftAlone()
+
+	/**
+	 * A lesson that cannot be read gives no tenant and caps nothing; a write whose schema cannot be
+	 * resolved is not ours and is left alone.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableLessonOrSchema(): void {
+		$objectService = $this->createMock(ObjectService::class);
+		$objectService->expects($this->once())->method('find')->with(self::SESSION)->willThrowException(new \RuntimeException('register gone'));
+		$schemaResolver = $this->createMock(ListenerSchemaResolver::class);
+		$schemaResolver->method('guardSchemaSlug')->willReturn('check-in-window');
+		$time = $this->createMock(ITimeFactory::class);
+		$time->method('getTime')->willReturn(self::NOW);
+		$stamp = new CheckInWindowStamp(
+			schemaResolver: $schemaResolver,
+			objectService: $objectService,
+			userSession: $this->createMock(IUserSession::class),
+			timeFactory: $time,
+		);
+
+		$event = new ObjectCreatingEvent(OrEntityFactory::make(['sessionId' => self::SESSION, 'closesAt' => '2026-10-21T23:00:00+00:00'], 'check-in-window'));
+		$stamp->handle($event);
+		self::assertSame([null, '2026-10-21T23:00:00+00:00'], [$event->getModifiedData()['tenant_id'], $event->getModifiedData()['closesAt']]);
+
+		$unknown = $this->createMock(ListenerSchemaResolver::class);
+		$unknown->method('guardSchemaSlug')->willThrowException(new \RuntimeException('no schema'));
+		$other = new ObjectCreatingEvent(OrEntityFactory::make(['sessionId' => self::SESSION], 'check-in-window'));
+		(new CheckInWindowStamp(
+			schemaResolver: $unknown,
+			objectService: $this->createMock(ObjectService::class),
+			userSession: $this->createMock(IUserSession::class),
+			timeFactory: $time,
+		))->handle($other);
+		self::assertSame([], $other->getModifiedData());
+	}//end testAnUnreadableLessonOrSchema()
 }//end class
