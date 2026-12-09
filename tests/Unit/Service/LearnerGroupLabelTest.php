@@ -30,6 +30,7 @@ use OCA\Learniq\Service\LearnerGroupLabel;
 use OCA\Learniq\Service\LearnerGroupLabelRestamp;
 use OCA\Learniq\Service\ListenerSchemaResolver;
 use OCA\Learniq\Service\ReadableCopies;
+use OCA\Learniq\Tests\Support\CapturingLogger;
 use OCA\Learniq\Tests\Support\OrEntityFactory;
 use OCA\Learniq\Tests\Support\RegisterFaithfulStore;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
@@ -39,6 +40,7 @@ use OCA\OpenRegister\Service\ObjectService;
 use OCP\IUserManager;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
+use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
@@ -156,6 +158,28 @@ class LearnerGroupLabelTest extends TestCase {
 		self::assertSame('Vera', $vera['givenName'], 'the rest of the profile is kept');
 		self::assertFalse($restamp->restamp(self::VERA), 'a line that already holds is not written again');
 	}//end testTheRestampWritesOnlyAMovedLine()
+
+	/**
+	 * An empty or unknown profile id is not written; a failing read is logged and not written.
+	 *
+	 * @return void
+	 */
+	public function testTheRestampSkipsAMissingProfileAndLogsAFailure(): void {
+		$restamp = new LearnerGroupLabelRestamp(objectService: $this->objects(), users: $this->users(), logger: new NullLogger());
+		self::assertFalse($restamp->restamp(''));
+		self::assertFalse($restamp->restamp('no-such-profile'));
+
+		$failing = $this->createMock(ObjectService::class);
+		$failing->method('findAll')->willThrowException(new RuntimeException('store down'));
+		$failing->expects(self::never())->method('saveObject');
+		$logger  = new CapturingLogger();
+		$restamp = new LearnerGroupLabelRestamp(objectService: $failing, users: $this->users(), logger: $logger);
+
+		self::assertFalse($restamp->restamp(self::VERA));
+		self::assertCount(1, $logger->records);
+		self::assertSame('warning', $logger->records[0]['level']);
+		self::assertSame(['id' => self::VERA, 'msg' => 'store down'], $logger->records[0]['context']);
+	}//end testTheRestampSkipsAMissingProfileAndLogsAFailure()
 
 	/**
 	 * A new enrolment or a move queues the pupil once; an unrelated edit queues nothing.
