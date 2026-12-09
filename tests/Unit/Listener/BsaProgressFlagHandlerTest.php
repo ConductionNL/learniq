@@ -72,14 +72,14 @@ class BsaProgressFlagHandlerTest extends TestCase {
 	/**
 	 * Build a handler with mocked collaborators.
 	 *
-	 * @param array<int, string> $programmeIds Programme IDs the fixture Course belongs to.
+	 * @param mixed $programmeIds Programme IDs the fixture Course belongs to; null when the Course is not found.
 	 * @param array<string, array> $trajectories BsaTrajectory rows returned for the trajectory query.
 	 * @param float $ectsEarned Value returned by the mocked evaluator.
 	 * @param DateTime $now The "now" the injected ITimeFactory reports.
 	 *
 	 * @return BsaProgressFlagHandler
 	 */
-	private function makeHandler(array $programmeIds, array $trajectories, float $ectsEarned, DateTime $now): BsaProgressFlagHandler {
+	private function makeHandler(mixed $programmeIds, array $trajectories, float $ectsEarned, DateTime $now): BsaProgressFlagHandler {
 		$objectService = $this->createMock(ObjectService::class);
 
 		$objectService->method('find')->willReturnCallback(
@@ -88,7 +88,7 @@ class BsaProgressFlagHandlerTest extends TestCase {
 				$files = $options?->files ?? false;
 				$register = $options?->register;
 				$schema = $options?->schema;
-				if ($schema === 'course') {
+				if ($schema === 'course' && $programmeIds !== null) {
 					return OrEntityFactory::make(['id' => (string)$id, 'programmeIds' => $programmeIds], 'course');
 				}
 
@@ -435,4 +435,63 @@ class BsaProgressFlagHandlerTest extends TestCase {
 			$reads
 		);
 	}//end testOnlyAPublishedLearniqGradeEntryIsCheckedPerProgramme()
+
+	/**
+	 * The GradeEntry every edge-case test publishes.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function entry(): array {
+		return ['id' => 'entry-1', 'learnerId' => 'learner-1', 'courseId' => 'course-1', 'tenant_id' => 'tenant-a', 'lifecycle' => 'published'];
+	}//end entry()
+
+	/**
+	 * An unknown course, or one whose programmeIds is not a list, checks no programme.
+	 *
+	 * @return void
+	 */
+	public function testAnUnknownCourseOrUnlistedProgrammesFlagNothing(): void {
+		$now = new DateTime('2026-02-05 10:00:00');
+		$trajectory = ['id' => 'trajectory-1', 'programmeId' => 'programme-1', 'interimNormEcts' => 15, 'windowOpensAt' => '2026-02-01'];
+
+		$this->makeHandler(programmeIds: null, trajectories: [$trajectory], ectsEarned: 0.0, now: $now)->handle($this->makeEvent(self::entry()));
+		$this->makeHandler(programmeIds: 'programme-1', trajectories: [$trajectory], ectsEarned: 0.0, now: $now)->handle($this->makeEvent(self::entry()));
+
+		self::assertSame([], $this->savedObjects);
+	}//end testAnUnknownCourseOrUnlistedProgrammesFlagNothing()
+
+	/**
+	 * A trajectory without a window, with an unreadable window, or without an id or programme flags nothing.
+	 *
+	 * @return void
+	 */
+	public function testAnUnusableTrajectoryFlagsNothing(): void {
+		$base = ['id' => 'trajectory-1', 'programmeId' => 'programme-1', 'interimNormEcts' => 15, 'windowOpensAt' => '2026-02-01'];
+		$trajectories = [
+			array_diff_key($base, ['windowOpensAt' => true]),
+			['windowOpensAt' => 'not a date'] + $base,
+			['id' => ''] + $base,
+			['programmeId' => ''] + $base,
+		];
+
+		$this->makeHandler(programmeIds: ['programme-1'], trajectories: $trajectories, ectsEarned: 0.0, now: new DateTime('2026-02-05 10:00:00'))
+			->handle($this->makeEvent(self::entry()));
+
+		self::assertSame([], $this->savedObjects);
+	}//end testAnUnusableTrajectoryFlagsNothing()
+
+	/**
+	 * A trajectory OpenRegister answers as an entity is checked like an array row.
+	 *
+	 * @return void
+	 */
+	public function testAnEntityTrajectoryIsChecked(): void {
+		$trajectory = OrEntityFactory::make(['id' => 'trajectory-1', 'programmeId' => 'programme-1', 'interimNormEcts' => 15, 'windowOpensAt' => '2026-02-01'], 'bsa-trajectory');
+
+		$this->makeHandler(programmeIds: ['programme-1'], trajectories: [$trajectory], ectsEarned: 3.0, now: new DateTime('2026-02-05 10:00:00'))
+			->handle($this->makeEvent(self::entry()));
+
+		self::assertSame(['trajectory-1'], array_map(static fn (array $s): string => $s['object']['bsaTrajectoryId'], $this->savedObjects));
+		self::assertSame(3.0, $this->savedObjects[0]['object']['ectsEarned']);
+	}//end testAnEntityTrajectoryIsChecked()
 }//end class

@@ -317,4 +317,24 @@ class EngagementControllerTest extends TestCase {
 			);
 		}
 	}//end testTheExactAnswersAndTheFailureLog()
+
+	/**
+	 * A row OpenRegister answers as an entity is read like an array row; a
+	 * levelId that finds nothing, or a level without a name, gives no level name.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/engagement/spec.md#scenario-a-learner-sees-their-own-points-and-level-regardless-of-leaderboard-opt-out
+	 */
+	public function testAnEntityRowAndAnUnnamedOrMissingLevel(): void {
+		$row = OrEntityFactory::make(['learnerId' => 'learner-1', 'totalPoints' => 12, 'currentStreakDays' => 0, 'levelId' => 'level-1'], 'learner-engagement');
+		$expected = ['totalPoints' => 12.0, 'levelName' => null, 'currentStreakDays' => 0, 'summary' => ''];
+
+		self::assertSame($expected, $this->makeController(engagementRows: [$row])->getMe()->getData(), 'level not found');
+		self::assertSame($expected, $this->makeController(engagementRows: [$row], level: ['id' => 'level-1', 'name' => ''])->getMe()->getData(), 'unnamed level');
+		self::assertSame(
+			['totalPoints' => 12.0, 'levelName' => 'Starter', 'currentStreakDays' => 0, 'summary' => 'Starter'],
+			$this->makeController(engagementRows: [$row], level: ['id' => 'level-1', 'name' => 'Starter'])->getMe()->getData()
+		);
+	}//end testAnEntityRowAndAnUnnamedOrMissingLevel()
 }//end class
