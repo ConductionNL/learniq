@@ -187,4 +187,42 @@ class LearnerGroupLabelTest extends TestCase {
 			$deferred
 		);
 	}//end testTheCascadeQueuesOnlyWhenTheEnrolmentMoved()
+
+	/**
+	 * A label over an ObjectService that answers plain arrays (or junk) per schema.
+	 *
+	 * @param array<string, list<mixed>> $rows Rows per schema.
+	 *
+	 * @return LearnerGroupLabel
+	 */
+	private function arrayLabel(array $rows): LearnerGroupLabel {
+		$objectService = $this->createMock(ObjectService::class);
+		$objectService->method('findAll')->willReturnCallback(static fn (array $config): array => $rows[$config['filters']['schema']] ?? []);
+
+		return new LearnerGroupLabel(objectService: $objectService, users: $this->users());
+	}//end arrayLabel()
+
+	/**
+	 * No active enrolment gives no line; an enrolment without a group, or whose
+	 * group is gone, falls back to the enrolment's copy of the name; junk rows are skipped.
+	 *
+	 * @return void
+	 */
+	public function testTheEnrolmentsCopyOfTheNameIsTheFallback(): void {
+		$vera = ['id' => self::VERA, 'roles' => ['learner']];
+
+		self::assertNull($this->arrayLabel(['enrolment' => ['junk']])->derive($vera));
+
+		$noGroup = ['learnerRef' => self::VERA, 'cohortName' => 'Groep 5', 'lifecycle' => 'active'];
+		self::assertSame('Groep 5', $this->arrayLabel(['enrolment' => [$noGroup]])->derive($vera));
+
+		$goneGroup = ['cohortId' => 'g-gone'] + $noGroup;
+		self::assertSame('Groep 5', $this->arrayLabel(['enrolment' => [$goneGroup], 'cohort' => [['id' => 'g-other', 'name' => 'Groep 8']]])->derive($vera));
+
+		$found = ['cohortId' => 'g7'] + $noGroup;
+		self::assertSame(
+			'Groep 7 · Meester Daan',
+			$this->arrayLabel(['enrolment' => [$found], 'cohort' => [['id' => 'g7', 'name' => 'Groep 7', 'teacherIds' => ['po-leerkracht-09']]]])->derive($vera)
+		);
+	}//end testTheEnrolmentsCopyOfTheNameIsTheFallback()
 }//end class

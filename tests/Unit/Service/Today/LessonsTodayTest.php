@@ -238,4 +238,30 @@ class LessonsTodayTest extends TestCase {
 
 		self::assertSame(['marks' => 5, 'present' => 2, 'late' => 1, 'ill' => 1, 'absent' => 1], $tally);
 	}//end testTheTally()
+
+	/**
+	 * An empty group shows no pupil count, an untitled lesson is named by its group,
+	 * a title that names the group is kept, a textual lesson hour counts and absences are summed.
+	 *
+	 * @return void
+	 */
+	public function testTitlesHoursAndSummariesOfAnEmptyGroup(): void {
+		$group = self::group(
+			sessions: [
+				['lessonHour' => '1'] + self::lesson(id: 's1', hour: null, start: '08:30', end: '09:20', title: '', courseId: 'nl'),
+				self::lesson(id: 's2', hour: 2, start: '09:20', end: '10:10', title: 'Nederlands 3HV-B', courseId: 'nl'),
+			],
+			tallies: ['s1' => LessonsToday::tally(marks: [['status' => 'present'], ['status' => 'absent-unexcused'], ['status' => 'absent-unexcused']])]
+		);
+		$group['cohort']['learnerIds'] = [];
+
+		$rows = (new LessonsToday(l10n: $this->l10n()))->rows(groups: [$group], uid: 'pieter', now: self::at('09:30'));
+
+		self::assertSame(['1', '2'], array_column($rows, 'hour'));
+		self::assertSame(['3HV-B', 'Nederlands 3HV-B'], array_column($rows, 'title'));
+		self::assertSame('Lokaal 1.12 · 1 present, 2 absent', $rows[0]['line']);
+		self::assertSame('Lokaal 1.12', $rows[1]['line']);
+		self::assertSame(2, LessonsToday::hourOf(session: ['lessonHour' => '2']));
+		self::assertNull(LessonsToday::hourOf(session: ['lessonHour' => '0']));
+	}//end testTitlesHoursAndSummariesOfAnEmptyGroup()
 }//end class
