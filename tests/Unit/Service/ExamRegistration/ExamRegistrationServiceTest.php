@@ -337,4 +337,19 @@ class ExamRegistrationServiceTest extends TestCase {
 		$this->expectExceptionMessage(message: 'This registration list does not exist.');
 		$this->service()->show(id: 'nope');
 	}//end testTheOpenListsAndTheListsOfADayAreRead()
+
+	/**
+	 * A list that lost its course day closes with no participants.
+	 *
+	 * @return void
+	 */
+	public function testAListWithoutACourseDayClosesEmpty(): void {
+		$this->rows['exam-registration'][] = ['id' => 'reg-orphan', 'cohortId' => '', 'lifecycle' => 'open', 'bodyName' => 'Examenbureau', 'closesAt' => '2026-10-07T12:00:00+02:00', 'lines' => []];
+
+		$closed = $this->service()->close(id: 'reg-orphan', userId: 'planner');
+
+		self::assertSame(expected: 'closed', actual: $closed['lifecycle']);
+		self::assertSame(expected: [], actual: $closed['lines']);
+		self::assertSame(expected: 0, actual: $closed['participantCount']);
+	}//end testAListWithoutACourseDayClosesEmpty()
 }//end class

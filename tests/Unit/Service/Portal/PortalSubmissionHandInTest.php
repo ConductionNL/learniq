@@ -282,4 +282,24 @@ class PortalSubmissionHandInTest extends TestCase {
 		$this->expectException(RuntimeException::class);
 		$this->service($this->submission(), $this->assignment('+1 day'), new RuntimeException('database gone'))->handIn($this->pupil(), 'sub-1');
 	}//end testARefusalOnTheWriteIsAnsweredAndOtherFailuresPropagate()
+
+	/**
+	 * An exception with errors that are not the guard's refusal propagates.
+	 *
+	 * @return void
+	 */
+	public function testAnotherErrorWithErrorsPropagates(): void {
+		$other = new class('validation failed') extends RuntimeException {
+			/**
+			 * @return array<string, string>
+			 */
+			public function getErrors(): array {
+				return ['code' => 'schema-validation-failed', 'message' => 'title is required'];
+			}
+		};
+
+		$this->expectException(RuntimeException::class);
+		$this->expectExceptionMessage('validation failed');
+		$this->service($this->submission(), $this->assignment('+1 day'), $other)->handIn($this->pupil(), 'sub-1');
+	}//end testAnotherErrorWithErrorsPropagates()
 }//end class
