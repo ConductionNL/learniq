@@ -154,6 +154,10 @@ class CourseEvaluationAnswerServiceTest extends TestCase {
 				$files = $options?->files ?? false;
 				$register = $options?->register;
 				$schema = $options?->schema;
+				if ($id === 'i-unreadable') {
+					throw new \RuntimeException('register unreachable');
+				}
+
 				foreach (($this->store->rows[(string)$schema] ?? []) as $row) {
 					if ($row['id'] === $id) {
 						return OrEntityFactory::make($row, (string)$schema);
@@ -333,6 +337,7 @@ class CourseEvaluationAnswerServiceTest extends TestCase {
 		$service = $this->service(caller: 'klaas');
 		self::assertSame(404, $service->answer(learnerId: 'klaas', invitationId: 'i-jan', answers: ['q1' => 4, 'q5' => 4], now: self::now())['status']);
 		self::assertSame(404, $service->answer(learnerId: 'klaas', invitationId: 'i-none', answers: [], now: self::now())['status']);
+		self::assertSame(404, $service->answer(learnerId: 'klaas', invitationId: 'i-unreadable', answers: [], now: self::now())['status'], 'a read that fails is no invitation');
 		self::assertSame(404, $service->answer(learnerId: '', invitationId: '', answers: [], now: self::now())['status']);
 		self::assertSame([], $this->responses());
 		self::assertSame([], $service->openInvitations(learnerId: 'klaas', now: self::now()));
