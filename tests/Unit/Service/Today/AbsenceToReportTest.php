@@ -182,4 +182,34 @@ class AbsenceToReportTest extends TestCase {
 
 		self::assertSame(expected: ['rows' => [], 'pupils' => 0], actual: $service->rows(flags: [], pupils: [], staff: [], zone: $zone));
 	}//end testUnknownPupilAndMentor()
+	/**
+	 * A flag without a pupil is skipped, an unreadable hour count reads as none, and a step that is not a
+	 * record does not end the walk over the steps.
+	 *
+	 * @return void
+	 */
+	public function testFlagWithoutPupilAndUnreadableHours(): void {
+		$service  = new AbsenceToReport(l10n: $this->l10n());
+		$nobody   = self::flag(id: 'n', learner: '', hours: 30.0, kind: 'thuiszitter');
+		$odd      = self::flag(
+			id: 'y',
+			learner: 'y',
+			hours: 0.0,
+			kind: 'thuiszitter',
+			steps: ['not a step', ['recordedAt' => '2026-09-29T16:00:00+02:00']]
+		);
+		$odd['metricValue'] = 'onbekend';
+
+		$answer = $service->rows(
+			flags: [$nobody, $odd],
+			pupils: [],
+			staff: ['mentor-y' => ['name' => 'Bas Mulder']],
+			zone: new DateTimeZone('Europe/Amsterdam')
+		);
+
+		self::assertSame(expected: 1, actual: $answer['pupils']);
+		self::assertSame(expected: 'y', actual: $answer['rows'][0]['id']);
+		self::assertSame(expected: 0, actual: $answer['rows'][0]['count']);
+		self::assertSame(expected: 'Mentor Bas Mulder · laatste contact op 29 september', actual: $answer['rows'][0]['line']);
+	}//end testFlagWithoutPupilAndUnreadableHours()
 }//end class

@@ -707,6 +707,54 @@ class RollCallServiceTest extends TestCase {
 		self::assertNull(self::pupil($register, 'noor')['report'], 'better on Thursday: Friday no longer lists it');
 	}//end testAnOpenIllnessCoversEachDayUntilEnded()
 
+
+	/**
+	 * A coordinator of a school without a current group opens an empty register.
+	 *
+	 * @return void
+	 */
+	public function testASchoolWithoutGroupsOpensAnEmptyRegister(): void {
+		$this->store['cohort'] = [];
+
+		$register = $this->service()->open(user: $this->user('ib'), cohortId: null, date: null, sessionId: null);
+
+		self::assertSame([], $register['cohorts']);
+		self::assertNull($register['cohortId']);
+		self::assertSame([], $register['pupils']);
+		self::assertNotContains('session', array_column(array_column($this->queries, 'filters'), 'schema'), 'no lessons are read without a group');
+	}//end testASchoolWithoutGroupsOpensAnEmptyRegister()
+
+	/**
+	 * A mark that is not a mark is refused as an unknown pupil, and nothing is written.
+	 *
+	 * @return void
+	 */
+	public function testAMarkThatIsNotAMarkIsRefused(): void {
+		try {
+			$this->service()->save(user: $this->user('juf-7'), cohortId: self::G7, date: '2026-10-02', sessionId: null, marks: ['present']);
+			self::fail('accepted a mark that is not a mark');
+		} catch (RollCallException $exception) {
+			self::assertSame(422, $exception->getStatus());
+			self::assertStringStartsWith('Check the marks of: ?.', $exception->getMessage());
+		}
+
+		self::assertSame([], $this->savedRecords());
+	}//end testAMarkThatIsNotAMarkIsRefused()
+
+	/**
+	 * Without an approved report covering the day, an authorised absence keeps the report it already named.
+	 *
+	 * @return void
+	 */
+	public function testWithoutAnApprovedReportTheSavedReportIsKept(): void {
+		$this->store['attendance-record'] = [
+			['id' => 'r-vera', 'sessionId' => self::TODAY_SESSION, 'learnerId' => 'vera', 'cohortId' => self::G7, 'status' => 'absent-excused', 'absenceReasonKind' => 'illness', 'reason' => 'Griep', 'excuseRequestId' => 'x-earlier', 'tenant_id' => self::TENANT],
+		];
+
+		$this->service()->save(user: $this->user('ib'), cohortId: self::G7, date: '2026-10-02', sessionId: null, marks: [['learnerId' => 'vera', 'status' => 'absent-excused', 'absenceReasonKind' => 'illness', 'reason' => 'Koorts']]);
+
+		self::assertSame('x-earlier', $this->savedRecords()['vera']['object']['excuseRequestId']);
+	}//end testWithoutAnApprovedReportTheSavedReportIsKept()
 	/**
 	 * The excuse-request saves, keyed by report id.
 	 *
