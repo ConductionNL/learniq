@@ -158,4 +158,17 @@ class OpenMaterialSourceClientTest extends TestCase {
 		$this->client(handler: $refuse)
 			->download(sourceId: 'urn:test:1', url: 'https://example.org/opdracht.pdf');
 	}//end testARefusedDownloadNamesTheCodeInLearniqsWords()
+
+	/**
+	 * A download the source has no file for reads as not found.
+	 *
+	 * @return void
+	 */
+	public function testADownloadWithoutAFileIsNotFound(): void {
+		$this->expectException(IntegriqUnavailableException::class);
+		$this->expectExceptionMessage(message: 'The source no longer has this material. (not-found)');
+
+		$this->client(handler: static fn (LearningMaterialRequestedEvent $event) => $event->answer(answer: null))
+			->download(sourceId: 'urn:test:gone', url: 'https://example.org/weg.pdf');
+	}//end testADownloadWithoutAFileIsNotFound()
 }//end class

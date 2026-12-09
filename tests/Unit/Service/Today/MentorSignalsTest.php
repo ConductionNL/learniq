@@ -227,4 +227,24 @@ class MentorSignalsTest extends TestCase {
 		self::assertSame(expected: '2025-08-01', actual: MentorSignals::schoolYearStart(today: '2026-03-02'));
 		self::assertSame(expected: '2026-08-01', actual: MentorSignals::schoolYearStart(today: '2026-08-01'));
 	}//end testTheSchoolYearStartsInAugust()
+
+	/**
+	 * A note's author without a name reads as her user id; one without a
+	 * qualification reads as her name alone.
+	 *
+	 * @return void
+	 */
+	public function testANoteAuthorWithoutNameOrQualification(): void {
+		$rows = (new MentorSignalRows())->rows(
+			signals: [
+				['learnerId' => 'sem', 'kind' => 'care', 'authorId' => 'k.devries'],
+				['learnerId' => 'sem', 'kind' => 'care', 'authorId' => 'anouk'],
+			],
+			profiles: [],
+			staff: ['k.devries' => ['name' => '  '], 'anouk' => ['name' => 'Anouk Visser', 'qualifications' => []]],
+			l10n: $this->l10n()
+		);
+
+		self::assertSame(expected: ['New note from k.devries', 'New note from Anouk Visser'], actual: array_column($rows, 'what'));
+	}//end testANoteAuthorWithoutNameOrQualification()
 }//end class

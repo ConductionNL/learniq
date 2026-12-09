@@ -468,4 +468,24 @@ class ItemAnalysisServiceTest extends TestCase {
 		self::assertSame(1.0, $statistics['pValue']);
 
 	}//end testItemAnalysisConfigOverridesMinimumSampleSize()
+
+	/**
+	 * With a minimum sample of zero and no scored responses, the p-value of
+	 * an empty sample is 0.0 rather than a division by zero.
+	 *
+	 * @return void
+	 */
+	public function testAnEmptySampleAllowedByConfigHasAZeroPValue(): void {
+		$this->seed(
+			'exam',
+			['id' => 'assessment-1', 'uuid' => 'assessment-1', 'tenant_id' => 'tenant-a', 'itemAnalysisConfig' => ['minSampleSize' => 0]]
+		);
+		$this->seed('item', ['id' => 'item-x', 'uuid' => 'item-x', 'tenant_id' => 'tenant-a', 'maxScore' => 1]);
+
+		$statistics = $this->makeService()->computeItemStatistics('item-x', 'assessment-1');
+
+		self::assertSame(0, $statistics['sampleSize']);
+		self::assertFalse($statistics['insufficientData']);
+		self::assertSame(0.0, $statistics['pValue']);
+	}//end testAnEmptySampleAllowedByConfigHasAZeroPValue()
 }//end class
