@@ -29,6 +29,7 @@ use OCP\IL10N;
 use OCP\IURLGenerator;
 use OCP\IUser;
 use OCP\IUserSession;
+use OCP\WorkflowEngine\IManager;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -235,6 +236,64 @@ class PublishAndSignNodesTest extends TestCase {
 		$this->assertFails(fn () => $node->execute(new FlowNodeCall(items: [['json' => ['@self' => ['id' => 'rec-3']]]])), 'Credential can only be issued for a verified record');
 		$this->assertFails(fn () => $node->execute(new FlowNodeCall(items: [['json' => ['@self' => ['id' => 'other-tenant']]]])), 'Record not found');
 	}//end testIssueNodeIssuesAndCarriesTheCredentialId()
+
+	/**
+	 * A bare item (no `json`) is read by its own id or uuid and leaves bare;
+	 * an item without an id, or that is no record at all, is not found.
+	 *
+	 * @return void
+	 */
+	public function testIssueNodeReadsABareItemByItsOwnId(): void {
+		$tenant = $this->createMock(CallerTenantResolverInterface::class);
+		$tenant->expects(self::exactly(2))->method('findOwned')->willReturnCallback(
+			static fn (IUser $user, string $id, string $schema): ?array => ['id' => $id, 'schema' => $schema]
+		);
+		$issuer = $this->createMock(TrainingCredentialIssuerInterface::class);
+		$issuer->method('issue')->willReturnCallback(
+			static fn (array $record, string $issuedBy): array => ['status' => 201, 'body' => ['credentialId' => 'cred-' . $record['id'] . '-' . $issuedBy]]
+		);
+		$node = new IssueCredentialNode($issuer, $tenant, $this->session(), $this->createMock(IL10N::class), $this->createMock(IURLGenerator::class));
+
+		$out = $node->execute(new FlowNodeCall(items: [['id' => 'rec-1', 'title' => 'BHV'], ['uuid' => 'rec-2']]));
+
+		self::assertSame(
+			[
+				['id' => 'rec-1', 'title' => 'BHV', 'credentialId' => 'cred-rec-1-docent-07'],
+				['uuid' => 'rec-2', 'credentialId' => 'cred-rec-2-docent-07'],
+			],
+			$out
+		);
+		$this->assertFails(fn () => $node->execute(new FlowNodeCall(items: [['title' => 'no id']])), 'Record not found');
+		$this->assertFails(fn () => $node->execute(new FlowNodeCall(items: ['not-a-record'])), 'Record not found');
+	}//end testIssueNodeReadsABareItemByItsOwnId()
+
+	/**
+	 * The issue node's palette entry: type, translated name and description, icon and scopes.
+	 *
+	 * @return void
+	 */
+	public function testIssueNodeDescribesItselfInThePalette(): void {
+		$l10n = $this->createMock(IL10N::class);
+		$l10n->method('t')->willReturnCallback(static fn (string $text): string => 'NL: ' . $text);
+		$urls = $this->createMock(IURLGenerator::class);
+		$urls->expects(self::once())->method('imagePath')->with('core', 'actions/checkmark.svg')->willReturn('/core/img/actions/checkmark.svg');
+		$node = new IssueCredentialNode(
+			$this->createMock(TrainingCredentialIssuerInterface::class),
+			$this->createMock(CallerTenantResolverInterface::class),
+			$this->session(),
+			$l10n,
+			$urls
+		);
+
+		self::assertSame('learniq.issue-credential', $node->getId());
+		self::assertSame('NL: Issue the credential of a training', $node->getDisplayName());
+		self::assertSame('NL: Sign and save the credential of a verified external training, and link it to the record.', $node->getDescription());
+		self::assertSame('/core/img/actions/checkmark.svg', $node->getIcon());
+		self::assertTrue($node->isAvailableForScope(IManager::SCOPE_ADMIN));
+		self::assertTrue($node->isAvailableForScope(IManager::SCOPE_USER));
+		self::assertFalse($node->isAvailableForScope(99));
+		$node->validateConfig(['anything' => true]);
+	}//end testIssueNodeDescribesItselfInThePalette()
 
 	/**
 	 * Both nodes are registered; one that cannot be built is logged and skipped.
