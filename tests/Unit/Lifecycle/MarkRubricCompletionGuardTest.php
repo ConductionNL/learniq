@@ -196,4 +196,28 @@ class MarkRubricCompletionGuardTest extends TestCase {
 
 		self::assertFalse(condition: $guard->check($this->submission(scores: []), 'return', 'teacher')->isAllowed());
 	}//end testAReadFailureRefusesTheReturn()
+
+	/**
+	 * A Submission without an Assignment, a Rubric whose criteria are not a
+	 * list, and criteria that are not criteria require nothing.
+	 *
+	 * @return void
+	 */
+	public function testMissingAssignmentMalformedCriteriaAndNonCriteriaAllowTheReturn(): void {
+		$objectService = $this->createMock(originalClassName: ObjectService::class);
+		$objectService->expects(self::never())->method('find');
+		$bare = new MarkRubricCompletionGuard(objectService: $objectService, logger: $this->createMock(originalClassName: LoggerInterface::class));
+		self::assertTrue($bare->check(['id' => 'submission-1', 'rubricScores' => []], 'return', 'teacher')->isAllowed());
+
+		$assignment = ['id' => self::ASSIGNMENT_ID, 'rubricId' => self::RUBRIC_ID];
+		$malformed = $this->makeGuard(assignment: $assignment, rubric: ['id' => self::RUBRIC_ID, 'criteria' => 'structuur']);
+		self::assertTrue($malformed->check($this->submission(scores: []), 'return', 'teacher')->isAllowed());
+
+		$mixed = $this->makeGuard(
+			assignment: $assignment,
+			rubric: ['id' => self::RUBRIC_ID, 'criteria' => ['structuur', ['label' => 'Zonder id'], ['criterionId' => 'argumentatie', 'label' => 'Argumentatie']]]
+		);
+		$result = $mixed->check($this->submission(scores: []), 'return', 'teacher');
+		self::assertSame('Score every rubric criterion before releasing the mark. Unscored: Argumentatie.', $result->getMessage());
+	}//end testMissingAssignmentMalformedCriteriaAndNonCriteriaAllowTheReturn()
 }//end class
