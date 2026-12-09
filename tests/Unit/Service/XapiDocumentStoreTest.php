@@ -225,4 +225,36 @@ class XapiDocumentStoreTest extends TestCase {
 		self::assertSame('profile', $this->store->get(key: $profile)['contents'] ?? null);
 		self::assertSame(['prefs'], $this->store->listIds(key: array_replace($profile, ['documentId' => '']), since: ''));
 	}//end testKindsDoNotCollide()
+	/**
+	 * A stored row whose fields no longer match its key is not the document;
+	 * a read that fails is no document either.
+	 *
+	 * @return void
+	 */
+	public function testARowThatDoesNotMatchItsKeyOrCannotBeReadIsNotFound(): void {
+		$this->store->put(key: $this->stateKey('bookmark'), contents: '1', contentType: 'text/plain', context: []);
+		$this->rows->rows['xapi-document'][0]['documentId'] = 'renamed';
+
+		self::assertNull($this->store->get(key: $this->stateKey('bookmark')));
+
+		$failing = $this->createMock(ObjectService::class);
+		$failing->method('find')->willThrowException(new \RuntimeException('register offline'));
+		$config = $this->createMock(IConfig::class);
+		$config->method('getUserValue')->willReturn('tenant-a');
+		$store = new XapiDocumentStore(objectService: $failing, tenants: new CallerTenantResolver($config, $this->createMock(ObjectService::class)), codec: new XapiDocumentCodec());
+
+		self::assertNull($store->get(key: $this->stateKey('bookmark')));
+	}//end testARowThatDoesNotMatchItsKeyOrCannotBeReadIsNotFound()
+
+	/**
+	 * An unreadable `since` filters from the epoch, so every document is listed.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableSinceListsEverything(): void {
+		$this->store->put(key: $this->stateKey('b'), contents: '1', contentType: 'text/plain', context: []);
+		$this->store->put(key: $this->stateKey('a'), contents: '2', contentType: 'text/plain', context: []);
+
+		self::assertSame(['a', 'b'], $this->store->listIds(key: $this->stateKey(''), since: 'yesterday-ish?'));
+	}//end testAnUnreadableSinceListsEverything()
 }//end class
