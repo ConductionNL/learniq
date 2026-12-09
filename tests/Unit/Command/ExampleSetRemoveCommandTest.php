@@ -197,5 +197,10 @@ class ExampleSetRemoveCommandTest extends TestCase {
 
 		self::assertSame(1, $tester->execute(['id' => 'po', '--apply' => true]));
 		self::assertStringContainsString('openregister:objects:purge', $tester->getDisplay());
+
+		// Run outside any console application, the purge command cannot be found either.
+		$alone = new CommandTester(new ExampleSetRemoveCommand($this->profiles()));
+		self::assertSame(1, $alone->execute(['id' => 'po', '--apply' => true]));
+		self::assertStringContainsString("OpenRegister's openregister:objects:purge command is not available", $alone->getDisplay());
 	}//end testAMissingPurgeCommandIsReported()
 }//end class
