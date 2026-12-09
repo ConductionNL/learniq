@@ -163,4 +163,37 @@ class PortalResultReaderTest extends TestCase {
 		self::assertSame(404, $this->reader()->result(learner: $this->learner('pupil-2'), attemptId: 'att-1')->status);
 		self::assertSame(404, $this->reader()->result(learner: $this->learner(), attemptId: 'nope')->status);
 	}//end testAnotherPupilsResultIsNotFound()
+
+	/**
+	 * An empty visibleFrom releases; one that is not a string, or not a date, holds the result back.
+	 *
+	 * @return void
+	 */
+	public function testTheVisibleFromIsReadStrictly(): void {
+		$this->register->put('grade-entry', 'ge-1', ['lifecycle' => 'published', 'visibleFrom' => '']);
+		self::assertTrue($this->reader()->result(learner: $this->learner(), attemptId: 'att-1')->body['released']);
+
+		foreach ([1760000000, 'not a date'] as $visibleFrom) {
+			$this->register->put('grade-entry', 'ge-1', ['lifecycle' => 'published', 'visibleFrom' => $visibleFrom]);
+			self::assertSame(['released' => false], $this->reader()->result(learner: $this->learner(), attemptId: 'att-1')->body, var_export($visibleFrom, true));
+		}
+	}//end testTheVisibleFromIsReadStrictly()
+
+	/**
+	 * Drawn refs that are not rows or name no item are skipped; without its test there is no pass or fail.
+	 *
+	 * @return void
+	 */
+	public function testUnusableRefsAreSkippedAndAMissingTestGivesNoVerdict(): void {
+		$this->register->rows['assessment-result']['att-1']['gradeEntryId'] = null;
+		$this->register->rows['assessment-result']['att-1']['drawnItemRefs'][] = 'item-3';
+		$this->register->rows['assessment-result']['att-1']['drawnItemRefs'][] = ['itemId' => '', 'points' => 9];
+		unset($this->register->rows['exam']['exam-1']);
+
+		$body = $this->reader()->result(learner: $this->learner(), attemptId: 'att-1')->body;
+
+		self::assertSame(['item-1', 'item-2'], array_column($body['items'], 'itemId'));
+		self::assertSame(5.0, $body['maxScore']);
+		self::assertNull($body['passed']);
+	}//end testUnusableRefsAreSkippedAndAMissingTestGivesNoVerdict()
 }//end class
