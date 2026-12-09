@@ -160,6 +160,19 @@ class OnboardingFolderSettingTest extends TestCase {
 	}//end testDescribeResolvesTheCurrentPath()
 
 	/**
+	 * Without a chosen folder, describe reads none and looks nothing up in the files.
+	 *
+	 * @return void
+	 */
+	public function testDescribeWithoutAFolderLooksNothingUp(): void {
+		$this->config->method('getUserValue')->willReturn('');
+		$this->userFolder->expects($this->never())->method('getById');
+
+		$this->assertSame(['folderId' => null, 'path' => null], $this->setting->describe(userId: 'jdevries'));
+
+	}//end testDescribeWithoutAFolderLooksNothingUp()
+
+	/**
 	 * No setting, or garbage, reads as 0.
 	 *
 	 * @return void
