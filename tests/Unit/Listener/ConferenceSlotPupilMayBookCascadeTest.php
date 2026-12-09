@@ -156,4 +156,27 @@ class ConferenceSlotPupilMayBookCascadeTest extends TestCase {
 		$this->cascade(slots: $marked, throws: true)->handle($this->update(before: false, after: true));
 		self::assertCount(expectedCount: 1, haystack: $this->saved);
 	}//end testSwitchingOffUnmarksAndNothingElseMovesTheTimes()
+
+	/**
+	 * Times OpenRegister answers as entities are followed like array rows; junk
+	 * rows are skipped; an object whose schema cannot be resolved moves nothing.
+	 *
+	 * @return void
+	 */
+	public function testEntityTimesFollowAndAnUnresolvableObjectMovesNothing(): void {
+		$slots = [
+			OrEntityFactory::make(['id' => 's1', 'conferenceRoundId' => 'round-1'], 'conference-slot'),
+			OrEntityFactory::make(['id' => 's2', 'conferenceRoundId' => 'round-1', 'pupilMayBook' => true], 'conference-slot'),
+			OrEntityFactory::make(['id' => 's3', 'conferenceRoundId' => 'round-2'], 'conference-slot'),
+			'junk',
+		];
+		$this->cascade(slots: $slots)->handle($this->update(before: false, after: true));
+		self::assertSame(['s1'], array_column($this->saved, 'uuid'));
+
+		$resolver = $this->createMock(originalClassName: ListenerSchemaResolver::class);
+		$resolver->method('guardSchemaSlug')->willThrowException(new RuntimeException('no schema'));
+		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$objects->expects(self::never())->method('findAll');
+		(new ConferenceSlotPupilMayBookCascade(schemas: $resolver, objects: $objects, logger: new NullLogger()))->handle($this->update(before: false, after: true));
+	}//end testEntityTimesFollowAndAnUnresolvableObjectMovesNothing()
 }//end class
