@@ -99,6 +99,37 @@ class DisplayScreenBoardEdgeTest extends TestCase {
 		self::assertSame(['in room'], array_column($lessons, 'subject'));
 	}//end testRoomWithoutAnIdDoesNotAdmitALessonWithoutARoom()
 
+
+	/**
+	 * A room read that fails leaves the screen without room names, and a row that is not an object or an
+	 * array is no group: the lesson still shows under its group, in no room.
+	 *
+	 * @return void
+	 */
+	public function testAFailedRoomReadAndAnUnreadableGroupRow(): void {
+		$objects = $this->createMock(ObjectService::class);
+		$objects->method('findAll')->willReturnCallback(
+			static function (array $config): array {
+				if ($config['filters']['schema'] === 'room') {
+					throw new \RuntimeException('register gone');
+				}
+
+				return ['not a row', ['id' => 'c-1', 'name' => '4H1']];
+			}
+		);
+		$source = $this->createMock(TimetableSource::class);
+		$source->method('sessionsForCohorts')->willReturn([$this->lesson(fields: ['roomId' => 'r-1'])]);
+		$sources = $this->createMock(TimetableSourceResolver::class);
+		$sources->method('current')->willReturn($source);
+		$factory = $this->createMock(ICacheFactory::class);
+		$factory->method('createDistributed')->willReturn($this->createMock(ICache::class));
+
+		$lessons = (new DisplayScreenBoard($objects, $sources, $factory))->build(screen: ['id' => 'd', 'cohortIds' => ['c-1']])['lessons'];
+
+		self::assertCount(1, $lessons);
+		self::assertSame('4H1', $lessons[0]['group']);
+		self::assertSame('', $lessons[0]['room']);
+	}//end testAFailedRoomReadAndAnUnreadableGroupRow()
 	/**
 	 * A lesson today in the screen's window.
 	 *

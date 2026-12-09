@@ -290,6 +290,43 @@ class OpenMaterialImportServiceTest extends TestCase {
 	}//end testASchooltvRecordIsALinkOnly()
 
 	/**
+	 * An add without a source id, or for a record the source no longer has, is refused as not found.
+	 *
+	 * @return void
+	 */
+	public function testAMissingRecordIsRefusedAsNotFound(): void {
+		$this->client->expects($this->once())->method('find')->with('urn:gone')->willReturn(null);
+		$this->objectService->expects($this->never())->method('saveObject');
+
+		foreach (['', 'urn:gone'] as $sourceId) {
+			try {
+				$this->service()->add(user: $this->user, request: ['sourceId' => $sourceId, 'lessonId' => 'les-7']);
+				$this->fail('A missing record must be refused.');
+			} catch (MaterialImportRefusedException $exception) {
+				$this->assertSame(expected: 'not-found', actual: $exception->getReasonCode());
+			}
+		}
+	}//end testAMissingRecordIsRefusedAsNotFound()
+
+	/**
+	 * A copy asked for a record that is a link for another reason than ND is refused as link-only.
+	 *
+	 * @return void
+	 */
+	public function testACopyOfALinkOnlyRecordIsRefusedAsLinkOnly(): void {
+		$schooltv = ['sourceId' => '/NTR/POMS/WO_NTR_20306689', 'title' => 'Andere Tijden', 'url' => 'https://schooltv.nl/item/WO_NTR_20306689', 'files' => [], 'authors' => ['Schooltv'], 'license' => 'rights-reserved', 'accessRights' => null, 'materialType' => 'video/H264', 'collection' => 'Schooltv', 'embedUrl' => null];
+		$this->client->method('find')->willReturn($schooltv);
+		$this->objectService->expects($this->never())->method('saveObject');
+
+		try {
+			$this->service()->add(user: $this->user, request: ['sourceId' => '/NTR/POMS/WO_NTR_20306689', 'lessonId' => 'les-7', 'mode' => 'copy']);
+			$this->fail('A copy of a link-only record must be refused.');
+		} catch (MaterialImportRefusedException $exception) {
+			$this->assertSame(expected: 'link-only', actual: $exception->getReasonCode());
+		}
+	}//end testACopyOfALinkOnlyRecordIsRefusedAsLinkOnly()
+
+	/**
 	 * An open-access pdf record.
 	 *
 	 * @param string $licence The licence code.

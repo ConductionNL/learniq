@@ -77,6 +77,13 @@ class MoveInstanceIdTenantToDefaultTenantTest extends TestCase {
 	private array $unreadable = [];
 
 	/**
+	 * Whether findAll answers plain arrays instead of entities.
+	 *
+	 * @var bool
+	 */
+	private bool $asArrays = false;
+
+	/**
 	 * Build the step over the in-memory store.
 	 *
 	 * @param string $instanceId The instance id the config reports.
@@ -101,6 +108,9 @@ class MoveInstanceIdTenantToDefaultTenantTest extends TestCase {
 					)
 				);
 				$rows    = array_slice($rows, (int)$config['offset'], (int)$config['limit']);
+				if ($this->asArrays === true) {
+					return $rows;
+				}
 
 				return array_map(
 					function (array $row): ObjectEntity {
@@ -167,6 +177,20 @@ class MoveInstanceIdTenantToDefaultTenantTest extends TestCase {
 		);
 		self::assertSame('Group A', $this->rows['work-group'][0]['name'], 'the rest of the row is kept');
 	}//end testOnlyInstanceIdRowsMove()
+
+	/**
+	 * Rows the store answers as plain arrays move too.
+	 *
+	 * @return void
+	 */
+	public function testRowsAnsweredAsArraysMove(): void {
+		$this->asArrays = true;
+		$this->rows     = ['work-group' => [['id' => 'wg-1', 'tenant_id' => self::INSTANCE, 'name' => 'Group A']]];
+
+		$this->step()->run($this->createMock(IOutput::class));
+
+		self::assertSame([['work-group', 'wg-1', CallerTenantResolver::DEFAULT_TENANT, false, false]], $this->sortedSaves());
+	}//end testRowsAnsweredAsArraysMove()
 
 	/**
 	 * A second run finds nothing to move.

@@ -128,4 +128,39 @@ class PortalExamSittingDocumentsTest extends TestCase {
 		$this->store->failReads = 'database gone';
 		self::assertSame(['error' => 'downstream_error'], $this->service()->sitting(assessorRef: self::RUUD, sittingId: self::NINE)->body);
 	}
+
+	/**
+	 * A store that ignores its filters: a row it returns that does not match is dropped, a row without a
+	 * string id is not the sitting, and a sitting whose document list is not a list carries no documents.
+	 *
+	 * @return void
+	 */
+	public function testRowsTheStoreShouldNotHaveReturnedAreDropped(): void {
+		$bySchema = [
+			'exam-assessor-assignment' => [
+				['id' => 'as-x', 'examSittingId' => self::NINE, 'externalAssessorId' => self::SANNE, 'lifecycle' => 'assigned'],
+				['id' => 'as-1', 'examSittingId' => self::NINE, 'externalAssessorId' => self::RUUD, 'lifecycle' => 'assigned'],
+			],
+			'exam-sitting'             => [
+				['id' => 42, 'startsAt' => 'never'],
+				['id' => self::NINE, 'startsAt' => '2026-11-16T09:00:00+01:00', 'documentIds' => 'not a list'],
+			],
+		];
+		$schemas  = [];
+		$objects  = $this->createMock(ObjectService::class);
+		$objects->method('findAll')->willReturnCallback(
+			static function (array $config) use ($bySchema, &$schemas): array {
+				$schemas[] = $config['filters']['schema'];
+				return ($bySchema[$config['filters']['schema']] ?? []);
+			}
+		);
+
+		$outcome = (new PortalExamSittingDocuments(objectService: $objects, logger: new NullLogger()))
+			->sitting(assessorRef: self::RUUD, sittingId: self::NINE);
+
+		self::assertSame(200, $outcome->status);
+		self::assertSame('2026-11-16T09:00:00+01:00', $outcome->body['startsAt']);
+		self::assertSame([], $outcome->body['documents']);
+		self::assertSame(['exam-assessor-assignment', 'exam-sitting'], $schemas, 'no material is read for an empty list');
+	}
 }

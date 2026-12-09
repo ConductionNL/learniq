@@ -185,6 +185,34 @@ class EmployerCompanyTenancyTest extends TestCase {
 	}//end testOnlyTheRowWithTheAskedUuidCounts()
 
 	/**
+	 * A row answered as a plain array is read as it is; one that serialises to no array is no row.
+	 *
+	 * @return void
+	 */
+	public function testRowsInEveryShapeTheStoreMayAnswer(): void {
+		$scalar  = new class implements \JsonSerializable {
+			/**
+			 * Serialises to text, not to a row.
+			 *
+			 * @return string
+			 */
+			public function jsonSerialize(): string {
+				return 'co-a';
+			}
+		};
+		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$objects->method('findAll')->willReturn([$scalar, 'co-a', ['id' => 'co-a', '@self' => ['organisation' => 'uuid-a']]]);
+		$tenancy = new EmployerCompanyTenancy(objectService: $objects, tenants: $this->tenants(), logger: new NullLogger());
+
+		self::assertSame(expected: EmployerCompanyTenancy::HOLDS, actual: $tenancy->verdict(organisationRef: 'co-a', organisation: 'school-a'));
+
+		$only = $this->createMock(originalClassName: ObjectService::class);
+		$only->method('findAll')->willReturn([$scalar]);
+		$none = new EmployerCompanyTenancy(objectService: $only, tenants: $this->tenants(), logger: new NullLogger());
+		self::assertSame(expected: EmployerCompanyTenancy::COMPANY_UNKNOWN, actual: $none->verdict(organisationRef: 'co-a', organisation: 'school-a'));
+	}//end testRowsInEveryShapeTheStoreMayAnswer()
+
+	/**
 	 * A tenant without a uuid owns nothing, not even a row without an organisation.
 	 *
 	 * @return void

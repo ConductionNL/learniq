@@ -199,4 +199,21 @@ class RegulationAssignByAudienceTest extends TestCase {
 		);
 		$this->assertSame(expected: [], actual: $this->saved);
 	}//end testThePreviewCountsTheAudienceAndWritesNothing()
+
+	/**
+	 * A course without a code is named alone; a regulation without a published course has no course name,
+	 * and then nobody counts as enrolled.
+	 *
+	 * @return void
+	 */
+	public function testTheCourseNameWithoutACodeOrWithoutACourse(): void {
+		$this->store['course'][0]['code'] = '';
+		$preview = new RegulationAssignPreview(assignment: $this->service(), audience: new RegulationAudienceResolver());
+		$this->assertSame(expected: 'Meldcode in de praktijk', actual: $preview->preview(regulation: self::regulation())['courseName']);
+
+		$this->store['course'] = [];
+		$none = $preview->preview(regulation: self::regulation(), audience: ['kind' => 'section', 'value' => 'Talen']);
+		$this->assertNull(actual: $none['courseName']);
+		$this->assertSame(expected: [3, 0, 3], actual: [$none['total'], $none['alreadyEnrolled'], $none['toEnrol']]);
+	}//end testTheCourseNameWithoutACodeOrWithoutACourse()
 }//end class

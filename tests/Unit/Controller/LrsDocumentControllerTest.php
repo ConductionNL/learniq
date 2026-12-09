@@ -267,6 +267,7 @@ class LrsDocumentControllerTest extends TestCase {
 		$cases = [
 			'no agent'          => array_diff_key($this->stateQuery(), ['agent' => true]),
 			'no activityId'     => array_diff_key($this->stateQuery(), ['activityId' => true]),
+			'activityId a list' => ['activityId' => [self::ACTIVITY, self::ACTIVITY]] + $this->stateQuery(),
 			'bad registration'  => ['registration' => 'nope'] + $this->stateQuery(),
 			'PUT without an id' => $this->stateQuery(''),
 		];

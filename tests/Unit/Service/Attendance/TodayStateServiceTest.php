@@ -99,6 +99,7 @@ class TodayStateServiceTest extends TestCase {
 				'lina' => ['reasonKind' => 'medical-appointment', 'untilTime' => '11:30'],
 				'hamza' => ['reasonKind' => 'illness'],
 				'sem' => ['reasonKind' => 'other', 'untilTime' => 'noon'],
+				'ghost' => 'not a report',
 			]
 		);
 

@@ -23,6 +23,7 @@ declare(strict_types=1);
 
 namespace OCA\Learniq\Tests\Unit\Listener;
 
+use OCA\Learniq\Kernel\Contracts\LearnerRefResolverInterface;
 use OCA\Learniq\Listener\Registrar\EventListenerWiring;
 use OCA\Learniq\Listener\RegulationExemptionRequestStamp;
 use OCA\Learniq\Service\LearnerRefResolver;
@@ -177,6 +178,43 @@ class RegulationExemptionRequestStampTest extends TestCase {
 		self::assertFalse($other->isPropagationStopped());
 		self::assertSame([], $other->getModifiedData());
 	}//end testTheRequesterCannotBeRewritten()
+
+	/**
+	 * A profile lookup that throws refuses the request; an update of a record that lost its requester is refused.
+	 *
+	 * @return void
+	 */
+	public function testAFailingLookupAndALostRequesterAreRefused(): void {
+		$schemaResolver = $this->createMock(ListenerSchemaResolver::class);
+		$schemaResolver->method('guardSchemaSlug')->willReturn('regulation-exemption');
+		$profiles = $this->createMock(LearnerRefResolverInterface::class);
+		$profiles->expects($this->once())->method('byRef')->with(self::JAN)->willThrowException(new \RuntimeException('register down'));
+		$user = $this->createMock(IUser::class);
+		$user->method('getUID')->willReturn('lead-1');
+		$session = $this->createMock(IUserSession::class);
+		$session->method('getUser')->willReturn($user);
+		$stamp = new RegulationExemptionRequestStamp(
+			schemaResolver: $schemaResolver,
+			profiles: $profiles,
+			userSession: $session,
+			groupManager: $this->createMock(IGroupManager::class),
+		);
+
+		$event = new ObjectCreatingEvent(OrEntityFactory::make(self::REQUEST, 'regulation-exemption'));
+		$stamp->handle($event);
+		self::assertTrue($event->isPropagationStopped());
+		self::assertSame('exemption-not-your-report', $event->getErrors()['reason']);
+
+		$stored = array_merge(self::REQUEST, ['lifecycle' => 'requested']);
+		$update = new ObjectUpdatingEvent(
+			OrEntityFactory::make(array_merge($stored, ['requestedBy' => 'lead-1']), 'regulation-exemption'),
+			OrEntityFactory::make($stored, 'regulation-exemption')
+		);
+		$stamp->handle($update);
+		self::assertTrue($update->isPropagationStopped());
+		self::assertSame('exemption-requester-missing', $update->getErrors()['reason']);
+		self::assertSame([], $update->getModifiedData());
+	}//end testAFailingLookupAndALostRequesterAreRefused()
 
 	/**
 	 * The live wiring registers the stamp for create and update.

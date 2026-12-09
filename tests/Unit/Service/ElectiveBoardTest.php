@@ -143,6 +143,19 @@ class ElectiveBoardTest extends TestCase {
 	}//end testRosterNamesTheLearners()
 
 	/**
+	 * An offer that is not there has no roster.
+	 *
+	 * @return void
+	 */
+	public function testAnUnknownOfferHasNoRoster(): void {
+		$electives = $this->createMock(originalClassName: ElectiveService::class);
+		$electives->expects($this->once())->method('offer')->with('offer-gone')->willReturn(null);
+		$electives->expects($this->never())->method('eligibleLearners');
+
+		self::assertNull((new ElectiveBoard(electives: $electives))->roster(offerId: 'offer-gone'));
+	}//end testAnUnknownOfferHasNoRoster()
+
+	/**
 	 * One offer of 13 places on a Thursday lesson, over the given sign-ups.
 	 *
 	 * @param array<int, array<string, mixed>> $signUps The offer's sign-ups as stored.

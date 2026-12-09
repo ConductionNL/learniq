@@ -108,6 +108,12 @@ class CourseNoticeStampTest extends TestCase {
 		$unknown = new ObjectCreatingEvent(object: OrEntityFactory::make(data: self::NOTICE, schema: 'course-notice'));
 		(new CourseNoticeStamp(schemaResolver: $resolver))->handle(event: $unknown);
 		self::assertSame(expected: 'Sent by the client', actual: $unknown->getObject()->getObject()['senderLine']);
+
+		$stopped = new ObjectCreatingEvent(object: OrEntityFactory::make(data: self::NOTICE, schema: 'course-notice'));
+		$stopped->stopPropagation();
+		$this->stamp(slug: 'course-notice')->handle(event: $stopped);
+		self::assertSame(expected: 'Sent by the client', actual: $stopped->getObject()->getObject()['senderLine'], message: 'a write another listener stopped is not stamped');
+		$this->stamp(slug: 'course-notice')->handle(event: new \OCP\EventDispatcher\Event());
 	}//end testOtherWritesAreLeftAlone()
 
 	/**
