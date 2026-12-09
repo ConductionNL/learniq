@@ -255,6 +255,9 @@ class DepartmentComplianceTest extends TestCase {
 		$event->method('getSchema')->willReturn('regulation');
 		$event->method('getTo')->willReturn('published');
 
+		$handler->handle(new \OCP\EventDispatcher\Event());
+		$this->assertSame([], $this->saved, 'another event assigns nothing');
+
 		$handler->handle($event);
 
 		$this->assertCount(1, $this->saved);

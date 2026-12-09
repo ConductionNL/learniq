@@ -142,4 +142,29 @@ class RollCallLessonsTest extends TestCase {
 		self::assertSame('2026-10-02T08:30:00+02:00', $lesson['startsAt']);
 		self::assertSame('2026-10-02T14:30:00+02:00', $lesson['endsAt']);
 	}//end testOnlyOtherGroupsMeansTheDefaultDay()
+
+	/**
+	 * A lesson without readable times, or ending before it starts, has no
+	 * length; a saved lesson whose row carries no id takes the entity's uuid.
+	 *
+	 * @return void
+	 */
+	public function testNoLengthAndASavedRowWithoutAnId(): void {
+		$created = $this->createMock(\OCA\OpenRegister\Db\ObjectEntity::class);
+		$created->method('jsonSerialize')->willReturn(['title' => 'Groep 7, dag']);
+		$created->method('getUuid')->willReturn('uuid-9');
+		$objectService = $this->createMock(ObjectService::class);
+		$objectService->method('findAll')->willReturn([]);
+		$objectService->method('saveObject')->willReturn($created);
+		$l10n = $this->createMock(IL10N::class);
+		$l10n->method('l')->willReturn('dag');
+		$lessons = new RollCallLessons($objectService, $l10n, new NullLogger());
+
+		self::assertNull($lessons->lengthOf(session: ['startsAt' => 'garbage', 'endsAt' => '2026-10-01T15:00:00+02:00']));
+		self::assertNull($lessons->lengthOf(session: ['startsAt' => '2026-10-01T15:00:00+02:00', 'endsAt' => '2026-10-01T09:00:00+02:00']));
+
+		$lesson = $lessons->create(cohort: ['id' => 'g7', 'name' => 'Groep 7'], date: '2026-10-08', zone: new DateTimeZone('Europe/Amsterdam'));
+		self::assertSame('uuid-9', $lesson['id']);
+		self::assertSame('g7', $lesson['cohortId']);
+	}//end testNoLengthAndASavedRowWithoutAnId()
 }//end class

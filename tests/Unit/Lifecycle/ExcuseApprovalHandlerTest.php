@@ -209,4 +209,25 @@ class ExcuseApprovalHandlerTest extends TestCase {
 		self::assertSame([], $this->reads);
 		self::assertSame(['warning: [ExcuseApprovalHandler] ExcuseRequest er-app missing learnerId/dateFrom/dateTo — skipping.'], $this->logs);
 	}//end testAnOpenAppointmentIsStillIncomplete()
+
+	/**
+	 * Another event, and an excuse request moving to any state but approved, read and write nothing.
+	 *
+	 * @return void
+	 */
+	public function testOnlyAnApprovalFlipsRecords(): void {
+		$store = $this->createMock(ObjectService::class);
+		$store->expects($this->never())->method('findAll');
+		$store->expects($this->never())->method('saveObject');
+		$schemas = $this->createMock(ListenerSchemaResolver::class);
+		$schemas->method('eventRegister')->willReturn('learniq');
+		$schemas->method('eventSchema')->willReturn('excuse-request');
+		$handler = new ExcuseApprovalHandler($store, $this->createMock(LoggerInterface::class), $schemas);
+
+		$handler->handle(new \OCP\EventDispatcher\Event());
+		$rejected = $this->createMock(ObjectTransitionedEvent::class);
+		$rejected->method('getTo')->willReturn('rejected');
+		$rejected->expects($this->never())->method('getObject');
+		$handler->handle($rejected);
+	}//end testOnlyAnApprovalFlipsRecords()
 }//end class

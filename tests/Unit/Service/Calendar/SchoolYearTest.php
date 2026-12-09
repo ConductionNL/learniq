@@ -155,4 +155,37 @@ class SchoolYearTest extends TestCase {
 
 		self::assertContains(ObjectCreatingEvent::class . ' => ' . StandbySlotDefaultsStamp::class, $registered);
 	}//end testTheStampIsRegistered()
+
+	/**
+	 * A stopped create, another event and a schema that cannot be resolved
+	 * are left alone.
+	 *
+	 * @return void
+	 */
+	public function testTheStampLeavesOtherWritesAlone(): void {
+		$tenants = $this->createMock(CallerTenantResolver::class);
+		$tenants->expects(self::never())->method('resolve');
+		$build = function (ListenerSchemaResolver $resolver) use ($tenants): StandbySlotDefaultsStamp {
+			return new StandbySlotDefaultsStamp(
+				schemaResolver: $resolver,
+				calendar: new SchoolYearClock(schoolYear: $this->year(start: null), timeFactory: $this->createMock(ITimeFactory::class)),
+				userSession: $this->createMock(IUserSession::class),
+				tenants: $tenants
+			);
+		};
+
+		$silent = $this->createMock(ListenerSchemaResolver::class);
+		$silent->expects(self::never())->method('guardSchemaSlug');
+		$stopped = new ObjectCreatingEvent(OrEntityFactory::make(['teacherId' => 't-1'], 'standby-slot'));
+		$stopped->stopPropagation();
+		$build($silent)->handle($stopped);
+		$build($silent)->handle(new \OCP\EventDispatcher\Event());
+		self::assertSame([], $stopped->getModifiedData());
+
+		$broken = $this->createMock(ListenerSchemaResolver::class);
+		$broken->method('guardSchemaSlug')->willThrowException(new \RuntimeException('schema table missing'));
+		$unknown = new ObjectCreatingEvent(OrEntityFactory::make(['teacherId' => 't-1'], 'standby-slot'));
+		$build($broken)->handle($unknown);
+		self::assertSame([], $unknown->getModifiedData());
+	}//end testTheStampLeavesOtherWritesAlone()
 }//end class

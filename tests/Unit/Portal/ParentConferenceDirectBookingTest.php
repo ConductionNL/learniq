@@ -126,6 +126,13 @@ class ParentConferenceDirectBookingTest extends TestCase {
 		$this->assertSame(['type' => 'action', 'action' => 'createExcuseRequest'], $pages['parentExcuseRequests']['blocks'][0]);
 		$this->assertSame(['type' => 'collection', 'collection' => 'parentConferenceSlots'], $pages['parentConferenceSlots']['blocks'][0]);
 		$this->assertArrayNotHasKey('hidden', $pages);
+
+		$contribution = ['collections' => $collections, 'actions' => $actions, 'name' => 'parents'];
+		$this->assertSame(
+			$contribution + ['pages' => $extras->pages(collections: $collections, actions: $actions)],
+			$extras->withPages(contribution: $contribution),
+			'withPages() adds exactly these pages and keeps the rest of the contribution'
+		);
 	}//end testEachConferenceFormHasItsOwnPage()
 	/**
 	 * When the teacher acknowledges or declines a booked time, the guardian

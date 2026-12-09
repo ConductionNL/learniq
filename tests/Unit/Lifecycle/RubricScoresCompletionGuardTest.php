@@ -367,4 +367,27 @@ class RubricScoresCompletionGuardTest extends TestCase {
 		$admin = $this->recordingGuard(rows: ['submission:s1' => ['learnerIds' => ['pupil']]], calls: $calls, admin: true);
 		self::assertTrue($admin->check($self, 'submit', 'root')->isAllowed());
 	}//end testEachSelfAssessmentOutcomeIsExact()
+
+	/**
+	 * Through checkTransition() the ownership fields come from the stored
+	 * review: a payload that drops its assignmentId is judged on the stored one.
+	 *
+	 * @return void
+	 */
+	public function testTheStoredReviewNamesTheAssignment(): void {
+		$guard = $this->makeGuard(['id' => self::ASSIGNMENT_ID, 'rubricId' => self::RUBRIC_ID], $this->rubric, null);
+		$payload = [
+			'id' => 'pr-1',
+			'rubricScores' => [
+				['criterionId' => 'structure', 'levelId' => 'good', 'points' => 3],
+				['criterionId' => 'analysis', 'levelId' => 'good', 'points' => 3],
+				['criterionId' => 'conclusion', 'levelId' => 'good', 'points' => 3],
+			],
+		];
+		$stored = new \OCA\OpenRegister\Db\ObjectEntity();
+		$stored->setObject(['id' => 'pr-1', 'assignmentId' => self::ASSIGNMENT_ID, 'reviewerId' => 'teacher-uid']);
+
+		self::assertFalse($guard->check($payload, 'submit', '')->isAllowed(), 'the payload alone names no assignment');
+		self::assertTrue($guard->checkTransition(new \OCA\OpenRegister\Lifecycle\LifecycleGuardContext(object: $payload, stored: $stored, action: 'submit', userId: ''))->isAllowed());
+	}//end testTheStoredReviewNamesTheAssignment()
 }//end class

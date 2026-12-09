@@ -394,4 +394,23 @@ class PokActivationGuardTest extends TestCase {
 		self::assertAllowed(verdict: $verdict(signatures: [$student, $school, $portal]), context: 'all three signed');
 		self::assertDenied(verdict: $verdict(signatures: [$student, $school, $portal], birthDate: '2009-04-30'), context: 'a minor still needs a parent');
 	}//end testAnInvitedTrainersSignatureDoesNotLowerWhatActivationNeeds()
+
+	/**
+	 * Signatures served as ObjectEntity instances count the same as arrays.
+	 *
+	 * @return void
+	 */
+	public function testSignatureEntitiesCountAsSignatures(): void {
+		$signatures = OrEntityFactory::makeMany(
+			[
+				['id' => 'sig-1', 'signerRole' => 'student'],
+				['id' => 'sig-2', 'signerRole' => 'school'],
+				['id' => 'sig-3', 'signerRole' => 'praktijkopleider'],
+			],
+			'pok-signature'
+		);
+
+		self::assertAllowed($this->makeGuard($signatures)->check($this->pokObject(), 'activate', ''));
+		self::assertDenied($this->makeGuard(array_slice($signatures, 0, 2))->check($this->pokObject(), 'activate', ''));
+	}//end testSignatureEntitiesCountAsSignatures()
 }//end class

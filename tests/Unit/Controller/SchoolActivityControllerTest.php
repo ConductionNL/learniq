@@ -47,6 +47,13 @@ class SchoolActivityControllerTest extends TestCase {
 	private array $marks = [];
 
 	/**
+	 * What the staff side answers for the board; null when it cannot be read.
+	 *
+	 * @var array<int, array<string, mixed>>|null
+	 */
+	private ?array $board = [['id' => 'act-1', 'places' => 16]];
+
+	/**
 	 * The controller with its doubles.
 	 *
 	 * @param bool $signedIn Whether a user is signed in.
@@ -67,7 +74,7 @@ class SchoolActivityControllerTest extends TestCase {
 		}
 
 		$staff = $this->createMock(SchoolActivityStaffInterface::class);
-		$staff->method('board')->willReturn([['id' => 'act-1', 'places' => 16]]);
+		$staff->method('board')->willReturn($this->board);
 		$staff->method('open')->willReturnCallback(
 			static fn (string $id): array => match ($id) {
 				'act-1' => ['id' => 'act-1', 'status' => 'open'],
@@ -112,8 +119,23 @@ class SchoolActivityControllerTest extends TestCase {
 		self::assertSame(Http::STATUS_UNAUTHORIZED, $this->controller(signedIn: false)->index()->getStatus());
 		self::assertSame(Http::STATUS_FORBIDDEN, $this->controller(allowed: false)->open('act-1')->getStatus());
 		self::assertSame(Http::STATUS_FORBIDDEN, $this->controller(allowed: false)->attendance('act-1', 'week-3', 'kind-1', 'present')->getStatus());
+		self::assertSame(Http::STATUS_FORBIDDEN, $this->controller(allowed: false)->roster('act-1')->getStatus());
 		self::assertSame([], $this->marks);
 	}//end testOnlyStaffMayCall()
+
+	/**
+	 * A board the staff side cannot read is 502 `unavailable`.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableBoardIsUnavailable(): void {
+		$this->board = null;
+
+		$response = $this->controller()->index();
+
+		self::assertSame(Http::STATUS_BAD_GATEWAY, $response->getStatus());
+		self::assertSame(['error' => SchoolActivityStaffInterface::REASON_UNAVAILABLE], $response->getData());
+	}//end testAnUnreadableBoardIsUnavailable()
 
 	/**
 	 * Opening answers the activity, 422 `no_places`, or 404.

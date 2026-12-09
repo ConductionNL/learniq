@@ -335,4 +335,35 @@ class ExchangeControllersTest extends TestCase {
 		$this->assertSame('allow', $controller->show('job-1')->getData()['decision']);
 		$this->assertSame(Http::STATUS_NOT_FOUND, $controller->show('job-9')->getStatus());
 	}//end testAJobWithABadScopeOrNoRow()
+
+	/**
+	 * Without a session the request is a 401; a leerplicht report for one
+	 * pupil filters its attendance flags on learnerId.
+	 *
+	 * @return void
+	 */
+	public function testNoSessionAndALeerplichtReportForOnePupil(): void {
+		$integriq = $this->createMock(originalClassName: IntegriqExchangeClient::class);
+		$anonymous = new ExchangeRequestController(
+			request: $this->request(),
+			caller: new CallerActions(userSession: $this->session(loggedIn: false), actionAuth: $this->createMock(ActionAuthService::class)),
+			integriq: $integriq,
+			objectService: $this->createMock(ObjectService::class)
+		);
+		$this->params = ['target' => 'leerplicht', 'learnerId' => 'pupil-1'];
+		$this->assertSame(Http::STATUS_UNAUTHORIZED, $anonymous->create()->getStatus());
+
+		$integriq->expects($this->once())->method('requestJob')->with(
+			'leerplicht',
+			'export',
+			'user/coordinator-1',
+			['schema' => 'attendance-flag', 'filters' => ['learnerId' => 'pupil-1']],
+			'learniq-leerplicht-export-melding',
+			'coordinator-1'
+		)->willReturn('job-3');
+		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$objects->expects($this->never())->method('saveObject');
+
+		$this->assertSame(['jobId' => 'job-3'], $this->requestController(integriq: $integriq, objects: $objects)->create()->getData());
+	}//end testNoSessionAndALeerplichtReportForOnePupil()
 }//end class

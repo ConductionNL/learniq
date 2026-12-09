@@ -489,4 +489,26 @@ class MigrateDataSubjectRequestsToOpenRegisterTest extends TestCase {
 	public function testWithoutAContainerTheLookupHasNoAnswer(): void {
 		self::assertNull(actual: $this->makeStep()->sourceSchemaExists());
 	}//end testWithoutAContainerTheLookupHasNoAnswer()
+
+	/**
+	 * The step names itself, says so when the retired schema holds no rows,
+	 * and counts a row without any id as failed.
+	 *
+	 * @return void
+	 */
+	public function testNameEmptySourceAndIdlessRow(): void {
+		self::assertSame('Move correction and deletion requests to the OpenRegister data subject request register', $this->makeStep()->getName());
+
+		$this->makeStep()->run($this->repairOutput());
+		self::assertSame(['Learniq privacy requests: no learniq data subject requests to move.'], $this->messages);
+		self::assertSame(['learniq/data-subject-request'], $this->reads);
+
+		$this->rawRows = true;
+		$idless = $this->request(id: 'x');
+		unset($idless['id']);
+		$this->rows['learniq/data-subject-request'] = [$idless];
+		$this->makeStep()->run($this->repairOutput());
+		self::assertSame([], $this->saves);
+		self::assertSame('Learniq privacy requests: 0 moved, 0 already moved, 1 failed (of 1).', end($this->messages));
+	}//end testNameEmptySourceAndIdlessRow()
 }//end class

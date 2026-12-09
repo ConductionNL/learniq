@@ -276,4 +276,20 @@ class LearningRecordOwnerStampTest extends TestCase {
 		self::assertContains(ObjectCreatingEvent::class . ' => ' . LearningRecordOwnerStamp::class, $registered);
 		self::assertContains(ObjectUpdatingEvent::class . ' => ' . LearningRecordOwnerStamp::class, $registered);
 	}//end testTheStampIsRegisteredForCreateAndUpdate()
+
+	/**
+	 * An export that names no learner, or names the requester, is the requester's own.
+	 *
+	 * @return void
+	 */
+	public function testAnExportNamingNoOneIsTheRequestersOwn(): void {
+		foreach ([[], ['learnerId' => ''], ['learnerId' => 7], ['learnerId' => 'learner']] as $named) {
+			$event = new ObjectCreatingEvent(OrEntityFactory::make($named, 'learning-record-export'));
+			$this->makeStamp(userId: 'learner', slug: 'learning-record-export')->handle($event);
+
+			self::assertFalse($event->isPropagationStopped());
+			self::assertSame('learner', $event->getModifiedData()['learnerId']);
+			self::assertSame(self::OWN_REF, $event->getModifiedData()['learnerRef']);
+		}
+	}//end testAnExportNamingNoOneIsTheRequestersOwn()
 }//end class

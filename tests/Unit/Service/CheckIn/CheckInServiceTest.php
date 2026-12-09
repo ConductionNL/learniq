@@ -317,4 +317,23 @@ class CheckInServiceTest extends TestCase {
 		$this->store->rows['session'][0]['endsAt'] = '2026-09-29T08:31:00+00:00';
 		self::assertFalse($open($late));
 	}//end testWhoMaySeeAWindowAndWhenItIsOpen()
+
+	/**
+	 * A lesson whose start is not a date cannot be late; a window without a
+	 * lesson is not found.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableStartIsPresentAndALessonlessWindowIsNotFound(): void {
+		$service = $this->service(window: ['closesAt' => null]);
+		$this->store->rows['session'][0]['startsAt'] = 'not a date';
+		$this->now += 900;
+		$outcome = $service->checkIn(windowId: 'win-1', code: $this->codes()->current(windowId: 'win-1', mode: 'rotating-qr'), userId: 'pupil-1');
+		self::assertSame(200, $outcome->status);
+		self::assertSame('present', $outcome->body['status']);
+		self::assertSame('present', $this->records()[0]['status']);
+
+		$service = $this->service(window: ['sessionId' => '']);
+		self::assertSame(404, $service->show(windowId: 'win-1', userId: 'pupil-1')->status);
+	}//end testAnUnreadableStartIsPresentAndALessonlessWindowIsNotFound()
 }//end class

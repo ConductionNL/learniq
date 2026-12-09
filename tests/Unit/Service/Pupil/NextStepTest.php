@@ -167,4 +167,27 @@ class NextStepTest extends TestCase {
 		);
 
 	}//end testNothingApplicableGivesNoStep()
+
+	/**
+	 * A moment stored as a date object is read; one missing, not text or blank is no moment.
+	 *
+	 * @return void
+	 */
+	public function testMomentsThatAreObjectsMissingOrBlank(): void {
+		$step = (new NextStep())->first(
+			slots: [],
+			visits: [
+				['id' => 'v-object-past', 'lifecycle' => 'planned', 'plannedAt' => new DateTimeImmutable('2026-10-01T10:00:00+02:00')],
+				['id' => 'v-none', 'lifecycle' => 'planned'],
+				['id' => 'v-number', 'lifecycle' => 'planned', 'plannedAt' => 1792573200],
+				['id' => 'v-blank', 'lifecycle' => 'planned', 'plannedAt' => '   '],
+				['id' => 'v-next', 'lifecycle' => 'planned', 'plannedAt' => '2026-11-03T13:30:00+01:00'],
+			],
+			flags: [],
+			now: self::now()
+		);
+
+		$this->assertSame('v-next', $step['sourceId']);
+
+	}//end testMomentsThatAreObjectsMissingOrBlank()
 }//end class

@@ -213,4 +213,27 @@ class EngagementScoreEvaluatorTest extends TestCase {
 			$undated->evaluate(learnerId: 'learner-1', courseId: 'course-1', previousActivityAt: '2026-07-01T09:00:00+00:00')
 		);
 	}//end testNoLessonTimeAndNoDatedStatement()
+
+	/**
+	 * Statements and lessons OpenRegister returns as entities count like plain rows.
+	 *
+	 * @return void
+	 */
+	public function testEntityRowsCountLikePlainRows(): void {
+		$statements = [
+			\OCA\Learniq\Tests\Support\OrEntityFactory::make(['result' => ['duration' => 'PT15M'], 'timestamp' => '2026-07-03T09:00:00+02:00'], 'xapi-statement'),
+			['result' => ['duration' => 'PT15M'], 'timestamp' => '2026-07-01T09:00:00+02:00'],
+		];
+		$lessons = [\OCA\Learniq\Tests\Support\OrEntityFactory::make(['durationMinutes' => 60], 'lesson')];
+
+		$result = $this->makeEvaluator(statements: $statements, lessons: $lessons)->evaluate(learnerId: 'learner-1', courseId: 'course-1');
+
+		self::assertSame(30.0, $result['timeOnTaskMinutes']);
+		self::assertSame('2026-07-03T09:00:00+02:00', $result['lastActivityAt']);
+		self::assertSame(
+			$this->makeEvaluator(statements: [['result' => ['duration' => 'PT15M'], 'timestamp' => '2026-07-03T09:00:00+02:00'], $statements[1]], lessons: [['durationMinutes' => 60]])
+				->evaluate(learnerId: 'learner-1', courseId: 'course-1')['score'],
+			$result['score']
+		);
+	}//end testEntityRowsCountLikePlainRows()
 }//end class

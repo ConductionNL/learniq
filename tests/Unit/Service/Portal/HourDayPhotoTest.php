@@ -202,6 +202,18 @@ class HourDayPhotoTest extends TestCase {
 			expected: ['hourWeekId' => 'w-1', 'photoKept' => false],
 			actual: $photos->keep(written: $written, photo: $photo, date: '2026-10-05')->body
 		);
+
+		$missing = $this->createMock(originalClassName: ObjectService::class);
+		$missing->method('find')->willReturn(null);
+		$missing->expects(self::never())->method('saveObject');
+		$files = $this->createMock(originalClassName: FileService::class);
+		$files->expects(self::never())->method('saveFile');
+		$gone = $this->photos(objects: $missing, files: $files);
+		self::assertSame(
+			expected: ['hourWeekId' => 'w-1', 'photoKept' => false],
+			actual: $gone->keep(written: $written, photo: $gone->photoOf(uploaded: $this->upload()), date: '2026-10-05')->body,
+			message: 'a week that is gone keeps no photo'
+		);
 	}//end testAWriteWithoutAPhotoOrAFailedKeepStaysTheDaysAnswer()
 
 	/**

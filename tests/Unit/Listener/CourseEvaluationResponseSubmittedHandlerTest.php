@@ -277,4 +277,26 @@ class CourseEvaluationResponseSubmittedHandlerTest extends TestCase {
 		self::assertTrue(true, 'No exception thrown for a missing session');
 
 	}//end testNoAuthenticatedUserIsSafeNoOp()
+
+	/**
+	 * Another event, a transition of another schema, and a caller without an invitation flip nothing.
+	 *
+	 * @return void
+	 */
+	public function testOtherEventsAndAMissingInvitationFlipNothing(): void {
+		$handler = $this->makeHandler(callerUid: 'learner-1', invitations: []);
+
+		$handler->handle(new \OCP\EventDispatcher\Event());
+
+		$other = $this->createMock(ObjectTransitionedEvent::class);
+		$other->method('getRegister')->willReturn('learniq');
+		$other->method('getSchema')->willReturn('course-evaluation-campaign');
+		$other->method('getTo')->willReturn('submitted');
+		$other->expects($this->never())->method('getObject');
+		$handler->handle($other);
+
+		$handler->handle($this->makeEvent(responseData: ['id' => 'r-1', 'campaignId' => 'camp-1', 'tenant_id' => 't-1']));
+
+		$this->assertSame([], $this->savedObjects);
+	}//end testOtherEventsAndAMissingInvitationFlipNothing()
 }//end class

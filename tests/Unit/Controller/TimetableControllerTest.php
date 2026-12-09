@@ -1029,4 +1029,33 @@ class TimetableControllerTest extends TestCase {
 
 		$this->assertSame(expected: Http::STATUS_UNAUTHORIZED, actual: $this->controller()->mentorClasses()->getStatus());
 	}//end testMentorClassesWithoutAUserIs401()
+
+	/**
+	 * The cohort timetable answers 503 when planninq stays silent.
+	 *
+	 * @return void
+	 */
+	public function testCohortTimetableWithASilentPlanninqIsUnavailable(): void {
+		$this->signInAs('jan');
+		$this->objectService->method('find')->willReturn($this->createMock(ObjectEntity::class));
+
+		$response = $this->controller(planninqLessons: [], planninqSilent: true)->cohort('c-1', $this->from, $this->to);
+
+		$this->assertSame(Http::STATUS_SERVICE_UNAVAILABLE, $response->getStatus());
+	}//end testCohortTimetableWithASilentPlanninqIsUnavailable()
+
+	/**
+	 * The cohort timetable without a signed-in user is a 401 that reads nothing.
+	 *
+	 * @return void
+	 */
+	public function testCohortTimetableWithoutAUserIsUnauthorised(): void {
+		$this->userSession->method('getUser')->willReturn(null);
+		$this->objectService->expects($this->never())->method('find');
+
+		$response = $this->controller(planninqLessons: $this->planninqLessons())->cohort('c-1', $this->from, $this->to);
+
+		$this->assertSame(Http::STATUS_UNAUTHORIZED, $response->getStatus());
+		$this->assertSame([], $this->planninqQueries);
+	}//end testCohortTimetableWithoutAUserIsUnauthorised()
 }//end class

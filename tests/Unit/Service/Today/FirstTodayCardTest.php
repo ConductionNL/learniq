@@ -213,6 +213,10 @@ class FirstTodayCardTest extends TestCase {
 		self::assertSame(expected: '2 objections are past half their decision time', actual: $open['title']);
 		self::assertSame(expected: 'Decide before 2026-10-09.', actual: $open['reason']);
 		self::assertSame(expected: 'Decide within the term.', actual: $noDay['reason']);
+		self::assertSame(
+			expected: 'The examiner has responded.',
+			actual: $this->card()->describe(card: ['role' => 'exam-committee', 'rule' => 'objection-past-half', 'count' => 1, 'decideBy' => '', 'responded' => true])['reason']
+		);
 		self::assertSame(expected: '14 results have waited five working days to be established', actual: $results['title']);
 		self::assertSame(expected: 'From 3 sittings.', actual: $results['reason']);
 		self::assertSame(expected: 'ExamSittings', actual: $results['page']);

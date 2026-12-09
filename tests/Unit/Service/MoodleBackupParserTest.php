@@ -139,4 +139,22 @@ class MoodleBackupParserTest extends TestCase {
 
 		rmdir($dir);
 	}//end rrmdir()
+
+	/**
+	 * An embedded SCORM, LTI or Lesson module keeps its own name, so the
+	 * orchestrator can report it dropped with the reason; anything else is other.
+	 *
+	 * @return void
+	 */
+	public function testEmbeddedScormAndUnknownModulesAreClassified(): void {
+		$manifest = $this->tmpDir . '/moodle_backup.xml';
+		$xml = (string)file_get_contents($manifest);
+		$xml = str_replace(['<modulename>forum</modulename>', '<modulename>url</modulename>'], ['<modulename>SCORM</modulename>', '<modulename>h5pactivity</modulename>'], $xml);
+		file_put_contents($manifest, $xml);
+
+		$byModuleId = array_column((new MoodleBackupParser())->parseManifest($this->tmpDir)['activities'], 'classification', 'identifier');
+
+		self::assertSame('scorm', $byModuleId['7']);
+		self::assertSame('other', $byModuleId['8']);
+	}//end testEmbeddedScormAndUnknownModulesAreClassified()
 }//end class

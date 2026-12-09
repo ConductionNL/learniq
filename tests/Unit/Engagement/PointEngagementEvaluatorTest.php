@@ -268,4 +268,27 @@ class PointEngagementEvaluatorTest extends TestCase {
 		self::assertSame('level-starter', $result['levelId']);
 
 	}//end testZeroAwardsStillResolvesAZeroThresholdLevel()
+
+	/**
+	 * An award read back as an entity is serialised; awards without a readable time count their
+	 * points but no activity day, so no streak and no last activity.
+	 *
+	 * @return void
+	 */
+	public function testAwardsWithoutAReadableTimeCountPointsButNoStreak(): void {
+		$now = new DateTime('2026-07-15 10:00:00', new DateTimeZone('Europe/Amsterdam'));
+
+		$awards = [
+			\OCA\Learniq\Tests\Support\OrEntityFactory::make(['points' => 3, 'awardedAt' => 'some day'], 'point-award'),
+			['points' => 2],
+		];
+
+		$result = $this->makeEvaluator(awards: $awards, levels: [], now: $now)->evaluate(learnerId: 'learner-1', tenantId: 'tenant-a');
+
+		self::assertSame(
+			['totalPoints' => 5.0, 'levelId' => null, 'currentStreakDays' => 0, 'longestStreakDays' => 0, 'lastActivityDate' => null],
+			$result
+		);
+
+	}//end testAwardsWithoutAReadableTimeCountPointsButNoStreak()
 }//end class

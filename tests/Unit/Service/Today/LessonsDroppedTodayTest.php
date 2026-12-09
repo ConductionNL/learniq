@@ -138,4 +138,22 @@ class LessonsDroppedTodayTest extends TestCase {
 
 		self::assertSame(['rows' => [], 'hours' => 0, 'teachers' => 0], $result);
 	}//end testNothingCancelled()
+
+	/**
+	 * A timetable change and a missing room give their own reason; lessons
+	 * without a subject title name only the teacher.
+	 *
+	 * @return void
+	 */
+	public function testTimetableChangeAndNoRoomWithoutSubjectTitles(): void {
+		$groups = [
+			self::group('H4b', [self::lesson('1', 'ne', '', 'cancelled', 'timetable-change')], ['ne' => 'anne']),
+			self::group('H5a', [self::lesson('2', 'ne', '', 'cancelled', 'room-unavailable')], ['ne' => 'anne']),
+		];
+
+		$result = (new LessonsDroppedToday(l10n: $this->l10n()))->rows(groups: $groups, staff: ['anne' => ['name' => 'Anne de Vries']]);
+
+		self::assertSame('Anne de Vries', $result['rows'][0]['title']);
+		self::assertSame('Timetable change. No room available. Vervalt voor H4b en H5a.', $result['rows'][0]['line']);
+	}//end testTimetableChangeAndNoRoomWithoutSubjectTitles()
 }//end class

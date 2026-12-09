@@ -232,4 +232,34 @@ class WerkprocesGradeEmitHandlerGuardsTest extends TestCase {
 		$this->assertSame('scale-1', $entry['gradeScaleId']);
 		$this->assertSame(1.0, $entry['value']);
 	}//end testAnUpdateKeepsTheExistingFieldsAndLifecycle()
+
+	/**
+	 * Another event and a transition to any state but confirmed emit nothing; an existing entry read back
+	 * as an entity is updated like an array one.
+	 *
+	 * @return void
+	 */
+	public function testOnlyAConfirmationEmitsAndAnEntityEntryIsUpdated(): void {
+		$assessment = ['id' => 'wpa-1', 'bpvPlacementId' => 'p-1', 'curriculumPlanId' => 'plan-1', 'componentId' => 'c-1', 'assessment' => 'competent'];
+		$handler    = $this->handler(
+			['learnerId' => 'l-1', 'tenant_id' => 't-1'],
+			null,
+			[OrEntityFactory::make(['id' => 'ge-2', 'learnerId' => 'l-1', 'lifecycle' => 'published', 'note' => 'kept'], 'grade-entry')]
+		);
+
+		$handler->handle(new \OCP\EventDispatcher\Event());
+		$rejected = $this->createMock(ObjectTransitionedEvent::class);
+		$rejected->method('getObject')->willReturn(OrEntityFactory::make($assessment, 'werkproces-assessment'));
+		$rejected->method('getRegister')->willReturn('learniq');
+		$rejected->method('getSchema')->willReturn('werkproces-assessment');
+		$rejected->method('getTo')->willReturn('rejected');
+		$handler->handle($rejected);
+		$this->assertSame([], $this->saved);
+
+		$handler->handle($this->confirmed($assessment));
+
+		$this->assertCount(1, $this->saved);
+		$this->assertSame('kept', $this->saved[0]['object']['note']);
+		$this->assertSame('published', $this->saved[0]['object']['lifecycle']);
+	}//end testOnlyAConfirmationEmitsAndAnEntityEntryIsUpdated()
 }//end class

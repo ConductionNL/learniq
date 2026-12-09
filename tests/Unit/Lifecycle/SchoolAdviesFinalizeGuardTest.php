@@ -173,4 +173,25 @@ class SchoolAdviesFinalizeGuardTest extends TestCase {
 		self::assertAllowed($this->guard()->check($object, 'vaststellenDefinitief', ''));
 
 	}//end testNoDoorstroomtoetsResultNeverBlocks()
+
+	/**
+	 * A level that is not on the shared ordinal cannot be compared, so the
+	 * guard never blocks on it.
+	 *
+	 * @return void
+	 */
+	public function testAnUnknownOrdinalLevelNeverBlocks(): void {
+		$object = [
+			'id' => 'advies-9',
+			'voorlopigAdviesLevel' => 'vmbo-gt',
+			'doorstroomtoetsResultLevel' => 'gymnasium-plus',
+			'definitiefAdviesLevel' => 'vmbo-gt',
+			'heroverwegingMotivation' => '',
+		];
+
+		self::assertAllowed($this->guard()->check($object, 'vaststellenDefinitief', ''));
+		self::assertAllowed(
+			$this->guard()->check(array_merge($object, ['doorstroomtoetsResultLevel' => 'havo', 'definitiefAdviesLevel' => 'mavo-x']), 'vaststellenDefinitief', '')
+		);
+	}//end testAnUnknownOrdinalLevelNeverBlocks()
 }//end class

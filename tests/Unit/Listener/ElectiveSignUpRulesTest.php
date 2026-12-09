@@ -336,4 +336,20 @@ class ElectiveSignUpRulesTest extends TestCase {
 		self::assertSame(['message' => ElectiveSignUpRules::UNCHECKED], $broken->getErrors());
 		self::assertSame([], $broken->getModifiedData());
 	}//end testOnlyCheckedWritesAreStampedAndAFailingCheckRefuses()
+
+	/**
+	 * An admin may always write; a sign-up for an offer that does not exist
+	 * names no lesson of it.
+	 *
+	 * @return void
+	 */
+	public function testAnAdminAlwaysWritesAndAnUnknownOfferHasNoLesson(): void {
+		$rules = $this->rules('j.bakker', ['learners']);
+		$now = new DateTimeImmutable();
+		$learner = ['uid' => 'j.bakker', 'admin' => false, 'staff' => false, 'integration' => false, 'via' => 'learner'];
+		$unknown = ['offerId' => 'offer-9', 'sessionId' => 'lesson-1', 'learnerId' => 'j.bakker'];
+
+		self::assertNull($rules->refusal(signUp: $unknown, caller: ['admin' => true] + $learner, now: $now));
+		self::assertSame(ElectiveSignUpRules::NOT_IN_OFFER, $rules->refusal(signUp: $unknown, caller: $learner, now: $now));
+	}//end testAnAdminAlwaysWritesAndAnUnknownOfferHasNoLesson()
 }//end class

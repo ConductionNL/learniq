@@ -54,6 +54,7 @@ class GradeNoticeTest extends TestCase {
 		self::assertSame('Je cijfer voor de PO Engels staat erin', GradeNotice::subject(componentLabel: 'PO', courseName: 'Engels'));
 		self::assertSame('Je cijfer voor Engels staat erin', GradeNotice::subject(componentLabel: '', courseName: 'Engels'));
 		self::assertSame('Je nieuwe cijfer staat erin', GradeNotice::subject(componentLabel: '', courseName: ''));
+		self::assertSame('Je cijfer voor de leestoets staat erin', GradeNotice::subject(componentLabel: 'Leestoets', courseName: ''));
 	}//end testALongerTestNameAndAnAbbreviation()
 
 	/**

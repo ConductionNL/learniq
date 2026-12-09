@@ -66,7 +66,7 @@ class HourPlanControllerTest extends TestCase {
 
 		$session->method('getUser')->willReturn($user);
 		$groupManager = $this->createMock(originalClassName: IGroupManager::class);
-		$groupManager->method('isAdmin')->willReturn(false);
+		$groupManager->method('isAdmin')->willReturnCallback(static fn (string $u): bool => in_array('admin', $groups, true));
 		$groupManager->method('isInGroup')->willReturnCallback(static fn (string $u, string $g): bool => in_array($g, $groups, true));
 		$service = $this->createMock(originalClassName: HourPlanActivityService::class);
 		$service->method('intakeYearOf')->willReturnCallback(
@@ -137,6 +137,11 @@ class HourPlanControllerTest extends TestCase {
 		self::assertSame(
 			expected: Http::STATUS_BAD_REQUEST,
 			actual: $this->controller(uid: 'coord', groups: ['instructors'])->activities(academicYear: '2026')->getStatus()
+		);
+		self::assertSame(
+			expected: Http::STATUS_OK,
+			actual: $this->controller(uid: 'root', groups: ['admin'])->activities(academicYear: '2026-2027')->getStatus(),
+			message: 'an admin reads them without a staff group'
 		);
 	}//end testStaffReadsTheActivities()
 

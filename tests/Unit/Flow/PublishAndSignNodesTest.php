@@ -316,6 +316,10 @@ class PublishAndSignNodesTest extends TestCase {
 		self::assertSame([$store], $event->nodes);
 		self::assertSame('learniq.store-package', $event->nodes[0]->getId());
 		self::assertSame([StorePackageNode::class, IssueCredentialNode::class], LearniqFlowNodeListener::NODES);
+
+		$untouched = $this->createMock(ContainerInterface::class);
+		$untouched->expects(self::never())->method('get');
+		(new LearniqFlowNodeListener($untouched, $this->createMock(LoggerInterface::class)))->handle(new \OCP\EventDispatcher\Event());
 	}//end testTheListenerRegistersTheNodesAndSkipsABrokenOne()
 
 	/**

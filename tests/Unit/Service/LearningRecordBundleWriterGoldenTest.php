@@ -192,4 +192,19 @@ class LearningRecordBundleWriterGoldenTest extends TestCase {
 			$this->warnings
 		);
 	}//end testAFailedWriteIsNullWithAWarning()
+
+	/**
+	 * Without an owner, or with a bundle that is not valid UTF-8, nothing is
+	 * written and nothing is asked of Files.
+	 *
+	 * @return void
+	 */
+	public function testNoOwnerOrAnUnencodableBundleWritesNothing(): void {
+		$writer = $this->writer();
+
+		self::assertNull($writer->write(bundle: ['a' => 1], ownerUid: '', tenantId: 't-1', exportId: 'e-1'));
+		self::assertNull($writer->write(bundle: ['name' => "\xB1\x31"], ownerUid: 'u', tenantId: 't-1', exportId: 'e-1'));
+		self::assertSame([], $this->calls);
+		self::assertSame([], $this->warnings);
+	}//end testNoOwnerOrAnUnencodableBundleWritesNothing()
 }//end class

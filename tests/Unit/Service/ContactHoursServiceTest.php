@@ -57,10 +57,12 @@ class ContactHoursServiceTest extends TestCase {
 	 * The service over MV2A.
 	 *
 	 * @param bool $withPlan Whether MV2A has an active hour plan.
+	 * @param int  $margin   The margin setting.
+	 * @param array<int, array<string, mixed>> $extraSessions Lessons added to MV2A's timetable.
 	 *
 	 * @return ContactHoursService
 	 */
-	private function service(bool $withPlan=true, int $margin=10): ContactHoursService {
+	private function service(bool $withPlan=true, int $margin=10, array $extraSessions=[]): ContactHoursService {
 		$reader = $this->createMock(ContactHoursReader::class);
 		$reader->method('cohorts')->willReturn([['id' => 'mv2a', 'name' => 'MV2A', 'academicYear' => '2026-2027', 'learnerIds' => ['r.visser', 's.bos']]]);
 		$reader->method('courseNames')->willReturn(['eng' => 'Engels', 'mkt' => 'Marketing']);
@@ -83,6 +85,8 @@ class ContactHoursServiceTest extends TestCase {
 
 		// A lesson outside the window does not count.
 		$sessions[] = ['id' => 'eng-late', 'cohortId' => 'mv2a', 'courseId' => 'eng', 'startsAt' => '2027-03-01T09:00:00+01:00', 'endsAt' => '2027-03-01T10:00:00+01:00'];
+
+		$sessions = array_merge($sessions, $extraSessions);
 
 		$records = [];
 		for ($i = 0; $i < 40; $i++) {
@@ -201,4 +205,17 @@ class ContactHoursServiceTest extends TestCase {
 			self::assertSame($expected, $actual[$name], $name);
 		}
 	}//end testReportsMatchGolden()
+
+	/**
+	 * A lesson whose course cannot be named, by id or by subject, is not given to any course.
+	 *
+	 * @return void
+	 */
+	public function testALessonWithoutAKnownCourseIsNotGiven(): void {
+		$unknown = ['id' => 'gym-1', 'cohortId' => 'mv2a', 'subject' => 'Gym', 'startsAt' => '2026-09-08T13:00:00+02:00', 'endsAt' => '2026-09-08T14:00:00+02:00', 'lifecycle' => 'completed'];
+		$cohort  = $this->service(extraSessions: [$unknown])->forPeriod('2026-09-01', '2027-01-29')['cohorts'][0];
+
+		self::assertSame(['Engels', 'Marketing'], array_column($cohort['courses'], 'courseName'));
+		self::assertSame(57.0, $cohort['courses'][0]['given']);
+	}//end testALessonWithoutAKnownCourseIsNotGiven()
 }//end class

@@ -165,4 +165,19 @@ class OpenMaterialControllerTest extends TestCase {
 		$this->assertSame(expected: Http::STATUS_UNAUTHORIZED, actual: $this->controller(['loggedIn' => false])->panel()->getStatus());
 		$this->assertSame(expected: Http::STATUS_OK, actual: $this->controller()->panel()->getStatus());
 	}//end testThePanelNeedsASession()
+
+	public function testAnAddWhileTheSourceIsDownIs503(): void {
+		$this->imports->method('add')->willThrowException(new IntegriqUnavailableException('Edurep did not answer.'));
+
+		$response = $this->controller()->add();
+
+		$this->assertSame(expected: Http::STATUS_SERVICE_UNAVAILABLE, actual: $response->getStatus());
+		$this->assertStringContainsString(needle: 'Edurep did not answer.', haystack: (string)json_encode($response->getData()));
+	}//end testAnAddWhileTheSourceIsDownIs503()
+
+	public function testARecordOfASwitchedOffSourceIsNotRead(): void {
+		$this->search->expects($this->never())->method('record');
+
+		$this->assertSame(expected: Http::STATUS_FORBIDDEN, actual: $this->controller(['enabled' => false])->record()->getStatus());
+	}//end testARecordOfASwitchedOffSourceIsNotRead()
 }//end class

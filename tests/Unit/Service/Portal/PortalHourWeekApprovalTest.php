@@ -342,6 +342,24 @@ class PortalHourWeekApprovalTest extends TestCase {
 	}//end testAnotherTrainersStudentIsRefused()
 
 	/**
+	 * A known trainer of another student is refused as not hers, and so is a week whose placement is gone.
+	 *
+	 * @return void
+	 */
+	public function testAKnownTrainerOfAnotherStudentIsRefused(): void {
+		$approvals = $this->approvals();
+		$this->store->rows['praktijkopleider'][] = ['id' => self::OTHER_TRAINER, 'givenName' => 'Piet', 'familyName' => 'de Vries', 'active' => true];
+
+		$outcome = $approvals->approve(trainerRef: self::OTHER_TRAINER, trust: 'low', body: ['hourWeekId' => self::WEEK, 'hoursApproved' => 0]);
+		self::assertSame(403, $outcome->status);
+		self::assertSame(['error' => 'not_your_student'], $outcome->body);
+
+		$this->store->rows['bpv-placement'] = [];
+		self::assertSame(['error' => 'not_your_student'], $approvals->approve(trainerRef: self::TRAINER, trust: 'low', body: ['hourWeekId' => self::WEEK, 'hoursApproved' => 0])->body);
+		self::assertArrayNotHasKey('hoursApproved', $this->store->rows['bpv-hour-week'][0]);
+	}//end testAKnownTrainerOfAnotherStudentIsRefused()
+
+	/**
 	 * A school that demands eHerkenning refuses an approval from a session
 	 * below its floor, and names the level it wants.
 	 *

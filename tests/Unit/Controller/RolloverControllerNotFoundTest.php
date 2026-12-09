@@ -160,4 +160,28 @@ class RolloverControllerNotFoundTest extends TestCase {
 
 		self::assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
 	}//end testProposeMappingRequiresAFromAcademicYear()
+
+	/**
+	 * Without a session the preview is a 401 and nothing is read.
+	 *
+	 * @return void
+	 */
+	public function testPreviewWithoutASessionIsUnauthorised(): void {
+		$objectService = $this->createMock(ObjectService::class);
+		$objectService->expects(self::never())->method('find');
+		$actionAuth = $this->createMock(ActionAuthService::class);
+		$actionAuth->expects(self::never())->method('requireAction');
+
+		$response = (new RolloverController(
+			request: $this->createMock(IRequest::class),
+			userSession: $this->createMock(IUserSession::class),
+			actionAuth: $actionAuth,
+			rolloverService: $this->createMock(RolloverService::class),
+			objectService: $objectService,
+			callerTenant: $this->createMock(CallerTenantResolver::class),
+		))->preview('plan-1');
+
+		self::assertSame(Http::STATUS_UNAUTHORIZED, $response->getStatus());
+		self::assertSame(['error' => 'Not authenticated'], $response->getData());
+	}//end testPreviewWithoutASessionIsUnauthorised()
 }//end class

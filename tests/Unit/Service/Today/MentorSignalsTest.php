@@ -247,4 +247,31 @@ class MentorSignalsTest extends TestCase {
 
 		self::assertSame(expected: ['New note from k.devries', 'New note from Anouk Visser'], actual: array_column($rows, 'what'));
 	}//end testANoteAuthorWithoutNameOrQualification()
+
+	/**
+	 * A grade's own pass mark decides whether it fails; an illness report
+	 * whose dates cannot be read adds no day beyond today.
+	 *
+	 * @return void
+	 */
+	public function testAnOwnPassMarkAndAnUnreadableIllnessReport(): void {
+		$sources = [
+			'finalGrades' => [
+				['learnerId' => 'fenna', 'courseName' => 'Wiskunde B', 'value' => 6.0, 'passMark' => 6.5],
+				['learnerId' => 'lisa', 'courseName' => 'Wiskunde B', 'value' => 5.0, 'passMark' => 4.5],
+			],
+			'reports' => [['learnerId' => 'daan', 'reasonKind' => 'illness', 'lifecycle' => 'approved', 'dateFrom' => 'last week']],
+		];
+
+		$signals = (new MentorSignals())->signals(
+			pupils: ['fenna' => true, 'lisa' => true, 'daan' => true],
+			reportRows: self::reportRows(),
+			sources: $sources,
+			uid: 'pieter',
+			today: self::TODAY
+		);
+
+		self::assertSame(expected: [['fenna', 'grades'], ['daan', 'illness']], actual: array_map(static fn (array $signal): array => [$signal['learnerId'], $signal['kind']], $signals));
+		self::assertSame(expected: 1, actual: $signals[1]['days']);
+	}//end testAnOwnPassMarkAndAnUnreadableIllnessReport()
 }//end class

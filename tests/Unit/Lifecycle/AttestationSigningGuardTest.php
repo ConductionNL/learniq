@@ -328,4 +328,22 @@ class AttestationSigningGuardTest extends TestCase {
 	public function testStaffSigningIsNotAskedForTheLearnersConfirmation(): void {
 		$this->assertTrue(condition: $this->completedGuard()->check($this->attestationObject(), 'sign', 'hr-officer')->isAllowed());
 	}//end testStaffSigningIsNotAskedForTheLearnersConfirmation()
+
+	/**
+	 * Through checkTransition() the learner and lesson are the stored
+	 * attestation's: a payload that drops its lessonId is judged on the stored one.
+	 *
+	 * @return void
+	 */
+	public function testTheStoredAttestationNamesTheLesson(): void {
+		$payload = array_merge($this->attestationObject(), ['readAndUnderstood' => true]);
+		unset($payload['lessonId']);
+		$stored = new \OCA\OpenRegister\Db\ObjectEntity();
+		$stored->setObject($this->attestationObject());
+
+		$this->assertFalse(condition: $this->completedGuard()->check($payload, 'sign', 'learner-7')->isAllowed());
+		$this->assertTrue(
+			condition: $this->completedGuard()->checkTransition(new \OCA\OpenRegister\Lifecycle\LifecycleGuardContext(object: $payload, stored: $stored, action: 'sign', userId: 'learner-7'))->isAllowed()
+		);
+	}//end testTheStoredAttestationNamesTheLesson()
 }//end class

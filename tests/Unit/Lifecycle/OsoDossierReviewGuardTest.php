@@ -125,4 +125,20 @@ class OsoDossierReviewGuardTest extends TestCase {
 			self::assertCount($queries, $this->queries, $label);
 		}
 	}//end testEveryRefusalIsLoggedAndDenied()
+
+	/**
+	 * Through checkTransition() the child is the stored review's: a parent
+	 * cannot point the review at another child she is listed for.
+	 *
+	 * @return void
+	 */
+	public function testTheStoredReviewNamesTheChild(): void {
+		$guard = $this->guard([['ncUserId' => 'kind-1', 'parentIds' => ['ouder-1']]]);
+		$stored = new \OCA\OpenRegister\Db\ObjectEntity();
+		$stored->setObject(['id' => 'r-1', 'learnerUserId' => 'kind-2']);
+
+		$guard->checkTransition(new \OCA\OpenRegister\Lifecycle\LifecycleGuardContext(object: ['id' => 'r-1', 'learnerUserId' => 'kind-1'], stored: $stored, action: 'approve', userId: 'ouder-1'));
+
+		self::assertSame('kind-2', $this->queries[0]['filters']['ncUserId']);
+	}//end testTheStoredReviewNamesTheChild()
 }//end class

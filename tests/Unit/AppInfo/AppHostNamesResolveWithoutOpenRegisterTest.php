@@ -72,4 +72,22 @@ final class AppHostNamesResolveWithoutOpenRegisterTest extends TestCase {
 		$this->assertSame(expected: 'learniq', actual: $section->getID());
 
 	}//end testInertSectionKeepsTheId()
+
+	/**
+	 * The inert form is a blank learniq template at the AppHost's priority, with no name.
+	 *
+	 * @return void
+	 */
+	public function testInertAdminSettingsFormPriorityAndName(): void {
+		$settings = new AdminSettings();
+		$form = $settings->getForm();
+
+		$this->assertSame(expected: 'learniq', actual: $form->getApp());
+		$this->assertSame(expected: 'index', actual: $form->getTemplateName());
+		$this->assertSame(expected: [], actual: $form->getParams());
+		$this->assertSame(expected: \OCP\AppFramework\Http\TemplateResponse::RENDER_AS_BLANK, actual: $form->getRenderAs());
+		$this->assertSame(expected: 10, actual: $settings->getPriority());
+		$this->assertNull(actual: $settings->getName());
+
+	}//end testInertAdminSettingsFormPriorityAndName()
 }//end class

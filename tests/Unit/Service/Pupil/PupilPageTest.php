@@ -127,9 +127,11 @@ class PupilPageTest extends TestCase {
 			cohort: [
 				'teacherIds' => ['daan', 'els'],
 				'teacherAssignments' => [
+					['role' => 'duo-partner'],
 					['teacherId' => 'els', 'role' => 'duo-partner'],
 					['teacherId' => 'daan', 'role' => 'primary'],
 					['teacherId' => 'other', 'role' => 'primary'],
+					['teacherId' => 'gym', 'role' => 'subject'],
 					'not-an-array',
 				],
 			],

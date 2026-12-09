@@ -160,4 +160,46 @@ class ScormPackageFilesTest extends TestCase {
 		$this->assertNull(ScormPackageFiles::packageOf(contentRef: '/Learniq/t-1/c-9/scorm/../x.html'));
 		$this->assertNull(ScormPackageFiles::packageOf(contentRef: 'Voorbeeld Contentref 1'));
 	}//end testPackageOf()
+
+	/**
+	 * A report read as an entity names the importer; a folder at the path is
+	 * no file; a report read that fails reads nothing.
+	 *
+	 * @return void
+	 */
+	public function testEntityReportsFoldersAndAFailedReportRead(): void {
+		$objects = $this->createMock(ObjectService::class);
+		$objects->method('findAll')->willReturn([\OCA\Learniq\Tests\Support\OrEntityFactory::make(['importedBy' => 'admin', 'courseId' => 'c-1'], 'course-package-import-report')]);
+		$folder = $this->createMock(Folder::class);
+		$folder->method('get')->willReturnCallback(
+			fn (string $path) => $path === 'Learniq/default/c-1/scorm/sub' ? $this->createMock(Folder::class) : $this->fileWith('entity')
+		);
+		$root = $this->createMock(IRootFolder::class);
+		$root->expects(self::exactly(2))->method('getUserFolder')->with('admin')->willReturn($folder);
+		$service = new ScormPackageFiles(objectService: $objects, rootFolder: $root);
+
+		$this->assertSame('entity', $service->read(lesson: self::lesson(), path: 'index.html')['content']);
+		$this->assertNull($service->read(lesson: self::lesson(), path: 'sub'));
+
+		$failing = $this->createMock(ObjectService::class);
+		$failing->method('findAll')->willThrowException(new \RuntimeException('register down'));
+		$untouched = $this->createMock(IRootFolder::class);
+		$untouched->expects(self::never())->method('getUserFolder');
+		$this->assertNull((new ScormPackageFiles(objectService: $failing, rootFolder: $untouched))->read(lesson: self::lesson(), path: 'index.html'));
+	}//end testEntityReportsFoldersAndAFailedReportRead()
+
+	/**
+	 * A file double with this content.
+	 *
+	 * @param string $content The content.
+	 *
+	 * @return File
+	 */
+	private function fileWith(string $content): File {
+		$file = $this->createMock(File::class);
+		$file->method('getContent')->willReturn($content);
+		$file->method('getMimetype')->willReturn('text/html');
+		$file->method('getName')->willReturn('index.html');
+		return $file;
+	}//end fileWith()
 }//end class

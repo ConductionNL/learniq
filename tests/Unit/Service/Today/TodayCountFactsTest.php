@@ -150,6 +150,10 @@ class TodayCountFactsTest extends TestCase {
 		$answer = $facts->insufficientPerYear(finalGrades: $grades, cohorts: $cohorts);
 		self::assertSame(expected: ['count' => 3, 'perYear' => [0 => 1, 4 => 1, 5 => 1]], actual: $answer);
 		self::assertSame(expected: ['count' => 0, 'perYear' => []], actual: $facts->insufficientPerYear(finalGrades: [], cohorts: $cohorts));
+
+		// A group without a whole programme year places nobody: noor stays in year 0.
+		$untyped = array_merge([['programmeYear' => '6', 'learnerIds' => ['noor']]], $cohorts);
+		self::assertSame(expected: $answer, actual: $facts->insufficientPerYear(finalGrades: $grades, cohorts: $untyped));
 	}//end testInsufficientPerYearCountsPupilsWithThreeOrMore()
 
 	/**

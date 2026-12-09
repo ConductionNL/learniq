@@ -280,4 +280,38 @@ class BsaDecisionGuardTest extends TestCase {
 			$actual
 		);
 	}//end testEachOutcomeQueriesAndLogsAsRecorded()
+
+	/**
+	 * Through checkTransition() the learner, programme and year come from the
+	 * stored decision, so a payload naming another learner is checked against
+	 * the stored learner's warnings.
+	 *
+	 * @return void
+	 */
+	public function testTheStoredOwnershipFieldsDecideThroughTheTransition(): void {
+		$queries = [];
+		$objectService = $this->createMock(ObjectService::class);
+		$objectService->method('findAll')->willReturnCallback(
+			function (array $config) use (&$queries): array {
+				$queries[] = $config;
+				return [];
+			}
+		);
+		$stored = new \OCA\OpenRegister\Db\ObjectEntity();
+		$stored->setObject($this->decisionObject('drafted'));
+		$payload = array_merge(
+			$this->decisionObject('negative', 'Reason.'),
+			['learnerId' => 'learner-other', 'programmeId' => 'programme-x', 'academicYear' => '1999-2000']
+		);
+
+		$verdict = $this->makeGuard($objectService, $this->createMock(TenantKeyService::class))->checkTransition(
+			new \OCA\OpenRegister\Lifecycle\LifecycleGuardContext(object: $payload, stored: $stored, action: 'decide', userId: 'advisor-1')
+		);
+
+		self::assertFalse($verdict->isAllowed());
+		self::assertCount(1, $queries);
+		self::assertSame('learner-7', $queries[0]['filters']['learnerId']);
+		self::assertSame('programme-1', $queries[0]['filters']['programmeId']);
+		self::assertSame('2026-2027', $queries[0]['filters']['academicYear']);
+	}//end testTheStoredOwnershipFieldsDecideThroughTheTransition()
 }//end class

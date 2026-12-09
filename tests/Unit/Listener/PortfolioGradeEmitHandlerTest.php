@@ -270,4 +270,24 @@ class PortfolioGradeEmitHandlerTest extends TestCase {
 		$this->assertCount(0, $this->savedObjects);
 
 	}//end testIgnoresUnrelatedEvents()
+
+	/**
+	 * Another event, and a portfolio moving to any state but graded, emit nothing.
+	 *
+	 * @return void
+	 */
+	public function testOnlyGradingEmits(): void {
+		$handler = $this->makeHandler(['id' => 'plan-1', 'gradeScaleId' => 'scale-numeric']);
+		$handler->handle(new \OCP\EventDispatcher\Event());
+
+		$event = $this->createMock(ObjectTransitionedEvent::class);
+		$event->method('getRegister')->willReturn('learniq');
+		$event->method('getSchema')->willReturn('portfolio');
+		$event->method('getTo')->willReturn('submitted');
+		$event->expects($this->never())->method('getObject');
+		$handler->handle($event);
+
+		$this->assertCount(0, $this->savedObjects);
+
+	}//end testOnlyGradingEmits()
 }//end class
