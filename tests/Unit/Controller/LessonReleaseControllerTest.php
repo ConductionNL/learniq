@@ -79,6 +79,13 @@ class LessonReleaseControllerTest extends TestCase {
 	}//end setUp()
 
 	/**
+	 * Whether findAll() answers plain arrays instead of entities.
+	 *
+	 * @var bool
+	 */
+	private bool $findAllAnswersArrays = false;
+
+	/**
 	 * Seed a record into the fake datastore.
 	 *
 	 * @param string $schema Schema slug.
@@ -157,6 +164,10 @@ class LessonReleaseControllerTest extends TestCase {
 					)
 				);
 
+				if ($this->findAllAnswersArrays === true) {
+					return $rows;
+				}
+
 				return OrEntityFactory::makeMany($rows, (string)$schema);
 			}
 		);
@@ -199,6 +210,24 @@ class LessonReleaseControllerTest extends TestCase {
 		self::assertSame('Complete "Lesson A" first.', $response->getData()['reason']);
 
 	}//end testEnrolledLearnerGetsRealDecision()
+
+	/**
+	 * An Enrolment that findAll() answers as a plain array still counts as the learner's own.
+	 *
+	 * @return void
+	 */
+	public function testAnEnrolmentAnsweredAsAnArrayStillCounts(): void {
+		$this->findAllAnswersArrays = true;
+		$this->seed('lesson', ['id' => 'lesson-1', 'courseId' => 'course-1', 'tenant_id' => 'tenant-a']);
+		$this->seed('enrolment', ['id' => 'enrolment-1', 'learnerId' => 'learner-1', 'courseId' => 'course-1']);
+		$this->signInAs('learner-1');
+
+		$response = $this->controller(['available' => false, 'reason' => 'Not yet.', 'availableAt' => null])->status('lesson-1');
+
+		self::assertSame(Http::STATUS_OK, $response->getStatus());
+		self::assertSame('Not yet.', $response->getData()['reason']);
+
+	}//end testAnEnrolmentAnsweredAsAnArrayStillCounts()
 
 	/**
 	 * A non-enrolled, non-staff caller is denied with 403.

@@ -197,4 +197,31 @@ class IntegriqLeerbedrijfVerificationTest extends TestCase {
 		$this->assertSame(expected: ['refusal' => 'source-unavailable'], actual: $result['raw']);
 		$this->assertSame(expected: [['sbb', 'error']], actual: $this->observed);
 	}//end testASourceThatDoesNotAnswerIsPendingAndAnError()
+
+	/**
+	 * An integriq whose lookup class is no event: pending and unavailable, nothing dispatched.
+	 *
+	 * Runs in its own process: the foreign class takes the place of the contract copy there only.
+	 *
+	 * @runInSeparateProcess
+	 * @preserveGlobalState disabled
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-11-28-workplace-leerbedrijf-check-through-integriq/specs/bpv/spec.md#requirement-a-missing-integration-fails-closed
+	 */
+	public function testAnIntegriqLookupClassThatIsNoEventIsPending(): void {
+		eval('namespace OCA\Integriq\Event; class TrainingCompanyLookupRequestedEvent { public function __construct(mixed ...$arguments) {} }');
+		$dispatched = false;
+		$result     = $this->provider(
+			handler: static function () use (&$dispatched): void {
+				$dispatched = true;
+			}
+		)->verify(kvkOrErkenningNumber: '12345678');
+
+		$this->assertFalse(condition: $dispatched);
+		$this->assertSame(expected: 'pending', actual: $result['status']);
+		$this->assertSame(expected: IntegriqLeerbedrijfVerification::REASON_NO_INTEGRIQ, actual: $result['reason']);
+		$this->assertSame(expected: [['sbb', 'unavailable']], actual: $this->observed);
+	}//end testAnIntegriqLookupClassThatIsNoEventIsPending()
 }//end class
