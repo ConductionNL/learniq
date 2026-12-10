@@ -525,7 +525,11 @@ OC.L10N.register(
         "_%n pupil has been reminded to choose a time._::_%n pupils have been reminded to choose a time._": ["%n ученик получи напомняне да избере час.","%n ученици получиха напомняне да изберат час."],
         "_%n lesson hour_::_%n lesson hours_": ["%n учебен час","%n учебни часа"],
         "_of %n talk planned_::_of %n talks planned_": ["от %n планиран разговор","от %n планирани разговора"],
-        "_%n new_::_%n new_": ["%n нова","%n нови"]
+        "_%n new_::_%n new_": ["%n нова","%n нови"],
+        "This week": "Тази седмица",
+        "Timetable options": "Настройки на разписанието",
+        "{from} through {to}": "от {from} до {to}",
+        "Click a lesson for its attendance, homework and pupils. Changes come from the timetabling office and show here at once.": "Щракнете върху час за присъствие, домашни и ученици. Промените идват от отдела по разписанието и се показват тук веднага."
     },
     "nplurals=2; plural=(n != 1);"
 )

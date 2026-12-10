@@ -525,7 +525,11 @@ OC.L10N.register(
         "_%n pupil has been reminded to choose a time._::_%n pupils have been reminded to choose a time._": ["%n nemandi hefur fengið áminningu um að velja tíma.","%n nemendur hafa fengið áminningu um að velja tíma."],
         "_%n lesson hour_::_%n lesson hours_": ["%n kennslustund","%n kennslustundir"],
         "_of %n talk planned_::_of %n talks planned_": ["af %n fyrirhuguðu viðtali","af %n fyrirhuguðum viðtölum"],
-        "_%n new_::_%n new_": ["%n ný","%n nýjar"]
+        "_%n new_::_%n new_": ["%n ný","%n nýjar"],
+        "This week": "Þessi vika",
+        "Timetable options": "Valkostir stundaskrár",
+        "{from} through {to}": "{from} til {to}",
+        "Click a lesson for its attendance, homework and pupils. Changes come from the timetabling office and show here at once.": "Smelltu á kennslustund til að sjá mætingu, heimavinnu og nemendur. Breytingar koma frá stundaskrárskrifstofunni og birtast hér strax."
     },
     "nplurals=2; plural=(n != 1);"
 )

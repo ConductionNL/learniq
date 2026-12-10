@@ -525,7 +525,11 @@ OC.L10N.register(
         "_%n pupil has been reminded to choose a time._::_%n pupils have been reminded to choose a time._": ["%n tanuló emlékeztetőt kapott, hogy válasszon időpontot.","%n tanuló emlékeztetőt kapott, hogy válasszon időpontot."],
         "_%n lesson hour_::_%n lesson hours_": ["%n tanóra","%n tanóra"],
         "_of %n talk planned_::_of %n talks planned_": ["/ %n tervezett beszélgetés","/ %n tervezett beszélgetés"],
-        "_%n new_::_%n new_": ["%n új","%n új"]
+        "_%n new_::_%n new_": ["%n új","%n új"],
+        "This week": "Ez a hét",
+        "Timetable options": "Órarend beállításai",
+        "{from} through {to}": "{from} – {to}",
+        "Click a lesson for its attendance, homework and pupils. Changes come from the timetabling office and show here at once.": "Kattintson egy órára a jelenlétért, a házi feladatért és a tanulókért. A változások az órarendirodától érkeznek, és azonnal megjelennek itt."
     },
     "nplurals=2; plural=(n != 1);"
 )

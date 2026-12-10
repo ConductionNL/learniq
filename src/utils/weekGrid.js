@@ -191,12 +191,19 @@ function gridItem(session, translate) {
 		return null
 	}
 	const pill = changePill(session, translate)
+	const group = groupName(session)
+	const title = textOf(session.title)
+	// Board vaartveld/LqBoard: the group leads ("H4b"), the subject and the
+	// room follow on one line ("Nederlands · 1.12"). Without a group the
+	// lesson's own title leads.
+	const lead = group !== '' ? group : (title || translate('Untitled session'))
+	const subject = group !== '' && title !== group ? title : ''
 	return {
 		key: String(session.id ?? `${date}|${start}|${session.title ?? ''}`),
 		date,
 		row: start,
-		title: session.title || translate('Untitled session'),
-		meta: [groupName(session), placeLine(session, pill, translate)].filter((part) => part !== ''),
+		title: lead,
+		meta: [subject, placeLine(session, pill, translate)].filter((part) => part !== '').join(' · '),
 		pill,
 		session,
 	}
@@ -251,4 +258,52 @@ export function timetableScopes(classes, translate) {
 		scopes.push({ id, label: translate('Mentor class {name}', { name }) })
 	}
 	return scopes
+}
+
+/**
+ * The working days of a week in words, as board vaartveld/LqBoard reads them:
+ * "maandag 5 tot en met vrijdag 9 oktober". The month is named once when
+ * Monday and Friday share it.
+ *
+ * @param {Date} monday The Monday of the week.
+ * @param {string} locale The reader's language, such as `nl` or `en`.
+ * @param {(text: string, vars?: object) => string} translate The translate function.
+ * @return {string} The range, or '' for an invalid date.
+ * @spec openspec/specs/personal-timetable/spec.md#requirement-a-teacher-reads-her-week-as-day-columns-and-lesson-hours
+ */
+export function weekRangeWords(monday, locale, translate) {
+	if (!(monday instanceof Date) || Number.isNaN(monday.getTime())) {
+		return ''
+	}
+	const friday = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + 4)
+	const sameMonth = friday.getMonth() === monday.getMonth()
+	// A bare `en` formats month-first in some engines ("5 Monday"); the board's
+	// English reads day-first ("Monday 5 to Friday 9 October").
+	const tag = locale === 'en' ? 'en-GB' : locale
+	const format = (date, withMonth) => {
+		const options = withMonth
+			? { weekday: 'long', day: 'numeric', month: 'long' }
+			: { weekday: 'long', day: 'numeric' }
+		try {
+			return new Intl.DateTimeFormat(tag || undefined, options).format(date)
+		} catch {
+			return new Intl.DateTimeFormat(undefined, options).format(date)
+		}
+	}
+	return translate('{from} through {to}', { from: format(monday, !sameMonth), to: format(friday, true) })
+}
+
+/** The segments whose week is a school's lesson hours. */
+const LESSON_HOUR_SEGMENTS = ['po', 'vo']
+
+/**
+ * How My timetable opens: a school (po, vo) reads its week as lesson hours,
+ * as board vaartveld/LqBoard draws it; any other segment opens on the week list.
+ *
+ * @param {unknown} segment The workspace segment.
+ * @return {string} `grid` or `week`.
+ * @spec openspec/specs/personal-timetable/spec.md#requirement-a-teacher-reads-her-week-as-day-columns-and-lesson-hours
+ */
+export function defaultTimetableMode(segment) {
+	return LESSON_HOUR_SEGMENTS.includes(segment) ? 'grid' : 'week'
 }

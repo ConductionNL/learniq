@@ -525,7 +525,11 @@ OC.L10N.register(
         "_%n pupil has been reminded to choose a time._::_%n pupils have been reminded to choose a time._": ["%n elev har fået en påmindelse om at vælge et tidspunkt.","%n elever har fået en påmindelse om at vælge et tidspunkt."],
         "_%n lesson hour_::_%n lesson hours_": ["%n lektion","%n lektioner"],
         "_of %n talk planned_::_of %n talks planned_": ["af %n planlagt samtale","af %n planlagte samtaler"],
-        "_%n new_::_%n new_": ["%n ny","%n nye"]
+        "_%n new_::_%n new_": ["%n ny","%n nye"],
+        "This week": "Denne uge",
+        "Timetable options": "Indstillinger for skemaet",
+        "{from} through {to}": "{from} til {to}",
+        "Click a lesson for its attendance, homework and pupils. Changes come from the timetabling office and show here at once.": "Klik på en lektion for fremmøde, lektier og elever. Ændringer kommer fra skemakontoret og vises her med det samme."
     },
     "nplurals=2; plural=(n != 1);"
 )

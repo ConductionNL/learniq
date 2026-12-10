@@ -40,7 +40,8 @@
                             "authorId": ""
                         }
                     ],
-                    "canAddNote": false
+                    "canAddNote": false,
+                    "cohortName": "4H1"
                 },
                 {
                     "id": "s-3",
@@ -67,7 +68,8 @@
                     "source": "learniq",
                     "onlineMeetingUrl": null,
                     "notes": [],
-                    "canAddNote": false
+                    "canAddNote": false,
+                    "cohortName": "5V2"
                 },
                 {
                     "id": "s-9",
@@ -94,7 +96,8 @@
                     "source": "learniq",
                     "onlineMeetingUrl": null,
                     "notes": [],
-                    "canAddNote": false
+                    "canAddNote": false,
+                    "cohortName": ""
                 }
             ],
             "source": "fake"
@@ -198,7 +201,8 @@
                             "authorId": ""
                         }
                     ],
-                    "canAddNote": true
+                    "canAddNote": true,
+                    "cohortName": "4H1"
                 }
             ],
             "source": "fake"
@@ -284,7 +288,8 @@
                             "authorId": ""
                         }
                     ],
-                    "canAddNote": true
+                    "canAddNote": true,
+                    "cohortName": "5V2"
                 }
             ],
             "source": "fake"
@@ -370,7 +375,8 @@
                             "authorId": ""
                         }
                     ],
-                    "canAddNote": true
+                    "canAddNote": true,
+                    "cohortName": "5V2"
                 }
             ],
             "source": "fake"
@@ -454,7 +460,8 @@
                             "authorId": ""
                         }
                     ],
-                    "canAddNote": true
+                    "canAddNote": true,
+                    "cohortName": "5V2"
                 }
             ],
             "source": "fake"

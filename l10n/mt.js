@@ -525,7 +525,11 @@ OC.L10N.register(
         "_%n pupil has been reminded to choose a time._::_%n pupils have been reminded to choose a time._": ["%n alunn ġie mfakkar biex jagħżel ħin.","%n alunni ġew imfakkra biex jagħżlu ħin.","%n alunni ġew imfakkra biex jagħżlu ħin.","%n alunni ġew imfakkra biex jagħżlu ħin."],
         "_%n lesson hour_::_%n lesson hours_": ["%n siegħa ta' lezzjoni","%n sigħat ta' lezzjoni","%n sigħat ta' lezzjoni","%n sigħat ta' lezzjoni"],
         "_of %n talk planned_::_of %n talks planned_": ["minn %n taħdita ppjanata","minn %n taħditiet ippjanati","minn %n taħditiet ippjanati","minn %n taħditiet ippjanati"],
-        "_%n new_::_%n new_": ["%n ġdida","%n ġodda","%n ġodda","%n ġodda"]
+        "_%n new_::_%n new_": ["%n ġdida","%n ġodda","%n ġodda","%n ġodda"],
+        "This week": "Din il-ġimgħa",
+        "Timetable options": "Għażliet tal-iskeda",
+        "{from} through {to}": "minn {from} sa {to}",
+        "Click a lesson for its attendance, homework and pupils. Changes come from the timetabling office and show here at once.": "Ikklikkja fuq lezzjoni għall-attendenza, ix-xogħol tad-dar u l-istudenti. Il-bidliet jiġu mill-uffiċċju tal-iskedi u jidhru hawn minnufih."
     },
     "nplurals=4; plural=(n==1 ? 0 : n==0 || (n%100>1 && n%100<11) ? 1 : (n%100>10 && n%100<20) ? 2 : 3);"
 )

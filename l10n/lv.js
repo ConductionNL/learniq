@@ -525,7 +525,11 @@ OC.L10N.register(
         "_%n pupil has been reminded to choose a time._::_%n pupils have been reminded to choose a time._": ["%n skolēniem atgādināts izvēlēties laiku.","%n skolēnam atgādināts izvēlēties laiku.","%n skolēniem atgādināts izvēlēties laiku."],
         "_%n lesson hour_::_%n lesson hours_": ["%n mācību stundas","%n mācību stunda","%n mācību stundas"],
         "_of %n talk planned_::_of %n talks planned_": ["no %n plānotajām sarunām","no %n plānotās sarunas","no %n plānotajām sarunām"],
-        "_%n new_::_%n new_": ["%n jauni","%n jauns","%n jauni"]
+        "_%n new_::_%n new_": ["%n jauni","%n jauns","%n jauni"],
+        "This week": "Šī nedēļa",
+        "Timetable options": "Stundu saraksta iespējas",
+        "{from} through {to}": "no {from} līdz {to}",
+        "Click a lesson for its attendance, homework and pupils. Changes come from the timetabling office and show here at once.": "Noklikšķiniet uz stundas, lai redzētu apmeklējumu, mājasdarbus un skolēnus. Izmaiņas nāk no stundu saraksta biroja un šeit parādās uzreiz."
     },
     "nplurals=3; plural=(n==0 ? 0 : n%10==1 && n%100!=11 ? 1 : 2);"
 )

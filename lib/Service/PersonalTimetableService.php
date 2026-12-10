@@ -141,12 +141,63 @@ class PersonalTimetableService implements PersonalTimetableServiceInterface {
 			taughtCohortIds: $taughtCohortIds
 		);
 
+		// Each lesson names its group, so the week grid leads with "H4b"
+		// (board vaartveld/LqBoard).
+		$sessions = $this->withCohortNames(sessions: $sessions);
+
 		return [
 			'sessions' => $sessions,
 			'changes' => $this->projector->todaysChanges(rawSessions: $rawSessions, roomCache: $roomCache),
 			'source' => $source->name(),
 		];
 	}//end forUser()
+
+	/**
+	 * Add each projected session's group name as `cohortName`, read in one
+	 * query for all the groups of the week ('' when the group cannot be read).
+	 *
+	 * @param array<int,array<string,mixed>> $sessions The projected sessions.
+	 *
+	 * @return array<int,array<string,mixed>>
+	 *
+	 * @spec openspec/specs/personal-timetable/spec.md#requirement-a-teacher-reads-her-week-as-day-columns-and-lesson-hours
+	 */
+	public function withCohortNames(array $sessions): array {
+		$cohortIds = [];
+		foreach ($sessions as $session) {
+			$cohortId = (string)($session['cohortId'] ?? '');
+			if ($cohortId !== '') {
+				$cohortIds[$cohortId] = true;
+			}
+		}
+
+		$names = [];
+		if ($cohortIds !== []) {
+			$results = $this->objectService->findAll(
+				[
+					'ids' => array_keys($cohortIds),
+					'filters' => [
+						'register' => self::LEARNIQ_REGISTER,
+						'schema' => 'cohort',
+					],
+					'limit' => count($cohortIds),
+				]
+			);
+			foreach ($results as $row) {
+				$cohort = $this->toArray(row: $row);
+				$id = (string)($cohort['id'] ?? ($cohort['uuid'] ?? ''));
+				if ($id !== '') {
+					$names[$id] = (string)($cohort['name'] ?? '');
+				}
+			}
+		}
+
+		foreach ($sessions as $index => $session) {
+			$sessions[$index]['cohortName'] = ($names[(string)($session['cohortId'] ?? '')] ?? '');
+		}
+
+		return $sessions;
+	}//end withCohortNames()
 
 	/**
 	 * Pre-load every distinct Room referenced by `roomId` across the given

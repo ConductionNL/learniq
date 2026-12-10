@@ -525,7 +525,11 @@ OC.L10N.register(
         "_%n pupil has been reminded to choose a time._::_%n pupils have been reminded to choose a time._": ["Cuireadh i gcuimhne do %n dalta am a roghnú.","Cuireadh i gcuimhne do %n daltaí am a roghnú.","Cuireadh i gcuimhne do %n daltaí am a roghnú."],
         "_%n lesson hour_::_%n lesson hours_": ["%n uair ranga","%n uaireanta ranga","%n uaireanta ranga"],
         "_of %n talk planned_::_of %n talks planned_": ["as %n comhrá pleanáilte","as %n comhráite pleanáilte","as %n comhráite pleanáilte"],
-        "_%n new_::_%n new_": ["%n nua","%n nua","%n nua"]
+        "_%n new_::_%n new_": ["%n nua","%n nua","%n nua"],
+        "This week": "An tseachtain seo",
+        "Timetable options": "Roghanna an amchláir",
+        "{from} through {to}": "{from} go {to}",
+        "Click a lesson for its attendance, homework and pupils. Changes come from the timetabling office and show here at once.": "Cliceáil ar cheacht le haghaidh tinrimh, obair bhaile agus daltaí. Tagann athruithe ón oifig amchláir agus taispeántar anseo láithreach iad."
     },
     "nplurals=3; plural=(n==1 ? 0 : n==2 ? 1 : 2);"
 )

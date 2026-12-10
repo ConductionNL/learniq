@@ -662,7 +662,11 @@
         "_%n new_::_%n new_": [
             "%n nuova",
             "%n nuove"
-        ]
+        ],
+        "This week": "Questa settimana",
+        "Timetable options": "Opzioni dell'orario",
+        "{from} through {to}": "da {from} a {to}",
+        "Click a lesson for its attendance, homework and pupils. Changes come from the timetabling office and show here at once.": "Fai clic su una lezione per presenze, compiti e alunni. Le modifiche arrivano dall'ufficio orari e compaiono qui subito."
     },
     "plurals": null
 }

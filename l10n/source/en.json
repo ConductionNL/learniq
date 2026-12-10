@@ -6883,7 +6883,11 @@
         "_%n new_::_%n new_": [
             "%n new",
             "%n new"
-        ]
+        ],
+        "This week": "This week",
+        "Timetable options": "Timetable options",
+        "{from} through {to}": "{from} through {to}",
+        "Click a lesson for its attendance, homework and pupils. Changes come from the timetabling office and show here at once.": "Click a lesson for its attendance, homework and pupils. Changes come from the timetabling office and show here at once."
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"

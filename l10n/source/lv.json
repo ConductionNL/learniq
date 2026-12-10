@@ -708,7 +708,11 @@
             "%n jauni",
             "%n jauns",
             "%n jauni"
-        ]
+        ],
+        "This week": "Šī nedēļa",
+        "Timetable options": "Stundu saraksta iespējas",
+        "{from} through {to}": "no {from} līdz {to}",
+        "Click a lesson for its attendance, homework and pupils. Changes come from the timetabling office and show here at once.": "Noklikšķiniet uz stundas, lai redzētu apmeklējumu, mājasdarbus un skolēnus. Izmaiņas nāk no stundu saraksta biroja un šeit parādās uzreiz."
     },
     "plurals": null,
     "pluralForm": "nplurals=3; plural=(n==0 ? 0 : n%10==1 && n%100!=11 ? 1 : 2);"

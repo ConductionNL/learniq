@@ -102,7 +102,10 @@ class PersonalTimetableCohortReadTest extends TestCase {
 		$timetable = $service->forUser(uid: 'learner-1', windowFrom: '2026-11-23T00:00:00+00:00', windowTo: '2026-11-30T00:00:00+00:00');
 
 		$this->assertSame(expected: ['Probe lesson'], actual: array_column(array: $timetable['sessions'], column_key: 'title'));
-		$this->assertSame(expected: [['rbac' => false, 'multitenancy' => true]], actual: $this->reads['cohort']);
+		// Her groups are resolved without RBAC; the names of the week's groups
+		// are read as her, so a group she cannot read stays unnamed.
+		$this->assertSame(expected: [['rbac' => false, 'multitenancy' => true], ['rbac' => true, 'multitenancy' => true]], actual: $this->reads['cohort']);
+		$this->assertSame(expected: [''], actual: array_column(array: $timetable['sessions'], column_key: 'cohortName'));
 		// Her enrolments are still read as her.
 		$this->assertSame(expected: true, actual: $this->reads['enrolment'][0]['rbac']);
 	}//end testALearnerInLearnerIdsGetsHerCohortsLessons()

@@ -10,7 +10,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
-const { changePill, clockOf, dayOf, isoWeek, lessonHourRows, roomName, timetableScopes, weekGridItems } = await import('../../src/utils/weekGrid.js')
+const { changePill, clockOf, dayOf, defaultTimetableMode, isoWeek, lessonHourRows, roomName, timetableScopes, weekGridItems, weekRangeWords } = await import('../../src/utils/weekGrid.js')
 
 /**
  * A translate double that fills `{name}` placeholders.
@@ -70,22 +70,23 @@ test('a week without sessions has no lesson hours', () => {
 	assert.deepEqual(lessonHourRows(null, t), [])
 })
 
-test('each session sits in its day and the row of its start time, with group and room', () => {
+test('each session sits in its day and the row of its start time; the group leads, subject and room follow (board vaartveld/LqBoard)', () => {
 	const items = weekGridItems(WEEK, t)
 	assert.equal(items.length, 5)
 	assert.deepEqual(
 		items.map((item) => [item.title, item.date, item.row]),
 		[
-			['Nederlands', '2026-10-05', '08:30'],
+			['V4c', '2026-10-05', '08:30'],
 			['Wiskunde', '2026-10-07', '10:25'],
 			['Engels', '2026-10-06', '09:20'],
 			['Geschiedenis', '2026-10-08', '08:30'],
 			['Mentoruur', '2026-10-09', '09:20'],
 		],
 	)
-	assert.deepEqual(items[0].meta, ['V4c', '1.12'])
+	assert.equal(items[0].meta, 'Nederlands · 1.12')
 	assert.equal(items[0].session, WEEK[0])
-	assert.deepEqual(items[4].meta, [])
+	assert.equal(items[1].meta, '0.14')
+	assert.equal(items[4].meta, '')
 })
 
 test('a change reads as a pill in words: cancelled, cover, or the room a moved lesson is in now', () => {
@@ -122,12 +123,13 @@ test('a moved lesson names its new room in the pill and the room it left on its 
 		{ id: 'm', title: 'Nederlands', cohortName: 'V4c', room: { name: '0.14' }, movedAt: '2026-10-06T08:00:00Z', movedFromRoom: '1.12', startsAt: at(7, 10, 25) },
 	], t)
 	assert.deepEqual(item.pill, { label: 'Room 0.14', variant: 'changed' })
-	assert.deepEqual(item.meta, ['V4c', 'Not in 1.12'])
+	assert.equal(item.title, 'V4c')
+	assert.equal(item.meta, 'Nederlands · Not in 1.12')
 })
 
 test('a moved lesson without the room it left keeps its room on the line', () => {
 	const [item] = weekGridItems([{ id: 'm', title: 'X', room: { name: '0.14' }, movedAt: '2026-10-06T08:00:00Z', startsAt: at(7, 10, 25) }], t)
-	assert.deepEqual(item.meta, ['0.14'])
+	assert.equal(item.meta, '0.14')
 })
 
 test('a mentor gets her own week first and then each group she mentors (T3)', () => {
@@ -148,4 +150,25 @@ test('a group without an id, a repeated group or one named "mine" adds no scope;
 		{ id: 'mine', label: 'My timetable' },
 		{ id: 'c-1', label: 'Mentor class c-1' },
 	])
+})
+
+test('a lesson whose title is its group name does not repeat it', () => {
+	const [item] = weekGridItems([{ id: 'g', title: 'H4b', cohortName: 'H4b', room: { name: '1.12' }, startsAt: at(5, 8, 30) }], t)
+	assert.equal(item.title, 'H4b')
+	assert.equal(item.meta, '1.12')
+})
+
+test('the week reads as its working days in words, the month named once when they share it', () => {
+	assert.equal(weekRangeWords(new Date(2026, 9, 5), 'nl', t), 'maandag 5 through vrijdag 9 oktober')
+	assert.equal(weekRangeWords(new Date(2026, 9, 5), 'en', t), 'Monday 5 through Friday 9 October')
+	assert.equal(weekRangeWords(new Date(2026, 8, 28), 'nl', t), 'maandag 28 september through vrijdag 2 oktober')
+	assert.equal(weekRangeWords(new Date(Number.NaN), 'nl', t), '')
+})
+
+test('a school opens its timetable on the lesson hours, any other segment on the week list', () => {
+	assert.equal(defaultTimetableMode('vo'), 'grid')
+	assert.equal(defaultTimetableMode('po'), 'grid')
+	assert.equal(defaultTimetableMode('corporate'), 'week')
+	assert.equal(defaultTimetableMode(''), 'week')
+	assert.equal(defaultTimetableMode(undefined), 'week')
 })
