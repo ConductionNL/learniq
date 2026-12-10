@@ -171,4 +171,27 @@ class OpenMaterialSourceClientTest extends TestCase {
 		$this->client(handler: static fn (LearningMaterialRequestedEvent $event) => $event->answer(answer: null))
 			->download(sourceId: 'urn:test:gone', url: 'https://example.org/weg.pdf');
 	}//end testADownloadWithoutAFileIsNotFound()
+
+	/**
+	 * An integriq whose request class is no event fails closed before anything is dispatched.
+	 *
+	 * Runs in its own process: the foreign class takes the place of the contract copy there only.
+	 *
+	 * @runInSeparateProcess
+	 * @preserveGlobalState disabled
+	 *
+	 * @return void
+	 */
+	public function testAnIntegriqRequestClassThatIsNoEventFailsClosed(): void {
+		eval('namespace OCA\Integriq\Event; class LearningMaterialRequestedEvent { public function __construct(mixed ...$arguments) {} }');
+		$client = $this->client(
+			function (): void {
+				$this->fail('Nothing may be dispatched when the class is no event.');
+			}
+		);
+
+		$this->expectException(IntegriqUnavailableException::class);
+		$this->expectExceptionMessage('LearningMaterialRequestedEvent is not an event.');
+		$client->find(sourceId: 'urn:test:1');
+	}//end testAnIntegriqRequestClassThatIsNoEventFailsClosed()
 }//end class

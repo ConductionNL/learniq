@@ -77,4 +77,49 @@ class ShillinqContributionClientTest extends TestCase {
 		$this->expectException(RuntimeException::class);
 		$this->client(installed: false, container: $container)->raise(['recipients' => []]);
 	}//end testWithoutShillinqARaiseRefuses()
+
+	/**
+	 * With shillinq's service loadable, a raise hands the payload over and returns its result.
+	 *
+	 * Runs in its own process: the shillinq class exists there only.
+	 *
+	 * @runInSeparateProcess
+	 * @preserveGlobalState disabled
+	 *
+	 * @return void
+	 */
+	public function testARaiseReturnsShillinqsResult(): void {
+		eval('namespace OCA\Shillinq\Service; class ContributionRaiseService { public function raise(array $payload): mixed { return null; } }');
+		$service = $this->getMockBuilder(ShillinqContributionClient::RAISE_SERVICE)->onlyMethods(['raise'])->getMock();
+		$service->expects(self::once())->method('raise')->with(['recipients' => ['a']])->willReturn(['raised' => 1]);
+		$container = $this->createMock(ContainerInterface::class);
+		$container->expects(self::once())->method('get')->with(ShillinqContributionClient::RAISE_SERVICE)->willReturn($service);
+
+		$client = $this->client(installed: true, container: $container);
+
+		self::assertTrue($client->isAvailable());
+		self::assertSame(['raised' => 1], $client->raise(['recipients' => ['a']]));
+	}//end testARaiseReturnsShillinqsResult()
+
+	/**
+	 * A shillinq that answers with something other than an array is refused.
+	 *
+	 * Runs in its own process: the shillinq class exists there only.
+	 *
+	 * @runInSeparateProcess
+	 * @preserveGlobalState disabled
+	 *
+	 * @return void
+	 */
+	public function testANonArrayAnswerIsRefused(): void {
+		eval('namespace OCA\Shillinq\Service; class ContributionRaiseService { public function raise(array $payload): mixed { return null; } }');
+		$service = $this->getMockBuilder(ShillinqContributionClient::RAISE_SERVICE)->onlyMethods(['raise'])->getMock();
+		$service->method('raise')->willReturn('ok');
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturn($service);
+
+		$this->expectException(RuntimeException::class);
+		$this->expectExceptionMessage('Shillinq answered the raise with something that is not a result.');
+		$this->client(installed: true, container: $container)->raise(['recipients' => []]);
+	}//end testANonArrayAnswerIsRefused()
 }//end class
