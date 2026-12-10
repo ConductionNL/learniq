@@ -525,7 +525,11 @@ OC.L10N.register(
         "_%n pupil has been reminded to choose a time._::_%n pupils have been reminded to choose a time._": ["%n uczniowi przypomniano o wyborze terminu.","%n uczniom przypomniano o wyborze terminu.","%n uczniom przypomniano o wyborze terminu.","%n ucznia przypomniano o wyborze terminu."],
         "_%n lesson hour_::_%n lesson hours_": ["%n godzina lekcyjna","%n godziny lekcyjne","%n godzin lekcyjnych","%n godziny lekcyjnej"],
         "_of %n talk planned_::_of %n talks planned_": ["z %n zaplanowanej rozmowy","z %n zaplanowanych rozmów","z %n zaplanowanych rozmów","z %n zaplanowanej rozmowy"],
-        "_%n new_::_%n new_": ["%n nowy","%n nowe","%n nowych","%n nowego"]
+        "_%n new_::_%n new_": ["%n nowy","%n nowe","%n nowych","%n nowego"],
+        "This week": "Ten tydzień",
+        "Timetable options": "Opcje planu lekcji",
+        "{from} through {to}": "od {from} do {to}",
+        "Click a lesson for its attendance, homework and pupils. Changes come from the timetabling office and show here at once.": "Kliknij lekcję, aby zobaczyć obecność, zadania domowe i uczniów. Zmiany przychodzą z biura planu lekcji i są tu widoczne od razu."
     },
     "nplurals=4; plural=(n==1 ? 0 : (n%10>=2 && n%10<=4) && (n%100<12 || n%100>14) ? 1 : n!=1 && (n%10>=0 && n%10<=1) || (n%10>=5 && n%10<=9) || (n%100>=12 && n%100<=14) ? 2 : 3);"
 )

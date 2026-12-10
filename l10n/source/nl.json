@@ -7604,7 +7604,11 @@
         "_%n new_::_%n new_": [
             "%n nieuw",
             "%n nieuw"
-        ]
+        ],
+        "This week": "Deze week",
+        "Timetable options": "Opties voor het rooster",
+        "{from} through {to}": "{from} tot en met {to}",
+        "Click a lesson for its attendance, homework and pupils. Changes come from the timetabling office and show here at once.": "Klik op een les voor de aanwezigheid, het huiswerk en de leerlingen. Wijzigingen komen van de roosterkamer en staan hier meteen."
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"

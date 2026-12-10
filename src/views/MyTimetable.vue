@@ -18,76 +18,72 @@
 <template>
 	<div class="my-timetable lq-board-page">
 		<div class="my-timetable__header">
-			<CnPageHeader :title="t('learniq', 'My timetable')" />
+			<CnPageHeader
+				:title="pageTitle"
+				:description="mode === 'grid' ? gridCaption : ''" />
 			<div class="my-timetable__controls">
+				<!-- week-timetable-grid T3: a mentor switches to her mentor class's week
+				     (board vaartveld/LqBoard: "Mijn rooster | Mentorklas H4b"). -->
+				<CnSegmentedControl
+					v-if="scopes.length > 1"
+					:modelValue="scope"
+					:options="scopeOptions"
+					:aria-label="t('learniq', 'Whose timetable')"
+					data-testid="timetable-scopes"
+					@update:modelValue="setScope" />
 				<NcButton
-					variant="tertiary"
+					variant="secondary"
 					:aria-label="t('learniq', 'Previous week')"
 					:disabled="loading"
 					@click="shiftWeek(-1)">
-					‹
+					<template #icon>
+						<ChevronLeft :size="20" />
+					</template>
 				</NcButton>
-				<span class="my-timetable__range">{{ rangeLabel }}</span>
+				<span v-if="mode !== 'grid'" class="my-timetable__range">{{ rangeLabel }}</span>
 				<NcButton
-					variant="tertiary"
+					variant="secondary"
+					:disabled="loading"
+					data-testid="timetable-this-week"
+					@click="goToThisWeek">
+					{{ t('learniq', 'This week') }}
+				</NcButton>
+				<NcButton
+					variant="secondary"
 					:aria-label="t('learniq', 'Next week')"
 					:disabled="loading"
 					@click="shiftWeek(1)">
-					›
+					<template #icon>
+						<ChevronRight :size="20" />
+					</template>
 				</NcButton>
-				<div
-					class="my-timetable__toggle"
-					role="group"
-					:aria-label="t('learniq', 'View mode')">
-					<NcButton
-						:variant="mode === 'today' ? 'primary' : 'secondary'"
-						:aria-pressed="mode === 'today' ? 'true' : 'false'"
-						:disabled="loading"
-						@click="setMode('today')">
-						{{ t('learniq', 'Today') }}
-					</NcButton>
-					<NcButton
-						:variant="mode === 'week' ? 'primary' : 'secondary'"
-						:aria-pressed="mode === 'week' ? 'true' : 'false'"
-						:disabled="loading"
-						@click="setMode('week')">
-						{{ t('learniq', 'Week') }}
-					</NcButton>
-					<NcButton
-						:variant="mode === 'grid' ? 'primary' : 'secondary'"
-						:aria-pressed="mode === 'grid' ? 'true' : 'false'"
-						:disabled="loading"
-						data-testid="timetable-mode-grid"
-						@click="setMode('grid')">
-						{{ t('learniq', 'Lesson hours') }}
-					</NcButton>
-				</div>
-				<NcButton
-					variant="secondary"
-					data-testid="calendar-feed-open"
-					@click="subscribing = true">
-					{{ t('learniq', 'Subscribe in your calendar') }}
-				</NcButton>
+				<!-- The other views and the calendar feed stay one click away; the
+				     board draws only the week, so they live in this menu. -->
+				<NcActions
+					:aria-label="t('learniq', 'Timetable options')"
+					data-testid="timetable-options">
+					<NcActionButton
+						v-for="option in modeOptions"
+						:key="option.id"
+						:modelValue="mode === option.id"
+						type="radio"
+						:closeAfterClick="true"
+						:data-testid="'timetable-mode-' + option.id"
+						@click="setMode(option.id)">
+						{{ option.label }}
+					</NcActionButton>
+					<NcActionSeparator />
+					<NcActionButton
+						data-testid="calendar-feed-open"
+						:closeAfterClick="true"
+						@click="subscribing = true">
+						<template #icon>
+							<CalendarSync :size="20" />
+						</template>
+						{{ t('learniq', 'Subscribe in your calendar') }}
+					</NcActionButton>
+				</NcActions>
 			</div>
-		</div>
-
-		<!-- week-timetable-grid T3: a mentor switches to her mentor class's week. -->
-		<div
-			v-if="scopes.length > 1"
-			class="my-timetable__scopes"
-			role="group"
-			:aria-label="t('learniq', 'Whose timetable')"
-			data-testid="timetable-scopes">
-			<NcButton
-				v-for="option in scopes"
-				:key="option.id"
-				:variant="scope === option.id ? 'primary' : 'secondary'"
-				:aria-pressed="scope === option.id ? 'true' : 'false'"
-				:disabled="loading"
-				:data-testid="'timetable-scope-' + option.id"
-				@click="setScope(option.id)">
-				{{ option.label }}
-			</NcButton>
 		</div>
 
 		<NcLoadingIcon v-if="loading" :size="44" class="my-timetable__loading" />
@@ -308,6 +304,12 @@
 			</div>
 		</CnDetailCard>
 
+		<p
+			v-if="!loading && !error && mode === 'grid' && sessions.length > 0"
+			class="my-timetable__hint">
+			{{ t('learniq', 'Click a lesson for its attendance, homework and pupils. Changes come from the timetabling office and show here at once.') }}
+		</p>
+
 		<SubstitutionModal
 			v-if="managingSession"
 			:session="managingSession"
@@ -329,9 +331,13 @@
 </template>
 
 <script>
-import { CnDetailCard, CnPageHeader, CnSecretAddressCard, CnWeekGrid } from '@conduction/nextcloud-vue'
+import { CnDetailCard, CnPageHeader, CnSecretAddressCard, CnSegmentedControl, CnWeekGrid } from '@conduction/nextcloud-vue'
 import { loadState } from '@nextcloud/initial-state'
-import { NcButton, NcEmptyContent, NcLoadingIcon, NcNoteCard } from '@nextcloud/vue'
+import { getLanguage } from '@nextcloud/l10n'
+import { NcActionButton, NcActions, NcActionSeparator, NcButton, NcEmptyContent, NcLoadingIcon, NcNoteCard } from '@nextcloud/vue'
+import CalendarSync from 'vue-material-design-icons/CalendarSync.vue'
+import ChevronLeft from 'vue-material-design-icons/ChevronLeft.vue'
+import ChevronRight from 'vue-material-design-icons/ChevronRight.vue'
 import NoteTextOutline from 'vue-material-design-icons/NoteTextOutline.vue'
 import LessonNoteDialog from '../dialogs/LessonNoteDialog.vue'
 import SubstitutionModal from '../dialogs/SubstitutionModal.vue'
@@ -344,7 +350,7 @@ import {
 } from '../api/timetable.js'
 import { calendarFeedCardProps } from '../utils/calendarFeedCard.js'
 import { joinUrl } from '../utils/onlineLesson.js'
-import { isoWeek, lessonHourRows, timetableScopes, weekGridItems } from '../utils/weekGrid.js'
+import { defaultTimetableMode, isoWeek, lessonHourRows, timetableScopes, weekGridItems, weekRangeWords } from '../utils/weekGrid.js'
 
 /**
  * Compute the Monday (00:00, local) of the week containing `date`.
@@ -364,11 +370,18 @@ function mondayOf(date) {
 export default {
 	name: 'MyTimetable',
 	components: {
+		CalendarSync,
+		ChevronLeft,
+		ChevronRight,
 		CnDetailCard,
 		CnPageHeader,
+		CnSegmentedControl,
 		CnSecretAddressCard,
 		CnWeekGrid,
 		LessonNoteDialog,
+		NcActionButton,
+		NcActions,
+		NcActionSeparator,
 		NcButton,
 		NcEmptyContent,
 		NcLoadingIcon,
@@ -387,7 +400,9 @@ export default {
 			changes: [],
 			// Monday of the currently viewed week.
 			weekStart: mondayOf(new Date()),
-			mode: 'week',
+			// A school (po, vo) reads its week as lesson hours (board
+			// vaartveld/LqBoard); everyone else starts on the week list.
+			mode: defaultTimetableMode(loadState('learniq', 'segment', '')),
 			// The Session currently open in SubstitutionModal, or null.
 			managingSession: null,
 			// The lesson currently open in LessonNoteDialog, or null.
@@ -425,6 +440,40 @@ export default {
 		 */
 		scopes() {
 			return timetableScopes(this.mentorClasses, (text, vars) => t('learniq', text, vars))
+		},
+
+		/**
+		 * The scopes as segmented-control options.
+		 *
+		 * @return {Array<{value: string, label: string}>}
+		 * @spec openspec/specs/personal-timetable/spec.md#requirement-a-teacher-reads-her-week-as-day-columns-and-lesson-hours
+		 */
+		scopeOptions() {
+			return this.scopes.map((option) => ({ value: option.id, label: option.label }))
+		},
+
+		/**
+		 * The three ways to read the week, for the options menu.
+		 *
+		 * @return {Array<{id: string, label: string}>}
+		 * @spec openspec/specs/personal-timetable/spec.md#requirement-a-signed-in-user-can-see-their-own-upcoming-sessions
+		 */
+		modeOptions() {
+			return [
+				{ id: 'grid', label: t('learniq', 'Lesson hours') },
+				{ id: 'week', label: t('learniq', 'Week') },
+				{ id: 'today', label: t('learniq', 'Today') },
+			]
+		},
+
+		/**
+		 * The page title: "Week timetable" over the lesson-hour grid, else "My timetable".
+		 *
+		 * @return {string}
+		 * @spec openspec/specs/personal-timetable/spec.md#requirement-a-teacher-reads-her-week-as-day-columns-and-lesson-hours
+		 */
+		pageTitle() {
+			return this.mode === 'grid' ? t('learniq', 'Week timetable') : t('learniq', 'My timetable')
 		},
 
 		/**
@@ -528,7 +577,7 @@ export default {
 			const lessons = this.sessions.filter((session) => session.lifecycle !== 'cancelled').length
 			return this.n('learniq', 'Week {week} · {range} · {count} lesson', 'Week {week} · {range} · {count} lessons', lessons, {
 				week: isoWeek(this.weekStart),
-				range: this.rangeLabel,
+				range: weekRangeWords(this.weekStart, getLanguage(), (text, vars) => t('learniq', text, vars)),
 				count: lessons,
 			})
 		},
@@ -703,6 +752,19 @@ export default {
 			const next = new Date(this.weekStart)
 			next.setDate(next.getDate() + delta * 7)
 			this.weekStart = next
+		},
+
+		/**
+		 * Go back to the week that holds today.
+		 *
+		 * @return {void}
+		 * @spec openspec/specs/personal-timetable/spec.md#requirement-a-teacher-reads-her-week-as-day-columns-and-lesson-hours
+		 */
+		goToThisWeek() {
+			const monday = mondayOf(new Date())
+			if (monday.getTime() !== this.weekStart.getTime()) {
+				this.weekStart = monday
+			}
 		},
 
 		/**
@@ -889,6 +951,7 @@ export default {
 
 	&__controls {
 		display: flex;
+		flex-wrap: wrap;
 		align-items: center;
 		gap: 8px;
 	}
@@ -899,17 +962,21 @@ export default {
 		font-weight: 600;
 	}
 
-	&__toggle {
-		display: flex;
-		gap: 4px;
-		margin-inline-start: 12px;
+	&__hint {
+		margin-block-start: 12px;
+		color: var(--color-text-maxcontrast);
+		font-size: 0.9em;
 	}
 
-	&__scopes {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 4px;
-		margin-block-end: 12px;
+	// The header already says which week this is; the grid's caption stays
+	// for screen readers (it also names the scroll region).
+	:deep(.cn-week-grid__caption) {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+		white-space: nowrap;
 	}
 
 	&__loading {

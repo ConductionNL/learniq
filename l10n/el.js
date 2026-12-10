@@ -525,7 +525,11 @@ OC.L10N.register(
         "_%n pupil has been reminded to choose a time._::_%n pupils have been reminded to choose a time._": ["%n μαθητής έλαβε υπενθύμιση να επιλέξει ώρα.","%n μαθητές έλαβαν υπενθύμιση να επιλέξουν ώρα."],
         "_%n lesson hour_::_%n lesson hours_": ["%n διδακτική ώρα","%n διδακτικές ώρες"],
         "_of %n talk planned_::_of %n talks planned_": ["από %n προγραμματισμένη συνάντηση","από %n προγραμματισμένες συναντήσεις"],
-        "_%n new_::_%n new_": ["%n νέα","%n νέες"]
+        "_%n new_::_%n new_": ["%n νέα","%n νέες"],
+        "This week": "Αυτή την εβδομάδα",
+        "Timetable options": "Επιλογές ωρολογίου προγράμματος",
+        "{from} through {to}": "από {from} έως {to}",
+        "Click a lesson for its attendance, homework and pupils. Changes come from the timetabling office and show here at once.": "Κάντε κλικ σε ένα μάθημα για παρουσίες, εργασίες και μαθητές. Οι αλλαγές έρχονται από το γραφείο προγράμματος και εμφανίζονται εδώ αμέσως."
     },
     "nplurals=2; plural=(n != 1);"
 )

@@ -525,7 +525,11 @@ OC.L10N.register(
         "_%n pupil has been reminded to choose a time._::_%n pupils have been reminded to choose a time._": ["%n oppilaalle lähetettiin muistutus ajan valitsemisesta.","%n oppilaalle lähetettiin muistutus ajan valitsemisesta."],
         "_%n lesson hour_::_%n lesson hours_": ["%n oppitunti","%n oppituntia"],
         "_of %n talk planned_::_of %n talks planned_": ["/ %n suunniteltu keskustelu","/ %n suunniteltua keskustelua"],
-        "_%n new_::_%n new_": ["%n uusi","%n uutta"]
+        "_%n new_::_%n new_": ["%n uusi","%n uutta"],
+        "This week": "Tämä viikko",
+        "Timetable options": "Lukujärjestyksen asetukset",
+        "{from} through {to}": "{from}–{to}",
+        "Click a lesson for its attendance, homework and pupils. Changes come from the timetabling office and show here at once.": "Valitse oppitunti nähdäksesi läsnäolot, kotitehtävät ja oppilaat. Muutokset tulevat lukujärjestystoimistosta ja näkyvät täällä heti."
     },
     "nplurals=2; plural=(n != 1);"
 )

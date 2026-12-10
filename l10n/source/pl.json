@@ -754,7 +754,11 @@
             "%n nowe",
             "%n nowych",
             "%n nowego"
-        ]
+        ],
+        "This week": "Ten tydzień",
+        "Timetable options": "Opcje planu lekcji",
+        "{from} through {to}": "od {from} do {to}",
+        "Click a lesson for its attendance, homework and pupils. Changes come from the timetabling office and show here at once.": "Kliknij lekcję, aby zobaczyć obecność, zadania domowe i uczniów. Zmiany przychodzą z biura planu lekcji i są tu widoczne od razu."
     },
     "plurals": null,
     "pluralForm": "nplurals=4; plural=(n==1 ? 0 : (n%10>=2 && n%10<=4) && (n%100<12 || n%100>14) ? 1 : n!=1 && (n%10>=0 && n%10<=1) || (n%10>=5 && n%10<=9) || (n%100>=12 && n%100<=14) ? 2 : 3);"

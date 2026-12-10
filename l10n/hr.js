@@ -525,7 +525,11 @@ OC.L10N.register(
         "_%n pupil has been reminded to choose a time._::_%n pupils have been reminded to choose a time._": ["%n učeniku poslan je podsjetnik za odabir termina.","%n učenicima poslan je podsjetnik za odabir termina.","%n učenika podsjećeno je na odabir termina."],
         "_%n lesson hour_::_%n lesson hours_": ["%n školski sat","%n školska sata","%n školskih sati"],
         "_of %n talk planned_::_of %n talks planned_": ["od %n planiranog razgovora","od %n planirana razgovora","od %n planiranih razgovora"],
-        "_%n new_::_%n new_": ["%n nov","%n nova","%n novih"]
+        "_%n new_::_%n new_": ["%n nov","%n nova","%n novih"],
+        "This week": "Ovaj tjedan",
+        "Timetable options": "Mogućnosti rasporeda",
+        "{from} through {to}": "od {from} do {to}",
+        "Click a lesson for its attendance, homework and pupils. Changes come from the timetabling office and show here at once.": "Kliknite sat za prisutnost, domaću zadaću i učenike. Promjene dolaze iz ureda za raspored i odmah se prikazuju ovdje."
     },
     "nplurals=3; plural=n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2;"
 )

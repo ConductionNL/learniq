@@ -662,7 +662,11 @@
         "_%n new_::_%n new_": [
             "%n ný",
             "%n nýjar"
-        ]
+        ],
+        "This week": "Þessi vika",
+        "Timetable options": "Valkostir stundaskrár",
+        "{from} through {to}": "{from} til {to}",
+        "Click a lesson for its attendance, homework and pupils. Changes come from the timetabling office and show here at once.": "Smelltu á kennslustund til að sjá mætingu, heimavinnu og nemendur. Breytingar koma frá stundaskrárskrifstofunni og birtast hér strax."
     },
     "plurals": null
 }

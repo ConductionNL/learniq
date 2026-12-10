@@ -525,7 +525,11 @@ OC.L10N.register(
         "_%n pupil has been reminded to choose a time._::_%n pupils have been reminded to choose a time._": ["%n öğrenciye bir saat seçmesi için hatırlatma gönderildi.","%n öğrenciye bir saat seçmesi için hatırlatma gönderildi."],
         "_%n lesson hour_::_%n lesson hours_": ["%n ders saati","%n ders saati"],
         "_of %n talk planned_::_of %n talks planned_": ["/ %n planlı görüşme","/ %n planlı görüşme"],
-        "_%n new_::_%n new_": ["%n yeni","%n yeni"]
+        "_%n new_::_%n new_": ["%n yeni","%n yeni"],
+        "This week": "Bu hafta",
+        "Timetable options": "Ders programı seçenekleri",
+        "{from} through {to}": "{from} – {to}",
+        "Click a lesson for its attendance, homework and pupils. Changes come from the timetabling office and show here at once.": "Devam durumu, ödevler ve öğrenciler için bir derse tıklayın. Değişiklikler ders programı ofisinden gelir ve burada hemen görünür."
     },
     "nplurals=2; plural=(n != 1);"
 )

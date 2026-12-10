@@ -525,7 +525,11 @@ OC.L10N.register(
         "_%n pupil has been reminded to choose a time._::_%n pupils have been reminded to choose a time._": ["%n élève a reçu un rappel pour choisir un horaire.","%n élèves ont reçu un rappel pour choisir un horaire."],
         "_%n lesson hour_::_%n lesson hours_": ["%n heure de cours","%n heures de cours"],
         "_of %n talk planned_::_of %n talks planned_": ["sur %n entretien prévu","sur %n entretiens prévus"],
-        "_%n new_::_%n new_": ["%n nouvelle","%n nouvelles"]
+        "_%n new_::_%n new_": ["%n nouvelle","%n nouvelles"],
+        "This week": "Cette semaine",
+        "Timetable options": "Options de l'emploi du temps",
+        "{from} through {to}": "du {from} au {to}",
+        "Click a lesson for its attendance, homework and pupils. Changes come from the timetabling office and show here at once.": "Cliquez sur un cours pour la présence, les devoirs et les élèves. Les changements viennent du service des emplois du temps et s'affichent ici aussitôt."
     },
     "nplurals=2; plural=(n != 1);"
 )

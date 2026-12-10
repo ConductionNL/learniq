@@ -217,6 +217,15 @@ learniq MUST offer a week page with the working days as columns and the school's
 - **THEN** that lesson reads "Nederlands · niet in 1.12" with the pill "Lokaal 0.14"
 - @e2e exclude as above
 
+#### Scenario: A school opens on the week as lesson hours
+- **GIVEN** the workspace segment is `po` or `vo`
+- **WHEN** a teacher opens her timetable
+- **THEN** the page is titled "Weekrooster" and shows the lesson-hour grid, with the week in words under the title ("Week 41 · maandag 5 tot en met vrijdag 9 oktober · 20 lessen"), the mentor switch and previous / "Deze week" / next beside it, and under the grid "Klik op een les voor de aanwezigheid, het huiswerk en de leerlingen. Wijzigingen komen van de roosterkamer en staan hier meteen."
+- **AND** each lesson leads with its group ("H4b") and reads subject and room on the line below ("Nederlands · 1.12")
+- **AND** the week list, today's view and the calendar subscription are in the page's options menu
+- **AND** any other segment opens on the week list as before
+- @e2e exclude as above
+
 ### Requirement: A training planner sees this week's course days with their occupancy
 
 For a training provider, Today MUST show this week's five days with each course day's course, trainer, room and occupancy "{booked} van {capacity}" with a bar, and a day without a course day MUST read so in words.
