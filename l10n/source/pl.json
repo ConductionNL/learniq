@@ -748,6 +748,12 @@
             "z %n zaplanowanych rozmów",
             "z %n zaplanowanych rozmów",
             "z %n zaplanowanej rozmowy"
+        ],
+        "_%n new_::_%n new_": [
+            "%n nowy",
+            "%n nowe",
+            "%n nowych",
+            "%n nowego"
         ]
     },
     "plurals": null,

@@ -524,7 +524,8 @@ OC.L10N.register(
         "_And %n free time until %1$s_::_And %n free times until %1$s_": ["Og %n ledig tid til %1$s","Og %n ledige tider til %1$s"],
         "_%n pupil has been reminded to choose a time._::_%n pupils have been reminded to choose a time._": ["%n elev har fått en påminnelse om å velge tid.","%n elever har fått en påminnelse om å velge tid."],
         "_%n lesson hour_::_%n lesson hours_": ["%n skoletime","%n skoletimer"],
-        "_of %n talk planned_::_of %n talks planned_": ["av %n planlagt samtale","av %n planlagte samtaler"]
+        "_of %n talk planned_::_of %n talks planned_": ["av %n planlagt samtale","av %n planlagte samtaler"],
+        "_%n new_::_%n new_": ["%n ny","%n nye"]
     },
     "nplurals=2; plural=(n != 1);"
 )

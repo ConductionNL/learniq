@@ -524,7 +524,8 @@ OC.L10N.register(
         "_And %n free time until %1$s_::_And %n free times until %1$s_": ["И %n свободен час до %1$s","И %n свободни часа до %1$s"],
         "_%n pupil has been reminded to choose a time._::_%n pupils have been reminded to choose a time._": ["%n ученик получи напомняне да избере час.","%n ученици получиха напомняне да изберат час."],
         "_%n lesson hour_::_%n lesson hours_": ["%n учебен час","%n учебни часа"],
-        "_of %n talk planned_::_of %n talks planned_": ["от %n планиран разговор","от %n планирани разговора"]
+        "_of %n talk planned_::_of %n talks planned_": ["от %n планиран разговор","от %n планирани разговора"],
+        "_%n new_::_%n new_": ["%n нова","%n нови"]
     },
     "nplurals=2; plural=(n != 1);"
 )

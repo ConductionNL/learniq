@@ -101,6 +101,10 @@
         "_of %n talk planned_::_of %n talks planned_": [
             "de %n entrevista prevista",
             "de %n entrevistas previstas"
+        ],
+        "_%n new_::_%n new_": [
+            "%n nueva",
+            "%n nuevas"
         ]
     },
     "plurals": null

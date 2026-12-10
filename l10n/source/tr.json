@@ -657,6 +657,10 @@
         "_of %n talk planned_::_of %n talks planned_": [
             "/ %n planlı görüşme",
             "/ %n planlı görüşme"
+        ],
+        "_%n new_::_%n new_": [
+            "%n yeni",
+            "%n yeni"
         ]
     },
     "plurals": null

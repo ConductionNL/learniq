@@ -658,6 +658,10 @@
         "_of %n talk planned_::_of %n talks planned_": [
             "/ %n suunniteltu keskustelu",
             "/ %n suunniteltua keskustelua"
+        ],
+        "_%n new_::_%n new_": [
+            "%n uusi",
+            "%n uutta"
         ]
     },
     "plurals": null

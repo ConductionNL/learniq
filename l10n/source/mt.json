@@ -748,6 +748,12 @@
             "minn %n taħditiet ippjanati",
             "minn %n taħditiet ippjanati",
             "minn %n taħditiet ippjanati"
+        ],
+        "_%n new_::_%n new_": [
+            "%n ġdida",
+            "%n ġodda",
+            "%n ġodda",
+            "%n ġodda"
         ]
     },
     "plurals": null,

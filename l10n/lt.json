@@ -116,6 +116,11 @@
             "iš %n suplanuoto pokalbio",
             "iš %n suplanuotų pokalbių",
             "iš %n suplanuotų pokalbių"
+        ],
+        "_%n new_::_%n new_": [
+            "%n naujas",
+            "%n nauji",
+            "%n naujų"
         ]
     },
     "plurals": null,

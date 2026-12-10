@@ -102,6 +102,10 @@
         "_of %n talk planned_::_of %n talks planned_": [
             "/ %n planeeritud vestlus",
             "/ %n planeeritud vestlust"
+        ],
+        "_%n new_::_%n new_": [
+            "%n uus",
+            "%n uut"
         ]
     },
     "plurals": null

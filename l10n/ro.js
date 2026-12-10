@@ -524,7 +524,8 @@ OC.L10N.register(
         "_And %n free time until %1$s_::_And %n free times until %1$s_": ["Și %n interval liber până la %1$s","Și %n intervale libere până la %1$s","Și %n de intervale libere până la %1$s"],
         "_%n pupil has been reminded to choose a time._::_%n pupils have been reminded to choose a time._": ["%n elev a primit un memento să aleagă o oră.","%n elevi au primit un memento să aleagă o oră.","%n de elevi au primit un memento să aleagă o oră."],
         "_%n lesson hour_::_%n lesson hours_": ["%n oră de curs","%n ore de curs","%n de ore de curs"],
-        "_of %n talk planned_::_of %n talks planned_": ["din %n discuție planificată","din %n discuții planificate","din %n de discuții planificate"]
+        "_of %n talk planned_::_of %n talks planned_": ["din %n discuție planificată","din %n discuții planificate","din %n de discuții planificate"],
+        "_%n new_::_%n new_": ["%n nouă","%n noi","%n noi"]
     },
     "nplurals=3; plural=(n==1?0:(((n%100>19)||((n%100==0)&&(n!=0)))?2:1));"
 )

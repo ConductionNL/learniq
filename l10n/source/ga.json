@@ -703,6 +703,11 @@
             "as %n comhrá pleanáilte",
             "as %n comhráite pleanáilte",
             "as %n comhráite pleanáilte"
+        ],
+        "_%n new_::_%n new_": [
+            "%n nua",
+            "%n nua",
+            "%n nua"
         ]
     },
     "plurals": null,

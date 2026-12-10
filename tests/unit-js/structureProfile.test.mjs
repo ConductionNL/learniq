@@ -2330,7 +2330,9 @@ test('a head gets the School today view, the first card with her tiles right und
 	// Verlofaanvragen: the requests that wait for a decision, each opening its request.
 	const leave = TODAY.config.widgets.find((widget) => widget.id === 'today-leave')
 	assert.deepEqual(leave.content.endpointSource, { url: '/apps/learniq/api/today/leave', responsePath: 'rows' })
-	assert.equal(leave.content.headerCount, true)
+	// The board's teal pill '2 nieuw', read from the answer's translated count.
+	assert.deepEqual(leave.content.headerPillFrom, { path: 'pill', variant: 'teal' })
+	assert.equal(leave.content.headerCount, undefined)
 	assert.equal(leave.content.rowAction.target, '@object.openPath')
 	// Mentorgesprekken: the planned count over the school with a bar, under Verlofaanvragen; the days and the
 	// booking deadline read from the same answer.
