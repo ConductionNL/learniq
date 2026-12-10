@@ -7600,7 +7600,11 @@
         "Weights": "Wegingen",
         "When the next test is, from the assignment that tests that component. Derived by the final-grade roll-up from the breakdown and the curriculum plan, so the pupil's subject page can say in sentences what her next test does (vaartveld/Detail). Do not set manually.": "Wanneer de volgende toets is, uit de opdracht die dat onderdeel toetst. Afgeleid door de eindcijferberekening uit de opbouw en het leerplan, zodat de vakpagina van de leerling in zinnen kan zeggen wat haar volgende toets doet (vaartveld/Detail). Niet handmatig instellen.",
         "Whether the server wrote the pupil's message about this grade; her messages list only such grades, from their visibleFrom.": "Of de server het bericht aan de leerling over dit cijfer heeft geschreven; haar berichten tonen alleen zulke cijfers, vanaf hun visibleFrom.",
-        "Whether this is the learner's current final grade for this course: the roll-up marks the one it writes last as current and an older plan's (last year's) as not current. The pupil's subject list shows only current ones.": "Of dit het huidige eindcijfer van de leerling voor deze cursus is: de berekening markeert het laatst geschreven cijfer als huidig en dat van een ouder leerplan (vorig jaar) als niet huidig. De vakkenlijst van de leerling toont alleen huidige."
+        "Whether this is the learner's current final grade for this course: the roll-up marks the one it writes last as current and an older plan's (last year's) as not current. The pupil's subject list shows only current ones.": "Of dit het huidige eindcijfer van de leerling voor deze cursus is: de berekening markeert het laatst geschreven cijfer als huidig en dat van een ouder leerplan (vorig jaar) als niet huidig. De vakkenlijst van de leerling toont alleen huidige.",
+        "_%n new_::_%n new_": [
+            "%n nieuw",
+            "%n nieuw"
+        ]
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"

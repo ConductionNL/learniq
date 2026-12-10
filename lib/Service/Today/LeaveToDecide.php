@@ -64,13 +64,15 @@ final class LeaveToDecide {
 	 * with the pupil's name and group ("Lisa van Dijk · H4b"); its line is the
 	 * reason with the day or days asked ("Bruiloft in de familie op vrijdag
 	 * 30 oktober"). The requests are listed by the date the school must
-	 * decide by, then by their first day; at most LIMIT rows.
+	 * decide by, then by their first day; at most LIMIT rows. `pill` is the
+	 * card's header pill ("2 nieuw": every waiting request, not only the
+	 * listed ones), empty when none waits.
 	 *
 	 * @param list<array<string, mixed>>          $requests The leave requests the reader may read.
 	 * @param array<string, array<string, mixed>> $profiles The pupils' profiles by id.
 	 * @param DateTimeZone                        $zone     The reader's time zone.
 	 *
-	 * @return array{rows: list<array<string, string>>, waiting: int}
+	 * @return array{rows: list<array<string, string>>, waiting: int, pill: string}
 	 *
 	 * @spec openspec/specs/dashboard/spec.md#requirement-a-heads-today-lists-the-leave-requests-to-decide
 	 */
@@ -98,7 +100,12 @@ final class LeaveToDecide {
 			];
 		}
 
-		return ['rows' => $rows, 'waiting' => count($waiting)];
+		$pill = '';
+		if ($waiting !== []) {
+			$pill = $this->l10n->n('%n new', '%n new', count($waiting));
+		}
+
+		return ['rows' => $rows, 'waiting' => count($waiting), 'pill' => $pill];
 	}//end rows()
 
 	/**

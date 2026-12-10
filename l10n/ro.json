@@ -114,6 +114,11 @@
             "din %n discuție planificată",
             "din %n discuții planificate",
             "din %n de discuții planificate"
+        ],
+        "_%n new_::_%n new_": [
+            "%n nouă",
+            "%n noi",
+            "%n noi"
         ]
     },
     "plurals": null,

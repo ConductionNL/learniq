@@ -46,6 +46,16 @@ class LeaveToDecideTest extends TestCase {
 				return str_replace('%s', (string)($parameters[0] ?? ''), $text);
 			}
 		);
+		$l10n->method('n')->willReturnCallback(
+			static function (string $singular, string $plural, int $count): string {
+				$form = $plural;
+				if ($count === 1) {
+					$form = $singular;
+				}
+
+				return str_replace(search: '%n', replace: (string)$count, subject: $form);
+			}
+		);
 		$l10n->method('getLanguageCode')->willReturn('nl');
 		return $l10n;
 	}//end l10n()
@@ -95,6 +105,7 @@ class LeaveToDecideTest extends TestCase {
 		$answer = (new LeaveToDecide(l10n: $this->l10n()))->rows(requests: $requests, profiles: $profiles, zone: new DateTimeZone('Europe/Amsterdam'));
 
 		$this->assertSame(2, $answer['waiting']);
+		$this->assertSame('2 new', $answer['pill']);
 		$this->assertSame(
 			[
 				['id' => 'r-tim', 'title' => 'Tim Bos · V4c', 'line' => 'Wedstrijddag topsport op donderdag 5 november', 'openPath' => '/attendance/leave/r-tim'],
@@ -134,7 +145,7 @@ class LeaveToDecideTest extends TestCase {
 			zone: new DateTimeZone('Europe/Amsterdam')
 		);
 
-		$this->assertSame(['rows' => [], 'waiting' => 0], $answer);
+		$this->assertSame(['rows' => [], 'waiting' => 0, 'pill' => ''], $answer);
 	}//end testNothingWaitingGivesNoRows()
 
 	/**

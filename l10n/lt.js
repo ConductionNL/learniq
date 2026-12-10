@@ -524,7 +524,8 @@ OC.L10N.register(
         "_And %n free time until %1$s_::_And %n free times until %1$s_": ["Ir %n laisvas laikas iki %1$s","Ir %n laisvi laikai iki %1$s","Ir %n laisvų laikų iki %1$s"],
         "_%n pupil has been reminded to choose a time._::_%n pupils have been reminded to choose a time._": ["%n mokiniui priminta pasirinkti laiką.","%n mokiniams priminta pasirinkti laiką.","%n mokinių priminta pasirinkti laiką."],
         "_%n lesson hour_::_%n lesson hours_": ["%n pamoka","%n pamokos","%n pamokų"],
-        "_of %n talk planned_::_of %n talks planned_": ["iš %n suplanuoto pokalbio","iš %n suplanuotų pokalbių","iš %n suplanuotų pokalbių"]
+        "_of %n talk planned_::_of %n talks planned_": ["iš %n suplanuoto pokalbio","iš %n suplanuotų pokalbių","iš %n suplanuotų pokalbių"],
+        "_%n new_::_%n new_": ["%n naujas","%n nauji","%n naujų"]
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

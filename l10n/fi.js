@@ -524,7 +524,8 @@ OC.L10N.register(
         "_And %n free time until %1$s_::_And %n free times until %1$s_": ["Ja %n vapaa aika klo %1$s asti","Ja %n vapaata aikaa klo %1$s asti"],
         "_%n pupil has been reminded to choose a time._::_%n pupils have been reminded to choose a time._": ["%n oppilaalle lähetettiin muistutus ajan valitsemisesta.","%n oppilaalle lähetettiin muistutus ajan valitsemisesta."],
         "_%n lesson hour_::_%n lesson hours_": ["%n oppitunti","%n oppituntia"],
-        "_of %n talk planned_::_of %n talks planned_": ["/ %n suunniteltu keskustelu","/ %n suunniteltua keskustelua"]
+        "_of %n talk planned_::_of %n talks planned_": ["/ %n suunniteltu keskustelu","/ %n suunniteltua keskustelua"],
+        "_%n new_::_%n new_": ["%n uusi","%n uutta"]
     },
     "nplurals=2; plural=(n != 1);"
 )

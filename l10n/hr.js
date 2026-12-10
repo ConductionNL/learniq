@@ -524,7 +524,8 @@ OC.L10N.register(
         "_And %n free time until %1$s_::_And %n free times until %1$s_": ["I %n slobodan termin do %1$s","I %n slobodna termina do %1$s","I %n slobodnih termina do %1$s"],
         "_%n pupil has been reminded to choose a time._::_%n pupils have been reminded to choose a time._": ["%n učeniku poslan je podsjetnik za odabir termina.","%n učenicima poslan je podsjetnik za odabir termina.","%n učenika podsjećeno je na odabir termina."],
         "_%n lesson hour_::_%n lesson hours_": ["%n školski sat","%n školska sata","%n školskih sati"],
-        "_of %n talk planned_::_of %n talks planned_": ["od %n planiranog razgovora","od %n planirana razgovora","od %n planiranih razgovora"]
+        "_of %n talk planned_::_of %n talks planned_": ["od %n planiranog razgovora","od %n planirana razgovora","od %n planiranih razgovora"],
+        "_%n new_::_%n new_": ["%n nov","%n nova","%n novih"]
     },
     "nplurals=3; plural=n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2;"
 )

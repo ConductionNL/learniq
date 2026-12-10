@@ -524,7 +524,8 @@ OC.L10N.register(
         "_And %n free time until %1$s_::_And %n free times until %1$s_": ["És %n szabad időpont %1$s-ig","És %n szabad időpont %1$s-ig"],
         "_%n pupil has been reminded to choose a time._::_%n pupils have been reminded to choose a time._": ["%n tanuló emlékeztetőt kapott, hogy válasszon időpontot.","%n tanuló emlékeztetőt kapott, hogy válasszon időpontot."],
         "_%n lesson hour_::_%n lesson hours_": ["%n tanóra","%n tanóra"],
-        "_of %n talk planned_::_of %n talks planned_": ["/ %n tervezett beszélgetés","/ %n tervezett beszélgetés"]
+        "_of %n talk planned_::_of %n talks planned_": ["/ %n tervezett beszélgetés","/ %n tervezett beszélgetés"],
+        "_%n new_::_%n new_": ["%n új","%n új"]
     },
     "nplurals=2; plural=(n != 1);"
 )

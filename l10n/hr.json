@@ -115,6 +115,11 @@
             "od %n planiranog razgovora",
             "od %n planirana razgovora",
             "od %n planiranih razgovora"
+        ],
+        "_%n new_::_%n new_": [
+            "%n nov",
+            "%n nova",
+            "%n novih"
         ]
     },
     "plurals": null,

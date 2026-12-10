@@ -658,6 +658,10 @@
         "_of %n talk planned_::_of %n talks planned_": [
             "nga %n bisedë e planifikuar",
             "nga %n biseda të planifikuara"
+        ],
+        "_%n new_::_%n new_": [
+            "%n e re",
+            "%n të reja"
         ]
     },
     "plurals": null

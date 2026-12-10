@@ -658,6 +658,10 @@
         "_of %n talk planned_::_of %n talks planned_": [
             "от %n планиран разговор",
             "от %n планирани разговора"
+        ],
+        "_%n new_::_%n new_": [
+            "%n нова",
+            "%n нови"
         ]
     },
     "plurals": null

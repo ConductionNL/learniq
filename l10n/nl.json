@@ -2605,7 +2605,11 @@
         "Pupil notified": "Leerling ingelicht",
         "The course holds no pupil data": "De cursus bevat geen leerlinggegevens",
         "The rights to the material are cleared": "De rechten op het materiaal zijn geregeld",
-        "Weights": "Wegingen"
+        "Weights": "Wegingen",
+        "_%n new_::_%n new_": [
+            "%n nieuw",
+            "%n nieuw"
+        ]
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"

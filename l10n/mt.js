@@ -524,7 +524,8 @@ OC.L10N.register(
         "_And %n free time until %1$s_::_And %n free times until %1$s_": ["U %n ħin liberu sa %1$s","U %n ħinijiet liberi sa %1$s","U %n ħinijiet liberi sa %1$s","U %n ħinijiet liberi sa %1$s"],
         "_%n pupil has been reminded to choose a time._::_%n pupils have been reminded to choose a time._": ["%n alunn ġie mfakkar biex jagħżel ħin.","%n alunni ġew imfakkra biex jagħżlu ħin.","%n alunni ġew imfakkra biex jagħżlu ħin.","%n alunni ġew imfakkra biex jagħżlu ħin."],
         "_%n lesson hour_::_%n lesson hours_": ["%n siegħa ta' lezzjoni","%n sigħat ta' lezzjoni","%n sigħat ta' lezzjoni","%n sigħat ta' lezzjoni"],
-        "_of %n talk planned_::_of %n talks planned_": ["minn %n taħdita ppjanata","minn %n taħditiet ippjanati","minn %n taħditiet ippjanati","minn %n taħditiet ippjanati"]
+        "_of %n talk planned_::_of %n talks planned_": ["minn %n taħdita ppjanata","minn %n taħditiet ippjanati","minn %n taħditiet ippjanati","minn %n taħditiet ippjanati"],
+        "_%n new_::_%n new_": ["%n ġdida","%n ġodda","%n ġodda","%n ġodda"]
     },
     "nplurals=4; plural=(n==1 ? 0 : n==0 || (n%100>1 && n%100<11) ? 1 : (n%100>10 && n%100<20) ? 2 : 3);"
 )

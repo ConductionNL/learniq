@@ -703,6 +703,11 @@
             "no %n plānotajām sarunām",
             "no %n plānotās sarunas",
             "no %n plānotajām sarunām"
+        ],
+        "_%n new_::_%n new_": [
+            "%n jauni",
+            "%n jauns",
+            "%n jauni"
         ]
     },
     "plurals": null,

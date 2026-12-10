@@ -524,7 +524,8 @@ OC.L10N.register(
         "_And %n free time until %1$s_::_And %n free times until %1$s_": ["Agus %n am saor go dtí %1$s","Agus %n amanna saor go dtí %1$s","Agus %n amanna saor go dtí %1$s"],
         "_%n pupil has been reminded to choose a time._::_%n pupils have been reminded to choose a time._": ["Cuireadh i gcuimhne do %n dalta am a roghnú.","Cuireadh i gcuimhne do %n daltaí am a roghnú.","Cuireadh i gcuimhne do %n daltaí am a roghnú."],
         "_%n lesson hour_::_%n lesson hours_": ["%n uair ranga","%n uaireanta ranga","%n uaireanta ranga"],
-        "_of %n talk planned_::_of %n talks planned_": ["as %n comhrá pleanáilte","as %n comhráite pleanáilte","as %n comhráite pleanáilte"]
+        "_of %n talk planned_::_of %n talks planned_": ["as %n comhrá pleanáilte","as %n comhráite pleanáilte","as %n comhráite pleanáilte"],
+        "_%n new_::_%n new_": ["%n nua","%n nua","%n nua"]
     },
     "nplurals=3; plural=(n==1 ? 0 : n==2 ? 1 : 2);"
 )

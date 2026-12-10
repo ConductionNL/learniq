@@ -524,7 +524,8 @@ OC.L10N.register(
         "_And %n free time until %1$s_::_And %n free times until %1$s_": ["Και %n ελεύθερος χρόνος έως τις %1$s","Και %n ελεύθεροι χρόνοι έως τις %1$s"],
         "_%n pupil has been reminded to choose a time._::_%n pupils have been reminded to choose a time._": ["%n μαθητής έλαβε υπενθύμιση να επιλέξει ώρα.","%n μαθητές έλαβαν υπενθύμιση να επιλέξουν ώρα."],
         "_%n lesson hour_::_%n lesson hours_": ["%n διδακτική ώρα","%n διδακτικές ώρες"],
-        "_of %n talk planned_::_of %n talks planned_": ["από %n προγραμματισμένη συνάντηση","από %n προγραμματισμένες συναντήσεις"]
+        "_of %n talk planned_::_of %n talks planned_": ["από %n προγραμματισμένη συνάντηση","από %n προγραμματισμένες συναντήσεις"],
+        "_%n new_::_%n new_": ["%n νέα","%n νέες"]
     },
     "nplurals=2; plural=(n != 1);"
 )

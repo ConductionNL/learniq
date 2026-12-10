@@ -658,6 +658,10 @@
         "_of %n talk planned_::_of %n talks planned_": [
             "von %n geplanten Gespräch",
             "von %n geplanten Gesprächen"
+        ],
+        "_%n new_::_%n new_": [
+            "%n neu",
+            "%n neu"
         ]
     },
     "plurals": null

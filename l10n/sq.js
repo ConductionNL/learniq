@@ -524,7 +524,8 @@ OC.L10N.register(
         "_And %n free time until %1$s_::_And %n free times until %1$s_": ["Dhe %n kohë e lirë deri në %1$s","Dhe %n kohë të lira deri në %1$s"],
         "_%n pupil has been reminded to choose a time._::_%n pupils have been reminded to choose a time._": ["%n nxënësi iu kujtua të zgjedhë një orar.","%n nxënësve iu kujtua të zgjedhin një orar."],
         "_%n lesson hour_::_%n lesson hours_": ["%n orë mësimi","%n orë mësimi"],
-        "_of %n talk planned_::_of %n talks planned_": ["nga %n bisedë e planifikuar","nga %n biseda të planifikuara"]
+        "_of %n talk planned_::_of %n talks planned_": ["nga %n bisedë e planifikuar","nga %n biseda të planifikuara"],
+        "_%n new_::_%n new_": ["%n e re","%n të reja"]
     },
     "nplurals=2; plural=(n != 1);"
 )
