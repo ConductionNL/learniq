@@ -1,0 +1,1 @@
+"use strict";(Array.isArray(globalThis.webpackChunkscholiq_docs)?globalThis.webpackChunkscholiq_docs:globalThis.webpackChunkscholiq_docs=[]).push([[293],{60293(s,c,a){a.d(c,{createEventModelingServices:()=>e.g});var e=a(46988);a(80184)}}]);

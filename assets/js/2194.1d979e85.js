@@ -1,0 +1,1 @@
+"use strict";(Array.isArray(globalThis.webpackChunkscholiq_docs)?globalThis.webpackChunkscholiq_docs:globalThis.webpackChunkscholiq_docs=[]).push([[2194],{22194(s,c,a){a.d(c,{createTreemapServices:()=>e.d});var e=a(81048);a(80184)}}]);

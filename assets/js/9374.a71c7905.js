@@ -1,0 +1,1 @@
+"use strict";(Array.isArray(globalThis.webpackChunkscholiq_docs)?globalThis.webpackChunkscholiq_docs:globalThis.webpackChunkscholiq_docs=[]).push([[9374],{99374(s,c,e){e.d(c,{createTreeViewServices:()=>a.I});var a=e(44833);e(80184)}}]);
