@@ -751,7 +751,34 @@
         "Parent or guardian": "Roditelj ili skrbnik",
         "Has parental authority": "Ima roditeljsku skrb",
         "No parental authority": "Nema roditeljsku skrb",
-        "No parent or guardian is linked yet": "Još nije povezan nijedan roditelj ili skrbnik"
+        "No parent or guardian is linked yet": "Još nije povezan nijedan roditelj ili skrbnik",
+        "Mark: absent without permission": "N",
+        "Mark: absent with permission": "O",
+        "Mark: left early": "R",
+        "Mark: late": "K",
+        "Week %s": "Tjedan %s",
+        "_%n day absent without permission_::_%n days absent without permission_": [
+            "Dani neopravdanog izostanka: %n",
+            "Dani neopravdanog izostanka: %n",
+            "Dani neopravdanog izostanka: %n"
+        ],
+        "_%n day absent with permission_::_%n days absent with permission_": [
+            "Dani opravdanog izostanka: %n",
+            "Dani opravdanog izostanka: %n",
+            "Dani opravdanog izostanka: %n"
+        ],
+        "_Left early %n time_::_Left early %n times_": [
+            "Raniji odlasci: %n",
+            "Raniji odlasci: %n",
+            "Raniji odlasci: %n"
+        ],
+        "_Late %n time_::_Late %n times_": [
+            "Kašnjenja: %n",
+            "Kašnjenja: %n",
+            "Kašnjenja: %n"
+        ],
+        "No hours absent without permission": "Nema sati neopravdanog izostanka",
+        "Attendance this school year": "Prisutnost ove školske godine"
     },
     "plurals": null,
     "pluralForm": "nplurals=3; plural=n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2;"

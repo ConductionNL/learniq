@@ -556,7 +556,18 @@ OC.L10N.register(
         "Parent or guardian": "Γονέας ή κηδεμόνας",
         "Has parental authority": "Έχει γονική μέριμνα",
         "No parental authority": "Δεν έχει γονική μέριμνα",
-        "No parent or guardian is linked yet": "Δεν έχει συνδεθεί ακόμη γονέας ή κηδεμόνας"
+        "No parent or guardian is linked yet": "Δεν έχει συνδεθεί ακόμη γονέας ή κηδεμόνας",
+        "Mark: absent without permission": "Α",
+        "Mark: absent with permission": "Δ",
+        "Mark: left early": "Ν",
+        "Mark: late": "Κ",
+        "Week %s": "Εβδομάδα %s",
+        "_%n day absent without permission_::_%n days absent without permission_": ["%n ημέρα αδικαιολόγητης απουσίας","%n ημέρες αδικαιολόγητης απουσίας"],
+        "_%n day absent with permission_::_%n days absent with permission_": ["%n ημέρα δικαιολογημένης απουσίας","%n ημέρες δικαιολογημένης απουσίας"],
+        "_Left early %n time_::_Left early %n times_": ["Έφυγε νωρίς %n φορά","Έφυγε νωρίς %n φορές"],
+        "_Late %n time_::_Late %n times_": ["Καθυστέρηση %n φορά","Καθυστέρηση %n φορές"],
+        "No hours absent without permission": "Καμία ώρα αδικαιολόγητης απουσίας",
+        "Attendance this school year": "Παρουσία αυτό το σχολικό έτος"
     },
     "nplurals=2; plural=(n != 1);"
 )

@@ -556,7 +556,18 @@ OC.L10N.register(
         "Parent or guardian": "Родител или настойник",
         "Has parental authority": "Има родителски права",
         "No parental authority": "Няма родителски права",
-        "No parent or guardian is linked yet": "Все още няма свързан родител или настойник"
+        "No parent or guardian is linked yet": "Все още няма свързан родител или настойник",
+        "Mark: absent without permission": "Н",
+        "Mark: absent with permission": "И",
+        "Mark: left early": "Р",
+        "Mark: late": "З",
+        "Week %s": "Седмица %s",
+        "_%n day absent without permission_::_%n days absent without permission_": ["%n ден неизвинено отсъствие","%n дни неизвинено отсъствие"],
+        "_%n day absent with permission_::_%n days absent with permission_": ["%n ден извинено отсъствие","%n дни извинено отсъствие"],
+        "_Left early %n time_::_Left early %n times_": ["Напуснал рано %n път","Напуснал рано %n пъти"],
+        "_Late %n time_::_Late %n times_": ["Закъснял %n път","Закъснял %n пъти"],
+        "No hours absent without permission": "Няма часове неизвинено отсъствие",
+        "Attendance this school year": "Присъствие през тази учебна година"
     },
     "nplurals=2; plural=(n != 1);"
 )

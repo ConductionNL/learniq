@@ -83,7 +83,8 @@ class PupilPageService implements PupilPageServiceInterface {
 	 * @param string      $learnerId The pupil's Nextcloud user id.
 	 * @param string|null $cohortId  The group the page is opened from; null for the pupil's first group of the caller.
 	 *
-	 * @return array<string, mixed> learnerId, cohortId, todayState, todayUntil, header, figures, nextStep (or null) and people.
+	 * @return array<string, mixed> learnerId, cohortId, todayState, todayUntil, header, figures, nextStep (or null),
+	 *                              guardians, attendanceWeeks and people.
 	 *
 	 * @throws RollCallException 403 for a caller who may not open a group of this pupil, 404 for a pupil without a profile.
 	 *
@@ -129,6 +130,7 @@ class PupilPageService implements PupilPageServiceInterface {
 			),
 			'nextStep' => $this->nextStep->first(slots: $slots, visits: $visits, flags: $flags, now: $now),
 			'guardians' => PupilPage::guardians(profiles: $this->guardianProfiles(profile: $profile)),
+			'attendanceWeeks' => $this->attendanceWeeksOf(learnerId: $learnerId, today: $today, zone: $zone),
 			'people' => $this->named(
 				people: PupilPage::people(
 					cohort: $cohort,
@@ -176,6 +178,34 @@ class PupilPageService implements PupilPageServiceInterface {
 			skipScales: $this->reader->nonNumericScaleIds()
 		);
 	}//end figuresOf()
+
+	/**
+	 * Her attendance this school year per week (board vaartveld/LqDetail
+	 * "Aanwezigheid dit schooljaar"), for the page's `mark-grid` card; empty
+	 * without the school year.
+	 *
+	 * @param string       $learnerId The pupil.
+	 * @param string       $today     Today, Y-m-d in the school's zone.
+	 * @param DateTimeZone $zone      The school's zone.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/specs/pupil-dossier/spec.md#requirement-the-pupils-page-shows-her-attendance-this-school-year-per-week
+	 */
+	private function attendanceWeeksOf(string $learnerId, string $today, DateTimeZone $zone): array {
+		$firstDay = $this->schoolYear?->firstDayOf(today: $today);
+		if ($firstDay === null) {
+			return ['columns' => [], 'rows' => [], 'legend' => [], 'note' => ''];
+		}
+
+		return PupilAttendanceWeeks::weeksOf(
+			records: $this->reader->ofPupil(schema: 'attendance-record', learnerId: $learnerId),
+			firstDay: $firstDay,
+			today: $today,
+			zone: $zone,
+			l10n: $this->l10n
+		);
+	}//end attendanceWeeksOf()
 
 	/**
 	 * The caller's group that holds the pupil: the asked one, else the first.

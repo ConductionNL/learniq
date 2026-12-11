@@ -7639,7 +7639,30 @@
         "%s, today": "%s, vandaag",
         "Has parental authority": "Heeft gezag",
         "No parental authority": "Geen gezag",
-        "No parent or guardian is linked yet": "Er is nog geen ouder of verzorger gekoppeld"
+        "No parent or guardian is linked yet": "Er is nog geen ouder of verzorger gekoppeld",
+        "Mark: absent without permission": "O",
+        "Mark: absent with permission": "G",
+        "Mark: left early": "V",
+        "Mark: late": "L",
+        "Week %s": "Week %s",
+        "_%n day absent without permission_::_%n days absent without permission_": [
+            "%n dag ongeoorloofd afwezig",
+            "%n dagen ongeoorloofd afwezig"
+        ],
+        "_%n day absent with permission_::_%n days absent with permission_": [
+            "%n dag geoorloofd afwezig",
+            "%n dagen geoorloofd afwezig"
+        ],
+        "_Left early %n time_::_Left early %n times_": [
+            "%n keer vroeg vertrokken",
+            "%n keer vroeg vertrokken"
+        ],
+        "_Late %n time_::_Late %n times_": [
+            "%n keer te laat",
+            "%n keer te laat"
+        ],
+        "No hours absent without permission": "Geen uren zonder melding",
+        "Attendance this school year": "Aanwezigheid dit schooljaar"
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"

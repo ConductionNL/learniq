@@ -800,7 +800,38 @@
         "Parent or guardian": "Rodzic lub opiekun",
         "Has parental authority": "Ma władzę rodzicielską",
         "No parental authority": "Bez władzy rodzicielskiej",
-        "No parent or guardian is linked yet": "Nie powiązano jeszcze rodzica ani opiekuna"
+        "No parent or guardian is linked yet": "Nie powiązano jeszcze rodzica ani opiekuna",
+        "Mark: absent without permission": "N",
+        "Mark: absent with permission": "U",
+        "Mark: left early": "W",
+        "Mark: late": "S",
+        "Week %s": "Tydzień %s",
+        "_%n day absent without permission_::_%n days absent without permission_": [
+            "Dni nieobecności nieusprawiedliwionej: %n",
+            "Dni nieobecności nieusprawiedliwionej: %n",
+            "Dni nieobecności nieusprawiedliwionej: %n",
+            "Dni nieobecności nieusprawiedliwionej: %n"
+        ],
+        "_%n day absent with permission_::_%n days absent with permission_": [
+            "Dni nieobecności usprawiedliwionej: %n",
+            "Dni nieobecności usprawiedliwionej: %n",
+            "Dni nieobecności usprawiedliwionej: %n",
+            "Dni nieobecności usprawiedliwionej: %n"
+        ],
+        "_Left early %n time_::_Left early %n times_": [
+            "Wcześniejsze wyjścia: %n",
+            "Wcześniejsze wyjścia: %n",
+            "Wcześniejsze wyjścia: %n",
+            "Wcześniejsze wyjścia: %n"
+        ],
+        "_Late %n time_::_Late %n times_": [
+            "Spóźnienia: %n",
+            "Spóźnienia: %n",
+            "Spóźnienia: %n",
+            "Spóźnienia: %n"
+        ],
+        "No hours absent without permission": "Brak godzin nieobecności nieusprawiedliwionej",
+        "Attendance this school year": "Frekwencja w tym roku szkolnym"
     },
     "plurals": null,
     "pluralForm": "nplurals=4; plural=(n==1 ? 0 : (n%10>=2 && n%10<=4) && (n%100<12 || n%100>14) ? 1 : n!=1 && (n%10>=0 && n%10<=1) || (n%10>=5 && n%10<=9) || (n%100>=12 && n%100<=14) ? 2 : 3);"

@@ -118,7 +118,29 @@
         "Break": "Frikvarter",
         "Nothing open": "Intet åbent",
         "%1$s, since %2$s": "%1$s, siden %2$s",
-        "%s, today": "%s, i dag"
+        "%s, today": "%s, i dag",
+        "Mark: absent without permission": "U",
+        "Mark: absent with permission": "G",
+        "Mark: left early": "T",
+        "Mark: late": "F",
+        "Week %s": "Uge %s",
+        "_%n day absent without permission_::_%n days absent without permission_": [
+            "%n dag ulovligt fravær",
+            "%n dage ulovligt fravær"
+        ],
+        "_%n day absent with permission_::_%n days absent with permission_": [
+            "%n dag lovligt fravær",
+            "%n dage lovligt fravær"
+        ],
+        "_Left early %n time_::_Left early %n times_": [
+            "Gik tidligt %n gang",
+            "Gik tidligt %n gange"
+        ],
+        "_Late %n time_::_Late %n times_": [
+            "Forsinket %n gang",
+            "Forsinket %n gange"
+        ],
+        "No hours absent without permission": "Ingen timer med ulovligt fravær"
     },
     "plurals": null
 }

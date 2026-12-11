@@ -702,7 +702,30 @@
         "Parent or guardian": "Huoltaja",
         "Has parental authority": "On huoltaja",
         "No parental authority": "Ei huoltajuutta",
-        "No parent or guardian is linked yet": "Huoltajaa ei ole vielä liitetty"
+        "No parent or guardian is linked yet": "Huoltajaa ei ole vielä liitetty",
+        "Mark: absent without permission": "L",
+        "Mark: absent with permission": "H",
+        "Mark: left early": "A",
+        "Mark: late": "M",
+        "Week %s": "Viikko %s",
+        "_%n day absent without permission_::_%n days absent without permission_": [
+            "%n luvaton poissaolopäivä",
+            "%n luvatonta poissaolopäivää"
+        ],
+        "_%n day absent with permission_::_%n days absent with permission_": [
+            "%n hyväksytty poissaolopäivä",
+            "%n hyväksyttyä poissaolopäivää"
+        ],
+        "_Left early %n time_::_Left early %n times_": [
+            "Lähti aikaisin %n kerran",
+            "Lähti aikaisin %n kertaa"
+        ],
+        "_Late %n time_::_Late %n times_": [
+            "Myöhässä %n kerran",
+            "Myöhässä %n kertaa"
+        ],
+        "No hours absent without permission": "Ei luvattomia poissaolotunteja",
+        "Attendance this school year": "Läsnäolo tänä lukuvuonna"
     },
     "plurals": null
 }

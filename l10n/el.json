@@ -121,7 +121,29 @@
         "Break": "Διάλειμμα",
         "Nothing open": "Τίποτα ανοιχτό",
         "%1$s, since %2$s": "%1$s, από %2$s",
-        "%s, today": "%s, σήμερα"
+        "%s, today": "%s, σήμερα",
+        "Mark: absent without permission": "Α",
+        "Mark: absent with permission": "Δ",
+        "Mark: left early": "Ν",
+        "Mark: late": "Κ",
+        "Week %s": "Εβδομάδα %s",
+        "_%n day absent without permission_::_%n days absent without permission_": [
+            "%n ημέρα αδικαιολόγητης απουσίας",
+            "%n ημέρες αδικαιολόγητης απουσίας"
+        ],
+        "_%n day absent with permission_::_%n days absent with permission_": [
+            "%n ημέρα δικαιολογημένης απουσίας",
+            "%n ημέρες δικαιολογημένης απουσίας"
+        ],
+        "_Left early %n time_::_Left early %n times_": [
+            "Έφυγε νωρίς %n φορά",
+            "Έφυγε νωρίς %n φορές"
+        ],
+        "_Late %n time_::_Late %n times_": [
+            "Καθυστέρηση %n φορά",
+            "Καθυστέρηση %n φορές"
+        ],
+        "No hours absent without permission": "Καμία ώρα αδικαιολόγητης απουσίας"
     },
     "plurals": null
 }

@@ -137,7 +137,33 @@
         "Break": "Sos",
         "Nothing open": "Níl aon rud oscailte",
         "%1$s, since %2$s": "%1$s, ó %2$s",
-        "%s, today": "%s, inniu"
+        "%s, today": "%s, inniu",
+        "Mark: absent without permission": "G",
+        "Mark: absent with permission": "C",
+        "Mark: left early": "L",
+        "Mark: late": "D",
+        "Week %s": "Seachtain %s",
+        "_%n day absent without permission_::_%n days absent without permission_": [
+            "Laethanta as láthair gan chead: %n",
+            "Laethanta as láthair gan chead: %n",
+            "Laethanta as láthair gan chead: %n"
+        ],
+        "_%n day absent with permission_::_%n days absent with permission_": [
+            "Laethanta as láthair le cead: %n",
+            "Laethanta as láthair le cead: %n",
+            "Laethanta as láthair le cead: %n"
+        ],
+        "_Left early %n time_::_Left early %n times_": [
+            "D'imigh go luath: %n",
+            "D'imigh go luath: %n",
+            "D'imigh go luath: %n"
+        ],
+        "_Late %n time_::_Late %n times_": [
+            "Déanach: %n",
+            "Déanach: %n",
+            "Déanach: %n"
+        ],
+        "No hours absent without permission": "Gan aon uair as láthair gan chead"
     },
     "plurals": null,
     "pluralForm": "nplurals=3; plural=(n==1 ? 0 : n==2 ? 1 : 2);"

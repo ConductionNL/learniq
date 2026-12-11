@@ -4259,6 +4259,20 @@
 						}
 					},
 					{
+						"id": "lprof-attendance-weeks",
+						"type": "mark-grid",
+						"title": "Attendance this school year",
+						"icon": "CalendarRangeOutline",
+						"_note": "Board vaartveld/LqDetail 'Aanwezigheid dit schooljaar': a row per week of this school year (at most the latest 18), a square per school day with the day's mark (absent without or with permission, left early, late) in its tone, today outlined, and a legend that counts each kind this school year (attendanceWeeks of GET /api/pupils/{ncUserId}/page). Placed only where a profile overlay puts it in the side column (the vo pupil page). spec: openspec/specs/pupil-dossier/spec.md#requirement-the-pupils-page-shows-her-attendance-this-school-year-per-week",
+						"content": {
+							"endpointSource": {
+								"url": "/apps/learniq/api/pupils/@object.ncUserId/page",
+								"responsePath": "attendanceWeeks"
+							},
+							"caption": "Attendance this school year"
+						}
+					},
+					{
 						"id": "lprof-guardians",
 						"type": "record-list",
 						"title": "Parent or guardian",

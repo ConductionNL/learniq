@@ -556,7 +556,18 @@ OC.L10N.register(
         "Parent or guardian": "Forelder eller verge",
         "Has parental authority": "Har foreldreansvar",
         "No parental authority": "Har ikke foreldreansvar",
-        "No parent or guardian is linked yet": "Ingen forelder eller verge er knyttet ennå"
+        "No parent or guardian is linked yet": "Ingen forelder eller verge er knyttet ennå",
+        "Mark: absent without permission": "U",
+        "Mark: absent with permission": "G",
+        "Mark: left early": "T",
+        "Mark: late": "S",
+        "Week %s": "Uke %s",
+        "_%n day absent without permission_::_%n days absent without permission_": ["%n dag ugyldig fravær","%n dager ugyldig fravær"],
+        "_%n day absent with permission_::_%n days absent with permission_": ["%n dag gyldig fravær","%n dager gyldig fravær"],
+        "_Left early %n time_::_Left early %n times_": ["Gikk tidlig %n gang","Gikk tidlig %n ganger"],
+        "_Late %n time_::_Late %n times_": ["Sen %n gang","Sen %n ganger"],
+        "No hours absent without permission": "Ingen timer med ugyldig fravær",
+        "Attendance this school year": "Oppmøte dette skoleåret"
     },
     "nplurals=2; plural=(n != 1);"
 )

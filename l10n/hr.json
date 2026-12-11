@@ -136,7 +136,33 @@
         "Break": "Odmor",
         "Nothing open": "Ništa otvoreno",
         "%1$s, since %2$s": "%1$s, od %2$s",
-        "%s, today": "%s, danas"
+        "%s, today": "%s, danas",
+        "Mark: absent without permission": "N",
+        "Mark: absent with permission": "O",
+        "Mark: left early": "R",
+        "Mark: late": "K",
+        "Week %s": "Tjedan %s",
+        "_%n day absent without permission_::_%n days absent without permission_": [
+            "Dani neopravdanog izostanka: %n",
+            "Dani neopravdanog izostanka: %n",
+            "Dani neopravdanog izostanka: %n"
+        ],
+        "_%n day absent with permission_::_%n days absent with permission_": [
+            "Dani opravdanog izostanka: %n",
+            "Dani opravdanog izostanka: %n",
+            "Dani opravdanog izostanka: %n"
+        ],
+        "_Left early %n time_::_Left early %n times_": [
+            "Raniji odlasci: %n",
+            "Raniji odlasci: %n",
+            "Raniji odlasci: %n"
+        ],
+        "_Late %n time_::_Late %n times_": [
+            "Kašnjenja: %n",
+            "Kašnjenja: %n",
+            "Kašnjenja: %n"
+        ],
+        "No hours absent without permission": "Nema sati neopravdanog izostanka"
     },
     "plurals": null,
     "pluralForm": "nplurals=3; plural=n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2;"
