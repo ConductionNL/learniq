@@ -529,7 +529,14 @@ OC.L10N.register(
         "This week": "Þessi vika",
         "Timetable options": "Valkostir stundaskrár",
         "{from} through {to}": "{from} til {to}",
-        "Click a lesson for its attendance, homework and pupils. Changes come from the timetabling office and show here at once.": "Smelltu á kennslustund til að sjá mætingu, heimavinnu og nemendur. Breytingar koma frá stundaskrárskrifstofunni og birtast hér strax."
+        "Click a lesson for its attendance, homework and pupils. Changes come from the timetabling office and show here at once.": "Smelltu á kennslustund til að sjá mætingu, heimavinnu og nemendur. Breytingar koma frá stundaskrárskrifstofunni og birtast hér strax.",
+        "No talk yet": "Ekkert samtal enn",
+        "Not chosen yet": "Ekki valið enn",
+        "Absent without notice": "Fjarverandi án tilkynningar",
+        "{date}, {time}": "{date}, {time}",
+        "_%n subject insufficient_::_%n subjects insufficient_": ["%n fag ófullnægjandi","%n fög ófullnægjandi"],
+        "_%n day absent_::_%n days absent_": ["%n dagur fjarverandi","%n dagar fjarverandi"],
+        "_%n time late_::_%n times late_": ["%n sinni of seint","%n sinnum of seint"]
     },
     "nplurals=2; plural=(n != 1);"
 )

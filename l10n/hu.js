@@ -529,7 +529,14 @@ OC.L10N.register(
         "This week": "Ez a hét",
         "Timetable options": "Órarend beállításai",
         "{from} through {to}": "{from} – {to}",
-        "Click a lesson for its attendance, homework and pupils. Changes come from the timetabling office and show here at once.": "Kattintson egy órára a jelenlétért, a házi feladatért és a tanulókért. A változások az órarendirodától érkeznek, és azonnal megjelennek itt."
+        "Click a lesson for its attendance, homework and pupils. Changes come from the timetabling office and show here at once.": "Kattintson egy órára a jelenlétért, a házi feladatért és a tanulókért. A változások az órarendirodától érkeznek, és azonnal megjelennek itt.",
+        "No talk yet": "Még nincs beszélgetés",
+        "Not chosen yet": "Még nincs kiválasztva",
+        "Absent without notice": "Igazolatlanul hiányzik",
+        "{date}, {time}": "{date}, {time}",
+        "_%n subject insufficient_::_%n subjects insufficient_": ["%n tárgy elégtelen","%n tárgy elégtelen"],
+        "_%n day absent_::_%n days absent_": ["%n nap hiányzás","%n nap hiányzás"],
+        "_%n time late_::_%n times late_": ["%n késés","%n késés"]
     },
     "nplurals=2; plural=(n != 1);"
 )

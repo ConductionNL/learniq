@@ -529,7 +529,14 @@ OC.L10N.register(
         "This week": "See nädal",
         "Timetable options": "Tunniplaani valikud",
         "{from} through {to}": "{from} kuni {to}",
-        "Click a lesson for its attendance, homework and pupils. Changes come from the timetabling office and show here at once.": "Klõpsa tunnil, et näha kohalolekut, kodutöid ja õpilasi. Muudatused tulevad tunniplaani koostajalt ja on siin kohe näha."
+        "Click a lesson for its attendance, homework and pupils. Changes come from the timetabling office and show here at once.": "Klõpsa tunnil, et näha kohalolekut, kodutöid ja õpilasi. Muudatused tulevad tunniplaani koostajalt ja on siin kohe näha.",
+        "No talk yet": "Vestlust veel pole",
+        "Not chosen yet": "Pole veel valitud",
+        "Absent without notice": "Puudub teatamata",
+        "{date}, {time}": "{date}, {time}",
+        "_%n subject insufficient_::_%n subjects insufficient_": ["%n aine puudulik","%n ainet puudulikud"],
+        "_%n day absent_::_%n days absent_": ["%n päev puudunud","%n päeva puudunud"],
+        "_%n time late_::_%n times late_": ["%n kord hilinenud","%n korda hilinenud"]
     },
     "nplurals=2; plural=(n != 1);"
 )

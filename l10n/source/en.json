@@ -6887,7 +6887,23 @@
         "This week": "This week",
         "Timetable options": "Timetable options",
         "{from} through {to}": "{from} through {to}",
-        "Click a lesson for its attendance, homework and pupils. Changes come from the timetabling office and show here at once.": "Click a lesson for its attendance, homework and pupils. Changes come from the timetabling office and show here at once."
+        "Click a lesson for its attendance, homework and pupils. Changes come from the timetabling office and show here at once.": "Click a lesson for its attendance, homework and pupils. Changes come from the timetabling office and show here at once.",
+        "No talk yet": "No talk yet",
+        "Not chosen yet": "Not chosen yet",
+        "Absent without notice": "Absent without notice",
+        "{date}, {time}": "{date}, {time}",
+        "_%n subject insufficient_::_%n subjects insufficient_": [
+            "%n subject insufficient",
+            "%n subjects insufficient"
+        ],
+        "_%n day absent_::_%n days absent_": [
+            "%n day absent",
+            "%n days absent"
+        ],
+        "_%n time late_::_%n times late_": [
+            "%n time late",
+            "%n times late"
+        ]
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"

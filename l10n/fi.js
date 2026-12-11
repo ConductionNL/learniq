@@ -529,7 +529,14 @@ OC.L10N.register(
         "This week": "Tämä viikko",
         "Timetable options": "Lukujärjestyksen asetukset",
         "{from} through {to}": "{from}–{to}",
-        "Click a lesson for its attendance, homework and pupils. Changes come from the timetabling office and show here at once.": "Valitse oppitunti nähdäksesi läsnäolot, kotitehtävät ja oppilaat. Muutokset tulevat lukujärjestystoimistosta ja näkyvät täällä heti."
+        "Click a lesson for its attendance, homework and pupils. Changes come from the timetabling office and show here at once.": "Valitse oppitunti nähdäksesi läsnäolot, kotitehtävät ja oppilaat. Muutokset tulevat lukujärjestystoimistosta ja näkyvät täällä heti.",
+        "No talk yet": "Ei vielä keskustelua",
+        "Not chosen yet": "Ei vielä valittu",
+        "Absent without notice": "Poissa ilman ilmoitusta",
+        "{date}, {time}": "{date} klo {time}",
+        "_%n subject insufficient_::_%n subjects insufficient_": ["%n aine hylätty","%n ainetta hylätty"],
+        "_%n day absent_::_%n days absent_": ["%n poissaolopäivä","%n poissaolopäivää"],
+        "_%n time late_::_%n times late_": ["%n kerta myöhässä","%n kertaa myöhässä"]
     },
     "nplurals=2; plural=(n != 1);"
 )

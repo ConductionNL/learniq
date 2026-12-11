@@ -134,7 +134,10 @@ OC.L10N.register(
         "_%n pupil has been reminded to choose a time._::_%n pupils have been reminded to choose a time._": ["%n pupil has been reminded to choose a time.","%n pupils have been reminded to choose a time."],
         "_%n lesson hour_::_%n lesson hours_": ["%n lesson hour","%n lesson hours"],
         "_of %n talk planned_::_of %n talks planned_": ["of %n talk planned","of %n talks planned"],
-        "_%n new_::_%n new_": ["%n new","%n new"]
+        "_%n new_::_%n new_": ["%n new","%n new"],
+        "_%n subject insufficient_::_%n subjects insufficient_": ["%n subject insufficient","%n subjects insufficient"],
+        "_%n day absent_::_%n days absent_": ["%n day absent","%n days absent"],
+        "_%n time late_::_%n times late_": ["%n time late","%n times late"]
     },
     "nplurals=2; plural=(n != 1);"
 )

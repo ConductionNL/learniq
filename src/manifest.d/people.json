@@ -3242,6 +3242,7 @@
 			"config": {
 				"_note": "learner-list-and-page-follow-the-boards T1/T2 (boards LqList): the staff list of the pupils of one group, read from GET /api/pupil-list (PupilListController), which answers only a teacher of the group or school-wide staff, a row per pupil with today's state (TodayState) and what the school kind acts on, and the total of the asked saved view, so each quick filter counts its pupils. The columns here are the primary school's (Vandaag, Afwezig dit jaar, Te laat, Oudergesprek, Zorg); the simple structure profile replaces them for vo and mbo (workspace.segment). A row opens the pupil's page (its id is the learner profile's). No Add, import or delete: pupils are added on the Learners list. spec: openspec/specs/pupil-dossier/spec.md#requirement-the-pupil-list-shows-what-the-school-kind-acts-on-and-its-saved-views-count",
 				"showTitle": true,
+				"readOnly": true,
 				"entitySource": "endpoint",
 				"sourceConfig": {
 					"url": "/apps/learniq/api/pupil-list",

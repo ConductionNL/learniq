@@ -666,7 +666,23 @@
         "This week": "Diese Woche",
         "Timetable options": "Optionen für den Stundenplan",
         "{from} through {to}": "{from} bis {to}",
-        "Click a lesson for its attendance, homework and pupils. Changes come from the timetabling office and show here at once.": "Klicken Sie auf eine Stunde für Anwesenheit, Hausaufgaben und Schüler. Änderungen kommen vom Stundenplanbüro und erscheinen hier sofort."
+        "Click a lesson for its attendance, homework and pupils. Changes come from the timetabling office and show here at once.": "Klicken Sie auf eine Stunde für Anwesenheit, Hausaufgaben und Schüler. Änderungen kommen vom Stundenplanbüro und erscheinen hier sofort.",
+        "No talk yet": "Noch kein Gespräch",
+        "Not chosen yet": "Noch nicht gewählt",
+        "Absent without notice": "Unentschuldigt abwesend",
+        "{date}, {time}": "{date}, {time} Uhr",
+        "_%n subject insufficient_::_%n subjects insufficient_": [
+            "%n Fach ungenügend",
+            "%n Fächer ungenügend"
+        ],
+        "_%n day absent_::_%n days absent_": [
+            "%n Tag abwesend",
+            "%n Tage abwesend"
+        ],
+        "_%n time late_::_%n times late_": [
+            "%n Mal zu spät",
+            "%n Mal zu spät"
+        ]
     },
     "plurals": null
 }

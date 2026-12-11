@@ -666,7 +666,23 @@
         "This week": "Kjo javë",
         "Timetable options": "Opsionet e orarit",
         "{from} through {to}": "nga {from} deri {to}",
-        "Click a lesson for its attendance, homework and pupils. Changes come from the timetabling office and show here at once.": "Klikoni një orë mësimi për praninë, detyrat e shtëpisë dhe nxënësit. Ndryshimet vijnë nga zyra e orarit dhe shfaqen këtu menjëherë."
+        "Click a lesson for its attendance, homework and pupils. Changes come from the timetabling office and show here at once.": "Klikoni një orë mësimi për praninë, detyrat e shtëpisë dhe nxënësit. Ndryshimet vijnë nga zyra e orarit dhe shfaqen këtu menjëherë.",
+        "No talk yet": "Ende pa bisedë",
+        "Not chosen yet": "Ende pa zgjedhur",
+        "Absent without notice": "Mungon pa njoftim",
+        "{date}, {time}": "{date}, {time}",
+        "_%n subject insufficient_::_%n subjects insufficient_": [
+            "%n lëndë e pamjaftueshme",
+            "%n lëndë të pamjaftueshme"
+        ],
+        "_%n day absent_::_%n days absent_": [
+            "%n ditë mungesë",
+            "%n ditë mungesë"
+        ],
+        "_%n time late_::_%n times late_": [
+            "%n vonesë",
+            "%n vonesa"
+        ]
     },
     "plurals": null
 }

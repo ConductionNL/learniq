@@ -666,7 +666,23 @@
         "This week": "Cette semaine",
         "Timetable options": "Options de l'emploi du temps",
         "{from} through {to}": "du {from} au {to}",
-        "Click a lesson for its attendance, homework and pupils. Changes come from the timetabling office and show here at once.": "Cliquez sur un cours pour la présence, les devoirs et les élèves. Les changements viennent du service des emplois du temps et s'affichent ici aussitôt."
+        "Click a lesson for its attendance, homework and pupils. Changes come from the timetabling office and show here at once.": "Cliquez sur un cours pour la présence, les devoirs et les élèves. Les changements viennent du service des emplois du temps et s'affichent ici aussitôt.",
+        "No talk yet": "Pas encore d'entretien",
+        "Not chosen yet": "Pas encore choisi",
+        "Absent without notice": "Absent sans justification",
+        "{date}, {time}": "{date}, {time}",
+        "_%n subject insufficient_::_%n subjects insufficient_": [
+            "%n matière insuffisante",
+            "%n matières insuffisantes"
+        ],
+        "_%n day absent_::_%n days absent_": [
+            "%n jour d'absence",
+            "%n jours d'absence"
+        ],
+        "_%n time late_::_%n times late_": [
+            "%n retard",
+            "%n retards"
+        ]
     },
     "plurals": null
 }

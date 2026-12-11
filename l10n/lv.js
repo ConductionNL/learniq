@@ -529,7 +529,14 @@ OC.L10N.register(
         "This week": "Šī nedēļa",
         "Timetable options": "Stundu saraksta iespējas",
         "{from} through {to}": "no {from} līdz {to}",
-        "Click a lesson for its attendance, homework and pupils. Changes come from the timetabling office and show here at once.": "Noklikšķiniet uz stundas, lai redzētu apmeklējumu, mājasdarbus un skolēnus. Izmaiņas nāk no stundu saraksta biroja un šeit parādās uzreiz."
+        "Click a lesson for its attendance, homework and pupils. Changes come from the timetabling office and show here at once.": "Noklikšķiniet uz stundas, lai redzētu apmeklējumu, mājasdarbus un skolēnus. Izmaiņas nāk no stundu saraksta biroja un šeit parādās uzreiz.",
+        "No talk yet": "Vēl nav sarunas",
+        "Not chosen yet": "Vēl nav izvēlēts",
+        "Absent without notice": "Nav ieradies bez paziņojuma",
+        "{date}, {time}": "{date}, {time}",
+        "_%n subject insufficient_::_%n subjects insufficient_": ["Nepietiekami priekšmeti: %n","Nepietiekami priekšmeti: %n","Nepietiekami priekšmeti: %n"],
+        "_%n day absent_::_%n days absent_": ["Kavētās dienas: %n","Kavētās dienas: %n","Kavētās dienas: %n"],
+        "_%n time late_::_%n times late_": ["Kavējumi: %n","Kavējumi: %n","Kavējumi: %n"]
     },
     "nplurals=3; plural=(n==0 ? 0 : n%10==1 && n%100!=11 ? 1 : 2);"
 )

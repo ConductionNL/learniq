@@ -70,7 +70,7 @@
 import { CnAppRoot, CnSecretAddressCard } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { loadState } from '@nextcloud/initial-state'
-import { getCanonicalLocale, translate as ncT } from '@nextcloud/l10n'
+import { getCanonicalLocale, translatePlural as ncN, translate as ncT } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
 import { NcAppSettingsSection } from '@nextcloud/vue'
 import { markRaw } from 'vue'
@@ -154,7 +154,10 @@ export default {
 			 * List column formatters learniq adds to the library's built-ins,
 			 * by the id a manifest column names in `formatter`.
 			 */
-			formatters: createFormatters(getCanonicalLocale),
+			formatters: createFormatters(getCanonicalLocale, {
+				t: (text, vars) => ncT('learniq', text, vars),
+				n: (one, other, count, vars) => ncN('learniq', one, other, count, vars),
+			}),
 
 			/**
 			 * List cell widgets learniq adds, by the id a manifest column

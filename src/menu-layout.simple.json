@@ -2886,7 +2886,7 @@
 		},
 		{
 			"id": "GroupPupils",
-			"_note": "LqList vaartveld (vo): the mentor's list shows a signal, absence this year, the grade average and the mentor talk, with the pupils who have a signal first. The data is the same GET /api/pupil-list; only the columns and the order change.",
+			"_note": "LqList vaartveld (vo): the mentor's list titled Pupils, with the board's signal pill ('3 subjects insufficient', 'Absent without notice'; learniq formatter pupilSignal, coloured on the stored value), present this year with days absent and times late under it (formatter absenceLine), the average with one decimal and the mentor talk as 'di 13 okt, 16:10 uur' or 'Not chosen yet' (formatter mentorTalk); pupils with a signal first; the board's three saved views. The data is the same GET /api/pupil-list.",
 			"when": {
 				"workspace.segment": "vo"
 			},
@@ -2903,37 +2903,41 @@
 					{
 						"key": "signal",
 						"label": "Signal",
-						"enum": [
-							"attendance-flag",
-							"nearing-threshold",
-							"insufficient-grades"
-						],
-						"enumLabels": {
-							"attendance-flag": "Attendance signal",
-							"nearing-threshold": "Close to the absence limit",
-							"insufficient-grades": "Three or more insufficient grades"
+						"widget": "badge",
+						"formatter": "pupilSignal",
+						"widgetProps": {
+							"colorMap": {
+								"attendance-flag": "error",
+								"nearing-threshold": "warning",
+								"insufficient-grades": "warning"
+							},
+							"emptyLabel": "None"
 						}
 					},
 					{
-						"key": "absentDays",
-						"label": "Absent this year",
+						"key": "presentPercent",
+						"label": "Present this year",
 						"widget": "number",
 						"widgetProps": {
 							"unit": {
-								"one": "{count} day",
-								"other": "{count} days"
+								"one": "{count}%",
+								"other": "{count}%"
 							}
-						}
+						},
+						"secondaryFormatter": "absenceLine"
 					},
 					{
 						"key": "average",
 						"label": "Average",
-						"widget": "number"
+						"format": {
+							"style": "number",
+							"decimals": 1
+						}
 					},
 					{
 						"key": "conferenceAt",
 						"label": "Mentor talk",
-						"formatter": "datetime"
+						"formatter": "mentorTalk"
 					}
 				],
 				"sourceConfig": {
@@ -2942,7 +2946,42 @@
 					"totalPath": "total",
 					"refusedText": "Only the teachers of a group and school-wide staff see its pupils.",
 					"sort": "signal-first"
+				},
+				"quickFilters": [
+					{
+						"label": "All pupils",
+						"filter": {},
+						"showCount": true,
+						"default": true
+					},
+					{
+						"label": "With a signal",
+						"filter": {
+							"view": "with-signal"
+						},
+						"showCount": true
+					},
+					{
+						"label": "Absent today",
+						"filter": {
+							"view": "absent-today"
+						},
+						"showCount": true
+					},
+					{
+						"label": "No talk yet",
+						"filter": {
+							"view": "no-conference-time"
+						},
+						"showCount": true
+					}
+				],
+				"actionToggles": {
+					"showViewToggle": false
 				}
+			},
+			"page": {
+				"title": "Pupils"
 			}
 		},
 		{

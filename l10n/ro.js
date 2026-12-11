@@ -529,7 +529,14 @@ OC.L10N.register(
         "This week": "Săptămâna aceasta",
         "Timetable options": "Opțiuni pentru orar",
         "{from} through {to}": "de {from} până {to}",
-        "Click a lesson for its attendance, homework and pupils. Changes come from the timetabling office and show here at once.": "Faceți clic pe o lecție pentru prezență, teme și elevi. Modificările vin de la biroul de orar și apar aici imediat."
+        "Click a lesson for its attendance, homework and pupils. Changes come from the timetabling office and show here at once.": "Faceți clic pe o lecție pentru prezență, teme și elevi. Modificările vin de la biroul de orar și apar aici imediat.",
+        "No talk yet": "Încă nicio discuție",
+        "Not chosen yet": "Încă nealeasă",
+        "Absent without notice": "Absent nemotivat",
+        "{date}, {time}": "{date}, {time}",
+        "_%n subject insufficient_::_%n subjects insufficient_": ["Materii insuficiente: %n","Materii insuficiente: %n","Materii insuficiente: %n"],
+        "_%n day absent_::_%n days absent_": ["Zile de absență: %n","Zile de absență: %n","Zile de absență: %n"],
+        "_%n time late_::_%n times late_": ["Întârzieri: %n","Întârzieri: %n","Întârzieri: %n"]
     },
     "nplurals=3; plural=(n==1?0:(((n%100>19)||((n%100==0)&&(n!=0)))?2:1));"
 )

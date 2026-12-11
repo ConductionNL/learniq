@@ -529,7 +529,14 @@ OC.L10N.register(
         "This week": "Эта неделя",
         "Timetable options": "Параметры расписания",
         "{from} through {to}": "с {from} по {to}",
-        "Click a lesson for its attendance, homework and pupils. Changes come from the timetabling office and show here at once.": "Нажмите на урок, чтобы увидеть посещаемость, домашние задания и учеников. Изменения приходят от составителей расписания и сразу появляются здесь."
+        "Click a lesson for its attendance, homework and pupils. Changes come from the timetabling office and show here at once.": "Нажмите на урок, чтобы увидеть посещаемость, домашние задания и учеников. Изменения приходят от составителей расписания и сразу появляются здесь.",
+        "No talk yet": "Беседы ещё нет",
+        "Not chosen yet": "Ещё не выбрано",
+        "Absent without notice": "Отсутствует без уведомления",
+        "{date}, {time}": "{date}, {time}",
+        "_%n subject insufficient_::_%n subjects insufficient_": ["Неудовлетворительно по предметам: %n","Неудовлетворительно по предметам: %n","Неудовлетворительно по предметам: %n","Неудовлетворительно по предметам: %n"],
+        "_%n day absent_::_%n days absent_": ["Дней отсутствия: %n","Дней отсутствия: %n","Дней отсутствия: %n","Дней отсутствия: %n"],
+        "_%n time late_::_%n times late_": ["Опозданий: %n","Опозданий: %n","Опозданий: %n","Опозданий: %n"]
     },
     "nplurals=4; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : n%10==0 || (n%10>=5 && n%10<=9) || (n%100>=11 && n%100<=14)? 2 : 3);"
 )
