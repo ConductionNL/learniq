@@ -144,7 +144,14 @@
             "Seint %n sinnum"
         ],
         "No hours absent without permission": "Engar óheimilar fjarvistarstundir",
-        "You": "Þú"
+        "You": "Þú",
+        "All your groups: %1$s, %2$s": "Allir þínir bekkir: %1$s, %2$s",
+        "Your mentor class %1$s: %2$s, %3$s": "Umsjónarbekkurinn þinn %1$s: %2$s, %3$s",
+        "Group %1$s: %2$s, %3$s": "Bekkur %1$s: %2$s, %3$s",
+        "_%n with a signal_::_%n with a signal_": [
+            "%n með merki",
+            "%n með merki"
+        ]
     },
     "plurals": null
 }

@@ -571,7 +571,13 @@ OC.L10N.register(
         "Teachers' notes": "Athugasemdir kennara",
         "Only visible to the team": "Aðeins sýnilegt teyminu",
         "No notes from teachers yet": "Engar athugasemdir frá kennurum enn",
-        "You": "Þú"
+        "You": "Þú",
+        "Mentor class": "Umsjónarbekkur",
+        "All my classes": "Allir mínir bekkir",
+        "All your groups: %1$s, %2$s": "Allir þínir bekkir: %1$s, %2$s",
+        "Your mentor class %1$s: %2$s, %3$s": "Umsjónarbekkurinn þinn %1$s: %2$s, %3$s",
+        "Group %1$s: %2$s, %3$s": "Bekkur %1$s: %2$s, %3$s",
+        "_%n with a signal_::_%n with a signal_": ["%n með merki","%n með merki"]
     },
     "nplurals=2; plural=(n != 1);"
 )

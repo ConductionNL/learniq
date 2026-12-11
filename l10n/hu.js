@@ -571,7 +571,13 @@ OC.L10N.register(
         "Teachers' notes": "Tanári jegyzetek",
         "Only visible to the team": "Csak a csapat láthatja",
         "No notes from teachers yet": "Még nincsenek tanári jegyzetek",
-        "You": "Ön"
+        "You": "Ön",
+        "Mentor class": "Osztályfőnöki osztály",
+        "All my classes": "Összes osztályom",
+        "All your groups: %1$s, %2$s": "Az összes osztálya: %1$s, %2$s",
+        "Your mentor class %1$s: %2$s, %3$s": "Az Ön osztálya %1$s: %2$s, %3$s",
+        "Group %1$s: %2$s, %3$s": "%1$s osztály: %2$s, %3$s",
+        "_%n with a signal_::_%n with a signal_": ["%n jelzéssel","%n jelzéssel"]
     },
     "nplurals=2; plural=(n != 1);"
 )

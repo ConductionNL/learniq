@@ -571,7 +571,13 @@ OC.L10N.register(
         "Teachers' notes": "Mokytojų pastabos",
         "Only visible to the team": "Matoma tik komandai",
         "No notes from teachers yet": "Mokytojų pastabų dar nėra",
-        "You": "Jūs"
+        "You": "Jūs",
+        "Mentor class": "Auklėjamoji klasė",
+        "All my classes": "Visos mano klasės",
+        "All your groups: %1$s, %2$s": "Visos jūsų klasės: %1$s, %2$s",
+        "Your mentor class %1$s: %2$s, %3$s": "Jūsų auklėjamoji klasė %1$s: %2$s, %3$s",
+        "Group %1$s: %2$s, %3$s": "Klasė %1$s: %2$s, %3$s",
+        "_%n with a signal_::_%n with a signal_": ["%n su signalu","%n su signalu","%n su signalu"]
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

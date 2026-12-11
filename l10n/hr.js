@@ -571,7 +571,13 @@ OC.L10N.register(
         "Teachers' notes": "Bilješke nastavnika",
         "Only visible to the team": "Vidljivo samo timu",
         "No notes from teachers yet": "Još nema bilješki nastavnika",
-        "You": "Vi"
+        "You": "Vi",
+        "Mentor class": "Razred razrednika",
+        "All my classes": "Svi moji razredi",
+        "All your groups: %1$s, %2$s": "Svi vaši razredi: %1$s, %2$s",
+        "Your mentor class %1$s: %2$s, %3$s": "Vaš razred %1$s: %2$s, %3$s",
+        "Group %1$s: %2$s, %3$s": "Razred %1$s: %2$s, %3$s",
+        "_%n with a signal_::_%n with a signal_": ["%n sa signalom","%n sa signalom","%n sa signalom"]
     },
     "nplurals=3; plural=n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2;"
 )

@@ -15,6 +15,7 @@ namespace OCA\Learniq\Tests\Unit\Controller;
 
 use OCA\Learniq\Controller\PupilListController;
 use OCA\Learniq\Service\Attendance\RollCallException;
+use OCA\Learniq\Service\Pupil\PupilListHeading;
 use OCA\Learniq\Service\Pupil\PupilListService;
 use OCP\IL10N;
 use OCP\IRequest;
@@ -27,6 +28,7 @@ use RuntimeException;
 /**
  * @covers \OCA\Learniq\Controller\PupilListController
  * @uses   \OCA\Learniq\Service\Attendance\RollCallException
+ * @uses   \OCA\Learniq\Service\Pupil\PupilListHeading
  */
 class PupilListControllerTest extends TestCase {
 
@@ -48,7 +50,10 @@ class PupilListControllerTest extends TestCase {
 		$request = $this->createMock(IRequest::class);
 		$request->method('getParam')->willReturnCallback(static fn (string $key, mixed $default=null): mixed => ($params[$key] ?? $default));
 
-		return new PupilListController(request: $request, userSession: $session, pupilList: $service, logger: new NullLogger(), l10n: $l10n);
+		$heading = $this->createMock(PupilListHeading::class);
+		$heading->method('forList')->willReturn('Your mentor class H4b: 27 pupils, 5 with a signal');
+
+		return new PupilListController(request: $request, userSession: $session, pupilList: $service, heading: $heading, logger: new NullLogger(), l10n: $l10n);
 	}//end controller()
 
 	/**
@@ -58,13 +63,13 @@ class PupilListControllerTest extends TestCase {
 	 */
 	public function testIndexAnswersTheList(): void {
 		$service = $this->createMock(PupilListService::class);
-		$service->expects($this->once())->method('forCohort')->with($this->isInstanceOf(IUser::class), ['cohortId' => 'groep-7', 'view' => 'absent-today', 'sort' => 'signal-first'])
+		$service->expects($this->once())->method('forCohort')->with($this->isInstanceOf(IUser::class), ['cohortId' => 'groep-7', 'scope' => '', 'view' => 'absent-today', 'sort' => 'signal-first'])
 			->willReturn(['results' => [], 'total' => 0]);
 
 		$response = $this->controller(service: $service, params: ['cohortId' => 'groep-7', 'view' => 'absent-today', 'sort' => 'signal-first'])->index();
 
 		$this->assertSame(200, $response->getStatus());
-		$this->assertSame(['results' => [], 'total' => 0], $response->getData());
+		$this->assertSame(['results' => [], 'total' => 0, 'heading' => 'Your mentor class H4b: 27 pupils, 5 with a signal'], $response->getData());
 	}//end testIndexAnswersTheList()
 
 	/**
@@ -74,10 +79,25 @@ class PupilListControllerTest extends TestCase {
 	 */
 	public function testIndexWithoutAViewAsksForAll(): void {
 		$service = $this->createMock(PupilListService::class);
-		$service->expects($this->once())->method('forCohort')->with($this->isInstanceOf(IUser::class), ['cohortId' => null, 'view' => '', 'sort' => ''])->willReturn([]);
+		$service->expects($this->once())->method('forCohort')->with($this->isInstanceOf(IUser::class), ['cohortId' => null, 'scope' => '', 'view' => '', 'sort' => ''])->willReturn([]);
 
 		$this->assertSame(200, $this->controller(service: $service)->index()->getStatus());
 	}//end testIndexWithoutAViewAsksForAll()
+
+	/**
+	 * The scope reaches the service as `scope=all` and as `filter[scope]=all`,
+	 * the way a list page's count line asks.
+	 *
+	 * @return void
+	 */
+	public function testIndexPassesTheScope(): void {
+		$service = $this->createMock(PupilListService::class);
+		$service->expects($this->exactly(2))->method('forCohort')
+			->with($this->isInstanceOf(IUser::class), ['cohortId' => null, 'scope' => 'all', 'view' => '', 'sort' => ''])->willReturn([]);
+
+		$this->assertSame(200, $this->controller(service: $service, params: ['scope' => 'all'])->index()->getStatus());
+		$this->assertSame(200, $this->controller(service: $service, params: ['filter' => ['scope' => 'all']])->index()->getStatus());
+	}//end testIndexPassesTheScope()
 
 	/**
 	 * Without a session the service is not asked.

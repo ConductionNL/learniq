@@ -571,7 +571,13 @@ OC.L10N.register(
         "Teachers' notes": "Бележки на учителите",
         "Only visible to the team": "Видимо само за екипа",
         "No notes from teachers yet": "Все още няма бележки от учители",
-        "You": "Вие"
+        "You": "Вие",
+        "Mentor class": "Менторски клас",
+        "All my classes": "Всички мои класове",
+        "All your groups: %1$s, %2$s": "Всички ваши класове: %1$s, %2$s",
+        "Your mentor class %1$s: %2$s, %3$s": "Вашият менторски клас %1$s: %2$s, %3$s",
+        "Group %1$s: %2$s, %3$s": "Клас %1$s: %2$s, %3$s",
+        "_%n with a signal_::_%n with a signal_": ["%n със сигнал","%n със сигнал"]
     },
     "nplurals=2; plural=(n != 1);"
 )

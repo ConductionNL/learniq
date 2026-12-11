@@ -782,7 +782,17 @@
         "Teachers' notes": "Skolotāju piezīmes",
         "Only visible to the team": "Redzams tikai komandai",
         "No notes from teachers yet": "Vēl nav skolotāju piezīmju",
-        "You": "Jūs"
+        "You": "Jūs",
+        "Mentor class": "Audzināmā klase",
+        "All my classes": "Visas manas klases",
+        "All your groups: %1$s, %2$s": "Visas jūsu klases: %1$s, %2$s",
+        "Your mentor class %1$s: %2$s, %3$s": "Jūsu audzināmā klase %1$s: %2$s, %3$s",
+        "Group %1$s: %2$s, %3$s": "Klase %1$s: %2$s, %3$s",
+        "_%n with a signal_::_%n with a signal_": [
+            "%n ar signālu",
+            "%n ar signālu",
+            "%n ar signālu"
+        ]
     },
     "plurals": null,
     "pluralForm": "nplurals=3; plural=(n==0 ? 0 : n%10==1 && n%100!=11 ? 1 : 2);"

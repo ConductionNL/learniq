@@ -571,7 +571,13 @@ OC.L10N.register(
         "Teachers' notes": "Notițele profesorilor",
         "Only visible to the team": "Vizibil doar pentru echipă",
         "No notes from teachers yet": "Încă nu există notițe de la profesori",
-        "You": "Dvs."
+        "You": "Dvs.",
+        "Mentor class": "Clasa de dirigenție",
+        "All my classes": "Toate clasele mele",
+        "All your groups: %1$s, %2$s": "Toate clasele dumneavoastră: %1$s, %2$s",
+        "Your mentor class %1$s: %2$s, %3$s": "Clasa dumneavoastră de dirigenție %1$s: %2$s, %3$s",
+        "Group %1$s: %2$s, %3$s": "Clasa %1$s: %2$s, %3$s",
+        "_%n with a signal_::_%n with a signal_": ["%n cu semnal","%n cu semnal","%n cu semnal"]
     },
     "nplurals=3; plural=(n==1?0:(((n%100>19)||((n%100==0)&&(n!=0)))?2:1));"
 )

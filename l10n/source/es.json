@@ -729,7 +729,16 @@
         "Teachers' notes": "Notas de los docentes",
         "Only visible to the team": "Solo visible para el equipo",
         "No notes from teachers yet": "Aún no hay notas de los docentes",
-        "You": "Usted"
+        "You": "Usted",
+        "Mentor class": "Clase de tutoría",
+        "All my classes": "Todas mis clases",
+        "All your groups: %1$s, %2$s": "Todas sus clases: %1$s, %2$s",
+        "Your mentor class %1$s: %2$s, %3$s": "Su clase de tutoría %1$s: %2$s, %3$s",
+        "Group %1$s: %2$s, %3$s": "Clase %1$s: %2$s, %3$s",
+        "_%n with a signal_::_%n with a signal_": [
+            "%n con una señal",
+            "%n con una señal"
+        ]
     },
     "plurals": null
 }

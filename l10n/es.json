@@ -143,7 +143,14 @@
             "Llegó tarde %n veces"
         ],
         "No hours absent without permission": "Ninguna hora de ausencia injustificada",
-        "You": "Usted"
+        "You": "Usted",
+        "All your groups: %1$s, %2$s": "Todas sus clases: %1$s, %2$s",
+        "Your mentor class %1$s: %2$s, %3$s": "Su clase de tutoría %1$s: %2$s, %3$s",
+        "Group %1$s: %2$s, %3$s": "Clase %1$s: %2$s, %3$s",
+        "_%n with a signal_::_%n with a signal_": [
+            "%n con una señal",
+            "%n con una señal"
+        ]
     },
     "plurals": null
 }

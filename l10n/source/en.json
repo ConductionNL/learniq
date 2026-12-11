@@ -6945,7 +6945,16 @@
         "Teachers' notes": "Teachers' notes",
         "Only visible to the team": "Only visible to the team",
         "No notes from teachers yet": "No notes from teachers yet",
-        "You": "You"
+        "You": "You",
+        "Mentor class": "Mentor class",
+        "All my classes": "All my classes",
+        "All your groups: %1$s, %2$s": "All your groups: %1$s, %2$s",
+        "Your mentor class %1$s: %2$s, %3$s": "Your mentor class %1$s: %2$s, %3$s",
+        "Group %1$s: %2$s, %3$s": "Group %1$s: %2$s, %3$s",
+        "_%n with a signal_::_%n with a signal_": [
+            "%n with a signal",
+            "%n with a signal"
+        ]
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"

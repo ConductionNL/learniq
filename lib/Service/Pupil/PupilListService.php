@@ -54,6 +54,12 @@ class PupilListService {
 	private const RECORD_SCHEMAS = ['conference-slot', 'learning-plan', 'support-request', 'attendance-flag', 'grade-entry', 'bpv-placement'];
 
 	/**
+	 * The scope that lists the pupils of every group the caller may open
+	 * (board vaartveld/LqList "Al mijn klassen"); any other scope lists one group.
+	 */
+	public const SCOPE_ALL = 'all';
+
+	/**
 	 * Constructor.
 	 *
 	 * @param RollCallAccess    $access      Who may open which group.
@@ -76,61 +82,126 @@ class PupilListService {
 	/**
 	 * The list of a group's pupils.
 	 *
-	 * The query holds `cohortId` (the group; null or '' for the caller's first
-	 * group), `view` (a saved view, PupilList::VIEWS, narrowing the rows; '' or
-	 * absent for all) and `sort` (PupilList::SORT_SIGNAL_FIRST, else by name).
+	 * The query holds `cohortId` (the group; null or '' for the group the
+	 * caller mentors, else her first group), `scope` (SCOPE_ALL for the pupils
+	 * of every group she may open, once each; else the one group), `view` (a
+	 * saved view, PupilList::VIEWS, narrowing the rows; '' or absent for all)
+	 * and `sort` (PupilList::SORT_SIGNAL_FIRST, else by name).
 	 *
 	 * @param IUser                $user  The caller.
-	 * @param array<string, mixed> $query The group, view and sort asked for.
+	 * @param array<string, mixed> $query The group, scope, view and sort asked for.
 	 *
-	 * @return array<string, mixed> cohortId, cohortName, schoolYear, results, total and views (the count per saved view).
+	 * @return array<string, mixed> cohortId, cohortName, mentor, scope, pupils (all listed), schoolYear, results,
+	 *                              total and views (the count per saved view).
 	 *
 	 * @throws RollCallException 403 for a caller who may not open the group.
 	 *
 	 * @spec openspec/changes/archive/2026-11-29-learner-list-and-page-follow-the-boards/tasks.md#T1
 	 * @spec openspec/changes/archive/2026-11-29-learner-list-and-page-follow-the-boards/tasks.md#T2
 	 * @spec openspec/specs/pupil-dossier/spec.md#scenario-groep-7-on-monday-morning
+	 * @spec openspec/specs/pupil-dossier/spec.md#scenario-the-mentor-opens-her-mentor-class-and-all-her-classes
 	 */
 	public function forCohort(IUser $user, array $query=[]): array {
 		$view = (string)($query['view'] ?? '');
+		$scope = '';
+		if ((string)($query['scope'] ?? '') === self::SCOPE_ALL) {
+			$scope = self::SCOPE_ALL;
+		}
+
 		$cohortId = $query['cohortId'] ?? null;
-		if (is_string($cohortId) === false) {
+		if (is_string($cohortId) === false || $cohortId === '') {
 			$cohortId = null;
 		}
 
-		$cohort = $this->access->chosenCohort(cohorts: $this->access->cohortsFor(user: $user), cohortId: $cohortId);
-		$learnerIds = array_values(
-			array_filter((array)($cohort['learnerIds'] ?? []), static fn (mixed $id): bool => is_string($id) === true && $id !== '')
-		);
+		$cohorts = $this->access->cohortsFor(user: $user);
+		$cohortId ??= self::mentoredId(cohorts: $cohorts, uid: $user->getUID(), reader: $this->reader);
+		$cohort = $this->access->chosenCohort(cohorts: $cohorts, cohortId: $cohortId);
+		$inScope = [$cohort];
+		if ($scope === self::SCOPE_ALL) {
+			$inScope = $cohorts;
+		}
 
 		$zone = $this->access->zone(user: $user);
 		$today = $this->access->today(zone: $zone);
 		$now = (new DateTimeImmutable('@' . $this->time->getTime()))->setTimezone($zone);
 		$schoolYear = (SchoolYear::of(date: $today, start: $this->schoolYear->start()) ?? '');
+		$moment = [
+			'today' => $today,
+			'schoolYear' => $schoolYear,
+			'now' => $now,
+			'zone' => $zone,
+			'schoolDays' => null,
+		];
 
-		$rows = [];
-		if ($learnerIds !== []) {
-			$moment = [
-				'today' => $today,
-				'schoolYear' => $schoolYear,
-				'now' => $now,
-				'zone' => $zone,
-				'schoolDays' => $this->schoolYear->schoolDaysUpTo(today: $today),
-			];
-			$rows = $this->rows(group: ['cohort' => $cohort, 'learnerIds' => $learnerIds], moment: $moment);
-		}
+		$rows = $this->rowsOf(groups: $inScope, moment: $moment);
 
 		$inView = array_values(array_filter($rows, static fn (array $row): bool => PupilList::inView(row: $row, view: $view)));
+		$views = PupilList::viewCounts(rows: $rows);
 
 		return [
 			'cohortId' => $this->reader->idOf(row: $cohort),
 			'cohortName' => (string)($cohort['name'] ?? ''),
+			'mentor' => ((string)($cohort['mentorId'] ?? '') === $user->getUID()),
+			'scope' => $scope,
+			'pupils' => count($rows),
 			'schoolYear' => $schoolYear,
 			'results' => PupilList::ordered(rows: $inView, sort: (string)($query['sort'] ?? '')),
 			'total' => count($inView),
-			'views' => PupilList::viewCounts(rows: $rows),
+			'views' => $views,
 		];
 	}//end forCohort()
+
+	/**
+	 * The id of the first group the caller mentors, or null when she mentors none.
+	 *
+	 * @param array<int, array<string, mixed>> $cohorts The caller's groups.
+	 * @param string                           $uid     The caller's user id.
+	 * @param PupilPageReader                  $reader  Reads a record's id.
+	 *
+	 * @return string|null
+	 */
+	private static function mentoredId(array $cohorts, string $uid, PupilPageReader $reader): ?string {
+		foreach ($cohorts as $cohort) {
+			if ((string)($cohort['mentorId'] ?? '') === $uid && $uid !== '') {
+				return $reader->idOf(row: $cohort);
+			}
+		}
+
+		return null;
+	}//end mentoredId()
+
+	/**
+	 * The rows of the pupils of the groups, each pupil once (in her first group).
+	 *
+	 * @param array<int, array<string, mixed>> $groups The groups in scope.
+	 * @param array<string, mixed>             $moment Today, this school year, now and the school's zone; schoolDays is filled here.
+	 *
+	 * @return list<array<string, mixed>>
+	 */
+	private function rowsOf(array $groups, array $moment): array {
+		$rows = [];
+		$listed = [];
+		foreach ($groups as $group) {
+			$learnerIds = array_values(
+				array_filter(
+					(array)($group['learnerIds'] ?? []),
+					static fn (mixed $id): bool => is_string($id) === true && $id !== '' && isset($listed[$id]) === false
+				)
+			);
+			if ($learnerIds === []) {
+				continue;
+			}
+
+			$moment['schoolDays'] ??= $this->schoolYear->schoolDaysUpTo(today: $moment['today']);
+			foreach ($this->rows(group: ['cohort' => $group, 'learnerIds' => $learnerIds], moment: $moment) as $row) {
+				$rows[] = $row;
+			}
+
+			$listed += array_fill_keys(array_unique($learnerIds), true);
+		}
+
+		return $rows;
+	}//end rowsOf()
 
 	/**
 	 * One row per pupil of the group.
