@@ -540,7 +540,12 @@ OC.L10N.register(
         "%1$s of %2$s subjects sufficient": "%1$s ainet %2$s-st rahuldavad",
         "No days absent": "Puudumisi pole",
         "last on %s": "viimati %s",
-        "{ageYears} years": "{ageYears} aastat"
+        "{ageYears} years": "{ageYears} aastat",
+        "next": "järgmine",
+        "Filled in": "Täidetud",
+        "To fill in": "Täitmata",
+        "Test": "Kontrolltöö",
+        "Break": "Vahetund"
     },
     "nplurals=2; plural=(n != 1);"
 )

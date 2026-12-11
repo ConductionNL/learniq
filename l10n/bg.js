@@ -540,7 +540,12 @@ OC.L10N.register(
         "%1$s of %2$s subjects sufficient": "%1$s от %2$s предмета достатъчни",
         "No days absent": "Няма дни отсъствие",
         "last on %s": "последно на %s",
-        "{ageYears} years": "{ageYears} години"
+        "{ageYears} years": "{ageYears} години",
+        "next": "следващ",
+        "Filled in": "Попълнено",
+        "To fill in": "За попълване",
+        "Test": "Тест",
+        "Break": "Междучасие"
     },
     "nplurals=2; plural=(n != 1);"
 )

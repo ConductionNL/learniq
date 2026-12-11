@@ -540,7 +540,12 @@ OC.L10N.register(
         "%1$s of %2$s subjects sufficient": "%1$s από %2$s μαθήματα επαρκή",
         "No days absent": "Καμία ημέρα απουσίας",
         "last on %s": "τελευταία φορά %s",
-        "{ageYears} years": "{ageYears} ετών"
+        "{ageYears} years": "{ageYears} ετών",
+        "next": "επόμενο",
+        "Filled in": "Συμπληρώθηκε",
+        "To fill in": "Προς συμπλήρωση",
+        "Test": "Διαγώνισμα",
+        "Break": "Διάλειμμα"
     },
     "nplurals=2; plural=(n != 1);"
 )

@@ -540,7 +540,12 @@ OC.L10N.register(
         "%1$s of %2$s subjects sufficient": "%1$s iš %2$s dalykų patenkinami",
         "No days absent": "Nėra praleistų dienų",
         "last on %s": "paskutinį kartą %s",
-        "{ageYears} years": "{ageYears} m."
+        "{ageYears} years": "{ageYears} m.",
+        "next": "kitas",
+        "Filled in": "Užpildyta",
+        "To fill in": "Reikia užpildyti",
+        "Test": "Kontrolinis",
+        "Break": "Pertrauka"
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

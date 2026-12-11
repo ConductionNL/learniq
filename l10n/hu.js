@@ -540,7 +540,12 @@ OC.L10N.register(
         "%1$s of %2$s subjects sufficient": "%2$s tárgyból %1$s elégséges",
         "No days absent": "Nincs hiányzás",
         "last on %s": "legutóbb %s",
-        "{ageYears} years": "{ageYears} éves"
+        "{ageYears} years": "{ageYears} éves",
+        "next": "következő",
+        "Filled in": "Kitöltve",
+        "To fill in": "Kitöltendő",
+        "Test": "Dolgozat",
+        "Break": "Szünet"
     },
     "nplurals=2; plural=(n != 1);"
 )

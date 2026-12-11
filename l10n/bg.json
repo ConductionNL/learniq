@@ -113,7 +113,12 @@
         ],
         "%1$s of %2$s subjects sufficient": "%1$s от %2$s предмета достатъчни",
         "No days absent": "Няма дни отсъствие",
-        "last on %s": "последно на %s"
+        "last on %s": "последно на %s",
+        "next": "следващ",
+        "Filled in": "Попълнено",
+        "To fill in": "За попълване",
+        "Test": "Тест",
+        "Break": "Междучасие"
     },
     "plurals": null
 }

@@ -112,7 +112,12 @@
         ],
         "%1$s of %2$s subjects sufficient": "%1$s materie su %2$s sufficienti",
         "No days absent": "Nessun giorno di assenza",
-        "last on %s": "l'ultima volta il %s"
+        "last on %s": "l'ultima volta il %s",
+        "next": "tra poco",
+        "Filled in": "Compilato",
+        "To fill in": "Da compilare",
+        "Test": "Verifica",
+        "Break": "Intervallo"
     },
     "plurals": null
 }

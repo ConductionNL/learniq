@@ -112,7 +112,12 @@
         ],
         "%1$s of %2$s subjects sufficient": "%1$s av %2$s fag bestått",
         "No days absent": "Ingen fraværsdager",
-        "last on %s": "sist %s"
+        "last on %s": "sist %s",
+        "next": "neste",
+        "Filled in": "Fylt ut",
+        "To fill in": "Må fylles ut",
+        "Test": "Prøve",
+        "Break": "Friminutt"
     },
     "plurals": null
 }
