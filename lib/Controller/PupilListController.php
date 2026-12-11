@@ -29,6 +29,7 @@ namespace OCA\Learniq\Controller;
 
 use OCA\Learniq\Kernel\AppIdentity;
 use OCA\Learniq\Service\Attendance\RollCallException;
+use OCA\Learniq\Service\Pupil\PupilListHeading;
 use OCA\Learniq\Service\Pupil\PupilListService;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -53,6 +54,7 @@ class PupilListController extends Controller {
 	 * @param IRequest         $request     The request.
 	 * @param IUserSession     $userSession The signed-in user.
 	 * @param PupilListService $pupilList   The pupil list's data.
+	 * @param PupilListHeading $heading     The line under the list's title.
 	 * @param LoggerInterface  $logger      PSR logger.
 	 * @param IL10N            $l10n        Messages.
 	 *
@@ -62,6 +64,7 @@ class PupilListController extends Controller {
 		IRequest $request,
 		private readonly IUserSession $userSession,
 		private readonly PupilListService $pupilList,
+		private readonly PupilListHeading $heading,
 		private readonly LoggerInterface $logger,
 		private readonly IL10N $l10n,
 	) {
@@ -72,7 +75,8 @@ class PupilListController extends Controller {
 	 * The pupils of a group, as list rows with the saved views' counts.
 	 *
 	 * Query parameters: `cohortId` (the group; empty for the caller's first
-	 * group), `view` (a saved view narrowing the rows: absent-today,
+	 * group the caller mentors, else her first), `scope` (`all` for the
+	 * pupils of every group she may open), `view` (a saved view narrowing the rows: absent-today,
 	 * no-conference-time, with-care or with-signal) and `sort` (`signal-first`
 	 * for pupils with a signal first; else by name).
 	 *
@@ -93,7 +97,9 @@ class PupilListController extends Controller {
 		}
 
 		try {
-			return new JSONResponse(data: $this->pupilList->forCohort(user: $user, query: $this->query()));
+			$list = $this->pupilList->forCohort(user: $user, query: $this->query());
+			$list['heading'] = $this->heading->forList(list: $list);
+			return new JSONResponse(data: $list);
 		} catch (RollCallException $exception) {
 			return new JSONResponse(data: ['error' => $exception->getMessage(), 'message' => $exception->getMessage()], statusCode: $exception->getStatus());
 		} catch (Throwable $exception) {
@@ -107,9 +113,10 @@ class PupilListController extends Controller {
 	}//end index()
 
 	/**
-	 * The group, view and sort the request asks for.
+	 * The group, scope, view and sort the request asks for. The scope may
+	 * also come as `filter[scope]`, the way a list page's count line asks.
 	 *
-	 * @return array{cohortId: string|null, view: string, sort: string}
+	 * @return array{cohortId: string|null, scope: string, view: string, sort: string}
 	 */
 	private function query(): array {
 		$cohortId = $this->request->getParam('cohortId');
@@ -117,8 +124,19 @@ class PupilListController extends Controller {
 			$cohortId = null;
 		}
 
+		$scope = $this->request->getParam('scope', '');
+		$filter = $this->request->getParam('filter', []);
+		if (($scope === '' || $scope === null) && is_array($filter) === true) {
+			$scope = ($filter['scope'] ?? '');
+		}
+
+		if (is_string($scope) === false) {
+			$scope = '';
+		}
+
 		return [
 			'cohortId' => $cohortId,
+			'scope' => $scope,
 			'view' => (string)$this->request->getParam('view', ''),
 			'sort' => (string)$this->request->getParam('sort', ''),
 		];

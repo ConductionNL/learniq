@@ -571,7 +571,13 @@ OC.L10N.register(
         "Teachers' notes": "Noti tal-għalliema",
         "Only visible to the team": "Viżibbli għat-tim biss",
         "No notes from teachers yet": "Għad m'hemmx noti mill-għalliema",
-        "You": "Inti"
+        "You": "Inti",
+        "Mentor class": "Klassi tal-mentor",
+        "All my classes": "Il-klassijiet kollha tiegħi",
+        "All your groups: %1$s, %2$s": "Il-klassijiet kollha tiegħek: %1$s, %2$s",
+        "Your mentor class %1$s: %2$s, %3$s": "Il-klassi tal-mentor tiegħek %1$s: %2$s, %3$s",
+        "Group %1$s: %2$s, %3$s": "Klassi %1$s: %2$s, %3$s",
+        "_%n with a signal_::_%n with a signal_": ["%n b'sinjal","%n b'sinjal","%n b'sinjal","%n b'sinjal"]
     },
     "nplurals=4; plural=(n==1 ? 0 : n==0 || (n%100>1 && n%100<11) ? 1 : (n%100>10 && n%100<20) ? 2 : 3);"
 )

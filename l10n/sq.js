@@ -571,7 +571,13 @@ OC.L10N.register(
         "Teachers' notes": "Shënimet e mësuesve",
         "Only visible to the team": "E dukshme vetëm për ekipin",
         "No notes from teachers yet": "Ende nuk ka shënime nga mësuesit",
-        "You": "Ju"
+        "You": "Ju",
+        "Mentor class": "Klasa kujdestare",
+        "All my classes": "Të gjitha klasat e mia",
+        "All your groups: %1$s, %2$s": "Të gjitha klasat tuaja: %1$s, %2$s",
+        "Your mentor class %1$s: %2$s, %3$s": "Klasa juaj kujdestare %1$s: %2$s, %3$s",
+        "Group %1$s: %2$s, %3$s": "Klasa %1$s: %2$s, %3$s",
+        "_%n with a signal_::_%n with a signal_": ["%n me sinjal","%n me sinjal"]
     },
     "nplurals=2; plural=(n != 1);"
 )

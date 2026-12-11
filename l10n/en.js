@@ -145,7 +145,8 @@ OC.L10N.register(
         "_%n day absent without permission_::_%n days absent without permission_": ["%n day absent without permission","%n days absent without permission"],
         "_%n day absent with permission_::_%n days absent with permission_": ["%n day absent with permission","%n days absent with permission"],
         "_Left early %n time_::_Left early %n times_": ["Left early %n time","Left early %n times"],
-        "_Late %n time_::_Late %n times_": ["Late %n time","Late %n times"]
+        "_Late %n time_::_Late %n times_": ["Late %n time","Late %n times"],
+        "_%n with a signal_::_%n with a signal_": ["%n with a signal","%n with a signal"]
     },
     "nplurals=2; plural=(n != 1);"
 )

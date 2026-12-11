@@ -571,7 +571,13 @@ OC.L10N.register(
         "Teachers' notes": "Nótaí na múinteoirí",
         "Only visible to the team": "Infheicthe don fhoireann amháin",
         "No notes from teachers yet": "Níl aon nótaí ó mhúinteoirí fós",
-        "You": "Tusa"
+        "You": "Tusa",
+        "Mentor class": "Rang meantóireachta",
+        "All my classes": "Mo ranganna go léir",
+        "All your groups: %1$s, %2$s": "Do ranganna go léir: %1$s, %2$s",
+        "Your mentor class %1$s: %2$s, %3$s": "Do rang meantóireachta %1$s: %2$s, %3$s",
+        "Group %1$s: %2$s, %3$s": "Rang %1$s: %2$s, %3$s",
+        "_%n with a signal_::_%n with a signal_": ["%n le comhartha","%n le comhartha","%n le comhartha"]
     },
     "nplurals=3; plural=(n==1 ? 0 : n==2 ? 1 : 2);"
 )

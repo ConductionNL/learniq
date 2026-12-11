@@ -141,7 +141,14 @@
             "Forsinket %n gange"
         ],
         "No hours absent without permission": "Ingen timer med ulovligt fravær",
-        "You": "Dig"
+        "You": "Dig",
+        "All your groups: %1$s, %2$s": "Alle dine klasser: %1$s, %2$s",
+        "Your mentor class %1$s: %2$s, %3$s": "Din mentorklasse %1$s: %2$s, %3$s",
+        "Group %1$s: %2$s, %3$s": "Klasse %1$s: %2$s, %3$s",
+        "_%n with a signal_::_%n with a signal_": [
+            "%n med et signal",
+            "%n med et signal"
+        ]
     },
     "plurals": null
 }

@@ -144,7 +144,14 @@
             "Késett %n alkalommal"
         ],
         "No hours absent without permission": "Nincs igazolatlan hiányzás",
-        "You": "Ön"
+        "You": "Ön",
+        "All your groups: %1$s, %2$s": "Az összes osztálya: %1$s, %2$s",
+        "Your mentor class %1$s: %2$s, %3$s": "Az Ön osztálya %1$s: %2$s, %3$s",
+        "Group %1$s: %2$s, %3$s": "%1$s osztály: %2$s, %3$s",
+        "_%n with a signal_::_%n with a signal_": [
+            "%n jelzéssel",
+            "%n jelzéssel"
+        ]
     },
     "plurals": null
 }

@@ -261,8 +261,16 @@ The staff list of pupils of a group MUST offer the columns its school kind decla
 #### Scenario: The mentor's list of a vo school reads as board vaartveld/LqList
 - **GIVEN** the vo segment and Sanne, mentor of H4b, whose pupil Lisa has three insufficient grades, was absent one day and late twice, and booked no mentor talk
 - **WHEN** Sanne opens the list of her group
-- **THEN** the page is titled "Leerlingen" and offers "Alle leerlingen", "Met een signaal", "Afwezig vandaag" and "Nog geen gesprek", each with its count, and no Add, import or delete
+- **THEN** the page is titled "Leerlingen" and offers "Mentorklas", "Al mijn klassen", "Met een signaal", "Afwezig vandaag" and "Nog geen gesprek", each with its count, and no Add, import or delete
 - **AND** Lisa's row reads the pill "3 vakken onvoldoende", "97%" with "1 dag afwezig, 2 keer te laat" under it, her average with one decimal ("5,4") and "Nog niet gekozen"; a booked talk reads "di 13 okt, 16:10 uur", an open attendance flag "Afwezig zonder melding" in the error colour, and a pupil without a signal "Geen"
+- @e2e exclude staff screen as above
+
+#### Scenario: The mentor opens her mentor class and all her classes
+- **GIVEN** the vo segment and Sanne, mentor of H4b (27 pupils, 5 with a signal), who also teaches 4V1 and 5H2
+- **WHEN** Sanne opens the list without naming a group
+- **THEN** it lists H4b, the group she mentors, even when another of her groups sorts first, and the line under the title reads "Uw mentorklas H4b: 27 leerlingen, 5 met een signaal" (a group she does not mentor: "Klas 4V1: …"; the counts in the reader's plural forms)
+- **WHEN** she picks "Al mijn klassen"
+- **THEN** the list holds the pupils of every group she may open, each pupil once, and the view's count is that number
 - @e2e exclude staff screen as above
 
 ### Requirement: The pupil's page opens with a header, one next step and the people around the pupil

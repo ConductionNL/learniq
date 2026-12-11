@@ -571,7 +571,13 @@ OC.L10N.register(
         "Teachers' notes": "Note dei docenti",
         "Only visible to the team": "Visibile solo al team",
         "No notes from teachers yet": "Ancora nessuna nota dei docenti",
-        "You": "Lei"
+        "You": "Lei",
+        "Mentor class": "Classe di tutoraggio",
+        "All my classes": "Tutte le mie classi",
+        "All your groups: %1$s, %2$s": "Tutte le sue classi: %1$s, %2$s",
+        "Your mentor class %1$s: %2$s, %3$s": "La sua classe di tutoraggio %1$s: %2$s, %3$s",
+        "Group %1$s: %2$s, %3$s": "Classe %1$s: %2$s, %3$s",
+        "_%n with a signal_::_%n with a signal_": ["%n con una segnalazione","%n con una segnalazione"]
     },
     "nplurals=2; plural=(n != 1);"
 )

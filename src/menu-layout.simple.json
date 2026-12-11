@@ -3039,7 +3039,7 @@
 		},
 		{
 			"id": "GroupPupils",
-			"_note": "LqList vaartveld (vo): the mentor's list titled Pupils, with the board's signal pill ('3 subjects insufficient', 'Absent without notice'; learniq formatter pupilSignal, coloured on the stored value), present this year with days absent and times late under it (formatter absenceLine), the average with one decimal and the mentor talk as 'di 13 okt, 16:10 uur' or 'Not chosen yet' (formatter mentorTalk); pupils with a signal first; the board's three saved views. The data is the same GET /api/pupil-list.",
+			"_note": "LqList vaartveld (vo): the mentor's list titled Pupils, with the board's signal pill ('3 subjects insufficient', 'Absent without notice'; learniq formatter pupilSignal, coloured on the stored value), present this year with days absent and times late under it (formatter absenceLine), the average with one decimal and the mentor talk as 'di 13 okt, 16:10 uur' or 'Not chosen yet' (formatter mentorTalk); pupils with a signal first; the board's views Mentor class (the group she mentors) and All my classes (scope all) before its three saved views, and its line under the title from the answer's heading ('Uw mentorklas 3HV-B: 27 leerlingen, 5 met een signaal'). The data is the same GET /api/pupil-list.",
 			"when": {
 				"workspace.segment": "vo"
 			},
@@ -3102,10 +3102,17 @@
 				},
 				"quickFilters": [
 					{
-						"label": "All pupils",
+						"label": "Mentor class",
 						"filter": {},
 						"showCount": true,
 						"default": true
+					},
+					{
+						"label": "All my classes",
+						"filter": {
+							"scope": "all"
+						},
+						"showCount": true
 					},
 					{
 						"label": "With a signal",
@@ -3129,6 +3136,13 @@
 						"showCount": true
 					}
 				],
+				"countText": "{heading}",
+				"countValues": {
+					"heading": {
+						"endpoint": "/apps/learniq/api/pupil-list",
+						"path": "heading"
+					}
+				},
 				"actionToggles": {
 					"showViewToggle": false
 				}

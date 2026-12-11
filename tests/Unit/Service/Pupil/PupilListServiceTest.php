@@ -227,6 +227,94 @@ class PupilListServiceTest extends TestCase {
 	}//end testAGroupTheCallerMayNotOpenIsRefused()
 
 	/**
+	 * Without a named group the list opens on the group the caller mentors,
+	 * even when another of her groups sorts first, and marks it hers.
+	 *
+	 * @return void
+	 */
+	public function testTheMentorClassOpensFirst(): void {
+		$this->user->method('getUID')->willReturn('sanne');
+		$h4a = ['id' => 'h4a', 'name' => 'H4a', 'mentorId' => 'kees', 'learnerIds' => ['anne']];
+		$h4b = ['id' => 'h4b', 'name' => 'H4b', 'mentorId' => 'sanne', 'learnerIds' => ['noor', 'lisa']];
+		$cohorts = [$h4a, $h4b];
+		$this->access->method('cohortsFor')->willReturn($cohorts);
+		$this->access->expects($this->once())->method('chosenCohort')->with($cohorts, 'h4b')->willReturn($h4b);
+		$this->todayStates->method('forCohort')->willReturn([]);
+		$this->reader->method('ofPupils')->willReturnCallback(
+			static fn (string $schema): array => match ($schema) {
+				'attendance-flag' => ['noor' => [['lifecycle' => 'open']]],
+				default => [],
+			}
+		);
+
+		$list = $this->service()->forCohort(user: $this->user, query: ['cohortId' => '']);
+
+		$this->assertTrue($list['mentor']);
+		$this->assertSame('', $list['scope']);
+		$this->assertSame(['lisa', 'noor'], array_column($list['results'], 'learnerId'));
+		$this->assertSame(2, $list['pupils']);
+		$this->assertSame(1, $list['views'][PupilList::VIEW_WITH_SIGNAL]);
+	}//end testTheMentorClassOpensFirst()
+
+	/**
+	 * A group the caller does not mentor is not marked hers.
+	 *
+	 * @return void
+	 */
+	public function testAGroupSheDoesNotMentorIsNotMarkedHers(): void {
+		$this->user->method('getUID')->willReturn('sanne');
+		$klas = ['id' => '1a', 'name' => '1A', 'mentorId' => 'kees', 'learnerIds' => ['anne']];
+		$this->access->method('cohortsFor')->willReturn([$klas]);
+		$this->access->expects($this->once())->method('chosenCohort')->with([$klas], null)->willReturn($klas);
+		$this->todayStates->method('forCohort')->willReturn([]);
+		$this->reader->method('ofPupils')->willReturn([]);
+
+		$list = $this->service()->forCohort(user: $this->user);
+
+		$this->assertFalse($list['mentor']);
+		$this->assertSame('1A', $list['cohortName']);
+	}//end testAGroupSheDoesNotMentorIsNotMarkedHers()
+
+	/**
+	 * Scope all lists the pupils of every group she may open, each once,
+	 * and counts the views over all of them (board "Al mijn klassen").
+	 *
+	 * @return void
+	 */
+	public function testScopeAllListsEveryGroupsPupilsOnce(): void {
+		$this->user->method('getUID')->willReturn('sanne');
+		$h4b = ['id' => 'h4b', 'name' => 'H4b', 'mentorId' => 'sanne', 'learnerIds' => ['noor', 'lisa']];
+		$bio = ['id' => 'bio', 'name' => 'Biologie 4', 'learnerIds' => ['lisa', 'daan']];
+		$empty = ['id' => 'leeg', 'name' => 'Leeg', 'learnerIds' => []];
+		$cohorts = [$bio, $empty, $h4b];
+		$this->access->method('cohortsFor')->willReturn($cohorts);
+		$this->access->method('chosenCohort')->willReturn($h4b);
+		$this->todayStates->expects($this->exactly(2))->method('forCohort')->willReturnCallback(
+			static fn (array $cohort): array => ($cohort['id'] === 'bio') ? ['daan' => TodayState::REPORTED_ILL] : []
+		);
+		$asked = [];
+		$this->reader->method('ofPupils')->willReturnCallback(
+			static function (string $schema, array $learnerIds) use (&$asked): array {
+				if ($schema === 'learner-profile') {
+					$asked[] = $learnerIds;
+				}
+
+				return [];
+			}
+		);
+
+		$list = $this->service()->forCohort(user: $this->user, query: ['scope' => PupilListService::SCOPE_ALL]);
+
+		$this->assertSame([['lisa', 'daan'], ['noor']], $asked);
+		$this->assertSame(['daan', 'lisa', 'noor'], array_column($list['results'], 'learnerId'));
+		$this->assertSame(3, $list['total']);
+		$this->assertSame(1, $list['views'][PupilList::VIEW_ABSENT_TODAY]);
+		$this->assertSame(PupilListService::SCOPE_ALL, $list['scope']);
+		$this->assertSame('h4b', $list['cohortId']);
+		$this->assertSame(3, $list['pupils']);
+	}//end testScopeAllListsEveryGroupsPupilsOnce()
+
+	/**
 	 * A non-teacher is refused by the register's access rule.
 	 *
 	 * @return void

@@ -143,7 +143,14 @@
             "Sen %n ganger"
         ],
         "No hours absent without permission": "Ingen timer med ugyldig fravær",
-        "You": "Deg"
+        "You": "Deg",
+        "All your groups: %1$s, %2$s": "Alle dine klasser: %1$s, %2$s",
+        "Your mentor class %1$s: %2$s, %3$s": "Din kontaktklasse %1$s: %2$s, %3$s",
+        "Group %1$s: %2$s, %3$s": "Klasse %1$s: %2$s, %3$s",
+        "_%n with a signal_::_%n with a signal_": [
+            "%n med et signal",
+            "%n med et signal"
+        ]
     },
     "plurals": null
 }

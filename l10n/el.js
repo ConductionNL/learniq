@@ -571,7 +571,13 @@ OC.L10N.register(
         "Teachers' notes": "Σημειώσεις εκπαιδευτικών",
         "Only visible to the team": "Ορατό μόνο στην ομάδα",
         "No notes from teachers yet": "Δεν υπάρχουν ακόμη σημειώσεις εκπαιδευτικών",
-        "You": "Εσείς"
+        "You": "Εσείς",
+        "Mentor class": "Τμήμα μέντορα",
+        "All my classes": "Όλα τα τμήματά μου",
+        "All your groups: %1$s, %2$s": "Όλα τα τμήματά σας: %1$s, %2$s",
+        "Your mentor class %1$s: %2$s, %3$s": "Το τμήμα σας ως μέντορας %1$s: %2$s, %3$s",
+        "Group %1$s: %2$s, %3$s": "Τμήμα %1$s: %2$s, %3$s",
+        "_%n with a signal_::_%n with a signal_": ["%n με σήμα","%n με σήμα"]
     },
     "nplurals=2; plural=(n != 1);"
 )

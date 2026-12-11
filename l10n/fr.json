@@ -140,7 +140,14 @@
             "En retard %n fois"
         ],
         "No hours absent without permission": "Aucune heure d'absence non justifiée",
-        "You": "Vous"
+        "You": "Vous",
+        "All your groups: %1$s, %2$s": "Toutes vos classes : %1$s, %2$s",
+        "Your mentor class %1$s: %2$s, %3$s": "Votre classe de mentorat %1$s : %2$s, %3$s",
+        "Group %1$s: %2$s, %3$s": "Classe %1$s : %2$s, %3$s",
+        "_%n with a signal_::_%n with a signal_": [
+            "%n avec un signal",
+            "%n avec un signal"
+        ]
     },
     "plurals": null
 }

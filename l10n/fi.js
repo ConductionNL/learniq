@@ -571,7 +571,13 @@ OC.L10N.register(
         "Teachers' notes": "Opettajien muistiinpanot",
         "Only visible to the team": "Näkyy vain tiimille",
         "No notes from teachers yet": "Opettajilta ei ole vielä muistiinpanoja",
-        "You": "Sinä"
+        "You": "Sinä",
+        "Mentor class": "Ohjausluokka",
+        "All my classes": "Kaikki luokkani",
+        "All your groups: %1$s, %2$s": "Kaikki luokkasi: %1$s, %2$s",
+        "Your mentor class %1$s: %2$s, %3$s": "Ohjausluokkasi %1$s: %2$s, %3$s",
+        "Group %1$s: %2$s, %3$s": "Luokka %1$s: %2$s, %3$s",
+        "_%n with a signal_::_%n with a signal_": ["%n, jolla on signaali","%n, joilla on signaali"]
     },
     "nplurals=2; plural=(n != 1);"
 )

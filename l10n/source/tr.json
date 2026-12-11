@@ -728,7 +728,16 @@
         "Teachers' notes": "Öğretmen notları",
         "Only visible to the team": "Yalnızca ekip görebilir",
         "No notes from teachers yet": "Henüz öğretmen notu yok",
-        "You": "Siz"
+        "You": "Siz",
+        "Mentor class": "Rehber sınıfı",
+        "All my classes": "Tüm sınıflarım",
+        "All your groups: %1$s, %2$s": "Tüm sınıflarınız: %1$s, %2$s",
+        "Your mentor class %1$s: %2$s, %3$s": "Rehber sınıfınız %1$s: %2$s, %3$s",
+        "Group %1$s: %2$s, %3$s": "Sınıf %1$s: %2$s, %3$s",
+        "_%n with a signal_::_%n with a signal_": [
+            "Sinyali olan %n",
+            "Sinyali olan %n"
+        ]
     },
     "plurals": null
 }
