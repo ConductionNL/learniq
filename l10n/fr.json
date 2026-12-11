@@ -102,7 +102,12 @@
         "_%n new_::_%n new_": [
             "%n nouvelle",
             "%n nouvelles"
-        ]
+        ],
+        "next": "ensuite",
+        "Filled in": "Rempli",
+        "To fill in": "À remplir",
+        "Test": "Contrôle",
+        "Break": "Pause"
     },
     "plurals": null
 }

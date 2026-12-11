@@ -121,7 +121,12 @@
             "%n nua",
             "%n nua",
             "%n nua"
-        ]
+        ],
+        "next": "ar ball",
+        "Filled in": "Líonta",
+        "To fill in": "Le líonadh",
+        "Test": "Scrúdú",
+        "Break": "Sos"
     },
     "plurals": null,
     "pluralForm": "nplurals=3; plural=(n==1 ? 0 : n==2 ? 1 : 2);"

@@ -529,7 +529,12 @@ OC.L10N.register(
         "This week": "Ez a hét",
         "Timetable options": "Órarend beállításai",
         "{from} through {to}": "{from} – {to}",
-        "Click a lesson for its attendance, homework and pupils. Changes come from the timetabling office and show here at once.": "Kattintson egy órára a jelenlétért, a házi feladatért és a tanulókért. A változások az órarendirodától érkeznek, és azonnal megjelennek itt."
+        "Click a lesson for its attendance, homework and pupils. Changes come from the timetabling office and show here at once.": "Kattintson egy órára a jelenlétért, a házi feladatért és a tanulókért. A változások az órarendirodától érkeznek, és azonnal megjelennek itt.",
+        "next": "következő",
+        "Filled in": "Kitöltve",
+        "To fill in": "Kitöltendő",
+        "Test": "Dolgozat",
+        "Break": "Szünet"
     },
     "nplurals=2; plural=(n != 1);"
 )

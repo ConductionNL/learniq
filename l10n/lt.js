@@ -529,7 +529,12 @@ OC.L10N.register(
         "This week": "Ši savaitė",
         "Timetable options": "Tvarkaraščio parinktys",
         "{from} through {to}": "nuo {from} iki {to}",
-        "Click a lesson for its attendance, homework and pupils. Changes come from the timetabling office and show here at once.": "Spustelėkite pamoką, kad matytumėte lankomumą, namų darbus ir mokinius. Pakeitimai ateina iš tvarkaraščių skyriaus ir čia matomi iš karto."
+        "Click a lesson for its attendance, homework and pupils. Changes come from the timetabling office and show here at once.": "Spustelėkite pamoką, kad matytumėte lankomumą, namų darbus ir mokinius. Pakeitimai ateina iš tvarkaraščių skyriaus ir čia matomi iš karto.",
+        "next": "kitas",
+        "Filled in": "Užpildyta",
+        "To fill in": "Reikia užpildyti",
+        "Test": "Kontrolinis",
+        "Break": "Pertrauka"
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

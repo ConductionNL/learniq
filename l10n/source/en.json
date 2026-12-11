@@ -6887,7 +6887,8 @@
         "This week": "This week",
         "Timetable options": "Timetable options",
         "{from} through {to}": "{from} through {to}",
-        "Click a lesson for its attendance, homework and pupils. Changes come from the timetabling office and show here at once.": "Click a lesson for its attendance, homework and pupils. Changes come from the timetabling office and show here at once."
+        "Click a lesson for its attendance, homework and pupils. Changes come from the timetabling office and show here at once.": "Click a lesson for its attendance, homework and pupils. Changes come from the timetabling office and show here at once.",
+        "next": "next"
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"

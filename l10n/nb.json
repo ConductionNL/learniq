@@ -105,7 +105,12 @@
         "_%n new_::_%n new_": [
             "%n ny",
             "%n nye"
-        ]
+        ],
+        "next": "neste",
+        "Filled in": "Fylt ut",
+        "To fill in": "Må fylles ut",
+        "Test": "Prøve",
+        "Break": "Friminutt"
     },
     "plurals": null
 }

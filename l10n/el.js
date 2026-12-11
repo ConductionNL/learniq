@@ -529,7 +529,12 @@ OC.L10N.register(
         "This week": "Αυτή την εβδομάδα",
         "Timetable options": "Επιλογές ωρολογίου προγράμματος",
         "{from} through {to}": "από {from} έως {to}",
-        "Click a lesson for its attendance, homework and pupils. Changes come from the timetabling office and show here at once.": "Κάντε κλικ σε ένα μάθημα για παρουσίες, εργασίες και μαθητές. Οι αλλαγές έρχονται από το γραφείο προγράμματος και εμφανίζονται εδώ αμέσως."
+        "Click a lesson for its attendance, homework and pupils. Changes come from the timetabling office and show here at once.": "Κάντε κλικ σε ένα μάθημα για παρουσίες, εργασίες και μαθητές. Οι αλλαγές έρχονται από το γραφείο προγράμματος και εμφανίζονται εδώ αμέσως.",
+        "next": "επόμενο",
+        "Filled in": "Συμπληρώθηκε",
+        "To fill in": "Προς συμπλήρωση",
+        "Test": "Διαγώνισμα",
+        "Break": "Διάλειμμα"
     },
     "nplurals=2; plural=(n != 1);"
 )

@@ -529,7 +529,12 @@ OC.L10N.register(
         "This week": "Kjo javë",
         "Timetable options": "Opsionet e orarit",
         "{from} through {to}": "nga {from} deri {to}",
-        "Click a lesson for its attendance, homework and pupils. Changes come from the timetabling office and show here at once.": "Klikoni një orë mësimi për praninë, detyrat e shtëpisë dhe nxënësit. Ndryshimet vijnë nga zyra e orarit dhe shfaqen këtu menjëherë."
+        "Click a lesson for its attendance, homework and pupils. Changes come from the timetabling office and show here at once.": "Klikoni një orë mësimi për praninë, detyrat e shtëpisë dhe nxënësit. Ndryshimet vijnë nga zyra e orarit dhe shfaqen këtu menjëherë.",
+        "next": "në vazhdim",
+        "Filled in": "Plotësuar",
+        "To fill in": "Për t'u plotësuar",
+        "Test": "Test",
+        "Break": "Pushim"
     },
     "nplurals=2; plural=(n != 1);"
 )

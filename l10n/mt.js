@@ -529,7 +529,12 @@ OC.L10N.register(
         "This week": "Din il-ġimgħa",
         "Timetable options": "Għażliet tal-iskeda",
         "{from} through {to}": "minn {from} sa {to}",
-        "Click a lesson for its attendance, homework and pupils. Changes come from the timetabling office and show here at once.": "Ikklikkja fuq lezzjoni għall-attendenza, ix-xogħol tad-dar u l-istudenti. Il-bidliet jiġu mill-uffiċċju tal-iskedi u jidhru hawn minnufih."
+        "Click a lesson for its attendance, homework and pupils. Changes come from the timetabling office and show here at once.": "Ikklikkja fuq lezzjoni għall-attendenza, ix-xogħol tad-dar u l-istudenti. Il-bidliet jiġu mill-uffiċċju tal-iskedi u jidhru hawn minnufih.",
+        "next": "li jmiss",
+        "Filled in": "Mimli",
+        "To fill in": "Irid jimtela",
+        "Test": "Test",
+        "Break": "Brejk"
     },
     "nplurals=4; plural=(n==1 ? 0 : n==0 || (n%100>1 && n%100<11) ? 1 : (n%100>10 && n%100<20) ? 2 : 3);"
 )

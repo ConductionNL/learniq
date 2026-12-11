@@ -529,7 +529,12 @@ OC.L10N.register(
         "This week": "Bu hafta",
         "Timetable options": "Ders programı seçenekleri",
         "{from} through {to}": "{from} – {to}",
-        "Click a lesson for its attendance, homework and pupils. Changes come from the timetabling office and show here at once.": "Devam durumu, ödevler ve öğrenciler için bir derse tıklayın. Değişiklikler ders programı ofisinden gelir ve burada hemen görünür."
+        "Click a lesson for its attendance, homework and pupils. Changes come from the timetabling office and show here at once.": "Devam durumu, ödevler ve öğrenciler için bir derse tıklayın. Değişiklikler ders programı ofisinden gelir ve burada hemen görünür.",
+        "next": "sıradaki",
+        "Filled in": "Dolduruldu",
+        "To fill in": "Doldurulacak",
+        "Test": "Sınav",
+        "Break": "Teneffüs"
     },
     "nplurals=2; plural=(n != 1);"
 )

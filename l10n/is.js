@@ -529,7 +529,12 @@ OC.L10N.register(
         "This week": "Þessi vika",
         "Timetable options": "Valkostir stundaskrár",
         "{from} through {to}": "{from} til {to}",
-        "Click a lesson for its attendance, homework and pupils. Changes come from the timetabling office and show here at once.": "Smelltu á kennslustund til að sjá mætingu, heimavinnu og nemendur. Breytingar koma frá stundaskrárskrifstofunni og birtast hér strax."
+        "Click a lesson for its attendance, homework and pupils. Changes come from the timetabling office and show here at once.": "Smelltu á kennslustund til að sjá mætingu, heimavinnu og nemendur. Breytingar koma frá stundaskrárskrifstofunni og birtast hér strax.",
+        "next": "næst",
+        "Filled in": "Útfyllt",
+        "To fill in": "Á eftir að fylla út",
+        "Test": "Próf",
+        "Break": "Frímínútur"
     },
     "nplurals=2; plural=(n != 1);"
 )

@@ -529,7 +529,12 @@ OC.L10N.register(
         "This week": "Denne uken",
         "Timetable options": "Valg for timeplanen",
         "{from} through {to}": "{from} til {to}",
-        "Click a lesson for its attendance, homework and pupils. Changes come from the timetabling office and show here at once.": "Klikk på en time for oppmøte, lekser og elever. Endringer kommer fra timeplankontoret og vises her med en gang."
+        "Click a lesson for its attendance, homework and pupils. Changes come from the timetabling office and show here at once.": "Klikk på en time for oppmøte, lekser og elever. Endringer kommer fra timeplankontoret og vises her med en gang.",
+        "next": "neste",
+        "Filled in": "Fylt ut",
+        "To fill in": "Må fylles ut",
+        "Test": "Prøve",
+        "Break": "Friminutt"
     },
     "nplurals=2; plural=(n != 1);"
 )

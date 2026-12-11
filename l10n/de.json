@@ -104,7 +104,11 @@
         "_%n new_::_%n new_": [
             "%n neu",
             "%n neu"
-        ]
+        ],
+        "next": "als Nächstes",
+        "Filled in": "Ausgefüllt",
+        "To fill in": "Noch ausfüllen",
+        "Break": "Pause"
     },
     "plurals": null
 }

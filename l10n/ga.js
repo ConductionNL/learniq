@@ -529,7 +529,12 @@ OC.L10N.register(
         "This week": "An tseachtain seo",
         "Timetable options": "Roghanna an amchláir",
         "{from} through {to}": "{from} go {to}",
-        "Click a lesson for its attendance, homework and pupils. Changes come from the timetabling office and show here at once.": "Cliceáil ar cheacht le haghaidh tinrimh, obair bhaile agus daltaí. Tagann athruithe ón oifig amchláir agus taispeántar anseo láithreach iad."
+        "Click a lesson for its attendance, homework and pupils. Changes come from the timetabling office and show here at once.": "Cliceáil ar cheacht le haghaidh tinrimh, obair bhaile agus daltaí. Tagann athruithe ón oifig amchláir agus taispeántar anseo láithreach iad.",
+        "next": "ar ball",
+        "Filled in": "Líonta",
+        "To fill in": "Le líonadh",
+        "Test": "Scrúdú",
+        "Break": "Sos"
     },
     "nplurals=3; plural=(n==1 ? 0 : n==2 ? 1 : 2);"
 )

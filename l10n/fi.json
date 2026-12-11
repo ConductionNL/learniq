@@ -106,7 +106,12 @@
         "_%n new_::_%n new_": [
             "%n uusi",
             "%n uutta"
-        ]
+        ],
+        "next": "seuraavaksi",
+        "Filled in": "Täytetty",
+        "To fill in": "Täyttämättä",
+        "Test": "Koe",
+        "Break": "Välitunti"
     },
     "plurals": null
 }

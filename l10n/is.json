@@ -106,7 +106,12 @@
         "_%n new_::_%n new_": [
             "%n ný",
             "%n nýjar"
-        ]
+        ],
+        "next": "næst",
+        "Filled in": "Útfyllt",
+        "To fill in": "Á eftir að fylla út",
+        "Test": "Próf",
+        "Break": "Frímínútur"
     },
     "plurals": null
 }

@@ -106,7 +106,12 @@
         "_%n new_::_%n new_": [
             "%n uus",
             "%n uut"
-        ]
+        ],
+        "next": "järgmine",
+        "Filled in": "Täidetud",
+        "To fill in": "Täitmata",
+        "Test": "Kontrolltöö",
+        "Break": "Vahetund"
     },
     "plurals": null
 }

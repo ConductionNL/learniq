@@ -105,7 +105,12 @@
         "_%n new_::_%n new_": [
             "%n nueva",
             "%n nuevas"
-        ]
+        ],
+        "next": "a continuación",
+        "Filled in": "Rellenado",
+        "To fill in": "Por rellenar",
+        "Test": "Examen",
+        "Break": "Recreo"
     },
     "plurals": null
 }

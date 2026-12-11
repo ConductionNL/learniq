@@ -529,7 +529,12 @@ OC.L10N.register(
         "This week": "Esta semana",
         "Timetable options": "Opciones del horario",
         "{from} through {to}": "del {from} al {to}",
-        "Click a lesson for its attendance, homework and pupils. Changes come from the timetabling office and show here at once.": "Haga clic en una clase para ver la asistencia, los deberes y los alumnos. Los cambios vienen de la oficina de horarios y aparecen aquí al instante."
+        "Click a lesson for its attendance, homework and pupils. Changes come from the timetabling office and show here at once.": "Haga clic en una clase para ver la asistencia, los deberes y los alumnos. Los cambios vienen de la oficina de horarios y aparecen aquí al instante.",
+        "next": "a continuación",
+        "Filled in": "Rellenado",
+        "To fill in": "Por rellenar",
+        "Test": "Examen",
+        "Break": "Recreo"
     },
     "nplurals=2; plural=(n != 1);"
 )

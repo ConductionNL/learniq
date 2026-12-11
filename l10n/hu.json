@@ -106,7 +106,12 @@
         "_%n new_::_%n new_": [
             "%n új",
             "%n új"
-        ]
+        ],
+        "next": "következő",
+        "Filled in": "Kitöltve",
+        "To fill in": "Kitöltendő",
+        "Test": "Dolgozat",
+        "Break": "Szünet"
     },
     "plurals": null
 }

@@ -10,7 +10,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
-const { changePill, clockOf, dayOf, defaultTimetableMode, isoWeek, lessonHourRows, roomName, timetableScopes, weekGridItems, weekRangeWords } = await import('../../src/utils/weekGrid.js')
+const { changePill, clockOf, dayOf, defaultTimetableMode, isoWeek, lessonHourRows, lessonPill, nextLessonId, roomName, timetableScopes, weekGridItems, weekRangeWords, withBreaks } = await import('../../src/utils/weekGrid.js')
 
 /**
  * A translate double that fills `{name}` placeholders.
@@ -171,4 +171,50 @@ test('a school opens its timetable on the lesson hours, any other segment on the
 	assert.equal(defaultTimetableMode('corporate'), 'week')
 	assert.equal(defaultTimetableMode(''), 'week')
 	assert.equal(defaultTimetableMode(undefined), 'week')
+})
+
+test('a quarter of an hour or more between two lesson hours is a break band; a shorter gap is not', () => {
+	const rows = [
+		{ key: '08:30', label: 'Hour 1', start: '08:30', end: '09:20' },
+		{ key: '09:20', label: 'Hour 2', start: '09:20', end: '10:10' },
+		{ key: '10:30', label: 'Hour 3', start: '10:30', end: '11:20' },
+		{ key: '11:30', label: 'Hour 4', start: '11:30', end: '12:20' },
+	]
+	const out = withBreaks(rows, t)
+	assert.deepEqual(out.map((row) => row.key), ['08:30', '09:20', 'break-10:10', '10:30', '11:30'])
+	assert.deepEqual(out[2], { key: 'break-10:10', label: 'Break', start: '10:10', end: '10:30', kind: 'break' })
+	assert.deepEqual(withBreaks([], t), [])
+	assert.deepEqual(withBreaks([{ key: 'x', label: 'X', start: '08:30', end: '' }, { key: 'y', label: 'Y', start: '10:00', end: '' }], t).length, 2)
+})
+
+test('a lesson\'s pill: its change first, then today\'s register, then its test', () => {
+	assert.deepEqual(lessonPill({ register: 'filled' }, t), { label: 'Filled in', variant: 'done' })
+	assert.deepEqual(lessonPill({ register: 'open', test: true }, t), { label: 'To fill in', variant: 'changed' })
+	assert.deepEqual(lessonPill({ test: true }, t), { label: 'Test', variant: 'info' })
+	assert.deepEqual(lessonPill({ lifecycle: 'cancelled', register: 'filled' }, t), { label: 'Cancelled', variant: 'cancelled' })
+	assert.equal(lessonPill({ register: '' }, t), null)
+})
+
+test('the next lesson is the first one still to start that is not cancelled; it is marked and says so', () => {
+	const now = new Date(2026, 9, 5, 11, 0)
+	const week = [
+		{ id: 'past', title: 'Nederlands', cohortName: 'H4b', startsAt: at(5, 8, 30) },
+		{ id: 'gone', title: 'Nederlands', cohortName: 'H5a', startsAt: at(5, 11, 20), lifecycle: 'cancelled' },
+		{ id: 'later', title: 'Nederlands', cohortName: 'H4a', startsAt: at(5, 12, 40) },
+		{ id: 'soon', title: 'Nederlands', cohortName: 'V4c', room: { name: '1.12' }, startsAt: at(5, 11, 20) },
+	]
+	assert.equal(nextLessonId(week, now), 'soon')
+	assert.equal(nextLessonId([], now), null)
+	const items = weekGridItems(week, t, now)
+	const soon = items.find((item) => item.key === 'soon')
+	assert.equal(soon.current, true)
+	assert.equal(soon.meta, 'Nederlands · 1.12 · next')
+	assert.deepEqual(items.filter((item) => item.current).map((item) => item.key), ['soon'])
+	assert.equal(weekGridItems(week, t).some((item) => item.current), false)
+})
+
+test('a lesson whose register is still open keeps its own room on its line', () => {
+	const [item] = weekGridItems([{ id: 'r', title: 'Nederlands', cohortName: 'H5a', room: { name: '1.12' }, movedFromRoom: '0.14', register: 'open', startsAt: at(5, 9, 20) }], t)
+	assert.equal(item.meta, 'Nederlands · 1.12')
+	assert.deepEqual(item.pill, { label: 'To fill in', variant: 'changed' })
 })

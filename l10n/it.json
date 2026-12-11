@@ -105,7 +105,12 @@
         "_%n new_::_%n new_": [
             "%n nuova",
             "%n nuove"
-        ]
+        ],
+        "next": "tra poco",
+        "Filled in": "Compilato",
+        "To fill in": "Da compilare",
+        "Test": "Verifica",
+        "Break": "Intervallo"
     },
     "plurals": null
 }

@@ -666,7 +666,12 @@
         "This week": "See nädal",
         "Timetable options": "Tunniplaani valikud",
         "{from} through {to}": "{from} kuni {to}",
-        "Click a lesson for its attendance, homework and pupils. Changes come from the timetabling office and show here at once.": "Klõpsa tunnil, et näha kohalolekut, kodutöid ja õpilasi. Muudatused tulevad tunniplaani koostajalt ja on siin kohe näha."
+        "Click a lesson for its attendance, homework and pupils. Changes come from the timetabling office and show here at once.": "Klõpsa tunnil, et näha kohalolekut, kodutöid ja õpilasi. Muudatused tulevad tunniplaani koostajalt ja on siin kohe näha.",
+        "next": "järgmine",
+        "Filled in": "Täidetud",
+        "To fill in": "Täitmata",
+        "Test": "Kontrolltöö",
+        "Break": "Vahetund"
     },
     "plurals": null
 }

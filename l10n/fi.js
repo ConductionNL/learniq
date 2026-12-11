@@ -529,7 +529,12 @@ OC.L10N.register(
         "This week": "Tämä viikko",
         "Timetable options": "Lukujärjestyksen asetukset",
         "{from} through {to}": "{from}–{to}",
-        "Click a lesson for its attendance, homework and pupils. Changes come from the timetabling office and show here at once.": "Valitse oppitunti nähdäksesi läsnäolot, kotitehtävät ja oppilaat. Muutokset tulevat lukujärjestystoimistosta ja näkyvät täällä heti."
+        "Click a lesson for its attendance, homework and pupils. Changes come from the timetabling office and show here at once.": "Valitse oppitunti nähdäksesi läsnäolot, kotitehtävät ja oppilaat. Muutokset tulevat lukujärjestystoimistosta ja näkyvät täällä heti.",
+        "next": "seuraavaksi",
+        "Filled in": "Täytetty",
+        "To fill in": "Täyttämättä",
+        "Test": "Koe",
+        "Break": "Välitunti"
     },
     "nplurals=2; plural=(n != 1);"
 )

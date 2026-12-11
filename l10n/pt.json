@@ -106,7 +106,12 @@
         "_%n new_::_%n new_": [
             "%n novo",
             "%n novos"
-        ]
+        ],
+        "next": "a seguir",
+        "Filled in": "Preenchido",
+        "To fill in": "Por preencher",
+        "Test": "Teste",
+        "Break": "Intervalo"
     },
     "plurals": null
 }

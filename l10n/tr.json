@@ -106,7 +106,12 @@
         "_%n new_::_%n new_": [
             "%n yeni",
             "%n yeni"
-        ]
+        ],
+        "next": "sıradaki",
+        "Filled in": "Dolduruldu",
+        "To fill in": "Doldurulacak",
+        "Test": "Sınav",
+        "Break": "Teneffüs"
     },
     "plurals": null
 }

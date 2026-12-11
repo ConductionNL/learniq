@@ -103,7 +103,12 @@
         "_%n new_::_%n new_": [
             "%n ny",
             "%n nye"
-        ]
+        ],
+        "next": "næste",
+        "Filled in": "Udfyldt",
+        "To fill in": "Skal udfyldes",
+        "Test": "Prøve",
+        "Break": "Frikvarter"
     },
     "plurals": null
 }

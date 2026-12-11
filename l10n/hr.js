@@ -529,7 +529,12 @@ OC.L10N.register(
         "This week": "Ovaj tjedan",
         "Timetable options": "Mogućnosti rasporeda",
         "{from} through {to}": "od {from} do {to}",
-        "Click a lesson for its attendance, homework and pupils. Changes come from the timetabling office and show here at once.": "Kliknite sat za prisutnost, domaću zadaću i učenike. Promjene dolaze iz ureda za raspored i odmah se prikazuju ovdje."
+        "Click a lesson for its attendance, homework and pupils. Changes come from the timetabling office and show here at once.": "Kliknite sat za prisutnost, domaću zadaću i učenike. Promjene dolaze iz ureda za raspored i odmah se prikazuju ovdje.",
+        "next": "sljedeći",
+        "Filled in": "Ispunjeno",
+        "To fill in": "Za ispuniti",
+        "Test": "Provjera",
+        "Break": "Odmor"
     },
     "nplurals=3; plural=n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2;"
 )

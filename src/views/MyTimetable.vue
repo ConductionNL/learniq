@@ -350,7 +350,7 @@ import {
 } from '../api/timetable.js'
 import { calendarFeedCardProps } from '../utils/calendarFeedCard.js'
 import { joinUrl } from '../utils/onlineLesson.js'
-import { defaultTimetableMode, isoWeek, lessonHourRows, timetableScopes, weekGridItems, weekRangeWords } from '../utils/weekGrid.js'
+import { defaultTimetableMode, isoWeek, lessonHourRows, timetableScopes, weekGridItems, weekRangeWords, withBreaks } from '../utils/weekGrid.js'
 
 /**
  * Compute the Monday (00:00, local) of the week containing `date`.
@@ -554,7 +554,8 @@ export default {
 		 * @return {Array<object>} The CnWeekGrid rows.
 		 */
 		gridRows() {
-			return lessonHourRows(this.sessions, (text, vars) => t('learniq', text, vars))
+			const translate = (text, vars) => t('learniq', text, vars)
+			return withBreaks(lessonHourRows(this.sessions, translate), translate)
 		},
 
 		/**
@@ -564,7 +565,8 @@ export default {
 		 * @return {Array<object>} The CnWeekGrid items.
 		 */
 		gridItems() {
-			return weekGridItems(this.sessions, (text, vars) => t('learniq', text, vars))
+			// Her own week marks her next lesson (board vaartveld/LqBoard "straks").
+			return weekGridItems(this.sessions, (text, vars) => t('learniq', text, vars), this.scope === 'mine' ? new Date() : null)
 		},
 
 		/**

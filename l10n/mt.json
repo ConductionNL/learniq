@@ -135,7 +135,11 @@
             "%n ġodda",
             "%n ġodda",
             "%n ġodda"
-        ]
+        ],
+        "next": "li jmiss",
+        "Filled in": "Mimli",
+        "To fill in": "Irid jimtela",
+        "Break": "Brejk"
     },
     "plurals": null,
     "pluralForm": "nplurals=4; plural=(n==1 ? 0 : n==0 || (n%100>1 && n%100<11) ? 1 : (n%100>10 && n%100<20) ? 2 : 3);"
