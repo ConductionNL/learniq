@@ -529,7 +529,14 @@ OC.L10N.register(
         "This week": "An tseachtain seo",
         "Timetable options": "Roghanna an amchláir",
         "{from} through {to}": "{from} go {to}",
-        "Click a lesson for its attendance, homework and pupils. Changes come from the timetabling office and show here at once.": "Cliceáil ar cheacht le haghaidh tinrimh, obair bhaile agus daltaí. Tagann athruithe ón oifig amchláir agus taispeántar anseo láithreach iad."
+        "Click a lesson for its attendance, homework and pupils. Changes come from the timetabling office and show here at once.": "Cliceáil ar cheacht le haghaidh tinrimh, obair bhaile agus daltaí. Tagann athruithe ón oifig amchláir agus taispeántar anseo láithreach iad.",
+        "No talk yet": "Gan chomhrá fós",
+        "Not chosen yet": "Gan roghnú fós",
+        "Absent without notice": "As láthair gan fógra",
+        "{date}, {time}": "{date}, {time}",
+        "_%n subject insufficient_::_%n subjects insufficient_": ["Ábhair lag: %n","Ábhair lag: %n","Ábhair lag: %n"],
+        "_%n day absent_::_%n days absent_": ["Laethanta as láthair: %n","Laethanta as láthair: %n","Laethanta as láthair: %n"],
+        "_%n time late_::_%n times late_": ["Déanach: %n","Déanach: %n","Déanach: %n"]
     },
     "nplurals=3; plural=(n==1 ? 0 : n==2 ? 1 : 2);"
 )

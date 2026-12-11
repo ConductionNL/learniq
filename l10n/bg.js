@@ -529,7 +529,14 @@ OC.L10N.register(
         "This week": "Тази седмица",
         "Timetable options": "Настройки на разписанието",
         "{from} through {to}": "от {from} до {to}",
-        "Click a lesson for its attendance, homework and pupils. Changes come from the timetabling office and show here at once.": "Щракнете върху час за присъствие, домашни и ученици. Промените идват от отдела по разписанието и се показват тук веднага."
+        "Click a lesson for its attendance, homework and pupils. Changes come from the timetabling office and show here at once.": "Щракнете върху час за присъствие, домашни и ученици. Промените идват от отдела по разписанието и се показват тук веднага.",
+        "No talk yet": "Все още няма разговор",
+        "Not chosen yet": "Все още не е избрано",
+        "Absent without notice": "Отсъства без уведомление",
+        "{date}, {time}": "{date}, {time}",
+        "_%n subject insufficient_::_%n subjects insufficient_": ["%n предмет слаб","%n предмета слаби"],
+        "_%n day absent_::_%n days absent_": ["%n ден отсъствие","%n дни отсъствие"],
+        "_%n time late_::_%n times late_": ["%n закъснение","%n закъснения"]
     },
     "nplurals=2; plural=(n != 1);"
 )

@@ -7378,7 +7378,14 @@ OC.L10N.register(
         "This week": "Deze week",
         "Timetable options": "Opties voor het rooster",
         "{from} through {to}": "{from} tot en met {to}",
-        "Click a lesson for its attendance, homework and pupils. Changes come from the timetabling office and show here at once.": "Klik op een les voor de aanwezigheid, het huiswerk en de leerlingen. Wijzigingen komen van de roosterkamer en staan hier meteen."
+        "Click a lesson for its attendance, homework and pupils. Changes come from the timetabling office and show here at once.": "Klik op een les voor de aanwezigheid, het huiswerk en de leerlingen. Wijzigingen komen van de roosterkamer en staan hier meteen.",
+        "No talk yet": "Nog geen gesprek",
+        "Not chosen yet": "Nog niet gekozen",
+        "Absent without notice": "Afwezig zonder melding",
+        "{date}, {time}": "{date}, {time} uur",
+        "_%n subject insufficient_::_%n subjects insufficient_": ["%n vak onvoldoende","%n vakken onvoldoende"],
+        "_%n day absent_::_%n days absent_": ["%n dag afwezig","%n dagen afwezig"],
+        "_%n time late_::_%n times late_": ["%n keer te laat","%n keer te laat"]
     },
     "nplurals=2; plural=(n != 1);"
 )

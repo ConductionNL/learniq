@@ -529,7 +529,14 @@ OC.L10N.register(
         "This week": "Esta semana",
         "Timetable options": "Opções do horário",
         "{from} through {to}": "de {from} a {to}",
-        "Click a lesson for its attendance, homework and pupils. Changes come from the timetabling office and show here at once.": "Clique numa aula para ver a presença, os trabalhos de casa e os alunos. As alterações vêm do gabinete de horários e aparecem aqui de imediato."
+        "Click a lesson for its attendance, homework and pupils. Changes come from the timetabling office and show here at once.": "Clique numa aula para ver a presença, os trabalhos de casa e os alunos. As alterações vêm do gabinete de horários e aparecem aqui de imediato.",
+        "No talk yet": "Ainda sem conversa",
+        "Not chosen yet": "Ainda não escolhido",
+        "Absent without notice": "Ausente sem aviso",
+        "{date}, {time}": "{date}, {time}",
+        "_%n subject insufficient_::_%n subjects insufficient_": ["%n disciplina insuficiente","%n disciplinas insuficientes"],
+        "_%n day absent_::_%n days absent_": ["%n dia ausente","%n dias ausente"],
+        "_%n time late_::_%n times late_": ["%n atraso","%n atrasos"]
     },
     "nplurals=2; plural=(n != 1);"
 )

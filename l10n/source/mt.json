@@ -758,7 +758,29 @@
         "This week": "Din il-ġimgħa",
         "Timetable options": "Għażliet tal-iskeda",
         "{from} through {to}": "minn {from} sa {to}",
-        "Click a lesson for its attendance, homework and pupils. Changes come from the timetabling office and show here at once.": "Ikklikkja fuq lezzjoni għall-attendenza, ix-xogħol tad-dar u l-istudenti. Il-bidliet jiġu mill-uffiċċju tal-iskedi u jidhru hawn minnufih."
+        "Click a lesson for its attendance, homework and pupils. Changes come from the timetabling office and show here at once.": "Ikklikkja fuq lezzjoni għall-attendenza, ix-xogħol tad-dar u l-istudenti. Il-bidliet jiġu mill-uffiċċju tal-iskedi u jidhru hawn minnufih.",
+        "No talk yet": "L-ebda laqgħa s'issa",
+        "Not chosen yet": "Għadu ma ntgħażilx",
+        "Absent without notice": "Assenti mingħajr avviż",
+        "{date}, {time}": "{date}, {time}",
+        "_%n subject insufficient_::_%n subjects insufficient_": [
+            "Suġġetti insuffiċjenti: %n",
+            "Suġġetti insuffiċjenti: %n",
+            "Suġġetti insuffiċjenti: %n",
+            "Suġġetti insuffiċjenti: %n"
+        ],
+        "_%n day absent_::_%n days absent_": [
+            "Ġranet assenti: %n",
+            "Ġranet assenti: %n",
+            "Ġranet assenti: %n",
+            "Ġranet assenti: %n"
+        ],
+        "_%n time late_::_%n times late_": [
+            "Tard: %n",
+            "Tard: %n",
+            "Tard: %n",
+            "Tard: %n"
+        ]
     },
     "plurals": null,
     "pluralForm": "nplurals=4; plural=(n==1 ? 0 : n==0 || (n%100>1 && n%100<11) ? 1 : (n%100>10 && n%100<20) ? 2 : 3);"

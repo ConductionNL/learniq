@@ -14,6 +14,8 @@
  * @spec openspec/changes/teacher-availability-reads-words/specs/parent-conferences/spec.md#requirement-the-teacher-availability-list-reads-words
  */
 
+import { absenceLineText, mentorTalkText, pupilSignalText } from './pupilListCells.js'
+
 /**
  * A date-time string as a Date, or null when it is not one.
  *
@@ -74,15 +76,26 @@ export function formatTimeBlocks(value, options = {}) {
 		.join('; ')
 }
 
+/** Translate functions that leave the text as it is, filling `{name}` and `%n`. */
+const PLAIN_WORDS = {
+	t: (text, vars = {}) => text.replace(/\{(\w+)\}/g, (match, name) => (name in vars ? String(vars[name]) : match)),
+	n: (one, other, count) => (count === 1 ? one : other).replace(/%n/g, String(count)),
+}
+
 /**
  * The formatters learniq adds to the library's built-ins, for CnAppRoot.
  *
  * @param {function(): string} getLocale The reader's locale, e.g. `nl-NL`.
- * @return {{timeBlocks: function(unknown): string}}
+ * @param {{t: function(string, object=): string, n: function(string, string, number, object=): string}} [words] learniq's translate functions; plain English when left out.
+ * @return {{timeBlocks: function(unknown): string, pupilSignal: function(unknown, object): string, mentorTalk: function(unknown): string, absenceLine: function(unknown, object): string}}
  * @spec openspec/changes/teacher-availability-reads-words/specs/parent-conferences/spec.md#requirement-the-teacher-availability-list-reads-words
+ * @spec openspec/specs/pupil-dossier/spec.md#requirement-the-pupil-list-shows-what-the-school-kind-acts-on-and-its-saved-views-count
  */
-export function createFormatters(getLocale) {
+export function createFormatters(getLocale, words = PLAIN_WORDS) {
 	return {
 		timeBlocks: (value) => formatTimeBlocks(value, { locale: getLocale() }),
+		pupilSignal: (value, row) => pupilSignalText(value, row, words),
+		mentorTalk: (value) => mentorTalkText(value, getLocale(), words),
+		absenceLine: (value, row) => absenceLineText(value, row, words),
 	}
 }

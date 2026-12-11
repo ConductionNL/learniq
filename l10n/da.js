@@ -529,7 +529,14 @@ OC.L10N.register(
         "This week": "Denne uge",
         "Timetable options": "Indstillinger for skemaet",
         "{from} through {to}": "{from} til {to}",
-        "Click a lesson for its attendance, homework and pupils. Changes come from the timetabling office and show here at once.": "Klik på en lektion for fremmøde, lektier og elever. Ændringer kommer fra skemakontoret og vises her med det samme."
+        "Click a lesson for its attendance, homework and pupils. Changes come from the timetabling office and show here at once.": "Klik på en lektion for fremmøde, lektier og elever. Ændringer kommer fra skemakontoret og vises her med det samme.",
+        "No talk yet": "Ingen samtale endnu",
+        "Not chosen yet": "Ikke valgt endnu",
+        "Absent without notice": "Fraværende uden besked",
+        "{date}, {time}": "{date}, {time}",
+        "_%n subject insufficient_::_%n subjects insufficient_": ["%n fag utilstrækkeligt","%n fag utilstrækkelige"],
+        "_%n day absent_::_%n days absent_": ["%n dags fravær","%n dages fravær"],
+        "_%n time late_::_%n times late_": ["%n gang for sent","%n gange for sent"]
     },
     "nplurals=2; plural=(n != 1);"
 )

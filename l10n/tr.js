@@ -529,7 +529,14 @@ OC.L10N.register(
         "This week": "Bu hafta",
         "Timetable options": "Ders programı seçenekleri",
         "{from} through {to}": "{from} – {to}",
-        "Click a lesson for its attendance, homework and pupils. Changes come from the timetabling office and show here at once.": "Devam durumu, ödevler ve öğrenciler için bir derse tıklayın. Değişiklikler ders programı ofisinden gelir ve burada hemen görünür."
+        "Click a lesson for its attendance, homework and pupils. Changes come from the timetabling office and show here at once.": "Devam durumu, ödevler ve öğrenciler için bir derse tıklayın. Değişiklikler ders programı ofisinden gelir ve burada hemen görünür.",
+        "No talk yet": "Henüz görüşme yok",
+        "Not chosen yet": "Henüz seçilmedi",
+        "Absent without notice": "Habersiz devamsız",
+        "{date}, {time}": "{date}, {time}",
+        "_%n subject insufficient_::_%n subjects insufficient_": ["%n ders yetersiz","%n ders yetersiz"],
+        "_%n day absent_::_%n days absent_": ["%n gün devamsız","%n gün devamsız"],
+        "_%n time late_::_%n times late_": ["%n kez geç","%n kez geç"]
     },
     "nplurals=2; plural=(n != 1);"
 )
