@@ -702,6 +702,29 @@
         "Has parental authority": "Velayeti var",
         "No parental authority": "Velayeti yok",
         "No parent or guardian is linked yet": "Henüz bağlı bir veli veya vasi yok",
+        "Mark: absent without permission": "Ö",
+        "Mark: absent with permission": "İ",
+        "Mark: left early": "E",
+        "Mark: late": "G",
+        "Week %s": "Hafta %s",
+        "_%n day absent without permission_::_%n days absent without permission_": [
+            "%n gün özürsüz devamsız",
+            "%n gün özürsüz devamsız"
+        ],
+        "_%n day absent with permission_::_%n days absent with permission_": [
+            "%n gün izinli devamsız",
+            "%n gün izinli devamsız"
+        ],
+        "_Left early %n time_::_Left early %n times_": [
+            "Erken ayrıldı: %n kez",
+            "Erken ayrıldı: %n kez"
+        ],
+        "_Late %n time_::_Late %n times_": [
+            "Geç kaldı: %n kez",
+            "Geç kaldı: %n kez"
+        ],
+        "No hours absent without permission": "Özürsüz devamsızlık saati yok",
+        "Attendance this school year": "Bu öğretim yılı devam durumu",
         "Teachers' notes": "Öğretmen notları",
         "Only visible to the team": "Yalnızca ekip görebilir",
         "No notes from teachers yet": "Henüz öğretmen notu yok",

@@ -118,6 +118,28 @@
         "Nothing open": "Rien en attente",
         "%1$s, since %2$s": "%1$s, depuis %2$s",
         "%s, today": "%s, aujourd’hui",
+        "Mark: absent without permission": "N",
+        "Mark: absent with permission": "J",
+        "Mark: left early": "P",
+        "Mark: late": "R",
+        "Week %s": "Semaine %s",
+        "_%n day absent without permission_::_%n days absent without permission_": [
+            "%n jour d'absence non justifiée",
+            "%n jours d'absence non justifiée"
+        ],
+        "_%n day absent with permission_::_%n days absent with permission_": [
+            "%n jour d'absence justifiée",
+            "%n jours d'absence justifiée"
+        ],
+        "_Left early %n time_::_Left early %n times_": [
+            "Parti tôt %n fois",
+            "Parti tôt %n fois"
+        ],
+        "_Late %n time_::_Late %n times_": [
+            "En retard %n fois",
+            "En retard %n fois"
+        ],
+        "No hours absent without permission": "Aucune heure d'absence non justifiée",
         "You": "Vous"
     },
     "plurals": null

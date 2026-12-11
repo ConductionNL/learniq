@@ -153,6 +153,36 @@
         "Nothing open": "Nic otwartego",
         "%1$s, since %2$s": "%1$s, od %2$s",
         "%s, today": "%s, dzisiaj",
+        "Mark: absent without permission": "N",
+        "Mark: absent with permission": "U",
+        "Mark: left early": "W",
+        "Mark: late": "S",
+        "Week %s": "Tydzień %s",
+        "_%n day absent without permission_::_%n days absent without permission_": [
+            "Dni nieobecności nieusprawiedliwionej: %n",
+            "Dni nieobecności nieusprawiedliwionej: %n",
+            "Dni nieobecności nieusprawiedliwionej: %n",
+            "Dni nieobecności nieusprawiedliwionej: %n"
+        ],
+        "_%n day absent with permission_::_%n days absent with permission_": [
+            "Dni nieobecności usprawiedliwionej: %n",
+            "Dni nieobecności usprawiedliwionej: %n",
+            "Dni nieobecności usprawiedliwionej: %n",
+            "Dni nieobecności usprawiedliwionej: %n"
+        ],
+        "_Left early %n time_::_Left early %n times_": [
+            "Wcześniejsze wyjścia: %n",
+            "Wcześniejsze wyjścia: %n",
+            "Wcześniejsze wyjścia: %n",
+            "Wcześniejsze wyjścia: %n"
+        ],
+        "_Late %n time_::_Late %n times_": [
+            "Spóźnienia: %n",
+            "Spóźnienia: %n",
+            "Spóźnienia: %n",
+            "Spóźnienia: %n"
+        ],
+        "No hours absent without permission": "Brak godzin nieobecności nieusprawiedliwionej",
         "You": "Ty"
     },
     "plurals": null,

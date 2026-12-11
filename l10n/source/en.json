@@ -6919,6 +6919,29 @@
         "Has parental authority": "Has parental authority",
         "No parental authority": "No parental authority",
         "No parent or guardian is linked yet": "No parent or guardian is linked yet",
+        "Mark: absent without permission": "U",
+        "Mark: absent with permission": "A",
+        "Mark: left early": "E",
+        "Mark: late": "L",
+        "Week %s": "Week %s",
+        "_%n day absent without permission_::_%n days absent without permission_": [
+            "%n day absent without permission",
+            "%n days absent without permission"
+        ],
+        "_%n day absent with permission_::_%n days absent with permission_": [
+            "%n day absent with permission",
+            "%n days absent with permission"
+        ],
+        "_Left early %n time_::_Left early %n times_": [
+            "Left early %n time",
+            "Left early %n times"
+        ],
+        "_Late %n time_::_Late %n times_": [
+            "Late %n time",
+            "Late %n times"
+        ],
+        "No hours absent without permission": "No hours absent without permission",
+        "Attendance this school year": "Attendance this school year",
         "Teachers' notes": "Teachers' notes",
         "Only visible to the team": "Only visible to the team",
         "No notes from teachers yet": "No notes from teachers yet",

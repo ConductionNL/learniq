@@ -2621,6 +2621,27 @@
         "Nothing open": "Niets open",
         "%1$s, since %2$s": "%1$s, sinds %2$s",
         "%s, today": "%s, vandaag",
+        "Mark: absent without permission": "O",
+        "Mark: absent with permission": "G",
+        "Mark: left early": "V",
+        "Mark: late": "L",
+        "_%n day absent without permission_::_%n days absent without permission_": [
+            "%n dag ongeoorloofd afwezig",
+            "%n dagen ongeoorloofd afwezig"
+        ],
+        "_%n day absent with permission_::_%n days absent with permission_": [
+            "%n dag geoorloofd afwezig",
+            "%n dagen geoorloofd afwezig"
+        ],
+        "_Left early %n time_::_Left early %n times_": [
+            "%n keer vroeg vertrokken",
+            "%n keer vroeg vertrokken"
+        ],
+        "_Late %n time_::_Late %n times_": [
+            "%n keer te laat",
+            "%n keer te laat"
+        ],
+        "No hours absent without permission": "Geen uren zonder melding",
         "You": "U"
     },
     "plurals": "",

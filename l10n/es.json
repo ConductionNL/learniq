@@ -121,6 +121,28 @@
         "Nothing open": "Nada pendiente",
         "%1$s, since %2$s": "%1$s, desde %2$s",
         "%s, today": "%s, hoy",
+        "Mark: absent without permission": "I",
+        "Mark: absent with permission": "J",
+        "Mark: left early": "S",
+        "Mark: late": "R",
+        "Week %s": "Semana %s",
+        "_%n day absent without permission_::_%n days absent without permission_": [
+            "%n día de ausencia injustificada",
+            "%n días de ausencia injustificada"
+        ],
+        "_%n day absent with permission_::_%n days absent with permission_": [
+            "%n día de ausencia justificada",
+            "%n días de ausencia justificada"
+        ],
+        "_Left early %n time_::_Left early %n times_": [
+            "Salió temprano %n vez",
+            "Salió temprano %n veces"
+        ],
+        "_Late %n time_::_Late %n times_": [
+            "Llegó tarde %n vez",
+            "Llegó tarde %n veces"
+        ],
+        "No hours absent without permission": "Ninguna hora de ausencia injustificada",
         "You": "Usted"
     },
     "plurals": null

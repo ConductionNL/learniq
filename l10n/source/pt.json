@@ -703,6 +703,29 @@
         "Has parental authority": "Tem responsabilidades parentais",
         "No parental authority": "Sem responsabilidades parentais",
         "No parent or guardian is linked yet": "Ainda não há nenhum encarregado de educação associado",
+        "Mark: absent without permission": "I",
+        "Mark: absent with permission": "J",
+        "Mark: left early": "S",
+        "Mark: late": "A",
+        "Week %s": "Semana %s",
+        "_%n day absent without permission_::_%n days absent without permission_": [
+            "%n dia de falta injustificada",
+            "%n dias de falta injustificada"
+        ],
+        "_%n day absent with permission_::_%n days absent with permission_": [
+            "%n dia de falta justificada",
+            "%n dias de falta justificada"
+        ],
+        "_Left early %n time_::_Left early %n times_": [
+            "Saiu cedo %n vez",
+            "Saiu cedo %n vezes"
+        ],
+        "_Late %n time_::_Late %n times_": [
+            "Atrasado %n vez",
+            "Atrasado %n vezes"
+        ],
+        "No hours absent without permission": "Nenhuma hora de falta injustificada",
+        "Attendance this school year": "Assiduidade neste ano letivo",
         "Teachers' notes": "Notas dos professores",
         "Only visible to the team": "Visível apenas para a equipa",
         "No notes from teachers yet": "Ainda não há notas dos professores",

@@ -79,4 +79,21 @@ class SchoolYearSoFar {
 
 		return $this->calendar->schoolDays(from: $this->schoolYear->around(date: $today)[0], to: $today);
 	}//end schoolDaysUpTo()
+
+	/**
+	 * The first day of the school year that holds today.
+	 *
+	 * @param string $today Today, `Y-m-d`.
+	 *
+	 * @return string|null `Y-m-d`, or null when today is not a date.
+	 *
+	 * @spec openspec/specs/pupil-dossier/spec.md#requirement-the-pupils-page-opens-with-a-header-one-next-step-and-the-people-around-the-pupil
+	 */
+	public function firstDayOf(string $today): ?string {
+		if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $today) !== 1) {
+			return null;
+		}
+
+		return $this->schoolYear->around(date: $today)[0];
+	}//end firstDayOf()
 }//end class

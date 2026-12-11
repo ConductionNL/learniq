@@ -703,6 +703,29 @@
         "Has parental authority": "Ka përgjegjësi prindërore",
         "No parental authority": "Pa përgjegjësi prindërore",
         "No parent or guardian is linked yet": "Ende nuk është lidhur asnjë prind ose kujdestar",
+        "Mark: absent without permission": "P",
+        "Mark: absent with permission": "L",
+        "Mark: left early": "H",
+        "Mark: late": "V",
+        "Week %s": "Java %s",
+        "_%n day absent without permission_::_%n days absent without permission_": [
+            "%n ditë mungesë pa leje",
+            "%n ditë mungesë pa leje"
+        ],
+        "_%n day absent with permission_::_%n days absent with permission_": [
+            "%n ditë mungesë me leje",
+            "%n ditë mungesë me leje"
+        ],
+        "_Left early %n time_::_Left early %n times_": [
+            "U largua herët %n herë",
+            "U largua herët %n herë"
+        ],
+        "_Late %n time_::_Late %n times_": [
+            "Me vonesë %n herë",
+            "Me vonesë %n herë"
+        ],
+        "No hours absent without permission": "Asnjë orë mungesë pa leje",
+        "Attendance this school year": "Frekuentimi këtë vit shkollor",
         "Teachers' notes": "Shënimet e mësuesve",
         "Only visible to the team": "E dukshme vetëm për ekipin",
         "No notes from teachers yet": "Ende nuk ka shënime nga mësuesit",

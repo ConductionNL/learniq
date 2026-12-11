@@ -135,6 +135,32 @@
         "Nothing open": "Nimic deschis",
         "%1$s, since %2$s": "%1$s, din %2$s",
         "%s, today": "%s, azi",
+        "Mark: absent without permission": "N",
+        "Mark: absent with permission": "M",
+        "Mark: left early": "P",
+        "Mark: late": "Î",
+        "Week %s": "Săptămâna %s",
+        "_%n day absent without permission_::_%n days absent without permission_": [
+            "Zile de absență nemotivată: %n",
+            "Zile de absență nemotivată: %n",
+            "Zile de absență nemotivată: %n"
+        ],
+        "_%n day absent with permission_::_%n days absent with permission_": [
+            "Zile de absență motivată: %n",
+            "Zile de absență motivată: %n",
+            "Zile de absență motivată: %n"
+        ],
+        "_Left early %n time_::_Left early %n times_": [
+            "Plecări devreme: %n",
+            "Plecări devreme: %n",
+            "Plecări devreme: %n"
+        ],
+        "_Late %n time_::_Late %n times_": [
+            "Întârzieri: %n",
+            "Întârzieri: %n",
+            "Întârzieri: %n"
+        ],
+        "No hours absent without permission": "Nicio oră de absență nemotivată",
         "You": "Dvs."
     },
     "plurals": null,

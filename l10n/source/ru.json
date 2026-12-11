@@ -801,6 +801,37 @@
         "Has parental authority": "Имеет родительские права",
         "No parental authority": "Без родительских прав",
         "No parent or guardian is linked yet": "Родитель или опекун ещё не привязан",
+        "Mark: absent without permission": "Н",
+        "Mark: absent with permission": "У",
+        "Mark: left early": "Р",
+        "Mark: late": "О",
+        "Week %s": "Неделя %s",
+        "_%n day absent without permission_::_%n days absent without permission_": [
+            "Дней без уважительной причины: %n",
+            "Дней без уважительной причины: %n",
+            "Дней без уважительной причины: %n",
+            "Дней без уважительной причины: %n"
+        ],
+        "_%n day absent with permission_::_%n days absent with permission_": [
+            "Дней по уважительной причине: %n",
+            "Дней по уважительной причине: %n",
+            "Дней по уважительной причине: %n",
+            "Дней по уважительной причине: %n"
+        ],
+        "_Left early %n time_::_Left early %n times_": [
+            "Ранних уходов: %n",
+            "Ранних уходов: %n",
+            "Ранних уходов: %n",
+            "Ранних уходов: %n"
+        ],
+        "_Late %n time_::_Late %n times_": [
+            "Опозданий: %n",
+            "Опозданий: %n",
+            "Опозданий: %n",
+            "Опозданий: %n"
+        ],
+        "No hours absent without permission": "Нет часов отсутствия без уважительной причины",
+        "Attendance this school year": "Посещаемость в этом учебном году",
         "Teachers' notes": "Заметки учителей",
         "Only visible to the team": "Видно только команде",
         "No notes from teachers yet": "Заметок от учителей пока нет",
