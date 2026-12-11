@@ -792,7 +792,11 @@
         "Break": "Brejk",
         "Below 5.5": "Taħt 5,5",
         "Sufficient from 5.5": "Biżżejjed minn 5,5",
-        "No grades yet": "L-ebda marka s'issa"
+        "No grades yet": "L-ebda marka s'issa",
+        "Open homework": "Xogħol tad-dar miftuħ",
+        "Nothing open": "Xejn miftuħ",
+        "%1$s, since %2$s": "%1$s, minn %2$s",
+        "%s, today": "%s, illum"
     },
     "plurals": null,
     "pluralForm": "nplurals=4; plural=(n==1 ? 0 : n==0 || (n%100>1 && n%100<11) ? 1 : (n%100>10 && n%100<20) ? 2 : 3);"

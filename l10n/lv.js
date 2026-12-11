@@ -548,7 +548,11 @@ OC.L10N.register(
         "Break": "Starpbrīdis",
         "Below 5.5": "Zem 5,5",
         "Sufficient from 5.5": "Pietiekami no 5,5",
-        "No grades yet": "Vērtējumu vēl nav"
+        "No grades yet": "Vērtējumu vēl nav",
+        "Open homework": "Atvērtie mājasdarbi",
+        "Nothing open": "Nekas nav atvērts",
+        "%1$s, since %2$s": "%1$s, kopš %2$s",
+        "%s, today": "%s, šodien"
     },
     "nplurals=3; plural=(n==0 ? 0 : n%10==1 && n%100!=11 ? 1 : 2);"
 )

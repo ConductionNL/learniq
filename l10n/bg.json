@@ -118,7 +118,10 @@
         "Filled in": "Попълнено",
         "To fill in": "За попълване",
         "Test": "Тест",
-        "Break": "Междучасие"
+        "Break": "Междучасие",
+        "Nothing open": "Няма отворени",
+        "%1$s, since %2$s": "%1$s, от %2$s",
+        "%s, today": "%s, днес"
     },
     "plurals": null
 }

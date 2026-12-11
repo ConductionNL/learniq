@@ -116,7 +116,17 @@ class PupilPageService implements PupilPageServiceInterface {
 			'todayState' => $todayState,
 			'todayUntil' => ($this->todayStates->untilForCohort(cohort: $cohort, date: $today)[$learnerId] ?? null),
 			'header' => PupilPage::header(profile: $profile, cohort: $cohort, todayState: $todayState, flags: $flags, placement: $placement),
-			'figures' => $this->figuresOf(learnerId: $learnerId, today: $today, zone: $zone),
+			'figures' => array_merge(
+				$this->figuresOf(learnerId: $learnerId, today: $today, zone: $zone),
+				PupilFigures::homework(
+					assignments: $this->reader->publishedAssignments(),
+					submissions: $this->reader->handInsOf(learnerId: $learnerId, profileId: $this->reader->idOf(row: $profile)),
+					profileId: $this->reader->idOf(row: $profile),
+					today: $today,
+					zone: $zone,
+					l10n: $this->l10n
+				)
+			),
 			'nextStep' => $this->nextStep->first(slots: $slots, visits: $visits, flags: $flags, now: $now),
 			'people' => $this->named(
 				people: PupilPage::people(

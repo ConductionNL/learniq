@@ -118,7 +118,10 @@
         "Filled in": "Preenchido",
         "To fill in": "Por preencher",
         "Test": "Teste",
-        "Break": "Intervalo"
+        "Break": "Intervalo",
+        "Nothing open": "Nada em aberto",
+        "%1$s, since %2$s": "%1$s, desde %2$s",
+        "%s, today": "%s, hoje"
     },
     "plurals": null
 }

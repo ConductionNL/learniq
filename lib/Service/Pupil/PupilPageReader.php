@@ -212,6 +212,46 @@ class PupilPageReader {
 	}//end lateMarksOf()
 
 	/**
+	 * The published assignments, for her open homework (the figures pick hers by `learnerRefs`).
+	 *
+	 * @return list<array<string, mixed>>
+	 *
+	 * @spec openspec/specs/pupil-dossier/spec.md#requirement-the-pupils-page-opens-with-a-header-one-next-step-and-the-people-around-the-pupil
+	 */
+	public function publishedAssignments(): array {
+		return array_values(
+			array_filter(
+				$this->rows(schema: 'assignment', filters: ['lifecycle' => 'published'], limit: self::GROUP_MAX_ROWS),
+				static fn (array $row): bool => (string)($row['lifecycle'] ?? '') === 'published'
+			)
+		);
+	}//end publishedAssignments()
+
+	/**
+	 * Her hand-ins: submissions whose `learnerRef` is her profile or whose `learnerIds` name her.
+	 *
+	 * @param string $learnerId Her Nextcloud user id.
+	 * @param string $profileId Her LearnerProfile uuid.
+	 *
+	 * @return list<array<string, mixed>>
+	 *
+	 * @spec openspec/specs/pupil-dossier/spec.md#requirement-the-pupils-page-opens-with-a-header-one-next-step-and-the-people-around-the-pupil
+	 */
+	public function handInsOf(string $learnerId, string $profileId): array {
+		if ($profileId === '') {
+			return [];
+		}
+
+		return array_values(
+			array_filter(
+				$this->rows(schema: 'submission', filters: ['learnerRef' => $profileId]),
+				static fn (array $row): bool => (string)($row['learnerRef'] ?? '') === $profileId
+					|| in_array($learnerId, (array)($row['learnerIds'] ?? []), true) === true
+			)
+		);
+	}//end handInsOf()
+
+	/**
 	 * Rows of a schema that belong to any of the pupils, keyed by pupil.
 	 *
 	 * @param string       $schema     The schema slug.

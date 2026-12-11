@@ -548,7 +548,11 @@ OC.L10N.register(
         "Break": "Teneffüs",
         "Below 5.5": "5,5'in altında",
         "Sufficient from 5.5": "5,5'ten itibaren yeterli",
-        "No grades yet": "Henüz not yok"
+        "No grades yet": "Henüz not yok",
+        "Open homework": "Açık ödevler",
+        "Nothing open": "Açık bir şey yok",
+        "%1$s, since %2$s": "%1$s, %2$s tarihinden beri",
+        "%s, today": "%s, bugün"
     },
     "nplurals=2; plural=(n != 1);"
 )

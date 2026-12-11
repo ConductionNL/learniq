@@ -118,7 +118,10 @@
         "Filled in": "Täytetty",
         "To fill in": "Täyttämättä",
         "Test": "Koe",
-        "Break": "Välitunti"
+        "Break": "Välitunti",
+        "Nothing open": "Ei mitään avoinna",
+        "%1$s, since %2$s": "%1$s, %2$s alkaen",
+        "%s, today": "%s, tänään"
     },
     "plurals": null
 }

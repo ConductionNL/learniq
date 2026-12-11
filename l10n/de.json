@@ -115,7 +115,10 @@
         "next": "als Nächstes",
         "Filled in": "Ausgefüllt",
         "To fill in": "Noch ausfüllen",
-        "Break": "Pause"
+        "Break": "Pause",
+        "Nothing open": "Nichts offen",
+        "%1$s, since %2$s": "%1$s, seit %2$s",
+        "%s, today": "%s, heute"
     },
     "plurals": null
 }

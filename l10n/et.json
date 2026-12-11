@@ -118,7 +118,10 @@
         "Filled in": "Täidetud",
         "To fill in": "Täitmata",
         "Test": "Kontrolltöö",
-        "Break": "Vahetund"
+        "Break": "Vahetund",
+        "Nothing open": "Midagi pole avatud",
+        "%1$s, since %2$s": "%1$s, alates %2$s",
+        "%s, today": "%s, täna"
     },
     "plurals": null
 }

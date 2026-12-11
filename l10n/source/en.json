@@ -6911,7 +6911,11 @@
         "next": "next",
         "Below 5.5": "Below 5.5",
         "Sufficient from 5.5": "Sufficient from 5.5",
-        "No grades yet": "No grades yet"
+        "No grades yet": "No grades yet",
+        "Open homework": "Open homework",
+        "Nothing open": "Nothing open",
+        "%1$s, since %2$s": "%1$s, since %2$s",
+        "%s, today": "%s, today"
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"

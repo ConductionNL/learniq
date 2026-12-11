@@ -43,6 +43,13 @@ use OCP\IL10N;
 class PupilFigures {
 
 	/**
+	 * A hand-in in one of these stages closes the work for her.
+	 *
+	 * @var list<string>
+	 */
+	private const HANDED_IN = ['submitted', 'late', 'returned'];
+
+	/**
 	 * The figures and their lines.
 	 *
 	 * @param list<array<string, mixed>> $grades     The pupil's grade entries.
@@ -99,6 +106,83 @@ class PupilFigures {
 			'subjects'       => self::subjectRows(bySubject: $bySubject, l10n: $l10n),
 		];
 	}//end of()
+
+	/**
+	 * Her open homework (board vaartveld/LqDetail "Open huiswerk · leesverslag,
+	 * vandaag"): published work that lists her, due today or earlier, that she
+	 * has not handed in (a hand-in submitted, late or returned closes it); a
+	 * test (an assignment with a curriculum plan component) is no homework. The
+	 * line names the open work due last, with "today" or the day it was due.
+	 *
+	 * @param list<array<string, mixed>> $assignments Published assignments of her groups.
+	 * @param list<array<string, mixed>> $submissions Her hand-ins.
+	 * @param string                     $profileId   Her LearnerProfile uuid.
+	 * @param string                     $today       Today, Y-m-d in the school's zone.
+	 * @param DateTimeZone               $zone        The school's zone.
+	 * @param IL10N                      $l10n        Words.
+	 *
+	 * @return array{openHomework: int, homeworkLine: string}
+	 *
+	 * @spec openspec/specs/pupil-dossier/spec.md#requirement-the-pupils-page-opens-with-a-header-one-next-step-and-the-people-around-the-pupil
+	 */
+	public static function homework(
+		array $assignments,
+		array $submissions,
+		string $profileId,
+		string $today,
+		DateTimeZone $zone,
+		IL10N $l10n
+	): array {
+		$closed = [];
+		foreach ($submissions as $submission) {
+			if (in_array((string)($submission['lifecycle'] ?? ''), self::HANDED_IN, true) === true) {
+				$closed[(string)($submission['assignmentId'] ?? '')] = true;
+			}
+		}
+
+		$open = [];
+		foreach ($assignments as $assignment) {
+			$id = (string)($assignment['id'] ?? ($assignment['uuid'] ?? ''));
+			if ($id === '' || isset($closed[$id]) === true || (string)($assignment['lifecycle'] ?? '') !== 'published') {
+				continue;
+			}
+
+			// A test (a part of the curriculum plan, as the weekrooster reads it) is no homework.
+			if ((string)($assignment['curriculumPlanComponentId'] ?? '') !== '') {
+				continue;
+			}
+
+			$refs = (array)($assignment['learnerRefs'] ?? []);
+			if ($profileId === '' || in_array($profileId, $refs, true) === false) {
+				continue;
+			}
+
+			$stamp = strtotime((string)($assignment['dueAt'] ?? ''));
+			if ($stamp === false) {
+				continue;
+			}
+
+			$due = (new DateTimeImmutable('@' . $stamp))->setTimezone($zone);
+			if ($due->format('Y-m-d') > $today) {
+				continue;
+			}
+
+			$open[] = ['title' => trim((string)($assignment['title'] ?? '')), 'due' => $due];
+		}
+
+		if ($open === []) {
+			return ['openHomework' => 0, 'homeworkLine' => $l10n->t('Nothing open')];
+		}
+
+		usort($open, static fn (array $a, array $b): int => $b['due'] <=> $a['due']);
+		$last = $open[0];
+		$line = $l10n->t('%1$s, since %2$s', [$last['title'], self::shortDay(date: $last['due'], l10n: $l10n)]);
+		if ($last['due']->format('Y-m-d') === $today) {
+			$line = $l10n->t('%s, today', [$last['title']]);
+		}
+
+		return ['openHomework' => count($open), 'homeworkLine' => $line];
+	}//end homework()
 
 	/**
 	 * The weighted average of the counting grades, one decimal, or null without any.

@@ -7393,7 +7393,11 @@ OC.L10N.register(
         "next": "straks",
         "Below 5.5": "Onder 5,5",
         "Sufficient from 5.5": "Voldoende vanaf 5,5",
-        "No grades yet": "Nog geen cijfers"
+        "No grades yet": "Nog geen cijfers",
+        "Open homework": "Open huiswerk",
+        "Nothing open": "Niets open",
+        "%1$s, since %2$s": "%1$s, sinds %2$s",
+        "%s, today": "%s, vandaag"
     },
     "nplurals=2; plural=(n != 1);"
 )
