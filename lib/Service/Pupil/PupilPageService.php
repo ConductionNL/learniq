@@ -198,13 +198,9 @@ class PupilPageService implements PupilPageServiceInterface {
 			return ['columns' => [], 'rows' => [], 'legend' => [], 'note' => ''];
 		}
 
-		return PupilAttendanceWeeks::weeksOf(
-			records: $this->reader->ofPupil(schema: 'attendance-record', learnerId: $learnerId),
-			firstDay: $firstDay,
-			today: $today,
-			zone: $zone,
-			l10n: $this->l10n
-		);
+		$grid = new PupilAttendanceWeeks(l10n: $this->l10n, zone: $zone, firstDay: $firstDay, today: $today);
+
+		return $grid->weeksOf(records: $this->reader->ofPupil(schema: 'attendance-record', learnerId: $learnerId));
 	}//end attendanceWeeksOf()
 
 	/**

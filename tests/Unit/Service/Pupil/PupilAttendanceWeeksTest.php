@@ -59,12 +59,24 @@ class PupilAttendanceWeeksTest extends TestCase {
 	}//end record()
 
 	/**
+	 * The grid of a school year up to today, in the test words and the school's zone.
+	 *
+	 * @param string $firstDay The school year's first day.
+	 * @param string $today    Today.
+	 *
+	 * @return PupilAttendanceWeeks
+	 */
+	private function grid(string $firstDay, string $today): PupilAttendanceWeeks {
+		return new PupilAttendanceWeeks(l10n: $this->words(), zone: new DateTimeZone('Europe/Amsterdam'), firstDay: $firstDay, today: $today);
+	}//end grid()
+
+	/**
 	 * The answer for Fenna, in week 41 of a school year that started on Monday 31 August.
 	 *
 	 * @return array<string, mixed>
 	 */
 	private function fenna(): array {
-		return PupilAttendanceWeeks::weeksOf(
+		return $this->grid(firstDay: '2026-08-31', today: '2026-10-05')->weeksOf(
 			records: [
 				self::record(status: 'late', markedAt: '2026-09-08T08:40:00+02:00', reason: 'Te laat in het eerste uur'),
 				self::record(status: 'late', markedAt: '2026-10-05T08:35:00+02:00', reason: 'Te laat in het eerste uur'),
@@ -73,11 +85,7 @@ class PupilAttendanceWeeksTest extends TestCase {
 				self::record(status: 'present', markedAt: '2026-09-17T08:30:00+02:00'),
 				self::record(status: 'late', markedAt: '2025-10-01T08:35:00+02:00', reason: 'Vorig schooljaar'),
 				self::record(status: 'late', markedAt: '2026-10-07T08:35:00+02:00', reason: 'Morgen'),
-			],
-			firstDay: '2026-08-31',
-			today: '2026-10-05',
-			zone: new DateTimeZone('Europe/Amsterdam'),
-			l10n: $this->words()
+			]
 		);
 	}//end fenna()
 
@@ -148,15 +156,11 @@ class PupilAttendanceWeeksTest extends TestCase {
 	 * @return void
 	 */
 	public function testUnexcusedOutranksLate(): void {
-		$answer = PupilAttendanceWeeks::weeksOf(
+		$answer = $this->grid(firstDay: '2026-08-31', today: '2026-09-02')->weeksOf(
 			records: [
 				self::record(status: 'late', markedAt: '2026-09-01T08:35:00+02:00'),
 				self::record(status: 'absent-unexcused', markedAt: '2026-09-01T11:00:00+02:00'),
-			],
-			firstDay: '2026-08-31',
-			today: '2026-09-02',
-			zone: new DateTimeZone('Europe/Amsterdam'),
-			l10n: $this->words()
+			]
 		);
 
 		self::assertSame(expected: 'error', actual: $answer['rows'][0]['cells']['tue']['tone']);
@@ -171,23 +175,11 @@ class PupilAttendanceWeeksTest extends TestCase {
 	 * @return void
 	 */
 	public function testAtMostTheLatestWeeks(): void {
-		$answer = PupilAttendanceWeeks::weeksOf(
-			records: [],
-			firstDay: '2026-08-19',
-			today: '2027-03-03',
-			zone: new DateTimeZone('Europe/Amsterdam'),
-			l10n: $this->words()
-		);
+		$answer = $this->grid(firstDay: '2026-08-19', today: '2027-03-03')->weeksOf(records: []);
 		self::assertCount(expectedCount: PupilAttendanceWeeks::MAX_WEEKS, haystack: $answer['rows']);
 		self::assertSame(expected: 'Week 9', actual: end($answer['rows'])['label']);
 
-		$first = PupilAttendanceWeeks::weeksOf(
-			records: [],
-			firstDay: '2026-08-19',
-			today: '2026-08-20',
-			zone: new DateTimeZone('Europe/Amsterdam'),
-			l10n: $this->words()
-		);
+		$first = $this->grid(firstDay: '2026-08-19', today: '2026-08-20')->weeksOf(records: []);
 		self::assertSame(expected: ['state' => 'future'], actual: $first['rows'][0]['cells']['tue']);
 		self::assertSame(expected: ['state' => 'past'], actual: $first['rows'][0]['cells']['wed']);
 		self::assertSame(expected: [], actual: $first['legend']);

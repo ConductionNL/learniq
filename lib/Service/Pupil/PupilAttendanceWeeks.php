@@ -9,7 +9,7 @@
  * left early, today outlined and the days to come blank, and under it a legend
  * that counts each kind this school year. The answer is what nextcloud-vue's
  * `mark-grid` widget draws. Pure: the records, the days and the words are
- * passed in.
+ * passed in, the reader's language and the school's zone given once.
  *
  * @category Service
  * @package  OCA\Learniq\Service\Pupil
@@ -42,6 +42,22 @@ use OCP\IL10N;
  * @spec openspec/specs/pupil-dossier/spec.md#requirement-the-pupils-page-shows-her-attendance-this-school-year-per-week
  */
 class PupilAttendanceWeeks {
+
+	/**
+	 * Lays out the grid of one school year up to today.
+	 *
+	 * @param IL10N        $l10n     The reader's language.
+	 * @param DateTimeZone $zone     The school's zone.
+	 * @param string       $firstDay The school year's first day, `Y-m-d`.
+	 * @param string       $today    Today, `Y-m-d` in the school's zone.
+	 */
+	public function __construct(
+		private readonly IL10N $l10n,
+		private readonly DateTimeZone $zone,
+		private readonly string $firstDay,
+		private readonly string $today,
+	) {
+	}//end __construct()
 
 	/**
 	 * The most weeks the grid shows: the latest ones up to this week.
@@ -80,32 +96,25 @@ class PupilAttendanceWeeks {
 	/**
 	 * The grid's answer for the `mark-grid` widget.
 	 *
-	 * @param list<array<string, mixed>> $records  The pupil's attendance records.
-	 * @param string                     $firstDay The school year's first day, `Y-m-d`.
-	 * @param string                     $today    Today, `Y-m-d` in the school's zone.
-	 * @param DateTimeZone               $zone     The school's zone.
-	 * @param IL10N                      $l10n     The reader's language.
+	 * @param list<array<string, mixed>> $records The pupil's attendance records.
 	 *
 	 * @return array<string, mixed> columns, rows, legend and note, as the `mark-grid` widget reads them.
 	 *
 	 * @spec openspec/specs/pupil-dossier/spec.md#requirement-the-pupils-page-shows-her-attendance-this-school-year-per-week
 	 */
-	public static function weeksOf(array $records, string $firstDay, string $today, DateTimeZone $zone, IL10N $l10n): array {
+	public function weeksOf(array $records): array {
 		$isDay = '/^\d{4}-\d{2}-\d{2}$/';
-		if (preg_match($isDay, $firstDay) !== 1 || preg_match($isDay, $today) !== 1 || $firstDay > $today) {
+		if (preg_match($isDay, $this->firstDay) !== 1 || preg_match($isDay, $this->today) !== 1 || $this->firstDay > $this->today) {
 			return ['columns' => [], 'rows' => [], 'legend' => [], 'note' => ''];
 		}
 
-		$start = new DateTimeImmutable($firstDay, $zone);
-		$end   = new DateTimeImmutable($today, $zone);
-
-		$byDay = self::byDay(records: $records, from: $firstDay, until: $today, zone: $zone);
+		$byDay = $this->byDay(records: $records);
 
 		return [
-			'columns' => self::columns(monday: self::mondayOf(date: $end), l10n: $l10n),
-			'rows'    => self::rows(byDay: $byDay, start: $start, end: $end, l10n: $l10n),
-			'legend'  => self::legend(byDay: $byDay, l10n: $l10n),
-			'note'    => self::note(byDay: $byDay, l10n: $l10n),
+			'columns' => $this->columns(monday: $this->mondayOf(date: new DateTimeImmutable($this->today, $this->zone))),
+			'rows'    => $this->rows(byDay: $byDay),
+			'legend'  => $this->legend(byDay: $byDay),
+			'note'    => $this->note(byDay: $byDay),
 		];
 	}//end weeksOf()
 
@@ -114,13 +123,10 @@ class PupilAttendanceWeeks {
 	 * marked that day with how often, and the reasons given.
 	 *
 	 * @param list<array<string, mixed>> $records The records.
-	 * @param string                     $from    The first day, `Y-m-d`.
-	 * @param string                     $until   Today, `Y-m-d`.
-	 * @param DateTimeZone               $zone    The school's zone.
 	 *
 	 * @return array<string, array{counts: array<string, int>, reasons: array<string, list<string>>}>
 	 */
-	private static function byDay(array $records, string $from, string $until, DateTimeZone $zone): array {
+	private function byDay(array $records): array {
 		$byDay = [];
 		foreach ($records as $record) {
 			$status = (string)($record['status'] ?? '');
@@ -129,8 +135,8 @@ class PupilAttendanceWeeks {
 				continue;
 			}
 
-			$day = (new DateTimeImmutable('@' . $stamp))->setTimezone($zone)->format('Y-m-d');
-			if ($day < $from || $day > $until) {
+			$day = (new DateTimeImmutable('@' . $stamp))->setTimezone($this->zone)->format('Y-m-d');
+			if ($day < $this->firstDay || $day > $this->today) {
 				continue;
 			}
 
@@ -149,13 +155,12 @@ class PupilAttendanceWeeks {
 	 * The weekday columns, each named in the reader's language ("ma", "di").
 	 *
 	 * @param DateTimeImmutable $monday A Monday.
-	 * @param IL10N             $l10n   The reader's language.
 	 *
 	 * @return list<array{key: string, label: string}>
 	 */
-	private static function columns(DateTimeImmutable $monday, IL10N $l10n): array {
+	private function columns(DateTimeImmutable $monday): array {
 		$formatter = new IntlDateFormatter(
-			$l10n->getLocaleCode(),
+			$this->l10n->getLocaleCode(),
 			IntlDateFormatter::NONE,
 			IntlDateFormatter::NONE,
 			$monday->getTimezone(),
@@ -181,33 +186,28 @@ class PupilAttendanceWeeks {
 	 * latest MAX_WEEKS weeks up to this one.
 	 *
 	 * @param array<string, array<string, mixed>> $byDay The marked days.
-	 * @param DateTimeImmutable                   $start The school year's first day.
-	 * @param DateTimeImmutable                   $end   Today.
-	 * @param IL10N                               $l10n  The reader's language.
 	 *
 	 * @return list<array{key: string, label: string, cells: array<string, array<string, string>>}>
 	 */
-	private static function rows(array $byDay, DateTimeImmutable $start, DateTimeImmutable $end, IL10N $l10n): array {
-		$lastMonday  = self::mondayOf(date: $end);
-		$firstMonday = self::mondayOf(date: $start);
+	private function rows(array $byDay): array {
+		$lastMonday  = $this->mondayOf(date: new DateTimeImmutable($this->today, $this->zone));
+		$firstMonday = $this->mondayOf(date: new DateTimeImmutable($this->firstDay, $this->zone));
 		$earliest    = $lastMonday->modify('-' . (self::MAX_WEEKS - 1) . ' weeks');
 		if ($firstMonday < $earliest) {
 			$firstMonday = $earliest;
 		}
 
-		$firstDay = $start->format('Y-m-d');
-		$today    = $end->format('Y-m-d');
-		$rows     = [];
+		$rows = [];
 		for ($monday = $firstMonday; $monday <= $lastMonday; $monday = $monday->modify('+1 week')) {
 			$cells = [];
 			foreach (self::DAYS as $offset => $key) {
 				$date = $monday->modify('+' . ($offset - 1) . ' days')->format('Y-m-d');
-				$cells[$key] = self::cell(day: ($byDay[$date] ?? null), date: $date, firstDay: $firstDay, today: $today, l10n: $l10n);
+				$cells[$key] = $this->cell(day: ($byDay[$date] ?? null), date: $date);
 			}
 
 			$rows[] = [
 				'key'   => $monday->format('o-W'),
-				'label' => $l10n->t('Week %s', [(string)(int)$monday->format('W')]),
+				'label' => $this->l10n->t('Week %s', [(string)(int)$monday->format('W')]),
 				'cells' => $cells,
 			];
 		}
@@ -218,27 +218,24 @@ class PupilAttendanceWeeks {
 	/**
 	 * One school day's square: its state and, for a marked day, its mark, tone and label.
 	 *
-	 * @param array<string, mixed>|null $day      The day's marks, or null.
-	 * @param string                    $date     The day, `Y-m-d`.
-	 * @param string                    $firstDay The school year's first day.
-	 * @param string                    $today    Today.
-	 * @param IL10N                     $l10n     The reader's language.
+	 * @param array<string, mixed>|null $day  The day's marks, or null.
+	 * @param string                    $date The day, `Y-m-d`.
 	 *
 	 * @return array<string, string>
 	 */
-	private static function cell(?array $day, string $date, string $firstDay, string $today, IL10N $l10n): array {
-		if ($date < $firstDay || $date > $today) {
+	private function cell(?array $day, string $date): array {
+		if ($date < $this->firstDay || $date > $this->today) {
 			return ['state' => 'future'];
 		}
 
 		$cell = ['state' => 'past'];
-		if ($date === $today) {
+		if ($date === $this->today) {
 			$cell['state'] = 'today';
 		}
 
 		foreach (self::MARKED as $status) {
 			if (($day['counts'][$status] ?? 0) > 0) {
-				$label = self::statusLabel(status: $status, l10n: $l10n);
+				$label = $this->statusLabel(status: $status);
 				$reasons = ($day['reasons'][$status] ?? []);
 				if ($reasons !== []) {
 					$label .= ': ' . implode(', ', $reasons);
@@ -246,7 +243,7 @@ class PupilAttendanceWeeks {
 
 				return array_merge(
 					$cell,
-					['mark' => self::mark(status: $status, l10n: $l10n), 'tone' => self::TONES[$status], 'label' => $label]
+					['mark' => $this->mark(status: $status), 'tone' => self::TONES[$status], 'label' => $label]
 				);
 			}
 		}
@@ -260,11 +257,10 @@ class PupilAttendanceWeeks {
 	 * A kind on one reason only names it ("1 dag geoorloofd afwezig: Ziek gemeld door vader").
 	 *
 	 * @param array<string, array<string, mixed>> $byDay The marked days.
-	 * @param IL10N                               $l10n  The reader's language.
 	 *
 	 * @return list<array{mark: string, tone: string, text: string}>
 	 */
-	private static function legend(array $byDay, IL10N $l10n): array {
+	private function legend(array $byDay): array {
 		$legend = [];
 		foreach (self::MARKED as $status) {
 			$days    = 0;
@@ -285,13 +281,18 @@ class PupilAttendanceWeeks {
 				continue;
 			}
 
-			$text    = self::countLine(status: $status, days: $days, times: $times, l10n: $l10n);
+			$count = $times;
+			if (str_starts_with($status, 'absent-') === true) {
+				$count = $days;
+			}
+
+			$text    = $this->countLine(status: $status, count: $count);
 			$reasons = array_values(array_unique($reasons));
 			if (count($reasons) === 1) {
 				$text .= ': ' . $reasons[0];
 			}
 
-			$legend[] = ['mark' => self::mark(status: $status, l10n: $l10n), 'tone' => self::TONES[$status], 'text' => $text];
+			$legend[] = ['mark' => $this->mark(status: $status), 'tone' => self::TONES[$status], 'text' => $text];
 		}//end foreach
 
 		return $legend;
@@ -301,36 +302,33 @@ class PupilAttendanceWeeks {
 	 * The line under the legend: that she was never absent without permission this school year.
 	 *
 	 * @param array<string, array<string, mixed>> $byDay The marked days.
-	 * @param IL10N                               $l10n  The reader's language.
 	 *
 	 * @return string Empty when she was.
 	 */
-	private static function note(array $byDay, IL10N $l10n): string {
+	private function note(array $byDay): string {
 		foreach ($byDay as $day) {
 			if (($day['counts']['absent-unexcused'] ?? 0) > 0) {
 				return '';
 			}
 		}
 
-		return $l10n->t('No hours absent without permission');
+		return $this->l10n->t('No hours absent without permission');
 	}//end note()
 
 	/**
 	 * A kind's count in words.
 	 *
 	 * @param string $status The status.
-	 * @param int    $days   The days it was marked.
-	 * @param int    $times  The times it was marked.
-	 * @param IL10N  $l10n   The reader's language.
+	 * @param int    $count  The days (absences) or times (late, left early) it was marked.
 	 *
 	 * @return string
 	 */
-	private static function countLine(string $status, int $days, int $times, IL10N $l10n): string {
+	private function countLine(string $status, int $count): string {
 		return match ($status) {
-			'absent-unexcused' => $l10n->n('%n day absent without permission', '%n days absent without permission', $days),
-			'absent-excused'   => $l10n->n('%n day absent with permission', '%n days absent with permission', $days),
-			'left-early'       => $l10n->n('Left early %n time', 'Left early %n times', $times),
-			default            => $l10n->n('Late %n time', 'Late %n times', $times),
+			'absent-unexcused' => $this->l10n->n('%n day absent without permission', '%n days absent without permission', $count),
+			'absent-excused'   => $this->l10n->n('%n day absent with permission', '%n days absent with permission', $count),
+			'left-early'       => $this->l10n->n('Left early %n time', 'Left early %n times', $count),
+			default            => $this->l10n->n('Late %n time', 'Late %n times', $count),
 		};
 	}//end countLine()
 
@@ -338,16 +336,15 @@ class PupilAttendanceWeeks {
 	 * A status's one-letter mark in the reader's language.
 	 *
 	 * @param string $status The status.
-	 * @param IL10N  $l10n   The reader's language.
 	 *
 	 * @return string
 	 */
-	private static function mark(string $status, IL10N $l10n): string {
+	private function mark(string $status): string {
 		return match ($status) {
-			'absent-unexcused' => $l10n->t('Mark: absent without permission'),
-			'absent-excused'   => $l10n->t('Mark: absent with permission'),
-			'left-early'       => $l10n->t('Mark: left early'),
-			default            => $l10n->t('Mark: late'),
+			'absent-unexcused' => $this->l10n->t('Mark: absent without permission'),
+			'absent-excused'   => $this->l10n->t('Mark: absent with permission'),
+			'left-early'       => $this->l10n->t('Mark: left early'),
+			default            => $this->l10n->t('Mark: late'),
 		};
 	}//end mark()
 
@@ -355,16 +352,15 @@ class PupilAttendanceWeeks {
 	 * A status's name in the reader's language.
 	 *
 	 * @param string $status The status.
-	 * @param IL10N  $l10n   The reader's language.
 	 *
 	 * @return string
 	 */
-	private static function statusLabel(string $status, IL10N $l10n): string {
+	private function statusLabel(string $status): string {
 		return match ($status) {
-			'absent-unexcused' => $l10n->t('Absent without permission'),
-			'absent-excused'   => $l10n->t('Absent with permission'),
-			'left-early'       => $l10n->t('Left early'),
-			default            => $l10n->t('Late'),
+			'absent-unexcused' => $this->l10n->t('Absent without permission'),
+			'absent-excused'   => $this->l10n->t('Absent with permission'),
+			'left-early'       => $this->l10n->t('Left early'),
+			default            => $this->l10n->t('Late'),
 		};
 	}//end statusLabel()
 
@@ -375,7 +371,7 @@ class PupilAttendanceWeeks {
 	 *
 	 * @return DateTimeImmutable
 	 */
-	private static function mondayOf(DateTimeImmutable $date): DateTimeImmutable {
+	private function mondayOf(DateTimeImmutable $date): DateTimeImmutable {
 		return $date->modify('-' . ((int)$date->format('N') - 1) . ' days');
 	}//end mondayOf()
 }//end class
