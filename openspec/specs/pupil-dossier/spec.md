@@ -281,6 +281,8 @@ The pupil's page MUST open with the pupil's name, a state pill, group, age and n
 - **WHEN** her mentor opens Noor's page
 - **THEN** a row of tiles above the page reads "Gemiddelde 6,7 · 7 van 8 vakken voldoende", "Aanwezig 98% · 1 dag afwezig" and "Te laat 2 · laatst op ma 28 sep", and the header reads her age as "16 jaar"
 - **AND** a pupil without grades shows no line under the average, and one never absent reads "Geen dagen afwezig"
+- **AND** the Overview's first card after "Wat nu?" is "Cijfers per vak": per subject a bar out of 10 with the average at its end, and "Onder 5,5" on a subject whose average is under 5,5 ("Voldoende vanaf 5,5" in the card header)
+- **AND** a grade on a scale that is no number from 1 to 10 (a band such as onvoldoende/voldoende/goed) counts in no average, on the page or in the list, and the list's signal pill counts subjects: "1 vak onvoldoende", "3 vakken onvoldoende"
 - @e2e exclude staff screen as above
 ### Requirement: The conversation with the guardians is on the pupil's page
 

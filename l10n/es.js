@@ -545,7 +545,10 @@ OC.L10N.register(
         "Filled in": "Rellenado",
         "To fill in": "Por rellenar",
         "Test": "Examen",
-        "Break": "Recreo"
+        "Break": "Recreo",
+        "Below 5.5": "Por debajo de 5,5",
+        "Sufficient from 5.5": "Suficiente a partir de 5,5",
+        "No grades yet": "Aún no hay notas"
     },
     "nplurals=2; plural=(n != 1);"
 )

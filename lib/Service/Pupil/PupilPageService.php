@@ -161,7 +161,8 @@ class PupilPageService implements PupilPageServiceInterface {
 			schoolDays: $schoolDays,
 			lateMarks: $this->reader->lateMarksOf(learnerId: $learnerId),
 			l10n: $this->l10n,
-			zone: $zone
+			zone: $zone,
+			skipScales: $this->reader->nonNumericScaleIds()
 		);
 	}//end figuresOf()
 

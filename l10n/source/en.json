@@ -6908,7 +6908,10 @@
         "No days absent": "No days absent",
         "last on %s": "last on %s",
         "{ageYears} years": "{ageYears} years",
-        "next": "next"
+        "next": "next",
+        "Below 5.5": "Below 5.5",
+        "Sufficient from 5.5": "Sufficient from 5.5",
+        "No grades yet": "No grades yet"
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"

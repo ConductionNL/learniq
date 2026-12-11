@@ -545,7 +545,10 @@ OC.L10N.register(
         "Filled in": "Täytetty",
         "To fill in": "Täyttämättä",
         "Test": "Koe",
-        "Break": "Välitunti"
+        "Break": "Välitunti",
+        "Below 5.5": "Alle 5,5",
+        "Sufficient from 5.5": "Hyväksytty 5,5:stä",
+        "No grades yet": "Ei vielä arvosanoja"
     },
     "nplurals=2; plural=(n != 1);"
 )

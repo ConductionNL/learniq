@@ -70,6 +70,7 @@ class PupilFiguresTest extends TestCase {
 			self::grade(subject: 'Wiskunde A', value: 5.0),
 			self::grade(subject: 'Wiskunde A', value: 5.6, weight: 2.0),
 			['courseName' => 'Economie', 'value' => 3.0, 'lifecycle' => 'draft'],
+			['courseName' => 'Lichamelijke opvoeding', 'value' => 2.0, 'lifecycle' => 'published', 'gradeScaleId' => 'band'],
 		];
 		$late = [
 			['markedAt' => '2026-09-14T07:40:00+00:00'],
@@ -82,7 +83,8 @@ class PupilFiguresTest extends TestCase {
 			schoolDays: 50,
 			lateMarks: $late,
 			l10n: $this->words(),
-			zone: new DateTimeZone('Europe/Amsterdam')
+			zone: new DateTimeZone('Europe/Amsterdam'),
+			skipScales: ['band']
 		);
 
 		$this->assertSame(expected: 6.1, actual: $figures['average']);

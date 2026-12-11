@@ -545,7 +545,10 @@ OC.L10N.register(
         "Filled in": "Попълнено",
         "To fill in": "За попълване",
         "Test": "Тест",
-        "Break": "Междучасие"
+        "Break": "Междучасие",
+        "Below 5.5": "Под 5,5",
+        "Sufficient from 5.5": "Достатъчно от 5,5",
+        "No grades yet": "Все още няма оценки"
     },
     "nplurals=2; plural=(n != 1);"
 )

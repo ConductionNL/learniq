@@ -51,14 +51,23 @@ class PupilFigures {
 	 * @param list<array<string, mixed>> $lateMarks  The pupil's register marks of being late.
 	 * @param IL10N                      $l10n       Words.
 	 * @param DateTimeZone               $zone       The school's zone, for the last late day.
+	 * @param list<string>               $skipScales Grade scales that do not count (bands such as onvoldoende/voldoende/goed).
 	 *
 	 * @return array<string, mixed> average, averageLine, presentPercent, presentLine, lateCount, lateLine and subjects.
 	 *
 	 * @spec openspec/specs/pupil-dossier/spec.md#requirement-the-pupils-page-opens-with-a-header-one-next-step-and-the-people-around-the-pupil
 	 */
-	public static function of(array $grades, ?array $summary, ?int $schoolDays, array $lateMarks, IL10N $l10n, DateTimeZone $zone): array {
-		$bySubject = self::subjectAverages(grades: $grades);
-		$average   = self::average(grades: $grades);
+	public static function of(
+		array $grades,
+		?array $summary,
+		?int $schoolDays,
+		array $lateMarks,
+		IL10N $l10n,
+		DateTimeZone $zone,
+		array $skipScales=[]
+	): array {
+		$bySubject = self::subjectAverages(grades: $grades, skipScales: $skipScales);
+		$average   = self::average(grades: $grades, skipScales: $skipScales);
 		$sufficient = count(array_filter($bySubject, static fn (float $value): bool => $value >= PupilList::INSUFFICIENT_BELOW));
 
 		$absentDays = (int)($summary['absentDays'] ?? 0);
@@ -94,15 +103,16 @@ class PupilFigures {
 	/**
 	 * The weighted average of the counting grades, one decimal, or null without any.
 	 *
-	 * @param list<array<string, mixed>> $grades The grade entries.
+	 * @param list<array<string, mixed>> $grades     The grade entries.
+	 * @param list<string>               $skipScales Grade scales that do not count.
 	 *
 	 * @return float|null
 	 */
-	private static function average(array $grades): ?float {
+	private static function average(array $grades, array $skipScales=[]): ?float {
 		$sum = 0.0;
 		$weights = 0.0;
 		foreach ($grades as $entry) {
-			$value = PupilList::countingValue(entry: $entry);
+			$value = PupilList::countingValue(entry: $entry, skipScales: $skipScales);
 			if ($value === null) {
 				continue;
 			}
@@ -122,15 +132,18 @@ class PupilFigures {
 	/**
 	 * The weighted average per subject (course name, else course id) of the counting grades.
 	 *
-	 * @param list<array<string, mixed>> $grades The grade entries.
+	 * @param list<array<string, mixed>> $grades     The grade entries.
+	 * @param list<string>               $skipScales Grade scales that do not count.
 	 *
 	 * @return array<string, float>
+	 *
+	 * @spec openspec/specs/pupil-dossier/spec.md#requirement-the-pupil-list-shows-what-the-school-kind-acts-on-and-its-saved-views-count
 	 */
-	private static function subjectAverages(array $grades): array {
+	public static function subjectAverages(array $grades, array $skipScales=[]): array {
 		$sums = [];
 		$weights = [];
 		foreach ($grades as $entry) {
-			$value = PupilList::countingValue(entry: $entry);
+			$value = PupilList::countingValue(entry: $entry, skipScales: $skipScales);
 			$subject = trim((string)($entry['courseName'] ?? ''));
 			if ($subject === '') {
 				$subject = (string)($entry['courseId'] ?? '');

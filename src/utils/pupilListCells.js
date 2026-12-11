@@ -22,7 +22,7 @@
  * The signal pill's text, or '' for none.
  *
  * @param {unknown} value The stored signal.
- * @param {object} row The list row (`insufficientCount`).
+ * @param {object} row The list row (`insufficientSubjects`, else `insufficientCount`).
  * @param {{t: function(string, object=): string, n: function(string, string, number, object=): string}} words Translate functions.
  * @return {string}
  */
@@ -33,7 +33,8 @@ export function pupilSignalText(value, row, words) {
 	case 'nearing-threshold':
 		return words.t('Close to the absence limit')
 	case 'insufficient-grades': {
-		const count = Number(row?.insufficientCount)
+		// The subjects whose average is insufficient; an older answer only counts grades.
+		const count = Number(row?.insufficientSubjects ?? row?.insufficientCount)
 		return Number.isFinite(count) && count > 0
 			? words.n('%n subject insufficient', '%n subjects insufficient', count)
 			: words.t('Three or more insufficient grades')

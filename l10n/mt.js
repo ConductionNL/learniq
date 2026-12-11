@@ -545,7 +545,10 @@ OC.L10N.register(
         "Filled in": "Mimli",
         "To fill in": "Irid jimtela",
         "Test": "Test",
-        "Break": "Brejk"
+        "Break": "Brejk",
+        "Below 5.5": "Taħt 5,5",
+        "Sufficient from 5.5": "Biżżejjed minn 5,5",
+        "No grades yet": "L-ebda marka s'issa"
     },
     "nplurals=4; plural=(n==1 ? 0 : n==0 || (n%100>1 && n%100<11) ? 1 : (n%100>10 && n%100<20) ? 2 : 3);"
 )

@@ -545,7 +545,10 @@ OC.L10N.register(
         "Filled in": "Užpildyta",
         "To fill in": "Reikia užpildyti",
         "Test": "Kontrolinis",
-        "Break": "Pertrauka"
+        "Break": "Pertrauka",
+        "Below 5.5": "Žemiau 5,5",
+        "Sufficient from 5.5": "Patenkinama nuo 5,5",
+        "No grades yet": "Pažymių dar nėra"
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

@@ -545,7 +545,10 @@ OC.L10N.register(
         "Filled in": "Plotësuar",
         "To fill in": "Për t'u plotësuar",
         "Test": "Test",
-        "Break": "Pushim"
+        "Break": "Pushim",
+        "Below 5.5": "Nën 5,5",
+        "Sufficient from 5.5": "E mjaftueshme nga 5,5",
+        "No grades yet": "Ende pa nota"
     },
     "nplurals=2; plural=(n != 1);"
 )

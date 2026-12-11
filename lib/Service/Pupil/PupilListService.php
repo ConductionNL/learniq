@@ -150,6 +150,7 @@ class PupilListService {
 		$until = $this->todayStates->untilForCohort(cohort: $cohort, date: $moment['today']);
 		$profiles = $this->reader->ofPupils(schema: 'learner-profile', learnerIds: $learnerIds, field: 'ncUserId');
 		$summaries = $this->reader->ofPupils(schema: 'attendance-summary', learnerIds: $learnerIds);
+		$skipScales = $this->reader->nonNumericScaleIds();
 
 		$records = [];
 		foreach (self::RECORD_SCHEMAS as $schema) {
@@ -169,6 +170,7 @@ class PupilListService {
 					'summary' => self::summaryOf(summaries: ($summaries[$learnerId] ?? []), schoolYear: $moment['schoolYear']),
 					'schoolDays' => $moment['schoolDays'],
 					'records' => ($records[$learnerId] ?? []),
+					'skipScales' => $skipScales,
 				],
 				now: $moment['now']
 			);
