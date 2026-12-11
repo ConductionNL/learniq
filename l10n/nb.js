@@ -552,7 +552,11 @@ OC.L10N.register(
         "Open homework": "Åpne lekser",
         "Nothing open": "Ingenting åpent",
         "%1$s, since %2$s": "%1$s, siden %2$s",
-        "%s, today": "%s, i dag"
+        "%s, today": "%s, i dag",
+        "Parent or guardian": "Forelder eller verge",
+        "Has parental authority": "Har foreldreansvar",
+        "No parental authority": "Har ikke foreldreansvar",
+        "No parent or guardian is linked yet": "Ingen forelder eller verge er knyttet ennå"
     },
     "nplurals=2; plural=(n != 1);"
 )

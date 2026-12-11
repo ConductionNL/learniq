@@ -552,7 +552,11 @@ OC.L10N.register(
         "Open homework": "Offene Hausaufgaben",
         "Nothing open": "Nichts offen",
         "%1$s, since %2$s": "%1$s, seit %2$s",
-        "%s, today": "%s, heute"
+        "%s, today": "%s, heute",
+        "Parent or guardian": "Elternteil oder Erziehungsberechtigte(r)",
+        "Has parental authority": "Hat das Sorgerecht",
+        "No parental authority": "Hat kein Sorgerecht",
+        "No parent or guardian is linked yet": "Noch kein Elternteil oder Erziehungsberechtigter verknüpft"
     },
     "nplurals=2; plural=(n != 1);"
 )

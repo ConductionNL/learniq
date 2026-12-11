@@ -552,7 +552,11 @@ OC.L10N.register(
         "Open homework": "Nyitott házi feladatok",
         "Nothing open": "Nincs nyitott feladat",
         "%1$s, since %2$s": "%1$s, %2$s óta",
-        "%s, today": "%s, ma"
+        "%s, today": "%s, ma",
+        "Parent or guardian": "Szülő vagy gondviselő",
+        "Has parental authority": "Szülői felügyeleti joga van",
+        "No parental authority": "Nincs szülői felügyeleti joga",
+        "No parent or guardian is linked yet": "Még nincs kapcsolt szülő vagy gondviselő"
     },
     "nplurals=2; plural=(n != 1);"
 )

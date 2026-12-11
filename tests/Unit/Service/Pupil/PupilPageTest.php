@@ -265,4 +265,30 @@ class PupilPageTest extends TestCase {
 			actual: $people
 		);
 	}//end testTheSupportLessonIsAmongThePeople()
+
+	/**
+	 * The parent card names each guardian with initials, account and whether she holds parental authority.
+	 *
+	 * @return void
+	 */
+	public function testTheGuardiansOfTheParentCard(): void {
+		$guardians = PupilPage::guardians(
+			profiles: [
+				['uuid' => 'g1', 'givenName' => 'Erik', 'familyName' => 'Bakker', 'ncUserId' => 'vo-ouder-1', 'hasParentalAuthority' => true],
+				['uuid' => 'g2', 'givenName' => 'Ilse', 'familyName' => 'van der Berg', 'hasParentalAuthority' => false],
+				['uuid' => 'g3', 'givenName' => '', 'familyName' => ''],
+				['uuid' => 'g4', 'fullName' => 'Sam de Wit'],
+			]
+		);
+
+		self::assertSame(
+			expected: [
+				['id' => 'g1', 'name' => 'Erik Bakker', 'initials' => 'EB', 'userId' => 'vo-ouder-1', 'authority' => 'parental-authority'],
+				['id' => 'g2', 'name' => 'Ilse van der Berg', 'initials' => 'IB', 'userId' => null, 'authority' => 'no-parental-authority'],
+				['id' => 'g4', 'name' => 'Sam de Wit', 'initials' => 'SW', 'userId' => null, 'authority' => 'unknown'],
+			],
+			actual: $guardians,
+			message: 'A guardian without a name is left out.'
+		);
+	}//end testTheGuardiansOfTheParentCard()
 }//end class

@@ -284,6 +284,7 @@ The pupil's page MUST open with the pupil's name, a state pill, group, age and n
 - **AND** the Overview's first card after "Wat nu?" is "Cijfers per vak": per subject a bar out of 10 with the average at its end, and "Onder 5,5" on a subject whose average is under 5,5 ("Voldoende vanaf 5,5" in the card header)
 - **AND** a grade on a scale that is no number from 1 to 10 (a band such as onvoldoende/voldoende/goed) counts in no average, on the page or in the list, and the list's signal pill counts subjects: "1 vak onvoldoende", "3 vakken onvoldoende"
 - **AND** a fourth tile reads "Open huiswerk 1 · Leesverslag inleveren, vandaag": her published work due today or earlier that she has not handed in (a hand-in submitted, late or returned closes it; a test, an assignment with a curriculum plan component, is no homework), naming the open work due last with "vandaag" or "sinds <dag>"; with nothing open it reads "0 · Niets open"
+- **AND** the side column opens with "Ouder of verzorger": each guardian of her profile (guardianRefs) by name with initials and "Heeft gezag" or "Geen gezag", above the people around her; a pupil without a linked guardian reads "Er is nog geen ouder of verzorger gekoppeld" (GET /api/pupils/{id}/page answers `guardians`)
 - @e2e exclude staff screen as above
 ### Requirement: The conversation with the guardians is on the pupil's page
 

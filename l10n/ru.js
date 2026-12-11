@@ -552,7 +552,11 @@ OC.L10N.register(
         "Open homework": "Открытые домашние задания",
         "Nothing open": "Ничего не открыто",
         "%1$s, since %2$s": "%1$s, с %2$s",
-        "%s, today": "%s, сегодня"
+        "%s, today": "%s, сегодня",
+        "Parent or guardian": "Родитель или опекун",
+        "Has parental authority": "Имеет родительские права",
+        "No parental authority": "Без родительских прав",
+        "No parent or guardian is linked yet": "Родитель или опекун ещё не привязан"
     },
     "nplurals=4; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : n%10==0 || (n%10>=5 && n%10<=9) || (n%100>=11 && n%100<=14)? 2 : 3);"
 )

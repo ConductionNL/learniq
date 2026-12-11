@@ -4259,6 +4259,35 @@
 						}
 					},
 					{
+						"id": "lprof-guardians",
+						"type": "record-list",
+						"title": "Parent or guardian",
+						"icon": "AccountSupervisorOutline",
+						"_note": "Board vaartveld/LqDetail 'Ouder of verzorger': the pupil's guardians from her guardianRefs (guardians of GET /api/pupils/{ncUserId}/page), each with initials and whether they hold parental authority. Placed only where a profile overlay puts it in the side column (the vo pupil page). spec: openspec/specs/pupil-dossier/spec.md#requirement-the-pupils-page-opens-with-a-header-one-next-step-and-the-people-around-the-pupil",
+						"content": {
+							"endpointSource": {
+								"url": "/apps/learniq/api/pupils/@object.ncUserId/page",
+								"responsePath": "guardians"
+							},
+							"presentation": "rows",
+							"title": "{name}",
+							"meta": "{authority}",
+							"avatar": {
+								"text": "{name}",
+								"size": 40
+							},
+							"valueLabels": {
+								"authority": {
+									"parental-authority": "Has parental authority",
+									"no-parental-authority": "No parental authority",
+									"unknown": ""
+								}
+							},
+							"chevron": false,
+							"emptyText": "No parent or guardian is linked yet"
+						}
+					},
+					{
 						"id": "board-history",
 						"type": "audit-trail",
 						"title": "Record history",

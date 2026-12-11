@@ -128,6 +128,7 @@ class PupilPageService implements PupilPageServiceInterface {
 				)
 			),
 			'nextStep' => $this->nextStep->first(slots: $slots, visits: $visits, flags: $flags, now: $now),
+			'guardians' => PupilPage::guardians(profiles: $this->guardianProfiles(profile: $profile)),
 			'people' => $this->named(
 				people: PupilPage::people(
 					cohort: $cohort,
@@ -236,6 +237,25 @@ class PupilPageService implements PupilPageServiceInterface {
 
 		return $slots;
 	}//end withGuardianNames()
+
+	/**
+	 * The profiles of the pupil's guardians, in her guardianRefs order; one that cannot be read is left out.
+	 *
+	 * @param array<string, mixed> $profile The pupil's profile.
+	 *
+	 * @return list<array<string, mixed>>
+	 */
+	private function guardianProfiles(array $profile): array {
+		$profiles = [];
+		foreach (array_unique(array_filter((array)($profile['guardianRefs'] ?? []), 'is_string')) as $ref) {
+			$guardian = $this->reader->profileById(profileId: $ref);
+			if ($guardian !== null) {
+				$profiles[] = $guardian;
+			}
+		}
+
+		return $profiles;
+	}//end guardianProfiles()
 
 	/**
 	 * The name of a guardian's profile; empty when it cannot be read.

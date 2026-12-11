@@ -552,7 +552,11 @@ OC.L10N.register(
         "Open homework": "Atvērtie mājasdarbi",
         "Nothing open": "Nekas nav atvērts",
         "%1$s, since %2$s": "%1$s, kopš %2$s",
-        "%s, today": "%s, šodien"
+        "%s, today": "%s, šodien",
+        "Parent or guardian": "Vecāks vai aizbildnis",
+        "Has parental authority": "Ir aizgādības tiesības",
+        "No parental authority": "Nav aizgādības tiesību",
+        "No parent or guardian is linked yet": "Vēl nav piesaistīts neviens vecāks vai aizbildnis"
     },
     "nplurals=3; plural=(n==0 ? 0 : n%10==1 && n%100!=11 ? 1 : 2);"
 )

@@ -552,7 +552,11 @@ OC.L10N.register(
         "Open homework": "Otvorene domaće zadaće",
         "Nothing open": "Ništa otvoreno",
         "%1$s, since %2$s": "%1$s, od %2$s",
-        "%s, today": "%s, danas"
+        "%s, today": "%s, danas",
+        "Parent or guardian": "Roditelj ili skrbnik",
+        "Has parental authority": "Ima roditeljsku skrb",
+        "No parental authority": "Nema roditeljsku skrb",
+        "No parent or guardian is linked yet": "Još nije povezan nijedan roditelj ili skrbnik"
     },
     "nplurals=3; plural=n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2;"
 )
