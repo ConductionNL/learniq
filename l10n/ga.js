@@ -536,7 +536,11 @@ OC.L10N.register(
         "{date}, {time}": "{date}, {time}",
         "_%n subject insufficient_::_%n subjects insufficient_": ["Ábhair lag: %n","Ábhair lag: %n","Ábhair lag: %n"],
         "_%n day absent_::_%n days absent_": ["Laethanta as láthair: %n","Laethanta as láthair: %n","Laethanta as láthair: %n"],
-        "_%n time late_::_%n times late_": ["Déanach: %n","Déanach: %n","Déanach: %n"]
+        "_%n time late_::_%n times late_": ["Déanach: %n","Déanach: %n","Déanach: %n"],
+        "%1$s of %2$s subjects sufficient": "%1$s as %2$s ábhar sásúil",
+        "No days absent": "Gan aon lá as láthair",
+        "last on %s": "an uair dheireanach %s",
+        "{ageYears} years": "{ageYears} bliana"
     },
     "nplurals=3; plural=(n==1 ? 0 : n==2 ? 1 : 2);"
 )

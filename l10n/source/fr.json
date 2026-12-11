@@ -682,7 +682,11 @@
         "_%n time late_::_%n times late_": [
             "%n retard",
             "%n retards"
-        ]
+        ],
+        "%1$s of %2$s subjects sufficient": "%1$s matières sur %2$s suffisantes",
+        "No days absent": "Aucun jour d'absence",
+        "last on %s": "dernière fois le %s",
+        "{ageYears} years": "{ageYears} ans"
     },
     "plurals": null
 }

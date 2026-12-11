@@ -106,7 +106,14 @@
         "_%n new_::_%n new_": [
             "%n e re",
             "%n të reja"
-        ]
+        ],
+        "_%n day absent_::_%n days absent_": [
+            "%n ditë mungesë",
+            "%n ditë mungesë"
+        ],
+        "%1$s of %2$s subjects sufficient": "%1$s nga %2$s lëndë të mjaftueshme",
+        "No days absent": "Asnjë ditë mungesë",
+        "last on %s": "herën e fundit më %s"
     },
     "plurals": null
 }

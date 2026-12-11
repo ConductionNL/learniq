@@ -536,7 +536,11 @@ OC.L10N.register(
         "{date}, {time}": "{date}, {time}",
         "_%n subject insufficient_::_%n subjects insufficient_": ["%n fag ikke bestått","%n fag ikke bestått"],
         "_%n day absent_::_%n days absent_": ["%n dags fravær","%n dagers fravær"],
-        "_%n time late_::_%n times late_": ["%n gang for sent","%n ganger for sent"]
+        "_%n time late_::_%n times late_": ["%n gang for sent","%n ganger for sent"],
+        "%1$s of %2$s subjects sufficient": "%1$s av %2$s fag bestått",
+        "No days absent": "Ingen fraværsdager",
+        "last on %s": "sist %s",
+        "{ageYears} years": "{ageYears} år"
     },
     "nplurals=2; plural=(n != 1);"
 )

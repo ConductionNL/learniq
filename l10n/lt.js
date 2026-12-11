@@ -536,7 +536,11 @@ OC.L10N.register(
         "{date}, {time}": "{date}, {time}",
         "_%n subject insufficient_::_%n subjects insufficient_": ["Nepatenkinami dalykai: %n","Nepatenkinami dalykai: %n","Nepatenkinami dalykai: %n"],
         "_%n day absent_::_%n days absent_": ["Praleistos dienos: %n","Praleistos dienos: %n","Praleistos dienos: %n"],
-        "_%n time late_::_%n times late_": ["Vėlavimai: %n","Vėlavimai: %n","Vėlavimai: %n"]
+        "_%n time late_::_%n times late_": ["Vėlavimai: %n","Vėlavimai: %n","Vėlavimai: %n"],
+        "%1$s of %2$s subjects sufficient": "%1$s iš %2$s dalykų patenkinami",
+        "No days absent": "Nėra praleistų dienų",
+        "last on %s": "paskutinį kartą %s",
+        "{ageYears} years": "{ageYears} m."
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

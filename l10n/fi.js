@@ -536,7 +536,11 @@ OC.L10N.register(
         "{date}, {time}": "{date} klo {time}",
         "_%n subject insufficient_::_%n subjects insufficient_": ["%n aine hylätty","%n ainetta hylätty"],
         "_%n day absent_::_%n days absent_": ["%n poissaolopäivä","%n poissaolopäivää"],
-        "_%n time late_::_%n times late_": ["%n kerta myöhässä","%n kertaa myöhässä"]
+        "_%n time late_::_%n times late_": ["%n kerta myöhässä","%n kertaa myöhässä"],
+        "%1$s of %2$s subjects sufficient": "%1$s/%2$s ainetta hyväksytty",
+        "No days absent": "Ei poissaolopäiviä",
+        "last on %s": "viimeksi %s",
+        "{ageYears} years": "{ageYears} vuotta"
     },
     "nplurals=2; plural=(n != 1);"
 )

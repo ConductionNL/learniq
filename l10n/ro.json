@@ -119,7 +119,15 @@
             "%n nouă",
             "%n noi",
             "%n noi"
-        ]
+        ],
+        "_%n day absent_::_%n days absent_": [
+            "Zile de absență: %n",
+            "Zile de absență: %n",
+            "Zile de absență: %n"
+        ],
+        "%1$s of %2$s subjects sufficient": "%1$s din %2$s materii suficiente",
+        "No days absent": "Nicio zi de absență",
+        "last on %s": "ultima dată pe %s"
     },
     "plurals": null,
     "pluralForm": "nplurals=3; plural=(n==1?0:(((n%100>19)||((n%100==0)&&(n!=0)))?2:1));"

@@ -536,7 +536,11 @@ OC.L10N.register(
         "{date}, {time}": "{date}, {time}",
         "_%n subject insufficient_::_%n subjects insufficient_": ["Suġġetti insuffiċjenti: %n","Suġġetti insuffiċjenti: %n","Suġġetti insuffiċjenti: %n","Suġġetti insuffiċjenti: %n"],
         "_%n day absent_::_%n days absent_": ["Ġranet assenti: %n","Ġranet assenti: %n","Ġranet assenti: %n","Ġranet assenti: %n"],
-        "_%n time late_::_%n times late_": ["Tard: %n","Tard: %n","Tard: %n","Tard: %n"]
+        "_%n time late_::_%n times late_": ["Tard: %n","Tard: %n","Tard: %n","Tard: %n"],
+        "%1$s of %2$s subjects sufficient": "%1$s minn %2$s suġġetti biżżejjed",
+        "No days absent": "L-ebda ġurnata assenti",
+        "last on %s": "l-aħħar darba %s",
+        "{ageYears} years": "{ageYears} sena"
     },
     "nplurals=4; plural=(n==1 ? 0 : n==0 || (n%100>1 && n%100<11) ? 1 : (n%100>10 && n%100<20) ? 2 : 3);"
 )

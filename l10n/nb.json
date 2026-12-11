@@ -105,7 +105,14 @@
         "_%n new_::_%n new_": [
             "%n ny",
             "%n nye"
-        ]
+        ],
+        "_%n day absent_::_%n days absent_": [
+            "%n dags fravær",
+            "%n dagers fravær"
+        ],
+        "%1$s of %2$s subjects sufficient": "%1$s av %2$s fag bestått",
+        "No days absent": "Ingen fraværsdager",
+        "last on %s": "sist %s"
     },
     "plurals": null
 }

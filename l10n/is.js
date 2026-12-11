@@ -536,7 +536,11 @@ OC.L10N.register(
         "{date}, {time}": "{date}, {time}",
         "_%n subject insufficient_::_%n subjects insufficient_": ["%n fag ófullnægjandi","%n fög ófullnægjandi"],
         "_%n day absent_::_%n days absent_": ["%n dagur fjarverandi","%n dagar fjarverandi"],
-        "_%n time late_::_%n times late_": ["%n sinni of seint","%n sinnum of seint"]
+        "_%n time late_::_%n times late_": ["%n sinni of seint","%n sinnum of seint"],
+        "%1$s of %2$s subjects sufficient": "%1$s af %2$s fögum fullnægjandi",
+        "No days absent": "Engir fjarvistardagar",
+        "last on %s": "síðast %s",
+        "{ageYears} years": "{ageYears} ára"
     },
     "nplurals=2; plural=(n != 1);"
 )

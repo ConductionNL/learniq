@@ -536,7 +536,11 @@ OC.L10N.register(
         "{date}, {time}": "{date}, {time}",
         "_%n subject insufficient_::_%n subjects insufficient_": ["Nedovoljni predmeti: %n","Nedovoljni predmeti: %n","Nedovoljni predmeti: %n"],
         "_%n day absent_::_%n days absent_": ["Dani izostanka: %n","Dani izostanka: %n","Dani izostanka: %n"],
-        "_%n time late_::_%n times late_": ["Kašnjenja: %n","Kašnjenja: %n","Kašnjenja: %n"]
+        "_%n time late_::_%n times late_": ["Kašnjenja: %n","Kašnjenja: %n","Kašnjenja: %n"],
+        "%1$s of %2$s subjects sufficient": "%1$s od %2$s predmeta dovoljno",
+        "No days absent": "Nema dana izostanka",
+        "last on %s": "zadnji put %s",
+        "{ageYears} years": "{ageYears} godina"
     },
     "nplurals=3; plural=n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2;"
 )

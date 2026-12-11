@@ -682,7 +682,11 @@
         "_%n time late_::_%n times late_": [
             "%n vonesë",
             "%n vonesa"
-        ]
+        ],
+        "%1$s of %2$s subjects sufficient": "%1$s nga %2$s lëndë të mjaftueshme",
+        "No days absent": "Asnjë ditë mungesë",
+        "last on %s": "herën e fundit më %s",
+        "{ageYears} years": "{ageYears} vjeç"
     },
     "plurals": null
 }

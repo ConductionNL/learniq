@@ -508,8 +508,10 @@ final class PupilList {
 	 * @param array<string, mixed> $entry The grade entry.
 	 *
 	 * @return float|null
+	 *
+	 * @spec openspec/specs/pupil-dossier/spec.md#requirement-the-pupil-list-shows-what-the-school-kind-acts-on-and-its-saved-views-count
 	 */
-	private static function countingValue(array $entry): ?float {
+	public static function countingValue(array $entry): ?float {
 		$value = ($entry['value'] ?? null);
 		if (in_array($entry['lifecycle'] ?? '', self::COUNTING_GRADE_STATES, true) === false) {
 			return null;
@@ -528,8 +530,10 @@ final class PupilList {
 	 * @param array<string, mixed> $entry The grade entry.
 	 *
 	 * @return float
+	 *
+	 * @spec openspec/specs/pupil-dossier/spec.md#requirement-the-pupil-list-shows-what-the-school-kind-acts-on-and-its-saved-views-count
 	 */
-	private static function weightOf(array $entry): float {
+	public static function weightOf(array $entry): float {
 		$weight = ($entry['weight'] ?? 1);
 		if ((is_int($weight) === false && is_float($weight) === false) || $weight <= 0) {
 			return 1.0;

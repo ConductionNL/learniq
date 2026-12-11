@@ -682,7 +682,11 @@
         "_%n time late_::_%n times late_": [
             "%n gang for sent",
             "%n ganger for sent"
-        ]
+        ],
+        "%1$s of %2$s subjects sufficient": "%1$s av %2$s fag bestått",
+        "No days absent": "Ingen fraværsdager",
+        "last on %s": "sist %s",
+        "{ageYears} years": "{ageYears} år"
     },
     "plurals": null
 }

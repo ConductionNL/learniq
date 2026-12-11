@@ -536,7 +536,11 @@ OC.L10N.register(
         "{date}, {time}": "{date}, {time}",
         "_%n subject insufficient_::_%n subjects insufficient_": ["%n предмет слаб","%n предмета слаби"],
         "_%n day absent_::_%n days absent_": ["%n ден отсъствие","%n дни отсъствие"],
-        "_%n time late_::_%n times late_": ["%n закъснение","%n закъснения"]
+        "_%n time late_::_%n times late_": ["%n закъснение","%n закъснения"],
+        "%1$s of %2$s subjects sufficient": "%1$s от %2$s предмета достатъчни",
+        "No days absent": "Няма дни отсъствие",
+        "last on %s": "последно на %s",
+        "{ageYears} years": "{ageYears} години"
     },
     "nplurals=2; plural=(n != 1);"
 )

@@ -682,7 +682,11 @@
         "_%n time late_::_%n times late_": [
             "%n sinni of seint",
             "%n sinnum of seint"
-        ]
+        ],
+        "%1$s of %2$s subjects sufficient": "%1$s af %2$s fögum fullnægjandi",
+        "No days absent": "Engir fjarvistardagar",
+        "last on %s": "síðast %s",
+        "{ageYears} years": "{ageYears} ára"
     },
     "plurals": null
 }

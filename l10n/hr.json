@@ -120,7 +120,15 @@
             "%n nov",
             "%n nova",
             "%n novih"
-        ]
+        ],
+        "_%n day absent_::_%n days absent_": [
+            "Dani izostanka: %n",
+            "Dani izostanka: %n",
+            "Dani izostanka: %n"
+        ],
+        "%1$s of %2$s subjects sufficient": "%1$s od %2$s predmeta dovoljno",
+        "No days absent": "Nema dana izostanka",
+        "last on %s": "zadnji put %s"
     },
     "plurals": null,
     "pluralForm": "nplurals=3; plural=n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2;"

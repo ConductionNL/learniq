@@ -536,7 +536,11 @@ OC.L10N.register(
         "{date}, {time}": "{date}, {time}",
         "_%n subject insufficient_::_%n subjects insufficient_": ["%n tárgy elégtelen","%n tárgy elégtelen"],
         "_%n day absent_::_%n days absent_": ["%n nap hiányzás","%n nap hiányzás"],
-        "_%n time late_::_%n times late_": ["%n késés","%n késés"]
+        "_%n time late_::_%n times late_": ["%n késés","%n késés"],
+        "%1$s of %2$s subjects sufficient": "%2$s tárgyból %1$s elégséges",
+        "No days absent": "Nincs hiányzás",
+        "last on %s": "legutóbb %s",
+        "{ageYears} years": "{ageYears} éves"
     },
     "nplurals=2; plural=(n != 1);"
 )
