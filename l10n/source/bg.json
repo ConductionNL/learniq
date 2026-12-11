@@ -694,7 +694,11 @@
         "Break": "Междучасие",
         "Below 5.5": "Под 5,5",
         "Sufficient from 5.5": "Достатъчно от 5,5",
-        "No grades yet": "Все още няма оценки"
+        "No grades yet": "Все още няма оценки",
+        "Open homework": "Отворени домашни",
+        "Nothing open": "Няма отворени",
+        "%1$s, since %2$s": "%1$s, от %2$s",
+        "%s, today": "%s, днес"
     },
     "plurals": null
 }

@@ -131,7 +131,10 @@
         "next": "urmează",
         "Filled in": "Completat",
         "To fill in": "De completat",
-        "Break": "Pauză"
+        "Break": "Pauză",
+        "Nothing open": "Nimic deschis",
+        "%1$s, since %2$s": "%1$s, din %2$s",
+        "%s, today": "%s, azi"
     },
     "plurals": null,
     "pluralForm": "nplurals=3; plural=(n==1?0:(((n%100>19)||((n%100==0)&&(n!=0)))?2:1));"

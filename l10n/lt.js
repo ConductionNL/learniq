@@ -548,7 +548,11 @@ OC.L10N.register(
         "Break": "Pertrauka",
         "Below 5.5": "Žemiau 5,5",
         "Sufficient from 5.5": "Patenkinama nuo 5,5",
-        "No grades yet": "Pažymių dar nėra"
+        "No grades yet": "Pažymių dar nėra",
+        "Open homework": "Neatlikti namų darbai",
+        "Nothing open": "Nieko neatlikto",
+        "%1$s, since %2$s": "%1$s, nuo %2$s",
+        "%s, today": "%s, šiandien"
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

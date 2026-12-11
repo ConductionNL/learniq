@@ -548,7 +548,11 @@ OC.L10N.register(
         "Break": "Pushim",
         "Below 5.5": "Nën 5,5",
         "Sufficient from 5.5": "E mjaftueshme nga 5,5",
-        "No grades yet": "Ende pa nota"
+        "No grades yet": "Ende pa nota",
+        "Open homework": "Detyra shtëpie të hapura",
+        "Nothing open": "Asgjë e hapur",
+        "%1$s, since %2$s": "%1$s, që nga %2$s",
+        "%s, today": "%s, sot"
     },
     "nplurals=2; plural=(n != 1);"
 )

@@ -548,7 +548,11 @@ OC.L10N.register(
         "Break": "Διάλειμμα",
         "Below 5.5": "Κάτω από 5,5",
         "Sufficient from 5.5": "Επαρκές από 5,5",
-        "No grades yet": "Δεν υπάρχουν βαθμοί ακόμη"
+        "No grades yet": "Δεν υπάρχουν βαθμοί ακόμη",
+        "Open homework": "Ανοιχτές εργασίες",
+        "Nothing open": "Τίποτα ανοιχτό",
+        "%1$s, since %2$s": "%1$s, από %2$s",
+        "%s, today": "%s, σήμερα"
     },
     "nplurals=2; plural=(n != 1);"
 )

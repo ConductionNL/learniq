@@ -548,7 +548,11 @@ OC.L10N.register(
         "Break": "Friminutt",
         "Below 5.5": "Under 5,5",
         "Sufficient from 5.5": "Bestått fra 5,5",
-        "No grades yet": "Ingen karakterer ennå"
+        "No grades yet": "Ingen karakterer ennå",
+        "Open homework": "Åpne lekser",
+        "Nothing open": "Ingenting åpent",
+        "%1$s, since %2$s": "%1$s, siden %2$s",
+        "%s, today": "%s, i dag"
     },
     "nplurals=2; plural=(n != 1);"
 )

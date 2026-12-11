@@ -118,7 +118,10 @@
         "Filled in": "Útfyllt",
         "To fill in": "Á eftir að fylla út",
         "Test": "Próf",
-        "Break": "Frímínútur"
+        "Break": "Frímínútur",
+        "Nothing open": "Ekkert opið",
+        "%1$s, since %2$s": "%1$s, síðan %2$s",
+        "%s, today": "%s, í dag"
     },
     "plurals": null
 }

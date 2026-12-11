@@ -118,7 +118,10 @@
         "Filled in": "Kitöltve",
         "To fill in": "Kitöltendő",
         "Test": "Dolgozat",
-        "Break": "Szünet"
+        "Break": "Szünet",
+        "Nothing open": "Nincs nyitott feladat",
+        "%1$s, since %2$s": "%1$s, %2$s óta",
+        "%s, today": "%s, ma"
     },
     "plurals": null
 }

@@ -548,7 +548,11 @@ OC.L10N.register(
         "Break": "Recreo",
         "Below 5.5": "Por debajo de 5,5",
         "Sufficient from 5.5": "Suficiente a partir de 5,5",
-        "No grades yet": "Aún no hay notas"
+        "No grades yet": "Aún no hay notas",
+        "Open homework": "Deberes pendientes",
+        "Nothing open": "Nada pendiente",
+        "%1$s, since %2$s": "%1$s, desde %2$s",
+        "%s, today": "%s, hoy"
     },
     "nplurals=2; plural=(n != 1);"
 )

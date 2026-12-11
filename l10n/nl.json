@@ -2617,7 +2617,10 @@
         "%1$s of %2$s subjects sufficient": "%1$s van %2$s vakken voldoende",
         "No days absent": "Geen dagen afwezig",
         "last on %s": "laatst op %s",
-        "next": "straks"
+        "next": "straks",
+        "Nothing open": "Niets open",
+        "%1$s, since %2$s": "%1$s, sinds %2$s",
+        "%s, today": "%s, vandaag"
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"

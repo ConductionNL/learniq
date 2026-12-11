@@ -548,7 +548,11 @@ OC.L10N.register(
         "Break": "Välitunti",
         "Below 5.5": "Alle 5,5",
         "Sufficient from 5.5": "Hyväksytty 5,5:stä",
-        "No grades yet": "Ei vielä arvosanoja"
+        "No grades yet": "Ei vielä arvosanoja",
+        "Open homework": "Avoimet kotitehtävät",
+        "Nothing open": "Ei mitään avoinna",
+        "%1$s, since %2$s": "%1$s, %2$s alkaen",
+        "%s, today": "%s, tänään"
     },
     "nplurals=2; plural=(n != 1);"
 )

@@ -548,7 +548,11 @@ OC.L10N.register(
         "Break": "Vahetund",
         "Below 5.5": "Alla 5,5",
         "Sufficient from 5.5": "Rahuldav alates 5,5",
-        "No grades yet": "Hindeid veel pole"
+        "No grades yet": "Hindeid veel pole",
+        "Open homework": "Avatud kodutööd",
+        "Nothing open": "Midagi pole avatud",
+        "%1$s, since %2$s": "%1$s, alates %2$s",
+        "%s, today": "%s, täna"
     },
     "nplurals=2; plural=(n != 1);"
 )

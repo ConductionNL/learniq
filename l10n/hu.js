@@ -548,7 +548,11 @@ OC.L10N.register(
         "Break": "Szünet",
         "Below 5.5": "5,5 alatt",
         "Sufficient from 5.5": "5,5-től elégséges",
-        "No grades yet": "Még nincsenek jegyek"
+        "No grades yet": "Még nincsenek jegyek",
+        "Open homework": "Nyitott házi feladatok",
+        "Nothing open": "Nincs nyitott feladat",
+        "%1$s, since %2$s": "%1$s, %2$s óta",
+        "%s, today": "%s, ma"
     },
     "nplurals=2; plural=(n != 1);"
 )

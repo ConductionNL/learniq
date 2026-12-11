@@ -2828,7 +2828,7 @@
 		},
 		{
 			"id": "LearnerProfileDetail",
-			"_note": "Board vaartveld/LqDetail (vo): the pupil's key figures as a band of three tiles over the page, read from the figures of GET /api/pupils/{ncUserId}/page (PupilFigures): the average with how many subjects are sufficient ('6,7 · 7 van 8 vakken voldoende'), present this year with the days absent ('98% · 1 dag afwezig') and the times late with the last one ('2 keer · laatst op ma 28 sep'). The lines are worded by the server so plurals read right. The board's fourth tile, Open huiswerk, is not built yet. The Final grades card becomes the board's 'Cijfers per vak': per subject the average of the counting grades as a bar out of 10 with the average at its end and 'Below 5.5' on a subject under 5,5 (figures.subjects of the same answer); the vo set has no final grades in its story window, so the card read empty.",
+			"_note": "Board vaartveld/LqDetail (vo): the pupil's key figures as a band of three tiles over the page, read from the figures of GET /api/pupils/{ncUserId}/page (PupilFigures): the average with how many subjects are sufficient ('6,7 · 7 van 8 vakken voldoende'), present this year with the days absent ('98% · 1 dag afwezig') and the times late with the last one ('2 keer · laatst op ma 28 sep'). The lines are worded by the server so plurals read right. The fourth tile, Open huiswerk, counts her published work due today or earlier that she has not handed in, with the open work due last named under it ('1 · Leesverslag inleveren, vandaag'; openHomework and homeworkLine of the same answer). The Final grades card becomes the board's 'Cijfers per vak': per subject the average of the counting grades as a bar out of 10 with the average at its end and 'Below 5.5' on a subject under 5,5 (figures.subjects of the same answer); the vo set has no final grades in its story window, so the card read empty.",
 			"when": {
 				"workspace.segment": "vo"
 			},
@@ -2852,7 +2852,7 @@
 							"caption": "{averageLine}",
 							"layout": "stacked"
 						},
-						"span": 4,
+						"span": 3,
 						"chrome": "bare"
 					},
 					{
@@ -2874,7 +2874,7 @@
 							"caption": "{presentLine}",
 							"layout": "stacked"
 						},
-						"span": 4,
+						"span": 3,
 						"chrome": "bare"
 					},
 					{
@@ -2895,7 +2895,28 @@
 							"caption": "{lateLine}",
 							"layout": "stacked"
 						},
-						"span": 4,
+						"span": 3,
+						"chrome": "bare"
+					},
+					{
+						"id": "lprof-figure-homework",
+						"type": "stat",
+						"content": {
+							"label": "Open homework",
+							"icon": "BookOpenPageVariantOutline",
+							"format": {
+								"style": "decimal",
+								"decimals": 0
+							},
+							"endpointSource": {
+								"url": "/apps/learniq/api/pupils/@object.ncUserId/page",
+								"responsePath": "figures"
+							},
+							"valueField": "openHomework",
+							"caption": "{homeworkLine}",
+							"layout": "stacked"
+						},
+						"span": 3,
 						"chrome": "bare"
 					}
 				],

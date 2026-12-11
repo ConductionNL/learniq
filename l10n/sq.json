@@ -117,7 +117,10 @@
         "next": "në vazhdim",
         "Filled in": "Plotësuar",
         "To fill in": "Për t'u plotësuar",
-        "Break": "Pushim"
+        "Break": "Pushim",
+        "Nothing open": "Asgjë e hapur",
+        "%1$s, since %2$s": "%1$s, që nga %2$s",
+        "%s, today": "%s, sot"
     },
     "plurals": null
 }

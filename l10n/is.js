@@ -548,7 +548,11 @@ OC.L10N.register(
         "Break": "Frímínútur",
         "Below 5.5": "Undir 5,5",
         "Sufficient from 5.5": "Fullnægjandi frá 5,5",
-        "No grades yet": "Engar einkunnir enn"
+        "No grades yet": "Engar einkunnir enn",
+        "Open homework": "Opin heimavinna",
+        "Nothing open": "Ekkert opið",
+        "%1$s, since %2$s": "%1$s, síðan %2$s",
+        "%s, today": "%s, í dag"
     },
     "nplurals=2; plural=(n != 1);"
 )

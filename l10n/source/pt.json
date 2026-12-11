@@ -694,7 +694,11 @@
         "Break": "Intervalo",
         "Below 5.5": "Abaixo de 5,5",
         "Sufficient from 5.5": "Suficiente a partir de 5,5",
-        "No grades yet": "Ainda sem notas"
+        "No grades yet": "Ainda sem notas",
+        "Open homework": "Trabalhos de casa em aberto",
+        "Nothing open": "Nada em aberto",
+        "%1$s, since %2$s": "%1$s, desde %2$s",
+        "%s, today": "%s, hoje"
     },
     "plurals": null
 }

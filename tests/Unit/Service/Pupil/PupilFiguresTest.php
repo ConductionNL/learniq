@@ -126,4 +126,42 @@ class PupilFiguresTest extends TestCase {
 		$this->assertSame(expected: '', actual: $figures['lateLine']);
 		$this->assertSame(expected: [], actual: $figures['subjects']);
 	}//end testAPupilWithoutRecords()
+	/**
+	 * Open homework counts her published work due today or earlier that she
+	 * did not hand in, and names the open work due last.
+	 *
+	 * @return void
+	 */
+	public function testOpenHomeworkCountsWorkDueThatSheDidNotHandIn(): void {
+		$me = 'profile-noor';
+		$work = static fn (string $id, string $title, string $due, string $lifecycle='published', array $refs=['profile-noor']): array => [
+			'id' => $id, 'title' => $title, 'dueAt' => $due, 'lifecycle' => $lifecycle, 'learnerRefs' => $refs,
+		];
+		$assignments = [
+			$work(id: 'a1', title: 'Leesverslag inleveren', due: '2026-10-05T08:30:00+02:00'),
+			$work(id: 'a2', title: 'Hoofdstuk 2, opgave 8 tot en met 15', due: '2026-10-02T08:30:00+02:00'),
+			$work(id: 'a3', title: 'Betoog schrijven', due: '2026-10-01T17:00:00+02:00'),
+			$work(id: 'a4', title: 'Practicumverslag cellen', due: '2026-10-16T17:00:00+02:00'),
+			$work(id: 'a5', title: 'Concept', due: '2026-10-01T17:00:00+02:00', lifecycle: 'draft'),
+			$work(id: 'a6', title: 'Andere klas', due: '2026-10-01T17:00:00+02:00', refs: ['profile-other']),
+			['id' => 'a7', 'title' => 'Toets tijdvak 3 en 4', 'dueAt' => '2026-10-05T08:30:00+02:00', 'lifecycle' => 'published', 'learnerRefs' => ['profile-noor'], 'curriculumPlanComponentId' => 'toets-t34'],
+		];
+		$submissions = [
+			['assignmentId' => 'a3', 'lifecycle' => 'submitted'],
+			['assignmentId' => 'a2', 'lifecycle' => 'draft'],
+		];
+		$zone = new DateTimeZone('Europe/Amsterdam');
+
+		$today = PupilFigures::homework(assignments: $assignments, submissions: $submissions, profileId: $me, today: '2026-10-05', zone: $zone, l10n: $this->words());
+		self::assertSame(2, $today['openHomework']);
+		self::assertSame('Leesverslag inleveren, today', $today['homeworkLine']);
+
+		$later = PupilFigures::homework(assignments: [$assignments[1]], submissions: [], profileId: $me, today: '2026-10-05', zone: $zone, l10n: $this->words());
+		self::assertSame(1, $later['openHomework']);
+		self::assertStringStartsWith('Hoofdstuk 2, opgave 8 tot en met 15, since ', $later['homeworkLine']);
+
+		$none = PupilFigures::homework(assignments: $assignments, submissions: [['assignmentId' => 'a1', 'lifecycle' => 'late'], ['assignmentId' => 'a2', 'lifecycle' => 'returned'], ['assignmentId' => 'a3', 'lifecycle' => 'submitted']], profileId: $me, today: '2026-10-05', zone: $zone, l10n: $this->words());
+		self::assertSame(0, $none['openHomework']);
+		self::assertSame('Nothing open', $none['homeworkLine']);
+	}//end testOpenHomeworkCountsWorkDueThatSheDidNotHandIn()
 }//end class
