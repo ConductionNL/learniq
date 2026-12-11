@@ -545,7 +545,10 @@ OC.L10N.register(
         "Filled in": "Ispunjeno",
         "To fill in": "Za ispuniti",
         "Test": "Provjera",
-        "Break": "Odmor"
+        "Break": "Odmor",
+        "Below 5.5": "Ispod 5,5",
+        "Sufficient from 5.5": "Dovoljno od 5,5",
+        "No grades yet": "Još nema ocjena"
     },
     "nplurals=3; plural=n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2;"
 )

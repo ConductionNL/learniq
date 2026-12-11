@@ -70,6 +70,7 @@ class PupilFiguresTest extends TestCase {
 			self::grade(subject: 'Wiskunde A', value: 5.0),
 			self::grade(subject: 'Wiskunde A', value: 5.6, weight: 2.0),
 			['courseName' => 'Economie', 'value' => 3.0, 'lifecycle' => 'draft'],
+			['courseName' => 'Lichamelijke opvoeding', 'value' => 2.0, 'lifecycle' => 'published', 'gradeScaleId' => 'band'],
 		];
 		$late = [
 			['markedAt' => '2026-09-14T07:40:00+00:00'],
@@ -82,7 +83,8 @@ class PupilFiguresTest extends TestCase {
 			schoolDays: 50,
 			lateMarks: $late,
 			l10n: $this->words(),
-			zone: new DateTimeZone('Europe/Amsterdam')
+			zone: new DateTimeZone('Europe/Amsterdam'),
+			skipScales: ['band']
 		);
 
 		$this->assertSame(expected: 6.1, actual: $figures['average']);
@@ -91,6 +93,14 @@ class PupilFiguresTest extends TestCase {
 		$this->assertSame(expected: '1 day absent', actual: $figures['presentLine']);
 		$this->assertSame(expected: 2, actual: $figures['lateCount']);
 		$this->assertSame(expected: 'last on ma 28 sep', actual: $figures['lateLine']);
+		$this->assertSame(
+			expected: [
+				['subject' => 'Engels', 'average' => 7.1, 'averageText' => '7,1', 'scale' => 10, 'below' => ''],
+				['subject' => 'Nederlands', 'average' => 7.0, 'averageText' => '7,0', 'scale' => 10, 'below' => ''],
+				['subject' => 'Wiskunde A', 'average' => 5.4, 'averageText' => '5,4', 'scale' => 10, 'below' => 'below'],
+			],
+			actual: $figures['subjects']
+		);
 	}//end testTheFiguresReadAsTheBoard()
 
 	/**
@@ -114,5 +124,6 @@ class PupilFiguresTest extends TestCase {
 		$this->assertSame(expected: 'No days absent', actual: $figures['presentLine']);
 		$this->assertSame(expected: 0, actual: $figures['lateCount']);
 		$this->assertSame(expected: '', actual: $figures['lateLine']);
+		$this->assertSame(expected: [], actual: $figures['subjects']);
 	}//end testAPupilWithoutRecords()
 }//end class

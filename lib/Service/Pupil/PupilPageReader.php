@@ -175,6 +175,25 @@ class PupilPageReader {
 	}//end ofPupil()
 
 	/**
+	 * The ids of the grade scales whose values are no numbers on 1 to 10 (a
+	 * band such as onvoldoende/voldoende/goed), so an average skips them.
+	 *
+	 * @return list<string>
+	 *
+	 * @spec openspec/specs/pupil-dossier/spec.md#requirement-the-pupil-list-shows-what-the-school-kind-acts-on-and-its-saved-views-count
+	 */
+	public function nonNumericScaleIds(): array {
+		$ids = [];
+		foreach ($this->rows(schema: 'grade-scale', filters: []) as $scale) {
+			if ((string)($scale['kind'] ?? 'numeric') !== 'numeric') {
+				$ids[] = $this->idOf(row: $scale);
+			}
+		}
+
+		return $ids;
+	}//end nonNumericScaleIds()
+
+	/**
 	 * The pupil's register marks of being late, for the last late day on the page.
 	 *
 	 * @param string $learnerId The pupil's Nextcloud user id.

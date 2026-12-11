@@ -545,7 +545,10 @@ OC.L10N.register(
         "Filled in": "Συμπληρώθηκε",
         "To fill in": "Προς συμπλήρωση",
         "Test": "Διαγώνισμα",
-        "Break": "Διάλειμμα"
+        "Break": "Διάλειμμα",
+        "Below 5.5": "Κάτω από 5,5",
+        "Sufficient from 5.5": "Επαρκές από 5,5",
+        "No grades yet": "Δεν υπάρχουν βαθμοί ακόμη"
     },
     "nplurals=2; plural=(n != 1);"
 )

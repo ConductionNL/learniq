@@ -545,7 +545,10 @@ OC.L10N.register(
         "Filled in": "Útfyllt",
         "To fill in": "Á eftir að fylla út",
         "Test": "Próf",
-        "Break": "Frímínútur"
+        "Break": "Frímínútur",
+        "Below 5.5": "Undir 5,5",
+        "Sufficient from 5.5": "Fullnægjandi frá 5,5",
+        "No grades yet": "Engar einkunnir enn"
     },
     "nplurals=2; plural=(n != 1);"
 )

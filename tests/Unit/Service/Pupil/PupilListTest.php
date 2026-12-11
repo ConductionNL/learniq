@@ -91,6 +91,7 @@ class PupilListTest extends TestCase {
 				'signal' => '',
 				'average' => null,
 				'insufficientCount' => 0,
+				'insufficientSubjects' => 0,
 				'company' => '',
 				'bpvHoursApproved' => null,
 				'placementState' => '',
@@ -148,6 +149,8 @@ class PupilListTest extends TestCase {
 		$this->assertSame(0, $row['absentDays']);
 		$this->assertSame(5.6, $row['average']);
 		$this->assertSame(3, $row['insufficientCount']);
+		// The grades name no subject, so no subject is counted insufficient.
+		$this->assertSame(expected: 0, actual: $row['insufficientSubjects']);
 		$this->assertSame(PupilList::SIGNAL_INSUFFICIENT_GRADES, $row['signal']);
 		$this->assertSame(expected: PupilList::CARE_WITH_COORDINATOR, actual: $row['care']);
 		$this->assertSame(PupilList::CONFERENCE_NONE, $row['conferenceState']);

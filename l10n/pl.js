@@ -545,7 +545,10 @@ OC.L10N.register(
         "Filled in": "Wypełniono",
         "To fill in": "Do wypełnienia",
         "Test": "Sprawdzian",
-        "Break": "Przerwa"
+        "Break": "Przerwa",
+        "Below 5.5": "Poniżej 5,5",
+        "Sufficient from 5.5": "Zaliczone od 5,5",
+        "No grades yet": "Brak ocen"
     },
     "nplurals=4; plural=(n==1 ? 0 : (n%10>=2 && n%10<=4) && (n%100<12 || n%100>14) ? 1 : n!=1 && (n%10>=0 && n%10<=1) || (n%10>=5 && n%10<=9) || (n%100>=12 && n%100<=14) ? 2 : 3);"
 )

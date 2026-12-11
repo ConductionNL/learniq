@@ -545,7 +545,10 @@ OC.L10N.register(
         "Filled in": "Aizpildīts",
         "To fill in": "Jāaizpilda",
         "Test": "Pārbaudes darbs",
-        "Break": "Starpbrīdis"
+        "Break": "Starpbrīdis",
+        "Below 5.5": "Zem 5,5",
+        "Sufficient from 5.5": "Pietiekami no 5,5",
+        "No grades yet": "Vērtējumu vēl nav"
     },
     "nplurals=3; plural=(n==0 ? 0 : n%10==1 && n%100!=11 ? 1 : 2);"
 )

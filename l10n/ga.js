@@ -545,7 +545,10 @@ OC.L10N.register(
         "Filled in": "Líonta",
         "To fill in": "Le líonadh",
         "Test": "Scrúdú",
-        "Break": "Sos"
+        "Break": "Sos",
+        "Below 5.5": "Faoi 5,5",
+        "Sufficient from 5.5": "Sásúil ó 5,5",
+        "No grades yet": "Gan ghráid fós"
     },
     "nplurals=3; plural=(n==1 ? 0 : n==2 ? 1 : 2);"
 )

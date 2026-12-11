@@ -7390,7 +7390,10 @@ OC.L10N.register(
         "No days absent": "Geen dagen afwezig",
         "last on %s": "laatst op %s",
         "{ageYears} years": "{ageYears} jaar",
-        "next": "straks"
+        "next": "straks",
+        "Below 5.5": "Onder 5,5",
+        "Sufficient from 5.5": "Voldoende vanaf 5,5",
+        "No grades yet": "Nog geen cijfers"
     },
     "nplurals=2; plural=(n != 1);"
 )

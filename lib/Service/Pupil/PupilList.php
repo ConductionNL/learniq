@@ -153,7 +153,7 @@ final class PupilList {
 		$profile = self::arrayOrNull(value: ($pupil['profile'] ?? null));
 		$summary = self::arrayOrNull(value: ($pupil['summary'] ?? null));
 		$records = (array)($pupil['records'] ?? []);
-		$grades = self::grades(entries: ($records['grade-entry'] ?? []));
+		$grades = self::grades(entries: ($records['grade-entry'] ?? []), skipScales: (array)($pupil['skipScales'] ?? []));
 		$profileId = self::idOf(row: ($profile ?? []));
 
 		return array_merge(
@@ -177,6 +177,7 @@ final class PupilList {
 				),
 				'average' => $grades['average'],
 				'insufficientCount' => $grades['insufficient'],
+				'insufficientSubjects' => $grades['insufficientSubjects'],
 			],
 			self::placementFields(placement: PupilPage::runningPlacement(placements: ($records['bpv-placement'] ?? [])))
 		);
@@ -472,16 +473,17 @@ final class PupilList {
 	 * The weighted average of the counting grades (one decimal, null without
 	 * any) and how many of them are insufficient.
 	 *
-	 * @param list<array<string, mixed>> $entries The grade entries.
+	 * @param list<array<string, mixed>> $entries    The grade entries.
+	 * @param list<string>               $skipScales Grade scales that do not count (see countingValue).
 	 *
-	 * @return array{average: float|null, insufficient: int}
+	 * @return array{average: float|null, insufficient: int, insufficientSubjects: int}
 	 */
-	private static function grades(array $entries): array {
+	private static function grades(array $entries, array $skipScales=[]): array {
 		$sum = 0.0;
 		$weights = 0.0;
 		$insufficient = 0;
 		foreach ($entries as $entry) {
-			$value = self::countingValue(entry: $entry);
+			$value = self::countingValue(entry: $entry, skipScales: $skipScales);
 			if ($value === null) {
 				continue;
 			}
@@ -499,20 +501,29 @@ final class PupilList {
 			$average = round($sum / $weights, 1);
 		}
 
-		return ['average' => $average, 'insufficient' => $insufficient];
+		$bySubject = PupilFigures::subjectAverages(grades: $entries, skipScales: $skipScales);
+		$insufficientSubjects = count(array_filter($bySubject, static fn (float $value): bool => $value < self::INSUFFICIENT_BELOW));
+
+		return ['average' => $average, 'insufficient' => $insufficient, 'insufficientSubjects' => $insufficientSubjects];
 	}//end grades()
 
 	/**
 	 * The numeric value of a grade entry that counts (published or revised), else null.
+	 * A grade on one of `skipScales` (a band such as onvoldoende/voldoende/goed) never counts.
 	 *
-	 * @param array<string, mixed> $entry The grade entry.
+	 * @param array<string, mixed> $entry      The grade entry.
+	 * @param list<string>         $skipScales Grade scales whose values are no numbers on 1 to 10.
 	 *
 	 * @return float|null
 	 *
 	 * @spec openspec/specs/pupil-dossier/spec.md#requirement-the-pupil-list-shows-what-the-school-kind-acts-on-and-its-saved-views-count
 	 */
-	public static function countingValue(array $entry): ?float {
+	public static function countingValue(array $entry, array $skipScales=[]): ?float {
 		$value = ($entry['value'] ?? null);
+		if ($skipScales !== [] && in_array((string)($entry['gradeScaleId'] ?? ''), $skipScales, true) === true) {
+			return null;
+		}
+
 		if (in_array($entry['lifecycle'] ?? '', self::COUNTING_GRADE_STATES, true) === false) {
 			return null;
 		}

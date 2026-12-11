@@ -545,7 +545,10 @@ OC.L10N.register(
         "Filled in": "Dolduruldu",
         "To fill in": "Doldurulacak",
         "Test": "Sınav",
-        "Break": "Teneffüs"
+        "Break": "Teneffüs",
+        "Below 5.5": "5,5'in altında",
+        "Sufficient from 5.5": "5,5'ten itibaren yeterli",
+        "No grades yet": "Henüz not yok"
     },
     "nplurals=2; plural=(n != 1);"
 )

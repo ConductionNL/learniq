@@ -545,7 +545,10 @@ OC.L10N.register(
         "Filled in": "Täidetud",
         "To fill in": "Täitmata",
         "Test": "Kontrolltöö",
-        "Break": "Vahetund"
+        "Break": "Vahetund",
+        "Below 5.5": "Alla 5,5",
+        "Sufficient from 5.5": "Rahuldav alates 5,5",
+        "No grades yet": "Hindeid veel pole"
     },
     "nplurals=2; plural=(n != 1);"
 )

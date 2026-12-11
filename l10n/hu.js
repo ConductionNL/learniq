@@ -545,7 +545,10 @@ OC.L10N.register(
         "Filled in": "Kitöltve",
         "To fill in": "Kitöltendő",
         "Test": "Dolgozat",
-        "Break": "Szünet"
+        "Break": "Szünet",
+        "Below 5.5": "5,5 alatt",
+        "Sufficient from 5.5": "5,5-től elégséges",
+        "No grades yet": "Még nincsenek jegyek"
     },
     "nplurals=2; plural=(n != 1);"
 )
