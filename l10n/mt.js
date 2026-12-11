@@ -567,7 +567,11 @@ OC.L10N.register(
         "_Left early %n time_::_Left early %n times_": ["Telaq kmieni: %n","Telaq kmieni: %n","Telaq kmieni: %n","Telaq kmieni: %n"],
         "_Late %n time_::_Late %n times_": ["Tard: %n","Tard: %n","Tard: %n","Tard: %n"],
         "No hours absent without permission": "L-ebda siegħa assenti mingħajr permess",
-        "Attendance this school year": "Attendenza din is-sena skolastika"
+        "Attendance this school year": "Attendenza din is-sena skolastika",
+        "Teachers' notes": "Noti tal-għalliema",
+        "Only visible to the team": "Viżibbli għat-tim biss",
+        "No notes from teachers yet": "Għad m'hemmx noti mill-għalliema",
+        "You": "Inti"
     },
     "nplurals=4; plural=(n==1 ? 0 : n==0 || (n%100>1 && n%100<11) ? 1 : (n%100>10 && n%100<20) ? 2 : 3);"
 )

@@ -7411,7 +7411,11 @@ OC.L10N.register(
         "_Left early %n time_::_Left early %n times_": ["%n keer vroeg vertrokken","%n keer vroeg vertrokken"],
         "_Late %n time_::_Late %n times_": ["%n keer te laat","%n keer te laat"],
         "No hours absent without permission": "Geen uren zonder melding",
-        "Attendance this school year": "Aanwezigheid dit schooljaar"
+        "Attendance this school year": "Aanwezigheid dit schooljaar",
+        "Teachers' notes": "Notities van docenten",
+        "Only visible to the team": "Alleen zichtbaar voor het team",
+        "No notes from teachers yet": "Nog geen notities van docenten",
+        "You": "U"
     },
     "nplurals=2; plural=(n != 1);"
 )

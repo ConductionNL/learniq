@@ -725,7 +725,11 @@
             "Закъснял %n пъти"
         ],
         "No hours absent without permission": "Няма часове неизвинено отсъствие",
-        "Attendance this school year": "Присъствие през тази учебна година"
+        "Attendance this school year": "Присъствие през тази учебна година",
+        "Teachers' notes": "Бележки на учителите",
+        "Only visible to the team": "Видимо само за екипа",
+        "No notes from teachers yet": "Все още няма бележки от учители",
+        "You": "Вие"
     },
     "plurals": null
 }

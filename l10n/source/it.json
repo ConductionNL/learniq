@@ -725,7 +725,11 @@
             "In ritardo %n volte"
         ],
         "No hours absent without permission": "Nessuna ora di assenza ingiustificata",
-        "Attendance this school year": "Presenze quest'anno scolastico"
+        "Attendance this school year": "Presenze quest'anno scolastico",
+        "Teachers' notes": "Note dei docenti",
+        "Only visible to the team": "Visibile solo al team",
+        "No notes from teachers yet": "Ancora nessuna nota dei docenti",
+        "You": "Lei"
     },
     "plurals": null
 }

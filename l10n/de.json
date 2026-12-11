@@ -140,7 +140,8 @@
             "%n Mal verspätet",
             "%n Mal verspätet"
         ],
-        "No hours absent without permission": "Keine unentschuldigten Fehlstunden"
+        "No hours absent without permission": "Keine unentschuldigten Fehlstunden",
+        "You": "Sie"
     },
     "plurals": null
 }

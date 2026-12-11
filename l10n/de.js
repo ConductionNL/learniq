@@ -567,7 +567,11 @@ OC.L10N.register(
         "_Left early %n time_::_Left early %n times_": ["%n Mal früher gegangen","%n Mal früher gegangen"],
         "_Late %n time_::_Late %n times_": ["%n Mal verspätet","%n Mal verspätet"],
         "No hours absent without permission": "Keine unentschuldigten Fehlstunden",
-        "Attendance this school year": "Anwesenheit in diesem Schuljahr"
+        "Attendance this school year": "Anwesenheit in diesem Schuljahr",
+        "Teachers' notes": "Notizen der Lehrkräfte",
+        "Only visible to the team": "Nur für das Team sichtbar",
+        "No notes from teachers yet": "Noch keine Notizen von Lehrkräften",
+        "You": "Sie"
     },
     "nplurals=2; plural=(n != 1);"
 )

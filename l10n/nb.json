@@ -142,7 +142,8 @@
             "Sen %n gang",
             "Sen %n ganger"
         ],
-        "No hours absent without permission": "Ingen timer med ugyldig fravær"
+        "No hours absent without permission": "Ingen timer med ugyldig fravær",
+        "You": "Deg"
     },
     "plurals": null
 }

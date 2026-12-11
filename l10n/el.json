@@ -143,7 +143,8 @@
             "Καθυστέρηση %n φορά",
             "Καθυστέρηση %n φορές"
         ],
-        "No hours absent without permission": "Καμία ώρα αδικαιολόγητης απουσίας"
+        "No hours absent without permission": "Καμία ώρα αδικαιολόγητης απουσίας",
+        "You": "Εσείς"
     },
     "plurals": null
 }

@@ -2641,7 +2641,8 @@
             "%n keer te laat",
             "%n keer te laat"
         ],
-        "No hours absent without permission": "Geen uren zonder melding"
+        "No hours absent without permission": "Geen uren zonder melding",
+        "You": "U"
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"

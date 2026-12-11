@@ -567,7 +567,11 @@ OC.L10N.register(
         "_Left early %n time_::_Left early %n times_": ["Aizgāja agrāk: %n","Aizgāja agrāk: %n","Aizgāja agrāk: %n"],
         "_Late %n time_::_Late %n times_": ["Nokavējumi: %n","Nokavējumi: %n","Nokavējumi: %n"],
         "No hours absent without permission": "Nav neattaisnoti kavētu stundu",
-        "Attendance this school year": "Apmeklējums šajā mācību gadā"
+        "Attendance this school year": "Apmeklējums šajā mācību gadā",
+        "Teachers' notes": "Skolotāju piezīmes",
+        "Only visible to the team": "Redzams tikai komandai",
+        "No notes from teachers yet": "Vēl nav skolotāju piezīmju",
+        "You": "Jūs"
     },
     "nplurals=3; plural=(n==0 ? 0 : n%10==1 && n%100!=11 ? 1 : 2);"
 )

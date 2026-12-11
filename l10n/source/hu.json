@@ -725,7 +725,11 @@
             "Késett %n alkalommal"
         ],
         "No hours absent without permission": "Nincs igazolatlan hiányzás",
-        "Attendance this school year": "Jelenlét ebben a tanévben"
+        "Attendance this school year": "Jelenlét ebben a tanévben",
+        "Teachers' notes": "Tanári jegyzetek",
+        "Only visible to the team": "Csak a csapat láthatja",
+        "No notes from teachers yet": "Még nincsenek tanári jegyzetek",
+        "You": "Ön"
     },
     "plurals": null
 }

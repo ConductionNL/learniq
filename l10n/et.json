@@ -143,7 +143,8 @@
             "Hilines %n kord",
             "Hilines %n korda"
         ],
-        "No hours absent without permission": "Põhjuseta puudutud tunde pole"
+        "No hours absent without permission": "Põhjuseta puudutud tunde pole",
+        "You": "Teie"
     },
     "plurals": null
 }

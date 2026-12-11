@@ -567,7 +567,11 @@ OC.L10N.register(
         "_Left early %n time_::_Left early %n times_": ["Erken ayrıldı: %n kez","Erken ayrıldı: %n kez"],
         "_Late %n time_::_Late %n times_": ["Geç kaldı: %n kez","Geç kaldı: %n kez"],
         "No hours absent without permission": "Özürsüz devamsızlık saati yok",
-        "Attendance this school year": "Bu öğretim yılı devam durumu"
+        "Attendance this school year": "Bu öğretim yılı devam durumu",
+        "Teachers' notes": "Öğretmen notları",
+        "Only visible to the team": "Yalnızca ekip görebilir",
+        "No notes from teachers yet": "Henüz öğretmen notu yok",
+        "You": "Siz"
     },
     "nplurals=2; plural=(n != 1);"
 )

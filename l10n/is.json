@@ -143,7 +143,8 @@
             "Seint %n sinni",
             "Seint %n sinnum"
         ],
-        "No hours absent without permission": "Engar óheimilar fjarvistarstundir"
+        "No hours absent without permission": "Engar óheimilar fjarvistarstundir",
+        "You": "Þú"
     },
     "plurals": null
 }

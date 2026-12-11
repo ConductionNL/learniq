@@ -725,7 +725,11 @@
             "Atrasado %n vezes"
         ],
         "No hours absent without permission": "Nenhuma hora de falta injustificada",
-        "Attendance this school year": "Assiduidade neste ano letivo"
+        "Attendance this school year": "Assiduidade neste ano letivo",
+        "Teachers' notes": "Notas dos professores",
+        "Only visible to the team": "Visível apenas para a equipa",
+        "No notes from teachers yet": "Ainda não há notas dos professores",
+        "You": "Você"
     },
     "plurals": null
 }

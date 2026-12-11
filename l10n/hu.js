@@ -567,7 +567,11 @@ OC.L10N.register(
         "_Left early %n time_::_Left early %n times_": ["Korán távozott %n alkalommal","Korán távozott %n alkalommal"],
         "_Late %n time_::_Late %n times_": ["Késett %n alkalommal","Késett %n alkalommal"],
         "No hours absent without permission": "Nincs igazolatlan hiányzás",
-        "Attendance this school year": "Jelenlét ebben a tanévben"
+        "Attendance this school year": "Jelenlét ebben a tanévben",
+        "Teachers' notes": "Tanári jegyzetek",
+        "Only visible to the team": "Csak a csapat láthatja",
+        "No notes from teachers yet": "Még nincsenek tanári jegyzetek",
+        "You": "Ön"
     },
     "nplurals=2; plural=(n != 1);"
 )

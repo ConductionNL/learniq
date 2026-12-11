@@ -181,7 +181,8 @@
             "Tard: %n",
             "Tard: %n"
         ],
-        "No hours absent without permission": "L-ebda siegħa assenti mingħajr permess"
+        "No hours absent without permission": "L-ebda siegħa assenti mingħajr permess",
+        "You": "Inti"
     },
     "plurals": null,
     "pluralForm": "nplurals=4; plural=(n==1 ? 0 : n==0 || (n%100>1 && n%100<11) ? 1 : (n%100>10 && n%100<20) ? 2 : 3);"

@@ -725,7 +725,11 @@
             "Forsinket %n gange"
         ],
         "No hours absent without permission": "Ingen timer med ulovligt fravær",
-        "Attendance this school year": "Fremmøde dette skoleår"
+        "Attendance this school year": "Fremmøde dette skoleår",
+        "Teachers' notes": "Lærernes noter",
+        "Only visible to the team": "Kun synlig for teamet",
+        "No notes from teachers yet": "Ingen noter fra lærerne endnu",
+        "You": "Dig"
     },
     "plurals": null
 }

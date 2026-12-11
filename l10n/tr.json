@@ -143,7 +143,8 @@
             "Geç kaldı: %n kez",
             "Geç kaldı: %n kez"
         ],
-        "No hours absent without permission": "Özürsüz devamsızlık saati yok"
+        "No hours absent without permission": "Özürsüz devamsızlık saati yok",
+        "You": "Siz"
     },
     "plurals": null
 }

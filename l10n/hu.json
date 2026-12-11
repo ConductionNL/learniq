@@ -143,7 +143,8 @@
             "Késett %n alkalommal",
             "Késett %n alkalommal"
         ],
-        "No hours absent without permission": "Nincs igazolatlan hiányzás"
+        "No hours absent without permission": "Nincs igazolatlan hiányzás",
+        "You": "Ön"
     },
     "plurals": null
 }

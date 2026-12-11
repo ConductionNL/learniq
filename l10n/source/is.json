@@ -725,7 +725,11 @@
             "Seint %n sinnum"
         ],
         "No hours absent without permission": "Engar óheimilar fjarvistarstundir",
-        "Attendance this school year": "Mæting á þessu skólaári"
+        "Attendance this school year": "Mæting á þessu skólaári",
+        "Teachers' notes": "Athugasemdir kennara",
+        "Only visible to the team": "Aðeins sýnilegt teyminu",
+        "No notes from teachers yet": "Engar athugasemdir frá kennurum enn",
+        "You": "Þú"
     },
     "plurals": null
 }

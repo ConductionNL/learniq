@@ -567,7 +567,11 @@ OC.L10N.register(
         "_Left early %n time_::_Left early %n times_": ["Raniji odlasci: %n","Raniji odlasci: %n","Raniji odlasci: %n"],
         "_Late %n time_::_Late %n times_": ["Kašnjenja: %n","Kašnjenja: %n","Kašnjenja: %n"],
         "No hours absent without permission": "Nema sati neopravdanog izostanka",
-        "Attendance this school year": "Prisutnost ove školske godine"
+        "Attendance this school year": "Prisutnost ove školske godine",
+        "Teachers' notes": "Bilješke nastavnika",
+        "Only visible to the team": "Vidljivo samo timu",
+        "No notes from teachers yet": "Još nema bilješki nastavnika",
+        "You": "Vi"
     },
     "nplurals=3; plural=n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2;"
 )

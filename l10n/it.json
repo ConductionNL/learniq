@@ -142,7 +142,8 @@
             "In ritardo %n volta",
             "In ritardo %n volte"
         ],
-        "No hours absent without permission": "Nessuna ora di assenza ingiustificata"
+        "No hours absent without permission": "Nessuna ora di assenza ingiustificata",
+        "You": "Lei"
     },
     "plurals": null
 }

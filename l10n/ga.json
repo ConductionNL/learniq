@@ -163,7 +163,8 @@
             "Déanach: %n",
             "Déanach: %n"
         ],
-        "No hours absent without permission": "Gan aon uair as láthair gan chead"
+        "No hours absent without permission": "Gan aon uair as láthair gan chead",
+        "You": "Tusa"
     },
     "plurals": null,
     "pluralForm": "nplurals=3; plural=(n==1 ? 0 : n==2 ? 1 : 2);"

@@ -140,7 +140,8 @@
             "Forsinket %n gang",
             "Forsinket %n gange"
         ],
-        "No hours absent without permission": "Ingen timer med ulovligt fravær"
+        "No hours absent without permission": "Ingen timer med ulovligt fravær",
+        "You": "Dig"
     },
     "plurals": null
 }

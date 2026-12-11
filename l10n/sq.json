@@ -142,7 +142,8 @@
             "Me vonesë %n herë",
             "Me vonesë %n herë"
         ],
-        "No hours absent without permission": "Asnjë orë mungesë pa leje"
+        "No hours absent without permission": "Asnjë orë mungesë pa leje",
+        "You": "Ju"
     },
     "plurals": null
 }

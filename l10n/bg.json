@@ -143,7 +143,8 @@
             "Закъснял %n път",
             "Закъснял %n пъти"
         ],
-        "No hours absent without permission": "Няма часове неизвинено отсъствие"
+        "No hours absent without permission": "Няма часове неизвинено отсъствие",
+        "You": "Вие"
     },
     "plurals": null
 }

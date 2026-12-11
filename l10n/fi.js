@@ -567,7 +567,11 @@ OC.L10N.register(
         "_Left early %n time_::_Left early %n times_": ["Lähti aikaisin %n kerran","Lähti aikaisin %n kertaa"],
         "_Late %n time_::_Late %n times_": ["Myöhässä %n kerran","Myöhässä %n kertaa"],
         "No hours absent without permission": "Ei luvattomia poissaolotunteja",
-        "Attendance this school year": "Läsnäolo tänä lukuvuonna"
+        "Attendance this school year": "Läsnäolo tänä lukuvuonna",
+        "Teachers' notes": "Opettajien muistiinpanot",
+        "Only visible to the team": "Näkyy vain tiimille",
+        "No notes from teachers yet": "Opettajilta ei ole vielä muistiinpanoja",
+        "You": "Sinä"
     },
     "nplurals=2; plural=(n != 1);"
 )

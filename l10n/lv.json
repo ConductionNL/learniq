@@ -163,7 +163,8 @@
             "Nokavējumi: %n",
             "Nokavējumi: %n"
         ],
-        "No hours absent without permission": "Nav neattaisnoti kavētu stundu"
+        "No hours absent without permission": "Nav neattaisnoti kavētu stundu",
+        "You": "Jūs"
     },
     "plurals": null,
     "pluralForm": "nplurals=3; plural=(n==0 ? 0 : n%10==1 && n%100!=11 ? 1 : 2);"

@@ -567,7 +567,11 @@ OC.L10N.register(
         "_Left early %n time_::_Left early %n times_": ["D'imigh go luath: %n","D'imigh go luath: %n","D'imigh go luath: %n"],
         "_Late %n time_::_Late %n times_": ["Déanach: %n","Déanach: %n","Déanach: %n"],
         "No hours absent without permission": "Gan aon uair as láthair gan chead",
-        "Attendance this school year": "Tinreamh an scoilbhliain seo"
+        "Attendance this school year": "Tinreamh an scoilbhliain seo",
+        "Teachers' notes": "Nótaí na múinteoirí",
+        "Only visible to the team": "Infheicthe don fhoireann amháin",
+        "No notes from teachers yet": "Níl aon nótaí ó mhúinteoirí fós",
+        "You": "Tusa"
     },
     "nplurals=3; plural=(n==1 ? 0 : n==2 ? 1 : 2);"
 )

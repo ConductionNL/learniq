@@ -725,7 +725,11 @@
             "%n Mal verspätet"
         ],
         "No hours absent without permission": "Keine unentschuldigten Fehlstunden",
-        "Attendance this school year": "Anwesenheit in diesem Schuljahr"
+        "Attendance this school year": "Anwesenheit in diesem Schuljahr",
+        "Teachers' notes": "Notizen der Lehrkräfte",
+        "Only visible to the team": "Nur für das Team sichtbar",
+        "No notes from teachers yet": "Noch keine Notizen von Lehrkräften",
+        "You": "Sie"
     },
     "plurals": null
 }

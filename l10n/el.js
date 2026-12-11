@@ -567,7 +567,11 @@ OC.L10N.register(
         "_Left early %n time_::_Left early %n times_": ["Έφυγε νωρίς %n φορά","Έφυγε νωρίς %n φορές"],
         "_Late %n time_::_Late %n times_": ["Καθυστέρηση %n φορά","Καθυστέρηση %n φορές"],
         "No hours absent without permission": "Καμία ώρα αδικαιολόγητης απουσίας",
-        "Attendance this school year": "Παρουσία αυτό το σχολικό έτος"
+        "Attendance this school year": "Παρουσία αυτό το σχολικό έτος",
+        "Teachers' notes": "Σημειώσεις εκπαιδευτικών",
+        "Only visible to the team": "Ορατό μόνο στην ομάδα",
+        "No notes from teachers yet": "Δεν υπάρχουν ακόμη σημειώσεις εκπαιδευτικών",
+        "You": "Εσείς"
     },
     "nplurals=2; plural=(n != 1);"
 )

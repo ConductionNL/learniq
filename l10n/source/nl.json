@@ -7662,7 +7662,11 @@
             "%n keer te laat"
         ],
         "No hours absent without permission": "Geen uren zonder melding",
-        "Attendance this school year": "Aanwezigheid dit schooljaar"
+        "Attendance this school year": "Aanwezigheid dit schooljaar",
+        "Teachers' notes": "Notities van docenten",
+        "Only visible to the team": "Alleen zichtbaar voor het team",
+        "No notes from teachers yet": "Nog geen notities van docenten",
+        "You": "U"
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"

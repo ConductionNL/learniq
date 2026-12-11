@@ -6941,7 +6941,11 @@
             "Late %n times"
         ],
         "No hours absent without permission": "No hours absent without permission",
-        "Attendance this school year": "Attendance this school year"
+        "Attendance this school year": "Attendance this school year",
+        "Teachers' notes": "Teachers' notes",
+        "Only visible to the team": "Only visible to the team",
+        "No notes from teachers yet": "No notes from teachers yet",
+        "You": "You"
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"

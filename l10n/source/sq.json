@@ -725,7 +725,11 @@
             "Me vonesë %n herë"
         ],
         "No hours absent without permission": "Asnjë orë mungesë pa leje",
-        "Attendance this school year": "Frekuentimi këtë vit shkollor"
+        "Attendance this school year": "Frekuentimi këtë vit shkollor",
+        "Teachers' notes": "Shënimet e mësuesve",
+        "Only visible to the team": "E dukshme vetëm për ekipin",
+        "No notes from teachers yet": "Ende nuk ka shënime nga mësuesit",
+        "You": "Ju"
     },
     "plurals": null
 }

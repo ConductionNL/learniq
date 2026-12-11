@@ -142,7 +142,8 @@
             "Llegó tarde %n vez",
             "Llegó tarde %n veces"
         ],
-        "No hours absent without permission": "Ninguna hora de ausencia injustificada"
+        "No hours absent without permission": "Ninguna hora de ausencia injustificada",
+        "You": "Usted"
     },
     "plurals": null
 }

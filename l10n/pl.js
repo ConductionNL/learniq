@@ -567,7 +567,11 @@ OC.L10N.register(
         "_Left early %n time_::_Left early %n times_": ["Wcześniejsze wyjścia: %n","Wcześniejsze wyjścia: %n","Wcześniejsze wyjścia: %n","Wcześniejsze wyjścia: %n"],
         "_Late %n time_::_Late %n times_": ["Spóźnienia: %n","Spóźnienia: %n","Spóźnienia: %n","Spóźnienia: %n"],
         "No hours absent without permission": "Brak godzin nieobecności nieusprawiedliwionej",
-        "Attendance this school year": "Frekwencja w tym roku szkolnym"
+        "Attendance this school year": "Frekwencja w tym roku szkolnym",
+        "Teachers' notes": "Notatki nauczycieli",
+        "Only visible to the team": "Widoczne tylko dla zespołu",
+        "No notes from teachers yet": "Brak notatek od nauczycieli",
+        "You": "Ty"
     },
     "nplurals=4; plural=(n==1 ? 0 : (n%10>=2 && n%10<=4) && (n%100<12 || n%100>14) ? 1 : n!=1 && (n%10>=0 && n%10<=1) || (n%10>=5 && n%10<=9) || (n%100>=12 && n%100<=14) ? 2 : 3);"
 )

@@ -567,7 +567,11 @@ OC.L10N.register(
         "_Left early %n time_::_Left early %n times_": ["Lahkus varem %n kord","Lahkus varem %n korda"],
         "_Late %n time_::_Late %n times_": ["Hilines %n kord","Hilines %n korda"],
         "No hours absent without permission": "Põhjuseta puudutud tunde pole",
-        "Attendance this school year": "Kohalolek sel õppeaastal"
+        "Attendance this school year": "Kohalolek sel õppeaastal",
+        "Teachers' notes": "Õpetajate märkmed",
+        "Only visible to the team": "Nähtav ainult meeskonnale",
+        "No notes from teachers yet": "Õpetajatelt pole veel märkmeid",
+        "You": "Teie"
     },
     "nplurals=2; plural=(n != 1);"
 )

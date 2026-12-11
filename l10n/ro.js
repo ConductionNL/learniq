@@ -567,7 +567,11 @@ OC.L10N.register(
         "_Left early %n time_::_Left early %n times_": ["Plecări devreme: %n","Plecări devreme: %n","Plecări devreme: %n"],
         "_Late %n time_::_Late %n times_": ["Întârzieri: %n","Întârzieri: %n","Întârzieri: %n"],
         "No hours absent without permission": "Nicio oră de absență nemotivată",
-        "Attendance this school year": "Prezența în acest an școlar"
+        "Attendance this school year": "Prezența în acest an școlar",
+        "Teachers' notes": "Notițele profesorilor",
+        "Only visible to the team": "Vizibil doar pentru echipă",
+        "No notes from teachers yet": "Încă nu există notițe de la profesori",
+        "You": "Dvs."
     },
     "nplurals=3; plural=(n==1?0:(((n%100>19)||((n%100==0)&&(n!=0)))?2:1));"
 )

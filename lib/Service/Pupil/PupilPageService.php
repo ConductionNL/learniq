@@ -84,7 +84,7 @@ class PupilPageService implements PupilPageServiceInterface {
 	 * @param string|null $cohortId  The group the page is opened from; null for the pupil's first group of the caller.
 	 *
 	 * @return array<string, mixed> learnerId, cohortId, todayState, todayUntil, header, figures, nextStep (or null),
-	 *                              guardians, attendanceWeeks and people.
+	 *                              guardians, attendanceWeeks, notes and people.
 	 *
 	 * @throws RollCallException 403 for a caller who may not open a group of this pupil, 404 for a pupil without a profile.
 	 *
@@ -131,6 +131,7 @@ class PupilPageService implements PupilPageServiceInterface {
 			'nextStep' => $this->nextStep->first(slots: $slots, visits: $visits, flags: $flags, now: $now),
 			'guardians' => PupilPage::guardians(profiles: $this->guardianProfiles(profile: $profile)),
 			'attendanceWeeks' => $this->attendanceWeeksOf(learnerId: $learnerId, today: $today, zone: $zone),
+			'notes' => $this->notesOf(user: $user, learnerId: $learnerId, cohort: $cohort, zone: $zone),
 			'people' => $this->named(
 				people: PupilPage::people(
 					cohort: $cohort,
@@ -141,6 +142,73 @@ class PupilPageService implements PupilPageServiceInterface {
 			),
 		];
 	}//end open()
+
+	/**
+	 * The teachers' notes of the page (board vaartveld/LqDetail "Notities van docenten"): the pupil's notes
+	 * the team reads plus the caller's own, each author named with the subject they teach the group.
+	 *
+	 * @param IUser                $user      The caller.
+	 * @param string               $learnerId The pupil.
+	 * @param array<string, mixed> $cohort    The group the page is opened from.
+	 * @param DateTimeZone         $zone      The school's zone.
+	 *
+	 * @return list<array<string, string>>
+	 *
+	 * @spec openspec/specs/pupil-dossier/spec.md#requirement-the-pupils-page-opens-with-a-header-one-next-step-and-the-people-around-the-pupil
+	 */
+	private function notesOf(IUser $user, string $learnerId, array $cohort, DateTimeZone $zone): array {
+		$notes = $this->reader->ofPupil(schema: 'dossier-note', learnerId: $learnerId);
+		if ($notes === []) {
+			return [];
+		}
+
+		$names = [];
+		foreach ($notes as $note) {
+			$authorId = (string)($note['authorId'] ?? '');
+			if ($authorId !== '' && isset($names[$authorId]) === false) {
+				$names[$authorId] = (string)($this->userManager->getDisplayName($authorId) ?? $authorId);
+			}
+		}
+
+		return PupilNotes::of(
+			notes: $notes,
+			readerId: $user->getUID(),
+			names: $names,
+			subjects: $this->subjectsOf(cohortId: $this->reader->idOf(row: $cohort)),
+			l10n: $this->l10n,
+			zone: $zone
+		);
+	}//end notesOf()
+
+	/**
+	 * The subject each teacher teaches the group: `teacher uid => course name` (the first one listed).
+	 *
+	 * @param string $cohortId The group.
+	 *
+	 * @return array<string, string>
+	 */
+	private function subjectsOf(string $cohortId): array {
+		$courses  = [];
+		$subjects = [];
+		$assignments = $this->reader->ofPupils(schema: 'subjectteacherassignment', learnerIds: [$cohortId], field: 'cohortId');
+		foreach (($assignments[$cohortId] ?? []) as $assignment) {
+			$teacherId = (string)($assignment['teacherId'] ?? '');
+			$courseId  = (string)($assignment['courseId'] ?? '');
+			if ($teacherId === '' || $courseId === '' || isset($subjects[$teacherId]) === true) {
+				continue;
+			}
+
+			if (array_key_exists($courseId, $courses) === false) {
+				$courses[$courseId] = trim((string)($this->reader->byId(schema: 'course', id: $courseId)['name'] ?? ''));
+			}
+
+			if ($courses[$courseId] !== '') {
+				$subjects[$teacherId] = $courses[$courseId];
+			}
+		}
+
+		return $subjects;
+	}//end subjectsOf()
 
 	/**
 	 * The page's key figures (board vaartveld/LqDetail): the average, present this year and late.

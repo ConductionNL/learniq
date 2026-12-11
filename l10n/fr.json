@@ -139,7 +139,8 @@
             "En retard %n fois",
             "En retard %n fois"
         ],
-        "No hours absent without permission": "Aucune heure d'absence non justifiée"
+        "No hours absent without permission": "Aucune heure d'absence non justifiée",
+        "You": "Vous"
     },
     "plurals": null
 }
