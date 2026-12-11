@@ -796,7 +796,11 @@
         "Open homework": "Xogħol tad-dar miftuħ",
         "Nothing open": "Xejn miftuħ",
         "%1$s, since %2$s": "%1$s, minn %2$s",
-        "%s, today": "%s, illum"
+        "%s, today": "%s, illum",
+        "Parent or guardian": "Ġenitur jew gwardjan",
+        "Has parental authority": "Għandu awtorità tal-ġenituri",
+        "No parental authority": "Mingħajr awtorità tal-ġenituri",
+        "No parent or guardian is linked yet": "L-ebda ġenitur jew gwardjan għadu mhu marbut"
     },
     "plurals": null,
     "pluralForm": "nplurals=4; plural=(n==1 ? 0 : n==0 || (n%100>1 && n%100<11) ? 1 : (n%100>10 && n%100<20) ? 2 : 3);"

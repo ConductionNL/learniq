@@ -747,7 +747,11 @@
         "Open homework": "Obair bhaile oscailte",
         "Nothing open": "Níl aon rud oscailte",
         "%1$s, since %2$s": "%1$s, ó %2$s",
-        "%s, today": "%s, inniu"
+        "%s, today": "%s, inniu",
+        "Parent or guardian": "Tuismitheoir nó caomhnóir",
+        "Has parental authority": "Tá údarás tuismitheora aige",
+        "No parental authority": "Gan údarás tuismitheora",
+        "No parent or guardian is linked yet": "Níl aon tuismitheoir ná caomhnóir nasctha fós"
     },
     "plurals": null,
     "pluralForm": "nplurals=3; plural=(n==1 ? 0 : n==2 ? 1 : 2);"

@@ -552,7 +552,11 @@ OC.L10N.register(
         "Open homework": "Avoimet kotitehtävät",
         "Nothing open": "Ei mitään avoinna",
         "%1$s, since %2$s": "%1$s, %2$s alkaen",
-        "%s, today": "%s, tänään"
+        "%s, today": "%s, tänään",
+        "Parent or guardian": "Huoltaja",
+        "Has parental authority": "On huoltaja",
+        "No parental authority": "Ei huoltajuutta",
+        "No parent or guardian is linked yet": "Huoltajaa ei ole vielä liitetty"
     },
     "nplurals=2; plural=(n != 1);"
 )

@@ -552,7 +552,11 @@ OC.L10N.register(
         "Open homework": "Detyra shtëpie të hapura",
         "Nothing open": "Asgjë e hapur",
         "%1$s, since %2$s": "%1$s, që nga %2$s",
-        "%s, today": "%s, sot"
+        "%s, today": "%s, sot",
+        "Parent or guardian": "Prind ose kujdestar",
+        "Has parental authority": "Ka përgjegjësi prindërore",
+        "No parental authority": "Pa përgjegjësi prindërore",
+        "No parent or guardian is linked yet": "Ende nuk është lidhur asnjë prind ose kujdestar"
     },
     "nplurals=2; plural=(n != 1);"
 )

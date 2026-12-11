@@ -698,7 +698,11 @@
         "Open homework": "Отворени домашни",
         "Nothing open": "Няма отворени",
         "%1$s, since %2$s": "%1$s, от %2$s",
-        "%s, today": "%s, днес"
+        "%s, today": "%s, днес",
+        "Parent or guardian": "Родител или настойник",
+        "Has parental authority": "Има родителски права",
+        "No parental authority": "Няма родителски права",
+        "No parent or guardian is linked yet": "Все още няма свързан родител или настойник"
     },
     "plurals": null
 }

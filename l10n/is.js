@@ -552,7 +552,11 @@ OC.L10N.register(
         "Open homework": "Opin heimavinna",
         "Nothing open": "Ekkert opið",
         "%1$s, since %2$s": "%1$s, síðan %2$s",
-        "%s, today": "%s, í dag"
+        "%s, today": "%s, í dag",
+        "Parent or guardian": "Foreldri eða forráðamaður",
+        "Has parental authority": "Fer með forsjá",
+        "No parental authority": "Fer ekki með forsjá",
+        "No parent or guardian is linked yet": "Ekkert foreldri eða forráðamaður er tengdur enn"
     },
     "nplurals=2; plural=(n != 1);"
 )

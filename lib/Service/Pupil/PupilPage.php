@@ -318,6 +318,44 @@ final class PupilPage {
 	}//end coordinatorOf()
 
 	/**
+	 * The pupil's parents or guardians for the page's "Parent or guardian" card (board vaartveld/LqDetail):
+	 * per guardian profile its name, initials, account and whether it holds parental authority (gezag).
+	 * A profile without a name is left out.
+	 *
+	 * @param list<array<string, mixed>> $profiles The guardians' profiles, in the pupil's guardianRefs order.
+	 *
+	 * @return list<array{id: string, name: string, initials: string, userId: string|null, authority: string}>
+	 *
+	 * @spec openspec/specs/pupil-dossier/spec.md#requirement-the-pupils-page-opens-with-a-header-one-next-step-and-the-people-around-the-pupil
+	 */
+	public static function guardians(array $profiles): array {
+		$guardians = [];
+		foreach ($profiles as $profile) {
+			$name = self::nameOf(profile: $profile);
+			if ($name === '') {
+				continue;
+			}
+
+			$authority = 'unknown';
+			if (($profile['hasParentalAuthority'] ?? null) === true) {
+				$authority = 'parental-authority';
+			} else if (($profile['hasParentalAuthority'] ?? null) === false) {
+				$authority = 'no-parental-authority';
+			}
+
+			$guardians[] = [
+				'id'        => (string)($profile['id'] ?? ($profile['uuid'] ?? '')),
+				'name'      => $name,
+				'initials'  => self::initialsOf(profile: $profile, name: $name),
+				'userId'    => self::stringOrNull(value: ($profile['ncUserId'] ?? null)),
+				'authority' => $authority,
+			];
+		}
+
+		return $guardians;
+	}//end guardians()
+
+	/**
 	 * The pupil's name: the full name, else given and family name.
 	 *
 	 * @param array<string, mixed> $profile The profile.

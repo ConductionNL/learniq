@@ -697,7 +697,11 @@
         "Open homework": "Açık ödevler",
         "Nothing open": "Açık bir şey yok",
         "%1$s, since %2$s": "%1$s, %2$s tarihinden beri",
-        "%s, today": "%s, bugün"
+        "%s, today": "%s, bugün",
+        "Parent or guardian": "Veli veya vasi",
+        "Has parental authority": "Velayeti var",
+        "No parental authority": "Velayeti yok",
+        "No parent or guardian is linked yet": "Henüz bağlı bir veli veya vasi yok"
     },
     "plurals": null
 }

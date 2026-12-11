@@ -7397,7 +7397,10 @@ OC.L10N.register(
         "Open homework": "Open huiswerk",
         "Nothing open": "Niets open",
         "%1$s, since %2$s": "%1$s, sinds %2$s",
-        "%s, today": "%s, vandaag"
+        "%s, today": "%s, vandaag",
+        "Has parental authority": "Heeft gezag",
+        "No parental authority": "Geen gezag",
+        "No parent or guardian is linked yet": "Er is nog geen ouder of verzorger gekoppeld"
     },
     "nplurals=2; plural=(n != 1);"
 )

@@ -6915,7 +6915,10 @@
         "Open homework": "Open homework",
         "Nothing open": "Nothing open",
         "%1$s, since %2$s": "%1$s, since %2$s",
-        "%s, today": "%s, today"
+        "%s, today": "%s, today",
+        "Has parental authority": "Has parental authority",
+        "No parental authority": "No parental authority",
+        "No parent or guardian is linked yet": "No parent or guardian is linked yet"
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"

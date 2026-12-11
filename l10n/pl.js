@@ -552,7 +552,11 @@ OC.L10N.register(
         "Open homework": "Otwarte zadania domowe",
         "Nothing open": "Nic otwartego",
         "%1$s, since %2$s": "%1$s, od %2$s",
-        "%s, today": "%s, dzisiaj"
+        "%s, today": "%s, dzisiaj",
+        "Parent or guardian": "Rodzic lub opiekun",
+        "Has parental authority": "Ma władzę rodzicielską",
+        "No parental authority": "Bez władzy rodzicielskiej",
+        "No parent or guardian is linked yet": "Nie powiązano jeszcze rodzica ani opiekuna"
     },
     "nplurals=4; plural=(n==1 ? 0 : (n%10>=2 && n%10<=4) && (n%100<12 || n%100>14) ? 1 : n!=1 && (n%10>=0 && n%10<=1) || (n%10>=5 && n%10<=9) || (n%100>=12 && n%100<=14) ? 2 : 3);"
 )

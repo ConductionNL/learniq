@@ -552,7 +552,11 @@ OC.L10N.register(
         "Open homework": "Ανοιχτές εργασίες",
         "Nothing open": "Τίποτα ανοιχτό",
         "%1$s, since %2$s": "%1$s, από %2$s",
-        "%s, today": "%s, σήμερα"
+        "%s, today": "%s, σήμερα",
+        "Parent or guardian": "Γονέας ή κηδεμόνας",
+        "Has parental authority": "Έχει γονική μέριμνα",
+        "No parental authority": "Δεν έχει γονική μέριμνα",
+        "No parent or guardian is linked yet": "Δεν έχει συνδεθεί ακόμη γονέας ή κηδεμόνας"
     },
     "nplurals=2; plural=(n != 1);"
 )

@@ -552,7 +552,11 @@ OC.L10N.register(
         "Open homework": "Deberes pendientes",
         "Nothing open": "Nada pendiente",
         "%1$s, since %2$s": "%1$s, desde %2$s",
-        "%s, today": "%s, hoy"
+        "%s, today": "%s, hoy",
+        "Parent or guardian": "Padre, madre o tutor",
+        "Has parental authority": "Tiene la patria potestad",
+        "No parental authority": "Sin patria potestad",
+        "No parent or guardian is linked yet": "Todavía no hay ningún padre, madre o tutor vinculado"
     },
     "nplurals=2; plural=(n != 1);"
 )
