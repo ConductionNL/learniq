@@ -79,20 +79,33 @@ final class ReviewToday {
 	 *
 	 * An assignment is hers when its group is one of hers and the group's
 	 * subject teacher assignments give her its course (as for her lessons).
+	 * It is hers as a marker too when hand-ins of it name her among their
+	 * markers (double marking, `markerIds`): then only those hand-ins count,
+	 * and one is marked once she submitted her own mark on it.
 	 * It shows while it holds hand-ins she has not marked, or while it is
 	 * published and its deadline is within a week from today.
 	 *
-	 * @param list<array<string, mixed>> $assignments Published and closed assignments.
-	 * @param list<array<string, mixed>> $submissions Submissions of those assignments.
-	 * @param list<array<string, mixed>> $groups      Her groups (`{cohort, subjectTeachers}`).
-	 * @param string                     $uid         The teacher.
-	 * @param DateTimeImmutable          $now         Now, in the teacher's time zone.
+	 * @param list<array<string, mixed>>          $assignments Published and closed assignments.
+	 * @param list<array<string, mixed>>          $submissions Submissions of those assignments.
+	 * @param list<array<string, mixed>>          $groups      Her groups (`{cohort, subjectTeachers}`).
+	 * @param string                              $uid         The teacher.
+	 * @param DateTimeImmutable                   $now         Now, in the teacher's time zone.
+	 * @param list<array<string, mixed>>          $marks       Her submitted marks (`submission-mark`).
+	 * @param array<string, array<string, mixed>> $cohorts     Other groups by id, to name a marker's assignment.
 	 *
 	 * @return array{rows: list<array<string, mixed>>, toMark: int, assignments: int, arrivedToday: int, arrivedLine: string}
 	 *
 	 * @spec openspec/specs/dashboard/spec.md#requirement-a-teachers-today-lists-the-hand-ins-she-has-to-mark-per-assignment
 	 */
-	public function rows(array $assignments, array $submissions, array $groups, string $uid, DateTimeImmutable $now): array {
+	public function rows(
+		array $assignments,
+		array $submissions,
+		array $groups,
+		string $uid,
+		DateTimeImmutable $now,
+		array $marks=[],
+		array $cohorts=[]
+	): array {
 		$byCohort = [];
 		foreach ($groups as $group) {
 			$cohortId = self::idOf(row: (array)($group['cohort'] ?? []));
@@ -102,18 +115,31 @@ final class ReviewToday {
 		}
 
 		$mine = [];
+		$open = [];
 		foreach ($assignments as $assignment) {
 			$assignment = (array)$assignment;
 			$group      = ($byCohort[(string)($assignment['cohortId'] ?? '')] ?? null);
 			$id         = self::idOf(row: $assignment);
-			if ($id === '' || $group === null
-				|| in_array(($assignment['lifecycle'] ?? ''), self::OPEN_ASSIGNMENTS, true) === false
+			if ($id === '' || in_array(($assignment['lifecycle'] ?? ''), self::OPEN_ASSIGNMENTS, true) === false) {
+				continue;
+			}
+
+			$open[$id] = $assignment;
+			if ($group === null
 				|| LessonsToday::isHers(session: ['courseId' => ($assignment['courseId'] ?? null)], group: $group, uid: $uid) === false
 			) {
 				continue;
 			}
 
-			$mine[$id] = ['assignment' => $assignment, 'group' => $group, 'handedIn' => 0, 'marked' => 0, 'today' => 0];
+			$mine[$id] = ['assignment' => $assignment, 'group' => $group, 'handedIn' => 0, 'marked' => 0, 'today' => 0, 'asMarker' => false];
+		}
+
+		$markedByHer = [];
+		foreach ($marks as $mark) {
+			$mark = (array)$mark;
+			if (($mark['markerId'] ?? '') === $uid && ($mark['lifecycle'] ?? '') === 'submitted') {
+				$markedByHer[(string)($mark['submissionId'] ?? '')] = true;
+			}
 		}
 
 		$today = $now->format('Y-m-d');
@@ -121,12 +147,29 @@ final class ReviewToday {
 			$submission = (array)$submission;
 			$id         = (string)($submission['assignmentId'] ?? '');
 			$lifecycle  = (string)($submission['lifecycle'] ?? '');
-			if (isset($mine[$id]) === false || in_array($lifecycle, self::HANDED_IN, true) === false) {
+			$marker     = self::namesMarker(submission: $submission, uid: $uid);
+			if (isset($mine[$id]) === false && $marker === true && isset($open[$id]) === true) {
+				$cohortId  = (string)($open[$id]['cohortId'] ?? '');
+				$mine[$id] = [
+					'assignment' => $open[$id],
+					'group'      => ['cohort' => ($cohorts[$cohortId] ?? [])],
+					'handedIn'   => 0,
+					'marked'     => 0,
+					'today'      => 0,
+					'asMarker'   => true,
+				];
+			}
+
+			if (isset($mine[$id]) === false || in_array($lifecycle, self::HANDED_IN, true) === false
+				|| ($mine[$id]['asMarker'] === true && $marker === false)
+			) {
 				continue;
 			}
 
 			$mine[$id]['handedIn']++;
-			if ($lifecycle === 'returned' || (string)($submission['gradeEntryId'] ?? '') !== '') {
+			if ($lifecycle === 'returned' || (string)($submission['gradeEntryId'] ?? '') !== ''
+				|| ($mine[$id]['asMarker'] === true && isset($markedByHer[self::idOf(row: $submission)]) === true)
+			) {
 				$mine[$id]['marked']++;
 				continue;
 			}
@@ -171,6 +214,20 @@ final class ReviewToday {
 			'arrivedLine'  => $this->arrivedLine(arrived: $arrived),
 		];
 	}//end rows()
+
+	/**
+	 * Whether a hand-in names the teacher among its markers (double marking).
+	 *
+	 * @param array<string, mixed> $submission The hand-in.
+	 * @param string               $uid        The teacher.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/dashboard/spec.md#requirement-a-teachers-today-lists-the-hand-ins-she-has-to-mark-per-assignment
+	 */
+	public static function namesMarker(array $submission, string $uid): bool {
+		return $uid !== '' && in_array($uid, (array)($submission['markerIds'] ?? []), true) === true;
+	}//end namesMarker()
 
 	/**
 	 * The line under the Marking tile's number (board vaartveld/LqToday '19 kwamen vandaag binnen').

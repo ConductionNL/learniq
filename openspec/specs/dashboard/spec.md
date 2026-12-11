@@ -561,12 +561,17 @@ On Today's "My lessons today" a lesson of hers that holds a test (a published as
 
 ### Requirement: A teacher's Today lists the hand-ins she has to mark, per assignment
 
-Today's "Marking" (board vaartveld/LqToday, "Nakijken") MUST list, per published or closed assignment of the reader's own groups whose course is hers (by the group's subject teacher assignments, as for her lessons), how many pupils handed in out of the pupils it is for, how many of those hand-ins she marked (a hand-in is marked when it carries a grade or was returned), and what its deadline says: today is the last day, the day it closes, or the day it closed. Each row MUST show a bar of the marked share and open the assignment. An assignment MUST show while it holds hand-ins she has not marked, or while it is published and due within a week; the latest deadline comes first, at most five rows. The answer MUST also carry the hand-ins to mark, the assignments with work to mark and the hand-ins that came in today (GET /api/today/review).
+Today's "Marking" (board vaartveld/LqToday, "Nakijken") MUST list, per published or closed assignment of the reader's own groups whose course is hers (by the group's subject teacher assignments, as for her lessons), how many pupils handed in out of the pupils it is for, how many of those hand-ins she marked (a hand-in is marked when it carries a grade or was returned), and what its deadline says: today is the last day, the day it closes, or the day it closed. Each row MUST show a bar of the marked share and open the assignment. An assignment MUST show while it holds hand-ins she has not marked, or while it is published and due within a week; the latest deadline comes first, at most five rows. An assignment with double marking MUST also count for a teacher its hand-ins name as a marker (`markerIds`), when it is not of her own groups: only those hand-ins count, and one is marked once it carries a grade, was returned or holds her own submitted mark. The answer MUST also carry the hand-ins to mark, the assignments with work to mark and the hand-ins that came in today (GET /api/today/review).
 
 #### Scenario: Pieter Jansen's reading reports
 - **GIVEN** Pieter Jansen teaches Nederlands in 3HV-B, the Leesverslag of 3HV-B (27 pupils) is due today and 19 pupils handed it in, none marked, and Wiskunde A of 3HV-B (taught by Sander Bos) has hand-ins too
 - **WHEN** he opens Today
 - **THEN** Nakijken reads "Leesverslag · 3HV-B", "19 van 27 ingeleverd · vandaag is de laatste dag" and "0 van 19 nagekeken" with an empty bar, and the Wiskunde A assignment is not in his list
+
+#### Scenario: Anna Bakker marks the Betoog of 3HV-B as second marker
+- **GIVEN** the Betoog schrijven of 3HV-B (Nederlands, Pieter Jansen) has two markers per hand-in, Pieter Jansen and Anna Bakker, who teaches English and no Nederlands; 14 pupils handed it in and Anna submitted her mark on one of them
+- **WHEN** Anna opens Today
+- **THEN** Nakijken lists "Betoog schrijven · 3HV-B" with "1 van 14 nagekeken", and her Na te kijken tile counts 13 of them
 
 ### Requirement: A teacher's Today lists the pupils absent in her lessons, with why
 

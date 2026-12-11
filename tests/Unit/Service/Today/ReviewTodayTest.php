@@ -187,4 +187,64 @@ class ReviewTodayTest extends TestCase {
 		self::assertSame(['open-ended'], array_column($answer['rows'], 'id'));
 		self::assertSame('2 of 27 handed in', $answer['rows'][0]['line']);
 	}//end testAnAssignmentWithoutADeadlineSaysNothingAboutIt()
+
+	/**
+	 * A second marker counts the hand-ins allocated to her on another group's assignment, less those she marked.
+	 *
+	 * @return void
+	 */
+	public function testASecondMarkerCountsTheHandInsAllocatedToHer(): void {
+		$now = new DateTimeImmutable('2026-10-08 10:15', new DateTimeZone('Europe/Amsterdam'));
+		$assignment = self::assignment(id: 'betoog', title: 'Betoog schrijven', courseId: 'nl', dueAt: '2026-10-09T17:00:00+02:00');
+		$submissions = [];
+		for ($n = 1; $n <= 14; $n++) {
+			$submissions[] = [
+				'id' => 's' . $n, 'assignmentId' => 'betoog', 'lifecycle' => 'submitted', 'gradeEntryId' => '',
+				'submittedAt' => '2026-10-06T20:00:00+02:00', 'markerIds' => ['pieter', 'anna'],
+			];
+		}
+
+		$submissions[] = ['id' => 's15', 'assignmentId' => 'betoog', 'lifecycle' => 'submitted', 'markerIds' => ['pieter']];
+		$marks = [
+			['submissionId' => 's1', 'markerId' => 'anna', 'lifecycle' => 'submitted'],
+			['submissionId' => 's2', 'markerId' => 'anna', 'lifecycle' => 'draft'],
+			['submissionId' => 's3', 'markerId' => 'pieter', 'lifecycle' => 'submitted'],
+		];
+		$cohort = self::group()['cohort'];
+
+		$anna = (new ReviewToday(l10n: $this->l10n()))->rows(
+			assignments: [$assignment],
+			submissions: $submissions,
+			groups: [],
+			uid: 'anna',
+			now: $now,
+			marks: $marks,
+			cohorts: ['g1' => $cohort]
+		);
+
+		self::assertSame(['betoog'], array_column($anna['rows'], 'id'), 'Not her group, yet allocated to her as a marker.');
+		self::assertSame('Betoog schrijven · 3HV-B', $anna['rows'][0]['title']);
+		self::assertSame('1 of 14 marked', $anna['rows'][0]['done'], 'Only hand-ins naming her; a draft mark is not marked.');
+		self::assertSame(13, $anna['toMark']);
+
+		$sander = (new ReviewToday(l10n: $this->l10n()))->rows(
+			assignments: [$assignment],
+			submissions: $submissions,
+			groups: [self::group()],
+			uid: 'sander',
+			now: $now,
+			marks: $marks
+		);
+		self::assertSame(0, $sander['toMark'], 'Neither her course nor allocated to her.');
+
+		$pieter = (new ReviewToday(l10n: $this->l10n()))->rows(
+			assignments: [$assignment],
+			submissions: $submissions,
+			groups: [self::group()],
+			uid: 'pieter',
+			now: $now,
+			marks: $marks
+		);
+		self::assertSame(15, $pieter['toMark'], 'Her own assignment counts as before: a grade or a return marks a hand-in.');
+	}//end testASecondMarkerCountsTheHandInsAllocatedToHer()
 }//end class

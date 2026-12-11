@@ -249,12 +249,27 @@ class FirstTodayService {
 				$submissions = array_merge($submissions, $this->reader->rows(schema: 'submission', filters: ['lifecycle' => $lifecycle]));
 			}
 
+			// Hand-ins allocated to her as a marker (double marking) count too; their marks and
+			// groups are read only when there are such hand-ins.
+			$uid     = $context->uid();
+			$marks   = [];
+			$cohorts = [];
+			$asMarker = array_filter($submissions, static fn (array $row): bool => ReviewToday::namesMarker(submission: $row, uid: $uid));
+			if ($asMarker !== []) {
+				$marks = $this->reader->rows(schema: 'submission-mark', filters: ['markerId' => $uid, 'lifecycle' => 'submitted']);
+				foreach ($this->reader->rows(schema: 'cohort') as $cohort) {
+					$cohorts[(string)($cohort['id'] ?? ($cohort['uuid'] ?? ''))] = $cohort;
+				}
+			}
+
 			return (new ReviewToday(l10n: $l10n))->rows(
 				assignments: $assignments,
 				submissions: $submissions,
 				groups: $groups,
-				uid: $context->uid(),
-				now: $context->now
+				uid: $uid,
+				now: $context->now,
+				marks: $marks,
+				cohorts: $cohorts
 			);
 		} catch (Throwable $exception) {
 			$this->logger->error(
