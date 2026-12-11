@@ -556,7 +556,11 @@ OC.L10N.register(
         "Parent or guardian": "Vecāks vai aizbildnis",
         "Has parental authority": "Ir aizgādības tiesības",
         "No parental authority": "Nav aizgādības tiesību",
-        "No parent or guardian is linked yet": "Vēl nav piesaistīts neviens vecāks vai aizbildnis"
+        "No parent or guardian is linked yet": "Vēl nav piesaistīts neviens vecāks vai aizbildnis",
+        "Teachers' notes": "Skolotāju piezīmes",
+        "Only visible to the team": "Redzams tikai komandai",
+        "No notes from teachers yet": "Vēl nav skolotāju piezīmju",
+        "You": "Jūs"
     },
     "nplurals=3; plural=(n==0 ? 0 : n%10==1 && n%100!=11 ? 1 : 2);"
 )

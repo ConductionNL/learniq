@@ -121,7 +121,8 @@
         "Break": "Välitunti",
         "Nothing open": "Ei mitään avoinna",
         "%1$s, since %2$s": "%1$s, %2$s alkaen",
-        "%s, today": "%s, tänään"
+        "%s, today": "%s, tänään",
+        "You": "Sinä"
     },
     "plurals": null
 }

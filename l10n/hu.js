@@ -556,7 +556,11 @@ OC.L10N.register(
         "Parent or guardian": "Szülő vagy gondviselő",
         "Has parental authority": "Szülői felügyeleti joga van",
         "No parental authority": "Nincs szülői felügyeleti joga",
-        "No parent or guardian is linked yet": "Még nincs kapcsolt szülő vagy gondviselő"
+        "No parent or guardian is linked yet": "Még nincs kapcsolt szülő vagy gondviselő",
+        "Teachers' notes": "Tanári jegyzetek",
+        "Only visible to the team": "Csak a csapat láthatja",
+        "No notes from teachers yet": "Még nincsenek tanári jegyzetek",
+        "You": "Ön"
     },
     "nplurals=2; plural=(n != 1);"
 )

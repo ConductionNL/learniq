@@ -120,7 +120,8 @@
         "Break": "Friminutt",
         "Nothing open": "Ingenting åpent",
         "%1$s, since %2$s": "%1$s, siden %2$s",
-        "%s, today": "%s, i dag"
+        "%s, today": "%s, i dag",
+        "You": "Deg"
     },
     "plurals": null
 }

@@ -137,7 +137,8 @@
         "Break": "Sos",
         "Nothing open": "Níl aon rud oscailte",
         "%1$s, since %2$s": "%1$s, ó %2$s",
-        "%s, today": "%s, inniu"
+        "%s, today": "%s, inniu",
+        "You": "Tusa"
     },
     "plurals": null,
     "pluralForm": "nplurals=3; plural=(n==1 ? 0 : n==2 ? 1 : 2);"

@@ -800,7 +800,11 @@
         "Parent or guardian": "Rodzic lub opiekun",
         "Has parental authority": "Ma władzę rodzicielską",
         "No parental authority": "Bez władzy rodzicielskiej",
-        "No parent or guardian is linked yet": "Nie powiązano jeszcze rodzica ani opiekuna"
+        "No parent or guardian is linked yet": "Nie powiązano jeszcze rodzica ani opiekuna",
+        "Teachers' notes": "Notatki nauczycieli",
+        "Only visible to the team": "Widoczne tylko dla zespołu",
+        "No notes from teachers yet": "Brak notatek od nauczycieli",
+        "You": "Ty"
     },
     "plurals": null,
     "pluralForm": "nplurals=4; plural=(n==1 ? 0 : (n%10>=2 && n%10<=4) && (n%100<12 || n%100>14) ? 1 : n!=1 && (n%10>=0 && n%10<=1) || (n%10>=5 && n%10<=9) || (n%100>=12 && n%100<=14) ? 2 : 3);"

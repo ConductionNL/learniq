@@ -120,7 +120,8 @@
         "Break": "Recreo",
         "Nothing open": "Nada pendiente",
         "%1$s, since %2$s": "%1$s, desde %2$s",
-        "%s, today": "%s, hoy"
+        "%s, today": "%s, hoy",
+        "You": "Usted"
     },
     "plurals": null
 }

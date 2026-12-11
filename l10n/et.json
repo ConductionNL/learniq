@@ -121,7 +121,8 @@
         "Break": "Vahetund",
         "Nothing open": "Midagi pole avatud",
         "%1$s, since %2$s": "%1$s, alates %2$s",
-        "%s, today": "%s, täna"
+        "%s, today": "%s, täna",
+        "You": "Teie"
     },
     "plurals": null
 }

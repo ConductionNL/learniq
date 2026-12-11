@@ -556,7 +556,11 @@ OC.L10N.register(
         "Parent or guardian": "Veli veya vasi",
         "Has parental authority": "Velayeti var",
         "No parental authority": "Velayeti yok",
-        "No parent or guardian is linked yet": "Henüz bağlı bir veli veya vasi yok"
+        "No parent or guardian is linked yet": "Henüz bağlı bir veli veya vasi yok",
+        "Teachers' notes": "Öğretmen notları",
+        "Only visible to the team": "Yalnızca ekip görebilir",
+        "No notes from teachers yet": "Henüz öğretmen notu yok",
+        "You": "Siz"
     },
     "nplurals=2; plural=(n != 1);"
 )

@@ -556,7 +556,11 @@ OC.L10N.register(
         "Parent or guardian": "Prind ose kujdestar",
         "Has parental authority": "Ka përgjegjësi prindërore",
         "No parental authority": "Pa përgjegjësi prindërore",
-        "No parent or guardian is linked yet": "Ende nuk është lidhur asnjë prind ose kujdestar"
+        "No parent or guardian is linked yet": "Ende nuk është lidhur asnjë prind ose kujdestar",
+        "Teachers' notes": "Shënimet e mësuesve",
+        "Only visible to the team": "E dukshme vetëm për ekipin",
+        "No notes from teachers yet": "Ende nuk ka shënime nga mësuesit",
+        "You": "Ju"
     },
     "nplurals=2; plural=(n != 1);"
 )

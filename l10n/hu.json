@@ -121,7 +121,8 @@
         "Break": "Szünet",
         "Nothing open": "Nincs nyitott feladat",
         "%1$s, since %2$s": "%1$s, %2$s óta",
-        "%s, today": "%s, ma"
+        "%s, today": "%s, ma",
+        "You": "Ön"
     },
     "plurals": null
 }

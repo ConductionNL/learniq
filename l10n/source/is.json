@@ -702,7 +702,11 @@
         "Parent or guardian": "Foreldri eða forráðamaður",
         "Has parental authority": "Fer með forsjá",
         "No parental authority": "Fer ekki með forsjá",
-        "No parent or guardian is linked yet": "Ekkert foreldri eða forráðamaður er tengdur enn"
+        "No parent or guardian is linked yet": "Ekkert foreldri eða forráðamaður er tengdur enn",
+        "Teachers' notes": "Athugasemdir kennara",
+        "Only visible to the team": "Aðeins sýnilegt teyminu",
+        "No notes from teachers yet": "Engar athugasemdir frá kennurum enn",
+        "You": "Þú"
     },
     "plurals": null
 }

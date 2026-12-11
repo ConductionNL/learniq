@@ -702,7 +702,11 @@
         "Parent or guardian": "Γονέας ή κηδεμόνας",
         "Has parental authority": "Έχει γονική μέριμνα",
         "No parental authority": "Δεν έχει γονική μέριμνα",
-        "No parent or guardian is linked yet": "Δεν έχει συνδεθεί ακόμη γονέας ή κηδεμόνας"
+        "No parent or guardian is linked yet": "Δεν έχει συνδεθεί ακόμη γονέας ή κηδεμόνας",
+        "Teachers' notes": "Σημειώσεις εκπαιδευτικών",
+        "Only visible to the team": "Ορατό μόνο στην ομάδα",
+        "No notes from teachers yet": "Δεν υπάρχουν ακόμη σημειώσεις εκπαιδευτικών",
+        "You": "Εσείς"
     },
     "plurals": null
 }

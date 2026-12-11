@@ -556,7 +556,11 @@ OC.L10N.register(
         "Parent or guardian": "Родител или настойник",
         "Has parental authority": "Има родителски права",
         "No parental authority": "Няма родителски права",
-        "No parent or guardian is linked yet": "Все още няма свързан родител или настойник"
+        "No parent or guardian is linked yet": "Все още няма свързан родител или настойник",
+        "Teachers' notes": "Бележки на учителите",
+        "Only visible to the team": "Видимо само за екипа",
+        "No notes from teachers yet": "Все още няма бележки от учители",
+        "You": "Вие"
     },
     "nplurals=2; plural=(n != 1);"
 )

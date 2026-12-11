@@ -7400,7 +7400,11 @@ OC.L10N.register(
         "%s, today": "%s, vandaag",
         "Has parental authority": "Heeft gezag",
         "No parental authority": "Geen gezag",
-        "No parent or guardian is linked yet": "Er is nog geen ouder of verzorger gekoppeld"
+        "No parent or guardian is linked yet": "Er is nog geen ouder of verzorger gekoppeld",
+        "Teachers' notes": "Notities van docenten",
+        "Only visible to the team": "Alleen zichtbaar voor het team",
+        "No notes from teachers yet": "Nog geen notities van docenten",
+        "You": "U"
     },
     "nplurals=2; plural=(n != 1);"
 )

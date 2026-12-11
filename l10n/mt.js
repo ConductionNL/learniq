@@ -556,7 +556,11 @@ OC.L10N.register(
         "Parent or guardian": "Ġenitur jew gwardjan",
         "Has parental authority": "Għandu awtorità tal-ġenituri",
         "No parental authority": "Mingħajr awtorità tal-ġenituri",
-        "No parent or guardian is linked yet": "L-ebda ġenitur jew gwardjan għadu mhu marbut"
+        "No parent or guardian is linked yet": "L-ebda ġenitur jew gwardjan għadu mhu marbut",
+        "Teachers' notes": "Noti tal-għalliema",
+        "Only visible to the team": "Viżibbli għat-tim biss",
+        "No notes from teachers yet": "Għad m'hemmx noti mill-għalliema",
+        "You": "Inti"
     },
     "nplurals=4; plural=(n==1 ? 0 : n==0 || (n%100>1 && n%100<11) ? 1 : (n%100>10 && n%100<20) ? 2 : 3);"
 )

@@ -556,7 +556,11 @@ OC.L10N.register(
         "Parent or guardian": "Parent ou tuteur",
         "Has parental authority": "Détient l'autorité parentale",
         "No parental authority": "Sans autorité parentale",
-        "No parent or guardian is linked yet": "Aucun parent ou tuteur n'est encore lié"
+        "No parent or guardian is linked yet": "Aucun parent ou tuteur n'est encore lié",
+        "Teachers' notes": "Notes des enseignants",
+        "Only visible to the team": "Visible uniquement par l'équipe",
+        "No notes from teachers yet": "Aucune note des enseignants pour l'instant",
+        "You": "Vous"
     },
     "nplurals=2; plural=(n != 1);"
 )

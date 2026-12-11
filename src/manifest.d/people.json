@@ -4288,6 +4288,29 @@
 						}
 					},
 					{
+						"id": "lprof-teacher-notes",
+						"type": "record-list",
+						"title": "Teachers' notes",
+						"icon": "NoteTextOutline",
+						"_note": "Board vaartveld/LqDetail 'Notities van docenten, alleen zichtbaar voor het team': the pupil's dossier notes the team reads (confidentiality team-visible) plus the reader's own, the newest three in the order they were written (notes of GET /api/pupils/{ncUserId}/page, PupilNotes): per note the author's initials, a line naming the author with the subject they teach the group, or 'You', and the day, and the note itself. spec: openspec/specs/pupil-dossier/spec.md#requirement-the-pupils-page-opens-with-a-header-one-next-step-and-the-people-around-the-pupil",
+						"content": {
+							"endpointSource": {
+								"url": "/apps/learniq/api/pupils/@object.ncUserId/page",
+								"responsePath": "notes"
+							},
+							"presentation": "rows",
+							"title": "{line}",
+							"meta": "{body}",
+							"avatar": {
+								"text": "{author}",
+								"size": 32
+							},
+							"headerNote": "Only visible to the team",
+							"chevron": false,
+							"emptyText": "No notes from teachers yet"
+						}
+					},
+					{
 						"id": "board-history",
 						"type": "audit-trail",
 						"title": "Record history",
@@ -4312,6 +4335,7 @@
 									"widgetIds": [
 										"lprof-next-step",
 										"lprof-finals",
+										"lprof-teacher-notes",
 										"lprof-attendance",
 										"lprof-facts",
 										"lprof-hr",
@@ -4389,6 +4413,7 @@
 							"widgetIds": [
 								"lprof-next-step",
 								"lprof-finals",
+								"lprof-teacher-notes",
 								"lprof-attendance",
 								"lprof-facts",
 								"lprof-hr",

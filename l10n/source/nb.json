@@ -702,7 +702,11 @@
         "Parent or guardian": "Forelder eller verge",
         "Has parental authority": "Har foreldreansvar",
         "No parental authority": "Har ikke foreldreansvar",
-        "No parent or guardian is linked yet": "Ingen forelder eller verge er knyttet ennå"
+        "No parent or guardian is linked yet": "Ingen forelder eller verge er knyttet ennå",
+        "Teachers' notes": "Lærernes notater",
+        "Only visible to the team": "Bare synlig for teamet",
+        "No notes from teachers yet": "Ingen notater fra lærerne ennå",
+        "You": "Deg"
     },
     "plurals": null
 }

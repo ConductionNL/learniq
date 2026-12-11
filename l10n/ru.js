@@ -556,7 +556,11 @@ OC.L10N.register(
         "Parent or guardian": "Родитель или опекун",
         "Has parental authority": "Имеет родительские права",
         "No parental authority": "Без родительских прав",
-        "No parent or guardian is linked yet": "Родитель или опекун ещё не привязан"
+        "No parent or guardian is linked yet": "Родитель или опекун ещё не привязан",
+        "Teachers' notes": "Заметки учителей",
+        "Only visible to the team": "Видно только команде",
+        "No notes from teachers yet": "Заметок от учителей пока нет",
+        "You": "Вы"
     },
     "nplurals=4; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : n%10==0 || (n%10>=5 && n%10<=9) || (n%100>=11 && n%100<=14)? 2 : 3);"
 )

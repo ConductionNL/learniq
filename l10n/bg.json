@@ -121,7 +121,8 @@
         "Break": "Междучасие",
         "Nothing open": "Няма отворени",
         "%1$s, since %2$s": "%1$s, от %2$s",
-        "%s, today": "%s, днес"
+        "%s, today": "%s, днес",
+        "You": "Вие"
     },
     "plurals": null
 }

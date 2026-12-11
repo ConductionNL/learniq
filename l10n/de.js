@@ -556,7 +556,11 @@ OC.L10N.register(
         "Parent or guardian": "Elternteil oder Erziehungsberechtigte(r)",
         "Has parental authority": "Hat das Sorgerecht",
         "No parental authority": "Hat kein Sorgerecht",
-        "No parent or guardian is linked yet": "Noch kein Elternteil oder Erziehungsberechtigter verknüpft"
+        "No parent or guardian is linked yet": "Noch kein Elternteil oder Erziehungsberechtigter verknüpft",
+        "Teachers' notes": "Notizen der Lehrkräfte",
+        "Only visible to the team": "Nur für das Team sichtbar",
+        "No notes from teachers yet": "Noch keine Notizen von Lehrkräften",
+        "You": "Sie"
     },
     "nplurals=2; plural=(n != 1);"
 )

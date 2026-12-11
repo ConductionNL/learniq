@@ -556,7 +556,11 @@ OC.L10N.register(
         "Parent or guardian": "Forælder eller værge",
         "Has parental authority": "Har forældremyndighed",
         "No parental authority": "Har ikke forældremyndighed",
-        "No parent or guardian is linked yet": "Der er endnu ikke knyttet en forælder eller værge"
+        "No parent or guardian is linked yet": "Der er endnu ikke knyttet en forælder eller værge",
+        "Teachers' notes": "Lærernes noter",
+        "Only visible to the team": "Kun synlig for teamet",
+        "No notes from teachers yet": "Ingen noter fra lærerne endnu",
+        "You": "Dig"
     },
     "nplurals=2; plural=(n != 1);"
 )

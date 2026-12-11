@@ -556,7 +556,11 @@ OC.L10N.register(
         "Parent or guardian": "Encarregado de educação",
         "Has parental authority": "Tem responsabilidades parentais",
         "No parental authority": "Sem responsabilidades parentais",
-        "No parent or guardian is linked yet": "Ainda não há nenhum encarregado de educação associado"
+        "No parent or guardian is linked yet": "Ainda não há nenhum encarregado de educação associado",
+        "Teachers' notes": "Notas dos professores",
+        "Only visible to the team": "Visível apenas para a equipa",
+        "No notes from teachers yet": "Ainda não há notas dos professores",
+        "You": "Você"
     },
     "nplurals=2; plural=(n != 1);"
 )

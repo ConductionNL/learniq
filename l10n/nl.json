@@ -2620,7 +2620,8 @@
         "next": "straks",
         "Nothing open": "Niets open",
         "%1$s, since %2$s": "%1$s, sinds %2$s",
-        "%s, today": "%s, vandaag"
+        "%s, today": "%s, vandaag",
+        "You": "U"
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"

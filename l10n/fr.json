@@ -117,7 +117,8 @@
         "Break": "Pause",
         "Nothing open": "Rien en attente",
         "%1$s, since %2$s": "%1$s, depuis %2$s",
-        "%s, today": "%s, aujourd’hui"
+        "%s, today": "%s, aujourd’hui",
+        "You": "Vous"
     },
     "plurals": null
 }

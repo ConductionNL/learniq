@@ -120,7 +120,8 @@
         "Break": "Pushim",
         "Nothing open": "Asgjë e hapur",
         "%1$s, since %2$s": "%1$s, që nga %2$s",
-        "%s, today": "%s, sot"
+        "%s, today": "%s, sot",
+        "You": "Ju"
     },
     "plurals": null
 }

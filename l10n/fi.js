@@ -556,7 +556,11 @@ OC.L10N.register(
         "Parent or guardian": "Huoltaja",
         "Has parental authority": "On huoltaja",
         "No parental authority": "Ei huoltajuutta",
-        "No parent or guardian is linked yet": "Huoltajaa ei ole vielä liitetty"
+        "No parent or guardian is linked yet": "Huoltajaa ei ole vielä liitetty",
+        "Teachers' notes": "Opettajien muistiinpanot",
+        "Only visible to the team": "Näkyy vain tiimille",
+        "No notes from teachers yet": "Opettajilta ei ole vielä muistiinpanoja",
+        "You": "Sinä"
     },
     "nplurals=2; plural=(n != 1);"
 )

@@ -556,7 +556,11 @@ OC.L10N.register(
         "Parent or guardian": "Roditelj ili skrbnik",
         "Has parental authority": "Ima roditeljsku skrb",
         "No parental authority": "Nema roditeljsku skrb",
-        "No parent or guardian is linked yet": "Još nije povezan nijedan roditelj ili skrbnik"
+        "No parent or guardian is linked yet": "Još nije povezan nijedan roditelj ili skrbnik",
+        "Teachers' notes": "Bilješke nastavnika",
+        "Only visible to the team": "Vidljivo samo timu",
+        "No notes from teachers yet": "Još nema bilješki nastavnika",
+        "You": "Vi"
     },
     "nplurals=3; plural=n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2;"
 )

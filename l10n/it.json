@@ -120,7 +120,8 @@
         "Break": "Intervallo",
         "Nothing open": "Niente in sospeso",
         "%1$s, since %2$s": "%1$s, dal %2$s",
-        "%s, today": "%s, oggi"
+        "%s, today": "%s, oggi",
+        "You": "Lei"
     },
     "plurals": null
 }

@@ -118,7 +118,8 @@
         "Break": "Pause",
         "Nothing open": "Nichts offen",
         "%1$s, since %2$s": "%1$s, seit %2$s",
-        "%s, today": "%s, heute"
+        "%s, today": "%s, heute",
+        "You": "Sie"
     },
     "plurals": null
 }

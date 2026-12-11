@@ -1635,6 +1635,7 @@ class SchoolYear:
         add_mentor_group_day(self.b)
         add_colleague_note(self.b)
         add_school_talks(self.b)
+        add_teacher_notes_on_fenna(self.b)
 
     def assemble(self) -> dict:
         """The profile file's content, without the private working fields."""
@@ -2341,6 +2342,27 @@ def add_colleague_note(b: Builder) -> None:
     })
 
 
+
+
+def add_teacher_notes_on_fenna(b: Builder) -> None:
+    """Board vaartveld/LqDetail 'Notities van docenten' (alleen zichtbaar voor het team): two team-visible notes on
+    Fenna de Jong in the week before the story Monday. Her wiskunde A teacher writes on Thursday 1 October that she
+    gets stuck on chapter 2's formulas and the Tuesday steunles would help (her 4,7 on the chapter 1 and 2 test);
+    her mentor writes on Friday 2 October that they talked after the lesson and Fenna goes to the steunles and wants
+    to talk about it at the mentor talk. Added last and draws no random number, so no earlier uuid or value moves.
+    """
+    fenna = next(p for p in b.buckets["learner-profile"] if (p.get("givenName"), p.get("familyName")) == ("Fenna", "de Jong"))
+    care_team = [ZORG, STORY_MENTOR]
+    b.add("dossier-note", {
+        "learnerId": fenna["ncUserId"], "authorId": STORY_TEACHERS["WA"], "date": "2026-10-01", "category": "observation",
+        "body": "Fenna werkt hard, maar loopt vast op de formules uit hoofdstuk 2. De steunles op dinsdag zou haar helpen.",
+        "confidentiality": "team-visible", "careTeamUserIds": care_team,
+    })
+    b.add("dossier-note", {
+        "learnerId": fenna["ncUserId"], "authorId": STORY_MENTOR, "date": "2026-10-02", "category": "conversation",
+        "body": "Na de les met Fenna gesproken. Ze gaat dinsdag naar de steunles en wil het er in het mentorgesprek over hebben.",
+        "confidentiality": "team-visible", "careTeamUserIds": care_team,
+    })
 
 # The share of each class that has chosen a mentor-talk time on the story Monday: a head's Today reads the school's
 # talks as board vaartveld/LqRoleC draws them ("214 van 342 gesprekken gepland", 63%).

@@ -556,7 +556,11 @@ OC.L10N.register(
         "Parent or guardian": "Părinte sau tutore",
         "Has parental authority": "Are autoritate părintească",
         "No parental authority": "Fără autoritate părintească",
-        "No parent or guardian is linked yet": "Niciun părinte sau tutore nu este încă asociat"
+        "No parent or guardian is linked yet": "Niciun părinte sau tutore nu este încă asociat",
+        "Teachers' notes": "Notițele profesorilor",
+        "Only visible to the team": "Vizibil doar pentru echipă",
+        "No notes from teachers yet": "Încă nu există notițe de la profesori",
+        "You": "Dvs."
     },
     "nplurals=3; plural=(n==1?0:(((n%100>19)||((n%100==0)&&(n!=0)))?2:1));"
 )

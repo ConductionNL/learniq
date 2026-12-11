@@ -121,7 +121,8 @@
         "Break": "Intervalo",
         "Nothing open": "Nada em aberto",
         "%1$s, since %2$s": "%1$s, desde %2$s",
-        "%s, today": "%s, hoje"
+        "%s, today": "%s, hoje",
+        "You": "Você"
     },
     "plurals": null
 }

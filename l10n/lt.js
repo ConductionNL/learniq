@@ -556,7 +556,11 @@ OC.L10N.register(
         "Parent or guardian": "Tėvas, motina ar globėjas",
         "Has parental authority": "Turi tėvų valdžią",
         "No parental authority": "Neturi tėvų valdžios",
-        "No parent or guardian is linked yet": "Dar nesusietas joks tėvas, motina ar globėjas"
+        "No parent or guardian is linked yet": "Dar nesusietas joks tėvas, motina ar globėjas",
+        "Teachers' notes": "Mokytojų pastabos",
+        "Only visible to the team": "Matoma tik komandai",
+        "No notes from teachers yet": "Mokytojų pastabų dar nėra",
+        "You": "Jūs"
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

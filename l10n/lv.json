@@ -137,7 +137,8 @@
         "Break": "Starpbrīdis",
         "Nothing open": "Nekas nav atvērts",
         "%1$s, since %2$s": "%1$s, kopš %2$s",
-        "%s, today": "%s, šodien"
+        "%s, today": "%s, šodien",
+        "You": "Jūs"
     },
     "plurals": null,
     "pluralForm": "nplurals=3; plural=(n==0 ? 0 : n%10==1 && n%100!=11 ? 1 : 2);"

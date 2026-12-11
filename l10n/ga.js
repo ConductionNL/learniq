@@ -556,7 +556,11 @@ OC.L10N.register(
         "Parent or guardian": "Tuismitheoir nó caomhnóir",
         "Has parental authority": "Tá údarás tuismitheora aige",
         "No parental authority": "Gan údarás tuismitheora",
-        "No parent or guardian is linked yet": "Níl aon tuismitheoir ná caomhnóir nasctha fós"
+        "No parent or guardian is linked yet": "Níl aon tuismitheoir ná caomhnóir nasctha fós",
+        "Teachers' notes": "Nótaí na múinteoirí",
+        "Only visible to the team": "Infheicthe don fhoireann amháin",
+        "No notes from teachers yet": "Níl aon nótaí ó mhúinteoirí fós",
+        "You": "Tusa"
     },
     "nplurals=3; plural=(n==1 ? 0 : n==2 ? 1 : 2);"
 )

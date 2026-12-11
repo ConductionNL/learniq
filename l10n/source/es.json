@@ -702,7 +702,11 @@
         "Parent or guardian": "Padre, madre o tutor",
         "Has parental authority": "Tiene la patria potestad",
         "No parental authority": "Sin patria potestad",
-        "No parent or guardian is linked yet": "Todavía no hay ningún padre, madre o tutor vinculado"
+        "No parent or guardian is linked yet": "Todavía no hay ningún padre, madre o tutor vinculado",
+        "Teachers' notes": "Notas de los docentes",
+        "Only visible to the team": "Solo visible para el equipo",
+        "No notes from teachers yet": "Aún no hay notas de los docentes",
+        "You": "Usted"
     },
     "plurals": null
 }
