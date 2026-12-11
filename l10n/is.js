@@ -540,7 +540,12 @@ OC.L10N.register(
         "%1$s of %2$s subjects sufficient": "%1$s af %2$s fögum fullnægjandi",
         "No days absent": "Engir fjarvistardagar",
         "last on %s": "síðast %s",
-        "{ageYears} years": "{ageYears} ára"
+        "{ageYears} years": "{ageYears} ára",
+        "next": "næst",
+        "Filled in": "Útfyllt",
+        "To fill in": "Á eftir að fylla út",
+        "Test": "Próf",
+        "Break": "Frímínútur"
     },
     "nplurals=2; plural=(n != 1);"
 )

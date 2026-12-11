@@ -540,7 +540,12 @@ OC.L10N.register(
         "%1$s of %2$s subjects sufficient": "%1$s no %2$s priekšmetiem pietiekami",
         "No days absent": "Nav kavēto dienu",
         "last on %s": "pēdējo reizi %s",
-        "{ageYears} years": "{ageYears} gadi"
+        "{ageYears} years": "{ageYears} gadi",
+        "next": "nākamā",
+        "Filled in": "Aizpildīts",
+        "To fill in": "Jāaizpilda",
+        "Test": "Pārbaudes darbs",
+        "Break": "Starpbrīdis"
     },
     "nplurals=3; plural=(n==0 ? 0 : n%10==1 && n%100!=11 ? 1 : 2);"
 )

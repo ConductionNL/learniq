@@ -7389,7 +7389,8 @@ OC.L10N.register(
         "%1$s of %2$s subjects sufficient": "%1$s van %2$s vakken voldoende",
         "No days absent": "Geen dagen afwezig",
         "last on %s": "laatst op %s",
-        "{ageYears} years": "{ageYears} jaar"
+        "{ageYears} years": "{ageYears} jaar",
+        "next": "straks"
     },
     "nplurals=2; plural=(n != 1);"
 )

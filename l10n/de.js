@@ -540,7 +540,12 @@ OC.L10N.register(
         "%1$s of %2$s subjects sufficient": "%1$s von %2$s Fächern ausreichend",
         "No days absent": "Keine Fehltage",
         "last on %s": "zuletzt am %s",
-        "{ageYears} years": "{ageYears} Jahre"
+        "{ageYears} years": "{ageYears} Jahre",
+        "next": "als Nächstes",
+        "Filled in": "Ausgefüllt",
+        "To fill in": "Noch ausfüllen",
+        "Test": "Test",
+        "Break": "Pause"
     },
     "nplurals=2; plural=(n != 1);"
 )

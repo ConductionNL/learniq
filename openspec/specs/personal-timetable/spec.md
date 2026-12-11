@@ -226,6 +226,14 @@ learniq MUST offer a week page with the working days as columns and the school's
 - **AND** any other segment opens on the week list as before
 - @e2e exclude as above
 
+#### Scenario: Today's registers, a test, the breaks and her next lesson
+- **GIVEN** it is Monday 11:00 and Sanne's first hour of today has a filled register and her second none, her Wednesday fifth hour holds a test and her next lesson is the fourth hour
+- **WHEN** she opens Weekrooster
+- **THEN** the first hour reads the pill "Ingevuld", the second "Nog invullen", Wednesday's fifth hour "Toets", and the fourth hour is outlined and its line ends in "straks"
+- **AND** a band "Pauze · 10:10–10:30" lies across the week wherever a quarter of an hour or more falls between two lesson hours
+- **AND** the register pill is given only for a started lesson of today that she teaches; a lesson's change (cancelled, cover, another room) goes before it
+- @e2e exclude as above
+
 ### Requirement: A training planner sees this week's course days with their occupancy
 
 For a training provider, Today MUST show this week's five days with each course day's course, trainer, room and occupancy "{booked} van {capacity}" with a bar, and a day without a course day MUST read so in words.

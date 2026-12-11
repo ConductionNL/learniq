@@ -6907,7 +6907,8 @@
         "%1$s of %2$s subjects sufficient": "%1$s of %2$s subjects sufficient",
         "No days absent": "No days absent",
         "last on %s": "last on %s",
-        "{ageYears} years": "{ageYears} years"
+        "{ageYears} years": "{ageYears} years",
+        "next": "next"
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"

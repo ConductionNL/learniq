@@ -168,12 +168,101 @@ function isOnlineLink(place) {
  *
  * @param {Array<object>} sessions The week's sessions.
  * @param {(text: string, vars?: object) => string} translate The translate function.
+ * @param {Date|null} now Now, to mark the next lesson (`current`, "next" on its line); null marks none.
  * @return {Array<object>} The entries; `session` is the session itself.
  * @spec openspec/specs/personal-timetable/spec.md#requirement-a-teacher-reads-her-week-as-day-columns-and-lesson-hours
  */
-export function weekGridItems(sessions, translate) {
+export function weekGridItems(sessions, translate, now = null) {
 	const list = Array.isArray(sessions) ? sessions : []
-	return list.map((session) => gridItem(session, translate)).filter((item) => item !== null)
+	const nextId = now instanceof Date ? nextLessonId(list, now) : null
+	return list.map((session) => gridItem(session, translate, nextId)).filter((item) => item !== null)
+}
+
+/**
+ * The id of the first lesson still to start that is not cancelled, or null.
+ *
+ * @param {Array<object>} sessions The week's sessions.
+ * @param {Date} now Now.
+ * @return {string|null}
+ * @spec openspec/specs/personal-timetable/spec.md#requirement-a-teacher-reads-her-week-as-day-columns-and-lesson-hours
+ */
+export function nextLessonId(sessions, now) {
+	let next = null
+	let nextTs = Infinity
+	for (const session of Array.isArray(sessions) ? sessions : []) {
+		const ts = Date.parse(session?.startsAt ?? '')
+		if (Number.isNaN(ts) || ts <= now.getTime() || session.lifecycle === 'cancelled' || session.id === undefined) {
+			continue
+		}
+		if (ts < nextTs) {
+			nextTs = ts
+			next = String(session.id)
+		}
+	}
+	return next
+}
+
+/**
+ * The pill of a lesson: its change first (cancelled, cover, moved), else what
+ * today's register says ("Ingevuld", "Nog invullen"), else its test.
+ *
+ * @param {object} session The session.
+ * @param {(text: string, vars?: object) => string} translate The translate function.
+ * @return {{label: string, variant: string}|null}
+ * @spec openspec/specs/personal-timetable/spec.md#requirement-a-teacher-reads-her-week-as-day-columns-and-lesson-hours
+ */
+export function lessonPill(session, translate) {
+	const change = changePill(session, translate)
+	if (change !== null) {
+		return change
+	}
+	if (session?.register === 'filled') {
+		return { label: translate('Filled in'), variant: 'done' }
+	}
+	if (session?.register === 'open') {
+		return { label: translate('To fill in'), variant: 'changed' }
+	}
+	if (session?.test === true) {
+		return { label: translate('Test'), variant: 'info' }
+	}
+	return null
+}
+
+/** The shortest gap between two lesson hours drawn as a break. */
+const BREAK_MINUTES = 15
+
+/**
+ * The lesson-hour rows with a break band wherever a quarter of an hour or
+ * more falls between one hour's end and the next hour's start ("Pauze ·
+ * 10:10–10:30" on board vaartveld/LqBoard).
+ *
+ * @param {Array<object>} rows The rows of lessonHourRows().
+ * @param {(text: string, vars?: object) => string} translate The translate function.
+ * @return {Array<object>} The rows, breaks included (`kind: 'break'`).
+ * @spec openspec/specs/personal-timetable/spec.md#requirement-a-teacher-reads-her-week-as-day-columns-and-lesson-hours
+ */
+export function withBreaks(rows, translate) {
+	const out = []
+	let previous = null
+	for (const row of Array.isArray(rows) ? rows : []) {
+		if (previous !== null && minutesOf(row.start) - minutesOf(previous.end) >= BREAK_MINUTES) {
+			out.push({ key: `break-${previous.end}`, label: translate('Break'), start: previous.end, end: row.start, kind: 'break' })
+		}
+		out.push(row)
+		previous = row
+	}
+	return out
+}
+
+/**
+ * Minutes since midnight of an `HH:MM` clock, or NaN.
+ *
+ * @param {string} clock The clock.
+ * @return {number}
+ */
+function minutesOf(clock) {
+	const match = /^(\d{2}):(\d{2})$/.exec(typeof clock === 'string' ? clock : '')
+	return match === null ? Number.NaN : (Number(match[1]) * 60) + Number(match[2])
 }
 
 /**
@@ -181,17 +270,19 @@ export function weekGridItems(sessions, translate) {
  *
  * @param {object} session The session.
  * @param {(text: string, vars?: object) => string} translate The translate function.
+ * @param {string|null} nextId The id of the next lesson, or null.
  * @return {object|null} The entry.
  * @spec openspec/specs/personal-timetable/spec.md#requirement-a-teacher-reads-her-week-as-day-columns-and-lesson-hours
  */
-function gridItem(session, translate) {
+function gridItem(session, translate, nextId = null) {
 	const start = clockOf(session?.startsAt)
 	const date = dayOf(session?.startsAt)
 	if (start === '' || date === '') {
 		return null
 	}
-	const pill = changePill(session, translate)
+	const pill = lessonPill(session, translate)
 	const group = groupName(session)
+	const current = nextId !== null && String(session.id) === nextId
 	const title = textOf(session.title)
 	// Board vaartveld/LqBoard: the group leads ("H4b"), the subject and the
 	// room follow on one line ("Nederlands · 1.12"). Without a group the
@@ -203,8 +294,9 @@ function gridItem(session, translate) {
 		date,
 		row: start,
 		title: lead,
-		meta: [subject, placeLine(session, pill, translate)].filter((part) => part !== '').join(' · '),
+		meta: [subject, placeLine(session, changePill(session, translate), translate), current ? translate('next') : ''].filter((part) => part !== '').join(' · '),
 		pill,
+		current,
 		session,
 	}
 }

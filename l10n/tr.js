@@ -540,7 +540,12 @@ OC.L10N.register(
         "%1$s of %2$s subjects sufficient": "%2$s dersten %1$s yeterli",
         "No days absent": "Devamsızlık günü yok",
         "last on %s": "son olarak %s",
-        "{ageYears} years": "{ageYears} yaş"
+        "{ageYears} years": "{ageYears} yaş",
+        "next": "sıradaki",
+        "Filled in": "Dolduruldu",
+        "To fill in": "Doldurulacak",
+        "Test": "Sınav",
+        "Break": "Teneffüs"
     },
     "nplurals=2; plural=(n != 1);"
 )

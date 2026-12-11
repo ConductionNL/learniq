@@ -540,7 +540,12 @@ OC.L10N.register(
         "%1$s of %2$s subjects sufficient": "%1$s af %2$s fag bestået",
         "No days absent": "Ingen fraværsdage",
         "last on %s": "senest %s",
-        "{ageYears} years": "{ageYears} år"
+        "{ageYears} years": "{ageYears} år",
+        "next": "næste",
+        "Filled in": "Udfyldt",
+        "To fill in": "Skal udfyldes",
+        "Test": "Prøve",
+        "Break": "Frikvarter"
     },
     "nplurals=2; plural=(n != 1);"
 )

@@ -33,8 +33,11 @@ declare(strict_types=1);
 
 namespace OCA\Learniq\Service;
 
+use DateTimeImmutable;
+use DateTimeZone;
 use OCA\Learniq\Kernel\Contracts\PersonalTimetableServiceInterface;
 use OCA\Learniq\Kernel\Contracts\TimetableSourceResolverInterface;
+use OCA\Learniq\Service\Attendance\RollCallReader;
 use OCA\Learniq\Support\ObjectRow;
 use OCA\OpenRegister\Service\ObjectService;
 use Psr\Log\LoggerInterface;
@@ -68,6 +71,13 @@ class PersonalTimetableService implements PersonalTimetableServiceInterface {
 	private readonly ObjectRow $objectRow;
 
 	/**
+	 * Today's registers and the week's tests on the lessons.
+	 *
+	 * @var WeekLessonStates
+	 */
+	private readonly WeekLessonStates $states;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ObjectService           $objectService OR object query service (RBAC-scoped).
@@ -82,6 +92,7 @@ class PersonalTimetableService implements PersonalTimetableServiceInterface {
 		private readonly LoggerInterface $logger,
 	) {
 		$this->objectRow = new ObjectRow();
+		$this->states    = new WeekLessonStates(objectService: $objectService, register: new RollCallReader(objectService: $objectService));
 	}//end __construct()
 
 	/**
@@ -144,6 +155,12 @@ class PersonalTimetableService implements PersonalTimetableServiceInterface {
 		// Each lesson names its group, so the week grid leads with "H4b"
 		// (board vaartveld/LqBoard).
 		$sessions = $this->withCohortNames(sessions: $sessions);
+		// Today's registers and the week's tests, for the grid's pills (board vaartveld/LqBoard).
+		$sessions = $this->states->annotate(
+			sessions: $sessions,
+			now: new DateTimeImmutable(),
+			zone: new DateTimeZone(date_default_timezone_get())
+		);
 
 		return [
 			'sessions' => $sessions,

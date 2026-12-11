@@ -540,7 +540,12 @@ OC.L10N.register(
         "%1$s of %2$s subjects sufficient": "%1$s as %2$s ábhar sásúil",
         "No days absent": "Gan aon lá as láthair",
         "last on %s": "an uair dheireanach %s",
-        "{ageYears} years": "{ageYears} bliana"
+        "{ageYears} years": "{ageYears} bliana",
+        "next": "ar ball",
+        "Filled in": "Líonta",
+        "To fill in": "Le líonadh",
+        "Test": "Scrúdú",
+        "Break": "Sos"
     },
     "nplurals=3; plural=(n==1 ? 0 : n==2 ? 1 : 2);"
 )

@@ -113,7 +113,12 @@
         ],
         "%1$s of %2$s subjects sufficient": "%1$s af %2$s fögum fullnægjandi",
         "No days absent": "Engir fjarvistardagar",
-        "last on %s": "síðast %s"
+        "last on %s": "síðast %s",
+        "next": "næst",
+        "Filled in": "Útfyllt",
+        "To fill in": "Á eftir að fylla út",
+        "Test": "Próf",
+        "Break": "Frímínútur"
     },
     "plurals": null
 }

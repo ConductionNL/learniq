@@ -540,7 +540,12 @@ OC.L10N.register(
         "%1$s of %2$s subjects sufficient": "%1$s nga %2$s lëndë të mjaftueshme",
         "No days absent": "Asnjë ditë mungesë",
         "last on %s": "herën e fundit më %s",
-        "{ageYears} years": "{ageYears} vjeç"
+        "{ageYears} years": "{ageYears} vjeç",
+        "next": "në vazhdim",
+        "Filled in": "Plotësuar",
+        "To fill in": "Për t'u plotësuar",
+        "Test": "Test",
+        "Break": "Pushim"
     },
     "nplurals=2; plural=(n != 1);"
 )

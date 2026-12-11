@@ -540,7 +540,12 @@ OC.L10N.register(
         "%1$s of %2$s subjects sufficient": "%1$s minn %2$s suġġetti biżżejjed",
         "No days absent": "L-ebda ġurnata assenti",
         "last on %s": "l-aħħar darba %s",
-        "{ageYears} years": "{ageYears} sena"
+        "{ageYears} years": "{ageYears} sena",
+        "next": "li jmiss",
+        "Filled in": "Mimli",
+        "To fill in": "Irid jimtela",
+        "Test": "Test",
+        "Break": "Brejk"
     },
     "nplurals=4; plural=(n==1 ? 0 : n==0 || (n%100>1 && n%100<11) ? 1 : (n%100>10 && n%100<20) ? 2 : 3);"
 )

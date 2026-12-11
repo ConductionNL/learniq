@@ -41,7 +41,9 @@
                         }
                     ],
                     "canAddNote": false,
-                    "cohortName": "4H1"
+                    "cohortName": "4H1",
+                    "test": false,
+                    "register": ""
                 },
                 {
                     "id": "s-3",
@@ -69,7 +71,9 @@
                     "onlineMeetingUrl": null,
                     "notes": [],
                     "canAddNote": false,
-                    "cohortName": "5V2"
+                    "cohortName": "5V2",
+                    "test": false,
+                    "register": ""
                 },
                 {
                     "id": "s-9",
@@ -97,7 +101,9 @@
                     "onlineMeetingUrl": null,
                     "notes": [],
                     "canAddNote": false,
-                    "cohortName": ""
+                    "cohortName": "",
+                    "test": false,
+                    "register": ""
                 }
             ],
             "source": "fake"
@@ -202,7 +208,9 @@
                         }
                     ],
                     "canAddNote": true,
-                    "cohortName": "4H1"
+                    "cohortName": "4H1",
+                    "test": false,
+                    "register": ""
                 }
             ],
             "source": "fake"
@@ -289,7 +297,9 @@
                         }
                     ],
                     "canAddNote": true,
-                    "cohortName": "5V2"
+                    "cohortName": "5V2",
+                    "test": false,
+                    "register": ""
                 }
             ],
             "source": "fake"
@@ -376,7 +386,9 @@
                         }
                     ],
                     "canAddNote": true,
-                    "cohortName": "5V2"
+                    "cohortName": "5V2",
+                    "test": false,
+                    "register": ""
                 }
             ],
             "source": "fake"
@@ -461,7 +473,9 @@
                         }
                     ],
                     "canAddNote": true,
-                    "cohortName": "5V2"
+                    "cohortName": "5V2",
+                    "test": false,
+                    "register": ""
                 }
             ],
             "source": "fake"

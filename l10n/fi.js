@@ -540,7 +540,12 @@ OC.L10N.register(
         "%1$s of %2$s subjects sufficient": "%1$s/%2$s ainetta hyväksytty",
         "No days absent": "Ei poissaolopäiviä",
         "last on %s": "viimeksi %s",
-        "{ageYears} years": "{ageYears} vuotta"
+        "{ageYears} years": "{ageYears} vuotta",
+        "next": "seuraavaksi",
+        "Filled in": "Täytetty",
+        "To fill in": "Täyttämättä",
+        "Test": "Koe",
+        "Break": "Välitunti"
     },
     "nplurals=2; plural=(n != 1);"
 )
