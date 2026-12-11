@@ -1,0 +1,202 @@
+<?php
+
+/**
+ * Learniq Pupil Figures
+ *
+ * The key figures at the top of a pupil's page, as board vaartveld/LqDetail
+ * draws them: the average with how many subjects are sufficient ("6,7 · 7 van
+ * 8 vakken voldoende"), present this year with the days absent ("98% · 1 dag
+ * afwezig") and the times late with the last one ("2 keer · laatst op ma 28
+ * sep"). Pure: the records, the school days and the words are passed in.
+ *
+ * @category Service
+ * @package  OCA\Learniq\Service\Pupil
+ *
+ * @author    Conduction Development Team <dev@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ *
+ * @version GIT: <git-id>
+ *
+ * @link https://conduction.nl
+ *
+ * @spec openspec/specs/pupil-dossier/spec.md#requirement-the-pupils-page-opens-with-a-header-one-next-step-and-the-people-around-the-pupil
+ */
+
+declare(strict_types=1);
+
+namespace OCA\Learniq\Service\Pupil;
+
+use DateTimeImmutable;
+use DateTimeZone;
+use IntlDateFormatter;
+use OCP\IL10N;
+
+/**
+ * Works out a pupil's key figures and words their lines.
+ *
+ * @spec openspec/specs/pupil-dossier/spec.md#requirement-the-pupils-page-opens-with-a-header-one-next-step-and-the-people-around-the-pupil
+ */
+class PupilFigures {
+
+	/**
+	 * The figures and their lines.
+	 *
+	 * @param list<array<string, mixed>> $grades     The pupil's grade entries.
+	 * @param array<string, mixed>|null  $summary    This school year's attendance summary, or null.
+	 * @param int|null                   $schoolDays The school days held this school year up to today.
+	 * @param list<array<string, mixed>> $lateMarks  The pupil's register marks of being late.
+	 * @param IL10N                      $l10n       Words.
+	 * @param DateTimeZone               $zone       The school's zone, for the last late day.
+	 *
+	 * @return array{average: float|null, averageLine: string, presentPercent: int|null, presentLine: string, lateCount: int, lateLine: string}
+	 *
+	 * @spec openspec/specs/pupil-dossier/spec.md#requirement-the-pupils-page-opens-with-a-header-one-next-step-and-the-people-around-the-pupil
+	 */
+	public static function of(array $grades, ?array $summary, ?int $schoolDays, array $lateMarks, IL10N $l10n, DateTimeZone $zone): array {
+		$bySubject = self::subjectAverages(grades: $grades);
+		$average   = self::average(grades: $grades);
+		$sufficient = count(array_filter($bySubject, static fn (float $value): bool => $value >= PupilList::INSUFFICIENT_BELOW));
+
+		$absentDays = (int)($summary['absentDays'] ?? 0);
+		$lateCount  = max((int)($summary['lateCount'] ?? 0), count($lateMarks));
+		$lastLate   = self::lastLate(marks: $lateMarks, zone: $zone);
+
+		$averageLine = '';
+		if ($bySubject !== []) {
+			$averageLine = $l10n->t('%1$s of %2$s subjects sufficient', [(string)$sufficient, (string)count($bySubject)]);
+		}
+
+		$presentLine = $l10n->n('%n day absent', '%n days absent', $absentDays);
+		if ($absentDays === 0) {
+			$presentLine = $l10n->t('No days absent');
+		}
+
+		$lateLine = '';
+		if ($lastLate !== null) {
+			$lateLine = $l10n->t('last on %s', [self::shortDay(date: $lastLate, l10n: $l10n)]);
+		}
+
+		return [
+			'average'        => $average,
+			'averageLine'    => $averageLine,
+			'presentPercent' => PupilList::presentPercent(schoolDays: $schoolDays, absentDays: $absentDays),
+			'presentLine'    => $presentLine,
+			'lateCount'      => $lateCount,
+			'lateLine'       => $lateLine,
+		];
+	}//end of()
+
+	/**
+	 * The weighted average of the counting grades, one decimal, or null without any.
+	 *
+	 * @param list<array<string, mixed>> $grades The grade entries.
+	 *
+	 * @return float|null
+	 */
+	private static function average(array $grades): ?float {
+		$sum = 0.0;
+		$weights = 0.0;
+		foreach ($grades as $entry) {
+			$value = PupilList::countingValue(entry: $entry);
+			if ($value === null) {
+				continue;
+			}
+
+			$weight = PupilList::weightOf(entry: $entry);
+			$sum += ($value * $weight);
+			$weights += $weight;
+		}
+
+		if ($weights <= 0) {
+			return null;
+		}
+
+		return round($sum / $weights, 1);
+	}//end average()
+
+	/**
+	 * The weighted average per subject (course name, else course id) of the counting grades.
+	 *
+	 * @param list<array<string, mixed>> $grades The grade entries.
+	 *
+	 * @return array<string, float>
+	 */
+	private static function subjectAverages(array $grades): array {
+		$sums = [];
+		$weights = [];
+		foreach ($grades as $entry) {
+			$value = PupilList::countingValue(entry: $entry);
+			$subject = trim((string)($entry['courseName'] ?? ''));
+			if ($subject === '') {
+				$subject = (string)($entry['courseId'] ?? '');
+			}
+
+			if ($value === null || $subject === '') {
+				continue;
+			}
+
+			$weight = PupilList::weightOf(entry: $entry);
+			$sums[$subject] = (($sums[$subject] ?? 0.0) + ($value * $weight));
+			$weights[$subject] = (($weights[$subject] ?? 0.0) + $weight);
+		}
+
+		$averages = [];
+		foreach ($sums as $subject => $sum) {
+			$averages[$subject] = round($sum / $weights[$subject], 1);
+		}
+
+		return $averages;
+	}//end subjectAverages()
+
+	/**
+	 * The day of the latest late mark, in the school's zone, or null.
+	 *
+	 * @param list<array<string, mixed>> $marks The late marks.
+	 * @param DateTimeZone               $zone  The school's zone.
+	 *
+	 * @return DateTimeImmutable|null
+	 */
+	private static function lastLate(array $marks, DateTimeZone $zone): ?DateTimeImmutable {
+		$latest = null;
+		foreach ($marks as $mark) {
+			$stamp = strtotime((string)($mark['markedAt'] ?? ''));
+			if ($stamp !== false && ($latest === null || $stamp > $latest)) {
+				$latest = $stamp;
+			}
+		}
+
+		if ($latest === null) {
+			return null;
+		}
+
+		return (new DateTimeImmutable('@' . $latest))->setTimezone($zone);
+	}//end lastLate()
+
+	/**
+	 * A day as "ma 28 sep" in the reader's language.
+	 *
+	 * @param DateTimeImmutable $date The day.
+	 * @param IL10N             $l10n The reader's language.
+	 *
+	 * @return string
+	 */
+	private static function shortDay(DateTimeImmutable $date, IL10N $l10n): string {
+		$formatter = new IntlDateFormatter(
+			$l10n->getLocaleCode(),
+			IntlDateFormatter::NONE,
+			IntlDateFormatter::NONE,
+			$date->getTimezone(),
+			null,
+			'EEE d MMM'
+		);
+		$text = $formatter->format($date);
+		if ($text === false) {
+			return $date->format('Y-m-d');
+		}
+
+		return str_replace('.', '', $text);
+	}//end shortDay()
+}//end class

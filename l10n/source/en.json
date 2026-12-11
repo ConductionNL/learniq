@@ -6903,7 +6903,11 @@
         "_%n time late_::_%n times late_": [
             "%n time late",
             "%n times late"
-        ]
+        ],
+        "%1$s of %2$s subjects sufficient": "%1$s of %2$s subjects sufficient",
+        "No days absent": "No days absent",
+        "last on %s": "last on %s",
+        "{ageYears} years": "{ageYears} years"
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"

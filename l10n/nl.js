@@ -7385,7 +7385,11 @@ OC.L10N.register(
         "{date}, {time}": "{date}, {time} uur",
         "_%n subject insufficient_::_%n subjects insufficient_": ["%n vak onvoldoende","%n vakken onvoldoende"],
         "_%n day absent_::_%n days absent_": ["%n dag afwezig","%n dagen afwezig"],
-        "_%n time late_::_%n times late_": ["%n keer te laat","%n keer te laat"]
+        "_%n time late_::_%n times late_": ["%n keer te laat","%n keer te laat"],
+        "%1$s of %2$s subjects sufficient": "%1$s van %2$s vakken voldoende",
+        "No days absent": "Geen dagen afwezig",
+        "last on %s": "laatst op %s",
+        "{ageYears} years": "{ageYears} jaar"
     },
     "nplurals=2; plural=(n != 1);"
 )

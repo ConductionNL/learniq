@@ -106,7 +106,14 @@
         "_%n new_::_%n new_": [
             "%n új",
             "%n új"
-        ]
+        ],
+        "_%n day absent_::_%n days absent_": [
+            "%n nap hiányzás",
+            "%n nap hiányzás"
+        ],
+        "%1$s of %2$s subjects sufficient": "%2$s tárgyból %1$s elégséges",
+        "No days absent": "Nincs hiányzás",
+        "last on %s": "legutóbb %s"
     },
     "plurals": null
 }

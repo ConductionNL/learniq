@@ -106,7 +106,14 @@
         "_%n new_::_%n new_": [
             "%n нова",
             "%n нови"
-        ]
+        ],
+        "_%n day absent_::_%n days absent_": [
+            "%n ден отсъствие",
+            "%n дни отсъствие"
+        ],
+        "%1$s of %2$s subjects sufficient": "%1$s от %2$s предмета достатъчни",
+        "No days absent": "Няма дни отсъствие",
+        "last on %s": "последно на %s"
     },
     "plurals": null
 }

@@ -536,7 +536,11 @@ OC.L10N.register(
         "{date}, {time}": "{date}, {time}",
         "_%n subject insufficient_::_%n subjects insufficient_": ["Materii insuficiente: %n","Materii insuficiente: %n","Materii insuficiente: %n"],
         "_%n day absent_::_%n days absent_": ["Zile de absență: %n","Zile de absență: %n","Zile de absență: %n"],
-        "_%n time late_::_%n times late_": ["Întârzieri: %n","Întârzieri: %n","Întârzieri: %n"]
+        "_%n time late_::_%n times late_": ["Întârzieri: %n","Întârzieri: %n","Întârzieri: %n"],
+        "%1$s of %2$s subjects sufficient": "%1$s din %2$s materii suficiente",
+        "No days absent": "Nicio zi de absență",
+        "last on %s": "ultima dată pe %s",
+        "{ageYears} years": "{ageYears} ani"
     },
     "nplurals=3; plural=(n==1?0:(((n%100>19)||((n%100==0)&&(n!=0)))?2:1));"
 )

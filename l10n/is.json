@@ -106,7 +106,14 @@
         "_%n new_::_%n new_": [
             "%n ný",
             "%n nýjar"
-        ]
+        ],
+        "_%n day absent_::_%n days absent_": [
+            "%n dagur fjarverandi",
+            "%n dagar fjarverandi"
+        ],
+        "%1$s of %2$s subjects sufficient": "%1$s af %2$s fögum fullnægjandi",
+        "No days absent": "Engir fjarvistardagar",
+        "last on %s": "síðast %s"
     },
     "plurals": null
 }

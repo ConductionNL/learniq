@@ -2827,6 +2827,82 @@
 			}
 		},
 		{
+			"id": "LearnerProfileDetail",
+			"_note": "Board vaartveld/LqDetail (vo): the pupil's key figures as a band of three tiles over the page, read from the figures of GET /api/pupils/{ncUserId}/page (PupilFigures): the average with how many subjects are sufficient ('6,7 · 7 van 8 vakken voldoende'), present this year with the days absent ('98% · 1 dag afwezig') and the times late with the last one ('2 keer · laatst op ma 28 sep'). The lines are worded by the server so plurals read right. The board's fourth tile, Open huiswerk, is not built yet.",
+			"when": {
+				"workspace.segment": "vo"
+			},
+			"config": {
+				"band": [
+					{
+						"id": "lprof-figure-average",
+						"type": "stat",
+						"content": {
+							"label": "Average",
+							"icon": "ChartLine",
+							"format": {
+								"style": "decimal",
+								"decimals": 1
+							},
+							"endpointSource": {
+								"url": "/apps/learniq/api/pupils/@object.ncUserId/page",
+								"responsePath": "figures"
+							},
+							"valueField": "average",
+							"caption": "{averageLine}",
+							"layout": "stacked"
+						},
+						"span": 4,
+						"chrome": "bare"
+					},
+					{
+						"id": "lprof-figure-present",
+						"type": "stat",
+						"content": {
+							"label": "Present",
+							"icon": "AccountCheckOutline",
+							"format": {
+								"style": "decimal",
+								"decimals": 0,
+								"suffix": "%"
+							},
+							"endpointSource": {
+								"url": "/apps/learniq/api/pupils/@object.ncUserId/page",
+								"responsePath": "figures"
+							},
+							"valueField": "presentPercent",
+							"caption": "{presentLine}",
+							"layout": "stacked"
+						},
+						"span": 4,
+						"chrome": "bare"
+					},
+					{
+						"id": "lprof-figure-late",
+						"type": "stat",
+						"content": {
+							"label": "Late",
+							"icon": "ClockAlertOutline",
+							"format": {
+								"style": "decimal",
+								"decimals": 0
+							},
+							"endpointSource": {
+								"url": "/apps/learniq/api/pupils/@object.ncUserId/page",
+								"responsePath": "figures"
+							},
+							"valueField": "lateCount",
+							"caption": "{lateLine}",
+							"layout": "stacked"
+						},
+						"span": 4,
+						"chrome": "bare"
+					}
+				],
+				"bandDensity": "compact"
+			}
+		},
+		{
 			"id": "Dashboard",
 			"_note": "Report a concern for pupils and guardians (Ruben, 7 October 2026): a button on their own start page instead of a menu entry. The page stays the role dashboard it is (LearniqDashboards), which hands `headerActions` to its CnDashboardPage. The same create form as the Report a concern page, without the pupil field: a pupil reports for themselves. Only for the learner and guardian roles; staff report from the pupil's page.",
 			"when": {

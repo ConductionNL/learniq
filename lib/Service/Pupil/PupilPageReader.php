@@ -175,6 +175,24 @@ class PupilPageReader {
 	}//end ofPupil()
 
 	/**
+	 * The pupil's register marks of being late, for the last late day on the page.
+	 *
+	 * @param string $learnerId The pupil's Nextcloud user id.
+	 *
+	 * @return list<array<string, mixed>>
+	 *
+	 * @spec openspec/specs/pupil-dossier/spec.md#requirement-the-pupils-page-opens-with-a-header-one-next-step-and-the-people-around-the-pupil
+	 */
+	public function lateMarksOf(string $learnerId): array {
+		return array_values(
+			array_filter(
+				$this->rows(schema: 'attendance-record', filters: ['learnerId' => $learnerId, 'status' => 'late']),
+				static fn (array $row): bool => (string)($row['learnerId'] ?? '') === $learnerId && ($row['status'] ?? '') === 'late'
+			)
+		);
+	}//end lateMarksOf()
+
+	/**
 	 * Rows of a schema that belong to any of the pupils, keyed by pupil.
 	 *
 	 * @param string       $schema     The schema slug.

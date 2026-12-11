@@ -106,7 +106,14 @@
         "_%n new_::_%n new_": [
             "%n novo",
             "%n novos"
-        ]
+        ],
+        "_%n day absent_::_%n days absent_": [
+            "%n dia ausente",
+            "%n dias ausente"
+        ],
+        "%1$s of %2$s subjects sufficient": "%1$s de %2$s disciplinas suficientes",
+        "No days absent": "Nenhum dia ausente",
+        "last on %s": "última vez em %s"
     },
     "plurals": null
 }

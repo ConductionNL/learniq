@@ -275,6 +275,13 @@ The pupil's page MUST open with the pupil's name, a state pill, group, age and n
 - **THEN** "Wat nu?" reads "Oudergesprek op donderdag 29 oktober, 18.00 uur" with "De tijd is gekozen door Fatima Hulstkamp en door u bevestigd"
 - @e2e exclude staff screen; spec-only proposal
 
+
+#### Scenario: A vo pupil's key figures as board vaartveld/LqDetail draws them
+- **GIVEN** the vo segment and Noor, whose counting grades average 6,7 with 7 of her 8 subjects sufficient, who was absent one day of the school days held so far and late twice, last on Monday 28 September
+- **WHEN** her mentor opens Noor's page
+- **THEN** a row of tiles above the page reads "Gemiddelde 6,7 · 7 van 8 vakken voldoende", "Aanwezig 98% · 1 dag afwezig" and "Te laat 2 · laatst op ma 28 sep", and the header reads her age as "16 jaar"
+- **AND** a pupil without grades shows no line under the average, and one never absent reads "Geen dagen afwezig"
+- @e2e exclude staff screen as above
 ### Requirement: The conversation with the guardians is on the pupil's page
 
 The pupil's page MUST show the newest messages between staff and this pupil's guardians, read through portaliq's staff message endpoints for conversations about this pupil, and MUST let a member of staff who is a participant reply from the page. Staff who are no participant MUST NOT read them.

@@ -536,7 +536,11 @@ OC.L10N.register(
         "{date}, {time}": "{date}, {time}",
         "_%n subject insufficient_::_%n subjects insufficient_": ["%n μάθημα ανεπαρκές","%n μαθήματα ανεπαρκή"],
         "_%n day absent_::_%n days absent_": ["%n ημέρα απουσία","%n ημέρες απουσία"],
-        "_%n time late_::_%n times late_": ["%n καθυστέρηση","%n καθυστερήσεις"]
+        "_%n time late_::_%n times late_": ["%n καθυστέρηση","%n καθυστερήσεις"],
+        "%1$s of %2$s subjects sufficient": "%1$s από %2$s μαθήματα επαρκή",
+        "No days absent": "Καμία ημέρα απουσίας",
+        "last on %s": "τελευταία φορά %s",
+        "{ageYears} years": "{ageYears} ετών"
     },
     "nplurals=2; plural=(n != 1);"
 )

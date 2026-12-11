@@ -29,11 +29,13 @@ declare(strict_types=1);
 namespace OCA\Learniq\Service\Pupil;
 
 use DateTimeImmutable;
+use DateTimeZone;
 use OCA\Learniq\Kernel\Contracts\PupilPageServiceInterface;
 use OCA\Learniq\Service\Attendance\RollCallAccess;
 use OCA\Learniq\Service\Attendance\RollCallException;
 use OCA\Learniq\Service\Attendance\TodayState;
 use OCA\Learniq\Service\Attendance\TodayStateService;
+use OCA\Learniq\Support\SchoolYear;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IL10N;
 use OCP\IUser;
@@ -58,6 +60,7 @@ class PupilPageService implements PupilPageServiceInterface {
 	 * @param IUserManager      $userManager Display names.
 	 * @param ITimeFactory      $time        Clock.
 	 * @param IL10N             $l10n        Messages.
+	 * @param SchoolYearSoFar|null $schoolYear The school year's school days so far, for present this year; null leaves it out.
 	 *
 	 * @return void
 	 */
@@ -69,6 +72,7 @@ class PupilPageService implements PupilPageServiceInterface {
 		private readonly IUserManager $userManager,
 		private readonly ITimeFactory $time,
 		private readonly IL10N $l10n,
+		private readonly ?SchoolYearSoFar $schoolYear=null,
 	) {
 	}//end __construct()
 
@@ -79,7 +83,7 @@ class PupilPageService implements PupilPageServiceInterface {
 	 * @param string      $learnerId The pupil's Nextcloud user id.
 	 * @param string|null $cohortId  The group the page is opened from; null for the pupil's first group of the caller.
 	 *
-	 * @return array<string, mixed> learnerId, cohortId, todayState, todayUntil, header, nextStep (or null) and people.
+	 * @return array<string, mixed> learnerId, cohortId, todayState, todayUntil, header, figures, nextStep (or null) and people.
 	 *
 	 * @throws RollCallException 403 for a caller who may not open a group of this pupil, 404 for a pupil without a profile.
 	 *
@@ -112,6 +116,7 @@ class PupilPageService implements PupilPageServiceInterface {
 			'todayState' => $todayState,
 			'todayUntil' => ($this->todayStates->untilForCohort(cohort: $cohort, date: $today)[$learnerId] ?? null),
 			'header' => PupilPage::header(profile: $profile, cohort: $cohort, todayState: $todayState, flags: $flags, placement: $placement),
+			'figures' => $this->figuresOf(learnerId: $learnerId, today: $today, zone: $zone),
 			'nextStep' => $this->nextStep->first(slots: $slots, visits: $visits, flags: $flags, now: $now),
 			'people' => $this->named(
 				people: PupilPage::people(
@@ -123,6 +128,42 @@ class PupilPageService implements PupilPageServiceInterface {
 			),
 		];
 	}//end open()
+
+	/**
+	 * The page's key figures (board vaartveld/LqDetail): the average, present this year and late.
+	 *
+	 * @param string       $learnerId The pupil.
+	 * @param string       $today     Today, Y-m-d in the school's zone.
+	 * @param DateTimeZone $zone      The school's zone.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/specs/pupil-dossier/spec.md#requirement-the-pupils-page-opens-with-a-header-one-next-step-and-the-people-around-the-pupil
+	 */
+	private function figuresOf(string $learnerId, string $today, DateTimeZone $zone): array {
+		$schoolYear = null;
+		$schoolDays = null;
+		if ($this->schoolYear !== null) {
+			$schoolYear = SchoolYear::of(date: $today, start: $this->schoolYear->start());
+			$schoolDays = $this->schoolYear->schoolDaysUpTo(today: $today);
+		}
+
+		$summary = null;
+		foreach ($this->reader->ofPupil(schema: 'attendance-summary', learnerId: $learnerId) as $row) {
+			if ($schoolYear === null || (string)($row['schoolYear'] ?? '') === $schoolYear) {
+				$summary = $row;
+			}
+		}
+
+		return PupilFigures::of(
+			grades: $this->reader->ofPupil(schema: 'grade-entry', learnerId: $learnerId),
+			summary: $summary,
+			schoolDays: $schoolDays,
+			lateMarks: $this->reader->lateMarksOf(learnerId: $learnerId),
+			l10n: $this->l10n,
+			zone: $zone
+		);
+	}//end figuresOf()
 
 	/**
 	 * The caller's group that holds the pupil: the asked one, else the first.

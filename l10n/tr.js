@@ -536,7 +536,11 @@ OC.L10N.register(
         "{date}, {time}": "{date}, {time}",
         "_%n subject insufficient_::_%n subjects insufficient_": ["%n ders yetersiz","%n ders yetersiz"],
         "_%n day absent_::_%n days absent_": ["%n gün devamsız","%n gün devamsız"],
-        "_%n time late_::_%n times late_": ["%n kez geç","%n kez geç"]
+        "_%n time late_::_%n times late_": ["%n kez geç","%n kez geç"],
+        "%1$s of %2$s subjects sufficient": "%2$s dersten %1$s yeterli",
+        "No days absent": "Devamsızlık günü yok",
+        "last on %s": "son olarak %s",
+        "{ageYears} years": "{ageYears} yaş"
     },
     "nplurals=2; plural=(n != 1);"
 )

@@ -106,7 +106,14 @@
         "_%n new_::_%n new_": [
             "%n uus",
             "%n uut"
-        ]
+        ],
+        "_%n day absent_::_%n days absent_": [
+            "%n päev puudunud",
+            "%n päeva puudunud"
+        ],
+        "%1$s of %2$s subjects sufficient": "%1$s ainet %2$s-st rahuldavad",
+        "No days absent": "Puudumisi pole",
+        "last on %s": "viimati %s"
     },
     "plurals": null
 }

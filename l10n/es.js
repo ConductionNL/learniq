@@ -536,7 +536,11 @@ OC.L10N.register(
         "{date}, {time}": "{date}, {time}",
         "_%n subject insufficient_::_%n subjects insufficient_": ["%n asignatura insuficiente","%n asignaturas insuficientes"],
         "_%n day absent_::_%n days absent_": ["%n día ausente","%n días ausente"],
-        "_%n time late_::_%n times late_": ["%n retraso","%n retrasos"]
+        "_%n time late_::_%n times late_": ["%n retraso","%n retrasos"],
+        "%1$s of %2$s subjects sufficient": "%1$s de %2$s asignaturas suficientes",
+        "No days absent": "Ningún día ausente",
+        "last on %s": "última vez el %s",
+        "{ageYears} years": "{ageYears} años"
     },
     "nplurals=2; plural=(n != 1);"
 )

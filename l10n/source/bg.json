@@ -682,7 +682,11 @@
         "_%n time late_::_%n times late_": [
             "%n закъснение",
             "%n закъснения"
-        ]
+        ],
+        "%1$s of %2$s subjects sufficient": "%1$s от %2$s предмета достатъчни",
+        "No days absent": "Няма дни отсъствие",
+        "last on %s": "последно на %s",
+        "{ageYears} years": "{ageYears} години"
     },
     "plurals": null
 }

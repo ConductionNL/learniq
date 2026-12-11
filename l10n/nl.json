@@ -2609,7 +2609,14 @@
         "_%n new_::_%n new_": [
             "%n nieuw",
             "%n nieuw"
-        ]
+        ],
+        "_%n day absent_::_%n days absent_": [
+            "%n dag afwezig",
+            "%n dagen afwezig"
+        ],
+        "%1$s of %2$s subjects sufficient": "%1$s van %2$s vakken voldoende",
+        "No days absent": "Geen dagen afwezig",
+        "last on %s": "laatst op %s"
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"

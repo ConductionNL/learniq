@@ -106,7 +106,14 @@
         "_%n new_::_%n new_": [
             "%n νέα",
             "%n νέες"
-        ]
+        ],
+        "_%n day absent_::_%n days absent_": [
+            "%n ημέρα απουσία",
+            "%n ημέρες απουσία"
+        ],
+        "%1$s of %2$s subjects sufficient": "%1$s από %2$s μαθήματα επαρκή",
+        "No days absent": "Καμία ημέρα απουσίας",
+        "last on %s": "τελευταία φορά %s"
     },
     "plurals": null
 }

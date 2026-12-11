@@ -536,7 +536,11 @@ OC.L10N.register(
         "{date}, {time}": "{date}, {time}",
         "_%n subject insufficient_::_%n subjects insufficient_": ["%n aine puudulik","%n ainet puudulikud"],
         "_%n day absent_::_%n days absent_": ["%n päev puudunud","%n päeva puudunud"],
-        "_%n time late_::_%n times late_": ["%n kord hilinenud","%n korda hilinenud"]
+        "_%n time late_::_%n times late_": ["%n kord hilinenud","%n korda hilinenud"],
+        "%1$s of %2$s subjects sufficient": "%1$s ainet %2$s-st rahuldavad",
+        "No days absent": "Puudumisi pole",
+        "last on %s": "viimati %s",
+        "{ageYears} years": "{ageYears} aastat"
     },
     "nplurals=2; plural=(n != 1);"
 )

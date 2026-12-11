@@ -536,7 +536,11 @@ OC.L10N.register(
         "{date}, {time}": "{date}, {time}",
         "_%n subject insufficient_::_%n subjects insufficient_": ["%n lëndë e pamjaftueshme","%n lëndë të pamjaftueshme"],
         "_%n day absent_::_%n days absent_": ["%n ditë mungesë","%n ditë mungesë"],
-        "_%n time late_::_%n times late_": ["%n vonesë","%n vonesa"]
+        "_%n time late_::_%n times late_": ["%n vonesë","%n vonesa"],
+        "%1$s of %2$s subjects sufficient": "%1$s nga %2$s lëndë të mjaftueshme",
+        "No days absent": "Asnjë ditë mungesë",
+        "last on %s": "herën e fundit më %s",
+        "{ageYears} years": "{ageYears} vjeç"
     },
     "nplurals=2; plural=(n != 1);"
 )
