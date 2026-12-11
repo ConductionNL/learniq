@@ -91,6 +91,14 @@ class PupilFiguresTest extends TestCase {
 		$this->assertSame(expected: '1 day absent', actual: $figures['presentLine']);
 		$this->assertSame(expected: 2, actual: $figures['lateCount']);
 		$this->assertSame(expected: 'last on ma 28 sep', actual: $figures['lateLine']);
+		$this->assertSame(
+			expected: [
+				['subject' => 'Engels', 'average' => 7.1, 'averageText' => '7,1', 'scale' => 10, 'below' => ''],
+				['subject' => 'Nederlands', 'average' => 7.0, 'averageText' => '7,0', 'scale' => 10, 'below' => ''],
+				['subject' => 'Wiskunde A', 'average' => 5.4, 'averageText' => '5,4', 'scale' => 10, 'below' => 'below'],
+			],
+			actual: $figures['subjects']
+		);
 	}//end testTheFiguresReadAsTheBoard()
 
 	/**
@@ -114,5 +122,6 @@ class PupilFiguresTest extends TestCase {
 		$this->assertSame(expected: 'No days absent', actual: $figures['presentLine']);
 		$this->assertSame(expected: 0, actual: $figures['lateCount']);
 		$this->assertSame(expected: '', actual: $figures['lateLine']);
+		$this->assertSame(expected: [], actual: $figures['subjects']);
 	}//end testAPupilWithoutRecords()
 }//end class

@@ -32,6 +32,7 @@ namespace OCA\Learniq\Service\Pupil;
 use DateTimeImmutable;
 use DateTimeZone;
 use IntlDateFormatter;
+use NumberFormatter;
 use OCP\IL10N;
 
 /**
@@ -51,7 +52,7 @@ class PupilFigures {
 	 * @param IL10N                      $l10n       Words.
 	 * @param DateTimeZone               $zone       The school's zone, for the last late day.
 	 *
-	 * @return array{average: float|null, averageLine: string, presentPercent: int|null, presentLine: string, lateCount: int, lateLine: string}
+	 * @return array<string, mixed> average, averageLine, presentPercent, presentLine, lateCount, lateLine and subjects.
 	 *
 	 * @spec openspec/specs/pupil-dossier/spec.md#requirement-the-pupils-page-opens-with-a-header-one-next-step-and-the-people-around-the-pupil
 	 */
@@ -86,6 +87,7 @@ class PupilFigures {
 			'presentLine'    => $presentLine,
 			'lateCount'      => $lateCount,
 			'lateLine'       => $lateLine,
+			'subjects'       => self::subjectRows(bySubject: $bySubject, l10n: $l10n),
 		];
 	}//end of()
 
@@ -150,6 +152,46 @@ class PupilFigures {
 
 		return $averages;
 	}//end subjectAverages()
+
+	/**
+	 * One row per subject for the grades-per-subject card, by subject name:
+	 * `{subject, average, averageText, scale, below}`, `below` 'below' when
+	 * the average is under 5,5, else ''.
+	 *
+	 * @param array<string, float> $bySubject The average per subject.
+	 * @param IL10N                $l10n      The reader's language, for the number.
+	 *
+	 * @return list<array<string, mixed>>
+	 */
+	private static function subjectRows(array $bySubject, IL10N $l10n): array {
+		ksort($bySubject, SORT_NATURAL | SORT_FLAG_CASE);
+		$number = new NumberFormatter($l10n->getLocaleCode(), NumberFormatter::DECIMAL);
+		$number->setAttribute(NumberFormatter::MIN_FRACTION_DIGITS, 1);
+		$number->setAttribute(NumberFormatter::MAX_FRACTION_DIGITS, 1);
+
+		$rows = [];
+		foreach ($bySubject as $subject => $average) {
+			$text = $number->format($average);
+			if ($text === false) {
+				$text = (string)$average;
+			}
+
+			$below = '';
+			if ($average < PupilList::INSUFFICIENT_BELOW) {
+				$below = 'below';
+			}
+
+			$rows[] = [
+				'subject'     => (string)$subject,
+				'average'     => $average,
+				'averageText' => $text,
+				'scale'       => 10,
+				'below'       => $below,
+			];
+		}
+
+		return $rows;
+	}//end subjectRows()
 
 	/**
 	 * The day of the latest late mark, in the school's zone, or null.
