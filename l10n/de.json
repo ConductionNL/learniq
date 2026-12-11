@@ -118,7 +118,29 @@
         "Break": "Pause",
         "Nothing open": "Nichts offen",
         "%1$s, since %2$s": "%1$s, seit %2$s",
-        "%s, today": "%s, heute"
+        "%s, today": "%s, heute",
+        "Mark: absent without permission": "U",
+        "Mark: absent with permission": "E",
+        "Mark: left early": "F",
+        "Mark: late": "V",
+        "Week %s": "Woche %s",
+        "_%n day absent without permission_::_%n days absent without permission_": [
+            "%n Tag unentschuldigt abwesend",
+            "%n Tage unentschuldigt abwesend"
+        ],
+        "_%n day absent with permission_::_%n days absent with permission_": [
+            "%n Tag entschuldigt abwesend",
+            "%n Tage entschuldigt abwesend"
+        ],
+        "_Left early %n time_::_Left early %n times_": [
+            "%n Mal früher gegangen",
+            "%n Mal früher gegangen"
+        ],
+        "_Late %n time_::_Late %n times_": [
+            "%n Mal verspätet",
+            "%n Mal verspätet"
+        ],
+        "No hours absent without permission": "Keine unentschuldigten Fehlstunden"
     },
     "plurals": null
 }

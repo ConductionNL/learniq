@@ -121,7 +121,29 @@
         "Break": "Szünet",
         "Nothing open": "Nincs nyitott feladat",
         "%1$s, since %2$s": "%1$s, %2$s óta",
-        "%s, today": "%s, ma"
+        "%s, today": "%s, ma",
+        "Mark: absent without permission": "N",
+        "Mark: absent with permission": "I",
+        "Mark: left early": "T",
+        "Mark: late": "K",
+        "Week %s": "%s. hét",
+        "_%n day absent without permission_::_%n days absent without permission_": [
+            "%n nap igazolatlan hiányzás",
+            "%n nap igazolatlan hiányzás"
+        ],
+        "_%n day absent with permission_::_%n days absent with permission_": [
+            "%n nap igazolt hiányzás",
+            "%n nap igazolt hiányzás"
+        ],
+        "_Left early %n time_::_Left early %n times_": [
+            "Korán távozott %n alkalommal",
+            "Korán távozott %n alkalommal"
+        ],
+        "_Late %n time_::_Late %n times_": [
+            "Késett %n alkalommal",
+            "Késett %n alkalommal"
+        ],
+        "No hours absent without permission": "Nincs igazolatlan hiányzás"
     },
     "plurals": null
 }

@@ -137,7 +137,33 @@
         "Break": "Starpbrīdis",
         "Nothing open": "Nekas nav atvērts",
         "%1$s, since %2$s": "%1$s, kopš %2$s",
-        "%s, today": "%s, šodien"
+        "%s, today": "%s, šodien",
+        "Mark: absent without permission": "N",
+        "Mark: absent with permission": "A",
+        "Mark: left early": "P",
+        "Mark: late": "K",
+        "Week %s": "Nedēļa %s",
+        "_%n day absent without permission_::_%n days absent without permission_": [
+            "Neattaisnoti kavētas dienas: %n",
+            "Neattaisnoti kavētas dienas: %n",
+            "Neattaisnoti kavētas dienas: %n"
+        ],
+        "_%n day absent with permission_::_%n days absent with permission_": [
+            "Attaisnoti kavētas dienas: %n",
+            "Attaisnoti kavētas dienas: %n",
+            "Attaisnoti kavētas dienas: %n"
+        ],
+        "_Left early %n time_::_Left early %n times_": [
+            "Aizgāja agrāk: %n",
+            "Aizgāja agrāk: %n",
+            "Aizgāja agrāk: %n"
+        ],
+        "_Late %n time_::_Late %n times_": [
+            "Nokavējumi: %n",
+            "Nokavējumi: %n",
+            "Nokavējumi: %n"
+        ],
+        "No hours absent without permission": "Nav neattaisnoti kavētu stundu"
     },
     "plurals": null,
     "pluralForm": "nplurals=3; plural=(n==0 ? 0 : n%10==1 && n%100!=11 ? 1 : 2);"

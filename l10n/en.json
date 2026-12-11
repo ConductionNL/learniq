@@ -1,6 +1,10 @@
 {
     "translations": {
-        "CurriculumCoverage": "Curriculum coverage"
+        "CurriculumCoverage": "Curriculum coverage",
+        "Mark: absent without permission": "U",
+        "Mark: absent with permission": "A",
+        "Mark: left early": "E",
+        "Mark: late": "L"
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"

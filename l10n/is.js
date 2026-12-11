@@ -556,7 +556,18 @@ OC.L10N.register(
         "Parent or guardian": "Foreldri eða forráðamaður",
         "Has parental authority": "Fer með forsjá",
         "No parental authority": "Fer ekki með forsjá",
-        "No parent or guardian is linked yet": "Ekkert foreldri eða forráðamaður er tengdur enn"
+        "No parent or guardian is linked yet": "Ekkert foreldri eða forráðamaður er tengdur enn",
+        "Mark: absent without permission": "Ó",
+        "Mark: absent with permission": "H",
+        "Mark: left early": "F",
+        "Mark: late": "S",
+        "Week %s": "Vika %s",
+        "_%n day absent without permission_::_%n days absent without permission_": ["%n dagur óheimil fjarvera","%n dagar óheimil fjarvera"],
+        "_%n day absent with permission_::_%n days absent with permission_": ["%n dagur heimil fjarvera","%n dagar heimil fjarvera"],
+        "_Left early %n time_::_Left early %n times_": ["Fór snemma %n sinni","Fór snemma %n sinnum"],
+        "_Late %n time_::_Late %n times_": ["Seint %n sinni","Seint %n sinnum"],
+        "No hours absent without permission": "Engar óheimilar fjarvistarstundir",
+        "Attendance this school year": "Mæting á þessu skólaári"
     },
     "nplurals=2; plural=(n != 1);"
 )

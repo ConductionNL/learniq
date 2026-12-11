@@ -800,7 +800,38 @@
         "Parent or guardian": "Ġenitur jew gwardjan",
         "Has parental authority": "Għandu awtorità tal-ġenituri",
         "No parental authority": "Mingħajr awtorità tal-ġenituri",
-        "No parent or guardian is linked yet": "L-ebda ġenitur jew gwardjan għadu mhu marbut"
+        "No parent or guardian is linked yet": "L-ebda ġenitur jew gwardjan għadu mhu marbut",
+        "Mark: absent without permission": "M",
+        "Mark: absent with permission": "P",
+        "Mark: left early": "K",
+        "Mark: late": "T",
+        "Week %s": "Ġimgħa %s",
+        "_%n day absent without permission_::_%n days absent without permission_": [
+            "Ġranet assenti mingħajr permess: %n",
+            "Ġranet assenti mingħajr permess: %n",
+            "Ġranet assenti mingħajr permess: %n",
+            "Ġranet assenti mingħajr permess: %n"
+        ],
+        "_%n day absent with permission_::_%n days absent with permission_": [
+            "Ġranet assenti b’permess: %n",
+            "Ġranet assenti b’permess: %n",
+            "Ġranet assenti b’permess: %n",
+            "Ġranet assenti b’permess: %n"
+        ],
+        "_Left early %n time_::_Left early %n times_": [
+            "Telaq kmieni: %n",
+            "Telaq kmieni: %n",
+            "Telaq kmieni: %n",
+            "Telaq kmieni: %n"
+        ],
+        "_Late %n time_::_Late %n times_": [
+            "Tard: %n",
+            "Tard: %n",
+            "Tard: %n",
+            "Tard: %n"
+        ],
+        "No hours absent without permission": "L-ebda siegħa assenti mingħajr permess",
+        "Attendance this school year": "Attendenza din is-sena skolastika"
     },
     "plurals": null,
     "pluralForm": "nplurals=4; plural=(n==1 ? 0 : n==0 || (n%100>1 && n%100<11) ? 1 : (n%100>10 && n%100<20) ? 2 : 3);"

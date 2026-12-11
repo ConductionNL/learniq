@@ -556,7 +556,18 @@ OC.L10N.register(
         "Parent or guardian": "Parent ou tuteur",
         "Has parental authority": "Détient l'autorité parentale",
         "No parental authority": "Sans autorité parentale",
-        "No parent or guardian is linked yet": "Aucun parent ou tuteur n'est encore lié"
+        "No parent or guardian is linked yet": "Aucun parent ou tuteur n'est encore lié",
+        "Mark: absent without permission": "N",
+        "Mark: absent with permission": "J",
+        "Mark: left early": "P",
+        "Mark: late": "R",
+        "Week %s": "Semaine %s",
+        "_%n day absent without permission_::_%n days absent without permission_": ["%n jour d'absence non justifiée","%n jours d'absence non justifiée"],
+        "_%n day absent with permission_::_%n days absent with permission_": ["%n jour d'absence justifiée","%n jours d'absence justifiée"],
+        "_Left early %n time_::_Left early %n times_": ["Parti tôt %n fois","Parti tôt %n fois"],
+        "_Late %n time_::_Late %n times_": ["En retard %n fois","En retard %n fois"],
+        "No hours absent without permission": "Aucune heure d'absence non justifiée",
+        "Attendance this school year": "Présence cette année scolaire"
     },
     "nplurals=2; plural=(n != 1);"
 )

@@ -556,7 +556,18 @@ OC.L10N.register(
         "Parent or guardian": "Lapsevanem või eestkostja",
         "Has parental authority": "Omab hooldusõigust",
         "No parental authority": "Hooldusõiguseta",
-        "No parent or guardian is linked yet": "Lapsevanemat või eestkostjat pole veel seotud"
+        "No parent or guardian is linked yet": "Lapsevanemat või eestkostjat pole veel seotud",
+        "Mark: absent without permission": "P",
+        "Mark: absent with permission": "L",
+        "Mark: left early": "V",
+        "Mark: late": "H",
+        "Week %s": "Nädal %s",
+        "_%n day absent without permission_::_%n days absent without permission_": ["%n päev põhjuseta puudumist","%n päeva põhjuseta puudumist"],
+        "_%n day absent with permission_::_%n days absent with permission_": ["%n päev loaga puudumist","%n päeva loaga puudumist"],
+        "_Left early %n time_::_Left early %n times_": ["Lahkus varem %n kord","Lahkus varem %n korda"],
+        "_Late %n time_::_Late %n times_": ["Hilines %n kord","Hilines %n korda"],
+        "No hours absent without permission": "Põhjuseta puudutud tunde pole",
+        "Attendance this school year": "Kohalolek sel õppeaastal"
     },
     "nplurals=2; plural=(n != 1);"
 )

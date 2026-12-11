@@ -120,7 +120,29 @@
         "Break": "Pushim",
         "Nothing open": "Asgjë e hapur",
         "%1$s, since %2$s": "%1$s, që nga %2$s",
-        "%s, today": "%s, sot"
+        "%s, today": "%s, sot",
+        "Mark: absent without permission": "P",
+        "Mark: absent with permission": "L",
+        "Mark: left early": "H",
+        "Mark: late": "V",
+        "Week %s": "Java %s",
+        "_%n day absent without permission_::_%n days absent without permission_": [
+            "%n ditë mungesë pa leje",
+            "%n ditë mungesë pa leje"
+        ],
+        "_%n day absent with permission_::_%n days absent with permission_": [
+            "%n ditë mungesë me leje",
+            "%n ditë mungesë me leje"
+        ],
+        "_Left early %n time_::_Left early %n times_": [
+            "U largua herët %n herë",
+            "U largua herët %n herë"
+        ],
+        "_Late %n time_::_Late %n times_": [
+            "Me vonesë %n herë",
+            "Me vonesë %n herë"
+        ],
+        "No hours absent without permission": "Asnjë orë mungesë pa leje"
     },
     "plurals": null
 }

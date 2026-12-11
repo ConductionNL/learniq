@@ -153,7 +153,37 @@
         "Break": "Перемена",
         "Nothing open": "Ничего не открыто",
         "%1$s, since %2$s": "%1$s, с %2$s",
-        "%s, today": "%s, сегодня"
+        "%s, today": "%s, сегодня",
+        "Mark: absent without permission": "Н",
+        "Mark: absent with permission": "У",
+        "Mark: left early": "Р",
+        "Mark: late": "О",
+        "Week %s": "Неделя %s",
+        "_%n day absent without permission_::_%n days absent without permission_": [
+            "Дней без уважительной причины: %n",
+            "Дней без уважительной причины: %n",
+            "Дней без уважительной причины: %n",
+            "Дней без уважительной причины: %n"
+        ],
+        "_%n day absent with permission_::_%n days absent with permission_": [
+            "Дней по уважительной причине: %n",
+            "Дней по уважительной причине: %n",
+            "Дней по уважительной причине: %n",
+            "Дней по уважительной причине: %n"
+        ],
+        "_Left early %n time_::_Left early %n times_": [
+            "Ранних уходов: %n",
+            "Ранних уходов: %n",
+            "Ранних уходов: %n",
+            "Ранних уходов: %n"
+        ],
+        "_Late %n time_::_Late %n times_": [
+            "Опозданий: %n",
+            "Опозданий: %n",
+            "Опозданий: %n",
+            "Опозданий: %n"
+        ],
+        "No hours absent without permission": "Нет часов отсутствия без уважительной причины"
     },
     "plurals": null,
     "pluralForm": "nplurals=4; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : n%10==0 || (n%10>=5 && n%10<=9) || (n%100>=11 && n%100<=14)? 2 : 3);"

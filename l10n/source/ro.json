@@ -751,7 +751,34 @@
         "Parent or guardian": "Părinte sau tutore",
         "Has parental authority": "Are autoritate părintească",
         "No parental authority": "Fără autoritate părintească",
-        "No parent or guardian is linked yet": "Niciun părinte sau tutore nu este încă asociat"
+        "No parent or guardian is linked yet": "Niciun părinte sau tutore nu este încă asociat",
+        "Mark: absent without permission": "N",
+        "Mark: absent with permission": "M",
+        "Mark: left early": "P",
+        "Mark: late": "Î",
+        "Week %s": "Săptămâna %s",
+        "_%n day absent without permission_::_%n days absent without permission_": [
+            "Zile de absență nemotivată: %n",
+            "Zile de absență nemotivată: %n",
+            "Zile de absență nemotivată: %n"
+        ],
+        "_%n day absent with permission_::_%n days absent with permission_": [
+            "Zile de absență motivată: %n",
+            "Zile de absență motivată: %n",
+            "Zile de absență motivată: %n"
+        ],
+        "_Left early %n time_::_Left early %n times_": [
+            "Plecări devreme: %n",
+            "Plecări devreme: %n",
+            "Plecări devreme: %n"
+        ],
+        "_Late %n time_::_Late %n times_": [
+            "Întârzieri: %n",
+            "Întârzieri: %n",
+            "Întârzieri: %n"
+        ],
+        "No hours absent without permission": "Nicio oră de absență nemotivată",
+        "Attendance this school year": "Prezența în acest an școlar"
     },
     "plurals": null,
     "pluralForm": "nplurals=3; plural=(n==1?0:(((n%100>19)||((n%100==0)&&(n!=0)))?2:1));"
