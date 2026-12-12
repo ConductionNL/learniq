@@ -223,6 +223,9 @@ class AccessibilityFeedbackReporterStampTest extends TestCase {
 		);
 
 		(new EventListenerWiring())->registerAll(context: $context);
+		foreach (\OCA\Learniq\Listener\PreWriteListenerRouter::LISTENERS as [$routedEvent, $routedListener]) {
+			$context->registerEventListener($routedEvent, $routedListener);
+		}
 
 		self::assertContains(ObjectCreatingEvent::class . ' => ' . AccessibilityFeedbackReporterStamp::class, $registered);
 		self::assertContains(ObjectUpdatingEvent::class . ' => ' . AccessibilityFeedbackReporterStamp::class, $registered);

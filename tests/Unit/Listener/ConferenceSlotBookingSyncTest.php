@@ -196,6 +196,9 @@ class ConferenceSlotBookingSyncTest extends TestCase {
 		);
 
 		(new CollaborationListenerRegistrar())->register($context);
+		foreach (\OCA\Learniq\Listener\PreWriteListenerRouter::LISTENERS as [$routedEvent, $routedListener]) {
+			$context->registerEventListener($routedEvent, $routedListener);
+		}
 
 		$this->assertContains([ObjectUpdatingEvent::class, ConferenceSlotBookingSync::class], $wired);
 		// The updated half is a filtered boot listener, built for slot writes only.

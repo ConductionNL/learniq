@@ -205,6 +205,9 @@ class SubmissionResubmissionDateListenerTest extends TestCase {
 		);
 
 		(new IntegrityListenerRegistrar())->register(context: $context);
+		foreach (\OCA\Learniq\Listener\PreWriteListenerRouter::LISTENERS as [$routedEvent, $routedListener]) {
+			$context->registerEventListener($routedEvent, $routedListener);
+		}
 
 		self::assertContains(ObjectCreatingEvent::class . ' => ' . SubmissionResubmissionDateListener::class, $registered);
 		self::assertContains(ObjectUpdatingEvent::class . ' => ' . SubmissionResubmissionDateListener::class, $registered);

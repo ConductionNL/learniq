@@ -301,6 +301,9 @@ class SubmissionLearnerRefsStampTest extends TestCase {
 		);
 
 		(new IntegrityListenerRegistrar())->register(context: $context);
+		foreach (\OCA\Learniq\Listener\PreWriteListenerRouter::LISTENERS as [$routedEvent, $routedListener]) {
+			$context->registerEventListener($routedEvent, $routedListener);
+		}
 
 		self::assertContains(ObjectCreatingEvent::class . ' => ' . SubmissionLearnerRefsStamp::class, $registered);
 		self::assertContains(ObjectUpdatingEvent::class . ' => ' . SubmissionLearnerRefsStamp::class, $registered);

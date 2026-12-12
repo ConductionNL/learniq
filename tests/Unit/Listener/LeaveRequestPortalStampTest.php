@@ -236,6 +236,9 @@ class LeaveRequestPortalStampTest extends TestCase {
 		);
 
 		(new EventListenerWiring())->registerAll(context: $context);
+		foreach (\OCA\Learniq\Listener\PreWriteListenerRouter::LISTENERS as [$routedEvent, $routedListener]) {
+			$context->registerEventListener($routedEvent, $routedListener);
+		}
 
 		self::assertContains(ObjectCreatingEvent::class . ' => ' . LeaveRequestPortalStamp::class, $registered);
 		self::assertNotContains(ObjectUpdatingEvent::class . ' => ' . LeaveRequestPortalStamp::class, $registered);

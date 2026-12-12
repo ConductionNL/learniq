@@ -198,6 +198,9 @@ class ConferenceSignupPortalStampTest extends TestCase {
 		);
 
 		(new IntegrityListenerRegistrar())->register($context);
+		foreach (\OCA\Learniq\Listener\PreWriteListenerRouter::LISTENERS as [$routedEvent, $routedListener]) {
+			$context->registerEventListener($routedEvent, $routedListener);
+		}
 
 		$this->assertContains([ObjectCreatingEvent::class, ConferenceSignupPortalStamp::class], $wired);
 	}//end testTheRegistrarWiresTheListener()

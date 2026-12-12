@@ -193,6 +193,9 @@ class ReportCardGradeLinesStampTest extends TestCase {
 		);
 
 		(new IntegrityListenerRegistrar())->register(context: $context);
+		foreach (\OCA\Learniq\Listener\PreWriteListenerRouter::LISTENERS as [$routedEvent, $routedListener]) {
+			$context->registerEventListener($routedEvent, $routedListener);
+		}
 
 		self::assertContains(ObjectCreatingEvent::class . ' => ' . ReportCardGradeLinesStamp::class, $registered);
 		self::assertContains(ObjectUpdatingEvent::class . ' => ' . ReportCardGradeLinesStamp::class, $registered);

@@ -152,6 +152,9 @@ class SchoolYearTest extends TestCase {
 		);
 
 		(new EventListenerWiring())->registerAll(context: $context);
+		foreach (\OCA\Learniq\Listener\PreWriteListenerRouter::LISTENERS as [$routedEvent, $routedListener]) {
+			$context->registerEventListener($routedEvent, $routedListener);
+		}
 
 		self::assertContains(ObjectCreatingEvent::class . ' => ' . StandbySlotDefaultsStamp::class, $registered);
 	}//end testTheStampIsRegistered()

@@ -83,14 +83,6 @@
         [
             "registerEventListener",
             [
-                "OCA\\OpenRegister\\Event\\ObjectCreatingEvent",
-                "OCA\\Learniq\\Listener\\ExamObjectionDeadlineStamp",
-                "int"
-            ]
-        ],
-        [
-            "registerEventListener",
-            [
                 "OCA\\OpenRegister\\Event\\ObjectTransitionedEvent",
                 "OCA\\Learniq\\Listener\\ExamSittingEstablishHandler",
                 "int"
@@ -115,94 +107,6 @@
         [
             "registerEventListener",
             [
-                "OCA\\OpenRegister\\Event\\ObjectCreatingEvent",
-                "OCA\\Learniq\\Listener\\ConcernReportReporterStamp",
-                "int"
-            ]
-        ],
-        [
-            "registerEventListener",
-            [
-                "OCA\\OpenRegister\\Event\\ObjectUpdatingEvent",
-                "OCA\\Learniq\\Listener\\ConcernReportReporterStamp",
-                "int"
-            ]
-        ],
-        [
-            "registerEventListener",
-            [
-                "OCA\\OpenRegister\\Event\\ObjectCreatingEvent",
-                "OCA\\Learniq\\Listener\\AccessibilityFeedbackReporterStamp",
-                "int"
-            ]
-        ],
-        [
-            "registerEventListener",
-            [
-                "OCA\\OpenRegister\\Event\\ObjectUpdatingEvent",
-                "OCA\\Learniq\\Listener\\AccessibilityFeedbackReporterStamp",
-                "int"
-            ]
-        ],
-        [
-            "registerEventListener",
-            [
-                "OCA\\OpenRegister\\Event\\ObjectCreatingEvent",
-                "OCA\\Learniq\\Listener\\RegulationExemptionRequestStamp",
-                "int"
-            ]
-        ],
-        [
-            "registerEventListener",
-            [
-                "OCA\\OpenRegister\\Event\\ObjectUpdatingEvent",
-                "OCA\\Learniq\\Listener\\RegulationExemptionRequestStamp",
-                "int"
-            ]
-        ],
-        [
-            "registerEventListener",
-            [
-                "OCA\\OpenRegister\\Event\\ObjectCreatingEvent",
-                "OCA\\Learniq\\Listener\\SovereigntyPolicySetByStamp",
-                "int"
-            ]
-        ],
-        [
-            "registerEventListener",
-            [
-                "OCA\\OpenRegister\\Event\\ObjectUpdatingEvent",
-                "OCA\\Learniq\\Listener\\SovereigntyPolicySetByStamp",
-                "int"
-            ]
-        ],
-        [
-            "registerEventListener",
-            [
-                "OCA\\OpenRegister\\Event\\ObjectCreatingEvent",
-                "OCA\\Learniq\\Listener\\DataCorrectionRequestStamp",
-                "int"
-            ]
-        ],
-        [
-            "registerEventListener",
-            [
-                "OCA\\OpenRegister\\Event\\ObjectUpdatingEvent",
-                "OCA\\Learniq\\Listener\\DataCorrectionRequestStamp",
-                "int"
-            ]
-        ],
-        [
-            "registerEventListener",
-            [
-                "OCA\\OpenRegister\\Event\\ObjectUpdatingEvent",
-                "OCA\\Learniq\\Listener\\PublishedGradeFreezeListener",
-                "int"
-            ]
-        ],
-        [
-            "registerEventListener",
-            [
                 "OCA\\OpenRegister\\Event\\ObjectTransitionedEvent",
                 "OCA\\Learniq\\Listener\\CorrectionAppliedHandler",
                 "int"
@@ -213,46 +117,6 @@
             [
                 "OCP\\User\\Events\\UserLoggedInEvent",
                 "OCA\\Learniq\\Listener\\SsoProfileFillListener",
-                "int"
-            ]
-        ],
-        [
-            "registerEventListener",
-            [
-                "OCA\\OpenRegister\\Event\\ObjectCreatingEvent",
-                "OCA\\Learniq\\Listener\\EnrolmentPrerequisiteListener",
-                "int"
-            ]
-        ],
-        [
-            "registerEventListener",
-            [
-                "OCA\\OpenRegister\\Event\\ObjectCreatingEvent",
-                "OCA\\Learniq\\Listener\\AssessmentAttemptGateListener",
-                "int"
-            ]
-        ],
-        [
-            "registerEventListener",
-            [
-                "OCA\\OpenRegister\\Event\\ObjectCreatingEvent",
-                "OCA\\Learniq\\Listener\\AdmissionAdviceStamp",
-                "int"
-            ]
-        ],
-        [
-            "registerEventListener",
-            [
-                "OCA\\OpenRegister\\Event\\ObjectUpdatingEvent",
-                "OCA\\Learniq\\Listener\\AdmissionAdviceStamp",
-                "int"
-            ]
-        ],
-        [
-            "registerEventListener",
-            [
-                "OCA\\OpenRegister\\Event\\ObjectUpdatingEvent",
-                "OCA\\Learniq\\Listener\\AssessmentAttemptTimeLimitListener",
                 "int"
             ]
         ],

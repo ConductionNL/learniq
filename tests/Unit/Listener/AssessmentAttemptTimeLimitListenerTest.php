@@ -329,6 +329,9 @@ class AssessmentAttemptTimeLimitListenerTest extends TestCase {
 		);
 
 		(new EventListenerWiring())->registerAll($context);
+		foreach (\OCA\Learniq\Listener\PreWriteListenerRouter::LISTENERS as [$routedEvent, $routedListener]) {
+			$context->registerEventListener($routedEvent, $routedListener);
+		}
 
 		self::assertContains([ObjectUpdatingEvent::class, AssessmentAttemptTimeLimitListener::class], $registered);
 	}//end testTheListenerIsRegistered()
