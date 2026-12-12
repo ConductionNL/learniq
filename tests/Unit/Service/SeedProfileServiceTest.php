@@ -39,6 +39,8 @@ use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\App\IAppManager;
 use OCP\IAppConfig;
+use OCP\ICache;
+use OCP\ICacheFactory;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -760,6 +762,34 @@ class SeedProfileServiceTest extends TestCase {
 
 		self::assertSame([], $this->service()->uuidsFor('po'));
 	}//end testUuidsForADescriptorWithoutAnObjectListIsEmpty()
+
+	/**
+	 * A descriptor that broke after its card was cached (same size and mtime,
+	 * so the card cache still answers) is refused with a readable error
+	 * naming the file, not a TypeError from the descriptor reader.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-loaded-set-can-be-removed-exactly
+	 */
+	public function testADescriptorBrokenUnderAWarmCardIsRefusedByName(): void {
+		file_put_contents($this->appPath . '/lib/Settings/profiles/po.json', '{not json');
+
+		$cache = $this->createMock(originalClassName: ICache::class);
+		$cache->method('get')->willReturn(
+			['card' => ['id' => 'po', 'segment' => 'po', 'label' => 'Set po', 'description' => '', 'order' => 1, 'objectCount' => 0, 'icon' => '']]
+		);
+		$factory = $this->createMock(originalClassName: ICacheFactory::class);
+		$factory->method('createLocal')->willReturn($cache);
+		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container->method('has')->willReturnCallback(static fn (string $id): bool => $id === ICacheFactory::class);
+		$container->method('get')->willReturn($factory);
+
+		$this->expectException(exception: RuntimeException::class);
+		$this->expectExceptionMessage(message: 'The example set could not be read: po.json');
+
+		$this->service(container: $container)->uuidsFor('po');
+	}//end testADescriptorBrokenUnderAWarmCardIsRefusedByName()
 
 	/**
 	 * An app without a profiles directory ships no curated sets, only the generated one.
