@@ -394,16 +394,12 @@ submissions in `submitted`, `late` or `returned` as work to review and as the re
 
 #### Scenario: A cohort teacher's allocation creates the reviews
 
-<!-- @e2e exclude PHPUnit PeerReviewAllocationServiceTest. -->
-
 - **GIVEN** five handed-in submissions and a caller in `instructors` only
 - **WHEN** allocation runs with round-robin and two reviewers per submission
 - **THEN** ten `PeerReview` rows are saved with `_rbac: false`, and every read named its schema
   under `filters`
 
 #### Scenario: Drafts are neither reviewed nor reviewers
-
-<!-- @e2e exclude PHPUnit PeerReviewAllocationServiceTest. -->
 
 - **GIVEN** four handed-in submissions and one draft
 - **WHEN** allocation runs
@@ -484,16 +480,12 @@ when it is set, instead of `Assignment.dueAt`. Before that date `submit` MUST be
 
 #### Scenario: The resubmission date has passed
 
-<!-- @e2e exclude PHPUnit SubmissionWindowGuardTest. -->
-
 - **GIVEN** a reopened Submission whose `resubmissionDueAt` has passed, on an assignment that accepts
   late work
 - **WHEN** the learner fires `submit`
 - **THEN** the guard refuses it, and `submitLate` is allowed
 
 #### Scenario: Late hand-in is refused while the resubmission window is open
-
-<!-- @e2e exclude PHPUnit SubmissionWindowGuardTest. -->
 
 - **GIVEN** a reopened Submission with `resubmissionDueAt` in the future
 - **WHEN** the learner fires `submitLate`
@@ -516,15 +508,11 @@ Staff, admins and system context MUST be able to write it.
 
 #### Scenario: A learner cannot create work with a date of their own
 
-<!-- @e2e exclude PHPUnit SubmissionResubmissionDateListenerTest. -->
-
 - **GIVEN** a learner outside the staff groups
 - **WHEN** they create a Submission carrying `resubmissionDueAt`
 - **THEN** the Submission is stored without it
 
 #### Scenario: A teacher's reopen writes the date
-
-<!-- @e2e exclude PHPUnit SubmissionResubmissionDateListenerTest. -->
 
 - **GIVEN** a teacher in `instructors`
 - **WHEN** the reopen transition writes `resubmissionDueAt`
@@ -567,23 +555,17 @@ validates `required` before any listener runs.
 
 #### Scenario: A staff create without learners is still refused
 
-<!-- @e2e exclude PHPUnit SubmissionOwnerStampTest::testAStaffCreateWithoutLearnersIsRefused. -->
-
 - **GIVEN** a signed-in teacher
 - **WHEN** the teacher creates a Submission with `assignmentId` and `tenant_id` but no `learnerIds`
 - **THEN** the create is refused with a message that names the learners and the school
 
 #### Scenario: A forged learnerRef from the app is replaced
 
-<!-- @e2e exclude PHPUnit SubmissionOwnerStampTest::testAForgedLearnerRefIsReplaced. -->
-
 - **GIVEN** LearnerProfiles `lp-1` (`ncUserId: "pupil-1"`) and `lp-2` (`ncUserId: "pupil-2"`)
 - **WHEN** pupil-1 creates a Submission in the app with `learnerIds: ["pupil-1"]` and `learnerRef: "lp-2"`
 - **THEN** the stored Submission carries `learnerRef: "lp-1"`
 
 #### Scenario: An update keeps the stored learnerRef when the lookup fails
-
-<!-- @e2e exclude PHPUnit SubmissionOwnerStampTest::testAFailedLookupOnUpdateKeepsTheStoredRef. -->
 
 - **GIVEN** a Submission with `learnerIds: ["pupil-1"]` and `learnerRef: "lp-1"`
 - **WHEN** portaliq attaches a file to it and the profile lookup throws
@@ -615,8 +597,6 @@ read the work from this projection and MUST NOT fetch the Submission.
 
 #### Scenario: Blind and open reviews name the author
 
-<!-- @e2e exclude PHPUnit PeerReviewWorkProjectionTest. -->
-
 - **GIVEN** a `blind` or `open` Assignment
 - **WHEN** the reviewer requests the work
 - **THEN** `authorIds` lists the Submission's learners and the files keep their names
@@ -630,8 +610,6 @@ read the work from this projection and MUST NOT fetch the Submission.
 - **THEN** the request is refused with 403
 
 #### Scenario: The teacher's marking never reaches the reviewer
-
-<!-- @e2e exclude PHPUnit PeerReviewWorkProjectionTest. -->
 
 - **GIVEN** a Submission with feedback, rubric scores and a proposed grade
 - **WHEN** its reviewer requests the work
@@ -751,15 +729,11 @@ so the guard runs again on the write; a refusal there MUST be answered the same 
 
 #### Scenario: Another pupil's submission is not reachable
 
-<!-- @e2e exclude PHPUnit PortalSubmissionHandInTest::testAnotherPupilsSubmissionIs404. -->
-
 - **GIVEN** a submission whose `learnerRef` and `learnerIds` name another pupil
 - **WHEN** a pupil forwards `handIn` with its id
 - **THEN** the answer is 404 `not_found`, the same as for an id that does not exist, and no transition runs
 
 #### Scenario: A handed-in submission is not handed in twice
-
-<!-- @e2e exclude PHPUnit PortalSubmissionHandInTest::testASubmissionThatIsNotADraftIs409. -->
 
 - **GIVEN** a pupil's submission that is already `submitted`
 - **WHEN** portaliq forwards `handIn` for it

@@ -623,8 +623,6 @@ as a fallback. Every write MUST run as the pupil's own account through `ObjectSe
 
 #### Scenario: Another audience or a missing learner is refused
 
-<!-- @e2e exclude PHPUnit PortalAssessmentControllerTest. -->
-
 - **GIVEN** a valid assertion for audience `parent`, or a body without `learnerRef`
 - **WHEN** it reaches an endpoint
 - **THEN** the response is 403 `forbidden`
@@ -649,8 +647,6 @@ it in. `submit` MUST fire the attempt's `submit` transition, so closed items are
 MUST refuse a second hand-in with 409.
 
 #### Scenario: A test outside its window cannot be started
-
-<!-- @e2e exclude PHPUnit PortalAttemptServiceTest::testATestOutsideItsWindowIsNotAvailable. -->
 
 - **GIVEN** a published test whose `availableFrom` is tomorrow
 - **WHEN** an enrolled pupil starts it through the portal
@@ -708,8 +704,6 @@ correct answer.
 
 #### Scenario: A graded attempt waits for the published grade
 
-<!-- @e2e exclude PHPUnit PortalResultReaderTest. -->
-
 - **GIVEN** a graded attempt whose GradeEntry is still `concept`
 - **WHEN** the pupil asks for the result
 - **THEN** the response is `{released: false}`
@@ -722,8 +716,6 @@ correct answer.
 read) by comparing `X` with the item's correct response. A bare value MUST keep scoring as before.
 
 #### Scenario: A wrapped correct answer earns its points
-
-<!-- @e2e exclude PHPUnit AssessmentScoringHandlerTest::testTheStoredValueShapeIsScored. -->
 
 - **GIVEN** a choice item worth 2 points with correct response `B`
 - **WHEN** an attempt with `response: {value: "B"}` is handed in

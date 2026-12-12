@@ -404,7 +404,6 @@ The portal action `createWerkprocesAssessment` MUST accept a session at `minTrus
 - GIVEN a placement whose praktijkopleider is somebody else
 - WHEN Karin submits an assessment for it
 - THEN it is refused and nothing is written
-- @e2e exclude covered by PortalWerkprocesAssessmentTest::testOnlyHerOwnPlacementIsAccepted
 
 ### Requirement: An assessment records who assessed and how sure the school is
 
@@ -414,19 +413,16 @@ Every werkproces assessment written from the portal MUST carry `assessorId`, `as
 - GIVEN Karin Smit of Installatiebedrijf Van Dam, KvK 12345678
 - WHEN she submits an assessment
 - THEN the stored row names her, her company and its KvK number
-- @e2e exclude covered by PortalWerkprocesAssessmentTest::testAnInvitedTrainerMayAssessAndTheRowSaysWho
 
 #### Scenario: A client cannot dress up its own evidence
 - GIVEN a submit that sends another assessor, another company and `assuranceLevel: high`
 - WHEN the server stores it
 - THEN the row names the assertion's trainer and the assurance her session reached
-- @e2e exclude covered by PortalWerkprocesAssessmentTest::testAClientCannotDressUpItsOwnEvidence
 
 #### Scenario: The stored row passes the shipped schema
 - GIVEN an assessment as the endpoint stores it
 - WHEN it is validated against the shipped `werkproces-assessment` fragment
 - THEN it is accepted, and the same row with an invented assurance is refused
-- @e2e exclude covered by PortalWerkprocesAssessmentTest::testTheStoredRowPassesTheRealSchema
 
 ### Requirement: A school may still demand an eHerkenning sign-in
 
@@ -437,7 +433,6 @@ Every werkproces assessment written from the portal MUST carry `assessorId`, `as
 - WHEN a trainer on a `low` session submits
 - THEN the submit is refused, says `substantial` is required, and writes nothing
 - AND the same trainer on an eHerkenning session succeeds
-- @e2e exclude covered by PortalWerkprocesAssessmentTest::testASchoolMayStillDemandEherkenning
 
 ### Requirement: A placement has a phase that follows its facts, and says when it is late
 

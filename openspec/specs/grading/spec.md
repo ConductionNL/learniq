@@ -272,15 +272,11 @@ fails with an error, the stored `learnerRef` MUST be kept.
 
 #### Scenario: A forged learnerRef is replaced by the derived one
 
-<!-- @e2e exclude PHPUnit GradeEntryLearnerRefStampTest. -->
-
 - **GIVEN** LearnerProfiles `lp-1` (`ncUserId: "pupil-1"`) and `lp-2` (`ncUserId: "pupil-2"`)
 - **WHEN** a `GradeEntry` is created with `learnerId: "pupil-1"` and `learnerRef: "lp-2"`
 - **THEN** the stored entry carries `learnerRef: "lp-1"`
 
 #### Scenario: A learner without a profile stays out of the portal
-
-<!-- @e2e exclude PHPUnit GradeEntryLearnerRefStampTest. -->
 
 - **GIVEN** no LearnerProfile with `ncUserId: "pupil-9"`
 - **WHEN** a `GradeEntry` is created with `learnerId: "pupil-9"` and a client-sent `learnerRef`
@@ -288,16 +284,12 @@ fails with an error, the stored `learnerRef` MUST be kept.
 
 #### Scenario: The survivor of a merge wins over the merged-away profile
 
-<!-- @e2e exclude PHPUnit LearnerRefResolverTest. -->
-
 - **GIVEN** LearnerProfiles `lp-old` (`ncUserId: "pupil-1"`, `mergedInto: "lp-new"`) and `lp-new`
   (`ncUserId: "pupil-1"`, `mergedInto` empty)
 - **WHEN** a `GradeEntry` is created with `learnerId: "pupil-1"`
 - **THEN** the stored entry carries `learnerRef: "lp-new"`
 
 #### Scenario: A failed lookup on update keeps the stored learnerRef
-
-<!-- @e2e exclude PHPUnit GradeEntryLearnerRefStampTest. -->
 
 - **GIVEN** a stored `GradeEntry` with `learnerId: "pupil-1"` and `learnerRef: "lp-1"`
 - **WHEN** it is updated while the LearnerProfile lookup throws

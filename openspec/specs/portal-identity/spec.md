@@ -129,7 +129,6 @@ Learniq MUST let the school's administration (members of `admin` or `administrat
 - **GIVEN** a LearnerProfile with the role `learner`
 - **WHEN** the school invites it
 - **THEN** the answer is `guardian-unknown` and nothing is dispatched
-- @e2e exclude covered by PHPUnit `GuardianPortalInvitationTest::testBadInputIsRefusedWithoutDispatching`
 
 ### Requirement: An invited guardian gets a mail with a one-time link (REQ-PID-005)
 
@@ -145,19 +144,16 @@ After learniq has provisioned the guardian's portal account and written the `lea
 - **GIVEN** a portaliq whose mail server refuses the mail
 - **WHEN** the school invites a guardian
 - **THEN** the answer is `invited` with `invitation: not-sent`, and the guardian is still linked
-- @e2e exclude covered by PHPUnit `GuardianPortalInvitationTest::testAMailThatDidNotLeaveIsReportedAndTheGuardianStaysLinked`
 
 #### Scenario: An older portaliq sends no mail
 - **GIVEN** a portaliq without `PortalAccountInvitationRequestedEvent`
 - **WHEN** the school invites a guardian
 - **THEN** the answer is `invited` with `invitation: unavailable`, and only the provision and the claim were dispatched
-- @e2e exclude covered by PHPUnit `GuardianPortalInvitationTest::testAnOlderPortaliqLinksTheGuardianWithoutAMail`
 
 #### Scenario: No mail without the claim
 - **GIVEN** a portaliq that refuses the claim
 - **WHEN** the school invites a guardian
 - **THEN** the answer is `claim-refused` and no mail was asked for
-- @e2e exclude covered by PHPUnit `GuardianPortalInvitationTest::testNoMailIsAskedForWhenTheClaimWasRefused`
 
 ### Requirement: The school can invite a guardian with a code in a letter (REQ-PID-006)
 
@@ -173,19 +169,16 @@ The invitation of REQ-PID-004 MUST take a channel, `mail` or `letter`, with `mai
 - **GIVEN** the default channel
 - **WHEN** the school invites a guardian
 - **THEN** the answer has no `code`
-- @e2e exclude covered by PHPUnit `GuardianPortalInvitationTest::testAMailedInvitationCarriesNoCode`
 
 #### Scenario: An older portaliq makes no code
 - **GIVEN** a portaliq whose invitation event has no channel
 - **WHEN** the school invites a guardian on the channel `letter`
 - **THEN** the answer is `invited` with `invitation: unavailable`
-- @e2e exclude covered by PHPUnit `GuardianPortalInvitationTest::testALetterWithoutACodeSaysSoAndTheGuardianStaysLinked`
 
 #### Scenario: An unknown channel is refused
 - **GIVEN** a caller who may invite
 - **WHEN** they invite on the channel `sms`
 - **THEN** the answer is `channel-unknown` with status 400 and nothing is dispatched
-- @e2e exclude covered by PHPUnit `GuardianPortalInvitationTest::testAnUnknownChannelIsRefusedWithoutDispatching`
 
 ### Requirement: An invitation records who issued it, into the caller's own organisation (REQ-PID-007)
 
@@ -238,22 +231,18 @@ learniq MUST offer `occ learniq:portal:invite-trainer` and `occ learniq:portal:i
 - WHEN an administrator invites her for the school's portal organisation
 - THEN portaliq provisions an account on the `praktijkopleider` audience with that address
 - AND learniq writes `practicalTrainerId` on it, naming her own record
-- @e2e exclude covered by tests/Unit/Portal/BpvPortalInvitationTest.php
 
 #### Scenario: An invitation never mints a person
 - GIVEN a uuid that names nobody, or a person the school switched off
 - WHEN an administrator invites it
 - THEN the invitation is refused and no account is asked for
-- @e2e exclude covered by BpvPortalInvitationTest::testAnInvitationNeverMintsAPerson
 
 #### Scenario: The claim is the one the portal scopes by
 - GIVEN the claims the two invitations write
 - WHEN they are compared with the `scopeClaim` of every collection of those audiences
 - THEN they are the same, so an invited account can never read nothing for want of a claim
-- @e2e exclude covered by BpvPortalInvitationTest::testTheClaimsMatchWhatTheContributionsScopeBy
 
 #### Scenario: Without portaliq the invitation says so
 - GIVEN portaliq is not installed, so its events do not exist
 - WHEN an administrator invites a trainer
 - THEN the invitation answers `portal-unavailable` rather than throwing
-- @e2e exclude covered by BpvPortalInvitationTest::testWithoutPortaliqItSaysSo

@@ -284,8 +284,6 @@ reimplemented.
 
 #### Scenario: An unrelated user cannot submit a subject choice for someone else's child
 
-<!-- @e2e exclude PHPUnit SubjectChoiceConsentGuardTest::testUnrelatedUserCannotSubmit. -->
-
 - **GIVEN** an authenticated user whose Nextcloud user id is NOT in `LearnerProfile.parentIds` for learner
   L and who is not learner L
 - **WHEN** they attempt to submit a `SubjectChoice` naming learner L
@@ -314,8 +312,6 @@ populated `validationErrors[]` naming each unmet rule on failure.
 
 #### Scenario: A choice violating a mandatory combination is sent back for revision
 
-<!-- @e2e exclude PHPUnit SubjectChoiceValidatorTest::testMandatoryCombinationViolationMovesToNeedsRevision. -->
-
 - **GIVEN** a `CurriculumPlan` with a `mandatoryCombinations` entry requiring courses X and Y together
 - **AND** a `submitted` `SubjectChoice` selecting X but not Y
 - **WHEN** `SubjectChoiceValidator` runs
@@ -323,8 +319,6 @@ populated `validationErrors[]` naming each unmet rule on failure.
 - **AND** `validationErrors` names the unmet mandatory combination
 
 #### Scenario: A choice exceeding a course's capacity is sent back for revision
-
-<!-- @e2e exclude PHPUnit SubjectChoiceValidatorTest::testCapacityExceededMovesToNeedsRevision. -->
 
 - **GIVEN** a `CurriculumPlan` course with `capacityByCourseId` limit 1 already filled by another
   `locked` `SubjectChoice`
