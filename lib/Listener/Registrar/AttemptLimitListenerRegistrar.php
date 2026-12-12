@@ -29,8 +29,6 @@ declare(strict_types=1);
 
 namespace OCA\Learniq\Listener\Registrar;
 
-use OCA\Learniq\Listener\AssessmentAttemptTimeLimitListener;
-use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 
 /**
@@ -53,9 +51,5 @@ class AttemptLimitListenerRegistrar {
 		// narrowed through ObjectEventSubscription, for the reason the
 		// integrity rules are: its shared proxy does not consult
 		// isPropagationStopped() between subscriptions.
-		$context->registerEventListener(
-			event: ObjectUpdatingEvent::class,
-			listener: AssessmentAttemptTimeLimitListener::class
-		);
 	}//end register()
 }//end class

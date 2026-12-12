@@ -29,8 +29,6 @@ declare(strict_types=1);
 
 namespace OCA\Learniq\Listener\Registrar;
 
-use OCA\Learniq\Listener\StandbySlotDefaultsStamp;
-use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 
 /**
@@ -50,9 +48,5 @@ class StandbyListenerRegistrar {
 	 * @spec openspec/specs/school-structure/spec.md#requirement-the-school-year-starts-on-the-day-the-school-sets
 	 */
 	public function register(IRegistrationContext $context): void {
-		$context->registerEventListener(
-			event: ObjectCreatingEvent::class,
-			listener: StandbySlotDefaultsStamp::class
-		);
 	}//end register()
 }//end class

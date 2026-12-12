@@ -29,11 +29,7 @@ declare(strict_types=1);
 namespace OCA\Learniq\Listener\Registrar;
 
 use OCA\Learniq\Listener\ExamPeriodNoticeHandler;
-use OCA\Learniq\Listener\ExamSittingPlacementCheck;
-use OCA\Learniq\Listener\InvigilatorAssignmentCheck;
-use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectTransitionedEvent;
-use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 
 /**
@@ -50,9 +46,6 @@ class ExamScheduleListenerRegistrar {
 	 * @spec openspec/specs/exam-schedule/spec.md#requirement-exam-periods-and-sittings
 	 */
 	public function register(IRegistrationContext $context): void {
-		$context->registerEventListener(event: ObjectCreatingEvent::class, listener: ExamSittingPlacementCheck::class);
-		$context->registerEventListener(event: ObjectUpdatingEvent::class, listener: ExamSittingPlacementCheck::class);
-		$context->registerEventListener(event: ObjectCreatingEvent::class, listener: InvigilatorAssignmentCheck::class);
 
 		// A published test week's message to its pupils (vaartveld/Berichten).
 		$context->registerEventListener(event: ObjectTransitionedEvent::class, listener: ExamPeriodNoticeHandler::class);

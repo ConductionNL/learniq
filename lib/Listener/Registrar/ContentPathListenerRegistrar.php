@@ -30,10 +30,6 @@ declare(strict_types=1);
 
 namespace OCA\Learniq\Listener\Registrar;
 
-use OCA\Learniq\Listener\LessonNextStepGuard;
-use OCA\Learniq\Listener\PreviewWriteGuard;
-use OCA\OpenRegister\Event\ObjectCreatingEvent;
-use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 
 /**
@@ -51,8 +47,5 @@ class ContentPathListenerRegistrar {
 	 * @spec openspec/changes/content-adaptive-next-step-and-preview/specs/content-preview-as-learner/spec.md#requirement-preview-as-learner
 	 */
 	public function register(IRegistrationContext $context): void {
-		$context->registerEventListener(event: ObjectCreatingEvent::class, listener: LessonNextStepGuard::class);
-		$context->registerEventListener(event: ObjectUpdatingEvent::class, listener: LessonNextStepGuard::class);
-		$context->registerEventListener(event: ObjectCreatingEvent::class, listener: PreviewWriteGuard::class);
 	}//end register()
 }//end class

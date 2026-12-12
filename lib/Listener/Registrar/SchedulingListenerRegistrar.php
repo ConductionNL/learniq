@@ -34,13 +34,9 @@ namespace OCA\Learniq\Listener\Registrar;
 
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectTransitionedEvent;
-use OCA\OpenRegister\Event\ObjectUpdatingEvent;
-use OCA\Learniq\Listener\AdmissionAdviceStamp;
 use OCA\Learniq\Listener\AdmissionsWaitlistPromoter;
 use OCA\Learniq\Listener\ApplicationConversionHandler;
 use OCA\Learniq\Listener\ApplicationSubmittedAtStamp;
-use OCA\Learniq\Listener\AssessmentAttemptGateListener;
-use OCA\Learniq\Listener\EnrolmentPrerequisiteListener;
 use OCA\Learniq\Listener\SessionChangeNoticeHandler;
 use OCA\Learniq\Listener\TimetableDayNoticeHandler;
 use OCA\Learniq\Listener\SubjectChoiceEnrolmentBridge;
@@ -75,16 +71,12 @@ class SchedulingListenerRegistrar {
 		// into a single dispatcher slot and does not consult
 		// isPropagationStopped() between them, which is precisely the signal
 		// this listener uses to block the create.
-		[ObjectCreatingEvent::class, EnrolmentPrerequisiteListener::class],
 		// Assessment attempt gate (learniq#946): refuses an AssessmentResult
 		// create outside the Assessment's availableFrom/availableUntil window
 		// or without its access code. Same pre-write veto shape as the
 		// prerequisite gate above, and for the same reason not narrowed
 		// through ObjectEventSubscription.
-		[ObjectCreatingEvent::class, AssessmentAttemptGateListener::class],
 		// Review panel advice: only the round's panel members advise, once each, before the decision.
-		[ObjectCreatingEvent::class, AdmissionAdviceStamp::class],
-		[ObjectUpdatingEvent::class, AdmissionAdviceStamp::class],
 	];
 
 	/**
