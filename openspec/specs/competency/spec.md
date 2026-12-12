@@ -1,7 +1,7 @@
 # competency Specification
 
 ## Purpose
-TBD - created by archiving change competency-framework. Update Purpose after archive.
+Describe what learners must be able to do as frameworks of competencies, each with its own proficiency scale. Schools align lessons and assessments to those goals, then read each learner's attainment, skills gaps and the curriculum coverage per year and subject.
 
 ## Requirements
 
@@ -142,7 +142,6 @@ object's stated audience specifically needs.
 
 #### Scenario: A manager reads team attainment; a learner reads only their own
 
-<!-- @e2e exclude RBAC read-scoping is a backend authorization rule with no distinct DOM surface beyond the declarative pages other specs already cover — covered by PHPUnit register/RBAC assertions referenced in tasks.md. -->
 
 - **GIVEN** `CompetencyAttainment` rows for several learners
 - **WHEN** a `manager` or `hr` role reads the collection
@@ -335,26 +334,20 @@ what learners have mastered.
 
 #### Scenario: A coordinator sees which goals of groep 5 are taught and tested
 
-<!-- @e2e exclude Lanes may not drive the shared instance; the layout rules live in pure builders covered by tests/unit-js/curriculumCoverage.test.mjs ("the matrix shows goals under their domain, years as columns, cells only in a goal's years"). A Playwright pass is a follow-up once the rows can be seeded. -->
-
 - **GIVEN** a framework whose domain "Getallen" holds K1 (planned and assessed, deepest depth "master") and K2
   (planned only), both for groep 5, and a root goal K3 that applies to every year and nothing covers
 - **WHEN** a coordinator opens Curriculum coverage and picks that framework
 - **THEN** the matrix lists Getallen as a heading, then K1 and K2 under it, then K3
-- **AND** the groep 5 column reads "Planned and assessed (master)" for K1, "Planned" for K2 and "Not covered" for K3
+- **AND** the groep 5 column reads "Gepland en getoetst" for K1, "Gepland" for K2 and "Niet gedekt" for K3, without a depth in the cell
 - **AND** K1 and K2 show nothing in any other year column
 
 #### Scenario: Picking a subject narrows the matrix
-
-<!-- @e2e exclude Same reason; covered by tests/unit-js/curriculumCoverage.test.mjs ("a subject selection narrows the rows; a framework without years gets one column"). -->
 
 - **GIVEN** the framework above, with K1 and K2 linked to the subject rekenen
 - **WHEN** the coordinator picks rekenen in the subject filter
 - **THEN** the matrix shows Getallen, K1 and K2 only, with the groep 5 column
 
 #### Scenario: The report is a menu entry, not a card
-
-<!-- @e2e exclude Manifest shape; covered by tests/unit-js/curriculumCoverage.test.mjs ("the page is a menu entry and not a Reports card") and the registry coverage test. -->
 
 - **GIVEN** the merged manifest
 - **WHEN** the Learning menu and the Reports page are read
@@ -371,8 +364,6 @@ course, assignment or assessment in it is saved, not an empty grid.
 
 #### Scenario: The gap list shows what to plan and what to test
 
-<!-- @e2e exclude Same reason; covered by tests/unit-js/curriculumCoverage.test.mjs ("the gap list names uncovered and untested goals per subject and year"). -->
-
 - **GIVEN** the framework above
 - **WHEN** the page renders
 - **THEN** the gap list has "No subject · groep 5" with K3 under "Not covered"
@@ -380,8 +371,6 @@ course, assignment or assessment in it is saved, not an empty grid.
 - **AND** no section for a subject and year without gaps
 
 #### Scenario: A framework without coverage yet explains itself
-
-<!-- @e2e exclude Same reason; covered by tests/unit-js/curriculumCoverage.test.mjs ("no coverage rows give an empty matrix, not an error") plus the notice in the view template. -->
 
 - **GIVEN** a framework with no `CurriculumCoverage` rows
 - **WHEN** it is picked
@@ -424,7 +413,6 @@ mean the goal is cross-subject or not yet linked.
 
 #### Scenario: A rekenen-wiskunde goal is linked to the school's rekenen course
 
-<!-- @e2e exclude Pure register shape; the relation renders through the existing Related panel on CompetencyDetail. Covered by CompetencyYearScopeRegisterTest::testSubjectIdReferencesCourse. -->
 
 - **GIVEN** a `Course` row named "Rekenen-wiskunde" standing for the subject
 - **WHEN** a curriculum designer sets a `Competency`'s `subjectId` to that course's UUID
@@ -582,3 +570,24 @@ depth that is no longer a `levelId` of the framework MUST be read as `null`, nev
 - **WHEN** it is created
 - **THEN** the save writes no other object
 - **AND** a `werkproces-created` roll-up is queued for `CompetencyAttainmentRollupJob`
+
+### Requirement: A school loads a competency framework and marks against its outcomes
+
+A team lead or compliance officer MUST be able to load a `CompetencyFramework` with its proficiency scale and its tree of `Competency` nodes, whose leaves are the learning outcomes. A published mark on work aligned to one of those outcomes MUST create or update the learner's `CompetencyAttainment` for that outcome.
+
+#### Scenario: A teacher's mark lands on an outcome
+
+- **GIVEN** a framework loaded with the kerntaak "Zorg verlenen" and its werkproces "Voert verpleegtechnische handelingen uit"
+- **AND** an assignment aligned to that werkproces
+- **WHEN** the teacher's mark for a learner's submission is published
+- **THEN** a `CompetencyAttainment` exists for that learner and werkproces, with the grade entry in `gradeEntryIds`
+
+### Requirement: A group view shows which skills are thin across a cohort
+
+The skills-gap page MUST offer a view for a whole cohort. It MUST list each required competency with the number of learners in the cohort who have not yet reached the framework's target level, so a teacher sees where the group is thin.
+
+#### Scenario: A teacher opens the skills gap of a class
+
+- **GIVEN** cohort 3HV-B of 27 learners, where 15 have not reached the target level on "Argumenteren"
+- **WHEN** the mentor opens the skills-gap view for 3HV-B
+- **THEN** "Argumenteren" is listed with 15 of 27 learners below the target level

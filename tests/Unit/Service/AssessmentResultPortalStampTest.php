@@ -32,6 +32,7 @@ use OCP\AppFramework\Db\DoesNotExistException;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 
 /**
  * Tests for AssessmentResultPortalStamp::stamp().
@@ -60,7 +61,11 @@ class AssessmentResultPortalStampTest extends TestCase {
 
 		$objectService = $this->createMock(ObjectService::class);
 		$objectService->method('find')->willReturnCallback(
-			static function (int|string $id, ?array $_extend = [], bool $files = false, $register = null, $schema = null) {
+			static function (int|string $id, ?ObjectFindOptions $options = null) {
+				$_extend = $options?->extend ?? [];
+				$files = $options?->files ?? false;
+				$register = $options?->register;
+				$schema = $options?->schema;
 				if ($schema !== 'exam' || $id !== 'exam-1') {
 					throw new DoesNotExistException('not found');
 				}
@@ -131,4 +136,38 @@ class AssessmentResultPortalStampTest extends TestCase {
 
 		self::assertSame(['learnerRef' => null, 'assessmentTitle' => null], $event->getModifiedData());
 	}//end testUnknownLearnerAndTestStampNull()
+
+	/**
+	 * An attempt without a learner or a test id stamps null without asking anyone.
+	 *
+	 * @return void
+	 */
+	public function testAnAttemptWithoutIdsStampsNullWithoutLookups(): void {
+		$lookup = $this->createMock(LearnerRefResolver::class);
+		$lookup->expects(self::never())->method('resolveAcrossTenants');
+		$objectService = $this->createMock(ObjectService::class);
+		$objectService->expects(self::never())->method('find');
+		$event = $this->event(['learnerId' => '', 'assessmentId' => 42]);
+
+		(new AssessmentResultPortalStamp(profiles: $lookup, objectService: $objectService, logger: new NullLogger()))->stamp(event: $event);
+
+		self::assertSame(['learnerRef' => null, 'assessmentTitle' => null], $event->getModifiedData());
+	}//end testAnAttemptWithoutIdsStampsNullWithoutLookups()
+
+	/**
+	 * A test without a title stamps a null title.
+	 *
+	 * @return void
+	 */
+	public function testAnUntitledTestStampsNull(): void {
+		$lookup = $this->createMock(LearnerRefResolver::class);
+		$lookup->method('resolveAcrossTenants')->willReturn('lp-1');
+		$objectService = $this->createMock(ObjectService::class);
+		$objectService->method('find')->willReturn(OrEntityFactory::make(['id' => 'exam-1', 'title' => ''], 'exam'));
+		$event = $this->event();
+
+		(new AssessmentResultPortalStamp(profiles: $lookup, objectService: $objectService, logger: new NullLogger()))->stamp(event: $event);
+
+		self::assertSame(['learnerRef' => 'lp-1', 'assessmentTitle' => null], $event->getModifiedData());
+	}//end testAnUntitledTestStampsNull()
 }//end class

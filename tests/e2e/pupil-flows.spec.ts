@@ -39,10 +39,10 @@
  *
  * Screenshots land in `test-results/audience-flow/pupil/`.
  *
- * @spec openspec/changes/site-pupil-portal-design/specs/portal-contribution/spec.md#requirement-a-pupil-lands-on-an-overview-of-today
- * @spec openspec/changes/site-pupil-portal-design/specs/portal-contribution/spec.md#requirement-new-a-pupil-sees-the-work-she-has-to-hand-in
- * @spec openspec/changes/site-pupil-portal-design/specs/portal-contribution/spec.md#requirement-the-pupil-menu-is-short
- * @spec openspec/changes/internship-hours/specs/bpv/spec.md#requirement-a-week-of-bpv-hours-is-a-record-of-its-own
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-a-pupil-lands-on-an-overview-of-today
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-new-a-pupil-sees-the-work-she-has-to-hand-in
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-the-pupil-menu-is-short
+ * @spec openspec/specs/bpv/spec.md#requirement-a-week-of-bpv-hours-is-a-record-of-its-own
  * @spec openspec/specs/portal-contribution/spec.md#requirement-a-pupil-hands-in-a-draft-submission-from-the-portal-req-pcon-009
  */
 
@@ -300,6 +300,14 @@ test.describe('pupil: her own portal', () => {
 				schoolCoachId: 'admin',
 				trainingCompanyName: company,
 				trainingCompanyKvkNumber: '81234567',
+				// Confirming needs a verified company (BpvConfirmationGuard), as
+				// the trainer suites seed it.
+				trainingCompanyVerification: {
+					provider: 'sbb',
+					status: 'verified',
+					verifiedAt: '2026-08-15T10:00:00+02:00',
+					expiresAt: '2029-08-15T23:59:00+02:00',
+				},
 				periodFrom: '2026-09-01',
 				periodTo: '2027-01-31',
 				agreedHours: 640,
@@ -367,11 +375,8 @@ test.describe('pupil: her own portal', () => {
 
 	test('b. her grades page names the subject and the mark', async () => {
 		await openRoute(pupil.page, PORTAL, 'learniq/studentGrades')
-		await expect(pupil.page.getByText(GRADE_COMPONENT).first()).toBeVisible({
-			timeout: 20_000,
-		})
-		await shot(pupil.page, SHOTS, 'b1-grades')
-
+		// The page draws subject, date and mark; the run's component id is a
+		// key, not a column, so the row is found through the collection.
 		const grades = await portalRows(pupil, 'grade-entry', 'studentGrades')
 		const mine = grades.filter((row) => row.componentId === GRADE_COMPONENT)
 		expect(mine).toHaveLength(1)
@@ -379,9 +384,12 @@ test.describe('pupil: her own portal', () => {
 		// She reads the subject as a name, not as a uuid: the readable copy the
 		// server stamped from `courseId` (site-guardian-portal-design).
 		expect(String(mine[0].courseName ?? '')).not.toBe('')
-		await expect(
-			pupil.page.getByText(String(mine[0].courseName)).first(),
-		).toBeVisible()
+		const row = pupil.page
+			.getByRole('row')
+			.filter({ hasText: String(mine[0].courseName) })
+			.filter({ hasText: '7,5' })
+		await expect(row.first()).toBeVisible({ timeout: 20_000 })
+		await shot(pupil.page, SHOTS, 'b1-grades')
 		// Every row she reads is her own.
 		expect(new Set(grades.map((row) => row.learnerRef))).toEqual(
 			new Set([profileRef]),

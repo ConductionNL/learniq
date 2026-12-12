@@ -27,9 +27,10 @@ declare(strict_types=1);
 
 namespace OCA\Learniq\Tests\Unit\Listener;
 
-use OCA\Learniq\AppInfo\Registrar\BootListenerRegistrar;
+use OCA\Learniq\Listener\Registrar\BootListenerRegistrar;
 use OCA\Learniq\Listener\ShillinqContributionSettledListener;
 use OCA\Learniq\Service\ContributionBeneficiaryResolver;
+use OCA\Learniq\Tests\Support\CapturingLogger;
 use OCA\Learniq\Tests\Support\OrEntityFactory;
 use OCA\Learniq\Tests\Support\RegisterFaithfulStore;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -37,10 +38,14 @@ use OCA\OpenRegister\Event\ObjectEventSubscription;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\OpenRegister\Service\Lifecycle\TransitionEngine;
 use OCA\OpenRegister\Service\ObjectService;
+use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventDispatcher;
+use Psr\Log\LoggerInterface;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
  * Tests for ShillinqContributionSettledListener::handle().
@@ -89,15 +94,21 @@ class ShillinqContributionSettledListenerTest extends TestCase {
 	/**
 	 * Build the listener over the store.
 	 *
+	 * @param LoggerInterface|null $logger The logger; a null logger when omitted.
+	 *
 	 * @return ShillinqContributionSettledListener
 	 */
-	private function makeListener(): ShillinqContributionSettledListener {
+	private function makeListener(?LoggerInterface $logger = null): ShillinqContributionSettledListener {
 		$objectService = $this->createMock(ObjectService::class);
 		$objectService->method('findAll')->willReturnCallback(
 			fn (array $config = [], bool $_rbac = true, bool $_multitenancy = true): array => $this->store->findAll($config, $_rbac, $_multitenancy)
 		);
 		$objectService->method('find')->willReturnCallback(
-			function (int|string $id, ?array $_extend = [], bool $files = false, $register = null, $schema = null): ?ObjectEntity {
+			function (int|string $id, ?ObjectFindOptions $options = null): ?ObjectEntity {
+				$_extend = $options?->extend ?? [];
+				$files = $options?->files ?? false;
+				$register = $options?->register;
+				$schema = $options?->schema;
 				foreach (($this->store->rows[(string)$schema] ?? []) as $row) {
 					if (($row['id'] ?? null) === $id) {
 						return OrEntityFactory::make($row, (string)$schema);
@@ -108,7 +119,7 @@ class ShillinqContributionSettledListenerTest extends TestCase {
 			}
 		);
 		$objectService->method('saveObject')->willReturnCallback(
-			fn (array|ObjectEntity $object, ?array $extend = [], $register = null, $schema = null, ?string $uuid = null): ObjectEntity => $this->store->save((string)$schema, $object, $uuid)
+			fn (array|ObjectEntity $object, ObjectSaveOptions $options = new ObjectSaveOptions()): ObjectEntity => $this->store->save((string)($options->target->schema), $object, ($options->uuid))
 		);
 
 		$engine = $this->createMock(TransitionEngine::class);
@@ -128,7 +139,7 @@ class ShillinqContributionSettledListenerTest extends TestCase {
 			$objectService,
 			new ContributionBeneficiaryResolver($objectService),
 			$engine,
-			new NullLogger()
+			($logger ?? new NullLogger())
 		);
 	}//end makeListener()
 
@@ -286,4 +297,47 @@ class ShillinqContributionSettledListenerTest extends TestCase {
 		$subscribed = ObjectEventSubscription::subscribedListeners();
 		self::assertContains(ShillinqContributionSettledListener::class, ($subscribed[ObjectUpdatedEvent::class] ?? []));
 	}//end testTheListenerIsRegisteredOnObjectUpdatedEvent()
+
+	/**
+	 * Any event other than an update is ignored.
+	 *
+	 * @return void
+	 */
+	public function testOtherEventsAreIgnored(): void {
+		$this->makeListener()->handle(new Event());
+
+		self::assertSame([], $this->transitions);
+		self::assertSame([], $this->store->reads);
+	}//end testOtherEventsAreIgnored()
+
+	/**
+	 * A failing entitlement read is logged with the request and never thrown into shillinq's write.
+	 *
+	 * @return void
+	 */
+	public function testAFailingReadIsLoggedNotThrown(): void {
+		$this->store->failReads = 'database gone';
+		$logger = new CapturingLogger();
+
+		$this->makeListener($logger)->handle($this->update(old: [], new: ['settledAt' => '2026-10-02T09:15:00+00:00']));
+
+		self::assertSame([], $this->transitions);
+		$warnings = array_values(array_filter($logger->records, static fn (array $record): bool => $record['level'] === 'warning'));
+		self::assertCount(1, $warnings);
+		self::assertSame(['request' => 'pr-1', 'msg' => 'database gone'], $warnings[0]['context']);
+	}//end testAFailingReadIsLoggedNotThrown()
+
+	/**
+	 * A pending entitlement without an id cannot be stamped or granted; the others still are.
+	 *
+	 * @return void
+	 */
+	public function testAnEntitlementWithoutAnIdIsSkipped(): void {
+		$this->store->rows['entitlement'][] = ['feeItemId' => 'fee-1', 'learnerId' => 'leerling-001', 'grantedResourceKind' => 'course-access', 'lifecycle' => 'pending'];
+
+		$this->makeListener()->handle($this->update(old: [], new: ['settledAt' => '2026-10-02T09:15:00+00:00']));
+
+		self::assertSame(['ent-1:grant'], $this->transitions);
+		self::assertArrayNotHasKey('paymentRequestRef', $this->store->rows['entitlement'][3]);
+	}//end testAnEntitlementWithoutAnIdIsSkipped()
 }//end class

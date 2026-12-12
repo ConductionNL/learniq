@@ -208,4 +208,25 @@ class ConferenceSignupGuardianGuardTest extends TestCase {
 		self::assertDenied($this->makeGuard()->check($object, 'submit', ''));
 
 	}//end testNoAuthenticatedUserFailsClosed()
+
+	/**
+	 * Through the lifecycle engine the learner comes from the stored object:
+	 * a payload naming her own child does not pass for a row without one.
+	 *
+	 * @return void
+	 */
+	public function testTheStoredLearnerDecides(): void {
+		$this->signInAs('parent-1');
+		$this->wireLearnerProfile([['ncUserId' => 'learner-1', 'parentIds' => ['parent-1']]]);
+		$payload = ['learnerId' => 'learner-1', 'tenant_id' => 'tenant-a', 'lifecycle' => 'submitted'];
+		$context = new \OCA\OpenRegister\Lifecycle\LifecycleGuardContext(
+			object: $payload,
+			stored: \OCA\Learniq\Tests\Support\OrEntityFactory::make(['id' => 'row-1', 'tenant_id' => 'tenant-a'], 'conference-signup'),
+			action: 'submit',
+			userId: 'parent-1'
+		);
+
+		self::assertAllowed($this->makeGuard()->check($payload, 'submit', 'parent-1'));
+		self::assertDenied($this->makeGuard()->checkTransition($context));
+	}//end testTheStoredLearnerDecides()
 }//end class

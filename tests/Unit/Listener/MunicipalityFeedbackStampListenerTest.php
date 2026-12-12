@@ -32,6 +32,7 @@ use OCA\OpenRegister\Service\ObjectService;
 use OCP\EventDispatcher\Event;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
  * AttendanceFlag.recordMunicipalityFeedback is a self-loop (reported to
@@ -69,7 +70,11 @@ class MunicipalityFeedbackStampListenerTest extends TestCase {
 	private function makeListener(string $schemaSlug = 'attendance-flag'): MunicipalityFeedbackStampListener {
 		$objectService = $this->createMock(ObjectService::class);
 		$objectService->method('saveObject')->willReturnCallback(
-			function (array|ObjectEntity $object, ?array $extend = [], $register = null, $schema = null, $uuid = null): ObjectEntity {
+			function (array|ObjectEntity $object, ObjectSaveOptions $options = new ObjectSaveOptions()): ObjectEntity {
+				$extend = $options->extend ?? [];
+				$register = $options->target->register;
+				$schema = $options->target->schema;
+				$uuid = $options->uuid;
 				$this->saved[] = ['object' => $object, 'register' => $register, 'schema' => $schema, 'uuid' => $uuid];
 				return OrEntityFactory::make($object, 'attendance-flag');
 			}
@@ -84,13 +89,13 @@ class MunicipalityFeedbackStampListenerTest extends TestCase {
 	/**
 	 * A transitioned event for the saved job.
 	 *
-	 * @param array<string,mixed> $feedback The municipalityFeedback the caller sent.
-	 * @param string              $action   The transition action.
-	 * @param string|null         $userId   The acting user.
+	 * @param array<string,mixed>|string $feedback The municipalityFeedback the caller sent.
+	 * @param string                     $action   The transition action.
+	 * @param string|null                $userId   The acting user.
 	 *
 	 * @return ObjectTransitionedEvent
 	 */
-	private function event(array $feedback, string $action = 'recordMunicipalityFeedback', ?string $userId = 'actor-1'): ObjectTransitionedEvent {
+	private function event(array|string $feedback, string $action = 'recordMunicipalityFeedback', ?string $userId = 'actor-1'): ObjectTransitionedEvent {
 		$entity = OrEntityFactory::make(
 			[
 				'target' => 'leerplicht',
@@ -167,4 +172,18 @@ class MunicipalityFeedbackStampListenerTest extends TestCase {
 
 		$this->makeListener()->handle($this->event([], userId: null));
 	}//end testNoActingUserThrows()
+
+	/**
+	 * Feedback that is not a record is replaced by one holding only the
+	 * recorder and the moment.
+	 *
+	 * @return void
+	 */
+	public function testFeedbackThatIsNotARecordStartsAfresh(): void {
+		$this->makeListener()->handle($this->event('jeugdhulp'));
+
+		$feedback = $this->saved[0]['object']['municipalityFeedback'];
+		self::assertSame(['recordedBy', 'receivedAt'], array_keys($feedback));
+		self::assertSame('actor-1', $feedback['recordedBy']);
+	}//end testFeedbackThatIsNotARecordStartsAfresh()
 }//end class

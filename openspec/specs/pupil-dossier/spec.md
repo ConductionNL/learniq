@@ -1,7 +1,7 @@
 # pupil-dossier Specification
 
 ## Purpose
-TBD - created by archiving change pupil-dossier-notes. Update Purpose after archive.
+Keep one dossier per pupil with notes, behaviour incidents, wellbeing check-ins and first-aid incidents on a shared timeline. The server enforces each note's confidentiality, and a correction to a note is a new record.
 
 ## Requirements
 
@@ -226,7 +226,6 @@ MUST fire an `nc-notification` to the `mentor`/`coordinator` groups, mirroring
 `FirstAidIncident.authorization.read` MUST grant the staff member who reported the incident, as `{"group": "authenticated", "match": {"reportedBy": "$userId"}}`, next to its `instructors` and `compliance-officers` entries. Its create and update grants MUST stay `instructors` and `compliance-officers`. `FirstAidIncident` MUST NOT be `appendOnly`, because Open Register runs `startHandling` and `resolve` as updates and refuses every update on an append-only schema. Each version of the incident stays in Open Register's audit trail.
 
 #### Scenario: The reporter reads the incident they recorded
-@e2e exclude Enforced by OpenRegister from the shipped register JSON; pinned by tests/Unit/Register/DeclaredAudienceEnforcedTest.php (testEverySelfMatchIsEnforced).
 - **GIVEN** a `FirstAidIncident` with `reportedBy: "medewerker-007"`
 - **AND** `medewerker-007` is in no staff group
 - **WHEN** `medewerker-007` opens the incident
@@ -237,3 +236,76 @@ MUST fire an `nc-notification` to the `mentor`/`coordinator` groups, mirroring
 - **GIVEN** a `FirstAidIncident` in `open`
 - **WHEN** an instructor fires `startHandling`
 - **THEN** the incident lands in `in-handling` instead of being refused as an update on an append-only schema
+
+### Requirement: A behaviour incident is logged with what was done about it
+
+A `BehaviourIncident` MUST record the learner, who reported it, when and where it happened, what happened, its severity, the follow-up actions and the resolution. It MUST run `open`, `in-handling` and `resolved`. It MUST NOT be append-only, so its handling transitions run, and the audit trail MUST keep each version.
+
+#### Scenario: A mentor logs an incident and its follow-up
+
+- **GIVEN** a learner in the mentor's group
+- **WHEN** the mentor logs an incident with severity `medium`, starts handling it, adds the follow-up "Gesprek met ouders" and resolves it
+- **THEN** the incident is `resolved` with that follow-up, and its history shows each step
+
+### Requirement: The pupil list shows what the school kind acts on, and its saved views count
+
+The staff list of pupils of a group MUST offer the columns its school kind declares (po: today, absence this year, late, conference time, care; vo: signal, attendance this year, average, mentor talk; mbo: company, approved BPV hours, attendance, placement state), each in words, and saved views that show how many pupils they hold. Pupils with an open signal MUST sort first in the vo mentor view.
+
+#### Scenario: Groep 7 on Monday morning
+- **GIVEN** Lina has a dentist appointment until 11.30 and Hamza was reported ill
+- **WHEN** Daan opens the list of groep 7
+- **THEN** Lina's Vandaag reads "Tandarts tot 11.30", Hamza's "Ziek gemeld", and the view "Afwezig vandaag" reads 2
+
+#### Scenario: The mentor's list of a vo school reads as board vaartveld/LqList
+- **GIVEN** the vo segment and Sanne, mentor of H4b, whose pupil Lisa has three insufficient grades, was absent one day and late twice, and booked no mentor talk
+- **WHEN** Sanne opens the list of her group
+- **THEN** the page is titled "Leerlingen" and offers "Mentorklas", "Al mijn klassen", "Met een signaal", "Afwezig vandaag" and "Nog geen gesprek", each with its count, and no Add, import or delete
+- **AND** Lisa's row reads the pill "3 vakken onvoldoende", "97%" with "1 dag afwezig, 2 keer te laat" under it, her average with one decimal ("5,4") and "Nog niet gekozen"; a booked talk reads "di 13 okt, 16:10 uur", an open attendance flag "Afwezig zonder melding" in the error colour, and a pupil without a signal "Geen"
+
+#### Scenario: The mentor opens her mentor class and all her classes
+- **GIVEN** the vo segment and Sanne, mentor of H4b (27 pupils, 5 with a signal), who also teaches 4V1 and 5H2
+- **WHEN** Sanne opens the list without naming a group
+- **THEN** it lists H4b, the group she mentors, even when another of her groups sorts first, and the line under the title reads "Uw mentorklas H4b: 27 leerlingen, 5 met een signaal" (a group she does not mentor: "Klas 4V1: …"; the counts in the reader's plural forms)
+- **WHEN** she picks "Al mijn klassen"
+- **THEN** the list holds the pupils of every group she may open, each pupil once, and the view's count is that number
+
+### Requirement: The pupil's page opens with a header, one next step and the people around the pupil
+
+The pupil's page MUST open with the pupil's name, a state pill, group, age and number (and the profile or qualification with crebo where there is one), then a "Wat nu?" card with the first applicable next step (a booked conference within 14 days, a placement assessment or visit, an open signal) with at most three preparatory lines and one action. The side column MUST name the mentor, the care coordinator (or that no plan runs) and, for a student in a placement, the praktijkopleider and the BPV-begeleider.
+
+#### Scenario: Vera's page
+- **GIVEN** Fatima booked 18.00 on 29 October and Daan confirmed it
+- **WHEN** Daan opens Vera's page
+- **THEN** "Wat nu?" reads "Oudergesprek op donderdag 29 oktober, 18.00 uur" with "De tijd is gekozen door Fatima Hulstkamp en door u bevestigd"
+
+
+#### Scenario: A vo pupil's key figures as board vaartveld/LqDetail draws them
+- **GIVEN** the vo segment and Noor, whose counting grades average 6,7 with 7 of her 8 subjects sufficient, who was absent one day of the school days held so far and late twice, last on Monday 28 September
+- **WHEN** her mentor opens Noor's page
+- **THEN** a row of tiles above the page reads "Gemiddelde 6,7 · 7 van 8 vakken voldoende", "Aanwezig 98% · 1 dag afwezig" and "Te laat 2 · laatst op ma 28 sep", and the header reads her age as "16 jaar"
+- **AND** a pupil without grades shows no line under the average, and one never absent reads "Geen dagen afwezig"
+- **AND** the Overview's first card after "Wat nu?" is "Cijfers per vak": per subject a bar out of 10 with the average at its end, and "Onder 5,5" on a subject whose average is under 5,5 ("Voldoende vanaf 5,5" in the card header)
+- **AND** a grade on a scale that is no number from 1 to 10 (a band such as onvoldoende/voldoende/goed) counts in no average, on the page or in the list, and the list's signal pill counts subjects: "1 vak onvoldoende", "3 vakken onvoldoende"
+- **AND** a fourth tile reads "Open huiswerk 1 · Leesverslag inleveren, vandaag": her published work due today or earlier that she has not handed in (a hand-in submitted, late or returned closes it; a test, an assignment with a curriculum plan component, is no homework), naming the open work due last with "vandaag" or "sinds <dag>"; with nothing open it reads "0 · Niets open"
+- **AND** the side column opens with "Ouder of verzorger": each guardian of her profile (guardianRefs) by name with initials and "Heeft gezag" or "Geen gezag", above the people around her; a pupil without a linked guardian reads "Er is nog geen ouder of verzorger gekoppeld" (GET /api/pupils/{id}/page answers `guardians`)
+- **AND** after "Cijfers per vak" the Overview shows "Notities van docenten" ("Alleen zichtbaar voor het team"): her dossier notes the team may read (confidentiality team-visible) plus the reader's own of any tier, the newest three in the order they were written, each with the author's initials, a line "Mehmet Demir, Wiskunde A · do 1 okt" naming the subject the author teaches her group (the author alone when they teach it nothing, "U" for the reader's own note) and the note; a care-team-only or private note of someone else never shows there; with none it reads "Nog geen notities van docenten" (GET /api/pupils/{id}/page answers `notes`)
+
+### Requirement: The pupil's page shows her attendance this school year per week
+
+The vo pupil's page MUST show a card "Aanwezigheid dit schooljaar" (board vaartveld/LqDetail): a row per week from the school year's first week (at most the latest 18 weeks) up to this week, a column per weekday Monday to Friday, and per school day a square: grey for a day held, outlined for today, blank for a day to come or before the school year. A day with an attendance record that is absent without permission, absent with permission, left early or late (the first of these the day has) MUST carry that kind's one-letter mark in the reader's language (nl O, G, V, L; en U, A, E, L) in its tone, with the kind and the reasons given as its tooltip. Under the grid a legend MUST count each kind this school year ("1 dag geoorloofd afwezig", "2 keer te laat"), naming the reason when the kind had only one, and, when she was never absent without permission, the line "Geen uren zonder melding". GET /api/pupils/{id}/page answers it as `attendanceWeeks` (`columns`, `rows`, `legend`, `note`), drawn by nextcloud-vue's `mark-grid` widget. A kind is a record status, never read from the free-text reason.
+
+#### Scenario: Fenna's autumn
+- **GIVEN** the vo segment, the school year starting on Monday 17 August 2026, and Fenna, absent with permission on one day ("Ziek gemeld door ouder") and late twice in the first hour
+- **WHEN** her mentor opens Fenna's page in week 50
+- **THEN** the card shows Week 34 to Week 50 under "ma di wo do vr", a G on the sick day and an L on each late day, today outlined and the rest of week 50 blank
+- **AND** the legend reads "G · 1 dag geoorloofd afwezig: Ziek gemeld door ouder" and "L · 2 keer te laat: Te laat in het eerste uur", above "Geen uren zonder melding"
+
+### Requirement: The conversation with the guardians is on the pupil's page
+
+The pupil's page MUST show the newest messages between staff and this pupil's guardians, read through portaliq's staff message endpoints for conversations about this pupil, and MUST let a member of staff who is a participant reply from the page. Staff who are no participant MUST NOT read them.
+
+#### Scenario: A question about topography
+- **GIVEN** Fatima asked on 27 September whether Vera must know the topography by heart
+- **WHEN** Daan opens Vera's page
+- **THEN** he reads the question and his answer of 28 September, and can send a new message to Vera's parents
+- @e2e exclude cross-app read; spec-only proposal

@@ -13,7 +13,7 @@
  @spec openspec/changes/governance-wcag-evidence-report/specs/accessibility-evidence/spec.md#requirement-per-criterion-conformance-record
 -->
 <template>
-	<NcDialog
+	<CnDialog
 		:open="true"
 		:name="
 			t('learniq', 'Record the result of {criterion}', {
@@ -86,14 +86,13 @@
 				{{ saving ? t('learniq', 'Saving…') : t('learniq', 'Save result') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
-import { useObjectStore } from '@conduction/nextcloud-vue'
+import { CnDialog, useObjectStore } from '@conduction/nextcloud-vue'
 import {
 	NcButton,
-	NcDialog,
 	NcNoteCard,
 	NcSelect,
 	NcTextField,
@@ -116,7 +115,7 @@ export default {
 
 	components: {
 		NcButton,
-		NcDialog,
+		CnDialog,
 		NcNoteCard,
 		NcSelect,
 		NcTextField,

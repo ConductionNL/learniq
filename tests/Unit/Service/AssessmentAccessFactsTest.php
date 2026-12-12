@@ -29,6 +29,7 @@ use OCA\Learniq\Service\AssessmentAccessPolicy;
 use OCA\Learniq\Tests\Support\OrEntityFactory;
 use OCA\OpenRegister\Service\ObjectService;
 use PHPUnit\Framework\TestCase;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 
 /**
  * Tests for AssessmentAccessFacts::assessmentAccess().
@@ -45,7 +46,12 @@ class AssessmentAccessFactsTest extends TestCase {
 	public function testAssessmentAccessReadsTheWriteOnlyCodeRawAndNeverReturnsIt(): void {
 		$objectService = $this->createMock(ObjectService::class);
 		$objectService->method('find')->willReturnCallback(
-			static function (int|string $id, ?array $_extend = [], bool $files = false, $register = null, $schema = null, bool $_rbac = true, bool $_multitenancy = true, bool $_render = true) {
+			static function (int|string $id, ?ObjectFindOptions $options = null, bool $_rbac = true, bool $_multitenancy = true) {
+				$_extend = $options?->extend ?? [];
+				$files = $options?->files ?? false;
+				$register = $options?->register;
+				$schema = $options?->schema;
+				$_render = $options?->render ?? true;
 				$row = ['id' => 'exam-1', 'accessCode' => 'room-12'];
 				if ($_render === true) {
 					unset($row['accessCode']);
@@ -66,4 +72,23 @@ class AssessmentAccessFactsTest extends TestCase {
 		self::assertStringNotContainsString('room-12', (string)json_encode($result));
 
 	}//end testAssessmentAccessReadsTheWriteOnlyCodeRawAndNeverReturnsIt()
+
+	/**
+	 * When the Assessment cannot be read, no access code is reported and the
+	 * window is still judged on the rendered row.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableAssessmentNeedsNoAccessCode(): void {
+		$objectService = $this->createMock(ObjectService::class);
+		$objectService->expects($this->once())->method('find')->willThrowException(new \RuntimeException('register down'));
+		$facts = new AssessmentAccessFacts(objectService: $objectService, policy: new AssessmentAccessPolicy());
+
+		$result = $facts->assessmentAccess(
+			assessmentId: 'exam-1',
+			item: ['id' => 'exam-1', 'accessCode' => 'room-12', 'availableUntil' => (new DateTimeImmutable('-1 day'))->format(DATE_ATOM)]
+		);
+
+		self::assertSame(['reasonCode' => 'window-closed', 'requiresAccessCode' => false], $result);
+	}//end testAnUnreadableAssessmentNeedsNoAccessCode()
 }//end class

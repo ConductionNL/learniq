@@ -54,6 +54,8 @@ class PortalLabelTranslator {
 	private const VISIBLE_KEYS = [
 		'label',
 		'submitLabel',
+		// The button once a time is chosen, its `{choice}` place filled by portaliq.
+		'choiceSubmitLabel',
 		'successMessage',
 		'unit',
 		'fallback',
@@ -67,6 +69,25 @@ class PortalLabelTranslator {
 		'noteLabel',
 		// A form field's hint under its label (employer-portal-audience).
 		'help',
+		// A timetable's label over the first lesson (portaliq calendar-timetable-display).
+		'firstLabel',
+		// The heading and help text of the messages form (portal-message-contacts).
+		'composeLabel',
+		'composeHint',
+		// A task's title sentence; its `{field}` places stay as they are (portaliq lookup-by-row-field).
+		'titleTemplate',
+		// A link or QR column's words for its link (portaliq link-field-qr-code).
+		'linkLabel',
+		// A documents block's line beside its heading, its words when empty and a page's
+		// opening text (portaliq documents-for-each-record, guardian-reports-and-documents).
+		'subtitle',
+		'emptyLabel',
+		// A cta's label when the field its label names is empty (portaliq cta
+		// `labelWhenEmpty`; wilgenboom/Detail "Bericht sturen").
+		'labelWhenEmpty',
+		// A row action's words on one dated row; its `{field:day}` places stay (portaliq rowLabel).
+		'rowLabel',
+		'markdown',
 	];
 
 	/**
@@ -96,9 +117,26 @@ class PortalLabelTranslator {
 	private const COUNTED_KEYS = ['unit', 'label'];
 
 	/**
+	 * Keys whose value is a rule the site reads, never words: the values of
+	 * a range question's open end (portaliq REQ-SDR-001) are answers to
+	 * compare, so a translation would break the rule.
+	 *
+	 * @var array<int, string>
+	 */
+	private const RULE_KEYS = ['openEndWhen'];
+
+	/**
 	 * The keys whose children are read in a context named after the key.
 	 */
-	private const NESTED_CONTEXTS = ['sources', 'values', 'phrases', 'confirmation', 'steps'];
+	private const NESTED_CONTEXTS = ['sources', 'values', 'phrases', 'confirmation', 'steps', 'lookups', 'followUp'];
+
+	/**
+	 * Maps from a field to the words a reader sees, whose every value is
+	 * visible: a template block's words for an empty field (portaliq REQ-SMO-027)
+	 * and a rows block's words for each status value (portaliq
+	 * a-row-may-carry-a-line-above-its-title).
+	 */
+	private const WORDS_BY_FIELD_KEYS = ['whenEmpty', 'statusLabels'];
 
 	/**
 	 * The two forms of a counted word.
@@ -106,6 +144,29 @@ class PortalLabelTranslator {
 	 * @var array<int, string>
 	 */
 	private const COUNTED_FORMS = ['one', 'other'];
+
+	/**
+	 * The only keys a reader sees in a context that names its own: a counted
+	 * word's two forms, a confirmation's sentences and a form step's title
+	 * and description (placement-steps-and-assessment-draft).
+	 *
+	 * @var array<string, array<int, string>>
+	 */
+	private const VISIBLE_KEYS_BY_CONTEXT = [
+		'counted'      => self::COUNTED_FORMS,
+		'confirmation' => ['title', 'body', 'next'],
+		'step'         => ['title', 'description'],
+		// A create's second button and the sentence under both (portaliq create-action-follow-up).
+		'followUp'     => ['skipLabel', 'note'],
+	];
+
+	/**
+	 * The context the items of a list, or the maps of a summary's phrases,
+	 * are read in, by the context of their parent.
+	 *
+	 * @var array<string, string>
+	 */
+	private const CONTEXT_BY_PARENT = ['phrases' => 'values', 'sources' => 'source', 'steps' => 'step', 'lookups' => 'lookup'];
 
 	/**
 	 * Constructor.
@@ -133,23 +194,77 @@ class PortalLabelTranslator {
 		}
 
 		foreach ($manifest as $key => $value) {
-			if ($key === self::VALUE_LABELS_KEY && is_array($value) === true) {
-				$manifest[$key] = $this->translateValueLabels(labels: $value);
+			if (self::isStoredFallback(key: $key, context: $context, manifest: $manifest) === true) {
 				continue;
 			}
 
-			if (is_array($value) === true) {
-				$manifest[$key] = $this->translate(manifest: $value, context: $this->contextOf(key: $key, context: $context));
-				continue;
-			}
-
-			if (is_string($value) === true && $this->isVisible(key: $key, context: $context) === true) {
-				$manifest[$key] = $this->l10n->t($value);
-			}
+			$manifest[$key] = $this->translateEntry(entry: new ManifestEntry(key: $key, value: $value), context: $context);
 		}
 
 		return $manifest;
-	}//end translate()
+		}//end translate()
+
+	/**
+	 * Whether a key is a lookup's `fallback` that stands in for a stored
+	 * value: a lookup without `values` writes the value it finds as it is,
+	 * and its fallback in that value's place, so a rows block's
+	 * `statusLabels` and `statusTones` can key on it (portaliq
+	 * a-row-may-carry-a-line-above-its-title). With `values` the fallback is
+	 * words a reader sees, as before.
+	 *
+	 * @param int|string              $key      The key.
+	 * @param string                  $context  Where the key sits.
+	 * @param array<array-key, mixed> $manifest The array the key sits in.
+	 *
+	 * @return bool
+	 */
+	private static function isStoredFallback(int|string $key, string $context, array $manifest): bool {
+		return $key === 'fallback' && $context === 'lookup' && array_key_exists('values', $manifest) === false;
+	}//end isStoredFallback()
+
+	/**
+	 * One manifest value in the reader's language: a nested array walked in
+	 * its own context, a visible string translated, anything else as it is.
+	 *
+	 * @param ManifestEntry $entry   The key and its value.
+	 * @param string        $context Where the key sits.
+	 *
+	 * @return mixed The value, translated where a reader sees it; a rule as it is.
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-guardian-says-when-in-one-question
+	 */
+	private function translateEntry(ManifestEntry $entry, string $context): mixed {
+		if (in_array($entry->key, self::RULE_KEYS, true) === true) {
+			return $entry->value;
+		}
+
+		if (is_array($entry->value) === true) {
+			return $this->translateNested(entry: $entry, context: $context);
+		}
+
+		if (is_string($entry->value) === true && $this->isVisible(key: $entry->key, context: $context) === true) {
+			return $this->l10n?->t($entry->value);
+		}
+
+		return $entry->value;
+	}//end translateEntry()
+
+	/**
+	 * A nested array in the reader's language: a `valueLabels` map by its
+	 * labels, any other array walked in the context its key gives it.
+	 *
+	 * @param ManifestEntry $entry   The key and its array value.
+	 * @param string        $context Where the key sits.
+	 *
+	 * @return array<array-key, mixed> The array, translated.
+	 */
+	private function translateNested(ManifestEntry $entry, string $context): array {
+		if ($entry->key === self::VALUE_LABELS_KEY) {
+			return $this->translateValueLabels(labels: $entry->value);
+		}
+
+		return $this->translate(manifest: $entry->value, context: $this->contextOf(key: $entry->key, context: $context));
+	}//end translateNested()
 
 	/**
 	 * The context the children of a key are read in: `sources` items are
@@ -162,15 +277,14 @@ class PortalLabelTranslator {
 	 * @return string
 	 */
 	private function contextOf(int|string $key, string $context): string {
-		if (in_array($key, self::NESTED_CONTEXTS, true) === true) {
-			return (string)$key;
+		$byKey = $this->contextByKey(key: $key);
+		if ($byKey !== null) {
+			return $byKey;
 		}
 
-		// A summary's phrases are maps of answer to words, one per field; a
-		// calendar's sources are a list of sources.
-		$byParent = ['phrases' => 'values', 'sources' => 'source', 'steps' => 'step'];
-		if (isset($byParent[$context]) === true && ($context === 'phrases' || is_int($key) === true)) {
-			return $byParent[$context];
+		$byParent = $this->contextByParent(key: $key, context: $context);
+		if ($byParent !== null) {
+			return $byParent;
 		}
 
 		if (is_string($key) === true && in_array($key, self::COUNTED_KEYS, true) === true) {
@@ -178,7 +292,49 @@ class PortalLabelTranslator {
 		}
 
 		return '';
-	}//end contextOf()
+		}//end contextOf()
+
+	/**
+	 * The context a key names by itself: a nested context, or the visible
+	 * words of a map from a field.
+	 *
+	 * @param int|string $key The key of the nested array.
+	 *
+	 * @return string|null The context, or null when the key alone does not decide it.
+	 */
+	private function contextByKey(int|string $key): ?string {
+		if (in_array($key, self::NESTED_CONTEXTS, true) === true) {
+			return (string)$key;
+		}
+
+		if (in_array($key, self::WORDS_BY_FIELD_KEYS, true) === true) {
+			return 'values';
+		}
+
+		return null;
+	}//end contextByKey()
+
+	/**
+	 * The context its parent gives a nested array: a summary's phrases are
+	 * maps of answer to words, one per field; a calendar's sources and a
+	 * form's steps are lists of sources and steps.
+	 *
+	 * @param int|string $key     The key of the nested array.
+	 * @param string     $context The context of its parent.
+	 *
+	 * @return string|null The context, or null when the parent gives none.
+	 */
+	private function contextByParent(int|string $key, string $context): ?string {
+		if (isset(self::CONTEXT_BY_PARENT[$context]) === false) {
+			return null;
+		}
+
+		if ($context === 'phrases' || is_int($key) === true) {
+			return self::CONTEXT_BY_PARENT[$context];
+		}
+
+		return null;
+	}//end contextByParent()
 
 	/**
 	 * Whether a string value under this key is one a reader sees.
@@ -193,26 +349,29 @@ class PortalLabelTranslator {
 			return true;
 		}
 
-		if ($context === 'counted') {
-			return in_array($key, self::COUNTED_FORMS, true) === true;
-		}
-
-		if ($context === 'confirmation') {
-			return in_array($key, ['title', 'body', 'next'], true) === true;
-		}
-
-		// A form step's title and description (placement-steps-and-assessment-draft).
-		if ($context === 'step') {
-			return in_array($key, ['title', 'description'], true) === true;
+		if (isset(self::VISIBLE_KEYS_BY_CONTEXT[$context]) === true) {
+			return in_array($key, self::VISIBLE_KEYS_BY_CONTEXT[$context], true) === true;
 		}
 
 		if (is_string($key) === false) {
 			return false;
 		}
 
+		return $this->isVisibleKey(key: $key, context: $context);
+		}//end isVisible()
+
+	/**
+	 * Whether a named key outside the special contexts is one a reader sees.
+	 *
+	 * @param string $key     The key.
+	 * @param string $context Where the key sits: '' or `source`.
+	 *
+	 * @return bool
+	 */
+	private function isVisibleKey(string $key, string $context): bool {
 		return in_array($key, self::VISIBLE_KEYS, true) === true
 			|| ($context === 'source' && in_array($key, self::SOURCE_KEYS, true) === true);
-	}//end isVisible()
+	}//end isVisibleKey()
 
 	/**
 	 * A `valueLabels` map with every string label in the reader's language;

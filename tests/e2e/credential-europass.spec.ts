@@ -15,7 +15,7 @@
  * Admin creates the course and a certificate issued last spring with no
  * `edciPayload`, the state of a certificate issued before this change.
  *
- * @e2e openspec/specs/certification/spec.md#requirement-staff-create-the-europass-form-for-an-earlier-certificate
+ * @e2e certification::an-hr-officer-backfills-an-old-certificate
  * @e2e openspec/specs/certification/spec.md#requirement-a-learner-downloads-their-certificate-for-europass
  */
 import type { Page } from '@playwright/test'
@@ -35,8 +35,10 @@ const ISSUED_AT = '2026-03-03T09:00:00+00:00'
  * @return The menu item.
  */
 async function headerAction(page: Page, name: string) {
+	// The header's menu is "More" on the board look; "Actions" is the tab bar's.
 	await page
-		.getByRole('button', { name: 'Actions' })
+		.getByRole('main')
+		.getByRole('button', { name: /^(More|Actions)$/ })
 		.first()
 		.click({ timeout: 60_000 })
 	return page.getByRole('menuitem', { name })
@@ -73,6 +75,9 @@ test.describe('certificate for Europass', () => {
 		credentialId = await fx.object('credential', {
 			courseId,
 			learnerId: profileId,
+			// An issued certificate carries its holder's account (the learner's
+			// read rule matches learnerUserId); without it the learner gets 404.
+			learnerUserId: learner.id,
 			kind: 'certificate',
 			issuedAt: ISSUED_AT,
 			issuerDid: 'did:web:r5-live-2.invalid',
@@ -94,14 +99,28 @@ test.describe('certificate for Europass', () => {
 			).click({
 				timeout: 30_000,
 			})
-			const confirm = page.getByRole('dialog').getByRole('button', {
-				name: /Confirm|Create Europass version|OK|Yes/,
-			})
-			if (await confirm.isVisible({ timeout: 10_000 }).catch(() => false)) {
+			// One button: a locator matching more than one makes isVisible() throw,
+			// and the confirm was never clicked.
+			const confirm = page
+				.getByRole('dialog')
+				.getByRole('button', {
+					name: /Confirm|Create Europass version|OK|Yes/,
+				})
+				.first()
+			// isVisible() does not wait; under load the dialog opens seconds
+			// after the click, and a skipped confirm creates nothing.
+			if (
+				await confirm
+					.waitFor({ state: 'visible', timeout: 15_000 })
+					.then(() => true)
+					.catch(() => false)
+			) {
 				await confirm.click()
 			}
+			// exact: the toast's text also lands in the live region as
+			// 'Success: The Europass version was created.', a second match.
 			await expect(
-				page.getByText('The Europass version was created.'),
+				page.getByText('The Europass version was created.', { exact: true }),
 			).toBeVisible({
 				timeout: 30_000,
 			})

@@ -145,11 +145,13 @@ class WalletRevocationPropagationServiceTest extends TestCase {
 			'id' => 'credential-2',
 			'walletOfferStatus' => 'offered',
 			'walletAttestationRef' => 'offer-uuid-1',
+			'walletOfferUri' => 'openid-credential-offer://?credential_offer_uri=x',
 			'lifecycle' => 'revoked',
 		];
 
 		$saved = $this->service()->propagate(credential: $object);
 		self::assertSame('revoked', $saved['walletOfferStatus']);
+		self::assertNull($saved['walletOfferUri']);
 		self::assertStringContainsString('offer-uuid-1', (string)$capturedUrl);
 		self::assertStringContainsString('/revoke', (string)$capturedUrl);
 	}//end testPropagatesAndSetsRevokedOnSuccess()
@@ -224,12 +226,15 @@ class WalletRevocationPropagationServiceTest extends TestCase {
 			'id' => 'credential-5',
 			'walletOfferStatus' => 'offered',
 			'walletAttestationRef' => 'offer-uuid-4',
+			'walletOfferUri' => 'openid-credential-offer://?credential_offer_uri=x',
 			'lifecycle' => 'revoked',
 		];
 
 		$saved = $this->service()->propagate(credential: $object);
 
 		self::assertSame('offered', $saved['walletOfferStatus']);
+		// The link goes even when integriq could not be told.
+		self::assertNull($saved['walletOfferUri']);
 	}//end testMissingTokenStillProceedsFailSoft()
 	/**
 	 * The revoke guard never blocks: revoking is the compliance action of record.
@@ -244,4 +249,18 @@ class WalletRevocationPropagationServiceTest extends TestCase {
 		self::assertInstanceOf(LifecycleGuardInterface::class, $service);
 		self::assertTrue($service->check(['id' => 'credential-6', 'lifecycle' => 'revoked', 'walletOfferStatus' => 'offered'], 'revoke', 'admin')->isAllowed());
 	}//end testGuardAlwaysAllowsRevoke()
+
+	/**
+	 * An outstanding offer without a correlation key has nothing to revoke by:
+	 * no HTTP call, the Credential unchanged.
+	 *
+	 * @return void
+	 */
+	public function testNoOpWhenTheOfferHasNoAttestationRef(): void {
+		$this->clientService->expects($this->never())->method('newClient');
+
+		$object = ['id' => 'credential-1', 'walletOfferStatus' => 'offered', 'walletAttestationRef' => '', 'lifecycle' => 'revoked'];
+
+		self::assertSame($object, $this->service()->propagate(credential: $object));
+	}//end testNoOpWhenTheOfferHasNoAttestationRef()
 }//end class

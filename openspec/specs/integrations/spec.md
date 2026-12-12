@@ -18,14 +18,14 @@ Learniq SHALL declare its outside connections in `lib/Settings/connections.json`
 - **AND** its `app` SHALL equal the id in `appinfo/info.xml`
 - **AND** every key SHALL be unique
 
-#### Scenario: A connection to a missing endpoint reads Not available and names the path
-@e2e exclude Superseded by #1157: integriq carries the exchanges and data-exchange is declared available, so no declared row names a missing endpoint on a live instance; tests/Unit/Settings/ConnectionsDeclarationTest.php guards that any unavailable message names the path the code calls.
+#### Scenario: The data exchange row reads working
+@e2e exclude The row's status comes from integriq's check of a live exchange, which the CI instance does not run; tests/Unit/Settings/ConnectionsDeclarationTest.php checks the declaration's shape and anchors.
 
-- **GIVEN** integriq has synced learniq's declaration
-- **WHEN** an admin reads the Data exchange row
-- **THEN** it SHALL read Not available
-- **AND** its message SHALL name `api/sources/[target]/run`
-- **AND** it SHALL offer Open settings on the data exchange section
+- **GIVEN** integriq has synced learniq's declaration, with `data-exchange` declared available
+- **AND** the last report to the Verzuimloket went out
+- **WHEN** an admin reads the Gegevensuitwisseling row on Integraties
+- **THEN** it SHALL read Werkt, with the last exchange as its status message
+- **AND** it SHALL offer Instellen on the data exchange section
 
 #### Scenario: A changed call path turns the declaration test red
 @e2e exclude The guard reads source constants; tests/Unit/Settings/ConnectionsDeclarationTest.php compares each unavailable message with the path the code calls.
@@ -81,8 +81,23 @@ Learniq SHALL render an `index` page at `/settings/integrations` over `integriq/
 - **THEN** the browser SHALL open integriq's Connections overview with `app=learniq` and `link=1`
 
 #### Scenario: A status renders as a word
-@e2e exclude The formatter is a pure function and every value is asserted in tests/unit-js/connectionRegistry.test.mjs; a browser run adds nothing it can observe.
 
 - **GIVEN** a row whose status is `limited`
 - **WHEN** the page renders it
 - **THEN** the cell SHALL read Limited
+
+### Requirement: Each connection on the Integrations page says what it is missing
+
+Every connection learniq reports MUST carry, next to its status, a status message that says in words what the connection needs when it does not work, such as an app that is not installed or a setting that is not set. The Integrations page MUST show that message and the date of the last check, and link to the connection's settings.
+
+#### Scenario: The timetable connection names the missing app
+
+- **GIVEN** integriq is installed and planninq is not
+- **WHEN** an admin opens the Integrations page after the daily connection report
+- **THEN** the timetable row reads Unavailable with the message that planninq is not installed
+
+#### Scenario: A working connection says what is left to set
+
+- **GIVEN** integriq is installed and offers its LTI launch
+- **WHEN** an admin opens the Integrations page after the daily connection report
+- **THEN** the LTI row reads Configured with the message that grades come back once the grade subscription is set in the LTI section

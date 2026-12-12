@@ -23,16 +23,19 @@ declare(strict_types=1);
 
 namespace OCA\Learniq\Tests\Unit\Listener;
 
-use OCA\Learniq\AppInfo\Registrar\CollaborationListenerRegistrar;
+use OCA\Learniq\Listener\Registrar\CollaborationListenerRegistrar;
 use OCA\Learniq\Listener\ConferenceRoundBookingModeStamp;
 use OCA\Learniq\Service\ConferenceBookingMode;
 use OCA\Learniq\Service\ListenerSchemaResolver;
 use OCA\Learniq\Service\SegmentService;
+use OCA\Learniq\Tests\Support\CapturingLogger;
 use OCA\Learniq\Tests\Support\OrEntityFactory;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
+use OCP\EventDispatcher\Event;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
+use RuntimeException;
 
 /**
  * A new round books directly in a primary school and by preference
@@ -72,6 +75,54 @@ class ConferenceRoundBookingModeStampTest extends TestCase {
 		$this->stamp(segment: 'po')->handle($event);
 		$this->assertSame([], $event->getModifiedData());
 	}//end testAChosenModeIsKept()
+
+	/**
+	 * Another event, a stopped create, and a create whose schema cannot be
+	 * resolved are left alone, without reading the segment.
+	 *
+	 * @return void
+	 */
+	public function testOtherEventsStoppedCreatesAndUnresolvableSchemasAreLeftAlone(): void {
+		$segments = $this->createMock(SegmentService::class);
+		$segments->expects($this->never())->method('currentSegment');
+		$resolver = $this->createMock(ListenerSchemaResolver::class);
+		$resolver->method('guardSchemaSlug')->willThrowException(new RuntimeException('no schema'));
+		$stamp = new ConferenceRoundBookingModeStamp($resolver, $segments, new NullLogger());
+
+		$other = new Event();
+		$stamp->handle($other);
+		$this->assertFalse($other->isPropagationStopped());
+
+		$stopped = $this->create([]);
+		$stopped->stopPropagation();
+		$stamp->handle($stopped);
+		$this->assertSame([], $stopped->getModifiedData());
+
+		$unresolved = $this->create([]);
+		$stamp->handle($unresolved);
+		$this->assertSame([], $unresolved->getModifiedData());
+	}//end testOtherEventsStoppedCreatesAndUnresolvableSchemasAreLeftAlone()
+
+	/**
+	 * A segment that cannot be read is logged and the round books by preference.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableSegmentBooksByPreference(): void {
+		$resolver = $this->createMock(ListenerSchemaResolver::class);
+		$resolver->method('guardSchemaSlug')->willReturn('conference-round');
+		$segments = $this->createMock(SegmentService::class);
+		$segments->method('currentSegment')->willThrowException(new RuntimeException('config gone'));
+		$logger = new CapturingLogger();
+
+		$event = $this->create([]);
+		(new ConferenceRoundBookingModeStamp($resolver, $segments, $logger))->handle($event);
+
+		$this->assertSame('preference', $event->getModifiedData()['bookingMode']);
+		$this->assertCount(1, $logger->records);
+		$this->assertSame('warning', $logger->records[0]['level']);
+		$this->assertSame(['msg' => 'config gone'], $logger->records[0]['context']);
+	}//end testAnUnreadableSegmentBooksByPreference()
 
 	/**
 	 * A round stored before the mode existed reads as preference.

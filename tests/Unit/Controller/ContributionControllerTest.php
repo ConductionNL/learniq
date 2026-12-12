@@ -173,6 +173,7 @@ class ContributionControllerTest extends TestCase {
 			[new InvalidArgumentException('This fee has no learners to charge yet.'), Http::STATUS_BAD_REQUEST],
 			[new RuntimeException('403 Raising school contributions needs the payment.request action.'), Http::STATUS_FORBIDDEN],
 			[new RuntimeException('database gone'), Http::STATUS_INTERNAL_SERVER_ERROR],
+			[new \LogicException('database gone'), Http::STATUS_INTERNAL_SERVER_ERROR],
 		];
 		foreach ($cases as [$exception, $status]) {
 			$controller = $this->makeController(feeItem: $this->fee());

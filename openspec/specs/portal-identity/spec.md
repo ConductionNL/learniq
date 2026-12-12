@@ -113,10 +113,10 @@ valid JSON.
 
 Learniq MUST let the school's administration (members of `admin` or `administration-managers`) invite a guardian to the portal with an email address the school verified. The invitation MUST provision a pending portal account (audience `parent`) through portaliq's `PortalAccountProvisionRequestedEvent` with that address marked verified, and MUST then write the claim `learniq.guardianRef` = the guardian's LearnerProfile uuid through `PortalAccountClaimRequestedEvent`. Only a LearnerProfile with the role `parent` MAY be invited. Without portaliq the invitation MUST dispatch nothing and answer `portal-unavailable`. Any other caller MUST get 403.
 
-#### Scenario: An invited guardian sees their own child after signing in
-- **GIVEN** the po example set, and guardian Fatima Hulstkamp invited with a verified address
+#### Scenario: An invited guardian sees her own children after signing in
+- **GIVEN** the po example set, where Fatima Hulstkamp is the guardian of Vera (groep 7) and Sami (groep 4), invited with a verified address
 - **WHEN** she signs in to the portal with DigiD at level substantial using that address
-- **THEN** "My children" lists Vera Hulstkamp and no other child
+- **THEN** "Overzicht" shows "Mijn kinderen" with Vera and Sami, one card each with group and teacher, and no other child
 - @e2e tests/e2e/po-parent-flows.spec.ts
 
 #### Scenario: A teacher cannot invite a guardian
@@ -129,7 +129,6 @@ Learniq MUST let the school's administration (members of `admin` or `administrat
 - **GIVEN** a LearnerProfile with the role `learner`
 - **WHEN** the school invites it
 - **THEN** the answer is `guardian-unknown` and nothing is dispatched
-- @e2e exclude covered by PHPUnit `GuardianPortalInvitationTest::testBadInputIsRefusedWithoutDispatching`
 
 ### Requirement: An invited guardian gets a mail with a one-time link (REQ-PID-005)
 
@@ -145,19 +144,16 @@ After learniq has provisioned the guardian's portal account and written the `lea
 - **GIVEN** a portaliq whose mail server refuses the mail
 - **WHEN** the school invites a guardian
 - **THEN** the answer is `invited` with `invitation: not-sent`, and the guardian is still linked
-- @e2e exclude covered by PHPUnit `GuardianPortalInvitationTest::testAMailThatDidNotLeaveIsReportedAndTheGuardianStaysLinked`
 
 #### Scenario: An older portaliq sends no mail
 - **GIVEN** a portaliq without `PortalAccountInvitationRequestedEvent`
 - **WHEN** the school invites a guardian
 - **THEN** the answer is `invited` with `invitation: unavailable`, and only the provision and the claim were dispatched
-- @e2e exclude covered by PHPUnit `GuardianPortalInvitationTest::testAnOlderPortaliqLinksTheGuardianWithoutAMail`
 
 #### Scenario: No mail without the claim
 - **GIVEN** a portaliq that refuses the claim
 - **WHEN** the school invites a guardian
 - **THEN** the answer is `claim-refused` and no mail was asked for
-- @e2e exclude covered by PHPUnit `GuardianPortalInvitationTest::testNoMailIsAskedForWhenTheClaimWasRefused`
 
 ### Requirement: The school can invite a guardian with a code in a letter (REQ-PID-006)
 
@@ -173,19 +169,16 @@ The invitation of REQ-PID-004 MUST take a channel, `mail` or `letter`, with `mai
 - **GIVEN** the default channel
 - **WHEN** the school invites a guardian
 - **THEN** the answer has no `code`
-- @e2e exclude covered by PHPUnit `GuardianPortalInvitationTest::testAMailedInvitationCarriesNoCode`
 
 #### Scenario: An older portaliq makes no code
 - **GIVEN** a portaliq whose invitation event has no channel
 - **WHEN** the school invites a guardian on the channel `letter`
 - **THEN** the answer is `invited` with `invitation: unavailable`
-- @e2e exclude covered by PHPUnit `GuardianPortalInvitationTest::testALetterWithoutACodeSaysSoAndTheGuardianStaysLinked`
 
 #### Scenario: An unknown channel is refused
 - **GIVEN** a caller who may invite
 - **WHEN** they invite on the channel `sms`
 - **THEN** the answer is `channel-unknown` with status 400 and nothing is dispatched
-- @e2e exclude covered by PHPUnit `GuardianPortalInvitationTest::testAnUnknownChannelIsRefusedWithoutDispatching`
 
 ### Requirement: An invitation records who issued it, into the caller's own organisation (REQ-PID-007)
 
@@ -202,3 +195,54 @@ Learniq MUST record every invitation it issues, on either channel, in Nextcloud'
 - **WHEN** they invite a guardian into `vaartveld-college`
 - **THEN** the answer is `403 organisation-not-yours` and nothing is dispatched
 - @e2e exclude covered by PHPUnit `PortalGuardianControllerTest::testTheOrganisationMustBeTheCallersOwnAndTheIssuerIsRecorded` and `CallerOrganisationsTest`, and checked live on a test instance
+
+### Requirement: The institute invites an employer over HTTP
+
+`POST /api/portal/employers/{organisationRef}/invite` MUST invite the contact person of a client company exactly as `occ learniq:portal:invite-employer` does. Only members of `admin`, `administration-managers` or `hr` MUST be allowed, and only into a portal organisation the caller belongs to. A refusal for the caller's input (an unknown or inactive company, an address that is no address, no organisation) MUST answer 400; any other refusal 502.
+
+#### Scenario: Linda signs in with eHerkenning after the invitation
+- **GIVEN** the training set, and the organisation's eHerkenning issuer points at the stub
+- **WHEN** the administration invites Jansen Installatietechniek BV and Linda signs in with eHerkenning
+- **THEN** she lands on Mijn academie, her chip names "Jansen Installatietechniek BV", and her overview asks for Youssef's birth date
+- @e2e tests/e2e/portal-design/warmtepompacademie.spec.ts
+
+#### Scenario: A trainer may not invite an employer
+- **GIVEN** a member of `instructors` only
+- **WHEN** they post an invitation
+- **THEN** the answer is 403 and nothing is provisioned
+- @e2e exclude authorisation, covered by PHPUnit `PortalEmployerInviteControllerTest`
+
+### Requirement: The institute invites a company's contact person as its employer
+
+`occ learniq:portal:invite-employer <organisationRef> <organisation> [email]` MUST provision a portal account on the `employer` audience for an active `client-organisation` the institute created, with identity type `eherkenning` and the company's eHerkenning reference when it has one, and MUST write the claims `organisationRef` (the company), `organisationName` (its name) and, when the company names a location, `editionLocationRef`. Every claim an employer collection is scoped by MUST be among them. An unknown or inactive company, or an address that is no address, MUST be refused before anything is dispatched.
+
+#### Scenario: Jansen's contact person is invited
+- **GIVEN** the training set is loaded
+- **WHEN** the administrator runs the command for Jansen Installatietechniek BV
+- **THEN** an `employer` account exists with those three claims, found again when Linda signs in with eHerkenning
+- @e2e exclude occ command, covered by PHPUnit `EmployerSitePagesTest::testTheInvitationWritesTheClaimsTheCollectionsRead`
+
+### Requirement: A school invites a trainer or an assessor it already created
+
+learniq MUST offer `occ learniq:portal:invite-trainer` and `occ learniq:portal:invite-assessor`. Each MUST resolve the uuid to an active row of its own schema (`praktijkopleider`, `external-assessor`) and MUST refuse a uuid that names none, or a row the school switched off. It MUST NOT create the person. It MUST invite the address on that row unless the caller gives another, and MUST refuse anything that is not an address. It MUST ask portaliq for an account on the role's audience and then write the role's claim on it: `practicalTrainerId` for a trainer, `externalAssessorId` for an assessor.
+
+#### Scenario: A trainer is invited and can be scoped
+- GIVEN the school created Karin Smit as a praktijkopleider with her work address
+- WHEN an administrator invites her for the school's portal organisation
+- THEN portaliq provisions an account on the `praktijkopleider` audience with that address
+- AND learniq writes `practicalTrainerId` on it, naming her own record
+
+#### Scenario: An invitation never mints a person
+- GIVEN a uuid that names nobody, or a person the school switched off
+- WHEN an administrator invites it
+- THEN the invitation is refused and no account is asked for
+
+#### Scenario: The claim is the one the portal scopes by
+- GIVEN the claims the two invitations write
+- WHEN they are compared with the `scopeClaim` of every collection of those audiences
+- THEN they are the same, so an invited account can never read nothing for want of a claim
+
+#### Scenario: Without portaliq the invitation says so
+- GIVEN portaliq is not installed, so its events do not exist
+- WHEN an administrator invites a trainer
+- THEN the invitation answers `portal-unavailable` rather than throwing

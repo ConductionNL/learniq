@@ -33,15 +33,17 @@ declare(strict_types=1);
 namespace OCA\Learniq\Service;
 
 use DateTimeImmutable;
-use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\Learniq\Kernel\Contracts\ExamSittingOverviewInterface;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Service\ObjectService;
+use OCP\AppFramework\Db\DoesNotExistException;
 
 /**
  * Accommodations, invigilator places and available invigilators for a sitting.
  *
  * @spec openspec/specs/exam-schedule/spec.md#requirement-accommodations-in-the-schedule
  */
-class ExamSittingOverview {
+class ExamSittingOverview implements ExamSittingOverviewInterface {
 
 	private const REGISTER = 'learniq';
 
@@ -56,6 +58,13 @@ class ExamSittingOverview {
 	private const QUERY_LIMIT = 2000;
 
 	/**
+	 * Reads the rows of one learniq schema.
+	 *
+	 * @var SchemaRows
+	 */
+	private readonly SchemaRows $schemaRows;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ObjectService $objectService OpenRegister object access.
@@ -65,6 +74,7 @@ class ExamSittingOverview {
 	public function __construct(
 		private readonly ObjectService $objectService,
 	) {
+		$this->schemaRows = new SchemaRows(objectService: $objectService, limit: self::QUERY_LIMIT);
 	}//end __construct()
 
 	/**
@@ -121,7 +131,13 @@ class ExamSittingOverview {
 			return null;
 		}
 
-		$entity = $this->objectService->find(id: $sittingId, register: self::REGISTER, schema: 'exam-sitting');
+		// OpenRegister throws for an unknown id rather than returning null; both mean "no such sitting" (404, not 500).
+		try {
+			$entity = $this->objectService->find(id: $sittingId, options: new ObjectFindOptions(register: self::REGISTER, schema: 'exam-sitting'));
+		} catch (DoesNotExistException) {
+			return null;
+		}
+
 		if ($entity === null) {
 			return null;
 		}
@@ -291,7 +307,12 @@ class ExamSittingOverview {
 	private function cohortLearners(array $sitting): array {
 		$learners = [];
 		foreach ((array)($sitting['cohortIds'] ?? []) as $cohortId) {
-			$cohort = $this->objectService->find(id: (string)$cohortId, register: self::REGISTER, schema: 'cohort');
+			try {
+				$cohort = $this->objectService->find(id: (string)$cohortId, options: new ObjectFindOptions(register: self::REGISTER, schema: 'cohort'));
+			} catch (DoesNotExistException) {
+				continue;
+			}
+
 			foreach ((array)(($cohort?->getObject() ?? [])['learnerIds'] ?? []) as $learner) {
 				$learners[(string)$learner] = true;
 			}
@@ -309,23 +330,6 @@ class ExamSittingOverview {
 	 * @return array<int, array<string, mixed>>
 	 */
 	private function rows(string $schema, array $filters): array {
-		$rows = $this->objectService->findAll(
-			[
-				'filters' => array_merge($filters, ['register' => self::REGISTER, 'schema' => $schema]),
-				'limit' => self::QUERY_LIMIT,
-			]
-		);
-
-		$arrays = [];
-		foreach ($rows as $row) {
-			if ($row instanceof ObjectEntity) {
-				$arrays[] = ($row->getObject() ?? []);
-				continue;
-			}
-
-			$arrays[] = (array)$row;
-		}
-
-		return $arrays;
+		return $this->schemaRows->objectData(schema: $schema, filters: $filters);
 	}//end rows()
 }//end class

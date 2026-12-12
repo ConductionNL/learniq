@@ -24,6 +24,7 @@ declare(strict_types=1);
 namespace OCA\Learniq\Tests\Unit\Controller;
 
 use InvalidArgumentException;
+use OCA\Learniq\Service\CallerActions;
 use OCA\Learniq\Controller\SessionChangeBatchController;
 use OCA\Learniq\Service\ActionAuthService;
 use OCA\Learniq\Service\SessionChangeBatchService;
@@ -48,17 +49,28 @@ class SessionChangeBatchControllerTest extends TestCase {
 	 * @param bool                      $loggedIn Whether a user is signed in.
 	 * @param array<string, mixed>      $params   Request parameters.
 	 * @param SessionSeries|null        $series   The series double.
+	 * @param bool                      $sessionEnds Whether the session ends after the action check.
 	 *
 	 * @return SessionChangeBatchController
 	 */
-	private function controller(SessionChangeBatchService $service, bool $allowed=true, bool $loggedIn=true, array $params=[], ?SessionSeries $series=null): SessionChangeBatchController {
+	private function controller(SessionChangeBatchService $service, bool $allowed=true, bool $loggedIn=true, array $params=[], ?SessionSeries $series=null, bool $sessionEnds=false): SessionChangeBatchController {
 		$request = $this->createMock(IRequest::class);
 		$request->method('getParam')->willReturnCallback(static fn (string $key, $default=null) => ($params[$key] ?? $default));
 
 		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('coordinator-1');
 		$session = $this->createMock(IUserSession::class);
-		$session->method('getUser')->willReturn($loggedIn ? $user : null);
+		$calls   = 0;
+		$session->method('getUser')->willReturnCallback(
+			static function () use ($user, $loggedIn, $sessionEnds, &$calls): ?IUser {
+				$calls++;
+				if ($loggedIn === false || ($sessionEnds === true && $calls > 1)) {
+					return null;
+				}
+
+				return $user;
+			}
+		);
 
 		$auth = $this->createMock(ActionAuthService::class);
 		$call = $auth->method('requireAction')->with($this->anything(), SessionChangeBatchController::ACTION);
@@ -66,7 +78,15 @@ class SessionChangeBatchControllerTest extends TestCase {
 			$call->willThrowException(new OCSForbiddenException('Not allowed.'));
 		}
 
-		return new SessionChangeBatchController($request, $session, $auth, $service, $series ?? $this->createMock(SessionSeries::class));
+		return new SessionChangeBatchController(
+			request: $request,
+			caller: new CallerActions(
+				userSession: $session,
+				actionAuth: $auth
+			),
+			batches: $service,
+			series: $series ?? $this->createMock(SessionSeries::class)
+		);
 	}//end controller()
 
 	/**
@@ -132,4 +152,19 @@ class SessionChangeBatchControllerTest extends TestCase {
 		self::assertSame(['sessions' => [['id' => 's1']]], $this->controller($service, series: $series)->series('s1', '2026-04-01')->getData());
 		self::assertSame(Http::STATUS_NOT_FOUND, $this->controller($service, series: $series)->series('nope')->getStatus());
 	}//end testSeries()
+
+	/**
+	 * A session that ends after the action check answers 401 and applies nothing.
+	 *
+	 * @return void
+	 */
+	public function testASessionThatEndsAfterTheCheckIsUnauthorised(): void {
+		$service = $this->createMock(SessionChangeBatchService::class);
+		$service->expects($this->never())->method('apply');
+
+		$response = $this->controller($service, sessionEnds: true)->create();
+
+		self::assertSame(Http::STATUS_UNAUTHORIZED, $response->getStatus());
+		self::assertSame(['error' => 'Not authenticated'], $response->getData());
+	}//end testASessionThatEndsAfterTheCheckIsUnauthorised()
 }//end class

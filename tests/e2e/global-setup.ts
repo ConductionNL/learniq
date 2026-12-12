@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ */
 import { chromium } from '@playwright/test'
 import { execFileSync } from 'child_process'
 import * as fs from 'fs'
@@ -182,6 +186,15 @@ async function globalSetup(): Promise<void> {
 					)
 					window.localStorage.setItem(
 						'cn-setup-wizard-dismissed:learniq:' + wizardVersion,
+						'1',
+					)
+					// nextcloud-vue's first-open "Support <app>" note
+					// (useSupportDialog): a local flag is authoritative and skips
+					// the server check. Without it the note greets admin on a
+					// fresh instance and its modal intercepts the next click
+					// (course-catalogue's Edit timed out behind it).
+					window.localStorage.setItem(
+						'cn-support-dialog-shown:learniq',
 						'1',
 					)
 				} catch {

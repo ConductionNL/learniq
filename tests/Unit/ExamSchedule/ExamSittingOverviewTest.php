@@ -24,6 +24,7 @@ use OCA\Learniq\Controller\ExamScheduleController;
 use OCA\Learniq\Service\ExamSittingOverview;
 use OCA\Learniq\Tests\Support\ExamScheduleFixture;
 use OCA\OpenRegister\Service\ObjectService;
+use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http;
 use OCP\IGroupManager;
 use OCP\IRequest;
@@ -122,6 +123,20 @@ class ExamSittingOverviewTest extends TestCase {
 	}//end testAnUnknownSittingIsNull()
 
 	/**
+	 * OpenRegister throws for an id it does not know; that is an unknown sitting too (404), not a crash (500).
+	 *
+	 * @return void
+	 */
+	public function testASittingOpenRegisterDoesNotKnowIsNull(): void {
+		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$objects->method('find')->willThrowException(new DoesNotExistException('Object not found in any magic table'));
+		$overview = new ExamSittingOverview(objectService: $objects);
+
+		self::assertNull(actual: $overview->overview(sittingId: '00000000-0000-4000-8000-000000000000'));
+		self::assertNull(actual: $overview->availableInvigilators(sittingId: '00000000-0000-4000-8000-000000000000'));
+	}//end testASittingOpenRegisterDoesNotKnowIsNull()
+
+	/**
 	 * The controller for a caller in the given groups.
 	 *
 	 * @param array<int, string> $groups The caller's groups.
@@ -167,5 +182,58 @@ class ExamSittingOverviewTest extends TestCase {
 	 */
 	public function testAMissingSittingIs404(): void {
 		self::assertSame(Http::STATUS_NOT_FOUND, $this->controller(['admin'])->overview(id: 'sit-nope')->getStatus());
+		self::assertSame(Http::STATUS_NOT_FOUND, $this->controller(['admin'])->availableInvigilators(id: 'sit-nope')->getStatus());
 	}//end testAMissingSittingIs404()
+
+	/**
+	 * An empty id is never looked up, a sitting without times has nobody
+	 * covering it, and a class OpenRegister no longer knows is skipped.
+	 *
+	 * @return void
+	 */
+	public function testEmptyIdUntimedSittingAndAGoneClass(): void {
+		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$objects->expects(self::never())->method('find');
+		$objects->expects(self::never())->method('findAll');
+		$bare = new ExamSittingOverview(objectService: $objects);
+		self::assertNull($bare->sitting(sittingId: ''));
+		self::assertSame([], $bare->coveringAvailability(sitting: ['examPeriodId' => 'per-1', 'startsAt' => 'never']));
+
+		$wired = $this->fx->wire($this->createMock(originalClassName: ObjectService::class));
+		$throwing = $this->createMock(originalClassName: ObjectService::class);
+		$throwing->method('findAll')->willReturnCallback(static fn (array $config = []): array => $wired->findAll($config));
+		$throwing->method('find')->willReturnCallback(
+			static function (int|string $id, ?\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions $options = null) use ($wired) {
+				if ($id === 'coh-gone') {
+					throw new DoesNotExistException('gone');
+				}
+
+				return $wired->find(id: $id, options: $options);
+			}
+		);
+		$this->fx->add('exam-sitting', ['id' => 'sit-2', 'examPeriodId' => 'per-1', 'assessmentId' => 'asm-1', 'cohortIds' => ['coh-gone', 'coh-5a'], 'startsAt' => '2026-10-06T09:00:00+00:00', 'endsAt' => '2026-10-06T10:00:00+00:00', 'tenant_id' => ExamScheduleFixture::TENANT]);
+
+		$rows = (new ExamSittingOverview(objectService: $throwing))->overview(sittingId: 'sit-2')['accommodations'];
+		self::assertSame(['lrn-1', 'lrn-3'], array_column($rows, 'learnerId'));
+	}//end testEmptyIdUntimedSittingAndAGoneClass()
+
+	/**
+	 * Nobody signed in is no planner.
+	 *
+	 * @return void
+	 */
+	public function testNoSessionIsForbidden(): void {
+		$session = $this->createMock(IUserSession::class);
+		$session->method('getUser')->willReturn(null);
+		$groupManager = $this->createMock(IGroupManager::class);
+		$groupManager->expects($this->never())->method('isAdmin');
+		$controller = new ExamScheduleController(
+			request: $this->createMock(IRequest::class),
+			overview: $this->overview(),
+			userSession: $session,
+			groupManager: $groupManager,
+		);
+
+		self::assertSame(Http::STATUS_FORBIDDEN, $controller->overview(id: 'sit-1')->getStatus());
+	}//end testNoSessionIsForbidden()
 }//end class

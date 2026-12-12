@@ -23,7 +23,7 @@ declare(strict_types=1);
 
 namespace OCA\Learniq\Tests\Unit\Listener;
 
-use OCA\Learniq\AppInfo\Registrar\IntegrityListenerRegistrar;
+use OCA\Learniq\Listener\Registrar\IntegrityListenerRegistrar;
 use OCA\Learniq\Listener\SubmissionResubmissionDateListener;
 use OCA\Learniq\Service\ListenerSchemaResolver;
 use OCA\Learniq\Tests\Support\OrEntityFactory;
@@ -209,4 +209,52 @@ class SubmissionResubmissionDateListenerTest extends TestCase {
 		self::assertContains(ObjectCreatingEvent::class . ' => ' . SubmissionResubmissionDateListener::class, $registered);
 		self::assertContains(ObjectUpdatingEvent::class . ' => ' . SubmissionResubmissionDateListener::class, $registered);
 	}//end testTheListenerIsRegisteredForCreateAndUpdate()
+
+	/**
+	 * Another event type, or a write another listener already stopped, is
+	 * left alone without resolving the schema.
+	 *
+	 * @return void
+	 */
+	public function testAnotherEventOrAStoppedWriteIsLeftAlone(): void {
+		$resolver = $this->createMock(ListenerSchemaResolver::class);
+		$resolver->expects($this->never())->method('guardSchemaSlug');
+		$listener = new SubmissionResubmissionDateListener(
+			schemaResolver: $resolver,
+			userSession: $this->createMock(IUserSession::class),
+			groupManager: $this->createMock(IGroupManager::class),
+			logger: new NullLogger(),
+		);
+
+		$listener->handle(new \OCP\EventDispatcher\Event());
+
+		$event = $this->updating(['resubmissionDueAt' => self::LATER_DATE], ['resubmissionDueAt' => self::TEACHER_DATE]);
+		$event->stopPropagation();
+		$listener->handle($event);
+
+		self::assertSame([], $event->getModifiedData());
+	}//end testAnotherEventOrAStoppedWriteIsLeftAlone()
+
+	/**
+	 * A schema that cannot be resolved is not known to be ours: the write is untouched.
+	 *
+	 * @return void
+	 */
+	public function testAnUnresolvableSchemaIsLeftAlone(): void {
+		$resolver = $this->createMock(ListenerSchemaResolver::class);
+		$resolver->method('guardSchemaSlug')->willThrowException(new \RuntimeException('no schema'));
+		$session = $this->createMock(IUserSession::class);
+		$session->expects($this->never())->method('getUser');
+		$listener = new SubmissionResubmissionDateListener(
+			schemaResolver: $resolver,
+			userSession: $session,
+			groupManager: $this->createMock(IGroupManager::class),
+			logger: new NullLogger(),
+		);
+
+		$event = $this->updating(['resubmissionDueAt' => self::LATER_DATE], ['resubmissionDueAt' => self::TEACHER_DATE]);
+		$listener->handle($event);
+
+		self::assertSame([], $event->getModifiedData());
+	}//end testAnUnresolvableSchemaIsLeftAlone()
 }//end class

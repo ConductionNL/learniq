@@ -16,12 +16,12 @@
  * answers 403 not_a_learner. learner-profile is an archival schema, so
  * teardown keeps it (reported as retained).
  *
- * @e2e openspec/specs/enrolment/spec.md#requirement-a-course-or-programme-says-whether-learners-may-sign-up
+ * @e2e enrolment::a-training-coordinator-opens-a-course-for-sign-up
  * @e2e openspec/specs/enrolment/spec.md#requirement-a-learner-signs-up-from-the-catalogue
- * @e2e openspec/specs/enrolment/spec.md#requirement-a-learner-signs-up-for-a-whole-programme
- * @e2e openspec/specs/enrolment/spec.md#requirement-a-learner-withdraws-their-own-sign-up
- * @e2e openspec/specs/enrolment/spec.md#requirement-provider-courses-show-their-provider
- * @e2e openspec/specs/enrolment/spec.md#requirement-a-request-waits-for-a-teacher-or-manager
+ * @e2e enrolment::a-learner-signs-up-for-a-track
+ * @e2e enrolment::a-learner-changes-their-mind
+ * @e2e enrolment::an-administrator-publishes-a-provider-course
+ * @e2e enrolment::a-manager-approves-a-request
  */
 import type { Page } from '@playwright/test'
 
@@ -228,8 +228,18 @@ test.describe('course catalogue', () => {
 			// shown by primary role only (instructor, coordinator, hr, team-lead,
 			// administration-manager, admin), so a manager with none of those
 			// roles does not get it. Soft, so the approval itself still runs.
+			// It sits in the My learning group (src/menu-layout.json), which the
+			// navigation draws folded: open the group first.
+			const nav = page.locator('[data-testid="cn-nav"]')
+			const myLearning = nav
+				.getByRole('listitem')
+				.filter({ has: page.getByRole('link', { name: 'My learning', exact: true }) })
+				.first()
+			await myLearning
+				.getByRole('button', { name: 'Open menu' })
+				.click({ timeout: 60_000 })
 			await expect
-				.soft(page.getByRole('link', { name: 'Sign-up requests' }))
+				.soft(nav.getByRole('link', { name: 'Sign-up requests' }))
 				.toBeVisible({ timeout: 60_000 })
 			await page.goto(`${APP}/enrolments/${requestEnrolment}`, {
 				waitUntil: 'domcontentloaded',
@@ -239,9 +249,15 @@ test.describe('course catalogue', () => {
 					timeout: 60_000,
 				},
 			)
+			// The transitions sit in the page header's menu ("More"), not as buttons.
 			await page
-				.getByRole('button', { name: 'Approve', exact: true })
+				.getByRole('main')
+				.getByRole('button', { name: /^(More|Actions)$/ })
+				.first()
 				.click({ timeout: 60_000 })
+			await page
+				.getByRole('menuitem', { name: 'Approve', exact: true })
+				.click({ timeout: 30_000 })
 			const confirm = page
 				.getByRole('dialog')
 				.getByRole('button', { name: /^(Approve|Confirm)$/ })

@@ -9,8 +9,6 @@ created: 2026-05-11
 
 # Course Management
 
-@e2e exclude Most requirements in this spec define OpenRegister schema shapes, OOAPI endpoints, and cmi5/xAPI runtime with no dedicated browser journey. The course-authoring-ux requirements below are the exception — see their own per-scenario `@e2e` tags pointing at `tests/e2e/spec-coverage/course-authoring-ux.spec.ts`.
-
 ## Purpose
 Course Management ranks #2 of 354 canonical features (153 demand, 43 tenders, 12 competitors). All 13 OSS LMS leaders ship it; the differentiator is a modern Vue/NL-Design surface — insight #16 says "OSS LMS leaders all share dated UX". Without authoring, Scholiq cannot anchor the LVS, eLearning, training, and certification surfaces above it.
 
@@ -36,6 +34,9 @@ Authoring of courses, modules, and lessons; cloning of templates; ordered learni
 The system MUST support Course → Module → Lesson hierarchy persisted as OpenRegister objects.
 
 #### Scenario: Persist course hierarchy as OpenRegister objects
+
+@e2e exclude pure data rule: what the register stores (schema fields, defaults, invariants), no screen of its own
+
 - **GIVEN** an instructional designer authoring a course with modules and lessons
 - **WHEN** the course, its modules, and their lessons are saved
 - **THEN** the system persists the Course → Module → Lesson hierarchy as related OpenRegister objects
@@ -56,6 +57,8 @@ hosted in **openconnector**. Scholiq implements neither.
 
 #### Scenario: Publishing a course queues a catalog-sync job, not a scholiq-served endpoint
 
+@e2e exclude background job or trigger: it runs server-side on a schedule or an event, with no page to drive
+
 - **GIVEN** a `Course` with `lifecycle: draft` and its required OOAPI mapping fields populated (`code`,
   `name`, `level`, `language`)
 - **WHEN** an instructional designer transitions it to `published`
@@ -65,12 +68,16 @@ hosted in **openconnector**. Scholiq implements neither.
 
 #### Scenario: Unpublishing removes the catalog entry
 
+@e2e exclude background job or trigger: it runs server-side on a schedule or an event, with no page to drive
+
 - **GIVEN** a `Course` or `Programme` with `lifecycle: published`
 - **WHEN** it is archived
 - **THEN** the system queues a corresponding unpublish `DataExchangeJob` (`target: ooapi-catalog`) so the
   opencatalogi-hosted OOAPI 5.0 catalog removes or deprecates the entry
 
 #### Scenario: Field mapping covers course, program, and offering resources keyed to RIO where available
+
+@e2e exclude pure data rule: what the register stores (schema fields, defaults, invariants), no screen of its own
 
 - **GIVEN** a `Programme` that aggregates `Course`s and a `Cohort` representing one specific run of a course
 - **WHEN** the publication contract's field mapping is applied
@@ -99,14 +106,8 @@ same endpoint; the SCORM 2004 shim and a cmi5 package importer remain follow-ups
 - **THEN** the system runs cmi5 + xAPI content natively
 - **AND** it runs SCORM 1.2 packages through the compatibility shim, which posts to the same LRS endpoint (SCORM 2004 is a follow-up)
 
-<!-- @e2e exclude Carried over from the canonical requirement; the launch paths are covered by tests/e2e/spec-coverage/progress-tracking.spec.ts and tests/Unit/Controller/Cmi5LaunchControllerTest.php. -->
 
 #### Scenario: A SCORM 1.2 package's completion status produces a recognised xAPI statement
-
-<!-- @e2e exclude no local Nextcloud instance was exercised for this change (see proposal Open Questions);
-     the SCORM 1.2 API shim's completion-to-xAPI mapping is covered by
-     tests/unit-js/scorm12Runtime.test.mjs. A live browser verification pass against a real SCORM 1.2
-     package is a named follow-up, not silently skipped. -->
 
 - **GIVEN** a `Lesson` with `contentType: "scorm12"` and a learner has launched it
 - **WHEN** the package calls `LMSSetValue('cmi.core.lesson_status', 'completed')` (or `'passed'`)
@@ -123,7 +124,6 @@ same endpoint; the SCORM 2004 shim and a cmi5 package importer remain follow-ups
 - **THEN** `LessonPlayer.vue` shows a clear "cmi5 playback is not yet available for this lesson" empty state
 - **AND** no unhandled error or infinite loading spinner is shown
 
-<!-- @e2e exclude Depends on the instance's cmi5 key state; the 503 answer is pinned by tests/Unit/Controller/Cmi5LaunchControllerTest.php, and the empty state itself has no automated test yet. -->
 
 #### Scenario: A learner's completed AU produces a queryable xAPI statement
 
@@ -317,8 +317,6 @@ explicit `order` value (append-to-end), never as an error or as position zero.
 
 #### Scenario: A pre-existing module without an order value sorts last, not first
 
-<!-- @e2e exclude Null-default sort behaviour is a pure list-rendering rule with no distinct browser journey beyond the drag-and-drop scenario already covered; verified by a component unit test on CourseBuilder's sort comparator (tests/unit-js/courseOrder.test.mjs) -->
-
 - **GIVEN** two sibling modules, one with `order: 1` and one with `order: null`
 - **WHEN** `CourseBuilder` renders the module list
 - **THEN** the `order: 1` module is listed first and the `order: null` module is listed after it
@@ -352,6 +350,37 @@ source.
   this spec declared above
 
 <!-- @e2e tests/e2e/spec-coverage/course-authoring-ux.spec.ts -->
+
+#### Scenario: The server builds the template and the new course, with the user's own permissions
+
+- **GIVEN** a designer in `CourseBuilder`
+- **WHEN** they save the course as a template, or create a course from a template
+- **THEN** one request to learniq does the work (`POST /api/courses/{id}/save-as-template` or
+  `POST /api/course-templates/{id}/instantiate`), and every object it reads or writes goes through
+  OpenRegister with the designer's own permissions
+- **AND** the tenant of what is written comes from the source course or the template, not from the request
+- **AND** a designer OpenRegister does not let create the objects is refused with 403 and nothing is written
+
+<!-- @e2e exclude Server-side authorization and payload shape; verified by PHPUnit CourseTemplateServiceTest (testSaveAsTemplateWithoutPermissionIsForbidden, testInstantiateWithoutPermissionIsForbidden, testInstantiateCreatesAnIndependentDraftTree) and CourseTemplateControllerTest. The happy paths through the CourseBuilder buttons stay covered by course-authoring-ux.spec.ts. -->
+
+#### Scenario: A failed instantiation leaves no partial course behind
+
+- **GIVEN** a template with modules and lessons
+- **WHEN** one of the writes fails while the new course is being built
+- **THEN** every object that request already created is removed again, newest first
+- **AND** the designer sees that the course could not be created
+
+<!-- @e2e exclude A write failing half way cannot be provoked from the browser; verified by PHPUnit CourseTemplateServiceTest::testAFailedInstantiationRemovesWhatItCreated. -->
+
+#### Scenario: The course builder reads all lessons of a course in one query
+
+- **GIVEN** a course with several modules
+- **WHEN** `CourseBuilder` opens it
+- **THEN** it makes one request (`GET /api/courses/{id}/structure`), and the server reads the lessons of every
+  module in one OpenRegister query on the list of module ids
+- **AND** modules and lessons arrive sorted by `order`, with a missing order last
+
+<!-- @e2e exclude The number of queries is not visible in the DOM; verified by PHPUnit CourseTemplateServiceTest::testStructureReadsAllLessonsInOneQuery. The rendered order stays covered by course-authoring-ux.spec.ts. -->
 
 ### Requirement: LessonPlayer renders a Lesson's authored blocks
 
@@ -690,7 +719,7 @@ Learniq MUST declare a `StoreDescriptor` for schema `shared-course-package` (def
 
 #### Scenario: No registry configured
 - **GIVEN** `registry_url` is empty for learniq
-- **WHEN** a signed-in user opens the Store page
+- **WHEN** a signed-in user opens the Marketplace page
 - **THEN** the response outcome is `not_configured`, the card list is empty, and no request left the server
 
 #### Scenario: A teacher finds a shared course
@@ -699,6 +728,9 @@ Learniq MUST declare a `StoreDescriptor` for schema `shared-course-package` (def
 - **THEN** a card shows the title, `Nederlandse taal · havo · CC-BY-SA-4.0` under it, and the author
 
 #### Scenario: An anonymous request is refused
+
+@e2e exclude API-only: a refusal or contract of the HTTP endpoint that no screen exposes; belongs to Newman
+
 - **GIVEN** no session
 - **WHEN** `GET /api/store/items` is called
 - **THEN** the response is 401
@@ -712,6 +744,9 @@ Learniq MUST declare a `StoreDescriptor` for schema `shared-course-package` (def
 - **THEN** a new draft course exists with that licence and author, a new course code, and its own lessons
 
 #### Scenario: A package without a package body is refused
+
+@e2e exclude API-only: a refusal or contract of the HTTP endpoint that no screen exposes; belongs to Newman
+
 - **GIVEN** a registry object with no `package`
 - **WHEN** it is installed
 - **THEN** the response reports failure and nothing is written
@@ -738,6 +773,9 @@ Learniq MUST declare a `StoreDescriptor` for schema `shared-course-package` (def
 The register MUST declare `SharedCoursePackage` (slug `shared-course-package`) holding the card fields as strings, `levels` and `goalsCovered` as arrays, `kind` `course-package`, `sharedAt` and the `package` object. None of the fields the publisher cannot fill (such as `tenant_id`) MAY be required. Read MUST be `authenticated`; create MUST be `instructors`, `team-leads`, `coordinators` and `administration-managers`; update MUST be `administration-managers`.
 
 #### Scenario: A school board runs the registry
+
+@e2e exclude external system: needs the outside party's service, which a browser test cannot stand up
+
 - **GIVEN** a learniq instance whose admin created a service account in `instructors` and handed its token to member schools
 - **WHEN** a member school publishes
 - **THEN** the package is stored as a `SharedCoursePackage` on the board's instance and every member school's store lists it
@@ -751,6 +789,9 @@ The register MUST declare `SharedCoursePackage` (slug `shared-course-package`) h
 - **THEN** the course validates and all four values persist
 
 #### Scenario: An existing course without metadata stays valid
+
+@e2e exclude server-side listener or upgrade step: a write-time stamp or repair with no page of its own
+
 - **GIVEN** a `Course` stored before this change
 - **WHEN** it is read and saved again
 - **THEN** it validates with the four properties absent
@@ -871,11 +912,11 @@ the addition MUST be saved with the next "Save lesson". No assist result MUST ch
 - **AND** `Lesson.lifecycle` is unchanged
 
 ### Requirement: Any teacher installs a shared course as a copy
-Installing from the course store MUST require the ADR-023 action `course-store.install`, seeded `["admin", "instructors", "team-leads"]`, and MUST NOT require `course-package.import`, which stays the right to import Canvas and Moodle packages. The seed MUST name only groups that may create the objects an install writes (course, lesson, material). FEATURES tier: should (sharing, D27).
+Installing from the course marketplace MUST require the ADR-023 action `course-store.install`, seeded `["admin", "instructors", "team-leads"]`, and MUST NOT require `course-package.import`, which stays the right to import Canvas and Moodle packages. The seed MUST name only groups that may create the objects an install writes (course, lesson, material). FEATURES tier: should (sharing, D27).
 
 #### Scenario: A teacher installs a shared course
 - **GIVEN** a user in the `instructors` group only, and a configured registry holding "Betoog schrijven, havo 4"
-- **WHEN** the user installs it from the Store
+- **WHEN** the user installs it from the Marketplace
 - **THEN** the install passes the action check and the course is imported as the user's own copy
 
 #### Scenario: The package import stays with administrators
@@ -900,35 +941,44 @@ The ADR-023 action `course-package.share` MUST be seeded `["admin", "team-leads"
 An upgrade MUST apply the store defaults to an existing matrix exactly once: it MUST add `course-store.install` with its seed groups when the matrix has no such row, and MUST replace `course-package.share` with its seed groups only when that row is exactly `["admin"]`. It MUST record that it ran and MUST NOT change either row on a later upgrade. A fresh install MUST get the defaults from the seed.
 
 #### Scenario: An untouched instance upgrades
+
+@e2e exclude server-side listener or upgrade step: a write-time stamp or repair with no page of its own
+
 - **GIVEN** a matrix where `course-package.share` is `["admin"]` and `course-store.install` is absent
 - **WHEN** the upgrade runs
 - **THEN** `course-store.install` is `["admin", "instructors", "team-leads"]` and `course-package.share` is `["admin", "team-leads"]`
 
 #### Scenario: An administrator's choice survives
+
+@e2e exclude server-side listener or upgrade step: a write-time stamp or repair with no page of its own
+
 - **GIVEN** the step ran once, and the administrator then set `course-package.share` back to `["admin"]`
 - **WHEN** a later upgrade runs
 - **THEN** `course-package.share` stays `["admin"]`
 
 #### Scenario: A customised row is left alone
+
+@e2e exclude server-side listener or upgrade step: a write-time stamp or repair with no page of its own
+
 - **GIVEN** a matrix where `course-package.share` is `["admin", "coordinators"]`
 - **WHEN** the upgrade runs for the first time
 - **THEN** `course-package.share` stays `["admin", "coordinators"]`
 
 ### Requirement: The Store page shows each user the actions they may take
-The app MUST provide initial state `storeAccess` as `{install, publish}` for the signed-in user: `install` is whether the matrix admits `course-store.install`; `publish` is whether the matrix admits `course-package.share`, the installed OpenRegister can publish, and the store plane admits the user. The app MUST pass `canInstall` and `canPublish` from that state to every `type: "store"` page, and the Store page MUST name `publishRoute: "CoursePackageExport"`. The export screen MUST show its publish button only when `storeAccess.publish` is true, and the export menu entry MUST admit `team-lead`. With a `CnStorePage` that predates these props, the page MUST keep showing Install to administrators only.
+The app MUST provide initial state `storeAccess` as `{install, publish}` for the signed-in user: `install` is whether the matrix admits `course-store.install`; `publish` is whether the matrix admits `course-package.share`, the installed OpenRegister can publish, and the store plane admits the user. The app MUST pass `canInstall` and `canPublish` from that state to every `type: "store"` page, and the Marketplace page MUST name `publishRoute: "CoursePackageExport"`. The export screen MUST show its publish button only when `storeAccess.publish` is true, and the export menu entry MUST admit `team-lead`. With a `CnStorePage` that predates these props, the page MUST keep showing Install to administrators only.
 
 #### Scenario: A teacher opens the Store
 - **GIVEN** a user in `instructors` only
-- **WHEN** the user opens the Store page
+- **WHEN** the user opens the Marketplace page
 - **THEN** `storeAccess` is `{install: true, publish: false}` and the page config carries `canInstall: true` and `canPublish: false`
 
 #### Scenario: A team lead opens the export screen
 - **GIVEN** a user in `team-leads` whose primary role is `team-lead`
 - **WHEN** the user opens the menu
-- **THEN** "Export course package" is listed, and the export screen shows "Publish to the course store"
+- **THEN** "Export course package" is listed, and the export screen shows "Publish to the course marketplace"
 
 ### Requirement: An administrator connects the course registry in the admin settings
-The Learniq admin settings page MUST offer a "Course store" section with the registry address, the register and the token. `GET /api/admin/store-registry` and `PUT /api/admin/store-registry` MUST be admin-only. The GET MUST return the address, the register and whether a token is set, and MUST NOT return the token. The PUT MUST accept an empty address (which disconnects the store) or an absolute `http` or `https` URL without user credentials, a register that is empty or a lowercase slug, and a token that is kept when omitted, replaced when given, and removed when `clearToken` is true. The token MUST be stored as a sensitive app config value under `registry_token`; the address and register under `registry_url` and `registry_register`, the keys the store plane reads.
+The Learniq admin settings page MUST offer a "Marketplace" section with the registry address, the register and the token. `GET /api/admin/store-registry` and `PUT /api/admin/store-registry` MUST be admin-only. The GET MUST return the address, the register and whether a token is set, and MUST NOT return the token. The PUT MUST accept an empty address (which disconnects the store) or an absolute `http` or `https` URL without user credentials, a register that is empty or a lowercase slug, and a token that is kept when omitted, replaced when given, and removed when `clearToken` is true. The token MUST be stored as a sensitive app config value under `registry_token`; the address and register under `registry_url` and `registry_register`, the keys the store plane reads.
 
 #### Scenario: An administrator connects a registry
 - **GIVEN** an administrator on the Learniq admin settings page
@@ -941,6 +991,9 @@ The Learniq admin settings page MUST offer a "Course store" section with the reg
 - **THEN** the response is 400 and nothing is stored
 
 #### Scenario: A non-administrator cannot read the connection
+
+@e2e exclude API-only: a refusal or contract of the HTTP endpoint that no screen exposes; belongs to Newman
+
 - **GIVEN** a teacher
 - **WHEN** they call `GET /api/admin/store-registry`
 - **THEN** Nextcloud refuses the request before the controller runs
@@ -951,28 +1004,40 @@ Learniq MUST publish a shared course only through OpenRegister's `GenericStoreSe
 #### Scenario: A passing course is published through the plane
 - **GIVEN** a configured registry, a user the matrix and the plane both admit, and a course that passes the sharing gate
 - **WHEN** the user publishes "Betoog schrijven, havo 4"
-- **THEN** learniq calls `GenericStoreService::publish()` once with the course store descriptor and a payload whose `slug` starts with `course-package-`
+- **THEN** learniq calls `GenericStoreService::publish()` once with the course marketplace descriptor and a payload whose `slug` starts with `course-package-`
 - **AND** the response carries outcome `ok` and that slug
 
 #### Scenario: Only listed properties may travel
+
+@e2e exclude pure data rule: what the register stores (schema fields, defaults, invariants), no screen of its own
+
 - **GIVEN** the registry object for a shared course
 - **WHEN** the descriptor is built
 - **THEN** every property of that object is in `publishFields`, and `publishFields` names nothing the object does not carry
 
 #### Scenario: The matrix is the source of the publish groups
+
+@e2e exclude pure data rule: what the register stores (schema fields, defaults, invariants), no screen of its own
+
 - **GIVEN** the matrix holds `course-package.share: ["admin", "team-leads"]`
 - **WHEN** the descriptor is built on an OpenRegister that can publish
 - **THEN** its `publishGroups` are `["admin", "team-leads"]`
 
 ### Requirement: The plane decides who may publish before a package is built
-`POST /api/store/publish` MUST keep `requireAction('course-package.share')` and MUST then ask OpenRegister's `StoreActionAuthorizer::canPublish()` with the course store descriptor. When the plane refuses, learniq MUST answer 403 with outcome `forbidden` and MUST NOT run the sharing gate, record consent or send anything. Every other plane outcome MUST map to a status: `ok` and `not_configured` 200, `too_large` 413, `rate_limited` 429, `store_unreachable`, `store_rejected` and `store_invalid_response` 502, `not_publishable` 500 (a learniq defect: the descriptor did not opt in).
+`POST /api/store/publish` MUST keep `requireAction('course-package.share')` and MUST then ask OpenRegister's `StoreActionAuthorizer::canPublish()` with the course marketplace descriptor. When the plane refuses, learniq MUST answer 403 with outcome `forbidden` and MUST NOT run the sharing gate, record consent or send anything. Every other plane outcome MUST map to a status: `ok` and `not_configured` 200, `too_large` 413, `rate_limited` 429, `store_unreachable`, `store_rejected` and `store_invalid_response` 502, `not_publishable` 500 (a learniq defect: the descriptor did not opt in).
 
 #### Scenario: The plane refuses a user the matrix admitted
+
+@e2e exclude API-only: a refusal or contract of the HTTP endpoint that no screen exposes; belongs to Newman
+
 - **GIVEN** the matrix entry for `course-package.share` is an empty list, so the plane names nobody
 - **WHEN** an administrator publishes
 - **THEN** the response is 403 with outcome `forbidden`, and no gate, consent or request ran
 
 #### Scenario: A rate-limited registry says wait
+
+@e2e exclude external system: needs the outside party's service, which a browser test cannot stand up
+
 - **GIVEN** the registry answers the publish with 429
 - **WHEN** the user publishes
 - **THEN** the response is 429 with outcome `rate_limited`, and the publish screen says to try again in a few minutes
@@ -981,6 +1046,9 @@ Learniq MUST publish a shared course only through OpenRegister's `GenericStoreSe
 Learniq MUST probe the installed OpenRegister before it uses the publish path: `StoreDescriptor` must declare `publishFields`, `GenericStoreService` must have `publish()`, and `StoreActionAuthorizer` must have `canPublish()`. When any is missing, search and install MUST keep working, the descriptor MUST be built without the publish arguments, and `POST /api/store/publish` MUST answer 501 with outcome `publish_not_supported` without running the gate or sending a request.
 
 #### Scenario: An older OpenRegister
+
+@e2e exclude server-side listener or upgrade step: a write-time stamp or repair with no page of its own
+
 - **GIVEN** an OpenRegister whose `StoreDescriptor` has no `publishFields`
 - **WHEN** a user searches the store
 - **THEN** the search answers as before
@@ -995,6 +1063,9 @@ Learniq MUST keep every teacher note as a `LessonTeacherNote` object (`schema:Co
 - **THEN** OpenRegister's authorization gives the learner no read rule to match, and nothing is returned
 
 #### Scenario: A guardian asks for a note by id
+
+@e2e exclude API-only: a refusal or contract of the HTTP endpoint that no screen exposes; belongs to Newman
+
 - **GIVEN** a guardian in the `guardians` group who knows a note's id
 - **WHEN** the guardian requests it
 - **THEN** no read rule admits the guardian
@@ -1008,6 +1079,9 @@ Learniq MUST keep every teacher note as a `LessonTeacherNote` object (`schema:Co
 `Lesson.blocks[].type` MUST NOT accept `teacherNote`, so OpenRegister refuses any lesson write that carries a note, whoever sends it. This replaces the office-file-lesson-onboarding requirement that `Lesson.blocks[].type` accepts `teacherNote`; the composer label and the player filter stay.
 
 #### Scenario: A stale client saves a note inside a lesson
+
+@e2e exclude API-only: a refusal or contract of the HTTP endpoint that no screen exposes; belongs to Newman
+
 - **GIVEN** a lesson body with a `teacherNote` block
 - **WHEN** it is saved to the objects API
 - **THEN** schema validation refuses it and the stored lesson is unchanged
@@ -1037,11 +1111,17 @@ When the onboarding importer turns a presentation into a lesson draft, the lesso
 An upgrade MUST move every `teacherNote` block of every lesson into a `LessonTeacherNote` with the block's `blockId`, `text`, the preceding block as `afterBlockId` and its order among the notes as `position`, and MUST then save the lesson without it. A note whose `lessonId` and `blockId` already exist MUST NOT be created again. A lesson whose note could not be created MUST keep its note block. The app `<version>` MUST move so `occ upgrade` runs the step.
 
 #### Scenario: An imported lesson from before this change
+
+@e2e exclude server-side listener or upgrade step: a write-time stamp or repair with no page of its own
+
 - **GIVEN** a lesson with blocks A, a note N, and B
 - **WHEN** the upgrade runs
 - **THEN** the lesson's blocks are A and B, and a `LessonTeacherNote` with `blockId` N and `afterBlockId` A exists
 
 #### Scenario: The upgrade runs again after a partial failure
+
+@e2e exclude server-side listener or upgrade step: a write-time stamp or repair with no page of its own
+
 - **GIVEN** the note for N was created but the lesson save failed
 - **WHEN** the upgrade runs again
 - **THEN** no second note is created and the lesson is saved without N
@@ -1252,6 +1332,109 @@ The connection registry MUST report LTI tools as available when integriq's launc
 - **THEN** the LTI tools row shows as available
 - **AND** the row links to the admin section with the field for the grade subscription
 
+### Requirement: A course day has a minimum, a decision date and a status that moves by itself
+
+A course day (`cohort` of a training course) MUST carry a minimum and a maximum number of participants, the date by which the provider decides whether it goes ahead, and a status derived from its bookings, enrolments, decision and date (open, goes ahead, full, rounding off, done, cancelled), recomputed on every change. A day that reaches its minimum MUST move to goes ahead without anyone dragging it. A planner MUST be able to decide go or no-go, and on no-go move its participants to another day of the same course with free places.
+
+#### Scenario: Four of six
+- **GIVEN** Hybride warmtepomp on 22 October has 4 participants, minimum 6, decide by Thursday 8 October
+- **WHEN** Sophie opens Today on Monday 5 October
+- **THEN** the card reads "Hybride warmtepomp op 22 oktober heeft 4 deelnemers. Het minimum is 6." and names the next day of that course with places
+
+#### Scenario: The sixth booking
+- **GIVEN** the same day at 5 participants
+- **WHEN** a sixth participant is booked
+- **THEN** the day's status is goes ahead
+- @e2e exclude derivation asserted in unit tests
+
+### Requirement: A course says what to bring
+
+A course MAY list what a participant brings; a participant's next course day and the public course page MUST show that list.
+
+#### Scenario: F-gassen
+- **GIVEN** F-gassen: herhaling en examen lists a valid ID, the current certificate and work shoes
+- **WHEN** Tom opens his next course day on his phone
+- **THEN** he reads the three lines under "Meenemen"
+- @e2e tests/e2e/portal-design/warmtepompacademie.spec.ts
+
+### Requirement: A course is worked on in draft and published when ready
+
+A `Course` MUST start in `draft`. Learners MUST NOT see a draft course in the catalogue. The `publish` transition (`draft` to `published`) MUST pass `CoursePublishGuard`. A published course MAY be archived, and an archived course MAY return to `draft`.
+
+#### Scenario: A new course stays out of sight until it is published
+
+- **GIVEN** a teacher creates the course "Excel basis"
+- **WHEN** a learner opens the catalogue
+- **THEN** "Excel basis" is not listed and the course is in `draft`
+
+#### Scenario: Publishing makes the course available
+
+- **GIVEN** the course "Excel basis" in `draft` that passes `CoursePublishGuard`
+- **WHEN** the teacher publishes it
+- **THEN** the course is `published`
+
+### Requirement: A course carries a Dutch name next to its English name
+
+A `Course` MUST be able to carry `name_nl` next to `name`, and a `language`. The course settings form MUST offer both names, and both MUST be stored on the course.
+
+#### Scenario: A teacher gives a course its Dutch name
+
+- **GIVEN** a course with `name` "Working at height"
+- **WHEN** the teacher enters "Werken op hoogte" as the Dutch name and saves
+- **THEN** the course stores `name` "Working at height" and `name_nl` "Werken op hoogte"
+
+### Requirement: Material carries source, attribution and access rights
+
+`Material` MUST carry `source` (`own`, `edurep`, `edusources`), `sourceId`, `sourceUrl`, `authors`,
+`accessRights` and `nonCommercial` next to the existing `license`, and `fileRef` MUST be optional so a
+linked material has no file. The register `info.version` MUST be bumped (0.21.0 to 0.22.0) with the Material
+schema at 0.2.0. A media block MUST be able to reference a linked Material the same way it references a
+file-backed one: by UUID only. The media block in the lesson editor MUST offer Zoek open lesmateriaal next
+to Nieuw bestand uploaden, opening the search panel of `open-learning-material`.
+
+#### Scenario: A media block references a linked open material
+- **GIVEN** a `Material` with `kind: link`, `source: edurep` and no `fileRef`
+- **WHEN** the instructional designer picks it in a media block
+- **THEN** the block persists only the Material's UUID
+- **AND** the learner view renders the link with the attribution sentence and opens the source
+
+#### Scenario: The media block opens the search panel
+- **GIVEN** a teacher editing a lesson with a media block
+- **WHEN** she clicks Zoek open lesmateriaal
+- **THEN** the search panel opens with the lesson preselected as the target
+- **AND** adding a result selects the new Material in the block without leaving the editor
+
+### Requirement: A designer attaches a new file to a lesson as a Material
+
+In a media block of the lesson composer, an instructional designer MUST be able to pick a file from their Nextcloud files. The system MUST then create a `Material` linked to the lesson, with the file's name as title, a kind that fits the file type and the file path as `fileRef`, and MUST select that Material in the block.
+
+#### Scenario: A designer adds a video to a lesson
+
+- **GIVEN** an instructional designer editing a lesson with a media block
+- **WHEN** they choose "Upload a new file…" and pick `intro.mp4` from their files
+- **THEN** a `Material` with title `intro.mp4`, kind `video` and that `fileRef` exists for the lesson
+- **AND** the media block now points at that Material
+
+#### Scenario: The designer closes the picker
+
+- **GIVEN** the file picker is open from a media block
+- **WHEN** the designer closes it without choosing a file
+- **THEN** no Material is created and no error is shown
+
+### Requirement: An import report marks a reduced resource as degraded with its reason
+
+When the importer keeps a resource only in reduced form, the report entry for it MUST have outcome `degraded`, name the object it became and give a reason that says what is missing. The report MUST count it in `resourcesDegraded` and MUST resolve to `partial`.
+
+#### Scenario: An LTI link arrives without a deployment
+
+@e2e exclude external system: needs the outside party's service, which a browser test cannot stand up
+
+- **GIVEN** a Common Cartridge package with a `basiclti` resource
+- **WHEN** the package is imported
+- **THEN** the report entry for that resource has outcome `degraded` and target type `lti-tool-placement`
+- **AND** its reason says an admin must bind a deployment before the tool can be launched
+- **AND** the report counts one degraded resource and resolves to `partial`
+
 ## Standards
 SCORM, xAPI, cmi5, LTI 1.3, Common Cartridge, NL LOM, VDEX, OAI-PMH, OOAPI 5.0, Schema.org `Course` / `CourseInstance`, ECTS, Bologna. LTI 1.3 / LTI Advantage (Assignment & Grade Services, Deep Linking 2.0) protocol implementation lives entirely in openconnector's `lti-13-platform` adapter; Scholiq covers only the consuming-app placement and launch-delegation contract. WCAG 2.1 AA (reorder keyboard-operability, course-authoring-ux).
 
@@ -1262,3 +1445,56 @@ See `docs/ARCHITECTURE.md`. Uses entities: `Course`, `Module`, `Lesson`, `Learni
 - Authoring tool for SCORM packages themselves (use external authoring; we run, not author).
 - Real-time collaborative lesson editing (V2).
 - Marketplace / paid course storefront (separate spec if pursued).
+
+### Requirement: The package import accepts a SCORM zip
+
+The course package import MUST accept a zip whose root holds an `imsmanifest.xml` declaring SCORM 1.2 or SCORM 2004. It MUST read the manifest's organizations and resources, create one lesson per SCO in manifest order, and unpack the package into the course's folder in Nextcloud Files. Each lesson MUST get `contentType` `scorm12` or `scorm2004` by the manifest's schema version and `contentRef` set to the SCO's launch file.
+
+#### Scenario: A single-SCO SCORM 1.2 package
+
+- **GIVEN** a course and a SCORM 1.2 zip with one SCO whose launch file is `index.html`
+- **WHEN** a teacher uploads it on the import screen and chooses "Pakket importeren"
+- **THEN** the course has one new lesson with `contentType: scorm12` and a `contentRef` that points at the unpacked `index.html`
+- **AND** the import report lists the SCO as imported
+
+#### Scenario: A package with three SCOs
+
+- **GIVEN** a SCORM 1.2 zip whose manifest lists three SCOs
+- **WHEN** it is imported
+- **THEN** the course gets three lessons in the manifest's order
+
+#### Scenario: A zip that is not a SCORM package
+
+- **GIVEN** a zip without `imsmanifest.xml` and without a Common Cartridge or Moodle signature
+- **WHEN** it is uploaded
+- **THEN** the import is refused with a message that names the accepted formats
+
+### Requirement: An imported SCORM 1.2 lesson reports its own completion
+
+A lesson imported from a SCORM 1.2 package MUST play through the SCORM 1.2 runtime, and its completion MUST reach the learner's enrolment through the existing statement ingest.
+
+#### Scenario: The learner finishes the SCO
+
+- **GIVEN** a learner enrolled in a course with an imported SCORM 1.2 lesson
+- **WHEN** the package sets `cmi.core.lesson_status` to `completed`
+- **THEN** the lesson counts as completed for that enrolment
+
+### Requirement: The import report is honest about what does not play
+
+The import report MUST list a SCORM 2004 SCO as reduced with the reason "SCORM 2004 is not played yet", and MUST list a zip entry outside the package root, with `..` or an absolute path, as dropped. Such an entry MUST NOT be written.
+
+#### Scenario: A SCORM 2004 package
+
+- **GIVEN** a SCORM 2004 zip with one SCO
+- **WHEN** it is imported
+- **THEN** the lesson exists with `contentType: scorm2004`
+- **AND** the report lists it as reduced with the reason
+
+#### Scenario: A zip entry tries to escape the folder
+
+@e2e exclude security or timing property enforced on the server, not observable in the page
+
+- **GIVEN** a SCORM zip with an entry `../../config.php`
+- **WHEN** it is imported
+- **THEN** that entry is not written anywhere
+- **AND** the report lists it as dropped

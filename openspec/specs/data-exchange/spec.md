@@ -12,8 +12,6 @@ replaces_thin_slice_of: [bron-rod-exchange, oso-transfer, identity-federation]
 
 # Data Exchange
 
-@e2e exclude Pure backend/data-model spec. All requirements define OpenRegister schema shapes, OpenConnector delegation, and audit-trail emission — no `#### Scenario:` headings exist in this spec.
-
 ## Purpose
 
 An institution's data has to flow to and from external systems: a Dutch school's `leveringsverplichting` to **DUO BRON/ROD**, a pupil's **OSO** transfer dossier PO→VO, a `leerplichtmelding` to the municipality over **Digikoppeling**, **SURFconext** attribute mapping for HE login, a corporate **HR-system** sync for who must do which mandatory training. These are real and non-negotiable for the relevant buyers — but they are **integration adapters**, not Scholiq schemas. Scholiq's job is to (a) expose its data (`LearnerProfile`, `Enrolment`, `GradeEntry`, `FinalGrade`, `AttendanceRecord`, `Credential`, `Attestation`…) in a mappable form, (b) hold a small `DataExchangeJob` queue so a user can *request* an export/import and watch it, and (c) record every exchange in the audit trail (ADR-008). The actual wire protocols (Edukoppeling, StUF, OSO XML, OOAPI, OAuth/SAML attribute release) live in **OpenConnector** source/target configurations — separate issues filed against `ConductionNL/openconnector`. Federated *authentication* (DigiD / SURFconext / eduID) is likewise an OpenConnector + Nextcloud-auth concern: Scholiq only stores the resulting pseudonymous identifiers, which `LearnerProfile` already carries (`eckId`, `schoolId`, `bsnEncrypted`).
@@ -47,34 +45,42 @@ An institution's data has to flow to and from external systems: a Dutch school's
 Federated authentication (DigiD / SURFconext / eduID) is OUT of this spec — it MUST be handled by a Nextcloud-auth-provider + OpenConnector; Scholiq only persists the pseudonymous identifiers on `LearnerProfile` (already does).
 
 #### Scenario: Store only pseudonymous identifiers
+
+@e2e exclude pure data rule: what the register stores (schema fields, defaults, invariants), no screen of its own
+
 - **GIVEN** a learner authenticated via DigiD / SURFconext / eduID
 - **WHEN** the authentication completes outside this spec's scope
 - **THEN** Scholiq persists only the resulting pseudonymous identifiers on `LearnerProfile` and does not implement the federated authentication itself
 
-### Requirement: Data-exchange management is reached from the Admin Settings page
-The data-exchange entry point MUST move from the in-app settings foldout to the Nextcloud Admin Settings page. The `DataExchange` leaf id MUST be removed from `src/menu-layout.json#settingsSection`, and the Admin Settings page (mounted by `lib/Settings/AdminSettings.php` + `src/settings.js` → `src/views/settings/AdminRoot.vue`) MUST render a "Data exchange" settings section that links to the still-routable Data-exchange **jobs** (`#/data-exchange/jobs`) and **mapping profiles** (`#/data-exchange/mapping-profiles`) SPA pages, mirroring the "Manage AI features" affordance in `ScholiqSettings.vue`. Because the Admin Settings mount has no in-app vue-router, the links MUST navigate out via full navigation (hash-form SPA URL), not by embedding router pages. All data-exchange pages (`DataExchangeJobs`, `DataExchangeJobDetail`, `DataMappingProfiles`, `DataMappingProfileDetail`, `RequestExportModal`, `OsoDossierReviewView`) MUST remain registered in `src/manifest.json.pages[]` and routable. No backend, register schema, lifecycle guard, OSO gate or OpenConnector delegation is changed.
+### Requirement: Data-exchange management is reached from Geavanceerd, for administrators
+The Uitwisselingen panel MUST sit in the settings foldout "Geavanceerd" of the app, for administrators only. The `DataExchange` leaf id MUST stay in `src/menu-layout.json#settingsSection` with an admin gate and MUST open `#/data-exchange/jobs`. The Admin Settings page (mounted by `lib/Settings/AdminSettings.php` + `src/settings.js` → `src/views/settings/AdminRoot.vue`) MUST also render a "Gegevensuitwisseling" settings section that links to the **exchange jobs** (`#/data-exchange/jobs`) and the **parent reviews** (`#/data-exchange/parent-reviews`) SPA pages. Because the Admin Settings mount has no in-app vue-router, those links MUST navigate out via full navigation (hash-form SPA URL), not by embedding router pages. The exchange jobs and the mapping profiles belong to integriq (learniq#1157): learniq's `ExchangeJobs` page is a read-only list of integriq's `job` schema filtered on `ownerApp: learniq`, and declares integriq as the app it needs. Learniq has no mapping-profile page; the profiles are edited in integriq. The learniq data-exchange pages (`ExchangeJobs`, `DossierReviews`, `DossierReviewDetail`, `RequestExportModal`) MUST remain registered in `src/manifest.d/data-exchange.json` and routable. No backend, register schema, lifecycle guard or OSO gate is changed.
 
-#### Scenario: Admin Settings shows a Data exchange section
-<!-- @e2e exclude Admin Settings is rendered by the Nextcloud settings framework outside the SPA route-smoke harness (tests/e2e/pages.spec.ts); the section render + link targets are verified in-browser at apply. -->
-- **GIVEN** an admin on the Scholiq Admin Settings page (`AdminRoot.vue`)
+#### Scenario: Admin Settings shows a Gegevensuitwisseling section
+- **GIVEN** an admin on the Learniq Admin Settings page (`AdminRoot.vue`)
 - **WHEN** the page renders
-- **THEN** a "Data exchange" settings section is shown with a link to Data-exchange jobs (`#/data-exchange/jobs`) and a link to mapping profiles (`#/data-exchange/mapping-profiles`)
+- **THEN** a "Gegevensuitwisseling" settings section is shown with a link to the exchange jobs (`#/data-exchange/jobs`) and a link to the parent reviews (`#/data-exchange/parent-reviews`)
 
-#### Scenario: The in-app Data exchange foldout entry is removed
-<!-- @e2e exclude Static / absence assertion — verified by the manifest/menu-layout unit test (no `DataExchange` id in settingsSection); not a positive route-smoke DOM behaviour. -->
-- **GIVEN** the parsed `src/menu-layout.json`
-- **WHEN** its `settingsSection` array is inspected
-- **THEN** it does not list `DataExchange`
+#### Scenario: An administrator reaches Uitwisselingen from Geavanceerd
+- **GIVEN** an administrator in the app
+- **WHEN** they open the settings foldout "Geavanceerd"
+- **THEN** it lists "Uitwisselingen", which opens `#/data-exchange/jobs`
+
+#### Scenario: Other roles do not see Uitwisselingen
+- **GIVEN** a user who is not an administrator
+- **WHEN** they open the settings foldout "Geavanceerd"
+- **THEN** "Uitwisselingen" is not listed
 
 #### Scenario: Data-exchange jobs page remains routable via deep link
-- **GIVEN** the `DataExchangeJobs` page is no longer in the nav
+<!-- @e2e exclude Integriq is not installed in the learniq e2e stack, so the page shows its missing-app notice there; the route is checked by the manifest build (tests/validate-manifest.js). -->
+- **GIVEN** the `ExchangeJobs` page and integriq installed
 - **WHEN** a user navigates directly to `#/data-exchange/jobs`
-- **THEN** the `DataExchangeJobs` index page renders without a fatal error
+- **THEN** the `ExchangeJobs` index page renders integriq's jobs for learniq, read only, without a fatal error
 
-#### Scenario: Data-exchange mapping profiles page remains routable via deep link
-- **GIVEN** the `DataMappingProfiles` page is no longer in the nav
-- **WHEN** a user navigates directly to `#/data-exchange/mapping-profiles`
-- **THEN** the `DataMappingProfiles` index page renders without a fatal error
+#### Scenario: Mapping profiles are not a learniq page
+<!-- @e2e exclude An absence in the built manifest, with no DOM to assert; tests/validate-manifest.js builds the pages. -->
+- **GIVEN** the built manifest
+- **WHEN** its pages are listed
+- **THEN** no page routes to `#/data-exchange/mapping-profiles`, because the mapping profiles are edited in integriq
 
 ### Requirement: A DataExchangeJob target can require standing partner approval before it runs
 `DataExchangeJob` SHALL gain four additive properties: `requiresPartnerApproval` (boolean, default `false`),
@@ -144,22 +150,21 @@ explicit, documented feature of these four indexes rather than an implicit platf
 - **THEN** each declares a non-empty `columns` array and `actionToggles.showMassImport`/
   `showMassExport`/`showMassCopy`/`showMassDelete` all `true`
 
-### Requirement: An Import & export nav entry makes the existing data-exchange tooling discoverable
+### Requirement: One Uitwisselingen entry makes the existing data-exchange tooling discoverable
 
-The system MUST declare an `ImportExportToolsMenu` nav entry under the existing `GroupDataExchange`
-menu group, labelled "Import & export", routing to the existing `DataExchangeJobs` page — no new
-page is declared, per ADR-097 Decision 5's "a second index over an already-indexed schema is a
-role lens, not a page" preference (already applied by `care-and-support-index`, a sibling change
-this round, for the same reason).
+The menu MUST offer the exchange tooling through one entry, "Uitwisselingen" under "Geavanceerd",
+routing to the existing `ExchangeJobs` page. No new page is declared, per ADR-097 Decision 5's
+"a second index over an already-indexed schema is a role lens, not a page" preference (already
+applied by `care-and-support-index`, a sibling change this round, for the same reason).
 
-#### Scenario: The Import & export entry routes to the existing DataExchangeJobs page
+#### Scenario: The Uitwisselingen entry routes to the existing ExchangeJobs page
 
 <!-- @e2e exclude Declarative manifest nav addition, no new route or component; verified by reasoning over the built effective manifest. -->
 
 - **GIVEN** the manifest is built
-- **WHEN** `ImportExportToolsMenu` is inspected
-- **THEN** it routes to `DataExchangeJobs`, and no second `type: "index"` page exists over the
-  `data-exchange-job` schema
+- **WHEN** the "Uitwisselingen" entry is inspected
+- **THEN** it routes to `ExchangeJobs`, and no second `type: "index"` page exists over integriq's
+  `job` schema
 
 ### Requirement: TimeEdit joins the rostering-import preset family
 
@@ -410,7 +415,6 @@ already use (`scholiqField` names the learniq side, `targetField` the external s
 The `target` property of `DataExchangeJob` and of `DataMappingProfile` MUST name, in its description, every connection learniq defines: `bron-rod`, `oso` (with its inbound direction), `leerplicht`, `surfconext`, `hr`, `swv`, `timetable-import`, `migration-import`, `lvs-results`, `uwlr`, `edu-v`, `basispoort` and `entree-content`, and the `DataExchangeJob` description MUST also name `ooapi-catalog`. Each description MUST have an English and a Dutch catalogue entry.
 
 #### Scenario: A coordinator reads which connections exist
-@e2e exclude Register-content invariant; pinned by tests/Unit/Settings/UwlrEduvBasispoortRegisterTest.php (testTargetDescriptionsNameNewConnections), LvsResultRegisterTest and OsoImportDossierRegisterTest.
 - **GIVEN** the shipped register
 - **WHEN** the `target` field of a new data exchange job is shown
 - **THEN** its help text names lvs-results, the inbound oso direction, uwlr, edu-v, basispoort, entree-content and migration-import
@@ -475,6 +479,9 @@ The gate MUST refuse a job whose target has an `ExchangePartnerApproval` row and
 When every other condition passes, the gate MUST hand integriq only the fields the job's mapping reads, per record `{recordId, sourceKind, data}`, with the leerplicht and SWV files composed as before, and never `bsnEncrypted`, `bsnHash` or `email`. A statutory target (`bron-rod`, `oso`, `swv`) without a known mapping MUST be refused `disclosure-undefined`. A `bron-rod`, `leerplicht` or `oso` record missing a statutory field MUST refuse the job `statutory-incomplete`, naming fields and references, never values.
 
 #### Scenario: a ROD export hands over five fields
+
+@e2e exclude external system: needs the outside party's service, which a browser test cannot stand up
+
 - GIVEN a `bron-rod` job with mapping `learniq-bron-rod-export-learner` over two complete learner profiles
 - WHEN integriq asks the gate
 - THEN the gate allows with two records whose data holds only `eckId`, `givenName`, `familyName`, `birthDate`, `schoolId`
@@ -497,13 +504,14 @@ When every other condition passes, the gate MUST hand integriq only the fields t
 - WHEN a coordinator calls `GET /api/exchange-gates/{jobId}`
 - THEN the answer is `refuse` with `teldatum-unconfirmed` and no records
 
-### Requirement: The Data exchange menu is a read-only status panel beside the gate pages
-The Data exchange menu MUST show integriq's jobs and rejections owned by learniq, read-only, and the partner approval, teldatum check and dossier review pages. It MUST NOT offer to create or edit a job.
+### Requirement: The Uitwisselingen panel is a read-only status panel beside the gate pages
+The Uitwisselingen panel under "Geavanceerd" MUST show integriq's jobs and rejections owned by learniq, read-only, and the partner approval, teldatum check and dossier review pages. It MUST NOT offer to create or edit a job.
 
 #### Scenario: an administrator opens the panel
 - GIVEN integriq holds two jobs owned by learniq and one owned by another app
-- WHEN an administrator opens Exchange jobs
+- WHEN an administrator opens "Uitwisselingen" under "Geavanceerd"
 - THEN two rows show, without an add or edit action
+- AND the panel reads "Alleen lezen"
 
 ### Requirement: Existing exchange rows are moved to integriq, or archived
 A repair step MUST archive every row of the four retired schemas to app data, and when integriq is installed MUST send each job (with its rejections) and each customised mapping profile to integriq, once. It MUST NOT delete the old rows.
@@ -538,13 +546,11 @@ When integriq concludes a learniq `swv` job `succeeded`, learniq MUST move the s
 - **THEN** the result moves to `verified`
 
 #### Scenario: A pupil reads their own LVS result and not a classmate's
-@e2e exclude Enforced by OpenRegister from the shipped register JSON; pinned by tests/Unit/Register/ImportRecordAccessTest.php and tests/Unit/Register/DeclaredAudienceEnforcedTest.php.
 - **GIVEN** pupils A and B, in no staff group, each with an `LvsResult`
 - **WHEN** pupil A lists LVS results
 - **THEN** only A's own result is returned
 
 #### Scenario: An instructor no longer reads transfer dossiers
-@e2e exclude Enforced by OpenRegister from the shipped register JSON; pinned by tests/Unit/Register/ImportRecordAccessTest.php.
 - **GIVEN** a received `OsoImportDossier`
 - **AND** a user in `instructors` only
 - **WHEN** the user lists transfer dossiers
@@ -647,6 +653,9 @@ be filtered by a server-side match (the external-training upload).
 - THEN the response has no `personalNumber` and no `personalNumberType`
 
 #### Scenario: the register declares the protection
+
+@e2e exclude pure data rule: what the register stores (schema fields, defaults, invariants), no screen of its own
+
 - GIVEN the learniq register
 - WHEN LearnerProfile is loaded
 - THEN `personalNumber` is a stored property that is not flagged encrypted, and both properties authorize only `administration-managers` and `compliance-officers`
@@ -665,6 +674,9 @@ onderwijsnummer) MUST count as missing, and the gate MUST refuse the job `statut
 naming the field and the record reference, never the value.
 
 #### Scenario: a ROD export sends the BSN and keeps the ECK iD
+
+@e2e exclude external system: needs the outside party's service, which a browser test cannot stand up
+
 - GIVEN a `bron-rod` job with mapping `learniq-bron-rod-export-learner` over a complete profile whose `personalNumber` is a valid BSN
 - WHEN integriq asks the gate
 - THEN the record holds `persoonsgebondenNummer` with that BSN, `persoonsgebondenNummerType` `burgerservicenummer`, and the `eckId`
@@ -681,16 +693,25 @@ No mapping other than the two ROD mappings MAY carry `personalNumber`, `personal
 or refusal reason written by the gate, the payload builder or the resolver MAY contain the number.
 
 #### Scenario: an HR pass-through export
+
+@e2e exclude external system: needs the outside party's service, which a browser test cannot stand up
+
 - GIVEN an `hr` export (no mapping) over a profile with a `personalNumber`
 - WHEN the gate composes the records
 - THEN no record holds `personalNumber`, `personalNumberType` or the number anywhere in its data
 
 #### Scenario: an OSO export
+
+@e2e exclude external system: needs the outside party's service, which a browser test cannot stand up
+
 - GIVEN an `oso` job with mapping `learniq-oso-export-dossier`
 - WHEN the gate composes the records
 - THEN no record holds the number
 
 #### Scenario: nothing is logged
+
+@e2e exclude pure data rule: what the register stores (schema fields, defaults, invariants), no screen of its own
+
 - GIVEN a ROD job whose composition succeeds, and one whose profile read fails
 - WHEN the gate runs both
 - THEN no captured log message or context value contains the number
@@ -720,6 +741,9 @@ A value that does not fit DUO's format counts as missing.
 - THEN the gate refuses with `statutory-incomplete` naming `vestigingscode`
 
 #### Scenario: the handler names the mapping
+
+@e2e exclude pure data rule: what the register stores (schema fields, defaults, invariants), no screen of its own
+
 - GIVEN a SchoolAdvies moving to `verzonden-naar-rod`
 - WHEN the handler asks integriq for the job
 - THEN it names mapping `learniq-bron-rod-export-schooladvies`
@@ -782,6 +806,29 @@ The `BackfillLvsResultLearnerRef` repair step MUST stamp `learnerRef` on every e
 - **WHEN** the repair step runs
 - **THEN** only the first result is saved, with `learnerRef: "lp-1"` and its score and lifecycle unchanged
 - **AND** a second run saves nothing
+
+### Requirement: A user requests an export to a chosen target from the data exchange page
+
+A user who holds `exchange.request` MUST be able to choose a target (`bron-rod`, `oso`, `leerplicht`, `swv`, `uwlr`, `edu-v`, `basispoort` or `hr`) and, where it applies, a learner or a cohort on the data exchange request page, and send the request. Learniq MUST ask integriq for an export job for that target with the target's mapping, and MUST answer with the job id. The jobs page MUST list the job. A user without the right, or an unknown target, MUST be refused.
+
+#### Scenario: An administrator sends pupil data to ROD
+
+- **GIVEN** integriq is installed with the ROD target configured, and an administrator who holds `exchange.request`
+- **WHEN** they open the data exchange request page, choose `bron-rod` and a cohort, and send
+- **THEN** integriq receives an export job for `bron-rod` with mapping `learniq-bron-rod-export-learner`
+- **AND** the jobs page lists the job
+
+#### Scenario: A user without the right
+
+- **GIVEN** a teacher the action matrix does not grant `exchange.request`
+- **WHEN** they send an export request
+- **THEN** the request is refused with 403 and no job is asked for
+
+#### Scenario: Integriq is not installed
+
+- **GIVEN** integriq is not installed
+- **WHEN** an administrator sends an export request
+- **THEN** the request answers 503 with a message that integriq is needed, and no job is stored
 
 ## Standards
 

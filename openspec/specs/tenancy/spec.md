@@ -32,10 +32,9 @@ Scope note: the list pages read objects through OpenRegister's object API, and l
 
 ### Requirement: Rows created in the app MUST carry the creator's tenant
 
-`PageController` SHALL provide the caller's resolved tenant as the `callerTenant` initial state, and `src/main.js` SHALL hand it to nextcloud-vue's tenant context, so the shared create dialog fills the hidden `tenant_id` field. Server-side writes (xAPI statements and documents, course package and QTI imports, the course store, lesson onboarding, the learning record intake) MUST stamp the resolved tenant as well.
+`PageController` SHALL provide the caller's resolved tenant as the `callerTenant` initial state, and `src/main.js` SHALL hand it to nextcloud-vue's tenant context, so the shared create dialog fills the hidden `tenant_id` field. Server-side writes (xAPI statements and documents, course package and QTI imports, the course marketplace, lesson onboarding, the learning record intake) MUST stamp the resolved tenant as well.
 
 #### Scenario: A record made in the create dialog carries the tenant
-<!-- @e2e exclude The hidden field is not visible in the DOM; the stamp is read from the saved object. Covered by PHPUnit DefaultTenantRoutingTest for the server paths. -->
 
 - **GIVEN** a user bound to tenant T
 - **WHEN** the user creates a record through the app's create dialog
@@ -46,7 +45,6 @@ Scope note: the list pages read objects through OpenRegister's object API, and l
 `CallerTenantResolver::owns()` SHALL treat a row as the caller's only when its `tenant_id` equals the caller's tenant, and a row without `tenant_id` as nobody's. `findOwned()` MUST return nothing for an unknown id and for another tenant's id alike, so the endpoint answers 404 in both cases and writes nothing. `RolloverController` (plan preview and mapping proposal) and `ExternalTrainingController` (credential issue and learner coverage) SHALL use it; `proposeMapping()` MUST filter cohorts on the caller's `tenant_id`.
 
 #### Scenario: Another tenant's rollover plan reads as absent
-<!-- @e2e exclude Needs two tenants on one instance; covered by PHPUnit tests/Unit/Controller/RolloverControllerCrossTenantTest.php. -->
 
 - **GIVEN** a rollover plan with `tenant_id` T2
 - **WHEN** a user of tenant T1 asks for its preview
@@ -54,7 +52,6 @@ Scope note: the list pages read objects through OpenRegister's object API, and l
 - **AND** the plan is not changed
 
 #### Scenario: A credential cannot be issued for another tenant's training record
-<!-- @e2e exclude Needs two tenants on one instance; covered by PHPUnit tests/Unit/Controller/ExternalTrainingControllerCrossTenantTest.php. -->
 
 - **GIVEN** an external training record with `tenant_id` T2
 - **WHEN** a user of tenant T1 asks to issue a credential for it

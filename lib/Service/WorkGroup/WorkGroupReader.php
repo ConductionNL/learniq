@@ -31,8 +31,9 @@ declare(strict_types=1);
 
 namespace OCA\Learniq\Service\WorkGroup;
 
+use OCA\Learniq\Support\FindOrNull;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Service\ObjectService;
-use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IUserManager;
 
 /**
@@ -41,6 +42,7 @@ use OCP\IUserManager;
  * @spec openspec/specs/enrolment/spec.md#requirement-a-learner-joins-a-work-group-with-a-free-place
  */
 class WorkGroupReader {
+	use FindOrNull;
 
 	private const REGISTER = 'learniq';
 	private const SCHEMA = 'work-group';
@@ -103,7 +105,8 @@ class WorkGroupReader {
 
 	/**
 	 * The learner's overview: per cohort and set, the groups with free
-	 * places, members and whether the learner is in it.
+	 * places, members and whether the learner is in it, and per set whether
+	 * the learner is in one of its groups (`joined`: Move here instead of Join).
 	 *
 	 * @param string   $userId The learner.
 	 * @param callable $isOpen fn(array $group): bool, whether learners may still change it.
@@ -129,9 +132,12 @@ class WorkGroupReader {
 				'setName' => (string)($group['setName'] ?? ''),
 				'selfJoinUntil' => $group['selfJoinUntil'] ?? null,
 				'open' => $isOpen($group),
+				'joined' => false,
 				'groups' => [],
 			]);
-			$sets[$key]['groups'][] = $this->card(group: $group, userId: $userId);
+			$card = $this->card(group: $group, userId: $userId);
+			$sets[$key]['groups'][] = $card;
+			$sets[$key]['joined'] = ($sets[$key]['joined'] === true || $card['mine'] === true);
 		}
 
 		return array_values($sets);
@@ -209,19 +215,12 @@ class WorkGroupReader {
 			return null;
 		}
 
-		try {
-			$object = $this->objects->find(id: $id, register: self::REGISTER, schema: $schema, _rbac: false, _multitenancy: false, _render: false);
-		} catch (DoesNotExistException) {
-			return null;
-		}
-
-		$row = $object?->jsonSerialize();
-		if (is_array($row) === false) {
-			return null;
-		}
-
-		$row['id'] = (string)($row['id'] ?? ($row['@self']['id'] ?? $id));
-
-		return $row;
+		$find = fn () => $this->objects->find(
+			id: $id,
+			options: new ObjectFindOptions(register: self::REGISTER, schema: $schema, render: false),
+			_rbac: false,
+			_multitenancy: false
+		);
+		return $this->findRowWithIdOrNull(find: $find, id: $id);
 	}//end read()
 }//end class

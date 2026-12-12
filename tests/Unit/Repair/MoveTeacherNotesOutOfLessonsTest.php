@@ -30,6 +30,7 @@ use OCP\Migration\IOutput;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
  * @covers \OCA\Learniq\Repair\MoveTeacherNotesOutOfLessons
@@ -97,7 +98,11 @@ class MoveTeacherNotesOutOfLessonsTest extends TestCase {
 			}
 		);
 		$objectService->method('saveObject')->willReturnCallback(
-			function (array $object, ?array $extend=[], $register=null, $schema=null, ?string $uuid=null) use ($noteFails, $lessonFails) {
+			function (array $object, ObjectSaveOptions $options = new ObjectSaveOptions()) use ($noteFails, $lessonFails) {
+				$extend = $options->extend ?? [];
+				$register = $options->target->register;
+				$schema = $options->target->schema;
+				$uuid = $options->uuid;
 				if ($schema === 'lesson-teacher-note' && $noteFails === true) {
 					throw new RuntimeException('validation failed');
 				}
@@ -199,4 +204,25 @@ class MoveTeacherNotesOutOfLessonsTest extends TestCase {
 
 		(new MoveTeacherNotesOutOfLessons($objectService, new NullLogger()))->run($output);
 	}//end testWithoutOpenRegisterTheStepStopsQuietly()
+
+	/**
+	 * A lesson with notes but without an id cannot be written back, so it is
+	 * left alone; the step names itself.
+	 *
+	 * @return void
+	 */
+	public function testALessonWithoutAnIdIsLeftAlone(): void {
+		$lesson = $this->lessons()[0];
+		unset($lesson['id'], $lesson['@self']);
+		$objectService = $this->createMock(ObjectService::class);
+		$objectService->method('findAll')->willReturn([$lesson]);
+		$objectService->expects(self::never())->method('saveObject');
+		$output = $this->createMock(IOutput::class);
+		$output->expects(self::once())->method('info')->with(self::stringContains('0 lesson(s) cleared, 0 note(s) moved, 0 lesson(s) left'));
+		$step = new MoveTeacherNotesOutOfLessons($objectService, new NullLogger());
+
+		$step->run($output);
+
+		self::assertSame('Move teacher notes out of lessons into the store only staff can read', $step->getName());
+	}//end testALessonWithoutAnIdIsLeftAlone()
 }//end class

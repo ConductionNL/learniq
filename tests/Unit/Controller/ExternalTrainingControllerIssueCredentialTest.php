@@ -32,8 +32,10 @@ use OCA\Learniq\Controller\ExternalTrainingController;
 use OCA\Learniq\Service\ActionAuthService;
 use OCA\Learniq\Service\CallerTenantResolver;
 use OCA\Learniq\Service\CredentialSigningService;
+use OCA\Learniq\Service\ExternalTrainingCredentialIssuer;
 use OCA\Learniq\Service\ExternalTrainingService;
 use OCA\Learniq\Service\SigningKeyConfigKey;
+use OCA\Learniq\Tests\Support\ContractImplementations;
 use OCA\Learniq\Tests\Support\OrEntityFactory;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\ObjectService;
@@ -49,6 +51,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionClass;
 use ReflectionNamedType;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
  * Tests that issueCredential() saves a signed credential, or none.
@@ -150,17 +153,24 @@ class ExternalTrainingControllerIssueCredentialTest extends TestCase {
 		$userSession->method('getUser')->willReturn($user);
 
 		$objectService = $this->objectService();
+		$training      = new ExternalTrainingService(objectService: $objectService, logger: $this->createStub(originalClassName: LoggerInterface::class));
+		$signing       = $this->signingService(tenantHasKey: $tenantHasKey);
 
 		$class = new ReflectionClass(ExternalTrainingController::class);
 		$arguments = [];
 		foreach (($class->getConstructor()?->getParameters() ?? []) as $parameter) {
 			$type = $parameter->getType();
 			self::assertInstanceOf(ReflectionNamedType::class, $type);
-			$arguments[$parameter->getName()] = match ($type->getName()) {
+			$arguments[$parameter->getName()] = match (ContractImplementations::concrete($type->getName())) {
 				IUserSession::class => $userSession,
 				ObjectService::class => $objectService,
-				ExternalTrainingService::class => new ExternalTrainingService($objectService, $this->createStub(LoggerInterface::class)),
-				CredentialSigningService::class => $this->signingService(tenantHasKey: $tenantHasKey),
+				ExternalTrainingService::class => $training,
+				CredentialSigningService::class => $signing,
+				ExternalTrainingCredentialIssuer::class => new ExternalTrainingCredentialIssuer(
+					trainingService: $training,
+					signingService: $signing,
+					objectService: $objectService
+				),
 				// requireAction() returns void on success: the authorised case.
 				ActionAuthService::class => $this->createMock(ActionAuthService::class),
 				CallerTenantResolver::class => $this->callerTenant(objectService: $objectService),
@@ -209,7 +219,11 @@ class ExternalTrainingControllerIssueCredentialTest extends TestCase {
 			)
 		);
 		$objectService->method('saveObject')->willReturnCallback(
-			function (array|ObjectEntity $object, ?array $extend = [], mixed $register = null, mixed $schema = null, ?string $uuid = null): ObjectEntity {
+			function (array|ObjectEntity $object, ObjectSaveOptions $options = new ObjectSaveOptions()): ObjectEntity {
+				$extend = $options->extend ?? [];
+				$register = $options->target->register;
+				$schema = $options->target->schema;
+				$uuid = $options->uuid;
 				$data = $object;
 				if ($object instanceof ObjectEntity) {
 					$data = (array)$object->getObject();

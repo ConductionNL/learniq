@@ -31,6 +31,7 @@ use OCP\Migration\IOutput;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
  * Tests for BackfillLearnerProfileNames::run(), over a store that hydrates
@@ -102,7 +103,11 @@ class BackfillLearnerProfileNamesTest extends TestCase {
 			fn (array $config = [], bool $_rbac = true, bool $_multitenancy = true): array => $this->store->findAll($config, $_rbac, $_multitenancy)
 		);
 		$objectService->method('saveObject')->willReturnCallback(
-			function (array $object, ?array $extend = [], $register = null, $schema = null, ?string $uuid = null, bool $_rbac = true, bool $_multitenancy = true) use ($failSaveFor) {
+			function (array $object, ObjectSaveOptions $options = new ObjectSaveOptions(), bool $_rbac = true, bool $_multitenancy = true) use ($failSaveFor) {
+				$extend = $options->extend ?? [];
+				$register = $options->target->register;
+				$schema = $options->target->schema;
+				$uuid = $options->uuid;
 				if ($uuid === $failSaveFor) {
 					throw new RuntimeException('locked');
 				}
@@ -294,4 +299,19 @@ class BackfillLearnerProfileNamesTest extends TestCase {
 	public function testTheStepNamesItsWork(): void {
 		self::assertStringContainsString('learner profile', $this->makeStep([])->getName());
 	}//end testTheStepNamesItsWork()
+
+	/**
+	 * A row without an id is scanned but never saved: there is nothing to save it under.
+	 *
+	 * @return void
+	 */
+	public function testARowWithoutAnIdIsNotSaved(): void {
+		$objectService = $this->createMock(ObjectService::class);
+		$objectService->method('findAll')->willReturn([['givenName' => 'Vera', 'familyName' => 'Hulstkamp', 'id' => '']]);
+		$objectService->expects(self::never())->method('saveObject');
+
+		(new BackfillLearnerProfileNames(objectService: $objectService, logger: new NullLogger()))->run($this->recorder());
+
+		self::assertSame(['BackfillLearnerProfileNames: 0 named, 0 failed, of 1 scanned.'], $this->messages);
+	}//end testARowWithoutAnIdIsNotSaved()
 }//end class

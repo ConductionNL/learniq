@@ -110,18 +110,18 @@ The system MUST expose the app's persisted settings (the keys managed by `Settin
 - `isAdmin` is `false` when there is no logged-in user.
 
 ### Requirement: Configure default register and AI features via OpenRegister-backed pickers
-The default-register picker and the AI-features review table MUST live in the Nextcloud **Admin** settings panel, registered through `appinfo/info.xml` `<settings>` (an admin `IDelegatedSettings` class plus an admin `IIconSection`) and guarded so only administrators can reach the mutating endpoints. They MUST NOT be rendered in the per-user app "User settings" dialog. The register options MUST be loaded from OpenRegister's `/apps/openregister/api/registers` endpoint; the AI feature list MUST be read from the Scholiq Settings API response (`aiFeatures`). Selecting a default register MUST persist it via the Settings API. Loading failures MUST be caught and logged without breaking the panel.
+The default-register picker and the link to the AI settings in hermiq (the boards draw no AI-features table) MUST live in the Nextcloud **Admin** settings panel, registered through `appinfo/info.xml` `<settings>` (an admin `IDelegatedSettings` class plus an admin `IIconSection`) and guarded so only administrators can reach the mutating endpoints. They MUST NOT be rendered in the per-user app "User settings" dialog. The register options MUST be loaded from OpenRegister's `/apps/openregister/api/registers` endpoint; the AI feature list MUST be read from the Scholiq Settings API response (`aiFeatures`). Selecting a default register MUST persist it via the Settings API. Loading failures MUST be caught and logged without breaking the panel.
 
 #### Scenario: Admin panel hosts the pickers
 <!-- @e2e tests/e2e/spec-coverage/nextcloud-app.spec.ts -->
 - **WHEN** an administrator opens Nextcloud Settings → Administration → Scholiq
-- **THEN** the default-register picker and AI-features table are shown and the register/AI lists load from OpenRegister and the Settings API
+- **THEN** the default-register picker and the link to hermiq are shown and the register list loads from OpenRegister
 
 #### Scenario: Non-admin cannot reach the pickers
 <!-- @e2e exclude Negative admin-gating: the mutating endpoints carry #[AuthorizedAdminSetting(AdminSettings::class)] (asserted by reasoning + hydra route-auth/semantic-auth gates); the per-user dialog renders only ScholiqNotificationSettings (verified by App.vue #user-settings slot). No non-admin test user is provisioned in the e2e env. -->
 - **GIVEN** a signed-in non-admin user
 - **WHEN** they open the Scholiq app's per-user "User settings" dialog
-- **THEN** no register picker, AI-features table, or credential-signing control is present
+- **THEN** no register picker, hermiq link, or credential-signing control is present
 
 ### Requirement: Allow the credential signing key to be rotated from settings
 The credential-signing key rotation action MUST live in the Nextcloud **Admin** settings panel and MUST be invokable only by an administrator. It MUST rotate the tenant's RS256 credential signing key and surface a localized success/failure message.
@@ -150,7 +150,6 @@ The per-user app "User settings" dialog MUST present the user's Scholiq notifica
 Every `menu[]` entry in `src/manifest.json` MUST use an icon from the monochrome Nextcloud `icon-*` family so the navigation renders in a single consistent colour; coloured `icon-category-*` glyphs MUST NOT be mixed into the menu.
 
 #### Scenario: All menu icons are monochrome
-<!-- @e2e exclude Static manifest assertion (no `icon-category-*` in any menu[].icon); enforced at build time by tests/validate-manifest.js + the manifest unit test, not a runtime DOM behaviour. -->
 - **WHEN** the manifest `menu` array is inspected
 - **THEN** every entry's `icon` value is a monochrome `icon-*` class and none is an `icon-category-*` value
 
@@ -190,7 +189,6 @@ The system MUST expose an admin-only health endpoint reporting OpenRegister conn
 Every schema that declares who may read its rows in `x-property-rbac` MUST carry an `authorization` block that OpenRegister enforces and that grants read to that audience, because OpenRegister does not read `x-property-rbac` (openregister#4064). A rule of the form "the person in field F reads this row" MUST be enforced as an `authenticated` entry matching F against the caller. Role words MUST map onto the declared groups: teacher to `instructors`, `team-leads`, `coordinators` and `administration-managers`; mentor and study adviser to `team-leads`; coordinator to `coordinators`; principal and finance to `administration-managers`; exam board to `compliance-officers`; manager to `team-leads` and `administration-managers`; admin to OpenRegister's admin bypass. Schemas that relied on the register cascade MUST keep the create and update grants the cascade gave them, except where a requirement of their own capability names the writers: the data-exchange import records `LvsResult` and `OsoImportDossier` are written by `coordinators` and `compliance-officers`, the groups that review them. The group a schema's transition guard authorises MUST also read that schema, since it has to find the row it acts on.
 
 #### Scenario: A learner reads their own grade and not a classmate's
-@e2e exclude Enforced by OpenRegister from the shipped register JSON; pinned by tests/Unit/Register/DeclaredAudienceEnforcedTest.php.
 - **GIVEN** learner A and learner B, neither in a staff group, each with a GradeEntry
 - **WHEN** learner B lists grade entries
 - **THEN** only B's own grade entry is returned
@@ -201,7 +199,6 @@ Every schema that declares who may read its rows in `x-property-rbac` MUST carry
 - **THEN** the unit suite fails and names the schema
 
 #### Scenario: A coordinator finds the transfer dossier they must review
-@e2e exclude Enforced by OpenRegister from the shipped register JSON; pinned by tests/Unit/Register/ImportRecordAccessTest.php.
 - **GIVEN** an `OsoImportDossier` in `under-review`, whose `accept` guard authorises `coordinators`
 - **WHEN** a user in `coordinators` lists transfer dossiers
 - **THEN** the dossier is returned
@@ -560,6 +557,30 @@ Once an admin chose Company as the kind of organisation, the app MUST hide the s
 - **GIVEN** the chosen segment is `he`
 - **WHEN** the menu is built
 - **THEN** the BSA and subject choice entries render
+
+### Requirement: A detail page follows its board
+
+A detail page that declares `config.board` MUST render one tab strip holding the page's own cards, with the record history as the last tab, and the record history as the last card of the side column. It MUST NOT show a Follow control, per-card Actions menus, the object sidebar, or the generic data and related cards; the record's fields MUST be shown in the cards the board draws, without inline editors.
+
+#### Scenario: A concern report as the counsellor sees it
+- **GIVEN** a concern report about bullying from Fenna de Jong who wants to talk
+- **WHEN** the counsellor opens the report
+- **THEN** the header shows the pills Ontvangen and Wil praten, the tabs read Overzicht and Historie, the overview shows Waar gaat het over, Wanneer gebeurde het and Wat is er gebeurd, and the side column shows Contact met de melder and Historie
+- **AND** there is no Volgen pill and no "bewerken" button beside a field
+
+#### Scenario: A page without the board key keeps its own layout
+- **GIVEN** a detail page without `config.board`
+- **WHEN** the board detail pattern is written into the fragments
+- **THEN** the page's widgets, layout and sidebar stay as declared
+
+### Requirement: A decision page says what to do next
+
+The BSA decision and the attendance flag MUST show a "Wat nu?" card for the stages that need an action, listing the steps with the ones already done marked, and a line about what follows.
+
+#### Scenario: A concept BSA decision
+- **GIVEN** a BSA decision in concept whose student has been warned and heard
+- **WHEN** the examination board secretary opens it
+- **THEN** "Wat nu?" lists Waarschuwing gegeven and Student gehoord as done and Motivering geschreven as open, with the line that the decision goes to the examination board
 
 ## Standards
 Nextcloud OCP (`IAppManager`, `IConfig`, `IUserSession`, `IRootFolder`, `IGroupManager`, `Calendar\IManager`, `Notification\IManager`, `Talk\IBroker`, `Activity\IManager`), NL Design System tokens, WCAG 2.1 AA.

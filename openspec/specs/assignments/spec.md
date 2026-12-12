@@ -13,8 +13,6 @@ openspec_changes:
 
 # Assignments & Submissions
 
-@e2e exclude Pure backend/data-model spec. All requirements define OpenRegister schema shapes, lifecycle guards (late-submission enforcement), and a pluggable plagiarism PHP interface — no `#### Scenario:` headings exist in this spec.
-
 ## Purpose
 
 Learners hand work in; teachers grade it. That loop is universal — a vmbo `opdracht`, an HBO `werkstuk`, a university `portfolio-item`, a corporate `case study`. Scholiq can hold courses and lessons but has nowhere for a learner to *submit* anything and nowhere for a teacher to mark it against criteria. This spec adds the deliverable side of assessment (the structured-test side is the `assessment` spec): an `Assignment` belongs to a Course or Session, has a due date and a `Rubric`; a learner files a `Submission` (one or more attachments) which moves through draft → submitted → returned; the grade a teacher gives a Submission becomes a `GradeEntry` (see `grading`) so it can roll up into a final grade per the CurriculumPlan.
@@ -59,6 +57,9 @@ disabled/null so existing rows validate unchanged. The system MUST also persist 
 `selfAssessmentEnabled` is `true` but `rubricId` is unset.
 
 #### Scenario: Assignment objects persist in OpenRegister
+
+@e2e exclude pure data rule: what the register stores (schema fields, defaults, invariants), no screen of its own
+
 - **GIVEN** the assignment schemas are registered in OpenRegister
 - **WHEN** an `Assignment`, `Submission`, or `Rubric` is created
 - **THEN** it is stored as an OpenRegister object carrying its `x-openregister-lifecycle` (Submission: draft →
@@ -66,6 +67,9 @@ disabled/null so existing rows validate unchanged. The system MUST also persist 
   `isLate`, `effectiveGrade`) metadata
 
 #### Scenario: PeerReview and SelfAssessment persist alongside Assignment
+
+@e2e exclude pure data rule: what the register stores (schema fields, defaults, invariants), no screen of its own
+
 - **GIVEN** an `Assignment` with `peerReviewEnabled: true` and `selfAssessmentEnabled: true`
 - **WHEN** a `PeerReview` or `SelfAssessment` is created against one of its `Submission`s
 - **THEN** it is stored as an OpenRegister object carrying its own `x-openregister-lifecycle` and a
@@ -81,6 +85,9 @@ disabled/null so existing rows validate unchanged. The system MUST also persist 
 Submission attachments MUST use OpenRegister file attachments; no app-local file storage.
 
 #### Scenario: Submission attachments stored as OpenRegister attachments
+
+@e2e exclude pure data rule: what the register stores (schema fields, defaults, invariants), no screen of its own
+
 - **GIVEN** a learner filing a Submission with one or more files
 - **WHEN** the files are uploaded
 - **THEN** they are stored as OpenRegister file attachments and no app-local file storage is used
@@ -102,6 +109,9 @@ teacher's own entry into `Submission.rubricScores`/`proposedGrade` remains the o
   final grade itself
 
 #### Scenario: Peer and self-assessment scores never create a GradeEntry
+
+@e2e exclude pure data rule: what the register stores (schema fields, defaults, invariants), no screen of its own
+
 - **GIVEN** an Assignment with `peerReviewEnabled: true`, a `released` `PeerReview`, and a `submitted`
   `SelfAssessment` for a Submission that the teacher has not yet marked
 - **WHEN** the `PeerReview` is released or the `SelfAssessment` is submitted
@@ -119,6 +129,9 @@ teacher's own entry into `Submission.rubricScores`/`proposedGrade` remains the o
 The plagiarism-check hook MUST be a declared `x-plagiarism.provider` config on `Assignment` resolving to a pluggable PHP interface (no bundled provider) — analogous to proctoring providers in the `assessment` spec.
 
 #### Scenario: Plagiarism check resolves to a pluggable provider
+
+@e2e exclude pure data rule: what the register stores (schema fields, defaults, invariants), no screen of its own
+
 - **GIVEN** an Assignment with an `x-plagiarism.provider` config and no bundled checker
 - **WHEN** the plagiarism-check hook fires
 - **THEN** the configured provider is resolved through the pluggable PHP interface, analogous to proctoring providers in the `assessment` spec
@@ -133,6 +146,9 @@ endpoint; the late-window enforcement is an `x-openregister-lifecycle` guard. Tw
 `MarkSubmissionView` is extended with a read-only `PeerFeedbackSummary`/`SelfAssessment` context panel.
 
 #### Scenario: Frontend is declarative with named custom views
+
+@e2e exclude code-structure rule: the manifest declares the pages; each page's behaviour is its own scenario
+
 - **GIVEN** the assignments app frontend
 - **WHEN** the UI is composed
 - **THEN** Assignment index/detail are declarative `src/manifest.json` pages, the only custom Vue components
@@ -217,6 +233,9 @@ up submissions short of `peerReviewersPerSubmission` reviewers and never duplica
 - **THEN** no `PeerReview` rows are created; a teacher must create them through the manifest create form
 
 #### Scenario: Re-running allocation is idempotent
+
+@e2e exclude pure data rule: what the register stores (schema fields, defaults, invariants), no screen of its own
+
 - **GIVEN** an Assignment where every Submission already has its full complement of `assigned`/`submitted`/
   `released` `PeerReview`s
 - **WHEN** `PeerReviewAllocationService::allocate()` is run again
@@ -270,13 +289,11 @@ field, with lifecycle `draft → submitted`. `learnerId` MUST be one of the link
 The Submission authorization MUST let every signed-in user create a submission, MUST let a learner named in `learnerIds` update it while its lifecycle is `draft` (file upload, saving the references, the `submit` transition), and MUST let `instructors`, `compliance-officers` and `team-leads` read and update it for marking. Because create cannot be narrowed by a match, the `submit` guard MUST refuse a caller who is not in `learnerIds`, except administrators and system calls. Late hand-in MUST be its own transition, `submitLate` (draft to `late`), because a guard cannot change a transition's target state: `SubmissionWindowGuard` MUST allow `submit` only inside the window and `submitLate` only after the deadline of an assignment with `allowLateSubmission`, and the hand-in screen MUST pick the transition that fits the deadline.
 
 #### Scenario: A learner hands in work
-@e2e exclude Enforced by OpenRegister from the register JSON and by SubmissionWindowGuard; pinned by tests/Unit/Register/SubmissionAccessTest.php and tests/Unit/Lifecycle/SubmissionWindowGuardTest.php.
 - **GIVEN** a learner in no staff group and an open assignment
 - **WHEN** the learner hands in a file on the hand-in screen
 - **THEN** the draft is created, the file attached and the submission lands in `submitted`
 
 #### Scenario: A learner hands in late work after the deadline
-@e2e exclude Guard and register behaviour; pinned by tests/Unit/Lifecycle/SubmissionWindowGuardTest.php (testAfterTheWindowOnlySubmitLatePasses, testRegisterDeclaresSubmitLateIntoLate) and tests/unit-js/customPages.test.mjs (handInAction).
 - **GIVEN** an assignment whose deadline has passed and that accepts late work
 - **WHEN** the learner hands in on the hand-in screen
 - **THEN** the screen fires `submitLate`, the submission lands in `late`, and `submit` on the same draft is refused with a reason
@@ -300,7 +317,6 @@ section MUST render nothing for a user without the `teacher` or `admin` dashboar
 
 #### Scenario: Six of twenty-four have not handed in
 
-<!-- @e2e exclude Pure diff logic covered by node test tests/unit-js/handInStatus.test.mjs; the section itself renders from that output and lanes do not run against the shared instance. -->
 
 - **GIVEN** an assignment for a cohort of 24 learners, with 18 submissions in `submitted`, `late`
   or `returned`, 2 in `draft`, and 4 learners without a submission
@@ -325,7 +341,6 @@ section MUST render nothing for a user without the `teacher` or `admin` dashboar
 
 #### Scenario: A pupil does not see the roster
 
-<!-- @e2e exclude Staff gate covered by node test tests/unit-js/handInStatus.test.mjs (canSeeHandInStatus). -->
 
 - **GIVEN** a user whose dashboard views are only `student`
 - **WHEN** they open the assignment
@@ -344,7 +359,6 @@ dashboard view, and nothing when peer review is off.
 
 #### Scenario: A teacher allocates reviewers
 
-<!-- @e2e exclude Section renders from helpers covered by tests/unit-js/peerReviewAllocation.test.mjs; lanes do not run against the shared instance. -->
 
 - **GIVEN** an assignment with `peerReviewEnabled: true` and `peerReviewAllocationStrategy: round-robin`
 - **WHEN** a teacher chooses "Allocate reviewers"
@@ -353,7 +367,6 @@ dashboard view, and nothing when peer review is off.
 
 #### Scenario: Manual allocation offers no button
 
-<!-- @e2e exclude Node test tests/unit-js/peerReviewAllocation.test.mjs. -->
 
 - **GIVEN** an assignment with `peerReviewAllocationStrategy: manual`
 - **WHEN** a teacher opens it
@@ -361,7 +374,6 @@ dashboard view, and nothing when peer review is off.
 
 #### Scenario: Pupils and assignments without peer review show nothing
 
-<!-- @e2e exclude Node test tests/unit-js/peerReviewAllocation.test.mjs. -->
 
 - **GIVEN** a user with only the `student` view, or an assignment with `peerReviewEnabled: false`
 - **WHEN** the assignment page renders
@@ -375,16 +387,12 @@ submissions in `submitted`, `late` or `returned` as work to review and as the re
 
 #### Scenario: A cohort teacher's allocation creates the reviews
 
-<!-- @e2e exclude PHPUnit PeerReviewAllocationServiceTest. -->
-
 - **GIVEN** five handed-in submissions and a caller in `instructors` only
 - **WHEN** allocation runs with round-robin and two reviewers per submission
 - **THEN** ten `PeerReview` rows are saved with `_rbac: false`, and every read named its schema
   under `filters`
 
 #### Scenario: Drafts are neither reviewed nor reviewers
-
-<!-- @e2e exclude PHPUnit PeerReviewAllocationServiceTest. -->
 
 - **GIVEN** four handed-in submissions and one draft
 - **WHEN** allocation runs
@@ -409,11 +417,15 @@ Every Submission MUST carry `learnerRefs`: the LearnerProfile UUID of each learn
 
 #### Scenario: A forged learnerRefs is replaced
 
+@e2e exclude server-side listener or upgrade step: a write-time stamp or repair with no page of its own
+
 - **GIVEN** a client sends `learnerRefs: ["lp-002"]` with `learnerIds: ["leerling-001"]`
 - **WHEN** the Submission is created
 - **THEN** it is stored with `learnerRefs: ["lp-001"]`
 
 #### Scenario: A failed lookup never blocks the upload
+
+@e2e exclude server-side listener or upgrade step: a write-time stamp or repair with no page of its own
 
 - **GIVEN** the profile lookup fails
 - **WHEN** a Submission is created
@@ -429,7 +441,6 @@ Submission's learners MUST receive a `resubmissionRequested` notification.
 
 #### Scenario: A teacher reopens returned work with a new date
 
-<!-- @e2e exclude Declarative manifest action plus register transition; covered by PHPUnit SubmissionResubmissionRegisterTest, and lanes do not run against the shared instance. -->
 
 - **GIVEN** a Submission in `returned`
 - **WHEN** a teacher chooses "Ask to hand in again" and enters a date
@@ -461,16 +472,12 @@ when it is set, instead of `Assignment.dueAt`. Before that date `submit` MUST be
 
 #### Scenario: The resubmission date has passed
 
-<!-- @e2e exclude PHPUnit SubmissionWindowGuardTest. -->
-
 - **GIVEN** a reopened Submission whose `resubmissionDueAt` has passed, on an assignment that accepts
   late work
 - **WHEN** the learner fires `submit`
 - **THEN** the guard refuses it, and `submitLate` is allowed
 
 #### Scenario: Late hand-in is refused while the resubmission window is open
-
-<!-- @e2e exclude PHPUnit SubmissionWindowGuardTest. -->
 
 - **GIVEN** a reopened Submission with `resubmissionDueAt` in the future
 - **WHEN** the learner fires `submitLate`
@@ -493,15 +500,11 @@ Staff, admins and system context MUST be able to write it.
 
 #### Scenario: A learner cannot create work with a date of their own
 
-<!-- @e2e exclude PHPUnit SubmissionResubmissionDateListenerTest. -->
-
 - **GIVEN** a learner outside the staff groups
 - **WHEN** they create a Submission carrying `resubmissionDueAt`
 - **THEN** the Submission is stored without it
 
 #### Scenario: A teacher's reopen writes the date
-
-<!-- @e2e exclude PHPUnit SubmissionResubmissionDateListenerTest. -->
 
 - **GIVEN** a teacher in `instructors`
 - **WHEN** the reopen transition writes `resubmissionDueAt`
@@ -544,23 +547,17 @@ validates `required` before any listener runs.
 
 #### Scenario: A staff create without learners is still refused
 
-<!-- @e2e exclude PHPUnit SubmissionOwnerStampTest::testAStaffCreateWithoutLearnersIsRefused. -->
-
 - **GIVEN** a signed-in teacher
 - **WHEN** the teacher creates a Submission with `assignmentId` and `tenant_id` but no `learnerIds`
 - **THEN** the create is refused with a message that names the learners and the school
 
 #### Scenario: A forged learnerRef from the app is replaced
 
-<!-- @e2e exclude PHPUnit SubmissionOwnerStampTest::testAForgedLearnerRefIsReplaced. -->
-
 - **GIVEN** LearnerProfiles `lp-1` (`ncUserId: "pupil-1"`) and `lp-2` (`ncUserId: "pupil-2"`)
 - **WHEN** pupil-1 creates a Submission in the app with `learnerIds: ["pupil-1"]` and `learnerRef: "lp-2"`
 - **THEN** the stored Submission carries `learnerRef: "lp-1"`
 
 #### Scenario: An update keeps the stored learnerRef when the lookup fails
-
-<!-- @e2e exclude PHPUnit SubmissionOwnerStampTest::testAFailedLookupOnUpdateKeepsTheStoredRef. -->
 
 - **GIVEN** a Submission with `learnerIds: ["pupil-1"]` and `learnerRef: "lp-1"`
 - **WHEN** portaliq attaches a file to it and the profile lookup throws
@@ -582,7 +579,6 @@ read the work from this projection and MUST NOT fetch the Submission.
 
 #### Scenario: A double-blind reviewer sees the work, not the author
 
-<!-- @e2e exclude Server-side projection; covered by PHPUnit PeerReviewWorkProjectionTest and PeerReviewWorkControllerTest. Lanes do not run against the shared instance. -->
 
 - **GIVEN** a double-blind Assignment and Bob's PeerReview of Alice's Submission with the file
   `Alice_de_Vries_essay.pdf`
@@ -591,8 +587,6 @@ read the work from this projection and MUST NOT fetch the Submission.
   Alice
 
 #### Scenario: Blind and open reviews name the author
-
-<!-- @e2e exclude PHPUnit PeerReviewWorkProjectionTest. -->
 
 - **GIVEN** a `blind` or `open` Assignment
 - **WHEN** the reviewer requests the work
@@ -607,8 +601,6 @@ read the work from this projection and MUST NOT fetch the Submission.
 - **THEN** the request is refused with 403
 
 #### Scenario: The teacher's marking never reaches the reviewer
-
-<!-- @e2e exclude PHPUnit PeerReviewWorkProjectionTest. -->
 
 - **GIVEN** a Submission with feedback, rubric scores and a proposed grade
 - **WHEN** its reviewer requests the work
@@ -637,6 +629,9 @@ who are also a reviewer keep their object-level read on the Submission, which ma
 outside this guarantee and documented as such.
 
 #### Scenario: The author cannot read a raw PeerReview
+
+@e2e exclude API-only: a refusal or contract of the HTTP endpoint that no screen exposes; belongs to Newman
+
 - **GIVEN** a submission author who is neither `admin` nor the `reviewerId` of a given `PeerReview`
 - **WHEN** that author requests the `PeerReview` object directly
 - **THEN** the request is denied by `x-property-rbac.read` (fail-closed)
@@ -675,11 +670,15 @@ On upgrade, every existing Submission MUST get the values the write-path stamps 
 
 #### Scenario: A second run changes nothing
 
+@e2e exclude server-side listener or upgrade step: a write-time stamp or repair with no page of its own
+
 - **GIVEN** the repair step has run
 - **WHEN** it runs again
 - **THEN** it saves nothing
 
 #### Scenario: A failed lookup leaves the row as it was
+
+@e2e exclude server-side listener or upgrade step: a write-time stamp or repair with no page of its own
 
 - **GIVEN** a Submission with stored `learnerRefs`, and a profile lookup that fails
 - **WHEN** the repair step runs
@@ -721,15 +720,11 @@ so the guard runs again on the write; a refusal there MUST be answered the same 
 
 #### Scenario: Another pupil's submission is not reachable
 
-<!-- @e2e exclude PHPUnit PortalSubmissionHandInTest::testAnotherPupilsSubmissionIs404. -->
-
 - **GIVEN** a submission whose `learnerRef` and `learnerIds` name another pupil
 - **WHEN** a pupil forwards `handIn` with its id
 - **THEN** the answer is 404 `not_found`, the same as for an id that does not exist, and no transition runs
 
 #### Scenario: A handed-in submission is not handed in twice
-
-<!-- @e2e exclude PHPUnit PortalSubmissionHandInTest::testASubmissionThatIsNotADraftIs409. -->
 
 - **GIVEN** a pupil's submission that is already `submitted`
 - **WHEN** portaliq forwards `handIn` for it
@@ -774,7 +769,7 @@ When a submission has allocated markers, the marking screen MUST save a marker's
 #### Scenario: The first marker hands in a mark
 
 - **GIVEN** j.devries is allocated to a submission of "Afstudeerverslag bedrijfskunde"
-- **WHEN** j.devries opens the submission's marking screen, scores the rubric to 7.5 and saves
+- **WHEN** j.devries opens the submission's marking screen, scores the rubric to 7,4 and saves
 - **THEN** j.devries's mark shows as submitted
 - **AND** the submission is still waiting for marks and has not been returned to the learner
 
@@ -796,18 +791,101 @@ When every allocated mark on a submission is `submitted`, the marking screen MUS
 
 #### Scenario: Two markers agree a grade
 
-- **GIVEN** a submission with marks of 7.5 from j.devries and 6.8 from a.bakker, both submitted, and the rule agreed by hand
-- **WHEN** the coordinator opens the marking screen, reads both marks side by side, enters 7.2 and saves
-- **THEN** the submission is returned to the learner with grade 7.2
-- **AND** the gradebook holds one concept grade of 7.2 for that learner
+- **GIVEN** a submission with marks of 7,4 from j.devries and 7,0 from a.bakker, both submitted, and the rule agreed by hand
+- **WHEN** the coordinator opens the marking screen, reads both marks side by side, enters 7,2 and saves
+- **THEN** the submission is returned to the learner with grade 7,2
+- **AND** the gradebook holds one concept grade of 7,2 for that learner
 - **AND** the submission records the coordinator as the person who set the final grade
 
 #### Scenario: The average rule proposes a grade and waits for a person
 
 - **GIVEN** the same two marks and the rule average
 - **WHEN** the coordinator opens the marking screen
-- **THEN** the final grade field shows 7.15
+- **THEN** the final grade field shows 7,2
 - **AND** nothing is saved or returned until the coordinator confirms
+
+### Requirement: A learner reads the feedback summary of their own submission with reviewers anonymised
+
+The learner who handed in a Submission MUST be able to read its `PeerFeedbackSummary` once at least one `PeerReview` on it is `released`. The rule MUST be the schema's read authorization, so OpenRegister applies it before data is returned. Another learner MUST NOT read it. What the learner reads MUST NOT carry a reviewer's name, user id or `PeerReview` id. Staff read access MUST stay as it is.
+
+#### Scenario: A learner opens the feedback on their work
+- **GIVEN** learner Fenna's Submission with two released PeerReviews
+- **WHEN** Fenna opens her submission
+- **THEN** she reads one summary with the average score and the comments
+- **AND** no reviewer name or id is in the answer
+
+#### Scenario: Another learner's summary
+- **GIVEN** learner Daan's Submission with a released PeerReview
+- **WHEN** Fenna asks for its PeerFeedbackSummary
+- **THEN** no summary is returned
+
+#### Scenario: Nothing released yet
+- **GIVEN** Fenna's Submission whose PeerReviews are all `assigned` or `submitted`
+- **WHEN** Fenna opens her submission
+- **THEN** no summary is shown
+
+### Requirement: A teacher sets an assignment with instructions and a hand-in date
+
+An `Assignment` MUST carry a title, instructions, the course or group it belongs to and a `dueAt`. It MAY carry briefing materials, a rubric and whether late hand-in is allowed. It MUST start in `draft`, and learners MUST see it only once it is `published` through `AssignmentPublishGuard`.
+
+#### Scenario: A learner sees a published assignment with its date
+
+- **GIVEN** a teacher creates the assignment "Betoog schrijven" with instructions and a hand-in date of 14 March
+- **WHEN** the teacher publishes it and a learner of the group opens it
+- **THEN** the learner reads the instructions and the hand-in date
+
+#### Scenario: A draft assignment stays with the teacher
+
+- **GIVEN** the assignment "Betoog schrijven" in `draft`
+- **WHEN** a learner lists assignments
+- **THEN** the assignment is not returned
+
+### Requirement: A teacher marks a submission against a rubric with weighted criteria
+
+A `Rubric` MUST hold an ordered list of criteria, each with a label, a weight and achievement levels. The marking screen MUST show each criterion of the assignment's rubric, and a criterion's weight MUST set its share of the rubric's maximum points.
+
+#### Scenario: A criterion with twice the weight counts twice
+
+- **GIVEN** a rubric with "Structuur" weight 1 and "Argumentatie" weight 2
+- **WHEN** a teacher marks a submission and picks the top level on both
+- **THEN** "Argumentatie" contributes twice the points of "Structuur" to the mark
+
+### Requirement: A learner hands in a file from their own Nextcloud files
+
+On the hand-in screen, a learner MUST be able to pick the file for their submission from their own Nextcloud files. The picked file MUST be attached to the submission as an OpenRegister file attachment.
+
+#### Scenario: A learner picks a report from their drive
+
+- **GIVEN** a learner with `verslag.docx` in their Nextcloud files and an open assignment
+- **WHEN** the learner opens the hand-in screen, picks `verslag.docx` from their files and hands in
+- **THEN** the submission lands in `submitted` with `verslag.docx` attached
+
+### Requirement: A hand-in after the deadline is refused when late work is not accepted
+
+`SubmissionWindowGuard` MUST refuse both `submit` and `submitLate` after the deadline of an assignment that does not allow late submission. The refusal MUST say that the deadline has passed and late work is not accepted.
+
+#### Scenario: A learner tries to hand in after the deadline
+
+- **GIVEN** an assignment whose deadline has passed and that does not accept late work
+- **WHEN** the learner tries to hand in their draft
+- **THEN** the hand-in is refused with "The deadline has passed and this assignment does not accept late work."
+- **AND** the submission stays `draft`
+
+### Requirement: A teacher's mark is not released while a rubric criterion is unscored
+
+When an assignment has a rubric, the system MUST refuse to release a teacher's mark on a submission while any criterion of that rubric has no score. The refusal MUST name the unscored criteria.
+
+#### Scenario: A teacher forgets one criterion
+
+- **GIVEN** a submission for an assignment whose rubric has "Structuur" and "Argumentatie"
+- **WHEN** the teacher scores only "Structuur" and tries to return the marked work
+- **THEN** the release is refused and names "Argumentatie" as unscored
+
+#### Scenario: Every criterion is scored
+
+- **GIVEN** the same submission with both criteria scored
+- **WHEN** the teacher returns the marked work
+- **THEN** the mark is released
 
 ## Standards
 

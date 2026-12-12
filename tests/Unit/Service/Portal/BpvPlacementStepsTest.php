@@ -16,7 +16,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/site-workplace-trainer-portal-design/specs/portal-contribution/spec.md#requirement-new-a-placement-shows-where-it-stands
+ * @spec openspec/specs/portal-contribution/spec.md#requirement-new-a-placement-shows-where-it-stands
  */
 
 declare(strict_types=1);
@@ -24,11 +24,13 @@ declare(strict_types=1);
 namespace OCA\Learniq\Tests\Unit\Service\Portal;
 
 use OCA\Learniq\Service\Portal\BpvPlacementSteps;
+use OCA\Learniq\Tests\Support\CapturingLogger;
 use OCA\Learniq\Tests\Support\RegisterFaithfulStore;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\IL10N;
 use OCP\L10N\IFactory;
 use PHPUnit\Framework\TestCase;
+use RuntimeException;
 use Psr\Log\NullLogger;
 
 /**
@@ -77,7 +79,13 @@ class BpvPlacementStepsTest extends TestCase {
 
 		self::assertSame(['Agreement signed', 'Work plan made', 'Midterm review', 'Final review', 'Placement finished'], array_column($steps, 'label'));
 		self::assertSame(['done', 'done', 'current', 'todo', 'todo'], array_column($steps, 'state'));
-		self::assertSame(['27 augustus 2026', '9 september 2026', '13 oktober 2026', 'januari 2027', '29 januari 2027'], array_column($steps, 'description'));
+		// The current step says what happens and carries its day for the "Volgende stap" card (portaliq #1409);
+		// every other step names its day once, in its line (REPORT-2, item 8).
+		self::assertSame(
+			['27 augustus 2026', '9 september 2026', 'Tussenbeoordeling om 10.00 uur bij Bakker Techniek BV. Milan en Petra Bakker vullen vooraf elk een beoordeling in.', 'januari 2027', '29 januari 2027'],
+			array_column($steps, 'description')
+		);
+		self::assertSame([2 => '2026-10-13'], array_filter(array_map(static fn (array $step): ?string => ($step['date'] ?? null), $steps)));
 	}//end testMilansPlacementStandsAtTheMidtermReview()
 
 	/**
@@ -93,4 +101,35 @@ class BpvPlacementStepsTest extends TestCase {
 		self::assertSame(['current', 'todo', 'todo', 'todo', 'todo'], array_column($steps, 'state'));
 		self::assertSame([], $service->forPlacement(placementId: 'nothing'));
 	}//end testAnEmptyPlacementWaitsForItsAgreement()
+
+	/**
+	 * An empty id reads nothing; a failing read is logged and has no steps.
+	 *
+	 * @return void
+	 */
+	public function testAnEmptyIdOrAFailingReadHasNoSteps(): void {
+		$objects = $this->createMock(ObjectService::class);
+		$objects->expects($this->once())->method('findAll')->willThrowException(new RuntimeException('database gone'));
+		$logger = new CapturingLogger();
+		$service = new BpvPlacementSteps(objectService: $objects, l10n: $this->createMock(IFactory::class), logger: $logger);
+
+		self::assertSame([], $service->forPlacement(placementId: ''));
+		self::assertSame([], $logger->records);
+		self::assertSame([], $service->forPlacement(placementId: 'p-1'));
+		self::assertSame('warning', $logger->records[0]['level']);
+		self::assertSame(['msg' => 'database gone'], $logger->records[0]['context']);
+	}//end testAnEmptyIdOrAFailingReadHasNoSteps()
+
+	/**
+	 * A row OpenRegister answers that is no array is dropped, so the placement is not found.
+	 *
+	 * @return void
+	 */
+	public function testANonRowAnswerIsNoPlacement(): void {
+		$objects = $this->createMock(ObjectService::class);
+		$objects->method('findAll')->willReturn(['not-a-row']);
+		$service = new BpvPlacementSteps(objectService: $objects, l10n: $this->createMock(IFactory::class), logger: new NullLogger());
+
+		self::assertSame([], $service->forPlacement(placementId: 'p-1'));
+	}//end testANonRowAnswerIsNoPlacement()
 }//end class

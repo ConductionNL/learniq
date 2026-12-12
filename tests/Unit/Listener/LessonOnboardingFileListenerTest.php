@@ -34,6 +34,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use OCA\Learniq\Tests\Support\LegacyObjectArgs;
 
 /**
  * Detection of Word and PowerPoint files in a teacher's onboarding folder.
@@ -81,7 +82,7 @@ class LessonOnboardingFileListenerTest extends TestCase {
 	 */
 	private static function named(array $args): array {
 		$named = [];
-		foreach ((new \ReflectionMethod(ObjectService::class, 'saveObject'))->getParameters() as $index => $parameter) {
+		foreach (LegacyObjectArgs::parameters(ObjectService::class, 'saveObject') as $index => $parameter) {
 			if (array_key_exists($index, $args) === true) {
 				$named[$parameter->getName()] = $args[$index];
 			}
@@ -136,6 +137,7 @@ class LessonOnboardingFileListenerTest extends TestCase {
 		$options = [];
 		$this->objectService->expects($this->once())->method('saveObject')->willReturnCallback(
 			function (...$args) use (&$saved, &$options) {
+				$args = LegacyObjectArgs::positional(method: 'saveObject', args: $args);
 				$options = self::named(args: $args);
 				$saved = $options['object'];
 				return $this->createStub(\OCA\OpenRegister\Db\ObjectEntity::class);
@@ -168,6 +170,7 @@ class LessonOnboardingFileListenerTest extends TestCase {
 		$format = null;
 		$this->objectService->expects($this->once())->method('saveObject')->willReturnCallback(
 			function (...$args) use (&$format) {
+				$args = LegacyObjectArgs::positional(method: 'saveObject', args: $args);
 				$format = self::named(args: $args)['object']['format'];
 				return $this->createStub(\OCA\OpenRegister\Db\ObjectEntity::class);
 			}
@@ -288,4 +291,41 @@ class LessonOnboardingFileListenerTest extends TestCase {
 		$this->assertNull(LessonOnboardingFileListener::formatOf('docx'));
 
 	}//end testFormatOf()
+
+	/**
+	 * A file without an owner is never looked up; a file whose path lies
+	 * outside its owner's files is recorded under its bare name.
+	 *
+	 * @return void
+	 */
+	public function testAnOwnerlessFileAndAPathOutsideTheOwnersFiles(): void {
+		$ownerless = $this->createMock(File::class);
+		$ownerless->method('getName')->willReturn('Breuken.docx');
+		$ownerless->method('getOwner')->willReturn(null);
+		$this->folderSetting->expects($this->exactly(1))->method('folderId')->with('jdevries')->willReturn(self::FOLDER_ID);
+		$this->listener->handle(new NodeCreatedEvent($ownerless));
+
+		$owner = $this->createMock(IUser::class);
+		$owner->method('getUID')->willReturn('jdevries');
+		$parent = $this->createMock(Folder::class);
+		$parent->method('getId')->willReturn(self::FOLDER_ID);
+		$shared = $this->createMock(File::class);
+		$shared->method('getName')->willReturn('Breuken.docx');
+		$shared->method('getOwner')->willReturn($owner);
+		$shared->method('getParent')->willReturn($parent);
+		$shared->method('getId')->willReturn(7);
+		$shared->method('getPath')->willReturn('/__groupfolders/3/Breuken.docx');
+		$this->objectService->method('findAll')->willReturn([]);
+		$saved = null;
+		$this->objectService->expects($this->once())->method('saveObject')->willReturnCallback(
+			function (...$args) use (&$saved) {
+				$saved = self::named(args: LegacyObjectArgs::positional(method: 'saveObject', args: $args))['object'];
+				return $this->createStub(\OCA\OpenRegister\Db\ObjectEntity::class);
+			}
+		);
+
+		$this->listener->handle(new NodeCreatedEvent($shared));
+
+		$this->assertSame('/Breuken.docx', $saved['filePath']);
+	}//end testAnOwnerlessFileAndAPathOutsideTheOwnersFiles()
 }//end class

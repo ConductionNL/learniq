@@ -96,7 +96,7 @@ interface TimetableSource {
 	 *
 	 * @throws RuntimeException When the source cannot answer.
 	 *
-	 * @spec openspec/changes/timetabling-student-choice-placement/specs/timetable-student-choice/spec.md#requirement-elective-sessions-in-the-personal-timetable
+	 * @spec openspec/specs/timetable-student-choice/spec.md#requirement-elective-sessions-in-the-personal-timetable
 	 */
 	public function sessionsForCourses(array $courseIds, ?string $from, ?string $to): array;
 }//end interface

@@ -190,4 +190,102 @@ class Cmi5LaunchTokenServiceTest extends TestCase {
 		self::assertNull($service->verifyAuthToken(credential: base64_encode('not.a.jwt')), 'a wrapped non-JWT');
 		self::assertNull($service->verifyAuthToken(credential: ''), 'empty');
 	}//end testInvalidAuthTokensAreRefused()
+
+	/**
+	 * A JWT signed with the stored private key over these claims.
+	 *
+	 * @param array<string, mixed> $claims The claims.
+	 *
+	 * @return string
+	 */
+	private function signed(array $claims): string {
+		$encode = static fn (string $data): string => rtrim(strtr(base64_encode($data), '+/', '-_'), '=');
+		$input = $encode((string)json_encode(['alg' => 'RS256', 'typ' => 'JWT'])) . '.' . $encode((string)json_encode($claims));
+		$privatePem = (string)base64_decode(substr($this->store[Cmi5LaunchTokenService::PRIVATE_KEY_NAME], 4));
+		$signature = '';
+		openssl_sign($input, $signature, $privatePem, OPENSSL_ALGO_SHA256);
+
+		return $input . '.' . $encode($signature);
+	}//end signed()
+
+	/**
+	 * keyStatus() answers the stored public key and its fingerprint.
+	 *
+	 * @return void
+	 */
+	public function testKeyStatusAnswersTheStoredKey(): void {
+		$service = $this->service();
+		$key = $service->generateKeyPair();
+
+		self::assertSame($key, $service->keyStatus());
+		self::assertSame($this->store[Cmi5LaunchTokenService::PUBLIC_KEY_NAME], $key['publicKey']);
+	}//end testKeyStatusAnswersTheStoredKey()
+
+	/**
+	 * A validly signed token that has expired, or names no subject, is refused.
+	 *
+	 * @return void
+	 */
+	public function testAnExpiredOrSubjectlessTokenIsRefused(): void {
+		$service = $this->service();
+		$service->generateKeyPair();
+
+		self::assertSame('pupil1', $service->verifyLaunchToken(token: $this->signed(['sub' => 'pupil1', 'exp' => time() + 60]))['sub'] ?? null, 'the control verifies');
+		self::assertNull($service->verifyLaunchToken(token: $this->signed(['sub' => 'pupil1', 'exp' => time() - 1])), 'expired');
+		self::assertNull($service->verifyLaunchToken(token: $this->signed(['exp' => time() + 60])), 'no subject');
+	}//end testAnExpiredOrSubjectlessTokenIsRefused()
+
+	/**
+	 * A header that is not base64url is refused.
+	 *
+	 * @return void
+	 */
+	public function testAnUndecodableHeaderIsRefused(): void {
+		$service = $this->service();
+		$service->generateKeyPair();
+		$parts = explode('.', $this->signed(['sub' => 'pupil1', 'exp' => time() + 60]));
+
+		self::assertNull($service->verifyLaunchToken(token: '!!!.' . $parts[1] . '.' . $parts[2]));
+	}//end testAnUndecodableHeaderIsRefused()
+
+	/**
+	 * A stored key that cannot be decrypted throws with the cause attached.
+	 *
+	 * @return void
+	 */
+	public function testAnUndecryptableKeyThrows(): void {
+		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig->method('getValueString')->willReturn('enc:garbage');
+		$crypto = $this->createMock(ICrypto::class);
+		$cause = new \Exception('HMAC does not match.');
+		$crypto->method('decrypt')->willThrowException($cause);
+		$service = new Cmi5LaunchTokenService(crypto: $crypto, appConfig: $appConfig, urlGenerator: $this->createMock(IURLGenerator::class));
+
+		try {
+			$service->mintLaunchToken(learnerId: 'pupil1', lessonId: 'l1', registrationId: 'r1', activityId: 'a1');
+			self::fail('an undecryptable key must throw');
+		} catch (RuntimeException $e) {
+			self::assertSame('The cmi5 launch key cannot be decrypted', $e->getMessage());
+			self::assertSame($cause, $e->getPrevious());
+		}
+	}//end testAnUndecryptableKeyThrows()
+
+	/**
+	 * A decrypted key openssl cannot use makes signing throw.
+	 *
+	 * @return void
+	 */
+	public function testAKeyOpensslCannotSignWithThrows(): void {
+		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig->method('getValueString')->willReturn('enc:x');
+		$crypto = $this->createMock(ICrypto::class);
+		$crypto->method('decrypt')->willReturn('not a pem');
+		$service = new Cmi5LaunchTokenService(crypto: $crypto, appConfig: $appConfig, urlGenerator: $this->createMock(IURLGenerator::class));
+
+		$this->expectException(RuntimeException::class);
+		$this->expectExceptionMessage('openssl could not sign the cmi5 launch token');
+
+		// openssl_sign() warns before answering false; the warning is not what is under test.
+		@$service->mintLaunchToken(learnerId: 'pupil1', lessonId: 'l1', registrationId: 'r1', activityId: 'a1');
+	}//end testAKeyOpensslCannotSignWithThrows()
 }//end class

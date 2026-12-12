@@ -31,7 +31,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/hermiq-ai-tooling/specs/mcp-tool-surface/spec.md#requirement-write-actions-are-curated-tools-with-declared-scope-req-007
+ * @spec openspec/specs/mcp-tool-surface/spec.md#requirement-write-actions-are-curated-tools-with-declared-scope-req-007
  */
 
 declare(strict_types=1);
@@ -40,6 +40,10 @@ namespace OCA\Learniq\Service;
 
 use DateTimeImmutable;
 use DateTimeInterface;
+use OCA\Learniq\Kernel\Contracts\LearniqAgentToolsInterface;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Mcp\Attribute\McpTool;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\IUser;
@@ -49,7 +53,7 @@ use Throwable;
 /**
  * Agent-callable learniq actions, each a thin, gated wrapper over the UI's own write path.
  */
-class LearniqAgentTools {
+class LearniqAgentTools implements LearniqAgentToolsInterface {
 
 	/**
 	 * The learniq register slug.
@@ -135,7 +139,7 @@ class LearniqAgentTools {
 	 *
 	 * @return array<string, mixed> `{ok: true, enrolmentId, created}` or an error envelope.
 	 *
-	 * @spec openspec/changes/hermiq-ai-tooling/specs/mcp-tool-surface/spec.md#requirement-every-write-tool-delegates-to-the-existing-guarded-path-and-cannot-bypass-a-gate-req-008
+	 * @spec openspec/specs/mcp-tool-surface/spec.md#requirement-every-write-tool-delegates-to-the-existing-guarded-path-and-cannot-bypass-a-gate-req-008
 	 */
 	public function enrolLearner(string $learnerId, string $courseId, string $reason = ''): array {
 		$user = $this->authorise(action: 'mcp.enrol-learner');
@@ -188,7 +192,7 @@ class LearniqAgentTools {
 	 *
 	 * @return array<string, mixed> `{ok: true, attendanceRecordId, created}` or an error envelope.
 	 *
-	 * @spec openspec/changes/hermiq-ai-tooling/specs/mcp-tool-surface/spec.md#requirement-every-write-tool-delegates-to-the-existing-guarded-path-and-cannot-bypass-a-gate-req-008
+	 * @spec openspec/specs/mcp-tool-surface/spec.md#requirement-every-write-tool-delegates-to-the-existing-guarded-path-and-cannot-bypass-a-gate-req-008
 	 */
 	public function recordAttendance(string $sessionId, string $learnerId, string $status, string $reason = ''): array {
 		$user = $this->authorise(action: 'mcp.record-attendance');
@@ -247,7 +251,7 @@ class LearniqAgentTools {
 	 *
 	 * @return array<string, mixed> `{ok: true, gradeEntryId, lifecycle: "concept"}` or an error envelope.
 	 *
-	 * @spec openspec/changes/hermiq-ai-tooling/specs/mcp-tool-surface/spec.md#requirement-an-agent-grade-is-a-concept-a-teacher-publishes-req-009
+	 * @spec openspec/specs/mcp-tool-surface/spec.md#requirement-an-agent-grade-is-a-concept-a-teacher-publishes-req-009
 	 */
 	public function gradeSubmission(string $submissionId, float $value, string $comment = ''): array {
 		$user = $this->authorise(action: 'mcp.grade-submission');
@@ -316,7 +320,7 @@ class LearniqAgentTools {
 	 *
 	 * @return array<string, mixed> `{ok: true, credentials: [...], truncated}` or an error envelope.
 	 *
-	 * @spec openspec/changes/hermiq-ai-tooling/specs/mcp-tool-surface/spec.md#requirement-the-expiring-credentials-read-is-a-closed-minimised-projection-req-011
+	 * @spec openspec/specs/mcp-tool-surface/spec.md#requirement-the-expiring-credentials-read-is-a-closed-minimised-projection-req-011
 	 */
 	public function listExpiringCredentials(string $before, string $courseId = ''): array {
 		$cutOff = strtotime($before);
@@ -443,7 +447,10 @@ class LearniqAgentTools {
 		}
 
 		try {
-			$saved = $this->objectService->saveObject(object: $object, register: self::REGISTER, schema: $schema, uuid: $uuid);
+			$saved = $this->objectService->saveObject(
+				object: $object,
+				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: self::REGISTER, schema: $schema), uuid: $uuid)
+			);
 		} catch (Throwable $e) {
 			// A guard or RBAC refusal: the same refusal the UI gets, passed on as is.
 			return $this->answer->error(code: 'refused', message: $e->getMessage());
@@ -474,7 +481,7 @@ class LearniqAgentTools {
 		}
 
 		try {
-			$object = $this->objectService->find(id: $id, register: self::REGISTER, schema: $schema);
+			$object = $this->objectService->find(id: $id, options: new ObjectFindOptions(register: self::REGISTER, schema: $schema));
 		} catch (Throwable $e) {
 			return null;
 		}

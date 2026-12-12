@@ -48,8 +48,15 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
+require_once __DIR__ . '/../../Support/SlugMapper.php';
+require_once __DIR__ . '/../../Support/TransitionScope.php';
+
 /**
  * Tests for CohortTalkMembershipHandler::handle().
+ *
+ * @covers \OCA\Learniq\Listener\CohortTalkMembershipHandler
+ * @uses   \OCA\Learniq\Listener\CohortTalkMembershipChange
+ * @uses   \OCA\Learniq\Service\ListenerSchemaResolver
  */
 class CohortTalkMembershipHandlerTest extends TestCase {
 	/**
@@ -301,4 +308,370 @@ class CohortTalkMembershipHandlerTest extends TestCase {
 		$handler->handle($this->makeEvent('complete', ['cohortId' => 'cohort-1', 'learnerId' => 'learner-1']));
 
 	}//end testNonActivateWithdrawActionIsNoop()
+	/**
+	 * Build a handler whose Talk link service, manager and participant service record every call.
+	 *
+	 * @param array<int,array<string,mixed>> $links The links getLinkedRooms() answers.
+	 * @param array<int,string>              $calls Receives the recorded calls, in order.
+	 *
+	 * @return CohortTalkMembershipHandler
+	 */
+	private function recordingHandler(array $links, array &$calls): CohortTalkMembershipHandler {
+		$talkLinkService = $this->createMock(TalkLinkService::class);
+		$talkLinkService->method('isTalkAvailable')->willReturnCallback(
+			function () use (&$calls): bool {
+				$calls[] = 'available';
+				return true;
+			}
+		);
+		$talkLinkService->method('getLinkedRooms')->willReturnCallback(
+			function (string $cohort) use (&$calls, $links): array {
+				$calls[] = 'links:' . $cohort;
+				return $links;
+			}
+		);
+
+		$rooms   = [];
+		$manager = $this->createMock(TalkManager::class);
+		$manager->method('getRoomByToken')->willReturnCallback(
+			function (string $token) use (&$calls, &$rooms): TalkRoom {
+				$calls[] = 'find:' . $token;
+				if ($token === 't-missing') {
+					throw new \RuntimeException('no room');
+				}
+
+				$rooms[$token] = ($rooms[$token] ?? $this->createMock(TalkRoom::class));
+				return $rooms[$token];
+			}
+		);
+
+		$participantService = $this->createMock(TalkParticipantService::class);
+		$participantService->method('addUsers')->willReturnCallback(
+			function (TalkRoom $room, array $users) use (&$calls, &$rooms): void {
+				$calls[] = 'add:' . array_search($room, $rooms, true) . ':' . $users[0]['actorId'];
+			}
+		);
+
+		return new CohortTalkMembershipHandler(
+			$talkLinkService,
+			$this->makeContainer($manager, $participantService),
+			$this->createMock(IUserManager::class),
+			$this->createMock(LoggerInterface::class),
+			\OCA\Learniq\Tests\Support\TransitionScope::resolver()
+		);
+	}//end recordingHandler()
+
+	/**
+	 * Each linked room is found and synced in turn; links without a usable
+	 * token, and rooms Talk cannot find, are skipped without stopping the rest.
+	 *
+	 * @return void
+	 */
+	public function testEachLinkedRoomIsSyncedInTurnAndUnusableLinksAreSkipped(): void {
+		$calls   = [];
+		$handler = $this->recordingHandler(
+			links: [['roomToken' => 't-a'], ['roomToken' => ''], ['roomToken' => 5], [], ['roomToken' => 't-missing'], ['roomToken' => 't-b']],
+			calls: $calls
+		);
+
+		$handler->handle($this->makeEvent('activate', ['cohortId' => 'cohort-1', 'learnerId' => 'learner-1']));
+
+		self::assertSame(
+			['available', 'links:cohort-1', 'find:t-a', 'add:t-a:learner-1', 'find:t-missing', 'find:t-b', 'add:t-b:learner-1'],
+			$calls
+		);
+	}//end testEachLinkedRoomIsSyncedInTurnAndUnusableLinksAreSkipped()
+
+	/**
+	 * Only learniq enrolment transitions with a cohort and a learner reach Talk.
+	 *
+	 * @return void
+	 */
+	public function testOtherObjectsAndMalformedEnrolmentsNeverReachTalk(): void {
+		$calls   = [];
+		$handler = $this->recordingHandler(links: [['roomToken' => 't-a']], calls: $calls);
+
+		$otherSchema = $this->makeEvent('activate', ['cohortId' => 'cohort-1', 'learnerId' => 'learner-1']);
+		$otherSchemaEvent = $this->createMock(ObjectTransitionedEvent::class);
+		$otherSchemaEvent->method('getObject')->willReturn($otherSchema->getObject());
+		$otherSchemaEvent->method('getRegister')->willReturn('learniq');
+		$otherSchemaEvent->method('getSchema')->willReturn('cohort');
+		$otherSchemaEvent->method('getAction')->willReturn('activate');
+
+		$otherRegisterEvent = $this->createMock(ObjectTransitionedEvent::class);
+		$otherRegisterEvent->method('getObject')->willReturn($otherSchema->getObject());
+		$otherRegisterEvent->method('getRegister')->willReturn(\OCA\Learniq\Tests\Support\TransitionScope::OTHER_REGISTER_ID);
+		$otherRegisterEvent->method('getSchema')->willReturn('enrolment');
+		$otherRegisterEvent->method('getAction')->willReturn('activate');
+
+		$handler->handle(new \OCP\EventDispatcher\Event());
+		$handler->handle($otherSchemaEvent);
+		$handler->handle($otherRegisterEvent);
+		$handler->handle($this->makeEvent('withdraw', ['cohortId' => 42, 'learnerId' => 'learner-1']));
+		$handler->handle($this->makeEvent('withdraw', ['cohortId' => '', 'learnerId' => 'learner-1']));
+		$handler->handle($this->makeEvent('activate', ['cohortId' => 'cohort-1', 'learnerId' => '']));
+		$handler->handle($this->makeEvent('activate', ['cohortId' => 'cohort-1']));
+
+		self::assertSame([], $calls);
+	}//end testOtherObjectsAndMalformedEnrolmentsNeverReachTalk()
+
+	/**
+	 * Each fail-soft stop logs its own reason with the learner and cohort.
+	 *
+	 * @return void
+	 */
+	public function testEachSkipLogsItsReason(): void {
+		$cases = [
+			'talk unavailable' => [false, [['roomToken' => 't-a']], '[CohortTalkMembershipHandler] Talk (spreed) is not installed/enabled — skipping participant sync for learner {learner} on Cohort {cohort}.'],
+			'no linked room' => [true, [], '[CohortTalkMembershipHandler] Cohort {cohort} has no linked Talk conversation yet — skipping participant sync for learner {learner}.'],
+			'no manager' => [true, [['roomToken' => 't-a']], '[CohortTalkMembershipHandler] Talk Manager could not be resolved — skipping participant sync for learner {learner} on Cohort {cohort}.'],
+		];
+
+		foreach ($cases as $label => [$available, $links, $message]) {
+			$talkLinkService = $this->createMock(TalkLinkService::class);
+			$talkLinkService->method('isTalkAvailable')->willReturn($available);
+			$talkLinkService->method('getLinkedRooms')->willReturn($links);
+
+			$logged = [];
+			$logger = $this->createMock(LoggerInterface::class);
+			$logger->method('info')->willReturnCallback(
+				function (string $text, array $context) use (&$logged): void {
+					$logged[] = [$text, $context];
+				}
+			);
+
+			$handler = new CohortTalkMembershipHandler(
+				$talkLinkService,
+				$this->makeContainer(null, null),
+				$this->createMock(IUserManager::class),
+				$logger,
+				\OCA\Learniq\Tests\Support\TransitionScope::resolver()
+			);
+			$handler->handle($this->makeEvent('withdraw', ['cohortId' => 'cohort-1', 'learnerId' => 'learner-1']));
+
+			self::assertCount(1, $logged, $label);
+			self::assertSame($message, $logged[0][0], $label);
+			self::assertEqualsCanonicalizing(['learner' => 'learner-1', 'cohort' => 'cohort-1'], $logged[0][1], $label);
+		}
+	}//end testEachSkipLogsItsReason()
+
+	/**
+	 * A handler over one linked room `t-a`, Talk available, with the given
+	 * container, user manager and logger.
+	 *
+	 * @param ContainerInterface $container   The DI container.
+	 * @param IUserManager       $userManager The user manager.
+	 * @param LoggerInterface    $logger      The logger.
+	 *
+	 * @return CohortTalkMembershipHandler
+	 */
+	private function oneRoomHandler(ContainerInterface $container, IUserManager $userManager, LoggerInterface $logger): CohortTalkMembershipHandler {
+		$talkLinkService = $this->createMock(originalClassName: TalkLinkService::class);
+		$talkLinkService->method('isTalkAvailable')->willReturn(true);
+		$talkLinkService->method('getLinkedRooms')->willReturn([['roomToken' => 't-a']]);
+
+		return new CohortTalkMembershipHandler(
+			talkLinkService: $talkLinkService,
+			container: $container,
+			userManager: $userManager,
+			logger: $logger,
+			schemas: \OCA\Learniq\Tests\Support\TransitionScope::resolver()
+		);
+	}//end oneRoomHandler()
+
+	/**
+	 * A manager that finds `t-a` as the given room.
+	 *
+	 * @param TalkRoom $room The room.
+	 *
+	 * @return TalkManager
+	 */
+	private function managerFinding(TalkRoom $room): TalkManager {
+		$manager = $this->createMock(originalClassName: TalkManager::class);
+		$manager->method('getRoomByToken')->with('t-a')->willReturn($room);
+		return $manager;
+	}//end managerFinding()
+
+	/**
+	 * Without a resolvable ParticipantService neither path calls Talk or looks
+	 * up the user; the failed lookup is logged at debug level.
+	 *
+	 * @return void
+	 */
+	public function testAnUnresolvableParticipantServiceSyncsNobody(): void {
+		foreach (['activate', 'withdraw'] as $action) {
+			$userManager = $this->createMock(originalClassName: IUserManager::class);
+			$userManager->expects($this->never())->method('get');
+			$logger = $this->createMock(originalClassName: LoggerInterface::class);
+			$logger->expects($this->once())->method('debug')->with(
+				'[CohortTalkMembershipHandler] Talk ParticipantService not resolvable: Talk ParticipantService not available'
+			);
+
+			$manager = $this->managerFinding(room: $this->createMock(originalClassName: TalkRoom::class));
+			$handler = $this->oneRoomHandler(
+				container: $this->makeContainer(manager: $manager, participantService: null),
+				userManager: $userManager,
+				logger: $logger
+			);
+			$handler->handle(event: $this->makeEvent(action: $action, enrolmentData: ['cohortId' => 'cohort-1', 'learnerId' => 'learner-1']));
+		}
+	}//end testAnUnresolvableParticipantServiceSyncsNobody()
+
+	/**
+	 * A resolved ParticipantService without the add/remove method is not called.
+	 *
+	 * @return void
+	 */
+	public function testAParticipantServiceWithoutTheMethodIsNotCalled(): void {
+		foreach (['activate', 'withdraw'] as $action) {
+			$userManager = $this->createMock(originalClassName: IUserManager::class);
+			$userManager->expects($this->never())->method('get');
+			$manager = $this->managerFinding(room: $this->createMock(originalClassName: TalkRoom::class));
+			$container = $this->createMock(originalClassName: ContainerInterface::class);
+			$container->method('get')->willReturnCallback(
+				static function (string $id) use ($manager): object {
+					if ($id === 'OCA\\Talk\\Manager') {
+						return $manager;
+					}
+
+					return new \stdClass();
+				}
+			);
+
+			$logger = $this->createMock(originalClassName: LoggerInterface::class);
+			$logger->expects($this->never())->method('warning');
+
+			$handler = $this->oneRoomHandler(container: $container, userManager: $userManager, logger: $logger);
+			$handler->handle(event: $this->makeEvent(action: $action, enrolmentData: ['cohortId' => 'cohort-1', 'learnerId' => 'learner-1']));
+		}
+	}//end testAParticipantServiceWithoutTheMethodIsNotCalled()
+
+	/**
+	 * A manager without getRoomByToken() yields no room, so nothing is synced.
+	 *
+	 * @return void
+	 */
+	public function testAManagerThatCannotFindRoomsSyncsNobody(): void {
+		$participantService = $this->createMock(originalClassName: TalkParticipantService::class);
+		$participantService->expects($this->never())->method('addUsers');
+		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container->method('get')->willReturnCallback(
+			static function (string $id) use ($participantService): object {
+				if ($id === 'OCA\\Talk\\Manager') {
+					return new \stdClass();
+				}
+
+				return $participantService;
+			}
+		);
+
+		$handler = $this->oneRoomHandler(
+			container: $container,
+			userManager: $this->createMock(originalClassName: IUserManager::class),
+			logger: $this->createMock(originalClassName: LoggerInterface::class)
+		);
+		$handler->handle(event: $this->makeEvent(action: 'activate', enrolmentData: ['cohortId' => 'cohort-1', 'learnerId' => 'learner-1']));
+	}//end testAManagerThatCannotFindRoomsSyncsNobody()
+
+	/**
+	 * A learner Nextcloud does not know is not removed.
+	 *
+	 * @return void
+	 */
+	public function testWithdrawOfAnUnknownUserRemovesNobody(): void {
+		$participantService = $this->createMock(originalClassName: TalkParticipantService::class);
+		$participantService->expects($this->never())->method('removeUser');
+		$userManager = $this->createMock(originalClassName: IUserManager::class);
+		$userManager->expects($this->once())->method('get')->with('learner-1')->willReturn(null);
+		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger->expects($this->never())->method('warning');
+
+		$handler = $this->oneRoomHandler(
+			container: $this->makeContainer(
+				manager: $this->managerFinding(room: $this->createMock(originalClassName: TalkRoom::class)),
+				participantService: $participantService
+			),
+			userManager: $userManager,
+			logger: $logger
+		);
+		$handler->handle(event: $this->makeEvent(action: 'withdraw', enrolmentData: ['cohortId' => 'cohort-1', 'learnerId' => 'learner-1']));
+	}//end testWithdrawOfAnUnknownUserRemovesNobody()
+
+	/**
+	 * A user lookup that throws is logged at debug level and removes nobody.
+	 *
+	 * @return void
+	 */
+	public function testWithdrawWhenTheUserLookupFailsRemovesNobody(): void {
+		$participantService = $this->createMock(originalClassName: TalkParticipantService::class);
+		$participantService->expects($this->never())->method('removeUser');
+		$userManager = $this->createMock(originalClassName: IUserManager::class);
+		$userManager->method('get')->willThrowException(new \RuntimeException('ldap down'));
+		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger->expects($this->once())->method('debug')->with(
+			'[CohortTalkMembershipHandler] Failed to resolve IUser for {userId}: {msg}',
+			['userId' => 'learner-1', 'msg' => 'ldap down']
+		);
+		$logger->expects($this->never())->method('warning');
+
+		$handler = $this->oneRoomHandler(
+			container: $this->makeContainer(
+				manager: $this->managerFinding(room: $this->createMock(originalClassName: TalkRoom::class)),
+				participantService: $participantService
+			),
+			userManager: $userManager,
+			logger: $logger
+		);
+		$handler->handle(event: $this->makeEvent(action: 'withdraw', enrolmentData: ['cohortId' => 'cohort-1', 'learnerId' => 'learner-1']));
+	}//end testWithdrawWhenTheUserLookupFailsRemovesNobody()
+
+	/**
+	 * A removal Talk refuses is logged as a warning, not thrown.
+	 *
+	 * @return void
+	 */
+	public function testAFailedRemovalIsLoggedNotThrown(): void {
+		$room = $this->createMock(originalClassName: TalkRoom::class);
+		$user = $this->createMock(originalClassName: IUser::class);
+		$participantService = $this->createMock(originalClassName: TalkParticipantService::class);
+		$participantService->expects($this->once())->method('removeUser')->with($room, $user, 'leave')
+			->willThrowException(new \RuntimeException('talk said no'));
+		$userManager = $this->createMock(originalClassName: IUserManager::class);
+		$userManager->method('get')->willReturn($user);
+		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')->with(
+			'[CohortTalkMembershipHandler] Failed to remove learner {learner} from Cohort {cohort}\'s linked Talk conversation: {msg}',
+			['learner' => 'learner-1', 'cohort' => 'cohort-1', 'msg' => 'talk said no']
+		);
+
+		$handler = $this->oneRoomHandler(
+			container: $this->makeContainer(manager: $this->managerFinding(room: $room), participantService: $participantService),
+			userManager: $userManager,
+			logger: $logger
+		);
+		$handler->handle(event: $this->makeEvent(action: 'withdraw', enrolmentData: ['cohortId' => 'cohort-1', 'learnerId' => 'learner-1']));
+	}//end testAFailedRemovalIsLoggedNotThrown()
+
+	/**
+	 * An addition Talk refuses is logged as a warning, not thrown.
+	 *
+	 * @return void
+	 */
+	public function testAFailedAdditionIsLoggedNotThrown(): void {
+		$room = $this->createMock(originalClassName: TalkRoom::class);
+		$participantService = $this->createMock(originalClassName: TalkParticipantService::class);
+		$participantService->expects($this->once())->method('addUsers')->willThrowException(new \RuntimeException('talk said no'));
+		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')->with(
+			'[CohortTalkMembershipHandler] Failed to add learner {learner} to Cohort {cohort}\'s linked Talk conversation: {msg}',
+			['learner' => 'learner-1', 'cohort' => 'cohort-1', 'msg' => 'talk said no']
+		);
+
+		$handler = $this->oneRoomHandler(
+			container: $this->makeContainer(manager: $this->managerFinding(room: $room), participantService: $participantService),
+			userManager: $this->createMock(originalClassName: IUserManager::class),
+			logger: $logger
+		);
+		$handler->handle(event: $this->makeEvent(action: 'activate', enrolmentData: ['cohortId' => 'cohort-1', 'learnerId' => 'learner-1']));
+	}//end testAFailedAdditionIsLoggedNotThrown()
 }//end class

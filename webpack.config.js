@@ -1,3 +1,4 @@
+const { LibraryStylesheetCopy, withLeanBundles } = require('@conduction/nextcloud-vue/webpack')
 const webpackConfig = require('@nextcloud/webpack-vue-config')
 const fs = require('fs')
 // SPDX-License-Identifier: EUPL-1.2
@@ -28,6 +29,11 @@ webpackConfig.entry = {
 	display: {
 		import: path.join(__dirname, 'src', 'display.js'),
 		filename: appId + '-display.js',
+	},
+	// The public certificate check page (certificate-verification-and-key-rotation): no app shell.
+	verify: {
+		import: path.join(__dirname, 'src', 'verify.js'),
+		filename: appId + '-verify.js',
 	},
 }
 
@@ -160,11 +166,13 @@ webpackConfig.resolve = {
 		...(useLocalLib ? { '@conduction/nextcloud-vue': localLib } : {}),
 		// Deduplicate shared packages so the aliased library source uses
 		// the same instances as the app (prevents dual-Pinia / dual-Vue bugs).
-		// Directory aliases are fine for vue and pinia (both still ship `main`);
-		// everything with an exports-map-only package.json must be aliased to
-		// its entry FILE — see resolvePackageEntry above.
+		// A directory alias is fine for vue (it still ships `main`); everything
+		// with an exports-map-only package.json must be aliased to its entry
+		// FILE — see resolvePackageEntry above. pinia@4 is such a package (ESM
+		// only, `exports` with no `main`), so a directory alias there breaks the
+		// build with `Can't resolve 'pinia'`.
 		vue$: path.resolve(__dirname, 'node_modules/vue'),
-		pinia$: path.resolve(__dirname, 'node_modules/pinia'),
+		pinia$: resolvePackageEntry('pinia'),
 		'@nextcloud/vue$': resolvePackageEntry('@nextcloud/vue'),
 		// `@nextcloud/vue@9` hard-depends on `vue-router@^5`, while this app is on
 		// `vue-router@4`, so a DUAL COPY is inevitable. Without this alias the two
@@ -275,4 +283,11 @@ webpackConfig.resolve.fallback = {
 	stream: require.resolve('stream-browserify'),
 }
 
-module.exports = webpackConfig
+// nextcloud-vue's stylesheet goes to css/nextcloud-vue.css, which
+// templates/index.php links instead of learniq-main inserting ~1.1 MB of CSS
+// text on every load.
+webpackConfig.plugins.push(new LibraryStylesheetCopy())
+
+// css-loader writes no source maps into the JavaScript, and @nextcloud/vue's
+// index is side-effect free (one Nc* import no longer bundles every component).
+module.exports = withLeanBundles(webpackConfig)

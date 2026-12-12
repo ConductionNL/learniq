@@ -22,6 +22,7 @@ declare(strict_types=1);
 namespace OCA\Learniq\Tests\Unit\Service;
 
 use OCA\Learniq\Service\SsoAttributeMappingApplier;
+use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\ObjectService;
 use PHPUnit\Framework\TestCase;
 
@@ -167,4 +168,23 @@ class SsoAttributeMappingApplierTest extends TestCase {
 		self::assertSame([], $result);
 
 	}//end testRoleMappingWithoutRoleValueIsSkipped()
+
+	/**
+	 * A mapping served as an entity is read through its serialisation; a
+	 * mapping without a target field updates nothing.
+	 *
+	 * @return void
+	 */
+	public function testEntityMappingsAndMappingsWithoutTargetField(): void {
+		$entity = $this->createMock(ObjectEntity::class);
+		$entity->method('jsonSerialize')->willReturn(['externalAttribute' => 'mail', 'learniqField' => 'email']);
+		$applier = $this->makeApplier(
+			[
+				$entity,
+				['externalAttribute' => 'eckId', 'learniqField' => ''],
+			]
+		);
+
+		self::assertSame(['email' => 'pupil@school.example'], $applier->apply(['mail' => 'pupil@school.example', 'eckId' => 'ABC123'], 'oidc', ''));
+	}//end testEntityMappingsAndMappingsWithoutTargetField()
 }//end class

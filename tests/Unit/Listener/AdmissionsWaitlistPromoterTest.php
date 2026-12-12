@@ -242,4 +242,23 @@ class AdmissionsWaitlistPromoterTest extends TestCase {
 		self::assertCount(0, $this->transitions);
 
 	}//end testNonMatchingEventTypeIgnored()
+
+	/**
+	 * When the oldest waitlisted application has no id nothing is promoted,
+	 * not even a later one.
+	 *
+	 * @return void
+	 */
+	public function testAnOldestApplicationWithoutIdPromotesNobody(): void {
+		$handler = $this->makeHandler(
+			waitlisted: [
+				['id' => 'app-b', 'submittedAt' => '2026-02-01T09:00:00+01:00'],
+				['submittedAt' => '2026-01-01T09:00:00+01:00'],
+			]
+		);
+
+		$handler->handle($this->makeEvent(['id' => 'app-placed', 'admissionsRoundId' => 'round-1', 'tenant_id' => 'tenant-a'], 'withdrawn'));
+
+		self::assertSame([], $this->transitions);
+	}//end testAnOldestApplicationWithoutIdPromotesNobody()
 }//end class

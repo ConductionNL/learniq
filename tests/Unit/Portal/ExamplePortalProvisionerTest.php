@@ -16,7 +16,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/example-portal-declares-its-site/specs/example-sets/spec.md
+ * @spec openspec/changes/archive/2026-11-28-example-portal-declares-its-site/specs/example-sets/spec.md
  */
 
 declare(strict_types=1);
@@ -28,6 +28,7 @@ use OCA\Learniq\Portal\ExamplePortalContent;
 use OCA\Learniq\Portal\ExamplePortalDeclarations;
 use OCA\Learniq\Portal\ExamplePortalProvisioner;
 use OCA\Learniq\Portal\ExampleThemeResolver;
+use OCA\Learniq\Service\ExampleSetOrganisation;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\App\IAppManager;
@@ -37,6 +38,7 @@ use OCP\Security\ISecureRandom;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
  * Writing an example set's portal and site, once, over an in-memory OpenRegister.
@@ -63,6 +65,13 @@ class ExamplePortalProvisionerTest extends TestCase {
 	 * @var string|null
 	 */
 	private ?string $thematiq = null;
+
+	/**
+	 * The slug the instance's default organisation answers with.
+	 *
+	 * @var string
+	 */
+	private string $defaultOrganisation = 'default-organisation';
 
 	/**
 	 * Remove the thematiq folder a test made.
@@ -106,7 +115,11 @@ class ExamplePortalProvisionerTest extends TestCase {
 				}
 			);
 			$objects->method('saveObject')->willReturnCallback(
-				function (array $object, ?array $extend = [], $register = null, $schema = null, ?string $uuid = null, bool $_rbac = true, bool $_multitenancy = true): ObjectEntity {
+				function (array $object, ObjectSaveOptions $options = new ObjectSaveOptions(), bool $_rbac = true, bool $_multitenancy = true): ObjectEntity {
+					$extend = $options->extend ?? [];
+					$register = $options->target->register;
+					$schema = $options->target->schema;
+					$uuid = $options->uuid;
 					$this->writes[] = compact('object', 'register', 'schema', 'uuid', '_rbac', '_multitenancy');
 					$id = ($uuid ?? ($schema . '-' . count($this->writes)));
 					$row = $object + ['@self' => ['id' => $id]];
@@ -121,6 +134,9 @@ class ExamplePortalProvisionerTest extends TestCase {
 
 		$logger = ($logger ?? $this->createMock(LoggerInterface::class));
 
+		$organisation = $this->getMockBuilder(ExampleSetOrganisation::class)->disableOriginalConstructor()->onlyMethods(['slug'])->getMock();
+		$organisation->method('slug')->willReturnCallback(fn (): string => $this->defaultOrganisation);
+
 		return new ExamplePortalProvisioner(
 			$appManager,
 			$logger,
@@ -132,7 +148,8 @@ class ExamplePortalProvisionerTest extends TestCase {
 				$this->createMock(ISecureRandom::class),
 				$logger
 			),
-			new ExamplePortalContent($objects)
+			new ExamplePortalContent($objects),
+			$organisation
 		);
 	}//end provisioner()
 
@@ -167,15 +184,21 @@ class ExamplePortalProvisionerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/example-portal-declares-its-site/specs/example-sets/spec.md#requirement-each-example-set-declares-its-portal-site-in-one-file
+	 * @spec openspec/changes/archive/2026-11-28-example-portal-declares-its-site/specs/example-sets/spec.md#requirement-each-example-set-declares-its-portal-site-in-one-file
 	 */
 	public function testEveryDesignedSchoolDeclaresItsSite(): void {
 		$expected = [
 			// `public` first: portaliq serves no site content to a visitor on a portal without it (lane L2, live).
 			'po'       => ['wilgenboom', 'wilgenboom', 'example-basisschool', 'Mijn Wilgenboom', ['public', 'digid']],
-			'vo'       => ['vaartveld', 'vaartveld', 'example-voortgezet', 'Mijn Vaartveld', ['public', 'nextcloud', 'digid']],
+			'vo'       => ['vaartveld', 'vaartveld', 'example-voortgezet', 'Mijn Zuiddrecht', ['public', 'nextcloud', 'digid']],
 			'mbo'      => ['esdoornveen', 'esdoornveen', 'example-college', 'Mijn Esdoornveen', ['public', 'nextcloud', 'eherkenning']],
-			'training' => ['warmtepompacademie', 'warmtepompacademie', 'example-opleider', 'Mijn academie', ['public', 'nextcloud', 'eherkenning']],
+			'training' => [
+				'warmtepompacademie',
+				'warmtepompacademie',
+				'example-opleider',
+				'Mijn academie',
+				['public', 'nextcloud', 'email-link', 'eherkenning'],
+			],
 		];
 		self::assertSame(['mbo', 'po', 'training', 'vo'], (new ExamplePortalDeclarations())->declaredSets());
 		foreach ($expected as $set => [$slug, $theme, $fallback, $title, $modes]) {
@@ -199,7 +222,7 @@ class ExamplePortalProvisionerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/example-sets-themed-portal/specs/example-sets/spec.md#scenario-without-portaliq-loading-a-set-writes-no-portal
+	 * @spec openspec/specs/example-sets/spec.md#scenario-without-portaliq-loading-a-set-writes-no-portal
 	 */
 	public function testWithoutPortaliqNothingIsReadOrWritten(): void {
 		$objects = $this->createMock(ObjectService::class);
@@ -219,7 +242,7 @@ class ExamplePortalProvisionerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/example-portal-declares-its-site/specs/example-sets/spec.md#scenario-a-second-load-writes-nothing
+	 * @spec openspec/changes/archive/2026-11-28-example-portal-declares-its-site/specs/example-sets/spec.md#scenario-a-second-load-writes-nothing
 	 */
 	public function testAFreshLoadWritesTheSiteAndASecondLoadWritesNothing(): void {
 		$provisioner = $this->provisioner();
@@ -237,6 +260,7 @@ class ExamplePortalProvisionerTest extends TestCase {
 		self::assertSame('published', $portal['status']);
 		self::assertSame(['public', 'digid'], $portal['authentication']['modes']);
 		self::assertSame('Contact en schooltijden', $portal['footer']['cta']['label']);
+		self::assertSame('page', $portal['breadcrumb'], 'the trail names a page by its own title, as the school boards draw');
 		self::assertArrayNotHasKey('themeFallback', $portal);
 		self::assertArrayNotHasKey('domains', $portal);
 		foreach ($this->store['page'] as $page) {
@@ -245,7 +269,7 @@ class ExamplePortalProvisionerTest extends TestCase {
 		}
 
 		$home = array_values(array_filter($this->store['page'], static fn (array $p): bool => $p['route'] === '/'))[0];
-		self::assertSame(['nlBanner', 'hero', 'nlQuickTasks', 'nlNewsList', 'nlSignIn', 'nlEventList', 'nlLinkList', 'nlLinkList', 'nlLinkList'], array_column($home['body']['widgets'], 'widgetKey'));
+		self::assertSame(['nlBanner', 'hero', 'nlQuickTasks', 'nlNewsList', 'nlSignIn', 'nlEventList', 'nlLinkColumns'], array_column($home['body']['widgets'], 'widgetKey'));
 		foreach ($this->store['newsItem'] as $item) {
 			self::assertSame('wilgenboom', $item['portal']);
 			self::assertSame('published', $item['status']);
@@ -265,7 +289,7 @@ class ExamplePortalProvisionerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/example-portal-declares-its-site/specs/example-sets/spec.md#requirement-a-portal-gets-its-designed-theme-and-falls-back-when-thematiq-lacks-it
+	 * @spec openspec/changes/archive/2026-11-28-example-portal-declares-its-site/specs/example-sets/spec.md#requirement-a-portal-gets-its-designed-theme-and-falls-back-when-thematiq-lacks-it
 	 */
 	public function testThePortalGetsTheDesignedThemeWhenThematiqShipsIt(): void {
 		$this->thematiqWith(setId: 'wilgenboom');
@@ -282,7 +306,7 @@ class ExamplePortalProvisionerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/example-portal-declares-its-site/specs/example-sets/spec.md#requirement-a-portal-gets-its-designed-theme-and-falls-back-when-thematiq-lacks-it
+	 * @spec openspec/changes/archive/2026-11-28-example-portal-declares-its-site/specs/example-sets/spec.md#requirement-a-portal-gets-its-designed-theme-and-falls-back-when-thematiq-lacks-it
 	 */
 	public function testANamedSetWithoutItsTokenFileGivesTheFallback(): void {
 		$this->thematiqWith(setId: 'wilgenboom');
@@ -296,7 +320,7 @@ class ExamplePortalProvisionerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/example-portal-declares-its-site/specs/example-sets/spec.md#scenario-an-existing-portal-keeps-what-was-chosen
+	 * @spec openspec/changes/archive/2026-11-28-example-portal-declares-its-site/specs/example-sets/spec.md#scenario-an-existing-portal-keeps-what-was-chosen
 	 */
 	public function testAnExistingPortalKeepsItsChoicesAndGetsWhatIsEmpty(): void {
 		$this->store['portal'] = [[
@@ -324,6 +348,7 @@ class ExamplePortalProvisionerTest extends TestCase {
 		self::assertSame('Gemaakt door de school', $portal['footer']['colophon']);
 		self::assertSame('Heeft u een vraag? Loop binnen, bel of mail ons. De deur staat open.', $portal['footer']['description']);
 		self::assertSame('default-organisation', $portal['organisation']);
+		self::assertSame('page', $portal['breadcrumb'], 'a portal loaded before the key existed gets it on the next load');
 	}//end testAnExistingPortalKeepsItsChoicesAndGetsWhatIsEmpty()
 
 	/**
@@ -331,7 +356,7 @@ class ExamplePortalProvisionerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/example-portal-declares-its-site/specs/example-sets/spec.md#scenario-an-edited-page-is-never-written-over
+	 * @spec openspec/changes/archive/2026-11-28-example-portal-declares-its-site/specs/example-sets/spec.md#scenario-an-edited-page-is-never-written-over
 	 */
 	public function testAnEditedPageOrMenuIsKept(): void {
 		$this->store['portal'] = [['slug' => 'wilgenboom', 'title' => 'Mijn Wilgenboom', 'status' => 'published', '@self' => ['id' => 'portal-wb']]];
@@ -356,7 +381,7 @@ class ExamplePortalProvisionerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/example-portal-declares-its-site/specs/example-sets/spec.md#scenario-an-older-sets-portal-under-the-slug-is-left-alone
+	 * @spec openspec/changes/archive/2026-11-28-example-portal-declares-its-site/specs/example-sets/spec.md#scenario-an-older-sets-portal-under-the-slug-is-left-alone
 	 */
 	public function testAnOlderSetsPortalUnderTheSlugIsLeftAlone(): void {
 		$this->store['portal'] = [['slug' => 'esdoornveen', 'title' => 'Ouderportaal Esdoornveen', 'theme' => 'example-voortgezet', 'status' => 'published', '@self' => ['id' => 'old-vo']]];
@@ -368,11 +393,60 @@ class ExamplePortalProvisionerTest extends TestCase {
 	}//end testAnOlderSetsPortalUnderTheSlugIsLeftAlone()
 
 	/**
+	 * The vo portal binds the instance's default organisation on its first
+	 * load, so the same load can give its pupils their portal account; a
+	 * second load writes nothing.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#requirement-an-example-portal-may-bind-the-instances-default-organisation
+	 */
+	public function testAPortalThatBindsTheDefaultOrganisationGetsItOnce(): void {
+		$provisioner = $this->provisioner();
+
+		self::assertSame('created', $provisioner->provision('vo')['status']);
+		$portal = $this->store['portal'][0];
+		self::assertSame('default-organisation', $portal['organisation']);
+		self::assertArrayNotHasKey('bindsDefaultOrganisation', $portal);
+
+		$writes = count($this->writes);
+		self::assertSame('unchanged', $provisioner->provision('vo')['status']);
+		self::assertCount($writes, $this->writes, 'a second load writes nothing');
+	}//end testAPortalThatBindsTheDefaultOrganisationGetsItOnce()
+
+	/**
+	 * An unbound vo portal from an earlier load gets the organisation; one an
+	 * operator bound keeps it; a set that does not ask stays unbound.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#requirement-an-example-portal-may-bind-the-instances-default-organisation
+	 */
+	public function testOnlyAnEmptyOrganisationIsFilledAndOnlyWhenAsked(): void {
+		$this->store['portal'] = [['slug' => 'vaartveld', 'title' => 'Mijn Zuiddrecht', 'status' => 'published', '@self' => ['id' => 'portal-vv']]];
+		$this->provisioner()->provision('vo');
+		self::assertSame('default-organisation', $this->store['portal'][0]['organisation']);
+
+		$this->store['portal'][0]['organisation'] = 'zuiddrecht-college';
+		$this->provisioner()->provision('vo');
+		self::assertSame('zuiddrecht-college', $this->store['portal'][0]['organisation'], 'a chosen organisation is never replaced');
+
+		$this->store = [];
+		$this->provisioner()->provision('po');
+		self::assertArrayNotHasKey('organisation', $this->store['portal'][0], 'a set that does not ask is left unbound');
+
+		$this->store = [];
+		$this->defaultOrganisation = '';
+		$this->provisioner()->provision('vo');
+		self::assertArrayNotHasKey('organisation', $this->store['portal'][0], 'no resolvable default leaves the portal unbound');
+	}//end testOnlyAnEmptyOrganisationIsFilledAndOnlyWhenAsked()
+
+	/**
 	 * he and corporate keep the plain themed portal of the earlier change.
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/example-sets-themed-portal/specs/example-sets/spec.md#scenario-a-set-whose-school-has-no-portal-gets-a-new-themed-one
+	 * @spec openspec/specs/example-sets/spec.md#scenario-a-set-whose-school-has-no-portal-gets-a-new-themed-one
 	 */
 	public function testASetWithoutADeclarationGetsThePlainThemedPortal(): void {
 		$result = $this->provisioner()->provision('he');
@@ -390,7 +464,7 @@ class ExamplePortalProvisionerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/example-sets-themed-portal/specs/example-sets/spec.md#requirement-loading-an-example-set-gives-its-school-a-themed-portal
+	 * @spec openspec/specs/example-sets/spec.md#requirement-loading-an-example-set-gives-its-school-a-themed-portal
 	 */
 	public function testARefusedWriteIsReportedNotThrown(): void {
 		$objects = $this->createMock(ObjectService::class);
@@ -399,4 +473,165 @@ class ExamplePortalProvisionerTest extends TestCase {
 
 		self::assertSame(['status' => 'failed', 'slug' => 'vaartveld'], $this->provisioner(objects: $objects)->provision('vo'));
 	}//end testARefusedWriteIsReportedNotThrown()
+
+	/**
+	 * The one-line summary names the slug, the status, the theme and its
+	 * fallback, the missing modes and every counted part.
+	 *
+	 * @return void
+	 */
+	public function testTheSummaryLineNamesEveryPart(): void {
+		$provisioner = $this->provisioner();
+
+		self::assertSame('Portal -: unmapped', $provisioner->describe(['status' => 'unmapped']));
+		self::assertSame(
+			'Portal vaartveld: skipped, portaliq is not installed; the rest of the set works without it',
+			$provisioner->describe(['status' => 'portaliq-absent', 'slug' => 'vaartveld'])
+		);
+		self::assertSame(
+			'Portal wilgenboom: created (theme example-basisschool)',
+			$provisioner->describe(['slug' => 'wilgenboom', 'status' => 'created', 'theme' => 'example-basisschool', 'themeFallback' => false, 'missingModes' => []])
+		);
+		self::assertSame(
+			'Portal wilgenboom: filled (theme nextcloud, fallback); does not offer public, digid; menus 1 created, 2 kept; news 0 created, 3 kept',
+			$provisioner->describe(
+				[
+					'slug'          => 'wilgenboom',
+					'status'        => 'filled',
+					'theme'         => 'nextcloud',
+					'themeFallback' => true,
+					'missingModes'  => ['public', 'digid'],
+					'menus'         => ['created' => 1, 'kept' => 2],
+					'news'          => ['created' => '0', 'kept' => 3],
+				]
+			)
+		);
+	}//end testTheSummaryLineNamesEveryPart()
+
+	/**
+	 * A stored list is kept whole, an empty settings object takes the
+	 * declared one, and a portal with every field set is left unchanged.
+	 *
+	 * @return void
+	 */
+	public function testListsAreKeptWholeAndEmptySettingsAreFilled(): void {
+		$this->store['portal'] = [[
+			'slug'           => 'wilgenboom',
+			'title'          => 'Mijn Wilgenboom',
+			'locales'        => ['de'],
+			'authentication' => [],
+			'@self'          => ['id' => 'portal-wb'],
+		]];
+
+		self::assertSame('filled', $this->provisioner()->provision('po')['status']);
+		$portal = $this->store['portal'][0];
+		self::assertSame(['de'], $portal['locales'], 'a stored list is never merged with the declared one');
+		self::assertSame(self::declared(set: 'po', key: 'portal')['authentication'], $portal['authentication']);
+		self::assertArrayNotHasKey('@self', $this->writes[0]['object']);
+
+		$writes = count($this->writes);
+		self::assertSame('unchanged', $this->provisioner()->provision('po')['status']);
+		self::assertSame($writes, count($this->writes), 'an unchanged portal is not saved again');
+	}//end testListsAreKeptWholeAndEmptySettingsAreFilled()
+
+	/**
+	 * The pupils' portal says je where portaliq's own texts say u: the set's
+	 * `texts` reach a new portal, and an existing portal keeps a text it
+	 * worded itself and gets the ones it lacks.
+	 *
+	 * @return void
+	 */
+	public function testThePortalGetsItsOwnWordsAndKeepsAnEditedOne(): void {
+		$declared = self::declared(set: 'vo', key: 'portal')['texts']['nl'];
+		$prompt   = 'Add an e-mail address so we can tell you when something changes.';
+		self::assertSame('Voeg een e-mailadres toe. Dan laten we je weten als er iets verandert.', $declared[$prompt]);
+		foreach ($declared as $key => $text) {
+			self::assertDoesNotMatchRegularExpression('/(^|[^\\p{L}])[Uu]w?([^\\p{L}]|$)/u', $text, 'no u-form left in "' . $key . '"');
+			self::assertStringNotContainsString('—', $text);
+		}
+
+		$this->provisioner()->provision('vo');
+		self::assertSame($declared, $this->store['portal'][0]['texts']['nl']);
+
+		$this->store  = [];
+		$this->writes = [];
+		$this->store['portal'] = [[
+			'slug'  => 'vaartveld',
+			'title' => 'Mijn Zuiddrecht',
+			'texts' => ['nl' => ['Your message' => 'Wat wil je vragen?']],
+			'@self' => ['id' => 'portal-vv'],
+		]];
+
+		self::assertSame('filled', $this->provisioner()->provision('vo')['status']);
+		$texts = $this->store['portal'][0]['texts']['nl'];
+		self::assertSame('Wat wil je vragen?', $texts['Your message'], 'a text the school worded itself is kept');
+		self::assertSame('Je hoeft nu niets te doen.', $texts['You have nothing to do right now.']);
+	}//end testThePortalGetsItsOwnWordsAndKeepsAnEditedOne()
+
+	/**
+	 * A stored portal without an id is never saved, so no second portal is made.
+	 *
+	 * @return void
+	 */
+	public function testAPortalWithoutAnIdIsNotSavedAgain(): void {
+		$this->store['portal'] = [['slug' => 'wilgenboom', 'title' => 'Mijn Wilgenboom']];
+
+		self::assertSame('failed', $this->provisioner()->provision('po')['status']);
+		self::assertSame([], $this->writes);
+	}//end testAPortalWithoutAnIdIsNotSavedAgain()
+
+	/**
+	 * Only a portal that chose its own sign-in modes logs the declared modes
+	 * it lacks; an empty mode list is filled and logs nothing.
+	 *
+	 * @return void
+	 */
+	public function testOnlyAChosenModeListLogsWhatItLacks(): void {
+		$this->store['portal'] = [['slug' => 'wilgenboom', 'title' => 'Mijn Wilgenboom', 'authentication' => ['modes' => ['digid']], '@self' => ['id' => 'portal-wb']]];
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects(self::once())->method('warning')->with(
+			'[ExamplePortalProvisioner] portal "{slug}" keeps its own sign-in modes and does not offer: {modes}.',
+			['slug' => 'wilgenboom', 'modes' => 'public']
+		);
+		self::assertSame(['public'], $this->provisioner(logger: $logger)->provision('po')['missingModes']);
+
+		$this->store['portal'] = [['slug' => 'wilgenboom', 'title' => 'Mijn Wilgenboom', 'authentication' => ['modes' => []], '@self' => ['id' => 'portal-wb']]];
+		$quiet = $this->createMock(LoggerInterface::class);
+		$quiet->expects(self::never())->method('warning');
+		self::assertSame([], $this->provisioner(logger: $quiet)->provision('po')['missingModes']);
+	}//end testOnlyAChosenModeListLogsWhatItLacks()
+
+	/**
+	 * The accounts of a set are the accounts its declaration lists; a set
+	 * without a declaration provisions none.
+	 *
+	 * @return void
+	 */
+	public function testProvisionAccountsHandsTheDeclaredAccountsOn(): void {
+		$declarations = $this->createMock(ExamplePortalDeclarations::class);
+		$declarations->method('forSet')->willReturnCallback(
+			static fn (string $setId): ?array => ($setId === 'primary-school' ? ['accounts' => [['uid' => 'po-leerkracht-09']]] : null)
+		);
+		$asked    = [];
+		$accounts = $this->createMock(ExampleAccountProvisioner::class);
+		$accounts->method('provision')->willReturnCallback(
+			static function (array $accounts) use (&$asked): array {
+				$asked[] = $accounts;
+				return ['created' => count($accounts), 'named' => 0, 'kept' => 0, 'failed' => 0];
+			}
+		);
+		$provisioner = new ExamplePortalProvisioner(
+			$this->createMock(IAppManager::class),
+			$this->createMock(LoggerInterface::class),
+			$declarations,
+			$this->createMock(ExampleThemeResolver::class),
+			$accounts,
+			$this->createMock(ExamplePortalContent::class),
+			$this->createMock(ExampleSetOrganisation::class)
+		);
+
+		self::assertSame(['created' => 1, 'named' => 0, 'kept' => 0, 'failed' => 0], $provisioner->provisionAccounts('primary-school'));
+		self::assertSame(['created' => 0, 'named' => 0, 'kept' => 0, 'failed' => 0], $provisioner->provisionAccounts('generated'));
+		self::assertSame([[['uid' => 'po-leerkracht-09']], []], $asked);
+	}//end testProvisionAccountsHandsTheDeclaredAccountsOn()
 }//end class

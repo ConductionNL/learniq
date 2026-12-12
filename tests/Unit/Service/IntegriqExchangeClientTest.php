@@ -173,4 +173,27 @@ class IntegriqExchangeClientTest extends TestCase {
 		$this->assertSame(['achternaam' => 'familyName'], $mappings[0]->getMapping());
 		$this->assertFalse($mappings[0]->isPassThrough());
 	}//end testHistoryAndMappingRequests()
+
+	/**
+	 * An integriq whose mapping request class is no event fails closed before anything is dispatched.
+	 *
+	 * Runs in its own process: the foreign class takes the place of the contract copy there only.
+	 *
+	 * @runInSeparateProcess
+	 * @preserveGlobalState disabled
+	 *
+	 * @return void
+	 */
+	public function testAnIntegriqClassThatIsNoEventFailsClosed(): void {
+		eval('namespace OCA\Integriq\Event; class ExchangeMappingRequestedEvent { public function __construct(mixed ...$arguments) {} }');
+		$client = $this->client(
+			function (): void {
+				$this->fail('Nothing may be dispatched when the class is no event.');
+			}
+		);
+
+		$this->expectException(IntegriqUnavailableException::class);
+		$this->expectExceptionMessage('ExchangeMappingRequestedEvent is not an event.');
+		$client->requestMapping('learniq-custom-hr', 'HR', 'Custom', []);
+	}//end testAnIntegriqClassThatIsNoEventFailsClosed()
 }//end class

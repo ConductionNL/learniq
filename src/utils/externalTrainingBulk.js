@@ -22,14 +22,49 @@ const REQUIRED_TRAINING_FIELDS = ['title', 'provider', 'completedAt']
 const OPTIONAL_TRAINING_FIELDS = ['regulationSlug', 'evidenceNote']
 
 /**
- * The credential route for one verified record, ExternalTrainingController::issueCredential.
+ * The record's declared `sign` action, run through OpenRegister's object
+ * actions (publish-and-sign-as-object-actions). It replaces the deprecated
+ * `POST /api/external-training/{recordId}/credential`: the same issuer runs,
+ * the run is audited as `action.run`, and the `when` of the declaration
+ * (verified, no credential yet) is checked before it.
  *
  * @param {string} recordId UUID of the external-training record.
- * @return {string} The app-relative URL.
- * @spec openspec/specs/external-training-recording/spec.md
+ * @return {string} The app-relative URL (POST, body `{inputs: {}}`).
+ * @spec openspec/changes/publish-and-sign-as-object-actions/tasks.md#5-tests-and-retirement
  */
-export function credentialUrl(recordId) {
-	return `/apps/learniq/api/external-training/${encodeURIComponent(recordId)}/credential`
+export function signActionUrl(recordId) {
+	return `/apps/openregister/api/objects/learniq/external-training-record/${encodeURIComponent(recordId)}/actions/sign`
+}
+
+/**
+ * The credential id a `sign` run left on the record: from the run's object
+ * when the answer carries it, else '' (the caller reads the record again).
+ *
+ * @param {object} body The action run's answer.
+ * @return {string} The credential UUID, or ''.
+ * @spec openspec/changes/publish-and-sign-as-object-actions/tasks.md#5-tests-and-retirement
+ */
+export function signedCredentialId(body) {
+	const object = body?.object ?? {}
+	return String(object.credentialId ?? object['@self']?.credentialId ?? '')
+}
+
+/**
+ * What a refused `sign` run says: OpenRegister's `message` (a `when` that
+ * does not hold) or `error` (no right, a failed step), else ''.
+ *
+ * @param {object} body The refusal body.
+ * @return {string} The reason, or '' when it gives none.
+ * @spec openspec/changes/publish-and-sign-as-object-actions/tasks.md#5-tests-and-retirement
+ */
+export function signRefusal(body) {
+	for (const key of ['message', 'error']) {
+		const value = body?.[key]
+		if (typeof value === 'string' && value !== '' && value !== 'action-precondition-unmet') {
+			return value
+		}
+	}
+	return ''
 }
 
 /**
@@ -88,11 +123,73 @@ export function bulkMissingFields({ learners, training }) {
 		missing.push('learners')
 	}
 	for (const field of REQUIRED_TRAINING_FIELDS) {
-		if (String(training?.[field] ?? '').trim() === '') {
+		if (isBlank(training?.[field])) {
 			missing.push(field)
 		}
 	}
 	return missing
+}
+
+/**
+ * Whether a form value is empty once trimmed.
+ *
+ * @param {string|number|null|undefined} value A form value.
+ * @return {boolean}
+ */
+function isBlank(value) {
+	return String(value ?? '').trim() === ''
+}
+
+/**
+ * Every learner id once, without the learners that have none.
+ *
+ * @param {object[]|null} learners The picked learners.
+ * @return {string[]}
+ */
+function uniqueLearnerIds(learners) {
+	return [
+		...new Set((learners || []).map(learnerId).filter((id) => id !== '')),
+	]
+}
+
+/**
+ * The training fields every record carries.
+ *
+ * @param {object} training The form.
+ * @return {{title: string, provider: string, kind: string, completedAt: string}}
+ */
+function requiredTrainingFields(training) {
+	return {
+		title: String(training.title ?? '').trim(),
+		provider: String(training.provider ?? '').trim(),
+		kind: training.kind || 'classroom',
+		completedAt: toDateTime(training.completedAt),
+	}
+}
+
+/**
+ * Copy the optional fields the form filled in onto the shared training.
+ *
+ * @param {object} shared The training being built.
+ * @param {object} training The form.
+ */
+function addFilledOptionalFields(shared, training) {
+	for (const field of OPTIONAL_TRAINING_FIELDS) {
+		const value = String(training[field] ?? '').trim()
+		if (value !== '') {
+			shared[field] = value
+		}
+	}
+}
+
+/**
+ * The tenant of the first picked learner that has one.
+ *
+ * @param {object[]|null} learners The picked learners.
+ * @return {string|undefined}
+ */
+function learnersTenant(learners) {
+	return (learners || []).find((l) => l?.tenant_id)?.tenant_id
 }
 
 /**
@@ -106,26 +203,14 @@ export function bulkMissingFields({ learners, training }) {
  * @spec openspec/specs/external-training-recording/spec.md
  */
 export function buildBulkPayload({ learners, training }) {
-	const learnerIds = [
-		...new Set((learners || []).map(learnerId).filter((id) => id !== '')),
-	]
-	const shared = {
-		title: String(training.title ?? '').trim(),
-		provider: String(training.provider ?? '').trim(),
-		kind: training.kind || 'classroom',
-		completedAt: toDateTime(training.completedAt),
-	}
+	const learnerIds = uniqueLearnerIds(learners)
+	const shared = requiredTrainingFields(training)
 	const validUntil = toDateTime(training.validUntil)
 	if (validUntil !== '') {
 		shared.validUntil = validUntil
 	}
-	for (const field of OPTIONAL_TRAINING_FIELDS) {
-		const value = String(training[field] ?? '').trim()
-		if (value !== '') {
-			shared[field] = value
-		}
-	}
-	const tenant = (learners || []).find((l) => l?.tenant_id)?.tenant_id
+	addFilledOptionalFields(shared, training)
+	const tenant = learnersTenant(learners)
 	if (tenant) {
 		shared.tenant_id = tenant
 	}

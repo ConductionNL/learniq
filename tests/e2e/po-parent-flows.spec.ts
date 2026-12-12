@@ -24,7 +24,7 @@
  *     "loaMap":{"urn:etoegang:core:assurance-class:loa3":"substantial"}}}}'
  *   occ config:app:set portaliq oidc_secret_<orgUuid>_digid --value=<any> --sensitive
  *
- * A fresh instance needs four more steps. Found on a clean instance, 2026-10-04:
+ * A fresh instance needs five more steps. Found on a clean instance, 2026-10-04:
  *
  *   - the wizard's segment is `po` (`POST /apps/learniq/api/setup/config`
  *     `{"segment":"po"}`), or a new conference round books by preference and d2 fails;
@@ -33,7 +33,10 @@
  *   - `occ config:system:set allow_local_remote_servers --value=true --type=boolean`,
  *     or Nextcloud refuses to reach the stub broker;
  *   - the teacher account exists: `OC_PASS=<PO_FLOW_TEACHER_PASS> occ user:add
- *     --password-from-env -g instructors po-leerkracht-09`.
+ *     --password-from-env -g instructors po-leerkracht-09`;
+ *   - the teacher's group may author portal news: portaliq's `actions` app
+ *     config lists `instructors` under `portal.author-news` (the seed grants
+ *     only `admin`), or step c answers 403. Found on a clean instance, 2026-12-08.
  *
  * Flows:
  *   a. a guardian sees her own child, attendance and report cards, and nothing of another child;
@@ -51,6 +54,8 @@
  *      homework, attendance, calendar and news on one page, and the calendar
  *      page holds her child's school events and holidays;
  *   g. her child's teacher reads as a name, never as a Nextcloud user id.
+ *   i. the teacher asks permission for a trip, she answers for her own child and is
+ *      refused for another, the teacher reads who said yes and who has not answered.
  *
  * Every page the guardian sees is the Vue site (`/apps/portaliq/site`), on its
  * signed-in routes (`&route=/mijn/learniq/<collection>` and the shell's own
@@ -245,11 +250,8 @@ test.describe('po: teacher and parent flows', () => {
 		const form = parent.getByRole('form', {
 			name: 'Afwezigheid van uw kind melden',
 		})
-		await form
-			.getByRole('combobox', { name: 'Kind', exact: true })
-			.selectOption({ label: CHILD.name })
-		await fillDate(form, 'Eerste dag afwezig', '2026-10-01')
-		await fillDate(form, 'Laatste dag afwezig', '2026-10-01')
+		await pickChild(form, CHILD.name)
+		await fillAbsenceDay(form, '2026-10-01')
 		await form.getByRole('textbox', { name: 'Reden', exact: true }).fill(reason)
 		// Two cards and "Een andere reden" (choice cards, portaliq#1137).
 		await form
@@ -322,8 +324,9 @@ test.describe('po: teacher and parent flows', () => {
 		await staff.goto(`/index.php/apps/learniq/attendance/excuses/${excuse!.id}`)
 		await dismissTour(staff)
 		await shot(staff, 'b3-teacher-sees-report')
-		// The lifecycle actions sit in the page's Actions menu (learniq#1595).
-		await staff.getByRole('button', { name: 'Actions' }).first().click()
+		// The lifecycle actions sit in the header's More menu; the "Actions"
+		// button further down belongs to the Related card.
+		await staff.getByRole('button', { name: 'More', exact: true }).first().click()
 		await staff.getByRole('menuitem', { name: 'Approve' }).click()
 		// The detail page no longer prints the lifecycle; the record says it.
 		await expect
@@ -390,9 +393,7 @@ test.describe('po: teacher and parent flows', () => {
 		await form
 			.getByRole('combobox', { name: 'Oudergespreksronde' })
 			.selectOption({ label: name })
-		await form
-			.getByRole('combobox', { name: 'Kind', exact: true })
-			.selectOption({ label: CHILD.name })
+		await pickChild(form, CHILD.name)
 		await form.getByLabel('Wat de leerkracht vooraf moet weten').fill(note)
 		await shot(parent, 'd0-booking-form')
 		await form
@@ -613,9 +614,7 @@ test.describe('po: teacher and parent flows', () => {
 		await openPage(parent, 'learniq/parentConferenceFreeSlots')
 		await shot(parent, 'd2-free-times')
 		const form = parent.getByRole('form', { name: 'Kies een tijd' })
-		await form
-			.getByRole('combobox', { name: 'Kind', exact: true })
-			.selectOption({ label: CHILD.name })
+		await pickChild(form, CHILD.name)
 		// The booking form names the time as its own required field
 		// (requiredFields, portaliq#1139), so it reads "Tijd" without a suffix.
 		await form
@@ -767,7 +766,7 @@ test.describe('po: teacher and parent flows', () => {
 
 	test('h. the guardian switches child, reads the task and reports Vera sick from the overview', async () => {
 		// site-guardian-portal-design T10, on the overview of the board
-		// (school-design wilgenboom MijnOverzicht): greeting, the task, the switcher.
+		// (school-design wilgenboom MyOverview): greeting, the task, the switcher.
 		await parent.goto(`${SITE}&route=${encodeURIComponent('/mijn')}`)
 		await waitForAccountPage(parent)
 		await expect(parent.getByTestId('mijn-greeting')).toContainText('Fatima')
@@ -790,11 +789,8 @@ test.describe('po: teacher and parent flows', () => {
 		await parent.getByTestId('mijn-greeting-action').click()
 		const form = parent.getByTestId('schema-form').first()
 		const reason = `Koorts, vanaf het overzicht (${RUN})`
-		await form
-			.getByRole('combobox', { name: 'Kind', exact: true })
-			.selectOption({ label: CHILD.name })
-		await fillDate(form, 'Eerste dag afwezig', '2026-10-09')
-		await fillDate(form, 'Laatste dag afwezig', '2026-10-09')
+		await pickChild(form, CHILD.name)
+		await fillAbsenceDay(form, '2026-10-09')
 		await form.getByRole('textbox', { name: 'Reden', exact: true }).fill(reason)
 		await form
 			.getByRole('group', { name: 'Soort afwezigheid', exact: true })
@@ -839,6 +835,86 @@ test.describe('po: teacher and parent flows', () => {
 		await shot(parent, 'g1-teacher-by-name')
 	})
 
+	test('i. the teacher asks permission, the guardian answers for her own child only, the teacher sees the outcome', async ({
+		browser,
+	}) => {
+		const title = `Excursie Openluchtmuseum (${RUN})`
+		// The teacher asks: groep 7's trip, naming Vera and a classmate.
+		const asked = await teacherCreate('permission-request', {
+			title,
+			explanation: 'We gaan met de bus. Graag uw toestemming.',
+			happensOn: new Date(Date.now() + 14 * 86_400_000).toISOString().slice(0, 10),
+			respondBy: new Date(Date.now() + 7 * 86_400_000).toISOString().slice(0, 10),
+			cohortId: GROUP_7,
+			learnerRefs: [CHILD.ref, OTHER_CHILD],
+			treatSilenceAsRefusal: true,
+			tenant_id: TENANT,
+		})
+		const requestId = String(asked.id ?? asked.uuid)
+		expect(asked.lifecycle ?? 'open').toBe('open')
+
+		// The guardian sees the open request among her children's.
+		await expect
+			.poll(
+				async () =>
+					(await portalRows('permission-request', 'parentPermissionRequests')).some(
+						(row) => (row.id ?? row['@self']?.id) === requestId,
+					),
+				{ timeout: 15_000 },
+			)
+			.toBe(true)
+		await openPage(parent, 'learniq/parentPermissionRequests')
+		await expect(parent.getByText(title).first()).toBeVisible({ timeout: 15_000 })
+		await shot(parent, 'i1-permission-request')
+
+		const answerUrl = '/apps/portaliq/portal/api/collections/learniq/permission-request?actionId=answerPermissionRequest'
+		// For a child that is not hers the answer is refused, and nothing is stored.
+		const refused = await parent.request.post(answerUrl, {
+			headers: bearer(),
+			data: { permissionRequestId: requestId, learnerRef: OTHER_CHILD, answer: 'yes' },
+		})
+		expect(refused.status(), await refused.text()).toBeGreaterThanOrEqual(400)
+
+		// For Vera it is taken, stamped with the guardian and her assurance.
+		const answered = await parent.request.post(answerUrl, {
+			headers: bearer(),
+			data: { permissionRequestId: requestId, learnerRef: CHILD.ref, answer: 'yes' },
+		})
+		expect(answered.status(), await answered.text()).toBeLessThan(300)
+
+		const responses = async (): Promise<Array<Record<string, any>>> => {
+			const res = await teacher.get(
+				`/apps/openregister/api/objects/learniq/permission-response?permissionRequestId=${requestId}&_limit=50`,
+			)
+			expect(res.status()).toBe(200)
+			return ((await res.json()).results ?? []).filter(
+				(row: Record<string, any>) => row.permissionRequestId === requestId,
+			)
+		}
+		await expect.poll(async () => (await responses()).length, { timeout: 15_000 }).toBe(1)
+		const [response] = await responses()
+		created.push({ schema: 'permission-response', id: String(response.id ?? response['@self']?.id) })
+		expect(response.learnerRef).toBe(CHILD.ref)
+		expect(response.answer).toBe('yes')
+		expect(response.answeredByRef).toBe(GUARDIAN.ref)
+		expect(response.answeredAt).toBeTruthy()
+		expect(String(response.assuranceLevel ?? '')).not.toBe('')
+
+		// The teacher reads who said yes, and who has not answered.
+		const staff = await signInToNextcloud(browser, TEACHER)
+		await staff.goto(`/index.php/apps/learniq/permission-slips/${requestId}`)
+		await dismissTour(staff)
+		await expect(staff.getByText('1 of 2 answered')).toBeVisible({ timeout: 30_000 })
+		await expect(staff.getByText('Not answered counts as no.')).toBeVisible()
+		const yes = staff.locator('section, div').filter({ has: staff.getByText('Answered yes', { exact: true }) }).last()
+		await expect(yes).toContainText(CHILD.name)
+		await shot(staff, 'i2-teacher-outcome')
+		await staff.close()
+
+		// Close the request, so it does not stay a task on the guardian's overview.
+		expect(await transition(requestId, 'close')).toBe('closed')
+	})
+
 	/**
 	 * Sign the guardian in to the portal with the stub DigiD broker.
 	 *
@@ -866,7 +942,9 @@ test.describe('po: teacher and parent flows', () => {
 				email: GUARDIAN.email,
 				acr: ACR_SUBSTANTIAL,
 			})
-			await page.goto(SITE)
+			// The home page carries no sign-in any more; "Mijn Wilgenboom"
+			// (route /mijn) answers a signed-out guardian with the sign-in page.
+			await page.goto(`${SITE}&route=${encodeURIComponent('/mijn')}`)
 			await page
 				.getByTestId('site-account-signin')
 				.waitFor({ timeout: 15_000 })
@@ -1152,6 +1230,43 @@ async function waitForAccountPage(page: Page): Promise<void> {
  * @param {string} iso The date as YYYY-MM-DD.
  * @return {Promise<void>}
  */
+/**
+ * Choose the child a guardian's form is about: a card per child ("Vera
+ * Groep 7") where the form draws its choices as cards, else the select.
+ *
+ * @param {Locator} form The form.
+ * @param {string} name The child's first name.
+ * @return {Promise<void>}
+ */
+async function pickChild(form: Locator, name: string): Promise<void> {
+	const cards = form.getByRole('group', { name: 'Kind', exact: true })
+	const select = form.getByRole('combobox', { name: 'Kind', exact: true })
+	// Wait for the form to draw one of the two before choosing how to answer.
+	await expect(cards.or(select).first()).toBeVisible({ timeout: 20_000 })
+	if ((await cards.count()) > 0) {
+		await cards.getByRole('radio', { name: new RegExp(`^${name}\\b`) }).first().check()
+		return
+	}
+	await select.selectOption({ label: name })
+}
+
+/**
+ * Report one day of absence: the "Wanneer?" choice with "Een andere dag"
+ * where the form asks it that way, else the first and last day.
+ *
+ * @param {Locator} form The absence form.
+ * @param {string} iso The day, yyyy-mm-dd.
+ * @return {Promise<void>}
+ */
+async function fillAbsenceDay(form: Locator, iso: string): Promise<void> {
+	if ((await form.getByRole('group', { name: 'Wanneer?', exact: true }).count()) > 0) {
+		await fillDate(form, 'Wanneer?', iso)
+		return
+	}
+	await fillDate(form, 'Eerste dag afwezig', iso)
+	await fillDate(form, 'Laatste dag afwezig', iso)
+}
+
 async function fillDate(form: Locator, label: string, iso: string): Promise<void> {
 	const [year, month, day] = iso.split('-')
 	const group = form.getByRole('group', { name: label, exact: true })

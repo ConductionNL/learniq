@@ -39,6 +39,7 @@ use OCA\Learniq\Service\ItemAnalysisService;
 use OCA\Learniq\Tests\Support\OrEntityFactory;
 use OCP\AppFramework\Utility\ITimeFactory;
 use PHPUnit\Framework\TestCase;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
  * Tests for ItemAnalysisRecomputeHandler::handle() on AssessmentResult -> graded.
@@ -120,7 +121,11 @@ class ItemAnalysisRecomputeHandlerTest extends TestCase {
 		);
 
 		$objectService->method('saveObject')->willReturnCallback(
-			function (array|ObjectEntity $object, ?array $extend = [], $register = null, $schema = null, $uuid = null, bool $_rbac = true): ObjectEntity {
+			function (array|ObjectEntity $object, ObjectSaveOptions $options = new ObjectSaveOptions(), bool $_rbac = true): ObjectEntity {
+				$extend = $options->extend ?? [];
+				$register = $options->target->register;
+				$schema = $options->target->schema;
+				$uuid = $options->uuid;
 				$this->rbacWrites[] = ['schema' => (string)$schema, 'rbac' => $_rbac];
 				$schema = (string)$schema;
 				$object = ($object instanceof ObjectEntity) ? $object->jsonSerialize() : $object;
@@ -473,4 +478,27 @@ class ItemAnalysisRecomputeHandlerTest extends TestCase {
 			self::assertFalse($write['rbac'], 'item-revision-flag is written with _rbac: false');
 		}
 	}//end testAnalysisRowsAreWrittenAsTheSystem()
+
+	/**
+	 * An event that is no transition is ignored before anything is resolved or read.
+	 *
+	 * @return void
+	 */
+	public function testAnEventThatIsNoTransitionIsIgnored(): void {
+		$objectService = $this->createMock(ObjectService::class);
+		$objectService->expects(self::never())->method('findAll');
+		$objectService->expects(self::never())->method('saveObject');
+		$schemas = $this->createMock(\OCA\Learniq\Kernel\Contracts\ListenerSchemaResolverInterface::class);
+		$schemas->expects(self::never())->method('eventRegister');
+		$handler = new ItemAnalysisRecomputeHandler(
+			$objectService,
+			$this->createMock(\OCA\Learniq\Kernel\Contracts\ItemAnalysisServiceInterface::class),
+			$this->createMock(ITimeFactory::class),
+			$schemas
+		);
+
+		$handler->handle(new \OCP\EventDispatcher\Event());
+
+		self::assertSame([], $this->savedObjects);
+	}//end testAnEventThatIsNoTransitionIsIgnored()
 }//end class

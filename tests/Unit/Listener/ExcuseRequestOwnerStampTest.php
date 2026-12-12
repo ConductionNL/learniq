@@ -24,8 +24,9 @@ declare(strict_types=1);
 
 namespace OCA\Learniq\Tests\Unit\Listener;
 
-use OCA\Learniq\AppInfo\Registrar\IntegrityListenerRegistrar;
+use OCA\Learniq\Listener\Registrar\IntegrityListenerRegistrar;
 use OCA\Learniq\Listener\ExcuseRequestOwnerStamp;
+use OCA\Learniq\Service\Attendance\ExcuseRequestStaffOwner;
 use OCA\Learniq\Service\Portal\PortalWriteSubject;
 use OCA\Learniq\Service\ListenerSchemaResolver;
 use OCA\Learniq\Service\LearnerRefResolver;
@@ -37,6 +38,7 @@ use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCA\OpenRegister\Service\ObjectService;
 use Opis\JsonSchema\Validator;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
+use OCP\EventDispatcher\Event;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
@@ -89,7 +91,11 @@ class ExcuseRequestOwnerStampTest extends TestCase {
 		bool $cohortsThrow = false,
 	): ExcuseRequestOwnerStamp {
 		$resolver = $this->createMock(ListenerSchemaResolver::class);
-		$resolver->method('guardSchemaSlug')->willReturn($schemaSlug);
+		if ($schemaSlug === '') {
+			$resolver->method('guardSchemaSlug')->willThrowException(new RuntimeException('schema unknown'));
+		} else {
+			$resolver->method('guardSchemaSlug')->willReturn($schemaSlug);
+		}
 
 		$lookup = $this->createMock(LearnerRefResolver::class);
 		$lookup->method('byRef')->willReturnCallback(
@@ -138,6 +144,7 @@ class ExcuseRequestOwnerStampTest extends TestCase {
 				userSession: $session,
 				logger: new NullLogger()
 			),
+			staffOwner: new ExcuseRequestStaffOwner(profiles: $lookup, userSession: $session, logger: new NullLogger()),
 		);
 	}//end makeStamp()
 
@@ -241,11 +248,11 @@ class ExcuseRequestOwnerStampTest extends TestCase {
 		self::assertSame('ouder-1', $guardians->getModifiedData()['submittedBy']);
 
 		// A mentor's session is not the portal's: the report is not about them,
-		// so the staff branch applies and the write needs a learnerId.
+		// so the staff branch applies and files it in the mentor's name.
 		$mentors = $this->portalCreate(extra: ['learnerRef' => 'lp-1']);
 		$this->makeStamp(hasUser: true, uid: 'mentor-1')->handle($mentors);
-		self::assertTrue($mentors->isPropagationStopped());
-		self::assertSame('excuse-owner-missing', $mentors->getErrors()['reason']);
+		self::assertFalse($mentors->isPropagationStopped());
+		self::assertSame('mentor-1', $mentors->getModifiedData()['submittedBy']);
 	}//end testThePortalPathBelongsToWhoeverTheReportIsAttributedTo()
 
 	/**
@@ -355,15 +362,36 @@ class ExcuseRequestOwnerStampTest extends TestCase {
 	}//end testAFailedLookupRefusesThePortalReport()
 
 	/**
-	 * A signed-in caller never takes the portal path: a create with only a
-	 * learnerRef and no pupil is refused, so nobody reports in another pupil's
-	 * name by sending a uuid.
+	 * A signed-in caller never takes the portal path: a staff create that
+	 * names the pupil only by profile is filed for that pupil, in the
+	 * caller's own name and the pupil's school, whatever submitter it sends.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/attendance/spec.md#requirement-the-server-stamps-who-an-excuse-request-is-about-and-who-filed-it
+	 */
+	public function testAStaffCreateByProfileIsFiledForThatPupilInTheCallersName(): void {
+		$this->seedFamily();
+		$event = $this->portalCreate(extra: ['learnerRef' => 'lp-1', 'submittedBy' => 'someone-else']);
+
+		$this->makeStamp(hasUser: true)->handle($event);
+
+		self::assertFalse($event->isPropagationStopped());
+		$data = $event->getModifiedData();
+		self::assertSame('pupil-1', $data['learnerId']);
+		self::assertSame('lp-1', $data['learnerRef']);
+		self::assertSame('mentor-1', $data['submittedBy']);
+		self::assertSame(self::TENANT, $data['tenant_id']);
+	}//end testAStaffCreateByProfileIsFiledForThatPupilInTheCallersName()
+
+	/**
+	 * A signed-in create naming an unknown profile has no pupil and is refused.
 	 *
 	 * @return void
 	 */
 	public function testASignedInCreateWithoutAPupilIsRefused(): void {
 		$this->seedFamily();
-		$event = $this->portalCreate(extra: ['learnerRef' => 'lp-1', 'tenant_id' => self::TENANT]);
+		$event = $this->portalCreate(extra: ['learnerRef' => 'lp-unknown', 'tenant_id' => self::TENANT]);
 
 		$this->makeStamp(hasUser: true)->handle($event);
 
@@ -419,23 +447,23 @@ class ExcuseRequestOwnerStampTest extends TestCase {
 	}//end testAStaffCreateKeepsItsLevel()
 
 	/**
-	 * Staff are held to the rule the schema's required list gave: no pupil, no
-	 * submitter or no school refuses the write.
+	 * A staff create without a pupil is refused; the submitter and the school
+	 * come from the server.
 	 *
 	 * @return void
 	 */
 	public function testAStaffCreateWithoutItsOwnerFieldsIsRefused(): void {
 		$this->seedFamily();
-		foreach (['learnerId', 'submittedBy', 'tenant_id'] as $missing) {
-			$fields = ['learnerId' => 'pupil-1', 'submittedBy' => 'mentor-1', 'tenant_id' => self::TENANT];
-			unset($fields[$missing]);
-			$event = $this->portalCreate(extra: $fields);
+		$event = $this->portalCreate(extra: ['submittedBy' => 'mentor-1', 'tenant_id' => self::TENANT]);
+		$this->makeStamp(hasUser: true)->handle($event);
+		self::assertTrue($event->isPropagationStopped());
+		self::assertSame('excuse-owner-missing', $event->getErrors()['reason']);
 
-			$this->makeStamp(hasUser: true)->handle($event);
-
-			self::assertTrue($event->isPropagationStopped(), $missing);
-			self::assertSame('excuse-owner-missing', $event->getErrors()['reason'], $missing);
-		}
+		$event = $this->portalCreate(extra: ['learnerId' => 'pupil-1']);
+		$this->makeStamp(hasUser: true)->handle($event);
+		self::assertFalse($event->isPropagationStopped());
+		self::assertSame('mentor-1', $event->getModifiedData()['submittedBy']);
+		self::assertSame(self::TENANT, $event->getModifiedData()['tenant_id']);
 	}//end testAStaffCreateWithoutItsOwnerFieldsIsRefused()
 
 	/**
@@ -638,6 +666,54 @@ class ExcuseRequestOwnerStampTest extends TestCase {
 		self::assertFalse($event->isPropagationStopped());
 		self::assertSame([], $event->getModifiedData());
 	}//end testAnotherSchemaIsIgnored()
+
+	/**
+	 * Another event, and a write whose schema cannot be resolved, are not touched.
+	 *
+	 * @return void
+	 */
+	public function testOtherEventsAndUnresolvableSchemasAreIgnored(): void {
+		$other = new Event();
+		$this->makeStamp()->handle($other);
+		self::assertFalse($other->isPropagationStopped());
+
+		$event = $this->portalCreate(extra: ['learnerRef' => 'lp-1']);
+		$this->makeStamp(schemaSlug: '')->handle($event);
+		self::assertFalse($event->isPropagationStopped());
+		self::assertSame([], $event->getModifiedData());
+	}//end testOtherEventsAndUnresolvableSchemasAreIgnored()
+
+	/**
+	 * When every lookup fails, an update keeps nothing it cannot vouch for:
+	 * no stored object, a changed pupil, or a stored row without a reference
+	 * all stamp a null reference and nobody as teacher.
+	 *
+	 * @return void
+	 */
+	public function testAFailedLookupKeepsNothingItCannotVouchFor(): void {
+		$stored = ['learnerId' => 'pupil-1', 'submittedBy' => 'mentor-1', 'submittedAuthLevel' => 'basic', 'tenant_id' => self::TENANT, 'teacherIds' => ['juf-7']];
+		$cases  = [
+			'no stored object' => new ObjectUpdatingEvent(OrEntityFactory::make($stored, 'excuse-request')),
+			'pupil changed' => new ObjectUpdatingEvent(
+				OrEntityFactory::make(array_merge($stored, ['learnerId' => 'pupil-2']), 'excuse-request'),
+				OrEntityFactory::make($stored + ['learnerRef' => 'lp-1'], 'excuse-request')
+			),
+			'stored without reference' => new ObjectUpdatingEvent(
+				OrEntityFactory::make($stored, 'excuse-request'),
+				OrEntityFactory::make($stored + ['learnerRef' => ''], 'excuse-request')
+			),
+		];
+
+		foreach ($cases as $name => $event) {
+			$this->makeStamp(hasUser: true, lookupThrows: true)->handle($event);
+			self::assertFalse($event->isPropagationStopped(), $name);
+			self::assertNull($event->getModifiedData()['learnerRef'], $name);
+		}
+
+		self::assertSame([], $cases['no stored object']->getModifiedData()['teacherIds']);
+		self::assertSame([], $cases['pupil changed']->getModifiedData()['teacherIds']);
+		self::assertSame(['juf-7'], $cases['stored without reference']->getModifiedData()['teacherIds']);
+	}//end testAFailedLookupKeepsNothingItCannotVouchFor()
 
 	/**
 	 * The stamp is wired on create and update, so the rule holds for both.

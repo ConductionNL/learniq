@@ -129,4 +129,20 @@ class DisplayScreenServiceTest extends TestCase {
 		self::assertNull($this->service()->issueToken('screen-1'));
 		self::assertFalse($this->service()->revoke('screen-1'));
 	}//end testUnknownScreenGetsNoAddress()
+
+	/**
+	 * A store that fails reads as no screen, for the anonymous token and the signed-in caller alike.
+	 *
+	 * @return void
+	 */
+	public function testAFailingStoreOpensNothing(): void {
+		$objects = $this->createMock(ObjectService::class);
+		$objects->method('find')->willThrowException(new \RuntimeException('store down'));
+		$objects->expects(self::never())->method('saveObject');
+		$service = new DisplayScreenService($objects, $this->createMock(ISecureRandom::class));
+
+		self::assertNull($service->screenForToken('screen-1.secret'));
+		self::assertNull($service->issueToken('screen-1'));
+		self::assertFalse($service->revoke('screen-1'));
+	}//end testAFailingStoreOpensNothing()
 }//end class

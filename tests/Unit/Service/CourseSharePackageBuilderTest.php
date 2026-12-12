@@ -31,6 +31,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\Learniq\Service\CourseSharePackageBuilder
+ * @uses \OCA\Learniq\Support\TextValue
  */
 class CourseSharePackageBuilderTest extends TestCase {
 
@@ -132,4 +133,20 @@ class CourseSharePackageBuilderTest extends TestCase {
 		self::assertSame('Aardrijkskunde', $sharing['subject']);
 		self::assertSame([], $sharing['goalsCovered']);
 	}//end testSubjectFallsBackToALesson()
+
+	/**
+	 * Levels or objectives that are not a list add nothing.
+	 *
+	 * @return void
+	 */
+	public function testLevelsAndObjectivesThatAreNotAListAddNothing(): void {
+		$sharing = (new CourseSharePackageBuilder())->sharingBlock(
+			['name' => 'X', 'educationalLevels' => 'havo'],
+			[['educationalLevels' => ['vwo'], 'learningObjectives' => 'kaartlezen']],
+			'now'
+		);
+
+		self::assertSame(['vwo'], $sharing['educationalLevels']);
+		self::assertSame([], $sharing['goalsCovered']);
+	}//end testLevelsAndObjectivesThatAreNotAListAddNothing()
 }//end class

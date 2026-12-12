@@ -1,13 +1,15 @@
 {
-  "$comment": "Portal declaration of the vo example set (openspec/changes/example-portal-declares-its-site). Read by ExamplePortalProvisioner on every example-set load. A portal, menu, page, news item or account that already exists is never changed; only what is missing is written.",
+  "$comment": "Portal declaration of the vo example set (openspec/changes/archive/2026-11-28-example-portal-declares-its-site). Read by ExamplePortalProvisioner on every example-set load. A portal, menu, page, event, news item or account that already exists is never changed; only what is missing is written.",
   "set": "vo",
   "portal": {
     "slug": "vaartveld",
-    "title": "Mijn Vaartveld",
-    "tagline": "Vaartveld College",
+    "title": "Mijn Zuiddrecht",
+    "tagline": "Zuiddrecht College",
     "theme": "vaartveld",
     "themeFallback": "example-voortgezet",
+    "bindsDefaultOrganisation": true,
     "headerVariant": "double",
+    "breadcrumb": "page",
     "locales": [
       "nl",
       "en"
@@ -35,10 +37,10 @@
         }
       },
       "signInPage": {
-        "title": "Inloggen op Mijn Vaartveld",
+        "title": "Inloggen op Mijn Zuiddrecht",
         "intro": "Kies wie je bent. Leerlingen loggen in met hun schoolaccount, ouders en verzorgers met DigiD.",
         "notice": {
-          "text": "Wachtwoord vergeten? Vraag bij de receptie een nieuw wachtwoord aan. Geen DigiD? Bel [telefoonnummer], dan helpen wij u op een andere manier."
+          "text": "Wachtwoord vergeten? Vraag bij de receptie een nieuw wachtwoord aan. Geen DigiD? Bel 0180 000 400, dan helpen wij u op een andere manier."
         }
       }
     },
@@ -49,7 +51,7 @@
     },
     "footer": {
       "description": "Een vraag? Bel of mail de school. Op schooldagen zijn we bereikbaar van 08.00 tot 16.30 uur.",
-      "colophon": "Vaartveld College is een voorbeeldschool. Deze website laat zien hoe portaliq, learniq en Nextcloud samen werken.",
+      "colophon": "Zuiddrecht College is een voorbeeldschool. Deze website laat zien hoe portaliq, learniq en Nextcloud samen werken.",
       "cta": {
         "label": "Contact en lestijden",
         "href": "/contact"
@@ -61,16 +63,177 @@
             "text": "Vaartlaan 40, Zuiddrecht"
           },
           {
-            "text": "Telefoon: [telefoonnummer]"
+            "text": "Telefoon: 0180 000 400"
           },
           {
-            "text": "E-mail: [e-mailadres]",
-            "href": "mailto:info@example.org"
+            "text": "E-mail: info@zuiddrecht-college.example",
+            "href": "mailto:info@zuiddrecht-college.example"
           }
         ]
       }
     },
-    "accountLabel": "Mijn Vaartveld"
+    "accountLabel": "Mijn Zuiddrecht",
+    "residentMenu": {
+      "leaveOut": [
+        "cases",
+        "tasks",
+        "access",
+        "learniq:studentHourWeeks"
+      ],
+      "groups": [
+        {
+          "title": "Mijn Zuiddrecht",
+          "items": [
+            "learniq:studentOverview",
+            "learniq:parentOverview",
+            "messages",
+            "inbox"
+          ]
+        },
+        {
+          "title": "School",
+          "items": [
+            "learniq:studentSessions",
+            "learniq:studentHomework",
+            "learniq:studentTests",
+            "learniq:studentGrades",
+            "learniq:studentExcuseRequests",
+            "learniq:parentChildren",
+            "learniq:parentAbsence"
+          ]
+        },
+        {
+          "title": "Regelen",
+          "items": [
+            "learniq:studentConferenceSignups",
+            "learniq:parentConferences",
+            "learniq:studentEnrolments",
+            "learniq:studentDocuments",
+            "learniq:parentDocuments",
+            "learniq:parentCalendar"
+          ]
+        },
+        {
+          "title": "Account",
+          "items": [
+            "details",
+            "account"
+          ]
+        }
+      ]
+    },
+    "texts": {
+      "nl": {
+        "Add an e-mail address so we can tell you when something changes.": "Voeg een e-mailadres toe. Dan laten we je weten als er iets verandert.",
+        "What you still have to do": "Wat je nog moet doen",
+        "What you still have to do could not be loaded.": "Wat je nog moet doen kon niet worden geladen.",
+        "You have nothing to do right now.": "Je hoeft nu niets te doen.",
+        "No open tasks.": "Je hebt geen open taken.",
+        "Your tasks could not be loaded.": "Je taken konden niet worden geladen.",
+        "Your task has been submitted. Thank you.": "Je taak is ingeleverd. Dank je wel.",
+        "This task does not exist or is not yours.": "Deze taak bestaat niet of is niet van jou.",
+        "The form for this task is not available to you right now.": "Het formulier voor deze taak is nu niet voor jou beschikbaar.",
+        "You can add at most {count} file(s).": "Je kunt maximaal {count} bestand(en) toevoegen.",
+        "Your messages could not be loaded.": "Je berichten konden niet worden geladen.",
+        "You have no messages yet.": "Je hebt nog geen berichten.",
+        "Your conversations could not be loaded.": "Je gesprekken konden niet worden geladen.",
+        "Messages from school are translated by AI into this language. You can always see the original text.": "Berichten van school worden door AI naar deze taal vertaald. Je kunt altijd de oorspronkelijke tekst bekijken.",
+        "News from school is translated by AI into your language. You can always see the original text.": "Nieuws van school wordt door AI naar jouw taal vertaald. Je kunt altijd de oorspronkelijke tekst bekijken.",
+        "This newsletter has no items for you.": "Deze nieuwsbrief heeft geen berichten voor jou.",
+        "This message does not exist or is not for you.": "Dit bericht bestaat niet of is niet voor jou.",
+        "Delete this message? You cannot undo this.": "Dit bericht verwijderen? Dit kun je niet ongedaan maken.",
+        "Delete {count} messages? You cannot undo this.": "{count} berichten verwijderen? Dit kun je niet ongedaan maken.",
+        "Choose who you write to": "Kies aan wie je schrijft",
+        "Your message": "Je bericht",
+        "Your message has been sent.": "Je bericht is verstuurd.",
+        "Your message could not be sent. Try again.": "Je bericht kon niet worden verstuurd. Probeer het opnieuw.",
+        "Your message has been sent. You find the conversation under Messages.": "Je bericht is verstuurd. Je vindt het gesprek terug onder Berichten.",
+        "You find the conversation under Messages.": "Je vindt het gesprek terug onder Berichten.",
+        "Your reply": "Je antwoord",
+        "Your answer has been sent.": "Je antwoord is verstuurd.",
+        "Your answer could not be sent. Please try again.": "Je antwoord kon niet worden verstuurd. Probeer het opnieuw.",
+        "We have your answer. The handler is looking at it.": "We hebben je antwoord. De school kijkt ernaar.",
+        "You wrote": "Je schreef",
+        "You": "Jij",
+        "From you": "Van jou",
+        "Sent by you": "Door jou gestuurd",
+        "Changes on your cases": "Wijzigingen in je zaken",
+        "Nothing has changed on your records lately.": "Er is de laatste tijd niets veranderd aan je zaken.",
+        "Your choices are saved.": "Je keuzes zijn opgeslagen.",
+        "Your choices could not be saved. Try again.": "Je keuzes zijn niet opgeslagen. Probeer het opnieuw.",
+        "Your language choice could not be saved.": "Je taalkeuze kon niet worden opgeslagen.",
+        "Install this app on your device?": "Wil je deze app op je apparaat installeren?",
+        "A field without \"optional\" must be filled in.": "Een veld zonder \"niet verplicht\" moet je invullen.",
+        "Fill this in. Then you can continue.": "Vul dit aan. Daarna kun je verder.",
+        "Not everything is filled in correctly. Check your answers.": "Niet alles is goed ingevuld. Kijk je antwoorden na.",
+        "We filled in some things for you": "We vulden al iets voor je in",
+        "This comes from your account. Is something wrong? Change it here for this request.": "Dit komt uit je account. Klopt iets niet? Pas het hier aan voor dit verzoek.",
+        "Your change has been saved.": "Je wijziging is opgeslagen.",
+        "Your change is saved.": "Je wijziging is opgeslagen.",
+        "This answer cannot be changed from the portal.": "Dit antwoord kun je niet vanuit het portaal wijzigen.",
+        "Saved, but the next step did not go through. You can take it from the list.": "Opgeslagen, maar de volgende stap is niet gelukt. Je kunt die vanuit de lijst nog doen.",
+        "Not sent yet. It counts once you send it.": "Nog niet verstuurd. Het telt pas als je het verstuurt.",
+        "Sent. You will receive a confirmation.": "Verstuurd. Je krijgt een bevestiging.",
+        "You need to sign in to send this form.": "Je moet ingelogd zijn om dit formulier te versturen.",
+        "Your request may still be processing. Check My cases in a few minutes before you send it again.": "Je verzoek wordt misschien nog verwerkt. Kijk over een paar minuten in Mijn zaken voordat je het opnieuw verstuurt.",
+        "Do you want to continue later?": "Wil je later verdergaan?",
+        "Save your answers, so you do not have to start again. We send nothing yet and make no case yet.": "Bewaar je antwoorden. Dan hoef je niet opnieuw te beginnen. We versturen nog niets.",
+        "Your answers are saved until {date}. You can continue later.": "Je antwoorden zijn bewaard tot {date}. Je kunt later verdergaan.",
+        "Your answers could not be saved.": "Je antwoorden konden niet worden bewaard.",
+        "We keep your answers for {days} days, until {date}. Open this form again to continue.": "We bewaren je antwoorden {days} dagen, tot {date}. Open dit formulier opnieuw om verder te gaan.",
+        "You already started this form": "Je was al bezig met dit formulier",
+        "You filled in answers on {moment}. Do you want to continue with them?": "Je hebt op {moment} al antwoorden ingevuld. Wil je daarmee verdergaan?",
+        "You already filled in answers. Do you want to continue with them?": "Je hebt al antwoorden ingevuld. Wil je daarmee verdergaan?",
+        "If you start again, we throw the earlier answers away.": "Begin je opnieuw, dan gooien we de eerdere antwoorden weg.",
+        "Read the conditions and accept them before you download this document.": "Lees de voorwaarden en ga ermee akkoord voordat je dit document downloadt.",
+        "Your details": "Je gegevens",
+        "Your details and account": "Je gegevens en account",
+        "Log in to view your information.": "Log in om je gegevens te bekijken.",
+        "Log in with your account": "Inloggen met je account",
+        "How you are signed in, how we reach you and what we let you know about.": "Hoe je bent ingelogd, hoe we je bereiken en waarover we je laten weten.",
+        "How should we contact you?": "Hoe wil je dat we contact met je opnemen?",
+        "You have no e-mail address on your account.": "Er staat geen e-mailadres bij je account.",
+        "You have no phone number on your account.": "Er staat geen telefoonnummer bij je account.",
+        "This address is already on your account.": "Dit adres staat al bij je account.",
+        "Your account cannot be shown right now.": "Je account kan nu niet worden getoond.",
+        "Your registered details cannot be shown right now.": "Je geregistreerde gegevens kunnen nu niet worden getoond.",
+        "No registered details were found for you.": "Er zijn geen geregistreerde gegevens van je gevonden.",
+        "Your choice is saved.": "Je keuze is opgeslagen.",
+        "Your name is saved.": "Je naam is opgeslagen.",
+        "Your preferred address is changed.": "Je voorkeursadres is gewijzigd.",
+        "Your e-mail address is confirmed.": "Je e-mailadres is bevestigd.",
+        "Your portal account is removed. Your cases stay with the organisation.": "Je portaalaccount wordt verwijderd. Je gegevens blijven bij school.",
+        "Did you get a letter with a code? Fill it in here. After that you see what is shared with you.": "Heb je een brief met een code gekregen? Vul de code hier in. Daarna zie je wat met je is gedeeld.",
+        "The code is right. You now see what is shared with you.": "De code klopt. Je ziet nu wat met je is gedeeld.",
+        "This part of your portal is not available on this site yet.": "Dit deel van je portaal is op deze site nog niet beschikbaar.",
+        "Your proposals": "Je voorstellen",
+        "Change at least one field before you send a proposal.": "Wijzig minstens één veld voordat je een voorstel indient.",
+        "You will be signed out soon": "Je wordt zo uitgelogd",
+        "You will be signed out in {time} because you have been inactive.": "Je wordt over {time} uitgelogd omdat je een tijd niets hebt gedaan.",
+        "Your session ends in {time}. Sign in again to keep going.": "Je sessie stopt over {time}. Log opnieuw in om verder te gaan.",
+        "You were signed out because you were inactive.": "Je bent uitgelogd omdat je een tijd niets hebt gedaan.",
+        "What you have not sent yet is lost then.": "Wat je nog niet hebt verstuurd, gaat dan verloren.",
+        "Did you run into something you could not use? Tell us, and we will help you another way.": "Kon je iets niet gebruiken? Laat het ons weten, dan helpen we je op een andere manier.",
+        "Your cases could not be loaded.": "Je zaken konden niet worden geladen.",
+        "Your cases could not be loaded. Try again later.": "Je zaken konden niet worden geladen. Probeer het later opnieuw.",
+        "You have no running cases.": "Je hebt geen lopende zaken.",
+        "You have no cases yet.": "Je hebt nog geen zaken.",
+        "Where your case stands could not be loaded.": "Waar je zaak staat kon niet worden geladen.",
+        "This case is not yours.": "Deze zaak is niet van jou.",
+        "Go to your case": "Naar je zaak",
+        "{name} has been added to your case.": "{name} is toegevoegd aan je zaak.",
+        "You will find it as a case of its own in My cases.": "Je vindt het als eigen zaak in Mijn zaken.",
+        "This record is not in your list, so nothing of it is shown.": "Dit staat niet in je lijst, dus we tonen er niets van.",
+        "Nothing for you at {theme} right now.": "Er is nu niets voor jou bij {theme}.",
+        "Withdraw this request?": "Wil je deze aanvraag intrekken?",
+        "If you withdraw, we stop handling your request. You cannot undo this.": "Als je intrekt, stoppen we met de behandeling. Je kunt dit niet terugdraaien.",
+        "Why are you withdrawing? (optional)": "Waarom trek je in? (niet verplicht)",
+        "Your request has been withdrawn.": "Je aanvraag is ingetrokken.",
+        "Your reason: {reason}": "Je reden: {reason}",
+        "We still need documents from you.": "We hebben nog stukken van je nodig.",
+        "We still need documents from you. Send them before {due}.": "We hebben nog stukken van je nodig. Stuur ze voor {due}."
+      }
+    }
   },
   "legacyTitles": [
     "Studentenportaal Vaartveld"
@@ -114,27 +277,6 @@
           "order": 7,
           "name": "Aanmelden",
           "link": "/aanmelden"
-        }
-      ]
-    },
-    {
-      "position": 1,
-      "title": "Contact",
-      "items": [
-        {
-          "order": 1,
-          "name": "Vaartlaan 40, Zuiddrecht",
-          "link": "/contact"
-        },
-        {
-          "order": 2,
-          "name": "Telefoon: [telefoonnummer]",
-          "link": "/contact"
-        },
-        {
-          "order": 3,
-          "name": "E-mail: [e-mailadres]",
-          "link": "/contact"
         }
       ]
     },
@@ -195,7 +337,7 @@
     {
       "route": "/",
       "title": "Home",
-      "summary": "Vaartveld College, havo en vwo aan de vaart in Zuiddrecht.",
+      "summary": "Zuiddrecht College, havo en vwo aan de vaart.",
       "body": {
         "type": "grid",
         "widgets": [
@@ -207,9 +349,12 @@
             "gridWidth": 12,
             "gridHeight": 1,
             "props": {
-              "kind": "info",
-              "text": "Herfstvakantie: van zaterdag 17 tot en met zondag 25 oktober is de school dicht.",
-              "closable": true
+              "kind": "notice",
+              "lead": "Vakantie",
+              "text": "Van zaterdag 17 tot en met zondag 25 oktober is de school dicht.",
+              "linkLabel": "Alle vakanties en vrije dagen",
+              "linkHref": "/praktisch/vakanties",
+              "band": true
             }
           },
           {
@@ -221,17 +366,20 @@
             "gridHeight": 4,
             "props": {
               "title": "Kijk ver vooruit.",
-              "subtitle": "Vaartveld College is de school voor havo en vwo aan de vaart in Zuiddrecht. Hier leer je kiezen, proberen en doorzetten.",
+              "subtitle": "Zuiddrecht College is de school voor havo en vwo aan de vaart. Hier leer je kiezen, proberen en doorzetten.",
               "actions": [
                 {
                   "label": "Kom kennismaken",
-                  "href": "/aanmelden"
+                  "href": "/aanmelden",
+                  "chevron": true
                 },
                 {
                   "label": "Lees wat er speelt op school",
-                  "href": "/zoeken"
+                  "href": "/zoeken",
+                  "style": "link"
                 }
-              ]
+              ],
+              "variant": "plain"
             }
           },
           {
@@ -244,6 +392,7 @@
             "props": {
               "heading": "Direct regelen",
               "columns": 3,
+              "iconStyle": "plain",
               "overlap": true,
               "items": [
                 {
@@ -302,7 +451,7 @@
             "gridX": 0,
             "gridY": 8,
             "gridWidth": 8,
-            "gridHeight": 5,
+            "gridHeight": 8,
             "props": {
               "heading": "Nieuws",
               "limit": 6,
@@ -310,7 +459,8 @@
               "showAudience": true,
               "moreLabel": "Al het nieuws",
               "moreHref": "/zoeken",
-              "articleRoute": "/nieuws"
+              "articleRoute": "/nieuws",
+              "leadPlaceholder": "[FOTO: derdeklassers bij de profielenmarkt in de aula]"
             }
           },
           {
@@ -319,9 +469,9 @@
             "gridX": 8,
             "gridY": 8,
             "gridWidth": 4,
-            "gridHeight": 5,
+            "gridHeight": 4,
             "props": {
-              "heading": "Mijn Vaartveld",
+              "heading": "Mijn Zuiddrecht",
               "display": "card",
               "points": [
                 "Je rooster en wat er vandaag wijzigt",
@@ -336,10 +486,10 @@
           {
             "id": "vv-home-06-nleventlist",
             "widgetKey": "nlEventList",
-            "gridX": 0,
-            "gridY": 13,
-            "gridWidth": 12,
-            "gridHeight": 3,
+            "gridX": 8,
+            "gridY": 12,
+            "gridWidth": 4,
+            "gridHeight": 4,
             "props": {
               "heading": "Agenda",
               "display": "labels",
@@ -356,7 +506,7 @@
                   "date": "2026-10-17",
                   "endDate": "2026-10-25",
                   "dateLabel": "17 - 25 okt",
-                  "title": "Herfstvakantie"
+                  "title": "Vakantie"
                 },
                 {
                   "date": "2026-11-03",
@@ -375,51 +525,48 @@
             }
           },
           {
-            "id": "vv-home-07-nllinklist",
-            "widgetKey": "nlLinkList",
+            "id": "vv-home-07-nllinkcolumns",
+            "widgetKey": "nlLinkColumns",
             "gridX": 0,
             "gridY": 16,
-            "gridWidth": 6,
+            "gridWidth": 12,
             "gridHeight": 3,
             "props": {
-              "heading": "Havo",
-              "links": [
+              "heading": "Ons onderwijs",
+              "columns": [
                 {
-                  "label": "De brugklas",
-                  "href": "/onderwijs"
+                  "title": "Havo",
+                  "links": [
+                    {
+                      "label": "De brugklas",
+                      "href": "/onderwijs"
+                    },
+                    {
+                      "label": "Profielkeuze in klas 3",
+                      "href": "/onderwijs"
+                    },
+                    {
+                      "label": "Examen en doorstromen naar hbo of vwo",
+                      "href": "/onderwijs"
+                    }
+                  ]
                 },
                 {
-                  "label": "Profielkeuze in klas 3",
-                  "href": "/onderwijs"
-                },
-                {
-                  "label": "Examen en doorstromen naar hbo of vwo",
-                  "href": "/onderwijs"
-                }
-              ]
-            }
-          },
-          {
-            "id": "vv-home-08-nllinklist",
-            "widgetKey": "nlLinkList",
-            "gridX": 6,
-            "gridY": 16,
-            "gridWidth": 6,
-            "gridHeight": 3,
-            "props": {
-              "heading": "Vwo",
-              "links": [
-                {
-                  "label": "De brugklas",
-                  "href": "/onderwijs"
-                },
-                {
-                  "label": "Profielkeuze in klas 3",
-                  "href": "/onderwijs"
-                },
-                {
-                  "label": "Examen en doorstromen naar de universiteit",
-                  "href": "/onderwijs"
+                  "title": "Vwo",
+                  "links": [
+                    {
+                      "label": "De brugklas",
+                      "href": "/onderwijs"
+                    },
+                    {
+                      "label": "Profielkeuze in klas 3",
+                      "href": "/onderwijs"
+                    },
+                    {
+                      "label": "Examen en doorstromen naar de universiteit",
+                      "href": "/onderwijs"
+                    }
+                  ]
                 }
               ]
             }
@@ -430,7 +577,7 @@
     {
       "route": "/praktisch/ziek-melden",
       "title": "Ziek melden en verlof",
-      "summary": "Meld uw kind voor 08.15 uur ziek in Mijn Vaartveld.",
+      "summary": "Meld uw kind voor 08.15 uur ziek in Mijn Zuiddrecht.",
       "body": {
         "type": "grid",
         "widgets": [
@@ -439,7 +586,7 @@
             "widgetKey": "nlHeading",
             "gridX": 0,
             "gridY": 0,
-            "gridWidth": 12,
+            "gridWidth": 8,
             "gridHeight": 1,
             "props": {
               "text": "Ziek melden en verlof",
@@ -447,98 +594,12 @@
             }
           },
           {
-            "id": "vv-ziek-02-nlparagraph",
-            "widgetKey": "nlParagraph",
-            "gridX": 0,
-            "gridY": 1,
-            "gridWidth": 12,
-            "gridHeight": 1,
-            "props": {
-              "text": "Is uw kind ziek? Meld het voor 08.15 uur. Dat gaat het snelst in Mijn Vaartveld: de mentor en de docenten zien uw melding meteen."
-            }
-          },
-          {
-            "id": "vv-ziek-03-nlalert",
-            "widgetKey": "nlAlert",
-            "gridX": 0,
-            "gridY": 2,
-            "gridWidth": 8,
-            "gridHeight": 2,
-            "props": {
-              "kind": "info",
-              "heading": "Melden duurt een minuut",
-              "text": "U logt in met DigiD. Liever bellen? Dat kan op schooldagen vanaf 07.45 uur via [telefoonnummer]."
-            }
-          },
-          {
-            "id": "vv-ziek-04-nlbuttonlink",
-            "widgetKey": "nlButtonLink",
-            "gridX": 8,
-            "gridY": 2,
-            "gridWidth": 4,
-            "gridHeight": 2,
-            "props": {
-              "label": "Ziek melden",
-              "href": "/mijn",
-              "kind": "primary"
-            }
-          },
-          {
-            "id": "vv-ziek-05-nltable",
-            "widgetKey": "nlTable",
-            "gridX": 0,
-            "gridY": 4,
-            "gridWidth": 12,
-            "gridHeight": 4,
-            "props": {
-              "caption": "Wat meldt u hoe?",
-              "columns": [
-                "Wat is er",
-                "Wat u doet",
-                "Wanneer"
-              ],
-              "rows": [
-                [
-                  "Uw kind is ziek",
-                  "Ziek melden in Mijn Vaartveld of bellen",
-                  "Op de eerste dag, voor 08.15 uur"
-                ],
-                [
-                  "Uw kind is weer beter",
-                  "Beter melden in Mijn Vaartveld",
-                  "Op de dag dat uw kind weer naar school gaat"
-                ],
-                [
-                  "Dokter, tandarts of orthodontist",
-                  "De afspraak doorgeven in Mijn Vaartveld",
-                  "Minstens een dag van tevoren"
-                ],
-                [
-                  "Een bijzondere dag, zoals een bruiloft",
-                  "Verlof aanvragen bij de teamleider",
-                  "Minstens twee weken van tevoren"
-                ]
-              ]
-            }
-          },
-          {
-            "id": "vv-ziek-06-markdown",
-            "widgetKey": "markdown",
-            "gridX": 0,
-            "gridY": 8,
-            "gridWidth": 8,
-            "gridHeight": 6,
-            "props": {
-              "markdown": "## Ziek op de dag van een toets\n\nMeld uw kind ziek voordat de toets begint. Dan mag uw kind de toets inhalen. De docent spreekt daarvoor een moment af. Zonder melding telt de toets als gemist.\n\n## Afwezig zonder melding\n\nStaat uw kind afwezig en hebben wij geen melding? Dan krijgt u dezelfde dag een bericht in Mijn Vaartveld. De mentor neemt contact op als het vaker gebeurt. Bij 16 uur afwezigheid zonder geldige reden in vier weken moet de school dit melden bij de leerplichtambtenaar van de gemeente Zuiddrecht.\n\n## 18 jaar of ouder?\n\nDan meld je jezelf ziek, met je schoolaccount in Mijn Vaartveld.\n\n## Is uw kind lang ziek?\n\nDan denkt de zorgcoördinator, Anouk Visser, met u mee over schoolwerk en terugkomen."
-            }
-          },
-          {
             "id": "vv-ziek-07-nllinklist",
             "widgetKey": "nlLinkList",
             "gridX": 8,
-            "gridY": 8,
+            "gridY": 0,
             "gridWidth": 4,
-            "gridHeight": 6,
+            "gridHeight": 16,
             "props": {
               "heading": "Meer praktische zaken",
               "links": [
@@ -558,7 +619,109 @@
                   "label": "Schoolregels",
                   "href": "/praktisch"
                 }
-              ]
+              ],
+              "display": "tinted"
+            }
+          },
+          {
+            "id": "vv-ziek-02-nlparagraph",
+            "widgetKey": "nlParagraph",
+            "gridX": 0,
+            "gridY": 1,
+            "gridWidth": 8,
+            "gridHeight": 1,
+            "props": {
+              "text": "Is uw kind ziek? Meld het voor 08.15 uur. Dat gaat het snelst in Mijn Zuiddrecht: de mentor en de docenten zien uw melding meteen."
+            }
+          },
+          {
+            "id": "vv-ziek-03-nlalert",
+            "widgetKey": "nlAlert",
+            "gridX": 0,
+            "gridY": 2,
+            "gridWidth": 8,
+            "gridHeight": 2,
+            "props": {
+              "kind": "info",
+              "heading": "Melden duurt een minuut",
+              "text": "U logt in met DigiD. Liever bellen? Dat kan op schooldagen vanaf 07.45 uur via 0180 000 400."
+            }
+          },
+          {
+            "id": "vv-ziek-04-nlbuttonlink",
+            "widgetKey": "nlButtonLink",
+            "gridX": 0,
+            "gridY": 4,
+            "gridWidth": 3,
+            "gridHeight": 1,
+            "props": {
+              "label": "Ziek melden",
+              "href": "/mijn",
+              "kind": "primary"
+            }
+          },
+          {
+            "id": "vv-ziek-05a-nlheading",
+            "widgetKey": "nlHeading",
+            "gridX": 0,
+            "gridY": 5,
+            "gridWidth": 8,
+            "gridHeight": 1,
+            "props": {
+              "text": "Wat meldt u hoe?",
+              "level": 2
+            }
+          },
+          {
+            "id": "vv-ziek-05-nltable",
+            "widgetKey": "nlTable",
+            "gridX": 0,
+            "gridY": 6,
+            "gridWidth": 8,
+            "gridHeight": 4,
+            "props": {
+              "caption": "Wat meldt u hoe?",
+              "columns": [
+                "Wat is er",
+                "Wat u doet",
+                "Wanneer"
+              ],
+              "rows": [
+                [
+                  "Uw kind is ziek",
+                  "Ziek melden in Mijn Zuiddrecht of bellen",
+                  "Op de eerste dag, voor 08.15 uur"
+                ],
+                [
+                  "Uw kind is weer beter",
+                  "Beter melden in Mijn Zuiddrecht",
+                  "Op de dag dat uw kind weer naar school gaat"
+                ],
+                [
+                  "Dokter, tandarts of orthodontist",
+                  "De afspraak doorgeven in Mijn Zuiddrecht",
+                  "Minstens een dag van tevoren"
+                ],
+                [
+                  "Een bijzondere dag, zoals een bruiloft",
+                  "Verlof aanvragen bij de teamleider",
+                  "Minstens twee weken van tevoren"
+                ]
+              ],
+              "display": "boxed",
+              "captionVisible": false,
+              "rowHeaders": true
+            }
+          },
+          {
+            "id": "vv-ziek-06-markdown",
+            "widgetKey": "markdown",
+            "gridX": 0,
+            "gridY": 10,
+            "gridWidth": 8,
+            "gridHeight": 6,
+            "props": {
+              "markdown": "## Ziek op de dag van een toets\n\nMeld uw kind ziek voordat de toets begint. Dan mag uw kind de toets inhalen. De docent spreekt daarvoor een moment af. Zonder melding telt de toets als gemist.\n\n## Afwezig zonder melding\n\nStaat uw kind afwezig en hebben wij geen melding? Dan krijgt u dezelfde dag een bericht in Mijn Zuiddrecht. De mentor neemt contact op als het vaker gebeurt. Bij 16 uur afwezigheid zonder geldige reden in vier weken moet de school dit melden bij de leerplichtambtenaar van de gemeente Zuiddrecht.\n\n## 18 jaar of ouder?\n\nDan meld je jezelf ziek, met je schoolaccount in Mijn Zuiddrecht.\n\n## Is uw kind lang ziek?\n\nDan denkt de zorgcoördinator, Anouk Visser, met u mee over schoolwerk en terugkomen."
             }
           }
         ]
@@ -567,7 +730,7 @@
     {
       "route": "/nieuws",
       "title": "Nieuws",
-      "summary": "Nieuws van Vaartveld College.",
+      "summary": "Nieuws van Zuiddrecht College.",
       "body": {
         "type": "grid",
         "widgets": [
@@ -579,14 +742,33 @@
             "gridWidth": 8,
             "gridHeight": 8,
             "props": {
+              "sectionHref": "/zoeken",
+              "sectionLabel": "Nieuws en documenten",
+              "kindLabel": "Nieuws",
               "backLabel": "Terug naar het nieuws"
+            }
+          },
+          {
+            "id": "vv-nieuws-03-nlsignin",
+            "widgetKey": "nlSignIn",
+            "gridX": 8,
+            "gridY": 0,
+            "gridWidth": 4,
+            "gridHeight": 3,
+            "props": {
+              "heading": "Kom je ook?",
+              "display": "card",
+              "intro": "Meld je aan met je ouders, dan weten wij hoeveel stoelen er nodig zijn. Je logt eerst in bij Mijn Zuiddrecht.",
+              "buttonLabel": "Aanmelden voor de avond",
+              "signInHref": "/mijn",
+              "tone": "light"
             }
           },
           {
             "id": "vv-nieuws-02-nlnewslist",
             "widgetKey": "nlNewsList",
             "gridX": 8,
-            "gridY": 0,
+            "gridY": 3,
             "gridWidth": 4,
             "gridHeight": 8,
             "props": {
@@ -595,22 +777,6 @@
               "featured": false,
               "display": "compact",
               "articleRoute": "/nieuws"
-            }
-          },
-          {
-            "id": "vv-nieuws-03-nlsignin",
-            "widgetKey": "nlSignIn",
-            "gridX": 0,
-            "gridY": 8,
-            "gridWidth": 12,
-            "gridHeight": 3,
-            "props": {
-              "heading": "Kom je ook?",
-              "display": "card",
-              "intro": "Meld je aan met je ouders, dan weten wij hoeveel stoelen er nodig zijn. Je logt eerst in bij Mijn Vaartveld.",
-              "buttonLabel": "Aanmelden voor de avond",
-              "signInHref": "/mijn",
-              "tone": "plain"
             }
           }
         ]
@@ -647,18 +813,27 @@
             }
           },
           {
-            "id": "vv-zoeken-03-nlnewslist",
-            "widgetKey": "nlNewsList",
+            "id": "vv-zoeken-03-nlcatalogue",
+            "widgetKey": "nlCatalogue",
             "gridX": 0,
             "gridY": 2,
             "gridWidth": 12,
-            "gridHeight": 6,
+            "gridHeight": 8,
             "props": {
-              "heading": "Nieuws",
-              "limit": 12,
-              "featured": false,
-              "showAudience": true,
-              "articleRoute": "/nieuws"
+              "types": [
+                "news",
+                "event"
+              ],
+              "newsRoute": "/nieuws",
+              "sort": "dateDesc",
+              "searchLabel": "Zoek in het nieuws en de agenda",
+              "placeholder": "Bijvoorbeeld toetsweek",
+              "kindFacet": "Soort",
+              "audienceFacet": "Voor wie",
+              "labelHidden": true,
+              "facetDisplay": {
+                "Voor wie": "radio"
+              }
             }
           }
         ]
@@ -725,7 +900,7 @@
     {
       "route": "/praktisch/vakanties",
       "title": "Vakanties en vrije dagen",
-      "summary": "Herfstvakantie van zaterdag 17 tot en met zondag 25 oktober 2026. Toetsweek 1 voor de bovenbouw is van 9 tot en met 13 november.",
+      "summary": "Vakantie van zaterdag 17 tot en met zondag 25 oktober 2026. Toetsweek 1 voor de bovenbouw is van 9 tot en met 13 november.",
       "body": {
         "type": "grid",
         "widgets": [
@@ -749,7 +924,7 @@
             "gridWidth": 12,
             "gridHeight": 1,
             "props": {
-              "text": "Herfstvakantie van zaterdag 17 tot en met zondag 25 oktober 2026. Toetsweek 1 voor de bovenbouw is van 9 tot en met 13 november."
+              "text": "Vakantie van zaterdag 17 tot en met zondag 25 oktober 2026. Toetsweek 1 voor de bovenbouw is van 9 tot en met 13 november."
             }
           }
         ]
@@ -791,7 +966,7 @@
     {
       "route": "/onze-school",
       "title": "Onze school",
-      "summary": "Vaartveld College is de school voor havo en vwo aan de vaart in Zuiddrecht. Hier leer je kiezen, proberen en doorzetten.",
+      "summary": "Zuiddrecht College is de school voor havo en vwo aan de vaart. Hier leer je kiezen, proberen en doorzetten.",
       "body": {
         "type": "grid",
         "widgets": [
@@ -815,7 +990,7 @@
             "gridWidth": 12,
             "gridHeight": 1,
             "props": {
-              "text": "Vaartveld College is de school voor havo en vwo aan de vaart in Zuiddrecht. Hier leer je kiezen, proberen en doorzetten."
+              "text": "Zuiddrecht College is de school voor havo en vwo aan de vaart. Hier leer je kiezen, proberen en doorzetten."
             }
           }
         ]
@@ -900,6 +1075,22 @@
             "props": {
               "text": "Kom kennismaken op een open dag of loop een ochtend mee in de brugklas."
             }
+          },
+          {
+            "id": "vv-aanmelden-03-nlsignin",
+            "widgetKey": "nlSignIn",
+            "gridX": 0,
+            "gridY": 2,
+            "gridWidth": 12,
+            "gridHeight": 3,
+            "props": {
+              "heading": "Uw kind aanmelden voor klas 1",
+              "display": "card",
+              "intro": "U meldt uw kind aan met DigiD. Daarna vult u de naam, de geboortedatum en de huidige school van uw kind in. U krijgt bericht als de school een intakegesprek wil.",
+              "buttonLabel": "Inloggen met DigiD en aanmelden",
+              "signInHref": "/mijn/learniq/parentApplication",
+              "tone": "plain"
+            }
           }
         ]
       }
@@ -907,7 +1098,7 @@
     {
       "route": "/contact",
       "title": "Contact en lestijden",
-      "summary": "Vaartlaan 40, Zuiddrecht. Telefoon: [telefoonnummer]. E-mail: [e-mailadres]. Op schooldagen zijn we bereikbaar van 08.00 tot 16.30 uur.",
+      "summary": "Vaartlaan 40, Zuiddrecht. Telefoon: 0180 000 400. E-mail: info@zuiddrecht-college.example. Op schooldagen zijn we bereikbaar van 08.00 tot 16.30 uur.",
       "body": {
         "type": "grid",
         "widgets": [
@@ -931,7 +1122,7 @@
             "gridWidth": 12,
             "gridHeight": 1,
             "props": {
-              "text": "Vaartlaan 40, Zuiddrecht. Telefoon: [telefoonnummer]. E-mail: [e-mailadres]. Op schooldagen zijn we bereikbaar van 08.00 tot 16.30 uur."
+              "text": "Vaartlaan 40, Zuiddrecht. Telefoon: 0180 000 400. E-mail: info@zuiddrecht-college.example. Op schooldagen zijn we bereikbaar van 08.00 tot 16.30 uur."
             }
           }
         ]
@@ -973,7 +1164,7 @@
     {
       "route": "/privacy",
       "title": "Privacy",
-      "summary": "Vaartveld College is een voorbeeldschool. Op deze website staan geen echte gegevens van leerlingen of ouders.",
+      "summary": "Zuiddrecht College is een voorbeeldschool. Op deze website staan geen echte gegevens van leerlingen of ouders.",
       "body": {
         "type": "grid",
         "widgets": [
@@ -997,7 +1188,7 @@
             "gridWidth": 12,
             "gridHeight": 1,
             "props": {
-              "text": "Vaartveld College is een voorbeeldschool. Op deze website staan geen echte gegevens van leerlingen of ouders."
+              "text": "Zuiddrecht College is een voorbeeldschool. Op deze website staan geen echte gegevens van leerlingen of ouders."
             }
           }
         ]
@@ -1070,6 +1261,28 @@
       }
     }
   ],
+  "events": [
+    {
+      "title": "Informatieavond profielkeuze, klas 3",
+      "description": "De decaan legt uit wat een profiel is en wanneer je kiest. Daarna loop je met je ouders langs de vier profielen.",
+      "start": "2026-11-03T19:30:00+01:00",
+      "end": "2026-11-03T21:00:00+01:00",
+      "location": "Aula van Zuiddrecht College, Vaartlaan 40",
+      "target": {
+        "schoolRef": "ee020001-0000-4000-8000-000000000001"
+      },
+      "rsvpEnabled": true,
+      "rsvpBy": [
+        "guardian",
+        "learner"
+      ],
+      "askSeats": true,
+      "maxSeatsPerAnswer": 3,
+      "capacity": 300,
+      "signupDeadline": "2026-10-30",
+      "authorRef": "vo-decaan-01"
+    }
+  ],
   "news": [
     {
       "title": "Informatieavond profielkeuze op dinsdag 3 november",
@@ -1079,8 +1292,9 @@
       "target": {
         "schoolRef": "ee020001-0000-4000-8000-000000000001"
       },
-      "body": "In klas 3 kies je een profiel: de vakken waarin je examen doet. Op deze avond hoor je met je ouders hoe dat gaat en wat je met elk profiel kunt.\n\n- **Wanneer:** dinsdag 3 november 2026, 19.30 tot 21.00 uur\n- **Waar:** aula van Vaartveld College, Vaartlaan 40\n- **Voor wie:** leerlingen van 3 havo en 3 vwo en hun ouders\n- **Aanmelden:** tot en met vrijdag 30 oktober\n\nDe decaan legt uit wat een profiel is en wanneer je kiest. Daarna loop je langs de vier profielen. Je kiest niet op deze avond. In december en januari praat je met je mentor en de decaan. Je voorlopige keuze geef je door in februari. Een vraag? Mail de decaan, Marloes Peters, via [e-mailadres decaan].",
-      "audienceLabel": "klas 3 havo en vwo"
+      "body": "In klas 3 kies je een profiel: de vakken waarin je examen doet. Op deze avond hoor je met je ouders hoe dat gaat en wat je met elk profiel kunt.\n\n- **Wanneer:** dinsdag 3 november 2026, 19.30 tot 21.00 uur\n- **Waar:** aula van Zuiddrecht College, Vaartlaan 40\n- **Voor wie:** leerlingen van 3 havo en 3 vwo en hun ouders\n- **Aanmelden:** tot en met vrijdag 30 oktober\n\nDe decaan legt uit wat een profiel is en wanneer je kiest. Daarna loop je langs de vier profielen. Je kiest niet op deze avond. In december en januari praat je met je mentor en de decaan. Je voorlopige keuze geef je door in februari. Een vraag? Mail de decaan, Marloes Peters, via m.peters@zuiddrecht-college.example.",
+      "audienceLabel": "klas 3 havo en vwo",
+      "event": "Informatieavond profielkeuze, klas 3"
     },
     {
       "title": "Toetsweek 1: het rooster staat online",
@@ -1090,7 +1304,7 @@
       "target": {
         "schoolRef": "ee020001-0000-4000-8000-000000000001"
       },
-      "body": "De eerste toetsweek is van 9 tot en met 13 november. Je vindt je eigen rooster in Mijn Vaartveld.",
+      "body": "De eerste toetsweek is van 9 tot en met 13 november. Je vindt je eigen rooster in Mijn Zuiddrecht.",
       "audienceLabel": "klas 4, 5 en 6"
     },
     {
@@ -1121,7 +1335,7 @@
       "target": {
         "schoolRef": "ee020001-0000-4000-8000-000000000001"
       },
-      "body": "Elke week is er steunles voor wiskunde, Engels en Nederlands. Je schrijft je in via Mijn Vaartveld."
+      "body": "Elke week is er steunles voor wiskunde, Engels en Nederlands. Je schrijft je in via Mijn Zuiddrecht."
     },
     {
       "title": "Welkom terug: de eerste schoolweek in het kort",
@@ -1137,14 +1351,16 @@
   "accounts": [
     {
       "userId": "vo-docent-01",
-      "displayName": "Sanne Kramer",
+      "displayName": "Pieter Jansen",
+      "email": "pieter.jansen@zuiddrechtcollege.example",
       "groups": [
         "instructors"
       ]
     },
     {
       "userId": "vo-docent-07",
-      "displayName": "Emre Demir",
+      "displayName": "Sander Bos",
+      "email": "sander.bos@zuiddrechtcollege.example",
       "groups": [
         "instructors"
       ]
@@ -1152,20 +1368,23 @@
     {
       "userId": "vo-docent-13",
       "displayName": "Thomas de Boer",
+      "email": "thomas.de.boer@zuiddrechtcollege.example",
       "groups": [
         "instructors"
       ]
     },
     {
       "userId": "vo-docent-03",
-      "displayName": "Ingrid Jansen",
+      "displayName": "Fatma Yildiz",
+      "email": "fatma.yildiz@zuiddrechtcollege.example",
       "groups": [
         "instructors"
       ]
     },
     {
       "userId": "vo-docent-10",
-      "displayName": "Arjen Willems",
+      "displayName": "Joost Willems",
+      "email": "joost.willems@zuiddrechtcollege.example",
       "groups": [
         "instructors"
       ]
@@ -1173,6 +1392,7 @@
     {
       "userId": "vo-docent-14",
       "displayName": "Ellen Hendriks",
+      "email": "ellen.hendriks@zuiddrechtcollege.example",
       "groups": [
         "instructors"
       ]
@@ -1180,6 +1400,7 @@
     {
       "userId": "vo-docent-12",
       "displayName": "Wouter Mulder",
+      "email": "wouter.mulder@zuiddrechtcollege.example",
       "groups": [
         "instructors"
       ]
@@ -1187,6 +1408,7 @@
     {
       "userId": "vo-docent-11",
       "displayName": "Naima Vos",
+      "email": "naima.vos@zuiddrechtcollege.example",
       "groups": [
         "instructors"
       ]
@@ -1194,6 +1416,7 @@
     {
       "userId": "vo-docent-19",
       "displayName": "Bart Dijkstra",
+      "email": "bart.dijkstra@zuiddrechtcollege.example",
       "groups": [
         "instructors"
       ]
@@ -1201,6 +1424,15 @@
     {
       "userId": "vo-docent-21",
       "displayName": "Youssef El Idrissi",
+      "email": "youssef.el.idrissi@zuiddrechtcollege.example",
+      "groups": [
+        "instructors"
+      ]
+    },
+    {
+      "userId": "vo-docent-15",
+      "displayName": "Anouk Smit",
+      "email": "anouk.smit@zuiddrechtcollege.example",
       "groups": [
         "instructors"
       ]
@@ -1208,6 +1440,7 @@
     {
       "userId": "vo-teamleider-02",
       "displayName": "Jeroen Smit",
+      "email": "jeroen.smit@zuiddrechtcollege.example",
       "groups": [
         "team-leads"
       ]
@@ -1215,6 +1448,7 @@
     {
       "userId": "vo-zorgcoordinator-01",
       "displayName": "Anouk Visser",
+      "email": "anouk.visser@zuiddrechtcollege.example",
       "groups": [
         "coordinators"
       ]
@@ -1222,14 +1456,52 @@
     {
       "userId": "vo-decaan-01",
       "displayName": "Marloes Peters",
+      "email": "marloes.peters@zuiddrechtcollege.example",
       "groups": [
         "coordinators"
       ]
     },
     {
+      "userId": "vo-vertrouwenspersoon-01",
+      "displayName": "Pieter Jansen",
+      "email": "vertrouwenspersoon@zuiddrechtcollege.example",
+      "groups": [
+        "confidential-counsellors"
+      ]
+    },
+    {
+      "userId": "vo-administratie-01",
+      "displayName": "Hatice Kamilleveld",
+      "email": "hatice.kamilleveld@zuiddrechtcollege.example",
+      "groups": [
+        "administration-managers"
+      ]
+    },
+    {
+      "userId": "vo-ouder-227",
+      "displayName": "Marieke de Jong",
+      "email": "marieke.de.jong@mail.example",
+      "groups": [
+        "guardians"
+      ],
+      "portal": {
+        "audience": "parent",
+        "claims": {
+          "guardianRef": "ee02000a-0000-4000-8000-000000000227"
+        }
+      }
+    },
+    {
       "userId": "vo-leerling-121",
-      "displayName": "Noor Bakker",
-      "groups": []
+      "displayName": "Fenna de Jong",
+      "email": "fenna.de.jong@leerling.zuiddrechtcollege.example",
+      "groups": [],
+      "portal": {
+        "audience": "student",
+        "claims": {
+          "learnerRef": "ee02000a-0000-4000-8000-000000000534"
+        }
+      }
     }
   ]
 }

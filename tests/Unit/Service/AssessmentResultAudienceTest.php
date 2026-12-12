@@ -30,6 +30,7 @@ use OCA\OpenRegister\Service\ObjectService;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 
 /**
  * Tests for AssessmentResultAudience::stamp().
@@ -60,7 +61,11 @@ class AssessmentResultAudienceTest extends TestCase {
 	private function makeStamper(bool $throws = false): AssessmentResultAudience {
 		$objectService = $this->createMock(ObjectService::class);
 		$objectService->method('find')->willReturnCallback(
-			function (int|string $id, ?array $_extend = [], bool $files = false, $register = null, $schema = null, bool $_rbac = true) use ($throws) {
+			function (int|string $id, ?ObjectFindOptions $options = null, bool $_rbac = true) use ($throws) {
+				$_extend = $options?->extend ?? [];
+				$files = $options?->files ?? false;
+				$register = $options?->register;
+				$schema = $options?->schema;
 				$this->rbacFlags[] = $_rbac;
 				if ($throws === true) {
 					throw new RuntimeException('down');
@@ -212,4 +217,27 @@ class AssessmentResultAudienceTest extends TestCase {
 		$this->assertFalse($event->isPropagationStopped());
 		$this->assertSame(['teacherIds' => [], 'managerId' => null], $event->getModifiedData());
 	}//end testFailedLookupStampsAnEmptyAudience()
+	/**
+	 * A result without an assessment or learner, or whose assessment, profile
+	 * or manager cannot be found, stamps an empty audience.
+	 *
+	 * @return void
+	 */
+	public function testAnUnresolvableAudienceIsEmpty(): void {
+		$this->seedCourse();
+		$this->db['learner-profile'][] = ['id' => 'lp-2', 'ncUserId' => 'learner-2', 'managerId' => ''];
+		$empty = ['teacherIds' => [], 'managerId' => null];
+
+		foreach (
+			[
+				['assessmentId' => '', 'learnerId' => ''],
+				['assessmentId' => 'exam-gone', 'learnerId' => 'learner-unknown'],
+				['assessmentId' => 'exam-gone', 'learnerId' => 'learner-2'],
+			] as $payload
+		) {
+			$event = $this->event($payload);
+			$this->makeStamper()->stamp($event);
+			$this->assertSame($empty, $event->getModifiedData(), json_encode($payload));
+		}
+	}//end testAnUnresolvableAudienceIsEmpty()
 }//end class

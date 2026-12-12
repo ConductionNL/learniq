@@ -190,12 +190,39 @@ class PeerReviewWorkControllerTest extends TestCase {
 		$routes = require __DIR__ . '/../../../appinfo/routes.php';
 		$byName = [];
 		foreach (($routes['routes'] ?? []) as $route) {
-			$byName[$route['name']] = $route;
+			// Keyed with the postfix: every /api/ route also has a /api/v1/ twin of the same name.
+			$byName[$route['name'] . ($route['postfix'] ?? '')] = $route;
 		}
 
 		self::assertSame('/api/peer-review/{peerReviewId}/work', $byName['peerReviewWork#show']['url'] ?? null);
 		self::assertSame('GET', $byName['peerReviewWork#show']['verb'] ?? null);
 		self::assertSame('/api/peer-review/{peerReviewId}/work/files/{fileId}', $byName['peerReviewWork#file']['url'] ?? null);
 		self::assertSame('GET', $byName['peerReviewWork#file']['verb'] ?? null);
+		self::assertSame('/api/v1/peer-review/{peerReviewId}/work', $byName['peerReviewWork#showV1']['url'] ?? null);
 	}//end testTheRoutesAreRegistered()
+
+	/**
+	 * A file that cannot be read answers 404; a file without a name is
+	 * offered as "file".
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableFileIs404AndANamelessOneIsCalledFile(): void {
+		$broken = $this->createMock(File::class);
+		$broken->method('getContent')->willThrowException(new \RuntimeException('storage gone'));
+		$response = $this->makeController(uid: 'bob', verdict: PeerReviewWorkProjection::ALLOWED, file: ['file' => $broken, 'name' => 'a.pdf'])
+			->file(peerReviewId: 'pr-1', fileId: '12');
+
+		self::assertInstanceOf(JSONResponse::class, $response);
+		self::assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
+		self::assertSame(['error' => 'File could not be read'], $response->getData());
+
+		$file = $this->createMock(File::class);
+		$file->method('getContent')->willReturn('x');
+		$file->method('getMimeType')->willReturn('text/plain');
+		$nameless = $this->makeController(uid: 'bob', verdict: PeerReviewWorkProjection::ALLOWED, file: ['file' => $file, 'name' => ''])
+			->file(peerReviewId: 'pr-1', fileId: '12');
+
+		self::assertSame('attachment; filename="file"; filename*=UTF-8\'\'', $this->rawHeaders($nameless)['Content-Disposition'] ?? null);
+	}//end testAnUnreadableFileIs404AndANamelessOneIsCalledFile()
 }//end class

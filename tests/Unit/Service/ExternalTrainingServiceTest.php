@@ -32,6 +32,8 @@ use OCA\Learniq\Service\ExternalTrainingService;
 use OCA\Learniq\Tests\Support\OrEntityFactory;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
  * Tests for ExternalTrainingService.
@@ -205,7 +207,10 @@ class ExternalTrainingServiceTest extends TestCase {
 		$objectService->expects($this->exactly(2))
 			->method('saveObject')
 			->willReturnCallback(
-				static function (array $object, ?array $extend = [], $register = null, $schema = null) use (&$saved) {
+				static function (array $object, ObjectSaveOptions $options = new ObjectSaveOptions()) use (&$saved) {
+					$extend = $options->extend ?? [];
+					$register = $options->target->register;
+					$schema = $options->target->schema;
 					$saved[] = $object;
 					return OrEntityFactory::make($object, (string)$schema, (string)$register);
 				}
@@ -254,8 +259,9 @@ class ExternalTrainingServiceTest extends TestCase {
 	}//end testBulkRecordRefusesWithoutRequiredFields()
 
 	/**
-	 * The manual-credential payload maps validUntil → expiresAt and uses source manual.
+	 * The manual-credential payload maps validUntil → expiresAt, uses source manual and kind certificate.
 	 *
+	 * @spec openspec/changes/publish-and-sign-as-object-actions/tasks.md#5-tests-and-retirement
 	 * @return void
 	 */
 	public function testBuildManualCredentialPayload(): void {
@@ -274,6 +280,7 @@ class ExternalTrainingServiceTest extends TestCase {
 
 		$this->assertSame('learner-1', $payload['learnerId']);
 		$this->assertSame('manual', $payload['source']);
+		$this->assertSame(expected: 'certificate', actual: $payload['kind'], message: 'a kind the Credential schema allows');
 		$this->assertSame('2027-06-10T10:00:00Z', $payload['expiresAt'], 'validUntil maps to expiresAt');
 		$this->assertSame('2026-06-10T10:00:00Z', $payload['issuedAt']);
 		$this->assertSame('NIS2', $payload['regulationSlug']);
@@ -289,7 +296,7 @@ class ExternalTrainingServiceTest extends TestCase {
 		$profileId = '3c9e1f2a-4b5d-4e6f-8a7b-0c1d2e3f4a5b';
 		$objectService = $this->createMock(ObjectService::class);
 		$objectService->method('find')->willReturnCallback(
-			static fn (int|string $id, ?array $_extend = [], bool $files = false, $register = null, $schema = null) => ($schema === 'learner-profile' && $id === $profileId)
+			static fn (int|string $id, ?ObjectFindOptions $options = null) => (($options?->schema) === 'learner-profile' && $id === $profileId)
 				? OrEntityFactory::make(['id' => $profileId, 'ncUserId' => 'r.devries'], 'learner-profile')
 				: null
 		);
@@ -300,4 +307,82 @@ class ExternalTrainingServiceTest extends TestCase {
 		$this->assertSame($profileId, $payload['learnerId']);
 		$this->assertSame('r.devries', $payload['learnerUserId']);
 	}//end testTheManualCredentialCarriesTheProfilesUserId()
+
+	/**
+	 * A revoked or expired credential, and one whose expiry cannot be read,
+	 * do not cover; an unreadable external-record expiry does not either.
+	 *
+	 * @return void
+	 */
+	public function testRevokedExpiredAndUnreadableExpiriesDoNotCover(): void {
+		$now = new DateTimeImmutable(self::NOW);
+		$svc = $this->serviceReturning(
+			[
+				'credential' => [
+					['lifecycle' => 'revoked', 'expiresAt' => '2030-01-01T00:00:00Z'],
+					OrEntityFactory::make(['lifecycle' => 'expired'], 'credential'),
+					['lifecycle' => 'issued', 'expiresAt' => 'not a date'],
+				],
+				'external-training-record' => [['lifecycle' => 'verified', 'validUntil' => 'also not a date']],
+			]
+		);
+
+		$this->assertFalse($svc->isLearnerCovered('learner-1', 'NIS2', $now));
+		$this->assertNull($svc->coveringEvidenceClass('learner-1', 'NIS2', $now));
+
+		$valid = $this->serviceReturning(
+			['credential' => [['lifecycle' => 'revoked'], ['lifecycle' => 'issued', 'expiresAt' => '2030-01-01T00:00:00Z']]]
+		);
+		$this->assertSame('credential', $valid->coveringEvidenceClass('learner-1', 'NIS2', $now), 'a revoked row is skipped, not decisive');
+	}//end testRevokedExpiredAndUnreadableExpiriesDoNotCover()
+
+	/**
+	 * Bulk entry without any learner creates nothing; the optional validity and
+	 * evidence note are copied when given.
+	 *
+	 * @return void
+	 */
+	public function testBulkRecordWithoutLearnersAndWithOptionalFields(): void {
+		$saved = [];
+		$objectService = $this->createMock(ObjectService::class);
+		$objectService->method('saveObject')->willReturnCallback(
+			static function (array $object, ObjectSaveOptions $options = new ObjectSaveOptions()) use (&$saved) {
+				$saved[] = $object;
+				return OrEntityFactory::make($object, (string)$options->target->schema);
+			}
+		);
+		$svc    = new ExternalTrainingService($objectService, $this->createMock(LoggerInterface::class));
+		$shared = [
+			'title' => 'BHV',
+			'provider' => 'Rode Kruis',
+			'completedAt' => '2026-06-10T10:00:00Z',
+			'submittedBy' => 'officer-1',
+			'tenant_id' => 'tenant-a',
+			'validUntil' => '2027-06-10',
+			'evidenceNote' => 'Presentielijst',
+		];
+
+		$this->assertSame('', $svc->bulkRecord(['', ''], $shared));
+		$this->assertSame([], $saved);
+
+		$this->assertNotSame('', $svc->bulkRecord(['learner-1'], $shared));
+		$this->assertSame('2027-06-10', $saved[0]['validUntil']);
+		$this->assertSame('Presentielijst', $saved[0]['evidenceNote']);
+		$this->assertArrayNotHasKey('regulationSlug', $saved[0]);
+	}//end testBulkRecordWithoutLearnersAndWithOptionalFields()
+
+	/**
+	 * A record without a learner reads no profile and carries no user id.
+	 *
+	 * @return void
+	 */
+	public function testAManualCredentialWithoutALearnerReadsNoProfile(): void {
+		$objectService = $this->createMock(ObjectService::class);
+		$objectService->expects($this->never())->method('find');
+		$svc = new ExternalTrainingService($objectService, $this->createMock(LoggerInterface::class));
+
+		$payload = $svc->buildManualCredentialPayload(['completedAt' => '2026-06-10T10:00:00Z'], 'officer-1');
+		$this->assertSame('', $payload['learnerId']);
+		$this->assertNull($payload['learnerUserId']);
+	}//end testAManualCredentialWithoutALearnerReadsNoProfile()
 }//end class

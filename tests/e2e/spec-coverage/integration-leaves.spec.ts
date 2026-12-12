@@ -183,11 +183,13 @@ test.describe('leaf-integrations: calendar, contacts, forms and deck leaves', ()
 			)
 
 			for (const leaf of c.leaves) {
-				// The grid names each item's group after its widget id.
-				const card = page.getByRole('group', {
-					name: leafWidgetId(c.page, leaf.requiredApp),
-					exact: true,
-				})
+				// The grid names each item's group after its widget id; a page in
+				// the board look draws its leaves in the side column instead, as
+				// `cn-detail-page-side-<widget id>`.
+				const widgetId = leafWidgetId(c.page, leaf.requiredApp)
+				const card = page
+					.getByRole('group', { name: widgetId, exact: true })
+					.or(page.getByTestId(`cn-detail-page-side-${widgetId}`))
 				await expect
 					.poll(
 						async () => {

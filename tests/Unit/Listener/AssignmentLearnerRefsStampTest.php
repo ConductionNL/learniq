@@ -23,7 +23,7 @@ declare(strict_types=1);
 
 namespace OCA\Learniq\Tests\Unit\Listener;
 
-use OCA\Learniq\AppInfo\Registrar\IntegrityListenerRegistrar;
+use OCA\Learniq\Listener\Registrar\IntegrityListenerRegistrar;
 use OCA\Learniq\Listener\AssignmentLearnerRefsStamp;
 use OCA\Learniq\Service\ListenerSchemaResolver;
 use OCA\Learniq\Tests\Support\OrEntityFactory;
@@ -32,6 +32,8 @@ use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
+use OCP\EventDispatcher\Event;
+use RuntimeException;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
@@ -93,6 +95,20 @@ class AssignmentLearnerRefsStampTest extends TestCase {
 	}//end testAGroupAssignmentGetsItsPupils()
 
 	/**
+	 * A lesson of the group gets the group's pupils too, so a guardian's
+	 * child page can say what comes next today (wilgenboom/Detail).
+	 *
+	 * @return void
+	 */
+	public function testAGroupSessionGetsItsPupils(): void {
+		$stamp = $this->makeStamp(slug: 'session');
+		$event = new ObjectCreatingEvent(OrEntityFactory::make(['title' => 'Gym', 'cohortId' => 'groep-7'], 'session'));
+		$stamp->handle($event);
+
+		self::assertSame(['lp-1', 'lp-2'], $event->getModifiedData()['learnerRefs']);
+	}//end testAGroupSessionGetsItsPupils()
+
+	/**
 	 * Moving an assignment to another group stamps that group's pupils.
 	 *
 	 * @return void
@@ -150,6 +166,29 @@ class AssignmentLearnerRefsStampTest extends TestCase {
 
 		self::assertSame(['lp-1'], $event->getModifiedData()['learnerRefs']);
 	}//end testAReadErrorKeepsTheStoredList()
+
+	/**
+	 * Other events, a refused write and a schema that cannot be told are left alone without a read.
+	 *
+	 * @return void
+	 */
+	public function testOtherEventsRefusedWritesAndUnknownSchemasAreUntouched(): void {
+		$this->makeStamp()->handle(new Event());
+
+		$refused = new ObjectCreatingEvent(OrEntityFactory::make(['title' => 'Rekenen', 'cohortId' => 'groep-7'], 'assignment'));
+		$refused->stopPropagation();
+		$this->makeStamp()->handle($refused);
+		self::assertSame([], $refused->getModifiedData());
+		self::assertSame([], $this->store->reads);
+
+		$schemaResolver = $this->createMock(ListenerSchemaResolver::class);
+		$schemaResolver->method('guardSchemaSlug')->willThrowException(new RuntimeException('no schema'));
+		$objectService = $this->createMock(ObjectService::class);
+		$objectService->expects($this->never())->method('findAll');
+		$unknown = new ObjectCreatingEvent(OrEntityFactory::make(['title' => 'Rekenen', 'cohortId' => 'groep-7'], 'assignment'));
+		(new AssignmentLearnerRefsStamp(schemaResolver: $schemaResolver, objectService: $objectService, logger: new NullLogger()))->handle($unknown);
+		self::assertSame([], $unknown->getModifiedData());
+	}//end testOtherEventsRefusedWritesAndUnknownSchemasAreUntouched()
 
 	/**
 	 * The stamp is wired on both create and update, asserted from the caller.

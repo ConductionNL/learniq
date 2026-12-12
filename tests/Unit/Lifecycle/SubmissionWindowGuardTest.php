@@ -240,6 +240,28 @@ class SubmissionWindowGuardTest extends TestCase {
 	}//end testNoLateWorkRefusesBothAfterTheWindow()
 
 	/**
+	 * A hand-in after the deadline on an assignment that takes no late work is
+	 * refused, and the refusal says why in words.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/assignments/spec.md#requirement-a-hand-in-after-the-deadline-is-refused-when-late-work-is-not-accepted
+	 */
+	public function testALateHandInIsRefusedWithTheReason(): void {
+		$guard = $this->makeGuard(assignment: $this->assignment(offset: '-1 hour', allowLate: false));
+
+		foreach (['submit' => 'submitted', 'submitLate' => 'late'] as $transition => $state) {
+			$verdict = $guard->check(object: $this->submission(target: $state), action: $transition, userId: 'alice');
+			self::assertFalse(condition: $verdict->isAllowed(), message: $transition);
+			self::assertSame(
+				expected: 'The deadline has passed and this assignment does not accept late work.',
+				actual: $verdict->getMessage(),
+				message: $transition
+			);
+		}
+	}//end testALateHandInIsRefusedWithTheReason()
+
+	/**
 	 * An assignment without a deadline has no late hand-in.
 	 *
 	 * @return void
@@ -349,4 +371,70 @@ class SubmissionWindowGuardTest extends TestCase {
 		self::assertSame('draft', $transitions[SubmissionWindowGuard::LATE_ACTION]['from'] ?? null);
 		self::assertSame(SubmissionWindowGuard::class, $transitions[SubmissionWindowGuard::LATE_ACTION]['requires'] ?? null);
 	}//end testRegisterDeclaresSubmitLateIntoLate()
+
+	/**
+	 * A submission without an assignment link is refused before any lookup.
+	 *
+	 * @return void
+	 */
+	public function testASubmissionWithoutAnAssignmentLinkIsRefused(): void {
+		$objectService = $this->createMock(ObjectService::class);
+		$objectService->expects($this->never())->method('findAll');
+		$guard = new SubmissionWindowGuard(
+			objectService: $objectService,
+			logger: $this->createMock(LoggerInterface::class),
+			groupManager: $this->createMock(IGroupManager::class)
+		);
+
+		$verdict = $guard->check(['id' => 'submission-1', 'assignmentId' => '', 'learnerIds' => ['alice']], 'submit', 'alice');
+
+		self::assertDenied($verdict);
+		self::assertSame(SubmissionWindowGuard::DENY_NO_ASSIGNMENT_LINK, $verdict->getMessage());
+	}//end testASubmissionWithoutAnAssignmentLinkIsRefused()
+
+	/**
+	 * An assignment served as an ObjectEntity is read through its serialised form.
+	 *
+	 * @return void
+	 */
+	public function testAnAssignmentEntityIsSerialisedBeforeItsWindowIsRead(): void {
+		$objectService = $this->createMock(ObjectService::class);
+		$objectService->method('findAll')->willReturn(
+			[\OCA\Learniq\Tests\Support\OrEntityFactory::make($this->assignment('-1 hour', false), 'assignment')]
+		);
+		$guard = new SubmissionWindowGuard(
+			objectService: $objectService,
+			logger: $this->createMock(LoggerInterface::class),
+			groupManager: $this->createMock(IGroupManager::class)
+		);
+
+		$verdict = $guard->check($this->submission('submitted'), 'submit', 'alice');
+
+		self::assertDenied($verdict);
+		self::assertSame(SubmissionWindowGuard::DENY_LATE_NOT_ACCEPTED, $verdict->getMessage());
+	}//end testAnAssignmentEntityIsSerialisedBeforeItsWindowIsRead()
+
+	/**
+	 * Through checkTransition() the assignment link and learners come from the
+	 * stored submission, so a payload that renames the learner cannot pass.
+	 *
+	 * @return void
+	 */
+	public function testTheStoredLearnersDecideThroughTheTransition(): void {
+		$stored = new \OCA\OpenRegister\Db\ObjectEntity();
+		$stored->setObject($this->submission('draft'));
+		$payload = array_merge($this->submission('submitted'), ['learnerIds' => ['mallory']]);
+		$guard = $this->makeGuard($this->assignment(''));
+
+		self::assertAllowed(
+			$guard->checkTransition(
+				new \OCA\OpenRegister\Lifecycle\LifecycleGuardContext(object: $payload, stored: $stored, action: 'submit', userId: 'alice')
+			)
+		);
+		self::assertDenied(
+			$guard->checkTransition(
+				new \OCA\OpenRegister\Lifecycle\LifecycleGuardContext(object: $payload, stored: $stored, action: 'submit', userId: 'mallory')
+			)
+		);
+	}//end testTheStoredLearnersDecideThroughTheTransition()
 }//end class

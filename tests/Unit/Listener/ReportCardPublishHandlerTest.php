@@ -38,6 +38,7 @@ use OCA\Learniq\Tests\Support\RegisterFaithfulStore;
 use OCP\AppFramework\Utility\ITimeFactory;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
  * Tests for ReportCardPublishHandler::handle().
@@ -96,7 +97,10 @@ class ReportCardPublishHandlerTest extends TestCase {
 		);
 
 		$objectService->method('saveObject')->willReturnCallback(
-			function (array|ObjectEntity $object, ?array $extend = [], $register = null, $schema = null): ObjectEntity {
+			function (array|ObjectEntity $object, ObjectSaveOptions $options = new ObjectSaveOptions()): ObjectEntity {
+				$extend = $options->extend ?? [];
+				$register = $options->target->register;
+				$schema = $options->target->schema;
 				$data = ($object instanceof ObjectEntity) ? $object->jsonSerialize() : $object;
 				$this->savedObjects[] = [
 					'register' => (string)$register,
@@ -227,4 +231,87 @@ class ReportCardPublishHandlerTest extends TestCase {
 		self::assertCount(0, $notificationSaves);
 
 	}//end testUnresolvableProfileYieldsNoNotifications()
+	/**
+	 * An empty entry in parentIds is skipped; a card without a learner fans out nothing.
+	 *
+	 * @return void
+	 */
+	public function testEmptyParentIdsAndLearnerlessCardsAreSkipped(): void {
+		$now = new DateTime('2026-07-13T09:00:00+00:00');
+		$handler = $this->makeHandler(
+			profiles: ['learner-1' => ['parentIds' => ['', 'parent-3', null], 'givenName' => '  Sem ']],
+			now: $now
+		);
+
+		$handler->handle($this->makeEvent(['uuid' => 'card-2', 'learnerId' => 'learner-1', 'tenant_id' => 'tenant-b']));
+		$handler->handle($this->makeEvent(['id' => 'card-3', 'learnerId' => '', 'tenant_id' => 'tenant-b']));
+
+		$notificationSaves = array_values(array_filter($this->savedObjects, static fn ($s) => $s['schema'] === 'report-card-parent-notification'));
+		self::assertCount(1, $notificationSaves);
+		self::assertSame('parent-3', $notificationSaves[0]['object']['recipient']);
+		self::assertSame('card-2', $notificationSaves[0]['object']['sourceId']);
+		self::assertSame('card-2-parent-parent-3', $notificationSaves[0]['object']['idempotencyKey']);
+		self::assertNull($notificationSaves[0]['object']['learnerRef']);
+		self::assertSame('Het rapport van Sem staat klaar', $notificationSaves[0]['object']['subject']);
+		self::assertSame($now->format(\DATE_ATOM), $notificationSaves[0]['object']['visibleFrom']);
+		self::assertCount(1, $this->store->reads, 'A card without a learner reads no profile.');
+
+	}//end testEmptyParentIdsAndLearnerlessCardsAreSkipped()
+
+	/**
+	 * The handler over a subject-rows writer double and a register without profiles.
+	 *
+	 * @param \OCA\Learniq\Kernel\Contracts\ReportSubjectGradeRowsInterface $rows   The writer.
+	 * @param \OCA\Learniq\Tests\Support\CapturingLogger                    $logger The logger.
+	 *
+	 * @return ReportCardPublishHandler
+	 */
+	private function handlerOver(\OCA\Learniq\Kernel\Contracts\ReportSubjectGradeRowsInterface $rows, \OCA\Learniq\Tests\Support\CapturingLogger $logger): ReportCardPublishHandler {
+		$objectService = $this->createMock(ObjectService::class);
+		$objectService->method('findAll')->willReturn([]);
+
+		return new ReportCardPublishHandler(
+			$objectService,
+			$this->createMock(ITimeFactory::class),
+			$logger,
+			\OCA\Learniq\Tests\Support\TransitionScope::resolver(),
+			$this->createMock(\OCP\L10N\IFactory::class),
+			$rows
+		);
+	}//end handlerOver()
+
+	/**
+	 * A failing subject-row write is logged with the card id and does not throw.
+	 *
+	 * @return void
+	 */
+	public function testAFailingSubjectRowWriteIsLogged(): void {
+		$rows = $this->createMock(\OCA\Learniq\Kernel\Contracts\ReportSubjectGradeRowsInterface::class);
+		$rows->expects(self::once())->method('replace')->willThrowException(new \RuntimeException('schema missing'));
+		$logger = new \OCA\Learniq\Tests\Support\CapturingLogger();
+
+		$this->handlerOver($rows, $logger)->handle($this->makeEvent(['id' => 'card-9', 'learnerId' => 'learner-9']));
+
+		$warnings = array_values(array_filter($logger->records, static fn (array $r): bool => $r['level'] === 'warning'));
+		self::assertSame([['id' => 'card-9', 'msg' => 'schema missing']], array_column($warnings, 'context'));
+	}//end testAFailingSubjectRowWriteIsLogged()
+
+	/**
+	 * Another event, or a report card moving to another state, writes nothing.
+	 *
+	 * @return void
+	 */
+	public function testOtherEventsAndStatesWriteNothing(): void {
+		$rows = $this->createMock(\OCA\Learniq\Kernel\Contracts\ReportSubjectGradeRowsInterface::class);
+		$rows->expects(self::never())->method('replace');
+		$handler = $this->handlerOver($rows, new \OCA\Learniq\Tests\Support\CapturingLogger());
+
+		$handler->handle(new \OCP\EventDispatcher\Event());
+
+		$event = $this->createMock(ObjectTransitionedEvent::class);
+		$event->method('getRegister')->willReturn('learniq');
+		$event->method('getSchema')->willReturn('report-card');
+		$event->method('getTo')->willReturn('published-to-learner');
+		$handler->handle($event);
+	}//end testOtherEventsAndStatesWriteNothing()
 }//end class

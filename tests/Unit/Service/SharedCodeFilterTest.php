@@ -150,4 +150,19 @@ class SharedCodeFilterTest extends TestCase {
 
 		self::assertSame($training, $this->filter(rows: [], fails: true)->withoutCodesHeldElsewhere(data: $training));
 	}//end testAFailedReadKeepsEveryRow()
+
+	/**
+	 * A descriptor without regulations is left as it is, and a row without a code is always kept.
+	 *
+	 * @return void
+	 */
+	public function testNoRegulationsOrARowWithoutACodeIsKept(): void {
+		$none = ['x-openregister' => ['seedData' => ['objects' => ['regulation' => [], 'course' => [['slug' => 'VCA']]]]]];
+		self::assertSame($none, $this->filter(rows: [['slug' => 'VCA', 'id' => 'other']])->withoutCodesHeldElsewhere(data: $none));
+
+		$rows = ['x-openregister' => ['seedData' => ['objects' => ['regulation' => ['not a row', ['title' => 'Zonder code'], ['slug' => 'VCA', 'uuid' => 'mine']]]]]];
+		$kept = $this->filter(rows: [['slug' => 'VCA', 'id' => 'other']])->withoutCodesHeldElsewhere(data: $rows);
+
+		self::assertSame(['not a row', ['title' => 'Zonder code']], $kept['x-openregister']['seedData']['objects']['regulation']);
+	}//end testNoRegulationsOrARowWithoutACodeIsKept()
 }//end class

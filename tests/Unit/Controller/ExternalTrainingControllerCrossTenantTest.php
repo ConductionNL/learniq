@@ -29,7 +29,9 @@ use OCA\Learniq\Controller\ExternalTrainingController;
 use OCA\Learniq\Service\ActionAuthService;
 use OCA\Learniq\Service\CallerTenantResolver;
 use OCA\Learniq\Service\CredentialSigningService;
+use OCA\Learniq\Service\ExternalTrainingCredentialIssuer;
 use OCA\Learniq\Service\ExternalTrainingService;
+use OCA\Learniq\Tests\Support\ContractImplementations;
 use OCA\Learniq\Tests\Support\OrEntityFactory;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -187,12 +189,17 @@ class ExternalTrainingControllerCrossTenantTest extends TestCase {
 		foreach (($class->getConstructor()?->getParameters() ?? []) as $parameter) {
 			$type = $parameter->getType();
 			self::assertInstanceOf(ReflectionNamedType::class, $type);
-			$arguments[$parameter->getName()] = match ($type->getName()) {
+			$arguments[$parameter->getName()] = match (ContractImplementations::concrete($type->getName())) {
 				IUserSession::class => $userSession,
 				ObjectService::class => $objectService,
 				ExternalTrainingService::class => ($training ?? $this->createMock(ExternalTrainingService::class)),
 				CredentialSigningService::class => ($signing ?? $this->createMock(CredentialSigningService::class)),
 				CallerTenantResolver::class => new CallerTenantResolver($config, $objectService),
+				ExternalTrainingCredentialIssuer::class => new ExternalTrainingCredentialIssuer(
+					trainingService: ($training ?? $this->createMock(originalClassName: ExternalTrainingService::class)),
+					signingService: ($signing ?? $this->createMock(originalClassName: CredentialSigningService::class)),
+					objectService: $objectService
+				),
 				// requireAction() returns void on success: the authorised case.
 				ActionAuthService::class => $this->createMock(ActionAuthService::class),
 				default => $this->createStub($type->getName()),

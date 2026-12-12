@@ -13,7 +13,7 @@
  @spec openspec/specs/course-management/spec.md#scenario-the-first-assist-call-asks-for-confirmation
 -->
 <template>
-	<NcDialog
+	<CnDialog
 		:open="true"
 		:name="t('learniq', 'Your text goes to an AI model')"
 		@update:open="
@@ -56,18 +56,19 @@
 				{{ t('learniq', 'Continue') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
-import { NcButton, NcDialog } from '@nextcloud/vue'
+import { CnDialog } from '@conduction/nextcloud-vue'
+import { NcButton } from '@nextcloud/vue'
 
 export default {
 	name: 'LessonAssistNoticeDialog',
 
 	components: {
 		NcButton,
-		NcDialog,
+		CnDialog,
 	},
 
 	emits: ['confirm', 'cancel'],

@@ -36,6 +36,8 @@ use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
  * The marks read and the allocation guard, with the real reader and
@@ -56,10 +58,11 @@ class SubmissionMarkControllerTest extends TestCase {
 	 * @param string|null          $userId The caller, or null for no session.
 	 * @param array<int, string>   $groups The caller's groups.
 	 * @param array<string, mixed> $params The request body.
+	 * @param bool                 $admin  Whether the caller is an admin.
 	 *
 	 * @return SubmissionMarkController
 	 */
-	private function controller(?string $userId, array $groups = [], array $params = []): SubmissionMarkController {
+	private function controller(?string $userId, array $groups = [], array $params = [], bool $admin = false): SubmissionMarkController {
 		$this->store = new RegisterFaithfulStore();
 		$this->store->rows['assignment'] = [['id' => 'asg-1', 'markersPerSubmission' => 2, 'finalGradeRule' => 'average']];
 		$this->store->rows['submission'] = [
@@ -75,10 +78,14 @@ class SubmissionMarkControllerTest extends TestCase {
 			fn (array $config = [], bool $_rbac = true, bool $_multitenancy = true): array => $this->store->findAll($config, $_rbac, $_multitenancy)
 		);
 		$objects->method('saveObject')->willReturnCallback(
-			fn (array $object, ?array $extend = [], $register = null, $schema = null, ?string $uuid = null) => $this->store->save((string)$schema, $object, $uuid)
+			fn (array $object, ObjectSaveOptions $options = new ObjectSaveOptions()) => $this->store->save((string)($options->target->schema), $object, ($options->uuid))
 		);
 		$objects->method('find')->willReturnCallback(
-			function (int|string $id, ?array $_extend = [], bool $files = false, $register = null, $schema = null): ObjectEntity {
+			function (int|string $id, ?ObjectFindOptions $options = null): ObjectEntity {
+				$_extend = $options?->extend ?? [];
+				$files = $options?->files ?? false;
+				$register = $options?->register;
+				$schema = $options?->schema;
 				foreach (($this->store->rows[(string)$schema] ?? []) as $row) {
 					if ($row['id'] === $id) {
 						return OrEntityFactory::make($row, (string)$schema);
@@ -98,7 +105,7 @@ class SubmissionMarkControllerTest extends TestCase {
 
 		$session->method('getUser')->willReturn($user);
 		$groupManager = $this->createMock(IGroupManager::class);
-		$groupManager->method('isAdmin')->willReturn(false);
+		$groupManager->method('isAdmin')->willReturn($admin);
 		$groupManager->method('isInGroup')->willReturnCallback(static fn (string $uid, string $group): bool => in_array($group, $groups, true));
 
 		$request = $this->createMock(IRequest::class);
@@ -170,4 +177,38 @@ class SubmissionMarkControllerTest extends TestCase {
 		self::assertSame(200, $ok->getStatus());
 		self::assertSame('marker-is-learner', $ok->getData()['refused'][0]['reason']);
 	}//end testAllocationIsLimitedToStaffGroups()
+
+	/**
+	 * No session is 401; an admin allocates without a staff group; a body that
+	 * is not a list or a string is read as empty; an unknown hand-in is 404.
+	 *
+	 * @return void
+	 */
+	public function testTheAllocationBodyIsReadDefensively(): void {
+		self::assertSame(['error' => 'unauthorized'], $this->controller(userId: null)->allocate(assignmentId: 'asg-1')->getData());
+
+		$noMarkers = $this->controller(userId: 'root', admin: true, params: ['markerIds' => 'j.devries'])->allocate(assignmentId: 'asg-1');
+		self::assertSame(422, $noMarkers->getStatus());
+		self::assertSame(['error' => 'no-markers'], $noMarkers->getData());
+
+		$everySubmission = $this->controller(userId: 'root', admin: true, params: ['markerIds' => ['j.devries'], 'submissionId' => ['sub-1']])->allocate(assignmentId: 'asg-1');
+		self::assertSame(200, $everySubmission->getStatus());
+		self::assertSame(1, $everySubmission->getData()['submissionsProcessed']);
+
+		$unknown = $this->controller(userId: 'root', admin: true, params: ['markerIds' => ['j.devries'], 'submissionId' => ' nope '])->allocate(assignmentId: 'asg-1');
+		self::assertSame(404, $unknown->getStatus());
+		self::assertSame(['error' => 'not_found'], $unknown->getData());
+	}//end testTheAllocationBodyIsReadDefensively()
+
+	/**
+	 * An empty submission id is not looked up: 404.
+	 *
+	 * @return void
+	 */
+	public function testAnEmptySubmissionIdIsNotFound(): void {
+		$response = $this->controller(userId: 'lead', groups: ['team-leads'])->marks(submissionId: '');
+
+		self::assertSame(404, $response->getStatus());
+		self::assertSame(['error' => 'not_found'], $response->getData());
+	}//end testAnEmptySubmissionIdIsNotFound()
 }//end class

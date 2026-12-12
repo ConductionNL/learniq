@@ -34,6 +34,7 @@ use OCA\OpenRegister\Service\ObjectService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Utility\ITimeFactory;
 use PHPUnit\Framework\TestCase;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 
 /**
  * Tests for PokParentSignatureRule::evaluate().
@@ -64,7 +65,11 @@ class PokParentSignatureRuleTest extends TestCase {
 	private function makeRule(string $today = '2026-09-27'): PokParentSignatureRule {
 		$objectService = $this->createMock(ObjectService::class);
 		$objectService->method('find')->willReturnCallback(
-			function (int|string $id, ?array $_extend = [], bool $files = false, $register = null, $schema = null, bool $_rbac = true) {
+			function (int|string $id, ?ObjectFindOptions $options = null, bool $_rbac = true) {
+				$_extend = $options?->extend ?? [];
+				$files = $options?->files ?? false;
+				$register = $options?->register;
+				$schema = $options?->schema;
 				$this->reads[] = ['schema' => (string)$schema, 'rbac' => $_rbac];
 				$row = $this->rows[(string)$schema][(string)$id] ?? null;
 				if ($row === null) {
@@ -243,4 +248,25 @@ class PokParentSignatureRuleTest extends TestCase {
 		self::assertSame(PokParentSignatureRule::REASON_UNKNOWN_AGE, $result['reason']);
 		self::assertSame([], $result['parentIds']);
 	}//end testAMissingPlacementFailsClosed()
+
+	/**
+	 * An empty placement id is never looked up, an unreadable signing time
+	 * falls back to today, and an impossible date of birth is unknown age.
+	 *
+	 * @return void
+	 */
+	public function testUnreadableInputsFailClosed(): void {
+		$result = $this->makeRule()->evaluate(['id' => 'pok-9', 'version' => 1], null);
+		self::assertSame(['required' => true, 'reason' => PokParentSignatureRule::REASON_UNKNOWN_AGE, 'parentIds' => []], $result);
+		self::assertSame([], $this->reads);
+
+		$pok = $this->seed(birthDate: '2010-01-15');
+		self::assertTrue($this->makeRule(today: '2026-09-27')->evaluate($pok, 'not a timestamp')['required']);
+		self::assertSame(PokParentSignatureRule::REASON_ADULT, $this->makeRule(today: '2028-01-15')->evaluate($pok, 'not a timestamp')['reason']);
+
+		$pok = $this->seed(birthDate: '2009-13-45');
+		$result = $this->makeRule()->evaluate($pok, '2025-08-22T19:05:00+02:00');
+		self::assertSame(PokParentSignatureRule::REASON_UNKNOWN_AGE, $result['reason']);
+		self::assertSame(['ouder-1', 'ouder-2'], $result['parentIds']);
+	}//end testUnreadableInputsFailClosed()
 }//end class

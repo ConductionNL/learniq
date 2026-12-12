@@ -113,4 +113,22 @@ class Cmi5KeyAdminControllerTest extends TestCase {
 			$this->controller(status: ['fingerprint' => 'f', 'publicKey' => 'p'], confirm: '', lastAt: '0', expectGenerate: false)->keyStatus()->getData()
 		);
 	}//end testKeyStatus()
+
+	/**
+	 * A key-pair that cannot be generated is a 500 with the reason, and no generation time is stamped.
+	 *
+	 * @return void
+	 */
+	public function testAFailedGenerationIs500AndStampsNothing(): void {
+		$tokens = $this->createMock(Cmi5LaunchTokenService::class);
+		$tokens->method('keyStatus')->willReturn(null);
+		$tokens->method('generateKeyPair')->willThrowException(new \RuntimeException('OpenSSL could not make a key.'));
+		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig->expects(self::never())->method('setValueString');
+
+		$response = (new Cmi5KeyAdminController(request: $this->createMock(IRequest::class), tokens: $tokens, appConfig: $appConfig))->generateKey();
+
+		self::assertSame(Http::STATUS_INTERNAL_SERVER_ERROR, $response->getStatus());
+		self::assertSame(['error' => 'OpenSSL could not make a key.'], $response->getData());
+	}//end testAFailedGenerationIs500AndStampsNothing()
 }//end class

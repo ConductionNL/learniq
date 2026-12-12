@@ -53,6 +53,7 @@ use RuntimeException;
  * @uses \OCA\Learniq\Service\Accessibility\ConformanceEvidence
  * @uses \OCA\Learniq\Service\Accessibility\WcagCriteriaCatalogue
  * @uses \OCA\Learniq\Service\CsvCellSanitizer
+ * @uses \OCA\Learniq\Support\RowId
  */
 class AccessibilityEvidenceControllerTest extends TestCase {
 
@@ -212,4 +213,19 @@ class AccessibilityEvidenceControllerTest extends TestCase {
 			self::assertCount(1, $reflection->getAttributes(AnonRateLimit::class), $method);
 		}
 	}//end testBothRoutesArePublicAndRateLimited()
+
+	/**
+	 * A statement without an evaluation date names its download "current".
+	 *
+	 * @return void
+	 */
+	public function testAnUndatedStatementDownloadsAsCurrent(): void {
+		$statement = self::published();
+		unset($statement['evaluationDate']);
+
+		$response = $this->controller(statements: [$statement])->evidence();
+
+		self::assertInstanceOf(DataDownloadResponse::class, $response);
+		self::assertStringContainsString('accessibility-evidence-current.json', self::headersOf($response)['Content-Disposition']);
+	}//end testAnUndatedStatementDownloadsAsCurrent()
 }//end class

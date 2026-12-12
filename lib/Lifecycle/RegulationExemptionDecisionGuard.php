@@ -32,7 +32,7 @@ namespace OCA\Learniq\Lifecycle;
 
 use DateTimeImmutable;
 use OCA\OpenRegister\Lifecycle\GuardResult;
-use OCA\OpenRegister\Lifecycle\LifecycleGuardInterface;
+use OCA\OpenRegister\Lifecycle\LifecycleTransitionGuardInterface;
 use Throwable;
 
 /**
@@ -40,7 +40,17 @@ use Throwable;
  *
  * @spec openspec/changes/compliance-exemption-record/specs/compliance-exemptions/spec.md#requirement-regulation-exemption-records
  */
-class RegulationExemptionDecisionGuard implements LifecycleGuardInterface {
+class RegulationExemptionDecisionGuard implements LifecycleTransitionGuardInterface {
+	use DecidesOnStoredOwnership;
+
+	/**
+	 * The fields that say whose object this is; read from the stored object, not the payload.
+	 *
+	 * @return array<int, string>
+	 */
+	protected function storedOwnershipFields(): array {
+		return ['requestedBy'];
+	}//end storedOwnershipFields()
 
 	/**
 	 * Keys the caller sends with the transition that this guard reads; each is

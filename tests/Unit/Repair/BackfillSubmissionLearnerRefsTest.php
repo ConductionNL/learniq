@@ -28,6 +28,7 @@ use OCP\Migration\IOutput;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
  * Tests for BackfillSubmissionLearnerRefs::run().
@@ -65,7 +66,7 @@ class BackfillSubmissionLearnerRefsTest extends TestCase {
 			fn (array $config = [], bool $_rbac = true, bool $_multitenancy = true): array => $this->store->findAll($config, $_rbac, $_multitenancy)
 		);
 		$objectService->method('saveObject')->willReturnCallback(
-			fn (array $object, ?array $extend = [], $register = null, $schema = null, ?string $uuid = null) => $this->store->save((string)$schema, $object, $uuid)
+			fn (array $object, ObjectSaveOptions $options = new ObjectSaveOptions()) => $this->store->save((string)($options->target->schema), $object, ($options->uuid))
 		);
 
 		return new BackfillSubmissionLearnerRefs(
@@ -251,4 +252,13 @@ class BackfillSubmissionLearnerRefsTest extends TestCase {
 
 		self::assertCount(450, $this->store->saves);
 	}//end testWalksEveryPage()
+
+	/**
+	 * The step names what it does.
+	 *
+	 * @return void
+	 */
+	public function testTheStepNamesWhatItDoes(): void {
+		self::assertSame('Stamp the learner profiles on existing submissions so the portal can show them', $this->makeStep()->getName());
+	}//end testTheStepNamesWhatItDoes()
 }//end class

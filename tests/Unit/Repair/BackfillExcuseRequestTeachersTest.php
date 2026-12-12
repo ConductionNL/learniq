@@ -28,6 +28,7 @@ use OCP\Migration\IOutput;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
  * Tests for BackfillExcuseRequestTeachers::run().
@@ -65,7 +66,7 @@ class BackfillExcuseRequestTeachersTest extends TestCase {
 			fn (array $config = [], bool $_rbac = true, bool $_multitenancy = true): array => $this->store->findAll($config, $_rbac, $_multitenancy)
 		);
 		$objectService->method('saveObject')->willReturnCallback(
-			fn (array $object, ?array $extend = [], $register = null, $schema = null, ?string $uuid = null) => $this->store->save((string)$schema, $object, $uuid)
+			fn (array $object, ObjectSaveOptions $options = new ObjectSaveOptions()) => $this->store->save((string)($options->target->schema), $object, ($options->uuid))
 		);
 
 		return new BackfillExcuseRequestTeachers(
@@ -244,4 +245,16 @@ class BackfillExcuseRequestTeachersTest extends TestCase {
 
 		self::assertCount(450, $this->store->saves);
 	}//end testWalksEveryPage()
+
+	/**
+	 * The step names what it does in the repair log.
+	 *
+	 * @return void
+	 */
+	public function testTheStepNamesItself(): void {
+		self::assertSame(
+			expected: 'Stamp the group teachers on existing absence reports so those teachers can read them',
+			actual: $this->makeStep()->getName()
+		);
+	}//end testTheStepNamesItself()
 }//end class

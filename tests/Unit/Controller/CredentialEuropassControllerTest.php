@@ -37,6 +37,8 @@ use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
  * Who may download, and the one-time backfill.
@@ -65,12 +67,21 @@ class CredentialEuropassControllerTest extends TestCase {
 	/**
 	 * The controller for one caller.
 	 *
-	 * @param string             $userId The caller.
-	 * @param array<int, string> $groups The caller's groups.
+	 * @param string                    $userId    The caller.
+	 * @param array<int, string>        $groups    The caller's groups.
+	 * @param bool                      $signedIn  Whether anyone is signed in.
+	 * @param array<string, mixed>|null $payload   What the Europass issuer builds, null when it cannot sign.
+	 * @param bool                      $saveFails Whether the save throws.
 	 *
 	 * @return CredentialEuropassController
 	 */
-	private function controller(string $userId, array $groups = []): CredentialEuropassController {
+	private function controller(
+		string $userId,
+		array $groups = [],
+		bool $signedIn = true,
+		?array $payload = ['id' => 'urn:uuid:cred-old', 'proof' => ['jws' => 'a..b']],
+		bool $saveFails = false
+	): CredentialEuropassController {
 		$this->credentials = [
 			'cred-1' => ['id' => 'cred-1', 'learnerId' => self::GANPAT_PROFILE, 'learnerUserId' => 'p.ganpat', 'courseId' => 'c-1', 'issuedAt' => '2026-06-30T12:00:00+00:00', 'lifecycle' => 'issued', 'edciPayload' => ['id' => 'urn:uuid:cred-1', 'proof' => ['jws' => 'x..y']]],
 			'cred-legacy' => ['id' => 'cred-legacy', 'learnerId' => self::GANPAT_PROFILE, 'courseId' => 'c-1', 'issuedAt' => '2026-05-01T12:00:00+00:00', 'lifecycle' => 'issued', 'edciPayload' => ['id' => 'urn:uuid:cred-legacy', 'proof' => ['jws' => 'x..y']]],
@@ -79,7 +90,11 @@ class CredentialEuropassControllerTest extends TestCase {
 		];
 		$objects = $this->createMock(ObjectService::class);
 		$objects->method('find')->willReturnCallback(
-			function (int|string $id, ?array $_extend = [], bool $files = false, $register = null, $schema = null): ObjectEntity {
+			function (int|string $id, ?ObjectFindOptions $options = null): ObjectEntity {
+				$_extend = $options?->extend ?? [];
+				$files = $options?->files ?? false;
+				$register = $options?->register;
+				$schema = $options?->schema;
 				if ($schema === 'course' && $id === 'c-1') {
 					return OrEntityFactory::make(['id' => 'c-1', 'code' => 'MDB 2026'], 'course');
 				}
@@ -96,7 +111,15 @@ class CredentialEuropassControllerTest extends TestCase {
 			}
 		);
 		$objects->method('saveObject')->willReturnCallback(
-			function (array $object, ?array $extend = [], $register = null, $schema = null, ?string $uuid = null): ObjectEntity {
+			function (array $object, ObjectSaveOptions $options = new ObjectSaveOptions()) use ($saveFails): ObjectEntity {
+				if ($saveFails === true) {
+					throw new \RuntimeException('locked');
+				}
+
+				$extend = $options->extend ?? [];
+				$register = $options->target->register;
+				$schema = $options->target->schema;
+				$uuid = $options->uuid;
 				$this->saves[] = ['uuid' => $uuid, 'object' => $object];
 				return OrEntityFactory::make($object, (string)$schema);
 			}
@@ -105,12 +128,12 @@ class CredentialEuropassControllerTest extends TestCase {
 		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn($userId);
 		$session = $this->createMock(IUserSession::class);
-		$session->method('getUser')->willReturn($user);
+		$session->method('getUser')->willReturn($signedIn === true ? $user : null);
 		$groupManager = $this->createMock(IGroupManager::class);
 		$groupManager->method('isAdmin')->willReturn(false);
 		$groupManager->method('isInGroup')->willReturnCallback(static fn (string $uid, string $group): bool => in_array($group, $groups, true));
 		$europass = $this->createMock(EuropassIssuer::class);
-		$europass->method('payloadFor')->willReturn(['id' => 'urn:uuid:cred-old', 'proof' => ['jws' => 'a..b']]);
+		$europass->method('payloadFor')->willReturn($payload);
 
 		return new CredentialEuropassController(
 			request: $this->createMock(IRequest::class),
@@ -138,6 +161,39 @@ class CredentialEuropassControllerTest extends TestCase {
 		self::assertSame('urn:uuid:cred-1', json_decode($response->render(), true)['id']);
 		self::assertInstanceOf(DataDownloadResponse::class, $this->controller(userId: 'hr-1', groups: ['hr'])->download(id: 'cred-1'));
 	}//end testTheLearnerAndStaffDownload()
+
+	/**
+	 * Without a session the download is unauthorized; an unknown credential
+	 * is not found; a credential without a known course is named after the
+	 * credential and its date only.
+	 *
+	 * @return void
+	 */
+	public function testEveryOtherDownloadOutcome(): void {
+		$controller = $this->controller(userId: 'p.ganpat');
+		$noSession = $this->createMock(IUserSession::class);
+		$noSession->method('getUser')->willReturn(null);
+		$anonymous = new CredentialEuropassController(
+			request: $this->createMock(IRequest::class),
+			userSession: $noSession,
+			groupManager: $this->createMock(IGroupManager::class),
+			objects: $this->createMock(ObjectService::class),
+			europass: $this->createMock(EuropassIssuer::class),
+			learners: new CredentialLearner(profiles: new LearnerRefResolver(objectService: $this->createMock(ObjectService::class)))
+		);
+
+		$unauthorized = $anonymous->download(id: 'cred-1');
+		self::assertSame([401, ['error' => 'unauthorized']], [$unauthorized->getStatus(), $unauthorized->getData()]);
+		$missing = $controller->download(id: 'no-such-credential');
+		self::assertSame([404, ['error' => 'not_found']], [$missing->getStatus(), $missing->getData()]);
+
+		$controller = $this->controller(userId: 'hr-1', groups: ['hr']);
+		$this->credentials['cred-1'] = ['id' => 'cred-1', 'learnerUserId' => 'p.ganpat', 'courseId' => 'c-gone', 'issuedAt' => '', 'edciPayload' => ['id' => 'urn:uuid:x/ü']];
+		$response = $controller->download(id: 'cred-1');
+		$headers = (new \ReflectionProperty(\OCP\AppFramework\Http\Response::class, 'headers'))->getValue($response);
+		self::assertStringContainsString('europass-credential.jsonld', $headers['Content-Disposition']);
+		self::assertSame("{\n    \"id\": \"urn:uuid:x/ü\"\n}", $response->render());
+	}//end testEveryOtherDownloadOutcome()
 
 	/**
 	 * A learner downloads their own credential: its learnerId is their
@@ -192,4 +248,23 @@ class CredentialEuropassControllerTest extends TestCase {
 		self::assertSame(422, $hr->create(id: 'cred-revoked')->getStatus());
 		self::assertSame(409, $hr->create(id: 'cred-1')->getStatus());
 	}//end testStaffBackfillOnceAndNeverForARevokedCredential()
+	/**
+	 * Nobody signed in is unauthorized; an empty id is not found; a credential
+	 * the issuer cannot sign is refused; a failed save answers 500.
+	 *
+	 * @return void
+	 */
+	public function testEveryOtherBackfillOutcome(): void {
+		self::assertSame(401, $this->controller(userId: 'hr-1', groups: ['hr'], signedIn: false)->create(id: 'cred-old')->getStatus());
+		self::assertSame(404, $this->controller(userId: 'hr-1', groups: ['hr'])->create(id: '')->getStatus());
+
+		$unsigned = $this->controller(userId: 'hr-1', groups: ['hr'], payload: null)->create(id: 'cred-old');
+		self::assertSame(422, $unsigned->getStatus());
+		self::assertSame(['error' => 'cannot_sign'], $unsigned->getData());
+
+		$failed = $this->controller(userId: 'hr-1', groups: ['hr'], saveFails: true)->create(id: 'cred-old');
+		self::assertSame(500, $failed->getStatus());
+		self::assertSame(['error' => 'save_failed'], $failed->getData());
+		self::assertSame([], $this->saves);
+	}//end testEveryOtherBackfillOutcome()
 }//end class

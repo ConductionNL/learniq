@@ -21,23 +21,35 @@ declare(strict_types=1);
 
 namespace OCA\Learniq\Tests\Unit\ExamSchedule;
 
-use OCA\Learniq\AppInfo\Registrar\EventListenerWiring;
+use OCA\Learniq\Listener\Registrar\EventListenerWiring;
 use OCA\Learniq\Listener\ExamSittingPlacementCheck;
 use OCA\Learniq\Service\ListenerSchemaResolver;
 use OCA\Learniq\Tests\Support\ExamScheduleFixture;
 use OCA\Learniq\Tests\Support\OrEntityFactory;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Service\ObjectService;
+use OCA\Learniq\Listener\WrittenObject;
+use OCA\Learniq\Service\SchemaRows;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
+use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversNothing;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
+use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
+use RuntimeException;
 
 /**
  * Capacity refusal and clash recording for an ExamSitting write.
  *
  * @spec openspec/specs/exam-schedule/spec.md#requirement-exam-periods-and-sittings
  */
+#[CoversClass(ExamSittingPlacementCheck::class)]
+#[UsesClass(SchemaRows::class)]
+#[UsesClass(WrittenObject::class)]
 class ExamSittingPlacementCheckTest extends TestCase {
 
 	private ExamScheduleFixture $fx;
@@ -147,6 +159,45 @@ class ExamSittingPlacementCheckTest extends TestCase {
 	}//end testRoomsAddUpTheirCapacity()
 
 	/**
+	 * The rooms' capacity is read without the writer's own read rights: a write
+	 * without a user (an example set stamped from occ) or by a role that cannot
+	 * read rooms is still checked, not refused as "could not be checked".
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/exam-schedule/spec.md#requirement-exam-periods-and-sittings
+	 */
+	public function testTheRoomsAreReadWithoutTheWritersRights(): void {
+		$wired   = $this->fx->wire(service: $this->createMock(originalClassName: ObjectService::class));
+		$service = $this->createMock(originalClassName: ObjectService::class);
+		$service->method('findAll')->willReturnCallback(
+			fn (array $config = [], bool $_rbac = true, bool $_multitenancy = true): array => $wired->findAll(
+				config: $config,
+				_rbac: $_rbac,
+				_multitenancy: $_multitenancy
+			)
+		);
+		$service->method('find')->willReturnCallback(
+			function (int|string $id, ?ObjectFindOptions $options = null, bool $_rbac = true) use ($wired) {
+				if ($_rbac === true) {
+					throw new RuntimeException(message: "User 'Anonymous' does not have permission to 'read' objects in schema 'Room'");
+				}
+
+				return $wired->find(id: $id, options: $options);
+			}
+		);
+		$resolver = $this->createMock(originalClassName: ListenerSchemaResolver::class);
+		$resolver->method('guardSchemaSlug')->willReturn('exam-sitting');
+		$check = new ExamSittingPlacementCheck(schemaResolver: $resolver, objectService: $service, logger: new NullLogger());
+
+		$event = new ObjectCreatingEvent(OrEntityFactory::make(data: $this->sitting(extra: ['headcount' => 60]), schema: 'exam-sitting'));
+		$check->handle(event: $event);
+
+		self::assertSame(expected: 'exam-room-too-small', actual: $event->getErrors()['reason']);
+		self::assertSame(expected: 30, actual: $event->getErrors()['capacity']);
+	}//end testTheRoomsAreReadWithoutTheWritersRights()
+
+	/**
 	 * A room the register does not know is refused, never counted as zero seats silently.
 	 *
 	 * @return void
@@ -239,10 +290,12 @@ class ExamSittingPlacementCheckTest extends TestCase {
 	}//end testAnotherSchemaIsIgnored()
 
 	/**
-	 * The check is wired on create and update.
+	 * The check is wired on create and update. The wiring runs every
+	 * registrar, so this test counts toward no class's coverage.
 	 *
 	 * @return void
 	 */
+	#[CoversNothing]
 	public function testTheCheckIsRegisteredOnCreateAndUpdate(): void {
 		$pairs = [];
 		$context = $this->createMock(IRegistrationContext::class);
@@ -257,4 +310,112 @@ class ExamSittingPlacementCheckTest extends TestCase {
 		self::assertContains(ObjectCreatingEvent::class . ' => ' . ExamSittingPlacementCheck::class, $pairs);
 		self::assertContains(ObjectUpdatingEvent::class . ' => ' . ExamSittingPlacementCheck::class, $pairs);
 	}//end testTheCheckIsRegisteredOnCreateAndUpdate()
+
+	/**
+	 * An event that is not an object write is ignored without reading anything.
+	 *
+	 * @return void
+	 */
+	public function testAnotherEventIsIgnored(): void {
+		$resolver = $this->createMock(originalClassName: ListenerSchemaResolver::class);
+		$resolver->expects($this->never())->method('guardSchemaSlug');
+		$service = $this->createMock(originalClassName: ObjectService::class);
+		$service->expects($this->never())->method('findAll');
+		$check = new ExamSittingPlacementCheck(schemaResolver: $resolver, objectService: $service, logger: new NullLogger());
+
+		$check->handle(event: new Event());
+	}//end testAnotherEventIsIgnored()
+
+	/**
+	 * A resolver that cannot tell the schema leaves the write alone.
+	 *
+	 * @return void
+	 */
+	public function testAnUnresolvableSchemaIsIgnored(): void {
+		$resolver = $this->createMock(originalClassName: ListenerSchemaResolver::class);
+		$resolver->method('guardSchemaSlug')->willThrowException(new RuntimeException(message: 'no schema'));
+		$check = new ExamSittingPlacementCheck(
+			schemaResolver: $resolver,
+			objectService: $this->fx->wire(service: $this->createMock(originalClassName: ObjectService::class)),
+			logger: new NullLogger()
+		);
+		$event = new ObjectCreatingEvent(OrEntityFactory::make(data: $this->sitting(extra: ['headcount' => 999]), schema: 'exam-sitting'));
+
+		$check->handle(event: $event);
+
+		self::assertFalse(condition: $event->isPropagationStopped());
+		self::assertSame(expected: [], actual: $event->getModifiedData());
+	}//end testAnUnresolvableSchemaIsIgnored()
+
+	/**
+	 * A cancelled sitting is not checked and carries no clashes, even with a room too small.
+	 *
+	 * @return void
+	 */
+	public function testACancelledSittingClearsItsClashes(): void {
+		$event = new ObjectCreatingEvent(
+			OrEntityFactory::make(
+				data: $this->sitting(extra: ['lifecycle' => 'cancelled', 'headcount' => 999, 'clashWarnings' => ['old']]),
+				schema: 'exam-sitting'
+			)
+		);
+
+		$this->check()->handle(event: $event);
+
+		self::assertFalse(condition: $event->isPropagationStopped());
+		self::assertSame(expected: [], actual: $event->getModifiedData()['clashWarnings']);
+	}//end testACancelledSittingClearsItsClashes()
+
+	/**
+	 * A failing read refuses the write as not checkable, and logs why.
+	 *
+	 * @return void
+	 */
+	public function testAFailingReadRefusesTheWrite(): void {
+		$service = $this->createMock(originalClassName: ObjectService::class);
+		$service->method('find')->willThrowException(new RuntimeException(message: 'database gone'));
+		$resolver = $this->createMock(originalClassName: ListenerSchemaResolver::class);
+		$resolver->method('guardSchemaSlug')->willReturn('exam-sitting');
+		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')->with(
+			'[ExamSittingPlacementCheck] Could not check a placement: {msg}',
+			['msg' => 'database gone']
+		);
+		$check = new ExamSittingPlacementCheck(schemaResolver: $resolver, objectService: $service, logger: $logger);
+		$event = new ObjectCreatingEvent(OrEntityFactory::make(data: $this->sitting(), schema: 'exam-sitting'));
+
+		$check->handle(event: $event);
+
+		self::assertTrue(condition: $event->isPropagationStopped());
+		self::assertSame(
+			expected: [
+				'reason' => 'exam-check-failed',
+				'message' => 'The rooms and clashes for this exam could not be checked. Try again later.',
+			],
+			actual: $event->getErrors()
+		);
+	}//end testAFailingReadRefusesTheWrite()
+
+	/**
+	 * A clashing sitting without an exam is named "Exam"; room ids that are not a list seat nobody.
+	 *
+	 * @return void
+	 */
+	public function testAClashWithoutAnExamAndRoomsThatAreNoList(): void {
+		$other = $this->sitting(extra: ['id' => 'sit-other', 'assessmentId' => '', 'cohortIds' => ['coh-6c']]);
+		$this->fx->add('exam-sitting', $other);
+		$event = new ObjectCreatingEvent(OrEntityFactory::make(data: $this->sitting(), schema: 'exam-sitting'));
+
+		$this->check()->handle(event: $event);
+
+		self::assertSame(
+			expected: ['Exam (2026-10-06T09:00:00+00:00 - 2026-10-06T10:30:00+00:00)'],
+			actual: $event->getModifiedData()['clashWarnings']
+		);
+
+		$event = new ObjectCreatingEvent(OrEntityFactory::make(data: $this->sitting(extra: ['roomIds' => 'room-a1']), schema: 'exam-sitting'));
+		$this->check()->handle(event: $event);
+		$errors = $event->getErrors();
+		self::assertSame(expected: ['exam-room-too-small', 0, 28], actual: [$errors['reason'], $errors['capacity'], $errors['headcount']]);
+	}//end testAClashWithoutAnExamAndRoomsThatAreNoList()
 }//end class

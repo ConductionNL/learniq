@@ -1,3 +1,7 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ */
 import { expect, test } from './fixtures.ts'
 import { createObject } from './or-api.ts'
 
@@ -36,6 +40,8 @@ test.describe('Room use', () => {
 		)
 		const cohortId = await createObject(page, 'cohort', {
 			name: `RU ${suffix}`,
+			period: 'Q1',
+			academicYear: '2030-2031',
 			learnerIds: [],
 		})
 

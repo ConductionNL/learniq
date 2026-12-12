@@ -158,6 +158,33 @@ class CatalogueControllerTest extends TestCase {
 	}//end testAnAccountWithoutALearnerProfileIsToldWhoToAsk()
 
 	/**
+	 * Without a session every call answers 401 and nothing is read or written.
+	 *
+	 * @return void
+	 */
+	public function testWithoutASessionEveryCallIs401(): void {
+		$session = $this->createMock(IUserSession::class);
+		$session->method('getUser')->willReturn(null);
+		$reader = $this->createMock(CatalogueReader::class);
+		$reader->expects($this->never())->method('entries');
+		$signUps = $this->createMock(CatalogueSignUpService::class);
+		$signUps->expects($this->never())->method('requireOpenForSignUp');
+		$controller = new CatalogueController(
+			request: $this->createMock(IRequest::class),
+			userSession: $session,
+			reader: $reader,
+			signUps: $signUps,
+			messages: $this->messages(),
+			profiles: $this->createMock(LearnerRefResolver::class)
+		);
+
+		foreach ([$controller->index(), $controller->signUpCourse(id: 'c-1'), $controller->signUpProgramme(id: 'p-1')] as $response) {
+			self::assertSame(401, $response->getStatus());
+			self::assertSame(['error' => 'unauthorized'], $response->getData());
+		}
+	}//end testWithoutASessionEveryCallIs401()
+
+	/**
 	 * The portal lists the catalogue and withdraws for the pupil, and an
 	 * unknown pupil is told their account is not ready.
 	 *

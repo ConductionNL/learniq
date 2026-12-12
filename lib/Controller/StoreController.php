@@ -3,6 +3,9 @@
 /**
  * Learniq Store Controller
  *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ *
  * The course store: find courses other schools share, install a copy, and
  * publish a course that passed the sharing gate.
  *
@@ -28,8 +31,6 @@
  * @copyright 2026 Conduction B.V.
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
- * SPDX-License-Identifier: EUPL-1.2
- *
  * @version GIT: <git-id>
  *
  * @link https://conduction.nl
@@ -41,20 +42,18 @@ declare(strict_types=1);
 
 namespace OCA\Learniq\Controller;
 
-use OCA\Learniq\AppInfo\Application;
-use OCA\Learniq\Exception\SharingBlockedException;
+use OCA\Learniq\Kernel\AppIdentity;
+use OCA\Learniq\Kernel\Contracts\CourseStoreDescriptorInterface;
+use OCA\Learniq\Kernel\Contracts\CourseStoreInstallerInterface;
+use OCA\Learniq\Kernel\Contracts\CourseStorePublicationInterface;
+use OCA\Learniq\Kernel\Contracts\StoreActionsInterface;
 use OCA\Learniq\Service\ActionAuthService;
-use OCA\Learniq\Service\CourseShareExportService;
-use OCA\Learniq\Service\CourseStore\CourseStoreDescriptor;
-use OCA\Learniq\Service\CourseStore\CourseStoreInstaller;
-use OCA\Learniq\Service\CourseStore\CourseStorePublisher;
 use OCA\OpenRegister\AppHost\Service\GenericStoreService;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
-use OCP\IUser;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -63,43 +62,18 @@ use Throwable;
  * Course store search, install and publish.
  *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects) One collaborator per store operation (plane, descriptor,
- *   installer, publisher, sharing gate); grouping them would hide which path each action takes.
+ *   installer, publication); grouping them would hide which path each action takes.
  */
-class StoreController extends Controller {
-
-	/**
-	 * Installing a shared course as a copy (D27: any teacher). Not
-	 * `course-package.import`, which also guards the Canvas and Moodle upload.
-	 */
-	public const ACTION_INSTALL = 'course-store.install';
-
-	public const ACTION_PUBLISH = 'course-package.share';
-
-	/**
-	 * Publish outcome => HTTP status.
-	 */
-	private const PUBLISH_STATUS = [
-		CourseStorePublisher::OUTCOME_OK              => Http::STATUS_OK,
-		CourseStorePublisher::OUTCOME_NOT_CONFIGURED  => Http::STATUS_OK,
-		CourseStorePublisher::OUTCOME_TOO_LARGE       => Http::STATUS_REQUEST_ENTITY_TOO_LARGE,
-		CourseStorePublisher::OUTCOME_RATE_LIMITED    => Http::STATUS_TOO_MANY_REQUESTS,
-		CourseStorePublisher::OUTCOME_UNREACHABLE     => Http::STATUS_BAD_GATEWAY,
-		CourseStorePublisher::OUTCOME_REJECTED        => Http::STATUS_BAD_GATEWAY,
-		CourseStorePublisher::OUTCOME_INVALID         => Http::STATUS_BAD_GATEWAY,
-		// The descriptor did not opt in: a learniq defect, not the user's.
-		CourseStorePublisher::OUTCOME_NOT_PUBLISHABLE => Http::STATUS_INTERNAL_SERVER_ERROR,
-		CourseStorePublisher::OUTCOME_NOT_SUPPORTED   => Http::STATUS_NOT_IMPLEMENTED,
-	];
+class StoreController extends Controller implements StoreActionsInterface {
 
 	/**
 	 * Constructor.
 	 *
 	 * @param IRequest                 $request      HTTP request.
 	 * @param GenericStoreService      $storeService OpenRegister's store plane client.
-	 * @param CourseStoreDescriptor    $descriptor   Learniq's store parameters.
-	 * @param CourseStoreInstaller     $installer    Imports a shared course as a copy.
-	 * @param CourseStorePublisher     $publisher    Sends a gated package to the registry.
-	 * @param CourseShareExportService $shareService The sharing gate and consent record.
+	 * @param CourseStoreDescriptorInterface    $descriptor   Learniq's store parameters.
+	 * @param CourseStoreInstallerInterface     $installer    Imports a shared course as a copy.
+	 * @param CourseStorePublicationInterface   $publication  The checks, the sharing gate and the publish.
 	 * @param IUserSession             $userSession  Nextcloud user session.
 	 * @param ActionAuthService        $actionAuth   ADR-023 action authorization.
 	 * @param LoggerInterface          $logger       Server-side diagnostics only.
@@ -109,15 +83,14 @@ class StoreController extends Controller {
 	public function __construct(
 		IRequest $request,
 		private readonly GenericStoreService $storeService,
-		private readonly CourseStoreDescriptor $descriptor,
-		private readonly CourseStoreInstaller $installer,
-		private readonly CourseStorePublisher $publisher,
-		private readonly CourseShareExportService $shareService,
+		private readonly CourseStoreDescriptorInterface $descriptor,
+		private readonly CourseStoreInstallerInterface $installer,
+		private readonly CourseStorePublicationInterface $publication,
 		private readonly IUserSession $userSession,
 		private readonly ActionAuthService $actionAuth,
 		private readonly LoggerInterface $logger,
 	) {
-		parent::__construct(appName: Application::APP_ID, request: $request);
+		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 
 	}//end __construct()
 
@@ -152,7 +125,7 @@ class StoreController extends Controller {
 			data: [
 				'outcome' => $result['outcome'],
 				'cards'   => $result['cards'],
-				'kinds'   => [CourseStoreDescriptor::KIND],
+				'kinds'   => [CourseStoreDescriptorInterface::KIND],
 				'builtIn' => [],
 			]
 		);
@@ -181,13 +154,19 @@ class StoreController extends Controller {
 			return new JSONResponse(data: ['success' => false, 'message' => 'Malformed course slug.'], statusCode: Http::STATUS_BAD_REQUEST);
 		}
 
-		try {
-			$item = $this->storeService->resolve(descriptor: $this->descriptor->descriptor(), slug: $slug);
-		} catch (Throwable $e) {
-			$this->logger->error(message: 'Learniq course store: resolve failed for ' . $slug . ': ' . $e->getMessage());
-			$item = null;
-		}
+		return $this->installCourse(request: new CourseInstallRequest(slug: $slug, userId: $user->getUID()));
 
+	}//end install()
+
+	/**
+	 * Resolve a shared course and install it, answering the installer's report.
+	 *
+	 * @param CourseInstallRequest $request The course's slug and the installing user.
+	 *
+	 * @return JSONResponse The report; 404 unresolved; 422 import failed; 500 install threw.
+	 */
+	private function installCourse(CourseInstallRequest $request): JSONResponse {
+		$item = $this->resolvedItem(slug: $request->slug);
 		if ($item === null) {
 			return new JSONResponse(
 				data: ['success' => false, 'message' => 'The shared course could not be found.'],
@@ -196,23 +175,62 @@ class StoreController extends Controller {
 		}
 
 		try {
-			$report = $this->installer->install(item: $item, userId: $user->getUID());
+			$report = $this->installer->install(item: $item, userId: $request->userId);
 		} catch (Throwable $e) {
-			$this->logger->error(message: 'Learniq course store: install failed for ' . $slug . ': ' . $e->getMessage());
-			return new JSONResponse(
-				data: ['success' => false, 'message' => 'The shared course could not be installed.'],
-				statusCode: Http::STATUS_INTERNAL_SERVER_ERROR
-			);
+			return $this->installFailed(slug: $request->slug, exception: $e);
 		}
 
+		return $this->reportResponse(report: $report);
+	}//end installCourse()
+
+	/**
+	 * The shared course with this slug, or null when it is not found or the
+	 * store cannot be read (logged).
+	 *
+	 * @param string $slug The shared course's slug.
+	 *
+	 * @return mixed The store item, or null.
+	 */
+	private function resolvedItem(string $slug): mixed {
+		try {
+			return $this->storeService->resolve(descriptor: $this->descriptor->descriptor(), slug: $slug);
+		} catch (Throwable $e) {
+			$this->logger->error(message: 'Learniq course store: resolve failed for ' . $slug . ': ' . $e->getMessage());
+			return null;
+		}
+	}//end resolvedItem()
+
+	/**
+	 * Log an install that threw and answer 500.
+	 *
+	 * @param string    $slug      The shared course's slug.
+	 * @param Throwable $exception Why it failed.
+	 *
+	 * @return JSONResponse
+	 */
+	private function installFailed(string $slug, Throwable $exception): JSONResponse {
+		$this->logger->error(message: 'Learniq course store: install failed for ' . $slug . ': ' . $exception->getMessage());
+		return new JSONResponse(
+			data: ['success' => false, 'message' => 'The shared course could not be installed.'],
+			statusCode: Http::STATUS_INTERNAL_SERVER_ERROR
+		);
+	}//end installFailed()
+
+	/**
+	 * The installer's report: 200 when it succeeded, 422 otherwise.
+	 *
+	 * @param array<string,mixed> $report The installer's report.
+	 *
+	 * @return JSONResponse
+	 */
+	private function reportResponse(array $report): JSONResponse {
 		$status = Http::STATUS_OK;
 		if ($report['success'] !== true) {
 			$status = Http::STATUS_UNPROCESSABLE_ENTITY;
 		}
 
 		return new JSONResponse(data: $report, statusCode: $status);
-
-	}//end install()
+	}//end reportResponse()
 
 	/**
 	 * Publish a course to the course store, behind the sharing gate.
@@ -222,10 +240,12 @@ class StoreController extends Controller {
 	 *
 	 * @param string $courseId UUID of the course.
 	 *
-	 * @return JSONResponse `{outcome, slug}`; 403 `forbidden`; 422 with `blockers`; 501 `publish_not_supported`; see PUBLISH_STATUS for the rest.
+	 * @return JSONResponse `{outcome, slug}`; 403 `forbidden`; 422 with `blockers`; 501 `publish_not_supported`;
+	 *                      see CourseStorePublication::PUBLISH_STATUS for the rest.
 	 *
 	 * @spec openspec/specs/course-management/spec.md#requirement-publishing-sends-a-gated-package-to-the-registry
 	 * @spec openspec/specs/course-management/spec.md#requirement-the-plane-decides-who-may-publish-before-a-package-is-built
+	 * @spec openspec/changes/publish-and-sign-as-object-actions/tasks.md#1-shared-services
 	 */
 	#[NoAdminRequired]
 	public function publish(string $courseId=''): JSONResponse {
@@ -240,69 +260,22 @@ class StoreController extends Controller {
 			return new JSONResponse(data: ['error' => 'courseId is required'], statusCode: Http::STATUS_BAD_REQUEST);
 		}
 
-		// No registry, no gate run and no consent record: nothing would leave.
-		if ($this->publisher->isConfigured() === false) {
-			return new JSONResponse(data: ['outcome' => CourseStorePublisher::OUTCOME_NOT_CONFIGURED, 'slug' => '']);
-		}
+		$result = $this->publication->publish(
+			user: $user,
+			courseId: $courseId,
+			noPupilData: $this->confirmed(key: 'noPupilData'),
+			rightsCleared: $this->confirmed(key: 'rightsCleared')
+		);
 
-		$refusal = $this->publishRefusal(user: $user);
-		if ($refusal !== null) {
-			return $refusal;
-		}
+		$response = new JSONResponse(data: $result['body'], statusCode: $result['status']);
+		// Deprecated: the course's declared `publish` action runs the same publication.
+		$successor = '/index.php/apps/openregister/api/objects/learniq/course/' . rawurlencode($courseId) . '/actions/publish';
+		$response->addHeader('Deprecation', '@1796428800');
+		$response->addHeader('Link', '<' . $successor . '>; rel="successor-version"');
 
-		try {
-			$package = $this->shareService->buildPackage(
-				courseId: $courseId,
-				userId: $user->getUID(),
-				noPupilData: $this->confirmed(key: 'noPupilData'),
-				rightsCleared: $this->confirmed(key: 'rightsCleared'),
-				purpose: CourseShareExportService::PURPOSE_STORE
-			);
-		} catch (SharingBlockedException $e) {
-			return new JSONResponse(
-				data: ['error' => $e->getMessage(), 'blockers' => $e->getBlockers()],
-				statusCode: Http::STATUS_UNPROCESSABLE_ENTITY
-			);
-		} catch (Throwable $e) {
-			$this->logger->error(message: 'Learniq course store: publish failed for ' . $courseId . ': ' . $e->getMessage());
-			return new JSONResponse(data: ['error' => 'The course could not be prepared for the store.'], statusCode: Http::STATUS_INTERNAL_SERVER_ERROR);
-		}
-
-		$result = $this->publisher->publish(package: $package);
-
-		return new JSONResponse(data: $result, statusCode: (self::PUBLISH_STATUS[$result['outcome']] ?? Http::STATUS_BAD_GATEWAY));
+		return $response;
 
 	}//end publish()
-
-	/**
-	 * Why the plane will not take a publish from this user, as a response, or
-	 * null when it will. Asked before the sharing gate runs, so a refusal
-	 * records no consent and builds no package.
-	 *
-	 * @param IUser $user The signed-in user.
-	 *
-	 * @return JSONResponse|null 501 when OpenRegister has no publish path, 403 when the plane refuses the user.
-	 *
-	 * @spec openspec/specs/course-management/spec.md#requirement-the-plane-decides-who-may-publish-before-a-package-is-built
-	 */
-	private function publishRefusal(IUser $user): ?JSONResponse {
-		if ($this->publisher->supportsPublish() === false) {
-			return new JSONResponse(
-				data: ['outcome' => CourseStorePublisher::OUTCOME_NOT_SUPPORTED, 'slug' => ''],
-				statusCode: Http::STATUS_NOT_IMPLEMENTED
-			);
-		}
-
-		if ($this->publisher->mayPublish(user: $user) === false) {
-			return new JSONResponse(
-				data: ['outcome' => CourseStorePublisher::OUTCOME_FORBIDDEN, 'slug' => ''],
-				statusCode: Http::STATUS_FORBIDDEN
-			);
-		}
-
-		return null;
-
-	}//end publishRefusal()
 
 	/**
 	 * A trimmed, non-empty string request parameter, or null.

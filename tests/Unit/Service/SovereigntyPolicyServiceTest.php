@@ -31,8 +31,10 @@ namespace OCA\Learniq\Tests\Unit\Service;
 
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\Learniq\Service\SovereigntyPolicyService;
+use OCA\Learniq\Tests\Support\OrEntityFactory;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use stdClass;
 
 /**
  * Tests for SovereigntyPolicyService::currentPolicy()/isCompliant().
@@ -174,4 +176,18 @@ class SovereigntyPolicyServiceTest extends TestCase {
 		self::assertSame('eu-hosted-allowed', $service->currentPolicy());
 
 	}//end testFindAllFailureDegradesToDefaultPolicy()
-}//end class
+
+	/**
+	 * A stored entity is read through its serialisation; a row that is
+	 * neither an array nor serialisable reads as the default.
+	 *
+	 * @return void
+	 */
+	public function testEntityRowsAndUnreadableRows(): void {
+		$entity = OrEntityFactory::make(['policy' => 'on-premises-only'], 'sovereignty-policy');
+		self::assertSame('on-premises-only', $this->buildService([$entity])->currentPolicy());
+
+		self::assertSame('eu-hosted-allowed', $this->buildService(['on-premises-only'])->currentPolicy());
+		self::assertSame('eu-hosted-allowed', $this->buildService([new stdClass()])->currentPolicy());
+	}//end testEntityRowsAndUnreadableRows()
+}

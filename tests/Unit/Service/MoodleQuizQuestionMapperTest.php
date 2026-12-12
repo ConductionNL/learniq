@@ -172,4 +172,22 @@ class MoodleQuizQuestionMapperTest extends TestCase {
 		self::assertSame('ddwtos', $dragDrop['moodleQuestionType']);
 		self::assertStringContainsString('ddwtos', $dragDrop['reason']);
 	}//end testUnsupportedSubtypeProducesDroppedDescriptorNotAMalformedItem()
+
+	/**
+	 * A missing question bank, or one that is not XML, maps to no questions.
+	 *
+	 * @return void
+	 */
+	public function testAMissingOrUnreadableQuestionBankMapsToNothing(): void {
+		$mapper = new MoodleQuizQuestionMapper();
+		self::assertSame([], $mapper->mapQuestions(sys_get_temp_dir() . '/learniq_no_such_questions_' . bin2hex(random_bytes(4)) . '.xml', 'bank-1'));
+
+		$broken = (string)tempnam(sys_get_temp_dir(), 'learniq_quizmap_broken_');
+		file_put_contents($broken, '<question_categories><question>');
+		try {
+			self::assertSame([], $mapper->mapQuestions($broken, 'bank-1'));
+		} finally {
+			unlink($broken);
+		}
+	}//end testAMissingOrUnreadableQuestionBankMapsToNothing()
 }//end class

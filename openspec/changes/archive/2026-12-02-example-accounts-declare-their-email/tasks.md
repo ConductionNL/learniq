@@ -1,0 +1,4 @@
+- [x] ExampleAccountProvisioner writes a declared email where none is set (PHPUnit ExampleAccountProvisionerTest)
+- [x] vo declaration: an `email` on every account
+- [x] Live: `occ learniq:example-set:load vo` on NC 34 + PostgreSQL 16 writes the addresses
+- [x] Spec synced into openspec/specs/example-sets/spec.md

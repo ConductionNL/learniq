@@ -14,8 +14,6 @@ openspec_changes:
 
 # Grading
 
-@e2e exclude Pure backend/data-model spec. All requirements define OpenRegister schema shapes, declarative calculation triggers, and notification dispatch rules — no `#### Scenario:` headings exist in this spec.
-
 ## Purpose
 
 Component grades have to roll up into a final grade, and the roll-up rule belongs to the governing plan, not the gradebook. Dutch VO does this with the **PTA**: each `kolom` has a `weegfactor`, kolommen group by `periode`, and the weighted average across periods is the **SE-gemiddelde** which (with the CE) gives the **eindcijfer**. An HE module does the same with `deeltoetsen → eindcijfer`. A certification track does it with `all-must-pass`. Magister/SOMtoday own the Dutch VO workflow today but draw systemic UX backlash (instant per-grade pings, no concept state, opaque impact). This spec generalises it: a `GradeEntry` is one mark on one component for one learner; a `FinalGrade` is computed from a learner's GradeEntries using the `CurriculumPlan`'s declared `formula` and `component weights` (from `school-structure`); soft-publish lets a teacher review the cohort distribution before any parent/learner notification fires; the learner sees each grade's weight and its impact on the running average.
@@ -63,6 +61,8 @@ than being recorded as `manual`. When `sourceKind = portfolio`, `GradeEntry` MUS
 
 #### Scenario: Grading objects persisted in OpenRegister
 
+@e2e exclude pure data rule: what the register stores (schema fields, defaults, invariants), no screen of its own
+
 - **GIVEN** the grading domain schemas are registered
 - **WHEN** a `GradeEntry` is published for a learner
 - **THEN** `GradeScale`, `GradeEntry`, and `FinalGrade` are stored as OpenRegister objects and the
@@ -96,12 +96,16 @@ batching/timing of an already-eligible notification, not whether the visibility 
 
 #### Scenario: Dispatch respects recipient preference
 
+@e2e exclude background job or trigger: it runs server-side on a schedule or an event, with no page to drive
+
 - **GIVEN** a parent has set "daily digest" and an 18+ learner has set "instant"
 - **WHEN** grades publish for that learner and their `visibleFrom` has already passed
 - **THEN** the parent receives one batched digest notification and the learner receives an instant
   notification, each according to their own preference
 
 #### Scenario: Night publish defers notification to the resolved visibleFrom
+
+@e2e exclude background job or trigger: it runs server-side on a schedule or an event, with no page to drive
 
 - **GIVEN** a teacher batch-publishes a cohort's `GradeEntry`s at 23:40 under a `CurriculumPlan` whose
   `gradeVisibilityPolicy.mode` is `nextSchoolDay` at `10:00`
@@ -131,6 +135,9 @@ treated as satisfying that component's `passRules` threshold without a numeric c
 this way, so the roll-up UI can show why the component counts.
 
 #### Scenario: Roll-up re-fires on publish without a TimedJob
+
+@e2e exclude background job or trigger: it runs server-side on a schedule or an event, with no page to drive
+
 - **GIVEN** a learner's `FinalGrade` is derived from a declared calculation
 - **WHEN** a `GradeEntry` for that learner transitions to `published`
 - **THEN** the `FinalGrade` recomputes via the `calculatedChange` trigger with no PHP TimedJob involved
@@ -156,6 +163,9 @@ this way, so the roll-up UI can show why the component counts.
 Frontend MUST be declarative: `src/manifest.json` pages for GradeEntry/FinalGrade index+detail per cohort; a custom `GradebookView` (the cohort grid with concept→publish — genuine UI) and `GradeImpactDetail` Vue component. No PHP CRUD controllers.
 
 #### Scenario: Pages and custom views are manifest-declared
+
+@e2e exclude code-structure rule: the manifest declares the pages; each page's behaviour is its own scenario
+
 - **GIVEN** the grading frontend is configured
 - **WHEN** the app renders GradeEntry and FinalGrade screens
 - **THEN** index/detail pages come from `src/manifest.json` and only `GradebookView` and `GradeImpactDetail` exist as custom Vue components, with no PHP CRUD controllers
@@ -219,7 +229,6 @@ a refused entry, and then report how many were published and which were not, wit
 
 #### Scenario: The preview shows the spread before anything is published
 
-<!-- @e2e exclude Distribution logic covered by node test tests/unit-js/gradebookPublish.test.mjs; lanes do not run against the shared instance. -->
 
 - **GIVEN** a component with concept marks 4.5, 6.0, 7.5 and 8.0 on a scale with `passThreshold` 5.5
 - **WHEN** the teacher picks that component
@@ -262,15 +271,11 @@ fails with an error, the stored `learnerRef` MUST be kept.
 
 #### Scenario: A forged learnerRef is replaced by the derived one
 
-<!-- @e2e exclude PHPUnit GradeEntryLearnerRefStampTest. -->
-
 - **GIVEN** LearnerProfiles `lp-1` (`ncUserId: "pupil-1"`) and `lp-2` (`ncUserId: "pupil-2"`)
 - **WHEN** a `GradeEntry` is created with `learnerId: "pupil-1"` and `learnerRef: "lp-2"`
 - **THEN** the stored entry carries `learnerRef: "lp-1"`
 
 #### Scenario: A learner without a profile stays out of the portal
-
-<!-- @e2e exclude PHPUnit GradeEntryLearnerRefStampTest. -->
 
 - **GIVEN** no LearnerProfile with `ncUserId: "pupil-9"`
 - **WHEN** a `GradeEntry` is created with `learnerId: "pupil-9"` and a client-sent `learnerRef`
@@ -278,16 +283,12 @@ fails with an error, the stored `learnerRef` MUST be kept.
 
 #### Scenario: The survivor of a merge wins over the merged-away profile
 
-<!-- @e2e exclude PHPUnit LearnerRefResolverTest. -->
-
 - **GIVEN** LearnerProfiles `lp-old` (`ncUserId: "pupil-1"`, `mergedInto: "lp-new"`) and `lp-new`
   (`ncUserId: "pupil-1"`, `mergedInto` empty)
 - **WHEN** a `GradeEntry` is created with `learnerId: "pupil-1"`
 - **THEN** the stored entry carries `learnerRef: "lp-new"`
 
 #### Scenario: A failed lookup on update keeps the stored learnerRef
-
-<!-- @e2e exclude PHPUnit GradeEntryLearnerRefStampTest. -->
 
 - **GIVEN** a stored `GradeEntry` with `learnerId: "pupil-1"` and `learnerRef: "lp-1"`
 - **WHEN** it is updated while the LearnerProfile lookup throws
@@ -314,6 +315,8 @@ safe to run again: a second run writes nothing new.
 Publishing a GradeEntry MUST notify every parent in the learner's `LearnerProfile.parentIds`, where the profile is found on `ncUserId`. The lookup MUST NOT depend on the publisher's own read access to LearnerProfile, and MUST NOT pick up another learner's profile.
 
 #### Scenario: The learner's own parents are notified
+
+@e2e exclude background job or trigger: it runs server-side on a schedule or an event, with no page to drive
 
 - **GIVEN** pupil `leerling-001` whose profile lists `ouder-001` and `ouder-002`, and another pupil whose profile lists `ouder-099`
 - **WHEN** a grade for `leerling-001` is published
@@ -365,6 +368,8 @@ When a learner's published entries on a plan are all exemptions, the final value
 
 #### Scenario: A recomputed final grade carries no cohortId
 
+@e2e exclude pure data rule: what the register stores (schema fields, defaults, invariants), no screen of its own
+
 - **GIVEN** a published GradeEntry with `cohortId: "cohort-1"`
 - **AND** an existing FinalGrade for that learner and plan that still carries `cohortId`
 - **WHEN** the roll-up recomputes the FinalGrade
@@ -377,12 +382,16 @@ When a learner's published entries on a plan are all exemptions, the final value
 
 #### Scenario: A portal stamp and a teacher-side stamp find the same profile
 
+@e2e exclude server-side listener or upgrade step: a write-time stamp or repair with no page of its own
+
 - **GIVEN** pupil `pupil-1` with active profile `lp-1`
 - **WHEN** a portal attempt is stamped (no session) and a teacher's grade is stamped (signed in)
 - **THEN** both get `lp-1` from `LearnerRefResolver`
 - **AND** only the portal lookup drops tenant scoping
 
 #### Scenario: A merged-away profile is not a learner to act for
+
+@e2e exclude server-side listener or upgrade step: a write-time stamp or repair with no page of its own
 
 - **GIVEN** profile `lp-old` merged into `lp-new`
 - **WHEN** a portal request names `lp-old`
@@ -398,6 +407,133 @@ When the roll-up writes a `FinalGrade`, it MUST set `programmeId` to the id of t
 - **WHEN** a grade entry under plan P is published
 - **THEN** the learner's final grade for P carries that programme's id as `programmeId`
 - **AND** the programme page counts it
+
+### Requirement: A learner reads their own grade only once it is released
+
+A learner MUST read their own `GradeEntry` only when its `lifecycle` is `published` or `revised` and its `visibleFrom` is at or before the current time, or not set. The rule MUST be the schema's read authorization, so OpenRegister applies it before data is returned on the single-object read, the list query and every page built on them. Staff read access MUST stay as it is.
+
+#### Scenario: A grade held back until tomorrow
+- **GIVEN** a published GradeEntry of learner Fenna with `visibleFrom` tomorrow at 08:00
+- **WHEN** Fenna lists her grade entries through the objects API or opens /my-grades
+- **THEN** the entry is not in the answer
+- **AND** reading it by id returns no grade
+
+#### Scenario: A grade whose moment has passed
+- **GIVEN** a published GradeEntry of learner Fenna with `visibleFrom` yesterday
+- **WHEN** Fenna lists her grade entries
+- **THEN** the entry is in the answer
+
+#### Scenario: A concept grade
+- **GIVEN** a concept GradeEntry of learner Fenna
+- **WHEN** Fenna lists her grade entries
+- **THEN** the entry is not in the answer
+
+#### Scenario: A teacher reads before the moment
+- **GIVEN** a published GradeEntry with `visibleFrom` tomorrow
+- **WHEN** a member of `instructors` reads it
+- **THEN** the entry is returned
+
+### Requirement: A school defines its own grade scales
+
+A user allowed to create grade scales SHALL be able to add, change and archive a `GradeScale` with a name and a kind: `numeric`, `percentage`, `letter`, `ects`, `pass-fail` or `band`. A numeric or percentage scale SHALL carry its lowest and highest value and its pass limit. A letter, ECTS or band scale SHALL carry its ordered bands, each with a value range and a pass flag. A curriculum plan SHALL name the scale its marks use, and every mark on that plan SHALL be read on that scale. learniq SHALL ship no fixed scale that a school must use.
+
+#### Scenario: A school sets up the Dutch 1 to 10
+
+- **GIVEN** an examinations officer
+- **WHEN** they add the scale "Cijfer 1 tot 10" as numeric from 1 to 10 with a pass at 5.5 and publish it
+- **THEN** a curriculum plan can name it, and its marks are read from 1 to 10
+
+#### Scenario: A training company marks pass or fail
+
+- **GIVEN** a training company with the scale "Behaald" of kind `pass-fail`
+- **WHEN** a trainer marks a practical exam on it
+- **THEN** the mark is recorded on "Behaald" and says passed or not passed
+
+### Requirement: The scale decides how a final grade is rounded and whether it passes
+
+The final grade SHALL be rounded by its scale's `roundingRule` before it is compared and stored: `none`, one decimal half up, a whole number half up, or the nearest half. On a numeric or percentage scale it SHALL pass when the rounded value is at or above the pass limit. On a letter, ECTS or band scale it SHALL pass when the band it falls in carries the pass flag. Pass rules a curriculum plan declares SHALL still apply on top.
+
+#### Scenario: Rounding lifts a mark over the limit
+
+- **GIVEN** a scale with a pass at 5.5 and rounding to one decimal half up
+- **WHEN** a learner's weighted average is 5.45
+- **THEN** the final grade is stored as 5.5 and passes
+
+#### Scenario: A band without the pass flag
+
+- **GIVEN** a letter scale where band E has no pass flag
+- **WHEN** a learner's final grade falls in band E
+- **THEN** the final grade does not pass
+
+### Requirement: A grade shows what it does to the final grade
+
+The grade impact page of a `GradeEntry` MUST show the grade's value, its effective weight, the points it contributes, the period average and the current final grade with its pass status. A grade that is not yet visible MUST show the date it becomes visible to the learner.
+
+#### Scenario: A teacher opens the impact of one grade
+
+- **GIVEN** a published grade of 7,5 in period 2 with weight 2
+- **WHEN** the teacher opens its grade impact page
+- **THEN** the page shows 7,5, the weight, the points contributed, the period 2 average and the current final grade
+
+### Requirement: A teacher reads one grid of every learner and every component
+
+The gradebook of a group MUST show one row per learner and one column per component of the group's plan, with each learner's mark per component and an average per column. A group without learners MUST say so.
+
+#### Scenario: The gradebook of a class
+
+- **GIVEN** a group of 24 learners whose plan has four components
+- **WHEN** the teacher opens the group's gradebook
+- **THEN** a grid of 24 rows and four columns shows the marks, with an average under each column
+
+#### Scenario: An empty group
+
+- **GIVEN** a group with no learners
+- **WHEN** the teacher opens its gradebook
+- **THEN** the page reads "No learners in this group."
+
+### Requirement: The final grade is the weighted average of its component marks
+
+For a curriculum plan with `formula: weighted-average`, the final grade MUST be the sum of each mark times its effective weight, divided by the sum of those weights. Each component's value, weight and contribution MUST appear in `FinalGrade.breakdown.components`.
+
+#### Scenario: Two marks with different weights
+
+- **GIVEN** a plan with component A of weight 1 and component B of weight 3
+- **AND** published marks of 6.0 for A and 8.0 for B
+- **WHEN** the final grade is computed
+- **THEN** the final grade is 7.5
+- **AND** the breakdown shows A contributing 6.0 and B contributing 24.0
+
+### Requirement: A learner sees what one more mark would do to their average
+
+On their own grades, a learner MUST be able to enter a possible next mark with its weight and see what their average and final grade would become. The system MUST show this as a forecast and MUST NOT save it as a grade.
+
+#### Scenario: A learner tries a possible next mark
+
+- **GIVEN** learner Fenna with an average of 5.4 in a subject
+- **WHEN** she enters a possible next mark of 7.0 with weight 2
+- **THEN** the page shows the average it would become and whether she would then pass
+- **AND** no grade is saved
+
+### Requirement: A final grade says what the next test does
+
+When the roll-up writes a final grade whose plan uses the weighted average, it MUST also write, from the final grade's own breakdown and its curriculum plan: the marks times their weights added up (`weightedSum`, one decimal) and the weights added up (`weightTotal`); the plan's pass mark on the final value (`passMark`, its pass rule without a component); the plan's first component the learner has no mark for (`nextTestName`, its label; `nextTestWeight`); the earliest due date of an assignment of her group that tests that component (`nextTestDueAt`); the lowest mark, to one decimal and rounded up, that brings her average back to the pass mark (`markNeeded`, null when she passes already or no mark of the scale can); and three whole marks around that mark, or around her average when she passes, each with the average it would give (`ifLowerMark`/`ifLowerAverage`, `ifMark`/`ifAverage`, `ifHigherMark`/`ifHigherAverage`, averages to one decimal, halves up). It MUST copy the course's name (`courseName`) and mark the final grade it writes as `current`, and the learner's final grades of the same course under another plan as not current. A failure to read the plan or the assignments MUST NOT stop the final grade itself from being written. A grade entry MUST carry its component's label from the plan (`componentLabel`).
+
+The pupil reads these as sentences (board vaartveld/Detail, D-4: a sentence instead of a calculator); the forecast she types herself stays the requirement above.
+
+#### Scenario: Wiskunde A under 5,5
+
+- **GIVEN** Fenna's Wiskunde A plan with SO hoofdstuk 1 (1×), Toets hoofdstuk 1 en 2 (3×), SO hoofdstuk 3 (1×) and Toets hoofdstuk 3 en 4 (3×), pass mark 5,5
+- **AND** her marks 6,1, 4,7 and 5,8 on the first three
+- **AND** her group's assignment for Toets hoofdstuk 3 en 4 is due on 10 November
+- **WHEN** the roll-up writes her final grade
+- **THEN** it holds `weightedSum` 26,0, `weightTotal` 5, value 5,2, `nextTestName` "Toets hoofdstuk 3 en 4", `nextTestWeight` 3 and `nextTestDueAt` 10 November
+- **AND** `markNeeded` is 6,0, and a 5,0, 6,0 and 7,0 give 5,1, 5,5 and 5,9
+
+#### Scenario: Last year's final grade is not current
+
+- **GIVEN** Fenna's final grade for Engels of last year's plan
+- **WHEN** the roll-up writes her Engels final grade of this year's plan
+- **THEN** this year's is current and last year's is not
 
 ## Standards
 

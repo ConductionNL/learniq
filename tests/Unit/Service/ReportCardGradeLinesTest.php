@@ -212,4 +212,27 @@ class ReportCardGradeLinesTest extends TestCase {
 			}
 		}
 	}//end testTheExampleSetsCarryWhatTheServerDerives()
+
+	/**
+	 * A row the read answers but that was not asked for names nothing.
+	 *
+	 * @return void
+	 */
+	public function testARowThatWasNotAskedForNamesNothing(): void {
+		$objectService = $this->createMock(ObjectService::class);
+		$objectService->method('findAll')->willReturnCallback(
+			static fn (array $config = []): array => match ($config['filters']['schema']) {
+				'report-period' => [['id' => 'period-other', 'name' => 'Rapport 9'], ['id' => self::PERIOD, 'name' => 'Rapport 1']],
+				'course' => [['uuid' => self::TAAL, 'name' => 'Taal']],
+				default => [],
+			}
+		);
+
+		$derived = (new ReportCardGradeLines(objectService: $objectService))->derive(
+			['reportPeriodId' => self::PERIOD, 'subjectGrades' => [['courseId' => self::REKENEN, 'periodAverage' => 7.0]]]
+		);
+
+		self::assertSame('Rapport 1', $derived['periodName']);
+		self::assertSame([], $derived['gradeLines']);
+	}//end testARowThatWasNotAskedForNamesNothing()
 }//end class

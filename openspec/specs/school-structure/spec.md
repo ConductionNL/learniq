@@ -11,8 +11,6 @@ profiles: [pta-vo, oer-he, opleidingsplan-mbo, training-curriculum]
 
 # School Structure
 
-@e2e exclude Pure backend/data-model spec. All requirements define OpenRegister schema shapes, recursive Course schema, and material attachment config — no `#### Scenario:` headings exist in this spec.
-
 ## Purpose
 
 Every educational institution — a school, a university faculty, or a corporate training department — runs the same backbone: a **programme** (a degree / diploma / certification track) is described by a **governing plan** (which courses are required, what the assessment components are, how component grades roll up to a final grade, what the period structure is), learners take courses inside **cohorts** (a klas, a werkgroep, a training group), and a cohort meets in scheduled **sessions** (a les, a hoorcollege, a workshop) that carry materials and assignments. Scholiq's built register has `Course` + `Lesson` but no programme, no governing plan, no cohort, no session — so it can hold *content* but cannot model how a real institution *runs*. This spec adds that backbone in a jurisdiction-neutral way: the Dutch **PTA** (Programma van Toetsing en Afsluiting) is one profile of `CurriculumPlan`; an HE **OER/studiegids**, an MBO **opleidingsplan**, and a corporate **training curriculum** are others.
@@ -54,6 +52,8 @@ persisted as a bookable resource").
 
 #### Scenario: School-structure objects persisted in OpenRegister
 
+@e2e exclude pure data rule: what the register stores (schema fields, defaults, invariants), no screen of its own
+
 - **GIVEN** the school-structure domain schemas are registered
 - **WHEN** a coordinator creates a Programme, CurriculumPlan, Cohort, Session, Material, or Room
 - **THEN** each is stored as an OpenRegister object carrying the declared lifecycle states and relations
@@ -62,6 +62,9 @@ persisted as a bookable resource").
 The `Course` schema MUST be recursive (`parentCourseId` self-reference) and MUST carry `curriculumPlanId` + `programmeIds`.
 
 #### Scenario: Course nests sub-courses and references plan and programmes
+
+@e2e exclude pure data rule: what the register stores (schema fields, defaults, invariants), no screen of its own
+
 - **GIVEN** the `Course` schema
 - **WHEN** a Course is created as a container with sub-Courses and linked to a plan and programmes
 - **THEN** it stores the `parentCourseId` self-reference plus `curriculumPlanId` and `programmeIds`
@@ -70,6 +73,9 @@ The `Course` schema MUST be recursive (`parentCourseId` self-reference) and MUST
 The `CurriculumPlan` MUST carry a structured component list `{ componentId, label, weight, period, kind: assignment|assessment|participation }[]` and a roll-up `formula` (named: `weighted-average` | `last-attempt` | `best-of-n` | `all-must-pass`).
 
 #### Scenario: CurriculumPlan declares weighted components and formula
+
+@e2e exclude pure data rule: what the register stores (schema fields, defaults, invariants), no screen of its own
+
 - **GIVEN** a `CurriculumPlan` expressing a PTA
 - **WHEN** a kolom is defined with a weegfactor and a named roll-up formula
 - **THEN** the plan carries the structured component list (with weight, period, kind) and the named `formula` that the `grading` spec consumes
@@ -78,6 +84,9 @@ The `CurriculumPlan` MUST carry a structured component list `{ componentId, labe
 Materials MUST reference OpenRegister file attachments; this app MUST NOT store file bytes itself.
 
 #### Scenario: Material points at an OpenRegister file attachment
+
+@e2e exclude pure data rule: what the register stores (schema fields, defaults, invariants), no screen of its own
+
 - **GIVEN** a teacher attaches a file to a Session
 - **WHEN** the Material is saved
 - **THEN** it references the OpenRegister file attachment and this app stores no file bytes of its own
@@ -86,6 +95,9 @@ Materials MUST reference OpenRegister file attachments; this app MUST NOT store 
 Frontend MUST be declarative: `src/manifest.json` pages for Programme/CurriculumPlan/Cohort/Session index+detail; a custom Vue view only for the cohort timetable if a manifest page can't render it. No PHP CRUD controllers.
 
 #### Scenario: Pages are manifest-declared with timetable exception
+
+@e2e exclude code-structure rule: the manifest declares the pages; each page's behaviour is its own scenario
+
 - **GIVEN** the school-structure frontend is configured
 - **WHEN** the app renders Programme, CurriculumPlan, Cohort, and Session screens
 - **THEN** index/detail pages come from `src/manifest.json` and the only custom Vue view is the cohort timetable (when a manifest page cannot render it), with no PHP CRUD controllers
@@ -161,7 +173,6 @@ teachers/coordinators and, per each object's existing RBAC, enrolled learners.
 
 #### Scenario: Talk not installed or not enabled degrades gracefully
 
-<!-- @e2e exclude Requires an NC instance with the spreed app disabled; not reproducible in the standard Playwright environment. Covered by PHPUnit against OpenRegister's TalkLinkService::isTalkAvailable() contract and the existing CnTalkCard 'degraded' surface, both pre-existing platform behaviour this change consumes unchanged. -->
 
 - **GIVEN** Nextcloud Talk (`spreed`) is not installed or not enabled for the current user
 - **WHEN** a coordinator or teacher opens the Cohort or Session detail page
@@ -272,8 +283,6 @@ reimplemented.
 
 #### Scenario: An unrelated user cannot submit a subject choice for someone else's child
 
-<!-- @e2e exclude PHPUnit SubjectChoiceConsentGuardTest::testUnrelatedUserCannotSubmit. -->
-
 - **GIVEN** an authenticated user whose Nextcloud user id is NOT in `LearnerProfile.parentIds` for learner
   L and who is not learner L
 - **WHEN** they attempt to submit a `SubjectChoice` naming learner L
@@ -302,8 +311,6 @@ populated `validationErrors[]` naming each unmet rule on failure.
 
 #### Scenario: A choice violating a mandatory combination is sent back for revision
 
-<!-- @e2e exclude PHPUnit SubjectChoiceValidatorTest::testMandatoryCombinationViolationMovesToNeedsRevision. -->
-
 - **GIVEN** a `CurriculumPlan` with a `mandatoryCombinations` entry requiring courses X and Y together
 - **AND** a `submitted` `SubjectChoice` selecting X but not Y
 - **WHEN** `SubjectChoiceValidator` runs
@@ -311,8 +318,6 @@ populated `validationErrors[]` naming each unmet rule on failure.
 - **AND** `validationErrors` names the unmet mandatory combination
 
 #### Scenario: A choice exceeding a course's capacity is sent back for revision
-
-<!-- @e2e exclude PHPUnit SubjectChoiceValidatorTest::testCapacityExceededMovesToNeedsRevision. -->
 
 - **GIVEN** a `CurriculumPlan` course with `capacityByCourseId` limit 1 already filled by another
   `locked` `SubjectChoice`
@@ -399,6 +404,8 @@ same state) alongside the existing `cancel` transition; both `cancel` and `subst
 
 #### Scenario: An existing Session without any new field set continues to validate
 
+@e2e exclude server-side listener or upgrade step: a write-time stamp or repair with no page of its own
+
 - **GIVEN** a pre-existing `Session` row with `roomId`, `externalRef`, `substituteTeacherId`,
   `changeReasonKind`, `changeReason`, `affectedLearnerIds`, and `affectedParentIds` all unset
 - **WHEN** the row is read or re-saved unchanged
@@ -426,6 +433,8 @@ existing `Cohort` consumer (enrolment, attendance, rollover) is required to bran
   `GroupPlanSubgroup`, which requires and is scoped to one `GroupPlan`
 
 #### Scenario: An existing Cohort without a declared kind defaults to teaching
+
+@e2e exclude server-side listener or upgrade step: a write-time stamp or repair with no page of its own
 
 - **GIVEN** a `Cohort` row created before this change, with no `kind` value stored
 - **WHEN** the row is read
@@ -461,6 +470,9 @@ The system MUST persist `School` (BRIN, name, pedagogical concept) and `Location
 - **THEN** both codes persist independently on the same `Location` object
 
 #### Scenario: A location without a separate onderwijslocatie is unaffected
+
+@e2e exclude pure data rule: what the register stores (schema fields, defaults, invariants), no screen of its own
+
 - **GIVEN** a `Location` with no `onderwijslocatiecode` set
 - **WHEN** it is read
 - **THEN** `onderwijslocatiecode` resolves to `null` and the location is otherwise complete with just its `vestigingscode`
@@ -474,16 +486,19 @@ The system MUST persist `School` (BRIN, name, pedagogical concept) and `Location
 - **THEN** the cohort resolves to exactly that one location, never more than one
 
 #### Scenario: A pre-existing Cohort without a location is unaffected
+
+@e2e exclude server-side listener or upgrade step: a write-time stamp or repair with no page of its own
+
 - **GIVEN** a pre-existing `Cohort` row with no `locationId` set
 - **WHEN** it is read
 - **THEN** `locationId` resolves to `null` and the cohort's existing `programmeId`/`courseId`/`teacherIds`/`learnerIds` fields and lifecycle are unchanged
 
 ### Requirement: Frontend is declarative for School and Location
-`School` and `Location` MUST render as manifest-declared index+detail page pairs under the existing People domain (`src/manifest.d/people.json`), matching the Enrolment/Credential convention: a data widget, a related widget, and an audit-history sidebar tab. No custom Vue view and no PHP CRUD controller.
+`School` and `Location` MUST render as manifest-declared index+detail page pairs under "Leerlingen, Scholen" in the menu (declared in `src/manifest.d/people.json`), matching the Enrolment/Credential convention: a data widget, a related widget, and an audit-history sidebar tab. No custom Vue view and no PHP CRUD controller.
 
 #### Scenario: A coordinator opens a School's detail page
 - **GIVEN** the School/Location pages are configured
-- **WHEN** a coordinator navigates to People → Schools and opens a School
+- **WHEN** a coordinator goes to "Leerlingen, Scholen" and opens a School
 - **THEN** the detail page renders from the manifest (data + related widgets, audit tab), with no bespoke Vue component
 
 ### Requirement: Cohort carries free-text notes
@@ -495,6 +510,9 @@ The system MUST persist `School` (BRIN, name, pedagogical concept) and `Location
 - **THEN** the value persists on the `Cohort` object
 
 #### Scenario: A pre-existing Cohort without notes is unaffected
+
+@e2e exclude server-side listener or upgrade step: a write-time stamp or repair with no page of its own
+
 - **GIVEN** a pre-existing `Cohort` row with no `notes` set
 - **WHEN** it is read
 - **THEN** `notes` resolves to `null`
@@ -516,9 +534,9 @@ The system MUST persist `School` (BRIN, name, pedagogical concept) and `Location
 `CohortDetail`'s header MUST show the cohort's own `name`, not the static page-type label. This is satisfied by the current `@conduction/nextcloud-vue` `CnDetailPage` component's `objectDisplayName`/`displayTitle` resolution (which prefers `obj.name` over the `title` prop) consuming `Cohort.name` (already a required property); no manifest change is needed.
 
 #### Scenario: A coordinator opens a cohort and sees its name in the header
-- **GIVEN** `CohortDetail` for a cohort named "Groep 5/6"
+- **GIVEN** `CohortDetail` for a cohort named "3HV-B"
 - **WHEN** the page renders and the object has loaded
-- **THEN** the header reads "Groep 5/6", not the literal string "Cohort"
+- **THEN** the header reads "3HV-B", not the literal string "Cohort"
 
 ### Requirement: A class x subject teacher join exists distinct from Cohort.teacherIds
 The system MUST persist `SubjectTeacherAssignment` (`cohortId`, `courseId`, `teacherId`) as an OpenRegister object, distinct from `Cohort.teacherIds`. `Cohort.teacherIds` names who teaches the cohort generally; `SubjectTeacherAssignment` names who teaches a specific subject (`Course`) within that cohort.
@@ -537,6 +555,9 @@ The system MUST persist `SubjectTeacherAssignment` (`cohortId`, `courseId`, `tea
 - **THEN** both entries persist, and `Cohort.teacherIds` (if also set) is unaffected
 
 #### Scenario: A pre-existing Cohort without teacherAssignments is unaffected
+
+@e2e exclude server-side listener or upgrade step: a write-time stamp or repair with no page of its own
+
 - **GIVEN** a pre-existing `Cohort` row with no `teacherAssignments` set
 - **WHEN** it is read
 - **THEN** `teacherAssignments` resolves to an empty array and `teacherIds` is unchanged
@@ -566,6 +587,9 @@ The system MUST persist `Staff` (`ncUserId`, `roles`, `qualifications`, `working
 - **THEN** the object validates and all three tags persist
 
 #### Scenario: An existing Staff row stays valid
+
+@e2e exclude server-side listener or upgrade step: a write-time stamp or repair with no page of its own
+
 - **GIVEN** a `Staff` row stored before this change with `roles: ["teacher", "mentor"]`
 - **WHEN** it is read and saved again
 - **THEN** it validates unchanged
@@ -602,11 +626,15 @@ provisioning or the sync.
 
 #### Scenario: Activating a Cohort provisions its Nextcloud group
 
+@e2e exclude server-side listener or upgrade step: a write-time stamp or repair with no page of its own
+
 - **GIVEN** a `Cohort` with `teacherIds: ["teacher-1"]`, `learnerIds: ["learner-1", "learner-2"]`, and `ncGroupId: null`
 - **WHEN** the Cohort's `activate` transition runs
 - **THEN** a Nextcloud group is created, `teacher-1`, `learner-1`, and `learner-2` are added as members, and the Cohort's `ncGroupId` is saved as the provisioned group's id
 
 #### Scenario: Activating an already-provisioned Cohort does not provision a second group
+
+@e2e exclude server-side listener or upgrade step: a write-time stamp or repair with no page of its own
 
 - **GIVEN** a `Cohort` whose `ncGroupId` is already set
 - **WHEN** an `activate`-shaped event is handled for that Cohort again
@@ -614,11 +642,15 @@ provisioning or the sync.
 
 #### Scenario: Enrolling a learner into an active Cohort adds them to its group
 
+@e2e exclude server-side listener or upgrade step: a write-time stamp or repair with no page of its own
+
 - **GIVEN** a `Cohort` with a provisioned `ncGroupId`
 - **WHEN** an `Enrolment` referencing that Cohort transitions `activate`
 - **THEN** the Enrolment's `learnerId` is added as a member of the Cohort's Nextcloud group
 
 #### Scenario: Withdrawing an enrolment removes the learner from the group
+
+@e2e exclude server-side listener or upgrade step: a write-time stamp or repair with no page of its own
 
 - **GIVEN** a `Cohort` with a provisioned `ncGroupId` and a learner currently a member of it via an active `Enrolment`
 - **WHEN** that `Enrolment` transitions `withdraw`
@@ -626,11 +658,15 @@ provisioning or the sync.
 
 #### Scenario: An Enrolment change on a not-yet-provisioned Cohort is a no-op, not an error
 
+@e2e exclude server-side listener or upgrade step: a write-time stamp or repair with no page of its own
+
 - **GIVEN** a `Cohort` whose `ncGroupId` is still null
 - **WHEN** an `Enrolment` referencing that Cohort transitions `activate` or `withdraw`
 - **THEN** no group-membership call is made and no exception is raised
 
 #### Scenario: An unresolvable user id is skipped, not fatal
+
+@e2e exclude server-side listener or upgrade step: a write-time stamp or repair with no page of its own
 
 - **GIVEN** a `Cohort` with a `teacherIds` or `learnerIds` entry that does not resolve to a real Nextcloud user
 - **WHEN** the Cohort's `activate` transition runs
@@ -739,7 +775,6 @@ The learner profile schema MUST declare `configuration.objectNameField` as `{{ g
 - **AND** a second run saves nothing
 
 #### Scenario: A teacher reads the absence reports
-@e2e exclude Manifest content. Pinned by tests/unit-js/pupilsReadByName.test.mjs.
 - **GIVEN** a guardian reported Vera ill
 - **WHEN** her teacher opens the absence reports in Dutch
 - **THEN** the row shows "Vera Hulstkamp", the dates, "Ziekte" and "Ingediend"
@@ -767,7 +802,6 @@ A staff list that shows the pupil of a row MUST show the pupil's learner profile
 - **THEN** the row names the pupil, looked up by user id
 
 #### Scenario: A pupil without a profile keeps the user id
-@e2e exclude Pure module. Pinned by tests/unit-js/listsReadPupilNames.test.mjs.
 - **GIVEN** a grade for a user id no learner profile carries
 - **WHEN** the teacher reads the grades
 - **THEN** the cell shows the user id, not an empty cell
@@ -801,6 +835,88 @@ An index page whose schema holds a pupil's Nextcloud user id (`learnerId`, `lear
 - **GIVEN** a new index page on a schema with `learnerId` and no `columns`
 - **WHEN** the unit tests run
 - **THEN** they fail and name the page
+
+### Requirement: The school year starts on the day the school sets
+
+The school year SHALL start on the day in the app setting `school_year_start` (`MM-DD`), and on 1 August when the
+setting is missing or not a valid day. A date SHALL fall in the school year that started on the last such day on or
+before it; the year is written `YYYY-YYYY` after the calendar years it spans, and ends the day before the next start.
+
+#### Scenario: A school that starts in September
+
+- **GIVEN** `school_year_start` is `09-01`
+- **WHEN** the contact hours of 20 August 2027 are counted
+- **THEN** that day falls in school year 2026-2027, which runs from 1 September 2026 to 31 August 2027
+
+#### Scenario: No setting
+
+- **GIVEN** no `school_year_start`
+- **WHEN** a standby slot is planned on 21 October 2026 without validity dates
+- **THEN** it is valid from 1 August 2026 to 31 July 2027
+
+### Requirement: A new cohort gets its own Talk room automatically
+
+When a Cohort becomes active and has no Talk conversation linked, Learniq MUST create a Talk conversation named after the cohort and link it to the Cohort through OpenRegister's Talk link. The cohort's active members MUST be its participants, as the membership sync already does for a linked room. A cohort that already has a linked conversation MUST NOT get a second one. When Talk is not available, nothing MUST be created and the coordinator can link a room by hand later.
+
+#### Scenario: A coordinator activates a new cohort
+- **GIVEN** a Cohort "Verpleegkunde 2027" with no Talk conversation linked and Talk enabled
+- **WHEN** the cohort becomes active
+- **THEN** a Talk conversation named "Verpleegkunde 2027" exists and is linked to the cohort
+- **AND** the Cohort detail page shows it as the cohort's class space
+
+#### Scenario: A cohort that already has a room
+- **GIVEN** an active Cohort with a linked Talk conversation
+- **WHEN** the cohort is saved again
+- **THEN** no new conversation is created
+
+#### Scenario: Talk is not available
+- **GIVEN** Talk is not installed or not enabled
+- **WHEN** a cohort becomes active
+- **THEN** no conversation is created and the cohort saves normally
+
+### Requirement: A lesson is scheduled with a time, a room and a teacher
+
+A `Session` MUST carry its group, course, start and end time and a room. The group's teachers teach it, and a substitute teacher MAY be set through the `substitute-teacher` transition. A scheduled lesson MUST appear in the timetables of its group, its teachers and its room.
+
+#### Scenario: A planner schedules a lesson
+
+- **GIVEN** the group 3HV-B with teacher j.devries and the room A1.12
+- **WHEN** a planner schedules a lesson for 3HV-B on Tuesday 10:15 to 11:05 in A1.12
+- **THEN** the lesson is `scheduled` and shows in the timetables of 3HV-B, j.devries and A1.12
+
+### Requirement: A learner picks and submits their electives from the picker
+
+In the subject choice picker, a learner MUST be able to pick a curriculum plan, an academic year and their electives, and submit them. Submitting MUST save the `SubjectChoice` and run its `submit` transition in the learner's own name, after which the choice is checked against the plan's elective rules.
+
+#### Scenario: A learner submits a valid choice
+
+- **GIVEN** learner Sem and a curriculum plan that asks for exactly two electives
+- **WHEN** Sem picks the plan, the year and two electives and chooses "Submit subject choice"
+- **THEN** a `SubjectChoice` for Sem is submitted and then moves to `validated`
+- **AND** the picker says the choice was submitted for review
+
+#### Scenario: A learner submits too few electives
+
+- **GIVEN** the same plan
+- **WHEN** Sem submits a choice with one elective
+- **THEN** the choice moves to `needs-revision` with an error naming the minimum
+
+### Requirement: A minor's own subject choice waits for a guardian's consent
+
+When a learner under 18 submits their own subject choice, the system MUST hold it until a linked guardian gives consent. The choice MUST NOT be validated or approved before that consent is recorded, with the guardian named in `guardianConsentBy`.
+
+#### Scenario: A 15-year-old submits their own choice
+
+- **GIVEN** learner Noor, aged 15, with a linked guardian
+- **WHEN** Noor submits her subject choice
+- **THEN** the choice waits for consent and is not validated yet
+
+#### Scenario: The guardian consents
+
+- **GIVEN** Noor's choice waiting for consent
+- **WHEN** her linked guardian gives consent
+- **THEN** `guardianConsentGiven` is true with the guardian as `guardianConsentBy`
+- **AND** the choice is checked against the plan's elective rules
 
 ## Standards
 

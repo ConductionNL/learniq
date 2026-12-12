@@ -25,6 +25,7 @@ declare(strict_types=1);
 namespace OCA\Learniq\Tests\Unit\Controller;
 
 use InvalidArgumentException;
+use OCA\Learniq\Service\CallerActions;
 use OCA\Learniq\Controller\EnrolmentForecastController;
 use OCA\Learniq\Service\ActionAuthService;
 use OCA\Learniq\Service\EnrolmentForecastService;
@@ -36,6 +37,7 @@ use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
+use RuntimeException;
 
 /**
  * Compute and store, or refuse.
@@ -54,12 +56,13 @@ class EnrolmentForecastControllerTest extends TestCase {
 	 *
 	 * @param EnrolmentForecastService $service The service double.
 	 * @param bool                     $allowed Whether the action is granted.
+	 * @param bool                     $signedIn Whether a user is signed in.
 	 *
 	 * @return EnrolmentForecastController
 	 */
-	private function controller(EnrolmentForecastService $service, bool $allowed=true): EnrolmentForecastController {
+	private function controller(EnrolmentForecastService $service, bool $allowed=true, bool $signedIn=true): EnrolmentForecastController {
 		$session = $this->createMock(IUserSession::class);
-		$session->method('getUser')->willReturn($this->createMock(IUser::class));
+		$session->method('getUser')->willReturn($signedIn === true ? $this->createMock(IUser::class) : null);
 		$auth = $this->createMock(ActionAuthService::class);
 		$call = $auth->method('requireAction')->with($this->anything(), EnrolmentForecastController::ACTION);
 		if ($allowed === false) {
@@ -68,7 +71,7 @@ class EnrolmentForecastControllerTest extends TestCase {
 
 		$objects = $this->createMock(ObjectService::class);
 		$objects->method('find')->willReturnCallback(
-			static fn ($id) => ($id === 'scenario-1') ? OrEntityFactory::make(['id' => 'scenario-1', 'name' => 'Basis', 'targetYear' => '2027-2028'], 'enrolment-forecast') : null
+			static fn ($id) => ($id === 'boom') ? throw new RuntimeException('database gone') : (($id === 'scenario-1') ? OrEntityFactory::make(['id' => 'scenario-1', 'name' => 'Basis', 'targetYear' => '2027-2028'], 'enrolment-forecast') : null)
 		);
 		$objects->method('saveObject')->willReturnCallback(
 			function ($object) {
@@ -77,7 +80,15 @@ class EnrolmentForecastControllerTest extends TestCase {
 			}
 		);
 
-		return new EnrolmentForecastController($this->createMock(IRequest::class), $session, $auth, $service, $objects);
+		return new EnrolmentForecastController(
+			request: $this->createMock(IRequest::class),
+			caller: new CallerActions(
+				userSession: $session,
+				actionAuth: $auth
+			),
+			forecasts: $service,
+			objectService: $objects
+		);
 	}//end controller()
 
 	/**
@@ -123,5 +134,8 @@ class EnrolmentForecastControllerTest extends TestCase {
 
 		self::assertSame(Http::STATUS_FORBIDDEN, $this->controller($service, false)->compute('scenario-1')->getStatus());
 		self::assertSame(Http::STATUS_NOT_FOUND, $this->controller($service)->compute('nope')->getStatus());
+		self::assertSame(Http::STATUS_NOT_FOUND, $this->controller($service)->compute('boom')->getStatus());
+		self::assertSame(Http::STATUS_UNAUTHORIZED, $this->controller($service, true, false)->compute('scenario-1')->getStatus());
+		self::assertSame([], $this->saves);
 	}//end testAccess()
 }//end class

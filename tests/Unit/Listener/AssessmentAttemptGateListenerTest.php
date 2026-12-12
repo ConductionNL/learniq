@@ -49,6 +49,7 @@ use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 
 /**
  * Tests for AssessmentAttemptGateListener::handle().
@@ -99,6 +100,7 @@ class AssessmentAttemptGateListenerTest extends TestCase {
 	 * @param bool $isAdmin Whether the caller is a Nextcloud admin.
 	 * @param bool $hasUser Whether a user session exists.
 	 * @param bool $findThrows Whether the assessment lookup throws.
+	 * @param bool $resolverThrows Whether the schema lookup throws.
 	 *
 	 * @return AssessmentAttemptGateListener
 	 */
@@ -107,13 +109,23 @@ class AssessmentAttemptGateListenerTest extends TestCase {
 		bool $isAdmin = false,
 		bool $hasUser = true,
 		bool $findThrows = false,
+		bool $resolverThrows = false,
 	): AssessmentAttemptGateListener {
 		$resolver = $this->createMock(ListenerSchemaResolver::class);
 		$resolver->method('guardSchemaSlug')->willReturn($schemaSlug);
+		if ($resolverThrows === true) {
+			$resolver = $this->createMock(ListenerSchemaResolver::class);
+			$resolver->method('guardSchemaSlug')->willThrowException(new RuntimeException('schema table missing'));
+		}
 
 		$objectService = $this->createMock(ObjectService::class);
 		$objectService->method('find')->willReturnCallback(
-			function (int|string $id, ?array $_extend = [], bool $files = false, $register = null, $schema = null, bool $_rbac = true, bool $_multitenancy = true, bool $_render = true) use ($findThrows) {
+			function (int|string $id, ?ObjectFindOptions $options = null, bool $_rbac = true, bool $_multitenancy = true) use ($findThrows) {
+				$_extend = $options?->extend ?? [];
+				$files = $options?->files ?? false;
+				$register = $options?->register;
+				$schema = $options?->schema;
+				$_render = $options?->render ?? true;
 				$this->findCalls[] = ['id' => $id, 'schema' => $schema, 'rbac' => $_rbac, 'render' => $_render];
 				if ($findThrows === true) {
 					throw new RuntimeException('database gone');
@@ -436,4 +448,28 @@ class AssessmentAttemptGateListenerTest extends TestCase {
 
 		$this->assertTrue($event->isPropagationStopped());
 	}//end testUnknownAssessmentFailsClosed()
+
+	/**
+	 * Another event and a schema that cannot be resolved are left alone; an
+	 * attempt without an assessment is left to OpenRegister's validation and
+	 * still stamped.
+	 *
+	 * @return void
+	 */
+	public function testNonCreatesUnresolvableSchemasAndAttemptsWithoutAnAssessment(): void {
+		$this->makeListener()->handle(new \OCP\EventDispatcher\Event());
+		$this->assertSame(0, $this->stamps);
+
+		$unresolved = $this->makeEvent();
+		$this->makeListener(resolverThrows: true)->handle($unresolved);
+		$this->assertFalse($unresolved->isPropagationStopped());
+		$this->assertSame(0, $this->stamps);
+
+		$bare = $this->makeEvent(['assessmentId' => '']);
+		$this->makeListener()->handle($bare);
+		$this->assertFalse($bare->isPropagationStopped());
+		$this->assertSame([], $this->findCalls);
+		$this->assertSame(1, $this->stamps);
+		$this->assertSame(1, $this->portalStamps);
+	}//end testNonCreatesUnresolvableSchemasAndAttemptsWithoutAnAssessment()
 }//end class
