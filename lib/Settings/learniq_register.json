@@ -23761,43 +23761,43 @@
                         "materialise": true,
                         "description": "The interim-check window's opening date, resolved from window.mode. fixed-date resolves to window.date directly; relative-months resolves to window.referenceDate + window.afterMonths. Pure JSON-logic — reuses the @now-comparison idiom already exercised by Enrolment.isOverdue; no PHP engine for the date arithmetic itself.",
                         "expression": {
-                            "case": [
+                            "if": [
                                 {
-                                    "when": {
-                                        "eq": [
-                                            {
-                                                "prop": "window.mode"
-                                            },
-                                            "fixed-date"
-                                        ]
-                                    },
-                                    "then": {
-                                        "prop": "window.date"
-                                    }
+                                    "eq": [
+                                        {
+                                            "prop": "window.mode"
+                                        },
+                                        "fixed-date"
+                                    ]
                                 },
                                 {
-                                    "when": {
-                                        "eq": [
-                                            {
-                                                "prop": "window.mode"
-                                            },
-                                            "relative-months"
-                                        ]
-                                    },
-                                    "then": {
-                                        "dateAdd": {
-                                            "date": {
-                                                "prop": "window.referenceDate"
-                                            },
-                                            "amount": {
-                                                "prop": "window.afterMonths"
-                                            },
-                                            "unit": "months"
+                                    "prop": "window.date"
+                                },
+                                {
+                                    "if": [
+                                        {
+                                            "eq": [
+                                                {
+                                                    "prop": "window.mode"
+                                                },
+                                                "relative-months"
+                                            ]
+                                        },
+                                        {
+                                            "dateAdd": {
+                                                "date": {
+                                                    "prop": "window.referenceDate"
+                                                },
+                                                "amount": {
+                                                    "prop": "window.afterMonths"
+                                                },
+                                                "unit": "months"
+                                            }
+                                        },
+                                        {
+                                            "lit": null
                                         }
-                                    }
-                                },
-                                {
-                                    "default": null
+                                    ]
                                 }
                             ]
                         }
