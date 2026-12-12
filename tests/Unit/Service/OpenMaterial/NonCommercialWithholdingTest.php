@@ -26,6 +26,7 @@ declare(strict_types=1);
 
 namespace OCA\Learniq\Tests\Unit\Service\OpenMaterial;
 
+use OCA\Learniq\Listener\Registrar\BootListenerRegistrar;
 use OCA\Learniq\BackgroundJob\ActorForwarding;
 use OCA\Learniq\BackgroundJob\NonCommercialWithholdingJob;
 use OCA\Learniq\Listener\NonCommercialWithholdingCascade;
@@ -429,7 +430,9 @@ class NonCommercialWithholdingTest extends TestCase {
 		(new IntegrityListenerRegistrar())->register(context: $context);
 
 		foreach ([ObjectCreatedEvent::class, ObjectUpdatedEvent::class, ObjectDeletedEvent::class] as $event) {
-			self::assertContains(needle: $event . ' => ' . NonCommercialWithholdingCascade::class, haystack: $registered);
+			// A filtered boot listener, built for course, fee-item and material writes only.
+			self::assertNotContains(needle: $event . ' => ' . NonCommercialWithholdingCascade::class, haystack: $registered);
+			self::assertContains(needle: $event . ' => ' . NonCommercialWithholdingCascade::class, haystack: array_map(static fn (array $row): string => $row[0] . ' => ' . $row[1], BootListenerRegistrar::filteredTable()));
 		}
 	}//end testTheCascadeIsRegistered()
 }//end class

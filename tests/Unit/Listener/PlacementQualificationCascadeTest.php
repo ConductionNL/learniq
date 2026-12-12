@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\Learniq\Tests\Unit\Listener;
 
+use OCA\Learniq\Listener\Registrar\BootListenerRegistrar;
 use OCA\Learniq\Listener\PlacementQualificationCascade;
 use OCA\Learniq\Listener\Registrar\IntegrityListenerRegistrar;
 use OCA\Learniq\Service\Pupil\PupilPageReader;
@@ -228,8 +229,10 @@ class PlacementQualificationCascadeTest extends TestCase {
 
 		(new IntegrityListenerRegistrar())->register(context: $context);
 
-		foreach ([ObjectCreatedEvent::class, ObjectUpdatedEvent::class, ObjectTransitionedEvent::class] as $event) {
-			self::assertContains(needle: $event.' => '.PlacementQualificationCascade::class, haystack: $pairs);
+		// The transition half is plain; created and updated are filtered boot listeners.
+		self::assertContains(needle: ObjectTransitionedEvent::class.' => '.PlacementQualificationCascade::class, haystack: $pairs);
+		foreach ([ObjectCreatedEvent::class, ObjectUpdatedEvent::class] as $event) {
+			self::assertContains(needle: $event.' => '.PlacementQualificationCascade::class, haystack: array_map(static fn (array $row): string => $row[0] . ' => ' . $row[1], BootListenerRegistrar::filteredTable()));
 		}
 	}//end testTheCascadeIsRegistered()
 }//end class

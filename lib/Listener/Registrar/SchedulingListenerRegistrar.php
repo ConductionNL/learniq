@@ -34,7 +34,6 @@ namespace OCA\Learniq\Listener\Registrar;
 
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectTransitionedEvent;
-use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCA\Learniq\Listener\AdmissionAdviceStamp;
 use OCA\Learniq\Listener\AdmissionsWaitlistPromoter;
@@ -43,7 +42,6 @@ use OCA\Learniq\Listener\ApplicationSubmittedAtStamp;
 use OCA\Learniq\Listener\AssessmentAttemptGateListener;
 use OCA\Learniq\Listener\EnrolmentPrerequisiteListener;
 use OCA\Learniq\Listener\SessionChangeNoticeHandler;
-use OCA\Learniq\Listener\SessionMoveNoticeHandler;
 use OCA\Learniq\Listener\TimetableDayNoticeHandler;
 use OCA\Learniq\Listener\SubjectChoiceEnrolmentBridge;
 use OCA\Learniq\Listener\SubjectChoiceValidator;
@@ -135,12 +133,13 @@ class SchedulingListenerRegistrar {
 		// ADR-031 legitimate exception (capability-rows-say-what-they-do): one
 		// Session moved to another room or time outside a change batch ->
 		// affected learners/parents, moveNotice and movedAt written onto it,
-		// so the declared lessonMoved notification reaches them.
-		[ObjectUpdatedEvent::class, SessionMoveNoticeHandler::class],
+		// so the declared lessonMoved notification reaches them. It is a
+		// filtered boot listener (BootListenerRegistrar), built for session
+		// updates only.
 		// A group's changes of one day as one message to its pupils, on the
-		// day's first changed lesson (vaartveld/Berichten).
+		// day's first changed lesson (vaartveld/Berichten). Its update half is
+		// a filtered boot listener.
 		[ObjectTransitionedEvent::class, TimetableDayNoticeHandler::class],
-		[ObjectUpdatedEvent::class, TimetableDayNoticeHandler::class],
 	];
 
 	/**
