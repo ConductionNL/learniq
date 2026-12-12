@@ -30,6 +30,7 @@ declare(strict_types=1);
 
 namespace OCA\Learniq\Tests\Unit\Listener;
 
+use OCA\Learniq\Listener\Registrar\BootListenerRegistrar;
 use OCA\Learniq\Listener\Registrar\IntegrityListenerRegistrar;
 use OCA\Learniq\Listener\HourWeekSubmissionStamp;
 use OCA\Learniq\Listener\HourWeekTotalRollup;
@@ -515,8 +516,11 @@ class HourWeekListenersTest extends TestCase {
 
 		self::assertContains(ObjectCreatingEvent::class . ' => ' . HourWeekSubmissionStamp::class, $pairs);
 		self::assertContains(ObjectUpdatingEvent::class . ' => ' . HourWeekSubmissionStamp::class, $pairs);
-		self::assertContains(ObjectCreatedEvent::class . ' => ' . HourWeekTotalRollup::class, $pairs);
-		self::assertContains(ObjectUpdatedEvent::class . ' => ' . HourWeekTotalRollup::class, $pairs);
+		// The rollup is a filtered boot listener, built for week writes only.
+		$filtered = array_map(static fn (array $row): array => array_slice($row, 0, 4), BootListenerRegistrar::filteredTable());
+		self::assertContains([ObjectCreatedEvent::class, HourWeekTotalRollup::class, ['learniq'], ['bpv-hour-week']], $filtered);
+		self::assertContains([ObjectUpdatedEvent::class, HourWeekTotalRollup::class, ['learniq'], ['bpv-hour-week']], $filtered);
+		self::assertNotContains(ObjectCreatedEvent::class . ' => ' . HourWeekTotalRollup::class, $pairs);
 	}//end testBothListenersAreRegistered()
 
 	/**
