@@ -106,7 +106,6 @@ same endpoint; the SCORM 2004 shim and a cmi5 package importer remain follow-ups
 - **THEN** the system runs cmi5 + xAPI content natively
 - **AND** it runs SCORM 1.2 packages through the compatibility shim, which posts to the same LRS endpoint (SCORM 2004 is a follow-up)
 
-<!-- @e2e exclude Carried over from the canonical requirement; the launch paths are covered by tests/e2e/spec-coverage/progress-tracking.spec.ts and tests/Unit/Controller/Cmi5LaunchControllerTest.php. -->
 
 #### Scenario: A SCORM 1.2 package's completion status produces a recognised xAPI statement
 
