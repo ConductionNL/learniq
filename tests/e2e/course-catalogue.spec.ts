@@ -17,7 +17,7 @@
  * teardown keeps it (reported as retained).
  *
  * @e2e enrolment::a-training-coordinator-opens-a-course-for-sign-up
- * @e2e openspec/specs/enrolment/spec.md#requirement-a-learner-signs-up-from-the-catalogue
+ * @e2e enrolment::a-learner-signs-up-for-an-open-course
  * @e2e enrolment::a-learner-signs-up-for-a-track
  * @e2e enrolment::a-learner-changes-their-mind
  * @e2e enrolment::an-administrator-publishes-a-provider-course
