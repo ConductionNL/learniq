@@ -164,4 +164,37 @@ class PupilFiguresTest extends TestCase {
 		self::assertSame(0, $none['openHomework']);
 		self::assertSame('Nothing open', $none['homeworkLine']);
 	}//end testOpenHomeworkCountsWorkDueThatSheDidNotHandIn()
+
+	/**
+	 * A grade without a course name counts under its course id, one with neither is left out.
+	 *
+	 * @return void
+	 */
+	public function testSubjectAveragesFallBackToTheCourseId(): void {
+		$averages = PupilFigures::subjectAverages(grades: [
+			['courseName' => ' ', 'courseId' => 'course-nl', 'value' => 6.0, 'lifecycle' => 'published'],
+			['courseId' => 'course-nl', 'value' => 8.0, 'lifecycle' => 'published'],
+			['courseName' => 'Engels', 'value' => 7.0, 'lifecycle' => 'published'],
+			['value' => 1.0, 'lifecycle' => 'published'],
+		]);
+
+		self::assertSame(['course-nl' => 7.0, 'Engels' => 7.0], $averages);
+	}//end testSubjectAveragesFallBackToTheCourseId()
+
+	/**
+	 * Work without a readable due date is no open homework.
+	 *
+	 * @return void
+	 */
+	public function testWorkWithoutADueDateIsNotOpen(): void {
+		$assignments = [
+			['id' => 'a1', 'title' => 'Zonder datum', 'lifecycle' => 'published', 'learnerRefs' => ['profile-noor']],
+			['id' => 'a2', 'title' => 'Onleesbaar', 'dueAt' => 'not a date', 'lifecycle' => 'published', 'learnerRefs' => ['profile-noor']],
+		];
+
+		$homework = PupilFigures::homework(assignments: $assignments, submissions: [], profileId: 'profile-noor', today: '2026-10-05', zone: new DateTimeZone('Europe/Amsterdam'), l10n: $this->words());
+
+		self::assertSame(0, $homework['openHomework']);
+		self::assertSame('Nothing open', $homework['homeworkLine']);
+	}//end testWorkWithoutADueDateIsNotOpen()
 }//end class

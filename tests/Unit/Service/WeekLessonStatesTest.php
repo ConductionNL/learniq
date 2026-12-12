@@ -90,6 +90,7 @@ class WeekLessonStatesTest extends TestCase {
 			static fn (?string $id): array => match ($id) {
 				'filled' => ['p1' => ['status' => 'present'], 'p2' => ['status' => 'absent']],
 				'blank'  => ['p1' => ['status' => '']],
+				'broken' => throw new RuntimeException('register down'),
 				default  => [],
 			}
 		);
@@ -159,4 +160,19 @@ class WeekLessonStatesTest extends TestCase {
 		$this->assertFalse($out[0]['test']);
 		$this->assertSame(expected: '', actual: $out[0]['register']);
 	}//end testAFailedReadLeavesTheWeekWithoutTests()
+
+	/**
+	 * A register that cannot be read leaves the lesson without a register state, not open.
+	 *
+	 * @return void
+	 */
+	public function testAFailedRegisterReadSaysNothing(): void {
+		$out = $this->states()->annotate(
+			sessions: [$this->lesson(id: 'broken', starts: '2026-10-05 08:30'), $this->lesson(id: 'open', starts: '2026-10-05 08:30')],
+			now: $this->now,
+			zone: $this->zone
+		);
+
+		$this->assertSame(expected: ['', 'open'], actual: array_column(array: $out, column_key: 'register'));
+	}//end testAFailedRegisterReadSaysNothing()
 }//end class
