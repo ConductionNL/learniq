@@ -365,7 +365,10 @@ class IntegrityListenerRegistrar {
 		$this->registerWithholdingCascade(context: $context);
 
 		$this->registerEmployerListeners(context: $context);
-		$this->registerCourseDayStatus(context: $context);
+		// A course day's status follows its bookings, enrolments, sessions,
+		// minimum and decision through CourseDayStatusCascade, a filtered boot
+		// listener (training-provider-course-days).
+
 		// Who entered a week of hours, when, for which student and for which
 		// school, all from the placement the week names: the pupil's form may
 		// send none of it (internship-hours).
@@ -441,18 +444,6 @@ class IntegrityListenerRegistrar {
 		}
 	}//end registerWithholdingCascade()
 
-	/**
-	 * A course day's status follows its bookings, enrolments, sessions,
-	 * minimum and decision, deferred (training-provider-course-days).
-	 *
-	 * @param IRegistrationContext $context The registration context.
-	 *
-	 * @return void
-	 */
-	private function registerCourseDayStatus(IRegistrationContext $context): void {
-		// CourseDayStatusCascade is a filtered boot listener, built only
-		// for the schemas it watches (BootListenerRegistrar).
-	}//end registerCourseDayStatus()
 	/**
 	 * The employer portal's listeners: a company booking follows its
 	 * participants' enrolments, birth dates and names, deferred
