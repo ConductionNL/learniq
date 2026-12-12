@@ -63,6 +63,7 @@ test.describe('menu per role', () => {
 		await fx.teardown()
 	})
 
+	// @e2e navigation::retired-dashboard-leaves-stay-deep-linkable
 	test('admin: one Dashboard, and the old role dashboards still render', async ({
 		loggedInPage: page,
 	}) => {
