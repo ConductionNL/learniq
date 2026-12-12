@@ -136,12 +136,11 @@ test.describe('assignments: a pupil reads and hands in on the hand-in screen', (
 		const page = await signInAs(browser, pupil)
 		try {
 			await page.goto(`${APP}/assignments/${publishedId}`, { waitUntil: 'domcontentloaded' })
-			await expect(page.getByText(publishedTitle).first()).toBeVisible({ timeout: 60_000 })
-			await expect(
-				page.getByText('Schrijf een betoog van 600 woorden over de schooltijden.').first(),
-			).toBeVisible()
+			const content = page.locator('#app-content-vue, #content-vue, main').first()
+			await expect(content).toContainText(publishedTitle, { timeout: 60_000 })
+			await expect(content).toContainText('Schrijf een betoog van 600 woorden over de schooltijden.')
 			// The date reads in the page's own format; 14 March 2099 in any of them.
-			await expect(page.getByText(/14[\s/.-]+(0?3|mrt|maart|mar|march)[\s/.-]+2099|(0?3|mar|march)[\s/.-]+14,?[\s/.-]+2099/i).first()).toBeVisible()
+			await expect(content).toContainText(/14[\s/.-]+(0?3|mrt|maart|mar|march)[\s/.-]+2099|(0?3|mar|march)[\s/.-]+14,?[\s/.-]+2099/i)
 		} finally {
 			await page.context().close()
 		}
@@ -196,16 +195,21 @@ test.describe('assignments: a pupil reads and hands in on the hand-in screen', (
 	test('the pupil picks verslag.docx from their own files and hands it in', async ({
 		browser,
 	}) => {
-		const dav = await apiAs(pupil.id, pupil.password)
-		const put = await dav.put(`/remote.php/dav/files/${pupil.id}/verslag.docx`, {
-			data: Buffer.from('PK verslag'),
-			headers: { 'Content-Type': 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' },
-		})
-		expect(put.status(), 'verslag.docx lands in the pupil files').toBeLessThan(300)
-		await dav.dispose()
-
 		const page = await signInAs(browser, pupil)
 		try {
+			const dav = await apiAs(pupil.id, pupil.password)
+			const put = await dav.put(`/remote.php/dav/files/${pupil.id}/verslag.docx`, {
+				data: Buffer.from('PK verslag'),
+				headers: { 'Content-Type': 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' },
+			})
+			expect(put.status(), 'verslag.docx lands in the pupil files').toBeLessThan(300)
+			const listed = await dav.fetch(`/remote.php/dav/files/${pupil.id}/verslag.docx`, {
+				method: 'PROPFIND',
+				headers: { Depth: '0' },
+			})
+			expect(listed.status(), 'verslag.docx is in the pupil files').toBe(207)
+			await dav.dispose()
+
 			const dialog = await openHandIn(page, driveId, drivesTitle)
 			await dialog.getByRole('button', { name: 'Choose from my files' }).click()
 			const picker = page.getByRole('dialog', { name: 'Choose your work' })
