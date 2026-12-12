@@ -45,16 +45,12 @@ use OCA\Learniq\Listener\LvsResultLearnerRefStamp;
 use OCA\Learniq\Listener\ReportCardGradeLinesStamp;
 use OCA\Learniq\Listener\PortfolioEntryOwnershipListener;
 use OCA\Learniq\Listener\AssignmentLearnerRefsStamp;
-use OCA\Learniq\Listener\CohortNameCascade;
 use OCA\Learniq\Listener\NonCommercialWithholdingCascade;
 use OCA\Learniq\Listener\HourWeekSubmissionStamp;
-use OCA\Learniq\Listener\LearningRecordCreatedTransition;
 use OCA\Learniq\Listener\LearningRecordOwnerStamp;
 use OCA\Learniq\Listener\WerkprocesAssessmentLearnerStamp;
 use OCA\Learniq\Listener\BpvPlacementPhaseStamp;
 use OCA\Learniq\Listener\BpvVisitProposalStamp;
-use OCA\Learniq\Listener\CourseDayStatusCascade;
-use OCA\Learniq\Listener\EmployerBookingCascade;
 use OCA\Learniq\Listener\CourseNoticeStamp;
 use OCA\Learniq\Listener\ReadableCopyStamp;
 use OCA\Learniq\Listener\SubmissionLearnerRefsStamp;
@@ -321,10 +317,8 @@ class IntegrityListenerRegistrar {
 			event: ObjectUpdatingEvent::class,
 			listener: LearningRecordOwnerStamp::class
 		);
-		$context->registerEventListener(
-			event: ObjectCreatedEvent::class,
-			listener: LearningRecordCreatedTransition::class
-		);
+		// The learner's own export or share moving on is
+		// LearningRecordCreatedTransition, a filtered boot listener.
 	}//end registerOwnerStamps()
 
 	/**
@@ -366,10 +360,8 @@ class IntegrityListenerRegistrar {
 			event: ObjectUpdatingEvent::class,
 			listener: ReadableCopyStamp::class
 		);
-		$context->registerEventListener(
-			event: ObjectUpdatedEvent::class,
-			listener: CohortNameCascade::class
-		);
+		// A renamed cohort's copies follow through CohortNameCascade, a
+		// filtered boot listener.
 		$this->registerWithholdingCascade(context: $context);
 
 		$this->registerEmployerListeners(context: $context);
@@ -458,14 +450,8 @@ class IntegrityListenerRegistrar {
 	 * @return void
 	 */
 	private function registerCourseDayStatus(IRegistrationContext $context): void {
-		$context->registerEventListener(
-			event: ObjectCreatedEvent::class,
-			listener: CourseDayStatusCascade::class
-		);
-		$context->registerEventListener(
-			event: ObjectUpdatedEvent::class,
-			listener: CourseDayStatusCascade::class
-		);
+		// CourseDayStatusCascade is a filtered boot listener, built only
+		// for the schemas it watches (BootListenerRegistrar).
 	}//end registerCourseDayStatus()
 	/**
 	 * The employer portal's listeners: a company booking follows its
@@ -481,14 +467,8 @@ class IntegrityListenerRegistrar {
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-company-reads-the-institutes-messages-about-its-enrolments
 	 */
 	private function registerEmployerListeners(IRegistrationContext $context): void {
-		$context->registerEventListener(
-			event: ObjectCreatedEvent::class,
-			listener: EmployerBookingCascade::class
-		);
-		$context->registerEventListener(
-			event: ObjectUpdatedEvent::class,
-			listener: EmployerBookingCascade::class
-		);
+		// The booking cascade is EmployerBookingCascade, a filtered boot
+		// listener built only for the schemas it watches.
 		$context->registerEventListener(
 			event: ObjectCreatingEvent::class,
 			listener: CourseNoticeStamp::class
