@@ -62,7 +62,13 @@ const FATIMA = {
 
 test.describe('wilgenboom: the website', () => {
 	test('Home', async ({ page }, info) => {
+		// A visitor who is not signed in is served the home page: the portal offers `public`.
+		// @e2e example-sets::a-fresh-portal-is-public
 		await openSitePage(page, PORTAL, '/')
+		// Served to a visitor without a session: the hero's heading is the school's own.
+		await expect(page.getByRole('heading', { name: 'Een school waar elk kind kan groeien' }).first()).toHaveText(
+			'Een school waar elk kind kan groeien',
+		)
 		await expectTexts(page, [
 			'Let op',
 			dated('Vrijdag 9 oktober is een studiedag'),
@@ -141,9 +147,11 @@ test.describe('wilgenboom: the website', () => {
 	})
 
 	test('Inloggen', async ({ page }, info) => {
+		// The sign-in page offers DigiD beside the public site.
+		// @e2e example-sets::a-fresh-portal-is-public
 		await page.goto(`${siteUrl(PORTAL)}&route=${encodeURIComponent('/mijn')}`)
 		await page.getByTestId('site-account-signin').waitFor({ timeout: 20_000 })
-		await expectTexts(page, ['DigiD'])
+		await expect(page.getByTestId('site-account-signin')).toContainText('DigiD')
 		await boardShot(page, PORTAL, 'Inloggen', info)
 	})
 })
