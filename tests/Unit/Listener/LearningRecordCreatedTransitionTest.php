@@ -23,6 +23,7 @@ declare(strict_types=1);
 
 namespace OCA\Learniq\Tests\Unit\Listener;
 
+use OCA\Learniq\Listener\Registrar\BootListenerRegistrar;
 use OCA\Learniq\Listener\Registrar\EventListenerWiring;
 use OCA\Learniq\Listener\LearningRecordCreatedTransition;
 use OCA\Learniq\Service\ListenerSchemaResolver;
@@ -183,7 +184,9 @@ class LearningRecordCreatedTransitionTest extends TestCase {
 
 		(new EventListenerWiring())->registerAll(context: $context);
 
-		self::assertContains(ObjectCreatedEvent::class . ' => ' . LearningRecordCreatedTransition::class, $registered);
+		// A filtered boot listener now, built for export and share writes only.
+		self::assertNotContains(ObjectCreatedEvent::class . ' => ' . LearningRecordCreatedTransition::class, $registered);
+		self::assertContains(ObjectCreatedEvent::class . ' => ' . LearningRecordCreatedTransition::class, array_map(static fn (array $row): string => $row[0] . ' => ' . $row[1], BootListenerRegistrar::filteredTable()));
 	}//end testTheListenerIsRegisteredOnCreated()
 
 	/**

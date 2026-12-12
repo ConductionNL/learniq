@@ -19,6 +19,7 @@ declare(strict_types=1);
 
 namespace OCA\Learniq\Tests\Unit\Listener;
 
+use OCA\Learniq\Listener\Registrar\BootListenerRegistrar;
 use OCA\Learniq\Listener\Registrar\TransitionBridgeListenerRegistrar;
 use OCA\Learniq\BackgroundJob\ActorForwarding;
 use OCA\Learniq\BackgroundJob\SchoolAdviesVoorlopigRodJob;
@@ -227,8 +228,11 @@ class SchoolAdviesVoorlopigRodTest extends TestCase {
 
 		(new TransitionBridgeListenerRegistrar())->register(context: $context);
 
-		self::assertContains(ObjectCreatedEvent::class . ' => ' . SchoolAdviesVoorlopigRodHandler::class, $pairs);
-		self::assertContains(ObjectUpdatedEvent::class . ' => ' . SchoolAdviesVoorlopigRodHandler::class, $pairs);
+		// A filtered boot listener now, built for school-advies writes only.
+		$filtered = array_map(static fn (array $row): string => $row[0] . ' => ' . $row[1], BootListenerRegistrar::filteredTable());
+		self::assertNotContains(ObjectCreatedEvent::class . ' => ' . SchoolAdviesVoorlopigRodHandler::class, $pairs);
+		self::assertContains(ObjectCreatedEvent::class . ' => ' . SchoolAdviesVoorlopigRodHandler::class, $filtered);
+		self::assertContains(ObjectUpdatedEvent::class . ' => ' . SchoolAdviesVoorlopigRodHandler::class, $filtered);
 	}//end testTheHandlerIsRegistered()
 
 	/**

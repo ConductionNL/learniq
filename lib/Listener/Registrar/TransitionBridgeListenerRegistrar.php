@@ -79,6 +79,5 @@ class TransitionBridgeListenerRegistrar {
 		// 14 days of giving it, so it goes to ROD once its level and date are
 		// saved; deferred out of the save (gate 61). SchoolAdviesVoorlopigRodHandler
 		// is a filtered boot listener (BootListenerRegistrar).
-
 	}//end register()
 }//end class
