@@ -285,7 +285,6 @@ A placement MUST carry `hoursWaitingTotal` (the hours submitted on its weeks tha
 - GIVEN Milan de Groot's placement with weeks 36 to 39 approved at 24 hours, 16 hours of week 40 waiting and 8 hours of week 40 sent back
 - WHEN a week of his is written
 - THEN the placement holds 96 approved, 16 waiting and 8 returned hours, against 480 agreed
-- @e2e exclude server rollup, covered by PHPUnit `HourWeekListenersTest::testWaitingAndReturnedHoursAreKeptBesideTheApprovedOnes`; the bar is checked by `tests/e2e/portal-design/esdoornveen.spec.ts`
 
 ### Requirement: The workplace supervisor is kept on record as a person
 

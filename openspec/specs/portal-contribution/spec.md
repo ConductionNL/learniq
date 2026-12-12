@@ -354,7 +354,6 @@ The parent audience MUST declare "My children" as the record page of `parentChil
 - GIVEN a record link to a pupil who is not one of Fatima's children
 - WHEN she follows it
 - THEN nothing of that pupil opens, because the server never returns that row
-- @e2e exclude the refusal is portaliq's (`tests/record-page.spec.mjs`, "another child's record does not open"); the server scope is pinned by `PortalContributionProviderTest::testParentCollectionsUseReverseScopeValueVia`
 
 ### Requirement: A guardian reads her child's attendance figures
 
@@ -390,7 +389,6 @@ The school MUST be able to keep `school-event` records (title, start, end, kind,
 - GIVEN a school event for Groep 4 only
 - WHEN Fatima opens Vera (Groep 7)
 - THEN the event is not on Vera's page
-- @e2e exclude the narrowing is portaliq's (`tests/record-page.spec.mjs`, "group-bound rows"); learniq's declaration is pinned by `ParentRecordPageTest::testTheCalendarJoinsTheChildsSchool`
 
 ### Requirement: A guardian reads a teacher by name
 
@@ -440,7 +438,6 @@ The parent audience's group memberships collection MUST show the name of each of
 The `parentExcuseRequests` collection MUST declare `defaultSort: { field: dateFrom, direction: desc }`, and `dateFrom` MUST be one of the fields it projects.
 
 #### Scenario: Four absences
-@e2e exclude Contribution content. Pinned by PortalContributionProviderTest; the order on screen is portaliq's, pinned there by tests/mijn-lists.spec.mjs. The live check is in the PR.
 - **GIVEN** Vera has absences from 1 October, 5 October, 2 October and 25 September
 - **WHEN** her guardian opens the absences
 - **THEN** they read 5 October, 2 October, 1 October, 25 September
@@ -463,7 +460,6 @@ Each example portal declaration MUST declare `accountLabel`, `footer.contact`, `
 - **GIVEN** Vera's active enrolment is in Groep 7, whose first teacher is named "Meester Daan"
 - **WHEN** her profile is saved, or her enrolment changes group
 - **THEN** her profile's `groupLabel` reads "Groep 7 · Meester Daan"
-- @e2e exclude server stamp, covered by PHPUnit `LearnerGroupLabelTest`; the menu itself by `tests/e2e/po-parent-flows.spec.ts` (h)
 
 ### Requirement: A new grade reaches the guardian's inbox when it becomes visible
 
@@ -679,7 +675,6 @@ Every field the student's placement collection projects, except her own referenc
 - **GIVEN** Milan's placement at Bakker Techniek BV
 - **WHEN** he opens it from "BPV en uren"
 - **THEN** "Afspraken" reads "Periode", "Werkdagen", "Adres" and "Opleiding", the hours bar under "Waar sta je?" reads "96 van 480 uur goedgekeurd", "Tussenbeoordeling" is the current step, and "27 augustus" appears once
-- @e2e exclude covered by PHPUnit `PortalContributionProviderTest::testThePlacementReadsInWordsAndShowsTheHours` and `BpvPlacementStepsTest`; the page by `tests/e2e/portal-design/esdoornveen.spec.ts`
 
 ### Requirement: A booking lists its participants, and the certificates group per certificate
 
@@ -724,7 +719,6 @@ The guardian's overview MUST NOT switch between children. Its task card MUST lea
 - **GIVEN** Fatima, whose daughter Vera has a conversation time and whose son Sami has none
 - **WHEN** she opens Mijn Wilgenboom
 - **THEN** no switcher shows, both children's cards show, and only Sami's round asks her to pick a time
-- @e2e exclude declaration covered by PHPUnit `GuardianSitePagesTest::testTheGuardianOverviewIsHomeAndSwitchesChildren`; the rendered page by `tests/e2e/portal-design/wilgenboom.spec.ts`
 
 ### Requirement: The participant reads his next course day once
 
@@ -937,7 +931,6 @@ A credential MUST carry `learnerName`, `courseName`, `organisationRef` (from the
 - **GIVEN** Tom's F-gassen categorie 1 expires on 30 November 2026 and his renewal on 8 October is booked
 - **WHEN** the certificate is read
 - **THEN** it reads "Geldig tot 30 november 2026", "Herhaling op 8 oktober" and "Verloopt over 8 weken"
-- @e2e exclude copies and calculation, covered by PHPUnit `CertificateCopiesTest`; the overview by `tests/e2e/portal-design/warmtepompacademie.spec.ts`
 
 ### Requirement: An employer sees her people's certificates, the first to expire first
 
@@ -994,7 +987,6 @@ A booking's readable copies (course, day line, time, place, trainer, participant
 - **GIVEN** booking I-2026-0412 has Tom, Youssef and Sanne, all enrolments active, and Youssef has no birth date
 - **WHEN** the booking is derived
 - **THEN** it reads "Wacht op u", "Geboortedatum van 1 deelnemer ontbreekt", due Wednesday 7 October 12.00, and its steps stand at "Gegevens compleet"
-- @e2e exclude server derivation, covered by PHPUnit `EmployerBookingFactsTest`; the page by `tests/e2e/portal-design/warmtepompacademie.spec.ts`
 
 #### Scenario: The planner confirms an enrolment in Nextcloud
 - **GIVEN** a received booking
@@ -1251,7 +1243,6 @@ The student contribution MUST declare readable columns for `studentGrades` (subj
 - GIVEN Fatima has a booked time, a completed time and a cancelled time for Vera
 - WHEN she opens "Uw gesprekstijden"
 - THEN only the booked time offers "Deze tijd afzeggen"
-- @e2e exclude the hiding is portaliq's (`tests/row-action.spec.mjs`, update-row-action-condition); learniq's declaration is pinned by `PortalRowActionConditionsTest`, and the live check is in the PR
 
 ### Requirement: A portal endpoint refusal names the fields to change
 
@@ -1627,7 +1618,6 @@ The guardian's overview MUST hold, in order, the greeting with the absence butto
 - **THEN** she sees the greeting, "Wat u nog moet doen", "Mijn kinderen", "Nieuw van school", "Deze maand" and "Laatste cijfers" with a "Rapporten" link, and no messages
 - **AND** "Wat u nog moet doen" stands once, on the phone too, holding Sami's conversation and the trip's permission slip, and "Mijn kinderen" heads the children's cards on the phone as on the desktop
 - **AND** "Deze maand" reads "Ouderavond" on 29 October with "Vera 18:00 uur, bevestigd"
-- @e2e exclude covered by PHPUnit `GuardianSitePagesTest::testTheGuardianOverviewIsHomeAndSwitchesChildren`; the rendered page by `tests/e2e/portal-design/wilgenboom.spec.ts`
 
 ### Requirement: A child's card says where the child is today
 
@@ -1653,7 +1643,6 @@ The student audience MUST offer `writeHourDay`, which adds or replaces the day l
 - **GIVEN** Milan's placement at Bakker Techniek BV with workdays Monday to Wednesday and day lines up to Monday 5 October
 - **WHEN** he opens his overview on Tuesday 6 October
 - **THEN** it reads "Je uren van vandaag zijn nog niet geschreven" with the button "Uren van vandaag schrijven" to his hours page, and on Thursday 8 October, or once Tuesday is written, it does not
-- @e2e exclude the rule is portaliq's `today` key (node test `tests/task-on-its-own-weekdays.spec.mjs` there); here PHPUnit `HourWeekListenersTest::testThePlacementListsTheDaysWithHours`, `VocationalCollegeExampleSetTest::testMilansPlacementListsHisWorkdaysAndWrittenDays` and `GuardianSitePagesTest::testThePupilOverviewAndShortMenu`
 
 #### Scenario: Not her own work process
 - **GIVEN** a `werkproces-progress` row of another student
@@ -1740,7 +1729,6 @@ The student's and the trainer's placement collections MUST be followed like a ca
 - GIVEN Milan de Groot's placement at Bakker Techniek BV: the agreement signed on 27 August, the work plan visit on 9 September, the midterm review planned for 13 October
 - WHEN he or Petra Bakker opens the placement on Monday 5 October 2026
 - THEN the steps read done, done, current ("13 oktober 2026"), todo ("januari 2027"), todo ("29 januari 2027")
-- @e2e exclude server derivation, covered by PHPUnit `BpvPlacementStepsTest`; the page by the proof run of `tests/e2e/portal-design/esdoornveen.spec.ts`
 
 ### Requirement: Every trainer label on the site reads in Dutch, school terms explained
 
@@ -1768,13 +1756,11 @@ The guardian's absence form MUST ask "Wanneer?" once, filling both `dateFrom` an
 - **GIVEN** his mother opens the absence form on Monday 5 October 2026
 - **WHEN** she picks Sami, "Vandaag" under "Wanneer?" and "Dokter of tandarts"
 - **THEN** the report is sent with `dateFrom` and `dateTo` both 5 October 2026
-- @e2e exclude covered by PHPUnit `GuardianSitePagesTest::testTheGuardianSaysWhenInOneQuestion` (the form's declaration) and portaliq `node --test tests/date-range-answer.spec.mjs` (what a one-day answer sends); the live walk is T5
 
 #### Scenario: Sami is ill and not better yet
 - **GIVEN** the same form
 - **WHEN** she picks "Vandaag" and "Ziek"
 - **THEN** the report is sent without a last day
-- @e2e exclude covered by PHPUnit `GuardianSitePagesTest::testTheGuardianSaysWhenInOneQuestion` and `PortalLabelTranslatorTest::testARangeOpenEndIsNotTranslated`, and portaliq `node --test tests/date-range-answer.spec.mjs`
 
 ### Requirement: The pupil overview lists her homework with where her work stands
 
@@ -1797,7 +1783,6 @@ An assignment MUST carry `courseName`, the name of its course, written by the se
 - **GIVEN** an assignment whose course is Nederlands
 - **WHEN** it is saved
 - **THEN** its `courseName` reads "Nederlands"
-- @e2e exclude server copy, covered by PHPUnit HomeworkCourseNameCopyTest; the rendered line by tests/e2e/portal-design/vaartveld.spec.ts
 
 ### Requirement: The pupil overview holds only what the board shows
 

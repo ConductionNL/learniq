@@ -178,7 +178,6 @@ The `send-invitations` transition MUST fill `invitedLearnerIds` (Nextcloud user 
 - **GIVEN** a round for Groep 7
 - **WHEN** it moves to `invitations-sent`
 - **THEN** every pupil of Groep 7 is in `invitedLearnerIds` and `invitedLearnerRefs`
-- @e2e exclude covered by PHPUnit `ConferenceInvitationActionTest`; exercised live by tests/e2e/po-parent-flows.spec.ts
 
 ### Requirement: The group teacher records the conversation report
 Members of `instructors` MUST be able to create a `ConferenceReport`, and MUST be able to read and update only the reports whose `teacherId` is their own user id. Another teacher's reports stay closed to them, because a report is part of the pupil's dossier.

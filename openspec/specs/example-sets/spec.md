@@ -770,7 +770,6 @@ Loading an example set MUST move every date of the set by the whole weeks betwee
 - **GIVEN** the vo set and a load on Thursday 22 October 2026
 - **WHEN** the operator loads it
 - **THEN** Noor's lessons of Monday 5 October are on Monday 19 October at the same times, and a lesson titled "maandag 5 oktober 2026" reads "maandag 19 oktober 2026"
-- @e2e exclude covered by PHPUnit `DemoDatesTest::testALoadInAnotherWeekKeepsTheWeekdayPattern` over the four shipped sets; the rendered "Je rooster vandaag" by `tests/e2e/portal-design/vaartveld.spec.ts`
 
 ### Requirement: A reload in another week moves what exists, and a reload in the same week writes nothing
 
@@ -879,7 +878,6 @@ A new portal MUST get the declaration's `theme` when the installed thematiq name
 - **GIVEN** a fresh instance
 - **WHEN** the operator runs `occ learniq:example-set:load po`
 - **THEN** account `po-leerkracht-09` exists with display name "Meester Daan" in group `instructors`, and a second run reports it as kept
-- @e2e exclude covered by PHPUnit `ExampleAccountProvisionerTest`; the portal pages that show the name are checked by `tests/e2e/portal-design/wilgenboom.spec.ts`
 
 ### Requirement: An example account may declare its email address
 
@@ -1020,4 +1018,3 @@ The guardian's child page MUST open, under its two buttons, with a line from the
 - **GIVEN** the po set is loaded and no absence report covers Vera today
 - **WHEN** Fatima opens Vera's page at 10:00 on the story's day
 - **THEN** it reads "Vera is vandaag op school. Om 13:15 uur heeft Vera Gym."
-- @e2e exclude live-checked (NC34 + PostgreSQL 16, DigiD stub); PHPUnit `ParentRecordPageTest`, `AssignmentLearnerRefsStampTest`, portaliq `tests/site-today-line.spec.mjs`
