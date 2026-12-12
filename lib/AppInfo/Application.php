@@ -33,6 +33,7 @@ use OCA\Learniq\Kernel\AppIdentity;
 use OCA\Learniq\Listener\Registrar\EventListenerWiring;
 use OCA\Learniq\Middleware\ActionForbiddenMiddleware;
 use OCA\Learniq\Middleware\ApiContractMiddleware;
+use OCA\Learniq\Middleware\ParameterRangeMiddleware;
 use OCA\Learniq\Middleware\LookupIntegrityMiddleware;
 use OCA\Learniq\SetupCheck\WalletOfferTokenCheck;
 use OCA\Learniq\AppInfo\Registrar\ServiceOverrideRegistrar;
@@ -106,6 +107,10 @@ class Application extends App implements IBootstrap {
 		$context->registerMiddleware(ActionForbiddenMiddleware::class);
 		// A lookup by id that matches more than one object is a generic 500, logged with the ids.
 		$context->registerMiddleware(LookupIntegrityMiddleware::class);
+
+		// Nextcloud range-checks every int parameter named `limit` (1..500) before
+		// the controller runs; out of range is a 400, not a bare 500 page.
+		$context->registerMiddleware(ParameterRangeMiddleware::class);
 
 		// The admin overview names a missing integriq token, which makes every
 		// wallet offer fail (credential-wallet-offer-for-the-learner).
