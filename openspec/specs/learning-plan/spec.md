@@ -14,8 +14,6 @@ openspec_changes:
 
 # Individual Learning Plan
 
-@e2e exclude Pure backend/data-model spec. All requirements define OpenRegister schema shapes, version-chain immutability, and notification config — no `#### Scenario:` headings exist in this spec.
-
 ## Purpose
 
 Some learners need an individualised plan: a school pupil with extra ondersteuningsbehoeften, a university student on a remediation track, an employee on a personal-development plan. The structure is the same everywhere — a set of **goals**, the **support measures** in place to reach them, a **review cycle** with dated **evaluations**, and **signatures** (the learner / parent / coordinator co-sign each version). In the Netherlands the **Wet Passend Onderwijs** makes the **Ontwikkelingsperspectief (OPP)** mandatory for every pupil with extra needs, and `handelingsplannen` sit underneath it; ParnasSys owns ~65% of the PO market but the OPP UI is widely criticised. This spec generalises it: `LearningPlan` is the abstract document, the Dutch **OPP** is one profile (with its sector-template structure and DigiD parent-signing), an **IEP** (US), a higher-ed **PDP**, and a corporate **IDP** are others.
@@ -49,6 +47,9 @@ Some learners need an individualised plan: a school pupil with extra ondersteuni
 The system MUST persist `LearningPlan`, `LearningPlanEvaluation`, `Signature` as OpenRegister objects with `x-openregister-lifecycle` (LearningPlan: draft → active → under-evaluation → closed | superseded), `x-openregister-relations` (LearningPlan↔learner/template/cohort, Evaluation↔LearningPlan, Signature↔LearningPlan-version), `x-openregister-calculations` (LearningPlan `goalsMetCount`, `nextReviewDue`, `isFullySigned`), and `x-openregister-notifications` (`quarterlyReviewReminder`, `signatureRequested`, idempotency-keyed).
 
 #### Scenario: LearningPlan objects persisted in OpenRegister
+
+@e2e exclude pure data rule: what the register stores (schema fields, defaults, invariants), no screen of its own
+
 - **GIVEN** the learning-plan domain schemas are registered
 - **WHEN** a coordinator saves a `LearningPlan` with its evaluations and signatures
 - **THEN** `LearningPlan`, `LearningPlanEvaluation`, and `Signature` are stored as OpenRegister objects carrying the declared lifecycle, relations, calculations, and notification config
@@ -57,6 +58,9 @@ The system MUST persist `LearningPlan`, `LearningPlanEvaluation`, `Signature` as
 The review-reminder MUST be a declared notification off the plan's period — not a PHP TimedJob.
 
 #### Scenario: Review reminder fires from a declared notification
+
+@e2e exclude background job or trigger: it runs server-side on a schedule or an event, with no page to drive
+
 - **GIVEN** an active LearningPlan with a quarterly review cadence
 - **WHEN** the next-review date arrives
 - **THEN** a `quarterlyReviewReminder` notification fires to the coordinator via the declared notification mechanism, idempotency-keyed so a re-tick does not double-fire, with no PHP TimedJob
@@ -65,6 +69,9 @@ The review-reminder MUST be a declared notification off the plan's period — no
 LearningPlan MUST be effectively append-on-version: a material change creates a new version requiring re-sign; prior versions and their signatures are immutable (`appendOnly: true` on the version records, or an OR versioning mechanism if available).
 
 #### Scenario: New version supersedes immutable prior version
+
+@e2e exclude pure data rule: what the register stores (schema fields, defaults, invariants), no screen of its own
+
 - **GIVEN** an active LearningPlan version with recorded signatures
 - **WHEN** a material change is made and the new version is co-signed
 - **THEN** a new version is created and activated while the prior version and its signatures remain immutable
@@ -73,6 +80,9 @@ LearningPlan MUST be effectively append-on-version: a material change creates a 
 Signing assurance-level capture MUST be declarative config; the actual DigiD/eIDAS handshake is an external auth concern (see `data-exchange` / openconnector), not implemented here.
 
 #### Scenario: Assurance level captured as declarative config
+
+@e2e exclude pure data rule: what the register stores (schema fields, defaults, invariants), no screen of its own
+
 - **GIVEN** a LearningPlan version requiring a DigiD-strength signature
 - **WHEN** a parent co-signs through the external auth flow
 - **THEN** the `Signature` records the assurance level from declarative config, and a signature below the required level does not satisfy the co-sign requirement
@@ -86,6 +96,8 @@ parent review pages (`DossierReviews`, `DossierReviewDetail`, which replaced the
 custom view when the exchanges moved to integriq) rather than introduce a new bespoke component. There MUST be no PHP CRUD controllers.
 
 #### Scenario: Pages are manifest-declared and reuse the existing dossier-review view
+
+@e2e exclude code-structure rule: the manifest declares the pages; each page's behaviour is its own scenario
 
 - **GIVEN** the support-chain frontend is configured
 - **WHEN** the app renders `SupportRequest`/`TlvApplication`/`DeliberationRecord` screens and the SWV
@@ -113,14 +125,14 @@ for this learner — nullable and independent of `learningPlanId`, since a reque
 
 #### Scenario: Support-chain objects persisted in OpenRegister
 
+@e2e exclude pure data rule: what the register stores (schema fields, defaults, invariants), no screen of its own
+
 - **GIVEN** the learning-plan domain schemas are registered
 - **WHEN** a coordinator creates a `SupportRequest`, a `TlvApplication`, and records a `DeliberationRecord`
 - **THEN** all three are stored as OpenRegister objects carrying their declared lifecycle, relations,
   calculations, and notification config, and `DeliberationRecord` is not `appendOnly`
 
 #### Scenario: SupportRequest raised from a GroupPlanSubgroup carries its origin, independent of any LearningPlan link
-
-<!-- @e2e exclude Reuses the existing SupportRequest submit flow; this scenario only asserts the new field is populated independently of learningPlanId, which is plain schema/relation behaviour with no new DOM interaction. -->
 
 - **GIVEN** a learner with no `LearningPlan` but who is a member of a `GroupPlanSubgroup`
 - **WHEN** a coordinator raises a `SupportRequest` for that learner from the subgroup context
@@ -161,6 +173,8 @@ lifecycle mechanism. The wire send to the SWV MUST be delegated entirely to an O
 
 #### Scenario: Submitting a SupportRequest queues a gated SWV dossier job
 
+@e2e exclude background job or trigger: it runs server-side on a schedule or an event, with no page to drive
+
 - **GIVEN** a `SupportRequest` in `draft` with all required fields set
 - **WHEN** the coordinator submits it
 - **THEN** the `SupportRequest` moves to `submitted`, a `DataExchangeJob` is auto-queued with
@@ -197,6 +211,8 @@ against `validUntil`, reusing the same declared-calculation-trigger pattern as `
 crossings and `certification`'s renewal reminders (ADR-022) — NOT a PHP TimedJob.
 
 #### Scenario: Approaching TLV expiry fires a declared notification
+
+@e2e exclude background job or trigger: it runs server-side on a schedule or an event, with no page to drive
 
 - **GIVEN** a `TlvApplication` decided `approved` with a `validUntil` date
 - **WHEN** the calculated `tlvExpiringSoon` window is entered
@@ -252,6 +268,8 @@ handed to OpenConnector wholesale. This mirrors the existing `data-exchange` `Da
 and reflects that zorg (care/support) data is the most sensitive category this application handles.
 
 #### Scenario: SWV dossier composition drops non-whitelisted fields
+
+@e2e exclude pure data rule: what the register stores (schema fields, defaults, invariants), no screen of its own
 
 - **GIVEN** a `SupportRequest`'s `DataExchangeJob` for `target: swv` is composed
 - **WHEN** the dossier payload is built from `LearnerProfile`/`LearningPlan`/`SupportRequest` data
@@ -344,8 +362,6 @@ manifest's equality-only filter DSL cannot express an array-membership match aga
 
 #### Scenario: Insufficient group-level differentiation escalates to a SupportRequest, linked back to its origin
 
-<!-- @e2e exclude Reuses the existing SupportRequest submit flow (already covered by the wave-1 zorgvraag-chain change); this scenario only asserts the new originGroupPlanSubgroupId field is populated, which is plain object-list-filter behaviour with no new DOM interaction. -->
-
 - **GIVEN** a learner in a `GroupPlanSubgroup` for whom the subgroup's differentiated approach is judged
   insufficient
 - **WHEN** a coordinator raises a `SupportRequest` for that learner from the subgroup context
@@ -394,6 +410,8 @@ filter DSL cannot express, since `learnerIds` is a multi-value array and no filt
 supports array-membership matching. There MUST be no PHP CRUD controller.
 
 #### Scenario: Pages are manifest-declared; the one array-membership lookup uses a named custom view
+
+@e2e exclude code-structure rule: the manifest declares the pages; each page's behaviour is its own scenario
 
 <!-- @e2e tests/e2e/spec-coverage/groepsplan.spec.ts -->
 
@@ -584,6 +602,8 @@ A Signature on a LearningPlan and a PokSignature on a work placement agreement M
 - **THEN** a PokSignature with `signerRole: parent` is recorded for that version
 
 #### Scenario: A signature cannot be created through the objects API
+
+@e2e exclude API-only: a refusal or contract of the HTTP endpoint that no screen exposes; belongs to Newman
 
 - **GIVEN** a user who is not an administrator
 - **WHEN** they create a Signature or PokSignature through OpenRegister's objects API

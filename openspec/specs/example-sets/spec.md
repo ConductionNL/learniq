@@ -562,7 +562,6 @@ The portal learniq provisions for an example set MUST declare the sign-in modes 
 - GIVEN a portal that offers only `digid`, chosen by the school
 - WHEN the set is loaded again
 - THEN its modes are left exactly as they are
-- @e2e exclude as above
 
 ### Requirement: A test suite never edits a portal's sign-in modes
 
@@ -696,7 +695,6 @@ The po example set MUST give guardian Fatima Hulstkamp a second child, Sami Huls
 - GIVEN the po example set loaded
 - WHEN guardian Fatima Hulstkamp signs in on the Wilgenboom site
 - THEN her overview offers Vera and Sami
-- @e2e exclude planned: written with the build in tests/e2e/po-parent-flows.spec.ts (specs-only change)
 
 #### Scenario: The set still loads and removes cleanly
 - GIVEN the po set with Sami added

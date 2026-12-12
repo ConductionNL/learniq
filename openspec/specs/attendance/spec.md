@@ -12,8 +12,6 @@ replaces: [absence-leerplicht]
 
 # Attendance & Threshold Reporting
 
-@e2e exclude Pure backend/data-model spec. All requirements define OpenRegister schema shapes, declarative calculation triggers, and notification config — no `#### Scenario:` headings exist in this spec.
-
 ## Purpose
 
 Institutions record who was present, and some are obliged to act when absence crosses a threshold. The Dutch **Leerplichtwet** art. 21a obliges every school to report `ongeoorloofd verzuim` of 16 lesuren in 4 weeks to the `leerplichtambtenaar`; HE programmes track `college-aanwezigheid` for attendance-based credit; corporate compliance training needs presence proof for an audit; some certifications require N hours of attended instruction. The structure is the same: an `AttendanceRecord` per (Session, learner) with a status, and an `AttendanceThreshold` rule that watches a learner's records over a window and fires a trigger when crossed. This generalises the Dutch `absence-leerplicht` stub: the 16-uur leerplicht rule is one `AttendanceThreshold` profile; the *report to the leerplichtambtenaar* is a `data-exchange` adapter (Digikoppeling), not part of this spec.
@@ -61,6 +59,8 @@ of the flag (ADR-008), never an in-place edit of a prior entry.
 
 #### Scenario: Attendance objects persist in OpenRegister
 
+@e2e exclude pure data rule: what the register stores (schema fields, defaults, invariants), no screen of its own
+
 - **GIVEN** the attendance schemas are registered in OpenRegister
 - **WHEN** an `AttendanceRecord`, `ExcuseRequest`, `AttendanceThreshold`, or `AttendanceFlag` is created
 - **THEN** it is stored as an OpenRegister object with its lifecycle, relations, calculations, and
@@ -98,6 +98,8 @@ silent limitation.
 
 #### Scenario: Threshold crossing fires via declared calculation trigger
 
+@e2e exclude background job or trigger: it runs server-side on a schedule or an event, with no page to drive
+
 - **GIVEN** an `AttendanceThreshold` rule expressed as a declared calculation
 - **WHEN** a cohort's aggregated unexcused-lesuren count crosses the limit
 - **THEN** detection fires through a `calculatedChange` trigger (not a PHP TimedJob), reusing the same
@@ -122,6 +124,9 @@ silent limitation.
 The external authenticated sick-reporting flow's auth strength MUST be declarative config; the DigiD handshake itself is a `data-exchange`/openconnector concern.
 
 #### Scenario: Sick-reporting auth strength is declarative config
+
+@e2e exclude pure data rule: what the register stores (schema fields, defaults, invariants), no screen of its own
+
 - **GIVEN** an external authenticated sick-reporting flow
 - **WHEN** its required auth strength is set
 - **THEN** the auth strength is declarative config while the DigiD handshake remains a `data-exchange`/openconnector concern
@@ -144,6 +149,8 @@ MUST NOT alter the existing `in-handling → reported` transition guard.
 
 #### Scenario: External authority report runs as a DataExchangeJob
 
+@e2e exclude external system: needs the outside party's service, which a browser test cannot stand up
+
 - **GIVEN** a crossed threshold whose `onCross` includes an external-authority target
 - **WHEN** the report to the authority (e.g. leerplichtambtenaar via Digikoppeling) is dispatched
 - **THEN** it runs as a `DataExchangeJob` (see `data-exchange`) and is not implemented inline in this spec
@@ -165,6 +172,8 @@ MUST NOT alter the existing `in-handling → reported` transition guard.
 
 #### Scenario: Unreported flag past deadline raises an overdue signal
 
+@e2e exclude background job or trigger: it runs server-side on a schedule or an event, with no page to drive
+
 - **GIVEN** an `AttendanceFlag` that has not reached `reported` by its calculated `reportDeadlineAt`
 - **WHEN** the deadline calculation flips to overdue
 - **THEN** a distinct, idempotency-keyed overdue notification reaches the mentor and coordinator, in
@@ -174,6 +183,9 @@ MUST NOT alter the existing `in-handling → reported` transition guard.
 The frontend MUST be declarative: `src/manifest.json` pages for AttendanceRecord/ExcuseRequest/AttendanceThreshold/AttendanceFlag index+detail; a custom `MarkAttendanceView` (the Session roster grid — genuine UI), `SubmitExcuseModal`, and a `cohort-attendance` dashboard widget. No PHP CRUD controllers.
 
 #### Scenario: Frontend is declarative with named custom views
+
+@e2e exclude code-structure rule: the manifest declares the pages; each page's behaviour is its own scenario
+
 - **GIVEN** the attendance app frontend
 - **WHEN** the UI is composed
 - **THEN** AttendanceRecord/ExcuseRequest/AttendanceThreshold/AttendanceFlag index+detail are declarative `src/manifest.json` pages, the only custom views are `MarkAttendanceView`, `SubmitExcuseModal`, and the `cohort-attendance` dashboard widget, and there are no PHP CRUD controllers
@@ -192,6 +204,8 @@ of the finding.
 - **THEN** it is distinguishable from a routine `signal-verzuim` flag by that field alone
 
 #### Scenario: An existing AttendanceFlag without a declared flagKind defaults to signal-verzuim
+
+@e2e exclude server-side listener or upgrade step: a write-time stamp or repair with no page of its own
 
 - **GIVEN** an `AttendanceFlag` row created before this change, with no `flagKind` value stored
 - **WHEN** the row is read
@@ -452,13 +466,11 @@ For each pupil with an attendance threshold, `attendance-summary` MUST carry the
 - **GIVEN** Sem missed 14 lesuren without permission in the last four weeks, and the threshold warns at 12
 - **WHEN** his teacher opens Today
 - **THEN** Sem is listed with "14 van 16 uur" and no flag exists for him
-- @e2e exclude spec-only proposal; the recount is asserted in its unit tests
 
 #### Scenario: The count drops
 - **GIVEN** Finn is at 12 of 16
 - **WHEN** two of his hours are excused afterwards
 - **THEN** his count reads 10 of 16 and he is no longer listed
-- @e2e exclude as above
 
 ### Requirement: A trainer registers attendance per part of the day
 
@@ -468,7 +480,6 @@ A course day's session MAY be split into parts (morning, afternoon); attendance 
 - **GIVEN** the morning of "Storingen zoeken aan warmtepompen" is registered (8 of 9, Mehmet Kaya at 10.15)
 - **WHEN** Henk Dekker opens Today at 13.05
 - **THEN** the card reads "De middag is begonnen. Vul de aanwezigheid in." with "Vanochtend waren er 8 van de 9"
-- @e2e exclude staff screen; spec-only proposal
 
 ### Requirement: An attendance mark records late and excused next to present and absent
 
@@ -543,19 +554,16 @@ learniq MUST keep a `leave-request` per pupil and range of days, with who asked,
 - **GIVEN** Hamza's parents asked leave for Thursday 29 and Friday 30 October for a wedding, on Wednesday 30 September
 - **WHEN** the directeur allows it on Monday 5 October
 - **THEN** the request reads allowed, with the directeur's name and the moment, and Hamza's attendance on those two days reads as absent with permission
-- @e2e exclude spec-only proposal; the build asserts the decision in the handler's unit tests
 
 #### Scenario: More than ten school days
 - **GIVEN** a request for twelve school days
 - **WHEN** the directeur opens it
 - **THEN** it offers no "Toestaan" or "Afwijzen", only "Doorsturen naar de leerplichtambtenaar"
-- @e2e exclude as above
 
 #### Scenario: A refusal without a reason
 - **GIVEN** an open request
 - **WHEN** the teamleider chooses "Afwijzen" with an empty note
 - **THEN** the refusal is not saved, and the message reads "Afwijzen zonder reden kan niet: de ouders lezen uw reden in het bericht."
-- @e2e exclude as above
 
 ### Requirement: The decider sees what waits, oldest first, with the deadline in words
 
@@ -565,7 +573,6 @@ The staff list of open leave requests MUST show the pupil, the group, the days, 
 - **GIVEN** the requests of the El Idrissi family (asked Wednesday) and the Jansen family (asked Friday)
 - **WHEN** the directeur of De Wilgenboom opens "Verlof te beslissen"
 - **THEN** the El Idrissi request is first, with "Beslis uiterlijk woensdag 7 oktober"
-- @e2e exclude staff screen; spec-only proposal
 
 ### Requirement: A teacher's first look at an absence report is recorded
 
@@ -575,7 +582,6 @@ An `excuse-request` MUST record `seenBy` and `seenAt` the first time a member of
 - **GIVEN** Fatima reported Sami ill at 7.40 on Monday 5 October
 - **WHEN** juf Esra opens the register of groep 4 at 8.12
 - **THEN** the report reads seen by juf Esra at 8.12 and is still `submitted`
-- @e2e exclude spec-only proposal; the build asserts the stamp in the listener's unit tests
 
 ### Requirement: A report may cover lesson hours, and an illness may stay open until the pupil is better
 
@@ -585,13 +591,11 @@ An `excuse-request` MAY name `fromLessonHour` and `toLessonHour` on a single day
 - **GIVEN** Erik reports Noor for hours 5 to 7 on Monday 5 October
 - **WHEN** the report is approved
 - **THEN** only the attendance of hours 5, 6 and 7 reads absent with permission
-- @e2e exclude as above
 
 #### Scenario: Better on Wednesday
 - **GIVEN** an open illness report from Monday without a last day
 - **WHEN** the parent reports recovery with last day Tuesday
 - **THEN** the report ends on Tuesday and Wednesday's register no longer lists it
-- @e2e exclude as above
 
 ### Requirement: A group teacher takes the day's register of their group in one screen
 The roll-call page MUST list every pupil of one group for one day, each starting as present. A teacher MUST be able to mark a pupil late with a number of minutes (quick choices 5, 10 and 15, or any whole number from 1 to 600), absent with permission with a reason (`illness`, `appointment` or `other`), or absent without permission, with one tap or key per pupil. One save MUST write one `AttendanceRecord` per changed pupil, carrying `lateMinutes` for a late mark and `absenceReasonKind` for an absence, and MUST leave unchanged pupils alone. A late mark MUST name its minutes and an absence with permission MUST name its reason, or the save is refused. The page MUST work at phone width, with the keyboard alone, and with a screen reader.

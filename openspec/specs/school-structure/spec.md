@@ -11,8 +11,6 @@ profiles: [pta-vo, oer-he, opleidingsplan-mbo, training-curriculum]
 
 # School Structure
 
-@e2e exclude Pure backend/data-model spec. All requirements define OpenRegister schema shapes, recursive Course schema, and material attachment config — no `#### Scenario:` headings exist in this spec.
-
 ## Purpose
 
 Every educational institution — a school, a university faculty, or a corporate training department — runs the same backbone: a **programme** (a degree / diploma / certification track) is described by a **governing plan** (which courses are required, what the assessment components are, how component grades roll up to a final grade, what the period structure is), learners take courses inside **cohorts** (a klas, a werkgroep, a training group), and a cohort meets in scheduled **sessions** (a les, a hoorcollege, a workshop) that carry materials and assignments. Scholiq's built register has `Course` + `Lesson` but no programme, no governing plan, no cohort, no session — so it can hold *content* but cannot model how a real institution *runs*. This spec adds that backbone in a jurisdiction-neutral way: the Dutch **PTA** (Programma van Toetsing en Afsluiting) is one profile of `CurriculumPlan`; an HE **OER/studiegids**, an MBO **opleidingsplan**, and a corporate **training curriculum** are others.
@@ -54,6 +52,8 @@ persisted as a bookable resource").
 
 #### Scenario: School-structure objects persisted in OpenRegister
 
+@e2e exclude pure data rule: what the register stores (schema fields, defaults, invariants), no screen of its own
+
 - **GIVEN** the school-structure domain schemas are registered
 - **WHEN** a coordinator creates a Programme, CurriculumPlan, Cohort, Session, Material, or Room
 - **THEN** each is stored as an OpenRegister object carrying the declared lifecycle states and relations
@@ -62,6 +62,9 @@ persisted as a bookable resource").
 The `Course` schema MUST be recursive (`parentCourseId` self-reference) and MUST carry `curriculumPlanId` + `programmeIds`.
 
 #### Scenario: Course nests sub-courses and references plan and programmes
+
+@e2e exclude pure data rule: what the register stores (schema fields, defaults, invariants), no screen of its own
+
 - **GIVEN** the `Course` schema
 - **WHEN** a Course is created as a container with sub-Courses and linked to a plan and programmes
 - **THEN** it stores the `parentCourseId` self-reference plus `curriculumPlanId` and `programmeIds`
@@ -70,6 +73,9 @@ The `Course` schema MUST be recursive (`parentCourseId` self-reference) and MUST
 The `CurriculumPlan` MUST carry a structured component list `{ componentId, label, weight, period, kind: assignment|assessment|participation }[]` and a roll-up `formula` (named: `weighted-average` | `last-attempt` | `best-of-n` | `all-must-pass`).
 
 #### Scenario: CurriculumPlan declares weighted components and formula
+
+@e2e exclude pure data rule: what the register stores (schema fields, defaults, invariants), no screen of its own
+
 - **GIVEN** a `CurriculumPlan` expressing a PTA
 - **WHEN** a kolom is defined with a weegfactor and a named roll-up formula
 - **THEN** the plan carries the structured component list (with weight, period, kind) and the named `formula` that the `grading` spec consumes
@@ -78,6 +84,9 @@ The `CurriculumPlan` MUST carry a structured component list `{ componentId, labe
 Materials MUST reference OpenRegister file attachments; this app MUST NOT store file bytes itself.
 
 #### Scenario: Material points at an OpenRegister file attachment
+
+@e2e exclude pure data rule: what the register stores (schema fields, defaults, invariants), no screen of its own
+
 - **GIVEN** a teacher attaches a file to a Session
 - **WHEN** the Material is saved
 - **THEN** it references the OpenRegister file attachment and this app stores no file bytes of its own
@@ -86,6 +95,9 @@ Materials MUST reference OpenRegister file attachments; this app MUST NOT store 
 Frontend MUST be declarative: `src/manifest.json` pages for Programme/CurriculumPlan/Cohort/Session index+detail; a custom Vue view only for the cohort timetable if a manifest page can't render it. No PHP CRUD controllers.
 
 #### Scenario: Pages are manifest-declared with timetable exception
+
+@e2e exclude code-structure rule: the manifest declares the pages; each page's behaviour is its own scenario
+
 - **GIVEN** the school-structure frontend is configured
 - **WHEN** the app renders Programme, CurriculumPlan, Cohort, and Session screens
 - **THEN** index/detail pages come from `src/manifest.json` and the only custom Vue view is the cohort timetable (when a manifest page cannot render it), with no PHP CRUD controllers
@@ -399,6 +411,8 @@ same state) alongside the existing `cancel` transition; both `cancel` and `subst
 
 #### Scenario: An existing Session without any new field set continues to validate
 
+@e2e exclude server-side listener or upgrade step: a write-time stamp or repair with no page of its own
+
 - **GIVEN** a pre-existing `Session` row with `roomId`, `externalRef`, `substituteTeacherId`,
   `changeReasonKind`, `changeReason`, `affectedLearnerIds`, and `affectedParentIds` all unset
 - **WHEN** the row is read or re-saved unchanged
@@ -426,6 +440,8 @@ existing `Cohort` consumer (enrolment, attendance, rollover) is required to bran
   `GroupPlanSubgroup`, which requires and is scoped to one `GroupPlan`
 
 #### Scenario: An existing Cohort without a declared kind defaults to teaching
+
+@e2e exclude server-side listener or upgrade step: a write-time stamp or repair with no page of its own
 
 - **GIVEN** a `Cohort` row created before this change, with no `kind` value stored
 - **WHEN** the row is read
@@ -461,6 +477,9 @@ The system MUST persist `School` (BRIN, name, pedagogical concept) and `Location
 - **THEN** both codes persist independently on the same `Location` object
 
 #### Scenario: A location without a separate onderwijslocatie is unaffected
+
+@e2e exclude pure data rule: what the register stores (schema fields, defaults, invariants), no screen of its own
+
 - **GIVEN** a `Location` with no `onderwijslocatiecode` set
 - **WHEN** it is read
 - **THEN** `onderwijslocatiecode` resolves to `null` and the location is otherwise complete with just its `vestigingscode`
@@ -474,6 +493,9 @@ The system MUST persist `School` (BRIN, name, pedagogical concept) and `Location
 - **THEN** the cohort resolves to exactly that one location, never more than one
 
 #### Scenario: A pre-existing Cohort without a location is unaffected
+
+@e2e exclude server-side listener or upgrade step: a write-time stamp or repair with no page of its own
+
 - **GIVEN** a pre-existing `Cohort` row with no `locationId` set
 - **WHEN** it is read
 - **THEN** `locationId` resolves to `null` and the cohort's existing `programmeId`/`courseId`/`teacherIds`/`learnerIds` fields and lifecycle are unchanged
@@ -495,6 +517,9 @@ The system MUST persist `School` (BRIN, name, pedagogical concept) and `Location
 - **THEN** the value persists on the `Cohort` object
 
 #### Scenario: A pre-existing Cohort without notes is unaffected
+
+@e2e exclude server-side listener or upgrade step: a write-time stamp or repair with no page of its own
+
 - **GIVEN** a pre-existing `Cohort` row with no `notes` set
 - **WHEN** it is read
 - **THEN** `notes` resolves to `null`
@@ -537,6 +562,9 @@ The system MUST persist `SubjectTeacherAssignment` (`cohortId`, `courseId`, `tea
 - **THEN** both entries persist, and `Cohort.teacherIds` (if also set) is unaffected
 
 #### Scenario: A pre-existing Cohort without teacherAssignments is unaffected
+
+@e2e exclude server-side listener or upgrade step: a write-time stamp or repair with no page of its own
+
 - **GIVEN** a pre-existing `Cohort` row with no `teacherAssignments` set
 - **WHEN** it is read
 - **THEN** `teacherAssignments` resolves to an empty array and `teacherIds` is unchanged
@@ -566,6 +594,9 @@ The system MUST persist `Staff` (`ncUserId`, `roles`, `qualifications`, `working
 - **THEN** the object validates and all three tags persist
 
 #### Scenario: An existing Staff row stays valid
+
+@e2e exclude server-side listener or upgrade step: a write-time stamp or repair with no page of its own
+
 - **GIVEN** a `Staff` row stored before this change with `roles: ["teacher", "mentor"]`
 - **WHEN** it is read and saved again
 - **THEN** it validates unchanged
@@ -602,11 +633,15 @@ provisioning or the sync.
 
 #### Scenario: Activating a Cohort provisions its Nextcloud group
 
+@e2e exclude server-side listener or upgrade step: a write-time stamp or repair with no page of its own
+
 - **GIVEN** a `Cohort` with `teacherIds: ["teacher-1"]`, `learnerIds: ["learner-1", "learner-2"]`, and `ncGroupId: null`
 - **WHEN** the Cohort's `activate` transition runs
 - **THEN** a Nextcloud group is created, `teacher-1`, `learner-1`, and `learner-2` are added as members, and the Cohort's `ncGroupId` is saved as the provisioned group's id
 
 #### Scenario: Activating an already-provisioned Cohort does not provision a second group
+
+@e2e exclude server-side listener or upgrade step: a write-time stamp or repair with no page of its own
 
 - **GIVEN** a `Cohort` whose `ncGroupId` is already set
 - **WHEN** an `activate`-shaped event is handled for that Cohort again
@@ -614,11 +649,15 @@ provisioning or the sync.
 
 #### Scenario: Enrolling a learner into an active Cohort adds them to its group
 
+@e2e exclude server-side listener or upgrade step: a write-time stamp or repair with no page of its own
+
 - **GIVEN** a `Cohort` with a provisioned `ncGroupId`
 - **WHEN** an `Enrolment` referencing that Cohort transitions `activate`
 - **THEN** the Enrolment's `learnerId` is added as a member of the Cohort's Nextcloud group
 
 #### Scenario: Withdrawing an enrolment removes the learner from the group
+
+@e2e exclude server-side listener or upgrade step: a write-time stamp or repair with no page of its own
 
 - **GIVEN** a `Cohort` with a provisioned `ncGroupId` and a learner currently a member of it via an active `Enrolment`
 - **WHEN** that `Enrolment` transitions `withdraw`
@@ -626,11 +665,15 @@ provisioning or the sync.
 
 #### Scenario: An Enrolment change on a not-yet-provisioned Cohort is a no-op, not an error
 
+@e2e exclude server-side listener or upgrade step: a write-time stamp or repair with no page of its own
+
 - **GIVEN** a `Cohort` whose `ncGroupId` is still null
 - **WHEN** an `Enrolment` referencing that Cohort transitions `activate` or `withdraw`
 - **THEN** no group-membership call is made and no exception is raised
 
 #### Scenario: An unresolvable user id is skipped, not fatal
+
+@e2e exclude server-side listener or upgrade step: a write-time stamp or repair with no page of its own
 
 - **GIVEN** a `Cohort` with a `teacherIds` or `learnerIds` entry that does not resolve to a real Nextcloud user
 - **WHEN** the Cohort's `activate` transition runs

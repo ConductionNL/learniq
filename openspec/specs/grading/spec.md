@@ -14,8 +14,6 @@ openspec_changes:
 
 # Grading
 
-@e2e exclude Pure backend/data-model spec. All requirements define OpenRegister schema shapes, declarative calculation triggers, and notification dispatch rules — no `#### Scenario:` headings exist in this spec.
-
 ## Purpose
 
 Component grades have to roll up into a final grade, and the roll-up rule belongs to the governing plan, not the gradebook. Dutch VO does this with the **PTA**: each `kolom` has a `weegfactor`, kolommen group by `periode`, and the weighted average across periods is the **SE-gemiddelde** which (with the CE) gives the **eindcijfer**. An HE module does the same with `deeltoetsen → eindcijfer`. A certification track does it with `all-must-pass`. Magister/SOMtoday own the Dutch VO workflow today but draw systemic UX backlash (instant per-grade pings, no concept state, opaque impact). This spec generalises it: a `GradeEntry` is one mark on one component for one learner; a `FinalGrade` is computed from a learner's GradeEntries using the `CurriculumPlan`'s declared `formula` and `component weights` (from `school-structure`); soft-publish lets a teacher review the cohort distribution before any parent/learner notification fires; the learner sees each grade's weight and its impact on the running average.
@@ -63,6 +61,8 @@ than being recorded as `manual`. When `sourceKind = portfolio`, `GradeEntry` MUS
 
 #### Scenario: Grading objects persisted in OpenRegister
 
+@e2e exclude pure data rule: what the register stores (schema fields, defaults, invariants), no screen of its own
+
 - **GIVEN** the grading domain schemas are registered
 - **WHEN** a `GradeEntry` is published for a learner
 - **THEN** `GradeScale`, `GradeEntry`, and `FinalGrade` are stored as OpenRegister objects and the
@@ -96,12 +96,16 @@ batching/timing of an already-eligible notification, not whether the visibility 
 
 #### Scenario: Dispatch respects recipient preference
 
+@e2e exclude background job or trigger: it runs server-side on a schedule or an event, with no page to drive
+
 - **GIVEN** a parent has set "daily digest" and an 18+ learner has set "instant"
 - **WHEN** grades publish for that learner and their `visibleFrom` has already passed
 - **THEN** the parent receives one batched digest notification and the learner receives an instant
   notification, each according to their own preference
 
 #### Scenario: Night publish defers notification to the resolved visibleFrom
+
+@e2e exclude background job or trigger: it runs server-side on a schedule or an event, with no page to drive
 
 - **GIVEN** a teacher batch-publishes a cohort's `GradeEntry`s at 23:40 under a `CurriculumPlan` whose
   `gradeVisibilityPolicy.mode` is `nextSchoolDay` at `10:00`
@@ -131,6 +135,9 @@ treated as satisfying that component's `passRules` threshold without a numeric c
 this way, so the roll-up UI can show why the component counts.
 
 #### Scenario: Roll-up re-fires on publish without a TimedJob
+
+@e2e exclude background job or trigger: it runs server-side on a schedule or an event, with no page to drive
+
 - **GIVEN** a learner's `FinalGrade` is derived from a declared calculation
 - **WHEN** a `GradeEntry` for that learner transitions to `published`
 - **THEN** the `FinalGrade` recomputes via the `calculatedChange` trigger with no PHP TimedJob involved
@@ -156,6 +163,9 @@ this way, so the roll-up UI can show why the component counts.
 Frontend MUST be declarative: `src/manifest.json` pages for GradeEntry/FinalGrade index+detail per cohort; a custom `GradebookView` (the cohort grid with concept→publish — genuine UI) and `GradeImpactDetail` Vue component. No PHP CRUD controllers.
 
 #### Scenario: Pages and custom views are manifest-declared
+
+@e2e exclude code-structure rule: the manifest declares the pages; each page's behaviour is its own scenario
+
 - **GIVEN** the grading frontend is configured
 - **WHEN** the app renders GradeEntry and FinalGrade screens
 - **THEN** index/detail pages come from `src/manifest.json` and only `GradebookView` and `GradeImpactDetail` exist as custom Vue components, with no PHP CRUD controllers
@@ -315,6 +325,8 @@ Publishing a GradeEntry MUST notify every parent in the learner's `LearnerProfil
 
 #### Scenario: The learner's own parents are notified
 
+@e2e exclude background job or trigger: it runs server-side on a schedule or an event, with no page to drive
+
 - **GIVEN** pupil `leerling-001` whose profile lists `ouder-001` and `ouder-002`, and another pupil whose profile lists `ouder-099`
 - **WHEN** a grade for `leerling-001` is published
 - **THEN** grade notifications are written for `ouder-001` and `ouder-002` only
@@ -365,6 +377,8 @@ When a learner's published entries on a plan are all exemptions, the final value
 
 #### Scenario: A recomputed final grade carries no cohortId
 
+@e2e exclude pure data rule: what the register stores (schema fields, defaults, invariants), no screen of its own
+
 - **GIVEN** a published GradeEntry with `cohortId: "cohort-1"`
 - **AND** an existing FinalGrade for that learner and plan that still carries `cohortId`
 - **WHEN** the roll-up recomputes the FinalGrade
@@ -377,12 +391,16 @@ When a learner's published entries on a plan are all exemptions, the final value
 
 #### Scenario: A portal stamp and a teacher-side stamp find the same profile
 
+@e2e exclude server-side listener or upgrade step: a write-time stamp or repair with no page of its own
+
 - **GIVEN** pupil `pupil-1` with active profile `lp-1`
 - **WHEN** a portal attempt is stamped (no session) and a teacher's grade is stamped (signed in)
 - **THEN** both get `lp-1` from `LearnerRefResolver`
 - **AND** only the portal lookup drops tenant scoping
 
 #### Scenario: A merged-away profile is not a learner to act for
+
+@e2e exclude server-side listener or upgrade step: a write-time stamp or repair with no page of its own
 
 - **GIVEN** profile `lp-old` merged into `lp-new`
 - **WHEN** a portal request names `lp-old`

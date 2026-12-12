@@ -13,8 +13,6 @@ openspec_changes:
 
 # Assignments & Submissions
 
-@e2e exclude Pure backend/data-model spec. All requirements define OpenRegister schema shapes, lifecycle guards (late-submission enforcement), and a pluggable plagiarism PHP interface — no `#### Scenario:` headings exist in this spec.
-
 ## Purpose
 
 Learners hand work in; teachers grade it. That loop is universal — a vmbo `opdracht`, an HBO `werkstuk`, a university `portfolio-item`, a corporate `case study`. Scholiq can hold courses and lessons but has nowhere for a learner to *submit* anything and nowhere for a teacher to mark it against criteria. This spec adds the deliverable side of assessment (the structured-test side is the `assessment` spec): an `Assignment` belongs to a Course or Session, has a due date and a `Rubric`; a learner files a `Submission` (one or more attachments) which moves through draft → submitted → returned; the grade a teacher gives a Submission becomes a `GradeEntry` (see `grading`) so it can roll up into a final grade per the CurriculumPlan.
@@ -59,6 +57,9 @@ disabled/null so existing rows validate unchanged. The system MUST also persist 
 `selfAssessmentEnabled` is `true` but `rubricId` is unset.
 
 #### Scenario: Assignment objects persist in OpenRegister
+
+@e2e exclude pure data rule: what the register stores (schema fields, defaults, invariants), no screen of its own
+
 - **GIVEN** the assignment schemas are registered in OpenRegister
 - **WHEN** an `Assignment`, `Submission`, or `Rubric` is created
 - **THEN** it is stored as an OpenRegister object carrying its `x-openregister-lifecycle` (Submission: draft →
@@ -66,6 +67,9 @@ disabled/null so existing rows validate unchanged. The system MUST also persist 
   `isLate`, `effectiveGrade`) metadata
 
 #### Scenario: PeerReview and SelfAssessment persist alongside Assignment
+
+@e2e exclude pure data rule: what the register stores (schema fields, defaults, invariants), no screen of its own
+
 - **GIVEN** an `Assignment` with `peerReviewEnabled: true` and `selfAssessmentEnabled: true`
 - **WHEN** a `PeerReview` or `SelfAssessment` is created against one of its `Submission`s
 - **THEN** it is stored as an OpenRegister object carrying its own `x-openregister-lifecycle` and a
@@ -81,6 +85,9 @@ disabled/null so existing rows validate unchanged. The system MUST also persist 
 Submission attachments MUST use OpenRegister file attachments; no app-local file storage.
 
 #### Scenario: Submission attachments stored as OpenRegister attachments
+
+@e2e exclude pure data rule: what the register stores (schema fields, defaults, invariants), no screen of its own
+
 - **GIVEN** a learner filing a Submission with one or more files
 - **WHEN** the files are uploaded
 - **THEN** they are stored as OpenRegister file attachments and no app-local file storage is used
@@ -102,6 +109,9 @@ teacher's own entry into `Submission.rubricScores`/`proposedGrade` remains the o
   final grade itself
 
 #### Scenario: Peer and self-assessment scores never create a GradeEntry
+
+@e2e exclude pure data rule: what the register stores (schema fields, defaults, invariants), no screen of its own
+
 - **GIVEN** an Assignment with `peerReviewEnabled: true`, a `released` `PeerReview`, and a `submitted`
   `SelfAssessment` for a Submission that the teacher has not yet marked
 - **WHEN** the `PeerReview` is released or the `SelfAssessment` is submitted
@@ -119,6 +129,9 @@ teacher's own entry into `Submission.rubricScores`/`proposedGrade` remains the o
 The plagiarism-check hook MUST be a declared `x-plagiarism.provider` config on `Assignment` resolving to a pluggable PHP interface (no bundled provider) — analogous to proctoring providers in the `assessment` spec.
 
 #### Scenario: Plagiarism check resolves to a pluggable provider
+
+@e2e exclude pure data rule: what the register stores (schema fields, defaults, invariants), no screen of its own
+
 - **GIVEN** an Assignment with an `x-plagiarism.provider` config and no bundled checker
 - **WHEN** the plagiarism-check hook fires
 - **THEN** the configured provider is resolved through the pluggable PHP interface, analogous to proctoring providers in the `assessment` spec
@@ -133,6 +146,9 @@ endpoint; the late-window enforcement is an `x-openregister-lifecycle` guard. Tw
 `MarkSubmissionView` is extended with a read-only `PeerFeedbackSummary`/`SelfAssessment` context panel.
 
 #### Scenario: Frontend is declarative with named custom views
+
+@e2e exclude code-structure rule: the manifest declares the pages; each page's behaviour is its own scenario
+
 - **GIVEN** the assignments app frontend
 - **WHEN** the UI is composed
 - **THEN** Assignment index/detail are declarative `src/manifest.json` pages, the only custom Vue components
@@ -217,6 +233,9 @@ up submissions short of `peerReviewersPerSubmission` reviewers and never duplica
 - **THEN** no `PeerReview` rows are created; a teacher must create them through the manifest create form
 
 #### Scenario: Re-running allocation is idempotent
+
+@e2e exclude pure data rule: what the register stores (schema fields, defaults, invariants), no screen of its own
+
 - **GIVEN** an Assignment where every Submission already has its full complement of `assigned`/`submitted`/
   `released` `PeerReview`s
 - **WHEN** `PeerReviewAllocationService::allocate()` is run again
@@ -409,11 +428,15 @@ Every Submission MUST carry `learnerRefs`: the LearnerProfile UUID of each learn
 
 #### Scenario: A forged learnerRefs is replaced
 
+@e2e exclude server-side listener or upgrade step: a write-time stamp or repair with no page of its own
+
 - **GIVEN** a client sends `learnerRefs: ["lp-002"]` with `learnerIds: ["leerling-001"]`
 - **WHEN** the Submission is created
 - **THEN** it is stored with `learnerRefs: ["lp-001"]`
 
 #### Scenario: A failed lookup never blocks the upload
+
+@e2e exclude server-side listener or upgrade step: a write-time stamp or repair with no page of its own
 
 - **GIVEN** the profile lookup fails
 - **WHEN** a Submission is created
@@ -637,6 +660,9 @@ who are also a reviewer keep their object-level read on the Submission, which ma
 outside this guarantee and documented as such.
 
 #### Scenario: The author cannot read a raw PeerReview
+
+@e2e exclude API-only: a refusal or contract of the HTTP endpoint that no screen exposes; belongs to Newman
+
 - **GIVEN** a submission author who is neither `admin` nor the `reviewerId` of a given `PeerReview`
 - **WHEN** that author requests the `PeerReview` object directly
 - **THEN** the request is denied by `x-property-rbac.read` (fail-closed)
@@ -675,11 +701,15 @@ On upgrade, every existing Submission MUST get the values the write-path stamps 
 
 #### Scenario: A second run changes nothing
 
+@e2e exclude server-side listener or upgrade step: a write-time stamp or repair with no page of its own
+
 - **GIVEN** the repair step has run
 - **WHEN** it runs again
 - **THEN** it saves nothing
 
 #### Scenario: A failed lookup leaves the row as it was
+
+@e2e exclude server-side listener or upgrade step: a write-time stamp or repair with no page of its own
 
 - **GIVEN** a Submission with stored `learnerRefs`, and a profile lookup that fails
 - **WHEN** the repair step runs

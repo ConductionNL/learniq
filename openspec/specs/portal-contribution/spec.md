@@ -508,13 +508,11 @@ The parent audience MUST declare an overview page `parentOverview`, labelled "Ov
 - WHEN she signs in on the site
 - THEN she lands on "Overzicht" with Vera chosen and a switch to Sami
 - AND every block below the tasks is about Vera
-- @e2e exclude planned: written with the build in tests/e2e/po-parent-flows.spec.ts (specs-only change)
 
 #### Scenario: Switching child changes every block
 - GIVEN the guardian on "Overzicht" with Vera chosen
 - WHEN she switches to Sami
 - THEN the week, the figures, the latest report, the grades and the messages are Sami's
-- @e2e exclude planned: written with the build in tests/e2e/po-parent-flows.spec.ts (specs-only change)
 
 #### Scenario: A guardian with one child sees no switcher
 - GIVEN a guardian with one child
@@ -531,13 +529,11 @@ The overview MUST be a home page (`home: true`) and MUST declare a `tasks` block
 - WHEN the guardian opens `/mijn`
 - THEN "Dit moet u nog doen" lists a task to pick a time, with the last day 9 October
 - AND the task opens the booking page
-- @e2e exclude planned: written with the build in tests/e2e/po-parent-flows.spec.ts (specs-only change)
 
 #### Scenario: No open round, no task block
 - GIVEN no conference round in `booking-open` for any of her children
 - WHEN the guardian opens `/mijn`
 - THEN no task block shows
-- @e2e exclude planned: written with the build in tests/e2e/po-parent-flows.spec.ts (specs-only change)
 
 ### Requirement: The child's page offers two quick actions
 
@@ -547,13 +543,11 @@ The child's page (wilgenboom/Detail) MUST declare two `cta` blocks, as the board
 - GIVEN the guardian on Vera's page (wilgenboom/Detail)
 - WHEN she taps "Vera ziek of afwezig melden"
 - THEN the absence form opens with Vera already chosen
-- @e2e exclude planned: written with the build in tests/e2e/po-parent-flows.spec.ts (specs-only change)
 
 #### Scenario: Grades for the chosen child
 - GIVEN the guardian on Sami's page
 - WHEN she taps "Bericht aan meester Daan"
 - THEN the message form opens with the teacher already chosen
-- @e2e exclude planned: written with the build in tests/e2e/po-parent-flows.spec.ts (specs-only change)
 
 ### Requirement: NEW: The child switcher shows the child's group
 
@@ -563,7 +557,6 @@ The child's page (wilgenboom/Detail) MUST declare two `cta` blocks, as the board
 - GIVEN Vera enrolled in the cohort "Groep 6"
 - WHEN the guardian opens "Overzicht"
 - THEN the switcher reads "Vera" with "Groep 6" under it
-- @e2e exclude planned: written with the build in tests/e2e/po-parent-flows.spec.ts (specs-only change)
 
 ### Requirement: The guardian menu follows the board: Mijn Wilgenboom, Regelen and Van school
 
@@ -575,13 +568,11 @@ The parent menu MUST have the three groups the board wilgenboom/MijnMenu draws: 
 - THEN the menu shows the groups "Mijn Wilgenboom", "Regelen" and "Van school", and no group per child
 - AND the child switcher on the page chooses between Vera and Sami
 - AND no entry reads "My child's grades" or "Your conference times"
-- @e2e exclude planned: written with the build in tests/e2e/po-parent-flows.spec.ts (specs-only change)
 
 #### Scenario: An old route still opens
 - GIVEN a bookmark to `/mijn/learniq/parentExcuseRequests`
 - WHEN the guardian follows it
 - THEN the page opens as before, with no menu entry of its own
-- @e2e exclude planned: written with the build in tests/e2e/po-parent-flows.spec.ts (specs-only change)
 
 ### Requirement: The absence page shows the form and only the latest reports
 
@@ -591,14 +582,12 @@ The parent audience MUST declare a record page on `parentChildren` with `perReco
 - GIVEN Vera has seven earlier absence reports
 - WHEN the guardian opens "Afwezigheid" for Vera
 - THEN she sees the form, then three reports, then "Bekijk alle meldingen"
-- @e2e exclude planned: written with the build in tests/e2e/po-parent-flows.spec.ts (specs-only change)
 
 #### Scenario: A sick report in under a minute
 - GIVEN the guardian on "Afwezigheid" for Vera on a phone
 - WHEN she picks the "Ziek" card, "Vandaag" as first and last day, and sends
 - THEN the report is saved for Vera with kind `illness`
 - AND the form is replaced by the confirmation "De juf of meester heeft uw melding ontvangen."
-- @e2e exclude planned: written with the build in tests/e2e/po-parent-flows.spec.ts (specs-only change)
 
 #### Scenario: A missing answer is named at the top
 - GIVEN the guardian leaves the last day empty
@@ -614,7 +603,6 @@ The parent audience MUST declare a record page on `parentChildren` with `perReco
 - GIVEN a published grade 8,0 for Vera, course "Rekenen", method "toets breuken", weight 1
 - WHEN the guardian opens "Overzicht" for Vera
 - THEN the newest grades list reads "Breuken" under "Rekenen" with 8,0 and its date
-- @e2e exclude planned: written with the build in tests/e2e/po-parent-flows.spec.ts (specs-only change)
 
 #### Scenario: A client cannot set the course name
 - GIVEN a grade create that sends `courseName` "Gym"
@@ -630,7 +618,6 @@ The parent audience MUST declare an inbox collection (`kind: inbox`) over `repor
 - GIVEN Vera's report card moves to `published-to-parents`
 - WHEN the guardian opens "Berichten"
 - THEN she reads "Het rapport van Vera staat klaar"
-- @e2e exclude planned: written with the build in tests/e2e/po-parent-flows.spec.ts (specs-only change)
 
 #### Scenario: Another family's notice never shows
 - GIVEN a grade notification for a pupil who is not her child
@@ -646,7 +633,6 @@ When `ExamplePortalProvisioner` creates the `wilgenboom` portal it MUST also wri
 - GIVEN no `wilgenboom` portal exists
 - WHEN the po example set is loaded
 - THEN the portal's home shows the hero, the three cards and the news
-- @e2e exclude planned: written with the build in tests/e2e/po-parent-flows.spec.ts (specs-only change)
 
 #### Scenario: An edited home is left alone
 - GIVEN a `wilgenboom` portal whose home an editor changed
@@ -662,7 +648,6 @@ Every label this change adds (page, menu group, block, card, task, quick action,
 - GIVEN the Wilgenboom site in Dutch
 - WHEN the guardian opens "Overzicht"
 - THEN every heading, button and menu entry from learniq is Dutch
-- @e2e exclude planned: written with the build in tests/e2e/po-parent-flows.spec.ts (specs-only change)
 
 ### Requirement: The overview follows the designed board
 
@@ -808,7 +793,6 @@ A request MUST state whether an unanswered request counts as a refusal, and MUST
 - GIVEN the request is closed
 - WHEN a guardian answers
 - THEN it is refused, and the refusal says the request is closed
-- @e2e exclude as above
 
 ### Requirement: A teacher sees who has not answered
 
@@ -1065,7 +1049,6 @@ The student audience's absence action MUST accept lesson hours and an open last 
 - **GIVEN** a vwo 6 pupil of eighteen, signed in with her school account
 - **WHEN** she reports herself ill without a last day
 - **THEN** the report names her as the one who reported, and she can end it herself
-- @e2e exclude spec-only proposal; asserted in the action's unit tests
 
 ### Requirement: A pupil lands on an overview of today
 
@@ -1076,7 +1059,6 @@ The student audience MUST declare pages. The first MUST be `studentOverview`, "O
 - WHEN she signs in on her phone
 - THEN "Huiswerk en toetsen" on `/mijn` shows both, today's first, each with its date and time
 - AND below it today's lessons and her three newest grades
-- @e2e exclude planned: written with the build in tests/e2e/vo-pupil-flows.spec.ts (specs-only change)
 
 ### Requirement: A pupil opens one subject and reads what her next test does
 
@@ -1123,7 +1105,6 @@ The student pages MUST appear in the menu as the board groups them: Overzicht un
 - GIVEN Noa signed in
 - WHEN she opens the menu
 - THEN she sees the nine entries and Berichten, and no "My submissions" or "My enrolments"
-- @e2e exclude planned: written with the build in tests/e2e/vo-pupil-flows.spec.ts (specs-only change)
 
 ### Requirement: NEW: A pupil sees her own timetable
 
@@ -1133,13 +1114,11 @@ The student audience MUST declare `studentSessions`, the `session` rows of the c
 - GIVEN Noa's group has wiskunde at 8.30, engels at 10.15 and a cancelled geschiedenis at 12.30 today
 - WHEN she opens "Overzicht"
 - THEN "Je rooster vandaag" lists the three, the last struck through and marked "Vervalt"
-- @e2e exclude planned: the live proof rerun on the fresh instance after the portaliq timetable display lands; the join and the seed are pinned by StudentTimetableTest
 
 #### Scenario: Noor's Monday on the board
 - GIVEN the vo example set, loaded, and pupil Noor Bakker in H4b on Monday 5 October 2026
 - WHEN she opens "Overzicht"
 - THEN "Je rooster vandaag" shows her seven lessons, economie in lokaal 0.21 with "Ander lokaal", and lichamelijke opvoeding struck through with "Vervalt"
-- @e2e exclude planned: the live proof rerun on the fresh instance; StudentTimetableTest walks the join over the real seed
 
 #### Scenario: Another group's lessons stay hidden
 - GIVEN a session for a cohort Noa is not enrolled in
@@ -1161,14 +1140,12 @@ The student audience MUST declare `studentHomework`, the published assignments w
 - GIVEN a published assignment "Verslag biologie: de cel" for Noa's group, not handed in
 - WHEN she taps it on "Overzicht"
 - THEN the hand-in form opens for that assignment
-- @e2e exclude planned: written with the build in tests/e2e/vo-pupil-flows.spec.ts (specs-only change)
 
 #### Scenario: Handed-in work drops from the task list
 - GIVEN Noa handed in "Verslag biologie"
 - WHEN she opens `/mijn`
 - THEN it no longer shows under "Inleveren" on the overview
 - AND the "Inleveren" page lists it as "Ingeleverd"
-- @e2e exclude planned: written with the build in tests/e2e/vo-pupil-flows.spec.ts (specs-only change)
 
 ### Requirement: A pupil's grade shows its subject and weight
 
@@ -1178,7 +1155,6 @@ The student audience MUST declare `studentHomework`, the published assignments w
 - GIVEN a published grade 7,2 for wiskunde, hoofdstuk 2, weight 2
 - WHEN Noa opens "Overzicht"
 - THEN she reads "Wiskunde" with "Hoofdstuk 2", 7,2 and "Telt mee" with the weight 2 in that column
-- @e2e exclude planned: written with the build in tests/e2e/vo-pupil-flows.spec.ts (specs-only change)
 
 ### Requirement: Every pupil label on the site reads in Dutch
 
@@ -1188,7 +1164,6 @@ The student manifest MUST pass through `PortalLabelTranslator`. Every student la
 - GIVEN the Esdoornveen site in Dutch
 - WHEN Noa opens any of her pages
 - THEN every heading, button and menu entry from learniq is Dutch
-- @e2e exclude planned: written with the build in tests/e2e/vo-pupil-flows.spec.ts (specs-only change)
 
 ### Requirement: The pupil overview follows the designed board
 
@@ -1209,13 +1184,11 @@ The `external-assessor` audience MUST declare pages under `group: Mijn omgeving`
 - WHEN he signs in on the site for assessors
 - THEN "Gedeeld met u" shows one row per share with the candidate's name
 - AND that row reads "Gedeeld tot 31 januari 2027"
-- @e2e exclude planned: written with the build in tests/e2e/mbo-assessor-flows.spec.ts (specs-only change)
 
 #### Scenario: A share without an end date
 - GIVEN a share to Henk with no `expiresAt`
 - WHEN he opens "Gedeeld met u"
 - THEN the row reads "Gedeeld zonder einddatum" and "Blijft open"
-- @e2e exclude planned: written with the build in tests/e2e/mbo-assessor-flows.spec.ts (specs-only change)
 
 #### Scenario: A revoked share disappears
 - GIVEN a student revokes one of Henk's shares
@@ -1231,7 +1204,6 @@ The `external-assessor` audience MUST declare pages under `group: Mijn omgeving`
 - GIVEN a share of Milan de Groot's portfolio "Mechatronica" to Henk
 - WHEN Henk opens "Gedeeld met u"
 - THEN the row reads "Milan de Groot, portfolio Mechatronica"
-- @e2e exclude planned: written with the build in tests/e2e/mbo-assessor-flows.spec.ts (specs-only change)
 
 #### Scenario: A client cannot rename the candidate
 - GIVEN a share create that sends `learnerName` "Iemand anders"
@@ -1248,7 +1220,6 @@ The `external-assessor` audience MUST declare `eaSharedPortfolioEntries`, the `p
 - WHEN Henk opens the share
 - THEN he sees those two and not the other three
 - AND the page reads "Milan deelde 2 van zijn 5 onderdelen met u. De andere 3 ziet u niet."
-- @e2e exclude planned: written with the build in tests/e2e/mbo-assessor-flows.spec.ts (specs-only change)
 
 #### Scenario: An expired share opens nothing
 - GIVEN a share to Henk whose `expiresAt` has passed
@@ -1264,7 +1235,6 @@ The `external-assessor` manifest MUST pass through `PortalLabelTranslator`. Ever
 - GIVEN the Esdoorn Techniek College site in Dutch
 - WHEN Henk opens "Gedeeld met u"
 - THEN every heading and menu entry from learniq is Dutch
-- @e2e exclude planned: written with the build in tests/e2e/mbo-assessor-flows.spec.ts (specs-only change)
 
 ### Requirement: The student pages use the words of the boards
 
@@ -1608,7 +1578,6 @@ A course MUST be able to carry a price excluding VAT, a VAT rate and a price not
 - **GIVEN** a course without a price
 - **WHEN** a visitor opens its public page
 - **THEN** no price line shows
-- @e2e exclude spec-only proposal
 
 ### Requirement: Each school audience offers its own documents, grouped per record
 
@@ -1742,13 +1711,11 @@ The `praktijkopleider` audience MUST declare pages under `group: Mijn omgeving`.
 - GIVEN trainer Karin Smit with active placements for Milan and Aylin
 - WHEN she signs in on the stageportaal
 - THEN "Overzicht" shows a card for Milan and one for Aylin with their placement periods
-- @e2e exclude planned: written with the build in tests/e2e/mbo-trainer-flows.spec.ts (specs-only change)
 
 #### Scenario: An assessment to write is a task
 - GIVEN Aylin's placement is active and Karin submitted no assessment for it
 - WHEN Karin opens `/mijn`
 - THEN "Dit moet u nog doen" lists "Tussenbeoordeling Milan de Groot, 1 van 6 ingevuld"
-- @e2e exclude planned: written with the build in tests/e2e/mbo-trainer-flows.spec.ts (specs-only change)
 
 #### Scenario: Another trainer's student never shows
 - GIVEN a placement whose trainer is not Karin
@@ -1774,7 +1741,6 @@ The `praktijkopleider` audience MUST declare `poWerkprocesAssessments`, direct s
 - GIVEN Karin sent an assessment for Aylin
 - WHEN she opens "Beoordelingen"
 - THEN the assessment shows with its werkproces, her judgement and "Verstuurd"
-- @e2e exclude planned: written with the build in tests/e2e/mbo-trainer-flows.spec.ts (specs-only change)
 
 ### Requirement: NEW: A trainer assesses a werkproces in plain words
 
@@ -1785,7 +1751,6 @@ The assessment form MUST let the trainer pick the student by name from her own p
 - WHEN she taps "Bewaren voor later" and leaves
 - THEN no assessment exists yet in learniq
 - AND opening the form later continues with her answers
-- @e2e exclude planned: written with the build in tests/e2e/mbo-trainer-flows.spec.ts (specs-only change)
 
 #### Scenario: A code sent by the client is ignored
 - GIVEN an assessment create that sends a `werkprocesCode` outside the placement's kwalificatiedossier
@@ -1811,7 +1776,6 @@ The `praktijkopleider` manifest MUST pass through `PortalLabelTranslator`. Every
 - GIVEN the Esdoorn Techniek College site in Dutch
 - WHEN Karin opens "Overzicht"
 - THEN every heading and button from learniq is Dutch, and "praktijkovereenkomst" is explained where it first appears
-- @e2e exclude planned: written with the build in tests/e2e/mbo-trainer-flows.spec.ts (specs-only change)
 
 ### Requirement: A pupil is addressed with je
 

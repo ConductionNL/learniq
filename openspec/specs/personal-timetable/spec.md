@@ -51,8 +51,6 @@ caller with no cohorts MUST receive an empty timetable (not an error) and an emp
 - **THEN** the learner's timetable response for today includes the cancelled Session in its `changes` list,
   even though the requested window is "today" and the Session's own `startsAt` is tomorrow
 
-@e2e exclude the cross-object resolution + windowing is unit-tested against seeded cohorts/sessions; a Playwright week-view smoke is a follow-up once seed data lands.
-
 ### Requirement: The timetable is a read surface only, over existing objects
 
 The personal timetable MUST NOT introduce a new schema, new storage, or a scheduling
@@ -209,13 +207,11 @@ learniq MUST offer a week page with the working days as columns and the school's
 - **GIVEN** Sanne has 20 lessons and 1 meeting from Monday 5 to Friday 9 October
 - **WHEN** she opens Weekrooster
 - **THEN** the heading reads "Week 41 · maandag 5 tot en met vrijdag 9 oktober · 20 lessen en 1 overleg" and Monday is marked today
-- @e2e exclude staff screen; spec-only proposal
 
 #### Scenario: A change from the roosterkamer
 - **GIVEN** the roosterkamer moves Wednesday's third hour of V4c from room 1.12 to room 0.14
 - **WHEN** the week is opened again
 - **THEN** that lesson reads "Nederlands · niet in 1.12" with the pill "Lokaal 0.14"
-- @e2e exclude as above
 
 #### Scenario: A school opens on the week as lesson hours
 - **GIVEN** the workspace segment is `po` or `vo`
@@ -224,7 +220,6 @@ learniq MUST offer a week page with the working days as columns and the school's
 - **AND** each lesson leads with its group ("H4b") and reads subject and room on the line below ("Nederlands · 1.12")
 - **AND** the week list, today's view and the calendar subscription are in the page's options menu
 - **AND** any other segment opens on the week list as before
-- @e2e exclude as above
 
 #### Scenario: Today's registers, a test, the breaks and her next lesson
 - **GIVEN** it is Monday 11:00 and Sanne's first hour of today has a filled register and her second none, her Wednesday fifth hour holds a test and her next lesson is the fourth hour
@@ -232,7 +227,6 @@ learniq MUST offer a week page with the working days as columns and the school's
 - **THEN** the first hour reads the pill "Ingevuld", the second "Nog invullen", Wednesday's fifth hour "Toets", and the fourth hour is outlined and its line ends in "straks"
 - **AND** a band "Pauze · 10:10–10:30" lies across the week wherever a quarter of an hour or more falls between two lesson hours
 - **AND** the register pill is given only for a started lesson of today that she teaches; a lesson's change (cancelled, cover, another room) goes before it
-- @e2e exclude as above
 
 ### Requirement: A training planner sees this week's course days with their occupancy
 
@@ -242,4 +236,3 @@ For a training provider, Today MUST show this week's five days with each course 
 - **GIVEN** no course day on Monday 5 October
 - **WHEN** Sophie opens Today
 - **THEN** Monday reads "Geen cursusdag. De hal is vrij."
-- @e2e exclude staff screen; spec-only proposal

@@ -185,7 +185,6 @@ learniq MUST keep an `exam-objection` against one grade entry, with the moment i
 - **GIVEN** a student of MT3A objected on Friday 25 September, and the term is ten working days
 - **WHEN** the committee opens the objection
 - **THEN** it reads "beslissen voor vrijdag 9 oktober" and shows the examiner's response
-- @e2e exclude staff screen; spec-only proposal
 
 ### Requirement: The committee establishes the results of a sitting
 
@@ -195,7 +194,6 @@ The results of an exam sitting MUST stay provisional until the exam committee es
 - **GIVEN** 14 results from 3 sittings are not established
 - **WHEN** a committee member opens Today
 - **THEN** "Resultaten vaststellen" reads "14 resultaten uit 3 afnames"
-- @e2e exclude as above
 
 ### Requirement: An assessor is linked to an exam sitting by a record
 
@@ -243,7 +241,6 @@ A practical exam assessment MUST NOT reach the exam board until both the first a
 - GIVEN both assessors have signed the same assessment
 - WHEN the exam board asks again
 - THEN the result is there, with both signatures and the assurance level of each
-- @e2e exclude as above
 
 ### Requirement: A fraud case moves from report to a scheduled and held hearing
 

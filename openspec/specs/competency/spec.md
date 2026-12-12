@@ -335,8 +335,6 @@ what learners have mastered.
 
 #### Scenario: A coordinator sees which goals of groep 5 are taught and tested
 
-<!-- @e2e exclude Lanes may not drive the shared instance; the layout rules live in pure builders covered by tests/unit-js/curriculumCoverage.test.mjs ("the matrix shows goals under their domain, years as columns, cells only in a goal's years"). A Playwright pass is a follow-up once the rows can be seeded. -->
-
 - **GIVEN** a framework whose domain "Getallen" holds K1 (planned and assessed, deepest depth "master") and K2
   (planned only), both for groep 5, and a root goal K3 that applies to every year and nothing covers
 - **WHEN** a coordinator opens Curriculum coverage and picks that framework
@@ -346,15 +344,11 @@ what learners have mastered.
 
 #### Scenario: Picking a subject narrows the matrix
 
-<!-- @e2e exclude Same reason; covered by tests/unit-js/curriculumCoverage.test.mjs ("a subject selection narrows the rows; a framework without years gets one column"). -->
-
 - **GIVEN** the framework above, with K1 and K2 linked to the subject rekenen
 - **WHEN** the coordinator picks rekenen in the subject filter
 - **THEN** the matrix shows Getallen, K1 and K2 only, with the groep 5 column
 
 #### Scenario: The report is a menu entry, not a card
-
-<!-- @e2e exclude Manifest shape; covered by tests/unit-js/curriculumCoverage.test.mjs ("the page is a menu entry and not a Reports card") and the registry coverage test. -->
 
 - **GIVEN** the merged manifest
 - **WHEN** the Learning menu and the Reports page are read
@@ -371,8 +365,6 @@ course, assignment or assessment in it is saved, not an empty grid.
 
 #### Scenario: The gap list shows what to plan and what to test
 
-<!-- @e2e exclude Same reason; covered by tests/unit-js/curriculumCoverage.test.mjs ("the gap list names uncovered and untested goals per subject and year"). -->
-
 - **GIVEN** the framework above
 - **WHEN** the page renders
 - **THEN** the gap list has "No subject · groep 5" with K3 under "Not covered"
@@ -380,8 +372,6 @@ course, assignment or assessment in it is saved, not an empty grid.
 - **AND** no section for a subject and year without gaps
 
 #### Scenario: A framework without coverage yet explains itself
-
-<!-- @e2e exclude Same reason; covered by tests/unit-js/curriculumCoverage.test.mjs ("no coverage rows give an empty matrix, not an error") plus the notice in the view template. -->
 
 - **GIVEN** a framework with no `CurriculumCoverage` rows
 - **WHEN** it is picked
