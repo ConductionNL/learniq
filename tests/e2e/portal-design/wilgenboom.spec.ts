@@ -108,6 +108,13 @@ test.describe('wilgenboom: the website', () => {
 
 	test('Contentpagina', async ({ page }, info) => {
 		await openSitePage(page, PORTAL, '/praktisch/afwezig-melden')
+		// One page title and one Contact column in the footer, none from a footer menu.
+		// @e2e example-sets::a-fresh-load-renders-one-footer-contact-column-and-one-page-title
+		await expect(page.locator('h1')).toHaveText(['Uw kind afwezig melden'])
+		const footer = page.locator('footer').last()
+		await expect(footer.locator('.ac-footer__menu-title')).toContainText(['Contact', 'Snel naar', 'Over deze website'])
+		await expect(footer.locator('.ac-footer__menu-title').filter({ hasText: /^Contact$/ })).toHaveCount(1)
+		await expect(footer.getByTestId('site-footer-contact')).toContainText('Wilgenlaan 12, Zuiddrecht')
 		await expectTexts(page, [
 			'Uw kind afwezig melden',
 			'Meld het voor half negen',
