@@ -24,10 +24,10 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/adaptive-release-and-prerequisites/specs/course-management/spec.md#requirement-lesson-declares-per-learner-release-conditions
- * @spec openspec/changes/adaptive-release-and-prerequisites/specs/course-management/spec.md#requirement-lesson-supports-drip-release-relative-to-each-learners-own-enrolment-date
- * @spec openspec/changes/adaptive-release-and-prerequisites/specs/assessment/spec.md#requirement-assessment-declares-per-learner-release-conditions
- * @spec openspec/changes/adaptive-release-and-prerequisites/specs/assessment/spec.md#requirement-assessment-supports-drip-release-relative-to-each-learners-own-enrolment-date
+ * @spec openspec/specs/course-management/spec.md#requirement-lesson-declares-per-learner-release-conditions
+ * @spec openspec/specs/course-management/spec.md#requirement-lesson-supports-drip-release-relative-to-each-learners-own-enrolment-date
+ * @spec openspec/specs/assessment/spec.md#requirement-assessment-declares-per-learner-release-conditions
+ * @spec openspec/specs/assessment/spec.md#requirement-assessment-supports-drip-release-relative-to-each-learners-own-enrolment-date
  */
 
 declare(strict_types=1);
@@ -39,9 +39,14 @@ use OCA\OpenRegister\Service\ObjectService;
 use OCA\Learniq\Service\LessonReleaseEvaluator;
 use OCA\Learniq\Tests\Support\OrEntityFactory;
 use PHPUnit\Framework\TestCase;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 
 /**
  * Tests for LessonReleaseEvaluator::evaluate().
+ *
+ * @covers \OCA\Learniq\Service\LessonReleaseEvaluator
+ * @uses   \OCA\Learniq\Service\AssessmentAccessPolicy
+ * @uses   \OCA\Learniq\Service\ResultResponseSum
  */
 class LessonReleaseEvaluatorTest extends TestCase {
 
@@ -90,7 +95,11 @@ class LessonReleaseEvaluatorTest extends TestCase {
 		// register/schema pair sits at positions 4 and 5 — and the return value
 		// must be an ObjectEntity, never the raw fixture row.
 		$objectService->method('find')->willReturnCallback(
-			function (int|string $id, ?array $_extend = [], bool $files = false, $register = null, $schema = null) {
+			function (int|string $id, ?ObjectFindOptions $options = null) {
+				$_extend = $options?->extend ?? [];
+				$files = $options?->files ?? false;
+				$register = $options?->register;
+				$schema = $options?->schema;
 				foreach (($this->db[(string)$schema] ?? []) as $rec) {
 					if (($rec['id'] ?? null) === $id) {
 						return OrEntityFactory::make($rec, (string)$schema);
@@ -103,8 +112,8 @@ class LessonReleaseEvaluatorTest extends TestCase {
 
 		$objectService->method('findAll')->willReturnCallback(
 			function (array $config) {
-				$schema = $config['schema'];
-				$filters = ($config['filters'] ?? []);
+				$schema = $config['filters']['schema'];
+				$filters = array_diff_key(($config['filters'] ?? []), ['register' => true, 'schema' => true]);
 				$records = ($this->db[$schema] ?? []);
 
 				return array_values(
@@ -165,7 +174,7 @@ class LessonReleaseEvaluatorTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/adaptive-release-and-prerequisites/specs/course-management/spec.md#scenario-a-lesson-is-unavailable-until-its-prerequisite-lesson-is-completed
+	 * @spec openspec/specs/course-management/spec.md#scenario-a-lesson-is-unavailable-until-its-prerequisite-lesson-is-completed
 	 */
 	public function testUnmetLessonCompletedConditionBlocks(): void {
 		$this->seed('lesson', ['id' => 'lesson-a', 'name' => 'Lesson A']);
@@ -193,7 +202,7 @@ class LessonReleaseEvaluatorTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/adaptive-release-and-prerequisites/specs/course-management/spec.md#scenario-a-lesson-unlocks-once-its-prerequisite-lesson-is-completed
+	 * @spec openspec/specs/course-management/spec.md#scenario-a-lesson-unlocks-once-its-prerequisite-lesson-is-completed
 	 */
 	public function testMetLessonCompletedConditionIsAvailable(): void {
 		$this->seed('lesson', ['id' => 'lesson-a', 'name' => 'Lesson A']);
@@ -261,7 +270,7 @@ class LessonReleaseEvaluatorTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/adaptive-release-and-prerequisites/specs/assessment/spec.md#scenario-an-assessment-is-unavailable-until-a-minimum-score-on-a-prior-assessment-is-met
+	 * @spec openspec/specs/assessment/spec.md#scenario-an-assessment-is-unavailable-until-a-minimum-score-on-a-prior-assessment-is-met
 	 */
 	public function testUnmetAssessmentMinScoreConditionBlocks(): void {
 		$this->seed('exam', ['id' => 'assessment-a', 'title' => 'Quiz A']);
@@ -305,7 +314,7 @@ class LessonReleaseEvaluatorTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/adaptive-release-and-prerequisites/specs/assessment/spec.md#scenario-an-assessment-unlocks-once-the-learner-meets-the-minimum-score-on-the-prior-assessment
+	 * @spec openspec/specs/assessment/spec.md#scenario-an-assessment-unlocks-once-the-learner-meets-the-minimum-score-on-the-prior-assessment
 	 */
 	public function testMetAssessmentMinScoreConditionIsAvailable(): void {
 		$this->seed('exam', ['id' => 'assessment-a', 'title' => 'Quiz A']);
@@ -345,6 +354,48 @@ class LessonReleaseEvaluatorTest extends TestCase {
 		self::assertTrue($result['available']);
 
 	}//end testMetAssessmentMinScoreConditionIsAvailable()
+
+	/**
+	 * Each response adds its numeric autoScore, else its numeric manualScore,
+	 * else nothing; numeric strings count, other values and non-responses do not.
+	 *
+	 * @return void
+	 */
+	public function testTheScoreSumCountsOnlyNumericScores(): void {
+		$this->seed('exam', ['id' => 'assessment-a', 'title' => 'Quiz A']);
+		$this->seed(
+			'assessment-result',
+			[
+				'assessmentId' => 'assessment-a',
+				'learnerId' => 'learner-1',
+				'lifecycle' => 'graded',
+				'tenant_id' => 'tenant-a',
+				'responses' => [
+					['itemId' => 'i1', 'autoScore' => '7.5', 'manualScore' => 100],
+					['itemId' => 'i2', 'autoScore' => 'x', 'manualScore' => 2.5],
+					'not a response',
+					['itemId' => 'i3', 'manualScore' => 'abc'],
+				],
+			]
+		);
+		$evaluator = $this->makeEvaluator();
+		$available = static fn (float $minScore): bool => $evaluator->evaluate(
+			item: [
+				'id' => 'lesson-b',
+				'tenant_id' => 'tenant-a',
+				'releaseConditions' => [
+					['kind' => 'assessment-min-score', 'assessmentId' => 'assessment-a', 'minScore' => $minScore],
+				],
+			],
+			itemSchema: 'lesson',
+			learnerId: 'learner-1',
+			enrolment: []
+		)['available'];
+
+		// 7.5 + 2.5 = 10.
+		self::assertTrue($available(10.0));
+		self::assertFalse($available(10.01));
+	}//end testTheScoreSumCountsOnlyNumericScores()
 
 	/**
 	 * With multiple graded attempts, the BEST (highest) summed score is used.
@@ -397,7 +448,7 @@ class LessonReleaseEvaluatorTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/adaptive-release-and-prerequisites/specs/course-management/spec.md#scenario-a-lesson-is-locked-until-n-days-after-the-learners-own-enrolment-date
+	 * @spec openspec/specs/course-management/spec.md#scenario-a-lesson-is-locked-until-n-days-after-the-learners-own-enrolment-date
 	 */
 	public function testDripNotYetElapsedBlocks(): void {
 		$evaluator = $this->makeEvaluator();
@@ -442,7 +493,7 @@ class LessonReleaseEvaluatorTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/adaptive-release-and-prerequisites/specs/course-management/spec.md#scenario-two-learners-with-different-enrolment-dates-see-different-unlock-dates-for-the-same-lesson
+	 * @spec openspec/specs/course-management/spec.md#scenario-two-learners-with-different-enrolment-dates-see-different-unlock-dates-for-the-same-lesson
 	 */
 	public function testTwoLearnersDifferentEnrolmentDatesDifferentAvailability(): void {
 		$evaluator = $this->makeEvaluator();
@@ -494,7 +545,7 @@ class LessonReleaseEvaluatorTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/adaptive-release-and-prerequisites/specs/assessment/spec.md#scenario-an-assessment-is-locked-until-n-days-after-the-learners-own-enrolment-date-even-within-its-absolute-availability-window
+	 * @spec openspec/specs/assessment/spec.md#scenario-an-assessment-is-locked-until-n-days-after-the-learners-own-enrolment-date-even-within-its-absolute-availability-window
 	 */
 	public function testAssessmentAbsoluteWindowBlocksEvenWhenDripElapsed(): void {
 		$evaluator = $this->makeEvaluator();
@@ -516,12 +567,50 @@ class LessonReleaseEvaluatorTest extends TestCase {
 	}//end testAssessmentAbsoluteWindowBlocksEvenWhenDripElapsed()
 
 	/**
+	 * The window is read from the dates, not the stored isAvailable: an
+	 * assessment saved inside its window keeps isAvailable true after the
+	 * window closes, and one saved before it opened keeps false after (learniq#946).
+	 *
+	 * @return void
+	 */
+	public function testAssessmentWindowIsEvaluatedFromTheDatesNotTheStoredFlag(): void {
+		$evaluator = $this->makeEvaluator();
+
+		$closed = $evaluator->evaluate(
+			item: [
+				'id' => 'assessment-c',
+				'tenant_id' => 'tenant-a',
+				'isAvailable' => true,
+				'availableUntil' => (new DateTimeImmutable('-1 hour'))->format(DATE_ATOM),
+			],
+			itemSchema: 'exam',
+			learnerId: 'learner-1',
+			enrolment: []
+		);
+		self::assertFalse($closed['available']);
+
+		$opened = $evaluator->evaluate(
+			item: [
+				'id' => 'assessment-c',
+				'tenant_id' => 'tenant-a',
+				'isAvailable' => false,
+				'availableFrom' => (new DateTimeImmutable('-1 hour'))->format(DATE_ATOM),
+			],
+			itemSchema: 'exam',
+			learnerId: 'learner-1',
+			enrolment: []
+		);
+		self::assertTrue($opened['available']);
+
+	}//end testAssessmentWindowIsEvaluatedFromTheDatesNotTheStoredFlag()
+
+	/**
 	 * An Assessment inside its absolute window is STILL locked when its own
 	 * drip delay has not elapsed for this learner — both gates must pass.
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/adaptive-release-and-prerequisites/specs/assessment/spec.md#scenario-an-assessment-is-locked-until-n-days-after-the-learners-own-enrolment-date-even-within-its-absolute-availability-window
+	 * @spec openspec/specs/assessment/spec.md#scenario-an-assessment-is-locked-until-n-days-after-the-learners-own-enrolment-date-even-within-its-absolute-availability-window
 	 */
 	public function testAssessmentDripBlocksEvenWhenAbsoluteWindowOpen(): void {
 		$evaluator = $this->makeEvaluator();
@@ -586,4 +675,78 @@ class LessonReleaseEvaluatorTest extends TestCase {
 		self::assertTrue($result['available']);
 
 	}//end testLessonHasNoAbsoluteWindowCheck()
+
+	/**
+	 * Malformed release conditions are authoring errors, not gates: none of them blocks.
+	 *
+	 * @return void
+	 */
+	public function testMalformedConditionsDoNotBlock(): void {
+		$evaluator = $this->makeEvaluator();
+		$conditions = [
+			'not a condition',
+			['kind' => 'moon-phase'],
+			['kind' => 'lesson-completed'],
+			['kind' => 'assessment-min-score', 'assessmentId' => 'as-1'],
+			['kind' => 'assessment-min-score', 'minScore' => 5],
+		];
+
+		foreach ([['releaseConditions' => 'oops'], ['releaseConditions' => $conditions]] as $item) {
+			$result = $evaluator->evaluate(item: $item, itemSchema: 'lesson', learnerId: 'learner-1', enrolment: []);
+			self::assertTrue(condition: $result['available']);
+			self::assertNull(actual: $result['reason']);
+		}
+	}//end testMalformedConditionsDoNotBlock()
+
+	/**
+	 * A negative delay or an enrolment date that does not parse leaves the drip gate open.
+	 *
+	 * @return void
+	 */
+	public function testANegativeDelayOrAnUnparsableEnrolmentDateDoesNotBlock(): void {
+		$evaluator = $this->makeEvaluator();
+		$future = (new DateTimeImmutable('+30 days'))->format(DATE_ATOM);
+
+		$negative = $evaluator->evaluate(
+			item: ['availableAfterDays' => -3],
+			itemSchema: 'lesson',
+			learnerId: 'learner-1',
+			enrolment: $this->enrolmentCreatedAt(createdAt: $future)
+		);
+		$unparsable = $evaluator->evaluate(
+			item: ['availableAfterDays' => 5],
+			itemSchema: 'lesson',
+			learnerId: 'learner-1',
+			enrolment: $this->enrolmentCreatedAt(createdAt: 'not a date')
+		);
+
+		self::assertSame(expected: ['available' => true, 'reason' => null, 'availableAt' => null], actual: $negative);
+		self::assertSame(expected: ['available' => true, 'reason' => null, 'availableAt' => null], actual: $unparsable);
+	}//end testANegativeDelayOrAnUnparsableEnrolmentDateDoesNotBlock()
+
+	/**
+	 * A prerequisite that cannot be read, or that has no name, is named by its id.
+	 *
+	 * @return void
+	 */
+	public function testAnUnnamedPrerequisiteIsNamedByItsId(): void {
+		$this->seed(schema: 'lesson', record: ['id' => 'lesson-blank', 'name' => '']);
+		$evaluator = $this->makeEvaluator();
+
+		$missing = $evaluator->evaluate(
+			item: ['releaseConditions' => [['kind' => 'lesson-completed', 'lessonId' => 'lesson-gone']]],
+			itemSchema: 'lesson',
+			learnerId: 'learner-1',
+			enrolment: []
+		);
+		$blank = $evaluator->evaluate(
+			item: ['releaseConditions' => [['kind' => 'lesson-completed', 'lessonId' => 'lesson-blank']]],
+			itemSchema: 'lesson',
+			learnerId: 'learner-1',
+			enrolment: []
+		);
+
+		self::assertSame(expected: 'Complete "lesson-gone" first.', actual: $missing['reason']);
+		self::assertSame(expected: 'Complete "lesson-blank" first.', actual: $blank['reason']);
+	}//end testAnUnnamedPrerequisiteIsNamedByItsId()
 }//end class

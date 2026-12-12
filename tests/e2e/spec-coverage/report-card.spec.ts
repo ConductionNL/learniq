@@ -156,7 +156,7 @@ async function openRoute(page: Page, route: string) {
 }
 
 test.describe('report-card-composer — declarative pages resolve without a fatal error', () => {
-	// @e2e openspec/changes/report-card-composer/specs/report-card/spec.md#scenario-pages-and-custom-views-are-manifest-declared
+	// @e2e openspec/specs/report-card/spec.md#scenario-pages-and-custom-views-are-manifest-declared
 	test('pages-are-manifest-declared', async ({ loggedInPage: page }) => {
 		const errors = collectFatalErrors(page)
 
@@ -176,7 +176,7 @@ test.describe('report-card-composer — declarative pages resolve without a fata
 })
 
 test.describe('report-card-composer — ReportPeriod scope and lock-gated compose', () => {
-	// @e2e openspec/changes/report-card-composer/specs/report-card/spec.md#scenario-a-reportperiod-scopes-exactly-the-declared-subjects-and-cohorts
+	// @e2e openspec/specs/report-card/spec.md#scenario-a-reportperiod-scopes-exactly-the-declared-subjects-and-cohorts
 	test('report-period-scopes-declared-subjects-and-cohorts', async ({
 		loggedInPage: page,
 	}) => {
@@ -207,7 +207,7 @@ test.describe('report-card-composer — ReportPeriod scope and lock-gated compos
 		)
 	})
 
-	// @e2e openspec/changes/report-card-composer/specs/report-card/spec.md#scenario-compose-succeeds-once-the-lock-date-has-passed
+	// @e2e openspec/specs/report-card/spec.md#scenario-compose-succeeds-once-the-lock-date-has-passed
 	test('compose-succeeds-once-locked', async ({ loggedInPage: page }) => {
 		const period = await findRow(
 			page,
@@ -234,7 +234,7 @@ test.describe('report-card-composer — ReportPeriod scope and lock-gated compos
 		)
 	})
 
-	// @e2e openspec/changes/report-card-composer/specs/report-card/spec.md#scenario-composing-a-period-creates-one-reportcard-per-cohort-learner
+	// @e2e openspec/specs/report-card/spec.md#scenario-composing-a-period-creates-one-reportcard-per-cohort-learner
 	test('composing-creates-one-card-per-learner', async ({
 		loggedInPage: page,
 	}) => {
@@ -262,7 +262,7 @@ test.describe('report-card-composer — ReportPeriod scope and lock-gated compos
 })
 
 test.describe('report-card-composer — rapportvergadering review lifecycle', () => {
-	// @e2e openspec/changes/report-card-composer/specs/report-card/spec.md#scenario-finalise-is-blocked-without-a-mentor-comment
+	// @e2e openspec/specs/report-card/spec.md#scenario-finalise-is-blocked-without-a-mentor-comment
 	test('finalise-blocked-without-mentor-comment', async ({
 		loggedInPage: page,
 	}) => {
@@ -296,7 +296,7 @@ test.describe('report-card-composer — rapportvergadering review lifecycle', ()
 		)
 	})
 
-	// @e2e openspec/changes/report-card-composer/specs/report-card/spec.md#scenario-a-mentor-reopens-a-finalised-report-card-to-correct-it-before-publication
+	// @e2e openspec/specs/report-card/spec.md#scenario-a-mentor-reopens-a-finalised-report-card-to-correct-it-before-publication
 	test('reopen-returns-finalised-card-to-review', async ({
 		loggedInPage: page,
 	}) => {
@@ -321,39 +321,15 @@ test.describe('report-card-composer — rapportvergadering review lifecycle', ()
 		)
 	})
 
-	// @e2e openspec/changes/report-card-composer/specs/report-card/spec.md#scenario-publish-is-blocked-while-a-contributing-grades-visibility-window-has-not-opened
+	// @e2e openspec/specs/report-card/spec.md#scenario-publish-is-blocked-while-a-contributing-grades-visibility-window-has-not-opened
 	//
-	// ⚠️ SKIPPED ON A PLATFORM LIMITATION, NOT ON A MISSING ROW — and the
-	// difference is the reason this file stopped trusting bare skips.
-	//
-	// This scenario needs a finalised ReportCard whose
-	// `subjectGrades[].sourceGradeEntryIds` cites the not-yet-visible
-	// GradeEntry. That object cannot be created through the object API at all:
-	// OpenRegister refuses a `$ref` that sits inside an ARRAY ITEM with
-	// `403 Unresolved reference: schema:///CurriculumPlan#`, and
-	// `subjectGrades.items.required` is `["curriculumPlanId"]` — the refused
-	// property is the required one, so there is no valid object to fall back
-	// to. See ConductionNL/openregister#2179, which now carries this app's
-	// three instances alongside the original hermiq one.
-	//
-	// It is `fixme`, not `skip`, so it reports as a KNOWN failure rather than
-	// as a pass, and it names an issue someone can close. When #2179 lands,
-	// change this back to `test(` and drop the seeder's `subjectGrades` note.
-	//
-	// Declared as `test.fixme(name, fn)` — NOT a bare `test.fixme(true, …)`
-	// statement, which applies to every test in the enclosing describe and
-	// would quietly take the other scenarios down with it.
+	// The seeder's finalised card cites the GradeEntry whose visibleFrom is in
+	// 2099 through subjectGrades[].sourceGradeEntryIds. This was a fixme while
+	// OpenRegister refused the array-item `$ref` in subjectGrades
+	// (openregister#2179); OpenRegister main accepts it (30 Nov 2026).
 	test('publish-blocked-while-visibility-window-not-open', async ({
 		loggedInPage: page,
 	}) => {
-		// Inside the test body, deliberately. A bare `test.fixme(true, …)` at
-		// DESCRIBE level applies to every sibling — the hazard this file's own
-		// note calls out. In the body it scopes to this test alone, and unlike
-		// `test.fixme(name, fn)` it records the reason in the report.
-		test.fixme(
-			true,
-			'blocked on #2179: the seeder emits no GradeEntry with a future visibleFrom, so the fixture this needs cannot exist yet. When #2179 lands, restore this to a plain test and drop the subjectGrades note in the seeder. Kept as fixme (a KNOWN failure, not a pass) rather than skip.',
-		)
 		const futureGrade = await findRow(
 			page,
 			GRADE_ENTRY_LIST_API,
@@ -397,7 +373,7 @@ test.describe('report-card-composer — rapportvergadering review lifecycle', ()
 		)
 	})
 
-	// @e2e openspec/changes/report-card-composer/specs/report-card/spec.md#scenario-publish-succeeds-once-every-contributing-grades-window-has-opened
+	// @e2e openspec/specs/report-card/spec.md#scenario-publish-succeeds-once-every-contributing-grades-window-has-opened
 	test('publish-succeeds-once-visibility-window-open', async ({
 		loggedInPage: page,
 	}) => {
@@ -415,8 +391,11 @@ test.describe('report-card-composer — rapportvergadering review lifecycle', ()
 		// A published-to-parents row shows no further Publish action (already
 		// terminal for the parent-visibility gate) — proving the transition
 		// took effect and the grid reflects the resulting state.
-		const bodyText = await page.innerText('body')
-		expect(bodyText).toContain('published-to-parents')
+		// Web-first: the grid renders after the cards load (a spinner first), so a
+		// one-shot innerText read raced it under load.
+		await expect(page.locator('body')).toContainText('published-to-parents', {
+			timeout: 30_000,
+		})
 
 		const fatal = fatalOnly(errors)
 		expect(fatal, `unexpected fatal errors: ${fatal.join(' | ')}`).toHaveLength(
@@ -426,7 +405,7 @@ test.describe('report-card-composer — rapportvergadering review lifecycle', ()
 })
 
 test.describe('report-card-composer — grading spec delta (ReportPeriodLockGuard)', () => {
-	// @e2e openspec/changes/report-card-composer/specs/grading/spec.md#scenario-an-ordinary-teacher-cannot-publish-a-grade-for-a-locked-report-period
+	// @e2e openspec/changes/archive/2026-07-16-report-card-composer/specs/grading/spec.md#scenario-an-ordinary-teacher-cannot-publish-a-grade-for-a-locked-report-period
 	test('teacher-cannot-publish-grade-for-locked-report-period', async ({
 		loggedInPage: page,
 	}) => {

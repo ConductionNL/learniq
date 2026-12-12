@@ -1,0 +1,92 @@
+{
+	"$comment": "l10n parity ratchet (tests/l10n/check-l10n-parity.js --ratchet). Strict locales list every English key they lack; other locales record how many English keys they translate. Rewrite with: node tests/l10n/check-l10n-parity.js --update",
+	"strict": [
+		"nl"
+	],
+	"sets": {
+		"frontend (.js)": {
+			"strictGaps": {
+				"nl": []
+			},
+			"translated": {
+				"de": 576,
+				"fr": 576,
+				"es": 576,
+				"it": 576,
+				"bg": 576,
+				"hr": 576,
+				"cs": 0,
+				"da": 576,
+				"et": 576,
+				"fi": 576,
+				"el": 576,
+				"hu": 576,
+				"ga": 576,
+				"lv": 576,
+				"lt": 576,
+				"mt": 576,
+				"pl": 576,
+				"pt": 576,
+				"ro": 576,
+				"sk": 0,
+				"sl": 0,
+				"sv": 0,
+				"sq": 576,
+				"is": 576,
+				"nb": 576,
+				"sr": 0,
+				"bs": 0,
+				"mk": 0,
+				"uk": 0,
+				"be": 0,
+				"ru": 576,
+				"tr": 576,
+				"ca": 0,
+				"lb": 0,
+				"rm": 0
+			}
+		},
+		"backend (.json)": {
+			"strictGaps": {
+				"nl": []
+			},
+			"translated": {
+				"de": 576,
+				"fr": 576,
+				"es": 576,
+				"it": 576,
+				"bg": 576,
+				"hr": 576,
+				"cs": 0,
+				"da": 576,
+				"et": 576,
+				"fi": 576,
+				"el": 576,
+				"hu": 576,
+				"ga": 576,
+				"lv": 576,
+				"lt": 576,
+				"mt": 576,
+				"pl": 576,
+				"pt": 576,
+				"ro": 576,
+				"sk": 0,
+				"sl": 0,
+				"sv": 0,
+				"sq": 576,
+				"is": 576,
+				"nb": 576,
+				"sr": 0,
+				"bs": 0,
+				"mk": 0,
+				"uk": 0,
+				"be": 0,
+				"ru": 576,
+				"tr": 576,
+				"ca": 0,
+				"lb": 0,
+				"rm": 0
+			}
+		}
+	}
+}

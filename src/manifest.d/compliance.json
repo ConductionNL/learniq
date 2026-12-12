@@ -4,7 +4,11 @@
 		"spdx-copyright": "2026 Conduction B.V.",
 		"change": "manifest-fragment-split",
 		"adr": "ADR-037 modular manifest fragment — never edit src/manifest.json",
-		"description": "ExternalTraining only — Compliance itself stays inside GroupInsight/dashboard.json per Decision 1 (no cross-file children split); see design.md \"Why compliance.json is nearly empty today\"."
+		"description": "ExternalTraining only — Compliance itself stays inside GroupInsight/dashboard.json per Decision 1 (no cross-file children split); see design.md \"Why compliance.json is nearly empty today\".",
+		"menuNotes": {
+			"AbsenceReportsComplianceMenu": "Compliance officers read every absence report (ExcuseRequest grants compliance-officers), but the People group that holds AbsenceReportsMenu does not reach them. menu-layout.json relocates this entry into GroupCompliance. Only compliance-officer: the admin reaches the page under People, and hr has no read on ExcuseRequest.",
+			"ProctoringReviewComplianceMenu": "proctoring-flag-review-page: compliance officers decide proctoring flags (ProctoringSession grants compliance-officers read and update), but GroupLearning, which holds ProctoringReviewMenu, does not reach them. menu-layout.json relocates this entry into GroupCompliance."
+		}
 	},
 	"menu": [
 		{
@@ -12,7 +16,16 @@
 			"label": "Compliance",
 			"icon": "ClipboardCheckOutline",
 			"order": 27,
-			"route": "ComplianceLanding"
+			"route": "ComplianceLanding",
+			"visibleIf": {
+				"user.primaryRole": {
+					"in": [
+						"compliance-officer",
+						"hr",
+						"admin"
+					]
+				}
+			}
 		},
 		{
 			"id": "ExternalTraining",
@@ -27,6 +40,90 @@
 						"hr",
 						"admin"
 					]
+				},
+				"workspace.segment": {
+					"in": [
+						"corporate",
+						"training"
+					]
+				}
+			}
+		},
+		{
+			"id": "RegulationExemptionsMenu",
+			"label": "Exemptions",
+			"icon": "ShieldOffOutline",
+			"route": "RegulationExemptions",
+			"order": 53,
+			"visibleIf": {
+				"user.primaryRole": {
+					"in": [
+						"compliance-officer",
+						"hr",
+						"admin"
+					]
+				},
+				"workspace.segment": {
+					"in": [
+						"corporate",
+						"training"
+					]
+				}
+			}
+		},
+		{
+			"id": "AbsenceReportsComplianceMenu",
+			"label": "Absence reports",
+			"icon": "CalendarRemoveOutline",
+			"route": "ExcuseRequests",
+			"order": 55,
+			"visibleIf": {
+				"user.primaryRole": {
+					"in": [
+						"compliance-officer"
+					]
+				},
+				"workspace.chosenSegment": {
+					"notIn": [
+						"corporate"
+					]
+				}
+			}
+		},
+		{
+			"id": "ProctoringReviewComplianceMenu",
+			"label": "Proctoring review",
+			"icon": "ShieldAlertOutline",
+			"route": "ProctoringReviewQueue",
+			"order": 56,
+			"visibleIf": {
+				"user.primaryRole": {
+					"in": [
+						"compliance-officer"
+					]
+				}
+			}
+		},
+		{
+			"id": "RequestExemptionMenu",
+			"label": "Request an exemption",
+			"icon": "ShieldOffOutline",
+			"route": "RegulationExemptions",
+			"order": 54,
+			"visibleIf": {
+				"user.managesLearners": true,
+				"user.primaryRole": {
+					"notIn": [
+						"compliance-officer",
+						"hr",
+						"admin"
+					]
+				},
+				"workspace.segment": {
+					"in": [
+						"corporate",
+						"training"
+					]
 				}
 			}
 		}
@@ -38,9 +135,61 @@
 			"type": "index",
 			"title": "External training",
 			"config": {
+				"showTitle": true,
 				"register": "learniq",
-				"schema": "external-training-record"
+				"schema": "external-training-record",
+				"headerActions": [
+					{
+						"id": "record-for-group",
+						"label": "Record training for a group",
+						"icon": "AccountMultipleOutline",
+						"handler": "navigate",
+						"route": "ExternalTrainingBulkRecord"
+					}
+				],
+				"columns": [
+					{
+						"key": "learnerId",
+						"label": "Learner",
+						"widget": "fkResolve",
+						"widgetProps": {
+							"register": "learniq",
+							"schema": "learner-profile"
+						}
+					},
+					"batchId",
+					"completedAt",
+					{
+						"key": "courseId",
+						"label": "Course",
+						"widget": "fkResolve",
+						"widgetProps": {
+							"register": "learniq",
+							"schema": "course"
+						}
+					},
+					"credentialId",
+					"evidenceNote",
+					"kind",
+					"lifecycle",
+					"provider",
+					"regulationSlug",
+					"rejectionReason",
+					"submittedBy",
+					"title",
+					"validUntil",
+					"verifiedAt",
+					"verifiedBy"
+				]
 			}
+		},
+		{
+			"id": "ExternalTrainingBulkRecord",
+			"route": "/compliance/external-training/record-for-group",
+			"type": "custom",
+			"title": "Record training for a group",
+			"component": "ExternalTrainingBulkRecordView",
+			"_note": "learniq#952: record one external training for many learners at once through POST /api/external-training/bulk, then issue credentials and check coverage for the batch. No manifest page can post one form for a list of picked learners. Reached from the External training index header action."
 		},
 		{
 			"id": "ExternalTrainingRecordDetail",
@@ -50,6 +199,10 @@
 			"config": {
 				"register": "learniq",
 				"schema": "external-training-record",
+				"actionsFrom": "openregister",
+				"actionsInclude": [
+					"sign"
+				],
 				"_note": "An External Training Record is a learner's externally-completed training awaiting verification (title, provider, kind, regulation, completion/validity dates, evidence, verifier, resulting credential) — a request/evidence archetype. Body leads with the record data including verification status (8-wide), a Related panel resolving learner, linked course and resulting credential, and the certificate/evidence as a wide Files leaf (the point of the record). No comms leaves (no linkedTypes). Sidebar keeps metadata + audit-trail as the verification audit.",
 				"lifecycleActions": {
 					"field": "lifecycle"
@@ -126,6 +279,430 @@
 			}
 		},
 		{
+			"id": "DataSubjectRequests",
+			"route": "/compliance/data-subject-requests",
+			"type": "index",
+			"title": "Privacy requests",
+			"config": {
+				"headerButtons": [
+					{
+						"action": "export",
+						"label": "Download",
+						"icon": "TrayArrowDown"
+					},
+					{
+						"action": "add",
+						"label": "New request",
+						"variant": "primary",
+						"icon": "Plus"
+					}
+				],
+				"showTitle": true,
+				"register": "data-subject-requests",
+				"schema": "dataSubjectRequest",
+				"_note": "privacy-reuse-openregister-register (D20): reads OpenRegister's shared data-subject-requests register through the generic objects API. Learniq no longer ships its own DataSubjectRequest schema; MigrateDataSubjectRequestsToOpenRegister moved the existing rows here.",
+				"countText": "{shown} of {total} requests",
+				"searchPlaceholder": "Search by data subject or kind",
+				"quickFilters": [
+					{
+						"label": "All",
+						"filter": {},
+						"showCount": true,
+						"default": true
+					},
+					{
+						"label": "Ongoing",
+						"filter": {
+							"status": [
+								"received",
+								"verifying",
+								"in-progress",
+								"evidence-collection",
+								"denial-drafted"
+							]
+						},
+						"showCount": true
+					},
+					{
+						"label": "Almost overdue",
+						"filter": {
+							"escalationTier": [
+								"reminder",
+								"escalation"
+							]
+						},
+						"showCount": true
+					}
+				],
+				"columns": [
+					{
+						"key": "subjectId",
+						"label": "Data subject"
+					},
+					{
+						"key": "type",
+						"label": "Kind",
+						"enum": [
+							"access",
+							"rectification",
+							"erasure",
+							"restriction",
+							"portability",
+							"objection"
+						],
+						"enumLabels": {
+							"access": "Access",
+							"rectification": "Rectification",
+							"erasure": "Erasure",
+							"restriction": "Restriction",
+							"portability": "Portability",
+							"objection": "Objection"
+						}
+					},
+					{
+						"key": "receivedAt",
+						"label": "Received",
+						"formatter": "date"
+					},
+					{
+						"key": "dueAt",
+						"label": "Due by",
+						"formatter": "date"
+					},
+					{
+						"key": "status",
+						"label": "Status",
+						"enum": [
+							"received",
+							"verifying",
+							"in-progress",
+							"evidence-collection",
+							"denial-drafted",
+							"fulfilled",
+							"refused",
+							"closed"
+						],
+						"enumLabels": {
+							"received": "Received",
+							"verifying": "Checking identity",
+							"in-progress": "In progress",
+							"evidence-collection": "Collecting data",
+							"denial-drafted": "Refusal drafted",
+							"fulfilled": "Handled",
+							"refused": "Refused",
+							"closed": "Closed"
+						},
+						"colorMap": {
+							"received": "default",
+							"verifying": "info",
+							"in-progress": "info",
+							"evidence-collection": "info",
+							"denial-drafted": "warning",
+							"fulfilled": "success",
+							"refused": "default",
+							"closed": "default"
+						}
+					},
+					{
+						"key": "daysRemaining",
+						"label": "Remaining",
+						"widget": "number",
+						"widgetProps": {
+							"unit": {
+								"one": "{count} day",
+								"other": "{count} days"
+							}
+						}
+					}
+				],
+				"allowSavedViews": true
+			}
+		},
+		{
+			"id": "DataSubjectRequestDetail",
+			"route": "/compliance/data-subject-requests/:id",
+			"type": "detail",
+			"title": "Privacy request",
+			"config": {
+				"register": "data-subject-requests",
+				"schema": "dataSubjectRequest",
+				"_note": "Boards LqCfAccessRequest and LqCfPrivacyRequest (G2): the request as a card (kind, subject, received, statutory term, handler, request) with the note on data about others for an access request; days left as a header pill. The copy assembly table waits on the backend (lane E).",
+				"lifecycleActions": {
+					"field": "status"
+				},
+				"statusPill": {
+					"field": "status",
+					"labels": {
+						"received": "Received",
+						"verifying": "Verifying identity",
+						"in-progress": "In progress",
+						"evidence-collection": "Collecting data",
+						"denial-drafted": "Refusal drafted",
+						"fulfilled": "Handled",
+						"refused": "Refused",
+						"closed": "Closed"
+					},
+					"colorMap": {
+						"in-progress": "purple",
+						"fulfilled": "success",
+						"refused": "error"
+					}
+				},
+				"typePill": {
+					"field": "escalationTier",
+					"labels": {
+						"on-track": "On track",
+						"reminder": "Term ends soon",
+						"escalation": "Term almost over",
+						"breached": "Term exceeded"
+					},
+					"colorMap": {
+						"reminder": "warning",
+						"escalation": "warning",
+						"breached": "error"
+					}
+				},
+				"breadcrumb": {
+					"label": "Privacy requests",
+					"route": "DataSubjectRequests"
+				},
+				"headerMeta": "received {receivedAt|longdate}",
+				"widgets": [
+					{
+						"id": "dsr-facts",
+						"type": "facts",
+						"title": "Request",
+						"content": {
+							"fields": [
+								{
+									"path": "type",
+									"label": "Kind",
+									"map": {
+										"access": "Access (right of access, GDPR article 15)",
+										"rectification": "Correction (GDPR article 16)",
+										"erasure": "Erasure (right to be forgotten)",
+										"restriction": "Restriction of processing",
+										"portability": "Data portability",
+										"objection": "Objection"
+									}
+								},
+								{
+									"path": "subjectId",
+									"label": "Data subject"
+								},
+								{
+									"path": "receivedAt",
+									"label": "Received",
+									"format": "longdate"
+								},
+								{
+									"path": "dueAt",
+									"label": "Statutory term",
+									"format": "longdate"
+								},
+								{
+									"path": "extendedUntil",
+									"label": "Extended until",
+									"format": "longdate"
+								},
+								{
+									"path": "handler",
+									"label": "Handler",
+									"format": "user"
+								},
+								{
+									"path": "outcome",
+									"label": "Outcome"
+								},
+								{
+									"as": "line",
+									"text": "Data about others (classmates in a note, a mentor) stays out of the copy. Only what is about the data subject goes along; record in the note what you redacted.",
+									"when": {
+										"field": "type",
+										"op": "eq",
+										"value": "access"
+									}
+								}
+							],
+							"columns": 2
+						}
+					},
+					{
+						"id": "dsr-notes",
+						"type": "facts",
+						"title": "Notes",
+						"content": {
+							"fields": [
+								{
+									"as": "text",
+									"path": "notes"
+								}
+							]
+						}
+					},
+					{
+						"id": "board-history",
+						"type": "audit-trail",
+						"title": "Record history",
+						"icon": "History",
+						"content": {
+							"excludeActions": [
+								"read"
+							],
+							"maxDisplay": 50,
+							"layout": "stacked"
+						}
+					},
+					{
+						"id": "board-tabs",
+						"type": "tabs",
+						"title": "Panels",
+						"content": {
+							"ariaLabel": "Details",
+							"tabs": [
+								{
+									"label": "Overview",
+									"widgetIds": [
+										"dsr-facts"
+									]
+								},
+								{
+									"label": "Notes",
+									"widgetId": "dsr-notes"
+								},
+								{
+									"widgetId": "board-history",
+									"label": "Record history"
+								}
+							]
+						}
+					}
+				],
+				"sideColumn": [
+					{
+						"id": "board-history-card",
+						"type": "audit-trail",
+						"title": "Record history",
+						"icon": "History",
+						"content": {
+							"excludeActions": [
+								"read"
+							],
+							"maxDisplay": 5,
+							"layout": "stacked"
+						}
+					}
+				],
+				"board": {
+					"tabs": [
+						{
+							"label": "Overview",
+							"widgetIds": [
+								"dsr-facts"
+							]
+						},
+						{
+							"label": "Notes",
+							"widgetId": "dsr-notes"
+						}
+					]
+				},
+				"follow": false,
+				"showWidgetActions": false,
+				"layout": [
+					{
+						"id": "1",
+						"widgetId": "board-tabs",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 18,
+						"showTitle": false
+					}
+				]
+			}
+		},
+		{
+			"id": "PartnerApprovalJobs",
+			"route": "/compliance/partner-approvals",
+			"type": "index",
+			"title": "Partner approvals",
+			"config": {
+				"headerButtons": [
+					{
+						"action": "export",
+						"label": "Download",
+						"icon": "TrayArrowDown"
+					},
+					{
+						"action": "add",
+						"label": "New connection",
+						"variant": "primary",
+						"icon": "Plus"
+					}
+				],
+				"showTitle": true,
+				"register": "learniq",
+				"schema": "exchange-partner-approval",
+				"_note": "privacy-governance-surfaces P-new-7 (\"Koppelingsgegevens inzien\"): every standing partner link per data exchange target, with its status and shared fields. Since data-exchange-to-integriq each row is an ExchangePartnerApproval with its own approve and reject lifecycle (detail page PartnerApprovalDetail), and learniq's exchange gate reads it before integriq runs a job.",
+				"countText": "{shown} of {total} connections",
+				"searchPlaceholder": "Search by connection or partner",
+				"quickFilters": [
+					{
+						"label": "All",
+						"filter": {},
+						"showCount": true,
+						"default": true
+					},
+					{
+						"label": "Pending",
+						"filter": {
+							"status": "pending"
+						},
+						"showCount": true
+					},
+					{
+						"label": "Approved",
+						"filter": {
+							"status": "approved"
+						},
+						"showCount": true
+					},
+					{
+						"label": "Rejected",
+						"filter": {
+							"status": "rejected"
+						},
+						"showCount": true
+					}
+				],
+				"columns": [
+					{
+						"key": "target",
+						"label": "Connection"
+					},
+					{
+						"key": "partnerName",
+						"label": "Partner"
+					},
+					{
+						"key": "dataSharedFields",
+						"label": "Shared data"
+					},
+					{
+						"key": "status",
+						"label": "Status"
+					},
+					{
+						"key": "decidedBy",
+						"label": "Decided by",
+						"template": "{decidedBy|user}, {decidedAt|date}"
+					}
+				],
+				"allowSavedViews": true
+			}
+		},
+		{
 			"id": "ComplianceLanding",
 			"route": "/compliance-overview",
 			"type": "dashboard",
@@ -145,7 +722,15 @@
 									"route": "Compliance",
 									"order": 10,
 									"icon": "ClipboardCheckOutline",
-									"description": "Regulation coverage and attestations"
+									"description": "Regulation coverage and attestations",
+									"visibleIf": {
+										"workspace.segment": {
+											"in": [
+												"corporate",
+												"training"
+											]
+										}
+									}
 								},
 								{
 									"id": "ExternalTraining",
@@ -153,7 +738,15 @@
 									"route": "ExternalTrainingRecords",
 									"order": 20,
 									"icon": "Plus",
-									"description": "Training recorded outside the app"
+									"description": "Training recorded outside the app",
+									"visibleIf": {
+										"workspace.segment": {
+											"in": [
+												"corporate",
+												"training"
+											]
+										}
+									}
 								},
 								{
 									"id": "Accessibility",
@@ -190,7 +783,23 @@
 									"route": "ExemptionCases",
 									"order": 70,
 									"icon": "Check",
-									"description": "Exam-board exemption requests"
+									"description": "Exam-board exemption requests",
+									"visibleIf": {
+										"workspace.segment": {
+											"in": [
+												"vo",
+												"mbo",
+												"he",
+												"corporate",
+												"training"
+											]
+										},
+										"workspace.chosenSegment": {
+											"notIn": [
+												"corporate"
+											]
+										}
+									}
 								},
 								{
 									"id": "FraudCasesMenu",
@@ -198,7 +807,71 @@
 									"route": "FraudCases",
 									"order": 80,
 									"icon": "FolderAccountOutline",
-									"description": "Exam-board integrity cases"
+									"description": "Exam-board integrity cases",
+									"visibleIf": {
+										"workspace.segment": {
+											"in": [
+												"vo",
+												"mbo",
+												"he",
+												"corporate",
+												"training"
+											]
+										},
+										"workspace.chosenSegment": {
+											"notIn": [
+												"corporate"
+											]
+										}
+									}
+								},
+								{
+									"id": "ExamObjectionsMenu",
+									"label": "Exam objections",
+									"route": "ExamObjections",
+									"order": 82,
+									"icon": "Gavel",
+									"description": "Objections the exam committee decides",
+									"visibleIf": {
+										"workspace.segment": {
+											"in": [
+												"vo",
+												"mbo",
+												"he",
+												"corporate",
+												"training"
+											]
+										},
+										"workspace.chosenSegment": {
+											"notIn": [
+												"corporate"
+											]
+										}
+									}
+								},
+								{
+									"id": "ExamCommitteeSittingsMenu",
+									"label": "Exam sittings",
+									"route": "ExamSittings",
+									"order": 84,
+									"icon": "ClipboardTextClockOutline",
+									"description": "Sittings whose results the exam committee establishes",
+									"visibleIf": {
+										"workspace.segment": {
+											"in": [
+												"vo",
+												"mbo",
+												"he",
+												"corporate",
+												"training"
+											]
+										},
+										"workspace.chosenSegment": {
+											"notIn": [
+												"corporate"
+											]
+										}
+									}
 								},
 								{
 									"id": "ItemRevisionFlagsMenu",
@@ -206,7 +879,47 @@
 									"route": "ItemRevisionFlags",
 									"order": 90,
 									"icon": "FlagVariantOutline",
-									"description": "Assessment items flagged for revision"
+									"description": "Assessment items flagged for revision",
+									"visibleIf": {
+										"workspace.segment": {
+											"in": [
+												"vo",
+												"mbo",
+												"he",
+												"corporate",
+												"training"
+											]
+										},
+										"workspace.chosenSegment": {
+											"notIn": [
+												"corporate"
+											]
+										}
+									}
+								},
+								{
+									"id": "DataSubjectRequestsCard",
+									"label": "Privacy requests",
+									"route": "DataSubjectRequests",
+									"order": 45,
+									"icon": "AccountAlertOutline",
+									"description": "AVG requests, tracked to their legal deadline"
+								},
+								{
+									"id": "PartnerApprovalJobsCard",
+									"label": "Partner integration approvals",
+									"route": "PartnerApprovalJobs",
+									"order": 46,
+									"icon": "HandshakeOutline",
+									"description": "Data-exchange partners awaiting or holding school approval"
+								},
+								{
+									"id": "PrivacyGovernanceDashboardCard",
+									"label": "Privacy governance",
+									"route": "PrivacyGovernanceDashboard",
+									"order": 47,
+									"icon": "ShieldCheckOutline",
+									"description": "Board-level view: groups, 2FA adoption, partner approvals"
 								}
 							]
 						}
@@ -220,6 +933,101 @@
 						"gridY": 0,
 						"gridWidth": 12,
 						"gridHeight": 8
+					}
+				]
+			}
+		},
+		{
+			"id": "RegulationExemptions",
+			"route": "/compliance/exemptions",
+			"type": "index",
+			"title": "Exemptions",
+			"config": {
+				"showTitle": true,
+				"register": "learniq",
+				"schema": "regulation-exemption",
+				"_note": "Reached by compliance officers, hr and admin through RegulationExemptionsMenu, and by a line manager through RequestExemptionMenu (user.managesLearners; its notIn list is the roles that already reach RegulationExemptionsMenu, so nobody sees the entry twice). The read rule narrows a line manager's list to the requests they made; RegulationExemptionRequestStamp refuses a person who does not report to them.",
+				"actions": [
+					{
+						"id": "decide-regulation-exemption",
+						"label": "Decide",
+						"icon": "Gavel",
+						"type": "open-modal",
+						"target": "RegulationExemptionDecisionDialog",
+						"visibleWhen": {
+							"field": "lifecycle",
+							"op": "eq",
+							"value": "requested"
+						}
+					}
+				]
+			}
+		},
+		{
+			"id": "RegulationExemptionDetail",
+			"route": "/compliance/exemptions/:id",
+			"type": "detail",
+			"title": "Exemptions",
+			"config": {
+				"register": "learniq",
+				"schema": "regulation-exemption",
+				"_note": "A regulation exemption is a request and its decision. The body is the record; grant and reject run as lifecycle actions (RegulationExemptionDecisionGuard asks for the rationale, the policy reference and the end date). History is the audit of who asked and who decided.",
+				"lifecycleActions": {
+					"field": "lifecycle"
+				},
+				"widgets": [
+					{
+						"id": "exemption-data",
+						"type": "data",
+						"title": "Data",
+						"content": {
+							"columns": 2
+						},
+						"icon": "ShieldOffOutline"
+					}
+				],
+				"layout": [
+					{
+						"id": "1",
+						"widgetId": "exemption-data",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 5,
+						"showTitle": false
+					}
+				],
+				"sidebar": {
+					"enabled": true,
+					"showMetadata": true,
+					"tabs": [
+						{
+							"id": "audit",
+							"label": "History",
+							"icon": "History",
+							"widgets": [
+								{
+									"type": "audit"
+								}
+							]
+						}
+					]
+				},
+				"headerActions": [
+					{
+						"id": "decide-regulation-exemption",
+						"label": "Decide",
+						"icon": "Gavel",
+						"type": "open-modal",
+						"target": "RegulationExemptionDecisionDialog",
+						"props": {
+							"objectId": "@objectId"
+						},
+						"visibleWhen": {
+							"field": "lifecycle",
+							"op": "eq",
+							"value": "requested"
+						}
 					}
 				]
 			}

@@ -20,15 +20,15 @@
   Copyright (C) 2026 Conduction B.V.
 
   @spec openspec/changes/retrofit-2026-05-24-annotate-scholiq/tasks.md#task-27
-  @spec openspec/changes/assessment-item-pools-and-analysis/specs/assessment/spec.md#requirement-every-assessmentresult-persists-a-frozen-server-resolved-snapshot-of-what-was-presented
+  @spec openspec/specs/assessment/spec.md#requirement-every-assessmentresult-persists-a-frozen-server-resolved-snapshot-of-what-was-presented
 -->
 
 <template>
-	<div class="take-assessment">
+	<div class="take-assessment lq-board-page">
 		<!-- Loading -->
 		<div v-if="loading" class="take-assessment__loading" aria-live="polite">
 			<span class="icon-loading" aria-hidden="true" />
-			<span>{{ t('learniq', 'Loading assessment...') }}</span>
+			<span>{{ t('learniq', 'Loading assessment…') }}</span>
 		</div>
 
 		<!-- Error -->
@@ -36,6 +36,47 @@
 			<span class="icon-error" aria-hidden="true" />
 			<p>{{ error }}</p>
 		</div>
+
+		<!-- Closed: outside the availability window or otherwise not released -->
+		<div v-else-if="closedMessage" class="take-assessment__closed" role="status">
+			<span class="icon-info" aria-hidden="true" />
+			<p>{{ closedMessage }}</p>
+		</div>
+
+		<!-- Access code: the assessment is behind a code (learniq#946) -->
+		<form
+			v-else-if="showAccessCodeForm"
+			class="take-assessment__access-code"
+			@submit.prevent="submitAccessCode">
+			<h3>{{ assessment ? assessment.title : '' }}</h3>
+			<p id="take-assessment-access-code-hint">
+				{{
+					t(
+						'learniq',
+						'Enter the access code you were given to start this assessment.',
+					)
+				}}
+			</p>
+			<label for="take-assessment-access-code">
+				{{ t('learniq', 'Access code') }}
+			</label>
+			<input
+				id="take-assessment-access-code"
+				v-model="accessCode"
+				type="password"
+				autocomplete="off"
+				aria-describedby="take-assessment-access-code-hint"
+				required />
+			<p
+				v-if="accessCodeError"
+				role="alert"
+				class="take-assessment__error-inline">
+				{{ accessCodeError }}
+			</p>
+			<button type="submit" class="button-vue button-vue--primary">
+				{{ t('learniq', 'Start assessment') }}
+			</button>
+		</form>
 
 		<!-- Confirmation -->
 		<div
@@ -145,144 +186,30 @@
 
 		<!-- Assessment header + item view -->
 		<template v-else-if="assessment && resultId">
-			<header class="take-assessment__header">
-				<h2 class="take-assessment__title">
-					{{ assessment.title }}
-				</h2>
-				<div class="take-assessment__meta">
-					<span
-						v-if="assessment.timeLimitMinutes"
-						class="take-assessment__timer"
-						:class="{ 'take-assessment__timer--warning': timeWarning }">
-						{{
-							t('learniq', 'Time remaining: {time}', {
-								time: formattedTimeRemaining,
-							})
-						}}
-					</span>
-					<span class="take-assessment__progress">
-						{{
-							t('learniq', 'Item {current} of {total}', {
-								current: currentItemIndex + 1,
-								total: items.length,
-							})
-						}}
-					</span>
-				</div>
-			</header>
+			<CnPageHeader :title="assessment.title" />
+			<div class="take-assessment__meta">
+				<span
+					v-if="assessment.timeLimitMinutes"
+					class="take-assessment__timer"
+					:class="{ 'take-assessment__timer--warning': timeWarning }">
+					{{
+						t('learniq', 'Time remaining: {time}', {
+							time: formattedTimeRemaining,
+						})
+					}}
+				</span>
+			</div>
 
-			<!-- Item display -->
-			<section
-				v-if="currentItem"
+			<!-- The items, one a page, each answer saved a moment after it is given (CnChecklistRunWidget) -->
+			<CnChecklistRunWidget
 				class="take-assessment__item"
-				aria-live="polite">
-				<h3 class="take-assessment__item-title">
-					{{ currentItem.title }}
-				</h3>
-
-				<!-- Choice interaction -->
-				<div
-					v-if="currentItem.interactionType === 'choice'"
-					class="take-assessment__choice">
-					<p
-						class="take-assessment__qti-body"
-						v-html="extractPrompt(currentItem.qtiBody)" />
-					<ul class="take-assessment__options" role="radiogroup">
-						<li
-							v-for="option in extractChoices(
-								currentItem.qtiBody,
-								currentItemOptionOrder,
-							)"
-							:key="option.id"
-							class="take-assessment__option">
-							<label>
-								<input
-									type="radio"
-									:name="'item-' + currentItem.uuid"
-									:value="option.id"
-									:checked="currentResponse === option.id"
-									@change="setResponse(option.id)" />
-								{{ option.label }}
-							</label>
-						</li>
-					</ul>
-				</div>
-
-				<!-- Extended text (essay) interaction -->
-				<div
-					v-else-if="currentItem.interactionType === 'extendedText'"
-					class="take-assessment__essay">
-					<p
-						id="take-assessment-essay-prompt"
-						class="take-assessment__qti-body"
-						v-html="extractPrompt(currentItem.qtiBody)" />
-					<textarea
-						id="take-assessment-essay-input"
-						class="take-assessment__essay-input"
-						rows="10"
-						aria-labelledby="take-assessment-essay-prompt"
-						:placeholder="t('learniq', 'Write your response here...')"
-						:value="currentResponse || ''"
-						@input="setResponse($event.target.value)" />
-					<p class="take-assessment__essay-note">
-						{{
-							t('learniq', 'This item will be marked by your teacher.')
-						}}
-					</p>
-				</div>
-
-				<!-- Other interaction types — no in-browser editor yet -->
-				<div v-else class="take-assessment__other-interaction">
-					<p
-						id="take-assessment-other-prompt"
-						class="take-assessment__qti-body"
-						v-html="extractPrompt(currentItem.qtiBody)" />
-					<p class="take-assessment__interaction-note">
-						{{
-							t(
-								'learniq',
-								'Interaction type "{type}" — please provide your response:',
-								{ type: currentItem.interactionType },
-							)
-						}}
-					</p>
-					<textarea
-						id="take-assessment-other-input"
-						class="take-assessment__essay-input"
-						rows="6"
-						aria-labelledby="take-assessment-other-prompt"
-						:placeholder="t('learniq', 'Enter your response...')"
-						:value="currentResponse || ''"
-						@input="setResponse($event.target.value)" />
-				</div>
-			</section>
-
-			<!-- Navigation -->
-			<nav class="take-assessment__nav">
-				<button
-					class="button-vue"
-					:disabled="currentItemIndex === 0"
-					@click="prevItem">
-					{{ t('learniq', 'Previous') }}
-				</button>
-				<button
-					v-if="currentItemIndex < items.length - 1"
-					class="button-vue button-vue--primary"
-					@click="nextItem">
-					{{ t('learniq', 'Next') }}
-				</button>
-				<button
-					v-else
-					class="button-vue button-vue--primary"
-					:disabled="submitting"
-					@click="submitAssessment">
-					<span
-						v-if="submitting"
-						class="icon-loading"
-						aria-hidden="true" />
-					{{ t('learniq', 'Submit assessment') }}
-				</button>
-			</nav>
+				:content="runContent"
+				:objectData="runRecord"
+				@finished="onRunFinished" />
+			<p v-if="submitting" class="take-assessment__submitting" role="status">
+				<span class="icon-loading" aria-hidden="true" />
+				{{ t('learniq', 'Handing in your assessment…') }}
+			</p>
 			<p v-if="submitError" role="alert" class="take-assessment__error-inline">
 				{{ submitError }}
 			</p>
@@ -291,11 +218,38 @@
 </template>
 
 <script>
+import { CnChecklistRunWidget, CnPageHeader } from '@conduction/nextcloud-vue'
 import { getCurrentUser } from '@nextcloud/auth'
 import { generateUrl } from '@nextcloud/router'
+import { applyAnswer, runAnswers, runContent, runQuestion, SAVE_ANSWER } from '../utils/assessmentRun.js'
+import {
+	answersFromResult,
+	responsesPayload,
+	secondsUntilDeadline,
+	serverOffsetMs,
+} from '../utils/attemptClock.js'
+import { attemptCreateError } from '../utils/attemptRefusal.js'
+import { objectId } from '../utils/customPages.js'
+import { transitionUrl } from '../utils/manualScoring.js'
+import { sendJson, sendJsonOrFail } from '../utils/ocsJson.js'
+import { lookupObject } from '../utils/portfolioEvidence.js'
+import { orderChoices, parseSimpleChoices } from '../utils/qtiChoices.js'
+import { readObject } from '../utils/registerRequests.js'
 
 export default {
 	name: 'TakeAssessmentView',
+
+	components: {
+		CnChecklistRunWidget,
+		CnPageHeader,
+	},
+
+	provide() {
+		return {
+			// The run widget hands each answer to this view, which keeps it on the attempt.
+			cnDispatchAction: (action) => this.onRunAction(action),
+		}
+	},
 
 	props: {
 		/**
@@ -323,8 +277,6 @@ export default {
 			 * @type {object|null}
 			 */
 			result: null,
-			/** @type {number} */
-			currentItemIndex: 0,
 			/** @type {Record<string, unknown>} */
 			responses: {},
 			loading: false,
@@ -332,11 +284,20 @@ export default {
 			submitted: false,
 			showProctoringNotice: false,
 			error: null,
+			/** @type {string|null} Why the assessment cannot be started now */
+			closedMessage: null,
+			showAccessCodeForm: false,
+			/** Access code the learner typed; sent once, on create */
+			accessCode: '',
+			/** @type {string|null} */
+			accessCodeError: null,
 			submitError: null,
 			/** @type {number|null} Seconds remaining; null = untimed */
 			secondsRemaining: null,
 			/** @type {number|null} Interval ID */
 			timerInterval: null,
+			/** @type {number} Server time minus browser time, in milliseconds */
+			serverOffset: 0,
 			showTestModeIntro: false,
 			showTabLockBlocked: false,
 			nativeTestModeActive: false,
@@ -351,41 +312,38 @@ export default {
 
 	computed: {
 		/**
-		 * Current item object.
+		 * The attempt as the run widget reads it: one question per drawn item,
+		 * choices in the attempt's option order, and the answers kept so far.
 		 *
-		 * @return {object|null}
-		 * @spec openspec/changes/retrofit-2026-05-24-annotate-scholiq/tasks.md#task-27
+		 * @return {object}
+		 * @spec openspec/specs/assessment/spec.md#requirement-per-attempt-item-order-and-answer-option-shuffle-are-independently-configurable
 		 */
-		currentItem() {
-			return this.items[this.currentItemIndex] ?? null
+		runRecord() {
+			return {
+				id: this.resultId,
+				questions: this.items.map((item) => runQuestion(item, {
+					prompt: this.extractPrompt(item.qtiBody),
+					choices: this.extractChoices(item.qtiBody, this.optionOrderFor(item)),
+					help: this.helpFor(item),
+				})),
+
+				answers: runAnswers(this.responses),
+			}
 		},
 
 		/**
-		 * Current response for the active item.
-		 *
-		 * @return {unknown}
-		 * @spec openspec/changes/retrofit-2026-05-24-annotate-scholiq/tasks.md#task-27
+		 * @return {object} The run widget's config.
+		 * @spec openspec/specs/assessment/spec.md#scenario-answers-are-saved-while-the-learner-works
 		 */
-		currentResponse() {
-			const item = this.currentItem
-			if (!item) return null
-			return this.responses[item.uuid] ?? null
-		},
-
-		/**
-		 * Server-resolved answer-option order for the current item, from
-		 * AssessmentResult.drawnItemRefs[].optionOrder (null when shuffle is
-		 * disabled or the item has no discrete choice identifiers).
-		 *
-		 * @return {string[]|null}
-		 * @spec openspec/changes/assessment-item-pools-and-analysis/specs/assessment/spec.md#requirement-per-attempt-item-order-and-answer-option-shuffle-are-independently-configurable
-		 */
-		currentItemOptionOrder() {
-			const item = this.currentItem
-			if (!item) return null
-			const drawnItemRefs = this.result?.drawnItemRefs ?? []
-			const ref = drawnItemRefs.find((r) => r.itemId === item.uuid)
-			return ref?.optionOrder ?? null
+		runContent() {
+			return runContent({
+				submit: this.t('learniq', 'Submit assessment'),
+				saved: this.t('learniq', 'Your answers are saved'),
+				// {answered} and {total} are filled in by the run widget, not by t().
+				confirm: this.t('learniq', 'You answered {answered} of {total} questions. Hand in your answers? You cannot change them afterwards.'),
+				confirmSubmit: this.t('learniq', 'Hand in'),
+				back: this.t('learniq', 'Back to the questions'),
+			})
 		},
 
 		/**
@@ -437,7 +395,7 @@ export default {
 	 * mid-attempt without a successful submit.
 	 *
 	 * @return {void}
-	 * @spec openspec/changes/secure-exam-test-mode/specs/assessment/spec.md
+	 * @spec openspec/specs/assessment/spec.md
 	 */
 	beforeUnmount() {
 		this.clearTimer()
@@ -454,14 +412,14 @@ export default {
 		// with no `end` transition recorded — itself informative to a reviewer.
 		if (
 			!this.submitted
-			&& this.proctoringSession?.uuid
+			&& objectId(this.proctoringSession)
 			&& typeof navigator !== 'undefined'
 			&& typeof navigator.sendBeacon === 'function'
 		) {
-			const url = generateUrl(
-				`/apps/openregister/api/objects/learniq/proctoring-session/${this.proctoringSession.uuid}/transition/end`,
-			)
-			const blob = new Blob([JSON.stringify({})], { type: 'application/json' })
+			const url = generateUrl(transitionUrl(objectId(this.proctoringSession)))
+			const blob = new Blob([JSON.stringify({ action: 'end' })], {
+				type: 'application/json',
+			})
 			navigator.sendBeacon(url, blob)
 		}
 	},
@@ -474,63 +432,226 @@ export default {
 		 * @param {string} id Assessment UUID
 		 * @return {Promise<void>}
 		 * @spec openspec/changes/retrofit-2026-05-24-annotate-scholiq/tasks.md#task-27
-		 * @spec openspec/changes/secure-exam-test-mode/specs/assessment/spec.md
-		 * @spec openspec/changes/assessment-item-pools-and-analysis/specs/assessment/spec.md#requirement-every-assessmentresult-persists-a-frozen-server-resolved-snapshot-of-what-was-presented
+		 * @spec openspec/specs/assessment/spec.md
+		 * @spec openspec/specs/assessment/spec.md#requirement-every-assessmentresult-persists-a-frozen-server-resolved-snapshot-of-what-was-presented
 		 */
 		async init(id) {
 			this.loading = true
 			this.error = null
+			this.closedMessage = null
 
 			try {
 				await this.loadAssessment(id)
 
-				const proctoring = this.assessment?.proctoring ?? null
-
-				if (proctoring?.provider) {
-					if (proctoring?.nativeTestMode) {
-						// Config error: both an external provider and native test mode are set.
-						// The external provider wins (design.md §3.1) — no schema-level
-						// mutual-exclusion precedent exists in this register.
-						// eslint-disable-next-line no-console
-						console.warn(
-							'[TakeAssessmentView] Assessment.proctoring has both "provider" and "nativeTestMode" set; the external provider path wins.',
-						)
-					}
-					this.showProctoringNotice = true
+				// Server-side gate facts first (learniq#946): the create guard
+				// refuses an attempt outside the window or without the access
+				// code anyway, this only lets the page say why up front.
+				const status = await this.loadReleaseStatus(id)
+				if (status && status.available === false) {
+					this.closedMessage = this.closedMessageFor(
+						status.reasonCode,
+						status.reason,
+					)
 					return
 				}
 
-				if (proctoring?.nativeTestMode) {
-					this.nativeTestModeActive = true
-					this.tabId = this.generateId()
-					this.showTestModeIntro = true
+				if (
+					status?.requiresAccessCode === true
+					&& !(await this.checkExistingAttempt(id))
+				) {
+					this.showAccessCodeForm = true
 					return
 				}
 
-				// Item pools and analysis: items are resolved from the server-side
-				// drawnItemRefs snapshot, which only exists once the AssessmentResult
-				// has been created — loadItems() MUST run after getOrCreateResult().
-				await this.getOrCreateResult(id)
-				await this.loadItems()
-				this.startTimer()
+				await this.proceed(id)
 			} catch (err) {
-				// A missing record is input, not a fault — see the same branch in
-				// PortfolioBuilder.vue. An assessment that has been withdrawn, or
-				// a link a learner kept after it was removed, is an ordinary 404
-				// and belongs on screen rather than in console.error.
-				if (err?.notFound === true) {
-					this.error = this.t(
-						'learniq',
-						'This assessment is no longer available, or you do not have access to it.',
-					)
-				} else {
-					this.error = this.t(
-						'learniq',
-						'Failed to load assessment. Please try again.',
-					)
+				this.handleInitError(err)
+			} finally {
+				this.loading = false
+			}
+		},
+
+		/**
+		 * Continue after the gate: branch on proctoring shape (external provider
+		 * notice / native test-mode intro / unproctored start).
+		 *
+		 * @param {string} id Assessment UUID
+		 * @return {Promise<void>}
+		 * @spec openspec/specs/assessment/spec.md
+		 * @spec openspec/specs/assessment/spec.md#requirement-every-assessmentresult-persists-a-frozen-server-resolved-snapshot-of-what-was-presented
+		 */
+		async proceed(id) {
+			const proctoring = this.assessment?.proctoring ?? null
+
+			if (proctoring?.provider) {
+				if (proctoring?.nativeTestMode) {
+					// Config error: both an external provider and native test mode are set.
+					// The external provider wins (design.md §3.1) — no schema-level
+					// mutual-exclusion precedent exists in this register.
 					// eslint-disable-next-line no-console
-					console.error('[TakeAssessmentView] init error', err)
+					console.warn(
+						'[TakeAssessmentView] Assessment.proctoring has both "provider" and "nativeTestMode" set; the external provider path wins.',
+					)
 				}
+				this.showProctoringNotice = true
+				return
+			}
+
+			if (proctoring?.nativeTestMode) {
+				this.nativeTestModeActive = true
+				this.tabId = this.generateId()
+				this.showTestModeIntro = true
+				return
+			}
+
+			// Item pools and analysis: items are resolved from the server-side
+			// drawnItemRefs snapshot, which only exists once the AssessmentResult
+			// has been created — loadItems() MUST run after getOrCreateResult().
+			await this.getOrCreateResult(id)
+			await this.loadItems()
+			this.startTimer()
+		},
+
+		/**
+		 * Show an init failure: a refused attempt goes back to the gate screen,
+		 * a missing record is a plain message, anything else is logged.
+		 *
+		 * @param {Error} err The failure
+		 * @return {void}
+		 * @spec openspec/changes/retrofit-2026-05-24-annotate-scholiq/tasks.md#task-27
+		 */
+		handleInitError(err) {
+			if (this.routeGateRefusal(err)) {
+				return
+			}
+			// A missing record is input, not a fault — see the same branch in
+			// PortfolioBuilder.vue. An assessment that has been withdrawn, or
+			// a link a learner kept after it was removed, is an ordinary 404
+			// and belongs on screen rather than in console.error.
+			if (err?.notFound === true) {
+				this.error = this.t(
+					'learniq',
+					'This assessment is no longer available, or you do not have access to it.',
+				)
+			} else {
+				this.error = this.t(
+					'learniq',
+					'Failed to load assessment. Please try again.',
+				)
+				// eslint-disable-next-line no-console
+				console.error('[TakeAssessmentView] init error', err)
+			}
+		},
+
+		/**
+		 * Ask the server whether this learner may start the assessment now
+		 * (window, drip and release conditions) and whether it needs an access
+		 * code. A failed lookup returns null: the create guard still decides.
+		 *
+		 * @param {string} id Assessment UUID
+		 * @return {Promise<object|null>} `{available, reason, reasonCode, requiresAccessCode}`
+		 * @spec openspec/specs/assessment/spec.md#requirement-an-attempt-starts-only-inside-the-availability-window-and-with-the-access-code
+		 */
+		async loadReleaseStatus(id) {
+			try {
+				const resp = await fetch(
+					generateUrl(
+						`/apps/learniq/api/assessments/${id}/release-status`,
+					),
+					{
+						headers: {
+							'OCS-APIREQUEST': 'true',
+							Accept: 'application/json',
+						},
+					},
+				)
+				if (!resp.ok) return null
+				return await resp.json()
+			} catch (err) {
+				return null
+			}
+		},
+
+		/**
+		 * The sentence to show for a refused start, by the server's reason code.
+		 *
+		 * @param {string|null} reasonCode Machine reason from the server
+		 * @param {string|null} fallback Server-supplied text for other reasons
+		 * @return {string}
+		 * @spec openspec/specs/assessment/spec.md#requirement-an-attempt-starts-only-inside-the-availability-window-and-with-the-access-code
+		 */
+		closedMessageFor(reasonCode, fallback) {
+			if (reasonCode === 'window-not-open') {
+				const from = this.assessment?.availableFrom
+				if (from) {
+					return this.t(
+						'learniq',
+						'This assessment is not open yet. It opens on {date}.',
+						{ date: new Date(from).toLocaleString() },
+					)
+				}
+				return this.t('learniq', 'This assessment is not open yet.')
+			}
+			if (reasonCode === 'window-closed') {
+				return this.t('learniq', 'This assessment is closed.')
+			}
+			if (reasonCode === 'attempts-used') {
+				return this.t(
+					'learniq',
+					'You have used all attempts for this assessment.',
+				)
+			}
+			return (
+				fallback
+				|| this.t('learniq', 'This assessment is not available right now.')
+			)
+		},
+
+		/**
+		 * Route a create refused by the server's attempt gate back to the right
+		 * screen. Returns false for any other failure.
+		 *
+		 * @param {Error} err The failure
+		 * @return {boolean} True when handled
+		 * @spec openspec/specs/assessment/spec.md#requirement-an-attempt-starts-only-inside-the-availability-window-and-with-the-access-code
+		 */
+		routeGateRefusal(err) {
+			const reason = err?.gateReason ?? null
+			if (!reason) return false
+
+			if (
+				reason === 'access-code-required'
+				|| reason === 'access-code-invalid'
+			) {
+				this.showProctoringNotice = false
+				this.showTestModeIntro = false
+				this.showAccessCodeForm = true
+				this.accessCodeError =
+					reason === 'access-code-invalid'
+						? this.t('learniq', 'The access code is not correct.')
+						: null
+				return true
+			}
+
+			this.closedMessage = this.closedMessageFor(reason, err?.gateMessage)
+			return true
+		},
+
+		/**
+		 * The learner entered an access code: continue the normal start. The
+		 * code is checked by the server when the attempt is created.
+		 *
+		 * @return {Promise<void>}
+		 * @spec openspec/specs/assessment/spec.md#requirement-an-attempt-starts-only-inside-the-availability-window-and-with-the-access-code
+		 */
+		async submitAccessCode() {
+			this.showAccessCodeForm = false
+			this.accessCodeError = null
+			this.loading = true
+			try {
+				await this.proceed(this.assessmentId)
+			} catch (err) {
+				this.handleInitError(err)
 			} finally {
 				this.loading = false
 			}
@@ -544,24 +665,14 @@ export default {
 		 * @spec openspec/changes/retrofit-2026-05-24-annotate-scholiq/tasks.md#task-27
 		 */
 		async loadAssessment(id) {
-			const url = generateUrl(
-				`/apps/openregister/api/objects/learniq/exam/${id}`,
+			// `notFound` marks the single-object lookup — see the same guard
+			// in PortfolioBuilder.vue. init() also awaits list-shaped loads,
+			// and a 404 from one of those means a schema did not resolve
+			// rather than that this assessment is gone.
+			this.assessment = await lookupObject(
+				generateUrl(`/apps/openregister/api/objects/learniq/exam/${id}`),
+				'Assessment',
 			)
-			const resp = await fetch(url, {
-				headers: { 'OCS-APIREQUEST': 'true', Accept: 'application/json' },
-			})
-			if (!resp.ok) {
-				// `notFound` marks the single-object lookup — see the same guard
-				// in PortfolioBuilder.vue. init() also awaits list-shaped loads,
-				// and a 404 from one of those means a schema did not resolve
-				// rather than that this assessment is gone.
-				const err = new Error(`Assessment fetch failed: ${resp.status}`)
-				err.status = resp.status
-				err.notFound = resp.status === 404
-				throw err
-			}
-			const json = await resp.json()
-			this.assessment = json.object ?? json ?? {}
 		},
 
 		/**
@@ -573,7 +684,7 @@ export default {
 		 * fixed list) — AssessmentDrawResolver populates it for EVERY attempt.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/assessment-item-pools-and-analysis/specs/assessment/spec.md#requirement-every-assessmentresult-persists-a-frozen-server-resolved-snapshot-of-what-was-presented
+		 * @spec openspec/specs/assessment/spec.md#requirement-every-assessmentresult-persists-a-frozen-server-resolved-snapshot-of-what-was-presented
 		 */
 		async loadItems() {
 			const drawnItemRefs = this.result?.drawnItemRefs ?? []
@@ -586,18 +697,10 @@ export default {
 			// Fetch each item individually (OR REST supports single object fetch).
 			const fetched = await Promise.all(
 				itemIds.map(async (itemId) => {
-					const url = generateUrl(
-						`/apps/openregister/api/objects/learniq/Item/${itemId}`,
+					const read = await readObject(
+						generateUrl(`/apps/openregister/api/objects/learniq/Item/${itemId}`),
 					)
-					const resp = await fetch(url, {
-						headers: {
-							'OCS-APIREQUEST': 'true',
-							Accept: 'application/json',
-						},
-					})
-					if (!resp.ok) return null
-					const json = await resp.json()
-					return json.object ?? json ?? null
+					return read.ok ? (read.object ?? null) : null
 				}),
 			)
 
@@ -612,35 +715,39 @@ export default {
 		 * @spec openspec/changes/retrofit-2026-05-24-annotate-scholiq/tasks.md#task-27
 		 */
 		async createResult(assessmentId) {
-			const currentUser = getCurrentUser()
-			const learnerId = currentUser?.uid ?? 'anonymous'
-
+			const body = this.newResultBody(assessmentId)
 			const url = generateUrl(
 				'/apps/openregister/api/objects/learniq/assessment-result',
 			)
-			const resp = await fetch(url, {
-				method: 'POST',
-				headers: {
-					'OCS-APIREQUEST': 'true',
-					Accept: 'application/json',
-					'Content-Type': 'application/json',
-				},
-				body: JSON.stringify({
-					assessmentId,
-					learnerId,
-					attemptNumber: 1,
-					responses: [],
-					startedAt: new Date().toISOString(),
-					lifecycle: 'in-progress',
-					tenant_id: this.assessment?.tenant_id ?? '',
-				}),
-			})
+			const resp = await sendJson(url, { method: 'POST', body })
 			if (!resp.ok) {
-				throw new Error(`AssessmentResult create failed: ${resp.status}`)
+				throw await attemptCreateError(resp)
 			}
 			const json = await resp.json()
 			const created = json.object ?? json ?? {}
 			this.resultId = created.uuid ?? created.id
+		},
+
+		/**
+		 * The body of a new `in-progress` AssessmentResult for the current learner.
+		 *
+		 * @param {string} assessmentId Assessment UUID
+		 * @return {object}
+		 * @spec openspec/changes/retrofit-2026-05-24-annotate-scholiq/tasks.md#task-27
+		 */
+		newResultBody(assessmentId) {
+			const currentUser = getCurrentUser()
+			const learnerId = currentUser?.uid ?? 'anonymous'
+			return {
+				assessmentId,
+				learnerId,
+				attemptNumber: 1,
+				responses: [],
+				startedAt: new Date().toISOString(),
+				lifecycle: 'in-progress',
+				tenant_id: this.assessment?.tenant_id ?? '',
+				...(this.accessCode ? { accessCode: this.accessCode } : {}),
+			}
 		},
 
 		/**
@@ -653,7 +760,7 @@ export default {
 		 *
 		 * @param {string} resultId AssessmentResult UUID
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/assessment-item-pools-and-analysis/specs/assessment/spec.md#requirement-item-draw-and-shuffle-resolution-runs-server-side-and-never-trusts-a-client-supplied-value
+		 * @spec openspec/specs/assessment/spec.md#requirement-item-draw-and-shuffle-resolution-runs-server-side-and-never-trusts-a-client-supplied-value
 		 */
 		async fetchResult(resultId) {
 			const url = generateUrl(
@@ -667,6 +774,12 @@ export default {
 			}
 			const json = await resp.json()
 			this.result = json.object ?? json ?? {}
+			this.serverOffset = serverOffsetMs(
+				resp.headers?.get?.('Date'),
+				Date.now(),
+			)
+			// A resumed attempt shows the answers autosave already stored.
+			this.responses = { ...answersFromResult(this.result), ...this.responses }
 		},
 
 		/**
@@ -677,7 +790,7 @@ export default {
 		 *
 		 * @param {string} assessmentId Assessment UUID
 		 * @return {Promise<object|null>} The existing in-progress result, or null.
-		 * @spec openspec/changes/secure-exam-test-mode/specs/assessment/spec.md
+		 * @spec openspec/specs/assessment/spec.md
 		 */
 		async checkExistingAttempt(assessmentId) {
 			const currentUser = getCurrentUser()
@@ -708,8 +821,8 @@ export default {
 		 *
 		 * @param {string} assessmentId Assessment UUID
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/secure-exam-test-mode/specs/assessment/spec.md
-		 * @spec openspec/changes/assessment-item-pools-and-analysis/specs/assessment/spec.md#requirement-item-draw-and-shuffle-resolution-runs-server-side-and-never-trusts-a-client-supplied-value
+		 * @spec openspec/specs/assessment/spec.md
+		 * @spec openspec/specs/assessment/spec.md#requirement-item-draw-and-shuffle-resolution-runs-server-side-and-never-trusts-a-client-supplied-value
 		 */
 		async getOrCreateResult(assessmentId) {
 			const existing = await this.checkExistingAttempt(assessmentId)
@@ -728,7 +841,7 @@ export default {
 		 * where available.
 		 *
 		 * @return {string}
-		 * @spec openspec/changes/secure-exam-test-mode/specs/assessment/spec.md
+		 * @spec openspec/specs/assessment/spec.md
 		 */
 		generateId() {
 			if (
@@ -747,18 +860,32 @@ export default {
 		 * @spec openspec/changes/retrofit-2026-05-24-annotate-scholiq/tasks.md#task-27
 		 */
 		startTimer() {
+			const deadlineAt = this.result?.deadlineAt ?? null
 			const minutes = this.assessment?.timeLimitMinutes ?? null
-			if (!minutes) return
+			if (!deadlineAt && !minutes) return
 
-			this.secondsRemaining = minutes * 60
+			// The server's deadline counts the learner's extra time and does not
+			// restart when the attempt is resumed; the browser's own count is
+			// only the fallback for an attempt without one.
+			const fallbackEnd = Date.now() + (minutes ?? 0) * 60 * 1000
+			const remaining = () => {
+				const fromServer = secondsUntilDeadline(
+					deadlineAt,
+					Date.now(),
+					this.serverOffset,
+				)
+				if (fromServer !== null) return fromServer
+				return Math.max(0, Math.floor((fallbackEnd - Date.now()) / 1000))
+			}
+
+			this.clearTimer()
+			this.secondsRemaining = remaining()
 			this.timerInterval = setInterval(() => {
+				this.secondsRemaining = remaining()
 				if (this.secondsRemaining <= 0) {
 					this.clearTimer()
 					this.submitAssessment()
-					return
 				}
-
-				this.secondsRemaining--
 			}, 1000)
 		},
 
@@ -789,6 +916,7 @@ export default {
 				await this.loadItems()
 				this.startTimer()
 			} catch (err) {
+				if (this.routeGateRefusal(err)) return
 				this.error = this.t(
 					'learniq',
 					'Failed to start assessment. Please try again.',
@@ -804,7 +932,7 @@ export default {
 		 * and — if not blocked — create the ProctoringSession and attach hardening.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/secure-exam-test-mode/specs/assessment/spec.md
+		 * @spec openspec/specs/assessment/spec.md
 		 */
 		async startNativeTestMode() {
 			this.loading = true
@@ -826,6 +954,10 @@ export default {
 				await this.loadItems()
 				this.startTimer()
 			} catch (err) {
+				if (this.routeGateRefusal(err)) {
+					this.showTestModeIntro = false
+					return
+				}
 				this.error = this.t(
 					'learniq',
 					'Failed to start assessment. Please try again.',
@@ -844,7 +976,7 @@ export default {
 		 *
 		 * @param {string} resultId AssessmentResult UUID
 		 * @return {boolean} True when this tab is blocked by a live lock elsewhere.
-		 * @spec openspec/changes/secure-exam-test-mode/specs/assessment/spec.md
+		 * @spec openspec/specs/assessment/spec.md
 		 */
 		acquireTabLock(resultId) {
 			const key = `learniq-native-test-mode-lock-${resultId}`
@@ -877,7 +1009,7 @@ export default {
 		 *
 		 * @param {string} key localStorage key for the current attempt's lock
 		 * @return {void}
-		 * @spec openspec/changes/secure-exam-test-mode/specs/assessment/spec.md
+		 * @spec openspec/specs/assessment/spec.md
 		 */
 		writeTabLock(key) {
 			try {
@@ -894,7 +1026,7 @@ export default {
 		 * Stop the tab-lock heartbeat and release the held lock, if any.
 		 *
 		 * @return {void}
-		 * @spec openspec/changes/secure-exam-test-mode/specs/assessment/spec.md
+		 * @spec openspec/specs/assessment/spec.md
 		 */
 		releaseTabLock() {
 			if (this.tabLockInterval !== null) {
@@ -918,7 +1050,7 @@ export default {
 		 *
 		 * @param {string} resultId AssessmentResult UUID
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/secure-exam-test-mode/specs/assessment/spec.md
+		 * @spec openspec/specs/assessment/spec.md
 		 */
 		async flagConcurrentSessionForBlockedTab(resultId) {
 			try {
@@ -955,53 +1087,71 @@ export default {
 		 * existing `activate` transition.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/secure-exam-test-mode/specs/assessment/spec.md
+		 * @spec openspec/specs/assessment/spec.md
 		 */
 		async createProctoringSession() {
-			const currentUser = getCurrentUser()
-			const learnerId = currentUser?.uid ?? 'anonymous'
-
-			const url = generateUrl(
-				'/apps/openregister/api/objects/learniq/proctoring-session',
-			)
-			const resp = await fetch(url, {
-				method: 'POST',
-				headers: {
-					'OCS-APIREQUEST': 'true',
-					Accept: 'application/json',
-					'Content-Type': 'application/json',
-				},
-				body: JSON.stringify({
-					assessmentResultId: this.resultId,
-					learnerId,
-					provider: 'native-test-mode',
-					status: 'created',
-					tenant_id: this.assessment?.tenant_id ?? '',
-				}),
-			})
-			if (!resp.ok) {
-				throw new Error(`ProctoringSession create failed: ${resp.status}`)
-			}
+			const resp = await this.postProctoringSession()
 			const json = await resp.json()
 			this.proctoringSession = json.object ?? json ?? {}
 
-			const transitionUrl = generateUrl(
-				`/apps/openregister/api/objects/learniq/proctoring-session/${this.proctoringSession.uuid}/transition/activate`,
-			)
-			const transitionResp = await fetch(transitionUrl, {
-				method: 'POST',
-				headers: {
-					'OCS-APIREQUEST': 'true',
-					Accept: 'application/json',
-					'Content-Type': 'application/json',
-				},
-				body: JSON.stringify({}),
+			await this.dispatchTransition(objectId(this.proctoringSession), {
+				action: 'activate',
+				failure: 'ProctoringSession activate transition failed',
 			})
-			if (!transitionResp.ok) {
-				throw new Error(
-					`ProctoringSession activate transition failed: ${transitionResp.status}`,
-				)
+		},
+
+		/**
+		 * Store the native-mode ProctoringSession, rejecting unless it is created.
+		 *
+		 * @return {Promise<Response>}
+		 * @spec openspec/specs/assessment/spec.md
+		 */
+		postProctoringSession() {
+			const body = this.newProctoringSessionBody()
+			const url = generateUrl(
+				'/apps/openregister/api/objects/learniq/proctoring-session',
+			)
+			return sendJsonOrFail(url, {
+				method: 'POST',
+				body,
+				failure: 'ProctoringSession create failed',
+			})
+		},
+
+		/**
+		 * The body of the native-mode ProctoringSession for the current attempt.
+		 *
+		 * @return {object}
+		 * @spec openspec/specs/assessment/spec.md
+		 */
+		newProctoringSessionBody() {
+			const currentUser = getCurrentUser()
+			const learnerId = currentUser?.uid ?? 'anonymous'
+			return {
+				assessmentResultId: this.resultId,
+				learnerId,
+				provider: 'native-test-mode',
+				status: 'created',
+				tenant_id: this.assessment?.tenant_id ?? '',
 			}
+		},
+
+		/**
+		 * Dispatch a lifecycle transition on an object (Open Register routes
+		 * transitions at /api/objects/{id}/transition with the action in the
+		 * body, learniq#948), rejecting unless it succeeds.
+		 *
+		 * @param {string} id The object UUID
+		 * @param {{action: string, failure: string}} request The action and the error text before the status
+		 * @return {Promise<Response>}
+		 * @spec openspec/specs/assessment/spec.md
+		 */
+		dispatchTransition(id, { action, failure }) {
+			return sendJsonOrFail(generateUrl(transitionUrl(id)), {
+				method: 'POST',
+				body: { action },
+				failure,
+			})
 		},
 
 		/**
@@ -1010,7 +1160,7 @@ export default {
 		 * in native mode; popstate/beforeunload are gated by `navigationLock`.
 		 *
 		 * @return {void}
-		 * @spec openspec/changes/secure-exam-test-mode/specs/assessment/spec.md
+		 * @spec openspec/specs/assessment/spec.md
 		 */
 		attachNativeHardening() {
 			const proctoring = this.assessment?.proctoring ?? {}
@@ -1072,7 +1222,7 @@ export default {
 		 * Remove every listener attached by `attachNativeHardening()`.
 		 *
 		 * @return {void}
-		 * @spec openspec/changes/secure-exam-test-mode/specs/assessment/spec.md
+		 * @spec openspec/specs/assessment/spec.md
 		 */
 		detachNativeHardening() {
 			const handlers = this.nativeHandlers ?? {}
@@ -1104,41 +1254,17 @@ export default {
 		 * @param {string} kind     Flag kind (see design §3.4 event table)
 		 * @param {string} severity 'low' | 'medium' | 'high'
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/secure-exam-test-mode/specs/assessment/spec.md
+		 * @spec openspec/specs/assessment/spec.md
 		 */
 		async appendFlag(kind, severity) {
-			if (!this.proctoringSession?.uuid) return
+			if (!objectId(this.proctoringSession)) return
+			if (!this.takeFlagSlot(kind)) return
 
-			const now = Date.now()
-			const lastAt = this.lastFlagAt[kind] ?? 0
-			if (now - lastAt < 5000) return
-			this.lastFlagAt = { ...this.lastFlagAt, [kind]: now }
-
-			const newFlag = {
-				flagId: this.generateId(),
-				kind,
-				occurredAt: new Date().toISOString(),
-				severity,
-				reviewDecision: 'pending',
-			}
+			const newFlag = this.newFlag(kind, severity)
 			const updatedFlags = [...(this.proctoringSession.flags ?? []), newFlag]
 
 			try {
-				const url = generateUrl(
-					`/apps/openregister/api/objects/learniq/proctoring-session/${this.proctoringSession.uuid}`,
-				)
-				const resp = await fetch(url, {
-					method: 'PUT',
-					headers: {
-						'OCS-APIREQUEST': 'true',
-						Accept: 'application/json',
-						'Content-Type': 'application/json',
-					},
-					body: JSON.stringify({ flags: updatedFlags }),
-				})
-				if (!resp.ok) {
-					throw new Error(`Flag append failed: ${resp.status}`)
-				}
+				await this.saveSessionFlags(updatedFlags)
 				this.proctoringSession = {
 					...this.proctoringSession,
 					flags: updatedFlags,
@@ -1150,89 +1276,181 @@ export default {
 		},
 
 		/**
+		 * Claim the flag slot of a kind: false while the last flag of that kind is
+		 * under 5 seconds old, otherwise stamp now and return true.
+		 *
+		 * @param {string} kind Flag kind
+		 * @return {boolean}
+		 * @spec openspec/specs/assessment/spec.md
+		 */
+		takeFlagSlot(kind) {
+			const now = Date.now()
+			const lastAt = this.lastFlagAt[kind] ?? 0
+			if (now - lastAt < 5000) return false
+			this.lastFlagAt = { ...this.lastFlagAt, [kind]: now }
+			return true
+		},
+
+		/**
+		 * A new pending flag.
+		 *
+		 * @param {string} kind     Flag kind
+		 * @param {string} severity 'low' | 'medium' | 'high'
+		 * @return {object}
+		 * @spec openspec/specs/assessment/spec.md
+		 */
+		newFlag(kind, severity) {
+			return {
+				flagId: this.generateId(),
+				kind,
+				occurredAt: new Date().toISOString(),
+				severity,
+				reviewDecision: 'pending',
+			}
+		},
+
+		/**
+		 * Write the flag list of the current ProctoringSession.
+		 *
+		 * @param {Array<object>} flags The full flag list
+		 * @return {Promise<Response>}
+		 * @spec openspec/specs/assessment/spec.md
+		 */
+		saveSessionFlags(flags) {
+			const url = generateUrl(
+				`/apps/openregister/api/objects/learniq/proctoring-session/${objectId(this.proctoringSession)}`,
+			)
+			return sendJsonOrFail(url, {
+				method: 'PATCH',
+				body: { flags },
+				failure: 'Flag append failed',
+			})
+		},
+
+		/**
 		 * Native-mode teardown on a successful submit (design §3.5): dispatch the
 		 * ProctoringSession's `end` transition, release the tab lock, exit
 		 * fullscreen, and detach listeners.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/secure-exam-test-mode/specs/assessment/spec.md
+		 * @spec openspec/specs/assessment/spec.md
 		 */
 		async teardownNativeTestMode() {
 			this.detachNativeHardening()
 			this.releaseTabLock()
+			await this.leaveFullscreen()
 
-			if (document.fullscreenElement) {
-				try {
-					await document.exitFullscreen()
-				} catch {
-					// best-effort only
-				}
-			}
-
-			if (this.proctoringSession?.uuid) {
-				try {
-					const transitionUrl = generateUrl(
-						`/apps/openregister/api/objects/learniq/proctoring-session/${this.proctoringSession.uuid}/transition/end`,
-					)
-					const resp = await fetch(transitionUrl, {
-						method: 'POST',
-						headers: {
-							'OCS-APIREQUEST': 'true',
-							Accept: 'application/json',
-							'Content-Type': 'application/json',
-						},
-						body: JSON.stringify({}),
-					})
-					if (!resp.ok) {
-						throw new Error(
-							`ProctoringSession end transition failed: ${resp.status}`,
-						)
-					}
-				} catch (err) {
-					// eslint-disable-next-line no-console
-					console.error(
-						'[TakeAssessmentView] teardownNativeTestMode error',
-						err,
-					)
-				}
+			if (objectId(this.proctoringSession)) {
+				await this.endProctoringSession()
 			}
 		},
 
 		/**
-		 * Set the response for the current item.
+		 * Leave fullscreen when the page is in it; best-effort only.
 		 *
-		 * @param {unknown} value Learner's response value
-		 * @return {void}
-		 * @spec openspec/changes/retrofit-2026-05-24-annotate-scholiq/tasks.md#task-27
+		 * @return {Promise<void>}
+		 * @spec openspec/specs/assessment/spec.md
 		 */
-		setResponse(value) {
-			const item = this.currentItem
-			if (!item) return
-			this.responses = { ...this.responses, [item.uuid]: value }
-		},
-
-		/**
-		 * Navigate to the previous item.
-		 *
-		 * @return {void}
-		 * @spec openspec/changes/retrofit-2026-05-24-annotate-scholiq/tasks.md#task-27
-		 */
-		prevItem() {
-			if (this.currentItemIndex > 0) {
-				this.currentItemIndex--
+		async leaveFullscreen() {
+			if (!document.fullscreenElement) return
+			try {
+				await document.exitFullscreen()
+			} catch {
+				// best-effort only
 			}
 		},
 
 		/**
-		 * Navigate to the next item.
+		 * Dispatch the ProctoringSession's `end` transition; a failure is logged.
 		 *
-		 * @return {void}
+		 * @return {Promise<void>}
+		 * @spec openspec/specs/assessment/spec.md
+		 */
+		async endProctoringSession() {
+			try {
+				await this.dispatchTransition(objectId(this.proctoringSession), {
+					action: 'end',
+					failure: 'ProctoringSession end transition failed',
+				})
+			} catch (err) {
+				// eslint-disable-next-line no-console
+				console.error(
+					'[TakeAssessmentView] teardownNativeTestMode error',
+					err,
+				)
+			}
+		},
+
+		/**
+		 * Save the answers on the attempt in progress. PATCH, so only the
+		 * answers change; the server keeps them out after the deadline. A
+		 * failed save rejects, so the run widget says the answer is not saved.
+		 *
+		 * @return {Promise<void>}
+		 * @spec openspec/specs/assessment/spec.md#scenario-answers-are-saved-while-the-learner-works
+		 */
+		async autosave() {
+			if (!this.resultId || this.submitted || this.submitting) return
+			await sendJsonOrFail(
+				generateUrl(`/apps/openregister/api/objects/learniq/assessment-result/${this.resultId}`),
+				{
+					method: 'PATCH',
+					body: { responses: responsesPayload(this.items, this.responses) },
+					failure: 'autosave failed',
+				},
+			)
+		},
+
+		/**
+		 * The run widget gave an answer (its `saveEachAnswer` waited a moment
+		 * after the last change): keep it and save the attempt.
+		 *
+		 * @param {{id: string, args?: Array<object>}} action The dispatched save action, the answer last.
+		 * @return {Promise<void>}
+		 * @spec openspec/specs/assessment/spec.md#scenario-answers-are-saved-while-the-learner-works
+		 */
+		onRunAction(action) {
+			if (action?.id !== SAVE_ANSWER) return Promise.resolve()
+			const args = Array.isArray(action.args) ? action.args : []
+			this.responses = applyAnswer(this.responses, args[args.length - 1])
+			return this.autosave()
+		},
+
+		/**
+		 * The learner handed in from the run widget, or its clock ran out.
+		 *
+		 * @return {Promise<void>|undefined}
 		 * @spec openspec/changes/retrofit-2026-05-24-annotate-scholiq/tasks.md#task-27
 		 */
-		nextItem() {
-			if (this.currentItemIndex < this.items.length - 1) {
-				this.currentItemIndex++
-			}
+		onRunFinished() {
+			if (this.submitting || this.submitted) return undefined
+			return this.submitAssessment()
+		},
+
+		/**
+		 * The server-resolved option order of one item, from
+		 * AssessmentResult.drawnItemRefs[].optionOrder (null when shuffle is off).
+		 *
+		 * @param {object} item The Item.
+		 * @return {string[]|null}
+		 * @spec openspec/specs/assessment/spec.md#requirement-per-attempt-item-order-and-answer-option-shuffle-are-independently-configurable
+		 */
+		optionOrderFor(item) {
+			const ref = (this.result?.drawnItemRefs ?? []).find((r) => r.itemId === objectId(item))
+			return ref?.optionOrder ?? null
+		},
+
+		/**
+		 * The line under an item's question: how to answer it.
+		 *
+		 * @param {object} item The Item.
+		 * @return {string}
+		 * @spec openspec/changes/retrofit-2026-05-24-annotate-scholiq/tasks.md#task-27
+		 */
+		helpFor(item) {
+			if (item.interactionType === 'choice') return this.t('learniq', 'Choose one answer.')
+			if (item.interactionType === 'extendedText') return this.t('learniq', 'This item will be marked by your teacher.')
+			return this.t('learniq', 'Write your answer in words.')
 		},
 
 		/**
@@ -1248,68 +1466,72 @@ export default {
 			this.submitError = null
 			this.clearTimer()
 
-			const responsesPayload = this.items.map((item) => ({
-				itemId: item.uuid,
-				response: { value: this.responses[item.uuid] ?? null },
-				autoScore: null,
-				manualScore: null,
-			}))
-
 			try {
-				// Persist responses.
-				const patchUrl = generateUrl(
-					`/apps/openregister/api/objects/learniq/assessment-result/${this.resultId}`,
-				)
-				const patchResp = await fetch(patchUrl, {
-					method: 'PUT',
-					headers: {
-						'OCS-APIREQUEST': 'true',
-						Accept: 'application/json',
-						'Content-Type': 'application/json',
-					},
-					body: JSON.stringify({
-						responses: responsesPayload,
-						submittedAt: new Date().toISOString(),
-					}),
-				})
-				if (!patchResp.ok) {
-					throw new Error(`Response save failed: ${patchResp.status}`)
-				}
-
-				// Dispatch submit transition (triggers AssessmentScoringHandler).
-				const transitionUrl = generateUrl(
-					`/apps/openregister/api/objects/learniq/assessment-result/${this.resultId}/transition/submit`,
-				)
-				const transitionResp = await fetch(transitionUrl, {
-					method: 'POST',
-					headers: {
-						'OCS-APIREQUEST': 'true',
-						Accept: 'application/json',
-						'Content-Type': 'application/json',
-					},
-					body: JSON.stringify({}),
-				})
-				if (!transitionResp.ok) {
-					throw new Error(
-						`Submit transition failed: ${transitionResp.status}`,
-					)
-				}
-
-				this.submitted = true
-
-				if (this.nativeTestModeActive) {
-					await this.teardownNativeTestMode()
-				}
+				await this.handIn()
 			} catch (err) {
-				this.submitError = this.t(
-					'learniq',
-					'Failed to submit assessment. Please try again.',
-				)
-				// eslint-disable-next-line no-console
-				console.error('[TakeAssessmentView] submitAssessment error', err)
+				this.reportSubmitFailure(err)
 			} finally {
 				this.submitting = false
 			}
+		},
+
+		/**
+		 * Tell the learner the hand-in failed, and log why.
+		 *
+		 * @param {Error} err The failure
+		 * @return {void}
+		 * @spec openspec/changes/retrofit-2026-05-24-annotate-scholiq/tasks.md#task-27
+		 */
+		reportSubmitFailure(err) {
+			this.submitError = this.t(
+				'learniq',
+				'Failed to submit assessment. Please try again.',
+			)
+			// eslint-disable-next-line no-console
+			console.error('[TakeAssessmentView] submitAssessment error', err)
+		},
+
+		/**
+		 * Persist the responses, dispatch the `submit` transition (triggers
+		 * AssessmentScoringHandler) and, in native mode, tear the test mode down.
+		 *
+		 * @return {Promise<void>}
+		 * @spec openspec/changes/retrofit-2026-05-24-annotate-scholiq/tasks.md#task-27
+		 */
+		async handIn() {
+			await this.saveFinalResponses()
+			await this.dispatchTransition(this.resultId, {
+				action: 'submit',
+				failure: 'Submit transition failed',
+			})
+
+			this.submitted = true
+
+			if (this.nativeTestModeActive) {
+				await this.teardownNativeTestMode()
+			}
+		},
+
+		/**
+		 * Persist the responses with the hand-in time. PATCH, not PUT: a PUT
+		 * replaces the object, and this body carries only the responses and
+		 * submittedAt.
+		 *
+		 * @return {Promise<Response>}
+		 * @spec openspec/changes/retrofit-2026-05-24-annotate-scholiq/tasks.md#task-27
+		 */
+		saveFinalResponses() {
+			const patchUrl = generateUrl(
+				`/apps/openregister/api/objects/learniq/assessment-result/${this.resultId}`,
+			)
+			return sendJsonOrFail(patchUrl, {
+				method: 'PATCH',
+				body: {
+					responses: responsesPayload(this.items, this.responses),
+					submittedAt: new Date().toISOString(),
+				},
+				failure: 'Response save failed',
+			})
 		},
 
 		/**
@@ -1341,23 +1563,11 @@ export default {
 		 * @param {string[]|null} [optionOrder] Server-resolved identifier order, or null.
 		 * @return {Array<{id: string, label: string}>}
 		 * @spec openspec/changes/retrofit-2026-05-24-annotate-scholiq/tasks.md#task-27
-		 * @spec openspec/changes/assessment-item-pools-and-analysis/specs/assessment/spec.md#requirement-per-attempt-item-order-and-answer-option-shuffle-are-independently-configurable
+		 * @spec openspec/specs/assessment/spec.md#requirement-per-attempt-item-order-and-answer-option-shuffle-are-independently-configurable
 		 */
 		extractChoices(qtiBody, optionOrder = null) {
 			if (!qtiBody) return []
-			const parser = new DOMParser()
-			const doc = parser.parseFromString(qtiBody, 'text/xml')
-			const simpleChoices = doc.getElementsByTagName('simpleChoice')
-			const choices = []
-			for (const sc of simpleChoices) {
-				choices.push({
-					id:
-						sc.getAttribute('identifier')
-						?? sc.textContent?.trim()
-						?? '',
-					label: sc.textContent?.trim() ?? '',
-				})
-			}
+			const choices = parseSimpleChoices(qtiBody)
 
 			if (choices.length === 0) {
 				return [
@@ -1366,29 +1576,13 @@ export default {
 				]
 			}
 
-			if (!optionOrder || optionOrder.length === 0) {
-				return choices
-			}
-
-			const byId = new Map(choices.map((choice) => [choice.id, choice]))
-			const ordered = optionOrder.map((id) => byId.get(id)).filter(Boolean)
-			const remaining = choices.filter(
-				(choice) => !optionOrder.includes(choice.id),
-			)
-			return ordered.length > 0 ? [...ordered, ...remaining] : choices
+			return orderChoices(choices, optionOrder)
 		},
 	},
 }
 </script>
 
 <style scoped>
-.take-assessment {
-	max-width: 800px;
-	margin: 0 auto;
-	padding: var(--default-grid-baseline, 8px)
-		calc(var(--default-grid-baseline, 8px) * 2);
-}
-
 .take-assessment__loading,
 .take-assessment__error {
 	display: flex;
@@ -1397,15 +1591,19 @@ export default {
 	padding: calc(var(--default-grid-baseline, 8px) * 2);
 }
 
-.take-assessment__header {
-	margin-bottom: calc(var(--default-grid-baseline, 8px) * 3);
-	border-bottom: 1px solid var(--color-border);
-	padding-bottom: var(--default-grid-baseline, 8px);
+.take-assessment__closed {
+	display: flex;
+	align-items: center;
+	gap: var(--default-grid-baseline, 8px);
+	padding: calc(var(--default-grid-baseline, 8px) * 2);
 }
 
-.take-assessment__title {
-	font-size: var(--default-font-size, 15px);
-	font-weight: bold;
+.take-assessment__access-code {
+	display: flex;
+	flex-direction: column;
+	gap: var(--default-grid-baseline, 8px);
+	max-inline-size: 400px;
+	padding: calc(var(--default-grid-baseline, 8px) * 2);
 }
 
 .take-assessment__meta {
@@ -1421,61 +1619,7 @@ export default {
 }
 
 .take-assessment__timer--warning {
-	color: var(--color-error);
-}
-
-.take-assessment__item {
-	margin-bottom: calc(var(--default-grid-baseline, 8px) * 3);
-	padding: calc(var(--default-grid-baseline, 8px) * 2);
-	background: var(--color-background-hover);
-	border-radius: var(--border-radius, 4px);
-}
-
-.take-assessment__item-title {
-	font-weight: bold;
-	margin-bottom: var(--default-grid-baseline, 8px);
-}
-
-.take-assessment__options {
-	list-style: none;
-	padding: 0;
-}
-
-.take-assessment__option {
-	padding: 4px 0;
-}
-
-.take-assessment__option label {
-	display: flex;
-	align-items: center;
-	gap: var(--default-grid-baseline, 8px);
-	cursor: pointer;
-}
-
-.take-assessment__essay-input {
-	width: 100%;
-	box-sizing: border-box;
-	padding: var(--default-grid-baseline, 8px);
-	border: 1px solid var(--color-border);
-	border-radius: var(--border-radius, 4px);
-	font-family: inherit;
-	font-size: inherit;
-	resize: vertical;
-}
-
-.take-assessment__essay-note,
-.take-assessment__interaction-note {
-	font-size: 0.85em;
-	color: var(--color-text-maxcontrast);
-	margin-top: var(--default-grid-baseline, 8px);
-	font-style: italic;
-}
-
-.take-assessment__nav {
-	display: flex;
-	gap: calc(var(--default-grid-baseline, 8px) * 2);
-	justify-content: space-between;
-	margin-top: calc(var(--default-grid-baseline, 8px) * 2);
+	color: var(--color-error-text);
 }
 
 .take-assessment__confirmation {
@@ -1515,7 +1659,7 @@ export default {
 
 .take-assessment__error-inline {
 	margin-top: var(--default-grid-baseline, 8px);
-	color: var(--color-error);
+	color: var(--color-error-text);
 	font-size: 0.9em;
 }
 </style>

@@ -21,7 +21,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/timetabling-and-substitution/specs/timetabling/spec.md#requirement-conflict-detection-flags-double-bookings-and-capacity-overruns-without-resolving-them
+ * @spec openspec/specs/timetabling/spec.md#requirement-conflict-detection-flags-double-bookings-and-capacity-overruns-without-resolving-them
  */
 
 declare(strict_types=1);
@@ -36,6 +36,7 @@ use OCA\Learniq\Timetabling\TimetableConflictDetector;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
  * Tests for TimetableConflictDetector::scan().
@@ -86,8 +87,8 @@ class TimetableConflictDetectorTest extends TestCase {
 	private function detector(): TimetableConflictDetector {
 		$this->objectService->method('findAll')->willReturnCallback(
 			function (array $config): array {
-				$schema = $config['schema'] ?? '';
-				$filters = $config['filters'] ?? [];
+				$schema = $config['filters']['schema'] ?? '';
+				$filters = array_diff_key(($config['filters'] ?? []), ['register' => true, 'schema' => true]);
 
 				if ($schema === 'session') {
 					// The day-bucket sibling query — no additional sessions beyond
@@ -98,7 +99,7 @@ class TimetableConflictDetectorTest extends TestCase {
 				$rows = $this->fixtures[$schema] ?? [];
 
 				if ($schema === 'cohort' || $schema === 'room') {
-					return array_values(array_filter($rows, static fn (array $r): bool => ($r['id'] ?? null) === ($filters['id'] ?? null)));
+					return array_values(array_filter($rows, static fn (array $r): bool => ($r['id'] ?? null) === ($config['ids'][0] ?? null)));
 				}
 
 				if ($schema === 'exam') {
@@ -114,7 +115,10 @@ class TimetableConflictDetectorTest extends TestCase {
 		);
 
 		$this->objectService->method('saveObject')->willReturnCallback(
-			function (array $object, ?array $extend = [], $register = null, $schema = null) {
+			function (array $object, ObjectSaveOptions $options = new ObjectSaveOptions()) {
+				$extend = $options->extend ?? [];
+				$register = $options->target->register;
+				$schema = $options->target->schema;
 				$this->saves[] = [
 					'register' => (string)$register,
 					'schema' => (string)$schema,
@@ -173,7 +177,7 @@ class TimetableConflictDetectorTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/timetabling-and-substitution/specs/timetabling/spec.md#scenario-two-sessions-imported-for-the-same-room-at-overlapping-times-are-flagged-not-auto-moved
+	 * @spec openspec/specs/timetabling/spec.md#scenario-two-sessions-imported-for-the-same-room-at-overlapping-times-are-flagged-not-auto-moved
 	 */
 	public function testRoomDoubleBooking(): void {
 		[$a, $b] = $this->overlappingPair(['roomId' => 'room-1'], ['roomId' => 'room-1']);
@@ -270,7 +274,7 @@ class TimetableConflictDetectorTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/timetabling-and-substitution/specs/timetabling/spec.md#scenario-an-exam-session-exceeding-room-capacity-is-flagged-as-room-capacity-exceeded
+	 * @spec openspec/specs/timetabling/spec.md#scenario-an-exam-session-exceeding-room-capacity-is-flagged-as-room-capacity-exceeded
 	 */
 	public function testRoomCapacityExceeded(): void {
 		$session = [
@@ -318,6 +322,72 @@ class TimetableConflictDetectorTest extends TestCase {
 		self::assertCount(0, $this->saves);
 
 	}//end testRoomCapacityNotExceededIsNotFlagged()
+
+	/**
+	 * An ordinary lesson, with no Assessment, booked in a room too small for its cohort is flagged,
+	 * and the lesson keeps its room, time and teacher.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/timetabling/spec.md#requirement-a-planner-books-a-room-or-lab-for-a-session-and-an-overfull-booking-is-flagged
+	 */
+	public function testAnOrdinaryLessonInARoomTooSmallIsFlagged(): void {
+		$lesson = [
+			'id' => 's-lesson',
+			'cohortId' => 'cohort-4havo',
+			'roomId' => 'room-lab',
+			'teacherId' => 't-1',
+			'startsAt' => '2026-02-03T09:00:00+00:00',
+			'endsAt' => '2026-02-03T10:00:00+00:00',
+			'lifecycle' => 'scheduled',
+			'tenant_id' => 'tenant-1',
+		];
+		// A cohort of 28 learners against a lab with capacity 24, and no Assessment on the lesson.
+		$this->fixtures['cohort'] = [['id' => 'cohort-4havo', 'teacherIds' => [], 'learnerIds' => array_map(static fn (int $n): string => "l{$n}", range(1, 28))]];
+		$this->fixtures['room'] = [['id' => 'room-lab', 'kind' => 'lab', 'capacity' => 24]];
+		$this->fixtures['exam'] = [];
+
+		$this->detector()->scan([$lesson]);
+
+		$conflicts = array_values(array_filter(
+			array_column($this->saves, 'object'),
+			static fn (array $o): bool => ($o['kind'] ?? '') === 'room-capacity-exceeded'
+		));
+		self::assertCount(1, $conflicts);
+		self::assertSame(['s-lesson'], $conflicts[0]['sessionIds']);
+		self::assertSame('room-lab', $conflicts[0]['scopeRef'] ?? null);
+		foreach ($this->saves as $save) {
+			self::assertNotSame('s-lesson', $save['object']['id'] ?? null, 'the detector wrote the lesson');
+		}
+
+	}//end testAnOrdinaryLessonInARoomTooSmallIsFlagged()
+
+	/**
+	 * An ordinary lesson that fits its room is not flagged.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/timetabling/spec.md#requirement-a-planner-books-a-room-or-lab-for-a-session-and-an-overfull-booking-is-flagged
+	 */
+	public function testAnOrdinaryLessonThatFitsIsNotFlagged(): void {
+		$lesson = [
+			'id' => 's-lesson',
+			'cohortId' => 'cohort-small',
+			'roomId' => 'room-lab',
+			'startsAt' => '2026-02-03T09:00:00+00:00',
+			'endsAt' => '2026-02-03T10:00:00+00:00',
+			'lifecycle' => 'scheduled',
+			'tenant_id' => 'tenant-1',
+		];
+		$this->fixtures['cohort'] = [['id' => 'cohort-small', 'teacherIds' => [], 'learnerIds' => array_map(static fn (int $n): string => "l{$n}", range(1, 24))]];
+		$this->fixtures['room'] = [['id' => 'room-lab', 'kind' => 'lab', 'capacity' => 24]];
+		$this->fixtures['exam'] = [];
+
+		$this->detector()->scan([$lesson]);
+
+		self::assertCount(0, $this->saves);
+
+	}//end testAnOrdinaryLessonThatFitsIsNotFlagged()
 
 	/**
 	 * A pairwise overlap where one Session has a linked Assessment also gets
@@ -381,7 +451,7 @@ class TimetableConflictDetectorTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/timetabling-and-substitution/specs/timetabling/spec.md#scenario-re-scanning-an-unchanged-window-does-not-create-duplicate-conflicts
+	 * @spec openspec/specs/timetabling/spec.md#scenario-re-scanning-an-unchanged-window-does-not-create-duplicate-conflicts
 	 */
 	public function testIdempotentRescanDoesNotDuplicate(): void {
 		[$a, $b] = $this->overlappingPair(['roomId' => 'room-1'], ['roomId' => 'room-1']);
@@ -431,4 +501,87 @@ class TimetableConflictDetectorTest extends TestCase {
 		self::assertCount(0, $this->saves);
 
 	}//end testEmptyInputIsNoOp()
+
+	/**
+	 * Two overlapping planninq lessons for one teacher account in the same
+	 * room code are flagged from the lessons alone: no Session window load,
+	 * the lesson's own teacher, the school room code, the job's tenant.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/timetable-source/spec.md#requirement-conflict-detection-runs-on-the-adapters-lessons-req-004
+	 */
+	public function testScanWindowFlagsPlanninqLessonsForOneTeacher(): void {
+		$lesson = static fn (string $id, string $cohort, string $start, string $end, string $lifecycle = 'scheduled'): array => [
+			'id' => $id,
+			'title' => 'Wiskunde',
+			'startsAt' => $start,
+			'endsAt' => $end,
+			'cohortId' => $cohort,
+			'lifecycle' => $lifecycle,
+			'teacherUserId' => 'jan',
+			'roomReference' => 'A1.12',
+			'source' => 'planninq',
+		];
+
+		$this->detector()->scanWindow(
+			[
+				$lesson('p-1', 'c-1', '2026-09-28T09:00:00+02:00', '2026-09-28T09:50:00+02:00'),
+				$lesson('p-2', 'c-2', '2026-09-28T09:30:00+02:00', '2026-09-28T10:20:00+02:00'),
+				$lesson('p-3', 'c-3', '2026-09-28T09:10:00+02:00', '2026-09-28T09:40:00+02:00', 'cancelled'),
+			],
+			'tenant-1'
+		);
+
+		$kinds = array_map(static fn (array $save): string => $save['object']['kind'], $this->saves);
+		sort($kinds);
+		self::assertSame(['room-double-booking', 'teacher-double-booking'], $kinds, 'the cancelled lesson is left out');
+		foreach ($this->saves as $save) {
+			self::assertSame('timetable-conflict', $save['schema']);
+			self::assertSame('tenant-1', $save['object']['tenant_id']);
+			$ids = $save['object']['sessionIds'];
+			sort($ids);
+			self::assertSame(['p-1', 'p-2'], $ids);
+		}
+
+	}//end testScanWindowFlagsPlanninqLessonsForOneTeacher()
+
+	/**
+	 * A single lesson is not a window.
+	 *
+	 * @return void
+	 */
+	public function testScanWindowNeedsTwoLessons(): void {
+		$this->detector()->scanWindow([['id' => 'p-1', 'startsAt' => '2026-09-28T09:00:00+02:00', 'endsAt' => '2026-09-28T09:50:00+02:00']], 'tenant-1');
+
+		self::assertCount(0, $this->saves);
+
+	}//end testScanWindowNeedsTwoLessons()
+
+	/**
+	 * A window the loader finds empty writes nothing; a window whose rows
+	 * repeat a lesson never pairs the lesson with itself and queues each
+	 * finding once.
+	 *
+	 * @return void
+	 */
+	public function testAnEmptyWindowAndARepeatedLessonInTheWindow(): void {
+		[$a, $b] = $this->overlappingPair(['roomId' => 'room-1'], ['roomId' => 'room-1']);
+		$loader = $this->createMock(SessionWindowLoader::class);
+		$loader->method('loadWindow')->willReturnOnConsecutiveCalls([], ['row-a' => $a, 'row-b' => $b, 'row-b-again' => $b]);
+		$this->objectService->method('saveObject')->willReturnCallback(
+			function (array $object, ObjectSaveOptions $options = new ObjectSaveOptions()) {
+				$this->saves[] = ['register' => (string)$options->target->register, 'schema' => (string)$options->target->schema, 'object' => $object];
+				return OrEntityFactory::make($object, (string)$options->target->schema);
+			}
+		);
+		$detector = new TimetableConflictDetector($this->objectService, $loader, new SessionOverlapEvaluator(), new NullLogger());
+
+		$detector->scan([$a, $b]);
+		self::assertSame([], $this->saves);
+
+		$detector->scan([$a, $b]);
+		self::assertSame(['room-double-booking'], array_map(static fn (array $save): string => $save['object']['kind'], $this->saves));
+		self::assertSame(['s-a', 's-b'], $this->saves[0]['object']['sessionIds']);
+	}//end testAnEmptyWindowAndARepeatedLessonInTheWindow()
 }//end class

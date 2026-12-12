@@ -1,5 +1,10 @@
 <?php
 
+/**
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ */
+
 declare(strict_types=1);
 
 // Define that we're running PHPUnit.
@@ -17,6 +22,9 @@ $autoloader = require __DIR__ . '/../vendor/autoload.php';
 // is irrelevant.
 $autoloader->addPsr4('OCA\\OpenRegister\\', __DIR__ . '/Stubs/');
 $autoloader->addPsr4('OCA\\Talk\\', __DIR__ . '/Stubs/Talk/');
+// Integriq's exchange events, copied verbatim (data-exchange-to-integriq): learniq talks to
+// integriq only through them, and its tests construct the real contract classes.
+$autoloader->addPsr4('OCA\\Integriq\\', __DIR__ . '/Stubs/Integriq/');
 
 // The nextcloud/ocp package ships the OCP\* interface definitions under
 // vendor/nextcloud/ocp/OCP/ but declares an empty Composer autoload block
@@ -44,6 +52,22 @@ if (is_dir($ocpRoot)) {
 // runtime classmap and can shadow real app classes instance-wide
 // (openregister#2036) — the same hazard the stub registration above avoids.
 require_once __DIR__ . '/Support/OrEntityFactory.php';
+require_once __DIR__ . '/Support/GuardVerdicts.php';
+require_once __DIR__ . '/Support/RegisterFaithfulStore.php';
+require_once __DIR__ . '/Support/CapturingLogger.php';
+require_once __DIR__ . '/Support/XapiDocumentsInMemory.php';
+require_once __DIR__ . '/Support/ExamScheduleFixture.php';
+require_once __DIR__ . '/Support/SlugMapper.php';
+require_once __DIR__ . '/Support/TransitionScope.php';
+require_once __DIR__ . '/Support/OrReadVerdict.php';
+require_once __DIR__ . '/Support/RegisterSchemaPayloads.php';
+require_once __DIR__ . '/Support/DelegatingDouble.php';
+require_once __DIR__ . '/Support/PassedArguments.php';
+require_once __DIR__ . '/Support/GoldenFile.php';
+require_once __DIR__ . '/Support/ReleaseObjectSignatures.php';
+require_once __DIR__ . '/Support/LegacyObjectArgs.php';
+require_once __DIR__ . '/Support/ContractImplementations.php';
+require_once __DIR__ . '/Support/PortalFakeRegister.php';
 
 // Shared guard: base.php exits() rather than throwing on a bad NC instance, so
 // loading it unconditionally silently truncates the suite to zero tests while
@@ -54,13 +78,39 @@ require_once __DIR__ . '/bootstrap-nc-guard.php';
 if (!defined('OC_CONSOLE')) {
 	$learniqNcRoot = __DIR__ . '/../../..';
 	if (learniq_nc_base_is_safe_to_load($learniqNcRoot) === true) {
-		require_once $learniqNcRoot . '/lib/base.php';
+		try {
+			require_once $learniqNcRoot . '/lib/base.php';
+		} catch (\Throwable $e) {
+			// The tree IS installed, so the dangerous case this guard exists for
+			// (loading a bare source tree) did not happen. base.php still failed
+			// part-way.
+			//
+			// This does NOT abort. `OC::$server` is a typed static, so a half-built
+			// container cannot be unset, and aborting was tried: it turned all six
+			// PHPUnit legs red on a suite that passes (humaniq, 2026-09-08). The
+			// runaway this guard exists for needs an autowiring lookup to reach the
+			// poisoned container, this app has none in lib, and phpunit.xml's 2G cap
+			// bounds one anyway.
+			//
+			// So: say plainly that the container is unreliable, and let the pure unit
+			// tests run. A container-bound test failing loudly is the intended outcome.
+			fwrite(
+				STDERR,
+				sprintf(
+					"[learniq/tests/bootstrap] Nextcloud at %s could not finish booting (%s).\n"
+					. "  \\OC::\$server now holds a HALF-BUILT container and cannot be unset. Pure unit tests\n"
+					. "  continue; anything resolving a service from that container is UNVERIFIED by this run.\n",
+					$learniqNcRoot,
+					$e->getMessage()
+				)
+			);
+		}
 	} elseif (is_file($learniqNcRoot . '/lib/base.php') === true) {
 		fwrite(
 			STDERR,
-			'[learniq/tests/bootstrap] Nextcloud root found at ' . $learniqNcRoot
-			. " but it is not usable (not installed, or config/ not writable).\n"
-			. "  Skipping the NC bootstrap and running on Composer autoload + tests/Stubs/ only.\n"
+			'[learniq/tests/bootstrap] Nextcloud tree at ' . $learniqNcRoot
+			. " is not installed (config/config.php lacks installed => true) or its config/ is not writable;\n"
+			. "  skipping lib/base.php and running in pure-unit mode (Composer autoload + tests/Stubs/ only).\n"
 			. "  Loading base.php anyway would exit() and silently truncate this suite to zero tests.\n"
 		);
 	}
@@ -85,12 +135,6 @@ if (!defined('OC_CONSOLE')) {
 	}
 }
 
-// IMcpToolProvider stub — loaded when the openregister runtime (PR #1466) is absent.
-// This lets LearniqToolProvider unit tests run in standalone CI environments.
-if (interface_exists(\OCA\OpenRegister\Mcp\IMcpToolProvider::class) === false) {
-	require_once __DIR__ . '/Stubs/Mcp/IMcpToolProvider.php';
-}
-
 // Doctrine\DBAL\ParameterType stub — IQueryBuilder references it in its own
 // constant declarations, so doubling OCP\IDBConnection loads it. The file
 // self-guards, so where the real Doctrine package is installed this is a
@@ -113,4 +157,26 @@ require_once __DIR__ . '/Stubs/DoctrineParameterType.php';
 // never did. The two bootstraps had silently diverged.
 if (interface_exists(\OC\Hooks\Emitter::class) === false) {
 	require_once __DIR__ . '/Stubs/Hooks/Emitter.php';
+}
+
+// Symfony HeaderUtils stub — DataDownloadResponse needs it and only the server
+// ships it, so a controller returning a download could not be unit tested.
+if (class_exists(\Symfony\Component\HttpFoundation\HeaderUtils::class) === false) {
+	require_once __DIR__ . '/Stubs/Symfony/HeaderUtils.php';
+}
+
+// Integriq's connection-registry event (adopt-connection-registry).
+// ConnectionReportService sends it by string class name behind class_exists
+// (ADR-041), so learniq stays installable without integriq. The stub mirrors
+// hydra connection-registry design D6 verbatim and loads only when integriq's
+// real class is absent.
+if (class_exists('\\OCA\\Integriq\\Event\\ConnectionStatusReportedEvent') === false) {
+	require_once __DIR__ . '/Stubs/Integriq/Event/ConnectionStatusReportedEvent.php';
+}
+
+// Portaliq's claim scope event. PortalClaimScopeListener matches it by class
+// name, so learniq stays installable without portaliq. The stub mirrors
+// portaliq's class and loads only when the real class is absent.
+if (class_exists('\\OCA\\Portaliq\\Event\\PortalClaimScopeEvent') === false) {
+	require_once __DIR__ . '/Stubs/Portaliq/Event/PortalClaimScopeEvent.php';
 }

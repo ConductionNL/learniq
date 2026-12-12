@@ -16,7 +16,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/timetabling-and-substitution/specs/timetabling/spec.md#requirement-conflict-detection-flags-double-bookings-and-capacity-overruns-without-resolving-them
+ * @spec openspec/specs/timetabling/spec.md#requirement-conflict-detection-flags-double-bookings-and-capacity-overruns-without-resolving-them
  */
 
 declare(strict_types=1);
@@ -132,4 +132,17 @@ class SessionConflictListenerTest extends TestCase {
 		(new SessionConflictListener($this->detector, $this->schemaResolver))->handle($event);
 
 	}//end testDifferentSchemaIsIgnored()
+
+	/**
+	 * Any other event carries no object and is ignored without a lookup.
+	 *
+	 * @return void
+	 */
+	public function testAnotherEventIsIgnoredWithoutALookup(): void {
+		$this->schemaResolver->expects(self::never())->method('registerSlug');
+		$this->schemaResolver->expects(self::never())->method('schemaSlug');
+		$this->detector->expects(self::never())->method('scan');
+
+		(new SessionConflictListener($this->detector, $this->schemaResolver))->handle(new \OCP\EventDispatcher\Event());
+	}//end testAnotherEventIsIgnoredWithoutALookup()
 }//end class

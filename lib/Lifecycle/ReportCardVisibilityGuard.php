@@ -3,6 +3,9 @@
 /**
  * Learniq Report Card Visibility Guard
  *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ *
  * Lifecycle guard for the ReportCard schema's `publishToParents` transition
  * (finalised -> published-to-parents). Re-resolves every contributing
  * subject's `GradeEntry.visibleFrom` at the actual moment of publication —
@@ -33,14 +36,12 @@
  * @copyright 2026 Conduction B.V.
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
- * SPDX-License-Identifier: EUPL-1.2
- *
  * @version GIT: <git-id>
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/report-card-composer/specs/report-card/spec.md#scenario-publish-is-blocked-while-a-contributing-grades-visibility-window-has-not-opened
- * @spec openspec/changes/report-card-composer/specs/report-card/spec.md#scenario-publish-succeeds-once-every-contributing-grades-window-has-opened
+ * @spec openspec/specs/report-card/spec.md#scenario-publish-is-blocked-while-a-contributing-grades-visibility-window-has-not-opened
+ * @spec openspec/specs/report-card/spec.md#scenario-publish-succeeds-once-every-contributing-grades-window-has-opened
  */
 
 declare(strict_types=1);
@@ -48,6 +49,8 @@ declare(strict_types=1);
 namespace OCA\Learniq\Lifecycle;
 
 use DateTimeImmutable;
+use OCA\OpenRegister\Lifecycle\GuardResult;
+use OCA\OpenRegister\Lifecycle\LifecycleGuardInterface;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\AppFramework\Utility\ITimeFactory;
 use Psr\Log\LoggerInterface;
@@ -61,9 +64,16 @@ use Psr\Log\LoggerInterface;
  * already passed the current moment (an unresolvable entry, or one with a
  * null/future `visibleFrom`, blocks — fail closed).
  *
- * @spec openspec/changes/report-card-composer/specs/report-card/spec.md#requirement-publishtoparents-must-not-surface-a-grade-before-its-own-scheduled-visibility-window
+ * @spec openspec/specs/report-card/spec.md#requirement-publishtoparents-must-not-surface-a-grade-before-its-own-scheduled-visibility-window
  */
-class ReportCardVisibilityGuard {
+class ReportCardVisibilityGuard implements LifecycleGuardInterface {
+
+	/**
+	 * Reason shown to the caller when the transition is refused.
+	 *
+	 * @var string
+	 */
+	private const DENIAL = 'One or more grades on this report card are not visible yet, so it can not be published to parents.';
 
 	private const LEARNIQ_REGISTER = 'learniq';
 	private const GRADE_ENTRY_SCHEMA = 'grade-entry';
@@ -85,21 +95,38 @@ class ReportCardVisibilityGuard {
 	}//end __construct()
 
 	/**
-	 * OR lifecycle guard entry-point.
+	 * Authorise or deny the transition this guard is named on (LifecycleGuardInterface).
 	 *
-	 * @param array<string,mixed> $transitionContext Context provided by OR's lifecycle engine:
-	 *                                               - 'object'     : the ReportCard data array
-	 *                                               - 'transition' : 'publishToParents'
-	 *                                               - 'from'       : 'finalised'
-	 *                                               - 'to'         : 'published-to-parents'
+	 * @param array<string,mixed> $object The object at its target state, transition inputs merged in.
+	 * @param string $action The transition action being applied.
+	 * @param string $userId The uid of the caller.
+	 *
+	 * @return GuardResult Allow, or deny with the reason shown to the caller.
+	 *
+	 * @spec openspec/specs/report-card/spec.md#scenario-publish-is-blocked-while-a-contributing-grades-visibility-window-has-not-opened
+	 * @spec openspec/specs/report-card/spec.md#scenario-publish-succeeds-once-every-contributing-grades-window-has-opened
+	 *
+	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The signature is LifecycleGuardInterface's.
+	 */
+	public function check(array $object, string $action, string $userId): GuardResult {
+		if ($this->allows(object: $object) === true) {
+			return GuardResult::allow();
+		}
+
+		return GuardResult::deny(self::DENIAL);
+	}//end check()
+
+	/**
+	 * The rule behind check(), answered as a boolean.
+	 *
+	 * @param array<string,mixed> $object The object at its target state, transition inputs merged in.
 	 *
 	 * @return bool True when every contributing GradeEntry's visibleFrom has passed; false blocks it.
 	 *
-	 * @spec openspec/changes/report-card-composer/specs/report-card/spec.md#scenario-publish-is-blocked-while-a-contributing-grades-visibility-window-has-not-opened
-	 * @spec openspec/changes/report-card-composer/specs/report-card/spec.md#scenario-publish-succeeds-once-every-contributing-grades-window-has-opened
+	 * @spec openspec/specs/report-card/spec.md#scenario-publish-is-blocked-while-a-contributing-grades-visibility-window-has-not-opened
+	 * @spec openspec/specs/report-card/spec.md#scenario-publish-succeeds-once-every-contributing-grades-window-has-opened
 	 */
-	public function check(array &$transitionContext): bool {
-		$object = $transitionContext['object'] ?? [];
+	private function allows(array $object): bool {
 		$objectId = $object['id'] ?? ($object['uuid'] ?? '');
 		$subjectRows = $object['subjectGrades'] ?? [];
 		$tenantId = (string)($object['tenant_id'] ?? '');
@@ -122,7 +149,7 @@ class ReportCardVisibilityGuard {
 		}
 
 		return true;
-	}//end check()
+	}//end allows()
 
 	/**
 	 * Find the first source GradeEntry whose `visibleFrom` has not yet passed.
@@ -141,17 +168,10 @@ class ReportCardVisibilityGuard {
 	private function firstUnreleasedGradeEntry(array $subjectRows, string $tenantId): ?array {
 		$now = $this->timeFactory->now();
 
-		foreach ($subjectRows as $row) {
-			if (is_array($row) === false) {
-				continue;
-			}
-
-			$entry = $this->firstUnreleasedEntryInRow(row: $row, tenantId: $tenantId, now: $now);
-			if ($entry !== null) {
-				return [
-					'plan' => ($row['curriculumPlanId'] ?? '?'),
-					'entry' => $entry,
-				];
+		foreach ($this->sourceEntries(subjectRows: $subjectRows) as $candidate) {
+			$visibleFrom = $this->fetchVisibleFrom(gradeEntryId: $candidate['entry'], tenantId: $tenantId);
+			if ($this->hasPassed(visibleFrom: $visibleFrom, now: $now) === false) {
+				return $candidate;
 			}
 		}
 
@@ -159,35 +179,67 @@ class ReportCardVisibilityGuard {
 	}//end firstUnreleasedGradeEntry()
 
 	/**
-	 * Find the first still-embargoed source GradeEntry within one subject row.
+	 * Every usable source GradeEntry of the report card, in row order, with
+	 * the curriculum plan of its row. Rows and ids that are not usable are
+	 * left out.
 	 *
-	 * @param array<string,mixed> $row One subjectGrades row.
-	 * @param string $tenantId Tenant UUID scope.
-	 * @param mixed $now The current time, resolved once by the caller.
+	 * @param array<int,mixed> $subjectRows The ReportCard's subjectGrades rows.
 	 *
-	 * @return string|null The blocking GradeEntry id, or null when the row is clear.
+	 * @return array<int,array{plan: mixed, entry: string}> The entries to check, in order.
 	 *
 	 * @spec openspec/specs/report-card/spec.md#requirement-publishtoparents-must-not-surface-a-grade-before-its-own-scheduled-visibility-window
 	 */
-	private function firstUnreleasedEntryInRow(array $row, string $tenantId, mixed $now): ?string {
+	private function sourceEntries(array $subjectRows): array {
+		$entries = [];
+		foreach ($subjectRows as $row) {
+			if (is_array($row) === true) {
+				$entries = array_merge($entries, $this->entriesOfRow(row: $row));
+			}
+		}
+
+		return $entries;
+	}//end sourceEntries()
+
+	/**
+	 * The usable source GradeEntry ids of one subject row, with its plan.
+	 *
+	 * @param array<string,mixed> $row One subjectGrades row.
+	 *
+	 * @return array<int,array{plan: mixed, entry: string}> The row's entries, in order.
+	 *
+	 * @spec openspec/specs/report-card/spec.md#requirement-publishtoparents-must-not-surface-a-grade-before-its-own-scheduled-visibility-window
+	 */
+	private function entriesOfRow(array $row): array {
+		$entries = [];
+		foreach ($this->sourceIdsOf(row: $row) as $gradeEntryId) {
+			if (is_string($gradeEntryId) === true && $gradeEntryId !== '') {
+				$entries[] = [
+					'plan' => ($row['curriculumPlanId'] ?? '?'),
+					'entry' => $gradeEntryId,
+				];
+			}
+		}
+
+		return $entries;
+	}//end entriesOfRow()
+
+	/**
+	 * The source GradeEntry ids a subject row lists, or none when it lists them wrongly.
+	 *
+	 * @param array<string,mixed> $row One subjectGrades row.
+	 *
+	 * @return array<mixed> The listed ids, not yet checked.
+	 *
+	 * @spec openspec/specs/report-card/spec.md#requirement-publishtoparents-must-not-surface-a-grade-before-its-own-scheduled-visibility-window
+	 */
+	private function sourceIdsOf(array $row): array {
 		$sourceIds = ($row['sourceGradeEntryIds'] ?? []);
 		if (is_array($sourceIds) === false) {
-			return null;
+			return [];
 		}
 
-		foreach ($sourceIds as $gradeEntryId) {
-			if (is_string($gradeEntryId) === false || $gradeEntryId === '') {
-				continue;
-			}
-
-			$visibleFrom = $this->fetchVisibleFrom(gradeEntryId: $gradeEntryId, tenantId: $tenantId);
-			if ($this->hasPassed(visibleFrom: $visibleFrom, now: $now) === false) {
-				return $gradeEntryId;
-			}
-		}
-
-		return null;
-	}//end firstUnreleasedEntryInRow()
+		return $sourceIds;
+	}//end sourceIdsOf()
 
 	/**
 	 * Fetch a GradeEntry's current `visibleFrom` value.
@@ -198,19 +250,7 @@ class ReportCardVisibilityGuard {
 	 * @return string|null The visibleFrom value, or null when unresolvable/unset.
 	 */
 	private function fetchVisibleFrom(string $gradeEntryId, string $tenantId): ?string {
-		$filters = ['id' => $gradeEntryId];
-		if ($tenantId !== '') {
-			$filters['tenant_id'] = $tenantId;
-		}
-
-		$results = $this->objectService->findAll(
-			[
-				'register' => self::LEARNIQ_REGISTER,
-				'schema' => self::GRADE_ENTRY_SCHEMA,
-				'filters' => $filters,
-				'limit' => 1,
-			]
-		);
+		$results = $this->objectService->findAll($this->gradeEntryQuery(gradeEntryId: $gradeEntryId, tenantId: $tenantId));
 
 		if (empty($results) === true) {
 			$this->logger->warning(
@@ -220,9 +260,59 @@ class ReportCardVisibilityGuard {
 			return null;
 		}
 
-		$entry = $results[0];
-		if (is_array($results[0]) === false) {
-			$entry = $results[0]->jsonSerialize();
+		return $this->visibleFromOf(result: $results[0]);
+	}//end fetchVisibleFrom()
+
+	/**
+	 * The findAll config that reads one GradeEntry, scoped to the tenant when there is one.
+	 *
+	 * @param string $gradeEntryId UUID of the GradeEntry.
+	 * @param string $tenantId Tenant ID to enforce as a mandatory filter, or ''.
+	 *
+	 * @return array<string,mixed> The config.
+	 */
+	private function gradeEntryQuery(string $gradeEntryId, string $tenantId): array {
+		return [
+			'ids' => [$gradeEntryId],
+			'filters' => $this->gradeEntryFilters(tenantId: $tenantId),
+			'limit' => 1,
+		];
+	}//end gradeEntryQuery()
+
+	/**
+	 * The findAll filters for a GradeEntry: the tenant first when there is one,
+	 * then the register and schema.
+	 *
+	 * @param string $tenantId Tenant ID to enforce as a mandatory filter, or ''.
+	 *
+	 * @return array<string,string> The filters.
+	 */
+	private function gradeEntryFilters(string $tenantId): array {
+		$filters = [];
+		if ($tenantId !== '') {
+			$filters['tenant_id'] = $tenantId;
+		}
+
+		return array_merge(
+			$filters,
+			[
+				'register' => self::LEARNIQ_REGISTER,
+				'schema' => self::GRADE_ENTRY_SCHEMA,
+			]
+		);
+	}//end gradeEntryFilters()
+
+	/**
+	 * The `visibleFrom` of a found GradeEntry, an array or an entity.
+	 *
+	 * @param mixed $result The first findAll result.
+	 *
+	 * @return string|null The visibleFrom value, or null when unset.
+	 */
+	private function visibleFromOf(mixed $result): ?string {
+		$entry = $result;
+		if (is_array($result) === false) {
+			$entry = $result->jsonSerialize();
 		}
 
 		$visibleFrom = $entry['visibleFrom'] ?? null;
@@ -231,7 +321,7 @@ class ReportCardVisibilityGuard {
 		}
 
 		return $visibleFrom;
-	}//end fetchVisibleFrom()
+	}//end visibleFromOf()
 
 	/**
 	 * Whether a `visibleFrom` value has already passed the given "now".

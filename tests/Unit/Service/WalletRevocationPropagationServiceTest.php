@@ -23,7 +23,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/eudi-wallet-credential-push/specs/certification/spec.md#requirement-revoking-a-credential-propagates-to-any-outstanding-wallet-offer-fail-soft
+ * @spec openspec/specs/certification/spec.md#requirement-revoking-a-credential-propagates-to-any-outstanding-wallet-offer-fail-soft
  */
 
 declare(strict_types=1);
@@ -31,6 +31,8 @@ declare(strict_types=1);
 namespace OCA\Learniq\Tests\Unit\Service;
 
 use OCA\Learniq\Service\WalletRevocationPropagationService;
+use OCA\OpenRegister\Lifecycle\LifecycleGuardInterface;
+use OCP\App\IAppManager;
 use OCP\Http\Client\IClient;
 use OCP\Http\Client\IClientService;
 use OCP\Http\Client\IResponse;
@@ -89,6 +91,7 @@ class WalletRevocationPropagationServiceTest extends TestCase {
 			clientService: $this->clientService,
 			urlGenerator: $this->urlGenerator,
 			appConfig: $this->appConfig,
+			appManager: $this->createMock(IAppManager::class),
 			logger: new NullLogger()
 		);
 	}//end service()
@@ -102,18 +105,14 @@ class WalletRevocationPropagationServiceTest extends TestCase {
 	public function testNoOpWhenWalletOfferStatusIsNull(): void {
 		$this->clientService->expects($this->never())->method('newClient');
 
-		$context = [
-			'object' => [
-				'id' => 'credential-1',
-				'walletOfferStatus' => null,
-			],
-			'transition' => 'revoke',
-			'from' => 'issued',
-			'to' => 'revoked',
+		$object = [
+			'id' => 'credential-1',
+			'walletOfferStatus' => null,
+			'lifecycle' => 'revoked',
 		];
 
-		self::assertTrue($this->service()->check($context));
-		self::assertNull($context['object']['walletOfferStatus']);
+		$saved = $this->service()->propagate(credential: $object);
+		self::assertSame($object, $saved);
 	}//end testNoOpWhenWalletOfferStatusIsNull()
 
 	/**
@@ -122,7 +121,7 @@ class WalletRevocationPropagationServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/eudi-wallet-credential-push/specs/certification/spec.md#scenario-revoking-a-credential-with-an-outstanding-wallet-offer-propagates-the-revocation
+	 * @spec openspec/specs/certification/spec.md#scenario-revoking-a-credential-with-an-outstanding-wallet-offer-propagates-the-revocation
 	 */
 	public function testPropagatesAndSetsRevokedOnSuccess(): void {
 		$this->appConfig->method('getValueString')->willReturn('token-abc');
@@ -142,19 +141,17 @@ class WalletRevocationPropagationServiceTest extends TestCase {
 			);
 		$this->clientService->method('newClient')->willReturn($client);
 
-		$context = [
-			'object' => [
-				'id' => 'credential-2',
-				'walletOfferStatus' => 'offered',
-				'walletAttestationRef' => 'offer-uuid-1',
-			],
-			'transition' => 'revoke',
-			'from' => 'issued',
-			'to' => 'revoked',
+		$object = [
+			'id' => 'credential-2',
+			'walletOfferStatus' => 'offered',
+			'walletAttestationRef' => 'offer-uuid-1',
+			'walletOfferUri' => 'openid-credential-offer://?credential_offer_uri=x',
+			'lifecycle' => 'revoked',
 		];
 
-		self::assertTrue($this->service()->check($context));
-		self::assertSame('revoked', $context['object']['walletOfferStatus']);
+		$saved = $this->service()->propagate(credential: $object);
+		self::assertSame('revoked', $saved['walletOfferStatus']);
+		self::assertNull($saved['walletOfferUri']);
 		self::assertStringContainsString('offer-uuid-1', (string)$capturedUrl);
 		self::assertStringContainsString('/revoke', (string)$capturedUrl);
 	}//end testPropagatesAndSetsRevokedOnSuccess()
@@ -174,19 +171,15 @@ class WalletRevocationPropagationServiceTest extends TestCase {
 		$client->method('post')->willReturn($response);
 		$this->clientService->method('newClient')->willReturn($client);
 
-		$context = [
-			'object' => [
-				'id' => 'credential-3',
-				'walletOfferStatus' => 'claimed',
-				'walletAttestationRef' => 'offer-uuid-2',
-			],
-			'transition' => 'revoke',
-			'from' => 'issued',
-			'to' => 'revoked',
+		$object = [
+			'id' => 'credential-3',
+			'walletOfferStatus' => 'claimed',
+			'walletAttestationRef' => 'offer-uuid-2',
+			'lifecycle' => 'revoked',
 		];
 
-		self::assertTrue($this->service()->check($context));
-		self::assertSame('revoked', $context['object']['walletOfferStatus']);
+		$saved = $this->service()->propagate(credential: $object);
+		self::assertSame('revoked', $saved['walletOfferStatus']);
 	}//end testClaimedOfferAlsoPropagates()
 
 	/**
@@ -196,7 +189,7 @@ class WalletRevocationPropagationServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/eudi-wallet-credential-push/specs/certification/spec.md#scenario-revoking-a-credential-proceeds-even-when-the-wallet-rail-is-unavailable
+	 * @spec openspec/specs/certification/spec.md#scenario-revoking-a-credential-proceeds-even-when-the-wallet-rail-is-unavailable
 	 */
 	public function testThrowableIsCaughtAndTransitionStillProceeds(): void {
 		$this->appConfig->method('getValueString')->willReturn('token-abc');
@@ -205,22 +198,17 @@ class WalletRevocationPropagationServiceTest extends TestCase {
 		$client->method('post')->willThrowException(new \Exception('Connection refused'));
 		$this->clientService->method('newClient')->willReturn($client);
 
-		$context = [
-			'object' => [
-				'id' => 'credential-4',
-				'walletOfferStatus' => 'claimed',
-				'walletAttestationRef' => 'offer-uuid-3',
-			],
-			'transition' => 'revoke',
-			'from' => 'issued',
-			'to' => 'revoked',
+		$object = [
+			'id' => 'credential-4',
+			'walletOfferStatus' => 'claimed',
+			'walletAttestationRef' => 'offer-uuid-3',
+			'lifecycle' => 'revoked',
 		];
 
-		$result = $this->service()->check($context);
+		$saved = $this->service()->propagate(credential: $object);
 
-		self::assertTrue($result);
-		self::assertSame('claimed', $context['object']['walletOfferStatus']);
-		self::assertNotEmpty($context['object']['walletOfferError']);
+		self::assertSame('claimed', $saved['walletOfferStatus']);
+		self::assertNotEmpty($saved['walletOfferError']);
 	}//end testThrowableIsCaughtAndTransitionStillProceeds()
 
 	/**
@@ -234,20 +222,45 @@ class WalletRevocationPropagationServiceTest extends TestCase {
 		$this->appConfig->method('getValueString')->willReturn('');
 		$this->clientService->method('newClient')->willReturn($this->createMock(IClient::class));
 
-		$context = [
-			'object' => [
-				'id' => 'credential-5',
-				'walletOfferStatus' => 'offered',
-				'walletAttestationRef' => 'offer-uuid-4',
-			],
-			'transition' => 'revoke',
-			'from' => 'issued',
-			'to' => 'revoked',
+		$object = [
+			'id' => 'credential-5',
+			'walletOfferStatus' => 'offered',
+			'walletAttestationRef' => 'offer-uuid-4',
+			'walletOfferUri' => 'openid-credential-offer://?credential_offer_uri=x',
+			'lifecycle' => 'revoked',
 		];
 
-		$result = $this->service()->check($context);
+		$saved = $this->service()->propagate(credential: $object);
 
-		self::assertTrue($result);
-		self::assertSame('offered', $context['object']['walletOfferStatus']);
+		self::assertSame('offered', $saved['walletOfferStatus']);
+		// The link goes even when integriq could not be told.
+		self::assertNull($saved['walletOfferUri']);
 	}//end testMissingTokenStillProceedsFailSoft()
+	/**
+	 * The revoke guard never blocks: revoking is the compliance action of record.
+	 *
+	 * @return void
+	 */
+	public function testGuardAlwaysAllowsRevoke(): void {
+		$this->clientService->expects($this->never())->method('newClient');
+
+		$service = $this->service();
+
+		self::assertInstanceOf(LifecycleGuardInterface::class, $service);
+		self::assertTrue($service->check(['id' => 'credential-6', 'lifecycle' => 'revoked', 'walletOfferStatus' => 'offered'], 'revoke', 'admin')->isAllowed());
+	}//end testGuardAlwaysAllowsRevoke()
+
+	/**
+	 * An outstanding offer without a correlation key has nothing to revoke by:
+	 * no HTTP call, the Credential unchanged.
+	 *
+	 * @return void
+	 */
+	public function testNoOpWhenTheOfferHasNoAttestationRef(): void {
+		$this->clientService->expects($this->never())->method('newClient');
+
+		$object = ['id' => 'credential-1', 'walletOfferStatus' => 'offered', 'walletAttestationRef' => '', 'lifecycle' => 'revoked'];
+
+		self::assertSame($object, $this->service()->propagate(credential: $object));
+	}//end testNoOpWhenTheOfferHasNoAttestationRef()
 }//end class

@@ -1,0 +1,223 @@
+<?php
+
+/**
+ * Learniq PortalWerkprocesAssessment
+ *
+ * Writes the werkproces assessment a workplace trainer submits from the portal,
+ * and records who assessed and how sure the school is of that.
+ *
+ * Ruben decided on 4 October 2026 that an invited trainer may assess too, so
+ * the portal no longer demands an eHerkenning sign-in. The evidence has to
+ * carry its own weight instead: every assessment records the assessor's name,
+ * their leerbedrijf and its KvK number, copied from the `Praktijkopleider`
+ * record the portal subject resolves to, plus the eIDAS level that session
+ * reached. A school that wants more can set a higher floor
+ * (`bpv_assessment_min_assurance`), and a submit below it is refused.
+ *
+ * The write runs through learniq's own endpoint rather than a portal create,
+ * because only a forwarded request carries the signed assertion, and the
+ * assertion is the one place the sign-in level can be read.
+ *
+ * @category Service
+ * @package  OCA\Learniq\Service\Portal
+ *
+ * @author    Conduction Development Team <dev@conductio.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ *
+ * @version GIT: <git-id>
+ *
+ * @link https://conduction.nl
+ *
+ * @spec openspec/specs/bpv/spec.md#requirement-an-invited-trainer-may-submit-a-werkproces-assessment
+ */
+
+declare(strict_types=1);
+
+namespace OCA\Learniq\Service\Portal;
+
+use DateTimeImmutable;
+use OCA\Learniq\Kernel\Contracts\PortalWerkprocesAssessmentInterface;
+use OCA\Learniq\Service\Portal\Support\AssessmentRowValues;
+use OCA\Learniq\Service\Portal\Support\TrainerPortalWrite;
+use Throwable;
+
+/**
+ * Checks, stamps and stores one portal werkproces assessment.
+ *
+ * @spec openspec/specs/bpv/spec.md#requirement-an-invited-trainer-may-submit-a-werkproces-assessment
+ */
+class PortalWerkprocesAssessment extends TrainerPortalWrite implements PortalWerkprocesAssessmentInterface {
+
+	use AssessmentRowValues;
+
+	private const ASSESSMENT_SCHEMA = 'werkproces-assessment';
+
+	private const TRAINER_SCHEMA = 'praktijkopleider';
+
+	private const PLACEMENT_SCHEMA = 'bpv-placement';
+
+	/**
+	 * The app id whose config holds the school's floor.
+	 */
+	public const APP_ID = 'learniq';
+
+	/**
+	 * The config key a school raises to demand an eHerkenning sign-in before
+	 * an assessment is accepted. Default `basic`, so an invited trainer may
+	 * assess (Ruben, 4 October 2026).
+	 */
+	public const MIN_ASSURANCE_KEY = 'bpv_assessment_min_assurance';
+
+	/**
+	 * The fields the trainer's form may send. Everything else on the record is
+	 * the server's, including who assessed and how sure we are of that.
+	 *
+	 * @var array<int, string>
+	 */
+	private const WRITABLE = [
+		'bpvPlacementId',
+		'curriculumPlanId',
+		'componentId',
+		'kwalificatiedossierCode',
+		'coreTaskCode',
+		'werkprocesCode',
+		'werkprocesLabel',
+		'competencyId',
+		'assessment',
+		'notes',
+	];
+
+	/**
+	 * Store one assessment for the trainer the assertion names.
+	 *
+	 * @param string               $trainerRef The `practicalTrainerId` claim.
+	 * @param string               $trust      The session's trust (`low`, `substantial`, `high`).
+	 * @param array<string, mixed> $body       What the form sent.
+	 *
+	 * @return PortalOutcome
+	 *
+	 * @spec openspec/specs/bpv/spec.md#requirement-an-invited-trainer-may-submit-a-werkproces-assessment
+	 * @spec openspec/specs/bpv/spec.md#requirement-an-assessment-records-who-assessed-and-how-sure-the-school-is
+	 */
+	public function submit(string $trainerRef, string $trust, array $body): PortalOutcome {
+		$assurance = $this->assuranceOf(trust: $trust);
+		$answers = new PortalAnswers();
+		$placementId = $answers->text(field: 'bpvPlacementId', value: ($body['bpvPlacementId'] ?? null));
+		$refusal = $this->requestRefusal(
+			assurance: $assurance,
+			request: ['trainerRef' => $trainerRef, 'placementId' => $placementId],
+			answers: $answers
+		);
+		if ($refusal !== null) {
+			return $refusal;
+		}
+
+		try {
+			$trainer = $this->row(schema: self::TRAINER_SCHEMA, id: $trainerRef);
+			if ($trainer === null) {
+				return new PortalOutcome(status: 403, body: ['error' => 'unknown_assessor'], reason: 'unknown-assessor');
+			}
+
+			if ($this->ownsPlacement(trainerRef: $trainerRef, placementId: $placementId) === false) {
+				return new PortalOutcome(status: 403, body: ['error' => 'not_your_placement'], reason: 'not-your-placement');
+			}
+
+			$row = $this->store(
+				schema: self::ASSESSMENT_SCHEMA,
+				object: $this->stamped(trainerRef: $trainerRef, trainer: $trainer, assurance: $assurance, body: $body)
+			);
+		} catch (Throwable $exception) {
+			return $this->downstream(exception: $exception);
+		}//end try
+
+		return new PortalOutcome(
+			status: 201,
+			body: [
+				'assessmentId' => (string)($row['id'] ?? ($row['uuid'] ?? '')),
+				'assuranceLevel' => $assurance,
+			]
+		);
+	}//end submit()
+
+	/**
+	 * Why the request is refused before any read: assurance below the floor, or an incomplete request.
+	 *
+	 * @param string               $assurance The caller's assurance level.
+	 * @param array<string, mixed> $request   trainerRef and placementId.
+	 * @param PortalAnswers        $answers   The form's answers, which name the missing fields.
+	 *
+	 * @return PortalOutcome|null Null when the request may proceed.
+	 *
+	 * @spec openspec/specs/bpv/spec.md#requirement-an-assessment-records-who-assessed-and-how-sure-the-school-is
+	 */
+	private function requestRefusal(string $assurance, array $request, PortalAnswers $answers): ?PortalOutcome {
+		$floor = $this->belowFloor(assurance: $assurance, floor: $this->floor());
+		if ($floor !== null) {
+			return $floor;
+		}
+
+		if ($request['trainerRef'] === '' || $request['placementId'] === '') {
+			return $answers->refused(error: 'incomplete', reason: 'incomplete');
+		}
+
+		return null;
+	}//end requestRefusal()
+
+	/**
+	 * The assessment as it is stored: the trainer's own fields, then who
+	 * assessed and how sure the school is. A client value for any of the
+	 * server's fields is dropped, never merged.
+	 *
+	 * @param string               $trainerRef The trainer's own uuid.
+	 * @param array<string, mixed> $trainer    The Praktijkopleider record.
+	 * @param string               $assurance  The eIDAS level of the session.
+	 * @param array<string, mixed> $body       What the form sent.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/specs/bpv/spec.md#requirement-an-assessment-records-who-assessed-and-how-sure-the-school-is
+	 */
+	private function stamped(string $trainerRef, array $trainer, string $assurance, array $body): array {
+		$object = [];
+		foreach (self::WRITABLE as $field) {
+			if (array_key_exists($field, $body) === true) {
+				$object[$field] = $body[$field];
+			}
+		}
+
+		$name = trim($this->text(value: ($trainer['givenName'] ?? null)) . ' ' . $this->text(value: ($trainer['familyName'] ?? null)));
+
+		return array_merge(
+			$object,
+			[
+				'assessorId' => $trainerRef,
+				'assessorName' => $this->orNull(value: $name),
+				'assessorCompany' => $this->orNull(value: $this->text(value: ($trainer['trainingCompanyName'] ?? null))),
+				'assessorCompanyKvkNumber' => $this->orNull(value: $this->text(value: ($trainer['trainingCompanyKvkNumber'] ?? null))),
+				'assuranceLevel' => $assurance,
+				'assessedAt' => (new DateTimeImmutable())->format('Y-m-d'),
+				'lifecycle' => 'submitted',
+				'tenant_id' => $this->text(value: ($trainer['tenant_id'] ?? null)),
+			]
+		);
+	}//end stamped()
+
+	/**
+	 * Whether this placement is one of the trainer's own.
+	 *
+	 * @param string $trainerRef  The trainer's uuid.
+	 * @param string $placementId The placement the form names.
+	 *
+	 * @return bool
+	 *
+	 * @throws \Throwable When OpenRegister cannot be read.
+	 */
+	private function ownsPlacement(string $trainerRef, string $placementId): bool {
+		$placement = $this->row(schema: self::PLACEMENT_SCHEMA, id: $placementId);
+
+		return $placement !== null && $this->text(value: ($placement['practicalTrainerId'] ?? null)) === $trainerRef;
+	}//end ownsPlacement()
+}//end class

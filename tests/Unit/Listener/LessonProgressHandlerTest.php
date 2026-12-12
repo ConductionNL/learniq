@@ -16,7 +16,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/learning-progress-and-analytics/specs/progress-tracking/spec.md#requirement-xapi-completion-statements-are-wired-into-per-lesson-completion-not-duplicated
+ * @spec openspec/specs/progress-tracking/spec.md#requirement-xapi-completion-statements-are-wired-into-per-lesson-completion-not-duplicated
  */
 
 declare(strict_types=1);
@@ -27,14 +27,18 @@ use DateTime;
 use DateTimeZone;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
+use OCA\OpenRegister\Service\Deferral\ListenerDeferralService;
 use OCA\OpenRegister\Service\ObjectService;
+use OCA\Learniq\BackgroundJob\XapiStatementFollowUpJob;
 use OCA\Learniq\Listener\LessonProgressHandler;
+use OCA\Learniq\Service\LessonProgress;
 use OCA\Learniq\Service\ListenerSchemaResolver;
 use OCA\Learniq\Tests\Support\OrEntityFactory;
 use OCP\AppFramework\Utility\ITimeFactory;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
  * Tests for LessonProgressHandler::handle() on ObjectCreatedEvent<XapiStatement>.
@@ -56,6 +60,20 @@ class LessonProgressHandlerTest extends TestCase {
 	private array $savedObjects = [];
 
 	/**
+	 * Entries the handler queued, with the job class and dedupe key.
+	 *
+	 * @var array<int, array{jobClass: string, entry: array<string, mixed>, dedupeKey: string|null}>
+	 */
+	private array $queued = [];
+
+	/**
+	 * Whether the deferral fake runs each queued entry straight away.
+	 *
+	 * @var bool
+	 */
+	private bool $runQueued = true;
+
+	/**
 	 * Resolver turning the entity's numeric register/schema ids into slugs.
 	 *
 	 * @var ListenerSchemaResolver&MockObject
@@ -71,6 +89,8 @@ class LessonProgressHandlerTest extends TestCase {
 		parent::setUp();
 		$this->db = [];
 		$this->savedObjects = [];
+		$this->queued = [];
+		$this->runQueued = true;
 		$this->schemaResolver = $this->createMock(ListenerSchemaResolver::class);
 
 	}//end setUp()
@@ -86,6 +106,7 @@ class LessonProgressHandlerTest extends TestCase {
 	private function stubResolver(string $schemaSlug): void {
 		$this->schemaResolver->method('registerSlug')->willReturn('learniq');
 		$this->schemaResolver->method('schemaSlug')->willReturn($schemaSlug);
+		$this->schemaResolver->method('guardSchemaSlug')->willReturn($schemaSlug);
 
 	}//end stubResolver()
 
@@ -101,14 +122,19 @@ class LessonProgressHandlerTest extends TestCase {
 
 		$objectService->method('findAll')->willReturnCallback(
 			function (array $config) {
-				$schema = $config['schema'];
+				$schema = $config['filters']['schema'];
 				$records = $this->db[$schema] ?? [];
-				$filters = $config['filters'] ?? [];
+				$filters = array_diff_key(($config['filters'] ?? []), ['register' => true, 'schema' => true]);
+				$ids     = ($config['ids'] ?? null);
 
 				$matched = array_values(
 					array_filter(
 						$records,
-						static function (array $rec) use ($filters) {
+						static function (array $rec) use ($filters, $ids) {
+							if ($ids !== null && in_array(($rec['id'] ?? null), $ids, true) === false) {
+								return false;
+							}
+
 							foreach ($filters as $key => $value) {
 								if (($rec[$key] ?? null) !== $value) {
 									return false;
@@ -129,7 +155,10 @@ class LessonProgressHandlerTest extends TestCase {
 		);
 
 		$objectService->method('saveObject')->willReturnCallback(
-			function (array|ObjectEntity $object, ?array $extend = [], $register = null, $schema = null): ObjectEntity {
+			function (array|ObjectEntity $object, ObjectSaveOptions $options = new ObjectSaveOptions()): ObjectEntity {
+				$extend = $options->extend ?? [];
+				$register = $options->target->register;
+				$schema = $options->target->schema;
 				$schema = (string)$schema;
 				$object = ($object instanceof ObjectEntity) ? $object->jsonSerialize() : $object;
 
@@ -164,12 +193,39 @@ class LessonProgressHandlerTest extends TestCase {
 		$timeFactory = $this->createMock(ITimeFactory::class);
 		$timeFactory->method('getDateTime')->willReturn($now);
 
-		return new LessonProgressHandler(
-			$objectService,
-			$this->schemaResolver,
-			$timeFactory,
-			$this->createMock(LoggerInterface::class)
-		);
+		$progress = new LessonProgress($objectService, $this->createMock(LoggerInterface::class));
+		$test = $this;
+		$deferral = new class ($test, $progress) extends ListenerDeferralService {
+			/**
+			 * Constructor.
+			 *
+			 * @param LessonProgressHandlerTest $test     The test, to record entries.
+			 * @param LessonProgress            $progress The work the job would run.
+			 */
+			public function __construct(
+				private readonly LessonProgressHandlerTest $test,
+				private readonly LessonProgress $progress,
+			) {
+			}//end __construct()
+
+			/**
+			 * Record the entry, then run it as the job would.
+			 *
+			 * @param string               $jobClass  The job class.
+			 * @param array<string, mixed> $entry     The entry.
+			 * @param int                  $chunkSize Unused.
+			 * @param string|null          $dedupeKey The dedupe key.
+			 *
+			 * @return void
+			 */
+			public function defer(string $jobClass, array $entry, int $chunkSize = self::DEFAULT_CHUNK_SIZE, ?string $dedupeKey = null): void {
+				if ($this->test->recordQueued(jobClass: $jobClass, entry: $entry, dedupeKey: $dedupeKey) === true) {
+					$this->progress->record(statement: $entry['statement'], completedAt: $entry['completedAt']);
+				}
+			}//end defer()
+		};
+
+		return new LessonProgressHandler($deferral, $this->schemaResolver, $timeFactory);
 
 	}//end makeHandler()
 
@@ -224,7 +280,7 @@ class LessonProgressHandlerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/learning-progress-and-analytics/specs/progress-tracking/spec.md#scenario-a-non-final-non-mandatory-lessons-completion-statement-is-recorded
+	 * @spec openspec/specs/progress-tracking/spec.md#scenario-a-non-final-non-mandatory-lessons-completion-statement-is-recorded
 	 */
 	public function testNonMandatoryNonLastLessonCreatesCompletion(): void {
 		$now = new DateTime('2026-07-13 10:00:00', new DateTimeZone('Europe/Amsterdam'));
@@ -237,7 +293,6 @@ class LessonProgressHandlerTest extends TestCase {
 				'order' => 3,
 				'mandatoryTraining' => false,
 				'lifecycle' => 'published',
-				'xapiObjectId' => 'https://learniq.test/lessons/lesson-3',
 				'tenant_id' => 'tenant-a',
 			]
 		);
@@ -248,6 +303,7 @@ class LessonProgressHandlerTest extends TestCase {
 			[
 				'verb' => ['id' => 'http://adlnet.gov/expapi/verbs/completed'],
 				'object' => ['id' => 'https://learniq.test/lessons/lesson-3'],
+				'lessonId' => 'lesson-3',
 				'verified_actor_id' => 'learner-1',
 				'tenant_id' => 'tenant-a',
 			]
@@ -271,7 +327,7 @@ class LessonProgressHandlerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/learning-progress-and-analytics/specs/progress-tracking/spec.md#scenario-a-duplicate-completion-statement-for-the-same-lesson-updates-not-duplicates
+	 * @spec openspec/specs/progress-tracking/spec.md#scenario-a-duplicate-completion-statement-for-the-same-lesson-updates-not-duplicates
 	 */
 	public function testDuplicateStatementUpdatesNotDuplicates(): void {
 		$now = new DateTime('2026-07-13 10:00:00', new DateTimeZone('Europe/Amsterdam'));
@@ -282,7 +338,6 @@ class LessonProgressHandlerTest extends TestCase {
 				'id' => 'lesson-3',
 				'courseId' => 'course-1',
 				'lifecycle' => 'published',
-				'xapiObjectId' => 'https://learniq.test/lessons/lesson-3',
 				'tenant_id' => 'tenant-a',
 			]
 		);
@@ -304,6 +359,7 @@ class LessonProgressHandlerTest extends TestCase {
 			[
 				'verb' => ['id' => 'http://adlnet.gov/expapi/verbs/passed'],
 				'object' => ['id' => 'https://learniq.test/lessons/lesson-3'],
+				'lessonId' => 'lesson-3',
 				'verified_actor_id' => 'learner-1',
 				'tenant_id' => 'tenant-a',
 			]
@@ -320,11 +376,94 @@ class LessonProgressHandlerTest extends TestCase {
 	}//end testDuplicateStatementUpdatesNotDuplicates()
 
 	/**
+	 * A retake does not reuse the completion of the earlier enrolment: the
+	 * statement in the new enrolment adds a row for that enrolment and leaves
+	 * the old row, and its enrolmentId, as they were (learniq#945).
+	 *
+	 * @return void
+	 */
+	public function testARetakeAddsACompletionForTheNewEnrolmentAndKeepsTheOldRow(): void {
+		$now = new DateTime('2027-07-13 10:00:00', new DateTimeZone('Europe/Amsterdam'));
+
+		$this->seed(
+			'lesson',
+			[
+				'id' => 'lesson-3',
+				'courseId' => 'course-1',
+				'lifecycle' => 'published',
+				'tenant_id' => 'tenant-a',
+			]
+		);
+		$this->seed('enrolment', ['id' => 'enrol-1', 'learnerId' => 'learner-1', 'courseId' => 'course-1', 'lifecycle' => 'completed', 'tenant_id' => 'tenant-a']);
+		$this->seed('enrolment', ['id' => 'enrol-2', 'learnerId' => 'learner-1', 'courseId' => 'course-1', 'lifecycle' => 'active', 'tenant_id' => 'tenant-a']);
+		$this->seed(
+			'lesson-completion',
+			[
+				'id' => 'completion-1',
+				'learnerId' => 'learner-1',
+				'lessonId' => 'lesson-3',
+				'courseId' => 'course-1',
+				'enrolmentId' => 'enrol-1',
+				'source' => 'xapi',
+				'completedAt' => '2026-07-01T09:00:00+02:00',
+			]
+		);
+
+		$handler = $this->makeHandler(now: $now);
+		$handler->handle(
+			$this->makeXapiEvent(
+				[
+					'verb' => ['id' => 'http://adlnet.gov/expapi/verbs/completed'],
+					'object' => ['id' => 'https://learniq.test/lessons/lesson-3'],
+					'lessonId' => 'lesson-3',
+					'verified_actor_id' => 'learner-1',
+					'tenant_id' => 'tenant-a',
+				]
+			)
+		);
+
+		self::assertCount(2, $this->db['lesson-completion']);
+		self::assertSame('enrol-1', $this->db['lesson-completion'][0]['enrolmentId']);
+		self::assertSame('2026-07-01T09:00:00+02:00', $this->db['lesson-completion'][0]['completedAt']);
+		self::assertSame('enrol-2', $this->db['lesson-completion'][1]['enrolmentId']);
+		self::assertNotSame('completion-1', $this->db['lesson-completion'][1]['id']);
+
+	}//end testARetakeAddsACompletionForTheNewEnrolmentAndKeepsTheOldRow()
+
+	/**
+	 * A completion while the new enrolment is still pending belongs to it.
+	 *
+	 * @return void
+	 */
+	public function testAPendingEnrolmentIsUsedWhenNoneIsActive(): void {
+		$now = new DateTime('2027-07-13 10:00:00', new DateTimeZone('Europe/Amsterdam'));
+
+		$this->seed('lesson', ['id' => 'lesson-3', 'courseId' => 'course-1', 'lifecycle' => 'published', 'tenant_id' => 'tenant-a']);
+		$this->seed('enrolment', ['id' => 'enrol-2', 'learnerId' => 'learner-1', 'courseId' => 'course-1', 'lifecycle' => 'pending', 'tenant_id' => 'tenant-a']);
+
+		$handler = $this->makeHandler(now: $now);
+		$handler->handle(
+			$this->makeXapiEvent(
+				[
+					'verb' => ['id' => 'http://adlnet.gov/expapi/verbs/completed'],
+					'object' => ['id' => 'https://learniq.test/lessons/lesson-3'],
+					'lessonId' => 'lesson-3',
+					'verified_actor_id' => 'learner-1',
+					'tenant_id' => 'tenant-a',
+				]
+			)
+		);
+
+		self::assertSame('enrol-2', $this->savedCompletions()[0]['enrolmentId']);
+
+	}//end testAPendingEnrolmentIsUsedWhenNoneIsActive()
+
+	/**
 	 * A statement with no resolvable Lesson is skipped without error.
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/learning-progress-and-analytics/specs/progress-tracking/spec.md#requirement-xapi-completion-statements-are-wired-into-per-lesson-completion-not-duplicated
+	 * @spec openspec/specs/progress-tracking/spec.md#requirement-xapi-completion-statements-are-wired-into-per-lesson-completion-not-duplicated
 	 */
 	public function testUnresolvableLessonIsSkippedWithoutError(): void {
 		$now = new DateTime('2026-07-13 10:00:00', new DateTimeZone('Europe/Amsterdam'));
@@ -334,6 +473,7 @@ class LessonProgressHandlerTest extends TestCase {
 			[
 				'verb' => ['id' => 'http://adlnet.gov/expapi/verbs/completed'],
 				'object' => ['id' => 'https://learniq.test/lessons/does-not-exist'],
+				'lessonId' => 'does-not-exist',
 				'verified_actor_id' => 'learner-1',
 				'tenant_id' => 'tenant-a',
 			]
@@ -358,7 +498,6 @@ class LessonProgressHandlerTest extends TestCase {
 				'id' => 'lesson-3',
 				'courseId' => 'course-1',
 				'lifecycle' => 'published',
-				'xapiObjectId' => 'https://learniq.test/lessons/lesson-3',
 			]
 		);
 
@@ -368,6 +507,7 @@ class LessonProgressHandlerTest extends TestCase {
 			[
 				'verb' => ['id' => 'http://adlnet.gov/expapi/verbs/launched'],
 				'object' => ['id' => 'https://learniq.test/lessons/lesson-3'],
+				'lessonId' => 'lesson-3',
 				'verified_actor_id' => 'learner-1',
 				'tenant_id' => 'tenant-a',
 			]
@@ -393,7 +533,6 @@ class LessonProgressHandlerTest extends TestCase {
 				'id' => 'lesson-3',
 				'courseId' => 'course-1',
 				'lifecycle' => 'published',
-				'xapiObjectId' => 'https://learniq.test/lessons/lesson-3',
 			]
 		);
 
@@ -403,6 +542,7 @@ class LessonProgressHandlerTest extends TestCase {
 			[
 				'verb' => ['id' => 'http://adlnet.gov/expapi/verbs/completed'],
 				'object' => ['id' => 'https://learniq.test/lessons/lesson-3'],
+				'lessonId' => 'lesson-3',
 				'actor' => ['account' => ['name' => 'attacker-controlled']],
 				'tenant_id' => 'tenant-a',
 			]
@@ -434,4 +574,52 @@ class LessonProgressHandlerTest extends TestCase {
 		self::assertCount(0, $this->savedCompletions());
 
 	}//end testUnrelatedSchemaIsIgnored()
+
+	/**
+	 * Record one queued entry (called by the deferral fake).
+	 *
+	 * @param string               $jobClass  The job class.
+	 * @param array<string, mixed> $entry     The entry.
+	 * @param string|null          $dedupeKey The dedupe key.
+	 *
+	 * @return bool Whether the fake should run the entry now.
+	 */
+	public function recordQueued(string $jobClass, array $entry, ?string $dedupeKey): bool {
+		$this->queued[] = ['jobClass' => $jobClass, 'entry' => $entry, 'dedupeKey' => $dedupeKey];
+		return $this->runQueued;
+	}//end recordQueued()
+
+	/**
+	 * The handler reads and writes nothing inside the statement's save: it
+	 * queues the statement, stamped with its completion time, for
+	 * XapiStatementFollowUpJob (hydra gate 61, ADR-078).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/progress-tracking/spec.md#scenario-a-completion-statement-is-queued-not-processed-inline
+	 */
+	public function testTheHandlerQueuesTheWorkAndWritesNothingItself(): void {
+		$now = new DateTime('2026-07-13 10:00:00', new DateTimeZone('Europe/Amsterdam'));
+		$this->seed('lesson', ['id' => 'lesson-3', 'courseId' => 'course-1']);
+		$this->runQueued = false;
+		$handler = $this->makeHandler(now: $now);
+
+		$statement = [
+			'id' => 'stmt-1',
+			'verb' => ['id' => 'http://adlnet.gov/expapi/verbs/completed'],
+			'object' => ['id' => 'https://learniq.test/lessons/lesson-3'],
+			'lessonId' => 'lesson-3',
+			'verified_actor_id' => 'learner-1',
+		];
+		$handler->handle($this->makeXapiEvent($statement));
+		$handler->handle($this->makeXapiEvent(['id' => 'stmt-2', 'verb' => ['id' => 'http://adlnet.gov/expapi/verbs/attempted']]));
+
+		self::assertCount(0, $this->savedObjects);
+		self::assertCount(1, $this->queued, 'Only a completion statement is queued.');
+		self::assertSame(XapiStatementFollowUpJob::class, $this->queued[0]['jobClass']);
+		self::assertSame(XapiStatementFollowUpJob::LESSON_PROGRESS, $this->queued[0]['entry']['kind']);
+		self::assertSame('stmt-1', $this->queued[0]['entry']['statement']['id']);
+		self::assertSame($now->format(\DATE_ATOM), $this->queued[0]['entry']['completedAt']);
+		self::assertSame('lesson-progress|stmt-1', $this->queued[0]['dedupeKey']);
+	}//end testTheHandlerQueuesTheWorkAndWritesNothingItself()
 }//end class

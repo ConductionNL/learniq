@@ -3,6 +3,9 @@
 /**
  * Learniq Session Change Guard
  *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ *
  * Lifecycle guard for the Session schema's `cancel`, `substitute-teacher`,
  * and `substitute-teacher-in-progress` transitions (timetabling-and-
  * substitution). Refuses the transition unless BOTH hold:
@@ -30,19 +33,20 @@
  * @copyright 2026 Conduction B.V.
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
- * SPDX-License-Identifier: EUPL-1.2
- *
  * @version GIT: <git-id>
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/timetabling-and-substitution/specs/timetabling/spec.md#requirement-substitution-and-cancellation-require-a-reason-and-are-gated-by-sessionchangeguard
+ * @spec openspec/specs/timetabling/spec.md#requirement-substitution-and-cancellation-require-a-reason-and-are-gated-by-sessionchangeguard
  */
 
 declare(strict_types=1);
 
 namespace OCA\Learniq\Lifecycle;
 
+use OCA\Learniq\Kernel\Contracts\SessionChangeGuardInterface;
+use OCA\OpenRegister\Lifecycle\GuardResult;
+use OCA\OpenRegister\Lifecycle\LifecycleGuardInterface;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\IGroupManager;
 use OCP\IUserManager;
@@ -51,9 +55,16 @@ use Psr\Log\LoggerInterface;
 /**
  * Guards the Session `cancel` / `substitute-teacher` / `substitute-teacher-in-progress` transitions.
  *
- * @spec openspec/changes/timetabling-and-substitution/specs/timetabling/spec.md#requirement-substitution-and-cancellation-require-a-reason-and-are-gated-by-sessionchangeguard
+ * @spec openspec/specs/timetabling/spec.md#requirement-substitution-and-cancellation-require-a-reason-and-are-gated-by-sessionchangeguard
  */
-class SessionChangeGuard {
+class SessionChangeGuard implements LifecycleGuardInterface, SessionChangeGuardInterface {
+
+	/**
+	 * Reason shown to the caller when the transition is refused.
+	 *
+	 * @var string
+	 */
+	private const DENIAL = 'This session change needs a reason, a substitute where required, and a caller who may change the session.';
 
 	private const LEARNIQ_REGISTER = 'learniq';
 	private const COHORT_SCHEMA = 'cohort';
@@ -73,7 +84,7 @@ class SessionChangeGuard {
 	 *
 	 * @var string[]
 	 */
-	private const OVERRIDE_GROUPS = ['admin', 'coordinator'];
+	private const OVERRIDE_GROUPS = ['admin', 'coordinators'];
 
 	/**
 	 * Constructor.
@@ -94,78 +105,157 @@ class SessionChangeGuard {
 	}//end __construct()
 
 	/**
-	 * OR lifecycle guard entry-point.
+	 * Authorise or deny the transition this guard is named on (LifecycleGuardInterface).
 	 *
-	 * @param array<string,mixed> $transitionContext Context provided by OR's lifecycle engine:
-	 *                                               - 'object'     : the Session data array (post-merge with the requested payload)
-	 *                                               - 'transition' : 'cancel'|'substitute-teacher'|'substitute-teacher-in-progress'
-	 *                                               - 'actor'      : NC user ID of the requester
+	 * @param array<string,mixed> $object The object at its target state, transition inputs merged in.
+	 * @param string $action The transition action being applied.
+	 * @param string $userId The uid of the caller.
+	 *
+	 * @return GuardResult Allow, or deny with the reason shown to the caller.
+	 *
+	 * @spec openspec/specs/timetabling/spec.md#scenario-a-cohort-teacher-cancels-a-session-with-a-reason
+	 * @spec openspec/specs/timetabling/spec.md#scenario-cancelling-without-a-reason-is-refused
+	 * @spec openspec/specs/timetabling/spec.md#scenario-a-teacher-outside-the-cohort-cannot-substitute-or-cancel
+	 */
+	public function check(array $object, string $action, string $userId): GuardResult {
+		if ($this->allows(change: new SessionChangeRequest(object: $object, action: $action), userId: $userId) === true) {
+			return GuardResult::allow();
+		}
+
+		return GuardResult::deny(self::DENIAL);
+	}//end check()
+
+	/**
+	 * The rule behind check(), answered as a boolean.
+	 *
+	 * @param SessionChangeRequest $change The session at its target state and the action.
+	 * @param string               $userId The uid of the caller.
 	 *
 	 * @return bool True when the transition is allowed; false blocks it.
 	 *
-	 * @spec openspec/changes/timetabling-and-substitution/specs/timetabling/spec.md#scenario-a-cohort-teacher-cancels-a-session-with-a-reason
-	 * @spec openspec/changes/timetabling-and-substitution/specs/timetabling/spec.md#scenario-cancelling-without-a-reason-is-refused
-	 * @spec openspec/changes/timetabling-and-substitution/specs/timetabling/spec.md#scenario-a-teacher-outside-the-cohort-cannot-substitute-or-cancel
+	 * @spec openspec/specs/timetabling/spec.md#scenario-a-cohort-teacher-cancels-a-session-with-a-reason
+	 * @spec openspec/specs/timetabling/spec.md#scenario-cancelling-without-a-reason-is-refused
+	 * @spec openspec/specs/timetabling/spec.md#scenario-a-teacher-outside-the-cohort-cannot-substitute-or-cancel
 	 */
-	public function check(array &$transitionContext): bool {
-		$object = $transitionContext['object'] ?? [];
-		$action = (string)($transitionContext['transition'] ?? '');
-		$actor = (string)($transitionContext['actor'] ?? '');
-		$cohortId = (string)($object['cohortId'] ?? '');
-		$tenantId = (string)($object['tenant_id'] ?? '');
-		$reasonKind = $object['changeReasonKind'] ?? null;
-
-		if ($actor === '') {
-			$this->logger->info('[SessionChangeGuard] No actor in transitionContext — blocking {a}.', ['a' => $action]);
+	private function allows(SessionChangeRequest $change, string $userId): bool {
+		if ($userId === '') {
+			$this->logger->info('[SessionChangeGuard] No acting user — blocking {a}.', ['a' => $change->action]);
 			return false;
 		}
 
-		if ($this->isNonEmptyString(value: $reasonKind) === false) {
-			$this->logger->info(
-				'[SessionChangeGuard] {a} refused — changeReasonKind is not set.',
-				['a' => $action]
-			);
+		if ($this->hasReason(change: $change) === false || $this->hasSubstitute(change: $change) === false) {
 			return false;
 		}
 
-		if ($this->hasRequiredSubstitute(object: $object, action: $action) === false) {
-			$this->logger->info(
-				'[SessionChangeGuard] {a} refused — substituteTeacherId is not set.',
-				['a' => $action]
-			);
-			return false;
-		}
-
-		if ($this->actorIsOverrideRole(actor: $actor) === true) {
+		if ($this->actorIsOverrideRole(actor: $userId) === true) {
 			return true;
 		}
 
-		if ($cohortId === '') {
-			$this->logger->warning('[SessionChangeGuard] Session has no cohortId; blocking {a}.', ['a' => $action]);
-			return false;
-		}
+		return $this->isCohortTeacher(change: $change, actor: $userId);
+	}//end allows()
 
-		$cohort = $this->loadCohort(cohortId: $cohortId, tenantId: $tenantId);
-		if ($cohort === null) {
-			$this->logger->warning(
-				'[SessionChangeGuard] Cohort {c} not found for Session; blocking {a} (fail closed).',
-				['c' => $cohortId, 'a' => $action]
+	/**
+	 * Whether the change names its reason; a missing one is logged.
+	 *
+	 * @param SessionChangeRequest $change The session and the action.
+	 *
+	 * @return bool
+	 */
+	private function hasReason(SessionChangeRequest $change): bool {
+		if ($this->isNonEmptyString(value: ($change->object['changeReasonKind'] ?? null)) === false) {
+			$this->logger->info(
+				'[SessionChangeGuard] {a} refused — changeReasonKind is not set.',
+				['a' => $change->action]
 			);
 			return false;
 		}
 
-		$teacherIds = $cohort['teacherIds'] ?? [];
-		if (is_array($teacherIds) === true && in_array($actor, $teacherIds, true) === true) {
+		return true;
+	}//end hasReason()
+
+	/**
+	 * Whether the change names the substitute its action requires; a missing one is logged.
+	 *
+	 * @param SessionChangeRequest $change The session and the action.
+	 *
+	 * @return bool
+	 */
+	private function hasSubstitute(SessionChangeRequest $change): bool {
+		if ($this->hasRequiredSubstitute(object: $change->object, action: $change->action) === false) {
+			$this->logger->info(
+				'[SessionChangeGuard] {a} refused — substituteTeacherId is not set.',
+				['a' => $change->action]
+			);
+			return false;
+		}
+
+		return true;
+	}//end hasSubstitute()
+
+	/**
+	 * Whether the actor teaches the session's cohort; a refusal is logged.
+	 *
+	 * @param SessionChangeRequest $change The session and the action.
+	 * @param string               $actor  The uid of the caller.
+	 *
+	 * @return bool
+	 */
+	private function isCohortTeacher(SessionChangeRequest $change, string $actor): bool {
+		$cohort = $this->cohortOf(change: $change);
+		if ($cohort === null) {
+			return false;
+		}
+
+		if ($this->listsTeacher(cohort: $cohort, actor: $actor) === true) {
 			return true;
 		}
 
 		$this->logger->info(
 			'[SessionChangeGuard] Actor {u} is neither a Cohort.teacherIds member nor admin/coordinator; blocking {a}.',
-			['u' => $actor, 'a' => $action]
+			['u' => $actor, 'a' => $change->action]
 		);
-
 		return false;
-	}//end check()
+	}//end isCohortTeacher()
+
+	/**
+	 * The session's cohort, tenant-scoped, or null (logged) when the session
+	 * names none or it cannot be found: the guard fails closed.
+	 *
+	 * @param SessionChangeRequest $change The session and the action.
+	 *
+	 * @return array<string,mixed>|null
+	 */
+	private function cohortOf(SessionChangeRequest $change): ?array {
+		$cohortId = (string)($change->object['cohortId'] ?? '');
+		if ($cohortId === '') {
+			$this->logger->warning('[SessionChangeGuard] Session has no cohortId; blocking {a}.', ['a' => $change->action]);
+			return null;
+		}
+
+		$cohort = $this->loadCohort(cohortId: $cohortId, tenantId: (string)($change->object['tenant_id'] ?? ''));
+		if ($cohort === null) {
+			$this->logger->warning(
+				'[SessionChangeGuard] Cohort {c} not found for Session; blocking {a} (fail closed).',
+				['c' => $cohortId, 'a' => $change->action]
+			);
+		}
+
+		return $cohort;
+	}//end cohortOf()
+
+	/**
+	 * Whether a cohort's teacher list holds the actor.
+	 *
+	 * @param array<string,mixed> $cohort The cohort.
+	 * @param string              $actor  The uid of the caller.
+	 *
+	 * @return bool
+	 */
+	private function listsTeacher(array $cohort, string $actor): bool {
+		$teacherIds = $cohort['teacherIds'] ?? [];
+
+		return is_array($teacherIds) === true && in_array($actor, $teacherIds, true) === true;
+	}//end listsTeacher()
 
 	/**
 	 * Whether a context value is present as a non-empty string.
@@ -212,14 +302,9 @@ class SessionChangeGuard {
 	 * @return bool True when the user is in admin/coordinator.
 	 */
 	private function actorIsOverrideRole(string $actor): bool {
-		$user = $this->userManager->get($actor);
-		if ($user === null) {
-			return false;
-		}
+		$groups = new ActorGroups(userManager: $this->userManager, groupManager: $this->groupManager);
 
-		$actorGroups = $this->groupManager->getUserGroupIds($user);
-
-		return count(array_intersect($actorGroups, self::OVERRIDE_GROUPS)) > 0;
+		return $groups->isInAny(actor: $actor, groups: self::OVERRIDE_GROUPS);
 	}//end actorIsOverrideRole()
 
 	/**
@@ -231,16 +316,21 @@ class SessionChangeGuard {
 	 * @return array<string,mixed>|null The cohort data, or null when not found.
 	 */
 	private function loadCohort(string $cohortId, string $tenantId): ?array {
-		$filters = ['id' => $cohortId];
+		$filters = [];
 		if ($tenantId !== '') {
 			$filters['tenant_id'] = $tenantId;
 		}
 
 		$results = $this->objectService->findAll(
 			[
-				'register' => self::LEARNIQ_REGISTER,
-				'schema' => self::COHORT_SCHEMA,
-				'filters' => $filters,
+				'ids' => [$cohortId],
+				'filters' => array_merge(
+					$filters,
+					[
+						'register' => self::LEARNIQ_REGISTER,
+						'schema' => self::COHORT_SCHEMA,
+					]
+				),
 				'limit' => 1,
 			]
 		);

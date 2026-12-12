@@ -16,7 +16,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/course-evaluation/specs/course-evaluation/spec.md#requirement-a-successful-submission-flips-the-invitation-without-linking-to-the-response
+ * @spec openspec/specs/course-evaluation/spec.md#requirement-a-successful-submission-flips-the-invitation-without-linking-to-the-response
  */
 
 declare(strict_types=1);
@@ -32,6 +32,7 @@ use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
  * Tests for CourseEvaluationResponseSubmittedHandler::handle() on CourseEvaluationResponse → submitted.
@@ -74,11 +75,11 @@ class CourseEvaluationResponseSubmittedHandlerTest extends TestCase {
 		$objectService = $this->createMock(ObjectService::class);
 		$objectService->method('findAll')->willReturnCallback(
 			function (array $config) use ($invitations, $callerUid) {
-				if ($config['schema'] !== 'evaluation-invitation') {
+				if ($config['filters']['schema'] !== 'evaluation-invitation') {
 					return [];
 				}
 
-				$filters = $config['filters'] ?? [];
+				$filters = array_diff_key(($config['filters'] ?? []), ['register' => true, 'schema' => true]);
 				return array_values(
 					array_filter(
 						$invitations,
@@ -90,7 +91,10 @@ class CourseEvaluationResponseSubmittedHandlerTest extends TestCase {
 		);
 
 		$objectService->method('saveObject')->willReturnCallback(
-			function (array|ObjectEntity $object, ?array $extend = [], $register = null, $schema = null): ObjectEntity {
+			function (array|ObjectEntity $object, ObjectSaveOptions $options = new ObjectSaveOptions()): ObjectEntity {
+				$extend = $options->extend ?? [];
+				$register = $options->target->register;
+				$schema = $options->target->schema;
 				$this->savedObjects[] = [
 					'register' => (string)$register,
 					'schema' => (string)$schema,
@@ -100,7 +104,7 @@ class CourseEvaluationResponseSubmittedHandlerTest extends TestCase {
 			}
 		);
 
-		return new CourseEvaluationResponseSubmittedHandler($userSession, $objectService, $this->createMock(LoggerInterface::class));
+		return new CourseEvaluationResponseSubmittedHandler($userSession, $objectService, $this->createMock(LoggerInterface::class), \OCA\Learniq\Tests\Support\TransitionScope::resolver());
 	}//end makeHandler()
 
 	/**
@@ -130,7 +134,7 @@ class CourseEvaluationResponseSubmittedHandlerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/course-evaluation/specs/course-evaluation/spec.md#scenario-submitting-flips-the-caller-s-own-invitation-not-anyone-else-s
+	 * @spec openspec/specs/course-evaluation/spec.md#scenario-submitting-flips-the-caller-s-own-invitation-not-anyone-else-s
 	 */
 	public function testFlipsCallersOwnInvitationOnly(): void {
 		$invitations = [
@@ -160,13 +164,38 @@ class CourseEvaluationResponseSubmittedHandlerTest extends TestCase {
 	}//end testFlipsCallersOwnInvitationOnly()
 
 	/**
+	 * The flip is written without RBAC (live pass D12), so when the query
+	 * hands back another learner's row (a filter OpenRegister dropped, or a
+	 * staff caller who reads every invitation), nothing is written.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/course-evaluation/spec.md#scenario-submitting-flips-the-caller-s-own-invitation-not-anyone-else-s
+	 */
+	public function testAnotherLearnersRowIsNeverFlipped(): void {
+		$user = $this->createMock(IUser::class);
+		$user->method('getUID')->willReturn('learner-1');
+		$userSession = $this->createMock(IUserSession::class);
+		$userSession->method('getUser')->willReturn($user);
+
+		$objectService = $this->createMock(ObjectService::class);
+		$objectService->method('findAll')->willReturn(
+			[['id' => 'inv-2', 'campaignId' => 'campaign-1', 'learnerId' => 'learner-2', 'hasResponded' => false]]
+		);
+		$objectService->expects(self::never())->method('saveObject');
+
+		$handler = new CourseEvaluationResponseSubmittedHandler($userSession, $objectService, $this->createMock(LoggerInterface::class), \OCA\Learniq\Tests\Support\TransitionScope::resolver());
+		$handler->handle($this->makeEvent(['campaignId' => 'campaign-1', 'courseId' => 'course-1', 'answers' => []]));
+	}//end testAnotherLearnersRowIsNeverFlipped()
+
+	/**
 	 * The updated EvaluationInvitation gains no field referencing the
 	 * submitted response's identity or content — only hasResponded/
 	 * respondedAt change relative to the pre-existing row.
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/course-evaluation/specs/course-evaluation/spec.md#scenario-submitting-flips-the-caller-s-own-invitation-not-anyone-else-s
+	 * @spec openspec/specs/course-evaluation/spec.md#scenario-submitting-flips-the-caller-s-own-invitation-not-anyone-else-s
 	 */
 	public function testUpdatedInvitationGainsNoResponseReference(): void {
 		$invitations = [
@@ -240,7 +269,7 @@ class CourseEvaluationResponseSubmittedHandlerTest extends TestCase {
 		$objectService->expects(self::never())->method('findAll');
 		$objectService->expects(self::never())->method('saveObject');
 
-		$handler = new CourseEvaluationResponseSubmittedHandler($userSession, $objectService, $this->createMock(LoggerInterface::class));
+		$handler = new CourseEvaluationResponseSubmittedHandler($userSession, $objectService, $this->createMock(LoggerInterface::class), \OCA\Learniq\Tests\Support\TransitionScope::resolver());
 
 		$response = ['campaignId' => 'campaign-1', 'tenant_id' => 'tenant-a'];
 		$handler->handle($this->makeEvent($response));
@@ -248,4 +277,26 @@ class CourseEvaluationResponseSubmittedHandlerTest extends TestCase {
 		self::assertTrue(true, 'No exception thrown for a missing session');
 
 	}//end testNoAuthenticatedUserIsSafeNoOp()
+
+	/**
+	 * Another event, a transition of another schema, and a caller without an invitation flip nothing.
+	 *
+	 * @return void
+	 */
+	public function testOtherEventsAndAMissingInvitationFlipNothing(): void {
+		$handler = $this->makeHandler(callerUid: 'learner-1', invitations: []);
+
+		$handler->handle(new \OCP\EventDispatcher\Event());
+
+		$other = $this->createMock(ObjectTransitionedEvent::class);
+		$other->method('getRegister')->willReturn('learniq');
+		$other->method('getSchema')->willReturn('course-evaluation-campaign');
+		$other->method('getTo')->willReturn('submitted');
+		$other->expects($this->never())->method('getObject');
+		$handler->handle($other);
+
+		$handler->handle($this->makeEvent(responseData: ['id' => 'r-1', 'campaignId' => 'camp-1', 'tenant_id' => 't-1']));
+
+		$this->assertSame([], $this->savedObjects);
+	}//end testOtherEventsAndAMissingInvitationFlipNothing()
 }//end class

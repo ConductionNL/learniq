@@ -27,10 +27,13 @@ namespace OCA\Learniq\Tests\Unit\Controller;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\Learniq\Controller\CredentialVerifyController;
+use OCA\Learniq\Service\JwsProofVerifier;
 use OCA\Learniq\Service\KeyManagementService;
 use OCP\AppFramework\Db\DoesNotExistException;
+use OCP\AppFramework\Db\MultipleObjectsReturnedException;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
+use OCP\IURLGenerator;
 use RuntimeException;
 use OCP\Security\Bruteforce\IThrottler;
 use Psr\Log\LoggerInterface;
@@ -111,9 +114,10 @@ class CredentialVerifyControllerTest extends TestCase {
 		$this->controller = new CredentialVerifyController(
 			request: $this->createMock(IRequest::class),
 			objectService: $this->objectService,
-			keyManagementService: $this->keyManagementService,
+			proofs: new JwsProofVerifier($this->keyManagementService),
 			throttler: $this->throttler,
 			logger: $this->createMock(LoggerInterface::class),
+			urlGenerator: $this->createMock(IURLGenerator::class),
 		);
 	}//end setUp()
 
@@ -266,6 +270,82 @@ class CredentialVerifyControllerTest extends TestCase {
 		self::assertArrayHasKey('revocationReason', $data);
 		self::assertSame('2026-03-15T10:00:00+00:00', $data['revokedAt']);
 	}//end testVerifyReturnsRevocationDataForRevokedCredential()
+
+	/**
+	 * An ambiguous id is answered as an unknown one: 404, and the guess is counted.
+	 *
+	 * @return void
+	 */
+	public function testVerifyTranslatesMultipleObjectsReturnedTo404AndThrottles(): void {
+		$this->objectService->method('find')->willThrowException(new MultipleObjectsReturnedException('two credentials'));
+		$this->throttler->expects(self::once())->method('registerAttempt');
+
+		$response = $this->controller->verify('ambiguous');
+
+		self::assertSame(404, $response->getStatus());
+		self::assertSame(['valid' => false, 'error' => 'not_found'], $response->getData());
+	}//end testVerifyTranslatesMultipleObjectsReturnedTo404AndThrottles()
+
+	/**
+	 * A credential that is neither issued nor revoked is answered with its dates and issuer, but not valid.
+	 *
+	 * @return void
+	 */
+	public function testVerifyAnswersANonIssuedCredentialAsNotValid(): void {
+		$this->objectService->method('find')->willReturn($this->stubEntity([
+			'lifecycle' => 'suspended',
+			'issuedAt' => '2025-01-01T00:00:00+00:00',
+			'issuedBy' => 'Test School',
+		]));
+		$this->throttler->expects(self::never())->method('registerAttempt');
+
+		$response = $this->controller->verify('cred-uuid-009');
+
+		self::assertSame(200, $response->getStatus());
+		self::assertSame(
+			['valid' => false, 'issuedAt' => '2025-01-01T00:00:00+00:00', 'expiresAt' => null, 'issuerName' => 'Test School'],
+			$response->getData()
+		);
+	}//end testVerifyAnswersANonIssuedCredentialAsNotValid()
+
+	/**
+	 * A revoked credential without a recorded reason or date answers nulls for them, without checking a proof.
+	 *
+	 * @return void
+	 */
+	public function testVerifyAnswersARevokedCredentialWithoutDetails(): void {
+		$this->objectService->method('find')->willReturn($this->stubEntity(['lifecycle' => 'revoked']));
+		$this->keyManagementService->expects(self::never())->method('resolvePublicKeyByFingerprint');
+
+		$response = $this->controller->verify('cred-uuid-010');
+
+		self::assertSame(['valid' => false, 'revokedAt' => null, 'revocationReason' => null], $response->getData());
+	}//end testVerifyAnswersARevokedCredentialWithoutDetails()
+
+	/**
+	 * A visitor has no session, so the one credential read runs without
+	 * OpenRegister's RBAC and multitenancy: otherwise every certificate
+	 * answers "not found" to everyone but staff.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/certification/spec.md#requirement-anyone-checks-a-certificate-from-its-link-without-logging-in
+	 */
+	public function testVerifyReadsTheCredentialWithoutRbacForASignedOutVisitor(): void {
+		$this->objectService->expects($this->once())
+			->method('find')
+			->with(
+				$this->equalTo(value: 'cred-uuid'),
+				$this->anything(),
+				$this->isFalse(),
+				$this->isFalse()
+			)
+			->willReturn(null);
+
+		$response = $this->controller->verify(id: 'cred-uuid');
+
+		$this->assertSame(expected: 404, actual: $response->getStatus());
+	}//end testVerifyReadsTheCredentialWithoutRbacForASignedOutVisitor()
 
 	/**
 	 * An unknown credential ID returns {valid:false} with HTTP 404.
@@ -426,4 +506,387 @@ class CredentialVerifyControllerTest extends TestCase {
 		$data = $response->getData();
 		self::assertTrue($data['valid']);
 	}//end testVerifyAcceptsLegacyCredentialWithoutProof()
+	/**
+	 * A migrated certificate answers with where it came from and no signature
+	 * check, even when it carries a payload whose proof would fail; nothing
+	 * of who took it over or of the holder is shown.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/certification/spec.md#scenario-someone-verifies-a-migrated-certificate
+	 */
+	public function testAMigratedCertificateAnswersWithItsMigrationFacts(): void {
+		$this->keyManagementService->expects(self::never())->method('resolvePublicKeyByFingerprint');
+		$this->objectService
+			->method('find')
+			->willReturn($this->stubEntity([
+				'lifecycle' => 'issued',
+				'isExpired' => false,
+				'source' => 'migrated',
+				'issuedAt' => '2023-03-01T00:00:00+00:00',
+				'expiresAt' => '2028-03-01T00:00:00+00:00',
+				'legacyNumber' => 'VCA-2023-0112',
+				'legacyIssuer' => 'SSVV',
+				'migratedAt' => '2026-11-13T10:00:00+00:00',
+				'migratedBy' => 'hr-1',
+				'learnerUserId' => 'jan',
+				'tenant_id' => 'tenant-1',
+				'openbadges3Payload' => ['proof' => ['jws' => 'garbage..sig']],
+			]));
+
+		$response = $this->controller->verify('cred-migrated');
+
+		self::assertSame(200, $response->getStatus());
+		self::assertSame(
+			[
+				'valid' => true,
+				'issuedAt' => '2023-03-01T00:00:00+00:00',
+				'expiresAt' => '2028-03-01T00:00:00+00:00',
+				'issuerName' => 'SSVV',
+				'migrated' => true,
+				'issuedByLearniq' => false,
+				'signatureChecked' => false,
+				'legacyNumber' => 'VCA-2023-0112',
+				'legacyIssuer' => 'SSVV',
+				'migratedAt' => '2026-11-13T10:00:00+00:00',
+			],
+			$response->getData()
+		);
+	}//end testAMigratedCertificateAnswersWithItsMigrationFacts()
+
+	/**
+	 * An expired or revoked migrated certificate is not valid; a revoked one
+	 * answers like any revoked certificate.
+	 *
+	 * @return void
+	 */
+	public function testAnExpiredOrRevokedMigratedCertificateIsNotValid(): void {
+		$rows = [
+			['lifecycle' => 'expired', 'isExpired' => true, 'source' => 'migrated', 'legacyNumber' => 'A'],
+			['lifecycle' => 'revoked', 'source' => 'migrated', 'legacyNumber' => 'B', 'revocationReason' => 'Fout'],
+		];
+		$this->objectService->method('find')->willReturnOnConsecutiveCalls($this->stubEntity($rows[0]), $this->stubEntity($rows[1]));
+
+		$expired = $this->controller->verify('cred-a')->getData();
+		self::assertFalse($expired['valid']);
+		self::assertTrue($expired['migrated']);
+
+		$revoked = $this->controller->verify('cred-b')->getData();
+		self::assertSame(['valid' => false, 'revokedAt' => null, 'revocationReason' => 'Fout'], $revoked);
+	}//end testAnExpiredOrRevokedMigratedCertificateIsNotValid()
+
+	/**
+	 * The controller with a request whose body carries a Europass file.
+	 *
+	 * @param array<string,mixed>|null $file The file, or null for none.
+	 *
+	 * @return CredentialVerifyController
+	 */
+	private function europassController(?array $file): CredentialVerifyController {
+		$request = $this->createMock(IRequest::class);
+		$request->method('getParam')->willReturnCallback(static fn (string $key) => ($key === 'europass' ? $file : null));
+
+		return new CredentialVerifyController(
+			request: $request,
+			objectService: $this->objectService,
+			proofs: new JwsProofVerifier($this->keyManagementService),
+			throttler: $this->throttler,
+			logger: $this->createMock(LoggerInterface::class),
+			urlGenerator: $this->createMock(IURLGenerator::class),
+		);
+	}//end europassController()
+
+	/**
+	 * A signed Europass form, and the stored credential that holds it.
+	 *
+	 * @return array{0: array<string,mixed>, 1: array<string,mixed>}
+	 */
+	private function signedEuropass(): array {
+		$kid = substr(hash('sha256', $this->publicKeyPem), 0, 32);
+		$payload = [
+			'@context' => ['https://www.w3.org/2018/credentials/v1', 'http://data.europa.eu/snb/model/context/edc-ap'],
+			'id' => 'urn:uuid:cred-eu',
+			'credentialSubject' => ['type' => 'Person', 'givenName' => ['en' => 'Priya']],
+		];
+		$file = $payload + ['proof' => ['type' => 'DataIntegrityProof', 'jws' => $this->buildValidJws(payloadToSign: $payload, kid: $kid)]];
+		$this->keyManagementService->method('resolvePublicKeyByFingerprint')->willReturn($this->publicKeyPem);
+
+		return [$file, ['lifecycle' => 'issued', 'isExpired' => false, 'issuedAt' => '2026-06-30T12:00:00+00:00', 'issuedBy' => 'Test School', 'tenant_id' => 'tenant-1', 'edciPayload' => $file]];
+	}//end signedEuropass()
+
+	/**
+	 * The downloaded file verifies, and the answer carries no personal data.
+	 *
+	 * @return void
+	 */
+	public function testAnUnchangedEuropassFileIsValidAndLeaksNothing(): void {
+		[$file, $stored] = $this->signedEuropass();
+		$this->objectService->method('find')->willReturn($this->stubEntity($stored));
+
+		$data = $this->europassController(file: $file)->verifyEuropass('cred-eu')->getData();
+
+		self::assertTrue($data['valid']);
+		self::assertSame(['valid', 'issuedAt', 'expiresAt', 'issuerName'], array_keys($data));
+		self::assertStringNotContainsString('Priya', (string)json_encode($data));
+	}//end testAnUnchangedEuropassFileIsValidAndLeaksNothing()
+
+	/**
+	 * A file changed after signing is not valid.
+	 *
+	 * @return void
+	 */
+	public function testATamperedEuropassFileFailsVerification(): void {
+		[$file, $stored] = $this->signedEuropass();
+		$this->objectService->method('find')->willReturn($this->stubEntity($stored));
+		$file['credentialSubject']['givenName']['en'] = 'Someone else';
+
+		$data = $this->europassController(file: $file)->verifyEuropass('cred-eu')->getData();
+
+		self::assertFalse($data['valid']);
+		self::assertSame('not_matching', $data['error']);
+	}//end testATamperedEuropassFileFailsVerification()
+
+	/**
+	 * A stored form whose signature does not verify is not valid either.
+	 *
+	 * @return void
+	 */
+	public function testAForgedSignatureFailsEvenWhenTheFileMatches(): void {
+		[$file, $stored] = $this->signedEuropass();
+		$file['proof']['jws'] = substr($file['proof']['jws'], 0, -6) . 'AAAAAA';
+		$stored['edciPayload'] = $file;
+		$this->objectService->method('find')->willReturn($this->stubEntity($stored));
+
+		self::assertSame('signature_invalid', $this->europassController(file: $file)->verifyEuropass('cred-eu')->getData()['error']);
+	}//end testAForgedSignatureFailsEvenWhenTheFileMatches()
+
+	/**
+	 * A stored, signed credential with its readable copies, for the naming tests.
+	 *
+	 * @param array<string,mixed> $overrides Fields that replace the defaults.
+	 * @param bool                $forged    True to carry a signature that does not verify.
+	 *
+	 * @return array<string,mixed>
+	 */
+	private function namedCredential(array $overrides, bool $forged = false): array {
+		$kid = substr(hash('sha256', $this->publicKeyPem), 0, 32);
+		$payload = ['@context' => ['https://www.w3.org/2018/credentials/v1']];
+		$jws = $this->buildValidJws(payloadToSign: $payload, kid: $kid);
+		if ($forged === true) {
+			$jws = explode('..', $jws)[0] . '..' . rtrim(strtr(base64_encode(str_repeat('X', 256)), '+/', '-_'), '=');
+		}
+
+		$this->keyManagementService->method('resolvePublicKeyByFingerprint')->willReturn($this->publicKeyPem);
+
+		return array_merge(
+			[
+				'lifecycle' => 'issued',
+				'isExpired' => false,
+				'issuedAt' => '2026-01-01T00:00:00+00:00',
+				'expiresAt' => '2027-01-01T00:00:00+00:00',
+				'issuedBy' => 'Test School',
+				'tenant_id' => 'tenant-1',
+				'courseName' => 'F-gassen categorie 1',
+				'learnerName' => 'Sanne de Vries',
+				'learnerId' => 'learner-uuid-1',
+				'openbadges3Payload' => array_merge($payload, ['proof' => ['jws' => $jws]]),
+			],
+			$overrides
+		);
+	}//end namedCredential()
+
+	/**
+	 * Valid and expired certificates are named: the title and the holder's display name, nothing else of the learner.
+	 *
+	 * @return array<string,array{0:array<string,mixed>,1:bool}>
+	 */
+	public static function namedStates(): array {
+		return [
+			'valid' => [[], true],
+			'past its end date' => [['isExpired' => true, 'expiresAt' => '2026-02-01T00:00:00+00:00'], false],
+			'lifecycle expired' => [['lifecycle' => 'expired', 'isExpired' => true], false],
+		];
+	}//end namedStates()
+
+	/**
+	 * A valid or an expired certificate's answer carries its title and the holder's name.
+	 *
+	 * @param array<string,mixed> $overrides The state of the certificate.
+	 * @param bool                $valid     The expected verdict.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/certification/spec.md#requirement-anyone-checks-a-certificate-from-its-link-without-logging-in
+	 */
+	#[\PHPUnit\Framework\Attributes\DataProvider('namedStates')]
+	public function testAValidOrExpiredCertificateCarriesTitleAndHolderName(array $overrides, bool $valid): void {
+		$this->objectService->method('find')->willReturn($this->stubEntity(data: $this->namedCredential(overrides: $overrides)));
+
+		$data = $this->controller->verify('cred-named')->getData();
+
+		self::assertSame(expected: $valid, actual: $data['valid']);
+		self::assertSame(expected: 'F-gassen categorie 1', actual: $data['title']);
+		self::assertSame(expected: 'Sanne de Vries', actual: $data['holderName']);
+		self::assertArrayNotHasKey(key: 'learnerId', array: $data);
+	}//end testAValidOrExpiredCertificateCarriesTitleAndHolderName()
+
+	/**
+	 * Revoked, forged, unknown and non-issued certificates answer without a title or a name.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/certification/spec.md#requirement-anyone-checks-a-certificate-from-its-link-without-logging-in
+	 */
+	public function testRevokedForgedUnknownAndNonIssuedCertificatesCarryNoName(): void {
+		$answers = [
+			'revoked' => $this->namedCredential(overrides: ['lifecycle' => 'revoked', 'revocationReason' => 'Fraude']),
+			'forged' => $this->namedCredential(overrides: [], forged: true),
+			'suspended' => $this->namedCredential(overrides: ['lifecycle' => 'suspended']),
+			'unknown' => null,
+		];
+
+		foreach ($answers as $state => $stored) {
+			$found = null;
+			if ($stored !== null) {
+				$found = $this->stubEntity(data: $stored);
+			}
+
+			$objectService = $this->createMock(originalClassName: ObjectService::class);
+			$objectService->method('find')->willReturn($found);
+			$controller = new CredentialVerifyController(
+				request: $this->createMock(originalClassName: IRequest::class),
+				objectService: $objectService,
+				proofs: new JwsProofVerifier(keys: $this->keyManagementService),
+				throttler: $this->throttler,
+				logger: $this->createMock(originalClassName: LoggerInterface::class),
+				urlGenerator: $this->createMock(originalClassName: IURLGenerator::class),
+			);
+
+			$data = $controller->verify('cred-' . $state)->getData();
+
+			self::assertFalse(condition: $data['valid'], message: $state);
+			self::assertArrayNotHasKey(key: 'title', array: $data, message: $state);
+			self::assertArrayNotHasKey(key: 'holderName', array: $data, message: $state);
+		}
+	}//end testRevokedForgedUnknownAndNonIssuedCertificatesCarryNoName()
+
+	/**
+	 * A certificate without stored copies answers without empty name fields.
+	 *
+	 * @return void
+	 */
+	public function testACertificateWithoutCopiesLeavesTheNamesOut(): void {
+		$stored = $this->namedCredential(overrides: ['courseName' => null, 'learnerName' => '  ']);
+		$this->objectService->method('find')->willReturn($this->stubEntity(data: $stored));
+
+		$data = $this->controller->verify('cred-bare')->getData();
+
+		self::assertTrue(condition: $data['valid']);
+		self::assertArrayNotHasKey(key: 'title', array: $data);
+		self::assertArrayNotHasKey(key: 'holderName', array: $data);
+	}//end testACertificateWithoutCopiesLeavesTheNamesOut()
+	/**
+	 * A Europass check without a file is refused before anything is read.
+	 *
+	 * @return void
+	 */
+	public function testAEuropassCheckWithoutAFileIsABadRequest(): void {
+		$this->objectService->expects($this->never())->method('find');
+
+		$response = $this->europassController(file: null)->verifyEuropass('cred-eu');
+
+		self::assertSame(400, $response->getStatus());
+		self::assertSame(['valid' => false, 'error' => 'no_file'], $response->getData());
+	}//end testAEuropassCheckWithoutAFileIsABadRequest()
+
+	/**
+	 * An unknown id on the Europass check is a counted guess answered 404.
+	 *
+	 * @return void
+	 */
+	public function testAEuropassCheckOnAnUnknownIdIsA404AndThrottled(): void {
+		[$file] = $this->signedEuropass();
+		$this->objectService->method('find')->willThrowException(new DoesNotExistException('gone'));
+		$this->throttler->expects($this->once())->method('registerAttempt');
+
+		$response = $this->europassController(file: $file)->verifyEuropass('cred-missing');
+
+		self::assertSame(404, $response->getStatus());
+		self::assertSame(['valid' => false, 'error' => 'not_found'], $response->getData());
+	}//end testAEuropassCheckOnAnUnknownIdIsA404AndThrottled()
+
+	/**
+	 * A credential read that yields nothing is a counted guess too.
+	 *
+	 * @return void
+	 */
+	public function testAEuropassCheckOnANullReadIsA404(): void {
+		[$file] = $this->signedEuropass();
+		$this->objectService->method('find')->willReturn(null);
+		$this->throttler->expects($this->once())->method('registerAttempt');
+
+		self::assertSame(404, $this->europassController(file: $file)->verifyEuropass('cred-null')->getStatus());
+	}//end testAEuropassCheckOnANullReadIsA404()
+
+	/**
+	 * A credential without a stored Europass form answers no_europass.
+	 *
+	 * @return void
+	 */
+	public function testACredentialWithoutAStoredEuropassAnswersNoEuropass(): void {
+		[$file, $stored] = $this->signedEuropass();
+		unset($stored['edciPayload']);
+		$this->objectService->method('find')->willReturn($this->stubEntity(data: $stored));
+
+		self::assertSame(
+			['valid' => false, 'error' => 'no_europass'],
+			$this->europassController(file: $file)->verifyEuropass('cred-eu')->getData()
+		);
+	}//end testACredentialWithoutAStoredEuropassAnswersNoEuropass()
+
+	/**
+	 * A failing throttler is logged and never turns the 404 into an error.
+	 *
+	 * @return void
+	 */
+	public function testAFailingThrottlerIsLoggedAndTheAnswerStands(): void {
+		$this->objectService->method('find')->willThrowException(new DoesNotExistException('gone'));
+		$this->throttler->method('registerAttempt')->willThrowException(new RuntimeException('cache down'));
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())
+			->method('warning')
+			->with('CredentialVerifyController: registerAttempt failed: cache down');
+
+		$controller = new CredentialVerifyController(
+			request: $this->createMock(IRequest::class),
+			objectService: $this->objectService,
+			proofs: new JwsProofVerifier($this->keyManagementService),
+			throttler: $this->throttler,
+			logger: $logger,
+			urlGenerator: $this->createMock(IURLGenerator::class),
+		);
+
+		self::assertSame(404, $controller->verify('cred-missing')->getStatus());
+	}//end testAFailingThrottlerIsLoggedAndTheAnswerStands()
+
+	/**
+	 * An OB3 payload without a proof block is accepted as a legacy record.
+	 *
+	 * @return void
+	 */
+	public function testAnOb3PayloadWithoutProofIsAcceptedAsLegacy(): void {
+		$this->keyManagementService->expects($this->never())->method('resolvePublicKeyByFingerprint');
+		$this->objectService->method('find')->willReturn(
+			$this->stubEntity(
+				data: [
+					'lifecycle' => 'issued',
+					'isExpired' => false,
+					'tenant_id' => 'tenant-1',
+					'openbadges3Payload' => ['id' => 'urn:uuid:legacy'],
+				]
+			)
+		);
+
+		self::assertTrue($this->controller->verify('cred-legacy')->getData()['valid']);
+	}//end testAnOb3PayloadWithoutProofIsAcceptedAsLegacy()
 }//end class

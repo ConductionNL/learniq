@@ -16,7 +16,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/peer-and-self-assessment/specs/assignments/spec.md#scenario-submit-is-blocked-when-rubric-coverage-is-incomplete
+ * @spec openspec/specs/assignments/spec.md#scenario-submit-is-blocked-when-rubric-coverage-is-incomplete
  */
 
 declare(strict_types=1);
@@ -24,10 +24,13 @@ declare(strict_types=1);
 namespace OCA\Learniq\Tests\Unit\Lifecycle;
 
 use OCA\OpenRegister\Service\ObjectService;
+use OCA\Learniq\Lifecycle\LearnerCaller;
 use OCA\Learniq\Lifecycle\RubricScoresCompletionGuard;
 use OCA\Learniq\Tests\Support\OrEntityFactory;
+use OCP\IGroupManager;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 
 /**
  * Tests for the RubricScoresCompletionGuard (PeerReview.submit / SelfAssessment.submit).
@@ -67,7 +70,11 @@ class RubricScoresCompletionGuardTest extends TestCase {
 		// and returns ?ObjectEntity. willReturnCallback() hands the closure the
 		// mock's arguments POSITIONALLY, so the closure must mirror that order.
 		$objectService->method('find')->willReturnCallback(
-			function (int|string $id, ?array $_extend = [], bool $files = false, $register = null, $schema = null) use ($assignment, $rubric, $submission) {
+			function (int|string $id, ?ObjectFindOptions $options = null) use ($assignment, $rubric, $submission) {
+				$_extend = $options?->extend ?? [];
+				$files = $options?->files ?? false;
+				$register = $options?->register;
+				$schema = $options?->schema;
 				if ($schema === 'assignment' && $assignment !== null) {
 					return OrEntityFactory::make($assignment, 'assignment');
 				}
@@ -84,7 +91,7 @@ class RubricScoresCompletionGuardTest extends TestCase {
 			}
 		);
 
-		return new RubricScoresCompletionGuard($objectService, $this->createMock(LoggerInterface::class));
+		return new RubricScoresCompletionGuard($objectService, $this->createMock(LoggerInterface::class), new LearnerCaller($this->createMock(IGroupManager::class)));
 	}//end makeGuard()
 
 	/**
@@ -92,7 +99,7 @@ class RubricScoresCompletionGuardTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/peer-and-self-assessment/specs/assignments/spec.md#scenario-a-reviewer-completes-an-assigned-peerreview
+	 * @spec openspec/specs/assignments/spec.md#scenario-a-reviewer-completes-an-assigned-peerreview
 	 */
 	public function testCompleteCoverageAllowsSubmitForPeerReview(): void {
 		$guard = $this->makeGuard(['id' => self::ASSIGNMENT_ID, 'rubricId' => self::RUBRIC_ID], $this->rubric, null);
@@ -109,7 +116,7 @@ class RubricScoresCompletionGuardTest extends TestCase {
 			],
 		];
 
-		self::assertTrue($guard->check($context));
+		self::assertTrue($guard->check($context['object'], 'submit', '')->isAllowed());
 	}//end testCompleteCoverageAllowsSubmitForPeerReview()
 
 	/**
@@ -117,7 +124,7 @@ class RubricScoresCompletionGuardTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/peer-and-self-assessment/specs/assignments/spec.md#scenario-submit-is-blocked-when-rubric-coverage-is-incomplete
+	 * @spec openspec/specs/assignments/spec.md#scenario-submit-is-blocked-when-rubric-coverage-is-incomplete
 	 */
 	public function testIncompleteCoverageBlocksSubmitForPeerReview(): void {
 		$guard = $this->makeGuard(['id' => self::ASSIGNMENT_ID, 'rubricId' => self::RUBRIC_ID], $this->rubric, null);
@@ -133,7 +140,7 @@ class RubricScoresCompletionGuardTest extends TestCase {
 			],
 		];
 
-		self::assertFalse($guard->check($context));
+		self::assertFalse($guard->check($context['object'], 'submit', '')->isAllowed());
 	}//end testIncompleteCoverageBlocksSubmitForPeerReview()
 
 	/**
@@ -142,7 +149,7 @@ class RubricScoresCompletionGuardTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/peer-and-self-assessment/specs/assignments/spec.md#scenario-a-learner-completes-a-self-assessment-after-submitting
+	 * @spec openspec/specs/assignments/spec.md#scenario-a-learner-completes-a-self-assessment-after-submitting
 	 */
 	public function testCompleteCoverageAndValidLearnerAllowsSubmitForSelfAssessment(): void {
 		$guard = $this->makeGuard(
@@ -164,7 +171,7 @@ class RubricScoresCompletionGuardTest extends TestCase {
 			],
 		];
 
-		self::assertTrue($guard->check($context));
+		self::assertTrue($guard->check($context['object'], 'submit', '')->isAllowed());
 	}//end testCompleteCoverageAndValidLearnerAllowsSubmitForSelfAssessment()
 
 	/**
@@ -173,7 +180,7 @@ class RubricScoresCompletionGuardTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/peer-and-self-assessment/specs/assignments/spec.md#requirement-self-assessment-lets-a-learner-score-their-own-submission-against-the-assignments-rubric
+	 * @spec openspec/specs/assignments/spec.md#requirement-self-assessment-lets-a-learner-score-their-own-submission-against-the-assignments-rubric
 	 */
 	public function testLearnerNotOnSubmissionBlocksSubmitForSelfAssessment(): void {
 		$guard = $this->makeGuard(
@@ -195,7 +202,7 @@ class RubricScoresCompletionGuardTest extends TestCase {
 			],
 		];
 
-		self::assertFalse($guard->check($context));
+		self::assertFalse($guard->check($context['object'], 'submit', '')->isAllowed());
 	}//end testLearnerNotOnSubmissionBlocksSubmitForSelfAssessment()
 
 	/**
@@ -215,7 +222,7 @@ class RubricScoresCompletionGuardTest extends TestCase {
 			],
 		];
 
-		self::assertTrue($guard->check($context));
+		self::assertTrue($guard->check($context['object'], 'submit', '')->isAllowed());
 	}//end testNoRubricOnAssignmentAllowsSubmitWithEmptyScores()
 
 	/**
@@ -227,6 +234,160 @@ class RubricScoresCompletionGuardTest extends TestCase {
 		$guard = $this->makeGuard(null, null, null);
 		$context = ['object' => ['id' => 'pr-1', 'reviewerId' => 'teacher-uid', 'rubricScores' => []]];
 
-		self::assertFalse($guard->check($context));
+		self::assertFalse($guard->check($context['object'], 'submit', '')->isAllowed());
 	}//end testMissingAssignmentIdFailsClosed()
+
+	/**
+	 * A guard over recording doubles: every find (schema and id) and every
+	 * info line lands in $calls, in order.
+	 *
+	 * @param array<string,array<string,mixed>> $rows   "schema:id" => the stored row.
+	 * @param \ArrayObject<int,mixed>            $calls  Filled as the guard runs.
+	 * @param bool                              $admin  Whether the caller is an admin.
+	 *
+	 * @return RubricScoresCompletionGuard
+	 */
+	private function recordingGuard(array $rows, \ArrayObject $calls, bool $admin = false): RubricScoresCompletionGuard {
+		$objectService = $this->createMock(ObjectService::class);
+		$objectService->method('find')->willReturnCallback(
+			static function (int|string $id, ?ObjectFindOptions $options = null) use ($rows, $calls) {
+				$_extend = $options?->extend ?? [];
+				$files = $options?->files ?? false;
+				$register = $options?->register;
+				$schema = $options?->schema;
+				$calls[] = 'find ' . $register . '/' . $schema . '/' . $id;
+				$row = ($rows[$schema . ':' . $id] ?? null);
+				if ($row === null) {
+					return null;
+				}
+
+				return OrEntityFactory::make($row, (string)$schema);
+			}
+		);
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->method('info')->willReturnCallback(
+			static function (string $message, array $context = []) use ($calls): void {
+				$calls[] = 'info ' . $message . ' ' . json_encode($context);
+			}
+		);
+		$groups = $this->createMock(IGroupManager::class);
+		$groups->method('isAdmin')->willReturn($admin);
+
+		return new RubricScoresCompletionGuard($objectService, $logger, new LearnerCaller($groups));
+	}//end recordingGuard()
+
+	/**
+	 * Run check() and return the verdict message (null when allowed) followed by the calls.
+	 *
+	 * @param array<string,array<string,mixed>> $rows   The stored rows.
+	 * @param array<string,mixed>               $object The row being submitted.
+	 * @param string                            $userId The caller.
+	 *
+	 * @return array<int,mixed>
+	 */
+	private function submitThrough(array $rows, array $object, string $userId = 'pupil'): array {
+		$calls   = new \ArrayObject();
+		$verdict = $this->recordingGuard(rows: $rows, calls: $calls)->check($object, 'submit', $userId);
+		$message = null;
+		if ($verdict->isAllowed() === false) {
+			$message = $verdict->getMessage();
+		}
+
+		return array_merge([$message], $calls->getArrayCopy());
+	}//end submitThrough()
+
+	/**
+	 * The coverage half: every lookup, log line and verdict is exact.
+	 *
+	 * @return void
+	 */
+	public function testEachCoverageOutcomeIsExact(): void {
+		$deny = 'Score every rubric criterion before submitting.';
+		$review = ['uuid' => 'pr-9', 'reviewerId' => 'pupil', 'assignmentId' => 'a1', 'rubricScores' => []];
+
+		self::assertSame(
+			[$deny, 'info [RubricScoresCompletionGuard] {id} has no assignmentId — denying submit (fail closed). {"id":"pr-9"}'],
+			$this->submitThrough([], ['assignmentId' => ''] + $review)
+		);
+		self::assertSame([null, 'find learniq/assignment/a1'], $this->submitThrough([], $review));
+		self::assertSame([null, 'find learniq/assignment/a1'], $this->submitThrough(['assignment:a1' => ['rubricId' => '']], $review));
+		self::assertSame(
+			[null, 'find learniq/assignment/a1', 'find learniq/rubric/r1'],
+			$this->submitThrough(['assignment:a1' => ['rubricId' => 'r1']], $review)
+		);
+
+		$rows = [
+			'assignment:a1' => ['rubricId' => 'r1'],
+			'rubric:r1' => ['criteria' => ['junk', ['levels' => []], ['criterionId' => 5], ['criterionId' => 'b']]],
+		];
+		self::assertSame(
+			[
+				$deny,
+				'find learniq/assignment/a1',
+				'find learniq/rubric/r1',
+				'info [RubricScoresCompletionGuard] {id} rubricScores does not cover every criterionId of the linked Rubric — blocking submit. {"id":"pr-9"}',
+			],
+			$this->submitThrough($rows, ['rubricScores' => [['criterionId' => 5], 'junk']] + $review)
+		);
+		self::assertSame(
+			[null, 'find learniq/assignment/a1', 'find learniq/rubric/r1'],
+			$this->submitThrough($rows, ['rubricScores' => [['criterionId' => 'b'], ['criterionId' => '5']]] + $review)
+		);
+	}//end testEachCoverageOutcomeIsExact()
+
+	/**
+	 * The self-assessment half: who may submit, and the learner-on-submission
+	 * check with every way it fails closed.
+	 *
+	 * @return void
+	 */
+	public function testEachSelfAssessmentOutcomeIsExact(): void {
+		$deny = 'Score every rubric criterion before submitting.';
+		$log = 'info [RubricScoresCompletionGuard] {id} learnerId is not a member of the linked Submission.learnerIds — blocking submit. {"id":"sa-1"}';
+		$self = ['id' => 'sa-1', 'learnerId' => 'pupil', 'submissionId' => 's1', 'assignmentId' => 'a1', 'rubricScores' => []];
+
+		self::assertSame(['Only the person this assessment belongs to can submit it.'], $this->submitThrough([], $self, 'other'));
+		self::assertSame([$deny, 'find learniq/assignment/a1', $log], $this->submitThrough([], ['submissionId' => ''] + $self));
+		self::assertSame([$deny, 'find learniq/assignment/a1', $log], $this->submitThrough([], ['learnerId' => null] + $self, ''));
+		self::assertSame([$deny, 'find learniq/assignment/a1', 'find learniq/submission/s1', $log], $this->submitThrough([], $self));
+		self::assertSame(
+			[$deny, 'find learniq/assignment/a1', 'find learniq/submission/s1', $log],
+			$this->submitThrough(['submission:s1' => ['learnerIds' => 'pupil']], $self)
+		);
+		self::assertSame(
+			[$deny, 'find learniq/assignment/a1', 'find learniq/submission/s1', $log],
+			$this->submitThrough(['submission:s1' => ['learnerIds' => ['someone']]], $self)
+		);
+		self::assertSame(
+			[null, 'find learniq/assignment/a1', 'find learniq/submission/s1'],
+			$this->submitThrough(['submission:s1' => ['learnerIds' => ['x', 'pupil']]], $self)
+		);
+
+		$calls = new \ArrayObject();
+		$admin = $this->recordingGuard(rows: ['submission:s1' => ['learnerIds' => ['pupil']]], calls: $calls, admin: true);
+		self::assertTrue($admin->check($self, 'submit', 'root')->isAllowed());
+	}//end testEachSelfAssessmentOutcomeIsExact()
+
+	/**
+	 * Through checkTransition() the ownership fields come from the stored
+	 * review: a payload that drops its assignmentId is judged on the stored one.
+	 *
+	 * @return void
+	 */
+	public function testTheStoredReviewNamesTheAssignment(): void {
+		$guard = $this->makeGuard(['id' => self::ASSIGNMENT_ID, 'rubricId' => self::RUBRIC_ID], $this->rubric, null);
+		$payload = [
+			'id' => 'pr-1',
+			'rubricScores' => [
+				['criterionId' => 'structure', 'levelId' => 'good', 'points' => 3],
+				['criterionId' => 'analysis', 'levelId' => 'good', 'points' => 3],
+				['criterionId' => 'conclusion', 'levelId' => 'good', 'points' => 3],
+			],
+		];
+		$stored = new \OCA\OpenRegister\Db\ObjectEntity();
+		$stored->setObject(['id' => 'pr-1', 'assignmentId' => self::ASSIGNMENT_ID, 'reviewerId' => 'teacher-uid']);
+
+		self::assertFalse($guard->check($payload, 'submit', '')->isAllowed(), 'the payload alone names no assignment');
+		self::assertTrue($guard->checkTransition(new \OCA\OpenRegister\Lifecycle\LifecycleGuardContext(object: $payload, stored: $stored, action: 'submit', userId: ''))->isAllowed());
+	}//end testTheStoredReviewNamesTheAssignment()
 }//end class

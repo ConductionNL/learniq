@@ -29,6 +29,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\Learniq\Service\PointEngagementEvaluator;
+use OCA\Learniq\BackgroundJob\ActorForwarding;
 use OCA\Learniq\BackgroundJob\LearnerEngagementRollupJob;
 use OCA\OpenRegister\Service\Deferral\DeferredListenerContext;
 use OCA\OpenRegister\Service\OrganisationService;
@@ -40,6 +41,7 @@ use OCA\Learniq\Tests\Support\OrEntityFactory;
 use OCP\AppFramework\Utility\ITimeFactory;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
  * Tests for LearnerEngagementRollupHandler::handle().
@@ -56,9 +58,9 @@ class LearnerEngagementRollupJobTest extends TestCase {
 	/**
 	 * Existing LearnerEngagement row to return from findAll(), or null.
 	 *
-	 * @var array<string,mixed>|null
+	 * @var array<string,mixed>|ObjectEntity|null
 	 */
-	private ?array $existingEngagement = null;
+	private array|ObjectEntity|null $existingEngagement = null;
 
 	/**
 	 * Active streak-milestone PointRule rows to return from findAll().
@@ -142,11 +144,11 @@ class LearnerEngagementRollupJobTest extends TestCase {
 
 		$objectService->method('findAll')->willReturnCallback(
 			function (array $config) {
-				if ($config['schema'] === 'learner-engagement') {
+				if ($config['filters']['schema'] === 'learner-engagement') {
 					return $this->existingEngagement === null ? [] : [$this->existingEngagement];
 				}
 
-				if ($config['schema'] === 'point-rule') {
+				if ($config['filters']['schema'] === 'point-rule') {
 					return $this->streakRules;
 				}
 
@@ -155,7 +157,10 @@ class LearnerEngagementRollupJobTest extends TestCase {
 		);
 
 		$objectService->method('saveObject')->willReturnCallback(
-			function (array|ObjectEntity $object, ?array $extend = [], $register = null, $schema = null): ObjectEntity {
+			function (array|ObjectEntity $object, ObjectSaveOptions $options = new ObjectSaveOptions()): ObjectEntity {
+				$extend = $options->extend ?? [];
+				$register = $options->target->register;
+				$schema = $options->target->schema;
 				$data = ($object instanceof ObjectEntity) ? $object->jsonSerialize() : $object;
 				$this->savedObjects[] = [
 					'register' => (string)$register,
@@ -181,10 +186,12 @@ class LearnerEngagementRollupJobTest extends TestCase {
 		$timeFactory->method('getDateTime')->willReturn($now);
 
 		return new LearnerEngagementRollupJob(
-			$this->createMock(ITimeFactory::class),
-			$this->createMock(IUserSession::class),
-			$this->createMock(IUserManager::class),
-			$this->createMock(OrganisationService::class),
+			new ActorForwarding(
+				time: $this->createMock(ITimeFactory::class),
+				userSession: $this->createMock(IUserSession::class),
+				userManager: $this->createMock(IUserManager::class),
+				organisation: $this->createMock(OrganisationService::class)
+			),
 			new NullLogger(),
 			$objectService,
 			$evaluator,
@@ -488,4 +495,33 @@ class LearnerEngagementRollupJobTest extends TestCase {
 
 	}//end testNoForwardStreakProgressAwardsNoBonus()
 
+	/**
+	 * An engagement row and rules read back as entities are serialised; a milestone the streak had
+	 * already passed awards nothing, the one it just crossed awards its bonus.
+	 *
+	 * @return void
+	 */
+	public function testEntityRowsAndAnAlreadyPassedMilestone(): void {
+		$this->existingEngagement = OrEntityFactory::make(['learnerId' => 'learner-1', 'tenant_id' => 'tenant-a', 'currentStreakDays' => 6, 'note' => 'kept'], 'learner-engagement');
+		$this->evaluatorResult    = [
+			'totalPoints' => 30.0,
+			'levelId' => null,
+			'currentStreakDays' => 7,
+			'longestStreakDays' => 7,
+			'lastActivityDate' => '2026-07-15',
+		];
+		$this->streakRules = [
+			['id' => 'rule-streak-3', 'points' => 5, 'milestoneDays' => 3],
+			OrEntityFactory::make(['id' => 'rule-streak-7', 'points' => 20, 'milestoneDays' => 7], 'point-rule'),
+		];
+
+		$this->runOne(
+			$this->makeHandler(now: new DateTime('2026-07-15 10:00:00', new DateTimeZone('Europe/Amsterdam'))),
+			['learnerId' => 'learner-1', 'tenantId' => 'tenant-a', 'sourceKind' => 'submission']
+		);
+
+		self::assertSame('kept', $this->savesFor('learner-engagement')[0]['object']['note']);
+		self::assertSame(['rule-streak-7'], array_map(static fn (array $save): string => $save['object']['pointRuleId'], $this->savesFor('point-award')));
+
+	}//end testEntityRowsAndAnAlreadyPassedMilestone()
 }//end class

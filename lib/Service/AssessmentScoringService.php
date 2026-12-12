@@ -30,8 +30,10 @@ declare(strict_types=1);
 namespace OCA\Learniq\Service;
 
 use InvalidArgumentException;
+use OCA\Learniq\Kernel\Contracts\AssessmentScoringHandlerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Service\ObjectService;
-use OCA\Learniq\Lifecycle\AssessmentScoringHandler;
 use OCP\IGroupManager;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
@@ -40,8 +42,8 @@ use RuntimeException;
 /**
  * Provides a single public entry-point for auto-scoring an AssessmentResult.
  *
- * Delegates all scoring logic to AssessmentScoringHandler (the lifecycle guard/handler
- * that also runs on the submit transition). After scoring, persists the updated
+ * Delegates all scoring logic to AssessmentScoringHandler::score() (the same scoring
+ * the submit transition's AssessmentAutoScoreAction runs). After scoring, persists the updated
  * responses via ObjectService::saveObject().
  */
 class AssessmentScoringService {
@@ -55,7 +57,7 @@ class AssessmentScoringService {
 	 * Constructor.
 	 *
 	 * @param ObjectService $objectService OR object service for fetching and saving objects.
-	 * @param AssessmentScoringHandler $scoringHandler The scoring logic implementation.
+	 * @param AssessmentScoringHandlerInterface $scoringHandler The scoring logic implementation.
 	 * @param LoggerInterface $logger PSR logger.
 	 * @param IGroupManager $groupManager NC group manager for admin-role check.
 	 * @param IUserSession $userSession NC user session for caller identity.
@@ -64,7 +66,7 @@ class AssessmentScoringService {
 	 */
 	public function __construct(
 		private readonly ObjectService $objectService,
-		private readonly AssessmentScoringHandler $scoringHandler,
+		private readonly AssessmentScoringHandlerInterface $scoringHandler,
 		private readonly LoggerInterface $logger,
 		private readonly IGroupManager $groupManager,
 		private readonly IUserSession $userSession,
@@ -103,9 +105,11 @@ class AssessmentScoringService {
 
 		$results = $this->objectService->findAll(
 			[
-				'register' => self::LEARNIQ_REGISTER,
-				'schema' => 'assessment-result',
-				'filters' => ['uuid' => $assessmentResultId],
+				'ids' => [$assessmentResultId],
+				'filters' => [
+					'register' => self::LEARNIQ_REGISTER,
+					'schema' => 'assessment-result',
+				],
 				'limit' => 1,
 			]
 		);
@@ -122,22 +126,15 @@ class AssessmentScoringService {
 			$resultObject = $raw->jsonSerialize();
 		}
 
-		// Wrap in a transition context matching the handler contract.
-		$transitionContext = [
-			'object' => $resultObject,
-			'transition' => 'score',
-			'from' => $resultObject['lifecycle'] ?? 'submitted',
-			'to' => $resultObject['lifecycle'] ?? 'submitted',
-		];
-
-		$this->scoringHandler->check($transitionContext);
+		// An unresolvable parent Assessment scores nothing; the result is saved
+		// as it was, exactly as before the guard stopped writing into a context.
+		$scored = ($this->scoringHandler->score(result: $resultObject) ?? $resultObject);
 
 		// #194/#223: use named args so saveObject picks the correct register/schema
 		// from the stored state rather than relying on positional stale-state fallback.
 		$this->objectService->saveObject(
-			register: self::LEARNIQ_REGISTER,
-			schema: 'assessment-result',
-			object: $transitionContext['object']
+			object: $scored,
+			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: self::LEARNIQ_REGISTER, schema: 'assessment-result'))
 		);
 
 		$this->logger->info(

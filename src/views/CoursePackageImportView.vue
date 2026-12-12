@@ -2,8 +2,8 @@
   CoursePackageImportView.vue
   Custom page component for the CoursePackageImportView manifest page (type: custom).
 
-  Uploads an IMS Common Cartridge 1.3 (.imscc/.zip) or Moodle backup (.mbz)
-  course package via CoursePackageImportController, then renders the returned
+  Uploads an IMS Common Cartridge 1.3 (.imscc/.zip), Moodle backup (.mbz) or
+  SCORM 1.2/2004 (.zip) course package via CoursePackageImportController, then renders the returned
   CoursePackageImportReport's entries table — the structural anti-Canvas
   promise: every source-package resource's outcome (imported/degraded/dropped)
   is shown, filterable, never a silent omission.
@@ -14,28 +14,31 @@
   SPDX-License-Identifier: EUPL-1.2
   Copyright (C) 2026 Conduction B.V.
 
-  @spec openspec/changes/course-package-import-export/specs/course-management/spec.md#requirement-course-package-frontend-is-declarative-with-one-named-custom-view-for-the-import-report
-  @spec openspec/changes/course-package-import-export/specs/course-management/spec.md#scenario-an-instructional-designer-uploads-a-package-and-sees-the-report
+  @spec openspec/specs/course-management/spec.md#requirement-course-package-frontend-is-declarative-with-one-named-custom-view-for-the-import-report
+  @spec openspec/changes/archive/2026-11-24-content-scorm-package-upload/tasks.md#task-3.1
+  @spec openspec/specs/course-management/spec.md#scenario-an-instructional-designer-uploads-a-package-and-sees-the-report
+  @spec openspec/specs/course-management/spec.md#requirement-nothing-is-extracted-until-the-teacher-confirms-one-file-on-the-review-page
 -->
 
 <template>
-	<div class="course-package-import">
+	<div class="course-package-import lq-board-page">
 		<header class="course-package-import__header">
-			<h2 class="course-package-import__heading">
-				{{ t('learniq', 'Import course package') }}
-			</h2>
+			<CnPageHeader :title="t('learniq', 'Import course package')" />
 			<p class="course-package-import__intro">
 				{{
 					t(
 						'learniq',
-						'Upload an IMS Common Cartridge 1.3 (.imscc/.zip) or Moodle backup (.mbz) package. Every resource in the package is reported — imported, degraded, or dropped — nothing is silently lost.',
+						'Upload an IMS Common Cartridge 1.3 (.imscc/.zip), a Moodle backup (.mbz) or a SCORM 1.2 or 2004 package (.zip). Every resource in the package is reported — imported, degraded, or dropped — nothing is silently lost.',
 					)
 				}}
 			</p>
 		</header>
 
 		<!-- Upload form -->
-		<div v-if="!report" class="course-package-import__upload">
+		<CnDetailCard
+			v-if="!report"
+			:title="t('learniq', 'Upload a package')"
+			class="course-package-import__upload">
 			<label class="course-package-import__label" for="course-package-file">
 				{{ t('learniq', 'Course package file') }}
 			</label>
@@ -67,10 +70,10 @@
 			<p v-if="uploadError" role="alert" class="course-package-import__error">
 				{{ uploadError }}
 			</p>
-		</div>
+		</CnDetailCard>
 
 		<!-- Report -->
-		<div v-else class="course-package-import__report">
+		<CnDetailCard v-else class="course-package-import__report">
 			<div
 				class="course-package-import__summary"
 				:class="`course-package-import__summary--${report.lifecycle}`"
@@ -165,15 +168,33 @@
 			<button class="button-vue" @click="reset">
 				{{ t('learniq', 'Import another package') }}
 			</button>
-		</div>
+		</CnDetailCard>
+
+		<!-- office-file-lesson-onboarding: Word and PowerPoint lessons from the
+		     teacher's onboarding folder, confirmed one file at a time (D17). -->
+		<LessonOnboardingPanel class="course-package-import__onboarding" />
 	</div>
 </template>
 
 <script>
+import { CnDetailCard, CnPageHeader } from '@conduction/nextcloud-vue'
 import { generateUrl } from '@nextcloud/router'
+import LessonOnboardingPanel from '../components/lesson/LessonOnboardingPanel.vue'
+import {
+	emptyImportState,
+	entriesWithOutcome,
+	pickedFileState,
+	postImportFile,
+} from '../utils/importUpload.js'
 
 export default {
 	name: 'CoursePackageImportView',
+
+	components: {
+		CnDetailCard,
+		CnPageHeader,
+		LessonOnboardingPanel,
+	},
 
 	data() {
 		return {
@@ -191,7 +212,7 @@ export default {
 		 * Human-readable lifecycle summary line.
 		 *
 		 * @return {string} Localised summary text.
-		 * @spec openspec/changes/course-package-import-export/specs/course-management/spec.md#scenario-an-instructional-designer-uploads-a-package-and-sees-the-report
+		 * @spec openspec/specs/course-management/spec.md#scenario-an-instructional-designer-uploads-a-package-and-sees-the-report
 		 */
 		lifecycleLabel() {
 			if (!this.report) return ''
@@ -216,12 +237,10 @@ export default {
 		 * Report entries filtered by the selected outcome.
 		 *
 		 * @return {Array<object>} Filtered entries.
-		 * @spec openspec/changes/course-package-import-export/specs/course-management/spec.md#scenario-an-instructional-designer-uploads-a-package-and-sees-the-report
+		 * @spec openspec/specs/course-management/spec.md#scenario-an-instructional-designer-uploads-a-package-and-sees-the-report
 		 */
 		filteredEntries() {
-			const entries = this.report?.entries ?? []
-			if (this.outcomeFilter === 'all') return entries
-			return entries.filter((entry) => entry.outcome === this.outcomeFilter)
+			return entriesWithOutcome(this.report, this.outcomeFilter)
 		},
 	},
 
@@ -231,20 +250,17 @@ export default {
 		 *
 		 * @param {Event} event The change event.
 		 * @return {void}
-		 * @spec openspec/changes/course-package-import-export/specs/course-management/spec.md#scenario-an-instructional-designer-uploads-a-package-and-sees-the-report
+		 * @spec openspec/specs/course-management/spec.md#scenario-an-instructional-designer-uploads-a-package-and-sees-the-report
 		 */
 		onFileSelected(event) {
-			const file = event.target.files?.[0] ?? null
-			this.selectedFile = file
-			this.selectedFileName = file ? file.name : ''
-			this.uploadError = null
+			Object.assign(this, pickedFileState(event))
 		},
 
 		/**
 		 * Upload the selected package and render the resulting report.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/course-package-import-export/specs/course-management/spec.md#scenario-an-instructional-designer-uploads-a-package-and-sees-the-report
+		 * @spec openspec/specs/course-management/spec.md#scenario-an-instructional-designer-uploads-a-package-and-sees-the-report
 		 */
 		async uploadPackage() {
 			if (!this.selectedFile) return
@@ -256,24 +272,10 @@ export default {
 			formData.append('file', this.selectedFile)
 
 			try {
-				const url = generateUrl(
-					'/apps/learniq/api/course-management/course-package-import',
+				this.report = await postImportFile(
+					generateUrl('/apps/learniq/api/course-management/course-package-import'),
+					formData,
 				)
-				const resp = await fetch(url, {
-					method: 'POST',
-					headers: {
-						'OCS-APIREQUEST': 'true',
-						requesttoken: window.OC?.requestToken ?? '',
-					},
-					body: formData,
-				})
-
-				const json = await resp.json()
-				if (!resp.ok) {
-					throw new Error(json.error ?? `Import failed: ${resp.status}`)
-				}
-
-				this.report = json
 			} catch (err) {
 				this.uploadError = this.t(
 					'learniq',
@@ -290,14 +292,10 @@ export default {
 		 * Reset the view to upload another package.
 		 *
 		 * @return {void}
-		 * @spec openspec/changes/course-package-import-export/specs/course-management/spec.md#scenario-an-instructional-designer-uploads-a-package-and-sees-the-report
+		 * @spec openspec/specs/course-management/spec.md#scenario-an-instructional-designer-uploads-a-package-and-sees-the-report
 		 */
 		reset() {
-			this.report = null
-			this.selectedFile = null
-			this.selectedFileName = ''
-			this.outcomeFilter = 'all'
-			this.uploadError = null
+			Object.assign(this, emptyImportState())
 			if (this.$refs.fileInput) {
 				this.$refs.fileInput.value = ''
 			}
@@ -307,19 +305,6 @@ export default {
 </script>
 
 <style scoped>
-.course-package-import {
-	max-width: 960px;
-	margin: 0 auto;
-	padding: var(--default-grid-baseline, 8px)
-		calc(var(--default-grid-baseline, 8px) * 2);
-}
-
-.course-package-import__heading {
-	font-size: var(--default-font-size, 15px);
-	font-weight: bold;
-	margin-bottom: calc(var(--default-grid-baseline, 8px));
-}
-
 .course-package-import__intro {
 	color: var(--color-text-maxcontrast);
 	margin-bottom: calc(var(--default-grid-baseline, 8px) * 2);
@@ -341,7 +326,7 @@ export default {
 }
 
 .course-package-import__error {
-	color: var(--color-error);
+	color: var(--color-error-text);
 	margin-top: var(--default-grid-baseline, 8px);
 }
 
@@ -412,17 +397,23 @@ export default {
 
 .course-package-import__badge--imported {
 	background: var(--color-success);
-	color: var(--color-primary-element-text, #fff);
+	color: var(--color-success-text);
 }
 
 .course-package-import__badge--degraded {
 	background: var(--color-warning);
-	color: var(--color-primary-element-text, #fff);
+	color: var(--color-warning-text);
 }
 
 .course-package-import__badge--dropped {
 	background: var(--color-error);
-	color: var(--color-primary-element-text, #fff);
+	color: var(--color-error-text);
+}
+
+.course-package-import__onboarding {
+	margin-top: calc(var(--default-grid-baseline, 4px) * 8);
+	padding-top: calc(var(--default-grid-baseline, 4px) * 6);
+	border-top: 1px solid var(--color-border);
 }
 
 .course-package-import__empty {

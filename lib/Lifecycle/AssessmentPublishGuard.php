@@ -3,6 +3,9 @@
 /**
  * Learniq Assessment Publish Guard
  *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ *
  * Lifecycle guard for the Assessment schema's `publish` transition. Enforces that:
  * 1. The assessment has a resolvable item source: either itemRefs is non-empty
  *    (itemSelectionMode `fixed`), or itemPoolConfig.itemBankId resolves to an
@@ -51,24 +54,24 @@
  * @copyright 2024 Conduction B.V.
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
- * SPDX-License-Identifier: EUPL-1.2
- *
  * @version GIT: <git-id>
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/ai-feature-delegate-to-hermiq/specs/ai-surface/spec.md
- * @spec openspec/changes/sovereign-ai-guarantee/specs/ai-locality-guarantee/spec.md#requirement-the-system-must-refuse-to-let-an-ai-assisted-feature-take-effect-when-its-verified-or-unverified-locality-violates-the-school-s-policy
+ * @spec openspec/specs/ai-surface/spec.md
+ * @spec openspec/specs/ai-locality-guarantee/spec.md#requirement-the-system-must-refuse-to-let-an-ai-assisted-feature-take-effect-when-its-verified-or-unverified-locality-violates-the-school-s-policy
  */
 
 declare(strict_types=1);
 
 namespace OCA\Learniq\Lifecycle;
 
+use OCA\Learniq\Kernel\Contracts\AiLocalityClassifierInterface;
+use OCA\Learniq\Kernel\Contracts\ItemPoolFilterInterface;
+use OCA\Learniq\Kernel\Contracts\SovereigntyPolicyServiceInterface;
+use OCA\OpenRegister\Lifecycle\GuardResult;
+use OCA\OpenRegister\Lifecycle\LifecycleGuardInterface;
 use OCA\OpenRegister\Service\ObjectService;
-use OCA\Learniq\Service\AiLocalityClassifier;
-use OCA\Learniq\Service\ItemPoolFilter;
-use OCA\Learniq\Service\SovereigntyPolicyService;
 use OCP\App\IAppManager;
 use Psr\Log\LoggerInterface;
 
@@ -87,10 +90,18 @@ use Psr\Log\LoggerInterface;
  *   ({@see AiLocalityClassifier}) MUST also comply with the school's
  *   {@see SovereigntyPolicyService} `SovereigntyPolicy` (sovereign-ai-guarantee).
  *
- * @spec openspec/changes/assessment-item-pools-and-analysis/specs/assessment/spec.md#requirement-publishing-an-assessment-requires-a-resolvable-item-source
- * @spec openspec/changes/sovereign-ai-guarantee/specs/ai-locality-guarantee/spec.md#requirement-the-system-must-refuse-to-let-an-ai-assisted-feature-take-effect-when-its-verified-or-unverified-locality-violates-the-school-s-policy
+ * @spec openspec/specs/assessment/spec.md#requirement-publishing-an-assessment-requires-a-resolvable-item-source
+ * @spec openspec/specs/ai-locality-guarantee/spec.md#requirement-the-system-must-refuse-to-let-an-ai-assisted-feature-take-effect-when-its-verified-or-unverified-locality-violates-the-school-s-policy
+ * @spec openspec/specs/platform-properties/spec.md#REQ-PLAT-003
  */
-class AssessmentPublishGuard {
+class AssessmentPublishGuard implements LifecycleGuardInterface {
+
+	/**
+	 * Reason shown to the caller when the transition is refused.
+	 *
+	 * @var string
+	 */
+	private const DENIAL = 'This assessment has no usable item source or its AI proctoring review is not allowed, so it can not be published.';
 
 	/**
 	 * App id of the central AI governance app (Hermiq).
@@ -124,10 +135,10 @@ class AssessmentPublishGuard {
 	 *                                     lookup and, since
 	 *                                     assessment-item-pools-and-analysis, the
 	 *                                     random-draw item-pool resolvability check.
-	 * @param ItemPoolFilter $poolFilter Pool filter/variant-grouping collaborator (assessment-item-pools-and-analysis).
+	 * @param ItemPoolFilterInterface $poolFilter Pool filter/variant-grouping collaborator (assessment-item-pools-and-analysis).
 	 * @param IAppManager $appManager Used to tell "Hermiq absent" from "feature not enabled".
-	 * @param AiLocalityClassifier $localityClassifier Derives the active AI provider's locality verdict (sovereign-ai-guarantee).
-	 * @param SovereigntyPolicyService $policyService Evaluates the locality verdict against the
+	 * @param AiLocalityClassifierInterface $localityClassifier Derives the active AI provider's locality verdict (sovereign-ai-guarantee).
+	 * @param SovereigntyPolicyServiceInterface $policyService Evaluates the locality verdict against the
 	 *                                                school's SovereigntyPolicy (sovereign-ai-guarantee).
 	 * @param LoggerInterface $logger PSR logger.
 	 *
@@ -135,67 +146,105 @@ class AssessmentPublishGuard {
 	 */
 	public function __construct(
 		private readonly ObjectService $objectService,
-		private readonly ItemPoolFilter $poolFilter,
+		private readonly ItemPoolFilterInterface $poolFilter,
 		private readonly IAppManager $appManager,
-		private readonly AiLocalityClassifier $localityClassifier,
-		private readonly SovereigntyPolicyService $policyService,
+		private readonly AiLocalityClassifierInterface $localityClassifier,
+		private readonly SovereigntyPolicyServiceInterface $policyService,
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
 
 	/**
-	 * OR lifecycle guard entry-point.
+	 * Authorise or deny the transition this guard is named on (LifecycleGuardInterface).
+	 *
+	 * @param array<string,mixed> $object The object at its target state, transition inputs merged in.
+	 * @param string $action The transition action being applied.
+	 * @param string $userId The uid of the caller.
+	 *
+	 * @return GuardResult Allow, or deny with the reason shown to the caller.
+	 *
+	 * @spec openspec/specs/ai-surface/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The signature is LifecycleGuardInterface's.
+	 */
+	public function check(array $object, string $action, string $userId): GuardResult {
+		if ($this->allows(object: $object) === true) {
+			return GuardResult::allow();
+		}
+
+		return GuardResult::deny(self::DENIAL);
+	}//end check()
+
+	/**
+	 * The rule behind check(), answered as a boolean.
 	 *
 	 * Called by OpenRegister's lifecycle engine before executing the `publish`
 	 * transition on an Assessment object.
 	 *
-	 * @param array<string,mixed> $transitionContext Context provided by OR's lifecycle engine:
-	 *                                               - 'object'     : the Assessment data array
-	 *                                               - 'transition' : 'publish'
-	 *                                               - 'from'       : 'draft'
-	 *                                               - 'to'         : 'published'
+	 * @param array<string,mixed> $object The object at its target state, transition inputs merged in.
 	 *
 	 * @return bool True if the Assessment may be published; false blocks the transition (HTTP 422).
 	 *
-	 * @spec openspec/changes/ai-feature-delegate-to-hermiq/specs/ai-surface/spec.md
+	 * @spec openspec/specs/ai-surface/spec.md
 	 */
-	public function check(array &$transitionContext): bool {
-		$object = $transitionContext['object'] ?? [];
-
+	private function allows(array $object): bool {
 		if ($this->hasResolvableItemSource(assessment: $object) === false) {
 			return false;
 		}
 
-		$proctoring = $object['proctoring'] ?? null;
-		$flagReviewMode = null;
-		if (is_array($proctoring) === true) {
-			$flagReviewMode = $proctoring['flagReviewMode'] ?? 'manual';
-		}
-
-		if ($flagReviewMode !== 'ai-assisted') {
+		if ($this->flagReviewMode(assessment: $object) !== 'ai-assisted') {
 			return true;
 		}
 
-		// AI-assisted proctoring is a high-risk AI use — its DPO gate is governed
-		// centrally by Hermiq (ADR-005). Fail closed when Hermiq is unavailable.
-		if ($this->appManager->isInstalled(self::HERMIQ_APP_ID) === false) {
-			$this->logger->info(
-				'[AssessmentPublishGuard] flagReviewMode is ai-assisted but the Hermiq governance '
-				. 'app is not installed; blocking publish. Install and enable Hermiq, then have the '
-				. 'DPO enable the "{slug}" AI feature (ADR-005 DPO gate).',
-				['slug' => self::AI_PROCTOR_SLUG]
-			);
-			return false;
+		return $this->hermiqInstalled() === true
+			&& $this->aiProctorFeatureEnabled() === true
+			&& $this->providerLocalityAccepted() === true;
+	}//end allows()
+
+	/**
+	 * The proctoring flag-review mode: null without a proctoring block,
+	 * `manual` when the block names none.
+	 *
+	 * @param array<string,mixed> $assessment The Assessment.
+	 *
+	 * @return mixed
+	 */
+	private function flagReviewMode(array $assessment): mixed {
+		$proctoring = $assessment['proctoring'] ?? null;
+		if (is_array($proctoring) === false) {
+			return null;
 		}
 
-		$aiFeatures = $this->objectService->findAll(
-			[
-				'register' => self::HERMIQ_REGISTER,
-				'schema' => self::HERMIQ_AI_FEATURE_SCHEMA,
-				'filters' => ['slug' => self::AI_PROCTOR_SLUG, 'lifecycle' => 'enabled'],
-				'limit' => 1,
-			]
+		return $proctoring['flagReviewMode'] ?? 'manual';
+	}//end flagReviewMode()
+
+	/**
+	 * AI-assisted proctoring is a high-risk AI use — its DPO gate is governed
+	 * centrally by Hermiq (ADR-005). Fail closed when Hermiq is unavailable.
+	 *
+	 * @return bool
+	 */
+	private function hermiqInstalled(): bool {
+		if ($this->appManager->isInstalled(self::HERMIQ_APP_ID) === true) {
+			return true;
+		}
+
+		$this->logger->info(
+			'[AssessmentPublishGuard] flagReviewMode is ai-assisted but the Hermiq governance '
+			. 'app is not installed; blocking publish. Install and enable Hermiq, then have the '
+			. 'DPO enable the "{slug}" AI feature (ADR-005 DPO gate).',
+			['slug' => self::AI_PROCTOR_SLUG]
 		);
+		return false;
+	}//end hermiqInstalled()
+
+	/**
+	 * Whether the DPO enabled the AI-proctoring feature in Hermiq's register.
+	 *
+	 * @return bool
+	 */
+	private function aiProctorFeatureEnabled(): bool {
+		$aiFeatures = $this->findEnabledAiProctorFeature();
 
 		if (empty($aiFeatures) === true) {
 			$this->logger->info(
@@ -207,27 +256,53 @@ class AssessmentPublishGuard {
 			return false;
 		}
 
-		// DPO-enablement passed. Sovereign-ai-guarantee: the AI feature is
-		// governed, but is it running somewhere this school has agreed to
-		// accept? A distinct log message from the DPO-gate block above so an
-		// admin can tell the two failure reasons apart.
-		$verdict = $this->localityClassifier->classifyActiveProvider();
-		if ($this->policyService->isCompliant(locality: $verdict['locality'], verified: $verdict['verified']) === false) {
-			$verifiedLabel = 'false';
-			if ($verdict['verified'] === true) {
-				$verifiedLabel = 'true';
-			}
+		return true;
+	}//end aiProctorFeatureEnabled()
 
-			$this->logger->info(
-				'[AssessmentPublishGuard] DPO-enabled but locality violates SovereigntyPolicy — '
-				. 'blocking publish. Verdict: locality={locality}, verified={verified}. {evidence}',
-				['locality' => $verdict['locality'], 'verified' => $verifiedLabel, 'evidence' => $verdict['evidence']]
-			);
-			return false;
+	/**
+	 * The enabled AI-proctoring feature in Hermiq's AI-feature register, if any.
+	 *
+	 * @return array<int,mixed>
+	 */
+	private function findEnabledAiProctorFeature(): array {
+		return $this->objectService->findAll(
+			[
+				'filters' => [
+					'register' => self::HERMIQ_REGISTER,
+					'schema' => self::HERMIQ_AI_FEATURE_SCHEMA,
+					'slug' => self::AI_PROCTOR_SLUG,
+					'lifecycle' => 'enabled',
+				],
+				'limit' => 1,
+			]
+		);
+	}//end findEnabledAiProctorFeature()
+
+	/**
+	 * Sovereign-ai-guarantee: the AI feature is governed, but is it running
+	 * somewhere this school has agreed to accept? A distinct log message from
+	 * the DPO-gate block so an admin can tell the two failure reasons apart.
+	 *
+	 * @return bool
+	 */
+	private function providerLocalityAccepted(): bool {
+		$verdict = $this->localityClassifier->classifyActiveProvider();
+		if ($this->policyService->isCompliant(locality: $verdict['locality'], verified: $verdict['verified']) === true) {
+			return true;
 		}
 
-		return true;
-	}//end check()
+		$verifiedLabel = 'false';
+		if ($verdict['verified'] === true) {
+			$verifiedLabel = 'true';
+		}
+
+		$this->logger->info(
+			'[AssessmentPublishGuard] DPO-enabled but locality violates SovereigntyPolicy — '
+			. 'blocking publish. Verdict: locality={locality}, verified={verified}. {evidence}',
+			['locality' => $verdict['locality'], 'verified' => $verifiedLabel, 'evidence' => $verdict['evidence']]
+		);
+		return false;
+	}//end providerLocalityAccepted()
 
 	/**
 	 * Whether the Assessment has a resolvable item source for publish.
@@ -245,21 +320,12 @@ class AssessmentPublishGuard {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/assessment-item-pools-and-analysis/specs/assessment/spec.md#requirement-publishing-an-assessment-requires-a-resolvable-item-source
+	 * @spec openspec/specs/assessment/spec.md#requirement-publishing-an-assessment-requires-a-resolvable-item-source
 	 */
 	private function hasResolvableItemSource(array $assessment): bool {
 		$itemSelectionMode = $assessment['itemSelectionMode'] ?? 'fixed';
-
 		if ($itemSelectionMode !== 'random-draw') {
-			$itemRefs = $assessment['itemRefs'] ?? [];
-			if (empty($itemRefs) === true) {
-				$this->logger->info(
-					'[AssessmentPublishGuard] Assessment has no itemRefs; blocking publish.'
-				);
-				return false;
-			}
-
-			return true;
+			return $this->hasFixedItems(assessment: $assessment);
 		}
 
 		$poolConfig = $assessment['itemPoolConfig'] ?? null;
@@ -271,6 +337,36 @@ class AssessmentPublishGuard {
 			return false;
 		}
 
+		return $this->poolCanBeDrawn(poolConfig: $poolConfig);
+	}//end hasResolvableItemSource()
+
+	/**
+	 * A fixed-item assessment needs itemRefs.
+	 *
+	 * @param array<string,mixed> $assessment The Assessment.
+	 *
+	 * @return bool
+	 */
+	private function hasFixedItems(array $assessment): bool {
+		$itemRefs = $assessment['itemRefs'] ?? [];
+		if (empty($itemRefs) === true) {
+			$this->logger->info(
+				'[AssessmentPublishGuard] Assessment has no itemRefs; blocking publish.'
+			);
+			return false;
+		}
+
+		return true;
+	}//end hasFixedItems()
+
+	/**
+	 * A pool needs an ItemBank and a draw count of at least one.
+	 *
+	 * @param array<string,mixed> $poolConfig The Assessment's itemPoolConfig.
+	 *
+	 * @return bool
+	 */
+	private function poolCanBeDrawn(array $poolConfig): bool {
 		$itemBankId = $poolConfig['itemBankId'] ?? null;
 		$drawCount = (int)($poolConfig['drawCount'] ?? 0);
 		if ($itemBankId === null || $drawCount < 1) {
@@ -281,6 +377,20 @@ class AssessmentPublishGuard {
 			return false;
 		}
 
+		return $this->poolHasEnoughVariantGroups(poolConfig: $poolConfig);
+	}//end poolCanBeDrawn()
+
+	/**
+	 * The bank must offer at least drawCount distinct variant groups that
+	 * match the pool's filters.
+	 *
+	 * @param array<string,mixed> $poolConfig The Assessment's itemPoolConfig, its bank and draw count set.
+	 *
+	 * @return bool
+	 */
+	private function poolHasEnoughVariantGroups(array $poolConfig): bool {
+		$itemBankId = $poolConfig['itemBankId'];
+		$drawCount = (int)$poolConfig['drawCount'];
 		$distinctGroupCount = $this->countDistinctVariantGroups(poolConfig: $poolConfig, itemBankId: $itemBankId);
 
 		if ($distinctGroupCount < $drawCount) {
@@ -293,7 +403,7 @@ class AssessmentPublishGuard {
 		}
 
 		return true;
-	}//end hasResolvableItemSource()
+	}//end poolHasEnoughVariantGroups()
 
 	/**
 	 * Count the number of DISTINCT variantGroupId groups among `published`
@@ -311,9 +421,12 @@ class AssessmentPublishGuard {
 	private function countDistinctVariantGroups(array $poolConfig, string $itemBankId): int {
 		$items = $this->objectService->findAll(
 			[
-				'register' => 'learniq',
-				'schema' => self::ITEM_SCHEMA,
-				'filters' => ['itemBankId' => $itemBankId, 'lifecycle' => 'published'],
+				'filters' => [
+					'register' => 'learniq',
+					'schema' => self::ITEM_SCHEMA,
+					'itemBankId' => $itemBankId,
+					'lifecycle' => 'published',
+				],
 			]
 		);
 

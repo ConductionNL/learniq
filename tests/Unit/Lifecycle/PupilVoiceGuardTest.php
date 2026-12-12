@@ -22,14 +22,16 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/zorgvraag-swv-tlv-chain/tasks.md#task-3.4
- * @spec openspec/changes/zorgvraag-swv-tlv-chain/specs/learning-plan/spec.md#requirement-the-pupils-own-voice-hoorrecht-is-a-first-class-non-optional-field
+ * @spec openspec/changes/archive/2026-07-13-zorgvraag-swv-tlv-chain/tasks.md#task-3.4
+ * @spec openspec/specs/learning-plan/spec.md#requirement-the-pupils-own-voice-hoorrecht-is-a-first-class-non-optional-field
  */
 
 declare(strict_types=1);
 
 namespace OCA\Learniq\Tests\Unit\Lifecycle;
 
+use OCA\Learniq\Tests\Support\CapturingLogger;
+use OCA\Learniq\Tests\Support\GuardVerdicts;
 use OCA\Learniq\Lifecycle\PupilVoiceGuard;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
@@ -39,6 +41,8 @@ use Psr\Log\NullLogger;
  * scheduled → recorded transition.
  */
 class PupilVoiceGuardTest extends TestCase {
+
+	use GuardVerdicts;
 	/**
 	 * Build a guard with a null logger.
 	 *
@@ -53,11 +57,10 @@ class PupilVoiceGuardTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/zorgvraag-swv-tlv-chain/tasks.md#task-3.4
+	 * @spec openspec/changes/archive/2026-07-13-zorgvraag-swv-tlv-chain/tasks.md#task-3.4
 	 */
 	public function testBlocksWhenNeitherHeardNorWaivedIsSet(): void {
-		$context = [
-			'object' => [
+		$object = [
 				'id' => 'delib-1',
 				'pupilVoice' => [
 					'heard' => false,
@@ -65,10 +68,10 @@ class PupilVoiceGuardTest extends TestCase {
 					'waived' => false,
 					'waiverReason' => null,
 				],
-			],
-		];
+				'lifecycle' => 'recorded',
+			];
 
-		self::assertFalse($this->makeGuard()->check($context));
+		self::assertDenied($this->makeGuard()->check($object, 'record', ''));
 
 	}//end testBlocksWhenNeitherHeardNorWaivedIsSet()
 
@@ -78,21 +81,20 @@ class PupilVoiceGuardTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/zorgvraag-swv-tlv-chain/tasks.md#task-3.4
+	 * @spec openspec/changes/archive/2026-07-13-zorgvraag-swv-tlv-chain/tasks.md#task-3.4
 	 */
 	public function testBlocksWhenWaivedWithEmptyWaiverReason(): void {
-		$context = [
-			'object' => [
+		$object = [
 				'id' => 'delib-2',
 				'pupilVoice' => [
 					'heard' => false,
 					'waived' => true,
 					'waiverReason' => '',
 				],
-			],
-		];
+				'lifecycle' => 'recorded',
+			];
 
-		self::assertFalse($this->makeGuard()->check($context));
+		self::assertDenied($this->makeGuard()->check($object, 'record', ''));
 
 	}//end testBlocksWhenWaivedWithEmptyWaiverReason()
 
@@ -101,21 +103,20 @@ class PupilVoiceGuardTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/zorgvraag-swv-tlv-chain/tasks.md#task-3.4
+	 * @spec openspec/changes/archive/2026-07-13-zorgvraag-swv-tlv-chain/tasks.md#task-3.4
 	 */
 	public function testBlocksWhenWaiverReasonIsOnlyWhitespace(): void {
-		$context = [
-			'object' => [
+		$object = [
 				'id' => 'delib-2b',
 				'pupilVoice' => [
 					'heard' => false,
 					'waived' => true,
 					'waiverReason' => '   ',
 				],
-			],
-		];
+				'lifecycle' => 'recorded',
+			];
 
-		self::assertFalse($this->makeGuard()->check($context));
+		self::assertDenied($this->makeGuard()->check($object, 'record', ''));
 
 	}//end testBlocksWhenWaiverReasonIsOnlyWhitespace()
 
@@ -124,11 +125,10 @@ class PupilVoiceGuardTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/zorgvraag-swv-tlv-chain/tasks.md#task-3.4
+	 * @spec openspec/changes/archive/2026-07-13-zorgvraag-swv-tlv-chain/tasks.md#task-3.4
 	 */
 	public function testAllowsWhenHeardIsTrue(): void {
-		$context = [
-			'object' => [
+		$object = [
 				'id' => 'delib-3',
 				'pupilVoice' => [
 					'heard' => true,
@@ -136,10 +136,10 @@ class PupilVoiceGuardTest extends TestCase {
 					'waived' => false,
 					'waiverReason' => null,
 				],
-			],
-		];
+				'lifecycle' => 'recorded',
+			];
 
-		self::assertTrue($this->makeGuard()->check($context));
+		self::assertAllowed($this->makeGuard()->check($object, 'record', ''));
 
 	}//end testAllowsWhenHeardIsTrue()
 
@@ -148,21 +148,20 @@ class PupilVoiceGuardTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/zorgvraag-swv-tlv-chain/tasks.md#task-3.4
+	 * @spec openspec/changes/archive/2026-07-13-zorgvraag-swv-tlv-chain/tasks.md#task-3.4
 	 */
 	public function testAllowsWhenWaivedWithNonEmptyWaiverReason(): void {
-		$context = [
-			'object' => [
+		$object = [
 				'id' => 'delib-4',
 				'pupilVoice' => [
 					'heard' => false,
 					'waived' => true,
 					'waiverReason' => 'Leerling is 3 jaar oud; horen niet passend.',
 				],
-			],
-		];
+				'lifecycle' => 'recorded',
+			];
 
-		self::assertTrue($this->makeGuard()->check($context));
+		self::assertAllowed($this->makeGuard()->check($object, 'record', ''));
 
 	}//end testAllowsWhenWaivedWithNonEmptyWaiverReason()
 
@@ -172,16 +171,42 @@ class PupilVoiceGuardTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/zorgvraag-swv-tlv-chain/tasks.md#task-3.4
+	 * @spec openspec/changes/archive/2026-07-13-zorgvraag-swv-tlv-chain/tasks.md#task-3.4
 	 */
 	public function testBlocksWhenPupilVoiceIsMissing(): void {
-		$context = [
-			'object' => [
+		$object = [
 				'id' => 'delib-5',
-			],
-		];
+				'lifecycle' => 'recorded',
+			];
 
-		self::assertFalse($this->makeGuard()->check($context));
+		self::assertDenied($this->makeGuard()->check($object, 'record', ''));
 
 	}//end testBlocksWhenPupilVoiceIsMissing()
+
+	/**
+	 * A pupilVoice that is not an object blocks the record and is logged as a warning.
+	 *
+	 * @return void
+	 */
+	public function testBlocksWhenPupilVoiceIsNotAnObject(): void {
+		$logger = new CapturingLogger();
+
+		self::assertDenied((new PupilVoiceGuard($logger))->check(['uuid' => 'delib-9', 'pupilVoice' => 'heard'], 'record', ''));
+		self::assertSame('warning', $logger->records[0]['level']);
+		self::assertSame(['id' => 'delib-9'], $logger->records[0]['context']);
+	}//end testBlocksWhenPupilVoiceIsNotAnObject()
+
+	/**
+	 * A reason without the waiver blocks, and the log says the reason was set but not waived.
+	 *
+	 * @return void
+	 */
+	public function testAReasonWithoutTheWaiverBlocksAndIsLoggedAsSet(): void {
+		$logger = new CapturingLogger();
+
+		$object = ['id' => 'delib-10', 'pupilVoice' => ['heard' => false, 'waived' => false, 'waiverReason' => 'Ziek']];
+		self::assertDenied((new PupilVoiceGuard($logger))->check($object, 'record', ''));
+		self::assertSame('info', $logger->records[0]['level']);
+		self::assertSame(['id' => 'delib-10', 'waived' => 'false', 'reasonSet' => 'true'], $logger->records[0]['context']);
+	}//end testAReasonWithoutTheWaiverBlocksAndIsLoggedAsSet()
 }//end class

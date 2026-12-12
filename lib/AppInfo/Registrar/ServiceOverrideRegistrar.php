@@ -31,6 +31,7 @@ declare(strict_types=1);
 namespace OCA\Learniq\AppInfo\Registrar;
 
 use OCA\Learniq\Controller\SettingsController;
+use OCA\Learniq\Kernel\Contracts\ConnectionReportServiceInterface;
 use OCA\Learniq\Repair\InitializeSettings;
 use OCA\Learniq\Service\ActionAuthService;
 use OCA\Learniq\Service\SettingsService;
@@ -78,7 +79,11 @@ class ServiceOverrideRegistrar {
 			static function (ContainerInterface $c) {
 				return new SettingsController(
 					request: $c->get('OCP\\IRequest'),
-					settingsService: $c->get(SettingsService::class)
+					settingsService: $c->get(SettingsService::class),
+					// A save sends integriq the recorded connection outcomes
+					// (adopt-connection-registry). Without this argument the
+					// controller would build with no reporter and send nothing.
+					connectionReports: $c->get(ConnectionReportServiceInterface::class)
 				);
 			}
 		);

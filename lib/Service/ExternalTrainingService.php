@@ -26,7 +26,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/external-training-recording/tasks.md
+ * @spec openspec/changes/archive/2026-06-15-external-training-recording/tasks.md
  */
 
 declare(strict_types=1);
@@ -36,15 +36,23 @@ namespace OCA\Learniq\Service;
 use DateTimeImmutable;
 use DateTimeInterface;
 use DateTimeZone;
+use OCA\Learniq\Kernel\Contracts\ExternalTrainingServiceInterface;
+use OCA\Learniq\Support\FindOrNull;
+use OCA\Learniq\Support\ObjectRow;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Service\ObjectService;
 use Psr\Log\LoggerInterface;
 
 /**
  * Coverage, bulk-entry, and credential-issuance logic for external training.
  *
- * @spec openspec/changes/external-training-recording/tasks.md
+ * @spec openspec/changes/archive/2026-06-15-external-training-recording/tasks.md
  */
-class ExternalTrainingService {
+class ExternalTrainingService implements ExternalTrainingServiceInterface {
+	use FindOrNull;
+
 	/**
 	 * OpenRegister register slug Learniq objects live in.
 	 */
@@ -56,6 +64,13 @@ class ExternalTrainingService {
 	private const SCHEMA = 'external-training-record';
 
 	/**
+	 * Turns one OpenRegister result into a plain array.
+	 *
+	 * @var ObjectRow
+	 */
+	private readonly ObjectRow $objectRow;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ObjectService $objectService OR object query/persistence service.
@@ -65,6 +80,7 @@ class ExternalTrainingService {
 		private readonly ObjectService $objectService,
 		private readonly LoggerInterface $logger,
 	) {
+		$this->objectRow = new ObjectRow();
 	}//end __construct()
 
 	/**
@@ -86,7 +102,7 @@ class ExternalTrainingService {
 	 *
 	 * @return bool True when the learner counts as covered.
 	 *
-	 * @spec openspec/changes/external-training-recording/tasks.md
+	 * @spec openspec/changes/archive/2026-06-15-external-training-recording/tasks.md
 	 */
 	public function isLearnerCovered(
 		string $learnerId,
@@ -127,7 +143,7 @@ class ExternalTrainingService {
 	 *
 	 * @return string|null One of 'attestation'|'credential'|'external-training', or null.
 	 *
-	 * @spec openspec/changes/external-training-recording/tasks.md
+	 * @spec openspec/changes/archive/2026-06-15-external-training-recording/tasks.md
 	 */
 	public function coveringEvidenceClass(
 		string $learnerId,
@@ -168,7 +184,7 @@ class ExternalTrainingService {
 	 *
 	 * @return string The generated batchId (empty when nothing was created).
 	 *
-	 * @spec openspec/changes/external-training-recording/tasks.md
+	 * @spec openspec/changes/archive/2026-06-15-external-training-recording/tasks.md
 	 */
 	public function bulkRecord(array $learnerIds, array $shared): string {
 		$learnerIds = array_values(array_unique(array_filter($learnerIds, static fn ($id): bool => $id !== '')));
@@ -184,6 +200,20 @@ class ExternalTrainingService {
 			}
 		}
 
+		return $this->recordBatch(learnerIds: $learnerIds, shared: $shared);
+	}//end bulkRecord()
+
+	/**
+	 * Record the training for each learner under one new batch id.
+	 *
+	 * @param array<int,string>   $learnerIds The learners, without blanks or doubles.
+	 * @param array<string,mixed> $shared     The training fields every record shares.
+	 *
+	 * @return string The generated batchId (empty when nothing was created).
+	 *
+	 * @spec openspec/changes/archive/2026-06-15-external-training-recording/tasks.md
+	 */
+	private function recordBatch(array $learnerIds, array $shared): string {
 		$batchId = $this->generateBatchId();
 
 		foreach ($learnerIds as $learnerId) {
@@ -213,14 +243,13 @@ class ExternalTrainingService {
 			// Do NOT set lifecycle — OR defaults it to 'submitted' and fires the
 			// 'created' notification rule.
 			$this->objectService->saveObject(
-				register: self::LEARNIQ_REGISTER,
-				schema: self::SCHEMA,
-				object: $record
+				object: $record,
+				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: self::LEARNIQ_REGISTER, schema: self::SCHEMA))
 			);
 		}//end foreach
 
 		return $batchId;
-	}//end bulkRecord()
+	}//end recordBatch()
 
 	/**
 	 * Build the manual Credential payload to issue on verification.
@@ -236,12 +265,24 @@ class ExternalTrainingService {
 	 *
 	 * @return array<string,mixed> The Credential object payload to save.
 	 *
-	 * @spec openspec/changes/external-training-recording/tasks.md
+	 * The credential's `kind` is `certificate`: the Credential schema allows
+	 * diploma, certificate, badge or microcredential, and an outside training is
+	 * proven by the provider's certificate; `source: manual` and the record's
+	 * `credentialId` say where it came from.
+	 *
+	 * @spec openspec/changes/archive/2026-06-15-external-training-recording/tasks.md
+	 * @spec openspec/changes/publish-and-sign-as-object-actions/tasks.md#5-tests-and-retirement
 	 */
 	public function buildManualCredentialPayload(array $record, string $issuedBy): array {
+		// ExternalTrainingRecord.learnerId is already the LearnerProfile uuid,
+		// as Credential.learnerId must be; learnerUserId is that profile's
+		// Nextcloud user id, which the credential's read rule matches on.
+		$learnerId = (string)($record['learnerId'] ?? '');
+
 		return [
-			'learnerId' => (string)($record['learnerId'] ?? ''),
-			'kind' => 'external-training',
+			'learnerId' => $learnerId,
+			'learnerUserId' => $this->profileUserId(profileId: $learnerId),
+			'kind' => 'certificate',
 			'issuedAt' => (string)($record['completedAt'] ?? ''),
 			'expiresAt' => ($record['validUntil'] ?? null),
 			'issuedBy' => $issuedBy,
@@ -250,6 +291,37 @@ class ExternalTrainingService {
 			'tenant_id' => (string)($record['tenant_id'] ?? ''),
 		];
 	}//end buildManualCredentialPayload()
+
+	/**
+	 * The Nextcloud user id of a LearnerProfile, or null when there is none.
+	 *
+	 * @param string $profileId LearnerProfile uuid.
+	 *
+	 * @return string|null
+	 *
+	 * @spec openspec/changes/archive/2026-06-15-external-training-recording/tasks.md
+	 */
+	private function profileUserId(string $profileId): ?string {
+		if ($profileId === '') {
+			return null;
+		}
+
+		$find = fn () => $this->objectService
+			->find(
+				id: $profileId,
+				options: new ObjectFindOptions(register: self::LEARNIQ_REGISTER, schema: 'learner-profile'),
+				_rbac: false,
+				_multitenancy: false
+			);
+		$profile = $this->findOrNull(find: $find);
+
+		$ncUserId = ($profile?->jsonSerialize()['ncUserId'] ?? null);
+		if (is_string($ncUserId) === false || $ncUserId === '') {
+			return null;
+		}
+
+		return $ncUserId;
+	}//end profileUserId()
 
 	/**
 	 * Whether a signed Attestation exists for the learner + regulation.
@@ -262,9 +334,9 @@ class ExternalTrainingService {
 	private function hasSignedAttestation(string $learnerId, string $regulationSlug): bool {
 		$rows = $this->objectService->findAll(
 			[
-				'register' => self::LEARNIQ_REGISTER,
-				'schema' => 'attestation',
 				'filters' => [
+					'register' => self::LEARNIQ_REGISTER,
+					'schema' => 'attestation',
 					'learnerId' => $learnerId,
 					'regulationSlug' => $regulationSlug,
 					'lifecycle' => 'signed',
@@ -288,9 +360,9 @@ class ExternalTrainingService {
 	private function hasValidCredential(string $learnerId, string $regulationSlug, DateTimeInterface $now): bool {
 		$rows = $this->objectService->findAll(
 			[
-				'register' => self::LEARNIQ_REGISTER,
-				'schema' => 'credential',
 				'filters' => [
+					'register' => self::LEARNIQ_REGISTER,
+					'schema' => 'credential',
 					'learnerId' => $learnerId,
 					'regulationSlug' => $regulationSlug,
 				],
@@ -326,9 +398,9 @@ class ExternalTrainingService {
 	private function hasVerifiedExternalRecord(string $learnerId, string $regulationSlug, DateTimeInterface $now): bool {
 		$rows = $this->objectService->findAll(
 			[
-				'register' => self::LEARNIQ_REGISTER,
-				'schema' => self::SCHEMA,
 				'filters' => [
+					'register' => self::LEARNIQ_REGISTER,
+					'schema' => self::SCHEMA,
 					'learnerId' => $learnerId,
 					'regulationSlug' => $regulationSlug,
 					'lifecycle' => 'verified',
@@ -381,15 +453,7 @@ class ExternalTrainingService {
 	 * @return array<string,mixed> The row as an associative array.
 	 */
 	private function toArray(mixed $row): array {
-		if (is_array($row) === true) {
-			return $row;
-		}
-
-		if (is_object($row) === true && method_exists($row, 'jsonSerialize') === true) {
-			return (array)$row->jsonSerialize();
-		}
-
-		return [];
+		return $this->objectRow->asArray(object: $row);
 	}//end toArray()
 
 	/**

@@ -41,7 +41,7 @@ on:
     # none of which run on a pull_request event.
     branches:
       - main
-      - development
+      - 'stable*'
   pull_request:
     # `synchronize` — a push to an open PR — was missing. Without it the quality
     # suite runs ONCE, when the PR is opened, and every commit after that is
@@ -54,7 +54,7 @@ on:
     # Cost is bounded by the `concurrency` block below — a new push cancels the
     # in-flight run for the same head ref rather than queueing beside it.
     types: [opened, reopened, synchronize]
-    branches: [main, master, development, beta]
+    branches: [main, 'stable*']
   workflow_dispatch:
 
 # Deduplicating a `push` run against the `pull_request` run for the SAME head
@@ -145,27 +145,9 @@ concurrency:
   # superseding really is correct.
   cancel-in-progress: ${{ github.event_name != 'push' }}
 
-# Permission CEILING for the called quality pipeline. GitHub statically
-# validates the called workflow's declared job permissions against this
-# grant — even for jobs that are disabled — so it must cover the maximum any
-# nested job declares: journeydoc-capture (contents+actions write),
-# update-baseline / features-extract (contents write), SBOM (packages read),
-# and the Quality Report PR comment (issues / pull-requests write).
-#
-# A caller cannot grant a reusable workflow more than it holds itself, so
-# capping any of these at `read` makes the whole call fail to START: zero jobs,
-# no annotations — indistinguishable from "nothing to run". `development` at
-# cb101f1 shows exactly that, two `startup_failure` runs in a row.
-#
-# This block is the UNION of both branches' grants, which agreed on every entry
-# except `packages: read`. Dropping development's half would silently lose the
-# PR comment; dropping this branch's half would stop the pipeline starting.
+# Read-only by default; the write grants sit on the job that needs them.
 permissions:
-  contents: write
-  actions: write
-  packages: read
-  issues: write
-  pull-requests: write
+  contents: read
 
 jobs:
   quality:
@@ -175,42 +157,63 @@ jobs:
     # branch does not produce a run that looks green because it ran nothing.
     if: >-
       (github.event_name != 'push' || github.event.created != true)
-      && (github.event_name != 'pull_request' || github.head_ref != 'development')
+      && (github.event_name != 'pull_request')
+    # Permission CEILING for the called quality pipeline. GitHub statically
+    # validates the called workflow's declared job permissions against this
+    # grant, even for jobs that are disabled, so it must cover the maximum any
+    # nested job declares: journeydoc-capture (contents+actions write),
+    # update-baseline / features-extract (contents write), SBOM (packages read),
+    # and the Quality Report PR comment (issues / pull-requests write).
+    #
+    # A caller cannot grant a reusable workflow more than it holds itself, so
+    # capping any of these at `read` makes the whole call fail to START: zero jobs,
+    # no annotations, indistinguishable from "nothing to run". `development` at
+    # cb101f1 shows exactly that, two `startup_failure` runs in a row.
+    #
+    # This block is the UNION of both branches' grants, which agreed on every entry
+    # except `packages: read`. Dropping development's half would silently lose the
+    # PR comment; dropping this branch's half would stop the pipeline starting.
+    permissions:
+      contents: write
+      actions: write
+      packages: read
+      issues: write
+      pull-requests: write
     uses: ConductionNL/.github/.github/workflows/quality.yml@main
     with:
       app-name: learniq
       php-version: "8.3"
       php-test-versions: '["8.3", "8.4"]'
-      # THE LIST IS THE WHOLE DECLARED RANGE. This comment previously read
-      # "appinfo/info.xml requires <nextcloud min-version="33"/>, so only
-      # stable33+" — that floor is no longer 33. The file on this branch declares
-      # <nextcloud min-version="32" max-version="34"/>, so stable32 is inside the
-      # supported range and needs a leg: a reason that names a state of the world
-      # rots the moment the world moves, and this one had.
-      nextcloud-test-refs: '["stable34", "stable32", "stable33"]'
+      # No `nextcloud-test-refs` override: the shared quality.yml derives the
+      # Nextcloud test matrix from appinfo/info.xml's declared range.
       enable-psalm: true
       enable-phpstan: true
       enable-phpmetrics: true
       enable-frontend: true
       enable-eslint: true
       enable-phpunit: true
-      # Newman disabled: the collections hit `localhost:8080/apps/openregister/...`
-      # (no `/index.php/` prefix → 404 under the CI PHP built-in server) and
-      # assume the Scholiq OpenRegister register/schemas are already seeded.
-      # Re-enable once the collection is rewritten to the CI base_url + a seed
-      # step provisions the `scholiq` register.
-      enable-newman: false
+      # Newman is ON and runs tests/postman/ only (switched on 7 Dec 2026):
+      # collections that seed what they need themselves (their own non-admin
+      # user and app passwords) and pass on a clean Nextcloud 34 with
+      # openregister and integriq. The older collections in tests/integration
+      # and tests/wedge-scaffolds stay where they are, each with its
+      # `@newman exclude` reason; see tests/postman/README.md.
+      enable-newman: true
+      newman-collection-path: "tests/postman"
       # scholiq's info.xml declares <app>openregister</app>/<app>openconnector</app>
       # and Application.php registers listeners for OR lifecycle events; OR's
       # `development` carries ObjectCreatedEvent/ObjectTransitionedEvent + the
       # IMcpToolProvider interface the LearniqToolProvider tests need.
       #
-      # openconnector is deliberately NOT installed here. It is a SOFT
-      # dependency in src/manifest.json: scholiq proxies to it only for the LTI
-      # 1.3 launch (LtiToolPlacementController) and PSP payment initiation
-      # (PaymentTransactionController). Nothing else in the app touches it, so
-      # its absence must degrade those two features, not block the shell.
-      additional-apps: '[{"repo":"ConductionNL/openregister","app":"openregister","ref":"development"}]'
+      # openconnector (now integriq) is a SOFT dependency in src/manifest.json:
+      # its absence must degrade the features that call it, not block the shell.
+      #
+      # integriq IS installed here since adopt-connection-registry: the
+      # Integrations page reads integriq's `app_connection` rows, and without
+      # them tests/e2e/connection-registry.spec.ts fails on every run. `app` is
+      # `integriq`, verified in its appinfo/info.xml on `development` on
+      # 2026-09-14. The shell's own specs do not depend on its absence.
+      additional-apps: '[{"repo":"ConductionNL/openregister","app":"openregister","ref":"main"},{"repo":"ConductionNL/integriq","app":"integriq","ref":"development"}]'
       enable-sbom: true
 
       # ── E2E browser tests (Playwright) ───────────────────────────────────
@@ -261,13 +264,9 @@ jobs:
       # seed, so the import does not run twice.
       playwright-seed-command: 'bash apps/learniq/tests/e2e/ci-seed.sh'
 
-      # Integration Tests (Newman) stays OFF here, deliberately. The
-      # `enable-newman: false` further up is not a default nobody chose: it
-      # records that the collection's requests hard-code URLs with no
-      # `/index.php/` prefix (404 under the CI PHP built-in server) and assume a
-      # seeded `scholiq` register. Turning it on would produce a guaranteed red
-      # whose cause is already written down. Flipped back on in the commit that
-      # rewrites the collection to the CI base_url and adds the seed step.
+      # Integration Tests (Newman) runs tests/postman/ (switched on 7 Dec 2026,
+      # see `enable-newman` above). Each request there also carries the ADR-124
+      # request budget; the dated exceptions are in tests/performance/budget.json.
 
       # ── Frontend Check legs ──────────────────────────────────────────────
       # `frontend-checks` defaults to `[]`, and an empty list means the shared
@@ -300,7 +299,10 @@ jobs:
       # renders the English source inside an otherwise translated form, silently.
       # The fleet had 30,459 such strings, so this records the current count and
       # fails only when it GROWS — burning it down stays an ordinary PR.
-      frontend-checks: '["check:specs", "format", "check:l10n-js", "check:schema-l10n"]'
+      # `check:backend-l10n` fails on a t()/n() call in lib/ whose key is not a
+      # literal and is not declared in scripts/backend-l10n-dynamic-sites.json,
+      # so the server's catalogue can later hold only the keys PHP translates.
+      frontend-checks: '["check:specs", "format", "check:l10n-js", "check:backend-l10n", "check:schema-l10n"]'
 
       # ── Coverage ratchet ─────────────────────────────────────────────────
       # `enable-coverage-guard` defaults to FALSE, which is why both
@@ -317,6 +319,15 @@ jobs:
       # here — the job reported `skipped`, which the Quality Report renders
       # identically to a pass.
       enable-hydra-gates: true
+      # Gate 122 (SIG unit ratchet) blocks: a unit this change adds or makes
+      # worse must stay at NLOC 60, McCabe 10 and at most 4 parameters, and a
+      # new duplicated fragment of 6+ lines fails. Units the change does not
+      # touch, or touches without making worse, are inherited and do not count.
+      hydra-gates-sig-blocking: true
+      # Maintainability floor: no rating in .maintainability-floor.json may drop
+      # more than 0.01 against the merge base (pull request) or below the
+      # committed floor (push). The floor is raised after improving merges.
+      enable-maintainability-floor: true
       # No `hydra-gates-ref` here on purpose. The shared workflow defaults it
       # to @main, and this workflow is itself consumed at @main, so the two
       # sides move together and a gate fix reaches this repo without a commit

@@ -23,7 +23,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/eudi-wallet-credential-push/specs/certification/spec.md#requirement-offertowallet-transition-pushes-an-issued-credential-to-the-eudi-wallet
+ * @spec openspec/specs/certification/spec.md#requirement-offertowallet-transition-pushes-an-issued-credential-to-the-eudi-wallet
  */
 
 declare(strict_types=1);
@@ -31,6 +31,8 @@ declare(strict_types=1);
 namespace OCA\Learniq\Tests\Unit\Service;
 
 use OCA\Learniq\Service\WalletOfferDelegationService;
+use OCA\OpenRegister\Lifecycle\LifecycleGuardInterface;
+use OCP\App\IAppManager;
 use OCP\Http\Client\IClient;
 use OCP\Http\Client\IClientService;
 use OCP\Http\Client\IResponse;
@@ -40,7 +42,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
- * Tests for WalletOfferDelegationService::check().
+ * Tests for WalletOfferDelegationService: the offerToWallet guard and offer().
  */
 class WalletOfferDelegationServiceTest extends TestCase {
 
@@ -89,6 +91,7 @@ class WalletOfferDelegationServiceTest extends TestCase {
 			clientService: $this->clientService,
 			urlGenerator: $this->urlGenerator,
 			appConfig: $this->appConfig,
+			appManager: $this->createMock(IAppManager::class),
 			logger: new NullLogger()
 		);
 	}//end service()
@@ -99,20 +102,17 @@ class WalletOfferDelegationServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/eudi-wallet-credential-push/specs/certification/spec.md#scenario-pushing-an-issued-credential-to-the-wallet-records-the-offer
+	 * @spec openspec/specs/certification/spec.md#scenario-pushing-an-issued-credential-to-the-wallet-records-the-offer
 	 */
 	public function testHandledResponseRecordsOfferFields(): void {
 		$this->appConfig->method('getValueString')->willReturn('token-abc');
 
+		// The shape integriq's EudiWalletController::createOffer answers with.
+		$offerUri = 'https://openconnector.example/index.php/apps/openconnector/api/eudi/credential-offers/offer-uuid-1';
+		$offerUrl = 'openid-credential-offer://?credential_offer_uri=' . rawurlencode($offerUri);
 		$response = $this->createMock(IResponse::class);
 		$response->method('getBody')->willReturn(
-			json_encode(
-				[
-					'offerUrl' => 'openid-credential-offer://?credential_offer_uri=...',
-					'credentialOfferUri' => 'https://openconnector.example/index.php/apps/openconnector/api/eudi/credential-offers/offer-uuid-1',
-					'qrPayload' => 'openid-credential-offer://?credential_offer_uri=...',
-				]
-			)
+			json_encode(['offerUrl' => $offerUrl, 'credentialOfferUri' => $offerUri, 'qrPayload' => $offerUrl])
 		);
 
 		$capturedUrl = null;
@@ -130,28 +130,24 @@ class WalletOfferDelegationServiceTest extends TestCase {
 			);
 		$this->clientService->method('newClient')->willReturn($client);
 
-		$context = [
-			'object' => [
-				'id' => 'credential-1',
-				'kind' => 'diploma',
-				'learnerId' => 'learner-1',
-				'edciPayload' => null,
-				'openbadges3Payload' => ['credentialSubject' => ['id' => 'urn:learniq:learner:learner-1']],
-				'walletOfferStatus' => null,
-				'walletOfferError' => 'previous failure',
-			],
-			'transition' => 'offerToWallet',
-			'from' => 'issued',
-			'to' => 'issued',
+		$object = [
+			'id' => 'credential-1',
+			'kind' => 'diploma',
+			'learnerId' => 'learner-1',
+			'edciPayload' => null,
+			'openbadges3Payload' => ['credentialSubject' => ['id' => 'urn:learniq:learner:learner-1']],
+			'walletOfferStatus' => null,
+			'walletOfferError' => 'previous failure',
+			'lifecycle' => 'issued',
 		];
 
-		$result = $this->service()->check($context);
+		$saved = $this->service()->offer(credential: $object);
 
-		self::assertTrue($result);
-		self::assertSame('offered', $context['object']['walletOfferStatus']);
-		self::assertSame('offer-uuid-1', $context['object']['walletAttestationRef']);
-		self::assertNotEmpty($context['object']['walletOfferedAt']);
-		self::assertNull($context['object']['walletOfferError']);
+		self::assertSame('offered', $saved['walletOfferStatus']);
+		self::assertSame('offer-uuid-1', $saved['walletAttestationRef']);
+		self::assertNotEmpty($saved['walletOfferedAt']);
+		self::assertNull($saved['walletOfferError']);
+		self::assertSame($offerUrl, $saved['walletOfferUri']);
 
 		// The app SEGMENT is resolved at call time — the target answers to
 		// `integriq` on development and `openconnector` on beta/main — so
@@ -191,20 +187,21 @@ class WalletOfferDelegationServiceTest extends TestCase {
 		);
 		$this->clientService->method('newClient')->willReturn($client);
 
-		$context = [
-			'object' => [
-				'id' => 'credential-2',
-				'kind' => 'badge',
-				'learnerId' => 'learner-2',
-				'openbadges3Payload' => ['credentialSubject' => ['id' => 'urn:learniq:learner:learner-2']],
-			],
-			'transition' => 'offerToWallet',
-			'from' => 'issued',
-			'to' => 'issued',
+		$object = [
+			'id' => 'credential-2',
+			'kind' => 'badge',
+			'learnerId' => 'learner-2',
+			'openbadges3Payload' => ['credentialSubject' => ['id' => 'urn:learniq:learner:learner-2']],
+			'lifecycle' => 'issued',
 		];
 
-		self::assertTrue($this->service()->check($context));
+		$saved = $this->service()->offer(credential: $object);
 		self::assertSame('open-badges-3', $capturedOptions['json']['credentialConfigurationId']);
+		// Without `offerUrl` the wallet link is built from `credentialOfferUri`.
+		self::assertSame(
+			'openid-credential-offer://?credential_offer_uri=' . rawurlencode('https://openconnector.example/.../credential-offers/offer-uuid-2'),
+			$saved['walletOfferUri']
+		);
 	}//end testBadgeUsesOpenBadges3ConfigurationId()
 
 	/**
@@ -215,23 +212,22 @@ class WalletOfferDelegationServiceTest extends TestCase {
 	public function testNoPayloadFailsClosedWithoutCallingOpenConnector(): void {
 		$this->clientService->expects($this->never())->method('newClient');
 
-		$context = [
-			'object' => [
-				'id' => 'credential-3',
-				'kind' => 'diploma',
-				'learnerId' => 'learner-3',
-				'edciPayload' => null,
-				'openbadges3Payload' => null,
-			],
-			'transition' => 'offerToWallet',
-			'from' => 'issued',
-			'to' => 'issued',
+		$object = [
+			'id' => 'credential-3',
+			'kind' => 'diploma',
+			'learnerId' => 'learner-3',
+			'edciPayload' => null,
+			'openbadges3Payload' => null,
+			'lifecycle' => 'issued',
 		];
 
-		$result = $this->service()->check($context);
+		$verdict = $this->service()->check($object, 'offerToWallet', 'admin');
+		self::assertInstanceOf(LifecycleGuardInterface::class, $this->service());
+		self::assertFalse($verdict->isAllowed());
+		self::assertStringContainsString('signed payload', (string)$verdict->getMessage());
 
-		self::assertFalse($result);
-		self::assertNotEmpty($context['object']['walletOfferError']);
+		$saved = $this->service()->offer(credential: $object);
+		self::assertNotEmpty($saved['walletOfferError']);
 	}//end testNoPayloadFailsClosedWithoutCallingOpenConnector()
 
 	/**
@@ -239,29 +235,24 @@ class WalletOfferDelegationServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/eudi-wallet-credential-push/specs/certification/spec.md#scenario-openconnector-unreachable-blocks-the-offer-and-records-the-error
+	 * @spec openspec/specs/certification/spec.md#scenario-openconnector-unreachable-blocks-the-offer-and-records-the-error
 	 */
 	public function testMissingTokenFailsClosed(): void {
 		$this->appConfig->method('getValueString')->willReturn('');
 		$this->clientService->expects($this->never())->method('newClient');
 
-		$context = [
-			'object' => [
-				'id' => 'credential-4',
-				'kind' => 'diploma',
-				'learnerId' => 'learner-4',
-				'openbadges3Payload' => ['credentialSubject' => ['id' => 'urn:learniq:learner:learner-4']],
-			],
-			'transition' => 'offerToWallet',
-			'from' => 'issued',
-			'to' => 'issued',
+		$object = [
+			'id' => 'credential-4',
+			'kind' => 'diploma',
+			'learnerId' => 'learner-4',
+			'openbadges3Payload' => ['credentialSubject' => ['id' => 'urn:learniq:learner:learner-4']],
+			'lifecycle' => 'issued',
 		];
 
-		$result = $this->service()->check($context);
+		$saved = $this->service()->offer(credential: $object);
 
-		self::assertFalse($result);
-		self::assertNotEmpty($context['object']['walletOfferError']);
-		self::assertArrayNotHasKey('walletAttestationRef', $context['object']);
+		self::assertNotEmpty($saved['walletOfferError']);
+		self::assertArrayNotHasKey('walletAttestationRef', $saved);
 	}//end testMissingTokenFailsClosed()
 
 	/**
@@ -270,7 +261,7 @@ class WalletOfferDelegationServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/eudi-wallet-credential-push/specs/certification/spec.md#scenario-openconnector-unreachable-blocks-the-offer-and-records-the-error
+	 * @spec openspec/specs/certification/spec.md#scenario-openconnector-unreachable-blocks-the-offer-and-records-the-error
 	 */
 	public function testOpenConnectorUnreachableFailsClosed(): void {
 		$this->appConfig->method('getValueString')->willReturn('token-abc');
@@ -279,24 +270,21 @@ class WalletOfferDelegationServiceTest extends TestCase {
 		$client->method('post')->willThrowException(new \Exception('Connection refused'));
 		$this->clientService->method('newClient')->willReturn($client);
 
-		$context = [
-			'object' => [
-				'id' => 'credential-5',
-				'kind' => 'diploma',
-				'learnerId' => 'learner-5',
-				'walletOfferStatus' => null,
-				'openbadges3Payload' => ['credentialSubject' => ['id' => 'urn:learniq:learner:learner-5']],
-			],
-			'transition' => 'offerToWallet',
-			'from' => 'issued',
-			'to' => 'issued',
+		$object = [
+			'id' => 'credential-5',
+			'kind' => 'diploma',
+			'learnerId' => 'learner-5',
+			'walletOfferStatus' => null,
+			'walletOfferUri' => 'openid-credential-offer://?credential_offer_uri=old',
+			'openbadges3Payload' => ['credentialSubject' => ['id' => 'urn:learniq:learner:learner-5']],
+			'lifecycle' => 'issued',
 		];
 
-		$result = $this->service()->check($context);
+		$saved = $this->service()->offer(credential: $object);
 
-		self::assertFalse($result);
-		self::assertNull($context['object']['walletOfferStatus']);
-		self::assertNotEmpty($context['object']['walletOfferError']);
+		self::assertNull($saved['walletOfferStatus']);
+		self::assertNotEmpty($saved['walletOfferError']);
+		self::assertNull($saved['walletOfferUri']);
 	}//end testOpenConnectorUnreachableFailsClosed()
 
 	/**
@@ -314,21 +302,77 @@ class WalletOfferDelegationServiceTest extends TestCase {
 		$client->method('post')->willReturn($response);
 		$this->clientService->method('newClient')->willReturn($client);
 
-		$context = [
-			'object' => [
-				'id' => 'credential-6',
-				'kind' => 'diploma',
-				'learnerId' => 'learner-6',
-				'openbadges3Payload' => ['credentialSubject' => ['id' => 'urn:learniq:learner:learner-6']],
-			],
-			'transition' => 'offerToWallet',
-			'from' => 'issued',
-			'to' => 'issued',
+		$object = [
+			'id' => 'credential-6',
+			'kind' => 'diploma',
+			'learnerId' => 'learner-6',
+			'openbadges3Payload' => ['credentialSubject' => ['id' => 'urn:learniq:learner:learner-6']],
+			'lifecycle' => 'issued',
 		];
 
-		$result = $this->service()->check($context);
+		$saved = $this->service()->offer(credential: $object);
 
-		self::assertFalse($result);
-		self::assertNotEmpty($context['object']['walletOfferError']);
+		self::assertNotEmpty($saved['walletOfferError']);
 	}//end testUnresolvableResponseFailsClosed()
+	/**
+	 * A Credential with a signed payload and a subject is allowed through the guard,
+	 * without the guard calling openconnector.
+	 *
+	 * @return void
+	 */
+	public function testGuardAllowsAnOfferableCredential(): void {
+		$this->clientService->expects($this->never())->method('newClient');
+
+		$object = [
+			'id' => 'credential-7',
+			'lifecycle' => 'issued',
+			'kind' => 'badge',
+			'learnerId' => 'learner-7',
+			'openbadges3Payload' => ['credentialSubject' => ['id' => 'urn:learniq:learner:learner-7']],
+		];
+
+		self::assertTrue($this->service()->check($object, 'offerToWallet', 'admin')->isAllowed());
+	}//end testGuardAllowsAnOfferableCredential()
+
+	/**
+	 * Without a subject id in the payload the learner is the subject; without either the guard refuses.
+	 *
+	 * @return void
+	 */
+	public function testTheLearnerStandsInForAMissingSubjectAndNeitherIsRefused(): void {
+		$this->clientService->expects($this->never())->method('newClient');
+
+		$learnerOnly = [
+			'kind' => 'badge',
+			'learnerId' => 'learner-8',
+			'openbadges3Payload' => ['credentialSubject' => ['name' => 'Noor']],
+		];
+		$nobody = ['kind' => 'badge', 'openbadges3Payload' => ['credentialSubject' => ['id' => '']]];
+
+		self::assertTrue($this->service()->check($learnerOnly, 'offerToWallet', 'admin')->isAllowed());
+		self::assertFalse($this->service()->check($nobody, 'offerToWallet', 'admin')->isAllowed());
+	}//end testTheLearnerStandsInForAMissingSubjectAndNeitherIsRefused()
+
+	/**
+	 * An offer uri without a path segment carries no offer reference and fails closed.
+	 *
+	 * @return void
+	 */
+	public function testAnOfferUriWithoutPathFailsClosed(): void {
+		$this->appConfig->method('getValueString')->willReturn('token-abc');
+
+		$response = $this->createMock(IResponse::class);
+		$response->method('getBody')->willReturn(json_encode(['credentialOfferUri' => 'https://openconnector.example/']));
+
+		$client = $this->createMock(IClient::class);
+		$client->method('post')->willReturn($response);
+		$this->clientService->method('newClient')->willReturn($client);
+
+		$saved = $this->service()->offer(
+			credential: ['kind' => 'diploma', 'learnerId' => 'learner-9', 'openbadges3Payload' => ['credentialSubject' => ['id' => 'urn:x']]]
+		);
+
+		self::assertSame('OpenConnector returned no usable credentialOfferUri for the wallet offer.', $saved['walletOfferError']);
+		self::assertArrayNotHasKey('walletAttestationRef', $saved);
+	}//end testAnOfferUriWithoutPathFailsClosed()
 }//end class

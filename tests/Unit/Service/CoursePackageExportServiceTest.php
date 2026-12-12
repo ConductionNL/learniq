@@ -16,7 +16,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/course-package-import-export/specs/course-management/spec.md#requirement-export-a-full-course-as-common-cartridge-and-scholiq-native-json-with-resolved-file-attachments
+ * @spec openspec/specs/course-management/spec.md#requirement-export-a-full-course-as-common-cartridge-and-scholiq-native-json-with-resolved-file-attachments
  */
 
 declare(strict_types=1);
@@ -31,12 +31,18 @@ use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
 use OCP\Files\NotFoundException;
 use PHPUnit\Framework\TestCase;
+use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 use RuntimeException;
 use ZipArchive;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 
 /**
  * Tests for CoursePackageExportService.
+ *
+ * @covers \OCA\Learniq\Service\CoursePackageExportService
+ * @uses   \OCA\Learniq\Support\ObjectRow
+ * @uses   \OCA\Learniq\Service\InMemoryZip
  */
 class CoursePackageExportServiceTest extends TestCase {
 
@@ -56,7 +62,11 @@ class CoursePackageExportServiceTest extends TestCase {
 		// — the callback receives those positionally, and may only hand back an
 		// ObjectEntity or null.
 		$objectService->method('find')->willReturnCallback(
-			function (int|string $id, ?array $_extend = [], bool $files = false, $register = null, $schema = null) {
+			function (int|string $id, ?ObjectFindOptions $options = null) {
+				$_extend = $options?->extend ?? [];
+				$files = $options?->files ?? false;
+				$register = $options?->register;
+				$schema = $options?->schema;
 				$row = match ([$schema, $id]) {
 					['course', 'course-1'] => ['id' => 'course-1', 'name' => 'Physics 101', 'tenant_id' => 't1'],
 					['item', 'item-1'] => ['id' => 'item-1', 'itemBankId' => 'bank-1', 'qtiBody' => '<x/>'],
@@ -73,7 +83,7 @@ class CoursePackageExportServiceTest extends TestCase {
 		);
 		$objectService->method('findAll')->willReturnCallback(
 			static function (array $config): array {
-				return match ($config['schema']) {
+				return match ($config['filters']['schema']) {
 					'course' => [],
 					'lesson' => [['id' => 'lesson-1', 'name' => 'Intro', 'courseId' => 'course-1']],
 					'material' => [['id' => 'material-1', 'title' => 'Slides', 'kind' => 'document', 'fileRef' => '/Scholiq/materials/slides.pdf', 'courseId' => 'course-1']],
@@ -169,4 +179,97 @@ class CoursePackageExportServiceTest extends TestCase {
 		$this->expectException(RuntimeException::class);
 		$service->exportScholiqJson('missing-course', 'teacher1');
 	}//end testExportThrowsForUnknownCourse()
+	/**
+	 * Every best-effort branch degrades to "nothing" rather than failing the export:
+	 * empty/missing rubric refs, non-string and unresolvable item refs, an ItemBank
+	 * whose export throws (logged, skipped), and Material refs that are empty,
+	 * not a file, missing (logged) or unreadable.
+	 *
+	 * @return void
+	 */
+	public function testBestEffortBranchesContributeNothing(): void {
+		$objectService = $this->createMock(originalClassName: ObjectService::class);
+		$found = [];
+		$objectService->method('find')->willReturnCallback(
+			function (int|string $id, ?ObjectFindOptions $options=null) use (&$found) {
+				$found[] = $options?->schema . ':' . $id;
+				$row = match ([$options?->schema, $id]) {
+					['course', 'course-1'] => ['id' => 'course-1', 'name' => 'C'],
+					['item', 'item-ok'] => ['id' => 'item-ok', 'itemBankId' => 'bank-bad'],
+					['item', 'item-ok2'] => ['id' => 'item-ok2', 'itemBankId' => 'bank-good'],
+					['item', 'item-nobank'] => ['id' => 'item-nobank', 'itemBankId' => ''],
+					default => null,
+				};
+
+				if ($row === null) {
+					return null;
+				}
+
+				return OrEntityFactory::make($row, (string)$options?->schema);
+			}
+		);
+		$objectService->method('findAll')->willReturnCallback(
+			static function (array $config): array {
+				return match ($config['filters']['schema']) {
+					'material' => [
+						['id' => 'm-empty', 'title' => 'Link', 'fileRef' => ''],
+						['id' => 'm-folder', 'title' => 'Folder', 'fileRef' => '/dir'],
+						['id' => 'm-missing', 'title' => 'Gone', 'fileRef' => '/gone.pdf'],
+						['id' => 'm-broken', 'title' => 'Broken', 'fileRef' => '/broken.pdf'],
+					],
+					'exam' => [['id' => 'a-1', 'itemRefs' => [42, 'item-unknown', 'item-nobank', 'item-ok', 'item-ok2']]],
+					'assignment' => [['id' => 'as-1', 'rubricId' => ''], ['id' => 'as-2'], ['id' => 'as-3', 'rubricId' => 'rubric-gone']],
+					default => [],
+				};
+			}
+		);
+
+		$qti = $this->createMock(originalClassName: QtiExportService::class);
+		$qti->expects($this->exactly(count: 2))->method('export')->willReturnCallback(
+			static function (string $itemBankId): string {
+				if ($itemBankId === 'bank-bad') {
+					throw new RuntimeException('bank broken');
+				}
+
+				return 'GOOD-BYTES';
+			}
+		);
+
+		$folder = $this->createMock(originalClassName: Folder::class);
+		$folder->method('get')->willReturnCallback(
+			function (string $path) {
+				return match ($path) {
+					'dir' => $this->createMock(originalClassName: Folder::class),
+					'gone.pdf' => throw new NotFoundException($path),
+					default => throw new RuntimeException('storage offline'),
+				};
+			}
+		);
+		$rootFolder = $this->createMock(originalClassName: IRootFolder::class);
+		$rootFolder->method('getUserFolder')->with('teacher1')->willReturn($folder);
+
+		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logged = [];
+		$logger->method('warning')->willReturnCallback(
+			static function (string $message, array $context=[]) use (&$logged): void {
+				$logged[] = [$message, $context];
+			}
+		);
+
+		$service = new CoursePackageExportService(objectService: $objectService, qtiExportService: $qti, rootFolder: $rootFolder, logger: $logger);
+		$tree    = $service->gatherCourseTree(courseId: 'course-1', exportingUser: 'teacher1');
+
+		$this->assertSame(expected: [], actual: $tree['rubrics']);
+		$this->assertSame(expected: ['bank-good' => 'GOOD-BYTES'], actual: $tree['itemBankPackages']);
+		$this->assertSame(expected: [null, null, null, null], actual: array_column($tree['materials'], 'content'));
+		$this->assertNotContains(needle: 'rubric:', haystack: $found);
+		$this->assertContains(needle: 'rubric:rubric-gone', haystack: $found);
+		$this->assertNotContains(needle: 'item:42', haystack: $found);
+
+		$this->assertCount(expectedCount: 2, haystack: $logged);
+		$this->assertStringContainsString(needle: 'Could not resolve Material fileRef', haystack: $logged[0][0]);
+		$this->assertSame(expected: ['ref' => '/gone.pdf'], actual: $logged[0][1]);
+		$this->assertStringContainsString(needle: 'Could not export ItemBank', haystack: $logged[1][0]);
+		$this->assertSame(expected: ['id' => 'bank-bad', 'msg' => 'bank broken'], actual: $logged[1][1]);
+	}//end testBestEffortBranchesContributeNothing()
 }//end class

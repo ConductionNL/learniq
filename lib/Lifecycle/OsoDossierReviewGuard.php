@@ -3,17 +3,17 @@
 /**
  * Learniq OSO Dossier Review Guard
  *
- * Lifecycle guard for the DataExchangeJob schema's `approveDossier`
- * transition (`pending-parent-review → running`). Verifies that the actor
- * approving the dossier is listed as a parent/guardian of the learner whose
- * data is being transferred.
+ * Lifecycle guard for the DossierReview schema's `approve` and `reject`
+ * transitions. Verifies that the actor deciding on an OSO or SWV file is
+ * listed as a parent of the learner whose data would leave the school.
  *
- * The check reads the `scope.filters.learnerId` (or `scope.cohortId` for
- * cohort-wide OSO exports) from the DataExchangeJob, fetches the learner's
- * `LearnerProfile.parentIds`, and returns true only when the approving actor
- * is among them.
+ * The check reads the review's `learnerUserId`, fetches that learner's
+ * `LearnerProfile.parentIds`, and allows only when the actor is among them.
+ * The exchange gate refuses the integriq job until a review is approved
+ * (data-exchange-to-integriq; before that change this guarded the
+ * DataExchangeJob `approveDossier` transition).
  *
- * Referenced from DataExchangeJob.x-openregister-lifecycle.transitions.approveDossier.requires.
+ * Referenced from DossierReview.x-openregister-lifecycle.transitions.{approve,reject}.requires.
  * OR resolves guards by fully-qualified class name from the schema — no
  * Application.php registration needed.
  *
@@ -34,22 +34,44 @@
  * @link https://conduction.nl
  *
  * @spec openspec/changes/retrofit-2026-05-24-annotate-scholiq/tasks.md#task-17
+ * @spec openspec/specs/data-exchange/spec.md#requirement-the-gate-refuses-an-oso-or-swv-file-until-a-parent-approved-it
  */
 
 declare(strict_types=1);
 
 namespace OCA\Learniq\Lifecycle;
 
+use OCA\OpenRegister\Lifecycle\GuardResult;
+use OCA\OpenRegister\Lifecycle\LifecycleTransitionGuardInterface;
 use OCA\OpenRegister\Service\ObjectService;
 use Psr\Log\LoggerInterface;
 
 /**
- * Guards the DataExchangeJob `pending-parent-review → running` transition.
+ * Guards the DossierReview `pending → approved|rejected` transitions.
  *
  * Only a parent listed in the learner's LearnerProfile.parentIds may approve
  * an OSO dossier for transfer.
+ *
+ * @spec openspec/specs/data-exchange/spec.md#requirement-the-gate-refuses-an-oso-or-swv-file-until-a-parent-approved-it
  */
-class OsoDossierReviewGuard {
+class OsoDossierReviewGuard implements LifecycleTransitionGuardInterface {
+	use DecidesOnStoredOwnership;
+
+	/**
+	 * The fields that say whose object this is; read from the stored object, not the payload.
+	 *
+	 * @return array<int, string>
+	 */
+	protected function storedOwnershipFields(): array {
+		return ['learnerUserId'];
+	}//end storedOwnershipFields()
+
+	/**
+	 * Reason shown to the caller when the transition is refused.
+	 *
+	 * @var string
+	 */
+	private const DENIAL = 'Only a parent of this learner can approve the dossier transfer.';
 
 	private const LEARNIQ_REGISTER = 'learniq';
 	private const LEARNER_PROFILE_SCHEMA = 'learner-profile';
@@ -69,70 +91,118 @@ class OsoDossierReviewGuard {
 	}//end __construct()
 
 	/**
-	 * Allow the `pending-parent-review → running` transition.
+	 * Authorise or deny the transition this guard is named on (LifecycleGuardInterface).
+	 *
+	 * @param array<string,mixed> $object The object at its target state, transition inputs merged in.
+	 * @param string $action The transition action being applied.
+	 * @param string $userId The uid of the caller.
+	 *
+	 * @return GuardResult Allow, or deny with the reason shown to the caller.
+	 *
+	 * @spec openspec/changes/retrofit-2026-05-24-annotate-scholiq/tasks.md#task-17
+	 *
+	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The signature is LifecycleGuardInterface's.
+	 */
+	public function check(array $object, string $action, string $userId): GuardResult {
+		if ($this->allows(object: $object, userId: $userId) === true) {
+			return GuardResult::allow();
+		}
+
+		return GuardResult::deny(self::DENIAL);
+	}//end check()
+
+	/**
+	 * Allow a parent's decision on the review.
 	 *
 	 * Returns true only when the actor in the transition context is listed in
-	 * the learner's LearnerProfile.parentIds. The learnerId is read from the
-	 * job's `scope.filters.learnerId` field. When no learnerId is resolvable
-	 * (e.g. a cohort-wide export), this guard returns false and the transition
-	 * must be triggered via administrative override outside this guard.
+	 * the learner's LearnerProfile.parentIds. The learner is the review's
+	 * `learnerUserId`. Without one (a review opened for a cohort-wide export),
+	 * this guard returns false: such a file needs a review per learner.
 	 *
-	 * @param array<string,mixed> $transitionContext Context provided by OR's lifecycle engine:
-	 *                                               - 'object'     : the DataExchangeJob data array
-	 *                                               - 'transition' : 'approveDossier'
-	 *                                               - 'from'       : 'pending-parent-review'
-	 *                                               - 'to'         : 'running'
-	 *                                               - 'actor'      : NC user ID of the requester
+	 * @param array<string,mixed> $object The object at its target state, transition inputs merged in.
+	 * @param string $userId The uid of the caller.
 	 *
 	 * @return bool True if the actor is a parent of the learner; false otherwise.
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-annotate-scholiq/tasks.md#task-17
 	 */
-	public function check(array &$transitionContext): bool {
-		$actor = $transitionContext['actor'] ?? '';
-		$object = $transitionContext['object'] ?? [];
-		$tenantId = $object['tenant_id'] ?? '';
-
-		if ($actor === '') {
-			$this->logger->warning('[OsoDossierReviewGuard] No actor in transitionContext — denying approveDossier.');
+	private function allows(array $object, string $userId): bool {
+		if ($this->namesActorAndLearner(object: $object, userId: $userId) === false) {
 			return false;
 		}
 
-		// Resolve learnerId from scope.filters or scope directly.
-		$scope = $object['scope'] ?? [];
-		$filters = $scope['filters'] ?? [];
-		$learnerId = $filters['learnerId'] ?? ($filters['ncUserId'] ?? '');
+		return $this->isParentOfLearner(object: $object, userId: $userId);
+	}//end allows()
 
-		if ($learnerId === '') {
+	/**
+	 * Whether there is an acting user and the review names its learner; logs which is missing.
+	 *
+	 * @param array<string,mixed> $object The review.
+	 * @param string              $userId The uid of the caller.
+	 *
+	 * @return bool
+	 */
+	private function namesActorAndLearner(array $object, string $userId): bool {
+		if ($userId === '') {
+			$this->logger->warning('[OsoDossierReviewGuard] No acting user — denying approveDossier.');
+			return false;
+		}
+
+		// The review names the learner's account; a DossierReview is created by
+		// learniq together with the exchange request (data-exchange-to-integriq).
+		if ((string)($object['learnerUserId'] ?? '') === '') {
 			$this->logger->warning(
-				'[OsoDossierReviewGuard] Job {id}: no learnerId in scope — cannot verify parent.',
+				'[OsoDossierReviewGuard] Review {id}: no learnerUserId — cannot verify parent.',
 				['id' => $object['id'] ?? '?']
 			);
 			return false;
 		}
 
-		// Fetch the learner's LearnerProfile to read parentIds.
-		// H1: scope to the same tenant.
-		$profileFilters = ['ncUserId' => $learnerId];
-		if ($tenantId !== '') {
-			$profileFilters['tenant_id'] = $tenantId;
+		return true;
+	}//end namesActorAndLearner()
+
+	/**
+	 * Whether the caller is listed in the parentIds of the review's learner; logs a refusal.
+	 *
+	 * @param array<string,mixed> $object The review, naming its learner.
+	 * @param string              $userId The uid of the caller.
+	 *
+	 * @return bool
+	 */
+	private function isParentOfLearner(array $object, string $userId): bool {
+		$learnerId = (string)($object['learnerUserId'] ?? '');
+		$profile = $this->learnerProfile(learnerId: $learnerId, tenantId: ($object['tenant_id'] ?? ''));
+		if ($profile === null) {
+			return false;
 		}
 
-		$profiles = $this->objectService->findAll(
-			[
-				'register' => self::LEARNIQ_REGISTER,
-				'schema' => self::LEARNER_PROFILE_SCHEMA,
-				'filters' => $profileFilters,
-				'limit' => 1,
-			]
-		);
+		if (in_array($userId, ($profile['parentIds'] ?? []), true) === false) {
+			$this->logger->info(
+				'[OsoDossierReviewGuard] Actor {a} is not in parentIds for learner {l} — denying.',
+				['a' => $userId, 'l' => $learnerId]
+			);
+			return false;
+		}
 
+		return true;
+	}//end isParentOfLearner()
+
+	/**
+	 * The learner's LearnerProfile, within the review's tenant (H1), or null (logged) when there is none.
+	 *
+	 * @param string $learnerId The learner's account.
+	 * @param mixed  $tenantId  The review's tenant, or ''.
+	 *
+	 * @return array<string,mixed>|null
+	 */
+	private function learnerProfile(string $learnerId, mixed $tenantId): ?array {
+		$profiles = $this->objectService->findAll(['filters' => self::profileFilters(learnerId: $learnerId, tenantId: $tenantId), 'limit' => 1]);
 		if (empty($profiles) === true) {
 			$this->logger->warning(
 				'[OsoDossierReviewGuard] No LearnerProfile found for learnerId {l} — denying.',
 				['l' => $learnerId]
 			);
-			return false;
+			return null;
 		}
 
 		$profile = $profiles[0];
@@ -140,16 +210,29 @@ class OsoDossierReviewGuard {
 			$profile = $profiles[0]->jsonSerialize();
 		}
 
-		$parentIds = $profile['parentIds'] ?? [];
+		return $profile;
+	}//end learnerProfile()
 
-		if (in_array($actor, $parentIds, true) === false) {
-			$this->logger->info(
-				'[OsoDossierReviewGuard] Actor {a} is not in parentIds for learner {l} — denying.',
-				['a' => $actor, 'l' => $learnerId]
-			);
-			return false;
+	/**
+	 * The filters for the learner's profile, scoped to the tenant when it is known.
+	 *
+	 * @param string $learnerId The learner's account.
+	 * @param mixed  $tenantId  The review's tenant, or ''.
+	 *
+	 * @return array<string,mixed>
+	 */
+	private static function profileFilters(string $learnerId, mixed $tenantId): array {
+		$profileFilters = ['ncUserId' => $learnerId];
+		if ($tenantId !== '') {
+			$profileFilters['tenant_id'] = $tenantId;
 		}
 
-		return true;
-	}//end check()
+		return array_merge(
+			$profileFilters,
+			[
+				'register' => self::LEARNIQ_REGISTER,
+				'schema' => self::LEARNER_PROFILE_SCHEMA,
+			]
+		);
+	}//end profileFilters()
 }//end class

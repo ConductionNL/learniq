@@ -115,7 +115,7 @@ async function resolveAppBase(page: Page): Promise<string> {
 		)
 		.catch(async () => {
 			const heading = await page
-				.locator('h2')
+				.locator('h1, h2')
 				.first()
 				.textContent()
 				.catch(() => null)
@@ -305,7 +305,7 @@ authed.describe('gate-26 — every page component renders its own screen', () =>
 		)
 		const errors = collectFatalErrors(page)
 		await openPage(page, '/course-packages/import', '.course-package-import')
-		await expect(page.locator('.course-package-import__heading')).toHaveText(
+		await expect(page.locator('.course-package-import h1')).toHaveText(
 			/Import course package/i,
 		)
 		await expect(page.getByText(/IMS Common Cartridge 1\.3/i)).toBeVisible()
@@ -322,11 +322,14 @@ authed.describe('gate-26 — every page component renders its own screen', () =>
 			'/timetable-conflict-queue',
 			'.timetable-conflict-queue',
 		)
-		await expect(page.locator('.timetable-conflict-queue__title')).toHaveText(
+		await expect(page.locator('.timetable-conflict-queue h1')).toHaveText(
 			/Timetable conflicts/i,
 		)
+		// The queue's own subtitle comes first; without planninq a second
+		// subtitle follows that points to it (canImport && !planninqReady),
+		// as on CI, which installs integriq but not planninq.
 		await expect(
-			page.locator('.timetable-conflict-queue__subtitle'),
+			page.locator('.timetable-conflict-queue__subtitle').first(),
 		).toContainText(/Nothing here is auto-resolved/i)
 		assertNoFatalErrors(errors)
 	})
@@ -371,10 +374,17 @@ authed.describe('gate-26 — every page component renders its own screen', () =>
 				'RegulationDetailPage',
 			)
 			const errors = collectFatalErrors(page)
-			// `AVG` is seeded by tests/e2e/seed-example-data.mjs. Resolving a REAL
-			// slug is what distinguishes "the route mounted the component" from
-			// "the component resolved this record" — the not-found branch renders a
-			// different subtree entirely.
+			// `AVG` is shipped by lib/Settings/learniq_register.json and named
+			// again by tests/e2e/seed-example-data.mjs. Both carry the SAME
+			// `@self.slug`, and that matters: OpenRegister matches a single-object
+			// identifier against _id/_uuid/_slug/_uri, and `_slug` is fed by
+			// `@self.slug ?? data.slug`, so two writers that disagree leave two
+			// rows answering to `AVG` and this lookup answers 500 rather than
+			// resolving. ci-seed.sh gates on it.
+			//
+			// Resolving a REAL slug is what distinguishes "the route mounted the
+			// component" from "the component resolved this record" — the not-found
+			// branch renders a different subtree entirely.
 			await openPage(page, '/compliance/regulations/AVG', '.regulation-detail')
 			await expect(page.getByText(/Regulation not found/i)).toHaveCount(0)
 			assertNoFatalErrors(errors)
@@ -388,7 +398,7 @@ authed.describe('gate-26 — every page component renders its own screen', () =>
 		const errors = collectFatalErrors(page)
 		const itemId = await ensureItem(page)
 		await openPage(page, `/assessments/items/${itemId}/author`, '.item-author')
-		await expect(page.locator('.item-author__heading')).toHaveText(/Edit item/i)
+		await expect(page.locator('.item-author h1')).toHaveText(/Edit item/i)
 		await expect(page.locator('label[for="item-title"]')).toHaveText(
 			/Item title/i,
 		)
@@ -406,9 +416,9 @@ authed.describe('gate-26 — every page component renders its own screen', () =>
 			`/assessments/items/${itemId}/analysis`,
 			'.item-analysis',
 		)
-		await expect(page.locator('.item-analysis__sub-heading').first()).toHaveText(
-			/Statistics per assessment/i,
-		)
+		await expect(
+			page.locator('.item-analysis__section .cn-detail-card__title').first(),
+		).toHaveText(/Statistics per assessment/i)
 		assertNoFatalErrors(errors)
 	})
 
@@ -419,7 +429,7 @@ authed.describe('gate-26 — every page component renders its own screen', () =>
 		const errors = collectFatalErrors(page)
 		const entryId = await ensureGradeEntry(page)
 		await openPage(page, `/grades/entries/${entryId}/impact`, '.grade-impact')
-		await expect(page.locator('.grade-impact__header h2')).toHaveText(
+		await expect(page.locator('.grade-impact__header h1')).toHaveText(
 			/Grade impact/i,
 		)
 		await expect(
@@ -442,10 +452,31 @@ authed.describe('gate-26 — every page component renders its own screen', () =>
 			`/exam-board/exemptions/${caseId}`,
 			'.exam-case-dossier',
 		)
-		await expect(page.locator('.exam-case-dossier__header h2')).toHaveText(
+		await expect(page.locator('.exam-case-dossier__header h1')).toHaveText(
 			/Exemption request/i,
 		)
 		await expect(page.getByText(/Case not found/i)).toHaveCount(0)
+		assertNoFatalErrors(errors)
+	})
+
+	// exam-sitting-overview-section task 2.3: the section on the sitting's
+	// detail page. A body section, not a page component, so the manifest
+	// assertion reads the detail page's bodyWidgets. It needs a seeded sitting
+	// (the vo example set); without one there is nothing to open.
+	authed('Exam sitting: extra time and invigilators', async ({ loggedInPage: page }) => {
+		const detail = (
+			effectiveManifest as {
+				pages?: Array<{ route?: string; type?: string; config?: { bodyWidgets?: Array<{ component?: string }> } }>
+			}
+		).pages?.find((p) => p.route === '/exam-sittings/:id')
+		expect(detail?.type).toBe('detail')
+		expect(detail?.config?.bodyWidgets?.map((w) => w.component)).toContain('ExamSittingOverview')
+		const errors = collectFatalErrors(page)
+		const sittingId = await firstObjectId(page, 'exam-sitting')
+		authed.skip(sittingId === null, 'no exam sitting seeded (load the vo example set)')
+		await openPage(page, `/exam-sittings/${sittingId}`, '.exam-sitting-overview')
+		await expect(page.locator('.exam-sitting-overview__heading').first()).toHaveText(/Extra time/)
+		await expect(page.getByTestId('exam-sitting-places')).toHaveText(/\d+ of \d+ confirmed, \d+ asked, \d+ open/)
 		assertNoFatalErrors(errors)
 	})
 })

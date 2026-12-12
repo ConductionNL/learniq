@@ -1,0 +1,27 @@
+# Screens
+
+- A mandatory enrolment shows its deadline to the learner: learniq/LqMyLearning, learniq/LqLearnerMyLearning, learniq/LqCareToday
+- A learner sees which of their courses is late: learniq/LqMyLearning, learniq/LqLearnerMyLearning
+- A certificate shows the days left before it lapses: learniq/LqCertificates
+- Revoking a certificate requires a reason: learniq/LqCertificates
+- A certificate is read by its holder and the certificate managers only: No screen: backend behaviour
+- A course is worked on in draft and published when ready: learniq/LqCourse
+- A course carries a Dutch name next to its English name: learniq/LqCourseSettings
+- Staff enrol one learner in a course: learniq/LqGroup, learniq/LqLearner, learniq/LqLearners
+- Applications are decided from the admissions review board: learniq/LqCoAdmissions
+- Items in an item bank are reused by more than one test: learniq/LqItemBank
+- A QTI package is imported into an item bank: learniq/LqItemBank
+- A test is assembled from items with a time limit and a scoring scheme: learniq/LqLessons, learniq/LqItemBank
+- A teacher sets an assignment with instructions and a hand-in date: learniq/LqLessons, learniq/LqAssignment
+- A teacher marks a submission against a rubric with weighted criteria: learniq/LqMarkSubmission
+- A grade shows what it does to the final grade: learniq/LqLearnerGrades
+- A teacher reads one grid of every learner and every component: learniq/LqGradeList
+- A learning plan starts from a template for its kind: learniq/LqLearningPlan
+- A learning plan is evaluated on its agreed date and the outcome is recorded: learniq/LqLearningPlan
+- A behaviour incident is logged with what was done about it: learniq/LqDossier, learniq/LqNewNote
+- A lesson is scheduled with a time, a room and a teacher: learniq/LqManageLesson
+- Reading a learner's record is logged, not only changing it: No screen: backend behaviour
+- Each processing purpose carries a review date: learniq/LqAppSettings, learniq/LqCfAuditPack
+- The workplace supervisor is kept on record as a person: learniq/LqBpvPlacement
+- An attendance mark records late and excused next to present and absent: learniq/LqAttendance, learniq/LqAttendanceRecord
+- HR reads learners, enrolments, attendance and diplomas on one searchable page: learniq/LqHrPeople

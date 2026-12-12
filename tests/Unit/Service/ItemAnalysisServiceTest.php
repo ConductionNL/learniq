@@ -20,8 +20,8 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/assessment-item-pools-and-analysis/specs/assessment/spec.md#requirement-per-item-statistics-are-computed-from-graded-results-gated-by-a-minimum-sample-size
- * @spec openspec/changes/assessment-item-pools-and-analysis/specs/assessment/spec.md#requirement-per-assessment-reliability-cronbachs-alpha-is-computed-with-a-minimum-sample-size
+ * @spec openspec/specs/assessment/spec.md#requirement-per-item-statistics-are-computed-from-graded-results-gated-by-a-minimum-sample-size
+ * @spec openspec/specs/assessment/spec.md#requirement-per-assessment-reliability-cronbachs-alpha-is-computed-with-a-minimum-sample-size
  */
 
 declare(strict_types=1);
@@ -65,9 +65,9 @@ class ItemAnalysisServiceTest extends TestCase {
 
 		$objectService->method('findAll')->willReturnCallback(
 			function (array $config) {
-				$schema = $config['schema'];
+				$schema = $config['filters']['schema'];
 				$records = $this->db[$schema] ?? [];
-				$filters = $config['filters'] ?? [];
+				$filters = array_diff_key(($config['filters'] ?? []), ['register' => true, 'schema' => true]);
 
 				$matched = array_values(
 					array_filter(
@@ -123,7 +123,7 @@ class ItemAnalysisServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/assessment-item-pools-and-analysis/specs/assessment/spec.md#scenario-an-items-statistics-remain-null-below-the-minimum-sample
+	 * @spec openspec/specs/assessment/spec.md#scenario-an-items-statistics-remain-null-below-the-minimum-sample
 	 */
 	public function testItemStatisticsInsufficientDataBelowMinimumSample(): void {
 		$this->seedAssessment();
@@ -166,7 +166,7 @@ class ItemAnalysisServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/assessment-item-pools-and-analysis/specs/assessment/spec.md#scenario-an-items-p-value-and-discrimination-are-computed-once-the-minimum-sample-is-met
+	 * @spec openspec/specs/assessment/spec.md#scenario-an-items-p-value-and-discrimination-are-computed-once-the-minimum-sample-is-met
 	 */
 	public function testItemStatisticsPValueAndCorrelationAtMinimumSampleBoundary(): void {
 		$this->seedAssessment();
@@ -322,7 +322,7 @@ class ItemAnalysisServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/assessment-item-pools-and-analysis/specs/assessment/spec.md#scenario-reliability-is-null-until-30-graded-attempts-exist
+	 * @spec openspec/specs/assessment/spec.md#scenario-reliability-is-null-until-30-graded-attempts-exist
 	 */
 	public function testReliabilityInsufficientDataBelowMinimumSample(): void {
 		$this->seedAssessment();
@@ -361,7 +361,7 @@ class ItemAnalysisServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/assessment-item-pools-and-analysis/specs/assessment/spec.md#requirement-per-assessment-reliability-cronbachs-alpha-is-computed-with-a-minimum-sample-size
+	 * @spec openspec/specs/assessment/spec.md#requirement-per-assessment-reliability-cronbachs-alpha-is-computed-with-a-minimum-sample-size
 	 */
 	public function testReliabilityCronbachAlphaHandComputedFixture(): void {
 		$this->seedAssessment();
@@ -468,4 +468,24 @@ class ItemAnalysisServiceTest extends TestCase {
 		self::assertSame(1.0, $statistics['pValue']);
 
 	}//end testItemAnalysisConfigOverridesMinimumSampleSize()
+
+	/**
+	 * With a minimum sample of zero and no scored responses, the p-value of
+	 * an empty sample is 0.0 rather than a division by zero.
+	 *
+	 * @return void
+	 */
+	public function testAnEmptySampleAllowedByConfigHasAZeroPValue(): void {
+		$this->seed(
+			'exam',
+			['id' => 'assessment-1', 'uuid' => 'assessment-1', 'tenant_id' => 'tenant-a', 'itemAnalysisConfig' => ['minSampleSize' => 0]]
+		);
+		$this->seed('item', ['id' => 'item-x', 'uuid' => 'item-x', 'tenant_id' => 'tenant-a', 'maxScore' => 1]);
+
+		$statistics = $this->makeService()->computeItemStatistics('item-x', 'assessment-1');
+
+		self::assertSame(0, $statistics['sampleSize']);
+		self::assertFalse($statistics['insufficientData']);
+		self::assertSame(0.0, $statistics['pValue']);
+	}//end testAnEmptySampleAllowedByConfigHasAZeroPValue()
 }//end class

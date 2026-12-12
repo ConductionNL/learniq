@@ -72,7 +72,7 @@ final class OpenRegisterContractTest extends TestCase {
 			// `_audit` was appended by openregister c9d96966 (2026-08-13), which
 			// lets a read opt out of writing its audit row. It is APPENDED, so
 			// no existing positional closure shifted.
-			['id', '_extend', 'files', 'register', 'schema', '_rbac', '_multitenancy', '_render', '_audit']
+			['id', 'options', '_rbac', '_multitenancy']
 		);
 
 		$this->assertReturnTypeIs(
@@ -98,6 +98,22 @@ final class OpenRegisterContractTest extends TestCase {
 	}//end testObjectServiceFindAllSignatureIsUnchanged()
 
 	/**
+	 * The parameter list the portal assessment writes assume for
+	 * ObjectService::runAs(): the user first, then the operation.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/assessment/spec.md#requirement-portal-test-requests-are-accepted-only-from-portaliqs-signed-forward
+	 */
+	public function testObjectServiceRunAsSignatureIsUnchanged(): void {
+		$this->assertParameterNames(
+			new ReflectionMethod(ObjectService::class, 'runAs'),
+			['user', 'operation']
+		);
+
+	}//end testObjectServiceRunAsSignatureIsUnchanged()
+
+	/**
 	 * The parameter list Learniq's mocks assume for ObjectService::saveObject().
 	 *
 	 * `$object` is the FIRST parameter. Learniq production code used to call
@@ -117,7 +133,7 @@ final class OpenRegisterContractTest extends TestCase {
 		);
 
 		$this->assertSame(
-			['object', 'extend', 'register', 'schema'],
+			['object', 'options', '_rbac', '_multitenancy'],
 			array_map(
 				static fn ($parameter): string => $parameter->getName(),
 				array_slice($parameters, 0, 4)

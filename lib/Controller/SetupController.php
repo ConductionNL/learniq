@@ -2,16 +2,17 @@
 /**
  * Learniq SetupController.
  *
- * The ADR-042 first-time setup contract, in its smallest honest form:
+ * The ADR-042 first-time setup contract:
  *
- *   GET  /api/setup/status            per-step state
+ *   GET  /api/setup/status            per-step state and the option lists
+ *   POST /api/setup/config            store a choice step's answer
  *   POST /api/setup/action/{actionId} run a privileged server-side action
  *
- * This app declares no configuration of its own yet, so the wizard orients and
- * offers the demo data the app ALREADY ships — a dataset generated from its own
- * schemas that no operator could previously reach. It deliberately does not
- * invent configuration steps: a wizard that asks questions the app does not act
- * on is worse than none.
+ * The wizard asks two things the app acts on: which example set to load (one
+ * per kind of organisation, next to the generated set) and what kind of
+ * organisation this is (`LearniqSettings.segment`, which the app publishes to
+ * the browser as `runtime.workspace.segment`). The contract is written down in
+ * openspec/changes/archive/2026-09-28-segment-wizard-choice/contract.md.
  *
  * @category Controller
  * @package  OCA\Learniq\Controller
@@ -21,43 +22,53 @@
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
  * @link https://conduction.nl
+ *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
  */
 
 declare(strict_types=1);
 
 namespace OCA\Learniq\Controller;
 
-use OCA\Learniq\AppInfo\Application;
+use OCA\Learniq\Kernel\AppIdentity;
+use OCA\Learniq\Kernel\Contracts\SeedProfileServiceInterface;
+use OCA\Learniq\Kernel\Contracts\SegmentServiceInterface;
 use OCA\Learniq\Settings\AdminSettings;
 use OCP\AppFramework\Controller;
-use OCP\AppFramework\Http\Attribute\AuthorizedAdminSetting;
 use OCP\AppFramework\Http;
+use OCP\AppFramework\Http\Attribute\AuthorizedAdminSetting;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IAppConfig;
+use OCP\IGroupManager;
 use OCP\IRequest;
+use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
-use OCA\Learniq\Service\DemoDataService;
 
 /**
  * First-time setup wizard endpoints.
  *
- * @spec exclude First-time-setup action dispatch; ADR-042 contract, no per-app behavioural spec.
+ * @spec exclude First-time-setup action dispatch; ADR-042 contract, specified in
+ *     openspec/changes/archive/2026-09-28-segment-wizard-choice/contract.md.
  */
 class SetupController extends Controller {
 	/**
 	 * Setup contract version; matches manifest.setup.version.
 	 *
+	 * 2 since the wizard asks for the segment: the wizard's dismissal is kept
+	 * per version, so an install that dismissed version 1 is offered the new
+	 * question once.
+	 *
 	 * @var integer
 	 */
-	private const SETUP_VERSION = 1;
+	private const SETUP_VERSION = 2;
 
 	/**
-	 * App-config key recording that the demo-data step was DEALT WITH.
+	 * App-config key recording that the example-data step was DEALT WITH.
 	 *
 	 * Not "objects exist": an operator who declines has finished the step, and
 	 * re-offering the import on every visit would make "no thanks" impossible to
-	 * express. Since @conduction/nextcloud-vue 2.21 that also matters visually —
-	 * an OUTSTANDING OPTIONAL step opens the wizard over every page
+	 * express. An OUTSTANDING OPTIONAL step opens the wizard over every page
 	 * (nextcloud-vue#806), so a step that can never be marked done is a dialog
 	 * that never closes.
 	 *
@@ -66,25 +77,81 @@ class SetupController extends Controller {
 	private const DEMO_DECIDED_KEY = 'demo_data_decided';
 
 	/**
-	 * App-config key holding the dataset the operator picked.
+	 * App-config key holding the example set the operator picked.
 	 *
-	 * The wizard's `choice` step writes it through `POST /api/setup/config`, and
-	 * the `run-action` step that follows reads it back. Two steps rather than
-	 * one because `CnSetupWizard::runAction()` posts to
-	 * `/api/setup/action/{action}` with no body: an action cannot carry the
-	 * answer, so the answer has to be stored before the action runs.
+	 * The `example-set` choice step writes it through `POST /api/setup/config`,
+	 * and the `load-example-set` run-action step reads it back. Two steps
+	 * because `CnSetupWizard::runAction()` posts with no body: an action cannot
+	 * carry the answer.
 	 *
 	 * @var string
 	 */
-	private const DATASET_KEY = 'demo_dataset';
+	private const PROFILE_KEY = 'example_profile';
+
+	/**
+	 * The key the single-dataset step used before the sets existed. Still
+	 * accepted on write and read, so an older manifest or a script that posts
+	 * it keeps working.
+	 *
+	 * @var string
+	 */
+	private const LEGACY_DATASET_KEY = 'demo_dataset';
+
+	/**
+	 * The segment step's config key; its value is written to LearniqSettings,
+	 * not to app config.
+	 *
+	 * @var string
+	 */
+	private const SEGMENT_KEY = 'segment';
+
+	/**
+	 * The groups whose members may write the segment (`admin`,
+	 * `administration-managers`, both declared in the register's
+	 * `components.securitySchemes`). The LearniqSettings schema carries no
+	 * authorization block of its own yet, so the controller is where this holds.
+	 *
+	 * The setup endpoints are admin settings, which Nextcloud lets an admin
+	 * delegate to any group; every user's menu depends on this one record
+	 * (company-segment-menu-gating), so the controller checks the groups itself
+	 * before SegmentService writes as a system operation.
+	 *
+	 * @var string[]
+	 */
+	private const SEGMENT_GROUPS = ['admin', 'administration-managers'];
+
+	/**
+	 * The actions that load an example set: the current id and the two the
+	 * step used before it offered example sets.
+	 *
+	 * @var string[]
+	 */
+	private const LOAD_ACTIONS = ['load-example-set', 'load-demo-data', 'install-demo-data'];
+
+	/**
+	 * The actions that decline the example data, current and legacy.
+	 *
+	 * @var string[]
+	 */
+	private const SKIP_ACTIONS = ['skip-example-set', 'skip-demo-data'];
+
+	/**
+	 * Imports and removes the example sets and words each outcome.
+	 *
+	 * @var ExampleSetLoader
+	 */
+	private readonly ExampleSetLoader $loader;
 
 	/**
 	 * Constructor.
 	 *
-	 * @param IRequest        $request         The request.
-	 * @param IAppConfig      $appConfig       Records the demo-data decision.
-	 * @param LoggerInterface $logger          Records a failed import.
-	 * @param DemoDataService $demoDataService Imports the shipped demo dataset.
+	 * @param IRequest           $request      The request.
+	 * @param IAppConfig         $appConfig    Records the example-set answer.
+	 * @param LoggerInterface    $logger       Records a failed import or removal.
+	 * @param SeedProfileServiceInterface $seedProfiles Lists and imports the example sets.
+	 * @param SegmentServiceInterface     $segments     Lists the six kinds and stores the answer.
+	 * @param IUserSession       $userSession  Names the admin who chose the segment.
+	 * @param IGroupManager      $groups       Checks who may write the segment.
 	 *
 	 * @return void
 	 */
@@ -92,195 +159,387 @@ class SetupController extends Controller {
 		IRequest $request,
 		private readonly IAppConfig $appConfig,
 		private readonly LoggerInterface $logger,
-		private readonly DemoDataService $demoDataService,
+		private readonly SeedProfileServiceInterface $seedProfiles,
+		private readonly SegmentServiceInterface $segments,
+		private readonly IUserSession $userSession,
+		private readonly IGroupManager $groups,
 	) {
-		parent::__construct(appName: Application::APP_ID, request: $request);
-
+		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
+		$this->loader = new ExampleSetLoader(seedProfiles: $this->seedProfiles, logger: $this->logger);
 	}//end __construct()
 
 	/**
 	 * Report per-step setup status for the wizard.
 	 *
 	 * `completed` is deliberately TRUE: this app declares no REQUIRED step, so
-	 * setup must never gate the app. The demo-data step is reported so the wizard
-	 * can stop asking once it has an answer.
+	 * setup must never gate the app. Every optional step is reported so the
+	 * wizard can stop asking once it has an answer.
 	 *
 	 * @return JSONResponse The status document.
 	 *
-	 * @spec exclude Setup status document; ADR-042 contract, no per-app behavioural spec.
+	 * @spec exclude Setup status document; ADR-042 contract, specified in openspec/changes/archive/2026-09-28-segment-wizard-choice/contract.md.
+	 * @spec openspec/changes/wizard-dataset-card-load/specs/first-time-setup/spec.md
 	 */
 	#[AuthorizedAdminSetting(AdminSettings::class)]
 	public function status(): JSONResponse {
-		$demoDecided = $this->appConfig->getValueString(Application::APP_ID, self::DEMO_DECIDED_KEY, '') !== '';
-		$picked      = $this->appConfig->getValueString(Application::APP_ID, self::DATASET_KEY, '');
+		$picked      = $this->pickedProfile();
+		$demoDecided = $this->appConfig->getValueString(AppIdentity::APP_ID, self::DEMO_DECIDED_KEY, '') !== '';
+		$profiles    = $this->seedProfiles->listChoices();
 
 		return new JSONResponse(
 			data: [
 				'version'   => self::SETUP_VERSION,
 				'completed' => true,
-				// The choice step reads its options from here: it declares
-				// `optionsSource: datasets` and no options of its own, so a
-				// dataset missing from this list is a dataset nobody can pick.
-				'datasets'  => $this->demoDataService->listChoices(),
+				// The choice steps read their options from here: they declare
+				// `optionsSource` and no options of their own, so an entry
+				// missing from these lists is one nobody can pick.
+				'profiles'  => $profiles,
+				'segments'  => $this->segments->listChoices(),
+				// Every id of `manifest.setup.steps`, plus one removal step per
+				// loaded set. The cards load themselves (`loadAction`,
+				// wizard-dataset-card-load), so there is no load step.
 				'steps'     => [
-					'demo-data' => ['done' => ($picked !== '')],
-					// "None" is an ANSWER, so the load step is finished the moment
-					// it is chosen: there is nothing left for the operator to run.
-					'load-demo-data' => [
-						'done' => ($demoDecided === true || $picked === DemoDataService::NONE_DATASET),
-					],
-				],
+					'welcome'            => ['done' => true],
+					'example-set'        => ['done' => ($demoDecided === true || $picked !== '')],
+					'segment'            => ['done' => $this->segments->hasSegment()],
+					// 🔴 ALWAYS DONE. CnSetupWizard starts an outstanding
+					// run-action step the moment it becomes current, and
+					// CnAppRoot opens the wizard while any optional step is
+					// outstanding: an outstanding removal step would delete the
+					// set as soon as someone paged onto it, or reopen the wizard
+					// on every page. Done, it runs only when the admin clicks it.
+					'remove-example-set' => ['done' => true],
+					'done'               => ['done' => true],
+				] + $this->seedProfiles->loadedSets()->removalSteps(choices: $profiles),
 			]
 		);
-
 	}//end status()
 
 	/**
-	 * Persist the wizard's `choice` answer.
+	 * Persist the wizard's choice answers.
 	 *
 	 * @return JSONResponse `{ success, config }`.
 	 *
-	 * @spec exclude Setup config write; ADR-042 contract, no per-app behavioural spec.
+	 * @spec exclude Setup config write; ADR-042 contract, specified in openspec/changes/archive/2026-09-28-segment-wizard-choice/contract.md.
 	 */
 	#[AuthorizedAdminSetting(AdminSettings::class)]
 	public function saveConfig(): JSONResponse {
-		// 🔴 ONE NAMED KEY, NEVER A CALLER-SUPPLIED ONE. The body arrives from
-		// the browser and this app's own settings share the appconfig namespace,
-		// so looping over the posted keys would let this endpoint write any of
-		// them. The key is written in the source; only its value comes from the
-		// request.
-		$value = $this->request->getParam(self::DATASET_KEY);
-		if ($value === null) {
-			return new JSONResponse(data: ['success' => true, 'config' => []]);
+		// 🔴 NAMED KEYS, NEVER CALLER-SUPPLIED ONES. The body arrives from the
+		// browser and this app's own settings share the appconfig namespace, so
+		// looping over the posted keys would let this endpoint write any of
+		// them. The keys are written in the source; only their values come from
+		// the request.
+		$config = [];
+
+		$profile = $this->request->getParam(self::PROFILE_KEY);
+		if ($profile === null) {
+			$profile = $this->request->getParam(self::LEGACY_DATASET_KEY);
 		}
 
-		// The step is not `multiple`, but the wizard's contract allows a list, so
-		// both shapes are read rather than one of them reaching `(string)`.
-		$submitted = $value;
-		if (is_array($value) === true) {
-			$submitted = ($value[0] ?? null);
+		if ($profile !== null) {
+			$profileId = $this->scalarAnswer(value: $profile);
+			if ($this->isSelectableProfile(profileId: $profileId) === false) {
+				return $this->badRequest(message: 'No example set is called "' . $profileId . '".');
+			}
+
+			$this->appConfig->setValueString(AppIdentity::APP_ID, self::PROFILE_KEY, $profileId);
+			$config[self::PROFILE_KEY] = $profileId;
 		}
 
-		if (is_scalar($submitted) === false) {
-			return new JSONResponse(
-				data: ['success' => false, 'message' => 'A dataset is named by a string.'],
-				statusCode: Http::STATUS_BAD_REQUEST,
-			);
+		$segment = $this->request->getParam(self::SEGMENT_KEY);
+		if ($segment !== null) {
+			$code = $this->scalarAnswer(value: $segment);
+			if (in_array($code, SegmentServiceInterface::SEGMENTS, true) === false) {
+				return $this->badRequest(message: 'No kind of organisation is called "' . $code . '".');
+			}
+
+			if ($this->maySetSegment() === false) {
+				return new JSONResponse(
+					data: ['success' => false, 'message' => 'Only an administrator or an administration manager can choose the kind of organisation.'],
+					statusCode: Http::STATUS_FORBIDDEN,
+				);
+			}
+
+			$this->segments->setSegment(segment: $code, actor: $this->userSession->getUser()?->getUID());
+			$config[self::SEGMENT_KEY] = $code;
 		}
 
-		$datasetId = (string)$submitted;
-		$known     = array_column($this->demoDataService->listChoices(), 'id');
-		if (in_array($datasetId, $known, true) === false) {
-			return new JSONResponse(
-				data: ['success' => false, 'message' => 'No dataset is called "' . $datasetId . '".'],
-				statusCode: Http::STATUS_BAD_REQUEST,
-			);
-		}
-
-		$this->appConfig->setValueString(Application::APP_ID, self::DATASET_KEY, $datasetId);
-
-		return new JSONResponse(data: ['success' => true, 'config' => [self::DATASET_KEY => $datasetId]]);
-
+		return new JSONResponse(data: ['success' => true, 'config' => $config]);
 	}//end saveConfig()
 
 	/**
 	 * Run a privileged server-side setup action.
 	 *
-	 * Admin-only by Nextcloud's default for an un-attributed method.
-	 *
-	 * @param string $actionId One of `install-demo-data` | `skip-demo-data`.
+	 * @param string $actionId One of `load-example-set` | `skip-example-set` | `remove-example-set`, or a legacy alias.
 	 *
 	 * @return JSONResponse `{ success, message }`.
 	 *
-	 * @spec exclude Setup action dispatch; ADR-042 contract, no per-app behavioural spec.
+	 * @spec exclude Setup action dispatch; ADR-042 contract, specified in openspec/changes/archive/2026-09-28-segment-wizard-choice/contract.md.
 	 */
 	#[AuthorizedAdminSetting(AdminSettings::class)]
 	public function runAction(string $actionId): JSONResponse {
-		// `install-demo-data` is the id the step used before it asked WHICH
-		// dataset, and it still means "import the one this app ships". Kept so
-		// an older manifest, a runbook or a script that posts it keeps working.
-		if ($actionId === 'load-demo-data' || $actionId === 'install-demo-data') {
-			return $this->loadDataset(actionId: $actionId);
+		// `load-demo-data` and `install-demo-data` are the ids the step used
+		// before it offered example sets; kept so an older manifest, a runbook
+		// or a script that posts them keeps working.
+		if (in_array($actionId, self::LOAD_ACTIONS, true) === true) {
+			return $this->loadExampleSet(actionId: $actionId);
 		}
 
-		// DECLINING IS AN ANSWER — see DEMO_DECIDED_KEY.
-		//
-		// 🔴 AND IT ANSWERS *BOTH* STEPS. The wizard now has a choice step and a
-		// run-action step; closing only the second leaves the first outstanding,
-		// and CnAppRoot opens the wizard while ANY optional step is outstanding.
-		if ($actionId === 'skip-demo-data') {
-			$this->appConfig->setValueString(Application::APP_ID, self::DATASET_KEY, DemoDataService::NONE_DATASET);
-			$this->appConfig->setValueString(Application::APP_ID, self::DEMO_DECIDED_KEY, 'skipped');
+		// DECLINING IS AN ANSWER, and it answers BOTH example-set steps:
+		// closing only the load step leaves the choice outstanding, and
+		// CnAppRoot opens the wizard while ANY optional step is outstanding.
+		if ($actionId === 'remove-example-set') {
+			return $this->removeExampleSet();
+		}
 
-			return new JSONResponse(data: ['success' => true, 'message' => 'No example data was loaded.']);
+		// One removal step per loaded set (D34): `remove-example-set-<id>`.
+		$setId = $this->seedProfiles->loadedSets()->setIdFromAction(actionId: $actionId);
+		if ($setId !== null) {
+			return $this->removeNamedSet(setId: $setId);
+		}
+
+		return $this->skipOrRefuse(actionId: $actionId);
+	}//end runAction()
+
+	/**
+	 * Remove the set a per-set removal step names, refusing a name no set carries.
+	 *
+	 * @param string $setId The set the step names.
+	 *
+	 * @return JSONResponse `{ success, message }`.
+	 */
+	private function removeNamedSet(string $setId): JSONResponse {
+		if ($setId !== SeedProfileServiceInterface::GENERATED_PROFILE && $this->seedProfiles->isKnown(profileId: $setId) === false) {
+			return $this->badRequest(message: 'No example set is called "' . $setId . '".');
+		}
+
+		return $this->removeExampleSet(profileId: $setId);
+	}//end removeNamedSet()
+
+	/**
+	 * Decline the example data for a skip action, or answer 404 for any other id.
+	 *
+	 * @param string $actionId The action that was posted.
+	 *
+	 * @return JSONResponse `{ success, message }`.
+	 */
+	private function skipOrRefuse(string $actionId): JSONResponse {
+		if (in_array($actionId, self::SKIP_ACTIONS, true) === true) {
+			return $this->declineExampleSet();
 		}
 
 		return new JSONResponse(
 			data: ['success' => false, 'message' => 'Unknown setup action: ' . $actionId],
 			statusCode: Http::STATUS_NOT_FOUND,
 		);
-
-	}//end runAction()
+	}//end skipOrRefuse()
 
 	/**
-	 * Import the dataset the operator picked in the previous step.
-	 *
-	 * @param string $actionId The action that asked, which decides whether an
-	 *                         unanswered choice is refused or means the shipped set.
-	 *
-	 * Reports the FAILURE rather than a quiet success: an operator who asked for
-	 * demo data and got none must be told, which is why DemoDataService::install()
-	 * throws instead of returning an empty result.
+	 * Record that no example data is wanted, which answers both example-set steps.
 	 *
 	 * @return JSONResponse `{ success, message }`.
 	 */
-	private function loadDataset(string $actionId): JSONResponse {
-		$picked = $this->appConfig->getValueString(Application::APP_ID, self::DATASET_KEY, '');
+	private function declineExampleSet(): JSONResponse {
+		$this->appConfig->setValueString(AppIdentity::APP_ID, self::PROFILE_KEY, SeedProfileServiceInterface::NONE_PROFILE);
+		$this->appConfig->setValueString(AppIdentity::APP_ID, self::DEMO_DECIDED_KEY, 'skipped');
 
-		// The legacy id carries no answer, so it means the shipped dataset. A
+		return new JSONResponse(data: ['success' => true, 'message' => 'No example data was loaded.']);
+	}//end declineExampleSet()
+
+	/**
+	 * Import the example set a card's Load button posted as `dataset`, or the
+	 * stored pick when nothing is posted.
+	 *
+	 * Reports the FAILURE rather than a quiet success: an operator who asked for
+	 * example data and got none must be told, which is why
+	 * SeedProfileService::install() throws instead of returning an empty result.
+	 *
+	 * @param string $actionId The action that asked, which decides whether an
+	 *                         unanswered choice is refused or means the generated set.
+	 *
+	 * @return JSONResponse `{ success, message, objects, skipped }`.
+	 *
+	 * @spec openspec/changes/wizard-dataset-card-load/specs/first-time-setup/spec.md
+	 */
+	private function loadExampleSet(string $actionId): JSONResponse {
+		$picked = $this->pickedProfile();
+
+		// The card's Load button names its set in the body. An older wizard
+		// posts nothing and relies on the pick stored a step earlier. Nothing is
+		// stored before the load succeeds: a failed load must leave the step
+		// open for an operator who asked for data and got none.
+		$posted = $this->request->getParam('dataset');
+		if ($posted !== null) {
+			$picked = $this->scalarAnswer(value: $posted);
+			if ($this->isSelectableProfile(profileId: $picked) === false) {
+				return $this->badRequest(message: 'No example set is called "' . $picked . '".');
+			}
+		}
+
+		return $this->loadPicked(actionId: $actionId, picked: $picked);
+	}//end loadExampleSet()
+
+	/**
+	 * Load the picked set, refusing an unanswered choice and declining "None".
+	 *
+	 * @param string $actionId The action that asked.
+	 * @param string $picked   The picked set, or '' when nothing is picked.
+	 *
+	 * @return JSONResponse `{ success, message, objects, skipped }`.
+	 */
+	private function loadPicked(string $actionId, string $picked): JSONResponse {
+		// The legacy id carries no answer, so it means the generated set. A
 		// caller that posts it has said which one by posting it.
 		if ($actionId === 'install-demo-data' && $picked === '') {
-			$picked = DemoDataService::DEMO_DATASET;
+			$picked = SeedProfileServiceInterface::GENERATED_PROFILE;
 		}
 
 		// 🔴 NO SILENT DEFAULT. Importing here because the operator clicked Run
-		// one step early would plant example objects nobody asked for, which is
-		// the failure this whole step exists to avoid.
+		// one step early would plant example objects nobody asked for.
 		if ($picked === '') {
-			return new JSONResponse(
-				data: ['success' => false, 'message' => 'Pick a dataset first.'],
-				statusCode: Http::STATUS_BAD_REQUEST,
-			);
+			return $this->badRequest(message: 'Pick an example set first.');
 		}
 
-		if ($picked === DemoDataService::NONE_DATASET) {
-			$this->appConfig->setValueString(Application::APP_ID, self::DEMO_DECIDED_KEY, 'skipped');
-
-			return new JSONResponse(data: ['success' => true, 'message' => 'No example data was loaded.']);
+		if ($picked === SeedProfileServiceInterface::NONE_PROFILE) {
+			return $this->declineExampleSet();
 		}
 
-		try {
-			$imported = $this->demoDataService->install();
-		} catch (\Throwable $e) {
-			$this->logger->error(
-				'Setup install-demo-data failed: ' . $e->getMessage(),
-				['app' => Application::APP_ID, 'exception' => $e]
-			);
+		return $this->installExampleSet(picked: $picked);
+	}//end loadPicked()
 
-			return new JSONResponse(
-				data: ['success' => false, 'message' => 'Could not import the demo data: ' . $e->getMessage()],
-				statusCode: Http::STATUS_INTERNAL_SERVER_ERROR,
-			);
+	/**
+	 * Import one set and record it as the wizard's answer once it is in.
+	 *
+	 * @param string $picked The set to import.
+	 *
+	 * @return JSONResponse `{ success, message, objects, skipped }`.
+	 */
+	private function installExampleSet(string $picked): JSONResponse {
+		$answer = $this->loader->install(picked: $picked);
+		if ($answer->decided !== null) {
+			// Loading IS choosing the set, so the pick is recorded too. The
+			// removal step reads it back.
+			$this->appConfig->setValueString(AppIdentity::APP_ID, self::PROFILE_KEY, $picked);
+			$this->appConfig->setValueString(AppIdentity::APP_ID, self::DEMO_DECIDED_KEY, $answer->decided);
 		}
 
-		$this->appConfig->setValueString(Application::APP_ID, self::DEMO_DECIDED_KEY, 'installed');
+		return $answer->response;
+	}//end installExampleSet()
 
+
+	/**
+	 * Remove one example set: the one named by a per-set step, or else the one
+	 * stored as the wizard's answer.
+	 *
+	 * @param string|null $profileId The set a per-set step names, or null for the wizard's answer.
+	 *
+	 * @return JSONResponse `{ success, message }`.
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#requirement-the-wizard-removes-a-loaded-example-set-through-openregisters-import-jobs
+	 * @spec openspec/specs/example-sets/spec.md#requirement-an-administrator-removes-a-loaded-example-set-on-the-admin-page
+	 */
+	private function removeExampleSet(?string $profileId=null): JSONResponse {
+		$answer = $this->loader->remove(picked: ($profileId ?? $this->pickedProfile()));
+		if ($answer->decided !== null) {
+			$this->appConfig->setValueString(AppIdentity::APP_ID, self::DEMO_DECIDED_KEY, $answer->decided);
+		}
+
+		return $answer->response;
+	}//end removeExampleSet()
+
+	/**
+	 * Whether the current user may write the segment.
+	 *
+	 * @return bool True for a member of `admin` or `administration-managers`.
+	 */
+	private function maySetSegment(): bool {
+		$uid = $this->userSession->getUser()?->getUID();
+		if ($uid === null) {
+			return false;
+		}
+
+		foreach (self::SEGMENT_GROUPS as $group) {
+			if ($this->groups->isInGroup($uid, $group) === true) {
+				return true;
+			}
+		}
+
+		return false;
+	}//end maySetSegment()
+
+	/**
+	 * The example set the operator picked, or '' when none is stored.
+	 *
+	 * Falls back to the legacy key so an answer given before the sets existed
+	 * still counts.
+	 *
+	 * @return string The picked id.
+	 */
+	private function pickedProfile(): string {
+		$picked = $this->appConfig->getValueString(AppIdentity::APP_ID, self::PROFILE_KEY, '');
+		if ($picked !== '') {
+			return $picked;
+		}
+
+		return $this->appConfig->getValueString(AppIdentity::APP_ID, self::LEGACY_DATASET_KEY, '');
+	}//end pickedProfile()
+
+	/**
+	 * One scalar answer from a posted value.
+	 *
+	 * The steps are single-select, but the wizard's contract allows a list, so
+	 * both shapes are read rather than one of them reaching `(string)`.
+	 *
+	 * A value that is not a scalar reads as the empty answer, which names no
+	 * set and no segment, so every caller refuses it with one check.
+	 *
+	 * @param mixed $value The posted value.
+	 *
+	 * @return string The answer, or '' when it is not a scalar.
+	 */
+	private function scalarAnswer(mixed $value): string {
+		if (is_array($value) === true) {
+			$value = ($value[0] ?? null);
+		}
+
+		if (is_scalar($value) === false) {
+			return '';
+		}
+
+		return (string)$value;
+	}//end scalarAnswer()
+
+	/**
+	 * Whether a value is one the example-set step may legitimately carry.
+	 *
+	 * @param string $profileId The submitted value.
+	 *
+	 * @return bool True when it names a set, or declines one.
+	 */
+	private function isSelectableProfile(string $profileId): bool {
+		if ($profileId === SeedProfileServiceInterface::NONE_PROFILE) {
+			return true;
+		}
+
+		// The empty answer names no set, whatever the set lookup would say.
+		if ($profileId === '') {
+			return false;
+		}
+
+		return $this->seedProfiles->isKnown(profileId: $profileId);
+	}//end isSelectableProfile()
+
+	/**
+	 * A 400 answer with a reason.
+	 *
+	 * @param string $message What was wrong.
+	 *
+	 * @return JSONResponse
+	 */
+	private function badRequest(string $message): JSONResponse {
 		return new JSONResponse(
-			data: [
-				'success' => true,
-				'message' => 'Imported ' . $imported['objects'] . ' demo object(s).',
-			]
+			data: ['success' => false, 'message' => $message],
+			statusCode: Http::STATUS_BAD_REQUEST,
 		);
-
-	}//end loadDataset()
+	}//end badRequest()
 }//end class

@@ -16,7 +16,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/admissions-and-subject-choice/specs/enrolment/spec.md#requirement-placement-capacity-is-enforced-and-a-waitlisted-application-is-auto-promoted-when-a-seat-frees-up
+ * @spec openspec/specs/enrolment/spec.md#requirement-placement-capacity-is-enforced-and-a-waitlisted-application-is-auto-promoted-when-a-seat-frees-up
  */
 
 declare(strict_types=1);
@@ -67,7 +67,7 @@ class AdmissionsWaitlistPromoterTest extends TestCase {
 		$objectService = $this->createMock(ObjectService::class);
 		$objectService->method('findAll')->willReturnCallback(
 			function (array $config) use ($waitlisted) {
-				if (($config['schema'] ?? '') === 'admission' && ($config['filters']['lifecycle'] ?? '') === 'waitlisted') {
+				if (($config['filters']['schema'] ?? '') === 'admission' && ($config['filters']['lifecycle'] ?? '') === 'waitlisted') {
 					return $waitlisted;
 				}
 
@@ -83,7 +83,7 @@ class AdmissionsWaitlistPromoterTest extends TestCase {
 			}
 		);
 
-		return new AdmissionsWaitlistPromoter($objectService, $transitionEngine, new NullLogger());
+		return new AdmissionsWaitlistPromoter($objectService, $transitionEngine, new NullLogger(), \OCA\Learniq\Tests\Support\TransitionScope::resolver());
 	}//end makeHandler()
 
 	/**
@@ -113,7 +113,7 @@ class AdmissionsWaitlistPromoterTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/admissions-and-subject-choice/specs/enrolment/spec.md#scenario-a-withdrawal-promotes-the-oldest-waitlisted-applicant
+	 * @spec openspec/specs/enrolment/spec.md#scenario-a-withdrawal-promotes-the-oldest-waitlisted-applicant
 	 */
 	public function testOldestWaitlistedApplicationPromotedOnWithdrawal(): void {
 		$waitlisted = [
@@ -242,4 +242,23 @@ class AdmissionsWaitlistPromoterTest extends TestCase {
 		self::assertCount(0, $this->transitions);
 
 	}//end testNonMatchingEventTypeIgnored()
+
+	/**
+	 * When the oldest waitlisted application has no id nothing is promoted,
+	 * not even a later one.
+	 *
+	 * @return void
+	 */
+	public function testAnOldestApplicationWithoutIdPromotesNobody(): void {
+		$handler = $this->makeHandler(
+			waitlisted: [
+				['id' => 'app-b', 'submittedAt' => '2026-02-01T09:00:00+01:00'],
+				['submittedAt' => '2026-01-01T09:00:00+01:00'],
+			]
+		);
+
+		$handler->handle($this->makeEvent(['id' => 'app-placed', 'admissionsRoundId' => 'round-1', 'tenant_id' => 'tenant-a'], 'withdrawn'));
+
+		self::assertSame([], $this->transitions);
+	}//end testAnOldestApplicationWithoutIdPromotesNobody()
 }//end class

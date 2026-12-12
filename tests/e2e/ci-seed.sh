@@ -133,6 +133,44 @@ if [ "$IMPORT_OK" != "true" ]; then
 	echo "::warning::The Learniq settings/load import returned HTTP 200 but did NOT report success. Falling back to the per-schema repair path below; the register/schema verification remains the gate."
 fi
 
+# ── 1b. THE SUITE RUNS AGAINST THE FULL STRUCTURE ────────────────────────────
+# learniq ships two structures from one manifest (simple-structure-profile).
+# `simple` is the default: at most ten menu entries per role. The specs here
+# were written against the full menu and reach pages through it, so the CI
+# instance is put on `full`, with the same switch an administrator has: the
+# admin-guarded settings write. `simple-structure-menu.spec.ts` turns the
+# setting to `simple` for its own run and puts back what it found.
+#
+# Only here, never in global-setup: this script runs on a throwaway CI
+# instance, and global-setup also runs against a shared instance people use.
+#
+# The write answers success for a key it does not know, so the stored value is
+# read back from the answer. HTTP 200 alone proves nothing.
+STRUCTURE_URL="${BASE}/index.php/apps/learniq/api/settings"
+STRUCTURE_BODY="$(mktemp)"
+STRUCTURE_CODE="$(
+	curl -sS -o "$STRUCTURE_BODY" -w '%{http_code}' \
+		-u "${USER_NAME}:${USER_PASS}" \
+		-X PUT \
+		-H 'Content-Type: application/json' \
+		-H 'OCS-APIRequest: true' \
+		--data '{"menu_structure":"full"}' \
+		"$STRUCTURE_URL" || echo 000
+)"
+STRUCTURE_VALUE="$(python3 -c "
+import json, sys
+try:
+    print(json.load(open(sys.argv[1])).get('config', {}).get('menu_structure', ''))
+except Exception:
+    print('')
+" "$STRUCTURE_BODY" 2>/dev/null | head -1 || true)"
+echo "[ci-seed] menu_structure -> '${STRUCTURE_VALUE}' (HTTP ${STRUCTURE_CODE})"
+if [ "$STRUCTURE_VALUE" != "full" ]; then
+	echo "::error::could not set learniq menu_structure=full (HTTP ${STRUCTURE_CODE}, stored '${STRUCTURE_VALUE}'). The suite would run against the simple menu, and every spec that walks the full navigation would fail naming a missing entry rather than this step."
+	head -c 600 "$STRUCTURE_BODY" >&2 || true
+	exit 1
+fi
+
 # ── 2. Seed the example dataset (and repair a partial import) ────────────────
 # seed-example-data.mjs re-runs the register import through OpenRegister's own
 # endpoints, POSTs individually any schema the bulk import dropped
@@ -256,6 +294,40 @@ if [ "$SEEDED_COUNT" -lt "$MIN_SEEDED_SCHEMAS" ]; then
 	echo "::error::Only ${SEEDED_COUNT} schemas have seeded rows (expected at least ${MIN_SEEDED_SCHEMAS}). The index-page row assertions derive from this set, so a collapse here silently guts the suite."
 	echo "::error::Look for '! create <slug> failed' lines above — those are fixture bodies that no longer satisfy the register's required properties."
 	exit 1
+fi
+
+# ── 3c. One record answers to the business key `AVG` ─────────────────────────
+# /compliance/regulations/:slug is a BUSINESS-key route, and RegulationDetailPage
+# tries OpenRegister's native single-object matcher first. That matcher compares
+# the identifier against four columns — _id, _uuid, _slug, _uri — and _slug is
+# fed by `@self.slug ?? data.slug`. Regulation's own required property is called
+# `slug`, so a regulation lands with `_slug: "AVG"` whether or not anyone meant
+# it to, and TWO writers that disagree about the record's identity leave two
+# rows answering to the same identifier.
+#
+# The failure that produces is not a 404. It is HTTP 500
+# (MultipleObjectsReturnedException), surfacing as a console error the page
+# recovers from — its slug-filtered fallback still finds a row and renders it —
+# so the only thing that ever noticed was one visual spec's fatal-error
+# assertion, four minutes and two hundred tests away from the seeding that
+# caused it. Measured on run 34468461118.
+#
+# So ask here, where the answer names the cause. A 500 is a hard failure: the
+# register import and this seeder disagree about the record's identity and
+# every subsequent import adds another copy. Anything else is a warning — a
+# missing record is already covered by the row-count floor above.
+AVG_URL="${BASE}/index.php/apps/openregister/api/objects/learniq/Regulation/AVG"
+AVG_CODE="$(curl -sS -o /dev/null -w '%{http_code}' --max-time 60 \
+	-u "${USER_NAME}:${USER_PASS}" -H 'OCS-APIRequest: true' "$AVG_URL" || echo 000)"
+echo "[ci-seed] GET objects/learniq/Regulation/AVG -> HTTP ${AVG_CODE}"
+if [ "$AVG_CODE" = "500" ]; then
+	echo "::error::More than one Regulation answers to the identifier 'AVG', so the business-slug lookup is ambiguous (MultipleObjectsReturnedException)."
+	echo "::error::OpenRegister matches an identifier against _id/_uuid/_slug/_uri, and _slug comes from '@self.slug ?? data.slug'. Every writer of this record must name it the same way."
+	echo "::error::Check that lib/Settings/learniq_register.json's AVG regulation and this seeder both carry '@self.slug: AVG' — an @self.slug that differs from the data slug makes the register import fail to recognise its own row and insert another on every pass."
+	exit 1
+fi
+if [ "$AVG_CODE" != "200" ]; then
+	echo "::warning::The AVG regulation did not resolve by its business slug (HTTP ${AVG_CODE}). The regulation detail spec falls back to a filtered lookup, so this is not fatal here."
 fi
 
 # Record the outcome for global-setup.ts, which would otherwise repeat the whole
@@ -388,12 +460,24 @@ echo "[ci-seed] done."
 #
 # Tolerant on purpose: an app whose wizard has no demo-data step answers 400
 # here, and that is not a seeding failure.
-DEMO_BASE="${BASE_URL:-${NEXTCLOUD_URL:-http://localhost:8080}}"
+DEMO_BASE="${BASE}"
 DEMO_CODE="$(curl -sS -o /dev/null -w '%{http_code}' --max-time 300 \
 	-u "${ADMIN_USER:-admin}:${ADMIN_PASSWORD:-admin}" -X POST \
 	-H 'Content-Type: application/json' -H 'OCS-APIRequest: true' --data '{}' \
 	"${DEMO_BASE}/index.php/apps/learniq/api/setup/action/skip-demo-data" || echo 000)"
 echo "[ci-seed] POST setup/action/skip-demo-data -> HTTP ${DEMO_CODE}"
+
+# ── Settle the segment step ──────────────────────────────────────────────────
+# The wizard also asks what kind of organisation this is (segment-wizard-choice).
+# That step is optional and outstanding until a LearniqSettings record holds a
+# segment, so without an answer the wizard would mask every click exactly as
+# above. `corporate` is the no-behaviour-change default: every menu stays
+# visible, which is what the suite asserts on. Tolerant for the same reason.
+SEGMENT_CODE="$(curl -sS -o /dev/null -w '%{http_code}' --max-time 60 \
+	-u "${ADMIN_USER:-admin}:${ADMIN_PASSWORD:-admin}" -X POST \
+	-H 'Content-Type: application/json' -H 'OCS-APIRequest: true' --data '{"segment":"corporate"}' \
+	"${DEMO_BASE}/index.php/apps/learniq/api/setup/config" || echo 000)"
+echo "[ci-seed] POST setup/config segment=corporate -> HTTP ${SEGMENT_CODE}"
 
 # ── Settle the first-visit walkthrough ───────────────────────────────────────
 # 🔴 OR THE TOUR DIMS EVERY CLICK. The walkthrough opens on a fresh profile as a

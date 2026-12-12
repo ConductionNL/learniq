@@ -3,6 +3,9 @@
 /**
  * Learniq Wallet Revocation Propagation Service
  *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ *
  * Lifecycle guard for the Credential schema's `revoke` transition. When a
  * credential with an outstanding wallet offer is revoked, propagates the
  * revocation to openconnector's OpenID4VCI adapter so the wallet-held
@@ -24,13 +27,14 @@
  * before a state transition and cannot be expressed as a schema declaration."
  * Referenced from the Credential schema's
  * x-openregister-lifecycle.transitions.revoke.requires in
- * learniq_register.json. Built to the `check(array &$transitionContext): bool`
- * contract `CredentialSigningService` establishes.
+ * learniq_register.json, as a LifecycleGuardInterface guard; the write runs
+ * in the transition's WalletRevocationPropagationAction (learniq#983).
  *
  * FAIL-SOFT BY DESIGN (per spec): revoking a credential is the compliance
  * action of record and MUST NOT be blocked by the wallet rail being
- * unavailable. This guard therefore always returns true, catching every
- * `Throwable` and logging rather than surfacing a transition error.
+ * unavailable. This guard therefore always allows, and the propagation
+ * catches every `Throwable` and records it rather than surfacing a
+ * transition error.
  *
  * @category Service
  * @package  OCA\Learniq\Service
@@ -39,20 +43,22 @@
  * @copyright 2026 Conduction B.V.
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
- * SPDX-License-Identifier: EUPL-1.2
- *
  * @version GIT: <git-id>
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/eudi-wallet-credential-push/specs/certification/spec.md#requirement-revoking-a-credential-propagates-to-any-outstanding-wallet-offer-fail-soft
+ * @spec openspec/specs/certification/spec.md#requirement-revoking-a-credential-propagates-to-any-outstanding-wallet-offer-fail-soft
  */
 
 declare(strict_types=1);
 
 namespace OCA\Learniq\Service;
 
+use OCA\Learniq\Kernel\Contracts\WalletRevocationPropagationServiceInterface;
 use OCA\Learniq\Support\FleetAppId;
+use OCA\OpenRegister\Lifecycle\GuardResult;
+use OCA\OpenRegister\Lifecycle\LifecycleGuardInterface;
+use OCP\App\IAppManager;
 use OCP\Http\Client\IClientService;
 use OCP\IAppConfig;
 use OCP\IURLGenerator;
@@ -63,14 +69,15 @@ use Throwable;
  * Guards the Credential `revoke` transition (as an additional `requires`
  * hook, fail-soft).
  *
- * No-ops (returns true, no call made) unless `walletOfferStatus` is
+ * The guard always allows. propagate(), run by the transition's
+ * WalletRevocationPropagationAction, no-ops unless `walletOfferStatus` is
  * `offered` or `claimed` — nothing to revoke otherwise. Otherwise calls
  * openconnector's revoke endpoint best-effort and, on a confirmed success,
- * sets `walletOfferStatus=revoked` in the context. Any failure (missing
+ * sets `walletOfferStatus=revoked` on the returned Credential. Any failure (missing
  * config, HTTP error, thrown exception) is logged and swallowed — the
  * `revoke` transition itself is never blocked.
  */
-class WalletRevocationPropagationService {
+class WalletRevocationPropagationService implements LifecycleGuardInterface, WalletRevocationPropagationServiceInterface {
 
 	/**
 	 * OpenConnector REST endpoint template for consumer-gated offer
@@ -108,6 +115,9 @@ class WalletRevocationPropagationService {
 	 * @param IClientService $clientService NC HTTP client factory.
 	 * @param IURLGenerator $urlGenerator NC URL generator for internal requests.
 	 * @param IAppConfig $appConfig NC app config for token lookup.
+	 * @param IAppManager $appManager NC app manager. Resolving the fleet app id
+	 *                                needs it, and it arrives as a dependency now
+	 *                                rather than out of the global server.
 	 * @param LoggerInterface $logger PSR logger.
 	 *
 	 * @return void
@@ -116,47 +126,86 @@ class WalletRevocationPropagationService {
 		private readonly IClientService $clientService,
 		private readonly IURLGenerator $urlGenerator,
 		private readonly IAppConfig $appConfig,
+		private readonly IAppManager $appManager,
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
 
 	/**
-	 * OR lifecycle guard entry-point.
+	 * OpenRegister lifecycle guard entry-point for `revoke`.
 	 *
-	 * Called before executing the `revoke` transition on a Credential
-	 * object. When there is an outstanding wallet offer, propagates the
-	 * revocation to openconnector best-effort. Always returns true — never
-	 * blocks `revoke`.
+	 * Always allows: revoking is the compliance action of record and MUST NOT
+	 * be blocked by the wallet rail. The propagation runs in
+	 * {@see \OCA\Learniq\Lifecycle\Action\WalletRevocationPropagationAction},
+	 * because OpenRegister hands a guard the object by value (learniq#983).
 	 *
-	 * @param array<string,mixed> $transitionContext Context provided by OR's lifecycle engine:
-	 *                                               - 'object'     : the Credential data array (mutated)
-	 *                                               - 'transition' : 'revoke'
-	 *                                               - 'from'       : 'issued'
-	 *                                               - 'to'         : 'revoked'
+	 * @param array<string,mixed> $object The Credential as it would be saved.
+	 * @param string $action The transition, `revoke`.
+	 * @param string $userId The caller, or '' without a session (unused: this guard does not depend on who asks).
 	 *
-	 * @return bool Always true (fail-soft by design).
+	 * @return GuardResult Always allow (fail-soft by design).
 	 *
-	 * @spec openspec/changes/eudi-wallet-credential-push/specs/certification/spec.md#requirement-revoking-a-credential-propagates-to-any-outstanding-wallet-offer-fail-soft
+	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The interface fixes the signature.
+	 *
+	 * @spec openspec/specs/certification/spec.md#requirement-revoking-a-credential-propagates-to-any-outstanding-wallet-offer-fail-soft
 	 */
-	public function check(array &$transitionContext): bool {
-		$object = &$transitionContext['object'];
+	public function check(array $object, string $action, string $userId): GuardResult {
+		return GuardResult::allow();
+	}//end check()
 
-		$walletOfferStatus = ($object['walletOfferStatus'] ?? null);
+	/**
+	 * Propagate a revocation to any outstanding wallet offer, best-effort.
+	 *
+	 * The offer link is cleared first, whatever follows: a revoked
+	 * certificate is never offered. Otherwise no call is made unless there is
+	 * an outstanding offer with a correlation key. On a confirmed revocation
+	 * sets `walletOfferStatus=revoked`; on any failure records
+	 * `walletOfferError` and never throws.
+	 *
+	 * @param array<string,mixed> $credential The Credential data array.
+	 *
+	 * @return array<string,mixed> The Credential with the propagation outcome applied.
+	 *
+	 * @spec openspec/specs/certification/spec.md#requirement-revoking-a-credential-propagates-to-any-outstanding-wallet-offer-fail-soft
+	 * @spec openspec/specs/certification/spec.md#requirement-the-credential-keeps-the-wallet-offer-link-while-the-offer-is-open
+	 */
+	public function propagate(array $credential): array {
+		if (isset($credential['walletOfferUri']) === true) {
+			$credential['walletOfferUri'] = null;
+		}
+
+		$walletOfferStatus = ($credential['walletOfferStatus'] ?? null);
 		if (in_array($walletOfferStatus, self::OUTSTANDING_STATUSES, true) === false) {
 			// Nothing outstanding to revoke — no-op.
-			return true;
+			return $credential;
 		}
 
-		$attestationRef = (string)($object['walletAttestationRef'] ?? '');
+		$attestationRef = (string)($credential['walletAttestationRef'] ?? '');
 		if ($attestationRef === '') {
 			// No correlation key to revoke by — nothing we can propagate.
-			return true;
+			return $credential;
 		}
 
+		return $this->revokeOffer(credential: $credential, attestationRef: $attestationRef);
+	}//end propagate()
+
+	/**
+	 * Ask openconnector to revoke the outstanding wallet offer and stamp the
+	 * outcome on the credential; never throws (fail-soft on the wallet rail).
+	 *
+	 * @param array<string,mixed> $credential     The credential, its wallet offer uri cleared.
+	 * @param string              $attestationRef The wallet attestation to revoke by.
+	 *
+	 * @return array<string,mixed> The Credential with the propagation outcome applied.
+	 *
+	 * @spec openspec/specs/certification/spec.md#requirement-revoking-a-credential-propagates-to-any-outstanding-wallet-offer-fail-soft
+	 * @spec openspec/specs/certification/spec.md#requirement-the-credential-keeps-the-wallet-offer-link-while-the-offer-is-open
+	 */
+	private function revokeOffer(array $credential, string $attestationRef): array {
 		try {
 			$handled = $this->callOpenConnectorRevoke(attestationRef: $attestationRef);
 			if ($handled === true) {
-				$object['walletOfferStatus'] = 'revoked';
+				$credential['walletOfferStatus'] = 'revoked';
 				$this->logger->info(
 					'[WalletRevocationPropagationService] Propagated revocation for wallet offer {ref}',
 					['ref' => $attestationRef]
@@ -164,7 +213,7 @@ class WalletRevocationPropagationService {
 			}
 
 			if ($handled === false) {
-				$object['walletOfferError'] = 'Wallet revocation propagation failed or openconnector is unavailable.';
+				$credential['walletOfferError'] = 'Wallet revocation propagation failed or openconnector is unavailable.';
 				$this->logger->warning(
 					'[WalletRevocationPropagationService] Revocation propagation for wallet offer {ref} did not succeed',
 					['ref' => $attestationRef]
@@ -172,15 +221,15 @@ class WalletRevocationPropagationService {
 			}
 		} catch (Throwable $exception) {
 			// Fail-soft by design: never block revoke on the wallet rail.
-			$object['walletOfferError'] = 'Wallet revocation propagation error: ' . $exception->getMessage();
+			$credential['walletOfferError'] = 'Wallet revocation propagation error: ' . $exception->getMessage();
 			$this->logger->warning(
 				'[WalletRevocationPropagationService] Revocation propagation threw: {msg}',
 				['msg' => $exception->getMessage()]
 			);
 		}//end try
 
-		return true;
-	}//end check()
+		return $credential;
+	}//end revokeOffer()
 
 	/**
 	 * Call openconnector's consumer-gated offer-revocation endpoint.
@@ -190,7 +239,7 @@ class WalletRevocationPropagationService {
 	 * @return bool True when openconnector confirmed the revocation (or it was already revoked).
 	 */
 	private function callOpenConnectorRevoke(string $attestationRef): bool {
-		$path = FleetAppId::path('integriq', sprintf(self::OPENCONNECTOR_REVOKE_PATH, rawurlencode($attestationRef)));
+		$path = FleetAppId::path($this->appManager, 'integriq', sprintf(self::OPENCONNECTOR_REVOKE_PATH, rawurlencode($attestationRef)));
 		$url = $this->urlGenerator->getAbsoluteURL('/index.php' . $path);
 
 		$apiToken = $this->appConfig->getValueString(

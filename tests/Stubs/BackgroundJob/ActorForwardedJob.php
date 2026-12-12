@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\BackgroundJob;
 
+use OCA\OpenRegister\Service\Deferral\DeferredEntryStore;
 use OCA\OpenRegister\Service\Deferral\DeferredListenerContext;
 use OCA\OpenRegister\Service\OrganisationService;
 use OCP\AppFramework\Utility\ITimeFactory;
@@ -33,11 +34,19 @@ use Psr\Log\LoggerInterface;
 abstract class ActorForwardedJob {
 
 	/**
+	 * The clock, kept the way OCP's Job keeps it (`protected ITimeFactory $time`), so a test can see what was forwarded.
+	 *
+	 * @var ITimeFactory
+	 */
+	protected ITimeFactory $time;
+
+	/**
 	 * @param ITimeFactory        $time         Clock.
 	 * @param IUserSession        $userSession  Actor forwarding.
 	 * @param IUserManager        $userManager  Actor forwarding.
 	 * @param OrganisationService $organisation Tenant context.
 	 * @param LoggerInterface     $logger       Logger.
+	 * @param DeferredEntryStore|null $entryStore Store of oversized entries (canonical since openregister#4707).
 	 */
 	public function __construct(
 		ITimeFactory $time,
@@ -45,8 +54,19 @@ abstract class ActorForwardedJob {
 		private readonly IUserManager $userManager,
 		private readonly OrganisationService $organisation,
 		protected readonly LoggerInterface $logger,
+		private readonly ?DeferredEntryStore $entryStore = null,
 	) {
+		$this->time = $time;
 	}//end __construct()
+
+	/**
+	 * The store oversized entries are kept in, null when the job was built without one.
+	 *
+	 * @return DeferredEntryStore|null
+	 */
+	protected function deferredEntryStore(): ?DeferredEntryStore {
+		return $this->entryStore;
+	}//end deferredEntryStore()
 
 	/**
 	 * Run the deferred work for one buffered chunk.

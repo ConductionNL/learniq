@@ -12,7 +12,18 @@
 			"label": "Progress",
 			"icon": "TrendingUp",
 			"order": 25,
-			"route": "ProgressLanding"
+			"route": "ProgressLanding",
+			"visibleIf": {
+				"user.primaryRole": {
+					"in": [
+						"instructor",
+						"coordinator",
+						"team-lead",
+						"administration-manager",
+						"admin"
+					]
+				}
+			}
 		},
 		{
 			"id": "GroupCompetency",
@@ -25,30 +36,81 @@
 					"label": "Skills gap dashboard",
 					"icon": "ViewDashboardOutline",
 					"route": "SkillsGapDashboard",
-					"order": 110
+					"order": 110,
+					"visibleIf": {
+						"user.primaryRole": {
+							"in": [
+								"instructor",
+								"coordinator",
+								"team-lead",
+								"administration-manager",
+								"admin"
+							]
+						}
+					}
 				},
 				{
 					"id": "CompetencyFrameworksMenu",
 					"label": "Frameworks",
 					"icon": "Folder",
 					"route": "CompetencyFrameworks",
-					"order": 120
+					"order": 120,
+					"visibleIf": {
+						"user.primaryRole": {
+							"in": [
+								"instructor",
+								"coordinator",
+								"administration-manager",
+								"admin"
+							]
+						}
+					}
 				},
 				{
 					"id": "CompetenciesMenu",
 					"label": "Competencies",
 					"icon": "MedalOutline",
 					"route": "Competencies",
-					"order": 130
+					"order": 130,
+					"visibleIf": {
+						"user.primaryRole": {
+							"in": [
+								"instructor",
+								"coordinator",
+								"administration-manager",
+								"admin"
+							]
+						}
+					}
 				},
 				{
 					"id": "CompetencyAttainmentsMenu",
 					"label": "Attainment",
 					"icon": "BriefcaseOutline",
 					"route": "CompetencyAttainments",
-					"order": 140
+					"order": 140,
+					"visibleIf": {
+						"user.primaryRole": {
+							"in": [
+								"instructor",
+								"coordinator",
+								"administration-manager",
+								"admin"
+							]
+						}
+					}
 				}
-			]
+			],
+			"visibleIf": {
+				"user.primaryRole": {
+					"in": [
+						"instructor",
+						"coordinator",
+						"administration-manager",
+						"admin"
+					]
+				}
+			}
 		},
 		{
 			"id": "GroupStudentAnalytics",
@@ -76,14 +138,36 @@
 					"label": "Lesson completions",
 					"icon": "Check",
 					"route": "LessonCompletions",
-					"order": 220
+					"order": 220,
+					"visibleIf": {
+						"user.primaryRole": {
+							"in": [
+								"instructor",
+								"coordinator",
+								"team-lead",
+								"administration-manager",
+								"admin"
+							]
+						}
+					}
 				},
 				{
 					"id": "EngagementScoresMenu",
 					"label": "Engagement scores",
 					"icon": "ChartLine",
 					"route": "EngagementScores",
-					"order": 230
+					"order": 230,
+					"visibleIf": {
+						"user.primaryRole": {
+							"in": [
+								"instructor",
+								"coordinator",
+								"team-lead",
+								"administration-manager",
+								"admin"
+							]
+						}
+					}
 				},
 				{
 					"id": "EngagementRiskThresholdsMenu",
@@ -105,9 +189,31 @@
 					"label": "Engagement flags",
 					"icon": "Lock",
 					"route": "EngagementRiskFlags",
-					"order": 250
+					"order": 250,
+					"visibleIf": {
+						"user.primaryRole": {
+							"in": [
+								"instructor",
+								"coordinator",
+								"team-lead",
+								"administration-manager",
+								"admin"
+							]
+						}
+					}
 				}
-			]
+			],
+			"visibleIf": {
+				"user.primaryRole": {
+					"in": [
+						"instructor",
+						"coordinator",
+						"team-lead",
+						"administration-manager",
+						"admin"
+					]
+				}
+			}
 		},
 		{
 			"id": "GroupEngagement",
@@ -120,7 +226,26 @@
 					"label": "Leaderboard",
 					"icon": "AccountArrowRightOutline",
 					"route": "LeaderboardView",
-					"order": 310
+					"order": 310,
+					"visibleIf": {
+						"user.primaryRole": {
+							"in": [
+								"instructor",
+								"coordinator",
+								"team-lead",
+								"administration-manager",
+								"admin"
+							]
+						},
+						"workspace.segment": {
+							"in": [
+								"mbo",
+								"he",
+								"corporate",
+								"training"
+							]
+						}
+					}
 				},
 				{
 					"id": "PointRulesMenu",
@@ -133,6 +258,14 @@
 							"in": [
 								"admin",
 								"coordinator"
+							]
+						},
+						"workspace.segment": {
+							"in": [
+								"mbo",
+								"he",
+								"corporate",
+								"training"
 							]
 						}
 					}
@@ -149,6 +282,14 @@
 								"admin",
 								"coordinator"
 							]
+						},
+						"workspace.segment": {
+							"in": [
+								"mbo",
+								"he",
+								"corporate",
+								"training"
+							]
 						}
 					}
 				},
@@ -163,6 +304,14 @@
 							"in": [
 								"admin",
 								"coordinator"
+							]
+						},
+						"workspace.segment": {
+							"in": [
+								"mbo",
+								"he",
+								"corporate",
+								"training"
 							]
 						}
 					}
@@ -179,6 +328,14 @@
 								"admin",
 								"coordinator"
 							]
+						},
+						"workspace.segment": {
+							"in": [
+								"mbo",
+								"he",
+								"corporate",
+								"training"
+							]
 						}
 					}
 				},
@@ -187,9 +344,39 @@
 					"label": "Learner engagement",
 					"icon": "ChartLine",
 					"route": "LearnerEngagements",
-					"order": 360
+					"order": 360,
+					"visibleIf": {
+						"user.primaryRole": {
+							"in": [
+								"instructor",
+								"coordinator",
+								"team-lead",
+								"administration-manager",
+								"admin"
+							]
+						},
+						"workspace.segment": {
+							"in": [
+								"mbo",
+								"he",
+								"corporate",
+								"training"
+							]
+						}
+					}
 				}
-			]
+			],
+			"visibleIf": {
+				"user.primaryRole": {
+					"in": [
+						"instructor",
+						"coordinator",
+						"team-lead",
+						"administration-manager",
+						"admin"
+					]
+				}
+			}
 		},
 		{
 			"id": "GroupCourseEvaluation",
@@ -202,14 +389,52 @@
 					"label": "Evaluation campaigns",
 					"icon": "ClipboardOutline",
 					"route": "EvaluationCampaigns",
-					"order": 410
+					"order": 410,
+					"visibleIf": {
+						"user.primaryRole": {
+							"in": [
+								"instructor",
+								"coordinator",
+								"team-lead",
+								"administration-manager",
+								"admin"
+							]
+						},
+						"workspace.segment": {
+							"in": [
+								"mbo",
+								"he",
+								"corporate",
+								"training"
+							]
+						}
+					}
 				},
 				{
 					"id": "CourseQualityReportMenu",
 					"label": "Quality report",
 					"icon": "ChartBoxOutline",
 					"route": "CourseQualityReport",
-					"order": 420
+					"order": 420,
+					"visibleIf": {
+						"user.primaryRole": {
+							"in": [
+								"instructor",
+								"coordinator",
+								"team-lead",
+								"administration-manager",
+								"admin"
+							]
+						},
+						"workspace.segment": {
+							"in": [
+								"mbo",
+								"he",
+								"corporate",
+								"training"
+							]
+						}
+					}
 				},
 				{
 					"id": "CourseEvaluationResponsesMenu",
@@ -224,6 +449,14 @@
 								"coordinator",
 								"instructor"
 							]
+						},
+						"workspace.segment": {
+							"in": [
+								"mbo",
+								"he",
+								"corporate",
+								"training"
+							]
 						}
 					}
 				},
@@ -232,9 +465,39 @@
 					"label": "Improvement actions",
 					"icon": "Check",
 					"route": "ImprovementActions",
-					"order": 440
+					"order": 440,
+					"visibleIf": {
+						"user.primaryRole": {
+							"in": [
+								"instructor",
+								"coordinator",
+								"team-lead",
+								"administration-manager",
+								"admin"
+							]
+						},
+						"workspace.segment": {
+							"in": [
+								"mbo",
+								"he",
+								"corporate",
+								"training"
+							]
+						}
+					}
 				}
-			]
+			],
+			"visibleIf": {
+				"user.primaryRole": {
+					"in": [
+						"instructor",
+						"coordinator",
+						"team-lead",
+						"administration-manager",
+						"admin"
+					]
+				}
+			}
 		},
 		{
 			"id": "GroupPortfolio",
@@ -247,37 +510,97 @@
 					"label": "Portfolios",
 					"icon": "BriefcaseOutline",
 					"route": "Portfolios",
-					"order": 510
+					"order": 510,
+					"visibleIf": {
+						"user.primaryRole": {
+							"in": [
+								"instructor",
+								"coordinator",
+								"administration-manager",
+								"admin"
+							]
+						}
+					}
 				},
 				{
 					"id": "PortfolioTemplatesMenu",
 					"label": "Portfolio templates",
 					"icon": "FileReplaceOutline",
 					"route": "PortfolioTemplates",
-					"order": 520
+					"order": 520,
+					"visibleIf": {
+						"user.primaryRole": {
+							"in": [
+								"instructor",
+								"coordinator",
+								"administration-manager",
+								"admin"
+							]
+						}
+					}
 				},
 				{
 					"id": "PortfolioEntriesMenu",
 					"label": "Portfolio entries",
 					"icon": "BriefcaseOutline",
 					"route": "PortfolioEntries",
-					"order": 530
+					"order": 530,
+					"visibleIf": {
+						"user.primaryRole": {
+							"in": [
+								"instructor",
+								"coordinator",
+								"administration-manager",
+								"admin"
+							]
+						}
+					}
 				},
 				{
 					"id": "PortfolioSharesMenu",
 					"label": "Portfolio shares",
 					"icon": "BriefcaseOutline",
 					"route": "PortfolioShares",
-					"order": 540
+					"order": 540,
+					"visibleIf": {
+						"user.primaryRole": {
+							"in": [
+								"instructor",
+								"coordinator",
+								"administration-manager",
+								"admin"
+							]
+						}
+					}
 				},
 				{
 					"id": "ExternalAssessorsMenu",
 					"label": "External assessors",
 					"icon": "AccountBox",
 					"route": "ExternalAssessors",
-					"order": 550
+					"order": 550,
+					"visibleIf": {
+						"user.primaryRole": {
+							"in": [
+								"instructor",
+								"coordinator",
+								"administration-manager",
+								"admin"
+							]
+						}
+					}
 				}
-			]
+			],
+			"visibleIf": {
+				"user.primaryRole": {
+					"in": [
+						"instructor",
+						"coordinator",
+						"administration-manager",
+						"admin"
+					]
+				}
+			}
 		}
 	],
 	"pages": [
@@ -287,6 +610,7 @@
 			"type": "index",
 			"title": "Competency frameworks",
 			"config": {
+				"showTitle": true,
 				"register": "learniq",
 				"schema": "competency-framework"
 			}
@@ -441,6 +765,7 @@
 			"type": "index",
 			"title": "Competencies",
 			"config": {
+				"showTitle": true,
 				"register": "learniq",
 				"schema": "competency"
 			}
@@ -605,9 +930,25 @@
 			"type": "index",
 			"title": "Competency attainment",
 			"config": {
+				"showTitle": true,
 				"register": "learniq",
 				"schema": "competency-attainment",
-				"readOnly": true
+				"readOnly": true,
+				"columns": [
+					{
+						"key": "learnerId",
+						"label": "Learner",
+						"widget": "learnerName"
+					},
+					"assessmentResultIds",
+					"competencyId",
+					"frameworkId",
+					"gradeEntryIds",
+					"lastRecomputedAt",
+					"proficiencyLevelId",
+					"submissionIds",
+					"werkprocesAssessmentIds"
+				]
 			}
 		},
 		{
@@ -689,8 +1030,31 @@
 			"type": "index",
 			"title": "Lesson completions",
 			"config": {
+				"showTitle": true,
 				"register": "learniq",
-				"schema": "lesson-completion"
+				"schema": "lesson-completion",
+				"columns": [
+					{
+						"key": "learnerId",
+						"label": "Learner",
+						"widget": "learnerName"
+					},
+					"completedAt",
+					{
+						"key": "courseId",
+						"label": "Course",
+						"widget": "fkResolve",
+						"widgetProps": {
+							"register": "learniq",
+							"schema": "course"
+						}
+					},
+					"enrolmentId",
+					"lessonId",
+					"score",
+					"source",
+					"verb"
+				]
 			}
 		},
 		{
@@ -763,9 +1127,31 @@
 			"type": "index",
 			"title": "Engagement scores",
 			"config": {
+				"showTitle": true,
 				"register": "learniq",
 				"schema": "engagement-score",
-				"readOnly": true
+				"readOnly": true,
+				"columns": [
+					{
+						"key": "learnerId",
+						"label": "Learner",
+						"widget": "learnerName"
+					},
+					"activityCount",
+					{
+						"key": "courseId",
+						"label": "Course",
+						"widget": "fkResolve",
+						"widgetProps": {
+							"register": "learniq",
+							"schema": "course"
+						}
+					},
+					"lastActivityAt",
+					"recencyDays",
+					"score",
+					"timeOnTaskMinutes"
+				]
 			}
 		},
 		{
@@ -839,6 +1225,7 @@
 			"type": "index",
 			"title": "Engagement thresholds",
 			"config": {
+				"showTitle": true,
 				"register": "learniq",
 				"schema": "engagement-risk-threshold"
 			}
@@ -903,7 +1290,8 @@
 							"columns": [
 								{
 									"key": "learnerId",
-									"label": "Learner ID"
+									"label": "Learner",
+									"widget": "learnerName"
 								},
 								{
 									"key": "metricValueAtFlag",
@@ -993,9 +1381,31 @@
 			"type": "index",
 			"title": "Engagement risk flags",
 			"config": {
+				"showTitle": true,
 				"register": "learniq",
 				"schema": "engagement-risk-flag",
-				"readOnly": true
+				"readOnly": true,
+				"columns": [
+					{
+						"key": "learnerId",
+						"label": "Learner",
+						"widget": "learnerName"
+					},
+					{
+						"key": "courseId",
+						"label": "Course",
+						"widget": "fkResolve",
+						"widgetProps": {
+							"register": "learniq",
+							"schema": "course"
+						}
+					},
+					"engagementRiskThresholdId",
+					"engagementScoreId",
+					"flaggedAt",
+					"lifecycle",
+					"metricValueAtFlag"
+				]
 			}
 		},
 		{
@@ -1080,6 +1490,7 @@
 			"type": "index",
 			"title": "Portfolio templates",
 			"config": {
+				"showTitle": true,
 				"register": "learniq",
 				"schema": "portfolio-template"
 			}
@@ -1090,8 +1501,35 @@
 			"type": "index",
 			"title": "Portfolios",
 			"config": {
+				"showTitle": true,
 				"register": "learniq",
-				"schema": "portfolio"
+				"schema": "portfolio",
+				"columns": [
+					{
+						"key": "learnerId",
+						"label": "Learner",
+						"widget": "learnerName"
+					},
+					{
+						"key": "courseId",
+						"label": "Course",
+						"widget": "fkResolve",
+						"widgetProps": {
+							"register": "learniq",
+							"schema": "course"
+						}
+					},
+					"curriculumPlanComponentId",
+					"curriculumPlanId",
+					"description",
+					"dueAt",
+					"gradeEntryId",
+					"gradeValue",
+					"kind",
+					"lifecycle",
+					"templateId",
+					"title"
+				]
 			}
 		},
 		{
@@ -1100,8 +1538,28 @@
 			"type": "index",
 			"title": "Portfolio entries",
 			"config": {
+				"showTitle": true,
 				"register": "learniq",
-				"schema": "portfolio-entry"
+				"schema": "portfolio-entry",
+				"columns": [
+					{
+						"key": "learnerId",
+						"label": "Learner",
+						"widget": "learnerName"
+					},
+					"attachmentRef",
+					"competencyId",
+					"credentialId",
+					"criterionId",
+					"evidenceKind",
+					"externalTrainingRecordId",
+					"portfolioId",
+					"reflectionText",
+					"sectionId",
+					"submissionId",
+					"title",
+					"werkprocesAssessmentId"
+				]
 			}
 		},
 		{
@@ -1110,6 +1568,7 @@
 			"type": "index",
 			"title": "External assessors",
 			"config": {
+				"showTitle": true,
 				"register": "learniq",
 				"schema": "external-assessor"
 			}
@@ -1120,6 +1579,7 @@
 			"type": "index",
 			"title": "Portfolio shares",
 			"config": {
+				"showTitle": true,
 				"register": "learniq",
 				"schema": "portfolio-share"
 			}
@@ -1571,6 +2031,7 @@
 			"type": "index",
 			"title": "Point rules",
 			"config": {
+				"showTitle": true,
 				"register": "learniq",
 				"schema": "point-rule"
 			}
@@ -1648,6 +2109,7 @@
 			"type": "index",
 			"title": "Engagement levels",
 			"config": {
+				"showTitle": true,
 				"register": "learniq",
 				"schema": "engagement-level"
 			}
@@ -1707,6 +2169,7 @@
 			"type": "index",
 			"title": "Leaderboards",
 			"config": {
+				"showTitle": true,
 				"register": "learniq",
 				"schema": "leaderboard"
 			}
@@ -1784,9 +2247,22 @@
 			"type": "index",
 			"title": "Point awards",
 			"config": {
+				"showTitle": true,
 				"register": "learniq",
 				"schema": "point-award",
-				"readOnly": true
+				"readOnly": true,
+				"columns": [
+					{
+						"key": "learnerId",
+						"label": "Learner",
+						"widget": "learnerName"
+					},
+					"awardedAt",
+					"pointRuleId",
+					"points",
+					"sourceKind",
+					"sourceObjectId"
+				]
 			}
 		},
 		{
@@ -1860,9 +2336,23 @@
 			"type": "index",
 			"title": "Learner engagement",
 			"config": {
+				"showTitle": true,
 				"register": "learniq",
 				"schema": "learner-engagement",
-				"readOnly": true
+				"readOnly": true,
+				"columns": [
+					{
+						"key": "learnerId",
+						"label": "Learner",
+						"widget": "learnerName"
+					},
+					"currentStreakDays",
+					"lastActivityDate",
+					"lastRecomputedAt",
+					"levelId",
+					"longestStreakDays",
+					"totalPoints"
+				]
 			}
 		},
 		{
@@ -1944,6 +2434,7 @@
 			"type": "index",
 			"title": "Evaluation campaigns",
 			"config": {
+				"showTitle": true,
 				"register": "learniq",
 				"schema": "evaluation-campaign"
 			}
@@ -2060,7 +2551,16 @@
 							]
 						}
 					]
-				}
+				},
+				"headerActions": [
+					{
+						"id": "campaign-results",
+						"label": "Results",
+						"icon": "ChartBar",
+						"type": "navigate",
+						"target": "/course-evaluation/campaigns/@objectId/results"
+					}
+				]
 			}
 		},
 		{
@@ -2069,6 +2569,7 @@
 			"type": "index",
 			"title": "Evaluation responses",
 			"config": {
+				"showTitle": true,
 				"register": "learniq",
 				"schema": "course-evaluation-response",
 				"readOnly": true
@@ -2145,6 +2646,7 @@
 			"type": "index",
 			"title": "Improvement actions",
 			"config": {
+				"showTitle": true,
 				"register": "learniq",
 				"schema": "improvement-action"
 			}
@@ -2243,6 +2745,7 @@
 			"_note": "ADR-044 §4 cards-collapse. This page exists so the group above it is ONE top-level entry instead of a long flat child list: relocating a group into another DISSOLVES it (buildManifest applyMenuRelocations discards the group's own label), which produced a 33-item undifferentiated list — the exact failure ADR-097 Decision 6 names. Each former leaf is a card here, keeping its label, with a description wherever the label is ambiguous out of context.",
 			"config": {
 				"allowEdit": false,
+				"showActionsMenu": false,
 				"widgets": [
 					{
 						"id": "nav-card-grid",
@@ -2255,7 +2758,20 @@
 									"route": "BpvPlacements",
 									"order": 10,
 									"icon": "BriefcaseOutline",
-									"description": "Work placements at an employer"
+									"description": "Work placements at an employer",
+									"visibleIf": {
+										"workspace.segment": {
+											"in": [
+												"mbo",
+												"corporate"
+											]
+										},
+										"workspace.chosenSegment": {
+											"notIn": [
+												"corporate"
+											]
+										}
+									}
 								},
 								{
 									"id": "PraktijkovereenkomstenMenu",
@@ -2263,7 +2779,20 @@
 									"route": "Praktijkovereenkomsten",
 									"order": 20,
 									"icon": "FileOutline",
-									"description": "Placement agreements (POK)"
+									"description": "Placement agreements (POK)",
+									"visibleIf": {
+										"workspace.segment": {
+											"in": [
+												"mbo",
+												"corporate"
+											]
+										},
+										"workspace.chosenSegment": {
+											"notIn": [
+												"corporate"
+											]
+										}
+									}
 								},
 								{
 									"id": "WerkprocesAssessmentsMenu",
@@ -2271,7 +2800,20 @@
 									"route": "WerkprocesAssessments",
 									"order": 30,
 									"icon": "Check",
-									"description": "Assessments against work-process criteria"
+									"description": "Assessments against work-process criteria",
+									"visibleIf": {
+										"workspace.segment": {
+											"in": [
+												"mbo",
+												"corporate"
+											]
+										},
+										"workspace.chosenSegment": {
+											"notIn": [
+												"corporate"
+											]
+										}
+									}
 								},
 								{
 									"id": "BpvVisitReportsMenu",
@@ -2279,7 +2821,41 @@
 									"route": "BpvVisitReports",
 									"order": 40,
 									"icon": "ChartBoxOutline",
-									"description": "Reports from workplace visits"
+									"description": "Reports from workplace visits",
+									"visibleIf": {
+										"workspace.segment": {
+											"in": [
+												"mbo",
+												"corporate"
+											]
+										},
+										"workspace.chosenSegment": {
+											"notIn": [
+												"corporate"
+											]
+										}
+									}
+								},
+								{
+									"id": "BpvVisitsMenu",
+									"label": "Company visits",
+									"route": "BpvVisits",
+									"order": 45,
+									"icon": "CalendarClockOutline",
+									"description": "Planned company visits and the training company's answer",
+									"visibleIf": {
+										"workspace.segment": {
+											"in": [
+												"mbo",
+												"corporate"
+											]
+										},
+										"workspace.chosenSegment": {
+											"notIn": [
+												"corporate"
+											]
+										}
+									}
 								},
 								{
 									"id": "PraktijkopleidersMenu",
@@ -2287,7 +2863,20 @@
 									"route": "Praktijkopleiders",
 									"order": 50,
 									"icon": "AccountBox",
-									"description": "Workplace trainers at the employer"
+									"description": "Workplace trainers at the employer",
+									"visibleIf": {
+										"workspace.segment": {
+											"in": [
+												"mbo",
+												"corporate"
+											]
+										},
+										"workspace.chosenSegment": {
+											"notIn": [
+												"corporate"
+											]
+										}
+									}
 								},
 								{
 									"id": "PortfoliosMenu",
@@ -2331,7 +2920,17 @@
 									"route": "EvaluationCampaigns",
 									"order": 110,
 									"icon": "ClipboardOutline",
-									"description": "Course-evaluation campaigns"
+									"description": "Course-evaluation campaigns",
+									"visibleIf": {
+										"workspace.segment": {
+											"in": [
+												"mbo",
+												"he",
+												"corporate",
+												"training"
+											]
+										}
+									}
 								},
 								{
 									"id": "CourseQualityReportMenu",
@@ -2339,7 +2938,17 @@
 									"route": "CourseQualityReport",
 									"order": 120,
 									"icon": "ChartBoxOutline",
-									"description": "Course-quality scores"
+									"description": "Course-quality scores",
+									"visibleIf": {
+										"workspace.segment": {
+											"in": [
+												"mbo",
+												"he",
+												"corporate",
+												"training"
+											]
+										}
+									}
 								},
 								{
 									"id": "CourseEvaluationResponsesMenu",
@@ -2347,7 +2956,17 @@
 									"route": "CourseEvaluationResponses",
 									"order": 130,
 									"icon": "CommentOutline",
-									"description": "Course-evaluation responses"
+									"description": "Course-evaluation responses",
+									"visibleIf": {
+										"workspace.segment": {
+											"in": [
+												"mbo",
+												"he",
+												"corporate",
+												"training"
+											]
+										}
+									}
 								},
 								{
 									"id": "ImprovementActionsMenu",
@@ -2355,7 +2974,17 @@
 									"route": "ImprovementActions",
 									"order": 140,
 									"icon": "Check",
-									"description": "Actions raised from evaluations"
+									"description": "Actions raised from evaluations",
+									"visibleIf": {
+										"workspace.segment": {
+											"in": [
+												"mbo",
+												"he",
+												"corporate",
+												"training"
+											]
+										}
+									}
 								},
 								{
 									"id": "LeaderboardViewMenu",
@@ -2363,7 +2992,17 @@
 									"route": "LeaderboardView",
 									"order": 150,
 									"icon": "AccountArrowRightOutline",
-									"description": "The live engagement leaderboard"
+									"description": "The live engagement leaderboard",
+									"visibleIf": {
+										"workspace.segment": {
+											"in": [
+												"mbo",
+												"he",
+												"corporate",
+												"training"
+											]
+										}
+									}
 								},
 								{
 									"id": "PointRulesMenu",
@@ -2371,7 +3010,17 @@
 									"route": "PointRules",
 									"order": 160,
 									"icon": "Eye",
-									"description": "How engagement points are earned"
+									"description": "How engagement points are earned",
+									"visibleIf": {
+										"workspace.segment": {
+											"in": [
+												"mbo",
+												"he",
+												"corporate",
+												"training"
+											]
+										}
+									}
 								},
 								{
 									"id": "EngagementLevelsMenu",
@@ -2379,7 +3028,17 @@
 									"route": "EngagementLevels",
 									"order": 170,
 									"icon": "ClipboardOutline",
-									"description": "Engagement levels and thresholds"
+									"description": "Engagement levels and thresholds",
+									"visibleIf": {
+										"workspace.segment": {
+											"in": [
+												"mbo",
+												"he",
+												"corporate",
+												"training"
+											]
+										}
+									}
 								},
 								{
 									"id": "LeaderboardsMenu",
@@ -2387,7 +3046,17 @@
 									"route": "Leaderboards",
 									"order": 180,
 									"icon": "AccountArrowRightOutline",
-									"description": "Leaderboard definitions"
+									"description": "Leaderboard definitions",
+									"visibleIf": {
+										"workspace.segment": {
+											"in": [
+												"mbo",
+												"he",
+												"corporate",
+												"training"
+											]
+										}
+									}
 								},
 								{
 									"id": "PointAwardsMenu",
@@ -2395,7 +3064,17 @@
 									"route": "PointAwards",
 									"order": 190,
 									"icon": "History",
-									"description": "Points awarded to learners"
+									"description": "Points awarded to learners",
+									"visibleIf": {
+										"workspace.segment": {
+											"in": [
+												"mbo",
+												"he",
+												"corporate",
+												"training"
+											]
+										}
+									}
 								},
 								{
 									"id": "LearnerEngagementsMenu",
@@ -2403,7 +3082,17 @@
 									"route": "LearnerEngagements",
 									"order": 200,
 									"icon": "ChartLine",
-									"description": "Per-learner engagement records"
+									"description": "Per-learner engagement records",
+									"visibleIf": {
+										"workspace.segment": {
+											"in": [
+												"mbo",
+												"he",
+												"corporate",
+												"training"
+											]
+										}
+									}
 								},
 								{
 									"id": "GroupTrendHeatmapMenu",
@@ -2479,7 +3168,20 @@
 									"route": "BsaRiskDashboard",
 									"order": 300,
 									"icon": "ViewDashboardOutline",
-									"description": "Study-progress risk overview"
+									"description": "Study-progress risk overview",
+									"visibleIf": {
+										"workspace.segment": {
+											"in": [
+												"he",
+												"corporate"
+											]
+										},
+										"workspace.chosenSegment": {
+											"notIn": [
+												"corporate"
+											]
+										}
+									}
 								},
 								{
 									"id": "BsaTrajectoriesMenu",
@@ -2487,7 +3189,20 @@
 									"route": "BsaTrajectories",
 									"order": 310,
 									"icon": "BriefcaseOutline",
-									"description": "Study-progress trajectories"
+									"description": "Study-progress trajectories",
+									"visibleIf": {
+										"workspace.segment": {
+											"in": [
+												"he",
+												"corporate"
+											]
+										},
+										"workspace.chosenSegment": {
+											"notIn": [
+												"corporate"
+											]
+										}
+									}
 								},
 								{
 									"id": "BsaWarningsMenu",
@@ -2495,7 +3210,20 @@
 									"route": "BsaWarnings",
 									"order": 320,
 									"icon": "Lock",
-									"description": "Study-progress warnings"
+									"description": "Study-progress warnings",
+									"visibleIf": {
+										"workspace.segment": {
+											"in": [
+												"he",
+												"corporate"
+											]
+										},
+										"workspace.chosenSegment": {
+											"notIn": [
+												"corporate"
+											]
+										}
+									}
 								},
 								{
 									"id": "BsaDecisionsMenu",
@@ -2503,7 +3231,20 @@
 									"route": "BsaDecisions",
 									"order": 330,
 									"icon": "Gavel",
-									"description": "Formal study-progress decisions"
+									"description": "Formal study-progress decisions",
+									"visibleIf": {
+										"workspace.segment": {
+											"in": [
+												"he",
+												"corporate"
+											]
+										},
+										"workspace.chosenSegment": {
+											"notIn": [
+												"corporate"
+											]
+										}
+									}
 								}
 							]
 						}
@@ -2520,6 +3261,22 @@
 					}
 				]
 			}
+		},
+		{
+			"id": "EnrolmentForecast",
+			"route": "/reports/enrolment-forecast",
+			"type": "custom",
+			"title": "Enrolment forecast",
+			"component": "EnrolmentForecastView",
+			"_note": "timetabling-enrolment-forecast: scenarios on the enrolment-forecast schema; POST /api/enrolment-forecasts/{id}/compute behind report.enrolment-forecast; opened from the Reports page card (category progress)."
+		},
+		{
+			"id": "EvaluationCampaignResults",
+			"route": "/course-evaluation/campaigns/:campaignId/results",
+			"type": "custom",
+			"title": "Evaluation results",
+			"component": "EvaluationCampaignResultsView",
+			"_note": "Mounts EvaluationCampaignResultsView (assessment-course-evaluation-answer-page): invitations, responses and the mean overall score of one campaign from learniq's staff-only GET /api/evaluations/campaigns/{campaignId}/results, with the mean withheld under five responses. Custom on purpose: three computed figures, not a list or record page of one schema."
 		}
 	]
 }

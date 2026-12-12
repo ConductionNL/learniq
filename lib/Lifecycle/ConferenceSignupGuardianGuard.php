@@ -33,13 +33,15 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/parent-evening-planner/specs/parent-conferences/spec.md#requirement-a-guardian-or-self-signup-submission-is-gated-by-a-per-object-authorization-guard
+ * @spec openspec/specs/parent-conferences/spec.md#requirement-a-guardian-or-self-signup-submission-is-gated-by-a-per-object-authorization-guard
  */
 
 declare(strict_types=1);
 
 namespace OCA\Learniq\Lifecycle;
 
+use OCA\OpenRegister\Lifecycle\GuardResult;
+use OCA\OpenRegister\Lifecycle\LifecycleTransitionGuardInterface;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
@@ -51,17 +53,24 @@ use Psr\Log\LoggerInterface;
  * (caller's NC user id in LearnerProfile.parentIds) or the caller IS the
  * target learner (18+ self-signup). Fails closed on any lookup miss.
  */
-class ConferenceSignupGuardianGuard {
+class ConferenceSignupGuardianGuard implements LifecycleTransitionGuardInterface {
+	use DecidesOnStoredOwnership;
 
 	/**
-	 * OR register slug for Learniq objects.
+	 * The fields that say whose object this is; read from the stored object, not the payload.
+	 *
+	 * @return array<int, string>
 	 */
-	private const LEARNIQ_REGISTER = 'learniq';
+	protected function storedOwnershipFields(): array {
+		return ['learnerId'];
+	}//end storedOwnershipFields()
 
 	/**
-	 * OR schema slug for LearnerProfile.
+	 * Reason shown to the caller when the transition is refused.
+	 *
+	 * @var string
 	 */
-	private const LEARNER_PROFILE_SCHEMA = 'learner-profile';
+	private const DENIAL = 'Only a guardian of this learner, or the adult learner, can sign up for this conference.';
 
 	/**
 	 * Constructor.
@@ -80,7 +89,28 @@ class ConferenceSignupGuardianGuard {
 	}//end __construct()
 
 	/**
-	 * OR lifecycle guard entry-point.
+	 * Authorise or deny the transition this guard is named on (LifecycleGuardInterface).
+	 *
+	 * @param array<string,mixed> $object The object at its target state, transition inputs merged in.
+	 * @param string $action The transition action being applied.
+	 * @param string $userId The uid of the caller.
+	 *
+	 * @return GuardResult Allow, or deny with the reason shown to the caller.
+	 *
+	 * @spec openspec/specs/parent-conferences/spec.md#requirement-a-guardian-or-self-signup-submission-is-gated-by-a-per-object-authorization-guard
+	 *
+	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The signature is LifecycleGuardInterface's.
+	 */
+	public function check(array $object, string $action, string $userId): GuardResult {
+		if ($this->allows(object: $object) === true) {
+			return GuardResult::allow();
+		}
+
+		return GuardResult::deny(self::DENIAL);
+	}//end check()
+
+	/**
+	 * The rule behind check(), answered as a boolean.
 	 *
 	 * Called by OpenRegister's lifecycle engine before executing the `submit`
 	 * transition on a ConferenceSignup object. Resolves the caller's NC user
@@ -88,120 +118,18 @@ class ConferenceSignupGuardianGuard {
 	 * when that user is a linked guardian of the signup's learnerId, or is
 	 * the learner themselves.
 	 *
-	 * @param array<string,mixed> $transitionContext Context provided by OR's lifecycle engine:
-	 *                                               - 'object'     : the ConferenceSignup data array
-	 *                                               - 'transition' : 'submit'
-	 *                                               - 'from'       : 'draft'
-	 *                                               - 'to'         : 'submitted'
+	 * @param array<string,mixed> $object The object at its target state, transition inputs merged in.
 	 *
 	 * @return bool True if the caller may submit for this learner; false blocks the transition.
 	 *
-	 * @spec openspec/changes/parent-evening-planner/specs/parent-conferences/spec.md#requirement-a-guardian-or-self-signup-submission-is-gated-by-a-per-object-authorization-guard
-	 */
-	public function check(array &$transitionContext): bool {
-		$object = $transitionContext['object'] ?? [];
-		$learnerId = $object['learnerId'] ?? '';
-
-		if ($learnerId === '') {
-			$this->logger->warning(
-				'[ConferenceSignupGuardianGuard] ConferenceSignup has no learnerId; blocking submit.'
-			);
-			return false;
-		}
-
-		$user = $this->userSession->getUser();
-
-		if ($user === null) {
-			$this->logger->info(
-				'[ConferenceSignupGuardianGuard] No authenticated user in session; blocking submit.'
-			);
-			return false;
-		}
-
-		$callerUid = $user->getUID();
-
-		$profile = $this->loadLearnerProfile(learnerId: (string)$learnerId, tenantId: (string)($object['tenant_id'] ?? ''));
-		if ($profile === null) {
-			$this->logger->warning(
-				'[ConferenceSignupGuardianGuard] No LearnerProfile found for learnerId {learnerId}; blocking submit (fail closed).',
-				['learnerId' => $learnerId]
-			);
-			return false;
-		}
-
-		if ($this->callerMayActForLearner(profile: $profile, callerUid: $callerUid) === true) {
-			return true;
-		}
-
-		$this->logger->info(
-			'[ConferenceSignupGuardianGuard] Caller {caller} is not a linked guardian of learner '
-			. '{learnerId} and is not the learner; blocking submit.',
-			['caller' => $callerUid, 'learnerId' => $learnerId]
-		);
-
-		return false;
-	}//end check()
-
-	/**
-	 * Load the LearnerProfile the signup is about, scoped to its tenant.
-	 *
-	 * @param string $learnerId The learner's NC user id.
-	 * @param string $tenantId Tenant UUID, or '' when unknown.
-	 *
-	 * @return array<string,mixed>|null The profile, or null when it does not resolve.
-	 *
 	 * @spec openspec/specs/parent-conferences/spec.md#requirement-a-guardian-or-self-signup-submission-is-gated-by-a-per-object-authorization-guard
 	 */
-	private function loadLearnerProfile(string $learnerId, string $tenantId): ?array {
-		$filters = ['ncUserId' => $learnerId];
-		if ($tenantId !== '') {
-			$filters['tenant_id'] = $tenantId;
-		}
+	private function allows(array $object): bool {
+		$check = new GuardianSubmitCheck(userSession: $this->userSession, objectService: $this->objectService);
+		$verdict = $check->verdict(object: $object);
+		$log = new GuardianSubmitLog(logger: $this->logger, guard: 'ConferenceSignupGuardianGuard');
+		$log->refusal(verdict: $verdict, subject: 'ConferenceSignup');
 
-		$profiles = $this->objectService->findAll(
-			[
-				'register' => self::LEARNIQ_REGISTER,
-				'schema' => self::LEARNER_PROFILE_SCHEMA,
-				'filters' => $filters,
-				'limit' => 1,
-			]
-		);
-
-		if (empty($profiles) === true) {
-			return null;
-		}
-
-		$profile = $profiles[0];
-		if (is_array($profile) === false) {
-			$profile = $profile->jsonSerialize();
-		}
-
-		return (array)$profile;
-	}//end loadLearnerProfile()
-
-	/**
-	 * Whether the caller may sign this learner up: either they ARE the learner
-	 * (18+ self-signup) or they are one of the profile's linked guardians.
-	 *
-	 * Fails closed — anything that is not one of those two relationships is a no.
-	 *
-	 * @param array<string,mixed> $profile The learner's LearnerProfile.
-	 * @param string $callerUid The authenticated caller's NC user id.
-	 *
-	 * @return bool True when the caller is authorised to act for this learner.
-	 *
-	 * @spec openspec/specs/parent-conferences/spec.md#requirement-a-guardian-or-self-signup-submission-is-gated-by-a-per-object-authorization-guard
-	 */
-	private function callerMayActForLearner(array $profile, string $callerUid): bool {
-		// 18+ self-signup: caller IS the learner.
-		$profileNcUserId = ($profile['ncUserId'] ?? '');
-		if ($profileNcUserId !== '' && $profileNcUserId === $callerUid) {
-			return true;
-		}
-
-		// Linked guardian: caller's uid is in the LearnerProfile's parentIds.
-		$parentIds = ($profile['parentIds'] ?? []);
-
-		return (is_array($parentIds) === true && in_array($callerUid, $parentIds, true) === true);
-	}//end callerMayActForLearner()
+		return $verdict->isAllowed();
+	}//end allows()
 }//end class

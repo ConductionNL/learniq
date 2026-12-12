@@ -10,8 +10,9 @@
  * Legitimate PHP per ADR-031: "External-system contract — public verification
  * surface that must bypass NC session middleware via @PublicPage + @NoCSRFRequired."
  *
- * Returns only credential metadata: no personal data beyond the opaque learner
- * UUID used in the OB3 payload (REQ-CE-002-B). Read-only — does not mutate any
+ * Returns credential metadata; the only personal data is the holder's display
+ * name, and only for a valid or an expired certificate (never for an unknown,
+ * revoked or forged one). Read-only — does not mutate any
  * credential record (CR-2: removed unauthenticated write path).
  *
  * @category Controller
@@ -34,26 +35,30 @@ declare(strict_types=1);
 
 namespace OCA\Learniq\Controller;
 
+use OCA\Learniq\Kernel\AppIdentity;
+use OCA\Learniq\Kernel\Contracts\JwsProofVerifierInterface;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\ObjectService;
-use OCA\Learniq\AppInfo\Application;
-use OCA\Learniq\Service\KeyManagementService;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Db\MultipleObjectsReturnedException;
-use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
-use OCP\AppFramework\Http\Attribute\PublicPage;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
 use OCP\AppFramework\Http\Attribute\BruteForceProtection;
+use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
+use OCP\AppFramework\Http\Attribute\PublicPage;
 use OCP\AppFramework\Http\JSONResponse;
+use OCP\AppFramework\Http\RedirectResponse;
 use OCP\IRequest;
+use OCP\IURLGenerator;
 use OCP\Security\Bruteforce\IThrottler;
 use Psr\Log\LoggerInterface;
 
 /**
  * Public credential verification endpoint.
  *
- * No session auth, no CSRF. Returns {valid, issuedAt, expiresAt, issuerName}
- * — no personal data. Read-only: no writes from the anonymous context (CR-2).
+ * No session auth, no CSRF. Returns {valid, issuedAt, expiresAt, issuerName},
+ * plus the certificate title and holder name for a valid or expired one only. Read-only: no writes from the anonymous context (CR-2).
  * Validates the JWS proof to confirm cryptographic integrity (C1 fix).
  */
 class CredentialVerifyController extends Controller {
@@ -93,20 +98,22 @@ class CredentialVerifyController extends Controller {
 	 *
 	 * @param IRequest $request The HTTP request.
 	 * @param ObjectService $objectService OR object-read service.
-	 * @param KeyManagementService $keyManagementService Key resolution service for JWS verify.
+	 * @param JwsProofVerifierInterface $proofs Verifies a payload's detached JWS against the tenant key.
 	 * @param IThrottler $throttler Brute-force throttler counting failed verifications.
 	 * @param LoggerInterface $logger PSR logger.
+	 * @param IURLGenerator $urlGenerator Builds the public page's address for a browser.
 	 *
 	 * @return void
 	 */
 	public function __construct(
 		IRequest $request,
 		private readonly ObjectService $objectService,
-		private readonly KeyManagementService $keyManagementService,
+		private readonly JwsProofVerifierInterface $proofs,
 		private readonly IThrottler $throttler,
 		private readonly LoggerInterface $logger,
+		private readonly IURLGenerator $urlGenerator,
 	) {
-		parent::__construct(appName: Application::APP_ID, request: $request);
+		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
 
 	/**
@@ -116,20 +123,52 @@ class CredentialVerifyController extends Controller {
 	 * before returning valid:true. Returns valid:false + error:'signature_invalid'
 	 * when the JWS fails cryptographic verification (C1).
 	 *
+	 * A browser that opens the link (it asks for text/html, not JSON) is sent
+	 * to the readable page, whose script asks this route again for JSON; the
+	 * redirect reads nothing, so it reveals nothing about the id.
+	 *
 	 * @param string $id Credential UUID.
 	 *
-	 * @return JSONResponse {valid, issuedAt, expiresAt, issuerName} or error response.
+	 * @return JSONResponse|RedirectResponse {valid, issuedAt, expiresAt, issuerName}, an error response, or the page for a browser.
 	 *
 	 * @NoCSRFRequired
 	 * @PublicPage
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-24-annotate-scholiq/tasks.md#task-3
+	 * @spec openspec/specs/certification/spec.md#requirement-anyone-checks-a-certificate-from-its-link-without-logging-in
+	 * @spec openspec/specs/certification/spec.md#requirement-rotating-the-signing-key-keeps-earlier-certificates-checkable
+	 * @spec openspec/specs/certification/spec.md#requirement-the-verification-link-opens-a-page-that-says-in-words-what-was-checked
+	 *
+	 * @no-admin-idor-exempt public verification by design (decision 29 Nov 2026): readCredential() reads the one
+	 *  credential by its unguessable uuid without RBAC; the answer is only the verdict (plus title and holder for
+	 *  a valid or expired certificate), and the route keeps AnonRateLimit and the BruteForceProtection guess throttle.
 	 */
 	#[NoCSRFRequired]
 	#[PublicPage]
 	#[AnonRateLimit(limit: 60, period: 60)]
 	#[BruteForceProtection(action: self::THROTTLE_ACTION)]
-	public function verify(string $id): JSONResponse {
+	public function verify(string $id): JSONResponse|RedirectResponse {
+		if (CredentialVerifyPageController::wantsPage(request: $this->request) === true) {
+			return new RedirectResponse(
+				$this->urlGenerator->linkToRoute('learniq.credentialVerifyPage.show', ['id' => $id])
+			);
+		}
+
+		$found = $this->findCredential(id: $id);
+		if ($found instanceof JSONResponse) {
+			return $found;
+		}
+
+		return $this->verdictFor(data: $found);
+	}//end verify()
+
+	/**
+	 * The stored credential's data, or the answer for a credential that cannot be read.
+	 *
+	 * @param string $id Credential UUID.
+	 *
+	 * @return array<string, mixed>|JSONResponse The data, or a 404 (a counted guess) or 500 answer.
+	 */
+	private function findCredential(string $id): array|JSONResponse {
 		// ABSENCE REACHES THIS METHOD IN TWO SHAPES, NOT ONE. `find()`
 		// documents `@throws Exception If the object is not found`, and
 		// resolving the `learniq` register / `credential` schema slug goes
@@ -141,11 +180,7 @@ class CredentialVerifyController extends Controller {
 		// registerFailedVerification(), leaving the enumeration oracle this
 		// method throttles wide open on exactly the requests that reached it.
 		try {
-			$credentialObj = $this->objectService->find(
-				id: $id,
-				register: 'learniq',
-				schema: 'credential'
-			);
+			$credentialObj = $this->readCredential(id: $id);
 		} catch (DoesNotExistException | MultipleObjectsReturnedException $notFound) {
 			// Same meaning as `null` below, so the same answer: a guess, and
 			// it is counted.
@@ -175,8 +210,48 @@ class CredentialVerifyController extends Controller {
 			return new JSONResponse(['valid' => false, 'error' => 'not_found'], 404);
 		}
 
-		$data = $credentialObj->jsonSerialize();
+		return $credentialObj->jsonSerialize();
+	}//end findCredential()
 
+	/**
+	 * Read one credential for a caller who is not signed in.
+	 *
+	 * The verification route is public by design: anyone holding a
+	 * certificate's link may check it. A visitor has no session, so a read
+	 * under OpenRegister's RBAC and multitenancy found nothing and every
+	 * certificate answered "not found" to everyone but staff. This one read
+	 * by uuid therefore runs without them, as the public hall screen reads
+	 * its screen (DisplayScreenService::screenForToken()). What leaves the
+	 * endpoint stays the verdict and, for a valid or expired certificate,
+	 * its title and holder name only (verdictFor()); the id is an unguessable
+	 * uuid and the endpoint keeps its rate limit and guess throttle.
+	 *
+	 * @param string $id Credential UUID.
+	 *
+	 * @return ObjectEntity|null The credential, or null when there is none.
+	 *
+	 * @throws DoesNotExistException          When no credential has this id.
+	 * @throws MultipleObjectsReturnedException When the id is ambiguous.
+	 *
+	 * @spec openspec/specs/certification/spec.md#requirement-anyone-checks-a-certificate-from-its-link-without-logging-in
+	 */
+	private function readCredential(string $id): ?ObjectEntity {
+		return $this->objectService->find(
+			id: $id,
+			options: new ObjectFindOptions(register: 'learniq', schema: 'credential'),
+			_rbac: false,
+			_multitenancy: false
+		);
+	}//end readCredential()
+
+	/**
+	 * The verification answer for a found credential: revoked, signature invalid, or its validity.
+	 *
+	 * @param array<string, mixed> $data The credential data.
+	 *
+	 * @return JSONResponse
+	 */
+	private function verdictFor(array $data): JSONResponse {
 		$lifecycle = $data['lifecycle'] ?? 'issued';
 		$isExpired = $data['isExpired'] ?? false;
 
@@ -188,6 +263,10 @@ class CredentialVerifyController extends Controller {
 					'revocationReason' => $data['revocationReason'] ?? null,
 				]
 			);
+		}
+
+		if (($data['source'] ?? null) === 'migrated') {
+			return $this->migratedVerdict(data: $data, lifecycle: $lifecycle, isExpired: $isExpired);
 		}
 
 		// C1: validate the JWS proof before declaring the credential valid.
@@ -205,6 +284,132 @@ class CredentialVerifyController extends Controller {
 
 		$valid = ($lifecycle === 'issued') && ($isExpired !== true);
 
+		$answer = [
+			'valid' => $valid,
+			'issuedAt' => $data['issuedAt'] ?? null,
+			'expiresAt' => $data['expiresAt'] ?? null,
+			'issuerName' => $data['issuedBy'] ?? null,
+		];
+
+		return new JSONResponse(array_merge($answer, self::namesFor(data: $data, lifecycle: $lifecycle)));
+	}//end verdictFor()
+
+	/**
+	 * The certificate title and the holder's display name, for a valid or an expired certificate only.
+	 *
+	 * Only a signed certificate that is issued (valid, or past its end date)
+	 * or expired is named; any other state answers without them. The values
+	 * are the readable copies the server wrote at issuance (`courseName`,
+	 * `learnerName`): nothing else from the learner's record is read on this
+	 * public route. An empty copy is left out rather than answered empty.
+	 * The id stays an unguessable uuid and the route keeps its rate limit and
+	 * guess throttle (decision 28 Nov 2026, option a).
+	 *
+	 * @param array<string, mixed> $data      The credential data.
+	 * @param mixed                $lifecycle The credential's lifecycle state.
+	 *
+	 * @return array<string, string> `title` and/or `holderName`, or nothing.
+	 *
+	 * @spec openspec/specs/certification/spec.md#requirement-anyone-checks-a-certificate-from-its-link-without-logging-in
+	 */
+	private static function namesFor(array $data, mixed $lifecycle): array {
+		if ($lifecycle !== 'issued' && $lifecycle !== 'expired') {
+			return [];
+		}
+
+		$names = [];
+		$copies = ['title' => 'courseName', 'holderName' => 'learnerName'];
+		foreach ($copies as $answerKey => $copyKey) {
+			$value = ($data[$copyKey] ?? null);
+			if (is_string($value) === true && trim($value) !== '') {
+				$names[$answerKey] = trim($value);
+			}
+		}
+
+		return $names;
+	}//end namesFor()
+
+	/**
+	 * The answer for a certificate taken over from the previous system.
+	 *
+	 * Learniq did not issue it and holds no signature for it, so there is no
+	 * signature to check: the answer says so, with the old number, the old
+	 * issuer and when it was taken over (credentials-migrate-with-validity
+	 * D2). Who took it over is not shown on this public route.
+	 *
+	 * @param array<string, mixed> $data      The credential data.
+	 * @param mixed                $lifecycle The credential's lifecycle state.
+	 * @param mixed                $isExpired The calculated expiry flag.
+	 *
+	 * @return JSONResponse
+	 *
+	 * @spec openspec/specs/certification/spec.md#requirement-a-migrated-certificate-keeps-its-dates-and-is-not-signed-as-learniqs-own
+	 */
+	private function migratedVerdict(array $data, mixed $lifecycle, mixed $isExpired): JSONResponse {
+		return new JSONResponse(
+			[
+				'valid' => ($lifecycle === 'issued') && ($isExpired !== true),
+				'issuedAt' => $data['issuedAt'] ?? null,
+				'expiresAt' => $data['expiresAt'] ?? null,
+				'issuerName' => $data['legacyIssuer'] ?? null,
+				'migrated' => true,
+				'issuedByLearniq' => false,
+				'signatureChecked' => false,
+				'legacyNumber' => $data['legacyNumber'] ?? null,
+				'legacyIssuer' => $data['legacyIssuer'] ?? null,
+				'migratedAt' => $data['migratedAt'] ?? null,
+			] + self::namesFor(data: $data, lifecycle: $lifecycle)
+		);
+	}//end migratedVerdict()
+
+	/**
+	 * Check a Europass file for a credential (credentials-europass-edci-export).
+	 *
+	 * Body: `europass`, the JSON-LD file the holder downloaded. The file's JWS
+	 * must verify against the tenant key and the file must equal the stored
+	 * `edciPayload`; the answer is validity only, never the stored payload,
+	 * so this public route leaks no name. Unknown ids are counted by the
+	 * brute-force throttler like the GET.
+	 *
+	 * @param string $id Credential UUID.
+	 *
+	 * @return JSONResponse {valid, issuedAt, expiresAt, issuerName} or {valid: false, error}.
+	 *
+	 * @spec openspec/specs/certification/spec.md#requirement-the-europass-form-is-checkable-on-the-verification-route
+	 *
+	 * @no-admin-idor-exempt public verification by design (decision 29 Nov 2026): readCredential() reads the one
+	 *  credential by its unguessable uuid without RBAC; the answer is only the verdict (plus title and holder for
+	 *  a valid or expired certificate), and the route keeps AnonRateLimit and the BruteForceProtection guess throttle.
+	 */
+	#[NoCSRFRequired]
+	#[PublicPage]
+	#[AnonRateLimit(limit: 60, period: 60)]
+	#[BruteForceProtection(action: self::THROTTLE_ACTION)]
+	public function verifyEuropass(string $id): JSONResponse {
+		$file = $this->request->getParam('europass');
+		if (is_array($file) === false) {
+			return new JSONResponse(['valid' => false, 'error' => 'no_file'], 400);
+		}
+
+		try {
+			$credentialObj = $this->readCredential(id: $id);
+		} catch (DoesNotExistException | MultipleObjectsReturnedException) {
+			$credentialObj = null;
+		}
+
+		if ($credentialObj === null) {
+			$this->registerFailedVerification();
+			return new JSONResponse(['valid' => false, 'error' => 'not_found'], 404);
+		}
+
+		$data = $credentialObj->jsonSerialize();
+		$error = $this->europassError(file: $file, stored: $data['edciPayload'] ?? null, tenantId: (string)($data['tenant_id'] ?? ''));
+		if ($error !== null) {
+			return new JSONResponse(['valid' => false, 'error' => $error]);
+		}
+
+		$valid = (($data['lifecycle'] ?? 'issued') === 'issued') && (($data['isExpired'] ?? false) !== true);
+
 		return new JSONResponse(
 			[
 				'valid' => $valid,
@@ -213,7 +418,32 @@ class CredentialVerifyController extends Controller {
 				'issuerName' => $data['issuedBy'] ?? null,
 			]
 		);
-	}//end verify()
+	}//end verifyEuropass()
+
+	/**
+	 * Why a Europass file is not valid for the stored form, or null.
+	 *
+	 * @param array<string,mixed> $file     The file sent.
+	 * @param mixed               $stored   The stored `edciPayload`.
+	 * @param string              $tenantId The credential's tenant.
+	 *
+	 * @return string|null `no_europass`, `not_matching`, `signature_invalid`, or null.
+	 */
+	private function europassError(array $file, mixed $stored, string $tenantId): ?string {
+		if (is_array($stored) === false) {
+			return 'no_europass';
+		}
+
+		if ($this->proofs->canonical(payload: $file) !== $this->proofs->canonical(payload: $stored)) {
+			return 'not_matching';
+		}
+
+		if ($this->proofs->verify(payload: $file, tenantId: $tenantId) === false) {
+			return 'signature_invalid';
+		}
+
+		return null;
+	}//end europassError()
 
 	/**
 	 * Validate the RS256 JWS proof embedded in a credential's openbadges3Payload.
@@ -244,156 +474,6 @@ class CredentialVerifyController extends Controller {
 			return true;
 		}
 
-		$jws = $proof['jws'] ?? null;
-		if (is_string($jws) === false || $jws === '') {
-			// Proof block exists but has no jws field — treat as invalid.
-			return false;
-		}
-
-		// Parse kid from JWS protected header.
-		$kid = $this->extractKidFromJws(jws: $jws);
-		if ($kid === null) {
-			return false;
-		}
-
-		if ($tenantId === '') {
-			return false;
-		}
-
-		$publicKeyPem = $this->keyManagementService->resolvePublicKeyByFingerprint(
-			tenantId: $tenantId,
-			fingerprint: $kid
-		);
-		if ($publicKeyPem === null) {
-			return false;
-		}
-
-		return $this->verifyJwsSignature(jws: $jws, payload: $ob3Payload, publicKeyPem: $publicKeyPem);
+		return $this->proofs->verify(payload: $ob3Payload, tenantId: $tenantId);
 	}//end validateJwsProof()
-
-	/**
-	 * Extract the `kid` value from a compact JWS protected header.
-	 *
-	 * The JWS format produced by CredentialSigningService is:
-	 *   <base64url-header>..<base64url-signature>   (detached payload, b64:false)
-	 *
-	 * @param string $jws Compact JWS string.
-	 *
-	 * @return string|null The kid value, or null if unparseable.
-	 */
-	private function extractKidFromJws(string $jws): ?string {
-		// JWS with detached payload: "<header>..<signature>" — split on first '.'.
-		$dotPos = strpos($jws, '.');
-		if ($dotPos === false) {
-			return null;
-		}
-
-		$headerB64 = substr($jws, 0, $dotPos);
-		if ($headerB64 === '') {
-			return null;
-		}
-
-		// Decode base64url → JSON.
-		$padded = str_pad($headerB64, (int)ceil(strlen($headerB64) / 4) * 4, '=');
-		$headerJson = base64_decode(strtr($padded, '-_', '+/'), strict: true);
-		if ($headerJson === false) {
-			return null;
-		}
-
-		$header = json_decode($headerJson, associative: true);
-		if (is_array($header) === false) {
-			return null;
-		}
-
-		$kid = $header['kid'] ?? null;
-		if (is_string($kid) === false || $kid === '') {
-			return null;
-		}
-
-		return $kid;
-	}//end extractKidFromJws()
-
-	/**
-	 * Verify an RS256 JWS signature using the provided public key.
-	 *
-	 * Recomputes the signing input (<header>.<payload>) and calls openssl_verify.
-	 * The payload is the canonicalised (json_encode) OB3 payload WITHOUT the proof
-	 * block, matching what CredentialSigningService::signPayload signed.
-	 *
-	 * @param string $jws Compact JWS string (detached payload, b64:false).
-	 * @param array<string,mixed> $payload The full OB3 payload (proof block will be excluded).
-	 * @param string $publicKeyPem PEM-encoded RSA public key.
-	 *
-	 * @return bool True when openssl_verify returns 1 (valid).
-	 */
-	private function verifyJwsSignature(string $jws, array $payload, string $publicKeyPem): bool {
-		// Split: "<header>..<signature>" → header and signature parts.
-		$parts = explode('..', $jws, 2);
-		if (count($parts) !== 2) {
-			return false;
-		}
-
-		[$headerB64, $sigB64] = $parts;
-		if ($headerB64 === '' || $sigB64 === '') {
-			return false;
-		}
-
-		// The signing input is header + '.' + canonicalised payload WITHOUT proof.
-		// Remove the proof block to match what was signed.
-		$payloadToVerify = $payload;
-		unset($payloadToVerify['proof']);
-
-		// H6: RFC 8785 (JCS) — sort keys recursively before encoding so that the
-		// verify-side signing input matches the sign-side input exactly.
-		$payloadToVerify = $this->canonicalisePayload(payload: $payloadToVerify);
-
-		$canonicalised = json_encode($payloadToVerify, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
-		if ($canonicalised === false) {
-			return false;
-		}
-
-		$signingInput = $headerB64 . '.' . $canonicalised;
-
-		// Decode base64url signature.
-		$padded = str_pad($sigB64, (int)ceil(strlen($sigB64) / 4) * 4, '=');
-		$signature = base64_decode(strtr($padded, '-_', '+/'), strict: true);
-		if ($signature === false) {
-			return false;
-		}
-
-		$pubKey = openssl_pkey_get_public($publicKeyPem);
-		if ($pubKey === false) {
-			return false;
-		}
-
-		$result = openssl_verify($signingInput, $signature, $pubKey, OPENSSL_ALGO_SHA256);
-
-		return $result === 1;
-	}//end verifyJwsSignature()
-
-	/**
-	 * Recursively sort an array's keys (RFC 8785 JCS) for deterministic JSON output.
-	 *
-	 * Mirrors CredentialSigningService::canonicalisePayload so that the verify-side
-	 * signing input is byte-for-byte identical to the sign-side input.
-	 *
-	 * @param array<string,mixed> $payload The payload to canonicalise.
-	 *
-	 * @return array<string,mixed> The same data with all object-level keys sorted.
-	 */
-	private function canonicalisePayload(array $payload): array {
-		$isObject = count(array_filter(array_keys($payload), 'is_string')) > 0;
-
-		if ($isObject === true) {
-			ksort($payload, SORT_STRING);
-		}
-
-		foreach ($payload as $key => $value) {
-			if (is_array($value) === true) {
-				$payload[$key] = $this->canonicalisePayload(payload: $value);
-			}
-		}
-
-		return $payload;
-	}//end canonicalisePayload()
 }//end class

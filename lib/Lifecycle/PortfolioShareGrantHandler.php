@@ -3,6 +3,9 @@
 /**
  * Learniq Portfolio Share Grant Handler
  *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ *
  * Dual-role class for the PortfolioShare schema's `grant` transition
  * (draft → active):
  *
@@ -41,20 +44,22 @@
  * @copyright 2026 Conduction B.V.
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
- * SPDX-License-Identifier: EUPL-1.2
- *
  * @version GIT: <git-id>
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/eportfolio/specs/eportfolio/spec.md#requirement-a-teacher-can-be-granted-a-read-only-share-via-native-nextcloud-files-sharing
+ * @spec openspec/specs/eportfolio/spec.md#requirement-a-teacher-can-be-granted-a-read-only-share-via-native-nextcloud-files-sharing
  */
 
 declare(strict_types=1);
 
 namespace OCA\Learniq\Lifecycle;
 
+use OCA\Learniq\Kernel\Contracts\ListenerSchemaResolverInterface;
+use OCA\Learniq\Service\ObjectRowReader;
 use OCA\OpenRegister\Event\ObjectTransitionedEvent;
+use OCA\OpenRegister\Lifecycle\GuardResult;
+use OCA\OpenRegister\Lifecycle\LifecycleGuardInterface;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\Constants;
 use OCP\EventDispatcher\Event;
@@ -70,10 +75,22 @@ use Psr\Log\LoggerInterface;
  *
  * @implements IEventListener<Event>
  *
- * @spec openspec/changes/eportfolio/specs/eportfolio/spec.md#requirement-a-teacher-can-be-granted-a-read-only-share-via-native-nextcloud-files-sharing
- * @spec openspec/changes/eportfolio/specs/eportfolio/spec.md#requirement-bpv-praktijkopleider-and-external-assessor-sharing-reuse-the-adr-046-portal-audience-mechanism
+ * @spec openspec/specs/eportfolio/spec.md#requirement-a-teacher-can-be-granted-a-read-only-share-via-native-nextcloud-files-sharing
+ * @spec openspec/specs/eportfolio/spec.md#requirement-bpv-praktijkopleider-and-external-assessor-sharing-reuse-the-adr-046-portal-audience-mechanism
+ *
+ * @SuppressWarnings(PHPMD.CouplingBetweenObjects) The thirteenth collaborator is ListenerSchemaResolver,
+ *                                                 which every transition listener needs to read the ids
+ *                                                 OpenRegister sends; splitting the class for it would hide
+ *                                                 the listener's one job across two files.
  */
-class PortfolioShareGrantHandler implements IEventListener {
+class PortfolioShareGrantHandler implements IEventListener, LifecycleGuardInterface {
+
+	/**
+	 * Reason shown to the caller when the transition is refused.
+	 *
+	 * @var string
+	 */
+	private const DENIAL = 'This portfolio share is not complete or not allowed, so it can not be granted.';
 
 	private const LEARNIQ_REGISTER = 'learniq';
 	private const SHARE_SCHEMA = 'portfolio-share';
@@ -87,6 +104,7 @@ class PortfolioShareGrantHandler implements IEventListener {
 	 * @param IManager $shareManager NC share manager for the teacher-kind NC Files share.
 	 * @param IRootFolder $rootFolder NC root folder for resolving attachmentRef paths to Nodes.
 	 * @param LoggerInterface $logger PSR logger.
+	 * @param ListenerSchemaResolverInterface $schemas Resolves the transition event's register and schema ids to slugs.
 	 *
 	 * @return void
 	 */
@@ -95,8 +113,30 @@ class PortfolioShareGrantHandler implements IEventListener {
 		private readonly IManager $shareManager,
 		private readonly IRootFolder $rootFolder,
 		private readonly LoggerInterface $logger,
+		private readonly ListenerSchemaResolverInterface $schemas,
 	) {
 	}//end __construct()
+
+	/**
+	 * Authorise or deny the transition this guard is named on (LifecycleGuardInterface).
+	 *
+	 * @param array<string,mixed> $object The object at its target state, transition inputs merged in.
+	 * @param string $action The transition action being applied.
+	 * @param string $userId The uid of the caller.
+	 *
+	 * @return GuardResult Allow, or deny with the reason shown to the caller.
+	 *
+	 * @spec openspec/specs/eportfolio/spec.md#requirement-a-teacher-can-be-granted-a-read-only-share-via-native-nextcloud-files-sharing
+	 *
+	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The signature is LifecycleGuardInterface's.
+	 */
+	public function check(array $object, string $action, string $userId): GuardResult {
+		if ($this->allows(share: $object) === true) {
+			return GuardResult::allow();
+		}
+
+		return GuardResult::deny(self::DENIAL);
+	}//end check()
 
 	/**
 	 * OR lifecycle guard entry-point — blocks self-grant.
@@ -104,18 +144,13 @@ class PortfolioShareGrantHandler implements IEventListener {
 	 * Called by OpenRegister's lifecycle engine before executing the `grant`
 	 * transition on a PortfolioShare object.
 	 *
-	 * @param array<string,mixed> $transitionContext Context provided by OR's lifecycle engine:
-	 *                                               - 'object'     : the PortfolioShare data array
-	 *                                               - 'transition' : 'grant'
-	 *                                               - 'from'       : 'draft'
-	 *                                               - 'to'         : 'active'
+	 * @param array<string,mixed> $share The object at its target state, transition inputs merged in.
 	 *
 	 * @return bool True to allow the transition; false blocks it (HTTP 422 from OR engine).
 	 *
-	 * @spec openspec/changes/eportfolio/specs/eportfolio/spec.md#requirement-a-teacher-can-be-granted-a-read-only-share-via-native-nextcloud-files-sharing
+	 * @spec openspec/specs/eportfolio/spec.md#requirement-a-teacher-can-be-granted-a-read-only-share-via-native-nextcloud-files-sharing
 	 */
-	public function check(array &$transitionContext): bool {
-		$share = $transitionContext['object'] ?? [];
+	private function allows(array $share): bool {
 		$shareId = $share['id'] ?? ($share['uuid'] ?? '');
 		$sharedBy = $share['sharedBy'] ?? '';
 		$recipient = $this->resolveRecipientIdentity(share: $share);
@@ -130,7 +165,7 @@ class PortfolioShareGrantHandler implements IEventListener {
 		}
 
 		return true;
-	}//end check()
+	}//end allows()
 
 	/**
 	 * Handle an ObjectTransitionedEvent.
@@ -139,18 +174,18 @@ class PortfolioShareGrantHandler implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/eportfolio/specs/eportfolio/spec.md#requirement-a-teacher-can-be-granted-a-read-only-share-via-native-nextcloud-files-sharing
+	 * @spec openspec/specs/eportfolio/spec.md#requirement-a-teacher-can-be-granted-a-read-only-share-via-native-nextcloud-files-sharing
 	 */
 	public function handle(Event $event): void {
 		if (($event instanceof ObjectTransitionedEvent) === false) {
 			return;
 		}
 
-		if ($event->getRegister() !== self::LEARNIQ_REGISTER) {
+		if ($this->schemas->eventRegister(event: $event) !== self::LEARNIQ_REGISTER) {
 			return;
 		}
 
-		if ($event->getSchema() !== self::SHARE_SCHEMA) {
+		if ($this->schemas->eventSchema(event: $event) !== self::SHARE_SCHEMA) {
 			return;
 		}
 
@@ -178,7 +213,7 @@ class PortfolioShareGrantHandler implements IEventListener {
 	 * @return string|null The recipient identity (an NC uid for teacher; a domain-object UUID for
 	 *                     praktijkopleider/external-assessor), or null when unresolved.
 	 *
-	 * @spec openspec/changes/eportfolio/specs/eportfolio/spec.md#requirement-a-teacher-can-be-granted-a-read-only-share-via-native-nextcloud-files-sharing
+	 * @spec openspec/specs/eportfolio/spec.md#requirement-a-teacher-can-be-granted-a-read-only-share-via-native-nextcloud-files-sharing
 	 */
 	private function resolveRecipientIdentity(array $share): ?string {
 		$kind = $share['sharedWithKind'] ?? '';
@@ -205,59 +240,102 @@ class PortfolioShareGrantHandler implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/eportfolio/specs/eportfolio/spec.md#scenario-granting-a-teacher-share-creates-a-native-nc-files-share
+	 * @spec openspec/specs/eportfolio/spec.md#scenario-granting-a-teacher-share-creates-a-native-nc-files-share
 	 */
 	private function createTeacherFileShare(array $share): void {
-		$shareId = $share['id'] ?? ($share['uuid'] ?? '');
-		$portfolioId = $share['portfolioId'] ?? '';
-		$teacherId = $share['sharedWithTeacherId'] ?? '';
-		$entryIdFilter = $share['entryIds'] ?? null;
-
-		if ($portfolioId === '' || $teacherId === '') {
-			$this->logger->warning(
-				'[PortfolioShareGrantHandler] PortfolioShare {id} missing portfolioId/sharedWithTeacherId — '
-				. 'cannot create NC Files share.',
-				['id' => $shareId]
-			);
+		if ($this->namesPortfolioAndTeacher(share: $share) === false) {
 			return;
 		}
 
-		$portfolio = $this->loadObject(schema: self::PORTFOLIO_SCHEMA, id: $portfolioId);
+		$ownerId = $this->portfolioOwner(share: $share);
+		if ($ownerId === null) {
+			return;
+		}
+
+		$this->shareEntriesWithTeacher(share: $share, ownerId: $ownerId);
+	}//end createTeacherFileShare()
+
+	/**
+	 * Whether the share names both its portfolio and its teacher; logged when not.
+	 *
+	 * @param array<string,mixed> $share The PortfolioShare data array.
+	 *
+	 * @return bool
+	 */
+	private function namesPortfolioAndTeacher(array $share): bool {
+		if (($share['portfolioId'] ?? '') === '' || ($share['sharedWithTeacherId'] ?? '') === '') {
+			$this->logger->warning(
+				'[PortfolioShareGrantHandler] PortfolioShare {id} missing portfolioId/sharedWithTeacherId — '
+				. 'cannot create NC Files share.',
+				['id' => self::shareId(share: $share)]
+			);
+			return false;
+		}
+
+		return true;
+	}//end namesPortfolioAndTeacher()
+
+	/**
+	 * The learner who owns the shared portfolio, or null: logged when the
+	 * portfolio can not be resolved, silent when it names no learner.
+	 *
+	 * @param array<string,mixed> $share The PortfolioShare data array.
+	 *
+	 * @return string|null
+	 */
+	private function portfolioOwner(array $share): ?string {
+		$portfolio = $this->rows()->load(schema: self::PORTFOLIO_SCHEMA, id: $share['portfolioId']);
 		if ($portfolio === null) {
 			$this->logger->warning(
 				'[PortfolioShareGrantHandler] PortfolioShare {id} references Portfolio {pid} which could not '
 				. 'be resolved — cannot create NC Files share.',
-				['id' => $shareId, 'pid' => $portfolioId]
+				['id' => self::shareId(share: $share), 'pid' => $share['portfolioId']]
 			);
-			return;
+			return null;
 		}
 
 		$ownerId = $portfolio['learnerId'] ?? '';
 		if ($ownerId === '') {
-			return;
+			return null;
 		}
 
-		$entries = $this->objectService->findAll(
-			[
-				'register' => self::LEARNIQ_REGISTER,
-				'schema' => self::ENTRY_SCHEMA,
-				'filters' => ['portfolioId' => $portfolioId],
-			]
-		);
+		return (string)$ownerId;
+	}//end portfolioOwner()
 
+	/**
+	 * Share the portfolio's file entries the share admits with the teacher,
+	 * and log how many were shared.
+	 *
+	 * @param array<string,mixed> $share   The PortfolioShare data array.
+	 * @param string              $ownerId The portfolio's learner.
+	 *
+	 * @return void
+	 */
+	private function shareEntriesWithTeacher(array $share, string $ownerId): void {
+		$teacherId = $share['sharedWithTeacherId'];
 		$shared = $this->shareEntryFiles(
-			entries: $entries,
-			ownerId: (string)$ownerId,
+			entries: $this->rows()->rows(schema: self::ENTRY_SCHEMA, filters: ['portfolioId' => $share['portfolioId']]),
+			ownerId: $ownerId,
 			teacherId: (string)$teacherId,
-			entryIdFilter: $entryIdFilter
+			entryIdFilter: ($share['entryIds'] ?? null)
 		);
 
 		$this->logger->info(
 			'[PortfolioShareGrantHandler] PortfolioShare {id} granted — {n} file(s) shared with teacher {t}.',
-			['id' => $shareId, 'n' => $shared, 't' => $teacherId]
+			['id' => self::shareId(share: $share), 'n' => $shared, 't' => $teacherId]
 		);
+	}//end shareEntriesWithTeacher()
 
-	}//end createTeacherFileShare()
+	/**
+	 * The share's id, else its uuid, else ''.
+	 *
+	 * @param array<string,mixed> $share The PortfolioShare data array.
+	 *
+	 * @return mixed
+	 */
+	private static function shareId(array $share): mixed {
+		return $share['id'] ?? ($share['uuid'] ?? '');
+	}//end shareId()
 
 	/**
 	 * Share every eligible entry's attachment with the teacher.
@@ -274,12 +352,7 @@ class PortfolioShareGrantHandler implements IEventListener {
 	private function shareEntryFiles(array $entries, string $ownerId, string $teacherId, mixed $entryIdFilter): int {
 		$shared = 0;
 
-		foreach ($entries as $entry) {
-			$entryData = $entry;
-			if (is_array($entry) === false) {
-				$entryData = $entry->jsonSerialize();
-			}
-
+		foreach ($entries as $entryData) {
 			if ($this->entryIsShareable(entryData: $entryData, entryIdFilter: $entryIdFilter) === false) {
 				continue;
 			}
@@ -289,7 +362,7 @@ class PortfolioShareGrantHandler implements IEventListener {
 				continue;
 			}
 
-			if ($this->shareAttachment(ownerId: $ownerId, teacherId: $teacherId, attachmentRef: $attachmentRef) === true) {
+			if ($this->shareAttachment(attachmentRef: $attachmentRef, parties: ['ownerId' => $ownerId, 'teacherId' => $teacherId]) === true) {
 				$shared++;
 			}
 		}//end foreach
@@ -331,15 +404,17 @@ class PortfolioShareGrantHandler implements IEventListener {
 	 * attachmentRef (already-deleted file, foreign OR attachment id shape) is
 	 * logged and skipped rather than failing the whole grant.
 	 *
-	 * @param string $ownerId NC uid of the file owner (the portfolio's own learner).
-	 * @param string $teacherId NC uid of the recipient.
-	 * @param string $attachmentRef nc:files path (relative to the owner's home) or OR attachment id.
+	 * @param array{ownerId: string, teacherId: string} $parties       NC uids of the file owner (the portfolio's own
+	 *                                                                learner) and of the recipient.
+	 * @param string                                     $attachmentRef nc:files path (relative to the owner's home) or OR attachment id.
 	 *
 	 * @return bool True when a share was created (or already existed for this recipient).
 	 *
-	 * @spec openspec/changes/eportfolio/specs/eportfolio/spec.md#scenario-granting-a-teacher-share-creates-a-native-nc-files-share
+	 * @spec openspec/specs/eportfolio/spec.md#scenario-granting-a-teacher-share-creates-a-native-nc-files-share
 	 */
-	private function shareAttachment(string $ownerId, string $teacherId, string $attachmentRef): bool {
+	private function shareAttachment(array $parties, string $attachmentRef): bool {
+		$ownerId = $parties['ownerId'];
+		$teacherId = $parties['teacherId'];
 		try {
 			$userFolder = $this->rootFolder->getUserFolder($ownerId);
 			$node = $userFolder->get($attachmentRef);
@@ -380,37 +455,11 @@ class PortfolioShareGrantHandler implements IEventListener {
 	}//end shareAttachment()
 
 	/**
-	 * Load a single OpenRegister object by id.
+	 * Reads Learniq rows as plain arrays.
 	 *
-	 * @param string $schema Schema slug.
-	 * @param string $id Object UUID.
-	 *
-	 * @return array<string,mixed>|null The object data, or null when not found.
-	 *
-	 * @spec openspec/changes/eportfolio/specs/eportfolio/spec.md#requirement-a-teacher-can-be-granted-a-read-only-share-via-native-nextcloud-files-sharing
+	 * @return ObjectRowReader
 	 */
-	private function loadObject(string $schema, string $id): ?array {
-		if ($id === '') {
-			return null;
-		}
-
-		$results = $this->objectService->findAll(
-			[
-				'register' => self::LEARNIQ_REGISTER,
-				'schema' => $schema,
-				'filters' => ['id' => $id],
-				'limit' => 1,
-			]
-		);
-
-		if (empty($results) === true) {
-			return null;
-		}
-
-		if (is_array($results[0]) === true) {
-			return $results[0];
-		}
-
-		return $results[0]->jsonSerialize();
-	}//end loadObject()
+	private function rows(): ObjectRowReader {
+		return new ObjectRowReader(objectService: $this->objectService);
+	}//end rows()
 }//end class

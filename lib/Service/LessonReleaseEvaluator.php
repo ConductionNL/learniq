@@ -3,6 +3,9 @@
 /**
  * Learniq Lesson Release Evaluator
  *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ *
  * Stateless service resolving, per (item, learner) pair, whether a Lesson or
  * Assessment is available to a specific learner right now — the "adaptive
  * release" / "drip scheduling" gate the adaptive-release-and-prerequisites
@@ -31,16 +34,14 @@
  * @copyright 2026 Conduction B.V.
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
- * SPDX-License-Identifier: EUPL-1.2
- *
  * @version GIT: <git-id>
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/adaptive-release-and-prerequisites/specs/course-management/spec.md#requirement-lesson-declares-per-learner-release-conditions
- * @spec openspec/changes/adaptive-release-and-prerequisites/specs/course-management/spec.md#requirement-lesson-supports-drip-release-relative-to-each-learners-own-enrolment-date
- * @spec openspec/changes/adaptive-release-and-prerequisites/specs/assessment/spec.md#requirement-assessment-declares-per-learner-release-conditions
- * @spec openspec/changes/adaptive-release-and-prerequisites/specs/assessment/spec.md#requirement-assessment-supports-drip-release-relative-to-each-learners-own-enrolment-date
+ * @spec openspec/specs/course-management/spec.md#requirement-lesson-declares-per-learner-release-conditions
+ * @spec openspec/specs/course-management/spec.md#requirement-lesson-supports-drip-release-relative-to-each-learners-own-enrolment-date
+ * @spec openspec/specs/assessment/spec.md#requirement-assessment-declares-per-learner-release-conditions
+ * @spec openspec/specs/assessment/spec.md#requirement-assessment-supports-drip-release-relative-to-each-learners-own-enrolment-date
  */
 
 declare(strict_types=1);
@@ -51,14 +52,16 @@ use DateInterval;
 use DateTimeImmutable;
 use DateTimeInterface;
 use Exception;
+use OCA\Learniq\Kernel\Contracts\LessonReleaseEvaluatorInterface;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Service\ObjectService;
 
 /**
  * Evaluates release-gating for a single (Lesson|Assessment, learner) pair.
  *
- * @spec openspec/changes/adaptive-release-and-prerequisites/specs/course-management/spec.md#requirement-lesson-declares-per-learner-release-conditions
+ * @spec openspec/specs/course-management/spec.md#requirement-lesson-declares-per-learner-release-conditions
  */
-class LessonReleaseEvaluator {
+class LessonReleaseEvaluator implements LessonReleaseEvaluatorInterface {
 
 	private const LEARNIQ_REGISTER = 'learniq';
 
@@ -96,11 +99,13 @@ class LessonReleaseEvaluator {
 	 * Constructor.
 	 *
 	 * @param ObjectService $objectService OR object access service.
+	 * @param AssessmentAccessPolicy $accessPolicy Live availability-window rules.
 	 *
 	 * @return void
 	 */
 	public function __construct(
 		private readonly ObjectService $objectService,
+		private readonly AssessmentAccessPolicy $accessPolicy = new AssessmentAccessPolicy(),
 	) {
 	}//end __construct()
 
@@ -124,15 +129,14 @@ class LessonReleaseEvaluator {
 	 *
 	 * @return array{available: bool, reason: string|null, availableAt: string|null}
 	 *
-	 * @spec openspec/changes/adaptive-release-and-prerequisites/specs/course-management/spec.md#scenario-a-lesson-is-unavailable-until-its-prerequisite-lesson-is-completed
-	 * @spec openspec/changes/adaptive-release-and-prerequisites/specs/course-management/spec.md#scenario-a-lesson-is-locked-until-n-days-after-the-learners-own-enrolment-date
+	 * @spec openspec/specs/course-management/spec.md#scenario-a-lesson-is-unavailable-until-its-prerequisite-lesson-is-completed
+	 * @spec openspec/specs/course-management/spec.md#scenario-a-lesson-is-locked-until-n-days-after-the-learners-own-enrolment-date
 	 */
 	public function evaluate(array $item, string $itemSchema, string $learnerId, array $enrolment): array {
-		$tenantId = (string)($item['tenant_id'] ?? '');
 		$now = new DateTimeImmutable();
 
 		if ($itemSchema === self::ASSESSMENT_SCHEMA) {
-			$windowReason = $this->evaluateAbsoluteWindow(item: $item);
+			$windowReason = $this->evaluateAbsoluteWindow(item: $item, now: $now);
 			if ($windowReason !== null) {
 				return [
 					'available' => false,
@@ -142,7 +146,7 @@ class LessonReleaseEvaluator {
 			}
 		}
 
-		$drip = $this->evaluateDrip(item: $item, enrolment: $enrolment, now: $now);
+		$drip = $this->evaluateDrip(item: $item, args: ['enrolment' => $enrolment, 'now' => $now]);
 		if ($drip['blocked'] === true) {
 			return [
 				'available' => false,
@@ -151,22 +155,13 @@ class LessonReleaseEvaluator {
 			];
 		}
 
-		$releaseConditions = $item['releaseConditions'] ?? [];
-		if (is_array($releaseConditions) === true) {
-			foreach ($releaseConditions as $condition) {
-				if (is_array($condition) === false) {
-					continue;
-				}
-
-				$result = $this->evaluateCondition(condition: $condition, learnerId: $learnerId, tenantId: $tenantId);
-				if ($result['blocked'] === true) {
-					return [
-						'available' => false,
-						'reason' => $result['reason'],
-						'availableAt' => null,
-					];
-				}
-			}
+		$blocking = $this->blockingCondition(item: $item, learnerId: $learnerId);
+		if ($blocking !== null) {
+			return [
+				'available' => false,
+				'reason' => $blocking['reason'],
+				'availableAt' => null,
+			];
 		}
 
 		return [
@@ -178,24 +173,52 @@ class LessonReleaseEvaluator {
 	}//end evaluate()
 
 	/**
-	 * Check the item's materialised absolute availability window
-	 * (`Assessment.isAvailable`). Absent for schemas that carry no such
-	 * field (e.g. `Lesson`) — treated as "no absolute window", not blocked.
+	 * The first of the item's release conditions that blocks the learner, or null when none does.
 	 *
-	 * @param array<string, mixed> $item The Assessment row.
+	 * @param array<string, mixed> $item      The Lesson or Assessment row.
+	 * @param string               $learnerId NC user ID of the requesting learner.
 	 *
-	 * @return string|null A block reason, or null when the window is open/absent.
+	 * @return array<string, mixed>|null The blocking condition's result.
 	 */
-	private function evaluateAbsoluteWindow(array $item): ?string {
-		if (array_key_exists('isAvailable', $item) === false) {
+	private function blockingCondition(array $item, string $learnerId): ?array {
+		$tenantId = (string)($item['tenant_id'] ?? '');
+		$releaseConditions = $item['releaseConditions'] ?? [];
+		if (is_array($releaseConditions) === false) {
 			return null;
 		}
 
-		if ($item['isAvailable'] === false) {
-			return 'This assessment is outside its available window.';
+		foreach ($releaseConditions as $condition) {
+			if (is_array($condition) === false) {
+				continue;
+			}
+
+			$result = $this->evaluateCondition(condition: $condition, learnerId: $learnerId, tenantId: $tenantId);
+			if ($result['blocked'] === true) {
+				return $result;
+			}
 		}
 
 		return null;
+	}//end blockingCondition()
+
+	/**
+	 * Check the item's absolute availability window, evaluated live from
+	 * availableFrom/availableUntil by AssessmentAccessPolicy (the stored
+	 * `isAvailable` goes stale the moment the window opens or closes, so it is
+	 * only a fallback for a row with neither date).
+	 *
+	 * @param array<string, mixed> $item The Assessment row.
+	 * @param DateTimeInterface $now Evaluation instant.
+	 *
+	 * @return string|null A block reason, or null when the window is open/absent.
+	 */
+	private function evaluateAbsoluteWindow(array $item, DateTimeInterface $now): ?string {
+		$block = $this->accessPolicy->windowBlock(assessment: $item, now: $now);
+		if ($block === null) {
+			return null;
+		}
+
+		return $block['message'];
 	}//end evaluateAbsoluteWindow()
 
 	/**
@@ -203,12 +226,14 @@ class LessonReleaseEvaluator {
 	 * Enrolment.created.
 	 *
 	 * @param array<string, mixed> $item The Lesson or Assessment row.
-	 * @param array<string, mixed> $enrolment The learner's own Enrolment row, or `[]`.
-	 * @param DateTimeInterface $now Evaluation instant.
+	 * @param array{enrolment: array<string, mixed>, now: DateTimeInterface} $args The enrolment, now.
 	 *
 	 * @return array{blocked: bool, reason: string|null, availableAt: string|null}
 	 */
-	private function evaluateDrip(array $item, array $enrolment, DateTimeInterface $now): array {
+	private function evaluateDrip(array $item, array $args): array {
+		$enrolment = $args['enrolment'];
+		$now = $args['now'];
+
 		$availableAfterDays = ($item['availableAfterDays'] ?? null);
 		if (is_numeric($availableAfterDays) === false) {
 			return $this->dripNotBlocked();
@@ -294,7 +319,7 @@ class LessonReleaseEvaluator {
 	 *
 	 * @return array{blocked: bool, reason: string|null}
 	 *
-	 * @spec openspec/changes/adaptive-release-and-prerequisites/specs/course-management/spec.md#requirement-lesson-declares-per-learner-release-conditions
+	 * @spec openspec/specs/course-management/spec.md#requirement-lesson-declares-per-learner-release-conditions
 	 */
 	private function evaluateLessonCompletedCondition(array $condition, string $learnerId, string $tenantId): array {
 		$lessonId = (string)($condition['lessonId'] ?? '');
@@ -302,28 +327,8 @@ class LessonReleaseEvaluator {
 			return ['blocked' => false, 'reason' => null];
 		}
 
-		$filters = [
-			'lessonId' => $lessonId,
-			'verified_actor_id' => $learnerId,
-		];
-		if ($tenantId !== '') {
-			$filters['tenant_id'] = $tenantId;
-		}
-
-		$statements = $this->objectService->findAll(
-			[
-				'register' => self::LEARNIQ_REGISTER,
-				'schema' => self::XAPI_SCHEMA,
-				'filters' => $filters,
-			]
-		);
-
-		foreach ($statements as $statement) {
-			$data = $this->toArray(object: $statement);
-			$verbId = $data['verb']['id'] ?? '';
-			if (in_array($verbId, self::COMPLETION_VERBS, true) === true) {
-				return ['blocked' => false, 'reason' => null];
-			}
+		if ($this->hasCompleted(lessonId: $lessonId, learnerId: $learnerId, tenantId: $tenantId) === true) {
+			return ['blocked' => false, 'reason' => null];
 		}
 
 		$lessonName = ($this->resolveName(id: $lessonId, schema: self::LESSON_SCHEMA) ?? $lessonId);
@@ -350,7 +355,7 @@ class LessonReleaseEvaluator {
 	 *
 	 * @return array{blocked: bool, reason: string|null}
 	 *
-	 * @spec openspec/changes/adaptive-release-and-prerequisites/specs/assessment/spec.md#requirement-assessment-declares-per-learner-release-conditions
+	 * @spec openspec/specs/assessment/spec.md#requirement-assessment-declares-per-learner-release-conditions
 	 */
 	private function evaluateAssessmentMinScoreCondition(array $condition, string $learnerId, string $tenantId): array {
 		$assessmentId = (string)($condition['assessmentId'] ?? '');
@@ -359,32 +364,7 @@ class LessonReleaseEvaluator {
 			return ['blocked' => false, 'reason' => null];
 		}
 
-		$filters = [
-			'assessmentId' => $assessmentId,
-			'learnerId' => $learnerId,
-			'lifecycle' => self::GRADED_STATE,
-		];
-		if ($tenantId !== '') {
-			$filters['tenant_id'] = $tenantId;
-		}
-
-		$results = $this->objectService->findAll(
-			[
-				'register' => self::LEARNIQ_REGISTER,
-				'schema' => self::ASSESSMENT_RESULT_SCHEMA,
-				'filters' => $filters,
-			]
-		);
-
-		$bestScore = null;
-		foreach ($results as $result) {
-			$data = $this->toArray(object: $result);
-			$sumScore = $this->sumResponses(responses: ($data['responses'] ?? []));
-			if ($bestScore === null || $sumScore > $bestScore) {
-				$bestScore = $sumScore;
-			}
-		}
-
+		$bestScore = $this->bestScore(assessmentId: $assessmentId, learnerId: $learnerId, tenantId: $tenantId);
 		if ($bestScore !== null && $bestScore >= (float)$minScore) {
 			return ['blocked' => false, 'reason' => null];
 		}
@@ -399,35 +379,95 @@ class LessonReleaseEvaluator {
 	}//end evaluateAssessmentMinScoreCondition()
 
 	/**
-	 * Sum an AssessmentResult's per-item scores, preferring `autoScore` and
-	 * falling back to `manualScore`; a response with neither contributes 0.
+	 * Whether the learner has an xAPI statement completing or passing the
+	 * lesson: read for that learner only (`verified_actor_id`).
 	 *
-	 * @param mixed $responses The AssessmentResult's `responses` array.
+	 * @param string $lessonId  UUID of the lesson.
+	 * @param string $learnerId NC user ID of the learner.
+	 * @param string $tenantId  Tenant scope for the lookup ('' when unknown).
 	 *
-	 * @return float
+	 * @return bool
+	 *
+	 * @spec openspec/specs/course-management/spec.md#requirement-lesson-declares-per-learner-release-conditions
+	 * @spec openspec/changes/content-adaptive-next-step-and-preview/specs/content-adaptive-path/spec.md#requirement-next-step-rules
 	 */
-	private function sumResponses($responses): float {
-		if (is_array($responses) === false) {
-			return 0.0;
+	public function hasCompleted(string $lessonId, string $learnerId, string $tenantId): bool {
+		$filters = [
+			'lessonId' => $lessonId,
+			'verified_actor_id' => $learnerId,
+		];
+		if ($tenantId !== '') {
+			$filters['tenant_id'] = $tenantId;
 		}
 
-		$sum = 0.0;
-		foreach ($responses as $response) {
-			if (is_array($response) === false) {
-				continue;
-			}
+		$statements = $this->objectService->findAll(
+			[
+				'filters' => array_merge(
+					$filters,
+					[
+						'register' => self::LEARNIQ_REGISTER,
+						'schema' => self::XAPI_SCHEMA,
+					]
+				),
+			]
+		);
 
-			$auto = ($response['autoScore'] ?? null);
-			$manual = ($response['manualScore'] ?? null);
-			if (is_numeric($auto) === true) {
-				$sum += (float)$auto;
-			} elseif (is_numeric($manual) === true) {
-				$sum += (float)$manual;
+		foreach ($statements as $statement) {
+			$data = $this->toArray(object: $statement);
+			$verbId = ($data['verb']['id'] ?? '');
+			if (in_array($verbId, self::COMPLETION_VERBS, true) === true) {
+				return true;
 			}
 		}
 
-		return $sum;
-	}//end sumResponses()
+		return false;
+	}//end hasCompleted()
+
+	/**
+	 * The learner's best summed score over their graded attempts on the
+	 * assessment, or null without a graded attempt: read for that learner
+	 * only (`learnerId`).
+	 *
+	 * @param string $assessmentId UUID of the assessment.
+	 * @param string $learnerId    NC user ID of the learner.
+	 * @param string $tenantId     Tenant scope for the lookup ('' when unknown).
+	 *
+	 * @return float|null
+	 *
+	 * @spec openspec/specs/assessment/spec.md#requirement-assessment-declares-per-learner-release-conditions
+	 * @spec openspec/changes/content-adaptive-next-step-and-preview/specs/content-adaptive-path/spec.md#requirement-next-step-rules
+	 */
+	public function bestScore(string $assessmentId, string $learnerId, string $tenantId): ?float {
+		$filters = [
+			'assessmentId' => $assessmentId,
+			'learnerId' => $learnerId,
+			'lifecycle' => self::GRADED_STATE,
+		];
+		if ($tenantId !== '') {
+			$filters['tenant_id'] = $tenantId;
+		}
+
+		$results = $this->objectService->findAll(
+			[
+				'filters' => array_merge(
+					$filters,
+					[
+						'register' => self::LEARNIQ_REGISTER,
+						'schema' => self::ASSESSMENT_RESULT_SCHEMA,
+					]
+				),
+			]
+		);
+
+		$bestScore = null;
+		foreach ($results as $result) {
+			$data = $this->toArray(object: $result);
+			$sumScore = (new ResultResponseSum())->sumOf(responses: ($data['responses'] ?? []));
+			$bestScore = max(($bestScore ?? $sumScore), $sumScore);
+		}
+
+		return $bestScore;
+	}//end bestScore()
 
 	/**
 	 * Resolve a Lesson/Assessment's display name (`name` or `title`) by id.
@@ -438,7 +478,7 @@ class LessonReleaseEvaluator {
 	 * @return string|null
 	 */
 	private function resolveName(string $id, string $schema): ?string {
-		$object = $this->objectService->find(id: $id, register: self::LEARNIQ_REGISTER, schema: $schema);
+		$object = $this->objectService->find(id: $id, options: new ObjectFindOptions(register: self::LEARNIQ_REGISTER, schema: $schema));
 		if ($object === null) {
 			return null;
 		}

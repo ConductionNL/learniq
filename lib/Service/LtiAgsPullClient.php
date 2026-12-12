@@ -28,15 +28,17 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/lti-tool-placement/tasks.md#task-4.1
+ * @spec openspec/changes/archive/2026-07-13-lti-tool-placement/tasks.md#task-4.1
  */
 
 declare(strict_types=1);
 
 namespace OCA\Learniq\Service;
 
-use OCA\Learniq\AppInfo\Application;
+use OCA\Learniq\Kernel\AppIdentity;
+use OCA\Learniq\Kernel\Contracts\LtiAgsPullClientInterface;
 use OCA\Learniq\Support\FleetAppId;
+use OCP\App\IAppManager;
 use OCP\Http\Client\IClientService;
 use OCP\IAppConfig;
 use OCP\IURLGenerator;
@@ -48,9 +50,9 @@ use Throwable;
  *
  * @psalm-api
  *
- * @spec openspec/changes/lti-tool-placement/tasks.md#task-4.1
+ * @spec openspec/changes/archive/2026-07-13-lti-tool-placement/tasks.md#task-4.1
  */
-class LtiAgsPullClient {
+class LtiAgsPullClient implements LtiAgsPullClientInterface {
 
 	/**
 	 * The real (verified at HEAD) OpenConnector `events-cloudevents` pull
@@ -88,12 +90,16 @@ class LtiAgsPullClient {
 	 * @param IClientService $clientService NC HTTP client factory.
 	 * @param IURLGenerator $urlGenerator NC URL generator for internal requests.
 	 * @param IAppConfig $appConfig NC app config for credential lookup.
+	 * @param IAppManager $appManager NC app manager. Resolving the fleet app id
+	 *                                needs it, and it arrives as a dependency now
+	 *                                rather than out of the global server.
 	 * @param LoggerInterface $logger PSR logger.
 	 */
 	public function __construct(
 		private readonly IClientService $clientService,
 		private readonly IURLGenerator $urlGenerator,
 		private readonly IAppConfig $appConfig,
+		private readonly IAppManager $appManager,
 		private readonly LoggerInterface $logger,
 	) {
 
@@ -107,10 +113,10 @@ class LtiAgsPullClient {
 	 *
 	 * @return array{messages: array<int,mixed>, cursor: string|null}|null The pull result, or null on failure.
 	 *
-	 * @spec openspec/changes/lti-tool-placement/tasks.md#task-4.1
+	 * @spec openspec/changes/archive/2026-07-13-lti-tool-placement/tasks.md#task-4.1
 	 */
 	public function pull(string $subscriptionId, string $cursor): ?array {
-		$path = FleetAppId::path('integriq', sprintf(self::OPENCONNECTOR_PULL_PATH, rawurlencode($subscriptionId)));
+		$path = FleetAppId::path($this->appManager, 'integriq', sprintf(self::OPENCONNECTOR_PULL_PATH, rawurlencode($subscriptionId)));
 		$query = ['limit' => 100];
 		if ($cursor !== '') {
 			$query['cursor'] = $cursor;
@@ -171,8 +177,8 @@ class LtiAgsPullClient {
 	 * @return array{0: string, 1: string}|null The [user, password] pair, or null when unconfigured.
 	 */
 	private function resolveBasicAuth(): ?array {
-		$apiUser = $this->appConfig->getValueString(app: Application::APP_ID, key: self::OPENCONNECTOR_USER_KEY, default: '');
-		$apiToken = $this->appConfig->getValueString(app: Application::APP_ID, key: self::OPENCONNECTOR_TOKEN_KEY, default: '');
+		$apiUser = $this->appConfig->getValueString(app: AppIdentity::APP_ID, key: self::OPENCONNECTOR_USER_KEY, default: '');
+		$apiToken = $this->appConfig->getValueString(app: AppIdentity::APP_ID, key: self::OPENCONNECTOR_TOKEN_KEY, default: '');
 
 		if ($apiUser !== '' && $apiToken !== '') {
 			return [$apiUser, $apiToken];

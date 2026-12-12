@@ -34,6 +34,7 @@ use OCA\Learniq\Listener\PointAwardTriggerHandler;
 use OCA\Learniq\Tests\Support\OrEntityFactory;
 use OCP\AppFramework\Utility\ITimeFactory;
 use PHPUnit\Framework\TestCase;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
  * Tests for PointAwardTriggerHandler::handle().
@@ -94,13 +95,13 @@ class PointAwardTriggerHandlerTest extends TestCase {
 
 		$objectService->method('findAll')->willReturnCallback(
 			function (array $config) {
-				if ($config['schema'] === 'point-rule') {
+				if ($config['filters']['schema'] === 'point-rule') {
 					$kind = $config['filters']['kind'] ?? '';
 					return $this->rulesByKind[$kind] ?? [];
 				}
 
-				if ($config['schema'] === 'point-award') {
-					$filters = $config['filters'] ?? [];
+				if ($config['filters']['schema'] === 'point-award') {
+					$filters = array_diff_key(($config['filters'] ?? []), ['register' => true, 'schema' => true]);
 					foreach ($this->existingAwards as $existing) {
 						if (($existing['learnerId'] ?? null) === ($filters['learnerId'] ?? null)
 							&& ($existing['pointRuleId'] ?? null) === ($filters['pointRuleId'] ?? null)
@@ -118,7 +119,10 @@ class PointAwardTriggerHandlerTest extends TestCase {
 		);
 
 		$objectService->method('saveObject')->willReturnCallback(
-			function (array|ObjectEntity $object, ?array $extend = [], $register = null, $schema = null): ObjectEntity {
+			function (array|ObjectEntity $object, ObjectSaveOptions $options = new ObjectSaveOptions()): ObjectEntity {
+				$extend = $options->extend ?? [];
+				$register = $options->target->register;
+				$schema = $options->target->schema;
 				$data = ($object instanceof ObjectEntity) ? $object->jsonSerialize() : $object;
 				$this->savedObjects[] = [
 					'register' => (string)$register,
@@ -135,7 +139,7 @@ class PointAwardTriggerHandlerTest extends TestCase {
 		$timeFactory = $this->createMock(ITimeFactory::class);
 		$timeFactory->method('getDateTime')->willReturn($now);
 
-		return new PointAwardTriggerHandler($objectService, $evaluator, $timeFactory);
+		return new PointAwardTriggerHandler($objectService, $evaluator, $timeFactory, \OCA\Learniq\Tests\Support\TransitionScope::resolver());
 	}//end makeHandler()
 
 	/**
@@ -356,6 +360,7 @@ class PointAwardTriggerHandlerTest extends TestCase {
 
 		$entry = ['id' => 'x'];
 		$handler->handle($this->makeEvent('attendance-record', 'published', $entry));
+		$handler->handle(new \OCP\EventDispatcher\Event());
 
 		self::assertCount(0, $this->savedObjects);
 

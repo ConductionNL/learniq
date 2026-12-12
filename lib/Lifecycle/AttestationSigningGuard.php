@@ -34,12 +34,15 @@
  *
  * @spec openspec/changes/retrofit-2026-05-24-annotate-scholiq/tasks.md#task-2
  * @spec openspec/changes/retrofit-2026-05-24-annotate-scholiq/tasks.md#task-12
+ * @spec openspec/specs/compliance-audit/spec.md#requirement-a-learner-confirms-and-signs-their-own-attestation-after-the-training
  */
 
 declare(strict_types=1);
 
 namespace OCA\Learniq\Lifecycle;
 
+use OCA\OpenRegister\Lifecycle\GuardResult;
+use OCA\OpenRegister\Lifecycle\LifecycleTransitionGuardInterface;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Service\TenantKeyService;
 use Psr\Log\LoggerInterface;
@@ -47,21 +50,33 @@ use Psr\Log\LoggerInterface;
 /**
  * Guards the Attestation `drafted → signed` lifecycle transition.
  *
- * Responsibilities (single method, two steps):
- *   1. Verify a matching cmi5.completed (or cmi5.passed) XapiStatement exists
- *      in OpenRegister for the given (learnerId, lessonId) pair.
- *   2. Compute HMAC-SHA256 of the canonicalised Attestation payload using OR's
- *      current tenant key, then inject `signature` and `signingKeyId` into the
- *      transition payload so OR persists them on the signed object.
+ * Verifies that a matching cmi5.completed (or cmi5.passed) XapiStatement exists
+ * in OpenRegister for the (learnerId, lessonId) pair and that the tenant has an
+ * HMAC signing key. The signing itself is TenantSignatureAction, declared on the
+ * same transition: OpenRegister calls guards by value, so a guard can not write
+ * onto the object (learniq#983).
  *
  * Per ADR-031: no AuditTrail::record(), no HmacKeyService, no event listener.
  * OR's lifecycle engine owns all audit entries; this guard only does guard logic.
+ *
+ * @spec openspec/specs/compliance-audit/spec.md#requirement-maintain-an-append-only-signed-evidence-log
  */
-class AttestationSigningGuard {
+class AttestationSigningGuard implements LifecycleTransitionGuardInterface {
+	use DecidesOnStoredOwnership;
+
+	/**
+	 * The fields that say whose object this is; read from the stored object, not the payload.
+	 *
+	 * @return array<int, string>
+	 */
+	protected function storedOwnershipFields(): array {
+		return ['learnerId', 'lessonId'];
+	}//end storedOwnershipFields()
+
 	/**
 	 * XAPI verb IDs that count as "completed" for attestation pre-condition.
 	 *
-	 * NOTE: these IRIs must match XapiCompletionHandler::COMPLETION_VERBS exactly —
+	 * NOTE: these IRIs must match XapiEnrolmentCompletion::COMPLETION_VERBS exactly —
 	 * both classes must agree on the same xAPI ADL vocabulary. Fixes #201.
 	 *
 	 * @var string[]
@@ -70,6 +85,13 @@ class AttestationSigningGuard {
 		'http://adlnet.gov/expapi/verbs/completed',
 		'http://adlnet.gov/expapi/verbs/passed',
 	];
+
+	/**
+	 * Most statements one learner holds for one lesson that the guard scans.
+	 *
+	 * @var int
+	 */
+	private const STATEMENT_SCAN_LIMIT = 1000;
 
 	/**
 	 * Constructor.
@@ -89,168 +111,187 @@ class AttestationSigningGuard {
 	}//end __construct()
 
 	/**
-	 * Assert xAPI completion exists and compute HMAC signature.
+	 * Assert xAPI completion exists and a signing key is available.
 	 *
-	 * Called by OpenRegister's lifecycle engine before executing the
-	 * `drafted → signed` transition on an Attestation object. The engine
-	 * passes $transitionContext and expects:
-	 *   - return true  → transition proceeds; engine persists the object.
-	 *   - return false → transition is rejected; OR returns HTTP 422.
+	 * Called by OpenRegister's LifecycleValidationListener before the
+	 * `drafted → signed` transition is saved.
 	 *
-	 * When returning true this method MUST have injected `signature` and
-	 * `signingKeyId` into $transitionContext['payload'] so that OR writes
-	 * those fields onto the signed Attestation record.
+	 * @param array<string,mixed> $object The Attestation as it would be saved (lifecycle at `signed`).
+	 * @param string              $action The transition action (`sign`).
+	 * @param string              $userId The caller's uid, or '' without a session.
 	 *
-	 * @param array<string,mixed> $transitionContext Context provided by OR's
-	 *                                               lifecycle engine:
-	 *                                               - 'object'     : Attestation
-	 *                                               property array
-	 *                                               - 'transition' : 'sign'
-	 *                                               - 'from'       : 'drafted'
-	 *                                               - 'to'         : 'signed'
-	 *                                               - 'payload'    : mutable array;
-	 *                                               write signature
-	 *                                               fields here
-	 *
-	 * @return bool True when pre-condition is satisfied and signature has been
-	 *              computed; false blocks the transition with HTTP 422.
+	 * @return GuardResult Allow, or deny with what is missing.
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-annotate-scholiq/tasks.md#task-2
+	 *
+	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The signature is LifecycleGuardInterface's.
 	 */
-	public function check(array &$transitionContext): bool {
-		$object = $transitionContext['object'] ?? [];
-		$learnerId = $object['learnerId'] ?? '';
-		$lessonId = $object['lessonId'] ?? '';
-		$tenantId = $object['tenant_id'] ?? '';
+	public function check(array $object, string $action, string $userId): GuardResult {
+		$refusal = ($this->identifierRefusal(attestation: $object)
+			?? $this->confirmationRefusal(attestation: $object, userId: $userId)
+			?? $this->completionRefusal(attestation: $object)
+			?? $this->missingKeyRefusal(tenantId: (string)($object['tenant_id'] ?? '')));
 
-		if ($learnerId === '' || $lessonId === '') {
-			$this->logger->warning(
-				'AttestationSigningGuard: missing learnerId or lessonId',
-				['object' => $object]
-			);
-			return false;
-		}
-
-		// Step 1 — Verify cmi5.completed (or cmi5.passed) XapiStatement exists.
-		$completionExists = $this->xapiCompletionExists(learnerId: $learnerId, lessonId: $lessonId, tenantId: $tenantId);
-
-		if ($completionExists === false) {
-			$this->logger->info(
-				'AttestationSigningGuard: no completion statement found',
-				['learnerId' => $learnerId, 'lessonId' => $lessonId]
-			);
-			return false;
-		}
-
-		// Step 2 — Compute HMAC-SHA256 using OR's current tenant key.
-		$tenantKey = $this->tenantKeyService->getCurrentTenantKey($tenantId);
-
-		if ($tenantKey === '') {
-			$this->logger->error(
-				'AttestationSigningGuard: OR tenant key unavailable; refusing to sign without HMAC key',
-				['tenantId' => $tenantId]
-			);
-			// Per spec: if the HMAC key is unavailable the attestation MUST fail.
-			return false;
-		}
-
-		$canonicalPayload = $this->buildCanonicalPayload(object: $object);
-		$signature = hash_hmac('sha256', $canonicalPayload, $tenantKey);
-
-		// Inject into the mutable payload so OR persists these on the signed object.
-		// signingKeyId is a verifiable fingerprint of the key in use at signing time.
-		$transitionContext['payload']['signature'] = $signature;
-		$transitionContext['payload']['signingKeyId'] = substr(hash('sha256', $tenantKey), 0, 16);
-
-		return true;
+		return ($refusal ?? GuardResult::allow());
 	}//end check()
 
 	/**
-	 * Query OR for a cmi5.completed or cmi5.passed XapiStatement for the given pair.
+	 * The refusal of an attestation that names no learner or no lesson, or null.
+	 *
+	 * @param array<string,mixed> $attestation The Attestation as it would be saved.
+	 *
+	 * @return GuardResult|null
+	 */
+	private function identifierRefusal(array $attestation): ?GuardResult {
+		if ((string)($attestation['learnerId'] ?? '') !== '' && (string)($attestation['lessonId'] ?? '') !== '') {
+			return null;
+		}
+
+		$this->logger->warning(
+			'AttestationSigningGuard: missing learnerId or lessonId',
+			['object' => $attestation]
+		);
+		return GuardResult::deny('The attestation names no learner or no lesson, so it can not be signed.');
+	}//end identifierRefusal()
+
+	/**
+	 * The refusal of a learner signing their own attestation without confirming
+	 * that they read and understood the training, or null. Staff signing on a
+	 * learner's behalf are not asked for the learner's confirmation.
+	 *
+	 * @param array<string,mixed> $attestation The Attestation as it would be saved.
+	 * @param string              $userId      The caller's uid, or '' without a session.
+	 *
+	 * @return GuardResult|null
+	 *
+	 * @spec openspec/specs/compliance-audit/spec.md#scenario-a-learner-signs-after-finishing-the-training
+	 */
+	private function confirmationRefusal(array $attestation, string $userId): ?GuardResult {
+		if ($userId === '' || $userId !== (string)($attestation['learnerId'] ?? '')) {
+			return null;
+		}
+
+		if (($attestation['readAndUnderstood'] ?? false) === true) {
+			return null;
+		}
+
+		return GuardResult::deny('Confirm that you read and understood the training before you sign.');
+	}//end confirmationRefusal()
+
+	/**
+	 * The refusal of an attestation whose learner has no cmi5.completed (or
+	 * cmi5.passed) XapiStatement for the lesson, or null.
+	 *
+	 * @param array<string,mixed> $attestation The Attestation as it would be saved.
+	 *
+	 * @return GuardResult|null
+	 */
+	private function completionRefusal(array $attestation): ?GuardResult {
+		if ($this->xapiCompletionExists(attestation: $attestation) === true) {
+			return null;
+		}
+
+		$this->logger->info(
+			'AttestationSigningGuard: no completion statement found',
+			['learnerId' => (string)($attestation['learnerId'] ?? ''), 'lessonId' => (string)($attestation['lessonId'] ?? '')]
+		);
+		return GuardResult::deny('The learner has not completed this lesson yet, so the attestation can not be signed.');
+	}//end completionRefusal()
+
+	/**
+	 * The refusal when the organisation has no signing key, or null. Per spec:
+	 * if the HMAC key is unavailable the attestation MUST fail.
+	 *
+	 * @param string $tenantId The attestation's tenant.
+	 *
+	 * @return GuardResult|null
+	 */
+	private function missingKeyRefusal(string $tenantId): ?GuardResult {
+		if ($this->tenantKeyService->getCurrentTenantKey($tenantId) !== '') {
+			return null;
+		}
+
+		$this->logger->error(
+			'AttestationSigningGuard: OR tenant key unavailable; refusing to sign without HMAC key',
+			['tenantId' => $tenantId]
+		);
+		return GuardResult::deny('No signing key is available for this organisation, so the attestation can not be signed.');
+	}//end missingKeyRefusal()
+
+	/**
+	 * Query OR for a completed or passed XapiStatement for the attestation's learner and lesson.
+	 *
+	 * The read filters only on declared XapiStatement fields: the stamped
+	 * `lessonId` and the server-trusted `verified_actor_id` (C6). The verb is
+	 * a nested xAPI object, so it is matched here rather than in the filter,
+	 * which could never match an undeclared `verb.id` key (#1116).
 	 *
 	 * The query is always scoped to the tenant so that a crafted xAPI statement
 	 * in another tenant cannot satisfy this guard. Fixes #178.
 	 *
-	 * @param string $learnerId Learner identifier.
-	 * @param string $lessonId Lesson UUID.
-	 * @param string $tenantId Tenant ID to scope the query. Fixes #178.
+	 * @param array<string,mixed> $attestation The Attestation: its learner, lesson and tenant.
 	 *
 	 * @return bool True when at least one matching statement exists.
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-annotate-scholiq/tasks.md#task-12
 	 */
-	private function xapiCompletionExists(string $learnerId, string $lessonId, string $tenantId): bool {
-		foreach (self::COMPLETION_VERBS as $verbId) {
-			$filters = [
-				'actor.id' => $learnerId,
-				'object.id' => $lessonId,
-				'verb.id' => $verbId,
-			];
+	private function xapiCompletionExists(array $attestation): bool {
+		$results = $this->objectService->findAll(
+			[
+				'filters' => array_merge(
+					$this->statementFilters(attestation: $attestation),
+					[
+						'register' => 'learniq',
+						'schema' => 'xapi-statement',
+					]
+				),
+				'limit' => self::STATEMENT_SCAN_LIMIT,
+			]
+		);
 
-			// #178: always scope to tenant_id to prevent cross-tenant forgery.
-			if ($tenantId !== '') {
-				$filters['tenant_id'] = $tenantId;
-			}
-
-			$results = $this->objectService->findAll(
-				[
-					'register' => 'learniq',
-					'schema' => 'xapi-statement',
-					'filters' => $filters,
-					'limit' => 1,
-				]
-			);
-
-			if (count($results) > 0) {
-				return true;
-			}
-		}//end foreach
-
-		return false;
+		return $this->anyCompletion(results: $results);
 	}//end xapiCompletionExists()
 
 	/**
-	 * Build a canonical JSON string of the Attestation payload for HMAC input.
+	 * The statement filters: the learner, the lesson and, when set, the tenant.
 	 *
-	 * Fields are sorted alphabetically at ALL nesting levels (recursive ksort) and
-	 * `signature` / `signingKeyId` are excluded to avoid circular dependency. Using
-	 * recursive key-sorting ensures the HMAC is stable across JSON decode/re-encode
-	 * cycles and PHP versions regardless of insertion order in nested arrays. Fixes #177.
+	 * @param array<string,mixed> $attestation The Attestation.
 	 *
-	 * @param array<string,mixed> $object The Attestation property array.
-	 *
-	 * @return string Canonical JSON string.
-	 *
-	 * @spec openspec/changes/retrofit-2026-05-24-annotate-scholiq/tasks.md#task-2
+	 * @return array<string, string>
 	 */
-	private function buildCanonicalPayload(array $object): string {
-		// Exclude fields set by the signing step itself to avoid circularity.
-		$excluded = ['signature', 'signingKeyId', 'lifecycle'];
-		$payload = array_diff_key($object, array_flip($excluded));
+	private function statementFilters(array $attestation): array {
+		$tenantId = (string)($attestation['tenant_id'] ?? '');
+		$filters = [
+			'verified_actor_id' => (string)($attestation['learnerId'] ?? ''),
+			'lessonId' => (string)($attestation['lessonId'] ?? ''),
+		];
 
-		// Recursive sort so nested arrays are also deterministically ordered. Fixes #177.
-		$payload = $this->deepKsort(data: $payload);
+		// #178: always scope to tenant_id to prevent cross-tenant forgery.
+		if ($tenantId !== '') {
+			$filters['tenant_id'] = $tenantId;
+		}
 
-		return (string)json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
-	}//end buildCanonicalPayload()
+		return $filters;
+	}//end statementFilters()
 
 	/**
-	 * Recursively sort an array by keys at all nesting levels.
+	 * Whether any found statement has a completion verb.
 	 *
-	 * @param array<string,mixed> $data The array to sort.
+	 * @param array<int, mixed> $results What findAll() answered.
 	 *
-	 * @return array<string,mixed> The sorted array.
+	 * @return bool
 	 */
-	private function deepKsort(array $data): array {
-		foreach ($data as &$value) {
-			if (is_array($value) === true) {
-				$value = $this->deepKsort(data: $value);
+	private function anyCompletion(array $results): bool {
+		foreach ($results as $row) {
+			if (is_array($row) === false) {
+				$row = $row->jsonSerialize();
 			}
-		}//end foreach
 
-		unset($value);
+			if (in_array((string)($row['verb']['id'] ?? ''), self::COMPLETION_VERBS, true) === true) {
+				return true;
+			}
+		}
 
-		ksort($data);
-		return $data;
-	}//end deepKsort()
+		return false;
+	}//end anyCompletion()
 }//end class

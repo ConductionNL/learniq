@@ -28,7 +28,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/eudi-wallet-credential-push/specs/certification/spec.md#requirement-recordwalletclaim-transition-syncs-wallet-claim-status-back-onto-the-credential
+ * @spec openspec/specs/certification/spec.md#requirement-recordwalletclaim-transition-syncs-wallet-claim-status-back-onto-the-credential
  */
 
 declare(strict_types=1);
@@ -85,7 +85,7 @@ class WalletOfferConcludedListenerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/eudi-wallet-credential-push/specs/certification/spec.md#scenario-a-claimed-wallet-offer-updates-the-credentials-wallet-offer-status
+	 * @spec openspec/specs/certification/spec.md#scenario-a-claimed-wallet-offer-updates-the-credentials-wallet-offer-status
 	 */
 	public function testClaimedEventTriggersRecordWalletClaim(): void {
 		$objectService = $this->createMock(ObjectService::class);
@@ -182,4 +182,40 @@ class WalletOfferConcludedListenerTest extends TestCase {
 
 		self::assertTrue(true);
 	}//end testTransitionEngineFailureIsCaught()
+
+	/**
+	 * A claimed event without a reference reads nothing and transitions nothing.
+	 *
+	 * @return void
+	 */
+	public function testAClaimWithoutAReferenceIsIgnored(): void {
+		$objectService = $this->createMock(ObjectService::class);
+		$objectService->expects($this->never())->method('findAll');
+		$transitionEngine = $this->createMock(TransitionEngine::class);
+		$transitionEngine->expects($this->never())->method('transition');
+
+		(new WalletOfferConcludedListener($objectService, $transitionEngine, new NullLogger()))
+			->handle(new FakeWalletOfferConcludedEvent('', 'claimed'));
+	}//end testAClaimWithoutAReferenceIsIgnored()
+
+	/**
+	 * A Credential served as an entity is serialised; one without any id is not transitioned.
+	 *
+	 * @return void
+	 */
+	public function testAnEntityIsSerialisedAndAnIdlessCredentialIsNotTransitioned(): void {
+		$objectService = $this->createMock(ObjectService::class);
+		$objectService->method('findAll')->willReturnCallback(
+			static fn (array $config): array => match ($config['filters']['walletAttestationRef']) {
+				'offer-entity' => [\OCA\Learniq\Tests\Support\OrEntityFactory::make(['id' => 'credential-3'], 'credential')],
+				default => [['walletAttestationRef' => 'offer-idless']],
+			}
+		);
+		$transitionEngine = $this->createMock(TransitionEngine::class);
+		$transitionEngine->expects($this->once())->method('transition')->with('credential-3', 'recordWalletClaim');
+		$listener = new WalletOfferConcludedListener($objectService, $transitionEngine, new NullLogger());
+
+		$listener->handle(new FakeWalletOfferConcludedEvent('offer-entity', 'claimed'));
+		$listener->handle(new FakeWalletOfferConcludedEvent('offer-idless', 'claimed'));
+	}//end testAnEntityIsSerialisedAndAnIdlessCredentialIsNotTransitioned()
 }//end class

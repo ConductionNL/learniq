@@ -3,6 +3,9 @@
 /**
  * Unit tests for the `secure-exam-test-mode` register delta.
  *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ *
  * This change is deliberately declarative-only on the backend (ADR-022,
  * ADR-031): session/flag persistence goes through OpenRegister's existing
  * generic object API the same way `TakeAssessmentView.vue` and
@@ -29,11 +32,9 @@
  * @copyright 2026 Conduction B.V.
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
- * SPDX-License-Identifier: EUPL-1.2
- *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/secure-exam-test-mode/specs/assessment/spec.md
+ * @spec openspec/specs/assessment/spec.md
  */
 
 declare(strict_types=1);
@@ -148,10 +149,14 @@ class SecureExamTestModeTest extends TestCase {
 
 		$auth = $schema['authorization'] ?? null;
 		$this->assertIsArray($auth, 'ProctoringSession MUST declare an `authorization` block');
+		// learniq#981: TakeAssessmentView creates the native test-mode session
+		// from the learner's own client (design section 3.4), so every signed-in
+		// user may create one. LearnerOwnRowGuard refuses `activate` and `end`
+		// to anyone but the session's learner, and `fail` stays staff-only.
 		$this->assertSame(
-			['instructors', 'compliance-officers'],
+			['instructors', 'compliance-officers', 'authenticated'],
 			$auth['create'] ?? null,
-			'ProctoringSession.create is staff-scoped: a proctoring session is evidence about a learner, not a learner-authored record.'
+			'ProctoringSession.create is staff plus the learner starting their own native test-mode session.'
 		);
 
 	}//end testProctoringSessionDeclaresExplicitCreateAuthorization()

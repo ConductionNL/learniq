@@ -32,15 +32,17 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/exam-board-case-handling/specs/grading/spec.md#requirement-gradeentry-invalidate-is-a-guarded-terminal-transition
- * @spec openspec/changes/exam-board-case-handling/specs/exam-board/spec.md#requirement-a-fraud-proven-decision-invalidates-a-still-concept-contested-gradeentry
+ * @spec openspec/specs/grading/spec.md#requirement-gradeentry-invalidate-is-a-guarded-terminal-transition
+ * @spec openspec/specs/exam-board/spec.md#requirement-a-fraud-proven-decision-invalidates-a-still-concept-contested-gradeentry
  */
 
 declare(strict_types=1);
 
 namespace OCA\Learniq\Listener;
 
+use OCA\Learniq\Kernel\Contracts\ListenerSchemaResolverInterface;
 use OCA\OpenRegister\Event\ObjectTransitionedEvent;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Service\Lifecycle\TransitionEngine;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\EventDispatcher\Event;
@@ -51,7 +53,7 @@ use Psr\Log\LoggerInterface;
  * Bridges FraudCase.decided (verdict: fraud-proven) → GradeEntry.invalidate.
  *
  * @implements IEventListener<Event>
- * @spec       openspec/changes/exam-board-case-handling/specs/exam-board/spec.md#requirement-a-fraud-proven-decision-invalidates-a-still-concept-contested-gradeentry
+ * @spec       openspec/specs/exam-board/spec.md#requirement-a-fraud-proven-decision-invalidates-a-still-concept-contested-gradeentry
  */
 class FraudCaseDecisionHandler implements IEventListener {
 
@@ -65,6 +67,7 @@ class FraudCaseDecisionHandler implements IEventListener {
 	 * @param ObjectService $objectService OR object access service.
 	 * @param TransitionEngine $transitionEngine OR lifecycle engine used to dispatch the `invalidate` transition.
 	 * @param LoggerInterface $logger PSR logger.
+	 * @param ListenerSchemaResolverInterface $schemas Resolves the transition event's register and schema ids to slugs.
 	 *
 	 * @return void
 	 */
@@ -72,6 +75,7 @@ class FraudCaseDecisionHandler implements IEventListener {
 		private readonly ObjectService $objectService,
 		private readonly TransitionEngine $transitionEngine,
 		private readonly LoggerInterface $logger,
+		private readonly ListenerSchemaResolverInterface $schemas,
 	) {
 	}//end __construct()
 
@@ -82,18 +86,18 @@ class FraudCaseDecisionHandler implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/exam-board-case-handling/specs/exam-board/spec.md#requirement-a-fraud-proven-decision-invalidates-a-still-concept-contested-gradeentry
+	 * @spec openspec/specs/exam-board/spec.md#requirement-a-fraud-proven-decision-invalidates-a-still-concept-contested-gradeentry
 	 */
 	public function handle(Event $event): void {
 		if (($event instanceof ObjectTransitionedEvent) === false) {
 			return;
 		}
 
-		if ($event->getRegister() !== self::LEARNIQ_REGISTER) {
+		if ($this->schemas->eventRegister(event: $event) !== self::LEARNIQ_REGISTER) {
 			return;
 		}
 
-		if ($event->getSchema() !== self::FRAUD_CASE_SCHEMA
+		if ($this->schemas->eventSchema(event: $event) !== self::FRAUD_CASE_SCHEMA
 			|| $event->getTo() !== 'decided'
 		) {
 			return;
@@ -110,7 +114,7 @@ class FraudCaseDecisionHandler implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/exam-board-case-handling/specs/exam-board/spec.md#requirement-a-fraud-proven-decision-invalidates-a-still-concept-contested-gradeentry
+	 * @spec openspec/specs/exam-board/spec.md#requirement-a-fraud-proven-decision-invalidates-a-still-concept-contested-gradeentry
 	 */
 	private function invalidateContestedGradeEntry(ObjectTransitionedEvent $event): void {
 		$case = $event->getObject()->jsonSerialize();
@@ -130,6 +134,24 @@ class FraudCaseDecisionHandler implements IEventListener {
 			);
 			return;
 		}
+
+		$this->invalidateIfConcept(case: $case);
+
+	}//end invalidateContestedGradeEntry()
+
+	/**
+	 * Invalidate the case's contested GradeEntry when it is still concept; a
+	 * missing or published entry is logged and left alone.
+	 *
+	 * @param array<string,mixed> $case The FraudCase data, with a contestedGradeEntryId.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/exam-board/spec.md#requirement-a-fraud-proven-decision-invalidates-a-still-concept-contested-gradeentry
+	 */
+	private function invalidateIfConcept(array $case): void {
+		$caseId = $case['id'] ?? ($case['uuid'] ?? '');
+		$contestedEntryId = $case['contestedGradeEntryId'];
 
 		$entry = $this->fetchGradeEntry(gradeEntryId: (string)$contestedEntryId);
 
@@ -162,8 +184,7 @@ class FraudCaseDecisionHandler implements IEventListener {
 			'[FraudCaseDecisionHandler] FraudCase {id} decided fraud-proven — invalidated GradeEntry {entryId}.',
 			['id' => $caseId, 'entryId' => $contestedEntryId]
 		);
-
-	}//end invalidateContestedGradeEntry()
+	}//end invalidateIfConcept()
 
 	/**
 	 * Fetch the contested GradeEntry by id.
@@ -175,8 +196,7 @@ class FraudCaseDecisionHandler implements IEventListener {
 	private function fetchGradeEntry(string $gradeEntryId): ?array {
 		$obj = $this->objectService->find(
 			id: $gradeEntryId,
-			register: self::LEARNIQ_REGISTER,
-			schema: self::GRADE_ENTRY_SCHEMA
+			options: new ObjectFindOptions(register: self::LEARNIQ_REGISTER, schema: self::GRADE_ENTRY_SCHEMA)
 		);
 
 		if ($obj === null) {

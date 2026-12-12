@@ -23,7 +23,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/adaptive-release-and-prerequisites/specs/enrolment/spec.md#requirement-validate-prerequisites-before-persistence
+ * @spec openspec/specs/enrolment/spec.md#requirement-validate-prerequisites-before-persistence
  */
 
 declare(strict_types=1);
@@ -40,6 +40,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 
 /**
  * Tests for EnrolmentPrerequisiteListener::handle() on ObjectCreatingEvent<Enrolment>.
@@ -112,7 +113,11 @@ class EnrolmentPrerequisiteListenerTest extends TestCase {
 		$objectService = $this->createMock(ObjectService::class);
 
 		$objectService->method('find')->willReturnCallback(
-			function (int|string $id, ?array $_extend = [], bool $files = false, $register = null, $schema = null) {
+			function (int|string $id, ?ObjectFindOptions $options = null) {
+				$_extend = $options?->extend ?? [];
+				$files = $options?->files ?? false;
+				$register = $options?->register;
+				$schema = $options?->schema;
 				$record = ($this->db[$schema][$id] ?? null);
 				if ($record === null) {
 					return null;
@@ -124,8 +129,8 @@ class EnrolmentPrerequisiteListenerTest extends TestCase {
 
 		$objectService->method('findAll')->willReturnCallback(
 			function (array $config) {
-				$schema = $config['schema'];
-				$filters = ($config['filters'] ?? []);
+				$schema = $config['filters']['schema'];
+				$filters = array_diff_key(($config['filters'] ?? []), ['register' => true, 'schema' => true]);
 				$records = array_values($this->db[$schema] ?? []);
 
 				$matched = array_values(
@@ -173,7 +178,7 @@ class EnrolmentPrerequisiteListenerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/adaptive-release-and-prerequisites/specs/enrolment/spec.md#scenario-block-enrolment-when-prerequisites-are-unmet
+	 * @spec openspec/specs/enrolment/spec.md#scenario-block-enrolment-when-prerequisites-are-unmet
 	 */
 	public function testEnrolmentBlockedWhenPrerequisiteUnmet(): void {
 		$this->seed(
@@ -206,7 +211,7 @@ class EnrolmentPrerequisiteListenerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/adaptive-release-and-prerequisites/specs/enrolment/spec.md#scenario-enrolment-succeeds-once-the-prerequisite-course-is-completed
+	 * @spec openspec/specs/enrolment/spec.md#scenario-enrolment-succeeds-once-the-prerequisite-course-is-completed
 	 */
 	public function testEnrolmentAllowedWhenPrerequisiteMet(): void {
 		$this->seed(
@@ -240,7 +245,7 @@ class EnrolmentPrerequisiteListenerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/adaptive-release-and-prerequisites/specs/enrolment/spec.md#scenario-enrolment-proceeds-unaffected-when-a-course-has-no-prerequisites
+	 * @spec openspec/specs/enrolment/spec.md#scenario-enrolment-proceeds-unaffected-when-a-course-has-no-prerequisites
 	 */
 	public function testNoPrerequisitesAllowsUnaffected(): void {
 		$this->seed('course', 'course-open', ['name' => 'Open Course']);
@@ -357,7 +362,7 @@ class EnrolmentPrerequisiteListenerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/adaptive-release-and-prerequisites/specs/enrolment/spec.md#scenario-an-infrastructure-error-during-the-prerequisite-lookup-does-not-block-enrolment
+	 * @spec openspec/specs/enrolment/spec.md#scenario-an-infrastructure-error-during-the-prerequisite-lookup-does-not-block-enrolment
 	 */
 	public function testInfrastructureFailureFailsSoftAndLogsWarning(): void {
 		$objectService = $this->createMock(ObjectService::class);
@@ -396,4 +401,35 @@ class EnrolmentPrerequisiteListenerTest extends TestCase {
 		self::assertFalse($event->isPropagationStopped());
 
 	}//end testMissingCourseIdIsSkipped()
+
+	/**
+	 * A course that cannot be found fails open: the enrolment goes ahead.
+	 *
+	 * @return void
+	 */
+	public function testAnUnknownCourseFailsOpen(): void {
+		$event = $this->eventFor(['learnerId' => 'learner-1', 'courseId' => 'course-gone', 'tenant_id' => 'tenant-a']);
+
+		$this->makeListener()->handle($event);
+
+		self::assertFalse($event->isPropagationStopped());
+		self::assertSame([], $event->getErrors());
+	}//end testAnUnknownCourseFailsOpen()
+
+	/**
+	 * Prerequisite entries that are not course ids are skipped; the real one
+	 * still blocks, named by its id when that course is gone.
+	 *
+	 * @return void
+	 */
+	public function testJunkPrerequisiteEntriesAreSkipped(): void {
+		$this->seed('course', 'course-advanced', ['name' => 'Advanced NIS2', 'prerequisiteCourseIds' => [42, '', 'course-basic']]);
+		$event = $this->eventFor(['learnerId' => 'learner-1', 'courseId' => 'course-advanced']);
+
+		$this->makeListener()->handle($event);
+
+		self::assertTrue($event->isPropagationStopped());
+		self::assertSame('course-basic', $event->getErrors()['prerequisiteCourseId']);
+		self::assertStringContainsString('course-basic', (string)$event->getErrors()['message']);
+	}//end testJunkPrerequisiteEntriesAreSkipped()
 }//end class

@@ -1,0 +1,104 @@
+{
+	"app": "learniq",
+	"pages": [
+		{ "name": "Dashboard", "path": "/index.php/apps/learniq/" },
+		{ "name": "Learning", "path": "/index.php/apps/learniq/learning" },
+		{ "name": "People", "path": "/index.php/apps/learniq/people" },
+		{ "name": "Progress", "path": "/index.php/apps/learniq/progress-overview" },
+		{ "name": "Compliance", "path": "/index.php/apps/learniq/compliance-overview" },
+		{ "name": "My learning", "path": "/index.php/apps/learniq/learner" },
+		{ "name": "Admin settings", "path": "/index.php/settings/admin/learniq", "floor": "/index.php/settings/admin/sharing" }
+	],
+	"exceptions": [
+		{
+			"request": "POST /ocs/v2.php/cloud/users",
+			"budgetMs": 400,
+			"expires": "2027-03-01",
+			"reason": "Newman setup only: Nextcloud core hashes the new test user's password; not a learniq route and not on any page."
+		},
+		{
+			"request": "GET /ocs/v2.php/core/getapppassword",
+			"budgetMs": 600,
+			"expires": "2027-03-01",
+			"reason": "Newman setup only: Nextcloud core verifies the login password (a deliberate slow hash) once to issue the app password every later request uses."
+		},
+		{
+			"request": "POST /index.php/apps/learniq/api/settings/load",
+			"budgetMs": 2500,
+			"expires": "2027-03-01",
+			"reason": "Newman setup only: the forced import of the learniq register (182 schemas) so the collection never depends on app:enable having imported it. Measured 5.2 s on a clean NC34+PG16 php -S stack (7 Dec 2026); an admin action, not on any page."
+		},
+		{
+			"request": "GET /index.php/apps/learniq/api/*00000000-0000-4000-8000-000000000000*",
+			"budgetMs": 150,
+			"expires": "2027-03-01",
+			"reason": "Newman error paths only: a made-up id makes OpenRegister look in every magic table before it answers not found. Measured 230-315 ms on a clean NC34+PG16 php -S stack (7 Dec 2026, max of five runs), at the 300 ms PR budget; the lookup needs an OpenRegister speed pass."
+		},
+		{
+			"request": "POST /index.php/apps/learniq/api/*00000000-0000-4000-8000-000000000000*",
+			"budgetMs": 150,
+			"expires": "2027-03-01",
+			"reason": "Newman error paths only: a made-up id makes OpenRegister look in every magic table before it answers not found. Measured 230-315 ms on a clean NC34+PG16 php -S stack (7 Dec 2026, max of five runs), at the 300 ms PR budget; the lookup needs an OpenRegister speed pass."
+		},
+		{
+			"request": "PUT /index.php/apps/learniq/api/*00000000-0000-4000-8000-000000000000*",
+			"budgetMs": 150,
+			"expires": "2027-03-01",
+			"reason": "Newman error paths only: a made-up id makes OpenRegister look in every magic table before it answers not found. Measured 230-315 ms on a clean NC34+PG16 php -S stack (7 Dec 2026, max of five runs), at the 300 ms PR budget; the lookup needs an OpenRegister speed pass."
+		},
+		{
+			"request": "GET /index.php/apps/learniq/api/setup/status",
+			"budgetMs": 150,
+			"expires": "2027-03-01",
+			"reason": "Measured 243-316 ms on a clean NC34+PG16 php -S stack (7 Dec 2026, max of five runs), at or over the 300 ms PR budget; it is the first learniq request of the run and checks the register, every schema and the example sets per call."
+		},
+		{
+			"request": "course template flow: admin creates a course from the template",
+			"budgetMs": 300,
+			"expires": "2027-03-01",
+			"reason": "Newman seeded flow only (cov-newman-1): one instantiate writes a course, its module and the module's lesson through OpenRegister and rolls back on failure; 338-415 ms. Measured on a clean NC34+PG16 php -S stack (7 Dec 2026, max of three runs)."
+		},
+		{
+			"request": "POST /index.php/apps/openregister/api/objects/learniq/*",
+			"budgetMs": 200,
+			"expires": "2027-03-01",
+			"reason": "Newman seeded flow only (cov-newman-1): OpenRegister object creates that seed the display-screen and course-template flows (not a learniq route); 229-301 ms. Measured on a clean NC34+PG16 php -S stack (7 Dec 2026, max of three runs)."
+		},
+		{
+			"request": "DELETE /index.php/apps/openregister/api/objects/learniq/*",
+			"budgetMs": 200,
+			"expires": "2027-03-01",
+			"reason": "Newman seeded flow only (cov-newman-1): OpenRegister object deletes that clean up after the seeded flows (not a learniq route); 195-295 ms. Measured on a clean NC34+PG16 php -S stack (7 Dec 2026, max of three runs)."
+		},
+		{
+			"request": "display screen flow: admin issues the address",
+			"budgetMs": 200,
+			"expires": "2027-03-01",
+			"reason": "Newman seeded flow only (cov-newman-1): a write that saves the screen or a new template through OpenRegister (an object read plus an object save); 274-321 ms. Measured on a clean NC34+PG16 php -S stack (7 Dec 2026, max of three runs)."
+		},
+		{
+			"request": "display screen flow: admin renews the address",
+			"budgetMs": 200,
+			"expires": "2027-03-01",
+			"reason": "Newman seeded flow only (cov-newman-1): a write that saves the screen or a new template through OpenRegister (an object read plus an object save); 233-271 ms. Measured on a clean NC34+PG16 php -S stack (7 Dec 2026, max of three runs)."
+		},
+		{
+			"request": "display screen flow: admin revokes the address",
+			"budgetMs": 200,
+			"expires": "2027-03-01",
+			"reason": "Newman seeded flow only (cov-newman-1): a write that saves the screen or a new template through OpenRegister (an object read plus an object save); 256-316 ms. Measured on a clean NC34+PG16 php -S stack (7 Dec 2026, max of three runs)."
+		},
+		{
+			"request": "course template flow: admin saves the course as a template",
+			"budgetMs": 200,
+			"expires": "2027-03-01",
+			"reason": "Newman seeded flow only (cov-newman-1): a write that saves the screen or a new template through OpenRegister (an object read plus an object save); 261-308 ms. Measured on a clean NC34+PG16 php -S stack (7 Dec 2026, max of three runs)."
+		},
+		{
+			"request": "external training flow: admin records a batch",
+			"budgetMs": 250,
+			"expires": "2027-03-01",
+			"reason": "Newman seeded flow only (cov-newman-1): one batch saves a record per learner through OpenRegister, which also fires the record's 'created' notification rule; 296-324 ms. Measured on a clean NC34+PG16 php -S stack (7 Dec 2026, max of three runs)."
+		}
+	]
+}
