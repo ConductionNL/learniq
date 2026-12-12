@@ -37,7 +37,7 @@
  * Screenshots land in `test-results/audience-flow/vo-pupil/`.
  *
  * @e2e openspec/specs/portal-contribution/spec.md#scenario-noa-opens-the-portal-between-classes
- * @e2e openspec/specs/portal-contribution/spec.md#scenario-today-s-lessons-with-a-cancellation
+ * @e2e portal-contribution::todays-lessons-with-a-cancellation
  * @e2e openspec/specs/portal-contribution/spec.md#scenario-handed-in-work-drops-from-the-task-list
  * @e2e openspec/specs/portal-contribution/spec.md#scenario-an-open-assignment-links-to-the-hand-in
  */
@@ -272,7 +272,7 @@ test.describe('vo pupil: today and hand-in from the overview', () => {
 	// The struck-through row is drawn by portaliq's `calendar-timetable-display`
 	// (T5b). Without it portaliq drops `display` and draws the plain calendar
 	// list, and the lesson still shows with its status.
-	// @e2e openspec/specs/portal-contribution/spec.md#scenario-today-s-lessons-with-a-cancellation
+	// @e2e portal-contribution::todays-lessons-with-a-cancellation
 	test('b. a cancelled lesson stays on today\'s timetable, marked "Vervalt"', async () => {
 		const sessions = await portalRows(pupil, 'session', 'studentSessions')
 		const cancelled = sessions.find((row) => String(row.id) === cancelledId)
