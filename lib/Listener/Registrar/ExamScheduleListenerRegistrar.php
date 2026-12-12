@@ -50,7 +50,5 @@ class ExamScheduleListenerRegistrar {
 		// A published test week's message to its pupils (vaartveld/Berichten).
 		$context->registerEventListener(event: ObjectTransitionedEvent::class, listener: ExamPeriodNoticeHandler::class);
 
-		// The standby slot defaults of the timetable (timetabling-standby-slots).
-		(new StandbyListenerRegistrar())->register(context: $context);
 	}//end register()
 }//end class

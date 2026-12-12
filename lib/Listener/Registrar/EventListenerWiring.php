@@ -37,9 +37,6 @@ declare(strict_types=1);
 
 namespace OCA\Learniq\Listener\Registrar;
 
-use OCA\Learniq\Listener\PreWriteListenerRouter;
-use OCA\OpenRegister\Event\ObjectCreatingEvent;
-use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use OCP\EventDispatcher\IEventDispatcher;
 
@@ -65,11 +62,6 @@ class EventListenerWiring {
 		(new LifecycleWriteListenerRegistrar())->register(context: $context);
 		(new TransitionBridgeListenerRegistrar())->register(context: $context);
 		(new OnboardingListenerRegistrar())->register(context: $context);
-
-		// Every learniq pre-write listener, behind one router per event that
-		// builds and calls only those whose schema guard can match the write.
-		$context->registerEventListener(event: ObjectCreatingEvent::class, listener: PreWriteListenerRouter::class);
-		$context->registerEventListener(event: ObjectUpdatingEvent::class, listener: PreWriteListenerRouter::class);
 
 	}//end registerAll()
 

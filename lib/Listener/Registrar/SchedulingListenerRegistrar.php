@@ -145,11 +145,6 @@ class SchedulingListenerRegistrar {
 	 */
 	public function register(IRegistrationContext $context): void {
 		$this->registerEventListeners(context: $context, listeners: self::LISTENERS);
-
-		// The attempt's time limit (in-app-test-limits-server-side), in a
-		// registrar of its own so this one stays under the coupling limit.
-		(new AttemptLimitListenerRegistrar())->register(context: $context);
-
 		$this->registerEventListeners(context: $context, listeners: self::LATER_LISTENERS);
 
 		$this->registerWalletOfferConcludedListener(context: $context);

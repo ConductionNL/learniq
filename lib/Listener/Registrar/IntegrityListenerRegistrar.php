@@ -58,8 +58,6 @@ class IntegrityListenerRegistrar {
 		// LvsResult) live in their own registrar.
 		(new EvidenceFreezeListenerRegistrar())->register(context: $context);
 
-		$this->registerOwnerStamps(context: $context);
-
 		// PortfolioEntry ownership (learniq#981): every learner may create an
 		// entry, so a non-staff caller may only write one in their own name
 		// into their own portfolio.
@@ -94,79 +92,12 @@ class IntegrityListenerRegistrar {
 		// portal's student submissions collection scopes on learnerRefs, so the
 		// server derives it from learnerIds on every write. A stamp, not a veto.
 
-		$this->registerHomeworkScope(context: $context);
 		$this->registerReadableCopies(context: $context);
 
 		// Submission resubmission date (submission-resubmission-action): the
 		// date moves the hand-in deadline, so only staff may write it. Drops
 		// or restores the value; never stops the write.
 	}//end register()
-
-	/**
-	 * Register the owner stamps: the listeners that fill, on the server, who a
-	 * portal write belongs to, and refuse any write that still lacks it.
-	 *
-	 * @param IRegistrationContext $context Nextcloud registration context.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/attendance/spec.md#requirement-the-server-stamps-who-an-excuse-request-is-about-and-who-filed-it
-	 */
-	private function registerOwnerStamps(IRegistrationContext $context): void {
-		// Submission owner (assignment-portal-wiring): a portal hand-in gets
-		// its learners and tenant from the pupil's profile, every other write
-		// gets learnerRef from learnerIds[0], and no write may end without
-		// learners or tenant. Create and update, so a client never keeps a
-		// learnerRef of its own.
-
-		// ReportCard grade lines (portal-parent-report-card-grades): the
-		// period name and one readable line per subject, derived from
-		// subjectGrades on every write, so the parent portal can show them.
-
-		// ExcuseRequest owner (settings-and-excuse-authorization): a portal
-		// absence report gets its pupil, submitter, level and tenant from the
-		// profile, a guardian's only for a child that lists them, every other
-		// write gets learnerRef from learnerId, and no write may end without
-		// the pupil, a submitter or the tenant.
-
-		// An open illness ended with reportRecovered (absence-reports-seen-
-		// and-ended T4): the last day may not be before the first day.
-
-		// LeaveRequest school days (leave-requests-decided-by-the-school T2):
-		// the server counts the school days of the range, which decide who may
-		// decide, and stamps the date the school answers by on a new request.
-		// A guardian asks leave for her own child only, checked again on the
-		// server after portaliq's cross-reference check; the pupil's group
-		// teachers are stamped so they read it.
-
-		// ConferenceSignup from the parent portal (portal-parent-conference-
-		// booking): the child must list the guardian and the round must be
-		// open to the child; learnerId, guardianId, tenant and `submitted` are
-		// stamped so the scheduling generator considers the signup.
-
-		// CheckInWindow (attendance-self-check-in): the teacher who opens it,
-		// the lesson's tenant and the default times.
-
-		// SubjectChoice: who gave the guardian consent.
-
-		// LearningRecordExport and LearningRecordShare: the learner, their
-		// profile and tenant, and the requester or sharer come from the
-		// session; once created, the export is generated and the share granted.
-		// The learner's own export or share moving on is
-		// LearningRecordCreatedTransition, a filtered boot listener.
-	}//end registerOwnerStamps()
-
-	/**
-	 * Assignment learnerRefs (portal-parent-child-record): the guardian portal
-	 * scopes homework on the pupils of the assignment's group, so the server
-	 * derives them from the group's enrolments on every write.
-	 *
-	 * @param IRegistrationContext $context The registration context.
-	 *
-	 * @return void
-	 */
-	private function registerHomeworkScope(IRegistrationContext $context): void {
-	}//end registerHomeworkScope()
 
 	/**
 	 * Readable copies (site-guardian-portal-design, site-external-assessor-portal-design):
@@ -183,7 +114,6 @@ class IntegrityListenerRegistrar {
 		// filtered boot listener.
 		$this->registerWithholdingCascade(context: $context);
 
-		$this->registerEmployerListeners(context: $context);
 		// A course day's status follows its bookings, enrolments, sessions,
 		// minimum and decision through CourseDayStatusCascade, a filtered boot
 		// listener (training-provider-course-days).
@@ -222,21 +152,4 @@ class IntegrityListenerRegistrar {
 		$context->registerEventListener(event: ObjectTransitionedEvent::class, listener: PlacementQualificationCascade::class);
 	}//end registerWithholdingCascade()
 
-	/**
-	 * The employer portal's listeners: a company booking follows its
-	 * participants' enrolments, birth dates and names, deferred
-	 * (employer-portal-audience); a course notice gets its sender line,
-	 * enrolment line and link on every save
-	 * (notices-name-their-sender-and-link-their-action T3).
-	 *
-	 * @param IRegistrationContext $context The registration context.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-company-reads-the-institutes-messages-about-its-enrolments
-	 */
-	private function registerEmployerListeners(IRegistrationContext $context): void {
-		// The booking cascade is EmployerBookingCascade, a filtered boot
-		// listener built only for the schemas it watches.
-	}//end registerEmployerListeners()
 }//end class
