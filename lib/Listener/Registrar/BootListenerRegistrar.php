@@ -187,6 +187,20 @@ class BootListenerRegistrar {
 	];
 
 	/**
+	 * Every table-driven filtered subscription: event, listener, registers, schemas.
+	 *
+	 * The boot listeners first, then the learning-analytics bridges, then the
+	 * post-write cascades, in table order.
+	 *
+	 * @return list<array{0: class-string, 1: class-string, 2: list<string>, 3: list<string>}>
+	 *
+	 * @spec openspec/changes/retrofit-2026-05-24-annotate-scholiq/tasks.md#task-1
+	 */
+	public static function filteredTable(): array {
+		return [...self::BOOT_LISTENERS, ...self::ANALYTICS_LISTENERS, ...self::POST_WRITE_LISTENERS];
+	}//end filteredTable()
+
+	/**
 	 * Subscribe every boot-phase filtered object listener.
 	 *
 	 * @param IEventDispatcher $dispatcher The live event dispatcher.
@@ -197,9 +211,7 @@ class BootListenerRegistrar {
 	 * @spec openspec/changes/retrofit-2026-05-24-annotate-scholiq/tasks.md#task-1
 	 */
 	public function register(IEventDispatcher $dispatcher, string $appId): void {
-		// The boot listeners first, then the learning-analytics bridges, then the
-		// post-write cascades, in table order.
-		foreach ([...self::BOOT_LISTENERS, ...self::ANALYTICS_LISTENERS, ...self::POST_WRITE_LISTENERS] as [$event, $listener, $registers, $schemas]) {
+		foreach (self::filteredTable() as [$event, $listener, $registers, $schemas]) {
 			$this->registerFilteredObjectListener(
 				dispatcher: $dispatcher,
 				subscription: ['appId' => $appId, 'event' => $event, 'listener' => $listener, 'registers' => $registers, 'schemas' => $schemas]
