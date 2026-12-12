@@ -44,17 +44,14 @@ The system MUST present one dashboard menu item, "Vandaag", for every role (the 
 - **WHEN** they open the Scholiq app
 - **THEN** the navigation shows "Vandaag" and no role choice
 - **AND** the app root lands on the student dashboard (my enrolments, my grades, due assignments, mandatory training)
-<!-- @e2e exclude Group-gated nav visibility requires provisioning a `scholiq-student`-only Nextcloud user and logging in as them; the scholiq e2e harness runs a single admin session and cannot switch group membership per test. Verified live instead. -->
 
 #### Scenario: Instructor sees Teaching + My learning
 - **GIVEN** a signed-in user in the `scholiq-teacher` group
 - **WHEN** they open the navigation
 - **THEN** "Vandaag" opens the teacher view, with the role choice offering the views this user has (Docent, and Mentor when they mentor a group)
 - **AND** the Teaching item renders the teacher dashboard (my courses, assignments to grade, sessions to mark, my cohorts)
-<!-- @e2e exclude Requires a `scholiq-teacher` group member session (multi-user / per-test group membership) that the single-admin scholiq e2e harness cannot provision. Verified live instead. -->
 
 #### Scenario: A teacher switches Today to the mentor view
-<!-- @e2e exclude The Today overlay applies to the teaching roles only, and the learniq e2e harness runs a single admin session on the full structure; covered by tests/unit-js/structureProfile.test.mjs ("Today offers the role choice", "the Mentor view counts and lists the same signals"). -->
 - **GIVEN** a teacher who mentors 3B, on "Vandaag" in the simple structure
 - **WHEN** they choose "Mentor" in the role choice
 - **THEN** the page shows the open attendance flags of the pupils whose mentor they are, with their count, and the choice is kept for their next visit
@@ -64,7 +61,6 @@ The system MUST present one dashboard menu item, "Vandaag", for every role (the 
 - **WHEN** they open the navigation
 - **THEN** "Vandaag" opens the administrator view
 - **AND** the role choice on the page switches to the teacher and learner views; there is no menu item per role
-<!-- @e2e exclude Asserts three group-gated nav items are simultaneously visible to an NC-admin-group member; the admin short-circuit is a server-side group resolution not reproducible as a pure scholiq DOM flow in the current e2e harness. Verified live instead. -->
 
 ### Requirement: Use @conduction/nextcloud-vue dashboard components
 The system MUST use `@conduction/nextcloud-vue` dashboard components (`CnDashboardPage` et al.) — no custom equivalents. A `type: "dashboard"` manifest page MUST declare its tiles directly in `config.widgets` / `config.layout` / `slots`, each slot resolving to a plain widget component (KPI card, list, chart). A dashboard page or any widget component it hosts MUST NOT render a nested `CnDashboardPage` (the dashboard-in-dashboard antipattern); exactly one `CnDashboardPage` MUST render per dashboard route.
@@ -83,7 +79,6 @@ The system MUST use `@conduction/nextcloud-vue` dashboard components (`CnDashboa
 The system MUST delegate cross-tenant or heavy-aggregation analytics to launchpad via deep links rather than reimplementing.
 
 #### Scenario: Heavy analytics deep-link to launchpad
-<!-- @e2e exclude Cross-app deep-link into launchpad; launchpad is not provisioned in the scholiq e2e environment, so the target cannot be driven. The non-reimplementation guardrail is a structural review concern, not a scholiq DOM behaviour. -->
 - **GIVEN** a user viewing a Scholiq dashboard that surfaces a cross-tenant or heavy-aggregation analytics affordance
 - **WHEN** the user requests that analytics view
 - **THEN** the dashboard deep-links into launchpad (shared single-sign-on session) rather than rendering a Scholiq-local cross-tenant aggregation
@@ -142,14 +137,12 @@ product-neutral set (`learner`, `instructor`, `team-lead`, `coordinator`, `hr`, 
 - **WHEN** they open the Scholiq navigation
 - **THEN** the Group Trend Heatmap menu item is visible
 - **AND** opening it renders the heatmap for their own cohorts
-<!-- @e2e exclude Group-gated nav visibility requires provisioning an `instructors`-only Nextcloud user and logging in as them; the scholiq e2e harness runs a single admin session and cannot switch group membership per test. Verified live instead — see test-plan.md TC-1 for who performs this verification and what is recorded. -->
 
 #### Scenario: A coordinator-group member sees the Engagement configuration items
 - **GIVEN** a signed-in user who is a member of the `coordinators` Nextcloud group and no other privileged group
 - **WHEN** they open the Scholiq navigation
 - **THEN** Point Rules, Engagement Levels, Leaderboards, Point Awards, Engagement Risk Thresholds, and Timetable
   Conflict Queue are all visible
-<!-- @e2e exclude Requires a `coordinators` group member session the single-admin scholiq e2e harness cannot provision. Verified live instead — see test-plan.md TC-2. -->
 
 #### Scenario: A guardian-group member sees Book Conference Slots but no staff-only item
 - **GIVEN** a signed-in user who is a member of the `guardians` Nextcloud group and no other privileged group
@@ -158,7 +151,6 @@ product-neutral set (`learner`, `instructor`, `team-lead`, `coordinator`, `hr`, 
 - **AND** none of the staff-only items (Payments group, Data-exchange group, Engagement group, Compliance,
   Group Trend Heatmap, Engagement Risk Thresholds, Course Evaluation Responses, Conference Schedule Board,
   Timetable Conflict Queue) are visible
-<!-- @e2e exclude Requires a `guardians` group member session the single-admin scholiq e2e harness cannot provision. Verified live instead — see test-plan.md TC-3. -->
 
 #### Scenario: A learner with no privileged group membership sees exactly the baseline set
 - **GIVEN** a signed-in user with the `learner` role and no membership in `instructors`, `coordinators`,
@@ -169,7 +161,6 @@ product-neutral set (`learner`, `instructor`, `team-lead`, `coordinator`, `hr`, 
   Slots, via its `learner` literal — and the other 23 are individually confirmed absent
 - **AND** My learning remains visible (governed by the separate group-gated dashboard requirement below, not by
   `primaryRole`)
-<!-- @e2e exclude Asserts a negative — absence of 23 specific menu entries for a specific group-membership state — which needs a dedicated non-privileged Nextcloud user the single-admin scholiq e2e harness cannot provision. Verified live instead — see test-plan.md TC-4, which names the verifier and requires the exact count and per-item confirmation, not a general "absent" claim. -->
 
 ### Requirement: Administrators MUST retain access to every role-gated menu item
 
@@ -184,13 +175,11 @@ every feature the app ships regardless of which delegated roles are or are not y
 - **THEN** the Compliance menu item is visible under Insight
 - **AND** opening it renders `/apps/scholiq/compliance` with the seeded regulation, attestation, and
   external-training coverage data
-<!-- @e2e exclude Server-side admin-group resolution feeding `runtime.user.primaryRole`; verified live on the shared dev instance rather than reproduced as a scholiq DOM-only e2e flow — see test-plan.md TC-5. -->
 
 #### Scenario: Admin sees Book Conference Slots
 - **GIVEN** a signed-in user in the Nextcloud admin group
 - **WHEN** they open the Scholiq navigation
 - **THEN** the Book Conference Slots menu item is visible under Conferences
-<!-- @e2e exclude Server-side admin-group resolution feeding `runtime.user.primaryRole`; verified live on the shared dev instance rather than reproduced as a scholiq DOM-only e2e flow — see test-plan.md TC-6. -->
 
 ### Requirement: A CI gate MUST reject a manifest role literal the resolver cannot emit, and a group name no declaration provisions
 
@@ -240,16 +229,12 @@ explicitly out of scope for this requirement — see the change's proposal.md).
 
 #### Scenario: An instructor sees the Mentor entry point
 
-<!-- @e2e exclude Group-gated nav visibility requires provisioning a role-specific Nextcloud user and logging in as them; the learniq e2e harness runs a single admin session and cannot switch group/role membership per test, mirroring the existing dashboard spec's own established exclusion pattern for this exact class of scenario. Verified by reasoning over the built effective manifest (build_effective_manifest.js) instead. -->
-
 - **GIVEN** a signed-in user whose resolved `primaryRole` is `instructor`
 - **WHEN** they open the navigation
 - **THEN** a **Mentor** nav entry is shown, routing to the same page the existing **Teaching**
   entry routes to
 
 #### Scenario: A coordinator sees the IB-er entry point, and an administration-manager sees the Director entry point
-
-<!-- @e2e exclude Same scope boundary as the scenario above — role-specific session provisioning is not available in this app's e2e harness. Verified by reasoning over the built effective manifest instead. -->
 
 - **GIVEN** a signed-in user whose resolved `primaryRole` is `coordinator`
 - **WHEN** they open the navigation
@@ -259,8 +244,6 @@ explicitly out of scope for this requirement — see the change's proposal.md).
 - **THEN** a **Director** nav entry is shown
 
 #### Scenario: An admin sees all three new entries
-
-<!-- @e2e exclude Same scope boundary — role-specific session provisioning is not available in this app's e2e harness. Verified by reasoning over the built effective manifest instead. -->
 
 - **GIVEN** a signed-in user in the Nextcloud admin group
 - **WHEN** they open the navigation
@@ -315,11 +298,6 @@ new top-level menu entry is added.
 
 #### Scenario: A search finds a learner, a staff member, and a cohort in one box
 
-<!-- @e2e exclude no local Nextcloud instance was exercised for this change (see proposal Open Questions);
-     the query-builder/classifier contract this widget depends on is covered by
-     tests/unit-js/globalSearch.test.mjs. A live browser verification pass is a named follow-up, not silently
-     skipped. -->
-
 - **GIVEN** the People dashboard is open
 - **WHEN** a user types a name matching a learner, a staff member, and a cohort
 - **THEN** all three appear, grouped under "Learners", "Staff", and "Cohorts" headings
@@ -338,20 +316,17 @@ The boards draw the engagement tiles school-wide on learniq/LqTeacherToday (team
 When the user's primary role is `instructor`, the teacher dashboard's "Avg. engagement score" and "Open engagement flags" tiles MUST aggregate only engagement rows whose `learnerId` is listed in `learnerIds` of a cohort whose `teacherIds` lists the user. Any other role that reaches the teacher view MUST keep the school-wide tiles. While the scope is loading, and when the scope holds no pupils, a tile MUST NOT ask the server for an unfiltered aggregate.
 
 #### Scenario: The teacher of Groep 7 sees the engagement of Groep 7
-@e2e exclude Dashboard tile scoping; pinned by tests/unit-js/teacherScope.test.mjs (an engagement tile of a group teacher counts only the pupils of their groups; the teacher view feeds both engagement tiles through the teacher scope), and checked live as po-leerkracht-09.
 - **GIVEN** `po-leerkracht-09` teaches Groep 7 and no other group
 - **WHEN** they open the teacher dashboard
 - **THEN** "Avg. engagement score" averages the scores of Groep 7's pupils only
 - **AND** "Open engagement flags" counts the open flags of Groep 7's pupils only
 
 #### Scenario: A coordinator keeps the school-wide tiles
-@e2e exclude Dashboard tile scoping; pinned by tests/unit-js/teacherScope.test.mjs (an engagement tile of a school-wide role keeps counting the whole school), and checked live as po-ib-01.
 - **GIVEN** `po-ib-01` is a coordinator
 - **WHEN** they open the teacher dashboard
 - **THEN** both tiles aggregate every engagement row in the school
 
 #### Scenario: A teacher without pupils gets no school-wide number
-@e2e exclude Dashboard tile scoping; pinned by tests/unit-js/teacherScope.test.mjs (an engagement tile never asks for the whole school while the scope loads or is empty).
 - **GIVEN** a teacher whose cohorts list no pupils, or who teaches no cohort
 - **WHEN** they open the teacher dashboard
 - **THEN** both tiles show no number
@@ -365,13 +340,11 @@ The Today page MUST end an HR employee's subtitle with the name of the school wh
 - **GIVEN** an instance with the one school Zuiddrecht College
 - **WHEN** an HR employee opens Today in Dutch
 - **THEN** the line after the date reads "hr-medewerker · schoolbreed, alle locaties van Zuiddrecht College"
-- @e2e exclude covered by `tests/unit-js/schoolName.test.mjs`; measured live on LqHrToday
 
 #### Scenario: Several schools
 - **GIVEN** an instance with two schools
 - **WHEN** an HR employee opens Today in Dutch
 - **THEN** the line after the date reads "hr-medewerker · schoolbreed, alle locaties"
-- @e2e exclude covered by `tests/unit-js/schoolName.test.mjs`
 
 ### Requirement: HR reads learners, enrolments, attendance and diplomas on one searchable page
 
@@ -406,20 +379,17 @@ In the simple structure the page at `/` MUST be a typed dashboard titled Today f
 - **AND** the Teaching dashboard MUST be one card away
 
 #### Scenario: A school's teacher reads the counters of her own day
-@e2e exclude Example-set wording; the boards wilgenboom/LqToday and vaartveld/LqToday are the reference.
 - **GIVEN** a teacher in an example school set
 - **WHEN** she opens Today
 - **THEN** in the primary school she reads "Verwacht in de klas" and "Wacht op u"
 - **AND** in the secondary school she reads "Na te kijken" and "Afwezig gemeld"
 
 #### Scenario: A learner keeps the role dashboard
-@e2e exclude A comparison of built pages per role; asserted in tests/unit-js/structureProfile.test.mjs with the library's buildManifest and visibleIf evaluator.
 - **GIVEN** a user whose primary role is not one of the four
 - **WHEN** the simple structure is built
 - **THEN** the page at `/` MUST equal the manifest's page
 
 #### Scenario: The full structure is unchanged
-@e2e exclude A comparison of built pages per role; asserted in tests/unit-js/structureProfile.test.mjs.
 - **GIVEN** `menu_structure` is `full`
 - **WHEN** the manifest is built for any role
 - **THEN** the page at `/` MUST equal the manifest's page
@@ -435,14 +405,12 @@ In the simple structure the page at `/` MUST be a typed dashboard titled Today f
 Each of the four counts "Lessen vandaag", "Deze week", "In te leveren" and "Ongeoorloofd" MUST be a filter on fields the schema has, and MUST open a list of the same schema with the same filter: either a list that carries that filter itself, or a list opened with the filter in the address. "Na te kijken" and "Aanwezig vandaag" are figures and open nothing. A tile label MUST be at most eighteen characters. The First today card MUST show only when its count is above zero, and its button MUST open exactly the records it counts.
 
 #### Scenario: A tile and its list agree
-@e2e exclude A comparison of each tile's filter with its list's filter or address; asserted in tests/unit-js/structureProfile.test.mjs against the register.
 - **GIVEN** a count on Today
 - **WHEN** its filter and its link are read
 - **THEN** every field in the filter MUST exist on the schema
 - **AND** the list it opens MUST show the same schema with the same filter
 
 #### Scenario: Nothing open, no card
-@e2e exclude A reading of the card's condition; asserted in tests/unit-js/structureProfile.test.mjs. The live card depends on seeded attendance flags.
 - **GIVEN** no attendance flag is open
 - **WHEN** Today renders
 - **THEN** the First today card MUST NOT show
@@ -452,7 +420,6 @@ Each of the four counts "Lessen vandaag", "Deze week", "In te leveren" and "Onge
 Every page Today links for a role MUST be a page the full menu puts within one step for that role.
 
 #### Scenario: The links follow the role
-@e2e exclude A comparison per role; asserted in tests/unit-js/structureProfile.test.mjs.
 - **GIVEN** one of the four roles
 - **WHEN** the links on Today are read
 - **THEN** each MUST open a page the full menu offers that role, in the menu or one step from it
@@ -462,14 +429,12 @@ Every page Today links for a role MUST be a page the full menu puts within one s
 Under the attention card, Today MUST show a main column with "Mijn lessen vandaag" and "Signalen in mijn groepen", and a side column with the six counters in two columns, then "Nakijken" and "Berichten van ouders", so no label is cut. The lessons list MUST read sessions that start today and open a lesson and the Lessons today list; the flags list MUST read open flags and open a flag and the Attendance flags list with the same filter. Both lists MUST be library widgets. Other dashboards MUST follow below at full width.
 
 #### Scenario: The two lists open what they show
-@e2e exclude A reading of the two widgets against the pages, asserted in structureProfile.test.mjs.
 - **GIVEN** the Today dashboard
 - **WHEN** its lists are read
 - **THEN** each row opens a detail page of the schema the list reads
 - **AND** "View all" opens an index page of that schema with the same filter
 
 #### Scenario: The columns hold what the board draws
-@e2e exclude A reading of the layout, asserted in structureProfile.test.mjs.
 - **GIVEN** the Today dashboard
 - **WHEN** its layout is read
 - **THEN** the lessons and the signals sit at the left
@@ -479,7 +444,6 @@ Under the attention card, Today MUST show a main column with "Mijn lessen vandaa
 When the user's primary role is `instructor`, the teacher dashboard's cohort list MUST show only cohorts whose `teacherIds` lists the user. Its session and assignment lists MUST show only rows whose `cohortId` is one of those cohorts. Its course list MUST show only the courses those cohorts run: their `courseId`, and the `courseIds` of their programme. Any other role that reaches the teacher view MUST keep the school-wide lists. A list whose scope is empty MUST show no rows and MUST NOT ask the server for an unfiltered list. Each list MUST show fields its schema declares, never a raw reference id.
 
 #### Scenario: The teacher of Groep 7 sees Groep 7
-@e2e exclude Dashboard list scoping; pinned by tests/unit-js/teacherScope.test.mjs (the scope is the cohorts the teacher teaches and the courses they run; each widget gets the filter of its schema), and checked live as po-leerkracht-09.
 - **GIVEN** `po-leerkracht-09` teaches Groep 7 and no other group
 - **WHEN** they open the teacher dashboard
 - **THEN** "Mijn groepen" lists Groep 7 only
@@ -487,20 +451,17 @@ When the user's primary role is `instructor`, the teacher dashboard's cohort lis
 - **AND** the course list shows only the courses Groep 7 runs
 
 #### Scenario: A coordinator keeps the school-wide view
-@e2e exclude Dashboard list scoping; pinned by tests/unit-js/teacherScope.test.mjs (only a group teacher is scoped; school-wide roles get no filter), and checked live as po-ib-01 and po-directeur-01.
 - **GIVEN** `po-ib-01` is a coordinator
 - **WHEN** they open the teacher dashboard
 - **THEN** the lists show every group in the school
 
 #### Scenario: A teacher without a group sees empty lists
-@e2e exclude Dashboard list scoping; pinned by tests/unit-js/teacherScope.test.mjs (a teacher without a group gets lists that match nothing, not the whole school).
 - **GIVEN** a new teacher who teaches no group yet
 - **WHEN** they open the teacher dashboard
 - **THEN** the session, assignment and course lists are empty
 - **AND** the dashboard never asks for those lists without a filter
 
 #### Scenario: The lists show names, not ids
-@e2e exclude Column choice; pinned by tests/unit-js/teacherScope.test.mjs (every column of the teacher widgets is a field the schema has).
 - **WHEN** a teacher opens the teacher dashboard
 - **THEN** the cohort list shows each group's name, period and status, not a programme uuid
 - **AND** the session and assignment lists show each row's title
@@ -510,13 +471,11 @@ When the user's primary role is `instructor`, the teacher dashboard's cohort lis
 For the group teacher, subject teacher, mentor, intern begeleider and head of school, Today MUST show at most one First today card: the first rule of that role's ordered list (design.md) that has at least one row, as one sentence, one line of context and at most two actions. When no rule has a row, no card MUST show.
 
 #### Scenario: Meester Daan before 8.45
-@e2e exclude spec-only proposal; rule order asserted in the rule list's unit tests
 - **GIVEN** groep 7's register for Monday 5 October is not filled and two pupils were reported absent by their parents
 - **WHEN** Daan opens Today at 8.30
 - **THEN** the card reads "Het register van vandaag is nog niet ingevuld" with "Twee leerlingen zijn afgemeld door hun ouders" and the action "Register invullen"
 
 #### Scenario: Nothing first
-@e2e exclude spec-only proposal; the empty case is asserted in FirstTodayRulesTest
 - **GIVEN** the register is filled and nothing waits
 - **WHEN** Daan opens Today
 - **THEN** no First today card shows
@@ -526,7 +485,6 @@ For the group teacher, subject teacher, mentor, intern begeleider and head of sc
 A teacher who is the mentor of a cohort MUST be able to switch Today between Docent and Mentor; the Mentor view MUST narrow signals, conference counts and messages to the pupils of her mentor class. A teacher who is no mentor MUST NOT see the switch.
 
 #### Scenario: Mevrouw Kramer as mentor
-@e2e exclude staff screen; spec-only proposal
 - **GIVEN** Sanne Kramer is mentor of H4b
 - **WHEN** she switches to Mentor
 - **THEN** she reads "Mentorgesprekken volgende week, 16 van 27 gepland" and the signals of H4b only
@@ -536,7 +494,6 @@ A teacher who is the mentor of a cohort MUST be able to switch Today between Doc
 Today MUST offer per role the tiles of the proposal's table that learniq can count: registers not filled, parent reports waiting, submissions to mark, conference times chosen and to confirm, plans ending without evaluation, registers filled per group, pupils with three or more insufficient grades per year, lessons cancelled today, leave to decide. Each tile MUST open the list it counts with the same filter, and MUST count only rows the user may read.
 
 #### Scenario: The directeur at 9.05
-@e2e exclude staff screen; spec-only proposal
 - **GIVEN** seven of eight groups filled their register
 - **WHEN** the directeur opens Today
 - **THEN** "Aanwezigheid per groep" reads "7 van 8 registers ingevuld", and opening it lists groep 3 as not filled

@@ -12,8 +12,6 @@ replaces_thin_slice_of: [bron-rod-exchange, oso-transfer, identity-federation]
 
 # Data Exchange
 
-@e2e exclude Pure backend/data-model spec. All requirements define OpenRegister schema shapes, OpenConnector delegation, and audit-trail emission — no `#### Scenario:` headings exist in this spec.
-
 ## Purpose
 
 An institution's data has to flow to and from external systems: a Dutch school's `leveringsverplichting` to **DUO BRON/ROD**, a pupil's **OSO** transfer dossier PO→VO, a `leerplichtmelding` to the municipality over **Digikoppeling**, **SURFconext** attribute mapping for HE login, a corporate **HR-system** sync for who must do which mandatory training. These are real and non-negotiable for the relevant buyers — but they are **integration adapters**, not Scholiq schemas. Scholiq's job is to (a) expose its data (`LearnerProfile`, `Enrolment`, `GradeEntry`, `FinalGrade`, `AttendanceRecord`, `Credential`, `Attestation`…) in a mappable form, (b) hold a small `DataExchangeJob` queue so a user can *request* an export/import and watch it, and (c) record every exchange in the audit trail (ADR-008). The actual wire protocols (Edukoppeling, StUF, OSO XML, OOAPI, OAuth/SAML attribute release) live in **OpenConnector** source/target configurations — separate issues filed against `ConductionNL/openconnector`. Federated *authentication* (DigiD / SURFconext / eduID) is likewise an OpenConnector + Nextcloud-auth concern: Scholiq only stores the resulting pseudonymous identifiers, which `LearnerProfile` already carries (`eckId`, `schoolId`, `bsnEncrypted`).
@@ -47,6 +45,9 @@ An institution's data has to flow to and from external systems: a Dutch school's
 Federated authentication (DigiD / SURFconext / eduID) is OUT of this spec — it MUST be handled by a Nextcloud-auth-provider + OpenConnector; Scholiq only persists the pseudonymous identifiers on `LearnerProfile` (already does).
 
 #### Scenario: Store only pseudonymous identifiers
+
+@e2e exclude pure data rule: what the register stores (schema fields, defaults, invariants), no screen of its own
+
 - **GIVEN** a learner authenticated via DigiD / SURFconext / eduID
 - **WHEN** the authentication completes outside this spec's scope
 - **THEN** Scholiq persists only the resulting pseudonymous identifiers on `LearnerProfile` and does not implement the federated authentication itself
@@ -61,13 +62,11 @@ The Uitwisselingen panel MUST sit in the settings foldout "Geavanceerd" of the a
 - **THEN** a "Gegevensuitwisseling" settings section is shown with a link to the exchange jobs (`#/data-exchange/jobs`) and a link to the parent reviews (`#/data-exchange/parent-reviews`)
 
 #### Scenario: An administrator reaches Uitwisselingen from Geavanceerd
-<!-- @e2e exclude Menu layout; verified by the manifest/menu-layout unit test (`DataExchange` in settingsSection, admin-gated) against learniq/LqExchanges. -->
 - **GIVEN** an administrator in the app
 - **WHEN** they open the settings foldout "Geavanceerd"
 - **THEN** it lists "Uitwisselingen", which opens `#/data-exchange/jobs`
 
 #### Scenario: Other roles do not see Uitwisselingen
-<!-- @e2e exclude Menu gating; verified by the manifest/menu-layout unit test. -->
 - **GIVEN** a user who is not an administrator
 - **WHEN** they open the settings foldout "Geavanceerd"
 - **THEN** "Uitwisselingen" is not listed
@@ -482,6 +481,9 @@ The gate MUST refuse a job whose target has an `ExchangePartnerApproval` row and
 When every other condition passes, the gate MUST hand integriq only the fields the job's mapping reads, per record `{recordId, sourceKind, data}`, with the leerplicht and SWV files composed as before, and never `bsnEncrypted`, `bsnHash` or `email`. A statutory target (`bron-rod`, `oso`, `swv`) without a known mapping MUST be refused `disclosure-undefined`. A `bron-rod`, `leerplicht` or `oso` record missing a statutory field MUST refuse the job `statutory-incomplete`, naming fields and references, never values.
 
 #### Scenario: a ROD export hands over five fields
+
+@e2e exclude external system: needs the outside party's service, which a browser test cannot stand up
+
 - GIVEN a `bron-rod` job with mapping `learniq-bron-rod-export-learner` over two complete learner profiles
 - WHEN integriq asks the gate
 - THEN the gate allows with two records whose data holds only `eckId`, `givenName`, `familyName`, `birthDate`, `schoolId`
@@ -655,6 +657,9 @@ be filtered by a server-side match (the external-training upload).
 - THEN the response has no `personalNumber` and no `personalNumberType`
 
 #### Scenario: the register declares the protection
+
+@e2e exclude pure data rule: what the register stores (schema fields, defaults, invariants), no screen of its own
+
 - GIVEN the learniq register
 - WHEN LearnerProfile is loaded
 - THEN `personalNumber` is a stored property that is not flagged encrypted, and both properties authorize only `administration-managers` and `compliance-officers`
@@ -673,6 +678,9 @@ onderwijsnummer) MUST count as missing, and the gate MUST refuse the job `statut
 naming the field and the record reference, never the value.
 
 #### Scenario: a ROD export sends the BSN and keeps the ECK iD
+
+@e2e exclude external system: needs the outside party's service, which a browser test cannot stand up
+
 - GIVEN a `bron-rod` job with mapping `learniq-bron-rod-export-learner` over a complete profile whose `personalNumber` is a valid BSN
 - WHEN integriq asks the gate
 - THEN the record holds `persoonsgebondenNummer` with that BSN, `persoonsgebondenNummerType` `burgerservicenummer`, and the `eckId`
@@ -689,16 +697,25 @@ No mapping other than the two ROD mappings MAY carry `personalNumber`, `personal
 or refusal reason written by the gate, the payload builder or the resolver MAY contain the number.
 
 #### Scenario: an HR pass-through export
+
+@e2e exclude external system: needs the outside party's service, which a browser test cannot stand up
+
 - GIVEN an `hr` export (no mapping) over a profile with a `personalNumber`
 - WHEN the gate composes the records
 - THEN no record holds `personalNumber`, `personalNumberType` or the number anywhere in its data
 
 #### Scenario: an OSO export
+
+@e2e exclude external system: needs the outside party's service, which a browser test cannot stand up
+
 - GIVEN an `oso` job with mapping `learniq-oso-export-dossier`
 - WHEN the gate composes the records
 - THEN no record holds the number
 
 #### Scenario: nothing is logged
+
+@e2e exclude pure data rule: what the register stores (schema fields, defaults, invariants), no screen of its own
+
 - GIVEN a ROD job whose composition succeeds, and one whose profile read fails
 - WHEN the gate runs both
 - THEN no captured log message or context value contains the number
@@ -728,6 +745,9 @@ A value that does not fit DUO's format counts as missing.
 - THEN the gate refuses with `statutory-incomplete` naming `vestigingscode`
 
 #### Scenario: the handler names the mapping
+
+@e2e exclude pure data rule: what the register stores (schema fields, defaults, invariants), no screen of its own
+
 - GIVEN a SchoolAdvies moving to `verzonden-naar-rod`
 - WHEN the handler asks integriq for the job
 - THEN it names mapping `learniq-bron-rod-export-schooladvies`

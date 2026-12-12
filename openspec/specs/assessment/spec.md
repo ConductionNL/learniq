@@ -12,8 +12,6 @@ replaces: [assessment-engine, proctoring]
 
 # Assessment
 
-@e2e exclude Pure backend/data-model spec. All requirements define OpenRegister schema shapes, lifecycle guards, a pluggable PHP interface (ProctoringProviderInterface), and a calculation engine hook — none of this is expressed as UI scenarios. No `#### Scenario:` headings exist in this spec.
-
 ## Purpose
 
 Beyond hand-in assignments, institutions run **structured tests**: a vmbo `toets`, an HBO `tentamen`, a state `examen`, a certification `exam`, a formative `quiz`. These have an item bank, a scoring scheme, often a time limit, sometimes proctoring. No open-source Dutch assessment platform exists today (Cito / DiatOets / IEP are all proprietary); IMS **QTI 3.0** is the lock-in escape hatch. And the **EU AI Act** (Reg. 2024/1689) classifies online proctoring as high-risk AI — so proctoring must be a *pluggable provider*, never a hard dependency on one US vendor, and any AI-assisted flag-review must register in the `AiFeature` gate (ADR-005). This spec merges what were two separate Dutch stubs (`assessment-engine` + `proctoring`) into one capability: proctoring is *configuration on an Assessment*, not a standalone schema.
@@ -48,6 +46,9 @@ Beyond hand-in assignments, institutions run **structured tests**: a vmbo `toets
 The system MUST persist `Assessment`, `Item`, `ItemBank`, `AssessmentResult`, `ProctoringSession` as OpenRegister objects with `x-openregister-lifecycle` (AssessmentResult: in-progress → submitted → graded), `x-openregister-relations`, and `x-openregister-calculations` (AssessmentResult `autoScore`, `totalScore`, `passed`).
 
 #### Scenario: Assessment objects persist in OpenRegister
+
+@e2e exclude pure data rule: what the register stores (schema fields, defaults, invariants), no screen of its own
+
 - **GIVEN** the assessment schemas are registered in OpenRegister
 - **WHEN** an `Assessment`, `Item`, `ItemBank`, `AssessmentResult`, or `ProctoringSession` is created
 - **THEN** it is stored as an OpenRegister object carrying its `x-openregister-lifecycle`, `x-openregister-relations`, and `x-openregister-calculations` metadata (AssessmentResult moving in-progress → submitted → graded)
@@ -101,6 +102,9 @@ A graded `AssessmentResult` MUST emit (or update) a `GradeEntry` for its Curricu
 The frontend MUST be declarative: `src/manifest.json` pages for Assessment/ItemBank index+detail; a custom `TakeAssessmentView` (the timed test-taking surface — genuine UI), `ItemAuthorView`, and `ProctoringReviewQueue` Vue components. No PHP CRUD controllers. The only PHP: `ProctoringProviderInterface` + the auto-scoring lifecycle handler (an ADR-031 "calculation engine above schema metadata" exception) + QTI import.
 
 #### Scenario: Frontend is declarative with named custom views
+
+@e2e exclude code-structure rule: the manifest declares the pages; each page's behaviour is its own scenario
+
 - **GIVEN** the assessment app frontend
 - **WHEN** the UI is composed
 - **THEN** Assessment/ItemBank index+detail are declarative `src/manifest.json` pages and the only custom Vue views are `TakeAssessmentView`, `ItemAuthorView`, and `ProctoringReviewQueue`, with no PHP CRUD controllers (PHP limited to `ProctoringProviderInterface`, the auto-scoring lifecycle handler, and QTI import)
@@ -150,12 +154,6 @@ Act Art. 14, same discipline as the external-provider path).
   `ProctoringSession.flags[]`
 - **AND** the flag never alters the `AssessmentResult`'s lifecycle, score, or `passed` value
 
-<!-- @e2e exclude Requires a seeded nativeTestMode Assessment plus a live Fullscreen API interaction
-     (browsers restrict programmatic fullscreen exit without a user gesture in automation) and a running
-     OpenRegister backend to observe the PUT round-trip. The append-flag PUT pattern itself is identical to
-     ProctoringReviewQueue.vue::recordDecision(), already relied on in production and unit-testable at the
-     schema level (tests/Unit/Settings/SecureExamTestModeTest.php). -->
-
 #### Scenario: Native test-mode sessions appear in the existing review queue unchanged
 - **GIVEN** a `ProctoringSession` created by native test mode with at least one pending flag
 - **WHEN** an invigilator opens `ProctoringReviewQueue`
@@ -179,23 +177,12 @@ when one exists.
 - **THEN** the existing `in-progress` `AssessmentResult` is resumed and no second `AssessmentResult` is
   created
 
-<!-- @e2e exclude Requires a seeded in-progress AssessmentResult plus a reload-then-inspect-created-count
-     assertion against a live OpenRegister backend. The resume-vs-create branch logic
-     (getOrCreateResult()/checkExistingAttempt() in TakeAssessmentView.vue) is deterministic client-side
-     code, not environment-dependent DOM behaviour. -->
-
 #### Scenario: A second tab on the same device is blocked and logged
 - **GIVEN** a learner has an active native test-mode attempt open in one browser tab
 - **WHEN** the learner opens the same Assessment in a second tab in the same browser
 - **THEN** the second tab is blocked from rendering assessment items
 - **AND** a `concurrent-session-detected` flag with `severity: "high"` is appended to the `ProctoringSession`
   for review
-
-<!-- @e2e exclude Requires two concurrent browser contexts sharing the same origin's localStorage plus a
-     seeded native-mode attempt — out of scope for this M-sized change's lightweight smoke coverage,
-     consistent with how sibling specs (e.g. school-year-rollover) treat backend/concurrency-heavy
-     scenarios. The tab-lock heartbeat logic (acquireTabLock()/writeTabLock() in TakeAssessmentView.vue) is
-     deterministic client-side code. -->
 
 ### Requirement: An attempt starts only inside the availability window and with the access code
 The server SHALL refuse to create an `AssessmentResult` (start an attempt) when the current time is before
@@ -244,11 +231,6 @@ open questions are all scored.
 - **WHEN** a teacher opens Score open answers from the results list, enters a score and saves
 - **THEN** the attempt's `manualScore` for that item is stored and the attempt can be graded
 
-<!-- @e2e exclude Needs a submitted attempt, which needs a live learner session through TakeAssessmentView;
-     the rules are asserted in tests/Unit/Listener/AssessmentResultIntegrityListenerTest.php
-     (testTeacherMayWriteAManualScoreOnASubmittedAttempt, testTeacherMayGradeAScoredAttempt) and the screen
-     wiring and helpers in tests/unit-js/manualScoring.test.mjs. -->
-
 #### Scenario: A finished attempt's answers cannot be changed
 - **GIVEN** a submitted attempt
 - **WHEN** the learner writes a score, or anyone changes an answer or an auto score, or deletes the attempt
@@ -277,10 +259,6 @@ update a result; only admins delete.
 - **THEN** the manager and the teacher each see the attempt in the assessment's results list
 - **AND** another learner of the same course does not
 
-<!-- @e2e exclude Needs four seeded accounts with OpenRegister RBAC evaluated live. The rule itself is
-     asserted in tests/Unit/Register/AssessmentResultAccessTest.php and the stamp in
-     tests/Unit/Service/AssessmentResultAudienceTest.php. -->
-
 ### Requirement: Assessment declares which competencies it assesses, and Item carries competency tags for authoring
 
 The `Assessment` object MUST support a `competencyIds` field (array of `format: uuid` `$ref: Competency`,
@@ -303,8 +281,6 @@ required.
   for that learner and competency
 
 #### Scenario: An item author tags items by competency for cross-bank search without affecting grading
-
-<!-- @e2e exclude Pure OpenRegister schema field on authoring metadata; no DOM surface beyond the existing item-bank search UI already covered by this spec. -->
 
 - **GIVEN** an `Item` being authored in an `ItemBank`
 - **WHEN** the author sets `competencyIds` alongside the existing `subjectTags`
@@ -331,8 +307,6 @@ An `Assessment` with an empty/absent `releaseConditions` array is gated by the a
 matching today's behaviour.
 
 #### Scenario: An assessment is unavailable until a minimum score on a prior assessment is met
-
-<!-- @e2e exclude Score-summation and graded-lifecycle behaviour verified by PHPUnit against LessonReleaseEvaluator; the equivalent UI-locked-state rendering path is covered end-to-end by the course-management capability's Lesson release-condition scenarios, which exercise the same LessonPlayer gating call and evaluator. -->
 
 - **GIVEN** an `Assessment` B with `releaseConditions: [{kind: "assessment-min-score", assessmentId: <Assessment A's id>, minScore: 60}]`
 - **AND** a learner whose graded `AssessmentResult` for Assessment A sums to less than 60
@@ -362,8 +336,6 @@ applies in addition to both the existing absolute `availableFrom`/`availableUnti
 
 #### Scenario: An assessment is locked until N days after the learner's own enrolment date, even within its absolute availability window
 
-<!-- @e2e exclude Per-learner date arithmetic verified by PHPUnit against LessonReleaseEvaluator; the equivalent UI-locked-state rendering path is covered by the course-management capability's Lesson drip scenarios, which exercise the same LessonPlayer gating call and evaluator. -->
-
 - **GIVEN** an `Assessment` with `availableFrom` already in the past (its absolute window is open) and
   `availableAfterDays: 7`
 - **AND** a learner whose `Enrolment` for the course was created 3 days ago
@@ -386,18 +358,10 @@ source `ItemBank`), `drawCount` (integer ≥ 1), and MAY declare `subjectTags` a
 - **WHEN** a learner starts the assessment
 - **THEN** exactly 5 items are drawn, each `published` and tagged `algebra`
 
-<!-- @e2e exclude Requires a seeded ItemBank with 10+ items and inspecting the exact drawn count/tag match
-     server-side; the draw algorithm itself (AssessmentDrawResolver) is deterministic, unit-testable PHP
-     (ItemAnalysisService/AssessmentDrawResolverTest), not a DOM assertion. -->
-
 #### Scenario: A drawn set never includes two items from the same variant group
 - **GIVEN** an `ItemBank` where items A and B share `variantGroupId: "v1"`
 - **WHEN** a random draw resolves a set that would otherwise include both A and B
 - **THEN** at most one of A or B is included in the drawn set
-
-<!-- @e2e exclude Requires seeding items sharing a variantGroupId and repeated draws to observe the
-     exclusivity property statistically; covered by AssessmentDrawResolverTest (PHPUnit), not a DOM
-     assertion. -->
 
 ### Requirement: Per-attempt item-order and answer-option shuffle are independently configurable
 `Assessment.shuffleItemOrder` and `Assessment.shuffleAnswerOptions` SHALL each be independently settable
@@ -420,10 +384,6 @@ booleans that apply regardless of `itemSelectionMode` (`fixed` or `random-draw`)
 - **THEN** the fixed choice's position in `drawnItemRefs[].optionOrder` is unchanged relative to `qtiBody`'s
   declared order, while the other choices may be permuted
 
-<!-- @e2e exclude Requires inspecting the resolved optionOrder array against the item's qtiBody-declared
-     fixed attribute; covered by AssessmentDrawResolverTest (PHPUnit parsing test), not a DOM assertion
-     (option-label positions are not a stable automation target across shuffle runs). -->
-
 ### Requirement: Every AssessmentResult persists a frozen, server-resolved snapshot of what was presented
 The system SHALL populate `AssessmentResult.drawnItemRefs` (`{itemId, points, optionOrder}[]`) once, at
 attempt creation, for every `AssessmentResult` regardless of `itemSelectionMode` or shuffle settings. Once
@@ -435,10 +395,6 @@ can reconstruct exactly what the learner saw independent of later edits to the `
 - **GIVEN** a learner's `AssessmentResult` with a populated `drawnItemRefs`
 - **WHEN** the parent `Assessment`'s `itemRefs` or `itemPoolConfig` is edited afterward
 - **THEN** the existing `AssessmentResult.drawnItemRefs` is unchanged
-
-<!-- @e2e exclude Requires editing an Assessment after an attempt exists and re-inspecting the prior
-     result's persisted field server-side; covered by AssessmentDrawResolverTest and an integration test
-     mirroring XapiCompletionHandlerIntegrationTest's shape, not a DOM assertion. -->
 
 ### Requirement: Item draw and shuffle resolution runs server-side and never trusts a client-supplied value
 The system MUST resolve `AssessmentResult.drawnItemRefs` server-side only, via `AssessmentDrawResolver` (an
@@ -494,10 +450,6 @@ correlation/variance formula.
 - **THEN** `pValue`, `itemTotalCorrelation`, and `distractorAnalysis` are `null` and `insufficientData` is
   `true`
 
-<!-- @e2e exclude Requires seeding exactly 12 graded AssessmentResults and inspecting the computed
-     ItemStatistics row; covered by ItemAnalysisServiceTest (PHPUnit), the threshold arithmetic itself has
-     no DOM surface. -->
-
 #### Scenario: An item's p-value and discrimination are computed once the minimum sample is met
 - **GIVEN** an `Item` referenced by 25 `graded` `AssessmentResult`s for a given `Assessment`
 - **WHEN** `ItemAnalysisRecomputeHandler` fires on the 25th result reaching `graded`
@@ -521,9 +473,6 @@ The system SHALL compute `AssessmentReliability.cronbachAlpha` for an `Assessmen
 - **WHEN** `AssessmentReliability` for that assessment is inspected
 - **THEN** `cronbachAlpha` is `null` and `insufficientData` is `true`
 
-<!-- @e2e exclude Requires seeding 22 graded AssessmentResults and inspecting the computed reliability row;
-     covered by ItemAnalysisServiceTest (PHPUnit), the threshold gate has no DOM surface. -->
-
 ### Requirement: A quality-threshold breach opens an ItemRevisionFlag routed to the exam board
 The system SHALL create an `ItemRevisionFlag` (`open` lifecycle state) when an `ItemStatistics`
 computation with `insufficientData: false` crosses a configured quality threshold (too-difficult, too-easy,
@@ -538,10 +487,6 @@ same groups the `exam-board` capability's `FraudCase` notifications already use)
 - **WHEN** `ItemAnalysisRecomputeHandler` evaluates the thresholds
 - **THEN** an `ItemRevisionFlag` (`open`, `reason: negative-discrimination`) is created, the `examboard`
   and `admin` groups are notified, and the flagged `Item`'s own fields are unchanged
-
-<!-- @e2e exclude Requires seeding statistics that cross the configured threshold and inspecting the
-     created flag + notification recipients server-side; covered by ItemAnalysisRecomputeHandlerTest
-     (PHPUnit). -->
 
 #### Scenario: A resolved ItemRevisionFlag is reviewed through the standard flag queue
 - **GIVEN** an `open` `ItemRevisionFlag`
@@ -574,12 +519,16 @@ somewhere once configured.
 
 #### Scenario: A Submission with no plagiarism check requested defaults to not-requested
 
+@e2e exclude pure data rule: what the register stores (schema fields, defaults, invariants), no screen of its own
+
 - **GIVEN** a `Submission` created without explicit plagiarism fields
 - **WHEN** the row is read
 - **THEN** `plagiarismStatus` resolves to `"not-requested"` and `plagiarismScore`/`plagiarismCheckedAt` are
   null
 
 #### Scenario: A completed check's score is stored in range
+
+@e2e exclude pure data rule: what the register stores (schema fields, defaults, invariants), no screen of its own
 
 - **GIVEN** a `Submission` whose `Assignment.plagiarismProvider` is set
 - **WHEN** a provider (out of scope for this change) writes `plagiarismStatus: "completed"`,
@@ -602,6 +551,8 @@ model"; PO methodetoetsen scored per subject per block).
 
 #### Scenario: A non-method-test entry leaves methodName/methodBlock null
 
+@e2e exclude pure data rule: what the register stores (schema fields, defaults, invariants), no screen of its own
+
 - **GIVEN** a `GradeEntry` with `sourceKind: "assignment-submission"` (or any non-`method-test` value)
 - **WHEN** the row is read
 - **THEN** `methodName` and `methodBlock` are null — the fields are additive and do not affect any existing
@@ -613,11 +564,6 @@ model"; PO methodetoetsen scored per subject per block).
 already-built `GET /api/assessment/qti-export` route (finding 6.3 — the backend existed with no UI trigger).
 
 #### Scenario: A coordinator exports an item bank as QTI
-
-<!-- @e2e exclude the backend export path (QtiExportController/QtiExportService) is already covered by
-     QtiExportServiceTest; this requirement adds only a manifest-declared UI trigger to an existing,
-     unit-tested endpoint, verified structurally by the merged-manifest Ajv validation this change runs, not
-     a new browser scenario -->
 
 - **GIVEN** an `ItemBank` with items
 - **WHEN** a coordinator clicks the "Export QTI package" action on `ItemBankDetail`
@@ -833,6 +779,8 @@ The system MUST support exporting an `ItemBank` and its `Item`s as a QTI 2.1 pac
 
 #### Scenario: An item stored under the old label is exported with the QTI 2.1 namespace
 
+@e2e exclude pure data rule: what the register stores (schema fields, defaults, invariants), no screen of its own
+
 - **GIVEN** an Item whose `qtiBody` is `assessmentItem` markup in the namespace `http://www.imsglobal.org/xsd/imsqtiasi_v3p0`
 - **WHEN** its ItemBank is exported
 - **THEN** the exported item XML carries `http://www.imsglobal.org/xsd/imsqti_v2p1`
@@ -879,6 +827,8 @@ An attempt a learner starts or saves through the app, not the portal, MUST be he
 - **AND** the screen says the attempts are used
 
 #### Scenario: The server starts the clock
+
+@e2e exclude security or timing property enforced on the server, not observable in the page
 
 - **GIVEN** a test with `maxAttempts: 3` and one earlier attempt by the learner
 - **WHEN** the screen creates an attempt with `startedAt` in the future and `attemptNumber: 1`

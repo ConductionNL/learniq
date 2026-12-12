@@ -156,15 +156,11 @@ compliant/green unless `verified: true`.
 
 #### Scenario: The disclosure page lists every Hermiq-governed feature with its locality verdict
 
-- @e2e exclude spec-only proposal, not built yet
-
 - **GIVEN** Hermiq is installed with the `assessment-ai-proctor-review` feature registered
 - **WHEN** any signed-in user opens the AI processing disclosure page
 - **THEN** the feature is listed with its DPO/lifecycle state, its AVG processing-activity fields, and its locality verdict badge
 
 #### Scenario: An unverified locality never renders as compliant
-
-- @e2e exclude spec-only proposal, not built yet
 
 - **GIVEN** the active Hermiq provider classifies as `unverified`
 - **AND** the school's `SovereigntyPolicy` is `third-country-allowed` (the feature is therefore allowed to run)
@@ -187,15 +183,11 @@ every signed-in user SHALL link to it, without a role gate.
 
 #### Scenario: A student finds the disclosure in the navigation
 
-- @e2e exclude spec-only proposal, not built yet
-
 - **GIVEN** a signed-in student without the `admin` or `compliance-officer` role
 - **WHEN** they scan the navigation menu
 - **THEN** an entry reaches the AI processing disclosure page, which opens read-only
 
 #### Scenario: An admin finds the same entry
-
-- @e2e exclude spec-only proposal, not built yet
 
 - **GIVEN** an admin or compliance-officer signed in
 - **WHEN** they scan the navigation menu
@@ -211,15 +203,11 @@ composed facts (features, processing-activity fields and verdict badges) SHALL N
 
 #### Scenario: An admin explains a feature in the school's own words
 
-- @e2e exclude spec-only proposal, not built yet
-
 - **GIVEN** an admin on the AI processing disclosure page
 - **WHEN** they write an explanation for `assessment-ai-proctor-review` and a contact address, and save
 - **THEN** every reader of the page sees that explanation beside the feature and the contact at the top
 
 #### Scenario: A reader cannot edit
-
-- @e2e exclude spec-only proposal, not built yet
 
 - **GIVEN** a student on the AI processing disclosure page
 - **WHEN** the page renders
@@ -227,8 +215,6 @@ composed facts (features, processing-activity fields and verdict badges) SHALL N
 - **AND** a write to the school's disclosure text from that account is refused
 
 #### Scenario: Verdicts are not editable
-
-- @e2e exclude spec-only proposal, not built yet
 
 - **WHEN** an admin edits the school's disclosure text
 - **THEN** the verdict badges and processing-activity fields stay as composed, with no control to change them

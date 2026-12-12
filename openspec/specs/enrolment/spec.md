@@ -9,8 +9,6 @@ created: 2026-05-11
 
 # Enrolment
 
-@e2e exclude Pure backend/data-model spec. All requirements define OpenRegister schema shapes, prerequisite validation, and Studielink/Edukoppeling integration — no `#### Scenario:` headings exist in this spec.
-
 ## Purpose
 Enrolment is the gateway from identity to learning record. For HE, Studielink integration is mandatory (insight #4); for corporate L&D, bulk-enrol of cohorts is the #1 line-manager workflow (5 high-priority stories). Without enrolment, every downstream capability — assessment, certification, compliance audit — has no subject.
 
@@ -92,6 +90,9 @@ infrastructure faults and fails closed only on an actually-unmet, successfully-c
 The system MUST provision an LMS account within 60 seconds of an HE enrolment via Studielink.
 
 #### Scenario: Provision an account on Studielink intake
+
+@e2e exclude external system: needs the outside party's service, which a browser test cannot stand up
+
 - **GIVEN** a Studielink enrolment received via the Edukoppeling adapter
 - **WHEN** it parses successfully
 - **THEN** the system creates the Learner and Enrolment objects and provisions an LMS account within 60 seconds
@@ -127,7 +128,6 @@ created or updated — not via a `TimedJob` (ADR-022).
 - **GIVEN** a learner with an active `Enrolment` whose `progressPercent` is `40`
 - **WHEN** they open their My-learning dashboard
 - **THEN** the enrolment's progress is shown as a percentage, sourced from `Enrolment.progressPercent`
-<!-- @e2e exclude Requires a seeded learner session with existing LessonCompletion data on the single-admin scholiq e2e harness, which cannot provision a second per-test learner identity; covered by the manual-completion scenario in progress-tracking.spec.ts instead, which exercises the same progressPercent field end-to-end from a single admin session. -->
 
 ### Requirement: Persist AdmissionsRound and Application domain objects in OpenRegister
 
@@ -322,6 +322,9 @@ coordinator's queue of applications needing intake scheduling or a decision, cro
 - **THEN** all three persist on the `Enrolment` object, independent of the `Cohort` it may later reference
 
 #### Scenario: A pre-existing Enrolment without these fields is unaffected
+
+@e2e exclude server-side listener or upgrade step: a write-time stamp or repair with no page of its own
+
 - **GIVEN** a pre-existing `Enrolment` row with none of the three fields set
 - **WHEN** it is read
 - **THEN** each resolves to `null` and the existing `learnerId`/`courseId`/`source`/lifecycle fields are unchanged
@@ -459,6 +462,8 @@ pipeline) MUST declare `SchoolAdvies`/`SchoolAdviesDetail` index+detail pages, f
 MUST be no PHP CRUD controller.
 
 #### Scenario: Pages are manifest-declared
+
+@e2e exclude code-structure rule: the manifest declares the pages; each page's behaviour is its own scenario
 
 <!-- @e2e tests/e2e/spec-coverage/enrolment.spec.ts -->
 
@@ -727,7 +732,6 @@ A school MUST be able to offer keuzedelen per period with code, name, study load
 - **GIVEN** the keuzedelen of period 3 can be chosen until 16 October
 - **WHEN** Milan's coach opens his page on 5 October
 - **THEN** it reads "Keuzedeel periode 3: Nog niet gekozen, kan tot 16 oktober"
-- @e2e exclude staff screen; spec-only proposal
 
 ### Requirement: A student's exam progress reads in words
 
@@ -737,7 +741,6 @@ A student MUST carry the number of exam components passed out of those in her ex
 - **GIVEN** Milan passed 3 of 11 components and NE-3F-CE is on 3 November
 - **WHEN** his page is read
 - **THEN** it shows "3 van 11 examenonderdelen behaald" and "Volgende: NE-3F-CE op 3 november"
-- @e2e exclude as above
 
 ### Requirement: Classes from the student administration land as cohorts
 
@@ -745,11 +748,15 @@ When integriq hands learniq `class-roster` records, the system MUST upsert one `
 
 #### Scenario: A new class arrives
 
+@e2e exclude background job or trigger: it runs server-side on a schedule or an event, with no page to drive
+
 - **GIVEN** no cohort with external id `mag-3hvb-2026`
 - **WHEN** integriq hands over class 3HV-B with that id and 27 pupils
 - **THEN** a cohort 3HV-B exists with those 27 learners and `externalSource: magister`
 
 #### Scenario: A pupil learniq does not know
+
+@e2e exclude background job or trigger: it runs server-side on a schedule or an event, with no page to drive
 
 - **GIVEN** a class record with a member whose ECK iD matches no learner profile
 - **WHEN** the record is landed
@@ -761,11 +768,15 @@ When a synced cohort's members change, the system MUST give each new member the 
 
 #### Scenario: A pupil joins in November
 
+@e2e exclude background job or trigger: it runs server-side on a schedule or an event, with no page to drive
+
 - **GIVEN** synced cohort 3HV-B with a course enrolment for every member
 - **WHEN** the next sync adds Daan to 3HV-B
 - **THEN** Daan has an active enrolment for that course with source `roster-sync`
 
 #### Scenario: A pupil moves to another class
+
+@e2e exclude background job or trigger: it runs server-side on a schedule or an event, with no page to drive
 
 - **GIVEN** Yara is a member of 3HV-B with an active enrolment for its course
 - **WHEN** the next sync moves her to 3HV-C
@@ -793,6 +804,8 @@ On a cohort with `externalSource`, the system MUST refuse a manual change to nam
 The groups page MUST show when classes were last synced, from which source and how many changes the run made, and MUST show the reason when the last run failed.
 
 #### Scenario: A morning sync
+
+@e2e exclude background job or trigger: it runs server-side on a schedule or an event, with no page to drive
 
 - **GIVEN** a sync from Magister at 07.00 that changed 3 memberships
 - **WHEN** a coordinator opens Groepen

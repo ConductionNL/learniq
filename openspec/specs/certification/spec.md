@@ -9,8 +9,6 @@ created: 2026-05-11
 
 # Certification & Digital Credentials
 
-@e2e exclude Pure backend/data-model spec. All requirements define OpenRegister schema shapes and scheduled expiry jobs — no `#### Scenario:` headings exist in this spec.
-
 ## Purpose
 "Certification management" and "Credential management" are both top-10 canonical features (153 demand). Insight #10: "EDCI / Europass digital credentials open the diploma + microcredential market." Insight #11: "Dutch government spends €250M+ annually on employee training" — every euro requires a defensible record. Five `compliance-training` and `government-training` stories pivot on issuing, expiring, and renewing credentials.
 
@@ -59,6 +57,9 @@ server-resolved bound tenant is rejected (403) before any key-management call is
 The system MUST detect expiries on a daily schedule and dispatch tiered notifications.
 
 #### Scenario: Daily expiry detection dispatches tiered notifications
+
+@e2e exclude background job or trigger: it runs server-side on a schedule or an event, with no page to drive
+
 - **GIVEN** certifications carrying expiry dates
 - **WHEN** the daily expiry-detection schedule runs
 - **THEN** expiries are detected and tiered notifications are dispatched at 90/60/30 days to learners, managers, and compliance officers
@@ -80,6 +81,8 @@ affected by a version bump, not a single-object transition listener. This is
 a named, open gap, not a silent omission.
 
 #### Scenario: Auto-enrol on credential expiry
+
+@e2e exclude background job or trigger: it runs server-side on a schedule or an event, with no page to drive
 
 - **GIVEN** a previously certified learner whose `Credential` transitions `issued` → `expired`
 - **WHEN** the `expire` transition is applied
@@ -378,7 +381,6 @@ For a course day whose exam is taken by an external examining body, learniq MUST
 - **GIVEN** the exam of Thursday 8 October closes Wednesday 12.00 and Youssef El Amrani has no birth date
 - **WHEN** the administration opens Today on Monday
 - **THEN** the card reads "10 van de 11 deelnemers zijn compleet" and names Youssef, and Linda Jansen has the task "Geboortedatum invullen"
-- @e2e exclude staff screen; spec-only proposal
 
 ### Requirement: The certificates of a finished course day are issued in one action
 
@@ -388,7 +390,6 @@ For a course day in rounding off, a member of the administration MUST be able to
 - **GIVEN** 11 participants, 10 passed and 1 without a result
 - **WHEN** Rob Maas issues the certificates of that day
 - **THEN** 10 certificates are issued and the participant without a result is named
-- @e2e exclude as above
 
 ### Requirement: A certificate shows the days left before it lapses
 
@@ -456,11 +457,15 @@ Every issued `Credential` SHALL carry a `verificationUrl` that points at `GET /a
 
 #### Scenario: Guessing ids is slowed down
 
+@e2e exclude security or timing property enforced on the server, not observable in the page
+
 - **GIVEN** an anonymous caller
 - **WHEN** the caller requests ids that do not exist, one after another
 - **THEN** each answers 404 and the brute-force throttle slows the next request
 
 #### Scenario: An unknown id reveals no name
+
+@e2e exclude API-only: a refusal or contract of the HTTP endpoint that no screen exposes; belongs to Newman
 
 - **GIVEN** an anonymous caller
 - **WHEN** the caller requests an id that does not exist
@@ -472,11 +477,15 @@ An administrator SHALL be able to rotate the school's credential signing key. Ro
 
 #### Scenario: A certificate from before the rotation
 
+@e2e exclude security or timing property enforced on the server, not observable in the page
+
 - **GIVEN** a certificate signed in 2025 with the key that was active then
 - **WHEN** the administrator rotates the key and an employer checks the certificate afterwards
 - **THEN** the answer says valid
 
 #### Scenario: A certificate after the rotation
+
+@e2e exclude security or timing property enforced on the server, not observable in the page
 
 - **GIVEN** a rotated key
 - **WHEN** a new certificate is issued
@@ -650,7 +659,6 @@ On `CredentialDetail`, a section MUST show the holder (the user whose id is `lea
 - **GIVEN** a learner whose certificate has no wallet offer
 - **WHEN** the learner opens it
 - **THEN** the section says "Ask your school to put this certificate in your wallet."
-- @e2e exclude needs a learner session; covered by tests/unit-js/credentialWalletOffer.test.mjs
 
 #### Scenario: Staff do not get the QR code
 
@@ -681,6 +689,8 @@ A `Course` MUST be able to carry a `certificateTemplateSlug` that names a filinq
 - **THEN** the course stores `certificateTemplateSlug: vca-basis`
 
 #### Scenario: A course that still carries only the old path keeps issuing
+
+@e2e exclude server-side listener or upgrade step: a write-time stamp or repair with no page of its own
 
 - **GIVEN** a course with `certificateTemplate` set to a file path and no `certificateTemplateSlug`
 - **WHEN** a learner completes the course

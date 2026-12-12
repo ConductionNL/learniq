@@ -256,14 +256,12 @@ The staff list of pupils of a group MUST offer the columns its school kind decla
 - **GIVEN** Lina has a dentist appointment until 11.30 and Hamza was reported ill
 - **WHEN** Daan opens the list of groep 7
 - **THEN** Lina's Vandaag reads "Tandarts tot 11.30", Hamza's "Ziek gemeld", and the view "Afwezig vandaag" reads 2
-- @e2e exclude staff screen; spec-only proposal
 
 #### Scenario: The mentor's list of a vo school reads as board vaartveld/LqList
 - **GIVEN** the vo segment and Sanne, mentor of H4b, whose pupil Lisa has three insufficient grades, was absent one day and late twice, and booked no mentor talk
 - **WHEN** Sanne opens the list of her group
 - **THEN** the page is titled "Leerlingen" and offers "Mentorklas", "Al mijn klassen", "Met een signaal", "Afwezig vandaag" and "Nog geen gesprek", each with its count, and no Add, import or delete
 - **AND** Lisa's row reads the pill "3 vakken onvoldoende", "97%" with "1 dag afwezig, 2 keer te laat" under it, her average with one decimal ("5,4") and "Nog niet gekozen"; a booked talk reads "di 13 okt, 16:10 uur", an open attendance flag "Afwezig zonder melding" in the error colour, and a pupil without a signal "Geen"
-- @e2e exclude staff screen as above
 
 #### Scenario: The mentor opens her mentor class and all her classes
 - **GIVEN** the vo segment and Sanne, mentor of H4b (27 pupils, 5 with a signal), who also teaches 4V1 and 5H2
@@ -271,7 +269,6 @@ The staff list of pupils of a group MUST offer the columns its school kind decla
 - **THEN** it lists H4b, the group she mentors, even when another of her groups sorts first, and the line under the title reads "Uw mentorklas H4b: 27 leerlingen, 5 met een signaal" (a group she does not mentor: "Klas 4V1: …"; the counts in the reader's plural forms)
 - **WHEN** she picks "Al mijn klassen"
 - **THEN** the list holds the pupils of every group she may open, each pupil once, and the view's count is that number
-- @e2e exclude staff screen as above
 
 ### Requirement: The pupil's page opens with a header, one next step and the people around the pupil
 
@@ -281,7 +278,6 @@ The pupil's page MUST open with the pupil's name, a state pill, group, age and n
 - **GIVEN** Fatima booked 18.00 on 29 October and Daan confirmed it
 - **WHEN** Daan opens Vera's page
 - **THEN** "Wat nu?" reads "Oudergesprek op donderdag 29 oktober, 18.00 uur" with "De tijd is gekozen door Fatima Hulstkamp en door u bevestigd"
-- @e2e exclude staff screen; spec-only proposal
 
 
 #### Scenario: A vo pupil's key figures as board vaartveld/LqDetail draws them
@@ -294,7 +290,6 @@ The pupil's page MUST open with the pupil's name, a state pill, group, age and n
 - **AND** a fourth tile reads "Open huiswerk 1 · Leesverslag inleveren, vandaag": her published work due today or earlier that she has not handed in (a hand-in submitted, late or returned closes it; a test, an assignment with a curriculum plan component, is no homework), naming the open work due last with "vandaag" or "sinds <dag>"; with nothing open it reads "0 · Niets open"
 - **AND** the side column opens with "Ouder of verzorger": each guardian of her profile (guardianRefs) by name with initials and "Heeft gezag" or "Geen gezag", above the people around her; a pupil without a linked guardian reads "Er is nog geen ouder of verzorger gekoppeld" (GET /api/pupils/{id}/page answers `guardians`)
 - **AND** after "Cijfers per vak" the Overview shows "Notities van docenten" ("Alleen zichtbaar voor het team"): her dossier notes the team may read (confidentiality team-visible) plus the reader's own of any tier, the newest three in the order they were written, each with the author's initials, a line "Mehmet Demir, Wiskunde A · do 1 okt" naming the subject the author teaches her group (the author alone when they teach it nothing, "U" for the reader's own note) and the note; a care-team-only or private note of someone else never shows there; with none it reads "Nog geen notities van docenten" (GET /api/pupils/{id}/page answers `notes`)
-- @e2e exclude staff screen as above
 
 ### Requirement: The pupil's page shows her attendance this school year per week
 
@@ -305,7 +300,6 @@ The vo pupil's page MUST show a card "Aanwezigheid dit schooljaar" (board vaartv
 - **WHEN** her mentor opens Fenna's page in week 50
 - **THEN** the card shows Week 34 to Week 50 under "ma di wo do vr", a G on the sick day and an L on each late day, today outlined and the rest of week 50 blank
 - **AND** the legend reads "G · 1 dag geoorloofd afwezig: Ziek gemeld door ouder" and "L · 2 keer te laat: Te laat in het eerste uur", above "Geen uren zonder melding"
-- @e2e exclude staff screen as above
 
 ### Requirement: The conversation with the guardians is on the pupil's page
 

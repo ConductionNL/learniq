@@ -9,8 +9,6 @@ created: 2026-05-11
 
 # Compliance Training & Audit
 
-@e2e exclude Pure backend/data-model spec. Requirements define OpenRegister schema shapes, the signed evidence log, the coverage predicate, and ZIP export; the few scenarios are backend/lifecycle behaviours individually annotated `@e2e exclude`.
-
 ## Purpose
 
 Deliver Scholiq's wedge promise: audience-targeted bulk-enrolment in mandatory compliance training, signed attestation capture with full provenance, an append-only signed evidence log, a live coverage % per regulation, and an audit-ready ZIP export per regulation and date range. Coverage counts a learner as covered when they hold a signed Attestation, a valid Credential, OR a verified external-training record for the regulation, and the audit pack carries each evidence class distinctly.

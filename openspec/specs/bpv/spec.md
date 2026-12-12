@@ -447,13 +447,11 @@ A `bpv-placement` MUST carry a phase derived from its company, POK signatures, p
 - **GIVEN** Milan's placement is in agreement and Bakker Techniek BV signs the POK as the last party
 - **WHEN** the signature is saved
 - **THEN** the placement moves to running without anyone dragging it
-- @e2e exclude spec-only proposal; derivation asserted in unit tests
 
 #### Scenario: Late in words
 - **GIVEN** a placement still searching two weeks after the BPV period began
 - **WHEN** the board shows its card
 - **THEN** the card reads "2 weken te laat"
-- @e2e exclude as above
 
 ### Requirement: A school coach plans visits, and the company agrees the date
 
@@ -473,7 +471,6 @@ The BPV-begeleider view of Today MUST show her First today (a student without a 
 - **GIVEN** Daan Smits's BPV period started and he has no company
 - **WHEN** Ruud Hermans opens Today as BPV-begeleider
 - **THEN** the card reads "Daan Smits (MT2A) heeft nog geen BPV-plek"
-- @e2e exclude staff screen; spec-only proposal
 
 ### Requirement: A week of BPV hours holds its days
 

@@ -156,7 +156,6 @@ The system MUST NOT expose an `App health` page or menu entry inside the Scholiq
 The system MUST land each user on the role-aware dashboard (route `/`, component `ScholiqDashboards`) at app root. The sidebar MUST show it as its first item, "Vandaag", in an unlabelled top block with "Mijn leren" (and "Groepen" for the roles that teach groups). The remaining items MUST sit in labelled groups named after what the role works on: "Onderwijs", then "Leerlingen" for the roles that work with pupils. No `Insight` group, and no `Dashboard`, `Learning` or `People` parent, MUST appear in the sidebar. The labels above are the Dutch ones the board `learniq/LqDashboard` draws.
 
 #### Scenario: A teacher sees the top block and two groups
-@e2e exclude Menu layout; pinned by the manifest unit test against the drawn sidebar of learniq/LqDashboard, not a browser-observable behaviour of its own.
 - **GIVEN** an authenticated teacher opens the app
 - **WHEN** the sidebar renders
 - **THEN** its unlabelled top block reads "Vandaag", "Mijn leren", "Groepen"
@@ -164,7 +163,6 @@ The system MUST land each user on the role-aware dashboard (route `/`, component
 - **AND** no `Insight` group and no `Dashboard`, `Learning` or `People` parent is shown
 
 #### Scenario: App root lands on Vandaag
-@e2e exclude Menu layout; pinned by the manifest unit test against the drawn sidebar of learniq/LqDashboard, not a browser-observable behaviour of its own.
 - **GIVEN** an authenticated user
 - **WHEN** they open the app root
 - **THEN** the role-aware `ScholiqDashboards` page renders and the active sidebar item is "Vandaag"
@@ -173,14 +171,12 @@ The system MUST land each user on the role-aware dashboard (route `/`, component
 The "Onderwijs" group MUST list its items one level deep: no item in it MUST be a navigable parent or carry a disclosure control. For a teacher the group reads "Mijn rooster", "Lessen en opdrachten", "Cijfers"; for a learner it reads "Mijn rooster", "Cursuscatalogus", "Mijn leerdossier", "Inchecken", "Mijn werkgroepen", "Mijn evaluaties", "Keuzelessen", "Vakken kiezen". The former Learning leaves (`Courses`, `Curriculum`, `LearningPlans`, `Assignments`, `Assessments`, `Grades`) that no drawn item opens MUST stay routable and MUST be reachable as a card or link on the page of the item that covers them. The `LearningCards` tile-grid landing stays retired.
 
 #### Scenario: The teacher's Onderwijs group has no sub-items
-@e2e exclude Menu layout; pinned by the manifest unit test against the drawn sidebar of learniq/LqDashboard, not a browser-observable behaviour of its own.
 - **GIVEN** an authenticated teacher opens the app
 - **WHEN** the sidebar renders
 - **THEN** the group "Onderwijs" lists "Mijn rooster", "Lessen en opdrachten" and "Cijfers"
 - **AND** none of them shows a disclosure control
 
 #### Scenario: A former Learning leaf still opens
-@e2e exclude Menu layout; pinned by the manifest unit test against the drawn sidebar of learniq/LqDashboard, not a browser-observable behaviour of its own.
 - **GIVEN** the sidebar shows no item for `Courses`
 - **WHEN** a user opens `/courses` directly
 - **THEN** the courses page renders without error
@@ -189,14 +185,12 @@ The "Onderwijs" group MUST list its items one level deep: no item in it MUST be 
 The "Leerlingen" group MUST list its items one level deep, with no navigable parent and no disclosure control, and MUST only render for the roles the boards draw it for. For a teacher, coordinator or study adviser it reads "Leerlingen", "Aanwezigheid", "Voortgang", "Zorg en dossier"; for hr and administrators "Leerlingen", "Aanwezigheid", "Personen", "Compliance"; for a compliance officer "Compliance"; for a team lead "Voortgang", "Aanmeldverzoeken"; for a confidential counsellor or care coordinator "Vertrouwelijke notities", "Vertrouwelijke meldingen". The former People leaves (`LearnerProfilesMenu`, `Enrolments`, `Attendance`, `Credentials`) MUST stay routable; the ones no drawn item opens MUST be reachable as a card or link on the page of the item that covers them. The `PeopleCards` tile-grid landing stays retired.
 
 #### Scenario: The teacher's Leerlingen group has no sub-items
-@e2e exclude Menu layout; pinned by the manifest unit test against the drawn sidebar of learniq/LqDashboard, not a browser-observable behaviour of its own.
 - **GIVEN** an authenticated teacher opens the app
 - **WHEN** the sidebar renders
 - **THEN** the group "Leerlingen" lists "Leerlingen", "Aanwezigheid", "Voortgang" and "Zorg en dossier"
 - **AND** none of them shows a disclosure control
 
 #### Scenario: A learner has no Leerlingen group
-@e2e exclude Menu layout; pinned by the manifest unit test against the drawn sidebar of learniq/LqDashboard, not a browser-observable behaviour of its own.
 - **GIVEN** an authenticated learner opens the app
 - **WHEN** the sidebar renders
 - **THEN** it shows the top block and the group "Onderwijs" only
@@ -205,7 +199,6 @@ The "Leerlingen" group MUST list its items one level deep, with no navigable par
 The `FeaturesRoadmapMenu` entry MUST stay in `src/menu-layout.json#settingsSection`. The foldout MUST show it as "Functies en roadmap" under "Over de app", next to "Marktplaats". The footer of the sidebar MUST hold only "Hulp en uitleg".
 
 #### Scenario: Features & roadmap renders in the foldout
-<!-- @e2e exclude Menu layout; pinned by the manifest unit test against the drawn foldout of learniq/LqSchoolYear, not a browser-observable behaviour of its own. -->
 - **GIVEN** an authenticated user opens the Learniq app
 - **WHEN** they open the settings foldout
 - **THEN** "Functies en roadmap" appears under "Over de app", next to "Marktplaats"
@@ -215,7 +208,6 @@ The `FeaturesRoadmapMenu` entry MUST stay in `src/menu-layout.json#settingsSecti
 The `Rollover` entry (route `RolloverWizard`, admin-gated) MUST be added to `src/menu-layout.json#settingsSection` so it renders inside the settings foldout rather than as a top-level item. The foldout MUST show it as "Jaarovergang" under "De app inrichten".
 
 #### Scenario: Rollover renders in the settings foldout for an admin
-<!-- @e2e exclude Menu layout; pinned by the manifest unit test against the drawn foldout of learniq/LqSchoolYear, not a browser-observable behaviour of its own. -->
 - **GIVEN** an authenticated admin user opens the Learniq app
 - **WHEN** they open the settings foldout
 - **THEN** "Jaarovergang" appears under "De app inrichten"
@@ -253,7 +245,6 @@ The main sidebar SHALL show, for each primary role, exactly the items its board 
 
 #### Scenario: A teacher's sidebar holds ten items in three blocks
 
-@e2e exclude Menu layout; pinned by the manifest unit test against the drawn sidebar of learniq/LqDashboard, not a browser-observable behaviour of its own.
 - GIVEN the effective manifest computed by `buildManifest()` for a teacher
 - WHEN the main sidebar items (not footer, not settings) are counted
 - THEN there are exactly 10, in the blocks and order of the table's teacher row
@@ -286,14 +277,12 @@ The sidebar SHALL group items one level deep: a group label ("Onderwijs", "Leerl
 
 #### Scenario: No sidebar item has children of its own
 
-@e2e exclude Menu layout; pinned by the manifest unit test against the drawn sidebar of learniq/LqDashboard, not a browser-observable behaviour of its own.
 - GIVEN the effective manifest after this change
 - WHEN the items under "Onderwijs" and "Leerlingen" are inspected
 - THEN none of them has a `children[]` array
 
 #### Scenario: A former engagement page still opens
 
-@e2e exclude Menu layout; pinned by the manifest unit test against the drawn sidebar of learniq/LqDashboard, not a browser-observable behaviour of its own.
 - GIVEN the sidebar shows no item for `Leaderboard`
 - WHEN a user opens its route directly
 - THEN the page renders without error
@@ -355,19 +344,16 @@ The effective manifest produced by `buildManifest(base, fragments, menuLayout)` 
 The menu MUST offer the absence reports list (`ExcuseRequests`) exactly once to every primary role whose group `ExcuseRequest` grants read (`instructor`, `coordinator`, `administration-manager`, `compliance-officer`) and to `admin`, and to no other role. The entry MUST stay visible on every install that did not choose the `corporate` segment.
 
 #### Scenario: A group teacher opens the absence reports from the menu
-@e2e exclude Menu gating; pinned by tests/unit-js/absenceReportsMenu.test.mjs (every role that reads absence reports finds them in the menu, once), built with the library's buildManifest and visibleIf evaluator.
 - **GIVEN** `po-leerkracht-09` is a group teacher in a primary school
 - **WHEN** they open "Aanwezigheid" in the group "Leerlingen"
 - **THEN** it lists "Afwezigheidsmeldingen", which opens `/attendance/excuses`
 
 #### Scenario: A compliance officer finds the reports under Compliance
-@e2e exclude Menu gating; pinned by tests/unit-js/absenceReportsMenu.test.mjs (every role that reads absence reports finds them in the menu, once).
 - **GIVEN** a compliance officer, whose group "Leerlingen" holds only "Compliance"
 - **WHEN** they open "Compliance"
 - **THEN** it lists "Afwezigheidsmeldingen"
 
 #### Scenario: Roles without read access get no entry
-@e2e exclude Menu gating; pinned by tests/unit-js/absenceReportsMenu.test.mjs (roles the register does not let read a report get no entry; every school segment shows the entry).
 - **GIVEN** a user whose primary role is `hr`, `team-lead`, `learner` or `guardian`, or a school that chose `corporate`
 - **WHEN** they open the menu
 - **THEN** no entry opens the absence reports
@@ -377,14 +363,12 @@ The menu MUST offer the absence reports list (`ExcuseRequests`) exactly once to 
 learniq MUST build a simple structure and a full structure from the same manifest and the same fragments. The full structure MUST be exactly what `buildManifest` makes from the manifest, the fragments and `src/menu-layout.json`. Neither structure may add or remove a page or a route.
 
 #### Scenario: The full structure is unchanged
-@e2e exclude An equality between two built manifests, asserted in tests/unit-js/structureProfile.test.mjs against the library's real buildManifest.
 - **GIVEN** `menu_structure` is `full`
 - **WHEN** the manifest is built
 - **THEN** it MUST equal what `buildManifest` makes from the manifest, the fragments and `src/menu-layout.json`
 - **AND** the menu MUST count 108 entries: 100 in the main list, 4 in the footer and 4 in settings
 
 #### Scenario: Every page keeps its route
-@e2e exclude A comparison of two page lists, asserted in tests/unit-js/structureProfile.test.mjs.
 - **GIVEN** either structure
 - **WHEN** the manifest is built
 - **THEN** it MUST hold the same 350 pages, with the same ids, in the same order
@@ -400,25 +384,21 @@ In the simple structure the main menu MUST be flat and MUST sit under the captio
 - **AND** it MUST NOT show Courses, Assignments, Today's register or Enrolments as menu entries
 
 #### Scenario: A teacher sees the teacher's ten
-@e2e exclude Menu gating per role; asserted in tests/unit-js/structureProfile.test.mjs, which builds the menu with the library's buildManifest and visibleIf evaluator for every role.
 - **GIVEN** a user whose primary role is `instructor`
 - **WHEN** the simple menu is built
 - **THEN** it MUST show Dashboard, My learning, Groups, My timetable, Lessons and assignments, Grades, Learners, Attendance, Progress and Care and dossier, and nothing else in the main list
 
 #### Scenario: A learner keeps their own entries
-@e2e exclude Menu gating per role; asserted in tests/unit-js/structureProfile.test.mjs.
 - **GIVEN** a user whose primary role is `learner`
 - **WHEN** the simple menu is built
 - **THEN** it MUST show Dashboard, My learning, My timetable, Course catalogue, My learning record, Check in, My work groups, My evaluations, Optional lessons and Pick electives
 
 #### Scenario: No role goes over the ceiling in any segment
-@e2e exclude A count over ten roles and seven workspace states; asserted in tests/unit-js/structureProfile.test.mjs.
 - **GIVEN** any primary role and any chosen segment, or none
 - **WHEN** the simple menu is built
 - **THEN** the role MUST see at most ten main entries, an administrator at most twelve
 
 #### Scenario: The simple menu never widens a gate
-@e2e exclude A comparison of two built menus per role; asserted in tests/unit-js/structureProfile.test.mjs.
 - **GIVEN** any primary role
 - **WHEN** both menus are built
 - **THEN** every page a simple menu entry opens for that role MUST be a page the full menu opens for that role, except Cohorts, which had no entry
@@ -434,20 +414,17 @@ Every entry the full menu offers a role MUST, in the simple structure, be in the
 - **AND** a page that left the menu MUST still open by its own address
 
 #### Scenario: The set-up lists are in settings
-@e2e exclude A reading of the built menu; asserted in tests/unit-js/structureProfile.test.mjs.
 - **GIVEN** the simple structure
 - **WHEN** the manifest is built
 - **THEN** the settings section MUST hold what it holds in the full structure
 - **AND** it MUST hold the templates, periods, rooms, screens, locations, schools, staff, fees, rounds and the import, export and exchange tools
 
 #### Scenario: The links exist in the simple structure only
-@e2e exclude A comparison of two built pages; asserted in tests/unit-js/structureProfile.test.mjs.
 - **GIVEN** the full structure
 - **WHEN** the manifest is built
 - **THEN** every page MUST equal the manifest's page
 
 #### Scenario: An unlinked entry is named
-@e2e exclude An exact comparison per role; asserted in tests/unit-js/structureProfile.test.mjs.
 - **GIVEN** a role and an entry of the full menu that nothing in the simple structure links for that role
 - **WHEN** the test runs
 - **THEN** the entry MUST be in the list of unlinked entries for that role
@@ -486,7 +463,6 @@ learniq MUST show the simple structure unless the app setting `menu_structure` h
 A structure profile MAY overlay a page by id. An overlay that names a page the manifest does not have MUST be skipped and reported. In this change an overlay MUST only append header links to a list page or cards to the Reports page, and each link MUST name an existing page whose address needs no parameter.
 
 #### Scenario: An overlay only appends
-@e2e exclude A comparison of built pages; asserted in tests/unit-js/structureProfile.test.mjs.
 - **GIVEN** the simple structure
 - **WHEN** a page with an overlay is built
 - **THEN** every item the page had MUST still be there, unchanged and in the same place
@@ -496,13 +472,11 @@ A structure profile MAY overlay a page by id. An overlay that names a page the m
 In the simple structure the navigation MUST open with a brand block (the instance's logo, the app name and the instance's name as caption) and, for the roles the Today dashboard is for, a primary button that opens the register of today. The instance's name MUST come from the theming capabilities at boot, and the logo MUST be the active set's emblem (thematiq's `nldesign.logos.emblem`) or, without one, the theming logo; the app MUST NOT name a school. A value the instance does not answer MUST stay empty. A reader the button's gate does not pass for, or whose gate nothing can judge, MUST NOT get the button. The full structure MUST keep the navigation without them.
 
 #### Scenario: The brand block names the instance
-@e2e exclude A reading of the built nav, asserted in structureProfile.test.mjs.
 - **GIVEN** the simple structure on an instance whose theming capabilities name it
 - **WHEN** the manifest is built
 - **THEN** `nav.brand` MUST carry the app name, the instance's name as caption and its logo
 
 #### Scenario: The button follows the role
-@e2e exclude A reading of the built nav per role, asserted in structureProfile.test.mjs.
 - **GIVEN** the simple structure
 - **WHEN** the manifest is built for a teacher
 - **THEN** `nav.primaryAction` MUST open the Today's register page
@@ -510,13 +484,11 @@ In the simple structure the navigation MUST open with a brand block (the instanc
 - **THEN** there MUST be no `nav.primaryAction`
 
 #### Scenario: The instance has no theming answer
-@e2e exclude A reading of the built nav, asserted in structureProfile.test.mjs.
 - **GIVEN** the simple structure on an instance without theming capabilities
 - **WHEN** the manifest is built
 - **THEN** the caption and the logo MUST be empty strings, not a guess
 
 #### Scenario: The brand block shows the emblem, not the wordmark
-@e2e exclude A reading of the built nav, asserted in the structure profile unit tests.
 - **GIVEN** the simple structure on an instance whose thematiq set ships an emblem
 - **WHEN** the manifest is built
 - **THEN** `nav.brand.logo` MUST be that emblem

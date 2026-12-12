@@ -11,7 +11,6 @@ Consolidates Scholiq's AI surfaces into a single interactive "Assistant" navigat
 
 ### Requirement: REQ-SAI-005 — The system SHALL NOT present an inherited Assistant AI-chat surface
 The system SHALL NOT present the inherited generic "Assistant" AI-chat surface. Specifically: `src/manifest.json.menu[]` SHALL contain no entry with `id: "AssistantMenu"`; `src/manifest.json.pages[]` SHALL contain no page with `id: "Assistant"` (`route: "/assistant"`, `type: "chat"`); `src/menu-layout.json#settingsSection` SHALL NOT list `AssistantMenu`; and consequently the nc-vue `CnAppRoot` floating "Open AI chat" FAB — which renders only while a `type: "chat"` page is declared — SHALL NOT be rendered. This removal does not touch the EU AI Act `AiFeature` governance register.
-<!-- @e2e exclude Absence / static-manifest / nc-vue-FAB assertions — verified by the manifest unit test (no `AssistantMenu` menu id, no `Assistant` page, no `AssistantMenu` in settingsSection) and an in-browser check of the removed FAB at apply; not positive route-smoke DOM behaviours. -->
 
 #### Scenario: Assistant menu entry is absent
 - **GIVEN** the parsed `src/manifest.json`
@@ -48,7 +47,6 @@ The system SHALL surface EU AI Act AI-feature governance from the Nextcloud **Ad
 - **GIVEN** the Scholiq Admin Settings page is open
 - **WHEN** the AVG Art. 30 processing register is rendered
 - **THEN** the `scholiq-ai-features` AI-assisted learning processing block remains visible
-<!-- @e2e exclude Hermiq-presence branching + Settings deep-link + AVG-block presence — verified by the settings unit/build check and an in-browser check at apply (Hermiq installed vs absent); not positive route-smoke DOM behaviours in the scholiq e2e. -->
 
 ### Requirement: REQ-SAI-006 — The system SHALL delegate AI-feature governance to Hermiq
 The system SHALL NOT maintain a local EU AI Act AI-feature governance register. Specifically: `src/manifest.json.pages[]` SHALL contain no `AiFeatures` (`/ai-features`) or `AiFeatureDetail` (`/ai-features/:id`) page; `lib/Lifecycle/AiFeatureDpoAckGuard.php` SHALL NOT exist; and the `AiFeature` schema in `lib/Settings/scholiq_register.json` SHALL carry no `x-openregister-lifecycle` governance and no governance properties, retaining only `slug`/`name`/`description` and its `x-openregister-processing` (`scholiq-ai-features`) AVG Art. 30 annotation. Governance of high-risk AI features is delegated to the Hermiq app's `agentaifeature` register. The `AssessmentPublishGuard` SHALL enforce the ADR-005 DPO gate for `ai-assisted` proctoring by looking the feature up in Hermiq's register (`register=hermiq`, `schema=agentaifeature`, `slug=assessment-ai-proctor-review`, `lifecycle=enabled`), failing closed with actionable guidance when Hermiq is unavailable, while leaving manual proctoring and all other transitions unaffected. Scholiq SHALL declare no hard dependency on Hermiq.
