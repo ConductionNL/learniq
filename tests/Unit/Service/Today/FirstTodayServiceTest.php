@@ -580,6 +580,63 @@ class FirstTodayServiceTest extends TestCase {
 	}//end testReviewForCountsTheHandInsToMark()
 
 	/**
+	 * A hand-in that names her as a marker (double marking) also reads her
+	 * submitted marks and the groups, keyed by id or uuid; without such a
+	 * hand-in neither is read (testReviewForCountsTheHandInsToMark).
+	 *
+	 * @return void
+	 */
+	public function testReviewForReadsHerMarksWhenAHandInNamesHerAsMarker(): void {
+		$service = $this->service(role: 'instructor', segment: 'vo');
+		$this->reader->method('groupsToday')->willReturn([]);
+		$this->reader->method('subjectTeachersOf')->willReturn([]);
+		$cohorts = [['id' => 'c-3b', 'name' => '3B'], ['uuid' => 'c-4a', 'name' => '4A']];
+		$marks   = [['submissionId' => 's-1', 'markerId' => 'daan', 'lifecycle' => 'submitted']];
+		$rows    = [
+			'assignment|published' => [
+				['id' => 'a-1', 'cohortId' => 'c-3b', 'courseId' => 'c-1', 'lifecycle' => 'published', 'title' => 'Essay'],
+				['id' => 'a-2', 'cohortId' => 'c-4a', 'courseId' => 'c-2', 'lifecycle' => 'published', 'title' => 'Betoog'],
+			],
+			'assignment|closed' => [],
+			'submission|submitted' => [
+				['id' => 's-1', 'assignmentId' => 'a-1', 'lifecycle' => 'submitted', 'markerIds' => ['ilse', 'daan'], 'submittedAt' => '2026-10-05T08:00:00+02:00'],
+				['id' => 's-2', 'assignmentId' => 'a-2', 'lifecycle' => 'submitted', 'markerIds' => ['daan'], 'submittedAt' => '2026-10-02T08:00:00+02:00'],
+			],
+			'submission|late' => [],
+			'submission|returned' => [],
+			'submission-mark|daan|submitted' => $marks,
+			'cohort|' => $cohorts,
+		];
+		$asked = [];
+		$this->reader->method('rows')->willReturnCallback(
+			static function (string $schema, array $filters=[]) use ($rows, &$asked): array {
+				$key = $schema . '|' . implode('|', $filters);
+				$asked[] = $key;
+				return $rows[$key];
+			}
+		);
+		$l10n = $this->l10n();
+
+		$review = $service->reviewFor(user: $this->daan(), l10n: $l10n);
+
+		self::assertSame(expected: array_keys($rows), actual: $asked);
+		self::assertSame(
+			expected: (new ReviewToday(l10n: $l10n))->rows(
+				assignments: $rows['assignment|published'],
+				submissions: $rows['submission|submitted'],
+				groups: [],
+				uid: 'daan',
+				now: $this->now(),
+				marks: $marks,
+				cohorts: ['c-3b' => $cohorts[0], 'c-4a' => $cohorts[1]]
+			),
+			actual: $review
+		);
+		self::assertSame(expected: 1, actual: $review['toMark']);
+		self::assertStringContainsString(needle: '4A', haystack: json_encode($review));
+	}//end testReviewForReadsHerMarksWhenAHandInNamesHerAsMarker()
+
+	/**
 	 * A failed read of Marking is logged and answers null.
 	 *
 	 * @return void
