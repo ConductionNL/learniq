@@ -48,6 +48,8 @@ use OCA\Learniq\Listener\AttendanceSummaryListener;
 use OCA\Learniq\Listener\BpvVisitPhaseRollup;
 use OCA\Learniq\Listener\CohortNameCascade;
 use OCA\Learniq\Listener\ConferenceInvitationSync;
+use OCA\Learniq\Listener\ConferenceSlotBookingSync;
+use OCA\Learniq\Listener\ElectiveOfferCopiesStamp;
 use OCA\Learniq\Listener\ConferenceSlotPupilMayBookCascade;
 use OCA\Learniq\Listener\ConferenceWaitlistPlacement;
 use OCA\Learniq\Listener\CourseDayStatusCascade;
@@ -269,6 +271,13 @@ class BootListenerRegistrar {
 		[ObjectUpdatedEvent::class, SessionMoveNoticeHandler::class, ['learniq'], ['session']],
 		// A group's changes of one day as one message (the transition half stays plain).
 		[ObjectUpdatedEvent::class, TimetableDayNoticeHandler::class, ['learniq'], ['session']],
+		// An offer's copies and lesson rows follow the offer and its sign-ups
+		// (the pre-write half stays plain: it stops on a stopped event).
+		[ObjectCreatedEvent::class, ElectiveOfferCopiesStamp::class, ['learniq'], ['elective-offer', 'elective-sign-up']],
+		[ObjectUpdatedEvent::class, ElectiveOfferCopiesStamp::class, ['learniq'], ['elective-offer', 'elective-sign-up']],
+		// A booked time acknowledged, declined or cancelled: the booking follows
+		// (the pre-write half stays plain).
+		[ObjectUpdatedEvent::class, ConferenceSlotBookingSync::class, ['learniq'], ['conference-slot']],
 	];
 
 	/**

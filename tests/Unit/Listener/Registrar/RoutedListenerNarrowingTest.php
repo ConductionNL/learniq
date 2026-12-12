@@ -21,15 +21,21 @@ declare(strict_types=1);
 
 namespace OCA\Learniq\Tests\Unit\Listener\Registrar;
 
+use OCA\Learniq\Kernel\Contracts\ElectiveServiceInterface;
+use OCA\Learniq\Listener\ConferenceSlotBookingSync;
+use OCA\Learniq\Listener\ElectiveOfferCopiesStamp;
 use OCA\Learniq\Listener\NonCommercialWithholdingCascade;
 use OCA\Learniq\Listener\PlacementQualificationCascade;
 use OCA\Learniq\Listener\Registrar\BootListenerRegistrar;
+use OCA\Learniq\Listener\Registrar\ConferenceListenerRegistrar;
+use OCA\Learniq\Listener\Registrar\ElectiveListenerRegistrar;
 use OCA\Learniq\Listener\Registrar\IntegrityListenerRegistrar;
 use OCA\Learniq\Listener\Registrar\PortalTaskListenerRegistrar;
 use OCA\Learniq\Listener\Registrar\SchedulingListenerRegistrar;
 use OCA\Learniq\Listener\SessionMoveNoticeHandler;
 use OCA\Learniq\Listener\TimetableDayNoticeHandler;
 use OCA\Learniq\Listener\TrainerStepTaskSync;
+use OCA\Learniq\Service\ElectiveService;
 use OCA\OpenRegister\Event\ObjectTransitionedEvent;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use PHPUnit\Framework\TestCase;
@@ -51,6 +57,8 @@ class RoutedListenerNarrowingTest extends TestCase {
 		PlacementQualificationCascade::class => ['ObjectCreatedEvent', 'ObjectUpdatedEvent'],
 		SessionMoveNoticeHandler::class => ['ObjectUpdatedEvent'],
 		TimetableDayNoticeHandler::class => ['ObjectUpdatedEvent'],
+		ElectiveOfferCopiesStamp::class => ['ObjectCreatedEvent', 'ObjectUpdatedEvent'],
+		ConferenceSlotBookingSync::class => ['ObjectUpdatedEvent'],
 	];
 
 	/**
@@ -80,6 +88,8 @@ class RoutedListenerNarrowingTest extends TestCase {
 			PlacementQualificationCascade::class => ['bpv-placement'],
 			SessionMoveNoticeHandler::class => [$constant(SessionMoveNoticeHandler::class, 'SESSION_SCHEMA')],
 			TimetableDayNoticeHandler::class => [$constant(TimetableDayNoticeHandler::class, 'SCHEMA')],
+			ElectiveOfferCopiesStamp::class => [ElectiveService::OFFER_SCHEMA, ElectiveServiceInterface::SIGN_UP_SCHEMA],
+			ConferenceSlotBookingSync::class => [$constant(ConferenceSlotBookingSync::class, 'SLOT_SCHEMA')],
 		];
 	}//end guardedSchemas()
 
@@ -122,11 +132,13 @@ class RoutedListenerNarrowingTest extends TestCase {
 		(new IntegrityListenerRegistrar())->register(context: $context);
 		(new PortalTaskListenerRegistrar())->register(context: $context);
 		(new SchedulingListenerRegistrar())->register(context: $context);
+		(new ElectiveListenerRegistrar())->register(context: $context);
+		(new ConferenceListenerRegistrar())->register(context: $context);
 
 		self::assertNotSame([], $registered);
 		foreach ($registered as [$event, $listener]) {
 			if (isset(self::EVENTS[$listener]) === true) {
-				self::assertSame(ObjectTransitionedEvent::class, $event, $listener);
+				self::assertNotContains(substr($event, (int) strrpos($event, '\\') + 1), self::EVENTS[$listener], $listener);
 			}
 		}
 

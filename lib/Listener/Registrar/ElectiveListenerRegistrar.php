@@ -29,9 +29,7 @@ namespace OCA\Learniq\Listener\Registrar;
 
 use OCA\Learniq\Listener\ElectiveOfferCopiesStamp;
 use OCA\Learniq\Listener\ElectiveSignUpRules;
-use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
-use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 
@@ -62,8 +60,8 @@ class ElectiveListenerRegistrar {
 		// offer write, and refreshed after every sign-up write.
 		$context->registerEventListener(event: ObjectCreatingEvent::class, listener: ElectiveOfferCopiesStamp::class);
 		$context->registerEventListener(event: ObjectUpdatingEvent::class, listener: ElectiveOfferCopiesStamp::class);
-		$context->registerEventListener(event: ObjectCreatedEvent::class, listener: ElectiveOfferCopiesStamp::class);
-		$context->registerEventListener(event: ObjectUpdatedEvent::class, listener: ElectiveOfferCopiesStamp::class);
+		// Its created and updated halves are filtered boot listeners
+		// (BootListenerRegistrar), built for offer and sign-up writes only.
 
 		// The exam schedule checks (timetabling-exam-schedule): pre-write, like the
 		// sign-up rules above, in a registrar of their own.

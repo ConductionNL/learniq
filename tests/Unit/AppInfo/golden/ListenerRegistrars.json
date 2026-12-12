@@ -794,6 +794,41 @@
         ],
         [
             "learniq",
+            "OCA\\OpenRegister\\Event\\ObjectCreatedEvent",
+            "OCA\\Learniq\\Listener\\ElectiveOfferCopiesStamp",
+            [
+                "learniq"
+            ],
+            [
+                "elective-offer",
+                "elective-sign-up"
+            ]
+        ],
+        [
+            "learniq",
+            "OCA\\OpenRegister\\Event\\ObjectUpdatedEvent",
+            "OCA\\Learniq\\Listener\\ElectiveOfferCopiesStamp",
+            [
+                "learniq"
+            ],
+            [
+                "elective-offer",
+                "elective-sign-up"
+            ]
+        ],
+        [
+            "learniq",
+            "OCA\\OpenRegister\\Event\\ObjectUpdatedEvent",
+            "OCA\\Learniq\\Listener\\ConferenceSlotBookingSync",
+            [
+                "learniq"
+            ],
+            [
+                "conference-slot"
+            ]
+        ],
+        [
+            "learniq",
             "OCA\\OpenRegister\\Event\\ObjectUpdatedEvent",
             "OCA\\Learniq\\Listener\\ShillinqContributionSettledListener",
             [

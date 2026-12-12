@@ -38,7 +38,6 @@ use OCA\Learniq\Listener\ConferenceSlotBookingStamp;
 use OCA\Learniq\Listener\ConferenceSlotBookingSync;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectTransitionedEvent;
-use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 
@@ -74,7 +73,7 @@ class ConferenceListenerRegistrar {
 		// A booked time acknowledged, declined or cancelled: the booking
 		// follows, a late portal cancel is refused, a released time is free again.
 		$context->registerEventListener(event: ObjectUpdatingEvent::class, listener: ConferenceSlotBookingSync::class);
-		$context->registerEventListener(event: ObjectUpdatedEvent::class, listener: ConferenceSlotBookingSync::class);
+		// Its updated half is a filtered boot listener, built for slot writes only.
 
 		// The waitlist placement, the invitation rows and the pupil-may-book
 		// cascade are filtered boot listeners (BootListenerRegistrar).

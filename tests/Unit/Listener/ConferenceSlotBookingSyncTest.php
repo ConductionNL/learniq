@@ -23,6 +23,7 @@ declare(strict_types=1);
 
 namespace OCA\Learniq\Tests\Unit\Listener;
 
+use OCA\Learniq\Listener\Registrar\BootListenerRegistrar;
 use OCA\Learniq\Listener\Registrar\CollaborationListenerRegistrar;
 use OCA\Learniq\Listener\ConferenceSlotBookingSync;
 use OCA\Learniq\Service\ListenerSchemaResolver;
@@ -197,7 +198,10 @@ class ConferenceSlotBookingSyncTest extends TestCase {
 		(new CollaborationListenerRegistrar())->register($context);
 
 		$this->assertContains([ObjectUpdatingEvent::class, ConferenceSlotBookingSync::class], $wired);
-		$this->assertContains([ObjectUpdatedEvent::class, ConferenceSlotBookingSync::class], $wired);
+		// The updated half is a filtered boot listener, built for slot writes only.
+		$filtered = array_map(static fn (array $row): array => [$row[0], $row[1]], BootListenerRegistrar::filteredTable());
+		$this->assertNotContains([ObjectUpdatedEvent::class, ConferenceSlotBookingSync::class], $wired);
+		$this->assertContains([ObjectUpdatedEvent::class, ConferenceSlotBookingSync::class], $filtered);
 	}//end testTheRegistrarWiresTheListener()
 
 	/**
