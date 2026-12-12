@@ -657,13 +657,11 @@ When portaliq is installed, loading an example set MUST leave its school with a 
 - **GIVEN** portal `wilgenboom` with theme `rijkshuisstijl`
 - **WHEN** the operator loads the po set again
 - **THEN** the theme stays `rijkshuisstijl` and nothing is written
-- @e2e exclude covered by PHPUnit `ExamplePortalProvisionerTest::testAChosenThemeIsKeptAndAReloadWritesNothing`
 
 #### Scenario: Without portaliq loading a set writes no portal
 - **GIVEN** portaliq is not installed
 - **WHEN** the operator loads the po set
 - **THEN** the set is imported, one log line says the set gets no portal, and OpenRegister is not asked for a portal
-- @e2e exclude covered by PHPUnit `ExamplePortalProvisionerTest::testWithoutPortaliqNothingIsReadOrWritten`
 
 #### Scenario: A school setup without portaliq loads its set cleanly
 - **GIVEN** portaliq (and buildiq) are not installed, as in the education demo without the school portal
@@ -788,7 +786,6 @@ The load MUST remember the offset each set carries. A load in another week MUST 
 - **GIVEN** the po set loaded this week
 - **WHEN** the operator loads it again
 - **THEN** no existing object is written
-- @e2e exclude covered by PHPUnit `SeedProfileServiceTest::testASameWeekReloadMovesNothingThatExists`
 
 ### Requirement: Noor has a timetable on every school day of the story week
 
@@ -798,7 +795,6 @@ The vo example set MUST give H4b lessons on every school day of the story week, 
 - **GIVEN** the vo set is loaded this week
 - **WHEN** Noor opens her overview on Thursday
 - **THEN** "Je rooster vandaag" lists that day's lessons
-- @e2e exclude covered by PHPUnit `StudentTimetableTest::testNoorHasLessonsOnEverySchoolDayOfTheStoryWeek`
 
 ### Requirement: The install guide names every step a fresh portal install needs
 
@@ -854,19 +850,16 @@ Loading an example set MUST create a missing portal with the whole declaration, 
 - **GIVEN** portal `wilgenboom` with theme `rijkshuisstijl`, modes `digid` and `nextcloud`, and a colophon
 - **WHEN** the operator loads the po set
 - **THEN** the theme, the modes, the title, the organisation and the colophon stay, and the empty footer description and the mode labels are filled
-- @e2e exclude covered by PHPUnit `ExamplePortalProvisionerTest::testAnExistingPortalKeepsItsChoicesAndGetsWhatIsEmpty`
 
 #### Scenario: An edited page is never written over
 - **GIVEN** portal `wilgenboom` already has a page at `/` and a header menu
 - **WHEN** the operator loads the po set
 - **THEN** neither is written and both are counted as kept
-- @e2e exclude covered by PHPUnit `ExamplePortalProvisionerTest::testAnEditedPageOrMenuIsKept`
 
 #### Scenario: An older set's portal under the slug is left alone
 - **GIVEN** portal `esdoornveen` titled "Ouderportaal Esdoornveen" from the old vo set
 - **WHEN** the operator loads the mbo set
 - **THEN** the answer is `kept-legacy` and nothing is written
-- @e2e exclude covered by PHPUnit `ExamplePortalProvisionerTest::testAnOlderSetsPortalUnderTheSlugIsLeftAlone`
 
 ### Requirement: A portal gets its designed theme and falls back when thematiq lacks it
 
@@ -896,7 +889,6 @@ An account in a portal declaration MAY declare an `email`. The load MUST write i
 - **GIVEN** a fresh instance
 - **WHEN** the operator runs `occ learniq:example-set:load vo`
 - **THEN** account `vo-docent-01` has email `pieter.jansen@zuiddrechtcollege.example`, and an account that already had an address keeps it
-- @e2e exclude covered by PHPUnit `ExampleAccountProvisionerTest::testADeclaredEmailIsWrittenOnlyWhereNoneIsSet`
 
 ### Requirement: An example set loads from occ
 
@@ -922,7 +914,6 @@ Every example portal declaration MUST list `public` first among its sign-in mode
 - **GIVEN** portal `wilgenboom` with modes `digid` and `nextcloud`
 - **WHEN** the operator loads the po set
 - **THEN** the modes stay as they are and the answer says the portal does not offer `public`
-- @e2e exclude covered by PHPUnit `ExamplePortalProvisionerTest::testAnExistingPortalKeepsItsChoicesAndGetsWhatIsEmpty`
 
 ### Requirement: The vocational set seeds an assessor with work to read
 
@@ -932,13 +923,11 @@ The vocational college set MUST seed one active `ExternalAssessor`, and at least
 - GIVEN the vocational set is loaded
 - WHEN the assessor's portal reads the shares granted to him
 - THEN he sees two candidates, each with the portfolio title and the date his access runs to
-- @e2e exclude covered by tests/Unit/Settings/VocationalCollegeExampleSetTest.php
 
 #### Scenario: The seeded rows pass the schemas that validate them
 - GIVEN the seeded assessor, portfolios, entries and shares
 - WHEN each is validated against its shipped fragment
 - THEN each is accepted, and a share without its portfolio is refused
-- @e2e exclude covered by VocationalCollegeExampleSetTest::testTheNewRowsPassTheRealSchemas
 
 ### Requirement: An example set's papers carry a readable file
 
@@ -956,7 +945,6 @@ An example set MAY list files for the rows it loads under its descriptor key `x-
 - GIVEN the po set was loaded and its rows hold their files
 - WHEN the set is loaded again
 - THEN no file is added and each declared file is reported as kept
-- @e2e exclude covered by PHPUnit `ExampleSetFilesTest::testASecondLoadKeepsTheFile`
 
 ### Requirement: The board data has a place in the schemas and in the seeds
 

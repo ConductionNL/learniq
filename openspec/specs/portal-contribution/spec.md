@@ -244,8 +244,6 @@ collection MUST scope by the same scalar `learnerRef` and expose `learnerRef` in
 
 #### Scenario: Submissions are scoped by one learnerRef
 
-<!-- @e2e exclude PHPUnit PortalContributionProviderTest::testStudentManifestShape. -->
-
 - **GIVEN** a student subject
 - **WHEN** portaliq reads the `studentSubmissions` collection or runs `createSubmission`
 - **THEN** both scope by `learnerRef`, a property the `submission` schema declares
@@ -341,7 +339,6 @@ The `parent` contribution MUST list the free times of direct rounds for the guar
 - **GIVEN** the free times collection
 - **WHEN** a guardian reads it
 - **THEN** no row carries a child reference
-- @e2e exclude covered by PHPUnit `ParentConferenceDirectBookingTest::testFreeTimesAreTheChildrensOwnAndFeedThePicker`
 
 ### Requirement: A guardian opens one child and sees everything about them
 
@@ -413,7 +410,6 @@ The parent contribution MUST carry the label "Van school" (the menu group the bo
 - GIVEN the Wilgenboom site
 - WHEN Fatima opens her overview
 - THEN the group heading reads "Van school"
-- @e2e exclude pinned by `ParentTeacherNamesTest::testTheParentSectionIsCalledSchool`
 
 ### Requirement: The figure cards count in singular and plural
 Each attendance figure card on the parent record page MUST declare its `unit` as `{one, other}`, and the late-minutes detail MUST declare its `label` the same way. The provider MUST translate both forms through learniq's catalogue in the request's language and MUST NOT translate any other key of such a map. Both forms MUST have a Dutch entry in `l10n/nl.json`.
@@ -703,7 +699,6 @@ Each course in a portal's public index MUST carry meta that starts with the week
 - **GIVEN** the training set with "F-gassen: herhaling en examen" on Thursday 8 October
 - **WHEN** a visitor opens the academy's home
 - **THEN** its row reads "Donderdag · 1 dag · certificaat" and links to /cursusaanbod
-- @e2e exclude covered by PHPUnit `PortalPublicIndexTest::testTheAcademyShowsItsCoursesWithTheirNextDates`
 
 ### Requirement: A booking an employer makes belongs to the company's organisation
 
@@ -739,7 +734,6 @@ The participant's overview MUST show his next course day once, as the highlight.
 - **GIVEN** Tom, with course days on 8 October and 3 November
 - **WHEN** he opens Mijn academie
 - **THEN** the highlight shows 8 October, and "Daarna" lists 3 November
-- @e2e exclude covered by PHPUnit `ParticipantSitePagesTest::testTheNextCourseDayShowsOnce`
 
 ### Requirement: A guardian asks leave for her own child and sees the decision
 
@@ -844,7 +838,6 @@ When a conference round sets `pupilMayBook`, each open invitation of that round 
 - **GIVEN** a round that does not let pupils book
 - **WHEN** its invitations are written
 - **THEN** they carry no message line, text, sender, moment or button, and her Berichten lists nothing for it
-- @e2e exclude asserted in ConferenceInvitationsTest
 
 ### Requirement: A company reads the institute's messages about its enrolments
 
@@ -888,7 +881,6 @@ When a grade entry of a pupil is published, the grade roll-up MUST write her own
 - **GIVEN** a published grade on a band scale (onvoldoende, voldoende, goed)
 - **WHEN** the roll-up writes her message
 - **THEN** the text is "Je leest je beoordeling bij Cijfers." and names no mark or average
-- @e2e exclude asserted in GradeNoticeTest
 
 ### Requirement: A pupil reads that her test week schedule is ready
 
@@ -920,7 +912,6 @@ When a lesson of a group is cancelled, given a substitute, moved or changed for 
 - **GIVEN** the day's message is on the economie lesson
 - **WHEN** economie's change is undone and lichamelijke opvoeding stays cancelled
 - **THEN** the message is cleared from economie and written on lichamelijke opvoeding with only its sentence
-- @e2e exclude asserted in TimetableDayNoticeHandlerTest
 
 ### Requirement: An employer sends a colleague in place of a participant, before the deadline
 
@@ -1323,7 +1314,6 @@ The parent audience's `parentChildren` collection MUST declare `contacts` with p
 - GIVEN Noor's completed H3b enrolment
 - WHEN portaliq asks `ownMessageContacts` for it
 - THEN the answer is empty
-- @e2e exclude covered by PortalMessageContactsTest
 
 ### Requirement: A school offers its portal an index of its public courses, programmes and school days
 
@@ -1339,13 +1329,11 @@ The parent audience's `parentChildren` collection MUST declare `contacts` with p
 - GIVEN every example set loaded on one instance
 - WHEN portaliq asks the index of `wilgenboom`
 - THEN it holds no course and no programme of another set
-- @e2e exclude covered by PortalPublicIndexTest
 
 #### Scenario: A group's own day stays private
 - GIVEN the po set's trip "Naar de kinderboerderij" for some groups
 - WHEN portaliq asks the index of `wilgenboom`
 - THEN that day is not in it
-- @e2e exclude covered by PortalPublicIndexTest
 
 ### Requirement: The public index carries a school's published test schedule
 
@@ -1388,13 +1376,11 @@ Every course and programme item of the public index MUST carry a `slug` made fro
 - GIVEN the mbo example set
 - WHEN portaliq asks the detail of "Mechatronica" of `esdoornveen`
 - THEN the facts read level "Niveau 4" and learning path "BOL, BBL", and no date
-- @e2e exclude covered by PortalPublicIndexTest::testAProgrammeHasAPageOfItsOwn
 
 #### Scenario: Another portal's course has no page here
 - GIVEN every example set loaded on one instance
 - WHEN portaliq asks `esdoornveen` for the detail of the academy's F-gassen course
 - THEN the answer is null
-- @e2e exclude covered by PortalPublicIndexTest::testOnlyWhatTheIndexListsHasAPage
 
 ### Requirement: A course day that has passed is no longer coming
 
@@ -1404,13 +1390,11 @@ A company booking, and each participant's course day on it, MUST stop being comi
 - **GIVEN** Tom's F-gassen day was Thursday 8 October and his next course starts on 3 November
 - **WHEN** he opens Mijn academie on Friday 9 October
 - **THEN** "Uw volgende cursusdag" is 3 November and the F-gassen day is not listed as coming
-- @e2e exclude covered by PHPUnit `PastCourseDaysJobTest::testYesterdaysCourseDayIsNoLongerComing`
 
 #### Scenario: The second day of a two-day course
 - **GIVEN** a course on Tuesday 20 and Wednesday 21 October
 - **WHEN** it is Wednesday 21 October
 - **THEN** the booking is still coming
-- @e2e exclude covered by PHPUnit `EmployerBookingFactsTest::testABookingStopsBeingComingAfterItsLastDay`
 
 ### Requirement: Every field a portal reader sees reads in words
 
@@ -1420,13 +1404,11 @@ Every field a portal collection projects, other than references the portal leave
 - **GIVEN** Sami's report of kind `illness` in state `submitted`
 - **WHEN** Fatima opens Afwezigheid in Dutch
 - **THEN** the report reads "Ziekte" and "Ingediend", never `illness` or `submitted`
-- @e2e exclude covered by PHPUnit `PortalFieldWordsTest::testEveryReadFieldHasALabelAndEveryValueWords`
 
 #### Scenario: A late arrival
 - **GIVEN** Vera came in 10 minutes late
 - **WHEN** her attendance is listed
 - **THEN** the row reads 10 minutes late, not 335 minutes present
-- @e2e exclude covered by PHPUnit `PortalFieldWordsTest::testAttendanceReadsMinutesLate`
 
 ### Requirement: The guardian reads one task per child with the child's name
 
@@ -1436,7 +1418,6 @@ The guardian's overview MUST list one task per child of hers per round that chil
 - **GIVEN** Fatima is the guardian of Vera, who has a time, and Sami, who has none
 - **WHEN** she opens her overview
 - **THEN** "Wat u nog moet doen" reads "Kies een tijd voor het oudergesprek van Sami", once, and nothing for Vera
-- @e2e exclude covered by PHPUnit `GuardianTasksAndSelfAssessmentTest::testTheGuardianTaskIsOnePerChildAndNamesTheChild`
 
 ### Requirement: The student fills in her own estimate per work process
 
@@ -1446,7 +1427,6 @@ A student MUST be able to fill in her own estimate (`selfAssessment`) on her own
 - **GIVEN** Milan's work process B1-K2-W1 has no estimate yet
 - **WHEN** he chooses "Nu invullen" and picks "Voldoende"
 - **THEN** only `selfAssessment` of his own row is written
-- @e2e exclude covered by PHPUnit `GuardianTasksAndSelfAssessmentTest::testSheFillsInOnlyHerOwnEstimate`
 
 ### Requirement: The next-step card opens her self-assessment
 
@@ -1456,7 +1436,6 @@ The "Volgende stap" card on the student's placement page MUST carry a button "Ze
 - **GIVEN** Milan's placement page shows "Volgende stap"
 - **WHEN** he chooses "Zelfbeoordeling afmaken"
 - **THEN** his work processes of that placement open, with the hours and his estimate
-- @e2e exclude covered by PHPUnit `GuardianTasksAndSelfAssessmentTest::testTheNextStepOpensHerSelfAssessment`
 
 ### Requirement: An opened booking names its fields in the reader's language
 
@@ -1466,7 +1445,6 @@ Every field an employer reads on an opened booking MUST carry a label from learn
 - **GIVEN** Linda reads Mijn academie in Dutch
 - **WHEN** she opens the F-gassen booking
 - **THEN** its fields read "Inschrijvingsnummer", "Dagen", "Tijd", "Waar" and "Ingeschreven op", and its state "Bevestigd"
-- @e2e exclude covered by PHPUnit `EmployerSitePagesTest::testAnOpenedBookingNamesEveryField`
 
 ### Requirement: A course row says how many places are left
 
@@ -1476,7 +1454,6 @@ When a course date has a capacity, its row in the public index MUST say how many
 - **GIVEN** F-gassen with 4 places and a booking for 3, Waterzijdig inregelen with 6 places and none taken
 - **WHEN** a visitor opens the academy's home
 - **THEN** F-gassen reads "Nog 1 plek" and Waterzijdig inregelen "6 plekken vrij"
-- @e2e exclude covered by PHPUnit `PortalPublicIndexTest::testTheAcademyShowsItsCoursesWithTheirNextDates`
 
 ### Requirement: The placement page shows the agreements and the work processes
 
@@ -1486,7 +1463,6 @@ The student's placement page MUST show the placement's agreements under the head
 - **GIVEN** Milan's placement at Bakker Techniek BV
 - **WHEN** he opens it
 - **THEN** "Afspraken" names "Maandag tot en met woensdag, 08.00 tot 16.30 uur" and crebo 25743, and "Werkprocessen" lists B1-K1-W1 "Bereidt het werk voor", 14 uur, "Goed"
-- @e2e exclude covered by PHPUnit `PortalContributionProviderTest::testThePlacementShowsItsAgreementsAndWorkProcesses`
 
 ### Requirement: The student contribution declares the pupil's own audience
 
@@ -1502,7 +1478,6 @@ The student contribution MUST declare `learnerAudience`: her school from the `sc
 - **GIVEN** the `studentOwnSchool` collection
 - **WHEN** portaliq reads it for her
 - **THEN** only her own profile qualifies, reached through her own enrolments, and only `schoolId` is projected
-- @e2e exclude asserted in PHPUnit
 
 ### Requirement: A confirmed booking asks shillinq for its invoice
 
@@ -1640,7 +1615,6 @@ The student audience MUST offer `uploadStudentDocument`, a create action on `lea
 - **GIVEN** a learner with an active enrolment from 2025 and one from 2026, and one document of her own
 - **WHEN** she opens Documenten
 - **THEN** the document appears only in the 2026 group
-- @e2e exclude asserted in LearnerDocumentsTest
 
 ### Requirement: The guardian overview holds only what the board shows
 
@@ -1785,7 +1759,6 @@ Every Dutch string of the pupil's and student's portal MUST address her with "je
 - **GIVEN** Milan reads his portal in Dutch
 - **WHEN** he opens the absence form
 - **THEN** it reads "Eerste dag dat je afwezig bent", not "u"
-- @e2e exclude covered by PHPUnit `PupilWordingTest::testThePupilReadsJe`
 
 ### Requirement: A guardian says when in one question
 

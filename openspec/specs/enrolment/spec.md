@@ -231,8 +231,6 @@ non-empty, or both levels are `pro`/`vmbo-bb`.
 
 #### Scenario: The pro/vmbo-bb exemption allows the decision without adjustment
 
-<!-- @e2e exclude PHPUnit AdmissionsDecisionGuardTest::testProVmboBbExemptionAllowsDecision. -->
-
 - **GIVEN** an `Application` with `schooladviesLevel: "pro"` and `doorstroomtoetsLevel: "vmbo-bb"`
 - **WHEN** a coordinator moves the application to a decision without raising `schooladviesAdjustedLevel`
 - **THEN** the transition succeeds
@@ -403,15 +401,11 @@ requirement already establishes for `Application`, applied here to `SchoolAdvies
 
 #### Scenario: Raising definitiefAdviesLevel to match the doorstroomtoets result allows finalisation
 
-<!-- @e2e exclude PHPUnit SchoolAdviesFinalizeGuardTest. -->
-
 - **GIVEN** the same `SchoolAdvies`, with `definitiefAdviesLevel` raised to `"havo"`
 - **WHEN** a coordinator attempts `vaststellenDefinitief`
 - **THEN** the transition succeeds
 
 #### Scenario: A motivation allows finalisation without raising the level
-
-<!-- @e2e exclude PHPUnit SchoolAdviesFinalizeGuardTest. -->
 
 - **GIVEN** a `SchoolAdvies` with `voorlopigAdviesLevel: "vmbo-gt"`,
   `doorstroomtoetsResultLevel: "havo"`, `definitiefAdviesLevel` still `"vmbo-gt"`, and a non-empty
@@ -429,8 +423,6 @@ requirement already establishes for `Application`, applied here to `SchoolAdvies
 - **THEN** the transition succeeds
 
 #### Scenario: A doorstroomtoets result that does not outrank the definitief advies never blocks finalisation
-
-<!-- @e2e exclude PHPUnit SchoolAdviesFinalizeGuardTest. -->
 
 - **GIVEN** a `SchoolAdvies` with `doorstroomtoetsResultLevel` equal to or lower than
   `definitiefAdviesLevel` on the ordinal

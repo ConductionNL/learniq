@@ -193,7 +193,6 @@ Members of `instructors` MUST be able to create a `ConferenceReport`, and MUST b
 - **GIVEN** a report recorded by one group teacher
 - **WHEN** a teacher of another group asks for it
 - **THEN** it is not returned
-- @e2e exclude covered by PHPUnit `ConferenceReportAuthorizationTest`
 
 ### Requirement: A conference round books directly or by preference
 A `ConferenceRound` MUST carry `bookingMode`, `direct` or `preference`. A new round without a value MUST get `direct` when the instance runs as a primary school (segment `po`) and `preference` otherwise. A round without a value MUST behave as `preference`, so a round stored before this requirement keeps its flow. A round with direct booking MUST NOT be planned by the scheduling generator.
@@ -223,19 +222,16 @@ When a round with direct booking moves to `booking-open` (`open-booking`, or `cr
 - **GIVEN** a direct round with a group that cannot be read, and a teacher who teaches none of its other groups
 - **WHEN** booking opens
 - **THEN** no free slot is written for that teacher and the failure is logged
-- @e2e exclude covered by PHPUnit `ConferenceFreeSlotGeneratorTest::testAnUnreadableGroupRefusesInsteadOfOpeningToEveryInvitedPupil`
 
 #### Scenario: A teacher of a group without invited pupils offers nobody a time
 - **GIVEN** a direct round where none of the invited pupils is in the group the teacher teaches
 - **WHEN** booking opens
 - **THEN** the teacher's free slots name no pupil who may book them
-- @e2e exclude covered by PHPUnit `ConferenceFreeSlotGeneratorTest::testATaughtGroupWithoutInvitedPupilsOffersNobody`
 
 #### Scenario: Running it again adds only what is missing
 - **GIVEN** free slots that already exist
 - **WHEN** the teacher runs `create-free-slots`
 - **THEN** no time is written twice
-- @e2e exclude covered by PHPUnit `ConferenceFreeSlotGeneratorTest::testRunningAgainAddsOnlyWhatIsMissing`
 
 ### Requirement: A parent claims one free time, atomically
 A portal booking of a free time MUST be refused unless the child lists the guardian in `guardianRefs`, the round uses direct booking, is `booking-open`, invited the child and its window has not closed, and the slot is `free` and offered to the child. The check and the write MUST run under exclusive locks on the slot and on the child in the round, so two families never book the same time. A child MUST NOT hold more booked times in a round than `maxBookingsPerChild` (one when empty). An accepted booking MUST set the slot to `booked` with the child, the guardian and the booking, and the booking to `booked` with the time and the teacher.
@@ -277,19 +273,16 @@ Only the slot's teacher, or a member of `admin`, `coordinators`, `team-leads` or
 - **GIVEN** a booked time
 - **WHEN** the teacher declines it with a note
 - **THEN** the booking is declined with that note, and the same time is free again
-- @e2e exclude covered by PHPUnit `ConferenceSlotBookingSyncTest::testADeclinedTimeTellsTheParentWhyAndIsFreeAgain`
 
 #### Scenario: Another teacher cannot answer the booking
 - **GIVEN** a time booked with one teacher
 - **WHEN** another teacher acknowledges it
 - **THEN** the transition is refused
-- @e2e exclude covered by PHPUnit `ConferenceSlotTeacherGuardTest`
 
 #### Scenario: A late cancel is refused
 - **GIVEN** a round whose booking window has closed
 - **WHEN** the parent cancels her time in the portal
 - **THEN** the cancel is refused
-- @e2e exclude covered by PHPUnit `ConferenceSlotBookingSyncTest::testAPortalCancelAfterTheWindowIsRefused`
 
 ### Requirement: The guardian hears when the teacher answers a booking
 The parent portal contribution MUST declare a change rule on the bookings collection (`parentConferenceSignups`, field `lifecycle`) that names its recipients by the learniq claim `guardianRef`, so the guardian who booked the time gets a message in the portal inbox when the teacher acknowledges or declines it. The acknowledgement MUST name the date and time and the teacher ("De leerkracht heeft uw gesprekstijd bevestigd: <datum tijd>, met <naam leerkracht>."). The decline MUST carry the teacher's note. Only the guardians whose portal account holds the booking's `guardianRef` and may read the booking MUST get it. Any other move of the booking MUST NOT be reported.
@@ -416,19 +409,16 @@ For every conference round in `booking-open`, the system MUST keep one invitatio
 - **GIVEN** groep 7's round is open with Vera's time acknowledged, and groep 4's round is open with no time for Sami
 - **WHEN** the invitations are written
 - **THEN** Vera's row in groep 7's round is `booked` and Sami's row in groep 4's round is `open`
-- @e2e exclude covered by PHPUnit `ConferenceInvitationsTest::testTheSeededInvitationsAreWhatTheServiceWrites`
 
 #### Scenario: A cancelled time asks again
 - **GIVEN** Sami's row is `booked` through a booked time
 - **WHEN** the guardian cancels that time
 - **THEN** Sami's row is `open` again
-- @e2e exclude covered by PHPUnit `ConferenceInvitationSyncTest::testABookedTimeEndsTheTaskAndACancelBringsItBack`
 
 #### Scenario: A closed round asks nothing
 - **GIVEN** a round in `booking-closed`
 - **WHEN** its invitations are synced
 - **THEN** no new row is written and an open row becomes `closed`
-- @e2e exclude covered by PHPUnit `ConferenceInvitationsTest::testAClosedRoundAsksNothing`
 
 ### Requirement: A teacher enters and submits their own free times for a conference round
 
