@@ -41,7 +41,7 @@ on:
     # none of which run on a pull_request event.
     branches:
       - main
-      - development
+      - 'stable*'
   pull_request:
     # `synchronize` — a push to an open PR — was missing. Without it the quality
     # suite runs ONCE, when the PR is opened, and every commit after that is
@@ -54,7 +54,7 @@ on:
     # Cost is bounded by the `concurrency` block below — a new push cancels the
     # in-flight run for the same head ref rather than queueing beside it.
     types: [opened, reopened, synchronize]
-    branches: [main, master, development, beta]
+    branches: [main, 'stable*']
   workflow_dispatch:
 
 # Deduplicating a `push` run against the `pull_request` run for the SAME head
@@ -157,7 +157,7 @@ jobs:
     # branch does not produce a run that looks green because it ran nothing.
     if: >-
       (github.event_name != 'push' || github.event.created != true)
-      && (github.event_name != 'pull_request' || github.head_ref != 'development')
+      && (github.event_name != 'pull_request')
     # Permission CEILING for the called quality pipeline. GitHub statically
     # validates the called workflow's declared job permissions against this
     # grant, even for jobs that are disabled, so it must cover the maximum any
@@ -213,7 +213,7 @@ jobs:
       # them tests/e2e/connection-registry.spec.ts fails on every run. `app` is
       # `integriq`, verified in its appinfo/info.xml on `development` on
       # 2026-09-14. The shell's own specs do not depend on its absence.
-      additional-apps: '[{"repo":"ConductionNL/openregister","app":"openregister","ref":"development"},{"repo":"ConductionNL/integriq","app":"integriq","ref":"development"}]'
+      additional-apps: '[{"repo":"ConductionNL/openregister","app":"openregister","ref":"main"},{"repo":"ConductionNL/integriq","app":"integriq","ref":"development"}]'
       enable-sbom: true
 
       # ── E2E browser tests (Playwright) ───────────────────────────────────
