@@ -709,8 +709,11 @@ A successful share export MUST write a `CourseShareConsent` with the course, the
 ### Requirement: The export page offers sharing with the confirmations
 The course package export page MUST offer a "Share outside the school" switch that shows the two confirmations, sends the share request, and lists the refusal reasons in the user's language.
 
+Sharing is the ADR-023 action `course-package.share` (seed `["admin", "team-leads"]`); a teacher shares only after an administrator adds their group to that row in Action authorization. Without the right, the request is refused before the sharing gate runs.
+
 #### Scenario: A teacher sees why sharing is refused
-- **GIVEN** the switch is on and the course has no author
+- **GIVEN** a teacher whose group the action matrix admits for `course-package.share`
+- **AND** the switch is on and the course has no author
 - **WHEN** the teacher submits
 - **THEN** the page lists "Name the author on the course, so others can credit them."
 
@@ -974,7 +977,7 @@ The app MUST provide initial state `storeAccess` as `{install, publish}` for the
 
 #### Scenario: A team lead opens the export screen
 - **GIVEN** a user in `team-leads` whose primary role is `team-lead`
-- **WHEN** the user opens the menu
+- **WHEN** the user opens the menu (in the default simple structure: the settings foldout, where the course-package tools live)
 - **THEN** "Export course package" is listed, and the export screen shows "Publish to the course marketplace"
 
 ### Requirement: An administrator connects the course registry in the admin settings
