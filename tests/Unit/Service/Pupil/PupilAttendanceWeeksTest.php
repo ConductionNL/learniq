@@ -184,4 +184,19 @@ class PupilAttendanceWeeksTest extends TestCase {
 		self::assertSame(expected: ['state' => 'past'], actual: $first['rows'][0]['cells']['wed']);
 		self::assertSame(expected: [], actual: $first['legend']);
 	}//end testAtMostTheLatestWeeks()
+
+	/**
+	 * A school year that starts after today, or a day that is not Y-m-d, gives an empty grid.
+	 *
+	 * @return void
+	 */
+	public function testNoGridForAYearNotYetStartedOrAMalformedDay(): void {
+		$empty   = ['columns' => [], 'rows' => [], 'legend' => [], 'note' => ''];
+		$records = [self::record(status: 'late', markedAt: '2026-09-08T08:40:00+02:00')];
+
+		self::assertSame(expected: $empty, actual: $this->grid(firstDay: '2026-10-06', today: '2026-10-05')->weeksOf(records: $records));
+		self::assertSame(expected: $empty, actual: $this->grid(firstDay: '31-08-2026', today: '2026-10-05')->weeksOf(records: $records));
+		self::assertSame(expected: $empty, actual: $this->grid(firstDay: '2026-08-31', today: '')->weeksOf(records: $records));
+		self::assertNotSame(expected: $empty, actual: $this->grid(firstDay: '2026-10-05', today: '2026-10-05')->weeksOf(records: $records));
+	}//end testNoGridForAYearNotYetStartedOrAMalformedDay()
 }//end class
