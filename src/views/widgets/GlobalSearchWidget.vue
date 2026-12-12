@@ -34,7 +34,7 @@
 			trailingButtonIcon="close"
 			:showTrailingButton="Boolean(query)"
 			@trailingButtonClick="clear"
-			@update:value="onInput" />
+			@update:modelValue="onInput" />
 
 		<p v-if="loading" class="learniq-global-search__status">
 			{{ t('learniq', 'Searching…') }}
