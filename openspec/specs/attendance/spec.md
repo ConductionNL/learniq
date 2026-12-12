@@ -397,7 +397,6 @@ Every `ExcuseRequest` write MUST stamp `teacherIds` on the server with the teach
 - **AND** `juf-7` sees it in the list of absence reports, and the teacher of Groep 8 does not
 
 #### Scenario: Coordinators and directors see every report
-@e2e exclude Register rule; pinned by tests/Unit/Settings/ExcuseRequestRegisterTest.php (testATeacherReadsOnlyTheReportsOfTheirOwnGroups), and checked live as a coordinator and a director.
 - **GIVEN** absence reports for pupils in several groups
 - **WHEN** a member of `coordinators` or `administration-managers` opens the list of absence reports
 - **THEN** they see the reports of every group
@@ -642,7 +641,6 @@ For a pupil without a saved mark that day, an `ExcuseRequest` in `approved` that
 A group teacher MUST be able to save today's register as often as needed. An earlier day MUST be read-only for a group teacher once a teacher saved it, and MUST stay open to them while nobody saved it. Coordinators, administration-managers and admins MUST be able to save any day up to today. Nobody MUST save a day after today.
 
 #### Scenario: Yesterday is read-only for the teacher
-@e2e exclude Covered by tests/Unit/Service/Attendance/RollCallServiceTest.php (testAnEarlierSavedDayIsReadOnlyForTheTeacher).
 - **GIVEN** the teacher saved yesterday's register
 - **WHEN** they open it today
 - **THEN** it is shown read-only, with a note to ask a coordinator
@@ -660,7 +658,6 @@ When the group has no lesson that day, saving the register MUST create one `Sess
 The menu MUST offer "Today's register" to `instructors`, `coordinators` and `administration-managers`. On the teacher dashboard, "Lessen om in te vullen" MUST list lessons that started today or earlier, newest first, and a click MUST open the roll-call for that lesson's group and day.
 
 #### Scenario: The newest lesson comes first
-@e2e exclude Covered by tests/unit-js/rollCall.test.mjs (sessionsToMarkFilter) and checked live on the teacher dashboard.
 - **GIVEN** a group teacher with lessons on Monday and Tuesday
 - **WHEN** they open the teacher dashboard on Tuesday
 - **THEN** Tuesday's lesson is first in "Lessen om in te vullen"
@@ -670,7 +667,6 @@ The menu MUST offer "Today's register" to `instructors`, `coordinators` and `adm
 The system MUST keep one `AttendanceSummary` per learner per school year with `absentDays`, `absentAuthorisedDays`, `absentUnauthorisedDays`, `lateCount`, `lateMinutes` and `updatedAt`. A school year MUST run from 1 August to 31 July. The day of a record MUST be the date of its Session's `startsAt`, or of its `markedAt` when the Session cannot be read. A date with at least one `absent-excused` or `absent-unexcused` record MUST count as one absent day; it MUST count as without permission when at least one of its absences is `absent-unexcused`, otherwise as with permission. Every `late` record MUST add one to `lateCount` and its `lateMinutes` to `lateMinutes`; a late record without `lateMinutes` MUST add its lesson length minus `minutesAttended` when both are known, and nothing otherwise. A `left-early` record MUST NOT be counted.
 
 #### Scenario: A primary school pupil's year adds up
-@e2e exclude Pure counting rule; covered by tests/Unit/Service/Attendance/AttendanceSummaryCalculatorTest.php (testCountsDaysPermissionAndLateness).
 - **GIVEN** a pupil ill on two days (excused), absent without permission on one day, late twice by 10 and 5 minutes, and once left early
 - **WHEN** the summary is counted
 - **THEN** it shows 3 absent days, 2 with permission, 1 without, 2 times late and 15 minutes late

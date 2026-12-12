@@ -124,7 +124,6 @@ same endpoint; the SCORM 2004 shim and a cmi5 package importer remain follow-ups
 - **THEN** `LessonPlayer.vue` shows a clear "cmi5 playback is not yet available for this lesson" empty state
 - **AND** no unhandled error or infinite loading spinner is shown
 
-<!-- @e2e exclude Depends on the instance's cmi5 key state; the 503 answer is pinned by tests/Unit/Controller/Cmi5LaunchControllerTest.php, and the empty state itself has no automated test yet. -->
 
 #### Scenario: A learner's completed AU produces a queryable xAPI statement
 

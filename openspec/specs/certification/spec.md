@@ -641,7 +641,6 @@ The admin overview MUST name `learniq.openconnector_api_token` while it is empty
 - **GIVEN** no `learniq.openconnector_api_token` and a wallet offer that failed on it
 - **WHEN** the admin opens the overview
 - **THEN** a warning names `learniq.openconnector_api_token`
-- @e2e exclude admin setup check; covered by tests/Unit/SetupCheck/WalletOfferTokenCheckTest.php
 
 ### Requirement: The holder sees the offer on their own certificate
 
@@ -676,7 +675,6 @@ The participant portal's "My certificates" collection MUST include `walletOfferU
 - **GIVEN** a course participant signed in to the portal and an issued certificate of theirs with an open offer
 - **WHEN** they open "My certificates"
 - **THEN** that certificate shows an "Add to wallet" link to `walletOfferUri` and a QR code for it
-- @e2e exclude manifest shape; covered by tests/Unit/Portal/ParticipantSitePagesTest.php (testTheOverviewShowsTheNextCourseDayFirst)
 
 ### Requirement: A course names the template its certificates are printed on
 

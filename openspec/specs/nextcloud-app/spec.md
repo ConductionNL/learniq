@@ -150,7 +150,6 @@ The per-user app "User settings" dialog MUST present the user's Scholiq notifica
 Every `menu[]` entry in `src/manifest.json` MUST use an icon from the monochrome Nextcloud `icon-*` family so the navigation renders in a single consistent colour; coloured `icon-category-*` glyphs MUST NOT be mixed into the menu.
 
 #### Scenario: All menu icons are monochrome
-<!-- @e2e exclude Static manifest assertion (no `icon-category-*` in any menu[].icon); enforced at build time by tests/validate-manifest.js + the manifest unit test, not a runtime DOM behaviour. -->
 - **WHEN** the manifest `menu` array is inspected
 - **THEN** every entry's `icon` value is a monochrome `icon-*` class and none is an `icon-category-*` value
 
@@ -190,7 +189,6 @@ The system MUST expose an admin-only health endpoint reporting OpenRegister conn
 Every schema that declares who may read its rows in `x-property-rbac` MUST carry an `authorization` block that OpenRegister enforces and that grants read to that audience, because OpenRegister does not read `x-property-rbac` (openregister#4064). A rule of the form "the person in field F reads this row" MUST be enforced as an `authenticated` entry matching F against the caller. Role words MUST map onto the declared groups: teacher to `instructors`, `team-leads`, `coordinators` and `administration-managers`; mentor and study adviser to `team-leads`; coordinator to `coordinators`; principal and finance to `administration-managers`; exam board to `compliance-officers`; manager to `team-leads` and `administration-managers`; admin to OpenRegister's admin bypass. Schemas that relied on the register cascade MUST keep the create and update grants the cascade gave them, except where a requirement of their own capability names the writers: the data-exchange import records `LvsResult` and `OsoImportDossier` are written by `coordinators` and `compliance-officers`, the groups that review them. The group a schema's transition guard authorises MUST also read that schema, since it has to find the row it acts on.
 
 #### Scenario: A learner reads their own grade and not a classmate's
-@e2e exclude Enforced by OpenRegister from the shipped register JSON; pinned by tests/Unit/Register/DeclaredAudienceEnforcedTest.php.
 - **GIVEN** learner A and learner B, neither in a staff group, each with a GradeEntry
 - **WHEN** learner B lists grade entries
 - **THEN** only B's own grade entry is returned
@@ -201,7 +199,6 @@ Every schema that declares who may read its rows in `x-property-rbac` MUST carry
 - **THEN** the unit suite fails and names the schema
 
 #### Scenario: A coordinator finds the transfer dossier they must review
-@e2e exclude Enforced by OpenRegister from the shipped register JSON; pinned by tests/Unit/Register/ImportRecordAccessTest.php.
 - **GIVEN** an `OsoImportDossier` in `under-review`, whose `accept` guard authorises `coordinators`
 - **WHEN** a user in `coordinators` lists transfer dossiers
 - **THEN** the dossier is returned
@@ -570,13 +567,11 @@ A detail page that declares `config.board` MUST render one tab strip holding the
 - **WHEN** the counsellor opens the report
 - **THEN** the header shows the pills Ontvangen and Wil praten, the tabs read Overzicht and Historie, the overview shows Waar gaat het over, Wanneer gebeurde het and Wat is er gebeurd, and the side column shows Contact met de melder and Historie
 - **AND** there is no Volgen pill and no "bewerken" button beside a field
-- @e2e exclude manifest config; covered by tests/unit-js/boardDetail.test.mjs, remeasured against the board
 
 #### Scenario: A page without the board key keeps its own layout
 - **GIVEN** a detail page without `config.board`
 - **WHEN** the board detail pattern is written into the fragments
 - **THEN** the page's widgets, layout and sidebar stay as declared
-- @e2e exclude authoring-time manifest generation; covered by tests/unit-js/boardDetail.test.mjs
 
 ### Requirement: A decision page says what to do next
 
@@ -586,7 +581,6 @@ The BSA decision and the attendance flag MUST show a "Wat nu?" card for the stag
 - **GIVEN** a BSA decision in concept whose student has been warned and heard
 - **WHEN** the examination board secretary opens it
 - **THEN** "Wat nu?" lists Waarschuwing gegeven and Student gehoord as done and Motivering geschreven as open, with the line that the decision goes to the examination board
-- @e2e exclude manifest config; covered by tests/unit-js/boardDetail.test.mjs
 
 ## Standards
 Nextcloud OCP (`IAppManager`, `IConfig`, `IUserSession`, `IRootFolder`, `IGroupManager`, `Calendar\IManager`, `Notification\IManager`, `Talk\IBroker`, `Activity\IManager`), NL Design System tokens, WCAG 2.1 AA.

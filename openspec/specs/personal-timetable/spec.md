@@ -77,7 +77,6 @@ pre-existing read-only lookup) through `ObjectService`; `TimetableController` ga
 - **THEN** the system only reads existing `Session`/`Cohort`/`Room`/`Enrolment` objects
 - **AND** MUST NOT create or mutate any object, and no new controller write endpoint is added
 
-@e2e exclude read-only invariant asserted by the controller unit test (no write calls); mirrors the existing scenario for the base read surface.
 
 ### Requirement: A teacher adds a note to a lesson
 

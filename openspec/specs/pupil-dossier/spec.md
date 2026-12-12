@@ -226,7 +226,6 @@ MUST fire an `nc-notification` to the `mentor`/`coordinator` groups, mirroring
 `FirstAidIncident.authorization.read` MUST grant the staff member who reported the incident, as `{"group": "authenticated", "match": {"reportedBy": "$userId"}}`, next to its `instructors` and `compliance-officers` entries. Its create and update grants MUST stay `instructors` and `compliance-officers`. `FirstAidIncident` MUST NOT be `appendOnly`, because Open Register runs `startHandling` and `resolve` as updates and refuses every update on an append-only schema. Each version of the incident stays in Open Register's audit trail.
 
 #### Scenario: The reporter reads the incident they recorded
-@e2e exclude Enforced by OpenRegister from the shipped register JSON; pinned by tests/Unit/Register/DeclaredAudienceEnforcedTest.php (testEverySelfMatchIsEnforced).
 - **GIVEN** a `FirstAidIncident` with `reportedBy: "medewerker-007"`
 - **AND** `medewerker-007` is in no staff group
 - **WHEN** `medewerker-007` opens the incident

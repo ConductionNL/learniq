@@ -229,7 +229,6 @@ a refused entry, and then report how many were published and which were not, wit
 
 #### Scenario: The preview shows the spread before anything is published
 
-<!-- @e2e exclude Distribution logic covered by node test tests/unit-js/gradebookPublish.test.mjs; lanes do not run against the shared instance. -->
 
 - **GIVEN** a component with concept marks 4.5, 6.0, 7.5 and 8.0 on a scale with `passThreshold` 5.5
 - **WHEN** the teacher picks that component

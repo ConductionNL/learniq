@@ -289,13 +289,11 @@ field, with lifecycle `draft → submitted`. `learnerId` MUST be one of the link
 The Submission authorization MUST let every signed-in user create a submission, MUST let a learner named in `learnerIds` update it while its lifecycle is `draft` (file upload, saving the references, the `submit` transition), and MUST let `instructors`, `compliance-officers` and `team-leads` read and update it for marking. Because create cannot be narrowed by a match, the `submit` guard MUST refuse a caller who is not in `learnerIds`, except administrators and system calls. Late hand-in MUST be its own transition, `submitLate` (draft to `late`), because a guard cannot change a transition's target state: `SubmissionWindowGuard` MUST allow `submit` only inside the window and `submitLate` only after the deadline of an assignment with `allowLateSubmission`, and the hand-in screen MUST pick the transition that fits the deadline.
 
 #### Scenario: A learner hands in work
-@e2e exclude Enforced by OpenRegister from the register JSON and by SubmissionWindowGuard; pinned by tests/Unit/Register/SubmissionAccessTest.php and tests/Unit/Lifecycle/SubmissionWindowGuardTest.php.
 - **GIVEN** a learner in no staff group and an open assignment
 - **WHEN** the learner hands in a file on the hand-in screen
 - **THEN** the draft is created, the file attached and the submission lands in `submitted`
 
 #### Scenario: A learner hands in late work after the deadline
-@e2e exclude Guard and register behaviour; pinned by tests/Unit/Lifecycle/SubmissionWindowGuardTest.php (testAfterTheWindowOnlySubmitLatePasses, testRegisterDeclaresSubmitLateIntoLate) and tests/unit-js/customPages.test.mjs (handInAction).
 - **GIVEN** an assignment whose deadline has passed and that accepts late work
 - **WHEN** the learner hands in on the hand-in screen
 - **THEN** the screen fires `submitLate`, the submission lands in `late`, and `submit` on the same draft is refused with a reason
@@ -319,7 +317,6 @@ section MUST render nothing for a user without the `teacher` or `admin` dashboar
 
 #### Scenario: Six of twenty-four have not handed in
 
-<!-- @e2e exclude Pure diff logic covered by node test tests/unit-js/handInStatus.test.mjs; the section itself renders from that output and lanes do not run against the shared instance. -->
 
 - **GIVEN** an assignment for a cohort of 24 learners, with 18 submissions in `submitted`, `late`
   or `returned`, 2 in `draft`, and 4 learners without a submission
@@ -344,7 +341,6 @@ section MUST render nothing for a user without the `teacher` or `admin` dashboar
 
 #### Scenario: A pupil does not see the roster
 
-<!-- @e2e exclude Staff gate covered by node test tests/unit-js/handInStatus.test.mjs (canSeeHandInStatus). -->
 
 - **GIVEN** a user whose dashboard views are only `student`
 - **WHEN** they open the assignment
@@ -363,7 +359,6 @@ dashboard view, and nothing when peer review is off.
 
 #### Scenario: A teacher allocates reviewers
 
-<!-- @e2e exclude Section renders from helpers covered by tests/unit-js/peerReviewAllocation.test.mjs; lanes do not run against the shared instance. -->
 
 - **GIVEN** an assignment with `peerReviewEnabled: true` and `peerReviewAllocationStrategy: round-robin`
 - **WHEN** a teacher chooses "Allocate reviewers"
@@ -372,7 +367,6 @@ dashboard view, and nothing when peer review is off.
 
 #### Scenario: Manual allocation offers no button
 
-<!-- @e2e exclude Node test tests/unit-js/peerReviewAllocation.test.mjs. -->
 
 - **GIVEN** an assignment with `peerReviewAllocationStrategy: manual`
 - **WHEN** a teacher opens it
@@ -380,7 +374,6 @@ dashboard view, and nothing when peer review is off.
 
 #### Scenario: Pupils and assignments without peer review show nothing
 
-<!-- @e2e exclude Node test tests/unit-js/peerReviewAllocation.test.mjs. -->
 
 - **GIVEN** a user with only the `student` view, or an assignment with `peerReviewEnabled: false`
 - **WHEN** the assignment page renders
@@ -448,7 +441,6 @@ Submission's learners MUST receive a `resubmissionRequested` notification.
 
 #### Scenario: A teacher reopens returned work with a new date
 
-<!-- @e2e exclude Declarative manifest action plus register transition; covered by PHPUnit SubmissionResubmissionRegisterTest, and lanes do not run against the shared instance. -->
 
 - **GIVEN** a Submission in `returned`
 - **WHEN** a teacher chooses "Ask to hand in again" and enters a date
@@ -587,7 +579,6 @@ read the work from this projection and MUST NOT fetch the Submission.
 
 #### Scenario: A double-blind reviewer sees the work, not the author
 
-<!-- @e2e exclude Server-side projection; covered by PHPUnit PeerReviewWorkProjectionTest and PeerReviewWorkControllerTest. Lanes do not run against the shared instance. -->
 
 - **GIVEN** a double-blind Assignment and Bob's PeerReview of Alice's Submission with the file
   `Alice_de_Vries_essay.pdf`

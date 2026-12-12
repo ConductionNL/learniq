@@ -169,7 +169,6 @@ compliant/green unless `verified: true`.
 
 #### Scenario: Hermiq absent degrades gracefully
 
-- @e2e exclude Graceful-degradation backend behaviour verified by PHPUnit AiProcessingDisclosureControllerTest::testHermiqAbsentReturnsEmptyFeatureListNotError
 
 - **GIVEN** Hermiq is not installed
 - **WHEN** the disclosure page loads

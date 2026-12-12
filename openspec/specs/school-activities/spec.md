@@ -10,7 +10,6 @@ The staff side of a school's term-long activities (a club, a sport, a trip): how
 A term-long activity SHALL have places equal to the lower of its `capacity` and the number of distinct supervisors times `childrenPerSupervisor`. When `childrenPerSupervisor` is 0 or absent, the places SHALL be the capacity alone. Staff SHALL see the places on the activity in learniq. Staff SHALL NOT be able to open an activity that has no place: the answer SHALL be 422 `no_places` and the activity SHALL stay a draft.
 
 #### Scenario: Supervision caps the places
-@e2e exclude {a derived number; asserted by a unit test on the places computation when the staff page is built}
 
 - **GIVEN** an activity with `capacity: 20`, two supervisors and `childrenPerSupervisor: 8`
 - **WHEN** staff open the activity in learniq
@@ -29,7 +28,6 @@ A term-long activity SHALL have places equal to the lower of its `capacity` and 
 When an activity has `photosTaken: true`, every child on its staff roster SHALL carry a photo consent mark, read from the signing guardian's consent for that child (purpose `news`, the channel school photos are shared through). An absent consent SHALL read as no consent. When `photosTaken` is false, the roster SHALL show no photo consent mark.
 
 #### Scenario: The supervisor sees who may not be photographed
-@e2e exclude {needs guardian consent fixtures on a live instance; asserted by a unit test on the roster when the staff page is built}
 
 - **GIVEN** an activity with `photosTaken: true` and two confirmed children, one with photo consent on file and one without
 - **WHEN** staff open the roster in learniq

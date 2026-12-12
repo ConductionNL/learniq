@@ -173,7 +173,6 @@ teachers/coordinators and, per each object's existing RBAC, enrolled learners.
 
 #### Scenario: Talk not installed or not enabled degrades gracefully
 
-<!-- @e2e exclude Requires an NC instance with the spreed app disabled; not reproducible in the standard Playwright environment. Covered by PHPUnit against OpenRegister's TalkLinkService::isTalkAvailable() contract and the existing CnTalkCard 'degraded' surface, both pre-existing platform behaviour this change consumes unchanged. -->
 
 - **GIVEN** Nextcloud Talk (`spreed`) is not installed or not enabled for the current user
 - **WHEN** a coordinator or teacher opens the Cohort or Session detail page
@@ -776,7 +775,6 @@ The learner profile schema MUST declare `configuration.objectNameField` as `{{ g
 - **AND** a second run saves nothing
 
 #### Scenario: A teacher reads the absence reports
-@e2e exclude Manifest content. Pinned by tests/unit-js/pupilsReadByName.test.mjs.
 - **GIVEN** a guardian reported Vera ill
 - **WHEN** her teacher opens the absence reports in Dutch
 - **THEN** the row shows "Vera Hulstkamp", the dates, "Ziekte" and "Ingediend"
@@ -804,7 +802,6 @@ A staff list that shows the pupil of a row MUST show the pupil's learner profile
 - **THEN** the row names the pupil, looked up by user id
 
 #### Scenario: A pupil without a profile keeps the user id
-@e2e exclude Pure module. Pinned by tests/unit-js/listsReadPupilNames.test.mjs.
 - **GIVEN** a grade for a user id no learner profile carries
 - **WHEN** the teacher reads the grades
 - **THEN** the cell shows the user id, not an empty cell

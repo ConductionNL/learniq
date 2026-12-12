@@ -415,7 +415,6 @@ already use (`scholiqField` names the learniq side, `targetField` the external s
 The `target` property of `DataExchangeJob` and of `DataMappingProfile` MUST name, in its description, every connection learniq defines: `bron-rod`, `oso` (with its inbound direction), `leerplicht`, `surfconext`, `hr`, `swv`, `timetable-import`, `migration-import`, `lvs-results`, `uwlr`, `edu-v`, `basispoort` and `entree-content`, and the `DataExchangeJob` description MUST also name `ooapi-catalog`. Each description MUST have an English and a Dutch catalogue entry.
 
 #### Scenario: A coordinator reads which connections exist
-@e2e exclude Register-content invariant; pinned by tests/Unit/Settings/UwlrEduvBasispoortRegisterTest.php (testTargetDescriptionsNameNewConnections), LvsResultRegisterTest and OsoImportDossierRegisterTest.
 - **GIVEN** the shipped register
 - **WHEN** the `target` field of a new data exchange job is shown
 - **THEN** its help text names lvs-results, the inbound oso direction, uwlr, edu-v, basispoort, entree-content and migration-import
@@ -547,13 +546,11 @@ When integriq concludes a learniq `swv` job `succeeded`, learniq MUST move the s
 - **THEN** the result moves to `verified`
 
 #### Scenario: A pupil reads their own LVS result and not a classmate's
-@e2e exclude Enforced by OpenRegister from the shipped register JSON; pinned by tests/Unit/Register/ImportRecordAccessTest.php and tests/Unit/Register/DeclaredAudienceEnforcedTest.php.
 - **GIVEN** pupils A and B, in no staff group, each with an `LvsResult`
 - **WHEN** pupil A lists LVS results
 - **THEN** only A's own result is returned
 
 #### Scenario: An instructor no longer reads transfer dossiers
-@e2e exclude Enforced by OpenRegister from the shipped register JSON; pinned by tests/Unit/Register/ImportRecordAccessTest.php.
 - **GIVEN** a received `OsoImportDossier`
 - **AND** a user in `instructors` only
 - **WHEN** the user lists transfer dossiers
