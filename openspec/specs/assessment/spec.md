@@ -671,8 +671,6 @@ MUST refuse a second hand-in with 409.
 
 #### Scenario: Extra time moves the deadline
 
-<!-- @e2e exclude PHPUnit PortalAttemptClockTest and PortalAttemptServiceTest::testExtraTimeMovesTheDeadline. -->
-
 - **GIVEN** a 30 minute test and an active 25% extra-time accommodation for the pupil
 - **WHEN** the pupil starts at 09:00
 - **THEN** `deadlineAt` is 09:37:30 and the task shows 7.5 minutes of extra time
