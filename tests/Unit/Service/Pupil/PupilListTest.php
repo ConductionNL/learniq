@@ -21,6 +21,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * @covers \OCA\Learniq\Service\Pupil\PupilList
  * @uses   \OCA\Learniq\Service\Pupil\PupilPage
+ * @uses   \OCA\Learniq\Service\Pupil\PupilFigures
  */
 class PupilListTest extends TestCase {
 

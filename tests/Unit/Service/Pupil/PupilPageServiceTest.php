@@ -35,6 +35,8 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\Learniq\Service\Pupil\PupilPage
  * @uses   \OCA\Learniq\Service\Pupil\NextStep
  * @uses   \OCA\Learniq\Service\Attendance\RollCallException
+ * @uses   \OCA\Learniq\Service\Pupil\PupilFigures
+ * @uses   \OCA\Learniq\Service\Pupil\PupilList
  */
 class PupilPageServiceTest extends TestCase {
 

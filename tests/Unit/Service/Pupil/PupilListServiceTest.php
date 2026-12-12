@@ -34,6 +34,7 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\Learniq\Service\Pupil\PupilPage
  * @uses   \OCA\Learniq\Service\Attendance\RollCallException
  * @uses   \OCA\Learniq\Support\SchoolYear
+ * @uses   \OCA\Learniq\Service\Pupil\PupilFigures
  */
 class PupilListServiceTest extends TestCase {
 
