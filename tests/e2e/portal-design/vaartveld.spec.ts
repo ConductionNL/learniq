@@ -195,6 +195,37 @@ test.describe('vaartveld: Mijn Zuiddrecht (Fenna de Jong)', () => {
 		)
 	})
 
+	test('MyMenu: her own pages and no BPV hours', async ({ browser }, info) => {
+		// The vo portal leaves the BPV hours page (learniq:studentHourWeeks)
+		// out of its pupils' menu (school-menu-and-search).
+		// @e2e example-sets::noors-menu
+		// The menu board is the desktop MyMenu; the phone folds it into the account page.
+		test.skip(info.project.name === 'phone', 'the menu board is drawn for the desktop')
+		await ensurePortalAccount(
+			NOOR.user,
+			'student',
+			{ learnerRef: NOOR.ref },
+			NOOR.name,
+		)
+		const page = await signInAs(
+			browser,
+			PORTAL,
+			NOOR.user,
+			info.project.use.viewport ?? { width: 1440, height: 1000 },
+		)
+		const menu = page.getByRole('navigation', { name: 'Mijn Zuiddrecht' })
+		await expect(menu.getByRole('link')).toContainText([
+			'Overzicht',
+			'Rooster',
+			'Cijfers',
+			'Afwezig melden',
+			'Vakken en profiel',
+			'Documenten',
+		])
+		await expect(menu.getByRole('link', { name: 'BPV en uren' })).toHaveCount(0)
+		await expect(page.getByRole('link', { name: 'BPV en uren' })).toHaveCount(0)
+	})
+
 	test('Documenten: her reports and a proof of enrolment', async ({ browser }, info) => {
 		await ensurePortalAccount(
 			NOOR.user,
