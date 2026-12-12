@@ -142,7 +142,6 @@ object's stated audience specifically needs.
 
 #### Scenario: A manager reads team attainment; a learner reads only their own
 
-<!-- @e2e exclude RBAC read-scoping is a backend authorization rule with no distinct DOM surface beyond the declarative pages other specs already cover — covered by PHPUnit register/RBAC assertions referenced in tasks.md. -->
 
 - **GIVEN** `CompetencyAttainment` rows for several learners
 - **WHEN** a `manager` or `hr` role reads the collection
@@ -414,7 +413,6 @@ mean the goal is cross-subject or not yet linked.
 
 #### Scenario: A rekenen-wiskunde goal is linked to the school's rekenen course
 
-<!-- @e2e exclude Pure register shape; the relation renders through the existing Related panel on CompetencyDetail. Covered by CompetencyYearScopeRegisterTest::testSubjectIdReferencesCourse. -->
 
 - **GIVEN** a `Course` row named "Rekenen-wiskunde" standing for the subject
 - **WHEN** a curriculum designer sets a `Competency`'s `subjectId` to that course's UUID

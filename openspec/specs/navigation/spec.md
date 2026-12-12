@@ -441,19 +441,16 @@ learniq MUST show the simple structure unless the app setting `menu_structure` h
 - **AND** the next time somebody opens learniq the menu MUST be the full one
 
 #### Scenario: A stored value that is not a structure
-@e2e exclude A rule on a string, covered by MenuStructureTest and tests/unit-js/structureProfile.test.mjs.
 - **GIVEN** `menu_structure` holds `ful`
 - **WHEN** somebody opens learniq
 - **THEN** the menu MUST be the simple one
 
 #### Scenario: A save the server did not keep is not reported as saved
-@e2e exclude A rule on a response body, covered by tests/unit-js/structureProfile.test.mjs and MenuStructureTest.
 - **GIVEN** the settings write answers success without the stored word
 - **WHEN** the admin page saves a structure
 - **THEN** it MUST report that the menu was not saved
 
 #### Scenario: The start page survives a setting it cannot read
-@e2e exclude A rule on a failing container, covered by MenuStructureTest.
 - **GIVEN** the setting cannot be resolved
 - **WHEN** somebody opens learniq
 - **THEN** the page MUST render with the simple structure

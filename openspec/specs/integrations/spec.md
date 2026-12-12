@@ -81,7 +81,6 @@ Learniq SHALL render an `index` page at `/settings/integrations` over `integriq/
 - **THEN** the browser SHALL open integriq's Connections overview with `app=learniq` and `link=1`
 
 #### Scenario: A status renders as a word
-@e2e exclude The formatter is a pure function and every value is asserted in tests/unit-js/connectionRegistry.test.mjs; a browser run adds nothing it can observe.
 
 - **GIVEN** a row whose status is `limited`
 - **WHEN** the page renders it

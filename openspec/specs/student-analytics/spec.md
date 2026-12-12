@@ -57,7 +57,6 @@ ADR-005 gate, in a separate change — it MUST NOT be built as local Scholiq log
 - **AND** no AI/ML service is called anywhere in the detection path
 
 #### Scenario: A resolved flag does not block re-flagging on a later relapse
-<!-- @e2e exclude Backend idempotency + re-trigger, covered by EngagementSignalHandlerTest. -->
 
 - **GIVEN** a learner's prior `EngagementRiskFlag` is `resolved`
 - **WHEN** their `EngagementScore.score` crosses back below the threshold on new activity

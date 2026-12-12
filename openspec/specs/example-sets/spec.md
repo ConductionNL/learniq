@@ -546,7 +546,6 @@ The wizard's segment answer MUST be written to `LearniqSettings.segment` only wh
 - **WHEN** the admin opens the courses, cohorts and learners lists
 - **THEN** every row belongs to the primary school set
 - **AND** there is no NIS2, AVG or BIO2 course, no "All Employees 2026" cohort and no learner Anna or Bram
-- @e2e exclude register file shape, covered by PHPUnit `RegisterSeedObjectsTest`; checked live on a clean instance (po-parent-flows lane report)
 
 ### Requirement: The example portal offers the sign-in modes its audiences need
 
@@ -720,7 +719,6 @@ The vo example set MUST hold a published course Biologie leerjaar 3 havo/vwo wit
 - **THEN** Fenna de Jong opens lesson 3 of Biologie leerjaar 3 havo/vwo and sees its reading text, video, quiz and assignment
 - **AND** her timetable for the week of the load shows Frans cancelled and the mentor hour moved on the Wednesday
 - **AND** with `registry_url` set to `local` the store page lists three shared courses
-- @e2e exclude covered by PHPUnit `SecondarySchoolLessonAndStoreRecordsTest` and the generator check (`scripts/example-sets/vo.py --check`)
 
 ### Requirement: The homes mark the lead photo, and Esdoornveen invites training companies with links
 
@@ -730,7 +728,6 @@ The po, vo and mbo homes MUST mark where the lead news photo goes with the board
 - **GIVEN** the mbo set loaded on a fresh instance
 - **WHEN** a visitor opens Esdoornveen's home
 - **THEN** one dark sign-in card shows (Mijn Esdoornveen), and "Voor leerbedrijven" is a light card with two links
-- @e2e exclude declaration covered by PHPUnit `ExamplePortalDeclarationsTest::testTheHomesMarkTheLeadPhotoAndInviteCompaniesWithLinks`
 
 ### Requirement: The board checks run against any instance that loaded the sets
 
@@ -750,7 +747,6 @@ The vo portal MUST leave the BPV hours page (`learniq:studentHourWeeks`) out of 
 - **GIVEN** Noor, a pupil at Vaartveld College
 - **WHEN** she opens Mijn Vaartveld
 - **THEN** her menu has no "BPV en uren"
-- @e2e exclude declaration covered by PHPUnit `ExamplePortalDeclarationsTest::testEverySchoolPortalLeavesOutTheCaseItems`
 
 ### Requirement: The training set holds the employer's story
 
@@ -823,7 +819,6 @@ The mbo set MUST declare a demo account for the trainer Petra Bakker of Bakker T
 - **GIVEN** a fresh instance where the mbo set was loaded, the portal linked to its organisation, and the set loaded again
 - **WHEN** Petra signs in to Esdoornveen with her Nextcloud account
 - **THEN** she sees Milan's placement and can approve his week, without any account made by hand
-- @e2e exclude declaration and provisioning covered by PHPUnit `ExamplePortalAccountGrantsTest` and `ExamplePortalDeclarationsTest`; the approval itself by the proof run's function probe
 
 ### Requirement: Each example set declares its portal site in one file
 
@@ -982,7 +977,6 @@ Each portal declaration MUST give the footer one Contact column, from `footer.co
 - **GIVEN** a fresh instance
 - **WHEN** the operator loads the po set
 - **THEN** the footer has one Contact column and the page opens with "Uw kind afwezig melden" as its level-1 heading
-- @e2e exclude declaration file, covered by PHPUnit `ExamplePortalDeclarationsTest::testTheDeclarationsFollowTheBoards`; the rendered pages are compared by `tests/e2e/portal-design/`
 
 ### Requirement: An example portal may bind the instance's default organisation
 
@@ -1008,7 +1002,6 @@ The po example set MUST hold a gym lesson for groep 7 on the story's day at 13.1
 - **GIVEN** the po set is loaded in the week of its story
 - **WHEN** the guardian's child page reads groep 7's sessions of today
 - **THEN** one of them is "Gym" from 13.15 to 14.00 uur in the Gymzaal
-- @e2e exclude seed data, covered by PHPUnit `WilgenboomStoryDataTest`; the rendered line waits on the card declaration (lane FIX-L)
 
 ### Requirement: The child page says where the child is today and what comes next
 

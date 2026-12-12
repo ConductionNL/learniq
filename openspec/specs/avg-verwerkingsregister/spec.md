@@ -28,9 +28,6 @@ definition, or validation code for this capability.
 
 #### Scenario: Fresh install seeds the register as drafts
 
-<!-- @e2e exclude OR-side seed-import mechanics (OR-PA-2); catalogue content verified by
-     ProcessingActivityCatalogueTest. The admin compliance section deep-link is covered by
-     avg-verwerkingsregister.spec.ts -->
 
 - **GIVEN** a fresh scholiq install completing its register import
 - **WHEN** the privacy officer opens the verwerkingsregister

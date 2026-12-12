@@ -29,7 +29,6 @@ product (contractonderwijs, a paid course). `FeeItem` MUST carry `x-openregister
 
 #### Scenario: A contractonderwijs course is declared non-voluntary
 
-<!-- @e2e exclude Pure OpenRegister schema/lifecycle registration; PHPUnit schema-validation coverage only. -->
 
 - **GIVEN** an MBO administrator authoring a `FeeItem` for a paid contractonderwijs course
 - **WHEN** they save it with `kind: mbo-contractonderwijs`, `voluntary: false`, and `linkedCourseId` set
