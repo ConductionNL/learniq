@@ -632,7 +632,6 @@ A member of `instructors` MUST open only the registers of groups whose `teacherI
 For a pupil without a saved mark that day, an `ExcuseRequest` in `approved` that covers the day MUST pre-fill "absent with permission", with `absenceReasonKind` taken from the report (`illness` stays `illness`, `medical-appointment` becomes `appointment`, anything else `other`) and the report's reason as the note. Saving it MUST link the record to the report through `excuseRequestId`. A report still in `submitted` MUST be shown next to the pupil and MUST NOT change the mark.
 
 #### Scenario: A parent's approved sick report shows up
-@e2e exclude Covered by tests/Unit/Service/Attendance/RollCallServiceTest.php (testAnApprovedReportPrefillsAnAuthorisedAbsence).
 - **GIVEN** an approved report for Vera from Monday to Wednesday, reason "Griep", kind `illness`
 - **WHEN** the teacher opens Tuesday's register
 - **THEN** Vera is marked absent with permission, reason ill, note "Griep"

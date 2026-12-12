@@ -783,14 +783,12 @@ The learner profile schema MUST declare `configuration.objectNameField` as `{{ g
 A staff list that shows the pupil of a row MUST show the pupil's learner profile by name. It MUST resolve the profile through the row's `learnerRef` when the row carries one, and otherwise by the row's Nextcloud user id (`ncUserId` on the learner profile). It MUST NOT show the Nextcloud user id of a pupil that has a profile, and MUST NOT show an empty cell for a pupil that has none: that pupil keeps the user id. Each profile MUST be fetched at most once per page load.
 
 #### Scenario: A teacher reads a group's enrolments
-@e2e exclude Manifest content and a cell widget whose lookup is a pure module. Pinned by tests/unit-js/listsReadPupilNames.test.mjs; the live check on the primary-school instance is in the PR.
 - **GIVEN** Vera Hulstkamp (po-leerling-147) is enrolled in Groep 7
 - **WHEN** her teacher opens Groep 7 and reads the enrolments
 - **THEN** the row names the pupil "Vera Hulstkamp"
 - **AND** not `po-leerling-147`
 
 #### Scenario: A list over a schema without learnerRef reads the name
-@e2e exclude Pure module. Pinned by tests/unit-js/listsReadPupilNames.test.mjs.
 - **GIVEN** an attendance signal for po-leerling-139, a schema that stores only the user id
 - **WHEN** a coordinator opens the attendance threshold's signals
 - **THEN** the row names the pupil whose profile has `ncUserId` po-leerling-139
@@ -810,21 +808,18 @@ A staff list that shows the pupil of a row MUST show the pupil's learner profile
 An index page whose schema holds a pupil's Nextcloud user id (`learnerId`, `learnerIds`, `affectedLearnerIds`, `checkedLearnerId`) MUST declare its columns, and MUST show that field through the `learnerName` cell. It MUST NOT show `learnerUserId` or `accusedLearnerUserId`. Where the schema stores the learner profile uuid in `learnerId` or `accusedLearnerId`, the column MUST resolve it to the profile's name. An index page MUST NOT show the tenant id.
 
 #### Scenario: A coordinator reads the attendance flags
-@e2e exclude Manifest content. Pinned by tests/unit-js/remainingListsReadPupilNames.test.mjs; the live check on the primary-school instance is in the PR.
 - **GIVEN** an attendance flag for po-leerling-139
 - **WHEN** a coordinator opens the attendance flags
 - **THEN** the first column is headed "Leerling" and names the pupil
 - **AND** the list shows no `po-leerling-139`, no tenant id and the group by name
 
 #### Scenario: The exam accommodations and the BSA flags
-@e2e exclude Manifest content. Pinned by tests/unit-js/remainingListsReadPupilNames.test.mjs.
 - **GIVEN** an exam accommodation and a BSA flag, each for a pupil with a learner profile
 - **WHEN** a coordinator opens either list
 - **THEN** the first column names the pupil
 - **AND** the assessment and the programme read by name
 
 #### Scenario: A list that only gains the name keeps its columns
-@e2e exclude Manifest content. Pinned by tests/unit-js/remainingListsReadPupilNames.test.mjs.
 - **GIVEN** the dossier notes index page, which showed every property of its schema
 - **WHEN** a mentor opens it
 - **THEN** the pupil reads by name

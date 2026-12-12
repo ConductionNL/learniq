@@ -326,7 +326,6 @@ The conference rounds, conference slots and school calendar lists MUST declare t
 The teacher availability list MUST show the round by name, the teacher by display name, the free time blocks as days and times in the reader's language and time zone, and the status as a label. It MUST NOT show the round's uuid, the teacher's user id or the stored JSON of the blocks. The server MUST write the teacher's display name on the availability on every create and update, replacing a value a client sends, and an upgrade MUST write it on stored availabilities.
 
 #### Scenario: A coordinator reads the teacher availability list
-@e2e exclude Manifest content and a list formatter. Pinned by tests/unit-js/teacherAvailabilityReadsWords.test.mjs; the live check on the primary-school instance is in the PR.
 - **GIVEN** Meester Daan submitted his availability for the autumn round, Thursday 15 October from 18:00 to 20:00
 - **WHEN** a coordinator opens Teacher availability in Dutch
 - **THEN** the row reads the round's name, "Meester Daan" and "di 10 nov 18:30 tot 20:00"
@@ -342,7 +341,6 @@ The teacher availability list MUST show the round by name, the teacher by displa
 The teacher availability detail page MUST show the free time blocks as days and times in the reader's language and time zone, through the same `timeBlocks` formatter as the list. It MUST NOT show the stored JSON or ISO timestamps of the blocks.
 
 #### Scenario: A coordinator opens a teacher's availability
-@e2e exclude Manifest content; the rendering is nextcloud-vue's data widget, pinned by its CnObjectDataWidgetFormatter spec. Pinned here by tests/unit-js/availabilityDetailReadsWords.test.mjs; the live check is in the PR.
 - **GIVEN** Meester Daan is free on Thursday 22 October from 18:00 to 20:00
 - **WHEN** a coordinator opens his availability in Dutch
 - **THEN** the Times field reads "do 22 okt, 18:00–20:00"
