@@ -51,7 +51,6 @@ test.describe('assignments: a pupil reads and hands in on the hand-in screen', (
 	const closedTitle = `Betoog gesloten ${run}`
 	const drivesTitle = `Verslag ${run}`
 	let publishedId = ''
-	let draftId = ''
 	let lateId = ''
 	let closedId = ''
 	let driveId = ''
@@ -92,7 +91,7 @@ test.describe('assignments: a pupil reads and hands in on the hand-in screen', (
 			dueAt: '2099-03-14T17:00:00Z',
 			lifecycle: 'published',
 		})
-		draftId = await fx.object('assignment', {
+		await fx.object('assignment', {
 			...base,
 			title: draftTitle,
 			instructions: 'Nog niet klaar.',
@@ -281,8 +280,9 @@ test.describe('assignments: a pupil reads and hands in on the hand-in screen', (
 				buffer: Buffer.from('Te laat.'),
 			})
 			await dialog.getByRole('button', { name: 'Hand in' }).click()
-			// The refusal is the guard's own reason, shown in the dialog.
-			await expect(dialog.getByText(NOT_LATE)).toHaveCount(2, { timeout: 60_000 })
+			// The form makes way for the result: the guard's own reason as an error.
+			await expect(dialog.getByRole('button', { name: 'Hand in' })).toHaveCount(0, { timeout: 60_000 })
+			await expect(dialog.getByText(NOT_LATE)).toBeVisible()
 			await expect(dialog.getByText('Your work is handed in.')).toHaveCount(0)
 
 			const mine = await submissionsFor(closedId)
