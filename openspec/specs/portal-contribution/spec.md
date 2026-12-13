@@ -1454,7 +1454,7 @@ The student contribution MUST declare `learnerAudience`: her school from the `sc
 - **GIVEN** the vo set is loaded and the evening is published for Zuiddrecht College
 - **WHEN** Fenna signs in to Vaartveld as a pupil and opens the evening
 - **THEN** the event feed lists it and she may answer for herself with her seats
-- @e2e exclude asserted in PHPUnit (`PortalContributionProviderTest::testTheStudentContributionDeclaresHerOwnAudience`) and live in T3
+- @e2e exclude the event feed and the answer are portaliq's pages, not learniq's; learniq only declares the audience (PHPUnit `PortalContributionProviderTest::testTheStudentContributionDeclaresHerOwnAudience`), the browser path belongs to portaliq's suite
 
 #### Scenario: Her own school is all she reads
 - **GIVEN** the `studentOwnSchool` collection
