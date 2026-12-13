@@ -45,7 +45,6 @@ use OCA\Learniq\Listener\LvsResultLearnerRefStamp;
 use OCA\Learniq\Listener\ReportCardGradeLinesStamp;
 use OCA\Learniq\Listener\PortfolioEntryOwnershipListener;
 use OCA\Learniq\Listener\AssignmentLearnerRefsStamp;
-use OCA\Learniq\Listener\NonCommercialWithholdingCascade;
 use OCA\Learniq\Listener\HourWeekSubmissionStamp;
 use OCA\Learniq\Listener\LearningRecordOwnerStamp;
 use OCA\Learniq\Listener\WerkprocesAssessmentLearnerStamp;
@@ -57,10 +56,7 @@ use OCA\Learniq\Listener\SubmissionLearnerRefsStamp;
 use OCA\Learniq\Listener\SubjectChoiceConsentStamp;
 use OCA\Learniq\Listener\SubmissionOwnerStamp;
 use OCA\Learniq\Listener\SubmissionResubmissionDateListener;
-use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
-use OCA\OpenRegister\Event\ObjectDeletedEvent;
-use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\OpenRegister\Event\ObjectTransitionedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
@@ -427,21 +423,16 @@ class IntegrityListenerRegistrar {
 	 * @return void
 	 */
 	private function registerWithholdingCascade(IRegistrationContext $context): void {
-		foreach ([ObjectCreatedEvent::class, ObjectUpdatedEvent::class, ObjectDeletedEvent::class] as $event) {
-			$context->registerEventListener(
-				event: $event,
-				listener: NonCommercialWithholdingCascade::class
-			);
-		}
-
+		// NonCommercialWithholdingCascade is a filtered boot listener, built
+		// for course, fee-item and material writes only.
 		$context->registerEventListener(
 			event: ObjectUpdatingEvent::class,
 			listener: MaterialAttributionKeeper::class
 		);
 
-		foreach ([ObjectCreatedEvent::class, ObjectUpdatedEvent::class, ObjectTransitionedEvent::class] as $event) {
-			$context->registerEventListener(event: $event, listener: PlacementQualificationCascade::class);
-		}
+		// Its created and updated halves are filtered boot listeners, built
+		// for placement writes only.
+		$context->registerEventListener(event: ObjectTransitionedEvent::class, listener: PlacementQualificationCascade::class);
 	}//end registerWithholdingCascade()
 
 	/**

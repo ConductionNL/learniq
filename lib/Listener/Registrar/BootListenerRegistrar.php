@@ -48,12 +48,19 @@ use OCA\Learniq\Listener\AttendanceSummaryListener;
 use OCA\Learniq\Listener\BpvVisitPhaseRollup;
 use OCA\Learniq\Listener\CohortNameCascade;
 use OCA\Learniq\Listener\ConferenceInvitationSync;
+use OCA\Learniq\Listener\ConferenceSlotBookingSync;
+use OCA\Learniq\Listener\ElectiveOfferCopiesStamp;
 use OCA\Learniq\Listener\ConferenceSlotPupilMayBookCascade;
 use OCA\Learniq\Listener\ConferenceWaitlistPlacement;
 use OCA\Learniq\Listener\CourseDayStatusCascade;
 use OCA\Learniq\Listener\EmployerBookingCascade;
 use OCA\Learniq\Listener\ExamProgressCascade;
 use OCA\Learniq\Listener\LearningRecordCreatedTransition;
+use OCA\Learniq\Listener\NonCommercialWithholdingCascade;
+use OCA\Learniq\Listener\PlacementQualificationCascade;
+use OCA\Learniq\Listener\SessionMoveNoticeHandler;
+use OCA\Learniq\Listener\TimetableDayNoticeHandler;
+use OCA\Learniq\Listener\TrainerStepTaskSync;
 use OCA\Learniq\Listener\SchoolAdviesVoorlopigRodHandler;
 use OCA\Learniq\Listener\HourWeekTotalRollup;
 use OCA\Learniq\Listener\LearnerGroupLabelCascade;
@@ -234,6 +241,46 @@ class BootListenerRegistrar {
 	];
 
 	/**
+	 * The schemas TrainerStepTaskSync::route() handles.
+	 *
+	 * @var list<string>
+	 */
+	private const TRAINER_STEP_SCHEMAS = ['bpv-placement', 'werkproces-assessment', 'praktijkovereenkomst', 'pok-signature', 'praktijkopleider'];
+
+	/**
+	 * The post-write halves of listeners whose other half (a transition)
+	 * stays a plain registration, plus two session notices. Each is narrowed
+	 * to exactly the schemas its own guard accepts, as in CASCADE_LISTENERS.
+	 *
+	 * @var list<array{0: class-string, 1: class-string, 2: list<string>, 3: list<string>}>
+	 */
+	private const ROUTED_LISTENERS = [
+		// A trainer's step tasks follow the placement, assessment, agreement,
+		// signature or trainer they are read from (site-workplace-trainer-portal-design T5).
+		[ObjectCreatedEvent::class, TrainerStepTaskSync::class, ['learniq'], self::TRAINER_STEP_SCHEMAS],
+		[ObjectUpdatedEvent::class, TrainerStepTaskSync::class, ['learniq'], self::TRAINER_STEP_SCHEMAS],
+		// Non-commercial material in a paid course is withheld, and follows
+		// the course, its fee items and its material.
+		[ObjectCreatedEvent::class, NonCommercialWithholdingCascade::class, ['learniq'], ['course', 'fee-item', 'material']],
+		[ObjectUpdatedEvent::class, NonCommercialWithholdingCascade::class, ['learniq'], ['course', 'fee-item', 'material']],
+		[ObjectDeletedEvent::class, NonCommercialWithholdingCascade::class, ['learniq'], ['course', 'fee-item', 'material']],
+		// A placement's qualification label follows the placement.
+		[ObjectCreatedEvent::class, PlacementQualificationCascade::class, ['learniq'], ['bpv-placement']],
+		[ObjectUpdatedEvent::class, PlacementQualificationCascade::class, ['learniq'], ['bpv-placement']],
+		// A session moved outside a change batch notifies its learners and parents.
+		[ObjectUpdatedEvent::class, SessionMoveNoticeHandler::class, ['learniq'], ['session']],
+		// A group's changes of one day as one message (the transition half stays plain).
+		[ObjectUpdatedEvent::class, TimetableDayNoticeHandler::class, ['learniq'], ['session']],
+		// An offer's copies and lesson rows follow the offer and its sign-ups
+		// (the pre-write half stays plain: it stops on a stopped event).
+		[ObjectCreatedEvent::class, ElectiveOfferCopiesStamp::class, ['learniq'], ['elective-offer', 'elective-sign-up']],
+		[ObjectUpdatedEvent::class, ElectiveOfferCopiesStamp::class, ['learniq'], ['elective-offer', 'elective-sign-up']],
+		// A booked time acknowledged, declined or cancelled: the booking follows
+		// (the pre-write half stays plain).
+		[ObjectUpdatedEvent::class, ConferenceSlotBookingSync::class, ['learniq'], ['conference-slot']],
+	];
+
+	/**
 	 * Every table-driven filtered subscription: event, listener, registers, schemas.
 	 *
 	 * The boot listeners first, then the learning-analytics bridges, then the
@@ -244,7 +291,13 @@ class BootListenerRegistrar {
 	 * @spec openspec/changes/retrofit-2026-05-24-annotate-scholiq/tasks.md#task-1
 	 */
 	public static function filteredTable(): array {
-		return [...self::BOOT_LISTENERS, ...self::ANALYTICS_LISTENERS, ...self::POST_WRITE_LISTENERS, ...self::CASCADE_LISTENERS];
+		return [
+			...self::BOOT_LISTENERS,
+			...self::ANALYTICS_LISTENERS,
+			...self::POST_WRITE_LISTENERS,
+			...self::CASCADE_LISTENERS,
+			...self::ROUTED_LISTENERS,
+		];
 	}//end filteredTable()
 
 	/**
