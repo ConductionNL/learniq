@@ -654,16 +654,12 @@ MUST refuse a second hand-in with 409.
 
 #### Scenario: The access code is required
 
-<!-- @e2e exclude PHPUnit PortalAttemptServiceTest (missing, wrong and right code). -->
-
 - **GIVEN** a test with an access code
 - **WHEN** the pupil starts it without the code, or with a wrong one
 - **THEN** the response is 403 `access_code_required` or `access_code_wrong`
 - **AND** with the right code an attempt is created as the pupil, carrying the typed code for the attempt gate
 
 #### Scenario: One attempt unless retakes are allowed
-
-<!-- @e2e exclude PHPUnit PortalAttemptServiceTest::testASecondAttemptIsRefusedWhenOnlyOneIsAllowed and testARetakeIsAllowedUpToMaxAttempts. -->
 
 - **GIVEN** a test with `maxAttempts: 1` and a handed-in attempt by this pupil
 - **WHEN** the pupil starts it again
@@ -677,7 +673,7 @@ MUST refuse a second hand-in with 409.
 
 #### Scenario: Answers are saved per question and never after hand-in
 
-<!-- @e2e exclude PHPUnit PortalAttemptServiceTest (save, unknown item, invalid response, after submit, after deadline). -->
+<!-- @e2e exclude the after-deadline refusal needs the clock 30 seconds past a test's deadline, which a browser run cannot wait for or move; PHPUnit PortalAttemptServiceTest pins it with a fixed clock (save, unknown item, invalid response, after submit, after deadline). -->
 
 - **GIVEN** an attempt in progress
 - **WHEN** the pupil saves an answer to one drawn item
@@ -685,8 +681,6 @@ MUST refuse a second hand-in with 409.
 - **AND** after hand-in, or after the deadline plus 30 seconds, the save is refused with 409 `attempt_closed`
 
 #### Scenario: Handing in scores the closed items
-
-<!-- @e2e exclude PHPUnit PortalAttemptServiceTest::testSubmitFiresTheTransitionAsThePupil and AssessmentScoringHandlerTest::testTheStoredValueShapeIsScored. -->
 
 - **GIVEN** an attempt in progress with a correct multiple-choice answer
 - **WHEN** the pupil hands it in
