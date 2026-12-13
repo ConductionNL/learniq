@@ -1310,7 +1310,7 @@ The parent audience's `parentChildren` collection MUST declare `contacts` with p
 
 `PortalContributionProvider::getPublicIndex(string $portal)` MUST answer the portal's public index: every published course that is offered (a training course, `level: corporate`, or one with `selfEnrolment`) with a run still to come (its first run's first day as `date`, last day as `endDate`, the number of days, the first days of up to three other runs, and the facets "Plaats" and "Start in"); every published programme (with the facets "Niveau" and "Leerweg" when its description names them); and every school-wide `school-event` still to come. A draft or archived course or programme, a course with no run to come, a cancelled lesson, a day for some groups only and a day that is over MUST stay out. On an example portal only that example set's objects count; on any other portal all public objects count.
 
-#### Scenario: The academy's F-gassen course
+#### Scenario: The academy's F-gassen course (school offers its portal an index of its public)
 - GIVEN the training example set on Monday 5 October 2026
 - WHEN portaliq asks the index of `warmtepompacademie`
 - THEN "F-gassen: herhaling en examen" has date 2026-10-08, one day, place "Praktijkhal Zuiddrecht" and start "Oktober 2026"
@@ -1432,7 +1432,7 @@ The "Volgende stap" card on the student's placement page MUST carry a button "Ze
 
 Every field an employer reads on an opened booking MUST carry a label from learniq's catalogue, and the booking's state MUST read as words, so no field falls back to its English schema title or a stored value.
 
-#### Scenario: Linda opens the F-gassen booking
+#### Scenario: Linda opens the F-gassen booking (opened booking names its fields in the reader's language)
 - **GIVEN** Linda reads Mijn academie in Dutch
 - **WHEN** she opens the F-gassen booking
 - **THEN** its fields read "Inschrijvingsnummer", "Dagen", "Tijd", "Waar" and "Ingeschreven op", and its state "Bevestigd"
@@ -1611,7 +1611,7 @@ The student audience MUST offer `uploadStudentDocument`, a create action on `lea
 
 The guardian's overview MUST hold, in order, the greeting with the absence button, what is still to do under one heading (the conversations to book and the permission slips to answer), the children under their own heading, the school news, this month's calendar and the latest grades with a link to the reports, and nothing else. The calendar MUST cover the current month. A booked parent-teacher conversation MUST show in the calendar as the parents' evening, with the child's name, the time and that it is confirmed, never as the time picker's line.
 
-#### Scenario: Fatima's overview
+#### Scenario: Fatima's overview (guardian overview holds only what the board shows)
 - **GIVEN** Fatima Hulstkamp, guardian of Vera and Sami, signed in to De Wilgenboom
 - **AND** Vera's conversation is booked for 29 October at 18:00 and confirmed
 - **WHEN** she opens Mijn Wilgenboom

@@ -51,7 +51,7 @@ const ROUTES: { name: string; path: string }[] = [
 	{ name: 'CredentialDetail', path: '/credentials/test-id' },
 	{ name: 'CredentialVerify', path: '/credentials/test-id/verify' },
 	{ name: 'LearnerHome', path: '/learner' },
-	// @e2e data-exchange::data-exchange-page-remains-routable-via-deep-link
+	// @e2e data-exchange::data-exchange-jobs-page-remains-routable-via-deep-link
 	// data-exchange-to-integriq: the status panel over integriq's jobs plus the gate pages.
 	{ name: 'ExchangeJobs', path: '/data-exchange/jobs' },
 	{ name: 'DossierReviews', path: '/data-exchange/parent-reviews' },
