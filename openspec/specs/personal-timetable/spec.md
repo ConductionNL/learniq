@@ -179,8 +179,6 @@ The screen's address MUST show, without a signed-in user, the day's lessons in i
 
 #### Scenario: A revoked address shows nothing
 
-<!-- @e2e exclude Public route answer; covered by DisplayScreenPublicControllerTest::testRevokedTokenIsNotFound. -->
-
 - **GIVEN** a screen whose address was revoked
 - **WHEN** anyone requests `GET /api/public/display/{token}` with the old token
 - **THEN** the answer is 404
@@ -190,8 +188,6 @@ The screen's address MUST show, without a signed-in user, the day's lessons in i
 The screen's output MUST NOT contain a learner's name or id, a user id, the free-text reason of a change, or the people affected by a change.
 
 #### Scenario: A sick teacher's reason stays private
-
-<!-- @e2e exclude Output shape of a public route; covered by DisplayScreenPublicControllerTest::testOutputKeysArePinned. -->
 
 - **GIVEN** a cancelled lesson with the reason "Meneer De Vries is ziek"
 - **WHEN** the screen loads its data
