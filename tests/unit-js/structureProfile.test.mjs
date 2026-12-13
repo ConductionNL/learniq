@@ -855,6 +855,19 @@ test('each role sees its own menu', () => {
 	}
 })
 
+test('a team lead finds Export course package in the settings foldout of the simple menu', () => {
+	// course-management 'A team lead opens the export screen': in the simple
+	// profile the course-package tools live in the settings foldout (gear),
+	// not in the main menu, so a team lead's main menu stays short.
+	const settingsIds = (role) => shown(build(SIMPLE, role))
+		.filter((item) => sectionOf(item) === 'settings' && !isCaption(item))
+		.map((item) => item.id)
+	assert.ok(settingsIds('team-lead').includes('CoursePackageExportMenu'), 'team-lead')
+	assert.ok(settingsIds('instructor').includes('CoursePackageExportMenu'), 'instructor')
+	assert.ok(!mainOf(build(SIMPLE, 'team-lead')).some((item) => item.id === 'CoursePackageExportMenu'))
+	assert.ok(!settingsIds('learner').includes('CoursePackageExportMenu'), 'learner')
+})
+
 test('no role gets more than ten main entries, an administrator twelve, a flag two more', () => {
 	for (const state of [NEVER, ...CHOSEN]) {
 		for (const role of ROLES) {

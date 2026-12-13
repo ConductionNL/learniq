@@ -46,7 +46,7 @@ as such, and need updating when CI installs that app:
 | Route | Answer on the CI instance |
 |---|---|
 | `GET /api/school-activities` | 502 `{"error":"unavailable"}`: the activity offers and sign-ups live in portaliq's register, and portaliq is not installed. |
-| `GET /api/open-material/search` | 503 with a JSON error: integriq cannot search open learning material yet. |
+| `GET /api/open-material/search` | 200 with a search page (`total`, `page`, `pageSize`, `records` each with a licence `decision`) when integriq reaches Wikiwijs; its own JSON 503 when the source is unreachable. Both answers are asserted (13 Dec 2026: integriq searches open learning material now). |
 
 ## learniq-api-write.postman_collection.json
 
