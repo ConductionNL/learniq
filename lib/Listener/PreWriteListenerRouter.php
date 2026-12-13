@@ -110,9 +110,30 @@ use Throwable;
 class PreWriteListenerRouter implements IEventListener {
 
 	/**
+	 * The schemas ReadableCopies covers (its EMPTY table's keys).
+	 *
+	 * @var list<string>
+	 */
+	private const READABLE_COPY_SLUGS = [
+		'grade-entry',
+		'final-grade',
+		'assignment',
+		'submission',
+		'enrolment',
+		'portfolio-share',
+		'exam-assessor-assignment',
+		'teacher-availability',
+		'learner-profile',
+		'credential',
+		'bpv-hour-week',
+	];
+
+	/**
 	 * Every learniq pre-write listener in its former register() order: event
 	 * class, listener class, and the schema slugs its own guard accepts (null:
-	 * no single-slug guard, always called).
+	 * always called; only EnrolmentPrerequisiteListener, whose guard reads the
+	 * contract-gated schemaSlug() that can answer a raw id while the contract
+	 * is off).
 	 *
 	 * @var list<array{0:class-string,1:class-string,2:list<string>|null}>
 	 */
@@ -120,7 +141,7 @@ class PreWriteListenerRouter implements IEventListener {
 		[ObjectCreatingEvent::class, ExamObjectionDeadlineStamp::class, ['exam-objection']],
 		[ObjectCreatingEvent::class, ConferenceRoundBookingModeStamp::class, ['conference-round']],
 		[ObjectCreatingEvent::class, ConferenceSlotBookingStamp::class, ['conference-signup']],
-		[ObjectUpdatingEvent::class, ConferenceSlotBookingSync::class, null],
+		[ObjectUpdatingEvent::class, ConferenceSlotBookingSync::class, ['conference-slot']],
 		[ObjectCreatingEvent::class, EnrolmentPrerequisiteListener::class, null],
 		[ObjectCreatingEvent::class, AssessmentAttemptGateListener::class, ['assessment-result']],
 		[ObjectCreatingEvent::class, AdmissionAdviceStamp::class, ['admission-advice']],
@@ -146,16 +167,16 @@ class PreWriteListenerRouter implements IEventListener {
 		[ObjectUpdatingEvent::class, CheckInWindowStamp::class, ['check-in-window']],
 		[ObjectCreatingEvent::class, SubjectChoiceConsentStamp::class, ['subject-choice']],
 		[ObjectUpdatingEvent::class, SubjectChoiceConsentStamp::class, ['subject-choice']],
-		[ObjectCreatingEvent::class, LearningRecordOwnerStamp::class, null],
-		[ObjectUpdatingEvent::class, LearningRecordOwnerStamp::class, null],
+		[ObjectCreatingEvent::class, LearningRecordOwnerStamp::class, ['learning-record-export', 'learning-record-share']],
+		[ObjectUpdatingEvent::class, LearningRecordOwnerStamp::class, ['learning-record-export', 'learning-record-share']],
 		[ObjectCreatingEvent::class, PortfolioEntryOwnershipListener::class, ['portfolio-entry']],
 		[ObjectUpdatingEvent::class, PortfolioEntryOwnershipListener::class, ['portfolio-entry']],
 		[ObjectCreatingEvent::class, LessonNoteAuthorGuard::class, ['lesson-note']],
 		[ObjectUpdatingEvent::class, LessonNoteAuthorGuard::class, ['lesson-note']],
 		[ObjectUpdatingEvent::class, SyncedCohortGuard::class, ['cohort']],
 		[ObjectUpdatingEvent::class, HrFieldOwnershipGuard::class, ['learner-profile']],
-		[ObjectCreatingEvent::class, CompetencyAlignmentListener::class, null],
-		[ObjectUpdatingEvent::class, CompetencyAlignmentListener::class, null],
+		[ObjectCreatingEvent::class, CompetencyAlignmentListener::class, ['lesson', 'course', 'assignment', 'exam']],
+		[ObjectUpdatingEvent::class, CompetencyAlignmentListener::class, ['lesson', 'course', 'assignment', 'exam']],
 		[ObjectCreatingEvent::class, GradeEntryLearnerRefStamp::class, ['grade-entry']],
 		[ObjectUpdatingEvent::class, GradeEntryLearnerRefStamp::class, ['grade-entry']],
 		[ObjectCreatingEvent::class, LvsResultLearnerRefStamp::class, ['lvs-result']],
@@ -164,8 +185,8 @@ class PreWriteListenerRouter implements IEventListener {
 		[ObjectUpdatingEvent::class, SubmissionLearnerRefsStamp::class, ['submission']],
 		[ObjectCreatingEvent::class, AssignmentLearnerRefsStamp::class, ['assignment', 'session']],
 		[ObjectUpdatingEvent::class, AssignmentLearnerRefsStamp::class, ['assignment', 'session']],
-		[ObjectCreatingEvent::class, ReadableCopyStamp::class, null],
-		[ObjectUpdatingEvent::class, ReadableCopyStamp::class, null],
+		[ObjectCreatingEvent::class, ReadableCopyStamp::class, self::READABLE_COPY_SLUGS],
+		[ObjectUpdatingEvent::class, ReadableCopyStamp::class, self::READABLE_COPY_SLUGS],
 		[ObjectUpdatingEvent::class, MaterialAttributionKeeper::class, ['material']],
 		[ObjectCreatingEvent::class, CourseNoticeStamp::class, ['course-notice']],
 		[ObjectUpdatingEvent::class, CourseNoticeStamp::class, ['course-notice']],
@@ -179,12 +200,12 @@ class PreWriteListenerRouter implements IEventListener {
 		[ObjectUpdatingEvent::class, BpvVisitProposalStamp::class, ['bpv-visit']],
 		[ObjectCreatingEvent::class, SubmissionResubmissionDateListener::class, ['submission']],
 		[ObjectUpdatingEvent::class, SubmissionResubmissionDateListener::class, ['submission']],
-		[ObjectCreatingEvent::class, LearnerUserIdStamp::class, null],
-		[ObjectUpdatingEvent::class, LearnerUserIdStamp::class, null],
-		[ObjectCreatingEvent::class, ElectiveSignUpRules::class, null],
-		[ObjectUpdatingEvent::class, ElectiveSignUpRules::class, null],
-		[ObjectCreatingEvent::class, ElectiveOfferCopiesStamp::class, null],
-		[ObjectUpdatingEvent::class, ElectiveOfferCopiesStamp::class, null],
+		[ObjectCreatingEvent::class, LearnerUserIdStamp::class, ['external-training-record', 'exemption-case', 'exam-objection', 'fraud-case']],
+		[ObjectUpdatingEvent::class, LearnerUserIdStamp::class, ['external-training-record', 'exemption-case', 'exam-objection', 'fraud-case']],
+		[ObjectCreatingEvent::class, ElectiveSignUpRules::class, ['elective-sign-up']],
+		[ObjectUpdatingEvent::class, ElectiveSignUpRules::class, ['elective-sign-up']],
+		[ObjectCreatingEvent::class, ElectiveOfferCopiesStamp::class, ['elective-offer']],
+		[ObjectUpdatingEvent::class, ElectiveOfferCopiesStamp::class, ['elective-offer']],
 		[ObjectCreatingEvent::class, ExamSittingPlacementCheck::class, ['exam-sitting']],
 		[ObjectUpdatingEvent::class, ExamSittingPlacementCheck::class, ['exam-sitting']],
 		[ObjectCreatingEvent::class, InvigilatorAssignmentCheck::class, ['invigilator-assignment']],

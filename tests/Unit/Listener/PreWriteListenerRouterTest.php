@@ -22,13 +22,25 @@ declare(strict_types=1);
 namespace OCA\Learniq\Tests\Unit\Listener;
 
 use OCA\Learniq\Kernel\Contracts\ListenerSchemaResolverInterface;
+use OCA\Learniq\Kernel\Contracts\ElectiveServiceInterface;
+use OCA\Learniq\Listener\CompetencyAlignmentListener;
+use OCA\Learniq\Listener\ConferenceSlotBookingSync;
+use OCA\Learniq\Listener\ElectiveOfferCopiesStamp;
+use OCA\Learniq\Listener\ElectiveSignUpRules;
+use OCA\Learniq\Listener\EnrolmentPrerequisiteListener;
+use OCA\Learniq\Listener\LearnerUserIdStamp;
+use OCA\Learniq\Listener\LearningRecordOwnerStamp;
 use OCA\Learniq\Listener\PreWriteListenerRouter;
+use OCA\Learniq\Listener\ReadableCopyStamp;
+use OCA\Learniq\Service\ElectiveService;
+use OCA\Learniq\Service\ReadableCopies;
 use OCA\Learniq\Tests\Support\OrEntityFactory;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use PHPUnit\Framework\TestCase;
+use ReflectionClassConstant;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
 use RuntimeException;
@@ -170,4 +182,67 @@ class PreWriteListenerRouterTest extends TestCase {
 			self::assertTrue(is_subclass_of($listener, IEventListener::class), $listener);
 		}
 	}//end testTheTableNamesRealListeners()
+
+	/**
+	 * A private constant of a learniq class.
+	 *
+	 * @param string $class The class.
+	 * @param string $name  The constant.
+	 *
+	 * @return array<mixed>|string
+	 */
+	private static function constant(string $class, string $name): array|string {
+		return (new ReflectionClassConstant(class: $class, constant: $name))->getValue();
+	}//end constant()
+
+	/**
+	 * The slugs routed to a listener whose guard reads a slug table are that
+	 * table's keys: the route can never skip a schema the listener handles.
+	 *
+	 * @return void
+	 */
+	public function testRoutedSlugsMatchTheListenersOwnTables(): void {
+		$tables = [
+			LearnerUserIdStamp::class => array_keys(LearnerUserIdStamp::FIELDS),
+			LearningRecordOwnerStamp::class => array_keys(self::constant(class: LearningRecordOwnerStamp::class, name: 'OWNER_FIELDS')),
+			ReadableCopyStamp::class => array_keys(self::constant(class: ReadableCopies::class, name: 'EMPTY')),
+			CompetencyAlignmentListener::class => self::constant(class: CompetencyAlignmentListener::class, name: 'ALIGNED_SCHEMAS'),
+			ElectiveSignUpRules::class => [ElectiveServiceInterface::SIGN_UP_SCHEMA],
+			ElectiveOfferCopiesStamp::class => [ElectiveService::OFFER_SCHEMA],
+			ConferenceSlotBookingSync::class => [self::constant(class: ConferenceSlotBookingSync::class, name: 'SLOT_SCHEMA')],
+		];
+		$seen = [];
+		foreach (PreWriteListenerRouter::LISTENERS as [, $listener, $accepts]) {
+			if (isset($tables[$listener]) === false) {
+				continue;
+			}
+
+			$expected = $tables[$listener];
+			sort($expected);
+			$actual = (array) $accepts;
+			sort($actual);
+			self::assertSame(expected: $expected, actual: $actual, message: $listener);
+			$seen[$listener] = true;
+		}
+
+		self::assertCount(expectedCount: count($tables), haystack: $seen);
+	}//end testRoutedSlugsMatchTheListenersOwnTables()
+
+	/**
+	 * Only the enrolment prerequisite check stays unmapped: its guard reads the
+	 * contract-gated schemaSlug(), which can answer a raw id while the
+	 * contract is off.
+	 *
+	 * @return void
+	 */
+	public function testOnlyTheContractGatedGuardIsAlwaysCalled(): void {
+		$unmapped = [];
+		foreach (PreWriteListenerRouter::LISTENERS as [, $listener, $accepts]) {
+			if ($accepts === null) {
+				$unmapped[] = $listener;
+			}
+		}
+
+		self::assertSame(expected: [EnrolmentPrerequisiteListener::class], actual: $unmapped);
+	}//end testOnlyTheContractGatedGuardIsAlwaysCalled()
 }//end class
