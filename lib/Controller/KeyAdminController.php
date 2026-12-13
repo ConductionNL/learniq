@@ -136,6 +136,12 @@ class KeyAdminController extends Controller {
 			return $this->noCache(response: new JSONResponse(['error' => 'tenantId is required'], 400));
 		}
 
+		// A number or a list (`tenantId[]=a`) reached getTenantKeyStatus(string)
+		// as a TypeError: Nextcloud's HTML 500 page instead of a refusal.
+		if (is_string($tenantId) === false) {
+			return $this->noCache(response: new JSONResponse(['error' => 'tenantId must be a string'], 400));
+		}
+
 		// C2: resolve caller's bound tenant server-side and enforce it.
 		$callerTenantId = $this->resolveCallerTenant();
 		if ($callerTenantId !== null && $callerTenantId !== $tenantId) {
@@ -199,6 +205,12 @@ class KeyAdminController extends Controller {
 
 		if ($tenantId === '') {
 			$response = new JSONResponse(['error' => 'tenantId is required'], 400);
+			$response->cacheFor(0);
+			return $response;
+		}
+
+		if (is_string($tenantId) === false) {
+			$response = new JSONResponse(['error' => 'tenantId must be a string'], 400);
 			$response->cacheFor(0);
 			return $response;
 		}

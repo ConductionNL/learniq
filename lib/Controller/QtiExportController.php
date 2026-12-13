@@ -34,6 +34,7 @@ use OCA\Learniq\Kernel\AppIdentity;
 use OCA\Learniq\Kernel\Contracts\QtiExportServiceInterface;
 use OCA\Learniq\Service\ActionAuthService;
 use OCP\AppFramework\Controller;
+use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\DataDownloadResponse;
@@ -94,6 +95,13 @@ class QtiExportController extends Controller {
 
 		try {
 			$zipContent = $this->qtiExportService->export(itemBankId: $itemBankId);
+		} catch (DoesNotExistException $e) {
+			// An item bank id that names no item bank is a missing record, not a
+			// server fault (it answered 500 'Export failed: Object not found').
+			return new JSONResponse(
+				data: ['error' => 'Item bank not found'],
+				statusCode: Http::STATUS_NOT_FOUND
+			);
 		} catch (\RuntimeException $e) {
 			return new JSONResponse(
 				data: ['error' => $e->getMessage()],
