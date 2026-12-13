@@ -743,7 +743,7 @@ The parent audience MUST declare an action `requestLeave` that creates a `leave-
 - **GIVEN** a request that names a classmate of Vera
 - **WHEN** Fatima submits it
 - **THEN** it is refused and nothing is stored
-- @e2e exclude refusal asserted from the caller in the action's unit tests
+- @e2e exclude a security rule no page can show: the guardian's form offers only her own children, so a request naming a classmate is reachable only by a hand-made call (the action's unit tests)
 
 ### Requirement: A school asks a guardian for permission, and the answer is recorded
 
@@ -775,7 +775,6 @@ A request MUST state whether an unanswered request counts as a refusal, and MUST
 - GIVEN the deadline has passed and a child's guardians answered nothing
 - WHEN the teacher reads the outcome
 - THEN that child reads as not answered, and counts as refused
-- @e2e exclude asserted from the caller in the service's unit tests
 
 #### Scenario: An answer after the deadline
 - GIVEN the request is closed
@@ -790,7 +789,6 @@ A teacher MUST be able to read, per request, which children's guardians answered
 - GIVEN eighteen of twenty-eight guardians have answered
 - WHEN the teacher opens the request
 - THEN she reads the three groups, and the ten who have not answered are named
-- @e2e exclude a staff screen; asserted in the view's own tests
 
 ### Requirement: A pupil reads her school's open support lessons and signs herself up
 
@@ -806,7 +804,6 @@ The student audience MUST declare `studentElectiveOffers` over `elective-offer`,
 - **GIVEN** no places are left
 - **WHEN** a pupil signs up
 - **THEN** the sign-up is refused with "Deze steunles is vol"
-- @e2e exclude refusal asserted in the action's unit tests
 
 ### Requirement: A pupil may book her own mentor talk when the round allows it
 
@@ -826,7 +823,6 @@ When a conference round sets `pupilMayBook`, each open invitation of that round 
 - **GIVEN** Pieter Jansen's round for 3HV-B lets pupils book, with the line "Kies een tijd voor het mentorgesprek" and the sender "Pieter Jansen, je mentor"
 - **WHEN** Fenna opens Berichten
 - **THEN** she reads that line, the sender, the text and "Kies een tijd", which opens the page with the times and her invitation chosen
-- @e2e exclude checked live on the vo set (NC 34, PostgreSQL 16) and asserted in ConferenceInvitationsTest and StudentSelfBookingTest
 
 #### Scenario: A parent evening sends no pupil message
 - **GIVEN** a round that does not let pupils book
@@ -841,19 +837,17 @@ The institute's messages to a company about one of its enrolments MUST be record
 - **GIVEN** Rob Maas of the administration wrote to Jansen Installatietechniek BV about enrolment I-2026-0412 "Nog één gegeven nodig voor het examen van donderdag"
 - **WHEN** Linda Jansen opens Berichten
 - **THEN** she reads that line, the text, "Rob Maas, administratie" and "inschrijving I-2026-0412", which opens that enrolment
-- @e2e exclude asserted in EmployerSitePagesTest and CourseNoticeLinesTest; the training example set carries the board's four messages
 
 #### Scenario: A sent sender line is not kept
 - **GIVEN** a course notice saved with its own `senderLine`, `aboutLine` or `aboutLink`
 - **WHEN** it is saved
 - **THEN** each is written again from the sender, the enrolment number and the enrolment, or removed when that is missing
-- @e2e exclude asserted in CourseNoticeStampTest and CourseNoticeLinesTest
+- @e2e exclude a server-side rewrite of fields no form offers: only a hand-made save can send its own senderLine, aboutLine or aboutLink (CourseNoticeStampTest, CourseNoticeLinesTest)
 
 #### Scenario: Another company's messages stay out
 - **GIVEN** a message to Klimaattechniek De Boer
 - **WHEN** Linda opens Berichten
 - **THEN** it is not listed, because every read is matched on her own `organisationRef`
-- @e2e exclude asserted in EmployerSitePagesTest (every employer collection is scoped by her company)
 
 ### Requirement: A pupil reads a new grade of hers in her messages
 
@@ -863,7 +857,6 @@ When a grade entry of a pupil is published, the grade roll-up MUST write her own
 - **GIVEN** her English reading test is published with a 6,9 and her English average is then 7,1
 - **WHEN** Fenna opens Berichten
 - **THEN** she reads "Je cijfer voor de leestoets Engels staat erin" with "Je hebt een 6,9. Je gemiddelde voor Engels is nu 7,1."
-- @e2e exclude checked live on the vo set (NC 34, PostgreSQL 16) and asserted in GradeRollupHandlerTest and GradeNoticeTest
 
 #### Scenario: A held-back grade waits for its moment
 - **GIVEN** a published grade whose `visibleFrom` lies in the future
@@ -884,7 +877,6 @@ When a test week (`exam-period`) is published, the server MUST write the message
 - **GIVEN** Toetsweek 1 of 3HV-B, 9 to 13 November, is published with the note "Kijk goed welke toetsen meetellen voor je schoolexamen."
 - **WHEN** Fenna opens Berichten
 - **THEN** she reads "Toetsweek 1: je rooster staat klaar" from "Meneer Smit, teamleider bovenbouw" with "De toetsweek is van 9 tot en met 13 november. Kijk goed welke toetsen meetellen voor je schoolexamen."
-- @e2e exclude checked live on the vo set (NC 34, PostgreSQL 16) and asserted in ExamPeriodNoticeHandlerTest and TestWeekNoticeTest
 
 #### Scenario: A test week in planning sends nothing
 - **GIVEN** Toetsweek 2 is still in planning
@@ -900,7 +892,6 @@ When a lesson of a group is cancelled, given a substitute, moved or changed for 
 - **GIVEN** on Monday 5 October 3HV-B's economie (3rd hour) is in lokaal 0.21 and lichamelijke opvoeding (7th hour) is cancelled
 - **WHEN** Fenna opens Berichten
 - **THEN** she reads one message "Roosterwijziging voor maandag 5 oktober" from "Roosterkamer" with "Economie zit het 3e uur in lokaal 0.21. Het 7e uur lichamelijke opvoeding vervalt."
-- @e2e exclude checked live on the vo set (NC 34, PostgreSQL 16) and asserted in TimetableDayNoticeHandlerTest and TimetableDayNoticeTest
 
 #### Scenario: Undoing the first change moves the message
 - **GIVEN** the day's message is on the economie lesson
@@ -921,7 +912,7 @@ The employer audience MUST offer `substituteParticipant` as "Collega in zijn pla
 - **GIVEN** it is Wednesday 12.30
 - **WHEN** Linda tries to replace a participant
 - **THEN** it is refused with "Vervangen kan tot woensdag 12:00 uur. Bel de planning."
-- @e2e exclude refusal asserted in the action's unit tests
+- @e2e exclude a clock rule: the refusal needs the time past Wednesday 12:00 of the course week, which a browser run cannot move; the action's unit tests pin it with a fixed clock
 
 ### Requirement: A certificate names its holder, its course and its renewal
 
@@ -1463,7 +1454,7 @@ The student contribution MUST declare `learnerAudience`: her school from the `sc
 - **GIVEN** the vo set is loaded and the evening is published for Zuiddrecht College
 - **WHEN** Fenna signs in to Vaartveld as a pupil and opens the evening
 - **THEN** the event feed lists it and she may answer for herself with her seats
-- @e2e exclude asserted in PHPUnit (`PortalContributionProviderTest::testTheStudentContributionDeclaresHerOwnAudience`) and live in T3
+- @e2e exclude the event feed and the answer are portaliq's pages, not learniq's; learniq only declares the audience (PHPUnit `PortalContributionProviderTest::testTheStudentContributionDeclaresHerOwnAudience`), the browser path belongs to portaliq's suite
 
 #### Scenario: Her own school is all she reads
 - **GIVEN** the `studentOwnSchool` collection
@@ -1528,13 +1519,11 @@ The administration MUST find, in one list ("Facturen die aandacht vragen", board
 - **GIVEN** a confirmed booking on a course without a price, so no invoice was asked
 - **WHEN** the administration opens Invoices needing attention
 - **THEN** the booking is listed without an invoice status
-- @e2e exclude written as a register and manifest test; the browser walk belongs to the live lane; covered by `CourseBookingInvoiceAttentionRegisterTest::testABookingPastConfirmationWithoutAnInvoiceOrOverdueNeedsAttention` and `testTheAdministrationsPageListsThoseBookings`
 
 #### Scenario: Open and paid invoices stay off the list
 - **GIVEN** F-2026-1184 is open and F-2026-1122 paid
 - **WHEN** the administration opens Invoices needing attention
 - **THEN** neither booking is listed, and an overdue invoice is
-- @e2e exclude register test; covered by `CourseBookingInvoiceAttentionRegisterTest::testABookingPastConfirmationWithoutAnInvoiceOrOverdueNeedsAttention`
 
 ### Requirement: A course carries its price
 
@@ -1600,7 +1589,6 @@ The student audience MUST offer `uploadStudentDocument`, a create action on `lea
 - **GIVEN** Milan has one active enrolment
 - **WHEN** he adds "EHBO-diploma" with its PDF from Documenten
 - **THEN** "EHBO-diploma" appears under "Added by you" in the group of that enrolment
-- @e2e exclude listing asserted in LearnerDocumentsTest; the upload is portaliq's create action
 
 #### Scenario: Two enrolments, one listing
 - **GIVEN** a learner with an active enrolment from 2025 and one from 2026, and one document of her own
@@ -1648,7 +1636,7 @@ The student audience MUST offer `writeHourDay`, which adds or replaces the day l
 - **GIVEN** a `werkproces-progress` row of another student
 - **WHEN** Milan sets an estimate on it
 - **THEN** it is refused and nothing changes
-- @e2e exclude refusal asserted in the action's unit tests
+- @e2e exclude a security rule no page can show: Milan's page lists only his own work processes, so another student's row is reachable only by a hand-made call (the action's unit tests)
 
 ### Requirement: A student adds a photo to a day
 

@@ -225,7 +225,6 @@ A `PracticalExamAssessment` MUST record the assessor it came from and the assura
 - GIVEN Ruud has filled three of five criteria
 - WHEN the connection drops and he returns
 - THEN his draft is there, with the three criteria he scored
-- @e2e exclude a dropped connection is asserted in the endpoint's unit tests; the e2e covers the completed form
 
 ### Requirement: A practical exam result needs both assessors
 

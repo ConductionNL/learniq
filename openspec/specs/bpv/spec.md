@@ -253,13 +253,12 @@ A student's realised BPV hours MUST be stored per ISO week on a `BpvHourWeek` re
 - GIVEN Daan submitted 32 hours and left two hours early on the Thursday
 - WHEN Karin approves 30 with a note
 - THEN `hoursSubmitted` is still 32, `hoursApproved` is 30, `lifecycle` is `corrected` and the note is stored
-- @e2e exclude a correction is asserted in the service's unit tests; the e2e covers the plain approval
 
 #### Scenario: A week of another trainer's student is refused
 - GIVEN a placement whose praktijkopleider is somebody else
 - WHEN Karin approves a week of it
 - THEN the write is refused and nothing is stored
-- @e2e exclude covered from the caller in the endpoint's unit tests
+- @e2e exclude a security rule no page can show: the trainer's screens list only her own students' weeks, so the refusal is reachable only by a hand-made request to the endpoint (its unit tests)
 
 ### Requirement: Hours are shown against the hours that were agreed
 
@@ -381,7 +380,6 @@ The portal action `signPraktijkovereenkomst` MUST accept a session at `minTrust:
 - GIVEN the setting was never written
 - WHEN Karin signs from a session at `basic`
 - THEN the signature is stored
-- @e2e exclude the default is asserted in the service's unit tests
 
 ### Requirement: An invited trainer may submit a werkproces assessment
 
@@ -490,7 +488,6 @@ When a praktijkopleider returns a week, she MUST name one of its days and write 
 - **GIVEN** a submitted week
 - **WHEN** the trainer returns it with no day or no question
 - **THEN** the return is refused in words
-- @e2e exclude refusal asserted in the guard's unit tests
 
 ### Requirement: The trainer reads whose week it is
 

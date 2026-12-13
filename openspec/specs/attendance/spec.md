@@ -600,7 +600,6 @@ An `excuse-request` MAY name `fromLessonHour` and `toLessonHour` on a single day
 The roll-call page MUST list every pupil of one group for one day, each starting as present. A teacher MUST be able to mark a pupil late with a number of minutes (quick choices 5, 10 and 15, or any whole number from 1 to 600), absent with permission with a reason (`illness`, `appointment` or `other`), or absent without permission, with one tap or key per pupil. One save MUST write one `AttendanceRecord` per changed pupil, carrying `lateMinutes` for a late mark and `absenceReasonKind` for an absence, and MUST leave unchanged pupils alone. A late mark MUST name its minutes and an absence with permission MUST name its reason, or the save is refused. The page MUST work at phone width, with the keyboard alone, and with a screen reader.
 
 #### Scenario: The teacher marks one pupil late and one absent without permission
-@e2e exclude Covered by tests/Unit/Service/Attendance/RollCallServiceTest.php (testSaveWritesLateMinutesAndAnUnauthorisedAbsence) and checked live on the throwaway primary school as po-leerkracht-09 for Groep 7.
 - **GIVEN** the teacher of Groep 7 opens today's register
 - **WHEN** they mark Vera late by 10 minutes and Daan absent without permission, and save
 - **THEN** Vera's record has status `late` and `lateMinutes` 10
@@ -617,13 +616,11 @@ The roll-call page MUST list every pupil of one group for one day, each starting
 A member of `instructors` MUST open only the registers of groups whose `teacherIds` or `teacherAssignments` list them. Members of `coordinators`, `administration-managers`, `team-leads` (the teamleider, who reads the head's Today) and `admin` MUST open the register of any group. Anyone else MUST be refused. The server MUST check this on every read and save, and MUST write the records itself.
 
 #### Scenario: A teacher cannot open another group
-@e2e exclude Access rule on the endpoint; covered by tests/Unit/Service/Attendance/RollCallServiceTest.php (testATeacherCannotOpenAnotherGroup).
 - **GIVEN** the teacher of Groep 7
 - **WHEN** they ask for the register of Groep 3
 - **THEN** the answer is refused and nothing is shown
 
 #### Scenario: A coordinator opens any group
-@e2e exclude Access rule on the endpoint; covered by tests/Unit/Service/Attendance/RollCallServiceTest.php (testACoordinatorOpensAnyGroup) and checked live as po-ib-01.
 - **GIVEN** a member of `coordinators`
 - **WHEN** they open the roll-call
 - **THEN** they can choose every group of the school
@@ -648,7 +645,6 @@ A group teacher MUST be able to save today's register as often as needed. An ear
 When the group has no lesson that day, saving the register MUST create one `Session` for the group and day, titled with the group's name and the date, and timed like the group's most recent earlier lesson on the same weekday, or 08:30 to 14:30 when it has none. It MUST NOT create a second lesson when one exists.
 
 #### Scenario: The first register of a new school year
-@e2e exclude Covered by tests/Unit/Service/Attendance/RollCallServiceTest.php (testSavingADayWithoutALessonCreatesOne) and checked live.
 - **GIVEN** Groep 7 has no lesson on 2 October 2026
 - **WHEN** the teacher saves that day's register
 - **THEN** a lesson "Groep 7, 2 October 2026" exists and the records point at it
@@ -701,7 +697,6 @@ Every create, update and delete of an `AttendanceRecord` MUST lead to a recount 
 A member of `instructors` MUST read only the summaries whose `teacherIds` contains them; the server MUST stamp `teacherIds` with the teachers of the pupil's current groups on every recount. Members of `coordinators`, `administration-managers` and `compliance-officers` MUST read every summary. Nobody MUST create or update a summary through the API.
 
 #### Scenario: A teacher reads the summaries of their own pupils
-@e2e exclude Register rule; covered by tests/Unit/Settings/AttendanceSummaryRegisterTest.php (testReadRulesAndNoClientWrites).
 - **GIVEN** the teacher of Groep 7
 - **WHEN** they list attendance summaries
 - **THEN** they see the summaries of Groep 7 pupils only

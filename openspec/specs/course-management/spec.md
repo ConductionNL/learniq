@@ -882,7 +882,6 @@ notice that says the same.
 
 ### Requirement: Every assist result is a draft the teacher keeps or discards
 
-<!-- @e2e exclude Needs a live hermiq answer; the draft insertion and the save guard are covered by tests/unit-js/lessonAssist.test.mjs ("draft blocks are marked and never serialised with the marker", "pending drafts block save"). -->
 
 An outline, a question list or a rewrite MUST be inserted as a `richText` block marked as an AI draft: an
 outline or question list at the end of the lesson, a rewrite directly after the block it came from. A draft
@@ -1348,7 +1347,6 @@ A course day (`cohort` of a training course) MUST carry a minimum and a maximum 
 - **GIVEN** the same day at 5 participants
 - **WHEN** a sixth participant is booked
 - **THEN** the day's status is goes ahead
-- @e2e exclude derivation asserted in unit tests
 
 ### Requirement: A course says what to bring
 
