@@ -1519,13 +1519,11 @@ The administration MUST find, in one list ("Facturen die aandacht vragen", board
 - **GIVEN** a confirmed booking on a course without a price, so no invoice was asked
 - **WHEN** the administration opens Invoices needing attention
 - **THEN** the booking is listed without an invoice status
-- @e2e exclude written as a register and manifest test; the browser walk belongs to the live lane; covered by `CourseBookingInvoiceAttentionRegisterTest::testABookingPastConfirmationWithoutAnInvoiceOrOverdueNeedsAttention` and `testTheAdministrationsPageListsThoseBookings`
 
 #### Scenario: Open and paid invoices stay off the list
 - **GIVEN** F-2026-1184 is open and F-2026-1122 paid
 - **WHEN** the administration opens Invoices needing attention
 - **THEN** neither booking is listed, and an overdue invoice is
-- @e2e exclude register test; covered by `CourseBookingInvoiceAttentionRegisterTest::testABookingPastConfirmationWithoutAnInvoiceOrOverdueNeedsAttention`
 
 ### Requirement: A course carries its price
 

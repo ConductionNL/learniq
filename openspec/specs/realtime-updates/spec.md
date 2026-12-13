@@ -19,7 +19,6 @@ App-local detail views resolving an OpenRegister object through the shared libra
 
 #### Scenario: Regulation detail refreshes when the regulation changes elsewhere
 
-@e2e exclude Push-transport timing is not deterministically observable in e2e; the subscribe/unsubscribe lifecycle is covered by the shared library's unit tests and the page itself by the existing compliance e2e flows.
 
 - **GIVEN** a regulation detail page is open and subscribed to `or-object-{uuid}` for the resolved regulation
 - **WHEN** that regulation object is updated by another session
