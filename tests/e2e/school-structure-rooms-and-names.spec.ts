@@ -15,6 +15,7 @@
  */
 import type { Page } from '@playwright/test'
 
+import { randomInt } from 'node:crypto'
 import { expect, test } from './fixtures.ts'
 import { createObject } from './or-api.ts'
 
@@ -22,7 +23,7 @@ const APP = '/index.php/apps/learniq'
 
 /** A short unique tag, so parallel and repeated runs never collide. */
 function tag(): string {
-	return Date.now().toString(36).slice(-5) + Math.floor(Math.random() * 1e3).toString(36)
+	return Date.now().toString(36).slice(-5) + randomInt(1e3).toString(36)
 }
 
 /** Create or skip: a schema that did not import is an instance problem, not a red. */
