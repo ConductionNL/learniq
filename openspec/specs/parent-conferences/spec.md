@@ -392,7 +392,7 @@ A conference round MUST carry `pupilMayBook`, default false. Only when it is tru
 - **GIVEN** a round for groep 7 parents with `pupilMayBook: false`
 - **WHEN** a pupil account tries to book a time
 - **THEN** the booking is refused and no time changes
-- @e2e exclude refusal asserted in the guard's unit tests
+- @e2e exclude a security rule no page can show: a pupil's portal offers no booking when pupilMayBook is false, so the refusal is reachable only by a hand-made call (the guard's unit tests)
 
 ### Requirement: The guardian gets one task per child per open conference round
 

@@ -842,13 +842,12 @@ The institute's messages to a company about one of its enrolments MUST be record
 - **GIVEN** a course notice saved with its own `senderLine`, `aboutLine` or `aboutLink`
 - **WHEN** it is saved
 - **THEN** each is written again from the sender, the enrolment number and the enrolment, or removed when that is missing
-- @e2e exclude asserted in CourseNoticeStampTest and CourseNoticeLinesTest
+- @e2e exclude a server-side rewrite of fields no form offers: only a hand-made save can send its own senderLine, aboutLine or aboutLink (CourseNoticeStampTest, CourseNoticeLinesTest)
 
 #### Scenario: Another company's messages stay out
 - **GIVEN** a message to Klimaattechniek De Boer
 - **WHEN** Linda opens Berichten
 - **THEN** it is not listed, because every read is matched on her own `organisationRef`
-- @e2e exclude asserted in EmployerSitePagesTest (every employer collection is scoped by her company)
 
 ### Requirement: A pupil reads a new grade of hers in her messages
 
@@ -1592,7 +1591,6 @@ The student audience MUST offer `uploadStudentDocument`, a create action on `lea
 - **GIVEN** Milan has one active enrolment
 - **WHEN** he adds "EHBO-diploma" with its PDF from Documenten
 - **THEN** "EHBO-diploma" appears under "Added by you" in the group of that enrolment
-- @e2e exclude listing asserted in LearnerDocumentsTest; the upload is portaliq's create action
 
 #### Scenario: Two enrolments, one listing
 - **GIVEN** a learner with an active enrolment from 2025 and one from 2026, and one document of her own
@@ -1640,7 +1638,7 @@ The student audience MUST offer `writeHourDay`, which adds or replaces the day l
 - **GIVEN** a `werkproces-progress` row of another student
 - **WHEN** Milan sets an estimate on it
 - **THEN** it is refused and nothing changes
-- @e2e exclude refusal asserted in the action's unit tests
+- @e2e exclude a security rule no page can show: Milan's page lists only his own work processes, so another student's row is reachable only by a hand-made call (the action's unit tests)
 
 ### Requirement: A student adds a photo to a day
 

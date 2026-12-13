@@ -1348,7 +1348,6 @@ A course day (`cohort` of a training course) MUST carry a minimum and a maximum 
 - **GIVEN** the same day at 5 participants
 - **WHEN** a sixth participant is booked
 - **THEN** the day's status is goes ahead
-- @e2e exclude derivation asserted in unit tests
 
 ### Requirement: A course says what to bring
 
