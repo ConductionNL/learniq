@@ -62,7 +62,13 @@ const FATIMA = {
 
 test.describe('wilgenboom: the website', () => {
 	test('Home', async ({ page }, info) => {
+		// A visitor who is not signed in is served the home page: the portal offers `public`.
+		// @e2e example-sets::a-fresh-portal-is-public
 		await openSitePage(page, PORTAL, '/')
+		// Served to a visitor without a session: the hero's heading is the school's own.
+		await expect(page.getByRole('heading', { name: 'Een school waar elk kind kan groeien' }).first()).toHaveText(
+			'Een school waar elk kind kan groeien',
+		)
 		await expectTexts(page, [
 			'Let op',
 			dated('Vrijdag 9 oktober is een studiedag'),
@@ -102,6 +108,13 @@ test.describe('wilgenboom: the website', () => {
 
 	test('Contentpagina', async ({ page }, info) => {
 		await openSitePage(page, PORTAL, '/praktisch/afwezig-melden')
+		// One page title and one Contact column in the footer, none from a footer menu.
+		// @e2e example-sets::a-fresh-load-renders-one-footer-contact-column-and-one-page-title
+		await expect(page.locator('h1')).toHaveText(['Uw kind afwezig melden'])
+		const footer = page.locator('footer').last()
+		await expect(footer.locator('.ac-footer__menu-title')).toContainText(['Contact', 'Snel naar', 'Over deze website'])
+		await expect(footer.locator('.ac-footer__menu-title').filter({ hasText: /^Contact$/ })).toHaveCount(1)
+		await expect(footer.getByTestId('site-footer-contact')).toContainText('Wilgenlaan 12, Zuiddrecht')
 		await expectTexts(page, [
 			'Uw kind afwezig melden',
 			'Meld het voor half negen',
@@ -141,9 +154,11 @@ test.describe('wilgenboom: the website', () => {
 	})
 
 	test('Inloggen', async ({ page }, info) => {
+		// The sign-in page offers DigiD beside the public site.
+		// @e2e example-sets::a-fresh-portal-is-public
 		await page.goto(`${siteUrl(PORTAL)}&route=${encodeURIComponent('/mijn')}`)
 		await page.getByTestId('site-account-signin').waitFor({ timeout: 20_000 })
-		await expectTexts(page, ['DigiD'])
+		await expect(page.getByTestId('site-account-signin')).toContainText('DigiD')
 		await boardShot(page, PORTAL, 'Inloggen', info)
 	})
 })
