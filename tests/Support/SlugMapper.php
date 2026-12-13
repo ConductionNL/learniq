@@ -50,11 +50,17 @@ final class SlugMapper {
 	/**
 	 * Find an entity by id.
 	 *
-	 * @param int|string $id The id.
+	 * Takes the same organisation-filter flag as OpenRegister's mappers; the
+	 * id answers the same row either way.
+	 *
+	 * @param int|string $id            The id.
+	 * @param bool       $_multitenancy Whether the organisation filter applies.
 	 *
 	 * @return object An entity with getSlug().
+	 *
+	 * @SuppressWarnings(PHPMD.UnusedFormalParameter)
 	 */
-	public function find(int|string $id): object {
+	public function find(int|string $id, bool $_multitenancy=true): object {
 		$key = (string)$id;
 		$this->calls[$key] = (($this->calls[$key] ?? 0) + 1);
 		if (isset($this->slugs[$key]) === false) {
