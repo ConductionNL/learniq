@@ -45,7 +45,9 @@
  *
  * {@see \OCA\OpenRegister\Db\SchemaMapper::find()} and
  * {@see \OCA\OpenRegister\Db\RegisterMapper::find()} are request-cached by
- * OpenRegister, so the lookup does not add a query per event.
+ * OpenRegister, keyed by id AND the organisation-filter flag. The write path
+ * loads the object's schema and register without that filter, so the lookup
+ * here asks the same way and is a cache hit instead of a query per write.
  *
  * @category Service
  * @package  OCA\Learniq\Service
@@ -418,7 +420,9 @@ class ListenerSchemaResolver implements ListenerSchemaResolverInterface {
 	 */
 	private function lookUpSlug(string $service, string $id): string {
 		try {
-			$entity = $this->container->get($service)->find($id);
+			// Unfiltered, like OpenRegister's own write path: an exact id is the
+			// same row either way, and only this flag shares its request cache.
+			$entity = $this->container->get($service)->find($id, _multitenancy: false);
 			// `is_callable()`, NOT `method_exists()` — the same trap schemaSlug()
 			// documents, one layer down. OpenRegister's Db\Schema and Db\Register
 			// declare getSlug() as a `@method` docblock only; it is reached through
