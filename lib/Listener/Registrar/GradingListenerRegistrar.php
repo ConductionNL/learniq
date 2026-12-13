@@ -32,12 +32,10 @@ declare(strict_types=1);
 
 namespace OCA\Learniq\Listener\Registrar;
 
-use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectTransitionedEvent;
 use OCA\Learniq\Lifecycle\AttendanceFlagCreationHandler;
 use OCA\Learniq\Lifecycle\ExcuseApprovalHandler;
 use OCA\Learniq\Listener\CredentialIssuanceHandler;
-use OCA\Learniq\Listener\ExamObjectionDeadlineStamp;
 use OCA\Learniq\Listener\ExamProgressCascade;
 use OCA\Learniq\Listener\ExamSittingEstablishHandler;
 use OCA\Learniq\Listener\ExamObjectionDecisionHandler;
@@ -116,7 +114,6 @@ class GradingListenerRegistrar {
 		[ObjectTransitionedEvent::class, ExamObjectionDecisionHandler::class],
 		// A new ExamObjection gets its decision deadline from the exam
 		// regulation's term in working days (server-written, never the creator's).
-		[ObjectCreatingEvent::class, ExamObjectionDeadlineStamp::class],
 		// ADR-031 legitimate exception (exam-committee-today-and-keuzedelen):
 		// ExamSitting `established` -> every result of the sitting that is not
 		// yet established gets the sitting's establishedAt and establishedBy, so

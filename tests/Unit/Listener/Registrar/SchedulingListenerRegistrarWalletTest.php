@@ -35,7 +35,6 @@ use PHPUnit\Framework\TestCase;
  * leak into the golden registrar test, which pins the binding as absent.
  *
  * @covers \OCA\Learniq\Listener\Registrar\SchedulingListenerRegistrar
- * @uses   \OCA\Learniq\Listener\Registrar\AttemptLimitListenerRegistrar
  */
 class SchedulingListenerRegistrarWalletTest extends TestCase {
 

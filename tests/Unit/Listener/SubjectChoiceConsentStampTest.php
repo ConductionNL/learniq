@@ -167,6 +167,9 @@ class SubjectChoiceConsentStampTest extends TestCase {
 		);
 
 		(new EventListenerWiring())->registerAll(context: $context);
+		foreach (\OCA\Learniq\Listener\PreWriteListenerRouter::LISTENERS as [$routedEvent, $routedListener]) {
+			$context->registerEventListener($routedEvent, $routedListener);
+		}
 
 		self::assertContains(ObjectCreatingEvent::class . ' => ' . SubjectChoiceConsentStamp::class, $registered);
 		self::assertContains(ObjectUpdatingEvent::class . ' => ' . SubjectChoiceConsentStamp::class, $registered);

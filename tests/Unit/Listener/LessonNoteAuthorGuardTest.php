@@ -261,6 +261,9 @@ class LessonNoteAuthorGuardTest extends TestCase {
 		);
 
 		(new IntegrityListenerRegistrar())->register(context: $context);
+		foreach (\OCA\Learniq\Listener\PreWriteListenerRouter::LISTENERS as [$routedEvent, $routedListener]) {
+			$context->registerEventListener($routedEvent, $routedListener);
+		}
 
 		self::assertContains(ObjectCreatingEvent::class . ' => ' . LessonNoteAuthorGuard::class, $wired);
 		self::assertContains(ObjectUpdatingEvent::class . ' => ' . LessonNoteAuthorGuard::class, $wired);

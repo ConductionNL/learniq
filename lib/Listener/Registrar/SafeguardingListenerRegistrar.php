@@ -32,12 +32,6 @@ declare(strict_types=1);
 
 namespace OCA\Learniq\Listener\Registrar;
 
-use OCA\Learniq\Listener\AccessibilityFeedbackReporterStamp;
-use OCA\Learniq\Listener\ConcernReportReporterStamp;
-use OCA\Learniq\Listener\RegulationExemptionRequestStamp;
-use OCA\Learniq\Listener\SovereigntyPolicySetByStamp;
-use OCA\OpenRegister\Event\ObjectCreatingEvent;
-use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 
 /**
@@ -56,14 +50,6 @@ class SafeguardingListenerRegistrar {
 		// A pre-write rule, registered directly like the integrity owner
 		// stamps: ObjectEventSubscription's shared proxy does not consult
 		// isPropagationStopped() between subscriptions.
-		[ObjectCreatingEvent::class, ConcernReportReporterStamp::class],
-		[ObjectUpdatingEvent::class, ConcernReportReporterStamp::class],
-		[ObjectCreatingEvent::class, AccessibilityFeedbackReporterStamp::class],
-		[ObjectUpdatingEvent::class, AccessibilityFeedbackReporterStamp::class],
-		[ObjectCreatingEvent::class, RegulationExemptionRequestStamp::class],
-		[ObjectUpdatingEvent::class, RegulationExemptionRequestStamp::class],
-		[ObjectCreatingEvent::class, SovereigntyPolicySetByStamp::class],
-		[ObjectUpdatingEvent::class, SovereigntyPolicySetByStamp::class],
 	];
 
 	/**

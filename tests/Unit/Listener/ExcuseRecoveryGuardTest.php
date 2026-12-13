@@ -190,6 +190,9 @@ class ExcuseRecoveryGuardTest extends TestCase {
 		);
 
 		(new IntegrityListenerRegistrar())->register(context: $context);
+		foreach (\OCA\Learniq\Listener\PreWriteListenerRouter::LISTENERS as [$routedEvent, $routedListener]) {
+			$context->registerEventListener($routedEvent, $routedListener);
+		}
 
 		self::assertContains([ObjectUpdatingEvent::class, ExcuseRecoveryGuard::class], $registered);
 	}//end testItIsRegisteredOnUpdates()

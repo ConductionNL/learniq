@@ -27,10 +27,6 @@ declare(strict_types=1);
 
 namespace OCA\Learniq\Listener\Registrar;
 
-use OCA\Learniq\Listener\ElectiveOfferCopiesStamp;
-use OCA\Learniq\Listener\ElectiveSignUpRules;
-use OCA\OpenRegister\Event\ObjectCreatingEvent;
-use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 
 /**
@@ -52,14 +48,10 @@ class ElectiveListenerRegistrar {
 		// Pre-write vetoes, registered directly and not narrowed through
 		// ObjectEventSubscription: its shared proxy does not consult
 		// isPropagationStopped() between subscriptions.
-		$context->registerEventListener(event: ObjectCreatingEvent::class, listener: ElectiveSignUpRules::class);
-		$context->registerEventListener(event: ObjectUpdatingEvent::class, listener: ElectiveSignUpRules::class);
 
 		// The offer's next lesson and places left, for the pupil's portal
 		// (pupil-books-support-lessons-and-mentor-talks): written into every
 		// offer write, and refreshed after every sign-up write.
-		$context->registerEventListener(event: ObjectCreatingEvent::class, listener: ElectiveOfferCopiesStamp::class);
-		$context->registerEventListener(event: ObjectUpdatingEvent::class, listener: ElectiveOfferCopiesStamp::class);
 		// Its created and updated halves are filtered boot listeners
 		// (BootListenerRegistrar), built for offer and sign-up writes only.
 
@@ -67,8 +59,5 @@ class ElectiveListenerRegistrar {
 		// sign-up rules above, in a registrar of their own.
 		(new ExamScheduleListenerRegistrar())->register(context: $context);
 
-		// The next step and preview checks (content-adaptive-next-step-and-preview):
-		// pre-write as well, in a registrar of their own.
-		(new ContentPathListenerRegistrar())->register(context: $context);
 	}//end register()
 }//end class

@@ -25,6 +25,7 @@ use Error;
 use OCA\Learniq\Listener\Registrar\EventListenerWiring;
 use OCA\Learniq\Event\HourPlanActivitiesQueryEvent;
 use OCA\Learniq\Listener\PortfolioEntryOwnershipListener;
+use OCA\Learniq\Listener\PreWriteListenerRouter;
 use OCA\Learniq\Listener\SessionConflictListener;
 use OCA\Learniq\Tests\Support\OrEntityFactory;
 use OCA\Integriq\Event\ExchangeGateRequestedEvent;
@@ -166,6 +167,10 @@ class RegisteredListenersHandleRealEventsTest extends TestCase {
 
 		$wiring = new EventListenerWiring();
 		$wiring->registerAll(context: $context);
+		// The pre-write router stands in for these; each still has to handle the real event.
+		foreach (PreWriteListenerRouter::LISTENERS as [$routedEvent, $routedListener]) {
+			$pairs[] = [$routedEvent, $routedListener];
+		}
 		$wiring->bootFilteredListeners(dispatcher: $this->createMock(IEventDispatcher::class), appId: 'learniq');
 
 		foreach (ObjectEventSubscription::subscribedListeners() as $event => $listeners) {

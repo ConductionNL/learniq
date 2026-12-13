@@ -31,11 +31,8 @@ namespace OCA\Learniq\Listener\Registrar;
 use OCA\Learniq\Listener\AssessmentResultIntegrityListener;
 use OCA\Learniq\Listener\AttestationFreezeListener;
 use OCA\Learniq\Listener\LvsResultFreezeListener;
-use OCA\Learniq\Listener\ProctoringFlagReviewGuard;
-use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectDeletingEvent;
 use OCA\OpenRegister\Event\ObjectLeavingEvent;
-use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 
 /**
@@ -61,10 +58,6 @@ class EvidenceFreezeListenerRegistrar {
 		// ObjectEventSubscription: its shared proxy does not consult
 		// isPropagationStopped() between subscriptions.
 		$context->registerEventListener(
-			event: ObjectUpdatingEvent::class,
-			listener: AssessmentResultIntegrityListener::class
-		);
-		$context->registerEventListener(
 			event: ObjectDeletingEvent::class,
 			listener: AssessmentResultIntegrityListener::class
 		);
@@ -79,10 +72,6 @@ class EvidenceFreezeListenerRegistrar {
 		// the score fields are fixed. A pre-write veto, registered directly
 		// for the same reason.
 		$context->registerEventListener(
-			event: ObjectUpdatingEvent::class,
-			listener: LvsResultFreezeListener::class
-		);
-		$context->registerEventListener(
 			event: ObjectLeavingEvent::class,
 			listener: LvsResultFreezeListener::class
 		);
@@ -93,10 +82,6 @@ class EvidenceFreezeListenerRegistrar {
 		// and its reason. A pre-write veto, registered directly for the same
 		// reason as the two above.
 		$context->registerEventListener(
-			event: ObjectUpdatingEvent::class,
-			listener: AttestationFreezeListener::class
-		);
-		$context->registerEventListener(
 			event: ObjectLeavingEvent::class,
 			listener: AttestationFreezeListener::class
 		);
@@ -105,13 +90,5 @@ class EvidenceFreezeListenerRegistrar {
 		// may append pending flags to their own session but only staff decide
 		// one, and the server stamps reviewedBy/reviewedAt. A pre-write veto,
 		// registered directly for the same reason as the two above.
-		$context->registerEventListener(
-			event: ObjectCreatingEvent::class,
-			listener: ProctoringFlagReviewGuard::class
-		);
-		$context->registerEventListener(
-			event: ObjectUpdatingEvent::class,
-			listener: ProctoringFlagReviewGuard::class
-		);
 	}//end register()
 }//end class

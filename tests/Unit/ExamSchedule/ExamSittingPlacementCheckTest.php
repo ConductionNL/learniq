@@ -306,6 +306,9 @@ class ExamSittingPlacementCheckTest extends TestCase {
 		);
 
 		(new EventListenerWiring())->registerAll(context: $context);
+		foreach (\OCA\Learniq\Listener\PreWriteListenerRouter::LISTENERS as [$routedEvent, $routedListener]) {
+			$context->registerEventListener($routedEvent, $routedListener);
+		}
 
 		self::assertContains(ObjectCreatingEvent::class . ' => ' . ExamSittingPlacementCheck::class, $pairs);
 		self::assertContains(ObjectUpdatingEvent::class . ' => ' . ExamSittingPlacementCheck::class, $pairs);

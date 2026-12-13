@@ -33,12 +33,7 @@ declare(strict_types=1);
 namespace OCA\Learniq\Listener\Registrar;
 
 use OCA\Learniq\Listener\ConferenceFreeSlotGenerator;
-use OCA\Learniq\Listener\ConferenceRoundBookingModeStamp;
-use OCA\Learniq\Listener\ConferenceSlotBookingStamp;
-use OCA\Learniq\Listener\ConferenceSlotBookingSync;
-use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectTransitionedEvent;
-use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 
 /**
@@ -62,17 +57,14 @@ class ConferenceListenerRegistrar {
 	public function register(IRegistrationContext $context): void {
 		// A new round without a booking mode: direct in a primary school,
 		// preference elsewhere. Old rounds keep no value and so the old flow.
-		$context->registerEventListener(event: ObjectCreatingEvent::class, listener: ConferenceRoundBookingModeStamp::class);
 
 		// On open-booking and create-free-slots, availability becomes free times.
 		$context->registerEventListener(event: ObjectTransitionedEvent::class, listener: ConferenceFreeSlotGenerator::class);
 
 		// A portal booking of a free time claims the slot under a lock.
-		$context->registerEventListener(event: ObjectCreatingEvent::class, listener: ConferenceSlotBookingStamp::class);
 
 		// A booked time acknowledged, declined or cancelled: the booking
 		// follows, a late portal cancel is refused, a released time is free again.
-		$context->registerEventListener(event: ObjectUpdatingEvent::class, listener: ConferenceSlotBookingSync::class);
 		// Its updated half is a filtered boot listener, built for slot writes only.
 
 		// The waitlist placement, the invitation rows and the pupil-may-book

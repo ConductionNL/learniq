@@ -41,7 +41,6 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\Learniq\Listener\Registrar\SchedulingListenerRegistrar
  * @covers \OCA\Learniq\Listener\Registrar\RegistersEventListeners
  * @uses   \OCA\Learniq\AppInfo\OpenRegisterAutoloader
- * @uses   \OCA\Learniq\Listener\Registrar\AttemptLimitListenerRegistrar
  * @uses   \OCA\Learniq\Listener\Registrar\GovernanceListenerRegistrar
  */
 class ListenerRegistrarGoldenTest extends TestCase {

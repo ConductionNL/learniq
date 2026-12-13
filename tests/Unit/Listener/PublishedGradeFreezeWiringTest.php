@@ -180,6 +180,9 @@ class PublishedGradeFreezeWiringTest extends TestCase {
 
 		$wiring = new EventListenerWiring();
 		$wiring->registerAll(context: $context);
+		foreach (\OCA\Learniq\Listener\PreWriteListenerRouter::LISTENERS as [$routedEvent, $routedListener]) {
+			$context->registerEventListener($routedEvent, $routedListener);
+		}
 		$wiring->bootFilteredListeners(dispatcher: $this->createMock(IEventDispatcher::class), appId: 'learniq');
 		foreach (ObjectEventSubscription::subscribedListeners() as $event => $listeners) {
 			foreach ($listeners as $listener) {

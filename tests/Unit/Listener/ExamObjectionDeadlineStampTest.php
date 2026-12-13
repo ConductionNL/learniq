@@ -134,6 +134,9 @@ class ExamObjectionDeadlineStampTest extends TestCase {
 		);
 
 		(new GradingListenerRegistrar())->register($context);
+		foreach (\OCA\Learniq\Listener\PreWriteListenerRouter::LISTENERS as [$routedEvent, $routedListener]) {
+			$context->registerEventListener($routedEvent, $routedListener);
+		}
 
 		self::assertContains(needle: [ObjectCreatingEvent::class, ExamObjectionDeadlineStamp::class], haystack: $wired);
 	}//end testTheRegistrarWiresTheStamp()
