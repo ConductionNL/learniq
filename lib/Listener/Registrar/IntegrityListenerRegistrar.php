@@ -38,7 +38,6 @@ use OCA\Learniq\Listener\LeaveRequestSchoolDaysStamp;
 use OCA\Learniq\Listener\GradeEntryLearnerRefStamp;
 use OCA\Learniq\Listener\LessonNoteAuthorGuard;
 use OCA\Learniq\Listener\HrFieldOwnershipGuard;
-use OCA\Learniq\Listener\ProfileScopeChangeHandler;
 use OCA\Learniq\Listener\SyncedCohortGuard;
 use OCA\Learniq\Listener\MaterialAttributionKeeper;
 use OCA\Learniq\Listener\PlacementQualificationCascade;
@@ -53,10 +52,7 @@ use OCA\Learniq\Listener\LearningRecordCreatedTransition;
 use OCA\Learniq\Listener\LearningRecordOwnerStamp;
 use OCA\Learniq\Listener\WerkprocesAssessmentLearnerStamp;
 use OCA\Learniq\Listener\BpvPlacementPhaseStamp;
-use OCA\Learniq\Listener\BpvVisitPhaseRollup;
 use OCA\Learniq\Listener\BpvVisitProposalStamp;
-use OCA\Learniq\Listener\HourWeekTotalRollup;
-use OCA\Learniq\Listener\LearnerGroupLabelCascade;
 use OCA\Learniq\Listener\CourseDayStatusCascade;
 use OCA\Learniq\Listener\EmployerBookingCascade;
 use OCA\Learniq\Listener\CourseNoticeStamp;
@@ -138,14 +134,8 @@ class IntegrityListenerRegistrar {
 			event: ObjectUpdatingEvent::class,
 			listener: HrFieldOwnershipGuard::class
 		);
-		$context->registerEventListener(
-			event: ObjectCreatedEvent::class,
-			listener: ProfileScopeChangeHandler::class
-		);
-		$context->registerEventListener(
-			event: ObjectUpdatedEvent::class,
-			listener: ProfileScopeChangeHandler::class
-		);
+		// The re-assignment after a profile write is ProfileScopeChangeHandler,
+		// a filtered boot listener (BootListenerRegistrar).
 
 		// Competency alignments (goal-alignment-depth): keeps competencyIds
 		// derived from competencyAlignments on Lesson, Course, Assignment and
@@ -382,15 +372,6 @@ class IntegrityListenerRegistrar {
 		);
 		$this->registerWithholdingCascade(context: $context);
 
-		// A pupil's group line in the guardian's menu follows the enrolment (school-portals-use-the-new-blocks).
-		$context->registerEventListener(
-			event: ObjectCreatedEvent::class,
-			listener: LearnerGroupLabelCascade::class
-		);
-		$context->registerEventListener(
-			event: ObjectUpdatedEvent::class,
-			listener: LearnerGroupLabelCascade::class
-		);
 		$this->registerEmployerListeners(context: $context);
 		$this->registerCourseDayStatus(context: $context);
 		// Who entered a week of hours, when, for which student and for which
@@ -415,21 +396,10 @@ class IntegrityListenerRegistrar {
 			event: ObjectUpdatingEvent::class,
 			listener: WerkprocesAssessmentLearnerStamp::class
 		);
-		// A placement's approved hours stay equal to the sum of its weeks,
-		// because the trainer's progress card reads one row and a total that
-		// lived only in a query could never reach it (internship-hours).
-		$context->registerEventListener(
-			event: ObjectCreatedEvent::class,
-			listener: HourWeekTotalRollup::class
-		);
-		$context->registerEventListener(
-			event: ObjectUpdatedEvent::class,
-			listener: HourWeekTotalRollup::class
-		);
 		// A placement's phase follows its facts, so the board card moves by
-		// itself: stamped on every save of the placement, and the placement is
-		// saved again when one of its visits changes
-		// (bpv-coach-today-and-placement-board T1).
+		// itself: stamped on every save of the placement (the re-save when one
+		// of its visits changes is BpvVisitPhaseRollup, a filtered boot
+		// listener) (bpv-coach-today-and-placement-board T1).
 		$context->registerEventListener(
 			event: ObjectCreatingEvent::class,
 			listener: BpvPlacementPhaseStamp::class
@@ -437,14 +407,6 @@ class IntegrityListenerRegistrar {
 		$context->registerEventListener(
 			event: ObjectUpdatingEvent::class,
 			listener: BpvPlacementPhaseStamp::class
-		);
-		$context->registerEventListener(
-			event: ObjectCreatedEvent::class,
-			listener: BpvVisitPhaseRollup::class
-		);
-		$context->registerEventListener(
-			event: ObjectUpdatedEvent::class,
-			listener: BpvVisitPhaseRollup::class
 		);
 		// "Datum voorstellen": a moment the coach proposes puts the visit in
 		// proposed, waiting for the praktijkopleider (T3).

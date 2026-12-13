@@ -45,6 +45,10 @@ use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\Learniq\Lifecycle\XapiCompletionHandler;
 use OCA\Learniq\Listener\AssessmentDrawResolver;
 use OCA\Learniq\Listener\AttendanceSummaryListener;
+use OCA\Learniq\Listener\BpvVisitPhaseRollup;
+use OCA\Learniq\Listener\HourWeekTotalRollup;
+use OCA\Learniq\Listener\LearnerGroupLabelCascade;
+use OCA\Learniq\Listener\ProfileScopeChangeHandler;
 use OCA\Learniq\Listener\CompetencyAttainmentRollupHandler;
 use OCA\Learniq\Listener\EngagementSignalHandler;
 use OCA\Learniq\Listener\EnrolmentProgressRollupHandler;
@@ -151,6 +155,52 @@ class BootListenerRegistrar {
 	];
 
 	/**
+	 * Post-write cascades that react to one learniq schema only. They were
+	 * plain register() listeners, so every object write instance-wide built
+	 * each of them only for its schema guard to return. Narrowed here they
+	 * are built for their own schema alone. Post-write (`*ed`) events only:
+	 * the shared proxy does not consult isPropagationStopped(), which no
+	 * post-write listener uses. The schema listed is exactly the one the
+	 * listener's own guard tests, so nothing it handled before is skipped.
+	 *
+	 * @var list<array{0: class-string, 1: class-string, 2: list<string>, 3: list<string>}>
+	 */
+	private const POST_WRITE_LISTENERS = [
+		// HR-fed profiles (compliance-assign-from-hr-roles): a created profile
+		// or a change of department, roles or job title re-runs the
+		// mandatory-training assignment for that one person.
+		[ObjectCreatedEvent::class, ProfileScopeChangeHandler::class, ['learniq'], ['learner-profile']],
+		[ObjectUpdatedEvent::class, ProfileScopeChangeHandler::class, ['learniq'], ['learner-profile']],
+		// A pupil's group line in the guardian's menu follows the enrolment
+		// (school-portals-use-the-new-blocks).
+		[ObjectCreatedEvent::class, LearnerGroupLabelCascade::class, ['learniq'], ['enrolment']],
+		[ObjectUpdatedEvent::class, LearnerGroupLabelCascade::class, ['learniq'], ['enrolment']],
+		// A placement's approved hours stay equal to the sum of its weeks,
+		// because the trainer's progress card reads one row and a total that
+		// lived only in a query could never reach it (internship-hours).
+		[ObjectCreatedEvent::class, HourWeekTotalRollup::class, ['learniq'], ['bpv-hour-week']],
+		[ObjectUpdatedEvent::class, HourWeekTotalRollup::class, ['learniq'], ['bpv-hour-week']],
+		// The placement is saved again when one of its visits changes, so its
+		// phase follows (bpv-coach-today-and-placement-board T1).
+		[ObjectCreatedEvent::class, BpvVisitPhaseRollup::class, ['learniq'], ['bpv-visit']],
+		[ObjectUpdatedEvent::class, BpvVisitPhaseRollup::class, ['learniq'], ['bpv-visit']],
+	];
+
+	/**
+	 * Every table-driven filtered subscription: event, listener, registers, schemas.
+	 *
+	 * The boot listeners first, then the learning-analytics bridges, then the
+	 * post-write cascades, in table order.
+	 *
+	 * @return list<array{0: class-string, 1: class-string, 2: list<string>, 3: list<string>}>
+	 *
+	 * @spec openspec/changes/retrofit-2026-05-24-annotate-scholiq/tasks.md#task-1
+	 */
+	public static function filteredTable(): array {
+		return [...self::BOOT_LISTENERS, ...self::ANALYTICS_LISTENERS, ...self::POST_WRITE_LISTENERS];
+	}//end filteredTable()
+
+	/**
 	 * Subscribe every boot-phase filtered object listener.
 	 *
 	 * @param IEventDispatcher $dispatcher The live event dispatcher.
@@ -161,8 +211,7 @@ class BootListenerRegistrar {
 	 * @spec openspec/changes/retrofit-2026-05-24-annotate-scholiq/tasks.md#task-1
 	 */
 	public function register(IEventDispatcher $dispatcher, string $appId): void {
-		// The boot listeners first, then the learning-analytics bridges, in table order.
-		foreach ([...self::BOOT_LISTENERS, ...self::ANALYTICS_LISTENERS] as [$event, $listener, $registers, $schemas]) {
+		foreach (self::filteredTable() as [$event, $listener, $registers, $schemas]) {
 			$this->registerFilteredObjectListener(
 				dispatcher: $dispatcher,
 				subscription: ['appId' => $appId, 'event' => $event, 'listener' => $listener, 'registers' => $registers, 'schemas' => $schemas]
