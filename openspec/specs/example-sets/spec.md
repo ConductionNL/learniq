@@ -214,7 +214,7 @@ Every item an exam references MUST belong to the item bank of that item, every a
 ### Requirement: The higher education set loads and removes cleanly
 The set MUST pass `ExampleSetDescriptorContractTest`, MUST be offered by `SeedProfileService` as "Higher education (HBO or university)" with an `objectCount` equal to the objects it ships, and its removal list (`uuidsFor('he')`) MUST name every object exactly once, the last-loaded first and the institution last. The file MUST equal what `scripts/example-sets/he.py` generates.
 
-#### Scenario: The set is offered with its true size
+#### Scenario: The set is offered with its true size (higher education set loads and removes cleanly)
 - **GIVEN** the shipped `he.json`
 - **WHEN** the wizard lists the example sets
 - **THEN** "Higher education (HBO or university)" appears with an object count equal to the objects in the file
@@ -224,7 +224,7 @@ The set MUST pass `ExampleSetDescriptorContractTest`, MUST be offered by `SeedPr
 - **WHEN** `uuidsFor('he')` is read
 - **THEN** it holds as many unique uuids as the file has objects, the last-loaded first, the institution last
 
-#### Scenario: The file is reproducible
+#### Scenario: The file is reproducible (higher education set loads and removes cleanly)
 - **GIVEN** the generator
 - **WHEN** `python3 scripts/example-sets/he.py --check` runs
 - **THEN** it exits 0
@@ -258,12 +258,12 @@ Every `BpvPlacement` MUST have one `Praktijkovereenkomst` over the same period, 
 ### Requirement: Results and study advice agree with the engines
 Every `FinalGrade` MUST equal what `GradeAggregationEngine` and `GradePassEvaluator` compute from the learner's published grade entries for that plan, and every learner with a published entry for a plan MUST have one. Every first-year student MUST have one `BsaDecision` whose `ectsAchieved` equals the credits of the programme's courses with a passed final grade (as `BsaProgressEvaluator` counts them). A negative decision MUST reference an issued or acknowledged `BsaWarning` of the same student and MUST leave the enrolment `withdrawn`; a positive decision MUST meet `ectsNormRequired`. A granted `ExemptionCase` MUST point at an exemption grade entry for the same learner and component, and a proven `FraudCase` at an invalidated entry followed by a published resit.
 
-#### Scenario: A final grade is what the engine computes
+#### Scenario: A final grade is what the engine computes (results and study advice agree with the engines)
 - **GIVEN** a learner's published grade entries for one curriculum plan
 - **WHEN** the grade engine applies the plan's formula and pass rules
 - **THEN** its value, passed flag and breakdown equal the set's final grade
 
-#### Scenario: A negative advice follows a warning
+#### Scenario: A negative advice follows a warning (results and study advice agree with the engines)
 - **GIVEN** a first-year student with a negative decision
 - **WHEN** its `warningIds` are resolved
 - **THEN** each is an issued or acknowledged warning for that student, and the student's enrolment is `withdrawn`
@@ -271,12 +271,12 @@ Every `FinalGrade` MUST equal what `GradeAggregationEngine` and `GradePassEvalua
 ### Requirement: The vocational college set loads and removes cleanly
 The set MUST pass `ExampleSetDescriptorContractTest`, MUST be offered by `SeedProfileService` as "Vocational education (MBO)" with an `objectCount` equal to the objects it ships, and its removal list (`uuidsFor('mbo')`) MUST name every object exactly once, the last-loaded first and the college last. The file MUST equal what `scripts/example-sets/mbo.py` generates.
 
-#### Scenario: The set is offered with its true size
+#### Scenario: The set is offered with its true size (vocational college set loads and removes cleanly)
 - **GIVEN** the shipped `mbo.json`
 - **WHEN** the wizard lists the example sets
 - **THEN** "Vocational education (MBO)" appears with an object count equal to the objects in the file
 
-#### Scenario: The file is reproducible
+#### Scenario: The file is reproducible (vocational college set loads and removes cleanly)
 - **GIVEN** the generator
 - **WHEN** `python3 scripts/example-sets/mbo.py --check` runs
 - **THEN** it exits 0
@@ -315,17 +315,17 @@ A certificate or badge with `source: auto` MUST follow a completed enrolment of 
 ### Requirement: The training institute set loads and removes cleanly
 The set MUST pass `ExampleSetDescriptorContractTest`, MUST be offered by `SeedProfileService` as "Training institute" with an `objectCount` equal to the objects it ships, and its removal list (`uuidsFor('training')`) MUST name every object exactly once, the last-loaded first and the institute last. The file MUST equal what `scripts/example-sets/training.py` generates.
 
-#### Scenario: The set is offered with its true size
+#### Scenario: The set is offered with its true size (training institute set loads and removes cleanly)
 - **GIVEN** the shipped `training.json`
 - **WHEN** the wizard lists the example sets
 - **THEN** "Training institute" appears with an object count equal to the objects in the file
 
-#### Scenario: Removal covers every object once
+#### Scenario: Removal covers every object once (training institute set loads and removes cleanly)
 - **GIVEN** the shipped `training.json`
 - **WHEN** `uuidsFor('training')` is read
 - **THEN** it holds as many unique uuids as the file has objects, the last-loaded first, the institute last
 
-#### Scenario: The file is reproducible
+#### Scenario: The file is reproducible (training institute set loads and removes cleanly)
 - **GIVEN** the generator
 - **WHEN** `python3 scripts/example-sets/training.py --check` runs
 - **THEN** it exits 0
@@ -372,12 +372,12 @@ The set MUST carry a `SubjectChoice` for every leerjaar 3 pupil against the havo
 ### Requirement: The secondary school set loads and removes cleanly
 The set MUST pass `ExampleSetDescriptorContractTest`, MUST be offered by `SeedProfileService` with an `objectCount` equal to the objects it ships, and its removal list (`uuidsFor('vo')`) MUST name every object exactly once, the last-loaded first and the school last. The file MUST equal what `scripts/example-sets/vo.py` generates.
 
-#### Scenario: The set is offered with its true size
+#### Scenario: The set is offered with its true size (secondary school set loads and removes cleanly)
 - **GIVEN** the shipped `vo.json`
 - **WHEN** the wizard lists the example sets
 - **THEN** "Secondary school" appears with an object count equal to the objects in the file
 
-#### Scenario: The file is reproducible
+#### Scenario: The file is reproducible (secondary school set loads and removes cleanly)
 - **GIVEN** the generator
 - **WHEN** `python3 scripts/example-sets/vo.py --check` runs
 - **THEN** it exits 0
@@ -390,7 +390,7 @@ The set MUST pass `ExampleSetDescriptorContractTest`, MUST be offered by `SeedPr
 - **WHEN** each is compared with its session, the pupil's enrolment and the class's teacher assignments
 - **THEN** the session's class is the pupil's class, the day is a weekday on or after the inschrijving, and `markedBy` is the teacher on duty that weekday
 
-#### Scenario: The report card and the attendance list agree
+#### Scenario: The report card and the attendance list agree (primary school set is one consistent school)
 - **GIVEN** a pupil's report card for Rapport 1
 - **WHEN** the pupil's marks between the period's start and end are counted per status
 - **THEN** the counts equal the card's `absentExcusedCount`, `absentUnexcusedCount`, `lateCount` and `leftEarlyCount`
@@ -403,17 +403,17 @@ The set MUST pass `ExampleSetDescriptorContractTest`, MUST be offered by `SeedPr
 ### Requirement: The primary school set loads and removes cleanly
 The set MUST pass `ExampleSetDescriptorContractTest`, MUST be offered by `SeedProfileService` with an `objectCount` equal to the objects it ships, and its removal list (`uuidsFor('po')`) MUST name every object exactly once, the last-loaded first and the school last. The file MUST equal what `scripts/example-sets/po.py` generates.
 
-#### Scenario: The set is offered with its true size
+#### Scenario: The set is offered with its true size (primary school set loads and removes cleanly)
 - **GIVEN** the shipped `po.json`
 - **WHEN** the wizard lists the example sets
 - **THEN** "Primary school" appears with an object count equal to the objects in the file
 
-#### Scenario: Removal covers every object once
+#### Scenario: Removal covers every object once (primary school set loads and removes cleanly)
 - **GIVEN** the shipped `po.json`
 - **WHEN** `uuidsFor('po')` is read
 - **THEN** it holds as many unique uuids as the file has objects, the last-loaded first, the school last
 
-#### Scenario: The file is reproducible
+#### Scenario: The file is reproducible (primary school set loads and removes cleanly)
 - **GIVEN** the generator
 - **WHEN** `python3 scripts/example-sets/po.py --check` runs
 - **THEN** it exits 0
@@ -616,7 +616,7 @@ The curated example sets MUST carry the schools of the four portal designs: po M
 
 learniq's admin settings page MUST show an Example data section that lists every loaded example set (`example_sets_loaded`) by its label, read through the admin-only `GET /api/setup/example-sets`. Each set MUST have its own Remove button. A click MUST ask for confirmation first, and only a confirmation MUST post `POST /api/setup/action/remove-example-set-<id>`, which moves the set's objects to OpenRegister's trash. The section MUST show the answer's message as a success or an error, and MUST read the list again, so a set removed without errors disappears and a set with errors stays. With no set loaded, the section MUST say so.
 
-#### Scenario: Removing the company set
+#### Scenario: Removing the company set (administrator removes a loaded example set on the admin)
 
 - **GIVEN** the company and training sets are loaded
 - **WHEN** the administrator clicks Remove next to "Company" and confirms

@@ -765,7 +765,7 @@ The "Mark as reported" action MUST succeed only when `AttendanceFlagReportGuard`
 
 On a `reported` flag the page MUST offer "Record the municipality's answer", which asks for the MAS route and a note and runs `recordMunicipalityFeedback`. The dialog MUST NOT ask for `receivedAt` or `recordedBy`.
 
-#### Scenario: A coordinator records the MAS route
+#### Scenario: A coordinator records the MAS route (municipality's answer is recorded from the page)
 
 - **GIVEN** a flag in `reported`
 - **WHEN** a user in `compliance-officers` chooses "Record the municipality's answer", types a MAS route and saves
