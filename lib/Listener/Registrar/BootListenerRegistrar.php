@@ -46,6 +46,15 @@ use OCA\Learniq\Lifecycle\XapiCompletionHandler;
 use OCA\Learniq\Listener\AssessmentDrawResolver;
 use OCA\Learniq\Listener\AttendanceSummaryListener;
 use OCA\Learniq\Listener\BpvVisitPhaseRollup;
+use OCA\Learniq\Listener\CohortNameCascade;
+use OCA\Learniq\Listener\ConferenceInvitationSync;
+use OCA\Learniq\Listener\ConferenceSlotPupilMayBookCascade;
+use OCA\Learniq\Listener\ConferenceWaitlistPlacement;
+use OCA\Learniq\Listener\CourseDayStatusCascade;
+use OCA\Learniq\Listener\EmployerBookingCascade;
+use OCA\Learniq\Listener\ExamProgressCascade;
+use OCA\Learniq\Listener\LearningRecordCreatedTransition;
+use OCA\Learniq\Listener\SchoolAdviesVoorlopigRodHandler;
 use OCA\Learniq\Listener\HourWeekTotalRollup;
 use OCA\Learniq\Listener\LearnerGroupLabelCascade;
 use OCA\Learniq\Listener\ProfileScopeChangeHandler;
@@ -187,6 +196,44 @@ class BootListenerRegistrar {
 	];
 
 	/**
+	 * More post-write cascades, each narrowed to exactly the schemas its own
+	 * guard tests (a `WATCHED`/`MOVES` map's keys, or its one schema
+	 * literal). Same reasoning and same restriction to `*ed` events as
+	 * POST_WRITE_LISTENERS.
+	 *
+	 * @var list<array{0: class-string, 1: class-string, 2: list<string>, 3: list<string>}>
+	 */
+	private const CASCADE_LISTENERS = [
+		// A course day's status follows its bookings, enrolments, sessions,
+		// minimum and decision, deferred (training-provider-course-days).
+		[ObjectCreatedEvent::class, CourseDayStatusCascade::class, ['learniq'], ['enrolment', 'course-booking', 'session', 'cohort']],
+		[ObjectUpdatedEvent::class, CourseDayStatusCascade::class, ['learniq'], ['enrolment', 'course-booking', 'session', 'cohort']],
+		// A company booking follows its participants' enrolments, birth dates
+		// and names, deferred (employer-portal-audience).
+		[ObjectCreatedEvent::class, EmployerBookingCascade::class, ['learniq'], ['enrolment', 'learner-profile', 'course-booking']],
+		[ObjectUpdatedEvent::class, EmployerBookingCascade::class, ['learniq'], ['enrolment', 'learner-profile', 'course-booking']],
+		// The learner's own export or share moves on as soon as it is created.
+		[ObjectCreatedEvent::class, LearningRecordCreatedTransition::class, ['learniq'], ['learning-record-export', 'learning-record-share']],
+		// A renamed cohort's copies follow.
+		[ObjectUpdatedEvent::class, CohortNameCascade::class, ['learniq'], ['cohort']],
+		// A new sitting re-derives the exam progress line (its transition half
+		// stays in GradingListenerRegistrar).
+		[ObjectCreatedEvent::class, ExamProgressCascade::class, ['learniq'], ['exam-sitting']],
+		// The voorlopig school advice goes to ROD once it is due (gate 61).
+		[ObjectCreatedEvent::class, SchoolAdviesVoorlopigRodHandler::class, ['learniq'], ['school-advies']],
+		[ObjectUpdatedEvent::class, SchoolAdviesVoorlopigRodHandler::class, ['learniq'], ['school-advies']],
+		// A hand-placed slot for a waitlisted signup schedules the signup once
+		// every requested teacher has a slot.
+		[ObjectCreatedEvent::class, ConferenceWaitlistPlacement::class, ['learniq'], ['conference-slot']],
+		// One invitation row per invited child: a round or a child's time
+		// moves, the round's rows follow.
+		[ObjectCreatedEvent::class, ConferenceInvitationSync::class, ['learniq'], ['conference-round', 'conference-slot']],
+		[ObjectUpdatedEvent::class, ConferenceInvitationSync::class, ['learniq'], ['conference-round', 'conference-slot']],
+		// A round that starts or stops letting pupils book: its times follow.
+		[ObjectUpdatedEvent::class, ConferenceSlotPupilMayBookCascade::class, ['learniq'], ['conference-round']],
+	];
+
+	/**
 	 * Every table-driven filtered subscription: event, listener, registers, schemas.
 	 *
 	 * The boot listeners first, then the learning-analytics bridges, then the
@@ -197,7 +244,7 @@ class BootListenerRegistrar {
 	 * @spec openspec/changes/retrofit-2026-05-24-annotate-scholiq/tasks.md#task-1
 	 */
 	public static function filteredTable(): array {
-		return [...self::BOOT_LISTENERS, ...self::ANALYTICS_LISTENERS, ...self::POST_WRITE_LISTENERS];
+		return [...self::BOOT_LISTENERS, ...self::ANALYTICS_LISTENERS, ...self::POST_WRITE_LISTENERS, ...self::CASCADE_LISTENERS];
 	}//end filteredTable()
 
 	/**

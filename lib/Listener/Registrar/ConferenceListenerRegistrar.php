@@ -33,13 +33,9 @@ declare(strict_types=1);
 namespace OCA\Learniq\Listener\Registrar;
 
 use OCA\Learniq\Listener\ConferenceFreeSlotGenerator;
-use OCA\Learniq\Listener\ConferenceInvitationSync;
 use OCA\Learniq\Listener\ConferenceRoundBookingModeStamp;
 use OCA\Learniq\Listener\ConferenceSlotBookingStamp;
 use OCA\Learniq\Listener\ConferenceSlotBookingSync;
-use OCA\Learniq\Listener\ConferenceSlotPupilMayBookCascade;
-use OCA\Learniq\Listener\ConferenceWaitlistPlacement;
-use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectTransitionedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
@@ -80,18 +76,7 @@ class ConferenceListenerRegistrar {
 		$context->registerEventListener(event: ObjectUpdatingEvent::class, listener: ConferenceSlotBookingSync::class);
 		$context->registerEventListener(event: ObjectUpdatedEvent::class, listener: ConferenceSlotBookingSync::class);
 
-		// A hand-placed slot for a waitlisted signup: once every requested
-		// teacher has a slot, the signup is scheduled.
-		$context->registerEventListener(event: ObjectCreatedEvent::class, listener: ConferenceWaitlistPlacement::class);
-
-		// One invitation row per invited child: a round or a child's time
-		// moves, the round's rows follow (guardian-tasks-per-child-and-self-assessment).
-		$context->registerEventListener(event: ObjectCreatedEvent::class, listener: ConferenceInvitationSync::class);
-		$context->registerEventListener(event: ObjectUpdatedEvent::class, listener: ConferenceInvitationSync::class);
-
-		// A round that starts or stops letting pupils book: its times follow,
-		// so the pupil's portal lists only times she may book herself
-		// (pupil-books-support-lessons-and-mentor-talks).
-		$context->registerEventListener(event: ObjectUpdatedEvent::class, listener: ConferenceSlotPupilMayBookCascade::class);
+		// The waitlist placement, the invitation rows and the pupil-may-book
+		// cascade are filtered boot listeners (BootListenerRegistrar).
 	}//end register()
 }//end class

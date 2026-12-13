@@ -32,7 +32,6 @@ declare(strict_types=1);
 
 namespace OCA\Learniq\Listener\Registrar;
 
-use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectTransitionedEvent;
 use OCA\Learniq\Lifecycle\AttendanceFlagCreationHandler;
@@ -126,8 +125,8 @@ class GradingListenerRegistrar {
 		// Exam-committee-today-and-keuzedelen: a published result, a new sitting, or an
 		// established or cancelled sitting re-derives the exam progress line and the
 		// next sitting on the students it touches (server-written copies).
+		// Its new-sitting half is a filtered boot listener (BootListenerRegistrar).
 		[ObjectTransitionedEvent::class, ExamProgressCascade::class],
-		[ObjectCreatedEvent::class, ExamProgressCascade::class],
 		// ADR-031 legitimate exception (assessment-item-pools-and-analysis):
 		// AssessmentResult.graded -> ItemStatistics/AssessmentReliability
 		// recompute + ItemRevisionFlag creation bridge. Listens for the SAME
