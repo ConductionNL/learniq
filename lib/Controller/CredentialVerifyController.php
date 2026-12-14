@@ -259,7 +259,9 @@ class CredentialVerifyController extends Controller {
 			return new JSONResponse(
 				[
 					'valid' => false,
-					'revokedAt' => $data['updatedAt'] ?? null,
+					// The object's own data carries no updatedAt; the revoke is its last
+					// save, which OpenRegister keeps in the metadata (`@self.updated`).
+					'revokedAt' => $data['updatedAt'] ?? ($data['@self']['updated'] ?? null),
 					'revocationReason' => $data['revocationReason'] ?? null,
 				]
 			);
