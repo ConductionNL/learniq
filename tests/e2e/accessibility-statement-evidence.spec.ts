@@ -13,7 +13,7 @@
  *   @e2e accessibility-conformance::statement-page-renders-every-mandatory-field
  *   @e2e accessibility-conformance::compliance-officer-views-the-limitations-register
  *   @e2e accessibility-evidence::a-procurement-officer-asks-for-evidence
- *   @e2e accessibility-evidence::a-procurement-officer-reads-learniq-s-conformance
+ *   @e2e accessibility-evidence::a-procurement-officer-reads-learniqs-conformance
  */
 import type { Page } from '@playwright/test'
 
