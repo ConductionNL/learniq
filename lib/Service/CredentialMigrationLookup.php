@@ -116,7 +116,11 @@ final class CredentialMigrationLookup {
 			'source' => 'migrated',
 			'tenant_id' => $record['tenant_id'],
 		];
-		$scopeKey = ($record['courseId'] !== null) ? 'courseId' : 'regulationSlug';
+		$scopeKey = 'regulationSlug';
+		if ($record['courseId'] !== null) {
+			$scopeKey = 'courseId';
+		}
+
 		$filters[$scopeKey] = $record[$scopeKey];
 
 		return $this->first(schema: self::CREDENTIAL_SCHEMA, filters: $filters) !== null;
