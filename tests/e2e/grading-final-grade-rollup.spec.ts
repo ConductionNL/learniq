@@ -22,6 +22,7 @@
  *   @e2e openspec/specs/grading/spec.md#scenario-last-years-final-grade-is-not-current
  *   @e2e openspec/specs/grading/spec.md#scenario-an-exemption-entry-does-not-corrupt-the-weighted-average
  *   @e2e openspec/specs/grading/spec.md#scenario-an-exemption-satisfies-an-all-must-pass-component-without-a-numeric-check
+ *   @e2e openspec/specs/grading/spec.md#scenario-wiskunde-a-under-55
  */
 import type { Locator, Page } from '@playwright/test'
 
@@ -58,7 +59,7 @@ function components(ids: Array<[string, number]>, t: string) {
  */
 async function publishMarks(
 	page: Page,
-	s: { planId: string; scaleId: string; learnerId: string; courseId?: string },
+	s: { planId: string; scaleId: string; learnerId: string; courseId?: string; cohortId?: string },
 	marks: Mark[],
 ): Promise<string[]> {
 	const ids: string[] = []
@@ -71,6 +72,7 @@ async function publishMarks(
 			sourceKind: m.sourceKind ?? 'manual',
 			value: m.value,
 			...(s.courseId ? { courseId: s.courseId } : {}),
+			...(s.cohortId ? { cohortId: s.cohortId } : {}),
 		})
 		const res = await page.request.post(`${OBJECTS}/${id}/transition`, {
 			headers: { 'OCS-APIRequest': 'true' },
@@ -105,13 +107,13 @@ async function rollUp(
 	scale: Record<string, unknown>,
 	plan: Record<string, unknown>,
 	marks: Mark[],
-	extra: { learnerId?: string; courseId?: string } = {},
+	extra: { learnerId?: string; courseId?: string; cohortId?: string } = {},
 ) {
 	const t = tag()
 	const scaleId = await make(page, 'grade-scale', { name: `Schaal ${t}`, ...scale })
 	const planId = await make(page, 'curriculum-plan', { name: `Plan ${t}`, kind: 'generic', gradeScaleId: scaleId, ...plan })
 	const learnerId = extra.learnerId ?? `lln-fg-${t}`
-	const entryIds = await publishMarks(page, { planId, scaleId, learnerId, courseId: extra.courseId }, marks)
+	const entryIds = await publishMarks(page, { planId, scaleId, learnerId, courseId: extra.courseId, cohortId: extra.cohortId }, marks)
 	const id = await finalGradeId(page, planId, learnerId)
 	return { t, scaleId, planId, learnerId, entryIds, id }
 }
@@ -344,5 +346,55 @@ test.describe('final grade roll-up', () => {
 		const main = await openFinalGrade(page, r.id)
 		await expect(field(main, 'Final Grade Value')).toHaveText(/^\s*7\s*$/)
 		await expect(field(main, 'Passed')).toHaveText(/^\s*Yes\s*$/)
+	})
+
+	test('Wiskunde A under 5,5: the final grade says what the next test does', async ({ loggedInPage: page }) => {
+		const t = tag()
+		const learnerId = `fenna-${t}`
+		const courseId = await make(page, 'course', { name: `Wiskunde A ${t}`, code: `WA-${t}`, level: 'vo', language: 'nl' })
+		const cohortId = await make(page, 'cohort', { name: `5 havo ${t}`, period: 'year', academicYear: '2030-2031', learnerIds: [learnerId] })
+		await make(page, 'assignment', {
+			title: `Toets hoofdstuk 3 en 4 ${t}`,
+			maxPoints: 100,
+			courseId,
+			cohortId,
+			curriculumPlanComponentId: 'toets-h34',
+			dueAt: '2030-11-10T09:00:00+00:00',
+		})
+		const r = await rollUp(
+			page,
+			{ kind: 'numeric', min: 1, max: 10, passThreshold: 5.5, roundingRule: 'half-up-1dp' },
+			{
+				formula: 'weighted-average',
+				passRules: [{ componentId: null, minValue: 5.5 }],
+				components: [
+					{ componentId: 'so-h1', label: 'SO hoofdstuk 1', weight: 1, period: '1', kind: 'assessment' },
+					{ componentId: 'toets-h12', label: 'Toets hoofdstuk 1 en 2', weight: 3, period: '1', kind: 'assessment' },
+					{ componentId: 'so-h3', label: 'SO hoofdstuk 3', weight: 1, period: '2', kind: 'assessment' },
+					{ componentId: 'toets-h34', label: 'Toets hoofdstuk 3 en 4', weight: 3, period: '2', kind: 'assessment' },
+				],
+			},
+			[
+				{ componentId: 'so-h1', value: 6.1 },
+				{ componentId: 'toets-h12', value: 4.7 },
+				{ componentId: 'so-h3', value: 5.8 },
+			],
+			{ learnerId, courseId, cohortId },
+		)
+		const main = await openFinalGrade(page, r.id)
+		await expect(field(main, 'Marks times weights')).toHaveText(/^\s*26\s*$/)
+		await expect(field(main, 'Weights')).toHaveText(/^\s*5\s*$/)
+		await expect(field(main, 'Final Grade Value')).toHaveText(/^\s*5\.2\s*$/)
+		await expect(field(main, 'Passed')).toHaveText(/^\s*No\s*$/)
+		await expect(field(main, 'Next test')).toHaveText(/^\s*Toets hoofdstuk 3 en 4\s*$/)
+		await expect(field(main, 'Next test counts')).toHaveText(/^\s*3\s*$/)
+		await expect(field(main, 'Next test on')).toContainText(/11\/10\/2030|10 Nov|Nov(ember)? 10/)
+		await expect(field(main, 'Mark needed')).toHaveText(/^\s*6\s*$/)
+		await expect(field(main, 'Lower mark')).toHaveText(/^\s*5\s*$/)
+		await expect(field(main, 'Average after the lower mark')).toHaveText(/^\s*5\.1\s*$/)
+		await expect(field(main, 'Middle mark')).toHaveText(/^\s*6\s*$/)
+		await expect(field(main, 'Average after the middle mark')).toHaveText(/^\s*5\.5\s*$/)
+		await expect(field(main, 'Higher mark')).toHaveText(/^\s*7\s*$/)
+		await expect(field(main, 'Average after the higher mark')).toHaveText(/^\s*5\.9\s*$/)
 	})
 })
