@@ -197,6 +197,22 @@ test.describe('navigation: the role-grouped sidebar (simple structure)', () => {
 		}
 	})
 
+	// @e2e navigation::a-teachers-sidebar-holds-ten-items-in-three-blocks
+	test('a teacher\'s main sidebar holds exactly ten items, in the three blocks of the teacher row', async ({
+		browser,
+	}) => {
+		const all = await blocks(await openApp(await teacher(browser)))
+		expect(all.map((b) => [b.caption, b.entries.map((e) => e.id)])).toEqual([
+			['', ['Dashboard', 'GroupMyLearning', 'GroupsSimple']],
+			['TeachingCaption', ['MyTimetableMenu', 'GroupLearning', 'GradesSimple']],
+			['LearnersCaption', ['LearnersSimple', 'AttendanceSimple', 'GroupProgress', 'CareSimple']],
+		])
+		expect(all.flatMap((b) => b.entries)).toHaveLength(10)
+		// Footer and foldout items are not part of the ten.
+		const nav = (await teacher(browser)).locator('[data-testid="cn-nav"]')
+		await expect(nav.locator('.cn-app-nav__footer-list [data-testid="cn-nav-help"]')).toHaveCount(1)
+	})
+
 	// @e2e navigation::app-root-lands-on-vandaag
 	test('the app root renders the role-aware dashboard with Today active', async ({ browser }) => {
 		const page = await teacher(browser)
