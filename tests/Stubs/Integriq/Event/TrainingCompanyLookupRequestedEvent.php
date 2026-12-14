@@ -92,27 +92,28 @@ class TrainingCompanyLookupRequestedEvent extends Event {
 	}//end getRequest()
 
 	/**
-	 * Answer the request.
+	 * Answer the lookup, as integriq's handler does (CommandAnswer::answer() is private there).
 	 *
-	 * @param array<string,mixed>|null $answer `found`, `erkenningNumber`, `endDate`.
+	 * @param array<string, mixed> $answer The answer.
 	 *
 	 * @return void
 	 */
-	public function answer(?array $answer): void {
+	public function setAnswer(array $answer): void {
 		$this->answer  = $answer;
 		$this->refusal = null;
 		$this->handled = true;
-	}//end answer()
+	}//end setAnswer()
 
 	/**
-	 * Refuse the request.
+	 * Refuse the lookup with a code and a reason, as integriq's CommandAnswer::refuse() does.
 	 *
-	 * @param array<string,mixed> $refusal `code` and `reason`.
+	 * @param string $code   The refusal code.
+	 * @param string $reason The reason.
 	 *
 	 * @return void
 	 */
-	public function refuse(array $refusal): void {
-		$this->refusal = $refusal;
+	public function refuse(string $code, string $reason): void {
+		$this->refusal = ['code' => $code, 'reason' => $reason];
 		$this->answer  = null;
 		$this->handled = true;
 	}//end refuse()
