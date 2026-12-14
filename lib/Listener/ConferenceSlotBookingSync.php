@@ -149,6 +149,7 @@ class ConferenceSlotBookingSync implements IEventListener {
 	 *
 	 * @spec openspec/changes/direct-conference-booking/specs/parent-conferences/spec.md
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectUpdatingEvent) {
 			if ($event->isPropagationStopped() === false) {

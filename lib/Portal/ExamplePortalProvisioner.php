@@ -158,6 +158,7 @@ class ExamplePortalProvisioner implements ExamplePortalProvisionerInterface {
 	 * @spec openspec/changes/archive/2026-11-28-example-portal-declares-its-site/specs/example-sets/spec.md#requirement-loading-a-set-writes-its-declared-site-once
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-load-moves-every-date-to-the-week-it-runs-in
 	 */
+	#[\Override]
 	public function provision(string $profileId, int $days=0, ?int $previous=null): array {
 		$shipped = $this->declarationFor(profileId: $profileId);
 		if ($shipped === null) {
@@ -252,6 +253,7 @@ class ExamplePortalProvisioner implements ExamplePortalProvisionerInterface {
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-set-may-declare-events-and-a-news-item-may-name-one
 	 * @spec openspec/specs/example-sets/spec.md#requirement-loading-a-set-gives-its-school-a-themed-portal
 	 */
+	#[\Override]
 	public function describe(array $result): string {
 		if ($result['status'] === 'portaliq-absent') {
 			return 'Portal ' . ($result['slug'] ?? '-') . ': skipped, portaliq is not installed; the rest of the set works without it';
@@ -304,6 +306,7 @@ class ExamplePortalProvisioner implements ExamplePortalProvisionerInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-11-28-example-portal-declares-its-site/specs/example-sets/spec.md#requirement-the-staff-a-portal-names-have-accounts-with-those-names
 	 */
+	#[\Override]
 	public function provisionAccounts(string $profileId): array {
 		$declaration = $this->declarations->forSet(setId: $profileId);
 

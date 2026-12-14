@@ -91,6 +91,7 @@ class PupilPageService implements PupilPageServiceInterface {
 	 * @spec openspec/changes/archive/2026-11-29-learner-list-and-page-follow-the-boards/tasks.md#T3
 	 * @spec openspec/specs/pupil-dossier/spec.md#scenario-veras-page
 	 */
+	#[\Override]
 	public function open(IUser $user, string $learnerId, ?string $cohortId=null): array {
 		$cohort = $this->cohortOf(user: $user, learnerId: $learnerId, cohortId: $cohortId);
 

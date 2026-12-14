@@ -98,6 +98,7 @@ class CourseTemplateService implements CourseTemplateServiceInterface {
 	 *
 	 * @spec openspec/specs/course-management/spec.md#requirement-a-course-structure-can-be-saved-as-a-reusable-template-and-instantiated
 	 */
+	#[\Override]
 	public function structure(string $courseId): array {
 		$course = $this->load(schema: 'course', id: $courseId, what: 'course');
 		$courseUuid = (string)($course['id'] ?? $courseId);
@@ -141,6 +142,7 @@ class CourseTemplateService implements CourseTemplateServiceInterface {
 	 *
 	 * @spec openspec/specs/course-management/spec.md#requirement-a-course-structure-can-be-saved-as-a-reusable-template-and-instantiated
 	 */
+	#[\Override]
 	public function saveAsTemplate(string $courseId, string $name, string $description): array {
 		$name = $this->validName(name: $name);
 		$tree = $this->structure(courseId: $courseId);
@@ -191,6 +193,7 @@ class CourseTemplateService implements CourseTemplateServiceInterface {
 	 *
 	 * @spec openspec/specs/course-management/spec.md#requirement-a-course-structure-can-be-saved-as-a-reusable-template-and-instantiated
 	 */
+	#[\Override]
 	public function instantiate(string $templateId, string $name, string $language): array {
 		$name = $this->validName(name: $name);
 		$template = $this->load(schema: 'course-template', id: $templateId, what: 'template');

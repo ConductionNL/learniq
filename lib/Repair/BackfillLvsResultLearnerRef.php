@@ -84,6 +84,7 @@ class BackfillLvsResultLearnerRef implements IRepairStep {
 	 *
 	 * @spec openspec/changes/lvs-result-learner-ref/specs/data-exchange/spec.md#requirement-existing-lvsresults-are-back-filled-once
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Link existing LVS results to the learner profile of their pupil';
 	}//end getName()
@@ -97,6 +98,7 @@ class BackfillLvsResultLearnerRef implements IRepairStep {
 	 *
 	 * @spec openspec/changes/lvs-result-learner-ref/specs/data-exchange/spec.md#requirement-existing-lvsresults-are-back-filled-once
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		$cache = [];
 		$counts = $this->rows->walk(

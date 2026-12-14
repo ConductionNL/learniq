@@ -74,6 +74,7 @@ class ConnectionReportJob extends TimedJob {
 	 *
 	 * @spec openspec/specs/integrations/spec.md#requirement-req-int-conn-002-learniq-reports-what-the-last-wallet-offer-met
 	 */
+	#[\Override]
 	protected function run(mixed $argument): void {
 		$this->reporter->observeTimetable();
 		$this->reporter->observeLti();

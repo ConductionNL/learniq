@@ -95,6 +95,7 @@ class Application extends App implements IBootstrap {
 	 * resolved; OCA\OpenRegister\AppHost\Bootstrap::register() is OpenRegister's
 	 * published AppHost entry point in a sibling app.
 	 */
+	#[\Override]
 	public function register(IRegistrationContext $context): void {
 		// The API contract (version header, deprecation of unversioned paths,
 		// problem details). Registered first: Nextcloud runs afterController in
@@ -204,6 +205,7 @@ class Application extends App implements IBootstrap {
 	 *
 	 * @return void
 	 */
+	#[\Override]
 	public function boot(IBootContext $context): void {
 		$dispatcher = $context->getServerContainer()->get(IEventDispatcher::class);
 

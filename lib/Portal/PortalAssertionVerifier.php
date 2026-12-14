@@ -129,6 +129,7 @@ class PortalAssertionVerifier implements PortalAssertionVerifierInterface {
 	 *
 	 * @spec openspec/specs/assessment/spec.md#requirement-portal-test-requests-are-accepted-only-from-portaliqs-signed-forward
 	 */
+	#[\Override]
 	public function verify(string $jwt): ?array {
 		$secret = $this->secret();
 		if ($secret === null) {

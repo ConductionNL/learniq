@@ -146,6 +146,7 @@ class ListenerSchemaResolver implements ListenerSchemaResolverInterface {
 	 *       canonical spec governs the resolution itself; the behaviour that
 	 *       DOES carry requirements lives in the listeners that call it.
 	 */
+	#[\Override]
 	public function schemaSlug(?object $entity): string {
 		// `is_callable()`, NOT `method_exists()`. OpenRegister's ObjectEntity
 		// gets getSchema()/getRegister()/getUuid() from
@@ -186,6 +187,7 @@ class ListenerSchemaResolver implements ListenerSchemaResolverInterface {
 	 *
 	 * @spec openspec/specs/assessment/spec.md#requirement-an-attempt-starts-only-inside-the-availability-window-and-with-the-access-code
 	 */
+	#[\Override]
 	public function guardSchemaSlug(?object $entity): string {
 		$rawSchema = $this->rawValue(entity: $entity, getter: 'getSchema');
 		if ($rawSchema === null) {
@@ -206,6 +208,7 @@ class ListenerSchemaResolver implements ListenerSchemaResolverInterface {
 	 *
 	 * @return string The register slug, or '' when unresolvable.
 	 */
+	#[\Override]
 	public function registerSlug(?object $entity): string {
 		$rawRegister = $this->rawValue(entity: $entity, getter: 'getRegister');
 		if ($rawRegister === null) {
@@ -373,6 +376,7 @@ class ListenerSchemaResolver implements ListenerSchemaResolverInterface {
 	 *
 	 * @spec openspec/specs/certification/spec.md#requirement-an-issued-certificate-carries-a-signed-europass-form
 	 */
+	#[\Override]
 	public function eventRegister(ObjectTransitionedEvent $event): string {
 		return $this->eventRegisterSlug(register: $event->getRegister());
 	}//end eventRegister()
@@ -386,6 +390,7 @@ class ListenerSchemaResolver implements ListenerSchemaResolverInterface {
 	 *
 	 * @spec openspec/specs/certification/spec.md#requirement-an-issued-certificate-carries-a-signed-europass-form
 	 */
+	#[\Override]
 	public function eventSchema(ObjectTransitionedEvent $event): string {
 		return $this->eventSchemaSlug(register: $event->getRegister(), schema: $event->getSchema());
 	}//end eventSchema()

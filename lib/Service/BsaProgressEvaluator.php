@@ -86,6 +86,7 @@ class BsaProgressEvaluator implements BsaProgressEvaluatorInterface {
 	 *
 	 * @spec openspec/specs/study-progress/spec.md#requirement-credit-earned-and-at-risk-detection-are-declared-calculations-not-a-timedjob
 	 */
+	#[\Override]
 	public function evaluate(string $programmeId, string $learnerId): array {
 		if ($programmeId === '' || $learnerId === '') {
 			return ['ectsEarned' => 0.0];

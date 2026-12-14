@@ -77,6 +77,7 @@ class XapiEnrolmentCompletion implements XapiEnrolmentCompletionInterface {
 	 * @spec openspec/changes/retrofit-2026-05-24-annotate-scholiq/tasks.md#task-19
 	 * @spec openspec/specs/progress-tracking/spec.md#requirement-the-follow-up-of-an-xapi-statement-runs-outside-the-save-that-records-it
 	 */
+	#[\Override]
 	public function complete(array $statement): void {
 		$tenantId = (string)($statement['tenant_id'] ?? '');
 		if (in_array(($statement['verb']['id'] ?? ''), self::COMPLETION_VERBS, true) === false) {

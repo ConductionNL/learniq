@@ -121,6 +121,7 @@ class LessonOnboardingFileListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/course-management/spec.md#scenario-a-teacher-drops-a-word-file-in-the-folder
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		$node = self::nodeOf(event: $event);
 

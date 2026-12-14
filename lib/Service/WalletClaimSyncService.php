@@ -74,6 +74,7 @@ class WalletClaimSyncService implements LifecycleGuardInterface, WalletClaimSync
 	 *
 	 * @spec openspec/specs/certification/spec.md#requirement-recordwalletclaim-transition-syncs-wallet-claim-status-back-onto-the-credential
 	 */
+	#[\Override]
 	public function check(array $object, string $action, string $userId): GuardResult {
 		return GuardResult::allow();
 	}//end check()
@@ -88,6 +89,7 @@ class WalletClaimSyncService implements LifecycleGuardInterface, WalletClaimSync
 	 * @spec openspec/specs/certification/spec.md#requirement-recordwalletclaim-transition-syncs-wallet-claim-status-back-onto-the-credential
 	 * @spec openspec/specs/certification/spec.md#requirement-the-credential-keeps-the-wallet-offer-link-while-the-offer-is-open
 	 */
+	#[\Override]
 	public function claim(array $credential): array {
 		$credential['walletOfferStatus'] = 'claimed';
 		$credential['walletClaimedAt'] = gmdate('c');

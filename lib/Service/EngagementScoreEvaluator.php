@@ -101,6 +101,7 @@ class EngagementScoreEvaluator implements EngagementScoreEvaluatorInterface {
 	 *
 	 * @spec openspec/specs/student-analytics/spec.md#scenario-time-on-task-accumulates-across-statements
 	 */
+	#[\Override]
 	public function evaluate(string $learnerId, string $courseId, ?string $previousActivityAt = null): array {
 		$statements        = $this->fetchStatements(learnerId: $learnerId, courseId: $courseId);
 		$timeOnTaskMinutes = $this->timeOnTask(statements: $statements);

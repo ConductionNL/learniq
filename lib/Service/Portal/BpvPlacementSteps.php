@@ -90,6 +90,7 @@ class BpvPlacementSteps implements BpvPlacementStepsInterface {
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-new-a-placement-shows-where-it-stands
 	 */
+	#[\Override]
 	public function forPlacement(string $placementId): array {
 		try {
 			$placement = $this->rows(schema: 'bpv-placement', filters: [], ids: [$placementId])[0] ?? null;

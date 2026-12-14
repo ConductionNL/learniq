@@ -84,6 +84,7 @@ class KeyManagementService implements KeyManagementServiceInterface {
 	 * @spec openspec/changes/retrofit-2026-05-24-annotate-scholiq/tasks.md#task-3
 	 * @spec openspec/specs/certification/spec.md#requirement-rotating-the-signing-key-keeps-earlier-certificates-checkable
 	 */
+	#[\Override]
 	public function generateTenantKeypair(string $tenantId): array {
 		// #211: validate tenantId before touching key storage.
 		if ($tenantId === '') {
@@ -194,6 +195,7 @@ class KeyManagementService implements KeyManagementServiceInterface {
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-annotate-scholiq/tasks.md#task-3
 	 */
+	#[\Override]
 	public function getTenantKeyStatus(string $tenantId): ?array {
 		$publicKey = $this->appConfig->getValueString(
 			app: 'learniq',

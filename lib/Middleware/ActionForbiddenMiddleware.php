@@ -59,6 +59,7 @@ class ActionForbiddenMiddleware extends Middleware {
 	 *
 	 * @spec openspec/parity/capabilities.json#comp-roll-up-by-department
 	 */
+	#[\Override]
 	public function afterException(Controller $controller, string $methodName, Exception $exception): Response {
 		// Every method of a plain controller is answered the same way.
 		unset($methodName);

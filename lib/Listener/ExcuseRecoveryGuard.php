@@ -79,6 +79,7 @@ class ExcuseRecoveryGuard implements IEventListener {
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-absence-reports-seen-and-ended/tasks.md#T4
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectUpdatingEvent === false || $event->isPropagationStopped() === true) {
 			return;

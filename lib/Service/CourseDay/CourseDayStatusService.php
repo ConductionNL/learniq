@@ -87,6 +87,7 @@ class CourseDayStatusService implements CourseDayStatusServiceInterface {
 	 *
 	 * @spec openspec/specs/course-management/spec.md#requirement-a-course-day-has-a-minimum-a-decision-date-and-a-status-that-moves-by-itself
 	 */
+	#[\Override]
 	public function restamp(string $cohortId): ?string {
 		$cohort = $this->courseDay(cohortId: $cohortId);
 		if ($cohort === null) {
@@ -178,6 +179,7 @@ class CourseDayStatusService implements CourseDayStatusServiceInterface {
 	 *
 	 * @spec openspec/specs/course-management/spec.md#requirement-a-course-day-has-a-minimum-a-decision-date-and-a-status-that-moves-by-itself
 	 */
+	#[\Override]
 	public function move(string $cohortId, string $status, string $userId): string {
 		if (in_array($status, CourseDayStatus::ALL, true) === false) {
 			throw new CourseDayException(message: 'Unknown course day status.', status: 400);
@@ -212,6 +214,7 @@ class CourseDayStatusService implements CourseDayStatusServiceInterface {
 	 *
 	 * @spec openspec/specs/course-management/spec.md#requirement-a-course-day-has-a-minimum-a-decision-date-and-a-status-that-moves-by-itself
 	 */
+	#[\Override]
 	public function decide(string $cohortId, ?string $decision, string $userId): string {
 		self::assertDecision(decision: $decision);
 		$cohort = $this->requireCourseDay(cohortId: $cohortId);
@@ -254,6 +257,7 @@ class CourseDayStatusService implements CourseDayStatusServiceInterface {
 	 *
 	 * @spec openspec/specs/course-management/spec.md#requirement-a-course-day-has-a-minimum-a-decision-date-and-a-status-that-moves-by-itself
 	 */
+	#[\Override]
 	public function alternatives(string $cohortId): array {
 		$cohort = $this->requireCourseDay(cohortId: $cohortId);
 		$today  = $this->time->getDateTime()->format('Y-m-d');
@@ -346,6 +350,7 @@ class CourseDayStatusService implements CourseDayStatusServiceInterface {
 	 *
 	 * @spec openspec/specs/course-management/spec.md#requirement-a-course-day-has-a-minimum-a-decision-date-and-a-status-that-moves-by-itself
 	 */
+	#[\Override]
 	public function moveParticipants(string $cohortId, string $targetId, string $userId): array {
 		$cohort = $this->requireCourseDay(cohortId: $cohortId);
 		if (self::decision(value: ($cohort['goDecision'] ?? null)) !== 'no-go') {

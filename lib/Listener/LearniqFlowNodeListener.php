@@ -82,6 +82,7 @@ class LearniqFlowNodeListener implements IEventListener {
 	 *
 	 * @return void
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if (is_a($event, self::EVENT) === false) {
 			return;

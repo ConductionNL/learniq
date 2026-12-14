@@ -94,6 +94,7 @@ class AdmissionAdviceStamp implements IEventListener {
 	 *
 	 * @spec openspec/specs/enrolment/spec.md#requirement-a-review-panel-decides-an-application-together
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		$isWrite = ($event instanceof ObjectCreatingEvent || $event instanceof ObjectUpdatingEvent);
 		$user = $this->userSession->getUser();

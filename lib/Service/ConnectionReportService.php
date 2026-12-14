@@ -216,6 +216,7 @@ class ConnectionReportService implements ConnectionReportServiceInterface {
 	 *
 	 * @spec openspec/specs/integrations/spec.md#requirement-req-int-conn-002-learniq-reports-what-the-last-wallet-offer-met
 	 */
+	#[\Override]
 	public function reportObservations(): void {
 		$eventClass = $this->resolveEventClass(eventClass: self::STATUS_EVENT);
 		if ($eventClass === null) {
@@ -281,6 +282,7 @@ class ConnectionReportService implements ConnectionReportServiceInterface {
 	 *
 	 * @spec openspec/specs/timetabling/spec.md#requirement-the-timetable-connection-is-available-when-planninq-and-integriq-are-installed
 	 */
+	#[\Override]
 	public function observeTimetable(): void {
 		if ($this->appManager->isEnabledForUser('planninq') === true) {
 			$this->observe(
@@ -306,6 +308,7 @@ class ConnectionReportService implements ConnectionReportServiceInterface {
 	 *
 	 * @spec openspec/specs/course-management/spec.md#requirement-the-connection-registry-says-whether-lti-works
 	 */
+	#[\Override]
 	public function observeLti(): void {
 		if ($this->resolveEventClass(eventClass: self::LTI_LAUNCH_EVENT) !== null) {
 			$this->observe(
@@ -329,6 +332,7 @@ class ConnectionReportService implements ConnectionReportServiceInterface {
 	 *
 	 * @spec openspec/specs/certification/spec.md#requirement-the-setup-check-names-the-missing-wallet-token
 	 */
+	#[\Override]
 	public function lastStatus(string $key): ?string {
 		return ($this->readObservation(key: $key)['status'] ?? null);
 	}//end lastStatus()
