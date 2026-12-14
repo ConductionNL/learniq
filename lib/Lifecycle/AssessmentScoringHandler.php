@@ -39,6 +39,7 @@ declare(strict_types=1);
 namespace OCA\Learniq\Lifecycle;
 
 use OCA\Learniq\Kernel\Contracts\AssessmentScoringHandlerInterface;
+use OCA\Learniq\Support\ResultArrays;
 use OCA\OpenRegister\Lifecycle\GuardResult;
 use OCA\OpenRegister\Lifecycle\LifecycleGuardInterface;
 use OCA\OpenRegister\Service\ObjectService;
@@ -202,7 +203,8 @@ class AssessmentScoringHandler implements LifecycleGuardInterface, AssessmentSco
 	private function findAssessment(string $assessmentId, string $tenantId): ?array {
 		// H1: scope Assessment lookup to the same tenant.
 		$query = new TenantScopedQuery(schema: 'exam', tenantId: $tenantId);
-		$assessments = $this->objectService->findAll($query->forIds(ids: [$assessmentId], limit: 1));
+		// OpenRegister answers findAll() with ObjectEntity instances; read them as arrays.
+		$assessments = (new ResultArrays())->arraysOf(objects: $this->objectService->findAll($query->forIds(ids: [$assessmentId], limit: 1)));
 
 		if (empty($assessments) === true) {
 			// Fail-CLOSED: if the parent Assessment is unreachable (different tenant,
@@ -259,7 +261,7 @@ class AssessmentScoringHandler implements LifecycleGuardInterface, AssessmentSco
 	private function autoScoreFor(string $itemId, array $response, string $tenantId, array $pointsByItemId): ?float {
 		// H1: scope Item lookup to the same tenant.
 		$query = new TenantScopedQuery(schema: 'item', tenantId: $tenantId);
-		$items = $this->objectService->findAll($query->forIds(ids: [$itemId], limit: 1));
+		$items = (new ResultArrays())->arraysOf(objects: $this->objectService->findAll($query->forIds(ids: [$itemId], limit: 1)));
 
 		if (empty($items) === true) {
 			// Item unreachable — zero out autoScore rather than leaving the client value
