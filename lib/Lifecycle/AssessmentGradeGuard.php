@@ -37,6 +37,7 @@ declare(strict_types=1);
 
 namespace OCA\Learniq\Lifecycle;
 
+use OCA\Learniq\Support\ResultArrays;
 use OCA\OpenRegister\Lifecycle\GuardResult;
 use OCA\OpenRegister\Lifecycle\LifecycleGuardInterface;
 use OCA\OpenRegister\Service\ObjectService;
@@ -134,7 +135,8 @@ class AssessmentGradeGuard implements LifecycleGuardInterface {
 	 */
 	private function assessmentItemRefs(mixed $assessmentId, string $tenantId): ?array {
 		$query = new TenantScopedQuery(schema: 'exam', tenantId: $tenantId);
-		$assessments = $this->objectService->findAll($query->forIds(ids: [$assessmentId], limit: 1));
+		// OpenRegister answers findAll() with ObjectEntity instances; read them as arrays.
+		$assessments = (new ResultArrays())->arraysOf(objects: $this->objectService->findAll($query->forIds(ids: [$assessmentId], limit: 1)));
 
 		if (empty($assessments) === true) {
 			$this->logger->info(
