@@ -170,7 +170,10 @@ final class LessonsDroppedToday {
 	private function titleOf(string $uid, array $subjects, array $staff): string {
 		$name = trim((string)($staff[$uid]['name'] ?? ''));
 		if ($name === '') {
-			$name = $uid !== '' ? $uid : $this->l10n->t('Teacher not known');
+			$name = $this->l10n->t('Teacher not known');
+			if ($uid !== '') {
+				$name = $uid;
+			}
 		}
 
 		if ($subjects === []) {

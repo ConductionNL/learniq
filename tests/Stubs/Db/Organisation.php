@@ -48,4 +48,20 @@ class Organisation extends Entity {
 	public function setUuid(?string $uuid): void {
 		$this->uuid = $uuid;
 	}//end setUuid()
+
+	/**
+	 * The organisation slug.
+	 *
+	 * @var string|null
+	 */
+	protected ?string $slug = null;
+
+	/**
+	 * The organisation slug.
+	 *
+	 * @return string|null
+	 */
+	public function getSlug(): ?string {
+		return $this->slug;
+	}//end getSlug()
 }//end class
