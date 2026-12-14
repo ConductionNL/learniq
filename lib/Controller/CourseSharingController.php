@@ -37,6 +37,7 @@ use OCA\Learniq\Kernel\AppIdentity;
 use OCA\Learniq\Kernel\Contracts\CourseShareExportServiceInterface;
 use OCA\Learniq\Service\ActionAuthService;
 use OCP\AppFramework\Controller;
+use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\DataDownloadResponse;
@@ -106,6 +107,8 @@ class CourseSharingController extends Controller {
 				data: ['error' => $e->getMessage(), 'blockers' => $e->getBlockers()],
 				statusCode: Http::STATUS_UNPROCESSABLE_ENTITY
 			);
+		} catch (DoesNotExistException $e) {
+			return new JSONResponse(data: ['error' => 'Course not found'], statusCode: Http::STATUS_NOT_FOUND);
 		} catch (\Throwable $e) {
 			return new JSONResponse(
 				data: ['error' => 'Sharing failed: ' . $e->getMessage()],

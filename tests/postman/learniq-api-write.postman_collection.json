@@ -3938,6 +3938,80 @@
 					]
 				},
 				{
+					"name": "POST /api/course-management/course-package-share (unknown course)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/learniq/api/course-management/course-package-share",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"learniq",
+								"api",
+								"course-management",
+								"course-package-share"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"courseId\":\"{{missing_id}}\"}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"POST /api/course-management/course-package-share for an unknown course answers 404\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});",
+									"pm.test(\"the 404 body names the missing course\", function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.have.property(\"error\", \"Course not found\");",
+									"    pm.expect(pm.response.headers.get('Content-Disposition') || '').to.not.include('attachment');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
 					"name": "POST /api/course-management/course-package-share (non-admin refused)",
 					"protocolProfileBehavior": {
 						"disableCookies": true
