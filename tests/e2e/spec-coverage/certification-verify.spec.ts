@@ -18,7 +18,16 @@
  * Covers, from openspec/changes/archive/2026-11-29-certificate-verification-and-key-rotation:
  *   task 1.3 (the four checks, the school's phone number, the not-found page)
  *
+ * Then, on the same certificate, an administrator acting for HR revokes it from
+ * its own page: refused while the reason is empty, done with one, after which
+ * the link says the school revoked it, with the date and no title or name.
+ *
  * @spec openspec/specs/certification/spec.md
+ * @e2e openspec/specs/certification/spec.md#scenario-someone-opens-a-link-they-were-given
+ * @e2e openspec/specs/certification/spec.md#scenario-an-unknown-id-in-the-browser
+ * @e2e openspec/specs/certification/spec.md#scenario-a-revoke-without-a-reason-is-refused
+ * @e2e openspec/specs/certification/spec.md#scenario-an-hr-officer-revokes-with-a-reason
+ * @e2e openspec/specs/certification/spec.md#scenario-a-revoked-certificate-in-the-browser
  */
 import type { Browser, Page } from '@playwright/test'
 
@@ -70,6 +79,8 @@ test.describe('the certificate verification page, signed out', () => {
 	const fx = new LiveFixtures()
 	let previousPhone = ''
 	let credentialId = ''
+	let courseName = ''
+	let holderName = ''
 
 	test.beforeAll(async () => {
 		previousPhone = learniqConfig('schoolPhone')
@@ -89,10 +100,12 @@ test.describe('the certificate verification page, signed out', () => {
 		await fx.ensureSigningKey()
 		const teacher = await fx.user('instructor', ['instructors'])
 		const learner = await fx.user('learner', ['learners'])
-		await fx.object('learner-profile', { ncUserId: learner.id })
+		holderName = `Fenna de Jong ${fx.run}`
+		await fx.object('learner-profile', { ncUserId: learner.id, givenName: 'Fenna', familyName: `de Jong ${fx.run}` })
+		courseName = `Verify page ${fx.run}`
 		const courseId = await fx.object('course', {
 			code: `VERIFY${fx.run}`.toUpperCase().slice(0, 20),
-			name: `Verify page ${fx.run}`,
+			name: courseName,
 			level: 'corporate',
 			language: 'nl',
 			lifecycle: 'published',
@@ -142,6 +155,9 @@ test.describe('the certificate verification page, signed out', () => {
 		const visitor = await openSignedOut(browser, credentialId)
 		try {
 			await expect(visitor.getByTestId('credential-verify-verdict')).toContainText('Real and valid')
+			const details = visitor.getByTestId('credential-verify-details')
+			await expect(details).toContainText(courseName)
+			await expect(details).toContainText(holderName)
 			for (const [id, name, sentence] of [
 				['signature', 'Signature', 'The certificate is signed with the school\'s key.'],
 				['notRevoked', 'Not revoked', 'The school has not withdrawn the certificate.'],
@@ -171,6 +187,82 @@ test.describe('the certificate verification page, signed out', () => {
 				await expect(details).not.toContainText('Certificate')
 				await expect(details).not.toContainText('Issued to')
 			}
+		} finally {
+			await visitor.context().close()
+		}
+	})
+
+	/**
+	 * Open the certificate's page and choose Revoke in its header menu.
+	 *
+	 * @param page A signed-in page.
+	 * @return The transition dialog.
+	 */
+	async function openRevoke(page: Page) {
+		await page.goto(`${APP}/credentials/${credentialId}`, { waitUntil: 'domcontentloaded' })
+		await page
+			.getByRole('main')
+			.getByRole('button', { name: /^(More|Actions)$/ })
+			.first()
+			.click({ timeout: 60_000 })
+		await page.getByRole('menuitem', { name: 'Revoke', exact: true }).click({ timeout: 30_000 })
+		const dialog = page.getByRole('dialog').first()
+		await expect(dialog).toBeVisible({ timeout: 30_000 })
+		return dialog
+	}
+
+	/**
+	 * The certificate's lifecycle state, as the server holds it.
+	 *
+	 * @param page A signed-in page.
+	 * @return The state.
+	 */
+	async function lifecycleOf(page: Page): Promise<string> {
+		const res = await page.request.get(`/index.php/apps/openregister/api/objects/learniq/credential/${credentialId}`, {
+			headers: { 'OCS-APIRequest': 'true' },
+		})
+		return String((await res.json())?.lifecycle ?? '')
+	}
+
+	test('a revoke without a reason is refused and the certificate stays issued', async ({ loggedInPage: page }) => {
+		test.skip(credentialId === '', 'No certificate was issued by the first test.')
+		const dialog = await openRevoke(page)
+		const confirm = dialog.getByTestId('cn-transition-input-confirm')
+		if (await confirm.isEnabled().catch(() => false)) {
+			await confirm.click()
+		}
+		// Refused: the dialog stays open, and after a moment the certificate is still issued.
+		await page.waitForTimeout(3_000)
+		await expect(dialog).toBeVisible()
+		expect(await lifecycleOf(page)).toBe('issued')
+		await page.reload()
+		expect(await lifecycleOf(page)).toBe('issued')
+	})
+
+	test('an HR officer revokes with a reason; the link then says revoked, without title or name', async ({ loggedInPage: page, browser }) => {
+		test.skip(credentialId === '', 'No certificate was issued by the first test.')
+		const reason = 'Issued for the wrong course'
+		const dialog = await openRevoke(page)
+		await dialog.getByRole('textbox').first().fill(reason)
+		await dialog.getByTestId('cn-transition-input-confirm').click()
+		await expect(dialog).toBeHidden({ timeout: 30_000 })
+		await expect.poll(() => lifecycleOf(page), { timeout: 30_000 }).toBe('revoked')
+		await page.reload()
+		const more = page.getByRole('main').getByText(/Show all \d+ fields/).first()
+		await expect(more).toBeVisible({ timeout: 30_000 })
+		await more.click()
+		await expect(page.getByRole('main').getByText(reason, { exact: true }).first()).toBeVisible({ timeout: 30_000 })
+
+		const visitor = await openSignedOut(browser, credentialId)
+		try {
+			const verdict = visitor.getByTestId('credential-verify-verdict')
+			await expect(verdict).toContainText(/The school revoked this certificate on (\d{1,2} \w+ \d{4}|\w+ \d{1,2}, \d{4})\./)
+			const details = visitor.getByTestId('credential-verify-details')
+			if (await details.count() > 0) {
+				await expect(details).not.toContainText(courseName)
+				await expect(details).not.toContainText(holderName)
+			}
+			await expect(visitor.getByTestId('credential-verify-page')).not.toContainText(courseName)
 		} finally {
 			await visitor.context().close()
 		}

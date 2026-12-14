@@ -272,6 +272,27 @@ class CredentialVerifyControllerTest extends TestCase {
 	}//end testVerifyReturnsRevocationDataForRevokedCredential()
 
 	/**
+	 * A revoked credential read from OpenRegister dates the revoke from its metadata.
+	 *
+	 * The serialised object carries no `updatedAt` of its own; its last save
+	 * is `@self.updated`.
+	 *
+	 * @return void
+	 */
+	public function testVerifyDatesTheRevokeFromTheObjectMetadata(): void {
+		$this->objectService
+			->method('find')
+			->willReturn($this->stubEntity(data: [
+				'lifecycle' => 'revoked',
+				'revocationReason' => 'Issued for the wrong course',
+				'@self' => ['updated' => '2026-12-14T03:52:00+00:00'],
+			]));
+
+		$data = $this->controller->verify(id: 'cred-uuid-004')->getData();
+		self::assertSame(expected: '2026-12-14T03:52:00+00:00', actual: $data['revokedAt']);
+	}//end testVerifyDatesTheRevokeFromTheObjectMetadata()
+
+	/**
 	 * An ambiguous id is answered as an unknown one: 404, and the guess is counted.
 	 *
 	 * @return void
