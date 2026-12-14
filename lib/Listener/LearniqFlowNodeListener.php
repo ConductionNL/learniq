@@ -82,6 +82,8 @@ class LearniqFlowNodeListener implements IEventListener {
 	 * @param Event $event The node registration event.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/changes/publish-and-sign-as-object-actions/tasks.md
 	 */
 	#[\Override]
 	public function handle(Event $event): void {
