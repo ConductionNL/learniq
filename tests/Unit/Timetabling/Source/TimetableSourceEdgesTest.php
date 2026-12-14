@@ -34,6 +34,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\Learniq\Timetabling\Source\LocalSessionTimetableSource
  * @covers \OCA\Learniq\Timetabling\Source\PlanninqTimetableSource
  * @uses   \OCA\Learniq\Support\ObjectRow
+ * @uses   \OCA\Learniq\AppInfo\OpenRegisterAutoloader
  */
 class TimetableSourceEdgesTest extends TestCase {
 
