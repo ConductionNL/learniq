@@ -116,6 +116,7 @@ class CohortGroupProvisioningHandler implements IEventListener {
 	 * @spec openspec/specs/school-structure/spec.md#scenario-activating-a-cohort-provisions-its-nextcloud-group
 	 * @spec openspec/specs/school-structure/spec.md#scenario-enrolling-a-learner-into-an-active-cohort-adds-them-to-its-group
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if (($event instanceof ObjectTransitionedEvent) === false
 			|| $this->schemas->eventRegister(event: $event) !== self::LEARNIQ_REGISTER

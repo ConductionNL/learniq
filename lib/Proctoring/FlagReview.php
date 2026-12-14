@@ -71,6 +71,7 @@ class FlagReview implements FlagReviewInterface {
 	 *
 	 * @spec openspec/specs/assessment/spec.md#requirement-only-staff-decide-a-flag-and-the-server-records-who-did
 	 */
+	#[\Override]
 	public function review(array $stored, array $incoming, string $uid, bool $staff, DateTimeImmutable $now): array|string {
 		$removal = $this->removalRefusal(stored: $stored, incoming: $incoming);
 		if ($removal !== null) {

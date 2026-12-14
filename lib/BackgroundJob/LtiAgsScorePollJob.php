@@ -162,6 +162,7 @@ class LtiAgsScorePollJob extends TimedJob {
 	 *
 	 * @spec openspec/changes/archive/2026-07-13-lti-tool-placement/tasks.md#task-4.1
 	 */
+	#[\Override]
 	public function run(mixed $argument): void {
 		$subscriptionId = $this->appConfig->getValueString(app: AppIdentity::APP_ID, key: self::SUBSCRIPTION_ID_KEY, default: '');
 		if ($subscriptionId === '') {

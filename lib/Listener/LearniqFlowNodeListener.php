@@ -33,6 +33,7 @@ namespace OCA\Learniq\Listener;
 
 use OCA\Learniq\Flow\IssueCredentialNode;
 use OCA\Learniq\Flow\StorePackageNode;
+use OCA\OpenRegister\Service\Flow\RegisterFlowNodesEvent;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use Psr\Container\ContainerInterface;
@@ -82,8 +83,11 @@ class LearniqFlowNodeListener implements IEventListener {
 	 *
 	 * @return void
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
-		if (is_a($event, self::EVENT) === false) {
+		// An instanceof check never autoloads, so this stays false (not fatal) when
+		// OpenRegister is absent.
+		if (($event instanceof RegisterFlowNodesEvent) === false) {
 			return;
 		}
 

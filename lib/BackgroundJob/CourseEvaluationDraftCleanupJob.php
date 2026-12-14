@@ -118,6 +118,7 @@ class CourseEvaluationDraftCleanupJob extends TimedJob {
 	 *
 	 * @spec openspec/specs/course-evaluation/spec.md#requirement-eligibility-and-duplicate-submission-are-blocked-by-a-lifecycle-guard
 	 */
+	#[\Override]
 	protected function run(mixed $argument): void {
 		$maxAge = max(
 			self::MIN_MAX_AGE_SECONDS,

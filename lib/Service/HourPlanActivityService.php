@@ -76,6 +76,7 @@ class HourPlanActivityService implements HourPlanActivityServiceInterface {
 	 *
 	 * @spec openspec/specs/school-structure/spec.md#requirement-learniq-lists-the-teaching-activities-a-school-year-needs
 	 */
+	#[\Override]
 	public function intakeYearOf(string $academicYear, int $programmeYear): ?string {
 		if (preg_match('/^(\d{4})-(\d{4})$/', $academicYear, $match) !== 1 || $programmeYear < 1) {
 			return null;
@@ -94,6 +95,7 @@ class HourPlanActivityService implements HourPlanActivityServiceInterface {
 	 *
 	 * @spec openspec/specs/school-structure/spec.md#requirement-learniq-lists-the-teaching-activities-a-school-year-needs
 	 */
+	#[\Override]
 	public function forYear(string $academicYear): array {
 		$year = ['academicYear' => $academicYear, 'activities' => [], 'withoutPlan' => [], 'plans' => [], 'courseNames' => []];
 		foreach ($this->read(schema: 'cohort', filters: ['academicYear' => $academicYear]) as $cohort) {

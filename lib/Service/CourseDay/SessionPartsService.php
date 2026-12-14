@@ -78,6 +78,7 @@ class SessionPartsService implements SessionPartsServiceInterface {
 	 *
 	 * @spec openspec/specs/attendance/spec.md#requirement-a-trainer-registers-attendance-per-part-of-the-day
 	 */
+	#[\Override]
 	public function forSession(string $sessionId, IUser $user): array {
 		$session  = $this->one(schema: 'session', id: $sessionId);
 		$cohortId = (string)($session['cohortId'] ?? '');

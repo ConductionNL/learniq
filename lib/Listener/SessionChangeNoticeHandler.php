@@ -104,6 +104,7 @@ class SessionChangeNoticeHandler implements IEventListener, SessionChangeNoticeH
 	 *
 	 * @spec openspec/specs/timetabling/spec.md#scenario-cancelling-a-session-notifies-every-affected-learner-and-parent
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if (($event instanceof ObjectTransitionedEvent) === false || $this->isWatchedTransition(event: $event) === false) {
 			return;
@@ -156,6 +157,7 @@ class SessionChangeNoticeHandler implements IEventListener, SessionChangeNoticeH
 	 *
 	 * @spec openspec/specs/timetabling/spec.md#requirement-affected-people-get-one-message-per-batch
 	 */
+	#[\Override]
 	public function affectedPeople(array $session): array {
 		$tenantId = (string)($session['tenant_id'] ?? '');
 		$learnerIds = $this->resolveCohortLearnerIds(cohortId: (string)($session['cohortId'] ?? ''), tenantId: $tenantId);

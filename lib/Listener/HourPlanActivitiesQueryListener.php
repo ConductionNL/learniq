@@ -62,6 +62,7 @@ class HourPlanActivitiesQueryListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/school-structure/spec.md#requirement-learniq-lists-the-teaching-activities-a-school-year-needs
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if ($event instanceof HourPlanActivitiesQueryEvent === false || $event->isHandled() === true) {
 			return;

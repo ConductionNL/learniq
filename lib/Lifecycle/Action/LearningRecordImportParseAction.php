@@ -70,6 +70,7 @@ class LearningRecordImportParseAction implements ContextLifecycleActionInterface
 	 *
 	 * @spec openspec/specs/portable-learning-record/spec.md#requirement-a-coordinator-can-upload-another-institution-s-record-as-evidence-during-application-intake
 	 */
+	#[\Override]
 	public function execute(LifecycleActionContext $context): array {
 		$objectData = $context->objectData;
 

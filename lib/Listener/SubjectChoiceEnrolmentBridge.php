@@ -81,6 +81,7 @@ class SubjectChoiceEnrolmentBridge implements IEventListener {
 	 *
 	 * @spec openspec/specs/school-structure/spec.md#requirement-an-approved-subject-choice-feeds-enrolment
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if (($event instanceof ObjectTransitionedEvent) === false) {
 			return;

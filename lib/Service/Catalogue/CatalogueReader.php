@@ -82,6 +82,7 @@ class CatalogueReader implements CatalogueReaderInterface {
 	 *
 	 * @spec openspec/specs/enrolment/spec.md#requirement-provider-courses-show-their-provider
 	 */
+	#[\Override]
 	public function entries(string $userId, string $search = '', array $filters = []): array {
 		$rows = $this->enrolmentRows(userId: $userId);
 		$mine = $this->byCourse(rows: $rows);

@@ -127,6 +127,7 @@ class ReportPeriodLockGuard implements LifecycleGuardInterface {
 	 * @spec openspec/changes/archive/2026-07-16-report-card-composer/specs/grading/spec.md#scenario-an-ordinary-teacher-cannot-publish-a-grade-for-a-locked-report-period
 	 * @spec openspec/changes/archive/2026-07-16-report-card-composer/specs/grading/spec.md#scenario-publishrepublish-proceeds-unaffected-when-no-reportperiod-governs-the-entry
 	 */
+	#[\Override]
 	public function check(array $object, string $action, string $userId): GuardResult {
 		// 1. Preserve the original fraud-case check.
 		$fraudCaseVerdict = $this->fraudCaseBlockGuard->check($object, $action, $userId);

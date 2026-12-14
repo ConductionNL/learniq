@@ -105,6 +105,7 @@ class CourseStorePublisher implements CourseStorePublisherInterface {
 	 *
 	 * @spec openspec/specs/course-management/spec.md#requirement-a-course-store-publish-travels-through-the-store-planes-write-path
 	 */
+	#[\Override]
 	public function isConfigured(): bool {
 		return $this->storeService->isConfigured(descriptor: $this->descriptor->descriptor());
 
@@ -118,6 +119,7 @@ class CourseStorePublisher implements CourseStorePublisherInterface {
 	 *
 	 * @spec openspec/specs/course-management/spec.md#requirement-publishing-degrades-cleanly-on-an-openregister-without-the-write-path
 	 */
+	#[\Override]
 	public function supportsPublish(): bool {
 		return $this->descriptor->supportsPublish() === true
 			&& $this->planeHas(method: 'publish') === true;
@@ -154,6 +156,7 @@ class CourseStorePublisher implements CourseStorePublisherInterface {
 	 *
 	 * @spec openspec/specs/course-management/spec.md#requirement-the-plane-decides-who-may-publish-before-a-package-is-built
 	 */
+	#[\Override]
 	public function mayPublish(IUser $user): bool {
 		if ($this->supportsPublish() === false) {
 			return false;
@@ -189,6 +192,7 @@ class CourseStorePublisher implements CourseStorePublisherInterface {
 	 *
 	 * @spec openspec/specs/course-management/spec.md#requirement-a-course-store-publish-travels-through-the-store-planes-write-path
 	 */
+	#[\Override]
 	public function publish(array $package): array {
 		if ($this->supportsPublish() === false) {
 			return ['outcome' => self::OUTCOME_NOT_SUPPORTED, 'slug' => ''];

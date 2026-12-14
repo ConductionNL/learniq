@@ -106,6 +106,7 @@ class TimetableProjector implements TimetableProjectorInterface {
 	 *
 	 * @spec openspec/specs/personal-timetable/spec.md#requirement-a-signed-in-user-can-see-their-own-upcoming-sessions
 	 */
+	#[\Override]
 	public function resolveWindow(?string $from, ?string $to): array {
 		$tz = new DateTimeZone('UTC');
 		$start = $this->instant(value: (string)$from, name: 'from');
@@ -161,6 +162,7 @@ class TimetableProjector implements TimetableProjectorInterface {
 	 * @spec openspec/specs/personal-timetable/spec.md#requirement-a-signed-in-user-can-see-their-own-upcoming-sessions
 	 * @spec openspec/specs/personal-timetable/spec.md#requirement-learners-see-a-lessons-note-in-their-timetable
 	 */
+	#[\Override]
 	public function windowedSessions(array $rawSessions, array $window, array $roomCache, array $notes = []): array {
 		$fromTs = strtotime($window[0]);
 		$toTs = strtotime($window[1]);

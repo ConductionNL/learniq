@@ -117,6 +117,7 @@ class AttestationFreezeListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/compliance-audit/spec.md#requirement-a-signed-attestation-cannot-be-edited
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectLeavingEvent === true) {
 			$this->refuseFrozenMove(event: $event);

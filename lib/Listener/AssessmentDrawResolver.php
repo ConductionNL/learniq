@@ -134,6 +134,7 @@ class AssessmentDrawResolver implements IEventListener {
 	 *
 	 * @spec openspec/specs/assessment/spec.md#requirement-item-draw-and-shuffle-resolution-runs-server-side-and-never-trusts-a-client-supplied-value
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		$result = $this->createdResult(event: $event);
 		$assessmentId = $result['assessmentId'] ?? null;
