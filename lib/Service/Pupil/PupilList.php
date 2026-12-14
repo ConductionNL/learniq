@@ -365,10 +365,10 @@ final class PupilList {
 		$next = null;
 		$nextAt = null;
 		foreach ($slots as $slot) {
-			$at = self::comingAt(slot: $slot, now: $now);
-			if ($at !== null && ($nextAt === null || $at < $nextAt)) {
+			$comingAt = self::comingAt(slot: $slot, now: $now);
+			if ($comingAt !== null && ($nextAt === null || $comingAt < $nextAt)) {
 				$next = $slot;
-				$nextAt = $at;
+				$nextAt = $comingAt;
 			}
 		}
 
@@ -388,12 +388,12 @@ final class PupilList {
 			return null;
 		}
 
-		$at = self::moment(value: ($slot['startsAt'] ?? null));
-		if ($at === null || $at < $now) {
+		$startsAt = self::moment(value: ($slot['startsAt'] ?? null));
+		if ($startsAt === null || $startsAt < $now) {
 			return null;
 		}
 
-		return $at;
+		return $startsAt;
 	}//end comingAt()
 
 	/**

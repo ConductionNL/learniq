@@ -39,6 +39,7 @@ namespace OCA\Learniq\Service\Attendance;
 
 use DateTimeImmutable;
 use DateTimeInterface;
+use DateTimeZone;
 use OCA\Learniq\Kernel\Contracts\AttendanceSummaryServiceInterface;
 use OCA\Learniq\Service\LearnerManagerLookup;
 use OCA\Learniq\Service\LearnerRefResolver;
@@ -307,7 +308,7 @@ class AttendanceSummaryService implements AttendanceSummaryServiceInterface {
 	 */
 	private function today(): string {
 		return (new DateTimeImmutable('@' . $this->time->getTime()))
-			->setTimezone(new \DateTimeZone(date_default_timezone_get()))
+			->setTimezone(new DateTimeZone(date_default_timezone_get()))
 			->format('Y-m-d');
 	}//end today()
 

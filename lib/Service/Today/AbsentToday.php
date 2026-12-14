@@ -248,10 +248,10 @@ final class AbsentToday {
 		$fromHour = $report['fromLessonHour'] ?? null;
 		if (is_numeric($fromHour) === true) {
 			$toHour = $report['toLessonHour'] ?? null;
+			$base = $what;
+			$what = $this->l10n->t('%1$s in lesson hours %2$s to %3$s', [$base, (int)$fromHour, (int)$toHour]);
 			if (is_numeric($toHour) === false || (int)$toHour === (int)$fromHour) {
-				$what = $this->l10n->t('%1$s in lesson hour %2$s', [$what, (int)$fromHour]);
-			} else {
-				$what = $this->l10n->t('%1$s in lesson hours %2$s to %3$s', [$what, (int)$fromHour, (int)$toHour]);
+				$what = $this->l10n->t('%1$s in lesson hour %2$s', [$base, (int)$fromHour]);
 			}
 		}
 
@@ -309,12 +309,12 @@ final class AbsentToday {
 		}
 
 		$time = $filed->format('H:i');
-		$by   = (string)($report['submittedBy'] ?? '');
-		if ($by !== '' && in_array($by, (array)($profile['parentIds'] ?? []), true) === true) {
+		$submitter   = (string)($report['submittedBy'] ?? '');
+		if ($submitter !== '' && in_array($submitter, (array)($profile['parentIds'] ?? []), true) === true) {
 			return $this->l10n->t('reported by a parent at %1$s', [$time]);
 		}
 
-		if ($by !== '' && $by === $learnerId) {
+		if ($submitter !== '' && $submitter === $learnerId) {
 			return $this->l10n->t('reported by the pupil at %1$s', [$time]);
 		}
 
