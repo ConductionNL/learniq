@@ -123,14 +123,29 @@ export default {
 				{ id: 'menu', label: this.t('learniq', 'Menu') },
 				{ id: 'example-data', label: this.t('learniq', 'Example data') },
 				{ id: 'data-exchange', label: this.t('learniq', 'Data exchange') },
-				{ id: 'timetable-exchange', label: this.t('learniq', 'Timetable exchange') },
+				{
+					id: 'timetable-exchange',
+					label: this.t('learniq', 'Timetable exchange'),
+				},
 				{ id: 'lti', label: this.t('learniq', 'LTI tools') },
-				{ id: 'open-material', label: this.t('learniq', 'Open learning material') },
+				{
+					id: 'open-material',
+					label: this.t('learniq', 'Open learning material'),
+				},
 				{ id: 'store', label: this.t('learniq', 'Store') },
-				{ id: 'school-calendar', label: this.t('learniq', 'School calendar') },
+				{
+					id: 'school-calendar',
+					label: this.t('learniq', 'School calendar'),
+				},
 				{ id: 'exam-board', label: this.t('learniq', 'Exam board') },
-				{ id: 'ai-translations', label: this.t('learniq', 'AI translations') },
-				{ id: 'action-rights', label: this.t('learniq', 'Action authorization') },
+				{
+					id: 'ai-translations',
+					label: this.t('learniq', 'AI translations'),
+				},
+				{
+					id: 'action-rights',
+					label: this.t('learniq', 'Action authorization'),
+				},
 			]
 		},
 
@@ -143,7 +158,8 @@ export default {
 		 * @spec exclude board header path, display only
 		 */
 		breadcrumbs() {
-			const open = this.tabs.find((tab) => tab.id === this.activeTab) || this.tabs[0]
+			const open =
+				this.tabs.find((tab) => tab.id === this.activeTab) || this.tabs[0]
 			return [
 				{
 					label: this.t('learniq', 'Administration settings'),
@@ -164,7 +180,10 @@ export default {
 	 * @spec openspec/specs/navigation/spec.md#requirement-the-admin-page-is-one-tabbed-page
 	 */
 	async created() {
-		const moved = moveLegacyTabToFragment(typeof window === 'undefined' ? null : window, this.tabs.map((tab) => tab.id))
+		const moved = moveLegacyTabToFragment(
+			typeof window === 'undefined' ? null : window,
+			this.tabs.map((tab) => tab.id),
+		)
 		if (moved !== '') {
 			this.activeTab = moved
 		}

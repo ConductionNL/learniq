@@ -67,7 +67,9 @@
 					label="label"
 					:loading="loadingLearners"
 					:inputLabel="t('learniq', 'For which child (or yourself)')"
-					:aria-label-combobox="t('learniq', 'For which child (or yourself)')" />
+					:aria-label-combobox="
+						t('learniq', 'For which child (or yourself)')
+					" />
 			</div>
 
 			<div v-if="selectedRound" class="book-conference-slots__field">

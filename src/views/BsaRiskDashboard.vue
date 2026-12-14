@@ -64,7 +64,9 @@
 					class="bsa-risk-dashboard__flag">
 					<div class="bsa-risk-dashboard__flag-info">
 						<span class="bsa-risk-dashboard__learner">
-							{{ t('learniq', 'Learner: {id}', { id: flag.learnerId }) }}
+							{{
+								t('learniq', 'Learner: {id}', { id: flag.learnerId })
+							}}
 						</span>
 						<span class="bsa-risk-dashboard__academic-year">
 							{{ flag.academicYear }}
@@ -76,7 +78,9 @@
 									'{earned} EC earned / {required} EC required at check',
 									{
 										earned: formatEcts(flag.ectsEarned),
-										required: formatEcts(flag.ectsRequiredAtCheck),
+										required: formatEcts(
+											flag.ectsRequiredAtCheck,
+										),
 									},
 								)
 							}}

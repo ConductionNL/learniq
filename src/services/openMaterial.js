@@ -86,12 +86,20 @@ export function licenceLabel(code) {
 export function licenceUrl(code) {
 	const match = /^CC-BY((?:-[A-Z]+)*)-(\d\.\d)$/.exec(String(code || ''))
 	if (match) {
-		return 'https://creativecommons.org/licenses/by' + match[1].toLowerCase() + '/' + match[2] + '/'
+		return (
+			'https://creativecommons.org/licenses/by'
+			+ match[1].toLowerCase()
+			+ '/'
+			+ match[2]
+			+ '/'
+		)
 	}
-	return {
-		'CC0-1.0': 'https://creativecommons.org/publicdomain/zero/1.0/',
-		PDM: 'https://creativecommons.org/publicdomain/mark/1.0/',
-	}[code] || ''
+	return (
+		{
+			'CC0-1.0': 'https://creativecommons.org/publicdomain/zero/1.0/',
+			PDM: 'https://creativecommons.org/publicdomain/mark/1.0/',
+		}[code] || ''
+	)
 }
 
 /**
@@ -170,7 +178,15 @@ export function formatName(mime) {
 }
 
 /** Short level names as Dutch schools write them, by NL-LOM context code. */
-const LEVEL_NAMES = { PO: 'po', VO: 'vo', SO: 'so', BVE: 'mbo', HBO: 'hbo', WO: 'wo', HO: 'ho' }
+const LEVEL_NAMES = {
+	PO: 'po',
+	VO: 'vo',
+	SO: 'so',
+	BVE: 'mbo',
+	HBO: 'hbo',
+	WO: 'wo',
+	HO: 'ho',
+}
 
 /**
  * A level's short name.
@@ -242,7 +258,12 @@ function mergedRows(entries, nameOf) {
 	const rows = new Map()
 	entries.forEach(({ value, count }) => {
 		const name = nameOf(value)
-		const row = rows.get(name) || { value, values: [], count: 0, filterable: value !== '' }
+		const row = rows.get(name) || {
+			value,
+			values: [],
+			count: 0,
+			filterable: value !== '',
+		}
 		row.count += count
 		row.values = row.values.includes(value) ? row.values : [...row.values, value]
 		rows.set(name, row)
@@ -262,13 +283,24 @@ function mergedRows(entries, nameOf) {
  */
 export function facetRows(facets, filter, chosen = []) {
 	const counted = (facets?.[FACETS[filter]] || []).map((entry) => ({
-		value: filter === 'licenses' ? licenceFromFacet(entry.value) : String(entry.value),
+		value:
+			filter === 'licenses'
+				? licenceFromFacet(entry.value)
+				: String(entry.value),
 		count: Number(entry.count) || 0,
 	}))
-	const missing = chosen.filter((value) => !counted.some((entry) => entry.value === value))
+	const missing = chosen.filter(
+		(value) => !counted.some((entry) => entry.value === value),
+	)
 	const entries = [...counted, ...missing.map((value) => ({ value, count: 0 }))]
-	const rows = mergedRows(entries, filter === 'formats' ? formatName : (value) => value)
-	return [...rows.filter((row) => row.filterable), ...rows.filter((row) => !row.filterable)]
+	const rows = mergedRows(
+		entries,
+		filter === 'formats' ? formatName : (value) => value,
+	)
+	return [
+		...rows.filter((row) => row.filterable),
+		...rows.filter((row) => !row.filterable),
+	]
 }
 
 /**
@@ -304,7 +336,12 @@ export function searchParams(state) {
 }
 
 /** The filter lists a search sends, in parameter order. */
-const FILTER_LISTS = ['levels', 'excludeLicenses', 'excludeFormats', 'excludeCollections']
+const FILTER_LISTS = [
+	'levels',
+	'excludeLicenses',
+	'excludeFormats',
+	'excludeCollections',
+]
 
 /**
  * Each filter list of the search state, an empty list when it is unset.
@@ -357,7 +394,9 @@ export async function loadPanel(http, url) {
  * @spec openspec/specs/open-learning-material/spec.md#scenario-a-teacher-searches-from-the-lesson-editor
  */
 export async function searchMaterial(http, url, state) {
-	const { data } = await http.get(url(OPEN_MATERIAL_API + '/search'), { params: searchParams(state) })
+	const { data } = await http.get(url(OPEN_MATERIAL_API + '/search'), {
+		params: searchParams(state),
+	})
 	return data || {}
 }
 

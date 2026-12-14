@@ -16,7 +16,11 @@ export function walletOfferState(credential, uid) {
 		return null
 	}
 	if (credential.walletOfferUri) {
-		return { state: 'offered', uri: credential.walletOfferUri, at: credential.walletOfferedAt ?? '' }
+		return {
+			state: 'offered',
+			uri: credential.walletOfferUri,
+			at: credential.walletOfferedAt ?? '',
+		}
 	}
 	if (credential.walletClaimedAt) {
 		return { state: 'claimed', at: credential.walletClaimedAt }

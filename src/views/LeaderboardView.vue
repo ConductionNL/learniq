@@ -199,7 +199,9 @@ export default {
 		async loadLeaderboards() {
 			this.loadingLeaderboards = true
 			try {
-				this.leaderboardOptions = leaderboardOptionsOf(await this.readActiveLeaderboards())
+				this.leaderboardOptions = leaderboardOptionsOf(
+					await this.readActiveLeaderboards(),
+				)
 
 				if (this.leaderboardOptions.length > 0) {
 					this.selectedCohortId = this.leaderboardOptions[0].cohortId

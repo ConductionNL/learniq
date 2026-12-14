@@ -13,15 +13,27 @@
 	<section class="course-open-materials" data-testid="course-open-materials">
 		<div class="course-open-materials__head">
 			<p class="course-open-materials__intro">
-				{{ t('learniq', 'Everything the lessons of this course use. Own files live in Nextcloud. Open learning material comes from Edurep and always carries its licence and its makers.') }}
+				{{
+					t(
+						'learniq',
+						'Everything the lessons of this course use. Own files live in Nextcloud. Open learning material comes from Edurep and always carries its licence and its makers.',
+					)
+				}}
 			</p>
-			<NcButton v-if="panel.enabled" variant="primary" data-testid="course-open-materials-search" @click="searching = true">
+			<NcButton
+				v-if="panel.enabled"
+				variant="primary"
+				data-testid="course-open-materials-search"
+				@click="searching = true">
 				{{ t('learniq', 'Search open learning material') }}
 			</NcButton>
 		</div>
-		<div class="course-open-materials__chips" role="group" :aria-label="t('learniq', 'Show')">
+		<div
+			class="course-open-materials__chips"
+			role="group"
+			:aria-label="t('learniq', 'Show')">
 			<NcButton
-v-for="chip in chips"
+				v-for="chip in chips"
 				:key="chip.id"
 				:variant="filter === chip.id ? 'primary' : 'tertiary'"
 				:aria-pressed="filter === chip.id ? 'true' : 'false'"
@@ -33,22 +45,41 @@ v-for="chip in chips"
 			{{ t('learniq', 'Loading the materials…') }}
 		</p>
 		<div v-else class="course-open-materials__grid">
-			<article v-for="material in shown" :key="material.id" class="course-open-materials__card">
-				<span class="course-open-materials__badge">{{ badge(material) }}</span>
+			<article
+				v-for="material in shown"
+				:key="material.id"
+				class="course-open-materials__card">
+				<span class="course-open-materials__badge">{{
+					badge(material)
+				}}</span>
 				<h3 class="course-open-materials__title">
 					{{ material.title }}
 				</h3>
-				<MaterialAttribution :material="material" :notAllowed="panel.commercialCourse === true && material.nonCommercial === true" />
-				<a v-if="material.sourceUrl" :href="material.sourceUrl" target="_blank" rel="noopener noreferrer">
+				<MaterialAttribution
+					:material="material"
+					:notAllowed="
+						panel.commercialCourse === true
+						&& material.nonCommercial === true
+					" />
+				<a
+					v-if="material.sourceUrl"
+					:href="material.sourceUrl"
+					target="_blank"
+					rel="noopener noreferrer">
 					{{ t('learniq', 'Open at the source') }}
 				</a>
 			</article>
 		</div>
 		<p class="course-open-materials__foot">
-			{{ t('learniq', 'The licence and the makers belong to the material and stay, also when you change the title. A link opens the source. A copy lives in Nextcloud and you may change it when the licence allows it.') }}
+			{{
+				t(
+					'learniq',
+					'The licence and the makers belong to the material and stay, also when you change the title. A link opens the source. A copy lives in Nextcloud and you may change it when the licence allows it.',
+				)
+			}}
 		</p>
 		<OpenMaterialSearchModal
-v-if="searching"
+			v-if="searching"
 			:target="{ courseId: objectId }"
 			@added="onAdded"
 			@ownFiles="searching = false"
@@ -90,7 +121,8 @@ export default {
 		 * @spec openspec/specs/open-learning-material/spec.md#requirement-material-carries-its-source-and-attribution
 		 */
 		chips() {
-			const count = (id) => this.materials.filter((m) => this.matches(m, id)).length
+			const count = (id) =>
+				this.materials.filter((m) => this.matches(m, id)).length
 			return [
 				{ id: 'all', label: this.t('learniq', 'Everything') },
 				{ id: 'own', label: this.t('learniq', 'Own files') },
@@ -115,8 +147,13 @@ export default {
 	async mounted() {
 		try {
 			const [panel, list] = await Promise.all([
-				axios.get(generateUrl(OPEN_MATERIAL_API + '/panel'), { params: { courseId: this.objectId } }),
-				axios.get(generateUrl('/apps/openregister/api/objects/learniq/material'), { params: { courseId: this.objectId, _limit: 200 } }),
+				axios.get(generateUrl(OPEN_MATERIAL_API + '/panel'), {
+					params: { courseId: this.objectId },
+				}),
+				axios.get(
+					generateUrl('/apps/openregister/api/objects/learniq/material'),
+					{ params: { courseId: this.objectId, _limit: 200 } },
+				),
 			])
 			this.panel = panel.data || {}
 			this.materials = list.data?.results ?? list.data?.objects ?? []
@@ -136,7 +173,12 @@ export default {
 		 */
 		matches(material, chip) {
 			const fromSource = Boolean(material.source) && material.source !== 'own'
-			return { all: true, own: !fromSource, source: fromSource, nc: material.nonCommercial === true }[chip]
+			return {
+				all: true,
+				own: !fromSource,
+				source: fromSource,
+				nc: material.nonCommercial === true,
+			}[chip]
 		},
 
 		/**
@@ -148,7 +190,9 @@ export default {
 			if (!material.source || material.source === 'own') {
 				return this.t('learniq', 'Own file')
 			}
-			return material.fileRef ? this.t('learniq', 'Copy in Nextcloud') : this.t('learniq', 'Linked')
+			return material.fileRef
+				? this.t('learniq', 'Copy in Nextcloud')
+				: this.t('learniq', 'Linked')
 		},
 
 		/**

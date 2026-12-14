@@ -257,10 +257,7 @@ import {
  * @return {string}
  */
 function importErrorKeyOf(err) {
-	return importErrorKey(
-		err?.response?.status ?? 0,
-		err?.response?.data ?? null,
-	)
+	return importErrorKey(err?.response?.status ?? 0, err?.response?.data ?? null)
 }
 
 export default {
@@ -516,11 +513,9 @@ export default {
 			const resp = await axios.post(generateUrl(request.url), request.body)
 			this.results.unshift({ ...resp.data, notes: resp.data.notes ?? [] })
 			this.rows = this.rows.filter((r) => this.rowId(r) !== id)
-			this.liveMessage = this.t(
-				'learniq',
-				'Lesson draft "{name}" created.',
-				{ name: resp.data.lessonName },
-			)
+			this.liveMessage = this.t('learniq', 'Lesson draft "{name}" created.', {
+				name: resp.data.lessonName,
+			})
 		},
 
 		/**

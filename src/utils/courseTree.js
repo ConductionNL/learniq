@@ -29,5 +29,9 @@ export function schemaOfMove(parentId) {
  * @return {object|null} The chapter, or null when no chapter holds it.
  */
 export function moduleHoldingLesson(modules, lessonId) {
-	return modules.find((module) => module.lessons.some((lesson) => lesson.id === lessonId)) ?? null
+	return (
+		modules.find((module) =>
+			module.lessons.some((lesson) => lesson.id === lessonId),
+		) ?? null
+	)
 }

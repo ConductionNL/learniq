@@ -9,15 +9,24 @@
 -->
 <template>
 	<article class="open-material-result" data-testid="open-material-result">
-		<span class="open-material-result__icon" :class="'open-material-result__icon--' + iconKind" aria-hidden="true">
+		<span
+			class="open-material-result__icon"
+			:class="'open-material-result__icon--' + iconKind"
+			aria-hidden="true">
 			<component :is="icon" :size="18" />
 		</span>
 		<div class="open-material-result__body">
 			<div class="open-material-result__head">
 				<h3 class="open-material-result__title">
-					<a href="#" @click.prevent="$emit('details', record)">{{ record.title }}</a>
+					<a href="#" @click.prevent="$emit('details', record)">{{
+						record.title
+					}}</a>
 				</h3>
-				<span class="open-material-result__badge" :class="'open-material-result__badge--' + tone">{{ badge }}</span>
+				<span
+					class="open-material-result__badge"
+					:class="'open-material-result__badge--' + tone"
+					>{{ badge }}</span
+				>
 			</div>
 			<p v-if="record.description" class="open-material-result__desc">
 				{{ record.description }}
@@ -25,7 +34,7 @@
 			<span class="open-material-result__meta">{{ meta }}</span>
 			<div class="open-material-result__actions">
 				<NcButton
-v-if="mode !== 'none'"
+					v-if="mode !== 'none'"
 					variant="primary"
 					:disabled="busy"
 					data-testid="open-material-add"
@@ -38,10 +47,16 @@ v-if="mode !== 'none'"
 				<NcButton variant="secondary" @click="$emit('details', record)">
 					{{ t('learniq', 'Details and licence') }}
 				</NcButton>
-				<a :href="record.url" target="_blank" rel="noopener noreferrer" class="open-material-result__source">
+				<a
+					:href="record.url"
+					target="_blank"
+					rel="noopener noreferrer"
+					class="open-material-result__source">
 					{{ t('learniq', 'View at the source') }}
 				</a>
-				<span v-if="noteText" class="open-material-result__note">{{ noteText }}</span>
+				<span v-if="noteText" class="open-material-result__note">{{
+					noteText
+				}}</span>
 			</div>
 		</div>
 	</article>
@@ -53,7 +68,15 @@ import FileDocumentOutline from 'vue-material-design-icons/FileDocumentOutline.v
 import Plus from 'vue-material-design-icons/Plus.vue'
 import Video from 'vue-material-design-icons/Video.vue'
 import Web from 'vue-material-design-icons/Web.vue'
-import { addMode, collectionName, formatName, levelName, licenceLabel, licenceTone, resultNote } from '../../services/openMaterial.js'
+import {
+	addMode,
+	collectionName,
+	formatName,
+	levelName,
+	licenceLabel,
+	licenceTone,
+	resultNote,
+} from '../../services/openMaterial.js'
 
 export default {
 	name: 'OpenMaterialResultCard',
@@ -83,7 +106,9 @@ export default {
 		 * @spec exclude presentation only
 		 */
 		tone() {
-			return this.record.collection === 'Schooltv' ? 'own' : licenceTone(this.record.license)
+			return this.record.collection === 'Schooltv'
+				? 'own'
+				: licenceTone(this.record.license)
 		},
 
 		/**
@@ -94,7 +119,10 @@ export default {
 			if (this.record.collection === 'Schooltv') {
 				return this.t('learniq', 'Schooltv terms')
 			}
-			return licenceLabel(this.record.license) || this.t('learniq', 'No open licence')
+			return (
+				licenceLabel(this.record.license)
+				|| this.t('learniq', 'No open licence')
+			)
 		},
 
 		/**
@@ -114,7 +142,9 @@ export default {
 		 * @spec exclude presentation only
 		 */
 		icon() {
-			return { video: Video, web: Web, doc: FileDocumentOutline }[this.iconKind]
+			return { video: Video, web: Web, doc: FileDocumentOutline }[
+				this.iconKind
+			]
 		},
 
 		/**
@@ -124,7 +154,13 @@ export default {
 		meta() {
 			const year = String(this.record.published || '').slice(0, 4)
 			const type = formatName(this.record.materialType)
-			const parts = [(this.record.authors || []).join(', '), collectionName(this.record.collection), (this.record.levels || []).map(levelName).join(', '), this.typeLabel(type), year]
+			const parts = [
+				(this.record.authors || []).join(', '),
+				collectionName(this.record.collection),
+				(this.record.levels || []).map(levelName).join(', '),
+				this.typeLabel(type),
+				year,
+			]
 			return parts.filter(Boolean).join(' · ')
 		},
 
@@ -133,7 +169,9 @@ export default {
 		 * @spec openspec/specs/open-learning-material/spec.md#requirement-licence-rules-are-enforced-on-the-server
 		 */
 		addLabel() {
-			return this.mode === 'copy' ? this.t('learniq', 'Add as a copy') : this.t('learniq', 'Add as a link')
+			return this.mode === 'copy'
+				? this.t('learniq', 'Add as a copy')
+				: this.t('learniq', 'Add as a link')
 		},
 
 		/**
@@ -141,13 +179,19 @@ export default {
 		 * @spec openspec/specs/open-learning-material/spec.md#requirement-schooltv-is-link-only
 		 */
 		noteText() {
-			return {
-				schooltv: this.t('learniq', 'Plays on schooltv.nl'),
-				'nd-nc': this.t('learniq', 'Do not change, not for paid courses'),
-				nd: this.t('learniq', 'Do not change'),
-				nc: this.t('learniq', 'Not for paid courses'),
-				'source-only': this.t('learniq', 'Only at the source'),
-			}[resultNote(this.record)] || ''
+			return (
+				{
+					schooltv: this.t('learniq', 'Plays on schooltv.nl'),
+					'nd-nc': this.t(
+						'learniq',
+						'Do not change, not for paid courses',
+					),
+
+					nd: this.t('learniq', 'Do not change'),
+					nc: this.t('learniq', 'Not for paid courses'),
+					'source-only': this.t('learniq', 'Only at the source'),
+				}[resultNote(this.record)] || ''
+			)
 		},
 	},
 
@@ -158,7 +202,12 @@ export default {
 		 * @spec exclude presentation only
 		 */
 		typeLabel(type) {
-			return { webpage: this.t('learniq', 'webpage'), video: this.t('learniq', 'video') }[type] || type
+			return (
+				{
+					webpage: this.t('learniq', 'webpage'),
+					video: this.t('learniq', 'video'),
+				}[type] || type
+			)
 		},
 	},
 }

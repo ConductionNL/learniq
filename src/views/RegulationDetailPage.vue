@@ -332,7 +332,10 @@ export default {
 		 * @spec openspec/specs/compliance/spec.md
 		 */
 		isLiveOn(key) {
-			return Boolean(this.liveHandle && this.liveKey === key) || this.livePendingKey === key
+			return (
+				Boolean(this.liveHandle && this.liveKey === key)
+				|| this.livePendingKey === key
+			)
 		},
 
 		/**
