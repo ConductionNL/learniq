@@ -20,6 +20,8 @@
  *   @e2e openspec/specs/grading/spec.md#scenario-an-exempted-unit-passes
  *   @e2e openspec/specs/grading/spec.md#scenario-a-partial-exemption-with-a-missing-component-stays-open
  *   @e2e openspec/specs/grading/spec.md#scenario-last-years-final-grade-is-not-current
+ *   @e2e openspec/specs/grading/spec.md#scenario-an-exemption-entry-does-not-corrupt-the-weighted-average
+ *   @e2e openspec/specs/grading/spec.md#scenario-an-exemption-satisfies-an-all-must-pass-component-without-a-numeric-check
  */
 import type { Locator, Page } from '@playwright/test'
 
@@ -302,5 +304,45 @@ test.describe('final grade roll-up', () => {
 
 		main = await openFinalGrade(page, lastYear.id)
 		await expect(field(main, 'Current')).toHaveText(/^\s*No\s*$/)
+	})
+
+	test('an exemption entry does not drag the weighted average down', async ({ loggedInPage: page }) => {
+		const r = await rollUp(
+			page,
+			DUTCH,
+			{ formula: 'weighted-average', components: components([['graded', 2], ['exempted', 3]], tag()) },
+			[
+				{ componentId: 'graded', value: 7 },
+				{ componentId: 'exempted', value: null, sourceKind: 'exemption' },
+			],
+		)
+		const main = await openFinalGrade(page, r.id)
+		// 7.0 x 2 over a weight of 2: the exemption adds nothing to either side.
+		await expect(field(main, 'Final Grade Value')).toHaveText(/^\s*7\s*$/)
+		await expect(field(main, 'Marks times weights')).toHaveText(/^\s*14\s*$/)
+		await expect(field(main, 'Weights')).toHaveText(/^\s*2\s*$/)
+		await expect(field(main, 'Passed')).toHaveText(/^\s*Yes\s*$/)
+	})
+
+	test('an exemption satisfies an all-must-pass component without a numeric check', async ({ loggedInPage: page }) => {
+		const r = await rollUp(
+			page,
+			DUTCH,
+			{
+				formula: 'all-must-pass',
+				passRules: [
+					{ componentId: 'graded', minValue: 5.5 },
+					{ componentId: 'exempted', minValue: 5.5 },
+				],
+				components: components([['graded', 1], ['exempted', 1]], tag()),
+			},
+			[
+				{ componentId: 'graded', value: 7 },
+				{ componentId: 'exempted', value: null, sourceKind: 'exemption' },
+			],
+		)
+		const main = await openFinalGrade(page, r.id)
+		await expect(field(main, 'Final Grade Value')).toHaveText(/^\s*7\s*$/)
+		await expect(field(main, 'Passed')).toHaveText(/^\s*Yes\s*$/)
 	})
 })
