@@ -75,6 +75,7 @@ class RefusedEmployerClaimEvent extends Event {
  *
  * @covers \OCA\Learniq\Portal\EmployerPortalInvitation
  * @uses   \OCA\Learniq\Portal\PortalTenant
+ * @uses   \OCA\Learniq\AppInfo\OpenRegisterAutoloader
  */
 class EmployerPortalInvitationProvisionTest extends TestCase {
 

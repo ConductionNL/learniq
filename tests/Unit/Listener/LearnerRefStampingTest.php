@@ -36,6 +36,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -46,6 +47,9 @@ use RuntimeException;
  * @spec openspec/specs/grading/spec.md
  */
 #[CoversClass(LearnerRefStamping::class)]
+#[UsesClass(\OCA\Learniq\Listener\LearnerRefLookup::class)]
+#[UsesClass(\OCA\Learniq\Listener\SchemaWrite::class)]
+#[UsesClass(\OCA\Learniq\Listener\WrittenObject::class)]
 class LearnerRefStampingTest extends TestCase {
 
 	/**

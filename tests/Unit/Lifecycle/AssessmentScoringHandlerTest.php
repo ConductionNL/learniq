@@ -38,6 +38,7 @@ use Psr\Log\LoggerInterface;
  * @covers \OCA\Learniq\Lifecycle\AssessmentScoringHandler
  * @uses   \OCA\Learniq\Lifecycle\ResponseScoring
  * @uses   \OCA\Learniq\Lifecycle\TenantScopedQuery
+ * @uses   \OCA\Learniq\Support\ResultArrays
  */
 class AssessmentScoringHandlerTest extends TestCase {
 
