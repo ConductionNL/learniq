@@ -10,7 +10,10 @@
  @spec openspec/changes/archive/2026-12-07-own-conformance-record-passes-wcag-aa/tasks.md
 -->
 <template>
-	<p class="dialog-missing-fields" aria-live="polite" data-testid="dialog-missing-fields">
+	<p
+		class="dialog-missing-fields"
+		aria-live="polite"
+		data-testid="dialog-missing-fields">
 		{{ text }}
 	</p>
 </template>
@@ -32,7 +35,11 @@ export default {
 		 * @spec openspec/changes/archive/2026-12-07-own-conformance-record-passes-wcag-aa/tasks.md
 		 */
 		text() {
-			return missingFieldsLine(this.fields, (fields) => this.t('learniq', 'Fill in: {fields}', { fields }, undefined, { escape: false }))
+			return missingFieldsLine(this.fields, (fields) =>
+				this.t('learniq', 'Fill in: {fields}', { fields }, undefined, {
+					escape: false,
+				}),
+			)
 		},
 	},
 }

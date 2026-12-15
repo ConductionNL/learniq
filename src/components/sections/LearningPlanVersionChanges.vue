@@ -9,21 +9,45 @@
  @spec openspec/specs/learning-plan/spec.md#requirement-a-user-opens-a-plans-earlier-versions-and-sees-what-changed-between-them
 -->
 <template>
-	<section v-if="supersedesId" class="plan-version-changes" data-testid="learning-plan-version-changes">
-		<h3>{{ t('learniq', 'What changed since version {version}', { version: previousVersion }) }}</h3>
+	<section
+		v-if="supersedesId"
+		class="plan-version-changes"
+		data-testid="learning-plan-version-changes">
+		<h3>
+			{{
+				t('learniq', 'What changed since version {version}', {
+					version: previousVersion,
+				})
+			}}
+		</h3>
 		<NcLoadingIcon v-if="loading" />
 		<NcNoteCard v-else-if="failed" type="warning">
 			{{ t('learniq', 'The earlier version could not be loaded.') }}
 		</NcNoteCard>
 		<p v-else-if="changes.length === 0">
-			{{ t('learniq', 'The goals and support measures are the same as in the earlier version.') }}
+			{{
+				t(
+					'learniq',
+					'The goals and support measures are the same as in the earlier version.',
+				)
+			}}
 		</p>
 		<ul v-else class="plan-version-changes__list">
-			<li v-for="item in changes" :key="item.kind + ':' + item.change + ':' + item.id">
+			<li
+				v-for="item in changes"
+				:key="item.kind + ':' + item.change + ':' + item.id">
 				<strong>{{ label(item) }}</strong>
 				<span>{{ item.description }}</span>
-				<span v-if="item.change === 'changed' && item.before !== item.description" class="plan-version-changes__before">
-					{{ t('learniq', 'Previously: {description}', { description: item.before }) }}
+				<span
+					v-if="
+						item.change === 'changed' && item.before !== item.description
+					"
+					class="plan-version-changes__before">
+					{{
+						t('learniq', 'Previously: {description}', {
+							description: item.before,
+						})
+					}}
 				</span>
 			</li>
 		</ul>
@@ -72,7 +96,10 @@ export default {
 		 */
 		previousVersion() {
 			const own = Number(this.plan?.version)
-			return this.previous?.version ?? (Number.isFinite(own) && own > 1 ? own - 1 : '')
+			return (
+				this.previous?.version
+				?? (Number.isFinite(own) && own > 1 ? own - 1 : '')
+			)
 		},
 
 		/**
@@ -110,7 +137,9 @@ export default {
 
 			this.loading = true
 			try {
-				const response = await axios.get(generateUrl(objectsUrl('learning-plan', id)))
+				const response = await axios.get(
+					generateUrl(objectsUrl('learning-plan', id)),
+				)
 				this.previous = oneObject(response.data)
 			} catch {
 				this.failed = true

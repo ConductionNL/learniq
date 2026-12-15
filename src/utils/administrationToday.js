@@ -22,12 +22,14 @@ export function registrationCard(today) {
 	if (!first || typeof first !== 'object') {
 		return null
 	}
-	const people = (Array.isArray(first.incomplete) ? first.incomplete : []).map((row, index) => ({
-		key: String(row.enrolmentId ?? index),
-		sentence: String(row.sentence ?? ''),
-		notice: String(row.notice ?? ''),
-		contactName: String(row.contactName ?? ''),
-	}))
+	const people = (Array.isArray(first.incomplete) ? first.incomplete : []).map(
+		(row, index) => ({
+			key: String(row.enrolmentId ?? index),
+			sentence: String(row.sentence ?? ''),
+			notice: String(row.notice ?? ''),
+			contactName: String(row.contactName ?? ''),
+		}),
+	)
 	return {
 		id: String(first.id ?? ''),
 		closingLine: String(first.closingLine ?? ''),
@@ -81,13 +83,15 @@ export function expiringRows(today, locale) {
  * @spec openspec/specs/certification/spec.md#scenario-youssefs-birth-date
  */
 export function comingExamRows(today, locale) {
-	return (Array.isArray(today?.comingExams) ? today.comingExams : []).map((exam) => ({
-		id: String(exam.registrationId ?? ''),
-		date: dayAndMonth(exam.examDate ?? null, locale),
-		course: String(exam.courseName ?? ''),
-		body: String(exam.bodyName ?? ''),
-		participants: Number(exam.participantCount) || 0,
-	}))
+	return (Array.isArray(today?.comingExams) ? today.comingExams : []).map(
+		(exam) => ({
+			id: String(exam.registrationId ?? ''),
+			date: dayAndMonth(exam.examDate ?? null, locale),
+			course: String(exam.courseName ?? ''),
+			body: String(exam.bodyName ?? ''),
+			participants: Number(exam.participantCount) || 0,
+		}),
+	)
 }
 
 /**
@@ -98,8 +102,10 @@ export function comingExamRows(today, locale) {
  * @spec openspec/specs/certification/spec.md#scenario-youssefs-birth-date
  */
 export function hasAnything(today) {
-	return registrationCard(today) !== null
+	return (
+		registrationCard(today) !== null
 		|| issueRows(today, 'en').length > 0
 		|| expiringRows(today, 'en').length > 0
 		|| comingExamRows(today, 'en').length > 0
+	)
 }

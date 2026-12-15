@@ -106,9 +106,13 @@
 						<tr>
 							<th scope="col">{{ t('learniq', 'WCAG criterion') }}</th>
 							<th scope="col">{{ t('learniq', 'Severity') }}</th>
-							<th scope="col">{{ t('learniq', 'Affected surface') }}</th>
+							<th scope="col">
+								{{ t('learniq', 'Affected surface') }}
+							</th>
 							<th scope="col">{{ t('learniq', 'Status') }}</th>
-							<th scope="col">{{ t('learniq', 'Planned fix date') }}</th>
+							<th scope="col">
+								{{ t('learniq', 'Planned fix date') }}
+							</th>
 						</tr>
 					</thead>
 					<tbody>
@@ -161,9 +165,13 @@
 							<th scope="col">{{ t('learniq', 'Level') }}</th>
 							<th scope="col">{{ t('learniq', 'Result') }}</th>
 							<th scope="col">{{ t('learniq', 'Method') }}</th>
-							<th scope="col">{{ t('learniq', 'Evidence reference') }}</th>
+							<th scope="col">
+								{{ t('learniq', 'Evidence reference') }}
+							</th>
 							<th scope="col">{{ t('learniq', 'Tested on') }}</th>
-							<th scope="col">{{ t('learniq', 'Known limitation') }}</th>
+							<th scope="col">
+								{{ t('learniq', 'Known limitation') }}
+							</th>
 							<th v-if="canEdit" scope="col">
 								<span class="hidden-visually">{{
 									t('learniq', 'Actions')
@@ -226,7 +234,11 @@
 </template>
 
 <script>
-import { CnDetailCard, CnPageHeader, useObjectStore } from '@conduction/nextcloud-vue'
+import {
+	CnDetailCard,
+	CnPageHeader,
+	useObjectStore,
+} from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { loadState } from '@nextcloud/initial-state'
 import { generateUrl } from '@nextcloud/router'
@@ -413,11 +425,7 @@ export default {
 				return
 			}
 			store.registerObjectType(STATEMENT_TYPE, STATEMENT_SCHEMA, REGISTER)
-			store.registerObjectType(
-				LIMITATION_TYPE,
-				LIMITATION_SCHEMA,
-				REGISTER,
-			)
+			store.registerObjectType(LIMITATION_TYPE, LIMITATION_SCHEMA, REGISTER)
 		},
 
 		/**

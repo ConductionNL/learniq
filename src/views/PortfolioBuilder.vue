@@ -51,7 +51,12 @@
 
 		<template v-else-if="portfolio">
 			<header class="portfolio-builder__header">
-				<CnPageHeader :title="t('learniq', 'Build portfolio: {title}', { title: portfolio.title || '' })" />
+				<CnPageHeader
+					:title="
+						t('learniq', 'Build portfolio: {title}', {
+							title: portfolio.title || '',
+						})
+					" />
 				<p class="portfolio-builder__meta">
 					{{
 						t('learniq', 'Kind: {kind}', { kind: portfolio.kind || '' })
@@ -131,7 +136,6 @@
 			<CnDetailCard
 				:title="t('learniq', 'Add evidence')"
 				class="portfolio-builder__add-entry">
-
 				<label for="pb-evidence-kind" class="portfolio-builder__field-label">
 					{{ t('learniq', 'Evidence kind') }}
 				</label>
@@ -441,7 +445,9 @@ export default {
 				// where genuine faults live. Logging it there buries real errors
 				// in routine noise, and any check asserting "no console errors"
 				// fails on normal navigation.
-				this.error = portfolioLoadError(err, (app, text) => this.t(app, text))
+				this.error = portfolioLoadError(err, (app, text) =>
+					this.t(app, text),
+				)
 				if (err?.notFound !== true) {
 					// eslint-disable-next-line no-console
 					console.error('[PortfolioBuilder] loadData error', err)
@@ -461,7 +467,9 @@ export default {
 		 */
 		async fetchObject(schema, objId) {
 			return lookupObject(
-				generateUrl(`/apps/openregister/api/objects/learniq/${schema}/${objId}`),
+				generateUrl(
+					`/apps/openregister/api/objects/learniq/${schema}/${objId}`,
+				),
 				schema,
 			)
 		},
@@ -476,7 +484,9 @@ export default {
 		 */
 		async fetchList(schema, query) {
 			return lookupList(
-				generateUrl(`/apps/openregister/api/objects/learniq/${schema}?${query}`),
+				generateUrl(
+					`/apps/openregister/api/objects/learniq/${schema}?${query}`,
+				),
 			)
 		},
 
@@ -517,7 +527,10 @@ export default {
 					source.schema,
 					`${source.learnerField}=${uid}&_limit=100`,
 				)
-				this.pickerOptions = rows.map((r) => ({ id: r.id, label: source.label(r) }))
+				this.pickerOptions = rows.map((r) => ({
+					id: r.id,
+					label: source.label(r),
+				}))
 			} catch (err) {
 				this.pickerOptions = []
 				// eslint-disable-next-line no-console
@@ -596,8 +609,14 @@ export default {
 
 			try {
 				await sendJsonOrThrow(
-					generateUrl('/apps/openregister/api/objects/learniq/portfolio-entry'),
-					{ method: 'POST', body, failure: 'PortfolioEntry create failed' },
+					generateUrl(
+						'/apps/openregister/api/objects/learniq/portfolio-entry',
+					),
+					{
+						method: 'POST',
+						body,
+						failure: 'PortfolioEntry create failed',
+					},
 				)
 				await this.loadEntries(this.id)
 				this.newEntry = emptyEntry()
@@ -627,10 +646,13 @@ export default {
 			this.submitError = null
 
 			try {
-				const resp = await sendJson(generateUrl(objectTransitionUrl(this.id)), {
-					method: 'POST',
-					body: { action: 'submit' },
-				})
+				const resp = await sendJson(
+					generateUrl(objectTransitionUrl(this.id)),
+					{
+						method: 'POST',
+						body: { action: 'submit' },
+					},
+				)
 				if (resp.status === 422) {
 					this.submitError = this.t(
 						'learniq',
@@ -639,7 +661,9 @@ export default {
 					return
 				}
 				if (!resp.ok) {
-					throw new Error(`Portfolio submit transition failed: ${resp.status}`)
+					throw new Error(
+						`Portfolio submit transition failed: ${resp.status}`,
+					)
 				}
 				this.portfolio = await this.fetchObject('Portfolio', this.id)
 				this.submitted = true
