@@ -251,7 +251,7 @@ class ExamplePortalProvisioner implements ExamplePortalProvisionerInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-11-28-example-portal-declares-its-site/specs/example-sets/spec.md#requirement-loading-a-set-writes-its-declared-site-once
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-set-may-declare-events-and-a-news-item-may-name-one
-	 * @spec openspec/specs/example-sets/spec.md#requirement-loading-a-set-gives-its-school-a-themed-portal
+	 * @spec openspec/specs/example-sets/spec.md#requirement-loading-an-example-set-gives-its-school-a-themed-portal
 	 */
 	#[\Override]
 	public function describe(array $result): string {
