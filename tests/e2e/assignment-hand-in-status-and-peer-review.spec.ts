@@ -176,7 +176,8 @@ test.describe('assignments: hand-in status and peer review on the assignment pag
 		const page = await signInAs(browser, pupil)
 		try {
 			await openAssignment(page, handInId, handInTitle)
-			await page.waitForLoadState('networkidle').catch(() => {})
+			// The staff gate reads the initial state at mount, so once the
+			// title shows the section's absence is final; no wait needed.
 			await expect(page.locator('.hand-in-status')).toHaveCount(0)
 			await expect(page.getByText(/of 24 handed in/)).toHaveCount(0)
 			await expect(page.getByText(learner(21))).toHaveCount(0)
@@ -238,9 +239,13 @@ test.describe('assignments: hand-in status and peer review on the assignment pag
 		browser,
 	}) => {
 		await openAssignment(page, plainId, plainTitle)
-		await page.waitForLoadState('networkidle').catch(() => {})
 		// The teacher's hand-in status is there, the peer review section is not.
 		await expect(page.locator('.hand-in-status')).toBeVisible({
+			timeout: 60_000,
+		})
+		// Both sections read the assignment on mount; wait until the hand-in
+		// section has finished, so the absence below is judged after loading.
+		await expect(page.locator('.hand-in-status .loading-icon')).toHaveCount(0, {
 			timeout: 60_000,
 		})
 		await expect(page.locator('.peer-review-allocation')).toHaveCount(0)
@@ -248,7 +253,7 @@ test.describe('assignments: hand-in status and peer review on the assignment pag
 		const pupilPage = await signInAs(browser, pupil)
 		try {
 			await openAssignment(pupilPage, roundRobinId, roundRobinTitle)
-			await pupilPage.waitForLoadState('networkidle').catch(() => {})
+			// A pupil fails the staff gate at mount, so the section never loads.
 			await expect(pupilPage.locator('.peer-review-allocation')).toHaveCount(0)
 			await expect(
 				pupilPage.getByRole('button', { name: 'Allocate reviewers' }),

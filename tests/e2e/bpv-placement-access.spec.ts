@@ -153,10 +153,18 @@ test.describe('bpv: placement and supervisor access in the browser', () => {
 				false,
 			)
 
+			// Judge the absence after the page's read of the placement answered.
+			const placementRead = page.waitForResponse(
+				(response) =>
+					response.request().method() === 'GET'
+					&& response.url().includes('/api/')
+					&& response.url().includes(otherPlacement),
+				{ timeout: 60_000 },
+			)
 			await page.goto(`${APP}/bpv/placements/${otherPlacement}`, {
 				waitUntil: 'domcontentloaded',
 			})
-			await page.waitForLoadState('networkidle').catch(() => {})
+			await placementRead
 			await expect(page.getByText(companyOf('ander'))).toHaveCount(0)
 		} finally {
 			await page.context().close()
