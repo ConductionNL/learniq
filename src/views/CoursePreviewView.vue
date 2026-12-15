@@ -78,7 +78,15 @@ import { previewQuery } from '../utils/lessonPreview.js'
 export default {
 	name: 'CoursePreviewView',
 
-	components: { CnDetailCard, CnPageHeader, NcButton, NcEmptyContent, NcLoadingIcon, NcNoteCard, NcTextField },
+	components: {
+		CnDetailCard,
+		CnPageHeader,
+		NcButton,
+		NcEmptyContent,
+		NcLoadingIcon,
+		NcNoteCard,
+		NcTextField,
+	},
 
 	props: {
 		/** Course UUID from the route :courseId param. */
@@ -106,7 +114,9 @@ export default {
 	 */
 	async mounted() {
 		try {
-			const resp = await fetch(this.previewUrl(), { headers: { Accept: 'application/json' } })
+			const resp = await fetch(this.previewUrl(), {
+				headers: { Accept: 'application/json' },
+			})
 			const refusal = this.previewRefusal(resp)
 			if (refusal) {
 				this.error = refusal
@@ -142,10 +152,7 @@ export default {
 		 */
 		previewRefusal(resp) {
 			if (resp.status === 403) {
-				return this.t(
-					'learniq',
-					'Only course authors can preview a course.',
-				)
+				return this.t('learniq', 'Only course authors can preview a course.')
 			}
 			return resp.ok ? '' : this.loadFailureText(resp.status)
 		},
@@ -157,11 +164,9 @@ export default {
 		 * @return {string}
 		 */
 		loadFailureText(status) {
-			return this.t(
-				'learniq',
-				'Failed to load course (HTTP {status})',
-				{ status },
-			)
+			return this.t('learniq', 'Failed to load course (HTTP {status})', {
+				status,
+			})
 		},
 
 		/**

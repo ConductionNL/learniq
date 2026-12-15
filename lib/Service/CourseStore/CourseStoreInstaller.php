@@ -67,6 +67,7 @@ class CourseStoreInstaller implements CourseStoreInstallerInterface {
 	 *
 	 * @spec openspec/specs/course-management/spec.md#requirement-installing-a-shared-course-creates-an-independent-copy-that-keeps-the-credit
 	 */
+	#[\Override]
 	public function install(array $item, string $userId): array {
 		$request = new CourseStoreRequest(item: $item, userId: $userId);
 		if (is_array($request->package) === false || isset($request->package['course']) === false) {

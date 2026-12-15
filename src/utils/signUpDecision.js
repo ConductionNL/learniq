@@ -13,7 +13,10 @@ export const TRANSITION_URL = '/apps/openregister/api/objects/{id}/transition'
  * @spec openspec/specs/enrolment/spec.md#requirement-a-request-waits-for-a-teacher-or-manager
  */
 export function declineBody(reason) {
-	return { action: 'decline', data: { declineReason: String(reason ?? '').trim() } }
+	return {
+		action: 'decline',
+		data: { declineReason: String(reason ?? '').trim() },
+	}
 }
 
 /**

@@ -35,7 +35,10 @@ export function rubricRows(rubric) {
  */
 export function rubricPicks(selectedLevels) {
 	return Object.fromEntries(
-		Object.entries(selectedLevels ?? {}).map(([criterionId, sel]) => [criterionId, sel.levelId]),
+		Object.entries(selectedLevels ?? {}).map(([criterionId, sel]) => [
+			criterionId,
+			sel.levelId,
+		]),
 	)
 }
 
@@ -51,8 +54,14 @@ export function rubricPicks(selectedLevels) {
 export function levelsFromPicks(rubric, picks) {
 	const selected = {}
 	for (const criterion of rubric?.criteria ?? []) {
-		const level = (criterion.levels ?? []).find((one) => one.levelId === picks?.[criterion.criterionId])
-		if (level) selected[criterion.criterionId] = { levelId: level.levelId, points: level.points }
+		const level = (criterion.levels ?? []).find(
+			(one) => one.levelId === picks?.[criterion.criterionId],
+		)
+		if (level)
+			selected[criterion.criterionId] = {
+				levelId: level.levelId,
+				points: level.points,
+			}
 	}
 	return selected
 }

@@ -23,11 +23,7 @@
  * @spec openspec/specs/course-management/spec.md#requirement-lessonplayer-delegates-the-lti-launch-to-integriq-through-a-typed-event
  */
 export function isLaunchForm(body) {
-	return Boolean(
-		body
-		&& hasFormAction(body)
-		&& isFieldMap(body.fields),
-	)
+	return Boolean(body && hasFormAction(body) && isFieldMap(body.fields))
 }
 
 /**

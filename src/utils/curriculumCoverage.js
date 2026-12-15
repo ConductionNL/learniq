@@ -200,7 +200,13 @@ function visitGoal(run, step) {
  */
 export function goalTree(goals) {
 	const nodes = activeGoals(goals)
-	const run = { nodes, children: new Map(), roots: [], ordered: [], seen: new Set() }
+	const run = {
+		nodes,
+		children: new Map(),
+		roots: [],
+		ordered: [],
+		seen: new Set(),
+	}
 	const sorted = [...nodes.entries()].sort((a, b) => siblingOrder(a[1], b[1]))
 	for (const [id] of sorted) linkGoal(run, id)
 	for (const root of run.roots) visitGoal(run, { id: root, depth: 0 })
@@ -288,7 +294,9 @@ export function statusLabel(detail, wording) {
  */
 function matrixColumns(years, labels) {
 	if (years.length === 0) {
-		return [{ key: 'all', label: labels.allYears, type: 'string', readOnly: true }]
+		return [
+			{ key: 'all', label: labels.allYears, type: 'string', readOnly: true },
+		]
 	}
 	return years.map((year) => ({
 		key: `y:${year}`,
@@ -340,7 +348,8 @@ function showWithAncestors(view, node) {
 	let parent = node.parentId
 	while (parent && !view.shown.has(parent)) {
 		view.shown.add(parent)
-		parent = view.tree.find((candidate) => candidate.id === parent)?.parentId ?? ''
+		parent =
+			view.tree.find((candidate) => candidate.id === parent)?.parentId ?? ''
 	}
 }
 
@@ -401,7 +410,9 @@ function matrixRow(node, run) {
  * @spec openspec/specs/competency/spec.md#requirement-a-coverage-matrix-shows-goals-by-year-with-planned-and-assessed-marked
  */
 function selectionTotal(selected) {
-	return selected.find((row) => row.year === null || row.year === undefined) ?? null
+	return (
+		selected.find((row) => row.year === null || row.year === undefined) ?? null
+	)
 }
 
 /**
@@ -572,7 +583,8 @@ export function gapList({ goals, coverageRows, subjectNames, labels }) {
 function namedSubjects(coverageRows, subjectNames) {
 	const subjects = new Set()
 	for (const row of coverageRows) {
-		if (row.subjectScope === 'subject' && row.subjectId) subjects.add(row.subjectId)
+		if (row.subjectScope === 'subject' && row.subjectId)
+			subjects.add(row.subjectId)
 	}
 	const named = [...subjects].map((id) => ({ id, label: subjectNames[id] ?? id }))
 	named.sort((a, b) => a.label.localeCompare(b.label))

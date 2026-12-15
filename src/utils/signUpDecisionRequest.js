@@ -14,5 +14,8 @@ import { declineBody, TRANSITION_URL } from './signUpDecision.js'
  * @spec openspec/specs/enrolment/spec.md#requirement-a-request-waits-for-a-teacher-or-manager
  */
 export function declineSignUp(objectId, reason) {
-	return axios.post(generateUrl(TRANSITION_URL, { id: objectId }), declineBody(reason))
+	return axios.post(
+		generateUrl(TRANSITION_URL, { id: objectId }),
+		declineBody(reason),
+	)
 }

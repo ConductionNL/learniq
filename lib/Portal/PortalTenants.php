@@ -79,6 +79,7 @@ class PortalTenants implements PortalTenantsInterface {
 	 *
 	 * @spec openspec/specs/portal-identity/spec.md#requirement-the-institute-invites-a-companys-contact-person-as-its-employer
 	 */
+	#[\Override]
 	public function bySlug(string $slug): ?PortalTenant {
 		$slug = trim($slug);
 		if ($slug === '') {

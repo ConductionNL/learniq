@@ -117,6 +117,7 @@ class AssessmentAttemptGateListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/assessment/spec.md#requirement-an-attempt-starts-only-inside-the-availability-window-and-with-the-access-code
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectCreatingEvent === false) {
 			return;

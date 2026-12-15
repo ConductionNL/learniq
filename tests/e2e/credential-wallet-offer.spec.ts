@@ -105,15 +105,22 @@ test.describe.serial('credential-wallet-offer: the holder sees her offer', () =>
 		accountCreated = true
 		// Learniq only calls integriq with its consumer token; without one the
 		// offer is recorded as unsent, so the integriq path is not testable.
-		withIntegriq = (await integriqEnabled(admin))
+		withIntegriq =
+			(await integriqEnabled(admin))
 			&& learniqConfig('openconnector_api_token') !== ''
 
 		// The credential's learnerId is the learner's profile (format uuid); the
 		// holder is the Nextcloud account in learnerUserId.
-		const profile = await createRow(admin, created, 'learniq', 'learner-profile', {
-			ncUserId: LEARNER.user,
-			tenant_id: TENANT,
-		})
+		const profile = await createRow(
+			admin,
+			created,
+			'learniq',
+			'learner-profile',
+			{
+				ncUserId: LEARNER.user,
+				tenant_id: TENANT,
+			},
+		)
 		const credential = await createRow(admin, created, 'learniq', 'credential', {
 			learnerId: String(profile.id ?? profile.uuid),
 			learnerUserId: LEARNER.user,
@@ -122,12 +129,20 @@ test.describe.serial('credential-wallet-offer: the holder sees her offer', () =>
 			edciPayload: {
 				'@context': ['https://www.w3.org/2018/credentials/v1'],
 				type: ['VerifiableCredential'],
-				credentialSubject: { id: `urn:uuid:${String(profile.id ?? profile.uuid)}`, name: LEARNER.name },
+				credentialSubject: {
+					id: `urn:uuid:${String(profile.id ?? profile.uuid)}`,
+					name: LEARNER.name,
+				},
 			},
 			issuedAt: new Date().toISOString(),
 			lifecycle: 'issued',
 			tenant_id: TENANT,
-			...(withIntegriq ? {} : { walletOfferUri: SEEDED_OFFER, walletOfferedAt: new Date().toISOString() }),
+			...(withIntegriq
+				? {}
+				: {
+						walletOfferUri: SEEDED_OFFER,
+						walletOfferedAt: new Date().toISOString(),
+					}),
 		})
 		credentialId = String(credential.id ?? credential.uuid)
 	})
@@ -156,7 +171,9 @@ test.describe.serial('credential-wallet-offer: the holder sees her offer', () =>
 		const stored = await admin.get(`${OR}/learniq/credential/${credentialId}`)
 		expect(stored.status(), await stored.text()).toBe(200)
 		const row = await stored.json()
-		expect(String(row.walletOfferUri ?? '')).toMatch(/^openid-credential-offer:\/\//)
+		expect(String(row.walletOfferUri ?? '')).toMatch(
+			/^openid-credential-offer:\/\//,
+		)
 		expect(row.lifecycle).toBe('issued')
 	})
 
@@ -164,7 +181,9 @@ test.describe.serial('credential-wallet-offer: the holder sees her offer', () =>
 	test('the learner sees the QR code and the wallet link on her certificate', async ({
 		browser,
 	}) => {
-		const stored = await (await admin.get(`${OR}/learniq/credential/${credentialId}`)).json()
+		const stored = await (
+			await admin.get(`${OR}/learniq/credential/${credentialId}`)
+		).json()
 		const uri = String(stored.walletOfferUri ?? '')
 		expect(uri, 'an open offer on the credential').not.toBe('')
 
@@ -184,12 +203,16 @@ test.describe.serial('credential-wallet-offer: the holder sees her offer', () =>
 	})
 
 	// @e2e openspec/specs/certification/spec.md#scenario-staff-do-not-get-the-qr-code
-	test('another user sees no wallet block on that certificate', async ({ browser }) => {
+	test('another user sees no wallet block on that certificate', async ({
+		browser,
+	}) => {
 		// The admin is not the holder: the block renders for the holder only.
 		const page = await signIn(browser, ADMIN)
 		try {
 			await page.goto(`/index.php/apps/learniq/credentials/${credentialId}`)
-			await expect(page.locator('main, #content').first()).toBeVisible({ timeout: 30_000 })
+			await expect(page.locator('main, #content').first()).toBeVisible({
+				timeout: 30_000,
+			})
 			await expect(page.getByTestId('credential-wallet-offer')).toHaveCount(0)
 		} finally {
 			await page.context().close()

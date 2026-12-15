@@ -127,6 +127,7 @@ class MoveInstanceIdTenantToDefaultTenant implements IRepairStep {
 	 *
 	 * @spec openspec/changes/archive/2026-09-29-fix-cross-tenant-idor-planid-lookups/tasks.md#task-1
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Move rows stamped with the instance id as tenant into the default tenant';
 	}//end getName()
@@ -140,6 +141,7 @@ class MoveInstanceIdTenantToDefaultTenant implements IRepairStep {
 	 *
 	 * @spec openspec/changes/archive/2026-09-29-fix-cross-tenant-idor-planid-lookups/tasks.md#task-1
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		$instanceId = trim((string)$this->config->getSystemValue('instanceid', ''));
 		if ($instanceId === '' || $instanceId === CallerTenantResolverInterface::DEFAULT_TENANT) {

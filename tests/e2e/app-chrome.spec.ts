@@ -147,7 +147,9 @@ test.describe('app chrome (ADR-114)', () => {
 		// instance runs and assert each card follows it.
 		const initial = async (key: string): Promise<string> =>
 			await page.evaluate((k) => {
-				const el = document.getElementById(`initial-state-learniq-${k}`) as HTMLInputElement | null
+				const el = document.getElementById(
+					`initial-state-learniq-${k}`,
+				) as HTMLInputElement | null
 				return el === null ? '' : String(JSON.parse(atob(el.value)) ?? '')
 			}, key)
 		const segment = await initial('segment')

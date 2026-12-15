@@ -72,6 +72,7 @@ class SchoolActivityStaff implements SchoolActivityStaffInterface {
 	 *
 	 * @spec openspec/specs/school-activities/spec.md#requirement-staff-must-set-an-activitys-places-by-capacity-and-supervision
 	 */
+	#[\Override]
 	public function board(): ?array {
 		$activities = $this->records->rows(schema: ActivityRecords::OFFER);
 		$signups    = $this->records->rows(schema: ActivityRecords::SIGNUP);
@@ -108,6 +109,7 @@ class SchoolActivityStaff implements SchoolActivityStaffInterface {
 	 * @spec openspec/specs/school-activities/spec.md#requirement-staff-must-set-an-activitys-places-by-capacity-and-supervision
 	 * @spec openspec/specs/school-activities/spec.md#requirement-an-activity-that-needs-consent-must-not-open-without-its-consent-text
 	 */
+	#[\Override]
 	public function open(string $activityId): array {
 		$activity = $this->records->activity(id: $activityId);
 		if ($activity === null) {
@@ -144,6 +146,7 @@ class SchoolActivityStaff implements SchoolActivityStaffInterface {
 	 *
 	 * @spec openspec/specs/school-activities/spec.md#requirement-where-photos-are-taken-the-staff-roster-must-show-each-childs-photo-consent
 	 */
+	#[\Override]
 	public function roster(string $activityId): array {
 		$activity = $this->records->activity(id: $activityId);
 		if ($activity === null) {
@@ -184,6 +187,7 @@ class SchoolActivityStaff implements SchoolActivityStaffInterface {
 	 *
 	 * @spec openspec/specs/school-activities/spec.md#requirement-staff-must-be-able-to-mark-attendance-per-session
 	 */
+	#[\Override]
 	public function mark(string $activityId, string $sessionId, string $childRef, string $status, string $markedByRef): array {
 		$activity = $this->records->activity(id: $activityId);
 		if ($activity === null) {

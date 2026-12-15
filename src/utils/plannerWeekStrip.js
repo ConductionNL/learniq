@@ -27,7 +27,12 @@ export function weekStrip(answer, locale) {
 	const byDate = courseDaysByDate(answer)
 	const strip = []
 	for (const date of workingDaysOf(today)) {
-		const day = { date, label: weekdayAndDate(date, locale), today: date === today, past: today > date }
+		const day = {
+			date,
+			label: weekdayAndDate(date, locale),
+			today: date === today,
+			past: today > date,
+		}
 		day.days = byDate.get(date) || []
 		strip.push(day)
 	}
@@ -45,7 +50,12 @@ function courseDaysByDate(answer) {
 	const byDate = new Map()
 	const days = Array.isArray(answer?.occupancy?.days) ? answer.occupancy.days : []
 	for (const day of days) {
-		if (!day || typeof day.id !== 'string' || day.id === '' || typeof day.date !== 'string') {
+		if (
+			!day
+			|| typeof day.id !== 'string'
+			|| day.id === ''
+			|| typeof day.date !== 'string'
+		) {
 			continue
 		}
 		if (!byDate.has(day.date)) {

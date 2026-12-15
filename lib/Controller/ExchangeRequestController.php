@@ -118,7 +118,7 @@ class ExchangeRequestController extends Controller {
 	/**
 	 * Ask integriq for one exchange job.
 	 *
-	 * @return JSONResponse `{jobId}` (201), or 400/401/403/409/503.
+	 * @return JSONResponse `{jobId}` (201), or 400/401/403/409/503, or 500 with the jobId when the review could not be opened.
 	 *
 	 * @spec openspec/specs/data-exchange/spec.md#requirement-learniq-asks-integriq-to-carry-an-exchange
 	 */
@@ -146,7 +146,12 @@ class ExchangeRequestController extends Controller {
 			return $jobId;
 		}
 
-		$this->openDossierReview(jobId: $jobId, request: ['target' => $target, 'learnerId' => $learnerId]);
+		if ($this->openDossierReview(jobId: $jobId, request: ['target' => $target, 'learnerId' => $learnerId]) === false) {
+			return new JSONResponse(
+				data: ['error' => 'The export was requested, but the parents\' review could not be opened', 'jobId' => $jobId],
+				statusCode: Http::STATUS_INTERNAL_SERVER_ERROR
+			);
+		}
 
 		return new JSONResponse(data: ['jobId' => $jobId], statusCode: Http::STATUS_CREATED);
 	}//end create()
@@ -210,12 +215,16 @@ class ExchangeRequestController extends Controller {
 	 * @param string               $jobId   The export job.
 	 * @param array<string, mixed> $request target and learnerId.
 	 *
-	 * @return void
+	 * @return bool False when the review could not be saved; true otherwise.
 	 *
 	 * @spec openspec/specs/data-exchange/spec.md#requirement-learniq-asks-integriq-to-carry-an-exchange
 	 */
-	private function openDossierReview(string $jobId, array $request): void {
-		if ($request['learnerId'] !== '' && in_array($request['target'], self::REVIEWED_TARGETS, true) === true) {
+	private function openDossierReview(string $jobId, array $request): bool {
+		if ($request['learnerId'] === '' || in_array($request['target'], self::REVIEWED_TARGETS, true) === false) {
+			return true;
+		}
+
+		try {
 			$this->objectService->saveObject(
 				object: ['exchangeJobId' => $jobId, 'target' => $request['target'], 'learnerUserId' => $request['learnerId'], 'status' => 'pending'],
 				options: new ObjectSaveOptions(target: new ObjectFindTarget(
@@ -223,7 +232,12 @@ class ExchangeRequestController extends Controller {
 						schema: self::DOSSIER_REVIEW_SCHEMA
 					))
 			);
+		} catch (\Exception) {
+			// ObjectService::saveObject() documents @throws Exception (validation, storage).
+			return false;
 		}
+
+		return true;
 	}//end openDossierReview()
 
 	/**

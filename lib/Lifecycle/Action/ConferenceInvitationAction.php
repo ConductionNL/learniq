@@ -79,6 +79,7 @@ class ConferenceInvitationAction implements ContextLifecycleActionInterface {
 	 *
 	 * @spec openspec/specs/parent-conferences/spec.md#requirement-digital-invitations-are-a-declared-transition-notification-to-the-rounds-invited-learners
 	 */
+	#[\Override]
 	public function execute(LifecycleActionContext $context): array {
 		$objectData = $context->objectData;
 

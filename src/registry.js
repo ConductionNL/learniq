@@ -235,19 +235,31 @@ export default {
 	SelfCheckInDialog: {
 		kind: 'modal',
 		component: SelfCheckInDialog,
-		propsSchema: { type: 'object', properties: { sessionId: { type: 'string' } }, required: ['sessionId'] },
+		propsSchema: {
+			type: 'object',
+			properties: { sessionId: { type: 'string' } },
+			required: ['sessionId'],
+		},
 	},
 	// The display screen's "Address" header action.
 	DisplayScreenAddressDialog: {
 		kind: 'modal',
 		component: DisplayScreenAddressDialog,
-		propsSchema: { type: 'object', properties: { objectId: { type: 'string' } }, required: ['objectId'] },
+		propsSchema: {
+			type: 'object',
+			properties: { objectId: { type: 'string' } },
+			required: ['objectId'],
+		},
 	},
 	// The "Reject" row action on Aanmeldverzoeken.
 	DeclineSignUpDialog: {
 		kind: 'modal',
 		component: DeclineSignUpDialog,
-		propsSchema: { type: 'object', properties: { objectId: { type: 'string' } }, required: ['objectId'] },
+		propsSchema: {
+			type: 'object',
+			properties: { objectId: { type: 'string' } },
+			required: ['objectId'],
+		},
 	},
 	AccessibilityBarrierDialog: {
 		kind: 'modal',
@@ -262,12 +274,24 @@ export default {
 	ConcernReportDialog: {
 		kind: 'modal',
 		component: ConcernReportDialog,
-		propsSchema: { type: 'object', properties: { learnerId: { type: 'string' }, audience: { type: 'string' } } },
+		propsSchema: {
+			type: 'object',
+			properties: {
+				learnerId: { type: 'string' },
+				audience: { type: 'string' },
+			},
+		},
 	},
 	ConferenceReportDialog: {
 		kind: 'modal',
 		component: ConferenceReportDialog,
-		propsSchema: { type: 'object', properties: { conferenceSlotId: { type: 'string' }, learnerId: { type: 'string' } } },
+		propsSchema: {
+			type: 'object',
+			properties: {
+				conferenceSlotId: { type: 'string' },
+				learnerId: { type: 'string' },
+			},
+		},
 	},
 	ConfidentialNoteCreateDialog: {
 		kind: 'modal',
@@ -282,47 +306,81 @@ export default {
 	CredentialRevokeDialog: {
 		kind: 'modal',
 		component: CredentialRevokeDialog,
-		propsSchema: { type: 'object', properties: { objectId: { type: 'string' } }, required: ['objectId'] },
+		propsSchema: {
+			type: 'object',
+			properties: { objectId: { type: 'string' } },
+			required: ['objectId'],
+		},
 	},
 	DossierNoteCreateDialog: {
 		kind: 'modal',
 		component: DossierNoteCreateDialog,
-		propsSchema: { type: 'object', properties: { learnerId: { type: 'string' } } },
+		propsSchema: {
+			type: 'object',
+			properties: { learnerId: { type: 'string' } },
+		},
 	},
 	EnrolmentWithdrawDialog: {
 		kind: 'modal',
 		component: EnrolmentWithdrawDialog,
-		propsSchema: { type: 'object', properties: { objectId: { type: 'string' } }, required: ['objectId'] },
+		propsSchema: {
+			type: 'object',
+			properties: { objectId: { type: 'string' } },
+			required: ['objectId'],
+		},
 	},
 	ExemptionDecisionDialog: {
 		kind: 'modal',
 		component: ExemptionDecisionDialog,
-		propsSchema: { type: 'object', properties: { objectId: { type: 'string' } }, required: ['objectId'] },
+		propsSchema: {
+			type: 'object',
+			properties: { objectId: { type: 'string' } },
+			required: ['objectId'],
+		},
 	},
 	GradeEntryCreateDialog: {
 		kind: 'modal',
 		component: GradeEntryCreateDialog,
-		propsSchema: { type: 'object', properties: { learnerId: { type: 'string' } } },
+		propsSchema: {
+			type: 'object',
+			properties: { learnerId: { type: 'string' } },
+		},
 	},
 	GroupEnrolDialog: {
 		kind: 'modal',
 		component: GroupEnrolDialog,
-		propsSchema: { type: 'object', properties: { objectId: { type: 'string' } }, required: ['objectId'] },
+		propsSchema: {
+			type: 'object',
+			properties: { objectId: { type: 'string' } },
+			required: ['objectId'],
+		},
 	},
 	RegulationExemptionDecisionDialog: {
 		kind: 'modal',
 		component: RegulationExemptionDecisionDialog,
-		propsSchema: { type: 'object', properties: { objectId: { type: 'string' } }, required: ['objectId'] },
+		propsSchema: {
+			type: 'object',
+			properties: { objectId: { type: 'string' } },
+			required: ['objectId'],
+		},
 	},
 	SubmissionReopenDialog: {
 		kind: 'modal',
 		component: SubmissionReopenDialog,
-		propsSchema: { type: 'object', properties: { objectId: { type: 'string' } }, required: ['objectId'] },
+		propsSchema: {
+			type: 'object',
+			properties: { objectId: { type: 'string' } },
+			required: ['objectId'],
+		},
 	},
 	TeacherAvailabilityDialog: {
 		kind: 'modal',
 		component: TeacherAvailabilityDialog,
-		propsSchema: { type: 'object', properties: { conferenceRoundId: { type: 'string' } }, required: ['conferenceRoundId'] },
+		propsSchema: {
+			type: 'object',
+			properties: { conferenceRoundId: { type: 'string' } },
+			required: ['conferenceRoundId'],
+		},
 	},
 	CheckInPage: page(CheckInPage),
 	CourseCatalogue: page(CourseCatalogue),
@@ -414,17 +472,17 @@ export default {
 	PupilGuardianConversation: {
 		kind: 'section',
 		component: PupilGuardianConversation,
-		_note: 'The conversation with the guardians on LearnerProfileDetail: the newest messages the reader takes part in, read through portaliq\'s staff messaging by /api/pupils/{learnerId}/conversation in CnConversationThread, with a reply box for a participant.',
+		_note: "The conversation with the guardians on LearnerProfileDetail: the newest messages the reader takes part in, read through portaliq's staff messaging by /api/pupils/{learnerId}/conversation in CnConversationThread, with a reply box for a participant.",
 	},
 	ExcuseRequestSeen: {
 		kind: 'section',
 		component: ExcuseRequestSeen,
-		_note: 'The seen line on ExcuseRequestDetail: opening the report posts to /api/attendance/excuse-requests/{id}/seen, which stamps a group teacher\'s first look (never the lifecycle), and shows who saw it and when. Empty until someone has seen it, and for a reader the server refuses.',
+		_note: "The seen line on ExcuseRequestDetail: opening the report posts to /api/attendance/excuse-requests/{id}/seen, which stamps a group teacher's first look (never the lifecycle), and shows who saw it and when. Empty until someone has seen it, and for a reader the server refuses.",
 	},
 	CredentialWalletOffer: {
 		kind: 'section',
 		component: CredentialWalletOffer,
-		_note: 'The holder\'s wallet block on CredentialDetail: the open offer as a QR code with its link, the claim date, or a sentence. Only the holder (learnerUserId) sees it.',
+		_note: "The holder's wallet block on CredentialDetail: the open offer as a QR code with its link, the claim date, or a sentence. Only the holder (learnerUserId) sees it.",
 	},
 	LearningPlanVersionChanges: {
 		kind: 'section',

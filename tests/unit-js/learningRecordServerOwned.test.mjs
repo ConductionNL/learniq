@@ -40,6 +40,6 @@ test('a row the server did not move is reported as a failure', () => {
 })
 
 test('a refused revoke is reported, in English and Dutch', () => {
-	assert.match(VIEW, /if \(!resp\.ok\) \{\s*throw new Error\(`LearningRecordShare revoke failed/)
+	assert.match(VIEW, /if \(!resp\.ok\) \{\s*throw new Error\(\s*`LearningRecordShare revoke failed/)
 	assert.ok(NL['Could not revoke the share. Please try again.'])
 })

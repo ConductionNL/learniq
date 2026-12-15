@@ -79,6 +79,7 @@ class CourseShareExportService implements CourseShareExportServiceInterface {
 	 *
 	 * @spec openspec/specs/course-management/spec.md#requirement-every-share-export-leaves-a-consent-record
 	 */
+	#[\Override]
 	public function buildPackage(
 		string $courseId,
 		string $userId,
@@ -130,6 +131,7 @@ class CourseShareExportService implements CourseShareExportServiceInterface {
 	 *
 	 * @spec openspec/specs/course-management/spec.md#requirement-a-course-leaves-the-school-only-through-the-sharing-gate
 	 */
+	#[\Override]
 	public function export(string $courseId, string $userId, bool $noPupilData, bool $rightsCleared): array {
 		$package = $this->buildPackage(
 			courseId: $courseId,

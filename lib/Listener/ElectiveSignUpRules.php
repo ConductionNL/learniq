@@ -101,6 +101,7 @@ class ElectiveSignUpRules implements IEventListener {
 	 *
 	 * @spec openspec/specs/enrolment/spec.md#requirement-every-sign-up-obeys-the-same-rules-whoever-writes-it
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if ($this->isWrite(event: $event) === false) {
 			return;

@@ -169,8 +169,7 @@ export async function readFirstRow(url) {
 		return { ok: false, row: undefined }
 	}
 	const json = await resp.json()
-	const results =
-		json.results ?? json.objects ?? (Array.isArray(json) ? json : [])
+	const results = json.results ?? json.objects ?? (Array.isArray(json) ? json : [])
 	return { ok: true, row: results.length > 0 ? results[0] : null }
 }
 

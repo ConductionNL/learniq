@@ -132,6 +132,7 @@ class LessonReleaseEvaluator implements LessonReleaseEvaluatorInterface {
 	 * @spec openspec/specs/course-management/spec.md#scenario-a-lesson-is-unavailable-until-its-prerequisite-lesson-is-completed
 	 * @spec openspec/specs/course-management/spec.md#scenario-a-lesson-is-locked-until-n-days-after-the-learners-own-enrolment-date
 	 */
+	#[\Override]
 	public function evaluate(array $item, string $itemSchema, string $learnerId, array $enrolment): array {
 		$now = new DateTimeImmutable();
 

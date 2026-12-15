@@ -51,7 +51,12 @@
 				<NcTextField
 					v-model="form.value"
 					:label="t('learniq', 'Grade')"
-					:helperText="t('learniq', 'On the scale of the part: 1 to 10, one decimal.')"
+					:helperText="
+						t(
+							'learniq',
+							'On the scale of the part: 1 to 10, one decimal.',
+						)
+					"
 					:disabled="busy"
 					data-testid="grade-entry-value" />
 				<NcTextField
@@ -107,7 +112,9 @@
 					v-model="form.visibleFrom"
 					type="date"
 					:label="t('learniq', 'Visible from (optional)')"
-					:helperText="t('learniq', 'Empty: visible as soon as you publish')"
+					:helperText="
+						t('learniq', 'Empty: visible as soon as you publish')
+					"
 					:disabled="busy" />
 				<NcTextField
 					v-model="form.methodName"
@@ -124,7 +131,12 @@
 				:disabled="busy"
 				rows="3" />
 			<p class="grade-entry__muted">
-				{{ t('learniq', 'The grade is a concept first. The pupil and parents only see it once you publish it. After that it only changes through a correction.') }}
+				{{
+					t(
+						'learniq',
+						'The grade is a concept first. The pupil and parents only see it once you publish it. After that it only changes through a correction.',
+					)
+				}}
 			</p>
 			<DialogNoticeFallback :notice="notice" />
 		</div>
@@ -141,18 +153,42 @@
 </template>
 
 <script>
-import { CnDialog, CnDialogActions, CnResourceSelect } from '@conduction/nextcloud-vue'
+import {
+	CnDialog,
+	CnDialogActions,
+	CnResourceSelect,
+} from '@conduction/nextcloud-vue'
 import { NcSelect, NcTextArea, NcTextField } from '@nextcloud/vue'
 import DialogNoticeFallback from './DialogNoticeFallback.vue'
 import DialogUserSelect from './DialogUserSelect.vue'
-import { canSaveGrade, GRADE_SOURCES, gradeEntryCreateBody, planComponent } from './dialogBodies.js'
+import {
+	canSaveGrade,
+	GRADE_SOURCES,
+	gradeEntryCreateBody,
+	planComponent,
+} from './dialogBodies.js'
 import { dialogNoticeProps, requestRefusal } from './dialogNotice.js'
-import { announceSaved, callerTenant, createObject, currentUserId, readObject } from './dialogRequests.js'
+import {
+	announceSaved,
+	callerTenant,
+	createObject,
+	currentUserId,
+	readObject,
+} from './dialogRequests.js'
 
 export default {
 	name: 'GradeEntryCreateDialog',
 
-	components: { CnDialog, CnDialogActions, CnResourceSelect, DialogNoticeFallback, DialogUserSelect, NcSelect, NcTextArea, NcTextField },
+	components: {
+		CnDialog,
+		CnDialogActions,
+		CnResourceSelect,
+		DialogNoticeFallback,
+		DialogUserSelect,
+		NcSelect,
+		NcTextArea,
+		NcTextField,
+	},
 
 	props: {
 		/** The pupil's Nextcloud user id, when the grade is entered from the pupil's page. */
@@ -195,8 +231,12 @@ export default {
 		 * @spec openspec/specs/grading/spec.md
 		 */
 		componentOptions() {
-			return (Array.isArray(this.plan.components) ? this.plan.components : [])
-				.map((component) => ({ value: component.componentId, label: component.label || component.componentId }))
+			return (
+				Array.isArray(this.plan.components) ? this.plan.components : []
+			).map((component) => ({
+				value: component.componentId,
+				label: component.label || component.componentId,
+			}))
 		},
 
 		/**
@@ -206,8 +246,15 @@ export default {
 		weightHelp() {
 			const weight = planComponent(this.plan, this.form.componentId).weight
 			return weight === undefined
-				? this.t('learniq', 'Leave empty: the weight from the curriculum plan.')
-				: this.t('learniq', 'Leave empty: the weight from the curriculum plan, here {weight}.', { weight })
+				? this.t(
+						'learniq',
+						'Leave empty: the weight from the curriculum plan.',
+					)
+				: this.t(
+						'learniq',
+						'Leave empty: the weight from the curriculum plan, here {weight}.',
+						{ weight },
+					)
 		},
 
 		/**
@@ -215,7 +262,12 @@ export default {
 		 * @spec openspec/specs/grading/spec.md
 		 */
 		periodOptions() {
-			return [this.t('learniq', 'Period 1'), this.t('learniq', 'Period 2'), this.t('learniq', 'Period 3'), this.t('learniq', 'Period 4')]
+			return [
+				this.t('learniq', 'Period 1'),
+				this.t('learniq', 'Period 2'),
+				this.t('learniq', 'Period 3'),
+				this.t('learniq', 'Period 4'),
+			]
 		},
 
 		/**
@@ -265,7 +317,8 @@ export default {
 				return
 			}
 			try {
-				this.form.courseName = (await readObject('course', courseId)).name ?? ''
+				this.form.courseName =
+					(await readObject('course', courseId)).name ?? ''
 			} catch {
 				// The course name stays empty; it is optional.
 			}
@@ -290,7 +343,11 @@ export default {
 					this.form.gradeScaleId = this.plan.gradeScaleId
 				}
 			} catch (error) {
-				this.notice = requestRefusal(error, this.t('learniq', 'Not found.'), this.t('learniq', 'The curriculum plan could not be read.'))
+				this.notice = requestRefusal(
+					error,
+					this.t('learniq', 'Not found.'),
+					this.t('learniq', 'The curriculum plan could not be read.'),
+				)
 			}
 		},
 
@@ -304,11 +361,26 @@ export default {
 			this.busy = true
 			this.notice = null
 			try {
-				const entry = await createObject('grade-entry', gradeEntryCreateBody(this.form, this.plan, currentUserId(), callerTenant()))
-				announceSaved('learniq:grade-entry:created', { entryId: entry?.id ?? '', learnerId: this.form.learnerId })
+				const entry = await createObject(
+					'grade-entry',
+					gradeEntryCreateBody(
+						this.form,
+						this.plan,
+						currentUserId(),
+						callerTenant(),
+					),
+				)
+				announceSaved('learniq:grade-entry:created', {
+					entryId: entry?.id ?? '',
+					learnerId: this.form.learnerId,
+				})
 				this.$emit('close')
 			} catch (error) {
-				this.notice = requestRefusal(error, this.t('learniq', 'Not saved.'), this.t('learniq', 'The grade could not be saved.'))
+				this.notice = requestRefusal(
+					error,
+					this.t('learniq', 'Not saved.'),
+					this.t('learniq', 'The grade could not be saved.'),
+				)
 			} finally {
 				this.busy = false
 			}

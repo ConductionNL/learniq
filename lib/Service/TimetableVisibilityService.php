@@ -95,6 +95,7 @@ class TimetableVisibilityService implements TimetableVisibilityServiceInterface 
 	 *
 	 * @spec openspec/specs/personal-timetable/spec.md#requirement-a-school-sets-whose-timetables-each-role-may-see
 	 */
+	#[\Override]
 	public function policy(): array {
 		$rows = $this->directory->policyRows();
 		$policy = self::DEFAULTS;
@@ -115,6 +116,7 @@ class TimetableVisibilityService implements TimetableVisibilityServiceInterface 
 	 *
 	 * @spec openspec/specs/personal-timetable/spec.md#requirement-a-school-sets-whose-timetables-each-role-may-see
 	 */
+	#[\Override]
 	public function policyId(): ?string {
 		$rows = $this->directory->policyRows();
 		if ($rows === []) {
@@ -134,6 +136,7 @@ class TimetableVisibilityService implements TimetableVisibilityServiceInterface 
 	 *
 	 * @spec openspec/specs/personal-timetable/spec.md#requirement-a-school-sets-whose-timetables-each-role-may-see
 	 */
+	#[\Override]
 	public function role(string $uid): string {
 		if ($this->groupManager->isAdmin($uid) === true) {
 			return 'all';
@@ -162,6 +165,7 @@ class TimetableVisibilityService implements TimetableVisibilityServiceInterface 
 	 *
 	 * @spec openspec/specs/personal-timetable/spec.md#requirement-a-school-sets-whose-timetables-each-role-may-see
 	 */
+	#[\Override]
 	public function scope(string $uid, string $kind): string {
 		$role = $this->role(uid: $uid);
 		if ($role === 'all') {
@@ -247,6 +251,7 @@ class TimetableVisibilityService implements TimetableVisibilityServiceInterface 
 	 *
 	 * @spec openspec/specs/personal-timetable/spec.md#requirement-a-user-opens-another-timetable-the-school-allows
 	 */
+	#[\Override]
 	public function mayOpen(string $uid, string $kind, string $id): bool {
 		if (in_array($kind, self::KINDS, true) === false || $id === '') {
 			return false;
@@ -266,6 +271,7 @@ class TimetableVisibilityService implements TimetableVisibilityServiceInterface 
 	 *
 	 * @spec openspec/specs/personal-timetable/spec.md#requirement-a-user-opens-another-timetable-the-school-allows
 	 */
+	#[\Override]
 	public function options(string $uid, string $kind): array {
 		$ids = $this->allowedIds(uid: $uid, kind: $kind);
 		$all = $this->everything(kind: $kind);

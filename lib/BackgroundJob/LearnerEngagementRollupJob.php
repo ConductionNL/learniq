@@ -80,6 +80,7 @@ class LearnerEngagementRollupJob extends ForwardedJob {
 	 *
 	 * @spec openspec/specs/engagement/spec.md#scenario-a-learner-sees-their-own-points-and-level-regardless-of-leaderboard-opt-out
 	 */
+	#[\Override]
 	protected function runDeferred(DeferredListenerContext $context): void {
 		foreach ($context->getEntries() as $entry) {
 			$learnerId = (string)($entry['learnerId'] ?? '');

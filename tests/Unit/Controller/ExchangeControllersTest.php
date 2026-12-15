@@ -243,6 +243,27 @@ class ExchangeControllersTest extends TestCase {
 	}//end testAnOsoRequestForOneLearner()
 
 	/**
+	 * A refused review save answers 500 with the job id, not a framework error.
+	 *
+	 * @spec openspec/specs/data-exchange/spec.md#requirement-learniq-asks-integriq-to-carry-an-exchange
+	 *
+	 * @return void
+	 */
+	public function testAReviewThatCannotBeSavedKeepsTheJobId(): void {
+		$this->params = ['target' => 'oso', 'learnerId' => 'pupil-1'];
+		$integriq = $this->createMock(IntegriqExchangeClient::class);
+		$integriq->method('requestJob')->willReturn('job-9');
+		$objects = $this->createMock(ObjectService::class);
+		$objects->expects($this->once())->method('saveObject')->willThrowException(new \Exception('Validation failed'));
+
+		$response = $this->requestController($integriq, $objects)->create();
+
+		$this->assertSame(Http::STATUS_INTERNAL_SERVER_ERROR, $response->getStatus());
+		$this->assertSame('job-9', $response->getData()['jobId']);
+		$this->assertStringNotContainsString('Validation failed', $response->getData()['error']);
+	}//end testAReviewThatCannotBeSavedKeepsTheJobId()
+
+	/**
 	 * Unknown target, integriq absent, integriq refusing.
 	 *
 	 * @return void

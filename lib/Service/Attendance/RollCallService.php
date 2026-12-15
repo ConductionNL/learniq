@@ -94,6 +94,7 @@ class RollCallService implements RollCallServiceInterface {
 	 *
 	 * @spec openspec/specs/attendance/spec.md#requirement-who-may-open-which-groups-register
 	 */
+	#[\Override]
 	public function open(IUser $user, ?string $cohortId, ?string $date, ?string $sessionId): array {
 		$zone = $this->access->zone(user: $user);
 		$today = $this->access->today(zone: $zone);
@@ -150,6 +151,7 @@ class RollCallService implements RollCallServiceInterface {
 	 *
 	 * @spec openspec/specs/attendance/spec.md#requirement-a-group-teacher-takes-the-days-register-of-their-group-in-one-screen
 	 */
+	#[\Override]
 	public function save(IUser $user, string $cohortId, string $date, ?string $sessionId, array $marks): array {
 		$zone = $this->access->zone(user: $user);
 		$date = $this->validDate(date: $date);

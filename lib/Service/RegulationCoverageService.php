@@ -80,6 +80,7 @@ class RegulationCoverageService implements RegulationCoverageServiceInterface {
 	 *
 	 * @spec openspec/changes/compliance-rule-coverage-table/specs/compliance-rule-coverage/spec.md#requirement-per-rule-coverage-table
 	 */
+	#[\Override]
 	public function byRegulation(?string $department=null, ?DateTimeImmutable $now=null): array {
 		$population = $this->rollup->population();
 		$run = [

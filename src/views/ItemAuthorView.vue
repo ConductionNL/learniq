@@ -50,7 +50,10 @@
 
 		<template v-else>
 			<header class="item-author__header">
-				<CnPageHeader :title="id ? t('learniq', 'Edit item') : t('learniq', 'New item')" />
+				<CnPageHeader
+					:title="
+						id ? t('learniq', 'Edit item') : t('learniq', 'New item')
+					" />
 				<router-link
 					v-if="id"
 					class="item-author__analysis-link"
@@ -345,10 +348,7 @@ export default {
 		 * @return {void}
 		 */
 		reportLoadError(err) {
-			this.error = this.t(
-				'learniq',
-				'Failed to load item. Please try again.',
-			)
+			this.error = this.t('learniq', 'Failed to load item. Please try again.')
 			// eslint-disable-next-line no-console
 			console.error('[ItemAuthorView] loadItem error', err)
 		},
@@ -413,7 +413,10 @@ export default {
 
 			const cr = item.correctResponse
 			if (typeof cr === 'string') {
-				this.form.correctChoiceIdx = correctChoiceIndex(this.form.choices, cr)
+				this.form.correctChoiceIdx = correctChoiceIndex(
+					this.form.choices,
+					cr,
+				)
 			}
 		},
 
