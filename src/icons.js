@@ -66,10 +66,10 @@ import ChartLine from 'vue-material-design-icons/ChartLine.vue'
 import ChartLineVariant from 'vue-material-design-icons/ChartLineVariant.vue'
 import ChatOutline from 'vue-material-design-icons/ChatOutline.vue'
 import Check from 'vue-material-design-icons/Check.vue'
-import CheckCircleOutline from 'vue-material-design-icons/CheckCircleOutline.vue'
-import CheckDecagramOutline from 'vue-material-design-icons/CheckDecagramOutline.vue'
 import CheckboxMarkedCircleOutline from 'vue-material-design-icons/CheckboxMarkedCircleOutline.vue'
 import CheckboxMarkedOutline from 'vue-material-design-icons/CheckboxMarkedOutline.vue'
+import CheckCircleOutline from 'vue-material-design-icons/CheckCircleOutline.vue'
+import CheckDecagramOutline from 'vue-material-design-icons/CheckDecagramOutline.vue'
 import ClipboardCheckMultipleOutline from 'vue-material-design-icons/ClipboardCheckMultipleOutline.vue'
 import ClipboardCheckOutline from 'vue-material-design-icons/ClipboardCheckOutline.vue'
 import ClipboardEditOutline from 'vue-material-design-icons/ClipboardEditOutline.vue'
@@ -140,8 +140,8 @@ import MedicalBag from 'vue-material-design-icons/MedicalBag.vue'
 import MessageAlertOutline from 'vue-material-design-icons/MessageAlertOutline.vue'
 import MessageTextOutline from 'vue-material-design-icons/MessageTextOutline.vue'
 import MonitorDashboard from 'vue-material-design-icons/MonitorDashboard.vue'
-import NoteTextOutline from 'vue-material-design-icons/NoteTextOutline.vue'
 import NotebookOutline from 'vue-material-design-icons/NotebookOutline.vue'
+import NoteTextOutline from 'vue-material-design-icons/NoteTextOutline.vue'
 import OfficeBuilding from 'vue-material-design-icons/OfficeBuilding.vue'
 import OfficeBuildingOutline from 'vue-material-design-icons/OfficeBuildingOutline.vue'
 import OpenInNew from 'vue-material-design-icons/OpenInNew.vue'
@@ -246,9 +246,9 @@ export default {
 	ChartLineVariant,
 	ChatOutline,
 	Check,
+	CheckboxMarkedCircleOutline,
 	CheckCircleOutline,
 	CheckDecagramOutline,
-	CheckboxMarkedCircleOutline,
 	CheckboxMarkedOutline,
 	ClipboardCheckMultipleOutline,
 	ClipboardCheckOutline,
