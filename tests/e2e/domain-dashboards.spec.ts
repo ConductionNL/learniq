@@ -10,6 +10,11 @@
  * Reads the example data ci-seed.sh installs; writes nothing.
  *
  * @spec openspec/specs/dashboard/spec.md
+ *
+ * Covers:
+ *   @e2e openspec/specs/dashboard/spec.md#scenario-learning-dashboard-renders-one-cndashboardpage-with-learning-kpis
+ *   @e2e openspec/specs/dashboard/spec.md#scenario-learning-dashboard-manage-lists-link-into-the-learning-leaves
+ *   @e2e openspec/specs/dashboard/spec.md#scenario-people-dashboard-renders-one-cndashboardpage-with-people-kpis
  */
 import type { Locator, Page } from '@playwright/test'
 
