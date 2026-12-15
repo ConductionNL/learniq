@@ -328,7 +328,8 @@ test.describe('assessor: a portfolio shared with an external assessor', () => {
 		expect(body.audience).toBe('external-assessor')
 		// practical-exam-assessment gave him two actions: the assessment form and its signature.
 		const actions = (body.contributions ?? []).flatMap(
-			(contribution: { actions?: Array<{ id: string }> }) => (contribution.actions ?? []).map((action) => action.id),
+			(contribution: { actions?: Array<{ id: string }> }) =>
+				(contribution.actions ?? []).map((action) => action.id),
 		)
 		expect(actions).toEqual(['assessPracticalExam', 'signPracticalExam'])
 
@@ -385,7 +386,11 @@ test.describe('assessor: the practical exams he is assigned to', () => {
 			(await nextcloudAccountExists(admin, EXAM_ASSESSOR.user)) === true,
 			'the instance already has an account with this run id',
 		)
-		await createNextcloudAccount(admin, EXAM_ASSESSOR, `${EXAM_ASSESSOR.given} ${EXAM_ASSESSOR.family}`)
+		await createNextcloudAccount(
+			admin,
+			EXAM_ASSESSOR,
+			`${EXAM_ASSESSOR.given} ${EXAM_ASSESSOR.family}`,
+		)
 		createdAccount = true
 
 		const homework = await borrowPublishedHomework(admin, [
@@ -397,23 +402,35 @@ test.describe('assessor: the practical exams he is assigned to', () => {
 		myCandidate = candidates[0]
 		foreignCandidate = candidates[candidates.length - 1]
 
-		const person = await createRow(admin, created, 'learniq', 'external-assessor', {
-			givenName: EXAM_ASSESSOR.given,
-			familyName: EXAM_ASSESSOR.family,
-			email: `${EXAM_ASSESSOR.user}@example.org`,
-			organisationName: EXAM_ASSESSOR.organisationName,
-			active: true,
-			tenant_id: TENANT,
-		})
+		const person = await createRow(
+			admin,
+			created,
+			'learniq',
+			'external-assessor',
+			{
+				givenName: EXAM_ASSESSOR.given,
+				familyName: EXAM_ASSESSOR.family,
+				email: `${EXAM_ASSESSOR.user}@example.org`,
+				organisationName: EXAM_ASSESSOR.organisationName,
+				active: true,
+				tenant_id: TENANT,
+			},
+		)
 		examinerRef = String(person.id)
-		const other = await createRow(admin, created, 'learniq', 'external-assessor', {
-			givenName: 'Sanne',
-			familyName: `Bakker ${RUN}`,
-			email: `lq-e2e-tweede-${RUN}@example.org`,
-			organisationName: 'Een ander bureau',
-			active: true,
-			tenant_id: TENANT,
-		})
+		const other = await createRow(
+			admin,
+			created,
+			'learniq',
+			'external-assessor',
+			{
+				givenName: 'Sanne',
+				familyName: `Bakker ${RUN}`,
+				email: `lq-e2e-tweede-${RUN}@example.org`,
+				organisationName: 'Een ander bureau',
+				active: true,
+				tenant_id: TENANT,
+			},
+		)
 
 		const today = new Date().toISOString().slice(0, 10)
 		// A practical exam has no items, so AssessmentPublishGuard refuses to
@@ -441,25 +458,39 @@ test.describe('assessor: the practical exams he is assigned to', () => {
 
 		// Three sittings today with an assignment for him, a fourth for the other assessor only.
 		for (const [index, hour] of ['09', '11', '13', '15'].entries()) {
-			const sitting = await createRow(admin, created, 'learniq', 'exam-sitting', {
-				examPeriodId: String(period.id),
-				assessmentId: String(exam.id),
-				startsAt: `${today}T${hour}:00:00+01:00`,
-				endsAt: `${today}T${hour}:45:00+01:00`,
-				roomIds: [String(room.id)],
-				headcount: 1,
-				lifecycle: 'planned',
-				tenant_id: TENANT,
-			})
+			const sitting = await createRow(
+				admin,
+				created,
+				'learniq',
+				'exam-sitting',
+				{
+					examPeriodId: String(period.id),
+					assessmentId: String(exam.id),
+					startsAt: `${today}T${hour}:00:00+01:00`,
+					endsAt: `${today}T${hour}:45:00+01:00`,
+					roomIds: [String(room.id)],
+					headcount: 1,
+					lifecycle: 'planned',
+					tenant_id: TENANT,
+				},
+			)
 			const mine = index < 3
-			const assignment = await createRow(admin, created, 'learniq', 'exam-assessor-assignment', {
-				examSittingId: String(sitting.id),
-				externalAssessorId: mine ? examinerRef : String(other.id),
-				learnerRef: mine ? candidates[index % candidates.length] : foreignCandidate,
-				role: 'first',
-				lifecycle: 'assigned',
-				tenant_id: TENANT,
-			})
+			const assignment = await createRow(
+				admin,
+				created,
+				'learniq',
+				'exam-assessor-assignment',
+				{
+					examSittingId: String(sitting.id),
+					externalAssessorId: mine ? examinerRef : String(other.id),
+					learnerRef: mine
+						? candidates[index % candidates.length]
+						: foreignCandidate,
+					role: 'first',
+					lifecycle: 'assigned',
+					tenant_id: TENANT,
+				},
+			)
 			if (mine) {
 				mySittings.push(String(sitting.id))
 				myAssignments.push(String(assignment.id))
@@ -478,7 +509,12 @@ test.describe('assessor: the practical exams he is assigned to', () => {
 			claims: { learniq: { externalAssessorId: examinerRef } },
 		})
 
-		examiner = await signInWithNextcloudAccount(browser, EXAM_ASSESSOR, PORTAL, SHOTS)
+		examiner = await signInWithNextcloudAccount(
+			browser,
+			EXAM_ASSESSOR,
+			PORTAL,
+			SHOTS,
+		)
 	})
 
 	test.afterAll(async () => {
@@ -487,8 +523,14 @@ test.describe('assessor: the practical exams he is assigned to', () => {
 			const found = await admin?.get(
 				`/apps/openregister/api/objects/learniq/practical-exam-assessment?examSittingId=${sitting}`,
 			)
-			for (const row of found?.ok() === true ? ((await found.json()).results ?? []) : []) {
-				created.push({ register: 'learniq', schema: 'practical-exam-assessment', id: String(row.id ?? row.uuid) })
+			for (const row of found?.ok() === true
+				? ((await found.json()).results ?? [])
+				: []) {
+				created.push({
+					register: 'learniq',
+					schema: 'practical-exam-assessment',
+					id: String(row.id ?? row.uuid),
+				})
 			}
 		}
 
@@ -501,7 +543,11 @@ test.describe('assessor: the practical exams he is assigned to', () => {
 	})
 
 	test('d. his day lists only the candidates he is assigned to', async () => {
-		const rows = await portalRows(examiner, 'exam-assessor-assignment', 'eaExams')
+		const rows = await portalRows(
+			examiner,
+			'exam-assessor-assignment',
+			'eaExams',
+		)
 		const ids = rows.map((row) => String(row.id))
 		for (const id of myAssignments) {
 			expect(ids).toContain(id)
@@ -518,7 +564,9 @@ test.describe('assessor: the practical exams he is assigned to', () => {
 		expect(String(first?.sittingRoom ?? '')).toBe(ROOM_NAME)
 
 		await openRoute(examiner.page, PORTAL, 'learniq/eaExams')
-		await expect(examiner.page.getByText(EXAM_TITLE).first()).toBeVisible({ timeout: 20_000 })
+		await expect(examiner.page.getByText(EXAM_TITLE).first()).toBeVisible({
+			timeout: 20_000,
+		})
 		await shot(examiner.page, SHOTS, 'd1-exams-today')
 	})
 
@@ -545,10 +593,14 @@ test.describe('assessor: the practical exams he is assigned to', () => {
 		)
 		expect(stored.status(), await stored.text()).toBe(200)
 		const rows = (await stored.json()).results ?? []
-		const mine = rows.find((row: Record<string, unknown>) => row.learnerRef === myCandidate)
+		const mine = rows.find(
+			(row: Record<string, unknown>) => row.learnerRef === myCandidate,
+		)
 		expect(mine, 'the assessment he just sent').toBeTruthy()
 		expect(mine.assessorId).toBe(examinerRef)
-		expect(mine.assessorName).toBe(`${EXAM_ASSESSOR.given} ${EXAM_ASSESSOR.family}`)
+		expect(mine.assessorName).toBe(
+			`${EXAM_ASSESSOR.given} ${EXAM_ASSESSOR.family}`,
+		)
 		expect(mine.assuranceLevel).toBe('basic')
 		expect(mine.outcome).toBe('pass')
 		expect(mine.lifecycle).toBe('submitted')
@@ -565,7 +617,11 @@ test.describe('assessor: the practical exams he is assigned to', () => {
 			'/apps/portaliq/portal/api/actions/learniq/assessPracticalExam',
 			{
 				headers: { Authorization: `Bearer ${examiner.token}` },
-				data: { examSittingId: foreignSitting, learnerRef: foreignCandidate, outcome: 'fail' },
+				data: {
+					examSittingId: foreignSitting,
+					learnerRef: foreignCandidate,
+					outcome: 'fail',
+				},
 			},
 		)
 		expect(refused.status()).toBeGreaterThanOrEqual(400)
@@ -573,17 +629,25 @@ test.describe('assessor: the practical exams he is assigned to', () => {
 		const stored = await admin.get(
 			`/apps/openregister/api/objects/learniq/practical-exam-assessment?examSittingId=${foreignSitting}`,
 		)
-		expect(((await stored.json()).results ?? []).length, 'nothing was stored for the sitting').toBe(0)
+		expect(
+			((await stored.json()).results ?? []).length,
+			'nothing was stored for the sitting',
+		).toBe(0)
 	})
 
 	test('g. he signs from the portal, once, and one signature is not a result yet', async () => {
-		const sign = (data: Record<string, unknown>) => examiner.page.request.post(
-			'/apps/portaliq/portal/api/actions/learniq/signPracticalExam',
-			{ headers: { Authorization: `Bearer ${examiner.token}` }, data },
-		)
+		const sign = (data: Record<string, unknown>) =>
+			examiner.page.request.post(
+				'/apps/portaliq/portal/api/actions/learniq/signPracticalExam',
+				{ headers: { Authorization: `Bearer ${examiner.token}` }, data },
+			)
 
 		// He names the exam and the candidate; the server finds the one submitted assessment (step e).
-		const signed = await sign({ examSittingId: mySittings[0], learnerRef: myCandidate, signerId: 'someone-else' })
+		const signed = await sign({
+			examSittingId: mySittings[0],
+			learnerRef: myCandidate,
+			signerId: 'someone-else',
+		})
 		expect(signed.status(), await signed.text()).toBeLessThan(300)
 
 		const stored = await admin.get(
@@ -592,18 +656,35 @@ test.describe('assessor: the practical exams he is assigned to', () => {
 		expect(stored.status(), await stored.text()).toBe(200)
 		const signatures = (await stored.json()).results ?? []
 		for (const row of signatures) {
-			created.push({ register: 'learniq', schema: 'signature', id: String(row.id ?? row.uuid) })
+			created.push({
+				register: 'learniq',
+				schema: 'signature',
+				id: String(row.id ?? row.uuid),
+			})
 		}
 		expect(signatures.length, 'his one signature').toBe(1)
 		expect(signatures[0].signerRole).toBe('assessor')
 		expect(signatures[0].assuranceLevel).toBe('basic')
 
 		// A second signature from him is refused, and so is one at a sitting he is not assigned to.
-		expect((await sign({ examSittingId: mySittings[0], learnerRef: myCandidate })).status()).toBeGreaterThanOrEqual(400)
-		expect((await sign({ examSittingId: foreignSitting, learnerRef: foreignCandidate })).status()).toBeGreaterThanOrEqual(400)
+		expect(
+			(
+				await sign({ examSittingId: mySittings[0], learnerRef: myCandidate })
+			).status(),
+		).toBeGreaterThanOrEqual(400)
+		expect(
+			(
+				await sign({
+					examSittingId: foreignSitting,
+					learnerRef: foreignCandidate,
+				})
+			).status(),
+		).toBeGreaterThanOrEqual(400)
 
 		// The second assessor has not signed, so the exam board does not see the result yet.
-		const board = await admin.get(`/apps/learniq/api/practical-exam-results?examSittingId=${mySittings[0]}`)
+		const board = await admin.get(
+			`/apps/learniq/api/practical-exam-results?examSittingId=${mySittings[0]}`,
+		)
 		expect(board.status(), await board.text()).toBe(200)
 		const results = (await board.json()).results ?? []
 		expect(results.length, 'one signature is not enough').toBe(0)

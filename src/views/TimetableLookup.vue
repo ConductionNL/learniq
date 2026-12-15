@@ -135,7 +135,15 @@ function mondayOf(date) {
 export default {
 	name: 'TimetableLookup',
 
-	components: { CnDetailCard, CnPageHeader, NcButton, NcEmptyContent, NcLoadingIcon, NcNoteCard, NcSelect },
+	components: {
+		CnDetailCard,
+		CnPageHeader,
+		NcButton,
+		NcEmptyContent,
+		NcLoadingIcon,
+		NcNoteCard,
+		NcSelect,
+	},
 
 	data() {
 		return {
@@ -173,7 +181,9 @@ export default {
 		 */
 		selectedTitle() {
 			const option = this.options.find((o) => o.id === this.selectedId)
-			return option ? t('learniq', 'Timetable of {name}', { name: option.label }) : ''
+			return option
+				? t('learniq', 'Timetable of {name}', { name: option.label })
+				: ''
 		},
 
 		/**

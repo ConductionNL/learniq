@@ -59,7 +59,12 @@
 
 		<template v-else>
 			<header class="course-builder__header">
-				<CnPageHeader :title="t('learniq', 'Course builder: {name}', { name: course.name || '' })" />
+				<CnPageHeader
+					:title="
+						t('learniq', 'Course builder: {name}', {
+							name: course.name || '',
+						})
+					" />
 				<div class="course-builder__header-actions">
 					<button class="button-vue" @click="goBack">
 						{{ t('learniq', 'Back to course') }}
@@ -169,7 +174,6 @@
 			<CnDetailCard
 				:title="t('learniq', 'Modules')"
 				class="course-builder__modules">
-
 				<p class="course-builder__reorder-hint">
 					{{
 						t(
@@ -186,8 +190,18 @@
 					reorderable
 					:moveStatus="liveMessage"
 					:emptyLabel="t('learniq', 'This course has no chapters yet.')"
-					:expandLabel="(node) => t('learniq', 'Show the lessons of {name}', { name: node.name })"
-					:collapseLabel="(node) => t('learniq', 'Hide the lessons of {name}', { name: node.name })"
+					:expandLabel="
+						(node) =>
+							t('learniq', 'Show the lessons of {name}', {
+								name: node.name,
+							})
+					"
+					:collapseLabel="
+						(node) =>
+							t('learniq', 'Hide the lessons of {name}', {
+								name: node.name,
+							})
+					"
 					:rowAttrs="rowAttrs"
 					:reorderLabels="reorderLabels"
 					@move="onTreeMove">
@@ -198,8 +212,14 @@
 								type="text"
 								class="course-builder__input"
 								:placeholder="t('learniq', 'New lesson name')"
-								:aria-label="t('learniq', 'New lesson name for module {name}', { name: node.name })"
-								@click.stop>
+								:aria-label="
+									t(
+										'learniq',
+										'New lesson name for module {name}',
+										{ name: node.name },
+									)
+								"
+								@click.stop />
 							<button
 								type="button"
 								class="button-vue"
@@ -211,13 +231,19 @@
 							<button
 								type="button"
 								class="course-builder__icon-btn"
-								:aria-label="t('learniq', 'Delete module \'{name}\'', { name: node.name })"
+								:aria-label="
+									t('learniq', 'Delete module \'{name}\'', {
+										name: node.name,
+									})
+								"
 								@click.stop="deleteModule(node)">
 								<DeleteOutline :size="18" />
 							</button>
 						</template>
 						<template v-else>
-							<span class="course-builder__lesson-type">{{ node.contentType }}</span>
+							<span class="course-builder__lesson-type">{{
+								node.contentType
+							}}</span>
 							<button
 								type="button"
 								class="button-vue"
@@ -233,7 +259,11 @@
 							<button
 								type="button"
 								class="course-builder__icon-btn"
-								:aria-label="t('learniq', 'Delete lesson \'{name}\'', { name: node.name })"
+								:aria-label="
+									t('learniq', 'Delete lesson \'{name}\'', {
+										name: node.name,
+									})
+								"
 								@click.stop="deleteLesson(node)">
 								<DeleteOutline :size="16" />
 							</button>
@@ -343,7 +373,10 @@ export default {
 				moveDown: this.t('learniq', 'Move down'),
 				drag: this.t('learniq', 'Drag to reorder'),
 				controlName: this.t('learniq', '{action}: {label}'),
-				moved: this.t('learniq', '{label} moved to position {position} of {total}.'),
+				moved: this.t(
+					'learniq',
+					'{label} moved to position {position} of {total}.',
+				),
 			}
 		},
 	},
@@ -368,7 +401,9 @@ export default {
 			this.error = ''
 			try {
 				const { data } = await axios.get(
-					generateUrl('/apps/learniq/api/courses/{id}/structure', { id: this.courseId }),
+					generateUrl('/apps/learniq/api/courses/{id}/structure', {
+						id: this.courseId,
+					}),
 				)
 				this.course = data.course
 				this.modules = (data.modules || []).map((module) => ({
@@ -450,7 +485,9 @@ export default {
 		 */
 		async fetchList(schema, query) {
 			return lookupList(
-				generateUrl(`/apps/openregister/api/objects/learniq/${schema}?${query}`),
+				generateUrl(
+					`/apps/openregister/api/objects/learniq/${schema}?${query}`,
+				),
 			)
 		},
 
@@ -501,7 +538,9 @@ export default {
 		 */
 		async updateObject(schema, objId, patch) {
 			await sendJsonOrThrow(
-				generateUrl(`/apps/openregister/api/objects/learniq/${schema}/${objId}`),
+				generateUrl(
+					`/apps/openregister/api/objects/learniq/${schema}/${objId}`,
+				),
 				{ method: 'PATCH', body: patch, failure: `${schema} update failed` },
 			)
 		},
@@ -580,7 +619,12 @@ export default {
 		 * @spec openspec/specs/course-management/spec.md#requirement-course-module-lesson-hierarchy-in-openregister
 		 */
 		rowAttrs(node, depth) {
-			return { class: depth === 0 ? 'course-builder__module' : 'course-builder__lesson' }
+			return {
+				class:
+					depth === 0
+						? 'course-builder__module'
+						: 'course-builder__lesson',
+			}
 		},
 
 		/**
@@ -598,9 +642,18 @@ export default {
 				pos: move.to + 1,
 				total: move.list.length,
 			}
-			this.liveMessage = move.schema === 'Course'
-				? this.t('learniq', 'Chapter {name} moved to position {pos} of {total}. Saved.', values)
-				: this.t('learniq', 'Lesson {name} moved to position {pos} of {total}. Saved.', values)
+			this.liveMessage =
+				move.schema === 'Course'
+					? this.t(
+							'learniq',
+							'Chapter {name} moved to position {pos} of {total}. Saved.',
+							values,
+						)
+					: this.t(
+							'learniq',
+							'Lesson {name} moved to position {pos} of {total}. Saved.',
+							values,
+						)
 		},
 
 		/**
@@ -733,7 +786,9 @@ export default {
 
 			try {
 				const { data } = await axios.post(
-					generateUrl('/apps/learniq/api/courses/{id}/save-as-template', { id: this.courseId }),
+					generateUrl('/apps/learniq/api/courses/{id}/save-as-template', {
+						id: this.courseId,
+					}),
 					{
 						name: this.saveTemplateForm.name,
 						description: this.saveTemplateForm.description || '',
@@ -750,9 +805,16 @@ export default {
 						.catch(() => {})
 				}
 			} catch (err) {
-				this.saveTemplateError = err?.response?.status === 403
-					? this.t('learniq', 'You are not allowed to save course templates.')
-					: this.t('learniq', 'Failed to save the template. Please try again.')
+				this.saveTemplateError =
+					err?.response?.status === 403
+						? this.t(
+								'learniq',
+								'You are not allowed to save course templates.',
+							)
+						: this.t(
+								'learniq',
+								'Failed to save the template. Please try again.',
+							)
 				// eslint-disable-next-line no-console
 				console.error('[CourseBuilder] saveAsTemplate error', err)
 			} finally {
@@ -795,9 +857,12 @@ export default {
 
 			try {
 				const { data } = await axios.post(
-					generateUrl('/apps/learniq/api/course-templates/{id}/instantiate', {
-						id: this.instantiateForm.templateId,
-					}),
+					generateUrl(
+						'/apps/learniq/api/course-templates/{id}/instantiate',
+						{
+							id: this.instantiateForm.templateId,
+						},
+					),
 					{
 						name: this.instantiateForm.name,
 						language: this.course?.language || '',
@@ -815,9 +880,13 @@ export default {
 						.catch(() => {})
 				}
 			} catch (err) {
-				this.instantiateError = err?.response?.status === 403
-					? this.t('learniq', 'You are not allowed to create courses.')
-					: this.t('learniq', 'Failed to create the course from this template. Please try again.')
+				this.instantiateError =
+					err?.response?.status === 403
+						? this.t('learniq', 'You are not allowed to create courses.')
+						: this.t(
+								'learniq',
+								'Failed to create the course from this template. Please try again.',
+							)
 				// eslint-disable-next-line no-console
 				console.error('[CourseBuilder] instantiateTemplate error', err)
 			} finally {

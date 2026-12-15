@@ -27,11 +27,6 @@
       "count": 2
     }
   },
-  "src/views/AdmissionsReviewBoard.vue": {
-    "@nextcloud/l10n-enforce-ellipsis": {
-      "count": 1
-    }
-  },
   "src/views/BookConferenceSlotsView.vue": {
     "no-console": {
       "count": 3
@@ -42,51 +37,13 @@
       "count": 4
     }
   },
-  "src/views/ExamCaseDossierView.vue": {
-    "@nextcloud/l10n-enforce-ellipsis": {
-      "count": 1
-    }
-  },
-  "src/views/GroupTrendHeatmap.vue": {
-    "@nextcloud/l10n-enforce-ellipsis": {
-      "count": 1
-    }
-  },
-  "src/views/ItemAnalysisView.vue": {
-    "@nextcloud/l10n-enforce-ellipsis": {
-      "count": 1
-    }
-  },
   "src/views/MarkSubmissionView.vue": {
-    "@nextcloud/l10n-enforce-ellipsis": {
-      "count": 2
-    },
     "eqeqeq": {
       "count": 3
     }
   },
   "src/views/MyTimetable.vue": {
     "@typescript-eslint/no-unused-vars": {
-      "count": 1
-    }
-  },
-  "src/views/PeerReviewMarkingView.vue": {
-    "@nextcloud/l10n-enforce-ellipsis": {
-      "count": 2
-    }
-  },
-  "src/views/PortfolioReviewView.vue": {
-    "@nextcloud/l10n-enforce-ellipsis": {
-      "count": 1
-    }
-  },
-  "src/views/ProctoringReviewQueue.vue": {
-    "@nextcloud/l10n-enforce-ellipsis": {
-      "count": 1
-    }
-  },
-  "src/views/PupilDossierTimelineView.vue": {
-    "@nextcloud/l10n-enforce-ellipsis": {
       "count": 1
     }
   },

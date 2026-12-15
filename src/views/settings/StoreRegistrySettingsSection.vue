@@ -186,7 +186,9 @@ export default {
 					body,
 				)
 				this.apply(data)
-				showSuccess(this.t('learniq', 'Course marketplace connection saved.'))
+				showSuccess(
+					this.t('learniq', 'Course marketplace connection saved.'),
+				)
 			} catch (e) {
 				this.error =
 					e?.response?.data?.error

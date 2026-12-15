@@ -161,7 +161,12 @@ export function splitTeacherNotes(blocks) {
 			anchor = block?.blockId ?? ''
 			continue
 		}
-		notes.push(placedNote(block, { afterBlockId: anchor, position: nextPosition(anchor) }))
+		notes.push(
+			placedNote(block, {
+				afterBlockId: anchor,
+				position: nextPosition(anchor),
+			}),
+		)
 	}
 	return { blocks: lessonBlocks, notes }
 }
@@ -328,7 +333,14 @@ function noteChanged(before, fields) {
 }
 
 /** The block types a teacher adds in the composer, in palette order. */
-export const BLOCK_TYPES = ['richText', 'media', 'quiz', 'assignment', 'ltiTool', 'teacherNote']
+export const BLOCK_TYPES = [
+	'richText',
+	'media',
+	'quiz',
+	'assignment',
+	'ltiTool',
+	'teacherNote',
+]
 
 /**
  * A client-side block id: a UUID where the browser has one.

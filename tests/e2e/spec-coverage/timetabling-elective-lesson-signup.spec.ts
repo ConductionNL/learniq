@@ -23,7 +23,8 @@ import { expect, test } from '../fixtures.ts'
 import { LiveFixtures, signInAs } from '../live-fixtures.ts'
 
 // Every learniq schema requires tenant_id; the instance's default tenant.
-const TENANT = process.env.LEARNIQ_E2E_TENANT ?? '00000000-0000-4000-8000-000000000000'
+const TENANT =
+	process.env.LEARNIQ_E2E_TENANT ?? '00000000-0000-4000-8000-000000000000'
 
 test.describe('timetabling-elective-lesson-signup', () => {
 	// @e2e openspec/specs/enrolment/spec.md#scenario-a-coordinator-offers-weekly-extra-maths
@@ -45,14 +46,20 @@ test.describe('timetabling-elective-lesson-signup', () => {
 				},
 			},
 		)
-		expect(created.ok(), `${created.status()} ${await created.text()}`).toBeTruthy()
+		expect(
+			created.ok(),
+			`${created.status()} ${await created.text()}`,
+		).toBeTruthy()
 		const offer = await created.json()
 		const id = offer.id || offer['@self']?.id
 
 		await page.goto(`/index.php/apps/learniq/electives/offers/${id}/roster`)
 		// The roster is the offer's detail page: its heading is the offer's name.
 		await expect(
-			page.getByRole('heading', { name: 'Keuzewerktijd wiskunde e2e', exact: true }),
+			page.getByRole('heading', {
+				name: 'Keuzewerktijd wiskunde e2e',
+				exact: true,
+			}),
 		).toBeVisible({ timeout: 15_000 })
 		await expect(page.getByTestId('cn-grouped-cards-empty')).toBeVisible()
 	})
@@ -111,29 +118,54 @@ test.describe('timetabling-elective-lesson-signup', () => {
 
 			const page = await signInAs(browser, learner)
 			try {
-				await page.goto('/index.php/apps/learniq/my-electives', { waitUntil: 'domcontentloaded' })
-				const offer = page.getByTestId('cn-grouped-cards-group').filter({ hasText: offerName })
+				await page.goto('/index.php/apps/learniq/my-electives', {
+					waitUntil: 'domcontentloaded',
+				})
+				const offer = page
+					.getByTestId('cn-grouped-cards-group')
+					.filter({ hasText: offerName })
 				await expect(offer).toBeVisible({ timeout: 60_000 })
-				const lesson = offer.getByTestId('cn-grouped-cards-item').filter({ hasText: `Donderdag ${fx.run}` })
+				const lesson = offer
+					.getByTestId('cn-grouped-cards-item')
+					.filter({ hasText: `Donderdag ${fx.run}` })
 				await expect(lesson).toContainText('2 places free')
-				await lesson.getByRole('button', { name: 'Sign up', exact: true }).click()
-				await expect(lesson.getByRole('button', { name: 'Withdraw', exact: true })).toBeVisible({ timeout: 30_000 })
+				await lesson
+					.getByRole('button', { name: 'Sign up', exact: true })
+					.click()
+				await expect(
+					lesson.getByRole('button', { name: 'Withdraw', exact: true }),
+				).toBeVisible({ timeout: 30_000 })
 				await expect(lesson).toContainText('You are signed up')
 				await expect(lesson).toContainText('1 place free')
 			} finally {
 				await page.context().close()
 			}
 
-			await coordinator.goto(`/index.php/apps/learniq/electives/offers/${offerId}/roster`, { waitUntil: 'domcontentloaded' })
-			const roster = coordinator.getByTestId('cn-grouped-cards-group').filter({ hasText: `Donderdag ${fx.run}` })
+			await coordinator.goto(
+				`/index.php/apps/learniq/electives/offers/${offerId}/roster`,
+				{ waitUntil: 'domcontentloaded' },
+			)
+			const roster = coordinator
+				.getByTestId('cn-grouped-cards-group')
+				.filter({ hasText: `Donderdag ${fx.run}` })
 			await expect(roster).toBeVisible({ timeout: 60_000 })
-			await expect(roster.getByTestId('cn-grouped-cards-item').filter({ hasText: learner.id })).toBeVisible()
-			const missing = roster.getByTestId('cn-grouped-cards-extra-item').filter({ hasText: classmate.id })
+			await expect(
+				roster
+					.getByTestId('cn-grouped-cards-item')
+					.filter({ hasText: learner.id }),
+			).toBeVisible()
+			const missing = roster
+				.getByTestId('cn-grouped-cards-extra-item')
+				.filter({ hasText: classmate.id })
 			await missing.getByRole('button', { name: 'Place', exact: true }).click()
-			const placed = roster.getByTestId('cn-grouped-cards-item').filter({ hasText: classmate.id })
+			const placed = roster
+				.getByTestId('cn-grouped-cards-item')
+				.filter({ hasText: classmate.id })
 			await expect(placed).toContainText('placed', { timeout: 30_000 })
 			await expect(roster).toContainText('0 places free')
-			await expect(roster.getByTestId('cn-grouped-cards-extra-item')).toHaveCount(0)
+			await expect(
+				roster.getByTestId('cn-grouped-cards-extra-item'),
+			).toHaveCount(0)
 		})
 	})
 })

@@ -18,7 +18,8 @@ import type { TempUser } from './live-fixtures.ts'
 import { expect, test } from './fixtures.ts'
 import { apiAs, LiveFixtures, signInAs } from './live-fixtures.ts'
 
-const SESSIONS = '/index.php/apps/openregister/api/objects/learniq/proctoring-session'
+const SESSIONS =
+	'/index.php/apps/openregister/api/objects/learniq/proctoring-session'
 
 /**
  * Two pending flags a minute apart.
@@ -29,8 +30,20 @@ const SESSIONS = '/index.php/apps/openregister/api/objects/learniq/proctoring-se
 function pendingFlags(run: string): Array<Record<string, string>> {
 	const at = Date.now() - 10 * 60 * 1000
 	return [
-		{ flagId: `f1-${run}`, kind: 'tab-hidden', severity: 'medium', occurredAt: new Date(at).toISOString(), reviewDecision: 'pending' },
-		{ flagId: `f2-${run}`, kind: 'fullscreen-exit', severity: 'low', occurredAt: new Date(at + 60_000).toISOString(), reviewDecision: 'pending' },
+		{
+			flagId: `f1-${run}`,
+			kind: 'tab-hidden',
+			severity: 'medium',
+			occurredAt: new Date(at).toISOString(),
+			reviewDecision: 'pending',
+		},
+		{
+			flagId: `f2-${run}`,
+			kind: 'fullscreen-exit',
+			severity: 'low',
+			occurredAt: new Date(at + 60_000).toISOString(),
+			reviewDecision: 'pending',
+		},
 	]
 }
 
@@ -42,11 +55,15 @@ function pendingFlags(run: string): Array<Record<string, string>> {
 async function openQueueFromMenu(page: Page): Promise<void> {
 	await page.goto('/index.php/apps/learniq/')
 	const entry = page.getByRole('link', { name: 'Proctoring review' })
-	await expect(page.getByRole('link', { name: 'Learning', exact: true })).toBeVisible({ timeout: 60_000 })
+	await expect(
+		page.getByRole('link', { name: 'Learning', exact: true }),
+	).toBeVisible({ timeout: 60_000 })
 	if (!(await entry.first().isVisible())) {
 		// The entry sits in the collapsed Learning group; its toggle opens it.
 		await page
-			.locator('li', { has: page.getByRole('link', { name: 'Learning', exact: true }) })
+			.locator('li', {
+				has: page.getByRole('link', { name: 'Learning', exact: true }),
+			})
 			.first()
 			.getByRole('button')
 			.last()
@@ -90,17 +107,32 @@ test.describe('proctoring flag review queue', () => {
 		const api = await apiAs(learner.id, learner.password)
 		const flags = pendingFlags(fx.run)
 		const decided = [{ ...flags[0], reviewDecision: 'allowed' }, flags[1]]
-		const refused = await api.patch(`${SESSIONS}/${sessionId}`, { data: { flags: decided } })
+		const refused = await api.patch(`${SESSIONS}/${sessionId}`, {
+			data: { flags: decided },
+		})
 		expect(refused.status(), await refused.text()).toBeGreaterThanOrEqual(400)
 		const stored = await fx.read('proctoring-session', sessionId)
-		expect(stored.flags.map((f: Record<string, string>) => f.reviewDecision)).toEqual(['pending', 'pending'])
+		expect(
+			stored.flags.map((f: Record<string, string>) => f.reviewDecision),
+		).toEqual(['pending', 'pending'])
 
-		const appended = [...stored.flags, {
-			flagId: `f3-${fx.run}`, kind: 'window-blur', severity: 'low', occurredAt: new Date().toISOString(), reviewDecision: 'pending',
-		}]
-		const ok = await api.patch(`${SESSIONS}/${sessionId}`, { data: { flags: appended } })
+		const appended = [
+			...stored.flags,
+			{
+				flagId: `f3-${fx.run}`,
+				kind: 'window-blur',
+				severity: 'low',
+				occurredAt: new Date().toISOString(),
+				reviewDecision: 'pending',
+			},
+		]
+		const ok = await api.patch(`${SESSIONS}/${sessionId}`, {
+			data: { flags: appended },
+		})
 		expect(ok.status(), await ok.text()).toBe(200)
-		expect((await fx.read('proctoring-session', sessionId)).flags).toHaveLength(3)
+		expect((await fx.read('proctoring-session', sessionId)).flags).toHaveLength(
+			3,
+		)
 		await api.dispose()
 	})
 
@@ -108,34 +140,47 @@ test.describe('proctoring flag review queue', () => {
 	test('a learner sees no proctoring review entry', async ({ browser }) => {
 		const page = await signInAs(browser, learner)
 		await page.goto('/index.php/apps/learniq/')
-		await expect(page.locator('#app-navigation, nav').first()).toBeVisible({ timeout: 60_000 })
-		await expect(page.getByRole('link', { name: 'Proctoring review' })).toHaveCount(0)
+		await expect(page.locator('#app-navigation, nav').first()).toBeVisible({
+			timeout: 60_000,
+		})
+		await expect(
+			page.getByRole('link', { name: 'Proctoring review' }),
+		).toHaveCount(0)
 		await page.context().close()
 	})
 
 	// @e2e openspec/specs/assessment/spec.md#scenario-a-teacher-opens-the-queue
 	// @e2e openspec/specs/assessment/spec.md#scenario-a-decided-flag-shows-who-decided
-	test('an instructor opens the queue from the menu, allows one flag and annuls another', async ({ browser }) => {
+	test('an instructor opens the queue from the menu, allows one flag and annuls another', async ({
+		browser,
+	}) => {
 		test.setTimeout(180_000)
 		const page = await signInAs(browser, teacher)
 		await openQueueFromMenu(page)
 
-		const card = page.locator('.proctoring-review-queue__session').filter({ hasText: learner.id })
+		const card = page
+			.locator('.proctoring-review-queue__session')
+			.filter({ hasText: learner.id })
 		await expect(card).toBeVisible({ timeout: 60_000 })
 		const open = (await fx.read('proctoring-session', sessionId)).flags.filter(
 			(f: Record<string, string>) => f.reviewDecision === 'pending',
 		).length
 		await expect(card).toContainText(`${open} open flags`)
 
-		const row = (kind: RegExp) => card.locator('.proctoring-review-queue__flag').filter({ hasText: kind })
+		const row = (kind: RegExp) =>
+			card.locator('.proctoring-review-queue__flag').filter({ hasText: kind })
 		await row(/tab/i).getByRole('button', { name: 'Allow' }).click()
 		await expect(row(/tab/i)).toContainText(/Allowed by .+ on /)
-		await row(/full ?screen/i).getByRole('button', { name: 'Annul' }).click()
+		await row(/full ?screen/i)
+			.getByRole('button', { name: 'Annul' })
+			.click()
 		await expect(row(/full ?screen/i)).toContainText(/Annulled by .+ on /)
 		await expect(row(/tab/i).getByRole('button')).toHaveCount(0)
 
 		const stored = await fx.read('proctoring-session', sessionId)
-		const byId = Object.fromEntries(stored.flags.map((f: Record<string, string>) => [f.flagId, f]))
+		const byId = Object.fromEntries(
+			stored.flags.map((f: Record<string, string>) => [f.flagId, f]),
+		)
 		expect(byId[`f1-${fx.run}`].reviewDecision).toBe('allowed')
 		expect(byId[`f1-${fx.run}`].reviewedBy).toBe(teacher.id)
 		expect(byId[`f2-${fx.run}`].reviewDecision).toBe('annulled')

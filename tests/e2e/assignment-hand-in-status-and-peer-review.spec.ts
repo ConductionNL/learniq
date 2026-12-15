@@ -135,7 +135,9 @@ test.describe('assignments: hand-in status and peer review on the assignment pag
 	})
 
 	test.afterAll(async () => {
-		const reviews = await fx.find('peer-review', { assignmentId: roundRobinId }).catch(() => [])
+		const reviews = await fx
+			.find('peer-review', { assignmentId: roundRobinId })
+			.catch(() => [])
 		for (const review of reviews) fx.adopt('peer-review', String(review.id))
 		await fx.teardown()
 	})
@@ -146,12 +148,16 @@ test.describe('assignments: hand-in status and peer review on the assignment pag
 	}) => {
 		await openAssignment(page, handInId, handInTitle)
 		const section = page.locator('.hand-in-status')
-		await expect(section.getByText('18 of 24 handed in')).toBeVisible({ timeout: 60_000 })
+		await expect(section.getByText('18 of 24 handed in')).toBeVisible({
+			timeout: 60_000,
+		})
 		const rows = section.locator('.hand-in-status__row')
 		await expect(rows).toHaveCount(6)
 		// Started first, then not started, each in roster order.
 		for (const i of [19, 20]) {
-			await expect(rows.filter({ hasText: learner(i) })).toContainText('Started, not handed in')
+			await expect(rows.filter({ hasText: learner(i) })).toContainText(
+				'Started, not handed in',
+			)
 		}
 		for (const id of [learner(21), learner(22), learner(23), pupil.id]) {
 			await expect(rows.filter({ hasText: id })).toContainText('Not started')
@@ -164,7 +170,9 @@ test.describe('assignments: hand-in status and peer review on the assignment pag
 	})
 
 	// @e2e assignments::a-pupil-does-not-see-the-roster
-	test('a pupil opens the same assignment and sees no hand-in status', async ({ browser }) => {
+	test('a pupil opens the same assignment and sees no hand-in status', async ({
+		browser,
+	}) => {
 		const page = await signInAs(browser, pupil)
 		try {
 			await openAssignment(page, handInId, handInTitle)
@@ -183,15 +191,21 @@ test.describe('assignments: hand-in status and peer review on the assignment pag
 	}) => {
 		await openAssignment(page, roundRobinId, roundRobinTitle)
 		const section = page.locator('.peer-review-allocation')
-		await expect(section).toContainText('Each submission gets 2 reviewers', { timeout: 60_000 })
+		await expect(section).toContainText('Each submission gets 2 reviewers', {
+			timeout: 60_000,
+		})
 		await section.getByRole('button', { name: 'Allocate reviewers' }).click()
 		// Four hand-ins with two reviewers each.
-		await expect(section.getByText('8 reviews allocated across 4 submissions.')).toBeVisible({ timeout: 60_000 })
+		await expect(
+			section.getByText('8 reviews allocated across 4 submissions.'),
+		).toBeVisible({ timeout: 60_000 })
 
 		const reviews = await fx.find('peer-review', { assignmentId: roundRobinId })
 		expect(reviews).toHaveLength(8)
 		const authorOf = new Map<string, string>()
-		for (const s of await fx.find('submission', { assignmentId: roundRobinId })) {
+		for (const s of await fx.find('submission', {
+			assignmentId: roundRobinId,
+		})) {
 			authorOf.set(String(s.id), String((s.learnerIds ?? [])[0] ?? ''))
 		}
 		for (const review of reviews) {
@@ -208,10 +222,14 @@ test.describe('assignments: hand-in status and peer review on the assignment pag
 	}) => {
 		await openAssignment(page, manualId, manualTitle)
 		const section = page.locator('.peer-review-allocation')
-		await expect(section.getByText('Add reviewers by hand from the peer reviews list.')).toBeVisible({
+		await expect(
+			section.getByText('Add reviewers by hand from the peer reviews list.'),
+		).toBeVisible({
 			timeout: 60_000,
 		})
-		await expect(section.getByRole('button', { name: 'Allocate reviewers' })).toHaveCount(0)
+		await expect(
+			section.getByRole('button', { name: 'Allocate reviewers' }),
+		).toHaveCount(0)
 	})
 
 	// @e2e assignments::pupils-and-assignments-without-peer-review-show-nothing
@@ -222,7 +240,9 @@ test.describe('assignments: hand-in status and peer review on the assignment pag
 		await openAssignment(page, plainId, plainTitle)
 		await page.waitForLoadState('networkidle').catch(() => {})
 		// The teacher's hand-in status is there, the peer review section is not.
-		await expect(page.locator('.hand-in-status')).toBeVisible({ timeout: 60_000 })
+		await expect(page.locator('.hand-in-status')).toBeVisible({
+			timeout: 60_000,
+		})
 		await expect(page.locator('.peer-review-allocation')).toHaveCount(0)
 
 		const pupilPage = await signInAs(browser, pupil)
@@ -230,7 +250,9 @@ test.describe('assignments: hand-in status and peer review on the assignment pag
 			await openAssignment(pupilPage, roundRobinId, roundRobinTitle)
 			await pupilPage.waitForLoadState('networkidle').catch(() => {})
 			await expect(pupilPage.locator('.peer-review-allocation')).toHaveCount(0)
-			await expect(pupilPage.getByRole('button', { name: 'Allocate reviewers' })).toHaveCount(0)
+			await expect(
+				pupilPage.getByRole('button', { name: 'Allocate reviewers' }),
+			).toHaveCount(0)
 		} finally {
 			await pupilPage.context().close()
 		}

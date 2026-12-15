@@ -84,9 +84,17 @@
 					<tr v-for="row in rows" :key="row.id || row.name">
 						<td>
 							<strong>{{ row.name }}</strong>
-							<span v-if="row.role" class="group-enrol__muted">{{ row.role }}</span>
+							<span v-if="row.role" class="group-enrol__muted">{{
+								row.role
+							}}</span>
 						</td>
-						<td>{{ row.outcome === 'enrolled' ? t('learniq', 'Already enrolled') : t('learniq', 'Is enrolled') }}</td>
+						<td>
+							{{
+								row.outcome === 'enrolled'
+									? t('learniq', 'Already enrolled')
+									: t('learniq', 'Is enrolled')
+							}}
+						</td>
 					</tr>
 				</tbody>
 			</table>
@@ -96,7 +104,14 @@
 			<CnDialogActions
 				:saving="busy"
 				:canSubmit="canSend"
-				:confirmLabel="n('learniq', 'Enrol %n employee', 'Enrol %n employees', preview.toEnrol || 0)"
+				:confirmLabel="
+					n(
+						'learniq',
+						'Enrol %n employee',
+						'Enrol %n employees',
+						preview.toEnrol || 0,
+					)
+				"
 				:cancelLabel="t('learniq', 'Cancel')"
 				@cancel="$emit('close')"
 				@submit="enrol" />
@@ -110,7 +125,12 @@ import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'
 import { NcSelect, NcTextField } from '@nextcloud/vue'
 import DialogNoticeFallback from './DialogNoticeFallback.vue'
-import { ENROL_AUDIENCES, groupEnrolBody, groupEnrolCanSend, groupEnrolPreviewParams } from './dialogBodies.js'
+import {
+	ENROL_AUDIENCES,
+	groupEnrolBody,
+	groupEnrolCanSend,
+	groupEnrolPreviewParams,
+} from './dialogBodies.js'
 import { dialogNoticeProps, requestRefusal } from './dialogNotice.js'
 import { announceSaved, readObject } from './dialogRequests.js'
 
@@ -120,7 +140,14 @@ const ASSIGN_URL = '/apps/learniq/api/compliance/regulations/{id}/assign'
 export default {
 	name: 'GroupEnrolDialog',
 
-	components: { CnChoiceCards, CnDialog, CnDialogActions, DialogNoticeFallback, NcSelect, NcTextField },
+	components: {
+		CnChoiceCards,
+		CnDialog,
+		CnDialogActions,
+		DialogNoticeFallback,
+		NcSelect,
+		NcTextField,
+	},
 
 	props: {
 		/** The Regulation's uuid. */
@@ -150,11 +177,26 @@ export default {
 		 */
 		kindOptions() {
 			const cards = {
-				section: [this.t('learniq', 'A section'), this.t('learniq', 'Everyone in the section')],
-				team: [this.t('learniq', 'A team'), this.t('learniq', 'Everyone in the team')],
-				'hr-function': [this.t('learniq', 'An HR function'), this.t('learniq', 'For example all mentors')],
+				section: [
+					this.t('learniq', 'A section'),
+					this.t('learniq', 'Everyone in the section'),
+				],
+
+				team: [
+					this.t('learniq', 'A team'),
+					this.t('learniq', 'Everyone in the team'),
+				],
+
+				'hr-function': [
+					this.t('learniq', 'An HR function'),
+					this.t('learniq', 'For example all mentors'),
+				],
 			}
-			return ENROL_AUDIENCES.map((value) => ({ value, label: cards[value][0], description: cards[value][1] }))
+			return ENROL_AUDIENCES.map((value) => ({
+				value,
+				label: cards[value][0],
+				description: cards[value][1],
+			}))
 		},
 
 		/**
@@ -162,7 +204,11 @@ export default {
 		 * @spec openspec/specs/compliance-audit/spec.md
 		 */
 		audienceLabel() {
-			return { section: this.t('learniq', 'Section'), team: this.t('learniq', 'Team'), 'hr-function': this.t('learniq', 'HR function') }[this.audienceKind]
+			return {
+				section: this.t('learniq', 'Section'),
+				team: this.t('learniq', 'Team'),
+				'hr-function': this.t('learniq', 'HR function'),
+			}[this.audienceKind]
 		},
 
 		/**
@@ -255,13 +301,26 @@ export default {
 			this.loading = true
 			this.notice = null
 			try {
-				const { data } = await axios.get(generateUrl(`${ASSIGN_URL}/preview`, { id: this.objectId }), {
-					params: groupEnrolPreviewParams(this.audienceKind, this.audience),
-				})
+				const { data } = await axios.get(
+					generateUrl(`${ASSIGN_URL}/preview`, { id: this.objectId }),
+					{
+						params: groupEnrolPreviewParams(
+							this.audienceKind,
+							this.audience,
+						),
+					},
+				)
 				this.preview = data ?? {}
 			} catch (error) {
 				this.preview = {}
-				this.notice = requestRefusal(error, this.t('learniq', 'No preview.'), this.t('learniq', 'Who this enrols could not be read, so nothing can be sent yet.'))
+				this.notice = requestRefusal(
+					error,
+					this.t('learniq', 'No preview.'),
+					this.t(
+						'learniq',
+						'Who this enrols could not be read, so nothing can be sent yet.',
+					),
+				)
 			} finally {
 				this.loading = false
 			}
@@ -279,12 +338,24 @@ export default {
 			try {
 				const { data } = await axios.post(
 					generateUrl(ASSIGN_URL, { id: this.objectId }),
-					groupEnrolBody({ audienceKind: this.audienceKind, audience: this.audience, dueDate: this.dueDate, message: this.message }),
+					groupEnrolBody({
+						audienceKind: this.audienceKind,
+						audience: this.audience,
+						dueDate: this.dueDate,
+						message: this.message,
+					}),
 				)
-				announceSaved('learniq:regulation:group-enrolled', { regulationId: this.objectId, result: data })
+				announceSaved('learniq:regulation:group-enrolled', {
+					regulationId: this.objectId,
+					result: data,
+				})
 				this.$emit('close')
 			} catch (error) {
-				this.notice = requestRefusal(error, this.t('learniq', 'Not enrolled.'), this.t('learniq', 'The group could not be enrolled.'))
+				this.notice = requestRefusal(
+					error,
+					this.t('learniq', 'Not enrolled.'),
+					this.t('learniq', 'The group could not be enrolled.'),
+				)
 			} finally {
 				this.busy = false
 			}
