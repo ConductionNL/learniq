@@ -21,7 +21,10 @@
 			{{ t('learniq', 'No part of a course day waits for its attendance.') }}
 		</p>
 		<ul v-else class="course-day-parts__list">
-			<li v-for="notice in notices" :key="notice.sessionId" class="course-day-parts__item">
+			<li
+				v-for="notice in notices"
+				:key="notice.sessionId"
+				class="course-day-parts__item">
 				<strong>{{ notice.title }}</strong>
 				<span>{{ dueLine(notice.due) }}</span>
 				<span v-if="notice.earlier">{{ earlierLine(notice.earlier) }}</span>
@@ -106,9 +109,21 @@ export default {
 
 			this.loading = true
 			try {
-				const params = appendFilter(new URLSearchParams({ _limit: String(SESSION_LIMIT) }), this.filter)
-				const response = await axios.get(generateUrl('/apps/openregister/api/objects/learniq/Session?' + params.toString()))
-				const rows = Array.isArray(response.data?.results) ? response.data.results : (Array.isArray(response.data) ? response.data : [])
+				const params = appendFilter(
+					new URLSearchParams({ _limit: String(SESSION_LIMIT) }),
+					this.filter,
+				)
+				const response = await axios.get(
+					generateUrl(
+						'/apps/openregister/api/objects/learniq/Session?'
+							+ params.toString(),
+					),
+				)
+				const rows = Array.isArray(response.data?.results)
+					? response.data.results
+					: Array.isArray(response.data)
+						? response.data
+						: []
 				const notices = []
 				for (const session of sessionsWithPartsToday(rows, new Date())) {
 					const notice = await this.noticeFor(session)
@@ -139,9 +154,21 @@ export default {
 			}
 
 			try {
-				const response = await axios.get(generateUrl('/apps/learniq/api/course-days/sessions/{sessionId}/parts', { sessionId }))
+				const response = await axios.get(
+					generateUrl(
+						'/apps/learniq/api/course-days/sessions/{sessionId}/parts',
+						{ sessionId },
+					),
+				)
 				const notice = partDueNotice(response.data)
-				return notice ? { ...notice, sessionId, title: session.title || '', route: rollCallRoute(session) } : null
+				return notice
+					? {
+							...notice,
+							sessionId,
+							title: session.title || '',
+							route: rollCallRoute(session),
+						}
+					: null
 			} catch {
 				return null
 			}
@@ -155,7 +182,10 @@ export default {
 		dueLine(due) {
 			return due === 'morning'
 				? this.t('learniq', 'The morning has begun. Fill in the attendance.')
-				: this.t('learniq', 'The afternoon has begun. Fill in the attendance.')
+				: this.t(
+						'learniq',
+						'The afternoon has begun. Fill in the attendance.',
+					)
 		},
 
 		/**
@@ -164,7 +194,10 @@ export default {
 		 * @spec exclude Presentation-only sentence lookup.
 		 */
 		earlierLine(earlier) {
-			return this.t('learniq', 'This morning there were {there} of {of}', { there: earlier.there, of: earlier.of })
+			return this.t('learniq', 'This morning there were {there} of {of}', {
+				there: earlier.there,
+				of: earlier.of,
+			})
 		},
 	},
 }

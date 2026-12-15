@@ -97,7 +97,15 @@ import axios from '@nextcloud/axios'
 import { translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
 import { NcButton, NcNoteCard, NcSelect } from '@nextcloud/vue'
-import { applyCellEdit, editableColumn, intakeRows, matrixColumns, rateRows, subjectRows, yearRows } from '../utils/enrolmentForecastMatrix.js'
+import {
+	applyCellEdit,
+	editableColumn,
+	intakeRows,
+	matrixColumns,
+	rateRows,
+	subjectRows,
+	yearRows,
+} from '../utils/enrolmentForecastMatrix.js'
 
 const OBJECTS = '/apps/openregister/api/objects/learniq/'
 
@@ -134,7 +142,9 @@ export default {
 		 */
 		rateColumns() {
 			return [
-				...matrixColumns([['programmeYear', t('learniq', 'Year'), 'string']]),
+				...matrixColumns([
+					['programmeYear', t('learniq', 'Year'), 'string'],
+				]),
 				editableColumn('upRate', t('learniq', 'Moves up')),
 				editableColumn('repeatRate', t('learniq', 'Repeats')),
 				editableColumn('leaveRate', t('learniq', 'Leaves')),

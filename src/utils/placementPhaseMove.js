@@ -15,7 +15,14 @@
 import { objectsUrl } from './customPages.js'
 
 /** The columns of the board, in order: the phases a placement can be in. */
-export const PLACEMENT_PHASES = ['searching', 'agreement', 'running', 'assessment', 'rounding-off', 'done']
+export const PLACEMENT_PHASES = [
+	'searching',
+	'agreement',
+	'running',
+	'assessment',
+	'rounding-off',
+	'done',
+]
 
 /**
  * The body of a manual move to a phase.
@@ -47,7 +54,10 @@ export function placementPhaseMover(http, urlOf = (url) => url) {
 			throw new Error('This placement cannot be moved: it has no id.')
 		}
 		const body = phaseMovePatch(String(value ?? toKey))
-		const { data } = await http.patch(urlOf(objectsUrl('bpv-placement', String(id))), body)
+		const { data } = await http.patch(
+			urlOf(objectsUrl('bpv-placement', String(id))),
+			body,
+		)
 		return data && typeof data === 'object' ? data : {}
 	}
 }

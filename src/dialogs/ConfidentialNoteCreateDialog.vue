@@ -28,7 +28,12 @@
 			<NcTextArea
 				v-model="form.note"
 				:label="t('learniq', 'Note')"
-				:helperText="t('learniq', 'What was discussed and agreed. Only you and the people you add can read it.')"
+				:helperText="
+					t(
+						'learniq',
+						'What was discussed and agreed. Only you and the people you add can read it.',
+					)
+				"
 				:disabled="busy"
 				required
 				rows="4"
@@ -37,7 +42,12 @@
 				v-model="form.participantIds"
 				:multiple="true"
 				:inputLabel="t('learniq', 'People with access (optional)')"
-				:helperText="t('learniq', 'Colleagues you add to this case. They can read the note, nothing else.')"
+				:helperText="
+					t(
+						'learniq',
+						'Colleagues you add to this case. They can read the note, nothing else.',
+					)
+				"
 				:disabled="busy" />
 			<div class="confidential-note__pair">
 				<NcSelect
@@ -53,7 +63,9 @@
 					v-model="form.destroyAfter"
 					type="date"
 					:label="t('learniq', 'Destroy after (optional)')"
-					:helperText="t('learniq', 'Keep a note no longer than the case needs.')"
+					:helperText="
+						t('learniq', 'Keep a note no longer than the case needs.')
+					"
 					:disabled="busy" />
 			</div>
 			<DialogNoticeFallback :notice="notice" />
@@ -77,20 +89,45 @@ import { NcSelect, NcTextArea, NcTextField } from '@nextcloud/vue'
 import DialogMissingFields from './DialogMissingFields.vue'
 import DialogNoticeFallback from './DialogNoticeFallback.vue'
 import DialogUserSelect from './DialogUserSelect.vue'
-import { canSaveConfidentialNote, confidentialNoteBody, missingConfidentialNoteFields } from './dialogBodies.js'
+import {
+	canSaveConfidentialNote,
+	confidentialNoteBody,
+	missingConfidentialNoteFields,
+} from './dialogBodies.js'
 import { dialogNoticeProps, requestRefusal } from './dialogNotice.js'
-import { announceSaved, callerTenant, createObject, currentUserId } from './dialogRequests.js'
+import {
+	announceSaved,
+	callerTenant,
+	createObject,
+	currentUserId,
+} from './dialogRequests.js'
 
 export default {
 	name: 'ConfidentialNoteCreateDialog',
 
-	components: { CnDialog, CnDialogActions, DialogMissingFields, DialogNoticeFallback, DialogUserSelect, NcSelect, NcTextArea, NcTextField },
+	components: {
+		CnDialog,
+		CnDialogActions,
+		DialogMissingFields,
+		DialogNoticeFallback,
+		DialogUserSelect,
+		NcSelect,
+		NcTextArea,
+		NcTextField,
+	},
 
 	emits: ['close'],
 
 	data() {
 		return {
-			form: { title: '', note: '', participantIds: [], status: 'open', destroyAfter: '' },
+			form: {
+				title: '',
+				note: '',
+				participantIds: [],
+				status: 'open',
+				destroyAfter: '',
+			},
+
 			busy: false,
 			notice: null,
 		}
@@ -148,11 +185,20 @@ export default {
 			this.busy = true
 			this.notice = null
 			try {
-				const note = await createObject('confidential-note', confidentialNoteBody(this.form, currentUserId(), callerTenant()))
-				announceSaved('learniq:confidential-note:created', { noteId: note?.id ?? '' })
+				const note = await createObject(
+					'confidential-note',
+					confidentialNoteBody(this.form, currentUserId(), callerTenant()),
+				)
+				announceSaved('learniq:confidential-note:created', {
+					noteId: note?.id ?? '',
+				})
 				this.$emit('close')
 			} catch (error) {
-				this.notice = requestRefusal(error, this.t('learniq', 'Not saved.'), this.t('learniq', 'The note could not be saved.'))
+				this.notice = requestRefusal(
+					error,
+					this.t('learniq', 'Not saved.'),
+					this.t('learniq', 'The note could not be saved.'),
+				)
 			} finally {
 				this.busy = false
 			}

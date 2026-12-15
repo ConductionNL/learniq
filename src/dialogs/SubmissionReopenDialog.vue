@@ -19,7 +19,13 @@
 		@closing="$emit('close')">
 		<div class="submission-reopen">
 			<p class="submission-reopen__intro">
-				{{ t('learniq', 'The hand-in goes back to draft. {name} gets a notification. No late penalty applies before this new date.', { name: learnerName || t('learniq', 'The pupil') }) }}
+				{{
+					t(
+						'learniq',
+						'The hand-in goes back to draft. {name} gets a notification. No late penalty applies before this new date.',
+						{ name: learnerName || t('learniq', 'The pupil') },
+					)
+				}}
 			</p>
 			<NcTextField
 				v-model="due"
@@ -63,7 +69,13 @@ export default {
 	emits: ['close'],
 
 	data() {
-		return { assignmentTitle: '', learnerName: '', due: '', busy: false, notice: null }
+		return {
+			assignmentTitle: '',
+			learnerName: '',
+			due: '',
+			busy: false,
+			notice: null,
+		}
 	},
 
 	computed: {
@@ -72,7 +84,9 @@ export default {
 		 * @spec openspec/specs/assignments/spec.md
 		 */
 		eyebrow() {
-			return [this.assignmentTitle, this.learnerName].filter(Boolean).join(', ')
+			return [this.assignmentTitle, this.learnerName]
+				.filter(Boolean)
+				.join(', ')
 		},
 
 		/**
@@ -102,16 +116,23 @@ export default {
 		try {
 			submission = await readObject('submission', this.objectId)
 		} catch (error) {
-			this.notice = requestRefusal(error, this.t('learniq', 'Not found.'), this.t('learniq', 'The hand-in could not be read.'))
+			this.notice = requestRefusal(
+				error,
+				this.t('learniq', 'Not found.'),
+				this.t('learniq', 'The hand-in could not be read.'),
+			)
 			return
 		}
 		const ref = (submission.learnerRefs ?? [])[0] || submission.learnerRef
 		const [assignment, learner] = await Promise.allSettled([
-			submission.assignmentId ? readObject('assignment', submission.assignmentId) : Promise.resolve({}),
+			submission.assignmentId
+				? readObject('assignment', submission.assignmentId)
+				: Promise.resolve({}),
 			ref ? readObject('learner-profile', ref) : Promise.resolve({}),
 		])
 		this.assignmentTitle = assignment.value?.title ?? ''
-		this.learnerName = profileName(learner.value) || (submission.learnerIds ?? [])[0] || ''
+		this.learnerName =
+			profileName(learner.value) || (submission.learnerIds ?? [])[0] || ''
 	},
 
 	methods: {
@@ -126,10 +147,16 @@ export default {
 			this.notice = null
 			try {
 				await runTransition(this.objectId, 'reopen', reopenData(this.due))
-				announceSaved('learniq:submission:reopened', { submissionId: this.objectId })
+				announceSaved('learniq:submission:reopened', {
+					submissionId: this.objectId,
+				})
 				this.$emit('close')
 			} catch (error) {
-				this.notice = requestRefusal(error, this.t('learniq', 'Not sent back.'), this.t('learniq', 'The hand-in could not be sent back.'))
+				this.notice = requestRefusal(
+					error,
+					this.t('learniq', 'Not sent back.'),
+					this.t('learniq', 'The hand-in could not be sent back.'),
+				)
 			} finally {
 				this.busy = false
 			}

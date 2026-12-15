@@ -138,18 +138,34 @@ export default {
 		widgets() {
 			return [
 				countTile('kpi-regulations', this.t('learniq', 'Regulations')),
-				countTile('kpi-attestations', this.t('learniq', 'Signed attestations')),
-				countTile('kpi-external-training', this.t('learniq', 'External training')),
-				customTile('department-compliance', this.t('learniq', 'Compliance per department')),
+				countTile(
+					'kpi-attestations',
+					this.t('learniq', 'Signed attestations'),
+				),
+				countTile(
+					'kpi-external-training',
+					this.t('learniq', 'External training'),
+				),
+				customTile(
+					'department-compliance',
+					this.t('learniq', 'Compliance per department'),
+				),
 				customTile('rule-coverage', this.t('learniq', 'Coverage per rule')),
-				outOfScopeTile('out-of-scope', this.t('learniq', 'No longer in scope'), {
-					learner: this.t('learniq', 'Learner'),
-					course: this.t('learniq', 'Course'),
-					regulation: this.t('learniq', 'Regulation'),
-					dueDate: this.t('learniq', 'Deadline'),
-					outOfScopeSince: this.t('learniq', 'Out of scope since'),
-					empty: this.t('learniq', 'No mandatory enrolment has fallen out of scope.'),
-				}),
+				outOfScopeTile(
+					'out-of-scope',
+					this.t('learniq', 'No longer in scope'),
+					{
+						learner: this.t('learniq', 'Learner'),
+						course: this.t('learniq', 'Course'),
+						regulation: this.t('learniq', 'Regulation'),
+						dueDate: this.t('learniq', 'Deadline'),
+						outOfScopeSince: this.t('learniq', 'Out of scope since'),
+						empty: this.t(
+							'learniq',
+							'No mandatory enrolment has fallen out of scope.',
+						),
+					},
+				),
 			]
 		},
 	},

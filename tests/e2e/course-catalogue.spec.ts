@@ -233,7 +233,12 @@ test.describe('course catalogue', () => {
 			const nav = page.locator('[data-testid="cn-nav"]')
 			const myLearning = nav
 				.getByRole('listitem')
-				.filter({ has: page.getByRole('link', { name: 'My learning', exact: true }) })
+				.filter({
+					has: page.getByRole('link', {
+						name: 'My learning',
+						exact: true,
+					}),
+				})
 				.first()
 			await myLearning
 				.getByRole('button', { name: 'Open menu' })

@@ -148,7 +148,9 @@ test.describe('work groups', () => {
 			await page.goto(`${APP}/my-work-groups`, {
 				waitUntil: 'domcontentloaded',
 			})
-			const set = page.getByTestId('cn-grouped-cards-group').filter({ hasText: setName })
+			const set = page
+				.getByTestId('cn-grouped-cards-group')
+				.filter({ hasText: setName })
 			await expect(set).toBeVisible({ timeout: 60_000 })
 
 			const full = set.getByTestId('cn-grouped-cards-item').filter({
@@ -228,7 +230,9 @@ test.describe('work groups', () => {
 			await page.goto(`${APP}/my-work-groups`, {
 				waitUntil: 'domcontentloaded',
 			})
-			const set = page.getByTestId('cn-grouped-cards-group').filter({ hasText: setName })
+			const set = page
+				.getByTestId('cn-grouped-cards-group')
+				.filter({ hasText: setName })
 			await expect(set).toBeVisible({ timeout: 60_000 })
 			const five = set.getByTestId('cn-grouped-cards-item').filter({
 				hasText: 'Groep 5',

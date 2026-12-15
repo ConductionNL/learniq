@@ -148,11 +148,13 @@ test.describe('double marking', () => {
 		})
 		const submissions: string[] = []
 		for (const who of ['a', 'b', 'c']) {
-			submissions.push(await fx.object('submission', {
-				assignmentId,
-				learnerIds: [`r5-alloc-${who}-${fx.run}`],
-				lifecycle: 'submitted',
-			}))
+			submissions.push(
+				await fx.object('submission', {
+					assignmentId,
+					learnerIds: [`r5-alloc-${who}-${fx.run}`],
+					lifecycle: 'submitted',
+				}),
+			)
 		}
 
 		const allocate = async (): Promise<void> => {
@@ -169,22 +171,32 @@ test.describe('double marking', () => {
 					.click({ timeout: 30_000 })
 			}
 			// The hand-in stays empty: every hand-in gets both markers.
-			await teacher.getByRole('button', { name: 'Allocate', exact: true }).click()
+			await teacher
+				.getByRole('button', { name: 'Allocate', exact: true })
+				.click()
 		}
 
 		await allocate()
-		await expect(teacher.getByText('6 marks allocated.')).toBeVisible({ timeout: 30_000 })
+		await expect(teacher.getByText('6 marks allocated.')).toBeVisible({
+			timeout: 30_000,
+		})
 		for (const id of submissions) {
 			const saved = await fx.read('submission', id)
-			expect([...(saved.markerIds ?? [])].sort()).toEqual([first.id, second.id].sort())
+			expect([...(saved.markerIds ?? [])].sort()).toEqual(
+				[first.id, second.id].sort(),
+			)
 			const marks = await fx.find('submission-mark', { submissionId: id })
 			for (const m of marks) fx.adopt('submission-mark', String(m.id))
-			expect(marks.map((m) => m.markerId).sort()).toEqual([first.id, second.id].sort())
+			expect(marks.map((m) => m.markerId).sort()).toEqual(
+				[first.id, second.id].sort(),
+			)
 		}
 
 		// Running it again adds no second row for either marker.
 		await allocate()
-		await expect(teacher.getByText('0 marks allocated.')).toBeVisible({ timeout: 30_000 })
+		await expect(teacher.getByText('0 marks allocated.')).toBeVisible({
+			timeout: 30_000,
+		})
 		for (const id of submissions) {
 			const marks = await fx.find('submission-mark', { submissionId: id })
 			expect(marks).toHaveLength(2)

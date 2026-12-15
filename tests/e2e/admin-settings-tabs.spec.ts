@@ -19,7 +19,9 @@ import { expect, test } from './fixtures.ts'
 const PAGE = '/index.php/settings/admin/learniq'
 
 test.describe('admin settings tabs', () => {
-	test('the page opens on General with the version card first', async ({ loggedInPage: page }) => {
+	test('the page opens on General with the version card first', async ({
+		loggedInPage: page,
+	}) => {
 		await page.goto(PAGE)
 		const strip = page.getByRole('tablist')
 		await expect(strip).toBeVisible({ timeout: 30_000 })
@@ -27,16 +29,24 @@ test.describe('admin settings tabs', () => {
 		await expect(tabs.first()).toHaveAttribute('aria-selected', 'true')
 		await expect(tabs.first()).toHaveText(/General|Algemeen/)
 		await expect(tabs.last()).toHaveText(/Action authorization|Actierechten/)
-		await expect(page.getByText(/Version Information|Versie-informatie/).first()).toBeVisible()
+		await expect(
+			page.getByText(/Version Information|Versie-informatie/).first(),
+		).toBeVisible()
 	})
 
-	test('#menu opens the second tab, a reload keeps it and General leaves it', async ({ loggedInPage: page }) => {
+	test('#menu opens the second tab, a reload keeps it and General leaves it', async ({
+		loggedInPage: page,
+	}) => {
 		await page.goto(`${PAGE}#menu`)
 		const menu = page.getByRole('tab', { name: /^(Menu)$/ })
-		await expect(menu).toHaveAttribute('aria-selected', 'true', { timeout: 30_000 })
+		await expect(menu).toHaveAttribute('aria-selected', 'true', {
+			timeout: 30_000,
+		})
 		await expect(page.locator('#section-menu-structure')).toBeVisible()
 		await page.reload()
-		await expect(menu).toHaveAttribute('aria-selected', 'true', { timeout: 30_000 })
+		await expect(menu).toHaveAttribute('aria-selected', 'true', {
+			timeout: 30_000,
+		})
 		await page.getByRole('tab', { name: /General|Algemeen/ }).click()
 		await expect(page).toHaveURL(/#general$/)
 		await expect(page.locator('#section-menu-structure')).toHaveCount(0)
@@ -51,7 +61,9 @@ test.describe('admin settings tabs', () => {
 		expect(axe.violations).toEqual([])
 	})
 
-	test('an old ?tab= link lands on its tab with #<id>', async ({ loggedInPage: page }) => {
+	test('an old ?tab= link lands on its tab with #<id>', async ({
+		loggedInPage: page,
+	}) => {
 		await page.goto(`${PAGE}?tab=lti#section-lti`)
 		await expect(page).toHaveURL(/learniq#lti$/, { timeout: 30_000 })
 		await expect(page.locator('#section-lti')).toBeVisible()
