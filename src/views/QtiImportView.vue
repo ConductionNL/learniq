@@ -32,7 +32,9 @@
 				<NcNoteCard v-if="result" type="success">
 					{{ summary }}
 				</NcNoteCard>
-				<ul v-if="result && warnings.length > 0" class="qti-import__warnings">
+				<ul
+					v-if="result && warnings.length > 0"
+					class="qti-import__warnings">
 					<li v-for="(warning, index) in warnings" :key="index">
 						{{ warning }}
 					</li>

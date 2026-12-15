@@ -44,7 +44,8 @@ interface QtiExportServiceInterface {
 	 *
 	 * @return string Raw ZIP bytes.
 	 *
-	 * @throws \RuntimeException When the ItemBank does not exist.
+	 * @throws \OCP\AppFramework\Db\DoesNotExistException When the ItemBank id names no object.
+	 * @throws \RuntimeException When the ItemBank cannot be exported.
 	 *
 	 * @spec openspec/changes/archive/2026-07-16-course-package-import-export/specs/assessment/spec.md#scenario-exporting-an-itembank-produces-a-valid-qti-30-package
 	 * @spec openspec/specs/assessment/spec.md#requirement-itembank-exports-its-items-as-a-qti-21-package

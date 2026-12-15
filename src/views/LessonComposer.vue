@@ -69,7 +69,12 @@
 			</p>
 
 			<header class="lesson-composer__header">
-				<CnPageHeader :title="t('learniq', 'Compose lesson: {name}', { name: lesson.name || '' })" />
+				<CnPageHeader
+					:title="
+						t('learniq', 'Compose lesson: {name}', {
+							name: lesson.name || '',
+						})
+					" />
 				<div class="lesson-composer__header-actions">
 					<button class="button-vue" @click="goBack">
 						{{ t('learniq', 'Back to builder') }}
@@ -123,10 +128,14 @@
 							variant="tertiary"
 							:disabled="!(block.text || '').trim()"
 							:aria-label="
-								t('learniq', 'Rewrite {type} block {position} in simpler words', {
-									type: blockTypeLabel(block.type),
-									position,
-								})
+								t(
+									'learniq',
+									'Rewrite {type} block {position} in simpler words',
+									{
+										type: blockTypeLabel(block.type),
+										position,
+									},
+								)
 							"
 							@click="simplifyBlock(block)">
 							<template #icon>
@@ -153,7 +162,11 @@
 						</p>
 						<CnMarkdownEditor
 							:value="block.text || ''"
-							:aria-label="t('learniq', 'Teacher note in block {position}', { position })"
+							:aria-label="
+								t('learniq', 'Teacher note in block {position}', {
+									position,
+								})
+							"
 							:rows="4"
 							@input="(v) => update({ text: v })" />
 					</template>
@@ -165,13 +178,21 @@
 							:reduce="(opt) => opt.id"
 							:inputLabel="t('learniq', 'Material')"
 							@update:modelValue="(v) => update({ materialId: v })" />
-						<NcButton :disabled="pickingFile" @click="pickAndCreateMaterial(update)">
+						<NcButton
+							:disabled="pickingFile"
+							@click="pickAndCreateMaterial(update)">
 							{{ t('learniq', 'Upload a new file…') }}
 						</NcButton>
-						<NcButton v-if="openMaterialEnabled" variant="secondary" data-testid="open-material-open" @click="openMaterialSearch(update)">
+						<NcButton
+							v-if="openMaterialEnabled"
+							variant="secondary"
+							data-testid="open-material-open"
+							@click="openMaterialSearch(update)">
 							{{ t('learniq', 'Search open learning material') }}
 						</NcButton>
-						<MaterialAttribution v-if="materialById(block.materialId)" :material="materialById(block.materialId)" />
+						<MaterialAttribution
+							v-if="materialById(block.materialId)"
+							:material="materialById(block.materialId)" />
 					</template>
 
 					<template #block-quiz="{ block, update }">
@@ -180,7 +201,9 @@
 							:options="assessmentOptions"
 							:reduce="(opt) => opt.id"
 							:inputLabel="t('learniq', 'Assessment')"
-							@update:modelValue="(v) => update({ assessmentId: v })" />
+							@update:modelValue="
+								(v) => update({ assessmentId: v })
+							" />
 					</template>
 
 					<template #block-assignment="{ block, update }">
@@ -189,7 +212,9 @@
 							:options="assignmentOptions"
 							:reduce="(opt) => opt.id"
 							:inputLabel="t('learniq', 'Assignment')"
-							@update:modelValue="(v) => update({ assignmentId: v })" />
+							@update:modelValue="
+								(v) => update({ assignmentId: v })
+							" />
 					</template>
 
 					<template #block-ltiTool="{ block, update }">
@@ -198,7 +223,9 @@
 							:options="ltiToolPlacementOptions"
 							:reduce="(opt) => opt.id"
 							:inputLabel="t('learniq', 'LTI tool placement')"
-							@update:modelValue="(v) => update({ ltiToolPlacementId: v })" />
+							@update:modelValue="
+								(v) => update({ ltiToolPlacementId: v })
+							" />
 					</template>
 				</CnBlockListEditor>
 			</CnDetailCard>
@@ -224,7 +251,7 @@
 				@off="assistOff = true" />
 		</template>
 		<OpenMaterialSearchModal
-v-if="openMaterialUpdate"
+			v-if="openMaterialUpdate"
 			:target="{ lessonId }"
 			:targetLabel="lesson ? lesson.title : ''"
 			@added="onOpenMaterialAdded"
@@ -234,7 +261,12 @@ v-if="openMaterialUpdate"
 </template>
 
 <script>
-import { CnBlockListEditor, CnDetailCard, CnMarkdownEditor, CnPageHeader } from '@conduction/nextcloud-vue'
+import {
+	CnBlockListEditor,
+	CnDetailCard,
+	CnMarkdownEditor,
+	CnPageHeader,
+} from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { getFilePickerBuilder } from '@nextcloud/dialogs'
 import { generateUrl } from '@nextcloud/router'
@@ -402,7 +434,10 @@ export default {
 				discard: this.t('learniq', 'Discard'),
 				kept: this.t('learniq', 'AI draft kept.'),
 				discarded: this.t('learniq', 'AI draft discarded.'),
-				moved: this.t('learniq', 'Block moved to position {position} of {total}'),
+				moved: this.t(
+					'learniq',
+					'Block moved to position {position} of {total}',
+				),
 			}
 		},
 
@@ -561,10 +596,7 @@ export default {
 						'Material',
 						`lessonId=${this.lessonId}&_limit=200`,
 					),
-					this.fetchList(
-						'exam',
-						`courseId=${this.courseId}&_limit=200`,
-					),
+					this.fetchList('exam', `courseId=${this.courseId}&_limit=200`),
 					this.fetchList(
 						'Assignment',
 						`courseId=${this.courseId}&_limit=200`,
@@ -573,10 +605,7 @@ export default {
 						'lti-tool-placement',
 						`courseId=${this.courseId}&_limit=200`,
 					),
-					this.fetchList(
-						'Lesson',
-						`courseId=${this.courseId}&_limit=500`,
-					),
+					this.fetchList('Lesson', `courseId=${this.courseId}&_limit=500`),
 				])
 				this.materials = materials
 				this.assessments = assessments
@@ -683,8 +712,6 @@ export default {
 			)
 		},
 
-
-
 		/**
 		 * Add a goal the AI help suggested to the lesson; saved with the next save.
 		 *
@@ -745,7 +772,9 @@ export default {
 		 */
 		async fetchObject(schema, objId) {
 			return readRequiredObject(
-				generateUrl(`/apps/openregister/api/objects/learniq/${schema}/${objId}`),
+				generateUrl(
+					`/apps/openregister/api/objects/learniq/${schema}/${objId}`,
+				),
 				`${schema} fetch failed`,
 			)
 		},
@@ -765,7 +794,9 @@ export default {
 		 */
 		async fetchList(schema, query) {
 			return lookupList(
-				generateUrl(`/apps/openregister/api/objects/learniq/${schema}?${query}`),
+				generateUrl(
+					`/apps/openregister/api/objects/learniq/${schema}?${query}`,
+				),
 			)
 		},
 
@@ -789,7 +820,6 @@ export default {
 			)
 		},
 
-
 		/**
 		 * Human-readable label for a block type.
 		 *
@@ -808,10 +838,6 @@ export default {
 			}
 			return labels[type] ?? type
 		},
-
-
-
-
 
 		/**
 		 * The `blocks` array as the Lesson schema will accept it: the required
@@ -942,10 +968,6 @@ export default {
 			this.nextStepDirty = true
 			this.saveDone = false
 		},
-
-
-
-
 
 		/**
 		 * Open the NC Files picker, then create a new Material for the

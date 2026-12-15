@@ -31,8 +31,8 @@ const DAY = 24 * 60 * 60 * 1000
 async function listedComponents(api: APIRequestContext): Promise<string[]> {
 	const res = await api.get(`${OBJECTS}/learniq/grade-entry?_limit=200`)
 	expect(res.status(), await res.text()).toBe(200)
-	return ((await res.json()).results ?? []).map(
-		(g: Record<string, unknown>) => String(g.componentId),
+	return ((await res.json()).results ?? []).map((g: Record<string, unknown>) =>
+		String(g.componentId),
 	)
 }
 
@@ -94,7 +94,10 @@ test.describe('a learner reads a grade once it is released', () => {
 
 		const byId = await api.get(`${OBJECTS}/learniq/grade-entry/${ids.tomorrow}`)
 		const body = byId.ok() ? await byId.json() : null
-		expect(body?.value, 'reading the held-back grade by id returns no grade').toBeUndefined()
+		expect(
+			body?.value,
+			'reading the held-back grade by id returns no grade',
+		).toBeUndefined()
 		await api.dispose()
 	})
 

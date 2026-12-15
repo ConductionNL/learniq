@@ -29,7 +29,8 @@ const PO_CREDENTIAL = 'ee010025-0000-4000-8000-000000000001'
 /** How many objects the shipped po descriptor carries. */
 function poObjects(): number {
 	const data = JSON.parse(readFileSync(PO_FILE, 'utf8'))
-	const objects: Record<string, unknown[]> = data['x-openregister'].seedData.objects
+	const objects: Record<string, unknown[]> =
+		data['x-openregister'].seedData.objects
 	return Object.values(objects).reduce((sum, rows) => sum + rows.length, 0)
 }
 
@@ -52,7 +53,9 @@ test.describe('the Load button on the primary school card', () => {
 	test('imports the po set and answers with its object count', async ({
 		loggedInPage: page,
 	}) => {
-		await page.goto(`${APP}/?setup=example-set`, { waitUntil: 'domcontentloaded' })
+		await page.goto(`${APP}/?setup=example-set`, {
+			waitUntil: 'domcontentloaded',
+		})
 		const wizard = page
 			.getByRole('dialog')
 			.filter({ has: page.locator('.cn-stepper__item') })
@@ -61,15 +64,15 @@ test.describe('the Load button on the primary school card', () => {
 			wizard.locator('[data-step-id="example-set"][aria-current="step"]'),
 		).toBeVisible()
 
-		const card = wizard
-			.locator('.cn-choice-cards__cell')
-			.filter({ has: page.locator('input.cn-choice-cards__input[value="po"]') })
+		const card = wizard.locator('.cn-choice-cards__cell').filter({
+			has: page.locator('input.cn-choice-cards__input[value="po"]'),
+		})
 		await expect(card).toHaveCount(1)
 
 		const loaded = page.waitForResponse(
 			(res) =>
-				res.request().method() === 'POST' &&
-				res.url().includes('/api/setup/action/load-example-set'),
+				res.request().method() === 'POST'
+				&& res.url().includes('/api/setup/action/load-example-set'),
 			{ timeout: 14 * 60_000 },
 		)
 		await card.getByTestId('cn-setup-load-dataset').click()

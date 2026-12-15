@@ -15,22 +15,30 @@
 		:open="true"
 		:name="t('learniq', 'Search open learning material')"
 		:eyebrow="t('learniq', 'Learning material')"
-		:subtitle="t('learniq', 'From Edurep by Kennisnet: Wikiwijs, Schooltv, SURFsharekit and more. What you add joins the materials of this course, with its licence and makers.')"
+		:subtitle="
+			t(
+				'learniq',
+				'From Edurep by Kennisnet: Wikiwijs, Schooltv, SURFsharekit and more. What you add joins the materials of this course, with its licence and makers.',
+			)
+		"
 		width="browse"
 		size="large"
 		data-testid="open-material-search"
 		@closing="$emit('close')">
 		<OpenMaterialDetail
-v-if="detail"
+			v-if="detail"
 			:record="detail"
 			:targetLabel="targetLabel"
 			:busy="busy"
 			@back="detail = null"
 			@add="add" />
 		<div v-else class="open-material-search">
-			<form role="search" class="open-material-search__bar" @submit.prevent="search(1)">
+			<form
+				role="search"
+				class="open-material-search__bar"
+				@submit.prevent="search(1)">
 				<NcTextField
-v-model="query"
+					v-model="query"
 					type="search"
 					:label="t('learniq', 'Search in Edurep')"
 					:placeholder="t('learniq', 'Search by topic, title or maker')"
@@ -44,39 +52,52 @@ v-model="query"
 				{{ refusal }}
 			</NcNoteCard>
 			<div class="open-material-search__columns">
-				<aside class="open-material-search__filters" :aria-label="t('learniq', 'Filters')">
-					<fieldset v-for="group in facetGroups" :key="group.filter" class="open-material-search__facet">
+				<aside
+					class="open-material-search__filters"
+					:aria-label="t('learniq', 'Filters')">
+					<fieldset
+						v-for="group in facetGroups"
+						:key="group.filter"
+						class="open-material-search__facet">
 						<legend>{{ group.title }}</legend>
 						<NcCheckboxRadioSwitch
-v-for="row in group.rows"
+							v-for="row in group.rows"
 							:key="group.filter + row.value"
 							:modelValue="isOn(group.filter, row)"
 							:disabled="!row.filterable || loading"
 							@update:modelValue="toggle(group.filter, row)">
-							{{ row.label }} <span class="open-material-search__facet-count">{{ row.count }}</span>
+							{{ row.label }}
+							<span class="open-material-search__facet-count">{{
+								row.count
+							}}</span>
 						</NcCheckboxRadioSwitch>
 					</fieldset>
 					<p class="open-material-search__hint">
-						{{ t('learniq', 'Your school profile sets the level. KlasCement (Flanders) is off by default.') }}
+						{{
+							t(
+								'learniq',
+								'Your school profile sets the level. KlasCement (Flanders) is off by default.',
+							)
+						}}
 					</p>
 				</aside>
 				<div class="open-material-search__results">
 					<OpenMaterialState
-v-if="state !== 'results'"
+						v-if="state !== 'results'"
 						:state="state"
 						:query="searched"
 						:suggestions="suggestions"
 						@action="onStateAction" />
 					<template v-else>
 						<OpenMaterialResultCard
-v-for="record in records"
+							v-for="record in records"
 							:key="record.sourceId"
 							:record="record"
 							:busy="busy"
 							@add="add"
 							@details="detail = $event" />
 						<CnPagination
-variant="board"
+							variant="board"
 							:currentPage="page"
 							:totalPages="totalPages"
 							:totalItems="total"
@@ -94,16 +115,42 @@ import { CnDialog, CnPagination } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { showSuccess } from '@nextcloud/dialogs'
 import { generateUrl } from '@nextcloud/router'
-import { NcButton, NcCheckboxRadioSwitch, NcNoteCard, NcTextField } from '@nextcloud/vue'
+import {
+	NcButton,
+	NcCheckboxRadioSwitch,
+	NcNoteCard,
+	NcTextField,
+} from '@nextcloud/vue'
 import OpenMaterialDetail from '../components/openMaterial/OpenMaterialDetail.vue'
 import OpenMaterialResultCard from '../components/openMaterial/OpenMaterialResultCard.vue'
 import OpenMaterialState from '../components/openMaterial/OpenMaterialState.vue'
-import { addMaterial, collectionName, facetRows, FILTER_KEYS, formatName, levelName, licenceLabel, loadPanel, searchMaterial, toggledValues } from '../services/openMaterial.js'
+import {
+	addMaterial,
+	collectionName,
+	facetRows,
+	FILTER_KEYS,
+	formatName,
+	levelName,
+	licenceLabel,
+	loadPanel,
+	searchMaterial,
+	toggledValues,
+} from '../services/openMaterial.js'
 
 export default {
 	name: 'OpenMaterialSearchModal',
 
-	components: { CnDialog, CnPagination, NcButton, NcCheckboxRadioSwitch, NcNoteCard, NcTextField, OpenMaterialDetail, OpenMaterialResultCard, OpenMaterialState },
+	components: {
+		CnDialog,
+		CnPagination,
+		NcButton,
+		NcCheckboxRadioSwitch,
+		NcNoteCard,
+		NcTextField,
+		OpenMaterialDetail,
+		OpenMaterialResultCard,
+		OpenMaterialState,
+	},
 
 	props: {
 		/** Where a result is added: `{ lessonId }` or `{ courseId }`. */
@@ -174,9 +221,17 @@ export default {
 		 */
 		countText() {
 			if (this.state === 'idle' || this.state === 'down') {
-				return this.t('learniq', 'Edurep, about 495,000 Dutch-language materials')
+				return this.t(
+					'learniq',
+					'Edurep, about 495,000 Dutch-language materials',
+				)
 			}
-			return this.n('learniq', '%n result from Edurep', '%n results from Edurep', this.total)
+			return this.n(
+				'learniq',
+				'%n result from Edurep',
+				'%n results from Edurep',
+				this.total,
+			)
 		},
 
 		/**
@@ -188,12 +243,24 @@ export default {
 			if (!facets) {
 				return []
 			}
-			const titles = { levels: this.t('learniq', 'Level'), licenses: this.t('learniq', 'Licence'), collections: this.t('learniq', 'Collection'), formats: this.t('learniq', 'File type') }
-			return Object.keys(titles).map((filter) => ({
-				filter,
-				title: titles[filter],
-				rows: facetRows(facets, filter, this[FILTER_KEYS[filter]]).map((row) => ({ ...row, label: this.facetLabel(filter, row.value) })),
-			})).filter((group) => group.rows.length > 0)
+			const titles = {
+				levels: this.t('learniq', 'Level'),
+				licenses: this.t('learniq', 'Licence'),
+				collections: this.t('learniq', 'Collection'),
+				formats: this.t('learniq', 'File type'),
+			}
+			return Object.keys(titles)
+				.map((filter) => ({
+					filter,
+					title: titles[filter],
+					rows: facetRows(facets, filter, this[FILTER_KEYS[filter]]).map(
+						(row) => ({
+							...row,
+							label: this.facetLabel(filter, row.value),
+						}),
+					),
+				}))
+				.filter((group) => group.rows.length > 0)
 		},
 	},
 
@@ -245,8 +312,13 @@ export default {
 		 * @spec openspec/specs/open-learning-material/spec.md#requirement-the-search-panel-shows-results-with-facets-and-three-states
 		 */
 		async showSearch(keepFacets) {
-			const found = await searchMaterial(axios, generateUrl, { ...this.$data, facets: !keepFacets })
-			this.result = keepFacets ? { ...found, facets: this.result?.facets } : found
+			const found = await searchMaterial(axios, generateUrl, {
+				...this.$data,
+				facets: !keepFacets,
+			})
+			this.result = keepFacets
+				? { ...found, facets: this.result?.facets }
+				: found
 			this.state = this.total > 0 ? 'results' : 'empty'
 		},
 
@@ -261,11 +333,21 @@ export default {
 			this.busy = true
 			this.refusal = ''
 			try {
-				const material = await addMaterial(axios, generateUrl, { ...this.target, sourceId: record.sourceId, mode: record.decision?.mode || '' })
-				showSuccess(this.t('learniq', 'Added to the materials: {title}', { title: record.title }))
+				const material = await addMaterial(axios, generateUrl, {
+					...this.target,
+					sourceId: record.sourceId,
+					mode: record.decision?.mode || '',
+				})
+				showSuccess(
+					this.t('learniq', 'Added to the materials: {title}', {
+						title: record.title,
+					}),
+				)
 				this.$emit('added', material)
 			} catch (error) {
-				this.refusal = error?.response?.data?.reason || this.t('learniq', 'The material could not be added.')
+				this.refusal =
+					error?.response?.data?.reason
+					|| this.t('learniq', 'The material could not be added.')
 				this.detail = null
 			} finally {
 				this.busy = false
@@ -279,7 +361,9 @@ export default {
 		 * @spec openspec/specs/open-learning-material/spec.md#requirement-the-search-panel-shows-results-with-facets-and-three-states
 		 */
 		isOn(filter, row) {
-			const listed = row.values.some((value) => this[FILTER_KEYS[filter]].includes(value))
+			const listed = row.values.some((value) =>
+				this[FILTER_KEYS[filter]].includes(value),
+			)
 			return filter === 'levels' ? listed : !listed
 		},
 
@@ -292,7 +376,10 @@ export default {
 		 * @spec openspec/specs/open-learning-material/spec.md#requirement-the-search-panel-shows-results-with-facets-and-three-states
 		 */
 		toggle(filter, row) {
-			this[FILTER_KEYS[filter]] = toggledValues(this[FILTER_KEYS[filter]], row.values)
+			this[FILTER_KEYS[filter]] = toggledValues(
+				this[FILTER_KEYS[filter]],
+				row.values,
+			)
 			return this.search(1)
 		},
 
@@ -309,7 +396,12 @@ export default {
 				this.query = action.value
 			}
 			if (action.id === 'filters-off') {
-				Object.assign(this, { levels: [], excludeLicenses: [], excludeFormats: [], excludeCollections: [...this.collectionsOff] })
+				Object.assign(this, {
+					levels: [],
+					excludeLicenses: [],
+					excludeFormats: [],
+					excludeCollections: [...this.collectionsOff],
+				})
 			}
 			if (action.id === 'collections-on') {
 				this.excludeCollections = []
@@ -353,7 +445,9 @@ export default {
 		 * @spec openspec/specs/open-learning-material/spec.md#requirement-the-search-panel-shows-results-with-facets-and-three-states
 		 */
 		collectionFacetLabel(value) {
-			return value === 'KlasCement' ? this.t('learniq', 'KlasCement (Flanders)') : collectionName(value)
+			return value === 'KlasCement'
+				? this.t('learniq', 'KlasCement (Flanders)')
+				: collectionName(value)
 		},
 
 		/**
@@ -363,7 +457,12 @@ export default {
 		 * @spec openspec/specs/open-learning-material/spec.md#requirement-the-search-panel-shows-results-with-facets-and-three-states
 		 */
 		formatFacetLabel(value) {
-			return { webpage: this.t('learniq', 'Webpage'), video: this.t('learniq', 'Video') }[formatName(value)] || formatName(value)
+			return (
+				{
+					webpage: this.t('learniq', 'Webpage'),
+					video: this.t('learniq', 'Video'),
+				}[formatName(value)] || formatName(value)
+			)
 		},
 
 		/**
@@ -372,14 +471,16 @@ export default {
 		 * @spec exclude presentation only
 		 */
 		levelLabel(code) {
-			return {
-				PO: this.t('learniq', 'Primary education'),
-				VO: this.t('learniq', 'Secondary education'),
-				SO: this.t('learniq', 'Special education'),
-				BVE: 'mbo',
-				HBO: 'hbo',
-				WO: 'wo',
-			}[code] || levelName(code)
+			return (
+				{
+					PO: this.t('learniq', 'Primary education'),
+					VO: this.t('learniq', 'Secondary education'),
+					SO: this.t('learniq', 'Special education'),
+					BVE: 'mbo',
+					HBO: 'hbo',
+					WO: 'wo',
+				}[code] || levelName(code)
+			)
 		},
 	},
 }
