@@ -9,6 +9,7 @@
  *
  * Covers:
  *   @e2e openspec/specs/attendance/spec.md#scenario-the-teacher-marks-one-pupil-late-and-one-absent-without-permission
+ *   @e2e openspec/specs/attendance/spec.md#scenario-a-teacher-marks-a-learner-late
  *   @e2e openspec/specs/attendance/spec.md#scenario-a-teacher-cannot-open-another-group
  *   @e2e openspec/specs/attendance/spec.md#scenario-a-coordinator-opens-any-group
  */
@@ -61,6 +62,7 @@ test.describe('the day register of a group', () => {
 	})
 
 	// @e2e openspec/specs/attendance/spec.md#scenario-the-teacher-marks-one-pupil-late-and-one-absent-without-permission
+	// @e2e openspec/specs/attendance/spec.md#scenario-a-teacher-marks-a-learner-late
 	test('the teacher marks one pupil late and one absent without permission', async ({
 		browser,
 	}) => {
