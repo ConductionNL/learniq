@@ -15,6 +15,7 @@
  *
  * @e2e attendance::a-teacher-shows-the-check-in-code-on-the-board
  * @e2e openspec/specs/attendance/spec.md#requirement-a-learner-checks-in-with-the-code
+ * @e2e openspec/specs/attendance/spec.md#scenario-a-learner-scans-the-code-at-the-start-of-the-lesson
  */
 import { expect, test } from './fixtures.ts'
 import { LiveFixtures, signInAs } from './live-fixtures.ts'
