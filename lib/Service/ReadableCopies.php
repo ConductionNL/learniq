@@ -124,6 +124,7 @@ class ReadableCopies implements ReadableCopiesInterface {
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-new-a-grade-names-its-subject-and-its-weight
 	 */
+	#[\Override]
 	public function covers(string $slug): bool {
 		return array_key_exists($slug, self::EMPTY);
 	}//end covers()
@@ -137,6 +138,7 @@ class ReadableCopies implements ReadableCopiesInterface {
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-new-a-grade-names-its-subject-and-its-weight
 	 */
+	#[\Override]
 	public function fields(string $slug): array {
 		return array_keys((self::EMPTY[$slug] ?? []));
 	}//end fields()
@@ -160,6 +162,7 @@ class ReadableCopies implements ReadableCopiesInterface {
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-guardian-menu-lists-each-child-with-its-group-and-teacher
 	 * @spec openspec/specs/bpv/spec.md#requirement-the-trainer-reads-whose-week-it-is
 	 */
+	#[\Override]
 	public function derive(string $slug, array $row): array {
 		if ($slug === 'grade-entry') {
 			return [

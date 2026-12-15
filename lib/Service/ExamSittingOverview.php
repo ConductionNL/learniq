@@ -86,6 +86,7 @@ class ExamSittingOverview implements ExamSittingOverviewInterface {
 	 *
 	 * @spec openspec/specs/exam-schedule/spec.md#requirement-accommodations-in-the-schedule
 	 */
+	#[\Override]
 	public function overview(string $sittingId): ?array {
 		$sitting = $this->sitting(sittingId: $sittingId);
 		if ($sitting === null) {
@@ -108,6 +109,7 @@ class ExamSittingOverview implements ExamSittingOverviewInterface {
 	 *
 	 * @spec openspec/specs/exam-schedule/spec.md#requirement-invigilator-assignment
 	 */
+	#[\Override]
 	public function availableInvigilators(string $sittingId): ?array {
 		$sitting = $this->sitting(sittingId: $sittingId);
 		if ($sitting === null) {
@@ -126,6 +128,7 @@ class ExamSittingOverview implements ExamSittingOverviewInterface {
 	 *
 	 * @spec openspec/specs/exam-schedule/spec.md#requirement-exam-periods-and-sittings
 	 */
+	#[\Override]
 	public function sitting(string $sittingId): ?array {
 		if ($sittingId === '') {
 			return null;
@@ -154,6 +157,7 @@ class ExamSittingOverview implements ExamSittingOverviewInterface {
 	 *
 	 * @spec openspec/specs/exam-schedule/spec.md#requirement-invigilator-assignment
 	 */
+	#[\Override]
 	public function bookedInvigilators(string $sittingId): array {
 		$places = $this->assignmentsByState(sittingId: $sittingId);
 
@@ -169,6 +173,7 @@ class ExamSittingOverview implements ExamSittingOverviewInterface {
 	 *
 	 * @spec openspec/specs/exam-schedule/spec.md#requirement-invigilator-assignment
 	 */
+	#[\Override]
 	public function coveringAvailability(array $sitting): array {
 		$start = strtotime((string)($sitting['startsAt'] ?? ''));
 		$end = strtotime((string)($sitting['endsAt'] ?? ''));

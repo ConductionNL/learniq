@@ -62,6 +62,7 @@ class RecomputeCurriculumCoverage extends Command {
 	 *
 	 * @spec openspec/specs/competency/spec.md#requirement-an-occ-command-fills-coverage-for-existing-data
 	 */
+	#[\Override]
 	protected function configure(): void {
 		$this->setName(name: 'learniq:curriculum-coverage:recompute');
 		$this->setDescription(description: 'Recompute curriculum coverage for every framework, or for one.');
@@ -83,6 +84,7 @@ class RecomputeCurriculumCoverage extends Command {
 	 *
 	 * @spec openspec/specs/competency/spec.md#requirement-an-occ-command-fills-coverage-for-existing-data
 	 */
+	#[\Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		$frameworkIds = $this->rollup->allFrameworkIds();
 		$one          = $input->getOption('framework');

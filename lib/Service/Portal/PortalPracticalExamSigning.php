@@ -122,6 +122,7 @@ class PortalPracticalExamSigning implements PortalPracticalExamSigningInterface 
 	 * @spec openspec/specs/exam-board/spec.md#requirement-a-practical-exam-result-needs-both-assessors
 	 * @spec openspec/specs/exam-board/spec.md#requirement-an-assessor-is-linked-to-an-exam-sitting-by-a-record
 	 */
+	#[\Override]
 	public function sign(string $assessorRef, string $trust, string $assessmentId): PortalOutcome {
 		return $this->guarded(
 			trust: $trust,

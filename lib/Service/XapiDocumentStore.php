@@ -137,6 +137,7 @@ class XapiDocumentStore implements XapiDocumentStoreInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-09-30-cmi5-xapi-lrs-ingest/tasks.md#8-xapi-state-and-agent-profile
 	 */
+	#[\Override]
 	public function get(array $key): ?array {
 		$row = $this->findRow(key: $key);
 		if ($row === null) {
@@ -158,6 +159,7 @@ class XapiDocumentStore implements XapiDocumentStoreInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-09-30-cmi5-xapi-lrs-ingest/tasks.md#8-xapi-state-and-agent-profile
 	 */
+	#[\Override]
 	public function put(array $key, string $contents, string $contentType, array $context): string {
 		$row = $this->row(key: $key, contents: $contents, contentType: $contentType, context: $context);
 		$this->objectService->saveObject(
@@ -185,6 +187,7 @@ class XapiDocumentStore implements XapiDocumentStoreInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-09-30-cmi5-xapi-lrs-ingest/tasks.md#8-xapi-state-and-agent-profile
 	 */
+	#[\Override]
 	public function merge(array $key, string $contents, array $context): string {
 		$posted = $this->codec->jsonObject(contents: $contents);
 		if ($posted === null) {
@@ -218,6 +221,7 @@ class XapiDocumentStore implements XapiDocumentStoreInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-09-30-cmi5-xapi-lrs-ingest/tasks.md#8-xapi-state-and-agent-profile
 	 */
+	#[\Override]
 	public function delete(array $key): void {
 		if ($this->findRow(key: $key) === null) {
 			return;
@@ -243,6 +247,7 @@ class XapiDocumentStore implements XapiDocumentStoreInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-09-30-cmi5-xapi-lrs-ingest/tasks.md#8-xapi-state-and-agent-profile
 	 */
+	#[\Override]
 	public function listIds(array $key, string $since): array {
 		$after = null;
 		if ($since !== '') {
@@ -271,6 +276,7 @@ class XapiDocumentStore implements XapiDocumentStoreInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-09-30-cmi5-xapi-lrs-ingest/tasks.md#8-xapi-state-and-agent-profile
 	 */
+	#[\Override]
 	public function deleteAll(array $key): void {
 		foreach ($this->rowsUnder(key: $key) as $row) {
 			$this->objectService->deleteObject(

@@ -94,6 +94,7 @@ class ConcernReportReporterStamp implements IEventListener {
 	 *
 	 * @spec openspec/changes/support-confidential-concern-report/specs/confidential-counsel/spec.md#requirement-the-server-decides-who-filed-a-report
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		$write = SchemaWrite::of(event: $event, schemaResolver: $this->schemaResolver);
 		if ($write === null || $write->slug !== self::SCHEMA) {

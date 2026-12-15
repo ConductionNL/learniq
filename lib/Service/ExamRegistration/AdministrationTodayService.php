@@ -71,6 +71,7 @@ class AdministrationTodayService implements AdministrationTodayServiceInterface 
 	 *
 	 * @spec openspec/specs/certification/spec.md#scenario-youssefs-birth-date
 	 */
+	#[\Override]
 	public function today(): array {
 		$today = $this->todayDate();
 		$open  = $this->lists->openLists();
@@ -119,6 +120,7 @@ class AdministrationTodayService implements AdministrationTodayServiceInterface 
 	 *
 	 * @spec openspec/changes/archive/2026-11-20-exam-registration-and-certificate-issue/tasks.md
 	 */
+	#[\Override]
 	public function expiring(string $before): array {
 		if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $before) !== 1) {
 			throw new CourseDayException(message: 'Give the date as yyyy-mm-dd.', status: 400);

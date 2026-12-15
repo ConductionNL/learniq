@@ -86,6 +86,7 @@ class GradeFormulaEvaluator implements GradeFormulaEvaluatorInterface {
 	 * @spec openspec/specs/grading/spec.md#requirement-a-plan-satisfied-entirely-by-exemptions-passes
 	 * @spec openspec/specs/grading/spec.md#requirement-the-scale-decides-how-a-final-grade-is-rounded-and-whether-it-passes
 	 */
+	#[\Override]
 	public function evaluate(string $curriculumPlanId, string $learnerId): array {
 		$plan = $this->fetchPlan(curriculumPlanId: $curriculumPlanId);
 		if ($plan === null) {

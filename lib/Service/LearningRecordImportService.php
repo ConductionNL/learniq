@@ -121,6 +121,7 @@ class LearningRecordImportService implements LifecycleGuardInterface, LearningRe
 	 *
 	 * @spec openspec/specs/portable-learning-record/spec.md#scenario-an-unrecognisable-file-fails-closed-without-partial-data
 	 */
+	#[\Override]
 	public function check(array $object, string $action, string $userId): GuardResult {
 		$decoded = $this->readBundle(import: $object);
 		if (is_string($decoded) === true) {
@@ -143,6 +144,7 @@ class LearningRecordImportService implements LifecycleGuardInterface, LearningRe
 	 * @spec openspec/specs/portable-learning-record/spec.md#scenario-a-coordinator-uploads-a-prior-scholiq-export-during-intake-and-sees-a-verified-coverage-report
 	 * @spec openspec/specs/portable-learning-record/spec.md#scenario-an-unrecognisable-file-fails-closed-without-partial-data
 	 */
+	#[\Override]
 	public function parse(array $import): array {
 		$decoded = $this->readBundle(import: $import);
 		if (is_string($decoded) === true) {

@@ -72,6 +72,7 @@ class CatalogueMessages implements CatalogueMessagesInterface {
 	 *
 	 * @spec openspec/specs/enrolment/spec.md#requirement-a-learner-signs-up-from-the-catalogue
 	 */
+	#[\Override]
 	public function message(string $reason, ?IUser $user): string {
 		$l10n = $this->l10nFactory->get(AppIdentity::APP_ID, $this->l10nFactory->getUserLanguage($user));
 

@@ -121,7 +121,10 @@ export default {
 		 */
 		async createWindow(mode) {
 			const url = generateUrl(objectsUrl('check-in-window'))
-			const { data } = await axios.post(url, { sessionId: this.sessionId, mode })
+			const { data } = await axios.post(url, {
+				sessionId: this.sessionId,
+				mode,
+			})
 			return oneObject(data)
 		},
 

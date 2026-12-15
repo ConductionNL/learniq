@@ -52,6 +52,7 @@ class LearnerOwnRowGuard implements LifecycleTransitionGuardInterface {
 	 *
 	 * @return array<int, string>
 	 */
+	#[\Override]
 	protected function storedOwnershipFields(): array {
 		return ['learnerId', 'learningRecordExportId'];
 	}//end storedOwnershipFields()
@@ -84,6 +85,7 @@ class LearnerOwnRowGuard implements LifecycleTransitionGuardInterface {
 	 *
 	 * @spec openspec/specs/nextcloud-app/spec.md#requirement-a-learner-runs-the-transitions-on-their-own-rows
 	 */
+	#[\Override]
 	public function check(array $object, string $action, string $userId): GuardResult {
 		if ($this->learnerCaller->isNamed(userId: $userId, named: ($object['learnerId'] ?? null)) === false) {
 			return GuardResult::deny(sprintf('Only the learner this record belongs to can %s it.', $action));

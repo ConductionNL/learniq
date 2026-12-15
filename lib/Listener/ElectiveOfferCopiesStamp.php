@@ -98,6 +98,7 @@ class ElectiveOfferCopiesStamp implements IEventListener {
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-pupil-reads-her-schools-open-support-lessons-and-signs-herself-up
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectCreatingEvent || $event instanceof ObjectUpdatingEvent) {
 			$this->stampOffer(event: $event);

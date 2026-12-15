@@ -78,6 +78,7 @@ class GradeVisibilityResolver implements GradeVisibilityResolverInterface {
 	 *
 	 * @spec openspec/specs/grading/spec.md#requirement-persist-grading-domain-objects-in-openregister
 	 */
+	#[\Override]
 	public function resolve(
 		?string $override,
 		?array $policy,

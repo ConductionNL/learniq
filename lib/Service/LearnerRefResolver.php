@@ -105,6 +105,7 @@ class LearnerRefResolver implements LearnerRefResolverInterface {
 	 *
 	 * @spec openspec/specs/grading/spec.md#requirement-every-gradeentry-carries-a-server-stamped-learnerref
 	 */
+	#[\Override]
 	public function resolve(string $learnerId): ?string {
 		if ($learnerId === '') {
 			return null;
@@ -128,6 +129,7 @@ class LearnerRefResolver implements LearnerRefResolverInterface {
 	 *
 	 * @spec openspec/specs/grading/spec.md#requirement-one-resolver-finds-a-learners-profile
 	 */
+	#[\Override]
 	public function resolveAcrossTenants(string $learnerId): ?string {
 		if ($learnerId === '') {
 			return null;
@@ -156,6 +158,7 @@ class LearnerRefResolver implements LearnerRefResolverInterface {
 	 *
 	 * @spec openspec/specs/grading/spec.md#requirement-one-resolver-finds-a-learners-profile
 	 */
+	#[\Override]
 	public function resolveInTenant(string $learnerId, string $tenantId): ?string {
 		if ($learnerId === '' || $tenantId === '') {
 			return null;
@@ -235,6 +238,7 @@ class LearnerRefResolver implements LearnerRefResolverInterface {
 	 * @spec openspec/specs/assignments/spec.md#requirement-the-server-stamps-who-a-submission-belongs-to
 	 * @spec openspec/specs/grading/spec.md#requirement-one-resolver-finds-a-learners-profile
 	 */
+	#[\Override]
 	public function byRef(string $learnerRef): ?array {
 		if ($learnerRef === '') {
 			return null;
@@ -274,6 +278,7 @@ class LearnerRefResolver implements LearnerRefResolverInterface {
 	 *
 	 * @spec openspec/specs/grading/spec.md#requirement-one-resolver-finds-a-learners-profile
 	 */
+	#[\Override]
 	public function userIdOf(string $learnerRef): ?string {
 		$ncUserId = ($this->byRef(learnerRef: $learnerRef)['ncUserId'] ?? null);
 		if (is_string($ncUserId) === false || $ncUserId === '') {

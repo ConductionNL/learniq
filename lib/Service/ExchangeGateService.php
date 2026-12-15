@@ -114,6 +114,7 @@ class ExchangeGateService implements ExchangeGateServiceInterface {
 	 * @spec openspec/specs/data-exchange/spec.md#requirement-what-may-leave-is-decided-by-learniq-per-mapping
 	 * @spec openspec/specs/data-exchange/spec.md#requirement-the-gate-hands-the-rows-of-an-import-jobs-file-to-integriq
 	 */
+	#[\Override]
 	public function evaluate(
 		string $jobId,
 		string $target,

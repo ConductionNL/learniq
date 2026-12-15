@@ -113,6 +113,7 @@ class PortalHourWeekApproval implements PortalHourWeekApprovalInterface {
 	 *
 	 * @spec openspec/specs/bpv/spec.md#requirement-a-week-of-bpv-hours-is-a-record-of-its-own
 	 */
+	#[\Override]
 	public function approve(string $trainerRef, string $trust, array $body): PortalOutcome {
 		$assurance = (self::TRUST_TO_ASSURANCE[$trust] ?? 'basic');
 		$answers = new PortalAnswers();

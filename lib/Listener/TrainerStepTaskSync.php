@@ -72,6 +72,7 @@ class TrainerStepTaskSync implements IEventListener {
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-workplace-trainer-lands-on-what-is-waiting-for-her
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		$entity = null;
 		$before = null;

@@ -3,7 +3,7 @@
 /**
  * Test stub for OCA\OpenRegister\Db\Organisation.
  *
- * Mirrors the uuid accessors of the real entity (openregister development
+ * Mirrors the uuid and slug accessors of the real entity (openregister development
  * 45bf4d47a0, lib/Db/Organisation.php). Where OpenRegister is loaded, the real
  * class wins and this file is never read.
  *
@@ -30,6 +30,13 @@ class Organisation extends Entity {
 	protected ?string $uuid = null;
 
 	/**
+	 * The organisation slug (URL-friendly identifier).
+	 *
+	 * @var string|null
+	 */
+	protected ?string $slug = null;
+
+	/**
 	 * The organisation uuid.
 	 *
 	 * @return string|null
@@ -48,4 +55,13 @@ class Organisation extends Entity {
 	public function setUuid(?string $uuid): void {
 		$this->uuid = $uuid;
 	}//end setUuid()
+
+	/**
+	 * The organisation slug.
+	 *
+	 * @return string|null
+	 */
+	public function getSlug(): ?string {
+		return $this->slug;
+	}//end getSlug()
 }//end class

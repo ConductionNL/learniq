@@ -27,20 +27,33 @@
 			<p v-if="!loading && evenings.length === 0" class="availability__muted">
 				{{ t('learniq', 'This round has no evenings yet.') }}
 			</p>
-			<div v-for="evening in evenings" :key="evening.date" class="availability__evening">
+			<div
+				v-for="evening in evenings"
+				:key="evening.date"
+				class="availability__evening">
 				<div class="availability__day">
 					<strong>{{ evening.label }}</strong>
-					<span class="availability__muted">{{ eveningLine(evening.date) }}</span>
+					<span class="availability__muted">{{
+						eveningLine(evening.date)
+					}}</span>
 				</div>
 				<div
 					role="group"
 					class="availability__slots"
-					:aria-label="t('learniq', 'Free half hours on {day}', { day: evening.label })">
+					:aria-label="
+						t('learniq', 'Free half hours on {day}', {
+							day: evening.label,
+						})
+					">
 					<NcButton
 						v-for="time in evening.halfHours"
 						:key="time"
-						:variant="isPicked(evening.date, time) ? 'primary' : 'secondary'"
-						:aria-pressed="isPicked(evening.date, time) ? 'true' : 'false'"
+						:variant="
+							isPicked(evening.date, time) ? 'primary' : 'secondary'
+						"
+						:aria-pressed="
+							isPicked(evening.date, time) ? 'true' : 'false'
+						"
 						:disabled="busy || locked"
 						@click="toggle(evening.date, time)">
 						{{ time }}
@@ -48,7 +61,12 @@
 				</div>
 			</div>
 			<p class="availability__muted">
-				{{ t('learniq', 'After submitting, learniq plans the conversations in your free time. Once the planning is made, your availability is fixed.') }}
+				{{
+					t(
+						'learniq',
+						'After submitting, learniq plans the conversations in your free time. Once the planning is made, your availability is fixed.',
+					)
+				}}
 			</p>
 			<DialogNoticeFallback :notice="notice" />
 		</div>
@@ -81,9 +99,24 @@ import { getLanguage } from '@nextcloud/l10n'
 import { NcButton } from '@nextcloud/vue'
 import DialogFacts from './DialogFacts.vue'
 import DialogNoticeFallback from './DialogNoticeFallback.vue'
-import { availabilityBlocks, dayLabel, eveningHalfHours, eveningSummary, pickedFromBlocks } from './dialogBodies.js'
+import {
+	availabilityBlocks,
+	dayLabel,
+	eveningHalfHours,
+	eveningSummary,
+	pickedFromBlocks,
+} from './dialogBodies.js'
 import { dialogNoticeProps, requestRefusal } from './dialogNotice.js'
-import { announceSaved, callerTenant, createObject, currentUserId, listObjects, readObject, runTransition, updateObject } from './dialogRequests.js'
+import {
+	announceSaved,
+	callerTenant,
+	createObject,
+	currentUserId,
+	listObjects,
+	readObject,
+	runTransition,
+	updateObject,
+} from './dialogRequests.js'
 
 export default {
 	name: 'TeacherAvailabilityDialog',
@@ -98,7 +131,14 @@ export default {
 	emits: ['close'],
 
 	data() {
-		return { round: {}, availability: {}, picked: {}, loading: true, busy: false, notice: null }
+		return {
+			round: {},
+			availability: {},
+			picked: {},
+			loading: true,
+			busy: false,
+			notice: null,
+		}
 	},
 
 	computed: {
@@ -119,7 +159,10 @@ export default {
 			const bookingWindow = this.bookingWindow()
 			return [
 				{ label: this.t('learniq', 'Round'), value: this.round.name ?? '' },
-				{ label: this.t('learniq', 'Conversations'), value: this.conversationLength() },
+				{
+					label: this.t('learniq', 'Conversations'),
+					value: this.conversationLength(),
+				},
 				{ label: this.t('learniq', 'Parents book'), value: bookingWindow },
 			]
 		},
@@ -133,7 +176,10 @@ export default {
 				.filter((evening) => evening?.date && evening.from && evening.until)
 				.map((evening) => ({
 					date: evening.date,
-					label: dayLabel(`${evening.date}T12:00:00`, getLanguage(), { weekday: 'long', year: undefined }),
+					label: dayLabel(`${evening.date}T12:00:00`, getLanguage(), {
+						weekday: 'long',
+						year: undefined,
+					}),
 					halfHours: eveningHalfHours(evening),
 				}))
 		},
@@ -151,7 +197,10 @@ export default {
 		 * @spec openspec/specs/parent-conferences/spec.md
 		 */
 		locked() {
-			return Boolean(this.availability.lifecycle) && this.availability.lifecycle !== 'draft'
+			return (
+				Boolean(this.availability.lifecycle)
+				&& this.availability.lifecycle !== 'draft'
+			)
 		},
 
 		/**
@@ -171,11 +220,19 @@ export default {
 	async created() {
 		try {
 			this.round = await readObject('conference-round', this.conferenceRoundId)
-			const [earlier] = await listObjects('teacher-availability', { conferenceRoundId: this.conferenceRoundId, teacherId: currentUserId(), _limit: 1 })
+			const [earlier] = await listObjects('teacher-availability', {
+				conferenceRoundId: this.conferenceRoundId,
+				teacherId: currentUserId(),
+				_limit: 1,
+			})
 			this.availability = earlier ?? {}
 			this.picked = pickedFromBlocks(this.availability.blocks)
 		} catch (error) {
-			this.notice = requestRefusal(error, this.t('learniq', 'Not found.'), this.t('learniq', 'The round could not be read.'))
+			this.notice = requestRefusal(
+				error,
+				this.t('learniq', 'Not found.'),
+				this.t('learniq', 'The round could not be read.'),
+			)
 		} finally {
 			this.loading = false
 		}
@@ -187,10 +244,26 @@ export default {
 		 */
 		conversationLength() {
 			return this.round.slotDurationMinutes
-				? this.t('learniq', '{length}, with {pause} between two conversations', {
-					length: this.n('learniq', '{minutes} minute', '{minutes} minutes', this.round.slotDurationMinutes, { minutes: this.round.slotDurationMinutes }),
-					pause: this.n('learniq', '{minutes} minute', '{minutes} minutes', this.round.bufferMinutes ?? 0, { minutes: this.round.bufferMinutes ?? 0 }),
-				})
+				? this.t(
+						'learniq',
+						'{length}, with {pause} between two conversations',
+						{
+							length: this.n(
+								'learniq',
+								'{minutes} minute',
+								'{minutes} minutes',
+								this.round.slotDurationMinutes,
+								{ minutes: this.round.slotDurationMinutes },
+							),
+							pause: this.n(
+								'learniq',
+								'{minutes} minute',
+								'{minutes} minutes',
+								this.round.bufferMinutes ?? 0,
+								{ minutes: this.round.bufferMinutes ?? 0 },
+							),
+						},
+					)
 				: ''
 		},
 
@@ -198,9 +271,20 @@ export default {
 		 * @return {string} The days parents can book, or '' without both ends.
 		 */
 		bookingWindow() {
-			const opens = dayLabel(this.round.bookingOpensAt, getLanguage(), { weekday: 'long', year: undefined })
-			const closes = dayLabel(this.round.bookingClosesAt, getLanguage(), { weekday: 'long', year: undefined })
-			return opens && closes ? this.t('learniq', 'from {from} up to and including {until}', { from: opens, until: closes }) : ''
+			const opens = dayLabel(this.round.bookingOpensAt, getLanguage(), {
+				weekday: 'long',
+				year: undefined,
+			})
+			const closes = dayLabel(this.round.bookingClosesAt, getLanguage(), {
+				weekday: 'long',
+				year: undefined,
+			})
+			return opens && closes
+				? this.t('learniq', 'from {from} up to and including {until}', {
+						from: opens,
+						until: closes,
+					})
+				: ''
 		},
 
 		/**
@@ -222,7 +306,12 @@ export default {
 		 */
 		toggle(date, time) {
 			const day = this.picked[date] ?? []
-			this.picked = { ...this.picked, [date]: day.includes(time) ? day.filter((entry) => entry !== time) : [...day, time] }
+			this.picked = {
+				...this.picked,
+				[date]: day.includes(time)
+					? day.filter((entry) => entry !== time)
+					: [...day, time],
+			}
 		},
 
 		/**
@@ -231,11 +320,21 @@ export default {
 		 * @spec openspec/specs/parent-conferences/spec.md
 		 */
 		eveningLine(date) {
-			const summary = eveningSummary(this.picked[date] ?? [], this.round.slotDurationMinutes, this.round.bufferMinutes)
+			const summary = eveningSummary(
+				this.picked[date] ?? [],
+				this.round.slotDurationMinutes,
+				this.round.bufferMinutes,
+			)
 			if (!summary) {
 				return this.t('learniq', 'not available')
 			}
-			return this.n('learniq', '{from} to {until}, about %n conversation', '{from} to {until}, about %n conversations', summary.count, { from: summary.from, until: summary.until })
+			return this.n(
+				'learniq',
+				'{from} to {until}, about %n conversation',
+				'{from} to {until}, about %n conversations',
+				summary.count,
+				{ from: summary.from, until: summary.until },
+			)
 		},
 
 		/**
@@ -251,10 +350,17 @@ export default {
 			const body = this.availabilityBody()
 			try {
 				await this.storeAvailability(body, submit)
-				announceSaved('learniq:teacher-availability:saved', { availabilityId: this.availability.id, submitted: submit })
+				announceSaved('learniq:teacher-availability:saved', {
+					availabilityId: this.availability.id,
+					submitted: submit,
+				})
 				this.$emit('close')
 			} catch (error) {
-				this.notice = requestRefusal(error, this.t('learniq', 'Not saved.'), this.t('learniq', 'Your availability could not be saved.'))
+				this.notice = requestRefusal(
+					error,
+					this.t('learniq', 'Not saved.'),
+					this.t('learniq', 'Your availability could not be saved.'),
+				)
 			} finally {
 				this.busy = false
 			}
@@ -289,7 +395,11 @@ export default {
 		 */
 		async storeAvailability(body, submit) {
 			this.availability = this.availability.id
-				? await updateObject('teacher-availability', this.availability.id, body)
+				? await updateObject(
+						'teacher-availability',
+						this.availability.id,
+						body,
+					)
 				: await createObject('teacher-availability', body)
 			if (submit) {
 				await runTransition(this.availability.id, 'submit')

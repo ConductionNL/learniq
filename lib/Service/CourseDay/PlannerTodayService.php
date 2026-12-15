@@ -72,6 +72,7 @@ class PlannerTodayService implements PlannerTodayServiceInterface {
 	 *
 	 * @spec openspec/specs/course-management/spec.md#scenario-four-of-six
 	 */
+	#[\Override]
 	public function today(): array {
 		$today   = $this->time->getDateTime()->format('Y-m-d');
 		$until   = PlannerToday::occupancyUntil(today: $today);

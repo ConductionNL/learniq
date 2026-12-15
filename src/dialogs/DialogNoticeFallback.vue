@@ -43,7 +43,9 @@ export default {
 		 * @spec openspec/specs/nextcloud-app/spec.md#requirement-every-custom-page-renders-a-registered-component
 		 */
 		noteType() {
-			return ['success', 'warning', 'info'].includes(this.notice?.variant) ? this.notice.variant : 'error'
+			return ['success', 'warning', 'info'].includes(this.notice?.variant)
+				? this.notice.variant
+				: 'error'
 		},
 	},
 }

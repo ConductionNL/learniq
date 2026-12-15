@@ -76,6 +76,7 @@ class ApplicationSubmittedAtStamp implements IEventListener {
 	 *
 	 * @spec openspec/specs/enrolment/spec.md#scenario-an-applicant-applies-before-the-deadline
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectTransitionedEvent === false || $event->getTo() !== 'submitted') {
 			return;

@@ -71,6 +71,7 @@ class IntegriqExchangeClient implements IntegriqExchangeClientInterface {
 	 *
 	 * @spec openspec/specs/data-exchange/spec.md#requirement-learniq-asks-integriq-to-carry-an-exchange
 	 */
+	#[\Override]
 	public function isAvailable(): bool {
 		return $this->appManager->isEnabledForUser(self::INTEGRIQ_APP) === true
 			&& class_exists($this->eventClass(name: self::JOB_EVENT)) === true;
@@ -95,6 +96,7 @@ class IntegriqExchangeClient implements IntegriqExchangeClientInterface {
 	 *
 	 * @spec openspec/specs/data-exchange/spec.md#requirement-learniq-asks-integriq-to-carry-an-exchange
 	 */
+	#[\Override]
 	public function requestJob(
 		string $target,
 		string $direction,
@@ -129,6 +131,7 @@ class IntegriqExchangeClient implements IntegriqExchangeClientInterface {
 	 *
 	 * @spec openspec/specs/data-exchange/spec.md#requirement-existing-exchange-rows-are-moved-to-integriq-or-archived
 	 */
+	#[\Override]
 	public function requestMapping(string $slug, string $name, string $description, array $mapping): string {
 		$event = $this->newEvent(
 			name: self::MAPPING_EVENT,

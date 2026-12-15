@@ -76,6 +76,7 @@ class DraftSubmitter implements DraftSubmitterInterface {
 	 *
 	 * @spec openspec/specs/parent-conferences/spec.md#requirement-a-guardian-or-self-signup-submission-is-gated-by-a-per-object-authorization-guard
 	 */
+	#[\Override]
 	public function createAndSubmit(string $schema, array $data): array {
 		try {
 			$draft = $this->objectService->saveObject(

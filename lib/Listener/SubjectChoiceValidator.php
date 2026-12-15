@@ -107,6 +107,7 @@ class SubjectChoiceValidator implements IEventListener {
 	 *
 	 * @spec openspec/specs/school-structure/spec.md#requirement-a-submitted-subject-choice-is-validated-against-the-plan-s-elective-rules-not-persisted-unchecked
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectUpdatedEvent) {
 			$this->handleConsent(event: $event);

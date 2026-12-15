@@ -113,6 +113,7 @@ class GradeRollupHandler implements IEventListener {
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-annotate-scholiq/tasks.md#task-5
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if (($event instanceof ObjectTransitionedEvent) === false
 			|| $this->schemas->eventRegister(event: $event) !== self::LEARNIQ_REGISTER

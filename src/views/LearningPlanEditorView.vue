@@ -104,7 +104,13 @@ import {
 export default {
 	name: 'LearningPlanEditorView',
 
-	components: { CnDetailCard, CnRelationshipGraph, NcButton, NcLoadingIcon, NcNoteCard },
+	components: {
+		CnDetailCard,
+		CnRelationshipGraph,
+		NcButton,
+		NcLoadingIcon,
+		NcNoteCard,
+	},
 
 	props: {
 		/** LearningPlan UUID from the route. */
