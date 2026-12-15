@@ -110,6 +110,7 @@ class FeeItemVoluntaryEntitlementGuard implements LifecycleGuardInterface {
 	 *
 	 * @spec openspec/specs/payments/spec.md#scenario-an-entitlement-referencing-a-voluntary-feeitem-can-never-activate
 	 */
+	#[\Override]
 	public function check(array $object, string $action, string $userId): GuardResult {
 		if ($this->allows(entitlement: $object) === false) {
 			return GuardResult::deny(self::DENIAL);

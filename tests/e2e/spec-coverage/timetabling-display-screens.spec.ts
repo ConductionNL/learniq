@@ -15,7 +15,8 @@
 import { expect, test } from '../fixtures.ts'
 
 // Every learniq schema requires tenant_id; the instance's default tenant.
-const TENANT = process.env.LEARNIQ_E2E_TENANT ?? '00000000-0000-4000-8000-000000000000'
+const TENANT =
+	process.env.LEARNIQ_E2E_TENANT ?? '00000000-0000-4000-8000-000000000000'
 
 test.describe('timetabling-display-screens: hall screen', () => {
 	// @e2e openspec/specs/personal-timetable/spec.md#scenario-a-team-lead-puts-the-hall-screen-live
@@ -26,9 +27,19 @@ test.describe('timetabling-display-screens: hall screen', () => {
 	}) => {
 		const created = await page.request.post(
 			'/index.php/apps/openregister/api/objects/learniq/display-screen',
-			{ headers: { 'OCS-APIRequest': 'true' }, data: { name: 'Aula gebouw A e2e', shows: 'today', tenant_id: TENANT } },
+			{
+				headers: { 'OCS-APIRequest': 'true' },
+				data: {
+					name: 'Aula gebouw A e2e',
+					shows: 'today',
+					tenant_id: TENANT,
+				},
+			},
 		)
-		expect(created.ok(), `${created.status()} ${await created.text()}`).toBeTruthy()
+		expect(
+			created.ok(),
+			`${created.status()} ${await created.text()}`,
+		).toBeTruthy()
 		const screen = await created.json()
 		const id = screen.id || screen['@self']?.id
 
@@ -39,7 +50,11 @@ test.describe('timetabling-display-screens: hall screen', () => {
 		await page.getByRole('menuitem', { name: 'Address' }).click()
 		const dialog = page.getByTestId('cn-secret-address-dialog')
 		await dialog.getByTestId('cn-secret-address-create').click()
-		const address = dialog.locator('[data-testid="cn-secret-address-value"] input, input[data-testid="cn-secret-address-value"]').first()
+		const address = dialog
+			.locator(
+				'[data-testid="cn-secret-address-value"] input, input[data-testid="cn-secret-address-value"]',
+			)
+			.first()
 		await expect(address).toBeVisible({ timeout: 15_000 })
 		const url = (await address.inputValue()).trim()
 

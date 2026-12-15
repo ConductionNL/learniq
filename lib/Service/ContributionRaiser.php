@@ -123,6 +123,7 @@ class ContributionRaiser implements ContributionRaiserInterface {
 	 *
 	 * @spec openspec/specs/payments/spec.md#requirement-a-school-raises-a-fees-contributions-in-shillinq-from-learniq
 	 */
+	#[\Override]
 	public function activeFeeItem(string $id): ?array {
 		if ($id === '') {
 			return null;
@@ -148,6 +149,7 @@ class ContributionRaiser implements ContributionRaiserInterface {
 	 *
 	 * @spec openspec/specs/payments/spec.md#requirement-a-school-raises-a-fees-contributions-in-shillinq-from-learniq
 	 */
+	#[\Override]
 	public function administrationId(string $given): string {
 		$given = trim($given);
 		if ($given !== '') {
@@ -164,6 +166,7 @@ class ContributionRaiser implements ContributionRaiserInterface {
 	 *
 	 * @spec openspec/specs/payments/spec.md#requirement-a-school-raises-a-fees-contributions-in-shillinq-from-learniq
 	 */
+	#[\Override]
 	public function isAvailable(): bool {
 		return $this->shillinq->isAvailable();
 	}//end isAvailable()
@@ -181,6 +184,7 @@ class ContributionRaiser implements ContributionRaiserInterface {
 	 *
 	 * @spec openspec/specs/payments/spec.md#requirement-a-school-raises-a-fees-contributions-in-shillinq-from-learniq
 	 */
+	#[\Override]
 	public function raise(array $feeItem, string $administrationId, array $options = []): array {
 		$learnerIds = $this->learnersOf(feeItem: $feeItem);
 		if ($learnerIds === []) {

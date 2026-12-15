@@ -167,6 +167,7 @@ class AttendanceSummaryService implements AttendanceSummaryServiceInterface {
 	 *
 	 * @spec openspec/specs/attendance/spec.md#requirement-the-summary-follows-every-attendance-write
 	 */
+	#[\Override]
 	public function recompute(string $learnerId, array $schoolYears=[], string $tenantId='', ?string $learnerRef=null): int {
 		if ($learnerId === '') {
 			return 0;
@@ -413,6 +414,7 @@ class AttendanceSummaryService implements AttendanceSummaryServiceInterface {
 	 *
 	 * @spec openspec/specs/attendance/spec.md#requirement-the-summary-follows-every-attendance-write
 	 */
+	#[\Override]
 	public function schoolYearsOf(array $sessionIds): array {
 		$years = [];
 		foreach ($this->sessionDays(ids: $sessionIds) as $session) {

@@ -45,7 +45,12 @@
 				{{ t('learniq', 'This document can no longer be signed.') }}
 			</NcNoteCard>
 			<NcNoteCard v-else-if="!roleOptions.length" type="info">
-				{{ t('learniq', 'You are not one of the people who sign this document.') }}
+				{{
+					t(
+						'learniq',
+						'You are not one of the people who sign this document.',
+					)
+				}}
 			</NcNoteCard>
 
 			<CnDetailCard class="signature-view__card">
@@ -99,7 +104,11 @@
 </template>
 
 <script>
-import { CnDetailCard, CnPageHeader, CnSignatureCapture } from '@conduction/nextcloud-vue'
+import {
+	CnDetailCard,
+	CnPageHeader,
+	CnSignatureCapture,
+} from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'
 import { NcButton, NcLoadingIcon, NcNoteCard, NcSelect } from '@nextcloud/vue'
@@ -259,10 +268,13 @@ export default {
 			this.saving = true
 			this.error = ''
 			try {
-				await axios.post(generateUrl(signUrl(this.subject, this.subjectId)), {
-					role: this.signerRole,
-					capture: this.capture,
-				})
+				await axios.post(
+					generateUrl(signUrl(this.subject, this.subjectId)),
+					{
+						role: this.signerRole,
+						capture: this.capture,
+					},
+				)
 				this.signed = true
 			} catch (e) {
 				this.error = this.refusalText(e?.response?.data?.reason)
@@ -280,12 +292,30 @@ export default {
 		 */
 		refusalText(reason) {
 			const texts = {
-				'role-not-held': this.t('learniq', 'You cannot sign this document in that role.'),
-				'already-signed': this.t('learniq', 'You have already signed this version in that role.'),
-				'not-signable': this.t('learniq', 'This document can no longer be signed.'),
-				incomplete: this.t('learniq', 'Sign and confirm that you agree before saving.'),
+				'role-not-held': this.t(
+					'learniq',
+					'You cannot sign this document in that role.',
+				),
+
+				'already-signed': this.t(
+					'learniq',
+					'You have already signed this version in that role.',
+				),
+
+				'not-signable': this.t(
+					'learniq',
+					'This document can no longer be signed.',
+				),
+
+				incomplete: this.t(
+					'learniq',
+					'Sign and confirm that you agree before saving.',
+				),
 			}
-			return texts[reason] ?? this.t('learniq', 'Your signature could not be saved.')
+			return (
+				texts[reason]
+				?? this.t('learniq', 'Your signature could not be saved.')
+			)
 		},
 
 		/**

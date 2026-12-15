@@ -258,6 +258,7 @@ class PreWriteListenerRouter implements IEventListener {
 	 *
 	 * @spec exclude Listener plumbing, not a behavioural requirement.
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectCreatingEvent === false && $event instanceof ObjectUpdatingEvent === false) {
 			return;

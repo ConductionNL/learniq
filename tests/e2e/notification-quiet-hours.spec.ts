@@ -38,7 +38,9 @@ async function openQuietHours(page: Page) {
 	await nav.locator('[data-testid="cn-nav-settings"]').click()
 	await nav.locator('[data-testid="cn-nav-personal-settings"]').click()
 	const dialog = page.getByRole('dialog')
-	await expect(dialog.getByText('Notifications').first()).toBeVisible({ timeout: 30_000 })
+	await expect(dialog.getByText('Notifications').first()).toBeVisible({
+		timeout: 30_000,
+	})
 	return dialog.locator('[data-testid="cn-quiet-hours"]')
 }
 
@@ -60,7 +62,9 @@ test.describe('quiet hours through the delivery window', () => {
 	})
 
 	// @e2e openspec/specs/scholiq-notifications/spec.md#scenario-a-teacher-sets-quiet-hours
-	test('a teacher sets 22:00 to 07:00 and reads it back after a reload', async ({ browser }) => {
+	test('a teacher sets 22:00 to 07:00 and reads it back after a reload', async ({
+		browser,
+	}) => {
 		test.setTimeout(180_000)
 		const none = await api.get(WINDOW)
 		expect(none.status(), await none.text()).toBe(200)
@@ -69,7 +73,10 @@ test.describe('quiet hours through the delivery window', () => {
 		const page = await signInAs(browser, teacher)
 		let section = await openQuietHours(page)
 		test.skip(
-			!(await section.waitFor({ state: 'visible', timeout: 15_000 }).then(() => true, () => false)),
+			!(await section.waitFor({ state: 'visible', timeout: 15_000 }).then(
+				() => true,
+				() => false,
+			)),
 			'This build of nextcloud-vue draws no quiet-hours block yet (needs the release with CnQuietHours, nextcloud-vue #2307).',
 		)
 		// NcCheckboxRadioSwitch draws a switch whose input sits under its label,
@@ -82,7 +89,11 @@ test.describe('quiet hours through the delivery window', () => {
 		await section.getByRole('button', { name: 'Save' }).click()
 
 		// OpenRegister holds the window, with her browser's time zone.
-		await expect.poll(async () => (await (await api.get(WINDOW)).json()).enabled, { timeout: 15_000 }).toBe(true)
+		await expect
+			.poll(async () => (await (await api.get(WINDOW)).json()).enabled, {
+				timeout: 15_000,
+			})
+			.toBe(true)
 		const stored = await (await api.get(WINDOW)).json()
 		expect(stored.start).toBe('22:00')
 		expect(stored.end).toBe('07:00')
@@ -91,7 +102,9 @@ test.describe('quiet hours through the delivery window', () => {
 		// Reopen the panel after a reload: the values come back from OpenRegister.
 		await page.reload()
 		section = await openQuietHours(page)
-		await expect(section.getByRole('switch', { name: 'Turn on quiet hours' })).toBeChecked()
+		await expect(
+			section.getByRole('switch', { name: 'Turn on quiet hours' }),
+		).toBeChecked()
 		await expect(section.getByLabel('Begin')).toHaveValue('22:00')
 		await expect(section.getByLabel('End')).toHaveValue('07:00')
 		await page.context().close()

@@ -72,6 +72,7 @@ class StoreAccessService implements StoreAccessServiceInterface {
 	 *
 	 * @spec openspec/specs/course-management/spec.md#requirement-the-store-page-shows-each-user-the-actions-they-may-take
 	 */
+	#[\Override]
 	public function forCurrentUser(): array {
 		$user = $this->userSession->getUser();
 		if ($user === null) {

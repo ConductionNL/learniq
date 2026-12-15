@@ -61,6 +61,7 @@ class InvigilatorResponseGuard implements LifecycleGuardInterface {
 	 *
 	 * @spec openspec/specs/exam-schedule/spec.md#requirement-invigilator-assignment
 	 */
+	#[\Override]
 	public function check(array $object, string $action, string $userId): GuardResult {
 		$invigilator = (string)($object['invigilatorId'] ?? '');
 		if ($userId !== '' && $userId === $invigilator) {

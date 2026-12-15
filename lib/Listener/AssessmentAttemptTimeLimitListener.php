@@ -101,6 +101,7 @@ class AssessmentAttemptTimeLimitListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/assessment/spec.md#requirement-the-in-app-test-screen-enforces-attempts-and-time-on-the-server
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectUpdatingEvent === false || $event->isPropagationStopped() === true) {
 			return;

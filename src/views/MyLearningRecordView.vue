@@ -43,7 +43,12 @@
 		<template v-else-if="record">
 			<!-- Composed, read-only sections -->
 			<CnDetailCard
-				:title="t('learniq', 'Credentials') + ' (' + record.credentials.length + ')'"
+				:title="
+					t('learniq', 'Credentials')
+					+ ' ('
+					+ record.credentials.length
+					+ ')'
+				"
 				class="my-learning-record__section">
 				<ul class="my-learning-record__list">
 					<li v-for="c in record.credentials" :key="c.id">
@@ -58,7 +63,12 @@
 			</CnDetailCard>
 
 			<CnDetailCard
-				:title="t('learniq', 'Final grades') + ' (' + record.finalGrades.length + ')'"
+				:title="
+					t('learniq', 'Final grades')
+					+ ' ('
+					+ record.finalGrades.length
+					+ ')'
+				"
 				class="my-learning-record__section">
 				<ul class="my-learning-record__list">
 					<li v-for="g in record.finalGrades" :key="g.id">
@@ -73,7 +83,12 @@
 			</CnDetailCard>
 
 			<CnDetailCard
-				:title="t('learniq', 'Competency attainments') + ' (' + record.competencyAttainments.length + ')'"
+				:title="
+					t('learniq', 'Competency attainments')
+					+ ' ('
+					+ record.competencyAttainments.length
+					+ ')'
+				"
 				class="my-learning-record__section">
 				<ul class="my-learning-record__list">
 					<li v-for="ca in record.competencyAttainments" :key="ca.id">
@@ -83,7 +98,12 @@
 			</CnDetailCard>
 
 			<CnDetailCard
-				:title="t('learniq', 'Portfolios') + ' (' + record.portfolios.length + ')'"
+				:title="
+					t('learniq', 'Portfolios')
+					+ ' ('
+					+ record.portfolios.length
+					+ ')'
+				"
 				class="my-learning-record__section">
 				<ul class="my-learning-record__list">
 					<li v-for="p in record.portfolios" :key="p.id">
@@ -93,7 +113,12 @@
 			</CnDetailCard>
 
 			<CnDetailCard
-				:title="t('learniq', 'Verified external training') + ' (' + record.externalTrainingRecords.length + ')'"
+				:title="
+					t('learniq', 'Verified external training')
+					+ ' ('
+					+ record.externalTrainingRecords.length
+					+ ')'
+				"
 				class="my-learning-record__section">
 				<ul class="my-learning-record__list">
 					<li v-for="e in record.externalTrainingRecords" :key="e.id">
@@ -103,7 +128,12 @@
 			</CnDetailCard>
 
 			<CnDetailCard
-				:title="t('learniq', 'Work-placement (BPV)') + ' (' + record.bpvPlacements.length + ')'"
+				:title="
+					t('learniq', 'Work-placement (BPV)')
+					+ ' ('
+					+ record.bpvPlacements.length
+					+ ')'
+				"
 				class="my-learning-record__section">
 				<ul class="my-learning-record__list">
 					<li v-for="b in record.bpvPlacements" :key="b.id">
@@ -113,7 +143,14 @@
 			</CnDetailCard>
 
 			<CnDetailCard
-				:title="t('learniq', 'Lesson completion') + ' (' + record.lessonCompletions.length + ' ' + t('learniq', 'courses') + ')'"
+				:title="
+					t('learniq', 'Lesson completion')
+					+ ' ('
+					+ record.lessonCompletions.length
+					+ ' '
+					+ t('learniq', 'courses')
+					+ ')'
+				"
 				class="my-learning-record__section">
 				<ul class="my-learning-record__list">
 					<li v-for="(l, idx) in record.lessonCompletions" :key="idx">
@@ -127,7 +164,12 @@
 			</CnDetailCard>
 
 			<CnDetailCard
-				:title="t('learniq', 'Report cards') + ' (' + record.reportCards.length + ')'"
+				:title="
+					t('learniq', 'Report cards')
+					+ ' ('
+					+ record.reportCards.length
+					+ ')'
+				"
 				class="my-learning-record__section" />
 
 			<!-- Export -->
@@ -455,14 +497,18 @@ export default {
 		 */
 		async createGeneratedExport() {
 			const createResp = await this.postJson(
-				generateUrl('/apps/openregister/api/objects/learniq/learning-record-export'),
+				generateUrl(
+					'/apps/openregister/api/objects/learniq/learning-record-export',
+				),
 				{
 					periodFrom: this.periodFrom || null,
 					periodTo: this.periodTo || null,
 				},
 			)
 			if (!createResp.ok) {
-				throw new Error(`LearningRecordExport create failed: ${createResp.status}`)
+				throw new Error(
+					`LearningRecordExport create failed: ${createResp.status}`,
+				)
 			}
 			const created = await createResp.json()
 			return this.readGeneratedExport(created.id ?? created.uuid)
@@ -477,8 +523,15 @@ export default {
 		 */
 		async readGeneratedExport(exportId) {
 			const finalResp = await fetch(
-				generateUrl(`/apps/openregister/api/objects/learniq/learning-record-export/${exportId}`),
-				{ headers: { 'OCS-APIREQUEST': 'true', Accept: 'application/json' } },
+				generateUrl(
+					`/apps/openregister/api/objects/learniq/learning-record-export/${exportId}`,
+				),
+				{
+					headers: {
+						'OCS-APIREQUEST': 'true',
+						Accept: 'application/json',
+					},
+				},
 			)
 			const finalJson = await finalResp.json()
 			const generated = finalJson.object ?? finalJson
@@ -568,11 +621,15 @@ export default {
 		 */
 		async grantShare() {
 			const createResp = await this.postJson(
-				generateUrl('/apps/openregister/api/objects/learniq/learning-record-share'),
+				generateUrl(
+					'/apps/openregister/api/objects/learniq/learning-record-share',
+				),
 				this.shareBody(),
 			)
 			if (!createResp.ok) {
-				throw new Error(`LearningRecordShare create failed: ${createResp.status}`)
+				throw new Error(
+					`LearningRecordShare create failed: ${createResp.status}`,
+				)
 			}
 			const created = await createResp.json()
 			const shareId = created.id ?? created.uuid
@@ -587,7 +644,9 @@ export default {
 		 * @throws {Error} When the server did not grant it.
 		 */
 		assertShareGranted(shareId) {
-			const granted = this.shares.find((share) => (share.id ?? share.uuid) === shareId)
+			const granted = this.shares.find(
+				(share) => (share.id ?? share.uuid) === shareId,
+			)
 			if (granted?.lifecycle !== 'active') {
 				throw new Error(`LearningRecordShare ${shareId} was not granted`)
 			}
@@ -600,7 +659,9 @@ export default {
 		 */
 		shareBody() {
 			return {
-				learningRecordExportId: this.latestExport.id ?? this.latestExport.uuid,
+				learningRecordExportId:
+					this.latestExport.id ?? this.latestExport.uuid,
+
 				recipientName: this.newShare.recipientName,
 				recipientEmail: this.newShare.recipientEmail || null,
 				expiresAt: new Date(this.newShare.expiresAt).toISOString(),
@@ -647,7 +708,9 @@ export default {
 				const resp = await this.postJson(url, { action: 'revoke' })
 				await this.loadShares()
 				if (!resp.ok) {
-					throw new Error(`LearningRecordShare revoke failed: ${resp.status}`)
+					throw new Error(
+						`LearningRecordShare revoke failed: ${resp.status}`,
+					)
 				}
 			} catch (err) {
 				this.revokeFailed(err)

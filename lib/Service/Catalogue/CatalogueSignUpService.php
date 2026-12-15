@@ -100,6 +100,7 @@ class CatalogueSignUpService implements CatalogueSignUpServiceInterface {
 	 *
 	 * @spec openspec/specs/enrolment/spec.md#requirement-a-learner-signs-up-from-the-catalogue
 	 */
+	#[\Override]
 	public function catalogue(PortalLearner $learner, string $search): PortalOutcome {
 		return new PortalOutcome(status: Http::STATUS_OK, body: $this->reader->entries(userId: $learner->ncUserId, search: $search));
 	}//end catalogue()
@@ -115,6 +116,7 @@ class CatalogueSignUpService implements CatalogueSignUpServiceInterface {
 	 * @spec openspec/specs/enrolment/spec.md#scenario-a-learner-signs-up-for-an-open-course
 	 * @spec openspec/specs/enrolment/spec.md#scenario-a-prerequisite-blocks-a-sign-up
 	 */
+	#[\Override]
 	public function signUpCourse(PortalLearner $learner, string $courseId): PortalOutcome {
 		$course = $this->openEntry(schema: 'course', id: $courseId);
 		if ($course instanceof PortalOutcome) {
@@ -148,6 +150,7 @@ class CatalogueSignUpService implements CatalogueSignUpServiceInterface {
 	 *
 	 * @spec openspec/specs/enrolment/spec.md#scenario-a-learner-signs-up-for-a-track
 	 */
+	#[\Override]
 	public function signUpProgramme(PortalLearner $learner, string $programmeId): PortalOutcome {
 		$programme = $this->openEntry(schema: 'programme', id: $programmeId);
 		if ($programme instanceof PortalOutcome) {
@@ -232,6 +235,7 @@ class CatalogueSignUpService implements CatalogueSignUpServiceInterface {
 	 *
 	 * @spec openspec/specs/enrolment/spec.md#scenario-a-learner-changes-their-mind
 	 */
+	#[\Override]
 	public function withdraw(PortalLearner $learner, string $enrolmentId): PortalOutcome {
 		$enrolment = $this->read(schema: self::ENROLMENT, id: $enrolmentId);
 		if ($enrolment === null || ($enrolment['learnerId'] ?? '') !== $learner->ncUserId) {
@@ -271,6 +275,7 @@ class CatalogueSignUpService implements CatalogueSignUpServiceInterface {
 	 *
 	 * @spec openspec/specs/enrolment/spec.md#requirement-a-learner-withdraws-their-own-sign-up
 	 */
+	#[\Override]
 	public function requireOwnEnrolment(PortalLearner $learner, string $enrolmentId): bool {
 		$enrolment = $this->read(schema: self::ENROLMENT, id: $enrolmentId);
 
@@ -289,6 +294,7 @@ class CatalogueSignUpService implements CatalogueSignUpServiceInterface {
 	 *
 	 * @spec openspec/specs/enrolment/spec.md#requirement-a-course-or-programme-says-whether-learners-may-sign-up
 	 */
+	#[\Override]
 	public function requireOpenForSignUp(string $schema, string $id): bool {
 		return is_array($this->openEntry(schema: $schema, id: $id)) === true;
 	}//end requireOpenForSignUp()

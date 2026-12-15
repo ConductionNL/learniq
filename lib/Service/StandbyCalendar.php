@@ -66,6 +66,7 @@ class StandbyCalendar implements StandbyCalendarInterface {
 	 *
 	 * @spec openspec/specs/timetabling/spec.md#requirement-a-coordinator-plans-standby-hours
 	 */
+	#[\Override]
 	public function blocksFor(string $uid, string $from, string $to): array {
 		try {
 			$start = (new DateTimeImmutable($from))->setTime(0, 0);

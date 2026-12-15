@@ -86,6 +86,7 @@ class NextStepResolver implements NextStepResolverInterface {
 	 * @spec openspec/changes/content-adaptive-next-step-and-preview/specs/content-adaptive-path/spec.md#scenario-a-learner-who-fails-is-sent-to-a-refresher
 	 * @spec openspec/changes/content-adaptive-next-step-and-preview/specs/content-adaptive-path/spec.md#scenario-a-learner-who-passes-continues
 	 */
+	#[\Override]
 	public function resolve(array $lesson, string $learnerId): array {
 		$context = ['learnerId' => $learnerId, 'tenantId' => (string)($lesson['tenant_id'] ?? ''), 'score' => null, 'preview' => false];
 
@@ -103,6 +104,7 @@ class NextStepResolver implements NextStepResolverInterface {
 	 *
 	 * @spec openspec/changes/content-adaptive-next-step-and-preview/specs/content-preview-as-learner/spec.md#scenario-a-teacher-walks-the-course-as-a-learner
 	 */
+	#[\Override]
 	public function resolvePreview(array $lesson, ?float $simulatedScore): array {
 		return $this->pick(lesson: $lesson, context: ['learnerId' => '', 'tenantId' => '', 'score' => $simulatedScore, 'preview' => true]);
 	}//end resolvePreview()

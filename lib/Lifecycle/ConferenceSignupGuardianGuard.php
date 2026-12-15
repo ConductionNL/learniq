@@ -61,6 +61,7 @@ class ConferenceSignupGuardianGuard implements LifecycleTransitionGuardInterface
 	 *
 	 * @return array<int, string>
 	 */
+	#[\Override]
 	protected function storedOwnershipFields(): array {
 		return ['learnerId'];
 	}//end storedOwnershipFields()
@@ -101,6 +102,7 @@ class ConferenceSignupGuardianGuard implements LifecycleTransitionGuardInterface
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The signature is LifecycleGuardInterface's.
 	 */
+	#[\Override]
 	public function check(array $object, string $action, string $userId): GuardResult {
 		if ($this->allows(object: $object) === true) {
 			return GuardResult::allow();

@@ -13,9 +13,7 @@ function objectListUrl(baseUrl, query) {
 	const url = new URL(baseUrl, window.location.origin)
 	url.searchParams.set('register', query.register)
 	url.searchParams.set('schema', query.schema)
-	Object.entries(query.params).forEach(([k, v]) =>
-		url.searchParams.set(k, v),
-	)
+	Object.entries(query.params).forEach(([k, v]) => url.searchParams.set(k, v))
 	return url.toString()
 }
 

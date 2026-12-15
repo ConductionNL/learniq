@@ -139,6 +139,7 @@ class MigrateAppConfigKeys implements IRepairStep {
 	 *
 	 * @return string
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Copy learniq IAppConfig values from the scholiq namespace to learniq';
 	}//end getName()
@@ -152,6 +153,7 @@ class MigrateAppConfigKeys implements IRepairStep {
 	 *
 	 * @spec openspec/changes/rename-to-learniq/specs/app-metadata/spec.md#requirement-stored-per-install-configuration-survives-the-identity-rename
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		$keys = $this->oldKeys();
 		if ($keys === []) {

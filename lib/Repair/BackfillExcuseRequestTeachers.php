@@ -80,6 +80,7 @@ class BackfillExcuseRequestTeachers implements IRepairStep {
 	 *
 	 * @spec openspec/changes/excuse-reports-follow-the-pupils-group/specs/attendance/spec.md#requirement-existing-absence-reports-get-their-group-teachers
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Stamp the group teachers on existing absence reports so those teachers can read them';
 	}//end getName()
@@ -93,6 +94,7 @@ class BackfillExcuseRequestTeachers implements IRepairStep {
 	 *
 	 * @spec openspec/changes/excuse-reports-follow-the-pupils-group/specs/attendance/spec.md#requirement-existing-absence-reports-get-their-group-teachers
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		$cache = [];
 		$counts = $this->rows->walk(

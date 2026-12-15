@@ -62,6 +62,7 @@ class CourseDayRestampJob extends ForwardedJob {
 	 *
 	 * @spec openspec/specs/course-management/spec.md#requirement-a-course-day-has-a-minimum-a-decision-date-and-a-status-that-moves-by-itself
 	 */
+	#[\Override]
 	protected function runDeferred(DeferredListenerContext $context): void {
 		foreach (self::cohortIds(entries: $context->getEntries()) as $cohortId) {
 			try {

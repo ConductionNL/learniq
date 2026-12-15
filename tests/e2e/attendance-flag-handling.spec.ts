@@ -27,7 +27,8 @@ import { LiveFixtures, signInAs } from './live-fixtures.ts'
 const OBJECTS = '/index.php/apps/openregister/api/objects'
 const JOBS = `${OBJECTS}/integriq/job`
 // AttendanceFlagReportGuard::DENIAL, word for word (AttendanceFlagReportGuardTest pins it).
-const DENIAL = 'Integriq has not sent the leerplicht report yet, so this flag can not be marked as reported.'
+const DENIAL =
+	'Integriq has not sent the leerplicht report yet, so this flag can not be marked as reported.'
 
 /**
  * Open a flag's page and run one lifecycle action from its header menu.
@@ -39,7 +40,10 @@ const DENIAL = 'Integriq has not sent the leerplicht report yet, so this flag ca
 async function runAction(page: Page, id: string, label: string): Promise<void> {
 	await page.goto(`/index.php/apps/learniq/attendance/flags/${id}`)
 	// The transitions sit in the page header's menu: "More" on the board look, "Actions" otherwise.
-	const menu = page.getByRole('main').getByRole('button', { name: /^(More|Actions)$/ }).first()
+	const menu = page
+		.getByRole('main')
+		.getByRole('button', { name: /^(More|Actions)$/ })
+		.first()
 	await expect(menu).toBeVisible({ timeout: 60_000 })
 	await menu.click()
 	await page.getByRole('menuitem', { name: label }).click()
@@ -107,16 +111,26 @@ test.describe('handle an attendance flag from its page', () => {
 				exchangeTarget: 'leerplicht',
 				exchangeDirection: 'export',
 				exchangeStatus,
-				exchangeScope: { schema: 'attendance-flag', recordIds: [flagId], tenantId: await fx.tenant() },
+				exchangeScope: {
+					schema: 'attendance-flag',
+					recordIds: [flagId],
+					tenantId: await fx.tenant(),
+				},
 			},
 		})
 		const body = await res.json().catch(() => null)
 		const jobId = String(body?.['@self']?.uuid ?? body?.uuid ?? body?.id ?? '')
-		expect(res.ok() && jobId !== '', `creating an integriq job: HTTP ${res.status()} ${JSON.stringify(body).slice(0, 400)}`).toBe(true)
+		expect(
+			res.ok() && jobId !== '',
+			`creating an integriq job: HTTP ${res.status()} ${JSON.stringify(body).slice(0, 400)}`,
+		).toBe(true)
 		jobIds.push(jobId)
-		const linked = await admin.patch(`${OBJECTS}/learniq/attendance-flag/${flagId}`, {
-			data: { dataExchangeJobId: jobId },
-		})
+		const linked = await admin.patch(
+			`${OBJECTS}/learniq/attendance-flag/${flagId}`,
+			{
+				data: { dataExchangeJobId: jobId },
+			},
+		)
 		expect(linked.status(), await linked.text()).toBe(200)
 		return jobId
 	}
@@ -129,7 +143,9 @@ test.describe('handle an attendance flag from its page', () => {
 	 */
 	async function transition(flagId: string, action: string): Promise<void> {
 		const admin = await fx.api()
-		const res = await admin.post(`${OBJECTS}/${flagId}/transition`, { data: { action } })
+		const res = await admin.post(`${OBJECTS}/${flagId}/transition`, {
+			data: { action },
+		})
 		expect(res.status(), await res.text()).toBe(200)
 	}
 
@@ -151,7 +167,9 @@ test.describe('handle an attendance flag from its page', () => {
 	})
 
 	// @e2e openspec/specs/attendance/spec.md#scenario-a-mentor-takes-up-an-open-flag
-	test('a mentor takes up an open flag and the exchange job is released', async ({ browser }) => {
+	test('a mentor takes up an open flag and the exchange job is released', async ({
+		browser,
+	}) => {
 		test.setTimeout(180_000)
 		const flagId = await openFlag('open')
 		expect((await fx.read('attendance-flag', flagId)).lifecycle).toBe('open')
@@ -159,26 +177,43 @@ test.describe('handle an attendance flag from its page', () => {
 		// The job the exchange gate holds while the flag is open. The creation
 		// handler links one when the threshold names a target; otherwise the
 		// suite links its own.
-		let jobId = String((await fx.read('attendance-flag', flagId)).dataExchangeJobId ?? '')
+		let jobId = String(
+			(await fx.read('attendance-flag', flagId)).dataExchangeJobId ?? '',
+		)
 		if (jobId === '' && withIntegriq) {
 			jobId = await linkJob(flagId, 'queued')
 		}
 		const admin = await fx.api()
 		const gate = async (): Promise<string> =>
-			String((await (await admin.get(`/index.php/apps/learniq/api/exchange-gates/${jobId}`)).json()).code ?? '')
+			String(
+				(
+					await (
+						await admin.get(
+							`/index.php/apps/learniq/api/exchange-gates/${jobId}`,
+						)
+					).json()
+				).code ?? '',
+			)
 		if (jobId !== '') {
 			expect(await gate()).toBe('flag-not-in-handling')
 		}
 
 		const page = await signInAs(browser, mentor)
 		await runAction(page, flagId, 'Take up')
-		await expect.poll(async () => (await fx.read('attendance-flag', flagId)).lifecycle, { timeout: 30_000 }).toBe('in-handling')
-		await expect(page.getByText('In handling').first()).toBeVisible({ timeout: 30_000 })
+		await expect
+			.poll(async () => (await fx.read('attendance-flag', flagId)).lifecycle, {
+				timeout: 30_000,
+			})
+			.toBe('in-handling')
+		await expect(page.getByText('In handling').first()).toBeVisible({
+			timeout: 30_000,
+		})
 
 		if (jobId === '') {
 			test.info().annotations.push({
 				type: 'skipped-assertion',
-				description: 'integriq is not enabled, so no exchange job is linked and the gate is not read',
+				description:
+					'integriq is not enabled, so no exchange job is linked and the gate is not read',
 			})
 		} else {
 			expect(await gate()).not.toBe('flag-not-in-handling')
@@ -187,8 +222,13 @@ test.describe('handle an attendance flag from its page', () => {
 	})
 
 	// @e2e openspec/specs/attendance/spec.md#scenario-the-exchange-has-succeeded
-	test('with a succeeded exchange job the mentor marks the flag reported', async ({ browser }) => {
-		test.skip(!withIntegriq, 'integriq is not enabled on this instance, so no exchange job can be read')
+	test('with a succeeded exchange job the mentor marks the flag reported', async ({
+		browser,
+	}) => {
+		test.skip(
+			!withIntegriq,
+			'integriq is not enabled on this instance, so no exchange job can be read',
+		)
 		test.setTimeout(180_000)
 		const flagId = await openFlag('sent')
 		await linkJob(flagId, 'succeeded')
@@ -196,13 +236,22 @@ test.describe('handle an attendance flag from its page', () => {
 
 		const page = await signInAs(browser, mentor)
 		await runAction(page, flagId, 'Mark as reported')
-		await expect.poll(async () => (await fx.read('attendance-flag', flagId)).lifecycle, { timeout: 30_000 }).toBe('reported')
+		await expect
+			.poll(async () => (await fx.read('attendance-flag', flagId)).lifecycle, {
+				timeout: 30_000,
+			})
+			.toBe('reported')
 		await page.context().close()
 	})
 
 	// @e2e openspec/specs/attendance/spec.md#scenario-the-exchange-is-still-running
-	test('with a running exchange job the page shows why the flag waits', async ({ browser }) => {
-		test.skip(!withIntegriq, 'integriq is not enabled on this instance, so no exchange job can be read')
+	test('with a running exchange job the page shows why the flag waits', async ({
+		browser,
+	}) => {
+		test.skip(
+			!withIntegriq,
+			'integriq is not enabled on this instance, so no exchange job can be read',
+		)
 		test.setTimeout(180_000)
 		const flagId = await openFlag('running')
 		await linkJob(flagId, 'running')
@@ -211,12 +260,16 @@ test.describe('handle an attendance flag from its page', () => {
 		const page = await signInAs(browser, mentor)
 		await runAction(page, flagId, 'Mark as reported')
 		await expect(page.getByText(DENIAL).first()).toBeVisible({ timeout: 30_000 })
-		expect((await fx.read('attendance-flag', flagId)).lifecycle).toBe('in-handling')
+		expect((await fx.read('attendance-flag', flagId)).lifecycle).toBe(
+			'in-handling',
+		)
 		await page.context().close()
 	})
 
 	// @e2e openspec/specs/attendance/spec.md#scenario-a-coordinator-records-the-mas-route
-	test('a compliance officer records the MAS route on a reported flag', async ({ browser }) => {
+	test('a compliance officer records the MAS route on a reported flag', async ({
+		browser,
+	}) => {
 		test.setTimeout(180_000)
 		// No job linked: the guard allows the report straight away (the manual route).
 		const flagId = await openFlag('answer')
@@ -227,7 +280,9 @@ test.describe('handle an attendance flag from its page', () => {
 		const page = await signInAs(browser, officer)
 		await runAction(page, flagId, "Record the municipality's answer")
 		// The dialog asks for the MAS route and a note, never receivedAt or recordedBy.
-		const dialog = page.locator('[data-testid-modal="cn-transition-input-dialog"]')
+		const dialog = page.locator(
+			'[data-testid-modal="cn-transition-input-dialog"]',
+		)
 		await expect(dialog).toBeVisible()
 		await dialog.getByLabel('MAS route').fill(route)
 		await dialog.getByLabel('Note').fill('Gemeente pakt het op')
@@ -236,7 +291,12 @@ test.describe('handle an attendance flag from its page', () => {
 		await page.getByTestId('cn-transition-input-confirm').click()
 
 		await expect
-			.poll(async () => (await fx.read('attendance-flag', flagId)).municipalityFeedback?.masRoute, { timeout: 30_000 })
+			.poll(
+				async () =>
+					(await fx.read('attendance-flag', flagId)).municipalityFeedback
+						?.masRoute,
+				{ timeout: 30_000 },
+			)
 			.toBe(route)
 		const stored = await fx.read('attendance-flag', flagId)
 		expect(stored.municipalityFeedback.recordedBy).toBe(officer.id)

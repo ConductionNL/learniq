@@ -31,10 +31,14 @@ async function openNav(page: Page) {
 	const nav = page.locator('[data-testid="cn-nav"]')
 	await expect(nav).toBeVisible({ timeout: 60_000 })
 	// The role-gated items load after the shell; wait for the first foldout.
-	await expect(nav.getByRole('button', { name: /open menu/i }).first()).toBeVisible({
+	await expect(
+		nav.getByRole('button', { name: /open menu/i }).first(),
+	).toBeVisible({
 		timeout: 60_000,
 	})
-	for (const toggle of await nav.getByRole('button', { name: /open menu/i }).all()) {
+	for (const toggle of await nav
+		.getByRole('button', { name: /open menu/i })
+		.all()) {
 		await toggle.click({ timeout: 2_000 }).catch(() => {})
 	}
 	return nav
@@ -70,7 +74,9 @@ test.describe('dashboard: per-role dashboard menu items', () => {
 			await expect(dashboardLink(nav, 'teaching')).toHaveCount(0)
 			await expect(dashboardLink(nav, 'admin')).toHaveCount(0)
 			// The app root lands on the learner's own dashboard.
-			await expect(page).toHaveURL(/\/apps\/learniq\/(dashboards\/my-learning)?$/)
+			await expect(page).toHaveURL(
+				/\/apps\/learniq\/(dashboards\/my-learning)?$/,
+			)
 			await dashboardLink(nav, 'my-learning').click()
 			await expect(page).toHaveURL(/\/dashboards\/my-learning$/)
 			await expect(page.getByRole('main').first()).toBeVisible()

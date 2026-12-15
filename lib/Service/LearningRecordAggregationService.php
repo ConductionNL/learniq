@@ -101,6 +101,7 @@ class LearningRecordAggregationService implements LearningRecordAggregationServi
 	 *
 	 * @spec openspec/changes/archive/2026-07-16-portable-learning-record/tasks.md#task-2-2
 	 */
+	#[\Override]
 	public function resolveLearnerRefForUser(string $ncUserId): ?string {
 		if ($ncUserId === '') {
 			return null;
@@ -141,6 +142,7 @@ class LearningRecordAggregationService implements LearningRecordAggregationServi
 	 *
 	 * @spec openspec/specs/portable-learning-record/spec.md#requirement-learningrecordaggregationservice-composes-a-learner-s-trajectory-live-with-no-materialized-rollup
 	 */
+	#[\Override]
 	public function compose(string $learnerRef): array {
 		$learner = $this->learnerScope(learnerRef: $learnerRef);
 

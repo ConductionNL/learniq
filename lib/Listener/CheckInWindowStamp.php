@@ -92,6 +92,7 @@ class CheckInWindowStamp implements IEventListener {
 	 *
 	 * @spec openspec/specs/attendance/spec.md#requirement-a-teacher-opens-a-self-check-in-window-for-a-lesson
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if ($this->isWindowWrite(event: $event) === false) {
 			return;

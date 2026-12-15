@@ -94,6 +94,7 @@ class EuropassIssuer implements EuropassIssuerInterface {
 	 *
 	 * @spec openspec/specs/certification/spec.md#scenario-a-training-certificate-gets-its-europass-form
 	 */
+	#[\Override]
 	public function withEuropass(array $credential): array {
 		if (in_array(($credential['kind'] ?? ''), EdciPayloadBuilder::KINDS, true) === false) {
 			return $credential;
@@ -119,6 +120,7 @@ class EuropassIssuer implements EuropassIssuerInterface {
 	 *
 	 * @spec openspec/specs/certification/spec.md#requirement-an-issued-certificate-carries-a-signed-europass-form
 	 */
+	#[\Override]
 	public function payloadFor(array $credential): ?array {
 		$course = $this->read(schema: 'course', id: (string)($credential['courseId'] ?? ''));
 		$payload = $this->builder->build(

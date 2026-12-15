@@ -41,7 +41,7 @@
 		<template v-else>
 			<div v-if="loading" class="item-analysis__loading" aria-live="polite">
 				<span class="icon-loading" aria-hidden="true" />
-				<span>{{ t('learniq', 'Loading item analysis...') }}</span>
+				<span>{{ t('learniq', 'Loading item analysis…') }}</span>
 			</div>
 
 			<div v-else-if="error" class="item-analysis__error" role="alert">
@@ -51,7 +51,8 @@
 
 			<template v-else>
 				<header class="item-analysis__header">
-					<CnPageHeader :title="itemTitle || t('learniq', 'Item analysis')" />
+					<CnPageHeader
+						:title="itemTitle || t('learniq', 'Item analysis')" />
 				</header>
 
 				<CnDetailCard

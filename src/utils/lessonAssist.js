@@ -395,7 +395,9 @@ function outcomeWithoutData(outcome, reason) {
  */
 function statusOutcome(response) {
 	const byStatus = STATUS_OUTCOMES.get(response?.status ?? 0)
-	return byStatus === undefined ? null : outcomeWithoutData(byStatus.outcome, byStatus.reason)
+	return byStatus === undefined
+		? null
+		: outcomeWithoutData(byStatus.outcome, byStatus.reason)
 }
 
 /**

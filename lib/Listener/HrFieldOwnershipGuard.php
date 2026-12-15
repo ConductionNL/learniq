@@ -89,6 +89,7 @@ class HrFieldOwnershipGuard implements IEventListener {
 	 * @spec openspec/specs/compliance-rule-coverage/spec.md#scenario-hr-edits-an-hr-fed-department
 	 * @spec openspec/specs/compliance-rule-coverage/spec.md#scenario-a-hand-made-profile-stays-editable
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if (($event instanceof ObjectUpdatingEvent) === false || $this->isProfile(event: $event) === false) {
 			return;

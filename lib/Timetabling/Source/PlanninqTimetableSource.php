@@ -120,6 +120,7 @@ class PlanninqTimetableSource implements TimetableSource {
 	 *
 	 * @spec openspec/specs/timetable-source/spec.md#requirement-the-planninq-source-reads-through-planninqs-query-event-req-002
 	 */
+	#[\Override]
 	public function name(): string {
 		return self::NAME;
 	}//end name()
@@ -137,6 +138,7 @@ class PlanninqTimetableSource implements TimetableSource {
 	 *
 	 * @spec openspec/specs/timetable-source/spec.md#requirement-the-planninq-source-reads-through-planninqs-query-event-req-002
 	 */
+	#[\Override]
 	public function sessionsForCohorts(array $cohortIds, ?string $from, ?string $to): array {
 		$rows = [];
 		foreach (array_unique($cohortIds) as $cohortId) {
@@ -161,6 +163,7 @@ class PlanninqTimetableSource implements TimetableSource {
 	 *
 	 * @spec openspec/specs/timetable-source/spec.md#requirement-the-planninq-source-reads-through-planninqs-query-event-req-002
 	 */
+	#[\Override]
 	public function sessionsForTeacher(string $userId, ?string $from, ?string $to): array {
 		if ($userId === '') {
 			return [];
@@ -187,6 +190,7 @@ class PlanninqTimetableSource implements TimetableSource {
 	 *
 	 * @spec openspec/specs/timetable-student-choice/spec.md#requirement-elective-sessions-in-the-personal-timetable
 	 */
+	#[\Override]
 	public function sessionsForCourses(array $courseIds, ?string $from, ?string $to): array {
 		if ($this->contractVersion() < self::COURSE_QUERY_CONTRACT) {
 			return [];

@@ -84,7 +84,9 @@ export async function createObject(
 		{ headers: { 'OCS-APIRequest': 'true' }, data: payload },
 	)
 	if (!resp.ok()) {
-		console.warn(`[or-api] create ${slug} -> ${resp.status()}: ${(await resp.text()).slice(0, 300)}`)
+		console.warn(
+			`[or-api] create ${slug} -> ${resp.status()}: ${(await resp.text()).slice(0, 300)}`,
+		)
 		return null
 	}
 	const created = await resp.json().catch(() => null)

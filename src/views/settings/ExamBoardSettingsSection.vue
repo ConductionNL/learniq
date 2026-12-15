@@ -81,7 +81,10 @@ export default {
 		 * @spec openspec/specs/exam-board/spec.md#scenario-the-school-sets-its-own-appeal-term
 		 */
 		description() {
-			return t('learniq', 'How long a learner can appeal a decision of the exam board. The term counts from the day of the decision and is on every fraud case and exemption case.')
+			return t(
+				'learniq',
+				'How long a learner can appeal a decision of the exam board. The term counts from the day of the decision and is on every fraud case and exemption case.',
+			)
 		},
 
 		/**
@@ -102,14 +105,27 @@ export default {
 		 */
 		helperText() {
 			if (this.invalid) {
-				return t('learniq', 'Enter a whole number of days, from 1 to {max}.', { max: MAX_APPEAL_DAYS })
+				return t(
+					'learniq',
+					'Enter a whole number of days, from 1 to {max}.',
+					{ max: MAX_APPEAL_DAYS },
+				)
 			}
 			const today = new Date()
-			return t('learniq', 'Default {default} days. A decision of {decided} can then be appealed up to and including {until}.', {
-				default: DEFAULT_APPEAL_DAYS,
-				decided: today.toLocaleDateString(undefined, { dateStyle: 'long' }),
-				until: appealUntil(today, parseAppealDays(this.days)).toLocaleDateString(undefined, { dateStyle: 'long' }),
-			})
+			return t(
+				'learniq',
+				'Default {default} days. A decision of {decided} can then be appealed up to and including {until}.',
+				{
+					default: DEFAULT_APPEAL_DAYS,
+					decided: today.toLocaleDateString(undefined, {
+						dateStyle: 'long',
+					}),
+					until: appealUntil(
+						today,
+						parseAppealDays(this.days),
+					).toLocaleDateString(undefined, { dateStyle: 'long' }),
+				},
+			)
 		},
 	},
 
@@ -123,7 +139,12 @@ export default {
 		try {
 			this.days = String(await loadAppealDays(ENDPOINT))
 		} catch {
-			showError(t('learniq', 'The appeal term could not be loaded. Reload the page to try again.'))
+			showError(
+				t(
+					'learniq',
+					'The appeal term could not be loaded. Reload the page to try again.',
+				),
+			)
 		} finally {
 			this.loading = false
 		}
@@ -143,7 +164,9 @@ export default {
 				await saveAppealDays(ENDPOINT, parseAppealDays(this.days))
 				showSuccess(t('learniq', 'Appeal term saved'))
 			} catch {
-				showError(t('learniq', 'The appeal term could not be saved. Try again.'))
+				showError(
+					t('learniq', 'The appeal term could not be saved. Try again.'),
+				)
 			} finally {
 				this.saving = false
 			}

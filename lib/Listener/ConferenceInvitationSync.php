@@ -116,6 +116,7 @@ class ConferenceInvitationSync implements IEventListener {
 	 *
 	 * @spec openspec/specs/parent-conferences/spec.md#requirement-the-guardian-gets-one-task-per-child-per-open-conference-round
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		[$new, $old] = $this->entities(event: $event);
 		if ($new === null) {

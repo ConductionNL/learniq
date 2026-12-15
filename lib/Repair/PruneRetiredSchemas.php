@@ -121,6 +121,7 @@ class PruneRetiredSchemas implements IRepairStep {
 	 *
 	 * @spec openspec/specs/nextcloud-app/spec.md#requirement-schemas-learniq-retired-leave-the-instance-once-their-rows-are-kept-elsewhere
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Remove the retired order, payment and privacy request schemas from OpenRegister';
 	}//end getName()
@@ -134,6 +135,7 @@ class PruneRetiredSchemas implements IRepairStep {
 	 *
 	 * @spec openspec/specs/nextcloud-app/spec.md#requirement-schemas-learniq-retired-leave-the-instance-once-their-rows-are-kept-elsewhere
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		try {
 			$schemaMapper = $this->container->get(SchemaMapper::class);

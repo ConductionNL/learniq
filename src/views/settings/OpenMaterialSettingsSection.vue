@@ -12,7 +12,12 @@
 	<NcSettingsSection
 		id="section-open-material"
 		:name="t('learniq', 'Open learning material')"
-		:description="t('learniq', 'Teachers search Edurep from Kennisnet from the lesson editor and the course materials. Switch it off to hide the search everywhere. Material already added keeps opening at the source.')"
+		:description="
+			t(
+				'learniq',
+				'Teachers search Edurep from Kennisnet from the lesson editor and the course materials. Switch it off to hide the search everywhere. Material already added keeps opening at the source.',
+			)
+		"
 		:docUrl="termsUrl">
 		<NcNoteCard v-if="error" type="error">
 			{{ error }}
@@ -21,18 +26,36 @@
 			{{ t('learniq', 'Loading the open learning material settings…') }}
 		</p>
 		<form v-else class="learniq-open-material-settings" @submit.prevent="save">
-			<NcCheckboxRadioSwitch v-model="enabled" type="switch" data-testid="open-material-enabled">
+			<NcCheckboxRadioSwitch
+				v-model="enabled"
+				type="switch"
+				data-testid="open-material-enabled">
 				{{ t('learniq', 'Teachers can search open learning material') }}
 			</NcCheckboxRadioSwitch>
 			<NcTextField
 				v-model="collectionsOff"
 				:label="t('learniq', 'Collections that stay off')"
-				:helperText="t('learniq', 'Comma-separated. KlasCement (Flanders) is off by default. A teacher can still switch one on for a search.')"
+				:helperText="
+					t(
+						'learniq',
+						'Comma-separated. KlasCement (Flanders) is off by default. A teacher can still switch one on for a search.',
+					)
+				"
 				data-testid="open-material-collections-off" />
 			<NcTextField
 				v-model="linkCollections"
-				:label="t('learniq', 'Collections allowed as a link without an open licence')"
-				:helperText="t('learniq', 'Comma-separated. Schooltv is allowed by default. Learniq never copies or plays this material.')"
+				:label="
+					t(
+						'learniq',
+						'Collections allowed as a link without an open licence',
+					)
+				"
+				:helperText="
+					t(
+						'learniq',
+						'Comma-separated. Schooltv is allowed by default. Learniq never copies or plays this material.',
+					)
+				"
 				data-testid="open-material-link-collections" />
 			<div class="learniq-open-material-settings__actions">
 				<NcButton type="submit" variant="primary" :disabled="saving">
@@ -47,7 +70,13 @@
 import axios from '@nextcloud/axios'
 import { showError, showSuccess } from '@nextcloud/dialogs'
 import { generateUrl } from '@nextcloud/router'
-import { NcButton, NcCheckboxRadioSwitch, NcNoteCard, NcSettingsSection, NcTextField } from '@nextcloud/vue'
+import {
+	NcButton,
+	NcCheckboxRadioSwitch,
+	NcNoteCard,
+	NcSettingsSection,
+	NcTextField,
+} from '@nextcloud/vue'
 
 const SETTINGS_URL = '/apps/learniq/api/settings'
 const PANEL_URL = '/apps/learniq/api/open-material/panel'
@@ -99,7 +128,10 @@ export default {
 				this.collectionsOff = (data?.collectionsOff || []).join(', ')
 				this.linkCollections = (data?.linkCollections || []).join(', ')
 			} catch {
-				this.error = this.t('learniq', 'The open learning material settings could not be loaded.')
+				this.error = this.t(
+					'learniq',
+					'The open learning material settings could not be loaded.',
+				)
 			} finally {
 				this.loading = false
 			}
@@ -117,9 +149,16 @@ export default {
 					open_material_collections_off: this.collectionsOff.trim(),
 					open_material_link_collections: this.linkCollections.trim(),
 				})
-				showSuccess(this.t('learniq', 'Open learning material settings saved'))
+				showSuccess(
+					this.t('learniq', 'Open learning material settings saved'),
+				)
 			} catch {
-				showError(this.t('learniq', 'The open learning material settings could not be saved.'))
+				showError(
+					this.t(
+						'learniq',
+						'The open learning material settings could not be saved.',
+					),
+				)
 			} finally {
 				this.saving = false
 			}

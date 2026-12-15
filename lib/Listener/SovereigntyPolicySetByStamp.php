@@ -74,6 +74,7 @@ class SovereigntyPolicySetByStamp implements IEventListener {
 	 *
 	 * @spec openspec/specs/ai-locality-guarantee/spec.md#scenario-a-school-sets-its-locality-policy
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		$write = SchemaWrite::of(event: $event, schemaResolver: $this->schemaResolver);
 		if ($write === null || $write->slug !== self::SCHEMA) {

@@ -69,6 +69,7 @@ class SupersedePriorLearningPlanAction implements ContextLifecycleActionInterfac
 	 *
 	 * @spec openspec/specs/learning-plan/spec.md#requirement-append-on-version-with-immutable-prior-versions
 	 */
+	#[\Override]
 	public function execute(LifecycleActionContext $context): array {
 		$objectData = $context->objectData;
 

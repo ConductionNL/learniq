@@ -88,6 +88,8 @@ class PortalLabelTranslator {
 		// A row action's words on one dated row; its `{field:day}` places stay (portaliq rowLabel).
 		'rowLabel',
 		'markdown',
+		// A form's save-for-later button (portaliq action-draft-label).
+		'draftLabel',
 	];
 
 	/**
