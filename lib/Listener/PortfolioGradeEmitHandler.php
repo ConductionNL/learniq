@@ -103,6 +103,7 @@ class PortfolioGradeEmitHandler implements IEventListener {
 	 *
 	 * @spec openspec/specs/grading/spec.md#requirement-persist-grading-domain-objects-in-openregister
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if (($event instanceof ObjectTransitionedEvent) === false) {
 			return;

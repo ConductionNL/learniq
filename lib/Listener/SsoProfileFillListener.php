@@ -112,6 +112,7 @@ class SsoProfileFillListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/identity-federation/spec.md#requirement-signing-in-writes-the-mapped-fields-to-the-learners-profile
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if (($event instanceof UserLoggedInEvent) === false) {
 			return;

@@ -84,6 +84,7 @@ class ReportCardTemplateSectionResolver implements ReportCardTemplateSectionReso
 	 *
 	 * @spec openspec/specs/report-card/spec.md#scenario-a-templated-cohort-composes-only-the-sections-its-template-declares
 	 */
+	#[\Override]
 	public function resolveSectionKinds(mixed $rawTemplateId): ?array {
 		if ($rawTemplateId === null || $rawTemplateId === '') {
 			return null;
@@ -124,6 +125,7 @@ class ReportCardTemplateSectionResolver implements ReportCardTemplateSectionReso
 	 *
 	 * @spec openspec/specs/report-card/spec.md#scenario-an-untemplated-cohort-composes-exactly-as-before-this-change
 	 */
+	#[\Override]
 	public function sectionEnabled(string $kind, ?array $sectionKinds): bool {
 		if ($sectionKinds === null) {
 			return true;
@@ -147,6 +149,7 @@ class ReportCardTemplateSectionResolver implements ReportCardTemplateSectionReso
 	 *
 	 * @spec openspec/specs/report-card/spec.md#scenario-a-templated-cohort-composes-only-the-sections-its-template-declares
 	 */
+	#[\Override]
 	public function attendanceSectionEnabled(bool $attendanceIncluded, ?array $sectionKinds): bool {
 		if ($attendanceIncluded === false) {
 			return false;

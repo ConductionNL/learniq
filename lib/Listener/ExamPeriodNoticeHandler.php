@@ -80,6 +80,7 @@ class ExamPeriodNoticeHandler implements IEventListener {
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-pupil-reads-that-her-test-week-schedule-is-ready
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if (($event instanceof ObjectTransitionedEvent) === false
 			|| $event->getAction() !== self::ACTION

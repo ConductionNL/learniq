@@ -83,6 +83,7 @@ class InvigilatorAssignmentCheck implements IEventListener {
 	 *
 	 * @spec openspec/specs/exam-schedule/spec.md#requirement-invigilator-assignment
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectCreatingEvent === false || $event->isPropagationStopped() === true) {
 			return;

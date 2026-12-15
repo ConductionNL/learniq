@@ -156,6 +156,7 @@ class LessonOnboardingImporter implements LessonOnboardingImporterInterface {
 	 *
 	 * @spec openspec/specs/course-management/spec.md#scenario-a-lesson-plan-with-two-headings-and-an-image
 	 */
+	#[\Override]
 	public function import(string $userId, string $rowId, string $courseId): array {
 		$row = $this->loadRow(userId: $userId, rowId: $rowId);
 		$course = $this->loadCourse(courseId: $courseId);

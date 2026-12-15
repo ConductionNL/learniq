@@ -112,6 +112,7 @@ class OpenMaterialImportService implements OpenMaterialImportServiceInterface {
 	 *
 	 * @spec openspec/specs/open-learning-material/spec.md#requirement-licence-rules-are-enforced-on-the-server
 	 */
+	#[\Override]
 	public function add(IUser $user, array $request): array {
 		$target   = $this->targets->resolve(user: $user, request: $request);
 		$record   = $this->record(sourceId: trim((string)($request['sourceId'] ?? '')));

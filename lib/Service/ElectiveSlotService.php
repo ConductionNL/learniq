@@ -78,6 +78,7 @@ class ElectiveSlotService implements ElectiveSlotServiceInterface {
 	 *
 	 * @spec openspec/specs/timetable-student-choice/spec.md#requirement-clash-warning-when-choosing
 	 */
+	#[\Override]
 	public function slots(string $uid, array $query): array {
 		$window = ['from' => $query['now'], 'to' => ($query['now'] + (self::DAYS_AHEAD * 86400))];
 		$courses = $this->courseSessions(courseIds: $query['courseIds'], window: $window);

@@ -83,6 +83,7 @@ class PracticalExamBoardResults implements PracticalExamBoardResultsInterface {
 	 *
 	 * @spec openspec/specs/exam-board/spec.md#requirement-a-practical-exam-result-needs-both-assessors
 	 */
+	#[\Override]
 	public function forSitting(string $sittingId): array {
 		if ($sittingId === '') {
 			return [];

@@ -88,6 +88,7 @@ class TimetableDayNoticeHandler implements IEventListener {
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-pupil-reads-the-changes-to-her-timetable-of-a-day
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		$session = $this->sessionOf(event: $event);
 		if ($session === null) {

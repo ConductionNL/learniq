@@ -96,6 +96,7 @@ class AssessmentScoringHandler implements LifecycleGuardInterface, AssessmentSco
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-annotate-scholiq/tasks.md#task-8
 	 */
+	#[\Override]
 	public function check(array $object, string $action, string $userId): GuardResult {
 		$assessmentId = $object['assessmentId'] ?? null;
 		if ($assessmentId === null || empty($object['responses'] ?? []) === true) {
@@ -123,6 +124,7 @@ class AssessmentScoringHandler implements LifecycleGuardInterface, AssessmentSco
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-annotate-scholiq/tasks.md#task-8
 	 */
+	#[\Override]
 	public function score(array $result): ?array {
 		$assessmentId = $result['assessmentId'] ?? null;
 		$responses = $result['responses'] ?? [];

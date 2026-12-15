@@ -77,6 +77,7 @@ class PortalClaimScopeListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-an-employer-books-places-and-names-her-participants
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if ($event instanceof PortalClaimScopeEvent === false || $event->getAppId() !== AppIdentity::APP_ID) {
 			return;

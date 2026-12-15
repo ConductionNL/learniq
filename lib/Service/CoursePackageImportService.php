@@ -85,6 +85,7 @@ class CoursePackageImportService implements CoursePackageImportServiceInterface 
 	 *
 	 * @spec openspec/specs/course-management/spec.md#requirement-every-course-package-import-produces-a-coursepackageimportreport-naming-every-resources-outcome
 	 */
+	#[\Override]
 	public function import(string $packagePath, string $sourceFilename, string $importedBy, string $tenantId = ''): array {
 		$origin = new ImportOrigin(
 			sourceFilename: $sourceFilename,

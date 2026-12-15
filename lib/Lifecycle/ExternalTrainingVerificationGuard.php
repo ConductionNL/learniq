@@ -69,6 +69,7 @@ class ExternalTrainingVerificationGuard implements LifecycleTransitionGuardInter
 	 *
 	 * @return array<int, string>
 	 */
+	#[\Override]
 	protected function storedOwnershipFields(): array {
 		return ['submittedBy'];
 	}//end storedOwnershipFields()
@@ -118,6 +119,7 @@ class ExternalTrainingVerificationGuard implements LifecycleTransitionGuardInter
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The signature is LifecycleGuardInterface's.
 	 */
+	#[\Override]
 	public function check(array $object, string $action, string $userId): GuardResult {
 		$submittedBy = (string)($object['submittedBy'] ?? '');
 

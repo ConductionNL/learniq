@@ -109,6 +109,7 @@ class LearningRecordExportSigningService implements LearningRecordExportSigningS
 	 *
 	 * @spec openspec/specs/portable-learning-record/spec.md#requirement-a-public-verification-page-resolves-an-active-unexpired-share-and-denies-otherwise
 	 */
+	#[\Override]
 	public function verify(string $jws, array $bundle, string $tenantId): bool {
 		$parsed = DetachedJws::parse(jws: $jws);
 		if ($parsed === null) {

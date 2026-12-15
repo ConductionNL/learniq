@@ -75,6 +75,7 @@ class StampTransitionActorAction implements ContextLifecycleActionInterface {
 	 *
 	 * @spec openspec/specs/external-training-recording/spec.md#requirement-verification-must-be-gated-and-tamper-resistant
 	 */
+	#[\Override]
 	public function execute(LifecycleActionContext $context): array {
 		$objectData = $context->objectData;
 		$parameters = $context->parameters;

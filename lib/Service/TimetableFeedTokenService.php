@@ -72,6 +72,7 @@ class TimetableFeedTokenService implements TimetableFeedTokenServiceInterface {
 	 *
 	 * @spec openspec/changes/attendance-timetable-calendar-feed/specs/timetable-calendar-feed/spec.md#requirement-revoking-the-feed-address
 	 */
+	#[\Override]
 	public function issue(string $uid): string {
 		$token = $this->random->generate(64, '0123456789abcdef');
 		$this->userConfig->setValueString(
@@ -95,6 +96,7 @@ class TimetableFeedTokenService implements TimetableFeedTokenServiceInterface {
 	 *
 	 * @spec openspec/changes/attendance-timetable-calendar-feed/specs/timetable-calendar-feed/spec.md#requirement-calendar-subscription-feed
 	 */
+	#[\Override]
 	public function exists(string $uid): bool {
 		return $this->userConfig->getValueString($uid, AppIdentity::APP_ID, self::CONFIG_KEY) !== '';
 	}//end exists()
@@ -108,6 +110,7 @@ class TimetableFeedTokenService implements TimetableFeedTokenServiceInterface {
 	 *
 	 * @spec openspec/changes/attendance-timetable-calendar-feed/specs/timetable-calendar-feed/spec.md#requirement-revoking-the-feed-address
 	 */
+	#[\Override]
 	public function revoke(string $uid): void {
 		$this->userConfig->deleteUserConfig($uid, AppIdentity::APP_ID, self::CONFIG_KEY);
 	}//end revoke()
@@ -124,6 +127,7 @@ class TimetableFeedTokenService implements TimetableFeedTokenServiceInterface {
 	 *
 	 * @spec openspec/changes/attendance-timetable-calendar-feed/specs/timetable-calendar-feed/spec.md#requirement-revoking-the-feed-address
 	 */
+	#[\Override]
 	public function userFor(string $token): ?string {
 		if (preg_match(self::TOKEN_PATTERN, $token) !== 1) {
 			return null;

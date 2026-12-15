@@ -98,6 +98,7 @@ class QtiExportService implements QtiExportServiceInterface {
 	 * @spec openspec/changes/archive/2026-07-16-course-package-import-export/specs/assessment/spec.md#scenario-exporting-an-itembank-produces-a-valid-qti-30-package
 	 * @spec openspec/specs/assessment/spec.md#requirement-itembank-exports-its-items-as-a-qti-21-package
 	 */
+	#[\Override]
 	public function export(string $itemBankId): string {
 		$bank = $this->objectService->find(id: $itemBankId, options: new ObjectFindOptions(register: self::LEARNIQ_REGISTER, schema: 'item-bank'));
 		if ($bank === null) {

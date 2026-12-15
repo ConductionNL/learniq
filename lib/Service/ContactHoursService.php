@@ -78,6 +78,7 @@ class ContactHoursService implements ContactHoursServiceInterface {
 	 *
 	 * @spec openspec/specs/attendance/spec.md#requirement-a-coordinator-compares-owed-given-and-attended-contact-hours
 	 */
+	#[\Override]
 	public function forPeriod(string $from, string $to, ?string $cohortId=null): array {
 		$margin = max(0, min(100, $this->appConfig->getValueInt('learniq', self::MARGIN_KEY, 10)));
 		$cohorts = $this->reader->cohorts(from: $from, to: $to, cohortId: $cohortId);

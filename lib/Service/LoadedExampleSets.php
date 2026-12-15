@@ -75,6 +75,7 @@ class LoadedExampleSets implements LoadedExampleSetsInterface {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-an-administrator-removes-a-loaded-example-set-on-the-admin-page
 	 */
+	#[\Override]
 	public function all(): array {
 		$raw     = $this->appConfig->getValueString(AppIdentity::APP_ID, self::CONFIG_KEY, '');
 		$decoded = json_decode($raw, true);
