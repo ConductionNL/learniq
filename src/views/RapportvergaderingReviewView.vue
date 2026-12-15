@@ -63,7 +63,10 @@
 						)
 					" />
 
-				<CnDetailCard v-else flush class="rapportvergadering-review__table-wrap">
+				<CnDetailCard
+					v-else
+					flush
+					class="rapportvergadering-review__table-wrap">
 					<table class="rapportvergadering-review__table">
 						<thead>
 							<tr>
@@ -165,7 +168,9 @@
 											v-if="card.lifecycle === 'draft'"
 											variant="tertiary"
 											:disabled="!!transitioning[cardId(card)]"
-											@click="transition(card, 'pullIntoReview')">
+											@click="
+												transition(card, 'pullIntoReview')
+											">
 											{{ t('learniq', 'Pull into review') }}
 										</NcButton>
 										<NcButton
@@ -189,7 +194,9 @@
 											v-if="card.lifecycle === 'finalised'"
 											variant="primary"
 											:disabled="!!transitioning[cardId(card)]"
-											@click="transition(card, 'publishToParents')">
+											@click="
+												transition(card, 'publishToParents')
+											">
 											{{ t('learniq', 'Publish to parents') }}
 										</NcButton>
 									</div>

@@ -106,6 +106,7 @@ class Cmi5LaunchSessions implements Cmi5LaunchSessionsInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-09-30-cmi5-xapi-lrs-ingest/tasks.md#8-xapi-state-and-agent-profile
 	 */
+	#[\Override]
 	public function writeLaunchData(string $learnerId, array $launch): bool {
 		$lessonId   = (string)($launch['lessonId'] ?? '');
 		$activityId = (string)($launch['activityId'] ?? '');
@@ -142,6 +143,7 @@ class Cmi5LaunchSessions implements Cmi5LaunchSessionsInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-09-30-cmi5-xapi-lrs-ingest/tasks.md#5-launch-endpoint-wiring
 	 */
+	#[\Override]
 	public function issueFetchCode(string $token): string {
 		$code = $this->secureRandom->generate(48, ISecureRandom::CHAR_ALPHANUMERIC);
 		$this->fetchCodes->set($code, $token, self::FETCH_TTL_SECONDS);
@@ -158,6 +160,7 @@ class Cmi5LaunchSessions implements Cmi5LaunchSessionsInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-09-30-cmi5-xapi-lrs-ingest/tasks.md#5-launch-endpoint-wiring
 	 */
+	#[\Override]
 	public function redeemFetchCode(string $code): ?string {
 		$token = $this->fetchCodes->get($code);
 		if (is_string($token) === false || $token === '') {

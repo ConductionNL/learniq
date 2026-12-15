@@ -22,7 +22,9 @@
 		@closing="$emit('close')">
 		<div class="concern-report">
 			<div v-if="audience === 'staff'" class="concern-report__learner">
-				<span class="concern-report__label">{{ t('learniq', 'About which pupil') }}</span>
+				<span class="concern-report__label">{{
+					t('learniq', 'About which pupil')
+				}}</span>
 				<strong>{{ learnerName || learnerId }}</strong>
 				<span class="concern-report__muted">
 					{{ learnerLine }}
@@ -96,7 +98,15 @@ import { announceSaved, createObject, readObject } from './dialogRequests.js'
 export default {
 	name: 'ConcernReportDialog',
 
-	components: { CnChoiceCards, CnDialog, CnDialogActions, DialogMissingFields, DialogNoticeFallback, NcTextArea, NcTextField },
+	components: {
+		CnChoiceCards,
+		CnDialog,
+		CnDialogActions,
+		DialogMissingFields,
+		DialogNoticeFallback,
+		NcTextArea,
+		NcTextField,
+	},
 
 	props: {
 		/** The pupil's learner profile uuid, when staff file from the pupil's page. */
@@ -126,7 +136,13 @@ export default {
 		 * @spec openspec/specs/confidential-counsel/spec.md
 		 */
 		who() {
-			return this.audience || concernAudience(this.learnerId, loadState('learniq', 'primaryRole', 'learner'))
+			return (
+				this.audience
+				|| concernAudience(
+					this.learnerId,
+					loadState('learniq', 'primaryRole', 'learner'),
+				)
+			)
 		},
 
 		/**
@@ -135,12 +151,22 @@ export default {
 		 */
 		subtitle() {
 			if (this.who === 'staff') {
-				return this.t('learniq', 'Your report goes to the confidential counsellor. Only the counsellor and you can read it, not {name} or the parents either.', { name: this.learnerName || this.t('learniq', 'the pupil') })
+				return this.t(
+					'learniq',
+					'Your report goes to the confidential counsellor. Only the counsellor and you can read it, not {name} or the parents either.',
+					{ name: this.learnerName || this.t('learniq', 'the pupil') },
+				)
 			}
 			if (this.who === 'guardian') {
-				return this.t('learniq', 'Your report goes to the school\'s confidential counsellor. Only the counsellor and you can read it. The mentor does not see it.')
+				return this.t(
+					'learniq',
+					"Your report goes to the school's confidential counsellor. Only the counsellor and you can read it. The mentor does not see it.",
+				)
 			}
-			return this.t('learniq', 'Your report goes to the school\'s confidential counsellor. Only the counsellor and you can read it. Your mentor and your parents do not see it.')
+			return this.t(
+				'learniq',
+				"Your report goes to the school's confidential counsellor. Only the counsellor and you can read it. Your mentor and your parents do not see it.",
+			)
 		},
 
 		/**
@@ -148,7 +174,7 @@ export default {
 		 * @spec openspec/specs/confidential-counsel/spec.md
 		 */
 		learnerLine() {
-			const from = this.t('learniq', 'filled in from the pupil\'s page')
+			const from = this.t('learniq', "filled in from the pupil's page")
 			return this.learnerGroup ? `${this.learnerGroup} · ${from}` : from
 		},
 
@@ -173,8 +199,14 @@ export default {
 		 */
 		descriptionHelp() {
 			return this.who === 'learner'
-				? this.t('learniq', 'Tell what happened, where, and who was there if you like. The counsellor reads your own words.')
-				: this.t('learniq', 'Tell what happened, where and who were there if you want to. The confidential counsellor reads your own words.')
+				? this.t(
+						'learniq',
+						'Tell what happened, where, and who was there if you like. The counsellor reads your own words.',
+					)
+				: this.t(
+						'learniq',
+						'Tell what happened, where and who were there if you want to. The confidential counsellor reads your own words.',
+					)
 		},
 
 		/**
@@ -183,15 +215,32 @@ export default {
 		 */
 		conversationOptions() {
 			const descriptions = {
-				staff: this.t('learniq', 'Untick it if you only want to let them know.'),
-				guardian: this.t('learniq', 'The counsellor contacts you. Untick it if you only want to let them know.'),
-				learner: this.t('learniq', 'The counsellor gets in touch with you. Untick it if you only want to let them know.'),
+				staff: this.t(
+					'learniq',
+					'Untick it if you only want to let them know.',
+				),
+
+				guardian: this.t(
+					'learniq',
+					'The counsellor contacts you. Untick it if you only want to let them know.',
+				),
+
+				learner: this.t(
+					'learniq',
+					'The counsellor gets in touch with you. Untick it if you only want to let them know.',
+				),
 			}
-			return [{
-				value: 'yes',
-				label: this.t('learniq', 'I would like a conversation with the confidential counsellor'),
-				description: descriptions[this.who],
-			}]
+			return [
+				{
+					value: 'yes',
+					label: this.t(
+						'learniq',
+						'I would like a conversation with the confidential counsellor',
+					),
+
+					description: descriptions[this.who],
+				},
+			]
 		},
 
 		/**
@@ -200,8 +249,14 @@ export default {
 		 */
 		followUpLine() {
 			return this.who === 'learner'
-				? this.t('learniq', 'After sending you see whether your report was received, is being handled or is closed.')
-				: this.t('learniq', 'After sending you see whether your report is received, in progress or closed.')
+				? this.t(
+						'learniq',
+						'After sending you see whether your report was received, is being handled or is closed.',
+					)
+				: this.t(
+						'learniq',
+						'After sending you see whether your report is received, in progress or closed.',
+					)
 		},
 
 		/**
@@ -276,11 +331,23 @@ export default {
 			this.busy = true
 			this.notice = null
 			try {
-				const report = await createObject('concern-report', concernReportBody(this.form))
-				announceSaved('learniq:concern-report:sent', { reportId: report?.id ?? '' })
+				const report = await createObject(
+					'concern-report',
+					concernReportBody(this.form),
+				)
+				announceSaved('learniq:concern-report:sent', {
+					reportId: report?.id ?? '',
+				})
 				this.$emit('close')
 			} catch (error) {
-				this.notice = requestRefusal(error, this.t('learniq', 'Not sent.'), this.t('learniq', 'The report could not be sent. Try again later.'))
+				this.notice = requestRefusal(
+					error,
+					this.t('learniq', 'Not sent.'),
+					this.t(
+						'learniq',
+						'The report could not be sent. Try again later.',
+					),
+				)
 			} finally {
 				this.busy = false
 			}

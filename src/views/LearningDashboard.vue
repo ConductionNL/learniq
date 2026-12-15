@@ -79,11 +79,7 @@
 <script>
 import { CnDashboardPage } from '@conduction/nextcloud-vue'
 import ManageListWidget from './widgets/ManageListWidget.vue'
-import {
-	countTile,
-	customTile,
-	freshLayout,
-} from '../utils/dashboardTiles.js'
+import { countTile, customTile, freshLayout } from '../utils/dashboardTiles.js'
 
 /** The learning dashboard grid (12 columns): the course count, then six lists. */
 const LEARNING_LAYOUT = [
@@ -179,7 +175,10 @@ export default {
 				customTile('manage-curriculum', this.t('learniq', 'Curriculum')),
 				customTile('manage-assignments', this.t('learniq', 'Assignments')),
 				customTile('manage-assessments', this.t('learniq', 'Assessments')),
-				customTile('manage-learning-plans', this.t('learniq', 'Learning plans')),
+				customTile(
+					'manage-learning-plans',
+					this.t('learniq', 'Learning plans'),
+				),
 				customTile('manage-grades', this.t('learniq', 'Grades')),
 			]
 		},

@@ -99,6 +99,7 @@ class WerkprocesAssessmentLearnerStamp implements IEventListener, WerkprocesAsse
 	 *
 	 * @spec openspec/specs/portable-learning-record/spec.md#requirement-learningrecordaggregationservice-composes-a-learner-s-trajectory-live-with-no-materialized-rollup
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectCreatingEvent === false && $event instanceof ObjectUpdatingEvent === false) {
 			return;
@@ -139,6 +140,7 @@ class WerkprocesAssessmentLearnerStamp implements IEventListener, WerkprocesAsse
 	 *
 	 * @spec openspec/specs/portable-learning-record/spec.md#requirement-learningrecordaggregationservice-composes-a-learner-s-trajectory-live-with-no-materialized-rollup
 	 */
+	#[\Override]
 	public function learnerOfPlacement(string $placementId): ?string {
 		if ($placementId === '') {
 			return null;

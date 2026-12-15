@@ -104,6 +104,7 @@ class CurriculumCoverageRollup implements CurriculumCoverageRollupInterface {
 	 *
 	 * @spec openspec/specs/competency/spec.md#requirement-coverage-is-recomputed-on-save-for-the-touched-frameworks-only-never-by-a-timedjob
 	 */
+	#[\Override]
 	public function recompute(string $frameworkId): array {
 		$result   = ['saved' => 0, 'deleted' => 0, 'unchanged' => 0];
 		$existing = $this->storedRows(frameworkId: $frameworkId);
@@ -167,6 +168,7 @@ class CurriculumCoverageRollup implements CurriculumCoverageRollupInterface {
 	 *
 	 * @spec openspec/specs/competency/spec.md#requirement-coverage-is-recomputed-on-save-for-the-touched-frameworks-only-never-by-a-timedjob
 	 */
+	#[\Override]
 	public function frameworksForGoals(array $goalIds): array {
 		$frameworks = [];
 		foreach (array_unique($goalIds) as $goalId) {
@@ -187,6 +189,7 @@ class CurriculumCoverageRollup implements CurriculumCoverageRollupInterface {
 	 *
 	 * @spec openspec/specs/competency/spec.md#requirement-an-occ-command-fills-coverage-for-existing-data
 	 */
+	#[\Override]
 	public function allFrameworkIds(): array {
 		return array_values(
 			array_filter(
@@ -204,6 +207,7 @@ class CurriculumCoverageRollup implements CurriculumCoverageRollupInterface {
 	 *
 	 * @spec openspec/specs/competency/spec.md#requirement-an-occ-command-fills-coverage-for-existing-data
 	 */
+	#[\Override]
 	public function frameworkExists(string $frameworkId): bool {
 		return $this->load(schema: self::FRAMEWORK_SCHEMA, id: $frameworkId) !== null;
 	}//end frameworkExists()

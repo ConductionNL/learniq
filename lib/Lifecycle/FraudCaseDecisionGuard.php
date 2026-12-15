@@ -109,6 +109,7 @@ class FraudCaseDecisionGuard implements LifecycleGuardInterface {
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The signature is LifecycleGuardInterface's.
 	 */
+	#[\Override]
 	public function check(array $object, string $action, string $userId): GuardResult {
 		$caseId = $object['id'] ?? ($object['uuid'] ?? '');
 		$verdict = $object['verdict'] ?? '';

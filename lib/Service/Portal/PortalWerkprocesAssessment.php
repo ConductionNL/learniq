@@ -102,6 +102,7 @@ class PortalWerkprocesAssessment extends TrainerPortalWrite implements PortalWer
 	 * @spec openspec/specs/bpv/spec.md#requirement-an-invited-trainer-may-submit-a-werkproces-assessment
 	 * @spec openspec/specs/bpv/spec.md#requirement-an-assessment-records-who-assessed-and-how-sure-the-school-is
 	 */
+	#[\Override]
 	public function submit(string $trainerRef, string $trust, array $body): PortalOutcome {
 		$assurance = $this->assuranceOf(trust: $trust);
 		$answers = new PortalAnswers();

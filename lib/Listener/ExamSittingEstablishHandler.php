@@ -90,6 +90,7 @@ class ExamSittingEstablishHandler implements IEventListener {
 	 *
 	 * @spec openspec/changes/archive/2026-11-25-exam-committee-today-and-keuzedelen/tasks.md#task-T2
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if ($this->isEstablish(event: $event) === false) {
 			return;

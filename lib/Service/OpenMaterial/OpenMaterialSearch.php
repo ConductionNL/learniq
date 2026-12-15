@@ -93,6 +93,7 @@ class OpenMaterialSearch implements OpenMaterialSearchInterface {
 	 *
 	 * @spec openspec/specs/open-learning-material/spec.md#requirement-sources-are-connections-an-administrator-switches
 	 */
+	#[\Override]
 	public function panel(array $course = []): array {
 		$panel = array_merge(
 			$this->settings->toArray(),
@@ -137,6 +138,7 @@ class OpenMaterialSearch implements OpenMaterialSearchInterface {
 	 *
 	 * @spec openspec/specs/open-learning-material/spec.md#scenario-a-teacher-searches-from-the-lesson-editor
 	 */
+	#[\Override]
 	public function search(array $request): array {
 		$query  = [
 			'query'   => trim((string)($request['query'] ?? '')),
@@ -161,6 +163,7 @@ class OpenMaterialSearch implements OpenMaterialSearchInterface {
 	 *
 	 * @spec openspec/specs/open-learning-material/spec.md#requirement-the-search-panel-shows-results-with-facets-and-three-states
 	 */
+	#[\Override]
 	public function record(string $sourceId): ?array {
 		$found = $this->reported(call: fn (): array => ['record' => $this->client->find(sourceId: $sourceId)]);
 

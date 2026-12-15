@@ -98,7 +98,9 @@
 				</NcNoteCard>
 				<NcNoteCard v-if="blockers.length > 0" type="warning">
 					<p>
-						{{ t('learniq', 'This course may not leave the school yet:') }}
+						{{
+							t('learniq', 'This course may not leave the school yet:')
+						}}
 					</p>
 					<ul class="export-request__blockers">
 						<li v-for="(reason, index) in blockerTexts" :key="index">
@@ -111,13 +113,19 @@
 				</NcNoteCard>
 				<p v-if="jobId">
 					<router-link
-						:to="{ name: 'DataExchangeJobDetail', params: { id: jobId } }">
+						:to="{
+							name: 'DataExchangeJobDetail',
+							params: { id: jobId },
+						}">
 						{{ t('learniq', 'Open the export job') }}
 					</router-link>
 				</p>
 
 				<div class="export-request__actions">
-					<NcButton type="submit" variant="primary" :disabled="busy || !ready">
+					<NcButton
+						type="submit"
+						variant="primary"
+						:disabled="busy || !ready">
 						{{
 							kind === 'data-exchange'
 								? t('learniq', 'Request the export')
@@ -166,7 +174,14 @@ import { normaliseStoreAccess } from '../utils/storeAccess.js'
 export default {
 	name: 'ExportRequestView',
 
-	components: { CnDetailCard, CnPageHeader, NcButton, NcCheckboxRadioSwitch, NcNoteCard, NcSelect },
+	components: {
+		CnDetailCard,
+		CnPageHeader,
+		NcButton,
+		NcCheckboxRadioSwitch,
+		NcNoteCard,
+		NcSelect,
+	},
 
 	props: {
 		/** 'audit-pack', 'course-package' or 'data-exchange' (page config). */
@@ -403,11 +418,7 @@ export default {
 		async downloadAuditPack() {
 			const response = await axios.post(
 				generateUrl(
-					auditPackUrl(
-						this.regulationSlug,
-						this.dateFrom,
-						this.dateTo,
-					),
+					auditPackUrl(this.regulationSlug, this.dateFrom, this.dateTo),
 				),
 				{},
 				{ responseType: 'blob' },
@@ -536,15 +547,12 @@ export default {
 		 * @spec openspec/specs/course-management/spec.md#requirement-publishing-sends-a-gated-package-to-the-registry
 		 */
 		sendPublish() {
-			return axios.post(
-				generateUrl(coursePublishActionUrl(this.courseId)),
-				{
-					inputs: {
-						noPupilData: this.noPupilData,
-						rightsCleared: this.rightsCleared,
-					},
+			return axios.post(generateUrl(coursePublishActionUrl(this.courseId)), {
+				inputs: {
+					noPupilData: this.noPupilData,
+					rightsCleared: this.rightsCleared,
 				},
-			)
+			})
 		},
 
 		/**

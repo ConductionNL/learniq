@@ -66,7 +66,9 @@
 			<CnPageHeader
 				v-if="lesson && lesson.name"
 				:title="lesson.name"
-				:breadcrumb="course && course.name ? { label: course.name } : null" />
+				:breadcrumb="
+					course && course.name ? { label: course.name } : null
+				" />
 
 			<NcNoteCard
 				v-if="preview.active"
@@ -130,7 +132,9 @@
 					</NcEmptyContent>
 
 					<div
-						v-else-if="ltiLaunch && ltiLaunch.launchMode === 'deep-linking'"
+						v-else-if="
+							ltiLaunch && ltiLaunch.launchMode === 'deep-linking'
+						"
 						class="lesson-player__lti-frame-wrap">
 						<iframe
 							:name="ltiFrameName"
@@ -170,8 +174,18 @@
 						<div
 							v-else-if="block.type === 'media'"
 							class="lesson-player__block-media">
-							<p v-if="materialFor(block) && isBlockedMaterial(materialFor(block))" class="lesson-player__block-media-missing">
-								{{ t('learniq', 'This material is not available in this course.') }}
+							<p
+								v-if="
+									materialFor(block)
+									&& isBlockedMaterial(materialFor(block))
+								"
+								class="lesson-player__block-media-missing">
+								{{
+									t(
+										'learniq',
+										'This material is not available in this course.',
+									)
+								}}
 							</p>
 							<template v-else-if="materialFor(block)">
 								<p class="lesson-player__block-media-kind">
@@ -188,14 +202,19 @@
 									<track
 										v-if="captionsFor(materialFor(block))"
 										v-bind="captionsFor(materialFor(block))"
-										default>
+										default />
 									{{ materialFor(block).title }}
 								</video>
 								<ul
-									v-if="alternativesFor(materialFor(block)).length > 0"
+									v-if="
+										alternativesFor(materialFor(block)).length
+										> 0
+									"
 									class="lesson-player__block-media-alternatives">
 									<li
-										v-for="alternative in alternativesFor(materialFor(block))"
+										v-for="alternative in alternativesFor(
+											materialFor(block),
+										)"
 										:key="alternative.kind">
 										<a
 											:href="alternative.href"
@@ -218,10 +237,16 @@
 								<p v-else>
 									{{ materialFor(block).title }}
 								</p>
-								<MaterialAttribution :material="materialFor(block)" />
+								<MaterialAttribution
+									:material="materialFor(block)" />
 							</template>
 							<p v-else class="lesson-player__block-media-missing">
-								{{ t('learniq', 'Referenced material is unavailable.') }}
+								{{
+									t(
+										'learniq',
+										'Referenced material is unavailable.',
+									)
+								}}
 							</p>
 						</div>
 
@@ -255,7 +280,9 @@
 										: t('learniq', 'Assignment')
 								}}
 							</p>
-							<NcButton variant="secondary" @click="openAssignment(block)">
+							<NcButton
+								variant="secondary"
+								@click="openAssignment(block)">
 								{{ t('learniq', 'View assignment') }}
 							</NcButton>
 						</div>
@@ -397,7 +424,9 @@
 					<NcButton
 						v-if="showManualCompleteAction"
 						variant="primary"
-						:disabled="manualCompletion.completed || manualCompletion.saving"
+						:disabled="
+							manualCompletion.completed || manualCompletion.saving
+						"
 						@click="markLessonComplete">
 						{{
 							manualCompletion.completed
@@ -421,12 +450,18 @@
 							@click="goToNextStep">
 							{{
 								t('learniq', 'Go to {lesson}', {
-									lesson: nextStep.name || t('learniq', 'Next step'),
+									lesson:
+										nextStep.name || t('learniq', 'Next step'),
 								})
 							}}
 						</NcButton>
 						<p v-else>
-							{{ t('learniq', 'This is the last lesson of the course.') }}
+							{{
+								t(
+									'learniq',
+									'This is the last lesson of the course.',
+								)
+							}}
 						</p>
 					</div>
 					<NcButton variant="secondary" @click="goBack">
@@ -439,7 +474,11 @@
 </template>
 
 <script>
-import { CnDetailCard, CnPageHeader, cnRenderMarkdown } from '@conduction/nextcloud-vue'
+import {
+	CnDetailCard,
+	CnPageHeader,
+	cnRenderMarkdown,
+} from '@conduction/nextcloud-vue'
 import { getCurrentUser } from '@nextcloud/auth'
 // SPDX-License-Identifier: EUPL-1.2
 // Copyright (C) 2026 Conduction B.V.
@@ -485,7 +524,12 @@ function cmi5Unavailable(res) {
 const BLOCK_REFERENCES = [
 	{ type: 'media', key: 'materialId', schema: 'Material', cache: 'materialsById' },
 	{ type: 'quiz', key: 'assessmentId', schema: 'exam', cache: 'assessmentsById' },
-	{ type: 'assignment', key: 'assignmentId', schema: 'Assignment', cache: 'assignmentsById' },
+	{
+		type: 'assignment',
+		key: 'assignmentId',
+		schema: 'Assignment',
+		cache: 'assignmentsById',
+	},
 ]
 
 /**
@@ -799,7 +843,10 @@ export default {
 		 */
 		async loadCommercialCourse() {
 			try {
-				const { data } = await axios.get(generateUrl(OPEN_MATERIAL_API + '/panel'), { params: { courseId: this.courseId } })
+				const { data } = await axios.get(
+					generateUrl(OPEN_MATERIAL_API + '/panel'),
+					{ params: { courseId: this.courseId } },
+				)
 				this.commercialCourse = data?.commercialCourse === true
 			} catch {
 				this.commercialCourse = false
@@ -1100,8 +1147,15 @@ export default {
 			const target = this[reference.cache]
 			try {
 				const resp = await fetch(
-					generateUrl(`/apps/openregister/api/objects/learniq/${reference.schema}/${id}`),
-					{ headers: { 'OCS-APIREQUEST': 'true', Accept: 'application/json' } },
+					generateUrl(
+						`/apps/openregister/api/objects/learniq/${reference.schema}/${id}`,
+					),
+					{
+						headers: {
+							'OCS-APIREQUEST': 'true',
+							Accept: 'application/json',
+						},
+					},
 				)
 				if (!resp.ok) return
 				const json = await resp.json()
@@ -1166,7 +1220,9 @@ export default {
 		 * @spec openspec/specs/accessibility-evidence/spec.md#requirement-a-video-material-carries-its-captions
 		 */
 		captionsFor(material) {
-			return captionTrack(material, (lang) => this.t('learniq', 'Captions ({language})', { language: lang }))
+			return captionTrack(material, (lang) =>
+				this.t('learniq', 'Captions ({language})', { language: lang }),
+			)
 		},
 
 		/**
@@ -1367,7 +1423,10 @@ export default {
 				const results = await this.loadLessonCompletions(learnerId)
 				if (results === null) return
 
-				this.manualCompletion.completed = this.hasCurrentCompletion(results, learnerId)
+				this.manualCompletion.completed = this.hasCurrentCompletion(
+					results,
+					learnerId,
+				)
 			} catch {
 				// Best-effort — swallow, action defaults to "not completed".
 			} finally {
@@ -1559,11 +1618,9 @@ export default {
 		 */
 		completionRefused(status) {
 			return new Error(
-				this.t(
-					'learniq',
-					'Failed to mark lesson complete (HTTP {status})',
-					{ status },
-				),
+				this.t('learniq', 'Failed to mark lesson complete (HTTP {status})', {
+					status,
+				}),
 			)
 		},
 
@@ -1656,9 +1713,15 @@ export default {
 			// importer's Files; learniq serves its files per lesson, so the SCO's
 			// relative links (images, scripts, pages) resolve against the same route.
 			const contentRef = String(this.lesson?.contentRef ?? '')
-			const launch = contentRef.replace(/^\/?Learniq\/[^/]+\/[^/]+\/scorm\//, '')
-			return generateUrl('/apps/learniq/api/lessons/{lessonId}/package/', { lessonId: this.lessonId })
-				+ launch.split('/').map(encodeURIComponent).join('/')
+			const launch = contentRef.replace(
+				/^\/?Learniq\/[^/]+\/[^/]+\/scorm\//,
+				'',
+			)
+			return (
+				generateUrl('/apps/learniq/api/lessons/{lessonId}/package/', {
+					lessonId: this.lessonId,
+				}) + launch.split('/').map(encodeURIComponent).join('/')
+			)
 		},
 
 		/**
@@ -1767,9 +1830,13 @@ export default {
 					return
 				}
 				const body = await this.launchBody(res, (status) =>
-					this.t('learniq', 'Failed to start the cmi5 package (HTTP {status})', {
-						status,
-					}),
+					this.t(
+						'learniq',
+						'Failed to start the cmi5 package (HTTP {status})',
+						{
+							status,
+						},
+					),
 				)
 				this.cmi5.launchUrl = buildCmi5LaunchUrl(
 					this.lesson.contentRef,

@@ -68,6 +68,7 @@ class PortalEmployerTenancyReportCommand extends Command {
 	 *
 	 * @spec openspec/specs/portal-identity/spec.md#requirement-the-institute-invites-a-companys-contact-person-as-its-employer
 	 */
+	#[\Override]
 	protected function configure(): void {
 		$this->setName(name: 'learniq:portal:employer-tenancy-report')
 			->setDescription(description: 'List the employer portal accounts whose company lies outside their portal\'s organisation. Changes nothing.')
@@ -89,6 +90,7 @@ class PortalEmployerTenancyReportCommand extends Command {
 	 *
 	 * @spec openspec/specs/portal-identity/spec.md#requirement-the-institute-invites-a-companys-contact-person-as-its-employer
 	 */
+	#[\Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		try {
 			$accounts = $this->accounts->withCompany();

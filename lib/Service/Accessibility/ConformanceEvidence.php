@@ -126,6 +126,7 @@ class ConformanceEvidence implements ConformanceEvidenceInterface {
 	 *
 	 * @spec openspec/changes/governance-wcag-evidence-report/specs/accessibility-evidence/spec.md#requirement-evidence-on-request
 	 */
+	#[\Override]
 	public function publishedStatement(?string $statementId): ?array {
 		// The filter narrows the read; the check on each row is what keeps a draft private.
 		$statements = array_values(
@@ -172,6 +173,7 @@ class ConformanceEvidence implements ConformanceEvidenceInterface {
 	 *
 	 * @spec openspec/changes/governance-wcag-evidence-report/specs/accessibility-evidence/spec.md#requirement-evidence-on-request
 	 */
+	#[\Override]
 	public function forStatement(array $statement): array {
 		$statementId = self::idOf(row: $statement);
 		$filters = ['accessibilityStatementId' => $statementId];
@@ -321,6 +323,7 @@ class ConformanceEvidence implements ConformanceEvidenceInterface {
 	 *
 	 * @spec openspec/changes/governance-wcag-evidence-report/specs/accessibility-evidence/spec.md#requirement-evidence-on-request
 	 */
+	#[\Override]
 	public function toCsv(array $evidence): string {
 		$handle = fopen('php://temp', 'r+');
 		if ($handle === false) {

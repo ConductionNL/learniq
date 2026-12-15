@@ -76,6 +76,7 @@ class IssueCredentialNode implements ICallFlowNode {
 	 *
 	 * @return string
 	 */
+	#[\Override]
 	public function getId(): string {
 		return self::TYPE;
 	}//end getId()
@@ -85,6 +86,7 @@ class IssueCredentialNode implements ICallFlowNode {
 	 *
 	 * @return string
 	 */
+	#[\Override]
 	public function getDisplayName(): string {
 		return $this->l10n->t('Issue the credential of a training');
 	}//end getDisplayName()
@@ -94,6 +96,7 @@ class IssueCredentialNode implements ICallFlowNode {
 	 *
 	 * @return string
 	 */
+	#[\Override]
 	public function getDescription(): string {
 		return $this->l10n->t('Sign and save the credential of a verified external training, and link it to the record.');
 	}//end getDescription()
@@ -103,6 +106,7 @@ class IssueCredentialNode implements ICallFlowNode {
 	 *
 	 * @return string
 	 */
+	#[\Override]
 	public function getIcon(): string {
 		return $this->urls->imagePath('core', 'actions/checkmark.svg');
 	}//end getIcon()
@@ -114,6 +118,7 @@ class IssueCredentialNode implements ICallFlowNode {
 	 *
 	 * @return bool
 	 */
+	#[\Override]
 	public function isAvailableForScope(int $scope): bool {
 		return in_array($scope, [IManager::SCOPE_ADMIN, IManager::SCOPE_USER], true);
 	}//end isAvailableForScope()
@@ -125,6 +130,7 @@ class IssueCredentialNode implements ICallFlowNode {
 	 *
 	 * @return void
 	 */
+	#[\Override]
 	public function validateConfig(array $config): void {
 	}//end validateConfig()
 
@@ -139,6 +145,7 @@ class IssueCredentialNode implements ICallFlowNode {
 	 *
 	 * @spec openspec/changes/publish-and-sign-as-object-actions/tasks.md
 	 */
+	#[\Override]
 	public function execute(FlowNodeCall $call): array {
 		$user = FlowSubject::actor(session: $this->session);
 		$out  = [];

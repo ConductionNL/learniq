@@ -81,6 +81,7 @@ class MarkRubricCompletionGuard implements LifecycleGuardInterface {
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The signature is LifecycleGuardInterface's.
 	 */
+	#[\Override]
 	public function check(array $object, string $action, string $userId): GuardResult {
 		$criteria = $this->rubricCriteria(object: $object);
 		if ($criteria === null) {

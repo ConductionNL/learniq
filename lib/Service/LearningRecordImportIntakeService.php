@@ -92,6 +92,7 @@ class LearningRecordImportIntakeService implements LearningRecordImportIntakeSer
 	 *
 	 * @spec openspec/specs/portable-learning-record/spec.md#requirement-a-coordinator-can-upload-another-institution-s-record-as-evidence-during-application-intake
 	 */
+	#[\Override]
 	public function resolveTenantId(IUser $user): string {
 		return $this->tenants->resolve(user: $user);
 	}//end resolveTenantId()
@@ -109,6 +110,7 @@ class LearningRecordImportIntakeService implements LearningRecordImportIntakeSer
 	 *
 	 * @spec openspec/changes/archive/2026-07-16-portable-learning-record/tasks.md#task-4-2
 	 */
+	#[\Override]
 	public function storeUpload(string $tmpPath, string $ownerUid, string $tenantId): ?string {
 		try {
 			$content = (string)file_get_contents($tmpPath);
@@ -172,6 +174,7 @@ class LearningRecordImportIntakeService implements LearningRecordImportIntakeSer
 	 *
 	 * @spec openspec/specs/portable-learning-record/spec.md#scenario-a-coordinator-uploads-a-prior-scholiq-export-during-intake-and-sees-a-verified-coverage-report
 	 */
+	#[\Override]
 	public function createImport(
 		string $applicationId,
 		string $sourceFilename,

@@ -70,6 +70,7 @@ class ContributionBeneficiaryResolver implements ContributionBeneficiaryResolver
 	 *
 	 * @spec openspec/specs/payments/spec.md#requirement-an-entitlement-is-granted-only-once-shillinq-reports-its-payment-request-settled
 	 */
+	#[\Override]
 	public function feeItemIdOf(array $request): ?string {
 		$subject = ($request['subject'] ?? null);
 		if (is_array($subject) === false || ($subject['app'] ?? null) !== self::APP) {
@@ -95,6 +96,7 @@ class ContributionBeneficiaryResolver implements ContributionBeneficiaryResolver
 	 *
 	 * @spec openspec/specs/payments/spec.md#requirement-an-entitlement-is-granted-only-once-shillinq-reports-its-payment-request-settled
 	 */
+	#[\Override]
 	public function learnerIdOf(array $request): ?string {
 		$beneficiary = ($request['beneficiary'] ?? null);
 		if (is_array($beneficiary) === false) {

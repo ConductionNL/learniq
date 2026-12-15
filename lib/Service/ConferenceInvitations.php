@@ -126,6 +126,7 @@ class ConferenceInvitations implements ConferenceInvitationsInterface {
 	 *
 	 * @spec openspec/specs/parent-conferences/spec.md#requirement-the-guardian-gets-one-task-per-child-per-open-conference-round
 	 */
+	#[\Override]
 	public function syncRound(array $round): int {
 		$roundId = (string)($round['id'] ?? '');
 		if ($roundId === '') {

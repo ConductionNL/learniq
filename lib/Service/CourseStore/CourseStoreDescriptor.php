@@ -126,6 +126,7 @@ class CourseStoreDescriptor implements CourseStoreDescriptorInterface {
 	 * @spec openspec/specs/course-management/spec.md#requirement-the-store-page-lists-shared-courses-through-the-store-plane
 	 * @spec openspec/specs/course-management/spec.md#requirement-a-course-store-publish-travels-through-the-store-planes-write-path
 	 */
+	#[\Override]
 	public function descriptor(): StoreDescriptor {
 		$listing = [
 			'appId'           => AppIdentity::APP_ID,
@@ -222,6 +223,7 @@ class CourseStoreDescriptor implements CourseStoreDescriptorInterface {
 	 *
 	 * @spec openspec/specs/course-management/spec.md#requirement-installing-a-shared-course-creates-an-independent-copy-that-keeps-the-credit
 	 */
+	#[\Override]
 	public function isCourseSlug(string $slug): bool {
 		return preg_match('/^course-package-[a-z0-9][a-z0-9-]*[a-z0-9]$/', $slug) === 1;
 

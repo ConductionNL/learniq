@@ -135,6 +135,7 @@ class BpvPortalInvitation implements BpvPortalInvitationInterface {
 	 *
 	 * @spec openspec/specs/portal-identity/spec.md#requirement-a-school-invites-a-trainer-or-an-assessor-it-already-created
 	 */
+	#[\Override]
 	public function invite(string $role, string $personRef, string $organisation, string $email = ''): array {
 		$definition = (self::ROLES[$role] ?? null);
 		if ($definition === null) {

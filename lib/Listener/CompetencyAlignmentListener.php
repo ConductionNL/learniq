@@ -109,6 +109,7 @@ class CompetencyAlignmentListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/competency/spec.md#requirement-competencyids-stays-derived-from-the-alignments
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		$write = $this->unpack(event: $event);
 		if ($write === null || $this->isAlignedSchema(entity: $write['entity']) === false) {

@@ -79,6 +79,7 @@ class BackfillWerkprocesAssessmentLearner implements IRepairStep {
 	 *
 	 * @spec openspec/specs/portable-learning-record/spec.md#requirement-learningrecordaggregationservice-composes-a-learner-s-trajectory-live-with-no-materialized-rollup
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Stamp the learner on existing werkproces assessments so learners can see their own';
 	}//end getName()
@@ -92,6 +93,7 @@ class BackfillWerkprocesAssessmentLearner implements IRepairStep {
 	 *
 	 * @spec openspec/specs/portable-learning-record/spec.md#requirement-learningrecordaggregationservice-composes-a-learner-s-trajectory-live-with-no-materialized-rollup
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		$cache = [];
 		$counts = $this->rows->walk(

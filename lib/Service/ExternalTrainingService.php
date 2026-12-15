@@ -104,6 +104,7 @@ class ExternalTrainingService implements ExternalTrainingServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-15-external-training-recording/tasks.md
 	 */
+	#[\Override]
 	public function isLearnerCovered(
 		string $learnerId,
 		string $regulationSlug,
@@ -145,6 +146,7 @@ class ExternalTrainingService implements ExternalTrainingServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-15-external-training-recording/tasks.md
 	 */
+	#[\Override]
 	public function coveringEvidenceClass(
 		string $learnerId,
 		string $regulationSlug,
@@ -186,6 +188,7 @@ class ExternalTrainingService implements ExternalTrainingServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-15-external-training-recording/tasks.md
 	 */
+	#[\Override]
 	public function bulkRecord(array $learnerIds, array $shared): string {
 		$learnerIds = array_values(array_unique(array_filter($learnerIds, static fn ($id): bool => $id !== '')));
 		if (empty($learnerIds) === true) {
@@ -273,6 +276,7 @@ class ExternalTrainingService implements ExternalTrainingServiceInterface {
 	 * @spec openspec/changes/archive/2026-06-15-external-training-recording/tasks.md
 	 * @spec openspec/changes/publish-and-sign-as-object-actions/tasks.md#5-tests-and-retirement
 	 */
+	#[\Override]
 	public function buildManualCredentialPayload(array $record, string $issuedBy): array {
 		// ExternalTrainingRecord.learnerId is already the LearnerProfile uuid,
 		// as Credential.learnerId must be; learnerUserId is that profile's

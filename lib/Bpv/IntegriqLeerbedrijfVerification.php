@@ -95,6 +95,7 @@ class IntegriqLeerbedrijfVerification implements ProvidesLeerbedrijfVerification
 	 *
 	 * @spec openspec/changes/archive/2026-11-28-workplace-leerbedrijf-check-through-integriq/specs/bpv/spec.md#requirement-the-check-stores-sbbs-answer-on-the-placement
 	 */
+	#[\Override]
 	public function verify(string $kvkOrErkenningNumber): array {
 		if ($this->appManager->isEnabledForUser(self::INTEGRIQ_APP) === false || class_exists($this->eventClass()) === false) {
 			$this->reports->observe(key: self::CONNECTION_KEY, status: 'unavailable', reason: 'Integriq is not installed or not enabled.');

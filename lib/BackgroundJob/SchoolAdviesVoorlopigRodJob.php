@@ -79,6 +79,7 @@ class SchoolAdviesVoorlopigRodJob extends ForwardedJob {
 	 *
 	 * @spec openspec/specs/data-exchange/spec.md#requirement-the-voorlopig-school-advice-goes-to-rod-when-it-is-given
 	 */
+	#[\Override]
 	protected function runDeferred(DeferredListenerContext $context): void {
 		foreach ($context->getEntries() as $entry) {
 			$id = (string)($entry['schoolAdviesId'] ?? '');

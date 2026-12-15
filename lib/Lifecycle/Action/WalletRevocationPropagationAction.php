@@ -69,6 +69,7 @@ class WalletRevocationPropagationAction implements ContextLifecycleActionInterfa
 	 *
 	 * @spec openspec/specs/certification/spec.md#requirement-revoking-a-credential-propagates-to-any-outstanding-wallet-offer-fail-soft
 	 */
+	#[\Override]
 	public function execute(LifecycleActionContext $context): array {
 		$objectData = $context->objectData;
 

@@ -85,6 +85,7 @@ class BackfillReadableCopies implements IRepairStep {
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-new-a-grade-names-its-subject-and-its-weight
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Write the readable course, group, portfolio, learner and teacher names on existing grades, enrolments, '
 			. 'portfolio shares, teacher availability and weeks of BPV hours';
@@ -99,6 +100,7 @@ class BackfillReadableCopies implements IRepairStep {
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-new-a-grade-names-its-subject-and-its-weight
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		foreach (self::SCHEMAS as $schema) {
 			$counts = $this->backfill(schema: $schema);

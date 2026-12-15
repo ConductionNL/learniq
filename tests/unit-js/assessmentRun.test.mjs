@@ -58,5 +58,5 @@ test('handing in asks first (WCAG 3.3.4), with its own buttons', () => {
 	assert.equal(content.confirmFinishLabel, 'Inleveren')
 	assert.equal(content.cancelFinishLabel, 'Terug naar de vragen')
 	const view = readFileSync(new URL('../../src/views/TakeAssessmentView.vue', import.meta.url), 'utf8')
-	assert.ok(view.includes("confirm: this.t('learniq'"), 'the view asks')
+	assert.match(view, /confirm: this\.t\(\s*'learniq'/, 'the view asks')
 })

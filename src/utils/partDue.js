@@ -26,16 +26,20 @@ export function partDueNotice(summary) {
 		return null
 	}
 
-	const earlier = parts.slice(0, index).filter((part) => part && part.registered).pop() ?? null
+	const earlier =
+		parts
+			.slice(0, index)
+			.filter((part) => part && part.registered)
+			.pop() ?? null
 	return {
 		due,
 		earlier: earlier
 			? {
-				key: earlier.key,
-				there: Number(earlier.there) || 0,
-				of: Number(earlier.of) || 0,
-				late: Array.isArray(earlier.late) ? earlier.late.length : 0,
-			}
+					key: earlier.key,
+					there: Number(earlier.there) || 0,
+					of: Number(earlier.of) || 0,
+					late: Array.isArray(earlier.late) ? earlier.late.length : 0,
+				}
 			: null,
 	}
 }
@@ -55,6 +59,9 @@ export function sessionsWithPartsToday(sessions, now) {
 	}
 	const today = now.toDateString()
 	return (Array.isArray(sessions) ? sessions : []).filter(
-		(session) => Array.isArray(session?.parts) && session.parts.length > 0 && day(session.startsAt) === today,
+		(session) =>
+			Array.isArray(session?.parts)
+			&& session.parts.length > 0
+			&& day(session.startsAt) === today,
 	)
 }

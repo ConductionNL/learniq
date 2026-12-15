@@ -231,6 +231,7 @@ class CredentialSigningService implements CredentialSigningServiceInterface {
 	 *
 	 * @spec openspec/specs/certification/spec.md#requirement-an-issued-certificate-carries-a-signed-europass-form
 	 */
+	#[\Override]
 	public function sign(array $credential): ?array {
 		if ((string)($credential['id'] ?? '') === '') {
 			$credential['id'] = $this->newCredentialId();

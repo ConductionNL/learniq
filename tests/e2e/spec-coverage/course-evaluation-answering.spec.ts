@@ -126,7 +126,10 @@ test.describe.serial('course-evaluation-answering: a learner answers once', () =
 						questionId: 'overall',
 						kind: 'likert-5',
 						required: true,
-						text: { nl: 'Ik heb veel geleerd in deze cursus.', en: 'I learned a lot in this course.' },
+						text: {
+							nl: 'Ik heb veel geleerd in deze cursus.',
+							en: 'I learned a lot in this course.',
+						},
 					},
 					{
 						questionId: 'tip',
@@ -190,8 +193,8 @@ test.describe.serial('course-evaluation-answering: a learner answers once', () =
 
 		const sent = page.waitForResponse(
 			(res) =>
-				res.url().includes(`/api/evaluations/${invitationId}/answer`) &&
-				res.request().method() === 'POST',
+				res.url().includes(`/api/evaluations/${invitationId}/answer`)
+				&& res.request().method() === 'POST',
 		)
 		await page.locator('form button[type="submit"]').click()
 		expect((await sent).status()).toBe(201)

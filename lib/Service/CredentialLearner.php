@@ -71,6 +71,7 @@ class CredentialLearner implements CredentialLearnerInterface {
 	 *
 	 * @spec openspec/specs/certification/spec.md#scenario-another-learner-cannot-download-it
 	 */
+	#[\Override]
 	public function userIdOf(array $credential): ?string {
 		$userId = ($credential['learnerUserId'] ?? null);
 		if (is_string($userId) === true && $userId !== '') {
@@ -104,6 +105,7 @@ class CredentialLearner implements CredentialLearnerInterface {
 	 *
 	 * @spec openspec/specs/certification/spec.md#scenario-a-learner-saves-a-certificate-to-their-europass-profile
 	 */
+	#[\Override]
 	public function belongsTo(array $credential, string $userId): bool {
 		if ($userId === '') {
 			return false;
@@ -121,6 +123,7 @@ class CredentialLearner implements CredentialLearnerInterface {
 	 *
 	 * @spec openspec/specs/certification/spec.md#scenario-auto-enrol-on-credential-expiry
 	 */
+	#[\Override]
 	public function isUuid(string $value): bool {
 		return preg_match(self::UUID_PATTERN, $value) === 1;
 	}//end isUuid()
