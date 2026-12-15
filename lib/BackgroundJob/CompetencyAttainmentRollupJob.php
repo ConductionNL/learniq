@@ -65,6 +65,7 @@ class CompetencyAttainmentRollupJob extends ForwardedJob {
 	 *
 	 * @spec openspec/specs/competency/spec.md#requirement-the-competency-attainment-roll-up-runs-outside-the-save-that-triggers-it
 	 */
+	#[\Override]
 	protected function runDeferred(DeferredListenerContext $context): void {
 		foreach ($context->getEntries() as $entry) {
 			$kind = (string)($entry['kind'] ?? '');

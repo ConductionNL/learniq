@@ -116,6 +116,7 @@ class ShillinqContributionSettledListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/payments/spec.md#requirement-a-settled-shillinq-contribution-grants-the-learners-entitlement
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectUpdatedEvent === false) {
 			return;

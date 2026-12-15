@@ -88,6 +88,7 @@ class ApplyStoreRightsDefaults implements IRepairStep {
 	 *
 	 * @spec openspec/specs/course-management/spec.md#requirement-existing-installs-get-the-new-store-defaults-once
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Let teachers install shared courses and team leads publish them (store rights, once)';
 
@@ -102,6 +103,7 @@ class ApplyStoreRightsDefaults implements IRepairStep {
 	 *
 	 * @spec openspec/specs/course-management/spec.md#requirement-existing-installs-get-the-new-store-defaults-once
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		if ($this->appConfig->getValueString(AppIdentity::APP_ID, self::MARKER, '') !== '') {
 			return;

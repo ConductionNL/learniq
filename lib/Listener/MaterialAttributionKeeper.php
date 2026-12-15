@@ -82,6 +82,7 @@ class MaterialAttributionKeeper implements IEventListener {
 	 *
 	 * @spec openspec/specs/open-learning-material/spec.md#requirement-material-carries-its-source-and-attribution
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectUpdatingEvent === false) {
 			return;

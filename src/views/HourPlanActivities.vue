@@ -160,7 +160,15 @@ function yearsAround(year) {
 export default {
 	name: 'HourPlanActivities',
 
-	components: { CnDetailCard, CnPageHeader, NcButton, NcEmptyContent, NcLoadingIcon, NcNoteCard, NcSelect },
+	components: {
+		CnDetailCard,
+		CnPageHeader,
+		NcButton,
+		NcEmptyContent,
+		NcLoadingIcon,
+		NcNoteCard,
+		NcSelect,
+	},
 
 	data() {
 		return {
@@ -256,7 +264,8 @@ export default {
 					generateUrl('/apps/learniq/api/hour-plans/activities'),
 					{ params: { academicYear: this.academicYear } },
 				)
-				this.currentAcademicYear = res.data?.currentAcademicYear || this.currentAcademicYear
+				this.currentAcademicYear =
+					res.data?.currentAcademicYear || this.currentAcademicYear
 				if (this.academicYear === '') {
 					this.academicYear = res.data?.academicYear || ''
 				}

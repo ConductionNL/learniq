@@ -123,7 +123,7 @@ class PortalPracticalExamController extends Controller {
 	#[BruteForceProtection(action: self::THROTTLE_ACTION)]
 	public function draft(): JSONResponse {
 		return $this->forAssessor(
-			call: fn (string $assessorRef, array $claims): PortalOutcome => $this->assessments->draft(
+			call: fn (string $assessorRef): PortalOutcome => $this->assessments->draft(
 				assessorRef: $assessorRef,
 				sittingId: $this->stringParam(name: 'examSittingId'),
 				learnerRef: $this->stringParam(name: 'learnerRef')
@@ -196,7 +196,7 @@ class PortalPracticalExamController extends Controller {
 	#[BruteForceProtection(action: self::THROTTLE_ACTION)]
 	public function sitting(string $id = ''): JSONResponse {
 		return $this->forAssessor(
-			call: fn (string $assessorRef, array $claims): PortalOutcome => $this->sittings->sitting(
+			call: fn (string $assessorRef): PortalOutcome => $this->sittings->sitting(
 				assessorRef: $assessorRef,
 				sittingId: trim($id)
 			)

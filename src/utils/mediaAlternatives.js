@@ -37,11 +37,21 @@ function address(value) {
  *
  * @spec openspec/specs/accessibility-evidence/spec.md#requirement-a-video-material-carries-a-transcript-and-a-described-version
  */
-export function mediaAlternatives(material, labels = { transcript: 'Transcript', described: 'Version with audio description' }) {
+export function mediaAlternatives(
+	material,
+	labels = {
+		transcript: 'Transcript',
+		described: 'Version with audio description',
+	},
+) {
 	const links = []
 	const transcript = address(material?.transcriptUrl)
 	if (transcript !== '') {
-		links.push({ kind: 'transcript', href: transcript, label: labels.transcript })
+		links.push({
+			kind: 'transcript',
+			href: transcript,
+			label: labels.transcript,
+		})
 	}
 	const described = address(material?.describedVersionUrl)
 	if (described !== '' && material?.kind === 'video') {

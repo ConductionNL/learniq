@@ -58,19 +58,30 @@
 				:title="t('learniq', 'About AI at this school')"
 				class="ai-processing-disclosure__school-text">
 				<template v-if="!editingText">
-					<p v-if="text.introduction" class="ai-processing-disclosure__school-intro">
+					<p
+						v-if="text.introduction"
+						class="ai-processing-disclosure__school-intro">
 						{{ text.introduction }}
 					</p>
 					<p v-if="text.contact" class="ai-processing-disclosure__contact">
-						{{ t('learniq', 'Questions? Contact: {contact}', { contact: text.contact }) }}
+						{{
+							t('learniq', 'Questions? Contact: {contact}', {
+								contact: text.contact,
+							})
+						}}
 					</p>
 					<p
 						v-if="canEdit && !text.introduction && !text.contact"
 						class="ai-processing-disclosure__meta">
-						{{ t('learniq', 'Add an introduction and a contact for questions, in the school\'s own words.') }}
+						{{
+							t(
+								'learniq',
+								"Add an introduction and a contact for questions, in the school's own words.",
+							)
+						}}
 					</p>
 					<NcButton v-if="canEdit" @click="startEditingText">
-						{{ t('learniq', 'Edit the school\'s text') }}
+						{{ t('learniq', "Edit the school's text") }}
 					</NcButton>
 				</template>
 
@@ -94,15 +105,17 @@
 						id="ai-disclosure-contact"
 						v-model="textForm.contact"
 						type="text"
-						class="ai-processing-disclosure__contact-input">
+						class="ai-processing-disclosure__contact-input" />
 
-					<div
-						v-for="(note, slug) in textForm.featureNotes"
-						:key="slug">
+					<div v-for="(note, slug) in textForm.featureNotes" :key="slug">
 						<label
 							class="ai-processing-disclosure__field-label"
 							:for="`ai-disclosure-note-${slug}`">
-							{{ t('learniq', 'Explanation of {feature}', { feature: featureName(slug) }) }}
+							{{
+								t('learniq', 'Explanation of {feature}', {
+									feature: featureName(slug),
+								})
+							}}
 						</label>
 						<textarea
 							:id="`ai-disclosure-note-${slug}`"
@@ -111,10 +124,19 @@
 					</div>
 
 					<div class="ai-processing-disclosure__actions">
-						<NcButton variant="primary" :disabled="savingText" @click="saveText">
-							{{ savingText ? t('learniq', 'Saving…') : t('learniq', 'Save text') }}
+						<NcButton
+							variant="primary"
+							:disabled="savingText"
+							@click="saveText">
+							{{
+								savingText
+									? t('learniq', 'Saving…')
+									: t('learniq', 'Save text')
+							}}
 						</NcButton>
-						<NcButton :disabled="savingText" @click="editingText = false">
+						<NcButton
+							:disabled="savingText"
+							@click="editingText = false">
 							{{ t('learniq', 'Cancel') }}
 						</NcButton>
 					</div>
@@ -129,39 +151,49 @@
 					<p class="ai-processing-disclosure__policy-tier">
 						{{ policyLabel(policy.policy) }}
 					</p>
-					<p v-if="policy.rationale" class="ai-processing-disclosure__meta">
+					<p
+						v-if="policy.rationale"
+						class="ai-processing-disclosure__meta">
 						{{ policy.rationale }}
 					</p>
 				</template>
 				<template v-else>
-				<NcSelect
-					v-model="policyForm.policy"
-					:options="policyOptions"
-					:reduce="(opt) => opt.value"
-					:clearable="false"
-					:inputLabel="t('learniq', 'Locality policy tier')"
-					:aria-label-combobox="t('learniq', 'Locality policy tier')" />
+					<NcSelect
+						v-model="policyForm.policy"
+						:options="policyOptions"
+						:reduce="(opt) => opt.value"
+						:clearable="false"
+						:inputLabel="t('learniq', 'Locality policy tier')"
+						:aria-label-combobox="
+							t('learniq', 'Locality policy tier')
+						" />
 
-				<label
-					class="ai-processing-disclosure__field-label"
-					for="ai-disclosure-rationale">
-					{{ t('learniq', 'Rationale (optional)') }}
-				</label>
-				<textarea
-					id="ai-disclosure-rationale"
-					v-model="policyForm.rationale"
-					class="ai-processing-disclosure__rationale"
-					:placeholder="
-						t('learniq', 'Why this tier was chosen, for the DPO record.')
-					" />
+					<label
+						class="ai-processing-disclosure__field-label"
+						for="ai-disclosure-rationale">
+						{{ t('learniq', 'Rationale (optional)') }}
+					</label>
+					<textarea
+						id="ai-disclosure-rationale"
+						v-model="policyForm.rationale"
+						class="ai-processing-disclosure__rationale"
+						:placeholder="
+							t(
+								'learniq',
+								'Why this tier was chosen, for the DPO record.',
+							)
+						" />
 
-				<NcButton variant="primary" :disabled="saving" @click="savePolicy">
-					{{
-						saving
-							? t('learniq', 'Saving…')
-							: t('learniq', 'Save policy')
-					}}
-				</NcButton>
+					<NcButton
+						variant="primary"
+						:disabled="saving"
+						@click="savePolicy">
+						{{
+							saving
+								? t('learniq', 'Saving…')
+								: t('learniq', 'Save policy')
+						}}
+					</NcButton>
 				</template>
 
 				<p v-if="policy.setAt" class="ai-processing-disclosure__meta">
@@ -178,7 +210,6 @@
 			<CnDetailCard
 				:title="t('learniq', 'AI features')"
 				class="ai-processing-disclosure__features">
-
 				<NcNoteCard v-if="!hermiqInstalled" type="warning">
 					{{
 						t(
@@ -237,7 +268,11 @@
 </template>
 
 <script>
-import { CnDetailCard, CnPageHeader, useObjectStore } from '@conduction/nextcloud-vue'
+import {
+	CnDetailCard,
+	CnPageHeader,
+	useObjectStore,
+} from '@conduction/nextcloud-vue'
 import { loadState } from '@nextcloud/initial-state'
 import { generateUrl } from '@nextcloud/router'
 import { NcButton, NcLoadingIcon, NcNoteCard, NcSelect } from '@nextcloud/vue'
@@ -297,7 +332,10 @@ export default {
 			policyForm: { policy: 'eu-hosted-allowed', rationale: '' },
 
 			// Edit mode for admin and compliance officer only (ai-disclosure-for-every-user).
-			canEdit: canEditDisclosure(loadState('learniq', 'primaryRole', 'learner')),
+			canEdit: canEditDisclosure(
+				loadState('learniq', 'primaryRole', 'learner'),
+			),
+
 			text: disclosureTextFromRecord(null),
 			textForm: { introduction: '', contact: '', featureNotes: {} },
 			editingText: false,
@@ -334,7 +372,11 @@ export default {
 	 * @spec openspec/specs/ai-locality-guarantee/spec.md#requirement-the-system-shall-let-a-school-declare-an-ai-processing-locality-policy
 	 */
 	async mounted() {
-		await Promise.all([this.loadPolicy(), this.loadDisclosure(), this.loadText()])
+		await Promise.all([
+			this.loadPolicy(),
+			this.loadDisclosure(),
+			this.loadText(),
+		])
 		this.loading = false
 	},
 
@@ -354,9 +396,12 @@ export default {
 				store.registerObjectType(TEXT_TYPE, TEXT_SCHEMA, REGISTER)
 			}
 
-			const records = typeof store.fetchCollection === 'function'
-				? await store.fetchCollection(TEXT_TYPE, { _limit: 1 }).catch(() => [])
-				: []
+			const records =
+				typeof store.fetchCollection === 'function'
+					? await store
+							.fetchCollection(TEXT_TYPE, { _limit: 1 })
+							.catch(() => [])
+					: []
 			this.text = disclosureTextFromRecord(firstRecord(records))
 		},
 
@@ -382,10 +427,13 @@ export default {
 			try {
 				const store = useObjectStore()
 				const payload = disclosureTextPayload(this.textForm, this.text.id)
-				const saved = typeof store.saveObject === 'function'
-					? await store.saveObject(TEXT_TYPE, payload)
-					: null
-				this.text = disclosureTextFromRecord(saved ? { ...payload, ...saved } : payload)
+				const saved =
+					typeof store.saveObject === 'function'
+						? await store.saveObject(TEXT_TYPE, payload)
+						: null
+				this.text = disclosureTextFromRecord(
+					saved ? { ...payload, ...saved } : payload,
+				)
 				this.editingText = false
 			} catch (err) {
 				// eslint-disable-next-line no-console
@@ -457,9 +505,7 @@ export default {
 		 */
 		fetchPolicies(store) {
 			return typeof store.fetchCollection === 'function'
-				? store
-					.fetchCollection(POLICY_TYPE, { _limit: 1 })
-					.catch(() => [])
+				? store.fetchCollection(POLICY_TYPE, { _limit: 1 }).catch(() => [])
 				: []
 		},
 
@@ -597,7 +643,6 @@ export default {
 
 <style scoped lang="scss">
 .ai-processing-disclosure {
-
 	&__loading {
 		margin: calc(var(--default-grid-baseline, 4px) * 8) auto;
 	}

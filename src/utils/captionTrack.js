@@ -30,11 +30,15 @@ export const DEFAULT_CAPTIONS_LANGUAGE = 'nl'
  * @spec openspec/specs/accessibility-evidence/spec.md#requirement-a-video-material-carries-its-captions
  */
 export function captionTrack(material, labelFor = (lang) => lang) {
-	const src = typeof material?.captionsUrl === 'string' ? material.captionsUrl.trim() : ''
+	const src =
+		typeof material?.captionsUrl === 'string' ? material.captionsUrl.trim() : ''
 	if (src === '') {
 		return null
 	}
-	const raw = typeof material.captionsLanguage === 'string' ? material.captionsLanguage.trim() : ''
+	const raw =
+		typeof material.captionsLanguage === 'string'
+			? material.captionsLanguage.trim()
+			: ''
 	const srclang = raw === '' ? DEFAULT_CAPTIONS_LANGUAGE : raw
 	return { kind: 'captions', src, srclang, label: labelFor(srclang) }
 }

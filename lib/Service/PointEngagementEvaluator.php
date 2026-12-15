@@ -93,6 +93,7 @@ class PointEngagementEvaluator implements PointEngagementEvaluatorInterface {
 	 *
 	 * @spec openspec/specs/engagement/spec.md#requirement-learner-totals-level-and-streak-are-computed-by-a-php-evaluator-not-a-sum-aggregation
 	 */
+	#[\Override]
 	public function evaluate(string $learnerId, string $tenantId): array {
 		if ($learnerId === '') {
 			return $this->emptyResult();

@@ -71,6 +71,7 @@ class BulkEnrolService implements BulkEnrolServiceInterface {
 	 *
 	 * @spec openspec/specs/enrolment/spec.md#requirement-bulk-enrolment-via-cohort-role-department-or-csv
 	 */
+	#[\Override]
 	public function enrol(array $course, array $cohort): array {
 		$outcome = ['enrolled' => 0, 'skipped' => 0, 'refused' => []];
 		$learnerIds = array_filter(

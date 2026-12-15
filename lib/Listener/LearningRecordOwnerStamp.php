@@ -110,6 +110,7 @@ class LearningRecordOwnerStamp implements IEventListener {
 	 *
 	 * @spec openspec/specs/portable-learning-record/spec.md#scenario-a-generated-export-names-every-source-object-s-outcome
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		$write = SchemaWrite::of(event: $event, schemaResolver: $this->schemaResolver);
 		if ($write === null || isset(self::OWNER_FIELDS[$write->slug]) === false) {

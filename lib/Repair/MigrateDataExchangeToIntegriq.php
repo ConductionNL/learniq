@@ -114,6 +114,7 @@ class MigrateDataExchangeToIntegriq implements IRepairStep {
 	 *
 	 * @spec openspec/specs/data-exchange/spec.md#requirement-existing-exchange-rows-are-moved-to-integriq-or-archived
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Move learniq\'s data exchange jobs and mappings to integriq, archiving every row first';
 	}//end getName()
@@ -127,6 +128,7 @@ class MigrateDataExchangeToIntegriq implements IRepairStep {
 	 *
 	 * @spec openspec/specs/data-exchange/spec.md#requirement-existing-exchange-rows-are-moved-to-integriq-or-archived
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		if ($this->appConfig->getValueString(AppIdentity::APP_ID, self::MIGRATED_KEY, '') !== '') {
 			$output->info('Learniq data exchange: already moved to integriq, nothing to do.');

@@ -120,6 +120,7 @@ class CourseEvaluationAnswerService implements CourseEvaluationAnswerServiceInte
 	 *
 	 * @spec openspec/specs/course-evaluation-answering/spec.md#scenario-a-learner-answers-an-invitation
 	 */
+	#[\Override]
 	public function openInvitations(string $learnerId, DateTimeImmutable $now): array {
 		if ($learnerId === '') {
 			return [];
@@ -192,6 +193,7 @@ class CourseEvaluationAnswerService implements CourseEvaluationAnswerServiceInte
 	 * @spec openspec/specs/course-evaluation-answering/spec.md#scenario-an-uninvited-user-is-refused
 	 * @spec openspec/specs/course-evaluation-answering/spec.md#scenario-anonymous-answers-cannot-be-linked
 	 */
+	#[\Override]
 	public function answer(string $learnerId, string $invitationId, array $answers, DateTimeImmutable $now): array {
 		$invitation = $this->read(schema: 'evaluation-invitation', id: $invitationId);
 		$campaign = $this->read(schema: 'evaluation-campaign', id: (string)($invitation['campaignId'] ?? ''));
@@ -282,6 +284,7 @@ class CourseEvaluationAnswerService implements CourseEvaluationAnswerServiceInte
 	 *
 	 * @spec openspec/specs/course-evaluation-answering/spec.md#scenario-small-groups-are-protected
 	 */
+	#[\Override]
 	public function results(string $campaignId): ?array {
 		if ($this->read(schema: 'evaluation-campaign', id: $campaignId) === null) {
 			return null;

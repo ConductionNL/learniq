@@ -84,6 +84,7 @@ class EvaluationInvitationProvisioningHandler implements IEventListener {
 	 *
 	 * @spec openspec/specs/course-evaluation/spec.md#requirement-persist-course-evaluation-domain-objects-in-openregister
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if (($event instanceof ObjectTransitionedEvent) === false) {
 			return;

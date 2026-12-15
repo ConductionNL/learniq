@@ -25,9 +25,7 @@ const SELF =
  * @return {object[]}
  */
 function rowsOf(response) {
-	return (
-		(response.data && (response.data.results || response.data.objects)) || []
-	)
+	return (response.data && (response.data.results || response.data.objects)) || []
 }
 
 /**
@@ -64,10 +62,10 @@ export function learnerLabel(learner) {
 		.filter((part) => typeof part === 'string' && part.trim() !== '')
 		.join(' ')
 	return (
-		learner.displayName ||
-		learner.fullName ||
-		(learner['@self'] && learner['@self'].name) ||
-		composed ||
-		learner.ncUserId
+		learner.displayName
+		|| learner.fullName
+		|| (learner['@self'] && learner['@self'].name)
+		|| composed
+		|| learner.ncUserId
 	)
 }

@@ -128,7 +128,7 @@ class CourseDayController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function alternatives(string $id): JSONResponse {
-		return $this->answer(call: fn (IUser $user): array => ['days' => $this->days->alternatives(cohortId: $id)]);
+		return $this->answer(call: fn (): array => ['days' => $this->days->alternatives(cohortId: $id)]);
 	}//end alternatives()
 
 	/**
@@ -159,7 +159,7 @@ class CourseDayController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function today(): JSONResponse {
-		return $this->answer(call: fn (IUser $user): array => $this->planner->today());
+		return $this->answer(call: fn (): array => $this->planner->today());
 	}//end today()
 
 	/**

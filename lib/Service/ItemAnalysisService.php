@@ -127,6 +127,7 @@ class ItemAnalysisService implements ItemAnalysisServiceInterface {
 	 *
 	 * @spec openspec/specs/assessment/spec.md#requirement-per-item-statistics-are-computed-from-graded-results-gated-by-a-minimum-sample-size
 	 */
+	#[\Override]
 	public function computeItemStatistics(string $itemId, string $assessmentId): array {
 		$assessment = $this->reads->one(schema: self::ASSESSMENT_SCHEMA, uuid: $assessmentId);
 		$tenantId = $assessment['tenant_id'] ?? '';
@@ -194,6 +195,7 @@ class ItemAnalysisService implements ItemAnalysisServiceInterface {
 	 *
 	 * @spec openspec/specs/assessment/spec.md#requirement-per-assessment-reliability-cronbachs-alpha-is-computed-with-a-minimum-sample-size
 	 */
+	#[\Override]
 	public function computeReliability(string $assessmentId): array {
 		$assessment = $this->reads->one(schema: self::ASSESSMENT_SCHEMA, uuid: $assessmentId);
 		$gradedResults = $this->reads->inTenant(tenantId: $assessment['tenant_id'] ?? '')->gradedResults(assessmentId: $assessmentId);
@@ -361,6 +363,7 @@ class ItemAnalysisService implements ItemAnalysisServiceInterface {
 	 *
 	 * @spec openspec/specs/assessment/spec.md#requirement-per-item-statistics-are-computed-from-graded-results-gated-by-a-minimum-sample-size
 	 */
+	#[\Override]
 	public function resolveConfig(?array $assessment): array {
 		$raw = null;
 		if (is_array($assessment) === true) {

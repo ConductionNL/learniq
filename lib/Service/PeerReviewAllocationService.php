@@ -114,6 +114,7 @@ class PeerReviewAllocationService implements PeerReviewAllocationServiceInterfac
 	 * @spec openspec/specs/assignments/spec.md#scenario-manual-strategy-performs-no-automatic-allocation
 	 * @spec openspec/specs/assignments/spec.md#scenario-re-running-allocation-is-idempotent
 	 */
+	#[\Override]
 	public function allocate(string $assignmentId): array {
 		$assignment = $this->fetchObject(id: $assignmentId, schema: self::ASSIGNMENT_SCHEMA);
 		if ($assignment === null) {

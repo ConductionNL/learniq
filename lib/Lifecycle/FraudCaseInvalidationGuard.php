@@ -89,6 +89,7 @@ class FraudCaseInvalidationGuard implements LifecycleGuardInterface {
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The signature is LifecycleGuardInterface's.
 	 */
+	#[\Override]
 	public function check(array $object, string $action, string $userId): GuardResult {
 		if ($this->allows(entry: $object) === true) {
 			return GuardResult::allow();

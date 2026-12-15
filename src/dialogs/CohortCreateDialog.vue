@@ -22,7 +22,9 @@
 			<NcTextField
 				v-model="form.name"
 				:label="t('learniq', 'Name')"
-				:helperText="t('learniq', 'As the school calls the group, for example 3HV-C.')"
+				:helperText="
+					t('learniq', 'As the school calls the group, for example 3HV-C.')
+				"
 				:disabled="busy"
 				required
 				data-testid="cohort-create-name" />
@@ -90,13 +92,20 @@
 				v-model="form.learnerIds"
 				:multiple="true"
 				:inputLabel="t('learniq', 'Pupils (optional)')"
-				:helperText="t('learniq', 'Search by name, or add them later on the group\'s page')"
+				:helperText="
+					t(
+						'learniq',
+						'Search by name, or add them later on the group\'s page',
+					)
+				"
 				:disabled="busy" />
 			<div class="cohort-create__pair">
 				<NcTextField
 					v-model="form.ncGroupId"
 					:label="t('learniq', 'Nextcloud group (optional)')"
-					:helperText="t('learniq', 'Is created when the group becomes active')"
+					:helperText="
+						t('learniq', 'Is created when the group becomes active')
+					"
 					:disabled="busy" />
 				<CnResourceSelect
 					v-model="form.reportCardTemplateId"
@@ -128,12 +137,22 @@
 </template>
 
 <script>
-import { CnChoiceCards, CnDialog, CnDialogActions, CnResourceSelect } from '@conduction/nextcloud-vue'
+import {
+	CnChoiceCards,
+	CnDialog,
+	CnDialogActions,
+	CnResourceSelect,
+} from '@conduction/nextcloud-vue'
 import { NcSelect, NcTextArea, NcTextField } from '@nextcloud/vue'
 import DialogMissingFields from './DialogMissingFields.vue'
 import DialogNoticeFallback from './DialogNoticeFallback.vue'
 import DialogUserSelect from './DialogUserSelect.vue'
-import { canCreateCohort, COHORT_KINDS, cohortBody, missingCohortFields } from './dialogBodies.js'
+import {
+	canCreateCohort,
+	COHORT_KINDS,
+	cohortBody,
+	missingCohortFields,
+} from './dialogBodies.js'
 import { dialogNoticeProps, requestRefusal } from './dialogNotice.js'
 import { announceSaved, callerTenant, createObject } from './dialogRequests.js'
 
@@ -152,7 +171,18 @@ function schoolYear(now) {
 export default {
 	name: 'CohortCreateDialog',
 
-	components: { CnChoiceCards, CnDialog, CnDialogActions, CnResourceSelect, DialogMissingFields, DialogNoticeFallback, DialogUserSelect, NcSelect, NcTextArea, NcTextField },
+	components: {
+		CnChoiceCards,
+		CnDialog,
+		CnDialogActions,
+		CnResourceSelect,
+		DialogMissingFields,
+		DialogNoticeFallback,
+		DialogUserSelect,
+		NcSelect,
+		NcTextArea,
+		NcTextField,
+	},
 
 	emits: ['close'],
 
@@ -200,11 +230,26 @@ export default {
 		 */
 		kindOptions() {
 			const cards = {
-				teaching: [this.t('learniq', 'Lesson group'), this.t('learniq', 'An ordinary class or lesson group')],
-				care: [this.t('learniq', 'Care group'), this.t('learniq', 'A fixed subgroup for extra care')],
-				plusklas: [this.t('learniq', 'Plus class'), this.t('learniq', 'A fixed group for enrichment')],
+				teaching: [
+					this.t('learniq', 'Lesson group'),
+					this.t('learniq', 'An ordinary class or lesson group'),
+				],
+
+				care: [
+					this.t('learniq', 'Care group'),
+					this.t('learniq', 'A fixed subgroup for extra care'),
+				],
+
+				plusklas: [
+					this.t('learniq', 'Plus class'),
+					this.t('learniq', 'A fixed group for enrichment'),
+				],
 			}
-			return COHORT_KINDS.map((value) => ({ value, label: cards[value][0], description: cards[value][1] }))
+			return COHORT_KINDS.map((value) => ({
+				value,
+				label: cards[value][0],
+				description: cards[value][1],
+			}))
 		},
 
 		/**
@@ -248,11 +293,20 @@ export default {
 			this.busy = true
 			this.notice = null
 			try {
-				const cohort = await createObject('cohort', cohortBody(this.form, callerTenant()))
-				announceSaved('learniq:cohort:created', { cohortId: cohort?.id ?? '' })
+				const cohort = await createObject(
+					'cohort',
+					cohortBody(this.form, callerTenant()),
+				)
+				announceSaved('learniq:cohort:created', {
+					cohortId: cohort?.id ?? '',
+				})
 				this.$emit('close')
 			} catch (error) {
-				this.notice = requestRefusal(error, this.t('learniq', 'Not created.'), this.t('learniq', 'The group could not be created.'))
+				this.notice = requestRefusal(
+					error,
+					this.t('learniq', 'Not created.'),
+					this.t('learniq', 'The group could not be created.'),
+				)
 			} finally {
 				this.busy = false
 			}
