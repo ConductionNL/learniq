@@ -76,6 +76,7 @@ class CallerTenantResolver implements CallerTenantResolverInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-09-29-fix-cross-tenant-idor-planid-lookups/tasks.md#task-1
 	 */
+	#[\Override]
 	public function resolve(IUser $user): string {
 		return $this->forUserId(userId: $user->getUID());
 	}//end resolve()
@@ -90,6 +91,7 @@ class CallerTenantResolver implements CallerTenantResolverInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-09-29-fix-cross-tenant-idor-planid-lookups/tasks.md#task-1
 	 */
+	#[\Override]
 	public function forUserId(string $userId): string {
 		$tenantId = '';
 		if ($userId !== '') {
@@ -144,6 +146,7 @@ class CallerTenantResolver implements CallerTenantResolverInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-09-29-fix-cross-tenant-idor-planid-lookups/tasks.md#task-1
 	 */
+	#[\Override]
 	public function findOwned(IUser $user, string $id, string $schema): ?array {
 		$object = $this->findOrNull(
 			find: fn () => $this->objectService->find(id: $id, options: new ObjectFindOptions(register: AppIdentity::APP_ID, schema: $schema))

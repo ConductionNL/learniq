@@ -117,6 +117,7 @@ class LvsResultFreezeListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/data-exchange/spec.md#requirement-a-verified-lvs-score-cannot-be-changed
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectLeavingEvent === true) {
 			$this->refuseFrozenMove(event: $event);

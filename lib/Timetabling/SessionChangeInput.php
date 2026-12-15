@@ -52,6 +52,7 @@ class SessionChangeInput implements SessionChangeInputInterface {
 	 *
 	 * @spec openspec/specs/timetabling/spec.md#requirement-every-lesson-in-a-batch-passes-the-same-checks
 	 */
+	#[\Override]
 	public function validated(array $input): array {
 		$kind = $this->oneOf(value: ($input['kind'] ?? ''), allowed: self::KINDS, message: 'Choose cancel, substitute or room.');
 		$reasonKind = $this->oneOf(value: ($input['changeReasonKind'] ?? ''), allowed: self::REASON_KINDS, message: 'A change needs a reason.');

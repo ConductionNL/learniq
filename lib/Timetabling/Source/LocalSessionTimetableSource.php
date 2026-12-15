@@ -77,6 +77,7 @@ class LocalSessionTimetableSource implements TimetableSource {
 	 *
 	 * @spec openspec/specs/timetable-source/spec.md#requirement-a-resolver-picks-planninq-when-it-is-installed-req-001
 	 */
+	#[\Override]
 	public function name(): string {
 		return self::NAME;
 	}//end name()
@@ -92,6 +93,7 @@ class LocalSessionTimetableSource implements TimetableSource {
 	 *
 	 * @spec openspec/specs/timetable-source/spec.md#requirement-both-timetable-pages-read-through-the-adapter-req-005
 	 */
+	#[\Override]
 	public function sessionsForCohorts(array $cohortIds, ?string $from, ?string $to): array {
 		unset($from, $to);
 
@@ -162,6 +164,7 @@ class LocalSessionTimetableSource implements TimetableSource {
 	 *
 	 * @spec openspec/specs/personal-timetable/spec.md#requirement-a-substitute-teacher-sees-the-lessons-they-cover
 	 */
+	#[\Override]
 	public function sessionsForTeacher(string $userId, ?string $from, ?string $to): array {
 		unset($from, $to);
 
@@ -208,6 +211,7 @@ class LocalSessionTimetableSource implements TimetableSource {
 	 *
 	 * @spec openspec/specs/timetable-student-choice/spec.md#requirement-elective-sessions-in-the-personal-timetable
 	 */
+	#[\Override]
 	public function sessionsForCourses(array $courseIds, ?string $from, ?string $to): array {
 		unset($from, $to);
 

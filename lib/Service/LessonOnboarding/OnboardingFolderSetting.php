@@ -73,6 +73,7 @@ class OnboardingFolderSetting implements OnboardingFolderSettingInterface {
 	 *
 	 * @spec openspec/specs/course-management/spec.md#requirement-a-teacher-chooses-one-lesson-onboarding-folder-in-their-own-files
 	 */
+	#[\Override]
 	public function folderId(string $userId): int {
 		$value = $this->config->getUserValue($userId, AppIdentity::APP_ID, self::CONFIG_KEY, '');
 		if (is_numeric($value) === false) {
@@ -92,6 +93,7 @@ class OnboardingFolderSetting implements OnboardingFolderSettingInterface {
 	 *
 	 * @spec openspec/specs/course-management/spec.md#requirement-a-teacher-chooses-one-lesson-onboarding-folder-in-their-own-files
 	 */
+	#[\Override]
 	public function describe(string $userId): array {
 		$folderId = $this->folderId(userId: $userId);
 		if ($folderId === 0) {
@@ -122,6 +124,7 @@ class OnboardingFolderSetting implements OnboardingFolderSettingInterface {
 	 *
 	 * @spec openspec/specs/course-management/spec.md#scenario-a-file-is-not-a-folder
 	 */
+	#[\Override]
 	public function choose(string $userId, string $path): array {
 		$path = trim($path);
 		if ($path === '') {
@@ -159,6 +162,7 @@ class OnboardingFolderSetting implements OnboardingFolderSettingInterface {
 	 *
 	 * @spec openspec/specs/course-management/spec.md#requirement-a-new-word-or-powerpoint-file-in-the-folder-is-detected-and-the-teacher-is-notified-and-nothing-is-read
 	 */
+	#[\Override]
 	public function tenantOf(string $userId): string {
 		return $this->tenants->forUserId(userId: $userId);
 	}//end tenantOf()

@@ -107,6 +107,7 @@ class BsaProgressFlagHandler implements IEventListener {
 	 *
 	 * @spec openspec/specs/study-progress/spec.md#requirement-credit-earned-and-at-risk-detection-are-declared-calculations-not-a-timedjob
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if (($event instanceof ObjectTransitionedEvent) === false || $this->isPublishedGradeEntry(event: $event) === false) {
 			return;

@@ -117,6 +117,7 @@ class ConferenceFreeSlotGenerator implements IEventListener {
 	 *
 	 * @spec openspec/changes/direct-conference-booking/specs/parent-conferences/spec.md
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if (($event instanceof ObjectTransitionedEvent) === false || $this->opensRoundBooking(event: $event) === false) {
 			return;

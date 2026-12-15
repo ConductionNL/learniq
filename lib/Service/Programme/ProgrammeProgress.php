@@ -91,6 +91,7 @@ class ProgrammeProgress implements ProgrammeProgressInterface {
 	 *
 	 * @spec openspec/changes/enrolment-programme-mandatory-per-person/specs/programme-mandatory-parts/spec.md#scenario-optional-parts-do-not-block-completion
 	 */
+	#[\Override]
 	public function forLearner(string $userId): array {
 		if ($userId === '') {
 			return [];

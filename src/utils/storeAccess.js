@@ -61,9 +61,7 @@ export function applyStoreAccess(manifest, access) {
  * @return {object}
  */
 function plainConfig(config) {
-	return config
-		&& typeof config === 'object'
-		&& !Array.isArray(config)
+	return config && typeof config === 'object' && !Array.isArray(config)
 		? config
 		: {}
 }

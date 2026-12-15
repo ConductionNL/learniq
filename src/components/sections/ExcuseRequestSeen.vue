@@ -12,7 +12,12 @@
 -->
 <template>
 	<p v-if="seenAt" class="excuse-seen" data-testid="excuse-request-seen">
-		{{ t('learniq', 'Seen by {name} at {time}', { name: seenByName || seenBy, time: formatTime(seenAt) }) }}
+		{{
+			t('learniq', 'Seen by {name} at {time}', {
+				name: seenByName || seenBy,
+				time: formatTime(seenAt),
+			})
+		}}
 	</p>
 </template>
 
@@ -67,7 +72,10 @@ export default {
 				return
 			}
 			try {
-				const url = generateUrl('/apps/learniq/api/attendance/excuse-requests/{id}/seen', { id: this.requestId })
+				const url = generateUrl(
+					'/apps/learniq/api/attendance/excuse-requests/{id}/seen',
+					{ id: this.requestId },
+				)
 				const { data } = await axios.post(url)
 				this.seenBy = String(data?.seenBy ?? '')
 				this.seenByName = String(data?.seenByName ?? '')
@@ -89,8 +97,14 @@ export default {
 			}
 			const today = new Date().toDateString() === date.toDateString()
 			return today
-				? date.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })
-				: date.toLocaleString(undefined, { dateStyle: 'long', timeStyle: 'short' })
+				? date.toLocaleTimeString(undefined, {
+						hour: 'numeric',
+						minute: '2-digit',
+					})
+				: date.toLocaleString(undefined, {
+						dateStyle: 'long',
+						timeStyle: 'short',
+					})
 		},
 	},
 }

@@ -66,9 +66,15 @@
 						<span v-if="entry.ectsCredits">
 							·
 							{{
-								n('learniq', '{credits} credit', '{credits} credits', Number(entry.ectsCredits), {
-									credits: entry.ectsCredits,
-								})
+								n(
+									'learniq',
+									'{credits} credit',
+									'{credits} credits',
+									Number(entry.ectsCredits),
+									{
+										credits: entry.ectsCredits,
+									},
+								)
 							}}</span
 						>
 					</p>
@@ -76,13 +82,16 @@
 						{{ shorten(entry.description) }}
 					</p>
 					<p
-						v-if="entry.enrolment && entry.enrolment.lifecycle === 'active'"
+						v-if="
+							entry.enrolment && entry.enrolment.lifecycle === 'active'
+						"
 						class="course-catalogue__state">
 						{{ t('learniq', 'You are signed up') }}
 					</p>
 					<p
 						v-else-if="
-							entry.enrolment && entry.enrolment.lifecycle === 'pending'
+							entry.enrolment
+							&& entry.enrolment.lifecycle === 'pending'
 						"
 						class="course-catalogue__state">
 						{{ t('learniq', 'Your request is waiting for approval') }}
@@ -292,7 +301,9 @@ export default {
 			const path = entry.kind === 'programme' ? 'programmes' : 'courses'
 			try {
 				const response = await axios.post(
-					generateUrl(`/apps/learniq/api/catalogue/${path}/${entry.id}/sign-up`),
+					generateUrl(
+						`/apps/learniq/api/catalogue/${path}/${entry.id}/sign-up`,
+					),
 				)
 				this.setNote(entry, this.signUpNote(response.data))
 				await this.load()
@@ -329,7 +340,9 @@ export default {
 		signUpFailed(entry, error) {
 			this.setNote(entry, {
 				type: 'error',
-				text: error?.response?.data?.message ?? this.t('learniq', 'Signing up did not work.'),
+				text:
+					error?.response?.data?.message
+					?? this.t('learniq', 'Signing up did not work.'),
 			})
 		},
 

@@ -143,6 +143,7 @@ class LearningRecordExportService implements LifecycleGuardInterface, LearningRe
 	 *
 	 * @spec openspec/specs/portable-learning-record/spec.md#scenario-generation-fails-closed-and-blocks-the-transition-on-error
 	 */
+	#[\Override]
 	public function check(array $object, string $action, string $userId): GuardResult {
 		$tenantId = (string)($object['tenant_id'] ?? '');
 		if ((string)($object['learnerRef'] ?? '') === '' || $tenantId === '') {
@@ -169,6 +170,7 @@ class LearningRecordExportService implements LifecycleGuardInterface, LearningRe
 	 * @spec openspec/specs/portable-learning-record/spec.md#scenario-a-generated-export-names-every-source-object-s-outcome
 	 * @spec openspec/specs/portable-learning-record/spec.md#scenario-generation-fails-closed-and-blocks-the-transition-on-error
 	 */
+	#[\Override]
 	public function generate(array $export): array {
 		$tenantId = $this->requireSubject(export: $export);
 		$walk = $this->walkLearnerRecord(export: $export);

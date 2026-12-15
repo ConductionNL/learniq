@@ -78,6 +78,7 @@ class XapiStatementFollowUpJob extends ForwardedJob {
 	 *
 	 * @spec openspec/specs/progress-tracking/spec.md#requirement-the-follow-up-of-an-xapi-statement-runs-outside-the-save-that-records-it
 	 */
+	#[\Override]
 	protected function runDeferred(DeferredListenerContext $context): void {
 		foreach ($context->getEntries() as $entry) {
 			$kind = (string)($entry['kind'] ?? '');

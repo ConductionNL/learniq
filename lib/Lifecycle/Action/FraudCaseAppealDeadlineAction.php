@@ -67,6 +67,7 @@ class FraudCaseAppealDeadlineAction implements ContextLifecycleActionInterface {
 	 *
 	 * @spec openspec/specs/exam-board/spec.md#requirement-a-decided-fraudcase-stamps-the-appeal-deadline-from-the-schools-appeal-term
 	 */
+	#[\Override]
 	public function execute(LifecycleActionContext $context): array {
 		$objectData = $context->objectData;
 

@@ -78,6 +78,7 @@ class BackfillAttendanceSummaries implements IRepairStep {
 	 *
 	 * @spec openspec/specs/attendance/spec.md#requirement-existing-records-get-their-summaries
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Count absences and late arrivals per learner per school year';
 	}//end getName()
@@ -91,6 +92,7 @@ class BackfillAttendanceSummaries implements IRepairStep {
 	 *
 	 * @spec openspec/specs/attendance/spec.md#requirement-existing-records-get-their-summaries
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		$saved = 0;
 		$failed = 0;

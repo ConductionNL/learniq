@@ -93,6 +93,7 @@ class RenameRegisterSlug implements IRepairStep {
 	 *
 	 * @return string
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Rename the learniq OpenRegister register slug from scholiq to learniq';
 	}//end getName()
@@ -106,6 +107,7 @@ class RenameRegisterSlug implements IRepairStep {
 	 *
 	 * @spec openspec/changes/rename-to-learniq/specs/app-metadata/spec.md#requirement-pre-existing-openregister-objects-resolve-after-the-register-slug-migration
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		// A rename is only pending while a row still carries the OLD slug. On an
 		// already-renamed install (or a fresh install created directly as

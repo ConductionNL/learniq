@@ -88,6 +88,7 @@ class PortalAttemptService implements PortalAttemptServiceInterface {
 	 *
 	 * @spec openspec/specs/assessment/spec.md#requirement-a-portal-attempt-follows-every-test-rule-inside-the-endpoints
 	 */
+	#[\Override]
 	public function available(PortalLearner $learner): PortalOutcome {
 		$tasks = [];
 		foreach ($this->catalogue->examsFor(learner: $learner) as $entry) {
@@ -128,6 +129,7 @@ class PortalAttemptService implements PortalAttemptServiceInterface {
 	 *
 	 * @spec openspec/specs/assessment/spec.md#requirement-a-portal-attempt-follows-every-test-rule-inside-the-endpoints
 	 */
+	#[\Override]
 	public function start(PortalLearner $learner, string $taskId, mixed $accessCode): PortalOutcome {
 		$exam = $this->reader->exam(id: $taskId);
 		if ($exam === null) {
@@ -200,6 +202,7 @@ class PortalAttemptService implements PortalAttemptServiceInterface {
 	 *
 	 * @spec openspec/specs/assessment/spec.md#requirement-a-portal-attempt-follows-every-test-rule-inside-the-endpoints
 	 */
+	#[\Override]
 	public function answer(PortalLearner $learner, string $attemptId, string $itemId, mixed $response): PortalOutcome {
 		$attempt = $this->ownAttempt(learner: $learner, attemptId: $attemptId);
 		if ($attempt === null) {
@@ -231,6 +234,7 @@ class PortalAttemptService implements PortalAttemptServiceInterface {
 	 *
 	 * @spec openspec/specs/assessment/spec.md#requirement-a-portal-attempt-follows-every-test-rule-inside-the-endpoints
 	 */
+	#[\Override]
 	public function submit(PortalLearner $learner, string $attemptId): PortalOutcome {
 		$attempt = $this->ownAttempt(learner: $learner, attemptId: $attemptId);
 		if ($attempt === null) {

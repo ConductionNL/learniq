@@ -64,6 +64,7 @@ class AppealTerm implements AppealTermInterface {
 	 *
 	 * @spec openspec/specs/exam-board/spec.md#scenario-the-school-sets-its-own-appeal-term
 	 */
+	#[\Override]
 	public function days(): int {
 		return self::normalise(stored: $this->appConfig->getValueString(AppIdentity::APP_ID, self::KEY, ''));
 	}//end days()

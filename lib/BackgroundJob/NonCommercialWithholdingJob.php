@@ -60,6 +60,7 @@ class NonCommercialWithholdingJob extends ForwardedJob {
 	 *
 	 * @spec openspec/specs/open-learning-material/spec.md#scenario-non-commercial-material-is-flagged-in-a-paid-course
 	 */
+	#[\Override]
 	protected function runDeferred(DeferredListenerContext $context): void {
 		$courses = [];
 		foreach ($context->getEntries() as $entry) {

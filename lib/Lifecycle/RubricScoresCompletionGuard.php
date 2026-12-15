@@ -65,6 +65,7 @@ class RubricScoresCompletionGuard implements LifecycleTransitionGuardInterface {
 	 *
 	 * @return array<int, string>
 	 */
+	#[\Override]
 	protected function storedOwnershipFields(): array {
 		return ['reviewerId', 'learnerId', 'assignmentId', 'submissionId'];
 	}//end storedOwnershipFields()
@@ -106,6 +107,7 @@ class RubricScoresCompletionGuard implements LifecycleTransitionGuardInterface {
 	 *
 	 * @spec openspec/specs/nextcloud-app/spec.md#requirement-a-learner-runs-the-transitions-on-their-own-rows
 	 */
+	#[\Override]
 	public function check(array $object, string $action, string $userId): GuardResult {
 		$named = ($object['reviewerId'] ?? null);
 		if (array_key_exists('learnerId', $object) === true) {

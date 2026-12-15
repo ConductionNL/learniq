@@ -45,7 +45,7 @@
 			class="peer-review-marking-view__loading"
 			aria-live="polite">
 			<span class="icon-loading" aria-hidden="true" />
-			<span>{{ t('learniq', 'Loading peer review...') }}</span>
+			<span>{{ t('learniq', 'Loading peer review…') }}</span>
 		</div>
 
 		<!-- Error -->
@@ -151,7 +151,7 @@
 					v-model="comments"
 					class="peer-review-marking-view__comments-input"
 					:aria-label="t('learniq', 'Comments for the author')"
-					:placeholder="t('learniq', 'Write feedback for the author...')"
+					:placeholder="t('learniq', 'Write feedback for the author…')"
 					:disabled="saving"
 					rows="5" />
 			</CnDetailCard>
@@ -330,7 +330,10 @@ export default {
 
 				await this.loadWork(peerReviewId)
 
-				restoreLevels(this.selectedLevels, this.peerReview.rubricScores ?? [])
+				restoreLevels(
+					this.selectedLevels,
+					this.peerReview.rubricScores ?? [],
+				)
 				this.comments = this.peerReview.comments ?? ''
 			} catch (err) {
 				this.error = this.t(
@@ -353,7 +356,9 @@ export default {
 		 */
 		async loadPeerReview(peerReviewId) {
 			this.peerReview = await readRequiredObject(
-				generateUrl(`/apps/openregister/api/objects/learniq/peer-review/${peerReviewId}`),
+				generateUrl(
+					`/apps/openregister/api/objects/learniq/peer-review/${peerReviewId}`,
+				),
 				'PeerReview fetch failed',
 			)
 		},
@@ -367,7 +372,9 @@ export default {
 		 */
 		async loadAssignment(assignmentId) {
 			this.assignment = await readRequiredObject(
-				generateUrl(`/apps/openregister/api/objects/learniq/Assignment/${assignmentId}`),
+				generateUrl(
+					`/apps/openregister/api/objects/learniq/Assignment/${assignmentId}`,
+				),
 				'Assignment fetch failed',
 			)
 		},
@@ -381,7 +388,9 @@ export default {
 		 */
 		async loadRubric(rubricId) {
 			const read = await readObject(
-				generateUrl(`/apps/openregister/api/objects/learniq/Rubric/${rubricId}`),
+				generateUrl(
+					`/apps/openregister/api/objects/learniq/Rubric/${rubricId}`,
+				),
 			)
 			// A rubric that cannot be read is not fatal: the page shows none.
 			if (read.ok) {
@@ -503,7 +512,9 @@ export default {
 		 */
 		async savePeerReview(scores) {
 			await sendJsonOrThrow(
-				generateUrl(`/apps/openregister/api/objects/learniq/peer-review/${this.id}`),
+				generateUrl(
+					`/apps/openregister/api/objects/learniq/peer-review/${this.id}`,
+				),
 				{
 					method: 'PATCH',
 					body: {
@@ -534,14 +545,6 @@ export default {
 	color: var(--color-text-maxcontrast);
 	font-size: 0.9em;
 }
-
-
-
-
-
-
-
-
 
 .peer-review-marking-view__comments-input {
 	width: 100%;
