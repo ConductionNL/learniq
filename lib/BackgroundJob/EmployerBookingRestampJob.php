@@ -68,6 +68,7 @@ class EmployerBookingRestampJob extends ForwardedJob {
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-booking-tells-the-employer-what-still-waits-for-her
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-confirmed-booking-asks-shillinq-for-its-invoice
 	 */
+	#[\Override]
 	protected function runDeferred(DeferredListenerContext $context): void {
 		try {
 			foreach (array_keys($this->bookings(entries: $context->getEntries())) as $bookingId) {

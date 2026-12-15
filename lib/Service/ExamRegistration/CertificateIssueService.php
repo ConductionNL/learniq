@@ -91,6 +91,7 @@ class CertificateIssueService implements CertificateIssueServiceInterface {
 	 *
 	 * @spec openspec/specs/certification/spec.md#scenario-thursdays-f-gassen-day
 	 */
+	#[\Override]
 	public function issue(string $cohortId, string $userId): array {
 		$cohort = $this->one(schema: 'cohort', id: $cohortId);
 		if ($cohort === null || (string)($cohort['courseId'] ?? '') === '') {

@@ -62,6 +62,7 @@ class LearnerGroupLabelRestampJob extends ForwardedJob {
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-guardian-menu-lists-each-child-with-its-group-and-teacher
 	 */
+	#[\Override]
 	protected function runDeferred(DeferredListenerContext $context): void {
 		$refs = [];
 		foreach ($context->getEntries() as $entry) {

@@ -65,6 +65,7 @@ class RegulationAssignPreview implements RegulationAssignPreviewInterface {
 	 *
 	 * @spec openspec/specs/compliance-rule-coverage/spec.md#requirement-the-assignment-is-previewed-per-audience
 	 */
+	#[\Override]
 	public function preview(array $regulation, ?array $audience=null): array {
 		$courses = $this->assignment->publishedCourses(regulation: $regulation);
 		$preview = [

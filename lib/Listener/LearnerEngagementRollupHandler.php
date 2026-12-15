@@ -85,6 +85,7 @@ class LearnerEngagementRollupHandler implements IEventListener {
 	 *
 	 * @spec openspec/specs/engagement/spec.md#scenario-a-new-pointaward-recomputes-totals-and-level
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if (($event instanceof ObjectCreatedEvent) === false) {
 			return;

@@ -149,6 +149,7 @@ class WalletRevocationPropagationService implements LifecycleGuardInterface, Wal
 	 *
 	 * @spec openspec/specs/certification/spec.md#requirement-revoking-a-credential-propagates-to-any-outstanding-wallet-offer-fail-soft
 	 */
+	#[\Override]
 	public function check(array $object, string $action, string $userId): GuardResult {
 		return GuardResult::allow();
 	}//end check()
@@ -169,6 +170,7 @@ class WalletRevocationPropagationService implements LifecycleGuardInterface, Wal
 	 * @spec openspec/specs/certification/spec.md#requirement-revoking-a-credential-propagates-to-any-outstanding-wallet-offer-fail-soft
 	 * @spec openspec/specs/certification/spec.md#requirement-the-credential-keeps-the-wallet-offer-link-while-the-offer-is-open
 	 */
+	#[\Override]
 	public function propagate(array $credential): array {
 		if (isset($credential['walletOfferUri']) === true) {
 			$credential['walletOfferUri'] = null;

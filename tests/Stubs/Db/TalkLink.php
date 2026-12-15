@@ -20,14 +20,22 @@ namespace OCA\OpenRegister\Db;
  */
 class TalkLink {
 	/**
-	 * Constructor.
+	 * The linked room's token.
+	 *
+	 * @var string
+	 */
+	private string $roomToken = '';
+
+	/**
+	 * Set the linked room's token, as the real entity's magic setter does.
 	 *
 	 * @param string $roomToken The linked room's token.
+	 *
+	 * @return void
 	 */
-	public function __construct(
-		private readonly string $roomToken = '',
-	) {
-	}//end __construct()
+	public function setRoomToken(string $roomToken): void {
+		$this->roomToken = $roomToken;
+	}//end setRoomToken()
 
 	/**
 	 * The linked room's token.

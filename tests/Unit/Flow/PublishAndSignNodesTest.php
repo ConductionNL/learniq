@@ -24,6 +24,8 @@ use OCA\Learniq\Service\CourseStore\CourseStorePublication;
 use OCA\Learniq\Kernel\Contracts\TrainingCredentialIssuerInterface;
 use OCA\OpenRegister\Exception\FlowStepRefusedException;
 use OCA\OpenRegister\Service\Flow\FlowNodeCall;
+use OCA\OpenRegister\Service\Flow\FlowNodeRegistry;
+use OCA\OpenRegister\Service\Flow\IFlowNode;
 use OCA\OpenRegister\Service\Flow\RegisterFlowNodesEvent;
 use OCP\IL10N;
 use OCP\IURLGenerator;
@@ -309,12 +311,20 @@ class PublishAndSignNodesTest extends TestCase {
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects(self::once())->method('warning');
 
-		$event = new RegisterFlowNodesEvent();
+		// OpenRegister's event hands each node to its registry: record what reaches it.
+		$registered = [];
+		$registry   = $this->createMock(FlowNodeRegistry::class);
+		$registry->method('register')->willReturnCallback(
+			static function (IFlowNode $node) use (&$registered): void {
+				$registered[] = $node;
+			}
+		);
+		$event = new RegisterFlowNodesEvent($registry);
 		(new LearniqFlowNodeListener($container, $logger))->handle($event);
 
 		self::assertSame(LearniqFlowNodeListener::EVENT, RegisterFlowNodesEvent::class);
-		self::assertSame([$store], $event->nodes);
-		self::assertSame('learniq.store-package', $event->nodes[0]->getId());
+		self::assertSame([$store], $registered);
+		self::assertSame('learniq.store-package', $registered[0]->getId());
 		self::assertSame([StorePackageNode::class, IssueCredentialNode::class], LearniqFlowNodeListener::NODES);
 
 		$untouched = $this->createMock(ContainerInterface::class);

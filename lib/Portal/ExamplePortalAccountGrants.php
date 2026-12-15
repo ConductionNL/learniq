@@ -120,6 +120,7 @@ class ExamplePortalAccountGrants implements ExamplePortalAccountGrantsInterface 
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-loading-a-set-gives-its-declared-learners-a-portal-account
 	 */
+	#[\Override]
 	public function grant(string $profileId): array {
 		$declaration = $this->declarations->forSet(setId: $profileId);
 		$wanted      = self::wanted(declaration: $declaration);

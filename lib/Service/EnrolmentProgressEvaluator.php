@@ -84,6 +84,7 @@ class EnrolmentProgressEvaluator implements EnrolmentProgressEvaluatorInterface 
 	 * @spec openspec/specs/enrolment/spec.md#scenario-progress-percentage-is-null-safe-before-any-lesson-completes
 	 * @spec openspec/specs/progress-tracking/spec.md#requirement-a-lesson-completion-belongs-to-one-enrolment
 	 */
+	#[\Override]
 	public function evaluate(string $learnerId, string $courseId, array $enrolment = []): array {
 		$completions = $this->completionsOf(learnerId: $learnerId, courseId: $courseId);
 		$completedLessonCount = $this->countCompletedLessons(completions: $completions, enrolment: $enrolment);

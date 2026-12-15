@@ -89,6 +89,7 @@ class CredentialWalletTransitionListener implements IEventListener {
 	 * @spec openspec/specs/certification/spec.md#requirement-offertowallet-transition-pushes-an-issued-credential-to-the-eudi-wallet
 	 * @spec openspec/specs/certification/spec.md#requirement-recordwalletclaim-transition-syncs-wallet-claim-status-back-onto-the-credential
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if (($event instanceof ObjectTransitionedEvent) === false
 			|| $this->schemas->eventRegister(event: $event) !== self::LEARNIQ_REGISTER

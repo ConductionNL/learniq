@@ -84,6 +84,7 @@ class AssessmentAttemptLimits implements AssessmentAttemptLimitsInterface {
 	 *
 	 * @spec openspec/specs/assessment/spec.md#requirement-the-in-app-test-screen-enforces-attempts-and-time-on-the-server
 	 */
+	#[\Override]
 	public function start(array $assessment, array $payload): array {
 		$now = $this->timeFactory->getDateTime();
 
@@ -155,6 +156,7 @@ class AssessmentAttemptLimits implements AssessmentAttemptLimitsInterface {
 	 *
 	 * @spec openspec/specs/assessment/spec.md#scenario-answers-after-the-deadline-are-not-saved
 	 */
+	#[\Override]
 	public function answersLate(array $old, array $new, string $uid): bool {
 		if (in_array((string)($old['lifecycle'] ?? ''), self::IN_PROGRESS_STATES, true) === false
 			|| (string)($old['learnerId'] ?? '') !== $uid

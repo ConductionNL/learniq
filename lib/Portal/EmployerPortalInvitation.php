@@ -112,6 +112,7 @@ class EmployerPortalInvitation implements EmployerPortalInvitationInterface {
 	 *
 	 * @spec openspec/specs/portal-identity/spec.md#requirement-the-institute-invites-a-companys-contact-person-as-its-employer
 	 */
+	#[\Override]
 	public function invite(string $organisationRef, PortalTenant $tenant, string $email=''): array {
 		return $this->inviteReading(request: [$organisationRef, $tenant, $email], scope: self::IN_TENANT);
 	}//end invite()
@@ -131,6 +132,7 @@ class EmployerPortalInvitation implements EmployerPortalInvitationInterface {
 	 *
 	 * @spec openspec/specs/portal-identity/spec.md#requirement-the-institute-invites-a-companys-contact-person-as-its-employer
 	 */
+	#[\Override]
 	public function inviteAsCaller(string $organisationRef, PortalTenant $tenant, string $email=''): array {
 		return $this->inviteReading(request: [$organisationRef, $tenant, $email], scope: self::AS_CALLER);
 	}//end inviteAsCaller()

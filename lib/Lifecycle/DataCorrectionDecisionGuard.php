@@ -50,6 +50,7 @@ class DataCorrectionDecisionGuard implements LifecycleTransitionGuardInterface {
 	 *
 	 * @return array<int, string>
 	 */
+	#[\Override]
 	protected function storedOwnershipFields(): array {
 		return ['requestedBy'];
 	}//end storedOwnershipFields()
@@ -79,6 +80,7 @@ class DataCorrectionDecisionGuard implements LifecycleTransitionGuardInterface {
 	 *
 	 * @spec openspec/specs/governance-four-eyes/spec.md#scenario-the-requester-cannot-approve
 	 */
+	#[\Override]
 	public function check(array $object, string $action, string $userId): GuardResult {
 		if ($action === 'apply') {
 			return $this->checkApplied(request: $object);

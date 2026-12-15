@@ -141,7 +141,7 @@ class CohortTalkRoomProvisionerTest extends TestCase {
 		$this->talkLinks->expects(self::once())->method('createAndLinkRoom')->willReturnCallback(
 			function (RoomCreation $creation) use (&$created): TalkLink {
 				$created = $creation;
-				return new TalkLink(roomToken: 'tok-1');
+				return self::link('tok-1');
 			}
 		);
 
@@ -181,7 +181,7 @@ class CohortTalkRoomProvisionerTest extends TestCase {
 	public function testACohortWithoutActiveLearnersGetsAnEmptyRoom(): void {
 		$this->talkLinks->method('isTalkAvailable')->willReturn(true);
 		$this->talkLinks->method('getLinkedRooms')->willReturn([]);
-		$this->talkLinks->expects(self::once())->method('createAndLinkRoom')->willReturn(new TalkLink(roomToken: 'tok-1'));
+		$this->talkLinks->expects(self::once())->method('createAndLinkRoom')->willReturn(self::link('tok-1'));
 		$this->objects->method('findAll')->willReturn([]);
 		$this->participants->expects(self::never())->method('addUsers');
 
@@ -196,7 +196,7 @@ class CohortTalkRoomProvisionerTest extends TestCase {
 	public function testARoomWithoutATokenAddsNobody(): void {
 		$this->talkLinks->method('isTalkAvailable')->willReturn(true);
 		$this->talkLinks->method('getLinkedRooms')->willReturn([]);
-		$this->talkLinks->expects(self::once())->method('createAndLinkRoom')->willReturn(new TalkLink(roomToken: ''));
+		$this->talkLinks->expects(self::once())->method('createAndLinkRoom')->willReturn(self::link(''));
 		$this->objects->expects(self::never())->method('findAll');
 		$this->participants->expects(self::never())->method('addUsers');
 
@@ -211,7 +211,7 @@ class CohortTalkRoomProvisionerTest extends TestCase {
 	public function testAddingTheLearnersFailsSoft(): void {
 		$this->talkLinks->method('isTalkAvailable')->willReturn(true);
 		$this->talkLinks->method('getLinkedRooms')->willReturn([]);
-		$this->talkLinks->expects(self::once())->method('createAndLinkRoom')->willReturn(new TalkLink(roomToken: 'tok-1'));
+		$this->talkLinks->expects(self::once())->method('createAndLinkRoom')->willReturn(self::link('tok-1'));
 		$this->objects->method('findAll')->willReturn([['learnerId' => 'fenna']]);
 		$this->manager->method('getRoomByToken')->willThrowException(new RuntimeException('room gone'));
 		$this->participants->expects(self::never())->method('addUsers');
@@ -288,4 +288,18 @@ class CohortTalkRoomProvisionerTest extends TestCase {
 		$provisioner->handle($this->event(schema: 'cohort', to: 'active', data: ['id' => 'cohort-1', 'name' => '  ']));
 		$provisioner->handle($this->createMock(originalClassName: Event::class));
 	}//end testOnlyANamedCohortBecomingActiveCounts()
+
+	/**
+	 * A link to a room, built the way OpenRegister's TalkLink entity is: no
+	 * constructor arguments, the token through its setter.
+	 *
+	 * @param string $roomToken The room's token.
+	 *
+	 * @return TalkLink
+	 */
+	private static function link(string $roomToken): TalkLink {
+		$link = new TalkLink();
+		$link->setRoomToken($roomToken);
+		return $link;
+	}//end link()
 }//end class
