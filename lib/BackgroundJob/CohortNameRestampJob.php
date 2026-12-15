@@ -59,6 +59,7 @@ class CohortNameRestampJob extends ForwardedJob {
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-new-the-child-switcher-shows-the-childs-group
 	 */
+	#[\Override]
 	protected function runDeferred(DeferredListenerContext $context): void {
 		$names = [];
 		foreach ($context->getEntries() as $entry) {

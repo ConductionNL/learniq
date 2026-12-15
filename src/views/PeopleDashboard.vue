@@ -74,11 +74,7 @@
 import { CnDashboardPage } from '@conduction/nextcloud-vue'
 import GlobalSearchWidget from './widgets/GlobalSearchWidget.vue'
 import ManageListWidget from './widgets/ManageListWidget.vue'
-import {
-	countTile,
-	customTile,
-	freshLayout,
-} from '../utils/dashboardTiles.js'
+import { countTile, customTile, freshLayout } from '../utils/dashboardTiles.js'
 
 /** The people dashboard grid (12 columns): search, the KPI row, then four lists. */
 const PEOPLE_LAYOUT = [
@@ -204,9 +200,15 @@ export default {
 				// so a multi-word title would 404 while a single-word one works
 				// by coincidence.
 				countTile('kpi-learners', this.t('learniq', 'Learners')),
-				countTile('kpi-active-enrolments', this.t('learniq', 'Active enrolments')),
+				countTile(
+					'kpi-active-enrolments',
+					this.t('learniq', 'Active enrolments'),
+				),
 				countTile('kpi-cohorts', this.t('learniq', 'Cohorts')),
-				countTile('kpi-open-flags', this.t('learniq', 'Open attendance flags')),
+				countTile(
+					'kpi-open-flags',
+					this.t('learniq', 'Open attendance flags'),
+				),
 				customTile('manage-learners', this.t('learniq', 'Learners')),
 				customTile('manage-enrolments', this.t('learniq', 'Enrolments')),
 				customTile('manage-attendance', this.t('learniq', 'Attendance')),

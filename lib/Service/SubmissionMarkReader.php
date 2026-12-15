@@ -73,6 +73,7 @@ class SubmissionMarkReader implements SubmissionMarkReaderInterface {
 	 *
 	 * @spec openspec/specs/assignments/spec.md#scenario-the-second-marker-cannot-peek
 	 */
+	#[\Override]
 	public function forCaller(array $submission, string $userId, bool $seesAll): array {
 		$marks = $this->marks(submissionId: (string)($submission['id'] ?? ''));
 		$own = null;

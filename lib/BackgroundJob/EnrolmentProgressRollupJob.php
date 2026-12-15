@@ -96,6 +96,7 @@ class EnrolmentProgressRollupJob extends ForwardedJob {
 	 *
 	 * @spec openspec/specs/enrolment/spec.md#requirement-enrolment-carries-a-declared-lesson-progress-roll-up
 	 */
+	#[\Override]
 	protected function runDeferred(DeferredListenerContext $context): void {
 		foreach ($context->getEntries() as $entry) {
 			$learnerId = (string)($entry['learnerId'] ?? '');

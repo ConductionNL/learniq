@@ -121,6 +121,7 @@ class CredentialReissueService implements CredentialReissueServiceInterface {
 	 *
 	 * @spec openspec/specs/certification/spec.md#requirement-staff-reissue-every-certificate-of-a-course-in-one-action
 	 */
+	#[\Override]
 	public function preview(string $courseId): array {
 		$counts = ['issued' => 0, 'revoked' => 0, 'expired' => 0];
 		foreach ($this->credentials(courseId: $courseId, page: new CredentialPage(offset: 0, limit: 10000)) as $credential) {
@@ -142,6 +143,7 @@ class CredentialReissueService implements CredentialReissueServiceInterface {
 	 *
 	 * @spec openspec/specs/certification/spec.md#requirement-staff-reissue-every-certificate-of-a-course-in-one-action
 	 */
+	#[\Override]
 	public function summary(string $runId): ?array {
 		$json = $this->config->getValueString(app: AppIdentity::APP_ID, key: self::RUN_KEY_PREFIX . $runId, default: '');
 		$summary = json_decode($json, true);
@@ -164,6 +166,7 @@ class CredentialReissueService implements CredentialReissueServiceInterface {
 	 *
 	 * @spec openspec/specs/certification/spec.md#requirement-a-reissue-keeps-who-and-when-and-records-why
 	 */
+	#[\Override]
 	public function run(string $courseId, string $runId, string $reason, IUser $actor): array {
 		$run = new CredentialReissueRun(runId: $runId, decision: new ReissueDecision(actor: $actor, reason: $reason));
 		$totals = $this->reissueAll(courseId: $courseId, run: $run);

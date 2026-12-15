@@ -35,7 +35,11 @@ export function clockOf(iso) {
 		return ''
 	}
 	const date = new Date(ts)
-	return String(date.getHours()).padStart(2, '0') + ':' + String(date.getMinutes()).padStart(2, '0')
+	return (
+		String(date.getHours()).padStart(2, '0')
+		+ ':'
+		+ String(date.getMinutes()).padStart(2, '0')
+	)
 }
 
 /**
@@ -46,9 +50,17 @@ export function clockOf(iso) {
  * @spec openspec/specs/personal-timetable/spec.md#requirement-a-teacher-reads-her-week-as-day-columns-and-lesson-hours
  */
 export function isoWeek(date) {
-	const thursday = new Date(date.getFullYear(), date.getMonth(), date.getDate() + 3 - ((date.getDay() + 6) % 7))
+	const thursday = new Date(
+		date.getFullYear(),
+		date.getMonth(),
+		date.getDate() + 3 - ((date.getDay() + 6) % 7),
+	)
 	const jan4 = new Date(thursday.getFullYear(), 0, 4)
-	const week1Thursday = new Date(jan4.getFullYear(), 0, 4 + 3 - ((jan4.getDay() + 6) % 7))
+	const week1Thursday = new Date(
+		jan4.getFullYear(),
+		0,
+		4 + 3 - ((jan4.getDay() + 6) % 7),
+	)
 	return 1 + Math.round((thursday - week1Thursday) / (7 * 86400000))
 }
 
@@ -88,7 +100,10 @@ export function lessonHourRows(sessions, translate) {
 			continue
 		}
 		const end = clockOf(session?.endsAt)
-		if (ends.has(start) === false || (end !== '' && (ends.get(start) === '' || end < ends.get(start)))) {
+		if (
+			ends.has(start) === false
+			|| (end !== '' && (ends.get(start) === '' || end < ends.get(start)))
+		) {
 			ends.set(start, end)
 		}
 	}
@@ -112,11 +127,19 @@ export function changePill(session, translate) {
 	if (session?.lifecycle === 'cancelled') {
 		return { label: translate('Cancelled'), variant: 'cancelled' }
 	}
-	if (session?.cover === true || (typeof session?.substituteTeacherId === 'string' && session.substituteTeacherId !== '')) {
+	if (
+		session?.cover === true
+		|| (typeof session?.substituteTeacherId === 'string'
+			&& session.substituteTeacherId !== '')
+	) {
 		return { label: translate('Cover'), variant: 'substitute' }
 	}
 	const room = roomName(session)
-	if (typeof session?.movedAt === 'string' && session.movedAt !== '' && room !== '') {
+	if (
+		typeof session?.movedAt === 'string'
+		&& session.movedAt !== ''
+		&& room !== ''
+	) {
 		return { label: translate('Room {room}', { room }), variant: 'changed' }
 	}
 	return null
@@ -175,7 +198,9 @@ function isOnlineLink(place) {
 export function weekGridItems(sessions, translate, now = null) {
 	const list = Array.isArray(sessions) ? sessions : []
 	const nextId = now instanceof Date ? nextLessonId(list, now) : null
-	return list.map((session) => gridItem(session, translate, nextId)).filter((item) => item !== null)
+	return list
+		.map((session) => gridItem(session, translate, nextId))
+		.filter((item) => item !== null)
 }
 
 /**
@@ -191,7 +216,12 @@ export function nextLessonId(sessions, now) {
 	let nextTs = Infinity
 	for (const session of Array.isArray(sessions) ? sessions : []) {
 		const ts = Date.parse(session?.startsAt ?? '')
-		if (Number.isNaN(ts) || ts <= now.getTime() || session.lifecycle === 'cancelled' || session.id === undefined) {
+		if (
+			Number.isNaN(ts)
+			|| ts <= now.getTime()
+			|| session.lifecycle === 'cancelled'
+			|| session.id === undefined
+		) {
 			continue
 		}
 		if (ts < nextTs) {
@@ -245,8 +275,17 @@ export function withBreaks(rows, translate) {
 	const out = []
 	let previous = null
 	for (const row of Array.isArray(rows) ? rows : []) {
-		if (previous !== null && minutesOf(row.start) - minutesOf(previous.end) >= BREAK_MINUTES) {
-			out.push({ key: `break-${previous.end}`, label: translate('Break'), start: previous.end, end: row.start, kind: 'break' })
+		if (
+			previous !== null
+			&& minutesOf(row.start) - minutesOf(previous.end) >= BREAK_MINUTES
+		) {
+			out.push({
+				key: `break-${previous.end}`,
+				label: translate('Break'),
+				start: previous.end,
+				end: row.start,
+				kind: 'break',
+			})
 		}
 		out.push(row)
 		previous = row
@@ -262,7 +301,7 @@ export function withBreaks(rows, translate) {
  */
 function minutesOf(clock) {
 	const match = /^(\d{2}):(\d{2})$/.exec(typeof clock === 'string' ? clock : '')
-	return match === null ? Number.NaN : (Number(match[1]) * 60) + Number(match[2])
+	return match === null ? Number.NaN : Number(match[1]) * 60 + Number(match[2])
 }
 
 /**
@@ -287,14 +326,20 @@ function gridItem(session, translate, nextId = null) {
 	// Board vaartveld/LqBoard: the group leads ("H4b"), the subject and the
 	// room follow on one line ("Nederlands · 1.12"). Without a group the
 	// lesson's own title leads.
-	const lead = group !== '' ? group : (title || translate('Untitled session'))
+	const lead = group !== '' ? group : title || translate('Untitled session')
 	const subject = group !== '' && title !== group ? title : ''
 	return {
 		key: String(session.id ?? `${date}|${start}|${session.title ?? ''}`),
 		date,
 		row: start,
 		title: lead,
-		meta: [subject, placeLine(session, changePill(session, translate), translate), current ? translate('next') : ''].filter((part) => part !== '').join(' · '),
+		meta: [
+			subject,
+			placeLine(session, changePill(session, translate), translate),
+			current ? translate('next') : '',
+		]
+			.filter((part) => part !== '')
+			.join(' · '),
 		pill,
 		current,
 		session,
@@ -309,7 +354,9 @@ function gridItem(session, translate, nextId = null) {
  * @spec openspec/specs/personal-timetable/spec.md#requirement-a-teacher-reads-her-week-as-day-columns-and-lesson-hours
  */
 function groupName(session) {
-	return textOf(session.cohortName) || textOf(session.cohort && session.cohort.name)
+	return (
+		textOf(session.cohortName) || textOf(session.cohort && session.cohort.name)
+	)
 }
 
 /**
@@ -323,8 +370,13 @@ function groupName(session) {
  * @spec openspec/specs/personal-timetable/spec.md#requirement-a-teacher-reads-her-week-as-day-columns-and-lesson-hours
  */
 function placeLine(session, pill, translate) {
-	const movedFrom = pill !== null && pill.variant === 'changed' ? textOf(session.movedFromRoom) : ''
-	return movedFrom !== '' ? translate('Not in {room}', { room: movedFrom }) : roomName(session)
+	const movedFrom =
+		pill !== null && pill.variant === 'changed'
+			? textOf(session.movedFromRoom)
+			: ''
+	return movedFrom !== ''
+		? translate('Not in {room}', { room: movedFrom })
+		: roomName(session)
 }
 
 /**
@@ -346,7 +398,8 @@ export function timetableScopes(classes, translate) {
 			continue
 		}
 		seen.add(id)
-		const name = typeof group.name === 'string' && group.name !== '' ? group.name : id
+		const name =
+			typeof group.name === 'string' && group.name !== '' ? group.name : id
 		scopes.push({ id, label: translate('Mentor class {name}', { name }) })
 	}
 	return scopes
@@ -367,7 +420,11 @@ export function weekRangeWords(monday, locale, translate) {
 	if (!(monday instanceof Date) || Number.isNaN(monday.getTime())) {
 		return ''
 	}
-	const friday = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + 4)
+	const friday = new Date(
+		monday.getFullYear(),
+		monday.getMonth(),
+		monday.getDate() + 4,
+	)
 	const sameMonth = friday.getMonth() === monday.getMonth()
 	// A bare `en` formats month-first in some engines ("5 Monday"); the board's
 	// English reads day-first ("Monday 5 to Friday 9 October").
@@ -382,7 +439,10 @@ export function weekRangeWords(monday, locale, translate) {
 			return new Intl.DateTimeFormat(undefined, options).format(date)
 		}
 	}
-	return translate('{from} through {to}', { from: format(monday, !sameMonth), to: format(friday, true) })
+	return translate('{from} through {to}', {
+		from: format(monday, !sameMonth),
+		to: format(friday, true),
+	})
 }
 
 /** The segments whose week is a school's lesson hours. */

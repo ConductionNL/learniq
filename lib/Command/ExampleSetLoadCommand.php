@@ -79,6 +79,7 @@ class ExampleSetLoadCommand extends Command {
 	 *
 	 * @spec openspec/changes/archive/2026-11-28-example-portal-declares-its-site/specs/example-sets/spec.md#requirement-an-example-set-loads-from-occ
 	 */
+	#[\Override]
 	protected function configure(): void {
 		$this->setName(name: 'learniq:example-set:load')
 			->setDescription(description: 'Load an example set with its portal and site; safe to run again, a second run adds nothing')
@@ -101,6 +102,7 @@ class ExampleSetLoadCommand extends Command {
 	 * @spec openspec/changes/archive/2026-11-28-example-portal-declares-its-site/specs/example-sets/spec.md#requirement-an-example-set-loads-from-occ
 	 * @spec openspec/specs/example-sets/spec.md#requirement-an-example-sets-papers-carry-a-readable-file
 	 */
+	#[\Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		$set = (string)$input->getArgument('set');
 		if ($this->sets->isKnown(profileId: $set) === false) {

@@ -78,6 +78,7 @@ class PreviewWriteGuard implements IEventListener {
 	 *
 	 * @spec openspec/changes/content-adaptive-next-step-and-preview/specs/content-preview-as-learner/spec.md#scenario-a-preview-leaves-no-records
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectCreatingEvent === false || $this->isPreview() === false) {
 			return;

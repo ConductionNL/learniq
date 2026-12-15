@@ -62,6 +62,7 @@ class JwsProofVerifier implements JwsProofVerifierInterface {
 	 * @spec openspec/specs/certification/spec.md#requirement-the-europass-form-is-checkable-on-the-verification-route
 	 * @spec openspec/specs/certification/spec.md#requirement-rotating-the-signing-key-keeps-earlier-certificates-checkable
 	 */
+	#[\Override]
 	public function verify(array $payload, string $tenantId): bool {
 		$jws = $payload['proof']['jws'] ?? null;
 		if (is_string($jws) === false || $jws === '') {
@@ -162,6 +163,7 @@ class JwsProofVerifier implements JwsProofVerifierInterface {
 	 *
 	 * @spec openspec/specs/certification/spec.md#requirement-the-europass-form-is-checkable-on-the-verification-route
 	 */
+	#[\Override]
 	public function canonical(array $payload): array {
 		return JcsCanonicaliser::canonicalise(payload: $payload);
 	}//end canonical()

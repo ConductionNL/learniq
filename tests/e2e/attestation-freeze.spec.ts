@@ -42,9 +42,15 @@ test.describe('a signed attestation is frozen', () => {
 		expect(courses.length, 'two seeded courses').toBeGreaterThan(1)
 
 		await fx.object('xapi-statement', {
-			actor: { objectType: 'Agent', account: { homePage: 'https://example.org', name: learnerId } },
+			actor: {
+				objectType: 'Agent',
+				account: { homePage: 'https://example.org', name: learnerId },
+			},
 			verb: { id: COMPLETED },
-			object: { objectType: 'Activity', id: `https://example.org/lesson/${lesson.id}` },
+			object: {
+				objectType: 'Activity',
+				id: `https://example.org/lesson/${lesson.id}`,
+			},
 			stored: new Date().toISOString(),
 			verified_actor_id: learnerId,
 			lessonId: lesson.id,
@@ -57,9 +63,12 @@ test.describe('a signed attestation is frozen', () => {
 			score: 80,
 		})
 		// A drafted attestation may still be corrected.
-		const corrected = await api.patch(`${OBJECTS}/learniq/attestation/${attestationId}`, {
-			data: { courseId: courses[1].id },
-		})
+		const corrected = await api.patch(
+			`${OBJECTS}/learniq/attestation/${attestationId}`,
+			{
+				data: { courseId: courses[1].id },
+			},
+		)
 		expect(corrected.status(), await corrected.text()).toBe(200)
 	})
 
@@ -72,17 +81,25 @@ test.describe('a signed attestation is frozen', () => {
 	// @e2e openspec/specs/compliance-audit/spec.md#scenario-a-compliance-officer-edits-a-signed-attestation
 	// @e2e openspec/specs/compliance-audit/spec.md#scenario-an-administrator-edits-a-signed-attestation
 	test('after signing, neither the officer nor an administrator can change the evidence', async () => {
-		const signed = await api.post(`${OBJECTS}/${attestationId}/transition`, { data: { action: 'sign' } })
+		const signed = await api.post(`${OBJECTS}/${attestationId}/transition`, {
+			data: { action: 'sign' },
+		})
 		expect(signed.status(), await signed.text()).toBe(200)
 		const before = await fx.read('attestation', attestationId)
 		expect(before.lifecycle).toBe('signed')
 		expect(before.signedAt, 'signing stamps signedAt').toBeTruthy()
 		expect(before.signature, 'signing writes a signature').toBeTruthy()
 
-		const byOfficer = await api.patch(`${OBJECTS}/learniq/attestation/${attestationId}`, { data: { score: 10 } })
+		const byOfficer = await api.patch(
+			`${OBJECTS}/learniq/attestation/${attestationId}`,
+			{ data: { score: 10 } },
+		)
 		expect(byOfficer.status()).toBeGreaterThanOrEqual(400)
 		const admin = await fx.api()
-		const byAdmin = await admin.patch(`${OBJECTS}/learniq/attestation/${attestationId}`, { data: { learnerId: 'someone-else' } })
+		const byAdmin = await admin.patch(
+			`${OBJECTS}/learniq/attestation/${attestationId}`,
+			{ data: { learnerId: 'someone-else' } },
+		)
 		expect(byAdmin.status()).toBeGreaterThanOrEqual(400)
 
 		const after = await fx.read('attestation', attestationId)
@@ -95,9 +112,13 @@ test.describe('a signed attestation is frozen', () => {
 	// @e2e openspec/specs/compliance-audit/spec.md#scenario-revoke-with-a-reason
 	test('revoking needs a reason and changes nothing else', async () => {
 		const before = await fx.read('attestation', attestationId)
-		const bare = await api.post(`${OBJECTS}/${attestationId}/transition`, { data: { action: 'revoke' } })
+		const bare = await api.post(`${OBJECTS}/${attestationId}/transition`, {
+			data: { action: 'revoke' },
+		})
 		expect(bare.status()).toBeGreaterThanOrEqual(400)
-		expect((await fx.read('attestation', attestationId)).lifecycle).toBe('signed')
+		expect((await fx.read('attestation', attestationId)).lifecycle).toBe(
+			'signed',
+		)
 
 		const reason = 'Signed for the wrong course'
 		const revoked = await api.post(`${OBJECTS}/${attestationId}/transition`, {

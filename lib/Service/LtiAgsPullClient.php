@@ -115,6 +115,7 @@ class LtiAgsPullClient implements LtiAgsPullClientInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-07-13-lti-tool-placement/tasks.md#task-4.1
 	 */
+	#[\Override]
 	public function pull(string $subscriptionId, string $cursor): ?array {
 		$path = FleetAppId::path($this->appManager, 'integriq', sprintf(self::OPENCONNECTOR_PULL_PATH, rawurlencode($subscriptionId)));
 		$query = ['limit' => 100];

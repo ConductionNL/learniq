@@ -79,6 +79,7 @@ class TenantSignatureAction implements ContextLifecycleActionInterface {
 	 *
 	 * @spec openspec/specs/study-progress/spec.md#requirement-the-formal-warning-captures-improvement-period-guidance-and-personal-circumstances-and-is-signed-evidence
 	 */
+	#[\Override]
 	public function execute(LifecycleActionContext $context): array {
 		$objectData = $context->objectData;
 		$actionName = $context->actionName;

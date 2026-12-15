@@ -62,9 +62,7 @@
 					data-testid="credential-migration-summary">
 					{{ summaryText }}
 				</p>
-				<NcNoteCard
-					v-if="report.summary.withoutEndDate > 0"
-					type="warning">
+				<NcNoteCard v-if="report.summary.withoutEndDate > 0" type="warning">
 					{{
 						n(
 							'learniq',
@@ -77,7 +75,10 @@
 				<table class="credential-migration__rows">
 					<thead>
 						<tr>
-							<th v-for="heading in headings" :key="heading" scope="col">
+							<th
+								v-for="heading in headings"
+								:key="heading"
+								scope="col">
 								{{ heading }}
 							</th>
 						</tr>
@@ -88,7 +89,9 @@
 							<td>{{ line.learner }}</td>
 							<td>{{ rows[line.row - 1]?.legacyNumber }}</td>
 							<td>{{ statusLabel(line.status) }}</td>
-							<td>{{ line.reason ? t('learniq', line.reason) : '' }}</td>
+							<td>
+								{{ line.reason ? t('learniq', line.reason) : '' }}
+							</td>
 						</tr>
 					</tbody>
 				</table>
@@ -178,9 +181,17 @@ export default {
 		summaryText() {
 			const summary = this.report.summary
 			if (this.report.commit) {
-				return this.t('learniq', '{created} taken over, {skipped} skipped, {failed} failed.', summary)
+				return this.t(
+					'learniq',
+					'{created} taken over, {skipped} skipped, {failed} failed.',
+					summary,
+				)
 			}
-			return this.t('learniq', '{ready} ready to take over, {skipped} refused or already present.', summary)
+			return this.t(
+				'learniq',
+				'{ready} ready to take over, {skipped} refused or already present.',
+				summary,
+			)
 		},
 
 		/**
@@ -204,8 +215,14 @@ export default {
 		 */
 		async onFile(event) {
 			const file = event.target.files?.[0]
-			const parsed = file ? migrationRowsFromCsv(await file.text()) : { rows: [], missing: [], ignored: [] }
-			Object.assign(this, { report: null, ignored: parsed.ignored, error: file ? this.fileProblem(parsed) : '' })
+			const parsed = file
+				? migrationRowsFromCsv(await file.text())
+				: { rows: [], missing: [], ignored: [] }
+			Object.assign(this, {
+				report: null,
+				ignored: parsed.ignored,
+				error: file ? this.fileProblem(parsed) : '',
+			})
 			if (file && this.error === '') {
 				this.rows = parsed.rows
 				await this.send(true)
@@ -221,9 +238,13 @@ export default {
 		 */
 		fileProblem(parsed) {
 			if (parsed.missing.length > 0) {
-				return this.t('learniq', 'The file has no column for: {columns}', { columns: parsed.missing.join(', ') })
+				return this.t('learniq', 'The file has no column for: {columns}', {
+					columns: parsed.missing.join(', '),
+				})
 			}
-			return parsed.rows.length === 0 ? this.t('learniq', 'The file has no rows.') : ''
+			return parsed.rows.length === 0
+				? this.t('learniq', 'The file has no rows.')
+				: ''
 		},
 
 		/**

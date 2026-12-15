@@ -66,7 +66,9 @@
 					<NcButton
 						type="submit"
 						variant="primary"
-						:disabled="busy || reason.trim() === '' || counts.issued === 0">
+						:disabled="
+							busy || reason.trim() === '' || counts.issued === 0
+						">
 						{{ t('learniq', 'Reissue certificates') }}
 					</NcButton>
 				</div>
@@ -112,7 +114,14 @@ function credentialCounts(data) {
 export default {
 	name: 'ReissueCertificatesView',
 
-	components: { CnDetailCard, CnPageHeader, NcButton, NcLoadingIcon, NcNoteCard, NcTextArea },
+	components: {
+		CnDetailCard,
+		CnPageHeader,
+		NcButton,
+		NcLoadingIcon,
+		NcNoteCard,
+		NcTextArea,
+	},
 
 	props: {
 		/** Course UUID from the route. */

@@ -70,6 +70,7 @@ class CorrectionApprovals implements CorrectionApprovalsInterface {
 	 *
 	 * @spec openspec/specs/governance-four-eyes/spec.md#scenario-a-second-person-approves-a-correction
 	 */
+	#[\Override]
 	public function approvedFor(array $entry, string $publisher): ?array {
 		$publish = new CorrectionPublish(entry: $entry, publisher: $publisher);
 		if ($publish->entryId === '' || $publisher === '') {
@@ -181,6 +182,7 @@ class CorrectionApprovals implements CorrectionApprovalsInterface {
 	 *
 	 * @spec openspec/specs/governance-four-eyes/spec.md#scenario-a-second-person-approves-a-correction
 	 */
+	#[\Override]
 	public function sameValue(mixed $approved, mixed $current): bool {
 		if ($this->isBlank(value: $approved) === true) {
 			return $this->isBlank(value: $current);

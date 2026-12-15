@@ -113,6 +113,7 @@ class XapiStatementIngest implements XapiStatementIngestInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-09-30-cmi5-xapi-lrs-ingest/tasks.md#3-lrs-ingest-controller
 	 */
+	#[\Override]
 	public function ingest(array $statements, string $actorId, array $launch = []): array {
 		if ($statements === [] || count($statements) > self::MAX_BATCH) {
 			throw new InvalidArgumentException('Send between 1 and ' . self::MAX_BATCH . ' statements');
@@ -162,6 +163,7 @@ class XapiStatementIngest implements XapiStatementIngestInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-09-30-cmi5-xapi-lrs-ingest/tasks.md#3-lrs-ingest-controller
 	 */
+	#[\Override]
 	public function query(string $callerId, bool $isAdmin, array $filters, int $limit): array {
 		$where = ['register' => self::REGISTER, 'schema' => self::SCHEMA];
 		foreach (['lessonId', 'courseId'] as $key) {

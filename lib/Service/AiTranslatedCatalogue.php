@@ -70,6 +70,7 @@ class AiTranslatedCatalogue implements AiTranslatedCatalogueInterface {
 	 *
 	 * @spec openspec/specs/ai-translated-catalogue/spec.md#requirement-the-admin-settings-list-the-keys-with-source-and-dutch-value
 	 */
+	#[\Override]
 	public function listing(): array {
 		$sidecar  = $this->sidecar();
 		$language = $sidecar['language'];
@@ -102,6 +103,7 @@ class AiTranslatedCatalogue implements AiTranslatedCatalogueInterface {
 	 *
 	 * @spec openspec/specs/ai-translated-catalogue/spec.md#requirement-marking-a-key-reviewed-removes-it-from-the-sidecar
 	 */
+	#[\Override]
 	public function markReviewed(string $key): string {
 		$raw = $this->readRaw();
 		if ($raw === null || in_array($key, $this->keysOf(raw: $raw), true) === false) {

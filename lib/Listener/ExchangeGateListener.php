@@ -70,6 +70,7 @@ class ExchangeGateListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/data-exchange/spec.md#requirement-the-gate-enforces-partner-approval-teldatum-confirmation-and-flag-handling
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if (is_a($event, self::GATE_EVENT) === false
 			|| (string)$this->read(event: $event, getter: 'getOwnerApp') !== self::OWNER_APP

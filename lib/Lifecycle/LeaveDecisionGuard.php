@@ -110,6 +110,7 @@ class LeaveDecisionGuard implements LifecycleGuardInterface {
 	 *
 	 * @spec openspec/specs/attendance/spec.md#requirement-a-leave-request-is-asked-in-advance-and-decided-by-the-head-of-the-school
 	 */
+	#[\Override]
 	public function check(array $object, string $action, string $userId): GuardResult {
 		if ($userId === '' || $this->groupManager->isInGroup($userId, self::DECIDERS) === false) {
 			return GuardResult::deny(self::NOT_A_DECIDER);

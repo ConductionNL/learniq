@@ -66,6 +66,7 @@ class EnrolmentForecastService implements EnrolmentForecastServiceInterface {
 	 *
 	 * @spec openspec/specs/student-analytics/spec.md#requirement-a-planner-forecasts-next-years-learners-per-programme-year-and-subject
 	 */
+	#[\Override]
 	public function compute(array $forecast): array {
 		$run = $this->newRun(forecast: $forecast);
 		$this->project(run: $run);

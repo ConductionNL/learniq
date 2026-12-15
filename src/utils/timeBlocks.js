@@ -14,7 +14,11 @@
  * @spec openspec/changes/teacher-availability-reads-words/specs/parent-conferences/spec.md#requirement-the-teacher-availability-list-reads-words
  */
 
-import { absenceLineText, mentorTalkText, pupilSignalText } from './pupilListCells.js'
+import {
+	absenceLineText,
+	mentorTalkText,
+	pupilSignalText,
+} from './pupilListCells.js'
 
 /**
  * A date-time string as a Date, or null when it is not one.
@@ -78,8 +82,12 @@ export function formatTimeBlocks(value, options = {}) {
 
 /** Translate functions that leave the text as it is, filling `{name}` and `%n`. */
 const PLAIN_WORDS = {
-	t: (text, vars = {}) => text.replace(/\{(\w+)\}/g, (match, name) => (name in vars ? String(vars[name]) : match)),
-	n: (one, other, count) => (count === 1 ? one : other).replace(/%n/g, String(count)),
+	t: (text, vars = {}) =>
+		text.replace(/\{(\w+)\}/g, (match, name) =>
+			name in vars ? String(vars[name]) : match,
+		),
+	n: (one, other, count) =>
+		(count === 1 ? one : other).replace(/%n/g, String(count)),
 }
 
 /**

@@ -75,6 +75,7 @@ class XapiDocumentRequest implements XapiDocumentRequestInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-09-30-cmi5-xapi-lrs-ingest/tasks.md#8-xapi-state-and-agent-profile
 	 */
+	#[\Override]
 	public function agent(IRequest $request, string $actorId): array {
 		$agent = json_decode($this->query(request: $request, name: 'agent'), true);
 		if (is_array($agent) === false) {
@@ -102,6 +103,7 @@ class XapiDocumentRequest implements XapiDocumentRequestInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-09-30-cmi5-xapi-lrs-ingest/tasks.md#8-xapi-state-and-agent-profile
 	 */
+	#[\Override]
 	public function key(IRequest $request, string $kind, string $actorId, bool $needsId): array {
 		$activityId   = '';
 		$registration = '';
@@ -131,6 +133,7 @@ class XapiDocumentRequest implements XapiDocumentRequestInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-09-30-cmi5-xapi-lrs-ingest/tasks.md#8-xapi-state-and-agent-profile
 	 */
+	#[\Override]
 	public function since(IRequest $request): string {
 		$since = $this->query(request: $request, name: 'since');
 		if ($since !== '' && strtotime($since) === false) {
@@ -149,6 +152,7 @@ class XapiDocumentRequest implements XapiDocumentRequestInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-09-30-cmi5-xapi-lrs-ingest/tasks.md#8-xapi-state-and-agent-profile
 	 */
+	#[\Override]
 	public function body(): string {
 		$contents = $this->body->read(maxBytes: XapiDocumentStore::MAX_BYTES);
 		if (strlen($contents) > XapiDocumentStore::MAX_BYTES) {
@@ -170,6 +174,7 @@ class XapiDocumentRequest implements XapiDocumentRequestInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-09-30-cmi5-xapi-lrs-ingest/tasks.md#8-xapi-state-and-agent-profile
 	 */
+	#[\Override]
 	public function contentType(IRequest $request): string {
 		$type = trim((string)$request->getHeader('Content-Type'));
 		if ($type === '') {
@@ -192,6 +197,7 @@ class XapiDocumentRequest implements XapiDocumentRequestInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-09-30-cmi5-xapi-lrs-ingest/tasks.md#8-xapi-state-and-agent-profile
 	 */
+	#[\Override]
 	public function checkPreconditions(IRequest $request, ?string $current, bool $strictPut): void {
 		$ifMatch     = trim((string)$request->getHeader('If-Match'));
 		$ifNoneMatch = trim((string)$request->getHeader('If-None-Match'));

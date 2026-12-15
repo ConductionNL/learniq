@@ -165,6 +165,7 @@ class ReportCardPdfDelegationService implements LifecycleGuardInterface, ReportC
 	 *
 	 * @spec openspec/specs/report-card/spec.md#scenario-a-pdf-render-failure-does-not-block-publication
 	 */
+	#[\Override]
 	public function check(array $object, string $action, string $userId): GuardResult {
 		return GuardResult::allow();
 	}//end check()
@@ -183,6 +184,7 @@ class ReportCardPdfDelegationService implements LifecycleGuardInterface, ReportC
 	 * @spec openspec/specs/report-card/spec.md#scenario-a-pdf-render-failure-does-not-block-publication
 	 * @spec openspec/specs/report-card/spec.md#scenario-a-successful-render-records-the-docudesk-document-reference
 	 */
+	#[\Override]
 	public function render(array $reportCard): array {
 		$reportId = (string)($reportCard['id'] ?? ($reportCard['uuid'] ?? ''));
 

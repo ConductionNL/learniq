@@ -58,6 +58,7 @@ class QtiChoiceOrderResolver implements QtiChoiceOrderResolverInterface {
 	 *
 	 * @spec openspec/specs/assessment/spec.md#requirement-per-attempt-item-order-and-answer-option-shuffle-are-independently-configurable
 	 */
+	#[\Override]
 	public function resolveOrder(array $item): ?array {
 		if (($item['interactionType'] ?? null) !== 'choice') {
 			return null;

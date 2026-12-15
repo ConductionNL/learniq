@@ -89,6 +89,7 @@ class MoveTeacherNotesOutOfLessons implements IRepairStep {
 	 *
 	 * @spec openspec/specs/course-management/spec.md#requirement-an-upgrade-moves-the-notes-lessons-already-hold
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Move teacher notes out of lessons into the store only staff can read';
 
@@ -103,6 +104,7 @@ class MoveTeacherNotesOutOfLessons implements IRepairStep {
 	 *
 	 * @spec openspec/specs/course-management/spec.md#requirement-an-upgrade-moves-the-notes-lessons-already-hold
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		$counts = ['lessons' => 0, 'notes' => 0, 'left' => 0];
 

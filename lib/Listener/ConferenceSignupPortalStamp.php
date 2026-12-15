@@ -116,6 +116,7 @@ class ConferenceSignupPortalStamp implements IEventListener {
 	 *
 	 * @spec openspec/changes/portal-parent-conference-booking/specs/parent-conferences/spec.md
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectCreatingEvent === false || $event->isPropagationStopped() === true) {
 			return;

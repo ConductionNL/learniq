@@ -69,6 +69,7 @@ class AttestationSigningGuard implements LifecycleTransitionGuardInterface {
 	 *
 	 * @return array<int, string>
 	 */
+	#[\Override]
 	protected function storedOwnershipFields(): array {
 		return ['learnerId', 'lessonId'];
 	}//end storedOwnershipFields()
@@ -126,6 +127,7 @@ class AttestationSigningGuard implements LifecycleTransitionGuardInterface {
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The signature is LifecycleGuardInterface's.
 	 */
+	#[\Override]
 	public function check(array $object, string $action, string $userId): GuardResult {
 		$refusal = ($this->identifierRefusal(attestation: $object)
 			?? $this->confirmationRefusal(attestation: $object, userId: $userId)

@@ -109,6 +109,7 @@ class EntitlementPaymentSettledGuard implements LifecycleGuardInterface {
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The signature is LifecycleGuardInterface's.
 	 */
+	#[\Override]
 	public function check(array $object, string $action, string $userId): GuardResult {
 		if ($this->appManager->isInstalled(self::SHILLINQ_APP) === false) {
 			return GuardResult::deny(self::DENIAL_NO_SHILLINQ);

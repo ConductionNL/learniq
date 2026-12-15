@@ -77,6 +77,7 @@ class PortalResultReader implements PortalResultReaderInterface {
 	 *
 	 * @spec openspec/specs/assessment/spec.md#requirement-a-portal-result-is-shown-only-once-the-teacher-released-it
 	 */
+	#[\Override]
 	public function result(PortalLearner $learner, string $attemptId): PortalOutcome {
 		$attempt = $this->reader->attempt(id: $attemptId);
 		if ($attempt === null || ($attempt['learnerId'] ?? null) !== $learner->ncUserId) {

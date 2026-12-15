@@ -99,6 +99,7 @@ class CheckInService implements CheckInServiceInterface {
 	 * @spec openspec/specs/attendance/spec.md#scenario-a-learner-scans-the-code-at-the-start-of-the-lesson
 	 * @spec openspec/specs/attendance/spec.md#requirement-a-self-check-in-never-overwrites-a-mark
 	 */
+	#[\Override]
 	public function checkIn(string $windowId, string $code, string $userId, ?string $learnerRef = null, ?IUser $runAs = null): PortalOutcome {
 		$context = $this->context(windowId: $windowId, userId: $userId);
 		if ($context instanceof PortalOutcome) {
@@ -161,6 +162,7 @@ class CheckInService implements CheckInServiceInterface {
 	 *
 	 * @spec openspec/specs/attendance/spec.md#requirement-a-learner-checks-in-with-the-code
 	 */
+	#[\Override]
 	public function checkInWithCode(string $code, string $userId, ?string $learnerRef = null, ?IUser $runAs = null): PortalOutcome {
 		foreach ($this->openWindows() as $window) {
 			$windowId = (string)$window['id'];
@@ -182,6 +184,7 @@ class CheckInService implements CheckInServiceInterface {
 	 *
 	 * @spec openspec/specs/attendance/spec.md#requirement-a-learner-checks-in-with-the-code
 	 */
+	#[\Override]
 	public function openFor(string $userId): array {
 		$open = [];
 		foreach ($this->openWindows() as $window) {
@@ -234,6 +237,7 @@ class CheckInService implements CheckInServiceInterface {
 	 *
 	 * @spec openspec/specs/attendance/spec.md#requirement-a-learner-checks-in-with-the-code
 	 */
+	#[\Override]
 	public function show(string $windowId, string $userId): PortalOutcome {
 		$context = $this->context(windowId: $windowId, userId: $userId);
 		if ($context instanceof PortalOutcome) {

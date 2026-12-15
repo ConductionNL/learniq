@@ -98,6 +98,7 @@ class PortalEmployerBookings implements PortalEmployerBookingsInterface {
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-an-employer-books-places-and-names-her-participants
 	 */
+	#[\Override]
 	public function book(string $organisationRef, array $body): PortalOutcome {
 		$answers = new PortalAnswers();
 		$cohortId = $answers->text(field: 'cohortId', value: ($body['cohortId'] ?? null));
@@ -150,6 +151,7 @@ class PortalEmployerBookings implements PortalEmployerBookingsInterface {
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-an-employer-books-places-and-names-her-participants
 	 */
+	#[\Override]
 	public function addParticipant(string $organisationRef, array $body): PortalOutcome {
 		$answers = new PortalAnswers();
 		$bookingId = $answers->text(field: 'bookingRef', value: ($body['bookingRef'] ?? null));
@@ -207,6 +209,7 @@ class PortalEmployerBookings implements PortalEmployerBookingsInterface {
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-an-employer-supplies-a-missing-birth-date-and-never-reads-it
 	 */
+	#[\Override]
 	public function supplyBirthDate(string $organisationRef, array $body): PortalOutcome {
 		$answers = new PortalAnswers();
 		$learnerRef = $answers->text(field: 'learnerRef', value: ($body['learnerRef'] ?? null));
@@ -258,6 +261,7 @@ class PortalEmployerBookings implements PortalEmployerBookingsInterface {
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-an-employer-sends-a-colleague-in-place-of-a-participant-before-the-deadline
 	 */
+	#[\Override]
 	public function substituteParticipant(string $organisationRef, array $body): PortalOutcome {
 		$substituteRef = $this->text(value: ($body['substituteRef'] ?? null));
 		if ($substituteRef === '' || ($this->text(value: ($body['enrolmentId'] ?? null)) === ''
