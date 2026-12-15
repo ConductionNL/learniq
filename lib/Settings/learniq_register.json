@@ -2203,7 +2203,7 @@
             },
             "PermissionRequest": {
                 "slug": "permission-request",
-                "icon": "FileSignOutline",
+                "icon": "FileSign",
                 "version": "0.1.0",
                 "title": "Permission Request",
                 "description": "A school asking the guardians of a cohort or of named learners for permission (a school trip, a photo, an activity): what it is about, the date, and the deadline to answer by. Silence counts as a refusal unless the school says otherwise. Answers are PermissionResponse objects, one per learner (permission-slips).",
