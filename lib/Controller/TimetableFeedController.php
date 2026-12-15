@@ -123,7 +123,7 @@ class TimetableFeedController extends Controller {
 		}
 
 		$now = $this->time->getTime();
-		$today = (int)(floor($now / 86400) * 86400);
+		$today = (int)(floor((float)$now / 86400.0) * 86400.0);
 		$from = gmdate(DATE_ATOM, ($today - (self::DAYS_BACK * 86400)));
 		$to = gmdate(DATE_ATOM, ($today + (self::DAYS_AHEAD * 86400)));
 

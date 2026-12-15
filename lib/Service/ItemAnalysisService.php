@@ -251,7 +251,7 @@ class ItemAnalysisService implements ItemAnalysisServiceInterface {
 
 		$k = count($itemIds);
 
-		return (($k / ($k - 1)) * (1 - (array_sum($itemVariances) / $totalVariance)));
+		return (((float)$k / (float)($k - 1)) * (1.0 - ((float)array_sum($itemVariances) / (float)$totalVariance)));
 	}//end cronbachAlpha()
 
 	/**
@@ -573,8 +573,8 @@ class ItemAnalysisService implements ItemAnalysisServiceInterface {
 	 */
 	private function deviationSums(array $vectorX, array $vectorY): array {
 		$n = count($vectorX);
-		$meanX = (array_sum($vectorX) / $n);
-		$meanY = (array_sum($vectorY) / $n);
+		$meanX = ((float)array_sum($vectorX) / (float)$n);
+		$meanY = ((float)array_sum($vectorY) / (float)$n);
 		$sums = ['xy' => 0.0, 'xx' => 0.0, 'yy' => 0.0];
 
 		for ($i = 0; $i < $n; $i++) {
@@ -601,13 +601,13 @@ class ItemAnalysisService implements ItemAnalysisServiceInterface {
 			return 0.0;
 		}
 
-		$mean = (array_sum($values) / $n);
+		$mean = ((float)array_sum($values) / (float)$n);
 		$sumSq = 0.0;
 		foreach ($values as $value) {
 			$sumSq += (($value - $mean) ** 2);
 		}
 
-		return ($sumSq / ($n - 1));
+		return ($sumSq / (float)($n - 1));
 	}//end sampleVariance()
 
 	/**

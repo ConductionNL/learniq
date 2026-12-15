@@ -68,6 +68,9 @@ class ExamplePortalDeclarations {
 			return null;
 		}
 
+		// $setId is limited to lower-case letters above, so it cannot leave the
+		// declarations directory or name a URL.
+		/** @psalm-taint-escape ssrf */
 		$path = $this->directory() . '/' . $setId . '.json';
 		if (is_file($path) === false) {
 			return null;
