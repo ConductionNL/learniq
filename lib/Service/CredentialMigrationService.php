@@ -84,7 +84,7 @@ class CredentialMigrationService implements CredentialMigrationServiceInterface 
 	 */
 	#[\Override]
 	public function migrate(array $rows, string $tenantId, string $migratedBy, bool $commit, ?DateTimeImmutable $now = null): array {
-		$at = ($now ?? new DateTimeImmutable('now', new DateTimeZone('UTC')));
-		return $this->run->migrate(rows: $rows, run: ['tenantId' => $tenantId, 'by' => $migratedBy, 'commit' => $commit, 'at' => $at]);
+		$migratedAt = ($now ?? new DateTimeImmutable('now', new DateTimeZone('UTC')));
+		return $this->run->migrate(rows: $rows, run: ['tenantId' => $tenantId, 'by' => $migratedBy, 'commit' => $commit, 'at' => $migratedAt]);
 	}//end migrate()
 }//end class

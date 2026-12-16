@@ -365,7 +365,9 @@ class ExamplePortalProvisioner implements ExamplePortalProvisionerInterface {
 		$outcome = ['status' => 'created', 'missing' => [], 'refs' => []];
 		if ($existing === null) {
 			$outcome['refs'] = self::refs(refs: [$portal['slug'], $this->content->save(schema: self::SCHEMA, object: $this->newPortal(portal: $portal))]);
-		} else {
+		}
+
+		if ($existing !== null) {
 			$outcome = $this->refreshExisting(existing: $existing, context: ['portal' => $portal, 'move' => $move]);
 		}
 

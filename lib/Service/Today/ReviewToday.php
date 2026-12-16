@@ -174,8 +174,8 @@ final class ReviewToday {
 				continue;
 			}
 
-			$at = self::moment(value: ($submission['submittedAt'] ?? null));
-			if ($at !== null && $at->setTimezone($now->getTimezone())->format('Y-m-d') === $today) {
+			$submittedAt = self::moment(value: ($submission['submittedAt'] ?? null));
+			if ($submittedAt !== null && $submittedAt->setTimezone($now->getTimezone())->format('Y-m-d') === $today) {
 				$mine[$id]['today']++;
 			}
 		}
