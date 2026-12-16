@@ -77,7 +77,10 @@ test.describe('dashboard: Book a conversation for an admin', () => {
 		await book.click()
 		await expect(page).toHaveURL(/\/conferences\/book$/)
 		await expect(
-			page.getByRole('heading', { name: 'Book a parent-teacher conversation', level: 1 }),
+			page.getByRole('heading', {
+				name: 'Book a parent-teacher conversation',
+				level: 1,
+			}),
 		).toBeVisible({ timeout: 60_000 })
 	})
 })

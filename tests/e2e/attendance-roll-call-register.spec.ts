@@ -140,9 +140,7 @@ test.describe('the day register of a group', () => {
 	})
 
 	// @e2e openspec/specs/attendance/spec.md#scenario-a-coordinator-opens-any-group
-	test('a coordinator can open the register of any group', async ({
-		browser,
-	}) => {
+	test('a coordinator can open the register of any group', async ({ browser }) => {
 		test.setTimeout(120_000)
 		const page = await signInAs(browser, coordinator)
 		await page.goto(REGISTER)

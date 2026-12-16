@@ -12,7 +12,6 @@
  *   @e2e openspec/specs/parent-conferences/spec.md#scenario-the-school-calendar-reads-dates
  */
 import { randomUUID } from 'node:crypto'
-
 import { expect, test } from './fixtures.ts'
 import { LiveFixtures } from './live-fixtures.ts'
 
@@ -77,11 +76,14 @@ test.describe('conference screens read words', () => {
 		await expect(row).toBeVisible({ timeout: 60_000 })
 		const table = page.getByRole('table').first()
 		for (const header of ['Time', 'Teacher', 'Status', 'Starts', 'Location']) {
-			await expect(table.getByRole('columnheader', { name: header })).toBeVisible()
+			await expect(
+				table.getByRole('columnheader', { name: header }),
+			).toBeVisible()
 		}
 		await expect(row).toContainText('Meester Daan')
 		await expect(row).toContainText(`Lokaal ${fx.run}`)
-		const text = (await row.innerText()) + (await table.locator('thead').innerText())
+		const text =
+			(await row.innerText()) + (await table.locator('thead').innerText())
 		expect(text).not.toMatch(UUID)
 		expect(text).not.toContain(`teacher-${fx.run}`)
 		expect(text.toLowerCase()).not.toContain('tenant')
@@ -106,7 +108,10 @@ test.describe('conference screens read words', () => {
 				`/index.php/apps/openregister/api/objects/learniq/conference-round/${round}`,
 				{ data: { lifecycle: step } },
 			)
-			expect(moved.ok(), `moving the round to ${step}: ${await moved.text()}`).toBe(true)
+			expect(
+				moved.ok(),
+				`moving the round to ${step}: ${await moved.text()}`,
+			).toBe(true)
 		}
 		await speak('nl')
 		await page.goto('/index.php/apps/learniq/conferences/rounds')

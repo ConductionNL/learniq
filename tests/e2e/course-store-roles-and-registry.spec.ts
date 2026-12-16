@@ -35,14 +35,18 @@ const SETTINGS = '/index.php/settings/admin/learniq'
  * @param course The course name.
  */
 async function openShare(page: Page, course: string): Promise<void> {
-	await page.goto(`${APP}/course-packages/export`, { waitUntil: 'domcontentloaded' })
+	await page.goto(`${APP}/course-packages/export`, {
+		waitUntil: 'domcontentloaded',
+	})
 	const courseSelect = page.getByRole('combobox', { name: 'Course' })
 	await expect(courseSelect).toBeVisible({ timeout: 60_000 })
 	await courseSelect.click()
 	await page.keyboard.type(course)
 	await page.getByRole('option').filter({ hasText: course }).first().click()
 	await page.getByText('Share outside the school', { exact: true }).click()
-	await expect(page.getByText('This package holds no pupil names', { exact: false })).toBeVisible()
+	await expect(
+		page.getByText('This package holds no pupil names', { exact: false }),
+	).toBeVisible()
 }
 
 test.describe('course marketplace: publishing rights and the registry connection', () => {
@@ -52,14 +56,21 @@ test.describe('course marketplace: publishing rights and the registry connection
 
 	test.afterAll(async () => {
 		const api = await fx.api()
-		await api.put(REGISTRY_API, {
-			headers: { 'OCS-APIRequest': 'true', 'Content-Type': 'application/json' },
-			data: { url: '', register: '', clearToken: true },
-		}).catch(() => null)
+		await api
+			.put(REGISTRY_API, {
+				headers: {
+					'OCS-APIRequest': 'true',
+					'Content-Type': 'application/json',
+				},
+				data: { url: '', register: '', clearToken: true },
+			})
+			.catch(() => null)
 		await fx.teardown()
 	})
 
-	test('a team lead who shares a course is offered the marketplace, a teacher is not', async ({ browser }) => {
+	test('a team lead who shares a course is offered the marketplace, a teacher is not', async ({
+		browser,
+	}) => {
 		const course = `Frans havo 4 ${fx.run}`
 		await fx.object('course', {
 			code: `FRH4-${fx.run}`,
@@ -73,7 +84,11 @@ test.describe('course marketplace: publishing rights and the registry connection
 		const leadPage = await signInAs(browser, lead)
 		try {
 			await openShare(leadPage, course)
-			await expect(leadPage.getByRole('button', { name: 'Publish to the course marketplace' })).toBeVisible()
+			await expect(
+				leadPage.getByRole('button', {
+					name: 'Publish to the course marketplace',
+				}),
+			).toBeVisible()
 		} finally {
 			await leadPage.close()
 		}
@@ -81,15 +96,25 @@ test.describe('course marketplace: publishing rights and the registry connection
 		const teacher = await fx.user('teacher', ['instructors'])
 		const teacherPage = await signInAs(browser, teacher)
 		try {
-			await teacherPage.goto(`${APP}/course-packages/export`, { waitUntil: 'domcontentloaded' })
-			await expect(teacherPage.getByRole('combobox', { name: 'Course' })).toBeVisible({ timeout: 60_000 })
-			await expect(teacherPage.getByRole('button', { name: 'Publish to the course marketplace' })).toHaveCount(0)
+			await teacherPage.goto(`${APP}/course-packages/export`, {
+				waitUntil: 'domcontentloaded',
+			})
+			await expect(
+				teacherPage.getByRole('combobox', { name: 'Course' }),
+			).toBeVisible({ timeout: 60_000 })
+			await expect(
+				teacherPage.getByRole('button', {
+					name: 'Publish to the course marketplace',
+				}),
+			).toHaveCount(0)
 		} finally {
 			await teacherPage.close()
 		}
 	})
 
-	test('an administrator connects a registry and the section reports a token without showing it', async ({ loggedInPage: page }) => {
+	test('an administrator connects a registry and the section reports a token without showing it', async ({
+		loggedInPage: page,
+	}) => {
 		await page.goto(`${SETTINGS}#store`, { waitUntil: 'domcontentloaded' })
 		const url = page.getByTestId('store-registry-url')
 		await expect(url).toBeVisible({ timeout: 60_000 })
@@ -98,21 +123,41 @@ test.describe('course marketplace: publishing rights and the registry connection
 		await page.getByLabel('Token', { exact: true }).fill('YOUR_TOKEN_HERE')
 		await page.getByRole('button', { name: 'Save', exact: true }).last().click()
 
-		await expect(page.getByText('A token is set.', { exact: false })).toBeVisible({ timeout: 30_000 })
+		await expect(
+			page.getByText('A token is set.', { exact: false }),
+		).toBeVisible({ timeout: 30_000 })
 		await page.reload()
-		await expect(page.getByTestId('store-registry-url')).toHaveValue('https://store.example.nl', { timeout: 60_000 })
-		await expect(page.getByText('A token is set.', { exact: false })).toBeVisible()
+		await expect(page.getByTestId('store-registry-url')).toHaveValue(
+			'https://store.example.nl',
+			{ timeout: 60_000 },
+		)
+		await expect(
+			page.getByText('A token is set.', { exact: false }),
+		).toBeVisible()
 		await expect(page.locator('input[value="YOUR_TOKEN_HERE"]')).toHaveCount(0)
 	})
 
-	test('an address that is not http or https is refused and nothing is stored', async ({ loggedInPage: page }) => {
+	test('an address that is not http or https is refused and nothing is stored', async ({
+		loggedInPage: page,
+	}) => {
 		await page.goto(`${SETTINGS}#store`, { waitUntil: 'domcontentloaded' })
 		const url = page.getByTestId('store-registry-url')
-		await expect(url).toHaveValue('https://store.example.nl', { timeout: 60_000 })
+		await expect(url).toHaveValue('https://store.example.nl', {
+			timeout: 60_000,
+		})
 		await url.fill('ftp://store.example.nl')
 		await page.getByRole('button', { name: 'Save', exact: true }).last().click()
-		await expect(page.getByText('The registry address must be a full http or https address.').first()).toBeVisible({ timeout: 30_000 })
+		await expect(
+			page
+				.getByText(
+					'The registry address must be a full http or https address.',
+				)
+				.first(),
+		).toBeVisible({ timeout: 30_000 })
 		await page.reload()
-		await expect(page.getByTestId('store-registry-url')).toHaveValue('https://store.example.nl', { timeout: 60_000 })
+		await expect(page.getByTestId('store-registry-url')).toHaveValue(
+			'https://store.example.nl',
+			{ timeout: 60_000 },
+		)
 	})
 })

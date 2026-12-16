@@ -46,7 +46,9 @@ test.describe('course-management: licence metadata in the course form', () => {
 		await fx.teardown()
 	})
 
-	test('the licence, author, subject and education levels entered in the form are stored', async ({ loggedInPage: page }) => {
+	test('the licence, author, subject and education levels entered in the form are stored', async ({
+		loggedInPage: page,
+	}) => {
 		const name = `Rekenen havo ${fx.run}`
 		const courseId = await fx.object('course', {
 			code: `REK-${fx.run}`,
@@ -54,8 +56,12 @@ test.describe('course-management: licence metadata in the course form', () => {
 			level: 'vo',
 			language: 'nl',
 		})
-		await page.goto(`${APP}/courses/${courseId}`, { waitUntil: 'domcontentloaded' })
-		await expect(page.getByRole('heading', { name }).first()).toBeVisible({ timeout: 60_000 })
+		await page.goto(`${APP}/courses/${courseId}`, {
+			waitUntil: 'domcontentloaded',
+		})
+		await expect(page.getByRole('heading', { name }).first()).toBeVisible({
+			timeout: 60_000,
+		})
 		await page.getByRole('button', { name: 'Edit', exact: true }).first().click()
 		const dialog = page.getByRole('dialog')
 		await expect(dialog).toBeVisible()
@@ -64,7 +70,9 @@ test.describe('course-management: licence metadata in the course form', () => {
 		await dialog.getByLabel(/^Subject/).fill('Rekenen/wiskunde')
 		await dialog.getByRole('combobox', { name: 'Licence (optional)' }).click()
 		await page.getByRole('option', { name: /^CC BY-SA 4\.0/ }).click()
-		const levels = dialog.getByRole('combobox', { name: 'Education levels (optional)' })
+		const levels = dialog.getByRole('combobox', {
+			name: 'Education levels (optional)',
+		})
 		await levels.click()
 		await page.getByRole('option', { name: 'HAVO', exact: true }).click()
 		await levels.click()
@@ -73,14 +81,23 @@ test.describe('course-management: licence metadata in the course form', () => {
 		await dialog.getByRole('button', { name: 'Save', exact: true }).click()
 		await expect(dialog).toBeHidden({ timeout: 30_000 })
 
-		await expect.poll(async () => (await fx.read('course', courseId)).license, { timeout: 30_000 }).toBe('CC-BY-SA-4.0')
+		await expect
+			.poll(async () => (await fx.read('course', courseId)).license, {
+				timeout: 30_000,
+			})
+			.toBe('CC-BY-SA-4.0')
 		const stored = await fx.read('course', courseId)
 		expect(stored.author).toBe('Sectie wiskunde, OSG De Vaart')
 		expect(stored.subject).toBe('Rekenen/wiskunde')
-		expect([...(stored.educationalLevels as string[])].sort()).toEqual(['havo', 'vwo'])
+		expect([...(stored.educationalLevels as string[])].sort()).toEqual([
+			'havo',
+			'vwo',
+		])
 	})
 
-	test('a Dutch user reads "All rights reserved" as "Alle rechten voorbehouden" in the licence picker', async ({ loggedInPage: page }) => {
+	test('a Dutch user reads "All rights reserved" as "Alle rechten voorbehouden" in the licence picker', async ({
+		loggedInPage: page,
+	}) => {
 		const name = `Engels vwo ${fx.run}`
 		const courseId = await fx.object('course', {
 			code: `ENG-${fx.run}`,
@@ -90,14 +107,31 @@ test.describe('course-management: licence metadata in the course form', () => {
 		})
 		await setLanguage(page, 'nl')
 		try {
-			await page.goto(`${APP}/courses/${courseId}`, { waitUntil: 'domcontentloaded' })
-			await expect(page.getByRole('heading', { name }).first()).toBeVisible({ timeout: 60_000 })
-			await page.getByRole('button', { name: 'Bewerken', exact: true }).first().click()
+			await page.goto(`${APP}/courses/${courseId}`, {
+				waitUntil: 'domcontentloaded',
+			})
+			await expect(page.getByRole('heading', { name }).first()).toBeVisible({
+				timeout: 60_000,
+			})
+			await page
+				.getByRole('button', { name: 'Bewerken', exact: true })
+				.first()
+				.click()
 			const dialog = page.getByRole('dialog')
 			await expect(dialog).toBeVisible()
 			await dialog.locator('#cn-form-license').click()
-			await expect(page.getByRole('option', { name: 'Alle rechten voorbehouden', exact: true })).toHaveCount(1, { timeout: 30_000 })
-			await expect(page.getByRole('option', { name: 'All rights reserved', exact: true })).toHaveCount(0)
+			await expect(
+				page.getByRole('option', {
+					name: 'Alle rechten voorbehouden',
+					exact: true,
+				}),
+			).toHaveCount(1, { timeout: 30_000 })
+			await expect(
+				page.getByRole('option', {
+					name: 'All rights reserved',
+					exact: true,
+				}),
+			).toHaveCount(0)
 		} finally {
 			await setLanguage(page, 'en')
 		}

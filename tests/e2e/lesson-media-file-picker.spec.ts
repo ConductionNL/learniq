@@ -54,7 +54,9 @@ test.describe('lesson composer: the file picker of a media block', () => {
 
 		const upload = block.getByRole('button', { name: 'Upload a new file…' })
 		await upload.click()
-		const picker = page.getByRole('dialog', { name: 'Choose a file for this block' })
+		const picker = page.getByRole('dialog', {
+			name: 'Choose a file for this block',
+		})
 		await expect(picker).toBeVisible({ timeout: 30_000 })
 
 		await picker.getByRole('button', { name: 'Close' }).click()
@@ -92,25 +94,33 @@ test.describe('lesson composer: the file picker of a media block', () => {
 		expect([201, 204]).toContain(put.status())
 
 		try {
-			await page.goto(`${APP}/courses/${courseId}/lessons/${lessonId}/compose`, {
-				waitUntil: 'domcontentloaded',
-			})
+			await page.goto(
+				`${APP}/courses/${courseId}/lessons/${lessonId}/compose`,
+				{
+					waitUntil: 'domcontentloaded',
+				},
+			)
 			const block = page.locator('[data-testid="cn-block-list-block"]').first()
 			await expect(block).toBeVisible({ timeout: 60_000 })
 			await block.getByRole('button', { name: 'Upload a new file…' }).click()
-			const picker = page.getByRole('dialog', { name: 'Choose a file for this block' })
+			const picker = page.getByRole('dialog', {
+				name: 'Choose a file for this block',
+			})
 			await expect(picker).toBeVisible({ timeout: 30_000 })
-			const row = picker.getByRole('row').filter({ hasText: `intro-${fx.run}` })
+			const row = picker
+				.getByRole('row')
+				.filter({ hasText: `intro-${fx.run}` })
 			await row.focus()
 			await row.press('Enter')
 			await expect(row).toHaveAttribute('aria-selected', 'true')
 			await picker.getByRole('button', { name: 'Attach file' }).click()
 			await expect(picker).toBeHidden({ timeout: 30_000 })
 
-			await expect.poll(
-				async () => (await fx.find('material', { lessonId })).length,
-				{ timeout: 30_000 },
-			).toBe(1)
+			await expect
+				.poll(async () => (await fx.find('material', { lessonId })).length, {
+					timeout: 30_000,
+				})
+				.toBe(1)
 			const [material] = await fx.find('material', { lessonId })
 			expect(material).toMatchObject({ title: fileName, kind: 'video' })
 			expect(String(material.fileRef)).toContain(fileName)
@@ -118,7 +128,9 @@ test.describe('lesson composer: the file picker of a media block', () => {
 			await expect(page.getByRole('alert')).toHaveCount(0)
 			await expect(block).toContainText(fileName)
 		} finally {
-			await api.delete(`/remote.php/dav/files/admin/${fileName}`).catch(() => null)
+			await api
+				.delete(`/remote.php/dav/files/admin/${fileName}`)
+				.catch(() => null)
 		}
 	})
 })

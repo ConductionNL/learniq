@@ -34,14 +34,19 @@ const OBJECTS = '/index.php/apps/openregister/api/objects/learniq'
  * @return The dialog.
  */
 async function openDecision(page: Page, grounds: string) {
-	await page.goto(`${APP}/exam-board/exemptions`, { waitUntil: 'domcontentloaded' })
+	await page.goto(`${APP}/exam-board/exemptions`, {
+		waitUntil: 'domcontentloaded',
+	})
 	const row = page.getByRole('row').filter({ hasText: grounds }).first()
 	await expect(row).toBeVisible({ timeout: 60_000 })
 	const direct = row.getByRole('button', { name: 'Decide' })
 	if (await direct.count()) {
 		await direct.first().click()
 	} else {
-		await row.getByRole('button', { name: /actions/i }).first().click()
+		await row
+			.getByRole('button', { name: /actions/i })
+			.first()
+			.click()
 		await page.getByRole('menuitem', { name: 'Decide' }).click()
 	}
 	const dialog = page.getByTestId('exemption-decision-dialog')
@@ -57,7 +62,9 @@ async function openDecision(page: Page, grounds: string) {
  * @return The stored object.
  */
 async function readCase(page: Page, id: string): Promise<Record<string, any>> {
-	const res = await page.request.get(`${OBJECTS}/exemption-case/${id}`, { headers: { 'OCS-APIRequest': 'true' } })
+	const res = await page.request.get(`${OBJECTS}/exemption-case/${id}`, {
+		headers: { 'OCS-APIRequest': 'true' },
+	})
 	expect(res.ok(), await res.text()).toBe(true)
 	return res.json()
 }
@@ -86,7 +93,13 @@ test.describe('exam board: deciding an exemption request', () => {
 			gradeScaleId: scaleId,
 			formula: 'weighted-average',
 			components: [
-				{ componentId: 'cmp-1', label: 'Practical part', weight: 1, period: 'P1', kind: 'assessment' },
+				{
+					componentId: 'cmp-1',
+					label: 'Practical part',
+					weight: 1,
+					period: 'P1',
+					kind: 'assessment',
+				},
 			],
 		})
 		caseId = await fx.object('exemption-case', {
@@ -103,7 +116,9 @@ test.describe('exam board: deciding an exemption request', () => {
 		await fx.teardown()
 	})
 
-	test('the decision needs a rationale and an article of the regulation', async ({ loggedInPage: page }) => {
+	test('the decision needs a rationale and an article of the regulation', async ({
+		loggedInPage: page,
+	}) => {
 		const dialog = await openDecision(page, grounds)
 		const send = dialog.getByRole('button', { name: 'Grant exemption' })
 
@@ -115,21 +130,31 @@ test.describe('exam board: deciding an exemption request', () => {
 		await expect(send).toBeEnabled()
 		await send.click()
 		await expect(dialog).toBeVisible()
-		await expect(dialog.getByText('Not decided.')).toBeVisible({ timeout: 30_000 })
-		await expect(dialog.getByText(/needs a rationale and a policy reference/)).toBeVisible()
+		await expect(dialog.getByText('Not decided.')).toBeVisible({
+			timeout: 30_000,
+		})
+		await expect(
+			dialog.getByText(/needs a rationale and a policy reference/),
+		).toBeVisible()
 		const refused = await readCase(page, caseId)
 		expect(['submitted', 'in-assessment']).toContain(refused.lifecycle)
 		expect(refused.decidedAt ?? null).toBeNull()
 	})
 
-	test('with both filled in the grant is saved and creates the exemption grade entry', async ({ loggedInPage: page }) => {
+	test('with both filled in the grant is saved and creates the exemption grade entry', async ({
+		loggedInPage: page,
+	}) => {
 		const dialog = await openDecision(page, grounds)
 		await dialog.getByLabel('Rationale').fill('Equivalent diploma.')
 		await dialog.getByLabel('Article in the exam regulation').fill('Article 7.3')
 		await dialog.getByRole('button', { name: 'Grant exemption' }).click()
 		await expect(dialog).toBeHidden({ timeout: 60_000 })
 
-		await expect.poll(async () => (await readCase(page, caseId)).lifecycle, { timeout: 30_000 }).toBe('granted')
+		await expect
+			.poll(async () => (await readCase(page, caseId)).lifecycle, {
+				timeout: 30_000,
+			})
+			.toBe('granted')
 		const granted = await readCase(page, caseId)
 		expect(granted.policyReference).toBe('Article 7.3')
 
@@ -138,9 +163,12 @@ test.describe('exam board: deciding an exemption request', () => {
 		await expect
 			.poll(
 				async () => {
-					const res = await page.request.get(`${OBJECTS}/grade-entry?exemptionCaseId=${caseId}`, {
-						headers: { 'OCS-APIRequest': 'true' },
-					})
+					const res = await page.request.get(
+						`${OBJECTS}/grade-entry?exemptionCaseId=${caseId}`,
+						{
+							headers: { 'OCS-APIRequest': 'true' },
+						},
+					)
 					entry = ((await res.json().catch(() => ({})))?.results ?? [])[0]
 					return entry?.lifecycle ?? ''
 				},

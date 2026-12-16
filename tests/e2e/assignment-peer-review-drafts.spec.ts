@@ -104,7 +104,9 @@ test.describe('assignments: allocation leaves drafts out', () => {
 		const reviews = await fx.find('peer-review', { assignmentId })
 		expect(reviews).toHaveLength(8)
 		for (const review of reviews) {
-			expect(review.submissionId, 'the draft is not reviewed').not.toBe(draftId)
+			expect(review.submissionId, 'the draft is not reviewed').not.toBe(
+				draftId,
+			)
 			expect(review.reviewerId, 'the draft learner reviews nobody').not.toBe(
 				learner(5),
 			)

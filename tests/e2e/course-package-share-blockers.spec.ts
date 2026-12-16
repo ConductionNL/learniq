@@ -31,22 +31,30 @@ const APP = '/index.php/apps/learniq'
  * @return Whether a file was downloaded.
  */
 async function askForShare(page: Page, course: string): Promise<() => boolean> {
-	await page.goto(`${APP}/course-packages/export`, { waitUntil: 'domcontentloaded' })
+	await page.goto(`${APP}/course-packages/export`, {
+		waitUntil: 'domcontentloaded',
+	})
 	const courseSelect = page.getByRole('combobox', { name: 'Course' })
 	await expect(courseSelect).toBeVisible({ timeout: 60_000 })
 	await courseSelect.click()
 	await page.keyboard.type(course)
 	await page.getByRole('option').filter({ hasText: course }).first().click()
 	await page.getByText('Share outside the school', { exact: true }).click()
-	await page.getByText('This package holds no pupil names', { exact: false }).click()
-	await page.getByText('The school may share everything in it', { exact: false }).click()
+	await page
+		.getByText('This package holds no pupil names', { exact: false })
+		.click()
+	await page
+		.getByText('The school may share everything in it', { exact: false })
+		.click()
 
 	let downloaded = false
 	page.on('download', () => {
 		downloaded = true
 	})
 	await page.getByRole('button', { name: 'Download', exact: true }).click()
-	await expect(page.getByText('This course may not leave the school yet:')).toBeVisible({ timeout: 60_000 })
+	await expect(
+		page.getByText('This course may not leave the school yet:'),
+	).toBeVisible({ timeout: 60_000 })
 	return () => downloaded
 }
 
@@ -69,7 +77,9 @@ test.describe('course package export: a licence that keeps the course in the sch
 		await fx.teardown()
 	})
 
-	test('a course with an author and no licence is told to set one', async ({ browser }) => {
+	test('a course with an author and no licence is told to set one', async ({
+		browser,
+	}) => {
 		const course = `Geschiedenis havo 4 ${fx.run}`
 		await fx.object('course', {
 			code: `GSH4-${fx.run}`,
@@ -83,14 +93,18 @@ test.describe('course package export: a licence that keeps the course in the sch
 		try {
 			const downloaded = await askForShare(page, course)
 			await expect(reasons(page)).toHaveCount(1)
-			await expect(reasons(page).first()).toHaveText('Set a licence on the course first.')
+			await expect(reasons(page).first()).toHaveText(
+				'Set a licence on the course first.',
+			)
 			expect(downloaded()).toBe(false)
 		} finally {
 			await page.close()
 		}
 	})
 
-	test('a course held under all rights reserved is told to choose an open licence', async ({ browser }) => {
+	test('a course held under all rights reserved is told to choose an open licence', async ({
+		browser,
+	}) => {
 		const course = `Aardrijkskunde havo 4 ${fx.run}`
 		await fx.object('course', {
 			code: `AKH4-${fx.run}`,
@@ -114,7 +128,9 @@ test.describe('course package export: a licence that keeps the course in the sch
 		}
 	})
 
-	test('an openly licensed course with a publisher-licensed material names that material', async ({ browser }) => {
+	test('an openly licensed course with a publisher-licensed material names that material', async ({
+		browser,
+	}) => {
 		const course = `Biologie havo 4 ${fx.run}`
 		const material = `Werkboek hoofdstuk 3 ${fx.run}`
 		const courseId = await fx.object('course', {
