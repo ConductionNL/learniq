@@ -92,7 +92,7 @@ class EnrolmentProgressEvaluator implements EnrolmentProgressEvaluatorInterface 
 
 		$progressPercent = 0;
 		if ($completedLessonCount !== 0 && $publishedCount !== 0) {
-			$progressPercent = (int)round(($completedLessonCount / $publishedCount) * 100);
+			$progressPercent = (int)round(((float)$completedLessonCount / (float)$publishedCount) * 100.0);
 		}
 
 		return [

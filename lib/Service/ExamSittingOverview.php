@@ -258,7 +258,7 @@ class ExamSittingOverview implements ExamSittingOverviewInterface {
 			return $end->format(DATE_ATOM);
 		}
 
-		$minutes = (int)ceil((($end->getTimestamp() - $start->getTimestamp()) / 60) * (1 + ($percent / 100)));
+		$minutes = (int)ceil(((float)($end->getTimestamp() - $start->getTimestamp()) / 60.0) * (1.0 + ((float)$percent / 100.0)));
 
 		return $start->modify('+' . $minutes . ' minutes')->format(DATE_ATOM);
 	}//end endFor()

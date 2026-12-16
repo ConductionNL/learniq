@@ -326,7 +326,7 @@ class CourseEvaluationAnswerService implements CourseEvaluationAnswerServiceInte
 		$count = count($responses);
 		$mean = null;
 		if ($count >= self::MIN_RESPONSES_FOR_MEAN && $scores !== []) {
-			$mean = round(array_sum($scores) / count($scores), 2);
+			$mean = round((float)array_sum($scores) / (float)count($scores), 2);
 		}
 
 		return [
