@@ -15,6 +15,8 @@ import { expect, test } from './fixtures.ts'
  *
  * @e2e openspec/specs/accessibility-evidence/spec.md#scenario-a-learner-who-cannot-hear-the-video-reads-its-captions
  * @e2e openspec/specs/accessibility-evidence/spec.md#scenario-a-video-without-a-captions-file
+ * @e2e accessibility-evidence::a-learner-who-cannot-see-the-video-opens-the-described-version
+ * @e2e accessibility-evidence::a-video-without-alternatives
  */
 
 const OBJECTS = '/index.php/apps/openregister/api/objects/learniq'
