@@ -447,6 +447,8 @@ class BootListenerRegistrar {
 	 * always loaded the true one, so its absence cannot be arranged there.
 	 *
 	 * @return string The class name, leading backslash included.
+	 *
+	 * @spec openspec/specs/competency/spec.md#requirement-coverage-is-recomputed-on-save-for-the-touched-frameworks-only-never-by-a-timedjob
 	 */
 	protected function subscriptionClass(): string {
 		return '\\OCA\\OpenRegister\\Event\\ObjectEventSubscription';
