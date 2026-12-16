@@ -223,7 +223,7 @@ class CourseQualityScoreEvaluator implements CourseQualityScoreEvaluatorInterfac
 			return null;
 		}
 
-		return round($sum / $count, 4);
+		return round((float)$sum / (float)$count, 4);
 	}//end averageOverallScore()
 
 	/**

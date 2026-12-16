@@ -124,7 +124,7 @@ class PortalAttemptClock {
 			return null;
 		}
 
-		$seconds = (int)round($minutes * 60 * (1 + ($extraPercentage / 100)));
+		$seconds = (int)round((float)$minutes * 60.0 * (1.0 + ((float)$extraPercentage / 100.0)));
 
 		return $start->add(new DateInterval('PT' . max(0, $seconds) . 'S'));
 	}//end deadline()
@@ -145,7 +145,7 @@ class PortalAttemptClock {
 			return null;
 		}
 
-		return round($minutes * $extraPercentage / 100, 2);
+		return round((float)$minutes * (float)$extraPercentage / 100.0, 2);
 	}//end extraMinutes()
 
 	/**

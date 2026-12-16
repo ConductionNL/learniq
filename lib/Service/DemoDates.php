@@ -115,7 +115,7 @@ class DemoDates {
 		$monday = $local->modify('-' . ((int)$local->format('N') - 1) . ' days');
 		$board  = new DateTimeImmutable(self::BOARD_MONDAY, $zone);
 
-		return (int)round(($monday->getTimestamp() - $board->getTimestamp()) / 86400 / 7) * 7;
+		return (int)round((float)($monday->getTimestamp() - $board->getTimestamp()) / 86400.0 / 7.0) * 7;
 	}//end offsetFor()
 
 	/**

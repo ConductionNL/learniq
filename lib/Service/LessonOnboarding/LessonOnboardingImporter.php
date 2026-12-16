@@ -393,7 +393,7 @@ class LessonOnboardingImporter implements LessonOnboardingImporterInterface {
 		$lost = 0;
 		foreach ($run['notes'] as $note) {
 			try {
-				$noteId = $this->objectWriter->create(schema: self::NOTE_SCHEMA, object: [...$note, 'lessonId' => $lessonId, 'tenant_id' => $tenantId]);
+				$noteId = $this->objectWriter->create(schema: self::NOTE_SCHEMA, object: [...(array)$note, 'lessonId' => $lessonId, 'tenant_id' => $tenantId]);
 			} catch (Throwable $e) {
 				$this->logger->warning(
 					'[LessonOnboardingImporter] A teacher note of lesson {lessonId} could not be saved: {error}',
