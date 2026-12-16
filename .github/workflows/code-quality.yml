@@ -53,7 +53,7 @@ on:
     #
     # Cost is bounded by the `concurrency` block below — a new push cancels the
     # in-flight run for the same head ref rather than queueing beside it.
-    types: [opened, reopened, synchronize]
+    types: [opened, synchronize, reopened, ready_for_review]
     branches: [main, 'stable*']
   workflow_dispatch:
 
@@ -155,9 +155,7 @@ jobs:
     # with an empty `before` SHA; the shared workflow's diff-scoped gates have
     # nothing to compare against. Skipping it means the FIRST push to a new
     # branch does not produce a run that looks green because it ran nothing.
-    if: >-
-      (github.event_name != 'push' || github.event.created != true)
-      && (github.event_name != 'pull_request' || github.head_ref != 'development')
+    if: (github.event_name != 'pull_request' || github.event.pull_request.draft == false) && ((github.event_name != 'push' || github.event.created != true) && (github.event_name != 'pull_request' || github.head_ref != 'development'))
     # Permission CEILING for the called quality pipeline. GitHub statically
     # validates the called workflow's declared job permissions against this
     # grant, even for jobs that are disabled, so it must cover the maximum any
