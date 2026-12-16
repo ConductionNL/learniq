@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -24,6 +24,7 @@
  *   @e2e openspec/specs/grading/spec.md#scenario-an-exemption-satisfies-an-all-must-pass-component-without-a-numeric-check
  *   @e2e openspec/specs/grading/spec.md#scenario-wiskunde-a-under-55
  */
+
 import type { Locator, Page } from '@playwright/test'
 
 import { expect, test } from './fixtures.ts'

@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -29,6 +29,7 @@
  * @e2e openspec/specs/certification/spec.md#scenario-an-hr-officer-revokes-with-a-reason
  * @e2e openspec/specs/certification/spec.md#scenario-a-revoked-certificate-in-the-browser
  */
+
 import type { Browser, Page } from '@playwright/test'
 
 import { execFileSync } from 'child_process'

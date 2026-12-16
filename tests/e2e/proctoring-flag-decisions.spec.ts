@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -12,6 +12,7 @@
  *   @e2e openspec/specs/assessment/spec.md#scenario-a-reviewer-annuls-a-flag
  *   @e2e openspec/specs/assessment/spec.md#scenario-a-decision-is-not-changed-afterwards
  */
+
 import type { TempUser } from './live-fixtures.ts'
 
 import { expect, test } from './fixtures.ts'

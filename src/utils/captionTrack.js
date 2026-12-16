@@ -1,4 +1,4 @@
-/**
+/*!
  * The captions track of a video material (WCAG 2.1 SC 1.2.2, captions for
  * prerecorded video).
  *

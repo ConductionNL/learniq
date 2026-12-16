@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -21,6 +21,7 @@
  *
  * @e2e openspec/specs/component-registry/spec.md#requirement-every-type-custom-manifest-pages-component-must-be-registered
  */
+
 import { effectiveManifest } from './effective-manifest.ts'
 import { expect, test } from './fixtures.ts'
 

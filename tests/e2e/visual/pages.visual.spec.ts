@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
@@ -52,6 +52,7 @@
  * assertions below are environment-stable and check the same property a
  * baseline is meant to check: that this route really renders THIS component.
  */
+
 import type { Page } from '@playwright/test'
 
 import { effectiveManifest } from '../effective-manifest.ts'

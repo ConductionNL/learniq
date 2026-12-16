@@ -1,4 +1,4 @@
-/**
+/*!
  * Pure query-builder + result-classifier for the People dashboard's global
  * fast-finder (global-search, finding G-new-1 — learniq scored 0/3 on
  * usability.md's "global search scope" criterion; gibbon's header Fast

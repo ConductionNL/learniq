@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -18,6 +18,7 @@
  * @e2e openspec/specs/school-activities/spec.md#scenario-one-supervisor-less-keeps-every-place
  * @e2e openspec/specs/school-activities/spec.md#scenario-a-trip-that-needs-consent-has-no-text-yet
  */
+
 import { expect, test } from './fixtures.ts'
 import { LiveFixtures } from './live-fixtures.ts'
 

@@ -1,4 +1,4 @@
-/**
+/*!
  * The `workspace` half of the manifest runtime: which kind of organisation
  * this instance serves, published at `manifest.runtime.workspace.segment` so a
  * menu `visibleIf: {"workspace.segment": …}` resolves against a defined value.

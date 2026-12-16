@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -13,6 +13,7 @@
  *   @e2e openspec/specs/school-structure/spec.md#scenario-a-session-references-a-real-room-instead-of-only-a-free-text-location
  *   @e2e openspec/specs/school-structure/spec.md#scenario-a-teacher-reads-a-groups-enrolments
  */
+
 import type { Page } from '@playwright/test'
 
 import { randomInt } from 'node:crypto'

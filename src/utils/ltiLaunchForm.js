@@ -1,4 +1,4 @@
-/**
+/*!
  * LTI 1.3 login initiation form builder.
  *
  * Integriq answers an LTI launch with `{formActionUrl, method, fields}`: a form

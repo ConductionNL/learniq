@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -20,6 +20,7 @@
  *
  * @spec openspec/specs/bpv/spec.md
  */
+
 import type { APIRequestContext, Locator, Page } from '@playwright/test'
 import type { TempUser } from './live-fixtures.ts'
 
