@@ -14,10 +14,20 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Db;
 
+use OCP\AppFramework\Db\Entity;
+
 /**
- * An OpenRegister task, with the getters learniq reads (TrainerStepTasks).
+ * An OpenRegister task, built like the real one: an Entity with magic accessors
+ * (`setUuid()`, `setState()`, `setAssignee()`), never a constructor.
+ *
+ * @method string|null getUuid()
+ * @method void setUuid(?string $uuid)
+ * @method string|null getState()
+ * @method void setState(?string $state)
+ * @method string|null getAssignee()
+ * @method void setAssignee(?string $assignee)
  */
-class Task {
+class Task extends Entity {
 
 	/**
 	 * The terminal states.
@@ -27,36 +37,25 @@ class Task {
 	private const TERMINAL = ['completed', 'terminated'];
 
 	/**
-	 * Constructor.
-	 *
-	 * @param string $uuid     The task uuid.
-	 * @param string $state    The CMMN state.
-	 * @param string $assignee Who performs it.
-	 */
-	public function __construct(
-		private string $uuid = '',
-		private string $state = 'active',
-		private string $assignee = '',
-	) {
-	}//end __construct()
-
-	/**
 	 * The task uuid.
 	 *
-	 * @return string|null
+	 * @var string|null
 	 */
-	public function getUuid(): ?string {
-		return $this->uuid;
-	}//end getUuid()
+	protected ?string $uuid = null;
 
 	/**
-	 * The assignee.
+	 * The CMMN state.
 	 *
-	 * @return string|null
+	 * @var string|null
 	 */
-	public function getAssignee(): ?string {
-		return $this->assignee;
-	}//end getAssignee()
+	protected ?string $state = null;
+
+	/**
+	 * Who performs the task.
+	 *
+	 * @var string|null
+	 */
+	protected ?string $assignee = null;
 
 	/**
 	 * Whether the task is completed or terminated.
