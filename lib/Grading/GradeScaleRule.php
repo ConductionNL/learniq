@@ -102,7 +102,7 @@ final class GradeScaleRule {
 		return match ($this->roundingRule) {
 			'half-up-1dp' => round($value, 1, PHP_ROUND_HALF_UP),
 			'half-up-int' => round($value, 0, PHP_ROUND_HALF_UP),
-			'nearest-half' => (round($value * 2, 0, PHP_ROUND_HALF_UP) / 2),
+			'nearest-half' => (round($value * 2.0, 0, PHP_ROUND_HALF_UP) / 2.0),
 			default => $value,
 		};
 	}//end round()
