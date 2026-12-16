@@ -63,6 +63,7 @@ use Throwable;
  * @spec openspec/specs/enrolment/spec.md#requirement-a-learner-joins-a-work-group-with-a-free-place
  */
 class PortalWorkGroupController extends Controller {
+	use PortalStringParam;
 
 	/**
 	 * The brute-force bucket for rejected assertions, shared with the other receivers.
@@ -151,7 +152,7 @@ class PortalWorkGroupController extends Controller {
 	 * @return string
 	 */
 	private function param(string $name): string {
-		return PortalForwardGate::stringParam(request: $this->request, name: $name);
+		return $this->stringParam(name: $name);
 	}//end param()
 
 	/**

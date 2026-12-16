@@ -22,6 +22,9 @@ declare(strict_types=1);
 
 namespace OCA\Learniq\Service\Attendance;
 
+use DateTimeImmutable;
+use Exception;
+
 /**
  * Which lesson hour a session is, and whether an absence report's lesson
  * hours cover it (absence-reports-seen-and-ended T3).
@@ -157,17 +160,17 @@ final class LessonHours {
 	 *
 	 * @param array<string, mixed> $session The session.
 	 *
-	 * @return \DateTimeImmutable|null
+	 * @return DateTimeImmutable|null
 	 */
-	private function start(array $session): ?\DateTimeImmutable {
+	private function start(array $session): ?DateTimeImmutable {
 		$value = $session['startsAt'] ?? null;
 		if (is_string($value) === false || preg_match('/^\d{4}-\d{2}-\d{2}T/', $value) !== 1) {
 			return null;
 		}
 
 		try {
-			return new \DateTimeImmutable($value);
-		} catch (\Exception) {
+			return new DateTimeImmutable($value);
+		} catch (Exception) {
 			return null;
 		}
 	}//end start()

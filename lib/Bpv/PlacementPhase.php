@@ -233,9 +233,9 @@ final class PlacementPhase {
 				continue;
 			}
 
-			$at = self::date(value: ($visit['plannedAt'] ?? null));
-			if ($at !== null && $at <= $horizon && ($earliest === null || $at < $earliest)) {
-				$earliest = $at;
+			$plannedAt = self::date(value: ($visit['plannedAt'] ?? null));
+			if ($plannedAt !== null && $plannedAt <= $horizon && ($earliest === null || $plannedAt < $earliest)) {
+				$earliest = $plannedAt;
 			}
 		}
 

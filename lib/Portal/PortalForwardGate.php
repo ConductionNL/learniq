@@ -91,7 +91,7 @@ final class PortalForwardGate {
 	 *
 	 * @spec openspec/specs/assessment/spec.md#requirement-portal-test-requests-are-accepted-only-from-portaliqs-signed-forward
 	 */
-	public static function stringParam(IRequest $request, string $name): string {
+	private static function stringParam(IRequest $request, string $name): string {
 		$value = $request->getParam($name);
 		if (is_string($value) === false) {
 			return '';

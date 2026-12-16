@@ -65,6 +65,7 @@ use Throwable;
  * @spec openspec/specs/assignments/spec.md#requirement-a-pupil-hands-in-a-portal-draft-through-learniqs-own-endpoint
  */
 class PortalSubmissionController extends Controller {
+	use PortalStringParam;
 
 	/**
 	 * The brute-force bucket for rejected assertions, shared with the test receiver.
@@ -117,16 +118,6 @@ class PortalSubmissionController extends Controller {
 		);
 	}//end handIn()
 
-	/**
-	 * A request parameter as a string, '' when absent or not a string.
-	 *
-	 * @param string $name The parameter.
-	 *
-	 * @return string
-	 */
-	private function stringParam(string $name): string {
-		return PortalForwardGate::stringParam(request: $this->request, name: $name);
-	}//end stringParam()
 
 	/**
 	 * Receive the forward for one pupil and run the step for them: the

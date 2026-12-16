@@ -64,6 +64,7 @@ use Throwable;
  * @spec openspec/specs/attendance/spec.md#requirement-a-learner-checks-in-with-the-code
  */
 class PortalCheckInController extends Controller {
+	use PortalStringParam;
 
 	/**
 	 * The brute-force bucket for rejected assertions, shared with the other receivers.
@@ -143,16 +144,6 @@ class PortalCheckInController extends Controller {
 		);
 	}//end run()
 
-	/**
-	 * A request parameter as a trimmed string, '' when absent or not a string.
-	 *
-	 * @param string $name The parameter.
-	 *
-	 * @return string
-	 */
-	private function stringParam(string $name): string {
-		return PortalForwardGate::stringParam(request: $this->request, name: $name);
-	}//end stringParam()
 
 	/**
 	 * Receive the forward for one pupil and run the step for them: the

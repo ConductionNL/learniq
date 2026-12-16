@@ -64,6 +64,7 @@ use Throwable;
  * @spec openspec/specs/enrolment/spec.md#requirement-a-learner-signs-up-from-the-catalogue
  */
 class PortalCatalogueController extends Controller {
+	use PortalStringParam;
 
 	/**
 	 * The brute-force bucket for rejected assertions, shared with the other receivers.
@@ -166,7 +167,7 @@ class PortalCatalogueController extends Controller {
 	 * @return string
 	 */
 	private function param(string $name): string {
-		return PortalForwardGate::stringParam(request: $this->request, name: $name);
+		return $this->stringParam(name: $name);
 	}//end param()
 
 	/**
