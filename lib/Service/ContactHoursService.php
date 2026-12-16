@@ -304,7 +304,7 @@ class ContactHoursService implements ContactHoursServiceInterface {
 				continue;
 			}
 
-			$hours = (float)($record['lesuren'] ?? ((float)($record['minutesAttended'] ?? 0) / 60));
+			$hours = (float)($record['lesuren'] ?? ((float)($record['minutesAttended'] ?? 0) / 60.0));
 			$learnerId = (string)($record['learnerId'] ?? '');
 			$attended[$learnerId][$lesson['courseId']] = ($attended[$learnerId][$lesson['courseId']] ?? 0.0) + $hours;
 		}
@@ -346,7 +346,7 @@ class ContactHoursService implements ContactHoursServiceInterface {
 				'courseId' => (string)$courseId,
 				'attended' => $mine,
 				'given' => round($given, 2),
-				'below' => $mine < round($given * (100 - $hours->margin) / 100, 2),
+				'below' => $mine < round((float)$given * (100.0 - (float)$hours->margin) / 100.0, 2),
 			];
 		}
 

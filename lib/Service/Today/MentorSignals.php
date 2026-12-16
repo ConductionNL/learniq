@@ -173,7 +173,7 @@ final class MentorSignals {
 			return null;
 		}
 
-		return ['kind' => 'grades', 'failing' => $failing, 'average' => round(array_sum($values) / count($values), 1)];
+		return ['kind' => 'grades', 'failing' => $failing, 'average' => round((float)array_sum($values) / (float)count($values), 1)];
 	}//end grades()
 
 	/**

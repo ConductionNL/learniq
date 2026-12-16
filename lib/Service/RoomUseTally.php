@@ -262,7 +262,7 @@ class RoomUseTally {
 	 */
 	private function averageFill(string $roomId): ?float {
 		if (isset($this->fill[$roomId]) === true && $this->fill[$roomId]['count'] > 0) {
-			return round($this->fill[$roomId]['sum'] / $this->fill[$roomId]['count'], 3);
+			return round((float)$this->fill[$roomId]['sum'] / (float)$this->fill[$roomId]['count'], 3);
 		}
 
 		return null;
@@ -376,7 +376,7 @@ class RoomUseTally {
 		}
 
 		$this->fill[$roomId] ??= ['sum' => 0.0, 'count' => 0];
-		$this->fill[$roomId]['sum'] += ($groupSize / $capacity);
+		$this->fill[$roomId]['sum'] += ((float)$groupSize / (float)$capacity);
 		$this->fill[$roomId]['count']++;
 	}//end countFill()
 
