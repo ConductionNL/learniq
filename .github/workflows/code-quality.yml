@@ -182,8 +182,8 @@ jobs:
     uses: ConductionNL/.github/.github/workflows/quality.yml@main
     with:
       app-name: learniq
-      php-version: "8.3"
-      php-test-versions: '["8.3", "8.4"]'
+      php-version: "8.4"
+      php-test-versions: '["8.4"]'
       # No `nextcloud-test-refs` override: the shared quality.yml derives the
       # Nextcloud test matrix from appinfo/info.xml's declared range.
       enable-psalm: true
