@@ -65,6 +65,7 @@ use Psr\Log\LoggerInterface;
  * count as dependencies, as on the other portal controllers.
  */
 class PortalElectiveController extends Controller {
+	use PortalStringParam;
 
 	/**
 	 * The brute-force bucket for rejected assertions, shared with the other receivers.
@@ -109,9 +110,9 @@ class PortalElectiveController extends Controller {
 			gate: new PortalForwardGate(verifier: $this->verifier, request: $this->request),
 			learners: $this->learners
 		);
-		$offerId = PortalForwardGate::stringParam(request: $this->request, name: 'offerId');
+		$offerId = $this->stringParam(name: 'offerId');
 		// A lesson row names the one lesson she chose; an offer, its next lesson.
-		$lessonId = PortalForwardGate::stringParam(request: $this->request, name: 'lessonId');
+		$lessonId = $this->stringParam(name: 'lessonId');
 		$step = new PortalLearnerStep(
 			run: fn (PortalLearner $learner): PortalOutcome => match ($lessonId) {
 				'' => $this->signUps->signUp(learner: $learner, offerId: $offerId),

@@ -73,6 +73,7 @@ use Throwable;
  * @spec openspec/specs/assessment/spec.md#requirement-portal-test-requests-are-accepted-only-from-portaliqs-signed-forward
  */
 class PortalAssessmentController extends Controller {
+	use PortalStringParam;
 
 	/**
 	 * The brute-force bucket for rejected assertions.
@@ -196,16 +197,6 @@ class PortalAssessmentController extends Controller {
 		);
 	}//end result()
 
-	/**
-	 * A request parameter as a string, '' when absent or not a string.
-	 *
-	 * @param string $name The parameter.
-	 *
-	 * @return string
-	 */
-	private function stringParam(string $name): string {
-		return PortalForwardGate::stringParam(request: $this->request, name: $name);
-	}//end stringParam()
 
 	/**
 	 * Verify, resolve the pupil, run the step, answer.
