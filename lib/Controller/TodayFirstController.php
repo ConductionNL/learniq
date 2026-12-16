@@ -183,6 +183,7 @@ class TodayFirstController extends Controller {
 	 * @return JSONResponse `{rows, hours, teachers}`; 401 without a user; 503 when the read failed.
 	 *
 	 * @spec openspec/specs/dashboard/spec.md#requirement-a-heads-today-lists-the-lessons-cancelled-today-per-teacher
+	 * @contract tests/Unit/Controller/TodayFirstControllerTest.php::testAWordedListAnswersTheReadOr401Or503 (its row in wordedLists())
 	 *
 	 * @no-admin-idor-exempt the lessons are read for the session user with her own rights over the groups she may
 	 *  open; no id is taken from the request.
@@ -202,6 +203,7 @@ class TodayFirstController extends Controller {
 	 * @return JSONResponse `{rows, pupils}`; 401 without a user; 503 when the read failed.
 	 *
 	 * @spec openspec/specs/dashboard/spec.md#requirement-a-heads-today-lists-the-pupils-to-report-to-the-attendance-officer
+	 * @contract tests/Unit/Controller/TodayFirstControllerTest.php::testAWordedListAnswersTheReadOr401Or503 (its row in wordedLists())
 	 *
 	 * @no-admin-idor-exempt the attendance flags are read for the session user with her own rights; no id is
 	 *  taken from the request.
@@ -220,6 +222,7 @@ class TodayFirstController extends Controller {
 	 * @return JSONResponse `{rows}`; 401 without a user; 503 when the read failed.
 	 *
 	 * @spec openspec/specs/dashboard/spec.md#requirement-a-heads-today-shows-absence-and-results-per-year
+	 * @contract tests/Unit/Controller/TodayFirstControllerTest.php::testAWordedListAnswersTheReadOr401Or503 (its row in wordedLists())
 	 *
 	 * @no-admin-idor-exempt the groups are the ones the session user may open (RollCallAccess), the grades are read
 	 *  with her own rights; no id is taken from the request.
@@ -238,6 +241,7 @@ class TodayFirstController extends Controller {
 	 * @return JSONResponse `{rows, absent, pupils, pupilsLine}`; 401 without a user; 503 when the read failed.
 	 *
 	 * @spec openspec/specs/dashboard/spec.md#requirement-a-teachers-today-lists-the-pupils-absent-in-her-lessons-with-why
+	 * @contract tests/Unit/Controller/TodayFirstControllerTest.php::testAWordedListAnswersTheReadOr401Or503 (its row in wordedLists())
 	 */
 	#[NoAdminRequired]
 	public function absent(): JSONResponse {
@@ -253,6 +257,7 @@ class TodayFirstController extends Controller {
 	 * @return JSONResponse `{rows, groupName}`; 401 without a user; 503 when the read failed.
 	 *
 	 * @spec openspec/specs/dashboard/spec.md#requirement-a-mentors-today-lists-what-happens-in-her-mentor-groups-lessons-today
+	 * @contract tests/Unit/Controller/TodayFirstControllerTest.php::testAWordedListAnswersTheReadOr401Or503 (its row in wordedLists())
 	 *
 	 * @no-admin-idor-exempt the list is the caller's own: only the groups RollCallAccess::cohortsFor() lets her
 	 *  open and whose mentor she is are read, with her own rights. No id is taken from the request.
