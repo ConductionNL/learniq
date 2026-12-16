@@ -1,4 +1,4 @@
-/**
+/*!
  * Which part of the school the teacher dashboard lists (teacher-dashboard-own-groups).
  *
  * A group teacher (primary role `instructor`) sees the cohorts they teach and

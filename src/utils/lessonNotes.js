@@ -1,4 +1,4 @@
-/**
+/*!
  * Lesson notes (timetabling-lesson-note): which lessons a series note lands
  * on, and the object a note is stored as.
  *

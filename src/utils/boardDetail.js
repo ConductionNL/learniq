@@ -1,4 +1,4 @@
-/**
+/*!
  * The detail page as the boards draw it, declared once.
  *
  * A `type: "detail"` page that carries `config.board` is expanded here into

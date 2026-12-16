@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -17,6 +17,7 @@
  *   @e2e openspec/specs/timetable-online-lesson-link/spec.md#scenario-a-learner-joins-from-the-timetable
  *   @e2e openspec/specs/timetable-student-choice/spec.md#scenario-two-electives-overlap
  */
+
 import type { APIRequestContext, Page } from '@playwright/test'
 import type { TempUser } from './live-fixtures.ts'
 

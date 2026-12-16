@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -19,6 +19,7 @@
  *
  * @e2e openspec/changes/publish-and-sign-as-object-actions/tasks.md#5-tests-and-retirement
  */
+
 import { expect, test } from './fixtures.ts'
 import { apiAs, LiveFixtures } from './live-fixtures.ts'
 

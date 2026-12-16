@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -20,6 +20,7 @@
  *   @e2e openspec/specs/governance-four-eyes/spec.md#scenario-a-second-person-approves-a-correction
  *   @e2e openspec/specs/governance-four-eyes/spec.md#scenario-the-requester-cannot-approve
  */
+
 import type { APIRequestContext, Page } from '@playwright/test'
 import type { TempUser } from './live-fixtures.ts'
 

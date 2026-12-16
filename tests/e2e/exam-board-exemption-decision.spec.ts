@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -18,6 +18,7 @@
  * @e2e exam-board::granting-an-exemption-creates-and-publishes-a-gradeentry
  * @spec openspec/specs/exam-board/spec.md
  */
+
 import type { Page } from '@playwright/test'
 
 import { expect, test } from './fixtures.ts'

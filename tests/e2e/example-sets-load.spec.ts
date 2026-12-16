@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -14,6 +14,7 @@
  * Covers:
  *   @e2e openspec/specs/example-sets/spec.md#scenario-loading-the-primary-school-set
  */
+
 import type { Page } from '@playwright/test'
 
 import { readFileSync } from 'node:fs'

@@ -1,4 +1,4 @@
-/**
+/*!
  * SCORM 1.2 `window.API` runtime — the classic 8-function RTE3 surface a
  * packaged SCO calls via `findAPI()` (walking up parent/opener frames), over
  * an in-memory CMI data model keyed by the dotted names the spec itself uses

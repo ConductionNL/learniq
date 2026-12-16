@@ -1,4 +1,4 @@
-/**
+/*!
  * Removing a loaded example set from the admin page (wizard-drops-the-removal-step).
  *
  * The setup wizard no longer removes example data (live audit A1). The admin

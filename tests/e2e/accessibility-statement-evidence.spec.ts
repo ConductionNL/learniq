@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -15,6 +15,7 @@
  *   @e2e accessibility-evidence::a-procurement-officer-asks-for-evidence
  *   @e2e accessibility-evidence::a-procurement-officer-reads-learniqs-conformance
  */
+
 import type { Page } from '@playwright/test'
 
 import { expect, test } from './fixtures.ts'
