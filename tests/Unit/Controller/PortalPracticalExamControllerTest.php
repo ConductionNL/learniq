@@ -29,14 +29,20 @@ use OCA\Learniq\Kernel\Contracts\PortalExamSittingDocumentsInterface;
 use OCA\Learniq\Kernel\Contracts\PortalPracticalExamAssessmentInterface;
 use OCA\Learniq\Kernel\Contracts\PortalPracticalExamSigningInterface;
 use OCA\Learniq\Service\Portal\PortalOutcome;
+use OCA\Learniq\Controller\PortalStringParam;
 use OCP\IRequest;
 use PHPUnit\Framework\MockObject\MockObject;
+use OCA\Learniq\Controller\PortalFormFields;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\Learniq\Controller\PortalPracticalExamController
  * @uses   \OCA\Learniq\Service\Portal\PortalOutcome
  */
+#[UsesTrait(PortalFormFields::class)]
+#[UsesClass(PortalStringParam::class)]
 class PortalPracticalExamControllerTest extends TestCase {
 
 	private PortalAssertionVerifierInterface&MockObject $verifier;
