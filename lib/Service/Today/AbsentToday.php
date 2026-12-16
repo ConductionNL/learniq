@@ -308,13 +308,13 @@ final class AbsentToday {
 			return $this->l10n->t('reported in advance');
 		}
 
-		$time = $filed->format('H:i');
-		$by   = (string)($report['submittedBy'] ?? '');
-		if ($by !== '' && in_array($by, (array)($profile['parentIds'] ?? []), true) === true) {
+		$time      = $filed->format('H:i');
+		$submitter = (string)($report['submittedBy'] ?? '');
+		if ($submitter !== '' && in_array($submitter, (array)($profile['parentIds'] ?? []), true) === true) {
 			return $this->l10n->t('reported by a parent at %1$s', [$time]);
 		}
 
-		if ($by !== '' && $by === $learnerId) {
+		if ($submitter !== '' && $submitter === $learnerId) {
 			return $this->l10n->t('reported by the pupil at %1$s', [$time]);
 		}
 
