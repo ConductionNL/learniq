@@ -68,7 +68,7 @@ class ExamplePortalDeclarations {
 			return null;
 		}
 
-		$path = $this->directory() . '/' . $setId . '.json';
+		$path = $this->fileOf(setId: $setId);
 		if (is_file($path) === false) {
 			return null;
 		}
@@ -107,6 +107,21 @@ class ExamplePortalDeclarations {
 		sort($sets);
 		return $sets;
 	}//end declaredSets()
+
+	/**
+	 * The declaration file of a set id that forSet() has already limited to
+	 * lower-case letters, so the path cannot leave the declarations directory
+	 * or name a URL.
+	 *
+	 * @param string $setId The example set id, /^[a-z]+$/.
+	 *
+	 * @return string
+	 *
+	 * @psalm-taint-escape ssrf
+	 */
+	private function fileOf(string $setId): string {
+		return $this->directory() . '/' . $setId . '.json';
+	}//end fileOf()
 
 	/**
 	 * The directory the declarations are read from.

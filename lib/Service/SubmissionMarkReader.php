@@ -124,7 +124,7 @@ class SubmissionMarkReader implements SubmissionMarkReaderInterface {
 		$average = null;
 		$highest = null;
 		if ($grades !== []) {
-			$average = round(array_sum($grades) / count($grades), 2);
+			$average = round((float)array_sum($grades) / (float)count($grades), 2);
 			$highest = max($grades);
 		}
 

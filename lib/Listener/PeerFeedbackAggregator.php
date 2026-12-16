@@ -157,7 +157,7 @@ class PeerFeedbackAggregator implements IEventListener {
 
 		$averageScore = null;
 		if (empty($scores) === false) {
-			$averageScore = array_sum($scores) / count($scores);
+			$averageScore = (float)array_sum($scores) / (float)count($scores);
 		}
 
 		$existing = $this->fetchExistingSummary(submissionId: $submissionId);
