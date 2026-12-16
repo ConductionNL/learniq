@@ -271,7 +271,7 @@ class PruneRetiredSchemas implements IRepairStep {
 	 * @return void
 	 */
 	private function unlinkFromRegisters(RegisterMapper $registerMapper, int $schemaId): void {
-		foreach ($registerMapper->findAll(_rbac: false, _multitenancy: false) as $register) {
+		foreach ($registerMapper->findAll(_multitenancy: false) as $register) {
 			$refs = $register->getSchemas();
 			$remaining = self::unlinkSchemaId(schemaRefs: $refs, schemaId: $schemaId);
 			if (count($remaining) === count($refs)) {

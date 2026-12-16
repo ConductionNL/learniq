@@ -19,6 +19,7 @@ namespace OCA\Learniq\Tests\Unit\Lifecycle;
 
 use OCA\Learniq\Lifecycle\GuardianSubmitLog;
 use OCA\Learniq\Lifecycle\GuardianSubmitVerdict;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -27,6 +28,7 @@ use Psr\Log\LoggerInterface;
  *
  * @covers \OCA\Learniq\Lifecycle\GuardianSubmitLog
  */
+#[UsesClass(GuardianSubmitVerdict::class)]
 class GuardianSubmitLogTest extends TestCase {
 
 	/**

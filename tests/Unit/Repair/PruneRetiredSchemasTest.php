@@ -175,8 +175,8 @@ class PruneRetiredSchemasTest extends TestCase {
 
 		$registerMapper = $this->createMock(originalClassName: RegisterMapper::class);
 		$registerMapper->method('findAll')->willReturnCallback(
-			function (?int $limit = null, ?int $offset = null, ?array $filters = [], ?array $searchConditions = [], ?array $searchParams = [], bool $_rbac = true, bool $_multitenancy = true): array {
-				return ($_rbac === false && $_multitenancy === false) ? $this->registers : [];
+			function (?array $filters = [], bool $_multitenancy = true): array {
+				return ($_multitenancy === false) ? $this->registers : [];
 			}
 		);
 		$registerMapper->method('update')->willReturnCallback(
@@ -192,8 +192,9 @@ class PruneRetiredSchemasTest extends TestCase {
 			fn (Schema $schema): int => ($this->objectCounts[$schema->getId()] ?? 0)
 		);
 		$deletion->method('cascadeDeleteSchema')->willReturnCallback(
-			function (Schema $schema, bool $archivalOverride = false): array {
-				if ($archivalOverride === true) {
+			function (Schema $schema, mixed $override = null): array {
+				// The real service takes a SchemaTeardownOverride, the stub a bool.
+				if ($override === true || (is_object($override) === true && ($override->archivalSchema ?? false) === true)) {
 					throw new RuntimeException('archival override must never be passed');
 				}
 
