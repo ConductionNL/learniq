@@ -987,6 +987,13 @@ export default {
 					this.t('learniq', 'Choose a file for this block'),
 				)
 					.setMultiSelect(false)
+					.allowDirectories(false)
+					// Without a button the picker offers no way to confirm a choice.
+					.addButton({
+						label: this.t('learniq', 'Attach file'),
+						type: 'primary',
+						callback: () => {},
+					})
 					.build()
 				const nodes = await picker.pickNodes()
 				const node = Array.isArray(nodes) ? nodes[0] : nodes
