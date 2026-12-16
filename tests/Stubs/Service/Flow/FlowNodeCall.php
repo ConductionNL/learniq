@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/specs/flow-engine/spec.md#requirement-a-run-records-what-each-node-received-returned-and-logged
+ * @spec exclude OpenRegister test stub; its requirement is the flow-engine capability in the openregister repository, not in learniq.
  */
 
 declare(strict_types=1);
@@ -28,7 +28,7 @@ namespace OCA\OpenRegister\Service\Flow;
  * The items are the data channel ({@see FlowItems}); the context is run-level
  * metadata and never carries data between steps.
  *
- * @spec openspec/specs/flow-engine/spec.md#requirement-a-run-records-what-each-node-received-returned-and-logged
+ * @spec exclude OpenRegister test stub; its requirement is the flow-engine capability in the openregister repository, not in learniq.
  */
 final class FlowNodeCall {
 	/**

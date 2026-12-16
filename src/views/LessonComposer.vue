@@ -268,7 +268,7 @@ import {
 	CnPageHeader,
 } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
-import { getFilePickerBuilder } from '@nextcloud/dialogs'
+import { FilePickerClosed, getFilePickerBuilder } from '@nextcloud/dialogs'
 import { generateUrl } from '@nextcloud/router'
 import { NcButton, NcSelect } from '@nextcloud/vue'
 import AutoFix from 'vue-material-design-icons/AutoFix.vue'
@@ -987,6 +987,13 @@ export default {
 					this.t('learniq', 'Choose a file for this block'),
 				)
 					.setMultiSelect(false)
+					.allowDirectories(false)
+					// Without a button the picker offers no way to confirm a choice.
+					.addButton({
+						label: this.t('learniq', 'Attach file'),
+						type: 'primary',
+						callback: () => {},
+					})
 					.build()
 				const nodes = await picker.pickNodes()
 				const node = Array.isArray(nodes) ? nodes[0] : nodes
@@ -1002,13 +1009,9 @@ export default {
 				this.materials.push(created)
 				update({ materialId: created.id })
 			} catch (err) {
-				// FilePickerClosed on cancel — not an error the user needs to see.
-				if (
-					err
-					&& err.constructor
-					&& err.constructor.name === 'FilePickerClosed'
-				)
-					return
+				// Closing the picker is not an error the user needs to see. The class
+				// name is mangled in a minified bundle, so test the class itself.
+				if (err instanceof FilePickerClosed) return
 				this.error = this.t(
 					'learniq',
 					'Failed to attach the picked file. Please try again.',
