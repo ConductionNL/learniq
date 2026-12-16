@@ -1,4 +1,4 @@
-/**
+/*!
  * Learniq personal-timetable API.
  *
  * Stateless functions over @nextcloud/axios + generateUrl (no Pinia store,

@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -16,6 +16,7 @@
  * @e2e enrolment::a-learner-switches-groups
  * @e2e enrolment::one-member-hands-in-for-the-group
  */
+
 import { writeFileSync } from 'fs'
 import { expect, test } from './fixtures.ts'
 import { LiveFixtures, signInAs } from './live-fixtures.ts'

@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -15,6 +15,7 @@
  * @e2e course-management::a-designer-adds-a-video-to-a-lesson
  * @spec openspec/specs/course-management/spec.md
  */
+
 import { expect, test } from './fixtures.ts'
 import { LiveFixtures } from './live-fixtures.ts'
 

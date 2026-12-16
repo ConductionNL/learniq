@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -9,6 +9,7 @@
  * Covers:
  *   @e2e openspec/specs/grading/spec.md#scenario-a-school-sets-up-the-dutch-1-to-10
  */
+
 import type { Locator, Page } from '@playwright/test'
 
 import { expect, test } from './fixtures.ts'

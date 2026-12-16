@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -11,6 +11,7 @@
  *   @e2e openspec/specs/grading/spec.md#scenario-a-teacher-opens-the-impact-of-one-grade
  *   @e2e openspec/specs/grading/spec.md#scenario-a-learner-tries-a-possible-next-mark
  */
+
 import { expect, test } from './fixtures.ts'
 import { LiveFixtures } from './live-fixtures.ts'
 

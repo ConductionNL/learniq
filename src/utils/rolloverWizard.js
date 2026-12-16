@@ -1,4 +1,4 @@
-/**
+/*!
  * The school-year rollover wizard's actions, kept out of the view so a Node
  * test can run them.
  *

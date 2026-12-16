@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -15,6 +15,7 @@
  *   @e2e openspec/specs/timetable-online-lesson-link/spec.md#scenario-an-unsafe-link-is-refused
  *   @e2e openspec/specs/timetable-online-lesson-link/spec.md#scenario-a-lesson-without-a-link-shows-none
  */
+
 import type { TempUser } from './live-fixtures.ts'
 
 import { expect, test } from './fixtures.ts'

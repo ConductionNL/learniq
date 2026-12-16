@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -23,6 +23,7 @@
  * @e2e enrolment::an-administrator-publishes-a-provider-course
  * @e2e enrolment::a-manager-approves-a-request
  */
+
 import type { Page } from '@playwright/test'
 
 import { expect, test } from './fixtures.ts'

@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -19,6 +19,7 @@
  *
  * @spec openspec/specs/example-sets/spec.md#requirement-only-an-administrator-or-an-administration-manager-chooses-the-kind-of-organisation
  */
+
 import type { APIRequestContext, Browser, Page } from '@playwright/test'
 
 import { expect, request as playwrightRequest, test } from '@playwright/test'

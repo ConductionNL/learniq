@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -18,6 +18,7 @@
  *   @e2e openspec/specs/timetable-student-choice/spec.md#scenario-a-withdrawn-enrolment-disappears
  *   @e2e openspec/specs/timetable-student-choice/spec.md#scenario-no-duplicates
  */
+
 import type { Page } from '@playwright/test'
 import type { TempUser } from './live-fixtures.ts'
 

@@ -1,4 +1,4 @@
-/**
+/*!
  * Hour plans (timetabling-multi-year-hour-plan): the grid of a plan, its
  * totals per year against the norm, and the copy for the next intake.
  *

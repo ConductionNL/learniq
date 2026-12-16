@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -14,6 +14,7 @@
  * @e2e assignments::the-first-marker-hands-in-a-mark
  * @e2e openspec/specs/assignments/spec.md#requirement-one-person-sets-the-final-grade-once-every-mark-is-in
  */
+
 import type { Browser } from '@playwright/test'
 import type { TempUser } from './live-fixtures.ts'
 

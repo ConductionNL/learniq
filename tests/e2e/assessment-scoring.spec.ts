@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -17,6 +17,7 @@
  *   @e2e openspec/specs/assessment/spec.md#scenario-a-teacher-marks-question-3-for-the-whole-class
  *   @e2e openspec/specs/assessment/spec.md#scenario-a-score-above-the-maximum-is-refused
  */
+
 import type { Page } from '@playwright/test'
 
 import { expect, test } from './fixtures.ts'

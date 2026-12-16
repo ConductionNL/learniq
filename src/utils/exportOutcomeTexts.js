@@ -1,4 +1,4 @@
-/**
+/*!
  * The sentences the export page shows for a publish outcome and for a
  * sharing-gate reason, in the user's language.
  *

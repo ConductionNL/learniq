@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -16,6 +16,7 @@
  *   @e2e openspec/specs/dashboard/spec.md#scenario-learning-dashboard-manage-lists-link-into-the-learning-leaves
  *   @e2e openspec/specs/dashboard/spec.md#scenario-people-dashboard-renders-one-cndashboardpage-with-people-kpis
  */
+
 import type { Locator, Page } from '@playwright/test'
 
 import { expect, test } from './fixtures.ts'

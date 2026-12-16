@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -24,6 +24,7 @@
  *   @e2e openspec/specs/school-structure/spec.md#scenario-a-staff-members-roles-qualifications-and-working-days-are-recorded
  *   @e2e openspec/specs/school-structure/spec.md#scenario-a-school-records-its-exam-secretary-and-its-decaan
  */
+
 import type { Page } from '@playwright/test'
 
 import { expect, test } from './fixtures.ts'
