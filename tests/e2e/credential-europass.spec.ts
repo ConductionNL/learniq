@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -18,6 +18,7 @@
  * @e2e certification::an-hr-officer-backfills-an-old-certificate
  * @e2e openspec/specs/certification/spec.md#requirement-a-learner-downloads-their-certificate-for-europass
  */
+
 import type { Page } from '@playwright/test'
 
 import { readFileSync } from 'fs'

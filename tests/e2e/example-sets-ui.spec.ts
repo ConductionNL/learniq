@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -23,6 +23,7 @@
  * covered by PHPUnit (ExampleSetsControllerTest, SetupControllerTest). A real
  * removal would also take the po set the detail-page tests read away.
  */
+
 import type { Page, Route } from '@playwright/test'
 
 import { expect, test } from './fixtures.ts'

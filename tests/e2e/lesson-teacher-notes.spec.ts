@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -17,6 +17,7 @@
  * @e2e course-management::a-teacher-deletes-a-note
  * @spec openspec/specs/course-management/spec.md
  */
+
 import type { Page } from '@playwright/test'
 
 import { expect, test } from './fixtures.ts'

@@ -1,4 +1,4 @@
-/**
+/*!
  * Generating or rotating the credential signing key from the admin page.
  *
  * The server resolves the admin's tenant, keeps the old public key for

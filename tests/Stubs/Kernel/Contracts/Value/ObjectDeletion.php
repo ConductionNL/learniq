@@ -17,7 +17,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/specs/object-lifecycle/spec.md
+ * @spec exclude OpenRegister test stub; its requirement is the object-lifecycle capability in the openregister repository, not in learniq.
  */
 
 declare(strict_types=1);
@@ -29,7 +29,7 @@ use OCP\IUser;
 /**
  * One delete a caller asks for: the object, where to find it, who acts and whether the row is destroyed.
  *
- * @spec openspec/specs/object-lifecycle/spec.md
+ * @spec exclude OpenRegister test stub; its requirement is the object-lifecycle capability in the openregister repository, not in learniq.
  */
 final class ObjectDeletion {
 
@@ -52,7 +52,7 @@ final class ObjectDeletion {
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Soft delete is the default every caller gets.
 	 *
-	 * @spec openspec/specs/object-lifecycle/spec.md
+	 * @spec exclude OpenRegister test stub; its requirement is the object-lifecycle capability in the openregister repository, not in learniq.
 	 */
 	public function __construct(
 		public readonly string $uuid,
@@ -68,7 +68,7 @@ final class ObjectDeletion {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/specs/object-lifecycle/spec.md
+	 * @spec exclude OpenRegister test stub; its requirement is the object-lifecycle capability in the openregister repository, not in learniq.
 	 */
 	public function isScoped(): bool {
 		return $this->target->register !== null && $this->target->schema !== null;

@@ -1,4 +1,4 @@
-/**
+/*!
  * Helpers for the CourseBuilder tree: chapters (child Courses) at the root,
  * their lessons one level down.
  *

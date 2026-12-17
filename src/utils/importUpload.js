@@ -1,4 +1,4 @@
-/**
+/*!
  * The file-import screens (course packages, learning record bundles): the
  * picked file, the upload and the report the server answers with.
  *

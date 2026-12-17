@@ -1,4 +1,4 @@
-/**
+/*!
  * The alternatives of a video or audio material (WCAG 2.1 SC 1.2.1, 1.2.3
  * and 1.2.5).
  *

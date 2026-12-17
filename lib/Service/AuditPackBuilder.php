@@ -301,7 +301,7 @@ class AuditPackBuilder implements AuditPackBuilderInterface {
 			return '';
 		}
 
-		fputcsv($handle, ['event_id', 'action', 'object', 'register', 'schema', 'user', 'created']);
+		fputcsv($handle, ['event_id', 'action', 'object', 'register', 'schema', 'user', 'created'], ',', '"', '');
 
 		foreach ($events as $event) {
 			// AuditTrail::jsonSerialize() returns register, schema and object
@@ -316,7 +316,10 @@ class AuditPackBuilder implements AuditPackBuilderInterface {
 					$this->sanitizer->sanitize(value: (string)($event['schema'] ?? '')),
 					$this->sanitizer->sanitize(value: (string)($event['user'] ?? '')),
 					$this->sanitizer->sanitize(value: (string)($event['created'] ?? '')),
-				]
+				],
+				',',
+				'"',
+				''
 			);
 		}
 

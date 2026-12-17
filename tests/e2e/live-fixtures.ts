@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -19,6 +19,7 @@
  * context: no session cookie, so no CSRF token and no dependency on the
  * browser's login state.
  */
+
 import type { APIRequestContext, Browser, Page } from '@playwright/test'
 
 import { request as playwrightRequest } from '@playwright/test'

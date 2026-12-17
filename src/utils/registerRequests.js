@@ -1,4 +1,4 @@
-/**
+/*!
  * Reading and writing OpenRegister objects from a page with `fetch`, and the
  * rubric selections the marking screens send.
  *

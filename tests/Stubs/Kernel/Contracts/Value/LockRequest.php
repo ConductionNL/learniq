@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/specs/object-interactions/spec.md
+ * @spec exclude OpenRegister test stub; its requirement is the object-interactions capability in the openregister repository, not in learniq.
  */
 
 declare(strict_types=1);

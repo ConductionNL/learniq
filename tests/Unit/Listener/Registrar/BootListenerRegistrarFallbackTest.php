@@ -35,24 +35,20 @@ class BootListenerRegistrarFallbackTest extends TestCase {
 	/**
 	 * Without ObjectEventSubscription the listener is registered unfiltered, and loudly.
 	 *
-	 * Runs in its own process, with every autoloader removed while the method
-	 * runs, so OpenRegister's subscription helper (a stub in this suite) is
-	 * not loadable there; the other tests keep it.
-	 *
-	 * @runInSeparateProcess
-	 * @preserveGlobalState disabled
+	 * The registrar is told the helper class is a name that does not exist, so
+	 * the fallback runs the same way on a standalone suite and on a real server,
+	 * where OpenRegister has already loaded the true helper.
 	 *
 	 * @return void
 	 */
 	public function testWithoutTheSubscriptionHelperTheListenerIsRegisteredUnfilteredWithAWarning(): void {
 		$dispatcher = $this->createMock(IEventDispatcher::class);
 		$dispatcher->expects(self::once())->method('addServiceListener')->with('Some\\ObjectUpdatedEvent', 'Some\\Listener');
-		$registrar = new BootListenerRegistrar();
-		// Load the mock framework's invocation classes now, while autoloading still works.
-		$warmUp = $this->createMock(IEventDispatcher::class);
-		$warmUp->expects(self::once())->method('addServiceListener')->with('Warm\\Event', 'Warm\\Listener');
-		$warmUp->addServiceListener('Warm\\Event', 'Warm\\Listener');
-		self::assertFalse(class_exists('OCA\\OpenRegister\\Event\\ObjectEventSubscription', false), 'the helper must not be loaded yet');
+		$registrar = new class () extends BootListenerRegistrar {
+			protected function subscriptionClass(): string {
+				return '\\Learniq\\Tests\\NoSuchObjectEventSubscription';
+			}
+		};
 
 		$warnings = [];
 		set_error_handler(
@@ -61,21 +57,12 @@ class BootListenerRegistrarFallbackTest extends TestCase {
 				return true;
 			}
 		);
-		$loaders = (spl_autoload_functions() ?: []);
-		foreach ($loaders as $loader) {
-			spl_autoload_unregister($loader);
-		}
-
 		try {
 			$registrar->registerFilteredObjectListener(
 				dispatcher: $dispatcher,
 				subscription: ['appId' => 'learniq', 'event' => 'Some\\ObjectUpdatedEvent', 'listener' => 'Some\\Listener', 'registers' => ['learniq'], 'schemas' => ['course']]
 			);
 		} finally {
-			foreach ($loaders as $loader) {
-				spl_autoload_register($loader);
-			}
-
 			restore_error_handler();
 		}
 

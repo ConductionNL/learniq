@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -25,6 +25,7 @@
  * seeded check, and a rule about what counts as covered should not be spelled
  * three ways.
  */
+
 import * as fs from 'fs'
 import * as path from 'path'
 import { expect, test } from './fixtures.ts'

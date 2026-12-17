@@ -1,4 +1,4 @@
-/**
+/*!
  * Dashboard tiles: the widget declarations CnDashboardPage takes, built the
  * same way on every dashboard that shows them.
  *

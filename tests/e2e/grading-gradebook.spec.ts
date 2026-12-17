@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -14,6 +14,7 @@
  *   @e2e openspec/specs/grading/spec.md#scenario-an-empty-group
  *   @e2e openspec/specs/grading/spec.md#scenario-the-preview-shows-the-spread-before-anything-is-published
  */
+
 import type { Page } from '@playwright/test'
 
 import { expect, test } from './fixtures.ts'
