@@ -77,7 +77,7 @@ class ReadableCopyStamp implements IEventListener {
 	 */
 	#[\Override]
 	public function handle(Event $event): void {
-		$write = SchemaWrite::fromEvent(event: $event, schemaResolver: $this->schemaResolver);
+		$write = (new SchemaWriteReader())->read(event: $event, schemaResolver: $this->schemaResolver);
 		if ($write === null || $this->copies->covers(slug: $write->slug) === false) {
 			return;
 		}

@@ -76,7 +76,7 @@ class SovereigntyPolicySetByStamp implements IEventListener {
 	 */
 	#[\Override]
 	public function handle(Event $event): void {
-		$write = SchemaWrite::fromEvent(event: $event, schemaResolver: $this->schemaResolver);
+		$write = (new SchemaWriteReader())->read(event: $event, schemaResolver: $this->schemaResolver);
 		if ($write === null || $write->slug !== self::SCHEMA) {
 			return;
 		}
