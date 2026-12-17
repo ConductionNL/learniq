@@ -63,7 +63,7 @@ final class FlowSubject {
 	 *
 	 * @return string The id, '' when it has none.
 	 */
-	public function id(array $record): string {
+	public function idOf(array $record): string {
 		$self = ($record['@self'] ?? null);
 		if (is_array($self) === true && is_scalar($self['id'] ?? null) === true && (string)$self['id'] !== '') {
 			return (string)$self['id'];
@@ -76,7 +76,7 @@ final class FlowSubject {
 		}
 
 		return '';
-	}//end id()
+	}//end idOf()
 
 	/**
 	 * The person the run acts for. An action's steps run in the person's request.

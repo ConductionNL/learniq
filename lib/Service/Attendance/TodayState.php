@@ -57,7 +57,7 @@ final class TodayState {
 	 *
 	 * @spec openspec/specs/pupil-dossier/spec.md#requirement-the-pupil-list-shows-what-the-school-kind-acts-on-and-its-saved-views-count
 	 */
-	public function of(array $marks, ?array $report): string {
+	public function stateOf(array $marks, ?array $report): string {
 		if ($report !== null) {
 			return match ($report['reasonKind'] ?? null) {
 				'illness' => self::REPORTED_ILL,
@@ -77,7 +77,7 @@ final class TodayState {
 			'left-early' => self::ABSENT,
 			default => $this->presenceOf(marks: $marks),
 		};
-	}//end of()
+	}//end stateOf()
 
 	/**
 	 * Until what time of day the covering absence report keeps the pupil away,

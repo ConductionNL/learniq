@@ -64,7 +64,7 @@ class PupilFigures {
 	 *
 	 * @spec openspec/specs/pupil-dossier/spec.md#requirement-the-pupils-page-opens-with-a-header-one-next-step-and-the-people-around-the-pupil
 	 */
-	public function of(
+	public function figuresOf(
 		array $grades,
 		?array $summary,
 		?int $schoolDays,
@@ -105,7 +105,7 @@ class PupilFigures {
 			'lateLine'       => $lateLine,
 			'subjects'       => $this->subjectRows(bySubject: $bySubject, l10n: $l10n),
 		];
-	}//end of()
+	}//end figuresOf()
 
 	/**
 	 * Her open homework (board vaartveld/LqDetail "Open huiswerk · leesverslag,

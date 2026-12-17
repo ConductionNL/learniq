@@ -84,7 +84,7 @@ class TodayStateService {
 
 		$states = [];
 		foreach ($learnerIds as $learnerId) {
-			$states[$learnerId] = (new TodayState())->of(marks: ($marks[$learnerId] ?? []), report: ($reports[$learnerId] ?? null));
+			$states[$learnerId] = (new TodayState())->stateOf(marks: ($marks[$learnerId] ?? []), report: ($reports[$learnerId] ?? null));
 		}
 
 		return $states;

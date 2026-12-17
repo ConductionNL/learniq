@@ -168,7 +168,7 @@ class StorePackageNode implements ICallFlowNode {
 		$inputs  = (array)($call->context['inputs'] ?? []);
 
 		foreach ($call->items as $item) {
-			$courseId = $this->subject->id(record: $this->subject->record(item: $item));
+			$courseId = $this->subject->idOf(record: $this->subject->record(item: $item));
 			if ($courseId === '') {
 				throw new RuntimeException('The item names no course.');
 			}

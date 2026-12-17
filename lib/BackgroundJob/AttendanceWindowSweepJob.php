@@ -110,7 +110,7 @@ class AttendanceWindowSweepJob extends TimedJob {
 	 */
 	#[\Override]
 	protected function run(mixed $argument): void {
-		$year = (new SchoolYear())->of(date: $this->today(), start: $this->schoolYear->start());
+		$year = (new SchoolYear())->yearOf(date: $this->today(), start: $this->schoolYear->start());
 		if ($year === null) {
 			return;
 		}
