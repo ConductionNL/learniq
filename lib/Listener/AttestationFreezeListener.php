@@ -219,12 +219,27 @@ class AttestationFreezeListener implements IEventListener {
 			];
 		}
 
+		return self::lifecycleRefusal(old: $old, new: $new);
+	}//end refusal()
+
+	/**
+	 * The refusal for a lifecycle or revocation-reason change of a signed or
+	 * revoked attestation, or null when the change is allowed.
+	 *
+	 * @param array<string,mixed> $old The stored attestation.
+	 * @param array<string,mixed> $new The attestation as it would be saved.
+	 *
+	 * @return array{reason: string, message: string}|null The refusal, or null to allow.
+	 */
+	private static function lifecycleRefusal(array $old, array $new): ?array {
+		$state    = (string)($old['lifecycle'] ?? '');
 		$newState = (string)($new['lifecycle'] ?? $state);
-		if ($state === self::REVOKED && ($newState !== self::REVOKED || self::changed(old: $old, new: $new, fields: ['revocationReason']) === true)) {
+		$reasonChanged = self::changed(old: $old, new: $new, fields: ['revocationReason']);
+		if ($state === self::REVOKED && ($newState !== self::REVOKED || $reasonChanged === true)) {
 			return ['reason' => 'attestation-revoked', 'message' => 'A revoked attestation cannot be changed.'];
 		}
 
-		if ($state === self::SIGNED && $newState === self::SIGNED && self::changed(old: $old, new: $new, fields: ['revocationReason']) === true) {
+		if ($state === self::SIGNED && $newState === self::SIGNED && $reasonChanged === true) {
 			return ['reason' => 'attestation-signed', 'message' => 'A revocation reason is only written by revoking the attestation.'];
 		}
 
@@ -233,7 +248,7 @@ class AttestationFreezeListener implements IEventListener {
 		}
 
 		return null;
-	}//end refusal()
+	}//end lifecycleRefusal()
 
 	/**
 	 * Whether any of the fields differs between the stored and the incoming attestation.
