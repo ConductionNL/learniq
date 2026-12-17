@@ -33,20 +33,11 @@ const SETTINGS_API = '/index.php/apps/learniq/api/settings'
 const STORAGE_STATE = 'test-results/.auth/admin.json'
 
 /** `src/menu-layout.json#settingsSection`, the leaves the full layout moves into the foldout. */
-const DECLARED = [
-	'XapiStatementsMenu',
-	'Rollover',
-	'DataExchange',
-]
+const DECLARED = ['XapiStatementsMenu', 'Rollover', 'DataExchange']
 /** Entries the manifest marks `section: "settings"` itself (the requirement lets those flags stay). */
 const FLAGGED = ['ReportsMenu', 'FlowsMenu']
 /** The admin-only leaves of the full foldout. */
-const ADMIN_ONLY = [
-	'XapiStatementsMenu',
-	'Rollover',
-	'DataExchange',
-	'FlowsMenu',
-]
+const ADMIN_ONLY = ['XapiStatementsMenu', 'Rollover', 'DataExchange', 'FlowsMenu']
 
 /**
  * The set-up lists the simple structure must hold in the foldout (REQ-SSP-003):
