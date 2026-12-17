@@ -436,16 +436,10 @@ class GradeRollupHandler implements IEventListener {
 	 * @spec openspec/specs/grading/spec.md#requirement-the-final-grade-roll-up-writes-the-programme-it-belongs-to
 	 */
 	private function programmeFor(string $curriculumPlanId, mixed $current): ?string {
-		$programmeId = $this->planProgrammeId(curriculumPlanId: $curriculumPlanId);
-		if ($programmeId !== null) {
-			return $programmeId;
-		}
-
-		if (is_string($current) === true && $current !== '') {
-			return $current;
-		}
-
-		return null;
+		return (new ProgrammeRefs())->resolve(
+			fromPlan: $this->planProgrammeId(curriculumPlanId: $curriculumPlanId),
+			current: $current
+		);
 	}//end programmeFor()
 
 	/**
@@ -490,16 +484,7 @@ class GradeRollupHandler implements IEventListener {
 	 * @return string|null
 	 */
 	private function programmeId(mixed $programme): ?string {
-		if (is_array($programme) === false) {
-			$programme = $programme->jsonSerialize();
-		}
-
-		$id = ($programme['id'] ?? ($programme['uuid'] ?? null));
-		if (is_string($id) === true && $id !== '') {
-			return $id;
-		}
-
-		return null;
+		return (new ProgrammeRefs())->idOf(programme: $programme);
 	}//end programmeId()
 
 	/**
