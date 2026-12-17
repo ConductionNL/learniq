@@ -90,6 +90,10 @@
 		"SkillsGapDashboardMenu",
 		"WerkprocesAssessmentsMenu"
 	],
+	"removalsReplacedBy": {
+		"BpvHourWeeksMenu": "BpvPlacements"
+	},
+	"_removalsReplacedByNote": "BpvHourWeeksMenu: a placement's approved hours per week are opened from the placement itself (the hours widget's View all on BpvPlacementDetail), and the placements list is reached from the Progress landing page, so the functionality stays reachable without its own menu entry (ADR-044).",
 	"settingsSection": [
 		"XapiStatementsMenu",
 		"Rollover",
