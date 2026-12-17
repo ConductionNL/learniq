@@ -123,7 +123,7 @@ class CourseBookingInvoiceAttentionRegisterTest extends TestCase {
 		$pages = array_values(array_filter($manifest['pages'], static fn (array $page): bool => $page['id'] === 'InvoicesNeedingAttention'));
 
 		$this->assertCount(expectedCount: 1, haystack: $pages);
-		$this->assertSame(expected: 'CourseBooking', actual: $pages[0]['config']['schema']);
+		$this->assertSame(expected: 'course-booking', actual: $pages[0]['config']['schema']);
 		$this->assertSame(expected: ['invoiceAttention' => true], actual: $pages[0]['config']['filter']);
 		$this->assertTrue(condition: $pages[0]['config']['readOnly']);
 	}//end testTheAdministrationsPageListsThoseBookings()
