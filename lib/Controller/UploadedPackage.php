@@ -47,8 +47,8 @@ final class UploadedPackage {
 	 *
 	 * @spec openspec/specs/course-management/spec.md#requirement-import-a-common-cartridge-or-moodle-course-package-into-the-courselessonmaterial-hierarchy
 	 */
-	public static function fromRequest(IRequest $request): array|JSONResponse {
-		return self::checked(uploadedFile: $request->getUploadedFile('file'));
+	public function fromRequest(IRequest $request): array|JSONResponse {
+		return $this->checked(uploadedFile: $request->getUploadedFile('file'));
 	}//end fromRequest()
 
 	/**
@@ -60,8 +60,8 @@ final class UploadedPackage {
 	 *
 	 * @spec openspec/specs/course-management/spec.md#requirement-import-a-common-cartridge-or-moodle-course-package-into-the-courselessonmaterial-hierarchy
 	 */
-	public static function importFailed(Throwable $exception): JSONResponse {
-		return self::error(error: 'Import failed: ' . $exception->getMessage(), status: Http::STATUS_INTERNAL_SERVER_ERROR);
+	public function importFailed(Throwable $exception): JSONResponse {
+		return $this->error(error: 'Import failed: ' . $exception->getMessage(), status: Http::STATUS_INTERNAL_SERVER_ERROR);
 	}//end importFailed()
 
 	/**
@@ -71,17 +71,17 @@ final class UploadedPackage {
 	 *
 	 * @return array<string,mixed>|JSONResponse
 	 */
-	private static function checked(mixed $uploadedFile): array|JSONResponse {
+	private function checked(mixed $uploadedFile): array|JSONResponse {
 		if (isset($uploadedFile['tmp_name']) === false) {
-			return self::error(error: 'No file uploaded. POST a multipart/form-data request with a `file` field.', status: Http::STATUS_BAD_REQUEST);
+			return $this->error(error: 'No file uploaded. POST a multipart/form-data request with a `file` field.', status: Http::STATUS_BAD_REQUEST);
 		}
 
 		if ($uploadedFile['error'] !== UPLOAD_ERR_OK) {
-			return self::error(error: 'File upload error code ' . $uploadedFile['error'], status: Http::STATUS_BAD_REQUEST);
+			return $this->error(error: 'File upload error code ' . $uploadedFile['error'], status: Http::STATUS_BAD_REQUEST);
 		}
 
 		if (file_exists($uploadedFile['tmp_name']) === false) {
-			return self::error(error: 'Uploaded file not found on server.', status: Http::STATUS_INTERNAL_SERVER_ERROR);
+			return $this->error(error: 'Uploaded file not found on server.', status: Http::STATUS_INTERNAL_SERVER_ERROR);
 		}
 
 		return $uploadedFile;
@@ -95,7 +95,7 @@ final class UploadedPackage {
 	 *
 	 * @return JSONResponse
 	 */
-	private static function error(string $error, int $status): JSONResponse {
+	private function error(string $error, int $status): JSONResponse {
 		return new JSONResponse(data: ['error' => $error], statusCode: $status);
 	}//end error()
 }//end class

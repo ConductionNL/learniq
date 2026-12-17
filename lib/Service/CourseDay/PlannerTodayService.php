@@ -75,7 +75,7 @@ class PlannerTodayService implements PlannerTodayServiceInterface {
 	#[\Override]
 	public function today(): array {
 		$today   = $this->time->getDateTime()->format('Y-m-d');
-		$until   = PlannerToday::occupancyUntil(today: $today);
+		$until   = (new PlannerToday())->occupancyUntil(today: $today);
 		$coming  = $this->comingDays(today: $today);
 		$facts   = [];
 		$toCheck = [];
@@ -169,7 +169,7 @@ class PlannerTodayService implements PlannerTodayServiceInterface {
 		$rows = [];
 		foreach ($coming as $id => $cohort) {
 			$day = $facts[$id];
-			if (PlannerToday::needsDecision(day: $day, today: $today) === false) {
+			if ((new PlannerToday())->needsDecision(day: $day, today: $today) === false) {
 				continue;
 			}
 
@@ -181,7 +181,7 @@ class PlannerTodayService implements PlannerTodayServiceInterface {
 				'participants' => $day['participants'],
 				'minimum' => $day['minimum'],
 				'decideBy' => $day['decideBy'],
-				'workingDaysLeft' => PlannerToday::workingDaysUntil(today: $today, date: (string)$day['decideBy']),
+				'workingDaysLeft' => (new PlannerToday())->workingDaysUntil(today: $today, date: (string)$day['decideBy']),
 				'next' => ($this->days->alternatives(cohortId: $id)[0] ?? null),
 			];
 		}

@@ -110,7 +110,7 @@ class CoursePackageImportController extends Controller {
 			return $user;
 		}
 
-		$upload = UploadedPackage::fromRequest(request: $this->request);
+		$upload = (new UploadedPackage())->fromRequest(request: $this->request);
 		if ($upload instanceof JSONResponse) {
 			return $upload;
 		}
@@ -140,7 +140,7 @@ class CoursePackageImportController extends Controller {
 				tenantId: $tenantId,
 			);
 		} catch (\Throwable $e) {
-			return UploadedPackage::importFailed(exception: $e);
+			return (new UploadedPackage())->importFailed(exception: $e);
 		}
 
 		return new JSONResponse(data: $report, statusCode: Http::STATUS_OK);

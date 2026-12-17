@@ -54,18 +54,18 @@ final class PlannerToday {
 	 *
 	 * @spec openspec/specs/course-management/spec.md#scenario-four-of-six
 	 */
-	public static function workingDaysUntil(string $today, string $date): ?int {
-		$from = self::date(value: $today);
-		$to   = self::date(value: $date);
+	public function workingDaysUntil(string $today, string $date): ?int {
+		$from = $this->date(value: $today);
+		$to   = $this->date(value: $date);
 		if ($from === null || $to === null) {
 			return null;
 		}
 
 		if ($to < $from) {
-			return -1 * self::workingDaysBetween(from: $to, to: $from);
+			return -1 * $this->workingDaysBetween(from: $to, to: $from);
 		}
 
-		return self::workingDaysBetween(from: $from, to: $to);
+		return $this->workingDaysBetween(from: $from, to: $to);
 	}//end workingDaysUntil()
 
 	/**
@@ -76,7 +76,7 @@ final class PlannerToday {
 	 *
 	 * @return int
 	 */
-	private static function workingDaysBetween(DateTimeImmutable $from, DateTimeImmutable $to): int {
+	private function workingDaysBetween(DateTimeImmutable $from, DateTimeImmutable $to): int {
 		$count = 0;
 		for ($day = $from->modify('+1 day'); $day <= $to; $day = $day->modify('+1 day')) {
 			if ((int)$day->format('N') <= 5) {
@@ -97,8 +97,8 @@ final class PlannerToday {
 	 *
 	 * @spec openspec/specs/course-management/spec.md#requirement-a-course-day-has-a-minimum-a-decision-date-and-a-status-that-moves-by-itself
 	 */
-	public static function occupancyUntil(string $today): ?string {
-		$day = self::date(value: $today);
+	public function occupancyUntil(string $today): ?string {
+		$day = $this->date(value: $today);
 		if ($day === null) {
 			return null;
 		}
@@ -121,7 +121,7 @@ final class PlannerToday {
 	 *
 	 * @spec openspec/specs/course-management/spec.md#scenario-four-of-six
 	 */
-	public static function needsDecision(array $day, string $today): bool {
+	public function needsDecision(array $day, string $today): bool {
 		if ($day['decision'] !== null || $day['minimum'] === null || $day['minimum'] <= 0) {
 			return false;
 		}
@@ -132,7 +132,7 @@ final class PlannerToday {
 
 		$left = null;
 		if ($day['decideBy'] !== null) {
-			$left = self::workingDaysUntil(today: $today, date: $day['decideBy']);
+			$left = $this->workingDaysUntil(today: $today, date: $day['decideBy']);
 		}
 
 		return $left !== null && $left <= self::DECISION_WORKING_DAYS;
@@ -145,13 +145,13 @@ final class PlannerToday {
 	 *
 	 * @return DateTimeImmutable|null
 	 */
-	private static function date(string $value): ?DateTimeImmutable {
+	private function date(string $value): ?DateTimeImmutable {
 		$date = substr($value, 0, 10);
 		if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $date) !== 1) {
 			return null;
 		}
 
-		$parsed = DateTimeImmutable::createFromFormat('!Y-m-d', $date);
+		$parsed = date_create_immutable_from_format('!Y-m-d', $date);
 		if ($parsed === false || $parsed->format('Y-m-d') !== $date) {
 			return null;
 		}

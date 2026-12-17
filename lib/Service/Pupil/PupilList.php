@@ -148,38 +148,38 @@ final class PupilList {
 	 * @spec openspec/changes/archive/2026-11-29-learner-list-and-page-follow-the-boards/tasks.md#T1
 	 * @spec openspec/changes/archive/2026-11-29-learner-list-and-page-follow-the-boards/tasks.md#T2
 	 */
-	public static function row(array $pupil, DateTimeImmutable $now): array {
+	public function row(array $pupil, DateTimeImmutable $now): array {
 		$learnerId = (string)($pupil['learnerId'] ?? '');
-		$profile = self::arrayOrNull(value: ($pupil['profile'] ?? null));
-		$summary = self::arrayOrNull(value: ($pupil['summary'] ?? null));
+		$profile = $this->arrayOrNull(value: ($pupil['profile'] ?? null));
+		$summary = $this->arrayOrNull(value: ($pupil['summary'] ?? null));
 		$records = (array)($pupil['records'] ?? []);
-		$grades = self::grades(entries: ($records['grade-entry'] ?? []), skipScales: (array)($pupil['skipScales'] ?? []));
-		$profileId = self::idOf(row: ($profile ?? []));
+		$grades = $this->grades(entries: ($records['grade-entry'] ?? []), skipScales: (array)($pupil['skipScales'] ?? []));
+		$profileId = $this->idOf(row: ($profile ?? []));
 
 		return array_merge(
 			[
-				'id' => self::rowId(profileId: $profileId, learnerId: $learnerId),
+				'id' => $this->rowId(profileId: $profileId, learnerId: $learnerId),
 				'learnerId' => $learnerId,
 				'profileId' => $profileId,
-				'name' => self::nameOf(learnerId: $learnerId, profile: $profile),
+				'name' => $this->nameOf(learnerId: $learnerId, profile: $profile),
 				'todayState' => (string)($pupil['todayState'] ?? ''),
-				'todayUntil' => self::untilOrNull(value: ($pupil['todayUntil'] ?? null)),
-				'absentDays' => self::count(row: $summary, key: 'absentDays'),
-				'presentPercent' => self::presentPercent(schoolDays: ($pupil['schoolDays'] ?? null), absentDays: self::count(row: $summary, key: 'absentDays')),
-				'lateCount' => self::count(row: $summary, key: 'lateCount'),
+				'todayUntil' => $this->untilOrNull(value: ($pupil['todayUntil'] ?? null)),
+				'absentDays' => $this->count(row: $summary, key: 'absentDays'),
+				'presentPercent' => $this->presentPercent(schoolDays: ($pupil['schoolDays'] ?? null), absentDays: $this->count(row: $summary, key: 'absentDays')),
+				'lateCount' => $this->count(row: $summary, key: 'lateCount'),
 			],
-			self::conferenceFields(conference: self::nextConference(slots: ($records['conference-slot'] ?? []), now: $now)),
+			$this->conferenceFields(conference: $this->nextConference(slots: ($records['conference-slot'] ?? []), now: $now)),
 			[
-				'care' => self::care(plans: ($records['learning-plan'] ?? []), requests: ($records['support-request'] ?? [])),
-				'signal' => self::orGradeSignal(
-					signal: self::attendanceSignal(flags: ($records['attendance-flag'] ?? []), summary: $summary),
+				'care' => $this->care(plans: ($records['learning-plan'] ?? []), requests: ($records['support-request'] ?? [])),
+				'signal' => $this->orGradeSignal(
+					signal: $this->attendanceSignal(flags: ($records['attendance-flag'] ?? []), summary: $summary),
 					insufficient: $grades['insufficient']
 				),
 				'average' => $grades['average'],
 				'insufficientCount' => $grades['insufficient'],
 				'insufficientSubjects' => $grades['insufficientSubjects'],
 			],
-			self::placementFields(placement: PupilPage::runningPlacement(placements: ($records['bpv-placement'] ?? [])))
+			$this->placementFields(placement: (new PupilPage())->runningPlacement(placements: ($records['bpv-placement'] ?? [])))
 		);
 	}//end row()
 
@@ -195,7 +195,7 @@ final class PupilList {
 	 *
 	 * @spec openspec/changes/archive/2026-11-29-learner-list-and-page-follow-the-boards/tasks.md#T2
 	 */
-	public static function presentPercent(mixed $schoolDays, int $absentDays): ?int {
+	public function presentPercent(mixed $schoolDays, int $absentDays): ?int {
 		if (is_int($schoolDays) === false || $schoolDays <= 0) {
 			return null;
 		}
@@ -212,7 +212,7 @@ final class PupilList {
 	 *
 	 * @return string|null
 	 */
-	private static function untilOrNull(mixed $value): ?string {
+	private function untilOrNull(mixed $value): ?string {
 		if (is_string($value) === false || $value === '') {
 			return null;
 		}
@@ -227,7 +227,7 @@ final class PupilList {
 	 *
 	 * @return array<string, mixed>|null
 	 */
-	private static function arrayOrNull(mixed $value): ?array {
+	private function arrayOrNull(mixed $value): ?array {
 		if (is_array($value) === false) {
 			return null;
 		}
@@ -243,7 +243,7 @@ final class PupilList {
 	 *
 	 * @return string
 	 */
-	private static function rowId(string $profileId, string $learnerId): string {
+	private function rowId(string $profileId, string $learnerId): string {
 		if ($profileId === '') {
 			return $learnerId;
 		}
@@ -258,7 +258,7 @@ final class PupilList {
 	 *
 	 * @return array{conferenceAt: string|null, conferenceState: string}
 	 */
-	private static function conferenceFields(?array $conference): array {
+	private function conferenceFields(?array $conference): array {
 		if ($conference === null) {
 			return ['conferenceAt' => null, 'conferenceState' => self::CONFERENCE_NONE];
 		}
@@ -273,16 +273,16 @@ final class PupilList {
 	 *
 	 * @return array{company: string, bpvHoursApproved: float|null, placementState: string}
 	 */
-	private static function placementFields(?array $placement): array {
+	private function placementFields(?array $placement): array {
 		$bpvHoursApproved = null;
 		if ($placement !== null) {
 			$bpvHoursApproved = (float)($placement['hoursApprovedTotal'] ?? 0);
 		}
 
 		return [
-			'company' => self::text(row: $placement, key: 'trainingCompanyName'),
+			'company' => $this->text(row: $placement, key: 'trainingCompanyName'),
 			'bpvHoursApproved' => $bpvHoursApproved,
-			'placementState' => self::text(row: $placement, key: 'lifecycle'),
+			'placementState' => $this->text(row: $placement, key: 'lifecycle'),
 		];
 	}//end placementFields()
 
@@ -296,7 +296,7 @@ final class PupilList {
 	 *
 	 * @spec openspec/specs/pupil-dossier/spec.md#scenario-groep-7-on-monday-morning
 	 */
-	public static function inView(array $row, string $view): bool {
+	public function inView(array $row, string $view): bool {
 		return match ($view) {
 			self::VIEW_ABSENT_TODAY => in_array($row['todayState'] ?? '', TodayStateService::ABSENT_STATES, true),
 			self::VIEW_NO_CONFERENCE_TIME => in_array($row['conferenceState'] ?? self::CONFERENCE_NONE, self::TIMED_SLOT_STATES, true) === false,
@@ -315,10 +315,10 @@ final class PupilList {
 	 *
 	 * @spec openspec/specs/pupil-dossier/spec.md#scenario-groep-7-on-monday-morning
 	 */
-	public static function viewCounts(array $rows): array {
+	public function viewCounts(array $rows): array {
 		$counts = [];
 		foreach (self::VIEWS as $view) {
-			$counts[$view] = count(array_filter($rows, static fn (array $row): bool => self::inView(row: $row, view: $view)));
+			$counts[$view] = count(array_filter($rows, fn (array $row): bool => $this->inView(row: $row, view: $view)));
 		}
 
 		return $counts;
@@ -334,7 +334,7 @@ final class PupilList {
 	 *
 	 * @spec openspec/specs/pupil-dossier/spec.md#requirement-the-pupil-list-shows-what-the-school-kind-acts-on-and-its-saved-views-count
 	 */
-	public static function ordered(array $rows, string $sort): array {
+	public function ordered(array $rows, string $sort): array {
 		$signalFirst = ($sort === self::SORT_SIGNAL_FIRST);
 		usort(
 			$rows,
@@ -361,11 +361,11 @@ final class PupilList {
 	 *
 	 * @return array<string, mixed>|null
 	 */
-	private static function nextConference(array $slots, DateTimeImmutable $now): ?array {
+	private function nextConference(array $slots, DateTimeImmutable $now): ?array {
 		$next = null;
 		$nextAt = null;
 		foreach ($slots as $slot) {
-			$comingAt = self::comingAt(slot: $slot, now: $now);
+			$comingAt = $this->comingAt(slot: $slot, now: $now);
 			if ($comingAt !== null && ($nextAt === null || $comingAt < $nextAt)) {
 				$next = $slot;
 				$nextAt = $comingAt;
@@ -383,12 +383,12 @@ final class PupilList {
 	 *
 	 * @return DateTimeImmutable|null
 	 */
-	private static function comingAt(array $slot, DateTimeImmutable $now): ?DateTimeImmutable {
+	private function comingAt(array $slot, DateTimeImmutable $now): ?DateTimeImmutable {
 		if (in_array($slot['lifecycle'] ?? '', self::COMING_SLOT_STATES, true) === false) {
 			return null;
 		}
 
-		$startsAt = self::moment(value: ($slot['startsAt'] ?? null));
+		$startsAt = $this->moment(value: ($slot['startsAt'] ?? null));
 		if ($startsAt === null || $startsAt < $now) {
 			return null;
 		}
@@ -408,7 +408,7 @@ final class PupilList {
 	 *
 	 * @spec openspec/changes/archive/2026-11-29-learner-list-and-page-follow-the-boards/tasks.md#T2
 	 */
-	private static function care(array $plans, array $requests): string {
+	private function care(array $plans, array $requests): string {
 		foreach ($plans as $plan) {
 			if (in_array($plan['lifecycle'] ?? '', self::RUNNING_PLAN_STATES, true) === true) {
 				return self::CARE_PLAN;
@@ -439,7 +439,7 @@ final class PupilList {
 	 *
 	 * @return string
 	 */
-	private static function attendanceSignal(array $flags, ?array $summary): string {
+	private function attendanceSignal(array $flags, ?array $summary): string {
 		foreach ($flags as $flag) {
 			if (in_array($flag['lifecycle'] ?? '', self::OPEN_FLAG_STATES, true) === true) {
 				return self::SIGNAL_ATTENDANCE_FLAG;
@@ -461,7 +461,7 @@ final class PupilList {
 	 *
 	 * @return string
 	 */
-	private static function orGradeSignal(string $signal, int $insufficient): string {
+	private function orGradeSignal(string $signal, int $insufficient): string {
 		if ($signal === '' && $insufficient >= self::INSUFFICIENT_SIGNAL_COUNT) {
 			return self::SIGNAL_INSUFFICIENT_GRADES;
 		}
@@ -478,17 +478,17 @@ final class PupilList {
 	 *
 	 * @return array{average: float|null, insufficient: int, insufficientSubjects: int}
 	 */
-	private static function grades(array $entries, array $skipScales=[]): array {
+	private function grades(array $entries, array $skipScales=[]): array {
 		$sum = 0.0;
 		$weights = 0.0;
 		$insufficient = 0;
 		foreach ($entries as $entry) {
-			$value = self::countingValue(entry: $entry, skipScales: $skipScales);
+			$value = $this->countingValue(entry: $entry, skipScales: $skipScales);
 			if ($value === null) {
 				continue;
 			}
 
-			$weight = self::weightOf(entry: $entry);
+			$weight = $this->weightOf(entry: $entry);
 			$sum += ($value * $weight);
 			$weights += $weight;
 			if ($value < self::INSUFFICIENT_BELOW) {
@@ -501,7 +501,7 @@ final class PupilList {
 			$average = round($sum / $weights, 1);
 		}
 
-		$bySubject = PupilFigures::subjectAverages(grades: $entries, skipScales: $skipScales);
+		$bySubject = (new PupilFigures())->subjectAverages(grades: $entries, skipScales: $skipScales);
 		$insufficientSubjects = count(array_filter($bySubject, static fn (float $value): bool => $value < self::INSUFFICIENT_BELOW));
 
 		return ['average' => $average, 'insufficient' => $insufficient, 'insufficientSubjects' => $insufficientSubjects];
@@ -518,7 +518,7 @@ final class PupilList {
 	 *
 	 * @spec openspec/specs/pupil-dossier/spec.md#requirement-the-pupil-list-shows-what-the-school-kind-acts-on-and-its-saved-views-count
 	 */
-	public static function countingValue(array $entry, array $skipScales=[]): ?float {
+	public function countingValue(array $entry, array $skipScales=[]): ?float {
 		$value = ($entry['value'] ?? null);
 		if ($skipScales !== [] && in_array((string)($entry['gradeScaleId'] ?? ''), $skipScales, true) === true) {
 			return null;
@@ -544,7 +544,7 @@ final class PupilList {
 	 *
 	 * @spec openspec/specs/pupil-dossier/spec.md#requirement-the-pupil-list-shows-what-the-school-kind-acts-on-and-its-saved-views-count
 	 */
-	public static function weightOf(array $entry): float {
+	public function weightOf(array $entry): float {
 		$weight = ($entry['weight'] ?? 1);
 		if ((is_int($weight) === false && is_float($weight) === false) || $weight <= 0) {
 			return 1.0;
@@ -561,10 +561,10 @@ final class PupilList {
 	 *
 	 * @return string
 	 */
-	private static function nameOf(string $learnerId, ?array $profile): string {
+	private function nameOf(string $learnerId, ?array $profile): string {
 		$name = '';
 		if ($profile !== null) {
-			$name = PupilPage::nameOf(profile: $profile);
+			$name = (new PupilPage())->nameOf(profile: $profile);
 		}
 
 		if ($name === '') {
@@ -582,7 +582,7 @@ final class PupilList {
 	 *
 	 * @return int
 	 */
-	private static function count(?array $row, string $key): int {
+	private function count(?array $row, string $key): int {
 		$value = ($row[$key] ?? 0);
 		if (is_int($value) === false) {
 			return 0;
@@ -599,7 +599,7 @@ final class PupilList {
 	 *
 	 * @return string
 	 */
-	private static function text(?array $row, string $key): string {
+	private function text(?array $row, string $key): string {
 		$value = ($row[$key] ?? '');
 		if (is_string($value) === false) {
 			return '';
@@ -615,7 +615,7 @@ final class PupilList {
 	 *
 	 * @return string
 	 */
-	private static function idOf(array $row): string {
+	private function idOf(array $row): string {
 		$id = ($row['id'] ?? ($row['uuid'] ?? ''));
 		if (is_string($id) === false) {
 			return '';
@@ -631,7 +631,7 @@ final class PupilList {
 	 *
 	 * @return DateTimeImmutable|null
 	 */
-	private static function moment(mixed $value): ?DateTimeImmutable {
+	private function moment(mixed $value): ?DateTimeImmutable {
 		if (is_string($value) === false || $value === '') {
 			return null;
 		}

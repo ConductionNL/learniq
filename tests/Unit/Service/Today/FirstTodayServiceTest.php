@@ -59,6 +59,7 @@ use RuntimeException;
  * @uses   \OCA\Learniq\Service\Today\AbsenceToReport
  * @uses   \OCA\Learniq\Service\Today\YearOverview
  * @uses   \OCA\Learniq\Service\Today\GroupDayToday
+ * @uses   \OCA\Learniq\Service\Today\LessonFacts
  */
 class FirstTodayServiceTest extends TestCase {
 

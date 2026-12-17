@@ -22,6 +22,7 @@ declare(strict_types=1);
 namespace OCA\Learniq\Tests\Unit\Controller;
 
 use OCA\Learniq\Controller\CredentialVerifyController;
+use OCA\Learniq\Controller\AcceptHeader;
 use OCA\Learniq\Controller\CredentialVerifyPageController;
 use OCA\Learniq\Kernel\Contracts\JwsProofVerifierInterface;
 use OCA\Learniq\Kernel\Contracts\SchoolPhoneInterface;
@@ -86,7 +87,7 @@ class CredentialVerifyPageControllerTest extends TestCase {
 	 */
 	#[DataProvider('acceptHeaders')]
 	public function testOnlyABrowserAskingForHtmlWantsThePage(string $accept, bool $expected): void {
-		$this->assertSame($expected, CredentialVerifyPageController::wantsPage(request: $this->requestAccepting(accept: $accept)));
+		$this->assertSame($expected, (new AcceptHeader())->wantsPage(request: $this->requestAccepting(accept: $accept)));
 	}//end testOnlyABrowserAskingForHtmlWantsThePage()
 
 	/**

@@ -37,7 +37,7 @@ use OCP\IUser;
  *
  * @spec exclude Structural contract, no functional requirement.
  */
-interface LearningRecordImportIntakeServiceInterface {
+interface LearningRecordImportIntakeInterface {
 
 	/**
 	 * Create the `LearningRecordImport` object for a stored upload and drive

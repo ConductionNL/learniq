@@ -53,7 +53,7 @@ final class SchoolYear {
 	 * @spec openspec/specs/attendance/spec.md#scenario-july-and-august-fall-in-different-school-years
 	 * @spec openspec/specs/school-structure/spec.md#requirement-the-school-year-starts-on-the-day-the-school-sets
 	 */
-	public static function of(string $date, string $start=self::DEFAULT_START): ?string {
+	public function yearOf(string $date, string $start=self::DEFAULT_START): ?string {
 		if (preg_match('/^(\d{4})-(\d{2}-\d{2})$/', $date, $parts) !== 1) {
 			return null;
 		}
@@ -68,5 +68,5 @@ final class SchoolYear {
 		}
 
 		return $year . '-' . ($year + 1);
-	}//end of()
+	}//end yearOf()
 }//end class

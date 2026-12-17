@@ -38,7 +38,7 @@ namespace OCA\Learniq\Service;
 use DateTimeImmutable;
 use DateTimeInterface;
 use DateTimeZone;
-use OCA\Learniq\Kernel\Contracts\LearningRecordImportIntakeServiceInterface;
+use OCA\Learniq\Kernel\Contracts\LearningRecordImportIntakeInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
@@ -55,7 +55,7 @@ use Psr\Log\LoggerInterface;
  *
  * @spec openspec/changes/archive/2026-07-16-portable-learning-record/tasks.md#task-4-2
  */
-class LearningRecordImportIntakeService implements LearningRecordImportIntakeServiceInterface {
+class LearningRecordImportIntakeService implements LearningRecordImportIntakeInterface {
 
 	private const LEARNIQ_REGISTER = 'learniq';
 	private const SCHEMA = 'learning-record-import';

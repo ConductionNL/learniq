@@ -37,9 +37,9 @@ class HourReturnSubjectTest extends TestCase {
 	 * @return void
 	 */
 	public function testAReturnedDayIsNamedInFull(): void {
-		self::assertSame('Vraag over je uren van dinsdag 29 september', HourReturnSubject::of(date: '2026-09-29', isoWeek: '2026-W40'));
-		self::assertSame('Vraag over je uren van maandag 5 oktober', HourReturnSubject::of(date: '2026-10-05', isoWeek: '2026-W41'));
-		self::assertSame('Vraag over je uren van zondag 1 maart', HourReturnSubject::of(date: '2026-03-01', isoWeek: '2026-W09'));
+		self::assertSame('Vraag over je uren van dinsdag 29 september', (new HourReturnSubject())->forWeek(date: '2026-09-29', isoWeek: '2026-W40'));
+		self::assertSame('Vraag over je uren van maandag 5 oktober', (new HourReturnSubject())->forWeek(date: '2026-10-05', isoWeek: '2026-W41'));
+		self::assertSame('Vraag over je uren van zondag 1 maart', (new HourReturnSubject())->forWeek(date: '2026-03-01', isoWeek: '2026-W09'));
 	}//end testAReturnedDayIsNamedInFull()
 
 	/**
@@ -48,9 +48,9 @@ class HourReturnSubjectTest extends TestCase {
 	 * @return void
 	 */
 	public function testWithoutADayTheWeekIsNamed(): void {
-		self::assertSame('Vraag over je uren van week 40', HourReturnSubject::of(date: '', isoWeek: '2026-W40'));
-		self::assertSame('Vraag over je uren van week 9', HourReturnSubject::of(date: '2026-02-30', isoWeek: '2026-W09'));
-		self::assertSame('Vraag over je uren van deze week', HourReturnSubject::of(date: '', isoWeek: 'week 40'));
+		self::assertSame('Vraag over je uren van week 40', (new HourReturnSubject())->forWeek(date: '', isoWeek: '2026-W40'));
+		self::assertSame('Vraag over je uren van week 9', (new HourReturnSubject())->forWeek(date: '2026-02-30', isoWeek: '2026-W09'));
+		self::assertSame('Vraag over je uren van deze week', (new HourReturnSubject())->forWeek(date: '', isoWeek: 'week 40'));
 	}//end testWithoutADayTheWeekIsNamed()
 
 	/**

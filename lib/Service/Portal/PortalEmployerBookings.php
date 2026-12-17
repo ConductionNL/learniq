@@ -369,8 +369,8 @@ class PortalEmployerBookings implements PortalEmployerBookingsInterface {
 		}
 
 		$cohort = ($this->projection->one(schema: 'cohort', id: (string)($booking['cohortId'] ?? '')) ?? []);
-		$late = SubstitutionDeadline::refusal(
-			deadline: SubstitutionDeadline::moment(cohort: $cohort, firstDay: ($booking['firstDay'] ?? null)),
+		$late = (new SubstitutionDeadline())->refusal(
+			deadline: (new SubstitutionDeadline())->moment(cohort: $cohort, firstDay: ($booking['firstDay'] ?? null)),
 			now: $this->now()
 		);
 		if ($late !== null) {

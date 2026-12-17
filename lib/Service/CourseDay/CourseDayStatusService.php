@@ -97,7 +97,7 @@ class CourseDayStatusService implements CourseDayStatusServiceInterface {
 		$facts = $this->facts(cohort: $cohort, cohortId: $cohortId);
 		$move  = self::standingMove(move: ($cohort['dayStatusMove'] ?? null), fingerprint: self::fingerprint(facts: $facts));
 		$next  = [
-			'dayStatus' => ($move['status'] ?? CourseDayStatus::derive(facts: $facts)),
+			'dayStatus' => ($move['status'] ?? (new CourseDayStatus())->derive(facts: $facts)),
 			'dayStatusMove' => $move,
 			'dayDate' => $facts['dayDate'],
 		];
@@ -480,7 +480,7 @@ class CourseDayStatusService implements CourseDayStatusServiceInterface {
 	}//end placesTaken()
 
 	/**
-	 * The arguments of {@see CourseDayStatus::derive()} for a course day.
+	 * The arguments of {@see (new CourseDayStatus())->derive()} for a course day.
 	 *
 	 * @param array<string, mixed> $cohort   The cohort row.
 	 * @param string               $cohortId The cohort uuid.
@@ -516,7 +516,7 @@ class CourseDayStatusService implements CourseDayStatusServiceInterface {
 	 * @spec openspec/specs/course-management/spec.md#requirement-a-course-day-has-a-minimum-a-decision-date-and-a-status-that-moves-by-itself
 	 */
 	public static function fingerprint(array $facts): string {
-		$past = CourseDayStatus::isPast(facts: $facts);
+		$past = (new CourseDayStatus())->isPast(facts: $facts);
 		unset($facts['today']);
 		$facts['past'] = $past;
 		ksort($facts);

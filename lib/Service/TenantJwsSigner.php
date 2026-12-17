@@ -165,14 +165,14 @@ final class TenantJwsSigner {
 	 * @return string|null Null when the payload can not be encoded.
 	 */
 	private function signingInput(array $payload, string $kid): ?string {
-		$canonicalised = JcsCanonicaliser::encode(payload: $payload);
+		$canonicalised = (new JcsCanonicaliser())->encode(payload: $payload);
 		if ($canonicalised === null) {
 			return null;
 		}
 
 		$headerJson = json_encode(['alg' => 'RS256', 'b64' => false, 'crit' => ['b64'], 'kid' => $kid]);
 
-		return DetachedJws::base64UrlEncode(bytes: $headerJson) . '.' . $canonicalised;
+		return (new DetachedJwsCodec())->base64UrlEncode(bytes: $headerJson) . '.' . $canonicalised;
 	}//end signingInput()
 
 	/**
@@ -192,6 +192,6 @@ final class TenantJwsSigner {
 
 		$header = substr($signingInput, 0, (int)strpos($signingInput, '.'));
 
-		return $header . '..' . DetachedJws::base64UrlEncode(bytes: $signature);
+		return $header . '..' . (new DetachedJwsCodec())->base64UrlEncode(bytes: $signature);
 	}//end signDetached()
 }//end class

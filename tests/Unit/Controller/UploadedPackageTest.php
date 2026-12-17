@@ -48,7 +48,7 @@ class UploadedPackageTest extends TestCase {
 		$request = $this->createMock(originalClassName: IRequest::class);
 		$request->method('getUploadedFile')->with('file')->willReturn($field);
 
-		return UploadedPackage::fromRequest(request: $request);
+		return (new UploadedPackage())->fromRequest(request: $request);
 	}//end fromField()
 
 	/**
@@ -107,7 +107,7 @@ class UploadedPackageTest extends TestCase {
 	 * @return void
 	 */
 	public function testImportFailedIsServerErrorWithMessage(): void {
-		$result = UploadedPackage::importFailed(exception: new RuntimeException('bad zip'));
+		$result = (new UploadedPackage())->importFailed(exception: new RuntimeException('bad zip'));
 
 		$this->assertSame(Http::STATUS_INTERNAL_SERVER_ERROR, $result->getStatus());
 		$this->assertSame(['error' => 'Import failed: bad zip'], $result->getData());

@@ -36,7 +36,7 @@ declare(strict_types=1);
 
 namespace OCA\Learniq\Lifecycle\Action;
 
-use OCA\Learniq\Kernel\Contracts\WalletRevocationPropagationServiceInterface;
+use OCA\Learniq\Kernel\Contracts\WalletRevocationPropagationInterface;
 use OCA\OpenRegister\Lifecycle\LifecycleActionContext;
 use OCA\OpenRegister\Lifecycle\ContextLifecycleActionInterface;
 
@@ -50,12 +50,12 @@ class WalletRevocationPropagationAction implements ContextLifecycleActionInterfa
 	/**
 	 * Constructor.
 	 *
-	 * @param WalletRevocationPropagationServiceInterface $propagationService The wallet revocation bridge.
+	 * @param WalletRevocationPropagationInterface $propagationService The wallet revocation bridge.
 	 *
 	 * @return void
 	 */
 	public function __construct(
-		private readonly WalletRevocationPropagationServiceInterface $propagationService,
+		private readonly WalletRevocationPropagationInterface $propagationService,
 	) {
 	}//end __construct()
 

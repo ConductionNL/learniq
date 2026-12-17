@@ -52,10 +52,10 @@ class TimetableDayNoticeTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheBoardsMonday(): void {
-		self::assertSame('Roosterwijziging voor maandag 5 oktober', TimetableDayNotice::subject(day: '2026-10-05'));
+		self::assertSame('Roosterwijziging voor maandag 5 oktober', (new TimetableDayNotice())->subject(day: '2026-10-05'));
 		self::assertSame(
 			'Economie zit het 3e uur in lokaal 0.21. Het 7e uur lichamelijke opvoeding vervalt.',
-			TimetableDayNotice::text(sessions: $this->monday())
+			(new TimetableDayNotice())->text(sessions: $this->monday())
 		);
 	}//end testTheBoardsMonday()
 
@@ -67,19 +67,19 @@ class TimetableDayNoticeTest extends TestCase {
 	public function testStartTimeAndSubstitute(): void {
 		self::assertSame(
 			'Frans om 13:30 uur vervalt.',
-			TimetableDayNotice::sentence(session: ['title' => 'Frans', 'startsAt' => '2026-10-07T11:30:00Z', 'lifecycle' => 'cancelled'])
+			(new TimetableDayNotice())->sentence(session: ['title' => 'Frans', 'startsAt' => '2026-10-07T11:30:00Z', 'lifecycle' => 'cancelled'])
 		);
 		self::assertSame(
 			'Het 6e uur Frans vervalt.',
-			TimetableDayNotice::sentence(session: ['title' => 'Frans', 'lessonHour' => 6, 'lifecycle' => 'cancelled'])
+			(new TimetableDayNotice())->sentence(session: ['title' => 'Frans', 'lessonHour' => 6, 'lifecycle' => 'cancelled'])
 		);
 		self::assertSame(
 			'Frans om 13:30 uur vervalt.',
-			TimetableDayNotice::sentence(session: ['title' => 'Frans', 'startsAt' => '2026-10-07T11:30:00Z', 'lifecycle' => 'cancelled'])
+			(new TimetableDayNotice())->sentence(session: ['title' => 'Frans', 'startsAt' => '2026-10-07T11:30:00Z', 'lifecycle' => 'cancelled'])
 		);
 		self::assertSame(
 			'Engels krijg je het 4e uur van een invaller.',
-			TimetableDayNotice::sentence(session: ['title' => 'Engels', 'lessonHour' => 4, 'substituteTeacherId' => 'vo-docent-07', 'lifecycle' => 'scheduled'])
+			(new TimetableDayNotice())->sentence(session: ['title' => 'Engels', 'lessonHour' => 4, 'substituteTeacherId' => 'vo-docent-07', 'lifecycle' => 'scheduled'])
 		);
 	}//end testStartTimeAndSubstitute()
 
@@ -89,11 +89,11 @@ class TimetableDayNoticeTest extends TestCase {
 	 * @return void
 	 */
 	public function testWhatCountsAsChanged(): void {
-		self::assertFalse(TimetableDayNotice::isChanged(session: ['lifecycle' => 'scheduled', 'changeReasonKind' => '']));
-		self::assertTrue(TimetableDayNotice::isChanged(session: ['lifecycle' => 'scheduled', 'movedAt' => '2026-10-05T07:00:00Z']));
-		self::assertTrue(TimetableDayNotice::isChanged(session: ['lifecycle' => 'cancelled']));
-		self::assertSame('2026-10-05', TimetableDayNotice::dayOf(startsAt: '2026-10-04T22:30:00Z'));
-		self::assertSame('', TimetableDayNotice::dayOf(startsAt: null));
+		self::assertFalse((new TimetableDayNotice())->isChanged(session: ['lifecycle' => 'scheduled', 'changeReasonKind' => '']));
+		self::assertTrue((new TimetableDayNotice())->isChanged(session: ['lifecycle' => 'scheduled', 'movedAt' => '2026-10-05T07:00:00Z']));
+		self::assertTrue((new TimetableDayNotice())->isChanged(session: ['lifecycle' => 'cancelled']));
+		self::assertSame('2026-10-05', (new TimetableDayNotice())->dayOf(startsAt: '2026-10-04T22:30:00Z'));
+		self::assertSame('', (new TimetableDayNotice())->dayOf(startsAt: null));
 	}//end testWhatCountsAsChanged()
 
 	/**
@@ -103,28 +103,28 @@ class TimetableDayNoticeTest extends TestCase {
 	 * @return void
 	 */
 	public function testFallbacks(): void {
-		self::assertSame(expected: 'Roosterwijziging', actual: TimetableDayNotice::subject(day: 'maandag'));
-		self::assertSame(expected: '', actual: TimetableDayNotice::dayOf(startsAt: 'not a moment'));
-		self::assertSame(expected: '', actual: TimetableDayNotice::dayOf(startsAt: '  '));
+		self::assertSame(expected: 'Roosterwijziging', actual: (new TimetableDayNotice())->subject(day: 'maandag'));
+		self::assertSame(expected: '', actual: (new TimetableDayNotice())->dayOf(startsAt: 'not a moment'));
+		self::assertSame(expected: '', actual: (new TimetableDayNotice())->dayOf(startsAt: '  '));
 		self::assertSame(
 			expected: 'De les vandaag vervalt.',
-			actual: TimetableDayNotice::sentence(session: ['title' => ' ', 'startsAt' => 'garbage', 'lifecycle' => 'cancelled'])
+			actual: (new TimetableDayNotice())->sentence(session: ['title' => ' ', 'startsAt' => 'garbage', 'lifecycle' => 'cancelled'])
 		);
 		self::assertSame(
 			expected: 'Wiskunde is het 2e uur anders dan in je rooster.',
-			actual: TimetableDayNotice::sentence(session: ['title' => 'wiskunde', 'lessonHour' => '2', 'movedAt' => '2026-10-05T07:00:00Z'])
+			actual: (new TimetableDayNotice())->sentence(session: ['title' => 'wiskunde', 'lessonHour' => '2', 'movedAt' => '2026-10-05T07:00:00Z'])
 		);
 		self::assertSame(
 			expected: 'Het 3e uur CKV vervalt.',
-			actual: TimetableDayNotice::sentence(session: ['title' => 'CKV', 'lessonHour' => 3, 'lifecycle' => 'cancelled'])
+			actual: (new TimetableDayNotice())->sentence(session: ['title' => 'CKV', 'lessonHour' => 3, 'lifecycle' => 'cancelled'])
 		);
 		self::assertSame(
 			expected: 'Biologie zit het 1e uur in BIO-lab.',
-			actual: TimetableDayNotice::sentence(session: ['title' => 'Biologie', 'lessonHour' => 1, 'location' => 'BIO-lab', 'changeReasonKind' => 'room'])
+			actual: (new TimetableDayNotice())->sentence(session: ['title' => 'Biologie', 'lessonHour' => 1, 'location' => 'BIO-lab', 'changeReasonKind' => 'room'])
 		);
 		self::assertSame(
 			expected: 'Het 1e uur biologie vervalt. Muziek vandaag vervalt.',
-			actual: TimetableDayNotice::text(
+			actual: (new TimetableDayNotice())->text(
 				sessions: [
 					['title' => 'Muziek', 'lifecycle' => 'cancelled'],
 					['title' => 'Biologie', 'lessonHour' => 1, 'startsAt' => '2026-10-05T08:30:00+02:00', 'lifecycle' => 'cancelled'],

@@ -224,7 +224,7 @@ class CredentialReissueService implements CredentialReissueServiceInterface {
 
 		// A certificate taken over from the previous system is not learniq's
 		// to sign (credentials-migrate-with-validity D2): left, not failed.
-		if (CredentialSigningService::isMigrated(credential: $credential) === true) {
+		if ((new CredentialOrigin())->isMigrated(credential: $credential) === true) {
 			return 'skipped';
 		}
 

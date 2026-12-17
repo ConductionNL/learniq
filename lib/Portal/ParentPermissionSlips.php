@@ -188,7 +188,7 @@ class ParentPermissionSlips {
 	 * @spec openspec/changes/archive/2026-11-24-permission-slips
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-guardian-overview-holds-only-what-the-board-shows
 	 */
-	public static function tasksBlock(): array {
+	public function tasksBlock(): array {
 		return [
 			'type' => 'tasks',
 			'display' => 'highlight',

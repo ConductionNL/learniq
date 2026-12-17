@@ -35,7 +35,7 @@ namespace OCA\Learniq\Kernel\Contracts;
  *
  * @spec exclude Structural contract, no functional requirement.
  */
-interface WalletRevocationPropagationServiceInterface {
+interface WalletRevocationPropagationInterface {
 
 	/**
 	 * Propagate a revocation to any outstanding wallet offer, best-effort.

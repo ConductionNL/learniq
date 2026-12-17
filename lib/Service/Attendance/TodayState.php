@@ -57,7 +57,7 @@ final class TodayState {
 	 *
 	 * @spec openspec/specs/pupil-dossier/spec.md#requirement-the-pupil-list-shows-what-the-school-kind-acts-on-and-its-saved-views-count
 	 */
-	public static function of(array $marks, ?array $report): string {
+	public function stateOf(array $marks, ?array $report): string {
 		if ($report !== null) {
 			return match ($report['reasonKind'] ?? null) {
 				'illness' => self::REPORTED_ILL,
@@ -73,11 +73,11 @@ final class TodayState {
 
 		$latest = $marks[count($marks) - 1];
 		return match ($latest['status']) {
-			'absent-excused', 'absent-unexcused' => self::absenceOf(mark: $latest),
+			'absent-excused', 'absent-unexcused' => $this->absenceOf(mark: $latest),
 			'left-early' => self::ABSENT,
-			default => self::presenceOf(marks: $marks),
+			default => $this->presenceOf(marks: $marks),
 		};
-	}//end of()
+	}//end stateOf()
 
 	/**
 	 * Until what time of day the covering absence report keeps the pupil away,
@@ -89,7 +89,7 @@ final class TodayState {
 	 *
 	 * @spec openspec/changes/archive/2026-11-29-learner-list-and-page-follow-the-boards/tasks.md#T1
 	 */
-	public static function untilOf(?array $report): ?string {
+	public function untilOf(?array $report): ?string {
 		$until = ($report['untilTime'] ?? null);
 		if (is_string($until) === false || preg_match('/^([01]\d|2[0-3]):[0-5]\d$/', $until) !== 1) {
 			return null;
@@ -105,7 +105,7 @@ final class TodayState {
 	 *
 	 * @return string
 	 */
-	private static function absenceOf(array $mark): string {
+	private function absenceOf(array $mark): string {
 		return match ($mark['absenceReasonKind'] ?? null) {
 			'illness' => self::REPORTED_ILL,
 			'appointment' => self::APPOINTMENT,
@@ -120,7 +120,7 @@ final class TodayState {
 	 *
 	 * @return string
 	 */
-	private static function presenceOf(array $marks): string {
+	private function presenceOf(array $marks): string {
 		foreach ($marks as $mark) {
 			if ($mark['status'] === 'late') {
 				return self::LATE;
