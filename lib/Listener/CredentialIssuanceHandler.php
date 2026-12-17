@@ -442,23 +442,40 @@ class CredentialIssuanceHandler implements IEventListener {
 		);
 
 		foreach ($rules as $rule) {
-			$data = $rule;
-			if (is_object($rule) === true && method_exists($rule, 'jsonSerialize') === true) {
-				$data = $rule->jsonSerialize();
-			}
-
-			if (is_array($data) === false || ($data['slug'] ?? null) !== $slug || ($data['lifecycle'] ?? '') !== 'published') {
-				continue;
-			}
-
-			$months = (int)($data['renewalCycleMonths'] ?? self::DEFAULT_RENEWAL_CYCLE_MONTHS);
-			if ($months > 0) {
+			$months = $this->publishedCycle(rule: $rule, slug: $slug);
+			if ($months !== null) {
 				return $months;
 			}
 		}
 
 		return null;
 	}//end renewalCycleMonths()
+
+	/**
+	 * The renewal cycle of one rule when it is the published rule with this slug, else null.
+	 *
+	 * @param mixed  $rule The rule, an array or an object that serialises to one.
+	 * @param string $slug The rule's slug.
+	 *
+	 * @return int|null The cycle in months, or null when this rule does not apply.
+	 */
+	private function publishedCycle(mixed $rule, string $slug): ?int {
+		$data = $rule;
+		if (is_object($rule) === true && method_exists($rule, 'jsonSerialize') === true) {
+			$data = $rule->jsonSerialize();
+		}
+
+		if (is_array($data) === false || ($data['slug'] ?? null) !== $slug || ($data['lifecycle'] ?? '') !== 'published') {
+			return null;
+		}
+
+		$months = (int)($data['renewalCycleMonths'] ?? self::DEFAULT_RENEWAL_CYCLE_MONTHS);
+		if ($months > 0) {
+			return $months;
+		}
+
+		return null;
+	}//end publishedCycle()
 
 	/**
 	 * A moment some whole months later, kept on the last day of a shorter month.
