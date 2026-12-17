@@ -112,6 +112,10 @@ class QtiImportController extends Controller {
 	 * @return JSONResponse JSON with created item UUIDs and count, or an error.
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-annotate-scholiq/tasks.md#task-4
+	 *
+	 * @no-admin-idor-exempt the guard is admitImporter() -> ImportCaller::admit(), which the checker does not
+	 *     resolve (built with new): ActionAuthService::requireAction('qti.import') throws 403 before anything is read or
+	 *     written, and items are written scoped to the caller's tenant.
 	 */
 	#[NoAdminRequired]
 	public function import(string $itemBankId = ''): JSONResponse {
