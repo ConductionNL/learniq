@@ -37,7 +37,6 @@ const DECLARED = [
 	'XapiStatementsMenu',
 	'Rollover',
 	'DataExchange',
-	'FeaturesRoadmapMenu',
 ]
 /** Entries the manifest marks `section: "settings"` itself (the requirement lets those flags stay). */
 const FLAGGED = ['ReportsMenu', 'FlowsMenu']
@@ -46,7 +45,6 @@ const ADMIN_ONLY = [
 	'XapiStatementsMenu',
 	'Rollover',
 	'DataExchange',
-	'FeaturesRoadmapMenu',
 	'FlowsMenu',
 ]
 
