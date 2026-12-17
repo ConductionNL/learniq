@@ -267,10 +267,10 @@ class ConferenceSlotBookingStamp implements IEventListener {
 	 */
 	private function bookSlot(string $slotId, array $booking): array {
 		$round = $this->roundOfSlot(slotId: $slotId);
-		$booker  = 'guardian';
-		if ($booking['guardianRef'] === '') {
-			$booker = 'pupil';
-		}
+		$booker  = match ($booking['guardianRef']) {
+			''      => 'pupil',
+			default => 'guardian',
+		};
 
 		$refusal = $this->roundRefusal(round: $round, childRef: $booking['learnerRef'], booker: $booker);
 		if ($refusal !== null) {

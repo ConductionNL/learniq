@@ -72,6 +72,9 @@ final class SchemaWriteReader {
 	 *
 	 * @return bool
 	 *
+	 * @phpstan-assert-if-true ObjectCreatingEvent|ObjectUpdatingEvent $event
+	 * @psalm-assert-if-true ObjectCreatingEvent|ObjectUpdatingEvent $event
+	 *
 	 * @spec exclude Listener plumbing, not a behavioural requirement.
 	 */
 	private function isOpenWrite(Event $event): bool {
