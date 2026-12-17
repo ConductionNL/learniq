@@ -264,9 +264,7 @@ class PortalEmployerBookings implements PortalEmployerBookingsInterface {
 	#[\Override]
 	public function substituteParticipant(string $organisationRef, array $body): PortalOutcome {
 		$substituteRef = $this->text(value: ($body['substituteRef'] ?? null));
-		if ($substituteRef === '' || ($this->text(value: ($body['enrolmentId'] ?? null)) === ''
-			&& ($this->text(value: ($body['bookingRef'] ?? null)) === '' || $this->text(value: ($body['learnerRef'] ?? null)) === ''))
-		) {
+		if ($this->isIncompleteSubstitution(body: $body) === true) {
 			return new PortalOutcome(status: 422, body: ['error' => 'incomplete'], reason: 'incomplete');
 		}
 
@@ -302,6 +300,28 @@ class PortalEmployerBookings implements PortalEmployerBookingsInterface {
 			}
 		);
 	}//end substituteParticipant()
+
+	/**
+	 * Whether a substitution request lacks the substitute, or names the replaced
+	 * participant neither by `enrolmentId` nor by `bookingRef` with `learnerRef`.
+	 *
+	 * @param array<string, mixed> $body The request.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-an-employer-sends-a-colleague-in-place-of-a-participant-before-the-deadline
+	 */
+	private function isIncompleteSubstitution(array $body): bool {
+		if ($this->text(value: ($body['substituteRef'] ?? null)) === '') {
+			return true;
+		}
+
+		if ($this->text(value: ($body['enrolmentId'] ?? null)) !== '') {
+			return false;
+		}
+
+		return $this->text(value: ($body['bookingRef'] ?? null)) === '' || $this->text(value: ($body['learnerRef'] ?? null)) === '';
+	}//end isIncompleteSubstitution()
 
 	/**
 	 * The booking and the replaced participant a substitution names: given
