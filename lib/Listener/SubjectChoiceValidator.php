@@ -216,10 +216,11 @@ class SubjectChoiceValidator implements IEventListener {
 		$plan = $this->fetchPlan(curriculumPlanId: $curriculumPlanId);
 		$rules = $this->arrayOrEmpty(value: $plan['electiveRules'] ?? null);
 
+		$checks = new ElectiveRuleChecks();
 		$errors = array_merge(
-			$this->checkMinMax(rules: $rules, selected: $selected),
-			$this->checkMandatoryCombinations(rules: $rules, selected: $selected),
-			$this->checkMutuallyExclusive(rules: $rules, selected: $selected),
+			$checks->minMax(rules: $rules, selected: $selected),
+			$checks->mandatoryCombinations(rules: $rules, selected: $selected),
+			$checks->mutuallyExclusive(rules: $rules, selected: $selected),
 			$this->checkCapacity(
 				rules: $rules,
 				choice: [
@@ -268,106 +269,6 @@ class SubjectChoiceValidator implements IEventListener {
 
 		return [];
 	}//end arrayOrEmpty()
-
-	/**
-	 * MinElectives/maxElectives check.
-	 *
-	 * @param array<string,mixed> $rules electiveRules block.
-	 * @param array<int,mixed> $selected selectedElectiveCourseIds.
-	 *
-	 * @return string[]
-	 */
-	private function checkMinMax(array $rules, array $selected): array {
-		$errors = [];
-		$count = count($selected);
-
-		$min = $rules['minElectives'] ?? null;
-		if (is_int($min) === true && $count < $min) {
-			$errors[] = sprintf('At least %d elective(s) required (selected %d).', $min, $count);
-		}
-
-		$max = $rules['maxElectives'] ?? null;
-		if (is_int($max) === true && $count > $max) {
-			$errors[] = sprintf('At most %d elective(s) allowed (selected %d).', $max, $count);
-		}
-
-		return $errors;
-	}//end checkMinMax()
-
-	/**
-	 * MandatoryCombinations check — every named combination must be selected in full.
-	 *
-	 * @param array<string,mixed> $rules electiveRules block.
-	 * @param array<int,mixed> $selected selectedElectiveCourseIds.
-	 *
-	 * @return string[]
-	 */
-	private function checkMandatoryCombinations(array $rules, array $selected): array {
-		$errors = [];
-		$combinations = $rules['mandatoryCombinations'] ?? [];
-		if (is_array($combinations) === false) {
-			return $errors;
-		}
-
-		foreach ($combinations as $combination) {
-			$error = self::combinationError(combination: $combination, selected: $selected);
-			if ($error !== null) {
-				$errors[] = $error;
-			}
-		}
-
-		return $errors;
-	}//end checkMandatoryCombinations()
-
-	/**
-	 * What one mandatory combination misses, or null when it is selected in full or is no combination.
-	 *
-	 * @param mixed            $combination The named combination.
-	 * @param array<int,mixed> $selected    selectedElectiveCourseIds.
-	 *
-	 * @return string|null
-	 */
-	private static function combinationError(mixed $combination, array $selected): ?string {
-		if (is_array($combination) === false || count($combination) === 0) {
-			return null;
-		}
-
-		$missing = array_values(array_diff($combination, $selected));
-		if (count($missing) > 0) {
-			return sprintf('Mandatory combination not fully selected: missing %s.', implode(', ', $missing));
-		}
-
-		return null;
-	}//end combinationError()
-
-	/**
-	 * MutuallyExclusive check — at most one course per named set.
-	 *
-	 * @param array<string,mixed> $rules electiveRules block.
-	 * @param array<int,mixed> $selected selectedElectiveCourseIds.
-	 *
-	 * @return string[]
-	 */
-	private function checkMutuallyExclusive(array $rules, array $selected): array {
-		$errors = [];
-		$groups = $rules['mutuallyExclusive'] ?? [];
-		if (is_array($groups) === false) {
-			return $errors;
-		}
-
-		foreach ($groups as $group) {
-			if (is_array($group) === false) {
-				continue;
-			}
-
-			$chosen = array_values(array_intersect($group, $selected));
-			if (count($chosen) > 1) {
-				$errors[] = sprintf('Mutually exclusive courses selected together: %s.', implode(', ', $chosen));
-			}
-		}
-
-		return $errors;
-	}//end checkMutuallyExclusive()
 
 	/**
 	 * CapacityByCourseId check — counts sibling approved/locked SubjectChoice rows.
