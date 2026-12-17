@@ -43,7 +43,7 @@ class PupilInitials {
 	 *
 	 * @spec openspec/changes/archive/2026-11-29-learner-list-and-page-follow-the-boards/tasks.md#T3
 	 */
-	public function of(array $profile, string $name): string {
+	public function initials(array $profile, string $name): string {
 		$given = trim((string)($profile['givenName'] ?? ''));
 		$family = preg_split('/\s+/', trim((string)($profile['familyName'] ?? '')), -1, PREG_SPLIT_NO_EMPTY);
 		if ($given === '' || $family === false || $family === []) {
@@ -61,7 +61,7 @@ class PupilInitials {
 		}
 
 		return $initials;
-	}//end of()
+	}//end initials()
 
 	/**
 	 * The given name and last family name part read from a full name.

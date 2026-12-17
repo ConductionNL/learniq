@@ -94,7 +94,7 @@ final class PupilPage {
 
 		return [
 			'name' => $name,
-			'initials' => (new PupilInitials())->of(profile: $profile, name: $name),
+			'initials' => (new PupilInitials())->initials(profile: $profile, name: $name),
 			'statePill' => $this->statePill(todayState: $todayState, flags: $flags),
 			'group' => (string)($cohort['name'] ?? ''),
 			'age' => $age,
@@ -346,7 +346,7 @@ final class PupilPage {
 			$guardians[] = [
 				'id'        => (string)($profile['id'] ?? ($profile['uuid'] ?? '')),
 				'name'      => $name,
-				'initials'  => (new PupilInitials())->of(profile: $profile, name: $name),
+				'initials'  => (new PupilInitials())->initials(profile: $profile, name: $name),
 				'userId'    => $this->stringOrNull(value: ($profile['ncUserId'] ?? null)),
 				'authority' => $authority,
 			];
