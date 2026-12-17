@@ -50,11 +50,7 @@ final class SchemaWriteReader {
 	 * @spec exclude Listener plumbing, not a behavioural requirement.
 	 */
 	public function read(Event $event, ListenerSchemaResolverInterface $schemaResolver): ?SchemaWrite {
-		if ($event instanceof ObjectCreatingEvent === false && $event instanceof ObjectUpdatingEvent === false) {
-			return null;
-		}
-
-		if ($event->isPropagationStopped() === true) {
+		if ($this->isOpenWrite(event: $event) === false) {
 			return null;
 		}
 
@@ -68,4 +64,18 @@ final class SchemaWriteReader {
 
 		return new SchemaWrite(event: $event, slug: $slug);
 	}//end read()
+
+	/**
+	 * Whether the event is an object create or update that no listener has stopped.
+	 *
+	 * @param Event $event The dispatched event.
+	 *
+	 * @return bool
+	 *
+	 * @spec exclude Listener plumbing, not a behavioural requirement.
+	 */
+	private function isOpenWrite(Event $event): bool {
+		return ($event instanceof ObjectCreatingEvent || $event instanceof ObjectUpdatingEvent)
+			&& $event->isPropagationStopped() === false;
+	}//end isOpenWrite()
 }//end class
