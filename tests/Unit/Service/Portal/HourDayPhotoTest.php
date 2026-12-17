@@ -22,7 +22,7 @@ declare(strict_types=1);
 namespace OCA\Learniq\Tests\Unit\Service\Portal;
 
 use OCA\Learniq\Controller\PortalHourDayController;
-use OCA\Learniq\Portal\StudentPortalPages;
+use OCA\Learniq\Portal\StudentBpvPages;
 use OCA\Learniq\Service\Portal\HourDayPhoto;
 use OCA\Learniq\Service\Portal\PortalOutcome;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -222,7 +222,7 @@ class HourDayPhotoTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheDayFormAsksForOnePhotoTheReceiverReads(): void {
-		$action = (new StudentPortalPages())->hourDayAction();
+		$action = (new StudentBpvPages())->hourDayAction();
 
 		self::assertSame(
 			expected: ['field' => PortalHourDayController::PHOTO_FIELD, 'max' => 1, 'maxBytes' => HourDayPhoto::MAX_BYTES, 'label' => 'Add a photo'],
