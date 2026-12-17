@@ -32,6 +32,7 @@ namespace OCA\Learniq\Controller;
 
 use OCA\Learniq\Kernel\AppIdentity;
 use OCA\Learniq\Service\Today\FirstTodayCard;
+use OCA\Learniq\Service\Today\FirstTodayHeadReads;
 use OCA\Learniq\Service\Today\FirstTodayService;
 use OCA\Learniq\Service\Today\MentorSignalsService;
 use OCP\AppFramework\Controller;
@@ -58,6 +59,7 @@ class TodayFirstController extends Controller {
 	 * @param FirstTodayService         $firstToday  The First today rules; it logs a failed read.
 	 * @param IL10N                     $l10n        Translations.
 	 * @param MentorSignalsService      $signals     Signals in my class; it logs a failed read.
+	 * @param FirstTodayHeadReads       $head        The lists beside the card; it logs a failed read.
 	 *
 	 * @return void
 	 */
@@ -67,6 +69,7 @@ class TodayFirstController extends Controller {
 		private readonly FirstTodayService $firstToday,
 		private readonly IL10N $l10n,
 		private readonly MentorSignalsService $signals,
+		private readonly FirstTodayHeadReads $head,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
@@ -124,7 +127,7 @@ class TodayFirstController extends Controller {
 	#[NoAdminRequired]
 	public function bpvHours(): JSONResponse {
 		return $this->answer(
-			read: fn (IUser $user): ?array => $this->firstToday->hoursPerCompanyFor(user: $user),
+			read: fn (IUser $user): ?array => $this->head->hoursPerCompanyFor(user: $user),
 			failed: $this->l10n->t('The BPV hours on Today could not be read. Try again.')
 		);
 	}//end bpvHours()
@@ -191,7 +194,7 @@ class TodayFirstController extends Controller {
 	#[NoAdminRequired]
 	public function dropped(): JSONResponse {
 		return $this->answer(
-			read: fn (IUser $user): ?array => $this->firstToday->droppedFor(user: $user, l10n: $this->l10n),
+			read: fn (IUser $user): ?array => $this->head->droppedFor(user: $user, l10n: $this->l10n),
 			failed: $this->l10n->t('The cancelled lessons could not be read. Try again.')
 		);
 	}//end dropped()
@@ -211,7 +214,7 @@ class TodayFirstController extends Controller {
 	#[NoAdminRequired]
 	public function toReport(): JSONResponse {
 		return $this->answer(
-			read: fn (IUser $user): ?array => $this->firstToday->toReportFor(user: $user, l10n: $this->l10n),
+			read: fn (IUser $user): ?array => $this->head->toReportFor(user: $user, l10n: $this->l10n),
 			failed: $this->l10n->t('The pupils to report could not be read. Try again.')
 		);
 	}//end toReport()
@@ -230,7 +233,7 @@ class TodayFirstController extends Controller {
 	#[NoAdminRequired]
 	public function perYear(): JSONResponse {
 		return $this->answer(
-			read: fn (IUser $user): ?array => $this->firstToday->perYearFor(user: $user, l10n: $this->l10n),
+			read: fn (IUser $user): ?array => $this->head->perYearFor(user: $user, l10n: $this->l10n),
 			failed: $this->l10n->t('Absence and results per year could not be read. Try again.')
 		);
 	}//end perYear()
@@ -265,7 +268,7 @@ class TodayFirstController extends Controller {
 	#[NoAdminRequired]
 	public function groupDay(): JSONResponse {
 		return $this->answer(
-			read: fn (IUser $user): ?array => $this->firstToday->groupDayFor(user: $user, l10n: $this->l10n),
+			read: fn (IUser $user): ?array => $this->head->groupDayFor(user: $user, l10n: $this->l10n),
 			failed: $this->l10n->t('The day of your mentor group could not be read. Try again.')
 		);
 	}//end groupDay()

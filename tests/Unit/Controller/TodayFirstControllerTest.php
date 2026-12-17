@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace OCA\Learniq\Tests\Unit\Controller;
 
 use OCA\Learniq\Controller\TodayFirstController;
+use OCA\Learniq\Service\Today\FirstTodayHeadReads;
 use OCA\Learniq\Service\Today\FirstTodayService;
 use OCA\Learniq\Service\Today\MentorSignalsService;
 use OCP\AppFramework\Http;
@@ -40,7 +41,7 @@ class TodayFirstControllerTest extends TestCase {
 	 * @return TodayFirstController
 	 */
 	private function controller(
-		FirstTodayService $service,
+		FirstTodayService|FirstTodayHeadReads $service,
 		bool $signedIn=true,
 		array $params=[],
 		?MentorSignalsService $signals=null
@@ -58,12 +59,23 @@ class TodayFirstControllerTest extends TestCase {
 		$request = $this->createMock(originalClassName: IRequest::class);
 		$request->method('getParam')->willReturnCallback(static fn (string $key, mixed $default=null): mixed => ($params[$key] ?? $default));
 
+		$head = $service;
+		if ($service instanceof FirstTodayHeadReads === false) {
+			$head = $this->createMock(originalClassName: FirstTodayHeadReads::class);
+		}
+
+		$first = $service;
+		if ($service instanceof FirstTodayService === false) {
+			$first = $this->createMock(originalClassName: FirstTodayService::class);
+		}
+
 		return new TodayFirstController(
 			request: $request,
 			userSession: $session,
-			firstToday: $service,
+			firstToday: $first,
 			l10n: $l10n,
-			signals: $signals ?? $this->createMock(originalClassName: MentorSignalsService::class)
+			signals: $signals ?? $this->createMock(originalClassName: MentorSignalsService::class),
+			head: $head
 		);
 	}//end controller()
 
@@ -207,18 +219,18 @@ class TodayFirstControllerTest extends TestCase {
 	 */
 	public function testBpvHoursAnswersTheCompaniesOr401Or503(): void {
 		$companies = ['companies' => [['company' => 'Van Dijk Machinebouw', 'students' => 2, 'weeks' => 2, 'hours' => 56.0]]];
-		$service = $this->createMock(originalClassName: FirstTodayService::class);
+		$service = $this->createMock(originalClassName: FirstTodayHeadReads::class);
 		$service->expects(self::once())->method('hoursPerCompanyFor')->with(self::isInstanceOf(className: IUser::class))->willReturn($companies);
 
 		$response = $this->controller(service: $service)->bpvHours();
 		self::assertSame(expected: Http::STATUS_OK, actual: $response->getStatus());
 		self::assertSame(expected: $companies, actual: $response->getData());
 
-		$none = $this->createMock(originalClassName: FirstTodayService::class);
+		$none = $this->createMock(originalClassName: FirstTodayHeadReads::class);
 		$none->expects(self::never())->method('hoursPerCompanyFor');
 		self::assertSame(expected: Http::STATUS_UNAUTHORIZED, actual: $this->controller(service: $none, signedIn: false)->bpvHours()->getStatus());
 
-		$failed = $this->createMock(originalClassName: FirstTodayService::class);
+		$failed = $this->createMock(originalClassName: FirstTodayHeadReads::class);
 		$failed->method('hoursPerCompanyFor')->willReturn(null);
 		$response = $this->controller(service: $failed)->bpvHours();
 		self::assertSame(expected: Http::STATUS_SERVICE_UNAVAILABLE, actual: $response->getStatus());
@@ -289,7 +301,8 @@ class TodayFirstControllerTest extends TestCase {
 	 */
 	public function testAWordedListAnswersTheReadOr401Or503(string $endpoint, string $read, string $failed): void {
 		$rows    = ['rows' => [['id' => $endpoint]], 'total' => 1];
-		$service = $this->createMock(originalClassName: FirstTodayService::class);
+		$class   = (in_array($read, ['droppedFor', 'toReportFor', 'perYearFor', 'groupDayFor'], true) === true) ? FirstTodayHeadReads::class : FirstTodayService::class;
+		$service = $this->createMock(originalClassName: $class);
 		$service->expects(self::exactly(count: 2))->method($read)
 			->with(self::isInstanceOf(className: IUser::class), self::isInstanceOf(className: IL10N::class))
 			->willReturnOnConsecutiveCalls($rows, null);
@@ -303,7 +316,7 @@ class TodayFirstControllerTest extends TestCase {
 		self::assertSame(expected: Http::STATUS_SERVICE_UNAVAILABLE, actual: $response->getStatus());
 		self::assertSame(expected: ['error' => $failed], actual: $response->getData());
 
-		$none = $this->createMock(originalClassName: FirstTodayService::class);
+		$none = $this->createMock(originalClassName: $class);
 		$none->expects(self::never())->method($read);
 		$response = $this->controller(service: $none, signedIn: false)->$endpoint();
 		self::assertSame(expected: Http::STATUS_UNAUTHORIZED, actual: $response->getStatus());

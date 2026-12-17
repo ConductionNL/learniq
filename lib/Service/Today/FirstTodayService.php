@@ -32,7 +32,6 @@ use OCA\Learniq\Kernel\Contracts\SegmentServiceInterface;
 use OCP\IL10N;
 use OCP\IUser;
 use Psr\Log\LoggerInterface;
-use Throwable;
 
 /**
  * Answers the First today card for a user.
@@ -40,6 +39,8 @@ use Throwable;
  * @spec openspec/changes/archive/2026-11-25-today-first-per-school-role/specs/dashboard/spec.md#requirement-today-shows-one-first-today-card-per-role-from-the-roles-ordered-rules
  */
 class FirstTodayService {
+
+	use GuardedRead;
 
 	/**
 	 * The ordered rules per role.
@@ -339,151 +340,6 @@ class FirstTodayService {
 	}//end leaveFor()
 
 	/**
-	 * The lessons of today that are cancelled, one row per teacher, for a head's Today (board vaartveld/LqRoleC,
-	 * Lesuitval vandaag).
-	 *
-	 * Read with the reader's own rights over every group she may open, so a head reads the whole school and a
-	 * teacher only her own groups. Null when the read failed, so the page says so instead of showing no lessons.
-	 *
-	 * @param IUser $user The reader.
-	 * @param IL10N $l10n The reader's language.
-	 *
-	 * @return array{rows: list<array<string, string|int>>, hours: int, teachers: int}|null
-	 *
-	 * @spec openspec/specs/dashboard/spec.md#requirement-a-heads-today-lists-the-lessons-cancelled-today-per-teacher
-	 */
-	public function droppedFor(IUser $user, IL10N $l10n): ?array {
-		return $this->guarded(
-			failure: 'The lessons cancelled today could not be read',
-			read: function () use ($user, $l10n): ?array {
-				$context = $this->reader->contextFor(user: $user);
-
-				return (new LessonsDroppedToday(l10n: $l10n))->rows(
-					groups: $this->reader->droppedGroupsToday(context: $context),
-					staff: $this->reader->staffByUser()
-				);
-			}
-		);
-	}//end droppedFor()
-
-	/**
-	 * The pupils the school must still report to the attendance officer, for a head's Today (board
-	 * vaartveld/LqRoleC, Te melden bij leerplicht).
-	 *
-	 * The attendance flags are read with the reader's own rights; the pupils' names and groups without them (only
-	 * those four fields, only for the flags she could read). Null when the read failed, so the page says so instead
-	 * of showing nobody.
-	 *
-	 * @param IUser $user The reader.
-	 * @param IL10N $l10n The reader's language.
-	 *
-	 * @return array{rows: list<array<string, mixed>>, pupils: int}|null
-	 *
-	 * @spec openspec/specs/dashboard/spec.md#requirement-a-heads-today-lists-the-pupils-to-report-to-the-attendance-officer
-	 */
-	public function toReportFor(IUser $user, IL10N $l10n): ?array {
-		return $this->guarded(
-			failure: 'The pupils to report on Today could not be read',
-			read: function () use ($user, $l10n): ?array {
-				$context = $this->reader->contextFor(user: $user);
-				$flags   = $this->reader->rows(schema: 'attendance-flag', filters: ['lifecycle' => ['open', 'in-handling']]);
-				$pupils  = array_map(static fn (array $flag): string => (string)($flag['learnerId'] ?? ''), $flags);
-
-				return (new AbsenceToReport(l10n: $l10n))->rows(
-					flags: $flags,
-					pupils: $this->names->pupilNamesByUser(userIds: $pupils),
-					staff: $this->reader->staffByUser(),
-					zone: $context->zone()
-				);
-			}
-		);
-	}//end toReportFor()
-
-	/**
-	 * Absence and results per year of a programme, for a head's Today (board vaartveld/LqRoleC, Afwezigheid en
-	 * resultaten per leerjaar).
-	 *
-	 * Over the groups the reader may open (as the head's tiles count them): present today, lesson hours without
-	 * notice over four weeks, the average of the current final grades and the pupils with three or more
-	 * insufficient final grades. Null when the read failed.
-	 *
-	 * @param IUser $user The reader.
-	 * @param IL10N $l10n The reader's language.
-	 *
-	 * @return array{rows: list<array<string, mixed>>}|null
-	 *
-	 * @spec openspec/specs/dashboard/spec.md#requirement-a-heads-today-shows-absence-and-results-per-year
-	 */
-	public function perYearFor(IUser $user, IL10N $l10n): ?array {
-		return $this->guarded(
-			failure: 'Absence and results per year could not be read',
-			read: function () use ($user, $l10n): ?array {
-				$context    = $this->reader->contextFor(user: $user);
-				$groups     = $this->probe->groups(context: $context, own: false);
-				$pupils     = (new MentorGroupFacts())->pupils(groups: $groups);
-				$programmes = [];
-				foreach ($this->reader->rows(schema: 'programme') as $programme) {
-					$programmes[(string)($programme['id'] ?? ($programme['uuid'] ?? ''))] = $programme;
-				}
-
-				return (new YearOverview(l10n: $l10n))->rows(
-					groups: $groups,
-					programmes: $programmes,
-					unexcused: $this->reader->unexcusedOf(learnerIds: array_map('strval', array_keys($pupils))),
-					finalGrades: $this->reader->rows(schema: 'final-grade', filters: ['current' => true]),
-					fails: $this->reader->rows(schema: 'final-grade', filters: ['passed' => false]),
-					now: $context->now
-				);
-			}
-		);
-	}//end perYearFor()
-
-	/**
-	 * The lessons of today of the groups the signed-in mentor mentors that she should know about, for Today in my
-	 * mentor group: the ones she teaches, cancelled ones, moved ones and ones a substitute teaches.
-	 *
-	 * Null when the read failed, so the page says so instead of showing a quiet day.
-	 *
-	 * @param IUser $user The mentor.
-	 * @param IL10N $l10n The mentor's language.
-	 *
-	 * @return array{rows: list<array<string, mixed>>, groupName: string}|null
-	 *
-	 * @spec openspec/specs/dashboard/spec.md#requirement-a-mentors-today-lists-what-happens-in-her-mentor-groups-lessons-today
-	 */
-	public function groupDayFor(IUser $user, IL10N $l10n): ?array {
-		return $this->guarded(
-			failure: 'Today in my mentor group could not be read',
-			read: function () use ($user, $l10n): ?array {
-				$context = $this->reader->contextFor(user: $user);
-				$uid = $context->uid();
-				$groups = [];
-				$learnerIds = [];
-				foreach ($this->reader->groupsToday(context: $context, own: false, withCancelled: true) as $group) {
-					$cohort = (array)($group['cohort'] ?? []);
-					if (($cohort['mentorId'] ?? null) !== $uid) {
-						continue;
-					}
-
-					$group['subjectTeachers'] = $this->reader->subjectTeachersOf(cohortId: (string)($cohort['id'] ?? ($cohort['uuid'] ?? '')));
-					$groups[] = $group;
-					foreach ((array)($cohort['learnerIds'] ?? []) as $learnerId) {
-						if (is_string($learnerId) === true && $learnerId !== '') {
-							$learnerIds[$learnerId] = $learnerId;
-						}
-					}
-				}
-
-				return (new GroupDayToday(l10n: $l10n))->rows(
-					groups: $groups,
-					profiles: $this->reader->profilesOf(learnerIds: array_values($learnerIds)),
-					uid: $uid
-				);
-			}
-		);
-	}//end groupDayFor()
-
-	/**
 	 * The teacher's own groups of today, each with its subject teachers per course.
 	 *
 	 * @param TodayContext $context The teacher and now.
@@ -500,38 +356,6 @@ class FirstTodayService {
 
 		return $groups;
 	}//end ownGroups()
-
-	/**
-	 * The hours of the user's BPV students that wait for their company, per company, or null when they could not be read.
-	 *
-	 * @param IUser $user The caller, as school coach.
-	 *
-	 * @return array<string, mixed>|null `companies`, the longest waiting first (PlacementFacts::hoursPerCompany()).
-	 *
-	 * @spec openspec/specs/bpv/spec.md#requirement-the-bpv-begeleiders-today-gathers-her-students
-	 */
-	public function hoursPerCompanyFor(IUser $user): ?array {
-		return $this->guarded(
-			failure: 'The BPV hours on Today could not be read',
-			read: function () use ($user): ?array {
-				$context = $this->reader->contextFor(user: $user);
-				$placements = $this->reader->rows(schema: 'bpv-placement', filters: ['schoolCoachId' => $context->uid()]);
-				if ($placements === []) {
-					return ['companies' => []];
-				}
-
-				return [
-					'companies' => (new PlacementFacts())->hoursPerCompany(
-						bpv: [
-							'placements' => $placements,
-							'weeks' => $this->reader->rows(schema: 'bpv-hour-week', filters: ['lifecycle' => 'submitted']),
-						],
-						context: $context
-					),
-				];
-			}
-		);
-	}//end hoursPerCompanyFor()
 
 	/**
 	 * What waits for the exam committee: the results to establish per sitting and the open items, or null when they could not be read.
@@ -591,23 +415,4 @@ class FirstTodayService {
 		);
 	}//end roleOf()
 
-	/**
-	 * Run a read; a failure is logged and read as null, so the page says so.
-	 *
-	 * @param string                        $failure What could not be read, for the log line.
-	 * @param callable(): array<string, mixed>|null $read The read.
-	 *
-	 * @return array<string, mixed>|null
-	 */
-	private function guarded(string $failure, callable $read): ?array {
-		try {
-			return $read();
-		} catch (Throwable $exception) {
-			$this->logger->error(
-				'[FirstTodayService] ' . $failure . ': {msg}',
-				['msg' => $exception->getMessage(), 'exception' => $exception]
-			);
-			return null;
-		}
-	}//end guarded()
 }//end class
