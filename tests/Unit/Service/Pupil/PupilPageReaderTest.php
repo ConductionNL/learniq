@@ -176,22 +176,6 @@ class PupilPageReaderTest extends TestCase {
 	}//end testOfPupilKeepsThePupilsRows()
 
 	/**
-	 * Visits are those of the asked placements; no placements reads nothing.
-	 *
-	 * @return void
-	 */
-	public function testVisitsOfThePlacements(): void {
-		$reader = $this->reader([['id' => 'v1', 'bpvPlacementId' => 'pl-1'], ['id' => 'v2', 'bpvPlacementId' => 'pl-9']]);
-
-		$this->assertSame([['id' => 'v1', 'bpvPlacementId' => 'pl-1']], $reader->visitsOf(placementIds: ['pl-1', '']));
-		$this->assertSame(['register' => 'learniq', 'schema' => 'bpv-visit', 'bpvPlacementId' => ['pl-1']], $this->queries[0][0]['filters']);
-
-		$this->queries = [];
-		$this->assertSame([], $reader->visitsOf(placementIds: ['']));
-		$this->assertSame([], $this->queries);
-	}//end testVisitsOfThePlacements()
-
-	/**
 	 * A group's rows come keyed by pupil, through one IN query with the
 	 * group's bound; a profile is matched on its user id, and rows of other
 	 * pupils or without a pupil are dropped.
@@ -275,57 +259,4 @@ class PupilPageReaderTest extends TestCase {
 		$this->assertFalse($this->queries[0][2]);
 	}//end testNonNumericScaleIdsNamesOnlyTheOtherKinds()
 
-	/**
-	 * Late marks are her rows with status late; another pupil's or another status are dropped.
-	 *
-	 * @return void
-	 */
-	public function testLateMarksOfKeepsHerLateRows(): void {
-		$reader = $this->reader([
-			['id' => 'a1', 'learnerId' => 'vera', 'status' => 'late'],
-			['id' => 'a2', 'learnerId' => 'vera', 'status' => 'present'],
-			['id' => 'a3', 'learnerId' => 'sem', 'status' => 'late'],
-			['id' => 'a4', 'status' => 'late'],
-		]);
-
-		$this->assertSame([['id' => 'a1', 'learnerId' => 'vera', 'status' => 'late']], $reader->lateMarksOf(learnerId: 'vera'));
-		$this->assertSame(['register' => 'learniq', 'schema' => 'attendance-record', 'learnerId' => 'vera', 'status' => 'late'], $this->queries[0][0]['filters']);
-	}//end testLateMarksOfKeepsHerLateRows()
-
-	/**
-	 * Published assignments are read with the group bound and only published rows are kept.
-	 *
-	 * @return void
-	 */
-	public function testPublishedAssignmentsKeepsOnlyPublishedRows(): void {
-		$reader = $this->reader([['id' => 'h1', 'lifecycle' => 'published'], ['id' => 'h2', 'lifecycle' => 'draft'], ['id' => 'h3']]);
-
-		$this->assertSame([['id' => 'h1', 'lifecycle' => 'published']], $reader->publishedAssignments());
-		$this->assertSame(['register' => 'learniq', 'schema' => 'assignment', 'lifecycle' => 'published'], $this->queries[0][0]['filters']);
-		$this->assertSame(5000, $this->queries[0][0]['limit']);
-	}//end testPublishedAssignmentsKeepsOnlyPublishedRows()
-
-	/**
-	 * Hand-ins are those on her profile or naming her; without a profile nothing is read.
-	 *
-	 * @return void
-	 */
-	public function testHandInsOfHerProfileOrNamingHer(): void {
-		$reader = $this->reader([
-			['id' => 'u1', 'learnerRef' => 'prof-vera'],
-			['id' => 'u2', 'learnerRef' => 'prof-sem', 'learnerIds' => ['sem', 'vera']],
-			['id' => 'u3', 'learnerRef' => 'prof-sem', 'learnerIds' => ['sem']],
-			['id' => 'u4'],
-		]);
-
-		$this->assertSame(
-			[['id' => 'u1', 'learnerRef' => 'prof-vera'], ['id' => 'u2', 'learnerRef' => 'prof-sem', 'learnerIds' => ['sem', 'vera']]],
-			$reader->handInsOf(learnerId: 'vera', profileId: 'prof-vera')
-		);
-		$this->assertSame(['register' => 'learniq', 'schema' => 'submission', 'learnerRef' => 'prof-vera'], $this->queries[0][0]['filters']);
-
-		$this->queries = [];
-		$this->assertSame([], $reader->handInsOf(learnerId: 'vera', profileId: ''));
-		$this->assertSame([], $this->queries);
-	}//end testHandInsOfHerProfileOrNamingHer()
 }//end class

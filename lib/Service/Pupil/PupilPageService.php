@@ -56,6 +56,7 @@ class PupilPageService implements PupilPageServiceInterface {
 	 * @param RollCallAccess    $access      Who may open which group.
 	 * @param TodayStateService $todayStates Today's state per pupil of a group.
 	 * @param PupilPageReader   $reader      The pupil's records.
+	 * @param PupilWorkReader   $work        Her work, late marks and placement visits.
 	 * @param NextStep          $nextStep    The "Wat nu?" rule.
 	 * @param IUserManager      $userManager Display names.
 	 * @param ITimeFactory      $time        Clock.
@@ -68,6 +69,7 @@ class PupilPageService implements PupilPageServiceInterface {
 		private readonly RollCallAccess $access,
 		private readonly TodayStateService $todayStates,
 		private readonly PupilPageReader $reader,
+		private readonly PupilWorkReader $work,
 		private readonly NextStep $nextStep,
 		private readonly IUserManager $userManager,
 		private readonly ITimeFactory $time,
@@ -109,7 +111,7 @@ class PupilPageService implements PupilPageServiceInterface {
 		$plans = $this->reader->ofPupil(schema: 'learning-plan', learnerId: $learnerId);
 		$placements = $this->reader->ofPupil(schema: 'bpv-placement', learnerId: $learnerId);
 		$placement = (new PupilPage())->runningPlacement(placements: $placements);
-		$visits = $this->reader->visitsOf(placementIds: array_map(fn (array $row): string => $this->reader->idOf(row: $row), $placements));
+		$visits = $this->work->visitsOf(placementIds: array_map(fn (array $row): string => $this->reader->idOf(row: $row), $placements));
 		$slots = $this->withGuardianNames(slots: $this->reader->ofPupil(schema: 'conference-slot', learnerId: $learnerId));
 
 		return [
@@ -121,8 +123,8 @@ class PupilPageService implements PupilPageServiceInterface {
 			'figures' => array_merge(
 				$this->figuresOf(learnerId: $learnerId, today: $today, zone: $zone),
 				(new PupilFigures())->homework(
-					assignments: $this->reader->publishedAssignments(),
-					submissions: $this->reader->handInsOf(learnerId: $learnerId, profileId: $this->reader->idOf(row: $profile)),
+					assignments: $this->work->publishedAssignments(),
+					submissions: $this->work->handInsOf(learnerId: $learnerId, profileId: $this->reader->idOf(row: $profile)),
 					profileId: $this->reader->idOf(row: $profile),
 					today: $today,
 					zone: $zone,
@@ -241,7 +243,7 @@ class PupilPageService implements PupilPageServiceInterface {
 			grades: $this->reader->ofPupil(schema: 'grade-entry', learnerId: $learnerId),
 			summary: $summary,
 			schoolDays: $schoolDays,
-			lateMarks: $this->reader->lateMarksOf(learnerId: $learnerId),
+			lateMarks: $this->work->lateMarksOf(learnerId: $learnerId),
 			l10n: $this->l10n,
 			zone: $zone,
 			skipScales: $this->reader->nonNumericScaleIds()
