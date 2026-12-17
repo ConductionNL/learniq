@@ -222,8 +222,8 @@ class AttendanceSummaryService implements AttendanceSummaryServiceInterface {
 	private function learnerFacts(array $state, array $given): array {
 		$records = $state['records'];
 		$learnerId = $given['learnerId'];
-		$tenantId = ($this->firstText(rows: $records, field: 'tenant_id') ?? $given['tenantId']);
-		$learnerRef = ($this->firstText(rows: $records, field: 'learnerRef') ?? $given['learnerRef']);
+		$tenantId = ((new AttendanceSummaryFacts())->firstText(rows: $records, field: 'tenant_id') ?? $given['tenantId']);
+		$learnerRef = ((new AttendanceSummaryFacts())->firstText(rows: $records, field: 'learnerRef') ?? $given['learnerRef']);
 		$teachers = $this->teachersOf(learnerId: $learnerId);
 		$mentor = $this->mentorOf(learnerId: $learnerId);
 		$today = $this->today();
@@ -260,19 +260,21 @@ class AttendanceSummaryService implements AttendanceSummaryServiceInterface {
 		$learnerRef = $facts['learnerRef'];
 		$teachers = $facts['teachers'];
 		$row = ($facts['existing'][$year] ?? null);
-		$rowMentor = $this->rowMentor(mentor: $facts['mentor'], row: $row);
+		$rowMentor = (new AttendanceSummaryFacts())->rowMentor(mentor: $facts['mentor'], row: $row);
 
 		$data = array_merge(
 			[
 				'learnerId' => $learnerId,
-				'learnerRef' => ($learnerRef ?? $this->text(value: ($row['learnerRef'] ?? null)) ?? $this->resolveRef(learnerId: $learnerId)),
+				'learnerRef' => ($learnerRef
+					?? (new AttendanceSummaryFacts())->text(value: ($row['learnerRef'] ?? null))
+					?? $this->resolveRef(learnerId: $learnerId)),
 				'schoolYear' => $year,
 			],
 			($facts['counts'][$year] ?? $this->calculator->emptyCounts()),
 			[
-				'teacherIds' => ($teachers ?? $this->storedTeachers(row: $row)),
+				'teacherIds' => ($teachers ?? (new AttendanceSummaryFacts())->storedTeachers(row: $row)),
 				'mentorId' => $rowMentor,
-				'tenant_id' => ($this->text(value: ($row['tenant_id'] ?? null)) ?? $facts['tenantId']),
+				'tenant_id' => ((new AttendanceSummaryFacts())->text(value: ($row['tenant_id'] ?? null)) ?? $facts['tenantId']),
 			],
 			($facts['windowFields'][$year] ?? [])
 		);
@@ -522,7 +524,7 @@ class AttendanceSummaryService implements AttendanceSummaryServiceInterface {
 		$byYear = [];
 		foreach ($rows as $row) {
 			$summary = $this->toRow(object: $row);
-			$year = $this->text(value: ($summary['schoolYear'] ?? null));
+			$year = (new AttendanceSummaryFacts())->text(value: ($summary['schoolYear'] ?? null));
 			if (($summary['learnerId'] ?? null) === $learnerId && $year !== null) {
 				$byYear[$year] = $summary;
 			}
@@ -610,23 +612,6 @@ class AttendanceSummaryService implements AttendanceSummaryServiceInterface {
 	}//end teachersOf()
 
 	/**
-	 * The mentor a summary row stores: the one just read, else, when the
-	 * lookup failed, the one the row already holds; a new row gets nobody.
-	 *
-	 * @param string|null|false         $mentor The mentor read now, false when the lookup failed.
-	 * @param array<string, mixed>|null $row    The stored row, null for a new one.
-	 *
-	 * @return string|null
-	 */
-	private function rowMentor(string|null|false $mentor, ?array $row): ?string {
-		if ($mentor === false) {
-			return $this->text(value: ($row['mentorId'] ?? null));
-		}
-
-		return $mentor;
-	}//end rowMentor()
-
-	/**
 	 * The pupil's mentor: their id, null when none is set, false when the
 	 * profile cannot be read.
 	 *
@@ -649,21 +634,6 @@ class AttendanceSummaryService implements AttendanceSummaryServiceInterface {
 	}//end mentorOf()
 
 	/**
-	 * The teachers stored on a row; none for a new row, which never widens who reads it.
-	 *
-	 * @param array<string, mixed>|null $row The stored row.
-	 *
-	 * @return array<int,string>
-	 */
-	private function storedTeachers(?array $row): array {
-		if ($row === null) {
-			return [];
-		}
-
-		return array_values(array_filter((array)($row['teacherIds'] ?? []), static fn ($id): bool => is_string($id) === true && $id !== ''));
-	}//end storedTeachers()
-
-	/**
 	 * The learner's profile uuid, or null.
 	 *
 	 * @param string $learnerId Nextcloud user id.
@@ -677,40 +647,6 @@ class AttendanceSummaryService implements AttendanceSummaryServiceInterface {
 			return null;
 		}
 	}//end resolveRef()
-
-	/**
-	 * The first non-empty text value of a field across rows.
-	 *
-	 * @param array<int, array<string, mixed>> $rows  Rows.
-	 * @param string                           $field Field name.
-	 *
-	 * @return string|null
-	 */
-	private function firstText(array $rows, string $field): ?string {
-		foreach ($rows as $row) {
-			$value = $this->text(value: ($row[$field] ?? null));
-			if ($value !== null) {
-				return $value;
-			}
-		}
-
-		return null;
-	}//end firstText()
-
-	/**
-	 * A non-empty string, or null.
-	 *
-	 * @param mixed $value The value.
-	 *
-	 * @return string|null
-	 */
-	private function text(mixed $value): ?string {
-		if (is_string($value) === false || $value === '') {
-			return null;
-		}
-
-		return $value;
-	}//end text()
 
 	/**
 	 * An OpenRegister result as an array.
