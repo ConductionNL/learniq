@@ -35,7 +35,7 @@ namespace OCA\Learniq\Kernel\Contracts;
  *
  * @spec exclude Structural contract, no functional requirement.
  */
-interface ReportCardTemplateSectionResolverInterface {
+interface ReportCardSectionResolverInterface {
 
 	/**
 	 * Whether the attendance section should be populated: both the

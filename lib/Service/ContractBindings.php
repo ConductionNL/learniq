@@ -112,10 +112,10 @@ use OCA\Learniq\Kernel\Contracts\KeyManagementServiceInterface;
 use OCA\Learniq\Kernel\Contracts\LearnerGroupLabelRestampInterface;
 use OCA\Learniq\Kernel\Contracts\LearnerMergeServiceInterface;
 use OCA\Learniq\Kernel\Contracts\LearnerRefResolverInterface;
-use OCA\Learniq\Kernel\Contracts\LearningRecordAggregationServiceInterface;
+use OCA\Learniq\Kernel\Contracts\LearningRecordAggregationInterface;
 use OCA\Learniq\Kernel\Contracts\LearningRecordExportServiceInterface;
-use OCA\Learniq\Kernel\Contracts\LearningRecordExportSigningServiceInterface;
-use OCA\Learniq\Kernel\Contracts\LearningRecordImportIntakeServiceInterface;
+use OCA\Learniq\Kernel\Contracts\LearningRecordExportSigningInterface;
+use OCA\Learniq\Kernel\Contracts\LearningRecordImportIntakeInterface;
 use OCA\Learniq\Kernel\Contracts\LearningRecordImportServiceInterface;
 use OCA\Learniq\Kernel\Contracts\LearniqAgentToolsInterface;
 use OCA\Learniq\Kernel\Contracts\LessonOnboardingImporterInterface;
@@ -169,7 +169,7 @@ use OCA\Learniq\Kernel\Contracts\RegulationCoverageServiceInterface;
 use OCA\Learniq\Kernel\Contracts\ReportCardGradeLinesInterface;
 use OCA\Learniq\Kernel\Contracts\ReportCardPdfAttacherInterface;
 use OCA\Learniq\Kernel\Contracts\ReportCardPdfDelegationServiceInterface;
-use OCA\Learniq\Kernel\Contracts\ReportCardTemplateSectionResolverInterface;
+use OCA\Learniq\Kernel\Contracts\ReportCardSectionResolverInterface;
 use OCA\Learniq\Kernel\Contracts\ReportPeriodLocksInterface;
 use OCA\Learniq\Kernel\Contracts\ReportSubjectGradeRowsInterface;
 use OCA\Learniq\Kernel\Contracts\RollCallServiceInterface;
@@ -197,7 +197,7 @@ use OCA\Learniq\Kernel\Contracts\TimetableProjectorInterface;
 use OCA\Learniq\Kernel\Contracts\TimetableVisibilityServiceInterface;
 use OCA\Learniq\Kernel\Contracts\WalletClaimSyncServiceInterface;
 use OCA\Learniq\Kernel\Contracts\WalletOfferDelegationServiceInterface;
-use OCA\Learniq\Kernel\Contracts\WalletRevocationPropagationServiceInterface;
+use OCA\Learniq\Kernel\Contracts\WalletRevocationPropagationInterface;
 use OCA\Learniq\Kernel\Contracts\WorkGroupMembershipServiceInterface;
 use OCA\Learniq\Kernel\Contracts\WorkGroupMessagesInterface;
 use OCA\Learniq\Kernel\Contracts\XapiCallerResolverInterface;
@@ -393,10 +393,10 @@ final class ContractBindings {
 		LearnerGroupLabelRestampInterface::class => LearnerGroupLabelRestamp::class,
 		LearnerMergeServiceInterface::class => LearnerMergeService::class,
 		LearnerRefResolverInterface::class => LearnerRefResolver::class,
-		LearningRecordAggregationServiceInterface::class => LearningRecordAggregationService::class,
+		LearningRecordAggregationInterface::class => LearningRecordAggregationService::class,
 		LearningRecordExportServiceInterface::class => LearningRecordExportService::class,
-		LearningRecordExportSigningServiceInterface::class => LearningRecordExportSigningService::class,
-		LearningRecordImportIntakeServiceInterface::class => LearningRecordImportIntakeService::class,
+		LearningRecordExportSigningInterface::class => LearningRecordExportSigningService::class,
+		LearningRecordImportIntakeInterface::class => LearningRecordImportIntakeService::class,
 		LearningRecordImportServiceInterface::class => LearningRecordImportService::class,
 		LearniqAgentToolsInterface::class => LearniqAgentTools::class,
 		LessonOnboardingImporterInterface::class => LessonOnboardingImporter::class,
@@ -449,7 +449,7 @@ final class ContractBindings {
 		ReportCardGradeLinesInterface::class => ReportCardGradeLines::class,
 		ReportCardPdfAttacherInterface::class => ReportCardPdfAttacher::class,
 		ReportCardPdfDelegationServiceInterface::class => ReportCardPdfDelegationService::class,
-		ReportCardTemplateSectionResolverInterface::class => ReportCardTemplateSectionResolver::class,
+		ReportCardSectionResolverInterface::class => ReportCardTemplateSectionResolver::class,
 		ReportPeriodLocksInterface::class => ReportPeriodLocks::class,
 		ReportSubjectGradeRowsInterface::class => ReportSubjectGradeRows::class,
 		RollCallServiceInterface::class => RollCallService::class,
@@ -477,7 +477,7 @@ final class ContractBindings {
 		TimetableVisibilityServiceInterface::class => TimetableVisibilityService::class,
 		WalletClaimSyncServiceInterface::class => WalletClaimSyncService::class,
 		WalletOfferDelegationServiceInterface::class => WalletOfferDelegationService::class,
-		WalletRevocationPropagationServiceInterface::class => WalletRevocationPropagationService::class,
+		WalletRevocationPropagationInterface::class => WalletRevocationPropagationService::class,
 		WorkGroupMembershipServiceInterface::class => WorkGroupMembershipService::class,
 		WorkGroupMessagesInterface::class => WorkGroupMessages::class,
 		XapiCallerResolverInterface::class => XapiCallerResolver::class,
