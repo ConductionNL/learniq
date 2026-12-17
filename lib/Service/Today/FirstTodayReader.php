@@ -126,7 +126,9 @@ class FirstTodayReader {
 			}
 
 			$cohortId = (string)($cohort['id'] ?? ($cohort['uuid'] ?? ''));
-			$sessions = $this->reader->sessionsOn(cohortId: $cohortId, date: $today, zone: $context->zone(), withCancelled: $withCancelled);
+			$sessions = ($withCancelled === true)
+				? $this->reader->sessionsWithCancelledOn(cohortId: $cohortId, date: $today, zone: $context->zone())
+				: $this->reader->sessionsOn(cohortId: $cohortId, date: $today, zone: $context->zone());
 			$records = [];
 			$tallies = [];
 			$marksBySession = [];
