@@ -453,22 +453,22 @@ return \OCA\Learniq\Middleware\Support\ApiPathAliases::withVersionedAliases([
         // Leave requests on a head's Today (board vaartveld/LqRoleC, Verlofaanvragen): the requests that wait for a decision.
         ['name' => 'todayFirst#leave', 'url' => '/api/today/leave', 'verb' => 'GET'],
         // Lessons cancelled today on a head's Today (board vaartveld/LqRoleC 'Lesuitval vandaag'): one row per teacher.
-        ['name' => 'todayFirst#dropped', 'url' => '/api/today/dropped', 'verb' => 'GET'],
+        ['name' => 'todayHead#dropped', 'url' => '/api/today/dropped', 'verb' => 'GET'],
         // To report to the attendance officer on a head's Today (board vaartveld/LqRoleC, Te melden bij leerplicht).
-        ['name' => 'todayFirst#toReport', 'url' => '/api/today/to-report', 'verb' => 'GET'],
+        ['name' => 'todayHead#toReport', 'url' => '/api/today/to-report', 'verb' => 'GET'],
         // Absence and results per year on a head's Today (board vaartveld/LqRoleC, Afwezigheid en resultaten per leerjaar).
-        ['name' => 'todayFirst#perYear', 'url' => '/api/today/per-year', 'verb' => 'GET'],
+        ['name' => 'todayHead#perYear', 'url' => '/api/today/per-year', 'verb' => 'GET'],
         // The mentor talks over the school on a head's Today (board vaartveld/LqRoleC, Mentorgesprekken 13 en 15 oktober).
         ['name' => 'mentorTalks#school', 'url' => '/api/today/school-talks', 'verb' => 'GET'],
         // Today in my mentor group on a mentor's Today (board vaartveld/LqRoleB, Vandaag in H4b): her group's lessons worth knowing about.
-        ['name' => 'todayFirst#groupDay', 'url' => '/api/today/mentor-group', 'verb' => 'GET'],
+        ['name' => 'todayHead#groupDay', 'url' => '/api/today/mentor-group', 'verb' => 'GET'],
         // Signals in my class on a mentor's Today (board vaartveld/LqRoleB): one row per pupil with a signal, with its kind.
         ['name' => 'todayFirst#signals', 'url' => '/api/today/mentor-signals', 'verb' => 'GET'],
         // Mentor talks next week on a mentor's Today (board vaartveld/LqRoleB): her times per day and who still has to choose.
         ['name' => 'mentorTalks#index', 'url' => '/api/today/mentor-talks', 'verb' => 'GET'],
         // "Herinnering sturen" on that card: remind her pupils who chose no time yet.
         ['name' => 'mentorTalks#remind', 'url' => '/api/today/mentor-talks/reminders', 'verb' => 'POST'],
-        ['name' => 'todayFirst#bpvHours', 'url' => '/api/today/bpv-hours', 'verb' => 'GET'],
+        ['name' => 'todayHead#bpvHours', 'url' => '/api/today/bpv-hours', 'verb' => 'GET'],
         // "Herinneren" on the hours card: remind a company of the hours waiting for it (bpv-coach-today-and-placement-board T5).
         ['name' => 'bpvHoursReminder#remind', 'url' => '/api/today/bpv-hours/reminders', 'verb' => 'POST'],
         // What waits for the exam committee (exam-committee-today-and-keuzedelen T3): results to establish per sitting and the agenda.

@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace OCA\Learniq\Tests\Unit\Controller;
 
 use OCA\Learniq\Controller\TodayFirstController;
+use OCA\Learniq\Controller\TodayHeadController;
 use OCA\Learniq\Service\Today\FirstTodayHeadReads;
 use OCA\Learniq\Service\Today\FirstTodayService;
 use OCA\Learniq\Service\Today\MentorSignalsService;
@@ -38,14 +39,14 @@ class TodayFirstControllerTest extends TestCase {
 	 * @param array<string, mixed>      $params   The query parameters.
 	 * @param MentorSignalsService|null $signals  The Signals in my class double.
 	 *
-	 * @return TodayFirstController
+	 * @return TodayFirstController|TodayHeadController
 	 */
 	private function controller(
 		FirstTodayService|FirstTodayHeadReads $service,
 		bool $signedIn=true,
 		array $params=[],
 		?MentorSignalsService $signals=null
-	): TodayFirstController {
+	): TodayFirstController|TodayHeadController {
 		$session = $this->createMock(originalClassName: IUserSession::class);
 		$user = null;
 		if ($signedIn === true) {
@@ -59,23 +60,16 @@ class TodayFirstControllerTest extends TestCase {
 		$request = $this->createMock(originalClassName: IRequest::class);
 		$request->method('getParam')->willReturnCallback(static fn (string $key, mixed $default=null): mixed => ($params[$key] ?? $default));
 
-		$head = $service;
-		if ($service instanceof FirstTodayHeadReads === false) {
-			$head = $this->createMock(originalClassName: FirstTodayHeadReads::class);
-		}
-
-		$first = $service;
-		if ($service instanceof FirstTodayService === false) {
-			$first = $this->createMock(originalClassName: FirstTodayService::class);
+		if ($service instanceof FirstTodayHeadReads) {
+			return new TodayHeadController(request: $request, userSession: $session, l10n: $l10n, head: $service);
 		}
 
 		return new TodayFirstController(
 			request: $request,
 			userSession: $session,
-			firstToday: $first,
+			firstToday: $service,
 			l10n: $l10n,
-			signals: $signals ?? $this->createMock(originalClassName: MentorSignalsService::class),
-			head: $head
+			signals: $signals ?? $this->createMock(originalClassName: MentorSignalsService::class)
 		);
 	}//end controller()
 
