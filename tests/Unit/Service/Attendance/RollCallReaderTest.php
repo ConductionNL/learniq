@@ -167,7 +167,7 @@ class RollCallReaderTest extends TestCase {
 		self::assertSame([], $reader->allowedLeaveOn(learnerIds: [], date: '2026-10-02'));
 
 		$approved = ['ann' => ['id' => 'e1', 'lifecycle' => 'approved'], 'bob' => ['id' => 'e2', 'lifecycle' => 'submitted']];
-		$merged = RollCallReader::withLeave(reports: $approved, leave: ['ann' => ['id' => 'l1'], 'bob' => ['id' => 'l9'], 'cas' => ['id' => 'l8']]);
+		$merged = $reader->withLeave(reports: $approved, leave: ['ann' => ['id' => 'l1'], 'bob' => ['id' => 'l9'], 'cas' => ['id' => 'l8']]);
 		self::assertSame(['ann' => 'e1', 'bob' => 'l9', 'cas' => 'l8'], array_map(static fn (array $row): string => $row['id'], $merged));
 	}//end testAllowedLeaveReadsAsAnApprovedReport()
 

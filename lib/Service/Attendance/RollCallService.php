@@ -336,7 +336,7 @@ class RollCallService implements RollCallServiceInterface {
 		$profiles = $this->reader->profilesOf(learnerIds: $learnerIds);
 		// Allowed leave reads as an absence with permission, the way an approved report does;
 		// a group teacher's first look is recorded on the real reports only.
-		$reports = RollCallReader::withLeave(
+		$reports = $this->reader->withLeave(
 			reports: $this->seen->seen(reports: $this->reader->reportsOn(learnerIds: $learnerIds, date: $date), userId: $userId),
 			leave: $this->reader->allowedLeaveOn(learnerIds: $learnerIds, date: $date)
 		);

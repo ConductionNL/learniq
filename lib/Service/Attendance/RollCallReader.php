@@ -334,7 +334,7 @@ class RollCallReader {
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-leave-requests-decided-by-the-school/tasks.md
 	 */
-	public static function withLeave(array $reports, array $leave): array {
+	public function withLeave(array $reports, array $leave): array {
 		foreach ($leave as $learnerId => $report) {
 			if (($reports[$learnerId]['lifecycle'] ?? '') !== 'approved') {
 				$reports[$learnerId] = $report;

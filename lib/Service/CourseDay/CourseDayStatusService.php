@@ -473,7 +473,7 @@ class CourseDayStatusService implements CourseDayStatusServiceInterface {
 	 * @return int
 	 */
 	private function placesTaken(string $cohortId): int {
-		return self::participants(
+		return $this->participants(
 			bookings: $this->many(schema: 'course-booking', filters: ['cohortId' => $cohortId]),
 			enrolments: $this->many(schema: 'enrolment', filters: ['cohortId' => $cohortId])
 		);
@@ -494,7 +494,10 @@ class CourseDayStatusService implements CourseDayStatusServiceInterface {
 		$enrolments = $this->many(schema: 'enrolment', filters: ['cohortId' => $cohortId]);
 
 		return [
-			'participants' => self::participants(bookings: $this->many(schema: 'course-booking', filters: ['cohortId' => $cohortId]), enrolments: $enrolments),
+			'participants' => $this->participants(
+				bookings: $this->many(schema: 'course-booking', filters: ['cohortId' => $cohortId]),
+				enrolments: $enrolments
+			),
 			'capacity' => self::intOrNull(value: $cohort['capacity'] ?? null),
 			'minimum' => self::intOrNull(value: $cohort['minParticipants'] ?? null),
 			'decision' => self::decision(value: $cohort['goDecision'] ?? null),
@@ -683,7 +686,7 @@ class CourseDayStatusService implements CourseDayStatusServiceInterface {
 	 *
 	 * @spec openspec/specs/course-management/spec.md#requirement-a-course-day-has-a-minimum-a-decision-date-and-a-status-that-moves-by-itself
 	 */
-	public static function participants(array $bookings, array $enrolments): int {
+	public function participants(array $bookings, array $enrolments): int {
 		[$total, $byBooking] = self::placedEnrolments(enrolments: $enrolments);
 		$unbooked = $byBooking;
 		foreach ($bookings as $booking) {

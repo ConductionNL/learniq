@@ -182,7 +182,7 @@ class CourseDayStatusServiceTest extends TestCase {
 			['lifecycle' => 'failed'],
 		];
 
-		self::assertSame(3 + 2 + 1 + 1, CourseDayStatusService::participants(bookings: $bookings, enrolments: $enrolments));
+		self::assertSame(3 + 2 + 1 + 1, $this->service()->participants(bookings: $bookings, enrolments: $enrolments));
 	}//end testPlacesCountBookingsAndEnrolmentsOnce()
 
 	/**
