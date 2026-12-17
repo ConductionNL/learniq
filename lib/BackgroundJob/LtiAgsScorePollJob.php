@@ -599,24 +599,11 @@ class LtiAgsScorePollJob extends TimedJob {
 			return $scoreGiven;
 		}
 
-		$scaleData = $this->toArray(row: $scale);
-		$kind = ($scaleData['kind'] ?? null);
-		if (in_array($kind, ['numeric', 'percentage'], true) === false) {
-			return $scoreGiven;
-		}
-
-		$min = $scaleData['min'] ?? null;
-		$max = $scaleData['max'] ?? null;
-		if (is_numeric($min) === false || is_numeric($max) === false) {
-			return $scoreGiven;
-		}
-
-		$min = (float)$min;
-		$max = (float)$max;
-
-		$ratio = $scoreGiven / $scoreMaximum;
-
-		return $min + ($ratio * ($max - $min));
+		return (new AgsScoreRescaler())->rescale(
+			scoreGiven: $scoreGiven,
+			scoreMaximum: $scoreMaximum,
+			scaleData: $this->toArray(row: $scale)
+		);
 	}//end normaliseScore()
 
 	/**
