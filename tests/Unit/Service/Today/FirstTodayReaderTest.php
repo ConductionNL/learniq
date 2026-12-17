@@ -253,8 +253,8 @@ class FirstTodayReaderTest extends TestCase {
 		$access->method('cohortsFor')->willReturn([['uuid' => 'groep-7', 'learnerIds' => ['vera', 3]]]);
 		$reader = $this->createMock(originalClassName: RollCallReader::class);
 		$reader->expects(self::never())->method('teachersOf');
-		$reader->expects(self::once())->method('sessionsOn')
-			->with('groep-7', '2026-10-05', self::isInstanceOf(className: DateTimeZone::class), true)
+		$reader->expects(self::once())->method('sessionsWithCancelledOn')
+			->with('groep-7', '2026-10-05', self::isInstanceOf(className: DateTimeZone::class))
 			->willReturn([['uuid' => 's-1'], ['id' => 's-2']]);
 		$marks = ['vera' => ['status' => 'late'], 'sami' => ['status' => 'present']];
 		$reader->method('recordsOf')->willReturnMap([['s-1', $marks], ['s-2', []]]);
@@ -279,8 +279,8 @@ class FirstTodayReaderTest extends TestCase {
 		$access = $this->createMock(originalClassName: RollCallAccess::class);
 		$access->method('cohortsFor')->willReturn([['id' => 'groep-7'], ['uuid' => 'groep-8']]);
 		$reader = $this->createMock(originalClassName: RollCallReader::class);
-		$reader->expects(self::exactly(count: 2))->method('sessionsOn')
-			->with(self::anything(), '2026-10-05', self::isInstanceOf(className: DateTimeZone::class), true)
+		$reader->expects(self::exactly(count: 2))->method('sessionsWithCancelledOn')
+			->with(self::anything(), '2026-10-05', self::isInstanceOf(className: DateTimeZone::class))
 			->willReturnCallback(
 				static fn (string $cohortId): array => match ($cohortId) {
 					'groep-7' => [['id' => 's-1', 'lifecycle' => 'planned'], ['id' => 's-2', 'lifecycle' => 'cancelled']],
@@ -311,7 +311,7 @@ class FirstTodayReaderTest extends TestCase {
 		$access = $this->createMock(originalClassName: RollCallAccess::class);
 		$access->method('cohortsFor')->willReturn([['uuid' => 'groep-8']]);
 		$reader = $this->createMock(originalClassName: RollCallReader::class);
-		$reader->method('sessionsOn')->willReturn([['id' => 's-3', 'lifecycle' => 'cancelled']]);
+		$reader->method('sessionsWithCancelledOn')->willReturn([['id' => 's-3', 'lifecycle' => 'cancelled']]);
 		$reader->method('recordsOf')->willReturn([]);
 		$reader->method('reportsOn')->willReturn([]);
 		$objects = $this->createMock(originalClassName: ObjectService::class);

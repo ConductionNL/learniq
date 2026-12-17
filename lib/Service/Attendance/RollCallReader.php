@@ -105,6 +105,42 @@ class RollCallReader {
 	}//end teachersOf()
 
 	/**
+	 * The group's lessons on a day, in order, the cancelled ones left out.
+	 *
+	 * The query asks a window around the day and the day itself is decided in
+	 * PHP, in the caller's time zone, so a lesson is never matched on the
+	 * wrong side of midnight.
+	 *
+	 * @param string       $cohortId The group.
+	 * @param string       $date     The day, `Y-m-d`.
+	 * @param DateTimeZone $zone     The caller's time zone.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 *
+	 * @spec openspec/specs/attendance/spec.md#requirement-a-day-without-a-lesson-gets-one-when-the-register-is-saved
+	 * @spec openspec/specs/dashboard/spec.md#requirement-a-mentors-today-lists-what-happens-in-her-mentor-groups-lessons-today
+	 */
+	public function sessionsOn(string $cohortId, string $date, DateTimeZone $zone): array {
+		return $this->sessionsMatching(cohortId: $cohortId, date: $date, zone: $zone, withCancelled: false);
+	}//end sessionsOn()
+
+	/**
+	 * A group's lessons on a day, the cancelled ones included: a mentor's
+	 * Today names them, a register never does (sessionsOn()).
+	 *
+	 * @param string       $cohortId The group.
+	 * @param string       $date     The day, `Y-m-d`.
+	 * @param DateTimeZone $zone     The caller's time zone.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 *
+	 * @spec openspec/specs/dashboard/spec.md#requirement-a-mentors-today-lists-what-happens-in-her-mentor-groups-lessons-today
+	 */
+	public function sessionsWithCancelledOn(string $cohortId, string $date, DateTimeZone $zone): array {
+		return $this->sessionsMatching(cohortId: $cohortId, date: $date, zone: $zone, withCancelled: true);
+	}//end sessionsWithCancelledOn()
+
+	/**
 	 * The group's lessons on a day, in order; cancelled ones only when asked.
 	 *
 	 * The query asks a window around the day and the day itself is decided in
@@ -114,14 +150,14 @@ class RollCallReader {
 	 * @param string       $cohortId The group.
 	 * @param string       $date     The day, `Y-m-d`.
 	 * @param DateTimeZone $zone          The caller's time zone.
-	 * @param bool         $withCancelled Also the cancelled lessons (a mentor's Today names them; a register never does).
+	 * @param bool         $withCancelled Also the cancelled lessons.
 	 *
 	 * @return array<int, array<string, mixed>>
 	 *
 	 * @spec openspec/specs/attendance/spec.md#requirement-a-day-without-a-lesson-gets-one-when-the-register-is-saved
 	 * @spec openspec/specs/dashboard/spec.md#requirement-a-mentors-today-lists-what-happens-in-her-mentor-groups-lessons-today
 	 */
-	public function sessionsOn(string $cohortId, string $date, DateTimeZone $zone, bool $withCancelled=false): array {
+	private function sessionsMatching(string $cohortId, string $date, DateTimeZone $zone, bool $withCancelled): array {
 		$start = new DateTimeImmutable($date . 'T00:00:00', $zone);
 		$rows = $this->rows(
 			schema: 'session',
@@ -144,7 +180,7 @@ class RollCallReader {
 		usort($sessions, fn (array $left, array $right): int => ($this->timestampOf(row: $left) <=> $this->timestampOf(row: $right)));
 
 		return $sessions;
-	}//end sessionsOn()
+	}//end sessionsMatching()
 
 	/**
 	 * The saved marks of a lesson, keyed by pupil.
