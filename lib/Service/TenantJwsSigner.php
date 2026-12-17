@@ -165,7 +165,7 @@ final class TenantJwsSigner {
 	 * @return string|null Null when the payload can not be encoded.
 	 */
 	private function signingInput(array $payload, string $kid): ?string {
-		$canonicalised = JcsCanonicaliser::encode(payload: $payload);
+		$canonicalised = (new JcsCanonicaliser())->encode(payload: $payload);
 		if ($canonicalised === null) {
 			return null;
 		}

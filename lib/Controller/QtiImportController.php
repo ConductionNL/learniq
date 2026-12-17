@@ -128,7 +128,7 @@ class QtiImportController extends Controller {
 		// Same pattern as AuditPackExportController::export().
 		$tenantId = $this->tenants->resolve(user: $user);
 
-		$upload = UploadedPackage::fromRequest(request: $this->request);
+		$upload = (new UploadedPackage())->fromRequest(request: $this->request);
 		if ($upload instanceof JSONResponse) {
 			return $upload;
 		}
@@ -175,7 +175,7 @@ class QtiImportController extends Controller {
 				statusCode: Http::STATUS_UNPROCESSABLE_ENTITY
 			);
 		} catch (\Throwable $e) {
-			return UploadedPackage::importFailed(exception: $e);
+			return (new UploadedPackage())->importFailed(exception: $e);
 		}
 
 		return $this->itemsResponse(createdIds: $createdIds);

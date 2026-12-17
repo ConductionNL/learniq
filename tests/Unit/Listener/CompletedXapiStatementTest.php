@@ -51,7 +51,7 @@ class CompletedXapiStatementTest extends TestCase {
 			$row   = ['id' => 's1', 'verb' => ['id' => 'http://adlnet.gov/expapi/verbs/' . $verb]];
 			$event = new ObjectCreatedEvent(OrEntityFactory::make($row, 'xapi-statement'));
 
-			$statement = CompletedXapiStatement::fromEvent(event: $event, schemaResolver: $this->resolver(slug: 'xapi-statement'));
+			$statement = (new CompletedXapiStatement())->fromEvent(event: $event, schemaResolver: $this->resolver(slug: 'xapi-statement'));
 
 			self::assertIsArray(actual: $statement);
 			self::assertSame(expected: $row['verb'], actual: $statement['verb']);
@@ -67,7 +67,7 @@ class CompletedXapiStatementTest extends TestCase {
 		$row   = ['id' => 's1', 'verb' => ['id' => 'http://adlnet.gov/expapi/verbs/attempted']];
 		$event = new ObjectCreatedEvent(OrEntityFactory::make($row, 'xapi-statement'));
 
-		self::assertNull(actual: CompletedXapiStatement::fromEvent(event: $event, schemaResolver: $this->resolver(slug: 'xapi-statement')));
+		self::assertNull(actual: (new CompletedXapiStatement())->fromEvent(event: $event, schemaResolver: $this->resolver(slug: 'xapi-statement')));
 	}//end testOtherVerbIsIgnored()
 
 	/**
@@ -78,7 +78,7 @@ class CompletedXapiStatementTest extends TestCase {
 	public function testMissingVerbIsIgnored(): void {
 		$event = new ObjectCreatedEvent(OrEntityFactory::make(['id' => 's1'], 'xapi-statement'));
 
-		self::assertNull(actual: CompletedXapiStatement::fromEvent(event: $event, schemaResolver: $this->resolver(slug: 'xapi-statement')));
+		self::assertNull(actual: (new CompletedXapiStatement())->fromEvent(event: $event, schemaResolver: $this->resolver(slug: 'xapi-statement')));
 	}//end testMissingVerbIsIgnored()
 
 	/**
@@ -90,8 +90,8 @@ class CompletedXapiStatementTest extends TestCase {
 		$row   = ['id' => 's1', 'verb' => ['id' => self::COMPLETED]];
 		$event = new ObjectCreatedEvent(OrEntityFactory::make($row, 'enrolment'));
 
-		self::assertNull(actual: CompletedXapiStatement::fromEvent(event: $event, schemaResolver: $this->resolver(slug: 'enrolment')));
-		self::assertNull(actual: CompletedXapiStatement::fromEvent(event: $event, schemaResolver: $this->resolver(slug: '')));
+		self::assertNull(actual: (new CompletedXapiStatement())->fromEvent(event: $event, schemaResolver: $this->resolver(slug: 'enrolment')));
+		self::assertNull(actual: (new CompletedXapiStatement())->fromEvent(event: $event, schemaResolver: $this->resolver(slug: '')));
 	}//end testOtherSchemaIsIgnored()
 
 	/**
@@ -103,7 +103,7 @@ class CompletedXapiStatementTest extends TestCase {
 		$resolver = $this->createMock(originalClassName: ListenerSchemaResolverInterface::class);
 		$resolver->expects(self::never())->method('guardSchemaSlug');
 
-		self::assertNull(actual: CompletedXapiStatement::fromEvent(event: new Event(), schemaResolver: $resolver));
+		self::assertNull(actual: (new CompletedXapiStatement())->fromEvent(event: new Event(), schemaResolver: $resolver));
 	}//end testOtherEventIsIgnored()
 
 	/**
@@ -112,9 +112,9 @@ class CompletedXapiStatementTest extends TestCase {
 	 * @return void
 	 */
 	public function testDedupeKeyUsesIdThenUuid(): void {
-		self::assertSame(expected: 'xp|s1', actual: CompletedXapiStatement::dedupeKey(kind: 'xp', statement: ['id' => 's1', 'uuid' => 'u1']));
-		self::assertSame(expected: 'xp|u1', actual: CompletedXapiStatement::dedupeKey(kind: 'xp', statement: ['uuid' => 'u1']));
-		self::assertNull(actual: CompletedXapiStatement::dedupeKey(kind: 'xp', statement: ['id' => '']));
-		self::assertNull(actual: CompletedXapiStatement::dedupeKey(kind: 'xp', statement: []));
+		self::assertSame(expected: 'xp|s1', actual: (new CompletedXapiStatement())->dedupeKey(kind: 'xp', statement: ['id' => 's1', 'uuid' => 'u1']));
+		self::assertSame(expected: 'xp|u1', actual: (new CompletedXapiStatement())->dedupeKey(kind: 'xp', statement: ['uuid' => 'u1']));
+		self::assertNull(actual: (new CompletedXapiStatement())->dedupeKey(kind: 'xp', statement: ['id' => '']));
+		self::assertNull(actual: (new CompletedXapiStatement())->dedupeKey(kind: 'xp', statement: []));
 	}//end testDedupeKeyUsesIdThenUuid()
 }//end class

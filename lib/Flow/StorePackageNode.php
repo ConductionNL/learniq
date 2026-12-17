@@ -156,11 +156,12 @@ class StorePackageNode implements ICallFlowNode {
 	 */
 	#[\Override]
 	public function execute(FlowNodeCall $call): array {
-		$user   = FlowSubject::actor(session: $this->session);
-		$inputs = (array)($call->context['inputs'] ?? []);
+		$subject = new FlowSubject();
+		$user    = $subject->actor(session: $this->session);
+		$inputs  = (array)($call->context['inputs'] ?? []);
 
 		foreach ($call->items as $item) {
-			$courseId = FlowSubject::id(record: FlowSubject::record(item: $item));
+			$courseId = $subject->id(record: $subject->record(item: $item));
 			if ($courseId === '') {
 				throw new RuntimeException('The item names no course.');
 			}

@@ -113,7 +113,7 @@ final class DetachedJws {
 	public function verifies(array $payload, string $publicKeyPem): bool {
 		// The signing input never included `proof`: strip it before re-canonicalising.
 		unset($payload['proof']);
-		$canonicalised = JcsCanonicaliser::encode(payload: $payload);
+		$canonicalised = (new JcsCanonicaliser())->encode(payload: $payload);
 		if ($canonicalised === null) {
 			return false;
 		}

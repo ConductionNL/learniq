@@ -149,11 +149,12 @@ class IssueCredentialNode implements ICallFlowNode {
 	 */
 	#[\Override]
 	public function execute(FlowNodeCall $call): array {
-		$user = FlowSubject::actor(session: $this->session);
-		$out  = [];
+		$subject = new FlowSubject();
+		$user    = $subject->actor(session: $this->session);
+		$out     = [];
 
 		foreach ($call->items as $item) {
-			$recordId = FlowSubject::id(record: FlowSubject::record(item: $item));
+			$recordId = $subject->id(record: $subject->record(item: $item));
 			$record   = null;
 			if ($recordId !== '') {
 				$record = $this->callerTenant->findOwned(user: $user, id: $recordId, schema: 'external-training-record');
@@ -168,7 +169,7 @@ class IssueCredentialNode implements ICallFlowNode {
 				throw new RuntimeException((string)($result['body']['error'] ?? 'The credential could not be issued.'));
 			}
 
-			$json                 = FlowSubject::record(item: $item);
+			$json                 = $subject->record(item: $item);
 			$json['credentialId'] = (string)$result['body']['credentialId'];
 			if (is_array($item) === true && is_array($item['json'] ?? null) === true) {
 				$out[] = array_merge($item, ['json' => $json]);

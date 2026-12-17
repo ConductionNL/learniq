@@ -63,7 +63,7 @@ class SessionPartAttendanceTest extends TestCase {
 	}//end morning()
 
 	public function testTheAfternoonHasBegunAndWaitsForItsRegister(): void {
-		$summary = SessionPartAttendance::summarise(
+		$summary = (new SessionPartAttendance())->summarise(
 			session: self::session(),
 			records: self::morning(),
 			participants: 9,
@@ -80,7 +80,7 @@ class SessionPartAttendanceTest extends TestCase {
 	}//end testTheAfternoonHasBegunAndWaitsForItsRegister()
 
 	public function testBeforeTheAfternoonNothingIsDue(): void {
-		$summary = SessionPartAttendance::summarise(
+		$summary = (new SessionPartAttendance())->summarise(
 			session: self::session(),
 			records: self::morning(),
 			participants: 9,
@@ -92,7 +92,7 @@ class SessionPartAttendanceTest extends TestCase {
 	}//end testBeforeTheAfternoonNothingIsDue()
 
 	public function testTheMorningIsDueWhenNobodyRegisteredIt(): void {
-		$summary = SessionPartAttendance::summarise(
+		$summary = (new SessionPartAttendance())->summarise(
 			session: self::session(),
 			records: [['learnerId' => 'p-1', 'status' => 'present']],
 			participants: 9,
@@ -104,7 +104,7 @@ class SessionPartAttendanceTest extends TestCase {
 	}//end testTheMorningIsDueWhenNobodyRegisteredIt()
 
 	public function testASessionWithoutPartsHasNone(): void {
-		$summary = SessionPartAttendance::summarise(
+		$summary = (new SessionPartAttendance())->summarise(
 			session: ['parts' => [['key' => 'evening'], 'morning', ['startsAt' => '2026-10-05T09:00:00+02:00']]],
 			records: [],
 			participants: 3,
@@ -115,7 +115,7 @@ class SessionPartAttendanceTest extends TestCase {
 	}//end testASessionWithoutPartsHasNone()
 
 	public function testAnInvalidArrivalTimeIsDroppedAndAParticipantCountsOnce(): void {
-		$summary = SessionPartAttendance::summarise(
+		$summary = (new SessionPartAttendance())->summarise(
 			session: self::session(),
 			records: [
 				['learnerId' => 'mehmet', 'part' => 'morning', 'status' => 'late', 'arrivedAt' => '25:99'],
@@ -134,10 +134,10 @@ class SessionPartAttendanceTest extends TestCase {
 
 		self::assertSame(
 			['parts' => [], 'due' => null],
-			SessionPartAttendance::summarise(session: ['parts' => 'morning'], records: [], participants: 3, now: $now)
+			(new SessionPartAttendance())->summarise(session: ['parts' => 'morning'], records: [], participants: 3, now: $now)
 		);
 
-		$summary = SessionPartAttendance::summarise(
+		$summary = (new SessionPartAttendance())->summarise(
 			session: ['parts' => [['key' => 'morning'], ['key' => 'afternoon', 'startsAt' => 'after lunch']]],
 			records: [],
 			participants: 3,

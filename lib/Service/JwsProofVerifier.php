@@ -165,6 +165,6 @@ class JwsProofVerifier implements JwsProofVerifierInterface {
 	 */
 	#[\Override]
 	public function canonical(array $payload): array {
-		return JcsCanonicaliser::canonicalise(payload: $payload);
+		return (new JcsCanonicaliser())->canonicalise(payload: $payload);
 	}//end canonical()
 }//end class

@@ -49,8 +49,8 @@ final class CredentialMigrationRow {
 	 *
 	 * @spec openspec/changes/archive/2026-11-25-credentials-migrate-with-validity/tasks.md
 	 */
-	public static function fields(array $row): array {
-		$text = static fn (string $key): string => self::text(row: $row, key: $key);
+	public function fields(array $row): array {
+		$text = fn (string $key): string => $this->text(row: $row, key: $key);
 		$fields = [
 			'learner' => $text('learner'),
 			'course' => $text('course'),
@@ -58,7 +58,7 @@ final class CredentialMigrationRow {
 			'legacyNumber' => $text('legacyNumber'),
 			'legacyIssuer' => $text('legacyIssuer'),
 			'kind' => $text('kind'),
-			'issuedAt' => self::date(value: $text('issuedAt')),
+			'issuedAt' => $this->date(value: $text('issuedAt')),
 			'expiresAt' => null,
 			'reason' => null,
 		];
@@ -69,10 +69,10 @@ final class CredentialMigrationRow {
 
 		$expires = $text('expiresAt');
 		if ($expires !== '') {
-			$fields['expiresAt'] = self::date(value: $expires);
+			$fields['expiresAt'] = $this->date(value: $expires);
 		}
 
-		$fields['reason'] = (self::identityReason(fields: $fields) ?? self::dateReason(fields: $fields, expires: $expires));
+		$fields['reason'] = ($this->identityReason(fields: $fields) ?? $this->dateReason(fields: $fields, expires: $expires));
 
 		return $fields;
 	}//end fields()
@@ -85,7 +85,7 @@ final class CredentialMigrationRow {
 	 *
 	 * @return string
 	 */
-	private static function text(array $row, string $key): string {
+	private function text(array $row, string $key): string {
 		$value = ($row[$key] ?? null);
 		if (is_scalar($value) === false) {
 			return '';
@@ -101,8 +101,8 @@ final class CredentialMigrationRow {
 	 *
 	 * @return string|null
 	 */
-	private static function identityReason(array $fields): ?string {
-		return self::firstFailed(
+	private function identityReason(array $fields): ?string {
+		return $this->firstFailed(
 			checks: [
 				'The learner is missing.' => $fields['learner'] === '',
 				'Give a course code or a regulation.' => ($fields['course'] === '' && $fields['regulation'] === ''),
@@ -120,8 +120,8 @@ final class CredentialMigrationRow {
 	 *
 	 * @return string|null
 	 */
-	private static function dateReason(array $fields, string $expires): ?string {
-		return self::firstFailed(
+	private function dateReason(array $fields, string $expires): ?string {
+		return $this->firstFailed(
 			checks: [
 				'The issue date is not a date (YYYY-MM-DD).' => $fields['issuedAt'] === null,
 				'The end date is not a date (YYYY-MM-DD).' => ($expires !== '' && $fields['expiresAt'] === null),
@@ -137,7 +137,7 @@ final class CredentialMigrationRow {
 	 *
 	 * @return string|null
 	 */
-	private static function firstFailed(array $checks): ?string {
+	private function firstFailed(array $checks): ?string {
 		foreach ($checks as $message => $failed) {
 			if ($failed === true) {
 				return $message;
@@ -154,7 +154,7 @@ final class CredentialMigrationRow {
 	 *
 	 * @return string|null
 	 */
-	private static function date(string $value): ?string {
+	private function date(string $value): ?string {
 		$date = date_create_immutable_from_format('!Y-m-d', $value, new DateTimeZone('UTC'));
 		if ($date === false || $date->format('Y-m-d') !== $value) {
 			return null;
@@ -175,7 +175,7 @@ final class CredentialMigrationRow {
 	 *
 	 * @spec openspec/changes/archive/2026-11-25-credentials-migrate-with-validity/tasks.md
 	 */
-	public static function recordFor(array $fields, array $match, array $target, string $tenantId): array {
+	public function recordFor(array $fields, array $match, array $target, string $tenantId): array {
 		$record = [
 			'learnerId' => $match['id'],
 			'courseId' => $target['courseId'],
@@ -204,7 +204,7 @@ final class CredentialMigrationRow {
 	 *
 	 * @spec openspec/changes/archive/2026-11-25-credentials-migrate-with-validity/tasks.md
 	 */
-	public static function keyOf(array $record): string {
+	public function keyOf(array $record): string {
 		return $record['learnerId'] . '|' . ($record['courseId'] ?? 'regulation:' . $record['regulationSlug']) . '|' . $record['legacyNumber'];
 	}//end keyOf()
 }//end class
