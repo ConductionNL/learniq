@@ -72,6 +72,10 @@ class PracticalExamResultsController extends Controller {
 	 * @return JSONResponse 200 `{results}`, or 401 / 422 / 502.
 	 *
 	 * @spec openspec/specs/exam-board/spec.md#requirement-a-practical-exam-result-needs-both-assessors
+	 *
+	 * @no-admin-idor-exempt per-object authorisation is OpenRegister's register RBAC: PracticalExamBoardResults
+	 *     reads every assessment, assignment and signature through ObjectService::findAll(_rbac: true), so a caller only
+	 *     gets the rows they may read.
 	 */
 	#[NoAdminRequired]
 	public function index(string $examSittingId = ''): JSONResponse {
