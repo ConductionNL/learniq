@@ -66,7 +66,7 @@ final class PupilNotes {
 	 *
 	 * @spec openspec/specs/pupil-dossier/spec.md#requirement-the-pupils-page-opens-with-a-header-one-next-step-and-the-people-around-the-pupil
 	 */
-	public static function forCard(array $notes, string $readerId, array $names, array $subjects, IL10N $l10n, DateTimeZone $zone): array {
+	public static function of(array $notes, string $readerId, array $names, array $subjects, IL10N $l10n, DateTimeZone $zone): array {
 		$readable = array_values(
 			array_filter(
 				$notes,
@@ -107,7 +107,7 @@ final class PupilNotes {
 		}//end foreach
 
 		return $rows;
-	}//end forCard()
+	}//end of()
 
 	/**
 	 * Whether the reader sees the note on the card: the team's notes and her own, never an empty one.

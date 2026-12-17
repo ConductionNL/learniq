@@ -310,7 +310,7 @@ class PupilPageServiceTest extends TestCase {
 		);
 		$this->todayStates->method('forCohort')->willReturn([]);
 		$this->reader->method('visitsOf')->willReturn([]);
-		$thisYear = SchoolYear::forDate(date: '2026-10-28', start: '08-31');
+		$thisYear = SchoolYear::of(date: '2026-10-28', start: '08-31');
 		$this->reader->method('ofPupil')->willReturnCallback(
 			static fn (string $schema): array => match ($schema) {
 				'dossier-note' => [

@@ -70,7 +70,7 @@ class PupilNotesTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheMentorReadsTheTeamsNotesAndHerOwnInTheOrderWritten(): void {
-		$rows = PupilNotes::forCard(
+		$rows = PupilNotes::of(
 			notes: [
 				self::note(authorId: 'vo-docent-01', date: '2026-10-02', confidentiality: 'team-visible', body: 'Na de les met Fenna gesproken.'),
 				self::note(authorId: 'vo-docent-07', date: '2026-10-01', confidentiality: 'team-visible', body: 'Fenna werkt hard.'),
@@ -99,7 +99,7 @@ class PupilNotesTest extends TestCase {
 			self::note(authorId: 'vo-docent-07', date: '2026-09-22', confidentiality: 'team-visible', body: '  '),
 		];
 
-		$rows = PupilNotes::forCard(
+		$rows = PupilNotes::of(
 			notes: $notes,
 			readerId: 'vo-docent-01',
 			names: [],
@@ -123,7 +123,7 @@ class PupilNotesTest extends TestCase {
 			$notes[] = self::note(authorId: 'vo-decaan-01', date: $date, confidentiality: 'team-visible', body: 'Notitie ' . $date);
 		}
 
-		$rows = PupilNotes::forCard(
+		$rows = PupilNotes::of(
 			notes: $notes,
 			readerId: 'vo-docent-01',
 			names: ['vo-decaan-01' => 'Ilse Smit'],
@@ -145,7 +145,7 @@ class PupilNotesTest extends TestCase {
 	 */
 	public function testANoteWithoutAuthorNameOrUsableDateStillReads(): void {
 		$zone = new DateTimeZone('Europe/Amsterdam');
-		$rows = PupilNotes::forCard(
+		$rows = PupilNotes::of(
 			notes: [
 				self::note(authorId: '', date: '', confidentiality: 'team-visible', body: 'Zonder auteur.'),
 				self::note(authorId: 'vo-docent-07', date: '2026-13-45', confidentiality: 'team-visible', body: 'Datum bestaat niet.'),

@@ -33,7 +33,7 @@ class TodayStateTest extends TestCase {
 	 */
 	#[DataProvider('days')]
 	public function testEachDayReadsAsOneState(array $marks, ?array $report, string $expected): void {
-		$this->assertSame($expected, TodayState::fromMarks(marks: $marks, report: $report));
+		$this->assertSame($expected, TodayState::of(marks: $marks, report: $report));
 	}//end testEachDayReadsAsOneState()
 
 	/**

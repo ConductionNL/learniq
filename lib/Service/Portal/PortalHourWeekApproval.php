@@ -271,7 +271,7 @@ class PortalHourWeekApproval implements PortalHourWeekApprovalInterface {
 			}
 
 			// The line the student reads in her messages (bpv-hours-per-day).
-			$week['returnSubject'] = HourReturnSubject::forDay(date: $return['date'], isoWeek: $this->text(value: ($week['isoWeek'] ?? null)));
+			$week['returnSubject'] = HourReturnSubject::of(date: $return['date'], isoWeek: $this->text(value: ($week['isoWeek'] ?? null)));
 			// And the "Uren aanpassen" link under it: her hours page with this week chosen (D-5).
 			$week['returnAction'] = (new HourReturnSubject())->linkFor(weekId: $this->text(value: ($week['id'] ?? ($week['uuid'] ?? null))));
 		}

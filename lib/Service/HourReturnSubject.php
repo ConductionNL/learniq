@@ -106,14 +106,14 @@ final class HourReturnSubject {
 	 *
 	 * @spec openspec/specs/bpv/spec.md#requirement-a-returned-week-names-the-day-and-the-question
 	 */
-	public static function forDay(string $date, string $isoWeek): string {
+	public static function of(string $date, string $isoWeek): string {
 		$day = date_create_immutable_from_format('!Y-m-d', $date);
 		if ($day !== false && $day->format('Y-m-d') === $date) {
 			return self::PREFIX . self::WEEKDAYS[(int)$day->format('N')] . ' ' . $day->format('j') . ' ' . self::MONTHS[(int)$day->format('n')];
 		}
 
 		return self::PREFIX . self::weekOf(isoWeek: $isoWeek);
-	}//end forDay()
+	}//end of()
 
 	/**
 	 * The link under a returned week's line, or null when the week has no

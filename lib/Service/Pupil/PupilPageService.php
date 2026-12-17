@@ -171,7 +171,7 @@ class PupilPageService implements PupilPageServiceInterface {
 			}
 		}
 
-		return PupilNotes::forCard(
+		return PupilNotes::of(
 			notes: $notes,
 			readerId: $user->getUID(),
 			names: $names,
@@ -226,7 +226,7 @@ class PupilPageService implements PupilPageServiceInterface {
 		$schoolYear = null;
 		$schoolDays = null;
 		if ($this->schoolYear !== null) {
-			$schoolYear = SchoolYear::forDate(date: $today, start: $this->schoolYear->start());
+			$schoolYear = SchoolYear::of(date: $today, start: $this->schoolYear->start());
 			$schoolDays = $this->schoolYear->schoolDaysUpTo(today: $today);
 		}
 
@@ -237,7 +237,7 @@ class PupilPageService implements PupilPageServiceInterface {
 			}
 		}
 
-		return PupilFigures::compose(
+		return PupilFigures::of(
 			grades: $this->reader->ofPupil(schema: 'grade-entry', learnerId: $learnerId),
 			summary: $summary,
 			schoolDays: $schoolDays,
