@@ -133,10 +133,15 @@ class PupilFigures {
 		DateTimeZone $zone,
 		IL10N $l10n
 	): array {
-		$closed = $this->closedAssignments(submissions: $submissions);
-		$open   = [];
+		$scope = [
+			'closed'    => $this->closedAssignments(submissions: $submissions),
+			'profileId' => $profileId,
+			'today'     => $today,
+			'zone'      => $zone,
+		];
+		$open = [];
 		foreach ($assignments as $assignment) {
-			$item = $this->openItem(assignment: $assignment, closed: $closed, profileId: $profileId, today: $today, zone: $zone);
+			$item = $this->openItem(assignment: $assignment, scope: $scope);
 			if ($item !== null) {
 				$open[] = $item;
 			}
@@ -179,15 +184,15 @@ class PupilFigures {
 	 * in, no test (a part of the curriculum plan, as the weekrooster reads it)
 	 * and listing her.
 	 *
-	 * @param array<string, mixed> $assignment The assignment.
-	 * @param array<string, bool>  $closed     The handed-in assignment ids.
-	 * @param string               $profileId  Her LearnerProfile uuid.
+	 * @param array<string, mixed>                          $assignment The assignment.
+	 * @param array{closed: array<string, bool>, profileId: string} $scope The handed-in assignment ids and her LearnerProfile uuid.
 	 *
 	 * @return bool
 	 */
-	private function isHomeworkFor(array $assignment, array $closed, string $profileId): bool {
-		$id = (string)($assignment['id'] ?? ($assignment['uuid'] ?? ''));
-		if ($id === '' || isset($closed[$id]) === true || (string)($assignment['lifecycle'] ?? '') !== 'published') {
+	private function isHomeworkFor(array $assignment, array $scope): bool {
+		$profileId = $scope['profileId'];
+		$id        = (string)($assignment['id'] ?? ($assignment['uuid'] ?? ''));
+		if ($id === '' || isset($scope['closed'][$id]) === true || (string)($assignment['lifecycle'] ?? '') !== 'published') {
 			return false;
 		}
 
@@ -203,30 +208,40 @@ class PupilFigures {
 	 * when it is not open homework for her or not yet due.
 	 *
 	 * @param array<string, mixed> $assignment The assignment.
-	 * @param array<string, bool>  $closed     The handed-in assignment ids.
-	 * @param string               $profileId  Her LearnerProfile uuid.
-	 * @param string               $today      Today, Y-m-d in the school's zone.
-	 * @param DateTimeZone         $zone       The school's zone.
+	 * @param array{closed: array<string, bool>, profileId: string, today: string, zone: DateTimeZone} $scope The handed-in
+	 *        assignment ids, her LearnerProfile uuid, today (Y-m-d in the school's zone) and the school's zone.
 	 *
 	 * @return array{title: string, due: DateTimeImmutable}|null
 	 */
-	private function openItem(array $assignment, array $closed, string $profileId, string $today, DateTimeZone $zone): ?array {
-		if ($this->isHomeworkFor(assignment: $assignment, closed: $closed, profileId: $profileId) === false) {
+	private function openItem(array $assignment, array $scope): ?array {
+		if ($this->isHomeworkFor(assignment: $assignment, scope: $scope) === false) {
 			return null;
 		}
 
-		$stamp = strtotime((string)($assignment['dueAt'] ?? ''));
-		if ($stamp === false) {
-			return null;
-		}
-
-		$due = (new DateTimeImmutable('@' . $stamp))->setTimezone($zone);
-		if ($due->format('Y-m-d') > $today) {
+		$due = $this->dueOf(assignment: $assignment, zone: $scope['zone']);
+		if ($due === null || $due->format('Y-m-d') > $scope['today']) {
 			return null;
 		}
 
 		return ['title' => trim((string)($assignment['title'] ?? '')), 'due' => $due];
 	}//end openItem()
+
+	/**
+	 * An assignment's due moment in the school's zone, or null without a readable one.
+	 *
+	 * @param array<string, mixed> $assignment The assignment.
+	 * @param DateTimeZone         $zone       The school's zone.
+	 *
+	 * @return DateTimeImmutable|null
+	 */
+	private function dueOf(array $assignment, DateTimeZone $zone): ?DateTimeImmutable {
+		$stamp = strtotime((string)($assignment['dueAt'] ?? ''));
+		if ($stamp === false) {
+			return null;
+		}
+
+		return (new DateTimeImmutable('@' . $stamp))->setTimezone($zone);
+	}//end dueOf()
 
 	/**
 	 * The weighted average of the counting grades, one decimal, or null without any.
