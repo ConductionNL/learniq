@@ -60,24 +60,6 @@ class ScormPackageUnpacker {
 	}//end __construct()
 
 	/**
-	 * Whether a zip entry name stays inside the package root.
-	 *
-	 * @param string $name The entry name.
-	 *
-	 * @return bool
-	 *
-	 * @spec openspec/specs/course-management/spec.md#requirement-the-import-report-is-honest-about-what-does-not-play
-	 */
-	public static function staysInside(string $name): bool {
-		$normalised = str_replace('\\', '/', $name);
-		if ($normalised === '' || $normalised[0] === '/' || preg_match('#^[A-Za-z]:#', $normalised) === 1) {
-			return false;
-		}
-
-		return str_contains($normalised, "\0") === false && in_array('..', explode('/', $normalised), true) === false;
-	}//end staysInside()
-
-	/**
 	 * Write every entry that stays inside the package root into the folder;
 	 * report every other one as dropped.
 	 *
@@ -99,7 +81,7 @@ class ScormPackageUnpacker {
 		$dropped = [];
 		for ($index = 0; $index < $zip->numFiles; $index++) {
 			$name = (string)$zip->getNameIndex($index);
-			if (self::staysInside(name: $name) === true) {
+			if ((new ScormEntryName())->staysInside(name: $name) === true) {
 				$this->writeEntry(files: $files, path: $folder . '/' . ltrim($name, './'), content: (string)$zip->getFromIndex($index));
 			} else if (str_ends_with($name, '/') === false) {
 				$dropped[] = $this->dropped(name: $name);

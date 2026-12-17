@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\Learniq\Tests\Unit\Service\CoursePackage;
 
 use OCA\Learniq\Service\CoursePackage\CoursePackageImportReporter;
+use OCA\Learniq\Service\CoursePackage\ScormEntryName;
 use OCA\Learniq\Service\CoursePackage\ScormPackageUnpacker;
 use OCA\Learniq\Service\FolderFileWriter;
 use OCP\Files\Folder;
@@ -177,12 +178,12 @@ class ScormPackageUnpackerTest extends TestCase {
 	 * @return void
 	 */
 	public function testStaysInside(): void {
-		$this->assertFalse(ScormPackageUnpacker::staysInside(name: ''));
-		$this->assertFalse(ScormPackageUnpacker::staysInside(name: '/etc/passwd'));
-		$this->assertFalse(ScormPackageUnpacker::staysInside(name: 'C:\\x.dll'));
-		$this->assertFalse(ScormPackageUnpacker::staysInside(name: "a\0b"));
-		$this->assertFalse(ScormPackageUnpacker::staysInside(name: 'a\\..\\b'));
-		$this->assertTrue(ScormPackageUnpacker::staysInside(name: 'assets/sco.js'));
-		$this->assertTrue(ScormPackageUnpacker::staysInside(name: 'a..b/c'));
+		$this->assertFalse((new ScormEntryName())->staysInside(name: ''));
+		$this->assertFalse((new ScormEntryName())->staysInside(name: '/etc/passwd'));
+		$this->assertFalse((new ScormEntryName())->staysInside(name: 'C:\\x.dll'));
+		$this->assertFalse((new ScormEntryName())->staysInside(name: "a\0b"));
+		$this->assertFalse((new ScormEntryName())->staysInside(name: 'a\\..\\b'));
+		$this->assertTrue((new ScormEntryName())->staysInside(name: 'assets/sco.js'));
+		$this->assertTrue((new ScormEntryName())->staysInside(name: 'a..b/c'));
 	}//end testStaysInside()
 }//end class

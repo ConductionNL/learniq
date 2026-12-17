@@ -94,7 +94,7 @@ class GuardianSitePagesTest extends TestCase {
 		self::assertSame([(new ParentSitePages())->childNameLookup()], $overview['blocks'][1]['lookups']);
 		self::assertArrayNotHasKey('excludeWhen', $overview['blocks'][1]);
 		// An open permission request is the second kind of task, with its deadline (permission-slips T4).
-		self::assertSame(expected: ParentPermissionSlips::tasksBlock(), actual: $overview['blocks'][2]);
+		self::assertSame(expected: (new ParentPermissionSlips())->tasksBlock(), actual: $overview['blocks'][2]);
 		// The permission slips continue the conversations' "Wat u nog moet doen": one heading on the board.
 		self::assertSame(expected: 'Still to do', actual: $overview['blocks'][1]['label']);
 		self::assertArrayNotHasKey(key: 'label', array: $overview['blocks'][2]);

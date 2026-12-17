@@ -112,7 +112,7 @@ class ParentSitePages {
 			['type' => 'greeting', 'label' => 'Report absent', 'action' => 'createExcuseRequest'],
 			$this->tasksBlock(),
 			// "Geef toestemming voor het schoolreisje" (permission-slips T4).
-			ParentPermissionSlips::tasksBlock(),
+			(new ParentPermissionSlips())->tasksBlock(),
 			// A leave request the school has not decided yet, with its answer date.
 			(new ParentLeaveRequests())->overviewBlock(),
 			$this->childrenBlock(),
