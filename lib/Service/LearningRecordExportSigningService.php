@@ -111,7 +111,7 @@ class LearningRecordExportSigningService implements LearningRecordExportSigningS
 	 */
 	#[\Override]
 	public function verify(string $jws, array $bundle, string $tenantId): bool {
-		$parsed = DetachedJws::parse(jws: $jws);
+		$parsed = (new DetachedJwsCodec())->parse(jws: $jws);
 		if ($parsed === null) {
 			return false;
 		}

@@ -134,7 +134,7 @@ class FirstTodayReader {
 				$sessionId = (string)($session['id'] ?? ($session['uuid'] ?? ''));
 				$marks = $this->reader->recordsOf(sessionId: $sessionId);
 				$records[$sessionId] = count($marks);
-				$tallies[$sessionId] = LessonsToday::tally(marks: $marks);
+				$tallies[$sessionId] = (new LessonFacts())->tally(marks: $marks);
 				$marksBySession[$sessionId] = $marks;
 			}
 

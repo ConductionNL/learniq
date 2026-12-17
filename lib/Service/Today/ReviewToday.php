@@ -126,7 +126,7 @@ final class ReviewToday {
 
 			$open[$id] = $assignment;
 			if ($group === null
-				|| LessonsToday::isHers(session: ['courseId' => ($assignment['courseId'] ?? null)], group: $group, uid: $uid) === false
+				|| (new LessonFacts())->isHers(session: ['courseId' => ($assignment['courseId'] ?? null)], group: $group, uid: $uid) === false
 			) {
 				continue;
 			}

@@ -172,7 +172,7 @@ final class TenantJwsSigner {
 
 		$headerJson = json_encode(['alg' => 'RS256', 'b64' => false, 'crit' => ['b64'], 'kid' => $kid]);
 
-		return DetachedJws::base64UrlEncode(bytes: $headerJson) . '.' . $canonicalised;
+		return (new DetachedJwsCodec())->base64UrlEncode(bytes: $headerJson) . '.' . $canonicalised;
 	}//end signingInput()
 
 	/**
@@ -192,6 +192,6 @@ final class TenantJwsSigner {
 
 		$header = substr($signingInput, 0, (int)strpos($signingInput, '.'));
 
-		return $header . '..' . DetachedJws::base64UrlEncode(bytes: $signature);
+		return $header . '..' . (new DetachedJwsCodec())->base64UrlEncode(bytes: $signature);
 	}//end signDetached()
 }//end class

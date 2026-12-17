@@ -74,7 +74,7 @@ class JwsProofVerifier implements JwsProofVerifierInterface {
 			return false;
 		}
 
-		$parsed = DetachedJws::parse(jws: $jws);
+		$parsed = (new DetachedJwsCodec())->parse(jws: $jws);
 
 		return ($parsed !== null && $parsed->verifies(payload: $payload, publicKeyPem: $publicKeyPem) === true);
 	}//end verify()
@@ -133,7 +133,7 @@ class JwsProofVerifier implements JwsProofVerifierInterface {
 	 * @return string|null The kid, or null when the header does not decode or names none.
 	 */
 	private function kidFromHeader(string $headerB64): ?string {
-		$headerJson = DetachedJws::base64UrlDecode(encoded: $headerB64);
+		$headerJson = (new DetachedJwsCodec())->base64UrlDecode(encoded: $headerB64);
 		if ($headerJson === null) {
 			return null;
 		}
