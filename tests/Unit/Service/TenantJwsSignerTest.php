@@ -39,6 +39,7 @@ use RuntimeException;
 #[CoversClass(DetachedJws::class)]
 #[UsesClass(JcsCanonicaliser::class)]
 #[UsesClass(SigningKeyConfigKey::class)]
+#[UsesClass(DetachedJwsCodec::class)]
 class TenantJwsSignerTest extends TestCase {
 
 	/**

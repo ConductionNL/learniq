@@ -31,6 +31,7 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\Learniq\Service\Attendance\RollCallException
  * @uses   \OCA\Learniq\Service\Today\TodayContext
  * @uses   \OCA\Learniq\Service\Today\LessonsToday
+ * @uses   \OCA\Learniq\Service\Today\LessonFacts
  */
 class FirstTodayReaderTest extends TestCase {
 

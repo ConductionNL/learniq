@@ -53,6 +53,7 @@ use ZipArchive;
 #[UsesClass(ImportOrigin::class)]
 #[UsesClass(ImportReportOutcome::class)]
 #[UsesClass(CoursePackageImportReporter::class)]
+#[UsesClass(ScormEntryName::class)]
 class ScormCourseImporterTest extends TestCase {
 
 	/**

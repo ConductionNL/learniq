@@ -45,6 +45,7 @@ use ZipArchive;
 #[CoversClass(ScormPackageUnpacker::class)]
 #[UsesClass(FolderFileWriter::class)]
 #[UsesClass(CoursePackageImportReporter::class)]
+#[UsesClass(ScormEntryName::class)]
 class ScormPackageUnpackerTest extends TestCase {
 
 	/**
