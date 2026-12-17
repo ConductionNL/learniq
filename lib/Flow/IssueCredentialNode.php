@@ -129,6 +129,8 @@ class IssueCredentialNode implements ICallFlowNode {
 	 * @param array $config The step's configuration.
 	 *
 	 * @return void
+	 *
+	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The interface fixes the signature.
 	 */
 	#[\Override]
 	public function validateConfig(array $config): void {
