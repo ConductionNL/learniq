@@ -136,7 +136,7 @@ class PortalEmployerBookings implements PortalEmployerBookingsInterface {
 				));
 				$booking = ($this->projection->project(bookingId: (string)($saved['id'] ?? '')) ?? $saved);
 
-				return new PortalOutcome(status: 201, body: $this->bookingBody(booking: $booking));
+				return new PortalOutcome(status: 201, body: $this->input()->bookingBody(booking: $booking));
 			}
 		);
 	}//end book()
@@ -194,7 +194,7 @@ class PortalEmployerBookings implements PortalEmployerBookingsInterface {
 				);
 				$booking = ($this->projection->project(bookingId: $bookingId) ?? $booking);
 
-				return new PortalOutcome(status: 201, body: $this->bookingBody(booking: $booking));
+				return new PortalOutcome(status: 201, body: $this->input()->bookingBody(booking: $booking));
 			}
 		);
 	}//end addParticipant()
@@ -213,7 +213,7 @@ class PortalEmployerBookings implements PortalEmployerBookingsInterface {
 	public function supplyBirthDate(string $organisationRef, array $body): PortalOutcome {
 		$answers = new PortalAnswers();
 		$learnerRef = $answers->text(field: 'learnerRef', value: ($body['learnerRef'] ?? null));
-		$birthDate = $this->answeredBirthDate(answers: $answers, value: ($body['birthDate'] ?? null));
+		$birthDate = $this->input()->answeredBirthDate(answers: $answers, value: ($body['birthDate'] ?? null));
 		if ($learnerRef === '' || $birthDate === null) {
 			return $answers->refused(error: 'birth_date_invalid', reason: 'birth-date-invalid');
 		}
@@ -263,8 +263,8 @@ class PortalEmployerBookings implements PortalEmployerBookingsInterface {
 	 */
 	#[\Override]
 	public function substituteParticipant(string $organisationRef, array $body): PortalOutcome {
-		$substituteRef = $this->text(value: ($body['substituteRef'] ?? null));
-		if ($this->isIncompleteSubstitution(body: $body) === true) {
+		$substituteRef = $this->input()->text(value: ($body['substituteRef'] ?? null));
+		if ($this->input()->isIncompleteSubstitution(body: $body) === true) {
 			return new PortalOutcome(status: 422, body: ['error' => 'incomplete'], reason: 'incomplete');
 		}
 
@@ -296,32 +296,11 @@ class PortalEmployerBookings implements PortalEmployerBookingsInterface {
 				$this->swap(replaced: $replaced, substitute: $substitute);
 				$booking = ($this->projection->project(bookingId: $bookingId) ?? $booking);
 
-				return new PortalOutcome(status: 200, body: $this->bookingBody(booking: $booking));
+				return new PortalOutcome(status: 200, body: $this->input()->bookingBody(booking: $booking));
 			}
 		);
 	}//end substituteParticipant()
 
-	/**
-	 * Whether a substitution request lacks the substitute, or names the replaced
-	 * participant neither by `enrolmentId` nor by `bookingRef` with `learnerRef`.
-	 *
-	 * @param array<string, mixed> $body The request.
-	 *
-	 * @return bool
-	 *
-	 * @spec openspec/specs/portal-contribution/spec.md#requirement-an-employer-sends-a-colleague-in-place-of-a-participant-before-the-deadline
-	 */
-	private function isIncompleteSubstitution(array $body): bool {
-		if ($this->text(value: ($body['substituteRef'] ?? null)) === '') {
-			return true;
-		}
-
-		if ($this->text(value: ($body['enrolmentId'] ?? null)) !== '') {
-			return false;
-		}
-
-		return $this->text(value: ($body['bookingRef'] ?? null)) === '' || $this->text(value: ($body['learnerRef'] ?? null)) === '';
-	}//end isIncompleteSubstitution()
 
 	/**
 	 * The booking and the replaced participant a substitution names: given
@@ -336,13 +315,13 @@ class PortalEmployerBookings implements PortalEmployerBookingsInterface {
 	 * @spec openspec/changes/archive/2026-11-24-employer-substitutes-a-colleague/tasks.md#T4
 	 */
 	private function substitutionRefs(string $organisationRef, array $body): PortalOutcome|array {
-		$bookingId = $this->text(value: ($body['bookingRef'] ?? null));
-		$learnerRef = $this->text(value: ($body['learnerRef'] ?? null));
+		$bookingId = $this->input()->text(value: ($body['bookingRef'] ?? null));
+		$learnerRef = $this->input()->text(value: ($body['learnerRef'] ?? null));
 		if ($bookingId !== '' && $learnerRef !== '') {
 			return [$bookingId, $learnerRef];
 		}
 
-		$enrolment = $this->projection->one(schema: 'enrolment', id: $this->text(value: ($body['enrolmentId'] ?? null)));
+		$enrolment = $this->projection->one(schema: 'enrolment', id: $this->input()->text(value: ($body['enrolmentId'] ?? null)));
 		if ($enrolment === null || ($enrolment['organisationRef'] ?? null) !== $organisationRef) {
 			return new PortalOutcome(status: 404, body: ['error' => 'not_found'], reason: 'not-yours');
 		}
@@ -502,61 +481,8 @@ class PortalEmployerBookings implements PortalEmployerBookingsInterface {
 		return $company;
 	}//end company()
 
-	/**
-	 * The form's birth date if it is one, else null with the answer refused
-	 * as not a `date`.
-	 *
-	 * @param PortalAnswers $answers The form's answers.
-	 * @param mixed         $value   What the form sent.
-	 *
-	 * @return string|null `yyyy-mm-dd`.
-	 */
-	private function answeredBirthDate(PortalAnswers $answers, mixed $value): ?string {
-		$birthDate = $this->birthDate(value: $answers->text(field: 'birthDate', value: $value));
-		if ($birthDate === null) {
-			$answers->wrongKind(field: 'birthDate', kind: 'date');
-		}
 
-		return $birthDate;
-	}//end answeredBirthDate()
 
-	/**
-	 * A birth date that is a real day between 100 and 14 years ago, or null.
-	 *
-	 * @param string $value What the form sent.
-	 *
-	 * @return string|null `yyyy-mm-dd`.
-	 */
-	private function birthDate(string $value): ?string {
-		$parts = [];
-		if (preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', $value, $parts) !== 1 || checkdate((int)$parts[2], (int)$parts[3], (int)$parts[1]) === false) {
-			return null;
-		}
-
-		$date = new DateTimeImmutable($value);
-		$today = new DateTimeImmutable('today');
-		if ($date > $today->modify('-14 years') || $date < $today->modify('-100 years')) {
-			return null;
-		}
-
-		return $value;
-	}//end birthDate()
-
-	/**
-	 * What the employer reads back about a booking.
-	 *
-	 * @param array<string, mixed> $booking The stored booking.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private function bookingBody(array $booking): array {
-		return [
-			'bookingRef' => (string)($booking['id'] ?? ($booking['uuid'] ?? '')),
-			'participantCount' => ($booking['participantCount'] ?? null),
-			'employerStatus' => ($booking['employerStatus'] ?? null),
-			'statusNote' => ($booking['statusNote'] ?? null),
-		];
-	}//end bookingBody()
 
 	/**
 	 * Run a write, turning a failure into a 502 that leaks nothing.
@@ -622,17 +548,11 @@ class PortalEmployerBookings implements PortalEmployerBookingsInterface {
 	}//end save()
 
 	/**
-	 * A string value, trimmed, or ''.
+	 * The request readers.
 	 *
-	 * @param mixed $value The value.
-	 *
-	 * @return string
+	 * @return EmployerBookingInput
 	 */
-	private function text(mixed $value): string {
-		if (is_string($value) === false) {
-			return '';
-		}
-
-		return trim($value);
-	}//end text()
+	private function input(): EmployerBookingInput {
+		return new EmployerBookingInput();
+	}//end input()
 }//end class
