@@ -285,7 +285,7 @@ final class TodayTiles {
 		return (new MentorSignals())->signals(
 			pupils: $pupils,
 			reportRows: $reportRows,
-			sources: $this->reader->signalSources(learnerIds: array_map('strval', array_keys($pupils))),
+			sources: (new FirstTodaySignalSources(reader: $this->reader))->signalSources(learnerIds: array_map('strval', array_keys($pupils))),
 			uid: $context->uid(),
 			today: $context->today()
 		);

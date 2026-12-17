@@ -17,6 +17,7 @@ use DateTimeImmutable;
 use DateTimeZone;
 use OCA\Learniq\Kernel\Contracts\DashboardRoleServiceInterface;
 use OCA\Learniq\Kernel\Contracts\SegmentServiceInterface;
+use OCA\Learniq\Service\Today\FirstTodayPupilNames;
 use OCA\Learniq\Service\Today\FirstTodayReader;
 use OCA\Learniq\Service\Today\TodayContext;
 use OCA\Learniq\Service\Today\FirstTodayProbe;
@@ -74,7 +75,7 @@ class TodayTilesTest extends TestCase {
 			)
 		);
 
-		return new FirstTodayService(roles: $roles, segments: $segments, reader: $this->reader, logger: new NullLogger());
+		return new FirstTodayService(roles: $roles, segments: $segments, reader: $this->reader, names: $this->createMock(originalClassName: FirstTodayPupilNames::class), logger: new NullLogger());
 	}//end service()
 
 	/**
@@ -302,12 +303,10 @@ class TodayTilesTest extends TestCase {
 			static fn (string $schema, array $filters=[]): array => match ([$schema, $filters]) {
 				['conference-slot', ['teacherId' => 'daan']] => [['learnerId' => 'p2', 'lifecycle' => 'booked', 'startsAt' => '2026-10-13T16:10:00+02:00']],
 				['final-grade', ['current' => true]] => [['learnerId' => 'p2', 'value' => 6.84]],
+				['attendance-flag', ['learnerId' => ['p1', 'p2', 'p3']]] => [['learnerId' => 'p3', 'lifecycle' => 'reported']],
+				['final-grade', ['learnerId' => ['p1', 'p2', 'p3'], 'current' => true]] => [['learnerId' => 'p2', 'value' => 6.84]],
 				default => [],
 			}
-		);
-
-		$this->reader->method('signalSources')->with(['p1', 'p2', 'p3'])->willReturn(
-			['flags' => [['learnerId' => 'p3', 'lifecycle' => 'reported']], 'finalGrades' => [['learnerId' => 'p2', 'value' => 6.84]]]
 		);
 
 		$answer = $service->tilesFor(user: $this->daan(), view: 'mentor');
@@ -335,7 +334,6 @@ class TodayTilesTest extends TestCase {
 			[['cohort' => ['id' => 'v4c', 'mentorId' => 'sanne', 'learnerIds' => ['q1']], 'sessions' => [], 'marks' => []]]
 		);
 		$this->reader->expects(self::never())->method('rows');
-		$this->reader->expects(self::never())->method('signalSources');
 
 		$answer = $service->tilesFor(user: $this->daan(), view: 'mentor');
 

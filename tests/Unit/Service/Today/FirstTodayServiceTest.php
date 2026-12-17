@@ -19,6 +19,7 @@ use OCA\Learniq\Kernel\Contracts\DashboardRoleServiceInterface;
 use OCA\Learniq\Kernel\Contracts\SegmentServiceInterface;
 use OCA\Learniq\Service\Today\AbsenceToReport;
 use OCA\Learniq\Service\Today\AbsentToday;
+use OCA\Learniq\Service\Today\FirstTodayPupilNames;
 use OCA\Learniq\Service\Today\FirstTodayReader;
 use OCA\Learniq\Service\Today\FirstTodayService;
 use OCA\Learniq\Service\Today\GroupDayToday;
@@ -69,6 +70,7 @@ class FirstTodayServiceTest extends TestCase {
 	 * @var FirstTodayReader&MockObject
 	 */
 	private FirstTodayReader&MockObject $reader;
+	private FirstTodayPupilNames&MockObject $names;
 
 	/**
 	 * The service for a user of a role at a school kind, on Monday 5 October 2026 at a time.
@@ -86,6 +88,7 @@ class FirstTodayServiceTest extends TestCase {
 		$segments = $this->createMock(originalClassName: SegmentServiceInterface::class);
 		$segments->method('currentSegment')->willReturn($segment);
 		$this->reader = $this->createMock(originalClassName: FirstTodayReader::class);
+		$this->names = $this->createMock(originalClassName: FirstTodayPupilNames::class);
 		$this->reader->method('contextFor')->willReturnCallback(
 			static fn (IUser $user): TodayContext => new TodayContext(
 				user: $user,
@@ -93,7 +96,7 @@ class FirstTodayServiceTest extends TestCase {
 			)
 		);
 
-		return new FirstTodayService(roles: $roles, segments: $segments, reader: $this->reader, logger: ($logger ?? new NullLogger()));
+		return new FirstTodayService(roles: $roles, segments: $segments, reader: $this->reader, names: $this->names, logger: ($logger ?? new NullLogger()));
 	}//end service()
 
 	/**
@@ -711,7 +714,7 @@ class FirstTodayServiceTest extends TestCase {
 		];
 		$this->reader->expects(self::once())->method('rows')->with('leave-request', ['lifecycle' => 'submitted'])->willReturn($requests);
 		$names = ['p-1' => ['fullName' => 'Vera de Vries', 'givenName' => 'Vera', 'familyName' => 'de Vries', 'groupLabel' => '3b']];
-		$this->reader->expects(self::once())->method('pupilNamesOf')->with(['p-1', ''])->willReturn($names);
+		$this->names->expects(self::once())->method('pupilNamesOf')->with(['p-1', ''])->willReturn($names);
 		$l10n = $this->l10n();
 
 		$leave = $service->leaveFor(user: $this->daan(), l10n: $l10n);
@@ -799,7 +802,7 @@ class FirstTodayServiceTest extends TestCase {
 			->with('attendance-flag', ['lifecycle' => ['open', 'in-handling']])
 			->willReturn($flags);
 		$names = ['vera' => ['fullName' => 'Vera de Vries', 'givenName' => 'Vera', 'familyName' => 'de Vries', 'groupLabel' => '3b']];
-		$this->reader->expects(self::once())->method('pupilNamesByUser')->with(['vera', ''])->willReturn($names);
+		$this->names->expects(self::once())->method('pupilNamesByUser')->with(['vera', ''])->willReturn($names);
 		$staff = ['anne' => ['name' => 'Anne Bakker']];
 		$this->reader->expects(self::once())->method('staffByUser')->willReturn($staff);
 		$l10n = $this->l10n();

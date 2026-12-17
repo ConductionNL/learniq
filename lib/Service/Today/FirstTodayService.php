@@ -68,6 +68,7 @@ class FirstTodayService {
 	 * @param DashboardRoleServiceInterface $roles    The user's primary role.
 	 * @param SegmentServiceInterface       $segments The school kind.
 	 * @param FirstTodayReader              $reader   The reads behind each rule, and the clock.
+	 * @param FirstTodayPupilNames          $names    The names of pupils a record points at.
 	 * @param LoggerInterface               $logger   Logger.
 	 *
 	 * @return void
@@ -76,6 +77,7 @@ class FirstTodayService {
 		private readonly DashboardRoleServiceInterface $roles,
 		private readonly SegmentServiceInterface $segments,
 		private readonly FirstTodayReader $reader,
+		private readonly FirstTodayPupilNames $names,
 		private readonly LoggerInterface $logger,
 	) {
 		$this->rules = new FirstTodayRules();
@@ -329,7 +331,7 @@ class FirstTodayService {
 
 				return (new LeaveToDecide(l10n: $l10n))->rows(
 					requests: $requests,
-					profiles: $this->reader->pupilNamesOf(ids: $pupils),
+					profiles: $this->names->pupilNamesOf(ids: $pupils),
 					zone: $context->zone()
 				);
 			}
@@ -389,7 +391,7 @@ class FirstTodayService {
 
 				return (new AbsenceToReport(l10n: $l10n))->rows(
 					flags: $flags,
-					pupils: $this->reader->pupilNamesByUser(userIds: $pupils),
+					pupils: $this->names->pupilNamesByUser(userIds: $pupils),
 					staff: $this->reader->staffByUser(),
 					zone: $context->zone()
 				);

@@ -47,7 +47,7 @@ use RuntimeException;
 final class MentorSignalsServiceTest extends TestCase {
 
 	/**
-	 * The learner ids signalSources() was asked for.
+	 * The learner ids the signal rows were asked for.
 	 *
 	 * @var list<list<string>>
 	 */
@@ -93,7 +93,7 @@ final class MentorSignalsServiceTest extends TestCase {
 	/**
 	 * The service over a reader with these signal sources.
 	 *
-	 * @param array<string, list<array<string, mixed>>> $sources What signalSources() answers.
+	 * @param array<string, list<array<string, mixed>>> $sources What the signal rows answer.
 	 * @param bool                                      $readsNames Whether profiles and staff may be read.
 	 * @param LoggerInterface|null                      $logger     The logger.
 	 * @param bool                                      $failing    Whether contextFor() throws.
@@ -117,10 +117,20 @@ final class MentorSignalsServiceTest extends TestCase {
 				return self::mentorGroups();
 			}
 		);
-		$reader->method('signalSources')->willReturnCallback(
-			function (array $learnerIds) use ($sources): array {
-				$this->sourceReads[] = $learnerIds;
-				return $sources;
+		$keys = [
+			'attendance-flag' => 'flags',
+			'final-grade' => 'finalGrades',
+			'excuse-request' => 'reports',
+			'dossier-note' => 'notes',
+			'support-request' => 'supportRequests',
+		];
+		$reader->method('rows')->willReturnCallback(
+			function (string $schema, array $filters=[]) use ($sources, $keys): array {
+				if ($schema === 'attendance-flag') {
+					$this->sourceReads[] = $filters['learnerId'];
+				}
+
+				return ($sources[($keys[$schema] ?? '')] ?? []);
 			}
 		);
 		if ($readsNames === true) {
