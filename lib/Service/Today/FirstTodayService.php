@@ -254,7 +254,8 @@ class FirstTodayService {
 			$uid     = $context->uid();
 			$marks   = [];
 			$cohorts = [];
-			$asMarker = array_filter($submissions, static fn (array $row): bool => ReviewToday::namesMarker(submission: $row, uid: $uid));
+			$review   = new ReviewToday(l10n: $l10n);
+			$asMarker = array_filter($submissions, static fn (array $row): bool => $review->namesMarker(submission: $row, uid: $uid));
 			if ($asMarker !== []) {
 				$marks = $this->reader->rows(schema: 'submission-mark', filters: ['markerId' => $uid, 'lifecycle' => 'submitted']);
 				foreach ($this->reader->rows(schema: 'cohort') as $cohort) {
@@ -262,7 +263,7 @@ class FirstTodayService {
 				}
 			}
 
-			return (new ReviewToday(l10n: $l10n))->rows(
+			return $review->rows(
 				assignments: $assignments,
 				submissions: $submissions,
 				groups: $groups,

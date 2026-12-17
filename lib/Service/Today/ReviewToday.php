@@ -147,7 +147,7 @@ final class ReviewToday {
 			$submission = (array)$submission;
 			$id         = (string)($submission['assignmentId'] ?? '');
 			$lifecycle  = (string)($submission['lifecycle'] ?? '');
-			$marker     = self::namesMarker(submission: $submission, uid: $uid);
+			$marker     = $this->namesMarker(submission: $submission, uid: $uid);
 			if (isset($mine[$id]) === false && $marker === true && isset($open[$id]) === true) {
 				$cohortId  = (string)($open[$id]['cohortId'] ?? '');
 				$mine[$id] = [
@@ -225,7 +225,7 @@ final class ReviewToday {
 	 *
 	 * @spec openspec/specs/dashboard/spec.md#requirement-a-teachers-today-lists-the-hand-ins-she-has-to-mark-per-assignment
 	 */
-	public static function namesMarker(array $submission, string $uid): bool {
+	public function namesMarker(array $submission, string $uid): bool {
 		return $uid !== '' && in_array($uid, (array)($submission['markerIds'] ?? []), true) === true;
 	}//end namesMarker()
 
