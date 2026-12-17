@@ -227,7 +227,7 @@ class FirstTodayProbe {
 	public function groups(TodayContext $context, bool $own): array {
 		$key = $context->uid() . '|' . (int)$own . '|' . $context->today();
 		if (isset($this->groupsRead[$key]) === false) {
-			$this->groupsRead[$key] = $this->reader->groupsToday(context: $context, own: $own);
+			$this->groupsRead[$key] = $this->reader->groupsToday(context: $context, own: $own, withCancelled: false);
 		}
 
 		return $this->groupsRead[$key];

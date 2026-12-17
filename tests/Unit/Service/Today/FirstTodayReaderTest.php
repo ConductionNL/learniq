@@ -107,7 +107,7 @@ class FirstTodayReaderTest extends TestCase {
 			reader: $reader,
 			time: $this->createMock(originalClassName: ITimeFactory::class)
 		))
-			->groupsToday(context: $this->monday(), own: true);
+			->groupsToday(context: $this->monday(), own: true, withCancelled: false);
 
 		self::assertCount(expectedCount: 1, haystack: $groups);
 		self::assertSame(expected: 'Groep 7', actual: $groups[0]['cohort']['name']);
@@ -131,7 +131,7 @@ class FirstTodayReaderTest extends TestCase {
 			time: $this->createMock(originalClassName: ITimeFactory::class)
 		);
 
-		self::assertSame(expected: [], actual: $reader->groupsToday(context: $this->monday(), own: false));
+		self::assertSame(expected: [], actual: $reader->groupsToday(context: $this->monday(), own: false, withCancelled: false));
 	}//end testACallerWhoMayOpenNoRegisterGetsNoGroups()
 
 	/**
