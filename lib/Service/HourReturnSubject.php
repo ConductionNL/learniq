@@ -33,7 +33,6 @@ declare(strict_types=1);
 
 namespace OCA\Learniq\Service;
 
-use DateTimeImmutable;
 
 /**
  * Words the subject and the link of a returned week's notice.
@@ -108,7 +107,7 @@ final class HourReturnSubject {
 	 * @spec openspec/specs/bpv/spec.md#requirement-a-returned-week-names-the-day-and-the-question
 	 */
 	public static function of(string $date, string $isoWeek): string {
-		$day = DateTimeImmutable::createFromFormat('!Y-m-d', $date);
+		$day = date_create_immutable_from_format('!Y-m-d', $date);
 		if ($day !== false && $day->format('Y-m-d') === $date) {
 			return self::PREFIX . self::WEEKDAYS[(int)$day->format('N')] . ' ' . $day->format('j') . ' ' . self::MONTHS[(int)$day->format('n')];
 		}

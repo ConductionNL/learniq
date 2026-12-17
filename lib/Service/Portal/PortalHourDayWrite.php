@@ -325,7 +325,7 @@ class PortalHourDayWrite implements PortalHourDayWriteInterface {
 	 * @return string|null
 	 */
 	private static function isoWeekOf(string $date): ?string {
-		$day = DateTimeImmutable::createFromFormat('!Y-m-d', $date);
+		$day = date_create_immutable_from_format('!Y-m-d', $date);
 		if ($day === false || $day->format('Y-m-d') !== $date) {
 			return null;
 		}

@@ -25,7 +25,6 @@ declare(strict_types=1);
 
 namespace OCA\Learniq\Service;
 
-use DateTimeImmutable;
 use DateTimeInterface;
 use DateTimeZone;
 
@@ -156,7 +155,7 @@ final class CredentialMigrationRow {
 	 * @return string|null
 	 */
 	private static function date(string $value): ?string {
-		$date = DateTimeImmutable::createFromFormat('!Y-m-d', $value, new DateTimeZone('UTC'));
+		$date = date_create_immutable_from_format('!Y-m-d', $value, new DateTimeZone('UTC'));
 		if ($date === false || $date->format('Y-m-d') !== $value) {
 			return null;
 		}

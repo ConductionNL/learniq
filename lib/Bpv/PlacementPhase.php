@@ -301,7 +301,7 @@ final class PlacementPhase {
 			return null;
 		}
 
-		$day = DateTimeImmutable::createFromFormat('!Y-m-d', substr($value, 0, 10));
+		$day = date_create_immutable_from_format('!Y-m-d', substr($value, 0, 10));
 		if ($day === false) {
 			return null;
 		}
