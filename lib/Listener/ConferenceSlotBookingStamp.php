@@ -267,7 +267,12 @@ class ConferenceSlotBookingStamp implements IEventListener {
 	 */
 	private function bookSlot(string $slotId, array $booking): array {
 		$round = $this->roundOfSlot(slotId: $slotId);
-		$refusal = $this->roundRefusal(round: $round, childRef: $booking['learnerRef'], byPupil: $booking['guardianRef'] === '');
+		$booker  = 'guardian';
+		if ($booking['guardianRef'] === '') {
+			$booker = 'pupil';
+		}
+
+		$refusal = $this->roundRefusal(round: $round, childRef: $booking['learnerRef'], booker: $booker);
 		if ($refusal !== null) {
 			return ['refuse' => $refusal];
 		}
@@ -285,20 +290,20 @@ class ConferenceSlotBookingStamp implements IEventListener {
 	 *
 	 * @param array<string, mixed>|null $round    The slot's round, or null when unknown.
 	 * @param string                    $childRef The child's LearnerProfile uuid.
-	 * @param bool                      $byPupil  Whether the learner books her own time.
+	 * @param string                    $booker   Who books: 'guardian' or 'pupil' (the learner books her own time).
 	 *
 	 * @return string|null The refusal reason, or null.
 	 *
 	 * @spec openspec/changes/direct-conference-booking/specs/parent-conferences/spec.md
 	 * @spec openspec/specs/parent-conferences/spec.md#requirement-a-conference-round-says-whether-pupils-may-book
 	 */
-	private function roundRefusal(?array $round, string $childRef, bool $byPupil=false): ?string {
+	private function roundRefusal(?array $round, string $childRef, string $booker='guardian'): ?string {
 		if ($round === null) {
 			return 'slot-unknown';
 		}
 
 		// A pupil books her own talk only in a round that says pupils may.
-		if ($byPupil === true && ($round['pupilMayBook'] ?? false) !== true) {
+		if ($booker === 'pupil' && ($round['pupilMayBook'] ?? false) !== true) {
 			return 'slot-pupil-not-allowed';
 		}
 
