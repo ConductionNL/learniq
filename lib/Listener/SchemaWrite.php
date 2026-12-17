@@ -63,7 +63,7 @@ final class SchemaWrite {
 	 *
 	 * @spec exclude Listener plumbing, not a behavioural requirement.
 	 */
-	public static function of(Event $event, ListenerSchemaResolverInterface $schemaResolver): ?self {
+	public static function fromEvent(Event $event, ListenerSchemaResolverInterface $schemaResolver): ?self {
 		if ($event instanceof ObjectCreatingEvent === false && $event instanceof ObjectUpdatingEvent === false) {
 			return null;
 		}
@@ -81,7 +81,7 @@ final class SchemaWrite {
 		}
 
 		return new self(event: $event, slug: $slug);
-	}//end of()
+	}//end fromEvent()
 
 	/**
 	 * The object being written: the new state on an update.

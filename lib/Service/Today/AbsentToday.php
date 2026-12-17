@@ -238,7 +238,7 @@ final class AbsentToday {
 		$today = $now->format('Y-m-d');
 		$from  = substr((string)($report['dateFrom'] ?? ''), 0, 10);
 		if ($kind === 'illness' && $from !== '' && $from < $today) {
-			$since = DateTimeImmutable::createFromFormat('!Y-m-d', $from, $now->getTimezone());
+			$since = date_create_immutable_from_format('!Y-m-d', $from, $now->getTimezone());
 			if ($since !== false) {
 				return $this->l10n->t('Ill since %1$s', [$this->dayText(day: $since, now: $now)]);
 			}

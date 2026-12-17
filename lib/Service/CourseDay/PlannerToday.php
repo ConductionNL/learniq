@@ -151,7 +151,7 @@ final class PlannerToday {
 			return null;
 		}
 
-		$parsed = DateTimeImmutable::createFromFormat('!Y-m-d', $date);
+		$parsed = date_create_immutable_from_format('!Y-m-d', $date);
 		if ($parsed === false || $parsed->format('Y-m-d') !== $date) {
 			return null;
 		}

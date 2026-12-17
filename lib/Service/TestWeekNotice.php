@@ -139,7 +139,7 @@ final class TestWeekNotice {
 	 */
 	private static function day(string $value): ?DateTimeImmutable {
 		$value = substr(trim($value), 0, 10);
-		$date = DateTimeImmutable::createFromFormat('!Y-m-d', $value);
+		$date = date_create_immutable_from_format('!Y-m-d', $value);
 		if ($date === false || $date->format('Y-m-d') !== $value) {
 			return null;
 		}

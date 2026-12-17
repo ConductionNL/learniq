@@ -136,6 +136,8 @@ class StorePackageNode implements ICallFlowNode {
 	 * @param array $config The step's configuration.
 	 *
 	 * @return void
+	 *
+	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The interface fixes the signature.
 	 */
 	#[\Override]
 	public function validateConfig(array $config): void {
@@ -158,7 +160,7 @@ class StorePackageNode implements ICallFlowNode {
 		$inputs = (array)($call->context['inputs'] ?? []);
 
 		foreach ($call->items as $item) {
-			$courseId = FlowSubject::id(record: FlowSubject::record(item: $item));
+			$courseId = FlowSubject::objectId(record: FlowSubject::record(item: $item));
 			if ($courseId === '') {
 				throw new RuntimeException('The item names no course.');
 			}

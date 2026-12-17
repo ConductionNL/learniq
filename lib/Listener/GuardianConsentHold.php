@@ -159,7 +159,7 @@ class GuardianConsentHold {
 		$birthDate = ($profile['birthDate'] ?? null);
 		$born = false;
 		if (is_string($birthDate) === true) {
-			$born = DateTimeImmutable::createFromFormat('!Y-m-d', substr($birthDate, 0, 10), $today->getTimezone());
+			$born = date_create_immutable_from_format('!Y-m-d', substr($birthDate, 0, 10), $today->getTimezone());
 		}
 
 		if ($born !== false) {

@@ -144,7 +144,7 @@ final class TimetableDayNotice {
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-pupil-reads-the-changes-to-her-timetable-of-a-day
 	 */
 	public static function subject(string $day): string {
-		$date = DateTimeImmutable::createFromFormat('!Y-m-d', $day, new DateTimeZone(self::ZONE));
+		$date = date_create_immutable_from_format('!Y-m-d', $day, new DateTimeZone(self::ZONE));
 		if ($date === false) {
 			return 'Roosterwijziging';
 		}

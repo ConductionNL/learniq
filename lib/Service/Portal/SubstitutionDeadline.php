@@ -72,7 +72,7 @@ final class SubstitutionDeadline {
 			}
 		}
 
-		$day = DateTimeImmutable::createFromFormat('!Y-m-d', (string)$firstDay, $zone);
+		$day = date_create_immutable_from_format('!Y-m-d', (string)$firstDay, $zone);
 		if ($day === false) {
 			return null;
 		}
