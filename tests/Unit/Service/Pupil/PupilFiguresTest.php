@@ -77,7 +77,7 @@ class PupilFiguresTest extends TestCase {
 			['markedAt' => '2026-09-28T07:35:00+00:00'],
 		];
 
-		$figures = PupilFigures::of(
+		$figures = PupilFigures::compose(
 			grades: $grades,
 			summary: ['absentDays' => 1, 'lateCount' => 2],
 			schoolDays: 50,
@@ -109,7 +109,7 @@ class PupilFiguresTest extends TestCase {
 	 * @return void
 	 */
 	public function testAPupilWithoutRecords(): void {
-		$figures = PupilFigures::of(
+		$figures = PupilFigures::compose(
 			grades: [],
 			summary: null,
 			schoolDays: null,

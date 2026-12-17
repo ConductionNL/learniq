@@ -124,7 +124,7 @@ class PupilListService {
 		$zone = $this->access->zone(user: $user);
 		$today = $this->access->today(zone: $zone);
 		$now = (new DateTimeImmutable('@' . $this->time->getTime()))->setTimezone($zone);
-		$schoolYear = (SchoolYear::of(date: $today, start: $this->schoolYear->start()) ?? '');
+		$schoolYear = (SchoolYear::forDate(date: $today, start: $this->schoolYear->start()) ?? '');
 		$moment = [
 			'today' => $today,
 			'schoolYear' => $schoolYear,

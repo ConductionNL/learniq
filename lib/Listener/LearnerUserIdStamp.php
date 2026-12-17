@@ -116,7 +116,7 @@ class LearnerUserIdStamp implements IEventListener {
 	 */
 	#[\Override]
 	public function handle(Event $event): void {
-		$write = SchemaWrite::of(event: $event, schemaResolver: $this->schemaResolver);
+		$write = SchemaWrite::fromEvent(event: $event, schemaResolver: $this->schemaResolver);
 		if ($write === null || isset(self::FIELDS[$write->slug]) === false) {
 			return;
 		}

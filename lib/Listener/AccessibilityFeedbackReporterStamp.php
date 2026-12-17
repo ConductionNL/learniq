@@ -92,7 +92,7 @@ class AccessibilityFeedbackReporterStamp implements IEventListener {
 	 */
 	#[\Override]
 	public function handle(Event $event): void {
-		$write = SchemaWrite::of(event: $event, schemaResolver: $this->schemaResolver);
+		$write = SchemaWrite::fromEvent(event: $event, schemaResolver: $this->schemaResolver);
 		if ($write === null || $write->slug !== self::SCHEMA) {
 			return;
 		}

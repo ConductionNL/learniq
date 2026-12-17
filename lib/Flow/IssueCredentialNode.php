@@ -153,7 +153,7 @@ class IssueCredentialNode implements ICallFlowNode {
 		$out  = [];
 
 		foreach ($call->items as $item) {
-			$recordId = FlowSubject::id(record: FlowSubject::record(item: $item));
+			$recordId = FlowSubject::objectId(record: FlowSubject::record(item: $item));
 			$record   = null;
 			if ($recordId !== '') {
 				$record = $this->callerTenant->findOwned(user: $user, id: $recordId, schema: 'external-training-record');
