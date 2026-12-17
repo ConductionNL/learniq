@@ -96,15 +96,12 @@ class FirstTodayService {
 	 * @spec openspec/changes/archive/2026-11-25-today-first-per-school-role/specs/dashboard/spec.md#requirement-a-mentor-switches-today-to-her-mentor-class
 	 */
 	public function cardFor(IUser $user, string $view=''): ?array {
-		try {
-			return $this->forUser(user: $user, view: $view);
-		} catch (Throwable $exception) {
-			$this->logger->error(
-				'[FirstTodayService] The First today card could not be read: {msg}',
-				['msg' => $exception->getMessage(), 'exception' => $exception]
-			);
-			return null;
-		}
+		return $this->guarded(
+			failure: 'The First today card could not be read',
+			read: function () use ($user, $view): ?array {
+				return $this->forUser(user: $user, view: $view);
+			}
+		);
 	}//end cardFor()
 
 	/**
@@ -145,25 +142,22 @@ class FirstTodayService {
 	 * @spec openspec/changes/archive/2026-11-25-today-first-per-school-role/tasks.md#T4
 	 */
 	public function tilesFor(IUser $user, string $view=''): ?array {
-		try {
-			$role = $this->roleOf(user: $user, view: $view);
-			if ($this->tiles->hasTiles(role: $role) === false) {
-				return ['role' => $role, 'tiles' => [], 'byTile' => []];
-			}
+		return $this->guarded(
+			failure: 'The tiles on Today could not be read',
+			read: function () use ($user, $view): ?array {
+				$role = $this->roleOf(user: $user, view: $view);
+				if ($this->tiles->hasTiles(role: $role) === false) {
+					return ['role' => $role, 'tiles' => [], 'byTile' => []];
+				}
 
-			$tiles = $this->tiles->forRole(
-				role: (string)$role,
-				context: $this->reader->contextFor(user: $user),
-				segment: $this->segments->currentSegment()
-			);
-			return ['role' => $role, 'tiles' => $tiles, 'byTile' => $this->tiles->byTile(tiles: $tiles)];
-		} catch (Throwable $exception) {
-			$this->logger->error(
-				'[FirstTodayService] The tiles on Today could not be read: {msg}',
-				['msg' => $exception->getMessage(), 'exception' => $exception]
-			);
-			return null;
-		}
+				$tiles = $this->tiles->forRole(
+					role: (string)$role,
+					context: $this->reader->contextFor(user: $user),
+					segment: $this->segments->currentSegment()
+				);
+				return ['role' => $role, 'tiles' => $tiles, 'byTile' => $this->tiles->byTile(tiles: $tiles)];
+			}
+		);
 	}//end tilesFor()
 
 	/**
@@ -180,25 +174,22 @@ class FirstTodayService {
 	 * @spec openspec/specs/dashboard/spec.md#requirement-a-teachers-today-lists-her-own-lessons-of-the-day-with-what-each-register-says
 	 */
 	public function lessonsFor(IUser $user, IL10N $l10n): ?array {
-		try {
-			$context = $this->reader->contextFor(user: $user);
-			$groups = $this->ownGroups(context: $context);
+		return $this->guarded(
+			failure: 'My lessons today could not be read',
+			read: function () use ($user, $l10n): ?array {
+				$context = $this->reader->contextFor(user: $user);
+				$groups = $this->ownGroups(context: $context);
 
-			return [
-				'lessons' => (new LessonsToday(l10n: $l10n))->rows(
-					groups: $groups,
-					uid: $context->uid(),
-					now: $context->now,
-					tests: $this->testsBySession()
-				),
-			];
-		} catch (Throwable $exception) {
-			$this->logger->error(
-				'[FirstTodayService] My lessons today could not be read: {msg}',
-				['msg' => $exception->getMessage(), 'exception' => $exception]
-			);
-			return null;
-		}
+				return [
+					'lessons' => (new LessonsToday(l10n: $l10n))->rows(
+						groups: $groups,
+						uid: $context->uid(),
+						now: $context->now,
+						tests: $this->testsBySession()
+					),
+				];
+			}
+		);
 	}//end lessonsFor()
 
 	/**
@@ -236,49 +227,46 @@ class FirstTodayService {
 	 * @spec openspec/specs/dashboard/spec.md#requirement-a-teachers-today-lists-the-hand-ins-she-has-to-mark-per-assignment
 	 */
 	public function reviewFor(IUser $user, IL10N $l10n): ?array {
-		try {
-			$context = $this->reader->contextFor(user: $user);
-			$groups = $this->ownGroups(context: $context);
+		return $this->guarded(
+			failure: 'Marking could not be read',
+			read: function () use ($user, $l10n): ?array {
+				$context = $this->reader->contextFor(user: $user);
+				$groups = $this->ownGroups(context: $context);
 
-			$assignments = array_merge(
-				$this->reader->rows(schema: 'assignment', filters: ['lifecycle' => 'published']),
-				$this->reader->rows(schema: 'assignment', filters: ['lifecycle' => 'closed'])
-			);
-			$submissions = [];
-			foreach (['submitted', 'late', 'returned'] as $lifecycle) {
-				$submissions = array_merge($submissions, $this->reader->rows(schema: 'submission', filters: ['lifecycle' => $lifecycle]));
-			}
-
-			// Hand-ins allocated to her as a marker (double marking) count too; their marks and
-			// groups are read only when there are such hand-ins.
-			$uid     = $context->uid();
-			$marks   = [];
-			$cohorts = [];
-			$review   = new ReviewToday(l10n: $l10n);
-			$asMarker = array_filter($submissions, static fn (array $row): bool => $review->namesMarker(submission: $row, uid: $uid));
-			if ($asMarker !== []) {
-				$marks = $this->reader->rows(schema: 'submission-mark', filters: ['markerId' => $uid, 'lifecycle' => 'submitted']);
-				foreach ($this->reader->rows(schema: 'cohort') as $cohort) {
-					$cohorts[(string)($cohort['id'] ?? ($cohort['uuid'] ?? ''))] = $cohort;
+				$assignments = array_merge(
+					$this->reader->rows(schema: 'assignment', filters: ['lifecycle' => 'published']),
+					$this->reader->rows(schema: 'assignment', filters: ['lifecycle' => 'closed'])
+				);
+				$submissions = [];
+				foreach (['submitted', 'late', 'returned'] as $lifecycle) {
+					$submissions = array_merge($submissions, $this->reader->rows(schema: 'submission', filters: ['lifecycle' => $lifecycle]));
 				}
-			}
 
-			return $review->rows(
-				assignments: $assignments,
-				submissions: $submissions,
-				groups: $groups,
-				uid: $uid,
-				now: $context->now,
-				marks: $marks,
-				cohorts: $cohorts
-			);
-		} catch (Throwable $exception) {
-			$this->logger->error(
-				'[FirstTodayService] Marking could not be read: {msg}',
-				['msg' => $exception->getMessage(), 'exception' => $exception]
-			);
-			return null;
-		}
+				// Hand-ins allocated to her as a marker (double marking) count too; their marks and
+				// groups are read only when there are such hand-ins.
+				$uid     = $context->uid();
+				$marks   = [];
+				$cohorts = [];
+				$review   = new ReviewToday(l10n: $l10n);
+				$asMarker = array_filter($submissions, static fn (array $row): bool => $review->namesMarker(submission: $row, uid: $uid));
+				if ($asMarker !== []) {
+					$marks = $this->reader->rows(schema: 'submission-mark', filters: ['markerId' => $uid, 'lifecycle' => 'submitted']);
+					foreach ($this->reader->rows(schema: 'cohort') as $cohort) {
+						$cohorts[(string)($cohort['id'] ?? ($cohort['uuid'] ?? ''))] = $cohort;
+					}
+				}
+
+				return $review->rows(
+					assignments: $assignments,
+					submissions: $submissions,
+					groups: $groups,
+					uid: $uid,
+					now: $context->now,
+					marks: $marks,
+					cohorts: $cohorts
+				);
+			}
+		);
 	}//end reviewFor()
 
 	/**
@@ -294,31 +282,28 @@ class FirstTodayService {
 	 * @spec openspec/specs/dashboard/spec.md#requirement-a-teachers-today-lists-the-pupils-absent-in-her-lessons-with-why
 	 */
 	public function absentFor(IUser $user, IL10N $l10n): ?array {
-		try {
-			$context = $this->reader->contextFor(user: $user);
-			$groups = $this->ownGroups(context: $context);
-			$learnerIds = [];
-			foreach ($groups as $group) {
-				foreach ((array)(((array)($group['cohort'] ?? []))['learnerIds'] ?? []) as $learnerId) {
-					if (is_string($learnerId) === true && $learnerId !== '') {
-						$learnerIds[$learnerId] = $learnerId;
+		return $this->guarded(
+			failure: 'Absent in my lessons could not be read',
+			read: function () use ($user, $l10n): ?array {
+				$context = $this->reader->contextFor(user: $user);
+				$groups = $this->ownGroups(context: $context);
+				$learnerIds = [];
+				foreach ($groups as $group) {
+					foreach ((array)(((array)($group['cohort'] ?? []))['learnerIds'] ?? []) as $learnerId) {
+						if (is_string($learnerId) === true && $learnerId !== '') {
+							$learnerIds[$learnerId] = $learnerId;
+						}
 					}
 				}
-			}
 
-			return (new AbsentToday(l10n: $l10n))->rows(
-				groups: $groups,
-				profiles: $this->reader->profilesOf(learnerIds: array_values($learnerIds)),
-				uid: $context->uid(),
-				now: $context->now
-			);
-		} catch (Throwable $exception) {
-			$this->logger->error(
-				'[FirstTodayService] Absent in my lessons could not be read: {msg}',
-				['msg' => $exception->getMessage(), 'exception' => $exception]
-			);
-			return null;
-		}
+				return (new AbsentToday(l10n: $l10n))->rows(
+					groups: $groups,
+					profiles: $this->reader->profilesOf(learnerIds: array_values($learnerIds)),
+					uid: $context->uid(),
+					now: $context->now
+				);
+			}
+		);
 	}//end absentFor()
 
 	/**
@@ -335,23 +320,20 @@ class FirstTodayService {
 	 * @spec openspec/specs/dashboard/spec.md#requirement-a-heads-today-lists-the-leave-requests-to-decide
 	 */
 	public function leaveFor(IUser $user, IL10N $l10n): ?array {
-		try {
-			$context  = $this->reader->contextFor(user: $user);
-			$requests = $this->reader->rows(schema: 'leave-request', filters: ['lifecycle' => 'submitted']);
-			$pupils   = array_map(static fn (array $request): string => (string)($request['learnerRef'] ?? ''), $requests);
+		return $this->guarded(
+			failure: 'The leave requests on Today could not be read',
+			read: function () use ($user, $l10n): ?array {
+				$context  = $this->reader->contextFor(user: $user);
+				$requests = $this->reader->rows(schema: 'leave-request', filters: ['lifecycle' => 'submitted']);
+				$pupils   = array_map(static fn (array $request): string => (string)($request['learnerRef'] ?? ''), $requests);
 
-			return (new LeaveToDecide(l10n: $l10n))->rows(
-				requests: $requests,
-				profiles: $this->reader->pupilNamesOf(ids: $pupils),
-				zone: $context->zone()
-			);
-		} catch (Throwable $exception) {
-			$this->logger->error(
-				'[FirstTodayService] The leave requests on Today could not be read: {msg}',
-				['msg' => $exception->getMessage(), 'exception' => $exception]
-			);
-			return null;
-		}
+				return (new LeaveToDecide(l10n: $l10n))->rows(
+					requests: $requests,
+					profiles: $this->reader->pupilNamesOf(ids: $pupils),
+					zone: $context->zone()
+				);
+			}
+		);
 	}//end leaveFor()
 
 	/**
@@ -369,20 +351,17 @@ class FirstTodayService {
 	 * @spec openspec/specs/dashboard/spec.md#requirement-a-heads-today-lists-the-lessons-cancelled-today-per-teacher
 	 */
 	public function droppedFor(IUser $user, IL10N $l10n): ?array {
-		try {
-			$context = $this->reader->contextFor(user: $user);
+		return $this->guarded(
+			failure: 'The lessons cancelled today could not be read',
+			read: function () use ($user, $l10n): ?array {
+				$context = $this->reader->contextFor(user: $user);
 
-			return (new LessonsDroppedToday(l10n: $l10n))->rows(
-				groups: $this->reader->droppedGroupsToday(context: $context),
-				staff: $this->reader->staffByUser()
-			);
-		} catch (Throwable $exception) {
-			$this->logger->error(
-				'[FirstTodayService] The lessons cancelled today could not be read: {msg}',
-				['msg' => $exception->getMessage(), 'exception' => $exception]
-			);
-			return null;
-		}
+				return (new LessonsDroppedToday(l10n: $l10n))->rows(
+					groups: $this->reader->droppedGroupsToday(context: $context),
+					staff: $this->reader->staffByUser()
+				);
+			}
+		);
 	}//end droppedFor()
 
 	/**
@@ -401,24 +380,21 @@ class FirstTodayService {
 	 * @spec openspec/specs/dashboard/spec.md#requirement-a-heads-today-lists-the-pupils-to-report-to-the-attendance-officer
 	 */
 	public function toReportFor(IUser $user, IL10N $l10n): ?array {
-		try {
-			$context = $this->reader->contextFor(user: $user);
-			$flags   = $this->reader->rows(schema: 'attendance-flag', filters: ['lifecycle' => ['open', 'in-handling']]);
-			$pupils  = array_map(static fn (array $flag): string => (string)($flag['learnerId'] ?? ''), $flags);
+		return $this->guarded(
+			failure: 'The pupils to report on Today could not be read',
+			read: function () use ($user, $l10n): ?array {
+				$context = $this->reader->contextFor(user: $user);
+				$flags   = $this->reader->rows(schema: 'attendance-flag', filters: ['lifecycle' => ['open', 'in-handling']]);
+				$pupils  = array_map(static fn (array $flag): string => (string)($flag['learnerId'] ?? ''), $flags);
 
-			return (new AbsenceToReport(l10n: $l10n))->rows(
-				flags: $flags,
-				pupils: $this->reader->pupilNamesByUser(userIds: $pupils),
-				staff: $this->reader->staffByUser(),
-				zone: $context->zone()
-			);
-		} catch (Throwable $exception) {
-			$this->logger->error(
-				'[FirstTodayService] The pupils to report on Today could not be read: {msg}',
-				['msg' => $exception->getMessage(), 'exception' => $exception]
-			);
-			return null;
-		}
+				return (new AbsenceToReport(l10n: $l10n))->rows(
+					flags: $flags,
+					pupils: $this->reader->pupilNamesByUser(userIds: $pupils),
+					staff: $this->reader->staffByUser(),
+					zone: $context->zone()
+				);
+			}
+		);
 	}//end toReportFor()
 
 	/**
@@ -437,30 +413,27 @@ class FirstTodayService {
 	 * @spec openspec/specs/dashboard/spec.md#requirement-a-heads-today-shows-absence-and-results-per-year
 	 */
 	public function perYearFor(IUser $user, IL10N $l10n): ?array {
-		try {
-			$context    = $this->reader->contextFor(user: $user);
-			$groups     = $this->probe->groups(context: $context, own: false);
-			$pupils     = (new MentorGroupFacts())->pupils(groups: $groups);
-			$programmes = [];
-			foreach ($this->reader->rows(schema: 'programme') as $programme) {
-				$programmes[(string)($programme['id'] ?? ($programme['uuid'] ?? ''))] = $programme;
-			}
+		return $this->guarded(
+			failure: 'Absence and results per year could not be read',
+			read: function () use ($user, $l10n): ?array {
+				$context    = $this->reader->contextFor(user: $user);
+				$groups     = $this->probe->groups(context: $context, own: false);
+				$pupils     = (new MentorGroupFacts())->pupils(groups: $groups);
+				$programmes = [];
+				foreach ($this->reader->rows(schema: 'programme') as $programme) {
+					$programmes[(string)($programme['id'] ?? ($programme['uuid'] ?? ''))] = $programme;
+				}
 
-			return (new YearOverview(l10n: $l10n))->rows(
-				groups: $groups,
-				programmes: $programmes,
-				unexcused: $this->reader->unexcusedOf(learnerIds: array_map('strval', array_keys($pupils))),
-				finalGrades: $this->reader->rows(schema: 'final-grade', filters: ['current' => true]),
-				fails: $this->reader->rows(schema: 'final-grade', filters: ['passed' => false]),
-				now: $context->now
-			);
-		} catch (Throwable $exception) {
-			$this->logger->error(
-				'[FirstTodayService] Absence and results per year could not be read: {msg}',
-				['msg' => $exception->getMessage(), 'exception' => $exception]
-			);
-			return null;
-		}
+				return (new YearOverview(l10n: $l10n))->rows(
+					groups: $groups,
+					programmes: $programmes,
+					unexcused: $this->reader->unexcusedOf(learnerIds: array_map('strval', array_keys($pupils))),
+					finalGrades: $this->reader->rows(schema: 'final-grade', filters: ['current' => true]),
+					fails: $this->reader->rows(schema: 'final-grade', filters: ['passed' => false]),
+					now: $context->now
+				);
+			}
+		);
 	}//end perYearFor()
 
 	/**
@@ -477,38 +450,35 @@ class FirstTodayService {
 	 * @spec openspec/specs/dashboard/spec.md#requirement-a-mentors-today-lists-what-happens-in-her-mentor-groups-lessons-today
 	 */
 	public function groupDayFor(IUser $user, IL10N $l10n): ?array {
-		try {
-			$context = $this->reader->contextFor(user: $user);
-			$uid = $context->uid();
-			$groups = [];
-			$learnerIds = [];
-			foreach ($this->reader->groupsToday(context: $context, own: false, withCancelled: true) as $group) {
-				$cohort = (array)($group['cohort'] ?? []);
-				if (($cohort['mentorId'] ?? null) !== $uid) {
-					continue;
-				}
+		return $this->guarded(
+			failure: 'Today in my mentor group could not be read',
+			read: function () use ($user, $l10n): ?array {
+				$context = $this->reader->contextFor(user: $user);
+				$uid = $context->uid();
+				$groups = [];
+				$learnerIds = [];
+				foreach ($this->reader->groupsToday(context: $context, own: false, withCancelled: true) as $group) {
+					$cohort = (array)($group['cohort'] ?? []);
+					if (($cohort['mentorId'] ?? null) !== $uid) {
+						continue;
+					}
 
-				$group['subjectTeachers'] = $this->reader->subjectTeachersOf(cohortId: (string)($cohort['id'] ?? ($cohort['uuid'] ?? '')));
-				$groups[] = $group;
-				foreach ((array)($cohort['learnerIds'] ?? []) as $learnerId) {
-					if (is_string($learnerId) === true && $learnerId !== '') {
-						$learnerIds[$learnerId] = $learnerId;
+					$group['subjectTeachers'] = $this->reader->subjectTeachersOf(cohortId: (string)($cohort['id'] ?? ($cohort['uuid'] ?? '')));
+					$groups[] = $group;
+					foreach ((array)($cohort['learnerIds'] ?? []) as $learnerId) {
+						if (is_string($learnerId) === true && $learnerId !== '') {
+							$learnerIds[$learnerId] = $learnerId;
+						}
 					}
 				}
-			}
 
-			return (new GroupDayToday(l10n: $l10n))->rows(
-				groups: $groups,
-				profiles: $this->reader->profilesOf(learnerIds: array_values($learnerIds)),
-				uid: $uid
-			);
-		} catch (Throwable $exception) {
-			$this->logger->error(
-				'[FirstTodayService] Today in my mentor group could not be read: {msg}',
-				['msg' => $exception->getMessage(), 'exception' => $exception]
-			);
-			return null;
-		}
+				return (new GroupDayToday(l10n: $l10n))->rows(
+					groups: $groups,
+					profiles: $this->reader->profilesOf(learnerIds: array_values($learnerIds)),
+					uid: $uid
+				);
+			}
+		);
 	}//end groupDayFor()
 
 	/**
@@ -539,29 +509,26 @@ class FirstTodayService {
 	 * @spec openspec/specs/bpv/spec.md#requirement-the-bpv-begeleiders-today-gathers-her-students
 	 */
 	public function hoursPerCompanyFor(IUser $user): ?array {
-		try {
-			$context = $this->reader->contextFor(user: $user);
-			$placements = $this->reader->rows(schema: 'bpv-placement', filters: ['schoolCoachId' => $context->uid()]);
-			if ($placements === []) {
-				return ['companies' => []];
-			}
+		return $this->guarded(
+			failure: 'The BPV hours on Today could not be read',
+			read: function () use ($user): ?array {
+				$context = $this->reader->contextFor(user: $user);
+				$placements = $this->reader->rows(schema: 'bpv-placement', filters: ['schoolCoachId' => $context->uid()]);
+				if ($placements === []) {
+					return ['companies' => []];
+				}
 
-			return [
-				'companies' => (new PlacementFacts())->hoursPerCompany(
-					bpv: [
-						'placements' => $placements,
-						'weeks' => $this->reader->rows(schema: 'bpv-hour-week', filters: ['lifecycle' => 'submitted']),
-					],
-					context: $context
-				),
-			];
-		} catch (Throwable $exception) {
-			$this->logger->error(
-				'[FirstTodayService] The BPV hours on Today could not be read: {msg}',
-				['msg' => $exception->getMessage(), 'exception' => $exception]
-			);
-			return null;
-		}
+				return [
+					'companies' => (new PlacementFacts())->hoursPerCompany(
+						bpv: [
+							'placements' => $placements,
+							'weeks' => $this->reader->rows(schema: 'bpv-hour-week', filters: ['lifecycle' => 'submitted']),
+						],
+						context: $context
+					),
+				];
+			}
+		);
 	}//end hoursPerCompanyFor()
 
 	/**
@@ -577,37 +544,34 @@ class FirstTodayService {
 	 * @spec openspec/changes/archive/2026-11-25-exam-committee-today-and-keuzedelen/tasks.md#T3
 	 */
 	public function examCommitteeFor(IUser $user): ?array {
-		try {
-			if ($this->roleOf(user: $user, view: '') !== FirstTodayRules::ROLE_EXAM_COMMITTEE) {
-				return ['sittings' => [], 'agenda' => []];
+		return $this->guarded(
+			failure: 'What waits for the exam committee could not be read',
+			read: function () use ($user): ?array {
+				if ($this->roleOf(user: $user, view: '') !== FirstTodayRules::ROLE_EXAM_COMMITTEE) {
+					return ['sittings' => [], 'agenda' => []];
+				}
+
+				$facts = new ExamFacts();
+				$results = $this->reader->rows(schema: 'grade-entry', filters: ['lifecycle' => 'published']);
+
+				return [
+					'sittings' => $facts->resultsPerSitting(
+						exam: [
+							'results' => $results,
+							'sittings' => $this->reader->rows(schema: 'exam-sitting', filters: ['lifecycle' => 'planned']),
+							'exams' => $this->reader->rows(schema: 'exam'),
+						]
+					),
+					'agenda' => $facts->agenda(
+						open: [
+							'objections' => $this->reader->rows(schema: 'exam-objection'),
+							'results' => $results,
+							'exemptions' => $this->reader->rows(schema: 'exemption-case'),
+						]
+					),
+				];
 			}
-
-			$facts = new ExamFacts();
-			$results = $this->reader->rows(schema: 'grade-entry', filters: ['lifecycle' => 'published']);
-
-			return [
-				'sittings' => $facts->resultsPerSitting(
-					exam: [
-						'results' => $results,
-						'sittings' => $this->reader->rows(schema: 'exam-sitting', filters: ['lifecycle' => 'planned']),
-						'exams' => $this->reader->rows(schema: 'exam'),
-					]
-				),
-				'agenda' => $facts->agenda(
-					open: [
-						'objections' => $this->reader->rows(schema: 'exam-objection'),
-						'results' => $results,
-						'exemptions' => $this->reader->rows(schema: 'exemption-case'),
-					]
-				),
-			];
-		} catch (Throwable $exception) {
-			$this->logger->error(
-				'[FirstTodayService] What waits for the exam committee could not be read: {msg}',
-				['msg' => $exception->getMessage(), 'exception' => $exception]
-			);
-			return null;
-		}
+		);
 	}//end examCommitteeFor()
 
 	/**
@@ -625,4 +589,23 @@ class FirstTodayService {
 		);
 	}//end roleOf()
 
+	/**
+	 * Run a read; a failure is logged and read as null, so the page says so.
+	 *
+	 * @param string                        $failure What could not be read, for the log line.
+	 * @param callable(): array<string, mixed>|null $read The read.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private function guarded(string $failure, callable $read): ?array {
+		try {
+			return $read();
+		} catch (Throwable $exception) {
+			$this->logger->error(
+				'[FirstTodayService] ' . $failure . ': {msg}',
+				['msg' => $exception->getMessage(), 'exception' => $exception]
+			);
+			return null;
+		}
+	}//end guarded()
 }//end class
