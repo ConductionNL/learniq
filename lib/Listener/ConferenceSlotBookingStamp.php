@@ -266,12 +266,8 @@ class ConferenceSlotBookingStamp implements IEventListener {
 	 * @spec openspec/changes/direct-conference-booking/specs/parent-conferences/spec.md
 	 */
 	private function bookSlot(string $slotId, array $booking): array {
-		$round = $this->roundOfSlot(slotId: $slotId);
-		$booker  = match ($booking['guardianRef']) {
-			''      => 'pupil',
-			default => 'guardian',
-		};
-
+		$round   = $this->roundOfSlot(slotId: $slotId);
+		$booker  = match ($booking['guardianRef']) { '' => 'pupil', default => 'guardian' };
 		$refusal = $this->roundRefusal(round: $round, childRef: $booking['learnerRef'], booker: $booker);
 		if ($refusal !== null) {
 			return ['refuse' => $refusal];

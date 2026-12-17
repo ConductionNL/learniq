@@ -54,6 +54,13 @@ class IssueCredentialNode implements ICallFlowNode {
 	public const TYPE = 'learniq.issue-credential';
 
 	/**
+	 * Reads the flow items and the acting user.
+	 *
+	 * @var FlowSubject
+	 */
+	private readonly FlowSubject $subject;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param TrainingCredentialIssuerInterface $issuer       Issues a verified record's credential.
@@ -69,6 +76,7 @@ class IssueCredentialNode implements ICallFlowNode {
 		private readonly IL10N $l10n,
 		private readonly IURLGenerator $urls,
 	) {
+		$this->subject = new FlowSubject();
 	}//end __construct()
 
 	/**
@@ -149,12 +157,11 @@ class IssueCredentialNode implements ICallFlowNode {
 	 */
 	#[\Override]
 	public function execute(FlowNodeCall $call): array {
-		$subject = new FlowSubject();
-		$user    = $subject->actor(session: $this->session);
+		$user = $this->subject->actor(session: $this->session);
 		$out     = [];
 
 		foreach ($call->items as $item) {
-			$recordId = $subject->id(record: $subject->record(item: $item));
+			$recordId = $this->subject->id(record: $this->subject->record(item: $item));
 			$record   = null;
 			if ($recordId !== '') {
 				$record = $this->callerTenant->findOwned(user: $user, id: $recordId, schema: 'external-training-record');
@@ -169,7 +176,7 @@ class IssueCredentialNode implements ICallFlowNode {
 				throw new RuntimeException((string)($result['body']['error'] ?? 'The credential could not be issued.'));
 			}
 
-			$json                 = $subject->record(item: $item);
+			$json                 = $this->subject->record(item: $item);
 			$json['credentialId'] = (string)$result['body']['credentialId'];
 			if (is_array($item) === true && is_array($item['json'] ?? null) === true) {
 				$out[] = array_merge($item, ['json' => $json]);
