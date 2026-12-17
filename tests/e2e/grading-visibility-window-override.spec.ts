@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -10,6 +10,7 @@
  * Covers:
  *   @e2e openspec/specs/grading/spec.md#scenario-teacher-overrides-the-default-visibility-window
  */
+
 import { expect, test } from './fixtures.ts'
 import { LiveFixtures } from './live-fixtures.ts'
 
@@ -23,7 +24,10 @@ test.describe('grade visibility window', () => {
 	})
 
 	/** A published 7.5 on a one-component plan, with the given visibleFrom. */
-	async function publishedEntry(suffix: string, visibleFrom: string): Promise<string> {
+	async function publishedEntry(
+		suffix: string,
+		visibleFrom: string,
+	): Promise<string> {
 		const learnerId = `lln-vis-${suffix}-${fx.run}`
 		const scaleId = await fx.object('grade-scale', {
 			name: `Schaal ${suffix} ${fx.run}`,
@@ -70,7 +74,10 @@ test.describe('grade visibility window', () => {
 	test('a grade published with visibleFrom set to now shows as published, not scheduled', async ({
 		loggedInPage: page,
 	}) => {
-		const entryId = await publishedEntry('now', new Date(Date.now() - 60_000).toISOString())
+		const entryId = await publishedEntry(
+			'now',
+			new Date(Date.now() - 60_000).toISOString(),
+		)
 
 		await page.goto(`${APP}/grades/entries/${entryId}/impact`)
 		const badge = page.locator('.grade-impact__lifecycle-badge')
@@ -84,7 +91,10 @@ test.describe('grade visibility window', () => {
 	test('the same grade with a visibleFrom tomorrow shows as scheduled with its date', async ({
 		loggedInPage: page,
 	}) => {
-		const entryId = await publishedEntry('later', new Date(Date.now() + 86_400_000).toISOString())
+		const entryId = await publishedEntry(
+			'later',
+			new Date(Date.now() + 86_400_000).toISOString(),
+		)
 
 		await page.goto(`${APP}/grades/entries/${entryId}/impact`)
 		const badge = page.locator('.grade-impact__lifecycle-badge')

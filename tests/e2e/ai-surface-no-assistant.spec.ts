@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -11,6 +11,7 @@
  *   @e2e openspec/specs/ai-surface/spec.md#scenario-assistant-chat-page-is-absent
  *   @e2e openspec/specs/ai-surface/spec.md#scenario-no-open-ai-chat-fab-is-rendered
  */
+
 import { expect, test } from './fixtures.ts'
 
 const APP = '/index.php/apps/learniq'
@@ -23,7 +24,9 @@ test.describe('no assistant of its own', () => {
 		await page.goto(`${APP}/`)
 		const nav = page.getByRole('navigation', { name: 'Main navigation' })
 		// Liveness control: the menu rendered, so the absence is a decision.
-		await expect(nav.getByRole('link', { name: 'Learning', exact: true })).toBeVisible({
+		await expect(
+			nav.getByRole('link', { name: 'Learning', exact: true }),
+		).toBeVisible({
 			timeout: 30_000,
 		})
 		// Open every group so nested entries are in the tree too.
@@ -44,12 +47,14 @@ test.describe('no assistant of its own', () => {
 	}) => {
 		await page.goto(`${APP}/assistant`)
 		const nav = page.getByRole('navigation', { name: 'Main navigation' })
-		await expect(nav.getByRole('link', { name: 'Learning', exact: true })).toBeVisible({
+		await expect(
+			nav.getByRole('link', { name: 'Learning', exact: true }),
+		).toBeVisible({
 			timeout: 30_000,
 		})
-		await expect(
-			page.getByRole('heading', { name: /assistant/i }),
-		).toHaveCount(0)
+		await expect(page.getByRole('heading', { name: /assistant/i })).toHaveCount(
+			0,
+		)
 		await expect(
 			page.getByRole('textbox', { name: /message|ask|chat/i }),
 		).toHaveCount(0)
@@ -62,10 +67,12 @@ test.describe('no assistant of its own', () => {
 		}) => {
 			await page.goto(`${APP}${route}`)
 			await expect(
-				page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', {
-					name: 'Learning',
-					exact: true,
-				}),
+				page
+					.getByRole('navigation', { name: 'Main navigation' })
+					.getByRole('link', {
+						name: 'Learning',
+						exact: true,
+					}),
 			).toBeVisible({ timeout: 30_000 })
 			await expect(
 				page.getByRole('button', { name: /open ai chat/i }),

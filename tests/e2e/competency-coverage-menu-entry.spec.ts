@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -9,6 +9,7 @@
  * Covers:
  *   @e2e openspec/specs/competency/spec.md#scenario-the-report-is-a-menu-entry-not-a-card
  */
+
 import { expect, test } from './fixtures.ts'
 
 const APP = '/index.php/apps/learniq'
@@ -31,7 +32,9 @@ test.describe('curriculum coverage placement', () => {
 		// The Learning group starts collapsed on this page: open it.
 		await nav
 			.getByRole('listitem')
-			.filter({ has: page.getByRole('link', { name: 'Learning', exact: true }) })
+			.filter({
+				has: page.getByRole('link', { name: 'Learning', exact: true }),
+			})
 			.first()
 			.getByRole('button', { name: 'Open menu' })
 			.first()
