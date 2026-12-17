@@ -38,7 +38,6 @@ declare(strict_types=1);
 namespace OCA\Learniq\Service\Attendance;
 
 use DateTimeImmutable;
-use DateTimeInterface;
 use DateTimeZone;
 use OCA\Learniq\Kernel\Contracts\AttendanceSummaryServiceInterface;
 use OCA\Learniq\Service\LearnerManagerLookup;
@@ -544,7 +543,7 @@ class AttendanceSummaryService implements AttendanceSummaryServiceInterface {
 	 * @return void
 	 */
 	private function save(?array $row, array $data): void {
-		$data['updatedAt'] = (new DateTimeImmutable('@' . $this->time->getTime()))->format(DateTimeInterface::ATOM);
+		$data['updatedAt'] = (new DateTimeImmutable('@' . $this->time->getTime()))->format(DATE_ATOM);
 
 		$uuid = self::stableUuid(learnerId: (string)$data['learnerId'], schoolYear: (string)$data['schoolYear']);
 		$object = $data;

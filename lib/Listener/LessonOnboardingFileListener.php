@@ -36,7 +36,6 @@ declare(strict_types=1);
 namespace OCA\Learniq\Listener;
 
 use DateTimeImmutable;
-use DateTimeInterface;
 use OCA\Learniq\Kernel\Contracts\OnboardingFolderSettingInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
@@ -205,7 +204,7 @@ class LessonOnboardingFileListener implements IEventListener {
 				'filePath' => $this->relativePath(file: $file, teacherId: $teacherId),
 				'mimeType' => (string)$file->getMimeType(),
 				'format' => $format,
-				'detectedAt' => (new DateTimeImmutable())->format(DateTimeInterface::ATOM),
+				'detectedAt' => (new DateTimeImmutable())->format(DATE_ATOM),
 				'tenant_id' => $this->folderSetting->tenantOf(userId: $teacherId),
 			],
 			options: new ObjectSaveOptions(

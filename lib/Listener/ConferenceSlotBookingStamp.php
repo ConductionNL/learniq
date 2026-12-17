@@ -53,7 +53,6 @@ declare(strict_types=1);
 namespace OCA\Learniq\Listener;
 
 use DateTimeImmutable;
-use DateTimeInterface;
 use OCA\Learniq\Kernel\Contracts\ConferenceSlotClaimInterface;
 use OCA\Learniq\Kernel\Contracts\LearnerRefResolverInterface;
 use OCA\Learniq\Kernel\Contracts\ListenerSchemaResolverInterface;
@@ -335,7 +334,7 @@ class ConferenceSlotBookingStamp implements IEventListener {
 			'tenant_id' => self::text(value: ($round['tenant_id'] ?? null)),
 			// Who booked it, for the guardian's notice of a pupil's own booking.
 			'bookedBy' => $bookedBy,
-			'bookedAt' => (new DateTimeImmutable())->format(DateTimeInterface::ATOM),
+			'bookedAt' => (new DateTimeImmutable())->format(DATE_ATOM),
 		];
 	}//end bookingStamp()
 

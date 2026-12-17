@@ -49,7 +49,6 @@ declare(strict_types=1);
 namespace OCA\Learniq\Listener;
 
 use DateTimeImmutable;
-use DateTimeInterface;
 use OCA\Learniq\Kernel\Contracts\ListenerSchemaResolverInterface;
 use OCA\Learniq\Service\ConferenceBookingMode;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -197,7 +196,7 @@ class ConferenceSlotBookingSync implements IEventListener {
 	 */
 	private static function stampAcknowledged(ObjectUpdatingEvent $event): void {
 		$event->setModifiedData(
-			array_merge($event->getModifiedData(), ['acknowledgedAt' => (new DateTimeImmutable())->format(DateTimeInterface::ATOM)])
+			array_merge($event->getModifiedData(), ['acknowledgedAt' => (new DateTimeImmutable())->format(DATE_ATOM)])
 		);
 	}//end stampAcknowledged()
 

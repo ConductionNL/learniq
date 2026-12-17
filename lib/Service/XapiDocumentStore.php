@@ -35,7 +35,6 @@ declare(strict_types=1);
 namespace OCA\Learniq\Service;
 
 use DateTimeImmutable;
-use DateTimeInterface;
 use OCA\Learniq\Exception\XapiRequestException;
 use OCA\Learniq\Kernel\Contracts\XapiDocumentStoreInterface;
 use OCA\Learniq\Support\ObjectRow;
@@ -411,7 +410,7 @@ class XapiDocumentStore implements XapiDocumentStoreInterface {
 			'contentEncoding'   => $stored['contentEncoding'],
 			'contentType'       => $contentType,
 			'etag'              => $this->codec->etag(contents: $contents),
-			'updated'           => (new DateTimeImmutable())->format(DateTimeInterface::ATOM),
+			'updated'           => (new DateTimeImmutable())->format(DATE_ATOM),
 			'verified_actor_id' => $key['actorId'],
 			'tenant_id'         => $key['tenantId'],
 		];

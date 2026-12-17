@@ -43,7 +43,6 @@ declare(strict_types=1);
 namespace OCA\Learniq\Service\CheckIn;
 
 use DateTimeImmutable;
-use DateTimeInterface;
 use DateTimeZone;
 use OCA\Learniq\Kernel\Contracts\CheckInServiceInterface;
 use OCA\Learniq\Service\Portal\PortalOutcome;
@@ -128,7 +127,7 @@ class CheckInService implements CheckInServiceInterface {
 			'status' => $status,
 			'markedVia' => 'self-check-in',
 			'markedBy' => $userId,
-			'markedAt' => $this->now()->format(DateTimeInterface::ATOM),
+			'markedAt' => $this->now()->format(DATE_ATOM),
 			'tenant_id' => (string)($window['tenant_id'] ?? ($session['tenant_id'] ?? '')),
 		];
 

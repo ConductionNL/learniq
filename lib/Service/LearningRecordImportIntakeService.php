@@ -36,7 +36,6 @@ declare(strict_types=1);
 namespace OCA\Learniq\Service;
 
 use DateTimeImmutable;
-use DateTimeInterface;
 use DateTimeZone;
 use OCA\Learniq\Kernel\Contracts\LearningRecordImportIntakeInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
@@ -217,7 +216,7 @@ class LearningRecordImportIntakeService implements LearningRecordImportIntakeInt
 		$uploadedBy = $upload['uploadedBy'];
 		$sourceRef = $upload['sourceRef'];
 		$tenantId = $upload['tenantId'];
-		$uploadedAt = (new DateTimeImmutable('now', new DateTimeZone('UTC')))->format(DateTimeInterface::ATOM);
+		$uploadedAt = (new DateTimeImmutable('now', new DateTimeZone('UTC')))->format(DATE_ATOM);
 
 		$created = $this->objectService->saveObject(
 			object: [
