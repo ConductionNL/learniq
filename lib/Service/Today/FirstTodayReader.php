@@ -376,15 +376,8 @@ class FirstTodayReader {
 
 		$names = [];
 		foreach ($found as $object) {
-			$row = $object;
-			if (is_object($object) === true && method_exists($object, 'jsonSerialize') === true) {
-				$row = $object->jsonSerialize();
-			}
-
-			$userId = '';
-			if (is_array($row) === true) {
-				$userId = (string)($row['ncUserId'] ?? '');
-			}
+			$row    = ($this->plainRow(object: $object) ?? []);
+			$userId = (string)($row['ncUserId'] ?? '');
 
 			if ($userId === '' || in_array($userId, $userIds, true) === false || isset($names[$userId]) === true) {
 				continue;
@@ -421,16 +414,33 @@ class FirstTodayReader {
 
 		$rows = [];
 		foreach ($found as $object) {
-			$row = $object;
-			if (is_object($object) === true && method_exists($object, 'jsonSerialize') === true) {
-				$row = $object->jsonSerialize();
-			}
-
-			if (is_array($row) === true) {
+			$row = $this->plainRow(object: $object);
+			if ($row !== null) {
 				$rows[] = $row;
 			}
 		}
 
 		return $rows;
 	}//end rows()
+
+	/**
+	 * A found object as a plain array, or null when it is neither an array nor serialisable to one.
+	 *
+	 * @param mixed $object An entity or an array, as findAll returns them.
+	 *
+	 * @return array<string, mixed>|null
+	 *
+	 * @spec openspec/specs/dashboard/spec.md#requirement-a-heads-today-lists-the-pupils-to-report-to-the-attendance-officer
+	 */
+	private function plainRow(mixed $object): ?array {
+		if (is_object($object) === true && method_exists($object, 'jsonSerialize') === true) {
+			$object = $object->jsonSerialize();
+		}
+
+		if (is_array($object) === true) {
+			return $object;
+		}
+
+		return null;
+	}//end plainRow()
 }//end class

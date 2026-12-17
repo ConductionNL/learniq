@@ -83,15 +83,10 @@ final class LessonsToday {
 	public function rows(array $groups, string $uid, DateTimeImmutable $now, array $tests=[]): array {
 		$zone    = $now->getTimezone();
 		$lessons = [];
-		$hours   = [];
+		$hours   = $this->hoursOf(groups: $groups);
 		foreach ($groups as $group) {
 			foreach ((array)($group['sessions'] ?? []) as $session) {
 				$session = (array)$session;
-				$hour    = (new LessonFacts())->hourOf(session: $session);
-				if ($hour !== null && isset($hours[$hour]) === false) {
-					$hours[$hour] = $session;
-				}
-
 				if ((new LessonFacts())->isHers(session: $session, group: (array)$group, uid: $uid) === true) {
 					$lessons[] = ['session' => $session, 'group' => (array)$group];
 				}
@@ -122,6 +117,29 @@ final class LessonsToday {
 
 		return $rows;
 	}//end rows()
+
+	/**
+	 * The first session of every lesson hour across the groups, by hour.
+	 *
+	 * @param list<array<string, mixed>> $groups The groups with their sessions.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 *
+	 * @spec openspec/specs/dashboard/spec.md#requirement-a-teachers-today-lists-her-own-lessons-of-the-day-with-what-each-register-says
+	 */
+	private function hoursOf(array $groups): array {
+		$hours = [];
+		foreach ($groups as $group) {
+			foreach ((array)($group['sessions'] ?? []) as $session) {
+				$hour = (new LessonFacts())->hourOf(session: (array)$session);
+				if ($hour !== null && isset($hours[$hour]) === false) {
+					$hours[$hour] = (array)$session;
+				}
+			}
+		}
+
+		return $hours;
+	}//end hoursOf()
 
 	/**
 	 * The id of the teacher's next lesson: the first one not cancelled that starts after now.
