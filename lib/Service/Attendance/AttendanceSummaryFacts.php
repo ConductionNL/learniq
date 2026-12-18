@@ -26,6 +26,9 @@ declare(strict_types=1);
 
 namespace OCA\Learniq\Service\Attendance;
 
+use DateTimeImmutable;
+use DateTimeZone;
+
 /**
  * Text, mentor and teacher values of a summary row.
  *
@@ -106,4 +109,32 @@ class AttendanceSummaryFacts {
 
 		return $value;
 	}//end text()
+
+	/**
+	 * The day a moment falls on in the server's time zone.
+	 *
+	 * @param int $timestamp Unix time.
+	 *
+	 * @return string Y-m-d.
+	 *
+	 * @spec openspec/specs/attendance/spec.md
+	 */
+	public function day(int $timestamp): string {
+		return (new DateTimeImmutable('@' . $timestamp))
+			->setTimezone(new DateTimeZone(date_default_timezone_get()))
+			->format('Y-m-d');
+	}//end day()
+
+	/**
+	 * A moment as an ATOM date-time in UTC.
+	 *
+	 * @param int $timestamp Unix time.
+	 *
+	 * @return string
+	 *
+	 * @spec openspec/specs/attendance/spec.md
+	 */
+	public function moment(int $timestamp): string {
+		return (new DateTimeImmutable('@' . $timestamp))->format(DATE_ATOM);
+	}//end moment()
 }//end class

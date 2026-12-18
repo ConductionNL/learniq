@@ -29,6 +29,7 @@ namespace OCA\Learniq\Support;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCA\OpenRegister\Kernel\Contracts\Value\SaveActor;
 
 /**
  * For a class that holds `$this->objectService`.
@@ -133,4 +134,29 @@ trait SavesInSchema {
 			_rbac: false
 		);
 	}//end saveInSchemaWithUuidUnchecked()
+
+	/**
+	 * Store an object under a given uuid into a register and schema as the system, with no owner.
+	 *
+	 * @param array<string, mixed> $object   The object data.
+	 * @param string               $register Register slug.
+	 * @param string               $schema   Schema slug.
+	 * @param string               $uuid     The object's uuid.
+	 *
+	 * @return void
+	 *
+	 * @spec exclude shared save helper: it carries the write of the callers' own specs and adds no behaviour of its own
+	 */
+	private function storeUnownedWithUuidAsSystem(array $object, string $register, string $schema, string $uuid): void {
+		$this->objectService->saveObject(
+			object: $object,
+			options: new ObjectSaveOptions(
+				target: new ObjectFindTarget(register: $register, schema: $schema),
+				uuid: $uuid,
+				actor: new SaveActor(unowned: true)
+			),
+			_rbac: false,
+			_multitenancy: false
+		);
+	}//end storeUnownedWithUuidAsSystem()
 }//end trait

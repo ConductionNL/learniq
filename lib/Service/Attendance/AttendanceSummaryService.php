@@ -37,16 +37,12 @@ declare(strict_types=1);
 
 namespace OCA\Learniq\Service\Attendance;
 
-use DateTimeImmutable;
-use DateTimeZone;
 use OCA\Learniq\Kernel\Contracts\AttendanceSummaryServiceInterface;
 use OCA\Learniq\Service\LearnerManagerLookup;
 use OCA\Learniq\Service\LearnerRefResolver;
 use OCA\Learniq\Service\PupilGroupTeachers;
 use OCA\Learniq\Support\ObjectRow;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
-use OCA\OpenRegister\Kernel\Contracts\Value\SaveActor;
+use OCA\Learniq\Support\SavesInSchema;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\AppFramework\Utility\ITimeFactory;
 use Psr\Log\LoggerInterface;
@@ -58,6 +54,8 @@ use Throwable;
  * @spec openspec/specs/attendance/spec.md#requirement-the-summary-follows-every-attendance-write
  */
 class AttendanceSummaryService implements AttendanceSummaryServiceInterface {
+
+	use SavesInSchema;
 
 	private const REGISTER = 'learniq';
 	private const RECORD_SCHEMA = 'attendance-record';
@@ -309,9 +307,7 @@ class AttendanceSummaryService implements AttendanceSummaryServiceInterface {
 	 * @return string Y-m-d.
 	 */
 	private function today(): string {
-		return (new DateTimeImmutable('@' . $this->time->getTime()))
-			->setTimezone(new DateTimeZone(date_default_timezone_get()))
-			->format('Y-m-d');
+		return (new AttendanceSummaryFacts())->day(timestamp: $this->time->getTime());
 	}//end today()
 
 	/**
@@ -543,7 +539,7 @@ class AttendanceSummaryService implements AttendanceSummaryServiceInterface {
 	 * @return void
 	 */
 	private function save(?array $row, array $data): void {
-		$data['updatedAt'] = (new DateTimeImmutable('@' . $this->time->getTime()))->format(DATE_ATOM);
+		$data['updatedAt'] = (new AttendanceSummaryFacts())->moment(timestamp: $this->time->getTime());
 
 		$uuid = self::stableUuid(learnerId: (string)$data['learnerId'], schoolYear: (string)$data['schoolYear']);
 		$object = $data;
@@ -555,16 +551,7 @@ class AttendanceSummaryService implements AttendanceSummaryServiceInterface {
 			unset($object['@self'], $object['id'], $object['uuid']);
 		}
 
-		$this->objectService->saveObject(
-			object: $object,
-			options: new ObjectSaveOptions(
-				target: new ObjectFindTarget(register: self::REGISTER, schema: self::SUMMARY_SCHEMA),
-				uuid: $uuid,
-				actor: new SaveActor(unowned: true)
-			),
-			_rbac: false,
-			_multitenancy: false
-		);
+		$this->storeUnownedWithUuidAsSystem(object: $object, register: self::REGISTER, schema: self::SUMMARY_SCHEMA, uuid: $uuid);
 	}//end save()
 
 	/**
