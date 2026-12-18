@@ -27,6 +27,7 @@ namespace OCA\Learniq\Tests\Unit\Listener;
 
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Learniq\Bpv\PlacementPhase;
+use OCA\Learniq\Bpv\PlacementVisits;
 use OCA\Learniq\Listener\BpvPlacementPhaseStamp;
 use OCA\Learniq\Listener\BpvVisitPhaseRollup;
 use OCA\Learniq\Listener\WrittenObject;
@@ -50,6 +51,7 @@ use RuntimeException;
 
 #[CoversClass(BpvPlacementPhaseStamp::class)]
 #[CoversClass(BpvVisitPhaseRollup::class)]
+#[CoversClass(PlacementVisits::class)]
 #[UsesClass(PlacementPhase::class)]
 #[UsesClass(WrittenObject::class)]
 #[UsesClass(SerialisedRow::class)]
@@ -150,7 +152,7 @@ final class BpvPlacementPhaseListenersTest extends TestCase {
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
-		return new BpvPlacementPhaseStamp($resolver, $this->objects($readsThrow), $clock, $session, new NullLogger());
+		return new BpvPlacementPhaseStamp($resolver, new PlacementVisits($this->objects($readsThrow), new NullLogger()), $clock, $session);
 
 	}//end stamp()
 
@@ -324,7 +326,7 @@ final class BpvPlacementPhaseListenersTest extends TestCase {
 		$throwing->method('guardSchemaSlug')->willThrowException(new RuntimeException('no schema'));
 		$objects = $this->createMock(ObjectService::class);
 		$objects->expects($this->never())->method('findAll');
-		$stamp = new BpvPlacementPhaseStamp($throwing, $objects, $this->createMock(ITimeFactory::class), $this->createMock(IUserSession::class), new NullLogger());
+		$stamp = new BpvPlacementPhaseStamp($throwing, new PlacementVisits($objects, new NullLogger()), $this->createMock(ITimeFactory::class), $this->createMock(IUserSession::class));
 
 		$stamp->handle(new \OCP\EventDispatcher\Event());
 		$event = self::update(self::placement(), ['x' => 1]);

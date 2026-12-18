@@ -33,9 +33,7 @@ namespace OCA\Learniq\Service\Course;
 use OCA\Learniq\Exception\CourseTemplateRefusedException;
 use OCA\Learniq\Kernel\Contracts\CourseTemplateServiceInterface;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Utility\ITimeFactory;
@@ -285,10 +283,7 @@ class CourseTemplateService implements CourseTemplateServiceInterface {
 	private function rollback(array $created): void {
 		foreach (array_reverse($created) as $object) {
 			try {
-				$this->objects->objectService->deleteObject(
-					new ObjectDeletion(uuid: $object['id'], target: new ObjectFindTarget(register: self::REGISTER, schema: $object['schema'])),
-					_rbac: true
-				);
+				$this->objects->delete(schema: $object['schema'], id: $object['id']);
 			} catch (Throwable $failure) {
 				$this->logger->warning(
 					'[CourseTemplateService] Could not remove {schema} {id} after a failed instantiation: {error}',

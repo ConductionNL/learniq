@@ -507,18 +507,18 @@ class StudentPortalCollections {
 	 * (assignment-portal-wiring). The inbox entry carries `kind: inbox` so portaliq renders it
 	 * in the shared inbox surface rather than as a plain collection.
 	 *
-	 * @param StudentPortalPages $site The pupil's own declarations.
+	 * @param StudentBpvPages $bpv The pupil's BPV declarations.
 	 *
 	 * @return array<int, array<string, mixed>> Student activity collections.
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md
 	 */
-	public function studentActivityCollections(StudentPortalPages $site): array {
+	public function studentActivityCollections(StudentBpvPages $bpv): array {
 		return array_merge(
 			$this->studentEnrolmentAndSubmissionCollections(),
 			// Her placement and her weeks of hours sit between them, which is
 			// the order the pupil's pages read (internship-hours).
-			$site->bpvCollections(),
+			$bpv->bpvCollections(),
 			$this->studentWelfareAndInboxCollections()
 		);
 

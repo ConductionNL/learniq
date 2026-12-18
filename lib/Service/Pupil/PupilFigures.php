@@ -133,41 +133,18 @@ class PupilFigures {
 		DateTimeZone $zone,
 		IL10N $l10n
 	): array {
-		$closed = [];
-		foreach ($submissions as $submission) {
-			if (in_array((string)($submission['lifecycle'] ?? ''), self::HANDED_IN, true) === true) {
-				$closed[(string)($submission['assignmentId'] ?? '')] = true;
-			}
-		}
-
+		$scope = [
+			'closed'    => $this->closedAssignments(submissions: $submissions),
+			'profileId' => $profileId,
+			'today'     => $today,
+			'zone'      => $zone,
+		];
 		$open = [];
 		foreach ($assignments as $assignment) {
-			$id = (string)($assignment['id'] ?? ($assignment['uuid'] ?? ''));
-			if ($id === '' || isset($closed[$id]) === true || (string)($assignment['lifecycle'] ?? '') !== 'published') {
-				continue;
+			$item = $this->openItem(assignment: $assignment, scope: $scope);
+			if ($item !== null) {
+				$open[] = $item;
 			}
-
-			// A test (a part of the curriculum plan, as the weekrooster reads it) is no homework.
-			if ((string)($assignment['curriculumPlanComponentId'] ?? '') !== '') {
-				continue;
-			}
-
-			$refs = (array)($assignment['learnerRefs'] ?? []);
-			if ($profileId === '' || in_array($profileId, $refs, true) === false) {
-				continue;
-			}
-
-			$stamp = strtotime((string)($assignment['dueAt'] ?? ''));
-			if ($stamp === false) {
-				continue;
-			}
-
-			$due = (new DateTimeImmutable('@' . $stamp))->setTimezone($zone);
-			if ($due->format('Y-m-d') > $today) {
-				continue;
-			}
-
-			$open[] = ['title' => trim((string)($assignment['title'] ?? '')), 'due' => $due];
 		}
 
 		if ($open === []) {
@@ -183,6 +160,88 @@ class PupilFigures {
 
 		return ['openHomework' => count($open), 'homeworkLine' => $line];
 	}//end homework()
+
+	/**
+	 * The ids of the assignments she has handed in.
+	 *
+	 * @param list<array<string, mixed>> $submissions Her hand-ins.
+	 *
+	 * @return array<string, bool>
+	 */
+	private function closedAssignments(array $submissions): array {
+		$closed = [];
+		foreach ($submissions as $submission) {
+			if (in_array((string)($submission['lifecycle'] ?? ''), self::HANDED_IN, true) === true) {
+				$closed[(string)($submission['assignmentId'] ?? '')] = true;
+			}
+		}
+
+		return $closed;
+	}//end closedAssignments()
+
+	/**
+	 * Whether the assignment is open homework for her: published, not handed
+	 * in, no test (a part of the curriculum plan, as the weekrooster reads it)
+	 * and listing her.
+	 *
+	 * @param array<string, mixed>                          $assignment The assignment.
+	 * @param array{closed: array<string, bool>, profileId: string} $scope The handed-in assignment ids and her LearnerProfile uuid.
+	 *
+	 * @return bool
+	 */
+	private function isHomeworkFor(array $assignment, array $scope): bool {
+		$profileId = $scope['profileId'];
+		$id        = (string)($assignment['id'] ?? ($assignment['uuid'] ?? ''));
+		if ($id === '' || isset($scope['closed'][$id]) === true || (string)($assignment['lifecycle'] ?? '') !== 'published') {
+			return false;
+		}
+
+		if ((string)($assignment['curriculumPlanComponentId'] ?? '') !== '') {
+			return false;
+		}
+
+		return $profileId !== '' && in_array($profileId, (array)($assignment['learnerRefs'] ?? []), true) === true;
+	}//end isHomeworkFor()
+
+	/**
+	 * The open homework item (title and due day) of an assignment, or null
+	 * when it is not open homework for her or not yet due.
+	 *
+	 * @param array<string, mixed> $assignment The assignment.
+	 * @param array{closed: array<string, bool>, profileId: string, today: string, zone: DateTimeZone} $scope The handed-in
+	 *        assignment ids, her LearnerProfile uuid, today (Y-m-d in the school's zone) and the school's zone.
+	 *
+	 * @return array{title: string, due: DateTimeImmutable}|null
+	 */
+	private function openItem(array $assignment, array $scope): ?array {
+		if ($this->isHomeworkFor(assignment: $assignment, scope: $scope) === false) {
+			return null;
+		}
+
+		$due = $this->dueOf(assignment: $assignment, zone: $scope['zone']);
+		if ($due === null || $due->format('Y-m-d') > $scope['today']) {
+			return null;
+		}
+
+		return ['title' => trim((string)($assignment['title'] ?? '')), 'due' => $due];
+	}//end openItem()
+
+	/**
+	 * An assignment's due moment in the school's zone, or null without a readable one.
+	 *
+	 * @param array<string, mixed> $assignment The assignment.
+	 * @param DateTimeZone         $zone       The school's zone.
+	 *
+	 * @return DateTimeImmutable|null
+	 */
+	private function dueOf(array $assignment, DateTimeZone $zone): ?DateTimeImmutable {
+		$stamp = strtotime((string)($assignment['dueAt'] ?? ''));
+		if ($stamp === false) {
+			return null;
+		}
+
+		return (new DateTimeImmutable('@' . $stamp))->setTimezone($zone);
+	}//end dueOf()
 
 	/**
 	 * The weighted average of the counting grades, one decimal, or null without any.

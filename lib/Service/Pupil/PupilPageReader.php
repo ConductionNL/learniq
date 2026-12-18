@@ -39,6 +39,8 @@ use Throwable;
  */
 class PupilPageReader {
 
+	use ReadsLearniqRows;
+
 	private const REGISTER = 'learniq';
 
 	/**
@@ -194,64 +196,6 @@ class PupilPageReader {
 	}//end nonNumericScaleIds()
 
 	/**
-	 * The pupil's register marks of being late, for the last late day on the page.
-	 *
-	 * @param string $learnerId The pupil's Nextcloud user id.
-	 *
-	 * @return list<array<string, mixed>>
-	 *
-	 * @spec openspec/specs/pupil-dossier/spec.md#requirement-the-pupils-page-opens-with-a-header-one-next-step-and-the-people-around-the-pupil
-	 */
-	public function lateMarksOf(string $learnerId): array {
-		return array_values(
-			array_filter(
-				$this->rows(schema: 'attendance-record', filters: ['learnerId' => $learnerId, 'status' => 'late']),
-				static fn (array $row): bool => (string)($row['learnerId'] ?? '') === $learnerId && ($row['status'] ?? '') === 'late'
-			)
-		);
-	}//end lateMarksOf()
-
-	/**
-	 * The published assignments, for her open homework (the figures pick hers by `learnerRefs`).
-	 *
-	 * @return list<array<string, mixed>>
-	 *
-	 * @spec openspec/specs/pupil-dossier/spec.md#requirement-the-pupils-page-opens-with-a-header-one-next-step-and-the-people-around-the-pupil
-	 */
-	public function publishedAssignments(): array {
-		return array_values(
-			array_filter(
-				$this->rows(schema: 'assignment', filters: ['lifecycle' => 'published'], limit: self::GROUP_MAX_ROWS),
-				static fn (array $row): bool => (string)($row['lifecycle'] ?? '') === 'published'
-			)
-		);
-	}//end publishedAssignments()
-
-	/**
-	 * Her hand-ins: submissions whose `learnerRef` is her profile or whose `learnerIds` name her.
-	 *
-	 * @param string $learnerId Her Nextcloud user id.
-	 * @param string $profileId Her LearnerProfile uuid.
-	 *
-	 * @return list<array<string, mixed>>
-	 *
-	 * @spec openspec/specs/pupil-dossier/spec.md#requirement-the-pupils-page-opens-with-a-header-one-next-step-and-the-people-around-the-pupil
-	 */
-	public function handInsOf(string $learnerId, string $profileId): array {
-		if ($profileId === '') {
-			return [];
-		}
-
-		return array_values(
-			array_filter(
-				$this->rows(schema: 'submission', filters: ['learnerRef' => $profileId]),
-				static fn (array $row): bool => (string)($row['learnerRef'] ?? '') === $profileId
-					|| in_array($learnerId, (array)($row['learnerIds'] ?? []), true) === true
-			)
-		);
-	}//end handInsOf()
-
-	/**
 	 * Rows of a schema that belong to any of the pupils, keyed by pupil.
 	 *
 	 * @param string       $schema     The schema slug.
@@ -280,29 +224,6 @@ class PupilPageReader {
 	}//end ofPupils()
 
 	/**
-	 * The visits of placements.
-	 *
-	 * @param list<string> $placementIds The placements' uuids.
-	 *
-	 * @return list<array<string, mixed>>
-	 *
-	 * @spec openspec/changes/archive/2026-11-29-learner-list-and-page-follow-the-boards/tasks.md#T3
-	 */
-	public function visitsOf(array $placementIds): array {
-		$placementIds = array_values(array_filter($placementIds, static fn (string $id): bool => $id !== ''));
-		if ($placementIds === []) {
-			return [];
-		}
-
-		return array_values(
-			array_filter(
-				$this->rows(schema: 'bpv-visit', filters: ['bpvPlacementId' => $placementIds]),
-				static fn (array $row): bool => in_array((string)($row['bpvPlacementId'] ?? ''), $placementIds, true)
-			)
-		);
-	}//end visitsOf()
-
-	/**
 	 * A row's id: its `id`, else its `uuid`, else ''.
 	 *
 	 * @param array<string, mixed> $row The row.
@@ -312,66 +233,6 @@ class PupilPageReader {
 	 * @spec openspec/changes/archive/2026-11-29-learner-list-and-page-follow-the-boards/tasks.md#T3
 	 */
 	public function idOf(array $row): string {
-		$id = ($row['id'] ?? ($row['uuid'] ?? ''));
-		if (is_string($id) === false) {
-			return '';
-		}
-
-		return $id;
+		return self::rowId(row: $row);
 	}//end idOf()
-
-	/**
-	 * Rows of a learniq schema, as arrays with their id.
-	 *
-	 * @param string               $schema  The schema slug.
-	 * @param array<string, mixed> $filters Filters; a list is an IN filter.
-	 * @param int                  $limit   Upper bound on the rows read.
-	 *
-	 * @return list<array<string, mixed>>
-	 */
-	private function rows(string $schema, array $filters, int $limit=self::MAX_ROWS): array {
-		$rows = $this->objectService->findAll(
-			config: [
-				'filters' => array_merge(['register' => self::REGISTER, 'schema' => $schema], $filters),
-				'limit' => $limit,
-			],
-			_rbac: false,
-			_multitenancy: false
-		);
-
-		$result = [];
-		foreach (array_values($rows) as $object) {
-			$row = self::asArray(object: $object);
-			if ($row === []) {
-				continue;
-			}
-
-			if (isset($row['id']) === false) {
-				$row['id'] = $this->idOf(row: $row);
-			}
-
-			$result[] = $row;
-		}
-
-		return $result;
-	}//end rows()
-
-	/**
-	 * An array as it is, an entity as its serialisation, anything else as [].
-	 *
-	 * @param mixed $object An entity or an array.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private static function asArray(mixed $object): array {
-		if (is_array($object) === true) {
-			return $object;
-		}
-
-		if (is_object($object) === true && method_exists($object, 'jsonSerialize') === true) {
-			return (array)$object->jsonSerialize();
-		}
-
-		return [];
-	}//end asArray()
 }//end class

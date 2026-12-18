@@ -43,8 +43,6 @@ declare(strict_types=1);
 namespace OCA\Learniq\Service\CheckIn;
 
 use DateTimeImmutable;
-use DateTimeInterface;
-use DateTimeZone;
 use OCA\Learniq\Kernel\Contracts\CheckInServiceInterface;
 use OCA\Learniq\Service\Portal\PortalOutcome;
 use OCA\Learniq\Support\FindOrNull;
@@ -55,7 +53,6 @@ use OCA\OpenRegister\Service\ObjectService;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IUser;
-use Throwable;
 
 /**
  * Checks and writes one self check-in.
@@ -128,7 +125,7 @@ class CheckInService implements CheckInServiceInterface {
 			'status' => $status,
 			'markedVia' => 'self-check-in',
 			'markedBy' => $userId,
-			'markedAt' => $this->now()->format(DateTimeInterface::ATOM),
+			'markedAt' => $this->now()->format(DATE_ATOM),
 			'tenant_id' => (string)($window['tenant_id'] ?? ($session['tenant_id'] ?? '')),
 		];
 
@@ -426,7 +423,7 @@ class CheckInService implements CheckInServiceInterface {
 	 * @return DateTimeImmutable
 	 */
 	private function now(): DateTimeImmutable {
-		return (new DateTimeImmutable('@' . $this->time->getTime()))->setTimezone(new DateTimeZone('UTC'));
+		return new DateTimeImmutable('@' . $this->time->getTime());
 	}//end now()
 
 	/**
@@ -441,10 +438,11 @@ class CheckInService implements CheckInServiceInterface {
 			return null;
 		}
 
-		try {
-			return new DateTimeImmutable($value);
-		} catch (Throwable) {
+		$parsed = strtotime($value);
+		if ($parsed === false) {
 			return null;
 		}
+
+		return new DateTimeImmutable('@' . $parsed);
 	}//end date()
 }//end class

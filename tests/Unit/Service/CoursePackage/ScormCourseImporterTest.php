@@ -54,6 +54,7 @@ use ZipArchive;
 #[UsesClass(ImportReportOutcome::class)]
 #[UsesClass(CoursePackageImportReporter::class)]
 #[UsesClass(ScormEntryName::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Learniq\Service\CoursePackage\ManifestElements::class)]
 class ScormCourseImporterTest extends TestCase {
 
 	/**

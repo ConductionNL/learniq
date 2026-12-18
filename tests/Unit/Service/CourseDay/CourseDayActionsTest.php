@@ -37,6 +37,8 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\Learniq\Service\CourseDay\CourseDayException
  * @uses   \OCA\Learniq\Support\SerialisedRow
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Learniq\Service\CourseDay\CourseDayFacts::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Learniq\Service\CourseDay\CourseDayPlaces::class)]
 class CourseDayActionsTest extends TestCase {
 
 	private ObjectService&MockObject $objects;

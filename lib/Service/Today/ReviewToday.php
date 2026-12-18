@@ -42,13 +42,6 @@ final class ReviewToday {
 	private const OPEN_ASSIGNMENTS = ['published', 'closed'];
 
 	/**
-	 * Submission states that count as handed in.
-	 *
-	 * @var list<string>
-	 */
-	private const HANDED_IN = ['submitted', 'late', 'returned'];
-
-	/**
 	 * The most rows the list shows.
 	 *
 	 * @var int
@@ -106,6 +99,41 @@ final class ReviewToday {
 		array $marks=[],
 		array $cohorts=[]
 	): array {
+		$tally = new HandInTally();
+		[$mine, $open] = $this->entriesOf(assignments: $assignments, groups: $groups, uid: $uid);
+		$mine          = $tally->count(
+			mine: $mine,
+			open: $open,
+			submissions: $submissions,
+			context: ['uid' => $uid, 'now' => $now, 'markedByHer' => $tally->markedBy(marks: $marks, uid: $uid), 'cohorts' => $cohorts]
+		);
+
+		[$shown, $toMark, $arrived] = $this->shownEntries(mine: $mine, now: $now);
+
+		$rows = [];
+		foreach (array_slice($shown, 0, self::MAX_ROWS) as $entry) {
+			$rows[] = $this->row(entry: $entry, now: $now);
+		}
+
+		return [
+			'rows'         => $rows,
+			'toMark'       => $toMark,
+			'assignments'  => count(array_filter($shown, static fn (array $entry): bool => $entry['open'] > 0)),
+			'arrivedToday' => $arrived,
+			'arrivedLine'  => $this->arrivedLine(arrived: $arrived),
+		];
+	}//end rows()
+
+	/**
+	 * The open assignments, and the ones of her groups with empty counters.
+	 *
+	 * @param list<array<string, mixed>> $assignments Published and closed assignments.
+	 * @param list<array<string, mixed>> $groups      Her groups.
+	 * @param string                     $uid         The teacher.
+	 *
+	 * @return array{0: array<string, array<string, mixed>>, 1: array<string, array<string, mixed>>} Hers, then every open one, by id.
+	 */
+	private function entriesOf(array $assignments, array $groups, string $uid): array {
 		$byCohort = [];
 		foreach ($groups as $group) {
 			$cohortId = self::idOf(row: (array)($group['cohort'] ?? []));
@@ -134,52 +162,21 @@ final class ReviewToday {
 			$mine[$id] = ['assignment' => $assignment, 'group' => $group, 'handedIn' => 0, 'marked' => 0, 'today' => 0, 'asMarker' => false];
 		}
 
-		$markedByHer = [];
-		foreach ($marks as $mark) {
-			$mark = (array)$mark;
-			if (($mark['markerId'] ?? '') === $uid && ($mark['lifecycle'] ?? '') === 'submitted') {
-				$markedByHer[(string)($mark['submissionId'] ?? '')] = true;
-			}
-		}
+		return [$mine, $open];
+	}//end entriesOf()
 
-		$today = $now->format('Y-m-d');
-		foreach ($submissions as $submission) {
-			$submission = (array)$submission;
-			$id         = (string)($submission['assignmentId'] ?? '');
-			$lifecycle  = (string)($submission['lifecycle'] ?? '');
-			$marker     = self::namesMarker(submission: $submission, uid: $uid);
-			if (isset($mine[$id]) === false && $marker === true && isset($open[$id]) === true) {
-				$cohortId  = (string)($open[$id]['cohortId'] ?? '');
-				$mine[$id] = [
-					'assignment' => $open[$id],
-					'group'      => ['cohort' => ($cohorts[$cohortId] ?? [])],
-					'handedIn'   => 0,
-					'marked'     => 0,
-					'today'      => 0,
-					'asMarker'   => true,
-				];
-			}
 
-			if (isset($mine[$id]) === false || in_array($lifecycle, self::HANDED_IN, true) === false
-				|| ($mine[$id]['asMarker'] === true && $marker === false)
-			) {
-				continue;
-			}
 
-			$mine[$id]['handedIn']++;
-			if ($lifecycle === 'returned' || (string)($submission['gradeEntryId'] ?? '') !== ''
-				|| ($mine[$id]['asMarker'] === true && isset($markedByHer[self::idOf(row: $submission)]) === true)
-			) {
-				$mine[$id]['marked']++;
-				continue;
-			}
 
-			$submittedAt = self::moment(value: ($submission['submittedAt'] ?? null));
-			if ($submittedAt !== null && $submittedAt->setTimezone($now->getTimezone())->format('Y-m-d') === $today) {
-				$mine[$id]['today']++;
-			}
-		}
-
+	/**
+	 * The entries to show, latest deadline first, with the totals still to mark and arrived today.
+	 *
+	 * @param array<string, array<string, mixed>> $mine Her assignments with their counters.
+	 * @param DateTimeImmutable                   $now  Now, in the teacher's time zone.
+	 *
+	 * @return array{0: list<array<string, mixed>>, 1: int, 2: int} The entries, to mark, arrived today.
+	 */
+	private function shownEntries(array $mine, DateTimeImmutable $now): array {
 		$shown   = [];
 		$toMark  = 0;
 		$arrived = 0;
@@ -201,19 +198,9 @@ final class ReviewToday {
 			static fn (array $one, array $two): int => (($two['due']?->getTimestamp() ?? 0) <=> ($one['due']?->getTimestamp() ?? 0))
 		);
 
-		$rows = [];
-		foreach (array_slice($shown, 0, self::MAX_ROWS) as $entry) {
-			$rows[] = $this->row(entry: $entry, now: $now);
-		}
+		return [$shown, $toMark, $arrived];
+	}//end shownEntries()
 
-		return [
-			'rows'         => $rows,
-			'toMark'       => $toMark,
-			'assignments'  => count(array_filter($shown, static fn (array $entry): bool => $entry['open'] > 0)),
-			'arrivedToday' => $arrived,
-			'arrivedLine'  => $this->arrivedLine(arrived: $arrived),
-		];
-	}//end rows()
 
 	/**
 	 * Whether a hand-in names the teacher among its markers (double marking).
@@ -225,8 +212,8 @@ final class ReviewToday {
 	 *
 	 * @spec openspec/specs/dashboard/spec.md#requirement-a-teachers-today-lists-the-hand-ins-she-has-to-mark-per-assignment
 	 */
-	public static function namesMarker(array $submission, string $uid): bool {
-		return $uid !== '' && in_array($uid, (array)($submission['markerIds'] ?? []), true) === true;
+	public function namesMarker(array $submission, string $uid): bool {
+		return (new HandInTally())->namesMarker(submission: $submission, uid: $uid);
 	}//end namesMarker()
 
 	/**

@@ -63,6 +63,7 @@ use OCA\Learniq\Service\CoursePackage\ScormEntryName;
 #[UsesClass(ImportReportOutcome::class)]
 #[UsesClass(CoursePackageImportReporter::class)]
 #[UsesClass(ScormEntryName::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Learniq\Service\CoursePackage\ManifestElements::class)]
 class ScormLessonPayloadSchemaTest extends TestCase {
 	use RegisterSchemaPayloads;
 

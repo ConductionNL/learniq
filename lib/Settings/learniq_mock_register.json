@@ -10893,6 +10893,732 @@
         "decidedBy": "Voorbeeld Decidedby 3",
         "decidedAt": "2026-03-03T09:00:00+00:00",
         "decisionNote": "Vakantie buiten de schoolvakanties is geen reden voor verlof."
+      },
+      {
+        "@self": {
+          "register": "learniq",
+          "schema": "ai-disclosure-text",
+          "slug": "ai-disclosure-text-aidisclosuretext-1-1",
+          "id": "ee010001-0000-4000-8000-000000000001"
+        },
+        "introduction": "Voorbeeld Introduction 1",
+        "contact": "Voorbeeld Contact 1",
+        "featureNotes": {}
+      },
+      {
+        "@self": {
+          "register": "learniq",
+          "schema": "ai-disclosure-text",
+          "slug": "ai-disclosure-text-aidisclosuretext-2-2",
+          "id": "ee010001-0000-4000-8000-000000000002"
+        },
+        "introduction": "Voorbeeld Introduction 2",
+        "contact": "Voorbeeld Contact 2",
+        "featureNotes": {}
+      },
+      {
+        "@self": {
+          "register": "learniq",
+          "schema": "ai-disclosure-text",
+          "slug": "ai-disclosure-text-aidisclosuretext-3-3",
+          "id": "ee010001-0000-4000-8000-000000000003"
+        },
+        "introduction": "Voorbeeld Introduction 3",
+        "contact": "Voorbeeld Contact 3",
+        "featureNotes": {}
+      },
+      {
+        "@self": {
+          "register": "learniq",
+          "schema": "bpv-visit",
+          "slug": "bpv-visit-bpvvisit-1-1",
+          "id": "ee010002-0000-4000-8000-000000000001"
+        },
+        "bpvPlacementId": "ee000011-0000-4000-8000-000000000001",
+        "visitKind": "voortgangsbezoek",
+        "schoolCoachId": "Voorbeeld Schoolcoachid 1",
+        "tenant_id": "00000000-0000-4000-8000-000000000000",
+        "learnerRef": "Voorbeeld Learnerref 1",
+        "practicalTrainerId": "Voorbeeld Practicaltrainerid 1",
+        "proposedAt": "2026-03-01T09:00:00+00:00",
+        "plannedAt": "2026-03-01T09:00:00+00:00",
+        "trainerResponse": "Voorbeeld Trainerresponse 1",
+        "lifecycle": "unplanned"
+      },
+      {
+        "@self": {
+          "register": "learniq",
+          "schema": "bpv-visit",
+          "slug": "bpv-visit-bpvvisit-2-2",
+          "id": "ee010002-0000-4000-8000-000000000002"
+        },
+        "bpvPlacementId": "ee000011-0000-4000-8000-000000000002",
+        "visitKind": "tussentijds-gesprek",
+        "schoolCoachId": "Voorbeeld Schoolcoachid 2",
+        "tenant_id": "00000000-0000-4000-8000-000000000001",
+        "learnerRef": "Voorbeeld Learnerref 2",
+        "practicalTrainerId": "Voorbeeld Practicaltrainerid 2",
+        "proposedAt": "2026-03-02T09:00:00+00:00",
+        "plannedAt": "2026-03-02T09:00:00+00:00",
+        "trainerResponse": "Voorbeeld Trainerresponse 2",
+        "lifecycle": "proposed"
+      },
+      {
+        "@self": {
+          "register": "learniq",
+          "schema": "bpv-visit",
+          "slug": "bpv-visit-bpvvisit-3-3",
+          "id": "ee010002-0000-4000-8000-000000000003"
+        },
+        "bpvPlacementId": "ee000011-0000-4000-8000-000000000003",
+        "visitKind": "eindgesprek",
+        "schoolCoachId": "Voorbeeld Schoolcoachid 3",
+        "tenant_id": "00000000-0000-4000-8000-000000000002",
+        "learnerRef": "Voorbeeld Learnerref 3",
+        "practicalTrainerId": "Voorbeeld Practicaltrainerid 3",
+        "proposedAt": "2026-03-03T09:00:00+00:00",
+        "plannedAt": "2026-03-03T09:00:00+00:00",
+        "trainerResponse": "Voorbeeld Trainerresponse 3",
+        "lifecycle": "planned"
+      },
+      {
+        "@self": {
+          "register": "learniq",
+          "schema": "conference-invitation",
+          "slug": "conference-invitation-conferenceinvitation-1-1",
+          "id": "ee010003-0000-4000-8000-000000000001"
+        },
+        "conferenceRoundId": "ee00001d-0000-4000-8000-000000000001",
+        "learnerRef": "ee000046-0000-4000-8000-000000000001",
+        "status": "open",
+        "tenant_id": "00000000-0000-4000-8000-000000000000",
+        "roundName": "Voorbeeld Roundname 1",
+        "bookingClosesAt": "2026-03-01T09:00:00+00:00",
+        "bookingMode": "direct",
+        "pupilMayBook": false,
+        "noticeSubject": "Voorbeeld Noticesubject 1",
+        "noticeText": "Voorbeeld Noticetext 1",
+        "senderLine": "Voorbeeld Senderline 1",
+        "noticeAt": "2026-03-01T09:00:00+00:00",
+        "reminder": "Voorbeeld Reminder 1",
+        "remindedAt": "2026-03-01T09:00:00+00:00",
+        "noticeAction": {
+          "label": "Voorbeeld Label 1",
+          "href": "Voorbeeld Href 1"
+        }
+      },
+      {
+        "@self": {
+          "register": "learniq",
+          "schema": "conference-invitation",
+          "slug": "conference-invitation-conferenceinvitation-2-2",
+          "id": "ee010003-0000-4000-8000-000000000002"
+        },
+        "conferenceRoundId": "ee00001d-0000-4000-8000-000000000002",
+        "learnerRef": "ee000046-0000-4000-8000-000000000002",
+        "status": "booked",
+        "tenant_id": "00000000-0000-4000-8000-000000000001",
+        "roundName": "Voorbeeld Roundname 2",
+        "bookingClosesAt": "2026-03-02T09:00:00+00:00",
+        "bookingMode": "preference",
+        "pupilMayBook": false,
+        "noticeSubject": "Voorbeeld Noticesubject 2",
+        "noticeText": "Voorbeeld Noticetext 2",
+        "senderLine": "Voorbeeld Senderline 2",
+        "noticeAt": "2026-03-02T09:00:00+00:00",
+        "reminder": "Voorbeeld Reminder 2",
+        "remindedAt": "2026-03-02T09:00:00+00:00",
+        "noticeAction": {
+          "label": "Voorbeeld Label 2",
+          "href": "Voorbeeld Href 2"
+        }
+      },
+      {
+        "@self": {
+          "register": "learniq",
+          "schema": "conference-invitation",
+          "slug": "conference-invitation-conferenceinvitation-3-3",
+          "id": "ee010003-0000-4000-8000-000000000003"
+        },
+        "conferenceRoundId": "ee00001d-0000-4000-8000-000000000003",
+        "learnerRef": "ee000046-0000-4000-8000-000000000003",
+        "status": "closed",
+        "tenant_id": "00000000-0000-4000-8000-000000000002",
+        "roundName": "Voorbeeld Roundname 3",
+        "bookingClosesAt": "2026-03-03T09:00:00+00:00",
+        "bookingMode": "direct",
+        "pupilMayBook": false,
+        "noticeSubject": "Voorbeeld Noticesubject 3",
+        "noticeText": "Voorbeeld Noticetext 3",
+        "senderLine": "Voorbeeld Senderline 3",
+        "noticeAt": "2026-03-03T09:00:00+00:00",
+        "reminder": "Voorbeeld Reminder 3",
+        "remindedAt": "2026-03-03T09:00:00+00:00",
+        "noticeAction": {
+          "label": "Voorbeeld Label 3",
+          "href": "Voorbeeld Href 3"
+        }
+      },
+      {
+        "@self": {
+          "register": "learniq",
+          "schema": "course-notice",
+          "slug": "course-notice-coursenotice-1-1",
+          "id": "ee010004-0000-4000-8000-000000000001"
+        },
+        "organisationRef": "ee00ffa1-0000-4000-8000-000000000001",
+        "bookingRef": "ee00ffa2-0000-4000-8000-000000000001",
+        "noticeSubject": "Voorbeeld Noticesubject 1",
+        "noticeAt": "2026-03-01T09:00:00+00:00",
+        "tenant_id": "00000000-0000-4000-8000-000000000000",
+        "bookingNumber": "Voorbeeld Bookingnumber 1",
+        "noticeText": "Voorbeeld Noticetext 1",
+        "senderName": "Voorbeeld Sendername 1",
+        "senderRole": "Voorbeeld Senderrole 1",
+        "senderLine": "Voorbeeld Senderline 1",
+        "aboutLine": "Voorbeeld Aboutline 1",
+        "aboutLink": "Voorbeeld Aboutlink 1"
+      },
+      {
+        "@self": {
+          "register": "learniq",
+          "schema": "course-notice",
+          "slug": "course-notice-coursenotice-2-2",
+          "id": "ee010004-0000-4000-8000-000000000002"
+        },
+        "organisationRef": "ee00ffa1-0000-4000-8000-000000000002",
+        "bookingRef": "ee00ffa2-0000-4000-8000-000000000002",
+        "noticeSubject": "Voorbeeld Noticesubject 2",
+        "noticeAt": "2026-03-02T09:00:00+00:00",
+        "tenant_id": "00000000-0000-4000-8000-000000000001",
+        "bookingNumber": "Voorbeeld Bookingnumber 2",
+        "noticeText": "Voorbeeld Noticetext 2",
+        "senderName": "Voorbeeld Sendername 2",
+        "senderRole": "Voorbeeld Senderrole 2",
+        "senderLine": "Voorbeeld Senderline 2",
+        "aboutLine": "Voorbeeld Aboutline 2",
+        "aboutLink": "Voorbeeld Aboutlink 2"
+      },
+      {
+        "@self": {
+          "register": "learniq",
+          "schema": "course-notice",
+          "slug": "course-notice-coursenotice-3-3",
+          "id": "ee010004-0000-4000-8000-000000000003"
+        },
+        "organisationRef": "ee00ffa1-0000-4000-8000-000000000003",
+        "bookingRef": "ee00ffa2-0000-4000-8000-000000000003",
+        "noticeSubject": "Voorbeeld Noticesubject 3",
+        "noticeAt": "2026-03-03T09:00:00+00:00",
+        "tenant_id": "00000000-0000-4000-8000-000000000002",
+        "bookingNumber": "Voorbeeld Bookingnumber 3",
+        "noticeText": "Voorbeeld Noticetext 3",
+        "senderName": "Voorbeeld Sendername 3",
+        "senderRole": "Voorbeeld Senderrole 3",
+        "senderLine": "Voorbeeld Senderline 3",
+        "aboutLine": "Voorbeeld Aboutline 3",
+        "aboutLink": "Voorbeeld Aboutlink 3"
+      },
+      {
+        "@self": {
+          "register": "learniq",
+          "schema": "elective-lesson",
+          "slug": "elective-lesson-voorbeeld-title-1-1",
+          "id": "ee010005-0000-4000-8000-000000000001"
+        },
+        "offerId": "ee000094-0000-4000-8000-000000000001",
+        "lessonKey": "Voorbeeld Lessonkey 1",
+        "startsAt": "2026-03-01T09:00:00+00:00",
+        "tenant_id": "00000000-0000-4000-8000-000000000000",
+        "sessionId": "ee000067-0000-4000-8000-000000000001",
+        "timetableSessionRef": {
+          "sourceSystem": "Voorbeeld Sourcesystem 1",
+          "externalRef": "Voorbeeld Externalref 1"
+        },
+        "title": "Voorbeeld Title 1",
+        "endsAt": "2026-03-01T09:00:00+00:00",
+        "location": "Voorbeeld Location 1",
+        "courseId": "ee000020-0000-4000-8000-000000000001",
+        "eligibleCohortIds": [],
+        "offerName": "Voorbeeld Offername 1",
+        "teacherName": "Voorbeeld Teachername 1",
+        "capacity": 0,
+        "placesLeft": 0,
+        "placesLeftLine": "Voorbeeld Placesleftline 1",
+        "lifecycle": "open",
+        "note": "Voorbeeld Note 1"
+      },
+      {
+        "@self": {
+          "register": "learniq",
+          "schema": "elective-lesson",
+          "slug": "elective-lesson-voorbeeld-title-2-2",
+          "id": "ee010005-0000-4000-8000-000000000002"
+        },
+        "offerId": "ee000094-0000-4000-8000-000000000002",
+        "lessonKey": "Voorbeeld Lessonkey 2",
+        "startsAt": "2026-03-02T09:00:00+00:00",
+        "tenant_id": "00000000-0000-4000-8000-000000000001",
+        "sessionId": "ee000067-0000-4000-8000-000000000002",
+        "timetableSessionRef": {
+          "sourceSystem": "Voorbeeld Sourcesystem 2",
+          "externalRef": "Voorbeeld Externalref 2"
+        },
+        "title": "Voorbeeld Title 2",
+        "endsAt": "2026-03-02T09:00:00+00:00",
+        "location": "Voorbeeld Location 2",
+        "courseId": "ee000020-0000-4000-8000-000000000002",
+        "eligibleCohortIds": [],
+        "offerName": "Voorbeeld Offername 2",
+        "teacherName": "Voorbeeld Teachername 2",
+        "capacity": 1,
+        "placesLeft": 1,
+        "placesLeftLine": "Voorbeeld Placesleftline 2",
+        "lifecycle": "full",
+        "note": "Voorbeeld Note 2"
+      },
+      {
+        "@self": {
+          "register": "learniq",
+          "schema": "elective-lesson",
+          "slug": "elective-lesson-voorbeeld-title-3-3",
+          "id": "ee010005-0000-4000-8000-000000000003"
+        },
+        "offerId": "ee000094-0000-4000-8000-000000000003",
+        "lessonKey": "Voorbeeld Lessonkey 3",
+        "startsAt": "2026-03-03T09:00:00+00:00",
+        "tenant_id": "00000000-0000-4000-8000-000000000002",
+        "sessionId": "ee000067-0000-4000-8000-000000000003",
+        "timetableSessionRef": {
+          "sourceSystem": "Voorbeeld Sourcesystem 3",
+          "externalRef": "Voorbeeld Externalref 3"
+        },
+        "title": "Voorbeeld Title 3",
+        "endsAt": "2026-03-03T09:00:00+00:00",
+        "location": "Voorbeeld Location 3",
+        "courseId": "ee000020-0000-4000-8000-000000000003",
+        "eligibleCohortIds": [],
+        "offerName": "Voorbeeld Offername 3",
+        "teacherName": "Voorbeeld Teachername 3",
+        "capacity": 2,
+        "placesLeft": 2,
+        "placesLeftLine": "Voorbeeld Placesleftline 3",
+        "lifecycle": "closed",
+        "note": "Voorbeeld Note 3"
+      },
+      {
+        "@self": {
+          "register": "learniq",
+          "schema": "exam-objection",
+          "slug": "exam-objection-examobjection-1-1",
+          "id": "ee010006-0000-4000-8000-000000000001"
+        },
+        "gradeEntryId": "ee000039-0000-4000-8000-000000000001",
+        "learnerId": "ee000046-0000-4000-8000-000000000001",
+        "groundsDescription": "Voorbeeld Groundsdescription 1",
+        "tenant_id": "Voorbeeld Tenant Id 1",
+        "learnerUserId": "Voorbeeld Learneruserid 1",
+        "cohortId": "Voorbeeld Cohortid 1",
+        "submittedAt": "2026-03-01T09:00:00+00:00",
+        "termWorkingDays": 1,
+        "decideBy": "2026-03-01",
+        "examinerResponse": "Voorbeeld Examinerresponse 1",
+        "examinerRespondedAt": "2026-03-01T09:00:00+00:00",
+        "decisionOutcome": "result-upheld",
+        "newValue": 1.0,
+        "decisionRationale": "Voorbeeld Decisionrationale 1",
+        "decidedBy": "Voorbeeld Decidedby 1",
+        "decidedAt": "2026-03-01T09:00:00+00:00",
+        "resultingGradeEntryId": "ee000039-0000-4000-8000-000000000001",
+        "lifecycle": "submitted"
+      },
+      {
+        "@self": {
+          "register": "learniq",
+          "schema": "exam-objection",
+          "slug": "exam-objection-examobjection-2-2",
+          "id": "ee010006-0000-4000-8000-000000000002"
+        },
+        "gradeEntryId": "ee000039-0000-4000-8000-000000000002",
+        "learnerId": "ee000046-0000-4000-8000-000000000002",
+        "groundsDescription": "Voorbeeld Groundsdescription 2",
+        "tenant_id": "Voorbeeld Tenant Id 2",
+        "learnerUserId": "Voorbeeld Learneruserid 2",
+        "cohortId": "Voorbeeld Cohortid 2",
+        "submittedAt": "2026-03-02T09:00:00+00:00",
+        "termWorkingDays": 2,
+        "decideBy": "2026-03-02",
+        "examinerResponse": "Voorbeeld Examinerresponse 2",
+        "examinerRespondedAt": "2026-03-02T09:00:00+00:00",
+        "decisionOutcome": "result-changed",
+        "newValue": 2.0,
+        "decisionRationale": "Voorbeeld Decisionrationale 2",
+        "decidedBy": "Voorbeeld Decidedby 2",
+        "decidedAt": "2026-03-02T09:00:00+00:00",
+        "resultingGradeEntryId": "ee000039-0000-4000-8000-000000000002",
+        "lifecycle": "examiner-responded"
+      },
+      {
+        "@self": {
+          "register": "learniq",
+          "schema": "exam-objection",
+          "slug": "exam-objection-examobjection-3-3",
+          "id": "ee010006-0000-4000-8000-000000000003"
+        },
+        "gradeEntryId": "ee000039-0000-4000-8000-000000000003",
+        "learnerId": "ee000046-0000-4000-8000-000000000003",
+        "groundsDescription": "Voorbeeld Groundsdescription 3",
+        "tenant_id": "Voorbeeld Tenant Id 3",
+        "learnerUserId": "Voorbeeld Learneruserid 3",
+        "cohortId": "Voorbeeld Cohortid 3",
+        "submittedAt": "2026-03-03T09:00:00+00:00",
+        "termWorkingDays": 3,
+        "decideBy": "2026-03-03",
+        "examinerResponse": "Voorbeeld Examinerresponse 3",
+        "examinerRespondedAt": "2026-03-03T09:00:00+00:00",
+        "decisionOutcome": null,
+        "newValue": 3.0,
+        "decisionRationale": "Voorbeeld Decisionrationale 3",
+        "decidedBy": "Voorbeeld Decidedby 3",
+        "decidedAt": "2026-03-03T09:00:00+00:00",
+        "resultingGradeEntryId": "ee000039-0000-4000-8000-000000000003",
+        "lifecycle": "decided"
+      },
+      {
+        "@self": {
+          "register": "learniq",
+          "schema": "keuzedeel-choice",
+          "slug": "keuzedeel-choice-keuzedeelchoice-1-1",
+          "id": "ee010007-0000-4000-8000-000000000001"
+        },
+        "learnerId": "Voorbeeld Learnerid 1",
+        "offerId": "ee010008-0000-4000-8000-000000000001",
+        "tenant_id": "Voorbeeld Tenant Id 1",
+        "learnerRef": "ee000046-0000-4000-8000-000000000001",
+        "period": "Voorbeeld Period 1",
+        "offerName": "Voorbeeld Offername 1",
+        "chosenAt": "2026-03-01T09:00:00+00:00",
+        "lifecycle": "chosen"
+      },
+      {
+        "@self": {
+          "register": "learniq",
+          "schema": "keuzedeel-choice",
+          "slug": "keuzedeel-choice-keuzedeelchoice-2-2",
+          "id": "ee010007-0000-4000-8000-000000000002"
+        },
+        "learnerId": "Voorbeeld Learnerid 2",
+        "offerId": "ee010008-0000-4000-8000-000000000002",
+        "tenant_id": "Voorbeeld Tenant Id 2",
+        "learnerRef": "ee000046-0000-4000-8000-000000000002",
+        "period": "Voorbeeld Period 2",
+        "offerName": "Voorbeeld Offername 2",
+        "chosenAt": "2026-03-02T09:00:00+00:00",
+        "lifecycle": "approved"
+      },
+      {
+        "@self": {
+          "register": "learniq",
+          "schema": "keuzedeel-choice",
+          "slug": "keuzedeel-choice-keuzedeelchoice-3-3",
+          "id": "ee010007-0000-4000-8000-000000000003"
+        },
+        "learnerId": "Voorbeeld Learnerid 3",
+        "offerId": "ee010008-0000-4000-8000-000000000003",
+        "tenant_id": "Voorbeeld Tenant Id 3",
+        "learnerRef": "ee000046-0000-4000-8000-000000000003",
+        "period": "Voorbeeld Period 3",
+        "offerName": "Voorbeeld Offername 3",
+        "chosenAt": "2026-03-03T09:00:00+00:00",
+        "lifecycle": "placed"
+      },
+      {
+        "@self": {
+          "register": "learniq",
+          "schema": "keuzedeel-offer",
+          "slug": "keuzedeel-offer-voorbeeld-name-1-1",
+          "id": "ee010008-0000-4000-8000-000000000001"
+        },
+        "code": "Voorbeeld Code 1",
+        "name": "Voorbeeld Name 1",
+        "period": "Voorbeeld Period 1",
+        "choiceClosesOn": "2026-03-01",
+        "tenant_id": "Voorbeeld Tenant Id 1",
+        "studyLoadHours": 0,
+        "programmeId": "ee00005e-0000-4000-8000-000000000001",
+        "cohortIds": [
+          "Voorbeeld Cohortids 1"
+        ],
+        "choiceOpensOn": "2026-03-01",
+        "places": 0,
+        "lifecycle": "offered"
+      },
+      {
+        "@self": {
+          "register": "learniq",
+          "schema": "keuzedeel-offer",
+          "slug": "keuzedeel-offer-voorbeeld-name-2-2",
+          "id": "ee010008-0000-4000-8000-000000000002"
+        },
+        "code": "Voorbeeld Code 2",
+        "name": "Voorbeeld Name 2",
+        "period": "Voorbeeld Period 2",
+        "choiceClosesOn": "2026-03-02",
+        "tenant_id": "Voorbeeld Tenant Id 2",
+        "studyLoadHours": 1,
+        "programmeId": "ee00005e-0000-4000-8000-000000000002",
+        "cohortIds": [
+          "Voorbeeld Cohortids 2"
+        ],
+        "choiceOpensOn": "2026-03-02",
+        "places": 1,
+        "lifecycle": "withdrawn"
+      },
+      {
+        "@self": {
+          "register": "learniq",
+          "schema": "keuzedeel-offer",
+          "slug": "keuzedeel-offer-voorbeeld-name-3-3",
+          "id": "ee010008-0000-4000-8000-000000000003"
+        },
+        "code": "Voorbeeld Code 3",
+        "name": "Voorbeeld Name 3",
+        "period": "Voorbeeld Period 3",
+        "choiceClosesOn": "2026-03-03",
+        "tenant_id": "Voorbeeld Tenant Id 3",
+        "studyLoadHours": 2,
+        "programmeId": "ee00005e-0000-4000-8000-000000000003",
+        "cohortIds": [
+          "Voorbeeld Cohortids 3"
+        ],
+        "choiceOpensOn": "2026-03-03",
+        "places": 2,
+        "lifecycle": "offered"
+      },
+      {
+        "@self": {
+          "register": "learniq",
+          "schema": "learner-document",
+          "slug": "learner-document-voorbeeld-title-1-1",
+          "id": "ee010009-0000-4000-8000-000000000001"
+        },
+        "learnerRef": "ee000046-0000-4000-8000-000000000001",
+        "title": "Voorbeeld Title 1",
+        "note": "Voorbeeld Note 1",
+        "attachmentRef": "Voorbeeld Attachmentref 1",
+        "organisation": "Voorbeeld Organisation 1"
+      },
+      {
+        "@self": {
+          "register": "learniq",
+          "schema": "learner-document",
+          "slug": "learner-document-voorbeeld-title-2-2",
+          "id": "ee010009-0000-4000-8000-000000000002"
+        },
+        "learnerRef": "ee000046-0000-4000-8000-000000000002",
+        "title": "Voorbeeld Title 2",
+        "note": "Voorbeeld Note 2",
+        "attachmentRef": "Voorbeeld Attachmentref 2",
+        "organisation": "Voorbeeld Organisation 2"
+      },
+      {
+        "@self": {
+          "register": "learniq",
+          "schema": "learner-document",
+          "slug": "learner-document-voorbeeld-title-3-3",
+          "id": "ee010009-0000-4000-8000-000000000003"
+        },
+        "learnerRef": "ee000046-0000-4000-8000-000000000003",
+        "title": "Voorbeeld Title 3",
+        "note": "Voorbeeld Note 3",
+        "attachmentRef": "Voorbeeld Attachmentref 3",
+        "organisation": "Voorbeeld Organisation 3"
+      },
+      {
+        "@self": {
+          "register": "learniq",
+          "schema": "permission-request",
+          "slug": "permission-request-voorbeeld-title-1-1",
+          "id": "ee01000a-0000-4000-8000-000000000001"
+        },
+        "title": "Voorbeeld Title 1",
+        "happensOn": "2026-03-01",
+        "respondBy": "2026-03-01T09:00:00+00:00",
+        "tenant_id": "00000000-0000-4000-8000-000000000000",
+        "explanation": "Voorbeeld Explanation 1",
+        "cohortId": "ee000018-0000-4000-8000-000000000001",
+        "learnerRefs": [],
+        "treatSilenceAsRefusal": true,
+        "lifecycle": "open"
+      },
+      {
+        "@self": {
+          "register": "learniq",
+          "schema": "permission-request",
+          "slug": "permission-request-voorbeeld-title-2-2",
+          "id": "ee01000a-0000-4000-8000-000000000002"
+        },
+        "title": "Voorbeeld Title 2",
+        "happensOn": "2026-03-02",
+        "respondBy": "2026-03-02T09:00:00+00:00",
+        "tenant_id": "00000000-0000-4000-8000-000000000001",
+        "explanation": "Voorbeeld Explanation 2",
+        "cohortId": "ee000018-0000-4000-8000-000000000002",
+        "learnerRefs": [],
+        "treatSilenceAsRefusal": true,
+        "lifecycle": "closed"
+      },
+      {
+        "@self": {
+          "register": "learniq",
+          "schema": "permission-request",
+          "slug": "permission-request-voorbeeld-title-3-3",
+          "id": "ee01000a-0000-4000-8000-000000000003"
+        },
+        "title": "Voorbeeld Title 3",
+        "happensOn": "2026-03-03",
+        "respondBy": "2026-03-03T09:00:00+00:00",
+        "tenant_id": "00000000-0000-4000-8000-000000000002",
+        "explanation": "Voorbeeld Explanation 3",
+        "cohortId": "ee000018-0000-4000-8000-000000000003",
+        "learnerRefs": [],
+        "treatSilenceAsRefusal": true,
+        "lifecycle": "open"
+      },
+      {
+        "@self": {
+          "register": "learniq",
+          "schema": "permission-response",
+          "slug": "permission-response-permissionresponse-1-1",
+          "id": "ee01000b-0000-4000-8000-000000000001"
+        },
+        "permissionRequestId": "ee01000a-0000-4000-8000-000000000001",
+        "learnerRef": "Voorbeeld Learnerref 1",
+        "answer": "yes",
+        "answeredByRef": "Voorbeeld Answeredbyref 1",
+        "answeredAt": "2026-03-01T09:00:00+00:00",
+        "assuranceLevel": "basic",
+        "tenant_id": "00000000-0000-4000-8000-000000000000"
+      },
+      {
+        "@self": {
+          "register": "learniq",
+          "schema": "permission-response",
+          "slug": "permission-response-permissionresponse-2-2",
+          "id": "ee01000b-0000-4000-8000-000000000002"
+        },
+        "permissionRequestId": "ee01000a-0000-4000-8000-000000000002",
+        "learnerRef": "Voorbeeld Learnerref 2",
+        "answer": "no",
+        "answeredByRef": "Voorbeeld Answeredbyref 2",
+        "answeredAt": "2026-03-02T09:00:00+00:00",
+        "assuranceLevel": "substantial",
+        "tenant_id": "00000000-0000-4000-8000-000000000001"
+      },
+      {
+        "@self": {
+          "register": "learniq",
+          "schema": "permission-response",
+          "slug": "permission-response-permissionresponse-3-3",
+          "id": "ee01000b-0000-4000-8000-000000000003"
+        },
+        "permissionRequestId": "ee01000a-0000-4000-8000-000000000003",
+        "learnerRef": "Voorbeeld Learnerref 3",
+        "answer": "yes",
+        "answeredByRef": "Voorbeeld Answeredbyref 3",
+        "answeredAt": "2026-03-03T09:00:00+00:00",
+        "assuranceLevel": "high",
+        "tenant_id": "00000000-0000-4000-8000-000000000002"
+      },
+      {
+        "@self": {
+          "register": "learniq",
+          "schema": "school-document",
+          "slug": "school-document-voorbeeld-title-1-1",
+          "id": "ee01000c-0000-4000-8000-000000000001"
+        },
+        "title": "Voorbeeld Title 1",
+        "schoolId": "ee000074-0000-4000-8000-000000000001",
+        "audience": "guardians",
+        "tenant_id": "00000000-0000-4000-8000-000000000000",
+        "lifecycle": "draft",
+        "publishedAt": "2026-03-01T09:00:00+00:00"
+      },
+      {
+        "@self": {
+          "register": "learniq",
+          "schema": "school-document",
+          "slug": "school-document-voorbeeld-title-2-2",
+          "id": "ee01000c-0000-4000-8000-000000000002"
+        },
+        "title": "Voorbeeld Title 2",
+        "schoolId": "ee000074-0000-4000-8000-000000000002",
+        "audience": "staff",
+        "tenant_id": "00000000-0000-4000-8000-000000000001",
+        "lifecycle": "published",
+        "publishedAt": "2026-03-02T09:00:00+00:00"
+      },
+      {
+        "@self": {
+          "register": "learniq",
+          "schema": "school-document",
+          "slug": "school-document-voorbeeld-title-3-3",
+          "id": "ee01000c-0000-4000-8000-000000000003"
+        },
+        "title": "Voorbeeld Title 3",
+        "schoolId": "ee000074-0000-4000-8000-000000000003",
+        "audience": "guardians",
+        "tenant_id": "00000000-0000-4000-8000-000000000002",
+        "lifecycle": "draft",
+        "publishedAt": "2026-03-03T09:00:00+00:00"
+      },
+      {
+        "@self": {
+          "register": "learniq",
+          "schema": "werkproces-progress",
+          "slug": "werkproces-progress-werkprocesprogress-1-1",
+          "id": "ee01000d-0000-4000-8000-000000000001"
+        },
+        "bpvPlacementId": "Voorbeeld Bpvplacementid 1",
+        "learnerRef": "Voorbeeld Learnerref 1",
+        "werkprocesCode": "Voorbeeld Werkprocescode 1",
+        "werkprocesLabel": "Voorbeeld Werkproceslabel 1",
+        "tenant_id": "00000000-0000-4000-8000-000000000000",
+        "learnerId": "Voorbeeld Learnerid 1",
+        "hoursSpent": 0,
+        "selfAssessment": "goed"
+      },
+      {
+        "@self": {
+          "register": "learniq",
+          "schema": "werkproces-progress",
+          "slug": "werkproces-progress-werkprocesprogress-2-2",
+          "id": "ee01000d-0000-4000-8000-000000000002"
+        },
+        "bpvPlacementId": "Voorbeeld Bpvplacementid 2",
+        "learnerRef": "Voorbeeld Learnerref 2",
+        "werkprocesCode": "Voorbeeld Werkprocescode 2",
+        "werkprocesLabel": "Voorbeeld Werkproceslabel 2",
+        "tenant_id": "00000000-0000-4000-8000-000000000001",
+        "learnerId": "Voorbeeld Learnerid 2",
+        "hoursSpent": 1,
+        "selfAssessment": "voldoende"
+      },
+      {
+        "@self": {
+          "register": "learniq",
+          "schema": "werkproces-progress",
+          "slug": "werkproces-progress-werkprocesprogress-3-3",
+          "id": "ee01000d-0000-4000-8000-000000000003"
+        },
+        "bpvPlacementId": "Voorbeeld Bpvplacementid 3",
+        "learnerRef": "Voorbeeld Learnerref 3",
+        "werkprocesCode": "Voorbeeld Werkprocescode 3",
+        "werkprocesLabel": "Voorbeeld Werkproceslabel 3",
+        "tenant_id": "00000000-0000-4000-8000-000000000002",
+        "learnerId": "Voorbeeld Learnerid 3",
+        "hoursSpent": 2,
+        "selfAssessment": "onvoldoende"
       }
     ]
   }

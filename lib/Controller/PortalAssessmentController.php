@@ -51,10 +51,7 @@ use OCA\Learniq\Kernel\Contracts\PortalAttemptServiceInterface;
 use OCA\Learniq\Kernel\Contracts\PortalLearnerResolverInterface;
 use OCA\Learniq\Kernel\Contracts\PortalMessagesInterface;
 use OCA\Learniq\Kernel\Contracts\PortalResultReaderInterface;
-use OCA\Learniq\Portal\PortalForwardFailure;
-use OCA\Learniq\Portal\PortalForwardGate;
-use OCA\Learniq\Portal\PortalLearnerForward;
-use OCA\Learniq\Portal\PortalLearnerStep;
+use OCA\Learniq\Portal\ForwardsToPortalLearner;
 use OCA\Learniq\Service\Portal\PortalLearner;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -73,6 +70,8 @@ use Throwable;
  * @spec openspec/specs/assessment/spec.md#requirement-portal-test-requests-are-accepted-only-from-portaliqs-signed-forward
  */
 class PortalAssessmentController extends Controller {
+	use ForwardsToPortalLearner;
+
 	use PortalStringParam;
 
 	/**
@@ -206,9 +205,6 @@ class PortalAssessmentController extends Controller {
 	 * @return JSONResponse
 	 */
 	private function respond(callable $step): JSONResponse {
-		$failure = new PortalForwardFailure(logger: $this->logger, message: '[PortalAssessmentController] A portal assessment step failed: {msg}');
-		$forward = new PortalLearnerForward(gate: new PortalForwardGate(verifier: $this->verifier, request: $this->request), learners: $this->learners);
-
-		return $forward->respond(step: new PortalLearnerStep(run: $step(...), messages: $this->messages->message(...)), failure: $failure);
+		return $this->forwardStep(step: $step, failureMessage: '[PortalAssessmentController] A portal assessment step failed: {msg}');
 	}//end respond()
 }//end class

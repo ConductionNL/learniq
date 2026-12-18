@@ -140,7 +140,7 @@ class PlannerTodayService implements PlannerTodayServiceInterface {
 			'decision' => self::decisionOf(value: ($cohort['goDecision'] ?? null)),
 			'minimum' => self::intOf(value: ($cohort['minParticipants'] ?? null)),
 			'capacity' => self::intOf(value: ($cohort['capacity'] ?? null)),
-			'participants' => CourseDayStatusService::participants(bookings: $bookings, enrolments: $enrolments),
+			'participants' => $this->days->participants(bookings: $bookings, enrolments: $enrolments),
 			'decideBy' => self::dateOrNull(value: ($cohort['goDecisionBy'] ?? null)),
 			'sessions' => $sessions,
 			'bookingsToConfirm' => count(array_filter($bookings, static fn (array $row): bool => ($row['lifecycle'] ?? 'received') === 'received')),

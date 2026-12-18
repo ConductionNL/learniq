@@ -50,22 +50,7 @@ final class AbsenceToReport {
 	/**
 	 * The statutory limit: lesson hours absent without a valid reason in four weeks (Leerplichtwet art. 21a).
 	 */
-	public const STATUTORY_HOURS = 16;
-
-	/**
-	 * Flag kinds the school reports whatever the hours: long relative absence and a pupil at home.
-	 */
-	private const ALWAYS_REPORTED = ['langdurig-relatief-verzuim', 'thuiszitter'];
-
-	/**
-	 * The kind a statutory 16-hour threshold gives its flag; a school's own, lower limit gives it too.
-	 */
-	private const SIXTEEN_HOUR_KIND = 'signal-verzuim';
-
-	/**
-	 * A flag still to report: not reported to the authority and not resolved.
-	 */
-	private const NOT_REPORTED = ['open', 'in-handling'];
+	public const STATUTORY_HOURS = AbsenceReportRule::STATUTORY_HOURS;
 
 	/**
 	 * Constructor.
@@ -93,18 +78,7 @@ final class AbsenceToReport {
 	 * @spec openspec/specs/dashboard/spec.md#requirement-a-heads-today-lists-the-pupils-to-report-to-the-attendance-officer
 	 */
 	public static function toReport(array $flag): bool {
-		if (in_array(($flag['lifecycle'] ?? ''), self::NOT_REPORTED, true) === false) {
-			return false;
-		}
-
-		$kind = (string)($flag['flagKind'] ?? self::SIXTEEN_HOUR_KIND);
-		if (in_array($kind, self::ALWAYS_REPORTED, true) === true) {
-			return true;
-		}
-
-		return $kind === self::SIXTEEN_HOUR_KIND
-			&& is_numeric($flag['metricValue'] ?? null) === true
-			&& (float)$flag['metricValue'] >= self::STATUTORY_HOURS;
+		return (new AbsenceReportRule())->toReport(flag: $flag);
 	}//end toReport()
 
 	/**

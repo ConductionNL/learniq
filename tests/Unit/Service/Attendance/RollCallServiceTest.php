@@ -29,6 +29,7 @@ use OCA\Learniq\Service\Attendance\RollCallException;
 use OCA\Learniq\Service\Attendance\RollCallLessons;
 use OCA\Learniq\Service\Attendance\RollCallMarks;
 use OCA\Learniq\Service\Attendance\RollCallReader;
+use OCA\Learniq\Service\Attendance\RollCallRecordStore;
 use OCA\Learniq\Service\Attendance\RollCallService;
 use OCA\Learniq\Service\Attendance\ReportSeenStamp;
 use OCA\Learniq\Tests\Support\OrEntityFactory;
@@ -184,7 +185,7 @@ class RollCallServiceTest extends TestCase {
 			access: new RollCallAccess(reader: $reader, groupManager: $groups, timeZone: $zone, time: $time, l10n: $l10n),
 			lessons: new RollCallLessons(objectService: $objects, l10n: $l10n, logger: new NullLogger()),
 			marks: new RollCallMarks(),
-			objectService: $objects,
+			store: new RollCallRecordStore(objectService: $objects),
 			time: $time,
 			l10n: $l10n,
 			seen: new ReportSeenStamp(objectService: $objects, time: $time)

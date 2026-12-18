@@ -36,7 +36,6 @@ namespace OCA\Learniq\Controller;
 use OCA\Learniq\Kernel\AppIdentity;
 use OCA\Learniq\Kernel\Contracts\CallerTenantResolverInterface;
 use OCA\Learniq\Kernel\Contracts\CoursePackageImportServiceInterface;
-use OCA\Learniq\Service\ActionAuthService;
 use OCA\Learniq\Service\CallerActions;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -44,7 +43,6 @@ use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use OCP\IUser;
-use OCP\IUserSession;
 
 /**
  * Handles course-package upload and import.
@@ -58,20 +56,6 @@ use OCP\IUserSession;
  */
 class CoursePackageImportController extends Controller {
 	/**
-	 * Nextcloud user session.
-	 *
-	 * @var IUserSession
-	 */
-	private readonly IUserSession $userSession;
-
-	/**
-	 * ADR-023 action authorization service.
-	 *
-	 * @var ActionAuthService
-	 */
-	private readonly ActionAuthService $actionAuth;
-
-	/**
 	 * Constructor.
 	 *
 	 * @param IRequest $request HTTP request.
@@ -84,11 +68,9 @@ class CoursePackageImportController extends Controller {
 	public function __construct(
 		IRequest $request,
 		private readonly CoursePackageImportServiceInterface $importService,
-		CallerActions $caller,
+		private readonly CallerActions $caller,
 		private readonly CallerTenantResolverInterface $tenants,
 	) {
-		$this->userSession = $caller->userSession;
-		$this->actionAuth = $caller->actionAuth;
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
 
@@ -102,10 +84,12 @@ class CoursePackageImportController extends Controller {
 	 * @return JSONResponse The created `CoursePackageImportReport`, or an error.
 	 *
 	 * @spec openspec/specs/course-management/spec.md#requirement-import-a-common-cartridge-or-moodle-course-package-into-the-courselessonmaterial-hierarchy
+	 *
+	 * @no-admin-idor-exempt Caller admitted by ImportCaller::admit() (ADR-023, action course-package.import) first; creates new objects, takes no id.
 	 */
 	#[NoAdminRequired]
 	public function import(): JSONResponse {
-		$user = (new ImportCaller(userSession: $this->userSession, actionAuth: $this->actionAuth))->admit(action: 'course-package.import');
+		$user = (new ImportCaller(userSession: $this->caller->userSession, actionAuth: $this->caller->actionAuth))->admit(action: 'course-package.import');
 		if ($user instanceof JSONResponse) {
 			return $user;
 		}

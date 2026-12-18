@@ -58,6 +58,17 @@ class ScormManifestParser {
 	public const VERSION_2004 = '2004';
 
 	/**
+	 * Constructor.
+	 *
+	 * @param ManifestElements $dom Namespace-blind element lookups.
+	 */
+	public function __construct(
+		private readonly ManifestElements $dom = new ManifestElements(),
+	) {
+	}//end __construct()
+
+
+	/**
 	 * Parse a manifest.
 	 *
 	 * @param string $xml The text of `imsmanifest.xml`.
@@ -89,7 +100,7 @@ class ScormManifestParser {
 
 		return [
 			'version' => $this->version(manifest: $manifest),
-			'title' => $this->childText(parent: $organization, name: 'title'),
+			'title' => $this->dom->childText(parent: $organization, name: 'title'),
 			'scos' => $scos,
 			'files' => $this->files(resources: $resources),
 		];
@@ -112,7 +123,7 @@ class ScormManifestParser {
 			return false;
 		}
 
-		foreach ($this->elements(parent: $manifest, name: 'resource', deep: true) as $resource) {
+		foreach ($this->dom->elements(parent: $manifest, name: 'resource', deep: true) as $resource) {
 			if ($this->scormType(resource: $resource) !== '') {
 				return true;
 			}
@@ -159,13 +170,13 @@ class ScormManifestParser {
 	 * @return string VERSION_12 or VERSION_2004.
 	 */
 	private function version(DOMElement $manifest): string {
-		$metadata = $this->firstChild(parent: $manifest, name: 'metadata');
-		$declared = strtolower($this->childText(parent: $metadata, name: 'schemaversion'));
+		$metadata = $this->dom->firstChild(parent: $manifest, name: 'metadata');
+		$declared = strtolower($this->dom->childText(parent: $metadata, name: 'schemaversion'));
 		if (str_contains($declared, '2004') === true || str_contains($declared, 'cam 1.3') === true) {
 			return self::VERSION_2004;
 		}
 
-		foreach ($this->elements(parent: $manifest, name: 'resource', deep: true) as $resource) {
+		foreach ($this->dom->elements(parent: $manifest, name: 'resource', deep: true) as $resource) {
 			foreach ($resource->attributes as $attribute) {
 				if (str_contains((string)$attribute->namespaceURI, 'adlcp_v1p3') === true) {
 					return self::VERSION_2004;
@@ -184,12 +195,12 @@ class ScormManifestParser {
 	 * @return DOMElement|null
 	 */
 	private function defaultOrganization(DOMElement $manifest): ?DOMElement {
-		$organizations = $this->firstChild(parent: $manifest, name: 'organizations');
+		$organizations = $this->dom->firstChild(parent: $manifest, name: 'organizations');
 		if ($organizations === null) {
 			return null;
 		}
 
-		$all = $this->elements(parent: $organizations, name: 'organization', deep: false);
+		$all = $this->dom->elements(parent: $organizations, name: 'organization', deep: false);
 		$default = $organizations->getAttribute('default');
 		foreach ($all as $organization) {
 			if ($default !== '' && $organization->getAttribute('identifier') === $default) {
@@ -209,7 +220,7 @@ class ScormManifestParser {
 	 */
 	private function itemsInOrder(DOMElement $parent): array {
 		$items = [];
-		foreach ($this->elements(parent: $parent, name: 'item', deep: false) as $item) {
+		foreach ($this->dom->elements(parent: $parent, name: 'item', deep: false) as $item) {
 			$items[] = $item;
 			array_push($items, ...$this->itemsInOrder(parent: $item));
 		}
@@ -238,7 +249,7 @@ class ScormManifestParser {
 
 		return [
 			'identifier' => $item->getAttribute('identifier'),
-			'title' => $this->childText(parent: $item, name: 'title'),
+			'title' => $this->dom->childText(parent: $item, name: 'title'),
 			'href' => $href.$item->getAttribute('parameters'),
 		];
 	}//end scoOf()
@@ -252,8 +263,8 @@ class ScormManifestParser {
 	 */
 	private function resources(DOMElement $manifest): array {
 		$resources = [];
-		$container = $this->firstChild(parent: $manifest, name: 'resources');
-		foreach ($this->elements(parent: $container, name: 'resource', deep: false) as $resource) {
+		$container = $this->dom->firstChild(parent: $manifest, name: 'resources');
+		foreach ($this->dom->elements(parent: $container, name: 'resource', deep: false) as $resource) {
 			$resources[$resource->getAttribute('identifier')] = $resource;
 		}
 
@@ -271,7 +282,7 @@ class ScormManifestParser {
 		$files = [];
 		foreach ($resources as $resource) {
 			$base = $this->baseOf(node: $resource);
-			foreach ($this->elements(parent: $resource, name: 'file', deep: false) as $file) {
+			foreach ($this->dom->elements(parent: $resource, name: 'file', deep: false) as $file) {
 				$href = $file->getAttribute('href');
 				if ($href !== '') {
 					$files[$base.$href] = true;
@@ -315,57 +326,4 @@ class ScormManifestParser {
 
 		return '';
 	}//end scormType()
-
-	/**
-	 * The child elements of a parent with this local name, namespace-blind.
-	 *
-	 * @param DOMNode|null $parent The parent.
-	 * @param string       $name   The local name.
-	 * @param bool         $deep   Whether to search all descendants.
-	 *
-	 * @return list<DOMElement>
-	 */
-	private function elements(?DOMNode $parent, string $name, bool $deep): array {
-		if ($parent === null) {
-			return [];
-		}
-
-		$found = [];
-		$nodes = $parent->childNodes;
-		if ($deep === true && $parent instanceof DOMElement) {
-			$nodes = $parent->getElementsByTagNameNS('*', $name);
-		}
-
-		foreach ($nodes as $node) {
-			if ($node instanceof DOMElement && $node->localName === $name) {
-				$found[] = $node;
-			}
-		}
-
-		return $found;
-	}//end elements()
-
-	/**
-	 * The first child element with this local name.
-	 *
-	 * @param DOMNode|null $parent The parent.
-	 * @param string       $name   The local name.
-	 *
-	 * @return DOMElement|null
-	 */
-	private function firstChild(?DOMNode $parent, string $name): ?DOMElement {
-		return ($this->elements(parent: $parent, name: $name, deep: false)[0] ?? null);
-	}//end firstChild()
-
-	/**
-	 * The trimmed text of the first child element with this name, or empty.
-	 *
-	 * @param DOMNode|null $parent The parent.
-	 * @param string       $name   The local name.
-	 *
-	 * @return string
-	 */
-	private function childText(?DOMNode $parent, string $name): string {
-		return trim((string)$this->firstChild(parent: $parent, name: $name)?->textContent);
-	}//end childText()
 }//end class

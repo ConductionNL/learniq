@@ -39,7 +39,6 @@ declare(strict_types=1);
 namespace OCA\Learniq\Service;
 
 use DateTimeImmutable;
-use DateTimeInterface;
 use OCA\Learniq\Kernel\Contracts\LearniqAgentToolsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
@@ -222,7 +221,7 @@ class LearniqAgentTools implements LearniqAgentToolsInterface {
 				'cohortId'  => (string)($session['cohortId'] ?? ''),
 				'status'    => $status,
 				'markedBy'  => $user->getUID(),
-				'markedAt'  => (new DateTimeImmutable())->format(DateTimeInterface::ATOM),
+				'markedAt'  => (new DateTimeImmutable())->format(DATE_ATOM),
 				'reason'    => $this->agentNote(user: $user, tool: 'recordAttendance', text: $reason),
 				'tenant_id' => (string)($session['tenant_id'] ?? ''),
 			],
@@ -287,7 +286,7 @@ class LearniqAgentTools implements LearniqAgentToolsInterface {
 				'submissionId'     => $submissionId,
 				'value'            => $value,
 				'grader'           => $user->getUID(),
-				'gradedAt'         => (new DateTimeImmutable())->format(DateTimeInterface::ATOM),
+				'gradedAt'         => (new DateTimeImmutable())->format(DATE_ATOM),
 				'comment'          => $this->agentNote(user: $user, tool: 'gradeSubmission', text: $comment),
 				'lifecycle'        => 'concept',
 				'tenant_id'        => (string)($submission['tenant_id'] ?? ''),

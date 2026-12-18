@@ -119,4 +119,16 @@ interface CourseDayStatusServiceInterface {
 	 * @spec openspec/specs/course-management/spec.md#requirement-a-course-day-has-a-minimum-a-decision-date-and-a-status-that-moves-by-itself
 	 */
 	public function moveParticipants(string $cohortId, string $targetId, string $userId): array;
+
+	/**
+	 * The places taken on a course day: its booked places and its loose enrolments.
+	 *
+	 * @param array<int, array<string, mixed>> $bookings   The day's bookings.
+	 * @param array<int, array<string, mixed>> $enrolments The day's enrolments.
+	 *
+	 * @return int
+	 *
+	 * @spec openspec/specs/course-management/spec.md#requirement-a-course-day-has-a-minimum-a-decision-date-and-a-status-that-moves-by-itself
+	 */
+	public function participants(array $bookings, array $enrolments): int;
 }//end interface

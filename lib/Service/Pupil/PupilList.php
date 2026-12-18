@@ -95,40 +95,6 @@ final class PupilList {
 	private const COMING_SLOT_STATES = ['proposed', 'booked', 'confirmed', 'acknowledged'];
 
 	/**
-	 * Learning-plan states that count as a running plan.
-	 *
-	 * @var array<int, string>
-	 */
-	private const RUNNING_PLAN_STATES = ['active', 'under-evaluation'];
-
-	/**
-	 * Support-request states that are still open.
-	 *
-	 * @var array<int, string>
-	 */
-	private const OPEN_SUPPORT_STATES = ['submitted', 'routed-to-swv', 'in-deliberation'];
-
-	/**
-	 * A support request in this state lies with the school's care coordinator,
-	 * not yet routed on: the pupil is "in gesprek met IB".
-	 */
-	private const WITH_COORDINATOR_STATE = 'submitted';
-
-	/**
-	 * Attendance-flag states that are still open.
-	 *
-	 * @var array<int, string>
-	 */
-	private const OPEN_FLAG_STATES = ['open', 'in-handling'];
-
-	/**
-	 * Grade-entry states that count towards the average.
-	 *
-	 * @var array<int, string>
-	 */
-	private const COUNTING_GRADE_STATES = ['published', 'revised'];
-
-	/**
 	 * One pupil's row. Its `id` is the profile's, so a row opens the pupil's
 	 * page; a pupil without a profile keeps the user id.
 	 *
@@ -153,7 +119,7 @@ final class PupilList {
 		$profile = $this->arrayOrNull(value: ($pupil['profile'] ?? null));
 		$summary = $this->arrayOrNull(value: ($pupil['summary'] ?? null));
 		$records = (array)($pupil['records'] ?? []);
-		$grades = $this->grades(entries: ($records['grade-entry'] ?? []), skipScales: (array)($pupil['skipScales'] ?? []));
+		$grades = (new PupilGrades())->grades(entries: ($records['grade-entry'] ?? []), skipScales: (array)($pupil['skipScales'] ?? []));
 		$profileId = $this->idOf(row: ($profile ?? []));
 
 		return array_merge(
@@ -170,9 +136,9 @@ final class PupilList {
 			],
 			$this->conferenceFields(conference: $this->nextConference(slots: ($records['conference-slot'] ?? []), now: $now)),
 			[
-				'care' => $this->care(plans: ($records['learning-plan'] ?? []), requests: ($records['support-request'] ?? [])),
-				'signal' => $this->orGradeSignal(
-					signal: $this->attendanceSignal(flags: ($records['attendance-flag'] ?? []), summary: $summary),
+				'care' => (new PupilSignals())->care(plans: ($records['learning-plan'] ?? []), requests: ($records['support-request'] ?? [])),
+				'signal' => (new PupilSignals())->orGradeSignal(
+					signal: (new PupilSignals())->attendanceSignal(flags: ($records['attendance-flag'] ?? []), summary: $summary),
 					insufficient: $grades['insufficient']
 				),
 				'average' => $grades['average'],
@@ -396,116 +362,9 @@ final class PupilList {
 		return $startsAt;
 	}//end comingAt()
 
-	/**
-	 * The pupil's care: a running plan, else a support request that lies with
-	 * the care coordinator ("in gesprek met IB"), else another open support
-	 * request, else ''.
-	 *
-	 * @param list<array<string, mixed>> $plans    The learning plans.
-	 * @param list<array<string, mixed>> $requests The support requests.
-	 *
-	 * @return string
-	 *
-	 * @spec openspec/changes/archive/2026-11-29-learner-list-and-page-follow-the-boards/tasks.md#T2
-	 */
-	private function care(array $plans, array $requests): string {
-		foreach ($plans as $plan) {
-			if (in_array($plan['lifecycle'] ?? '', self::RUNNING_PLAN_STATES, true) === true) {
-				return self::CARE_PLAN;
-			}
-		}
 
-		$open = array_map(
-			static fn (array $request): string => (string)($request['lifecycle'] ?? ''),
-			array_values(array_filter($requests, static fn (array $request): bool => in_array($request['lifecycle'] ?? '', self::OPEN_SUPPORT_STATES, true)))
-		);
-		if (in_array(self::WITH_COORDINATOR_STATE, $open, true) === true) {
-			return self::CARE_WITH_COORDINATOR;
-		}
 
-		if ($open !== []) {
-			return self::CARE_SUPPORT_REQUEST;
-		}
 
-		return '';
-	}//end care()
-
-	/**
-	 * The pupil's attendance signal: an open attendance flag, else a nearing
-	 * threshold, else '' (orGradeSignal() then adds the grade signal).
-	 *
-	 * @param list<array<string, mixed>> $flags   The attendance flags.
-	 * @param array<string, mixed>|null  $summary This school year's attendance summary.
-	 *
-	 * @return string
-	 */
-	private function attendanceSignal(array $flags, ?array $summary): string {
-		foreach ($flags as $flag) {
-			if (in_array($flag['lifecycle'] ?? '', self::OPEN_FLAG_STATES, true) === true) {
-				return self::SIGNAL_ATTENDANCE_FLAG;
-			}
-		}
-
-		if (($summary['thresholdNearing'] ?? false) === true) {
-			return self::SIGNAL_NEARING_THRESHOLD;
-		}
-
-		return '';
-	}//end attendanceSignal()
-
-	/**
-	 * An attendance signal as it is; without one, the grade signal when enough grades are insufficient.
-	 *
-	 * @param string $signal       The attendance signal, '' for none.
-	 * @param int    $insufficient The number of insufficient grades.
-	 *
-	 * @return string
-	 */
-	private function orGradeSignal(string $signal, int $insufficient): string {
-		if ($signal === '' && $insufficient >= self::INSUFFICIENT_SIGNAL_COUNT) {
-			return self::SIGNAL_INSUFFICIENT_GRADES;
-		}
-
-		return $signal;
-	}//end orGradeSignal()
-
-	/**
-	 * The weighted average of the counting grades (one decimal, null without
-	 * any) and how many of them are insufficient.
-	 *
-	 * @param list<array<string, mixed>> $entries    The grade entries.
-	 * @param list<string>               $skipScales Grade scales that do not count (see countingValue).
-	 *
-	 * @return array{average: float|null, insufficient: int, insufficientSubjects: int}
-	 */
-	private function grades(array $entries, array $skipScales=[]): array {
-		$sum = 0.0;
-		$weights = 0.0;
-		$insufficient = 0;
-		foreach ($entries as $entry) {
-			$value = $this->countingValue(entry: $entry, skipScales: $skipScales);
-			if ($value === null) {
-				continue;
-			}
-
-			$weight = $this->weightOf(entry: $entry);
-			$sum += ($value * $weight);
-			$weights += $weight;
-			if ($value < self::INSUFFICIENT_BELOW) {
-				$insufficient++;
-			}
-		}
-
-		$average = null;
-		if ($weights > 0) {
-			$average = round($sum / $weights, 1);
-		}
-
-		$bySubject = (new PupilFigures())->subjectAverages(grades: $entries, skipScales: $skipScales);
-		$insufficientSubjects = count(array_filter($bySubject, static fn (float $value): bool => $value < self::INSUFFICIENT_BELOW));
-
-		return ['average' => $average, 'insufficient' => $insufficient, 'insufficientSubjects' => $insufficientSubjects];
-	}//end grades()
 
 	/**
 	 * The numeric value of a grade entry that counts (published or revised), else null.
@@ -519,20 +378,7 @@ final class PupilList {
 	 * @spec openspec/specs/pupil-dossier/spec.md#requirement-the-pupil-list-shows-what-the-school-kind-acts-on-and-its-saved-views-count
 	 */
 	public function countingValue(array $entry, array $skipScales=[]): ?float {
-		$value = ($entry['value'] ?? null);
-		if ($skipScales !== [] && in_array((string)($entry['gradeScaleId'] ?? ''), $skipScales, true) === true) {
-			return null;
-		}
-
-		if (in_array($entry['lifecycle'] ?? '', self::COUNTING_GRADE_STATES, true) === false) {
-			return null;
-		}
-
-		if (is_int($value) === false && is_float($value) === false) {
-			return null;
-		}
-
-		return (float)$value;
+		return (new PupilGrades())->countingValue(entry: $entry, skipScales: $skipScales);
 	}//end countingValue()
 
 	/**
@@ -545,12 +391,7 @@ final class PupilList {
 	 * @spec openspec/specs/pupil-dossier/spec.md#requirement-the-pupil-list-shows-what-the-school-kind-acts-on-and-its-saved-views-count
 	 */
 	public function weightOf(array $entry): float {
-		$weight = ($entry['weight'] ?? 1);
-		if ((is_int($weight) === false && is_float($weight) === false) || $weight <= 0) {
-			return 1.0;
-		}
-
-		return (float)$weight;
+		return (new PupilGrades())->weightOf(entry: $entry);
 	}//end weightOf()
 
 	/**
