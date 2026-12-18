@@ -35,6 +35,8 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\Learniq\Service\Today\LessonsToday
  * @uses   \OCA\Learniq\Service\Today\LessonFacts
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Learniq\Service\Today\FirstTodayPupilNames::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Learniq\Service\Today\FirstTodaySignalSources::class)]
 class FirstTodayReaderTest extends TestCase {
 
 	/**

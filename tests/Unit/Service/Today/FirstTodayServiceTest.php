@@ -63,6 +63,12 @@ use RuntimeException;
  * @uses   \OCA\Learniq\Service\Today\GroupDayToday
  * @uses   \OCA\Learniq\Service\Today\LessonFacts
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Learniq\Service\Today\AbsenceFinder::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Learniq\Service\Today\AbsenceReportRule::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Learniq\Service\Today\FirstTodayHeadReads::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Learniq\Service\Today\HandInTally::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Learniq\Service\Today\LessonLabels::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Learniq\Service\Today\TodayParts::class)]
 class FirstTodayServiceTest extends TestCase {
 
 	/**

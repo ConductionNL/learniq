@@ -35,6 +35,8 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\Learniq\Service\CourseDay\CourseDayStatusService
  * @uses   \OCA\Learniq\Support\SerialisedRow
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Learniq\Service\CourseDay\CourseDayFacts::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Learniq\Service\CourseDay\CourseDayPlaces::class)]
 class PlannerTodayServiceTest extends TestCase {
 
 	/**

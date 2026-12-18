@@ -46,6 +46,9 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\Learniq\Support\SchoolYear
  * @uses   \OCA\Learniq\Service\Pupil\PupilAttendanceWeeks
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Learniq\Service\Pupil\PupilInitials::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Learniq\Service\Pupil\PupilPageFigures::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Learniq\Service\Pupil\PupilPagePeople::class)]
 class PupilPageServiceTest extends TestCase {
 
 	private RollCallAccess&MockObject $access;

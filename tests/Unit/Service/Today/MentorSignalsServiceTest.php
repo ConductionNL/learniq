@@ -44,6 +44,7 @@ use RuntimeException;
  * @uses   \OCA\Learniq\Service\Today\MentorSignalRows
  * @uses   \OCA\Learniq\Service\Today\TodayContext
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Learniq\Service\Today\FirstTodaySignalSources::class)]
 final class MentorSignalsServiceTest extends TestCase {
 
 	/**

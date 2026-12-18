@@ -40,6 +40,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @uses   \OCA\Learniq\Service\SchemaRows
  * @uses   \OCA\Learniq\Support\SerialisedRow
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Learniq\Service\RegulationRequestInput::class)]
 class RegulationAssignPersonTest extends TestCase {
 
 	private const TODAY = '2026-11-13';

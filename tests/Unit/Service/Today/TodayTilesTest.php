@@ -45,6 +45,8 @@ use RuntimeException;
  * @uses   \OCA\Learniq\Service\Today\MentorGroupFacts
  * @uses   \OCA\Learniq\Service\Today\MentorSignals
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Learniq\Service\Today\FirstTodayHeadReads::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Learniq\Service\Today\FirstTodaySignalSources::class)]
 class TodayTilesTest extends TestCase {
 
 	/**

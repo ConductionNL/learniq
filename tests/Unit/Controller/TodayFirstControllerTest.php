@@ -29,6 +29,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\Learniq\Controller\TodayFirstController
  * @uses   \OCA\Learniq\Service\Today\FirstTodayCard
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Learniq\Controller\TodayHeadController::class)]
 class TodayFirstControllerTest extends TestCase {
 
 	/**

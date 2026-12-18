@@ -34,6 +34,7 @@ use PHPUnit\Framework\TestCase;
  * Pins which stored rows the roll call reads back, over a store that ignores the filters.
  */
 #[CoversClass(RollCallReader::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Learniq\Service\Attendance\AbsenceReportsOnDay::class)]
 class RollCallReaderTest extends TestCase {
 
 	/**

@@ -40,6 +40,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @uses   \OCA\Learniq\Service\ListenerSchemaResolver
  * @uses   \OCA\Learniq\Service\ListenerSlugContract
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Learniq\Listener\ListenerReads::class)]
 class GradeRollupAssessmentResultTest extends TestCase {
 
 	/** @var ObjectService&MockObject */
