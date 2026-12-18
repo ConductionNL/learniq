@@ -47,9 +47,6 @@ use OCA\Learniq\Kernel\Contracts\EuropassIssuerInterface;
 use OCA\Learniq\Kernel\Contracts\LearnerRefResolverInterface;
 use OCA\Learniq\Kernel\Contracts\ListenerSchemaResolverInterface;
 use OCA\OpenRegister\Event\ObjectTransitionedEvent;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
@@ -61,6 +58,9 @@ use Psr\Log\LoggerInterface;
  * @implements IEventListener<Event>
  */
 class CredentialIssuanceHandler implements IEventListener {
+
+	use ListenerReads;
+
 	private const ENROLMENT_SCHEMA = 'enrolment';
 	private const LEARNIQ_REGISTER = 'learniq';
 	private const COMPLETED_STATE = 'completed';
@@ -78,7 +78,7 @@ class CredentialIssuanceHandler implements IEventListener {
 	 * @param LoggerInterface $logger Records a credential that could not be signed.
 	 * @param EuropassIssuerInterface $europass Adds the signed Europass form.
 	 * @param LearnerRefResolverInterface $profiles Finds the learner's LearnerProfile in the enrolment's tenant.
-	 * @param ListenerSchemaResolverInterface $schemas Resolves the transition event's register and schema ids to slugs.
+	 * @param ListenerSchemaResolverInterface $schemaResolver Resolves the transition event's register and schema ids to slugs.
 	 * @param CertificatePdfDelegationServiceInterface $certificatePdf Prints the signed certificate on the course's template, fail soft.
 	 *
 	 * @return void
@@ -89,7 +89,7 @@ class CredentialIssuanceHandler implements IEventListener {
 		private readonly LoggerInterface $logger,
 		private readonly EuropassIssuerInterface $europass,
 		private readonly LearnerRefResolverInterface $profiles,
-		private readonly ListenerSchemaResolverInterface $schemas,
+		private readonly ListenerSchemaResolverInterface $schemaResolver,
 		private readonly CertificatePdfDelegationServiceInterface $certificatePdf,
 	) {
 	}//end __construct()
@@ -132,16 +132,11 @@ class CredentialIssuanceHandler implements IEventListener {
 		}
 
 		// Read the Course to check for a certificate template.
-		$courseObj = $this->objectService->find(
-			id: $courseId,
-			options: new ObjectFindOptions(register: self::LEARNIQ_REGISTER, schema: 'course')
-		);
+		$course = $this->findRow(register: self::LEARNIQ_REGISTER, schema: 'course', id: (string)$courseId);
 
-		if ($courseObj === null) {
+		if ($course === null) {
 			return;
 		}
-
-		$course = $courseObj->jsonSerialize();
 
 		if (self::namesACertificateTemplate(course: $course) === false) {
 			// No certificate template — do not issue (REQ-CE-001-B).
@@ -276,14 +271,7 @@ class CredentialIssuanceHandler implements IEventListener {
 		// transition completed the enrolment: Credential `create` is granted to
 		// hr and compliance officers only, so saving under the caller's rights
 		// refused every live issue (NotAuthorizedException, 2026-09-30).
-		$this->objectService->saveObject(
-			object: $signed,
-			options: new ObjectSaveOptions(
-				target: new ObjectFindTarget(register: self::LEARNIQ_REGISTER, schema: 'credential'),
-				uuid: $credentialId
-			),
-			_rbac: false
-		);
+		$this->saveRowWithUuidUnchecked(object: $signed, register: self::LEARNIQ_REGISTER, schema: 'credential', uuid: $credentialId);
 	}//end saveSignedCredential()
 
 	/**
@@ -333,11 +321,11 @@ class CredentialIssuanceHandler implements IEventListener {
 	 * @spec openspec/changes/retrofit-2026-05-24-annotate-scholiq/tasks.md#task-11
 	 */
 	private function isEnrolmentCompletion(ObjectTransitionedEvent $event): bool {
-		if ($this->schemas->eventRegister(event: $event) !== self::LEARNIQ_REGISTER) {
+		if ($this->schemaResolver->eventRegister(event: $event) !== self::LEARNIQ_REGISTER) {
 			return false;
 		}
 
-		if ($this->schemas->eventSchema(event: $event) !== self::ENROLMENT_SCHEMA) {
+		if ($this->schemaResolver->eventSchema(event: $event) !== self::ENROLMENT_SCHEMA) {
 			return false;
 		}
 

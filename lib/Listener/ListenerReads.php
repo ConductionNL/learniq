@@ -177,4 +177,24 @@ trait ListenerReads {
 			_multitenancy: false
 		);
 	}//end saveRowAsSystem()
+
+	/**
+	 * Save one object row under a known uuid without the caller's RBAC.
+	 *
+	 * @param array<string,mixed> $object   The row to save.
+	 * @param string              $register Register slug.
+	 * @param string              $schema   Schema slug.
+	 * @param string              $uuid     The uuid the object is saved under.
+	 *
+	 * @return void
+	 *
+	 * @spec exclude shared listener helper: it carries the guard reading of the callers' own specs and adds no behaviour of its own
+	 */
+	private function saveRowWithUuidUnchecked(array $object, string $register, string $schema, string $uuid): void {
+		$this->objectService->saveObject(
+			object: $object,
+			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $register, schema: $schema), uuid: $uuid),
+			_rbac: false
+		);
+	}//end saveRowWithUuidUnchecked()
 }//end trait
