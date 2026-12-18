@@ -20,6 +20,7 @@
  * @e2e enrolment::a-learner-signs-up-for-an-open-course
  * @e2e enrolment::a-learner-signs-up-for-a-track
  * @e2e enrolment::a-learner-changes-their-mind
+ * @e2e board-dialogs::a-learner-signs-off-without-a-reason
  * @e2e enrolment::an-administrator-publishes-a-provider-course
  * @e2e enrolment::a-manager-approves-a-request
  */
@@ -176,9 +177,10 @@ test.describe('course catalogue', () => {
 			await expect(
 				card.getByRole('button', { name: 'Sign up', exact: true }),
 			).toBeVisible({ timeout: 30_000 })
-			expect(
-				(await fx.read('enrolment', String(active[0].id))).lifecycle,
-			).toBe('withdrawn')
+			// The learner's own sign-off is asked for no reason, and stores none.
+			const signedOff = await fx.read('enrolment', String(active[0].id))
+			expect(signedOff.lifecycle).toBe('withdrawn')
+			expect(signedOff.withdrawReason ?? '').toBe('')
 
 			// Programme: one enrolment per course, each naming the programme.
 			card = await findCard(page, programmeName)
