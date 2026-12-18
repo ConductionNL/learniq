@@ -15,7 +15,6 @@
  */
 
 import { randomUUID } from 'crypto'
-
 import { expect, test } from './fixtures.ts'
 import { LiveFixtures } from './live-fixtures.ts'
 
@@ -76,9 +75,12 @@ test.describe('board dialogs: a certificate is revoked with a reason', () => {
 
 		// The register holds the certificate as revoked, with the reason it was given.
 		await expect
-			.poll(async () => (await fx.read('credential', credentialId)).lifecycle, {
-				timeout: 30_000,
-			})
+			.poll(
+				async () => (await fx.read('credential', credentialId)).lifecycle,
+				{
+					timeout: 30_000,
+				},
+			)
 			.toBe('revoked')
 		const stored = await fx.read('credential', credentialId)
 		expect(stored.revocationReason).toBe('Fraud: exam is invalid')

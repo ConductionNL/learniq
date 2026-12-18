@@ -98,12 +98,15 @@ test.describe('accessibility evidence: an owner records results', () => {
 			expect(stored?.evidenceReference).toBe(link)
 			expect(stored?.testedOn).toBe(date)
 		} finally {
-			const put = await page.request.put(`${OR}/accessibility-criterion-result/${before.id}`, {
-				headers: HEADERS,
-				data: Object.fromEntries(
-					Object.entries(before).filter(([k]) => k !== '@self'),
-				),
-			})
+			const put = await page.request.put(
+				`${OR}/accessibility-criterion-result/${before.id}`,
+				{
+					headers: HEADERS,
+					data: Object.fromEntries(
+						Object.entries(before).filter(([k]) => k !== '@self'),
+					),
+				},
+			)
 			expect(put.ok(), 'restore the seeded 1.4.3 result').toBeTruthy()
 		}
 	})

@@ -54,9 +54,7 @@ test.describe('board dialogs: a list row has a name', () => {
 		expect(applicationId).toBeTruthy()
 
 		await page.goto(`${APP}/admissions/applications`)
-		const row = page
-			.getByRole('row')
-			.filter({ hasText: `${given} ${family}` })
+		const row = page.getByRole('row').filter({ hasText: `${given} ${family}` })
 		await expect(row).toBeVisible({ timeout: 60_000 })
 
 		// The menu button carries the applicant's name, not a bare "Actions".

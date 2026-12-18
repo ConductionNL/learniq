@@ -15,7 +15,6 @@
  */
 
 import { randomUUID } from 'crypto'
-
 import { expect, test } from './fixtures.ts'
 import { LiveFixtures } from './live-fixtures.ts'
 
@@ -64,7 +63,11 @@ test.describe('board dialogs: a conference round lists its evenings', () => {
 		})
 		await expect(tuesday).toBeVisible()
 		const tuesdayTimes = await tuesday.getByRole('button').allTextContents()
-		expect(tuesdayTimes.map((t) => t.trim())).toEqual(['16:10', '16:40', '17:10'])
+		expect(tuesdayTimes.map((t) => t.trim())).toEqual([
+			'16:10',
+			'16:40',
+			'17:10',
+		])
 
 		// Thursday, October 15: 18:30 up to the end at 19:40.
 		const thursday = dialog.getByRole('group', {
@@ -72,6 +75,10 @@ test.describe('board dialogs: a conference round lists its evenings', () => {
 		})
 		await expect(thursday).toBeVisible()
 		const thursdayTimes = await thursday.getByRole('button').allTextContents()
-		expect(thursdayTimes.map((t) => t.trim())).toEqual(['18:30', '19:00', '19:30'])
+		expect(thursdayTimes.map((t) => t.trim())).toEqual([
+			'18:30',
+			'19:00',
+			'19:30',
+		])
 	})
 })
