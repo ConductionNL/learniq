@@ -47,6 +47,7 @@ use RuntimeException;
  * @uses   \OCA\Learniq\Service\ReissueDecision
  * @uses   \OCA\Learniq\Service\CredentialPage
  * @uses   \OCA\Learniq\Service\CredentialSigningService
+ * @uses   \OCA\Learniq\Service\CredentialOrigin
  */
 class CredentialReissueServiceTest extends TestCase {
 

@@ -8,7 +8,7 @@ Scholiq is a compliance-training and learning management app for organisations a
 
 [![Latest release](https://img.shields.io/github/v/release/ConductionNL/learniq)](https://github.com/ConductionNL/learniq/releases)
 [![License](https://img.shields.io/badge/license-EUPL--1.2-blue)](LICENSE)
-[![Code quality](https://github.com/ConductionNL/learniq/actions/workflows/code-quality.yml/badge.svg)](https://github.com/ConductionNL/learniq/actions/workflows/code-quality.yml)
+[![CI](https://github.com/ConductionNL/learniq/actions/workflows/ci.yml/badge.svg)](https://github.com/ConductionNL/learniq/actions/workflows/ci.yml)
 
 ---
 

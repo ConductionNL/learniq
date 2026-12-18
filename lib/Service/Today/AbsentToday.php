@@ -90,7 +90,7 @@ final class AbsentToday {
 			foreach ($lessons as $session) {
 				$order     = (string)($session['startsAt'] ?? '');
 				$sessionId = self::idOf(row: $session);
-				$hour      = LessonsToday::hourOf(session: $session);
+				$hour      = (new LessonFacts())->hourOf(session: $session);
 				foreach ((array)(((array)($group['marks'] ?? []))[$sessionId] ?? []) as $learnerId => $mark) {
 					$status = (string)(((array)$mark)['status'] ?? '');
 					if ($status === '' || in_array($status, self::THERE, true) === true || isset($found[$learnerId]) === true) {
@@ -146,7 +146,7 @@ final class AbsentToday {
 		$lessons = [];
 		foreach ((array)($group['sessions'] ?? []) as $session) {
 			$session = (array)$session;
-			if (($session['lifecycle'] ?? '') !== 'cancelled' && LessonsToday::isHers(session: $session, group: $group, uid: $uid) === true) {
+			if (($session['lifecycle'] ?? '') !== 'cancelled' && (new LessonFacts())->isHers(session: $session, group: $group, uid: $uid) === true) {
 				$lessons[] = $session;
 			}
 		}
@@ -238,7 +238,7 @@ final class AbsentToday {
 		$today = $now->format('Y-m-d');
 		$from  = substr((string)($report['dateFrom'] ?? ''), 0, 10);
 		if ($kind === 'illness' && $from !== '' && $from < $today) {
-			$since = DateTimeImmutable::createFromFormat('!Y-m-d', $from, $now->getTimezone());
+			$since = date_create_immutable_from_format('!Y-m-d', $from, $now->getTimezone());
 			if ($since !== false) {
 				return $this->l10n->t('Ill since %1$s', [$this->dayText(day: $since, now: $now)]);
 			}

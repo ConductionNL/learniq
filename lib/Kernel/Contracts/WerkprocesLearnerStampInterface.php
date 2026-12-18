@@ -1,9 +1,9 @@
 <?php
 
 /**
- * Contract of LearningRecordExportSigningService
+ * Contract of WerkprocesAssessmentLearnerStamp
  *
- * The public surface of LearningRecordExportSigningService that other components call, so they depend
+ * The public surface of WerkprocesAssessmentLearnerStamp that other components call, so they depend
  * on this contract instead of the implementation.
  *
  * @category  Kernel
@@ -25,7 +25,7 @@ declare(strict_types=1);
 namespace OCA\Learniq\Kernel\Contracts;
 
 /**
- * Contract of LearningRecordExportSigningService.
+ * Contract of WerkprocesAssessmentLearnerStamp.
  *
  * @category Kernel
  * @package  OCA\Learniq\Kernel\Contracts
@@ -35,20 +35,21 @@ namespace OCA\Learniq\Kernel\Contracts;
  *
  * @spec exclude Structural contract, no functional requirement.
  */
-interface LearningRecordExportSigningServiceInterface {
+interface WerkprocesLearnerStampInterface {
 
 	/**
-	 * Verify a compact JWS against the tenant's public key, re-canonicalising
-	 * the same bundle the caller believes was signed — mirrors
-	 * `CredentialVerifyController::verifyJwsSignature()`.
+	 * The Nextcloud user id of the learner on a placement, or null when the
+	 * placement does not exist or names nobody. Reads without RBAC: the
+	 * assessor (a praktijkopleider) may write an assessment without reading
+	 * the placement, and only the user id leaves this method. Errors from
+	 * OpenRegister propagate, so a caller can tell "nobody" from "could not
+	 * look".
 	 *
-	 * @param string $jws Compact JWS string produced by {@see self::sign()}.
-	 * @param array<string,mixed> $bundle The bundle believed to have been signed.
-	 * @param string $tenantId Tenant UUID whose public key to verify against.
+	 * @param string $placementId The BpvPlacement uuid.
 	 *
-	 * @return bool True when the signature is cryptographically valid.
+	 * @return string|null
 	 *
-	 * @spec openspec/specs/portable-learning-record/spec.md#requirement-a-public-verification-page-resolves-an-active-unexpired-share-and-denies-otherwise
+	 * @spec openspec/specs/portable-learning-record/spec.md#requirement-learningrecordaggregationservice-composes-a-learner-s-trajectory-live-with-no-materialized-rollup
 	 */
-	public function verify(string $jws, array $bundle, string $tenantId): bool;
+	public function learnerOfPlacement(string $placementId): ?string;
 }//end interface

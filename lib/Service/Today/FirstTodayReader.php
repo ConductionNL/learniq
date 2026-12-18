@@ -126,7 +126,10 @@ class FirstTodayReader {
 			}
 
 			$cohortId = (string)($cohort['id'] ?? ($cohort['uuid'] ?? ''));
-			$sessions = $this->reader->sessionsOn(cohortId: $cohortId, date: $today, zone: $context->zone(), withCancelled: $withCancelled);
+			$sessions = match ($withCancelled) {
+				true => $this->reader->sessionsWithCancelledOn(cohortId: $cohortId, date: $today, zone: $context->zone()),
+				false => $this->reader->sessionsOn(cohortId: $cohortId, date: $today, zone: $context->zone()),
+			};
 			$records = [];
 			$tallies = [];
 			$marksBySession = [];
@@ -134,7 +137,7 @@ class FirstTodayReader {
 				$sessionId = (string)($session['id'] ?? ($session['uuid'] ?? ''));
 				$marks = $this->reader->recordsOf(sessionId: $sessionId);
 				$records[$sessionId] = count($marks);
-				$tallies[$sessionId] = LessonsToday::tally(marks: $marks);
+				$tallies[$sessionId] = (new LessonFacts())->tally(marks: $marks);
 				$marksBySession[$sessionId] = $marks;
 			}
 

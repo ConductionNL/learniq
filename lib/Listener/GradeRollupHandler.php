@@ -356,8 +356,8 @@ class GradeRollupHandler implements IEventListener {
 		$label = (string) ($entry['componentLabel'] ?? '');
 
 		return [
-			'noticeSubject' => GradeNotice::subject(componentLabel: $label, courseName: $courseName),
-			'noticeText' => GradeNotice::text(
+			'noticeSubject' => (new GradeNotice())->subject(componentLabel: $label, courseName: $courseName),
+			'noticeText' => (new GradeNotice())->text(
 				value: ($entry['value'] ?? null),
 				average: $average,
 				courseName: $courseName,

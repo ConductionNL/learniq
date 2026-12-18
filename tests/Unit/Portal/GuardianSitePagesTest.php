@@ -91,10 +91,10 @@ class GuardianSitePagesTest extends TestCase {
 		// One task per child per open round, titled with the child's first name
 		// (portaliq lookup-by-row-field); a child who has a time has no open row.
 		self::assertSame('Pick a time for the parent-teacher conversation of {childName}', $overview['blocks'][1]['titleTemplate']);
-		self::assertSame([ParentSitePages::childNameLookup()], $overview['blocks'][1]['lookups']);
+		self::assertSame([(new ParentSitePages())->childNameLookup()], $overview['blocks'][1]['lookups']);
 		self::assertArrayNotHasKey('excludeWhen', $overview['blocks'][1]);
 		// An open permission request is the second kind of task, with its deadline (permission-slips T4).
-		self::assertSame(expected: ParentPermissionSlips::tasksBlock(), actual: $overview['blocks'][2]);
+		self::assertSame(expected: (new ParentPermissionSlips())->tasksBlock(), actual: $overview['blocks'][2]);
 		// The permission slips continue the conversations' "Wat u nog moet doen": one heading on the board.
 		self::assertSame(expected: 'Still to do', actual: $overview['blocks'][1]['label']);
 		self::assertArrayNotHasKey(key: 'label', array: $overview['blocks'][2]);
@@ -111,7 +111,7 @@ class GuardianSitePagesTest extends TestCase {
 		);
 		self::assertSame(expected: (new ParentLeaveRequests())->overviewBlock(), actual: $overview['blocks'][3]);
 		$grades = $overview['blocks'][7];
-		self::assertSame(expected: ParentSitePages::latestGradesBlock(), actual: $grades);
+		self::assertSame(expected: (new ParentSitePages())->latestGradesBlock(), actual: $grades);
 		self::assertSame(expected: ['parentGrades', 'Latest grades', 'value'], actual: [$grades['collection'], $grades['label'], $grades['statusField']]);
 		$projected = array_column(array: $manifest['collections'], column_key: null, index_key: 'id')['parentGrades']['fields'];
 		foreach (['learnerRef', 'courseName', 'methodName', 'value', 'gradedAt'] as $field) {

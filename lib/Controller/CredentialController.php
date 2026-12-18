@@ -102,7 +102,7 @@ class CredentialController extends Controller {
 		}
 
 		$credential = $this->read(schema: self::SCHEMA, id: $id);
-		if ($credential === null || $this->mayDownload(credential: $credential, userId: $user->getUID()) === false) {
+		if ($credential === null || $this->mayAccessPdf(credential: $credential, userId: $user->getUID()) === false) {
 			return new JSONResponse(data: ['error' => 'not_found'], statusCode: Http::STATUS_NOT_FOUND);
 		}
 
@@ -127,7 +127,7 @@ class CredentialController extends Controller {
 	 *
 	 * @return bool
 	 */
-	private function mayDownload(array $credential, string $userId): bool {
+	private function mayAccessPdf(array $credential, string $userId): bool {
 		if ($this->learners->belongsTo(credential: $credential, userId: $userId) === true) {
 			return true;
 		}
@@ -139,7 +139,7 @@ class CredentialController extends Controller {
 		}
 
 		return false;
-	}//end mayDownload()
+	}//end mayAccessPdf()
 
 	/**
 	 * The download's file name: `certificaat-<course code>-<issue date>.pdf`.

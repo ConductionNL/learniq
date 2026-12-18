@@ -108,7 +108,7 @@ class PupilPageService implements PupilPageServiceInterface {
 		$flags = $this->reader->ofPupil(schema: 'attendance-flag', learnerId: $learnerId);
 		$plans = $this->reader->ofPupil(schema: 'learning-plan', learnerId: $learnerId);
 		$placements = $this->reader->ofPupil(schema: 'bpv-placement', learnerId: $learnerId);
-		$placement = PupilPage::runningPlacement(placements: $placements);
+		$placement = (new PupilPage())->runningPlacement(placements: $placements);
 		$visits = $this->reader->visitsOf(placementIds: array_map(fn (array $row): string => $this->reader->idOf(row: $row), $placements));
 		$slots = $this->withGuardianNames(slots: $this->reader->ofPupil(schema: 'conference-slot', learnerId: $learnerId));
 
@@ -117,10 +117,10 @@ class PupilPageService implements PupilPageServiceInterface {
 			'cohortId' => $this->reader->idOf(row: $cohort),
 			'todayState' => $todayState,
 			'todayUntil' => ($this->todayStates->untilForCohort(cohort: $cohort, date: $today)[$learnerId] ?? null),
-			'header' => PupilPage::header(profile: $profile, cohort: $cohort, todayState: $todayState, flags: $flags, placement: $placement),
+			'header' => (new PupilPage())->header(profile: $profile, cohort: $cohort, todayState: $todayState, flags: $flags, placement: $placement),
 			'figures' => array_merge(
 				$this->figuresOf(learnerId: $learnerId, today: $today, zone: $zone),
-				PupilFigures::homework(
+				(new PupilFigures())->homework(
 					assignments: $this->reader->publishedAssignments(),
 					submissions: $this->reader->handInsOf(learnerId: $learnerId, profileId: $this->reader->idOf(row: $profile)),
 					profileId: $this->reader->idOf(row: $profile),
@@ -130,11 +130,11 @@ class PupilPageService implements PupilPageServiceInterface {
 				)
 			),
 			'nextStep' => $this->nextStep->first(slots: $slots, visits: $visits, flags: $flags, now: $now),
-			'guardians' => PupilPage::guardians(profiles: $this->guardianProfiles(profile: $profile)),
+			'guardians' => (new PupilPage())->guardians(profiles: $this->guardianProfiles(profile: $profile)),
 			'attendanceWeeks' => $this->attendanceWeeksOf(learnerId: $learnerId, today: $today, zone: $zone),
 			'notes' => $this->notesOf(user: $user, learnerId: $learnerId, cohort: $cohort, zone: $zone),
 			'people' => $this->named(
-				people: PupilPage::people(
+				people: (new PupilPage())->people(
 					cohort: $cohort,
 					plans: $plans,
 					placement: $placement,
@@ -171,7 +171,7 @@ class PupilPageService implements PupilPageServiceInterface {
 			}
 		}
 
-		return PupilNotes::of(
+		return (new PupilNotes())->notesOf(
 			notes: $notes,
 			readerId: $user->getUID(),
 			names: $names,
@@ -226,7 +226,7 @@ class PupilPageService implements PupilPageServiceInterface {
 		$schoolYear = null;
 		$schoolDays = null;
 		if ($this->schoolYear !== null) {
-			$schoolYear = SchoolYear::of(date: $today, start: $this->schoolYear->start());
+			$schoolYear = (new SchoolYear())->yearOf(date: $today, start: $this->schoolYear->start());
 			$schoolDays = $this->schoolYear->schoolDaysUpTo(today: $today);
 		}
 
@@ -237,7 +237,7 @@ class PupilPageService implements PupilPageServiceInterface {
 			}
 		}
 
-		return PupilFigures::of(
+		return (new PupilFigures())->figuresOf(
 			grades: $this->reader->ofPupil(schema: 'grade-entry', learnerId: $learnerId),
 			summary: $summary,
 			schoolDays: $schoolDays,
@@ -365,7 +365,7 @@ class PupilPageService implements PupilPageServiceInterface {
 			return '';
 		}
 
-		return PupilPage::nameOf(profile: $guardian);
+		return (new PupilPage())->nameOf(profile: $guardian);
 	}//end guardianName()
 
 	/**

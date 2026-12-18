@@ -35,10 +35,10 @@ class GuardianConversationTest extends TestCase {
 			['id' => 't4'],
 		];
 
-		$about = GuardianConversation::aboutPupil(threads: $threads, pupilRefs: ['vera', 'profile-vera', '']);
+		$about = (new GuardianConversation())->aboutPupil(threads: $threads, pupilRefs: ['vera', 'profile-vera', '']);
 
 		$this->assertSame(['t1', 't3'], array_column($about, 'id'));
-		$this->assertSame([], GuardianConversation::aboutPupil(threads: $threads, pupilRefs: ['']));
+		$this->assertSame([], (new GuardianConversation())->aboutPupil(threads: $threads, pupilRefs: ['']));
 	}//end testOnlyThreadsAboutThePupilAreKept()
 
 	/**
@@ -58,7 +58,7 @@ class GuardianConversationTest extends TestCase {
 			],
 		];
 
-		$messages = GuardianConversation::messages(
+		$messages = (new GuardianConversation())->messages(
 			byThread: $byThread,
 			staffName: static fn (string $ref): ?string => ($ref === 'daan' ? 'Daan de Wit' : null)
 		);
@@ -81,7 +81,7 @@ class GuardianConversationTest extends TestCase {
 			$rows[] = ['id' => 'm' . $index, 'senderRef' => 'g', 'body' => 'x', 'sentAt' => sprintf('2026-09-01T10:%02d:00+00:00', $index)];
 		}
 
-		$messages = GuardianConversation::messages(
+		$messages = (new GuardianConversation())->messages(
 			byThread: ['t' => $rows],
 			staffName: static fn (string $ref): ?string => null
 		);
@@ -99,9 +99,9 @@ class GuardianConversationTest extends TestCase {
 	public function testTheReplyGoesToTheThreadOfTheNewestMessage(): void {
 		$threads = [['id' => 't1'], ['id' => 't2']];
 
-		$this->assertSame('t2', GuardianConversation::replyThread(threads: $threads, messages: [['threadId' => 't1', 'time' => 'a'], ['threadId' => 't2', 'time' => 'b']]));
-		$this->assertSame('t1', GuardianConversation::replyThread(threads: $threads, messages: []));
-		$this->assertNull(GuardianConversation::replyThread(threads: [], messages: []));
+		$this->assertSame('t2', (new GuardianConversation())->replyThread(threads: $threads, messages: [['threadId' => 't1', 'time' => 'a'], ['threadId' => 't2', 'time' => 'b']]));
+		$this->assertSame('t1', (new GuardianConversation())->replyThread(threads: $threads, messages: []));
+		$this->assertNull((new GuardianConversation())->replyThread(threads: [], messages: []));
 	}//end testTheReplyGoesToTheThreadOfTheNewestMessage()
 
 	/**
@@ -110,10 +110,10 @@ class GuardianConversationTest extends TestCase {
 	 * @return void
 	 */
 	public function testIdOf(): void {
-		$this->assertSame('a', GuardianConversation::idOf(row: ['id' => 'a', 'uuid' => 'b']));
-		$this->assertSame('b', GuardianConversation::idOf(row: ['uuid' => 'b']));
-		$this->assertSame('c', GuardianConversation::idOf(row: ['@self' => ['id' => 'c']]));
-		$this->assertSame('', GuardianConversation::idOf(row: []));
+		$this->assertSame('a', (new GuardianConversation())->idOf(row: ['id' => 'a', 'uuid' => 'b']));
+		$this->assertSame('b', (new GuardianConversation())->idOf(row: ['uuid' => 'b']));
+		$this->assertSame('c', (new GuardianConversation())->idOf(row: ['@self' => ['id' => 'c']]));
+		$this->assertSame('', (new GuardianConversation())->idOf(row: []));
 	}//end testIdOf()
 
 	/**
@@ -122,7 +122,7 @@ class GuardianConversationTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnreadableTimeSortsFirst(): void {
-		$rows = GuardianConversation::messages(
+		$rows = (new GuardianConversation())->messages(
 			[
 				't1' => [
 					['id' => 'm1', 'body' => 'Dated', 'sentAt' => '2026-11-02T09:00:00+00:00'],

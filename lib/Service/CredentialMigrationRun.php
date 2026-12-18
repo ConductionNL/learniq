@@ -181,7 +181,7 @@ final class CredentialMigrationRun {
 	 * @return array<string, mixed>
 	 */
 	private function check(array $row, string $tenantId): array {
-		$fields = CredentialMigrationRow::fields(row: $row);
+		$fields = (new CredentialMigrationRow())->fields(row: $row);
 		$checked = [
 			'status' => 'ready',
 			'reason' => null,
@@ -204,8 +204,8 @@ final class CredentialMigrationRun {
 			return ['status' => 'unmatched', 'reason' => 'No course with this code and no regulation with this slug in your organisation.'] + $checked;
 		}
 
-		$checked['record'] = CredentialMigrationRow::recordFor(fields: $fields, match: $match, target: $target, tenantId: $tenantId);
-		$checked['key'] = CredentialMigrationRow::keyOf(record: $checked['record']);
+		$checked['record'] = (new CredentialMigrationRow())->recordFor(fields: $fields, match: $match, target: $target, tenantId: $tenantId);
+		$checked['key'] = (new CredentialMigrationRow())->keyOf(record: $checked['record']);
 		if ($this->lookup->alreadyMigrated(record: $checked['record']) === true) {
 			return ['status' => 'duplicate', 'reason' => 'This certificate was migrated before.'] + $checked;
 		}

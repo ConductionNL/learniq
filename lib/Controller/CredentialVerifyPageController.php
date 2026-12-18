@@ -91,22 +91,4 @@ class CredentialVerifyPageController extends Controller {
 
 		return new TemplateResponse(AppIdentity::APP_ID, self::TEMPLATE, [], TemplateResponse::RENDER_AS_PUBLIC);
 	}//end show()
-
-	/**
-	 * Whether a request is a browser asking for a page rather than a program asking for JSON.
-	 *
-	 * A browser's Accept names text/html; a program that names application/json,
-	 * or names nothing, or sends a wildcard, keeps getting the JSON answer.
-	 *
-	 * @param IRequest $request The request.
-	 *
-	 * @return bool
-	 *
-	 * @spec openspec/specs/certification/spec.md#requirement-the-verification-link-opens-a-page-that-says-in-words-what-was-checked
-	 */
-	public static function wantsPage(IRequest $request): bool {
-		$accept = strtolower($request->getHeader('Accept'));
-
-		return str_contains($accept, 'text/html') === true && str_contains($accept, 'application/json') === false;
-	}//end wantsPage()
 }//end class

@@ -76,7 +76,7 @@ class XapiCompletionHandler implements IEventListener {
 	 */
 	#[\Override]
 	public function handle(Event $event): void {
-		$statement = CompletedXapiStatement::fromEvent(event: $event, schemaResolver: $this->schemaResolver);
+		$statement = (new CompletedXapiStatement())->fromEvent(event: $event, schemaResolver: $this->schemaResolver);
 		if ($statement === null) {
 			return;
 		}
@@ -84,7 +84,7 @@ class XapiCompletionHandler implements IEventListener {
 		$this->deferral->defer(
 			jobClass: XapiStatementFollowUpJob::class,
 			entry: ['kind' => XapiStatementFollowUpJob::ENROLMENT_COMPLETION, 'statement' => $statement],
-			dedupeKey: CompletedXapiStatement::dedupeKey(kind: XapiStatementFollowUpJob::ENROLMENT_COMPLETION, statement: $statement)
+			dedupeKey: (new CompletedXapiStatement())->dedupeKey(kind: XapiStatementFollowUpJob::ENROLMENT_COMPLETION, statement: $statement)
 		);
 	}//end handle()
 }//end class

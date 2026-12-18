@@ -112,6 +112,10 @@ class QtiImportController extends Controller {
 	 * @return JSONResponse JSON with created item UUIDs and count, or an error.
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-annotate-scholiq/tasks.md#task-4
+	 *
+	 * @no-admin-idor-exempt the guard is admitImporter() -> ImportCaller::admit(), which the checker does not
+	 *     resolve (built with new): ActionAuthService::requireAction('qti.import') throws 403 before anything is read or
+	 *     written, and items are written scoped to the caller's tenant.
 	 */
 	#[NoAdminRequired]
 	public function import(string $itemBankId = ''): JSONResponse {
@@ -124,7 +128,7 @@ class QtiImportController extends Controller {
 		// Same pattern as AuditPackExportController::export().
 		$tenantId = $this->tenants->resolve(user: $user);
 
-		$upload = UploadedPackage::fromRequest(request: $this->request);
+		$upload = (new UploadedPackage())->fromRequest(request: $this->request);
 		if ($upload instanceof JSONResponse) {
 			return $upload;
 		}
@@ -171,7 +175,7 @@ class QtiImportController extends Controller {
 				statusCode: Http::STATUS_UNPROCESSABLE_ENTITY
 			);
 		} catch (\Throwable $e) {
-			return UploadedPackage::importFailed(exception: $e);
+			return (new UploadedPackage())->importFailed(exception: $e);
 		}
 
 		return $this->itemsResponse(createdIds: $createdIds);

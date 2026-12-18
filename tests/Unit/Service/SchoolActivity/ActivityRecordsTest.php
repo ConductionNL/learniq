@@ -53,12 +53,14 @@ class ActivityRecordsTest extends TestCase {
 	 * @return void
 	 */
 	public function testKeys(): void {
-		self::assertSame(['a-1', '7'], ActivityRecords::keys(row: ['id' => 'a-1', 'uuid' => 7, '@self' => 'broken']));
+		$records = new ActivityRecords($this->createMock(ObjectService::class), $this->createMock(LoggerInterface::class));
+
+		self::assertSame(['a-1', '7'], $records->keys(row: ['id' => 'a-1', 'uuid' => 7, '@self' => 'broken']));
 		self::assertSame(
 			['a-1', 'u-1', 'schaak'],
-			ActivityRecords::keys(row: ['id' => 'a-1', '@self' => ['id' => 'a-1', 'uuid' => 'u-1', 'slug' => 'schaak']])
+			$records->keys(row: ['id' => 'a-1', '@self' => ['id' => 'a-1', 'uuid' => 'u-1', 'slug' => 'schaak']])
 		);
-		self::assertSame([], ActivityRecords::keys(row: ['id' => '', 'uuid' => ['x']]));
+		self::assertSame([], $records->keys(row: ['id' => '', 'uuid' => ['x']]));
 	}//end testKeys()
 
 	/**

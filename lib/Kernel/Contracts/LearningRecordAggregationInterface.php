@@ -1,9 +1,9 @@
 <?php
 
 /**
- * Contract of WerkprocesAssessmentLearnerStamp
+ * Contract of LearningRecordAggregationService
  *
- * The public surface of WerkprocesAssessmentLearnerStamp that other components call, so they depend
+ * The public surface of LearningRecordAggregationService that other components call, so they depend
  * on this contract instead of the implementation.
  *
  * @category  Kernel
@@ -25,7 +25,7 @@ declare(strict_types=1);
 namespace OCA\Learniq\Kernel\Contracts;
 
 /**
- * Contract of WerkprocesAssessmentLearnerStamp.
+ * Contract of LearningRecordAggregationService.
  *
  * @category Kernel
  * @package  OCA\Learniq\Kernel\Contracts
@@ -35,21 +35,28 @@ namespace OCA\Learniq\Kernel\Contracts;
  *
  * @spec exclude Structural contract, no functional requirement.
  */
-interface WerkprocesAssessmentLearnerStampInterface {
+interface LearningRecordAggregationInterface {
 
 	/**
-	 * The Nextcloud user id of the learner on a placement, or null when the
-	 * placement does not exist or names nobody. Reads without RBAC: the
-	 * assessor (a praktijkopleider) may write an assessment without reading
-	 * the placement, and only the user id leaves this method. Errors from
-	 * OpenRegister propagate, so a caller can tell "nobody" from "could not
-	 * look".
+	 * Compose a learner's whole trajectory, live, scoped by `learnerRef`.
 	 *
-	 * @param string $placementId The BpvPlacement uuid.
+	 * @param string $learnerRef UUID of the LearnerProfile whose trajectory to compose.
 	 *
-	 * @return string|null
+	 * @return array<string,mixed> Keyed by collection name — see the class docblock for the nine
+	 *                             schemas composed. Every value is a list of plain associative arrays.
 	 *
 	 * @spec openspec/specs/portable-learning-record/spec.md#requirement-learningrecordaggregationservice-composes-a-learner-s-trajectory-live-with-no-materialized-rollup
 	 */
-	public function learnerOfPlacement(string $placementId): ?string;
+	public function compose(string $learnerRef): array;
+
+	/**
+	 * Resolve the LearnerProfile UUID (learnerRef) for a Nextcloud user id.
+	 *
+	 * @param string $ncUserId Nextcloud user id of the caller.
+	 *
+	 * @return string|null The LearnerProfile UUID, or null when no LearnerProfile is bound to this user.
+	 *
+	 * @spec openspec/changes/archive/2026-07-16-portable-learning-record/tasks.md#task-2-2
+	 */
+	public function resolveLearnerRefForUser(string $ncUserId): ?string;
 }//end interface

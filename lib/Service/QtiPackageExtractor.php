@@ -195,7 +195,7 @@ class QtiPackageExtractor {
 		}
 
 		// #207: zip-slip check — resolved path must start with targetDir.
-		if (ExtractionTarget::parentInside(destPath: $destPath, targetDirReal: $targetDirReal) === false) {
+		if ((new ExtractionTarget())->parentInside(destPath: $destPath, targetDirReal: $targetDirReal) === false) {
 			throw new RuntimeException(
 				"ZIP entry '{$entryName}' would extract outside the target directory (zip-slip attack)."
 			);
@@ -231,6 +231,6 @@ class QtiPackageExtractor {
 	 * @spec openspec/changes/retrofit-2026-05-24-annotate-scholiq/tasks.md#task-4
 	 */
 	public function removeDirectory(string $dir): void {
-		ExtractionTarget::removeDirectory(dir: $dir);
+		(new ExtractionTarget())->removeDirectory(dir: $dir);
 	}//end removeDirectory()
 }//end class

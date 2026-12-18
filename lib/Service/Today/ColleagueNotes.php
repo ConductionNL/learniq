@@ -99,7 +99,7 @@ final class ColleagueNotes {
 				'kind' => 'colleague',
 				'title' => $title,
 				'about' => ($pupilNames[(string)($note['learnerId'] ?? '')] ?? ''),
-				'line' => ParentMessages::line(body: (string)($note['body'] ?? '')),
+				'line' => (new ParentMessages())->line(body: (string)($note['body'] ?? '')),
 				'sentAt' => $date,
 				'fromMe' => false,
 				'unread' => false,

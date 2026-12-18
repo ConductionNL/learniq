@@ -147,7 +147,7 @@ class CredentialVerifyController extends Controller {
 	#[AnonRateLimit(limit: 60, period: 60)]
 	#[BruteForceProtection(action: self::THROTTLE_ACTION)]
 	public function verify(string $id): JSONResponse|RedirectResponse {
-		if (CredentialVerifyPageController::wantsPage(request: $this->request) === true) {
+		if ((new AcceptHeader())->wantsPage(request: $this->request) === true) {
 			return new RedirectResponse(
 				$this->urlGenerator->linkToRoute('learniq.credentialVerifyPage.show', ['id' => $id])
 			);

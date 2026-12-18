@@ -93,7 +93,7 @@ class LessonProgressHandler implements IEventListener {
 	 */
 	#[\Override]
 	public function handle(Event $event): void {
-		$statement = CompletedXapiStatement::fromEvent(event: $event, schemaResolver: $this->schemaResolver);
+		$statement = (new CompletedXapiStatement())->fromEvent(event: $event, schemaResolver: $this->schemaResolver);
 		if ($statement === null) {
 			return;
 		}
@@ -105,7 +105,7 @@ class LessonProgressHandler implements IEventListener {
 				'statement' => $statement,
 				'completedAt' => $this->timeFactory->getDateTime()->format(\DATE_ATOM),
 			],
-			dedupeKey: CompletedXapiStatement::dedupeKey(kind: XapiStatementFollowUpJob::LESSON_PROGRESS, statement: $statement)
+			dedupeKey: (new CompletedXapiStatement())->dedupeKey(kind: XapiStatementFollowUpJob::LESSON_PROGRESS, statement: $statement)
 		);
 	}//end handle()
 }//end class

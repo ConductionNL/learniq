@@ -21,6 +21,7 @@ declare(strict_types=1);
 namespace OCA\Learniq\Tests\Unit\Service;
 
 use OCA\Learniq\Service\DetachedJws;
+use OCA\Learniq\Service\DetachedJwsCodec;
 use OCA\Learniq\Service\JcsCanonicaliser;
 use OCA\Learniq\Service\SigningKeyConfigKey;
 use OCA\Learniq\Service\TenantJwsSigner;
@@ -38,6 +39,7 @@ use RuntimeException;
 #[CoversClass(DetachedJws::class)]
 #[UsesClass(JcsCanonicaliser::class)]
 #[UsesClass(SigningKeyConfigKey::class)]
+#[UsesClass(DetachedJwsCodec::class)]
 class TenantJwsSignerTest extends TestCase {
 
 	/**
@@ -105,10 +107,10 @@ class TenantJwsSignerTest extends TestCase {
 
 		$jws = $this->signer(encryptedPrivate: 'enc:' . $private, public: $public)->sign(payload: $payload, tenantId: 't-1');
 		self::assertIsString($jws);
-		$detached = DetachedJws::parse(jws: $jws);
+		$detached = (new DetachedJwsCodec())->parse(jws: $jws);
 		self::assertNotNull($detached);
 
-		$header = json_decode((string)DetachedJws::base64UrlDecode(encoded: $detached->header), true);
+		$header = json_decode((string)(new DetachedJwsCodec())->base64UrlDecode(encoded: $detached->header), true);
 		self::assertSame(['alg' => 'RS256', 'b64' => false, 'crit' => ['b64'], 'kid' => substr(hash('sha256', $public), 0, 32)], $header);
 		self::assertTrue($detached->verifies(payload: $payload, publicKeyPem: $public));
 		self::assertTrue($detached->verifies(payload: ['credentialSubject' => ['score' => 8, 'id' => 'did:x'], 'name' => 'Diploma', 'proof' => ['jws' => $jws]], publicKeyPem: $public));
@@ -123,7 +125,7 @@ class TenantJwsSignerTest extends TestCase {
 		[$private, $public] = self::keys();
 		$other = openssl_pkey_get_details(openssl_pkey_new(['private_key_bits' => 2048, 'private_key_type' => OPENSSL_KEYTYPE_RSA]))['key'];
 		$payload = ['name' => 'Diploma'];
-		$detached = DetachedJws::parse(jws: (string)$this->signer(encryptedPrivate: 'enc:' . $private, public: $public)->sign(payload: $payload, tenantId: 't-1'));
+		$detached = (new DetachedJwsCodec())->parse(jws: (string)$this->signer(encryptedPrivate: 'enc:' . $private, public: $public)->sign(payload: $payload, tenantId: 't-1'));
 
 		self::assertFalse($detached->verifies(payload: ['name' => 'Diplomas'], publicKeyPem: $public));
 		self::assertFalse($detached->verifies(payload: $payload, publicKeyPem: $other));
@@ -168,13 +170,13 @@ class TenantJwsSignerTest extends TestCase {
 	 * @return void
 	 */
 	public function testOnlyACompleteDetachedJwsParses(): void {
-		$parsed = DetachedJws::parse(jws: 'aGVhZA..c2ln');
+		$parsed = (new DetachedJwsCodec())->parse(jws: 'aGVhZA..c2ln');
 
 		self::assertSame(['aGVhZA', 'c2ln'], [$parsed?->header, $parsed?->signature]);
-		self::assertNull(DetachedJws::parse(jws: 'aGVhZA.cGF5.c2ln'));
-		self::assertNull(DetachedJws::parse(jws: '..c2ln'));
-		self::assertNull(DetachedJws::parse(jws: 'aGVhZA..'));
-		self::assertNull(DetachedJws::parse(jws: ''));
+		self::assertNull((new DetachedJwsCodec())->parse(jws: 'aGVhZA.cGF5.c2ln'));
+		self::assertNull((new DetachedJwsCodec())->parse(jws: '..c2ln'));
+		self::assertNull((new DetachedJwsCodec())->parse(jws: 'aGVhZA..'));
+		self::assertNull((new DetachedJwsCodec())->parse(jws: ''));
 	}//end testOnlyACompleteDetachedJwsParses()
 
 	/**
@@ -185,9 +187,9 @@ class TenantJwsSignerTest extends TestCase {
 	public function testBase64UrlRoundTrips(): void {
 		$bytes = "\xFB\xFF\xBE?";
 
-		self::assertSame('-_--Pw', DetachedJws::base64UrlEncode(bytes: $bytes));
-		self::assertSame($bytes, DetachedJws::base64UrlDecode(encoded: '-_--Pw'));
-		self::assertSame('', DetachedJws::base64UrlDecode(encoded: ''));
-		self::assertNull(DetachedJws::base64UrlDecode(encoded: 'a*b'));
+		self::assertSame('-_--Pw', (new DetachedJwsCodec())->base64UrlEncode(bytes: $bytes));
+		self::assertSame($bytes, (new DetachedJwsCodec())->base64UrlDecode(encoded: '-_--Pw'));
+		self::assertSame('', (new DetachedJwsCodec())->base64UrlDecode(encoded: ''));
+		self::assertNull((new DetachedJwsCodec())->base64UrlDecode(encoded: 'a*b'));
 	}//end testBase64UrlRoundTrips()
 }//end class

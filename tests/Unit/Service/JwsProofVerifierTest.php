@@ -33,6 +33,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\Learniq\Service\JwsProofVerifier
  * @uses   \OCA\Learniq\Service\DetachedJws
+ * @uses   \OCA\Learniq\Service\DetachedJwsCodec
  */
 class JwsProofVerifierTest extends TestCase {
 

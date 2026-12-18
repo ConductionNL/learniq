@@ -63,6 +63,13 @@ class StorePackageNode implements ICallFlowNode {
 	public const SHARING_BLOCKED = 'sharing_blocked';
 
 	/**
+	 * Reads the flow items and the acting user.
+	 *
+	 * @var FlowSubject
+	 */
+	private readonly FlowSubject $subject;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param CourseStorePublicationInterface $publication One course to the store for one person.
@@ -76,6 +83,7 @@ class StorePackageNode implements ICallFlowNode {
 		private readonly IL10N $l10n,
 		private readonly IURLGenerator $urls,
 	) {
+		$this->subject = new FlowSubject();
 	}//end __construct()
 
 	/**
@@ -136,6 +144,8 @@ class StorePackageNode implements ICallFlowNode {
 	 * @param array $config The step's configuration.
 	 *
 	 * @return void
+	 *
+	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The interface fixes the signature.
 	 */
 	#[\Override]
 	public function validateConfig(array $config): void {
@@ -154,11 +164,11 @@ class StorePackageNode implements ICallFlowNode {
 	 */
 	#[\Override]
 	public function execute(FlowNodeCall $call): array {
-		$user   = FlowSubject::actor(session: $this->session);
-		$inputs = (array)($call->context['inputs'] ?? []);
+		$user = $this->subject->actor(session: $this->session);
+		$inputs  = (array)($call->context['inputs'] ?? []);
 
 		foreach ($call->items as $item) {
-			$courseId = FlowSubject::id(record: FlowSubject::record(item: $item));
+			$courseId = $this->subject->idOf(record: $this->subject->record(item: $item));
 			if ($courseId === '') {
 				throw new RuntimeException('The item names no course.');
 			}

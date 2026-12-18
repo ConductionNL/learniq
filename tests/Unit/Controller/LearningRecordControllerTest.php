@@ -24,7 +24,7 @@ declare(strict_types=1);
 namespace OCA\Learniq\Tests\Unit\Controller;
 
 use OCA\Learniq\Controller\LearningRecordController;
-use OCA\Learniq\Kernel\Contracts\LearningRecordAggregationServiceInterface;
+use OCA\Learniq\Kernel\Contracts\LearningRecordAggregationInterface;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
@@ -41,11 +41,11 @@ class LearningRecordControllerTest extends TestCase {
 	 * The controller for this caller (null: nobody) over this aggregation.
 	 *
 	 * @param string|null                                $uid         The caller.
-	 * @param LearningRecordAggregationServiceInterface $aggregation The aggregation.
+	 * @param LearningRecordAggregationInterface $aggregation The aggregation.
 	 *
 	 * @return LearningRecordController
 	 */
-	private function controller(?string $uid, LearningRecordAggregationServiceInterface $aggregation): LearningRecordController {
+	private function controller(?string $uid, LearningRecordAggregationInterface $aggregation): LearningRecordController {
 		$user = null;
 		if ($uid !== null) {
 			$user = $this->createMock(IUser::class);
@@ -64,7 +64,7 @@ class LearningRecordControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnAnonymousCallerIsRefused(): void {
-		$aggregation = $this->createMock(LearningRecordAggregationServiceInterface::class);
+		$aggregation = $this->createMock(LearningRecordAggregationInterface::class);
 		$aggregation->expects(self::never())->method('compose');
 
 		$response = $this->controller(null, $aggregation)->mine();
@@ -79,7 +79,7 @@ class LearningRecordControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnAccountWithoutAProfileIsNotFound(): void {
-		$aggregation = $this->createMock(LearningRecordAggregationServiceInterface::class);
+		$aggregation = $this->createMock(LearningRecordAggregationInterface::class);
 		$aggregation->method('resolveLearnerRefForUser')->with('anna')->willReturn(null);
 		$aggregation->expects(self::never())->method('compose');
 
@@ -95,7 +95,7 @@ class LearningRecordControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testALearnerGetsTheirComposedRecord(): void {
-		$aggregation = $this->createMock(LearningRecordAggregationServiceInterface::class);
+		$aggregation = $this->createMock(LearningRecordAggregationInterface::class);
 		$aggregation->method('resolveLearnerRefForUser')->with('anna')->willReturn('lp-1');
 		$aggregation->method('compose')->with('lp-1')->willReturn(['enrolments' => [['id' => 'e-1']]]);
 

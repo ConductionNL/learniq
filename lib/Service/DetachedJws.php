@@ -45,61 +45,6 @@ final class DetachedJws {
 	}//end __construct()
 
 	/**
-	 * Split a compact JWS into its header and signature.
-	 *
-	 * @param string $jws Compact JWS string.
-	 *
-	 * @return self|null Null when it is not `<header>..<signature>` with both parts present.
-	 *
-	 * @spec openspec/specs/portable-learning-record/spec.md#scenario-the-signature-verifies-against-the-tenant-s-existing-public-key
-	 */
-	public static function parse(string $jws): ?self {
-		$parts = explode('..', $jws, 2);
-		if (count($parts) !== 2) {
-			return null;
-		}
-
-		[$headerB64, $sigB64] = $parts;
-		if ($headerB64 === '' || $sigB64 === '') {
-			return null;
-		}
-
-		return new self(header: $headerB64, signature: $sigB64);
-	}//end parse()
-
-	/**
-	 * Base64url-encode bytes without padding (RFC 7515).
-	 *
-	 * @param string $bytes Raw bytes.
-	 *
-	 * @return string
-	 *
-	 * @spec openspec/specs/portable-learning-record/spec.md#scenario-the-signature-verifies-against-the-tenant-s-existing-public-key
-	 */
-	public static function base64UrlEncode(string $bytes): string {
-		return rtrim(strtr(base64_encode($bytes), '+/', '-_'), '=');
-	}//end base64UrlEncode()
-
-	/**
-	 * Strictly decode an unpadded base64url string.
-	 *
-	 * @param string $encoded Base64url text.
-	 *
-	 * @return string|null Raw bytes, or null when it is not valid base64url.
-	 *
-	 * @spec openspec/specs/portable-learning-record/spec.md#scenario-the-signature-verifies-against-the-tenant-s-existing-public-key
-	 */
-	public static function base64UrlDecode(string $encoded): ?string {
-		$padded = str_pad($encoded, (int)ceil(strlen($encoded) / 4) * 4, '=');
-		$decoded = base64_decode(strtr($padded, '-_', '+/'), strict: true);
-		if ($decoded === false) {
-			return null;
-		}
-
-		return $decoded;
-	}//end base64UrlDecode()
-
-	/**
 	 * Whether the signature verifies over the payload (its `proof` left out)
 	 * against an RSA public key.
 	 *
@@ -113,12 +58,12 @@ final class DetachedJws {
 	public function verifies(array $payload, string $publicKeyPem): bool {
 		// The signing input never included `proof`: strip it before re-canonicalising.
 		unset($payload['proof']);
-		$canonicalised = JcsCanonicaliser::encode(payload: $payload);
+		$canonicalised = (new JcsCanonicaliser())->encode(payload: $payload);
 		if ($canonicalised === null) {
 			return false;
 		}
 
-		$signature = self::base64UrlDecode(encoded: $this->signature);
+		$signature = (new DetachedJwsCodec())->base64UrlDecode(encoded: $this->signature);
 		if ($signature === null) {
 			return false;
 		}

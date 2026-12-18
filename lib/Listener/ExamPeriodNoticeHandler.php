@@ -119,8 +119,8 @@ class ExamPeriodNoticeHandler implements IEventListener {
 	 */
 	public static function notice(array $period, DateTimeImmutable $now): array {
 		return [
-			'noticeSubject' => TestWeekNotice::subject(name: (string) ($period['name'] ?? '')),
-			'noticeText' => TestWeekNotice::text(
+			'noticeSubject' => (new TestWeekNotice())->subject(name: (string) ($period['name'] ?? '')),
+			'noticeText' => (new TestWeekNotice())->text(
 				startsOn: (string) ($period['startsOn'] ?? ''),
 				endsOn: (string) ($period['endsOn'] ?? ''),
 				pupilNote: (string) ($period['pupilNote'] ?? '')

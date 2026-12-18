@@ -85,20 +85,20 @@ final class HourDayLines {
 	 * @spec openspec/specs/bpv/spec.md#requirement-a-week-of-bpv-hours-holds-its-days
 	 */
 	public function normalise(array $days, string $isoWeek): array {
-		$week = self::weekDates(isoWeek: $isoWeek);
+		$week = $this->weekDates(isoWeek: $isoWeek);
 		$lines = [];
 		foreach ($days as $day) {
 			if (is_array($day) === false) {
-				return self::refused(reason: self::LINE_INVALID);
+				return $this->refused(reason: self::LINE_INVALID);
 			}
 
 			$line = $this->line(day: $day, week: $week);
 			if (is_string($line) === true) {
-				return self::refused(reason: $line);
+				return $this->refused(reason: $line);
 			}
 
 			if (isset($lines[$line['date']]) === true) {
-				return self::refused(reason: self::DUPLICATE_DAY);
+				return $this->refused(reason: self::DUPLICATE_DAY);
 			}
 
 			$lines[$line['date']] = $line;
@@ -108,7 +108,7 @@ final class HourDayLines {
 
 		return [
 			'days' => array_values($lines),
-			'total' => self::total(days: $lines),
+			'total' => $this->total(days: $lines),
 			'refusal' => null,
 		];
 	}//end normalise()
@@ -124,7 +124,7 @@ final class HourDayLines {
 	 *
 	 * @spec openspec/specs/bpv/spec.md#requirement-a-returned-week-names-the-day-and-the-question
 	 */
-	public static function withQuestion(array $days, string $date, string $question): ?array {
+	public function withQuestion(array $days, string $date, string $question): ?array {
 		$lines = array_values(array_filter($days, 'is_array'));
 		$dates = array_map(static fn (array $day): mixed => ($day['date'] ?? null), $lines);
 		if (in_array($date, $dates, true) === false) {
@@ -152,26 +152,26 @@ final class HourDayLines {
 	 * @return array<string, mixed>|string
 	 */
 	private function line(array $day, array $week): array|string {
-		$date = self::text(value: ($day['date'] ?? null));
+		$date = $this->text(value: ($day['date'] ?? null));
 		if (in_array($date, $week, true) === false) {
 			return self::DATE_OUTSIDE_WEEK;
 		}
 
-		$worked = self::workedMinutes(day: $day);
+		$worked = $this->workedMinutes(day: $day);
 		if (is_string($worked) === true) {
 			return $worked;
 		}
 
 		$line = [
 			'date' => $date,
-			'startTime' => self::text(value: $day['startTime']),
-			'endTime' => self::text(value: $day['endTime']),
+			'startTime' => $this->text(value: $day['startTime']),
+			'endTime' => $this->text(value: $day['endTime']),
 			'breakMinutes' => ($day['breakMinutes'] ?? 0),
 			'hours' => round($worked / 60, 2),
-			'werkprocesCodes' => self::codes(value: ($day['werkprocesCodes'] ?? [])),
+			'werkprocesCodes' => $this->codes(value: ($day['werkprocesCodes'] ?? [])),
 		];
 
-		return self::withTexts(line: $line, day: $day);
+		return $this->withTexts(line: $line, day: $day);
 	}//end line()
 
 	/**
@@ -181,16 +181,16 @@ final class HourDayLines {
 	 *
 	 * @return int|string
 	 */
-	private static function workedMinutes(array $day): int|string {
-		$start = self::minutes(time: self::text(value: ($day['startTime'] ?? null)));
-		$end = self::minutes(time: self::text(value: ($day['endTime'] ?? null)));
+	private function workedMinutes(array $day): int|string {
+		$start = $this->minutes(time: $this->text(value: ($day['startTime'] ?? null)));
+		$end = $this->minutes(time: $this->text(value: ($day['endTime'] ?? null)));
 		if ($start === null || $end === null || $end <= $start) {
 			return self::TIMES_INVALID;
 		}
 
 		// An absent or empty break is no break.
 		$break = ($day['breakMinutes'] ?? 0);
-		if (self::breakFits(break: $break, span: ($end - $start)) === false) {
+		if ($this->breakFits(break: $break, span: ($end - $start)) === false) {
 			return self::BREAK_TOO_LONG;
 		}
 
@@ -205,7 +205,7 @@ final class HourDayLines {
 	 *
 	 * @return bool
 	 */
-	private static function breakFits(mixed $break, int $span): bool {
+	private function breakFits(mixed $break, int $span): bool {
 		return is_int($break) === true && $break >= 0 && $break < $span;
 	}//end breakFits()
 
@@ -217,9 +217,9 @@ final class HourDayLines {
 	 *
 	 * @return array<string, mixed>
 	 */
-	private static function withTexts(array $line, array $day): array {
+	private function withTexts(array $line, array $day): array {
 		foreach (self::TEXT_FIELDS as $field) {
-			$value = self::text(value: ($day[$field] ?? null));
+			$value = $this->text(value: ($day[$field] ?? null));
 			if ($value !== '') {
 				$line[$field] = $value;
 			}
@@ -235,7 +235,7 @@ final class HourDayLines {
 	 *
 	 * @return float
 	 */
-	private static function total(array $days): float {
+	private function total(array $days): float {
 		$total = 0.0;
 		foreach ($days as $day) {
 			$total += (float)$day['hours'];
@@ -251,8 +251,8 @@ final class HourDayLines {
 	 *
 	 * @return array<int, string>
 	 */
-	private static function weekDates(string $isoWeek): array {
-		$monday = self::mondayOf(isoWeek: $isoWeek);
+	private function weekDates(string $isoWeek): array {
+		$monday = $this->mondayOf(isoWeek: $isoWeek);
 		if ($monday === null) {
 			return [];
 		}
@@ -272,7 +272,7 @@ final class HourDayLines {
 	 *
 	 * @return DateTimeImmutable|null
 	 */
-	private static function mondayOf(string $isoWeek): ?DateTimeImmutable {
+	private function mondayOf(string $isoWeek): ?DateTimeImmutable {
 		if (preg_match('/^(\d{4})-W(\d{2})$/', $isoWeek, $match) !== 1 || (int)$match[2] < 1 || (int)$match[2] > 53) {
 			return null;
 		}
@@ -292,7 +292,7 @@ final class HourDayLines {
 	 *
 	 * @return int|null
 	 */
-	private static function minutes(string $time): ?int {
+	private function minutes(string $time): ?int {
 		if (preg_match('/^([01]\d|2[0-3]):([0-5]\d)$/', $time, $match) !== 1) {
 			return null;
 		}
@@ -307,13 +307,13 @@ final class HourDayLines {
 	 *
 	 * @return array<int, string>
 	 */
-	private static function codes(mixed $value): array {
+	private function codes(mixed $value): array {
 		if (is_array($value) === false) {
 			return [];
 		}
 
 		$codes = array_filter(
-			array_map(static fn (mixed $code): string => self::text(value: $code), $value),
+			array_map(fn (mixed $code): string => $this->text(value: $code), $value),
 			static fn (string $code): bool => $code !== ''
 		);
 
@@ -327,7 +327,7 @@ final class HourDayLines {
 	 *
 	 * @return array{days: array<int, array<string, mixed>>, total: float, refusal: string}
 	 */
-	private static function refused(string $reason): array {
+	private function refused(string $reason): array {
 		return ['days' => [], 'total' => 0.0, 'refusal' => $reason];
 	}//end refused()
 
@@ -338,7 +338,7 @@ final class HourDayLines {
 	 *
 	 * @return string
 	 */
-	private static function text(mixed $value): string {
+	private function text(mixed $value): string {
 		if (is_string($value) === false) {
 			return '';
 		}

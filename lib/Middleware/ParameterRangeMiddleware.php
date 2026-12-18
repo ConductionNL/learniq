@@ -54,6 +54,8 @@ class ParameterRangeMiddleware extends Middleware {
 	 * @throws Throwable Anything that is not an out-of-range parameter.
 	 *
 	 * @spec openspec/specs/api-contract/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The interface fixes the signature.
 	 */
 	#[\Override]
 	public function afterException($controller, $methodName, Throwable $exception): Response {

@@ -247,7 +247,7 @@ class RollCallReaderTest extends TestCase {
 		);
 		self::assertSame(
 			expected: ['s1', 's2', 'sx'],
-			actual: array_column($reader->sessionsOn(cohortId: 'g1', date: '2026-10-05', zone: $zone, withCancelled: true), 'id')
+			actual: array_column($reader->sessionsWithCancelledOn(cohortId: 'g1', date: '2026-10-05', zone: $zone), 'id')
 		);
 	}//end testSessionsOnALocalDay()
 
