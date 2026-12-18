@@ -3,7 +3,10 @@
 /**
  * Learniq Today Head Controller
  *
- * The lists beside the First today card: the BPV hours per company, the cancelled lessons, the pupils to report, absence and results per year, and the mentor group's day. Each is read for the signed-in user with her own rights.
+ * The lists beside the First today card: the BPV hours per company, the
+ * cancelled lessons, the pupils to report, absence and results per year, and
+ * the mentor group's day. Each is read for the signed-in user with her own
+ * rights.
  *
  * @category Controller
  * @package  OCA\Learniq\Controller

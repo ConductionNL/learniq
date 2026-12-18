@@ -3,7 +3,9 @@
 /**
  * Learniq Answers Today Read
  *
- * Answers one read of the Today endpoints: 401 without a user, 503 when the read failed, else the data. The using class holds `$userSession`, `$request` and `$l10n`.
+ * Answers one read of the Today endpoints: 401 without a user, 503 when the
+ * read failed, else the data. The using class holds `$userSession`,
+ * `$request` and `$l10n`.
  *
  * @category Controller
  * @package  OCA\Learniq\Controller

@@ -6,7 +6,9 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Reads the names and groups of pupils for the head's First today lists, without the caller's rights and for the pupils a record she can read points at.
+ * Reads the names and groups of pupils for the head's First today lists,
+ * without the caller's rights and for the pupils a record she can read
+ * points at.
  *
  * @category Service
  * @package  OCA\Learniq\Service\Today

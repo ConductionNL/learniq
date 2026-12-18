@@ -6,7 +6,9 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The lists a head, a mentor and a school coach read on Today beside the card: cancelled lessons, pupils to report, absence per year, the mentor group's day and BPV hours per company.
+ * The lists a head, a mentor and a school coach read on Today beside the
+ * card: cancelled lessons, pupils to report, absence per year, the mentor
+ * group's day and BPV hours per company.
  *
  * @category Service
  * @package  OCA\Learniq\Service\Today
