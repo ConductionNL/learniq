@@ -107,4 +107,34 @@ trait ListenerReads {
 
 		return (array)$object->jsonSerialize();
 	}//end findRowUnchecked()
+
+	/**
+	 * One object of a register as a row, read as the system (no RBAC, no tenant
+	 * scope), or null when the id is empty or the object is absent.
+	 *
+	 * @param string $register Register slug.
+	 * @param string $schema   Schema slug.
+	 * @param string $id       Object uuid.
+	 *
+	 * @return array<string,mixed>|null
+	 *
+	 * @spec exclude shared listener helper: it carries the guard reading of the callers' own specs and adds no behaviour of its own
+	 */
+	private function findRowAsSystem(string $register, string $schema, string $id): ?array {
+		if ($id === '') {
+			return null;
+		}
+
+		$object = $this->objectService->find(
+			id: $id,
+			options: new ObjectFindOptions(register: $register, schema: $schema),
+			_rbac: false,
+			_multitenancy: false
+		);
+		if ($object === null) {
+			return null;
+		}
+
+		return $object->jsonSerialize();
+	}//end findRowAsSystem()
 }//end trait

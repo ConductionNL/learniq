@@ -53,7 +53,6 @@ use OCA\Learniq\Service\ConferenceBookingMode;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Service\ObjectService;
@@ -71,6 +70,8 @@ use Throwable;
  * @spec openspec/changes/direct-conference-booking/specs/parent-conferences/spec.md
  */
 class ConferenceSlotBookingSync implements IEventListener {
+
+	use ListenerReads;
 
 	private const REGISTER = 'learniq';
 
@@ -428,20 +429,6 @@ class ConferenceSlotBookingSync implements IEventListener {
 	 * @return array<string, mixed>|null
 	 */
 	private function row(string $id, string $schema): ?array {
-		if ($id === '') {
-			return null;
-		}
-
-		$object = $this->objectService->find(
-			id: $id,
-			options: new ObjectFindOptions(register: self::REGISTER, schema: $schema),
-			_rbac: false,
-			_multitenancy: false
-		);
-		if ($object === null) {
-			return null;
-		}
-
-		return $object->jsonSerialize();
+		return $this->findRowAsSystem(register: self::REGISTER, schema: $schema, id: $id);
 	}//end row()
 }//end class
