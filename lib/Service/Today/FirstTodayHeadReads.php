@@ -80,7 +80,7 @@ class FirstTodayHeadReads {
 	public function droppedFor(IUser $user, IL10N $l10n): ?array {
 		return $this->loggedRead(
 			failure: 'The lessons cancelled today could not be read',
-			read: function () use ($user, $l10n): ?array {
+			read: function () use ($user, $l10n): array {
 				$context = $this->reader->contextFor(user: $user);
 
 				return (new LessonsDroppedToday(l10n: $l10n))->rows(
@@ -109,7 +109,7 @@ class FirstTodayHeadReads {
 	public function toReportFor(IUser $user, IL10N $l10n): ?array {
 		return $this->loggedRead(
 			failure: 'The pupils to report on Today could not be read',
-			read: function () use ($user, $l10n): ?array {
+			read: function () use ($user, $l10n): array {
 				$context = $this->reader->contextFor(user: $user);
 				$flags   = $this->reader->rows(schema: 'attendance-flag', filters: ['lifecycle' => ['open', 'in-handling']]);
 				$pupils  = array_map(static fn (array $flag): string => (string)($flag['learnerId'] ?? ''), $flags);
@@ -142,7 +142,7 @@ class FirstTodayHeadReads {
 	public function perYearFor(IUser $user, IL10N $l10n): ?array {
 		return $this->loggedRead(
 			failure: 'Absence and results per year could not be read',
-			read: function () use ($user, $l10n): ?array {
+			read: function () use ($user, $l10n): array {
 				$context    = $this->reader->contextFor(user: $user);
 				$groups     = $this->probe->groups(context: $context, own: false);
 				$pupils     = (new MentorGroupFacts())->pupils(groups: $groups);
@@ -179,7 +179,7 @@ class FirstTodayHeadReads {
 	public function groupDayFor(IUser $user, IL10N $l10n): ?array {
 		return $this->loggedRead(
 			failure: 'Today in my mentor group could not be read',
-			read: function () use ($user, $l10n): ?array {
+			read: function () use ($user, $l10n): array {
 				$context = $this->reader->contextFor(user: $user);
 				$uid = $context->uid();
 				$groups = [];
@@ -220,7 +220,7 @@ class FirstTodayHeadReads {
 	public function hoursPerCompanyFor(IUser $user): ?array {
 		return $this->loggedRead(
 			failure: 'The BPV hours on Today could not be read',
-			read: function () use ($user): ?array {
+			read: function () use ($user): array {
 				$context = $this->reader->contextFor(user: $user);
 				$placements = $this->reader->rows(schema: 'bpv-placement', filters: ['schoolCoachId' => $context->uid()]);
 				if ($placements === []) {

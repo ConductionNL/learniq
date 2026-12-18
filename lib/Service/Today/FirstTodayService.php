@@ -101,7 +101,7 @@ class FirstTodayService {
 	public function cardFor(IUser $user, string $view=''): ?array {
 		return $this->loggedRead(
 			failure: 'The First today card could not be read',
-			read: function () use ($user, $view): ?array {
+			read: function () use ($user, $view): array {
 				return $this->forUser(user: $user, view: $view);
 			}
 		);
@@ -147,7 +147,7 @@ class FirstTodayService {
 	public function tilesFor(IUser $user, string $view=''): ?array {
 		return $this->loggedRead(
 			failure: 'The tiles on Today could not be read',
-			read: function () use ($user, $view): ?array {
+			read: function () use ($user, $view): array {
 				$role = $this->roleOf(user: $user, view: $view);
 				if ($this->tiles->hasTiles(role: $role) === false) {
 					return ['role' => $role, 'tiles' => [], 'byTile' => []];
@@ -179,7 +179,7 @@ class FirstTodayService {
 	public function lessonsFor(IUser $user, IL10N $l10n): ?array {
 		return $this->loggedRead(
 			failure: 'My lessons today could not be read',
-			read: function () use ($user, $l10n): ?array {
+			read: function () use ($user, $l10n): array {
 				$context = $this->reader->contextFor(user: $user);
 				$groups = $this->ownGroups(context: $context);
 
@@ -232,7 +232,7 @@ class FirstTodayService {
 	public function reviewFor(IUser $user, IL10N $l10n): ?array {
 		return $this->loggedRead(
 			failure: 'Marking could not be read',
-			read: function () use ($user, $l10n): ?array {
+			read: function () use ($user, $l10n): array {
 				$context = $this->reader->contextFor(user: $user);
 				$groups = $this->ownGroups(context: $context);
 
@@ -287,7 +287,7 @@ class FirstTodayService {
 	public function absentFor(IUser $user, IL10N $l10n): ?array {
 		return $this->loggedRead(
 			failure: 'Absent in my lessons could not be read',
-			read: function () use ($user, $l10n): ?array {
+			read: function () use ($user, $l10n): array {
 				$context = $this->reader->contextFor(user: $user);
 				$groups = $this->ownGroups(context: $context);
 				$learnerIds = [];
@@ -325,7 +325,7 @@ class FirstTodayService {
 	public function leaveFor(IUser $user, IL10N $l10n): ?array {
 		return $this->loggedRead(
 			failure: 'The leave requests on Today could not be read',
-			read: function () use ($user, $l10n): ?array {
+			read: function () use ($user, $l10n): array {
 				$context  = $this->reader->contextFor(user: $user);
 				$requests = $this->reader->rows(schema: 'leave-request', filters: ['lifecycle' => 'submitted']);
 				$pupils   = array_map(static fn (array $request): string => (string)($request['learnerRef'] ?? ''), $requests);
@@ -372,7 +372,7 @@ class FirstTodayService {
 	public function examCommitteeFor(IUser $user): ?array {
 		return $this->loggedRead(
 			failure: 'What waits for the exam committee could not be read',
-			read: function () use ($user): ?array {
+			read: function () use ($user): array {
 				if ($this->roleOf(user: $user, view: '') !== FirstTodayRules::ROLE_EXAM_COMMITTEE) {
 					return ['sittings' => [], 'agenda' => []];
 				}

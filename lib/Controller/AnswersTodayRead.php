@@ -28,6 +28,7 @@ namespace OCA\Learniq\Controller;
 
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
+use OCP\IUser;
 
 trait AnswersTodayRead {
 
