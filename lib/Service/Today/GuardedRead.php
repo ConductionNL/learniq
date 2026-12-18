@@ -32,7 +32,7 @@ trait GuardedRead {
 	 * Run a read; a failure is logged and read as null, so the page says so.
 	 *
 	 * @param string                        $failure What could not be read, for the log line.
-	 * @param callable(): array<string, mixed>|null $read The read.
+	 * @param callable(): (array<string, mixed>|null) $read The read.
 	 *
 	 * @return array<string, mixed>|null
 	 */

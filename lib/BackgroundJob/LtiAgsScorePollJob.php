@@ -269,7 +269,7 @@ class LtiAgsScorePollJob extends TimedJob {
 		// GradeEntry may only be created by teaching staff. Which grade is
 		// written is decided above (placement, line item, learner), not by the
 		// caller's rights.
-		$this->saveInSchemaAsSystem(
+		$this->storeInSchemaAsSystem(
 			object: $this->gradeEntryFor(
 				score: $score,
 				target: $target,

@@ -95,6 +95,26 @@ trait SavesInSchema {
 	}//end saveInSchemaAsSystem()
 
 	/**
+	 * Store an object into a register and schema as the system, for a caller that does not need it back.
+	 *
+	 * @param array<string, mixed> $object   The object data.
+	 * @param string               $register Register slug.
+	 * @param string               $schema   Schema slug.
+	 *
+	 * @return void
+	 *
+	 * @spec exclude shared save helper: it carries the write of the callers' own specs and adds no behaviour of its own
+	 */
+	private function storeInSchemaAsSystem(array $object, string $register, string $schema): void {
+		$this->objectService->saveObject(
+			object: $object,
+			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $register, schema: $schema)),
+			_rbac: false,
+			_multitenancy: false
+		);
+	}//end storeInSchemaAsSystem()
+
+	/**
 	 * Save an object under a given uuid into a register and schema without the caller's RBAC.
 	 *
 	 * @param array<string, mixed> $object   The object data.
