@@ -51,7 +51,6 @@ namespace OCA\Learniq\Listener;
 use OCA\Learniq\Kernel\Contracts\ListenerSchemaResolverInterface;
 use OCA\OpenRegister\Event\ObjectTransitionedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Service\ObjectService;
@@ -67,6 +66,8 @@ use Psr\Log\LoggerInterface;
  * @spec openspec/specs/school-structure/spec.md#requirement-a-submitted-subject-choice-is-validated-against-the-plan-s-elective-rules-not-persisted-unchecked
  */
 class SubjectChoiceValidator implements IEventListener {
+
+	use ListenerReads;
 
 	private const LEARNIQ_REGISTER = 'learniq';
 	private const SUBJECT_CHOICE_SCHEMA = 'subject-choice';
@@ -84,7 +85,7 @@ class SubjectChoiceValidator implements IEventListener {
 	 *
 	 * @param ObjectService                   $objectService OR object access service.
 	 * @param LoggerInterface                 $logger        PSR logger.
-	 * @param ListenerSchemaResolverInterface $schemas       Resolves the transition event's register and schema ids to slugs.
+	 * @param ListenerSchemaResolverInterface $schemaResolver Resolves the transition event's register and schema ids to slugs.
 	 * @param GuardianConsentHold|null        $consentHold   Holds a minor's own choice until a linked guardian consents; null checks no consent.
 	 *
 	 * @return void
@@ -92,7 +93,7 @@ class SubjectChoiceValidator implements IEventListener {
 	public function __construct(
 		private readonly ObjectService $objectService,
 		private readonly LoggerInterface $logger,
-		private readonly ListenerSchemaResolverInterface $schemas,
+		private readonly ListenerSchemaResolverInterface $schemaResolver,
 		?GuardianConsentHold $consentHold=null,
 	) {
 		$this->consentHold = $consentHold;
@@ -118,11 +119,11 @@ class SubjectChoiceValidator implements IEventListener {
 			return;
 		}
 
-		if ($this->schemas->eventRegister(event: $event) !== self::LEARNIQ_REGISTER) {
+		if ($this->schemaResolver->eventRegister(event: $event) !== self::LEARNIQ_REGISTER) {
 			return;
 		}
 
-		if ($this->schemas->eventSchema(event: $event) !== self::SUBJECT_CHOICE_SCHEMA || $event->getTo() !== 'submitted') {
+		if ($this->schemaResolver->eventSchema(event: $event) !== self::SUBJECT_CHOICE_SCHEMA || $event->getTo() !== 'submitted') {
 			return;
 		}
 
@@ -148,7 +149,7 @@ class SubjectChoiceValidator implements IEventListener {
 	private function handleConsent(ObjectUpdatedEvent $event): void {
 		$entity = $event->getNewObject();
 		// The guard slug is '' for another app's object.
-		if ($this->consentHold === null || $this->schemas->guardSchemaSlug(entity: $entity) !== self::SUBJECT_CHOICE_SCHEMA) {
+		if ($this->consentHold === null || $this->schemaResolver->guardSchemaSlug(entity: $entity) !== self::SUBJECT_CHOICE_SCHEMA) {
 			return;
 		}
 
@@ -346,15 +347,6 @@ class SubjectChoiceValidator implements IEventListener {
 	 * @return array<string,mixed>|null
 	 */
 	private function fetchPlan(string $curriculumPlanId): ?array {
-		$plan = $this->objectService->find(
-			id: $curriculumPlanId,
-			options: new ObjectFindOptions(register: self::LEARNIQ_REGISTER, schema: self::CURRICULUM_PLAN_SCHEMA)
-		);
-
-		if ($plan === null) {
-			return null;
-		}
-
-		return $plan->jsonSerialize();
+		return $this->findRow(register: self::LEARNIQ_REGISTER, schema: self::CURRICULUM_PLAN_SCHEMA, id: $curriculumPlanId);
 	}//end fetchPlan()
 }//end class
