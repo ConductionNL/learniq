@@ -38,11 +38,7 @@ namespace OCA\Learniq\Service;
 use DateTimeImmutable;
 use OCA\Learniq\Kernel\Contracts\CourseEvaluationAnswerServiceInterface;
 use OCA\Learniq\Support\SerialisedRow;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
-use OCA\OpenRegister\Kernel\Contracts\Value\SaveActor;
 use OCA\OpenRegister\Service\Lifecycle\TransitionEngine;
 use OCA\OpenRegister\Service\ObjectService;
 use Psr\Log\LoggerInterface;
@@ -221,15 +217,9 @@ class CourseEvaluationAnswerService implements CourseEvaluationAnswerServiceInte
 			return ['status' => 503, 'error' => self::OLD_OPENREGISTER];
 		}
 
-		$response = $this->objectService->saveObject(
-			object: $this->builder->responsePayload(invitation: $invitation, answers: $checked['answers']),
-			options: new ObjectSaveOptions(
-				target: new ObjectFindTarget(register: self::REGISTER, schema: 'course-evaluation-response'),
-				actor: new SaveActor(unowned: true)
-			),
-			_rbac: false
+		$responseId = $this->responses()->saveDraft(
+			payload: $this->builder->responsePayload(invitation: $invitation, answers: $checked['answers'])
 		);
-		$responseId = (string)($response->getUuid() ?? '');
 
 		return $this->submitResponse(responseId: $responseId, invitationId: $invitationId);
 	}//end answer()
@@ -259,10 +249,7 @@ class CourseEvaluationAnswerService implements CourseEvaluationAnswerServiceInte
 				'[CourseEvaluationAnswerService] The submit of an evaluation answer was refused; the draft is removed: {error}',
 				['error' => $exception->getMessage(), 'exception' => $exception, 'invitationId' => $invitationId]
 			);
-			$this->objectService->deleteObject(
-				new ObjectDeletion(uuid: $responseId, target: new ObjectFindTarget(register: self::REGISTER, schema: 'course-evaluation-response')),
-				_rbac: false
-			);
+			$this->responses()->removeDraft(responseId: $responseId);
 			$error = 'Your answer could not be submitted.';
 			if (str_contains($exception->getMessage(), self::GUARD_DENIAL) === true) {
 				$error = self::GUARD_DENIAL;
@@ -370,6 +357,15 @@ class CourseEvaluationAnswerService implements CourseEvaluationAnswerServiceInte
 
 		return null;
 	}//end refusal()
+
+	/**
+	 * The draft-response store, over the same object access.
+	 *
+	 * @return CourseEvaluationResponseStore
+	 */
+	private function responses(): CourseEvaluationResponseStore {
+		return new CourseEvaluationResponseStore(objectService: $this->objectService);
+	}//end responses()
 
 	/**
 	 * Whether OpenRegister can run a transition as the system (#4327).
