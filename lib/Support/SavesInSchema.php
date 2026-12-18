@@ -93,4 +93,24 @@ trait SavesInSchema {
 			_multitenancy: false
 		);
 	}//end saveInSchemaAsSystem()
+
+	/**
+	 * Save an object under a given uuid into a register and schema without the caller's RBAC.
+	 *
+	 * @param array<string, mixed> $object   The object data.
+	 * @param string               $register Register slug.
+	 * @param string               $schema   Schema slug.
+	 * @param string               $uuid     The object's uuid.
+	 *
+	 * @return ObjectEntity The saved object.
+	 *
+	 * @spec exclude shared save helper: it carries the write of the callers' own specs and adds no behaviour of its own
+	 */
+	private function saveInSchemaWithUuidUnchecked(array $object, string $register, string $schema, string $uuid): ObjectEntity {
+		return $this->objectService->saveObject(
+			object: $object,
+			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $register, schema: $schema), uuid: $uuid),
+			_rbac: false
+		);
+	}//end saveInSchemaWithUuidUnchecked()
 }//end trait

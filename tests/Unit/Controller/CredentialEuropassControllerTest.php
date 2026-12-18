@@ -139,7 +139,7 @@ class CredentialEuropassControllerTest extends TestCase {
 			request: $this->createMock(IRequest::class),
 			userSession: $session,
 			groupManager: $groupManager,
-			objects: $objects,
+			objectService: $objects,
 			europass: $europass,
 			learners: new CredentialLearner(profiles: new LearnerRefResolver(objectService: $objects))
 		);
@@ -177,7 +177,7 @@ class CredentialEuropassControllerTest extends TestCase {
 			request: $this->createMock(IRequest::class),
 			userSession: $noSession,
 			groupManager: $this->createMock(IGroupManager::class),
-			objects: $this->createMock(ObjectService::class),
+			objectService: $this->createMock(ObjectService::class),
 			europass: $this->createMock(EuropassIssuer::class),
 			learners: new CredentialLearner(profiles: new LearnerRefResolver(objectService: $this->createMock(ObjectService::class)))
 		);
