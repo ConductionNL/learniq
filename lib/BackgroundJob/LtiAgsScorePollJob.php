@@ -63,7 +63,6 @@ declare(strict_types=1);
 
 namespace OCA\Learniq\BackgroundJob;
 
-use DateTimeImmutable;
 use OCA\Learniq\Kernel\AppIdentity;
 use OCA\Learniq\Kernel\Contracts\LtiAgsPullClientInterface;
 use OCA\Learniq\Support\ObjectRow;
@@ -368,7 +367,7 @@ class LtiAgsScorePollJob extends TimedJob {
 			),
 			'gradeScaleId' => $scaleId,
 			'grader' => 'lti-ags',
-			'gradedAt' => (new DateTimeImmutable())->format(\DATE_ATOM),
+			'gradedAt' => date(DATE_ATOM),
 			'tenant_id' => (string)($placement['tenant_id'] ?? ''),
 			'lifecycle' => 'concept',
 		];

@@ -45,7 +45,6 @@ declare(strict_types=1);
 
 namespace OCA\Learniq\Listener;
 
-use DateTimeImmutable;
 use OCA\Learniq\Kernel\Contracts\GradeFormulaEvaluatorInterface;
 use OCA\Learniq\Kernel\Contracts\GradeVisibilityResolverInterface;
 use OCA\Learniq\Kernel\Contracts\ListenerSchemaResolverInterface;
@@ -640,7 +639,7 @@ class GradeRollupHandler implements IEventListener {
 			'value' => (float)$totalScore,
 			'gradeScaleId' => $scaleId ?? '',
 			'grader' => 'auto',
-			'gradedAt' => (new DateTimeImmutable())->format(\DATE_ATOM),
+			'gradedAt' => date(DATE_ATOM),
 			'tenant_id' => $tenantId,
 			'lifecycle' => 'concept',
 		];

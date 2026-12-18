@@ -39,7 +39,6 @@ declare(strict_types=1);
 
 namespace OCA\Learniq\Service;
 
-use DateTimeImmutable;
 use OCA\Learniq\Kernel\AppIdentity;
 use OCA\Learniq\Kernel\Contracts\CertificatePdfDelegationServiceInterface;
 use OCA\Learniq\Kernel\Contracts\CredentialReissueServiceInterface;
@@ -474,6 +473,6 @@ class CredentialReissueService implements CredentialReissueServiceInterface {
 	 * @return string
 	 */
 	private function now(): string {
-		return (new DateTimeImmutable())->format(DATE_ATOM);
+		return date(DATE_ATOM);
 	}//end now()
 }//end class
