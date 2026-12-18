@@ -57,6 +57,8 @@ class RollCallRecordStore {
 	 * @param string|null          $uuid   The record to update; null to create.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/attendance/spec.md#requirement-a-group-teacher-takes-the-days-register-of-their-group-in-one-screen
 	 */
 	public function save(array $object, ?string $uuid): void {
 		$target = new ObjectFindTarget(register: self::REGISTER, schema: 'attendance-record');

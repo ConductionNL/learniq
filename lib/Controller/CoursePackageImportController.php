@@ -84,6 +84,8 @@ class CoursePackageImportController extends Controller {
 	 * @return JSONResponse The created `CoursePackageImportReport`, or an error.
 	 *
 	 * @spec openspec/specs/course-management/spec.md#requirement-import-a-common-cartridge-or-moodle-course-package-into-the-courselessonmaterial-hierarchy
+	 *
+	 * @no-admin-idor-exempt The caller is admitted by ImportCaller::admit() (ADR-023 action matrix, action course-package.import) before any upload is read; the import creates new objects and takes no object id.
 	 */
 	#[NoAdminRequired]
 	public function import(): JSONResponse {
