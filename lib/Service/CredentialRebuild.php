@@ -98,6 +98,8 @@ final class CredentialRebuild {
 	 * @param string $courseId The course uuid.
 	 *
 	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/specs/certification/spec.md#requirement-staff-reissue-every-certificate-of-a-course-in-one-action
 	 */
 	public function course(string $courseId): array {
 		try {
