@@ -85,7 +85,7 @@ class CoursePackageImportController extends Controller {
 	 *
 	 * @spec openspec/specs/course-management/spec.md#requirement-import-a-common-cartridge-or-moodle-course-package-into-the-courselessonmaterial-hierarchy
 	 *
-	 * @no-admin-idor-exempt The caller is admitted by ImportCaller::admit() (ADR-023 action matrix, action course-package.import) before any upload is read; the import creates new objects and takes no object id.
+	 * @no-admin-idor-exempt Caller admitted by ImportCaller::admit() (ADR-023, action course-package.import) first; creates new objects, takes no id.
 	 */
 	#[NoAdminRequired]
 	public function import(): JSONResponse {
