@@ -184,7 +184,7 @@ class FirstTodayService {
 				$groups = $this->ownGroups(context: $context);
 
 				return [
-					'lessons' => (new LessonsToday(l10n: $l10n))->rows(
+					'lessons' => (new TodayParts(l10n: $l10n))->lessons()->rows(
 						groups: $groups,
 						uid: $context->uid(),
 						now: $context->now,
@@ -250,7 +250,7 @@ class FirstTodayService {
 				$uid     = $context->uid();
 				$marks   = [];
 				$cohorts = [];
-				$review   = new ReviewToday(l10n: $l10n);
+				$review   = (new TodayParts(l10n: $l10n))->review();
 				$asMarker = array_filter($submissions, static fn (array $row): bool => $review->namesMarker(submission: $row, uid: $uid));
 				if ($asMarker !== []) {
 					$marks = $this->reader->rows(schema: 'submission-mark', filters: ['markerId' => $uid, 'lifecycle' => 'submitted']);
@@ -299,7 +299,7 @@ class FirstTodayService {
 					}
 				}
 
-				return (new AbsentToday(l10n: $l10n))->rows(
+				return (new TodayParts(l10n: $l10n))->absent()->rows(
 					groups: $groups,
 					profiles: $this->reader->profilesOf(learnerIds: array_values($learnerIds)),
 					uid: $context->uid(),
@@ -330,7 +330,7 @@ class FirstTodayService {
 				$requests = $this->reader->rows(schema: 'leave-request', filters: ['lifecycle' => 'submitted']);
 				$pupils   = array_map(static fn (array $request): string => (string)($request['learnerRef'] ?? ''), $requests);
 
-				return (new LeaveToDecide(l10n: $l10n))->rows(
+				return (new TodayParts(l10n: $l10n))->leave()->rows(
 					requests: $requests,
 					profiles: $this->names->pupilNamesOf(ids: $pupils),
 					zone: $context->zone()
