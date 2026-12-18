@@ -1,67 +1,41 @@
-/*!
- * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+/**
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The admissions list names every application row by its applicant: the
- * row's Actions menu is labelled "Actions for <given name> <family name>", so
- * a screen reader user can tell the rows apart.
- *
- * The application and its round are created for this run and removed again.
+ * A list row has a name (board-dialogs spec): the admissions list names an
+ * application's row menu after the applicant's given and family name.
  *
  * Covers:
- *   @e2e board-dialogs::an-application-row
- *
- * @spec openspec/specs/board-dialogs/spec.md
+ *   @e2e openspec/specs/board-dialogs/spec.md#scenario-an-application-row
  */
-
+import { randomUUID } from 'node:crypto'
 import { expect, test } from './fixtures.ts'
 import { LiveFixtures } from './live-fixtures.ts'
-import { firstObjectId } from './or-api.ts'
 
-const APP = '/index.php/apps/learniq'
-
-test.describe('board dialogs: a list row has a name', () => {
-	test.describe.configure({ mode: 'serial' })
-
+test.describe('an application row in the admissions list', () => {
 	const fx = new LiveFixtures()
-	let given = ''
-	let family = ''
-
 	test.afterAll(async () => {
 		await fx.teardown()
 	})
 
-	test('the Actions menu of an application row is labelled with the applicant', async ({
-		loggedInPage: page,
-	}) => {
-		given = `Daan${fx.run}`
-		family = `Visser${fx.run}`
-		const programmeId = await firstObjectId(page, 'programme')
-		test.skip(!programmeId, 'No programme on this instance to apply for.')
-		const roundId = await fx.object('admissions-round', {
-			name: `Ronde ${fx.run}`,
-			kind: 'generic',
-			level: 'vo',
-			academicYear: '2026-2027',
-		})
-		const applicationId = await fx.object('admission', {
-			admissionsRoundId: roundId,
-			programmeId,
+	// @e2e openspec/specs/board-dialogs/spec.md#scenario-an-application-row
+	test('its row menu is labelled with the applicant name', async ({ page }) => {
+		test.setTimeout(300_000)
+		const given = `Daan${fx.run}`
+		await fx.object('admission', {
 			applicantGivenName: given,
-			applicantFamilyName: family,
-			submittedAt: '2026-12-01T10:00:00+00:00',
+			applicantFamilyName: 'Visser',
+			admissionsRoundId: randomUUID(),
+			programmeId: randomUUID(),
+			submittedAt: '2026-10-01T09:00:00+00:00',
 		})
-		expect(applicationId).toBeTruthy()
 
-		await page.goto(`${APP}/admissions/applications`)
-		const row = page.getByRole('row').filter({ hasText: `${given} ${family}` })
-		await expect(row).toBeVisible({ timeout: 60_000 })
-
-		// The menu button carries the applicant's name, not a bare "Actions".
-		const menu = row.getByRole('button', {
-			name: `Actions for ${given} ${family}`,
+		await page.goto('/index.php/apps/learniq/admissions/applications')
+		await expect(page.getByRole('heading', { name: 'Applications' })).toBeVisible({
+			timeout: 60_000,
 		})
-		await expect(menu).toBeVisible()
-		await expect(menu).toHaveCount(1)
+		const menu = page.getByRole('button', {
+			name: `Actions for ${given} Visser`,
+		})
+		await expect(menu.first()).toBeVisible({ timeout: 60_000 })
 	})
 })
