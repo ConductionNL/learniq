@@ -35,8 +35,8 @@ trait AnswersTodayRead {
 	/**
 	 * Reads for the signed-in user in the view asked: 401 without a user, 503 when the read failed.
 	 *
-	 * @param callable(IUser, string): (array<string, mixed>|null) $read   The read.
-	 * @param string                                               $failed The message of a failed read.
+	 * @param callable(\OCP\IUser, string): (array<string, mixed>|null) $read   The read.
+	 * @param string                                                    $failed The message of a failed read.
 	 *
 	 * @return JSONResponse
 	 */
