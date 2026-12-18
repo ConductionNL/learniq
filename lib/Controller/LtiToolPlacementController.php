@@ -124,6 +124,9 @@ class LtiToolPlacementController extends Controller {
 	 *
 	 * @return JSONResponse `{formActionUrl, method, fields, launchMode}`, or an error.
 	 *
+	 * @no-admin-idor-exempt The placement is read through ListenerObjectAccess::findRow(), which applies the caller's own OpenRegister
+	 * RBAC; a placement they cannot read answers 404, so the id reaches nothing the caller may not already see.
+	 *
 	 * @spec openspec/specs/course-management/spec.md#requirement-lessonplayer-delegates-the-lti-launch-to-integriq-through-a-typed-event
 	 */
 	#[NoAdminRequired]
