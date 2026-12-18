@@ -377,25 +377,7 @@ class FirstTodayService {
 					return ['sittings' => [], 'agenda' => []];
 				}
 
-				$facts = new ExamFacts();
-				$results = $this->reader->rows(schema: 'grade-entry', filters: ['lifecycle' => 'published']);
-
-				return [
-					'sittings' => $facts->resultsPerSitting(
-						exam: [
-							'results' => $results,
-							'sittings' => $this->reader->rows(schema: 'exam-sitting', filters: ['lifecycle' => 'planned']),
-							'exams' => $this->reader->rows(schema: 'exam'),
-						]
-					),
-					'agenda' => $facts->agenda(
-						open: [
-							'objections' => $this->reader->rows(schema: 'exam-objection'),
-							'results' => $results,
-							'exemptions' => $this->reader->rows(schema: 'exemption-case'),
-						]
-					),
-				];
+				return $this->probe->examCommittee();
 			}
 		);
 	}//end examCommitteeFor()
