@@ -448,7 +448,11 @@ class XapiDocumentStore implements XapiDocumentStoreInterface {
 	 */
 	private function timestamp(string $value): int {
 		$parsed = strtotime($value);
-		return ($parsed === false) ? 0 : $parsed;
+		if ($parsed === false) {
+			return 0;
+		}
+
+		return $parsed;
 	}//end timestamp()
 
 	/**
