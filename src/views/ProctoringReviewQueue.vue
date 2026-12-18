@@ -332,6 +332,8 @@ export default {
 		 *
 		 * @param {string} resultId The result uuid.
 		 * @return {Promise<void>}
+		 *
+		 * @spec openspec/specs/assessment/spec.md#requirement-staff-reach-the-proctoring-flag-review-page
 		 */
 		async loadResult(resultId) {
 			if (!resultId || this.results[resultId]) {
