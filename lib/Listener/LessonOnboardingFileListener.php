@@ -46,7 +46,6 @@ use OCP\Files\Events\Node\NodeCreatedEvent;
 use OCP\Files\Events\Node\NodeRenamedEvent;
 use OCP\Files\File;
 use OCP\Files\Node;
-use OCP\IUser;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -177,7 +176,7 @@ class LessonOnboardingFileListener implements IEventListener {
 	 */
 	private function record(File $file, string $format): void {
 		$owner = $file->getOwner();
-		if (($owner instanceof IUser) === false) {
+		if ($owner === null) {
 			return;
 		}
 
