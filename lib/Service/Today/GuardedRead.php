@@ -36,7 +36,7 @@ trait GuardedRead {
 	 *
 	 * @return array<string, mixed>|null
 	 */
-	private function guarded(string $failure, callable $read): ?array {
+	private function loggedRead(string $failure, callable $read): ?array {
 		try {
 			return $read();
 		} catch (Throwable $exception) {
@@ -46,5 +46,5 @@ trait GuardedRead {
 			);
 			return null;
 		}
-	}//end guarded()
+	}//end loggedRead()
 }//end trait

@@ -76,7 +76,7 @@ class FirstTodayHeadReads {
 	 * @spec openspec/specs/dashboard/spec.md#requirement-a-heads-today-lists-the-lessons-cancelled-today-per-teacher
 	 */
 	public function droppedFor(IUser $user, IL10N $l10n): ?array {
-		return $this->guarded(
+		return $this->loggedRead(
 			failure: 'The lessons cancelled today could not be read',
 			read: function () use ($user, $l10n): ?array {
 				$context = $this->reader->contextFor(user: $user);
@@ -105,7 +105,7 @@ class FirstTodayHeadReads {
 	 * @spec openspec/specs/dashboard/spec.md#requirement-a-heads-today-lists-the-pupils-to-report-to-the-attendance-officer
 	 */
 	public function toReportFor(IUser $user, IL10N $l10n): ?array {
-		return $this->guarded(
+		return $this->loggedRead(
 			failure: 'The pupils to report on Today could not be read',
 			read: function () use ($user, $l10n): ?array {
 				$context = $this->reader->contextFor(user: $user);
@@ -138,7 +138,7 @@ class FirstTodayHeadReads {
 	 * @spec openspec/specs/dashboard/spec.md#requirement-a-heads-today-shows-absence-and-results-per-year
 	 */
 	public function perYearFor(IUser $user, IL10N $l10n): ?array {
-		return $this->guarded(
+		return $this->loggedRead(
 			failure: 'Absence and results per year could not be read',
 			read: function () use ($user, $l10n): ?array {
 				$context    = $this->reader->contextFor(user: $user);
@@ -175,7 +175,7 @@ class FirstTodayHeadReads {
 	 * @spec openspec/specs/dashboard/spec.md#requirement-a-mentors-today-lists-what-happens-in-her-mentor-groups-lessons-today
 	 */
 	public function groupDayFor(IUser $user, IL10N $l10n): ?array {
-		return $this->guarded(
+		return $this->loggedRead(
 			failure: 'Today in my mentor group could not be read',
 			read: function () use ($user, $l10n): ?array {
 				$context = $this->reader->contextFor(user: $user);
@@ -216,7 +216,7 @@ class FirstTodayHeadReads {
 	 * @spec openspec/specs/bpv/spec.md#requirement-the-bpv-begeleiders-today-gathers-her-students
 	 */
 	public function hoursPerCompanyFor(IUser $user): ?array {
-		return $this->guarded(
+		return $this->loggedRead(
 			failure: 'The BPV hours on Today could not be read',
 			read: function () use ($user): ?array {
 				$context = $this->reader->contextFor(user: $user);
