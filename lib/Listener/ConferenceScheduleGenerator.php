@@ -81,7 +81,7 @@ use Psr\Log\LoggerInterface;
  */
 class ConferenceScheduleGenerator implements IEventListener {
 
-	use ListenerReads;
+	use ListenerObjectAccess;
 
 	private const LEARNIQ_REGISTER = 'learniq';
 	private const CONFERENCE_ROUND_SCHEMA = 'conference-round';

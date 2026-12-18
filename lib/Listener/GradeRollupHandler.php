@@ -52,9 +52,6 @@ use OCA\Learniq\Service\GradeNotice;
 use OCA\Learniq\Service\SubjectStandingReader;
 use OCA\Learniq\Support\FindOrNull;
 use OCA\OpenRegister\Event\ObjectTransitionedEvent;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\EventDispatcher\Event;
@@ -71,6 +68,8 @@ use Throwable;
  */
 class GradeRollupHandler implements IEventListener {
 	use FindOrNull;
+	use ListenerReads;
+	use ProgrammeLookup;
 
 	private const LEARNIQ_REGISTER = 'learniq';
 	private const GRADE_ENTRY_SCHEMA = 'grade-entry';
@@ -88,7 +87,7 @@ class GradeRollupHandler implements IEventListener {
 	 * @param GradeFormulaEvaluatorInterface $evaluator Formula evaluation engine.
 	 * @param GradeVisibilityResolverInterface $visibilityResolver Scheduled-visibility-window resolver.
 	 * @param ITimeFactory $timeFactory NC time source (injectable "now" for tests).
-	 * @param ListenerSchemaResolverInterface $schemas Resolves the transition event's register and schema ids to slugs.
+	 * @param ListenerSchemaResolverInterface $schemaResolver Resolves the transition event's register and schema ids to slugs.
 	 * @param LoggerInterface        $logger  Logs a roll-up that failed.
 	 *
 	 * @return void
@@ -98,7 +97,7 @@ class GradeRollupHandler implements IEventListener {
 		private readonly GradeFormulaEvaluatorInterface $evaluator,
 		private readonly GradeVisibilityResolverInterface $visibilityResolver,
 		private readonly ITimeFactory $timeFactory,
-		private readonly ListenerSchemaResolverInterface $schemas,
+		private readonly ListenerSchemaResolverInterface $schemaResolver,
 		private readonly LoggerInterface $logger=new NullLogger(),
 	) {
 	}//end __construct()
@@ -115,7 +114,7 @@ class GradeRollupHandler implements IEventListener {
 	#[\Override]
 	public function handle(Event $event): void {
 		if (($event instanceof ObjectTransitionedEvent) === false
-			|| $this->schemas->eventRegister(event: $event) !== self::LEARNIQ_REGISTER
+			|| $this->schemaResolver->eventRegister(event: $event) !== self::LEARNIQ_REGISTER
 		) {
 			return;
 		}
@@ -143,14 +142,14 @@ class GradeRollupHandler implements IEventListener {
 	 * @return void
 	 */
 	private function rollUpAfter(ObjectTransitionedEvent $event): void {
-		if ($this->schemas->eventSchema(event: $event) === self::GRADE_ENTRY_SCHEMA
+		if ($this->schemaResolver->eventSchema(event: $event) === self::GRADE_ENTRY_SCHEMA
 			&& $event->getTo() === 'published'
 		) {
 			$this->handleGradeEntryPublished(event: $event);
 			return;
 		}
 
-		if ($this->schemas->eventSchema(event: $event) === self::ASSESSMENT_RESULT_SCHEMA
+		if ($this->schemaResolver->eventSchema(event: $event) === self::ASSESSMENT_RESULT_SCHEMA
 			&& $event->getTo() === 'graded'
 		) {
 			$this->handleAssessmentResultGraded(event: $event);
@@ -233,10 +232,7 @@ class GradeRollupHandler implements IEventListener {
 
 		$visibleFrom = $resolved->format(\DATE_ATOM);
 
-		$this->objectService->saveObject(
-			object: array_merge($entry, ['visibleFrom' => $visibleFrom]),
-			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: self::LEARNIQ_REGISTER, schema: self::GRADE_ENTRY_SCHEMA))
-		);
+		$this->saveRow(object: array_merge($entry, ['visibleFrom' => $visibleFrom]), register: self::LEARNIQ_REGISTER, schema: self::GRADE_ENTRY_SCHEMA);
 
 		return $visibleFrom;
 	}//end resolveAndPersistVisibleFrom()
@@ -252,12 +248,7 @@ class GradeRollupHandler implements IEventListener {
 	 */
 	private function fetchGradeVisibilityPolicy(string $curriculumPlanId): ?array {
 		// A system read: the publishing teacher may not read the plan (D9).
-		$find = fn () => $this->objectService
-			->find(
-				id: $curriculumPlanId,
-				options: new ObjectFindOptions(register: self::LEARNIQ_REGISTER, schema: self::CURRICULUM_PLAN_SCHEMA),
-				_rbac: false
-			);
+		$find = fn () => $this->findEntityUnchecked(register: self::LEARNIQ_REGISTER, schema: self::CURRICULUM_PLAN_SCHEMA, id: $curriculumPlanId);
 		$plan = $this->findOrNull(find: $find);
 		if ($plan === null) {
 			return null;
@@ -326,10 +317,7 @@ class GradeRollupHandler implements IEventListener {
 		$standing = new SubjectStandingReader(objectService: $this->objectService, logger: $this->logger);
 		$data = $standing->stamp(finalGrade: $data, entry: $entry);
 
-		$this->objectService->saveObject(
-			object: $data,
-			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: self::LEARNIQ_REGISTER, schema: self::FINAL_GRADE_SCHEMA))
-		);
+		$this->saveRow(object: $data, register: self::LEARNIQ_REGISTER, schema: self::FINAL_GRADE_SCHEMA);
 
 		$standing->retireOthersQuietly(learnerId: $learnerId, courseId: ($data['courseId'] ?? null), curriculumPlanId: $curriculumPlanId);
 
@@ -379,12 +367,7 @@ class GradeRollupHandler implements IEventListener {
 		}
 
 		// A system read: the publishing teacher may not read the scale.
-		$find = fn () => $this->objectService
-			->find(
-				id: $scaleId,
-				options: new ObjectFindOptions(register: self::LEARNIQ_REGISTER, schema: self::GRADE_SCALE_SCHEMA),
-				_rbac: false
-			);
+		$find = fn () => $this->findEntityUnchecked(register: self::LEARNIQ_REGISTER, schema: self::GRADE_SCALE_SCHEMA, id: $scaleId);
 		return (string) ($this->findRowOrNull(find: $find)['kind'] ?? '');
 	}//end scaleKind()
 
@@ -420,71 +403,6 @@ class GradeRollupHandler implements IEventListener {
 		return $existing[0]->jsonSerialize();
 
 	}//end storedFinalGrade()
-
-	/**
-	 * The Programme a final grade belongs to: the one whose curriculum plan it
-	 * was computed from. The programme KPI filters FinalGrade on programmeId,
-	 * so a roll-up that never wrote it left every programme at zero. A plan no
-	 * programme uses keeps what the row had (null for a course-level grade).
-	 *
-	 * @param string $curriculumPlanId Plan UUID.
-	 * @param mixed $current The programmeId already on the row, if any.
-	 *
-	 * @return string|null The Programme UUID, or null.
-	 *
-	 * @spec openspec/specs/grading/spec.md#requirement-the-final-grade-roll-up-writes-the-programme-it-belongs-to
-	 */
-	private function programmeFor(string $curriculumPlanId, mixed $current): ?string {
-		return (new ProgrammeRefs())->resolve(
-			fromPlan: $this->planProgrammeId(curriculumPlanId: $curriculumPlanId),
-			current: $current
-		);
-	}//end programmeFor()
-
-	/**
-	 * The id of the programme that uses a curriculum plan, or null.
-	 *
-	 * @param string $curriculumPlanId The curriculum plan.
-	 *
-	 * @return string|null
-	 */
-	private function planProgrammeId(string $curriculumPlanId): ?string {
-		$programmes = $this->objectService->findAll($this->programmeQuery(curriculumPlanId: $curriculumPlanId));
-		if (empty($programmes) === true) {
-			return null;
-		}
-
-		return $this->programmeId(programme: $programmes[0]);
-	}//end planProgrammeId()
-
-	/**
-	 * The read for the programme that uses a curriculum plan.
-	 *
-	 * @param string $curriculumPlanId The curriculum plan.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private function programmeQuery(string $curriculumPlanId): array {
-		return [
-			'filters' => [
-				'register' => self::LEARNIQ_REGISTER,
-				'schema' => self::PROGRAMME_SCHEMA,
-				'curriculumPlanId' => $curriculumPlanId,
-			],
-			'limit' => 1,
-		];
-	}//end programmeQuery()
-
-	/**
-	 * A programme's id (or uuid) when it is a non-empty string, or null.
-	 *
-	 * @param mixed $programme The programme row or entity.
-	 *
-	 * @return string|null
-	 */
-	private function programmeId(mixed $programme): ?string {
-		return (new ProgrammeRefs())->idOf(programme: $programme);
-	}//end programmeId()
 
 	/**
 	 * Resolve LearnerProfile.parentIds and fire the gradePublished notification for each parent.
@@ -542,8 +460,7 @@ class GradeRollupHandler implements IEventListener {
 			// Write a lightweight, isolated notification record.
 			// The record has no id (fresh insert) and only the fields needed for the
 			// notification — it is NOT the GradeEntry object itself. Fixes #183.
-			$this->objectService->saveObject(
-				object: [
+			$this->saveRow(object: [
 					'event' => 'gradePublished',
 					'recipient' => $parentId,
 					'sourceId' => $sourceId,
@@ -562,9 +479,7 @@ class GradeRollupHandler implements IEventListener {
 						'sourceId' => $sourceId,
 						'idempotencyKey' => $sourceId . '-parent-' . $parentId,
 					],
-				],
-				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: self::LEARNIQ_REGISTER, schema: 'grade-notification'))
-			);
+				], register: self::LEARNIQ_REGISTER, schema: 'grade-notification');
 		}//end foreach
 
 	}//end fanOutParentNotifications()
@@ -644,12 +559,7 @@ class GradeRollupHandler implements IEventListener {
 			'lifecycle' => 'concept',
 		];
 
-		$saved = $this->objectService->saveObject(
-			object: $gradeEntry,
-			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: self::LEARNIQ_REGISTER, schema: self::GRADE_ENTRY_SCHEMA))
-		);
-
-		$savedData = $saved->jsonSerialize();
+		$savedData = $this->saveRowReturning(object: $gradeEntry, register: self::LEARNIQ_REGISTER, schema: self::GRADE_ENTRY_SCHEMA);
 
 		$gradeEntryId = $savedData['id'] ?? null;
 
@@ -658,9 +568,10 @@ class GradeRollupHandler implements IEventListener {
 		}
 
 		// Back-link the GradeEntry to the AssessmentResult.
-		$this->objectService->saveObject(
+		$this->saveRow(
 			object: array_merge($result, ['gradeEntryId' => $gradeEntryId]),
-			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: self::LEARNIQ_REGISTER, schema: self::ASSESSMENT_RESULT_SCHEMA))
+			register: self::LEARNIQ_REGISTER,
+			schema: self::ASSESSMENT_RESULT_SCHEMA
 		);
 
 	}//end handleAssessmentResultGraded()

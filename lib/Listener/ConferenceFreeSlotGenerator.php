@@ -68,7 +68,7 @@ use Throwable;
  */
 class ConferenceFreeSlotGenerator implements IEventListener {
 
-	use ListenerReads;
+	use ListenerObjectAccess;
 
 	private const REGISTER = 'learniq';
 

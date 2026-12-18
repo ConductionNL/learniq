@@ -60,7 +60,7 @@ use Psr\Log\LoggerInterface;
  */
 class ReportCardPublishHandler implements IEventListener {
 
-	use ListenerReads;
+	use ListenerObjectAccess;
 
 	private const LEARNIQ_REGISTER = 'learniq';
 	private const REPORT_CARD_SCHEMA = 'report-card';
