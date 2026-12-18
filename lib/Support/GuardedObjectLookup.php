@@ -64,7 +64,7 @@ trait GuardedObjectLookup {
 	}//end resolveObject()
 
 	/**
-	 * Normalise an ObjectService result (array or ObjectEntity) to a plain array.
+	 * Normalise an ObjectService result (array or ObjectEntity) to a plain array, `[]` for anything else.
 	 *
 	 * @param mixed $object The result row.
 	 *
@@ -77,7 +77,14 @@ trait GuardedObjectLookup {
 			return $object;
 		}
 
-		return $object->jsonSerialize();
+		if (is_object($object) === true && method_exists($object, 'jsonSerialize') === true) {
+			$row = $object->jsonSerialize();
+			if (is_array($row) === true) {
+				return $row;
+			}
+		}
+
+		return [];
 	}//end toArray()
 
 	/**

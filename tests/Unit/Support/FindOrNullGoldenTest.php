@@ -118,7 +118,7 @@ class FindOrNullGoldenTest extends TestCase {
 			'ComplianceRollupController::assignRegulation' => [ComplianceRollupController::class, 'assignRegulation', ['id' => self::ID]],
 			'CredentialEuropassController::read' => [CredentialEuropassController::class, 'read', $byId],
 			'LeaderboardController::fetchObject' => [LeaderboardController::class, 'fetchObject', $byId],
-			'LessonNextStepController::read' => [LessonNextStepController::class, 'read', $byId],
+			'LessonNextStepController::resolveObject' => [LessonNextStepController::class, 'resolveObject', $byId],
 			'LessonReleaseController::resolveObject' => [LessonReleaseController::class, 'resolveObject', $byId],
 			'PeerReviewController::fetchObject' => [PeerReviewController::class, 'fetchObject', $byId],
 			'SubmissionMarkController::read' => [SubmissionMarkController::class, 'read', $byId],
