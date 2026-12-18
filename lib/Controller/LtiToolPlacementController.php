@@ -35,7 +35,7 @@ declare(strict_types=1);
 namespace OCA\Learniq\Controller;
 
 use OCA\Learniq\Kernel\AppIdentity;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use OCA\Learniq\Listener\ListenerObjectAccess;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -57,6 +57,8 @@ use Throwable;
  * @spec openspec/specs/course-management/spec.md#requirement-lessonplayer-delegates-the-lti-launch-to-integriq-through-a-typed-event
  */
 class LtiToolPlacementController extends Controller {
+
+	use ListenerObjectAccess;
 
 	/**
 	 * Integriq's launch event (ADR-041), named by string.
@@ -366,16 +368,10 @@ class LtiToolPlacementController extends Controller {
 	 */
 	private function findObject(string $id, string $schema): ?array {
 		try {
-			$object = $this->objectService->find(id: $id, options: new ObjectFindOptions(register: self::LEARNIQ_REGISTER, schema: $schema));
+			return $this->findRow(register: self::LEARNIQ_REGISTER, schema: $schema, id: $id);
 		} catch (Throwable $e) {
 			return null;
 		}
-
-		if ($object === null) {
-			return null;
-		}
-
-		return $object->jsonSerialize();
 	}//end findObject()
 
 	/**
