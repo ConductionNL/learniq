@@ -30,17 +30,15 @@ declare(strict_types=1);
 namespace OCA\Learniq\Listener;
 
 use OCA\Learniq\Bpv\PlacementPhase;
+use OCA\Learniq\Bpv\PlacementVisits;
 use OCA\Learniq\Kernel\Contracts\ListenerSchemaResolverInterface;
-use OCA\Learniq\Support\SerialisedRow;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
-use OCA\OpenRegister\Service\ObjectService;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use OCP\IUserSession;
-use Psr\Log\LoggerInterface;
 use Throwable;
 
 /**
@@ -67,35 +65,23 @@ class BpvPlacementPhaseStamp implements IEventListener {
 	use ListenerClock;
 
 	/**
-	 * The register.
-	 */
-	private const REGISTER = 'learniq';
-
-	/**
 	 * The placement schema.
 	 */
 	private const PLACEMENT_SCHEMA = 'bpv-placement';
 
 	/**
-	 * The visit schema.
-	 */
-	private const VISIT_SCHEMA = 'bpv-visit';
-
-	/**
 	 * Constructor.
 	 *
 	 * @param ListenerSchemaResolverInterface $schemaResolver Tells a placement from other objects.
-	 * @param ObjectService                   $objectService  Reads the placement's visits.
+	 * @param PlacementVisits                 $visits         Reads the placement's visits.
 	 * @param ITimeFactory                    $timeFactory    The server's clock.
 	 * @param IUserSession                    $userSession    Who moves a card.
-	 * @param LoggerInterface                 $logger         Reports a visit lookup that failed.
 	 */
 	public function __construct(
 		private readonly ListenerSchemaResolverInterface $schemaResolver,
-		private readonly ObjectService $objectService,
+		private readonly PlacementVisits $visits,
 		private readonly ITimeFactory $timeFactory,
 		private readonly IUserSession $userSession,
-		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
 
@@ -120,7 +106,7 @@ class BpvPlacementPhaseStamp implements IEventListener {
 		}
 
 		$payload = array_merge(($entity->getObject() ?? []), $event->getModifiedData());
-		$visits  = $this->visits(placementId: (string) ($entity->getUuid() ?? ''));
+		$visits  = $this->visits->forPlacement(placementId: (string) ($entity->getUuid() ?? ''));
 		if ($visits === null) {
 			return;
 		}
@@ -173,44 +159,6 @@ class BpvPlacementPhaseStamp implements IEventListener {
 		return $stamp;
 
 	}//end stamp()
-
-	/**
-	 * The placement's visits, or null when they could not be read (the stored phase then stays).
-	 *
-	 * @param string $placementId The placement id ('' for a new placement).
-	 *
-	 * @return array<int, array<string, mixed>>|null The visits.
-	 */
-	private function visits(string $placementId): ?array {
-		if ($placementId === '') {
-			return [];
-		}
-
-		try {
-			$found = $this->objectService->findAll(
-				config: [
-					'filters' => ['register' => self::REGISTER, 'schema' => self::VISIT_SCHEMA, 'bpvPlacementId' => $placementId],
-					'limit' => 200,
-				],
-				_rbac: false,
-				_multitenancy: false
-			);
-		} catch (Throwable $exception) {
-			$this->logger->warning(
-				'[BpvPlacementPhaseStamp] Could not read the visits of placement {id}: {msg}',
-				['id' => $placementId, 'msg' => $exception->getMessage()]
-			);
-			return null;
-		}
-
-		$rows = [];
-		foreach ($found as $object) {
-			$rows[] = (new SerialisedRow())->asArray(object: $object);
-		}
-
-		return $rows;
-
-	}//end visits()
 
 	/**
 	 * Whether the entity is a placement.
