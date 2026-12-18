@@ -1,0 +1,110 @@
+<?php
+
+/**
+ * Learniq listener reads
+ *
+ * The reads an object listener shares: the schema slug of the entity being
+ * written, and one object of the learniq register as a row.
+ *
+ * @category Listener
+ * @package  OCA\Learniq\Listener
+ *
+ * @author    Conduction Development Team <dev@conductio.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ *
+ * @version GIT: <git-id>
+ *
+ * @link https://conduction.nl
+ *
+ * @spec exclude shared listener helper: it carries the guard reading of the callers' own specs and adds no behaviour of its own
+ */
+
+declare(strict_types=1);
+
+namespace OCA\Learniq\Listener;
+
+use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use Throwable;
+
+/**
+ * For a listener that holds `$this->schemaResolver`, `$this->objectService` and `$this->logger`.
+ *
+ * @spec exclude shared listener helper: it carries the guard reading of the callers' own specs and adds no behaviour of its own
+ */
+trait ListenerReads {
+
+	/**
+	 * The schema slug of the entity being written, or '' when it cannot be known.
+	 *
+	 * Not knowing the schema is not knowing it is ours: never break another
+	 * app's writes.
+	 *
+	 * @param ObjectEntity $entity The object being written.
+	 *
+	 * @return string
+	 *
+	 * @spec exclude shared listener helper: it carries the guard reading of the callers' own specs and adds no behaviour of its own
+	 */
+	private function guardSlugOrEmpty(ObjectEntity $entity): string {
+		try {
+			return (string)$this->schemaResolver->guardSchemaSlug(entity: $entity);
+		} catch (Throwable) {
+			return '';
+		}
+	}//end guardSlugOrEmpty()
+
+	/**
+	 * One object of a register as a row, with the caller's rights, or null.
+	 *
+	 * @param string $register Register slug.
+	 * @param string $schema   Schema slug.
+	 * @param string $id       Object uuid.
+	 *
+	 * @return array<string,mixed>|null
+	 *
+	 * @spec exclude shared listener helper: it carries the guard reading of the callers' own specs and adds no behaviour of its own
+	 */
+	private function findRow(string $register, string $schema, string $id): ?array {
+		$object = $this->objectService->find(id: $id, options: new ObjectFindOptions(register: $register, schema: $schema));
+		if ($object === null) {
+			return null;
+		}
+
+		return (array)$object->jsonSerialize();
+	}//end findRow()
+
+	/**
+	 * One object of a register as a row without the caller's RBAC: the check
+	 * itself decides, so an unreadable object is refused, not crashed.
+	 *
+	 * @param string $register Register slug.
+	 * @param string $schema   Schema slug.
+	 * @param string $id       Object uuid.
+	 * @param string $label    The listener's name for the log line.
+	 *
+	 * @return array<string,mixed>|null The row, or null when it cannot be read.
+	 *
+	 * @spec exclude shared listener helper: it carries the guard reading of the callers' own specs and adds no behaviour of its own
+	 */
+	private function findRowUnchecked(string $register, string $schema, string $id, string $label): ?array {
+		try {
+			$object = $this->objectService->find(id: $id, options: new ObjectFindOptions(register: $register, schema: $schema), _rbac: false);
+		} catch (Throwable $exception) {
+			$this->logger->debug(
+				'[' . $label . '] {schema} {id} not readable: {msg}',
+				['schema' => $schema, 'id' => $id, 'msg' => $exception->getMessage()]
+			);
+			return null;
+		}
+
+		if ($object === null) {
+			return null;
+		}
+
+		return (array)$object->jsonSerialize();
+	}//end findRowUnchecked()
+}//end trait
