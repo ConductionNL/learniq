@@ -43,6 +43,7 @@ use RuntimeException;
  * @uses   \OCA\Learniq\Listener\WrittenObject
  */
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Learniq\Listener\ListenerReads::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Learniq\Listener\ListenerObjectAccess::class)]
 class PortfolioEntryOwnershipListenerTest extends TestCase {
 
 	/**

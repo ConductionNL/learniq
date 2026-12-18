@@ -99,6 +99,7 @@ use OCA\Learniq\Tests\Support\LegacyObjectArgs;
  * @uses   \OCA\Learniq\Support\SerialisedRow
  */
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Learniq\Listener\ListenerReads::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Learniq\Listener\ListenerObjectAccess::class)]
 class FindOrNullGoldenTest extends TestCase {
 
 	private const GOLDEN = __DIR__ . '/golden/FindOrNull.json';
