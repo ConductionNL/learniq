@@ -1,0 +1,76 @@
+<?php
+
+/**
+ * Learniq save in schema
+ *
+ * Saves one OpenRegister object into a register and schema, so a controller
+ * does not need the object save options and find target types itself.
+ *
+ * @category Support
+ * @package  OCA\Learniq\Support
+ *
+ * @author    Conduction Development Team <dev@conductio.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ *
+ * @version GIT: <git-id>
+ *
+ * @link https://conduction.nl
+ *
+ * @spec exclude shared save helper: it carries the write of the callers' own specs and adds no behaviour of its own
+ */
+
+declare(strict_types=1);
+
+namespace OCA\Learniq\Support;
+
+use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+
+/**
+ * For a class that holds `$this->objectService`.
+ *
+ * @spec exclude shared save helper: it carries the write of the callers' own specs and adds no behaviour of its own
+ */
+trait SavesInSchema {
+
+	/**
+	 * Save an object into a register and schema, keeping the caller's RBAC.
+	 *
+	 * @param array<string, mixed> $object   The object data.
+	 * @param string               $register Register slug.
+	 * @param string               $schema   Schema slug.
+	 *
+	 * @return ObjectEntity The saved object.
+	 *
+	 * @spec exclude shared save helper: it carries the write of the callers' own specs and adds no behaviour of its own
+	 */
+	private function saveInSchema(array $object, string $register, string $schema): ObjectEntity {
+		return $this->objectService->saveObject(
+			object: $object,
+			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $register, schema: $schema))
+		);
+	}//end saveInSchema()
+
+	/**
+	 * Save an object into a register and schema without the caller's RBAC.
+	 *
+	 * @param array<string, mixed> $object   The object data.
+	 * @param string               $register Register slug.
+	 * @param string               $schema   Schema slug.
+	 *
+	 * @return ObjectEntity The saved object.
+	 *
+	 * @spec exclude shared save helper: it carries the write of the callers' own specs and adds no behaviour of its own
+	 */
+	private function saveInSchemaUnchecked(array $object, string $register, string $schema): ObjectEntity {
+		return $this->objectService->saveObject(
+			object: $object,
+			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $register, schema: $schema)),
+			_rbac: false
+		);
+	}//end saveInSchemaUnchecked()
+}//end trait
