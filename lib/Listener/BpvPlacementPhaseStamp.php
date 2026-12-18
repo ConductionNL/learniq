@@ -29,7 +29,6 @@ declare(strict_types=1);
 
 namespace OCA\Learniq\Listener;
 
-use DateTimeImmutable;
 use OCA\Learniq\Bpv\PlacementPhase;
 use OCA\Learniq\Kernel\Contracts\ListenerSchemaResolverInterface;
 use OCA\Learniq\Support\SerialisedRow;
@@ -64,6 +63,8 @@ use Throwable;
  * @template-implements IEventListener<Event>
  */
 class BpvPlacementPhaseStamp implements IEventListener {
+
+	use ListenerClock;
 
 	/**
 	 * The register.
@@ -141,7 +142,7 @@ class BpvPlacementPhaseStamp implements IEventListener {
 	 */
 	public function stamp(array $payload, array $visits, array $sent): array {
 		$phases  = new PlacementPhase();
-		$today   = (new DateTimeImmutable())->setTimestamp($this->timeFactory->getTime())->setTime(0, 0);
+		$today   = $this->clockNow()->setTime(0, 0);
 		$derived = $phases->derive(placement: $payload, visits: $visits, today: $today);
 		$facts   = $phases->factsKey(placement: $payload, visits: $visits);
 		$stamp   = $derived + ['phaseOverride' => null, 'phaseMoves' => array_values((array) ($payload['phaseMoves'] ?? []))];
@@ -156,7 +157,7 @@ class BpvPlacementPhaseStamp implements IEventListener {
 			$override = [
 				'phase' => $override['phase'],
 				'movedBy' => (string) ($this->userSession->getUser()?->getUID() ?? ''),
-				'movedAt' => (new DateTimeImmutable())->setTimestamp($this->timeFactory->getTime())->format('c'),
+				'movedAt' => $this->clockNow()->format('c'),
 				'factsKey' => $facts,
 			];
 			$stamp['phaseMoves'][] = array_diff_key($override, ['factsKey' => true]) + ['from' => $derived['phase']];
