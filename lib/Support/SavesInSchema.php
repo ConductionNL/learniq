@@ -73,4 +73,24 @@ trait SavesInSchema {
 			_rbac: false
 		);
 	}//end saveInSchemaUnchecked()
+
+	/**
+	 * Save an object into a register and schema as the system: no RBAC and no multitenancy.
+	 *
+	 * @param array<string, mixed> $object   The object data.
+	 * @param string               $register Register slug.
+	 * @param string               $schema   Schema slug.
+	 *
+	 * @return ObjectEntity The saved object.
+	 *
+	 * @spec exclude shared save helper: it carries the write of the callers' own specs and adds no behaviour of its own
+	 */
+	private function saveInSchemaAsSystem(array $object, string $register, string $schema): ObjectEntity {
+		return $this->objectService->saveObject(
+			object: $object,
+			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $register, schema: $schema)),
+			_rbac: false,
+			_multitenancy: false
+		);
+	}//end saveInSchemaAsSystem()
 }//end trait

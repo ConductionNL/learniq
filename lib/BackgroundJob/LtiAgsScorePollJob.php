@@ -66,9 +66,8 @@ namespace OCA\Learniq\BackgroundJob;
 use OCA\Learniq\Kernel\AppIdentity;
 use OCA\Learniq\Kernel\Contracts\LtiAgsPullClientInterface;
 use OCA\Learniq\Support\ObjectRow;
+use OCA\Learniq\Support\SavesInSchema;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\IJob;
@@ -86,6 +85,8 @@ use Throwable;
  * @spec openspec/changes/archive/2026-07-13-lti-tool-placement/tasks.md#task-4.1
  */
 class LtiAgsScorePollJob extends TimedJob {
+
+	use SavesInSchema;
 
 	/**
 	 * Default sweep interval in seconds (5 minutes) — matches OpenConnector's
@@ -268,7 +269,7 @@ class LtiAgsScorePollJob extends TimedJob {
 		// GradeEntry may only be created by teaching staff. Which grade is
 		// written is decided above (placement, line item, learner), not by the
 		// caller's rights.
-		$this->objectService->saveObject(
+		$this->saveInSchemaAsSystem(
 			object: $this->gradeEntryFor(
 				score: $score,
 				target: $target,
@@ -276,9 +277,8 @@ class LtiAgsScorePollJob extends TimedJob {
 				placementId: $placementId,
 				resultId: $resultId
 			),
-			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: self::LEARNIQ_REGISTER, schema: self::GRADE_ENTRY_SCHEMA)),
-			_rbac: false,
-			_multitenancy: false
+			register: self::LEARNIQ_REGISTER,
+			schema: self::GRADE_ENTRY_SCHEMA
 		);
 
 		return true;
