@@ -21,6 +21,8 @@ use OCA\Learniq\Service\Attendance\TodayState;
 use OCA\Learniq\Service\Attendance\TodayStateService;
 use OCA\Learniq\Service\Pupil\NextStep;
 use OCA\Learniq\Service\Pupil\PupilPage;
+use OCA\Learniq\Service\Pupil\PupilPageFigures;
+use OCA\Learniq\Service\Pupil\PupilPagePeople;
 use OCA\Learniq\Service\Pupil\PupilPageReader;
 use OCA\Learniq\Service\Pupil\PupilWorkReader;
 use OCA\Learniq\Service\Pupil\PupilPageService;
@@ -86,12 +88,16 @@ class PupilPageServiceTest extends TestCase {
 			access: $this->access,
 			todayStates: $this->todayStates,
 			reader: $this->reader,
-			work: $this->work,
-			nextStep: new NextStep(),
-			userManager: $this->userManager,
-			time: $time,
-			l10n: $l10n,
-			schoolYear: $schoolYear
+			figures: new PupilPageFigures(reader: $this->reader, work: $this->work, l10n: $l10n, schoolYear: $schoolYear),
+			people: new PupilPagePeople(
+				reader: $this->reader,
+				work: $this->work,
+				nextStep: new NextStep(),
+				userManager: $this->userManager,
+				time: $time,
+				l10n: $l10n
+			),
+			l10n: $l10n
 		);
 	}//end service()
 
