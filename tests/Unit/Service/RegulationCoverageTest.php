@@ -246,4 +246,43 @@ class RegulationCoverageTest extends TestCase {
 		self::assertSame(array_sum(array_column($departments, 'covered')), array_sum(array_column($rules, 'covered')));
 		self::assertSame(array_sum(array_column($departments, 'excused')), array_sum(array_column($rules, 'excused')));
 	}//end testTheTotalsMatchTheDepartmentRollUp()
+
+	/**
+	 * A rule in draft has no coverage row; once published it gets its own.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/compliance-rule-coverage/spec.md#scenario-a-draft-rule-does-not-count
+	 */
+	public function testADraftRuleDoesNotCount(): void {
+		$this->store['regulation'][] = ['id' => 'reg-bhv-draft', 'slug' => 'BHV-DRAFT', 'name' => 'BHV draft', 'audienceScope' => 'all-employees', 'lifecycle' => 'draft'];
+
+		$slugs = array_column($this->coverage(covered: ['ann|BHV-DRAFT'])->byRegulation(now: self::today()), 'slug');
+
+		self::assertNotContains('BHV-DRAFT', $slugs);
+		self::assertNotContains('NEW', $slugs);
+	}//end testADraftRuleDoesNotCount()
+
+	/**
+	 * Publishing a rule gives it its own coverage row on the compliance page.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/compliance-rule-coverage/spec.md#scenario-a-new-rule-is-published
+	 */
+	public function testANewRuleIsPublished(): void {
+		$this->store['regulation'][] = ['id' => 'reg-cbw', 'slug' => 'CBW', 'name' => 'Cyberbeveiligingswet', 'audienceScope' => 'all-employees', 'lifecycle' => 'draft'];
+		$before = array_column($this->coverage(covered: [])->byRegulation(now: self::today()), null, 'slug');
+		self::assertArrayNotHasKey('CBW', $before);
+
+		$last = array_key_last($this->store['regulation']);
+		$this->store['regulation'][$last]['lifecycle'] = 'published';
+		$after = array_column($this->coverage(covered: ['ann|CBW'])->byRegulation(now: self::today()), null, 'slug');
+
+		self::assertSame(
+			['id' => 'reg-cbw', 'slug' => 'CBW', 'name' => 'Cyberbeveiligingswet', 'inScope' => 4, 'covered' => 1, 'excused' => 0, 'coveragePercent' => 25.0, 'rag' => 'red'],
+			$after['CBW']
+		);
+		self::assertCount(count($before) + 1, $after);
+	}//end testANewRuleIsPublished()
 }//end class
