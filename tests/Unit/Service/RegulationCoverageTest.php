@@ -163,6 +163,38 @@ class RegulationCoverageTest extends TestCase {
 	}//end testAnOfficerComparesAllRules()
 
 	/**
+	 * A rule with its own stricter limits turns amber where a rule with the
+	 * defaults is still green: 92% is amber against 90/98 and green against
+	 * 70/90.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/compliance-rule-coverage/spec.md#scenario-a-strict-rule-turns-amber-sooner
+	 */
+	public function testAStrictRuleTurnsAmberSooner(): void {
+		$this->store['learner-profile'] = [];
+		$covered = [];
+		for ($i = 1; $i <= 25; $i++) {
+			$this->store['learner-profile'][] = ['id' => "p-$i", 'ncUserId' => "u$i", 'department' => 'Operations', 'roles' => ['learner'], 'lifecycle' => 'active'];
+			if ($i <= 23) {
+				$covered[] = "u$i|NIS2";
+				$covered[] = "u$i|AVG";
+			}
+		}
+
+		$this->store['regulation'] = [
+			['id' => 'reg-nis', 'slug' => 'NIS2', 'name' => 'Cyberbeveiligingswet', 'audienceScope' => 'all-employees', 'lifecycle' => 'published', 'ragRedThreshold' => 90, 'ragAmberThreshold' => 98],
+			['id' => 'reg-avg', 'slug' => 'AVG', 'name' => 'AVG', 'audienceScope' => 'all-employees', 'lifecycle' => 'published'],
+		];
+		$this->store['regulation-exemption'] = [];
+
+		$bySlug = array_column($this->coverage(covered: $covered)->byRegulation(now: self::today()), null, 'slug');
+
+		self::assertSame([92.0, 'amber'], [$bySlug['NIS2']['coveragePercent'], $bySlug['NIS2']['rag']]);
+		self::assertSame([92.0, 'green'], [$bySlug['AVG']['coveragePercent'], $bySlug['AVG']['rag']]);
+	}//end testAStrictRuleTurnsAmberSooner()
+
+	/**
 	 * A rule that reaches nobody shows zero in scope and no percentage or RAG.
 	 *
 	 * @return void
