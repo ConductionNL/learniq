@@ -134,6 +134,8 @@ for this learner — nullable and independent of `learningPlanId`, since a reque
 
 #### Scenario: SupportRequest raised from a GroupPlanSubgroup carries its origin, independent of any LearningPlan link
 
+<!-- @e2e exclude covered by GroepsplanRegisterTest::testSupportRequestOriginGroupPlanSubgroupIdIsAdditiveAndIndependent (phpunit) -->
+
 - **GIVEN** a learner with no `LearningPlan` but who is a member of a `GroupPlanSubgroup`
 - **WHEN** a coordinator raises a `SupportRequest` for that learner from the subgroup context
 - **THEN** the `SupportRequest` is created with `originGroupPlanSubgroupId` set and `learningPlanId` left
@@ -148,6 +150,8 @@ from it. When a `LearningPlan` exists, the `SupportRequest` MUST link to it; whe
 field MUST be nullable and the request MUST still be creatable.
 
 #### Scenario: SupportRequest created without a prior LearningPlan
+
+<!-- @e2e exclude covered by GroepsplanRegisterTest::testSupportRequestOriginGroupPlanSubgroupIdIsAdditiveAndIndependent (phpunit) -->
 
 - **GIVEN** a pupil with no existing `LearningPlan`
 - **WHEN** a coordinator raises a `SupportRequest` from the pupil's dossier
@@ -197,6 +201,8 @@ auto-approves, auto-rejects, or predicts the SWV's decision — the SWV is the s
 spec only records the externally-issued outcome.
 
 #### Scenario: TLV decision recorded with validity period
+
+<!-- @e2e exclude covered by ZorgvraagSwvTlvChainRegisterTest::testTlvApplicationDecideTransitionHasNoAdjudicationGuard (phpunit) -->
 
 - **GIVEN** a `TlvApplication` in `under-review`
 - **WHEN** the coordinator records the SWV's decision as `approved` with a `validFrom`/`validUntil` and
@@ -256,6 +262,8 @@ required signatures.
   `waiverReason` is supplied
 
 #### Scenario: Deliberation records the pupil's own statement independently of parent consent
+
+<!-- @e2e exclude covered by ZorgvraagSwvTlvChainRegisterTest::testPupilVoicePropertyShape (phpunit) -->
 
 - **GIVEN** a `DeliberationRecord` for a pupil old enough to be heard directly
 - **WHEN** the pupil is consulted separately from their parents
