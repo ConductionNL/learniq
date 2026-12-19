@@ -594,6 +594,8 @@ terminal state.
 
 #### Scenario: A fully-supported package resolves to succeeded
 
+<!-- @e2e exclude covered by CoursePackageImportReporterTest::testPersistReportSucceededWhenEverythingImported (phpunit) -->
+
 - **GIVEN** a Common Cartridge package containing only resource types this importer fully supports
 - **WHEN** the package is imported
 - **THEN** every entry has `outcome: imported`, `resourcesDegraded` and `resourcesDropped` are both `0`, and
