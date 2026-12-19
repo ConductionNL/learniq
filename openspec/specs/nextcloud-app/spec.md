@@ -307,6 +307,9 @@ Every `workspace.segment` gate MUST keep `corporate` visible, because `corporate
 The setup wizard's segment step MUST tell the admin that the app shows the menus that fit the chosen kind, with a Dutch catalogue entry.
 
 #### Scenario: Reading the segment step
+
+<!-- @e2e exclude covered by tests/unit-js/setupSteps.test.mjs 'the segment step says the menus follow the answer' (node unit test, npm run test:js-unit) -->
+
 - **GIVEN** the setup wizard's `segment` step
 - **WHEN** its body is read in English or Dutch
 - **THEN** it says the app shows the menus that fit the choice, and that the choice can change later under App settings
@@ -500,6 +503,9 @@ Every surface of the school-only groups MUST carry `visibleIf: {"workspace.chose
 With `runtime.workspace.segment` `corporate` and `runtime.workspace.chosenSegment` `null`, every surface MUST show for an admin, as before this change. Every `workspace.chosenSegment` predicate MUST use only `notIn` with known segment codes, so a `null` value always passes, and every `workspace.segment` gate MUST keep `corporate`. `npm run check:menu-role-gates` MUST fail when either rule breaks, on menu entries and on landing and reports cards alike.
 
 #### Scenario: An existing install after the upgrade
+
+<!-- @e2e exclude covered by tests/unit-js/segmentMenuGates.test.mjs 'an install that never chose sees every surface (no behaviour change)' (node unit test, npm run test:js-unit) -->
+
 - **GIVEN** `runtime.workspace.segment` is `corporate` and `runtime.workspace.chosenSegment` is `null`
 - **WHEN** every menu entry, landing card and reports card is evaluated for an admin
 - **THEN** every one shows
@@ -622,6 +628,9 @@ Once an admin chose Company as the kind of organisation, the app MUST hide the s
 - **THEN** the BSA and subject choice entries render as before
 
 #### Scenario: A university
+
+<!-- @e2e exclude covered by tests/unit-js/segmentMenuGates.test.mjs 'BPV is for MBO and installs that never chose; BSA for higher education only (D34)' (node unit test, npm run test:js-unit) -->
+
 - **GIVEN** the chosen segment is `he`
 - **WHEN** the menu is built
 - **THEN** the BSA and subject choice entries render
