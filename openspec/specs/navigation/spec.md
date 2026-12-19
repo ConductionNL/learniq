@@ -383,6 +383,9 @@ learniq MUST build a simple structure and a full structure from the same manifes
 - **AND** the menu MUST count 108 entries: 100 in the main list, 4 in the footer and 4 in settings
 
 #### Scenario: Every page keeps its route
+
+<!-- @e2e exclude covered by tests/unit-js/structureProfile.test.mjs 'both profiles hold the same pages, and an overlay only appends' (node unit test, npm run test:js-unit) -->
+
 - **GIVEN** either structure
 - **WHEN** the manifest is built
 - **THEN** it MUST hold the same 350 pages, with the same ids, in the same order
@@ -408,6 +411,9 @@ In the simple structure the main menu MUST be flat and MUST sit under the captio
 - **THEN** it MUST show Dashboard, My learning, My timetable, Course catalogue, My learning record, Check in, My work groups, My evaluations, Optional lessons and Pick electives
 
 #### Scenario: No role goes over the ceiling in any segment
+
+<!-- @e2e exclude covered by tests/unit-js/structureProfile.test.mjs 'no role gets more than ten main entries, an administrator twelve, a flag two more' (node unit test, npm run test:js-unit) -->
+
 - **GIVEN** any primary role and any chosen segment, or none
 - **WHEN** the simple menu is built
 - **THEN** the role MUST see at most ten main entries, an administrator at most twelve
@@ -445,6 +451,9 @@ Every entry the full menu offers a role MUST, in the simple structure, be in the
 - **THEN** every page MUST equal the manifest's page
 
 #### Scenario: An unlinked entry is named
+
+<!-- @e2e exclude covered by tests/unit-js/structureProfile.test.mjs 'nothing the full menu offers a role is lost without being named' (node unit test, npm run test:js-unit) -->
+
 - **GIVEN** a role and an entry of the full menu that nothing in the simple structure links for that role
 - **WHEN** the test runs
 - **THEN** the entry MUST be in the list of unlinked entries for that role

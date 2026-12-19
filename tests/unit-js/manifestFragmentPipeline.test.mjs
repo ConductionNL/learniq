@@ -68,12 +68,13 @@ function findItem(items, id) {
 	return null
 }
 
-const built = (skip = []) =>
-	buildManifest(
+function built (skip = []) {
+  return buildManifest(
 		base(),
 		fragmentFiles(skip).map((f) => f.json),
 		layout(),
 	)
+}
 
 /**
  * @spec openspec/specs/navigation/spec.md#scenario-fragment-pipeline-collects-manifestd-files
@@ -85,7 +86,10 @@ test('every fragment in manifest.d reaches the effective manifest', () => {
 	const pageIds = new Set(manifest.pages.map((p) => p.id))
 	for (const { name, json } of files) {
 		for (const page of json.pages || []) {
-			assert.ok(pageIds.has(page.id), `${name}: page ${page.id} is in the effective manifest`)
+			assert.ok(
+				pageIds.has(page.id),
+				`${name}: page ${page.id} is in the effective manifest`,
+			)
 		}
 	}
 	// A leaf the base manifest does not declare is in the built menu: the menu
@@ -96,7 +100,10 @@ test('every fragment in manifest.d reaches the effective manifest', () => {
 		.flatMap((f) => menuIds(f.json.menu))
 		.filter((id) => !baseIds.has(id) && builtIds.has(id))
 	assert.ok(fromFragments.length > 10, 'menu entries come from the fragments')
-	assert.ok(builtIds.has('Dashboard'), 'the Dashboard entry from dashboard.json is in the menu')
+	assert.ok(
+		builtIds.has('Dashboard'),
+		'the Dashboard entry from dashboard.json is in the menu',
+	)
 })
 
 /**
@@ -115,8 +122,14 @@ test('an empty fragment list gives the base manifest menu unchanged', () => {
  * @spec openspec/specs/navigation/spec.md#scenario-buildmanifest-is-called-at-bootstrap
  */
 test('boot builds the manifest through one buildManifest call', () => {
-	const source = readFileSync(new URL('../../src/main.js', import.meta.url), 'utf8')
-	assert.match(source, /import\s*\{[^}]*\bbuildManifest\b[^}]*\}\s*from\s*'@conduction\/nextcloud-vue'/)
+	const source = readFileSync(
+		new URL('../../src/main.js', import.meta.url),
+		'utf8',
+	)
+	assert.match(
+		source,
+		/import\s*\{[^}]*\bbuildManifest\b[^}]*\}\s*from\s*'@conduction\/nextcloud-vue'/,
+	)
 	// main.js hands buildManifest to buildProfiledManifest and assembles the
 	// manifest nowhere else.
 	assert.equal((source.match(/buildProfiledManifest\(/g) || []).length, 1)
@@ -145,7 +158,10 @@ test('a relocation in menu-layout.json moves the entry, the base menu stays as d
 	assert.equal(layout().relocations.GroupTimetabling, 'GroupLearning')
 	const learning = fragmentFiles().find((f) => f.name === 'learning.json').json
 	const timetabling = learning.menu.find((m) => m.id === 'GroupTimetabling')
-	assert.ok(timetabling, 'GroupTimetabling is declared at the top level of learning.json')
+	assert.ok(
+		timetabling,
+		'GroupTimetabling is declared at the top level of learning.json',
+	)
 
 	const manifest = built()
 	assert.equal(
@@ -156,12 +172,22 @@ test('a relocation in menu-layout.json moves the entry, the base menu stays as d
 	const target = findItem(manifest.menu, 'GroupLearning')
 	const childIds = menuIds(target.children)
 	for (const child of timetabling.children) {
-		assert.ok(childIds.includes(child.id), `${child.id} sits under GroupLearning`)
+		assert.ok(
+			childIds.includes(child.id),
+			`${child.id} sits under GroupLearning`,
+		)
 	}
 	// Without the layout the entry stays where the files put it.
-	const unlaid = buildManifest(base(), fragmentFiles().map((f) => f.json))
+	const unlaid = buildManifest(
+		base(),
+		fragmentFiles().map((f) => f.json),
+	)
 	assert.ok(unlaid.menu.find((m) => m.id === 'GroupTimetabling'))
-	assert.equal(menuIds(base().menu).includes('GroupLearning'), false, 'manifest.json does not express it')
+	assert.equal(
+		menuIds(base().menu).includes('GroupLearning'),
+		false,
+		'manifest.json does not express it',
+	)
 })
 
 /**
@@ -175,7 +201,9 @@ test('GroupInsight is absent from the effective menu of the default profile', ()
 		buildManifest,
 		base: base(),
 		fragments: fragmentFiles().map((f) => f.json),
-		profileFile: readJson(new URL('../../src/menu-layout.simple.json', import.meta.url)),
+		profileFile: readJson(
+			new URL('../../src/menu-layout.simple.json', import.meta.url),
+		),
 		passes: () => true,
 	})
 	const ids = menuIds(simple.menu)
@@ -201,7 +229,9 @@ test('learning.json alone declares the children of GroupLearning', () => {
 		visit(json.menu, name)
 	}
 	assert.deepEqual(declaring, ['learning.json'])
-	const own = fragmentFiles().find((f) => f.name === 'learning.json').json.menu.find((m) => m.id === 'GroupLearning')
+	const own = fragmentFiles()
+		.find((f) => f.name === 'learning.json')
+		.json.menu.find((m) => m.id === 'GroupLearning')
 	assert.ok(own.children.length > 0)
 })
 
