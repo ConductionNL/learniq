@@ -409,6 +409,7 @@ Every `ExcuseRequest` write MUST stamp `teacherIds` on the server with the teach
 - **AND** `juf-7` sees it in the list of absence reports, and the teacher of Groep 8 does not
 
 #### Scenario: Coordinators and directors see every report
+<!-- @e2e exclude covered by ConditionalReadEntriesTest::testCoordinatorsAndDirectorsSeeEveryReport (phpunit) -->
 - **GIVEN** absence reports for pupils in several groups
 - **WHEN** a member of `coordinators` or `administration-managers` opens the list of absence reports
 - **THEN** they see the reports of every group
@@ -737,6 +738,7 @@ Every create, update and delete of an `AttendanceRecord` MUST lead to a recount 
 A member of `instructors` MUST read only the summaries whose `teacherIds` contains them; the server MUST stamp `teacherIds` with the teachers of the pupil's current groups on every recount. Members of `coordinators`, `administration-managers` and `compliance-officers` MUST read every summary. Nobody MUST create or update a summary through the API.
 
 #### Scenario: A teacher reads the summaries of their own pupils
+<!-- @e2e exclude covered by ConditionalReadEntriesTest::testATeacherReadsTheSummariesOfTheirOwnPupils (phpunit) -->
 - **GIVEN** the teacher of Groep 7
 - **WHEN** they list attendance summaries
 - **THEN** they see the summaries of Groep 7 pupils only

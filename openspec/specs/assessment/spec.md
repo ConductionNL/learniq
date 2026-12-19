@@ -254,6 +254,7 @@ stamps an empty audience, which narrows rather than widens. The learner and the 
 update a result; only admins delete.
 
 #### Scenario: A manager and a course teacher see a learner's result, a peer does not
+<!-- @e2e exclude covered by AssessmentResultAudienceTest::testStampsTheCourseTeachersAndTheLearnersManager and ConditionalReadEntriesTest::testAManagerAndACourseTeacherSeeAResultAPeerDoesNot (phpunit) -->
 - **GIVEN** a learner whose LearnerProfile names a manager, enrolled in a course whose cohort lists a teacher
 - **WHEN** the learner takes and submits a test
 - **THEN** the manager and the teacher each see the attempt in the assessment's results list

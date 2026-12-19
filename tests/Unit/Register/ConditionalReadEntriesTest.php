@@ -147,4 +147,68 @@ class ConditionalReadEntriesTest extends TestCase {
 		self::assertTrue($this->canRead(authorization: $authorization, object: $report, userId: 'docent-03', groups: ['authenticated', 'instructors'], owner: null));
 		self::assertTrue($this->canRead(authorization: $authorization, object: $report, userId: 'vp-1', groups: ['authenticated', 'confidential-counsellors'], owner: null));
 	}//end testNamingThePupilOpensTheReportToNobodyNew()
+
+	/**
+	 * Coordinators and directors read the absence reports of every group;
+	 * only the coordinator may write, and so approve or reject, them.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/attendance/spec.md#scenario-coordinators-and-directors-see-every-report
+	 */
+	public function testCoordinatorsAndDirectorsSeeEveryReport(): void {
+		$authorization = self::shippedAuthorization(slug: 'excuse-request');
+		$reports = [
+			['id' => 'er-7', 'learnerId' => 'pupil-1', 'teacherIds' => ['juf-7'], 'tenant_id' => 'school'],
+			['id' => 'er-3', 'learnerId' => 'pupil-9', 'teacherIds' => ['meester-3'], 'tenant_id' => 'school'],
+		];
+		$writes = ['read' => $authorization['update']];
+
+		foreach ($reports as $report) {
+			self::assertTrue($this->canRead(authorization: $authorization, object: $report, userId: 'coord-1', groups: ['authenticated', 'coordinators'], owner: null), $report['id']);
+			self::assertTrue($this->canRead(authorization: $authorization, object: $report, userId: 'dir-1', groups: ['authenticated', 'administration-managers'], owner: null), $report['id']);
+			self::assertTrue($this->canRead(authorization: $writes, object: $report, userId: 'coord-1', groups: ['authenticated', 'coordinators'], owner: null), $report['id']);
+			self::assertFalse($this->canRead(authorization: $writes, object: $report, userId: 'dir-1', groups: ['authenticated', 'administration-managers'], owner: null), $report['id']);
+		}
+
+		// A group teacher reads the report of their own group only.
+		self::assertTrue($this->canRead(authorization: $authorization, object: $reports[0], userId: 'juf-7', groups: ['authenticated', 'instructors'], owner: null));
+		self::assertFalse($this->canRead(authorization: $authorization, object: $reports[1], userId: 'juf-7', groups: ['authenticated', 'instructors'], owner: null));
+	}//end testCoordinatorsAndDirectorsSeeEveryReport()
+
+	/**
+	 * The teacher of Groep 7 reads the attendance summaries of Groep 7's
+	 * pupils, not those of another group.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/attendance/spec.md#scenario-a-teacher-reads-the-summaries-of-their-own-pupils
+	 */
+	public function testATeacherReadsTheSummariesOfTheirOwnPupils(): void {
+		$authorization = self::shippedAuthorization(slug: 'attendance-summary');
+		$own = ['id' => 'sum-1', 'learnerId' => 'pupil-1', 'teacherIds' => ['juf-7', 'duo-7'], 'mentorId' => null, 'tenant_id' => 'school'];
+		$other = ['id' => 'sum-2', 'learnerId' => 'pupil-9', 'teacherIds' => ['meester-3'], 'mentorId' => null, 'tenant_id' => 'school'];
+
+		self::assertTrue($this->canRead(authorization: $authorization, object: $own, userId: 'juf-7', groups: ['authenticated', 'instructors'], owner: null));
+		self::assertFalse($this->canRead(authorization: $authorization, object: $other, userId: 'juf-7', groups: ['authenticated', 'instructors'], owner: null));
+	}//end testATeacherReadsTheSummariesOfTheirOwnPupils()
+
+	/**
+	 * A learner's test result is read by the learner, the manager named on
+	 * the profile and the course teacher; another learner of the course is refused.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/assessment/spec.md#scenario-a-manager-and-a-course-teacher-see-a-learners-result-a-peer-does-not
+	 */
+	public function testAManagerAndACourseTeacherSeeAResultAPeerDoesNot(): void {
+		$authorization = self::shippedAuthorization(slug: 'assessment-result');
+		$result = ['id' => 'res-1', 'learnerId' => 'anna', 'managerId' => 'boss-1', 'teacherIds' => ['trainer-1'], 'score' => 8, 'tenant_id' => 'org'];
+
+		foreach (['anna', 'boss-1', 'trainer-1'] as $userId) {
+			self::assertTrue($this->canRead(authorization: $authorization, object: $result, userId: $userId, groups: ['authenticated'], owner: null), $userId);
+		}
+
+		self::assertFalse($this->canRead(authorization: $authorization, object: $result, userId: 'bram', groups: ['authenticated', 'learners'], owner: null));
+	}//end testAManagerAndACourseTeacherSeeAResultAPeerDoesNot()
 }//end class
