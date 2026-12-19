@@ -48,6 +48,8 @@ the caller's own tenant, not merely to the requested `academicYear`.
 
 #### Scenario: A plan belonging to another tenant cannot be previewed
 
+<!-- @e2e exclude covered by RolloverControllerCrossTenantTest::testPreviewOfAnotherTenantsPlanIsNotFoundAndWritesNothing (phpunit) -->
+
 - **GIVEN** `RolloverPlan` P belongs to tenant B
 - **WHEN** a user authenticated as tenant A (holding the `rollover.plan` action grant) calls
   `preview(planId: P)`

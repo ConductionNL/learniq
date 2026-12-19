@@ -311,6 +311,8 @@ populated `validationErrors[]` naming each unmet rule on failure.
 
 #### Scenario: A choice violating a mandatory combination is sent back for revision
 
+<!-- @e2e exclude covered by SubjectChoiceValidatorTest::testMandatoryCombinationViolationMovesToNeedsRevision (phpunit) -->
+
 - **GIVEN** a `CurriculumPlan` with a `mandatoryCombinations` entry requiring courses X and Y together
 - **AND** a `submitted` `SubjectChoice` selecting X but not Y
 - **WHEN** `SubjectChoiceValidator` runs
@@ -318,6 +320,8 @@ populated `validationErrors[]` naming each unmet rule on failure.
 - **AND** `validationErrors` names the unmet mandatory combination
 
 #### Scenario: A choice exceeding a course's capacity is sent back for revision
+
+<!-- @e2e exclude covered by SubjectChoiceValidatorTest::testCapacityExceededMovesToNeedsRevision (phpunit) -->
 
 - **GIVEN** a `CurriculumPlan` course with `capacityByCourseId` limit 1 already filled by another
   `locked` `SubjectChoice`
@@ -839,6 +843,8 @@ before it; the year is written `YYYY-YYYY` after the calendar years it spans, an
 
 #### Scenario: A school that starts in September
 
+<!-- @e2e exclude covered by SchoolYearTest::testASchoolThatStartsInSeptember (phpunit) -->
+
 - **GIVEN** `school_year_start` is `09-01`
 - **WHEN** the contact hours of 20 August 2027 are counted
 - **THEN** that day falls in school year 2026-2027, which runs from 1 September 2026 to 31 August 2027
@@ -860,6 +866,9 @@ When a Cohort becomes active and has no Talk conversation linked, Learniq MUST c
 - **AND** the Cohort detail page shows it as the cohort's class space
 
 #### Scenario: A cohort that already has a room
+
+<!-- @e2e exclude covered by CohortTalkRoomProvisionerTest::testACohortWithARoomGetsNoSecondOne (phpunit) -->
+
 - **GIVEN** an active Cohort with a linked Talk conversation
 - **WHEN** the cohort is saved again
 - **THEN** no new conversation is created
@@ -891,6 +900,8 @@ In the subject choice picker, a learner MUST be able to pick a curriculum plan, 
 - **AND** the picker says the choice was submitted for review
 
 #### Scenario: A learner submits too few electives
+
+<!-- @e2e exclude covered by SubjectChoiceValidatorTest::testTooFewElectivesNameTheMinimum (phpunit) -->
 
 - **GIVEN** the same plan
 - **WHEN** Sem submits a choice with one elective

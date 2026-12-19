@@ -231,6 +231,8 @@ non-empty, or both levels are `pro`/`vmbo-bb`.
 
 #### Scenario: The pro/vmbo-bb exemption allows the decision without adjustment
 
+<!-- @e2e exclude covered by AdmissionsDecisionGuardTest::testProVmboBbExemptionAllowsDecision (phpunit) -->
+
 - **GIVEN** an `Application` with `schooladviesLevel: "pro"` and `doorstroomtoetsLevel: "vmbo-bb"`
 - **WHEN** a coordinator moves the application to a decision without raising `schooladviesAdjustedLevel`
 - **THEN** the transition succeeds
@@ -401,11 +403,15 @@ requirement already establishes for `Application`, applied here to `SchoolAdvies
 
 #### Scenario: Raising definitiefAdviesLevel to match the doorstroomtoets result allows finalisation
 
+<!-- @e2e exclude covered by SchoolAdviesFinalizeGuardTest::testRaisedDefinitiefAllowsFinalisation (phpunit) -->
+
 - **GIVEN** the same `SchoolAdvies`, with `definitiefAdviesLevel` raised to `"havo"`
 - **WHEN** a coordinator attempts `vaststellenDefinitief`
 - **THEN** the transition succeeds
 
 #### Scenario: A motivation allows finalisation without raising the level
+
+<!-- @e2e exclude covered by SchoolAdviesFinalizeGuardTest::testMotivationAllowsFinalisationWithoutRaise (phpunit) -->
 
 - **GIVEN** a `SchoolAdvies` with `voorlopigAdviesLevel: "vmbo-gt"`,
   `doorstroomtoetsResultLevel: "havo"`, `definitiefAdviesLevel` still `"vmbo-gt"`, and a non-empty
@@ -423,6 +429,8 @@ requirement already establishes for `Application`, applied here to `SchoolAdvies
 - **THEN** the transition succeeds
 
 #### Scenario: A doorstroomtoets result that does not outrank the definitief advies never blocks finalisation
+
+<!-- @e2e exclude covered by SchoolAdviesFinalizeGuardTest::testNonOutrankingResultNeverBlocks (phpunit) -->
 
 - **GIVEN** a `SchoolAdvies` with `doorstroomtoetsResultLevel` equal to or lower than
   `definitiefAdviesLevel` on the ordinal
@@ -721,6 +729,9 @@ The admissions review board MUST let a coordinator decide each pending applicati
 A school MUST be able to offer keuzedelen per period with code, name, study load, a choice window and places, and a student MUST be able to choose one for herself inside the window; a choice outside the window or for a full offer MUST be refused in words. The student page MUST show the choice state with the window's end.
 
 #### Scenario: Not yet chosen
+
+<!-- @e2e exclude covered by KeuzedeelRulesTest::testNotYetChosen (phpunit) -->
+
 - **GIVEN** the keuzedelen of period 3 can be chosen until 16 October
 - **WHEN** Milan's coach opens his page on 5 October
 - **THEN** it reads "Keuzedeel periode 3: Nog niet gekozen, kan tot 16 oktober"
@@ -809,11 +820,15 @@ A person who wants to join MUST be able to fill in an application for an `Admiss
 
 #### Scenario: An applicant applies before the deadline
 
+<!-- @e2e exclude covered by PortalApplicationSubmissionTest::testAnApplicantAppliesToTheOpenRound (phpunit) -->
+
 - **GIVEN** an admissions round for "Verzorgende IG" in state `open`
 - **WHEN** an applicant fills in their name, date of birth and prior school and submits
 - **THEN** an application exists for that round in state `submitted` with `submittedAt` set
 
 #### Scenario: The round has closed
+
+<!-- @e2e exclude covered by PortalApplicationSubmissionTest::testAClosedRoundIsRefusedWithItsMessage (phpunit) -->
 
 - **GIVEN** an admissions round in state `closed`
 - **WHEN** an applicant tries to submit an application to it
@@ -832,6 +847,8 @@ An admissions round MUST be able to name a review panel. Each panel member MUST 
 
 #### Scenario: One member cannot decide alone
 
+<!-- @e2e exclude covered by AdmissionsDecisionGuardTest::testOnePanelMemberCannotDecideAlone (phpunit) -->
+
 - **GIVEN** the same application with advice from one member only
 - **WHEN** that member tries to place the applicant
 - **THEN** the decision is refused until the panel has decided
@@ -847,6 +864,8 @@ On the optional lessons page, a learner signed up for a lesson MUST be offered "
 - **THEN** the sign-up is withdrawn and the lesson shows 13 free places and "Sign up"
 
 #### Scenario: The window has not opened yet
+
+<!-- @e2e exclude covered by ElectiveBoardTest::testTheWindowHasNotOpenedYet (phpunit) -->
 
 - **GIVEN** a lesson whose sign-up opens in three days
 - **WHEN** j.bakker opens "Optional lessons"

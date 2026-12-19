@@ -387,6 +387,9 @@ For a course day whose exam is taken by an external examining body, learniq MUST
 For a course day in rounding off, a member of the administration MUST be able to issue the certificate to every participant with a passing result in one action, recording who issued and when per certificate; participants without a passing result MUST be named and skipped.
 
 #### Scenario: Thursday's F-gassen day
+
+<!-- @e2e exclude covered by CertificateIssueServiceTest::testRobIssuesTenCertificatesAndTheParticipantWithoutAResultIsNamed (phpunit) -->
+
 - **GIVEN** 11 participants, 10 passed and 1 without a result
 - **WHEN** Rob Maas issues the certificates of that day
 - **THEN** 10 certificates are issued and the participant without a result is named
@@ -429,11 +432,15 @@ The `Credential` authorization MUST grant read to `hr`, to `compliance-officers`
 
 #### Scenario: The holder reads their own certificate
 
+<!-- @e2e exclude covered by CredentialReadAccessTest::testOnlyTheHolderReadsItBesideTheOfficers (phpunit) -->
+
 - **GIVEN** a certificate whose `learnerUserId` is `f.elamrani`
 - **WHEN** `f.elamrani` lists credentials
 - **THEN** that certificate is returned
 
 #### Scenario: Another learner cannot read it
+
+<!-- @e2e exclude covered by CredentialReadAccessTest::testOnlyTheHolderReadsItBesideTheOfficers (phpunit) -->
 
 - **GIVEN** the same certificate
 - **WHEN** another learner lists credentials
@@ -525,12 +532,16 @@ When an `Enrolment` moves from `active` to `completed` and its course has a cert
 
 #### Scenario: A learner finishes a course with a certificate
 
+<!-- @e2e exclude covered by CredentialIssuanceHandlerTest::testTheCertificateIsIssuedAtTheCompletionMoment, CredentialIssuanceHandlerTest::testACompletedEnrolmentSavesACredentialWithEveryRequiredProperty, CredentialIssuanceHandlerTest::testTheSignatureVerifiesAndThePayloadNamesTheSavedId, CredentialIssuanceHandlerTest::testIssuedByIsTheNameOfTheTenantsSchool (phpunit) -->
+
 - **GIVEN** a course with a certificate template and a learner with an `active` enrolment in it
 - **WHEN** the enrolment moves to `completed`
 - **THEN** a `Credential` for that learner exists in state `issued` with `issuedAt` equal to the completion moment
 - **AND** it carries a signature, an Open Badges 3.0 payload and the issuer
 
 #### Scenario: No signing key is set up
+
+<!-- @e2e exclude covered by CredentialIssuanceHandlerTest::testNoCredentialIsSavedWhenTheTenantHasNoSigningKey, CredentialIssuanceHandlerTest::testWithoutASigningKeyTheLogNamesTheMissingKey (phpunit) -->
 
 - **GIVEN** a school without a credential signing key
 - **WHEN** a learner's enrolment in a course with a certificate template completes
@@ -542,6 +553,8 @@ The verification route MUST check a certificate's stored signature against the s
 
 #### Scenario: Someone alters the signature of a certificate
 
+<!-- @e2e exclude covered by CredentialVerifyControllerTest::testVerifyReturnsFalseForInvalidJwsSignature (phpunit) -->
+
 - **GIVEN** an issued certificate whose stored signature was changed after issue
 - **WHEN** an employer opens its verification link, signed out
 - **THEN** the answer says not valid with `signature_invalid`
@@ -551,6 +564,8 @@ The verification route MUST check a certificate's stored signature against the s
 A user in `hr` or `compliance-officers` MUST be able to read and list every `Credential` of their school, whoever holds it.
 
 #### Scenario: A compliance officer opens a learner's certificate
+
+<!-- @e2e exclude covered by CredentialReadAccessTest::testAComplianceOfficerOpensALearnersCertificate (phpunit) -->
 
 - **GIVEN** a certificate held by learner `f.elamrani`
 - **WHEN** a user in `compliance-officers` lists credentials
@@ -637,6 +652,8 @@ When `offerToWallet` succeeds, `Credential.walletOfferUri` MUST hold the link a 
 The admin overview MUST name `learniq.openconnector_api_token` while it is empty: as a warning once a wallet offer has failed on it, as a note before any offer was tried. With the token set it MUST report that certificates can be offered.
 
 #### Scenario: An offer failed for want of the token
+
+<!-- @e2e exclude covered by WalletOfferTokenCheckTest::testAFailedOfferWithoutATokenWarnsAndNamesTheKey (phpunit) -->
 
 - **GIVEN** no `learniq.openconnector_api_token` and a wallet offer that failed on it
 - **WHEN** the admin opens the overview

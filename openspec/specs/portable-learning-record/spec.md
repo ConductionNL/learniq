@@ -147,6 +147,8 @@ only the bundle content and MUST update `lastAccessedAt`/`accessCount`.
 
 #### Scenario: An expired share is denied even though its lifecycle is still `active`
 
+<!-- @e2e exclude covered by LearningRecordShareVerifyControllerTest::testExpiredShareIsDeniedDespiteActiveLifecycle (phpunit) -->
+
 <!-- @e2e tests/e2e/spec-coverage/portable-learning-record.spec.ts -->
 
 - **GIVEN** an `active` `LearningRecordShare` whose `expiresAt` has passed and which was never explicitly

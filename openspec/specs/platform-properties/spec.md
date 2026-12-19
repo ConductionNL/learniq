@@ -28,6 +28,8 @@ The repository SHALL be public and SHALL carry the EUPL-1.2 licence text in `LIC
 
 #### Scenario: The licence is declared consistently
 
+<!-- @e2e exclude covered by AppInfoPropertiesTest::testEveryDeclarationNamesTheEupl (phpunit) -->
+
 - **GIVEN** the repository at any release tag
 - **WHEN** `LICENSE`, `appinfo/info.xml` and `composer.json` are read
 - **THEN** all three name the EUPL-1.2

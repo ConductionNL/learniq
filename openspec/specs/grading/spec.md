@@ -189,6 +189,9 @@ invalidated`), guarded by `FraudCaseInvalidationGuard`, which permits the transi
 by `FraudCaseDecisionHandler` (an `exam-board` capability listener), never invoked directly by a user action.
 
 #### Scenario: Invalidate is blocked without a fraud-proven decision
+
+<!-- @e2e exclude covered by FraudCaseInvalidationGuardTest::testNotYetDecidedBlocks, FraudCaseInvalidationGuardTest::testDecidedUnfoundedBlocks (phpunit) -->
+
 - **GIVEN** a `GradeEntry` in `concept` with `fraudCaseId` set to a `FraudCase` that is not yet `decided`, or
   `decided` with `verdict: unfounded`
 - **WHEN** `invalidate` is attempted
@@ -271,11 +274,15 @@ fails with an error, the stored `learnerRef` MUST be kept.
 
 #### Scenario: A forged learnerRef is replaced by the derived one
 
+<!-- @e2e exclude covered by GradeEntryLearnerRefStampTest::testAForgedLearnerRefIsReplaced (phpunit) -->
+
 - **GIVEN** LearnerProfiles `lp-1` (`ncUserId: "pupil-1"`) and `lp-2` (`ncUserId: "pupil-2"`)
 - **WHEN** a `GradeEntry` is created with `learnerId: "pupil-1"` and `learnerRef: "lp-2"`
 - **THEN** the stored entry carries `learnerRef: "lp-1"`
 
 #### Scenario: A learner without a profile stays out of the portal
+
+<!-- @e2e exclude covered by GradeEntryLearnerRefStampTest::testALearnerWithoutAProfileStaysOutOfThePortal (phpunit) -->
 
 - **GIVEN** no LearnerProfile with `ncUserId: "pupil-9"`
 - **WHEN** a `GradeEntry` is created with `learnerId: "pupil-9"` and a client-sent `learnerRef`
@@ -289,6 +296,8 @@ fails with an error, the stored `learnerRef` MUST be kept.
 - **THEN** the stored entry carries `learnerRef: "lp-new"`
 
 #### Scenario: A failed lookup on update keeps the stored learnerRef
+
+<!-- @e2e exclude covered by GradeEntryLearnerRefStampTest::testAFailedLookupOnUpdateKeepsTheStoredValue (phpunit) -->
 
 - **GIVEN** a stored `GradeEntry` with `learnerId: "pupil-1"` and `learnerRef: "lp-1"`
 - **WHEN** it is updated while the LearnerProfile lookup throws
