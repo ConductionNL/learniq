@@ -102,7 +102,7 @@ final class AttendanceFacts {
 
 	/**
 	 * Pupils over the attendance limit whose flag is not reported yet: the same pupils as To report to the
-	 * attendance officer (AbsenceToReport::toReport).
+	 * attendance officer (AbsenceReportRule::toReport).
 	 *
 	 * @param list<array<string, mixed>> $flags Attendance flags.
 	 *
@@ -112,8 +112,9 @@ final class AttendanceFacts {
 	 */
 	public function overLimitNotReported(array $flags): array {
 		$learners = [];
+		$rule     = new AbsenceReportRule();
 		foreach ($flags as $flag) {
-			if (is_array($flag) === true && AbsenceToReport::toReport(flag: $flag) === true) {
+			if (is_array($flag) === true && $rule->toReport(flag: $flag) === true) {
 				$learners[(string)($flag['learnerId'] ?? '')] = true;
 			}
 		}

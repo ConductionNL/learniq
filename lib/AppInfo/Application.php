@@ -23,22 +23,12 @@ declare(strict_types=1);
 
 namespace OCA\Learniq\AppInfo;
 
-use OCA\Learniq\Grading\GradingContractBindings;
-use OCA\Learniq\Lifecycle\LifecycleContractBindings;
-use OCA\Learniq\Listener\ListenerContractBindings;
-use OCA\Learniq\Portal\PortalContractBindings;
-use OCA\Learniq\Proctoring\ProctoringContractBindings;
-use OCA\Learniq\Timetabling\TimetablingContractBindings;
 use OCA\Learniq\Kernel\AppIdentity;
 use OCA\Learniq\Listener\Registrar\EventListenerWiring;
-use OCA\Learniq\Middleware\ActionForbiddenMiddleware;
-use OCA\Learniq\Middleware\ApiContractMiddleware;
-use OCA\Learniq\Middleware\ParameterRangeMiddleware;
-use OCA\Learniq\Middleware\LookupIntegrityMiddleware;
-use OCA\Learniq\SetupCheck\WalletOfferTokenCheck;
+use OCA\Learniq\AppInfo\Registrar\ContractBindingsRegistrar;
+use OCA\Learniq\AppInfo\Registrar\RequestPipelineRegistrar;
 use OCA\Learniq\AppInfo\Registrar\ServiceOverrideRegistrar;
 use OCA\Learniq\Mcp\LearniqScannableServices;
-use OCA\Learniq\Service\ServiceRegistrar;
 use OCP\AppFramework\App;
 use OCP\AppFramework\Bootstrap\IBootContext;
 use OCP\AppFramework\Bootstrap\IBootstrap;
@@ -97,25 +87,8 @@ class Application extends App implements IBootstrap {
 	 */
 	#[\Override]
 	public function register(IRegistrationContext $context): void {
-		// The API contract (version header, deprecation of unversioned paths,
-		// problem details). Registered first: Nextcloud runs afterController in
-		// reverse order, so it sees the final response of every other middleware,
-		// the 403 below included.
-		$context->registerMiddleware(ApiContractMiddleware::class);
-		// An action-matrix refusal (OCSForbiddenException) from a plain
-		// controller is a 403, not Nextcloud's 500 page (live pass D1, D7).
-		// First, so nothing below that throws can leave it unregistered.
-		$context->registerMiddleware(ActionForbiddenMiddleware::class);
-		// A lookup by id that matches more than one object is a generic 500, logged with the ids.
-		$context->registerMiddleware(LookupIntegrityMiddleware::class);
-
-		// Nextcloud range-checks every int parameter named `limit` (1..500) before
-		// the controller runs; out of range is a 400, not a bare 500 page.
-		$context->registerMiddleware(ParameterRangeMiddleware::class);
-
-		// The admin overview names a missing integriq token, which makes every
-		// wallet offer fail (credential-wallet-offer-for-the-learner).
-		$context->registerSetupCheck(WalletOfferTokenCheck::class);
+		// Middleware (in the order Nextcloud must run them) and setup checks.
+		(new RequestPipelineRegistrar())->register(context: $context);
 
 		// ADR-040: adopt the OpenRegister AppHost. One call wires the generic
 		// SPA/settings/preferences/health/metrics controllers, the settings +
@@ -170,13 +143,7 @@ class Application extends App implements IBootstrap {
 
 		// Every Kernel contract that a caller type-hints resolves to its
 		// implementation; each component binds the contracts its classes implement.
-		(new ServiceRegistrar())->register(context: $context);
-		(new TimetablingContractBindings())->register(context: $context);
-		(new ProctoringContractBindings())->register(context: $context);
-		(new PortalContractBindings())->register(context: $context);
-		(new ListenerContractBindings())->register(context: $context);
-		(new LifecycleContractBindings())->register(context: $context);
-		(new GradingContractBindings())->register(context: $context);
+		(new ContractBindingsRegistrar())->register(context: $context);
 
 		// The curated agent tools (hermiq-ai-tooling): OpenRegister's attribute
 		// scan enumerates this alias to find learniq's `#[McpTool]` methods. It is
