@@ -110,4 +110,20 @@ class ConditionalReadEntriesTest extends TestCase {
 		self::assertSame(['att-1', 'att-2', 'att-3'], $visible('hr-1', ['authenticated', 'hr']));
 		self::assertSame(['att-2'], $visible('bram', ['authenticated']));
 	}//end testAManagerReadsTeamAttainmentAndALearnerOnlyTheirOwn()
+
+	/**
+	 * A learner whose own cohort's lesson is in a conflict cannot read the
+	 * conflict; a coordinator can.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/timetabling/spec.md#scenario-a-learner-cannot-see-the-raw-conflict-queue
+	 */
+	public function testALearnerCannotSeeTheRawConflictQueue(): void {
+		$authorization = self::shippedAuthorization(slug: 'timetable-conflict');
+		$conflict = ['id' => 'conf-1', 'kind' => 'room-double-booked', 'sessionIds' => ['ses-7a-1', 'ses-7b-1'], 'cohortIds' => ['coh-7a'], 'lifecycle' => 'open', 'tenant_id' => 'school'];
+
+		self::assertFalse($this->canRead(authorization: $authorization, object: $conflict, userId: 'pupil-noor', groups: ['authenticated', 'learners', 'coh-7a'], owner: null));
+		self::assertTrue($this->canRead(authorization: $authorization, object: $conflict, userId: 'coord-1', groups: ['authenticated', 'coordinators'], owner: null));
+	}//end testALearnerCannotSeeTheRawConflictQueue()
 }//end class

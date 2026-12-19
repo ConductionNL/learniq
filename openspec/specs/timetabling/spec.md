@@ -124,6 +124,8 @@ they are notified separately, once a human has acted, via the substitution/cance
 
 #### Scenario: A learner cannot see the raw conflict queue
 
+<!-- @e2e exclude covered by ConditionalReadEntriesTest::testALearnerCannotSeeTheRawConflictQueue (phpunit) -->
+
 - **GIVEN** a `TimetableConflict` referencing a Session in a learner's own cohort
 - **WHEN** that learner requests the conflict data
 - **THEN** access is denied — `TimetableConflict` is scoped to admin/coordinator/scheduling roles only
