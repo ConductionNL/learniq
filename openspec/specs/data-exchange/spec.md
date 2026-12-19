@@ -432,6 +432,9 @@ A test that reads a schema's seed rows MUST find a row by its name or id and MUS
 Learniq MUST request every data exchange through integriq's `ExchangeJobRequestedEvent`, with its own id as owner, the row that caused it as `ownerRef` and selectors only in the scope. It MUST fail closed when integriq is absent: no job, and a message that integriq is needed. Learniq MUST NOT store a job of its own.
 
 #### Scenario: an attendance flag asks for a leerplicht report
+
+<!-- @e2e exclude covered by AttendanceFlagCreationHandlerTest::testAnAttendanceFlagAsksForALeerplichtReport, IntegriqExchangeClientTest::testAnAttendanceFlagAsksForALeerplichtReport (phpunit) -->
+
 - GIVEN integriq is installed and an attendance threshold's crossing names the target `leerplicht`
 - WHEN the flag is created
 - THEN learniq dispatches `ExchangeJobRequestedEvent` for `leerplicht`, `export`, mapping `learniq-leerplicht-export-melding`
@@ -486,6 +489,9 @@ When every other condition passes, the gate MUST hand integriq only the fields t
 - THEN the gate allows with two records whose data holds only `eckId`, `givenName`, `familyName`, `birthDate`, `schoolId`
 
 #### Scenario: a statutory export without a mapping
+
+<!-- @e2e exclude covered by ExchangeGateServiceTest::testAStatutoryExportWithoutAMapping (phpunit) -->
+
 - GIVEN a `bron-rod` job for a school advice with no mapping
 - WHEN integriq asks the gate
 - THEN the gate refuses with `disclosure-undefined` and composes no record
@@ -499,6 +505,9 @@ When every other condition passes, the gate MUST hand integriq only the fields t
 `GET /api/exchange-gates/{jobId}` MUST answer `{jobId, decision, code, reason, checkedAt}` for an integriq job owned by learniq, without the records, to admins, administration managers, compliance officers and coordinators; 404 for a job that is not learniq's or when integriq is absent.
 
 #### Scenario: a coordinator checks why a job waits
+
+<!-- @e2e exclude covered by ExchangeControllersTest::testACoordinatorChecksWhyAJobWaits (phpunit) -->
+
 - GIVEN an integriq job owned by learniq whose teldatum is unconfirmed
 - WHEN a coordinator calls `GET /api/exchange-gates/{jobId}`
 - THEN the answer is `refuse` with `teldatum-unconfirmed` and no records
@@ -516,6 +525,9 @@ The Uitwisselingen panel under "Geavanceerd" MUST show integriq's jobs and rejec
 A repair step MUST archive every row of the four retired schemas to app data, and when integriq is installed MUST send each job (with its rejections) and each customised mapping profile to integriq, once. It MUST NOT delete the old rows.
 
 #### Scenario: an install with integriq
+
+<!-- @e2e exclude covered by MigrateDataExchangeToIntegriqTest::testAnInstallWithIntegriq (phpunit) -->
+
 - GIVEN two learniq jobs, one with a waived rejection, and integriq installed
 - WHEN the repair step runs
 - THEN integriq receives two job requests with history, the archive file holds both jobs and the rejection, and a second run sends nothing
@@ -681,6 +693,9 @@ naming the field and the record reference, never the value.
 - THEN the record holds `persoonsgebondenNummer` with that BSN, `persoonsgebondenNummerType` `burgerservicenummer`, and the `eckId`
 
 #### Scenario: a profile without a valid number
+
+<!-- @e2e exclude covered by ExchangeGateServiceTest::testAProfileWithoutAValidNumber (phpunit) -->
+
 - GIVEN a `bron-rod` learner job whose profile has no `personalNumber`
 - WHEN integriq asks the gate
 - THEN the gate refuses with `statutory-incomplete`, naming `persoonsgebondenNummer` and the record, and the reason holds no number

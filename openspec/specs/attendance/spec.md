@@ -107,6 +107,8 @@ silent limitation.
 
 #### Scenario: A guarded manual check records a real per-learner crossing and creates an AttendanceFlag
 
+<!-- @e2e exclude covered by AttendanceThresholdCrossingGuardTest::testCrossingAtOrAboveLimitIsAllowed, AttendanceFlagCreationHandlerTest::testCheckThresholdCreatesAttendanceFlag (phpunit) -->
+
 - **GIVEN** an `AttendanceThreshold` and a specific learner's externally-computed unexcused-lesuren value
   that meets or exceeds the threshold's `limit`
 - **WHEN** the `check-threshold` transition is invoked with that learner id and metric value as inputs
@@ -228,17 +230,23 @@ The `thresholdCrossed` notification of `AttendanceThreshold` MUST name the mento
 
 #### Scenario: A university workgroup requirement is not a leerplicht signal
 
+<!-- @e2e exclude covered by AttendanceFlagCreationHandlerTest::testTheFlagKindFollowsTheThresholdKind (phpunit) -->
+
 - **GIVEN** an active AttendanceThreshold with `kind: college-aanwezigheid`
 - **WHEN** a guarded `check-threshold` records a crossing for a student
 - **THEN** the created AttendanceFlag has `flagKind: attendance-requirement`
 
 #### Scenario: A company compliance presence requirement is neutral
 
+<!-- @e2e exclude covered by AttendanceFlagCreationHandlerTest::testTheFlagKindFollowsTheThresholdKind (phpunit) -->
+
 - **GIVEN** an active AttendanceThreshold with `kind: compliance-presence`
 - **WHEN** a crossing is recorded for an employee
 - **THEN** the created AttendanceFlag has `flagKind: attendance-requirement`
 
 #### Scenario: The leerplicht profile still raises a verzuim signal
+
+<!-- @e2e exclude covered by AttendanceFlagCreationHandlerTest::testTheFlagKindFollowsTheThresholdKind (phpunit) -->
 
 - **GIVEN** an active AttendanceThreshold with `kind: leerplicht-16uur`
 - **WHEN** a crossing is recorded for a pupil
@@ -462,6 +470,9 @@ The upgrade MUST write `learnerRef` on every stored absence report and conferenc
 For each pupil with an attendance threshold, `attendance-summary` MUST carry the lesuren without permission in the threshold's window ending today, the limit, and a line "{n} van {limit} uur". A pupil whose count is at or above the threshold's `warnAtHours` and under its limit MUST be listed as nearing the limit to the teachers of the pupil's groups, the mentor and the head of the school. Reaching the warning level MUST NOT create an `attendance-flag` or any report.
 
 #### Scenario: Sem at 14 of 16
+
+<!-- @e2e exclude covered by AttendanceWindowExampleSetTest::testTheCollegeWarnsAboutSemAtFourteen (phpunit) -->
+
 - **GIVEN** Sem missed 14 lesuren without permission in the last four weeks, and the threshold warns at 12
 - **WHEN** his teacher opens Today
 - **THEN** Sem is listed with "14 van 16 uur" and no flag exists for him
@@ -519,6 +530,8 @@ A coordinator or administrator MUST be able to create and change an `AttendanceT
 
 #### Scenario: A school warns at eight hours
 
+<!-- @e2e exclude covered by OwnAbsenceLimitTest::testASchoolWarnsAtEightHours (phpunit) -->
+
 - **GIVEN** the statutory threshold of 16 unexcused lesson hours in a rolling four weeks
 - **WHEN** a coordinator adds an active threshold "Vroeg signaal bij verzuim" of 8 unexcused lesson hours in a rolling four weeks
 - **THEN** a learner with 9 unexcused lesson hours in that window gets a flag from the school's own threshold
@@ -560,6 +573,9 @@ learniq MUST keep a `leave-request` per pupil and range of days, with who asked,
 - **THEN** it offers no "Toestaan" or "Afwijzen", only "Doorsturen naar de leerplichtambtenaar"
 
 #### Scenario: A refusal without a reason
+
+<!-- @e2e exclude covered by LeaveDecisionGuardTest::testARefusalWithoutAReasonIsNotSaved (phpunit) -->
+
 - **GIVEN** an open request
 - **WHEN** the teamleider chooses "Afwijzen" with an empty note
 - **THEN** the refusal is not saved, and the message reads "Afwijzen zonder reden kan niet: de ouders lezen uw reden in het bericht."
@@ -578,6 +594,9 @@ The staff list of open leave requests MUST show the pupil, the group, the days, 
 An `excuse-request` MUST record `seenBy` and `seenAt` the first time a member of staff in its `teacherIds` opens it, alone or inside the register that lists it. Later openings MUST NOT change them, and seeing MUST NOT change the lifecycle.
 
 #### Scenario: Juf Esra opens the register
+
+<!-- @e2e exclude covered by RollCallServiceTest::testAGroupTeachersFirstLookIsRecordedOnce (phpunit) -->
+
 - **GIVEN** Fatima reported Sami ill at 7.40 on Monday 5 October
 - **WHEN** juf Esra opens the register of groep 4 at 8.12
 - **THEN** the report reads seen by juf Esra at 8.12 and is still `submitted`
@@ -662,6 +681,9 @@ The menu MUST offer "Today's register" to `instructors`, `coordinators` and `adm
 The system MUST keep one `AttendanceSummary` per learner per school year with `absentDays`, `absentAuthorisedDays`, `absentUnauthorisedDays`, `lateCount`, `lateMinutes` and `updatedAt`. A school year MUST run from 1 August to 31 July. The day of a record MUST be the date of its Session's `startsAt`, or of its `markedAt` when the Session cannot be read. A date with at least one `absent-excused` or `absent-unexcused` record MUST count as one absent day; it MUST count as without permission when at least one of its absences is `absent-unexcused`, otherwise as with permission. Every `late` record MUST add one to `lateCount` and its `lateMinutes` to `lateMinutes`; a late record without `lateMinutes` MUST add its lesson length minus `minutesAttended` when both are known, and nothing otherwise. A `left-early` record MUST NOT be counted.
 
 #### Scenario: A primary school pupil's year adds up
+
+<!-- @e2e exclude covered by AttendanceSummaryCalculatorTest::testCountsDaysPermissionAndLateness (phpunit) -->
+
 - **GIVEN** a pupil ill on two days (excused), absent without permission on one day, late twice by 10 and 5 minutes, and once left early
 - **WHEN** the summary is counted
 - **THEN** it shows 3 absent days, 2 with permission, 1 without, 2 times late and 15 minutes late

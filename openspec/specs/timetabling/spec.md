@@ -98,6 +98,8 @@ detector MUST NOT edit, cancel, or reassign any `Session` itself.
 
 #### Scenario: An ordinary lesson exceeding room capacity is flagged as room-capacity-exceeded
 
+<!-- @e2e exclude covered by TimetableConflictDetectorTest::testAnOrdinaryLessonInARoomTooSmallIsFlagged (phpunit) -->
+
 - **GIVEN** a `Session` linked to no `Assessment`, assigned a `Room` with `capacity: 24`, whose cohort has 28
   `learnerIds`
 - **WHEN** the conflict detector scans the Session
@@ -224,6 +226,8 @@ attachment; this app MUST NOT store the evidence file's bytes itself.
 - **AND** when an authorised mentor approves it, the lifecycle moves to `approved`
 
 #### Scenario: A learner cannot self-approve their own accommodation
+
+<!-- @e2e exclude covered by ExamAccommodationApprovalGuardTest::testLearnerCannotSelfApprove, ExamAccommodationApprovalGuardTest::testMentorApprovalIsAllowed, ExamAccommodationApprovalGuardTest::testAdminApprovalIsAllowed, ExamAccommodationApprovalGuardTest::testComplianceOfficerApprovalIsAllowed (phpunit) -->
 
 - **GIVEN** a learner who submitted their own `ExamAccommodation` request
 - **WHEN** they attempt the `approve` transition themselves
@@ -385,6 +389,8 @@ A planner MUST be able to book a `Room` of any kind (`classroom`, `lab`, `gym`, 
 - **AND** the lab's page lists the lesson under booked sessions
 
 #### Scenario: A lesson booked in a room that is too small is flagged
+
+<!-- @e2e exclude covered by TimetableConflictDetectorTest::testAnOrdinaryLessonInARoomTooSmallIsFlagged (phpunit) -->
 
 - **GIVEN** a room with capacity 24 and a cohort of 28 learners
 - **WHEN** a planner books an ordinary lesson of that cohort in the room

@@ -1344,6 +1344,9 @@ A course day (`cohort` of a training course) MUST carry a minimum and a maximum 
 - **THEN** the card reads "Hybride warmtepomp op 22 oktober heeft 4 deelnemers. Het minimum is 6." and names the next day of that course with places
 
 #### Scenario: The sixth booking
+
+<!-- @e2e exclude covered by CourseDayStatusTest::testTheSixthBookingMakesTheDayGoAhead (phpunit) -->
+
 - **GIVEN** the same day at 5 participants
 - **WHEN** a sixth participant is booked
 - **THEN** the day's status is goes ahead
@@ -1460,6 +1463,8 @@ The course package import MUST accept a zip whose root holds an `imsmanifest.xml
 
 #### Scenario: A package with three SCOs
 
+<!-- @e2e exclude covered by ScormCourseImporterTest::testThreeScosBecomeThreeLessonsInOrder (phpunit) -->
+
 - **GIVEN** a SCORM 1.2 zip whose manifest lists three SCOs
 - **WHEN** it is imported
 - **THEN** the course gets three lessons in the manifest's order
@@ -1485,6 +1490,8 @@ A lesson imported from a SCORM 1.2 package MUST play through the SCORM 1.2 runti
 The import report MUST list a SCORM 2004 SCO as reduced with the reason "SCORM 2004 is not played yet", and MUST list a zip entry outside the package root, with `..` or an absolute path, as dropped. Such an entry MUST NOT be written.
 
 #### Scenario: A SCORM 2004 package
+
+<!-- @e2e exclude covered by ScormCourseImporterTest::testAScorm2004ScoIsDegradedWithTheReason (phpunit) -->
 
 - **GIVEN** a SCORM 2004 zip with one SCO
 - **WHEN** it is imported
