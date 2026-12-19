@@ -544,11 +544,17 @@ On Today's "My lessons today" a lesson of hers that holds a test (a published as
 Today's "Marking" (board vaartveld/LqToday, "Nakijken") MUST list, per published or closed assignment of the reader's own groups whose course is hers (by the group's subject teacher assignments, as for her lessons), how many pupils handed in out of the pupils it is for, how many of those hand-ins she marked (a hand-in is marked when it carries a grade or was returned), and what its deadline says: today is the last day, the day it closes, or the day it closed. Each row MUST show a bar of the marked share and open the assignment. An assignment MUST show while it holds hand-ins she has not marked, or while it is published and due within a week; the latest deadline comes first, at most five rows. An assignment with double marking MUST also count for a teacher its hand-ins name as a marker (`markerIds`), when it is not of her own groups: only those hand-ins count, and one is marked once it carries a grade, was returned or holds her own submitted mark. The answer MUST also carry the hand-ins to mark, the assignments with work to mark and the hand-ins that came in today (GET /api/today/review).
 
 #### Scenario: Pieter Jansen's reading reports
+
+<!-- @e2e exclude covered by ReviewTodayTest::testSheSeesWhatSheHasToMarkPerAssignment (phpunit) -->
+
 - **GIVEN** Pieter Jansen teaches Nederlands in 3HV-B, the Leesverslag of 3HV-B (27 pupils) is due today and 19 pupils handed it in, none marked, and Wiskunde A of 3HV-B (taught by Sander Bos) has hand-ins too
 - **WHEN** he opens Today
 - **THEN** Nakijken reads "Leesverslag · 3HV-B", "19 van 27 ingeleverd · vandaag is de laatste dag" and "0 van 19 nagekeken" with an empty bar, and the Wiskunde A assignment is not in his list
 
 #### Scenario: Anna Bakker marks the Betoog of 3HV-B as second marker
+
+<!-- @e2e exclude covered by ReviewTodayTest::testASecondMarkerCountsTheHandInsAllocatedToHer (phpunit) -->
+
 - **GIVEN** the Betoog schrijven of 3HV-B (Nederlands, Pieter Jansen) has two markers per hand-in, Pieter Jansen and Anna Bakker, who teaches English and no Nederlands; 14 pupils handed it in and Anna submitted her mark on one of them
 - **WHEN** Anna opens Today
 - **THEN** Nakijken lists "Betoog schrijven · 3HV-B" with "1 van 14 nagekeken", and her Na te kijken tile counts 13 of them
@@ -648,6 +654,9 @@ The School today view (board vaartveld/LqRoleC, "Afwezigheid en resultaten per l
 The School today view (board vaartveld/LqRoleC, "Mentorgesprekken 13 en 15 oktober") MUST show, as "Mentor talks", the last card of its right column, how far the mentor talks over the school are planned. Over the groups the reader may open (the groups the head's tiles count), a pupil counts when her group's cohort is invited by a current conference round (lifecycle not `draft`, `cancelled` or `completed`; the cohort in its `cohortIds`); she is planned when a slot of such a round from today on, not cancelled or declined, is chosen for her (`booked`, `acknowledged` or `confirmed`). The card MUST read the planned count with "of 342 talks planned" (nl "214 van 342 gesprekken gepland") and a bar of planned over invited. Under it, it MUST name the days of the talks of those rounds from today on, the days of one month sharing its name ("Op 13 en 15 oktober."), and, while one of the rounds is open for booking and somebody still has to choose, the last day a time can be chosen ("Kiezen kan tot en met vrijdag 9 oktober."). Without a current round for any of her groups the card shows "No mentor talks planned". GET /api/today/school-talks answers `{rows, planned, total, days, closing}`, `rows` one row `{id, count, line, planned, total}` or none.
 
 #### Scenario: The teamleider sees how far the talks are planned
+
+<!-- @e2e exclude covered by SchoolTalksTest::testCountsTheInvitedPupilsWithATime (phpunit) -->
+
 - **GIVEN** a round open for booking until Friday 9 October invites the bovenbouw groups, 342 pupils, of whom 214 chose a time on 13 or 15 October
 - **WHEN** Jeroen Smit, teamleider, opens Today
 - **THEN** Mentorgesprekken reads "214 van 342 gesprekken gepland" over a bar filled to 63%, and "Op 13 en 15 oktober. Kiezen kan tot en met vrijdag 9 oktober."
@@ -657,6 +666,9 @@ The School today view (board vaartveld/LqRoleC, "Mentorgesprekken 13 en 15 oktob
 The School today view (board vaartveld/LqRoleC, "Te melden bij leerplicht") MUST list, as "To report to the attendance officer", the pupils whose absence the school must still report: an attendance flag of long relative absence (`langdurig-relatief-verzuim`) or of a pupil at home (`thuiszitter`), or a 16-hour flag (`signal-verzuim`) whose `metricValue` holds at least the statutory 16 lesson hours, while its lifecycle is `open` or `in-handling`. A flag under a school's own lower limit and a course's attendance requirement do not count. The flags MUST be read with the reader's own rights (the teamleider, group `team-leads`, reads attendance flags); the pupil's name and group, and nothing else of her profile, are read without them. One row per pupil (her flag with the most hours), the most lesson hours first, at most five. Each row MUST be titled with the pupil's name and group ("Kevin de Groot · H5b"), MUST name her mentor and where the contact with home stands, the day the school last wrote down a step on the flag ("Mentor Thomas Willems · laatste contact op 29 september") or "nog geen contact met thuis" when nobody did yet, and MUST end with the lesson hours ("19 lesuren"). The card's header link "All absence" (Alle afwezigheid) opens the attendance records. The First today card's head rule "over the attendance limit and not reported" MUST count the same pupils. GET /api/today/to-report answers `{rows, pupils}`, each row `{id, name, title, line, hours, count, openPath}`.
 
 #### Scenario: Three pupils missed 16 lesson hours or more
+
+<!-- @e2e exclude covered by AbsenceToReportTest::testTheBoardsThreePupilsMostHoursFirst (phpunit) -->
+
 - **GIVEN** Kevin de Groot (H5b, 19 lesuren, his mentor spoke to his parents on 29 September), Sara Yildiz (H4c, 17 lesuren) and Milan Peeters (V6a, 16 lesuren, no step written down) each have an open 16-hour flag, and a pupil of 4 havo has an open flag of 11 lesuren under the school's own limit
 - **WHEN** Jeroen Smit, teamleider, opens Today
 - **THEN** Te melden bij leerplicht lists Kevin, Sara and Milan in that order, Kevin's row reading "Kevin de Groot · H5b", "Mentor Thomas Willems · laatste contact op 29 september" and "19 lesuren", Milan's reading "nog geen contact met thuis", and the First today card counts the same three pupils
