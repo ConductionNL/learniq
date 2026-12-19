@@ -750,6 +750,7 @@ The portal learniq provisions for an example set MUST declare the sign-in modes 
 - @e2e exclude asserted on the provisioner, from the caller
 
 #### Scenario: A portal the school already changed
+<!-- @e2e exclude covered by ExamplePortalProvisionerTest::testOnlyAChosenModeListLogsWhatItLacks (phpunit) -->
 - GIVEN a portal that offers only `digid`, chosen by the school
 - WHEN the set is loaded again
 - THEN its modes are left exactly as they are
