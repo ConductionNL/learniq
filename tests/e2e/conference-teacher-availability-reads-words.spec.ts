@@ -85,4 +85,42 @@ test.describe('conference teacher availability reads words', () => {
 		expect(text).not.toContain('{')
 		expect(text).not.toContain('2026-11-10T')
 	})
+	test("a coordinator opens a teacher's availability", async ({ page }) => {
+		// @e2e parent-conferences::a-coordinator-opens-a-teachers-availability
+		const api = await fx.api()
+		const put = await api.put('/ocs/v2.php/cloud/users/admin?format=json', {
+			data: { key: 'language', value: 'nl' },
+		})
+		expect(put.ok(), await put.text()).toBe(true)
+
+		const teacher = await fx.user('daan2', ['instructors'])
+		const round = await fx.object('conference-round', {
+			name: `Herfstronde ${fx.run}`,
+			cohortIds: [],
+			teacherIds: [],
+			slotDurationMinutes: 10,
+			bufferMinutes: 2,
+			bookingOpensAt: '2026-10-01T08:00:00+02:00',
+			bookingClosesAt: '2026-10-20T08:00:00+02:00',
+		})
+		const id = await fx.object('teacher-availability', {
+			conferenceRoundId: round,
+			teacherId: teacher.id,
+			blocks: [
+				{
+					startsAt: '2026-10-22T18:00:00+02:00',
+					endsAt: '2026-10-22T20:00:00+02:00',
+				},
+			],
+		})
+
+		await page.goto(`/index.php/apps/learniq/conferences/availability/${id}`)
+		const main = page.getByRole('main')
+		await expect(main).toContainText('do 22 okt, 18:00\u201320:00', {
+			timeout: 60_000,
+		})
+		const text = await main.innerText()
+		expect(text).not.toContain('2026-10-22T')
+		expect(text).not.toContain('startsAt')
+	})
 })
