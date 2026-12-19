@@ -668,6 +668,8 @@ For a pupil without a saved mark that day, an `ExcuseRequest` in `approved` that
 A group teacher MUST be able to save today's register as often as needed. An earlier day MUST be read-only for a group teacher once a teacher saved it, and MUST stay open to them while nobody saved it. Coordinators, administration-managers and admins MUST be able to save any day up to today. Nobody MUST save a day after today.
 
 #### Scenario: Yesterday is read-only for the teacher
+
+<!-- @e2e exclude covered by RollCallServiceTest::testAnEarlierSavedDayIsReadOnlyForTheTeacher (phpunit) -->
 - **GIVEN** the teacher saved yesterday's register
 - **WHEN** they open it today
 - **THEN** it is shown read-only, with a note to ask a coordinator
@@ -676,6 +678,8 @@ A group teacher MUST be able to save today's register as often as needed. An ear
 When the group has no lesson that day, saving the register MUST create one `Session` for the group and day, titled with the group's name and the date, and timed like the group's most recent earlier lesson on the same weekday, or 08:30 to 14:30 when it has none. It MUST NOT create a second lesson when one exists.
 
 #### Scenario: The first register of a new school year
+
+<!-- @e2e exclude covered by RollCallServiceTest::testSavingADayWithoutALessonCreatesOne (phpunit) -->
 - **GIVEN** Groep 7 has no lesson on 2 October 2026
 - **WHEN** the teacher saves that day's register
 - **THEN** a lesson "Groep 7, 2 October 2026" exists and the records point at it
