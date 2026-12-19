@@ -68,7 +68,6 @@ class RbacGroupsRegisterTest extends TestCase {
 		$this->assertArrayHasKey($action, $block, "$schema.authorization MUST declare $action");
 
 		return array_values(array_filter($block[$action], 'is_string'));
-
 	}//end literalGroups()
 
 	/**
