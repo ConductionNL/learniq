@@ -180,6 +180,8 @@ conditional entry appended to its existing `authorization.read` array: `{group: 
 the existing instructors/compliance-officers/author grants. `create` and `update` SHALL remain unchanged (staff-only).
 
 #### Scenario: A named care-team member can read a note they did not author
+<!-- @e2e exclude covered by ConditionalReadEntriesTest::testANamedCareTeamMemberReadsANoteTheyDidNotAuthor (phpunit) -->
+
 - **GIVEN** a `DossierNote` authored by `mentor-1` with `careTeamUserIds: ["coordinator-3"]`
 - **WHEN** `coordinator-3` reads the note
 - **THEN** access is granted via the care-team conditional entry, even though `coordinator-3` is neither the author nor
