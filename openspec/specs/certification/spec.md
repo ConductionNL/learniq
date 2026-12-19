@@ -620,6 +620,8 @@ Migrated certificates MUST count toward compliance coverage while valid, and the
 
 #### Scenario: Coverage on day one
 
+<!-- @e2e exclude covered by MigratedCoverageDayOneTest::testCoverageOnDayOne (phpunit) -->
+
 - **GIVEN** a regulation with 10 learners in scope and 8 migrated certificates still valid for it
 - **WHEN** the compliance officer opens the coverage page
 - **THEN** the regulation shows 80 percent
