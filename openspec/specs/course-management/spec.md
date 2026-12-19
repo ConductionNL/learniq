@@ -623,6 +623,8 @@ OpenRegister `x-property-rbac` rule would hide from that user in the UI MUST NOT
 
 #### Scenario: Exporting a course produces a portable Common Cartridge package
 
+<!-- @e2e exclude covered by CoursePackageExportServiceTest::testExportCommonCartridgeContainsManifestAndResolvedFiles (phpunit) -->
+
 - **GIVEN** a `Course` with `Lesson`s, `Material`s (including file-backed materials), and an `Assessment` with
   `Item`s
 - **WHEN** an authorised user requests a Common Cartridge export
@@ -630,6 +632,8 @@ OpenRegister `x-property-rbac` rule would hide from that user in the UI MUST NOT
   file bytes, and the assessment items in QTI 3.0 form
 
 #### Scenario: Exporting a course produces a lossless scholiq-native JSON tree
+
+<!-- @e2e exclude covered by CoursePackageExportServiceTest::testExportScholiqJsonProducesALosslessTree, CoursePackageRoundTripTest::testScholiqJsonExportReimportsToAnEquivalentObjectGraph (phpunit) -->
 
 - **GIVEN** the same `Course` as above
 - **WHEN** an authorised user requests a scholiq-native export
@@ -686,6 +690,8 @@ The system MUST offer a share export, separate from the regular export, that ref
 - **THEN** `blockers` holds `material-licence-not-open` naming that material
 
 #### Scenario: Missing confirmations are named
+
+<!-- @e2e exclude covered by CourseSharingGateTest::testMissingConfirmationsAreNamed (phpunit) -->
 - **GIVEN** an openly licensed course with an author
 - **WHEN** a share export is requested without `noPupilData` and without `rightsCleared`
 - **THEN** `blockers` holds `pupil-data-not-confirmed` and `rights-not-confirmed`, and no consent record is written
@@ -694,6 +700,8 @@ The system MUST offer a share export, separate from the regular export, that ref
 The share package MUST be learniq JSON without `@self`, `tenant_id`, material `fileRef`, `sessionId`, `cohortId`, `curriculumPlanId`, `curriculumPlanComponentId`, `programmeIds`, `gradeEntryComponentId`, `gradeScaleId` or an assessment's `accessCode`, and with an empty LTI placement list. It MUST add a `sharing` block with the licence, author, subject, education levels, language, goals covered and the share date, and MUST NOT name the Nextcloud user who confirmed.
 
 #### Scenario: An assessment access code does not travel
+
+<!-- @e2e exclude covered by CourseSharePackageBuilderTest::testSchoolBoundPersonalAndSecretFieldsAreRemoved (phpunit) -->
 - **GIVEN** an assessment with `accessCode: "KLAS3B"` and `cohortId` set
 - **WHEN** its course is share-exported
 - **THEN** the package's assessment has neither `accessCode` nor `cohortId`
@@ -800,6 +808,8 @@ The register MUST declare `SharedCoursePackage` (slug `shared-course-package`) h
 - **THEN** it validates with the four properties absent
 
 #### Scenario: A lesson without a licence falls back to its course
+
+<!-- @e2e exclude covered by CourseSharingGateTest::testLessonLicenceFallsBackToTheCourse (phpunit) -->
 - **GIVEN** a `Lesson` with no `license` in a `Course` with `license: "CC-BY-4.0"`
 - **WHEN** a consumer resolves the lesson's licence
 - **THEN** it uses `CC-BY-4.0`, as the lesson `license` description states
@@ -930,6 +940,8 @@ Installing from the course marketplace MUST require the ADR-023 action `course-s
 The ADR-023 action `course-package.share` MUST be seeded `["admin", "team-leads"]`, and the store's publish groups MUST be read from that row (store-publish-through-plane).
 
 #### Scenario: A team lead publishes
+
+<!-- @e2e exclude covered by StoreAccessServiceTest::testATeamLeadInstallsAndPublishes (phpunit) -->
 - **GIVEN** a user in `team-leads` and a course that passes the sharing gate
 - **WHEN** the user publishes it to the store
 - **THEN** the matrix and the plane both admit the user
@@ -1004,6 +1016,8 @@ The Learniq admin settings page MUST offer a "Marketplace" section with the regi
 Learniq MUST publish a shared course only through OpenRegister's `GenericStoreService::publish()`, with the `CourseStoreDescriptor` descriptor and the registry object `CourseStoreRegistryObject` builds. Learniq MUST NOT build a registry URL, read the registry token, or open an HTTP client for a publish. The descriptor MUST name the object properties that may leave the server (`publishFields`) and the groups that may send them (`publishGroups`), and `publishGroups` MUST be the groups learniq's own permission matrix holds for the action `course-package.share`. This supersedes the transport sentence of "Publishing sends a gated package to the registry" (lesson-sharing-via-store-plane): the sharing gate and the `CourseShareConsent` record with purpose `store` still run first, but the SSRF guard, the redirect refusal, the timeouts, the Bearer token and the 20 MiB cap are the plane's. FEATURES tier: should (sharing, D22).
 
 #### Scenario: A passing course is published through the plane
+
+<!-- @e2e exclude covered by StoreControllerTest::testAPassingCourseIsPublished (phpunit) -->
 - **GIVEN** a configured registry, a user the matrix and the plane both admit, and a course that passes the sharing gate
 - **WHEN** the user publishes "Betoog schrijven, havo 4"
 - **THEN** learniq calls `GenericStoreService::publish()` once with the course marketplace descriptor and a payload whose `slug` starts with `course-package-`

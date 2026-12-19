@@ -674,6 +674,8 @@ When a plan's template lists `learner` in `requiredSignerRoles`, activating the 
 
 #### Scenario: A plan waits for the learner's own signature
 
+<!-- @e2e exclude covered by LearningPlanSignatureGuardTest::testAPlanWaitsForTheLearnersOwnSignature (phpunit) -->
+
 - **GIVEN** a template requiring `learner`, `parent` and `coordinator`, and a plan signed by the parent and the coordinator only
 - **WHEN** the coordinator activates the plan
 - **THEN** `LearningPlanSignatureGuard` refuses it and the plan stays `draft`
@@ -698,6 +700,8 @@ A coordinator MUST be able to make a `GroupPlan` for a cohort and subject, and a
 
 #### Scenario: A teacher splits a class into three groups
 
+<!-- @e2e exclude covered by GroupPlanSubgroupRegisterTest::testATeacherSplitsAClassIntoThreeGroups, GroupPlanSubgroupRegisterTest::testThePagesListTheSubgroupsAndShowEach (phpunit) -->
+
 - **GIVEN** a group plan for cohort "Groep 6" and subject "Rekenen"
 - **WHEN** the coordinator adds the subgroups "Verlengde instructie" (`intensief`), "Basis" (`basis`) and "Plusgroep" (`verdiept`), each with its own goal, approach and learners
 - **THEN** the group plan's page lists the three subgroups
@@ -715,6 +719,8 @@ Every `TlvApplication` MUST name the `SupportRequest` it comes from in `supportR
 - **AND** the support request's page lists it under TLV applications with its arrangement and decision
 
 #### Scenario: A TLV application without a support request is refused
+
+<!-- @e2e exclude covered by SupportRequestAndVisitReportRegisterTest::testATlvApplicationWithoutASupportRequestIsRefused (phpunit) -->
 
 - **GIVEN** a coordinator creating a TLV application
 - **WHEN** they save it without a `supportRequestId`

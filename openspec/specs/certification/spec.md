@@ -282,6 +282,8 @@ Users in `hr` or `compliance-officers` MUST be able to reissue every `issued` cr
 
 #### Scenario: A compliance officer reissues after the wording changed
 
+<!-- @e2e exclude covered by CredentialReissueServiceTest::testThePreviewCountsWhatIsTouchedAndLeft, CredentialReissueServiceTest::testAReissueKeepsWhoAndWhenAndRecordsWhy (phpunit) -->
+
 - **GIVEN** the course "BHV basisopleiding" with twelve issued, one revoked and one expired certificate
 - **WHEN** a compliance officer opens the course, chooses "Reissue certificates", reads "12 certificates will be reissued, 2 are left alone", enters the reason and confirms
 - **THEN** the twelve issued certificates carry new signed content built from the current course
@@ -601,6 +603,8 @@ A migrated `Credential` MUST keep `issuedAt` and `expiresAt` as given, MUST carr
 
 #### Scenario: Someone verifies a migrated certificate
 
+<!-- @e2e exclude covered by CredentialVerifyControllerTest::testAMigratedCertificateAnswersWithItsMigrationFacts (phpunit) -->
+
 - **GIVEN** a migrated certificate with old number VCA-2023-0112
 - **WHEN** an employer opens its verification link
 - **THEN** the page shows the holder, the course, the validity, the old number and the issuing body
@@ -719,11 +723,15 @@ When a `Credential` is issued for a course with a `certificateTemplateSlug`, the
 
 #### Scenario: The PDF is rendered
 
+<!-- @e2e exclude covered by CertificatePdfDelegationServiceTest::testARenderedPdfStoresItsReference (phpunit) -->
+
 - **GIVEN** a course with `certificateTemplateSlug` set and filinq reachable
 - **WHEN** a learner completes the course and the certificate is issued
 - **THEN** the certificate has `pdfRenderStatus: rendered` and a `pdfDocumentRef`
 
 #### Scenario: filinq is not installed
+
+<!-- @e2e exclude covered by CertificatePdfDelegationServiceTest::testWithoutFilinqThePdfIsUnavailable (phpunit) -->
 
 - **GIVEN** a course with `certificateTemplateSlug` set and no filinq on the instance
 - **WHEN** the certificate is issued
@@ -731,6 +739,8 @@ When a `Credential` is issued for a course with a `certificateTemplateSlug`, the
 - **AND** it has `pdfRenderStatus: unavailable` with a reason that names filinq
 
 #### Scenario: Every PDF shows how to check it
+
+<!-- @e2e exclude covered by CertificatePdfDelegationServiceTest::testThePayloadPrintsHowToCheckIt (phpunit) -->
 
 - **GIVEN** a rendered certificate PDF
 - **WHEN** someone reads it
@@ -757,6 +767,8 @@ The system MUST offer "PDF downloaden" on the certificate when `pdfRenderStatus`
 A reissue of a certificate MUST render its PDF again from the course's current template and replace `pdfDocumentRef`.
 
 #### Scenario: A new template after a rebrand
+
+<!-- @e2e exclude covered by CredentialReissueServiceTest::testAReissueRendersThePdfAgainOnTheCurrentTemplate (phpunit) -->
 
 - **GIVEN** fifty certificates rendered on template `vca-basis`
 - **WHEN** the course's template changes to `vca-basis-2027` and an officer reissues all certificates

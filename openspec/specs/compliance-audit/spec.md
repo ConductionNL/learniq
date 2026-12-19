@@ -193,6 +193,8 @@ When a learner finishes a mandatory compliance lesson, the system MUST ask the l
 
 #### Scenario: A learner signs after finishing the training
 
+<!-- @e2e exclude covered by AttestationSigningGuardTest::testTheLearnerSignsTheirOwnAttestationOnceTheyConfirm (phpunit) -->
+
 - **GIVEN** a learner who completed a mandatory compliance lesson and has a `drafted` `Attestation` for it
 - **WHEN** the learner confirms they read and understood the training and chooses to sign
 - **THEN** the attestation moves to `signed` in the learner's own name
