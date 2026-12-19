@@ -118,6 +118,8 @@ silent limitation.
 
 #### Scenario: A guarded manual check below the limit is refused
 
+<!-- @e2e exclude covered by AttendanceThresholdCrossingGuardTest::testCrossingAtOrAboveLimitIsAllowed, AttendanceThresholdCrossingGuardTest::testBelowLimitIsRefused (phpunit) -->
+
 - **GIVEN** an `AttendanceThreshold` and a learner's metric value below the threshold's `limit`
 - **WHEN** the `check-threshold` transition is invoked with that value
 - **THEN** `AttendanceThresholdCrossingGuard` refuses the transition and no `AttendanceFlag` is created
@@ -261,6 +263,8 @@ A coordinator or administrator MUST record the municipality's case route (MAS ro
 - THEN the flag stays `reported` and `municipalityFeedback.recordedBy` is that coordinator
 
 #### Scenario: the report is not sent yet
+
+<!-- @e2e exclude covered by AttendanceFlagReportGuardTest::testTheReportIsNotSentYet (phpunit) -->
 - GIVEN an attendance flag in `in-handling` whose integriq job is `queued`
 - WHEN someone tries to move it to `reported`
 - THEN the transition is refused until integriq concluded the job `succeeded`
@@ -487,6 +491,8 @@ For each pupil with an attendance threshold, `attendance-summary` MUST carry the
 A course day's session MAY be split into parts (morning, afternoon); attendance MUST then be registered per participant per part, with an arrival time when late, and the trainer's Today MUST name the part that has begun and is not yet registered.
 
 #### Scenario: The afternoon has begun
+
+<!-- @e2e exclude covered by SessionPartAttendanceTest::testTheAfternoonHasBegunAndWaitsForItsRegister (phpunit) -->
 - **GIVEN** the morning of "Storingen zoeken aan warmtepompen" is registered (8 of 9, Mehmet Kaya at 10.15)
 - **WHEN** Henk Dekker opens Today at 13.05
 - **THEN** the card reads "De middag is begonnen. Vul de aanwezigheid in." with "Vanochtend waren er 8 van de 9"
@@ -539,6 +545,8 @@ A coordinator or administrator MUST be able to create and change an `AttendanceT
 
 #### Scenario: The school lowers its limit
 
+<!-- @e2e exclude covered by OwnAbsenceLimitTest::testTheSchoolLowersItsLimit (phpunit) -->
+
 - **GIVEN** the school's own threshold at 10 lesson hours
 - **WHEN** a coordinator changes it to 8 and saves
 - **THEN** the threshold checks against 8 from then on, and its history shows the change with who made it
@@ -568,6 +576,8 @@ learniq MUST keep a `leave-request` per pupil and range of days, with who asked,
 - **THEN** the request reads allowed, with the directeur's name and the moment, and Hamza's attendance on those two days reads as absent with permission
 
 #### Scenario: More than ten school days
+
+<!-- @e2e exclude covered by LeaveDecisionGuardTest::testMoreThanTenSchoolDaysIsForwardedOnly (phpunit) -->
 - **GIVEN** a request for twelve school days
 - **WHEN** the directeur opens it
 - **THEN** it offers no "Toestaan" or "Afwijzen", only "Doorsturen naar de leerplichtambtenaar"
@@ -606,6 +616,8 @@ An `excuse-request` MUST record `seenBy` and `seenAt` the first time a member of
 An `excuse-request` MAY name `fromLessonHour` and `toLessonHour` on a single day; then only the attendance of the lessons in those hours MUST follow its decision. An illness MAY leave `dateTo` empty; it then covers each following school day until `reportRecovered` sets the last day, which MUST NOT be before `dateFrom`.
 
 #### Scenario: Noor leaves after the fourth hour
+
+<!-- @e2e exclude covered by ExcuseApprovalLessonHoursTest::testNoorLeavesAfterTheFourthHour (phpunit) -->
 - **GIVEN** Erik reports Noor for hours 5 to 7 on Monday 5 October
 - **WHEN** the report is approved
 - **THEN** only the attendance of hours 5, 6 and 7 reads absent with permission
@@ -656,6 +668,8 @@ For a pupil without a saved mark that day, an `ExcuseRequest` in `approved` that
 A group teacher MUST be able to save today's register as often as needed. An earlier day MUST be read-only for a group teacher once a teacher saved it, and MUST stay open to them while nobody saved it. Coordinators, administration-managers and admins MUST be able to save any day up to today. Nobody MUST save a day after today.
 
 #### Scenario: Yesterday is read-only for the teacher
+
+<!-- @e2e exclude covered by RollCallServiceTest::testAnEarlierSavedDayIsReadOnlyForTheTeacher (phpunit) -->
 - **GIVEN** the teacher saved yesterday's register
 - **WHEN** they open it today
 - **THEN** it is shown read-only, with a note to ask a coordinator
@@ -664,6 +678,8 @@ A group teacher MUST be able to save today's register as often as needed. An ear
 When the group has no lesson that day, saving the register MUST create one `Session` for the group and day, titled with the group's name and the date, and timed like the group's most recent earlier lesson on the same weekday, or 08:30 to 14:30 when it has none. It MUST NOT create a second lesson when one exists.
 
 #### Scenario: The first register of a new school year
+
+<!-- @e2e exclude covered by RollCallServiceTest::testSavingADayWithoutALessonCreatesOne (phpunit) -->
 - **GIVEN** Groep 7 has no lesson on 2 October 2026
 - **WHEN** the teacher saves that day's register
 - **THEN** a lesson "Groep 7, 2 October 2026" exists and the records point at it

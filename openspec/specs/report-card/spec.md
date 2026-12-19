@@ -406,6 +406,8 @@ When a report period is composed, each ReportCard MUST carry `learnerRef`: the U
 
 #### Scenario: A pupil without a profile stays out of the portal
 
+<!-- @e2e exclude covered by SubmissionLearnerRefsStampTest::testALearnerWithoutAProfileStaysOutOfThePortal, GradeEntryLearnerRefStampTest::testALearnerWithoutAProfileStaysOutOfThePortal (phpunit) -->
+
 - **GIVEN** a pupil in the cohort without a LearnerProfile
 - **WHEN** the period is composed
 - **THEN** the pupil's card has `learnerRef: null`
@@ -455,6 +457,8 @@ A post-migration repair step MUST write `periodName` and `gradeLines` on every e
 After `publishToParents` is saved, learniq MUST render the report card's PDF through filinq when `docudeskRenderStatus` is not `rendered`. A failed render MUST NOT undo or block the publish; it MUST record `docudeskRenderStatus: failed` and `docudeskRenderError`.
 
 #### Scenario: Publish renders the PDF
+
+<!-- @e2e exclude covered by ReportCardPdfTransitionListenerTest::testPublishToParentsRendersTheMissingPdf (phpunit) -->
 
 - **GIVEN** a finalised report card without a PDF and filinq answering with a `documentRef`
 - **WHEN** a mentor publishes it to parents

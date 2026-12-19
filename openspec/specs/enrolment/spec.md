@@ -631,6 +631,8 @@ A learner of the cohort MUST be able to see the cohort's open work groups with t
 
 #### Scenario: A learner joins a group
 
+<!-- @e2e exclude covered by WorkGroupMembershipServiceTest::testALearnerJoinsAGroupWithAFreePlace (phpunit) -->
+
 - **GIVEN** learner s.dekker in "MV2A marketing en communicatie" and "Groep 4" with two of four places taken
 - **WHEN** s.dekker opens "My work groups" and chooses "Join" on "Groep 4"
 - **THEN** s.dekker is listed as a member of "Groep 4"
@@ -792,11 +794,15 @@ On a cohort with `externalSource`, the system MUST refuse a manual change to nam
 
 #### Scenario: A coordinator renames a synced class
 
+<!-- @e2e exclude covered by SyncedCohortGuardTest::testACoordinatorRenamesASyncedClass (phpunit) -->
+
 - **GIVEN** synced cohort 3HV-B
 - **WHEN** a coordinator changes its name
 - **THEN** the save is refused with a message that the name comes from the student administration
 
 #### Scenario: A teacher adds a note
+
+<!-- @e2e exclude covered by SyncedCohortGuardTest::testATeacherAddsANote (phpunit) -->
 
 - **GIVEN** synced cohort 3HV-B
 - **WHEN** the mentor adds a note
@@ -840,6 +846,8 @@ An admissions round MUST be able to name a review panel. Each panel member MUST 
 
 #### Scenario: Three panel members review one application
 
+<!-- @e2e exclude covered by AdmissionsDecisionGuardTest::testThreePanelMembersPlaceTheApplicantTogether (phpunit) -->
+
 - **GIVEN** a round with a panel of three members and an application in `intake-completed`
 - **WHEN** each member records their advice and the panel agrees to place the applicant
 - **THEN** the application moves to `placed`
@@ -858,6 +866,8 @@ An admissions round MUST be able to name a review panel. Each panel member MUST 
 On the optional lessons page, a learner signed up for a lesson MUST be offered "Withdraw" while the window is open, and withdrawing MUST free their place. A lesson whose window has not opened yet MUST show the date sign-up opens and MUST offer no button.
 
 #### Scenario: A learner withdraws inside the window
+
+<!-- @e2e exclude covered by ElectiveBoardTest::testALearnerWithdrawsInsideTheWindow (phpunit) -->
 
 - **GIVEN** learner j.bakker signed up for a Thursday lesson with 12 free places, its window open
 - **WHEN** j.bakker chooses "Withdraw" on that lesson
