@@ -286,6 +286,7 @@ The system MUST provide `SessionsToday` and `SessionsThisWeek` as manifest-decla
 The timetable row in `lib/Settings/connections.json` MUST NOT be declared unavailable. It MUST be `reportedOnly`, and learniq MUST report its status to integriq: `configured` when planninq is enabled, `unavailable` with a reason naming planninq otherwise. The report MUST be recorded by the daily connection report job and by an admin settings save.
 
 #### Scenario: Planninq is installed
+<!-- @e2e exclude covered by ConnectionReportServiceTest::testTheTimetableRowFollowsPlanninq (phpunit) -->
 - **GIVEN** planninq is enabled and integriq is installed
 - **WHEN** the daily connection report runs
 - **THEN** the timetable row is reported `configured`
