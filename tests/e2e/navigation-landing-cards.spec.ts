@@ -5,7 +5,7 @@
  * A card on the Learning or People landing page opens the same route its leaf
  * had before the collapse.
  *
- *   @e2e navigation::card-on-a-landing-page-navigates-to-the-leaf-s-existing-route
+ *   @e2e navigation::card-on-a-landing-page-navigates-to-the-leafs-existing-route
  *
  * Each landing page shows a card per leaf. Every card is a link, and the link
  * is one of the leaf routes the collapse kept. The test follows each card and

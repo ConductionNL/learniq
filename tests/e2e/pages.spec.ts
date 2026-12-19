@@ -59,6 +59,10 @@ const ROUTES: { name: string; path: string }[] = [
 	{ name: 'TeldatumChecks', path: '/data-exchange/teldatum-checks' },
 ]
 
+// The navigation spec's route-table check: this table, run unmodified against
+// the current build, must resolve every route (no catch-all rewrite to `/`,
+// no blank page, no missing-component error).
+// @e2e navigation::every-pre-change-deep-link-still-resolves
 test.describe('Learniq page routes', () => {
 	for (const { name, path } of ROUTES) {
 		test(`${name} (${path}) loads without fatal error`, async ({
