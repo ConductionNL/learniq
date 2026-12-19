@@ -77,11 +77,15 @@ client-supplied claim) and passes only when the caller is listed in the target l
 
 #### Scenario: A linked guardian can submit a signup for their own child
 
+<!-- @e2e exclude covered by RequestSubmitControllerTest::testAConferenceSignupTakesTenantAndLearnerRefFromTheServer, ConferenceSignupGuardianGuardTest::testLinkedGuardianPasses (phpunit) -->
+
 - **GIVEN** a guardian whose NC user id is in `LearnerProfile.parentIds` for learner L
 - **WHEN** they submit a `ConferenceSignup` naming learner L
 - **THEN** the `submit` transition succeeds and the signup moves to `submitted`
 
 #### Scenario: An unrelated user cannot submit a signup for someone else's child
+
+<!-- @e2e exclude covered by ConferenceSignupGuardianGuardTest::testUnrelatedUserIsBlocked (phpunit) -->
 
 - **GIVEN** an authenticated user whose NC user id is NOT in `LearnerProfile.parentIds` for learner L
   and who is not learner L

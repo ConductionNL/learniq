@@ -199,6 +199,8 @@ Every schema that declares who may read its rows in `x-property-rbac` MUST carry
 - **THEN** the unit suite fails and names the schema
 
 #### Scenario: A coordinator finds the transfer dossier they must review
+
+<!-- @e2e exclude covered by ImportRecordAccessTest::testEveryGuardGroupReadsAndUpdatesTheRow (phpunit) -->
 - **GIVEN** an `OsoImportDossier` in `under-review`, whose `accept` guard authorises `coordinators`
 - **WHEN** a user in `coordinators` lists transfer dossiers
 - **THEN** the dossier is returned
@@ -372,6 +374,8 @@ Every `ObjectService::findAll()` call under `lib/` MUST use, as a `filters` key,
 - **AND** the form shows "Training institute" (Dutch: "Opleidingsinstituut")
 
 #### Scenario: The code lists and the schema agree
+
+<!-- @e2e exclude covered by SegmentServiceTest::testTheListMatchesTheSchemaEnum (phpunit) -->
 - **GIVEN** the segment list in `SegmentService`, the one in `src/utils/workspaceRuntime.js` and the schema enum
 - **WHEN** the unit tests compare them
 - **THEN** all three hold the same six values in the same order
@@ -407,6 +411,8 @@ Every `ObjectService::findAll()` call under `lib/` MUST use, as a `filters` key,
 `PageController::index()` MUST provide the resolved segment as initial state `segment` for a signed-in user, and `src/main.js` MUST publish it at `manifest.runtime.workspace.segment` before the manifest is built, so a menu `visibleIf` on `workspace.segment` resolves against a defined value. A missing or unknown value MUST become `corporate` in the browser too.
 
 #### Scenario: A signed-in user's page carries the segment
+
+<!-- @e2e exclude covered by PageControllerTest::testIndexProvidesTheSegmentForASignedInUser (phpunit) -->
 - **GIVEN** the instance segment is `po`
 - **WHEN** a signed-in user opens the app
 - **THEN** the page provides initial state `segment` with value `po`
@@ -514,12 +520,16 @@ No `ObjectService::findAll()` call under `lib/` MAY use `id` or `uuid` as a `fil
 
 #### Scenario: A read by id puts the id in ids
 
+<!-- @e2e exclude covered by FindAllConfigScopeTest::testNoFindAllInLibFiltersOnAnObjectId, FindAllConfigScopeTest::testTheIdDetectorAcceptsIdsAndLookAlikes (phpunit) -->
+
 - **GIVEN** a guard that loads Assignment `a-1` in tenant `t-1`
 - **WHEN** it calls `findAll()`
 - **THEN** the config carries `ids: ["a-1"]` and `filters` with `register`, `schema` and `tenant_id`, and no `id` or `uuid` key
 - **AND** a store that answers like OpenRegister returns the Assignment
 
 #### Scenario: A filter on id is refused whatever the schema
+
+<!-- @e2e exclude covered by FindAllConfigScopeTest::testTheIdDetectorFlagsEveryShape (phpunit) -->
 
 - **GIVEN** a `findAll()` whose filters carry `'id' => $id` and whose schema is a method parameter
 - **WHEN** `FindAllConfigScopeTest` scans `lib/`

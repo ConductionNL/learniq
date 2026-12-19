@@ -698,6 +698,8 @@ A coordinator MUST be able to make a `GroupPlan` for a cohort and subject, and a
 
 #### Scenario: A teacher splits a class into three groups
 
+<!-- @e2e exclude covered by GroupPlanSubgroupRegisterTest::testATeacherSplitsAClassIntoThreeGroups, GroupPlanSubgroupRegisterTest::testThePagesListTheSubgroupsAndShowEach (phpunit) -->
+
 - **GIVEN** a group plan for cohort "Groep 6" and subject "Rekenen"
 - **WHEN** the coordinator adds the subgroups "Verlengde instructie" (`intensief`), "Basis" (`basis`) and "Plusgroep" (`verdiept`), each with its own goal, approach and learners
 - **THEN** the group plan's page lists the three subgroups

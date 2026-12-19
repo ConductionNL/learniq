@@ -218,6 +218,8 @@ learniq MUST offer a week page with the working days as columns and the school's
 - **THEN** the heading reads "Week 41 · maandag 5 tot en met vrijdag 9 oktober · 20 lessen en 1 overleg" and Monday is marked today
 
 #### Scenario: A change from the roosterkamer
+
+<!-- @e2e exclude covered by SessionMoveNoticeHandlerTest::testARoomMoveRecordsTheRoomItLeft, SessionMoveNoticeHandlerTest::testATimeMoveRecordsNoRoomItLeft, SessionMoveNoticeHandlerTest::testALocationMoveRecordsTheLocationItLeft (phpunit) -->
 - **GIVEN** the roosterkamer moves Wednesday's third hour of V4c from room 1.12 to room 0.14
 - **WHEN** the week is opened again
 - **THEN** that lesson reads "Nederlands · niet in 1.12" with the pill "Lokaal 0.14"

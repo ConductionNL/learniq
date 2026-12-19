@@ -177,6 +177,8 @@ When `department`, `roles` or `jobTitle` changes on a `LearnerProfile`, the syst
 
 #### Scenario: A new colleague joins the track maintenance department
 
+<!-- @e2e exclude covered by RegulationAssignPersonTest::testANewColleagueIsEnrolledInHerDepartmentsCourse (phpunit) -->
+
 - **GIVEN** a published regulation "Veilig werken langs het spoor" whose audience is department Spooronderhoud
 - **WHEN** the HR feed creates a profile in Spooronderhoud
 - **THEN** that person is enrolled in the regulation's mandatory course with its deadline
@@ -202,6 +204,8 @@ When `department`, `roles` or `jobTitle` changes on a `LearnerProfile`, the syst
 When a profile change means a regulation no longer covers a person with an open mandatory enrolment for it, the system MUST set `outOfScopeSince` on that enrolment and MUST NOT withdraw it. The compliance page MUST show these enrolments.
 
 #### Scenario: Someone leaves the department
+
+<!-- @e2e exclude covered by RegulationAssignPersonTest::testLeavingTheDepartmentMarksTheOpenEnrolment (phpunit) -->
 
 - **GIVEN** a person in Spooronderhoud with an open enrolment for "Veilig werken langs het spoor"
 - **WHEN** the HR feed moves the person to Facilitair

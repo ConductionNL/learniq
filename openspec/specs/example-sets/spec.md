@@ -17,6 +17,8 @@ Each example set MUST be one file `lib/Settings/profiles/<id>.json`, where `<id>
 - **THEN** every check passes: keys, id, namespace, unique uuids, resolved references, declared object count, schema-valid objects
 
 #### Scenario: A dangling reference fails the contract test
+
+<!-- @e2e exclude covered by ExampleSetDescriptorContractTest::testEveryKindOfDefectIsReported (phpunit) -->
 - **GIVEN** a set whose `Enrolment.cohortId` names a uuid no object in the set carries
 - **WHEN** the contract test runs
 - **THEN** it fails and names the object, the property and the missing uuid
@@ -71,6 +73,8 @@ Every row a shipped example set writes MUST carry the instance's default organis
 `occ learniq:example-set:remove <id>` MUST hand exactly the fixed uuids that `<id>.json` declares, in reverse load order, to OpenRegister's `openregister:objects:purge` with `--force`, and MUST pass `--apply` only when it was given `--apply` itself (dry run by default). It MUST NOT delete anything itself and MUST NOT offer an HTTP route: three school schemas are archival, and OpenRegister keeps the shell as the one deliberate exit for them. The generated set has no fixed uuids and MUST be refused with an explanation, as MUST an unknown id and an instance without OpenRegister's purge command.
 
 #### Scenario: Removing the primary school set
+
+<!-- @e2e exclude covered by ExampleSetRemoveCommandTest::testApplyHandsEveryUuidWithForceAndApply (phpunit) -->
 
 - **GIVEN** the `po` set was loaded
 - **WHEN** `occ learniq:example-set:remove po --apply` runs
@@ -842,6 +846,8 @@ When portaliq is installed, loading an example set MUST leave its school with a 
 - **THEN** the theme stays `rijkshuisstijl` and nothing is written
 
 #### Scenario: Without portaliq loading a set writes no portal
+
+<!-- @e2e exclude covered by ExamplePortalProvisionerTest::testWithoutPortaliqNothingIsReadOrWritten (phpunit) -->
 - **GIVEN** portaliq is not installed
 - **WHEN** the operator loads the po set
 - **THEN** the set is imported, one log line says the set gets no portal, and OpenRegister is not asked for a portal

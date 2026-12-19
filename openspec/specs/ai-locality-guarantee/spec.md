@@ -164,12 +164,16 @@ compliant/green unless `verified: true`.
 
 #### Scenario: An unverified locality never renders as compliant
 
+<!-- @e2e exclude covered by AiProcessingDisclosureControllerTest::testUnverifiedLocalitySurfacedAsUnverifiedEvenUnderPermissivePolicy (phpunit) -->
+
 - **GIVEN** the active Hermiq provider classifies as `unverified`
 - **AND** the school's `SovereigntyPolicy` is `third-country-allowed` (the feature is therefore allowed to run)
 - **WHEN** the disclosure page renders that feature's row
 - **THEN** the badge shows `unverified` (amber), never `compliant` (green)
 
 #### Scenario: Hermiq absent degrades gracefully
+
+<!-- @e2e exclude covered by AiProcessingDisclosureControllerTest::testHermiqAbsentReturnsEmptyFeatureListNotError (phpunit) -->
 
 
 - **GIVEN** Hermiq is not installed

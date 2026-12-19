@@ -118,6 +118,8 @@ silent limitation.
 
 #### Scenario: A guarded manual check below the limit is refused
 
+<!-- @e2e exclude covered by AttendanceThresholdCrossingGuardTest::testCrossingAtOrAboveLimitIsAllowed, AttendanceThresholdCrossingGuardTest::testBelowLimitIsRefused (phpunit) -->
+
 - **GIVEN** an `AttendanceThreshold` and a learner's metric value below the threshold's `limit`
 - **WHEN** the `check-threshold` transition is invoked with that value
 - **THEN** `AttendanceThresholdCrossingGuard` refuses the transition and no `AttendanceFlag` is created
@@ -538,6 +540,8 @@ A coordinator or administrator MUST be able to create and change an `AttendanceT
 - **AND** no report goes to the authority, because the statutory threshold is not crossed
 
 #### Scenario: The school lowers its limit
+
+<!-- @e2e exclude covered by OwnAbsenceLimitTest::testTheSchoolLowersItsLimit (phpunit) -->
 
 - **GIVEN** the school's own threshold at 10 lesson hours
 - **WHEN** a coordinator changes it to 8 and saves
