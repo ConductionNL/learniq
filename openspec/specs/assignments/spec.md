@@ -203,6 +203,8 @@ assignment-submission`) publishes.
 toggleable — an Assignment MAY enable self-assessment without peer review, or vice versa.
 
 #### Scenario: Peer review and self-assessment default to disabled
+
+<!-- @e2e exclude covered by AssignmentPeerSelfDefaultsRegisterTest::testPeerReviewAndSelfAssessmentDefaultToDisabled (phpunit) -->
 - **GIVEN** a newly created `Assignment` with no peer/self fields explicitly set
 - **WHEN** it is persisted
 - **THEN** `peerReviewEnabled` and `selfAssessmentEnabled` are both `false`, and no reviewer allocation or
@@ -498,6 +500,8 @@ when it is set, instead of `Assignment.dueAt`. Before that date `submit` MUST be
 - **THEN** the guard refuses it, and `submitLate` is allowed
 
 #### Scenario: Late hand-in is refused while the resubmission window is open
+
+<!-- @e2e exclude covered by SubmissionWindowGuardTest::testSubmitLateIsRefusedInsideTheResubmissionWindow (phpunit) -->
 
 - **GIVEN** a reopened Submission with `resubmissionDueAt` in the future
 - **WHEN** the learner fires `submitLate`
