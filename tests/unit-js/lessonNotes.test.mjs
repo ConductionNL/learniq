@@ -11,6 +11,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import {
 	noteFor,
+	noteTenant,
 	repeatsLesson,
 	seriesTargets,
 } from '../../src/utils/lessonNotes.js'
@@ -150,8 +151,9 @@ test('a note carries the tenant the LessonNote schema requires', () => {
 	// the dialog says only the lesson's teachers may write.
 	const form = { text: 'Opgave 12', audience: 'learners' }
 	const planninq = { id: 'p-1', cohortId: 'c-1', source: 'planninq', externalRef: 'zm-1' }
-	assert.equal(noteFor({ ...lesson, tenant_id: 't-1' }, form, 't-2').tenant_id, 't-1')
-	assert.equal(noteFor(planninq, form, 't-2').tenant_id, 't-2')
+	assert.deepEqual(noteTenant({ ...lesson, tenant_id: 't-1' }, 't-2'), { tenant_id: 't-1' })
+	assert.deepEqual(noteTenant(planninq, 't-2'), { tenant_id: 't-2' })
+	assert.deepEqual(noteTenant(lesson, null), {})
 	assert.equal(Object.hasOwn(noteFor(lesson, form), 'tenant_id'), false)
 })
 
