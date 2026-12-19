@@ -180,6 +180,9 @@ reject, schedule hearing, record hearing held, decide, dismiss) and the internal
 - **THEN** the response carries no `hearingRecords`, `decisionRationale` or sanction fields
 
 #### Scenario: Only the exam board gets the decision forms
+
+<!-- @e2e exclude covered by tests/unit-js/examBoard.test.mjs 'the dossier gates its decision forms and internals on the exam board, not on isAdmin' (node unit test, npm run test:js-unit) -->
+
 - **GIVEN** a user whose `dashboardRoles` initial state does not include `exam-board`
 - **WHEN** they open `ExamCaseDossierView`
 - **THEN** no decision form or decision button renders

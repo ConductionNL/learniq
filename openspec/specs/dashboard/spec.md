@@ -419,6 +419,9 @@ Each of the four counts "Lessen vandaag", "Deze week", "In te leveren" and "Onge
 - **AND** the list it opens MUST show the same schema with the same filter
 
 #### Scenario: Nothing open, no card
+
+<!-- @e2e exclude covered by tests/unit-js/structureProfile.test.mjs 'the First today card shows for open flags and hides for none, by the library own rule' (node unit test, npm run test:js-unit) -->
+
 - **GIVEN** no attendance flag is open
 - **WHEN** Today renders
 - **THEN** the First today card MUST NOT show
@@ -428,6 +431,9 @@ Each of the four counts "Lessen vandaag", "Deze week", "In te leveren" and "Onge
 Every page Today links for a role MUST be a page the full menu puts within one step for that role.
 
 #### Scenario: The links follow the role
+
+<!-- @e2e exclude covered by tests/unit-js/structureProfile.test.mjs 'Today links no page the full menu keeps from a role it is for' (node unit test, npm run test:js-unit) -->
+
 - **GIVEN** one of the four roles
 - **WHEN** the links on Today are read
 - **THEN** each MUST open a page the full menu offers that role, in the menu or one step from it
@@ -467,6 +473,9 @@ When the user's primary role is `instructor`, the teacher dashboard's cohort lis
 - **THEN** the lists show every group in the school
 
 #### Scenario: A teacher without a group sees empty lists
+
+<!-- @e2e exclude covered by tests/unit-js/teacherScope.test.mjs 'a teacher without a group gets lists that match nothing, not the whole school' (node unit test, npm run test:js-unit) -->
+
 - **GIVEN** a new teacher who teaches no group yet
 - **WHEN** they open the teacher dashboard
 - **THEN** the session, assignment and course lists are empty

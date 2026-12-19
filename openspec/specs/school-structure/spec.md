@@ -837,6 +837,9 @@ An index page whose schema holds a pupil's Nextcloud user id (`learnerId`, `lear
 - **AND** the assessment and the programme read by name
 
 #### Scenario: A list that only gains the name keeps its columns
+
+<!-- @e2e exclude covered by tests/unit-js/remainingListsReadPupilNames.test.mjs 'a list that only gained the pupil name kept its other columns' (node unit test, npm run test:js-unit) -->
+
 - **GIVEN** the dossier notes index page, which showed every property of its schema
 - **WHEN** a mentor opens it
 - **THEN** the pupil reads by name

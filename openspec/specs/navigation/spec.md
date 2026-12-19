@@ -399,6 +399,9 @@ In the simple structure the main menu MUST be flat and MUST sit under the captio
 - **THEN** the role MUST see at most ten main entries, an administrator at most twelve
 
 #### Scenario: The simple menu never widens a gate
+
+<!-- @e2e exclude covered by tests/unit-js/structureProfile.test.mjs 'the simple menu never shows a role a page the full menu does not show it' (node unit test, npm run test:js-unit) -->
+
 - **GIVEN** any primary role
 - **WHEN** both menus are built
 - **THEN** every page a simple menu entry opens for that role MUST be a page the full menu opens for that role, except Cohorts, which had no entry
@@ -420,6 +423,9 @@ Every entry the full menu offers a role MUST, in the simple structure, be in the
 - **AND** it MUST hold the templates, periods, rooms, screens, locations, schools, staff, fees, rounds and the import, export and exchange tools
 
 #### Scenario: The links exist in the simple structure only
+
+<!-- @e2e exclude covered by tests/unit-js/structureProfile.test.mjs 'the page at / is the Today dashboard for the teaching roles, in the simple structure only' and 'both profiles hold the same pages, and an overlay only appends' (node unit test, npm run test:js-unit) -->
+
 - **GIVEN** the full structure
 - **WHEN** the manifest is built
 - **THEN** every page MUST equal the manifest's page

@@ -296,6 +296,9 @@ Every `workspace.segment` gate MUST keep `corporate` visible, because `corporate
 - **THEN** every entry shows, as before this change
 
 #### Scenario: A gate that forgets corporate
+
+<!-- @e2e exclude covered by tests/unit-js/segmentMenuGates.test.mjs 'the validator refuses a segment gate that hides an entry from corporate' (node unit test, npm run test:js-unit) -->
+
 - **GIVEN** a menu entry with `visibleIf: {"workspace.segment": {"in": ["po"]}}`
 - **WHEN** `npm run check:menu-role-gates` runs
 - **THEN** it fails and names the entry

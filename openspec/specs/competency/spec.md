@@ -343,6 +343,8 @@ what learners have mastered.
 
 #### Scenario: Picking a subject narrows the matrix
 
+<!-- @e2e exclude covered by tests/unit-js/curriculumCoverage.test.mjs 'a subject selection narrows the rows; a framework without years gets one column' (node unit test, npm run test:js-unit) -->
+
 - **GIVEN** the framework above, with K1 and K2 linked to the subject rekenen
 - **WHEN** the coordinator picks rekenen in the subject filter
 - **THEN** the matrix shows Getallen, K1 and K2 only, with the groep 5 column

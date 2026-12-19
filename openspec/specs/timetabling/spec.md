@@ -425,6 +425,8 @@ The timetable conflict queue MUST list `open` and `acknowledged` conflicts and l
 
 #### Scenario: A coordinator acknowledges a room double booking
 
+<!-- @e2e exclude covered by tests/unit-js/timetableConflictQueue.test.mjs 'acknowledging a room double booking keeps it in the queue and touches only the conflict' (node unit test, npm run test:js-unit) -->
+
 - **GIVEN** an `open` conflict of kind `room-double-booking` naming two lessons in room 2.14
 - **WHEN** a coordinator chooses "Acknowledge" on it in the queue
 - **THEN** the conflict reads `acknowledged` and stays in the queue
