@@ -81,7 +81,9 @@ test.describe('the setup answer refuses unknown values', () => {
 	}) => {
 		await openApp(page)
 		const before = await status(page)
-		const res = await api(page, 'POST', `${API}/config`, { segment: 'kindergarten' })
+		const res = await api(page, 'POST', `${API}/config`, {
+			segment: 'kindergarten',
+		})
 		expect(res.status, JSON.stringify(res.json)).toBe(400)
 		expect(await status(page)).toBe(before)
 	})

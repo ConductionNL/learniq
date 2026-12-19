@@ -30,7 +30,9 @@ test.describe('an application row in the admissions list', () => {
 		})
 
 		await page.goto('/index.php/apps/learniq/admissions/applications')
-		await expect(page.getByRole('heading', { name: 'Applications' })).toBeVisible({
+		await expect(
+			page.getByRole('heading', { name: 'Applications' }),
+		).toBeVisible({
 			timeout: 60_000,
 		})
 		const menu = page.getByRole('button', {

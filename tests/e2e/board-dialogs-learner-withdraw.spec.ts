@@ -19,7 +19,9 @@ test.describe('a learner withdraws from the catalogue', () => {
 
 	test.afterAll(async () => {
 		if (courseId !== '') {
-			for (const e of await fx.find('enrolment', { courseId }).catch(() => [])) {
+			for (const e of await fx
+				.find('enrolment', { courseId })
+				.catch(() => [])) {
 				fx.adopt('enrolment', String(e.id))
 			}
 		}
@@ -27,7 +29,9 @@ test.describe('a learner withdraws from the catalogue', () => {
 	})
 
 	// @e2e openspec/specs/board-dialogs/spec.md#scenario-a-learner-signs-off-without-a-reason
-	test('the enrolment is withdrawn with no withdraw reason', async ({ browser }) => {
+	test('the enrolment is withdrawn with no withdraw reason', async ({
+		browser,
+	}) => {
 		const learner = await fx.user('learner', ['learners'])
 		await fx.object('learner-profile', { ncUserId: learner.id })
 		courseId = await fx.object('course', {
@@ -49,7 +53,9 @@ test.describe('a learner withdraws from the catalogue', () => {
 		await expect(card).toHaveCount(1, { timeout: 60_000 })
 
 		await card.getByRole('button', { name: 'Sign up', exact: true }).click()
-		await expect(card.getByText('You are signed up')).toBeVisible({ timeout: 30_000 })
+		await expect(card.getByText('You are signed up')).toBeVisible({
+			timeout: 30_000,
+		})
 		const [enrolment] = await fx.find('enrolment', { courseId })
 		expect(enrolment.lifecycle).toBe('active')
 

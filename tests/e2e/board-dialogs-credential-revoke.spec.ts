@@ -48,7 +48,9 @@ test.describe('revoking a certificate', () => {
 		for (let attempt = 0; attempt < 4 && !opened; attempt++) {
 			await page.goto(`/index.php/apps/learniq/credentials/${id}`)
 			for (const name of ['Actions', 'More']) {
-				const menu = page.getByRole('main').getByRole('button', { name, exact: true })
+				const menu = page
+					.getByRole('main')
+					.getByRole('button', { name, exact: true })
 				if ((await menu.count()) === 0) {
 					continue
 				}
@@ -68,7 +70,9 @@ test.describe('revoking a certificate', () => {
 		}
 		expect(opened, 'the Revoke action is offered').toBe(true)
 
-		const dialog = page.locator('[data-testid-modal="cn-transition-input-dialog"]')
+		const dialog = page.locator(
+			'[data-testid-modal="cn-transition-input-dialog"]',
+		)
 		await expect(dialog).toBeVisible()
 		await dialog.getByRole('textbox').first().fill(REASON)
 		await page.getByTestId('cn-transition-input-confirm').click()
