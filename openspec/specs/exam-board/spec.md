@@ -259,6 +259,9 @@ A practical exam assessment MUST NOT reach the exam board until both the first a
 - @e2e exclude asserted from the caller in the exam-board service's unit tests
 
 #### Scenario: Both have signed
+
+<!-- @e2e exclude covered by PracticalExamBoardResultsTest::testOnlyTheAssessmentBothAssessorsSignedReachesTheBoard (phpunit) -->
+
 - GIVEN both assessors have signed the same assessment
 - WHEN the exam board asks again
 - THEN the result is there, with both signatures and the assurance level of each

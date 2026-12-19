@@ -968,6 +968,9 @@ The load MUST remember the offset each set carries. A load in another week MUST 
 - @e2e exclude covered by PHPUnit `SeedProfileServiceTest::testAReloadInALaterWeekMovesWhatExistsFirst` and `ExampleSetDatesTest`
 
 #### Scenario: A reload in the same week
+
+<!-- @e2e exclude covered by SeedProfileServiceTest::testASameWeekReloadMovesNothingThatExists (phpunit) -->
+
 - **GIVEN** the po set loaded this week
 - **WHEN** the operator loads it again
 - **THEN** no existing object is written

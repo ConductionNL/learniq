@@ -722,6 +722,8 @@ The admissions review board MUST let a coordinator decide each pending applicati
 
 #### Scenario: A rejection needs a reason
 
+<!-- @e2e exclude covered by AdmissionsDecisionGuardTest::testToelatingsrechtBlocksRejectionWithoutNamedReason (phpunit) -->
+
 - **GIVEN** an application on the review board
 - **WHEN** the coordinator rejects it without a reason
 - **THEN** the rejection is refused

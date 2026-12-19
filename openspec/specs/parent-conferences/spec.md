@@ -260,6 +260,9 @@ A portal booking of a free time MUST be refused unless the child lists the guard
 - @e2e tests/e2e/po-parent-flows.spec.ts
 
 #### Scenario: A second booking of the same time is refused
+
+<!-- @e2e exclude covered by ConferenceSlotBookingStampTest::testTheSecondFamilyOnTheSameTimeIsRefused (phpunit) -->
+
 - **GIVEN** a time another booking already took
 - **WHEN** a guardian books it
 - **THEN** the booking is refused and the time stays with the first booking
@@ -299,6 +302,9 @@ Only the slot's teacher, or a member of `admin`, `coordinators`, `team-leads` or
 - **THEN** the transition is refused
 
 #### Scenario: A late cancel is refused
+
+<!-- @e2e exclude covered by ConferenceSlotBookingSyncTest::testEveryLatePortalCancelIsRefusedWithTheSameAnswer (phpunit) -->
+
 - **GIVEN** a round whose booking window has closed
 - **WHEN** the parent cancels her time in the portal
 - **THEN** the cancel is refused
