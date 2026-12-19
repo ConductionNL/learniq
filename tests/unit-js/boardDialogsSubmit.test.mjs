@@ -37,6 +37,8 @@ async function dialog(file, props, { reply = () => ({ data: {} }), stubs = {} } 
 		'@nextcloud/axios': { default: http },
 		'@nextcloud/router': { generateUrl: (url) => `/nc${url}` },
 		'../api/timetable.js': { fetchCohortTimetable: async () => { throw new Error('timetable read not expected') } },
+		// LessonNoteDialog reads only the caller's tenant from the shared requests.
+		...(file === 'LessonNoteDialog.vue' ? { './dialogRequests.js': { callerTenant: () => 'tenant-1' } } : {}),
 		...stubs,
 	})
 	const emitted = []
@@ -77,7 +79,7 @@ test('LessonNoteDialog: a note for this lesson only posts one trimmed lesson-not
 	assert.deepEqual(http.calls.map(({ method, url, body }) => ({ method, url, body })), [{
 		method: 'post',
 		url: `${OBJECTS}/lesson-note`,
-		body: { cohortId: 'c-1', topic: 'Test', text: 'Bring your lab coat', audience: 'cover', sessionId: 's-1' },
+		body: { cohortId: 'c-1', topic: 'Test', text: 'Bring your lab coat', audience: 'cover', tenant_id: 'tenant-1', sessionId: 's-1' },
 	}])
 	assert.deepEqual(emitted, [['saved', 1], ['close']])
 	assert.equal(vm.saving, false)

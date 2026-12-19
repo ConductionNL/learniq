@@ -102,6 +102,7 @@ import {
 import { fetchCohortTimetable } from '../api/timetable.js'
 import { objectsUrl } from '../utils/customPages.js'
 import { noteFor, seriesTargets } from '../utils/lessonNotes.js'
+import { callerTenant } from './dialogRequests.js'
 
 export default {
 	name: 'LessonNoteDialog',
@@ -236,7 +237,7 @@ export default {
 				for (const lesson of lessons) {
 					await axios.post(
 						generateUrl(objectsUrl('lesson-note')),
-						noteFor(lesson, form),
+						noteFor(lesson, form, callerTenant()),
 					)
 				}
 				this.$emit('saved', lessons.length)

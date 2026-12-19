@@ -105,17 +105,26 @@ export function seriesTargets(lesson, candidates, weeks) {
  * The `lesson-note` object for one lesson. A learniq Session is named by
  * `sessionId`; a planninq lesson by its `timetableSessionRef`.
  *
+ * The LessonNote schema requires `tenant_id`, so the note carries the
+ * lesson's own tenant, or the caller's when the lesson has none (a planninq
+ * lesson). Without it OpenRegister refuses every note with a 400.
+ *
  * @param {object} lesson The target lesson.
  * @param {{topic: string, text: string, audience: string}} form The note.
+ * @param {string|null} callerTenant The caller's tenant id, the fallback.
  * @return {object} The object to POST.
  * @spec openspec/specs/personal-timetable/spec.md#requirement-a-teacher-adds-a-note-to-a-lesson
  */
-export function noteFor(lesson, form) {
+export function noteFor(lesson, form, callerTenant = null) {
 	const note = {
 		cohortId: lesson.cohortId,
 		topic: form.topic ? form.topic.trim() : null,
 		text: form.text.trim(),
 		audience: form.audience === 'cover' ? 'cover' : 'learners',
+	}
+	const tenant = lesson.tenant_id || callerTenant
+	if (tenant) {
+		note.tenant_id = tenant
 	}
 	if (isPlanninqLesson(lesson)) {
 		note.timetableSessionRef = timetableSessionRefOf(lesson)

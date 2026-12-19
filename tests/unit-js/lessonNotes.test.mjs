@@ -145,6 +145,16 @@ test('a learniq lesson is named by its session id, and the audience is closed', 
 	assert.equal(noteFor(lesson, { text: 'x', audience: 'cover' }).audience, 'cover')
 })
 
+test('a note carries the tenant the LessonNote schema requires', () => {
+	// The schema requires tenant_id: without it OpenRegister answers 400 and
+	// the dialog says only the lesson's teachers may write.
+	const form = { text: 'Opgave 12', audience: 'learners' }
+	const planninq = { id: 'p-1', cohortId: 'c-1', source: 'planninq', externalRef: 'zm-1' }
+	assert.equal(noteFor({ ...lesson, tenant_id: 't-1' }, form, 't-2').tenant_id, 't-1')
+	assert.equal(noteFor(planninq, form, 't-2').tenant_id, 't-2')
+	assert.equal(Object.hasOwn(noteFor(lesson, form), 'tenant_id'), false)
+})
+
 test('repeats need two lessons of one cohort at a readable slot', () => {
 	const a = { id: 'p-1', cohortId: 'c-1', courseId: 'k-1', startsAt: tuesday(29) }
 	const b = { ...a, id: 'p-2', startsAt: '2026-10-06T09:00:00' }
