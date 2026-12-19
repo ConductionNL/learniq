@@ -54,12 +54,16 @@ The sidecar SHALL be seeded with every key that appears on an added line of `git
 
 #### Scenario: A reviewed key leaves the list
 
+<!-- @e2e exclude covered by AiTranslatedCatalogueTest::testAReviewedKeyLeavesTheListAndTheRestStaysInOrder (phpunit) -->
+
 - GIVEN "Publish marks" is listed
 - WHEN an administrator marks it reviewed
 - THEN the sidecar MUST no longer list it
 - AND every other key MUST still be listed, in order
 
 #### Scenario: An unknown key is refused
+
+<!-- @e2e exclude covered by AiTranslatedCatalogueTest::testAKeyThatIsNotListedChangesNothing, AiTranslationReviewControllerTest::testOutcomesMapToStatuses (phpunit) -->
 
 - WHEN an administrator marks a key that is not listed
 - THEN the answer MUST be 404 and the file MUST be unchanged
@@ -71,6 +75,8 @@ The sidecar SHALL be seeded with every key that appears on an added line of `git
 - THEN the answer MUST be 409 with the reason `read-only`
 
 #### Scenario: A signed release is refused even when its folder is writable
+
+<!-- @e2e exclude covered by AiTranslatedCatalogueTest::testASignedReleaseIsRefusedEvenWhenItsFolderIsWritable, AiTranslationReviewControllerTest::testOutcomesMapToStatuses, AiTranslationReviewControllerTest::testReadOnlyNamesTheReason (phpunit) -->
 
 - GIVEN the app was installed from a signed release, so `appinfo/signature.json` exists
 - AND the web server user can write the app folder

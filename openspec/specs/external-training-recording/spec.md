@@ -73,6 +73,8 @@ alerts and renewal auto-enrolment cover external certificates. No Credential sch
 
 #### Scenario: A record belonging to another tenant cannot have a credential issued against it
 
+<!-- @e2e exclude covered by ExternalTrainingControllerCrossTenantTest::testIssueCredentialForAnotherTenantsRecordIsNotFoundAndIssuesNothing (phpunit) -->
+
 - **GIVEN** `ExternalTrainingRecord` R is `verified` and belongs to tenant B
 - **WHEN** a user authenticated as tenant A (holding the `external-training.issue-credential` action grant)
   calls `issueCredential(recordId: R)`
@@ -125,6 +127,8 @@ not match the caller's own tenant; it MUST instead behave as if the learner has 
 (`covered: false, evidenceClass: null`), so no cross-tenant learner coverage/regulation data is disclosed.
 
 #### Scenario: Coverage of a learner in another tenant is not disclosed
+
+<!-- @e2e exclude covered by ExternalTrainingControllerCrossTenantTest::testCoverageOfAnotherTenantsLearnerIsNotDisclosed (phpunit) -->
 
 - **GIVEN** learner L belongs to tenant B and is covered for regulation `NIS2`
 - **WHEN** a user authenticated as tenant A (holding the `external-training.bulk-record` action grant) calls

@@ -247,6 +247,8 @@ required signatures.
 
 #### Scenario: Deliberation blocked from recording without pupil voice or a waiver
 
+<!-- @e2e exclude covered by PupilVoiceGuardTest::testBlocksWhenNeitherHeardNorWaivedIsSet, PupilVoiceGuardTest::testAllowsWhenHeardIsTrue, PupilVoiceGuardTest::testAllowsWhenWaivedWithNonEmptyWaiverReason (phpunit) -->
+
 - **GIVEN** a `DeliberationRecord` being finalised with `pupilVoice.heard: false` and no `waived`/
   `waiverReason` set
 - **WHEN** the coordinator attempts to transition it to `recorded`
@@ -562,6 +564,8 @@ Activating a LearningPlan MUST apply the required signer roles of its template, 
 
 #### Scenario: A co-sign by the learner's parent activates the plan
 
+<!-- @e2e exclude covered by LearningPlanSignatureGuardTest::testACoSignByAParentOnTheLearnersProfileActivatesThePlan (phpunit) -->
+
 - **GIVEN** a template requiring a `teacher` and a `parent` signature
 - **AND** signatures by the teacher and by `ouder-001`, who is on the learner's profile
 - **WHEN** the plan is activated
@@ -569,11 +573,15 @@ Activating a LearningPlan MUST apply the required signer roles of its template, 
 
 #### Scenario: A co-sign by another pupil's parent is refused
 
+<!-- @e2e exclude covered by LearningPlanSignatureGuardTest::testACoSignByAParentOfAnotherLearnerIsRefused (phpunit) -->
+
 - **GIVEN** the same template and a `parent` signature by `ouder-099`, who is not on the learner's profile
 - **WHEN** the plan is activated
 - **THEN** the guard refuses it
 
 #### Scenario: A plan without the required signatures stays in draft
+
+<!-- @e2e exclude covered by LearningPlanSignatureGuardTest::testAPlanWithoutSignaturesStaysInDraftWhenTheTemplateRequiresThem (phpunit) -->
 
 - **GIVEN** a template requiring signatures and no signatures on the plan
 - **WHEN** the plan is activated
@@ -585,11 +593,15 @@ A Signature on a LearningPlan and a PokSignature on a work placement agreement M
 
 #### Scenario: The coordinator signs a learning plan
 
+<!-- @e2e exclude covered by SigningServiceTest::testTheCoordinatorSignsAndTheServerSetsTheFacts (phpunit) -->
+
 - **GIVEN** a draft learning plan whose `coordinatorId` is the signed-in user
 - **WHEN** they sign it with a typed signature and the affirmation
 - **THEN** a Signature is recorded with `signerRole: coordinator`, their user id, the server's time and the plan's version and tenant
 
 #### Scenario: A role the signer does not hold is refused
+
+<!-- @e2e exclude covered by SigningServiceTest::testARoleTheSignerDoesNotHoldIsRefused (phpunit) -->
 
 - **GIVEN** a draft learning plan on which the signed-in user is neither learner nor coordinator, nor a listed parent, nor in `instructors`
 - **WHEN** they ask to sign it as `coordinator`
@@ -673,6 +685,8 @@ When a plan's template lists `learner` in `requiredSignerRoles`, activating the 
 - **THEN** the guard counts the learner's signature and the plan becomes `active`
 
 #### Scenario: Someone else cannot sign as the learner
+
+<!-- @e2e exclude covered by SigningServiceTest::testSomeoneElseCannotSignAsTheLearner (phpunit) -->
 
 - **GIVEN** a signed-in user who is not the plan's learner
 - **WHEN** they ask to sign the plan as `learner`

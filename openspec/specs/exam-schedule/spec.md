@@ -17,11 +17,15 @@ The system MUST let a planner create an exam period and place an assessment in i
 
 #### Scenario: A room too small is flagged
 
+<!-- @e2e exclude covered by ExamSittingPlacementCheckTest::testARoomTooSmallIsRefused (phpunit) -->
+
 - **GIVEN** an exam for 60 learners
 - **WHEN** the planner picks a room with capacity 30
 - **THEN** the placement is refused with the capacity and the headcount shown
 
 #### Scenario: A clash is flagged
+
+<!-- @e2e exclude covered by ExamSittingPlacementCheckTest::testACohortClashNamesTheOtherSession (phpunit) -->
 
 - **GIVEN** a cohort with another lesson at that time
 - **WHEN** the planner places an exam for that cohort
@@ -33,11 +37,15 @@ The system MUST show, on a sitting, each learner with an approved exam accommoda
 
 #### Scenario: Extra time lengthens the end
 
+<!-- @e2e exclude covered by ExamSittingOverviewTest::testApprovedAccommodationsApplyAndOthersDoNot (phpunit) -->
+
 - **GIVEN** a learner with an approved accommodation of 25 percent extra time and a 60 minute exam
 - **WHEN** the sitting is read for that learner
 - **THEN** the end is 75 minutes after the start and the learner is listed on the sitting
 
 #### Scenario: An unapproved accommodation is ignored
+
+<!-- @e2e exclude covered by ExamSittingOverviewTest::testApprovedAccommodationsApplyAndOthersDoNot (phpunit) -->
 
 - **GIVEN** an accommodation still in requested state
 - **WHEN** the sitting is read
@@ -55,11 +63,15 @@ The system MUST let an invigilator state availability for an exam period, MUST l
 
 #### Scenario: A decline reopens the slot
 
+<!-- @e2e exclude covered by ExamSittingOverviewTest::testADeclineLeavesAnOpenPlace (phpunit) -->
+
 - **GIVEN** a pending assignment
 - **WHEN** the invigilator declines
 - **THEN** the sitting shows an open invigilator slot
 
 #### Scenario: An unavailable invigilator is not offered
+
+<!-- @e2e exclude covered by ExamSittingOverviewTest::testOnlyAvailableUnbookedPeopleAreOffered (phpunit) -->
 
 - **GIVEN** an invigilator who did not state availability on Tuesday
 - **WHEN** the planner assigns invigilators for a Tuesday sitting
