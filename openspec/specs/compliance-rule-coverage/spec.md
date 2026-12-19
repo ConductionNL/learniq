@@ -95,6 +95,8 @@ A `Course` SHALL name at most one rule in `regulationSlug`, and SHALL be marked 
 
 #### Scenario: Publishing a rule enrols its audience
 
+<!-- @e2e exclude covered by DepartmentComplianceTest::testPublishAssignsOnlyTheAudience (phpunit) -->
+
 - **GIVEN** the course "NIS2 bewustzijn" bound to rule `NIS2`, whose audience is the board
 - **WHEN** the rule is published
 - **THEN** each board member has a mandatory enrolment in the course for `NIS2`
@@ -111,12 +113,16 @@ A learner's `department` SHALL be read as a path whose levels are separated by `
 
 #### Scenario: A directorate sees its departments added up
 
+<!-- @e2e exclude covered by DepartmentComplianceTest::testComplianceRollsUpPerDepartment (phpunit) -->
+
 - **GIVEN** 10 obligations in `Operations/Logistiek` with 8 covered, and 10 in `Operations/Inkoop` with 5 covered
 - **WHEN** the compliance officer chooses `Operations` on the obligations page (learniq/LqCfObligations)
 - **THEN** the header shows 20 obligations, 13 covered and 65%, and the page lists each obligation one by one
 - **AND** choosing `Operations/Logistiek` narrows the list to that department with its own figures
 
 #### Scenario: A learner may not read the roll-up
+
+<!-- @e2e exclude covered by ComplianceRollupControllerTest::testALearnerCannotReadTheTable (phpunit) -->
 
 - **GIVEN** a learner outside the groups allowed for `compliance.department-rollup`
 - **WHEN** the learner requests the roll-up
@@ -128,11 +134,15 @@ For a mandatory `Enrolment` with a `dueDate`, the system SHALL notify the learne
 
 #### Scenario: Three days before the deadline
 
+<!-- @e2e exclude covered by MandatoryTrainingNotificationsTest::testTheLearnerIsRemindedThreeDaysBeforeTheDueDate (phpunit) -->
+
 - **GIVEN** a mandatory enrolment due on 10 March
 - **WHEN** the daily check runs on 7 March
 - **THEN** the learner gets "Your mandatory course is due soon"
 
 #### Scenario: Past the deadline
+
+<!-- @e2e exclude covered by MandatoryTrainingNotificationsTest::testTheManagerAndHrAreToldOnceItIsOverdue (phpunit) -->
 
 - **GIVEN** the same enrolment, still not complete on 11 March
 - **WHEN** the daily check runs
@@ -161,6 +171,8 @@ The system MUST answer, for a published regulation and a caller with the `regula
 When the assignment names an `audienceKind` (section, team or hr-function) and an `audience`, the system MUST enrol only the learners of the regulation's audience that belong to it, with the given `dueDate` when one is sent. Without an `audienceKind` it MUST enrol the whole audience. An unknown kind, an empty audience or a malformed due date MUST be refused with 400 before anything is written.
 
 #### Scenario: Enrol one team
+
+<!-- @e2e exclude covered by RegulationAssignByAudienceTest::testAnAssignmentToOneTeamEnrolsOnlyThatTeam (phpunit) -->
 - **GIVEN** the published regulation Meldcode, team Talen/Frans holding Nadia (enrolled) and Tom
 - **WHEN** the compliance officer assigns it to team Talen/Frans with due date 2026-12-01
 - **THEN** Tom gets a mandatory enrolment due 2026-12-01 and nobody else is enrolled
