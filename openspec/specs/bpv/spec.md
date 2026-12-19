@@ -66,6 +66,8 @@ The SBB erkend-leerbedrijf check MUST be a declared `leerbedrijfVerification.pro
 The POK MUST carry `parentSignatureRequired`, set by the server when signatures are requested and again on activation, from the same rule, so the signing flow can ask for the parent. `isFullySigned` MUST require a parent signature when `parentSignatureRequired` is true.
 
 #### Scenario: Activation blocked until fully signed
+
+<!-- @e2e exclude covered by PokActivationGuardTest::testIncompleteSignaturesBlockActivation, PokActivationGuardTest::testAllThreeRolesSignedAllowsActivation (phpunit) -->
 - **GIVEN** a `Praktijkovereenkomst` missing the `praktijkopleider` signature
 - **WHEN** an attempt is made to activate it
 - **THEN** `PokActivationGuard` blocks the transition and `isFullySigned` is `false`
@@ -503,6 +505,8 @@ Every werkproces assessment written from the portal MUST carry `assessorId`, `as
 A `bpv-placement` MUST carry a phase derived from its company, POK signatures, period, assessments and hour approvals (searching, agreement, running, assessment, rounding-off, done), recomputed whenever one of those changes, and a late line in words when the phase's due date has passed. A manual move on the board MUST be logged with who and when and MUST last until the next fact change.
 
 #### Scenario: The POK is signed
+
+<!-- @e2e exclude covered by PlacementPhaseTest::testTheSignedPokMovesAgreementToRunning (phpunit) -->
 - **GIVEN** Milan's placement is in agreement and Bakker Techniek BV signs the POK as the last party
 - **WHEN** the signature is saved
 - **THEN** the placement moves to running without anyone dragging it
