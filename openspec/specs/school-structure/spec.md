@@ -615,6 +615,7 @@ The system MUST persist `Staff` (`ncUserId`, `roles`, `qualifications`, `working
 A `Staff.roles` value MUST be descriptive metadata only. No schema `authorization` block and no manifest `visibleIf` MAY name a `Staff.roles` value that is not also a declared security group or a `DashboardRoleService` role, and the `roles` property description MUST state that a tag grants no access.
 
 #### Scenario: Tagging someone confidential counsellor does not open confidential notes
+<!-- @e2e exclude covered by ConditionalReadEntriesTest::testTaggingSomeoneConfidentialCounsellorDoesNotOpenConfidentialNotes (phpunit) -->
 - **GIVEN** a `Staff` object tagged `confidential-counsellor` whose Nextcloud user is in no confidential group
 - **WHEN** that user reads a schema whose `authorization.read` is limited to a confidential group
 - **THEN** the tag has no effect on the result; only group membership decides

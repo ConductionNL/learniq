@@ -252,4 +252,23 @@ class ConditionalReadEntriesTest extends TestCase {
 		self::assertTrue($this->canRead(authorization: $authorization, object: $report, userId: 'juf-7', groups: ['authenticated', 'instructors'], owner: null));
 		self::assertFalse($this->canRead(authorization: $authorization, object: $report, userId: 'meester-3', groups: ['authenticated', 'instructors'], owner: null));
 	}//end testATeacherCannotReadAnotherTeachersReport()
+
+	/**
+	 * A colleague whose Staff object is tagged confidential counsellor, but
+	 * whose account is in no confidential group, does not read a confidential
+	 * note: only group membership (and authorship or participation) decides.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/school-structure/spec.md#scenario-tagging-someone-confidential-counsellor-does-not-open-confidential-notes
+	 */
+	public function testTaggingSomeoneConfidentialCounsellorDoesNotOpenConfidentialNotes(): void {
+		$authorization = self::shippedAuthorization(slug: 'confidential-note');
+		$note = ['id' => 'cn-1', 'authorId' => 'vp-1', 'participantIds' => ['pupil-noor'], 'body' => 'Vertrouwelijk.', 'tenant_id' => 'school'];
+
+		// The tag lives on the Staff object and reaches the read check as nothing: no group, no id on the note.
+		self::assertFalse($this->canRead(authorization: $authorization, object: $note, userId: 'juf-tagged', groups: ['authenticated', 'instructors', 'coordinators'], owner: null));
+		self::assertFalse($this->canRead(authorization: $authorization, object: $note, userId: 'juf-tagged', groups: ['authenticated', 'confidential-counsellors'], owner: null), 'Group membership alone reads only her own notes.');
+		self::assertTrue($this->canRead(authorization: $authorization, object: $note, userId: 'vp-1', groups: ['authenticated', 'confidential-counsellors'], owner: null));
+	}//end testTaggingSomeoneConfidentialCounsellorDoesNotOpenConfidentialNotes()
 }//end class
