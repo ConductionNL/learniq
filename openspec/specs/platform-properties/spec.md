@@ -36,6 +36,8 @@ The repository SHALL be public and SHALL carry the EUPL-1.2 licence text in `LIC
 
 #### Scenario: A PHP file without a licence header
 
+<!-- @e2e exclude covered by SpdxHeaderTest::testAPhpFileWithoutALicenceHeaderFailsTheGate (phpunit) -->
+
 - **GIVEN** a new file under `lib/` without an SPDX identifier
 - **WHEN** the quality gates run
 - **THEN** the SPDX gate fails on that file
