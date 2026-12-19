@@ -89,6 +89,8 @@ The system MUST let an invigilator state availability for an exam period, MUST l
 
 #### Scenario: A revoked accommodation
 
+<!-- @e2e exclude covered by ExamSittingOverviewTest::testARevokedAccommodationIsNotListed (phpunit) -->
+
 - **GIVEN** the same learner whose accommodation was revoked
 - **WHEN** the planner opens the sitting
 - **THEN** the learner is not listed

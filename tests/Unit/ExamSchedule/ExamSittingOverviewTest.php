@@ -236,4 +236,20 @@ class ExamSittingOverviewTest extends TestCase {
 
 		self::assertSame(Http::STATUS_FORBIDDEN, $controller->overview(id: 'sit-1')->getStatus());
 	}//end testNoSessionIsForbidden()
+
+	/**
+	 * A learner whose extra time was revoked is no longer listed on the sitting.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/exam-schedule/spec.md#scenario-a-revoked-accommodation
+	 */
+	public function testARevokedAccommodationIsNotListed(): void {
+		$t = ExamScheduleFixture::TENANT;
+		$this->fx->add('exam-sitting', ['id' => 'sit-2', 'examPeriodId' => 'per-1', 'assessmentId' => 'asm-2', 'cohortIds' => ['coh-5b'], 'startsAt' => '2026-10-07T09:00:00+00:00', 'endsAt' => '2026-10-07T10:00:00+00:00', 'roomIds' => ['room-a1'], 'headcount' => 1, 'invigilatorsNeeded' => 1, 'lifecycle' => 'planned', 'tenant_id' => $t]);
+		$this->fx->add('cohort', ['id' => 'coh-5b', 'name' => '5B', 'learnerIds' => ['lrn-5'], 'tenant_id' => $t]);
+		$this->fx->add('exam-accommodation', ['id' => 'acc-6', 'learnerId' => 'lrn-5', 'accommodationKind' => 'extra-time-percentage', 'value' => 25, 'assessmentId' => null, 'lifecycle' => 'revoked', 'tenant_id' => $t]);
+
+		self::assertSame([], $this->overview()->overview(sittingId: 'sit-2')['accommodations']);
+	}//end testARevokedAccommodationIsNotListed()
 }//end class
