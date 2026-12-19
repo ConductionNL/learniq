@@ -463,6 +463,8 @@ The system MUST persist `School` (BRIN, name, pedagogical concept) and `Location
 - **THEN** the value persists and later school-year/reporting changes can read it to select the montessori-shaped reporting profile
 
 #### Scenario: An out-of-pattern BRIN is rejected
+
+<!-- @e2e exclude covered by SchoolBrinPatternRegisterTest::testAnOutOfPatternBrinIsRejected (phpunit) -->
 - **GIVEN** a `School` being created
 - **WHEN** `brin` is submitted as a value that does not match the two-digit-plus-two-alphanumeric pattern
 - **THEN** OpenRegister's schema validation rejects the write
