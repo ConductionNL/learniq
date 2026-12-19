@@ -211,4 +211,45 @@ class ConditionalReadEntriesTest extends TestCase {
 
 		self::assertFalse($this->canRead(authorization: $authorization, object: $result, userId: 'bram', groups: ['authenticated', 'learners'], owner: null));
 	}//end testAManagerAndACourseTeacherSeeAResultAPeerDoesNot()
+
+	/**
+	 * Learner B lists grade entries and reads only her own published entry,
+	 * not learner A's.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/nextcloud-app/spec.md#scenario-a-learner-reads-their-own-grade-and-not-a-classmates
+	 */
+	public function testALearnerReadsTheirOwnGradeAndNotAClassmates(): void {
+		$authorization = self::shippedAuthorization(slug: 'grade-entry');
+		$entries = [
+			['id' => 'ge-a', 'learnerId' => 'learner-a', 'value' => 7.5, 'lifecycle' => 'published', 'tenant_id' => 'school'],
+			['id' => 'ge-b', 'learnerId' => 'learner-b', 'value' => 6.0, 'lifecycle' => 'published', 'tenant_id' => 'school'],
+		];
+
+		$read = array_values(
+			array_map(
+				static fn (array $entry): string => $entry['id'],
+				array_filter($entries, fn (array $entry): bool => $this->canRead(authorization: $authorization, object: $entry, userId: 'learner-b', groups: ['authenticated', 'learners'], owner: null))
+			)
+		);
+
+		self::assertSame(['ge-b'], $read);
+	}//end testALearnerReadsTheirOwnGradeAndNotAClassmates()
+
+	/**
+	 * A conference report recorded by one group teacher is not returned to
+	 * the teacher of another group.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/parent-conferences/spec.md#scenario-a-teacher-cannot-read-another-teachers-report
+	 */
+	public function testATeacherCannotReadAnotherTeachersReport(): void {
+		$authorization = self::shippedAuthorization(slug: 'conference-report');
+		$report = ['id' => 'rep-1', 'teacherId' => 'juf-7', 'learnerId' => 'pupil-1', 'summary' => 'Goed gesprek.', 'tenant_id' => 'school'];
+
+		self::assertTrue($this->canRead(authorization: $authorization, object: $report, userId: 'juf-7', groups: ['authenticated', 'instructors'], owner: null));
+		self::assertFalse($this->canRead(authorization: $authorization, object: $report, userId: 'meester-3', groups: ['authenticated', 'instructors'], owner: null));
+	}//end testATeacherCannotReadAnotherTeachersReport()
 }//end class

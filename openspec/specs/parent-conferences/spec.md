@@ -198,6 +198,7 @@ Members of `instructors` MUST be able to create a `ConferenceReport`, and MUST b
 - @e2e tests/e2e/po-parent-flows.spec.ts
 
 #### Scenario: A teacher cannot read another teacher's report
+<!-- @e2e exclude covered by ConditionalReadEntriesTest::testATeacherCannotReadAnotherTeachersReport (phpunit) -->
 - **GIVEN** a report recorded by one group teacher
 - **WHEN** a teacher of another group asks for it
 - **THEN** it is not returned
