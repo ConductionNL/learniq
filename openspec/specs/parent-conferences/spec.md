@@ -460,11 +460,15 @@ The booking page MUST let a guardian pick the round, the child and the teachers 
 
 #### Scenario: A guardian asks for the mentor and the maths teacher
 
+<!-- @e2e exclude covered by tests/unit-js/conferenceTeacherOrder.test.mjs 'Scenario "A guardian asks for the mentor and the maths teacher"' (node unit test, npm run test:js-unit) -->
+
 - **GIVEN** a round offering five teachers and a guardian linked to the child
 - **WHEN** the guardian picks the round, the child, then the mentor and the maths teacher in that order, and submits
 - **THEN** the signup is `submitted` with `requestedTeacherIds` holding the mentor first and the maths teacher second
 
 #### Scenario: A teacher outside the round cannot be asked for
+
+<!-- @e2e exclude covered by tests/unit-js/conferenceTeacherOrder.test.mjs 'Scenario "A teacher outside the round cannot be asked for"' (node unit test, npm run test:js-unit) -->
 
 - **GIVEN** a round whose `teacherIds` do not include a certain teacher
 - **WHEN** the guardian opens the teacher list

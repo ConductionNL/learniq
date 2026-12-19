@@ -39,11 +39,15 @@ Every string learniq shows on a screen MUST have a Dutch value in `l10n/nl.json`
 
 #### Scenario: A Dutch teacher opens the app
 
+<!-- @e2e exclude covered by tests/unit-js/dutchLocale.test.mjs 'Scenario "A Dutch teacher opens the app"' and 'every string of the browser catalogue has a Dutch value' (node unit test, npm run test:js-unit) -->
+
 - **GIVEN** a teacher whose Nextcloud language is Dutch
 - **WHEN** they open the learning plans list and a plan's page
 - **THEN** the menu, the page titles, the column labels and the buttons read in Dutch
 
 #### Scenario: A Dutch parent gets a notification
+
+<!-- @e2e exclude covered by tests/unit-js/dutchLocale.test.mjs 'Scenario "A Dutch parent gets a notification"' (node unit test, npm run test:js-unit) -->
 
 - **GIVEN** a parent whose Nextcloud language is Dutch, and a lesson of their child is cancelled
 - **WHEN** the notification is delivered

@@ -265,11 +265,15 @@ array) — findings G-new-1 (learniq has no dedicated `Staff` schema; a staff me
 
 #### Scenario: A blank term builds no requests
 
+<!-- @e2e exclude covered by tests/unit-js/globalSearch.test.mjs 'a blank search term builds no requests' (node unit test, npm run test:js-unit) -->
+
 - **GIVEN** an empty or whitespace-only search term
 - **WHEN** `buildGlobalSearchRequests` is called
 - **THEN** it returns an empty array
 
 #### Scenario: A real term builds one learner-profile and one cohort request
+
+<!-- @e2e exclude covered by tests/unit-js/globalSearch.test.mjs 'a real term builds exactly one learner-profile and one cohort request, both searchable schemas' (node unit test, npm run test:js-unit) -->
 
 - **GIVEN** a non-blank search term
 - **WHEN** `buildGlobalSearchRequests` is called
@@ -278,12 +282,16 @@ array) — findings G-new-1 (learniq has no dedicated `Staff` schema; a staff me
 
 #### Scenario: Every declared staff role classifies as staff, not learner
 
+<!-- @e2e exclude covered by tests/unit-js/globalSearch.test.mjs 'classifyPersonKind: every declared staff role classifies as staff' (node unit test, npm run test:js-unit) -->
+
 - **GIVEN** a `learner-profile` row whose `roles` array contains a staff role (`instructor`, `hr`, `manager`,
   `compliance-officer`, `admin`, `mentor`, `principal`, or `inspector`)
 - **WHEN** `classifyPersonKind` is called with that row's `roles`
 - **THEN** it returns `'staff'`
 
 #### Scenario: A row with no roles set defaults to learner
+
+<!-- @e2e exclude covered by tests/unit-js/globalSearch.test.mjs 'classifyPersonKind: no roles at all defaults to learner, not staff' (node unit test, npm run test:js-unit) -->
 
 - **GIVEN** a `learner-profile` row with an empty or missing `roles` array
 - **WHEN** `classifyPersonKind` is called
@@ -429,6 +437,9 @@ Every page Today links for a role MUST be a page the full menu puts within one s
 Under the attention card, Today MUST show a main column with "Mijn lessen vandaag" and "Signalen in mijn groepen", and a side column with the six counters in two columns, then "Nakijken" and "Berichten van ouders", so no label is cut. The lessons list MUST read sessions that start today and open a lesson and the Lessons today list; the flags list MUST read open flags and open a flag and the Attendance flags list with the same filter. Both lists MUST be library widgets. Other dashboards MUST follow below at full width.
 
 #### Scenario: The two lists open what they show
+
+<!-- @e2e exclude covered by tests/unit-js/structureProfile.test.mjs 'the two lists on Today open what they show' (node unit test, npm run test:js-unit) -->
+
 - **GIVEN** the Today dashboard
 - **WHEN** its lists are read
 - **THEN** each row opens a detail page of the schema the list reads

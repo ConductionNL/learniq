@@ -460,6 +460,8 @@ Every issued `Credential` SHALL carry a `verificationUrl` that points at `GET /a
 
 #### Scenario: A revoked certificate
 
+<!-- @e2e exclude covered by tests/unit-js/credentialVerdict.test.mjs 'a revoked certificate shows the date and reason and never a title or a name' (node unit test, npm run test:js-unit) -->
+
 - **GIVEN** a certificate the school revoked with the reason "issued in error"
 - **WHEN** someone opens its verification link
 - **THEN** the answer says not valid, with the revocation date and "issued in error"

@@ -308,6 +308,8 @@ The register check MUST fail when a schema has a property whose name is in the p
 
 #### Scenario: A new schema without a block
 
+<!-- @e2e exclude covered by tests/unit-js/processingRecordFollowsSchemas.test.mjs 'a new schema without a processing block is refused, named with its personal-data fields' (node unit test, npm run test:js-unit) -->
+
 - **GIVEN** a developer adds a schema `MentorMeeting` with a `learnerId` property and no processing block
 - **WHEN** `npm run check:register` runs
 - **THEN** it fails with "MentorMeeting holds personal data and declares no x-openregister-processing"

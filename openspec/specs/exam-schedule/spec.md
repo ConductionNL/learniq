@@ -118,6 +118,8 @@ The section MUST show the sitting's invigilator places (needed, confirmed, asked
 
 #### Scenario: A sitting the caller may not read
 
+<!-- @e2e exclude covered by tests/unit-js/examSittingOverview.test.mjs 'a sitting the caller may not read, or a non-planner, hides the section' (node unit test, npm run test:js-unit) -->
+
 - **GIVEN** a user without read access to the sitting
 - **WHEN** the section requests the overview
 - **THEN** the route answers 404 and the section shows nothing of the sitting

@@ -459,6 +459,9 @@ learniq MUST show the simple structure unless the app setting `menu_structure` h
 A structure profile MAY overlay a page by id. An overlay that names a page the manifest does not have MUST be skipped and reported. In this change an overlay MUST only append header links to a list page or cards to the Reports page, and each link MUST name an existing page whose address needs no parameter.
 
 #### Scenario: An overlay only appends
+
+<!-- @e2e exclude covered by tests/unit-js/structureProfile.test.mjs 'both profiles hold the same pages, and an overlay only appends' (node unit test, npm run test:js-unit) -->
+
 - **GIVEN** the simple structure
 - **WHEN** a page with an overlay is built
 - **THEN** every item the page had MUST still be there, unchanged and in the same place

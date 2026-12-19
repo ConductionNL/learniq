@@ -790,6 +790,9 @@ A school MUST be able to ask the guardians of a cohort or of named learners for 
 A request MUST state whether an unanswered request counts as a refusal, and MUST default to counting it as one. A closed request MUST NOT accept an answer.
 
 #### Scenario: Nobody answered
+
+<!-- @e2e exclude covered by tests/unit-js/permissionOutcome.test.mjs 'nobody answered: every child reads as not answered and counts as refused' (node unit test, npm run test:js-unit) -->
+
 - GIVEN the deadline has passed and a child's guardians answered nothing
 - WHEN the teacher reads the outcome
 - THEN that child reads as not answered, and counts as refused
@@ -807,6 +810,9 @@ A request MUST state whether an unanswered request counts as a refusal, and MUST
 A teacher MUST be able to read, per request, which children's guardians answered yes, which answered no, and which did not answer at all.
 
 #### Scenario: The evening before the trip
+
+<!-- @e2e exclude covered by tests/unit-js/permissionOutcome.test.mjs 'the evening before the trip: 18 of 28 answered, the 10 who did not are named' (node unit test, npm run test:js-unit) -->
+
 - GIVEN eighteen of twenty-eight guardians have answered
 - WHEN the teacher opens the request
 - THEN she reads the three groups, and the ten who have not answered are named

@@ -692,6 +692,8 @@ Learniq MUST let a user in `instructors`, `team-leads` or `compliance-officers` 
 
 #### Scenario: A year below its norm is marked
 
+<!-- @e2e exclude covered by tests/unit-js/hourPlan.test.mjs 'a year below its norm is marked with the hours it is short' (node unit test, npm run test:js-unit) -->
+
 - **GIVEN** an hour plan whose year two holds 640 contact hours and a norm of 700
 - **WHEN** the coordinator opens the plan
 - **THEN** year two is marked as 60 hours short of its norm
@@ -812,6 +814,9 @@ A staff list that shows the pupil of a row MUST show the pupil's learner profile
 - **THEN** the row names the pupil, looked up by user id
 
 #### Scenario: A pupil without a profile keeps the user id
+
+<!-- @e2e exclude covered by tests/unit-js/listsReadPupilNames.test.mjs 'a pupil without a profile keeps the user id' (node unit test, npm run test:js-unit) -->
+
 - **GIVEN** a grade for a user id no learner profile carries
 - **WHEN** the teacher reads the grades
 - **THEN** the cell shows the user id, not an empty cell
