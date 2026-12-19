@@ -141,6 +141,7 @@ self-plus-privileged-roles shape `FinalGrade`/`GradeEntry` already use, extended
 object's stated audience specifically needs.
 
 #### Scenario: A manager reads team attainment; a learner reads only their own
+<!-- @e2e exclude covered by ConditionalReadEntriesTest::testAManagerReadsTeamAttainmentAndALearnerOnlyTheirOwn (phpunit) -->
 
 
 - **GIVEN** `CompetencyAttainment` rows for several learners

@@ -81,4 +81,33 @@ class ConditionalReadEntriesTest extends TestCase {
 		self::assertTrue($this->canRead(authorization: $authorization, object: $incident, userId: 'medewerker-007', groups: ['authenticated'], owner: null));
 		self::assertFalse($this->canRead(authorization: $authorization, object: $incident, userId: 'medewerker-008', groups: ['authenticated'], owner: null));
 	}//end testTheReporterReadsTheIncidentTheyRecorded()
+
+	/**
+	 * hr and team leads read every learner's attainment; a learner reads
+	 * only the rows that carry their own user id.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/competency/spec.md#scenario-a-manager-reads-team-attainment-a-learner-reads-only-their-own
+	 */
+	public function testAManagerReadsTeamAttainmentAndALearnerOnlyTheirOwn(): void {
+		$authorization = self::shippedAuthorization(slug: 'competency-attainment');
+		$rows = [
+			['id' => 'att-1', 'learnerId' => 'anna', 'competencyId' => 'comp-1', 'tenant_id' => 'org'],
+			['id' => 'att-2', 'learnerId' => 'bram', 'competencyId' => 'comp-1', 'tenant_id' => 'org'],
+			['id' => 'att-3', 'learnerId' => 'cas', 'competencyId' => 'comp-2', 'tenant_id' => 'org'],
+		];
+		$visible = function (string $userId, array $groups) use ($authorization, $rows): array {
+			return array_values(
+				array_map(
+					static fn (array $row): string => $row['id'],
+					array_filter($rows, fn (array $row): bool => $this->canRead(authorization: $authorization, object: $row, userId: $userId, groups: $groups, owner: null))
+				)
+			);
+		};
+
+		self::assertSame(['att-1', 'att-2', 'att-3'], $visible('lead-1', ['authenticated', 'team-leads']));
+		self::assertSame(['att-1', 'att-2', 'att-3'], $visible('hr-1', ['authenticated', 'hr']));
+		self::assertSame(['att-2'], $visible('bram', ['authenticated']));
+	}//end testAManagerReadsTeamAttainmentAndALearnerOnlyTheirOwn()
 }//end class
