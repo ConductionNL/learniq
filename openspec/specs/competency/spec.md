@@ -366,6 +366,8 @@ course, assignment or assessment in it is saved, not an empty grid.
 
 #### Scenario: The gap list shows what to plan and what to test
 
+<!-- @e2e exclude covered by tests/unit-js/curriculumCoverage.test.mjs 'the gap list names uncovered and untested goals per subject and year' (node unit test, npm run test:js-unit) -->
+
 - **GIVEN** the framework above
 - **WHEN** the page renders
 - **THEN** the gap list has "No subject · groep 5" with K3 under "Not covered"
