@@ -571,6 +571,8 @@ validates `required` before any listener runs.
 
 #### Scenario: A staff create without learners is still refused
 
+<!-- @e2e exclude covered by SubmissionOwnerStampTest::testAStaffCreateWithoutLearnersIsRefused (phpunit) -->
+
 - **GIVEN** a signed-in teacher
 - **WHEN** the teacher creates a Submission with `assignmentId` and `tenant_id` but no `learnerIds`
 - **THEN** the create is refused with a message that names the learners and the school

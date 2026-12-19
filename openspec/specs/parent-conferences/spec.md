@@ -174,6 +174,8 @@ The `parent` portal contribution MUST list the conference rounds in `booking-ope
 - @e2e tests/e2e/po-parent-flows.spec.ts
 
 #### Scenario: A guardian cannot book for another child
+
+<!-- @e2e exclude covered by ConferenceSlotBookingStampTest::testAGuardianCannotBookForAnotherFamilysChild (phpunit) -->
 - **GIVEN** the same guardian
 - **WHEN** she books naming a child that does not list her
 - **THEN** the booking is refused and nothing is stored
@@ -425,6 +427,8 @@ For every conference round in `booking-open`, the system MUST keep one invitatio
 - **THEN** Sami's row is `open` again
 
 #### Scenario: A closed round asks nothing
+
+<!-- @e2e exclude covered by ConferenceInvitationsTest::testAClosedRoundAsksNothing (phpunit) -->
 - **GIVEN** a round in `booking-closed`
 - **WHEN** its invitations are synced
 - **THEN** no new row is written and an open row becomes `closed`
@@ -440,6 +444,8 @@ A teacher MUST be able to create a `TeacherAvailability` for a conference round 
 - **THEN** the availability is stored with her as teacher, her display name and that block, and reads `submitted`
 
 #### Scenario: A draft availability is not used
+
+<!-- @e2e exclude covered by ConferenceScheduleGeneratorTest::testADraftAvailabilityIsNotUsed (phpunit) -->
 
 - **GIVEN** a teacher's availability that is still `draft`
 - **WHEN** booking opens for the round

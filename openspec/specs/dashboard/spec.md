@@ -674,6 +674,8 @@ The Mentor view of Today (board vaartveld/LqRoleB, "Mentorgesprekken volgende we
 - **THEN** the card reads "16 van 27 gepland · Lokaal 1.12", a group "Dinsdag 13 oktober" with 16:10, 16:30, 16:50 and 17:10 and who comes or "Nog vrij", a line "En 5 gesprekken tot 19:10 uur", a group "Donderdag 15 oktober" likewise, and "11 leerlingen kozen nog geen tijd. Kiezen kan tot en met maandag 12 oktober."
 
 #### Scenario: No talks next week
+
+<!-- @e2e exclude covered by MentorTalksTest::testNoTalksNextWeekGivesNoDays (phpunit) -->
 - **GIVEN** a mentor with no slot in the week after this one
 - **WHEN** she opens the Mentor view of Today
 - **THEN** the card reads "Volgende week geen mentorgesprekken"

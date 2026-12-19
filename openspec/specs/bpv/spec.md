@@ -250,6 +250,8 @@ Server-side resolution of `WerkprocesAssessment.competencyId` MUST look for the 
 
 #### Scenario: An ambiguous code stays unresolved
 
+<!-- @e2e exclude covered by CompetencyAttainmentRollupHandlerTest::testAnAmbiguousCodeStaysUnresolved (phpunit) -->
+
 - **GIVEN** two SBB frameworks without a `sourceRef` matching the assessment, each with a Competency coded `B1-K1-W1`
 - **WHEN** a WerkprocesAssessment with `werkprocesCode: "B1-K1-W1"` is created
 - **THEN** `competencyId` stays `null`
@@ -370,6 +372,8 @@ When integriq is not installed, has no token configured or has no SBB source, th
 When the stored recognition end date falls before `periodTo`, the placement MUST show a warning with the end date.
 
 #### Scenario: Recognition ends mid-placement
+
+<!-- @e2e exclude covered by BpvLeerbedrijfVerificationHandlerTest::testARecognitionEndingMidPlacementIsFlagged (phpunit) -->
 
 - **GIVEN** a verified placement running until 2027-06-30 at a company recognised until 2027-01-31
 - **WHEN** the coordinator opens the placement

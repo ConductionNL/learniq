@@ -553,6 +553,8 @@ A repair step MUST archive every row of the four retired schemas to app data, an
 When integriq concludes a learniq `swv` job `succeeded`, learniq MUST move the support request named in the job's scope to `routed-to-swv`; any other outcome MUST change nothing.
 
 #### Scenario: the SWV hand-off succeeded
+
+<!-- @e2e exclude covered by ExchangeGateListenerTest::testTheSwvHandOffSucceeded (phpunit) -->
 - GIVEN a submitted support request whose `swv` job integriq concluded `succeeded`
 - WHEN the concluded event arrives
 - THEN the support request is `routed-to-swv`
@@ -684,6 +686,8 @@ be filtered by a server-side match (the external-training upload).
 - THEN `personalNumber` is a stored property that is not flagged encrypted, and both properties authorize only `administration-managers` and `compliance-officers`
 
 #### Scenario: an upload row is matched on the personal number
+
+<!-- @e2e exclude covered by PersonalNumberMatchTest::testAnUploadRowMatchesOnTheStoredPersonalNumber (phpunit) -->
 - GIVEN a learner profile whose `personalNumber` was set with an update
 - WHEN a compliance officer uploads a row whose learner column is that number
 - THEN the row is matched to that learner in the officer's tenant

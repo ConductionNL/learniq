@@ -120,6 +120,8 @@ which verifies the linked `FraudCase` is `decided` with `verdict: fraud-proven`.
 invalidated `GradeEntry`s are never published.
 
 #### Scenario: A fraud-proven decision invalidates the blocked, still-concept entry
+
+<!-- @e2e exclude covered by FraudCaseDecisionHandlerTest::testFraudProvenInvalidatesConceptContestedEntry, FraudCaseBlockGuardTest::testOpenFraudCaseBlocksPublish (phpunit) -->
 - **GIVEN** a `GradeEntry` in `concept` with `fraudCaseId` set, blocked from publishing by
   `FraudCaseBlockGuard` while its `FraudCase` is open
 - **WHEN** the `FraudCase` reaches `decided` with `verdict: fraud-proven`

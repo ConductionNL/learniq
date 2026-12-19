@@ -81,12 +81,16 @@ The service MUST have golden tests: one per licence and access-rights combinatio
 copies, restricted files never land, attribution is always stored, and NC is flagged.
 
 #### Scenario: A no-derivatives record can only be linked
+
+<!-- @e2e exclude covered by OpenMaterialImportServiceTest::testANoDerivativesRecordIsLinked (phpunit) -->
 - **GIVEN** a record with `license: CC-BY-NC-ND-3.0` and an `OpenAccess` pdf
 - **WHEN** the teacher adds it
 - **THEN** the `Material` is `kind: link` with `sourceUrl` set and no `fileRef`
 - **AND** a request to copy or edit it is refused with a message naming the ND licence
 
 #### Scenario: A restricted file never lands
+
+<!-- @e2e exclude covered by OpenMaterialImportServiceTest::testARestrictedFileNeverLands (phpunit) -->
 - **GIVEN** a record whose file has `accessRights: RestrictedAccess`
 - **WHEN** the teacher adds it
 - **THEN** no file is fetched and no `fileRef` is written

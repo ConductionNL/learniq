@@ -940,6 +940,8 @@ Installing from the course marketplace MUST require the ADR-023 action `course-s
 The ADR-023 action `course-package.share` MUST be seeded `["admin", "team-leads"]`, and the store's publish groups MUST be read from that row (store-publish-through-plane).
 
 #### Scenario: A team lead publishes
+
+<!-- @e2e exclude covered by StoreAccessServiceTest::testATeamLeadInstallsAndPublishes (phpunit) -->
 - **GIVEN** a user in `team-leads` and a course that passes the sharing gate
 - **WHEN** the user publishes it to the store
 - **THEN** the matrix and the plane both admit the user
@@ -1014,6 +1016,8 @@ The Learniq admin settings page MUST offer a "Marketplace" section with the regi
 Learniq MUST publish a shared course only through OpenRegister's `GenericStoreService::publish()`, with the `CourseStoreDescriptor` descriptor and the registry object `CourseStoreRegistryObject` builds. Learniq MUST NOT build a registry URL, read the registry token, or open an HTTP client for a publish. The descriptor MUST name the object properties that may leave the server (`publishFields`) and the groups that may send them (`publishGroups`), and `publishGroups` MUST be the groups learniq's own permission matrix holds for the action `course-package.share`. This supersedes the transport sentence of "Publishing sends a gated package to the registry" (lesson-sharing-via-store-plane): the sharing gate and the `CourseShareConsent` record with purpose `store` still run first, but the SSRF guard, the redirect refusal, the timeouts, the Bearer token and the 20 MiB cap are the plane's. FEATURES tier: should (sharing, D22).
 
 #### Scenario: A passing course is published through the plane
+
+<!-- @e2e exclude covered by StoreControllerTest::testAPassingCourseIsPublished (phpunit) -->
 - **GIVEN** a configured registry, a user the matrix and the plane both admit, and a course that passes the sharing gate
 - **WHEN** the user publishes "Betoog schrijven, havo 4"
 - **THEN** learniq calls `GenericStoreService::publish()` once with the course marketplace descriptor and a payload whose `slug` starts with `course-package-`

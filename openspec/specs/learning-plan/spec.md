@@ -674,6 +674,8 @@ When a plan's template lists `learner` in `requiredSignerRoles`, activating the 
 
 #### Scenario: A plan waits for the learner's own signature
 
+<!-- @e2e exclude covered by LearningPlanSignatureGuardTest::testAPlanWaitsForTheLearnersOwnSignature (phpunit) -->
+
 - **GIVEN** a template requiring `learner`, `parent` and `coordinator`, and a plan signed by the parent and the coordinator only
 - **WHEN** the coordinator activates the plan
 - **THEN** `LearningPlanSignatureGuard` refuses it and the plan stays `draft`
