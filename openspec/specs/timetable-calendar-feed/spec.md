@@ -23,6 +23,8 @@ The system MUST let a signed-in user create a personal timetable feed address an
 
 #### Scenario: A feed respects visibility
 
+<!-- @e2e exclude covered by TimetableFeedControllerTest::testHiddenTeachersPolicyKeepsTheSubstitutesNameOut (phpunit) -->
+
 - **GIVEN** a school policy that hides teacher names from learners
 - **WHEN** a learner's feed is fetched
 - **THEN** no teacher name is in the events
@@ -32,6 +34,8 @@ The system MUST let a signed-in user create a personal timetable feed address an
 The system MUST let the user reset the feed address, and the old address MUST answer 404 immediately.
 
 #### Scenario: A leaked address is reset
+
+<!-- @e2e exclude covered by TimetableFeedControllerTest::testResetMakesTheOldAddressAnswer404 (phpunit) -->
 
 - **GIVEN** a user whose feed address was shared
 - **WHEN** the user chooses Reset link
