@@ -766,6 +766,8 @@ The system MUST offer "PDF downloaden" on the certificate when `pdfRenderStatus`
 
 #### Scenario: Another learner tries the download URL
 
+<!-- @e2e exclude covered by CredentialControllerTest::testAnotherLearnerAndATeacherAreRefused (phpunit) -->
+
 - **GIVEN** a rendered certificate held by Tom
 - **WHEN** Sanne calls its download URL
 - **THEN** the request is refused
