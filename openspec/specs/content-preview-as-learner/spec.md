@@ -23,6 +23,8 @@ The system MUST let a course author open the course in a preview mode that rende
 
 #### Scenario: A learner cannot preview
 
+<!-- @e2e exclude covered by LessonNextStepControllerTest::testALearnerCannotPreview (phpunit) -->
+
 - **GIVEN** a learner without an author role
 - **WHEN** the learner opens the preview route
 - **THEN** the server answers 403

@@ -26,12 +26,16 @@ caller with no cohorts MUST receive an empty timetable (not an error) and an emp
 
 #### Scenario: A learner sees this week's sessions for their enrolled cohorts
 
+<!-- @e2e exclude covered by TimetableControllerTest::testLearnerSeesEnrolledCohortSessions (phpunit) -->
+
 - **GIVEN** a learner enrolled in one or more cohorts that have scheduled sessions this week
 - **WHEN** the learner requests their timetable for the current week
 - **THEN** the system MUST return the `Session` objects for those cohorts within the week, ordered by `startsAt`, each with `title`, `startsAt`, `endsAt`, `location`, `roomId` (and resolved Room detail when set), `lifecycle`, `substituteTeacherId`, `changeReasonKind`, and `changeReason`
 - **AND** sessions of cohorts the learner is not in MUST NOT appear
 
 #### Scenario: A teacher sees the sessions of the cohorts they teach
+
+<!-- @e2e exclude covered by TimetableControllerTest::testTeacherSeesTaughtCohortSessions (phpunit) -->
 
 - **GIVEN** a teacher listed in `teacherIds` of one or more cohorts with scheduled sessions
 - **WHEN** the teacher requests their timetable

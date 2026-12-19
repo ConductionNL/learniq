@@ -631,6 +631,8 @@ A learner of the cohort MUST be able to see the cohort's open work groups with t
 
 #### Scenario: A learner joins a group
 
+<!-- @e2e exclude covered by WorkGroupMembershipServiceTest::testALearnerJoinsAGroupWithAFreePlace (phpunit) -->
+
 - **GIVEN** learner s.dekker in "MV2A marketing en communicatie" and "Groep 4" with two of four places taken
 - **WHEN** s.dekker opens "My work groups" and chooses "Join" on "Groep 4"
 - **THEN** s.dekker is listed as a member of "Groep 4"
@@ -843,6 +845,8 @@ A person who wants to join MUST be able to fill in an application for an `Admiss
 An admissions round MUST be able to name a review panel. Each panel member MUST be able to record their own advice on an application. The decision to place, waitlist or reject MUST be recorded only once the panel has reached it, and it MUST keep each member's advice with the decision.
 
 #### Scenario: Three panel members review one application
+
+<!-- @e2e exclude covered by AdmissionsDecisionGuardTest::testThreePanelMembersPlaceTheApplicantTogether (phpunit) -->
 
 - **GIVEN** a round with a panel of three members and an application in `intake-completed`
 - **WHEN** each member records their advice and the panel agrees to place the applicant

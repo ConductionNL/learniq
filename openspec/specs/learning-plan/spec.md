@@ -718,6 +718,8 @@ Every `TlvApplication` MUST name the `SupportRequest` it comes from in `supportR
 
 #### Scenario: A TLV application without a support request is refused
 
+<!-- @e2e exclude covered by SupportRequestAndVisitReportRegisterTest::testATlvApplicationWithoutASupportRequestIsRefused (phpunit) -->
+
 - **GIVEN** a coordinator creating a TLV application
 - **WHEN** they save it without a `supportRequestId`
 - **THEN** the save is refused because the field is required

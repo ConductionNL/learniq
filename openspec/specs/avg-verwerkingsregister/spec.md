@@ -280,6 +280,8 @@ Every schema in learniq's register that has a field naming or pointing at a pers
 
 #### Scenario: Grades appear in the record
 
+<!-- @e2e exclude covered by ProcessingCoverageTest::testGradesAreAssessmentAndResults (phpunit) -->
+
 - **GIVEN** the register is imported on an instance with OpenRegister's processing register
 - **WHEN** the privacy officer exports the record of processing
 - **THEN** the export has an activity for assessment and results that lists `GradeEntry`, `FinalGrade` and `ReportCard`

@@ -53,6 +53,8 @@ schema `version` from 0.1.0 to 0.2.0, and the change MUST say so in its PR body.
 optional, because a linked material has no file.
 
 #### Scenario: A linked Wikiwijs arrangement stores its attribution
+
+<!-- @e2e exclude covered by OpenMaterialImportServiceTest::testALinkedArrangementStoresItsAttribution (phpunit) -->
 - **GIVEN** the Edurep record `urn:wikiwijsmaken:194413` (CC BY 4.0, maker Kirstin Beekman)
 - **WHEN** a teacher adds it to lesson 7
 - **THEN** a `Material` exists with `kind: link`, `source: edurep`, `sourceId: urn:wikiwijsmaken:194413`,

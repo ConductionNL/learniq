@@ -49,5 +49,7 @@ The system MUST offer `occ learniq:timetable:feed-address <uid>`, which issues a
 
 #### Scenario: An unknown user is refused
 
+<!-- @e2e exclude covered by TimetableFeedAddressCommandTest::testUnknownUserIsRefused (phpunit) -->
+
 - **WHEN** an administrator runs the command for a user id that does not exist
 - **THEN** the command fails with "No such user" and no token is stored

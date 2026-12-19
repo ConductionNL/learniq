@@ -291,6 +291,8 @@ The timetable row in `lib/Settings/connections.json` MUST NOT be declared unavai
 - **THEN** the timetable row is reported `configured`
 
 #### Scenario: Planninq is missing
+
+<!-- @e2e exclude covered by TimetableImportControllerTest::testWithoutPlanninqTheAccessCheckSaysSo (phpunit) -->
 - **GIVEN** planninq is not enabled
 - **WHEN** the daily connection report runs
 - **THEN** the timetable row is reported `unavailable`, and the message says planninq is not installed

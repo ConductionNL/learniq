@@ -75,6 +75,8 @@ A `Regulation` SHALL carry `renewalCycleMonths` (default 12). A certificate issu
 
 #### Scenario: The course's own validity wins
 
+<!-- @e2e exclude covered by CredentialIssuanceHandlerTest::testTheCoursesOwnValidityWins (phpunit) -->
+
 - **GIVEN** the same rule and a course that sets a validity of 365 days
 - **WHEN** a learner completes it on 1 March 2026
 - **THEN** the certificate expires on 1 March 2027
@@ -140,6 +142,8 @@ The system MUST answer, for a published regulation and a caller with the `regula
 - **AND** no enrolment is created
 
 #### Scenario: A caller without the action
+
+<!-- @e2e exclude covered by RolloverControllerProposeMappingTest::testRefusedCallersReadNothing (phpunit) -->
 - **GIVEN** a teacher without `regulation.assign`
 - **WHEN** they ask for the preview
 - **THEN** the answer is 403 and the regulation is not read

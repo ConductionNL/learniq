@@ -282,6 +282,8 @@ Only the slot's teacher, or a member of `admin`, `coordinators`, `team-leads` or
 - @e2e tests/e2e/po-parent-flows.spec.ts
 
 #### Scenario: The teacher declines with a note
+
+<!-- @e2e exclude covered by ConferenceSlotBookingSyncTest::testADeclinedTimeTellsTheParentWhyAndIsFreeAgain (phpunit) -->
 - **GIVEN** a booked time
 - **WHEN** the teacher declines it with a note
 - **THEN** the booking is declined with that note, and the same time is free again

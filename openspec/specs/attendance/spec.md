@@ -263,6 +263,8 @@ A coordinator or administrator MUST record the municipality's case route (MAS ro
 - THEN the flag stays `reported` and `municipalityFeedback.recordedBy` is that coordinator
 
 #### Scenario: the report is not sent yet
+
+<!-- @e2e exclude covered by AttendanceFlagReportGuardTest::testTheReportIsNotSentYet (phpunit) -->
 - GIVEN an attendance flag in `in-handling` whose integriq job is `queued`
 - WHEN someone tries to move it to `reported`
 - THEN the transition is refused until integriq concluded the job `succeeded`

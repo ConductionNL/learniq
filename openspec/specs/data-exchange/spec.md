@@ -543,6 +543,8 @@ A repair step MUST archive every row of the four retired schemas to app data, an
 - THEN integriq receives two job requests with history, the archive file holds both jobs and the rejection, and a second run sends nothing
 
 #### Scenario: an install without integriq
+
+<!-- @e2e exclude covered by MigrateDataExchangeToIntegriqTest::testAnInstallWithoutIntegriq (phpunit) -->
 - GIVEN learniq jobs and no integriq
 - WHEN the repair step runs
 - THEN the archive file holds every row and nothing is dispatched
