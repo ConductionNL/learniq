@@ -188,11 +188,15 @@ every signed-in user SHALL link to it, without a role gate.
 
 #### Scenario: A student finds the disclosure in the navigation
 
+<!-- @e2e exclude covered by tests/unit-js/structureProfile.test.mjs 'a learner and an admin reach the AI processing disclosure from the menu, in both structures' and tests/unit-js/aiDisclosureText.test.mjs 'only an admin or compliance officer gets the edit mode' (node unit test, npm run test:js-unit) -->
+
 - **GIVEN** a signed-in student without the `admin` or `compliance-officer` role
 - **WHEN** they scan the navigation menu
 - **THEN** an entry reaches the AI processing disclosure page, which opens read-only
 
 #### Scenario: An admin finds the same entry
+
+<!-- @e2e exclude covered by tests/unit-js/structureProfile.test.mjs 'a learner and an admin reach the AI processing disclosure from the menu, in both structures' and tests/unit-js/aiDisclosureText.test.mjs 'only an admin or compliance officer gets the edit mode' (node unit test, npm run test:js-unit) -->
 
 - **GIVEN** an admin or compliance-officer signed in
 - **WHEN** they scan the navigation menu
