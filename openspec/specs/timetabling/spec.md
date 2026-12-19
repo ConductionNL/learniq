@@ -308,6 +308,8 @@ The timetable row in `lib/Settings/connections.json` MUST NOT be declared unavai
 - **THEN** they see an enabled "Import a timetable" button
 
 #### Scenario: A coordinator without the right
+
+<!-- @e2e exclude covered by TimetableImportControllerTest::testTheAccessCheckAnswersTheRightAndPlanninq (phpunit) -->
 - **GIVEN** a coordinator the action matrix does not grant `exchange.request`
 - **WHEN** they open the timetable conflicts page
 - **THEN** no import button shows
@@ -326,6 +328,8 @@ The admin page MUST have a section that reads and writes, per rostering system (
 A timetable import request without its own `groupMap` MUST send the kept map of its rostering system to integriq, and MUST scan that map's cohorts for conflicts. A request that posts a map MUST send the posted map.
 
 #### Scenario: Importing from Zermelo without a map
+
+<!-- @e2e exclude covered by PlanninqTimetableImportTest::testAnImportWithoutAMapUsesTheKeptOne (phpunit) -->
 - **GIVEN** the administrator keeps `4H1` to a cohort for Zermelo
 - **WHEN** an import for `roster-zermelo` is requested without a map
 - **THEN** integriq receives the kept map
