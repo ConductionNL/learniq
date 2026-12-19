@@ -2732,6 +2732,42 @@
 					"reportDeadlineAt",
 					"reportOverdue",
 					"lifecycle"
+				],
+				"quickFilters": [
+					{
+						"label": "All",
+						"filter": {},
+						"showCount": true,
+						"default": true
+					},
+					{
+						"label": "Open",
+						"filter": {
+							"lifecycle": "open"
+						},
+						"showCount": true
+					},
+					{
+						"label": "In handling",
+						"filter": {
+							"lifecycle": "in-handling"
+						},
+						"showCount": true
+					},
+					{
+						"label": "Reported",
+						"filter": {
+							"lifecycle": "reported"
+						},
+						"showCount": true
+					},
+					{
+						"label": "Resolved",
+						"filter": {
+							"lifecycle": "resolved"
+						},
+						"showCount": true
+					}
 				]
 			}
 		},
