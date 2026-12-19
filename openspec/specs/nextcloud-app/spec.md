@@ -308,6 +308,8 @@ Every call to OpenRegister's `ObjectService::findAll()` under `lib/` MUST pass t
 
 #### Scenario: A guard reads a learner's rows from the right schema
 
+<!-- @e2e exclude covered by FindAllConfigScopeTest::testNoFindAllConfigInLibPutsRegisterOrSchemaAtTheTopLevel (phpunit) -->
+
 - **GIVEN** a lifecycle guard that looks up the enrolments of learner `leerling-001`
 - **WHEN** it calls `ObjectService::findAll()`
 - **THEN** the config carries `filters.register = "learniq"` and `filters.schema = "enrolment"` next to `filters.learnerId = "leerling-001"`
@@ -315,17 +317,23 @@ Every call to OpenRegister's `ObjectService::findAll()` under `lib/` MUST pass t
 
 #### Scenario: A config built in a variable is scoped the same way
 
+<!-- @e2e exclude covered by FindAllConfigScopeTest::testTheDetectorFlagsAVariableBuiltConfig (phpunit) -->
+
 - **GIVEN** a service that assembles its findAll config in `$config` before the call
 - **WHEN** the config is passed to `ObjectService::findAll($config)`
 - **THEN** `register` and `schema` sit under `$config['filters']`
 
 #### Scenario: The regression test fails on the old shape
 
+<!-- @e2e exclude covered by FindAllConfigScopeTest::testTheDetectorFlagsATopLevelScopeKey (phpunit) -->
+
 - **GIVEN** a findAll call under `lib/` with `'schema' => 'lesson'` at the top level of its config
 - **WHEN** `FindAllConfigScopeTest` runs
 - **THEN** it fails and names the file, the line and the key
 
 #### Scenario: The regression test fails on a duplicate filters key
+
+<!-- @e2e exclude covered by FindAllConfigScopeTest::testTheDetectorFlagsADuplicateFiltersKey (phpunit) -->
 
 - **GIVEN** a findAll config with two `'filters'` keys
 - **WHEN** `FindAllConfigScopeTest` runs
@@ -354,11 +362,15 @@ Every `ObjectService::findAll()` call under `lib/` MUST use, as a `filters` key,
 
 #### Scenario: A new undeclared filter key fails at unit time
 
+<!-- @e2e exclude covered by FindAllFilterKeysAreDeclaredTest::testTheDetectorFlagsAnUndeclaredKeyInALiteralFilter (phpunit) -->
+
 - **GIVEN** a `findAll()` call under `lib/` whose filters name a property the target schema does not declare, and which is not in the test's known list
 - **WHEN** `FindAllFilterKeysAreDeclaredTest` runs
 - **THEN** it fails and names the file, the line, the schema and the key
 
 #### Scenario: A fixed read must leave the known list
+
+<!-- @e2e exclude covered by FindAllFilterKeysAreDeclaredTest::testTheBaselineFailsInBothDirections (phpunit) -->
 
 - **GIVEN** an entry in the test's known list that the scan no longer finds
 - **WHEN** `FindAllFilterKeysAreDeclaredTest` runs
