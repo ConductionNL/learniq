@@ -571,11 +571,17 @@ When integriq concludes a learniq `swv` job `succeeded`, learniq MUST move the s
 - **THEN** the result moves to `verified`
 
 #### Scenario: A pupil reads their own LVS result and not a classmate's
+
+<!-- @e2e exclude covered by ImportRecordAccessTest::testLvsResultIsReadByTheReviewersAndThePupil (phpunit) -->
+
 - **GIVEN** pupils A and B, in no staff group, each with an `LvsResult`
 - **WHEN** pupil A lists LVS results
 - **THEN** only A's own result is returned
 
 #### Scenario: An instructor no longer reads transfer dossiers
+
+<!-- @e2e exclude covered by ImportRecordAccessTest::testOsoImportDossierIsReadByTheReviewersOnly (phpunit) -->
+
 - **GIVEN** a received `OsoImportDossier`
 - **AND** a user in `instructors` only
 - **WHEN** the user lists transfer dossiers
@@ -673,6 +679,9 @@ reveal audit (`audit: true`). Neither property MAY be a facet or search field; `
 be filtered by a server-side match (the external-training upload).
 
 #### Scenario: a teacher reads a learner profile
+
+<!-- @e2e exclude covered by PersonalNumberProtectionTest::testTheRegisterDeclaresTheProtection (phpunit) -->
+
 - GIVEN a learner profile with a `personalNumber`
 - WHEN a user in `instructors` reads it
 - THEN the response has no `personalNumber` and no `personalNumberType`

@@ -603,6 +603,8 @@ A migrated `Credential` MUST keep `issuedAt` and `expiresAt` as given, MUST carr
 
 #### Scenario: Someone verifies a migrated certificate
 
+<!-- @e2e exclude covered by CredentialVerifyControllerTest::testAMigratedCertificateAnswersWithItsMigrationFacts (phpunit) -->
+
 - **GIVEN** a migrated certificate with old number VCA-2023-0112
 - **WHEN** an employer opens its verification link
 - **THEN** the page shows the holder, the course, the validity, the old number and the issuing body
