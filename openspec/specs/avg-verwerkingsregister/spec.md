@@ -221,12 +221,16 @@ Learniq MUST NOT ship its own data subject request schema. The privacy request i
 
 #### Scenario: A completed deletion request is moved
 
+<!-- @e2e exclude covered by MigrateDataSubjectRequestsToOpenRegisterTest::testARequestBecomesAnOpenRegisterCase (phpunit) -->
+
 - **GIVEN** a learniq request with kind `deletion`, state `completed`, requested on 2026-03-01 for `leerling-001`
 - **WHEN** the upgrade runs
 - **THEN** OpenRegister holds a `dataSubjectRequest` case with type `erasure`, status `fulfilled`, received 2026-03-01, subject `leerling-001`
 - **AND** its notes start with a line naming the learniq request
 
 #### Scenario: A second upgrade does not duplicate cases
+
+<!-- @e2e exclude covered by MigrateDataSubjectRequestsToOpenRegisterTest::testASecondRunMovesNothingTwice (phpunit) -->
 
 - **GIVEN** the requests were already moved
 - **WHEN** the upgrade runs again
