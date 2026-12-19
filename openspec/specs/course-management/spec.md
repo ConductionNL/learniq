@@ -623,6 +623,8 @@ OpenRegister `x-property-rbac` rule would hide from that user in the UI MUST NOT
 
 #### Scenario: Exporting a course produces a portable Common Cartridge package
 
+<!-- @e2e exclude covered by CoursePackageExportServiceTest::testExportCommonCartridgeContainsManifestAndResolvedFiles (phpunit) -->
+
 - **GIVEN** a `Course` with `Lesson`s, `Material`s (including file-backed materials), and an `Assessment` with
   `Item`s
 - **WHEN** an authorised user requests a Common Cartridge export
@@ -630,6 +632,8 @@ OpenRegister `x-property-rbac` rule would hide from that user in the UI MUST NOT
   file bytes, and the assessment items in QTI 3.0 form
 
 #### Scenario: Exporting a course produces a lossless scholiq-native JSON tree
+
+<!-- @e2e exclude covered by CoursePackageExportServiceTest::testExportScholiqJsonProducesALosslessTree, CoursePackageRoundTripTest::testScholiqJsonExportReimportsToAnEquivalentObjectGraph (phpunit) -->
 
 - **GIVEN** the same `Course` as above
 - **WHEN** an authorised user requests a scholiq-native export
@@ -686,6 +690,8 @@ The system MUST offer a share export, separate from the regular export, that ref
 - **THEN** `blockers` holds `material-licence-not-open` naming that material
 
 #### Scenario: Missing confirmations are named
+
+<!-- @e2e exclude covered by CourseSharingGateTest::testMissingConfirmationsAreNamed (phpunit) -->
 - **GIVEN** an openly licensed course with an author
 - **WHEN** a share export is requested without `noPupilData` and without `rightsCleared`
 - **THEN** `blockers` holds `pupil-data-not-confirmed` and `rights-not-confirmed`, and no consent record is written
@@ -694,6 +700,8 @@ The system MUST offer a share export, separate from the regular export, that ref
 The share package MUST be learniq JSON without `@self`, `tenant_id`, material `fileRef`, `sessionId`, `cohortId`, `curriculumPlanId`, `curriculumPlanComponentId`, `programmeIds`, `gradeEntryComponentId`, `gradeScaleId` or an assessment's `accessCode`, and with an empty LTI placement list. It MUST add a `sharing` block with the licence, author, subject, education levels, language, goals covered and the share date, and MUST NOT name the Nextcloud user who confirmed.
 
 #### Scenario: An assessment access code does not travel
+
+<!-- @e2e exclude covered by CourseSharePackageBuilderTest::testSchoolBoundPersonalAndSecretFieldsAreRemoved (phpunit) -->
 - **GIVEN** an assessment with `accessCode: "KLAS3B"` and `cohortId` set
 - **WHEN** its course is share-exported
 - **THEN** the package's assessment has neither `accessCode` nor `cohortId`
@@ -800,6 +808,8 @@ The register MUST declare `SharedCoursePackage` (slug `shared-course-package`) h
 - **THEN** it validates with the four properties absent
 
 #### Scenario: A lesson without a licence falls back to its course
+
+<!-- @e2e exclude covered by CourseSharingGateTest::testLessonLicenceFallsBackToTheCourse (phpunit) -->
 - **GIVEN** a `Lesson` with no `license` in a `Course` with `license: "CC-BY-4.0"`
 - **WHEN** a consumer resolves the lesson's licence
 - **THEN** it uses `CC-BY-4.0`, as the lesson `license` description states
