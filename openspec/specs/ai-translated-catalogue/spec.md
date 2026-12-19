@@ -27,6 +27,8 @@ The sidecar SHALL be seeded with every key that appears on an added line of `git
 
 #### Scenario: A round 2 string is listed
 
+<!-- @e2e exclude covered by AiTranslatedCatalogueTest::testTheShippedSidecarIsReadFromTheAppByDefault (phpunit) -->
+
 - GIVEN "Everyone has handed in." was added to `l10n/nl.json` by dcde983c on 2026-09-27
 - WHEN the sidecar is read
 - THEN it MUST list "Everyone has handed in."

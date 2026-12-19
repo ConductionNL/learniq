@@ -1129,6 +1129,8 @@ Learniq MUST keep every teacher note as a `LessonTeacherNote` object (`schema:Co
 When the onboarding importer turns a presentation into a lesson draft, the lesson MUST receive only learner-facing blocks, and every slide's speaker note MUST be written as a `LessonTeacherNote` on that lesson, following the block of its slide.
 
 #### Scenario: A presentation with speaker notes
+
+<!-- @e2e exclude covered by LessonOnboardingImporterTest::testSlideNotesGoToTheStaffStoreNotTheLesson (phpunit) -->
 - **GIVEN** a confirmed presentation whose slide 3 has the note "Vraag naar de rol van licht"
 - **WHEN** it is imported
 - **THEN** the lesson's blocks carry no note, and one `LessonTeacherNote` with that text follows slide 3's block
@@ -1363,6 +1365,8 @@ The connection registry MUST report LTI tools as available when integriq's launc
 A course day (`cohort` of a training course) MUST carry a minimum and a maximum number of participants, the date by which the provider decides whether it goes ahead, and a status derived from its bookings, enrolments, decision and date (open, goes ahead, full, rounding off, done, cancelled), recomputed on every change. A day that reaches its minimum MUST move to goes ahead without anyone dragging it. A planner MUST be able to decide go or no-go, and on no-go move its participants to another day of the same course with free places.
 
 #### Scenario: Four of six
+
+<!-- @e2e exclude covered by tests/unit-js/plannerToday.test.mjs 'four of six: the card names the course, the day, the minimum, the decision date and the next day with places' (node unit test, npm run test:js-unit) -->
 - **GIVEN** Hybride warmtepomp on 22 October has 4 participants, minimum 6, decide by Thursday 8 October
 - **WHEN** Sophie opens Today on Monday 5 October
 - **THEN** the card reads "Hybride warmtepomp op 22 oktober heeft 4 deelnemers. Het minimum is 6." and names the next day of that course with places
@@ -1380,6 +1384,8 @@ A course day (`cohort` of a training course) MUST carry a minimum and a maximum 
 A course MAY list what a participant brings; a participant's next course day and the public course page MUST show that list.
 
 #### Scenario: F-gassen
+
+<!-- @e2e exclude covered by ParticipantSitePagesTest::testTomReadsWhatToBringOnHisNextCourseDay (phpunit) -->
 - **GIVEN** F-gassen: herhaling en examen lists a valid ID, the current certificate and work shoes
 - **WHEN** Tom opens his next course day on his phone
 - **THEN** he reads the three lines under "Meenemen"

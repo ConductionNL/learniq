@@ -664,6 +664,8 @@ A learning plan MUST show its version number and link to the version it replaces
 
 #### Scenario: A coordinator sees what changed between two versions
 
+<!-- @e2e exclude covered by tests/unit-js/planVersionChanges.test.mjs 'a changed goal and an added support measure are shown, and nothing else' (node unit test, npm run test:js-unit) -->
+
 - **GIVEN** version 2 of a plan changed one goal and added one support measure compared with version 1
 - **WHEN** a coordinator asks what changed between version 2 and version 1
 - **THEN** the changed goal and the added support measure are shown, and nothing else

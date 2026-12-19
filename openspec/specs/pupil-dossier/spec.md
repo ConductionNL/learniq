@@ -263,6 +263,8 @@ The staff list of pupils of a group MUST offer the columns its school kind decla
 - **AND** Lisa's row reads the pill "3 vakken onvoldoende", "97%" with "1 dag afwezig, 2 keer te laat" under it, her average with one decimal ("5,4") and "Nog niet gekozen"; a booked talk reads "di 13 okt, 16:10 uur", an open attendance flag "Afwezig zonder melding" in the error colour, and a pupil without a signal "Geen"
 
 #### Scenario: The mentor opens her mentor class and all her classes
+
+<!-- @e2e exclude covered by PupilListServiceTest::testTheMentorClassOpensFirst, PupilListServiceTest::testScopeAllListsEveryGroupsPupilsOnce, PupilListHeadingTest::testTheMentorClass and PupilListHeadingTest::testAnotherGroup (phpunit) -->
 - **GIVEN** the vo segment and Sanne, mentor of H4b (27 pupils, 5 with a signal), who also teaches 4V1 and 5H2
 - **WHEN** Sanne opens the list without naming a group
 - **THEN** it lists H4b, the group she mentors, even when another of her groups sorts first, and the line under the title reads "Uw mentorklas H4b: 27 leerlingen, 5 met een signaal" (a group she does not mentor: "Klas 4V1: …"; the counts in the reader's plural forms)

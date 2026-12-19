@@ -623,6 +623,8 @@ An `excuse-request` MAY name `fromLessonHour` and `toLessonHour` on a single day
 - **THEN** only the attendance of hours 5, 6 and 7 reads absent with permission
 
 #### Scenario: Better on Wednesday
+
+<!-- @e2e exclude covered by RollCallServiceTest::testAnOpenIllnessCoversEachDayUntilEnded (phpunit) -->
 - **GIVEN** an open illness report from Monday without a last day
 - **WHEN** the parent reports recovery with last day Tuesday
 - **THEN** the report ends on Tuesday and Wednesday's register no longer lists it
