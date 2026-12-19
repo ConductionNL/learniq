@@ -126,4 +126,25 @@ class ConditionalReadEntriesTest extends TestCase {
 		self::assertFalse($this->canRead(authorization: $authorization, object: $conflict, userId: 'pupil-noor', groups: ['authenticated', 'learners', 'coh-7a'], owner: null));
 		self::assertTrue($this->canRead(authorization: $authorization, object: $conflict, userId: 'coord-1', groups: ['authenticated', 'coordinators'], owner: null));
 	}//end testALearnerCannotSeeTheRawConflictQueue()
+
+	/**
+	 * A concern report a teacher filed about a pupil is not read by that
+	 * pupil, a guardian of the pupil or another teacher of the pupil: naming
+	 * the pupil grants nobody a read. The counsellors and the reporter read it.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/confidential-counsel/spec.md#scenario-naming-the-pupil-opens-the-report-to-nobody-new
+	 */
+	public function testNamingThePupilOpensTheReportToNobodyNew(): void {
+		$authorization = self::shippedAuthorization(slug: 'concern-report');
+		$report = ['id' => 'cr-1', 'reporterId' => 'docent-03', 'learnerId' => 'lp-12', 'learnerUserId' => 'lrn-12', 'description' => 'Zorgen over lrn-12.', 'tenant_id' => 'school'];
+
+		foreach ([['lrn-12', ['authenticated', 'learners']], ['ouder-12', ['authenticated', 'guardians']], ['docent-07', ['authenticated', 'instructors']]] as [$userId, $groups]) {
+			self::assertFalse($this->canRead(authorization: $authorization, object: $report, userId: $userId, groups: $groups, owner: 'docent-03'), $userId . ' read the report.');
+		}
+
+		self::assertTrue($this->canRead(authorization: $authorization, object: $report, userId: 'docent-03', groups: ['authenticated', 'instructors'], owner: null));
+		self::assertTrue($this->canRead(authorization: $authorization, object: $report, userId: 'vp-1', groups: ['authenticated', 'confidential-counsellors'], owner: null));
+	}//end testNamingThePupilOpensTheReportToNobodyNew()
 }//end class
