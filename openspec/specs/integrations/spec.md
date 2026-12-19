@@ -98,6 +98,8 @@ Every connection learniq reports MUST carry, next to its status, a status messag
 
 #### Scenario: A working connection says what is left to set
 
+<!-- @e2e exclude covered by ConnectionReportServiceTest::testAWorkingLtiRowSaysWhatIsLeftToSet (phpunit) -->
+
 - **GIVEN** integriq is installed and offers its LTI launch
 - **WHEN** an admin opens the Integrations page after the daily connection report
 - **THEN** the LTI row reads Configured with the message that grades come back once the grade subscription is set in the LTI section

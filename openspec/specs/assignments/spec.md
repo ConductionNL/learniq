@@ -203,6 +203,8 @@ assignment-submission`) publishes.
 toggleable — an Assignment MAY enable self-assessment without peer review, or vice versa.
 
 #### Scenario: Peer review and self-assessment default to disabled
+
+<!-- @e2e exclude covered by AssignmentPeerSelfDefaultsRegisterTest::testPeerReviewAndSelfAssessmentDefaultToDisabled (phpunit) -->
 - **GIVEN** a newly created `Assignment` with no peer/self fields explicitly set
 - **WHEN** it is persisted
 - **THEN** `peerReviewEnabled` and `selfAssessmentEnabled` are both `false`, and no reviewer allocation or
@@ -224,6 +226,8 @@ up submissions short of `peerReviewersPerSubmission` reviewers and never duplica
 (reviewer, submission) pair.
 
 #### Scenario: Round-robin allocates the configured reviewer count while excluding self
+
+<!-- @e2e exclude covered by PeerReviewAllocationServiceTest::testRoundRobinAssignsExactCountExcludingSelf (phpunit) -->
 - **GIVEN** an Assignment with `peerReviewAllocationStrategy: round-robin`, `peerReviewersPerSubmission: 2`,
   and five Submissions each from a different learner
 - **WHEN** `PeerReviewAllocationService::allocate()` runs
@@ -292,6 +296,8 @@ field, with lifecycle `draft → submitted`. `learnerId` MUST be one of the link
 - **THEN** it transitions to `submitted`, independently of the Submission's own `draft → submitted` transition
 
 #### Scenario: A learner completes a self-assessment after submitting
+
+<!-- @e2e exclude covered by RubricScoresCompletionGuardTest::testCompleteCoverageAndValidLearnerAllowsSubmitForSelfAssessment (phpunit) -->
 - **GIVEN** an Assignment with `selfAssessmentTiming: after-submission` and a Submission already in
   `submitted` state
 - **WHEN** the learner scores their own Submission against the Rubric and submits the `SelfAssessment`
@@ -495,6 +501,8 @@ when it is set, instead of `Assignment.dueAt`. Before that date `submit` MUST be
 
 #### Scenario: Late hand-in is refused while the resubmission window is open
 
+<!-- @e2e exclude covered by SubmissionWindowGuardTest::testSubmitLateIsRefusedInsideTheResubmissionWindow (phpunit) -->
+
 - **GIVEN** a reopened Submission with `resubmissionDueAt` in the future
 - **WHEN** the learner fires `submitLate`
 - **THEN** the guard refuses it
@@ -566,6 +574,8 @@ validates `required` before any listener runs.
 - **THEN** the create is refused and no Submission is stored
 
 #### Scenario: A staff create without learners is still refused
+
+<!-- @e2e exclude covered by SubmissionOwnerStampTest::testAStaffCreateWithoutLearnersIsRefused (phpunit) -->
 
 - **GIVEN** a signed-in teacher
 - **WHEN** the teacher creates a Submission with `assignmentId` and `tenant_id` but no `learnerIds`
@@ -666,6 +676,8 @@ outside this guarantee and documented as such.
 - **THEN** the request is denied by `x-property-rbac.read` (fail-closed)
 
 #### Scenario: Blind and double-blind hide reviewer identity in the feedback summary
+
+<!-- @e2e exclude covered by PeerFeedbackAggregatorTest::testTheSummaryCarriesNoReviewerIdentity (phpunit) -->
 - **GIVEN** an Assignment with `peerReviewAnonymity: blind` (or `double-blind`) and a `released` `PeerReview`
   for one of its Submissions
 - **WHEN** `PeerFeedbackAggregator` computes the Submission's `PeerFeedbackSummary`
@@ -844,12 +856,16 @@ When every allocated mark on a submission is `submitted`, the marking screen MUS
 The learner who handed in a Submission MUST be able to read its `PeerFeedbackSummary` once at least one `PeerReview` on it is `released`. The rule MUST be the schema's read authorization, so OpenRegister applies it before data is returned. Another learner MUST NOT read it. What the learner reads MUST NOT carry a reviewer's name, user id or `PeerReview` id. Staff read access MUST stay as it is.
 
 #### Scenario: A learner opens the feedback on their work
+
+<!-- @e2e exclude covered by PeerFeedbackAggregatorTest::testTheSummaryCarriesNoReviewerIdentity (phpunit) -->
 - **GIVEN** learner Fenna's Submission with two released PeerReviews
 - **WHEN** Fenna opens her submission
 - **THEN** she reads one summary with the average score and the comments
 - **AND** no reviewer name or id is in the answer
 
 #### Scenario: Another learner's summary
+
+<!-- @e2e exclude covered by PeerFeedbackAggregatorTest::testTheSummaryNamesTheSubmissionsLearners (phpunit) -->
 - **GIVEN** learner Daan's Submission with a released PeerReview
 - **WHEN** Fenna asks for its PeerFeedbackSummary
 - **THEN** no summary is returned

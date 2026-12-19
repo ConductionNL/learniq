@@ -385,11 +385,15 @@ forced migration.
 `ReportPeriod` MUST declare `holidays` (array of `{ name, startDate, endDate }`, default `[]`) and `studyDays` (array of `{ date, description }`, default `[]`) additively.
 
 #### Scenario: A school year period records its holidays and study days
+
+<!-- @e2e exclude covered by ReportPeriodHolidaysRegisterTest::testHolidaysAndStudyDaysHaveTheirShape (phpunit) -->
 - **GIVEN** a `ReportPeriod`
 - **WHEN** `holidays` is set with a named date range and `studyDays` is set with individual dates
 - **THEN** both persist on the `ReportPeriod` object
 
 #### Scenario: A pre-existing ReportPeriod without holidays or study days is unaffected
+
+<!-- @e2e exclude covered by ReportPeriodHolidaysRegisterTest::testAPeriodWithoutThemReadsAsEmpty (phpunit) -->
 - **GIVEN** a pre-existing `ReportPeriod` row with neither field set
 - **WHEN** it is read
 - **THEN** both resolve to empty arrays and the existing `startDate`/`endDate`/`periodCode` fields are unchanged
@@ -405,6 +409,8 @@ When a report period is composed, each ReportCard MUST carry `learnerRef`: the U
 - **THEN** the pupil's card has `learnerRef: "lp-001"`
 
 #### Scenario: A pupil without a profile stays out of the portal
+
+<!-- @e2e exclude covered by SubmissionLearnerRefsStampTest::testALearnerWithoutAProfileStaysOutOfThePortal, GradeEntryLearnerRefStampTest::testALearnerWithoutAProfileStaysOutOfThePortal (phpunit) -->
 
 - **GIVEN** a pupil in the cohort without a LearnerProfile
 - **WHEN** the period is composed
@@ -455,6 +461,8 @@ A post-migration repair step MUST write `periodName` and `gradeLines` on every e
 After `publishToParents` is saved, learniq MUST render the report card's PDF through filinq when `docudeskRenderStatus` is not `rendered`. A failed render MUST NOT undo or block the publish; it MUST record `docudeskRenderStatus: failed` and `docudeskRenderError`.
 
 #### Scenario: Publish renders the PDF
+
+<!-- @e2e exclude covered by ReportCardPdfTransitionListenerTest::testPublishToParentsRendersTheMissingPdf (phpunit) -->
 
 - **GIVEN** a finalised report card without a PDF and filinq answering with a `documentRef`
 - **WHEN** a mentor publishes it to parents

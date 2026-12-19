@@ -11,17 +11,23 @@ The compliance page MUST show one row for each active regulation with the number
 
 #### Scenario: An officer compares all rules
 
+<!-- @e2e exclude covered by RegulationCoverageTest::testAnOfficerComparesAllRules (phpunit) -->
+
 - **GIVEN** a compliance officer on /compliance with four active regulations
 - **WHEN** the officer opens the page
 - **THEN** a table lists four rows with in scope, covered, percent and a RAG state each
 
 #### Scenario: A rule with nobody in scope
 
+<!-- @e2e exclude covered by RegulationCoverageTest::testARuleWithNobodyInScope (phpunit) -->
+
 - **GIVEN** an active regulation whose audience matches no learner
 - **WHEN** the officer opens the page
 - **THEN** the row shows zero in scope and no percentage or RAG state
 
 #### Scenario: The department filter narrows the table
+
+<!-- @e2e exclude covered by RegulationCoverageTest::testTheDepartmentFilterNarrowsTheTable, ComplianceRollupControllerTest::testTheFiguresPerRuleAndPerDepartment (phpunit) -->
 
 - **GIVEN** a table of four rules
 - **WHEN** the officer filters to the department Logistics
@@ -32,6 +38,8 @@ The compliance page MUST show one row for each active regulation with the number
 The by-regulation figures MUST be available only to users who may already read the department roll-up, and MUST count only learners of the caller's tenant.
 
 #### Scenario: A learner cannot read the table
+
+<!-- @e2e exclude covered by ComplianceRollupControllerTest::testALearnerCannotReadTheTable (phpunit) -->
 
 - **GIVEN** a learner
 - **WHEN** the learner requests the by-regulation figures
@@ -75,6 +83,8 @@ A `Regulation` SHALL carry `renewalCycleMonths` (default 12). A certificate issu
 
 #### Scenario: The course's own validity wins
 
+<!-- @e2e exclude covered by CredentialIssuanceHandlerTest::testTheCoursesOwnValidityWins (phpunit) -->
+
 - **GIVEN** the same rule and a course that sets a validity of 365 days
 - **WHEN** a learner completes it on 1 March 2026
 - **THEN** the certificate expires on 1 March 2027
@@ -84,6 +94,8 @@ A `Regulation` SHALL carry `renewalCycleMonths` (default 12). A certificate issu
 A `Course` SHALL name at most one rule in `regulationSlug`, and SHALL be marked `mandatoryTraining` when it is the mandatory training for that rule. Publishing a rule SHALL enrol every learner in its audience in each published course bound to it, with the rule's deadline, unless the learner already holds a live enrolment for that course. Enrolments, attestations and certificates from a bound course SHALL carry the rule's slug, so coverage counts them for that rule.
 
 #### Scenario: Publishing a rule enrols its audience
+
+<!-- @e2e exclude covered by DepartmentComplianceTest::testPublishAssignsOnlyTheAudience (phpunit) -->
 
 - **GIVEN** the course "NIS2 bewustzijn" bound to rule `NIS2`, whose audience is the board
 - **WHEN** the rule is published
@@ -101,12 +113,16 @@ A learner's `department` SHALL be read as a path whose levels are separated by `
 
 #### Scenario: A directorate sees its departments added up
 
+<!-- @e2e exclude covered by DepartmentComplianceTest::testComplianceRollsUpPerDepartment (phpunit) -->
+
 - **GIVEN** 10 obligations in `Operations/Logistiek` with 8 covered, and 10 in `Operations/Inkoop` with 5 covered
 - **WHEN** the compliance officer chooses `Operations` on the obligations page (learniq/LqCfObligations)
 - **THEN** the header shows 20 obligations, 13 covered and 65%, and the page lists each obligation one by one
 - **AND** choosing `Operations/Logistiek` narrows the list to that department with its own figures
 
 #### Scenario: A learner may not read the roll-up
+
+<!-- @e2e exclude covered by ComplianceRollupControllerTest::testALearnerCannotReadTheTable (phpunit) -->
 
 - **GIVEN** a learner outside the groups allowed for `compliance.department-rollup`
 - **WHEN** the learner requests the roll-up
@@ -118,11 +134,15 @@ For a mandatory `Enrolment` with a `dueDate`, the system SHALL notify the learne
 
 #### Scenario: Three days before the deadline
 
+<!-- @e2e exclude covered by MandatoryTrainingNotificationsTest::testTheLearnerIsRemindedThreeDaysBeforeTheDueDate (phpunit) -->
+
 - **GIVEN** a mandatory enrolment due on 10 March
 - **WHEN** the daily check runs on 7 March
 - **THEN** the learner gets "Your mandatory course is due soon"
 
 #### Scenario: Past the deadline
+
+<!-- @e2e exclude covered by MandatoryTrainingNotificationsTest::testTheManagerAndHrAreToldOnceItIsOverdue (phpunit) -->
 
 - **GIVEN** the same enrolment, still not complete on 11 March
 - **WHEN** the daily check runs
@@ -140,6 +160,8 @@ The system MUST answer, for a published regulation and a caller with the `regula
 - **AND** no enrolment is created
 
 #### Scenario: A caller without the action
+
+<!-- @e2e exclude covered by RolloverControllerProposeMappingTest::testRefusedCallersReadNothing (phpunit) -->
 - **GIVEN** a teacher without `regulation.assign`
 - **WHEN** they ask for the preview
 - **THEN** the answer is 403 and the regulation is not read
@@ -149,6 +171,8 @@ The system MUST answer, for a published regulation and a caller with the `regula
 When the assignment names an `audienceKind` (section, team or hr-function) and an `audience`, the system MUST enrol only the learners of the regulation's audience that belong to it, with the given `dueDate` when one is sent. Without an `audienceKind` it MUST enrol the whole audience. An unknown kind, an empty audience or a malformed due date MUST be refused with 400 before anything is written.
 
 #### Scenario: Enrol one team
+
+<!-- @e2e exclude covered by RegulationAssignByAudienceTest::testAnAssignmentToOneTeamEnrolsOnlyThatTeam (phpunit) -->
 - **GIVEN** the published regulation Meldcode, team Talen/Frans holding Nadia (enrolled) and Tom
 - **WHEN** the compliance officer assigns it to team Talen/Frans with due date 2026-12-01
 - **THEN** Tom gets a mandatory enrolment due 2026-12-01 and nobody else is enrolled
@@ -167,6 +191,8 @@ A `LearnerProfile` MUST carry `jobTitle`, `hrSource` and `hrSyncedAt`. When `hrS
 
 #### Scenario: A hand-made profile stays editable
 
+<!-- @e2e exclude covered by HrProfileListenersTest::testWhatPasses (phpunit) -->
+
 - **GIVEN** a profile without `hrSource`
 - **WHEN** an hr user changes its `department`
 - **THEN** the save succeeds
@@ -176,6 +202,8 @@ A `LearnerProfile` MUST carry `jobTitle`, `hrSource` and `hrSyncedAt`. When `hrS
 When `department`, `roles` or `jobTitle` changes on a `LearnerProfile`, the system MUST check every published regulation against that profile. For each regulation that now covers the person and whose mandatory course has no open enrolment for them, it MUST create the enrolment with the regulation's deadline. A regulation's audience MAY also name job titles in `audienceJobTitles`.
 
 #### Scenario: A new colleague joins the track maintenance department
+
+<!-- @e2e exclude covered by RegulationAssignPersonTest::testANewColleagueIsEnrolledInHerDepartmentsCourse (phpunit) -->
 
 - **GIVEN** a published regulation "Veilig werken langs het spoor" whose audience is department Spooronderhoud
 - **WHEN** the HR feed creates a profile in Spooronderhoud
@@ -202,6 +230,8 @@ When `department`, `roles` or `jobTitle` changes on a `LearnerProfile`, the syst
 When a profile change means a regulation no longer covers a person with an open mandatory enrolment for it, the system MUST set `outOfScopeSince` on that enrolment and MUST NOT withdraw it. The compliance page MUST show these enrolments.
 
 #### Scenario: Someone leaves the department
+
+<!-- @e2e exclude covered by RegulationAssignPersonTest::testLeavingTheDepartmentMarksTheOpenEnrolment (phpunit) -->
 
 - **GIVEN** a person in Spooronderhoud with an open enrolment for "Veilig werken langs het spoor"
 - **WHEN** the HR feed moves the person to Facilitair

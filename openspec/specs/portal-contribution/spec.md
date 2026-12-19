@@ -185,6 +185,8 @@ submittedByRef`, `scopeClaim: guardianRef`, `via` identical to the read collecti
 scope — the guard `portal-parent`'s own deferral comment named as this action's blocker.
 
 #### Scenario: A guardian reports an absence for their own child
+
+<!-- @e2e exclude covered by PortalPermissionAnswerTest::testAGuardianAnswersForHerOwnChild (phpunit) -->
 - **GIVEN** a guardian who is a `guardianRef` on a child's `LearnerProfile`
 - **WHEN** they call `createExcuseRequest` with that child's `learnerRef` in the create body
 - **THEN** the write succeeds, with `submittedByRef` server-stamped to the guardian's own UUID
@@ -353,6 +355,8 @@ The parent audience MUST declare "My children" as the record page of `parentChil
 - @e2e tests/e2e/po-parent-flows.spec.ts
 
 #### Scenario: Another child's record is refused
+
+<!-- @e2e exclude covered by PortalPermissionAnswerTest::testAnotherChildIsRefused (phpunit) -->
 - GIVEN a record link to a pupil who is not one of Fatima's children
 - WHEN she follows it
 - THEN nothing of that pupil opens, because the server never returns that row
@@ -1752,6 +1756,8 @@ The `praktijkopleider` audience MUST declare pages under `group: Mijn omgeving`.
 - THEN "Overzicht" shows a card for Milan and one for Aylin with their placement periods
 
 #### Scenario: An assessment to write is a task
+
+<!-- @e2e exclude covered by TrainerStepTasksTest::testAnAssessmentToWriteIsATask (phpunit) -->
 - GIVEN Aylin's placement is active and Karin submitted no assessment for it
 - WHEN Karin opens `/mijn`
 - THEN "Dit moet u nog doen" lists "Tussenbeoordeling Milan de Groot, 1 van 6 ingevuld"
@@ -1802,6 +1808,8 @@ The assessment form MUST let the trainer pick the student by name from her own p
 The student's and the trainer's placement collections MUST be followed like a case (`kind: cases`) with the steps provider `bpvPlacementSteps`, and their pages MUST show the open placement's steps. The five steps MUST be read from what the school records: the agreement signed (the last signature on the placement's praktijkovereenkomst), the work plan made (the first finalised `voortgangsbezoek`), the midterm review (`tussentijds-gesprek`), the final review (`eindgesprek`, else the month of `periodTo`), and the placement finished (`completed`, on `periodTo`). A finished step MUST be `done`, the first open one `current`, the rest `todo`.
 
 #### Scenario: Milan stands at his midterm review
+
+<!-- @e2e exclude covered by BpvPlacementStepsTest::testMilansPlacementStandsAtTheMidtermReview (phpunit) -->
 
 - GIVEN Milan de Groot's placement at Bakker Techniek BV: the agreement signed on 27 August, the work plan visit on 9 September, the midterm review planned for 13 October
 - WHEN he or Petra Bakker opens the placement on Monday 5 October 2026

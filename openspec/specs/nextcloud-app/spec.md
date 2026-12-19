@@ -199,6 +199,8 @@ Every schema that declares who may read its rows in `x-property-rbac` MUST carry
 - **THEN** the unit suite fails and names the schema
 
 #### Scenario: A coordinator finds the transfer dossier they must review
+
+<!-- @e2e exclude covered by ImportRecordAccessTest::testEveryGuardGroupReadsAndUpdatesTheRow (phpunit) -->
 - **GIVEN** an `OsoImportDossier` in `under-review`, whose `accept` guard authorises `coordinators`
 - **WHEN** a user in `coordinators` lists transfer dossiers
 - **THEN** the dossier is returned
@@ -306,6 +308,8 @@ Every call to OpenRegister's `ObjectService::findAll()` under `lib/` MUST pass t
 
 #### Scenario: A guard reads a learner's rows from the right schema
 
+<!-- @e2e exclude covered by FindAllConfigScopeTest::testNoFindAllConfigInLibPutsRegisterOrSchemaAtTheTopLevel (phpunit) -->
+
 - **GIVEN** a lifecycle guard that looks up the enrolments of learner `leerling-001`
 - **WHEN** it calls `ObjectService::findAll()`
 - **THEN** the config carries `filters.register = "learniq"` and `filters.schema = "enrolment"` next to `filters.learnerId = "leerling-001"`
@@ -313,17 +317,23 @@ Every call to OpenRegister's `ObjectService::findAll()` under `lib/` MUST pass t
 
 #### Scenario: A config built in a variable is scoped the same way
 
+<!-- @e2e exclude covered by FindAllConfigScopeTest::testTheDetectorFlagsAVariableBuiltConfig (phpunit) -->
+
 - **GIVEN** a service that assembles its findAll config in `$config` before the call
 - **WHEN** the config is passed to `ObjectService::findAll($config)`
 - **THEN** `register` and `schema` sit under `$config['filters']`
 
 #### Scenario: The regression test fails on the old shape
 
+<!-- @e2e exclude covered by FindAllConfigScopeTest::testTheDetectorFlagsATopLevelScopeKey (phpunit) -->
+
 - **GIVEN** a findAll call under `lib/` with `'schema' => 'lesson'` at the top level of its config
 - **WHEN** `FindAllConfigScopeTest` runs
 - **THEN** it fails and names the file, the line and the key
 
 #### Scenario: The regression test fails on a duplicate filters key
+
+<!-- @e2e exclude covered by FindAllConfigScopeTest::testTheDetectorFlagsADuplicateFiltersKey (phpunit) -->
 
 - **GIVEN** a findAll config with two `'filters'` keys
 - **WHEN** `FindAllConfigScopeTest` runs
@@ -352,11 +362,15 @@ Every `ObjectService::findAll()` call under `lib/` MUST use, as a `filters` key,
 
 #### Scenario: A new undeclared filter key fails at unit time
 
+<!-- @e2e exclude covered by FindAllFilterKeysAreDeclaredTest::testTheDetectorFlagsAnUndeclaredKeyInALiteralFilter (phpunit) -->
+
 - **GIVEN** a `findAll()` call under `lib/` whose filters name a property the target schema does not declare, and which is not in the test's known list
 - **WHEN** `FindAllFilterKeysAreDeclaredTest` runs
 - **THEN** it fails and names the file, the line, the schema and the key
 
 #### Scenario: A fixed read must leave the known list
+
+<!-- @e2e exclude covered by FindAllFilterKeysAreDeclaredTest::testTheBaselineFailsInBothDirections (phpunit) -->
 
 - **GIVEN** an entry in the test's known list that the scan no longer finds
 - **WHEN** `FindAllFilterKeysAreDeclaredTest` runs
@@ -372,6 +386,8 @@ Every `ObjectService::findAll()` call under `lib/` MUST use, as a `filters` key,
 - **AND** the form shows "Training institute" (Dutch: "Opleidingsinstituut")
 
 #### Scenario: The code lists and the schema agree
+
+<!-- @e2e exclude covered by SegmentServiceTest::testTheListMatchesTheSchemaEnum (phpunit) -->
 - **GIVEN** the segment list in `SegmentService`, the one in `src/utils/workspaceRuntime.js` and the schema enum
 - **WHEN** the unit tests compare them
 - **THEN** all three hold the same six values in the same order
@@ -407,6 +423,8 @@ Every `ObjectService::findAll()` call under `lib/` MUST use, as a `filters` key,
 `PageController::index()` MUST provide the resolved segment as initial state `segment` for a signed-in user, and `src/main.js` MUST publish it at `manifest.runtime.workspace.segment` before the manifest is built, so a menu `visibleIf` on `workspace.segment` resolves against a defined value. A missing or unknown value MUST become `corporate` in the browser too.
 
 #### Scenario: A signed-in user's page carries the segment
+
+<!-- @e2e exclude covered by PageControllerTest::testIndexProvidesTheSegmentForASignedInUser (phpunit) -->
 - **GIVEN** the instance segment is `po`
 - **WHEN** a signed-in user opens the app
 - **THEN** the page provides initial state `segment` with value `po`
@@ -514,12 +532,16 @@ No `ObjectService::findAll()` call under `lib/` MAY use `id` or `uuid` as a `fil
 
 #### Scenario: A read by id puts the id in ids
 
+<!-- @e2e exclude covered by FindAllConfigScopeTest::testNoFindAllInLibFiltersOnAnObjectId, FindAllConfigScopeTest::testTheIdDetectorAcceptsIdsAndLookAlikes (phpunit) -->
+
 - **GIVEN** a guard that loads Assignment `a-1` in tenant `t-1`
 - **WHEN** it calls `findAll()`
 - **THEN** the config carries `ids: ["a-1"]` and `filters` with `register`, `schema` and `tenant_id`, and no `id` or `uuid` key
 - **AND** a store that answers like OpenRegister returns the Assignment
 
 #### Scenario: A filter on id is refused whatever the schema
+
+<!-- @e2e exclude covered by FindAllConfigScopeTest::testTheIdDetectorFlagsEveryShape (phpunit) -->
 
 - **GIVEN** a `findAll()` whose filters carry `'id' => $id` and whose schema is a method parameter
 - **WHEN** `FindAllConfigScopeTest` scans `lib/`

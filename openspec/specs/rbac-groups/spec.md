@@ -38,6 +38,8 @@ The following 21 schemas hold sensitive personal data about minors or formal com
 No profile lists `delete` — by REQ-001's fail-closed rule, delete is admin-only on every Tier-1 schema by omission. `learners` is not a member of any Tier-1 profile: a learner reads their own record, where applicable, only via the pre-existing object-owner bypass (`PermissionHandler` grants the object's owner full access regardless of group), never via a group grant.
 
 #### Scenario: A non-member is refused READ on a Tier-1 schema (the exposure this change closes)
+
+<!-- @e2e exclude covered by RbacGroupsRegisterTest::testDossierNoteReadIsLimitedToNamedStaffGroups (phpunit) -->
 - **GIVEN** schema `DossierNote` (Profile A) declares `authorization.read: ["instructors","compliance-officers"]`
 - **AND** an authenticated user who is in neither `instructors` nor `compliance-officers`, and is not the note's `authorId`
 - **WHEN** that user sends `GET` for a `DossierNote` object
@@ -45,12 +47,16 @@ No profile lists `delete` — by REQ-001's fail-closed rule, delete is admin-onl
 - **AND** this is the behaviour that did NOT hold before this change: with no `authorization` block, `PermissionHandler::hasGroupPermission()`'s "Default-OPEN behaviour preserved" branch would have returned `true` for this same read, for this same user, unconditionally — `enforce_default_closed` would not have changed this outcome even if enabled, because `read` is never in `DEFAULT_CLOSED_WRITE_ACTIONS`
 
 #### Scenario: A member of the assigned profile is admitted
+
+<!-- @e2e exclude covered by RbacGroupsRegisterTest::testProfileBMembersAreAdmittedToBsaDecision (phpunit) -->
 - **GIVEN** schema `BsaDecision` (Profile B) declares `authorization.read: ["compliance-officers","team-leads"]`
 - **AND** a user is a member of `compliance-officers`
 - **WHEN** that user reads a `BsaDecision` object
 - **THEN** the read succeeds
 
 #### Scenario: A user in a Tier-1 schema's non-assigned staff group is still refused
+
+<!-- @e2e exclude covered by RbacGroupsRegisterTest::testCredentialRefusesInstructorsAndNamesOnlyItsProfile (phpunit) -->
 - **GIVEN** schema `Credential` (Profile C) declares `authorization.read: ["hr","compliance-officers"]`
 - **AND** a user is a member of `instructors` only (a real staff group, just not one this profile names)
 - **WHEN** that user reads a `Credential` object
@@ -78,6 +84,8 @@ Profile 3b exists because the object-owner bypass does not make Tier-2's staff-o
 - **AND** this is the corrected rule this change actually implements: not "learners read nothing," but "learners read the catalogue, never another learner's record"
 
 #### Scenario: Write is staff-only in both profiles, but which staff differs
+
+<!-- @e2e exclude covered by RbacGroupsRegisterTest::testWriteStaffDiffersBetweenGradeScaleAndLesson (phpunit) -->
 - **GIVEN** schema `GradeScale` (Profile 3a) declares `authorization.update: ["compliance-officers","team-leads"]`
 - **AND** schema `Lesson` (Profile 3b) declares `authorization.update: ["instructors","hr","compliance-officers","team-leads"]`
 - **AND** a user is a member of `instructors` only
@@ -90,12 +98,16 @@ Profile 3b exists because the object-owner bypass does not make Tier-2's staff-o
 `lib/Settings/scholiq_register.json`'s `components.securitySchemes.oauth2.flows.authorizationCode.scopes` map SHALL list all eight canonical group ids (`instructors`, `hr`, `compliance-officers`, `team-leads`, `learners`, `coordinators`, `guardians`, `administration-managers`), each with a human-readable description, independent of whether every group appears in every schema's authorization block. Only four of the eight (`instructors`, `hr`, `compliance-officers`, `team-leads`) are referenced by an authorization block this change writes. The other four — `learners` (deliberately excluded from every authorization block per REQ-001's staff-only cascade — see design.md's Residual Exposure section), and `coordinators`/`guardians`/`administration-managers` (not yet assigned any permission, reserved for the sibling `fix-dead-role-gates` change) — are declared SOLELY via the scope map. Declaring a group via the scope map alone, with no authorization-block reference, is a documented, independent path supported by `RbacGroupCollector::fromScopeMap()`.
 
 #### Scenario: The scope map alone yields every group this register depends on
+
+<!-- @e2e exclude covered by RbacGroupsRegisterTest::testScopeMapListsTheEightCanonicalGroupsAndNoReservedPrincipal (phpunit) -->
 - **GIVEN** the completed register file
 - **WHEN** the scope map is read in isolation, without walking any `authorization` block
 - **THEN** all eight group ids are present
 - **AND** `admin` and `public` are absent (reserved principals are never provisioned — `RbacGroupCollector::RESERVED_PRINCIPALS`)
 
 #### Scenario: A group declared only in the scope map, referenced by no authorization block, is still provisioned
+
+<!-- @e2e exclude covered by RbacGroupsRegisterTest::testLearnersIsProvisionedFromTheScopeMapOnly (phpunit) -->
 - **GIVEN** `learners` appears in the scope map but in no register, schema, or property `authorization` block anywhere in the file (REQ-001 deliberately assigns it no role)
 - **WHEN** `RbacGroupCollector::fromDocument()` collects group ids
 - **THEN** `learners` is included in the result (via `fromScopeMap()`, unioned with the authorization-derived set)
@@ -134,6 +146,8 @@ Twenty schemas carry an `x-openregister-authorization` key that no OpenRegister 
 - **AND** its effective authorization is the register cascade from REQ-001
 
 #### Scenario: A schema that gets a real block has the decoy key removed, not merely superseded
+
+<!-- @e2e exclude covered by RbacGroupsRegisterTest::testNoSchemaCarriesTheDecoyAuthorizationKey (phpunit) -->
 - **GIVEN** schema `DossierNote` carried both content that looked like a working `create` rule under `x-openregister-authorization` and this change's real `authorization` block (Profile A)
 - **WHEN** the register file is inspected after this change
 - **THEN** `DossierNote` has no `x-openregister-authorization` key
