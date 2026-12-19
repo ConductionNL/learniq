@@ -1011,6 +1011,8 @@ Once an assessment with at least two items has 30 or more `graded` results, the 
 
 #### Scenario: The 30th graded attempt
 
+<!-- @e2e exclude covered by ItemAnalysisServiceTest::testReliabilityCronbachAlphaHandComputedFixture (phpunit): 30 graded results give sampleSize 30, a numeric cronbachAlpha and insufficientData false -->
+
 - **GIVEN** an assessment with 10 items and 29 graded results
 - **WHEN** a 30th result is graded
 - **THEN** `AssessmentReliability` for that assessment carries a numeric `cronbachAlpha` and a `sampleSize` of 30
