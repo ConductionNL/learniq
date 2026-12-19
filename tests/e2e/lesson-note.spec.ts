@@ -39,6 +39,8 @@ test.describe('Lesson notes', () => {
 		const suffix = Date.now().toString(36)
 		const cohortId = await createObject(page, 'cohort', {
 			name: `E2E notes ${suffix}`,
+			period: 'Q1',
+			academicYear: '2030-2031',
 			teacherIds: ['admin'],
 			learnerIds: [],
 		})
@@ -67,7 +69,12 @@ test.describe('Lesson notes', () => {
 		await page.getByLabel('Topic (optional)').fill('Hoofdstuk 4: kansrekening')
 		await page.locator('#lesson-note-text').fill('Neem je rekenmachine mee.')
 		await page.getByText('Also add it to this lesson in the next weeks').click()
-		await page.getByRole('option', { name: 'The next week as well' }).click()
+		// NcSelect splits a long label in two spans for its middle ellipsis,
+		// so the accessible name reads "The next we ek as well": match the text.
+		await page
+			.getByRole('option')
+			.filter({ hasText: 'The next week as well' })
+			.click()
 		await page.getByRole('button', { name: 'Save note' }).click()
 
 		await expect(lesson).toContainText('Hoofdstuk 4: kansrekening')

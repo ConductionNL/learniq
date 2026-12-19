@@ -11,6 +11,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import {
 	noteFor,
+	noteTenant,
 	repeatsLesson,
 	seriesTargets,
 } from '../../src/utils/lessonNotes.js'
@@ -143,6 +144,17 @@ test('a learniq lesson is named by its session id, and the audience is closed', 
 	assert.equal(note.topic, null)
 	assert.equal(note.audience, 'learners')
 	assert.equal(noteFor(lesson, { text: 'x', audience: 'cover' }).audience, 'cover')
+})
+
+test('a note carries the tenant the LessonNote schema requires', () => {
+	// The schema requires tenant_id: without it OpenRegister answers 400 and
+	// the dialog says only the lesson's teachers may write.
+	const form = { text: 'Opgave 12', audience: 'learners' }
+	const planninq = { id: 'p-1', cohortId: 'c-1', source: 'planninq', externalRef: 'zm-1' }
+	assert.deepEqual(noteTenant({ ...lesson, tenant_id: 't-1' }, 't-2'), { tenant_id: 't-1' })
+	assert.deepEqual(noteTenant(planninq, 't-2'), { tenant_id: 't-2' })
+	assert.deepEqual(noteTenant(lesson, null), {})
+	assert.equal(Object.hasOwn(noteFor(lesson, form), 'tenant_id'), false)
 })
 
 test('repeats need two lessons of one cohort at a readable slot', () => {
