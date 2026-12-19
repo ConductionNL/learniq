@@ -11,11 +11,15 @@ The system MUST let a course author open the course in a preview mode that rende
 
 #### Scenario: A teacher walks the course as a learner
 
+<!-- @e2e exclude covered by NextStepResolverTest::testAPreviewUsesTheSimulatedScore, LessonNextStepControllerTest::testAnAuthorPreviewsWithASimulatedScore, LessonNextStepControllerTest::testTheCoursePreviewListsTheLessonsInOrder (phpunit) -->
+
 - **GIVEN** an author on a course page
 - **WHEN** the author chooses Preview as learner and picks the simulated result 45
 - **THEN** the player opens with a preview banner and the next step follows the rules for 45
 
 #### Scenario: A preview leaves no records
+
+<!-- @e2e exclude covered by PreviewWriteGuardTest::testActivityFromAPreviewIsRefused (phpunit) -->
 
 - **GIVEN** a preview session in which the author completed three lessons
 - **WHEN** the author reads the course completion data

@@ -150,6 +150,8 @@ On create, `ConcernReport` MUST notify the `confidential-counsellors` group thro
 The manifest MUST expose a "Concern reports" entry for `concern-report`, gated on `user.isConfidentialCounsellor`, and a "Report a concern" entry for every signed-in user.
 
 #### Scenario: A mentor sees only the report form
+
+<!-- @e2e exclude covered by ConcernReportRegisterTest::testTheMenusAreGated (phpunit) -->
 - **GIVEN** a user in `instructors` only
 - **WHEN** the app navigation renders
 - **THEN** there is a "Report a concern" entry and no "Concern reports" entry

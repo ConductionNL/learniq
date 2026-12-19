@@ -11,17 +11,23 @@ The compliance page MUST show one row for each active regulation with the number
 
 #### Scenario: An officer compares all rules
 
+<!-- @e2e exclude covered by RegulationCoverageTest::testAnOfficerComparesAllRules (phpunit) -->
+
 - **GIVEN** a compliance officer on /compliance with four active regulations
 - **WHEN** the officer opens the page
 - **THEN** a table lists four rows with in scope, covered, percent and a RAG state each
 
 #### Scenario: A rule with nobody in scope
 
+<!-- @e2e exclude covered by RegulationCoverageTest::testARuleWithNobodyInScope (phpunit) -->
+
 - **GIVEN** an active regulation whose audience matches no learner
 - **WHEN** the officer opens the page
 - **THEN** the row shows zero in scope and no percentage or RAG state
 
 #### Scenario: The department filter narrows the table
+
+<!-- @e2e exclude covered by RegulationCoverageTest::testTheDepartmentFilterNarrowsTheTable, ComplianceRollupControllerTest::testTheFiguresPerRuleAndPerDepartment (phpunit) -->
 
 - **GIVEN** a table of four rules
 - **WHEN** the officer filters to the department Logistics
@@ -32,6 +38,8 @@ The compliance page MUST show one row for each active regulation with the number
 The by-regulation figures MUST be available only to users who may already read the department roll-up, and MUST count only learners of the caller's tenant.
 
 #### Scenario: A learner cannot read the table
+
+<!-- @e2e exclude covered by ComplianceRollupControllerTest::testALearnerCannotReadTheTable (phpunit) -->
 
 - **GIVEN** a learner
 - **WHEN** the learner requests the by-regulation figures
