@@ -28,7 +28,8 @@ use OCA\Learniq\Tests\Support\OrReadVerdict;
 use PHPUnit\Framework\TestCase;
 
 /**
- * A care-team member reads a dossier note they did not write.
+ * A care-team member reads a dossier note they did not write; a reporter
+ * reads the incident they recorded.
  */
 class ConditionalReadEntriesTest extends TestCase {
 	use OrReadVerdict;
@@ -64,4 +65,20 @@ class ConditionalReadEntriesTest extends TestCase {
 		self::assertTrue($this->canRead(authorization: $authorization, object: self::note(), userId: 'coordinator-3', groups: ['authenticated'], owner: 'mentor-1'));
 		self::assertFalse($this->canRead(authorization: $authorization, object: self::note(), userId: 'coordinator-4', groups: ['authenticated'], owner: 'mentor-1'));
 	}//end testANamedCareTeamMemberReadsANoteTheyDidNotAuthor()
+
+	/**
+	 * A colleague in no staff group who reported a first-aid incident reads
+	 * it back through the reporter entry; another colleague does not.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/pupil-dossier/spec.md#scenario-the-reporter-reads-the-incident-they-recorded
+	 */
+	public function testTheReporterReadsTheIncidentTheyRecorded(): void {
+		$authorization = self::shippedAuthorization(slug: 'first-aid-incident');
+		$incident = ['id' => 'inc-1', 'reportedBy' => 'medewerker-007', 'learnerId' => 'pupil-noor', 'severity' => 'medium', 'tenant_id' => 'school'];
+
+		self::assertTrue($this->canRead(authorization: $authorization, object: $incident, userId: 'medewerker-007', groups: ['authenticated'], owner: null));
+		self::assertFalse($this->canRead(authorization: $authorization, object: $incident, userId: 'medewerker-008', groups: ['authenticated'], owner: null));
+	}//end testTheReporterReadsTheIncidentTheyRecorded()
 }//end class
