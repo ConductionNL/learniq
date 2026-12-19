@@ -35,7 +35,7 @@ const DIALOGS = [
 
 for (const name of DIALOGS) {
 	test(`${name} is a registry modal that opens on mount`, () => {
-		assert.match(registry, new RegExp(`import ${name} from './dialogs/${name}\\.vue'`))
+		assert.match(registry, new RegExp(`const ${name} = lazyComponent\\(\\s*\\(\\) => import\\('./dialogs/${name}\\.vue'\\),\\s*'${name}',?\\s*\\)`))
 		assert.match(registry, new RegExp(`\\t${name}: \\{\\n\\t\\tkind: 'modal',\\n\\t\\tcomponent: ${name},`))
 
 		const source = readFileSync(`${ROOT}src/dialogs/${name}.vue`, 'utf8')
