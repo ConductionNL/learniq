@@ -397,11 +397,17 @@ In the simple structure the page at `/` MUST be a typed dashboard titled Today f
 - **AND** in the secondary school she reads "Na te kijken" and "Afwezig gemeld"
 
 #### Scenario: A learner keeps the role dashboard
+
+<!-- @e2e exclude covered by tests/unit-js/structureProfile.test.mjs 'the page at / is the Today dashboard for the teaching roles, in the simple structure only' (node unit test, npm run test:js-unit) -->
+
 - **GIVEN** a user whose primary role is not one of the four
 - **WHEN** the simple structure is built
 - **THEN** the page at `/` MUST equal the manifest's page
 
 #### Scenario: The full structure is unchanged
+
+<!-- @e2e exclude covered by tests/unit-js/structureProfile.test.mjs 'the page at / is the Today dashboard for the teaching roles, in the simple structure only' (node unit test, npm run test:js-unit) -->
+
 - **GIVEN** `menu_structure` is `full`
 - **WHEN** the manifest is built for any role
 - **THEN** the page at `/` MUST equal the manifest's page
@@ -417,6 +423,9 @@ In the simple structure the page at `/` MUST be a typed dashboard titled Today f
 Each of the four counts "Lessen vandaag", "Deze week", "In te leveren" and "Ongeoorloofd" MUST be a filter on fields the schema has, and MUST open a list of the same schema with the same filter: either a list that carries that filter itself, or a list opened with the filter in the address. "Na te kijken" and "Aanwezig vandaag" are figures and open nothing. A tile label MUST be at most eighteen characters. The First today card MUST show only when its count is above zero, and its button MUST open exactly the records it counts.
 
 #### Scenario: A tile and its list agree
+
+<!-- @e2e exclude covered by tests/unit-js/structureProfile.test.mjs 'every number on Today uses the filter of the list it opens' (node unit test, npm run test:js-unit) -->
+
 - **GIVEN** a count on Today
 - **WHEN** its filter and its link are read
 - **THEN** every field in the filter MUST exist on the schema
