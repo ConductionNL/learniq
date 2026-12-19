@@ -23,6 +23,8 @@ present in the base manifest.
 
 #### Scenario: Fragment pipeline collects manifest.d files
 
+<!-- @e2e exclude covered by tests/unit-js/manifestFragmentPipeline.test.mjs 'every fragment in manifest.d reaches the effective manifest' (node unit test, npm run test:js-unit) -->
+
 - GIVEN `src/manifest.d/` exists and contains one or more `.json` fragment files
 - WHEN the scholiq bundle is built
 - THEN `require.context` (or equivalent) collects every fragment in `manifest.d/`
@@ -30,6 +32,8 @@ present in the base manifest.
 - AND the resulting effective manifest contains the merged menu from base + fragments
 
 #### Scenario: Empty fragment directory is safe
+
+<!-- @e2e exclude covered by tests/unit-js/manifestFragmentPipeline.test.mjs 'an empty fragment list gives the base manifest menu unchanged' (node unit test, npm run test:js-unit) -->
 
 - GIVEN `src/manifest.d/` exists but contains no fragment files
 - WHEN the scholiq bundle is built
@@ -47,6 +51,8 @@ object passed to the Vue root as the `manifest` prop and used by `routesFromMani
 
 #### Scenario: buildManifest is called at bootstrap
 
+<!-- @e2e exclude covered by tests/unit-js/manifestFragmentPipeline.test.mjs 'boot builds the manifest through one buildManifest call' (node unit test, npm run test:js-unit) -->
+
 - GIVEN `src/main.js` imports `buildManifest` from `@conduction/nextcloud-vue`
 - WHEN the app boots
 - THEN `buildManifest(base, fragments, menuLayout)` is called exactly once
@@ -54,6 +60,8 @@ object passed to the Vue root as the `manifest` prop and used by `routesFromMani
 - AND no second manifest assembly path exists in the file
 
 #### Scenario: menu-layout.json controls relocations
+
+<!-- @e2e exclude covered by tests/unit-js/manifestFragmentPipeline.test.mjs 'a relocation in menu-layout.json moves the entry, the base menu stays as declared' (node unit test, npm run test:js-unit) -->
 
 - GIVEN `src/menu-layout.json` contains a `relocations` entry moving a menu item
 - WHEN the app boots and calls `buildManifest`
@@ -251,6 +259,8 @@ The main sidebar SHALL show, for each primary role, exactly the items its board 
 
 #### Scenario: GroupInsight no longer exists
 
+<!-- @e2e exclude covered by tests/unit-js/manifestFragmentPipeline.test.mjs 'GroupInsight is absent from the effective menu of the default profile' (node unit test, npm run test:js-unit) -->
+
 - GIVEN the effective manifest computed by `buildManifest()`
 - WHEN the menu tree is searched for an id `GroupInsight`
 - THEN it is absent
@@ -311,11 +321,15 @@ Per ADR-044 §5, this change SHALL NOT remove any `pages[]` entry or make any pr
 
 #### Scenario: A target-group fragment owns a full top-level subtree
 
+<!-- @e2e exclude covered by tests/unit-js/manifestFragmentPipeline.test.mjs 'learning.json alone declares the children of GroupLearning' (node unit test, npm run test:js-unit) -->
+
 - GIVEN the `learning.json` fragment
 - WHEN it declares the `GroupLearning` menu entry
 - THEN it MUST include `GroupLearning`'s complete `children[]` array (all leaf entries, in their original order) in that single file, and no other fragment or the base manifest MAY also declare a `children` array for `GroupLearning`
 
 #### Scenario: A leaving-app module is isolated to one file
+
+<!-- @e2e exclude covered by tests/unit-js/manifestFragmentPipeline.test.mjs 'leaving out data-exchange.json removes its group and pages and nothing else' (node unit test, npm run test:js-unit) -->
 
 - GIVEN the `data-exchange.json` fragment holding the `GroupDataExchange` menu entry and its associated pages
 - WHEN a future change deletes Scholiq's in-app data-exchange surface (per `openconnector-flow-migration`)
