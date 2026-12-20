@@ -138,6 +138,7 @@ layer (`visibleIf`); the endpoint itself requires only an authenticated session,
 `AiProcessingDisclosureController`'s existing defence-in-depth posture.
 
 #### Scenario: A compliance officer opens the privacy governance dashboard
+<!-- @e2e exclude covered by PrivacyGovernanceControllerTest::testProvisionedGroupReportsMemberCount and PrivacyGovernanceControllerTest::testApprovalCountsAtEveryEdge (phpunit, the overview the dashboard renders) -->
 - **GIVEN** the eight `rbac-declare-groups` groups exist with some members
 - **WHEN** a compliance officer opens the Privacy governance dashboard
 - **THEN** they see each group's member count and the count of `DataExchangeJob`s pending partner approval
