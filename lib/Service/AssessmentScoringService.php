@@ -103,6 +103,35 @@ class AssessmentScoringService {
 			);
 		}
 
+		$resultObject = $this->findResult(assessmentResultId: $assessmentResultId);
+
+		// An unresolvable parent Assessment scores nothing; the result is saved
+		// as it was, exactly as before the guard stopped writing into a context.
+		$scored = ($this->scoringHandler->score(result: $resultObject) ?? $resultObject);
+
+		// #194/#223: use named args so saveObject picks the correct register/schema
+		// from the stored state rather than relying on positional stale-state fallback.
+		$this->objectService->saveObject(
+			object: $scored,
+			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: self::LEARNIQ_REGISTER, schema: 'assessment-result'))
+		);
+
+		$this->logger->info(
+			'[AssessmentScoringService] Auto-scoring complete for AssessmentResult {id}.',
+			['id' => $assessmentResultId]
+		);
+	}//end autoScore()
+
+	/**
+	 * The assessment result with this id, as an array.
+	 *
+	 * @param string $assessmentResultId The result's UUID.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @throws InvalidArgumentException When there is no such result.
+	 */
+	private function findResult(string $assessmentResultId): array {
 		$results = $this->objectService->findAll(
 			[
 				'ids' => [$assessmentResultId],
@@ -121,25 +150,10 @@ class AssessmentScoringService {
 		}
 
 		$raw = $results[0];
-		$resultObject = $raw;
 		if (is_array($raw) === false) {
-			$resultObject = $raw->jsonSerialize();
+			return $raw->jsonSerialize();
 		}
 
-		// An unresolvable parent Assessment scores nothing; the result is saved
-		// as it was, exactly as before the guard stopped writing into a context.
-		$scored = ($this->scoringHandler->score(result: $resultObject) ?? $resultObject);
-
-		// #194/#223: use named args so saveObject picks the correct register/schema
-		// from the stored state rather than relying on positional stale-state fallback.
-		$this->objectService->saveObject(
-			object: $scored,
-			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: self::LEARNIQ_REGISTER, schema: 'assessment-result'))
-		);
-
-		$this->logger->info(
-			'[AssessmentScoringService] Auto-scoring complete for AssessmentResult {id}.',
-			['id' => $assessmentResultId]
-		);
-	}//end autoScore()
+		return $raw;
+	}//end findResult()
 }//end class
