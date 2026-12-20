@@ -359,27 +359,27 @@ class ItemAnalysisRecomputeHandler implements IEventListener {
 	 * @return array<int,string>
 	 */
 	private function determineFlagReasons(?float $pValue, ?float $itemTotalCorrelation, array $config): array {
-		$reasons = [
-			self::difficultyReason(pValue: $pValue, config: $config),
-			self::discriminationReason(correlation: $itemTotalCorrelation, config: $config),
-		];
+		$reasons = [];
+		if ($pValue !== null) {
+			$reasons[] = self::difficultyReason(pValue: $pValue, config: $config);
+		}
 
-		return array_values(array_filter($reasons, static fn (?string $reason): bool => $reason !== null));
+		if ($itemTotalCorrelation !== null) {
+			$reasons[] = self::discriminationReason(correlation: $itemTotalCorrelation, config: $config);
+		}
+
+		return array_values(array_filter($reasons, static fn (string $reason): bool => $reason !== ''));
 	}//end determineFlagReasons()
 
 	/**
-	 * The difficulty reason a p-value crosses, or null.
+	 * The difficulty reason a p-value crosses, or '' when it crosses none.
 	 *
-	 * @param float|null              $pValue ItemStatistics.pValue.
+	 * @param float                   $pValue ItemStatistics.pValue.
 	 * @param array<string,int|float> $config ItemAnalysisService::resolveConfig() result.
 	 *
-	 * @return string|null
+	 * @return string
 	 */
-	private static function difficultyReason(?float $pValue, array $config): ?string {
-		if ($pValue === null) {
-			return null;
-		}
-
+	private static function difficultyReason(float $pValue, array $config): string {
 		if ($pValue < $config['tooDifficultyBelow']) {
 			return 'too-difficult';
 		}
@@ -388,22 +388,18 @@ class ItemAnalysisRecomputeHandler implements IEventListener {
 			return 'too-easy';
 		}
 
-		return null;
+		return '';
 	}//end difficultyReason()
 
 	/**
-	 * The discrimination reason an item-total correlation crosses, or null.
+	 * The discrimination reason an item-total correlation crosses, or '' when it crosses none.
 	 *
-	 * @param float|null              $correlation ItemStatistics.itemTotalCorrelation.
+	 * @param float                   $correlation ItemStatistics.itemTotalCorrelation.
 	 * @param array<string,int|float> $config      ItemAnalysisService::resolveConfig() result.
 	 *
-	 * @return string|null
+	 * @return string
 	 */
-	private static function discriminationReason(?float $correlation, array $config): ?string {
-		if ($correlation === null) {
-			return null;
-		}
-
+	private static function discriminationReason(float $correlation, array $config): string {
 		if ($correlation < 0) {
 			return 'negative-discrimination';
 		}
@@ -412,7 +408,7 @@ class ItemAnalysisRecomputeHandler implements IEventListener {
 			return 'low-discrimination';
 		}
 
-		return null;
+		return '';
 	}//end discriminationReason()
 
 	/**
