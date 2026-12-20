@@ -289,7 +289,8 @@ class AttestationFreezeListener implements IEventListener {
 			return null;
 		}
 
-		if (self::newStateOf(old: $old, new: $new) === self::REVOKED && in_array('revocationReason', self::changedFields(old: $old, new: $new), true) === false) {
+		$reasonChanged = in_array('revocationReason', self::changedFields(old: $old, new: $new), true);
+		if (self::newStateOf(old: $old, new: $new) === self::REVOKED && $reasonChanged === false) {
 			return null;
 		}
 
