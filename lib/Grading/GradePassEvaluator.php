@@ -95,12 +95,24 @@ class GradePassEvaluator {
 			return false;
 		}
 
-		if ($formula !== 'all-must-pass' || empty($passRules) === true) {
+		if (self::hasPassRules(formula: $formula, passRules: $passRules) === false) {
 			return true;
 		}
 
 		return $plan->rulesMetBy(value: $value, bestMap: $this->indexBestByComponent(entries: $entries));
 	}//end evaluatePassed()
+
+	/**
+	 * Whether the formula holds the learner to pass rules on top of the final value.
+	 *
+	 * @param string            $formula   Formula name.
+	 * @param array<int, array> $passRules passRules from the CurriculumPlan.
+	 *
+	 * @return bool
+	 */
+	private static function hasPassRules(string $formula, array $passRules): bool {
+		return ($formula === 'all-must-pass' && empty($passRules) === false);
+	}//end hasPassRules()
 
 	/**
 	 * Whether a band scale fails the value, or null when the scale does not decide by band.
