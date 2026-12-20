@@ -192,26 +192,14 @@ final class ReviewToday {
 		$mine = [];
 		foreach ($open as $id => $assignment) {
 			$group = ($context['byCohort'][(string)($assignment['cohortId'] ?? '')] ?? null);
-			if ($group !== null && self::isHersIn(assignment: $assignment, group: $group, uid: $context['uid']) === true) {
+			$session = ['courseId' => ($assignment['courseId'] ?? null)];
+			if ($group !== null && LessonsToday::isHers(session: $session, group: $group, uid: $context['uid']) === true) {
 				$mine[$id] = self::entry(assignment: $assignment, group: $group);
 			}
 		}
 
 		return $mine;
 	}//end herAssignments()
-
-	/**
-	 * Whether the group's subject teachers give her the course of the assignment.
-	 *
-	 * @param array<string, mixed> $assignment The assignment.
-	 * @param array<string, mixed> $group      Its group.
-	 * @param string               $uid        The teacher.
-	 *
-	 * @return bool
-	 */
-	private static function isHersIn(array $assignment, array $group, string $uid): bool {
-		return LessonsToday::isHers(session: ['courseId' => ($assignment['courseId'] ?? null)], group: $group, uid: $uid) === true;
-	}//end isHersIn()
 
 	/**
 	 * A fresh entry of the list, with nothing counted yet.
@@ -383,13 +371,13 @@ final class ReviewToday {
 	 * @return array{0: list<array<string, mixed>>, 1: int, 2: int} The shown entries, the number to mark and the number that arrived today.
 	 */
 	private static function shownEntries(array $mine, DateTimeImmutable $now): array {
-		$entries = [];
-		foreach ($mine as $entry) {
-			$entries[] = ($entry + [
+		$entries = array_map(
+			static fn (array $entry): array => ($entry + [
 				'due'  => self::moment(value: ($entry['assignment']['dueAt'] ?? null)),
 				'open' => ($entry['handedIn'] - $entry['marked']),
-			]);
-		}
+			]),
+			array_values($mine)
+		);
 
 		$shown = array_values(
 			array_filter(
