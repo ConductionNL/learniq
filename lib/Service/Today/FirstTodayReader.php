@@ -59,6 +59,13 @@ class FirstTodayReader {
 	private const MAX_ROWS = 500;
 
 	/**
+	 * Reads pupil names without the caller's rights.
+	 *
+	 * @var PupilNames
+	 */
+	private readonly PupilNames $names;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ObjectService  $objectService OpenRegister object access.
@@ -66,6 +73,7 @@ class FirstTodayReader {
 	 * @param RollCallReader $reader        The groups, their lessons, marks and absence reports.
 	 * @param ITimeFactory   $time          The clock.
 	 * @param IUserManager   $users         Names a staff member her row does not.
+	 * @param PupilNames     $names         Reads pupil names; built from the object service when absent.
 	 *
 	 * @return void
 	 */
@@ -75,7 +83,9 @@ class FirstTodayReader {
 		private readonly RollCallReader $reader,
 		private readonly ITimeFactory $time,
 		private readonly ?IUserManager $users=null,
+		?PupilNames $names=null,
 	) {
+		$this->names = ($names ?? new PupilNames(objectService: $objectService));
 	}//end __construct()
 
 	/**
@@ -127,16 +137,7 @@ class FirstTodayReader {
 
 			$cohortId = (string)($cohort['id'] ?? ($cohort['uuid'] ?? ''));
 			$sessions = $this->reader->sessionsOn(cohortId: $cohortId, date: $today, zone: $context->zone(), withCancelled: $withCancelled);
-			$records = [];
-			$tallies = [];
-			$marksBySession = [];
-			foreach ($sessions as $session) {
-				$sessionId = (string)($session['id'] ?? ($session['uuid'] ?? ''));
-				$marks = $this->reader->recordsOf(sessionId: $sessionId);
-				$records[$sessionId] = count($marks);
-				$tallies[$sessionId] = LessonsToday::tally(marks: $marks);
-				$marksBySession[$sessionId] = $marks;
-			}
+			[$records, $tallies, $marksBySession] = $this->marksOf(sessions: $sessions);
 
 			$learnerIds = array_values(
 				array_filter((array)($cohort['learnerIds'] ?? []), static fn (mixed $id): bool => is_string($id) === true && $id !== '')
@@ -155,6 +156,28 @@ class FirstTodayReader {
 
 		return $groups;
 	}//end groupsToday()
+
+	/**
+	 * The saved marks of each lesson: how many, their tally and the marks themselves, each by lesson id.
+	 *
+	 * @param list<array<string, mixed>> $sessions The lessons of one group today.
+	 *
+	 * @return array{0: array<string, int>, 1: array<string, mixed>, 2: array<string, mixed>}
+	 */
+	private function marksOf(array $sessions): array {
+		$records = [];
+		$tallies = [];
+		$marksBySession = [];
+		foreach ($sessions as $session) {
+			$sessionId = (string)($session['id'] ?? ($session['uuid'] ?? ''));
+			$marks = $this->reader->recordsOf(sessionId: $sessionId);
+			$records[$sessionId] = count($marks);
+			$tallies[$sessionId] = LessonsToday::tally(marks: $marks);
+			$marksBySession[$sessionId] = $marks;
+		}
+
+		return [$records, $tallies, $marksBySession];
+	}//end marksOf()
 
 	/**
 	 * Today's groups the caller may open that have a cancelled lesson today, each with its subject teachers.
@@ -302,67 +325,8 @@ class FirstTodayReader {
 	 * @spec openspec/specs/dashboard/spec.md#requirement-a-heads-today-lists-the-leave-requests-to-decide
 	 */
 	public function pupilNamesOf(array $ids): array {
-		$ids = array_values(array_unique(array_filter($ids, static fn ($id): bool => is_string($id) === true && $id !== '')));
-		if ($ids === []) {
-			return [];
-		}
-
-		$found = $this->objectService->findAll(
-			config: [
-				'filters' => ['register' => self::REGISTER, 'schema' => 'learner-profile'],
-				'ids'     => $ids,
-				'limit'   => count($ids),
-			],
-			_rbac: false
-		);
-
-		$names = [];
-		foreach ($found as $object) {
-			$row = self::rowArray(object: $object);
-			$id  = (string)($row['id'] ?? ($row['uuid'] ?? ($row['@self']['id'] ?? '')));
-			if ($id !== '' && in_array($id, $ids, true) === true) {
-				$names[$id] = self::nameRow(row: $row);
-			}
-		}
-
-		return $names;
+		return $this->names->pupilNamesOf(ids: $ids);
 	}//end pupilNamesOf()
-
-	/**
-	 * An object read as an array, or an empty array for anything that is not one.
-	 *
-	 * @param mixed $object One element of a find-all answer.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private static function rowArray(mixed $object): array {
-		$row = $object;
-		if (is_object($object) === true && method_exists($object, 'jsonSerialize') === true) {
-			$row = $object->jsonSerialize();
-		}
-
-		if (is_array($row) === false) {
-			return [];
-		}
-
-		return $row;
-	}//end rowArray()
-
-	/**
-	 * The four name fields of a learner profile row.
-	 *
-	 * @param array<string, mixed> $row The profile row.
-	 *
-	 * @return array{fullName: string, givenName: string, familyName: string, groupLabel: string}
-	 */
-	private static function nameRow(array $row): array {
-		return [
-			'fullName'   => (string)($row['fullName'] ?? ''),
-			'givenName'  => (string)($row['givenName'] ?? ''),
-			'familyName' => (string)($row['familyName'] ?? ''),
-			'groupLabel' => (string)($row['groupLabel'] ?? ''),
-		];
-	}//end nameRow()
 
 	/**
 	 * The name and group of pupils by their Nextcloud user ids, keyed by user id: only `fullName`, `givenName`,
@@ -379,29 +343,7 @@ class FirstTodayReader {
 	 * @spec openspec/specs/dashboard/spec.md#requirement-a-heads-today-lists-the-pupils-to-report-to-the-attendance-officer
 	 */
 	public function pupilNamesByUser(array $userIds): array {
-		$userIds = array_values(array_unique(array_filter($userIds, static fn ($id): bool => is_string($id) === true && $id !== '')));
-		if ($userIds === []) {
-			return [];
-		}
-
-		$found = $this->objectService->findAll(
-			config: [
-				'filters' => ['register' => self::REGISTER, 'schema' => 'learner-profile', 'ncUserId' => $userIds],
-				'limit'   => count($userIds),
-			],
-			_rbac: false
-		);
-
-		$names = [];
-		foreach ($found as $object) {
-			$row    = self::rowArray(object: $object);
-			$userId = (string)($row['ncUserId'] ?? '');
-			if ($userId !== '' && in_array($userId, $userIds, true) === true && isset($names[$userId]) === false) {
-				$names[$userId] = self::nameRow(row: $row);
-			}
-		}
-
-		return $names;
+		return $this->names->pupilNamesByUser(userIds: $userIds);
 	}//end pupilNamesByUser()
 
 	/**
