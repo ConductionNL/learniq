@@ -154,7 +154,7 @@ class PageController extends Controller {
 
 	/**
 	 * Carry the shell's boot reads as initial state: `setup_status` (an
-	 * administrator only) and `walkthrough_preferences`.
+	 * administrator only), `walkthrough_preferences` and `user_preferences`.
 	 *
 	 * Resolved lazily and skipped on failure, like the other values this page
 	 * provides: what the page does not carry, the shell asks its endpoint for.
@@ -164,11 +164,13 @@ class PageController extends Controller {
 	 * @return void
 	 *
 	 * @spec openspec/specs/first-time-setup/spec.md#requirement-setup-status-reports-every-manifest-step
+	 * @spec openspec/specs/first-time-setup/spec.md#requirement-the-page-carries-the-reader-s-stored-preferences
 	 */
 	private function provideBootReads(IUser $user): void {
 		try {
 			$boot = $this->container->get(PageBootReadsInterface::class);
 			$this->initialState->provideInitialState('walkthrough_preferences', $boot->walkthroughPreferences(user: $user));
+			$this->initialState->provideInitialState('user_preferences', $boot->userPreferences(user: $user));
 			$status = $boot->setupStatus(user: $user);
 		} catch (Throwable $e) {
 			return;
