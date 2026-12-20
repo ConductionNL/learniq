@@ -117,6 +117,18 @@ class ExchangeGateController extends Controller {
 			return new JSONResponse(data: ['error' => 'No exchange job of learniq with that id'], statusCode: Http::STATUS_NOT_FOUND);
 		}
 
+		return new JSONResponse(data: $this->decisionFor(jobId: $jobId, job: $job));
+	}//end show()
+
+	/**
+	 * The gate's decision on one owned job, as the endpoint answers it.
+	 *
+	 * @param string               $jobId The job's uuid.
+	 * @param array<string, mixed> $job   The job data.
+	 *
+	 * @return array{jobId: string, decision: mixed, code: mixed, reason: mixed, checkedAt: mixed}
+	 */
+	private function decisionFor(string $jobId, array $job): array {
 		$scope = $job['exchangeScope'] ?? [];
 		if (is_array($scope) === false) {
 			$scope = [];
@@ -130,16 +142,14 @@ class ExchangeGateController extends Controller {
 			scope: $scope
 		);
 
-		return new JSONResponse(
-			data: [
-				'jobId' => $jobId,
-				'decision' => $decision['decision'],
-				'code' => $decision['code'],
-				'reason' => $decision['reason'],
-				'checkedAt' => $decision['checkedAt'],
-			]
-		);
-	}//end show()
+		return [
+			'jobId'     => $jobId,
+			'decision'  => $decision['decision'],
+			'code'      => $decision['code'],
+			'reason'    => $decision['reason'],
+			'checkedAt' => $decision['checkedAt'],
+		];
+	}//end decisionFor()
 
 	/**
 	 * Integriq's job row, when it exists and learniq owns it.
