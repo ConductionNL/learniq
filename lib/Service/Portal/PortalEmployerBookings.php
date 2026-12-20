@@ -324,7 +324,7 @@ class PortalEmployerBookings implements PortalEmployerBookingsInterface {
 			return new PortalOutcome(status: 404, body: ['error' => 'not_found'], reason: 'not-yours');
 		}
 
-		$replaced = $this->substitutionRefusal(booking: $booking, refs: ['learner' => $refs['learner'], 'substitute' => $refs['substitute']]);
+		$replaced = $this->substitutionRefusal(booking: $booking, refs: $refs);
 		if ($replaced instanceof PortalOutcome) {
 			return $replaced;
 		}
