@@ -12,6 +12,9 @@ legal-obligation`, per WHW art. 7.13) matching the fleet's `ExternalTrainingReco
 sensitive-record schemas.
 
 #### Scenario: Exam-board objects persisted in OpenRegister
+
+<!-- @e2e exclude covered by DomainSchemaPersistenceTest::testExamBoardCasesCarryLifecycleAndProcessing (phpunit) -->
+
 - **GIVEN** the exam-board domain schemas are registered
 - **WHEN** a learner creates an `ExemptionCase` and a teacher creates a `FraudCase`
 - **THEN** each is stored as an OpenRegister object carrying its declared `x-openregister-lifecycle` and

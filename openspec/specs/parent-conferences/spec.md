@@ -20,6 +20,8 @@ separate `x-openregister-relations` block). `ConferenceReport` MUST NOT be `appe
 
 #### Scenario: All five schemas persist with their declared lifecycles
 
+<!-- @e2e exclude covered by DomainSchemaPersistenceTest::testTheFiveConferenceSchemasCarryTheirLifecycle (phpunit) -->
+
 - **GIVEN** the parent-conferences schemas are registered
 - **WHEN** a `ConferenceRound`, `TeacherAvailability`, `ConferenceSignup`, `ConferenceSlot`, and
   `ConferenceReport` are each created

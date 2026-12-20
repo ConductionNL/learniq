@@ -317,6 +317,8 @@ explicit `order` value (append-to-end), never as an error or as position zero.
 
 #### Scenario: A pre-existing module without an order value sorts last, not first
 
+<!-- @e2e exclude covered by CourseTemplateServiceTest::testAModuleWithANullOrderIsListedAfterOrderOne (phpunit) -->
+
 - **GIVEN** two sibling modules, one with `order: 1` and one with `order: null`
 - **WHEN** `CourseBuilder` renders the module list
 - **THEN** the `order: 1` module is listed first and the `order: null` module is listed after it
