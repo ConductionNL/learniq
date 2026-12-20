@@ -177,31 +177,46 @@ class ConnectionReportService implements ConnectionReportServiceInterface {
 		$reason = mb_substr(trim($reason), 0, self::MAX_REASON_LENGTH);
 
 		try {
-			$stored = $this->readObservation(key: $key);
-			if ($stored !== null && $stored['status'] === $status && $stored['reason'] === $reason) {
-				return;
-			}
-
-			$this->appConfig->setValueString(
-				app: AppIdentity::APP_ID,
-				key: self::OBSERVATION_KEY_PREFIX . $key,
-				value: json_encode(
-					[
-						'status' => $status,
-						'reason' => $reason,
-						'since' => $this->timeFactory->getDateTime('now', new DateTimeZone('UTC'))->format('Y-m-d H:i'),
-					],
-					JSON_THROW_ON_ERROR
-				),
-				lazy: true
-			);
+			$this->store(key: $key, status: $status, reason: $reason);
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'Learniq: could not record a connection observation',
 				['key' => $key, 'exception' => $e->getMessage()]
 			);
-		}//end try
+		}
 	}//end observe()
+
+	/**
+	 * Store the observation unless it equals the stored one.
+	 *
+	 * @param string $key    The connection key.
+	 * @param string $status One of OBSERVABLE_STATUSES.
+	 * @param string $reason What was met, already trimmed to length.
+	 *
+	 * @return void
+	 *
+	 * @throws Throwable When the config read or write fails.
+	 */
+	private function store(string $key, string $status, string $reason): void {
+		$stored = $this->readObservation(key: $key);
+		if ($stored !== null && $stored['status'] === $status && $stored['reason'] === $reason) {
+			return;
+		}
+
+		$this->appConfig->setValueString(
+			app: AppIdentity::APP_ID,
+			key: self::OBSERVATION_KEY_PREFIX . $key,
+			value: json_encode(
+				[
+					'status' => $status,
+					'reason' => $reason,
+					'since' => $this->timeFactory->getDateTime('now', new DateTimeZone('UTC'))->format('Y-m-d H:i'),
+				],
+				JSON_THROW_ON_ERROR
+			),
+			lazy: true
+		);
+	}//end store()
 
 	/**
 	 * Send the stored observation of every reported connection to integriq.
