@@ -177,6 +177,7 @@ grade their `ExemptionCase` or `FraudCase` concerns — without widening read ac
 school.
 
 #### Scenario: An exam-board member reads a grade tied to their case
+<!-- @e2e exclude covered by ExamBoardGradeReadTest::testAnExamBoardMemberReadsAGradeTiedToTheirCase (phpunit) -->
 - **GIVEN** a user in the `examboard` NC group, and a `GradeEntry` linked via `exemptionCaseId` or
   `fraudCaseId` to a case they are handling
 - **WHEN** they request that `GradeEntry` or its `FinalGrade`

@@ -66,6 +66,7 @@ The Uitwisselingen panel MUST sit in the settings foldout "Geavanceerd" of the a
 - **THEN** it lists "Uitwisselingen", which opens `#/data-exchange/jobs`
 
 #### Scenario: Other roles do not see Uitwisselingen
+<!-- @e2e exclude covered by tests/unit-js/structureProfile.test.mjs 'Exchanges is one admin-only foldout entry that opens the jobs and links the gate pages' (node unit test, npm run test:js-unit) -->
 - **GIVEN** a user who is not an administrator
 - **WHEN** they open the settings foldout "Geavanceerd"
 - **THEN** "Uitwisselingen" is not listed
