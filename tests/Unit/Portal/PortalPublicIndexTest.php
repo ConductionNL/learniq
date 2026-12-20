@@ -325,6 +325,7 @@ class PortalPublicIndexTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-public-course-or-programme-has-a-page-of-its-own
+	 * @spec openspec/specs/portal-contribution/spec.md#scenario-a-programme-page
 	 */
 	public function testAProgrammeHasAPageOfItsOwn(): void {
 		$mech   = $this->items(portal: 'esdoornveen', type: 'programme')['Mechatronica'];

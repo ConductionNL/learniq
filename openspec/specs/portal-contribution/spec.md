@@ -1429,6 +1429,7 @@ Every course and programme item of the public index MUST carry a `slug` made fro
 - @e2e exclude portaliq draws the page; PortalPublicIndexTest::testACourseHasAPageOfItsOwn reads the real seeds
 
 #### Scenario: A programme page
+<!-- @e2e exclude covered by PortalPublicIndexTest::testAProgrammeHasAPageOfItsOwn (phpunit) -->
 - GIVEN the mbo example set
 - WHEN portaliq asks the detail of "Mechatronica" of `esdoornveen`
 - THEN the facts read level "Niveau 4" and learning path "BOL, BBL", and no date
