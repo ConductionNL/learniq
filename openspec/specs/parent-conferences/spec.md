@@ -20,6 +20,8 @@ separate `x-openregister-relations` block). `ConferenceReport` MUST NOT be `appe
 
 #### Scenario: All five schemas persist with their declared lifecycles
 
+<!-- @e2e exclude covered by DomainSchemaPersistenceTest::testTheFiveConferenceSchemasCarryTheirLifecycle (phpunit) -->
+
 - **GIVEN** the parent-conferences schemas are registered
 - **WHEN** a `ConferenceRound`, `TeacherAvailability`, `ConferenceSignup`, `ConferenceSlot`, and
   `ConferenceReport` are each created
@@ -61,6 +63,7 @@ rule with `recipients: [{kind: field, field: invitedLearnerIds}]` and an inline 
 `nl` and `en` strings, per the verified dialect (`openspec/specs/scholiq-notifications/spec.md`).
 
 #### Scenario: Every learner in the round's cohorts is invited
+<!-- @e2e exclude covered by ConferenceInvitationActionTest::testTheRoundsCohortsAreInvitedOnce (phpunit) -->
 
 - **GIVEN** a `ConferenceRound` scoped to two cohorts totalling 40 learners
 - **WHEN** the round transitions `draft → invitations-sent`
@@ -184,6 +187,7 @@ The `parent` portal contribution MUST list the conference rounds in `booking-ope
 The `send-invitations` transition MUST fill `invitedLearnerIds` (Nextcloud user ids) and `invitedLearnerRefs` (LearnerProfile uuids) from the round's cohorts, each learner once.
 
 #### Scenario: A round for one group invites its pupils
+<!-- @e2e exclude covered by ConferenceInvitationActionTest::testTheRoundsCohortsAreInvitedOnce (phpunit) -->
 - **GIVEN** a round for Groep 7
 - **WHEN** it moves to `invitations-sent`
 - **THEN** every pupil of Groep 7 is in `invitedLearnerIds` and `invitedLearnerRefs`
@@ -198,6 +202,7 @@ Members of `instructors` MUST be able to create a `ConferenceReport`, and MUST b
 - @e2e tests/e2e/po-parent-flows.spec.ts
 
 #### Scenario: A teacher cannot read another teacher's report
+<!-- @e2e exclude covered by ConditionalReadEntriesTest::testATeacherCannotReadAnotherTeachersReport (phpunit) -->
 - **GIVEN** a report recorded by one group teacher
 - **WHEN** a teacher of another group asks for it
 - **THEN** it is not returned
@@ -230,6 +235,7 @@ When a round with direct booking moves to `booking-open` (`open-booking`, or `cr
 - @e2e tests/e2e/po-parent-flows.spec.ts
 
 #### Scenario: A group that cannot be read opens nothing
+<!-- @e2e exclude covered by ConferenceFreeSlotGeneratorTest::testAnUnreadableGroupRefusesInsteadOfOpeningToEveryInvitedPupil (phpunit) -->
 - **GIVEN** a direct round with a group that cannot be read, and a teacher who teaches none of its other groups
 - **WHEN** booking opens
 - **THEN** no free slot is written for that teacher and the failure is logged
@@ -297,6 +303,7 @@ Only the slot's teacher, or a member of `admin`, `coordinators`, `team-leads` or
 - **THEN** the booking is declined with that note, and the same time is free again
 
 #### Scenario: Another teacher cannot answer the booking
+<!-- @e2e exclude covered by ConferenceSlotTeacherGuardTest::testAnotherTeacherOrNoUserIsRefused (phpunit) -->
 - **GIVEN** a time booked with one teacher
 - **WHEN** another teacher acknowledges it
 - **THEN** the transition is refused
@@ -431,6 +438,7 @@ For every conference round in `booking-open`, the system MUST keep one invitatio
 - **THEN** Vera's row in groep 7's round is `booked` and Sami's row in groep 4's round is `open`
 
 #### Scenario: A cancelled time asks again
+<!-- @e2e exclude covered by ConferenceInvitationSyncTest::testABookedTimeEndsTheTaskAndACancelBringsItBack (phpunit) -->
 - **GIVEN** Sami's row is `booked` through a booked time
 - **WHEN** the guardian cancels that time
 - **THEN** Sami's row is `open` again

@@ -403,12 +403,14 @@ For a course day in rounding off, a member of the administration MUST be able to
 A `Credential` with an `expiresAt` MUST compute `daysUntilExpiry` and `expiryStatus`. `expiryStatus` MUST be `none` without an expiry date, `expired` at zero days or fewer, `expiring-soon` at thirty days or fewer, and `expiring` at ninety days or fewer.
 
 #### Scenario: A certificate that lapses in 20 days
+<!-- @e2e exclude covered by ExpiryAndDeadlineCalculationsTest::testACertificateThatLapsesInTwentyDaysIsExpiringSoon (phpunit, evaluates the shipped calculation) -->
 
 - **GIVEN** an issued certificate whose `expiresAt` is 20 days from today
 - **WHEN** its holder opens the certificate
 - **THEN** it shows 20 days left and `expiryStatus` is `expiring-soon`
 
 #### Scenario: A certificate without an expiry date
+<!-- @e2e exclude covered by ExpiryAndDeadlineCalculationsTest::testACertificateWithoutAnExpiryDateHasStatusNone (phpunit, evaluates the shipped calculation) -->
 
 - **GIVEN** an issued certificate with no `expiresAt`
 - **WHEN** it is read
@@ -455,6 +457,8 @@ The `Credential` authorization MUST grant read to `hr`, to `compliance-officers`
 Every issued `Credential` SHALL carry a `verificationUrl` that points at `GET /api/credentials/{id}/verify`. The route SHALL need no account, and SHALL be rate limited and protected against guessing. It SHALL check the signature against the school's key and answer whether the certificate is valid, with its issue date, expiry date and issuer. A revoked certificate SHALL answer not valid, with the revocation date and reason. An expired one SHALL answer not valid with its expiry date. A failed signature SHALL answer not valid with `signature_invalid`. An unknown id SHALL answer 404 and count as a guess. The answer SHALL carry the certificate title and the holder's display name only for a valid or an expired certificate, never for an unknown id.
 
 #### Scenario: An employer checks a valid certificate
+
+<!-- @e2e exclude covered by CredentialVerifyControllerTest::testVerifyReturnsValidForIssuedNonExpiredCredential, CredentialVerifyControllerTest::testVerifyReadsTheCredentialWithoutRbacForASignedOutVisitor (phpunit) -->
 
 - **GIVEN** an issued certificate with an intact signature and no expiry
 - **WHEN** an employer opens its verification link, signed out
@@ -620,6 +624,8 @@ Migrated certificates MUST count toward compliance coverage while valid, and the
 
 #### Scenario: Coverage on day one
 
+<!-- @e2e exclude covered by MigratedCoverageDayOneTest::testCoverageOnDayOne (phpunit) -->
+
 - **GIVEN** a regulation with 10 learners in scope and 8 migrated certificates still valid for it
 - **WHEN** the compliance officer opens the coverage page
 - **THEN** the regulation shows 80 percent
@@ -763,6 +769,8 @@ The system MUST offer "PDF downloaden" on the certificate when `pdfRenderStatus`
 - **THEN** he receives the PDF
 
 #### Scenario: Another learner tries the download URL
+
+<!-- @e2e exclude covered by CredentialControllerTest::testAnotherLearnerAndATeacherAreRefused (phpunit) -->
 
 - **GIVEN** a rendered certificate held by Tom
 - **WHEN** Sanne calls its download URL

@@ -189,6 +189,7 @@ The system MUST expose an admin-only health endpoint reporting OpenRegister conn
 Every schema that declares who may read its rows in `x-property-rbac` MUST carry an `authorization` block that OpenRegister enforces and that grants read to that audience, because OpenRegister does not read `x-property-rbac` (openregister#4064). A rule of the form "the person in field F reads this row" MUST be enforced as an `authenticated` entry matching F against the caller. Role words MUST map onto the declared groups: teacher to `instructors`, `team-leads`, `coordinators` and `administration-managers`; mentor and study adviser to `team-leads`; coordinator to `coordinators`; principal and finance to `administration-managers`; exam board to `compliance-officers`; manager to `team-leads` and `administration-managers`; admin to OpenRegister's admin bypass. Schemas that relied on the register cascade MUST keep the create and update grants the cascade gave them, except where a requirement of their own capability names the writers: the data-exchange import records `LvsResult` and `OsoImportDossier` are written by `coordinators` and `compliance-officers`, the groups that review them. The group a schema's transition guard authorises MUST also read that schema, since it has to find the row it acts on.
 
 #### Scenario: A learner reads their own grade and not a classmate's
+<!-- @e2e exclude covered by ConditionalReadEntriesTest::testALearnerReadsTheirOwnGradeAndNotAClassmates (phpunit) -->
 - **GIVEN** learner A and learner B, neither in a staff group, each with a GradeEntry
 - **WHEN** learner B lists grade entries
 - **THEN** only B's own grade entry is returned
@@ -280,6 +281,7 @@ Menu entries whose subject belongs to specific kinds of organisation MUST carry 
 - **AND** compliance, external training, BPV, BSA, exam board, exam accommodations, subject choices and intake do not
 
 #### Scenario: BPV is for MBO
+<!-- @e2e exclude covered by tests/unit-js/segmentMenuGates.test.mjs 'BPV is for MBO and installs that never chose; BSA for higher education only (D34)' (node unit test, npm run test:js-unit) -->
 - **GIVEN** each of the six segments
 - **WHEN** the BPV group's gate is evaluated
 - **THEN** it shows for `mbo` and `corporate` only
@@ -443,6 +445,7 @@ Every `ObjectService::findAll()` call under `lib/` MUST use, as a `filters` key,
 - **AND** `manifest.runtime.workspace.segment` is `po`
 
 #### Scenario: A missing initial state falls back safely
+<!-- @e2e exclude covered by tests/unit-js/workspaceRuntime.test.mjs 'buildWorkspaceRuntime sets segment and keeps other workspace keys' (node unit test, npm run test:js-unit) -->
 - **GIVEN** the page provides no `segment` initial state
 - **WHEN** the runtime is built
 - **THEN** `manifest.runtime.workspace.segment` is `corporate`
@@ -451,6 +454,7 @@ Every `ObjectService::findAll()` call under `lib/` MUST use, as a `filters` key,
 The generated demo register MUST NOT carry a `LearniqSettings` row with a segment other than `corporate`, so loading the generic example data never changes which menus an instance shows.
 
 #### Scenario: Loading the generic demo data
+<!-- @e2e exclude covered by SegmentFeatureFlagsRegisterTest::testGenericDemoRowsKeepTheCorporateDefault (phpunit) -->
 - **GIVEN** the demo register `lib/Settings/learniq_mock_register.json`
 - **WHEN** its `LearniqSettings` rows are read
 - **THEN** every row carries `segment: corporate`
@@ -475,6 +479,7 @@ The server MUST publish, next to the `segment` initial state, a `chosenSegment` 
 - **THEN** the page carries `segment: corporate` and `chosenSegment: null`
 
 #### Scenario: OpenRegister cannot be read
+<!-- @e2e exclude covered by PageControllerTest::testIndexFallsBackToTheDefaultWhenTheSegmentCannotBeResolved (phpunit) -->
 - **GIVEN** SegmentService throws when resolved
 - **WHEN** a signed-in user opens the app
 - **THEN** the page renders with `segment: corporate` and `chosenSegment: null`

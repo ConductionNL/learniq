@@ -422,6 +422,8 @@ Publishing a ReportCard MUST notify every parent in the learner's `LearnerProfil
 
 #### Scenario: Both parents are notified
 
+<!-- @e2e exclude covered by ReportCardPublishHandlerTest::testTwoParentsYieldTwoNotificationsWithDistinctIdempotencyKeys (phpunit) -->
+
 - **GIVEN** pupil `leerling-001` whose profile lists `ouder-001` and `ouder-002`
 - **WHEN** the pupil's report card is published
 - **THEN** one parent notification is written for each of them
@@ -470,6 +472,8 @@ After `publishToParents` is saved, learniq MUST render the report card's PDF thr
 
 #### Scenario: filinq is down
 
+<!-- @e2e exclude covered by ReportCardPdfTransitionListenerTest::testAFailedRenderAtPublishLeavesTheCardPublished (phpunit) -->
+
 - **GIVEN** a finalised report card and filinq not answering
 - **WHEN** the mentor publishes it
 - **THEN** the card is `published-to-parents`
@@ -516,6 +520,8 @@ The guardian's `parentReportCards` collection MUST declare `filesDownload: true`
 `ReportCardDetail` MUST show `docudeskRenderStatus` and, when it is `failed`, offer "Render the PDF again" (`rerenderToPdf` on a published card, `renderToPdf` on a finalised one).
 
 #### Scenario: Retry after a failure
+
+<!-- @e2e exclude covered by ReportCardPdfTransitionListenerTest::testASuccessfulRenderAttachesThePdfToTheSavedCard (phpunit) -->
 
 - **GIVEN** a published report card with `docudeskRenderStatus: failed` and filinq answering again
 - **WHEN** a mentor chooses "Render the PDF again"

@@ -94,6 +94,7 @@ The register MUST declare `ConcernReport` (slug `concern-report`) with `topic`, 
 - **THEN** the report is not returned
 
 #### Scenario: A counsellor reads and updates the report
+<!-- @e2e exclude covered by ConditionalReadEntriesTest::testACounsellorReadsAndUpdatesTheReport (phpunit) -->
 - **GIVEN** a concern report filed by `lrn-12`
 - **WHEN** a member of `confidential-counsellors` opens "Concern reports" and sets the status to in-progress
 - **THEN** the counsellor sees the report and who filed it, and the learner sees status in-progress
@@ -104,6 +105,7 @@ The register MUST declare `ConcernReport` (slug `concern-report`) with `topic`, 
 - **THEN** the stored report carries `learnerId` `lp-12` and `reporterId` `docent-03`
 
 #### Scenario: Naming the pupil opens the report to nobody new
+<!-- @e2e exclude covered by ConditionalReadEntriesTest::testNamingThePupilOpensTheReportToNobodyNew (phpunit) -->
 - **GIVEN** a concern report filed by `docent-03` with `learnerId` `lp-12`
 - **WHEN** learner `lrn-12`, a guardian of `lrn-12` or another teacher of `lrn-12` lists concern reports
 - **THEN** the report is not returned

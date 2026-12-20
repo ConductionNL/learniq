@@ -163,6 +163,7 @@ A credential whose `expiresAt` falls on or before 2026-07-10 MUST be `expired`, 
 - **THEN** the certificate is `expired`, names a renewal enrolment in "BHV herhaling", and the employee attended a herhaling day after the expiry and holds a new certificate issued at the end of that day
 
 #### Scenario: The year ends with renewals still open
+<!-- @e2e exclude covered by CorporateExampleSetTest::testANen3140CertificateThatLapsesAfterTheLastHerinstructieStaysOpen (phpunit) -->
 - **GIVEN** a NEN 3140 certificate that expires after the last herinstructie session of the year
 - **WHEN** the set is read
 - **THEN** its renewal enrolment is still active and no new certificate exists for it
@@ -552,6 +553,7 @@ The set MUST pass `ExampleSetDescriptorContractTest`, MUST be offered by `SeedPr
 The set MUST pass `ExampleSetDescriptorContractTest`, MUST be offered by `SeedProfileService` with an `objectCount` equal to the objects it ships, and its removal list (`uuidsFor('po')`) MUST name every object exactly once, the last-loaded first and the school last. The file MUST equal what `scripts/example-sets/po.py` generates.
 
 #### Scenario: The set is offered with its true size (primary school set loads and removes cleanly)
+<!-- @e2e exclude covered by PrimarySchoolExampleSetTest::testTheServiceOffersAndRemovesExactlyThisSet (phpunit) -->
 - **GIVEN** the shipped `po.json`
 - **WHEN** the wizard lists the example sets
 - **THEN** "Primary school" appears with an object count equal to the objects in the file
@@ -750,6 +752,7 @@ The portal learniq provisions for an example set MUST declare the sign-in modes 
 - @e2e exclude asserted on the provisioner, from the caller
 
 #### Scenario: A portal the school already changed
+<!-- @e2e exclude covered by ExamplePortalProvisionerTest::testOnlyAChosenModeListLogsWhatItLacks (phpunit) -->
 - GIVEN a portal that offers only `digid`, chosen by the school
 - WHEN the set is loaded again
 - THEN its modes are left exactly as they are

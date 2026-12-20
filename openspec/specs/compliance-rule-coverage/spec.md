@@ -51,11 +51,15 @@ The system SHALL keep each rule as a `Regulation` with a unique `slug` (capitals
 
 #### Scenario: A new rule is published
 
+<!-- @e2e exclude covered by RegulationCoverageTest::testANewRuleIsPublished (phpunit) -->
+
 - **GIVEN** a compliance officer creates the rule `NIS2` "Cyberbeveiligingswet" for the board
 - **WHEN** the officer publishes it
 - **THEN** the rule appears on the compliance page with its own coverage row
 
 #### Scenario: A draft rule does not count
+
+<!-- @e2e exclude covered by RegulationCoverageTest::testADraftRuleDoesNotCount and RegulationAssignPersonTest::testADraftRuleEnrolsNobody (phpunit) -->
 
 - **GIVEN** a rule `BHV` in draft
 - **WHEN** the compliance page is read
@@ -78,6 +82,8 @@ A `Regulation` SHALL carry `ragRedThreshold` (default 70) and `ragAmberThreshold
 A `Regulation` SHALL carry `renewalCycleMonths` (default 12). A certificate issued on completing a course bound to the rule SHALL expire after that many months, unless the course sets a validity of its own. The expiry SHALL drive the existing expiry warnings and the re-enrolment on lapse.
 
 #### Scenario: A rule with a two-year cycle
+
+<!-- @e2e exclude covered by CredentialIssuanceHandlerTest::testARulesRenewalCycleSetsTheExpiry (phpunit) -->
 
 - **GIVEN** rule `BHV` with `renewalCycleMonths` 24 and its course without its own validity
 - **WHEN** a learner completes the course on 1 March 2026
@@ -104,6 +110,8 @@ A `Course` SHALL name at most one rule in `regulationSlug`, and SHALL be marked 
 - **THEN** each board member has a mandatory enrolment in the course for `NIS2`
 
 #### Scenario: An unbound course does not count
+
+<!-- @e2e exclude covered by CredentialIssuanceHandlerTest::testAnUnboundCourseCountsForNoRule (phpunit) -->
 
 - **GIVEN** a course with no `regulationSlug`
 - **WHEN** a learner completes it

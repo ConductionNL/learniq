@@ -241,6 +241,7 @@ class PrimarySchoolExampleSetTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-the-primary-school-set-loads-and-removes-cleanly
+	 * @spec openspec/specs/example-sets/spec.md#scenario-the-set-is-offered-with-its-true-size-primary-school-set-loads-and-removes-cleanly
 	 */
 	public function testTheServiceOffersAndRemovesExactlyThisSet(): void {
 		$appManager = $this->createMock(IAppManager::class);

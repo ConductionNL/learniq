@@ -9,6 +9,8 @@ Run a work placement (beroepspraktijkvorming, BPV) from a verified training comp
 The system MUST persist `Praktijkopleider`, `BpvPlacement`, `Praktijkovereenkomst`, `PokSignature`, `WerkprocesAssessment`, `BpvVisitReport` as OpenRegister objects with `x-openregister-lifecycle` (`BpvPlacement`: proposed → sbb-verification-pending → confirmed → active → completed | terminated; `Praktijkovereenkomst`: draft → pending-signatures → active → completed | terminated; `WerkprocesAssessment`: draft → submitted → confirmed; `BpvVisitReport`: draft → finalized), relations expressed as `$ref` UUID properties (`BpvPlacement`↔`Praktijkopleider`/`LearnerProfile`/`CurriculumPlan`, `Praktijkovereenkomst`↔`BpvPlacement`, `PokSignature`↔`Praktijkovereenkomst`, `WerkprocesAssessment`↔`BpvPlacement`/`CurriculumPlan`, `BpvVisitReport`↔`BpvPlacement`/`LearnerProfile`), and `x-openregister-calculations` (`Praktijkovereenkomst.isFullySigned`, `BpvVisitReport.nextVisitDue`).
 
 #### Scenario: BPV objects persisted in OpenRegister
+
+<!-- @e2e exclude covered by BpvRegisterDeclarationTest::testEveryBpvObjectIsDeclaredWithItsLifecycleRelationsAndCalculations (phpunit) -->
 - **GIVEN** the BPV domain schemas are registered
 - **WHEN** a coordinator creates a `BpvPlacement`, its `Praktijkovereenkomst` with `PokSignature`s, a `WerkprocesAssessment`, and a `BpvVisitReport`
 - **THEN** each is stored as an OpenRegister object carrying its declared lifecycle, `$ref`-based relations, and calculations
@@ -49,12 +51,16 @@ The SBB erkend-leerbedrijf check MUST be a declared `leerbedrijfVerification.pro
 `Praktijkovereenkomst` signing MUST use a `PokSignature` schema shaped identically to the `learning-plan` `Signature` schema (`subjectId`, `subjectVersion`, `signerId`, `signerRole`, `signedAt`, `assuranceLevel`, `method`, `evidenceRef`, append-only), with `signerRole` restricted to `student | school | praktijkopleider | parent`. `parent` is a parent or guardian of a student who is under 18, signing next to the student. The existing `Signature` schema MUST NOT be widened (its `subjectId` is hard-`$ref`'d to `LearningPlan`; widening it to a polymorphic subject would violate the fleet's single-schema relation-dialect rule).
 
 #### Scenario: A POK version requires all three roles signed
+
+<!-- @e2e exclude covered by BpvRegisterDeclarationTest::testASignatureIsAppendOnlyAndNamesItsVersionAndRole, PokActivationGuardTest::testAllThreeRolesSignedAllowsActivation (phpunit) -->
 - **GIVEN** a `Praktijkovereenkomst` version with a `PokSignature` from `student` and `school` recorded
 - **WHEN** the `praktijkopleider` signs (via the portal)
 - **THEN** a third `PokSignature` is recorded, append-only, for that version
 - **AND** the prior two signatures remain unchanged
 
 #### Scenario: A parent signs a minor's agreement
+
+<!-- @e2e exclude covered by BpvRegisterDeclarationTest::testAParentSignatureIsRecordedUnderTheParentRole, PokActivationGuardTest::testAListedParentsSignatureCompletesIt (phpunit) -->
 - **GIVEN** a `Praktijkovereenkomst` for a student aged 17
 - **WHEN** a parent listed on the student's learner profile signs on the signing page
 - **THEN** a `PokSignature` with `signerRole: parent` is recorded, append-only, for that version
@@ -114,6 +120,8 @@ The POK MUST carry `parentSignatureRequired`, set by the server when signatures 
 - **THEN** the guard refuses and says to record the date of birth when the student is 18 or older
 
 #### Scenario: The signing flow asks for the parent
+
+<!-- @e2e exclude covered by PokParentSignatureRuleTest::testAMinorAtSigningNeedsAParent, PokParentSignatureRuleTest::testWithoutAStudentSignatureTodayDecides (phpunit) -->
 - **GIVEN** a `Praktijkovereenkomst` for a student aged 16
 - **WHEN** the coordinator requests signatures
 - **THEN** the POK carries `parentSignatureRequired: true`
@@ -176,6 +184,8 @@ idiom) — the former emitting the `GradeEntry` as before, the latter creating o
 `BpvVisitReport` MUST relate to the learner via `learnerRef` (the same `LearnerProfile` UUID convention used fleet-wide) and MUST declare a `visitDueReminder` notification off `nextVisitDue`, targeting the internal `schoolCoachId` recipient (not the praktijkopleider — no NC-reachable channel exists for them; see design.md).
 
 #### Scenario: A visit report is linked to the dossier and a reminder fires on cadence
+
+<!-- @e2e exclude covered by BpvRegisterDeclarationTest::testAVisitReportIsLinkedToTheLearnerAndRemindsTheCoachOnCadence (phpunit) -->
 - **GIVEN** a finalized `BpvVisitReport` for a `BpvPlacement`
 - **WHEN** it is viewed from the learner's `LearnerProfile`
 - **THEN** it appears linked via `learnerRef`

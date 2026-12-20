@@ -29,6 +29,8 @@ product (contractonderwijs, a paid course). `FeeItem` MUST carry `x-openregister
 
 #### Scenario: A contractonderwijs course is declared non-voluntary
 
+<!-- @e2e exclude covered by PaymentsToShillinqRegisterTest::testAContractonderwijsFeeItemIsNonVoluntaryByDefaultAndLinksItsCourse (phpunit) -->
+
 
 - **GIVEN** an MBO administrator authoring a `FeeItem` for a paid contractonderwijs course
 - **WHEN** they save it with `kind: mbo-contractonderwijs`, `voluntary: false`, and `linkedCourseId` set
@@ -80,6 +82,8 @@ The `Entitlement` `grant` transition (pending → active) MUST pass `FeeItemVolu
 - **THEN** it succeeds
 
 #### Scenario: Without shillinq nothing is granted
+
+<!-- @e2e exclude covered by EntitlementPaymentSettledGuardTest::testWithoutShillinqTheGuardFailsClosed (phpunit) -->
 
 - **GIVEN** shillinq is not installed
 - **WHEN** the `grant` transition is attempted on any Entitlement

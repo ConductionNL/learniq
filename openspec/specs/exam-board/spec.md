@@ -12,6 +12,9 @@ legal-obligation`, per WHW art. 7.13) matching the fleet's `ExternalTrainingReco
 sensitive-record schemas.
 
 #### Scenario: Exam-board objects persisted in OpenRegister
+
+<!-- @e2e exclude covered by DomainSchemaPersistenceTest::testExamBoardCasesCarryLifecycleAndProcessing (phpunit) -->
+
 - **GIVEN** the exam-board domain schemas are registered
 - **WHEN** a learner creates an `ExemptionCase` and a teacher creates a `FraudCase`
 - **THEN** each is stored as an OpenRegister object carrying its declared `x-openregister-lifecycle` and
@@ -60,6 +63,8 @@ unchanged.
 `contestedGradeEntryId` set once a `GradeEntry` exists for the same work.
 
 #### Scenario: A fraud case is filed before any GradeEntry exists
+<!-- @e2e exclude covered by ExamBoardCaseRegisterTest::testAFraudCaseIsFiledBeforeAnyGradeEntryExists (phpunit) -->
+
 - **GIVEN** a `Submission` with no associated `GradeEntry` yet
 - **WHEN** a teacher files a `FraudCase` with `sourceKind: assignment-submission` and `submissionId` set
 - **THEN** the `FraudCase` is created with `contestedGradeEntryId: null`
@@ -141,6 +146,8 @@ dialect only (ADR-031), no imperative dispatch.
   rule
 
 #### Scenario: Affected parties are notified of a decision
+<!-- @e2e exclude covered by ExamBoardCaseRegisterTest::testAffectedPartiesAreNotifiedOfADecision (phpunit) -->
+
 - **GIVEN** an `ExemptionCase` reaches `granted`/`rejected`, or a `FraudCase` reaches `decided`
 - **WHEN** the transition completes
 - **THEN** the requesting learner (exemption) or the accused learner and reporter (fraud case) receive a
@@ -157,6 +164,8 @@ board members and admins, and `ExamCaseDossierView` MUST render the decision for
 reject, schedule hearing, record hearing held, decide, dismiss) and the internals block for `exam-board` only.
 
 #### Scenario: An uninvolved user cannot read a FraudCase at all
+<!-- @e2e exclude covered by ExamCaseInternalsWithheldTest::testAnUninvolvedUserCannotReadTheCase (phpunit) -->
+
 - **GIVEN** a user who is not `admin`, not an `instructors` or `compliance-officers` member, not the accused
   learner, and not the reporter
 - **WHEN** that user requests the `FraudCase` object

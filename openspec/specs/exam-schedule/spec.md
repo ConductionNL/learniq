@@ -89,11 +89,14 @@ The system MUST let an invigilator state availability for an exam period, MUST l
 
 #### Scenario: A revoked accommodation
 
+<!-- @e2e exclude covered by ExamSittingOverviewTest::testARevokedAccommodationIsNotListed (phpunit) -->
+
 - **GIVEN** the same learner whose accommodation was revoked
 - **WHEN** the planner opens the sitting
 - **THEN** the learner is not listed
 
 #### Scenario: Nobody has extra time
+<!-- @e2e exclude covered by tests/unit-js/examSittingOverview.test.mjs 'nobody with extra time and nobody free leave both lists empty' + 'the empty lists show their sentences' (node unit test, npm run test:js-unit) -->
 
 - **GIVEN** a sitting whose classes hold no learner with an applying accommodation
 - **WHEN** the planner opens it
@@ -111,6 +114,7 @@ The section MUST show the sitting's invigilator places (needed, confirmed, asked
 - **AND** the section shows "1 of 3 confirmed, 1 asked, 1 open" and no longer lists the colleague as free
 
 #### Scenario: Nobody is free
+<!-- @e2e exclude covered by tests/unit-js/examSittingOverview.test.mjs 'nobody with extra time and nobody free leave both lists empty' + 'the empty lists show their sentences' (node unit test, npm run test:js-unit) -->
 
 - **GIVEN** a sitting for which no colleague's availability covers the whole time
 - **WHEN** the planner opens it

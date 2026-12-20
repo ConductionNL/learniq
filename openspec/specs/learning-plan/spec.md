@@ -134,6 +134,8 @@ for this learner — nullable and independent of `learningPlanId`, since a reque
 
 #### Scenario: SupportRequest raised from a GroupPlanSubgroup carries its origin, independent of any LearningPlan link
 
+<!-- @e2e exclude covered by GroepsplanRegisterTest::testSupportRequestOriginGroupPlanSubgroupIdIsAdditiveAndIndependent (phpunit) -->
+
 - **GIVEN** a learner with no `LearningPlan` but who is a member of a `GroupPlanSubgroup`
 - **WHEN** a coordinator raises a `SupportRequest` for that learner from the subgroup context
 - **THEN** the `SupportRequest` is created with `originGroupPlanSubgroupId` set and `learningPlanId` left
@@ -149,12 +151,16 @@ field MUST be nullable and the request MUST still be creatable.
 
 #### Scenario: SupportRequest created without a prior LearningPlan
 
+<!-- @e2e exclude covered by GroepsplanRegisterTest::testSupportRequestOriginGroupPlanSubgroupIdIsAdditiveAndIndependent (phpunit) -->
+
 - **GIVEN** a pupil with no existing `LearningPlan`
 - **WHEN** a coordinator raises a `SupportRequest` from the pupil's dossier
 - **THEN** the `SupportRequest` is created with its `LearningPlan` link left null, and it is not blocked
   by the absence of a plan
 
 #### Scenario: SupportRequest linked to an existing LearningPlan
+
+<!-- @e2e exclude covered by SupportRequestLinksTest::testASupportRequestLinksToTheLearningPlan (phpunit) -->
 
 - **GIVEN** a pupil with an active `LearningPlan`
 - **WHEN** a coordinator raises a `SupportRequest` for that pupil
@@ -183,6 +189,8 @@ lifecycle mechanism. The wire send to the SWV MUST be delegated entirely to an O
 
 #### Scenario: SupportRequest tracks the routed job through to decision
 
+<!-- @e2e exclude covered by ExchangeGateListenerTest::testTheSwvHandOffSucceeded (phpunit) -->
+
 - **GIVEN** a `DataExchangeJob` for a `SupportRequest` has succeeded
 - **WHEN** the SWV's dossier has been delivered
 - **THEN** the `SupportRequest` moves to `routed-to-swv`, and subsequent `DeliberationRecord`s and the
@@ -197,6 +205,8 @@ auto-approves, auto-rejects, or predicts the SWV's decision — the SWV is the s
 spec only records the externally-issued outcome.
 
 #### Scenario: TLV decision recorded with validity period
+
+<!-- @e2e exclude covered by ZorgvraagSwvTlvChainRegisterTest::testTlvApplicationDecideTransitionHasNoAdjudicationGuard (phpunit) -->
 
 - **GIVEN** a `TlvApplication` in `under-review`
 - **WHEN** the coordinator records the SWV's decision as `approved` with a `validFrom`/`validUntil` and
@@ -256,6 +266,8 @@ required signatures.
   `waiverReason` is supplied
 
 #### Scenario: Deliberation records the pupil's own statement independently of parent consent
+
+<!-- @e2e exclude covered by ZorgvraagSwvTlvChainRegisterTest::testPupilVoicePropertyShape (phpunit) -->
 
 - **GIVEN** a `DeliberationRecord` for a pupil old enough to be heard directly
 - **WHEN** the pupil is consulted separately from their parents
@@ -363,6 +375,8 @@ manifest's equality-only filter DSL cannot express an array-membership match aga
   resolved, not stored
 
 #### Scenario: Insufficient group-level differentiation escalates to a SupportRequest, linked back to its origin
+
+<!-- @e2e exclude covered by SupportRequestLinksTest::testARequestFromASubgroupIsListedOnThatSubgroupsPage (phpunit) -->
 
 - **GIVEN** a learner in a `GroupPlanSubgroup` for whom the subgroup's differentiated approach is judged
   insufficient
@@ -688,6 +702,8 @@ When a plan's template lists `learner` in `requiredSignerRoles`, activating the 
 
 #### Scenario: The learner signs and the plan can activate
 
+<!-- @e2e exclude covered by LearningPlanSignatureGuardTest::testTheLearnersSignatureIsCounted (phpunit) -->
+
 - **GIVEN** the same plan, and the learner whose user id is the plan's `learnerId` signs it as `learner`
 - **WHEN** the coordinator activates the plan
 - **THEN** the guard counts the learner's signature and the plan becomes `active`
@@ -718,6 +734,8 @@ A coordinator MUST be able to make a `GroupPlan` for a cohort and subject, and a
 Every `TlvApplication` MUST name the `SupportRequest` it comes from in `supportRequestId`, and MUST NOT be saved without it. The support request's page MUST list the TLV applications that point to it and count them.
 
 #### Scenario: A coordinator applies for extra support from a support request
+
+<!-- @e2e exclude covered by SupportRequestLinksTest::testATlvApplicationIsListedOnItsSupportRequestsPage (phpunit) -->
 
 - **GIVEN** a submitted support request for a pupil
 - **WHEN** a coordinator creates a TLV application with arrangement type and that support request as `supportRequestId`

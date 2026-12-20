@@ -66,6 +66,7 @@ The Uitwisselingen panel MUST sit in the settings foldout "Geavanceerd" of the a
 - **THEN** it lists "Uitwisselingen", which opens `#/data-exchange/jobs`
 
 #### Scenario: Other roles do not see Uitwisselingen
+<!-- @e2e exclude covered by tests/unit-js/structureProfile.test.mjs 'Exchanges is one admin-only foldout entry that opens the jobs and links the gate pages' (node unit test, npm run test:js-unit) -->
 - **GIVEN** a user who is not an administrator
 - **WHEN** they open the settings foldout "Geavanceerd"
 - **THEN** "Uitwisselingen" is not listed
@@ -91,11 +92,13 @@ OSO/SWV parent-review gate — a job may be subject to either gate, both, or nei
 to `requiresPartnerApproval: false`, so no previously-running target is newly blocked by this change.
 
 #### Scenario: A job for a partner-gated target cannot run before approval
+<!-- @e2e exclude covered by ExchangeGateServiceTest::testAPartnerLinkAwaitsApproval (phpunit; since the integriq move the approval and the confirmed count are read from exchange-partner-approval and teldatum-check rows, not job fields) -->
 - **GIVEN** a `DataExchangeJob` with `target: "uwlr"`, `requiresPartnerApproval: true`, `partnerApprovalStatus: "pending"`
 - **WHEN** the `run` transition is attempted from `queued`
 - **THEN** the transition is refused
 
 #### Scenario: Approval unblocks the run transition
+<!-- @e2e exclude covered by ExchangeGateServiceTest::testAPartnerLinkAwaitsApproval (phpunit; since the integriq move the approval and the confirmed count are read from exchange-partner-approval and teldatum-check rows, not job fields) -->
 - **GIVEN** the same job with `partnerApprovalStatus` updated to `"approved"`
 - **WHEN** the `run` transition is attempted from `queued`
 - **THEN** the transition succeeds (subject to any other applicable gate, e.g. OSO/SWV)
@@ -116,11 +119,13 @@ to `requiresPartnerApproval: false`, so no previously-running target is newly bl
 defaults to `requiresTeldatumCheck: false`, so no previously-running target is newly blocked.
 
 #### Scenario: A ROD job requiring a teldatum check cannot run before confirmation
+<!-- @e2e exclude covered by ExchangeGateServiceTest::testTheTeldatumIsNotConfirmed (phpunit; since the integriq move the approval and the confirmed count are read from exchange-partner-approval and teldatum-check rows, not job fields) -->
 - **GIVEN** a `DataExchangeJob` with `target: "bron-rod"`, `requiresTeldatumCheck: true`, `teldatumCheckStatus: "pending"`
 - **WHEN** the `run` transition is attempted from `queued`
 - **THEN** the transition is refused
 
 #### Scenario: Confirmation unblocks the run transition
+<!-- @e2e exclude covered by ExchangeGateServiceTest::testTheTeldatumIsNotConfirmed (phpunit; since the integriq move the approval and the confirmed count are read from exchange-partner-approval and teldatum-check rows, not job fields) -->
 - **GIVEN** the same job with `teldatumCheckStatus` updated to `"confirmed"`
 - **WHEN** the `run` transition is attempted from `queued`
 - **THEN** the transition succeeds (subject to any other applicable gate)
@@ -441,6 +446,7 @@ Learniq MUST request every data exchange through integriq's `ExchangeJobRequeste
 - AND the flag's `dataExchangeJobId` is the integriq job id
 
 #### Scenario: integriq is absent
+<!-- @e2e exclude covered by SupportRequestSubmitHandlerTest::testIntegriqIsAbsent (phpunit) -->
 - GIVEN integriq is not installed
 - WHEN a support request is submitted
 - THEN no job id is stored and no dossier review is created
@@ -870,6 +876,7 @@ A user who holds `exchange.request` MUST be able to choose a target (`bron-rod`,
 - **THEN** the request is refused with 403 and no job is asked for
 
 #### Scenario: Integriq is not installed
+<!-- @e2e exclude covered by ExchangeControllersTest::testTheRequestRouteAnswersFailures (phpunit; the job lives in integriq, so nothing is stored when it is absent) -->
 
 - **GIVEN** integriq is not installed
 - **WHEN** an administrator sends an export request

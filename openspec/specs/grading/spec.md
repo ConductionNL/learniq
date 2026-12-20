@@ -177,6 +177,7 @@ grade their `ExemptionCase` or `FraudCase` concerns — without widening read ac
 school.
 
 #### Scenario: An exam-board member reads a grade tied to their case
+<!-- @e2e exclude covered by ExamBoardGradeReadTest::testAnExamBoardMemberReadsAGradeTiedToTheirCase (phpunit) -->
 - **GIVEN** a user in the `examboard` NC group, and a `GradeEntry` linked via `exemptionCaseId` or
   `fraudCaseId` to a case they are handling
 - **WHEN** they request that `GradeEntry` or its `FinalGrade`
@@ -291,6 +292,8 @@ fails with an error, the stored `learnerRef` MUST be kept.
 - **THEN** the write succeeds and the stored entry carries `learnerRef: null`
 
 #### Scenario: The survivor of a merge wins over the merged-away profile
+
+<!-- @e2e exclude covered by GradeEntryLearnerRefStampTest::testTheSurvivorOfAMergeIsStamped (phpunit) -->
 
 - **GIVEN** LearnerProfiles `lp-old` (`ncUserId: "pupil-1"`, `mergedInto: "lp-new"`) and `lp-new`
   (`ncUserId: "pupil-1"`, `mergedInto` empty)

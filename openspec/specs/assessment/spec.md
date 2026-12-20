@@ -172,6 +172,8 @@ tab from proceeding and SHALL log a `concurrent-session-detected` flag on the as
 when one exists.
 
 #### Scenario: Reloading the assessment resumes the in-progress attempt instead of duplicating it
+
+<!-- @e2e exclude covered by PortalAttemptServiceTest::testAnOpenAttemptIsResumedNotDuplicated (phpunit) -->
 - **GIVEN** a learner has an `in-progress` `AssessmentResult` for an Assessment
 - **WHEN** the learner reloads or reopens `TakeAssessmentView` for the same Assessment
 - **THEN** the existing `in-progress` `AssessmentResult` is resumed and no second `AssessmentResult` is
@@ -254,6 +256,7 @@ stamps an empty audience, which narrows rather than widens. The learner and the 
 update a result; only admins delete.
 
 #### Scenario: A manager and a course teacher see a learner's result, a peer does not
+<!-- @e2e exclude covered by AssessmentResultAudienceTest::testStampsTheCourseTeachersAndTheLearnersManager and ConditionalReadEntriesTest::testAManagerAndACourseTeacherSeeAResultAPeerDoesNot (phpunit) -->
 - **GIVEN** a learner whose LearnerProfile names a manager, enrolled in a course whose cohort lists a teacher
 - **WHEN** the learner takes and submits a test
 - **THEN** the manager and the teacher each see the attempt in the assessment's results list
@@ -405,6 +408,7 @@ can reconstruct exactly what the learner saw independent of later edits to the `
 `Item` objects.
 
 #### Scenario: The drawn snapshot survives a later edit to the source Assessment
+<!-- @e2e exclude covered by AssessmentDrawResolverTest::testALaterUpdateEventLeavesTheDrawnSnapshotAlone (phpunit) -->
 - **GIVEN** a learner's `AssessmentResult` with a populated `drawnItemRefs`
 - **WHEN** the parent `Assessment`'s `itemRefs` or `itemPoolConfig` is edited afterward
 - **THEN** the existing `AssessmentResult.drawnItemRefs` is unchanged
@@ -502,6 +506,8 @@ retirement. Its `x-openregister-notifications` recipients MUST be the `examboard
 same groups the `exam-board` capability's `FraudCase` notifications already use).
 
 #### Scenario: A low-discrimination item opens a flag for the exam board, without altering the item
+
+<!-- @e2e exclude covered by ItemAnalysisRecomputeHandlerTest::testNegativeCorrelationOpensNegativeDiscriminationFlag, ItemAnalysisRecomputeHandlerTest::testTooDifficultyOpensDedupedFlagWithoutMutatingItem, AssessmentItemPoolsRegisterTest::testItemRevisionFlagShapeAndNotifications (phpunit) -->
 - **GIVEN** an `ItemStatistics` computation with `sampleSize: 40` and `itemTotalCorrelation: -0.15`
 - **WHEN** `ItemAnalysisRecomputeHandler` evaluates the thresholds
 - **THEN** an `ItemRevisionFlag` (`open`, `reason: negative-discrimination`) is created, the `examboard`
@@ -562,6 +568,7 @@ carry nullable `methodName` (the teaching method, e.g. "Wereld in Getallen", "Sn
 model"; PO methodetoetsen scored per subject per block).
 
 #### Scenario: A method-test mark carries its method and block
+<!-- @e2e exclude covered by GradeEntryMethodTestMarkTest::testAMethodTestMarkCarriesItsMethodAndBlock (phpunit, reads the shipped schema) -->
 
 - **GIVEN** a `GradeEntry` with `sourceKind: "method-test"`
 - **WHEN** `methodName` and `methodBlock` are set
@@ -641,6 +648,7 @@ as a fallback. Every write MUST run as the pupil's own account through `ObjectSe
 - **THEN** the response is 401 `unauthorized` and nothing is read
 
 #### Scenario: Another audience or a missing learner is refused
+<!-- @e2e exclude covered by PortalAssessmentControllerTest::testAnotherAudienceOrNoLearnerIsForbidden (phpunit) -->
 
 - **GIVEN** a valid assertion for audience `parent`, or a body without `learnerRef`
 - **WHEN** it reaches an endpoint
@@ -683,6 +691,8 @@ MUST refuse a second hand-in with 409.
 - **AND** with the right code an attempt is created as the pupil, carrying the typed code for the attempt gate
 
 #### Scenario: One attempt unless retakes are allowed
+
+<!-- @e2e exclude covered by PortalAttemptServiceTest::testASecondAttemptIsRefusedWhenOnlyOneIsAllowed (phpunit) -->
 
 - **GIVEN** a test with `maxAttempts: 1` and a handed-in attempt by this pupil
 - **WHEN** the pupil starts it again
@@ -737,6 +747,7 @@ correct answer.
 read) by comparing `X` with the item's correct response. A bare value MUST keep scoring as before.
 
 #### Scenario: A wrapped correct answer earns its points
+<!-- @e2e exclude covered by AssessmentScoringHandlerTest::testTheStoredValueShapeIsScored (phpunit) -->
 
 - **GIVEN** a choice item worth 2 points with correct response `B`
 - **WHEN** an attempt with `response: {value: "B"}` is handed in
@@ -767,6 +778,7 @@ stamp null and MUST NOT stop the create. Both properties MUST be `readOnly`.
      out of scope for grading-defects-from-example-sets. -->
 
 #### Scenario: The editor writes and labels QTI 2.1
+<!-- @e2e exclude covered by tests/unit-js/qtiItemXml.test.mjs 'a choice item is QTI 2.1 markup in the QTI 2.1 namespace' (node unit test, npm run test:js-unit; ItemAuthorView builds qtiBody with buildItemXml) -->
 
 - **GIVEN** an item author saves a choice item in the item editor
 - **WHEN** the Item is stored
@@ -949,6 +961,7 @@ An `ItemBank` MUST hold `Item`s that any number of `Assessment`s reference, thro
 `POST /api/assessment/qti-import` MUST accept a QTI 2.1 package and a target item bank, and MUST create one `Item` in that bank per `assessmentItem` in the package, with its title, body, correct response and maximum score.
 
 #### Scenario: A package with three items
+<!-- @e2e exclude covered by QtiThreeItemPackageTest::testAPackageWithThreeItemsCreatesThreeItemsWithTheirTitles (phpunit, imports a zipped QTI 2.1 package) -->
 
 - **GIVEN** a QTI 2.1 package with three choice items
 - **WHEN** a teacher imports it into the item bank "Breuken"

@@ -54,6 +54,7 @@ Scope note: the list pages read objects through OpenRegister's object API, and l
 - **AND** the plan is not changed
 
 #### Scenario: A credential cannot be issued for another tenant's training record
+<!-- @e2e exclude covered by ExternalTrainingControllerCrossTenantTest::testIssueCredentialForAnotherTenantsRecordIsNotFoundAndIssuesNothing (phpunit) -->
 
 - **GIVEN** an external training record with `tenant_id` T2
 - **WHEN** a user of tenant T1 asks to issue a credential for it

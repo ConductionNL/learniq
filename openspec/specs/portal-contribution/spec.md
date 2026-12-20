@@ -961,6 +961,7 @@ When a lesson of a group is cancelled, given a substitute, moved or changed for 
 The employer audience MUST offer `substituteParticipant` as "Collega in zijn plaats" or "Collega in haar plaats" on a participant row of her own organisation's booking, replacing that participant by another person of her organisation while keeping the booking's place, until the course day's substitution deadline. The replaced participant's enrolment MUST be withdrawn with the reason in words and the new participant's enrolment created; after the deadline the action MUST be refused in words.
 
 #### Scenario: Sanne goes instead of Tom
+<!-- @e2e exclude covered by EmployerSubstitutionTest::testBramGoesInsteadOfTom (phpunit) -->
 - **GIVEN** Linda's booking I-2026-0412 for Thursday 8 October, deadline Wednesday 12.00
 - **WHEN** she replaces Tom by Bram de Wit on Monday
 - **THEN** the booking still holds three places, Tom's enrolment reads "vervangen door collega" and Sanne is enrolled
@@ -1429,6 +1430,7 @@ Every course and programme item of the public index MUST carry a `slug` made fro
 - @e2e exclude portaliq draws the page; PortalPublicIndexTest::testACourseHasAPageOfItsOwn reads the real seeds
 
 #### Scenario: A programme page
+<!-- @e2e exclude covered by PortalPublicIndexTest::testAProgrammeHasAPageOfItsOwn (phpunit) -->
 - GIVEN the mbo example set
 - WHEN portaliq asks the detail of "Mechatronica" of `esdoornveen`
 - THEN the facts read level "Niveau 4" and learning path "BOL, BBL", and no date

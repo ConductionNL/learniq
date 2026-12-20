@@ -182,9 +182,11 @@ class CoursePackageImportReporterTest extends TestCase {
 	}//end testPersistReportCountsOutcomesAndSaves()
 
 	/**
-	 * A fully imported package is saved `succeeded`.
+	 * A fully imported package is saved `succeeded`, whatever its format.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/course-management/spec.md#scenario-a-fully-supported-package-resolves-to-succeeded
 	 */
 	public function testPersistReportSucceededWhenEverythingImported(): void {
 		$entries = [$this->entryWith('a', 'imported')];

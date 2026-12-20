@@ -23,6 +23,8 @@ The `scholiq` register's `configuration.roles` array SHALL declare a single `rea
 - **AND** this is the deliberate fix for the lateral-disclosure risk a blanket `learners: read` grant would have created (any learner reading any other learner's grades) — see design.md's Residual Exposure section for how a learner is meant to reach their OWN `GradeEntry` instead
 
 #### Scenario: Delete is admin-only by omission, not by an explicit rule
+
+<!-- @e2e exclude covered by RbacGroupsRegisterTest::testTheRegisterCascadeGrantsNoDeleteAndNamesNoLearnerGroup (phpunit) -->
 - **GIVEN** the register's `authorization` block declares only the `read-write` role assignment, with no `delete` key
 - **WHEN** a user who is not in the `admin` group and is not the object owner attempts to delete a Tier-2 object
 - **THEN** the delete is refused, because `PermissionHandler::hasGroupPermission()` denies any action not explicitly listed once a schema's `authorization` block is non-empty
@@ -75,6 +77,7 @@ Profile 3b exists because the object-owner bypass does not make Tier-2's staff-o
 **Approximation acknowledged**: `Assignment`, `Assessment`, and `ItemBank` are treated as wholly catalogue at the schema level. If any of these schemas' properties later carry result-bearing data (a score embedded in `Assessment` rather than kept in the separate `AssessmentResult` schema), that data would need property-level `authorization`, not a schema-level widening — out of scope for this change's effort budget, flagged here so a future schema-property audit knows to check.
 
 #### Scenario: A learner reads the catalogue and is refused another learner's own record — both halves on the same actor
+<!-- @e2e exclude covered by ConditionalReadEntriesTest::testALearnerReadsTheCatalogueAndIsRefusedAnotherLearnersRecord (phpunit) -->
 - **GIVEN** a user is a member of `learners` only
 - **AND** schema `Course` (Tier 3, Profile 3b) declares `authorization.read: ["authenticated"]`
 - **AND** schema `GradeEntry` (Tier 2, no schema-level block) exists with an object owned by a DIFFERENT learner
@@ -161,6 +164,7 @@ Nextcloud group named by that specific `Cohort` object's own `ncGroupId` propert
 holding any staff role. This SHALL NOT narrow any grant the register cascade already provided.
 
 #### Scenario: A non-staff member of the cohort's own Nextcloud group can read it
+<!-- @e2e exclude covered by ConditionalReadEntriesTest::testANonStaffMemberOfTheCohortsOwnGroupReadsIt (phpunit) -->
 - **GIVEN** a `Cohort` with `ncGroupId: "cohort-7a-2026"`
 - **AND** a caller who is a member of the Nextcloud group `cohort-7a-2026` but not of `instructors`/`hr`/`compliance-officers`/`team-leads`
 - **WHEN** the caller reads that `Cohort`
@@ -180,6 +184,8 @@ conditional entry appended to its existing `authorization.read` array: `{group: 
 the existing instructors/compliance-officers/author grants. `create` and `update` SHALL remain unchanged (staff-only).
 
 #### Scenario: A named care-team member can read a note they did not author
+<!-- @e2e exclude covered by ConditionalReadEntriesTest::testANamedCareTeamMemberReadsANoteTheyDidNotAuthor (phpunit) -->
+
 - **GIVEN** a `DossierNote` authored by `mentor-1` with `careTeamUserIds: ["coordinator-3"]`
 - **WHEN** `coordinator-3` reads the note
 - **THEN** access is granted via the care-team conditional entry, even though `coordinator-3` is neither the author nor

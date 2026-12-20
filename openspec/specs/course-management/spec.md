@@ -317,6 +317,8 @@ explicit `order` value (append-to-end), never as an error or as position zero.
 
 #### Scenario: A pre-existing module without an order value sorts last, not first
 
+<!-- @e2e exclude covered by CourseTemplateServiceTest::testAModuleWithANullOrderIsListedAfterOrderOne (phpunit) -->
+
 - **GIVEN** two sibling modules, one with `order: 1` and one with `order: null`
 - **WHEN** `CourseBuilder` renders the module list
 - **THEN** the `order: 1` module is listed first and the `order: null` module is listed after it
@@ -593,6 +595,8 @@ terminal state.
   `reason` naming why, and the report's `lifecycle` resolves to `partial`, not `succeeded`
 
 #### Scenario: A fully-supported package resolves to succeeded
+
+<!-- @e2e exclude covered by CoursePackageImportReporterTest::testPersistReportSucceededWhenEverythingImported (phpunit) -->
 
 - **GIVEN** a Common Cartridge package containing only resource types this importer fully supports
 - **WHEN** the package is imported
@@ -1084,6 +1088,8 @@ Learniq MUST probe the installed OpenRegister before it uses the publish path: `
 Learniq MUST keep every teacher note as a `LessonTeacherNote` object (`schema:Comment`), never inside a `Lesson`. Its `authorization` MUST grant read, create, update and delete only to staff groups (`instructors`, `team-leads`, `coordinators`, `hr`, `compliance-officers`, `administration-managers` for read; the groups that may write lessons for create, update and delete) and MUST NOT contain `authenticated`, `learners` or `guardians`, with or without a match. The schema MUST NOT be searchable. FEATURES tier: must (privacy of pupil-related staff notes).
 
 #### Scenario: A learner asks for the notes of a lesson
+
+<!-- @e2e exclude covered by TeacherNoteLearnerAccessTest::testALearnerAndAGuardianCannotReachATeacherNote (phpunit) -->
 - **GIVEN** a learner in the `learners` group, and a lesson with the note "Sem heeft hier extra uitleg nodig"
 - **WHEN** the learner lists `lesson-teacher-note` objects filtered on that lesson
 - **THEN** OpenRegister's authorization gives the learner no read rule to match, and nothing is returned

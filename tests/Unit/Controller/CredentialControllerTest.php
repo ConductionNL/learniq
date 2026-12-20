@@ -157,6 +157,8 @@ class CredentialControllerTest extends TestCase {
 	 * and the file is never read for them.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/certification/spec.md#scenario-another-learner-tries-the-download-url
 	 */
 	public function testAnotherLearnerAndATeacherAreRefused(): void {
 		foreach ([['sanne', []], ['jan', ['instructors']]] as [$userId, $groups]) {

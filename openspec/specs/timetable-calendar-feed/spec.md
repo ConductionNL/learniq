@@ -10,12 +10,14 @@ Subscribe to your own timetable in a calendar app through a private feed address
 The system MUST let a signed-in user create a personal timetable feed address and MUST serve that user's sessions at that address as iCalendar without a session, protected by an unguessable token. A cancelled lesson MUST appear with the cancelled status, and a substitute teacher and a changed room MUST appear in the event. The feed MUST contain only what the user's timetable page shows, within the school's timetable visibility policy.
 
 #### Scenario: A learner subscribes in their calendar
+<!-- @e2e exclude covered by TimetableFeedControllerTest::testFeedServesTheOwnersLessonsAsICalendar (phpunit) -->
 
 - **GIVEN** a learner on My timetable
 - **WHEN** the learner chooses Subscribe in your calendar, copies the address and adds it to a calendar app
 - **THEN** the calendar shows the learner's lessons for the coming twelve weeks with rooms
 
 #### Scenario: A cancelled lesson is shown as cancelled
+<!-- @e2e exclude covered by TimetableFeedControllerTest::testFeedServesTheOwnersLessonsAsICalendar (phpunit) -->
 
 - **GIVEN** a lesson cancelled this morning
 - **WHEN** the calendar app refreshes the feed
