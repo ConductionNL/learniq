@@ -61,6 +61,7 @@ rule with `recipients: [{kind: field, field: invitedLearnerIds}]` and an inline 
 `nl` and `en` strings, per the verified dialect (`openspec/specs/scholiq-notifications/spec.md`).
 
 #### Scenario: Every learner in the round's cohorts is invited
+<!-- @e2e exclude covered by ConferenceInvitationActionTest::testTheRoundsCohortsAreInvitedOnce (phpunit) -->
 
 - **GIVEN** a `ConferenceRound` scoped to two cohorts totalling 40 learners
 - **WHEN** the round transitions `draft → invitations-sent`
@@ -184,6 +185,7 @@ The `parent` portal contribution MUST list the conference rounds in `booking-ope
 The `send-invitations` transition MUST fill `invitedLearnerIds` (Nextcloud user ids) and `invitedLearnerRefs` (LearnerProfile uuids) from the round's cohorts, each learner once.
 
 #### Scenario: A round for one group invites its pupils
+<!-- @e2e exclude covered by ConferenceInvitationActionTest::testTheRoundsCohortsAreInvitedOnce (phpunit) -->
 - **GIVEN** a round for Groep 7
 - **WHEN** it moves to `invitations-sent`
 - **THEN** every pupil of Groep 7 is in `invitedLearnerIds` and `invitedLearnerRefs`
