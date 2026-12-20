@@ -318,30 +318,51 @@ class FirstTodayReader {
 
 		$names = [];
 		foreach ($found as $object) {
-			$row = $object;
-			if (is_object($object) === true && method_exists($object, 'jsonSerialize') === true) {
-				$row = $object->jsonSerialize();
+			$row = self::rowArray(object: $object);
+			$id  = (string)($row['id'] ?? ($row['uuid'] ?? ($row['@self']['id'] ?? '')));
+			if ($id !== '' && in_array($id, $ids, true) === true) {
+				$names[$id] = self::nameRow(row: $row);
 			}
-
-			if (is_array($row) === false) {
-				continue;
-			}
-
-			$id = (string)($row['id'] ?? ($row['uuid'] ?? ($row['@self']['id'] ?? '')));
-			if ($id === '' || in_array($id, $ids, true) === false) {
-				continue;
-			}
-
-			$names[$id] = [
-				'fullName'   => (string)($row['fullName'] ?? ''),
-				'givenName'  => (string)($row['givenName'] ?? ''),
-				'familyName' => (string)($row['familyName'] ?? ''),
-				'groupLabel' => (string)($row['groupLabel'] ?? ''),
-			];
 		}
 
 		return $names;
 	}//end pupilNamesOf()
+
+	/**
+	 * An object read as an array, or an empty array for anything that is not one.
+	 *
+	 * @param mixed $object One element of a find-all answer.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function rowArray(mixed $object): array {
+		$row = $object;
+		if (is_object($object) === true && method_exists($object, 'jsonSerialize') === true) {
+			$row = $object->jsonSerialize();
+		}
+
+		if (is_array($row) === false) {
+			return [];
+		}
+
+		return $row;
+	}//end rowArray()
+
+	/**
+	 * The four name fields of a learner profile row.
+	 *
+	 * @param array<string, mixed> $row The profile row.
+	 *
+	 * @return array{fullName: string, givenName: string, familyName: string, groupLabel: string}
+	 */
+	private static function nameRow(array $row): array {
+		return [
+			'fullName'   => (string)($row['fullName'] ?? ''),
+			'givenName'  => (string)($row['givenName'] ?? ''),
+			'familyName' => (string)($row['familyName'] ?? ''),
+			'groupLabel' => (string)($row['groupLabel'] ?? ''),
+		];
+	}//end nameRow()
 
 	/**
 	 * The name and group of pupils by their Nextcloud user ids, keyed by user id: only `fullName`, `givenName`,
@@ -373,26 +394,11 @@ class FirstTodayReader {
 
 		$names = [];
 		foreach ($found as $object) {
-			$row = $object;
-			if (is_object($object) === true && method_exists($object, 'jsonSerialize') === true) {
-				$row = $object->jsonSerialize();
+			$row    = self::rowArray(object: $object);
+			$userId = (string)($row['ncUserId'] ?? '');
+			if ($userId !== '' && in_array($userId, $userIds, true) === true && isset($names[$userId]) === false) {
+				$names[$userId] = self::nameRow(row: $row);
 			}
-
-			$userId = '';
-			if (is_array($row) === true) {
-				$userId = (string)($row['ncUserId'] ?? '');
-			}
-
-			if ($userId === '' || in_array($userId, $userIds, true) === false || isset($names[$userId]) === true) {
-				continue;
-			}
-
-			$names[$userId] = [
-				'fullName'   => (string)($row['fullName'] ?? ''),
-				'givenName'  => (string)($row['givenName'] ?? ''),
-				'familyName' => (string)($row['familyName'] ?? ''),
-				'groupLabel' => (string)($row['groupLabel'] ?? ''),
-			];
 		}
 
 		return $names;
