@@ -271,18 +271,11 @@ final class LessonsToday {
 		$tally    = (array)(((array)($group['tallies'] ?? []))[$id] ?? []);
 		$starts   = self::moment(value: ($session['startsAt'] ?? null));
 		$state    = self::stateOf(session: $session, marks: (int)($tally['marks'] ?? 0), starts: $starts, now: $now);
-		$isNext   = ($id !== '' && $id === $nextId);
-		$pupils   = count((array)($cohort['learnerIds'] ?? []));
-		$parts    = [self::roomOf(session: $session)];
-		$parts[]  = $this->summaryOf(state: $state, tally: $tally, pupils: $pupils);
+		$summary  = $this->summaryOf(state: $state, tally: $tally, pupils: count((array)($cohort['learnerIds'] ?? [])));
 		// A lesson still to come that holds a test says so (board vaartveld/LqToday 'SO spelling', pill Toets).
 		$test     = (string)($tests[$id] ?? '');
-		$parts[]  = self::testPart(state: $state, test: $test);
+		$line     = $this->lineOf(room: self::roomOf(session: $session), summary: $summary, testPart: self::testPart(state: $state, test: $test), isNext: ($id !== '' && $id === $nextId));
 		$state    = self::stateWithTest(state: $state, test: $test);
-
-		if ($isNext === true) {
-			$parts[] = $this->l10n->t('your next lesson');
-		}
 
 		$date     = self::dayOf(starts: $starts, now: $now);
 		$cohortId = self::idOf(row: $cohort);
@@ -294,15 +287,34 @@ final class LessonsToday {
 			'hour'       => self::hourText(hour: self::hourOf(session: $session)),
 			'time'       => self::timeOf(session: $session, zone: $now->getTimezone()),
 			'title'      => self::titleOf(session: $session, cohortName: (string)($cohort['name'] ?? '')),
-			'line'       => implode(' · ', array_values(array_filter($parts, static fn (string $part): bool => $part !== ''))),
+			'line'       => $line,
 			'state'      => $state,
 			'stateLabel' => $this->stateLabel(state: $state),
-			'next'       => $isNext,
+			'next'       => ($id !== '' && $id === $nextId),
 			'cohortId'   => $cohortId,
 			'date'       => $date,
 			'fillPath'   => $fillPath,
 		];
 	}//end lessonRow()
+
+	/**
+	 * A lesson's line: room, summary, test and "your next lesson", the empty ones left out.
+	 *
+	 * @param string $room     Its room text.
+	 * @param string $summary  Its attendance summary.
+	 * @param string $testPart Its test part, '' for none.
+	 * @param bool   $isNext   Whether it is her next lesson.
+	 *
+	 * @return string
+	 */
+	private function lineOf(string $room, string $summary, string $testPart, bool $isNext): string {
+		$parts = [$room, $summary, $testPart];
+		if ($isNext === true) {
+			$parts[] = $this->l10n->t('your next lesson');
+		}
+
+		return implode(' · ', array_values(array_filter($parts, static fn (string $part): bool => $part !== '')));
+	}//end lineOf()
 
 	/**
 	 * The test title shown on a lesson's line, '' for none or a cancelled lesson.
