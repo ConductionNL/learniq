@@ -710,6 +710,8 @@ The share package MUST be learniq JSON without `@self`, `tenant_id`, material `f
 A successful share export MUST write a `CourseShareConsent` with the course, the course name, purpose `download`, the confirming user, the time, both confirmations and the licence. If the record cannot be written, the export MUST fail. `CourseShareConsent` MUST be readable by `instructors`, `team-leads`, `coordinators`, `administration-managers`, `compliance-officers` and the confirming user, creatable by the four course-authoring groups, and updatable by `administration-managers` only.
 
 #### Scenario: A school leader sees who shared what
+
+<!-- @e2e exclude covered by CourseShareExportServiceTest::testAnOpenCourseIsStrippedAndRecorded (phpunit) -->
 - **GIVEN** teacher `docent-07` share-exported course "Nederlands havo 4"
 - **WHEN** a user in `administration-managers` lists course share consents
 - **THEN** a record shows `docent-07`, the time, both confirmations and `CC-BY-SA-4.0`
@@ -766,6 +768,8 @@ Learniq MUST declare a `StoreDescriptor` for schema `shared-course-package` (def
 `POST /api/store/publish` MUST require the `course-package.share` action and MUST run the sharing gate with the two confirmations; a refusal MUST be 422 with `blockers`. On a pass it MUST record a `CourseShareConsent` with purpose `store`, then POST the registry object to `<registry_url>/index.php/apps/openregister/api/objects/<register>/shared-course-package` with the registry token as a Bearer header only, after `SecurityService::assertSafeFetchUrl()`, with redirects refused and 10 second timeouts. A package over 20 MB MUST be refused without a request.
 
 #### Scenario: Publishing without a registry
+
+<!-- @e2e exclude covered by CourseStorePublicationTest::testNotConfigured (phpunit) -->
 - **GIVEN** the gate passes and `registry_url` is empty
 - **WHEN** the teacher publishes
 - **THEN** the outcome is `not_configured` and no request is made
@@ -776,6 +780,8 @@ Learniq MUST declare a `StoreDescriptor` for schema `shared-course-package` (def
 - **THEN** the outcome is `store_unreachable` and no request is made
 
 #### Scenario: A published course is findable
+
+<!-- @e2e exclude covered by CourseStorePublicationTest::testPublished (phpunit) -->
 - **GIVEN** the gate passes and the registry accepts the POST
 - **WHEN** the teacher publishes "Betoog schrijven, havo 4"
 - **THEN** the response carries outcome `ok` and a slug starting with `course-package-`
@@ -932,6 +938,8 @@ Installing from the course marketplace MUST require the ADR-023 action `course-s
 - **THEN** the install passes the action check and the course is imported as the user's own copy
 
 #### Scenario: The package import stays with administrators
+
+<!-- @e2e exclude covered by StoreActionDefaultsSeedTest::testPackageImportNamesOnlyAdmin, PackageImportControllersGoldenTest::testCoursePackageRefusalsInOrder (phpunit) -->
 - **GIVEN** the same teacher
 - **WHEN** the teacher uploads a Moodle backup on the import page
 - **THEN** the request is refused, because `course-package.import` still names only `admin`
@@ -947,6 +955,8 @@ The ADR-023 action `course-package.share` MUST be seeded `["admin", "team-leads"
 - **THEN** the matrix and the plane both admit the user
 
 #### Scenario: A teacher cannot publish
+
+<!-- @e2e exclude covered by CourseStorePublicationTest::testForbidden, StoreActionDefaultsSeedTest::testSharingNamesAdminAndTeamLeadsOnly (phpunit) -->
 - **GIVEN** a user in `instructors` only
 - **WHEN** the user calls `POST /api/store/publish`
 - **THEN** the response is 403 and nothing leaves the school
