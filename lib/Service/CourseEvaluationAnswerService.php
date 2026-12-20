@@ -361,7 +361,7 @@ class CourseEvaluationAnswerService implements CourseEvaluationAnswerServiceInte
 	 * @return array{status: int, error: string}|null
 	 */
 	private static function invitationRefusal(string $learnerId, ?array $invitation): ?array {
-		if ($invitation === null || $learnerId === '' || ($invitation['learnerId'] ?? null) !== $learnerId) {
+		if (self::isInvited(learnerId: $learnerId, invitation: $invitation) === false) {
 			return ['status' => 404, 'error' => 'Invitation not found'];
 		}
 
@@ -373,6 +373,30 @@ class CourseEvaluationAnswerService implements CourseEvaluationAnswerServiceInte
 	}//end invitationRefusal()
 
 	/**
+	 * Whether the invitation is the caller's own.
+	 *
+	 * @param string     $learnerId  The caller.
+	 * @param array|null $invitation The invitation, or null.
+	 *
+	 * @return bool
+	 */
+	private static function isInvited(string $learnerId, ?array $invitation): bool {
+		return ($invitation !== null && $learnerId !== '' && ($invitation['learnerId'] ?? null) === $learnerId);
+	}//end isInvited()
+
+	/**
+	 * Whether there is no campaign or it no longer takes answers.
+	 *
+	 * @param array|null        $campaign The campaign, or null.
+	 * @param DateTimeImmutable $now      The moment to judge closing dates by.
+	 *
+	 * @return bool
+	 */
+	private static function isClosed(?array $campaign, DateTimeImmutable $now): bool {
+		return ($campaign === null || self::isOpen(campaign: $campaign, now: $now) === false);
+	}//end isClosed()
+
+	/**
 	 * Why the campaign does not allow an answer: closed (409) or answered in an external form (422), or null.
 	 *
 	 * @param array|null        $campaign The campaign, or null.
@@ -381,7 +405,7 @@ class CourseEvaluationAnswerService implements CourseEvaluationAnswerServiceInte
 	 * @return array{status: int, error: string}|null
 	 */
 	private static function campaignRefusal(?array $campaign, DateTimeImmutable $now): ?array {
-		if ($campaign === null || self::isOpen(campaign: $campaign, now: $now) === false) {
+		if (self::isClosed(campaign: $campaign, now: $now) === true) {
 			return ['status' => 409, 'error' => 'This evaluation is closed.'];
 		}
 

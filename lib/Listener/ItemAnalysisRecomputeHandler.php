@@ -376,11 +376,15 @@ class ItemAnalysisRecomputeHandler implements IEventListener {
 	 * @return string|null
 	 */
 	private static function difficultyReason(?float $pValue, array $config): ?string {
-		if ($pValue !== null && $pValue < $config['tooDifficultyBelow']) {
+		if ($pValue === null) {
+			return null;
+		}
+
+		if ($pValue < $config['tooDifficultyBelow']) {
 			return 'too-difficult';
 		}
 
-		if ($pValue !== null && $pValue > $config['tooEasyAbove']) {
+		if ($pValue > $config['tooEasyAbove']) {
 			return 'too-easy';
 		}
 
@@ -396,11 +400,15 @@ class ItemAnalysisRecomputeHandler implements IEventListener {
 	 * @return string|null
 	 */
 	private static function discriminationReason(?float $correlation, array $config): ?string {
-		if ($correlation !== null && $correlation < 0) {
+		if ($correlation === null) {
+			return null;
+		}
+
+		if ($correlation < 0) {
 			return 'negative-discrimination';
 		}
 
-		if ($correlation !== null && $correlation < $config['lowDiscriminationBelow']) {
+		if ($correlation < $config['lowDiscriminationBelow']) {
 			return 'low-discrimination';
 		}
 
