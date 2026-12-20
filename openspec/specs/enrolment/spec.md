@@ -678,6 +678,7 @@ An `Enrolment` MUST be able to carry a `dueDate`. The learner's own course list 
 - **THEN** the course shows its due date and 30 days left
 
 #### Scenario: An enrolment without a deadline shows none
+<!-- @e2e exclude covered by ExpiryAndDeadlineCalculationsTest::testAnEnrolmentWithoutADeadlineShowsNone (phpunit, evaluates the shipped calculation) -->
 
 - **GIVEN** an active enrolment with no `dueDate`
 - **WHEN** the enrolment is read
@@ -694,6 +695,7 @@ An `Enrolment` MUST compute `isOverdue` (active, with a `dueDate` in the past) a
 - **THEN** the course is marked late and its `ragStatus` is `red`
 
 #### Scenario: A course close to its deadline reads amber
+<!-- @e2e exclude covered by ExpiryAndDeadlineCalculationsTest::testACourseCloseToItsDeadlineReadsAmber (phpunit, evaluates the shipped calculation) -->
 
 - **GIVEN** an active enrolment with five days left
 - **WHEN** the enrolment is read

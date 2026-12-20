@@ -403,12 +403,14 @@ For a course day in rounding off, a member of the administration MUST be able to
 A `Credential` with an `expiresAt` MUST compute `daysUntilExpiry` and `expiryStatus`. `expiryStatus` MUST be `none` without an expiry date, `expired` at zero days or fewer, `expiring-soon` at thirty days or fewer, and `expiring` at ninety days or fewer.
 
 #### Scenario: A certificate that lapses in 20 days
+<!-- @e2e exclude covered by ExpiryAndDeadlineCalculationsTest::testACertificateThatLapsesInTwentyDaysIsExpiringSoon (phpunit, evaluates the shipped calculation) -->
 
 - **GIVEN** an issued certificate whose `expiresAt` is 20 days from today
 - **WHEN** its holder opens the certificate
 - **THEN** it shows 20 days left and `expiryStatus` is `expiring-soon`
 
 #### Scenario: A certificate without an expiry date
+<!-- @e2e exclude covered by ExpiryAndDeadlineCalculationsTest::testACertificateWithoutAnExpiryDateHasStatusNone (phpunit, evaluates the shipped calculation) -->
 
 - **GIVEN** an issued certificate with no `expiresAt`
 - **WHEN** it is read
