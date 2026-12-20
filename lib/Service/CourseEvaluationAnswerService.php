@@ -141,32 +141,50 @@ class CourseEvaluationAnswerService implements CourseEvaluationAnswerServiceInte
 
 		$open = [];
 		foreach ($rows as $row) {
-			$invitation = self::toArray(value: $row);
-			if (($invitation['learnerId'] ?? null) !== $learnerId || ($invitation['hasResponded'] ?? false) === true) {
-				continue;
+			$entry = $this->openEntry(invitation: self::toArray(value: $row), learnerId: $learnerId, now: $now);
+			if ($entry !== null) {
+				$open[] = $entry;
 			}
-
-			$campaign = $this->read(schema: 'evaluation-campaign', id: (string)($invitation['campaignId'] ?? ''));
-			if ($campaign === null || self::isOpen(campaign: $campaign, now: $now) === false) {
-				continue;
-			}
-
-			$course = $this->read(schema: 'course', id: (string)($invitation['courseId'] ?? ''));
-			$open[] = [
-				'invitationId' => (string)($invitation['id'] ?? ''),
-				'campaignName' => (string)($campaign['name'] ?? ''),
-				'courseName' => (string)($course['name'] ?? ''),
-				'closesAt' => (string)($campaign['closesAt'] ?? ''),
-				'instrumentKind' => (string)($campaign['instrumentKind'] ?? 'built-in'),
-				'externalFormUrl' => ($campaign['externalFormUrl'] ?? null),
-				'questions' => array_values((array)($campaign['questions'] ?? [])),
-			];
 		}
 
 		usort($open, static fn (array $left, array $right): int => strcmp($left['closesAt'], $right['closesAt']));
 
 		return $open;
 	}//end openInvitations()
+
+	/**
+	 * The answerable entry of one invitation, or null when it is someone else's,
+	 * already answered, or its campaign is missing or not open.
+	 *
+	 * @param array<string, mixed> $invitation The invitation.
+	 * @param string               $learnerId  The caller's user id.
+	 * @param DateTimeImmutable    $now        The moment to judge closing dates by.
+	 *
+	 * @return array<string, mixed>|null
+	 *
+	 * @spec openspec/specs/course-evaluation-answering/spec.md#scenario-a-learner-answers-an-invitation
+	 */
+	private function openEntry(array $invitation, string $learnerId, DateTimeImmutable $now): ?array {
+		if (($invitation['learnerId'] ?? null) !== $learnerId || ($invitation['hasResponded'] ?? false) === true) {
+			return null;
+		}
+
+		$campaign = $this->read(schema: 'evaluation-campaign', id: (string)($invitation['campaignId'] ?? ''));
+		if ($campaign === null || self::isOpen(campaign: $campaign, now: $now) === false) {
+			return null;
+		}
+
+		$course = $this->read(schema: 'course', id: (string)($invitation['courseId'] ?? ''));
+		return [
+			'invitationId' => (string)($invitation['id'] ?? ''),
+			'campaignName' => (string)($campaign['name'] ?? ''),
+			'courseName' => (string)($course['name'] ?? ''),
+			'closesAt' => (string)($campaign['closesAt'] ?? ''),
+			'instrumentKind' => (string)($campaign['instrumentKind'] ?? 'built-in'),
+			'externalFormUrl' => ($campaign['externalFormUrl'] ?? null),
+			'questions' => array_values((array)($campaign['questions'] ?? [])),
+		];
+	}//end openEntry()
 
 	/**
 	 * Store the caller's answers to one invitation and submit them.
