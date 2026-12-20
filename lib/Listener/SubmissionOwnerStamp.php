@@ -211,7 +211,8 @@ class SubmissionOwnerStamp implements IEventListener {
 		}
 
 		$learnerRef = (string)$profile['id'];
-		return ['stamp' => ['learnerIds' => [(string)$profile['ncUserId']], 'learnerRefs' => [$learnerRef], 'learnerRef' => $learnerRef, 'tenant_id' => $tenant]];
+		$stamp = ['learnerIds' => [(string)$profile['ncUserId']], 'learnerRefs' => [$learnerRef], 'learnerRef' => $learnerRef, 'tenant_id' => $tenant];
+		return ['stamp' => $stamp];
 	}//end portalStamp()
 
 	/**
