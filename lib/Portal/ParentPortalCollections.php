@@ -395,11 +395,7 @@ class ParentPortalCollections {
 	private function roundsCollection(array $childJoin): array {
 		return [
 			'id' => 'parentConferenceRounds',
-			'register' => self::REGISTER,
-			'schema' => 'conference-round',
-			'scopeField' => 'invitedLearnerRefs',
-			'scopeClaim' => 'guardianRef',
-			'via' => $childJoin,
+			...$this->childScoped(schema: 'conference-round', scopeField: 'invitedLearnerRefs', childJoin: $childJoin),
 			'filter' => ['lifecycle' => 'booking-open'],
 			'label' => 'Parent-teacher conferences you can book',
 			'listable' => true,
@@ -422,11 +418,7 @@ class ParentPortalCollections {
 	private function signupsCollection(array $childJoin): array {
 		return [
 			'id' => 'parentConferenceSignups',
-			'register' => self::REGISTER,
-			'schema' => 'conference-signup',
-			'scopeField' => 'learnerRef',
-			'scopeClaim' => 'guardianRef',
-			'via' => $childJoin,
+			...$this->childScoped(schema: 'conference-signup', scopeField: 'learnerRef', childJoin: $childJoin),
 			'groupByField' => 'learnerRef',
 			'label' => 'Your conference bookings',
 			'listable' => true,
@@ -450,11 +442,7 @@ class ParentPortalCollections {
 	private function bookedSlotsCollection(array $childJoin): array {
 		return [
 			'id' => 'parentConferenceSlots',
-			'register' => self::REGISTER,
-			'schema' => 'conference-slot',
-			'scopeField' => 'learnerRef',
-			'scopeClaim' => 'guardianRef',
-			'via' => $childJoin,
+			...$this->childScoped(schema: 'conference-slot', scopeField: 'learnerRef', childJoin: $childJoin),
 			'groupByField' => 'learnerRef',
 			'label' => 'Your conference times',
 			'listable' => true,
@@ -465,6 +453,27 @@ class ParentPortalCollections {
 		];
 
 	}//end bookedSlotsCollection()
+
+	/**
+	 * The scope every conference collection shares: the schema, read through
+	 * the reverse `via` join on the guardian's children.
+	 *
+	 * @param string               $schema     The schema read.
+	 * @param string               $scopeField The field matched against the children.
+	 * @param array<string, mixed> $childJoin  The shared reverse `via` join descriptor.
+	 *
+	 * @return array<string, mixed> register, schema, scopeField, scopeClaim and via.
+	 */
+	private function childScoped(string $schema, string $scopeField, array $childJoin): array {
+		return [
+			'register' => self::REGISTER,
+			'schema' => $schema,
+			'scopeField' => $scopeField,
+			'scopeClaim' => 'guardianRef',
+			'via' => $childJoin,
+		];
+
+	}//end childScoped()
 
 	/**
 	 * One row per child of the guardian per conference round that child may
@@ -484,11 +493,7 @@ class ParentPortalCollections {
 	private function invitationsCollection(array $childJoin): array {
 		return [
 			'id' => 'parentConferenceInvitations',
-			'register' => self::REGISTER,
-			'schema' => 'conference-invitation',
-			'scopeField' => 'learnerRef',
-			'scopeClaim' => 'guardianRef',
-			'via' => $childJoin,
+			...$this->childScoped(schema: 'conference-invitation', scopeField: 'learnerRef', childJoin: $childJoin),
 			'groupByField' => 'learnerRef',
 			'filter' => ['status' => 'open'],
 			'label' => 'Conversations still to book',
@@ -512,11 +517,7 @@ class ParentPortalCollections {
 	private function freeSlotsCollection(array $childJoin): array {
 		return [
 			'id' => 'parentConferenceFreeSlots',
-			'register' => self::REGISTER,
-			'schema' => 'conference-slot',
-			'scopeField' => 'eligibleLearnerRefs',
-			'scopeClaim' => 'guardianRef',
-			'via' => $childJoin,
+			...$this->childScoped(schema: 'conference-slot', scopeField: 'eligibleLearnerRefs', childJoin: $childJoin),
 			'filter' => ['lifecycle' => 'free'],
 			'label' => 'Free times you can book',
 			'listable' => true,
