@@ -458,14 +458,8 @@ class ConferenceScheduleGenerator implements IEventListener {
 		foreach ($signups as $signup) {
 			$signupId = ($signup['id'] ?? ($signup['uuid'] ?? ''));
 
-			$assigned = $this->assignSlotsForSignup(
-				request: new ConferenceSignupRequest(
-					signup: $signup,
-					signupId: (string)$signupId,
-					assignedIntervals: ($intervalsBySignup[$signupId] ?? [])
-				),
-				pass: $pass
-			);
+			$request = new ConferenceSignupRequest(signup: $signup, signupId: (string)$signupId, assignedIntervals: ($intervalsBySignup[$signupId] ?? []));
+			$assigned = $this->assignSlotsForSignup(request: $request, pass: $pass);
 
 			$newSlots = array_merge($newSlots, $assigned['newSlots']);
 
@@ -489,12 +483,7 @@ class ConferenceScheduleGenerator implements IEventListener {
 			$waitlistedCount++;
 		}//end foreach
 
-		return [
-			'newSlots' => $newSlots,
-			'signupSaves' => $signupSaves,
-			'scheduledCount' => $scheduledCount,
-			'waitlistedCount' => $waitlistedCount,
-		];
+		return ['newSlots' => $newSlots, 'signupSaves' => $signupSaves, 'scheduledCount' => $scheduledCount, 'waitlistedCount' => $waitlistedCount];
 
 	}//end assignSignups()
 
@@ -554,10 +543,7 @@ class ConferenceScheduleGenerator implements IEventListener {
 			$pass->activeSlotKeys[$signupId . '|' . $teacherId] = true;
 		}//end foreach
 
-		return [
-			'newSlots' => $newSlots,
-			'unmetTeacherIds' => $unmetTeacherIds,
-		];
+		return ['newSlots' => $newSlots, 'unmetTeacherIds' => $unmetTeacherIds];
 
 	}//end assignSlotsForSignup()
 
