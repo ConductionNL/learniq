@@ -320,23 +320,10 @@ class ElectiveLessonRows {
 		$offerName = (string)($offer['name'] ?? '');
 		$teacher = trim((string)($offer['teacherName'] ?? ''));
 
-		$lifecycle = self::CLOSED;
-		if ($left === 0) {
-			$lifecycle = self::FULL;
-		} else if ($this->electives->isOpen(window: $window, now: $now) === true) {
-			$lifecycle = self::OPEN;
-		}
-
+		$lifecycle = $this->lifecycleOf(left: $left, isOpen: $this->electives->isOpen(window: $window, now: $now));
 		$note = null;
 		if ($lifecycle === self::FULL) {
 			$note = $this->fullNote(teacher: $teacher);
-		}
-
-		// The lesson's own name only when it says something the offer does
-		// not ("Extra steunles voor de toets" under "Steunles wiskunde").
-		$title = trim((string)($lesson['title'] ?? ''));
-		if ($title === $offerName) {
-			$title = '';
 		}
 
 		return [
@@ -344,7 +331,7 @@ class ElectiveLessonRows {
 			'lessonKey' => $key,
 			'sessionId' => $lesson['sessionId'] ?? null,
 			'timetableSessionRef' => $lesson['timetableSessionRef'] ?? null,
-			'title' => $this->orNull(value: $title),
+			'title' => $this->orNull(value: $this->lessonTitle(lesson: $lesson, offerName: $offerName)),
 			'startsAt' => (string)$lesson['startsAt'],
 			'endsAt' => $this->orNull(value: (string)($lesson['endsAt'] ?? '')),
 			'location' => $this->orNull(value: trim((string)($lesson['location'] ?? ''))),
@@ -360,6 +347,44 @@ class ElectiveLessonRows {
 			'tenant_id' => (string)($offer['tenant_id'] ?? ''),
 		];
 	}//end row()
+
+	/**
+	 * Full when no place is left, else open or closed by the sign-up window.
+	 *
+	 * @param int  $left   The places left.
+	 * @param bool $isOpen Whether the sign-up window is open.
+	 *
+	 * @return string
+	 */
+	private function lifecycleOf(int $left, bool $isOpen): string {
+		if ($left === 0) {
+			return self::FULL;
+		}
+
+		if ($isOpen === true) {
+			return self::OPEN;
+		}
+
+		return self::CLOSED;
+	}//end lifecycleOf()
+
+	/**
+	 * The lesson's own name, only when it says something the offer does not
+	 * ("Extra steunles voor de toets" under "Steunles wiskunde").
+	 *
+	 * @param array<string, mixed> $lesson    The lesson.
+	 * @param string               $offerName The offer's name.
+	 *
+	 * @return string
+	 */
+	private function lessonTitle(array $lesson, string $offerName): string {
+		$title = trim((string)($lesson['title'] ?? ''));
+		if ($title === $offerName) {
+			return '';
+		}
+
+		return $title;
+	}//end lessonTitle()
 
 	/**
 	 * What a pupil reads under a full lesson, in the instance's language
