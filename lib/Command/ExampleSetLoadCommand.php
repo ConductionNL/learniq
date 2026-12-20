@@ -102,16 +102,9 @@ class ExampleSetLoadCommand extends Command {
 	 * @spec openspec/specs/example-sets/spec.md#requirement-an-example-sets-papers-carry-a-readable-file
 	 */
 	protected function execute(InputInterface $input, OutputInterface $output): int {
-		$set = (string)$input->getArgument('set');
-		if ($this->sets->isKnown(profileId: $set) === false) {
-			$output->writeln('<error>Unknown example set "' . $set . '".</error>');
-			return self::FAILURE;
-		}
-
-		try {
-			$result = $this->sets->install(profileId: $set);
-		} catch (Throwable $exception) {
-			$output->writeln('<error>Example set "' . $set . '" was not loaded: ' . $exception->getMessage() . '</error>');
+		$set    = (string)$input->getArgument('set');
+		$result = $this->loadSet(set: $set, output: $output);
+		if ($result === null) {
 			return self::FAILURE;
 		}
 
@@ -120,53 +113,132 @@ class ExampleSetLoadCommand extends Command {
 			$output->writeln(self::describeFiles(files: $result['files']));
 		}
 
-		// The lesson rows of the open optional lessons follow the lessons as
-		// they stand after the load (which moves the set's dates to this
-		// week), so a pupil reads the dates still to come with their places.
-		if ($this->lessons !== null) {
-			try {
-				$output->writeln('Optional lesson dates: ' . $this->lessons->syncOpenOffers(now: new DateTimeImmutable()) . ' written or removed.');
-			} catch (Throwable $exception) {
-				$output->writeln('<comment>Optional lesson dates were not written: ' . $exception->getMessage() . '</comment>');
-			}
-		}
+		$this->syncLessons(output: $output);
+		$this->syncInvitations(output: $output);
 
-		// The invitations of the set's conference rounds: the load writes the
-		// rounds without the create events that write them otherwise, so a
-		// guardian's task and a pupil's mentor message would be missing.
-		if ($this->invitations !== null) {
-			try {
-				$output->writeln('Conference invitations: ' . $this->invitations->syncAllRounds() . ' written.');
-			} catch (Throwable $exception) {
-				$output->writeln('<comment>Conference invitations were not written: ' . $exception->getMessage() . '</comment>');
-			}
-		}
-
-		$exit = self::SUCCESS;
-		if (isset($result['portal']) === true) {
-			$output->writeln($this->portals->describe(result: $result['portal']));
-			$known = array_merge(ExampleSetPortalCommand::SUCCESS_STATUSES, ['unmapped', 'portaliq-absent']);
-			if (in_array($result['portal']['status'], $known, true) === false) {
-				$exit = self::FAILURE;
-			}
-		}
-
-		if ($input->getOption('no-accounts') !== true) {
-			$accounts = $this->portals->provisionAccounts(profileId: $set);
-			$output->writeln(
-				'Accounts: ' . $accounts['created'] . ' created, ' . $accounts['named'] . ' named, '
-				. $accounts['kept'] . ' kept, ' . $accounts['failed'] . ' failed.'
-			);
-			if ($accounts['failed'] > 0) {
-				$exit = self::FAILURE;
-			}
-
-			// The learners' portal accounts, after their Nextcloud accounts exist (example-portal-install-steps).
-			$output->writeln(self::describeGrants(grants: $this->grants->grant(profileId: $set)));
+		$exit = $this->reportPortal(result: $result, output: $output);
+		if ($input->getOption('no-accounts') !== true && $this->provision(set: $set, output: $output) === self::FAILURE) {
+			$exit = self::FAILURE;
 		}
 
 		return $exit;
 	}//end execute()
+
+	/**
+	 * Install the set; null (after saying why) when it is unknown or did not load.
+	 *
+	 * @param string          $set    The example set.
+	 * @param OutputInterface $output The output.
+	 *
+	 * @return array<string, mixed>|null The install result.
+	 */
+	private function loadSet(string $set, OutputInterface $output): ?array {
+		if ($this->sets->isKnown(profileId: $set) === false) {
+			$output->writeln('<error>Unknown example set "' . $set . '".</error>');
+			return null;
+		}
+
+		try {
+			return $this->sets->install(profileId: $set);
+		} catch (Throwable $exception) {
+			$output->writeln('<error>Example set "' . $set . '" was not loaded: ' . $exception->getMessage() . '</error>');
+			return null;
+		}
+	}//end loadSet()
+
+	/**
+	 * Write the lesson rows of the open optional lessons.
+	 *
+	 * They follow the lessons as they stand after the load (which moves the
+	 * set's dates to this week), so a pupil reads the dates still to come
+	 * with their places.
+	 *
+	 * @param OutputInterface $output The output.
+	 *
+	 * @return void
+	 */
+	private function syncLessons(OutputInterface $output): void {
+		if ($this->lessons === null) {
+			return;
+		}
+
+		try {
+			$output->writeln('Optional lesson dates: ' . $this->lessons->syncOpenOffers(now: new DateTimeImmutable()) . ' written or removed.');
+		} catch (Throwable $exception) {
+			$output->writeln('<comment>Optional lesson dates were not written: ' . $exception->getMessage() . '</comment>');
+		}
+	}//end syncLessons()
+
+	/**
+	 * Write the invitations of the set's conference rounds.
+	 *
+	 * The load writes the rounds without the create events that write them
+	 * otherwise, so a guardian's task and a pupil's mentor message would be
+	 * missing.
+	 *
+	 * @param OutputInterface $output The output.
+	 *
+	 * @return void
+	 */
+	private function syncInvitations(OutputInterface $output): void {
+		if ($this->invitations === null) {
+			return;
+		}
+
+		try {
+			$output->writeln('Conference invitations: ' . $this->invitations->syncAllRounds() . ' written.');
+		} catch (Throwable $exception) {
+			$output->writeln('<comment>Conference invitations were not written: ' . $exception->getMessage() . '</comment>');
+		}
+	}//end syncInvitations()
+
+	/**
+	 * Describe the portal step; a status the portal command does not know fails the load.
+	 *
+	 * @param array<string, mixed> $result The install result.
+	 * @param OutputInterface      $output The output.
+	 *
+	 * @return int The exit code.
+	 */
+	private function reportPortal(array $result, OutputInterface $output): int {
+		if (isset($result['portal']) === false) {
+			return self::SUCCESS;
+		}
+
+		$output->writeln($this->portals->describe(result: $result['portal']));
+		$known = array_merge(ExampleSetPortalCommand::SUCCESS_STATUSES, ['unmapped', 'portaliq-absent']);
+
+		if (in_array($result['portal']['status'], $known, true) === true) {
+			return self::SUCCESS;
+		}
+
+		return self::FAILURE;
+	}//end reportPortal()
+
+	/**
+	 * Provision the staff accounts and then the learners' portal accounts.
+	 *
+	 * @param string          $set    The example set.
+	 * @param OutputInterface $output The output.
+	 *
+	 * @return int The exit code: failure when an account failed.
+	 */
+	private function provision(string $set, OutputInterface $output): int {
+		$accounts = $this->portals->provisionAccounts(profileId: $set);
+		$output->writeln(
+			'Accounts: ' . $accounts['created'] . ' created, ' . $accounts['named'] . ' named, '
+			. $accounts['kept'] . ' kept, ' . $accounts['failed'] . ' failed.'
+		);
+
+		// The learners' portal accounts, after their Nextcloud accounts exist (example-portal-install-steps).
+		$output->writeln(self::describeGrants(grants: $this->grants->grant(profileId: $set)));
+
+		if ($accounts['failed'] > 0) {
+			return self::FAILURE;
+		}
+
+		return self::SUCCESS;
+	}//end provision()
 
 	/**
 	 * One line that says what the file step did.
