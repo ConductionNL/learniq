@@ -379,12 +379,8 @@ final class ReviewToday {
 			array_values($mine)
 		);
 
-		$shown = array_values(
-			array_filter(
-				$entries,
-				static fn (array $entry): bool => ($entry['open'] > 0 || self::comesUp(entry: $entry, now: $now) === true)
-			)
-		);
+		$shows = static fn (array $entry): bool => ($entry['open'] > 0 || self::comesUp(entry: $entry, now: $now) === true);
+		$shown = array_values(array_filter($entries, $shows));
 
 		return [$shown, array_sum(array_column($entries, 'open')), array_sum(array_column($entries, 'today'))];
 	}//end shownEntries()
