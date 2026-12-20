@@ -160,6 +160,8 @@ field MUST be nullable and the request MUST still be creatable.
 
 #### Scenario: SupportRequest linked to an existing LearningPlan
 
+<!-- @e2e exclude covered by SupportRequestLinksTest::testASupportRequestLinksToTheLearningPlan (phpunit) -->
+
 - **GIVEN** a pupil with an active `LearningPlan`
 - **WHEN** a coordinator raises a `SupportRequest` for that pupil
 - **THEN** the `SupportRequest` links to the existing `LearningPlan` so its goals/support measures are
@@ -186,6 +188,8 @@ lifecycle mechanism. The wire send to the SWV MUST be delegated entirely to an O
 - **AND** the job enters `pending-parent-review` before any send to the SWV proceeds
 
 #### Scenario: SupportRequest tracks the routed job through to decision
+
+<!-- @e2e exclude covered by ExchangeGateListenerTest::testTheSwvHandOffSucceeded (phpunit) -->
 
 - **GIVEN** a `DataExchangeJob` for a `SupportRequest` has succeeded
 - **WHEN** the SWV's dossier has been delivered
@@ -371,6 +375,8 @@ manifest's equality-only filter DSL cannot express an array-membership match aga
   resolved, not stored
 
 #### Scenario: Insufficient group-level differentiation escalates to a SupportRequest, linked back to its origin
+
+<!-- @e2e exclude covered by SupportRequestLinksTest::testARequestFromASubgroupIsListedOnThatSubgroupsPage (phpunit) -->
 
 - **GIVEN** a learner in a `GroupPlanSubgroup` for whom the subgroup's differentiated approach is judged
   insufficient
@@ -728,6 +734,8 @@ A coordinator MUST be able to make a `GroupPlan` for a cohort and subject, and a
 Every `TlvApplication` MUST name the `SupportRequest` it comes from in `supportRequestId`, and MUST NOT be saved without it. The support request's page MUST list the TLV applications that point to it and count them.
 
 #### Scenario: A coordinator applies for extra support from a support request
+
+<!-- @e2e exclude covered by SupportRequestLinksTest::testATlvApplicationIsListedOnItsSupportRequestsPage (phpunit) -->
 
 - **GIVEN** a submitted support request for a pupil
 - **WHEN** a coordinator creates a TLV application with arrangement type and that support request as `supportRequestId`
