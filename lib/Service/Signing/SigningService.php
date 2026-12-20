@@ -154,46 +154,20 @@ class SigningService implements SigningServiceInterface {
 	 */
 	public function sign(string $userId, SignatureRequest $request): array {
 		$config = $this->subjectConfig(subject: $request->subject);
-		[$mode, $value] = $this->validCapture(capture: $request->capture);
+		$capture = $this->validCapture(capture: $request->capture);
 		$record = $this->load(schema: $config['subjectSchema'], id: $request->id);
-
-		if (in_array((string)($record['lifecycle'] ?? 'draft'), $config['states'], true) === false) {
-			throw new SigningRefusedException(
-				status: Http::STATUS_CONFLICT,
-				reason: 'not-signable',
-				message: 'This document can no longer be signed.'
-			);
-		}
+		$this->assertSignable(config: $config, record: $record);
 
 		$role = $this->signingRole(userId: $userId, job: ['request' => $request, 'record' => $record]);
-
-		$version = (int)($record['version'] ?? 1);
 		$signer = [
 			'subjectId' => (string)($record['id'] ?? $request->id),
-			'subjectVersion' => $version,
+			'subjectVersion' => (int)($record['version'] ?? 1),
 			'signerId' => $userId,
 			'signerRole' => $role,
 		];
-		if ($this->alreadySigned(schema: $config['signatureSchema'], signer: $signer) === true) {
-			throw new SigningRefusedException(
-				status: Http::STATUS_CONFLICT,
-				reason: 'already-signed',
-				message: 'You have already signed this version in that role.'
-			);
-		}
+		$this->assertNotSigned(schema: $config['signatureSchema'], signer: $signer);
 
-		$signedAt = $this->timeFactory->getDateTime('now', new DateTimeZone('UTC'))->format('Y-m-d\TH:i:s\Z');
-		$row = $signer + [
-			'signedAt' => $signedAt,
-			'assuranceLevel' => 'basic',
-			'method' => $mode . '-signature',
-			'evidenceRef' => $mode . ':' . $value,
-			'tenant_id' => (string)($record['tenant_id'] ?? ''),
-		];
-		if ($config['subjectKind'] !== null) {
-			$row['subjectKind'] = $config['subjectKind'];
-		}
-
+		$row = $this->signatureRow(signer: $signer, job: ['config' => $config, 'record' => $record, 'capture' => $capture]);
 		$saved = $this->objects->saveObject(
 			object: $row,
 			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: self::REGISTER, schema: $config['signatureSchema'])),
@@ -203,10 +177,80 @@ class SigningService implements SigningServiceInterface {
 		return [
 			'id' => (string)($saved->jsonSerialize()['id'] ?? ''),
 			'signerRole' => $role,
-			'signedAt' => $signedAt,
-			'subjectVersion' => $version,
+			'signedAt' => $row['signedAt'],
+			'subjectVersion' => $signer['subjectVersion'],
 		];
 	}//end sign()
+
+	/**
+	 * Refuse a record whose lifecycle state is not one the subject signs in.
+	 *
+	 * @param array<string, mixed> $config The subject's configuration.
+	 * @param array<string, mixed> $record The record to sign.
+	 *
+	 * @return void
+	 *
+	 * @throws SigningRefusedException When the record can no longer be signed.
+	 *
+	 * @spec openspec/specs/learning-plan/spec.md#requirement-a-signature-is-recorded-by-the-server-in-a-role-the-signer-holds
+	 */
+	private function assertSignable(array $config, array $record): void {
+		if (in_array((string)($record['lifecycle'] ?? 'draft'), $config['states'], true) === false) {
+			throw new SigningRefusedException(
+				status: Http::STATUS_CONFLICT,
+				reason: 'not-signable',
+				message: 'This document can no longer be signed.'
+			);
+		}
+	}//end assertSignable()
+
+	/**
+	 * Refuse a second signature by the same signer, role and version.
+	 *
+	 * @param string               $schema The signature schema.
+	 * @param array<string, mixed> $signer The subject, version, signer and role.
+	 *
+	 * @return void
+	 *
+	 * @throws SigningRefusedException When this version is already signed in that role.
+	 *
+	 * @spec openspec/specs/learning-plan/spec.md#requirement-a-signature-is-recorded-by-the-server-in-a-role-the-signer-holds
+	 */
+	private function assertNotSigned(string $schema, array $signer): void {
+		if ($this->alreadySigned(schema: $schema, signer: $signer) === true) {
+			throw new SigningRefusedException(
+				status: Http::STATUS_CONFLICT,
+				reason: 'already-signed',
+				message: 'You have already signed this version in that role.'
+			);
+		}
+	}//end assertNotSigned()
+
+	/**
+	 * The signature row to store: the signer plus a server-stamped time and the capture evidence.
+	 *
+	 * @param array<string, mixed> $signer The subject, version, signer and role.
+	 * @param array<string, mixed> $job    The subject config, the record and the [mode, value] capture.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/specs/learning-plan/spec.md#requirement-a-signature-is-recorded-by-the-server-in-a-role-the-signer-holds
+	 */
+	private function signatureRow(array $signer, array $job): array {
+		[$mode, $value] = $job['capture'];
+		$row = $signer + [
+			'signedAt' => $this->timeFactory->getDateTime('now', new DateTimeZone('UTC'))->format('Y-m-d\TH:i:s\Z'),
+			'assuranceLevel' => 'basic',
+			'method' => $mode . '-signature',
+			'evidenceRef' => $mode . ':' . $value,
+			'tenant_id' => (string)($job['record']['tenant_id'] ?? ''),
+		];
+		if ($job['config']['subjectKind'] !== null) {
+			$row['subjectKind'] = $job['config']['subjectKind'];
+		}
+
+		return $row;
+	}//end signatureRow()
 
 	/**
 	 * The role the user signs in: the requested one, or the first role held when
