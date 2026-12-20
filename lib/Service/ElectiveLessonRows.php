@@ -173,55 +173,87 @@ class ElectiveLessonRows {
 			return 0;
 		}
 
-		$fresh = $this->rows(offer: $offer, now: $now);
+		$stored = $this->storedByKey(offerId: $offerId);
+		$changes = 0;
+		foreach ($this->rows(offer: $offer, now: $now) as $key => $row) {
+			$old = null;
+			if (isset($stored[$key]) === true) {
+				$old = array_shift($stored[$key]);
+			}
+
+			$changes += $this->writeRow(row: $row, old: $old);
+		}
+
+		// What is still stored belongs to a lesson that started or left the offer.
+		return $changes + $this->deleteRows(rows: array_merge([], ...array_values($stored)));
+	}//end sync()
+
+	/**
+	 * The stored rows of an offer, grouped by lesson key.
+	 *
+	 * @param string $offerId The offer's id.
+	 *
+	 * @return array<string, list<array<string, mixed>>>
+	 *
+	 * @throws Throwable When OpenRegister refuses the read.
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-pupil-signs-up-for-one-lesson-of-a-support-lesson
+	 */
+	private function storedByKey(string $offerId): array {
 		$stored = [];
 		foreach ($this->storedRows(offerId: $offerId) as $row) {
 			$stored[(string)($row['lessonKey'] ?? '')][] = $row;
 		}
 
-		$changes = 0;
-		foreach ($fresh as $key => $row) {
-			$old = null;
-			if (isset($stored[$key]) === true) {
-				$old = array_shift($stored[$key]);
-			}
-			if ($old !== null && $this->same(stored: $old, fresh: $row) === true) {
-				continue;
-			}
+		return $stored;
+	}//end storedByKey()
 
-			$uuid = null;
-			if ($old !== null) {
-				$uuid = $this->idOf(row: $old);
-			}
-
-			$this->objects->saveObject(
-				object: $row,
-				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: ElectiveServiceInterface::REGISTER, schema: self::SCHEMA),
-					uuid: $uuid
-				),
-				_rbac: false,
-				_multitenancy: false
-			);
-			$changes++;
+	/**
+	 * Write a fresh row over its stored one, unless nothing changed.
+	 *
+	 * @param array<string, mixed>      $row The fresh row.
+	 * @param array<string, mixed>|null $old The stored row of the same lesson, or null.
+	 *
+	 * @return int 1 when the row was written, 0 when it was already up to date.
+	 *
+	 * @throws Throwable When OpenRegister refuses the write.
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-pupil-signs-up-for-one-lesson-of-a-support-lesson
+	 */
+	private function writeRow(array $row, ?array $old): int {
+		if ($old !== null && $this->same(stored: $old, fresh: $row) === true) {
+			return 0;
 		}
 
-		foreach ($stored as $rows) {
-			foreach ($rows as $old) {
-				$this->objects->deleteObject(
-					new ObjectDeletion(
-						uuid: $this->idOf(row: $old),
-						target: new ObjectFindTarget(register: ElectiveServiceInterface::REGISTER, schema: self::SCHEMA)
-					),
-					_rbac: false,
-					_multitenancy: false
-				);
-				$changes++;
-			}
+		$uuid = null;
+		if ($old !== null) {
+			$uuid = $this->idOf(row: $old);
 		}
 
-		return $changes;
-	}//end sync()
+		$target = new ObjectFindTarget(register: ElectiveServiceInterface::REGISTER, schema: self::SCHEMA);
+		$this->objects->saveObject(object: $row, options: new ObjectSaveOptions(target: $target, uuid: $uuid), _rbac: false, _multitenancy: false);
+		return 1;
+	}//end writeRow()
+
+	/**
+	 * Remove stored rows.
+	 *
+	 * @param list<array<string, mixed>> $rows The rows to remove.
+	 *
+	 * @return int The rows removed.
+	 *
+	 * @throws Throwable When OpenRegister refuses a delete.
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-pupil-signs-up-for-one-lesson-of-a-support-lesson
+	 */
+	private function deleteRows(array $rows): int {
+		$target = new ObjectFindTarget(register: ElectiveServiceInterface::REGISTER, schema: self::SCHEMA);
+		foreach ($rows as $old) {
+			$this->objects->deleteObject(new ObjectDeletion(uuid: $this->idOf(row: $old), target: $target), _rbac: false, _multitenancy: false);
+		}
+
+		return count($rows);
+	}//end deleteRows()
 
 	/**
 	 * Bring the lesson rows of every open offer in line, as after a load of
