@@ -345,21 +345,30 @@ class PeerReviewAllocationService implements PeerReviewAllocationServiceInterfac
 			}
 		}
 
-		usort(
-			$submissions,
-			static function (array $a, array $b): int {
-				$aSubmittedAt = (string)($a['submittedAt'] ?? '');
-				$bSubmittedAt = (string)($b['submittedAt'] ?? '');
-				if ($aSubmittedAt !== $bSubmittedAt) {
-					return strcmp($aSubmittedAt, $bSubmittedAt);
-				}
-
-				return strcmp((string)($a['id'] ?? ''), (string)($b['id'] ?? ''));
-			}
-		);
+		usort($submissions, [self::class, 'compareSubmissions']);
 
 		return $submissions;
 	}//end fetchOrderedSubmissions()
+
+	/**
+	 * Order two submissions by submittedAt, then by id.
+	 *
+	 * @param array<string,mixed> $a One submission.
+	 * @param array<string,mixed> $b The other submission.
+	 *
+	 * @return int Negative, zero or positive, as strcmp.
+	 *
+	 * @spec openspec/specs/assignments/spec.md#requirement-reviewer-allocation-runs-as-a-dedicated-service-supporting-round-robin-random-and-manual-strategies
+	 */
+	private static function compareSubmissions(array $a, array $b): int {
+		$aSubmittedAt = (string)($a['submittedAt'] ?? '');
+		$bSubmittedAt = (string)($b['submittedAt'] ?? '');
+		if ($aSubmittedAt !== $bSubmittedAt) {
+			return strcmp($aSubmittedAt, $bSubmittedAt);
+		}
+
+		return strcmp((string)($a['id'] ?? ''), (string)($b['id'] ?? ''));
+	}//end compareSubmissions()
 
 	/**
 	 * Build the reviewer pool: the union of every Submission's learnerIds,
