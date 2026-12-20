@@ -137,11 +137,7 @@ class CurriculumCoverageRollupHandler implements IEventListener {
 
 		if ($event instanceof ObjectUpdatedEvent === true) {
 			$entity = $event->getObject();
-			return [
-				'entity' => $entity,
-				'new'    => ($entity->getObject() ?? []),
-				'old'    => ($event->getOldObject()?->getObject() ?? []),
-			];
+			return ['entity' => $entity, 'new' => ($entity->getObject() ?? []), 'old' => ($event->getOldObject()?->getObject() ?? [])];
 		}
 
 		if ($event instanceof ObjectDeletedEvent === true) {
