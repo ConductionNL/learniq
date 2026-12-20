@@ -293,6 +293,8 @@ fails with an error, the stored `learnerRef` MUST be kept.
 
 #### Scenario: The survivor of a merge wins over the merged-away profile
 
+<!-- @e2e exclude covered by GradeEntryLearnerRefStampTest::testTheSurvivorOfAMergeIsStamped (phpunit) -->
+
 - **GIVEN** LearnerProfiles `lp-old` (`ncUserId: "pupil-1"`, `mergedInto: "lp-new"`) and `lp-new`
   (`ncUserId: "pupil-1"`, `mergedInto` empty)
 - **WHEN** a `GradeEntry` is created with `learnerId: "pupil-1"`

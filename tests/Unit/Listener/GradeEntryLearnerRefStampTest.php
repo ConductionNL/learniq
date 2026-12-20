@@ -143,6 +143,28 @@ class GradeEntryLearnerRefStampTest extends TestCase {
 	}//end testALearnerWithoutAProfileStaysOutOfThePortal()
 
 	/**
+	 * When a pupil's profile was merged into another, a new grade is stamped
+	 * with the survivor, whichever order the profiles come back in.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/grading/spec.md#scenario-the-survivor-of-a-merge-wins-over-the-merged-away-profile
+	 */
+	public function testTheSurvivorOfAMergeIsStamped(): void {
+		$stamp = $this->makeStamp();
+		$this->store->rows['learner-profile'] = [
+			['id' => 'lp-old', 'ncUserId' => 'pupil-1', 'mergedInto' => 'lp-new'],
+			['id' => 'lp-new', 'ncUserId' => 'pupil-1', 'mergedInto' => null],
+		];
+
+		$event = $this->creating(['learnerId' => 'pupil-1', 'value' => 6.8]);
+		$stamp->handle($event);
+
+		self::assertSame('lp-new', $event->getModifiedData()['learnerRef']);
+		self::assertFalse($event->isPropagationStopped());
+	}//end testTheSurvivorOfAMergeIsStamped()
+
+	/**
 	 * Data another listener already set is kept, and its learnerId wins.
 	 *
 	 * @return void
