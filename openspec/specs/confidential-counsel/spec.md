@@ -94,6 +94,7 @@ The register MUST declare `ConcernReport` (slug `concern-report`) with `topic`, 
 - **THEN** the report is not returned
 
 #### Scenario: A counsellor reads and updates the report
+<!-- @e2e exclude covered by ConditionalReadEntriesTest::testACounsellorReadsAndUpdatesTheReport (phpunit) -->
 - **GIVEN** a concern report filed by `lrn-12`
 - **WHEN** a member of `confidential-counsellors` opens "Concern reports" and sets the status to in-progress
 - **THEN** the counsellor sees the report and who filed it, and the learner sees status in-progress

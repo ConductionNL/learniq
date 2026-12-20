@@ -292,4 +292,44 @@ class ConditionalReadEntriesTest extends TestCase {
 		self::assertFalse($this->canRead(authorization: $updateOnly, object: $report, userId: 'docent-07', groups: ['authenticated', 'instructors'], owner: null), 'A teacher does not.');
 		self::assertTrue($this->canRead(authorization: $authorization, object: $report, userId: 'lrn-12', groups: ['authenticated', 'learners'], owner: 'lrn-12'), 'The filing learner sees the status.');
 	}//end testACounsellorReadsAndUpdatesTheReport()
+
+	/**
+	 * A caller in the cohort's own Nextcloud group, and in no staff group,
+	 * reads the cohort through the own-group entry; a learner of another
+	 * group does not. A staff member reads every cohort.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/rbac-groups/spec.md#scenario-a-non-staff-member-of-the-cohorts-own-nextcloud-group-can-read-it
+	 */
+	public function testANonStaffMemberOfTheCohortsOwnGroupReadsIt(): void {
+		$authorization = self::shippedAuthorization(slug: 'cohort');
+		$cohort = ['id' => 'coh-7a', 'name' => '7A', 'ncGroupId' => 'cohort-7a-2026', 'tenant_id' => 'school'];
+
+		self::assertTrue($this->canRead(authorization: $authorization, object: $cohort, userId: 'lrn-12', groups: ['learners', 'cohort-7a-2026'], owner: null));
+		self::assertFalse($this->canRead(authorization: $authorization, object: $cohort, userId: 'lrn-31', groups: ['learners', 'cohort-7b-2026'], owner: null), 'A learner of another group is refused.');
+		self::assertTrue($this->canRead(authorization: $authorization, object: $cohort, userId: 'docent-03', groups: ['instructors'], owner: null), 'Staff reads every cohort.');
+	}//end testANonStaffMemberOfTheCohortsOwnGroupReadsIt()
+
+	/**
+	 * One learner-only actor: she reads a published course (the catalogue
+	 * entry for every signed-in user) and is refused another learner's grade
+	 * entry, both its read and its create. The register grants `learners` no
+	 * group entry on either schema; the course reaches her through the
+	 * published-catalogue entry, her own grades through the learnerId entry.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/rbac-groups/spec.md#scenario-a-learner-reads-the-catalogue-and-is-refused-another-learners-own-record-both-halves-on-the-same-actor
+	 */
+	public function testALearnerReadsTheCatalogueAndIsRefusedAnotherLearnersRecord(): void {
+		$course = ['id' => 'c-1', 'title' => 'Rekenen 1', 'lifecycle' => 'published', 'tenant_id' => 'school'];
+		$grade  = ['id' => 'ge-9', 'learnerId' => 'learner-a', 'value' => 6.5, 'lifecycle' => 'published', 'tenant_id' => 'school'];
+		$gradeAuthorization = self::shippedAuthorization(slug: 'grade-entry');
+		$learner = ['learners'];
+
+		self::assertTrue($this->canRead(authorization: self::shippedAuthorization(slug: 'course'), object: $course, userId: 'learner-b', groups: $learner, owner: 'docent-03'), 'The catalogue reads.');
+		self::assertFalse($this->canRead(authorization: $gradeAuthorization, object: $grade, userId: 'learner-b', groups: $learner, owner: 'docent-03'), 'Another learner\'s grade does not.');
+		self::assertFalse($this->canRead(authorization: ['read' => $gradeAuthorization['create']], object: $grade, userId: 'learner-b', groups: $learner, owner: null), 'Nor may she create one.');
+	}//end testALearnerReadsTheCatalogueAndIsRefusedAnotherLearnersRecord()
 }//end class

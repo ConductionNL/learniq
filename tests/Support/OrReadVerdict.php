@@ -9,7 +9,8 @@
  * uses for a signed-in non-admin: the `authenticated` pseudo-group first, then
  * each of the user's groups, each through the read branch of
  * hasGroupPermission(): owner bypass, plain group entry, and a `{group, match}`
- * entry matched against the object with `$userId` resolved from the session.
+ * entry matched against the object with `$userId` resolved from the session
+ * and `$user.groups` resolved to the groups passed in.
  *
  * @category Tests
  * @package  OCA\Learniq\Tests\Support
@@ -32,6 +33,7 @@ namespace OCA\Learniq\Tests\Support;
 use OCA\OpenRegister\Service\ConditionMatcher;
 use OCA\OpenRegister\Service\ConditionUserResolvers;
 use OCA\OpenRegister\Service\OperatorEvaluator;
+use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
@@ -74,8 +76,10 @@ trait OrReadVerdict {
 		$user->method('getUID')->willReturn($userId);
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
+		$groupManager = $this->createMock(IGroupManager::class);
+		$groupManager->method('getUserGroupIds')->willReturn(array_values(array_unique(array_merge(['authenticated'], $groups))));
 		$matcher = new ConditionMatcher(
-			users: new ConditionUserResolvers(userSession: $session),
+			users: new ConditionUserResolvers(userSession: $session, groupManager: $groupManager),
 			container: $this->createMock(ContainerInterface::class),
 			operatorEvaluator: new OperatorEvaluator(logger: new NullLogger()),
 			logger: new NullLogger()
