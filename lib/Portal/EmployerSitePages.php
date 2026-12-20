@@ -609,15 +609,24 @@ class EmployerSitePages implements EmployerSitePagesInterface {
 			schema: 'course-booking',
 			label: 'Book places',
 			fields: ['cohortId', 'participantCount'],
-			extra: [
-				'optionsProviders' => ['cohortId' => $this->options(schema: 'cohort', label: 'name', value: 'id')],
-				'fieldConfigs' => self::ENROL_EMPLOYEES_FIELD_CONFIGS,
-				'requiredFields' => ['cohortId', 'participantCount'],
-				'submitLabel' => 'Book these places',
-				'successMessage' => 'Your booking is received. Now fill in who takes each place.',
-			]
+			extra: $this->enrolExtra()
 		);
 	}//end enrolAction()
+
+	/**
+	 * The form of the book-places action: its choices, labels and messages.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function enrolExtra(): array {
+		return [
+			'optionsProviders' => ['cohortId' => $this->options(schema: 'cohort', label: 'name', value: 'id')],
+			'fieldConfigs' => self::ENROL_EMPLOYEES_FIELD_CONFIGS,
+			'requiredFields' => ['cohortId', 'participantCount'],
+			'submitLabel' => 'Book these places',
+			'successMessage' => 'Your booking is received. Now fill in who takes each place.',
+		];
+	}//end enrolExtra()
 
 	/**
 	 * Name a participant on a booking.
@@ -631,18 +640,27 @@ class EmployerSitePages implements EmployerSitePagesInterface {
 			schema: 'enrolment',
 			label: 'Fill in a participant',
 			fields: ['bookingRef', 'learnerRef'],
-			extra: [
-				'optionsProviders' => [
-					'bookingRef' => $this->options(schema: 'course-booking', label: 'bookingLabel', value: 'id'),
-					'learnerRef' => $this->options(schema: 'learner-profile', label: 'fullName', value: 'id'),
-				],
-				'fieldConfigs' => self::ADD_BOOKING_PARTICIPANT_FIELD_CONFIGS,
-				'requiredFields' => ['bookingRef', 'learnerRef'],
-				'submitLabel' => 'Put on the booking',
-				'successMessage' => 'The employee has a place on the booking.',
-			]
+			extra: $this->addParticipantExtra()
 		);
 	}//end addParticipantAction()
+
+	/**
+	 * The form of the name-a-participant action: its choices, labels and messages.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function addParticipantExtra(): array {
+		return [
+			'optionsProviders' => [
+				'bookingRef' => $this->options(schema: 'course-booking', label: 'bookingLabel', value: 'id'),
+				'learnerRef' => $this->options(schema: 'learner-profile', label: 'fullName', value: 'id'),
+			],
+			'fieldConfigs' => self::ADD_BOOKING_PARTICIPANT_FIELD_CONFIGS,
+			'requiredFields' => ['bookingRef', 'learnerRef'],
+			'submitLabel' => 'Put on the booking',
+			'successMessage' => 'The employee has a place on the booking.',
+		];
+	}//end addParticipantExtra()
 
 	/**
 	 * Supply the birth date of a participant who still misses one.
@@ -656,16 +674,26 @@ class EmployerSitePages implements EmployerSitePagesInterface {
 			schema: 'learner-profile',
 			label: 'Fill in a birth date',
 			fields: ['learnerRef', 'birthDate'],
-			extra: [
-				// The participants still missing a birth date: the first enrolment collection.
-				'optionsProviders' => ['learnerRef' => $this->options(schema: 'enrolment', label: 'learnerName', value: 'learnerRef')],
-				'fieldConfigs' => self::SUPPLY_BIRTH_DATE_FIELD_CONFIGS,
-				'requiredFields' => ['learnerRef', 'birthDate'],
-				'submitLabel' => 'Save',
-				'successMessage' => 'The birth date is saved. The participant can take the exam.',
-			]
+			extra: $this->birthDateExtra()
 		);
 	}//end birthDateAction()
+
+	/**
+	 * The form of the birth-date action: its choices, labels and messages.
+	 *
+	 * The participants still missing a birth date are the first enrolment collection.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function birthDateExtra(): array {
+		return [
+			'optionsProviders' => ['learnerRef' => $this->options(schema: 'enrolment', label: 'learnerName', value: 'learnerRef')],
+			'fieldConfigs' => self::SUPPLY_BIRTH_DATE_FIELD_CONFIGS,
+			'requiredFields' => ['learnerRef', 'birthDate'],
+			'submitLabel' => 'Save',
+			'successMessage' => 'The birth date is saved. The participant can take the exam.',
+		];
+	}//end birthDateExtra()
 
 	/**
 	 * "Alle geldige certificaten downloaden": one ZIP of every valid
