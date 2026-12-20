@@ -344,7 +344,6 @@ class AuditPackBuilder implements AuditPackBuilderInterface {
 		}
 
 		$entriesVerified = $verification['entriesVerified'] ?? 0;
-		$brokenAt = $verification['brokenAt'] ?? null;
 
 		$lines = [];
 		$lines[] = '=== Learniq Compliance Audit Pack — Signature Verification Report ===';
@@ -353,7 +352,7 @@ class AuditPackBuilder implements AuditPackBuilderInterface {
 		$lines[] = 'Entries verified: ' . $entriesVerified;
 
 		$lines[] = '';
-		$lines = array_merge($lines, self::chainLines(brokenAt: $brokenAt));
+		$lines = array_merge($lines, self::chainLines(verification: $verification));
 
 		$lines[] = '';
 		$lines = array_merge($lines, self::attestationSection(attestationLines: $attestationLines));
@@ -368,13 +367,14 @@ class AuditPackBuilder implements AuditPackBuilderInterface {
 	/**
 	 * The report's lines on the chain's integrity.
 	 *
-	 * @param mixed $brokenAt The entry id the chain breaks at, or null when intact.
+	 * @param array<string,mixed> $verification OR AuditHashService::verifyChain() response; `brokenAt` is null when intact.
 	 *
 	 * @return array<int,string>
 	 *
 	 * @spec openspec/specs/compliance-audit/spec.md#requirement-the-audit-pack-states-the-freeze
 	 */
-	private static function chainLines(mixed $brokenAt): array {
+	private static function chainLines(array $verification): array {
+		$brokenAt = $verification['brokenAt'] ?? null;
 		if ($brokenAt !== null) {
 			return [
 				'WARNING: Chain integrity broken at entry id: ' . $brokenAt,
