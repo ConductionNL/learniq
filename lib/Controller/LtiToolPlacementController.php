@@ -140,28 +140,15 @@ class LtiToolPlacementController extends Controller {
 
 		$deploymentId = (string)($placement['openconnectorDeploymentId'] ?? '');
 		if ($deploymentId === '') {
-			return new JSONResponse(
-				data: ['error' => 'This placement names no LTI deployment'],
-				statusCode: Http::STATUS_UNPROCESSABLE_ENTITY
-			);
+			return new JSONResponse(data: ['error' => 'This placement names no LTI deployment'], statusCode: Http::STATUS_UNPROCESSABLE_ENTITY);
 		}
 
 		$eventClass = $this->resolveEventClass(eventClass: self::LAUNCH_EVENT);
 		if ($eventClass === null) {
-			return new JSONResponse(
-				data: ['error' => 'LTI tools need integriq, which is not installed'],
-				statusCode: Http::STATUS_SERVICE_UNAVAILABLE
-			);
+			return new JSONResponse(data: ['error' => 'LTI tools need integriq, which is not installed'], statusCode: Http::STATUS_SERVICE_UNAVAILABLE);
 		}
 
-		$event = $this->buildEvent(
-			eventClass: $eventClass,
-			args: [
-				'placementId' => $placementId,
-				'placement' => $placement,
-				'uid' => $user->getUID(),
-			]
-		);
+		$event = $this->buildEvent(eventClass: $eventClass, args: ['placementId' => $placementId, 'placement' => $placement, 'uid' => $user->getUID()]);
 		if ($event === null) {
 			return new JSONResponse(data: ['error' => 'No LTI launch handler answered'], statusCode: Http::STATUS_SERVICE_UNAVAILABLE);
 		}
