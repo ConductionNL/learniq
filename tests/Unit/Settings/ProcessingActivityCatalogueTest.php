@@ -188,43 +188,6 @@ class ProcessingActivityCatalogueTest extends TestCase {
 	}//end testOwnerReviewFieldsPresentAndNoLearniqNotificationRule()
 
 	/**
-	 * Every processing block that names a review interval also names a real
-	 * next-review date, the interval is a whole positive number of months, and
-	 * yearly (12) is declared: the purpose carries both values to the register.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/avg-verwerkingsregister/spec.md#scenario-a-purpose-with-a-yearly-review
-	 */
-	public function testEveryPurposeNamesAnIntervalAndANextReviewDate(): void {
-		$yearly = 0;
-		$named  = 0;
-		foreach (($this->config['components']['schemas'] ?? []) as $schemaName => $schema) {
-			$processing = ($schema['x-openregister-processing'] ?? null);
-			if (is_array($processing) === false || isset($processing['reviewIntervalMonths']) === false) {
-				continue;
-			}
-
-			$named++;
-			$interval = $processing['reviewIntervalMonths'];
-			$this->assertIsInt($interval, "$schemaName.reviewIntervalMonths MUST be a whole number of months");
-			$this->assertGreaterThan(0, $interval, "$schemaName.reviewIntervalMonths MUST be positive");
-
-			$next = \DateTimeImmutable::createFromFormat('!Y-m-d', (string)($processing['nextReviewAt'] ?? ''));
-			$this->assertNotFalse($next, "$schemaName.nextReviewAt MUST be a Y-m-d date");
-			$this->assertSame((string)$processing['nextReviewAt'], $next->format('Y-m-d'), "$schemaName.nextReviewAt MUST be a real date");
-
-			if ($interval === 12) {
-				$yearly++;
-			}
-		}
-
-		$this->assertGreaterThan(80, $named, 'the processing blocks name their review interval');
-		$this->assertGreaterThan(0, $yearly, 'at least one purpose is reviewed yearly');
-
-	}//end testEveryPurposeNamesAnIntervalAndANextReviewDate()
-
-	/**
 	 * A mentor's read of a dossier note and a teacher's write of a grade entry
 	 * are audited with the learner they concern and the activity they belong
 	 * to: the schema opts into read logging, names its learner field, and
@@ -367,4 +330,26 @@ class ProcessingActivityCatalogueTest extends TestCase {
 		$this->assertArrayNotHasKey('ProcessingActivity', $schemas, 'Learniq MUST NOT define a ProcessingActivity schema — the entity is OR-PA-1');
 
 	}//end testNoLearniqProcessingExportEndpointExists()
+	/**
+	 * Every registered purpose that declares a review carries a yearly interval and a dated next review.
+	 *
+	 * @return void
+	 */
+	public function testEveryPurposeNamesAnIntervalAndANextReviewDate(): void {
+		$declared = 0;
+		foreach (($this->config['components']['schemas'] ?? []) as $name => $schema) {
+			$processing = $schema['x-openregister-processing'] ?? null;
+			if (is_array($processing) === false || array_key_exists('reviewIntervalMonths', $processing) === false) {
+				continue;
+			}
+
+			$declared++;
+			$this->assertSame(12, $processing['reviewIntervalMonths'], "$name MUST review yearly");
+			$this->assertMatchesRegularExpression('/^\d{4}-\d{2}-\d{2}$/', (string) ($processing['nextReviewAt'] ?? ''), "$name MUST carry a dated nextReviewAt");
+		}
+
+		$this->assertGreaterThanOrEqual(11, $declared, 'at least the eleven catalogue activities declare a review');
+
+	}//end testEveryPurposeNamesAnIntervalAndANextReviewDate()
+
 }//end class

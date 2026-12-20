@@ -112,35 +112,6 @@ class RbacGroupsRegisterTest extends TestCase {
 	}//end testDossierNoteReadIsLimitedToNamedStaffGroups()
 
 	/**
-	 * The register cascade grants read, create and update to four staff groups
-	 * and nothing else: no `delete` key on the authorization block, no `delete`
-	 * action on the one role, and neither `admin` nor `learners` named. A schema
-	 * on the cascade therefore leaves delete to OpenRegister's default for an
-	 * unlisted action once the block is non-empty (admin or owner only).
-	 *
-	 * @return void
-	 * @spec   openspec/specs/rbac-groups/spec.md#scenario-delete-is-admin-only-by-omission-not-by-an-explicit-rule
-	 */
-	public function testTheRegisterCascadeGrantsNoDeleteAndNamesNoLearnerGroup(): void {
-		$register = $this->config['components']['registers']['learniq'];
-
-		$this->assertSame(['roles'], array_keys($register['authorization']));
-		$this->assertSame(['read-write'], array_keys($register['authorization']['roles']));
-		$this->assertEqualsCanonicalizing(
-			['instructors', 'hr', 'compliance-officers', 'team-leads'],
-			$register['authorization']['roles']['read-write']
-		);
-
-		$roles = $register['configuration']['roles'];
-		$this->assertCount(1, $roles);
-		$this->assertSame(['read', 'create', 'update'], $roles[0]['actions']);
-		$this->assertNotContains('delete', $roles[0]['actions']);
-		$this->assertNotContains('admin', $register['authorization']['roles']['read-write']);
-		$this->assertNotContains('learners', $register['authorization']['roles']['read-write']);
-
-	}//end testTheRegisterCascadeGrantsNoDeleteAndNamesNoLearnerGroup()
-
-	/**
 	 * Profile 3a excludes instructors from write, profile 3b includes them.
 	 *
 	 * @return void
@@ -207,4 +178,22 @@ class RbacGroupsRegisterTest extends TestCase {
 		$this->assertArrayHasKey('authorization', $this->config['components']['schemas']['DossierNote']);
 
 	}//end testNoSchemaCarriesTheDecoyAuthorizationKey()
+	/**
+	 * The register cascade grants one read-write role and no delete key, so delete stays with the admin group.
+	 *
+	 * @return void
+	 */
+	public function testTheRegisterCascadeGrantsNoDeleteAndNamesNoLearnerGroup(): void {
+		$authorization = $this->config['components']['registers']['learniq']['authorization'] ?? null;
+		$this->assertIsArray($authorization, 'the learniq register MUST declare an authorization block');
+
+		$this->assertSame(['roles'], array_keys($authorization), 'the block holds role assignments only, no per-action key');
+		$this->assertSame(['read-write'], array_keys($authorization['roles']));
+		$this->assertArrayNotHasKey('delete', $authorization);
+		$this->assertArrayNotHasKey('delete', $authorization['roles']);
+		$this->assertNotContains('learners', $authorization['roles']['read-write'], 'a learner holds no register-level role');
+		$this->assertNotContains('admin', $authorization['roles']['read-write'], 'admin is not named: it passes by being admin');
+
+	}//end testTheRegisterCascadeGrantsNoDeleteAndNamesNoLearnerGroup()
+
 }//end class

@@ -277,7 +277,8 @@ Every schema that holds sensitive learner data MUST declare `x-openregister-proc
 A schema's processing block MUST be able to declare `reviewIntervalMonths` and `nextReviewAt`, so that every processing purpose learniq registers names when it is next reviewed.
 
 #### Scenario: A purpose with a yearly review
-<!-- @e2e exclude covered by ProcessingActivityCatalogueTest::testEveryPurposeNamesAnIntervalAndANextReviewDate (phpunit, reads every declared processing block) -->
+
+<!-- @e2e exclude covered by ProcessingActivityCatalogueTest::testEveryPurposeNamesAnIntervalAndANextReviewDate (phpunit) -->
 
 - **GIVEN** a schema whose processing block declares `reviewIntervalMonths: 12` and a `nextReviewAt`
 - **WHEN** learniq registers that processing purpose
