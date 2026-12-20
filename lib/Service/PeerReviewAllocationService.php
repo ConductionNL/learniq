@@ -345,7 +345,7 @@ class PeerReviewAllocationService implements PeerReviewAllocationServiceInterfac
 			}
 		}
 
-		usort($submissions, [self::class, 'compareSubmissions']);
+		usort($submissions, static fn (array $a, array $b): int => self::compareSubmissions(a: $a, b: $b));
 
 		return $submissions;
 	}//end fetchOrderedSubmissions()
