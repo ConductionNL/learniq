@@ -208,6 +208,8 @@ consent) is a staff process — when a second guardian refuses a purpose already
 `false`. This is a human attestation, not a computed verdict, named explicitly rather than implied to be more.
 
 #### Scenario: A school records per-purpose consent for a learner
+
+<!-- @e2e exclude covered by LearnerConsentRegisterTest::testEveryPurposeIsItsOwnUndecidedAnswer (phpunit) -->
 - **GIVEN** a `LearnerProfile` with `beeldmateriaalConsent` unset
 - **WHEN** staff set `website: true`, `socialMedia: false`, `schoolgids: true`, `classPhoto: true`, `video: false`
 - **THEN** each purpose persists independently
