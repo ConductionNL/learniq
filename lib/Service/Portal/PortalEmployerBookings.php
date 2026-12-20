@@ -318,9 +318,7 @@ class PortalEmployerBookings implements PortalEmployerBookingsInterface {
 	private function swapIn(string $organisationRef, array $refs): PortalOutcome {
 		$booking    = $this->projection->one(schema: 'course-booking', id: $refs['booking']);
 		$substitute = $this->projection->one(schema: 'learner-profile', id: $refs['substitute']);
-		if (self::isTheirs(row: $booking, organisationRef: $organisationRef) === false
-			|| self::isTheirs(row: $substitute, organisationRef: $organisationRef) === false
-		) {
+		if (self::isTheirs(row: $booking, organisationRef: $organisationRef) === false || self::isTheirs(row: $substitute, organisationRef: $organisationRef) === false) {
 			return new PortalOutcome(status: 404, body: ['error' => 'not_found'], reason: 'not-yours');
 		}
 
