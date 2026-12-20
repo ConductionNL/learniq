@@ -202,6 +202,7 @@ The frontend MUST be declarative: `src/manifest.json` pages for AttendanceRecord
 of the finding.
 
 #### Scenario: A langdurig-relatief-verzuim flag is classified distinctly from a routine signal
+<!-- @e2e exclude covered by AttendanceFlagKindTest::testALangdurigRelatiefVerzuimFlagIsDistinctFromARoutineSignal (phpunit, reads the shipped enum) -->
 
 - **GIVEN** an `AttendanceThreshold` crossing that represents a langdurig relatief verzuim case
 - **WHEN** the resulting `AttendanceFlag` is created with `flagKind: "langdurig-relatief-verzuim"`

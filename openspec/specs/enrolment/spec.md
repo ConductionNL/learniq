@@ -691,6 +691,7 @@ An `Enrolment` MUST be able to carry a `dueDate`. The learner's own course list 
 An `Enrolment` MUST compute `isOverdue` (active, with a `dueDate` in the past) and `ragStatus`: `completed` for a completed enrolment, `red` when overdue, `amber` when seven days or fewer are left, and `green` otherwise. The learner's course list MUST show that state per course.
 
 #### Scenario: A course past its deadline reads as late
+<!-- @e2e exclude covered by ExpiryAndDeadlineCalculationsTest::testACoursePastItsDeadlineReadsAsLate (phpunit, evaluates the shipped calculation) -->
 
 - **GIVEN** an active enrolment whose `dueDate` was yesterday
 - **WHEN** the learner opens "Mijn leren"
