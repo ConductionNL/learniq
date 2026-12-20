@@ -380,27 +380,33 @@ class LearningPlanSignatureGuard implements LifecycleGuardInterface {
 
 		$filtered = [];
 		foreach ($signatures as $sig) {
-			if (($sig['signerRole'] ?? '') !== 'parent') {
-				// Non-parent roles pass through — only 'parent' needs join-verification.
+			$signerId = ($sig['signerId'] ?? ($sig['userId'] ?? ''));
+			// Only 'parent' signatures need join-verification; a registered parent is accepted.
+			if (($sig['signerRole'] ?? '') !== 'parent' || in_array($signerId, $authorisedParentIds, strict: true) === true) {
 				$filtered[] = $sig;
 				continue;
 			}
 
-			$signerId = $sig['signerId'] ?? ($sig['userId'] ?? '');
-			if (in_array($signerId, $authorisedParentIds, strict: true) === true) {
-				// Signer is a registered parent of this learner — accept.
-				$filtered[] = $sig;
-				continue;
-			}
-
-			$this->logger->warning(
-				'[LearningPlanSignatureGuard] Parent co-sign from {signer} rejected — not in LearnerProfile.parentIds for learner {learner}.',
-				['signer' => $signerId, 'learner' => $learnerId]
-			);
-		}//end foreach
+			$this->logRejectedParent(signerId: $signerId, learnerId: $learnerId);
+		}
 
 		return $filtered;
 	}//end filterVerifiedParentSignatures()
+
+	/**
+	 * Log a parent co-sign that was rejected for not being in the learner's parentIds.
+	 *
+	 * @param mixed  $signerId  The signer.
+	 * @param string $learnerId The learner.
+	 *
+	 * @return void
+	 */
+	private function logRejectedParent(mixed $signerId, string $learnerId): void {
+		$this->logger->warning(
+			'[LearningPlanSignatureGuard] Parent co-sign from {signer} rejected — not in LearnerProfile.parentIds for learner {learner}.',
+			['signer' => $signerId, 'learner' => $learnerId]
+		);
+	}//end logRejectedParent()
 
 	/**
 	 * The parentIds on the learner's LearnerProfile in the tenant, or [] when there is no profile.
