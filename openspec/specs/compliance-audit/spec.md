@@ -216,11 +216,15 @@ The `signature-verification.txt` file in an exported audit pack MUST state statu
 
 #### Scenario: An auditor reads an untouched pack
 
+<!-- @e2e exclude covered by AuditPackBuilderGoldenTest::testEveryScenarioBuildsTheRecordedPack (phpunit) -->
+
 - **GIVEN** a regulation whose evidence entries in the period were never changed after they were recorded
 - **WHEN** an authorised officer exports the audit pack and the auditor opens `signature-verification.txt`
 - **THEN** the report shows status `valid`, the number of entries verified and "Evidence log is intact."
 
 #### Scenario: An auditor reads a pack with a broken chain
+
+<!-- @e2e exclude covered by AuditPackBuilderGoldenTest::testEveryScenarioBuildsTheRecordedPack (phpunit) -->
 
 - **GIVEN** an evidence entry in the period that was changed after it was recorded
 - **WHEN** the auditor opens `signature-verification.txt` in the exported pack
