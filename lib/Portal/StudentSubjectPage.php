@@ -174,53 +174,80 @@ class StudentSubjectPage {
 			'menu' => false,
 			// The subject is the page's heading (vaartveld/Detail: "Wiskunde A").
 			'record' => ['collection' => self::COLLECTION, 'titleFields' => ['courseName'], 'heading' => 'record'],
-			'blocks' => [
-				[
-					'type' => 'collection',
-					'collection' => self::COLLECTION,
-					'display' => 'rows',
-					'titleFields' => ['courseName'],
-					'statusField' => 'value',
-				],
-				['type' => 'cta', 'page' => 'studentGrades', 'label' => 'Back to all grades'],
-				$this->sentences(
-					template: 'Your average is {value}. With a {markNeeded} on the next test you pass again.'
-				),
-				$this->sentences(
-					template: 'Your next test is {nextTestName} and counts {nextTestWeight} times. It is on {nextTestDueAt}. '
-						.'If you get a {ifLowerMark}, your average is {ifLowerAverage}. '
-						.'If you get a {ifMark}, your average is {ifAverage}. '
-						.'If you get a {ifHigherMark}, your average is {ifHigherAverage}.'
-				),
-				[
-					'type' => 'collection',
-					'label' => 'Your grades',
-					'collection' => 'studentGrades',
-					'recordField' => 'courseId',
-					'recordKey' => 'courseId',
-					'display' => 'rows',
-					'titleFields' => ['componentLabel'],
-					'overlineDateField' => 'gradedAt',
-					'statusField' => 'value',
-					'sort' => ['field' => 'gradedAt', 'direction' => 'asc'],
-				],
-				$this->sentences(
-					template: 'This is how we work it out: your grades, each as often as it counts, add up to {weightedSum}. '
-						.'Divided by {weightTotal} that is {value}.'
-				),
-				// "Wat komt eraan": her homework and tests of this subject, all of them.
-				array_merge(
-					array_diff_key(StudentHomework::ROWS, ['limit' => true]),
-					['label' => 'Coming up', 'recordField' => 'courseId', 'recordKey' => 'courseId']
-				),
-				// "Steunles wiskunde": the coming lessons of this subject's
-				// support lessons for her groups, one sign-up per date.
-				self::SUPPORT_LESSONS,
-				// "Stuur meneer Demir een bericht": to the teacher of this subject.
-				self::MESSAGE_TEACHER,
-			],
+			'blocks' => array_merge($this->standingBlocks(), $this->gradeBlocks(), $this->aheadBlocks()),
 		];
 	}//end page()
+
+	/**
+	 * The subject's own row, the way back and the two sentences on the average and the next test.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private function standingBlocks(): array {
+		return [
+			[
+				'type' => 'collection',
+				'collection' => self::COLLECTION,
+				'display' => 'rows',
+				'titleFields' => ['courseName'],
+				'statusField' => 'value',
+			],
+			['type' => 'cta', 'page' => 'studentGrades', 'label' => 'Back to all grades'],
+			$this->sentences(template: 'Your average is {value}. With a {markNeeded} on the next test you pass again.'),
+			$this->sentences(
+				template: 'Your next test is {nextTestName} and counts {nextTestWeight} times. It is on {nextTestDueAt}. '
+					.'If you get a {ifLowerMark}, your average is {ifLowerAverage}. '
+					.'If you get a {ifMark}, your average is {ifAverage}. '
+					.'If you get a {ifHigherMark}, your average is {ifHigherAverage}.'
+			),
+		];
+	}//end standingBlocks()
+
+	/**
+	 * Her grades in this subject and how the average is worked out from them.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private function gradeBlocks(): array {
+		return [
+			[
+				'type' => 'collection',
+				'label' => 'Your grades',
+				'collection' => 'studentGrades',
+				'recordField' => 'courseId',
+				'recordKey' => 'courseId',
+				'display' => 'rows',
+				'titleFields' => ['componentLabel'],
+				'overlineDateField' => 'gradedAt',
+				'statusField' => 'value',
+				'sort' => ['field' => 'gradedAt', 'direction' => 'asc'],
+			],
+			$this->sentences(
+				template: 'This is how we work it out: your grades, each as often as it counts, add up to {weightedSum}. '
+					.'Divided by {weightTotal} that is {value}.'
+			),
+		];
+	}//end gradeBlocks()
+
+	/**
+	 * What comes up in this subject: homework and tests, support lessons, a message to the teacher.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private function aheadBlocks(): array {
+		return [
+			// "Wat komt eraan": her homework and tests of this subject, all of them.
+			array_merge(
+				array_diff_key(StudentHomework::ROWS, ['limit' => true]),
+				['label' => 'Coming up', 'recordField' => 'courseId', 'recordKey' => 'courseId']
+			),
+			// "Steunles wiskunde": the coming lessons of this subject's
+			// support lessons for her groups, one sign-up per date.
+			self::SUPPORT_LESSONS,
+			// "Stuur meneer Demir een bericht": to the teacher of this subject.
+			self::MESSAGE_TEACHER,
+		];
+	}//end aheadBlocks()
 
 	/**
 	 * A text block filled from the open subject, its figures written as marks.
