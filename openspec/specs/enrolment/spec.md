@@ -317,6 +317,7 @@ coordinator's queue of applications needing intake scheduling or a decision, cro
 `Enrolment` MUST declare `inschrijvingDate` (nullable date), `volgnummer` (nullable integer) and `locationId` (nullable `$ref Vestiging`) additively. `Enrolment.locationId` is the inschrijving's own vestiging and is independent of any `Cohort.locationId` the pupil is later grouped into (school-and-location-records).
 
 #### Scenario: An inschrijving records its date, volgnummer and vestiging
+<!-- @e2e exclude covered by EnrolmentStatutoryFieldsRegisterTest::testInschrijvingPropertiesAreAdditiveAndNullable (phpunit; the three are declared Enrolment properties, so OpenRegister stores them) -->
 - **GIVEN** an `Enrolment` representing a school inschrijving
 - **WHEN** `inschrijvingDate`, `volgnummer` and `locationId` are set
 - **THEN** all three persist on the `Enrolment` object, independent of the `Cohort` it may later reference
@@ -341,6 +342,7 @@ coordinator's queue of applications needing intake scheduling or a decision, cro
 `Enrolment` MUST declare `leerjaar` (nullable integer, 1 to 8) additively. A combination group (e.g. `Groep 5/6`) is one `Cohort` whose member `Enrolment`s carry different `leerjaar` values; `leerjaar` MUST NOT be parsed from the `Cohort.name` string.
 
 #### Scenario: A combination group carries two leerjaar values across its enrolments
+<!-- @e2e exclude covered by EnrolmentStatutoryFieldsRegisterTest::testSeedFixturesExerciseCombinationGroupLeerjaarSplit (phpunit) -->
 - **GIVEN** a `Cohort` named "Groep 5/6" with two `Enrolment`s referencing it via `cohortId`
 - **WHEN** one `Enrolment.leerjaar` is set to 5 and the other to 6
 - **THEN** both values persist independently on their own `Enrolment` objects, and neither is derived from the `Cohort`'s `name`
