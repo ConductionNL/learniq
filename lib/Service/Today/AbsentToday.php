@@ -82,7 +82,8 @@ final class AbsentToday {
 
 			$pupils = array_replace($pupils, self::pupilsOf(cohort: (array)($group['cohort'] ?? [])));
 			foreach ($lessons as $session) {
-				$found = self::absencesOfLesson(found: $found, group: $group, session: $session);
+				$lesson = self::lessonOf(group: $group, session: $session);
+				$found  = self::withReports(found: self::withMarks(found: $found, lesson: $lesson), lesson: $lesson);
 			}
 		}
 
@@ -123,37 +124,33 @@ final class AbsentToday {
 	}//end pupilsOf()
 
 	/**
-	 * The absent pupils found so far, with those the register and the reports of one lesson add.
+	 * What the register and the absence reports say of one lesson of a group.
 	 *
-	 * @param array<string|int, array<string, mixed>> $found   The pupils found so far, by learner id.
-	 * @param array<string, mixed>                    $group   The group.
-	 * @param array<string, mixed>                    $session The lesson.
+	 * @param array<string, mixed> $group   The group.
+	 * @param array<string, mixed> $session The lesson.
 	 *
-	 * @return array<string|int, array<string, mixed>>
+	 * @return array<string, mixed> `order`, `cohort`, `hour`, `marks` and `reports`.
 	 */
-	private static function absencesOfLesson(array $found, array $group, array $session): array {
-		$lesson = [
-			'order'  => (string)($session['startsAt'] ?? ''),
-			'cohort' => (array)($group['cohort'] ?? []),
-			'hour'   => LessonsToday::hourOf(session: $session),
+	private static function lessonOf(array $group, array $session): array {
+		return [
+			'order'   => (string)($session['startsAt'] ?? ''),
+			'cohort'  => (array)($group['cohort'] ?? []),
+			'hour'    => LessonsToday::hourOf(session: $session),
+			'marks'   => (array)(((array)($group['marks'] ?? []))[self::idOf(row: $session)] ?? []),
+			'reports' => (array)($group['reportRows'] ?? []),
 		];
-		$marks  = (array)(((array)($group['marks'] ?? []))[self::idOf(row: $session)] ?? []);
-		$found  = self::withMarks(found: $found, marks: $marks, lesson: $lesson);
-
-		return self::withReports(found: $found, reports: (array)($group['reportRows'] ?? []), lesson: $lesson);
-	}//end absencesOfLesson()
+	}//end lessonOf()
 
 	/**
 	 * The pupils found, with those the register of a lesson marks absent.
 	 *
 	 * @param array<string|int, array<string, mixed>> $found  The pupils found so far.
-	 * @param array<string|int, mixed>                $marks  The register marks of the lesson by learner id.
-	 * @param array<string, mixed>                    $lesson `order`, `cohort` and `hour`.
+	 * @param array<string, mixed>                    $lesson The lesson, see {@see self::lessonOf()}.
 	 *
 	 * @return array<string|int, array<string, mixed>>
 	 */
-	private static function withMarks(array $found, array $marks, array $lesson): array {
-		foreach ($marks as $learnerId => $mark) {
+	private static function withMarks(array $found, array $lesson): array {
+		foreach ($lesson['marks'] as $learnerId => $mark) {
 			$status = (string)(((array)$mark)['status'] ?? '');
 			if ($status === '' || in_array($status, self::THERE, true) === true || isset($found[$learnerId]) === true) {
 				continue;
@@ -168,14 +165,13 @@ final class AbsentToday {
 	/**
 	 * The pupils found, with those an absence report covers at the hour of a lesson.
 	 *
-	 * @param array<string|int, array<string, mixed>> $found   The pupils found so far.
-	 * @param array<string|int, mixed>                $reports The absence reports by learner id.
-	 * @param array<string, mixed>                    $lesson  `order`, `cohort` and `hour`.
+	 * @param array<string|int, array<string, mixed>> $found  The pupils found so far.
+	 * @param array<string, mixed>                    $lesson The lesson, see {@see self::lessonOf()}.
 	 *
 	 * @return array<string|int, array<string, mixed>>
 	 */
-	private static function withReports(array $found, array $reports, array $lesson): array {
-		foreach ($reports as $learnerId => $report) {
+	private static function withReports(array $found, array $lesson): array {
+		foreach ($lesson['reports'] as $learnerId => $report) {
 			$report = (array)$report;
 			if (self::coversHour(report: $report, hour: $lesson['hour']) === false) {
 				continue;

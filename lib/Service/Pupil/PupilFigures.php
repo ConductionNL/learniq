@@ -136,7 +136,9 @@ class PupilFigures {
 		$closed = self::handedInIds(submissions: $submissions);
 		$open   = [];
 		foreach ($assignments as $assignment) {
-			if (self::isOpenFor(assignment: $assignment, closed: $closed, profileId: $profileId) === false) {
+			if (self::isHomework(assignment: $assignment) === false || isset($closed[self::assignmentId(assignment: $assignment)]) === true
+				|| self::namesPupil(assignment: $assignment, profileId: $profileId) === false
+			) {
 				continue;
 			}
 
@@ -181,28 +183,39 @@ class PupilFigures {
 	}//end handedInIds()
 
 	/**
-	 * Whether a published assignment is homework of hers that she has not handed in.
-	 *
-	 * A test (a part of the curriculum plan, as the weekrooster reads it) is no homework.
+	 * Whether an assignment is published homework: a test (a part of the curriculum plan, as the weekrooster reads it) is none.
 	 *
 	 * @param array<string, mixed> $assignment The assignment.
-	 * @param array<string, true>  $closed     The ids she handed in.
+	 *
+	 * @return bool
+	 */
+	private static function isHomework(array $assignment): bool {
+		return (self::assignmentId(assignment: $assignment) !== '' && (string)($assignment['lifecycle'] ?? '') === 'published'
+			&& (string)($assignment['curriculumPlanComponentId'] ?? '') === '');
+	}//end isHomework()
+
+	/**
+	 * The id of an assignment, from its `id` or else its `uuid`.
+	 *
+	 * @param array<string, mixed> $assignment The assignment.
+	 *
+	 * @return string
+	 */
+	private static function assignmentId(array $assignment): string {
+		return (string)($assignment['id'] ?? ($assignment['uuid'] ?? ''));
+	}//end assignmentId()
+
+	/**
+	 * Whether an assignment names the pupil's profile among its learners.
+	 *
+	 * @param array<string, mixed> $assignment The assignment.
 	 * @param string               $profileId  Her LearnerProfile uuid.
 	 *
 	 * @return bool
 	 */
-	private static function isOpenFor(array $assignment, array $closed, string $profileId): bool {
-		$id = (string)($assignment['id'] ?? ($assignment['uuid'] ?? ''));
-		if ($id === '' || isset($closed[$id]) === true || (string)($assignment['lifecycle'] ?? '') !== 'published') {
-			return false;
-		}
-
-		if ((string)($assignment['curriculumPlanComponentId'] ?? '') !== '') {
-			return false;
-		}
-
+	private static function namesPupil(array $assignment, string $profileId): bool {
 		return ($profileId !== '' && in_array($profileId, (array)($assignment['learnerRefs'] ?? []), true) === true);
-	}//end isOpenFor()
+	}//end namesPupil()
 
 	/**
 	 * When an assignment is due in the school's zone, or null without a readable date.
