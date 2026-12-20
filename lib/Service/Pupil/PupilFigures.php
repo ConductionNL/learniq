@@ -73,39 +73,70 @@ class PupilFigures {
 		DateTimeZone $zone,
 		array $skipScales=[]
 	): array {
-		$bySubject = self::subjectAverages(grades: $grades, skipScales: $skipScales);
-		$average   = self::average(grades: $grades, skipScales: $skipScales);
-		$sufficient = count(array_filter($bySubject, static fn (float $value): bool => $value >= PupilList::INSUFFICIENT_BELOW));
-
+		$bySubject  = self::subjectAverages(grades: $grades, skipScales: $skipScales);
 		$absentDays = (int)($summary['absentDays'] ?? 0);
-		$lateCount  = max((int)($summary['lateCount'] ?? 0), count($lateMarks));
 		$lastLate   = self::lastLate(marks: $lateMarks, zone: $zone);
 
-		$averageLine = '';
-		if ($bySubject !== []) {
-			$averageLine = $l10n->t('%1$s of %2$s subjects sufficient', [(string)$sufficient, (string)count($bySubject)]);
-		}
-
-		$presentLine = $l10n->n('%n day absent', '%n days absent', $absentDays);
-		if ($absentDays === 0) {
-			$presentLine = $l10n->t('No days absent');
-		}
-
-		$lateLine = '';
-		if ($lastLate !== null) {
-			$lateLine = $l10n->t('last on %s', [self::shortDay(date: $lastLate, l10n: $l10n)]);
-		}
-
 		return [
-			'average'        => $average,
-			'averageLine'    => $averageLine,
+			'average'        => self::average(grades: $grades, skipScales: $skipScales),
+			'averageLine'    => self::averageLine(bySubject: $bySubject, l10n: $l10n),
 			'presentPercent' => PupilList::presentPercent(schoolDays: $schoolDays, absentDays: $absentDays),
-			'presentLine'    => $presentLine,
-			'lateCount'      => $lateCount,
-			'lateLine'       => $lateLine,
+			'presentLine'    => self::presentLine(absentDays: $absentDays, l10n: $l10n),
+			'lateCount'      => max((int)($summary['lateCount'] ?? 0), count($lateMarks)),
+			'lateLine'       => self::lateLine(lastLate: $lastLate, l10n: $l10n),
 			'subjects'       => self::subjectRows(bySubject: $bySubject, l10n: $l10n),
 		];
 	}//end of()
+
+	/**
+	 * "3 of 4 subjects sufficient", or empty without subject averages.
+	 *
+	 * @param array<string, float> $bySubject Average per subject.
+	 * @param IL10N                $l10n      Words.
+	 *
+	 * @return string
+	 */
+	private static function averageLine(array $bySubject, IL10N $l10n): string {
+		if ($bySubject === []) {
+			return '';
+		}
+
+		$sufficient = count(array_filter($bySubject, static fn (float $value): bool => $value >= PupilList::INSUFFICIENT_BELOW));
+
+		return $l10n->t('%1$s of %2$s subjects sufficient', [(string)$sufficient, (string)count($bySubject)]);
+	}//end averageLine()
+
+	/**
+	 * "2 days absent", or "No days absent".
+	 *
+	 * @param int   $absentDays Days absent this school year.
+	 * @param IL10N $l10n       Words.
+	 *
+	 * @return string
+	 */
+	private static function presentLine(int $absentDays, IL10N $l10n): string {
+		if ($absentDays === 0) {
+			return $l10n->t('No days absent');
+		}
+
+		return $l10n->n('%n day absent', '%n days absent', $absentDays);
+	}//end presentLine()
+
+	/**
+	 * "last on <day>", or empty when she was never late.
+	 *
+	 * @param DateTimeImmutable|null $lastLate The last day she was late.
+	 * @param IL10N                  $l10n     Words.
+	 *
+	 * @return string
+	 */
+	private static function lateLine(?DateTimeImmutable $lastLate, IL10N $l10n): string {
+		if ($lastLate === null) {
+			return '';
+		}
+
+		return $l10n->t('last on %s', [self::shortDay(date: $lastLate, l10n: $l10n)]);
+	}//end lateLine()
 
 	/**
 	 * Her open homework (board vaartveld/LqDetail "Open huiswerk · leesverslag,
