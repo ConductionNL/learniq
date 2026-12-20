@@ -237,6 +237,9 @@ The system MUST persist `LearniqSettings` (`segment`: `po`/`vo`/`mbo`/`he`/`corp
 - **THEN** the value persists on the `LearniqSettings` object
 
 #### Scenario: An instance with no LearniqSettings object yet defaults safely
+
+<!-- @e2e exclude covered by SegmentFeatureFlagsRegisterTest::testLearniqSettingsIsAFlatSingletonDefaultingToCorporate (phpunit) -->
+
 - **GIVEN** no `LearniqSettings` object has been created
 - **WHEN** the schema's default is read
 - **THEN** `segment` defaults to `corporate`, the no-behaviour-change default for existing customers
@@ -332,12 +335,16 @@ Every `ObjectService::findAll()` call under `lib/` MUST use, as a `filters` key,
 
 #### Scenario: A course with a published lesson can be published
 
+<!-- @e2e exclude covered by CoursePublishGuardTest::testAPublishedLessonLetsTheCoursePublishThroughARegisterFaithfulRead (phpunit) -->
+
 - **GIVEN** a Course `course-7` in tenant `tenant-a` and a published Lesson with `courseId = course-7` and `tenant_id = tenant-a`
 - **WHEN** `CoursePublishGuard` checks the Course's `publish` transition against a store that answers like OpenRegister
 - **THEN** the guard allows the transition
 - **AND** the lookup's filters carry `tenant_id = tenant-a` whole, with no `tenant` key
 
 #### Scenario: A draft lesson, another course's lesson or another tenant's lesson does not count
+
+<!-- @e2e exclude covered by CoursePublishGuardTest::testOnlyAPublishedLessonOfThisCourseAndTenantCounts (phpunit) -->
 
 - **GIVEN** only a draft Lesson on `course-7`, a published Lesson on `course-8` and a published Lesson on `course-7` in `tenant-b`
 - **WHEN** `CoursePublishGuard` checks `course-7` in `tenant-a`
@@ -373,16 +380,25 @@ Every `ObjectService::findAll()` call under `lib/` MUST use, as a `filters` key,
 `SegmentService::currentSegment()` MUST return the segment of the most recently updated `LearniqSettings` row whose value is one of the six known codes. It MUST return `corporate` when no such row exists, when the read throws, or when every row carries an unknown value. The read MUST NOT apply RBAC, because every signed-in user's menu depends on it and the segment code is not personal data.
 
 #### Scenario: No settings record yet
+
+<!-- @e2e exclude covered by SegmentServiceTest::testDefaultsToCorporateWithoutARow (phpunit) -->
+
 - **GIVEN** no `LearniqSettings` object exists
 - **WHEN** the current segment is resolved
 - **THEN** it is `corporate`
 
 #### Scenario: Several rows, the newest wins
+
+<!-- @e2e exclude covered by SegmentServiceTest::testTheNewestRowWins (phpunit) -->
+
 - **GIVEN** a `corporate` row updated on 1 March and a `po` row updated on 27 September
 - **WHEN** the current segment is resolved
 - **THEN** it is `po`
 
 #### Scenario: A failed read does not break the page
+
+<!-- @e2e exclude covered by SegmentServiceTest::testAFailedReadFallsBackAndLogs (phpunit) -->
+
 - **GIVEN** the OpenRegister read throws
 - **WHEN** the current segment is resolved
 - **THEN** it is `corporate` and the failure is logged
@@ -413,11 +429,17 @@ The generated demo register MUST NOT carry a `LearniqSettings` row with a segmen
 The server MUST publish, next to the `segment` initial state, a `chosenSegment` initial state: the stored segment when a `LearniqSettings` row carries a known code AND its `setBy` names an existing Nextcloud user, otherwise `null`. The browser MUST place it at `runtime.workspace.chosenSegment` as one of the six codes or `null`; any other value MUST become `null`. Rows written by the setup wizard name the admin who chose; the generated demo rows name fictional people and therefore MUST NOT count as a choice. A failed read MUST yield `null`, so the page still renders with every menu.
 
 #### Scenario: The wizard stored Company
+
+<!-- @e2e exclude covered by SegmentServiceTest::testARowSetByAnExistingUserIsAChoice, PageControllerTest::testIndexProvidesTheSegmentForASignedInUser, PageControllerTest::testIndexProvidesTheChosenSegment (phpunit) -->
+
 - **GIVEN** the newest `LearniqSettings` row has `segment: corporate` and `setBy: admin`, an existing user
 - **WHEN** a signed-in user opens the app
 - **THEN** the page carries `segment: corporate` and `chosenSegment: corporate`
 
 #### Scenario: Only the generated demo rows exist
+
+<!-- @e2e exclude covered by SegmentServiceTest::testTheGeneratedDemoRowsAreNotAChoice, PageControllerTest::testIndexProvidesTheSegmentForASignedInUser, PageControllerTest::testIndexProvidesTheChosenSegment (phpunit) -->
+
 - **GIVEN** the only `LearniqSettings` rows are the three generated demo rows with `setBy: Voorbeeld Setby 1`, 2 and 3
 - **WHEN** a signed-in user opens the app
 - **THEN** the page carries `segment: corporate` and `chosenSegment: null`

@@ -17,6 +17,9 @@ The system MUST persist `Praktijkopleider`, `BpvPlacement`, `Praktijkovereenkoms
 `BpvPlacement` MUST NOT transition to `confirmed` unless `leerbedrijfVerification.status` is `verified`, enforced by a lifecycle guard (`BpvConfirmationGuard`, an ADR-031 PHP exception).
 
 #### Scenario: Confirmation blocked until the leerbedrijf is verified
+
+<!-- @e2e exclude covered by BpvConfirmationGuardTest::testNonVerifiedStatusesBlockConfirm, BpvConfirmationGuardTest::testVerifiedStatusAllowsConfirm (phpunit) -->
+
 - **GIVEN** a `BpvPlacement` with `leerbedrijfVerification.status` of `unverified`, `pending`, `rejected`, or `expired`
 - **WHEN** a coordinator attempts the `confirm` transition
 - **THEN** `BpvConfirmationGuard` blocks it
@@ -26,11 +29,17 @@ The system MUST persist `Praktijkopleider`, `BpvPlacement`, `Praktijkovereenkoms
 The SBB erkend-leerbedrijf check MUST be a declared `leerbedrijfVerification.provider` config on `BpvPlacement` resolving to `ProvidesLeerbedrijfVerification`. learniq MUST ship exactly one provider, `IntegriqLeerbedrijfVerification`, which delegates the lookup to integriq and implements no SBB wire protocol itself. Another provider MAY be configured in its place. Without integriq the app MUST still work: the check ends `pending` and the placement cannot confirm, not break.
 
 #### Scenario: Verification resolves to a pluggable provider without a bundled adapter
+
+<!-- @e2e exclude covered by BpvLeerbedrijfVerificationHandlerTest::testConfiguredProviderWritesVerifiedResultBack, ProvidesLeerbedrijfVerificationTest::testOnlyTheIntegriqProviderShipsInTheApp (phpunit) -->
+
 - **GIVEN** a `BpvPlacement` with a `leerbedrijfVerification.provider` config naming a custom adapter
 - **WHEN** the config resolves the provider through `ProvidesLeerbedrijfVerification`
 - **THEN** the configured adapter returns the verification result and no SBB wire protocol is implemented inside learniq itself
 
 #### Scenario: The integriq provider is the default
+
+<!-- @e2e exclude covered by BpvLeerbedrijfVerificationHandlerTest::testWithoutANamedProviderTheIntegriqProviderChecksAndFailsClosed (phpunit) -->
+
 - **GIVEN** a `BpvPlacement` with no provider configured
 - **WHEN** the `checkLeerbedrijf` action runs
 - **THEN** `IntegriqLeerbedrijfVerification` handles the check
@@ -63,26 +72,41 @@ The POK MUST carry `parentSignatureRequired`, set by the server when signatures 
 - **AND** once the missing signature is recorded, `isFullySigned` becomes `true` and activation succeeds
 
 #### Scenario: A minor's agreement waits for a parent
+
+<!-- @e2e exclude covered by PokActivationGuardTest::testAMinorsAgreementWaitsForAParent (phpunit) -->
+
 - **GIVEN** a student born 2009-04-30 who signed on 2025-08-22, and signatures from `student`, `school` and `praktijkopleider`
 - **WHEN** the coordinator activates the agreement
 - **THEN** the guard refuses and says a parent or guardian listed on the learner profile also signs
 
 #### Scenario: A listed parent's signature completes it
+
+<!-- @e2e exclude covered by PokActivationGuardTest::testAListedParentsSignatureCompletesIt (phpunit) -->
+
 - **GIVEN** the same agreement and a `parent` signature from a user in the student's `parentIds`
 - **WHEN** the coordinator activates it
 - **THEN** the agreement becomes `active`
 
 #### Scenario: A self-declared parent does not count
+
+<!-- @e2e exclude covered by PokActivationGuardTest::testASelfDeclaredParentDoesNotCount (phpunit) -->
+
 - **GIVEN** the same agreement and a `parent` signature from a user who is not in the student's `parentIds`
 - **WHEN** the coordinator activates it
 - **THEN** the guard refuses
 
 #### Scenario: An adult's agreement needs no parent
+
+<!-- @e2e exclude covered by PokParentSignatureRuleTest::testAnAdultNeedsNoParent, PokActivationGuardTest::testAllThreeRolesSignedAllowsActivation (phpunit) -->
+
 - **GIVEN** a student aged 19 on the day of signing, and the three signatures
 - **WHEN** the coordinator activates the agreement
 - **THEN** it becomes `active`
 
 #### Scenario: An unknown date of birth asks for a parent
+
+<!-- @e2e exclude covered by PokActivationGuardTest::testAnUnknownDateOfBirthAsksForAParent (phpunit) -->
+
 - **GIVEN** a student profile without a date of birth, and the three signatures
 - **WHEN** the coordinator activates the agreement
 - **THEN** the guard refuses and says to record the date of birth when the student is 18 or older
@@ -216,6 +240,8 @@ Server-side resolution of `WerkprocesAssessment.competencyId` MUST look for the 
 
 #### Scenario: A repeated code resolves to the assessment's own dossier
 
+<!-- @e2e exclude covered by CompetencyAttainmentRollupHandlerTest::testARepeatedCodeResolvesToTheAssessmentsOwnDossier (phpunit) -->
+
 - **GIVEN** SBB frameworks with `sourceRef` `90201` and `90302`, each with a Competency coded `B1-K1-W1`
 - **WHEN** a WerkprocesAssessment with `kwalificatiedossierCode: "90302"` and `werkprocesCode: "B1-K1-W1"` is created
 - **THEN** its `competencyId` is the Competency under framework `90302`
@@ -228,6 +254,8 @@ Server-side resolution of `WerkprocesAssessment.competencyId` MUST look for the 
 - **AND** the assessment is saved and confirmable as before
 
 #### Scenario: A code only one framework knows still resolves
+
+<!-- @e2e exclude covered by CompetencyAttainmentRollupHandlerTest::testACodeOnlyOneFrameworkKnowsStillResolves (phpunit) -->
 
 - **GIVEN** no framework carries the assessment's dossier code, and exactly one SBB framework has a Competency coded `B1-K3-W2`
 - **WHEN** a WerkprocesAssessment with `werkprocesCode: "B1-K3-W2"` is created
@@ -250,6 +278,9 @@ A student's realised BPV hours MUST be stored per ISO week on a `BpvHourWeek` re
 - @e2e tests/e2e/trainer-flows.spec.ts
 
 #### Scenario: The trainer corrects it, and both numbers stay
+
+<!-- @e2e exclude covered by PortalHourWeekApprovalTest::testACorrectionKeepsWhatTheStudentEntered (phpunit) -->
+
 - GIVEN Daan submitted 32 hours and left two hours early on the Thursday
 - WHEN Karin approves 30 with a note
 - THEN `hoursSubmitted` is still 32, `hoursApproved` is 30, `lifecycle` is `corrected` and the note is stored
@@ -281,6 +312,9 @@ A placement MAY state `agreedHours`. Where it does, the portal and learniq's own
 A placement MUST carry `hoursWaitingTotal` (the hours submitted on its weeks that are still `submitted`) and `hoursReturnedTotal` (the hours submitted on its `rejected` weeks less what was approved of them) next to `hoursApprovedTotal`, recomputed by the server whenever one of its weeks is written and written only when one of the three moved. The student's hours page MUST open with a `kpi` block with `display: segmented` over her placement: approved, waiting and sent back, against `agreedHours`. The school MUST have its own list of weeks of hours (`/bpv/hours`) and the placement's detail page MUST list its weeks. Design of record: school-design `esdoornveen/preview/MijnLijst.png` ("96 uur goedgekeurd, 16 uur wacht, 8 uur teruggestuurd, nog 360 uur").
 
 #### Scenario: Milan's bar reads the board's numbers
+
+<!-- @e2e exclude covered by HourWeekListenersTest::testWaitingAndReturnedHoursAreKeptBesideTheApprovedOnes, VocationalCollegeExampleSetTest::testTheEsdoornveenStoryIsInTheSet (phpunit) -->
+
 - GIVEN Milan de Groot's placement with weeks 36 to 39 approved at 24 hours, 16 hours of week 40 waiting and 8 hours of week 40 sent back
 - WHEN a week of his is written
 - THEN the placement holds 96 approved, 16 waiting and 8 returned hours, against 480 agreed
@@ -301,12 +335,16 @@ When `checkLeerbedrijf` runs, the system MUST look the company up by `trainingCo
 
 #### Scenario: A recognised company
 
+<!-- @e2e exclude covered by IntegriqLeerbedrijfVerificationTest::testARecognisedCompanyIsVerified, BpvLeerbedrijfVerificationHandlerTest::testConfiguredProviderWritesVerifiedResultBack, BpvConfirmationGuardTest::testVerifiedStatusAllowsConfirm (phpunit) -->
+
 - **GIVEN** a placement at a company with KVK number 12345678 that SBB recognises until 2027-08-31
 - **WHEN** the coordinator runs "Leerbedrijf controleren"
 - **THEN** the placement stores status `verified`, the erkenningsnummer and end date 2027-08-31
 - **AND** the coordinator can confirm the placement
 
 #### Scenario: A company SBB does not recognise
+
+<!-- @e2e exclude covered by IntegriqLeerbedrijfVerificationTest::testAnUnlistedCompanyIsRejectedAndAnEndedRecognitionExpired, BpvLeerbedrijfVerificationHandlerTest::testRejectedResultIsWrittenBackWithoutTransition, BpvConfirmationGuardTest::testNonVerifiedStatusesBlockConfirm (phpunit) -->
 
 - **GIVEN** a placement at a company SBB does not list
 - **WHEN** the check runs
@@ -317,6 +355,8 @@ When `checkLeerbedrijf` runs, the system MUST look the company up by `trainingCo
 When integriq is not installed, has no token configured or has no SBB source, the check MUST store status `pending` with a reason that names what is missing, and the placement MUST NOT confirm.
 
 #### Scenario: integriq has no SBB source
+
+<!-- @e2e exclude covered by IntegriqLeerbedrijfVerificationTest::testIntegriqWithoutAnSbbSourceIsPendingWithTheReason, BpvLeerbedrijfVerificationHandlerTest::testWithoutANamedProviderTheIntegriqProviderChecksAndFailsClosed, BpvConfirmationGuardTest::testNonVerifiedStatusesBlockConfirm (phpunit) -->
 
 - **GIVEN** integriq is installed without an SBB source
 - **WHEN** the check runs
@@ -349,6 +389,9 @@ The trainer's `createWerkprocesAssessment` action MUST declare `draftSchema` nam
 The portal action `signPraktijkovereenkomst` MUST accept a session at `minTrust: low` and MUST post to learniq's own endpoint, because only a forwarded request carries the assertion that names the session's assurance. The endpoint MUST take the signer from the assertion's claim and MUST write `signerId`, `signerRole`, `signedAt`, `method` and `assuranceLevel` itself; a value sent for any of them MUST be replaced.
 
 #### Scenario: A trainer who signed in from her invitation signs
+
+<!-- @e2e exclude covered by PortalPokSigningTest::testAnInvitedTrainerSignsAndTheRowSaysBasic (phpunit) -->
+
 - GIVEN Karin signed in without eHerkenning, so her session is `low`
 - WHEN she signs the praktijkovereenkomst of her own student
 - THEN the signature is stored with `assuranceLevel: basic` and her own praktijkopleider record as signer
@@ -361,6 +404,9 @@ The portal action `signPraktijkovereenkomst` MUST accept a session at `minTrust:
 - @e2e exclude asserted on the real payload against the shipped schema fragment
 
 #### Scenario: Another student's agreement is refused
+
+<!-- @e2e exclude covered by PortalPokSigningTest::testAnotherStudentsAgreementIsRefused (phpunit) -->
+
 - GIVEN a placement whose praktijkopleider is somebody else
 - WHEN Karin signs it
 - THEN the signature is refused and nothing is written
@@ -371,12 +417,18 @@ The portal action `signPraktijkovereenkomst` MUST accept a session at `minTrust:
 `bpv_pok_min_assurance` MUST be read on every signature and MUST default to `basic`. A signature whose assurance is below the configured floor MUST be refused, and the refusal MUST name the level required.
 
 #### Scenario: A school that demands substantial
+
+<!-- @e2e exclude covered by PortalPokSigningTest::testASchoolMayStillDemandEherkenning (phpunit) -->
+
 - GIVEN `bpv_pok_min_assurance` is `substantial`
 - WHEN Karin signs from a session at `basic`
 - THEN the signature is refused, and the answer names `substantial` as what is required
 - @e2e tests/e2e/trainer-flows.spec.ts
 
 #### Scenario: The default school
+
+<!-- @e2e exclude covered by PortalPokSigningTest::testTheDefaultAndAnUnknownFloorReadAsBasic (phpunit) -->
+
 - GIVEN the setting was never written
 - WHEN Karin signs from a session at `basic`
 - THEN the signature is stored
@@ -398,6 +450,9 @@ The portal action `createWerkprocesAssessment` MUST accept a session at `minTrus
 - @e2e exclude covered by PortalWerkprocesControllerTest::testAForgedAssertionIsRefused, which runs the real verifier
 
 #### Scenario: Another trainer's placement is refused
+
+<!-- @e2e exclude covered by PortalWerkprocesAssessmentTest::testOnlyHerOwnPlacementIsAccepted (phpunit) -->
+
 - GIVEN a placement whose praktijkopleider is somebody else
 - WHEN Karin submits an assessment for it
 - THEN it is refused and nothing is written
@@ -407,16 +462,25 @@ The portal action `createWerkprocesAssessment` MUST accept a session at `minTrus
 Every werkproces assessment written from the portal MUST carry `assessorId`, `assessorName`, `assessorCompany`, `assessorCompanyKvkNumber` and `assuranceLevel`. The server MUST copy the four identity values from the `Praktijkopleider` record the assertion's subject resolves to, and MUST write `assuranceLevel` from the session: `basic` for a `low` session, `substantial` for a `substantial` one, `high` for `high`. A value a client sends for any of them MUST be dropped. `assuranceLevel` MUST use the same vocabulary as `PokSignature.assuranceLevel`.
 
 #### Scenario: The row says who assessed, for which company
+
+<!-- @e2e exclude covered by PortalWerkprocesAssessmentTest::testAnInvitedTrainerMayAssessAndTheRowSaysWho (phpunit) -->
+
 - GIVEN Karin Smit of Installatiebedrijf Van Dam, KvK 12345678
 - WHEN she submits an assessment
 - THEN the stored row names her, her company and its KvK number
 
 #### Scenario: A client cannot dress up its own evidence
+
+<!-- @e2e exclude covered by PortalWerkprocesAssessmentTest::testAClientCannotDressUpItsOwnEvidence (phpunit) -->
+
 - GIVEN a submit that sends another assessor, another company and `assuranceLevel: high`
 - WHEN the server stores it
 - THEN the row names the assertion's trainer and the assurance her session reached
 
 #### Scenario: The stored row passes the shipped schema
+
+<!-- @e2e exclude covered by PortalWerkprocesAssessmentTest::testTheStoredRowPassesTheRealSchema (phpunit) -->
+
 - GIVEN an assessment as the endpoint stores it
 - WHEN it is validated against the shipped `werkproces-assessment` fragment
 - THEN it is accepted, and the same row with an invented assurance is refused
@@ -426,6 +490,9 @@ Every werkproces assessment written from the portal MUST carry `assessorId`, `as
 `bpv_assessment_min_assurance` MUST set the lowest assurance a school accepts for a werkproces assessment, defaulting to `basic`. A submit below the floor MUST be refused before anything is written, and the answer MUST name the level required. An unknown value MUST read as `basic`, never as a stricter floor a school did not set.
 
 #### Scenario: A school that demands eHerkenning
+
+<!-- @e2e exclude covered by PortalWerkprocesAssessmentTest::testASchoolMayStillDemandEherkenning (phpunit) -->
+
 - GIVEN `bpv_assessment_min_assurance` is `substantial`
 - WHEN a trainer on a `low` session submits
 - THEN the submit is refused, says `substantial` is required, and writes nothing
@@ -441,6 +508,9 @@ A `bpv-placement` MUST carry a phase derived from its company, POK signatures, p
 - **THEN** the placement moves to running without anyone dragging it
 
 #### Scenario: Late in words
+
+<!-- @e2e exclude covered by PlacementPhaseTest::testAPlacementWithoutACompanyIsSearchingAndLateInWeeks (phpunit) -->
+
 - **GIVEN** a placement still searching two weeks after the BPV period began
 - **WHEN** the board shows its card
 - **THEN** the card reads "2 weken te laat"
@@ -469,6 +539,9 @@ The BPV-begeleider view of Today MUST show her First today (a student without a 
 A `bpv-hour-week` MUST hold day lines with date, start and end time, break, hours, description, work process codes and an optional photo, and its submitted hours MUST be the sum of its day lines. A day line's date MUST fall inside the week, and its hours MUST be the time between start and end minus the break.
 
 #### Scenario: Monday 08.00 to 16.30 with 30 minutes break
+
+<!-- @e2e exclude covered by HourWeekListenersTest::testAWeekOfDaysIsTheSumOfItsDays (phpunit) -->
+
 - **GIVEN** Milan's week 41
 - **WHEN** he writes Monday 5 October from 08.00 to 16.30 with 30 minutes break
 - **THEN** the day reads 8 hours and the week's submitted hours include them
@@ -485,6 +558,9 @@ When a praktijkopleider returns a week, she MUST name one of its days and write 
 - @e2e tests/e2e/portal-design/esdoornveen.spec.ts
 
 #### Scenario: A return without a question
+
+<!-- @e2e exclude covered by PortalHourWeekApprovalTest::testAReturnWithoutItsDayOrQuestionIsRefused (phpunit) -->
+
 - **GIVEN** a submitted week
 - **WHEN** the trainer returns it with no day or no question
 - **THEN** the return is refused in words
@@ -512,11 +588,15 @@ A coordinator MUST be able to create a `BpvPlacement` that names the learner (`l
 
 #### Scenario: A placement without a company is refused for the leerbedrijf check
 
+<!-- @e2e exclude covered by BpvCompanyNamedGuardTest::testAPlacementWithoutACompanyIsRefusedNamingBoth (phpunit) -->
+
 - **GIVEN** a placement for Noor that is still looking for a company, saved without a training company name or KvK number
 - **WHEN** a coordinator sends it to the leerbedrijf check (`checkLeerbedrijf`)
 - **THEN** the transition is refused, naming the training company and its KvK number
 
 #### Scenario: A company without its KvK number is refused for the leerbedrijf check
+
+<!-- @e2e exclude covered by BpvCompanyNamedGuardTest::testACompanyWithoutItsKvkNumberIsRefused (phpunit) -->
 
 - **GIVEN** a placement naming "Bakker Techniek BV" without a KvK number
 - **WHEN** a coordinator sends it to the leerbedrijf check
@@ -527,6 +607,8 @@ A coordinator MUST be able to create a `BpvPlacement` that names the learner (`l
 A school coach MUST be able to record a `BpvVisitReport` for a placement with the date, the kind of visit (`voortgangsbezoek`, `tussentijds-gesprek`, `eindgesprek` or `incident`), the people present by role and name, a narrative and the agreed action points. Finalizing the report MUST move it from `draft` to `finalized`.
 
 #### Scenario: A coach records a three-way conversation
+
+<!-- @e2e exclude covered by SupportRequestAndVisitReportRegisterTest::testACoachRecordsAThreeWayConversation (phpunit) -->
 
 - **GIVEN** an active placement of Jesse at Van Dijk Machinebouw
 - **WHEN** his school coach records a `tussentijds-gesprek` on 13 October with Jesse, his workplace supervisor and herself present, a narrative and two action points, and finalizes it

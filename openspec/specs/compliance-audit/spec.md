@@ -200,6 +200,8 @@ When a learner finishes a mandatory compliance lesson, the system MUST ask the l
 
 #### Scenario: A learner who has not finished cannot sign
 
+<!-- @e2e exclude covered by AttestationSigningGuardTest::testALearnerWhoHasNotFinishedCannotSign (phpunit) -->
+
 - **GIVEN** a learner with no completion statement for the lesson
 - **WHEN** the learner tries to sign the attestation
 - **THEN** the signing is refused with a message that the lesson is not completed yet

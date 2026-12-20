@@ -352,6 +352,9 @@ source `ItemBank`), `drawCount` (integer ≥ 1), and MAY declare `subjectTags` a
 `variantGroupId` in a single drawn set.
 
 #### Scenario: A random-draw assessment draws the configured number of items from the filtered pool
+
+<!-- @e2e exclude covered by AssessmentDrawResolverTest::testRandomDrawDrawsConfiguredCountFromFilteredPool (phpunit) -->
+
 - **GIVEN** an `ItemBank` with 10 `published` items tagged `subjectTags: ["algebra"]` and an `Assessment`
   with `itemSelectionMode: random-draw`, `itemPoolConfig: {itemBankId, drawCount: 5, subjectTags:
   ["algebra"]}`
@@ -359,6 +362,9 @@ source `ItemBank`), `drawCount` (integer ≥ 1), and MAY declare `subjectTags` a
 - **THEN** exactly 5 items are drawn, each `published` and tagged `algebra`
 
 #### Scenario: A drawn set never includes two items from the same variant group
+
+<!-- @e2e exclude covered by AssessmentDrawResolverTest::testDrawnSetNeverIncludesTwoItemsFromTheSameVariantGroup (phpunit) -->
+
 - **GIVEN** an `ItemBank` where items A and B share `variantGroupId: "v1"`
 - **WHEN** a random draw resolves a set that would otherwise include both A and B
 - **THEN** at most one of A or B is included in the drawn set
@@ -379,6 +385,9 @@ booleans that apply regardless of `itemSelectionMode` (`fixed` or `random-draw`)
 <!-- @e2e tests/e2e/spec-coverage/assessment-item-pools-and-analysis.spec.ts -->
 
 #### Scenario: A pinned distractor never moves when answer options shuffle
+
+<!-- @e2e exclude covered by AssessmentDrawResolverTest::testFixedSimpleChoiceNeverMovesWhenAnswerOptionsShuffle (phpunit) -->
+
 - **GIVEN** a choice item whose `qtiBody` marks one `simpleChoice` as `fixed`
 - **WHEN** `shuffleAnswerOptions` is true and the item is drawn into an attempt
 - **THEN** the fixed choice's position in `drawnItemRefs[].optionOrder` is unchanged relative to `qtiBody`'s
@@ -445,6 +454,9 @@ per matching row, not a group-by over elements of the nested `AssessmentResult.r
 correlation/variance formula.
 
 #### Scenario: An item's statistics remain null below the minimum sample
+
+<!-- @e2e exclude covered by ItemAnalysisServiceTest::testItemStatisticsInsufficientDataBelowMinimumSample (phpunit) -->
+
 - **GIVEN** an `Item` referenced by only 12 `graded` `AssessmentResult`s for a given `Assessment`
 - **WHEN** `ItemStatistics` for that `(itemId, assessmentId)` is computed
 - **THEN** `pValue`, `itemTotalCorrelation`, and `distractorAnalysis` are `null` and `insufficientData` is
@@ -469,6 +481,9 @@ The system SHALL compute `AssessmentReliability.cronbachAlpha` for an `Assessmen
 `ItemAnalysisRecomputeHandler`, never set directly by any client request.
 
 #### Scenario: Reliability is null until 30 graded attempts exist
+
+<!-- @e2e exclude covered by ItemAnalysisServiceTest::testReliabilityInsufficientDataBelowMinimumSample (phpunit) -->
+
 - **GIVEN** an `Assessment` with 22 `graded` `AssessmentResult`s
 - **WHEN** `AssessmentReliability` for that assessment is inspected
 - **THEN** `cronbachAlpha` is `null` and `insufficientData` is `true`
@@ -648,11 +663,15 @@ MUST refuse a second hand-in with 409.
 
 #### Scenario: A test outside its window cannot be started
 
+<!-- @e2e exclude covered by PortalAttemptServiceTest::testATestOutsideItsWindowIsNotAvailable (phpunit) -->
+
 - **GIVEN** a published test whose `availableFrom` is tomorrow
 - **WHEN** an enrolled pupil starts it through the portal
 - **THEN** the response is 403 `not_available` and no attempt is created
 
 #### Scenario: The access code is required
+
+<!-- @e2e exclude covered by PortalAttemptServiceTest::testTheAccessCodeIsRequired (phpunit) -->
 
 - **GIVEN** a test with an access code
 - **WHEN** the pupil starts it without the code, or with a wrong one
@@ -666,6 +685,8 @@ MUST refuse a second hand-in with 409.
 - **THEN** the response is 403 `not_available`
 
 #### Scenario: Extra time moves the deadline
+
+<!-- @e2e exclude covered by PortalAttemptServiceTest::testExtraTimeMovesTheDeadline (phpunit) -->
 
 - **GIVEN** a 30 minute test and an active 25% extra-time accommodation for the pupil
 - **WHEN** the pupil starts at 09:00
@@ -695,6 +716,8 @@ pass-mark test) and per item the prompt, the pupil's answer, the score and the m
 correct answer.
 
 #### Scenario: A graded attempt waits for the published grade
+
+<!-- @e2e exclude covered by PortalResultReaderTest::testNothingIsShownBeforeRelease, PortalResultReaderTest::testAPublishedGradeReleasesTheResult (phpunit) -->
 
 - **GIVEN** a graded attempt whose GradeEntry is still `concept`
 - **WHEN** the pupil asks for the result
@@ -745,6 +768,8 @@ stamp null and MUST NOT stop the create. Both properties MUST be `readOnly`.
 - **AND** its options are `simpleChoice` elements
 
 #### Scenario: A Moodle quiz question becomes a QTI 2.1 item
+
+<!-- @e2e exclude covered by MoodleQuizQuestionMapperTest::testAMappedQuestionIsLabelledQti21 (phpunit) -->
 
 - **GIVEN** a Moodle multiple-choice question in a course package
 - **WHEN** the question is mapped to an Item
@@ -820,12 +845,16 @@ An attempt a learner starts or saves through the app, not the portal, MUST be he
 
 #### Scenario: Answers after the deadline are not saved
 
+<!-- @e2e exclude covered by AssessmentAttemptTimeLimitListenerTest::testAnswersAfterTheDeadlineAreNotSaved, AssessmentAttemptTimeLimitListenerTest::testAnswersInsideTheGraceOrExtraTimeAreSaved (phpunit) -->
+
 - **GIVEN** a 30-minute test and an attempt started at 09:00
 - **WHEN** the learner saves changed answers at 09:30:31
 - **THEN** the save goes through with the answers that were stored
 - **AND** at 09:30:20, or at 09:44 with 50 percent extra time, the changed answers are saved
 
 #### Scenario: A late hand-in keeps the answers given in time
+
+<!-- @e2e exclude covered by AssessmentAttemptTimeLimitListenerTest::testALateHandInKeepsTheAnswersGivenInTime, AssessmentAttemptTimeLimitListenerTest::testScoringALateHandInKeepsTheScores (phpunit) -->
 
 - **GIVEN** the same attempt, still in progress at 09:40
 - **WHEN** the learner hands it in with changed answers
@@ -945,6 +974,8 @@ The scoring page MUST show one open question at a time, with every submitted att
 For an assessment with `itemSelectionMode: random-draw`, the server MUST draw the items for each attempt on its own, so two learners starting the same assessment MUST be able to receive different sets of items. Each set MUST be stored in that attempt's `drawnItemRefs`.
 
 #### Scenario: Two learners start the same random-draw test
+
+<!-- @e2e exclude covered by AssessmentDrawResolverTest::testTwoLearnersEachGetTheirOwnDraw (phpunit) -->
 
 - **GIVEN** an assessment that draws 5 items from a pool of 20 published items
 - **WHEN** two learners each start an attempt

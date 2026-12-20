@@ -159,6 +159,8 @@ A `LearnerProfile` MUST carry `jobTitle`, `hrSource` and `hrSyncedAt`. When `hrS
 
 #### Scenario: hr edits an HR-fed department
 
+<!-- @e2e exclude covered by HrProfileListenersTest::testHrCannotChangeAnHrFedDepartment (phpunit) -->
+
 - **GIVEN** a profile with `hrSource: afas`
 - **WHEN** an hr user changes its `department` in learniq
 - **THEN** the save is refused with a message that the department comes from AFAS
@@ -181,11 +183,15 @@ When `department`, `roles` or `jobTitle` changes on a `LearnerProfile`, the syst
 
 #### Scenario: Someone moves to a department in scope
 
+<!-- @e2e exclude covered by HrProfileListenersTest::testAScopeChangeReRunsTheAssignmentForThatPerson, RegulationAssignPersonTest::testANewColleagueIsEnrolledInHerDepartmentsCourse (phpunit) -->
+
 - **GIVEN** the same regulation and a person in Facilitair without that enrolment
 - **WHEN** the HR feed moves the person to Spooronderhoud
 - **THEN** the person is enrolled in the mandatory course
 
 #### Scenario: A replayed feed creates no duplicates
+
+<!-- @e2e exclude covered by RegulationAssignPersonTest::testAReplayCreatesNoDuplicates (phpunit) -->
 
 - **GIVEN** a person already enrolled through the regulation
 - **WHEN** the HR feed writes the same department again

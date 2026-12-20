@@ -156,6 +156,8 @@ compliant/green unless `verified: true`.
 
 #### Scenario: The disclosure page lists every Hermiq-governed feature with its locality verdict
 
+<!-- @e2e exclude covered by AiProcessingDisclosureControllerTest::testComposesHermiqFeatureAvgCarrierAndLocalityVerdict (phpunit) -->
+
 - **GIVEN** Hermiq is installed with the `assessment-ai-proctor-review` feature registered
 - **WHEN** any signed-in user opens the AI processing disclosure page
 - **THEN** the feature is listed with its DPO/lifecycle state, its AVG processing-activity fields, and its locality verdict badge

@@ -73,11 +73,17 @@ maximum 12 — "up to one-year exclusion" per source 6597 / story 10070), and `s
 Enforced by `FraudCaseDecisionGuard` (an ADR-031 lifecycle-guard exception).
 
 #### Scenario: Decide blocked without a verdict and rationale
+
+<!-- @e2e exclude covered by FraudCaseDecisionGuardTest::testMissingVerdictOrRationaleBlocks (phpunit) -->
+
 - **GIVEN** a `FraudCase` in `heard` with no `verdict`/`decisionRationale` supplied
 - **WHEN** an exam-board member attempts `decide`
 - **THEN** `FraudCaseDecisionGuard` blocks the transition
 
 #### Scenario: A fraud-proven verdict requires a capped sanction
+
+<!-- @e2e exclude covered by FraudCaseDecisionGuardTest::testFraudProvenWithoutSanctionBlocks, FraudCaseDecisionGuardTest::testFraudProvenWithSanctionDurationOverCapBlocks, FraudCaseDecisionGuardTest::testEverySanctionBoundary (phpunit) -->
+
 - **GIVEN** a `FraudCase` in `heard` with `verdict: fraud-proven` and `decisionRationale` set, but no
   sanction fields
 - **WHEN** `decide` is attempted
@@ -92,6 +98,9 @@ declarative `x-openregister-calculations` expression (this register's calculatio
 precedent only for `today()` comparisons, not date arithmetic).
 
 #### Scenario: Deciding a case stamps the appeal deadline
+
+<!-- @e2e exclude covered by FraudCaseAppealDeadlineActionTest::testDecidedAtAndAppealDeadlineEndUpOnTheSavedObject (phpunit) -->
+
 - **GIVEN** a `FraudCase` in `heard` with a valid decision payload
 - **WHEN** `decide` succeeds
 - **THEN** `decidedAt` is set to the current time and `appealDeadline` is stamped at `decidedAt` plus the school's appeal term, 42 days by default
@@ -150,12 +159,18 @@ reject, schedule hearing, record hearing held, decide, dismiss) and the internal
 - **THEN** the request is denied (fail-closed)
 
 #### Scenario: The accused learner reads the case without its internals
+
+<!-- @e2e exclude covered by ExamCaseInternalsWithheldTest::testTheAccusedReadsTheCaseWithoutItsInternals (phpunit) -->
+
 - **GIVEN** the accused learner, who has object-level read access to their own `FraudCase`
 - **WHEN** they read the object through the OpenRegister object API
 - **THEN** the response carries the allegation, the verdict and the appeal deadline
 - **AND** it carries no `hearingRecords`, `decisionRationale` or sanction fields
 
 #### Scenario: The reporter reads the case without its internals
+
+<!-- @e2e exclude covered by ExamCaseInternalsWithheldTest::testTheReporterReadsTheCaseWithoutItsInternals (phpunit) -->
+
 - **GIVEN** the instructor who reported the case
 - **WHEN** they read the object
 - **THEN** the response carries no `hearingRecords`, `decisionRationale` or sanction fields
@@ -247,11 +262,15 @@ A `FraudCase` MUST start in `reported`. Staff MUST be able to schedule the heari
 
 #### Scenario: A hearing is scheduled and held
 
+<!-- @e2e exclude covered by FraudCaseHearingGuardTest::testAHearingIsScheduledAndThenHeld (phpunit) -->
+
 - **GIVEN** a fraud case in `reported`
 - **WHEN** an exam board member schedules the hearing for 14 March and later records that it was held
 - **THEN** the case moves to `hearing-scheduled` with that `hearingDate`, and then to `heard`
 
 #### Scenario: A hearing without a date
+
+<!-- @e2e exclude covered by FraudCaseHearingGuardTest::testAHearingWithoutADateIsRefusedInWords (phpunit) -->
 
 - **GIVEN** a fraud case in `reported`
 - **WHEN** an exam board member schedules the hearing without a date

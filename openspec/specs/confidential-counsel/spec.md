@@ -9,11 +9,17 @@ Give a school's confidential counsellor (vertrouwenspersoon) a place for case no
 The register MUST declare the scope `confidential-counsellors` next to the eight existing groups, so OpenRegister provisions it. `DashboardRoleService::GROUP_BACKED_ROLES` MUST map the role `confidential-counsellor` to it, ranked below every staff role and above `guardian`.
 
 #### Scenario: A teacher who is also the vertrouwenspersoon keeps the teacher view
+
+<!-- @e2e exclude covered by DashboardRoleServiceTest::testTeacherWhoIsAlsoConfidentialCounsellorKeepsTheTeacherRole (phpunit) -->
+
 - **GIVEN** a user in `instructors` and in `confidential-counsellors`
 - **WHEN** the primary role is resolved
 - **THEN** it is `instructor`, and `isConfidentialCounsellor()` is true
 
 #### Scenario: An external vertrouwenspersoon is not a learner
+
+<!-- @e2e exclude covered by DashboardRoleServiceTest::testConfidentialCounsellorOnlyResolvesToItsOwnRole (phpunit) -->
+
 - **GIVEN** a user whose only learniq group is `confidential-counsellors`
 - **WHEN** the primary role is resolved
 - **THEN** it is `confidential-counsellor`

@@ -103,6 +103,8 @@ submitted availability.
 
 #### Scenario: Conflict-free generation from sign-ups and availability
 
+<!-- @e2e exclude covered by ConferenceScheduleGeneratorTest::testConflictFreeGenerationAcrossTeachersAndSignups (phpunit) -->
+
 - **GIVEN** a `ConferenceRound` with submitted `TeacherAvailability` for 3 teachers and 20 submitted
   `ConferenceSignup`s each requesting 1–3 of those teachers
 - **WHEN** the round transitions to `generate`
@@ -112,6 +114,8 @@ submitted availability.
   could not be met
 
 #### Scenario: Republish after a last-minute cancellation does not disturb confirmed slots
+
+<!-- @e2e exclude covered by ConferenceScheduleGeneratorTest::testRegenerateAfterCancellationFreesExactlyThatSignupsMinutes (phpunit) -->
 
 - **GIVEN** a `scheduled` round with some `confirmed` `ConferenceSlot`s and one `ConferenceSignup`
   that just moved to `cancelled`, freeing its teacher's slot
@@ -222,11 +226,17 @@ When a round with direct booking moves to `booking-open` (`open-booking`, or `cr
 - **THEN** no free slot is written for that teacher and the failure is logged
 
 #### Scenario: A teacher of a group without invited pupils offers nobody a time
+
+<!-- @e2e exclude covered by ConferenceFreeSlotGeneratorTest::testATaughtGroupWithoutInvitedPupilsOffersNobody (phpunit) -->
+
 - **GIVEN** a direct round where none of the invited pupils is in the group the teacher teaches
 - **WHEN** booking opens
 - **THEN** the teacher's free slots name no pupil who may book them
 
 #### Scenario: Running it again adds only what is missing
+
+<!-- @e2e exclude covered by ConferenceFreeSlotGeneratorTest::testRunningAgainAddsOnlyWhatIsMissing (phpunit) -->
+
 - **GIVEN** free slots that already exist
 - **WHEN** the teacher runs `create-free-slots`
 - **THEN** no time is written twice
