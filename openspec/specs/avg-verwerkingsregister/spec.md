@@ -276,6 +276,8 @@ A schema's processing block MUST be able to declare `reviewIntervalMonths` and `
 
 #### Scenario: A purpose with a yearly review
 
+<!-- @e2e exclude covered by ProcessingActivityCatalogueTest::testEveryPurposeNamesAnIntervalAndANextReviewDate (phpunit) -->
+
 - **GIVEN** a schema whose processing block declares `reviewIntervalMonths: 12` and a `nextReviewAt`
 - **WHEN** learniq registers that processing purpose
 - **THEN** the registered purpose carries the review interval and the next review date

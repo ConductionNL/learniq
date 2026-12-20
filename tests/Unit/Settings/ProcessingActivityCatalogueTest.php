@@ -301,4 +301,26 @@ class ProcessingActivityCatalogueTest extends TestCase {
 		$this->assertArrayNotHasKey('ProcessingActivity', $schemas, 'Learniq MUST NOT define a ProcessingActivity schema — the entity is OR-PA-1');
 
 	}//end testNoLearniqProcessingExportEndpointExists()
+	/**
+	 * Every registered purpose that declares a review carries a yearly interval and a dated next review.
+	 *
+	 * @return void
+	 */
+	public function testEveryPurposeNamesAnIntervalAndANextReviewDate(): void {
+		$declared = 0;
+		foreach (($this->config['components']['schemas'] ?? []) as $name => $schema) {
+			$processing = $schema['x-openregister-processing'] ?? null;
+			if (is_array($processing) === false || array_key_exists('reviewIntervalMonths', $processing) === false) {
+				continue;
+			}
+
+			$declared++;
+			$this->assertSame(12, $processing['reviewIntervalMonths'], "$name MUST review yearly");
+			$this->assertMatchesRegularExpression('/^\d{4}-\d{2}-\d{2}$/', (string) ($processing['nextReviewAt'] ?? ''), "$name MUST carry a dated nextReviewAt");
+		}
+
+		$this->assertGreaterThanOrEqual(11, $declared, 'at least the eleven catalogue activities declare a review');
+
+	}//end testEveryPurposeNamesAnIntervalAndANextReviewDate()
+
 }//end class

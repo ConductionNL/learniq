@@ -23,6 +23,8 @@ The `scholiq` register's `configuration.roles` array SHALL declare a single `rea
 - **AND** this is the deliberate fix for the lateral-disclosure risk a blanket `learners: read` grant would have created (any learner reading any other learner's grades) — see design.md's Residual Exposure section for how a learner is meant to reach their OWN `GradeEntry` instead
 
 #### Scenario: Delete is admin-only by omission, not by an explicit rule
+
+<!-- @e2e exclude covered by RbacGroupsRegisterTest::testTheRegisterCascadeGrantsNoDeleteAndNamesNoLearnerGroup (phpunit) -->
 - **GIVEN** the register's `authorization` block declares only the `read-write` role assignment, with no `delete` key
 - **WHEN** a user who is not in the `admin` group and is not the object owner attempts to delete a Tier-2 object
 - **THEN** the delete is refused, because `PermissionHandler::hasGroupPermission()` denies any action not explicitly listed once a schema's `authorization` block is non-empty
