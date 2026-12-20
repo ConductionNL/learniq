@@ -299,16 +299,8 @@ class CredentialIssuanceHandler implements IEventListener {
 	 * @spec openspec/specs/certification/spec.md#requirement-an-issued-certificate-carries-a-signed-europass-form
 	 */
 	private function resolveIssuerName(string $tenantId): string {
-		$schools = $this->objectService->findAll(
-			[
-				'filters' => [
-					'register' => self::LEARNIQ_REGISTER,
-					'schema' => 'school',
-					'tenant_id' => $tenantId,
-				],
-				'limit' => 1,
-			]
-		);
+		$filters = ['register' => self::LEARNIQ_REGISTER, 'schema' => 'school', 'tenant_id' => $tenantId];
+		$schools = $this->objectService->findAll(['filters' => $filters, 'limit' => 1]);
 
 		if (empty($schools) === true) {
 			return '';

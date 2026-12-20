@@ -421,17 +421,8 @@ class PeerReviewAllocationService implements PeerReviewAllocationServiceInterfac
 	 * @spec openspec/specs/assignments/spec.md#scenario-re-running-allocation-is-idempotent
 	 */
 	private function fetchExistingReviews(string $assignmentId): array {
-		$results = $this->objectService->findAll(
-			config: [
-				'filters' => [
-					'register' => self::LEARNIQ_REGISTER,
-					'schema' => self::PEER_REVIEW_SCHEMA,
-					'assignmentId' => $assignmentId,
-				],
-				'limit' => self::REVIEW_LIMIT,
-			],
-			_rbac: false
-		);
+		$filters = ['register' => self::LEARNIQ_REGISTER, 'schema' => self::PEER_REVIEW_SCHEMA, 'assignmentId' => $assignmentId];
+		$results = $this->objectService->findAll(config: ['filters' => $filters, 'limit' => self::REVIEW_LIMIT], _rbac: false);
 
 		$reviews = [];
 		foreach ($results as $result) {

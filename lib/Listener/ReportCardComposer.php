@@ -504,17 +504,13 @@ class ReportCardComposer implements IEventListener {
 	 * @return array<string,mixed>
 	 */
 	private function planFinalGrade(string $learnerId, mixed $curriculumPlanId): array {
-		$finalGrades = $this->objectService->findAll(
-			[
-				'filters' => [
-					'register' => self::LEARNIQ_REGISTER,
-					'schema' => self::FINAL_GRADE_SCHEMA,
-					'learnerId' => $learnerId,
-					'curriculumPlanId' => $curriculumPlanId,
-				],
-				'limit' => 1,
-			]
-		);
+		$filters = [
+			'register' => self::LEARNIQ_REGISTER,
+			'schema' => self::FINAL_GRADE_SCHEMA,
+			'learnerId' => $learnerId,
+			'curriculumPlanId' => $curriculumPlanId,
+		];
+		$finalGrades = $this->objectService->findAll(['filters' => $filters, 'limit' => 1]);
 
 		$finalGrade = [];
 		if (empty($finalGrades) === false) {

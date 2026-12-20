@@ -152,16 +152,8 @@ class WalletOfferConcludedListener implements IEventListener {
 	 * @return array<string,mixed>|null The Credential data array, or null when not found.
 	 */
 	private function resolveCredentialByAttestationRef(string $attestationRef): ?array {
-		$matches = $this->objectService->findAll(
-			[
-				'filters' => [
-					'register' => self::LEARNIQ_REGISTER,
-					'schema' => self::CREDENTIAL_SCHEMA,
-					'walletAttestationRef' => $attestationRef,
-				],
-				'limit' => 1,
-			]
-		);
+		$filters = ['register' => self::LEARNIQ_REGISTER, 'schema' => self::CREDENTIAL_SCHEMA, 'walletAttestationRef' => $attestationRef];
+		$matches = $this->objectService->findAll(['filters' => $filters, 'limit' => 1]);
 
 		$result = ($matches[0] ?? null);
 		if ($result === null) {

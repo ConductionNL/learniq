@@ -400,16 +400,8 @@ class ExcuseApprovalHandler implements IEventListener {
 	 * @return array<int, array<string, mixed>>
 	 */
 	private function sessionsOf(string $cohortId): array {
-		$rows = $this->objectService->findAll(
-			[
-				'filters' => [
-					'register' => self::LEARNIQ_REGISTER,
-					'schema' => self::SESSION_SCHEMA,
-					'cohortId' => $cohortId,
-				],
-				'limit' => 1000,
-			]
-		);
+		$filters = ['register' => self::LEARNIQ_REGISTER, 'schema' => self::SESSION_SCHEMA, 'cohortId' => $cohortId];
+		$rows = $this->objectService->findAll(['filters' => $filters, 'limit' => 1000]);
 
 		$sessions = [];
 		foreach ($rows as $row) {

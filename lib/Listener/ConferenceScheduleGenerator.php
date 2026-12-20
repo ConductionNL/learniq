@@ -210,16 +210,8 @@ class ConferenceScheduleGenerator implements IEventListener {
 	 * @return array<string,mixed> indexExistingSlots() result.
 	 */
 	private function pinnedSlots(string $roundId): array {
-		$existingSlots = $this->objectService->findAll(
-			[
-				'filters' => [
-					'register' => self::LEARNIQ_REGISTER,
-					'schema' => self::CONFERENCE_SLOT_SCHEMA,
-					'conferenceRoundId' => $roundId,
-				],
-				'limit' => 5000,
-			]
-		);
+		$filters = ['register' => self::LEARNIQ_REGISTER, 'schema' => self::CONFERENCE_SLOT_SCHEMA, 'conferenceRoundId' => $roundId];
+		$existingSlots = $this->objectService->findAll(['filters' => $filters, 'limit' => 5000]);
 		$existingSlots = array_map([$this, 'normalise'], $existingSlots);
 
 		// Step 4 (regenerate) — a cancelled signup frees its ConferenceSlots'

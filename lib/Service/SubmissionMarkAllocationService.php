@@ -257,17 +257,8 @@ class SubmissionMarkAllocationService implements SubmissionMarkAllocationService
 	 * @return array<string, list<string>>
 	 */
 	private function existingMarkers(string $assignmentId): array {
-		$rows = $this->objectService->findAll(
-			config: [
-				'filters' => [
-					'register' => self::REGISTER,
-					'schema' => self::MARK_SCHEMA,
-					'assignmentId' => $assignmentId,
-				],
-				'limit' => self::READ_LIMIT,
-			],
-			_rbac: false
-		);
+		$filters = ['register' => self::REGISTER, 'schema' => self::MARK_SCHEMA, 'assignmentId' => $assignmentId];
+		$rows = $this->objectService->findAll(config: ['filters' => $filters, 'limit' => self::READ_LIMIT], _rbac: false);
 
 		$bySubmission = [];
 		foreach ($rows as $row) {
