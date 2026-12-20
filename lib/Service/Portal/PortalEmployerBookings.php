@@ -128,67 +128,16 @@ class PortalEmployerBookings implements PortalEmployerBookingsInterface {
 		}
 
 		$cohort = $this->projection->one(schema: 'cohort', id: $request['cohortId']);
-		if (self::isBookable(cohort: $cohort, company: $company) === false) {
+		if ((new EmployerBookingRows())->isBookable(cohort: $cohort, company: $company) === false) {
 			return new PortalOutcome(status: 404, body: ['error' => 'edition_not_bookable'], reason: 'edition-not-bookable');
 		}
 
-		$row = $this->bookingRow(company: $company, request: $request + ['courseId' => ($cohort['courseId'] ?? null)]);
+		$row = (new EmployerBookingRows())->bookingRow(company: $company, request: $request + ['courseId' => ($cohort['courseId'] ?? null)]);
 		$saved = $this->inCompanyOrganisation(company: $company, write: fn (): array => $this->save(schema: 'course-booking', row: $row));
 		$booking = ($this->projection->project(bookingId: (string)($saved['id'] ?? '')) ?? $saved);
 
 		return new PortalOutcome(status: 201, body: $this->bookingBody(booking: $booking));
 	}//end bookPlaces()
-
-	/**
-	 * Whether the edition exists, is at the company's location and is still planned.
-	 *
-	 * @param array<string, mixed>|null $cohort  The edition, or null.
-	 * @param array<string, mixed>      $company The company.
-	 *
-	 * @return bool
-	 *
-	 * @spec openspec/specs/portal-contribution/spec.md#requirement-an-employer-books-places-and-names-her-participants
-	 */
-	private static function isBookable(?array $cohort, array $company): bool {
-		$here = ($cohort !== null && ($cohort['locationId'] ?? null) === ($company['locationId'] ?? ''));
-		return ($here === true && ($cohort['lifecycle'] ?? '') === 'planned');
-	}//end isBookable()
-
-	/**
-	 * The booking row: the places asked, no participants yet, received.
-	 *
-	 * @param array<string, mixed> $company The company.
-	 * @param array<string, mixed> $request `organisationRef`, `cohortId`, `places` and `courseId`.
-	 *
-	 * @return array<string, mixed>
-	 *
-	 * @spec openspec/specs/portal-contribution/spec.md#requirement-an-employer-books-places-and-names-her-participants
-	 */
-	private function bookingRow(array $company, array $request): array {
-		return [
-			'organisationRef' => $request['organisationRef'],
-			'cohortId' => $request['cohortId'],
-			'courseId' => $request['courseId'],
-			'participantCount' => $request['places'],
-			'participantRefs' => [],
-			'missingDetailsCount' => 0,
-			'requestedAt' => self::requestedAt(),
-			'requestedByName' => ($company['contactName'] ?? null),
-			'lifecycle' => 'received',
-			'tenant_id' => ($company['tenant_id'] ?? null),
-		];
-	}//end bookingRow()
-
-	/**
-	 * Now in the booking zone, as an ATOM time.
-	 *
-	 * @return string
-	 *
-	 * @spec openspec/specs/portal-contribution/spec.md#requirement-an-employer-books-places-and-names-her-participants
-	 */
-	private static function requestedAt(): string {
-		return (new DateTimeImmutable('now', new DateTimeZone(EmployerBookingFacts::ZONE)))->format(DATE_ATOM);
-	}//end requestedAt()
 
 	/**
 	 * Name one of the company's people for an open place of its booking.
@@ -233,7 +182,7 @@ class PortalEmployerBookings implements PortalEmployerBookingsInterface {
 
 		$cohort = ($this->projection->one(schema: 'cohort', id: (string)($booking['cohortId'] ?? '')) ?? []);
 		$job = $request + ['ncUserId' => (string)($profile['ncUserId'] ?? ''), 'cohort' => $cohort];
-		$this->save(schema: 'enrolment', row: $this->enrolmentRow(booking: $booking, job: $job));
+		$this->save(schema: 'enrolment', row: (new EmployerBookingRows())->enrolmentRow(booking: $booking, job: $job));
 		$booking = ($this->projection->project(bookingId: $request['bookingId']) ?? $booking);
 
 		return new PortalOutcome(status: 201, body: $this->bookingBody(booking: $booking));
@@ -257,32 +206,6 @@ class PortalEmployerBookings implements PortalEmployerBookingsInterface {
 
 		return $this->placeRefusal(booking: $rows['booking'], learnerRef: $request['learnerRef']);
 	}//end participantRefusal()
-
-	/**
-	 * The participant's enrolment: from HR, not mandatory, on the booking's edition.
-	 *
-	 * @param array<string, mixed> $booking The booking.
-	 * @param array<string, mixed> $job     `organisationRef`, `bookingId`, `learnerRef`, the learner's `ncUserId` and the `cohort`.
-	 *
-	 * @return array<string, mixed>
-	 *
-	 * @spec openspec/specs/portal-contribution/spec.md#requirement-an-employer-books-places-and-names-her-participants
-	 */
-	private function enrolmentRow(array $booking, array $job): array {
-		return [
-			'learnerId' => $job['ncUserId'],
-			'learnerRef' => $job['learnerRef'],
-			'courseId' => ($booking['courseId'] ?? ($job['cohort']['courseId'] ?? null)),
-			'cohortId' => ($booking['cohortId'] ?? null),
-			'locationId' => ($job['cohort']['locationId'] ?? null),
-			'bookingRef' => $job['bookingId'],
-			'organisationRef' => $job['organisationRef'],
-			'source' => 'hr',
-			'mandatory' => false,
-			'requestedAt' => self::requestedAt(),
-			'tenant_id' => ($booking['tenant_id'] ?? null),
-		];
-	}//end enrolmentRow()
 
 	/**
 	 * Store a birth date for one of the company's participants.
