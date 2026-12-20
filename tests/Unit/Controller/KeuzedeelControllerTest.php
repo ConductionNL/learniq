@@ -70,7 +70,7 @@ class KeuzedeelControllerTest extends TestCase {
 		// Stamped now by the server, in UTC.
 		$chosenAt = new \DateTimeImmutable($this->saved[0]['object']['chosenAt']);
 		self::assertSame(expected: '+00:00', actual: $chosenAt->format('P'));
-		self::assertLessThan(maximum: 60, actual: abs(time() - $chosenAt->getTimestamp()));
+		self::assertLessThan(60, abs(time() - $chosenAt->getTimestamp()));
 		self::assertFalse(condition: $this->saved[0]['rbac']);
 		self::assertSame(expected: ['milan'], actual: $this->restamped);
 	}//end testChoosingCreatesTheStudentsChoice()
