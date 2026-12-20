@@ -172,6 +172,8 @@ tab from proceeding and SHALL log a `concurrent-session-detected` flag on the as
 when one exists.
 
 #### Scenario: Reloading the assessment resumes the in-progress attempt instead of duplicating it
+
+<!-- @e2e exclude covered by PortalAttemptServiceTest::testAnOpenAttemptIsResumedNotDuplicated (phpunit) -->
 - **GIVEN** a learner has an `in-progress` `AssessmentResult` for an Assessment
 - **WHEN** the learner reloads or reopens `TakeAssessmentView` for the same Assessment
 - **THEN** the existing `in-progress` `AssessmentResult` is resumed and no second `AssessmentResult` is
@@ -504,6 +506,8 @@ retirement. Its `x-openregister-notifications` recipients MUST be the `examboard
 same groups the `exam-board` capability's `FraudCase` notifications already use).
 
 #### Scenario: A low-discrimination item opens a flag for the exam board, without altering the item
+
+<!-- @e2e exclude covered by ItemAnalysisRecomputeHandlerTest::testNegativeCorrelationOpensNegativeDiscriminationFlag, ItemAnalysisRecomputeHandlerTest::testTooDifficultyOpensDedupedFlagWithoutMutatingItem, AssessmentItemPoolsRegisterTest::testItemRevisionFlagShapeAndNotifications (phpunit) -->
 - **GIVEN** an `ItemStatistics` computation with `sampleSize: 40` and `itemTotalCorrelation: -0.15`
 - **WHEN** `ItemAnalysisRecomputeHandler` evaluates the thresholds
 - **THEN** an `ItemRevisionFlag` (`open`, `reason: negative-discrimination`) is created, the `examboard`
