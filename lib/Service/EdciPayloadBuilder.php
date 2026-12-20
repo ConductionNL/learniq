@@ -167,11 +167,7 @@ class EdciPayloadBuilder {
 	 * @return array<string, mixed>
 	 */
 	private function organisation(string $issuerId, array $issuer): array {
-		$organisation = [
-			'id' => $issuerId,
-			'type' => 'Organisation',
-			'legalName' => $this->text(value: $issuer['name'] ?? null),
-		];
+		$organisation = ['id' => $issuerId, 'type' => 'Organisation', 'legalName' => $this->text(value: $issuer['name'] ?? null)];
 
 		$identifier = trim((string)($issuer['identifier'] ?? ''));
 		if ($identifier !== '') {

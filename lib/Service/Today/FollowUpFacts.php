@@ -142,11 +142,7 @@ final class FollowUpFacts {
 		$slots = ($conference['slots'] ?? []);
 		$now = $context->now;
 		$uid = $context->uid();
-		$horizon = $now->setTime(23, 59, 59);
-		for ($left = self::BOOKING_CLOSE_SCHOOL_DAYS; $left > 0;) {
-			$horizon = $horizon->modify('+1 day');
-			$left -= (int)($horizon->format('N') <= 5);
-		}
+		$horizon = self::closingHorizon(now: $now);
 
 		$count = 0;
 		$first = null;
@@ -175,6 +171,25 @@ final class FollowUpFacts {
 			'closesAt' => ($first['bookingClosesAt'] ?? null),
 		];
 	}//end mentorTalksClosing()
+
+	/**
+	 * The end of the last school day a round may close on to count as closing soon.
+	 *
+	 * @param DateTimeImmutable $now Now, in her time zone.
+	 *
+	 * @return DateTimeImmutable
+	 *
+	 * @spec openspec/changes/archive/2026-11-25-today-first-per-school-role/specs/dashboard/spec.md#requirement-a-mentor-switches-today-to-her-mentor-class
+	 */
+	private static function closingHorizon(DateTimeImmutable $now): DateTimeImmutable {
+		$horizon = $now->setTime(23, 59, 59);
+		for ($left = self::BOOKING_CLOSE_SCHOOL_DAYS; $left > 0;) {
+			$horizon = $horizon->modify('+1 day');
+			$left -= (int)($horizon->format('N') <= 5);
+		}
+
+		return $horizon;
+	}//end closingHorizon()
 
 	/**
 	 * Plans that end within seven days and are not under evaluation yet.

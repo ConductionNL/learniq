@@ -136,10 +136,7 @@ class CompetencyAlignmentNormaliser implements CompetencyAlignmentNormaliserInte
 
 		$followed = [];
 		foreach ($this->flatIds(raw: $ids) as $goal) {
-			$followed[] = [
-				'competencyId' => $goal,
-				'depth'        => ($depthByGoal[$goal] ?? null),
-			];
+			$followed[] = ['competencyId' => $goal, 'depth' => ($depthByGoal[$goal] ?? null)];
 		}
 
 		return $followed;

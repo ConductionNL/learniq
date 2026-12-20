@@ -129,39 +129,21 @@ class KeuzedeelController extends Controller {
 		}
 
 		$learnerId = $user->getUID();
-		$offer     = null;
-		foreach ($this->store->offersFor(learnerUserId: $learnerId) as $candidate) {
-			if ((string) ($candidate['id'] ?? ($candidate['uuid'] ?? '')) === $offerId) {
-				$offer = $candidate;
-			}
-		}
+		$offer     = $this->openOffer(learnerId: $learnerId, offerId: $offerId);
 
 		if ($offer === null) {
 			return new JSONResponse(data: ['error' => 'Dit keuzedeel staat niet voor je open.'], statusCode: Http::STATUS_NOT_FOUND);
 		}
 
 		$now     = self::now();
-		$refusal = $this->rules->refusal(
-			offer: $offer,
-			taken: $this->store->choices(filters: ['offerId' => $offerId]),
-			mine: $this->store->choices(filters: ['learnerId' => $learnerId]),
-			now: $now
-		);
+		$taken   = $this->store->choices(filters: ['offerId' => $offerId]);
+		$refusal = $this->rules->refusal(offer: $offer, taken: $taken, mine: $this->store->choices(filters: ['learnerId' => $learnerId]), now: $now);
 		if ($refusal !== null) {
 			return new JSONResponse(data: ['error' => $refusal], statusCode: Http::STATUS_UNPROCESSABLE_ENTITY);
 		}
 
 		try {
-			$saved = $this->store->saveChoice(
-				choice: [
-					'learnerId' => $learnerId,
-					'offerId'   => $offerId,
-					'period'    => (string) ($offer['period'] ?? ''),
-					'offerName' => trim((string) ($offer['code'] ?? '') . ' ' . (string) ($offer['name'] ?? '')),
-					'chosenAt'  => $now->format(DATE_ATOM),
-					'tenant_id' => (string) ($offer['tenant_id'] ?? ''),
-				]
-			);
+			$saved = $this->store->saveChoice(choice: self::choiceOf(offer: $offer, learnerId: $learnerId, offerId: $offerId, now: $now));
 		} catch (Throwable $exception) {
 			$this->logger->warning('[KeuzedeelController] A keuzedeel choice could not be saved: {msg}', ['msg' => $exception->getMessage()]);
 			return new JSONResponse(data: ['error' => 'Je keuze kon niet worden opgeslagen.'], statusCode: Http::STATUS_UNPROCESSABLE_ENTITY);
@@ -171,6 +153,48 @@ class KeuzedeelController extends Controller {
 
 		return new JSONResponse(data: $saved, statusCode: Http::STATUS_CREATED);
 	}//end choose()
+
+	/**
+	 * The choice the student makes of an offer.
+	 *
+	 * @param array<string, mixed> $offer     The offer.
+	 * @param string               $learnerId The session user.
+	 * @param string               $offerId   The offer's id.
+	 * @param DateTimeImmutable    $now       When she chose.
+	 *
+	 * @return array<string, string>
+	 *
+	 * @spec openspec/changes/archive/2026-11-25-exam-committee-today-and-keuzedelen/tasks.md#task-T5
+	 */
+	private static function choiceOf(array $offer, string $learnerId, string $offerId, DateTimeImmutable $now): array {
+		return [
+			'learnerId' => $learnerId,
+			'offerId'   => $offerId,
+			'period'    => (string) ($offer['period'] ?? ''),
+			'offerName' => trim((string) ($offer['code'] ?? '') . ' ' . (string) ($offer['name'] ?? '')),
+			'chosenAt'  => $now->format(DATE_ATOM),
+			'tenant_id' => (string) ($offer['tenant_id'] ?? ''),
+		];
+	}//end choiceOf()
+
+	/**
+	 * The offer with this id among the offers open to the learner, or null.
+	 *
+	 * @param string $learnerId The learner's user id.
+	 * @param string $offerId   The offer id.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private function openOffer(string $learnerId, string $offerId): ?array {
+		$offer = null;
+		foreach ($this->store->offersFor(learnerUserId: $learnerId) as $candidate) {
+			if ((string) ($candidate['id'] ?? ($candidate['uuid'] ?? '')) === $offerId) {
+				$offer = $candidate;
+			}
+		}
+
+		return $offer;
+	}//end openOffer()
 
 	/**
 	 * Whether the student holds a choice of this offer.

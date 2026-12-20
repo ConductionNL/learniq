@@ -210,16 +210,8 @@ class ConferenceScheduleGenerator implements IEventListener {
 	 * @return array<string,mixed> indexExistingSlots() result.
 	 */
 	private function pinnedSlots(string $roundId): array {
-		$existingSlots = $this->objectService->findAll(
-			[
-				'filters' => [
-					'register' => self::LEARNIQ_REGISTER,
-					'schema' => self::CONFERENCE_SLOT_SCHEMA,
-					'conferenceRoundId' => $roundId,
-				],
-				'limit' => 5000,
-			]
-		);
+		$filters = ['register' => self::LEARNIQ_REGISTER, 'schema' => self::CONFERENCE_SLOT_SCHEMA, 'conferenceRoundId' => $roundId];
+		$existingSlots = $this->objectService->findAll(['filters' => $filters, 'limit' => 5000]);
 		$existingSlots = array_map([$this, 'normalise'], $existingSlots);
 
 		// Step 4 (regenerate) — a cancelled signup frees its ConferenceSlots'
@@ -315,58 +307,79 @@ class ConferenceScheduleGenerator implements IEventListener {
 	 * @spec openspec/specs/parent-conferences/spec.md#scenario-republish-after-a-last-minute-cancellation-does-not-disturb-confirmed-slots
 	 */
 	private function indexExistingSlots(array $existingSlots, array $cancelledSignupIds): array {
-		// Confirmed slots are pinned — their minutes are excluded from re-slicing.
-		$confirmedByTeacher = [];
-		// Any non-cancelled slot for a (signupId, teacherId) pair means that
-		// teacher-request is already satisfied — never duplicate it.
-		$activeSlotKeys = [];
-		// Every non-cancelled interval already assigned to a signup (any
-		// teacher) — the overlap guard for newly assigned slots in this pass.
-		$intervalsBySignup = [];
+		// Three maps. ConfirmedByTeacher: confirmed slots are pinned, their minutes are
+		// excluded from re-slicing. activeSlotKeys: any non-cancelled slot for a
+		// (signupId, teacherId) pair means that teacher-request is already
+		// satisfied, never duplicate it. intervalsBySignup: every non-cancelled
+		// interval already assigned to a signup (any teacher), the overlap guard
+		// for newly assigned slots in this pass.
+		$index = ['confirmedByTeacher' => [], 'activeSlotKeys' => [], 'intervalsBySignup' => []];
 
 		foreach ($existingSlots as $slot) {
-			$status = ($slot['lifecycle'] ?? '');
-			$teacherId = ($slot['teacherId'] ?? '');
-			$signupId = ($slot['signupId'] ?? '');
-
-			if (in_array($status, self::ACTIVE_SLOT_STATES, true) === false) {
+			if (in_array(($slot['lifecycle'] ?? ''), self::ACTIVE_SLOT_STATES, true) === false) {
 				continue;
 			}
 
-			if ($signupId !== '' && isset($cancelledSignupIds[$signupId]) === true) {
-				$freedSlot = $slot;
-				$freedSlot['lifecycle'] = 'cancelled';
-				$this->objectService->saveObject(
-					object: $freedSlot,
-					options: new ObjectSaveOptions(
-						target: new ObjectFindTarget(register: self::LEARNIQ_REGISTER, schema: self::CONFERENCE_SLOT_SCHEMA)
-					)
-				);
+			if ($this->freeIfSignupCancelled(slot: $slot, cancelledSignupIds: $cancelledSignupIds) === true) {
 				continue;
 			}
 
-			$interval = [
-				'startsAt' => ($slot['startsAt'] ?? ''),
-				'endsAt' => ($slot['endsAt'] ?? ''),
-			];
+			$index = $this->indexSlot(index: $index, slot: $slot);
+		}
 
-			if ($status === 'confirmed') {
-				$confirmedByTeacher[$teacherId][] = $interval;
-			}
-
-			if ($signupId !== '') {
-				$activeSlotKeys[$signupId . '|' . $teacherId] = true;
-				$intervalsBySignup[$signupId][] = $interval;
-			}
-		}//end foreach
-
-		return [
-			'confirmedByTeacher' => $confirmedByTeacher,
-			'activeSlotKeys' => $activeSlotKeys,
-			'intervalsBySignup' => $intervalsBySignup,
-		];
+		return $index;
 
 	}//end indexExistingSlots()
+
+	/**
+	 * Cancel an active slot whose signup was cancelled, so its time is free again.
+	 *
+	 * @param array<string,mixed> $slot               A normalised existing slot.
+	 * @param array<string,int>   $cancelledSignupIds Set of cancelled signup ids (keys).
+	 *
+	 * @return bool Whether the slot was freed.
+	 *
+	 * @spec openspec/specs/parent-conferences/spec.md#scenario-republish-after-a-last-minute-cancellation-does-not-disturb-confirmed-slots
+	 */
+	private function freeIfSignupCancelled(array $slot, array $cancelledSignupIds): bool {
+		$signupId = ($slot['signupId'] ?? '');
+		if ($signupId === '' || isset($cancelledSignupIds[$signupId]) === false) {
+			return false;
+		}
+
+		$slot['lifecycle'] = 'cancelled';
+		$target = new ObjectFindTarget(register: self::LEARNIQ_REGISTER, schema: self::CONFERENCE_SLOT_SCHEMA);
+		$this->objectService->saveObject(object: $slot, options: new ObjectSaveOptions(target: $target));
+		return true;
+
+	}//end freeIfSignupCancelled()
+
+	/**
+	 * Add one active slot to the index (see indexExistingSlots()).
+	 *
+	 * @param array<string,array<string,mixed>> $index The index so far.
+	 * @param array<string,mixed>               $slot  A normalised active slot.
+	 *
+	 * @return array<string,array<string,mixed>>
+	 *
+	 * @spec openspec/specs/parent-conferences/spec.md#scenario-republish-after-a-last-minute-cancellation-does-not-disturb-confirmed-slots
+	 */
+	private function indexSlot(array $index, array $slot): array {
+		$teacherId = ($slot['teacherId'] ?? '');
+		$signupId = ($slot['signupId'] ?? '');
+		$interval = ['startsAt' => ($slot['startsAt'] ?? ''), 'endsAt' => ($slot['endsAt'] ?? '')];
+		if (($slot['lifecycle'] ?? '') === 'confirmed') {
+			$index['confirmedByTeacher'][$teacherId][] = $interval;
+		}
+
+		if ($signupId !== '') {
+			$index['activeSlotKeys'][$signupId . '|' . $teacherId] = true;
+			$index['intervalsBySignup'][$signupId][] = $interval;
+		}
+
+		return $index;
+
+	}//end indexSlot()
 
 	/**
 	 * Step 1 — build the per-teacher queue of free candidate slots, in
@@ -445,14 +458,8 @@ class ConferenceScheduleGenerator implements IEventListener {
 		foreach ($signups as $signup) {
 			$signupId = ($signup['id'] ?? ($signup['uuid'] ?? ''));
 
-			$assigned = $this->assignSlotsForSignup(
-				request: new ConferenceSignupRequest(
-					signup: $signup,
-					signupId: (string)$signupId,
-					assignedIntervals: ($intervalsBySignup[$signupId] ?? [])
-				),
-				pass: $pass
-			);
+			$request = new ConferenceSignupRequest(signup: $signup, signupId: (string)$signupId, assignedIntervals: ($intervalsBySignup[$signupId] ?? []));
+			$assigned = $this->assignSlotsForSignup(request: $request, pass: $pass);
 
 			$newSlots = array_merge($newSlots, $assigned['newSlots']);
 
@@ -476,12 +483,7 @@ class ConferenceScheduleGenerator implements IEventListener {
 			$waitlistedCount++;
 		}//end foreach
 
-		return [
-			'newSlots' => $newSlots,
-			'signupSaves' => $signupSaves,
-			'scheduledCount' => $scheduledCount,
-			'waitlistedCount' => $waitlistedCount,
-		];
+		return ['newSlots' => $newSlots, 'signupSaves' => $signupSaves, 'scheduledCount' => $scheduledCount, 'waitlistedCount' => $waitlistedCount];
 
 	}//end assignSignups()
 
@@ -541,10 +543,7 @@ class ConferenceScheduleGenerator implements IEventListener {
 			$pass->activeSlotKeys[$signupId . '|' . $teacherId] = true;
 		}//end foreach
 
-		return [
-			'newSlots' => $newSlots,
-			'unmetTeacherIds' => $unmetTeacherIds,
-		];
+		return ['newSlots' => $newSlots, 'unmetTeacherIds' => $unmetTeacherIds];
 
 	}//end assignSlotsForSignup()
 

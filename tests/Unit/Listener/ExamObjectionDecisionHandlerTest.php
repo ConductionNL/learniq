@@ -68,6 +68,17 @@ class ExamObjectionDecisionHandlerTest extends TestCase {
 	}//end testAChangedResultGoesThroughReviseAndRepublish()
 
 	/**
+	 * The new value is written onto the entry as read after `revise`, not onto the published copy.
+	 *
+	 * @return void
+	 */
+	public function testTheNewValueIsSavedOnTheRevisedEntry(): void {
+		$this->handler(entryLifecycle: 'published')->handle($this->decided(fields: ['decisionOutcome' => 'result-changed', 'newValue' => 8]));
+
+		self::assertSame(expected: 'revised', actual: $this->saved[0]['object']['lifecycle']);
+	}//end testTheNewValueIsSavedOnTheRevisedEntry()
+
+	/**
 	 * An entry already being revised is not revised again.
 	 *
 	 * @return void

@@ -111,6 +111,7 @@ class AttendanceFlagCreationHandlerTest extends TestCase {
 				$this->savedObjects[] = [
 					'register' => (string)$register,
 					'schema' => (string)$schema,
+					'uuid' => $uuid,
 					'object' => $data,
 				];
 				return OrEntityFactory::make($data, (string)$schema, (string)$register, 'saved-' . count($this->savedObjects));
@@ -226,6 +227,8 @@ class AttendanceFlagCreationHandlerTest extends TestCase {
 		self::assertCount(2, $flagSaves, 'The flag is saved, then stamped with the job id.');
 		self::assertNull($flagSaves[0]['object']['dataExchangeJobId']);
 		self::assertSame('job-7', $flagSaves[1]['object']['dataExchangeJobId']);
+		self::assertNull($flagSaves[0]['uuid']);
+		self::assertSame('saved-1', $flagSaves[1]['uuid'], 'The stamp updates the flag that was just saved.');
 		self::assertSame([], array_filter($this->savedObjects, static fn ($s) => $s['schema'] === 'data-exchange-job'));
 
 	}//end testAnAttendanceFlagAsksForALeerplichtReport()

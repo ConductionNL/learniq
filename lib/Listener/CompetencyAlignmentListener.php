@@ -254,10 +254,7 @@ class CompetencyAlignmentListener implements IEventListener {
 				$code = $goalId;
 			}
 
-			$goals[$goalId] = [
-				'code'   => $code,
-				'levels' => $this->frameworkLevels(frameworkId: (string) ($goal['frameworkId'] ?? '')),
-			];
+			$goals[$goalId] = ['code' => $code, 'levels' => $this->frameworkLevels(frameworkId: (string) ($goal['frameworkId'] ?? ''))];
 		}
 
 		return $goals;

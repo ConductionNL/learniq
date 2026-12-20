@@ -173,55 +173,87 @@ class ElectiveLessonRows {
 			return 0;
 		}
 
-		$fresh = $this->rows(offer: $offer, now: $now);
+		$stored = $this->storedByKey(offerId: $offerId);
+		$changes = 0;
+		foreach ($this->rows(offer: $offer, now: $now) as $key => $row) {
+			$old = null;
+			if (isset($stored[$key]) === true) {
+				$old = array_shift($stored[$key]);
+			}
+
+			$changes += $this->writeRow(row: $row, old: $old);
+		}
+
+		// What is still stored belongs to a lesson that started or left the offer.
+		return $changes + $this->deleteRows(rows: array_merge([], ...array_values($stored)));
+	}//end sync()
+
+	/**
+	 * The stored rows of an offer, grouped by lesson key.
+	 *
+	 * @param string $offerId The offer's id.
+	 *
+	 * @return array<string, list<array<string, mixed>>>
+	 *
+	 * @throws Throwable When OpenRegister refuses the read.
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-pupil-signs-up-for-one-lesson-of-a-support-lesson
+	 */
+	private function storedByKey(string $offerId): array {
 		$stored = [];
 		foreach ($this->storedRows(offerId: $offerId) as $row) {
 			$stored[(string)($row['lessonKey'] ?? '')][] = $row;
 		}
 
-		$changes = 0;
-		foreach ($fresh as $key => $row) {
-			$old = null;
-			if (isset($stored[$key]) === true) {
-				$old = array_shift($stored[$key]);
-			}
-			if ($old !== null && $this->same(stored: $old, fresh: $row) === true) {
-				continue;
-			}
+		return $stored;
+	}//end storedByKey()
 
-			$uuid = null;
-			if ($old !== null) {
-				$uuid = $this->idOf(row: $old);
-			}
-
-			$this->objects->saveObject(
-				object: $row,
-				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: ElectiveServiceInterface::REGISTER, schema: self::SCHEMA),
-					uuid: $uuid
-				),
-				_rbac: false,
-				_multitenancy: false
-			);
-			$changes++;
+	/**
+	 * Write a fresh row over its stored one, unless nothing changed.
+	 *
+	 * @param array<string, mixed>      $row The fresh row.
+	 * @param array<string, mixed>|null $old The stored row of the same lesson, or null.
+	 *
+	 * @return int 1 when the row was written, 0 when it was already up to date.
+	 *
+	 * @throws Throwable When OpenRegister refuses the write.
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-pupil-signs-up-for-one-lesson-of-a-support-lesson
+	 */
+	private function writeRow(array $row, ?array $old): int {
+		if ($old !== null && $this->same(stored: $old, fresh: $row) === true) {
+			return 0;
 		}
 
-		foreach ($stored as $rows) {
-			foreach ($rows as $old) {
-				$this->objects->deleteObject(
-					new ObjectDeletion(
-						uuid: $this->idOf(row: $old),
-						target: new ObjectFindTarget(register: ElectiveServiceInterface::REGISTER, schema: self::SCHEMA)
-					),
-					_rbac: false,
-					_multitenancy: false
-				);
-				$changes++;
-			}
+		$uuid = null;
+		if ($old !== null) {
+			$uuid = $this->idOf(row: $old);
 		}
 
-		return $changes;
-	}//end sync()
+		$target = new ObjectFindTarget(register: ElectiveServiceInterface::REGISTER, schema: self::SCHEMA);
+		$this->objects->saveObject(object: $row, options: new ObjectSaveOptions(target: $target, uuid: $uuid), _rbac: false, _multitenancy: false);
+		return 1;
+	}//end writeRow()
+
+	/**
+	 * Remove stored rows.
+	 *
+	 * @param list<array<string, mixed>> $rows The rows to remove.
+	 *
+	 * @return int The rows removed.
+	 *
+	 * @throws Throwable When OpenRegister refuses a delete.
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-pupil-signs-up-for-one-lesson-of-a-support-lesson
+	 */
+	private function deleteRows(array $rows): int {
+		$target = new ObjectFindTarget(register: ElectiveServiceInterface::REGISTER, schema: self::SCHEMA);
+		foreach ($rows as $old) {
+			$this->objects->deleteObject(new ObjectDeletion(uuid: $this->idOf(row: $old), target: $target), _rbac: false, _multitenancy: false);
+		}
+
+		return count($rows);
+	}//end deleteRows()
 
 	/**
 	 * Bring the lesson rows of every open offer in line, as after a load of
@@ -288,23 +320,10 @@ class ElectiveLessonRows {
 		$offerName = (string)($offer['name'] ?? '');
 		$teacher = trim((string)($offer['teacherName'] ?? ''));
 
-		$lifecycle = self::CLOSED;
-		if ($left === 0) {
-			$lifecycle = self::FULL;
-		} else if ($this->electives->isOpen(window: $window, now: $now) === true) {
-			$lifecycle = self::OPEN;
-		}
-
+		$lifecycle = $this->lifecycleOf(left: $left, isOpen: $this->electives->isOpen(window: $window, now: $now));
 		$note = null;
 		if ($lifecycle === self::FULL) {
 			$note = $this->fullNote(teacher: $teacher);
-		}
-
-		// The lesson's own name only when it says something the offer does
-		// not ("Extra steunles voor de toets" under "Steunles wiskunde").
-		$title = trim((string)($lesson['title'] ?? ''));
-		if ($title === $offerName) {
-			$title = '';
 		}
 
 		return [
@@ -312,7 +331,7 @@ class ElectiveLessonRows {
 			'lessonKey' => $key,
 			'sessionId' => $lesson['sessionId'] ?? null,
 			'timetableSessionRef' => $lesson['timetableSessionRef'] ?? null,
-			'title' => $this->orNull(value: $title),
+			'title' => $this->orNull(value: $this->lessonTitle(lesson: $lesson, offerName: $offerName)),
 			'startsAt' => (string)$lesson['startsAt'],
 			'endsAt' => $this->orNull(value: (string)($lesson['endsAt'] ?? '')),
 			'location' => $this->orNull(value: trim((string)($lesson['location'] ?? ''))),
@@ -328,6 +347,44 @@ class ElectiveLessonRows {
 			'tenant_id' => (string)($offer['tenant_id'] ?? ''),
 		];
 	}//end row()
+
+	/**
+	 * Full when no place is left, else open or closed by the sign-up window.
+	 *
+	 * @param int  $left   The places left.
+	 * @param bool $isOpen Whether the sign-up window is open.
+	 *
+	 * @return string
+	 */
+	private function lifecycleOf(int $left, bool $isOpen): string {
+		if ($left === 0) {
+			return self::FULL;
+		}
+
+		if ($isOpen === true) {
+			return self::OPEN;
+		}
+
+		return self::CLOSED;
+	}//end lifecycleOf()
+
+	/**
+	 * The lesson's own name, only when it says something the offer does not
+	 * ("Extra steunles voor de toets" under "Steunles wiskunde").
+	 *
+	 * @param array<string, mixed> $lesson    The lesson.
+	 * @param string               $offerName The offer's name.
+	 *
+	 * @return string
+	 */
+	private function lessonTitle(array $lesson, string $offerName): string {
+		$title = trim((string)($lesson['title'] ?? ''));
+		if ($title === $offerName) {
+			return '';
+		}
+
+		return $title;
+	}//end lessonTitle()
 
 	/**
 	 * What a pupil reads under a full lesson, in the instance's language

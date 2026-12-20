@@ -381,34 +381,9 @@ class EmployerSitePages implements EmployerSitePagesInterface {
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-an-employer-reads-only-her-own-companys-people-and-bookings
 	 */
 	public function collections(): array {
-		$statusConfig = self::bookingFieldConfigs();
-
 		return [
-			$this->direct(
-				id: 'employerComingBookings',
-				schema: 'course-booking',
-				label: 'Coming course days',
-				fields: $this->bookingFields(),
-				extra: [
-					'filter' => ['upcoming' => true],
-					'defaultSort' => ['field' => 'firstDay', 'direction' => 'asc'],
-					'fieldConfigs' => $statusConfig,
-				]
-			),
-			$this->direct(
-				id: 'employerBookings',
-				schema: 'course-booking',
-				label: 'Bookings',
-				fields: $this->bookingFields(),
-				extra: [
-					// A booking is followed like a case: it has steps (portaliq REQ-SMO-022).
-					'kind' => 'cases',
-					'steps' => ['label' => 'Where does this booking stand?', 'provider' => self::STEPS_PROVIDER],
-					'defaultSort' => ['field' => 'firstDay', 'direction' => 'desc'],
-					'fieldConfigs' => $statusConfig,
-					'columns' => self::EMPLOYER_BOOKINGS_COLUMNS,
-				]
-			),
+			$this->comingBookingsCollection(),
+			$this->bookingsCollection(),
 			$this->direct(
 				id: 'employerOpenTasks',
 				schema: 'enrolment',
@@ -423,21 +398,69 @@ class EmployerSitePages implements EmployerSitePagesInterface {
 				fields: $this->participantFields(),
 				extra: self::EMPLOYER_PARTICIPANTS_EXTRA
 			),
-			// Names only: never the birth date, the address or anything the
-			// institute keeps for itself.
-			$this->direct(
-				id: 'employerEmployees',
-				schema: 'learner-profile',
-				label: 'Employees',
-				fields: ['organisationRef', 'fullName', 'givenName', 'familyName', 'department', 'lifecycle'],
-				extra: self::EMPLOYER_EMPLOYEES_EXTRA
-			),
+			$this->employeesCollection(),
 			$this->certificatesCollection(),
 			$this->companyCollection(),
 			self::EMPLOYER_EDITIONS,
 			$this->noticesCollection(),
 		];
 	}//end collections()
+
+	/**
+	 * The company's bookings of the coming course days, soonest first.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function comingBookingsCollection(): array {
+		return $this->direct(
+			id: 'employerComingBookings',
+			schema: 'course-booking',
+			label: 'Coming course days',
+			fields: $this->bookingFields(),
+			extra: [
+				'filter' => ['upcoming' => true],
+				'defaultSort' => ['field' => 'firstDay', 'direction' => 'asc'],
+				'fieldConfigs' => self::bookingFieldConfigs(),
+			]
+		);
+	}//end comingBookingsCollection()
+
+	/**
+	 * All the company's bookings, followed like cases.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function bookingsCollection(): array {
+		return $this->direct(
+			id: 'employerBookings',
+			schema: 'course-booking',
+			label: 'Bookings',
+			fields: $this->bookingFields(),
+			extra: [
+				// A booking is followed like a case: it has steps (portaliq REQ-SMO-022).
+				'kind' => 'cases',
+				'steps' => ['label' => 'Where does this booking stand?', 'provider' => self::STEPS_PROVIDER],
+				'defaultSort' => ['field' => 'firstDay', 'direction' => 'desc'],
+				'fieldConfigs' => self::bookingFieldConfigs(),
+				'columns' => self::EMPLOYER_BOOKINGS_COLUMNS,
+			]
+		);
+	}//end bookingsCollection()
+
+	/**
+	 * The company's employees: names only, never the birth date, the address or anything the institute keeps for itself.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function employeesCollection(): array {
+		return $this->direct(
+			id: 'employerEmployees',
+			schema: 'learner-profile',
+			label: 'Employees',
+			fields: ['organisationRef', 'fullName', 'givenName', 'familyName', 'department', 'lifecycle'],
+			extra: self::EMPLOYER_EMPLOYEES_EXTRA
+		);
+	}//end employeesCollection()
 
 	/**
 	 * The institute's messages about her company's enrolments, in her
@@ -566,56 +589,111 @@ class EmployerSitePages implements EmployerSitePagesInterface {
 	 */
 	public function actions(): array {
 		return [
-			$this->endpoint(
-				id: 'enrolEmployees',
-				path: 'bookings',
-				schema: 'course-booking',
-				label: 'Book places',
-				fields: ['cohortId', 'participantCount'],
-				extra: [
-					'optionsProviders' => ['cohortId' => $this->options(schema: 'cohort', label: 'name', value: 'id')],
-					'fieldConfigs' => self::ENROL_EMPLOYEES_FIELD_CONFIGS,
-					'requiredFields' => ['cohortId', 'participantCount'],
-					'submitLabel' => 'Book these places',
-					'successMessage' => 'Your booking is received. Now fill in who takes each place.',
-				]
-			),
-			$this->endpoint(
-				id: 'addBookingParticipant',
-				path: 'participants',
-				schema: 'enrolment',
-				label: 'Fill in a participant',
-				fields: ['bookingRef', 'learnerRef'],
-				extra: [
-					'optionsProviders' => [
-						'bookingRef' => $this->options(schema: 'course-booking', label: 'bookingLabel', value: 'id'),
-						'learnerRef' => $this->options(schema: 'learner-profile', label: 'fullName', value: 'id'),
-					],
-					'fieldConfigs' => self::ADD_BOOKING_PARTICIPANT_FIELD_CONFIGS,
-					'requiredFields' => ['bookingRef', 'learnerRef'],
-					'submitLabel' => 'Put on the booking',
-					'successMessage' => 'The employee has a place on the booking.',
-				]
-			),
+			$this->enrolAction(),
+			$this->addParticipantAction(),
 			$this->substituteAction(),
-			$this->endpoint(
-				id: 'supplyBirthDate',
-				path: 'birth-date',
-				schema: 'learner-profile',
-				label: 'Fill in a birth date',
-				fields: ['learnerRef', 'birthDate'],
-				extra: [
-					// The participants still missing a birth date: the first enrolment collection.
-					'optionsProviders' => ['learnerRef' => $this->options(schema: 'enrolment', label: 'learnerName', value: 'learnerRef')],
-					'fieldConfigs' => self::SUPPLY_BIRTH_DATE_FIELD_CONFIGS,
-					'requiredFields' => ['learnerRef', 'birthDate'],
-					'submitLabel' => 'Save',
-					'successMessage' => 'The birth date is saved. The participant can take the exam.',
-				]
-			),
+			$this->birthDateAction(),
 			$this->certificatesDownloadAction(),
 		];
 	}//end actions()
+
+	/**
+	 * Book places on an edition.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function enrolAction(): array {
+		return $this->endpoint(
+			id: 'enrolEmployees',
+			path: 'bookings',
+			schema: 'course-booking',
+			label: 'Book places',
+			fields: ['cohortId', 'participantCount'],
+			extra: $this->enrolExtra()
+		);
+	}//end enrolAction()
+
+	/**
+	 * The form of the book-places action: its choices, labels and messages.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function enrolExtra(): array {
+		return [
+			'optionsProviders' => ['cohortId' => $this->options(schema: 'cohort', label: 'name', value: 'id')],
+			'fieldConfigs' => self::ENROL_EMPLOYEES_FIELD_CONFIGS,
+			'requiredFields' => ['cohortId', 'participantCount'],
+			'submitLabel' => 'Book these places',
+			'successMessage' => 'Your booking is received. Now fill in who takes each place.',
+		];
+	}//end enrolExtra()
+
+	/**
+	 * Name a participant on a booking.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function addParticipantAction(): array {
+		return $this->endpoint(
+			id: 'addBookingParticipant',
+			path: 'participants',
+			schema: 'enrolment',
+			label: 'Fill in a participant',
+			fields: ['bookingRef', 'learnerRef'],
+			extra: $this->addParticipantExtra()
+		);
+	}//end addParticipantAction()
+
+	/**
+	 * The form of the name-a-participant action: its choices, labels and messages.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function addParticipantExtra(): array {
+		return [
+			'optionsProviders' => [
+				'bookingRef' => $this->options(schema: 'course-booking', label: 'bookingLabel', value: 'id'),
+				'learnerRef' => $this->options(schema: 'learner-profile', label: 'fullName', value: 'id'),
+			],
+			'fieldConfigs' => self::ADD_BOOKING_PARTICIPANT_FIELD_CONFIGS,
+			'requiredFields' => ['bookingRef', 'learnerRef'],
+			'submitLabel' => 'Put on the booking',
+			'successMessage' => 'The employee has a place on the booking.',
+		];
+	}//end addParticipantExtra()
+
+	/**
+	 * Supply the birth date of a participant who still misses one.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function birthDateAction(): array {
+		return $this->endpoint(
+			id: 'supplyBirthDate',
+			path: 'birth-date',
+			schema: 'learner-profile',
+			label: 'Fill in a birth date',
+			fields: ['learnerRef', 'birthDate'],
+			extra: $this->birthDateExtra()
+		);
+	}//end birthDateAction()
+
+	/**
+	 * The form of the birth-date action: its choices, labels and messages.
+	 *
+	 * The participants still missing a birth date are the first enrolment collection.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function birthDateExtra(): array {
+		return [
+			'optionsProviders' => ['learnerRef' => $this->options(schema: 'enrolment', label: 'learnerName', value: 'learnerRef')],
+			'fieldConfigs' => self::SUPPLY_BIRTH_DATE_FIELD_CONFIGS,
+			'requiredFields' => ['learnerRef', 'birthDate'],
+			'submitLabel' => 'Save',
+			'successMessage' => 'The birth date is saved. The participant can take the exam.',
+		];
+	}//end birthDateExtra()
 
 	/**
 	 * "Alle geldige certificaten downloaden": one ZIP of every valid

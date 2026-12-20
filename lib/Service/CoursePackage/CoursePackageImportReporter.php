@@ -126,17 +126,7 @@ class CoursePackageImportReporter {
 	 */
 	public function persistReport(ImportOrigin $origin, ImportReportOutcome $outcome): array {
 		$entries = $outcome->entries;
-		$imported = 0;
-		$degraded = 0;
-		$dropped = 0;
-		foreach ($entries as $entry) {
-			match ($entry['outcome']) {
-				'imported' => $imported++,
-				'degraded' => $degraded++,
-				'dropped' => $dropped++,
-				default => null,
-			};
-		}
+		$counts = self::outcomeCounts(entries: $entries);
 
 		$saved = $this->objectService->saveObject(
 			object: [
@@ -147,9 +137,9 @@ class CoursePackageImportReporter {
 				'importedAt' => $origin->importedAt,
 				'lifecycle' => $this->lifecycleOf(outcome: $outcome),
 				'resourcesTotal' => count($entries),
-				'resourcesImported' => $imported,
-				'resourcesDegraded' => $degraded,
-				'resourcesDropped' => $dropped,
+				'resourcesImported' => $counts['imported'],
+				'resourcesDegraded' => $counts['degraded'],
+				'resourcesDropped' => $counts['dropped'],
 				'errorMessage' => $outcome->errorMessage,
 				'entries' => $entries,
 				'tenant_id' => $origin->tenantId,
@@ -159,6 +149,27 @@ class CoursePackageImportReporter {
 
 		return $saved->jsonSerialize();
 	}//end persistReport()
+
+	/**
+	 * How many entries were imported, degraded and dropped.
+	 *
+	 * @param array<int, array<string, mixed>> $entries The per-resource entries.
+	 *
+	 * @return array{imported: int, degraded: int, dropped: int}
+	 *
+	 * @spec openspec/specs/course-management/spec.md#requirement-every-course-package-import-produces-a-coursepackageimportreport-naming-every-resources-outcome
+	 */
+	private static function outcomeCounts(array $entries): array {
+		$counts = ['imported' => 0, 'degraded' => 0, 'dropped' => 0];
+		foreach ($entries as $entry) {
+			$outcome = $entry['outcome'] ?? null;
+			if (is_string($outcome) === true && isset($counts[$outcome]) === true) {
+				$counts[$outcome]++;
+			}
+		}
+
+		return $counts;
+	}//end outcomeCounts()
 
 	/**
 	 * The report's lifecycle: `failed` when the outcome carries an error

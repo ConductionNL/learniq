@@ -87,15 +87,9 @@ class CoursePackageExportController extends Controller {
 
 		$this->actionAuth->requireAction(user: $user, action: 'course-package.export');
 
-		if ($courseId === '') {
-			return new JSONResponse(data: ['error' => 'courseId is required'], statusCode: Http::STATUS_BAD_REQUEST);
-		}
-
-		if (in_array($format, ['common-cartridge', 'scholiq-json'], strict: true) === false) {
-			return new JSONResponse(
-				data: ['error' => "format must be 'common-cartridge' or 'scholiq-json'"],
-				statusCode: Http::STATUS_BAD_REQUEST
-			);
+		$refusal = self::requestRefusal(courseId: $courseId, format: $format);
+		if ($refusal !== null) {
+			return $refusal;
 		}
 
 		try {
@@ -118,6 +112,31 @@ class CoursePackageExportController extends Controller {
 			contentType: $download['contentType']
 		);
 	}//end export()
+
+	/**
+	 * Why the request is refused before any read: no course, or an unknown format.
+	 *
+	 * @param string $courseId The course to export.
+	 * @param string $format   The requested format.
+	 *
+	 * @return JSONResponse|null 400, or null when the request may proceed.
+	 *
+	 * @spec openspec/specs/course-management/spec.md#requirement-export-a-full-course-as-common-cartridge-and-scholiq-native-json-with-resolved-file-attachments
+	 */
+	private static function requestRefusal(string $courseId, string $format): ?JSONResponse {
+		if ($courseId === '') {
+			return new JSONResponse(data: ['error' => 'courseId is required'], statusCode: Http::STATUS_BAD_REQUEST);
+		}
+
+		if (in_array($format, ['common-cartridge', 'scholiq-json'], strict: true) === false) {
+			return new JSONResponse(
+				data: ['error' => "format must be 'common-cartridge' or 'scholiq-json'"],
+				statusCode: Http::STATUS_BAD_REQUEST
+			);
+		}
+
+		return null;
+	}//end requestRefusal()
 
 	/**
 	 * Build the download payload for the requested export format.

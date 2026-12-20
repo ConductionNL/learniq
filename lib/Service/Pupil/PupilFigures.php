@@ -73,39 +73,70 @@ class PupilFigures {
 		DateTimeZone $zone,
 		array $skipScales=[]
 	): array {
-		$bySubject = self::subjectAverages(grades: $grades, skipScales: $skipScales);
-		$average   = self::average(grades: $grades, skipScales: $skipScales);
-		$sufficient = count(array_filter($bySubject, static fn (float $value): bool => $value >= PupilList::INSUFFICIENT_BELOW));
-
+		$bySubject  = self::subjectAverages(grades: $grades, skipScales: $skipScales);
 		$absentDays = (int)($summary['absentDays'] ?? 0);
-		$lateCount  = max((int)($summary['lateCount'] ?? 0), count($lateMarks));
 		$lastLate   = self::lastLate(marks: $lateMarks, zone: $zone);
 
-		$averageLine = '';
-		if ($bySubject !== []) {
-			$averageLine = $l10n->t('%1$s of %2$s subjects sufficient', [(string)$sufficient, (string)count($bySubject)]);
-		}
-
-		$presentLine = $l10n->n('%n day absent', '%n days absent', $absentDays);
-		if ($absentDays === 0) {
-			$presentLine = $l10n->t('No days absent');
-		}
-
-		$lateLine = '';
-		if ($lastLate !== null) {
-			$lateLine = $l10n->t('last on %s', [self::shortDay(date: $lastLate, l10n: $l10n)]);
-		}
-
 		return [
-			'average'        => $average,
-			'averageLine'    => $averageLine,
+			'average'        => self::average(grades: $grades, skipScales: $skipScales),
+			'averageLine'    => self::averageLine(bySubject: $bySubject, l10n: $l10n),
 			'presentPercent' => PupilList::presentPercent(schoolDays: $schoolDays, absentDays: $absentDays),
-			'presentLine'    => $presentLine,
-			'lateCount'      => $lateCount,
-			'lateLine'       => $lateLine,
+			'presentLine'    => self::presentLine(absentDays: $absentDays, l10n: $l10n),
+			'lateCount'      => max((int)($summary['lateCount'] ?? 0), count($lateMarks)),
+			'lateLine'       => self::lateLine(lastLate: $lastLate, l10n: $l10n),
 			'subjects'       => self::subjectRows(bySubject: $bySubject, l10n: $l10n),
 		];
 	}//end of()
+
+	/**
+	 * "3 of 4 subjects sufficient", or empty without subject averages.
+	 *
+	 * @param array<string, float> $bySubject Average per subject.
+	 * @param IL10N                $l10n      Words.
+	 *
+	 * @return string
+	 */
+	private static function averageLine(array $bySubject, IL10N $l10n): string {
+		if ($bySubject === []) {
+			return '';
+		}
+
+		$sufficient = count(array_filter($bySubject, static fn (float $value): bool => $value >= PupilList::INSUFFICIENT_BELOW));
+
+		return $l10n->t('%1$s of %2$s subjects sufficient', [(string)$sufficient, (string)count($bySubject)]);
+	}//end averageLine()
+
+	/**
+	 * "2 days absent", or "No days absent".
+	 *
+	 * @param int   $absentDays Days absent this school year.
+	 * @param IL10N $l10n       Words.
+	 *
+	 * @return string
+	 */
+	private static function presentLine(int $absentDays, IL10N $l10n): string {
+		if ($absentDays === 0) {
+			return $l10n->t('No days absent');
+		}
+
+		return $l10n->n('%n day absent', '%n days absent', $absentDays);
+	}//end presentLine()
+
+	/**
+	 * "last on <day>", or empty when she was never late.
+	 *
+	 * @param DateTimeImmutable|null $lastLate The last day she was late.
+	 * @param IL10N                  $l10n     Words.
+	 *
+	 * @return string
+	 */
+	private static function lateLine(?DateTimeImmutable $lastLate, IL10N $l10n): string {
+		if ($lastLate === null) {
+			return '';
+		}
+
+		return $l10n->t('last on %s', [self::shortDay(date: $lastLate, l10n: $l10n)]);
+	}//end lateLine()
 
 	/**
 	 * Her open homework (board vaartveld/LqDetail "Open huiswerk · leesverslag,
@@ -133,37 +164,17 @@ class PupilFigures {
 		DateTimeZone $zone,
 		IL10N $l10n
 	): array {
-		$closed = [];
-		foreach ($submissions as $submission) {
-			if (in_array((string)($submission['lifecycle'] ?? ''), self::HANDED_IN, true) === true) {
-				$closed[(string)($submission['assignmentId'] ?? '')] = true;
-			}
-		}
-
-		$open = [];
+		$closed = self::handedInIds(submissions: $submissions);
+		$open   = [];
 		foreach ($assignments as $assignment) {
-			$id = (string)($assignment['id'] ?? ($assignment['uuid'] ?? ''));
-			if ($id === '' || isset($closed[$id]) === true || (string)($assignment['lifecycle'] ?? '') !== 'published') {
+			if (self::isHomework(assignment: $assignment) === false || isset($closed[self::assignmentId(assignment: $assignment)]) === true
+				|| self::namesPupil(assignment: $assignment, profileId: $profileId) === false
+			) {
 				continue;
 			}
 
-			// A test (a part of the curriculum plan, as the weekrooster reads it) is no homework.
-			if ((string)($assignment['curriculumPlanComponentId'] ?? '') !== '') {
-				continue;
-			}
-
-			$refs = (array)($assignment['learnerRefs'] ?? []);
-			if ($profileId === '' || in_array($profileId, $refs, true) === false) {
-				continue;
-			}
-
-			$stamp = strtotime((string)($assignment['dueAt'] ?? ''));
-			if ($stamp === false) {
-				continue;
-			}
-
-			$due = (new DateTimeImmutable('@' . $stamp))->setTimezone($zone);
-			if ($due->format('Y-m-d') > $today) {
+			$due = self::dueOf(assignment: $assignment, zone: $zone);
+			if ($due === null || $due->format('Y-m-d') > $today) {
 				continue;
 			}
 
@@ -183,6 +194,76 @@ class PupilFigures {
 
 		return ['openHomework' => count($open), 'homeworkLine' => $line];
 	}//end homework()
+
+	/**
+	 * The ids of the assignments she already handed in.
+	 *
+	 * @param list<array<string, mixed>> $submissions Her hand-ins.
+	 *
+	 * @return array<string, true>
+	 */
+	private static function handedInIds(array $submissions): array {
+		$closed = [];
+		foreach ($submissions as $submission) {
+			if (in_array((string)($submission['lifecycle'] ?? ''), self::HANDED_IN, true) === true) {
+				$closed[(string)($submission['assignmentId'] ?? '')] = true;
+			}
+		}
+
+		return $closed;
+	}//end handedInIds()
+
+	/**
+	 * Whether an assignment is published homework: a test (a part of the curriculum plan, as the weekrooster reads it) is none.
+	 *
+	 * @param array<string, mixed> $assignment The assignment.
+	 *
+	 * @return bool
+	 */
+	private static function isHomework(array $assignment): bool {
+		return (self::assignmentId(assignment: $assignment) !== '' && (string)($assignment['lifecycle'] ?? '') === 'published'
+			&& (string)($assignment['curriculumPlanComponentId'] ?? '') === '');
+	}//end isHomework()
+
+	/**
+	 * The id of an assignment, from its `id` or else its `uuid`.
+	 *
+	 * @param array<string, mixed> $assignment The assignment.
+	 *
+	 * @return string
+	 */
+	private static function assignmentId(array $assignment): string {
+		return (string)($assignment['id'] ?? ($assignment['uuid'] ?? ''));
+	}//end assignmentId()
+
+	/**
+	 * Whether an assignment names the pupil's profile among its learners.
+	 *
+	 * @param array<string, mixed> $assignment The assignment.
+	 * @param string               $profileId  Her LearnerProfile uuid.
+	 *
+	 * @return bool
+	 */
+	private static function namesPupil(array $assignment, string $profileId): bool {
+		return ($profileId !== '' && in_array($profileId, (array)($assignment['learnerRefs'] ?? []), true) === true);
+	}//end namesPupil()
+
+	/**
+	 * When an assignment is due in the school's zone, or null without a readable date.
+	 *
+	 * @param array<string, mixed> $assignment The assignment.
+	 * @param DateTimeZone         $zone       The school's zone.
+	 *
+	 * @return DateTimeImmutable|null
+	 */
+	private static function dueOf(array $assignment, DateTimeZone $zone): ?DateTimeImmutable {
+		$stamp = strtotime((string)($assignment['dueAt'] ?? ''));
+		if ($stamp === false) {
+			return null;
+		}
+
+		return (new DateTimeImmutable('@' . $stamp))->setTimezone($zone);
+	}//end dueOf()
 
 	/**
 	 * The weighted average of the counting grades, one decimal, or null without any.

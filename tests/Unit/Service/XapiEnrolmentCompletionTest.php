@@ -87,9 +87,15 @@ class XapiEnrolmentCompletionTest extends TestCase {
 					return [OrEntityFactory::make(self::LESSON, 'lesson')];
 				}
 
+				self::assertSame('c-1', $config['filters']['courseId']);
 				if ($config['filters']['schema'] === 'lesson') {
+					self::assertSame('published', $config['filters']['lifecycle']);
 					return $published;
 				}
+
+				self::assertSame('active', $config['filters']['lifecycle']);
+				self::assertSame('learner-1', $config['filters']['learnerId']);
+				self::assertSame(1, $config['limit']);
 
 				return $enrolments;
 			}

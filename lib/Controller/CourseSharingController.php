@@ -95,10 +95,25 @@ class CourseSharingController extends Controller {
 			return new JSONResponse(data: ['error' => 'courseId is required'], statusCode: Http::STATUS_BAD_REQUEST);
 		}
 
+		return $this->exported(courseId: $courseId, userId: $user->getUID());
+
+	}//end share()
+
+	/**
+	 * Export the course and answer with the download, or with why it may not leave.
+	 *
+	 * @param string $courseId The course.
+	 * @param string $userId   The teacher sharing it.
+	 *
+	 * @return DataDownloadResponse|JSONResponse
+	 *
+	 * @spec openspec/specs/course-management/spec.md#requirement-a-course-leaves-the-school-only-through-the-sharing-gate
+	 */
+	private function exported(string $courseId, string $userId): DataDownloadResponse|JSONResponse {
 		try {
 			$download = $this->shareService->export(
 				courseId: $courseId,
-				userId: $user->getUID(),
+				userId: $userId,
 				noPupilData: $this->confirmed(key: 'noPupilData'),
 				rightsCleared: $this->confirmed(key: 'rightsCleared')
 			);
@@ -122,7 +137,7 @@ class CourseSharingController extends Controller {
 			contentType: $download['contentType']
 		);
 
-	}//end share()
+	}//end exported()
 
 	/**
 	 * Whether the request confirms a statement: true, 'true', '1' or 1.

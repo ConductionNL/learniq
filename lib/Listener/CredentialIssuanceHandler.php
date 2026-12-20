@@ -299,16 +299,8 @@ class CredentialIssuanceHandler implements IEventListener {
 	 * @spec openspec/specs/certification/spec.md#requirement-an-issued-certificate-carries-a-signed-europass-form
 	 */
 	private function resolveIssuerName(string $tenantId): string {
-		$schools = $this->objectService->findAll(
-			[
-				'filters' => [
-					'register' => self::LEARNIQ_REGISTER,
-					'schema' => 'school',
-					'tenant_id' => $tenantId,
-				],
-				'limit' => 1,
-			]
-		);
+		$filters = ['register' => self::LEARNIQ_REGISTER, 'schema' => 'school', 'tenant_id' => $tenantId];
+		$schools = $this->objectService->findAll(['filters' => $filters, 'limit' => 1]);
 
 		if (empty($schools) === true) {
 			return '';
@@ -361,17 +353,8 @@ class CredentialIssuanceHandler implements IEventListener {
 			return false;
 		}
 
-		$existing = $this->objectService->findAll(
-			[
-				'filters' => [
-					'register' => self::LEARNIQ_REGISTER,
-					'schema' => 'credential',
-					'enrolmentId' => $enrolmentId,
-					'source' => 'auto',
-				],
-				'limit' => 1,
-			]
-		);
+		$filters  = ['register' => self::LEARNIQ_REGISTER, 'schema' => 'credential', 'enrolmentId' => $enrolmentId, 'source' => 'auto'];
+		$existing = $this->objectService->findAll(['filters' => $filters, 'limit' => 1]);
 
 		return (empty($existing) === false);
 	}//end credentialAlreadyIssued()
@@ -424,40 +407,112 @@ class CredentialIssuanceHandler implements IEventListener {
 	 * @spec openspec/specs/compliance-rule-coverage/spec.md#requirement-a-rule-says-how-often-retraining-is-due
 	 */
 	private function renewalCycleMonths(string $slug, string $tenantId): ?int {
-		if ($slug === '' || $tenantId === '') {
-			return null;
-		}
-
-		$rules = $this->objectService->findAll(
-			config: [
-				'filters' => [
-					'register' => self::LEARNIQ_REGISTER,
-					'schema' => 'regulation',
-					'slug' => $slug,
-					'tenant_id' => $tenantId,
-				],
-			],
-			_rbac: false
-		);
-
-		foreach ($rules as $rule) {
-			$data = $rule;
-			if (is_object($rule) === true && method_exists($rule, 'jsonSerialize') === true) {
-				$data = $rule->jsonSerialize();
-			}
-
-			if (is_array($data) === false || ($data['slug'] ?? null) !== $slug || ($data['lifecycle'] ?? '') !== 'published') {
-				continue;
-			}
-
-			$months = (int)($data['renewalCycleMonths'] ?? self::DEFAULT_RENEWAL_CYCLE_MONTHS);
-			if ($months > 0) {
+		foreach ($this->rulesNamed(slug: $slug, tenantId: $tenantId) as $rule) {
+			$months = self::monthsOf(rule: $rule, slug: $slug);
+			if ($months !== null) {
 				return $months;
 			}
 		}
 
 		return null;
 	}//end renewalCycleMonths()
+
+	/**
+	 * The tenant's rules carrying the slug, read as the system.
+	 *
+	 * @param string $slug     The rule's slug.
+	 * @param string $tenantId The tenant.
+	 *
+	 * @return iterable<mixed> The rows found, none when the slug or the tenant is empty.
+	 */
+	private function rulesNamed(string $slug, string $tenantId): iterable {
+		if ($slug === '' || $tenantId === '') {
+			return [];
+		}
+
+		return $this->objectService->findAll(config: self::ruleQuery(slug: $slug, tenantId: $tenantId), _rbac: false);
+	}//end rulesNamed()
+
+	/**
+	 * The register query for the tenant's rules carrying the slug.
+	 *
+	 * @param string $slug     The rule's slug.
+	 * @param string $tenantId The tenant.
+	 *
+	 * @return array{filters: array<string,string>}
+	 */
+	private static function ruleQuery(string $slug, string $tenantId): array {
+		return [
+			'filters' => [
+				'register' => self::LEARNIQ_REGISTER,
+				'schema' => 'regulation',
+				'slug' => $slug,
+				'tenant_id' => $tenantId,
+			],
+		];
+	}//end ruleQuery()
+
+	/**
+	 * A rule row as an array, or null when it is neither an array nor serialisable.
+	 *
+	 * @param mixed $rule A row from the register.
+	 *
+	 * @return array<string,mixed>|null
+	 */
+	private static function dataOf(mixed $rule): ?array {
+		if (is_object($rule) === true && method_exists($rule, 'jsonSerialize') === true) {
+			$rule = $rule->jsonSerialize();
+		}
+
+		if (is_array($rule) === true) {
+			return $rule;
+		}
+
+		return null;
+	}//end dataOf()
+
+	/**
+	 * The renewal cycle of a published rule with the slug, or null when the row is not one.
+	 *
+	 * @param mixed  $rule A row from the register.
+	 * @param string $slug The rule's slug.
+	 *
+	 * @return int|null The cycle in months.
+	 */
+	private static function monthsOf(mixed $rule, string $slug): ?int {
+		$data = self::publishedData(rule: $rule, slug: $slug);
+		if ($data === null) {
+			return null;
+		}
+
+		$months = (int)($data['renewalCycleMonths'] ?? self::DEFAULT_RENEWAL_CYCLE_MONTHS);
+		if ($months > 0) {
+			return $months;
+		}
+
+		return null;
+	}//end monthsOf()
+
+	/**
+	 * The row of a published rule with the slug, or null for any other row.
+	 *
+	 * @param mixed  $rule A row from the register.
+	 * @param string $slug The rule's slug.
+	 *
+	 * @return array<string,mixed>|null
+	 */
+	private static function publishedData(mixed $rule, string $slug): ?array {
+		$data = self::dataOf(rule: $rule);
+		if ($data === null || ($data['slug'] ?? null) !== $slug) {
+			return null;
+		}
+
+		if (($data['lifecycle'] ?? '') !== 'published') {
+			return null;
+		}
+
+		return $data;
+	}//end publishedData()
 
 	/**
 	 * A moment some whole months later, kept on the last day of a shorter month.

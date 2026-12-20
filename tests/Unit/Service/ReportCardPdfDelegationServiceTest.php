@@ -196,6 +196,8 @@ class ReportCardPdfDelegationServiceTest extends TestCase {
 		self::assertSame('Bearer token-abc', $capturedOptions['headers']['Authorization']);
 		self::assertSame('card-1', $capturedOptions['json']['reportCardId']);
 		self::assertSame([['curriculumPlanId' => 'plan-1']], $capturedOptions['json']['subjectGrades']);
+		self::assertSame('Goed gedaan.', $capturedOptions['json']['mentorComment']);
+		self::assertSame(['presentCount' => 10], $capturedOptions['json']['attendanceSummary']);
 		self::assertSame('report-card', $capturedOptions['json']['templateSlug']);
 
 	}//end testSuccessfulRenderRecordsDocumentReference()

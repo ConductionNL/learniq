@@ -67,6 +67,7 @@ class AssignmentLearnerRefsStampTest extends TestCase {
 			['id' => 'en-3', 'learnerId' => 'pupil-2', 'learnerRef' => 'lp-2', 'cohortId' => 'groep-7', 'courseId' => 'd'],
 			['id' => 'en-4', 'learnerId' => 'pupil-3', 'learnerRef' => 'lp-3', 'cohortId' => 'groep-4', 'courseId' => 'c'],
 			['id' => 'en-5', 'learnerId' => 'pupil-4', 'learnerRef' => null, 'cohortId' => 'groep-7', 'courseId' => 'c'],
+			['id' => 'en-6', 'learnerId' => 'pupil-5', 'learnerRef' => '', 'cohortId' => 'groep-7', 'courseId' => 'c'],
 		];
 
 		$objectService = $this->createMock(ObjectService::class);

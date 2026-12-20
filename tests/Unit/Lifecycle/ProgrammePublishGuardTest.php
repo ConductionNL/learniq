@@ -96,6 +96,33 @@ class ProgrammePublishGuardTest extends TestCase {
 	}//end testAPlanReadAsAnObjectEntityIsAllowedToPublish()
 
 	/**
+	 * The plan is looked up by id among the published plans of the Programme's own tenant.
+	 *
+	 * @return void
+	 */
+	public function testThePlanIsLookedUpPublishedInTheProgrammesTenant(): void {
+		$queries = [];
+		$objectService = $this->createMock(ObjectService::class);
+		$objectService->method('findAll')->willReturnCallback(
+			static function (array $config) use (&$queries): array {
+				$queries[] = $config;
+				return [];
+			}
+		);
+
+		$guard = new ProgrammePublishGuard($objectService, $this->createMock(LoggerInterface::class));
+		$guard->check(['id' => 'programme-1', 'curriculumPlanId' => 'plan-1', 'tenant_id' => 'tenant-a', 'lifecycle' => 'published'], 'publish', '');
+		$guard->check(['id' => 'programme-2', 'curriculumPlanId' => 'plan-2', 'lifecycle' => 'published'], 'publish', '');
+
+		self::assertCount(2, $queries);
+		self::assertSame(['plan-1'], $queries[0]['ids']);
+		self::assertSame('published', $queries[0]['filters']['lifecycle']);
+		self::assertSame('tenant-a', $queries[0]['filters']['tenant_id']);
+		self::assertSame('curriculum-plan', $queries[0]['filters']['schema']);
+		self::assertArrayNotHasKey('tenant_id', $queries[1]['filters']);
+	}//end testThePlanIsLookedUpPublishedInTheProgrammesTenant()
+
+	/**
 	 * A Programme with no CurriculumPlan assigned is blocked from publishing.
 	 *
 	 * @return void

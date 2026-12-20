@@ -100,48 +100,113 @@ class PupilPageService implements PupilPageServiceInterface {
 		}
 
 		$zone = $this->access->zone(user: $user);
-		$today = $this->access->today(zone: $zone);
-		$now = (new DateTimeImmutable('@' . $this->time->getTime()))->setTimezone($zone);
-		$todayState = ($this->todayStates->forCohort(cohort: $cohort, date: $today, zone: $zone)[$learnerId] ?? TodayState::NOT_REGISTERED);
-
-		$flags = $this->reader->ofPupil(schema: 'attendance-flag', learnerId: $learnerId);
-		$plans = $this->reader->ofPupil(schema: 'learning-plan', learnerId: $learnerId);
-		$placements = $this->reader->ofPupil(schema: 'bpv-placement', learnerId: $learnerId);
-		$placement = PupilPage::runningPlacement(placements: $placements);
-		$visits = $this->reader->visitsOf(placementIds: array_map(fn (array $row): string => $this->reader->idOf(row: $row), $placements));
-		$slots = $this->withGuardianNames(slots: $this->reader->ofPupil(schema: 'conference-slot', learnerId: $learnerId));
+		$day = ['today' => $this->access->today(zone: $zone), 'zone' => $zone];
+		$todayState = ($this->todayStates->forCohort(cohort: $cohort, date: $day['today'], zone: $zone)[$learnerId] ?? TodayState::NOT_REGISTERED);
+		$pupil = ['learnerId' => $learnerId, 'profile' => $profile, 'cohort' => $cohort];
+		$records = $this->recordsOf(learnerId: $learnerId);
 
 		return [
 			'learnerId' => $learnerId,
 			'cohortId' => $this->reader->idOf(row: $cohort),
 			'todayState' => $todayState,
-			'todayUntil' => ($this->todayStates->untilForCohort(cohort: $cohort, date: $today)[$learnerId] ?? null),
-			'header' => PupilPage::header(profile: $profile, cohort: $cohort, todayState: $todayState, flags: $flags, placement: $placement),
-			'figures' => array_merge(
-				$this->figuresOf(learnerId: $learnerId, today: $today, zone: $zone),
-				PupilFigures::homework(
-					assignments: $this->reader->publishedAssignments(),
-					submissions: $this->reader->handInsOf(learnerId: $learnerId, profileId: $this->reader->idOf(row: $profile)),
-					profileId: $this->reader->idOf(row: $profile),
-					today: $today,
-					zone: $zone,
-					l10n: $this->l10n
-				)
+			'todayUntil' => ($this->todayStates->untilForCohort(cohort: $cohort, date: $day['today'])[$learnerId] ?? null),
+			'header' => PupilPage::header(
+				profile: $profile,
+				cohort: $cohort,
+				todayState: $todayState,
+				flags: $records['flags'],
+				placement: $records['placement']
 			),
-			'nextStep' => $this->nextStep->first(slots: $slots, visits: $visits, flags: $flags, now: $now),
+			'figures' => $this->pageFiguresOf(pupil: $pupil, day: $day),
+			'nextStep' => $this->nextStepOf(records: $records, zone: $zone),
 			'guardians' => PupilPage::guardians(profiles: $this->guardianProfiles(profile: $profile)),
-			'attendanceWeeks' => $this->attendanceWeeksOf(learnerId: $learnerId, today: $today, zone: $zone),
+			'attendanceWeeks' => $this->attendanceWeeksOf(learnerId: $learnerId, today: $day['today'], zone: $zone),
 			'notes' => $this->notesOf(user: $user, learnerId: $learnerId, cohort: $cohort, zone: $zone),
-			'people' => $this->named(
-				people: PupilPage::people(
-					cohort: $cohort,
-					plans: $plans,
-					placement: $placement,
-					lessons: $this->reader->supportLessonOf(learnerId: $learnerId, today: $today)
-				)
-			),
+			'people' => $this->peopleOf(pupil: $pupil, records: $records + ['today' => $day['today']]),
 		];
 	}//end open()
+
+	/**
+	 * The pupil's flags, learning plans, running placement, its visits and the conference slots.
+	 *
+	 * @param string $learnerId The pupil's Nextcloud user id.
+	 *
+	 * @return array<string, mixed> flags, plans, placement (or null), visits and slots.
+	 *
+	 * @spec openspec/specs/pupil-dossier/spec.md#scenario-veras-page
+	 */
+	private function recordsOf(string $learnerId): array {
+		$placements = $this->reader->ofPupil(schema: 'bpv-placement', learnerId: $learnerId);
+		$placementIds = array_map(fn (array $row): string => $this->reader->idOf(row: $row), $placements);
+
+		return [
+			'flags' => $this->reader->ofPupil(schema: 'attendance-flag', learnerId: $learnerId),
+			'plans' => $this->reader->ofPupil(schema: 'learning-plan', learnerId: $learnerId),
+			'placement' => PupilPage::runningPlacement(placements: $placements),
+			'visits' => $this->reader->visitsOf(placementIds: $placementIds),
+			'slots' => $this->withGuardianNames(slots: $this->reader->ofPupil(schema: 'conference-slot', learnerId: $learnerId)),
+		];
+	}//end recordsOf()
+
+	/**
+	 * The page's figures: the attendance and grade figures plus the homework figures.
+	 *
+	 * @param array<string, mixed>                       $pupil The learnerId, profile and cohort.
+	 * @param array{today: string, zone: DateTimeZone} $day   Today and the caller's zone.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/specs/pupil-dossier/spec.md#scenario-veras-page
+	 */
+	private function pageFiguresOf(array $pupil, array $day): array {
+		$profileId = $this->reader->idOf(row: $pupil['profile']);
+		$homework = PupilFigures::homework(
+			assignments: $this->reader->publishedAssignments(),
+			submissions: $this->reader->handInsOf(learnerId: $pupil['learnerId'], profileId: $profileId),
+			profileId: $profileId,
+			today: $day['today'],
+			zone: $day['zone'],
+			l10n: $this->l10n
+		);
+
+		return array_merge($this->figuresOf(learnerId: $pupil['learnerId'], today: $day['today'], zone: $day['zone']), $homework);
+	}//end pageFiguresOf()
+
+	/**
+	 * The first next step for the pupil, as of now in the caller's zone.
+	 *
+	 * @param array<string, mixed> $records The pupil's slots, visits and flags.
+	 * @param DateTimeZone         $zone    The caller's zone.
+	 *
+	 * @return array<string, mixed>|null
+	 *
+	 * @spec openspec/specs/pupil-dossier/spec.md#scenario-veras-page
+	 */
+	private function nextStepOf(array $records, DateTimeZone $zone): ?array {
+		$now = (new DateTimeImmutable('@' . $this->time->getTime()))->setTimezone($zone);
+		return $this->nextStep->first(slots: $records['slots'], visits: $records['visits'], flags: $records['flags'], now: $now);
+	}//end nextStepOf()
+
+	/**
+	 * The people around the pupil, each named.
+	 *
+	 * @param array<string, mixed> $pupil   The learnerId, profile and cohort.
+	 * @param array<string, mixed> $records The pupil's plans and running placement, and today.
+	 *
+	 * @return list<array<string, mixed>>
+	 *
+	 * @spec openspec/specs/pupil-dossier/spec.md#scenario-veras-page
+	 */
+	private function peopleOf(array $pupil, array $records): array {
+		$people = PupilPage::people(
+			cohort: $pupil['cohort'],
+			plans: $records['plans'],
+			placement: $records['placement'],
+			lessons: $this->reader->supportLessonOf(learnerId: $pupil['learnerId'], today: $records['today'])
+		);
+
+		return $this->named(people: $people);
+	}//end peopleOf()
 
 	/**
 	 * The teachers' notes of the page (board vaartveld/LqDetail "Notities van docenten"): the pupil's notes

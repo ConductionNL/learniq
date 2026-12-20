@@ -103,9 +103,7 @@ class DisplayScreenController extends Controller {
 			return new JSONResponse(data: ['error' => self::NOT_FOUND], statusCode: Http::STATUS_NOT_FOUND);
 		}
 
-		$address = $this->urls->getAbsoluteURL(
-			$this->urls->linkToRoute('learniq.displayScreenPublic.page', ['token' => $token])
-		);
+		$address = $this->urls->getAbsoluteURL($this->urls->linkToRoute('learniq.displayScreenPublic.page', ['token' => $token]));
 
 		return new JSONResponse(
 			data: ['address' => $address, 'note' => 'This address is shown once. Copy it into the screen\'s browser now.'],

@@ -181,23 +181,28 @@ class PublicTestScheduleIndex {
 			],
 		];
 
-		$room = $this->roomsOf(roomIds: (array)($sitting['roomIds'] ?? []), namespace: $namespace);
-		if ($room !== '') {
-			$item['room'] = $room;
-		}
-
-		$bring = trim((string)($period['bringList'] ?? ''));
-		if ($bring !== '') {
-			$item['bring'] = $bring;
-		}
-
-		$weight = $this->weightOf(assessment: $assessment, namespace: $namespace);
-		if ($weight !== null) {
-			$item['weight'] = $weight;
-		}
-
-		return $item;
+		return $item + $this->optionalFields(sitting: $sitting, period: $period, assessment: $assessment, namespace: $namespace);
 	}//end item()
+
+	/**
+	 * Room, bring list and weight, each only when the sitting has one.
+	 *
+	 * @param array<string, mixed> $sitting    The sitting.
+	 * @param array<string, mixed> $period     Its public period.
+	 * @param array<string, mixed> $assessment The sitting's exam.
+	 * @param string               $namespace  The uuid namespace.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function optionalFields(array $sitting, array $period, array $assessment, string $namespace): array {
+		$optional = [
+			'room' => $this->roomsOf(roomIds: (array)($sitting['roomIds'] ?? []), namespace: $namespace),
+			'bring' => trim((string)($period['bringList'] ?? '')),
+			'weight' => $this->weightOf(assessment: $assessment, namespace: $namespace),
+		];
+
+		return array_filter($optional, static fn (mixed $value): bool => $value !== '' && $value !== null);
+	}//end optionalFields()
 
 	/**
 	 * The department and year of each class: "4 havo" from the class's
