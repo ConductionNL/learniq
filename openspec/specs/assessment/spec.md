@@ -406,6 +406,7 @@ can reconstruct exactly what the learner saw independent of later edits to the `
 `Item` objects.
 
 #### Scenario: The drawn snapshot survives a later edit to the source Assessment
+<!-- @e2e exclude covered by AssessmentDrawResolverTest::testALaterUpdateEventLeavesTheDrawnSnapshotAlone (phpunit) -->
 - **GIVEN** a learner's `AssessmentResult` with a populated `drawnItemRefs`
 - **WHEN** the parent `Assessment`'s `itemRefs` or `itemPoolConfig` is edited afterward
 - **THEN** the existing `AssessmentResult.drawnItemRefs` is unchanged
@@ -563,6 +564,7 @@ carry nullable `methodName` (the teaching method, e.g. "Wereld in Getallen", "Sn
 model"; PO methodetoetsen scored per subject per block).
 
 #### Scenario: A method-test mark carries its method and block
+<!-- @e2e exclude covered by GradeEntryMethodTestMarkTest::testAMethodTestMarkCarriesItsMethodAndBlock (phpunit, reads the shipped schema) -->
 
 - **GIVEN** a `GradeEntry` with `sourceKind: "method-test"`
 - **WHEN** `methodName` and `methodBlock` are set
@@ -953,6 +955,7 @@ An `ItemBank` MUST hold `Item`s that any number of `Assessment`s reference, thro
 `POST /api/assessment/qti-import` MUST accept a QTI 2.1 package and a target item bank, and MUST create one `Item` in that bank per `assessmentItem` in the package, with its title, body, correct response and maximum score.
 
 #### Scenario: A package with three items
+<!-- @e2e exclude covered by QtiThreeItemPackageTest::testAPackageWithThreeItemsCreatesThreeItemsWithTheirTitles (phpunit, imports a zipped QTI 2.1 package) -->
 
 - **GIVEN** a QTI 2.1 package with three choice items
 - **WHEN** a teacher imports it into the item bank "Breuken"

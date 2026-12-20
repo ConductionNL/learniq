@@ -29,6 +29,7 @@ namespace OCA\Learniq\Tests\Unit\Listener;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
+use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\Learniq\Listener\AssessmentDrawResolver;
 use OCA\Learniq\Service\ItemPoolFilter;
@@ -648,6 +649,48 @@ class AssessmentDrawResolverTest extends TestCase {
 		self::assertSame(7, $drawn[0]['points']);
 
 	}//end testClientSuppliedDrawnItemRefsIsOverwritten()
+
+	/**
+	 * Once a learner's result holds its draw, editing the source Assessment's
+	 * itemRefs and the update events that follow write nothing: the resolver
+	 * only ever acts on the creation of a result, so the snapshot stays as drawn.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/assessment/spec.md#scenario-the-drawn-snapshot-survives-a-later-edit-to-the-source-assessment
+	 */
+	public function testALaterUpdateEventLeavesTheDrawnSnapshotAlone(): void {
+		$this->seed(
+			'exam',
+			[
+				'id' => 'assessment-1',
+				'uuid' => 'assessment-1',
+				'tenant_id' => 'tenant-a',
+				'itemSelectionMode' => 'fixed',
+				'itemRefs' => [['itemId' => 'item-1', 'points' => 7]],
+			]
+		);
+		$this->seed('item', ['id' => 'item-1', 'uuid' => 'item-1', 'tenant_id' => 'tenant-a', 'maxScore' => 1]);
+
+		$resolver = $this->makeResolver();
+		$resultData = ['id' => 'result-1', 'assessmentId' => 'assessment-1', 'learnerId' => 'learner-1', 'tenant_id' => 'tenant-a'];
+		$resolver->handle($this->makeResultEvent($resultData));
+
+		$drawn = $this->savedDrawnItemRefs();
+		self::assertSame('item-1', $drawn[0]['itemId']);
+		self::assertCount(1, $this->savedObjects);
+
+		// The teacher now swaps the assessment's items; both objects report an update.
+		$this->db['exam'][0]['itemRefs'] = [['itemId' => 'item-9', 'points' => 1]];
+		$updated = $this->createMock(ObjectUpdatedEvent::class);
+		$updated->method('getObject')->willReturn(OrEntityFactory::make($resultData, '1280', '9'));
+		$resolver->handle($updated);
+
+		self::assertCount(1, $this->savedObjects, 'an update must not write a second draw');
+		self::assertSame('item-1', $this->savedDrawnItemRefs()[0]['itemId']);
+		self::assertSame(7, $this->savedDrawnItemRefs()[0]['points']);
+
+	}//end testALaterUpdateEventLeavesTheDrawnSnapshotAlone()
 
 	/**
 	 * An event on a different schema is ignored entirely.
