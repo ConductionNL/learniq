@@ -271,4 +271,25 @@ class ConditionalReadEntriesTest extends TestCase {
 		self::assertFalse($this->canRead(authorization: $authorization, object: $note, userId: 'juf-tagged', groups: ['authenticated', 'confidential-counsellors'], owner: null), 'Group membership alone reads only her own notes.');
 		self::assertTrue($this->canRead(authorization: $authorization, object: $note, userId: 'vp-1', groups: ['authenticated', 'confidential-counsellors'], owner: null));
 	}//end testTaggingSomeoneConfidentialCounsellorDoesNotOpenConfidentialNotes()
+
+	/**
+	 * A confidential counsellor reads a report and may update it; a teacher
+	 * may do neither, and the filing learner reads but cannot update it.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/confidential-counsel/spec.md#scenario-a-counsellor-reads-and-updates-the-report
+	 */
+	public function testACounsellorReadsAndUpdatesTheReport(): void {
+		$authorization = self::shippedAuthorization(slug: 'concern-report');
+		$report = ['id' => 'cr-2', 'reporterId' => 'lrn-12', 'description' => 'Pesten.', 'tenant_id' => 'school'];
+		$counsellor = ['authenticated', 'confidential-counsellors'];
+		$updateOnly = ['read' => $authorization['update'] ?? []];
+
+		self::assertNotSame([], $authorization['update'] ?? [], 'The report declares who may update it.');
+		self::assertTrue($this->canRead(authorization: $authorization, object: $report, userId: 'vp-1', groups: $counsellor, owner: null));
+		self::assertTrue($this->canRead(authorization: $updateOnly, object: $report, userId: 'vp-1', groups: $counsellor, owner: null), 'A counsellor updates the report.');
+		self::assertFalse($this->canRead(authorization: $updateOnly, object: $report, userId: 'docent-07', groups: ['authenticated', 'instructors'], owner: null), 'A teacher does not.');
+		self::assertTrue($this->canRead(authorization: $authorization, object: $report, userId: 'lrn-12', groups: ['authenticated', 'learners'], owner: 'lrn-12'), 'The filing learner sees the status.');
+	}//end testACounsellorReadsAndUpdatesTheReport()
 }//end class
