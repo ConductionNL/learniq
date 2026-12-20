@@ -92,6 +92,42 @@ class CertificateIssueService implements CertificateIssueServiceInterface {
 	 * @spec openspec/specs/certification/spec.md#scenario-thursdays-f-gassen-day
 	 */
 	public function issue(string $cohortId, string $userId): array {
+		$cohort = $this->roundingOffDay(cohortId: $cohortId);
+		$course = ($this->one(schema: 'course', id: (string)$cohort['courseId']) ?? []);
+		$lists  = $this->many(schema: ExamRegistrationService::SCHEMA, filters: ['cohortId' => $cohortId]);
+		$job    = [
+			'results' => $this->outcome->results(lists: $lists),
+			'day' => ['course' => $course, 'cohort' => $cohort, 'userId' => $userId, 'now' => $this->now()],
+		];
+		$tally  = ['issued' => [], 'skipped' => [], 'already' => []];
+		foreach ($this->participants(cohortId: $cohortId) as $enrolment) {
+			[$kind, $row]     = $this->issueFor(enrolment: $enrolment, job: $job);
+			$tally[$kind][] = $row;
+		}
+
+		$this->linkCertificates(lists: $lists, issued: $tally['issued']);
+		$already = count($tally['already']);
+
+		return [
+			'issued' => $tally['issued'],
+			'skipped' => $tally['skipped'],
+			'alreadyIssued' => $already,
+			'summary' => $this->outcome->summary(issued: count($tally['issued']), skipped: $tally['skipped'], already: $already),
+		];
+	}//end issue()
+
+	/**
+	 * The course day, refused when it is no course day or not in rounding off.
+	 *
+	 * @param string $cohortId The course day.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @throws CourseDayException When the day is no course day or not in rounding off.
+	 *
+	 * @spec openspec/specs/certification/spec.md#scenario-thursdays-f-gassen-day
+	 */
+	private function roundingOffDay(string $cohortId): array {
 		$cohort = $this->one(schema: 'cohort', id: $cohortId);
 		if ($cohort === null || (string)($cohort['courseId'] ?? '') === '') {
 			throw new CourseDayException(message: 'This is not a course day.', status: 404);
@@ -101,46 +137,54 @@ class CertificateIssueService implements CertificateIssueServiceInterface {
 			throw new CourseDayException(message: 'Certificates are issued for a course day in rounding off.', status: 409);
 		}
 
-		$course  = ($this->one(schema: 'course', id: (string)$cohort['courseId']) ?? []);
-		$lists   = $this->many(schema: ExamRegistrationService::SCHEMA, filters: ['cohortId' => $cohortId]);
-		$results = $this->outcome->results(lists: $lists);
-		$now     = $this->now();
-		$issued  = [];
-		$skipped = [];
-		$already = 0;
-		$day     = ['course' => $course, 'cohort' => $cohort, 'userId' => $userId, 'now' => $now];
-		foreach ($this->participants(cohortId: $cohortId) as $enrolment) {
-			$enrolmentId = (string)($enrolment['id'] ?? ($enrolment['uuid'] ?? ''));
-			$name        = $this->outcome->nameOf(enrolment: $enrolment, line: ($results[$enrolmentId] ?? null));
-			$reason      = $this->outcome->refusal(enrolment: $enrolment, line: ($results[$enrolmentId] ?? null), resultsKept: $results !== []);
-			if ($reason !== null) {
-				$skipped[] = $this->outcome->skip(enrolmentId: $enrolmentId, name: $name, reason: $reason);
-				continue;
-			}
+		return $cohort;
+	}//end roundingOffDay()
 
-			if ($this->hasCertificate(enrolmentId: $enrolmentId) === true) {
-				$already++;
-				continue;
-			}
-
-			$credentialId = $this->issueOne(enrolment: $enrolment, day: $day);
-			if ($credentialId === null) {
-				$skipped[] = $this->outcome->skip(enrolmentId: $enrolmentId, name: $name, reason: 'unsigned');
-				continue;
-			}
-
-			$issued[] = ['enrolmentId' => $enrolmentId, 'learnerName' => $name, 'credentialId' => $credentialId];
+	/**
+	 * Issue one participant's certificate, or say why not.
+	 *
+	 * @param array<string, mixed> $enrolment The participant's enrolment.
+	 * @param array<string, mixed> $job       The kept `results` by enrolment id and the issuing `day`.
+	 *
+	 * @return array{0: string, 1: mixed} `issued` with the issued row, `skipped` with the skip row,
+	 *                                    or `already` with the enrolment id.
+	 *
+	 * @spec openspec/specs/certification/spec.md#scenario-thursdays-f-gassen-day
+	 */
+	private function issueFor(array $enrolment, array $job): array {
+		$enrolmentId = (string)($enrolment['id'] ?? ($enrolment['uuid'] ?? ''));
+		$line        = ($job['results'][$enrolmentId] ?? null);
+		$name        = $this->outcome->nameOf(enrolment: $enrolment, line: $line);
+		$reason      = $this->outcome->refusal(enrolment: $enrolment, line: $line, resultsKept: $job['results'] !== []);
+		if ($reason !== null) {
+			return ['skipped', $this->outcome->skip(enrolmentId: $enrolmentId, name: $name, reason: $reason)];
 		}
 
-		$this->linkCertificates(lists: $lists, issued: $issued);
+		return $this->issueAllowed(enrolment: $enrolment, job: $job + ['enrolmentId' => $enrolmentId, 'name' => $name]);
+	}//end issueFor()
 
-		return [
-			'issued' => $issued,
-			'skipped' => $skipped,
-			'alreadyIssued' => $already,
-			'summary' => $this->outcome->summary(issued: count($issued), skipped: $skipped, already: $already),
-		];
-	}//end issue()
+	/**
+	 * Issue the certificate of a participant whose result allows it, unless one was issued already.
+	 *
+	 * @param array<string, mixed> $enrolment The participant's enrolment.
+	 * @param array<string, mixed> $job       The issuing `day`, the `enrolmentId` and the learner's `name`.
+	 *
+	 * @return array{0: string, 1: mixed} As issueFor().
+	 *
+	 * @spec openspec/specs/certification/spec.md#scenario-thursdays-f-gassen-day
+	 */
+	private function issueAllowed(array $enrolment, array $job): array {
+		if ($this->hasCertificate(enrolmentId: $job['enrolmentId']) === true) {
+			return ['already', $job['enrolmentId']];
+		}
+
+		$credentialId = $this->issueOne(enrolment: $enrolment, day: $job['day']);
+		if ($credentialId === null) {
+			return ['skipped', $this->outcome->skip(enrolmentId: $job['enrolmentId'], name: $job['name'], reason: 'unsigned')];
+		}
+
+		return ['issued', ['enrolmentId' => $job['enrolmentId'], 'learnerName' => $job['name'], 'credentialId' => $credentialId]];
+	}//end issueAllowed()
 
 	/**
 	 * Whether the enrolment already led to a certificate.
