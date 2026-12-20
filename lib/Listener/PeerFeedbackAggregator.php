@@ -168,7 +168,7 @@ class PeerFeedbackAggregator implements IEventListener {
 			return null;
 		}
 
-		return array_sum($scores) / count($scores);
+		return (float) array_sum($scores) / (float) count($scores);
 
 	}//end averageScoreOf()
 
