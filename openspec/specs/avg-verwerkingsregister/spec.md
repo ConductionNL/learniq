@@ -158,12 +158,14 @@ data-model half only; no portal UI or action gating is built by this requirement
 change's responsibility).
 
 #### Scenario: A 13-year-old learner has partial but not full self-service rights
+<!-- @e2e exclude covered by ExpiryAndDeadlineCalculationsTest::testAThirteenYearOldHasPartialButNotFullRights (phpunit, evaluates the shipped calculation) -->
 
 - **GIVEN** a `LearnerProfile` with `birthDate` 13 years before today
 - **WHEN** the row is read
 - **THEN** `ageYears` is `13`, `hasPartialSelfServiceRights` is `true`, `hasFullSelfServiceRights` is `false`
 
 #### Scenario: A learner under 12 has neither self-service right
+<!-- @e2e exclude covered by ExpiryAndDeadlineCalculationsTest::testALearnerUnderTwelveHasNeitherRight (phpunit, evaluates the shipped calculation) -->
 
 - **GIVEN** a `LearnerProfile` with `birthDate` 9 years before today
 - **WHEN** the row is read

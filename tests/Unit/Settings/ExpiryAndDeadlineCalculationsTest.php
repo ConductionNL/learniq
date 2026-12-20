@@ -8,7 +8,8 @@
  * OpenRegister evaluates on every save and in its temporal sweep. The shape
  * tests elsewhere only read the declaration; this test evaluates the
  * shipped expressions on a record, with the operators they use (`if`, `eq`,
- * `ne`, `lt`, `lte`, `and`, `prop`, `now`, `dateDiff` in whole days), so a
+ * `ne`, `lt`, `lte`, `gte`, `and`, `prop`, `now`, `dateDiff` in whole days or
+ * years), so a
  * changed threshold or a swapped branch shows up as a wrong value.
  *
  * @category Tests
@@ -53,7 +54,15 @@ class ExpiryAndDeadlineCalculationsTest extends TestCase {
 	private static function calculations(string $schema): array {
 		$register = json_decode((string)file_get_contents(__DIR__ . '/../../../lib/Settings/learniq_register.json'), true);
 
-		return $register['components']['schemas'][$schema]['x-openregister-calculations'];
+		$definition   = $register['components']['schemas'][$schema];
+		$calculations = ($definition['x-openregister-calculations'] ?? []);
+		foreach (($definition['properties'] ?? []) as $name => $property) {
+			if (is_array($property) === true && isset($property['calculation']) === true) {
+				$calculations[$name] = $property['calculation'];
+			}
+		}
+
+		return $calculations;
 	}//end calculations()
 
 	/**
@@ -116,13 +125,14 @@ class ExpiryAndDeadlineCalculationsTest extends TestCase {
 			case 'ne':
 			case 'lt':
 			case 'lte':
+			case 'gte':
 				[$left, $right] = self::evaluate(node: $args, record: $record);
 				return self::compare(operator: $operator, left: $left, right: $right);
 			case 'dateDiff':
 				$from = new DateTimeImmutable(self::resolveDate(value: $args['from'], record: $record));
 				$to   = new DateTimeImmutable(self::resolveDate(value: $args['to'], record: $record));
-				self::assertSame('days', $args['unit']);
-				return (int)$from->diff($to)->format('%r%a');
+				$format = ['days' => '%r%a', 'years' => '%r%y'][$args['unit']];
+				return (int)$from->diff($to)->format($format);
 			default:
 				throw new RuntimeException('Operator not known to this test: ' . $operator);
 		}//end switch
@@ -148,6 +158,7 @@ class ExpiryAndDeadlineCalculationsTest extends TestCase {
 			'ne' => $left !== $right,
 			'lt' => $left !== null && $left < $right,
 			'lte' => $left !== null && $left <= $right,
+			'gte' => $left !== null && $left >= $right,
 		};
 	}//end compare()
 
@@ -262,4 +273,46 @@ class ExpiryAndDeadlineCalculationsTest extends TestCase {
 
 		self::assertSame('green', $rag('+30 days')['ragStatus']);
 	}//end testACourseCloseToItsDeadlineReadsAmber()
+
+	/**
+	 * A learner of 13 has the partial self-service rights, not the full ones.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/avg-verwerkingsregister/spec.md#scenario-a-13-year-old-learner-has-partial-but-not-full-self-service-rights
+	 */
+	public function testAThirteenYearOldHasPartialButNotFullRights(): void {
+		$profile = self::materialise(
+			schema: 'LearnerProfile',
+			record: ['birthDate' => substr(self::fromNow(modify: '-13 years'), 0, 10)],
+			order: ['ageYears', 'hasPartialSelfServiceRights', 'hasFullSelfServiceRights']
+		);
+
+		self::assertSame(13, $profile['ageYears']);
+		self::assertTrue($profile['hasPartialSelfServiceRights']);
+		self::assertFalse($profile['hasFullSelfServiceRights']);
+	}//end testAThirteenYearOldHasPartialButNotFullRights()
+
+	/**
+	 * A learner of 9 has neither right; at 16 both apply.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/avg-verwerkingsregister/spec.md#scenario-a-learner-under-12-has-neither-self-service-right
+	 */
+	public function testALearnerUnderTwelveHasNeitherRight(): void {
+		$rights = static fn (string $modify): array => self::materialise(
+			schema: 'LearnerProfile',
+			record: ['birthDate' => substr(self::fromNow(modify: $modify), 0, 10)],
+			order: ['hasPartialSelfServiceRights', 'hasFullSelfServiceRights']
+		);
+
+		$nine = $rights('-9 years');
+		self::assertFalse($nine['hasPartialSelfServiceRights']);
+		self::assertFalse($nine['hasFullSelfServiceRights']);
+
+		$sixteen = $rights('-16 years');
+		self::assertTrue($sixteen['hasPartialSelfServiceRights']);
+		self::assertTrue($sixteen['hasFullSelfServiceRights']);
+	}//end testALearnerUnderTwelveHasNeitherRight()
 }//end class
