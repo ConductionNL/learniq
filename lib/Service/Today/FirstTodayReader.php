@@ -127,50 +127,34 @@ class FirstTodayReader {
 
 			$cohortId = (string)($cohort['id'] ?? ($cohort['uuid'] ?? ''));
 			$sessions = $this->reader->sessionsOn(cohortId: $cohortId, date: $today, zone: $context->zone(), withCancelled: $withCancelled);
-			$marks = $this->marksOf(sessions: $sessions);
-			$reports = $this->reader->reportsOn(learnerIds: self::learnerIdsOf(cohort: $cohort), date: $today);
-			$groups[] = array_merge(
-				['cohort' => $cohort, 'sessions' => $sessions],
-				$marks,
-				['reports' => count($reports), 'reportRows' => $reports]
+			$records = [];
+			$tallies = [];
+			$marksBySession = [];
+			foreach ($sessions as $session) {
+				$sessionId = (string)($session['id'] ?? ($session['uuid'] ?? ''));
+				$marks = $this->reader->recordsOf(sessionId: $sessionId);
+				$records[$sessionId] = count($marks);
+				$tallies[$sessionId] = LessonsToday::tally(marks: $marks);
+				$marksBySession[$sessionId] = $marks;
+			}
+
+			$learnerIds = array_values(
+				array_filter((array)($cohort['learnerIds'] ?? []), static fn (mixed $id): bool => is_string($id) === true && $id !== '')
 			);
+			$reports = $this->reader->reportsOn(learnerIds: $learnerIds, date: $today);
+			$groups[] = [
+				'cohort' => $cohort,
+				'sessions' => $sessions,
+				'records' => $records,
+				'tallies' => $tallies,
+				'marks' => $marksBySession,
+				'reports' => count($reports),
+				'reportRows' => $reports,
+			];
 		}//end foreach
 
 		return $groups;
 	}//end groupsToday()
-
-	/**
-	 * The saved marks of each lesson: their count, their tally and the marks themselves, by lesson id.
-	 *
-	 * @param array<int, array<string, mixed>> $sessions Today's lessons of one group.
-	 *
-	 * @return array{records: array<string, int>, tallies: array<string, mixed>, marks: array<string, mixed>}
-	 */
-	private function marksOf(array $sessions): array {
-		$read = ['records' => [], 'tallies' => [], 'marks' => []];
-		foreach ($sessions as $session) {
-			$sessionId = (string)($session['id'] ?? ($session['uuid'] ?? ''));
-			$marks = $this->reader->recordsOf(sessionId: $sessionId);
-			$read['records'][$sessionId] = count($marks);
-			$read['tallies'][$sessionId] = LessonsToday::tally(marks: $marks);
-			$read['marks'][$sessionId] = $marks;
-		}
-
-		return $read;
-	}//end marksOf()
-
-	/**
-	 * The non-empty learner ids of a group.
-	 *
-	 * @param array<string, mixed> $cohort The group.
-	 *
-	 * @return list<string>
-	 */
-	private static function learnerIdsOf(array $cohort): array {
-		return array_values(
-			array_filter((array)($cohort['learnerIds'] ?? []), static fn (mixed $id): bool => is_string($id) === true && $id !== '')
-		);
-	}//end learnerIdsOf()
 
 	/**
 	 * Today's groups the caller may open that have a cancelled lesson today, each with its subject teachers.
