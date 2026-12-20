@@ -51,6 +51,21 @@ class ServiceOverrideRegistrar {
 	 * @return void
 	 */
 	public function register(IRegistrationContext $context, string $appId): void {
+		$this->registerSettingsService(context: $context);
+		$this->registerSettingsController(context: $context);
+		$this->registerActionAuthService(context: $context, appId: $appId);
+		$this->registerInitializeSettings(context: $context);
+
+	}//end register()
+
+	/**
+	 * Register SettingsService on the bespoke implementation (its importFromApp call matches OpenRegister).
+	 *
+	 * @param IRegistrationContext $context Nextcloud registration context.
+	 *
+	 * @return void
+	 */
+	private function registerSettingsService(IRegistrationContext $context): void {
 		// Override cookbook (ADR-040): re-point the settings controller + service
 		// at Learniq's bespoke implementations AFTER Bootstrap, so they win over
 		// the generic aliases. Learniq keeps the bespoke SettingsService because
@@ -74,6 +89,17 @@ class ServiceOverrideRegistrar {
 				);
 			}
 		);
+
+	}//end registerSettingsService()
+
+	/**
+	 * Register SettingsController with the bespoke SettingsService and the connection reporter.
+	 *
+	 * @param IRegistrationContext $context Nextcloud registration context.
+	 *
+	 * @return void
+	 */
+	private function registerSettingsController(IRegistrationContext $context): void {
 		$context->registerService(
 			SettingsController::class,
 			static function (ContainerInterface $c) {
@@ -88,6 +114,17 @@ class ServiceOverrideRegistrar {
 			}
 		);
 
+	}//end registerSettingsController()
+
+	/**
+	 * Register ActionAuthService on the local subtype the domain controllers type-hint.
+	 *
+	 * @param IRegistrationContext $context Nextcloud registration context.
+	 * @param string               $appId   The Learniq app id.
+	 *
+	 * @return void
+	 */
+	private function registerActionAuthService(IRegistrationContext $context, string $appId): void {
 		// Bind Learniq's ActionAuthService class name to a concrete instance of
 		// the local stub (extends GenericActionAuthService). Bootstrap registered
 		// the generic class under this name, but five domain controllers
@@ -105,6 +142,16 @@ class ServiceOverrideRegistrar {
 			}
 		);
 
+	}//end registerActionAuthService()
+
+	/**
+	 * Register InitializeSettings repair step on the bespoke step.
+	 *
+	 * @param IRegistrationContext $context Nextcloud registration context.
+	 *
+	 * @return void
+	 */
+	private function registerInitializeSettings(IRegistrationContext $context): void {
 		// Re-point the InitializeSettings repair step at Learniq's bespoke step
 		// (injects the bespoke SettingsService above). Bootstrap aliased this
 		// class name at GenericInitializeSettings, which drives the generic
@@ -119,5 +166,5 @@ class ServiceOverrideRegistrar {
 			}
 		);
 
-	}//end register()
+	}//end registerInitializeSettings()
 }//end class
