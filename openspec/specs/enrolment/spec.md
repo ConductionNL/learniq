@@ -692,6 +692,8 @@ An `Enrolment` MUST compute `isOverdue` (active, with a `dueDate` in the past) a
 
 #### Scenario: A course past its deadline reads as late
 
+<!-- @e2e exclude covered by ExpiryAndDeadlineCalculationsTest::testACoursePastItsDeadlineReadsAsLate (phpunit) -->
+
 - **GIVEN** an active enrolment whose `dueDate` was yesterday
 - **WHEN** the learner opens "Mijn leren"
 - **THEN** the course is marked late and its `ragStatus` is `red`

@@ -275,6 +275,24 @@ class ExpiryAndDeadlineCalculationsTest extends TestCase {
 	}//end testACourseCloseToItsDeadlineReadsAmber()
 
 	/**
+	 * An active enrolment whose deadline was yesterday is overdue and reads red.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/enrolment/spec.md#scenario-a-course-past-its-deadline-reads-as-late
+	 */
+	public function testACoursePastItsDeadlineReadsAsLate(): void {
+		$late = self::materialise(
+			schema: 'Enrolment',
+			record: ['lifecycle' => 'active', 'dueDate' => self::fromNow(modify: '-1 day')],
+			order: ['daysRemaining', 'isOverdue', 'ragStatus']
+		);
+
+		self::assertTrue($late['isOverdue']);
+		self::assertSame('red', $late['ragStatus']);
+	}//end testACoursePastItsDeadlineReadsAsLate()
+
+	/**
 	 * A learner of 13 has the partial self-service rights, not the full ones.
 	 *
 	 * @return void

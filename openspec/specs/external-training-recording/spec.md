@@ -150,6 +150,8 @@ A compliance officer, hr member or administrator other than the submitter MUST b
 
 #### Scenario: A submitted record does not count yet
 
+<!-- @e2e exclude covered by ExternalTrainingServiceTest::testCoverageQueriesOnlyVerifiedExternalRecords and ExternalTrainingServiceTest::testUnverifiedExternalRecordDoesNotCover (phpunit) -->
+
 - **GIVEN** a `submitted` `ExternalTrainingRecord` for anna and regulation `NIS2` that nobody has verified
 - **WHEN** coverage is computed
 - **THEN** anna still counts as uncovered for `NIS2`
