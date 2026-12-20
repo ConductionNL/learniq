@@ -73,6 +73,22 @@ class PaymentsToShillinqRegisterTest extends TestCase {
 	}//end testTheRetiredSchemasAreGone()
 
 	/**
+	 * A paid contractonderwijs course is a FeeItem that is not voluntary and links its course.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/payments/spec.md#scenario-a-contractonderwijs-course-is-declared-non-voluntary
+	 */
+	public function testAContractonderwijsFeeItemIsNonVoluntaryByDefaultAndLinksItsCourse(): void {
+		$feeItem = self::json('lib/Settings/learniq_register.json')['components']['schemas']['FeeItem']['properties'];
+
+		self::assertContains('mbo-contractonderwijs', $feeItem['kind']['enum']);
+		self::assertSame('boolean', $feeItem['voluntary']['type']);
+		self::assertFalse($feeItem['voluntary']['default'], 'a fee is a paid product unless the author opts into voluntary');
+		self::assertSame('string', $feeItem['linkedCourseId']['type']);
+	}//end testAContractonderwijsFeeItemIsNonVoluntaryByDefaultAndLinksItsCourse()
+
+	/**
 	 * Entitlement no longer points at an OrderLine; it names the shillinq request that paid it.
 	 *
 	 * @return void

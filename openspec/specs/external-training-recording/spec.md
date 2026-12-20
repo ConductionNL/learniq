@@ -66,6 +66,8 @@ alerts and renewal auto-enrolment cover external certificates. No Credential sch
 
 #### Scenario: External BHV certificate enters the expiry machinery
 
+<!-- @e2e exclude covered by ExternalTrainingControllerIssueCredentialTest::testAVerifiedRecordGetsASignedCredential (phpunit) -->
+
 - **GIVEN** a verified record "BHV herhaling" with `validUntil` 2027-06-01
 - **WHEN** the verifier opts to issue the linked credential
 - **THEN** a Credential exists with `source: manual` and `expiresAt: 2027-06-01`, linked via `credentialId`
@@ -149,6 +151,8 @@ A compliance officer, hr member or administrator other than the submitter MUST b
 - **AND** the next coverage computation shows anna as covered by external training
 
 #### Scenario: A submitted record does not count yet
+
+<!-- @e2e exclude covered by ExternalTrainingServiceTest::testCoverageQueriesOnlyVerifiedExternalRecords and ExternalTrainingServiceTest::testUnverifiedExternalRecordDoesNotCover (phpunit) -->
 
 - **GIVEN** a `submitted` `ExternalTrainingRecord` for anna and regulation `NIS2` that nobody has verified
 - **WHEN** coverage is computed

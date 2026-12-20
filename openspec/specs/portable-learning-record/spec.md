@@ -224,6 +224,8 @@ When a learner generates an export, learniq MUST store the signed bundle in the 
 
 #### Scenario: A learner takes their record to a new school
 
+<!-- @e2e exclude covered by tests/unit-js/myLearningRecordWrites.test.mjs 'Scenario "A learner takes their record to a new school"' (node unit test, npm run test:js-unit) -->
+
 - **GIVEN** a learner on "My learning record"
 - **WHEN** they choose "Generate export"
 - **THEN** the page says the export was generated and names where the signed bundle is in their Files

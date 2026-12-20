@@ -55,6 +55,8 @@ class ExternalTrainingControllerCrossTenantTest extends TestCase {
 	 * A verified record of another tenant returns 404 and gets no credential.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/tenancy/spec.md#scenario-a-credential-cannot-be-issued-for-another-tenants-training-record
 	 */
 	public function testIssueCredentialForAnotherTenantsRecordIsNotFoundAndIssuesNothing(): void {
 		$objectService = $this->createMock(ObjectService::class);

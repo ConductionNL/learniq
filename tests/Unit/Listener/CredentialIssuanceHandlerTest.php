@@ -543,6 +543,7 @@ class CredentialIssuanceHandlerTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/compliance-rule-coverage/spec.md#requirement-a-rule-says-how-often-retraining-is-due
+	 * @spec openspec/specs/compliance-rule-coverage/spec.md#scenario-a-rule-with-a-two-year-cycle
 	 */
 	public function testARulesRenewalCycleSetsTheExpiry(): void {
 		$this->completedAt = '2026-03-01T09:00:00+01:00';
@@ -910,4 +911,20 @@ class CredentialIssuanceHandlerTest extends TestCase {
 
 		return $data;
 	}//end sortKeysRecursive()
+
+	/**
+	 * Completing a course bound to no rule saves a certificate that names no
+	 * rule and takes no rule's cycle, so no rule's coverage changes: the
+	 * coverage reads credentials by `regulationSlug`.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/compliance-rule-coverage/spec.md#scenario-an-unbound-course-does-not-count
+	 */
+	public function testAnUnboundCourseCountsForNoRule(): void {
+		$this->regulations = [self::rule()];
+
+		self::assertNull($this->issuedExpiry());
+		self::assertNull($this->saved[0]['object']['regulationSlug']);
+	}//end testAnUnboundCourseCountsForNoRule()
 }//end class

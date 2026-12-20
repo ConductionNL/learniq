@@ -241,6 +241,7 @@ class PrimarySchoolExampleSetTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-the-primary-school-set-loads-and-removes-cleanly
+	 * @spec openspec/specs/example-sets/spec.md#scenario-the-set-is-offered-with-its-true-size-primary-school-set-loads-and-removes-cleanly
 	 */
 	public function testTheServiceOffersAndRemovesExactlyThisSet(): void {
 		$appManager = $this->createMock(IAppManager::class);
@@ -307,11 +308,20 @@ class PrimarySchoolExampleSetTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-the-register-no-longer-carries-dark-primary-school-seeds
+	 * @spec openspec/specs/example-sets/spec.md#scenario-the-curated-seed-lives-on-in-the-set
 	 */
 	public function testThePromotedSeedMovedOutOfTheRegister(): void {
 		self::assertContains('Basisschool De Wilgenboom', array_column(self::of('school'), 'name'));
 		self::assertContains('Dependance Noorderpark', array_column(self::of('vestiging'), 'name'));
 		self::assertContains('technisch lezen', array_column(self::of('group-plan'), 'subject'));
+
+		// Scenario "The curated seed lives on in the set": Groep 5/6 with its
+		// duo split, Groep 7 with its notes, and Herfstvakantie.
+		$cohorts = array_column(self::of('cohort'), null, 'name');
+		self::assertSame(['primary', 'duo-partner'], array_column($cohorts['Groep 5/6']['teacherAssignments'], 'role'));
+		self::assertNotEmpty($cohorts['Groep 7']['notes']);
+		$holidays = array_merge(...array_map(static fn (array $period): array => ($period['holidays'] ?? []), self::of('report-period')));
+		self::assertContains('Herfstvakantie', array_column($holidays, 'name'));
 
 		$register = json_decode((string)file_get_contents(dirname(__DIR__, 3) . '/lib/Settings/learniq_register.json'), true);
 		$promoted = [

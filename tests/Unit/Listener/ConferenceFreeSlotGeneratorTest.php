@@ -40,7 +40,7 @@ use OCP\IDateTimeZone;
 use OCP\IUserManager;
 use OCA\Learniq\Tests\Support\RegisterSchemaPayloads;
 use PHPUnit\Framework\TestCase;
-use Psr\Log\NullLogger;
+use OCA\Learniq\Tests\Support\CapturingLogger;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
@@ -50,6 +50,11 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 class ConferenceFreeSlotGeneratorTest extends TestCase {
 
 	use RegisterSchemaPayloads;
+
+	/**
+	 * The logger the generator writes to.
+	 */
+	private CapturingLogger $logger;
 
 	private const TENANT = '00000000-0000-4000-8000-000000000000';
 
@@ -71,6 +76,7 @@ class ConferenceFreeSlotGeneratorTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
+		$this->logger = new CapturingLogger();
 		$this->store = new RegisterFaithfulStore();
 		$this->store->rows['learner-profile'] = [
 			['id' => self::VERA, 'ncUserId' => 'po-leerling-147', 'tenant_id' => self::TENANT],
@@ -199,6 +205,8 @@ class ConferenceFreeSlotGeneratorTest extends TestCase {
 	 * written, instead of opening the times to every invited pupil.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/parent-conferences/spec.md#scenario-a-group-that-cannot-be-read-opens-nothing
 	 */
 	public function testAnUnreadableGroupRefusesInsteadOfOpeningToEveryInvitedPupil(): void {
 		$this->store->rows['cohort'] = [$this->store->rows['cohort'][1]];
@@ -206,6 +214,8 @@ class ConferenceFreeSlotGeneratorTest extends TestCase {
 		$this->assertSame(expected: 0, actual: $this->generator()->generateForRound(round: $this->round()));
 
 		$this->assertSame(expected: [], actual: $this->store->rows['conference-slot']);
+		$errors = array_filter($this->logger->records, static fn (array $r): bool => $r['level'] === 'error');
+		$this->assertCount(expectedCount: 1, haystack: $errors, message: 'the failed read is logged');
 	}//end testAnUnreadableGroupRefusesInsteadOfOpeningToEveryInvitedPupil()
 
 	/**
@@ -381,7 +391,7 @@ class ConferenceFreeSlotGeneratorTest extends TestCase {
 			profiles: new LearnerRefResolver(objectService: $objectService),
 			users: $users,
 			timeZone: $timeZone,
-			logger: new NullLogger()
+			logger: $this->logger
 		);
 	}//end generator()
 }//end class

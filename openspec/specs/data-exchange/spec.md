@@ -66,6 +66,7 @@ The Uitwisselingen panel MUST sit in the settings foldout "Geavanceerd" of the a
 - **THEN** it lists "Uitwisselingen", which opens `#/data-exchange/jobs`
 
 #### Scenario: Other roles do not see Uitwisselingen
+<!-- @e2e exclude covered by tests/unit-js/structureProfile.test.mjs 'Exchanges is one admin-only foldout entry that opens the jobs and links the gate pages' (node unit test, npm run test:js-unit) -->
 - **GIVEN** a user who is not an administrator
 - **WHEN** they open the settings foldout "Geavanceerd"
 - **THEN** "Uitwisselingen" is not listed
@@ -91,11 +92,13 @@ OSO/SWV parent-review gate — a job may be subject to either gate, both, or nei
 to `requiresPartnerApproval: false`, so no previously-running target is newly blocked by this change.
 
 #### Scenario: A job for a partner-gated target cannot run before approval
+<!-- @e2e exclude covered by ExchangeGateServiceTest::testAPartnerLinkAwaitsApproval (phpunit; since the integriq move the approval and the confirmed count are read from exchange-partner-approval and teldatum-check rows, not job fields) -->
 - **GIVEN** a `DataExchangeJob` with `target: "uwlr"`, `requiresPartnerApproval: true`, `partnerApprovalStatus: "pending"`
 - **WHEN** the `run` transition is attempted from `queued`
 - **THEN** the transition is refused
 
 #### Scenario: Approval unblocks the run transition
+<!-- @e2e exclude covered by ExchangeGateServiceTest::testAPartnerLinkAwaitsApproval (phpunit; since the integriq move the approval and the confirmed count are read from exchange-partner-approval and teldatum-check rows, not job fields) -->
 - **GIVEN** the same job with `partnerApprovalStatus` updated to `"approved"`
 - **WHEN** the `run` transition is attempted from `queued`
 - **THEN** the transition succeeds (subject to any other applicable gate, e.g. OSO/SWV)
@@ -116,11 +119,13 @@ to `requiresPartnerApproval: false`, so no previously-running target is newly bl
 defaults to `requiresTeldatumCheck: false`, so no previously-running target is newly blocked.
 
 #### Scenario: A ROD job requiring a teldatum check cannot run before confirmation
+<!-- @e2e exclude covered by ExchangeGateServiceTest::testTheTeldatumIsNotConfirmed (phpunit; since the integriq move the approval and the confirmed count are read from exchange-partner-approval and teldatum-check rows, not job fields) -->
 - **GIVEN** a `DataExchangeJob` with `target: "bron-rod"`, `requiresTeldatumCheck: true`, `teldatumCheckStatus: "pending"`
 - **WHEN** the `run` transition is attempted from `queued`
 - **THEN** the transition is refused
 
 #### Scenario: Confirmation unblocks the run transition
+<!-- @e2e exclude covered by ExchangeGateServiceTest::testTheTeldatumIsNotConfirmed (phpunit; since the integriq move the approval and the confirmed count are read from exchange-partner-approval and teldatum-check rows, not job fields) -->
 - **GIVEN** the same job with `teldatumCheckStatus` updated to `"confirmed"`
 - **WHEN** the `run` transition is attempted from `queued`
 - **THEN** the transition succeeds (subject to any other applicable gate)
@@ -441,6 +446,7 @@ Learniq MUST request every data exchange through integriq's `ExchangeJobRequeste
 - AND the flag's `dataExchangeJobId` is the integriq job id
 
 #### Scenario: integriq is absent
+<!-- @e2e exclude covered by SupportRequestSubmitHandlerTest::testIntegriqIsAbsent (phpunit) -->
 - GIVEN integriq is not installed
 - WHEN a support request is submitted
 - THEN no job id is stored and no dossier review is created
@@ -450,6 +456,8 @@ Learniq MUST request every data exchange through integriq's `ExchangeJobRequeste
 For an `oso` or `swv` export, learniq's gate MUST refuse unless a `DossierReview` for that integriq job is `approved`. Only a parent listed on the learner's profile MUST be able to approve or reject it.
 
 #### Scenario: no parent approved yet
+
+<!-- @e2e exclude covered by ExchangeGateServiceTest::testAnSwvFileWaitsForAParent (phpunit) -->
 - GIVEN an `swv` job whose `DossierReview` is `pending`
 - WHEN integriq asks the gate
 - THEN the gate refuses with `parent-review-pending`
@@ -463,16 +471,22 @@ For an `oso` or `swv` export, learniq's gate MUST refuse unless a `DossierReview
 The gate MUST refuse a job whose target has an `ExchangePartnerApproval` row and none `approved`; a job whose scope names a `teldatumDate` without a `confirmed` `TeldatumCheck` for that date and target; and a `leerplicht` job whose attendance flag is still `open`. A target with no partner approval row MUST NOT be blocked by partner approval.
 
 #### Scenario: a partner link awaits approval
+
+<!-- @e2e exclude covered by ExchangeGateServiceTest::testAPartnerLinkAwaitsApproval (phpunit) -->
 - GIVEN an `ExchangePartnerApproval` for `swv` in status `pending`
 - WHEN integriq asks the gate for an `swv` job whose file a parent approved
 - THEN the gate refuses with `partner-approval-missing`
 
 #### Scenario: the teldatum is not confirmed
+
+<!-- @e2e exclude covered by ExchangeGateServiceTest::testTheTeldatumIsNotConfirmed (phpunit) -->
 - GIVEN a `bron-rod` job whose scope names `teldatumDate` 2026-10-01 and no confirmed check for it
 - WHEN integriq asks the gate
 - THEN the gate refuses with `teldatum-unconfirmed`
 
 #### Scenario: nobody took up the flag
+
+<!-- @e2e exclude covered by ExchangeGateServiceTest::testNobodyTookUpTheFlag (phpunit) -->
 - GIVEN a `leerplicht` job whose attendance flag is `open`
 - WHEN integriq asks the gate
 - THEN the gate refuses with `flag-not-in-handling`
@@ -497,6 +511,8 @@ When every other condition passes, the gate MUST hand integriq only the fields t
 - THEN the gate refuses with `disclosure-undefined` and composes no record
 
 #### Scenario: a record misses its birth date
+
+<!-- @e2e exclude covered by ExchangeGateServiceTest::testARecordMissesItsBirthDate (phpunit) -->
 - GIVEN a `bron-rod` job whose second learner has no `birthDate`
 - WHEN integriq asks the gate
 - THEN the gate refuses with `statutory-incomplete`, naming `birthDate` and that learner's reference
@@ -533,6 +549,8 @@ A repair step MUST archive every row of the four retired schemas to app data, an
 - THEN integriq receives two job requests with history, the archive file holds both jobs and the rejection, and a second run sends nothing
 
 #### Scenario: an install without integriq
+
+<!-- @e2e exclude covered by MigrateDataExchangeToIntegriqTest::testAnInstallWithoutIntegriq (phpunit) -->
 - GIVEN learniq jobs and no integriq
 - WHEN the repair step runs
 - THEN the archive file holds every row and nothing is dispatched
@@ -541,6 +559,8 @@ A repair step MUST archive every row of the four retired schemas to app data, an
 When integriq concludes a learniq `swv` job `succeeded`, learniq MUST move the support request named in the job's scope to `routed-to-swv`; any other outcome MUST change nothing.
 
 #### Scenario: the SWV hand-off succeeded
+
+<!-- @e2e exclude covered by ExchangeGateListenerTest::testTheSwvHandOffSucceeded (phpunit) -->
 - GIVEN a submitted support request whose `swv` job integriq concluded `succeeded`
 - WHEN the concluded event arrives
 - THEN the support request is `routed-to-swv`
@@ -557,11 +577,17 @@ When integriq concludes a learniq `swv` job `succeeded`, learniq MUST move the s
 - **THEN** the result moves to `verified`
 
 #### Scenario: A pupil reads their own LVS result and not a classmate's
+
+<!-- @e2e exclude covered by ImportRecordAccessTest::testLvsResultIsReadByTheReviewersAndThePupil (phpunit) -->
+
 - **GIVEN** pupils A and B, in no staff group, each with an `LvsResult`
 - **WHEN** pupil A lists LVS results
 - **THEN** only A's own result is returned
 
 #### Scenario: An instructor no longer reads transfer dossiers
+
+<!-- @e2e exclude covered by ImportRecordAccessTest::testOsoImportDossierIsReadByTheReviewersOnly (phpunit) -->
+
 - **GIVEN** a received `OsoImportDossier`
 - **AND** a user in `instructors` only
 - **WHEN** the user lists transfer dossiers
@@ -659,6 +685,9 @@ reveal audit (`audit: true`). Neither property MAY be a facet or search field; `
 be filtered by a server-side match (the external-training upload).
 
 #### Scenario: a teacher reads a learner profile
+
+<!-- @e2e exclude covered by PersonalNumberProtectionTest::testTheRegisterDeclaresTheProtection (phpunit) -->
+
 - GIVEN a learner profile with a `personalNumber`
 - WHEN a user in `instructors` reads it
 - THEN the response has no `personalNumber` and no `personalNumberType`
@@ -672,6 +701,8 @@ be filtered by a server-side match (the external-training upload).
 - THEN `personalNumber` is a stored property that is not flagged encrypted, and both properties authorize only `administration-managers` and `compliance-officers`
 
 #### Scenario: an upload row is matched on the personal number
+
+<!-- @e2e exclude covered by PersonalNumberMatchTest::testAnUploadRowMatchesOnTheStoredPersonalNumber (phpunit) -->
 - GIVEN a learner profile whose `personalNumber` was set with an update
 - WHEN a compliance officer uploads a row whose learner column is that number
 - THEN the row is matched to that learner in the officer's tenant
@@ -745,11 +776,15 @@ result. The job MUST no longer be refused `disclosure-undefined`; a record missi
 A value that does not fit DUO's format counts as missing.
 
 #### Scenario: a definitief advice is sent
+
+<!-- @e2e exclude covered by ExchangeGateServiceTest::testASchoolAdviceGoesWithDuosFieldSet (phpunit) -->
 - GIVEN a SchoolAdvies with voorlopig `vmbo-kb` on 2026-01-20, definitief `vmbo-gt` on 2026-03-20, academic year `2025-2026`, a vestiging with code `02VG00`, and a learner with a valid BSN
 - WHEN integriq asks the gate for its `bron-rod` job
 - THEN the gate allows one record with `advies1` `VMBO_KB`, `advies1Datum` `2026-01-20`, `advies2` `VMBO_GL/TL`, `advies2Datum` `2026-03-20`, `adviesjaar` `2026`, `vestigingscode` `02VG00` and the BSN, and no other key
 
 #### Scenario: the advice has no vestiging and the tenant has several
+
+<!-- @e2e exclude covered by ExchangeGateServiceTest::testAnAdviceWithoutAVestigingInATenantWithTwo (phpunit) -->
 - GIVEN a SchoolAdvies without `vestigingId` in a tenant with two vestigingen
 - WHEN integriq asks the gate
 - THEN the gate refuses with `statutory-incomplete` naming `vestigingscode`
@@ -834,11 +869,14 @@ A user who holds `exchange.request` MUST be able to choose a target (`bron-rod`,
 
 #### Scenario: A user without the right
 
+<!-- @e2e exclude covered by ExchangeControllersTest::testAUserWithoutTheRightIsRefused (phpunit) -->
+
 - **GIVEN** a teacher the action matrix does not grant `exchange.request`
 - **WHEN** they send an export request
 - **THEN** the request is refused with 403 and no job is asked for
 
 #### Scenario: Integriq is not installed
+<!-- @e2e exclude covered by ExchangeControllersTest::testTheRequestRouteAnswersFailures (phpunit; the job lives in integriq, so nothing is stored when it is absent) -->
 
 - **GIVEN** integriq is not installed
 - **WHEN** an administrator sends an export request

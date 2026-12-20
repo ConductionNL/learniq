@@ -2426,3 +2426,30 @@ test('the Mentor view lists the signals in her class per pupil and counts her op
 		assert.ok(item.gridX + item.gridWidth <= 12, `${item.widgetId} is too wide`)
 	}
 })
+
+/**
+ * @spec openspec/specs/ai-locality-guarantee/spec.md#scenario-a-student-finds-the-disclosure-in-the-navigation
+ * @spec openspec/specs/ai-locality-guarantee/spec.md#scenario-an-admin-finds-the-same-entry
+ */
+test('a learner and an admin reach the AI processing disclosure from the menu, in both structures', () => {
+	const opensDisclosure = (item) =>
+		item.route === 'AiProcessingDisclosure'
+		|| item.route?.name === 'AiProcessingDisclosure'
+	for (const layout of [SIMPLE, FULL]) {
+		const entries = {}
+		for (const role of ['learner', 'admin', 'compliance-officer']) {
+			const manifest = build(layout, role)
+			const hits = shown(manifest).filter(opensDisclosure)
+			assert.ok(hits.length > 0, `${role} has no entry to the disclosure`)
+			entries[role] = hits.map((item) => item.id).sort()
+			assert.ok(
+				manifest.pages.some((page) => page.id === 'AiProcessingDisclosure'),
+				'the disclosure page exists',
+			)
+		}
+		// The same entry for every one of them; the edit mode is the page's own
+		// choice (aiDisclosureText.test.mjs).
+		assert.deepEqual(entries.learner, entries.admin)
+		assert.deepEqual(entries.learner, entries['compliance-officer'])
+	}
+})

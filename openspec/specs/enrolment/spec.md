@@ -317,6 +317,7 @@ coordinator's queue of applications needing intake scheduling or a decision, cro
 `Enrolment` MUST declare `inschrijvingDate` (nullable date), `volgnummer` (nullable integer) and `locationId` (nullable `$ref Vestiging`) additively. `Enrolment.locationId` is the inschrijving's own vestiging and is independent of any `Cohort.locationId` the pupil is later grouped into (school-and-location-records).
 
 #### Scenario: An inschrijving records its date, volgnummer and vestiging
+<!-- @e2e exclude covered by EnrolmentStatutoryFieldsRegisterTest::testInschrijvingPropertiesAreAdditiveAndNullable (phpunit; the three are declared Enrolment properties, so OpenRegister stores them) -->
 - **GIVEN** an `Enrolment` representing a school inschrijving
 - **WHEN** `inschrijvingDate`, `volgnummer` and `locationId` are set
 - **THEN** all three persist on the `Enrolment` object, independent of the `Cohort` it may later reference
@@ -341,6 +342,7 @@ coordinator's queue of applications needing intake scheduling or a decision, cro
 `Enrolment` MUST declare `leerjaar` (nullable integer, 1 to 8) additively. A combination group (e.g. `Groep 5/6`) is one `Cohort` whose member `Enrolment`s carry different `leerjaar` values; `leerjaar` MUST NOT be parsed from the `Cohort.name` string.
 
 #### Scenario: A combination group carries two leerjaar values across its enrolments
+<!-- @e2e exclude covered by EnrolmentStatutoryFieldsRegisterTest::testSeedFixturesExerciseCombinationGroupLeerjaarSplit (phpunit) -->
 - **GIVEN** a `Cohort` named "Groep 5/6" with two `Enrolment`s referencing it via `cohortId`
 - **WHEN** one `Enrolment.leerjaar` is set to 5 and the other to 6
 - **THEN** both values persist independently on their own `Enrolment` objects, and neither is derived from the `Cohort`'s `name`
@@ -631,6 +633,8 @@ A learner of the cohort MUST be able to see the cohort's open work groups with t
 
 #### Scenario: A learner joins a group
 
+<!-- @e2e exclude covered by WorkGroupMembershipServiceTest::testALearnerJoinsAGroupWithAFreePlace (phpunit) -->
+
 - **GIVEN** learner s.dekker in "MV2A marketing en communicatie" and "Groep 4" with two of four places taken
 - **WHEN** s.dekker opens "My work groups" and chooses "Join" on "Groep 4"
 - **THEN** s.dekker is listed as a member of "Groep 4"
@@ -676,6 +680,7 @@ An `Enrolment` MUST be able to carry a `dueDate`. The learner's own course list 
 - **THEN** the course shows its due date and 30 days left
 
 #### Scenario: An enrolment without a deadline shows none
+<!-- @e2e exclude covered by ExpiryAndDeadlineCalculationsTest::testAnEnrolmentWithoutADeadlineShowsNone (phpunit, evaluates the shipped calculation) -->
 
 - **GIVEN** an active enrolment with no `dueDate`
 - **WHEN** the enrolment is read
@@ -687,11 +692,14 @@ An `Enrolment` MUST compute `isOverdue` (active, with a `dueDate` in the past) a
 
 #### Scenario: A course past its deadline reads as late
 
+<!-- @e2e exclude covered by ExpiryAndDeadlineCalculationsTest::testACoursePastItsDeadlineReadsAsLate (phpunit) -->
+
 - **GIVEN** an active enrolment whose `dueDate` was yesterday
 - **WHEN** the learner opens "Mijn leren"
 - **THEN** the course is marked late and its `ragStatus` is `red`
 
 #### Scenario: A course close to its deadline reads amber
+<!-- @e2e exclude covered by ExpiryAndDeadlineCalculationsTest::testACourseCloseToItsDeadlineReadsAmber (phpunit, evaluates the shipped calculation) -->
 
 - **GIVEN** an active enrolment with five days left
 - **WHEN** the enrolment is read
@@ -720,6 +728,8 @@ The admissions review board MUST let a coordinator decide each pending applicati
 
 #### Scenario: A rejection needs a reason
 
+<!-- @e2e exclude covered by AdmissionsDecisionGuardTest::testToelatingsrechtBlocksRejectionWithoutNamedReason (phpunit) -->
+
 - **GIVEN** an application on the review board
 - **WHEN** the coordinator rejects it without a reason
 - **THEN** the rejection is refused
@@ -741,6 +751,9 @@ A school MUST be able to offer keuzedelen per period with code, name, study load
 A student MUST carry the number of exam components passed out of those in her exam plan and her next sitting, readable as "{n} van {total} examenonderdelen behaald" and "Volgende: {code} op {date}".
 
 #### Scenario: Milan
+
+<!-- @e2e exclude covered by ExamProgressTest::testMilan (phpunit) -->
+
 - **GIVEN** Milan passed 3 of 11 components and NE-3F-CE is on 3 November
 - **WHEN** his page is read
 - **THEN** it shows "3 van 11 examenonderdelen behaald" and "Volgende: NE-3F-CE op 3 november"
@@ -792,11 +805,15 @@ On a cohort with `externalSource`, the system MUST refuse a manual change to nam
 
 #### Scenario: A coordinator renames a synced class
 
+<!-- @e2e exclude covered by SyncedCohortGuardTest::testACoordinatorRenamesASyncedClass (phpunit) -->
+
 - **GIVEN** synced cohort 3HV-B
 - **WHEN** a coordinator changes its name
 - **THEN** the save is refused with a message that the name comes from the student administration
 
 #### Scenario: A teacher adds a note
+
+<!-- @e2e exclude covered by SyncedCohortGuardTest::testATeacherAddsANote (phpunit) -->
 
 - **GIVEN** synced cohort 3HV-B
 - **WHEN** the mentor adds a note
@@ -840,6 +857,8 @@ An admissions round MUST be able to name a review panel. Each panel member MUST 
 
 #### Scenario: Three panel members review one application
 
+<!-- @e2e exclude covered by AdmissionsDecisionGuardTest::testThreePanelMembersPlaceTheApplicantTogether (phpunit) -->
+
 - **GIVEN** a round with a panel of three members and an application in `intake-completed`
 - **WHEN** each member records their advice and the panel agrees to place the applicant
 - **THEN** the application moves to `placed`
@@ -858,6 +877,8 @@ An admissions round MUST be able to name a review panel. Each panel member MUST 
 On the optional lessons page, a learner signed up for a lesson MUST be offered "Withdraw" while the window is open, and withdrawing MUST free their place. A lesson whose window has not opened yet MUST show the date sign-up opens and MUST offer no button.
 
 #### Scenario: A learner withdraws inside the window
+
+<!-- @e2e exclude covered by ElectiveBoardTest::testALearnerWithdrawsInsideTheWindow (phpunit) -->
 
 - **GIVEN** learner j.bakker signed up for a Thursday lesson with 12 free places, its window open
 - **WHEN** j.bakker chooses "Withdraw" on that lesson

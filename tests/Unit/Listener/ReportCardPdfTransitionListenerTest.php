@@ -225,6 +225,7 @@ class ReportCardPdfTransitionListenerTest extends TestCase {
 	 * filinq down at publish: the card stays published and the failure is recorded.
 	 *
 	 * @return void
+	 * @spec openspec/specs/report-card/spec.md#scenario-filinq-is-down
 	 */
 	public function testAFailedRenderAtPublishLeavesTheCardPublished(): void {
 		$captured = $this->captureSave();
@@ -253,6 +254,7 @@ class ReportCardPdfTransitionListenerTest extends TestCase {
 	 * A successful render attaches the PDF to the card as saved (REQ: the rendered PDF is a file on the report card).
 	 *
 	 * @return void
+	 * @spec openspec/specs/report-card/spec.md#scenario-retry-after-a-failure
 	 */
 	public function testASuccessfulRenderAttachesThePdfToTheSavedCard(): void {
 		$captured = $this->captureSave();

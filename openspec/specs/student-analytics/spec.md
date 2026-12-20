@@ -58,6 +58,8 @@ ADR-005 gate, in a separate change — it MUST NOT be built as local Scholiq log
 
 #### Scenario: A resolved flag does not block re-flagging on a later relapse
 
+<!-- @e2e exclude covered by EngagementSignalJobTest::testResolvedFlagAllowsNewFlagOnRelapse (phpunit) -->
+
 - **GIVEN** a learner's prior `EngagementRiskFlag` is `resolved`
 - **WHEN** their `EngagementScore.score` crosses back below the threshold on new activity
 - **THEN** the resolved `EngagementRiskFlag` is reopened (`open`) with its history kept, as learniq/LqEngagement shows; the idempotency guard only suppresses duplicates

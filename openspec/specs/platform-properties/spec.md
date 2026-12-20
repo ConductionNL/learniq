@@ -36,6 +36,8 @@ The repository SHALL be public and SHALL carry the EUPL-1.2 licence text in `LIC
 
 #### Scenario: A PHP file without a licence header
 
+<!-- @e2e exclude covered by SpdxHeaderTest::testAPhpFileWithoutALicenceHeaderFailsTheGate (phpunit) -->
+
 - **GIVEN** a new file under `lib/` without an SPDX identifier
 - **WHEN** the quality gates run
 - **THEN** the SPDX gate fails on that file
@@ -51,6 +53,7 @@ Every page, lifecycle transition and background job of learniq SHALL work when n
 - **THEN** every step succeeds and no screen asks for an AI provider
 
 #### Scenario: The disclosure without AI
+<!-- @e2e exclude covered by AiProcessingDisclosureControllerTest::testHermiqAbsentReturnsEmptyFeatureListNotError (phpunit) -->
 
 - **GIVEN** an instance where hermiq is not installed
 - **WHEN** the privacy officer opens the AI processing disclosure

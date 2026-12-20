@@ -185,6 +185,8 @@ submittedByRef`, `scopeClaim: guardianRef`, `via` identical to the read collecti
 scope — the guard `portal-parent`'s own deferral comment named as this action's blocker.
 
 #### Scenario: A guardian reports an absence for their own child
+
+<!-- @e2e exclude covered by PortalPermissionAnswerTest::testAGuardianAnswersForHerOwnChild (phpunit) -->
 - **GIVEN** a guardian who is a `guardianRef` on a child's `LearnerProfile`
 - **WHEN** they call `createExcuseRequest` with that child's `learnerRef` in the create body
 - **THEN** the write succeeds, with `submittedByRef` server-stamped to the guardian's own UUID
@@ -353,6 +355,8 @@ The parent audience MUST declare "My children" as the record page of `parentChil
 - @e2e tests/e2e/po-parent-flows.spec.ts
 
 #### Scenario: Another child's record is refused
+
+<!-- @e2e exclude covered by PortalPermissionAnswerTest::testAnotherChildIsRefused (phpunit) -->
 - GIVEN a record link to a pupil who is not one of Fatima's children
 - WHEN she follows it
 - THEN nothing of that pupil opens, because the server never returns that row
@@ -699,6 +703,8 @@ An opened booking MUST list its participants as rows, each with the participant'
 Each course in a portal's public index MUST carry meta that starts with the weekdays of its next run, then its number of days, then its kind from its tags (certificate, basic or advanced). When the portal's declaration names a `publicIndex.courseHref`, the row MUST link there.
 
 #### Scenario: The academy's F-gassen course
+
+<!-- @e2e exclude covered by PortalPublicIndexTest::testTheAcademyShowsItsCoursesWithTheirNextDates (phpunit) -->
 - **GIVEN** the training set with "F-gassen: herhaling en examen" on Thursday 8 October
 - **WHEN** a visitor opens the academy's home
 - **THEN** its row reads "Donderdag · 1 dag · certificaat" and links to /cursusaanbod
@@ -733,6 +739,8 @@ The guardian's overview MUST NOT switch between children. Its task card MUST lea
 The participant's overview MUST show his next course day once, as the highlight. The list under it MUST be headed "After that" and MUST skip that day.
 
 #### Scenario: Tom's overview
+
+<!-- @e2e exclude covered by ParticipantSitePagesTest::testTheNextCourseDayShowsOnce and ParticipantSitePagesTest::testTomsCourseDaysAreOnHisEnrolments (phpunit) -->
 - **GIVEN** Tom, with course days on 8 October and 3 November
 - **WHEN** he opens Mijn academie
 - **THEN** the highlight shows 8 October, and "Daarna" lists 3 November
@@ -786,6 +794,9 @@ A school MUST be able to ask the guardians of a cohort or of named learners for 
 A request MUST state whether an unanswered request counts as a refusal, and MUST default to counting it as one. A closed request MUST NOT accept an answer.
 
 #### Scenario: Nobody answered
+
+<!-- @e2e exclude covered by tests/unit-js/permissionOutcome.test.mjs 'nobody answered: every child reads as not answered and counts as refused' (node unit test, npm run test:js-unit) -->
+
 - GIVEN the deadline has passed and a child's guardians answered nothing
 - WHEN the teacher reads the outcome
 - THEN that child reads as not answered, and counts as refused
@@ -803,6 +814,9 @@ A request MUST state whether an unanswered request counts as a refusal, and MUST
 A teacher MUST be able to read, per request, which children's guardians answered yes, which answered no, and which did not answer at all.
 
 #### Scenario: The evening before the trip
+
+<!-- @e2e exclude covered by tests/unit-js/permissionOutcome.test.mjs 'the evening before the trip: 18 of 28 answered, the 10 who did not are named' (node unit test, npm run test:js-unit) -->
+
 - GIVEN eighteen of twenty-eight guardians have answered
 - WHEN the teacher opens the request
 - THEN she reads the three groups, and the ten who have not answered are named
@@ -947,6 +961,7 @@ When a lesson of a group is cancelled, given a substitute, moved or changed for 
 The employer audience MUST offer `substituteParticipant` as "Collega in zijn plaats" or "Collega in haar plaats" on a participant row of her own organisation's booking, replacing that participant by another person of her organisation while keeping the booking's place, until the course day's substitution deadline. The replaced participant's enrolment MUST be withdrawn with the reason in words and the new participant's enrolment created; after the deadline the action MUST be refused in words.
 
 #### Scenario: Sanne goes instead of Tom
+<!-- @e2e exclude covered by EmployerSubstitutionTest::testBramGoesInsteadOfTom (phpunit) -->
 - **GIVEN** Linda's booking I-2026-0412 for Thursday 8 October, deadline Wednesday 12.00
 - **WHEN** she replaces Tom by Bram de Wit on Monday
 - **THEN** the booking still holds three places, Tom's enrolment reads "vervangen door collega" and Sanne is enrolled
@@ -1019,6 +1034,8 @@ The employer's home page MUST open with the greeting and the button to book plac
 A booking's readable copies (course, day line, time, place, trainer, participants), its `lifecycle`, `employerStatus`, `statusNote` and `detailsDueAt`, and each participant enrolment's `detailsStatus`, `openTask`, `openTaskNote`, `openTaskDueAt` and `certificateLine` MUST be written by the server from the rows the booking is made of. `employerStatus` MUST be `waiting-for-you` while a place has no participant or a participant lacks a birth date the course needs (a course tagged `examen` or `certificaat`). `detailsDueAt` MUST be 12.00 on the working day before the first course day. The booking MUST be re-derived after every employer write, and after staff change a participant's enrolment state, birth date or name, without slowing the save (deferred). A booking page MUST show five steps: booked, confirmed, details complete, course day, result and certificate.
 
 #### Scenario: A confirmed exam booking waits for one birth date
+
+<!-- @e2e exclude covered by EmployerBookingFactsTest::testAMissingBirthDateBeforeAnExamWaitsForTheEmployer and EmployerBookingFactsTest::testTheStepsOfABookingThatWaitsForADetail (phpunit) -->
 
 - **GIVEN** booking I-2026-0412 has Tom, Youssef and Sanne, all enrolments active, and Youssef has no birth date
 - **WHEN** the booking is derived
@@ -1413,6 +1430,7 @@ Every course and programme item of the public index MUST carry a `slug` made fro
 - @e2e exclude portaliq draws the page; PortalPublicIndexTest::testACourseHasAPageOfItsOwn reads the real seeds
 
 #### Scenario: A programme page
+<!-- @e2e exclude covered by PortalPublicIndexTest::testAProgrammeHasAPageOfItsOwn (phpunit) -->
 - GIVEN the mbo example set
 - WHEN portaliq asks the detail of "Mechatronica" of `esdoornveen`
 - THEN the facts read level "Niveau 4" and learning path "BOL, BBL", and no date
@@ -1461,6 +1479,8 @@ Every field a portal collection projects, other than references the portal leave
 The guardian's overview MUST list one task per child of hers per round that child may still book a time in, read through the same child join as every parent read. The title MUST name the child: "Kies een tijd voor het oudergesprek van Sami". The task's button MUST open a page with the invitation and both booking forms.
 
 #### Scenario: Fatima's overview
+
+<!-- @e2e exclude covered by GuardianTasksAndSelfAssessmentTest::testTheGuardianTaskIsOnePerChildAndNamesTheChild and ConferenceInvitationsTest::testEachInvitedChildGetsARowAndOnlyTheOneWithoutATimeIsOpen (phpunit) -->
 - **GIVEN** Fatima is the guardian of Vera, who has a time, and Sami, who has none
 - **WHEN** she opens her overview
 - **THEN** "Wat u nog moet doen" reads "Kies een tijd voor het oudergesprek van Sami", once, and nothing for Vera
@@ -1752,6 +1772,8 @@ The `praktijkopleider` audience MUST declare pages under `group: Mijn omgeving`.
 - THEN "Overzicht" shows a card for Milan and one for Aylin with their placement periods
 
 #### Scenario: An assessment to write is a task
+
+<!-- @e2e exclude covered by TrainerStepTasksTest::testAnAssessmentToWriteIsATask (phpunit) -->
 - GIVEN Aylin's placement is active and Karin submitted no assessment for it
 - WHEN Karin opens `/mijn`
 - THEN "Dit moet u nog doen" lists "Tussenbeoordeling Milan de Groot, 1 van 6 ingevuld"
@@ -1802,6 +1824,8 @@ The assessment form MUST let the trainer pick the student by name from her own p
 The student's and the trainer's placement collections MUST be followed like a case (`kind: cases`) with the steps provider `bpvPlacementSteps`, and their pages MUST show the open placement's steps. The five steps MUST be read from what the school records: the agreement signed (the last signature on the placement's praktijkovereenkomst), the work plan made (the first finalised `voortgangsbezoek`), the midterm review (`tussentijds-gesprek`), the final review (`eindgesprek`, else the month of `periodTo`), and the placement finished (`completed`, on `periodTo`). A finished step MUST be `done`, the first open one `current`, the rest `todo`.
 
 #### Scenario: Milan stands at his midterm review
+
+<!-- @e2e exclude covered by BpvPlacementStepsTest::testMilansPlacementStandsAtTheMidtermReview (phpunit) -->
 
 - GIVEN Milan de Groot's placement at Bakker Techniek BV: the agreement signed on 27 August, the work plan visit on 9 September, the midterm review planned for 13 October
 - WHEN he or Petra Bakker opens the placement on Monday 5 October 2026

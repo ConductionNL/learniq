@@ -12,6 +12,9 @@ legal-obligation`, per WHW art. 7.13) matching the fleet's `ExternalTrainingReco
 sensitive-record schemas.
 
 #### Scenario: Exam-board objects persisted in OpenRegister
+
+<!-- @e2e exclude covered by DomainSchemaPersistenceTest::testExamBoardCasesCarryLifecycleAndProcessing (phpunit) -->
+
 - **GIVEN** the exam-board domain schemas are registered
 - **WHEN** a learner creates an `ExemptionCase` and a teacher creates a `FraudCase`
 - **THEN** each is stored as an OpenRegister object carrying its declared `x-openregister-lifecycle` and
@@ -60,6 +63,8 @@ unchanged.
 `contestedGradeEntryId` set once a `GradeEntry` exists for the same work.
 
 #### Scenario: A fraud case is filed before any GradeEntry exists
+<!-- @e2e exclude covered by ExamBoardCaseRegisterTest::testAFraudCaseIsFiledBeforeAnyGradeEntryExists (phpunit) -->
+
 - **GIVEN** a `Submission` with no associated `GradeEntry` yet
 - **WHEN** a teacher files a `FraudCase` with `sourceKind: assignment-submission` and `submissionId` set
 - **THEN** the `FraudCase` is created with `contestedGradeEntryId: null`
@@ -106,6 +111,8 @@ precedent only for `today()` comparisons, not date arithmetic).
 - **THEN** `decidedAt` is set to the current time and `appealDeadline` is stamped at `decidedAt` plus the school's appeal term, 42 days by default
 
 #### Scenario: The school sets its own appeal term
+
+<!-- @e2e exclude covered by AppealTermBoundsTest::testTheShortestTermAndLeadingZeros, AppealTermTest::testAStoredValueReadsAsItsTermOrTheDefault, FraudCaseAppealDeadlineActionTest::testTheSchoolsOwnAppealTermSetsTheDeadline (phpunit) -->
 - **GIVEN** an administrator sets the appeal term to 28 days on the settings page under Examencommissie
 - **WHEN** a case is decided afterwards
 - **THEN** `appealDeadline` is `decidedAt + 28 days`, and the case page shows that date; cases decided earlier keep their deadline
@@ -118,6 +125,8 @@ which verifies the linked `FraudCase` is `decided` with `verdict: fraud-proven`.
 invalidated `GradeEntry`s are never published.
 
 #### Scenario: A fraud-proven decision invalidates the blocked, still-concept entry
+
+<!-- @e2e exclude covered by FraudCaseDecisionHandlerTest::testFraudProvenInvalidatesConceptContestedEntry, FraudCaseBlockGuardTest::testOpenFraudCaseBlocksPublish (phpunit) -->
 - **GIVEN** a `GradeEntry` in `concept` with `fraudCaseId` set, blocked from publishing by
   `FraudCaseBlockGuard` while its `FraudCase` is open
 - **WHEN** the `FraudCase` reaches `decided` with `verdict: fraud-proven`
@@ -137,6 +146,8 @@ dialect only (ADR-031), no imperative dispatch.
   rule
 
 #### Scenario: Affected parties are notified of a decision
+<!-- @e2e exclude covered by ExamBoardCaseRegisterTest::testAffectedPartiesAreNotifiedOfADecision (phpunit) -->
+
 - **GIVEN** an `ExemptionCase` reaches `granted`/`rejected`, or a `FraudCase` reaches `decided`
 - **WHEN** the transition completes
 - **THEN** the requesting learner (exemption) or the accused learner and reporter (fraud case) receive a
@@ -153,6 +164,8 @@ board members and admins, and `ExamCaseDossierView` MUST render the decision for
 reject, schedule hearing, record hearing held, decide, dismiss) and the internals block for `exam-board` only.
 
 #### Scenario: An uninvolved user cannot read a FraudCase at all
+<!-- @e2e exclude covered by ExamCaseInternalsWithheldTest::testAnUninvolvedUserCannotReadTheCase (phpunit) -->
+
 - **GIVEN** a user who is not `admin`, not an `instructors` or `compliance-officers` member, not the accused
   learner, and not the reporter
 - **WHEN** that user requests the `FraudCase` object
@@ -176,6 +189,9 @@ reject, schedule hearing, record hearing held, decide, dismiss) and the internal
 - **THEN** the response carries no `hearingRecords`, `decisionRationale` or sanction fields
 
 #### Scenario: Only the exam board gets the decision forms
+
+<!-- @e2e exclude covered by tests/unit-js/examBoard.test.mjs 'the dossier gates its decision forms and internals on the exam board, not on isAdmin' (node unit test, npm run test:js-unit) -->
+
 - **GIVEN** a user whose `dashboardRoles` initial state does not include `exam-board`
 - **WHEN** they open `ExamCaseDossierView`
 - **THEN** no decision form or decision button renders
@@ -252,6 +268,9 @@ A practical exam assessment MUST NOT reach the exam board until both the first a
 - @e2e exclude asserted from the caller in the exam-board service's unit tests
 
 #### Scenario: Both have signed
+
+<!-- @e2e exclude covered by PracticalExamBoardResultsTest::testOnlyTheAssessmentBothAssessorsSignedReachesTheBoard (phpunit) -->
+
 - GIVEN both assessors have signed the same assessment
 - WHEN the exam board asks again
 - THEN the result is there, with both signatures and the assurance level of each

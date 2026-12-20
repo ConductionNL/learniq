@@ -46,12 +46,15 @@ Scope note: the list pages read objects through OpenRegister's object API, and l
 
 #### Scenario: Another tenant's rollover plan reads as absent
 
+<!-- @e2e exclude covered by RolloverControllerCrossTenantTest::testPreviewOfAnotherTenantsPlanIsNotFoundAndWritesNothing (phpunit) -->
+
 - **GIVEN** a rollover plan with `tenant_id` T2
 - **WHEN** a user of tenant T1 asks for its preview
 - **THEN** the answer is 404 "Plan not found"
 - **AND** the plan is not changed
 
 #### Scenario: A credential cannot be issued for another tenant's training record
+<!-- @e2e exclude covered by ExternalTrainingControllerCrossTenantTest::testIssueCredentialForAnotherTenantsRecordIsNotFoundAndIssuesNothing (phpunit) -->
 
 - **GIVEN** an external training record with `tenant_id` T2
 - **WHEN** a user of tenant T1 asks to issue a credential for it

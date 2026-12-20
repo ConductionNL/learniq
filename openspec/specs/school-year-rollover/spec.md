@@ -41,6 +41,8 @@ the caller's own tenant, not merely to the requested `academicYear`.
 
 #### Scenario: Dry run changes nothing
 
+<!-- @e2e exclude covered by RolloverServiceTest::testADryRunReportsTheCountsAndChangesNothing (phpunit) -->
+
 - **GIVEN** a draft plan mapping `2A → 3A` for 28 learners with 2 retain overrides
 - **WHEN** the preview runs
 - **THEN** the report shows 26 promotions, 2 retentions, 1 new cohort, and the enrolment carry-over count
@@ -57,6 +59,8 @@ the caller's own tenant, not merely to the requested `academicYear`.
 - **AND** P's `dryRunReport` and `lifecycle` MUST remain unchanged
 
 #### Scenario: Mapping proposals do not leak another tenant's cohorts
+
+<!-- @e2e exclude covered by RolloverControllerCrossTenantTest::testProposeMappingOnlySeesTheCallersOwnCohorts (phpunit) -->
 
 - **GIVEN** tenant A and tenant B each have a Cohort with `academicYear` `2025-2026`
 - **WHEN** a user authenticated as tenant A calls `proposeMapping(fromAcademicYear: '2025-2026')`

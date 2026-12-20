@@ -134,6 +134,8 @@ for this learner — nullable and independent of `learningPlanId`, since a reque
 
 #### Scenario: SupportRequest raised from a GroupPlanSubgroup carries its origin, independent of any LearningPlan link
 
+<!-- @e2e exclude covered by GroepsplanRegisterTest::testSupportRequestOriginGroupPlanSubgroupIdIsAdditiveAndIndependent (phpunit) -->
+
 - **GIVEN** a learner with no `LearningPlan` but who is a member of a `GroupPlanSubgroup`
 - **WHEN** a coordinator raises a `SupportRequest` for that learner from the subgroup context
 - **THEN** the `SupportRequest` is created with `originGroupPlanSubgroupId` set and `learningPlanId` left
@@ -149,12 +151,16 @@ field MUST be nullable and the request MUST still be creatable.
 
 #### Scenario: SupportRequest created without a prior LearningPlan
 
+<!-- @e2e exclude covered by GroepsplanRegisterTest::testSupportRequestOriginGroupPlanSubgroupIdIsAdditiveAndIndependent (phpunit) -->
+
 - **GIVEN** a pupil with no existing `LearningPlan`
 - **WHEN** a coordinator raises a `SupportRequest` from the pupil's dossier
 - **THEN** the `SupportRequest` is created with its `LearningPlan` link left null, and it is not blocked
   by the absence of a plan
 
 #### Scenario: SupportRequest linked to an existing LearningPlan
+
+<!-- @e2e exclude covered by SupportRequestLinksTest::testASupportRequestLinksToTheLearningPlan (phpunit) -->
 
 - **GIVEN** a pupil with an active `LearningPlan`
 - **WHEN** a coordinator raises a `SupportRequest` for that pupil
@@ -183,6 +189,8 @@ lifecycle mechanism. The wire send to the SWV MUST be delegated entirely to an O
 
 #### Scenario: SupportRequest tracks the routed job through to decision
 
+<!-- @e2e exclude covered by ExchangeGateListenerTest::testTheSwvHandOffSucceeded (phpunit) -->
+
 - **GIVEN** a `DataExchangeJob` for a `SupportRequest` has succeeded
 - **WHEN** the SWV's dossier has been delivered
 - **THEN** the `SupportRequest` moves to `routed-to-swv`, and subsequent `DeliberationRecord`s and the
@@ -197,6 +205,8 @@ auto-approves, auto-rejects, or predicts the SWV's decision — the SWV is the s
 spec only records the externally-issued outcome.
 
 #### Scenario: TLV decision recorded with validity period
+
+<!-- @e2e exclude covered by ZorgvraagSwvTlvChainRegisterTest::testTlvApplicationDecideTransitionHasNoAdjudicationGuard (phpunit) -->
 
 - **GIVEN** a `TlvApplication` in `under-review`
 - **WHEN** the coordinator records the SWV's decision as `approved` with a `validFrom`/`validUntil` and
@@ -256,6 +266,8 @@ required signatures.
   `waiverReason` is supplied
 
 #### Scenario: Deliberation records the pupil's own statement independently of parent consent
+
+<!-- @e2e exclude covered by ZorgvraagSwvTlvChainRegisterTest::testPupilVoicePropertyShape (phpunit) -->
 
 - **GIVEN** a `DeliberationRecord` for a pupil old enough to be heard directly
 - **WHEN** the pupil is consulted separately from their parents
@@ -363,6 +375,8 @@ manifest's equality-only filter DSL cannot express an array-membership match aga
   resolved, not stored
 
 #### Scenario: Insufficient group-level differentiation escalates to a SupportRequest, linked back to its origin
+
+<!-- @e2e exclude covered by SupportRequestLinksTest::testARequestFromASubgroupIsListedOnThatSubgroupsPage (phpunit) -->
 
 - **GIVEN** a learner in a `GroupPlanSubgroup` for whom the subgroup's differentiated approach is judged
   insufficient
@@ -538,6 +552,8 @@ The teacher-facing titles and property descriptions of `GroupPlan`, `GroupPlanSu
 - **THEN** the title reads "Subgroep" and the field "Aanpak" explains, in Dutch, how the group is taught to reach its goal
 
 #### Scenario: Engineering notes stay out of the form
+
+<!-- @e2e exclude covered by SupportNeedsVocabularyTest::testTheDifferentiationFormsReadPlainly (phpunit) -->
 - **GIVEN** the `GroupPlan.supersedesId` property
 - **WHEN** its description is read
 - **THEN** it is one plain sentence, and the version-chain rationale sits in `x-notes`
@@ -546,6 +562,8 @@ The teacher-facing titles and property descriptions of `GroupPlan`, `GroupPlanSu
 A unit test MUST scan `lib/`, `src/`, `templates/`, `appinfo/`, `docs/`, `openspec/specs/` and `l10n/en.json` and `l10n/nl.json` for wording that claims pupils have fixed styles of learning to match, in English and Dutch, and MUST fail naming each file and line with a hit.
 
 #### Scenario: Someone adds a style field
+
+<!-- @e2e exclude covered by SupportNeedsVocabularyTest::testNoProductSurfaceCarriesStyleMatchingWording and ::testTheMatcherCatchesTheWordingAndNothingElse (phpunit) -->
 - **GIVEN** a change that adds a property described as the pupil's preferred style of learning using the forbidden wording
 - **WHEN** the unit tests run
 - **THEN** the scan test fails and names the register file and line
@@ -664,6 +682,8 @@ A learning plan MUST show its version number and link to the version it replaces
 
 #### Scenario: A coordinator sees what changed between two versions
 
+<!-- @e2e exclude covered by tests/unit-js/planVersionChanges.test.mjs 'a changed goal and an added support measure are shown, and nothing else' (node unit test, npm run test:js-unit) -->
+
 - **GIVEN** version 2 of a plan changed one goal and added one support measure compared with version 1
 - **WHEN** a coordinator asks what changed between version 2 and version 1
 - **THEN** the changed goal and the added support measure are shown, and nothing else
@@ -674,11 +694,15 @@ When a plan's template lists `learner` in `requiredSignerRoles`, activating the 
 
 #### Scenario: A plan waits for the learner's own signature
 
+<!-- @e2e exclude covered by LearningPlanSignatureGuardTest::testAPlanWaitsForTheLearnersOwnSignature (phpunit) -->
+
 - **GIVEN** a template requiring `learner`, `parent` and `coordinator`, and a plan signed by the parent and the coordinator only
 - **WHEN** the coordinator activates the plan
 - **THEN** `LearningPlanSignatureGuard` refuses it and the plan stays `draft`
 
 #### Scenario: The learner signs and the plan can activate
+
+<!-- @e2e exclude covered by LearningPlanSignatureGuardTest::testTheLearnersSignatureIsCounted (phpunit) -->
 
 - **GIVEN** the same plan, and the learner whose user id is the plan's `learnerId` signs it as `learner`
 - **WHEN** the coordinator activates the plan
@@ -698,6 +722,8 @@ A coordinator MUST be able to make a `GroupPlan` for a cohort and subject, and a
 
 #### Scenario: A teacher splits a class into three groups
 
+<!-- @e2e exclude covered by GroupPlanSubgroupRegisterTest::testATeacherSplitsAClassIntoThreeGroups, GroupPlanSubgroupRegisterTest::testThePagesListTheSubgroupsAndShowEach (phpunit) -->
+
 - **GIVEN** a group plan for cohort "Groep 6" and subject "Rekenen"
 - **WHEN** the coordinator adds the subgroups "Verlengde instructie" (`intensief`), "Basis" (`basis`) and "Plusgroep" (`verdiept`), each with its own goal, approach and learners
 - **THEN** the group plan's page lists the three subgroups
@@ -709,12 +735,16 @@ Every `TlvApplication` MUST name the `SupportRequest` it comes from in `supportR
 
 #### Scenario: A coordinator applies for extra support from a support request
 
+<!-- @e2e exclude covered by SupportRequestLinksTest::testATlvApplicationIsListedOnItsSupportRequestsPage (phpunit) -->
+
 - **GIVEN** a submitted support request for a pupil
 - **WHEN** a coordinator creates a TLV application with arrangement type and that support request as `supportRequestId`
 - **THEN** the TLV application is stored with that `supportRequestId`
 - **AND** the support request's page lists it under TLV applications with its arrangement and decision
 
 #### Scenario: A TLV application without a support request is refused
+
+<!-- @e2e exclude covered by SupportRequestAndVisitReportRegisterTest::testATlvApplicationWithoutASupportRequestIsRefused (phpunit) -->
 
 - **GIVEN** a coordinator creating a TLV application
 - **WHEN** they save it without a `supportRequestId`

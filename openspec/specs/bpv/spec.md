@@ -9,6 +9,8 @@ Run a work placement (beroepspraktijkvorming, BPV) from a verified training comp
 The system MUST persist `Praktijkopleider`, `BpvPlacement`, `Praktijkovereenkomst`, `PokSignature`, `WerkprocesAssessment`, `BpvVisitReport` as OpenRegister objects with `x-openregister-lifecycle` (`BpvPlacement`: proposed → sbb-verification-pending → confirmed → active → completed | terminated; `Praktijkovereenkomst`: draft → pending-signatures → active → completed | terminated; `WerkprocesAssessment`: draft → submitted → confirmed; `BpvVisitReport`: draft → finalized), relations expressed as `$ref` UUID properties (`BpvPlacement`↔`Praktijkopleider`/`LearnerProfile`/`CurriculumPlan`, `Praktijkovereenkomst`↔`BpvPlacement`, `PokSignature`↔`Praktijkovereenkomst`, `WerkprocesAssessment`↔`BpvPlacement`/`CurriculumPlan`, `BpvVisitReport`↔`BpvPlacement`/`LearnerProfile`), and `x-openregister-calculations` (`Praktijkovereenkomst.isFullySigned`, `BpvVisitReport.nextVisitDue`).
 
 #### Scenario: BPV objects persisted in OpenRegister
+
+<!-- @e2e exclude covered by BpvRegisterDeclarationTest::testEveryBpvObjectIsDeclaredWithItsLifecycleRelationsAndCalculations (phpunit) -->
 - **GIVEN** the BPV domain schemas are registered
 - **WHEN** a coordinator creates a `BpvPlacement`, its `Praktijkovereenkomst` with `PokSignature`s, a `WerkprocesAssessment`, and a `BpvVisitReport`
 - **THEN** each is stored as an OpenRegister object carrying its declared lifecycle, `$ref`-based relations, and calculations
@@ -49,12 +51,16 @@ The SBB erkend-leerbedrijf check MUST be a declared `leerbedrijfVerification.pro
 `Praktijkovereenkomst` signing MUST use a `PokSignature` schema shaped identically to the `learning-plan` `Signature` schema (`subjectId`, `subjectVersion`, `signerId`, `signerRole`, `signedAt`, `assuranceLevel`, `method`, `evidenceRef`, append-only), with `signerRole` restricted to `student | school | praktijkopleider | parent`. `parent` is a parent or guardian of a student who is under 18, signing next to the student. The existing `Signature` schema MUST NOT be widened (its `subjectId` is hard-`$ref`'d to `LearningPlan`; widening it to a polymorphic subject would violate the fleet's single-schema relation-dialect rule).
 
 #### Scenario: A POK version requires all three roles signed
+
+<!-- @e2e exclude covered by BpvRegisterDeclarationTest::testASignatureIsAppendOnlyAndNamesItsVersionAndRole, PokActivationGuardTest::testAllThreeRolesSignedAllowsActivation (phpunit) -->
 - **GIVEN** a `Praktijkovereenkomst` version with a `PokSignature` from `student` and `school` recorded
 - **WHEN** the `praktijkopleider` signs (via the portal)
 - **THEN** a third `PokSignature` is recorded, append-only, for that version
 - **AND** the prior two signatures remain unchanged
 
 #### Scenario: A parent signs a minor's agreement
+
+<!-- @e2e exclude covered by BpvRegisterDeclarationTest::testAParentSignatureIsRecordedUnderTheParentRole, PokActivationGuardTest::testAListedParentsSignatureCompletesIt (phpunit) -->
 - **GIVEN** a `Praktijkovereenkomst` for a student aged 17
 - **WHEN** a parent listed on the student's learner profile signs on the signing page
 - **THEN** a `PokSignature` with `signerRole: parent` is recorded, append-only, for that version
@@ -66,6 +72,8 @@ The SBB erkend-leerbedrijf check MUST be a declared `leerbedrijfVerification.pro
 The POK MUST carry `parentSignatureRequired`, set by the server when signatures are requested and again on activation, from the same rule, so the signing flow can ask for the parent. `isFullySigned` MUST require a parent signature when `parentSignatureRequired` is true.
 
 #### Scenario: Activation blocked until fully signed
+
+<!-- @e2e exclude covered by PokActivationGuardTest::testIncompleteSignaturesBlockActivation, PokActivationGuardTest::testAllThreeRolesSignedAllowsActivation (phpunit) -->
 - **GIVEN** a `Praktijkovereenkomst` missing the `praktijkopleider` signature
 - **WHEN** an attempt is made to activate it
 - **THEN** `PokActivationGuard` blocks the transition and `isFullySigned` is `false`
@@ -112,6 +120,8 @@ The POK MUST carry `parentSignatureRequired`, set by the server when signatures 
 - **THEN** the guard refuses and says to record the date of birth when the student is 18 or older
 
 #### Scenario: The signing flow asks for the parent
+
+<!-- @e2e exclude covered by PokParentSignatureRuleTest::testAMinorAtSigningNeedsAParent, PokParentSignatureRuleTest::testWithoutAStudentSignatureTodayDecides (phpunit) -->
 - **GIVEN** a `Praktijkovereenkomst` for a student aged 16
 - **WHEN** the coordinator requests signatures
 - **THEN** the POK carries `parentSignatureRequired: true`
@@ -174,6 +184,8 @@ idiom) — the former emitting the `GradeEntry` as before, the latter creating o
 `BpvVisitReport` MUST relate to the learner via `learnerRef` (the same `LearnerProfile` UUID convention used fleet-wide) and MUST declare a `visitDueReminder` notification off `nextVisitDue`, targeting the internal `schoolCoachId` recipient (not the praktijkopleider — no NC-reachable channel exists for them; see design.md).
 
 #### Scenario: A visit report is linked to the dossier and a reminder fires on cadence
+
+<!-- @e2e exclude covered by BpvRegisterDeclarationTest::testAVisitReportIsLinkedToTheLearnerAndRemindsTheCoachOnCadence (phpunit) -->
 - **GIVEN** a finalized `BpvVisitReport` for a `BpvPlacement`
 - **WHEN** it is viewed from the learner's `LearnerProfile`
 - **THEN** it appears linked via `learnerRef`
@@ -247,6 +259,8 @@ Server-side resolution of `WerkprocesAssessment.competencyId` MUST look for the 
 - **THEN** its `competencyId` is the Competency under framework `90302`
 
 #### Scenario: An ambiguous code stays unresolved
+
+<!-- @e2e exclude covered by CompetencyAttainmentRollupHandlerTest::testAnAmbiguousCodeStaysUnresolved (phpunit) -->
 
 - **GIVEN** two SBB frameworks without a `sourceRef` matching the assessment, each with a Competency coded `B1-K1-W1`
 - **WHEN** a WerkprocesAssessment with `werkprocesCode: "B1-K1-W1"` is created
@@ -368,6 +382,8 @@ When integriq is not installed, has no token configured or has no SBB source, th
 When the stored recognition end date falls before `periodTo`, the placement MUST show a warning with the end date.
 
 #### Scenario: Recognition ends mid-placement
+
+<!-- @e2e exclude covered by BpvLeerbedrijfVerificationHandlerTest::testARecognitionEndingMidPlacementIsFlagged (phpunit) -->
 
 - **GIVEN** a verified placement running until 2027-06-30 at a company recognised until 2027-01-31
 - **WHEN** the coordinator opens the placement
@@ -503,6 +519,8 @@ Every werkproces assessment written from the portal MUST carry `assessorId`, `as
 A `bpv-placement` MUST carry a phase derived from its company, POK signatures, period, assessments and hour approvals (searching, agreement, running, assessment, rounding-off, done), recomputed whenever one of those changes, and a late line in words when the phase's due date has passed. A manual move on the board MUST be logged with who and when and MUST last until the next fact change.
 
 #### Scenario: The POK is signed
+
+<!-- @e2e exclude covered by PlacementPhaseTest::testTheSignedPokMovesAgreementToRunning (phpunit) -->
 - **GIVEN** Milan's placement is in agreement and Bakker Techniek BV signs the POK as the last party
 - **WHEN** the signature is saved
 - **THEN** the placement moves to running without anyone dragging it
@@ -552,6 +570,8 @@ A `bpv-hour-week` MUST hold day lines with date, start and end time, break, hour
 When a praktijkopleider returns a week, she MUST name one of its days and write a question; the week MUST record both on that day line, and the student MUST receive a notice from her with the question and a link to change that day.
 
 #### Scenario: The dentist on Tuesday
+
+<!-- @e2e exclude covered by HourReturnSubjectTest::testAReturnedDayIsNamedInFull, HourReturnSubjectTest::testAReturnedWeekLinksToItsHoursPage, HourDayLinesTest::testAQuestionLandsOnTheDayItNames and PortalLabelTranslatorTest::testTheBoardWordsArriveInDutch (phpunit) -->
 - **GIVEN** Milan wrote 8 hours on Tuesday 29 September
 - **WHEN** Petra returns week 40 naming Tuesday with "Volgens mij ging je om 14.00 uur naar de tandarts"
 - **THEN** Milan's messages show "Vraag over je uren van dinsdag 29 september" with "Uren aanpassen", and the day reads "Teruggestuurd"
