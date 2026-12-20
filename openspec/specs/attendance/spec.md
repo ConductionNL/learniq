@@ -509,6 +509,7 @@ An `AttendanceRecord` MUST carry a `status` of `present`, `absent-unexcused`, `a
 - **THEN** the record has status `late` and `lateMinutes` 10, and it does not count as an unexcused absence
 
 #### Scenario: An excused absence
+<!-- @e2e exclude covered by RollCallMarksTest::testAnApprovedNoteReadsAsAnExcusedAbsence (phpunit) -->
 
 - **GIVEN** an approved absence note for a learner
 - **WHEN** the learner's attendance for that lesson is read
@@ -793,6 +794,7 @@ The "Mark as reported" action MUST succeed only when `AttendanceFlagReportGuard`
 - **AND** the page shows the guard's reason
 
 #### Scenario: No exchange is linked
+<!-- @e2e exclude covered by AttendanceFlagReportGuardTest::testAManualReportNeedsNoJob (phpunit; the report guard lets the `report` transition through) -->
 
 - **GIVEN** a flag in `in-handling` without a `dataExchangeJobId`
 - **WHEN** the user chooses "Mark as reported"

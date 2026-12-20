@@ -60,4 +60,27 @@ class RollCallMarksTest extends TestCase {
 		self::assertSame(40, $marks->minutesAttended(['status' => 'late', 'lateMinutes' => 10], 50, null));
 		self::assertSame(0, $marks->minutesAttended(['status' => 'late', 'lateMinutes' => 90], 50, null));
 	}//end testMinutesAttendedPerMark()
+
+	/**
+	 * An approved absence note makes the lesson read as an excused absence
+	 * with the note's reason; a note still waiting for approval does not.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/attendance/spec.md#scenario-an-excused-absence
+	 */
+	public function testAnApprovedNoteReadsAsAnExcusedAbsence(): void {
+		$marks = new RollCallMarks();
+		$pupil = ['learnerId' => 'learner-1', 'name' => 'Noor', 'profile' => ['id' => 'p-1']];
+		$note  = ['id' => 'n-1', 'lifecycle' => 'approved', 'reasonKind' => 'illness', 'reason' => 'flu'];
+
+		$row = $marks->pupilRow(pupil: $pupil, day: ['record' => null, 'report' => $note]);
+
+		self::assertSame('absent-excused', $row['status']);
+		self::assertSame('illness', $row['absenceReasonKind']);
+		self::assertSame('flu', $row['reason']);
+
+		$pending = $marks->pupilRow(pupil: $pupil, day: ['record' => null, 'report' => ['lifecycle' => 'submitted'] + $note]);
+		self::assertSame('present', $pending['status']);
+	}//end testAnApprovedNoteReadsAsAnExcusedAbsence()
 }//end class
