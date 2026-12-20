@@ -116,18 +116,30 @@ class Cmi5LaunchController extends Controller {
 			);
 		}
 
+		return new JSONResponse(data: $this->launchParameters(launch: $launch));
+	}//end launch()
+
+	/**
+	 * What the player needs to start: the LRS endpoint, the one-off fetch URL,
+	 * the actor, the activity and the registration.
+	 *
+	 * @param array{token: string, actor: array<string, mixed>, activityId: string, registration: string} $launch The prepared launch.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/changes/archive/2026-09-30-cmi5-xapi-lrs-ingest/tasks.md#5-launch-endpoint-wiring
+	 */
+	private function launchParameters(array $launch): array {
 		$code = $this->sessions->issueFetchCode(token: $launch['token']);
 
-		return new JSONResponse(
-			data: [
-				'endpoint'     => $this->urlGenerator->getAbsoluteURL('/apps/learniq/api/lrs/'),
-				'fetchUrl'     => $this->urlGenerator->getAbsoluteURL('/apps/learniq/api/cmi5/fetch/' . $code),
-				'actor'        => $launch['actor'],
-				'activityId'   => $launch['activityId'],
-				'registration' => $launch['registration'],
-			]
-		);
-	}//end launch()
+		return [
+			'endpoint'     => $this->urlGenerator->getAbsoluteURL('/apps/learniq/api/lrs/'),
+			'fetchUrl'     => $this->urlGenerator->getAbsoluteURL('/apps/learniq/api/cmi5/fetch/' . $code),
+			'actor'        => $launch['actor'],
+			'activityId'   => $launch['activityId'],
+			'registration' => $launch['registration'],
+		];
+	}//end launchParameters()
 
 	/**
 	 * Mint the launch token and write LMS.LaunchData for one learner and lesson.
