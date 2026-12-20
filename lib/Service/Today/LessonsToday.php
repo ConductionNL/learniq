@@ -276,28 +276,17 @@ final class LessonsToday {
 		$parts    = [self::roomOf(session: $session)];
 		$parts[]  = $this->summaryOf(state: $state, tally: $tally, pupils: $pupils);
 		// A lesson still to come that holds a test says so (board vaartveld/LqToday 'SO spelling', pill Toets).
-		$test = (string)($tests[$id] ?? '');
-		if ($test !== '' && $state !== 'cancelled') {
-			$parts[] = $test;
-			if ($state === 'later') {
-				$state = 'test';
-			}
-		}
+		$test     = (string)($tests[$id] ?? '');
+		$parts[]  = self::testPart(state: $state, test: $test);
+		$state    = self::stateWithTest(state: $state, test: $test);
 
 		if ($isNext === true) {
 			$parts[] = $this->l10n->t('your next lesson');
 		}
 
-		$date = '';
-		if ($starts !== null) {
-			$date = $starts->setTimezone($now->getTimezone())->format('Y-m-d');
-		}
-
+		$date     = self::dayOf(starts: $starts, now: $now);
 		$cohortId = self::idOf(row: $cohort);
-		$fillPath = '';
-		if ($state === 'open') {
-			$fillPath = self::ROLL_CALL_PATH . '?' . http_build_query(['cohortId' => $cohortId, 'date' => $date, 'sessionId' => $id]);
-		}
+		$fillPath = self::fillPathOf(state: $state, query: ['cohortId' => $cohortId, 'date' => $date, 'sessionId' => $id]);
 
 		return [
 			'id'         => $id,
@@ -314,6 +303,70 @@ final class LessonsToday {
 			'fillPath'   => $fillPath,
 		];
 	}//end lessonRow()
+
+	/**
+	 * The test title shown on a lesson's line, '' for none or a cancelled lesson.
+	 *
+	 * @param string $state The lesson's state.
+	 * @param string $test  The title of its test, '' for none.
+	 *
+	 * @return string
+	 */
+	private static function testPart(string $state, string $test): string {
+		if ($state === 'cancelled') {
+			return '';
+		}
+
+		return $test;
+	}//end testPart()
+
+	/**
+	 * A lesson still to come that holds a test shows the test state.
+	 *
+	 * @param string $state The lesson's state.
+	 * @param string $test  The title of its test, '' for none.
+	 *
+	 * @return string
+	 */
+	private static function stateWithTest(string $state, string $test): string {
+		if ($test !== '' && $state === 'later') {
+			return 'test';
+		}
+
+		return $state;
+	}//end stateWithTest()
+
+	/**
+	 * The lesson's day in her time zone, '' without a start.
+	 *
+	 * @param DateTimeImmutable|null $starts The lesson's start.
+	 * @param DateTimeImmutable      $now    Now.
+	 *
+	 * @return string `Y-m-d` or ''.
+	 */
+	private static function dayOf(?DateTimeImmutable $starts, DateTimeImmutable $now): string {
+		if ($starts === null) {
+			return '';
+		}
+
+		return $starts->setTimezone($now->getTimezone())->format('Y-m-d');
+	}//end dayOf()
+
+	/**
+	 * The roll-call link of an open lesson, '' for any other state.
+	 *
+	 * @param string               $state The lesson's state.
+	 * @param array<string, string> $query cohortId, date and sessionId.
+	 *
+	 * @return string
+	 */
+	private static function fillPathOf(string $state, array $query): string {
+		if ($state !== 'open') {
+			return '';
+		}
+
+		return self::ROLL_CALL_PATH . '?' . http_build_query($query);
+	}//end fillPathOf()
 
 	/**
 	 * A free hour between two of her lessons.
