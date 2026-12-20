@@ -145,6 +145,8 @@ class EmployerSubstitutionTest extends TestCase {
 	 * Bram goes instead of Tom on Monday: the booking keeps two places, Tom is withdrawn with the reason in words.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#scenario-sanne-goes-instead-of-tom
 	 */
 	public function testBramGoesInsteadOfTom(): void {
 		$service = $this->bookings(now: '2026-10-19T10:00:00+02:00');
