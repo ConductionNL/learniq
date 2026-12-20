@@ -98,6 +98,14 @@ class SigningService implements SigningServiceInterface {
 	private const DRAWN_PREFIX = 'data:image/png;base64,';
 
 	/**
+	 * The message of each 409 refusal, by reason.
+	 */
+	private const REFUSALS = [
+		'not-signable' => 'This document can no longer be signed.',
+		'already-signed' => 'You have already signed this version in that role.',
+	];
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ObjectService          $objects      OpenRegister object access.
@@ -156,7 +164,8 @@ class SigningService implements SigningServiceInterface {
 		$config = $this->subjectConfig(subject: $request->subject);
 		$capture = $this->validCapture(capture: $request->capture);
 		$record = $this->load(schema: $config['subjectSchema'], id: $request->id);
-		$this->assertSignable(config: $config, record: $record);
+		$signable = in_array((string)($record['lifecycle'] ?? 'draft'), $config['states'], true);
+		$this->refuseWhen(refused: $signable === false, reason: 'not-signable');
 
 		$role = $this->signingRole(userId: $userId, job: ['request' => $request, 'record' => $record]);
 		$signer = [
@@ -165,7 +174,7 @@ class SigningService implements SigningServiceInterface {
 			'signerId' => $userId,
 			'signerRole' => $role,
 		];
-		$this->assertNotSigned(schema: $config['signatureSchema'], signer: $signer);
+		$this->refuseWhen(refused: $this->alreadySigned(schema: $config['signatureSchema'], signer: $signer), reason: 'already-signed');
 
 		$row = $this->signatureRow(signer: $signer, job: ['config' => $config, 'record' => $record, 'capture' => $capture]);
 		$saved = $this->objects->saveObject(
@@ -183,48 +192,22 @@ class SigningService implements SigningServiceInterface {
 	}//end sign()
 
 	/**
-	 * Refuse a record whose lifecycle state is not one the subject signs in.
+	 * Refuse the signature with a 409 when the condition holds.
 	 *
-	 * @param array<string, mixed> $config The subject's configuration.
-	 * @param array<string, mixed> $record The record to sign.
-	 *
-	 * @return void
-	 *
-	 * @throws SigningRefusedException When the record can no longer be signed.
-	 *
-	 * @spec openspec/specs/learning-plan/spec.md#requirement-a-signature-is-recorded-by-the-server-in-a-role-the-signer-holds
-	 */
-	private function assertSignable(array $config, array $record): void {
-		if (in_array((string)($record['lifecycle'] ?? 'draft'), $config['states'], true) === false) {
-			throw new SigningRefusedException(
-				status: Http::STATUS_CONFLICT,
-				reason: 'not-signable',
-				message: 'This document can no longer be signed.'
-			);
-		}
-	}//end assertSignable()
-
-	/**
-	 * Refuse a second signature by the same signer, role and version.
-	 *
-	 * @param string               $schema The signature schema.
-	 * @param array<string, mixed> $signer The subject, version, signer and role.
+	 * @param bool   $refused Whether the signature is refused.
+	 * @param string $reason  The refusal reason, a key of REFUSALS.
 	 *
 	 * @return void
 	 *
-	 * @throws SigningRefusedException When this version is already signed in that role.
+	 * @throws SigningRefusedException When $refused is true.
 	 *
 	 * @spec openspec/specs/learning-plan/spec.md#requirement-a-signature-is-recorded-by-the-server-in-a-role-the-signer-holds
 	 */
-	private function assertNotSigned(string $schema, array $signer): void {
-		if ($this->alreadySigned(schema: $schema, signer: $signer) === true) {
-			throw new SigningRefusedException(
-				status: Http::STATUS_CONFLICT,
-				reason: 'already-signed',
-				message: 'You have already signed this version in that role.'
-			);
+	private function refuseWhen(bool $refused, string $reason): void {
+		if ($refused === true) {
+			throw new SigningRefusedException(status: Http::STATUS_CONFLICT, reason: $reason, message: self::REFUSALS[$reason]);
 		}
-	}//end assertNotSigned()
+	}//end refuseWhen()
 
 	/**
 	 * The signature row to store: the signer plus a server-stamped time and the capture evidence.
@@ -245,11 +228,9 @@ class SigningService implements SigningServiceInterface {
 			'evidenceRef' => $mode . ':' . $value,
 			'tenant_id' => (string)($job['record']['tenant_id'] ?? ''),
 		];
-		if ($job['config']['subjectKind'] !== null) {
-			$row['subjectKind'] = $job['config']['subjectKind'];
-		}
 
-		return $row;
+		// A subject without a kind stores no subjectKind at all.
+		return $row + array_filter(['subjectKind' => $job['config']['subjectKind']], 'is_string');
 	}//end signatureRow()
 
 	/**
