@@ -259,45 +259,93 @@ class PortalEmployerBookings implements PortalEmployerBookingsInterface {
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-an-employer-sends-a-colleague-in-place-of-a-participant-before-the-deadline
 	 */
 	public function substituteParticipant(string $organisationRef, array $body): PortalOutcome {
-		$substituteRef = $this->text(value: ($body['substituteRef'] ?? null));
-		if ($substituteRef === '' || ($this->text(value: ($body['enrolmentId'] ?? null)) === ''
-			&& ($this->text(value: ($body['bookingRef'] ?? null)) === '' || $this->text(value: ($body['learnerRef'] ?? null)) === ''))
-		) {
+		if ($this->incompleteSubstitution(body: $body) === true) {
 			return new PortalOutcome(status: 422, body: ['error' => 'incomplete'], reason: 'incomplete');
 		}
 
 		return $this->guarded(
-			work: function () use ($organisationRef, $body, $substituteRef): PortalOutcome {
-				$refs = $this->substitutionRefs(organisationRef: $organisationRef, body: $body);
-				if ($refs instanceof PortalOutcome) {
-					return $refs;
-				}
-
-				[$bookingId, $learnerRef] = $refs;
-				if ($learnerRef === $substituteRef) {
-					return new PortalOutcome(status: 422, body: ['error' => 'incomplete'], reason: 'incomplete');
-				}
-
-				$booking = $this->projection->one(schema: 'course-booking', id: $bookingId);
-				$substitute = $this->projection->one(schema: 'learner-profile', id: $substituteRef);
-				if ($booking === null || ($booking['organisationRef'] ?? null) !== $organisationRef
-					|| $substitute === null || ($substitute['organisationRef'] ?? null) !== $organisationRef
-				) {
-					return new PortalOutcome(status: 404, body: ['error' => 'not_found'], reason: 'not-yours');
-				}
-
-				$replaced = $this->substitutionRefusal(booking: $booking, refs: ['learner' => $learnerRef, 'substitute' => $substituteRef]);
-				if ($replaced instanceof PortalOutcome) {
-					return $replaced;
-				}
-
-				$this->swap(replaced: $replaced, substitute: $substitute);
-				$booking = ($this->projection->project(bookingId: $bookingId) ?? $booking);
-
-				return new PortalOutcome(status: 200, body: $this->bookingBody(booking: $booking));
-			}
+			work: fn (): PortalOutcome => $this->substitute(organisationRef: $organisationRef, body: $body)
 		);
 	}//end substituteParticipant()
+
+	/**
+	 * Whether a substitution request misses its substitute, or both ways to name the replaced participant.
+	 *
+	 * @param array<string, mixed> $body The request.
+	 *
+	 * @return bool
+	 */
+	private function incompleteSubstitution(array $body): bool {
+		$named = ($this->text(value: ($body['bookingRef'] ?? null)) !== '' && $this->text(value: ($body['learnerRef'] ?? null)) !== '');
+
+		return ($this->text(value: ($body['substituteRef'] ?? null)) === ''
+			|| ($named === false && $this->text(value: ($body['enrolmentId'] ?? null)) === ''));
+	}//end incompleteSubstitution()
+
+	/**
+	 * Resolve the booking and the replaced participant of a substitution, then swap.
+	 *
+	 * @param string               $organisationRef The company, from the claim.
+	 * @param array<string, mixed> $body            The complete request.
+	 *
+	 * @return PortalOutcome
+	 */
+	private function substitute(string $organisationRef, array $body): PortalOutcome {
+		$refs = $this->substitutionRefs(organisationRef: $organisationRef, body: $body);
+		if ($refs instanceof PortalOutcome) {
+			return $refs;
+		}
+
+		$substituteRef = $this->text(value: ($body['substituteRef'] ?? null));
+		if ($refs[1] === $substituteRef) {
+			return new PortalOutcome(status: 422, body: ['error' => 'incomplete'], reason: 'incomplete');
+		}
+
+		return $this->swapIn(
+			organisationRef: $organisationRef,
+			refs: ['booking' => $refs[0], 'learner' => $refs[1], 'substitute' => $substituteRef]
+		);
+	}//end substitute()
+
+	/**
+	 * Swap the substitute in for the replaced participant when both are the company's own.
+	 *
+	 * @param string                $organisationRef The company, from the claim.
+	 * @param array<string, string> $refs            `booking`, `learner` (replaced) and `substitute`.
+	 *
+	 * @return PortalOutcome
+	 */
+	private function swapIn(string $organisationRef, array $refs): PortalOutcome {
+		$booking    = $this->projection->one(schema: 'course-booking', id: $refs['booking']);
+		$substitute = $this->projection->one(schema: 'learner-profile', id: $refs['substitute']);
+		if (self::isTheirs(row: $booking, organisationRef: $organisationRef) === false
+			|| self::isTheirs(row: $substitute, organisationRef: $organisationRef) === false
+		) {
+			return new PortalOutcome(status: 404, body: ['error' => 'not_found'], reason: 'not-yours');
+		}
+
+		$replaced = $this->substitutionRefusal(booking: $booking, refs: ['learner' => $refs['learner'], 'substitute' => $refs['substitute']]);
+		if ($replaced instanceof PortalOutcome) {
+			return $replaced;
+		}
+
+		$this->swap(replaced: $replaced, substitute: $substitute);
+		$booking = ($this->projection->project(bookingId: $refs['booking']) ?? $booking);
+
+		return new PortalOutcome(status: 200, body: $this->bookingBody(booking: $booking));
+	}//end swapIn()
+
+	/**
+	 * Whether a projected row exists and belongs to the company.
+	 *
+	 * @param array<string, mixed>|null $row            The row, or null.
+	 * @param string                    $organisationRef The company.
+	 *
+	 * @return bool
+	 */
+	private static function isTheirs(?array $row, string $organisationRef): bool {
+		return ($row !== null && ($row['organisationRef'] ?? null) === $organisationRef);
+	}//end isTheirs()
 
 	/**
 	 * The booking and the replaced participant a substitution names: given
