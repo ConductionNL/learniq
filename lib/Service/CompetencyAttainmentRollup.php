@@ -209,22 +209,7 @@ class CompetencyAttainmentRollup implements CompetencyAttainmentRollupInterface 
 	 * @spec openspec/specs/bpv/spec.md#requirement-a-werkproces-code-resolves-inside-the-assessments-own-kwalificatiedossier
 	 */
 	private function sbbFrameworkIds(string $dossierCode, string $tenantId): array {
-		$frameworkFilters = ['sourceAuthority' => self::SBB_SOURCE_AUTHORITY];
-		if ($tenantId !== '') {
-			$frameworkFilters['tenant_id'] = $tenantId;
-		}
-
-		$frameworks = $this->objectService->findAll(
-			[
-				'filters' => array_merge(
-					$frameworkFilters,
-					[
-						'register' => self::LEARNIQ_REGISTER,
-						'schema' => self::FRAMEWORK_SCHEMA,
-					]
-				),
-			]
-		);
+		$frameworks = $this->sbbFrameworks(tenantId: $tenantId);
 
 		$every = [];
 		$ownDossier = [];
@@ -247,6 +232,34 @@ class CompetencyAttainmentRollup implements CompetencyAttainmentRollupInterface 
 
 		return $every;
 	}//end sbbFrameworkIds()
+
+	/**
+	 * Every SBB framework, within the tenant when one is given.
+	 *
+	 * @param string $tenantId Tenant UUID scope filter, or ''.
+	 *
+	 * @return array<int,mixed> The frameworks as OpenRegister returns them.
+	 *
+	 * @spec openspec/specs/bpv/spec.md#requirement-a-werkproces-code-resolves-inside-the-assessments-own-kwalificatiedossier
+	 */
+	private function sbbFrameworks(string $tenantId): array {
+		$frameworkFilters = ['sourceAuthority' => self::SBB_SOURCE_AUTHORITY];
+		if ($tenantId !== '') {
+			$frameworkFilters['tenant_id'] = $tenantId;
+		}
+
+		return $this->objectService->findAll(
+			[
+				'filters' => array_merge(
+					$frameworkFilters,
+					[
+						'register' => self::LEARNIQ_REGISTER,
+						'schema' => self::FRAMEWORK_SCHEMA,
+					]
+				),
+			]
+		);
+	}//end sbbFrameworks()
 
 	/**
 	 * The Competency with this code in one framework, or null.
