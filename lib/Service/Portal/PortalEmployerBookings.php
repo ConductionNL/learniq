@@ -318,7 +318,7 @@ class PortalEmployerBookings implements PortalEmployerBookingsInterface {
 	private function swapIn(string $organisationRef, array $refs): PortalOutcome {
 		$booking    = $this->projection->one(schema: 'course-booking', id: $refs['booking']);
 		$substitute = $this->projection->one(schema: 'learner-profile', id: $refs['substitute']);
-		if (self::isTheirs(row: $booking, organisationRef: $organisationRef) === false || self::isTheirs(row: $substitute, organisationRef: $organisationRef) === false) {
+		if (self::isTheirs(row: $booking, owner: $organisationRef) === false || self::isTheirs(row: $substitute, owner: $organisationRef) === false) {
 			return new PortalOutcome(status: 404, body: ['error' => 'not_found'], reason: 'not-yours');
 		}
 
@@ -336,13 +336,13 @@ class PortalEmployerBookings implements PortalEmployerBookingsInterface {
 	/**
 	 * Whether a projected row exists and belongs to the company.
 	 *
-	 * @param array<string, mixed>|null $row            The row, or null.
-	 * @param string                    $organisationRef The company.
+	 * @param array<string, mixed>|null $row   The row, or null.
+	 * @param string                    $owner The company.
 	 *
 	 * @return bool
 	 */
-	private static function isTheirs(?array $row, string $organisationRef): bool {
-		return ($row !== null && ($row['organisationRef'] ?? null) === $organisationRef);
+	private static function isTheirs(?array $row, string $owner): bool {
+		return ($row !== null && ($row['organisationRef'] ?? null) === $owner);
 	}//end isTheirs()
 
 	/**
