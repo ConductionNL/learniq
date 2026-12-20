@@ -104,6 +104,7 @@ class AssessmentResultIntegrityListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/assessment/spec.md#requirement-a-teacher-scores-open-answers-question-by-question-and-a-finished-attempt-stays-immutable
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectDeletingEvent === true) {
 			$this->guardDelete(event: $event);

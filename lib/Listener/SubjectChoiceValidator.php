@@ -51,7 +51,6 @@ namespace OCA\Learniq\Listener;
 use OCA\Learniq\Kernel\Contracts\ListenerSchemaResolverInterface;
 use OCA\OpenRegister\Event\ObjectTransitionedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Service\ObjectService;
@@ -67,6 +66,8 @@ use Psr\Log\LoggerInterface;
  * @spec openspec/specs/school-structure/spec.md#requirement-a-submitted-subject-choice-is-validated-against-the-plan-s-elective-rules-not-persisted-unchecked
  */
 class SubjectChoiceValidator implements IEventListener {
+
+	use ListenerReads;
 
 	private const LEARNIQ_REGISTER = 'learniq';
 	private const SUBJECT_CHOICE_SCHEMA = 'subject-choice';
@@ -84,7 +85,7 @@ class SubjectChoiceValidator implements IEventListener {
 	 *
 	 * @param ObjectService                   $objectService OR object access service.
 	 * @param LoggerInterface                 $logger        PSR logger.
-	 * @param ListenerSchemaResolverInterface $schemas       Resolves the transition event's register and schema ids to slugs.
+	 * @param ListenerSchemaResolverInterface $schemaResolver Resolves the transition event's register and schema ids to slugs.
 	 * @param GuardianConsentHold|null        $consentHold   Holds a minor's own choice until a linked guardian consents; null checks no consent.
 	 *
 	 * @return void
@@ -92,7 +93,7 @@ class SubjectChoiceValidator implements IEventListener {
 	public function __construct(
 		private readonly ObjectService $objectService,
 		private readonly LoggerInterface $logger,
-		private readonly ListenerSchemaResolverInterface $schemas,
+		private readonly ListenerSchemaResolverInterface $schemaResolver,
 		?GuardianConsentHold $consentHold=null,
 	) {
 		$this->consentHold = $consentHold;
@@ -107,6 +108,7 @@ class SubjectChoiceValidator implements IEventListener {
 	 *
 	 * @spec openspec/specs/school-structure/spec.md#requirement-a-submitted-subject-choice-is-validated-against-the-plan-s-elective-rules-not-persisted-unchecked
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectUpdatedEvent) {
 			$this->handleConsent(event: $event);
@@ -117,11 +119,11 @@ class SubjectChoiceValidator implements IEventListener {
 			return;
 		}
 
-		if ($this->schemas->eventRegister(event: $event) !== self::LEARNIQ_REGISTER) {
+		if ($this->schemaResolver->eventRegister(event: $event) !== self::LEARNIQ_REGISTER) {
 			return;
 		}
 
-		if ($this->schemas->eventSchema(event: $event) !== self::SUBJECT_CHOICE_SCHEMA || $event->getTo() !== 'submitted') {
+		if ($this->schemaResolver->eventSchema(event: $event) !== self::SUBJECT_CHOICE_SCHEMA || $event->getTo() !== 'submitted') {
 			return;
 		}
 
@@ -147,7 +149,7 @@ class SubjectChoiceValidator implements IEventListener {
 	private function handleConsent(ObjectUpdatedEvent $event): void {
 		$entity = $event->getNewObject();
 		// The guard slug is '' for another app's object.
-		if ($this->consentHold === null || $this->schemas->guardSchemaSlug(entity: $entity) !== self::SUBJECT_CHOICE_SCHEMA) {
+		if ($this->consentHold === null || $this->schemaResolver->guardSchemaSlug(entity: $entity) !== self::SUBJECT_CHOICE_SCHEMA) {
 			return;
 		}
 
@@ -215,10 +217,11 @@ class SubjectChoiceValidator implements IEventListener {
 		$plan = $this->fetchPlan(curriculumPlanId: $curriculumPlanId);
 		$rules = $this->arrayOrEmpty(value: $plan['electiveRules'] ?? null);
 
+		$checks = new ElectiveRuleChecks();
 		$errors = array_merge(
-			$this->checkMinMax(rules: $rules, selected: $selected),
-			$this->checkMandatoryCombinations(rules: $rules, selected: $selected),
-			$this->checkMutuallyExclusive(rules: $rules, selected: $selected),
+			$checks->minMax(rules: $rules, selected: $selected),
+			$checks->mandatoryCombinations(rules: $rules, selected: $selected),
+			$checks->mutuallyExclusive(rules: $rules, selected: $selected),
 			$this->checkCapacity(
 				rules: $rules,
 				choice: [
@@ -267,106 +270,6 @@ class SubjectChoiceValidator implements IEventListener {
 
 		return [];
 	}//end arrayOrEmpty()
-
-	/**
-	 * MinElectives/maxElectives check.
-	 *
-	 * @param array<string,mixed> $rules electiveRules block.
-	 * @param array<int,mixed> $selected selectedElectiveCourseIds.
-	 *
-	 * @return string[]
-	 */
-	private function checkMinMax(array $rules, array $selected): array {
-		$errors = [];
-		$count = count($selected);
-
-		$min = $rules['minElectives'] ?? null;
-		if (is_int($min) === true && $count < $min) {
-			$errors[] = sprintf('At least %d elective(s) required (selected %d).', $min, $count);
-		}
-
-		$max = $rules['maxElectives'] ?? null;
-		if (is_int($max) === true && $count > $max) {
-			$errors[] = sprintf('At most %d elective(s) allowed (selected %d).', $max, $count);
-		}
-
-		return $errors;
-	}//end checkMinMax()
-
-	/**
-	 * MandatoryCombinations check — every named combination must be selected in full.
-	 *
-	 * @param array<string,mixed> $rules electiveRules block.
-	 * @param array<int,mixed> $selected selectedElectiveCourseIds.
-	 *
-	 * @return string[]
-	 */
-	private function checkMandatoryCombinations(array $rules, array $selected): array {
-		$errors = [];
-		$combinations = $rules['mandatoryCombinations'] ?? [];
-		if (is_array($combinations) === false) {
-			return $errors;
-		}
-
-		foreach ($combinations as $combination) {
-			$error = self::combinationError(combination: $combination, selected: $selected);
-			if ($error !== null) {
-				$errors[] = $error;
-			}
-		}
-
-		return $errors;
-	}//end checkMandatoryCombinations()
-
-	/**
-	 * What one mandatory combination misses, or null when it is selected in full or is no combination.
-	 *
-	 * @param mixed            $combination The named combination.
-	 * @param array<int,mixed> $selected    selectedElectiveCourseIds.
-	 *
-	 * @return string|null
-	 */
-	private static function combinationError(mixed $combination, array $selected): ?string {
-		if (is_array($combination) === false || count($combination) === 0) {
-			return null;
-		}
-
-		$missing = array_values(array_diff($combination, $selected));
-		if (count($missing) > 0) {
-			return sprintf('Mandatory combination not fully selected: missing %s.', implode(', ', $missing));
-		}
-
-		return null;
-	}//end combinationError()
-
-	/**
-	 * MutuallyExclusive check — at most one course per named set.
-	 *
-	 * @param array<string,mixed> $rules electiveRules block.
-	 * @param array<int,mixed> $selected selectedElectiveCourseIds.
-	 *
-	 * @return string[]
-	 */
-	private function checkMutuallyExclusive(array $rules, array $selected): array {
-		$errors = [];
-		$groups = $rules['mutuallyExclusive'] ?? [];
-		if (is_array($groups) === false) {
-			return $errors;
-		}
-
-		foreach ($groups as $group) {
-			if (is_array($group) === false) {
-				continue;
-			}
-
-			$chosen = array_values(array_intersect($group, $selected));
-			if (count($chosen) > 1) {
-				$errors[] = sprintf('Mutually exclusive courses selected together: %s.', implode(', ', $chosen));
-			}
-		}
-
-		return $errors;
-	}//end checkMutuallyExclusive()
 
 	/**
 	 * CapacityByCourseId check — counts sibling approved/locked SubjectChoice rows.
@@ -444,15 +347,6 @@ class SubjectChoiceValidator implements IEventListener {
 	 * @return array<string,mixed>|null
 	 */
 	private function fetchPlan(string $curriculumPlanId): ?array {
-		$plan = $this->objectService->find(
-			id: $curriculumPlanId,
-			options: new ObjectFindOptions(register: self::LEARNIQ_REGISTER, schema: self::CURRICULUM_PLAN_SCHEMA)
-		);
-
-		if ($plan === null) {
-			return null;
-		}
-
-		return $plan->jsonSerialize();
+		return $this->findRow(register: self::LEARNIQ_REGISTER, schema: self::CURRICULUM_PLAN_SCHEMA, id: $curriculumPlanId);
 	}//end fetchPlan()
 }//end class

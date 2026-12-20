@@ -40,10 +40,7 @@ use OCA\Learniq\Kernel\Contracts\PortalAssertionVerifierInterface;
 use OCA\Learniq\Kernel\Contracts\PortalLearnerResolverInterface;
 use OCA\Learniq\Kernel\Contracts\WorkGroupMembershipServiceInterface;
 use OCA\Learniq\Kernel\Contracts\WorkGroupMessagesInterface;
-use OCA\Learniq\Portal\PortalForwardFailure;
-use OCA\Learniq\Portal\PortalForwardGate;
-use OCA\Learniq\Portal\PortalLearnerForward;
-use OCA\Learniq\Portal\PortalLearnerStep;
+use OCA\Learniq\Portal\ForwardsToPortalLearner;
 use OCA\Learniq\Service\Portal\PortalLearner;
 use OCA\Learniq\Service\Portal\PortalOutcome;
 use OCP\AppFramework\Controller;
@@ -63,6 +60,9 @@ use Throwable;
  * @spec openspec/specs/enrolment/spec.md#requirement-a-learner-joins-a-work-group-with-a-free-place
  */
 class PortalWorkGroupController extends Controller {
+	use ForwardsToPortalLearner;
+
+	use PortalStringParam;
 
 	/**
 	 * The brute-force bucket for rejected assertions, shared with the other receivers.
@@ -151,7 +151,7 @@ class PortalWorkGroupController extends Controller {
 	 * @return string
 	 */
 	private function param(string $name): string {
-		return PortalForwardGate::stringParam(request: $this->request, name: $name);
+		return $this->stringParam(name: $name);
 	}//end param()
 
 	/**
@@ -162,9 +162,6 @@ class PortalWorkGroupController extends Controller {
 	 * @return JSONResponse
 	 */
 	private function receive(callable $step): JSONResponse {
-		$failure = new PortalForwardFailure(logger: $this->logger, message: '[PortalWorkGroupController] A portal work group step failed: {msg}');
-		$forward = new PortalLearnerForward(gate: new PortalForwardGate(verifier: $this->verifier, request: $this->request), learners: $this->learners);
-
-		return $forward->respond(step: new PortalLearnerStep(run: $step(...), messages: $this->messages->message(...)), failure: $failure);
+		return $this->forwardStep(step: $step, failureMessage: '[PortalWorkGroupController] A portal work group step failed: {msg}');
 	}//end receive()
 }//end class

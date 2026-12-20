@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -33,11 +33,11 @@ const SETTINGS_API = '/index.php/apps/learniq/api/settings'
 const STORAGE_STATE = 'test-results/.auth/admin.json'
 
 /** `src/menu-layout.json#settingsSection`, the leaves the full layout moves into the foldout. */
-const DECLARED = ['XapiStatementsMenu', 'Rollover', 'DataExchange', 'FeaturesRoadmapMenu']
+const DECLARED = ['XapiStatementsMenu', 'Rollover', 'DataExchange']
 /** Entries the manifest marks `section: "settings"` itself (the requirement lets those flags stay). */
 const FLAGGED = ['ReportsMenu', 'FlowsMenu']
 /** The admin-only leaves of the full foldout. */
-const ADMIN_ONLY = ['XapiStatementsMenu', 'Rollover', 'DataExchange', 'FeaturesRoadmapMenu', 'FlowsMenu']
+const ADMIN_ONLY = ['XapiStatementsMenu', 'Rollover', 'DataExchange', 'FlowsMenu']
 
 /**
  * The set-up lists the simple structure must hold in the foldout (REQ-SSP-003):
@@ -117,11 +117,15 @@ async function openFoldout(page: Page): Promise<Locator> {
 		await expect(modal).toHaveCount(0, { timeout: 15_000 })
 	}
 	// The main list must have rendered, or "absent from it" proves nothing.
-	await expect(nav.locator('.app-navigation__list [data-testid="cn-nav-entry-Dashboard"]')).toBeVisible({
+	await expect(
+		nav.locator('.app-navigation__list [data-testid="cn-nav-entry-Dashboard"]'),
+	).toBeVisible({
 		timeout: 30_000,
 	})
 	await nav.locator('[data-testid="cn-nav-settings"]').click()
-	await expect(nav.locator('.cn-app-nav__settings-list')).toBeVisible({ timeout: 15_000 })
+	await expect(nav.locator('.cn-app-nav__settings-list')).toBeVisible({
+		timeout: 15_000,
+	})
 	return nav
 }
 
@@ -132,13 +136,19 @@ async function openFoldout(page: Page): Promise<Locator> {
  * @param list The list's CSS selector.
  */
 async function entryIds(nav: Locator, list: string): Promise<string[]> {
-	return nav.locator(list).evaluateAll((lists) =>
-		lists.flatMap((ul) =>
-			[...ul.querySelectorAll('[data-testid^="cn-nav-entry-"]')].map((el) =>
-				String(el.getAttribute('data-testid')).replace('cn-nav-entry-', ''),
+	return nav
+		.locator(list)
+		.evaluateAll((lists) =>
+			lists.flatMap((ul) =>
+				[...ul.querySelectorAll('[data-testid^="cn-nav-entry-"]')].map(
+					(el) =>
+						String(el.getAttribute('data-testid')).replace(
+							'cn-nav-entry-',
+							'',
+						),
+				),
 			),
-		),
-	)
+		)
 }
 
 /**
@@ -151,7 +161,9 @@ async function foldoutSections(nav: Locator): Promise<Record<string, string[]>> 
 	return nav.locator('.cn-app-nav__settings-list').evaluate((ul) => {
 		const sections: Record<string, string[]> = { '': [] }
 		let current = ''
-		for (const el of ul.querySelectorAll('[data-testid^="cn-nav-caption-"], [data-testid^="cn-nav-entry-"]')) {
+		for (const el of ul.querySelectorAll(
+			'[data-testid^="cn-nav-caption-"], [data-testid^="cn-nav-entry-"]',
+		)) {
 			const id = String(el.getAttribute('data-testid'))
 			if (id.startsWith('cn-nav-caption-')) {
 				current = id.replace('cn-nav-caption-', '')
@@ -171,13 +183,19 @@ test.describe('navigation: what the settings foldout holds', () => {
 	let before = ''
 
 	test.beforeAll(async ({ playwright, baseURL }) => {
-		const api = await playwright.request.newContext({ baseURL, storageState: STORAGE_STATE })
+		const api = await playwright.request.newContext({
+			baseURL,
+			storageState: STORAGE_STATE,
+		})
 		before = await stored(api)
 		await api.dispose()
 	})
 
 	test.afterAll(async ({ playwright, baseURL }) => {
-		const api = await playwright.request.newContext({ baseURL, storageState: STORAGE_STATE })
+		const api = await playwright.request.newContext({
+			baseURL,
+			storageState: STORAGE_STATE,
+		})
 		// ci-seed.sh sets full; an instance that never set the key reads as simple.
 		await store(api, before === 'full' ? 'full' : 'simple')
 		await api.dispose()
@@ -209,7 +227,7 @@ test.describe('navigation: what the settings foldout holds', () => {
 	})
 
 	// @e2e navigation::admin-gated-leaf-respects-existing-visibleif-in-foldout
-	test('full structure: a teacher\'s foldout has no admin-only leaf, and keeps the leaf the teacher may see', async ({
+	test("full structure: a teacher's foldout has no admin-only leaf, and keeps the leaf the teacher may see", async ({
 		browser,
 		request,
 	}) => {
@@ -224,7 +242,9 @@ test.describe('navigation: what the settings foldout holds', () => {
 			}
 			// Reports is gated to instructors too, so it stays.
 			expect(foldout).toEqual(['ReportsMenu'])
-			await expect(nav.locator('[data-testid="cn-nav-entry-ReportsMenu"]')).toBeVisible()
+			await expect(
+				nav.locator('[data-testid="cn-nav-entry-ReportsMenu"]'),
+			).toBeVisible()
 		} finally {
 			await page.context().close()
 		}
@@ -239,13 +259,24 @@ test.describe('navigation: what the settings foldout holds', () => {
 		const nav = await openFoldout(page)
 
 		const sections = await foldoutSections(nav)
-		expect(sections.SetUpCaption ?? [], 'under Set up the app').toContain('Rollover')
-		await expect(nav.locator('[data-testid="cn-nav-caption-SetUpCaption"]')).toHaveText(/set up the app/i)
-		await expect(nav.locator('.cn-app-nav__settings-list [data-testid="cn-nav-entry-Rollover"]')).toHaveText(
-			/School-year rollover/,
+		expect(sections.SetUpCaption ?? [], 'under Set up the app').toContain(
+			'Rollover',
 		)
-		expect(await entryIds(nav, '.app-navigation__list'), 'not a top-level item').not.toContain('Rollover')
-		expect(await entryIds(nav, '.cn-app-nav__footer-list')).not.toContain('Rollover')
+		await expect(
+			nav.locator('[data-testid="cn-nav-caption-SetUpCaption"]'),
+		).toHaveText(/set up the app/i)
+		await expect(
+			nav.locator(
+				'.cn-app-nav__settings-list [data-testid="cn-nav-entry-Rollover"]',
+			),
+		).toHaveText(/School-year rollover/)
+		expect(
+			await entryIds(nav, '.app-navigation__list'),
+			'not a top-level item',
+		).not.toContain('Rollover')
+		expect(await entryIds(nav, '.cn-app-nav__footer-list')).not.toContain(
+			'Rollover',
+		)
 	})
 
 	// @e2e navigation::features-roadmap-renders-in-the-foldout
@@ -257,18 +288,26 @@ test.describe('navigation: what the settings foldout holds', () => {
 		const nav = await openFoldout(page)
 
 		const about = (await foldoutSections(nav)).AboutCaption ?? []
-		await expect(nav.locator('[data-testid="cn-nav-caption-AboutCaption"]')).toHaveText(/about the app/i)
+		await expect(
+			nav.locator('[data-testid="cn-nav-caption-AboutCaption"]'),
+		).toHaveText(/about the app/i)
 		expect(about).toContain('FeaturesRoadmapMenu')
 		expect(about).toContain('StoreMenu')
 		expect(
-			Math.abs(about.indexOf('FeaturesRoadmapMenu') - about.indexOf('StoreMenu')),
+			Math.abs(
+				about.indexOf('FeaturesRoadmapMenu') - about.indexOf('StoreMenu'),
+			),
 			'next to Marketplace',
 		).toBe(1)
-		await expect(nav.locator('[data-testid="cn-nav-entry-FeaturesRoadmapMenu"]')).toHaveText(/Features & roadmap/)
+		await expect(
+			nav.locator('[data-testid="cn-nav-entry-FeaturesRoadmapMenu"]'),
+		).toHaveText(/Features & roadmap/)
 
 		const footer = nav.locator('.cn-app-nav__footer-list')
 		await expect(footer.locator('[data-testid^="cn-nav-"]')).toHaveCount(1)
-		await expect(footer.locator('[data-testid="cn-nav-help"]')).toHaveText(/Help and explanation/)
+		await expect(footer.locator('[data-testid="cn-nav-help"]')).toHaveText(
+			/Help and explanation/,
+		)
 	})
 
 	// @e2e navigation::the-set-up-lists-are-in-settings
@@ -277,7 +316,10 @@ test.describe('navigation: what the settings foldout holds', () => {
 		request,
 	}) => {
 		expect(await store(request, 'full')).toBe('full')
-		const fullFoldout = await entryIds(await openFoldout(page), '.cn-app-nav__settings-list')
+		const fullFoldout = await entryIds(
+			await openFoldout(page),
+			'.cn-app-nav__settings-list',
+		)
 		expect(fullFoldout.length).toBeGreaterThan(3)
 
 		expect(await store(request, 'simple')).toBe('simple')

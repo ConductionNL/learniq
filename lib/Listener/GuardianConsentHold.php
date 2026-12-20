@@ -122,13 +122,13 @@ class GuardianConsentHold {
 	 * @spec openspec/specs/school-structure/spec.md#scenario-the-guardian-consents
 	 */
 	public static function guardianConsented(array $object, array $profile): bool {
-		$by = ($object['guardianConsentBy'] ?? null);
+		$consentBy = ($object['guardianConsentBy'] ?? null);
 		$parentIds = ($profile['parentIds'] ?? []);
 
 		return ($object['guardianConsentGiven'] ?? false) === true
-			&& is_string($by) === true
+			&& is_string($consentBy) === true
 			&& is_array($parentIds) === true
-			&& in_array($by, $parentIds, true) === true;
+			&& in_array($consentBy, $parentIds, true) === true;
 	}//end guardianConsented()
 
 	/**
@@ -159,7 +159,7 @@ class GuardianConsentHold {
 		$birthDate = ($profile['birthDate'] ?? null);
 		$born = false;
 		if (is_string($birthDate) === true) {
-			$born = DateTimeImmutable::createFromFormat('!Y-m-d', substr($birthDate, 0, 10), $today->getTimezone());
+			$born = date_create_immutable_from_format('!Y-m-d', substr($birthDate, 0, 10), $today->getTimezone());
 		}
 
 		if ($born !== false) {

@@ -49,7 +49,7 @@
 			class="proctoring-review-queue__loading"
 			aria-live="polite">
 			<span class="icon-loading" aria-hidden="true" />
-			<span>{{ t('learniq', 'Loading sessions...') }}</span>
+			<span>{{ t('learniq', 'Loading sessions…') }}</span>
 		</div>
 
 		<!-- Error -->
@@ -94,10 +94,14 @@
 						</template>
 						<p class="proctoring-review-queue__meta">
 							{{
-								t('learniq', 'Learner: {name} · provider: {provider}', {
-									name: nameOf(session.learnerId),
-									provider: session.provider || '',
-								})
+								t(
+									'learniq',
+									'Learner: {name} · provider: {provider}',
+									{
+										name: nameOf(session.learnerId),
+										provider: session.provider || '',
+									},
+								)
 							}}
 						</p>
 
@@ -108,12 +112,14 @@
 								:key="flag.flagId"
 								class="proctoring-review-queue__flag">
 								<div class="proctoring-review-queue__flag-info">
-									<span class="proctoring-review-queue__flag-kind">{{
-										flagKindLabel(flag.kind)
-									}}</span>
-									<span class="proctoring-review-queue__flag-time">{{
-										flagTime(session, flag)
-									}}</span>
+									<span
+										class="proctoring-review-queue__flag-kind"
+										>{{ flagKindLabel(flag.kind) }}</span
+									>
+									<span
+										class="proctoring-review-queue__flag-time"
+										>{{ flagTime(session, flag) }}</span
+									>
 								</div>
 
 								<div class="proctoring-review-queue__flag-decision">
@@ -122,7 +128,11 @@
 											class="button-vue"
 											:disabled="savingFlagId === flag.flagId"
 											@click="
-												recordDecision(session, flag, 'allowed')
+												recordDecision(
+													session,
+													flag,
+													'allowed',
+												)
 											">
 											<span
 												v-if="savingFlagId === flag.flagId"
@@ -134,7 +144,11 @@
 											class="button-vue button-vue--error"
 											:disabled="savingFlagId === flag.flagId"
 											@click="
-												recordDecision(session, flag, 'annulled')
+												recordDecision(
+													session,
+													flag,
+													'annulled',
+												)
 											">
 											{{ t('learniq', 'Annul') }}
 										</button>
@@ -306,7 +320,9 @@ export default {
 			}
 
 			await Promise.all([
-				...sessions.map((session) => this.loadResult(session.assessmentResultId)),
+				...sessions.map((session) =>
+					this.loadResult(session.assessmentResultId),
+				),
 				...[...people].filter(Boolean).map((uid) => this.loadName(uid)),
 			])
 		},
@@ -316,6 +332,8 @@ export default {
 		 *
 		 * @param {string} resultId The result uuid.
 		 * @return {Promise<void>}
+		 *
+		 * @spec openspec/specs/assessment/spec.md#requirement-staff-reach-the-proctoring-flag-review-page
 		 */
 		async loadResult(resultId) {
 			if (!resultId || this.results[resultId]) {
@@ -323,15 +341,28 @@ export default {
 			}
 			try {
 				const result = await getJson(
-					generateUrl('/apps/openregister/api/objects/learniq/assessment-result/{id}', { id: resultId }),
+					generateUrl(
+						'/apps/openregister/api/objects/learniq/assessment-result/{id}',
+						{ id: resultId },
+					),
 				)
 				this.results = { ...this.results, [resultId]: result }
 				const assessmentId = result.assessmentId
-				if (!result.assessmentTitle && assessmentId && !this.assessments[assessmentId]) {
+				if (
+					!result.assessmentTitle
+					&& assessmentId
+					&& !this.assessments[assessmentId]
+				) {
 					const assessment = await getJson(
-						generateUrl('/apps/openregister/api/objects/learniq/exam/{id}', { id: assessmentId }),
+						generateUrl(
+							'/apps/openregister/api/objects/learniq/exam/{id}',
+							{ id: assessmentId },
+						),
 					)
-					this.assessments = { ...this.assessments, [assessmentId]: assessment.title || '' }
+					this.assessments = {
+						...this.assessments,
+						[assessmentId]: assessment.title || '',
+					}
 				}
 			} catch {
 				// The card shows the id instead (design D3).
@@ -356,7 +387,10 @@ export default {
 			}
 			if (name === '' || name === uid) {
 				try {
-					const body = await getJson(generateOcsUrl('cloud/users/{uid}', { uid }) + '?format=json')
+					const body = await getJson(
+						generateOcsUrl('cloud/users/{uid}', { uid })
+							+ '?format=json',
+					)
 					name = body?.ocs?.data?.displayname || name
 				} catch {
 					// Keep what there is.
@@ -372,7 +406,10 @@ export default {
 		 */
 		learnerNames() {
 			if (!this.$options.learnerResolver) {
-				this.$options.learnerResolver = createLearnerNameResolver({ getJson, urlFor: generateUrl })
+				this.$options.learnerResolver = createLearnerNameResolver({
+					getJson,
+					urlFor: generateUrl,
+				})
 			}
 			return this.$options.learnerResolver
 		},
@@ -397,7 +434,9 @@ export default {
 		 */
 		assessmentTitle(session) {
 			const result = this.results[session.assessmentResultId]
-			const title = result?.assessmentTitle || (result ? this.assessments[result.assessmentId] : '')
+			const title =
+				result?.assessmentTitle
+				|| (result ? this.assessments[result.assessmentId] : '')
 			return title || session.assessmentResultId || ''
 		},
 
@@ -432,11 +471,22 @@ export default {
 		 */
 		flagKindLabel(kind) {
 			const labels = {
-				'tab-hidden': this.t('learniq', 'Switched tab or minimised the window'),
+				'tab-hidden': this.t(
+					'learniq',
+					'Switched tab or minimised the window',
+				),
+
 				'fullscreen-exit': this.t('learniq', 'Left full screen'),
 				'window-blur': this.t('learniq', 'Window lost focus'),
-				'concurrent-session-detected': this.t('learniq', 'Opened in a second tab or window'),
-				'blocked-navigation': this.t('learniq', 'Tried to leave the test page'),
+				'concurrent-session-detected': this.t(
+					'learniq',
+					'Opened in a second tab or window',
+				),
+
+				'blocked-navigation': this.t(
+					'learniq',
+					'Tried to leave the test page',
+				),
 			}
 			return labels[kind] ?? kind
 		},
@@ -452,11 +502,20 @@ export default {
 		 */
 		flagTime(session, flag) {
 			const time = this.formatDate(flag.occurredAt)
-			const minutes = minutesIn(flag.occurredAt, this.results[session.assessmentResultId]?.startedAt)
+			const minutes = minutesIn(
+				flag.occurredAt,
+				this.results[session.assessmentResultId]?.startedAt,
+			)
 			if (minutes === null) {
 				return time
 			}
-			return this.n('learniq', '{time}, after %n minute', '{time}, after %n minutes', minutes, { time })
+			return this.n(
+				'learniq',
+				'{time}, after %n minute',
+				'{time}, after %n minutes',
+				minutes,
+				{ time },
+			)
 		},
 
 		/**
@@ -467,7 +526,10 @@ export default {
 		 * @spec openspec/specs/assessment/spec.md#requirement-staff-reach-the-proctoring-flag-review-page
 		 */
 		decisionLine(flag) {
-			const vars = { name: this.nameOf(flag.reviewedBy), date: this.formatDate(flag.reviewedAt) }
+			const vars = {
+				name: this.nameOf(flag.reviewedBy),
+				date: this.formatDate(flag.reviewedAt),
+			}
 			if (flag.reviewDecision === 'allowed') {
 				return this.t('learniq', 'Allowed by {name} on {date}', vars)
 			}
@@ -498,7 +560,10 @@ export default {
 		 */
 		async recordDecision(session, flag, decision) {
 			this.savingFlagId = flag.flagId
-			this.sessionError = { ...this.sessionError, [this.sessionId(session)]: null }
+			this.sessionError = {
+				...this.sessionError,
+				[this.sessionId(session)]: null,
+			}
 
 			try {
 				const flags = withDecision(session.flags, flag.flagId, decision)
@@ -516,9 +581,13 @@ export default {
 				const saved = await resp.json().catch(() => null)
 				const stored = Array.isArray(saved?.flags) ? saved.flags : flags
 				this.sessions = this.sessions.map((s) =>
-					this.sessionId(s) === this.sessionId(session) ? { ...s, flags: stored } : s,
+					this.sessionId(s) === this.sessionId(session)
+						? { ...s, flags: stored }
+						: s,
 				)
-				const reviewer = stored.find((f) => f.flagId === flag.flagId)?.reviewedBy
+				const reviewer = stored.find(
+					(f) => f.flagId === flag.flagId,
+				)?.reviewedBy
 				if (reviewer && !this.names[reviewer]) {
 					this.loadName(reviewer)
 				}
@@ -541,7 +610,6 @@ export default {
 </script>
 
 <style scoped>
-
 .proctoring-review-queue__count {
 	color: var(--color-text-maxcontrast);
 	margin-top: 4px;

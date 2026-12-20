@@ -89,6 +89,7 @@ class SsoAttributeMappingApplier implements SsoAttributeMappingApplierInterface 
 	 *
 	 * @spec openspec/specs/identity-federation/spec.md#requirement-apply-attribute-mappings-to-compute-learnerprofile-updates
 	 */
+	#[\Override]
 	public function apply(array $attributes, string $provider, string $tenantId): array {
 		$mappings = $this->loadActiveMappings(provider: $provider, tenantId: $tenantId);
 

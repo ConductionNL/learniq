@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -20,6 +20,7 @@
  *   @e2e openspec/specs/governance-four-eyes/spec.md#scenario-a-second-person-approves-a-correction
  *   @e2e openspec/specs/governance-four-eyes/spec.md#scenario-the-requester-cannot-approve
  */
+
 import type { APIRequestContext, Page } from '@playwright/test'
 import type { TempUser } from './live-fixtures.ts'
 
@@ -45,7 +46,9 @@ async function transition(
 	action: string,
 	inputs: Record<string, unknown> = {},
 ): Promise<{ status: number; text: string }> {
-	const res = await api.post(`${OBJECTS}/${id}/transition`, { data: { action, ...inputs } })
+	const res = await api.post(`${OBJECTS}/${id}/transition`, {
+		data: { action, ...inputs },
+	})
 	return { status: res.status(), text: await res.text() }
 }
 
@@ -58,7 +61,10 @@ async function transition(
  */
 async function runAction(page: Page, id: string, label: string): Promise<void> {
 	await page.goto(`/index.php/apps/learniq/grades/corrections/${id}`)
-	const menu = page.getByRole('main').getByRole('button', { name: /^(More|Actions)$/ }).first()
+	const menu = page
+		.getByRole('main')
+		.getByRole('button', { name: /^(More|Actions)$/ })
+		.first()
 	await expect(menu).toBeVisible({ timeout: 60_000 })
 	await menu.click()
 	await page.getByRole('menuitem', { name: label }).click()
@@ -91,7 +97,12 @@ test.describe('a correction to a grade in a locked period needs a second person'
 			kind: 'generic',
 			formula: 'weighted-average',
 		})
-		const scaleId = await fx.object('grade-scale', { name: `Scale ${fx.run}`, kind: 'numeric', min: 1, max: 10 })
+		const scaleId = await fx.object('grade-scale', {
+			name: `Scale ${fx.run}`,
+			kind: 'numeric',
+			min: 1,
+			max: 10,
+		})
 		entryId = await fx.object('grade-entry', {
 			learnerId: `four-eyes-${fx.run}`,
 			curriculumPlanId: planId,
@@ -138,7 +149,12 @@ test.describe('a correction to a grade in a locked period needs a second person'
 	test('the person who asked cannot approve the request', async () => {
 		const api = await apiAs(lead.id, lead.password)
 		const res = await api.post(`${OBJECTS}/learniq/data-correction-request`, {
-			data: { tenant_id: await fx.tenant(), gradeEntryId: entryId, proposedValue: 6, reason: 'Asked by the approver himself' },
+			data: {
+				tenant_id: await fx.tenant(),
+				gradeEntryId: entryId,
+				proposedValue: 6,
+				reason: 'Asked by the approver himself',
+			},
 		})
 		expect(res.ok(), await res.text()).toBe(true)
 		const created = await res.json()
@@ -146,34 +162,54 @@ test.describe('a correction to a grade in a locked period needs a second person'
 		fx.adopt('data-correction-request', requestId)
 		const approve = await transition(api, requestId, 'approve')
 		expect(approve.status).toBeGreaterThanOrEqual(400)
-		expect((await fx.read('data-correction-request', requestId)).lifecycle).toBe('requested')
+		expect((await fx.read('data-correction-request', requestId)).lifecycle).toBe(
+			'requested',
+		)
 		await api.dispose()
 	})
 
 	// @e2e openspec/specs/governance-four-eyes/spec.md#scenario-a-second-person-approves-a-correction
-	test('the teacher asks, the principal approves on the page, and the republish lands', async ({ browser }) => {
+	test('the teacher asks, the principal approves on the page, and the republish lands', async ({
+		browser,
+	}) => {
 		test.setTimeout(180_000)
 		const api = await apiAs(teacher.id, teacher.password)
 		const res = await api.post(`${OBJECTS}/learniq/data-correction-request`, {
-			data: { tenant_id: await fx.tenant(), gradeEntryId: entryId, proposedValue: 6.5, reason: 'Wrong answer key on question 4' },
+			data: {
+				tenant_id: await fx.tenant(),
+				gradeEntryId: entryId,
+				proposedValue: 6.5,
+				reason: 'Wrong answer key on question 4',
+			},
 		})
 		expect(res.ok(), await res.text()).toBe(true)
 		const body = await res.json()
 		const requestId = String(body.id ?? body['@self']?.id)
 		fx.adopt('data-correction-request', requestId)
-		expect((await fx.read('data-correction-request', requestId)).requestedBy).toBe(teacher.id)
+		expect(
+			(await fx.read('data-correction-request', requestId)).requestedBy,
+		).toBe(teacher.id)
 
 		const page = await signInAs(browser, principal)
 		await runAction(page, requestId, 'Approve')
 		await expect
-			.poll(async () => (await fx.read('data-correction-request', requestId)).lifecycle, { timeout: 30_000 })
+			.poll(
+				async () =>
+					(await fx.read('data-correction-request', requestId)).lifecycle,
+				{ timeout: 30_000 },
+			)
 			.toBe('approved')
-		expect((await fx.read('data-correction-request', requestId)).decidedBy).toBe(principal.id)
+		expect((await fx.read('data-correction-request', requestId)).decidedBy).toBe(
+			principal.id,
+		)
 		await page.context().close()
 
 		// The teacher publishes the grade with the approved value.
 		const admin = await fx.api()
-		const patched = await admin.patch(`${OBJECTS}/learniq/grade-entry/${entryId}`, { data: { value: 6.5 } })
+		const patched = await admin.patch(
+			`${OBJECTS}/learniq/grade-entry/${entryId}`,
+			{ data: { value: 6.5 } },
+		)
 		expect(patched.ok(), await patched.text()).toBe(true)
 		const republish = await transition(api, entryId, 'republish')
 		expect(republish.status, republish.text).toBeLessThan(300)
@@ -182,7 +218,11 @@ test.describe('a correction to a grade in a locked period needs a second person'
 		expect(entry.lifecycle).toBe('published')
 		expect(entry.correctionRequestId).toBe(requestId)
 		await expect
-			.poll(async () => (await fx.read('data-correction-request', requestId)).lifecycle, { timeout: 30_000 })
+			.poll(
+				async () =>
+					(await fx.read('data-correction-request', requestId)).lifecycle,
+				{ timeout: 30_000 },
+			)
 			.toBe('applied')
 		await api.dispose()
 	})

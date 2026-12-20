@@ -84,8 +84,12 @@ class ExemptionGrantHandlerTest extends TestCase {
 	 *
 	 * @return ExemptionGrantHandler
 	 */
-	private function makeHandler(array|ObjectEntity $savedGradeEntry): ExemptionGrantHandler {
+	private function makeHandler(array|ObjectEntity $savedGradeEntry, ?string $planScaleId = null): ExemptionGrantHandler {
 		$objectService = $this->createMock(ObjectService::class);
+		if ($planScaleId !== null) {
+			$objectService->method('find')->willReturn(OrEntityFactory::make(['gradeScaleId' => $planScaleId], 'curriculum-plan'));
+		}
+
 		$objectService->method('saveObject')->willReturnCallback(
 			function (array|ObjectEntity $object, ObjectSaveOptions $options = new ObjectSaveOptions()) use ($savedGradeEntry): ObjectEntity {
 				$extend = $options->extend ?? [];
@@ -191,6 +195,33 @@ class ExemptionGrantHandlerTest extends TestCase {
 		self::assertSame('entry-1', $caseSaves[0]['object']['resultingGradeEntryId']);
 
 	}//end testGrantedCaseCreatesAndPublishesGradeEntry()
+
+	/**
+	 * An ExemptionCase carries no grade scale, so the exemption GradeEntry takes the one of the plan
+	 * the case is about; without it the GradeEntry fails validation and a granted exemption never grades.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/exam-board/spec.md#scenario-granting-an-exemption-creates-and-publishes-a-gradeentry
+	 */
+	public function testTheGradeEntryTakesTheGradeScaleOfThePlan(): void {
+		$handler = $this->makeHandler(savedGradeEntry: ['id' => 'entry-9', 'sourceKind' => 'exemption'], planScaleId: 'scale-from-plan');
+
+		$handler->handle(
+			$this->makeEvent(
+				[
+					'id' => 'case-9',
+					'learnerId' => self::PROFILE_2,
+					'curriculumPlanId' => 'plan-1',
+					'componentId' => 'comp-a',
+					'tenant_id' => 'tenant-a',
+				]
+			)
+		);
+
+		self::assertSame('scale-from-plan', $this->savedObjects[0]['object']['gradeScaleId']);
+
+	}//end testTheGradeEntryTakesTheGradeScaleOfThePlan()
 
 	/**
 	 * A GradeEntry that comes back without an id is neither published nor linked onto the case.

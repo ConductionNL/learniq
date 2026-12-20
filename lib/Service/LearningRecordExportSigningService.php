@@ -38,7 +38,7 @@ declare(strict_types=1);
 
 namespace OCA\Learniq\Service;
 
-use OCA\Learniq\Kernel\Contracts\LearningRecordExportSigningServiceInterface;
+use OCA\Learniq\Kernel\Contracts\LearningRecordExportSigningInterface;
 use OCP\IAppConfig;
 use OCP\Security\ICrypto;
 
@@ -48,7 +48,7 @@ use OCP\Security\ICrypto;
  *
  * @spec openspec/changes/archive/2026-07-16-portable-learning-record/tasks.md#task-2-4
  */
-class LearningRecordExportSigningService implements LearningRecordExportSigningServiceInterface {
+class LearningRecordExportSigningService implements LearningRecordExportSigningInterface {
 
 	/**
 	 * Constructor.
@@ -109,8 +109,9 @@ class LearningRecordExportSigningService implements LearningRecordExportSigningS
 	 *
 	 * @spec openspec/specs/portable-learning-record/spec.md#requirement-a-public-verification-page-resolves-an-active-unexpired-share-and-denies-otherwise
 	 */
+	#[\Override]
 	public function verify(string $jws, array $bundle, string $tenantId): bool {
-		$parsed = DetachedJws::parse(jws: $jws);
+		$parsed = (new DetachedJwsCodec())->parse(jws: $jws);
 		if ($parsed === null) {
 			return false;
 		}

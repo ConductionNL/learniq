@@ -110,17 +110,18 @@ class LeaveDecisionGuard implements LifecycleGuardInterface {
 	 *
 	 * @spec openspec/specs/attendance/spec.md#requirement-a-leave-request-is-asked-in-advance-and-decided-by-the-head-of-the-school
 	 */
+	#[\Override]
 	public function check(array $object, string $action, string $userId): GuardResult {
 		if ($userId === '' || $this->groupManager->isInGroup($userId, self::DECIDERS) === false) {
 			return GuardResult::deny(self::NOT_A_DECIDER);
 		}
 
-		$schoolDays = $object['schoolDays'] ?? null;
-		if (is_int($schoolDays) === false && (is_string($schoolDays) === false || ctype_digit($schoolDays) === false)) {
+		$schoolDays = $this->schoolDaysOf(object: $object);
+		if ($schoolDays === null) {
 			return GuardResult::deny(self::DAYS_UNKNOWN);
 		}
 
-		$aboveLimit = ((int)$schoolDays > self::SCHOOL_LIMIT);
+		$aboveLimit = ($schoolDays > self::SCHOOL_LIMIT);
 		if ($action === 'forward') {
 			return $this->forwardResult(aboveLimit: $aboveLimit);
 		}
@@ -135,6 +136,26 @@ class LeaveDecisionGuard implements LifecycleGuardInterface {
 
 		return GuardResult::allow();
 	}//end check()
+
+	/**
+	 * The number of school days the request spans, or null when it names none.
+	 *
+	 * @param array<string, mixed> $object The leave request.
+	 *
+	 * @return int|null
+	 */
+	private function schoolDaysOf(array $object): ?int {
+		$schoolDays = ($object['schoolDays'] ?? null);
+		if (is_int($schoolDays) === true) {
+			return $schoolDays;
+		}
+
+		if (is_string($schoolDays) === true && ctype_digit($schoolDays) === true) {
+			return (int)$schoolDays;
+		}
+
+		return null;
+	}//end schoolDaysOf()
 
 	/**
 	 * Only a request above the limit is forwarded.

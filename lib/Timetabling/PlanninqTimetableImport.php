@@ -123,6 +123,7 @@ class PlanninqTimetableImport implements PlanninqTimetableImportInterface {
 	 *
 	 * @spec openspec/specs/timetable-source/spec.md#requirement-a-timetable-import-job-delivers-into-planninq-when-planninq-is-the-source-req-003
 	 */
+	#[\Override]
 	public function applies(): bool {
 		return $this->sources->usesPlanninq();
 	}//end applies()
@@ -139,6 +140,7 @@ class PlanninqTimetableImport implements PlanninqTimetableImportInterface {
 	 *
 	 * @spec openspec/specs/timetable-source/spec.md#requirement-a-timetable-import-job-delivers-into-planninq-when-planninq-is-the-source-req-003
 	 */
+	#[\Override]
 	public function deliver(array $job, ?array $profile): array {
 		$systemId = $this->rosterSource(job: $job, profile: $profile);
 		if ($systemId === null) {
@@ -169,6 +171,7 @@ class PlanninqTimetableImport implements PlanninqTimetableImportInterface {
 	 *
 	 * @spec openspec/specs/timetable-source/spec.md#requirement-conflict-detection-runs-on-the-adapters-lessons-req-004
 	 */
+	#[\Override]
 	public function scanConflicts(array $job): int {
 		$lessons = $this->plannedLessons(scope: $this->scope(job: $job));
 		if ($lessons === null) {

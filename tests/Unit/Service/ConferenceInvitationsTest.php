@@ -407,7 +407,8 @@ class ConferenceInvitationsTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheCopiedFieldsAndTheStoredUuid(): void {
-		$fields = new \ReflectionMethod(ConferenceInvitations::class, 'fields');
+		$fields = new \ReflectionMethod(\OCA\Learniq\Service\ConferenceInvitationFields::class, 'forRound');
+		$instance = new \OCA\Learniq\Service\ConferenceInvitationFields();
 		$uuidOf = new \ReflectionMethod(ConferenceInvitations::class, 'uuidOf');
 
 		self::assertSame(
@@ -419,15 +420,15 @@ class ConferenceInvitationsTest extends TestCase {
 				'bookingMode' => 'preference',
 				'tenant_id' => 't1',
 			],
-			actual: $fields->invoke(null, ['id' => 7, 'name' => 'Najaar', 'bookingClosesAt' => '2026-10-01', 'bookingMode' => 'preference', 'tenant_id' => 't1', 'other' => 'x'], 'lp-1')
+			actual: $fields->invoke($instance, ['id' => 7, 'name' => 'Najaar', 'bookingClosesAt' => '2026-10-01', 'bookingMode' => 'preference', 'tenant_id' => 't1', 'other' => 'x'], 'lp-1')
 		);
 		self::assertSame(
 			expected: ['conferenceRoundId' => 'r', 'learnerRef' => 'lp-2'],
-			actual: $fields->invoke(null, ['id' => 'r', 'name' => '', 'bookingClosesAt' => 5, 'bookingMode' => 'walk-in', 'tenant_id' => ''], 'lp-2')
+			actual: $fields->invoke($instance, ['id' => 'r', 'name' => '', 'bookingClosesAt' => 5, 'bookingMode' => 'walk-in', 'tenant_id' => ''], 'lp-2')
 		);
 		self::assertSame(
 			expected: ['conferenceRoundId' => 'r', 'learnerRef' => 'lp-3', 'bookingMode' => 'direct'],
-			actual: $fields->invoke(null, ['id' => 'r', 'bookingMode' => 'direct', 'tenant_id' => 9], 'lp-3')
+			actual: $fields->invoke($instance, ['id' => 'r', 'bookingMode' => 'direct', 'tenant_id' => 9], 'lp-3')
 		);
 
 		self::assertNull(actual: $uuidOf->invoke(null, null));

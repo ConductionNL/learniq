@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -23,6 +23,7 @@
  * @e2e openspec/specs/integrations/spec.md#add-integration-goes-to-integriq
  * @e2e openspec/specs/course-management/spec.md#scenario-an-administrator-sees-lti-as-working
  */
+
 import type { APIRequestContext, Page } from '@playwright/test'
 
 import * as fs from 'fs'

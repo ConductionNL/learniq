@@ -17,7 +17,9 @@
  * @spec openspec/changes/archive/2026-11-17-training-provider-course-days/tasks.md
  */
 export function courseDayStatusPath(id) {
-	return '/apps/learniq/api/course-days/' + encodeURIComponent(String(id)) + '/status'
+	return (
+		'/apps/learniq/api/course-days/' + encodeURIComponent(String(id)) + '/status'
+	)
 }
 
 /**
@@ -42,10 +44,22 @@ export function createCourseDayHandlers({ post, generateUrl }) {
 				throw new Error('This course day cannot be moved.')
 			}
 			try {
-				const response = await post(generateUrl(courseDayStatusPath(id)), { status: String(toKey) })
-				return { ...card, dayStatus: response?.data?.dayStatus ?? String(toKey) }
+				const response = await post(generateUrl(courseDayStatusPath(id)), {
+					status: String(toKey),
+				})
+				return {
+					...card,
+					dayStatus: response?.data?.dayStatus ?? String(toKey),
+				}
 			} catch (error) {
-				throw new Error(String(error?.response?.data?.error || error?.response?.data?.message || 'The course day could not be moved.'), { cause: error })
+				throw new Error(
+					String(
+						error?.response?.data?.error
+							|| error?.response?.data?.message
+							|| 'The course day could not be moved.',
+					),
+					{ cause: error },
+				)
 			}
 		},
 	}

@@ -22,7 +22,7 @@
 		<template #action>
 			<div class="open-material-state__actions">
 				<NcButton
-v-for="action in actions"
+					v-for="action in actions"
 					:key="action.id + action.value"
 					:variant="action.variant"
 					@click="$emit('action', action)">
@@ -74,7 +74,10 @@ export default {
 		heading() {
 			return {
 				idle: this.t('learniq', 'Search for a topic from your lesson'),
-				empty: this.t('learniq', 'Nothing found for "{query}"', { query: this.query }),
+				empty: this.t('learniq', 'Nothing found for "{query}"', {
+					query: this.query,
+				}),
+
 				down: this.t('learniq', 'Edurep does not answer'),
 			}[this.state]
 		},
@@ -85,9 +88,16 @@ export default {
 		 */
 		text() {
 			return {
-				idle: this.t('learniq', 'You search Edurep from Kennisnet: Wikiwijs, Schooltv, SURFsharekit and more. Your school\'s level is already on. Start with a suggestion from this course.'),
+				idle: this.t(
+					'learniq',
+					"You search Edurep from Kennisnet: Wikiwijs, Schooltv, SURFsharekit and more. Your school's level is already on. Start with a suggestion from this course.",
+				),
+
 				empty: this.t('learniq', 'Try fewer words, or switch a filter off.'),
-				down: this.t('learniq', 'We got no answer within 10 seconds. That lies with Edurep or the connection, not with your search. Material you already added keeps working.'),
+				down: this.t(
+					'learniq',
+					'We got no answer within 10 seconds. That lies with Edurep or the connection, not with your search. Material you already added keeps working.',
+				),
 			}[this.state]
 		},
 
@@ -97,10 +107,28 @@ export default {
 		 */
 		actions() {
 			if (this.state === 'idle') {
-				return this.suggestions.map((word) => ({ id: 'search', value: word, label: word, variant: 'secondary' }))
+				return this.suggestions.map((word) => ({
+					id: 'search',
+					value: word,
+					label: word,
+					variant: 'secondary',
+				}))
 			}
 			if (this.state === 'down') {
-				return [{ id: 'retry', value: '', label: this.t('learniq', 'Try again'), variant: 'primary' }, { id: 'own-files', value: '', label: this.t('learniq', 'Search your own files'), variant: 'secondary' }]
+				return [
+					{
+						id: 'retry',
+						value: '',
+						label: this.t('learniq', 'Try again'),
+						variant: 'primary',
+					},
+					{
+						id: 'own-files',
+						value: '',
+						label: this.t('learniq', 'Search your own files'),
+						variant: 'secondary',
+					},
+				]
 			}
 			return this.emptyActions()
 		},
@@ -111,9 +139,20 @@ export default {
 		 */
 		foot() {
 			return {
-				idle: this.t('learniq', 'You can only add material with an open licence. You do see other material, with a link to the source.'),
-				empty: this.t('learniq', 'Edurep searches the title, description and keywords of the material, not the text itself.'),
-				down: this.t('learniq', 'Does this keep happening? Your administrator sees the status of Edurep under Connections.'),
+				idle: this.t(
+					'learniq',
+					'You can only add material with an open licence. You do see other material, with a link to the source.',
+				),
+
+				empty: this.t(
+					'learniq',
+					'Edurep searches the title, description and keywords of the material, not the text itself.',
+				),
+
+				down: this.t(
+					'learniq',
+					'Does this keep happening? Your administrator sees the status of Edurep under Connections.',
+				),
 			}[this.state]
 		},
 	},
@@ -126,11 +165,28 @@ export default {
 		emptyActions() {
 			const first = this.query.trim().split(/\s+/)[0] || ''
 			const actions = [
-				{ id: 'filters-off', value: '', label: this.t('learniq', 'All filters off'), variant: 'secondary' },
-				{ id: 'collections-on', value: '', label: this.t('learniq', 'Include KlasCement'), variant: 'secondary' },
+				{
+					id: 'filters-off',
+					value: '',
+					label: this.t('learniq', 'All filters off'),
+					variant: 'secondary',
+				},
+				{
+					id: 'collections-on',
+					value: '',
+					label: this.t('learniq', 'Include KlasCement'),
+					variant: 'secondary',
+				},
 			]
 			if (first !== '' && first !== this.query.trim()) {
-				actions.unshift({ id: 'search', value: first, label: this.t('learniq', 'Search for "{query}"', { query: first }), variant: 'primary' })
+				actions.unshift({
+					id: 'search',
+					value: first,
+					label: this.t('learniq', 'Search for "{query}"', {
+						query: first,
+					}),
+					variant: 'primary',
+				})
 			}
 			return actions
 		},

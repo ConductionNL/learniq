@@ -69,6 +69,7 @@ class SubmissionWindowGuard implements LifecycleTransitionGuardInterface, Submis
 	 *
 	 * @return array<int, string>
 	 */
+	#[\Override]
 	protected function storedOwnershipFields(): array {
 		return ['assignmentId', 'learnerIds'];
 	}//end storedOwnershipFields()
@@ -136,6 +137,7 @@ class SubmissionWindowGuard implements LifecycleTransitionGuardInterface, Submis
 	 * @spec openspec/specs/assignments/spec.md#requirement-a-learner-hands-in-their-own-work-and-the-teacher-marks-it
 	 * @spec openspec/specs/assignments/spec.md#requirement-a-requested-resubmission-has-its-own-deadline
 	 */
+	#[\Override]
 	public function check(array $object, string $action, string $userId): GuardResult {
 		$assignmentId = $object['assignmentId'] ?? null;
 		if ($assignmentId === null || $assignmentId === '') {

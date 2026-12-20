@@ -42,6 +42,7 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\Learniq\Service\Portal\CourseDayLines
  * @uses   \OCA\Learniq\Support\SerialisedRow
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Learniq\Service\Portal\EmployerBookingStatusNote::class)]
 class EmployerBookingProjectionTest extends TestCase {
 
 	/**

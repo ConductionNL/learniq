@@ -284,7 +284,7 @@ const TEACHER_LAYOUT = [
 		gridY: 6,
 		gridWidth: 6,
 		gridHeight: 4,
-	},	// training-provider-course-days T5: the part of a course day that waits
+	}, // training-provider-course-days T5: the part of a course day that waits
 	// for its attendance.
 	{
 		id: 7,
@@ -483,7 +483,13 @@ export default {
 			const role = loadState('learniq', 'primaryRole', '')
 			const ofSchool = roleLine(this.subtitleOfSchoolByRole, role)
 			if (this.schoolName !== '' && ofSchool !== '') {
-				return this.t('learniq', ofSchool, { school: this.schoolName }, undefined, { escape: false })
+				return this.t(
+					'learniq',
+					ofSchool,
+					{ school: this.schoolName },
+					undefined,
+					{ escape: false },
+				)
 			}
 			const line = roleLine(this.subtitleByRole, role)
 			return line !== '' ? this.t('learniq', line) : ''
@@ -515,10 +521,14 @@ export default {
 		 */
 		viewConfig() {
 			if (this.activeRole === 'admin') {
-				return this.withAdministrationToday(this.withPlannerToday(this.adminConfig))
+				return this.withAdministrationToday(
+					this.withPlannerToday(this.adminConfig),
+				)
 			}
 			if (this.activeRole === 'teacher') {
-				return this.withAdministrationToday(this.withPlannerToday(this.teacherConfig))
+				return this.withAdministrationToday(
+					this.withPlannerToday(this.teacherConfig),
+				)
 			}
 			return this.studentConfig
 		},
@@ -665,8 +675,14 @@ export default {
 				countTile('kpi-courses', this.t('learniq', 'Courses')),
 				countTile('kpi-cohorts', this.t('learniq', 'Cohorts')),
 				countTile('kpi-learners', this.t('learniq', 'Learners')),
-				countTile('kpi-active-enrolments', this.t('learniq', 'Active enrolments')),
-				countTile('kpi-open-flags', this.t('learniq', 'Open attendance flags')),
+				countTile(
+					'kpi-active-enrolments',
+					this.t('learniq', 'Active enrolments'),
+				),
+				countTile(
+					'kpi-open-flags',
+					this.t('learniq', 'Open attendance flags'),
+				),
 			]
 		},
 
@@ -679,10 +695,19 @@ export default {
 		teacherListTiles() {
 			return [
 				customTile('teacher-courses', this.t('learniq', 'My courses')),
-				customTile('teacher-assignments', this.t('learniq', 'Assignments to grade')),
-				customTile('teacher-sessions', this.t('learniq', 'Sessions to mark')),
+				customTile(
+					'teacher-assignments',
+					this.t('learniq', 'Assignments to grade'),
+				),
+				customTile(
+					'teacher-sessions',
+					this.t('learniq', 'Sessions to mark'),
+				),
 				customTile('teacher-cohorts', this.t('learniq', 'My cohorts')),
-				customTile('teacher-course-day-parts', this.t('learniq', 'Attendance per part of the day')),
+				customTile(
+					'teacher-course-day-parts',
+					this.t('learniq', 'Attendance per part of the day'),
+				),
 			]
 		},
 
@@ -818,8 +843,13 @@ export default {
 		 */
 		async loadPlannerToday() {
 			try {
-				const response = await axios.get(generateUrl('/apps/learniq/api/course-days/today'))
-				this.plannerToday = response.data && typeof response.data === 'object' ? response.data : null
+				const response = await axios.get(
+					generateUrl('/apps/learniq/api/course-days/today'),
+				)
+				this.plannerToday =
+					response.data && typeof response.data === 'object'
+						? response.data
+						: null
 			} catch {
 				// Refused (no course-day.plan) or unreadable: no planner card.
 				this.plannerToday = null
@@ -838,7 +868,11 @@ export default {
 			if (this.plannerToday === null) {
 				return config
 			}
-			return withTileBelow(config, customTile('planner-today', this.t('learniq', 'Course days today')), 6)
+			return withTileBelow(
+				config,
+				customTile('planner-today', this.t('learniq', 'Course days today')),
+				6,
+			)
 		},
 
 		/**
@@ -851,8 +885,13 @@ export default {
 		 */
 		async loadAdministrationToday() {
 			try {
-				const response = await axios.get(generateUrl('/apps/learniq/api/exam-registrations/today'))
-				const today = response.data && typeof response.data === 'object' ? response.data : null
+				const response = await axios.get(
+					generateUrl('/apps/learniq/api/exam-registrations/today'),
+				)
+				const today =
+					response.data && typeof response.data === 'object'
+						? response.data
+						: null
 				this.administrationToday = hasAnything(today) ? today : null
 			} catch {
 				// Refused (no exam-registration.manage) or unreadable: no card.
@@ -872,7 +911,14 @@ export default {
 			if (this.administrationToday === null) {
 				return config
 			}
-			return withTileBelow(config, customTile('administration-today', this.t('learniq', 'Exams and certificates today')), 7)
+			return withTileBelow(
+				config,
+				customTile(
+					'administration-today',
+					this.t('learniq', 'Exams and certificates today'),
+				),
+				7,
+			)
 		},
 
 		/**
@@ -888,7 +934,9 @@ export default {
 				return
 			}
 			try {
-				this.schoolName = soleSchoolName(await this.listObjects('School', {}))
+				this.schoolName = soleSchoolName(
+					await this.listObjects('School', {}),
+				)
 			} catch {
 				this.schoolName = ''
 			}

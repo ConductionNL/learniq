@@ -66,6 +66,7 @@ class EnrolmentForecastService implements EnrolmentForecastServiceInterface {
 	 *
 	 * @spec openspec/specs/student-analytics/spec.md#requirement-a-planner-forecasts-next-years-learners-per-programme-year-and-subject
 	 */
+	#[\Override]
 	public function compute(array $forecast): array {
 		$run = $this->newRun(forecast: $forecast);
 		$this->project(run: $run);
@@ -166,9 +167,9 @@ class EnrolmentForecastService implements EnrolmentForecastServiceInterface {
 			$count = count((array)($group['learnerIds'] ?? []));
 			$rate = ($run->rates[$programmeId.'|'.$year] ?? self::DEFAULT_RATES);
 
-			$this->add(years: $years, slot: [$programmeId, $year], field: 'repeaters', amount: $count * $rate['repeatRate']);
+			$this->add(years: $years, slot: [$programmeId, $year], field: 'repeaters', amount: (float)$count * (float)$rate['repeatRate']);
 			if ($year < ($durations[$programmeId] ?? $year)) {
-				$this->add(years: $years, slot: [$programmeId, $year + 1], field: 'fromMovingUp', amount: $count * $rate['upRate']);
+				$this->add(years: $years, slot: [$programmeId, $year + 1], field: 'fromMovingUp', amount: (float)$count * (float)$rate['upRate']);
 			}
 		}
 
@@ -315,7 +316,7 @@ class EnrolmentForecastService implements EnrolmentForecastServiceInterface {
 				'courseId' => (string)$courseId,
 				'courseName' => ($run->courseNames[(string)$courseId] ?? (string)$courseId),
 				'counted' => $counted,
-				'estimated' => (int)round($missing * ($counted / max(1, $run->chosen[$key]['learners']))),
+				'estimated' => (int)round((float)$missing * ((float)$counted / (float)max(1, $run->chosen[$key]['learners']))),
 			];
 			$rows[] = $row + $this->subjectTotals(row: $row, size: $run->size);
 		}

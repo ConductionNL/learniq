@@ -1,4 +1,4 @@
-/**
+/*!
  * Portfolio evidence: reading the portfolio's objects, the entry a learner
  * adds, the records the evidence picker offers, and the words both
  * portfolio screens use.
@@ -70,7 +70,10 @@ export async function lookupList(url) {
  */
 export function portfolioLoadError(err, t) {
 	if (err?.notFound === true) {
-		return t('learniq', 'This portfolio no longer exists, or you do not have access to it.')
+		return t(
+			'learniq',
+			'This portfolio no longer exists, or you do not have access to it.',
+		)
 	}
 	return t('learniq', 'Failed to load portfolio. Please try again.')
 }
@@ -164,30 +167,45 @@ export function emptyEntry() {
  * holds the learner's user id, and the label of a row.
  */
 export const PICKER_SOURCES = new Map([
-	['submission', {
-		schema: 'Submission',
-		learnerField: 'learnerIds',
-		label: (r) => (r.feedbackText ? `${r.assignmentId} — ${r.feedbackText}` : (r.assignmentId ?? r.id)),
-	}],
-	['werkproces-assessment', {
-		schema: 'werkproces-assessment',
-		learnerField: 'learnerId',
-		label: (r) => r.werkprocesLabel ?? r.werkprocesCode ?? r.id,
-	}],
+	[
+		'submission',
+		{
+			schema: 'Submission',
+			learnerField: 'learnerIds',
+			label: (r) =>
+				r.feedbackText
+					? `${r.assignmentId} — ${r.feedbackText}`
+					: (r.assignmentId ?? r.id),
+		},
+	],
+	[
+		'werkproces-assessment',
+		{
+			schema: 'werkproces-assessment',
+			learnerField: 'learnerId',
+			label: (r) => r.werkprocesLabel ?? r.werkprocesCode ?? r.id,
+		},
+	],
 	// ExternalTrainingRecord.learnerId is the LearnerProfile uuid; the
 	// learner's user id is on learnerUserId.
-	['external-training-record', {
-		schema: 'external-training-record',
-		learnerField: 'learnerUserId',
-		label: (r) => r.title ?? r.providerName ?? r.id,
-	}],
+	[
+		'external-training-record',
+		{
+			schema: 'external-training-record',
+			learnerField: 'learnerUserId',
+			label: (r) => r.title ?? r.providerName ?? r.id,
+		},
+	],
 	// Credential.learnerId is the LearnerProfile uuid; the learner's user id
 	// is on learnerUserId.
-	['credential', {
-		schema: 'Credential',
-		learnerField: 'learnerUserId',
-		label: (r) => r.title ?? r.id,
-	}],
+	[
+		'credential',
+		{
+			schema: 'Credential',
+			learnerField: 'learnerUserId',
+			label: (r) => r.title ?? r.id,
+		},
+	],
 ])
 
 /**

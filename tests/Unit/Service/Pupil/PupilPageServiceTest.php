@@ -21,7 +21,10 @@ use OCA\Learniq\Service\Attendance\TodayState;
 use OCA\Learniq\Service\Attendance\TodayStateService;
 use OCA\Learniq\Service\Pupil\NextStep;
 use OCA\Learniq\Service\Pupil\PupilPage;
+use OCA\Learniq\Service\Pupil\PupilPageFigures;
+use OCA\Learniq\Service\Pupil\PupilPagePeople;
 use OCA\Learniq\Service\Pupil\PupilPageReader;
+use OCA\Learniq\Service\Pupil\PupilWorkReader;
 use OCA\Learniq\Service\Pupil\PupilPageService;
 use OCA\Learniq\Service\Pupil\SchoolYearSoFar;
 use OCA\Learniq\Support\SchoolYear;
@@ -43,11 +46,15 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\Learniq\Support\SchoolYear
  * @uses   \OCA\Learniq\Service\Pupil\PupilAttendanceWeeks
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Learniq\Service\Pupil\PupilInitials::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Learniq\Service\Pupil\PupilPageFigures::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Learniq\Service\Pupil\PupilPagePeople::class)]
 class PupilPageServiceTest extends TestCase {
 
 	private RollCallAccess&MockObject $access;
 	private TodayStateService&MockObject $todayStates;
 	private PupilPageReader&MockObject $reader;
+	private PupilWorkReader&MockObject $work;
 	private IUserManager&MockObject $userManager;
 	private IUser&MockObject $user;
 
@@ -60,6 +67,7 @@ class PupilPageServiceTest extends TestCase {
 		$this->access = $this->createMock(RollCallAccess::class);
 		$this->todayStates = $this->createMock(TodayStateService::class);
 		$this->reader = $this->createMock(PupilPageReader::class);
+		$this->work = $this->createMock(PupilWorkReader::class);
 		$this->userManager = $this->createMock(IUserManager::class);
 		$this->user = $this->createMock(IUser::class);
 		$this->user->method('getUID')->willReturn('daan');
@@ -83,11 +91,16 @@ class PupilPageServiceTest extends TestCase {
 			access: $this->access,
 			todayStates: $this->todayStates,
 			reader: $this->reader,
-			nextStep: new NextStep(),
-			userManager: $this->userManager,
-			time: $time,
-			l10n: $l10n,
-			schoolYear: $schoolYear
+			figures: new PupilPageFigures(reader: $this->reader, work: $this->work, l10n: $l10n, schoolYear: $schoolYear),
+			people: new PupilPagePeople(
+				reader: $this->reader,
+				work: $this->work,
+				nextStep: new NextStep(),
+				userManager: $this->userManager,
+				time: $time,
+				l10n: $l10n
+			),
+			l10n: $l10n
 		);
 	}//end service()
 
@@ -120,7 +133,7 @@ class PupilPageServiceTest extends TestCase {
 		);
 		$lesson = ['role' => PupilPage::SUPPORT_LESSON, 'userId' => null, 'name' => 'Rekenen verlengde instructie · Juf Ilse', 'from' => '2026-10-29'];
 		$this->reader->expects($this->once())->method('supportLessonOf')->with('vera', '2026-10-28')->willReturn([$lesson]);
-		$this->reader->expects($this->once())->method('visitsOf')->with([])->willReturn([]);
+		$this->work->expects($this->once())->method('visitsOf')->with([])->willReturn([]);
 		$this->userManager->method('getDisplayName')->willReturnMap([['daan', 'Daan de Wit'], ['ib-anne', 'Anne Smit']]);
 
 		$page = $this->service()->open(user: $this->user, learnerId: 'vera');
@@ -165,7 +178,7 @@ class PupilPageServiceTest extends TestCase {
 				default => [],
 			}
 		);
-		$this->reader->expects($this->once())->method('visitsOf')->with(['pl-0', 'pl-1'])
+		$this->work->expects($this->once())->method('visitsOf')->with(['pl-0', 'pl-1'])
 			->willReturn([['id' => 'visit-1', 'lifecycle' => 'planned', 'plannedAt' => '2026-11-03T10:00:00+01:00', 'visitKind' => 'assessment']]);
 		$this->reader->expects($this->never())->method('profileById');
 		$this->userManager->method('getDisplayName')->willReturnMap([['coach', 'Joost Coach'], ['po-uuid', null]]);
@@ -207,7 +220,7 @@ class PupilPageServiceTest extends TestCase {
 				default => [],
 			}
 		);
-		$this->reader->method('visitsOf')->willReturn([]);
+		$this->work->method('visitsOf')->willReturn([]);
 		$this->reader->expects($this->once())->method('profileById')->with('gone-uuid')->willReturn(null);
 
 		$page = $this->service()->open(user: $this->user, learnerId: 'vera');
@@ -309,8 +322,8 @@ class PupilPageServiceTest extends TestCase {
 			}
 		);
 		$this->todayStates->method('forCohort')->willReturn([]);
-		$this->reader->method('visitsOf')->willReturn([]);
-		$thisYear = SchoolYear::of(date: '2026-10-28', start: '08-31');
+		$this->work->method('visitsOf')->willReturn([]);
+		$thisYear = (new SchoolYear())->yearOf(date: '2026-10-28', start: '08-31');
 		$this->reader->method('ofPupil')->willReturnCallback(
 			static fn (string $schema): array => match ($schema) {
 				'dossier-note' => [

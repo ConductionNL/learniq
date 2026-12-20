@@ -37,7 +37,6 @@ use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
-use OCP\IUser;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -90,7 +89,7 @@ class CourseDayController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function move(string $id, string $status=''): JSONResponse {
-		return $this->answer(call: fn (IUser $user): array => ['dayStatus' => $this->days->move(cohortId: $id, status: $status, userId: $user->getUID())]);
+		return $this->answer(call: fn (string $userId): array => ['dayStatus' => $this->days->move(cohortId: $id, status: $status, userId: $userId)]);
 	}//end move()
 
 	/**
@@ -111,8 +110,8 @@ class CourseDayController extends Controller {
 		}
 
 		return $this->answer(
-			call: fn (IUser $user): array => [
-				'dayStatus' => $this->days->decide(cohortId: $id, decision: $chosen, userId: $user->getUID()),
+			call: fn (string $userId): array => [
+				'dayStatus' => $this->days->decide(cohortId: $id, decision: $chosen, userId: $userId),
 			]
 		);
 	}//end decide()
@@ -128,7 +127,7 @@ class CourseDayController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function alternatives(string $id): JSONResponse {
-		return $this->answer(call: fn (IUser $user): array => ['days' => $this->days->alternatives(cohortId: $id)]);
+		return $this->answer(call: fn (): array => ['days' => $this->days->alternatives(cohortId: $id)]);
 	}//end alternatives()
 
 	/**
@@ -144,7 +143,7 @@ class CourseDayController extends Controller {
 	#[NoAdminRequired]
 	public function moveParticipants(string $id, string $targetId=''): JSONResponse {
 		return $this->answer(
-			call: fn (IUser $user): array => $this->days->moveParticipants(cohortId: $id, targetId: $targetId, userId: $user->getUID())
+			call: fn (string $userId): array => $this->days->moveParticipants(cohortId: $id, targetId: $targetId, userId: $userId)
 		);
 	}//end moveParticipants()
 
@@ -159,7 +158,7 @@ class CourseDayController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function today(): JSONResponse {
-		return $this->answer(call: fn (IUser $user): array => $this->planner->today());
+		return $this->answer(call: fn (): array => $this->planner->today());
 	}//end today()
 
 	/**
@@ -179,7 +178,7 @@ class CourseDayController extends Controller {
 	#[NoAdminRequired]
 	public function sessionParts(string $sessionId): JSONResponse {
 		$user = $this->caller->userSession->getUser();
-		if ($user instanceof IUser === false) {
+		if ($user === null) {
 			return new JSONResponse(data: ['error' => 'Not authenticated'], statusCode: Http::STATUS_UNAUTHORIZED);
 		}
 
@@ -189,7 +188,7 @@ class CourseDayController extends Controller {
 	/**
 	 * Check the action, run the call for the signed-in user and answer with its result or refusal.
 	 *
-	 * @param callable(IUser): array<string, mixed> $call The call.
+	 * @param callable(string): array<string, mixed> $call The call, given the signed-in user id.
 	 *
 	 * @return JSONResponse
 	 */
@@ -200,11 +199,11 @@ class CourseDayController extends Controller {
 		}
 
 		$user = $this->caller->userSession->getUser();
-		if ($user instanceof IUser === false) {
+		if ($user === null) {
 			return new JSONResponse(data: ['error' => 'Not authenticated'], statusCode: Http::STATUS_UNAUTHORIZED);
 		}
 
-		return $this->run(call: fn (): array => $call($user));
+		return $this->run(call: fn (): array => $call($user->getUID()));
 	}//end answer()
 
 	/**

@@ -19,12 +19,22 @@
 		@closing="$emit('close')">
 		<div class="barrier">
 			<p class="barrier__intro">
-				{{ t('learniq', 'Does something not work because the app does not work well with your screen reader, keyboard, magnification or colours? Report it here. The administrator sees your report and you hear what happens with it.') }}
+				{{
+					t(
+						'learniq',
+						'Does something not work because the app does not work well with your screen reader, keyboard, magnification or colours? Report it here. The administrator sees your report and you hear what happens with it.',
+					)
+				}}
 			</p>
 			<NcTextField
 				v-model="affectedSurface"
 				:label="t('learniq', 'Where did it go wrong')"
-				:helperText="t('learniq', 'The page or the part where you ran into the barrier.')"
+				:helperText="
+					t(
+						'learniq',
+						'The page or the part where you ran into the barrier.',
+					)
+				"
 				:disabled="busy"
 				data-testid="accessibility-barrier-surface" />
 			<NcTextArea
@@ -44,7 +54,9 @@
 					:disabled="busy"
 					label="label"
 					data-testid="accessibility-barrier-severity" />
-				<span class="barrier__muted">{{ t('learniq', 'Critical, serious, moderate or minor.') }}</span>
+				<span class="barrier__muted">{{
+					t('learniq', 'Critical, serious, moderate or minor.')
+				}}</span>
 			</div>
 			<DialogNoticeFallback :notice="notice" />
 		</div>
@@ -71,7 +83,14 @@ import { announceSaved, createObject } from './dialogRequests.js'
 export default {
 	name: 'AccessibilityBarrierDialog',
 
-	components: { CnDialog, CnDialogActions, DialogNoticeFallback, NcSelect, NcTextArea, NcTextField },
+	components: {
+		CnDialog,
+		CnDialogActions,
+		DialogNoticeFallback,
+		NcSelect,
+		NcTextArea,
+		NcTextField,
+	},
 
 	props: {
 		/** The page or part the report is about, when the opener knows it. */
@@ -97,10 +116,28 @@ export default {
 		 */
 		severityOptions() {
 			return [
-				{ value: 'critical', label: this.t('learniq', 'Critical: I cannot do my work') },
-				{ value: 'serious', label: this.t('learniq', 'Serious: I can only do half of my work') },
-				{ value: 'moderate', label: this.t('learniq', 'Moderate: it takes me a lot more effort') },
-				{ value: 'minor', label: this.t('learniq', 'Minor: it is awkward, but it works') },
+				{
+					value: 'critical',
+					label: this.t('learniq', 'Critical: I cannot do my work'),
+				},
+				{
+					value: 'serious',
+					label: this.t(
+						'learniq',
+						'Serious: I can only do half of my work',
+					),
+				},
+				{
+					value: 'moderate',
+					label: this.t(
+						'learniq',
+						'Moderate: it takes me a lot more effort',
+					),
+				},
+				{
+					value: 'minor',
+					label: this.t('learniq', 'Minor: it is awkward, but it works'),
+				},
 			]
 		},
 
@@ -127,7 +164,11 @@ export default {
 		 * @spec openspec/specs/accessibility-conformance/spec.md
 		 */
 		form() {
-			return { affectedSurface: this.affectedSurface, description: this.description, severity: this.severity }
+			return {
+				affectedSurface: this.affectedSurface,
+				description: this.description,
+				severity: this.severity,
+			}
 		},
 
 		/**
@@ -140,11 +181,23 @@ export default {
 			this.busy = true
 			this.notice = null
 			try {
-				const feedback = await createObject('accessibility-feedback', barrierBody(this.form()))
-				announceSaved('learniq:accessibility-feedback:sent', { feedbackId: feedback?.id ?? '' })
+				const feedback = await createObject(
+					'accessibility-feedback',
+					barrierBody(this.form()),
+				)
+				announceSaved('learniq:accessibility-feedback:sent', {
+					feedbackId: feedback?.id ?? '',
+				})
 				this.$emit('close')
 			} catch (error) {
-				this.notice = requestRefusal(error, this.t('learniq', 'Not sent.'), this.t('learniq', 'The report could not be sent. Try again later.'))
+				this.notice = requestRefusal(
+					error,
+					this.t('learniq', 'Not sent.'),
+					this.t(
+						'learniq',
+						'The report could not be sent. Try again later.',
+					),
+				)
 			} finally {
 				this.busy = false
 			}

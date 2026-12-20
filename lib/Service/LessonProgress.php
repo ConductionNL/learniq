@@ -69,6 +69,7 @@ class LessonProgress implements LessonProgressInterface {
 	 * @spec openspec/specs/progress-tracking/spec.md#requirement-xapi-completion-statements-are-wired-into-per-lesson-completion-not-duplicated
 	 * @spec openspec/specs/progress-tracking/spec.md#requirement-the-follow-up-of-an-xapi-statement-runs-outside-the-save-that-records-it
 	 */
+	#[\Override]
 	public function record(array $statement, string $completedAt): void {
 		$verbId = (string)($statement['verb']['id'] ?? '');
 		if (in_array($verbId, XapiEnrolmentCompletion::COMPLETION_VERBS, true) === false) {

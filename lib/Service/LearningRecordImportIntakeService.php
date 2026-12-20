@@ -36,12 +36,10 @@ declare(strict_types=1);
 namespace OCA\Learniq\Service;
 
 use DateTimeImmutable;
-use DateTimeInterface;
 use DateTimeZone;
-use OCA\Learniq\Kernel\Contracts\LearningRecordImportIntakeServiceInterface;
+use OCA\Learniq\Kernel\Contracts\LearningRecordImportIntakeInterface;
+use OCA\Learniq\Support\SavesInSchema;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Service\Lifecycle\TransitionEngine;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\Files\IRootFolder;
@@ -55,7 +53,9 @@ use Psr\Log\LoggerInterface;
  *
  * @spec openspec/changes/archive/2026-07-16-portable-learning-record/tasks.md#task-4-2
  */
-class LearningRecordImportIntakeService implements LearningRecordImportIntakeServiceInterface {
+class LearningRecordImportIntakeService implements LearningRecordImportIntakeInterface {
+
+	use SavesInSchema;
 
 	private const LEARNIQ_REGISTER = 'learniq';
 	private const SCHEMA = 'learning-record-import';
@@ -92,6 +92,7 @@ class LearningRecordImportIntakeService implements LearningRecordImportIntakeSer
 	 *
 	 * @spec openspec/specs/portable-learning-record/spec.md#requirement-a-coordinator-can-upload-another-institution-s-record-as-evidence-during-application-intake
 	 */
+	#[\Override]
 	public function resolveTenantId(IUser $user): string {
 		return $this->tenants->resolve(user: $user);
 	}//end resolveTenantId()
@@ -109,6 +110,7 @@ class LearningRecordImportIntakeService implements LearningRecordImportIntakeSer
 	 *
 	 * @spec openspec/changes/archive/2026-07-16-portable-learning-record/tasks.md#task-4-2
 	 */
+	#[\Override]
 	public function storeUpload(string $tmpPath, string $ownerUid, string $tenantId): ?string {
 		try {
 			$content = (string)file_get_contents($tmpPath);
@@ -172,6 +174,7 @@ class LearningRecordImportIntakeService implements LearningRecordImportIntakeSer
 	 *
 	 * @spec openspec/specs/portable-learning-record/spec.md#scenario-a-coordinator-uploads-a-prior-scholiq-export-during-intake-and-sees-a-verified-coverage-report
 	 */
+	#[\Override]
 	public function createImport(
 		string $applicationId,
 		string $sourceFilename,
@@ -214,9 +217,9 @@ class LearningRecordImportIntakeService implements LearningRecordImportIntakeSer
 		$uploadedBy = $upload['uploadedBy'];
 		$sourceRef = $upload['sourceRef'];
 		$tenantId = $upload['tenantId'];
-		$uploadedAt = (new DateTimeImmutable('now', new DateTimeZone('UTC')))->format(DateTimeInterface::ATOM);
+		$uploadedAt = (new DateTimeImmutable('now', new DateTimeZone('UTC')))->format(DATE_ATOM);
 
-		$created = $this->objectService->saveObject(
+		$created = $this->saveInSchema(
 			object: [
 				'applicationId' => $applicationId,
 				'sourceFilename' => $sourceFilename,
@@ -227,7 +230,8 @@ class LearningRecordImportIntakeService implements LearningRecordImportIntakeSer
 				'lifecycle' => 'uploaded',
 				'tenant_id' => $tenantId,
 			],
-			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: self::LEARNIQ_REGISTER, schema: self::SCHEMA))
+			register: self::LEARNIQ_REGISTER,
+			schema: self::SCHEMA
 		);
 
 		return $created;

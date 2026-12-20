@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -12,6 +12,7 @@
  *   @e2e openspec/specs/example-sets/spec.md#scenario-two-sets-on-disk
  *   @e2e openspec/specs/example-sets/spec.md#scenario-the-set-is-offered-with-its-true-size
  */
+
 import type { Page } from '@playwright/test'
 
 import { readdirSync, readFileSync } from 'node:fs'
@@ -36,12 +37,18 @@ function shippedSets(): ShippedSet[] {
 		.map((file) => {
 			const data = JSON.parse(readFileSync(join(PROFILES, file), 'utf8'))
 			const profile = data['x-openregister'].profile
-			const objects: Record<string, unknown[]> = data['x-openregister'].seedData.objects
+			const objects: Record<string, unknown[]> =
+				data['x-openregister'].seedData.objects
 			const objectsInFile = Object.values(objects).reduce(
 				(sum, rows) => sum + rows.length,
 				0,
 			)
-			return { id: profile.id, label: profile.label, order: profile.order, objectsInFile }
+			return {
+				id: profile.id,
+				label: profile.label,
+				order: profile.order,
+				objectsInFile,
+			}
 		})
 		.sort((a, b) => a.order - b.order)
 }
@@ -72,7 +79,9 @@ test.describe('the example data step', () => {
 		const wizard = await openExampleDataStep(page)
 		const offered = await wizard
 			.locator('input.cn-choice-cards__input')
-			.evaluateAll((inputs) => inputs.map((input) => (input as HTMLInputElement).value))
+			.evaluateAll((inputs) =>
+				inputs.map((input) => (input as HTMLInputElement).value),
+			)
 
 		const expected = ['none', ...sets.map((set) => set.id)]
 		// The generated set is offered only while its register file ships.
@@ -88,23 +97,26 @@ test.describe('the example data step', () => {
 		const wizard = await openExampleDataStep(page)
 
 		for (const set of shippedSets()) {
-			const card = wizard
-				.locator('.cn-choice-cards__cell')
-				.filter({ has: page.locator(`input.cn-choice-cards__input[value="${set.id}"]`) })
+			const card = wizard.locator('.cn-choice-cards__cell').filter({
+				has: page.locator(`input.cn-choice-cards__input[value="${set.id}"]`),
+			})
 			await expect(card, `card for ${set.id}`).toHaveCount(1)
-			await expect(card.locator('.cn-card__title, .cn-card__header').first()).toContainText(
-				set.label,
-			)
-			const stat = card.locator('.cn-card__stat').filter({ hasText: 'Objects' })
-			await expect(stat.locator('.cn-card__stat-value'), `object count of ${set.id}`).toHaveText(
-				String(set.objectsInFile),
-			)
+			await expect(
+				card.locator('.cn-card__title, .cn-card__header').first(),
+			).toContainText(set.label)
+			const stat = card
+				.locator('.cn-card__stat')
+				.filter({ hasText: 'Objects' })
+			await expect(
+				stat.locator('.cn-card__stat-value'),
+				`object count of ${set.id}`,
+			).toHaveText(String(set.objectsInFile))
 		}
 
 		// Declining imports nothing, so its card carries no count at all.
-		const none = wizard
-			.locator('.cn-choice-cards__cell')
-			.filter({ has: page.locator('input.cn-choice-cards__input[value="none"]') })
+		const none = wizard.locator('.cn-choice-cards__cell').filter({
+			has: page.locator('input.cn-choice-cards__input[value="none"]'),
+		})
 		await expect(none.locator('.cn-card__stat')).toHaveCount(0)
 	})
 })

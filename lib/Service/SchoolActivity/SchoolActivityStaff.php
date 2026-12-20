@@ -72,6 +72,7 @@ class SchoolActivityStaff implements SchoolActivityStaffInterface {
 	 *
 	 * @spec openspec/specs/school-activities/spec.md#requirement-staff-must-set-an-activitys-places-by-capacity-and-supervision
 	 */
+	#[\Override]
 	public function board(): ?array {
 		$activities = $this->records->rows(schema: ActivityRecords::OFFER);
 		$signups    = $this->records->rows(schema: ActivityRecords::SIGNUP);
@@ -81,10 +82,10 @@ class SchoolActivityStaff implements SchoolActivityStaffInterface {
 
 		$board = [];
 		foreach ($activities as $activity) {
-			$keys = ActivityRecords::keys(row: $activity);
+			$keys = $this->records->keys(row: $activity);
 			$own  = array_values(array_filter($signups, static fn (array $row): bool => in_array((string)($row['activityRef'] ?? ''), $keys, true)));
 			$board[] = [
-				'id' => ActivityRecords::idOf(row: $activity),
+				'id' => $this->records->idOf(row: $activity),
 				'title' => (string)($activity['title'] ?? ''),
 				'status' => (string)($activity['status'] ?? ''),
 				'termStart' => ($activity['termStart'] ?? null),
@@ -108,6 +109,7 @@ class SchoolActivityStaff implements SchoolActivityStaffInterface {
 	 * @spec openspec/specs/school-activities/spec.md#requirement-staff-must-set-an-activitys-places-by-capacity-and-supervision
 	 * @spec openspec/specs/school-activities/spec.md#requirement-an-activity-that-needs-consent-must-not-open-without-its-consent-text
 	 */
+	#[\Override]
 	public function open(string $activityId): array {
 		$activity = $this->records->activity(id: $activityId);
 		if ($activity === null) {
@@ -126,7 +128,7 @@ class SchoolActivityStaff implements SchoolActivityStaffInterface {
 		$saved = $this->records->save(
 			schema: ActivityRecords::OFFER,
 			data: array_merge($activity, ['status' => 'open']),
-			id: ActivityRecords::idOf(row: $activity)
+			id: $this->records->idOf(row: $activity)
 		);
 		if ($saved === null) {
 			return ['error' => self::REASON_UNAVAILABLE];
@@ -144,6 +146,7 @@ class SchoolActivityStaff implements SchoolActivityStaffInterface {
 	 *
 	 * @spec openspec/specs/school-activities/spec.md#requirement-where-photos-are-taken-the-staff-roster-must-show-each-childs-photo-consent
 	 */
+	#[\Override]
 	public function roster(string $activityId): array {
 		$activity = $this->records->activity(id: $activityId);
 		if ($activity === null) {
@@ -163,7 +166,7 @@ class SchoolActivityStaff implements SchoolActivityStaffInterface {
 		}
 
 		return [
-			'activity' => ActivityRecords::idOf(row: $activity),
+			'activity' => $this->records->idOf(row: $activity),
 			'places' => $this->places->placesFor(activity: $activity),
 			'photosTaken' => (($activity['photosTaken'] ?? false) === true),
 			'confirmed' => $confirmed,
@@ -184,6 +187,7 @@ class SchoolActivityStaff implements SchoolActivityStaffInterface {
 	 *
 	 * @spec openspec/specs/school-activities/spec.md#requirement-staff-must-be-able-to-mark-attendance-per-session
 	 */
+	#[\Override]
 	public function mark(string $activityId, string $sessionId, string $childRef, string $status, string $markedByRef): array {
 		$activity = $this->records->activity(id: $activityId);
 		if ($activity === null) {
@@ -195,7 +199,7 @@ class SchoolActivityStaff implements SchoolActivityStaffInterface {
 			return ['error' => $refusal];
 		}
 
-		$activityRef = ActivityRecords::idOf(row: $activity);
+		$activityRef = $this->records->idOf(row: $activity);
 		$existing    = $this->records->rows(
 			schema: ActivityRecords::ATTENDANCE,
 			filters: ['activityRef' => $activityRef, 'sessionId' => $sessionId, 'childRef' => $childRef]
@@ -216,7 +220,7 @@ class SchoolActivityStaff implements SchoolActivityStaffInterface {
 		$prior = $this->sameMark(rows: $existing, activity: $activity, sessionId: $sessionId, childRef: $childRef);
 		if ($prior !== null) {
 			$data = array_merge($prior, $data);
-			$id   = ActivityRecords::idOf(row: $prior);
+			$id   = $this->records->idOf(row: $prior);
 		}
 
 		return $this->saveMark(data: $data, id: $id);
@@ -311,7 +315,7 @@ class SchoolActivityStaff implements SchoolActivityStaffInterface {
 	 * @return array<string, mixed>|null
 	 */
 	private function sameMark(array $rows, array $activity, string $sessionId, string $childRef): ?array {
-		$keys = ActivityRecords::keys(row: $activity);
+		$keys = $this->records->keys(row: $activity);
 		foreach ($rows as $row) {
 			if (in_array((string)($row['activityRef'] ?? ''), $keys, true) === true
 				&& (string)($row['sessionId'] ?? '') === $sessionId

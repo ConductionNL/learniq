@@ -1,4 +1,4 @@
-/**
+/*!
  * Generating or rotating the credential signing key from the admin page.
  *
  * The server resolves the admin's tenant, keeps the old public key for
@@ -29,7 +29,8 @@ export const SIGNING_KEY_ROTATE_URL = '/apps/learniq/api/settings/signing-key/ro
  */
 export function signingKeyStatusOf(data) {
 	const configured = data?.configured === true
-	const fingerprint = configured && typeof data?.fingerprint === 'string' ? data.fingerprint : ''
+	const fingerprint =
+		configured && typeof data?.fingerprint === 'string' ? data.fingerprint : ''
 	return { configured, fingerprint }
 }
 
@@ -67,13 +68,19 @@ function failedRotation(message) {
  * @spec openspec/specs/nextcloud-app/spec.md#requirement-allow-the-credential-signing-key-to-be-rotated-from-settings
  */
 function rotationOutcome(response, t) {
-	const fingerprint = typeof response?.data?.fingerprint === 'string' ? response.data.fingerprint : ''
+	const fingerprint =
+		typeof response?.data?.fingerprint === 'string'
+			? response.data.fingerprint
+			: ''
 	if (response?.status !== 201 || fingerprint === '') {
 		return failedRotation(t('The signing key was not changed.'))
 	}
-	const message = response.data.rotated === true
-		? t('The signing key was rotated. Credentials issued before stay verifiable.')
-		: t('A signing key was generated.')
+	const message =
+		response.data.rotated === true
+			? t(
+					'The signing key was rotated. Credentials issued before stay verifiable.',
+				)
+			: t('A signing key was generated.')
 	return { status: 'done', message, fingerprint }
 }
 
@@ -88,7 +95,9 @@ function rotationOutcome(response, t) {
 function refusalMessage(error, t) {
 	const status = error?.response?.status
 	if (status === 429) {
-		return t('The signing key was rotated less than a day ago. Try again tomorrow.')
+		return t(
+			'The signing key was rotated less than a day ago. Try again tomorrow.',
+		)
 	}
 	if (status === 403) {
 		return t('Only an administrator can change the signing key.')
@@ -113,7 +122,10 @@ export async function rotateSigningKey(status, { confirm, post, t }) {
 	}
 
 	try {
-		const response = await post(SIGNING_KEY_ROTATE_URL, status?.configured === true ? { confirm: 'true' } : {})
+		const response = await post(
+			SIGNING_KEY_ROTATE_URL,
+			status?.configured === true ? { confirm: 'true' } : {},
+		)
 		return rotationOutcome(response, t)
 	} catch (e) {
 		return failedRotation(refusalMessage(e, t))

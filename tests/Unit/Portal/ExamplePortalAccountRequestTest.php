@@ -27,12 +27,14 @@ namespace OCA\Learniq\Tests\Unit\Portal;
 use OCA\Learniq\Portal\ExamplePortalAccountRequest;
 use OCA\Learniq\Portal\ExamplePortalTarget;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for the example portal account request.
  */
 #[CoversClass(ExamplePortalAccountRequest::class)]
+#[UsesClass(\OCA\Learniq\Portal\ExamplePortalTarget::class)]
 class ExamplePortalAccountRequestTest extends TestCase {
 
 	private function request(array $account): ExamplePortalAccountRequest {

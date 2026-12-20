@@ -71,6 +71,7 @@ class ExcuseRequestStaffOwner implements ExcuseRequestStaffOwnerInterface {
 	 *
 	 * @spec openspec/specs/attendance/spec.md#requirement-the-server-stamps-who-an-excuse-request-is-about-and-who-filed-it
 	 */
+	#[\Override]
 	public function ownerFields(bool $isCreate, array $payload): array {
 		$userId = (string)($this->userSession->getUser()?->getUID() ?? '');
 		if ($isCreate === false || $userId === '') {
@@ -101,6 +102,7 @@ class ExcuseRequestStaffOwner implements ExcuseRequestStaffOwnerInterface {
 	 *
 	 * @spec openspec/specs/attendance/spec.md#requirement-the-server-stamps-who-an-excuse-request-is-about-and-who-filed-it
 	 */
+	#[\Override]
 	public function schoolFields(array $payload, ?string $learnerRef): array {
 		if (self::text(value: ($payload['tenant_id'] ?? null)) !== '' || $learnerRef === null) {
 			return [];

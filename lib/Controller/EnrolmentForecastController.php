@@ -31,11 +31,9 @@ namespace OCA\Learniq\Controller;
 use InvalidArgumentException;
 use OCA\Learniq\Kernel\AppIdentity;
 use OCA\Learniq\Kernel\Contracts\EnrolmentForecastServiceInterface;
-use OCA\Learniq\Service\ActionAuthService;
 use OCA\Learniq\Service\CallerActions;
+use OCA\Learniq\Support\SavesInSchema;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -43,7 +41,6 @@ use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\OCS\OCSForbiddenException;
 use OCP\IRequest;
-use OCP\IUserSession;
 use Throwable;
 
 /**
@@ -53,23 +50,11 @@ use Throwable;
  */
 class EnrolmentForecastController extends Controller {
 
+	use SavesInSchema;
+
 	public const ACTION = 'report.enrolment-forecast';
 	private const REGISTER = 'learniq';
 	private const SCHEMA = 'enrolment-forecast';
-
-	/**
-	 * Current user session.
-	 *
-	 * @var IUserSession
-	 */
-	private readonly IUserSession $userSession;
-
-	/**
-	 * ADR-023 action matrix.
-	 *
-	 * @var ActionAuthService
-	 */
-	private readonly ActionAuthService $actionAuth;
 
 	/**
 	 * Constructor.
@@ -81,12 +66,10 @@ class EnrolmentForecastController extends Controller {
 	 */
 	public function __construct(
 		IRequest $request,
-		CallerActions $caller,
+		private readonly CallerActions $caller,
 		private readonly EnrolmentForecastServiceInterface $forecasts,
 		private readonly ObjectService $objectService,
 	) {
-		$this->userSession = $caller->userSession;
-		$this->actionAuth = $caller->actionAuth;
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
 
@@ -101,13 +84,13 @@ class EnrolmentForecastController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function compute(string $id): JSONResponse {
-		$user = $this->userSession->getUser();
+		$user = $this->caller->userSession->getUser();
 		if ($user === null) {
 			return new JSONResponse(data: ['error' => 'Not authenticated'], statusCode: Http::STATUS_UNAUTHORIZED);
 		}
 
 		try {
-			$this->actionAuth->requireAction(user: $user, action: self::ACTION);
+			$this->caller->actionAuth->requireAction(user: $user, action: self::ACTION);
 		} catch (OCSForbiddenException $exception) {
 			return new JSONResponse(data: ['error' => $exception->getMessage()], statusCode: Http::STATUS_FORBIDDEN);
 		}
@@ -124,10 +107,7 @@ class EnrolmentForecastController extends Controller {
 		}
 
 		$forecast['result'] = $result;
-		$this->objectService->saveObject(
-			object: $forecast,
-			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: self::REGISTER, schema: self::SCHEMA))
-		);
+		$this->saveInSchema(object: $forecast, register: self::REGISTER, schema: self::SCHEMA);
 
 		return new JSONResponse(data: $result);
 	}//end compute()

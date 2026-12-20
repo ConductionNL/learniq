@@ -93,6 +93,7 @@ class SubmissionResubmissionDateListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/assignments/spec.md#requirement-only-staff-set-a-resubmission-date
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectCreatingEvent === false && $event instanceof ObjectUpdatingEvent === false) {
 			return;

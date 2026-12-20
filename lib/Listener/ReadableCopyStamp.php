@@ -75,8 +75,9 @@ class ReadableCopyStamp implements IEventListener {
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-new-a-grade-names-its-subject-and-its-weight
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
-		$write = SchemaWrite::of(event: $event, schemaResolver: $this->schemaResolver);
+		$write = (new SchemaWriteReader())->read(event: $event, schemaResolver: $this->schemaResolver);
 		if ($write === null || $this->copies->covers(slug: $write->slug) === false) {
 			return;
 		}

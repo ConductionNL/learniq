@@ -90,11 +90,14 @@
 		"SkillsGapDashboardMenu",
 		"WerkprocesAssessmentsMenu"
 	],
+	"removalsReplacedBy": {
+		"BpvHourWeeksMenu": "BpvPlacements"
+	},
+	"_removalsReplacedByNote": "BpvHourWeeksMenu: a placement's approved hours per week are opened from the placement itself (the hours widget's View all on BpvPlacementDetail), and the placements list is reached from the Progress landing page, so the functionality stays reachable without its own menu entry (ADR-044).",
 	"settingsSection": [
 		"XapiStatementsMenu",
 		"Rollover",
-		"DataExchange",
-		"FeaturesRoadmapMenu"
+		"DataExchange"
 	],
-	"_settingsSectionNote": "XapiStatementsMenu carries section:'settings' in the base manifest; Rollover (Jaarovergang) is admin-gated structural config lifted here so the foldout is the single authoritative home for settings-adjacent leaves. FeaturesRoadmapMenu (Functies en roadmap) sits in the foldout under Over de app, as the AppSidebar fold of the learniq boards draws it. DataExchange (Uitwisselingen) is the one admin-only entry to the data-exchange panel, under Geavanceerd (learniq/LqExchanges); the Admin Settings page also links it (AdminRoot.vue, DataExchangeSettingsSection). The simple profile leaves ImportExportToolsMenu out of its foldout. AssistantMenu was removed entirely by relocate-dataexchange-remove-assistant."
+	"_settingsSectionNote": "XapiStatementsMenu carries section:'settings' in the base manifest; Rollover (Jaarovergang) is admin-gated structural config lifted here so the foldout is the single authoritative home for settings-adjacent leaves. FeaturesRoadmapMenu (Functies en roadmap) stays in the footer beside Documentation, as ADR-114 Decision 1 fixes it for every app (coordinator DECIDED 17 Dec 2026 over the board's foldout placement). DataExchange (Uitwisselingen) is the one admin-only entry to the data-exchange panel, under Geavanceerd (learniq/LqExchanges); the Admin Settings page also links it (AdminRoot.vue, DataExchangeSettingsSection). The simple profile leaves ImportExportToolsMenu out of its foldout. AssistantMenu was removed entirely by relocate-dataexchange-remove-assistant."
 }

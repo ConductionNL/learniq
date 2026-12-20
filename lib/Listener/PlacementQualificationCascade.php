@@ -85,6 +85,7 @@ class PlacementQualificationCascade implements IEventListener {
 	 *
 	 * @spec openspec/changes/archive/2026-11-29-learner-list-and-page-follow-the-boards/tasks.md#T3
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		$placement = $this->placementOf(event: $event);
 		if ($placement === null) {

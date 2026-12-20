@@ -53,6 +53,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\Learniq\Service\SchemaRows
  * @uses \OCA\Learniq\Service\RegulationAssignmentService
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Learniq\Service\RegulationRequestInput::class)]
 class ComplianceRollupControllerTest extends TestCase {
 
 	/**

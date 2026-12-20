@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -34,8 +34,12 @@ test.describe('navigation: settings foldout entries (admin)', () => {
 		const nav = page.locator('[data-testid="cn-nav"]')
 		await nav.locator('[data-testid="cn-nav-settings"]').click()
 		// The nav must have real entries, or "none matches" proves nothing.
-		expect(await nav.locator('[data-testid^="cn-nav-entry-"]').count()).toBeGreaterThan(5)
-		await expect(nav.locator('[data-testid="cn-nav-entry-AdminHealthMenu"]')).toHaveCount(0)
+		expect(
+			await nav.locator('[data-testid^="cn-nav-entry-"]').count(),
+		).toBeGreaterThan(5)
+		await expect(
+			nav.locator('[data-testid="cn-nav-entry-AdminHealthMenu"]'),
+		).toHaveCount(0)
 		await expect(nav.getByText(/app[ -]?health/i)).toHaveCount(0)
 		await expect(
 			nav.locator('.cn-app-nav__footer-list').getByText(/app[ -]?health/i),

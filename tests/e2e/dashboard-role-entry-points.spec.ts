@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -15,6 +15,7 @@
  *
  * @spec openspec/specs/dashboard/spec.md
  */
+
 import type { Page } from '@playwright/test'
 
 import { expect, test } from './fixtures.ts'
@@ -61,8 +62,12 @@ test.describe('dashboard: role-gated entry points', () => {
 			const mentor = insight.getByRole('link', { name: 'Mentor', exact: true })
 			await expect(mentor).toBeVisible()
 			// The other roles' entries are not this user's.
-			await expect(insight.getByRole('link', { name: 'IB-er', exact: true })).toHaveCount(0)
-			await expect(insight.getByRole('link', { name: 'Director', exact: true })).toHaveCount(0)
+			await expect(
+				insight.getByRole('link', { name: 'IB-er', exact: true }),
+			).toHaveCount(0)
+			await expect(
+				insight.getByRole('link', { name: 'Director', exact: true }),
+			).toHaveCount(0)
 			await mentor.click()
 			// Teaching routes to DashboardTeacher; Mentor lands on that same page.
 			await expect(page).toHaveURL(/\/dashboards\/teaching$/)
@@ -79,9 +84,15 @@ test.describe('dashboard: role-gated entry points', () => {
 		const ib = await signInAs(browser, coordinator)
 		try {
 			const insight = await openInsight(ib)
-			await expect(insight.getByRole('link', { name: 'IB-er', exact: true })).toBeVisible()
-			await expect(insight.getByRole('link', { name: 'Director', exact: true })).toHaveCount(0)
-			await expect(insight.getByRole('link', { name: 'Mentor', exact: true })).toHaveCount(0)
+			await expect(
+				insight.getByRole('link', { name: 'IB-er', exact: true }),
+			).toBeVisible()
+			await expect(
+				insight.getByRole('link', { name: 'Director', exact: true }),
+			).toHaveCount(0)
+			await expect(
+				insight.getByRole('link', { name: 'Mentor', exact: true }),
+			).toHaveCount(0)
 			await insight.getByRole('link', { name: 'IB-er', exact: true }).click()
 			await expect(ib).toHaveURL(/\/dashboards\/teaching$/)
 		} finally {
@@ -92,10 +103,18 @@ test.describe('dashboard: role-gated entry points', () => {
 		const director = await signInAs(browser, manager)
 		try {
 			const insight = await openInsight(director)
-			await expect(insight.getByRole('link', { name: 'Director', exact: true })).toBeVisible()
-			await expect(insight.getByRole('link', { name: 'IB-er', exact: true })).toHaveCount(0)
-			await expect(insight.getByRole('link', { name: 'Mentor', exact: true })).toHaveCount(0)
-			await insight.getByRole('link', { name: 'Director', exact: true }).click()
+			await expect(
+				insight.getByRole('link', { name: 'Director', exact: true }),
+			).toBeVisible()
+			await expect(
+				insight.getByRole('link', { name: 'IB-er', exact: true }),
+			).toHaveCount(0)
+			await expect(
+				insight.getByRole('link', { name: 'Mentor', exact: true }),
+			).toHaveCount(0)
+			await insight
+				.getByRole('link', { name: 'Director', exact: true })
+				.click()
 			await expect(director).toHaveURL(/\/dashboards\/teaching$/)
 		} finally {
 			await director.context().close()
@@ -114,7 +133,9 @@ test.describe('dashboard: role-gated entry points', () => {
 		await page.getByRole('button', { name: 'View in LaunchPad' }).click()
 		const launchpad = await opened
 		await launchpad.waitForLoadState('domcontentloaded').catch(() => {})
-		expect(new URL(launchpad.url()).pathname).toMatch(/^(\/index\.php)?\/apps\/launchpad\/?$/)
+		expect(new URL(launchpad.url()).pathname).toMatch(
+			/^(\/index\.php)?\/apps\/launchpad\/?$/,
+		)
 		await launchpad.close()
 	})
 })

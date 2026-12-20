@@ -117,6 +117,7 @@ class SessionChangeGuard implements LifecycleGuardInterface, SessionChangeGuardI
 	 * @spec openspec/specs/timetabling/spec.md#scenario-cancelling-without-a-reason-is-refused
 	 * @spec openspec/specs/timetabling/spec.md#scenario-a-teacher-outside-the-cohort-cannot-substitute-or-cancel
 	 */
+	#[\Override]
 	public function check(array $object, string $action, string $userId): GuardResult {
 		if ($this->allows(change: new SessionChangeRequest(object: $object, action: $action), userId: $userId) === true) {
 			return GuardResult::allow();

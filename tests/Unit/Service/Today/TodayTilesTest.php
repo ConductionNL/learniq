@@ -17,6 +17,8 @@ use DateTimeImmutable;
 use DateTimeZone;
 use OCA\Learniq\Kernel\Contracts\DashboardRoleServiceInterface;
 use OCA\Learniq\Kernel\Contracts\SegmentServiceInterface;
+use OCA\Learniq\Service\Today\FirstTodayHeadReads;
+use OCA\Learniq\Service\Today\FirstTodayPupilNames;
 use OCA\Learniq\Service\Today\FirstTodayReader;
 use OCA\Learniq\Service\Today\TodayContext;
 use OCA\Learniq\Service\Today\FirstTodayProbe;
@@ -43,6 +45,8 @@ use RuntimeException;
  * @uses   \OCA\Learniq\Service\Today\MentorGroupFacts
  * @uses   \OCA\Learniq\Service\Today\MentorSignals
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Learniq\Service\Today\FirstTodayHeadReads::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Learniq\Service\Today\FirstTodaySignalSources::class)]
 class TodayTilesTest extends TestCase {
 
 	/**
@@ -51,6 +55,16 @@ class TodayTilesTest extends TestCase {
 	 * @var FirstTodayReader&MockObject
 	 */
 	private FirstTodayReader&MockObject $reader;
+	private FirstTodayPupilNames&MockObject $names;
+
+	/**
+	 * The head's lists over the doubles of the last service().
+	 *
+	 * @return FirstTodayHeadReads
+	 */
+	private function head(): FirstTodayHeadReads {
+		return new FirstTodayHeadReads(reader: $this->reader, names: $this->names, logger: new NullLogger());
+	}//end head()
 
 	/**
 	 * The service for a user of a role at a school kind, on Monday 5 October 2026 at a time.
@@ -74,7 +88,9 @@ class TodayTilesTest extends TestCase {
 			)
 		);
 
-		return new FirstTodayService(roles: $roles, segments: $segments, reader: $this->reader, logger: new NullLogger());
+		$this->names = $this->createMock(originalClassName: FirstTodayPupilNames::class);
+
+		return new FirstTodayService(roles: $roles, segments: $segments, reader: $this->reader, names: $this->names, logger: new NullLogger());
 	}//end service()
 
 	/**
@@ -302,12 +318,10 @@ class TodayTilesTest extends TestCase {
 			static fn (string $schema, array $filters=[]): array => match ([$schema, $filters]) {
 				['conference-slot', ['teacherId' => 'daan']] => [['learnerId' => 'p2', 'lifecycle' => 'booked', 'startsAt' => '2026-10-13T16:10:00+02:00']],
 				['final-grade', ['current' => true]] => [['learnerId' => 'p2', 'value' => 6.84]],
+				['attendance-flag', ['learnerId' => ['p1', 'p2', 'p3']]] => [['learnerId' => 'p3', 'lifecycle' => 'reported']],
+				['final-grade', ['learnerId' => ['p1', 'p2', 'p3'], 'current' => true]] => [['learnerId' => 'p2', 'value' => 6.84]],
 				default => [],
 			}
-		);
-
-		$this->reader->method('signalSources')->with(['p1', 'p2', 'p3'])->willReturn(
-			['flags' => [['learnerId' => 'p3', 'lifecycle' => 'reported']], 'finalGrades' => [['learnerId' => 'p2', 'value' => 6.84]]]
 		);
 
 		$answer = $service->tilesFor(user: $this->daan(), view: 'mentor');
@@ -335,7 +349,6 @@ class TodayTilesTest extends TestCase {
 			[['cohort' => ['id' => 'v4c', 'mentorId' => 'sanne', 'learnerIds' => ['q1']], 'sessions' => [], 'marks' => []]]
 		);
 		$this->reader->expects(self::never())->method('rows');
-		$this->reader->expects(self::never())->method('signalSources');
 
 		$answer = $service->tilesFor(user: $this->daan(), view: 'mentor');
 
@@ -451,7 +464,7 @@ class TodayTilesTest extends TestCase {
 			}
 		);
 
-		$answer = $service->hoursPerCompanyFor(user: $this->daan());
+		$answer = $this->head()->hoursPerCompanyFor(user: $this->daan());
 
 		self::assertSame(expected: ['Van Dijk Machinebouw'], actual: array_column($answer['companies'], 'company'));
 		self::assertSame(expected: 24.0, actual: $answer['companies'][0]['hours']);
@@ -466,10 +479,10 @@ class TodayTilesTest extends TestCase {
 		$service = $this->service(role: 'instructor', segment: 'mbo');
 		$this->reader->expects(self::once())->method('rows')->with('bpv-placement', ['schoolCoachId' => 'daan'])->willReturn([]);
 
-		self::assertSame(expected: ['companies' => []], actual: $service->hoursPerCompanyFor(user: $this->daan()));
+		self::assertSame(expected: ['companies' => []], actual: $this->head()->hoursPerCompanyFor(user: $this->daan()));
 
 		$failing = $this->service(role: 'instructor', segment: 'mbo');
 		$this->reader->method('rows')->willThrowException(new RuntimeException('down'));
-		self::assertNull(actual: $failing->hoursPerCompanyFor(user: $this->daan()));
+		self::assertNull(actual: $this->head()->hoursPerCompanyFor(user: $this->daan()));
 	}//end testHoursPerCompanyWithoutPlacementsOrAFailedRead()
 }//end class

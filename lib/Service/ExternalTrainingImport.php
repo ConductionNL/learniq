@@ -95,6 +95,7 @@ class ExternalTrainingImport implements ExternalTrainingImportInterface {
 	 * @spec openspec/changes/compliance-external-training-spreadsheet-upload/specs/external-training-upload/spec.md#requirement-spreadsheet-import-of-external-training
 	 * @spec openspec/changes/compliance-external-training-spreadsheet-upload/specs/external-training-upload/spec.md#requirement-import-result-report
 	 */
+	#[\Override]
 	public function import(
 		array $rows,
 		string $tenantId,

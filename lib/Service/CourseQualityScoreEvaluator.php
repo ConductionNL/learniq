@@ -78,6 +78,7 @@ class CourseQualityScoreEvaluator implements CourseQualityScoreEvaluatorInterfac
 	 * @spec openspec/specs/course-evaluation/spec.md#scenario-a-new-response-recomputes-the-course-s-quality-score
 	 * @spec openspec/specs/course-evaluation/spec.md#scenario-response-rate-reflects-invitations-not-just-responses
 	 */
+	#[\Override]
 	public function evaluate(string $courseId, ?string $teacherId, string $academicYear, string $period): array {
 		$scope = ['courseId' => $courseId, 'academicYear' => $academicYear, 'period' => $period];
 		$responses = $this->fetchSubmittedResponses(scope: $scope, teacherId: $teacherId);
@@ -222,7 +223,7 @@ class CourseQualityScoreEvaluator implements CourseQualityScoreEvaluatorInterfac
 			return null;
 		}
 
-		return round($sum / $count, 4);
+		return round((float)$sum / (float)$count, 4);
 	}//end averageOverallScore()
 
 	/**

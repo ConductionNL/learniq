@@ -349,7 +349,8 @@ class ObjectEntity extends Entity implements JsonSerializable {
 	 * @return static
 	 */
 	public function hydrateObject(array $object): static {
-		$metaDataFields = ($object['@self'] ?? []);
+		// Like OpenRegister's entity: `@self` is required, its absence hydrates null and throws.
+		$metaDataFields = $object['@self'];
 		unset($object['@self']);
 
 		$this->hydrate(object: $metaDataFields);

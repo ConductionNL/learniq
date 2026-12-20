@@ -32,14 +32,13 @@ use SimpleXMLElement;
 class InfoXmlPhpRangeTest extends TestCase
 {
     /**
-     * The PHP versions of the Nextcloud images learniq supports (32 to 35).
+     * The PHP versions of the Nextcloud images learniq supports (32 to 35, all on PHP 8.4 or newer).
      *
      * @return array<string, array{string}>
      */
     public static function supportedPhpProvider(): array
     {
         return [
-            'php 8.3' => ['8.3.16'],
             'php 8.4' => ['8.4.14'],
             'php 8.5 (nextcloud:34 image)' => ['8.5.12'],
         ];

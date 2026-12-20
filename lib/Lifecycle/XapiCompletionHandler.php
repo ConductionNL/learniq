@@ -74,8 +74,9 @@ class XapiCompletionHandler implements IEventListener {
 	 * @spec openspec/changes/retrofit-2026-05-24-annotate-scholiq/tasks.md#task-19
 	 * @spec openspec/specs/progress-tracking/spec.md#requirement-the-follow-up-of-an-xapi-statement-runs-outside-the-save-that-records-it
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
-		$statement = CompletedXapiStatement::fromEvent(event: $event, schemaResolver: $this->schemaResolver);
+		$statement = (new CompletedXapiStatement())->fromEvent(event: $event, schemaResolver: $this->schemaResolver);
 		if ($statement === null) {
 			return;
 		}
@@ -83,7 +84,7 @@ class XapiCompletionHandler implements IEventListener {
 		$this->deferral->defer(
 			jobClass: XapiStatementFollowUpJob::class,
 			entry: ['kind' => XapiStatementFollowUpJob::ENROLMENT_COMPLETION, 'statement' => $statement],
-			dedupeKey: CompletedXapiStatement::dedupeKey(kind: XapiStatementFollowUpJob::ENROLMENT_COMPLETION, statement: $statement)
+			dedupeKey: (new CompletedXapiStatement())->dedupeKey(kind: XapiStatementFollowUpJob::ENROLMENT_COMPLETION, statement: $statement)
 		);
 	}//end handle()
 }//end class

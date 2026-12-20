@@ -88,6 +88,7 @@ class SessionConflictListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/timetabling/spec.md#scenario-two-sessions-imported-for-the-same-room-at-overlapping-times-are-flagged-not-auto-moved
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		$object = null;
 		if ($event instanceof ObjectCreatedEvent === true) {

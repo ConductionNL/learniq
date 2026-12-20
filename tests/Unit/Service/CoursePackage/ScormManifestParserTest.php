@@ -31,6 +31,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\Learniq\Service\CoursePackage\ScormManifestParser
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Learniq\Service\CoursePackage\ManifestElements::class)]
 class ScormManifestParserTest extends TestCase {
 
 	/**

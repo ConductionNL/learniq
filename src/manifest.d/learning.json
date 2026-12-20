@@ -2949,6 +2949,7 @@
 										"coh-sessions-today",
 										"coh-flags",
 										"coh-facts",
+										"coh-source",
 										"coh-notes"
 									],
 									"columns": 3,
@@ -2963,6 +2964,10 @@
 										},
 										{
 											"widgetId": "coh-facts",
+											"gridWidth": 12
+										},
+										{
+											"widgetId": "coh-source",
 											"gridWidth": 12
 										},
 										{
@@ -3016,6 +3021,7 @@
 								"coh-sessions-today",
 								"coh-flags",
 								"coh-facts",
+								"coh-source",
 								"coh-notes"
 							],
 							"columns": 3,
@@ -3030,6 +3036,10 @@
 								},
 								{
 									"widgetId": "coh-facts",
+									"gridWidth": 12
+								},
+								{
+									"widgetId": "coh-source",
 									"gridWidth": 12
 								},
 								{
@@ -3152,7 +3162,7 @@
 			"_note": "exam-registration-and-certificate-issue T1/T3: the administration registers the participants of a course day with an external examining body. A list is opened with Open a registration list (POST /api/exam-registrations); its lines (who is complete for the fields the body requires) are written by ExamRegistrationService and refreshed while the list is open; ExamRegistrationCloseJob closes it at its moment. A closed list downloads as CSV in the body's column order (GET /api/exam-registrations/{id}/export) and is marked sent. Every endpoint is guarded by exam-registration.manage.",
 			"config": {
 				"register": "learniq",
-				"schema": "ExamRegistration",
+				"schema": "exam-registration",
 				"showTitle": true,
 				"showDeleteAction": false,
 				"showMassImport": false,
@@ -3369,7 +3379,7 @@
 			"_note": "academy-invoices-on-the-portal T3 (board warmtepompacademie/LqRoleC, 'Facturen die aandacht vragen'): the company bookings past confirmation whose invoice is missing (no price, no company e-mail address, no shillinq administration, or a refused raise) or overdue. invoiceAttention is OpenRegister's materialised calculation on the booking; shillinq owns the invoice itself, so the list shows the booking and its invoice status only. Read only: a booking is fixed at its course or company, after which the next re-derivation asks shillinq again.",
 			"config": {
 				"register": "learniq",
-				"schema": "CourseBooking",
+				"schema": "course-booking",
 				"showTitle": true,
 				"readOnly": true,
 				"filter": {
@@ -4909,7 +4919,7 @@
 						"widget": "fkResolve",
 						"widgetProps": {
 							"register": "learniq",
-							"schema": "assessment"
+							"schema": "exam"
 						}
 					},
 					"lifecycle"

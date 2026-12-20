@@ -33,7 +33,7 @@ class TodayStateTest extends TestCase {
 	 */
 	#[DataProvider('days')]
 	public function testEachDayReadsAsOneState(array $marks, ?array $report, string $expected): void {
-		$this->assertSame($expected, TodayState::of(marks: $marks, report: $report));
+		$this->assertSame($expected, (new TodayState())->stateOf(marks: $marks, report: $report));
 	}//end testEachDayReadsAsOneState()
 
 	/**
@@ -45,15 +45,15 @@ class TodayStateTest extends TestCase {
 	 * @spec openspec/changes/archive/2026-11-29-learner-list-and-page-follow-the-boards/tasks.md#T1
 	 */
 	public function testUntilComesFromTheCoveringReport(): void {
-		$this->assertSame('11:30', TodayState::untilOf(report: ['reasonKind' => 'medical-appointment', 'untilTime' => '11:30']));
-		$this->assertSame('09:05', TodayState::untilOf(report: ['untilTime' => '09:05']));
-		$this->assertNull(TodayState::untilOf(report: null));
-		$this->assertNull(TodayState::untilOf(report: ['reasonKind' => 'illness']));
-		$this->assertNull(TodayState::untilOf(report: ['untilTime' => null]));
-		$this->assertNull(TodayState::untilOf(report: ['untilTime' => '11.30']));
-		$this->assertNull(TodayState::untilOf(report: ['untilTime' => '24:00']));
-		$this->assertNull(TodayState::untilOf(report: ['untilTime' => '9:30']));
-		$this->assertNull(TodayState::untilOf(report: ['untilTime' => 1130]));
+		$this->assertSame('11:30', (new TodayState())->untilOf(report: ['reasonKind' => 'medical-appointment', 'untilTime' => '11:30']));
+		$this->assertSame('09:05', (new TodayState())->untilOf(report: ['untilTime' => '09:05']));
+		$this->assertNull((new TodayState())->untilOf(report: null));
+		$this->assertNull((new TodayState())->untilOf(report: ['reasonKind' => 'illness']));
+		$this->assertNull((new TodayState())->untilOf(report: ['untilTime' => null]));
+		$this->assertNull((new TodayState())->untilOf(report: ['untilTime' => '11.30']));
+		$this->assertNull((new TodayState())->untilOf(report: ['untilTime' => '24:00']));
+		$this->assertNull((new TodayState())->untilOf(report: ['untilTime' => '9:30']));
+		$this->assertNull((new TodayState())->untilOf(report: ['untilTime' => 1130]));
 	}//end testUntilComesFromTheCoveringReport()
 
 	/**

@@ -59,6 +59,7 @@ class ItemPoolFilter implements ItemPoolFilterInterface {
 	 *
 	 * @spec openspec/specs/assessment/spec.md#requirement-assessment-supports-a-pooled-random-item-draw-as-an-alternative-to-a-fixed-item-list
 	 */
+	#[\Override]
 	public function filterAndGroupByVariant(array $items, array $poolConfig): array {
 		$subjectTags = $poolConfig['subjectTags'] ?? [];
 		$difficultyMin = $poolConfig['difficultyMin'] ?? null;

@@ -72,13 +72,13 @@ final class SessionPartAttendance {
 	 *
 	 * @spec openspec/specs/attendance/spec.md#requirement-a-trainer-registers-attendance-per-part-of-the-day
 	 */
-	public static function summarise(array $session, array $records, int $participants, DateTimeInterface $now): array {
+	public function summarise(array $session, array $records, int $participants, DateTimeInterface $now): array {
 		$parts = [];
 		$due   = null;
-		foreach (self::parts(session: $session) as $key => $startsAt) {
+		foreach ($this->parts(session: $session) as $key => $startsAt) {
 			$begun      = ($startsAt !== null && $startsAt <= $now);
 			$mine       = array_values(array_filter($records, static fn (array $record): bool => ($record['part'] ?? null) === $key));
-			$tally      = self::tally(records: $mine);
+			$tally      = $this->tally(records: $mine);
 			$registered = ($mine !== []);
 			if ($begun === true && $registered === false) {
 				$due = $key;
@@ -104,7 +104,7 @@ final class SessionPartAttendance {
 	 *
 	 * @return array{there: int, late: list<array{learnerId: string, arrivedAt: string|null}>}
 	 */
-	private static function tally(array $records): array {
+	private function tally(array $records): array {
 		$there = [];
 		$late  = [];
 		foreach ($records as $record) {
@@ -114,7 +114,7 @@ final class SessionPartAttendance {
 			}
 
 			if (($record['status'] ?? null) === 'late') {
-				$late[] = ['learnerId' => $learner, 'arrivedAt' => self::time(value: ($record['arrivedAt'] ?? null))];
+				$late[] = ['learnerId' => $learner, 'arrivedAt' => $this->time(value: ($record['arrivedAt'] ?? null))];
 			}
 		}
 
@@ -128,10 +128,10 @@ final class SessionPartAttendance {
 	 *
 	 * @return array<string, DateTimeImmutable|null>
 	 */
-	private static function parts(array $session): array {
+	private function parts(array $session): array {
 		$found = [];
-		foreach (self::knownParts(session: $session) as $part) {
-			$found[(string)$part['key']] = self::moment(value: ($part['startsAt'] ?? null));
+		foreach ($this->knownParts(session: $session) as $part) {
+			$found[(string)$part['key']] = $this->moment(value: ($part['startsAt'] ?? null));
 		}
 
 		$ordered = [];
@@ -151,7 +151,7 @@ final class SessionPartAttendance {
 	 *
 	 * @return list<array<string, mixed>>
 	 */
-	private static function knownParts(array $session): array {
+	private function knownParts(array $session): array {
 		$parts = ($session['parts'] ?? null);
 		if (is_array($parts) === false) {
 			return [];
@@ -172,7 +172,7 @@ final class SessionPartAttendance {
 	 *
 	 * @return DateTimeImmutable|null
 	 */
-	private static function moment(mixed $value): ?DateTimeImmutable {
+	private function moment(mixed $value): ?DateTimeImmutable {
 		if (is_string($value) === false || $value === '') {
 			return null;
 		}
@@ -191,7 +191,7 @@ final class SessionPartAttendance {
 	 *
 	 * @return string|null
 	 */
-	private static function time(mixed $value): ?string {
+	private function time(mixed $value): ?string {
 		if (is_string($value) === true && preg_match('/^([01]\d|2[0-3]):[0-5]\d$/', $value) === 1) {
 			return $value;
 		}

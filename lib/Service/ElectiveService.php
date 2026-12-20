@@ -71,6 +71,7 @@ class ElectiveService implements ElectiveServiceInterface {
 	 *
 	 * @spec openspec/specs/enrolment/spec.md#requirement-a-school-offers-optional-lessons-with-a-window-and-a-capacity
 	 */
+	#[\Override]
 	public function offer(string $offerId): ?array {
 		return $this->one(id: $offerId, schema: self::OFFER_SCHEMA);
 	}//end offer()
@@ -84,6 +85,7 @@ class ElectiveService implements ElectiveServiceInterface {
 	 *
 	 * @spec openspec/specs/enrolment/spec.md#requirement-a-learner-signs-up-for-an-optional-lesson-inside-the-window
 	 */
+	#[\Override]
 	public function signUp(string $signUpId): ?array {
 		return $this->one(id: $signUpId, schema: self::SIGN_UP_SCHEMA);
 	}//end signUp()
@@ -97,6 +99,7 @@ class ElectiveService implements ElectiveServiceInterface {
 	 *
 	 * @spec openspec/specs/enrolment/spec.md#requirement-every-sign-up-obeys-the-same-rules-whoever-writes-it
 	 */
+	#[\Override]
 	public function lessonKey(array $row): string {
 		$sessionId = $row['sessionId'] ?? null;
 		if (is_string($sessionId) === true && $sessionId !== '') {
@@ -121,6 +124,7 @@ class ElectiveService implements ElectiveServiceInterface {
 	 *
 	 * @spec openspec/specs/enrolment/spec.md#requirement-a-school-offers-optional-lessons-with-a-window-and-a-capacity
 	 */
+	#[\Override]
 	public function lessons(array $offer): array {
 		$lessons = [];
 		$ids = array_values(array_filter((array)($offer['sessionIds'] ?? []), 'is_string'));
@@ -172,6 +176,7 @@ class ElectiveService implements ElectiveServiceInterface {
 	 *
 	 * @spec openspec/specs/enrolment/spec.md#requirement-a-school-offers-optional-lessons-with-a-window-and-a-capacity
 	 */
+	#[\Override]
 	public function window(array $offer, string $startsAt): array {
 		if (($offer['windowMode'] ?? 'fixed') !== 'relative') {
 			return ['opensAt' => $this->date(value: $offer['opensAt'] ?? null), 'closesAt' => $this->date(value: $offer['closesAt'] ?? null)];
@@ -198,6 +203,7 @@ class ElectiveService implements ElectiveServiceInterface {
 	 *
 	 * @spec openspec/specs/enrolment/spec.md#requirement-a-learner-signs-up-for-an-optional-lesson-inside-the-window
 	 */
+	#[\Override]
 	public function isOpen(array $window, DateTimeImmutable $now): bool {
 		if ($window['opensAt'] !== null && $now < $window['opensAt']) {
 			return false;
@@ -216,6 +222,7 @@ class ElectiveService implements ElectiveServiceInterface {
 	 *
 	 * @spec openspec/specs/enrolment/spec.md#requirement-every-sign-up-obeys-the-same-rules-whoever-writes-it
 	 */
+	#[\Override]
 	public function activeSignUps(string $offerId, ?string $key=null): array {
 		$rows = $this->read(config: ['filters' => ['register' => self::REGISTER, 'schema' => self::SIGN_UP_SCHEMA, 'offerId' => $offerId]]);
 
@@ -238,6 +245,7 @@ class ElectiveService implements ElectiveServiceInterface {
 	 *
 	 * @spec openspec/specs/enrolment/spec.md#requirement-every-sign-up-obeys-the-same-rules-whoever-writes-it
 	 */
+	#[\Override]
 	public function eligibleLearners(array $offer): ?array {
 		$cohortIds = array_values(array_filter((array)($offer['eligibleCohortIds'] ?? []), 'is_string'));
 		if ($cohortIds === []) {
@@ -263,6 +271,7 @@ class ElectiveService implements ElectiveServiceInterface {
 	 *
 	 * @spec openspec/specs/enrolment/spec.md#requirement-a-learner-signs-up-for-an-optional-lesson-inside-the-window
 	 */
+	#[\Override]
 	public function openOffers(): array {
 		return $this->read(config: ['filters' => ['register' => self::REGISTER, 'schema' => self::OFFER_SCHEMA, 'lifecycle' => 'open']]);
 	}//end openOffers()
@@ -277,6 +286,7 @@ class ElectiveService implements ElectiveServiceInterface {
 	 *
 	 * @spec openspec/specs/enrolment/spec.md#requirement-another-system-signs-learners-up-through-the-api
 	 */
+	#[\Override]
 	public function caller(string $uid, array $groups): array {
 		$admin = in_array('admin', $groups, true);
 		$staff = ($admin === true || array_intersect($groups, self::STAFF_GROUPS) !== []);

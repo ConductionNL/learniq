@@ -51,9 +51,6 @@ use OCA\Learniq\Kernel\Contracts\ListenerSchemaResolverInterface;
 use OCA\Learniq\Service\ConferenceBookingMode;
 use OCA\Learniq\Service\ConferenceSlotSlicer;
 use OCA\OpenRegister\Event\ObjectTransitionedEvent;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
@@ -70,6 +67,8 @@ use Throwable;
  * @spec openspec/changes/direct-conference-booking/specs/parent-conferences/spec.md
  */
 class ConferenceFreeSlotGenerator implements IEventListener {
+
+	use ListenerObjectAccess;
 
 	private const REGISTER = 'learniq';
 
@@ -117,6 +116,7 @@ class ConferenceFreeSlotGenerator implements IEventListener {
 	 *
 	 * @spec openspec/changes/direct-conference-booking/specs/parent-conferences/spec.md
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if (($event instanceof ObjectTransitionedEvent) === false || $this->opensRoundBooking(event: $event) === false) {
 			return;
@@ -188,11 +188,10 @@ class ConferenceFreeSlotGenerator implements IEventListener {
 			$free = $this->unheld(candidates: $this->candidates(round: $round, availability: $availability), held: ($held[$teacherId] ?? []));
 			$held[$teacherId] = array_merge(($held[$teacherId] ?? []), $free);
 			foreach ($free as $candidate) {
-				$this->objectService->saveObject(
+				$this->saveRowAsSystem(
 					object: $this->freeSlot(slot: ['teacherId' => $teacherId, 'candidate' => $candidate, 'eligible' => $eligible[$teacherId]], round: $round),
-					options: new ObjectSaveOptions(target: new ObjectFindTarget(register: self::REGISTER, schema: self::SLOT_SCHEMA)),
-					_rbac: false,
-					_multitenancy: false
+					register: self::REGISTER,
+					schema: self::SLOT_SCHEMA
 				);
 				$written++;
 			}
@@ -480,20 +479,6 @@ class ConferenceFreeSlotGenerator implements IEventListener {
 	 * @return array<string, mixed>|null
 	 */
 	private function row(string $id, string $schema): ?array {
-		if ($id === '') {
-			return null;
-		}
-
-		$object = $this->objectService->find(
-			id: $id,
-			options: new ObjectFindOptions(register: self::REGISTER, schema: $schema),
-			_rbac: false,
-			_multitenancy: false
-		);
-		if ($object === null) {
-			return null;
-		}
-
-		return $object->jsonSerialize();
+		return $this->findRowAsSystem(register: self::REGISTER, schema: $schema, id: $id);
 	}//end row()
 }//end class

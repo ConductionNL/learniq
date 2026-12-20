@@ -37,10 +37,10 @@ declare(strict_types=1);
 
 namespace OCA\Learniq\Listener;
 
-use DateTimeImmutable;
 use OCA\Learniq\Kernel\Contracts\LearnerRefResolverInterface;
 use OCA\Learniq\Kernel\Contracts\ListenerSchemaResolverInterface;
 use OCA\OpenRegister\Event\ObjectTransitionedEvent;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Service\Lifecycle\TransitionEngine;
@@ -48,6 +48,7 @@ use OCA\OpenRegister\Service\ObjectService;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
  * Bridges ExemptionCase.granted → GradeEntry (sourceKind: exemption) create + publish.
@@ -60,6 +61,7 @@ class ExemptionGrantHandler implements IEventListener {
 	private const LEARNIQ_REGISTER = 'learniq';
 	private const EXEMPTION_CASE_SCHEMA = 'exemption-case';
 	private const GRADE_ENTRY_SCHEMA = 'grade-entry';
+	private const CURRICULUM_PLAN_SCHEMA = 'curriculum-plan';
 
 	/**
 	 * Constructor.
@@ -90,6 +92,7 @@ class ExemptionGrantHandler implements IEventListener {
 	 *
 	 * @spec openspec/specs/exam-board/spec.md#requirement-a-granted-exemption-feeds-grading-through-the-existing-publish-path
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if (($event instanceof ObjectTransitionedEvent) === false) {
 			return;
@@ -199,14 +202,45 @@ class ExemptionGrantHandler implements IEventListener {
 			'sourceKind' => 'exemption',
 			'exemptionCaseId' => $caseId,
 			'value' => null,
-			'gradeScaleId' => $case['gradeScaleId'] ?? '',
+			'gradeScaleId' => $case['gradeScaleId'] ?? $this->planGradeScaleId(planId: (string)$case['curriculumPlanId']),
 			'grader' => $case['decidedBy'] ?? 'examboard',
-			'gradedAt' => (new DateTimeImmutable())->format(\DATE_ATOM),
+			'gradedAt' => date(DATE_ATOM),
 			'tenant_id' => $case['tenant_id'] ?? '',
 			'lifecycle' => 'concept',
 		];
 
 	}//end gradeEntryFor()
+
+	/**
+	 * The grade scale of the plan the case is about. An ExemptionCase carries no
+	 * scale of its own, so the exemption entry takes the plan's.
+	 *
+	 * @param string $planId The CurriculumPlan's uuid.
+	 *
+	 * @return string The scale's uuid, '' when the plan cannot be read.
+	 */
+	private function planGradeScaleId(string $planId): string {
+		if ($planId === '') {
+			return '';
+		}
+
+		try {
+			$plan = $this->objectService->find(
+				id: $planId,
+				options: new ObjectFindOptions(register: self::LEARNIQ_REGISTER, schema: self::CURRICULUM_PLAN_SCHEMA)
+			);
+		} catch (Throwable) {
+			return '';
+		}
+
+		$scaleId = ($plan?->jsonSerialize()['gradeScaleId'] ?? '');
+
+		if (is_string($scaleId) === true) {
+			return $scaleId;
+		}
+
+		return '';
+	}//end planGradeScaleId()
 
 	/**
 	 * Publish the GradeEntry through the existing transition and back-link the case.

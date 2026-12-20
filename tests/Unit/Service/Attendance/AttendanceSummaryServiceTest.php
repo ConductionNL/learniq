@@ -57,6 +57,7 @@ use OCA\Learniq\Tests\Support\LegacyObjectArgs;
 #[UsesClass(LearnerManagerLookup::class)]
 #[UsesClass(ObjectRow::class)]
 #[UsesClass(SchoolYear::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Learniq\Service\Attendance\AttendanceSummaryFacts::class)]
 class AttendanceSummaryServiceTest extends TestCase {
 	use RegisterSchemaPayloads;
 

@@ -39,8 +39,8 @@ class TestWeekNoticeTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheLineNamesTheTestWeek(): void {
-		self::assertSame('Toetsweek 1: je rooster staat klaar', TestWeekNotice::subject(name: 'Toetsweek 1'));
-		self::assertSame('Je toetsrooster staat klaar', TestWeekNotice::subject(name: '  '));
+		self::assertSame('Toetsweek 1: je rooster staat klaar', (new TestWeekNotice())->subject(name: 'Toetsweek 1'));
+		self::assertSame('Je toetsrooster staat klaar', (new TestWeekNotice())->subject(name: '  '));
 	}//end testTheLineNamesTheTestWeek()
 
 	/**
@@ -51,7 +51,7 @@ class TestWeekNoticeTest extends TestCase {
 	public function testTheTextNamesTheDaysAndTheNote(): void {
 		self::assertSame(
 			'De toetsweek is van 9 tot en met 13 november. Kijk goed welke toetsen meetellen voor je schoolexamen.',
-			TestWeekNotice::text(startsOn: '2026-11-09', endsOn: '2026-11-13', pupilNote: 'Kijk goed welke toetsen meetellen voor je schoolexamen.')
+			(new TestWeekNotice())->text(startsOn: '2026-11-09', endsOn: '2026-11-13', pupilNote: 'Kijk goed welke toetsen meetellen voor je schoolexamen.')
 		);
 	}//end testTheTextNamesTheDaysAndTheNote()
 
@@ -61,9 +61,9 @@ class TestWeekNoticeTest extends TestCase {
 	 * @return void
 	 */
 	public function testMonthsAndSingleDays(): void {
-		self::assertSame('De toetsweek is van 30 november tot en met 4 december.', TestWeekNotice::text(startsOn: '2026-11-30', endsOn: '2026-12-04', pupilNote: ''));
-		self::assertSame('De toetsweek is op 9 november.', TestWeekNotice::text(startsOn: '2026-11-09', endsOn: '2026-11-09', pupilNote: ''));
-		self::assertSame('De toetsweek is op 9 november.', TestWeekNotice::text(startsOn: '2026-11-09', endsOn: '', pupilNote: ''));
+		self::assertSame('De toetsweek is van 30 november tot en met 4 december.', (new TestWeekNotice())->text(startsOn: '2026-11-30', endsOn: '2026-12-04', pupilNote: ''));
+		self::assertSame('De toetsweek is op 9 november.', (new TestWeekNotice())->text(startsOn: '2026-11-09', endsOn: '2026-11-09', pupilNote: ''));
+		self::assertSame('De toetsweek is op 9 november.', (new TestWeekNotice())->text(startsOn: '2026-11-09', endsOn: '', pupilNote: ''));
 	}//end testMonthsAndSingleDays()
 
 	/**
@@ -72,7 +72,7 @@ class TestWeekNoticeTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnreadableDateIsLeftOut(): void {
-		self::assertSame('Neem je schoolpas mee.', TestWeekNotice::text(startsOn: 'binnenkort', endsOn: '2026-11-13', pupilNote: ' Neem je schoolpas mee. '));
-		self::assertSame('', TestWeekNotice::text(startsOn: '', endsOn: '', pupilNote: ''));
+		self::assertSame('Neem je schoolpas mee.', (new TestWeekNotice())->text(startsOn: 'binnenkort', endsOn: '2026-11-13', pupilNote: ' Neem je schoolpas mee. '));
+		self::assertSame('', (new TestWeekNotice())->text(startsOn: '', endsOn: '', pupilNote: ''));
 	}//end testAnUnreadableDateIsLeftOut()
 }//end class

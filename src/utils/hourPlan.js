@@ -1,4 +1,4 @@
-/**
+/*!
  * Hour plans (timetabling-multi-year-hour-plan): the grid of a plan, its
  * totals per year against the norm, and the copy for the next intake.
  *
@@ -79,9 +79,11 @@ export function planColumns(plan) {
  * @spec openspec/specs/school-structure/spec.md#requirement-a-programme-has-an-hour-plan-over-its-whole-length
  */
 function lineFillsCell(line, cell) {
-	return line.courseId === cell.courseId
+	return (
+		line.courseId === cell.courseId
 		&& Number(line.programmeYear) === cell.programmeYear
 		&& (line.periodCode ?? null) === (cell.periodCode ?? null)
+	)
 }
 
 /**
@@ -163,7 +165,9 @@ export function setCell(lines, entry) {
  */
 function yearSums(lines, year) {
 	const sums = { contact: 0, other: 0 }
-	for (const line of (lines || []).filter((l) => Number(l.programmeYear) === year)) {
+	for (const line of (lines || []).filter(
+		(l) => Number(l.programmeYear) === year,
+	)) {
 		sums.contact += hoursOrZero(line.contactHours)
 		sums.other += hoursOrZero(line.otherHours)
 	}
@@ -181,7 +185,11 @@ function yearSums(lines, year) {
 function yearNorm(yearNorms, year) {
 	const norms = Array.isArray(yearNorms) ? yearNorms : []
 	const normRow = norms.find((n) => Number(n.programmeYear) === year)
-	if (!normRow || normRow.contactHours === undefined || normRow.contactHours === null) {
+	if (
+		!normRow
+		|| normRow.contactHours === undefined
+		|| normRow.contactHours === null
+	) {
 		return null
 	}
 	return Number(normRow.contactHours)

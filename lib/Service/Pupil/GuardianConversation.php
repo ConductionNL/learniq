@@ -59,7 +59,7 @@ final class GuardianConversation {
 	 *
 	 * @spec openspec/changes/archive/2026-11-29-learner-list-and-page-follow-the-boards/tasks.md#T5
 	 */
-	public static function aboutPupil(array $threads, array $pupilRefs): array {
+	public function aboutPupil(array $threads, array $pupilRefs): array {
 		$refs = array_values(array_filter(array_map('strval', $pupilRefs), static fn (string $ref): bool => $ref !== ''));
 		if ($refs === []) {
 			return [];
@@ -68,7 +68,7 @@ final class GuardianConversation {
 		return array_values(
 			array_filter(
 				$threads,
-				static fn (array $thread): bool => in_array((string)($thread['recordRef'] ?? ''), $refs, true) && self::idOf(row: $thread) !== ''
+				fn (array $thread): bool => in_array((string)($thread['recordRef'] ?? ''), $refs, true) && $this->idOf(row: $thread) !== ''
 			)
 		);
 	}//end aboutPupil()
@@ -84,7 +84,7 @@ final class GuardianConversation {
 	 *
 	 * @spec openspec/changes/archive/2026-11-29-learner-list-and-page-follow-the-boards/tasks.md#T5
 	 */
-	public static function messages(array $byThread, callable $staffName): array {
+	public function messages(array $byThread, callable $staffName): array {
 		$rows = [];
 		foreach ($byThread as $threadId => $messages) {
 			foreach ($messages as $message) {
@@ -105,7 +105,7 @@ final class GuardianConversation {
 				}
 
 				$rows[] = [
-					'id' => self::idOf(row: $message),
+					'id' => $this->idOf(row: $message),
 					'threadId' => (string)$threadId,
 					'text' => $text,
 					'time' => (string)($message['sentAt'] ?? ''),
@@ -115,7 +115,7 @@ final class GuardianConversation {
 			}
 		}
 
-		usort($rows, static fn (array $left, array $right): int => self::timeOf(value: $left['time']) <=> self::timeOf(value: $right['time']));
+		usort($rows, fn (array $left, array $right): int => $this->timeOf(value: $left['time']) <=> $this->timeOf(value: $right['time']));
 
 		return array_slice($rows, max(0, (count($rows) - self::LIMIT)));
 	}//end messages()
@@ -130,14 +130,14 @@ final class GuardianConversation {
 	 *
 	 * @spec openspec/changes/archive/2026-11-29-learner-list-and-page-follow-the-boards/tasks.md#T5
 	 */
-	public static function replyThread(array $threads, array $messages): ?string {
+	public function replyThread(array $threads, array $messages): ?string {
 		$last = end($messages);
 		if (is_array($last) === true && $last['threadId'] !== '') {
 			return $last['threadId'];
 		}
 
 		foreach ($threads as $thread) {
-			$id = self::idOf(row: $thread);
+			$id = $this->idOf(row: $thread);
 			if ($id !== '') {
 				return $id;
 			}
@@ -155,7 +155,7 @@ final class GuardianConversation {
 	 *
 	 * @spec openspec/changes/archive/2026-11-29-learner-list-and-page-follow-the-boards/tasks.md#T5
 	 */
-	public static function idOf(array $row): string {
+	public function idOf(array $row): string {
 		$self = [];
 		if (is_array($row['@self'] ?? null) === true) {
 			$self = $row['@self'];
@@ -171,7 +171,7 @@ final class GuardianConversation {
 	 *
 	 * @return int
 	 */
-	private static function timeOf(string $value): int {
+	private function timeOf(string $value): int {
 		$time = strtotime($value);
 		if ($time === false) {
 			return 0;

@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
@@ -31,6 +31,7 @@
  * never out of the spec, so those markers proved nothing and the gate correctly
  * kept reporting the scenarios as uncovered.
  */
+
 import type { Page } from '@playwright/test'
 
 import { effectiveManifest } from '../effective-manifest.ts'

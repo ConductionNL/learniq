@@ -105,7 +105,7 @@ class RollCallReader {
 	}//end teachersOf()
 
 	/**
-	 * The group's lessons on a day, in order; cancelled ones only when asked.
+	 * The group's lessons on a day, in order, without the cancelled ones.
 	 *
 	 * The query asks a window around the day and the day itself is decided in
 	 * PHP, in the caller's time zone, so a lesson is never matched on the
@@ -113,15 +113,34 @@ class RollCallReader {
 	 *
 	 * @param string       $cohortId The group.
 	 * @param string       $date     The day, `Y-m-d`.
-	 * @param DateTimeZone $zone          The caller's time zone.
-	 * @param bool         $withCancelled Also the cancelled lessons (a mentor's Today names them; a register never does).
+	 * @param DateTimeZone $zone     The caller's time zone.
 	 *
 	 * @return array<int, array<string, mixed>>
 	 *
 	 * @spec openspec/specs/attendance/spec.md#requirement-a-day-without-a-lesson-gets-one-when-the-register-is-saved
 	 * @spec openspec/specs/dashboard/spec.md#requirement-a-mentors-today-lists-what-happens-in-her-mentor-groups-lessons-today
 	 */
-	public function sessionsOn(string $cohortId, string $date, DateTimeZone $zone, bool $withCancelled=false): array {
+	public function sessionsOn(string $cohortId, string $date, DateTimeZone $zone): array {
+		return array_values(
+			array_filter(
+				$this->sessionsWithCancelledOn(cohortId: $cohortId, date: $date, zone: $zone),
+				static fn (array $row): bool => ($row['lifecycle'] ?? null) !== 'cancelled'
+			)
+		);
+	}//end sessionsOn()
+
+	/**
+	 * The group's lessons on a day, in order, the cancelled ones too (a mentor's Today names them; a register never does).
+	 *
+	 * @param string       $cohortId The group.
+	 * @param string       $date     The day, `Y-m-d`.
+	 * @param DateTimeZone $zone     The caller's time zone.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 *
+	 * @spec openspec/specs/dashboard/spec.md#requirement-a-mentors-today-lists-what-happens-in-her-mentor-groups-lessons-today
+	 */
+	public function sessionsWithCancelledOn(string $cohortId, string $date, DateTimeZone $zone): array {
 		$start = new DateTimeImmutable($date . 'T00:00:00', $zone);
 		$rows = $this->rows(
 			schema: 'session',
@@ -138,13 +157,12 @@ class RollCallReader {
 		$sessions = array_filter(
 			$rows,
 			fn (array $row): bool => ($row['cohortId'] ?? null) === $cohortId
-				&& ($withCancelled === true || ($row['lifecycle'] ?? null) !== 'cancelled')
 				&& $this->localDate(value: ($row['startsAt'] ?? null), zone: $zone) === $date
 		);
 		usort($sessions, fn (array $left, array $right): int => ($this->timestampOf(row: $left) <=> $this->timestampOf(row: $right)));
 
 		return $sessions;
-	}//end sessionsOn()
+	}//end sessionsWithCancelledOn()
 
 	/**
 	 * The saved marks of a lesson, keyed by pupil.
@@ -253,11 +271,11 @@ class RollCallReader {
 		$reports = [];
 		foreach ($this->openOrApprovedReports(learnerIds: $learnerIds) as $row) {
 			$learnerId = (string)($row['learnerId'] ?? '');
-			if (in_array($learnerId, $learnerIds, true) === false || $this->covers(report: $row, date: $date) === false) {
+			if (in_array($learnerId, $learnerIds, true) === false || (new AbsenceReportsOnDay())->covers(report: $row, date: $date) === false) {
 				continue;
 			}
 
-			$reports = self::withReport(reports: $reports, report: $row);
+			$reports = (new AbsenceReportsOnDay())->withReport(reports: $reports, report: $row);
 		}
 
 		return $reports;
@@ -296,11 +314,11 @@ class RollCallReader {
 		$filters = ['learnerRef' => array_keys($byProfile), 'lifecycle' => 'allowed'];
 		foreach ($this->rows(schema: 'leave-request', filters: $filters, limit: self::MAX_ROWS) as $row) {
 			$learnerId = ($byProfile[(string)($row['learnerRef'] ?? '')] ?? null);
-			if ($learnerId === null || ($row['lifecycle'] ?? null) !== 'allowed' || self::spans(row: $row, date: $date) === false) {
+			if ($learnerId === null || ($row['lifecycle'] ?? null) !== 'allowed' || (new AbsenceReportsOnDay())->spans(row: $row, date: $date) === false) {
 				continue;
 			}
 
-			$leave[$learnerId] ??= self::leaveAsReport(row: $row, learnerId: $learnerId);
+			$leave[$learnerId] ??= (new AbsenceReportsOnDay())->leaveAsReport(row: $row, learnerId: $learnerId);
 		}
 
 		return $leave;
@@ -316,58 +334,11 @@ class RollCallReader {
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-leave-requests-decided-by-the-school/tasks.md
 	 */
-	public static function withLeave(array $reports, array $leave): array {
-		foreach ($leave as $learnerId => $report) {
-			if (($reports[$learnerId]['lifecycle'] ?? '') !== 'approved') {
-				$reports[$learnerId] = $report;
-			}
-		}
-
-		return $reports;
+	public function withLeave(array $reports, array $leave): array {
+		return (new AbsenceReportsOnDay())->withLeave(reports: $reports, leave: $leave);
 	}//end withLeave()
 
-	/**
-	 * An allowed leave request as an approved absence report.
-	 *
-	 * @param array<string, mixed> $row       The leave request.
-	 * @param string               $learnerId The pupil.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private static function leaveAsReport(array $row, string $learnerId): array {
-		$reasonKind = match ($row['kind'] ?? null) {
-			'wedding', 'family-circumstance' => 'family-circumstance',
-			'funeral' => 'bereavement',
-			'religious-observance' => 'religious-observance',
-			default => 'other',
-		};
 
-		return [
-			'id' => (string)($row['id'] ?? ''),
-			'learnerId' => $learnerId,
-			'lifecycle' => 'approved',
-			'reasonKind' => $reasonKind,
-			'reason' => (string)($row['reason'] ?? ''),
-			'dateFrom' => substr((string)($row['dateFrom'] ?? ''), 0, 10),
-			'dateTo' => substr((string)($row['dateTo'] ?? ''), 0, 10),
-			'leaveRequestId' => (string)($row['id'] ?? ''),
-		];
-	}//end leaveAsReport()
-
-	/**
-	 * Whether a row's date range holds a day.
-	 *
-	 * @param array<string, mixed> $row  The row with `dateFrom` and `dateTo`.
-	 * @param string               $date The day, `Y-m-d`.
-	 *
-	 * @return bool
-	 */
-	private static function spans(array $row, string $date): bool {
-		$from = substr((string)($row['dateFrom'] ?? ''), 0, 10);
-		$to = substr((string)($row['dateTo'] ?? ''), 0, 10);
-
-		return $from !== '' && $to !== '' && $date >= $from && $date <= $to;
-	}//end spans()
 
 	/**
 	 * The pupils' absence reports that are approved or still open.
@@ -381,49 +352,7 @@ class RollCallReader {
 		return $this->rows(schema: 'excuse-request', filters: $filters, limit: self::MAX_ROWS);
 	}//end openOrApprovedReports()
 
-	/**
-	 * The reports with this one as its pupil's, unless that pupil already has an approved one.
-	 *
-	 * @param array<string, array<string, mixed>> $reports The reports so far, keyed by pupil.
-	 * @param array<string, mixed>                $report  A report that covers the day.
-	 *
-	 * @return array<string, array<string, mixed>>
-	 */
-	private static function withReport(array $reports, array $report): array {
-		$learnerId = (string)($report['learnerId'] ?? '');
-		// An approved report wins over one still waiting for a decision.
-		if (($reports[$learnerId]['lifecycle'] ?? '') !== 'approved') {
-			$reports[$learnerId] = $report;
-		}
 
-		return $reports;
-	}//end withReport()
-
-	/**
-	 * Whether an approved or open report covers a day. An illness without a
-	 * last day covers every day from its first until the pupil is reported
-	 * better.
-	 *
-	 * @param array<string, mixed> $report The report.
-	 * @param string               $date   The day, `Y-m-d`.
-	 *
-	 * @return bool
-	 *
-	 * @spec openspec/specs/attendance/spec.md#requirement-a-report-may-cover-lesson-hours-and-an-illness-may-stay-open-until-the-pupil-is-better
-	 */
-	private function covers(array $report, string $date): bool {
-		$from = substr((string)($report['dateFrom'] ?? ''), 0, 10);
-		$to = substr((string)($report['dateTo'] ?? ''), 0, 10);
-		if ($to === '' && ($report['reasonKind'] ?? null) === 'illness') {
-			$to = '9999-12-31';
-		}
-
-		if ($from === '' || $to === '' || $date < $from || $date > $to) {
-			return false;
-		}
-
-		return in_array(($report['lifecycle'] ?? null), ['approved', 'submitted'], true);
-	}//end covers()
 
 	/**
 	 * The start of a lesson as a Unix time, 0 when unknown.

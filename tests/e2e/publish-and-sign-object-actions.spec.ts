@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -19,6 +19,7 @@
  *
  * @e2e openspec/changes/publish-and-sign-as-object-actions/tasks.md#5-tests-and-retirement
  */
+
 import { expect, test } from './fixtures.ts'
 import { apiAs, LiveFixtures } from './live-fixtures.ts'
 
@@ -34,8 +35,12 @@ const OBJECTS = '/index.php/apps/openregister/api/objects/learniq'
  * @return The entries that are runs of that action.
  */
 function actionRuns(body: any, key: string): any[] {
-	const entries = Array.isArray(body) ? body : (body?.results ?? body?.history ?? [])
-	return entries.filter((entry: any) => entry?.auditAction === 'action.run' && entry?.action === key)
+	const entries = Array.isArray(body)
+		? body
+		: (body?.results ?? body?.history ?? [])
+	return entries.filter(
+		(entry: any) => entry?.auditAction === 'action.run' && entry?.action === key,
+	)
 }
 
 /**
@@ -61,18 +66,31 @@ async function verifiedRecord(
 		submittedBy: learnerUid,
 	})
 	const admin = await fx.api()
-	const evidence = await admin.post(`${OBJECTS}/external-training-record/${recordId}/files`, {
-		data: { name: `bewijs-${fx.run}.txt`, content: 'Certificaat van deelname' },
-	})
+	const evidence = await admin.post(
+		`${OBJECTS}/external-training-record/${recordId}/files`,
+		{
+			data: {
+				name: `bewijs-${fx.run}.txt`,
+				content: 'Certificaat van deelname',
+			},
+		},
+	)
 	if (!evidence.ok()) {
-		throw new Error(`uploading the evidence was refused: HTTP ${evidence.status()} ${(await evidence.text()).slice(0, 400)}`)
+		throw new Error(
+			`uploading the evidence was refused: HTTP ${evidence.status()} ${(await evidence.text()).slice(0, 400)}`,
+		)
 	}
-	const verified = await admin.patch(`${OBJECTS}/external-training-record/${recordId}`, {
-		data: { lifecycle: 'verified' },
-	})
+	const verified = await admin.patch(
+		`${OBJECTS}/external-training-record/${recordId}`,
+		{
+			data: { lifecycle: 'verified' },
+		},
+	)
 	const body = await verified.json().catch(() => null)
 	if (!verified.ok() || body?.lifecycle !== 'verified') {
-		throw new Error(`verifying the record was refused: HTTP ${verified.status()} ${JSON.stringify(body).slice(0, 400)}`)
+		throw new Error(
+			`verifying the record was refused: HTTP ${verified.status()} ${JSON.stringify(body).slice(0, 400)}`,
+		)
 	}
 	return recordId
 }
@@ -115,7 +133,9 @@ test.describe('publish and sign as object actions', () => {
 			expect(JSON.stringify(body)).toContain('storeSlug')
 		}
 
-		const history = await api.get(`${OBJECTS}/course/${courseId}/actions/history`)
+		const history = await api.get(
+			`${OBJECTS}/course/${courseId}/actions/history`,
+		)
 		expect(history.ok()).toBe(true)
 		expect(actionRuns(await history.json(), 'publish')).toHaveLength(1)
 	})
@@ -137,9 +157,12 @@ test.describe('publish and sign as object actions', () => {
 			['noPupilData', { noPupilData: false, rightsCleared: true }],
 			['rightsCleared', { noPupilData: true, rightsCleared: false }],
 		] as const) {
-			const run = await api.post(`${OBJECTS}/course/${courseId}/actions/publish`, {
-				data: { inputs },
-			})
+			const run = await api.post(
+				`${OBJECTS}/course/${courseId}/actions/publish`,
+				{
+					data: { inputs },
+				},
+			)
 			expect(run.status()).toBe(422)
 			const body = await run.json()
 			expect(body.error).toBe('invalid-inputs')
@@ -147,7 +170,9 @@ test.describe('publish and sign as object actions', () => {
 		}
 
 		// Nothing ran: a refused input writes no run.
-		const history = await api.get(`${OBJECTS}/course/${courseId}/actions/history`)
+		const history = await api.get(
+			`${OBJECTS}/course/${courseId}/actions/history`,
+		)
 		expect(actionRuns(await history.json(), 'publish')).toHaveLength(0)
 	})
 
@@ -181,9 +206,12 @@ test.describe('publish and sign as object actions', () => {
 		})
 
 		const api = await apiAs(officer.id, officer.password)
-		const run = await api.post(`${OBJECTS}/external-training-record/${recordId}/actions/sign`, {
-			data: { inputs: {} },
-		})
+		const run = await api.post(
+			`${OBJECTS}/external-training-record/${recordId}/actions/sign`,
+			{
+				data: { inputs: {} },
+			},
+		)
 		expect(run.status()).toBe(200)
 
 		const record = await fx.read('external-training-record', recordId)
@@ -191,13 +219,20 @@ test.describe('publish and sign as object actions', () => {
 		expect(record.credentialId).not.toBe('')
 
 		// The record has its credential: `when` no longer holds.
-		const again = await api.post(`${OBJECTS}/external-training-record/${recordId}/actions/sign`, {
-			data: { inputs: {} },
-		})
+		const again = await api.post(
+			`${OBJECTS}/external-training-record/${recordId}/actions/sign`,
+			{
+				data: { inputs: {} },
+			},
+		)
 		expect(again.status()).toBe(409)
-		expect(JSON.stringify(await again.json())).toContain('action-precondition-unmet')
+		expect(JSON.stringify(await again.json())).toContain(
+			'action-precondition-unmet',
+		)
 
-		const history = await api.get(`${OBJECTS}/external-training-record/${recordId}/actions/history`)
+		const history = await api.get(
+			`${OBJECTS}/external-training-record/${recordId}/actions/history`,
+		)
 		expect(history.ok()).toBe(true)
 		expect(actionRuns(await history.json(), 'sign')).toHaveLength(1)
 	})
@@ -212,9 +247,12 @@ test.describe('publish and sign as object actions', () => {
 		})
 
 		const api = await apiAs(learner.id, learner.password)
-		const run = await api.post(`${OBJECTS}/external-training-record/${recordId}/actions/sign`, {
-			data: { inputs: {} },
-		})
+		const run = await api.post(
+			`${OBJECTS}/external-training-record/${recordId}/actions/sign`,
+			{
+				data: { inputs: {} },
+			},
+		)
 		expect(run.status()).toBe(403)
 	})
 })

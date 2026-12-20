@@ -60,6 +60,9 @@ export async function saveActionMatrix(client, url, actions, matrix) {
 		return { ok: true, matrix: readMatrix(actions, response?.data?.matrix) }
 	} catch (e) {
 		const error = e?.response?.data?.error
-		return { ok: false, error: typeof error === 'string' && error !== '' ? error : null }
+		return {
+			ok: false,
+			error: typeof error === 'string' && error !== '' ? error : null,
+		}
 	}
 }

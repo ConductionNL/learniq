@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -46,30 +46,54 @@ async function groundLuminance(locator: Locator): Promise<number> {
 	})
 	const [r, g, b] = (colour.match(/[\d.]+/g) || []).map(Number).map((value) => {
 		const channel = value / 255
-		return channel <= 0.03928 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4
+		return channel <= 0.03928
+			? channel / 12.92
+			: ((channel + 0.055) / 1.055) ** 2.4
 	})
 	return 0.2126 * r + 0.7152 * g + 0.0722 * b
 }
 
-test('Esdoornveen\'s home shows one dark sign-in card and "Voor leerbedrijven" as a light card with two links', async ({ page }) => {
+test('Esdoornveen\'s home shows one dark sign-in card and "Voor leerbedrijven" as a light card with two links', async ({
+	page,
+}) => {
 	// @e2e example-sets::esdoornveens-home
 	const answer = await page.request.get(SITE)
-	test.skip(!(await answer.text()).includes('Esdoornveen'), 'the mbo example set is not loaded')
+	test.skip(
+		!(await answer.text()).includes('Esdoornveen'),
+		'the mbo example set is not loaded',
+	)
 	await page.goto(SITE)
 	await expect(page.getByTestId('site-header')).toBeVisible()
 
 	const signIn = page.locator('.nl-signin-card')
 	await expect(signIn).toHaveCount(1)
-	await expect(signIn.getByRole('heading', { name: 'Mijn Esdoornveen' })).toBeVisible()
+	await expect(
+		signIn.getByRole('heading', { name: 'Mijn Esdoornveen' }),
+	).toBeVisible()
 	await expect(signIn).toHaveClass(/nl-signin-card--inverse/)
-	expect(await groundLuminance(signIn), 'the sign-in card is dark').toBeLessThan(0.2)
+	expect(await groundLuminance(signIn), 'the sign-in card is dark').toBeLessThan(
+		0.2,
+	)
 
 	const companies = page.getByRole('heading', { name: 'Voor leerbedrijven' })
 	await expect(companies).toBeVisible()
 	const card = page.locator('.nl-link-list--card').filter({ has: companies })
 	await expect(card).toHaveCount(1)
-	expect(Number.parseFloat(await card.evaluate((element) => getComputedStyle(element).borderTopWidth)), 'a bordered card').toBeGreaterThan(0)
-	expect(await groundLuminance(card), 'the companies card is light').toBeGreaterThan(0.7)
-	await expect(card.getByRole('link')).toHaveText(['Inloggen als leerbedrijf', 'Leerbedrijf worden'])
+	expect(
+		Number.parseFloat(
+			await card.evaluate(
+				(element) => getComputedStyle(element).borderTopWidth,
+			),
+		),
+		'a bordered card',
+	).toBeGreaterThan(0)
+	expect(
+		await groundLuminance(card),
+		'the companies card is light',
+	).toBeGreaterThan(0.7)
+	await expect(card.getByRole('link')).toHaveText([
+		'Inloggen als leerbedrijf',
+		'Leerbedrijf worden',
+	])
 	await expect(card.locator('.nl-signin-card')).toHaveCount(0)
 })

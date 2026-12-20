@@ -21,7 +21,7 @@ declare(strict_types=1);
 
 namespace OCA\Learniq\Repair;
 
-use OCA\Learniq\Kernel\Contracts\WerkprocesAssessmentLearnerStampInterface;
+use OCA\Learniq\Kernel\Contracts\WerkprocesLearnerStampInterface;
 use OCA\Learniq\Repair\Support\RepairRowWalk;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
@@ -59,14 +59,14 @@ class BackfillWerkprocesAssessmentLearner implements IRepairStep {
 	 * Constructor.
 	 *
 	 * @param ObjectService                    $objectService OpenRegister object access.
-	 * @param WerkprocesAssessmentLearnerStampInterface $stamp         Placement to learner, the same derivation as on every write.
+	 * @param WerkprocesLearnerStampInterface $stamp         Placement to learner, the same derivation as on every write.
 	 * @param LoggerInterface                  $logger        PSR logger.
 	 *
 	 * @return void
 	 */
 	public function __construct(
 		private readonly ObjectService $objectService,
-		private readonly WerkprocesAssessmentLearnerStampInterface $stamp,
+		private readonly WerkprocesLearnerStampInterface $stamp,
 		private readonly LoggerInterface $logger,
 	) {
 		$this->rows = new RepairRowWalk(objectService: $objectService, logger: $logger, label: 'BackfillWerkprocesAssessmentLearner');
@@ -79,6 +79,7 @@ class BackfillWerkprocesAssessmentLearner implements IRepairStep {
 	 *
 	 * @spec openspec/specs/portable-learning-record/spec.md#requirement-learningrecordaggregationservice-composes-a-learner-s-trajectory-live-with-no-materialized-rollup
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Stamp the learner on existing werkproces assessments so learners can see their own';
 	}//end getName()
@@ -92,6 +93,7 @@ class BackfillWerkprocesAssessmentLearner implements IRepairStep {
 	 *
 	 * @spec openspec/specs/portable-learning-record/spec.md#requirement-learningrecordaggregationservice-composes-a-learner-s-trajectory-live-with-no-materialized-rollup
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		$cache = [];
 		$counts = $this->rows->walk(

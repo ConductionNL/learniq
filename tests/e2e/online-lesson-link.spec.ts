@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -15,6 +15,7 @@
  *   @e2e openspec/specs/timetable-online-lesson-link/spec.md#scenario-an-unsafe-link-is-refused
  *   @e2e openspec/specs/timetable-online-lesson-link/spec.md#scenario-a-lesson-without-a-link-shows-none
  */
+
 import type { TempUser } from './live-fixtures.ts'
 
 import { expect, test } from './fixtures.ts'
@@ -78,14 +79,23 @@ test.describe('join an online lesson from the timetable', () => {
 		const page = await signInAs(browser, learner)
 		// The meeting host does not exist; answer it here so the new tab lands on its URL
 		// instead of a browser error page.
-		await page.context().route('https://meet.example.org/**', (route) => route.fulfill({ status: 200, contentType: 'text/html', body: '<title>Meeting</title>' }))
+		await page.context().route('https://meet.example.org/**', (route) =>
+			route.fulfill({
+				status: 200,
+				contentType: 'text/html',
+				body: '<title>Meeting</title>',
+			}),
+		)
 		await page.goto(TIMETABLE, { waitUntil: 'domcontentloaded' })
 		const lesson = page.locator('.my-timetable__session', { hasText: online })
 		await expect(lesson).toHaveCount(1, { timeout: 30_000 })
 		const join = lesson.getByTestId('session-join')
 		await expect(join).toBeVisible()
 		await expect(join).toHaveAttribute('target', '_blank')
-		const [tab] = await Promise.all([page.context().waitForEvent('page'), join.click()])
+		const [tab] = await Promise.all([
+			page.context().waitForEvent('page'),
+			join.click(),
+		])
 		await tab.waitForLoadState('domcontentloaded').catch(() => undefined)
 		expect(tab.url()).toContain('meet.example.org/lq-e2e-online-lesson')
 		await page.context().close()
@@ -104,16 +114,19 @@ test.describe('join an online lesson from the timetable', () => {
 	// @e2e openspec/specs/timetable-online-lesson-link/spec.md#scenario-an-unsafe-link-is-refused
 	test('a javascript: link is refused on save', async () => {
 		const admin = await fx.api()
-		const res = await admin.post('/index.php/apps/openregister/api/objects/learniq/session', {
-			data: {
-				tenant_id: await fx.tenant(),
-				cohortId,
-				title: `Unsafe ${fx.run}`,
-				startsAt: thisWednesday(13),
-				endsAt: thisWednesday(14),
-				onlineMeetingUrl: 'javascript:alert(1)',
+		const res = await admin.post(
+			'/index.php/apps/openregister/api/objects/learniq/session',
+			{
+				data: {
+					tenant_id: await fx.tenant(),
+					cohortId,
+					title: `Unsafe ${fx.run}`,
+					startsAt: thisWednesday(13),
+					endsAt: thisWednesday(14),
+					onlineMeetingUrl: 'javascript:alert(1)',
+				},
 			},
-		})
+		)
 		const text = await res.text()
 		if (res.ok()) {
 			// A save that got through must still be removed by the teardown.

@@ -97,6 +97,7 @@ class AuditPackBuilder implements AuditPackBuilderInterface {
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-annotate-scholiq/tasks.md#task-1
 	 */
+	#[\Override]
 	public function build(IUser $user, string $regulationSlug, string $dateFrom, string $dateTo): string {
 		$tenantId = $this->resolveTenantId(user: $user);
 
@@ -152,6 +153,7 @@ class AuditPackBuilder implements AuditPackBuilderInterface {
 	 *
 	 * @spec openspec/specs/compliance-audit/spec.md#requirement-export-audit-ready-zip-per-regulation-and-date-range
 	 */
+	#[\Override]
 	public function isPeriod(string $dateFrom, string $dateTo): bool {
 		return $this->period->parseBound(value: $dateFrom, endOfDay: false) !== null
 			&& $this->period->parseBound(value: $dateTo, endOfDay: true) !== null;
@@ -299,7 +301,7 @@ class AuditPackBuilder implements AuditPackBuilderInterface {
 			return '';
 		}
 
-		fputcsv($handle, ['event_id', 'action', 'object', 'register', 'schema', 'user', 'created']);
+		fputcsv($handle, ['event_id', 'action', 'object', 'register', 'schema', 'user', 'created'], ',', '"', '');
 
 		foreach ($events as $event) {
 			// AuditTrail::jsonSerialize() returns register, schema and object
@@ -314,7 +316,10 @@ class AuditPackBuilder implements AuditPackBuilderInterface {
 					$this->sanitizer->sanitize(value: (string)($event['schema'] ?? '')),
 					$this->sanitizer->sanitize(value: (string)($event['user'] ?? '')),
 					$this->sanitizer->sanitize(value: (string)($event['created'] ?? '')),
-				]
+				],
+				',',
+				'"',
+				''
 			);
 		}
 

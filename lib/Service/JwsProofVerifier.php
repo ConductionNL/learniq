@@ -62,6 +62,7 @@ class JwsProofVerifier implements JwsProofVerifierInterface {
 	 * @spec openspec/specs/certification/spec.md#requirement-the-europass-form-is-checkable-on-the-verification-route
 	 * @spec openspec/specs/certification/spec.md#requirement-rotating-the-signing-key-keeps-earlier-certificates-checkable
 	 */
+	#[\Override]
 	public function verify(array $payload, string $tenantId): bool {
 		$jws = $payload['proof']['jws'] ?? null;
 		if (is_string($jws) === false || $jws === '') {
@@ -73,7 +74,7 @@ class JwsProofVerifier implements JwsProofVerifierInterface {
 			return false;
 		}
 
-		$parsed = DetachedJws::parse(jws: $jws);
+		$parsed = (new DetachedJwsCodec())->parse(jws: $jws);
 
 		return ($parsed !== null && $parsed->verifies(payload: $payload, publicKeyPem: $publicKeyPem) === true);
 	}//end verify()
@@ -132,7 +133,7 @@ class JwsProofVerifier implements JwsProofVerifierInterface {
 	 * @return string|null The kid, or null when the header does not decode or names none.
 	 */
 	private function kidFromHeader(string $headerB64): ?string {
-		$headerJson = DetachedJws::base64UrlDecode(encoded: $headerB64);
+		$headerJson = (new DetachedJwsCodec())->base64UrlDecode(encoded: $headerB64);
 		if ($headerJson === null) {
 			return null;
 		}
@@ -162,7 +163,8 @@ class JwsProofVerifier implements JwsProofVerifierInterface {
 	 *
 	 * @spec openspec/specs/certification/spec.md#requirement-the-europass-form-is-checkable-on-the-verification-route
 	 */
+	#[\Override]
 	public function canonical(array $payload): array {
-		return JcsCanonicaliser::canonicalise(payload: $payload);
+		return (new JcsCanonicaliser())->canonicalise(payload: $payload);
 	}//end canonical()
 }//end class

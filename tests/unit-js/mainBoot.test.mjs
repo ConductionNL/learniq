@@ -42,6 +42,7 @@ export const registerIcons = call('registerIcons')
 export const registerLeafIntegrations = call('registerLeafIntegrations')
 export const registerTranslations = (...a) => globalThis.__boot.registerTranslations(...a)`,
 	'@conduction/nextcloud-vue/src/utils/visibleIfContext.js': 'export const passesContextPredicates = () => true',
+	'@conduction/nextcloud-vue/src/utils/lazyComponent.js': 'export const lazyComponent = (loader, name) => ({ name: \'Lazy\' + name, loader })',
 	'@nextcloud/capabilities': 'export const getCapabilities = () => globalThis.__boot.capabilities',
 	'@nextcloud/initial-state': 'export const loadState = (...a) => globalThis.__boot.loadState(...a)',
 	'@nextcloud/l10n': `export const translate = (app, s) => s

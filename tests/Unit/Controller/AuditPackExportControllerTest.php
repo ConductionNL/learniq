@@ -331,7 +331,7 @@ class AuditPackExportControllerTest extends TestCase {
 
 		$lines = array_values(array_filter(explode("\n", trim($csv))));
 		self::assertCount(2, $lines);
-		$row = str_getcsv($lines[1]);
+		$row = str_getcsv($lines[1], ',', '"', '');
 		self::assertSame('learner-of-a', $row[0]);
 		self::assertSame('BHV herhaling', $row[1]);
 		self::assertSame('nis2', $row[4]);

@@ -43,8 +43,6 @@ declare(strict_types=1);
 namespace OCA\Learniq\Service\CheckIn;
 
 use DateTimeImmutable;
-use DateTimeInterface;
-use DateTimeZone;
 use OCA\Learniq\Kernel\Contracts\CheckInServiceInterface;
 use OCA\Learniq\Service\Portal\PortalOutcome;
 use OCA\Learniq\Support\FindOrNull;
@@ -55,7 +53,6 @@ use OCA\OpenRegister\Service\ObjectService;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IUser;
-use Throwable;
 
 /**
  * Checks and writes one self check-in.
@@ -99,6 +96,7 @@ class CheckInService implements CheckInServiceInterface {
 	 * @spec openspec/specs/attendance/spec.md#scenario-a-learner-scans-the-code-at-the-start-of-the-lesson
 	 * @spec openspec/specs/attendance/spec.md#requirement-a-self-check-in-never-overwrites-a-mark
 	 */
+	#[\Override]
 	public function checkIn(string $windowId, string $code, string $userId, ?string $learnerRef = null, ?IUser $runAs = null): PortalOutcome {
 		$context = $this->context(windowId: $windowId, userId: $userId);
 		if ($context instanceof PortalOutcome) {
@@ -127,7 +125,7 @@ class CheckInService implements CheckInServiceInterface {
 			'status' => $status,
 			'markedVia' => 'self-check-in',
 			'markedBy' => $userId,
-			'markedAt' => $this->now()->format(DateTimeInterface::ATOM),
+			'markedAt' => $this->now()->format(DATE_ATOM),
 			'tenant_id' => (string)($window['tenant_id'] ?? ($session['tenant_id'] ?? '')),
 		];
 
@@ -161,6 +159,7 @@ class CheckInService implements CheckInServiceInterface {
 	 *
 	 * @spec openspec/specs/attendance/spec.md#requirement-a-learner-checks-in-with-the-code
 	 */
+	#[\Override]
 	public function checkInWithCode(string $code, string $userId, ?string $learnerRef = null, ?IUser $runAs = null): PortalOutcome {
 		foreach ($this->openWindows() as $window) {
 			$windowId = (string)$window['id'];
@@ -182,6 +181,7 @@ class CheckInService implements CheckInServiceInterface {
 	 *
 	 * @spec openspec/specs/attendance/spec.md#requirement-a-learner-checks-in-with-the-code
 	 */
+	#[\Override]
 	public function openFor(string $userId): array {
 		$open = [];
 		foreach ($this->openWindows() as $window) {
@@ -234,6 +234,7 @@ class CheckInService implements CheckInServiceInterface {
 	 *
 	 * @spec openspec/specs/attendance/spec.md#requirement-a-learner-checks-in-with-the-code
 	 */
+	#[\Override]
 	public function show(string $windowId, string $userId): PortalOutcome {
 		$context = $this->context(windowId: $windowId, userId: $userId);
 		if ($context instanceof PortalOutcome) {
@@ -422,7 +423,7 @@ class CheckInService implements CheckInServiceInterface {
 	 * @return DateTimeImmutable
 	 */
 	private function now(): DateTimeImmutable {
-		return (new DateTimeImmutable('@' . $this->time->getTime()))->setTimezone(new DateTimeZone('UTC'));
+		return new DateTimeImmutable('@' . $this->time->getTime());
 	}//end now()
 
 	/**
@@ -437,10 +438,11 @@ class CheckInService implements CheckInServiceInterface {
 			return null;
 		}
 
-		try {
-			return new DateTimeImmutable($value);
-		} catch (Throwable) {
+		$parsed = strtotime($value);
+		if ($parsed === false) {
 			return null;
 		}
+
+		return new DateTimeImmutable('@' . $parsed);
 	}//end date()
 }//end class

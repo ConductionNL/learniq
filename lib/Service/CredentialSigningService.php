@@ -81,7 +81,7 @@ class CredentialSigningService implements CredentialSigningServiceInterface {
 		$object = &$transitionContext['object'];
 
 		$tenantId = $object['tenant_id'] ?? '';
-		if (($object['learnerId'] ?? '') === '' || $tenantId === '' || self::isMigrated(credential: $object) === true) {
+		if (($object['learnerId'] ?? '') === '' || $tenantId === '' || (new CredentialOrigin())->isMigrated(credential: $object) === true) {
 			return false;
 		}
 
@@ -101,21 +101,6 @@ class CredentialSigningService implements CredentialSigningServiceInterface {
 
 		return true;
 	}//end check()
-
-	/**
-	 * Whether a credential was taken over from the previous system. Learniq
-	 * did not issue it, so it never gets a learniq signature
-	 * (credentials-migrate-with-validity design D2).
-	 *
-	 * @param array<string,mixed> $credential The Credential data.
-	 *
-	 * @return bool
-	 *
-	 * @spec openspec/specs/certification/spec.md#requirement-a-migrated-certificate-keeps-its-dates-and-is-not-signed-as-learniqs-own
-	 */
-	public static function isMigrated(array $credential): bool {
-		return (($credential['source'] ?? null) === 'migrated');
-	}//end isMigrated()
 
 	/**
 	 * The fields signing stamps on a credential: its signed Open Badges
@@ -231,6 +216,7 @@ class CredentialSigningService implements CredentialSigningServiceInterface {
 	 *
 	 * @spec openspec/specs/certification/spec.md#requirement-an-issued-certificate-carries-a-signed-europass-form
 	 */
+	#[\Override]
 	public function sign(array $credential): ?array {
 		if ((string)($credential['id'] ?? '') === '') {
 			$credential['id'] = $this->newCredentialId();

@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -14,6 +14,7 @@
  *
  * @spec openspec/specs/assignments/spec.md
  */
+
 import type { TempUser } from './live-fixtures.ts'
 
 import { expect, test } from './fixtures.ts'
@@ -42,9 +43,12 @@ test.describe('assignments: the peer feedback summary on a pupil submission', ()
 	 */
 	async function transition(id: string, action: string): Promise<void> {
 		const api = await fx.api()
-		const res = await api.post(`/index.php/apps/openregister/api/objects/${id}/transition`, {
-			data: { action },
-		})
+		const res = await api.post(
+			`/index.php/apps/openregister/api/objects/${id}/transition`,
+			{
+				data: { action },
+			},
+		)
 		expect(res.ok(), `${action} on ${id}: ${await res.text()}`).toBe(true)
 	}
 
@@ -55,7 +59,11 @@ test.describe('assignments: the peer feedback summary on a pupil submission', ()
 	 * @param submissionId The submission.
 	 * @param release Whether the teacher releases them.
 	 */
-	async function reviews(assignmentId: string, submissionId: string, release: boolean): Promise<void> {
+	async function reviews(
+		assignmentId: string,
+		submissionId: string,
+		release: boolean,
+	): Promise<void> {
 		for (const [reviewerId, score, comments] of [
 			[reviewerA, 8, 'Sterke opening, het slot mag scherper.'],
 			[reviewerB, 7, 'Goede argumenten, let op de bronnen.'],
@@ -64,7 +72,9 @@ test.describe('assignments: the peer feedback summary on a pupil submission', ()
 				assignmentId,
 				submissionId,
 				reviewerId,
-				rubricScores: [{ criterionId: 'structuur', levelId: 'goed', points: score }],
+				rubricScores: [
+					{ criterionId: 'structuur', levelId: 'goed', points: score },
+				],
 				totalScore: score,
 				comments,
 			})
@@ -99,19 +109,20 @@ test.describe('assignments: the peer feedback summary on a pupil submission', ()
 			learnerIds: [pupil.id, reviewerA, reviewerB],
 			teacherIds: [],
 		})
-		const assignment = (title: string) => fx.object('assignment', {
-			title,
-			maxPoints: 10,
-			courseId,
-			cohortId,
-			rubricId,
-			dueAt: '2099-03-14T17:00:00Z',
-			peerReviewEnabled: true,
-			peerReviewAllocationStrategy: 'manual',
-			peerReviewersPerSubmission: 2,
-			peerReviewAnonymity: 'blind',
-			lifecycle: 'published',
-		})
+		const assignment = (title: string) =>
+			fx.object('assignment', {
+				title,
+				maxPoints: 10,
+				courseId,
+				cohortId,
+				rubricId,
+				dueAt: '2099-03-14T17:00:00Z',
+				peerReviewEnabled: true,
+				peerReviewAllocationStrategy: 'manual',
+				peerReviewersPerSubmission: 2,
+				peerReviewAnonymity: 'blind',
+				lifecycle: 'published',
+			})
 		pendingAssignment = await assignment(`Betoog nog niet vrijgegeven ${run}`)
 		releasedAssignment = await assignment(`Betoog vrijgegeven ${run}`)
 		pendingSubmission = await fx.object('submission', {
@@ -139,22 +150,36 @@ test.describe('assignments: the peer feedback summary on a pupil submission', ()
 	})
 
 	// @e2e assignments::nothing-released-yet
-	test('with no review released the pupil reads that nothing is released yet', async ({ browser }) => {
+	test('with no review released the pupil reads that nothing is released yet', async ({
+		browser,
+	}) => {
 		const page = await signInAs(browser, pupil)
 		try {
-			await page.goto(`${APP}/assignments/${pendingAssignment}/submissions/${pendingSubmission}`, {
-				waitUntil: 'domcontentloaded',
-			})
-			const content = page.locator('#app-content-vue, #content-vue, main').first()
+			await page.goto(
+				`${APP}/assignments/${pendingAssignment}/submissions/${pendingSubmission}`,
+				{
+					waitUntil: 'domcontentloaded',
+				},
+			)
+			const content = page
+				.locator('#app-content-vue, #content-vue, main')
+				.first()
 			await expect(content).toContainText('Peer feedback', { timeout: 60_000 })
-			await expect(content).toContainText('No peer feedback released yet', { timeout: 60_000 })
+			await expect(content).toContainText('No peer feedback released yet', {
+				timeout: 60_000,
+			})
 			await expect(content).not.toContainText('Average score')
 
 			// Control: the released submission's panel shows the summary, without a reviewer.
-			await page.goto(`${APP}/assignments/${releasedAssignment}/submissions/${releasedSubmission}`, {
-				waitUntil: 'domcontentloaded',
+			await page.goto(
+				`${APP}/assignments/${releasedAssignment}/submissions/${releasedSubmission}`,
+				{
+					waitUntil: 'domcontentloaded',
+				},
+			)
+			await expect(content).toContainText('Average score 7.5', {
+				timeout: 60_000,
 			})
-			await expect(content).toContainText('Average score 7.5', { timeout: 60_000 })
 			await expect(content).toContainText('2 released reviews')
 			await expect(content).not.toContainText('No peer feedback released yet')
 			for (const reviewer of [reviewerA, reviewerB]) {

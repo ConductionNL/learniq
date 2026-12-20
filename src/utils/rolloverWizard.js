@@ -1,4 +1,4 @@
-/**
+/*!
  * The school-year rollover wizard's actions, kept out of the view so a Node
  * test can run them.
  *
@@ -25,7 +25,11 @@ export const COHORT_ACTIONS = ['promote', 'graduate', 'dissolve']
  * @spec openspec/specs/school-year-rollover/spec.md#requirement-execution-must-promote-by-creating-new-cohorts-and-archiving-old-ones
  */
 export function actionOptions(t) {
-	const labels = { promote: t('Promote'), graduate: t('Graduate'), dissolve: t('Dissolve') }
+	const labels = {
+		promote: t('Promote'),
+		graduate: t('Graduate'),
+		dissolve: t('Dissolve'),
+	}
 	return COHORT_ACTIONS.map((id) => ({ id, label: labels[id] }))
 }
 
@@ -51,7 +55,11 @@ export function transitionUrl(planId) {
 export function refusal(error, fallback) {
 	const data = error?.response?.data
 	for (const key of ['message', 'error']) {
-		if (typeof data?.[key] === 'string' && data[key].trim() !== '' && data[key].length <= 400) {
+		if (
+			typeof data?.[key] === 'string'
+			&& data[key].trim() !== ''
+			&& data[key].length <= 400
+		) {
 			return data[key].trim()
 		}
 	}
@@ -70,10 +78,13 @@ export function refusal(error, fallback) {
  * @spec openspec/specs/school-year-rollover/spec.md#requirement-execution-must-promote-by-creating-new-cohorts-and-archiving-old-ones
  */
 export async function executeRollover(plan, { confirm, post, t }) {
-	const question = t('Run the rollover from {from} to {to}? It creates the new groups and moves the enrolments. You cannot undo it.', {
-		from: plan.fromAcademicYear || '?',
-		to: plan.toAcademicYear || '?',
-	})
+	const question = t(
+		'Run the rollover from {from} to {to}? It creates the new groups and moves the enrolments. You cannot undo it.',
+		{
+			from: plan.fromAcademicYear || '?',
+			to: plan.toAcademicYear || '?',
+		},
+	)
 	// Closing the question rejects in some @nextcloud/dialogs versions; that is a no.
 	const confirmed = await Promise.resolve()
 		.then(() => confirm(question))
@@ -83,8 +94,16 @@ export async function executeRollover(plan, { confirm, post, t }) {
 	}
 	try {
 		await post(transitionUrl(plan.id), { action: 'execute' })
-		return { status: 'started', message: t('The rollover runs now. You get a notification when it is done.') }
+		return {
+			status: 'started',
+			message: t(
+				'The rollover runs now. You get a notification when it is done.',
+			),
+		}
 	} catch (error) {
-		return { status: 'failed', message: refusal(error, t('The rollover did not start.')) }
+		return {
+			status: 'failed',
+			message: refusal(error, t('The rollover did not start.')),
+		}
 	}
 }

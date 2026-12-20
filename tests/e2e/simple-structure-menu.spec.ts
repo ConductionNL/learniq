@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
@@ -45,7 +45,14 @@ const MAIN = [
 ]
 
 /** Entries the full structure nests under Learning and People, and the teaching entries an administrator no longer has. */
-const NESTED = ['Courses', 'Assignments', 'RollCallMenu', 'Enrolments', 'GroupLearning', 'GroupsSimple']
+const NESTED = [
+	'Courses',
+	'Assignments',
+	'RollCallMenu',
+	'Enrolments',
+	'GroupLearning',
+	'GroupsSimple',
+]
 
 /**
  * The CSRF token for a write.
@@ -190,7 +197,9 @@ test.describe('The simple structure', () => {
 		await expect(
 			page.getByRole('group', { name: 'today-role-tiles' }),
 		).toBeVisible({ timeout: 60_000 })
-		await expect(page.getByRole('group', { name: 'today-lessons' })).toHaveCount(0)
+		await expect(page.getByRole('group', { name: 'today-lessons' })).toHaveCount(
+			0,
+		)
 
 		// The role dashboards are one card away.
 		await page

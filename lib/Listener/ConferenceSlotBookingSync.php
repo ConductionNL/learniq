@@ -48,14 +48,11 @@ declare(strict_types=1);
 
 namespace OCA\Learniq\Listener;
 
-use DateTimeImmutable;
-use DateTimeInterface;
 use OCA\Learniq\Kernel\Contracts\ListenerSchemaResolverInterface;
 use OCA\Learniq\Service\ConferenceBookingMode;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Service\ObjectService;
@@ -73,6 +70,8 @@ use Throwable;
  * @spec openspec/changes/direct-conference-booking/specs/parent-conferences/spec.md
  */
 class ConferenceSlotBookingSync implements IEventListener {
+
+	use ListenerReads;
 
 	private const REGISTER = 'learniq';
 
@@ -149,6 +148,7 @@ class ConferenceSlotBookingSync implements IEventListener {
 	 *
 	 * @spec openspec/changes/direct-conference-booking/specs/parent-conferences/spec.md
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectUpdatingEvent) {
 			if ($event->isPropagationStopped() === false) {
@@ -196,7 +196,7 @@ class ConferenceSlotBookingSync implements IEventListener {
 	 */
 	private static function stampAcknowledged(ObjectUpdatingEvent $event): void {
 		$event->setModifiedData(
-			array_merge($event->getModifiedData(), ['acknowledgedAt' => (new DateTimeImmutable())->format(DateTimeInterface::ATOM)])
+			array_merge($event->getModifiedData(), ['acknowledgedAt' => date(DATE_ATOM)])
 		);
 	}//end stampAcknowledged()
 
@@ -429,20 +429,6 @@ class ConferenceSlotBookingSync implements IEventListener {
 	 * @return array<string, mixed>|null
 	 */
 	private function row(string $id, string $schema): ?array {
-		if ($id === '') {
-			return null;
-		}
-
-		$object = $this->objectService->find(
-			id: $id,
-			options: new ObjectFindOptions(register: self::REGISTER, schema: $schema),
-			_rbac: false,
-			_multitenancy: false
-		);
-		if ($object === null) {
-			return null;
-		}
-
-		return $object->jsonSerialize();
+		return $this->findRowAsSystem(register: self::REGISTER, schema: $schema, id: $id);
 	}//end row()
 }//end class

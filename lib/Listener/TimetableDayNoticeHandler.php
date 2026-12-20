@@ -88,6 +88,7 @@ class TimetableDayNoticeHandler implements IEventListener {
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-pupil-reads-the-changes-to-her-timetable-of-a-day
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		$session = $this->sessionOf(event: $event);
 		if ($session === null) {
@@ -95,7 +96,7 @@ class TimetableDayNoticeHandler implements IEventListener {
 		}
 
 		$cohortId = (string) ($session['cohortId'] ?? '');
-		$day = TimetableDayNotice::dayOf(startsAt: ($session['startsAt'] ?? null));
+		$day = (new TimetableDayNotice())->dayOf(startsAt: ($session['startsAt'] ?? null));
 		if ($cohortId === '' || $day === '') {
 			return;
 		}
@@ -189,7 +190,7 @@ class TimetableDayNoticeHandler implements IEventListener {
 	public static function messages(array $lessons, string $day): array {
 		$carrier = null;
 		foreach ($lessons as $index => $lesson) {
-			if (TimetableDayNotice::isChanged(session: $lesson) === false) {
+			if ((new TimetableDayNotice())->isChanged(session: $lesson) === false) {
 				continue;
 			}
 
@@ -207,8 +208,8 @@ class TimetableDayNoticeHandler implements IEventListener {
 
 		if ($carrier !== null) {
 			$messages[$carrier] = [
-				'noticeSubject' => TimetableDayNotice::subject(day: $day),
-				'noticeText' => TimetableDayNotice::text(sessions: $lessons),
+				'noticeSubject' => (new TimetableDayNotice())->subject(day: $day),
+				'noticeText' => (new TimetableDayNotice())->text(sessions: $lessons),
 				'senderLine' => TimetableDayNotice::SENDER,
 				'pupilNotice' => true,
 			];
@@ -264,7 +265,7 @@ class TimetableDayNoticeHandler implements IEventListener {
 				$object = $object->jsonSerialize();
 			}
 
-			if (($object['cohortId'] ?? null) === $cohortId && TimetableDayNotice::dayOf(startsAt: ($object['startsAt'] ?? null)) === $day) {
+			if (($object['cohortId'] ?? null) === $cohortId && (new TimetableDayNotice())->dayOf(startsAt: ($object['startsAt'] ?? null)) === $day) {
 				$lessons[] = $object;
 			}
 		}

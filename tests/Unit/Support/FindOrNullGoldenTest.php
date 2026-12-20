@@ -98,6 +98,8 @@ use OCA\Learniq\Tests\Support\LegacyObjectArgs;
  * @uses   \OCA\Learniq\Support\ResultArrays
  * @uses   \OCA\Learniq\Support\SerialisedRow
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Learniq\Listener\ListenerReads::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Learniq\Listener\ListenerObjectAccess::class)]
 class FindOrNullGoldenTest extends TestCase {
 
 	private const GOLDEN = __DIR__ . '/golden/FindOrNull.json';
@@ -118,7 +120,7 @@ class FindOrNullGoldenTest extends TestCase {
 			'ComplianceRollupController::assignRegulation' => [ComplianceRollupController::class, 'assignRegulation', ['id' => self::ID]],
 			'CredentialEuropassController::read' => [CredentialEuropassController::class, 'read', $byId],
 			'LeaderboardController::fetchObject' => [LeaderboardController::class, 'fetchObject', $byId],
-			'LessonNextStepController::read' => [LessonNextStepController::class, 'read', $byId],
+			'LessonNextStepController::resolveObject' => [LessonNextStepController::class, 'resolveObject', $byId],
 			'LessonReleaseController::resolveObject' => [LessonReleaseController::class, 'resolveObject', $byId],
 			'PeerReviewController::fetchObject' => [PeerReviewController::class, 'fetchObject', $byId],
 			'SubmissionMarkController::read' => [SubmissionMarkController::class, 'read', $byId],

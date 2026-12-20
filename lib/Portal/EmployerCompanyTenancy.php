@@ -110,6 +110,7 @@ class EmployerCompanyTenancy implements EmployerCompanyTenancyInterface {
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-an-employer-books-places-and-names-her-participants
 	 */
+	#[\Override]
 	public function holds(string $organisationRef, string $organisation): bool {
 		return $this->verdict(organisationRef: $organisationRef, organisation: $organisation) === self::HOLDS;
 	}//end holds()
@@ -124,6 +125,7 @@ class EmployerCompanyTenancy implements EmployerCompanyTenancyInterface {
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-an-employer-books-places-and-names-her-participants
 	 */
+	#[\Override]
 	public function verdict(string $organisationRef, string $organisation): string {
 		return $this->verdictFor(row: [self::SCHEMA, trim($organisationRef)], organisation: $organisation);
 	}//end verdict()
@@ -138,6 +140,7 @@ class EmployerCompanyTenancy implements EmployerCompanyTenancyInterface {
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-an-employer-books-places-and-names-her-participants
 	 */
+	#[\Override]
 	public function holdsLocation(string $locationRef, string $organisation): bool {
 		return $this->verdictFor(row: [self::LOCATION_SCHEMA, trim($locationRef)], organisation: $organisation) === self::HOLDS;
 	}//end holdsLocation()

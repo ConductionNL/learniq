@@ -41,7 +41,9 @@
 			@confirm="submit"
 			@close="leave">
 			<template #file-sources="{ addFiles }">
-				<NcButton class="submit-work__my-files" @click="chooseFromMyFiles(addFiles)">
+				<NcButton
+					class="submit-work__my-files"
+					@click="chooseFromMyFiles(addFiles)">
 					{{ t('learniq', 'Choose from my files') }}
 				</NcButton>
 				<NcNoteCard v-if="pickError" type="error">
@@ -145,10 +147,16 @@ export default {
 			this.pickError = ''
 			let paths
 			try {
-				paths = await getFilePickerBuilder(this.t('learniq', 'Choose your work'))
+				paths = await getFilePickerBuilder(
+					this.t('learniq', 'Choose your work'),
+				)
 					.setMultiSelect(true)
 					.allowDirectories(false)
-					.addButton({ label: this.t('learniq', 'Add to my hand-in'), type: 'primary', callback: () => {} })
+					.addButton({
+						label: this.t('learniq', 'Add to my hand-in'),
+						type: 'primary',
+						callback: () => {},
+					})
 					.build()
 					.pick()
 			} catch {
@@ -164,7 +172,10 @@ export default {
 				})
 				addFiles(files)
 			} catch {
-				this.pickError = this.t('learniq', 'This file could not be read from your files.')
+				this.pickError = this.t(
+					'learniq',
+					'This file could not be read from your files.',
+				)
 			}
 		},
 

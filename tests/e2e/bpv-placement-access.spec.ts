@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -14,6 +14,7 @@
  *
  * @spec openspec/specs/bpv/spec.md
  */
+
 import type { APIRequestContext, Page } from '@playwright/test'
 import type { TempUser } from './live-fixtures.ts'
 
@@ -46,7 +47,9 @@ async function firstId(api: APIRequestContext, slug: string): Promise<string> {
  */
 async function openPlacements(page: Page): Promise<void> {
 	await page.goto(`${APP}/bpv/placements`, { waitUntil: 'domcontentloaded' })
-	await expect(page.getByRole('heading', { name: 'BPV placements' }).first()).toBeVisible({
+	await expect(
+		page.getByRole('heading', { name: 'BPV placements' }).first(),
+	).toBeVisible({
 		timeout: 60_000,
 	})
 }
@@ -83,7 +86,11 @@ test.describe('bpv: placement and supervisor access in the browser', () => {
 			})
 		// The coach's and the learner's own placement, and one of somebody else.
 		coachPlacement = await placement('eigen', learner.id, coach.id)
-		otherPlacement = await placement('ander', `ander-${run}`, `andere-coach-${run}`)
+		otherPlacement = await placement(
+			'ander',
+			`ander-${run}`,
+			`andere-coach-${run}`,
+		)
 		await fx.object('praktijkopleider', {
 			givenName: 'Karin',
 			familyName: `de Wit ${run}`,
@@ -99,13 +106,20 @@ test.describe('bpv: placement and supervisor access in the browser', () => {
 	})
 
 	// @e2e bpv::a-coordinator-only-stagecordinator-sees-the-placements
-	test('a coordinator-only stagecoördinator sees the placements', async ({ browser }) => {
+	test('a coordinator-only stagecoördinator sees the placements', async ({
+		browser,
+	}) => {
 		const page = await signInAs(browser, coordinator)
 		try {
 			await openPlacements(page)
-			await page.getByPlaceholder(/Search/).first().fill(run)
+			await page
+				.getByPlaceholder(/Search/)
+				.first()
+				.fill(run)
 			for (const who of ['eigen', 'ander']) {
-				await expect(page.locator('tbody tr').filter({ hasText: companyOf(who) })).toHaveCount(1, {
+				await expect(
+					page.locator('tbody tr').filter({ hasText: companyOf(who) }),
+				).toHaveCount(1, {
 					timeout: 60_000,
 				})
 			}
@@ -120,20 +134,38 @@ test.describe('bpv: placement and supervisor access in the browser', () => {
 	}) => {
 		const page = await signInAs(browser, coach)
 		try {
-			await page.goto(`${APP}/bpv/placements/${coachPlacement}`, { waitUntil: 'domcontentloaded' })
-			await expect(page.getByText(`${companyOf('eigen')}, KvK 11223344`).first()).toBeVisible({
+			await page.goto(`${APP}/bpv/placements/${coachPlacement}`, {
+				waitUntil: 'domcontentloaded',
+			})
+			await expect(
+				page.getByText(`${companyOf('eigen')}, KvK 11223344`).first(),
+			).toBeVisible({
 				timeout: 60_000,
 			})
 
 			await openPlacements(page)
-			await expect(page.locator('tbody tr').filter({ hasText: companyOf('eigen') })).toHaveCount(1, {
+			await expect(
+				page.locator('tbody tr').filter({ hasText: companyOf('eigen') }),
+			).toHaveCount(1, {
 				timeout: 60_000,
 			})
 			const listed = await page.locator('tbody tr').allTextContents()
-			expect(listed.some((row) => row.includes(companyOf('ander')))).toBe(false)
+			expect(listed.some((row) => row.includes(companyOf('ander')))).toBe(
+				false,
+			)
 
-			await page.goto(`${APP}/bpv/placements/${otherPlacement}`, { waitUntil: 'domcontentloaded' })
-			await page.waitForLoadState('networkidle').catch(() => {})
+			// Judge the absence after the page's read of the placement answered.
+			const placementRead = page.waitForResponse(
+				(response) =>
+					response.request().method() === 'GET'
+					&& response.url().includes('/api/')
+					&& response.url().includes(otherPlacement),
+				{ timeout: 60_000 },
+			)
+			await page.goto(`${APP}/bpv/placements/${otherPlacement}`, {
+				waitUntil: 'domcontentloaded',
+			})
+			await placementRead
 			await expect(page.getByText(companyOf('ander'))).toHaveCount(0)
 		} finally {
 			await page.context().close()
@@ -145,18 +177,24 @@ test.describe('bpv: placement and supervisor access in the browser', () => {
 		const page = await signInAs(browser, learner)
 		try {
 			await openPlacements(page)
-			await expect(page.locator('tbody tr').filter({ hasText: companyOf('eigen') })).toHaveCount(1, {
+			await expect(
+				page.locator('tbody tr').filter({ hasText: companyOf('eigen') }),
+			).toHaveCount(1, {
 				timeout: 60_000,
 			})
 			const listed = await page.locator('tbody tr').allTextContents()
-			expect(listed.some((row) => row.includes(companyOf('ander')))).toBe(false)
+			expect(listed.some((row) => row.includes(companyOf('ander')))).toBe(
+				false,
+			)
 		} finally {
 			await page.context().close()
 		}
 	})
 
 	// @e2e bpv::a-learner-cannot-read-supervisor-contact-details
-	test('the learner finds no supervisor on the Praktijkopleiders list', async ({ browser }) => {
+	test('the learner finds no supervisor on the Praktijkopleiders list', async ({
+		browser,
+	}) => {
 		// She exists: the admin reads her by her address.
 		const api = await fx.api()
 		const stored = await api.get(
@@ -166,12 +204,20 @@ test.describe('bpv: placement and supervisor access in the browser', () => {
 
 		const page = await signInAs(browser, learner)
 		try {
-			await page.goto(`${APP}/bpv/praktijkopleiders`, { waitUntil: 'domcontentloaded' })
-			await expect(page.getByRole('heading', { name: 'Praktijkopleiders' }).first()).toBeVisible({
+			await page.goto(`${APP}/bpv/praktijkopleiders`, {
+				waitUntil: 'domcontentloaded',
+			})
+			await expect(
+				page.getByRole('heading', { name: 'Praktijkopleiders' }).first(),
+			).toBeVisible({
 				timeout: 60_000,
 			})
-			await expect(page.getByText('No items found').first()).toBeVisible({ timeout: 60_000 })
-			await expect(page.getByText(`karin.dewit.${run}@leerbedrijf.example`)).toHaveCount(0)
+			await expect(page.getByText('No items found').first()).toBeVisible({
+				timeout: 60_000,
+			})
+			await expect(
+				page.getByText(`karin.dewit.${run}@leerbedrijf.example`),
+			).toHaveCount(0)
 			await expect(page.getByText(`de Wit ${run}`)).toHaveCount(0)
 		} finally {
 			await page.context().close()
