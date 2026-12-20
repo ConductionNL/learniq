@@ -172,7 +172,9 @@ class EntitlementPaymentSettledGuardTest extends TestCase {
 	 * @return void
 	 */
 	public function testWithoutShillinqTheGuardFailsClosed(): void {
-		self::assertDenied($this->makeGuard(request: $this->request(), installed: false)->check($this->entitlement(), 'grant', 'admin'));
+		$verdict = $this->makeGuard(request: $this->request(), installed: false)->check($this->entitlement(), 'grant', 'admin');
+		self::assertDenied($verdict);
+		self::assertStringContainsString('Payments run through shillinq', (string)$verdict->getMessage());
 		self::assertSame([], $this->finds);
 	}//end testWithoutShillinqTheGuardFailsClosed()
 
