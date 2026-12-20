@@ -361,17 +361,8 @@ class CredentialIssuanceHandler implements IEventListener {
 			return false;
 		}
 
-		$existing = $this->objectService->findAll(
-			[
-				'filters' => [
-					'register' => self::LEARNIQ_REGISTER,
-					'schema' => 'credential',
-					'enrolmentId' => $enrolmentId,
-					'source' => 'auto',
-				],
-				'limit' => 1,
-			]
-		);
+		$filters  = ['register' => self::LEARNIQ_REGISTER, 'schema' => 'credential', 'enrolmentId' => $enrolmentId, 'source' => 'auto'];
+		$existing = $this->objectService->findAll(['filters' => $filters, 'limit' => 1]);
 
 		return (empty($existing) === false);
 	}//end credentialAlreadyIssued()

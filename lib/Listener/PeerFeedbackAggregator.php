@@ -220,16 +220,8 @@ class PeerFeedbackAggregator implements IEventListener {
 	 * @return array<int,array<string,mixed>>
 	 */
 	private function fetchReleasedReviews(string $submissionId): array {
-		$results = $this->objectService->findAll(
-			[
-				'filters' => [
-					'register' => self::LEARNIQ_REGISTER,
-					'schema' => self::PEER_REVIEW_SCHEMA,
-					'submissionId' => $submissionId,
-					'lifecycle' => 'released',
-				],
-			]
-		);
+		$filters = ['register' => self::LEARNIQ_REGISTER, 'schema' => self::PEER_REVIEW_SCHEMA, 'submissionId' => $submissionId, 'lifecycle' => 'released'];
+		$results = $this->objectService->findAll(['filters' => $filters]);
 
 		$reviews = [];
 		foreach ($results as $result) {

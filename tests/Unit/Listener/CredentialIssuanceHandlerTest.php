@@ -830,7 +830,8 @@ class CredentialIssuanceHandlerTest extends TestCase {
 					return $rows;
 				}
 
-				if ($this->alreadyIssued === true && ($filters['schema'] ?? null) === 'credential') {
+				// Only an automatically issued credential of the enrolment counts.
+				if ($this->alreadyIssued === true && ($filters['schema'] ?? null) === 'credential' && ($filters['source'] ?? null) === 'auto') {
 					return [OrEntityFactory::make(['id' => 'cred-earlier', 'enrolmentId' => ($filters['enrolmentId'] ?? null)], 'credential')];
 				}
 
