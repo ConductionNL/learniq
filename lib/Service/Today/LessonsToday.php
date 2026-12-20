@@ -82,18 +82,38 @@ final class LessonsToday {
 	 */
 	public function rows(array $groups, string $uid, DateTimeImmutable $now, array $tests=[]): array {
 		$zone    = $now->getTimezone();
+		$lessons = self::herLessons(groups: $groups, uid: $uid);
+		$hours   = self::sessionPerHour(groups: $groups);
+		$nextId  = self::nextLessonId(lessons: $lessons, now: $now);
+		$rows    = [];
+		$before  = null;
+		foreach ($lessons as $lesson) {
+			$hour = self::hourOf(session: $lesson['session']);
+			foreach (self::freeHours(before: $before, hour: $hour) as $free) {
+				$rows[] = $this->freeRow(hour: $free, slot: ($hours[$free] ?? []), zone: $zone);
+			}
+
+			$rows[] = $this->lessonRow(lesson: $lesson, nextId: $nextId, now: $now, tests: $tests);
+			$before = ($hour ?? $before);
+		}
+
+		return $rows;
+	}//end rows()
+
+	/**
+	 * Her lessons of the groups, in order of start.
+	 *
+	 * @param list<array<string, mixed>> $groups The groups of today.
+	 * @param string                     $uid    The teacher.
+	 *
+	 * @return list<array{session: array<string, mixed>, group: array<string, mixed>}>
+	 */
+	private static function herLessons(array $groups, string $uid): array {
 		$lessons = [];
-		$hours   = [];
 		foreach ($groups as $group) {
 			foreach ((array)($group['sessions'] ?? []) as $session) {
-				$session = (array)$session;
-				$hour    = self::hourOf(session: $session);
-				if ($hour !== null && isset($hours[$hour]) === false) {
-					$hours[$hour] = $session;
-				}
-
-				if (self::isHers(session: $session, group: (array)$group, uid: $uid) === true) {
-					$lessons[] = ['session' => $session, 'group' => (array)$group];
+				if (self::isHers(session: (array)$session, group: (array)$group, uid: $uid) === true) {
+					$lessons[] = ['session' => (array)$session, 'group' => (array)$group];
 				}
 			}
 		}
@@ -103,25 +123,45 @@ final class LessonsToday {
 			static fn (array $one, array $two): int => strcmp((string)($one['session']['startsAt'] ?? ''), (string)($two['session']['startsAt'] ?? ''))
 		);
 
-		$nextId = self::nextLessonId(lessons: $lessons, now: $now);
-		$rows   = [];
-		$before = null;
-		foreach ($lessons as $lesson) {
-			$hour = self::hourOf(session: $lesson['session']);
-			if ($before !== null && $hour !== null) {
-				for ($free = $before + 1; $free < $hour; $free++) {
-					$rows[] = $this->freeRow(hour: $free, slot: ($hours[$free] ?? []), zone: $zone);
-				}
-			}
+		return $lessons;
+	}//end herLessons()
 
-			$rows[] = $this->lessonRow(lesson: $lesson, nextId: $nextId, now: $now, tests: $tests);
-			if ($hour !== null) {
-				$before = $hour;
+	/**
+	 * The first session of the groups at each lesson hour, to read the time of a free hour from.
+	 *
+	 * @param list<array<string, mixed>> $groups The groups of today.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private static function sessionPerHour(array $groups): array {
+		$hours = [];
+		foreach ($groups as $group) {
+			foreach ((array)($group['sessions'] ?? []) as $session) {
+				$hour = self::hourOf(session: (array)$session);
+				if ($hour !== null && isset($hours[$hour]) === false) {
+					$hours[$hour] = (array)$session;
+				}
 			}
 		}
 
-		return $rows;
-	}//end rows()
+		return $hours;
+	}//end sessionPerHour()
+
+	/**
+	 * The lesson hours between the previous lesson and this one.
+	 *
+	 * @param int|null $before The hour of the previous lesson, or null for the first.
+	 * @param int|null $hour   The hour of this lesson, or null when it has none.
+	 *
+	 * @return list<int>
+	 */
+	private static function freeHours(?int $before, ?int $hour): array {
+		if ($before === null || $hour === null || ($hour - $before) < 2) {
+			return [];
+		}
+
+		return range(($before + 1), ($hour - 1));
+	}//end freeHours()
 
 	/**
 	 * The saved marks of one lesson by kind.
