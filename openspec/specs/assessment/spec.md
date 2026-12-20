@@ -406,6 +406,8 @@ can reconstruct exactly what the learner saw independent of later edits to the `
 `Item` objects.
 
 #### Scenario: The drawn snapshot survives a later edit to the source Assessment
+
+<!-- @e2e exclude covered by AssessmentDrawResolverTest::testALaterUpdateEventLeavesTheDrawnSnapshotAlone (phpunit) -->
 - **GIVEN** a learner's `AssessmentResult` with a populated `drawnItemRefs`
 - **WHEN** the parent `Assessment`'s `itemRefs` or `itemPoolConfig` is edited afterward
 - **THEN** the existing `AssessmentResult.drawnItemRefs` is unchanged

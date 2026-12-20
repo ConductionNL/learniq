@@ -203,6 +203,8 @@ of the finding.
 
 #### Scenario: A langdurig-relatief-verzuim flag is classified distinctly from a routine signal
 
+<!-- @e2e exclude covered by AttendanceFlagKindTest::testALangdurigRelatiefVerzuimFlagIsItsOwnKind (phpunit) -->
+
 - **GIVEN** an `AttendanceThreshold` crossing that represents a langdurig relatief verzuim case
 - **WHEN** the resulting `AttendanceFlag` is created with `flagKind: "langdurig-relatief-verzuim"`
 - **THEN** it is distinguishable from a routine `signal-verzuim` flag by that field alone
