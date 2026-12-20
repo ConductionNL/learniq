@@ -128,6 +128,8 @@ collapse into "delivered after the deadline has passed".
 
 #### Scenario: Settings panel surfaces the quiet-hours control
 
+<!-- @e2e exclude covered by tests/unit-js/quietHoursInSettings.test.mjs 'the app shell turns the quiet-hours block on' (node unit test, npm run test:js-unit) -->
+
 - **GIVEN** a user opens the scholiq notification settings panel
 - **WHEN** the panel loads
 - **THEN** it shows both the existing per-notification enable/disable toggles and a quiet-hours /
@@ -135,6 +137,8 @@ collapse into "delivered after the deadline has passed".
 - **AND** saving either writes through OpenRegister's preference API, with no scholiq-local persistence
 
 #### Scenario: Deadline reminder lead time survives quiet-hours deferral
+
+<!-- @e2e exclude covered by tests/Unit/Register/MandatoryTrainingNotificationsTest.php 'testTheLearnerIsRemindedThreeDaysBeforeTheDueDate' (phpunit) -->
 
 - **GIVEN** `Enrolment.dueReminder` is declared with a lead time sized so its first firing precedes the
   enrolment deadline by at least the configured minimum margin
