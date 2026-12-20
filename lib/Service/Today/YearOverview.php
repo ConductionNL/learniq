@@ -78,22 +78,7 @@ final class YearOverview {
 	 * @spec openspec/specs/dashboard/spec.md#requirement-a-heads-today-shows-absence-and-results-per-year
 	 */
 	public function rows(array $groups, array $programmes, array $unexcused, array $finalGrades, array $fails, DateTimeImmutable $now): array {
-		$years = [];
-		foreach ($groups as $group) {
-			$cohort = (array)($group['cohort'] ?? []);
-			$year   = $cohort['programmeYear'] ?? null;
-			if (is_int($year) === false) {
-				continue;
-			}
-
-			$programme = (string)($cohort['programmeId'] ?? '');
-			$key       = sprintf('%02d|%s', $year, $programme);
-			$years[$key] ??= ['year' => $year, 'programme' => $programme, 'groups' => []];
-			$years[$key]['groups'][] = $group;
-		}
-
-		ksort($years);
-
+		$years  = self::byYear(groups: $groups);
 		$facts  = new MentorGroupFacts();
 		$hours  = self::hoursByPupil(records: $unexcused, now: $now);
 		$failed = self::countByPupil(grades: $fails);
@@ -120,6 +105,34 @@ final class YearOverview {
 
 		return ['rows' => $rows];
 	}//end rows()
+
+	/**
+	 * The groups per year and programme, sorted by year, "04|<programme id>" => {year, programme, groups}.
+	 * Groups without a year are left out.
+	 *
+	 * @param list<array<string, mixed>> $groups The groups.
+	 *
+	 * @return array<string, array{year: int, programme: string, groups: list<array<string, mixed>>}>
+	 */
+	private static function byYear(array $groups): array {
+		$years = [];
+		foreach ($groups as $group) {
+			$cohort = (array)($group['cohort'] ?? []);
+			$year   = $cohort['programmeYear'] ?? null;
+			if (is_int($year) === false) {
+				continue;
+			}
+
+			$programme = (string)($cohort['programmeId'] ?? '');
+			$key       = sprintf('%02d|%s', $year, $programme);
+			$years[$key] ??= ['year' => $year, 'programme' => $programme, 'groups' => []];
+			$years[$key]['groups'][] = $group;
+		}
+
+		ksort($years);
+
+		return $years;
+	}//end byYear()
 
 	/**
 	 * The year and its programme, "4 havo"; the year alone without a programme name.
