@@ -215,19 +215,14 @@ class SubjectChoiceValidator implements IEventListener {
 		$plan = $this->fetchPlan(curriculumPlanId: $curriculumPlanId);
 		$rules = $this->arrayOrEmpty(value: $plan['electiveRules'] ?? null);
 
-		$errors = array_merge(
-			$this->checkMinMax(rules: $rules, selected: $selected),
-			$this->checkMandatoryCombinations(rules: $rules, selected: $selected),
-			$this->checkMutuallyExclusive(rules: $rules, selected: $selected),
-			$this->checkCapacity(
-				rules: $rules,
-				choice: [
-					'selected' => $selected,
-					'curriculumPlanId' => $curriculumPlanId,
-					'tenantId' => $tenantId,
-					'choiceId' => (string)$choiceId,
-				]
-			)
+		$errors = $this->ruleErrors(
+			rules: $rules,
+			choice: [
+				'selected' => $selected,
+				'curriculumPlanId' => $curriculumPlanId,
+				'tenantId' => $tenantId,
+				'choiceId' => (string)$choiceId,
+			]
 		);
 
 		$updated = $choice;
@@ -250,6 +245,25 @@ class SubjectChoiceValidator implements IEventListener {
 		);
 
 	}//end validate()
+
+	/**
+	 * Every elective-rule error of a choice: min/max, mandatory combinations, mutual exclusions and capacity.
+	 *
+	 * @param array<string,mixed>                                                                         $rules  electiveRules block.
+	 * @param array{selected: array<int,mixed>, curriculumPlanId: string, tenantId: string, choiceId: string} $choice The selected courses and where they belong.
+	 *
+	 * @return string[]
+	 */
+	private function ruleErrors(array $rules, array $choice): array {
+		$selected = $choice['selected'];
+
+		return array_merge(
+			$this->checkMinMax(rules: $rules, selected: $selected),
+			$this->checkMandatoryCombinations(rules: $rules, selected: $selected),
+			$this->checkMutuallyExclusive(rules: $rules, selected: $selected),
+			$this->checkCapacity(rules: $rules, choice: $choice)
+		);
+	}//end ruleErrors()
 
 	/**
 	 * The value when it is an array, otherwise an empty array.
