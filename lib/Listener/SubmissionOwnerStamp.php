@@ -188,10 +188,7 @@ class SubmissionOwnerStamp implements IEventListener {
 				$assignment = $this->assignment(id: (string)($payload['assignmentId'] ?? ''));
 			}
 		} catch (Throwable $exception) {
-			$this->logger->warning(
-				'[SubmissionOwnerStamp] Could not check a portal hand-in: {msg}',
-				['msg' => $exception->getMessage()]
-			);
+			$this->logger->warning('[SubmissionOwnerStamp] Could not check a portal hand-in: {msg}', ['msg' => $exception->getMessage()]);
 			return ['stamp' => [], 'refuse' => 'submission-lookup-failed'];
 		}
 
@@ -213,14 +210,8 @@ class SubmissionOwnerStamp implements IEventListener {
 			$tenant = $profileTenant;
 		}
 
-		return [
-			'stamp' => [
-				'learnerIds' => [(string)$profile['ncUserId']],
-				'learnerRefs' => [(string)$profile['id']],
-				'learnerRef' => (string)$profile['id'],
-				'tenant_id' => $tenant,
-			],
-		];
+		$learnerRef = (string)$profile['id'];
+		return ['stamp' => ['learnerIds' => [(string)$profile['ncUserId']], 'learnerRefs' => [$learnerRef], 'learnerRef' => $learnerRef, 'tenant_id' => $tenant]];
 	}//end portalStamp()
 
 	/**
