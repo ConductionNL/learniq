@@ -66,6 +66,8 @@ alerts and renewal auto-enrolment cover external certificates. No Credential sch
 
 #### Scenario: External BHV certificate enters the expiry machinery
 
+<!-- @e2e exclude covered by ExternalTrainingControllerIssueCredentialTest::testAVerifiedRecordGetsASignedCredential (phpunit) -->
+
 - **GIVEN** a verified record "BHV herhaling" with `validUntil` 2027-06-01
 - **WHEN** the verifier opts to issue the linked credential
 - **THEN** a Credential exists with `source: manual` and `expiresAt: 2027-06-01`, linked via `credentialId`
