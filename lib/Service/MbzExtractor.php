@@ -123,9 +123,7 @@ class MbzExtractor {
 			$pharGz = new PharData($tarGzPath);
 			$tar = $pharGz->decompress();
 		} catch (\Throwable $e) {
-			throw new RuntimeException(
-				"Cannot open Moodle backup archive '{$mbzPath}': not a valid gzipped tar (" . $e->getMessage() . ').'
-			);
+			throw new RuntimeException("Cannot open Moodle backup archive '{$mbzPath}': not a valid gzipped tar (" . $e->getMessage() . ').');
 		}
 
 		if (($tar instanceof PharData) === false) {

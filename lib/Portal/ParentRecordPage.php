@@ -566,18 +566,9 @@ class ParentRecordPage {
 		$school = ['recordField' => 'schoolId', 'recordKey' => 'schoolId'];
 
 		return [
-			array_merge(
-				self::SCHOOL_EVENT_SOURCE,
-				$school
-			),
-			array_merge(
-				self::HOLIDAY_SOURCE,
-				$school
-			),
-			array_merge(
-				self::STUDY_DAY_SOURCE,
-				$school
-			),
+			array_merge(self::SCHOOL_EVENT_SOURCE, $school),
+			array_merge(self::HOLIDAY_SOURCE, $school),
+			array_merge(self::STUDY_DAY_SOURCE, $school),
 			self::CONFERENCE_SLOT_SOURCE,
 		];
 

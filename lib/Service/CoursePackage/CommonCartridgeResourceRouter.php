@@ -92,10 +92,7 @@ class CommonCartridgeResourceRouter {
 	public function routeResource(ResourceSlot $slot, PackageContext $package): array {
 		$resource = $slot->resource;
 		if (str_contains(strtolower($resource['type']), 'scorm') === true) {
-			return $this->droppedEntry(
-				resource: $resource,
-				reason: "requires ADR-002's lesson-content importer, not yet implemented"
-			);
+			return $this->droppedEntry(resource: $resource, reason: "requires ADR-002's lesson-content importer, not yet implemented");
 		}
 
 		try {
