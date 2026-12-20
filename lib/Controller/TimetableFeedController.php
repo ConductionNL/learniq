@@ -151,7 +151,7 @@ class TimetableFeedController extends Controller {
 	 * @spec openspec/changes/attendance-timetable-calendar-feed/specs/timetable-calendar-feed/spec.md#requirement-calendar-subscription-feed
 	 */
 	private function sessionsAround(string $uid, int $now): array {
-		$today = (int)(floor($now / 86400) * 86400);
+		$today = intdiv($now, 86400) * 86400;
 		$from = gmdate(DATE_ATOM, ($today - (self::DAYS_BACK * 86400)));
 		$to = gmdate(DATE_ATOM, ($today + (self::DAYS_AHEAD * 86400)));
 
