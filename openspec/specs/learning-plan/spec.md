@@ -696,6 +696,8 @@ When a plan's template lists `learner` in `requiredSignerRoles`, activating the 
 
 #### Scenario: The learner signs and the plan can activate
 
+<!-- @e2e exclude covered by LearningPlanSignatureGuardTest::testTheLearnersSignatureIsCounted (phpunit) -->
+
 - **GIVEN** the same plan, and the learner whose user id is the plan's `learnerId` signs it as `learner`
 - **WHEN** the coordinator activates the plan
 - **THEN** the guard counts the learner's signature and the plan becomes `active`
