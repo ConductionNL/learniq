@@ -688,6 +688,8 @@ MUST refuse a second hand-in with 409.
 
 #### Scenario: One attempt unless retakes are allowed
 
+<!-- @e2e exclude covered by PortalAttemptServiceTest::testASecondAttemptIsRefusedWhenOnlyOneIsAllowed (phpunit) -->
+
 - **GIVEN** a test with `maxAttempts: 1` and a handed-in attempt by this pupil
 - **WHEN** the pupil starts it again
 - **THEN** the response is 403 `not_available`

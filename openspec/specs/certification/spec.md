@@ -458,6 +458,8 @@ Every issued `Credential` SHALL carry a `verificationUrl` that points at `GET /a
 
 #### Scenario: An employer checks a valid certificate
 
+<!-- @e2e exclude covered by CredentialVerifyControllerTest::testVerifyReturnsValidForIssuedNonExpiredCredential, CredentialVerifyControllerTest::testVerifyReadsTheCredentialWithoutRbacForASignedOutVisitor (phpunit) -->
+
 - **GIVEN** an issued certificate with an intact signature and no expiry
 - **WHEN** an employer opens its verification link, signed out
 - **THEN** the answer says valid, with the issue date and the school as issuer
