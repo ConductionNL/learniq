@@ -237,26 +237,7 @@ class AttendanceFlagCreationHandler implements IEventListener {
 	 * @spec openspec/specs/attendance/spec.md#requirement-an-attendance-flag-outside-the-leerplicht-carries-a-neutral-kind
 	 */
 	private function saveFlag(array $detail, array $onCross): void {
-		$mentorId = $this->resolveMentorId(learnerId: $detail['learnerId']);
-
-		$flag = [
-			'learnerId' => $detail['learnerId'],
-			'attendanceThresholdId' => $detail['thresholdId'],
-			'cohortId' => $detail['cohortId'],
-			'windowStart' => $detail['windowStart'],
-			'windowEnd' => $detail['windowEnd'],
-			'metricValue' => (float)$detail['metricValue'],
-			'breachingRecordIds' => $detail['breachingIds'],
-			'dataExchangeJobId' => null,
-			'mentorId' => $mentorId,
-			'lifecycle' => 'open',
-			'tenant_id' => $detail['tenantId'],
-		];
-
-		$flagKind = self::FLAG_KIND_BY_THRESHOLD_KIND[$detail['thresholdKind']] ?? null;
-		if ($flagKind !== null) {
-			$flag['flagKind'] = $flagKind;
-		}
+		$flag = $this->flagOf(detail: $detail);
 
 		// System context (attendance-flag): the write that crosses the threshold may be a learner's
 		// self check-in or a coordinator's register, and AttendanceFlag create/update is instructors
@@ -306,6 +287,36 @@ class AttendanceFlagCreationHandler implements IEventListener {
 		);
 
 	}//end saveFlag()
+
+	/**
+	 * The new open flag for a crossing, with the learner's mentor and, for a known threshold kind, its flag kind.
+	 *
+	 * @param array<string,mixed> $detail Crossing detail from extractCrossingDetail().
+	 *
+	 * @return array<string,mixed>
+	 */
+	private function flagOf(array $detail): array {
+		$flag = [
+			'learnerId' => $detail['learnerId'],
+			'attendanceThresholdId' => $detail['thresholdId'],
+			'cohortId' => $detail['cohortId'],
+			'windowStart' => $detail['windowStart'],
+			'windowEnd' => $detail['windowEnd'],
+			'metricValue' => (float)$detail['metricValue'],
+			'breachingRecordIds' => $detail['breachingIds'],
+			'dataExchangeJobId' => null,
+			'mentorId' => $this->resolveMentorId(learnerId: $detail['learnerId']),
+			'lifecycle' => 'open',
+			'tenant_id' => $detail['tenantId'],
+		];
+
+		$flagKind = self::FLAG_KIND_BY_THRESHOLD_KIND[$detail['thresholdKind']] ?? null;
+		if ($flagKind !== null) {
+			$flag['flagKind'] = $flagKind;
+		}
+
+		return $flag;
+	}//end flagOf()
 
 	/**
 	 * Idempotency check: whether an AttendanceFlag already exists for the same
