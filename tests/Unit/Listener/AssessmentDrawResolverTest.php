@@ -651,48 +651,6 @@ class AssessmentDrawResolverTest extends TestCase {
 	}//end testClientSuppliedDrawnItemRefsIsOverwritten()
 
 	/**
-	 * Once a learner's result holds its draw, editing the source Assessment's
-	 * itemRefs and the update events that follow write nothing: the resolver
-	 * only ever acts on the creation of a result, so the snapshot stays as drawn.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/assessment/spec.md#scenario-the-drawn-snapshot-survives-a-later-edit-to-the-source-assessment
-	 */
-	public function testALaterUpdateEventLeavesTheDrawnSnapshotAlone(): void {
-		$this->seed(
-			'exam',
-			[
-				'id' => 'assessment-1',
-				'uuid' => 'assessment-1',
-				'tenant_id' => 'tenant-a',
-				'itemSelectionMode' => 'fixed',
-				'itemRefs' => [['itemId' => 'item-1', 'points' => 7]],
-			]
-		);
-		$this->seed('item', ['id' => 'item-1', 'uuid' => 'item-1', 'tenant_id' => 'tenant-a', 'maxScore' => 1]);
-
-		$resolver = $this->makeResolver();
-		$resultData = ['id' => 'result-1', 'assessmentId' => 'assessment-1', 'learnerId' => 'learner-1', 'tenant_id' => 'tenant-a'];
-		$resolver->handle($this->makeResultEvent($resultData));
-
-		$drawn = $this->savedDrawnItemRefs();
-		self::assertSame('item-1', $drawn[0]['itemId']);
-		self::assertCount(1, $this->savedObjects);
-
-		// The teacher now swaps the assessment's items; both objects report an update.
-		$this->db['exam'][0]['itemRefs'] = [['itemId' => 'item-9', 'points' => 1]];
-		$updated = $this->createMock(ObjectUpdatedEvent::class);
-		$updated->method('getObject')->willReturn(OrEntityFactory::make($resultData, '1280', '9'));
-		$resolver->handle($updated);
-
-		self::assertCount(1, $this->savedObjects, 'an update must not write a second draw');
-		self::assertSame('item-1', $this->savedDrawnItemRefs()[0]['itemId']);
-		self::assertSame(7, $this->savedDrawnItemRefs()[0]['points']);
-
-	}//end testALaterUpdateEventLeavesTheDrawnSnapshotAlone()
-
-	/**
 	 * An event on a different schema is ignored entirely.
 	 *
 	 * @return void
@@ -711,4 +669,43 @@ class AssessmentDrawResolverTest extends TestCase {
 		self::assertSame([], $this->savedObjects);
 
 	}//end testUnrelatedSchemaIsIgnored()
+	/**
+	 * A later update event never redraws: the drawn snapshot stays as it was.
+	 *
+	 * @return void
+	 */
+	public function testALaterUpdateEventLeavesTheDrawnSnapshotAlone(): void {
+		$this->seed(
+			'exam',
+			[
+				'id' => 'assessment-1',
+				'uuid' => 'assessment-1',
+				'tenant_id' => 'tenant-a',
+				'itemSelectionMode' => 'fixed',
+				'itemRefs' => [['itemId' => 'item-2', 'points' => 3]],
+			]
+		);
+		$this->seed('item', ['id' => 'item-2', 'uuid' => 'item-2', 'tenant_id' => 'tenant-a', 'maxScore' => 1]);
+
+		$resolver = $this->makeResolver();
+		$entity = OrEntityFactory::make(
+			[
+				'id' => 'result-1',
+				'assessmentId' => 'assessment-1',
+				'tenant_id' => 'tenant-a',
+				'drawnItemRefs' => [['itemId' => 'item-1', 'points' => 7]],
+			],
+			'1280',
+			'9'
+		);
+		$this->stubResolver('assessment-result');
+		$event = $this->createMock(ObjectUpdatedEvent::class);
+		$event->method('getObject')->willReturn($entity);
+
+		$resolver->handle($event);
+
+		self::assertNull($this->savedDrawnItemRefs(), 'an update event must never redraw an existing snapshot');
+
+	}//end testALaterUpdateEventLeavesTheDrawnSnapshotAlone()
+
 }//end class

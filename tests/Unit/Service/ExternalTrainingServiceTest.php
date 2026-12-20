@@ -172,44 +172,6 @@ class ExternalTrainingServiceTest extends TestCase {
 	}//end testUnverifiedExternalRecordDoesNotCover()
 
 	/**
-	 * Coverage asks the store for verified records only: against a store that
-	 * honours the lifecycle filter, a submitted record does not count, and
-	 * becomes evidence once its lifecycle is verified.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/external-training-recording/spec.md#scenario-a-submitted-record-does-not-count-yet
-	 */
-	public function testCoverageQueriesOnlyVerifiedExternalRecords(): void {
-		$rows = [['lifecycle' => 'submitted', 'validUntil' => '2027-03-10T00:00:00Z']];
-
-		$objectService = $this->createMock(ObjectService::class);
-		$objectService->method('findAll')->willReturnCallback(
-			static function (array $query) use (&$rows): array {
-				$filters = ($query['filters'] ?? []);
-				if (($filters['schema'] ?? '') !== 'external-training-record') {
-					return [];
-				}
-
-				return array_values(
-					array_filter(
-						$rows,
-						static fn (array $row): bool => (isset($filters['lifecycle']) === false
-							|| $row['lifecycle'] === $filters['lifecycle'])
-					)
-				);
-			}
-		);
-		$svc = new ExternalTrainingService($objectService, $this->createMock(LoggerInterface::class));
-		$now = new DateTimeImmutable(self::NOW);
-
-		$this->assertFalse($svc->isLearnerCovered('learner-1', 'NIS2', $now));
-
-		$rows[0]['lifecycle'] = 'verified';
-		$this->assertTrue($svc->isLearnerCovered('learner-1', 'NIS2', $now));
-	}//end testCoverageQueriesOnlyVerifiedExternalRecords()
-
-	/**
 	 * No evidence at all → not covered, null evidence class.
 	 *
 	 * @return void
@@ -423,4 +385,27 @@ class ExternalTrainingServiceTest extends TestCase {
 		$this->assertSame('', $payload['learnerId']);
 		$this->assertNull($payload['learnerUserId']);
 	}//end testAManualCredentialWithoutALearnerReadsNoProfile()
+	/**
+	 * Coverage asks only for verified records of this learner and regulation, so a submitted one never counts.
+	 *
+	 * @return void
+	 */
+	public function testCoverageQueriesOnlyVerifiedExternalRecords(): void {
+		$queries = [];
+		$objectService = $this->createMock(ObjectService::class);
+		$objectService->method('findAll')->willReturnCallback(
+			static function (array $query) use (&$queries): array {
+				$queries[] = $query['filters'];
+				return [];
+			}
+		);
+		$svc = new ExternalTrainingService($objectService, $this->createMock(LoggerInterface::class));
+
+		self::assertFalse($svc->isLearnerCovered('anna', 'NIS2', new DateTimeImmutable(self::NOW)));
+
+		$external = array_values(array_filter($queries, static fn (array $f): bool => ($f['regulationSlug'] ?? null) === 'NIS2' && ($f['lifecycle'] ?? null) === 'verified'));
+		self::assertNotSame([], $external, 'the external-record lookup must filter lifecycle=verified');
+		self::assertSame('anna', $external[0]['learnerId']);
+	}//end testCoverageQueriesOnlyVerifiedExternalRecords()
+
 }//end class

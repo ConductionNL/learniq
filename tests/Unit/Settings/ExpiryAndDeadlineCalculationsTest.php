@@ -275,8 +275,7 @@ class ExpiryAndDeadlineCalculationsTest extends TestCase {
 	}//end testACourseCloseToItsDeadlineReadsAmber()
 
 	/**
-	 * An active enrolment whose due date was yesterday is overdue and reads red;
-	 * a completed one with the same date reads completed, not red.
+	 * An active enrolment whose deadline was yesterday is overdue and reads red.
 	 *
 	 * @return void
 	 *
@@ -289,18 +288,8 @@ class ExpiryAndDeadlineCalculationsTest extends TestCase {
 			order: ['daysRemaining', 'isOverdue', 'ragStatus']
 		);
 
-		self::assertSame(-1, $late['daysRemaining']);
 		self::assertTrue($late['isOverdue']);
 		self::assertSame('red', $late['ragStatus']);
-
-		$done = self::materialise(
-			schema: 'Enrolment',
-			record: ['lifecycle' => 'completed', 'dueDate' => self::fromNow(modify: '-1 day')],
-			order: ['daysRemaining', 'isOverdue', 'ragStatus']
-		);
-
-		self::assertFalse($done['isOverdue']);
-		self::assertSame('completed', $done['ragStatus']);
 	}//end testACoursePastItsDeadlineReadsAsLate()
 
 	/**

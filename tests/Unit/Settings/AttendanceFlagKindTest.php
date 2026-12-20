@@ -1,7 +1,7 @@
 <?php
 
 /**
- * The AttendanceFlag `flagKind` declaration of the shipped register.
+ * Learniq attendance flag kind tests.
  *
  * @category Tests
  * @package  OCA\Learniq\Tests\Unit\Settings
@@ -12,53 +12,74 @@
  *
  * SPDX-License-Identifier: EUPL-1.2
  *
+ * @version GIT: <git-id>
+ *
  * @link https://conduction.nl
+ *
+ * @spec openspec/specs/attendance/spec.md
  */
 
 declare(strict_types=1);
 
 namespace OCA\Learniq\Tests\Unit\Settings;
 
+use OCA\Learniq\Tests\Support\RegisterSchemaPayloads;
 use PHPUnit\Framework\TestCase;
 
 /**
- * Reads the `flagKind` property of the AttendanceFlag schema.
- *
- * @coversNothing
+ * The flagKind property of the AttendanceFlag schema.
  */
 class AttendanceFlagKindTest extends TestCase {
+	use RegisterSchemaPayloads;
 
 	/**
-	 * The `flagKind` property definition.
+	 * A flag payload with the given kind.
+	 *
+	 * @param string $kind The flagKind to write.
 	 *
 	 * @return array<string, mixed>
 	 */
-	private static function flagKind(): array {
-		$register = json_decode((string)file_get_contents(__DIR__ . '/../../../lib/Settings/learniq_register.json'), true);
+	private static function flag(string $kind): array {
+		$schema = self::shippedSchema(slug: 'attendance-flag');
+		$payload = [];
+		foreach (($schema['required'] ?? []) as $field) {
+			$property = $schema['properties'][$field];
+			$payload[$field] = $property['default'] ?? (($property['enum'] ?? null) !== null ? $property['enum'][0] : 'x');
+			if (($property['type'] ?? '') === 'number' || ($property['type'] ?? '') === 'integer') {
+				$payload[$field] = 1;
+			}
 
-		return $register['components']['schemas']['AttendanceFlag']['properties']['flagKind'];
-	}//end flagKind()
+			if (($property['format'] ?? '') === 'date') {
+				$payload[$field] = '2026-01-05';
+			}
+
+			if (($property['format'] ?? '') === 'date-time') {
+				$payload[$field] = '2026-01-05T08:00:00+00:00';
+			}
+
+			if (($property['format'] ?? '') === 'uuid') {
+				$payload[$field] = '11111111-1111-4111-8111-111111111111';
+			}
+		}
+
+		$payload['flagKind'] = $kind;
+
+		return $payload;
+	}//end flag()
 
 	/**
-	 * A langdurig-relatief-verzuim flag carries its own enum value, separate
-	 * from the routine signal-verzuim value that every flag defaults to, so
-	 * the field alone tells the two apart.
+	 * A langdurig relatief verzuim flag is its own kind, told apart from a routine signal by flagKind alone.
 	 *
 	 * @return void
-	 *
-	 * @spec openspec/specs/attendance/spec.md#scenario-a-langdurig-relatief-verzuim-flag-is-classified-distinctly-from-a-routine-signal
 	 */
-	public function testALangdurigRelatiefVerzuimFlagIsDistinctFromARoutineSignal(): void {
-		$kind = self::flagKind();
+	public function testALangdurigRelatiefVerzuimFlagIsItsOwnKind(): void {
+		$property = self::shippedSchema(slug: 'attendance-flag')['properties']['flagKind'];
 
-		self::assertContains('langdurig-relatief-verzuim', $kind['enum']);
-		self::assertContains('signal-verzuim', $kind['enum']);
-		self::assertSame('signal-verzuim', $kind['default']);
-		self::assertSame(count($kind['enum']), count(array_unique($kind['enum'])));
-		self::assertArrayHasKey('langdurig-relatief-verzuim', $kind['x-enum-labels']);
-		self::assertNotSame(
-			$kind['x-enum-labels']['signal-verzuim'],
-			$kind['x-enum-labels']['langdurig-relatief-verzuim']
-		);
-	}//end testALangdurigRelatiefVerzuimFlagIsDistinctFromARoutineSignal()
+		self::assertContains('langdurig-relatief-verzuim', $property['enum']);
+		self::assertContains('signal-verzuim', $property['enum']);
+		self::assertSame('signal-verzuim', $property['default']);
+		self::assertNull(self::schemaError(slug: 'attendance-flag', payload: self::flag(kind: 'langdurig-relatief-verzuim')));
+		self::assertNull(self::schemaError(slug: 'attendance-flag', payload: self::flag(kind: 'signal-verzuim')));
+		self::assertNotNull(self::schemaError(slug: 'attendance-flag', payload: self::flag(kind: 'unknown-kind')));
+	}//end testALangdurigRelatiefVerzuimFlagIsItsOwnKind()
 }//end class
