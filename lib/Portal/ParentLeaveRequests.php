@@ -207,17 +207,7 @@ class ParentLeaveRequests {
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-guardian-asks-leave-for-her-own-child-and-sees-the-decision
 	 */
 	public function collections(array $childJoin): array {
-		$own = [
-			'register' => self::REGISTER,
-			'schema' => self::SCHEMA,
-			'scopeField' => 'learnerRef',
-			'scopeClaim' => 'guardianRef',
-			'via' => $childJoin,
-			'groupByField' => 'learnerRef',
-			'minTrust' => 'substantial',
-			'fields' => self::READ_FIELDS,
-			'columns' => self::COLUMNS,
-		];
+		$own = self::ownRows(childJoin: $childJoin);
 
 		return [
 			array_merge(
@@ -242,6 +232,29 @@ class ParentLeaveRequests {
 			),
 		];
 	}//end collections()
+
+	/**
+	 * What both collections share: the guardian's own children's leave requests.
+	 *
+	 * @param array<string, mixed> $childJoin The join from a guardian to her children.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-guardian-asks-leave-for-her-own-child-and-sees-the-decision
+	 */
+	private static function ownRows(array $childJoin): array {
+		return [
+			'register' => self::REGISTER,
+			'schema' => self::SCHEMA,
+			'scopeField' => 'learnerRef',
+			'scopeClaim' => 'guardianRef',
+			'via' => $childJoin,
+			'groupByField' => 'learnerRef',
+			'minTrust' => 'substantial',
+			'fields' => self::READ_FIELDS,
+			'columns' => self::COLUMNS,
+		];
+	}//end ownRows()
 
 	/**
 	 * "Verlof": the form, then her requests as rows with the state and the school's explanation.
