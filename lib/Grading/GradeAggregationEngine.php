@@ -210,56 +210,52 @@ class GradeAggregationEngine {
 	 * @spec openspec/specs/grading/spec.md#scenario-an-exemption-entry-does-not-corrupt-the-weighted-average
 	 */
 	private function weightedAverage(array $entries, array $components): array {
-		$weightedSum = 0.0;
-		$totalWeight = 0.0;
-		$periodTotals = [];
-		$componentBreakdown = [];
+		$totals = $this->accumulate(entries: $entries, components: $components);
+		if ($totals['weight'] === 0.0) {
+			return [null, $totals['components']];
+		}
 
+		$breakdown = [
+			'periods' => $this->periodAverages(periodTotals: $totals['periods']),
+			'components' => $totals['components'],
+		];
+
+		return [round($totals['sum'] / $totals['weight'], 4), $breakdown];
+	}//end weightedAverage()
+
+	/**
+	 * Sum value x weight over the entries, in total, per period and per component.
+	 *
+	 * @param array<int, array>    $entries    The entries to average.
+	 * @param array<string, array> $components Component index.
+	 *
+	 * @return array{sum: float, weight: float, periods: array<string, array{sum: float, weight: float}>, components: array}
+	 */
+	private function accumulate(array $entries, array $components): array {
+		$totals = ['sum' => 0.0, 'weight' => 0.0, 'periods' => [], 'components' => []];
 		foreach ($entries as $entry) {
 			$cid = $entry['componentId'] ?? '';
 
 			// Exam-board-case-handling: an exemption entry has no numeric value —
 			// it satisfies its component without contributing to the weighted sum.
 			if (($entry['sourceKind'] ?? null) === 'exemption') {
-				$componentBreakdown[$cid] = ['exempt' => true];
+				$totals['components'][$cid] = ['exempt' => true];
 				continue;
 			}
 
 			$value = (float)($entry['value'] ?? 0);
 			$weight = $this->effectiveWeight(entry: $entry, components: $components);
 			$period = (string)($entry['period'] ?? 'unknown');
-
-			$weightedSum += $value * $weight;
-			$totalWeight += $weight;
-
-			// Period accumulation for breakdown.
-			if (isset($periodTotals[$period]) === false) {
-				$periodTotals[$period] = ['sum' => 0.0, 'weight' => 0.0];
-			}
-
-			$periodTotals[$period]['sum'] += $value * $weight;
-			$periodTotals[$period]['weight'] += $weight;
-
-			$componentBreakdown[$cid] = [
-				'value' => $value,
-				'weight' => $weight,
-				'contribution' => $value * $weight,
-			];
-		}//end foreach
-
-		if ($totalWeight === 0.0) {
-			return [null, $componentBreakdown];
+			$totals['sum'] += $value * $weight;
+			$totals['weight'] += $weight;
+			$totals['periods'][$period] ??= ['sum' => 0.0, 'weight' => 0.0];
+			$totals['periods'][$period]['sum'] += $value * $weight;
+			$totals['periods'][$period]['weight'] += $weight;
+			$totals['components'][$cid] = ['value' => $value, 'weight' => $weight, 'contribution' => $value * $weight];
 		}
 
-		$value = $weightedSum / $totalWeight;
-
-		$breakdown = [
-			'periods' => $this->periodAverages(periodTotals: $periodTotals),
-			'components' => $componentBreakdown,
-		];
-
-		return [round($value, 4), $breakdown];
-	}//end weightedAverage()
+		return $totals;
+	}//end accumulate()
 
 	/**
 	 * Reduce the accumulated per-period sum/weight pairs to per-period averages.
