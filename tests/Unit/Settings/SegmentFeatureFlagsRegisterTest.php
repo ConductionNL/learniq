@@ -113,6 +113,7 @@ class SegmentFeatureFlagsRegisterTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/nextcloud-app/spec.md#requirement-generic-demo-data-does-not-change-the-segment
+	 * @spec openspec/specs/nextcloud-app/spec.md#scenario-loading-the-generic-demo-data
 	 */
 	public function testGenericDemoRowsKeepTheCorporateDefault(): void {
 		$path = __DIR__ . '/../../../lib/Settings/learniq_mock_register.json';
