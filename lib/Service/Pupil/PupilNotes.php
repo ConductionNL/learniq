@@ -67,21 +67,8 @@ final class PupilNotes {
 	 * @spec openspec/specs/pupil-dossier/spec.md#requirement-the-pupils-page-opens-with-a-header-one-next-step-and-the-people-around-the-pupil
 	 */
 	public static function of(array $notes, string $readerId, array $names, array $subjects, IL10N $l10n, DateTimeZone $zone): array {
-		$readable = array_values(
-			array_filter(
-				$notes,
-				static fn (array $note): bool => self::readable(note: $note, readerId: $readerId)
-			)
-		);
-
-		usort(
-			$readable,
-			static fn (array $one, array $other): int => strcmp((string)($one['date'] ?? ''), (string)($other['date'] ?? ''))
-		);
-		$readable = array_slice($readable, -self::SHOWN);
-
 		$rows = [];
-		foreach ($readable as $note) {
+		foreach (self::shown(notes: $notes, readerId: $readerId) as $note) {
 			$authorId = (string)($note['authorId'] ?? '');
 			$name     = ($names[$authorId] ?? $authorId);
 			$author   = self::authorOf(name: $name, subject: ($subjects[$authorId] ?? ''));
@@ -108,6 +95,30 @@ final class PupilNotes {
 
 		return $rows;
 	}//end of()
+
+	/**
+	 * The last notes the reader may see, oldest first.
+	 *
+	 * @param list<array<string, mixed>> $notes    The pupil's notes.
+	 * @param string                     $readerId The reader.
+	 *
+	 * @return list<array<string, mixed>>
+	 */
+	private static function shown(array $notes, string $readerId): array {
+		$readable = array_values(
+			array_filter(
+				$notes,
+				static fn (array $note): bool => self::readable(note: $note, readerId: $readerId)
+			)
+		);
+
+		usort(
+			$readable,
+			static fn (array $one, array $other): int => strcmp((string)($one['date'] ?? ''), (string)($other['date'] ?? ''))
+		);
+
+		return array_slice($readable, -self::SHOWN);
+	}//end shown()
 
 	/**
 	 * Whether the reader sees the note on the card: the team's notes and her own, never an empty one.
