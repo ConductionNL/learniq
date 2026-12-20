@@ -206,6 +206,9 @@ Members of `instructors` MUST be able to create a `ConferenceReport`, and MUST b
 A `ConferenceRound` MUST carry `bookingMode`, `direct` or `preference`. A new round without a value MUST get `direct` when the instance runs as a primary school (segment `po`) and `preference` otherwise. A round without a value MUST behave as `preference`, so a round stored before this requirement keeps its flow. A round with direct booking MUST NOT be planned by the scheduling generator.
 
 #### Scenario: A primary school's new round books directly
+
+<!-- @e2e exclude covered by ConferenceRoundBookingModeStampTest::testAPrimarySchoolRoundBooksDirectly (phpunit) -->
+
 - **GIVEN** an instance running as a primary school
 - **WHEN** a teacher creates a conference round without a booking mode
 - **THEN** the round's `bookingMode` is `direct`

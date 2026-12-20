@@ -707,6 +707,8 @@ MUST refuse a second hand-in with 409.
 
 #### Scenario: Handing in scores the closed items
 
+<!-- @e2e exclude covered by AssessmentScoringHandlerTest::testFindAllEntitiesAreReadAsRows (phpunit) -->
+
 - **GIVEN** an attempt in progress with a correct multiple-choice answer
 - **WHEN** the pupil hands it in
 - **THEN** the `submit` transition runs as the pupil and the answer's `autoScore` is the item's points

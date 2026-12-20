@@ -191,6 +191,8 @@ A `LearnerProfile` MUST carry `jobTitle`, `hrSource` and `hrSyncedAt`. When `hrS
 
 #### Scenario: A hand-made profile stays editable
 
+<!-- @e2e exclude covered by HrProfileListenersTest::testWhatPasses (phpunit) -->
+
 - **GIVEN** a profile without `hrSource`
 - **WHEN** an hr user changes its `department`
 - **THEN** the save succeeds
