@@ -142,15 +142,7 @@ class TimetableImportController extends Controller {
 			);
 		}
 
-		$scope = [];
-		foreach (self::SCOPE_KEYS as $key) {
-			$value = $this->request->getParam($key);
-			if ($value !== null && $value !== '') {
-				$scope[$key] = $value;
-			}
-		}
-
-		$job = ['id' => $this->secureRandom->generate(32, ISecureRandom::CHAR_ALPHANUMERIC), 'scope' => $scope, 'tenant_id' => ''];
+		$job = ['id' => $this->secureRandom->generate(32, ISecureRandom::CHAR_ALPHANUMERIC), 'scope' => $this->scopeFromRequest(), 'tenant_id' => ''];
 
 		try {
 			$outcome = $this->planninq->deliver(job: $job, profile: null);
@@ -170,4 +162,21 @@ class TimetableImportController extends Controller {
 			statusCode: Http::STATUS_CREATED
 		);
 	}//end create()
+
+	/**
+	 * The import scope the caller sent: every scope key with a non-empty value.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function scopeFromRequest(): array {
+		$scope = [];
+		foreach (self::SCOPE_KEYS as $key) {
+			$value = $this->request->getParam($key);
+			if ($value !== null && $value !== '') {
+				$scope[$key] = $value;
+			}
+		}
+
+		return $scope;
+	}//end scopeFromRequest()
 }//end class
