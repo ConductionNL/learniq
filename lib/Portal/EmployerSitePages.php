@@ -589,56 +589,83 @@ class EmployerSitePages implements EmployerSitePagesInterface {
 	 */
 	public function actions(): array {
 		return [
-			$this->endpoint(
-				id: 'enrolEmployees',
-				path: 'bookings',
-				schema: 'course-booking',
-				label: 'Book places',
-				fields: ['cohortId', 'participantCount'],
-				extra: [
-					'optionsProviders' => ['cohortId' => $this->options(schema: 'cohort', label: 'name', value: 'id')],
-					'fieldConfigs' => self::ENROL_EMPLOYEES_FIELD_CONFIGS,
-					'requiredFields' => ['cohortId', 'participantCount'],
-					'submitLabel' => 'Book these places',
-					'successMessage' => 'Your booking is received. Now fill in who takes each place.',
-				]
-			),
-			$this->endpoint(
-				id: 'addBookingParticipant',
-				path: 'participants',
-				schema: 'enrolment',
-				label: 'Fill in a participant',
-				fields: ['bookingRef', 'learnerRef'],
-				extra: [
-					'optionsProviders' => [
-						'bookingRef' => $this->options(schema: 'course-booking', label: 'bookingLabel', value: 'id'),
-						'learnerRef' => $this->options(schema: 'learner-profile', label: 'fullName', value: 'id'),
-					],
-					'fieldConfigs' => self::ADD_BOOKING_PARTICIPANT_FIELD_CONFIGS,
-					'requiredFields' => ['bookingRef', 'learnerRef'],
-					'submitLabel' => 'Put on the booking',
-					'successMessage' => 'The employee has a place on the booking.',
-				]
-			),
+			$this->enrolAction(),
+			$this->addParticipantAction(),
 			$this->substituteAction(),
-			$this->endpoint(
-				id: 'supplyBirthDate',
-				path: 'birth-date',
-				schema: 'learner-profile',
-				label: 'Fill in a birth date',
-				fields: ['learnerRef', 'birthDate'],
-				extra: [
-					// The participants still missing a birth date: the first enrolment collection.
-					'optionsProviders' => ['learnerRef' => $this->options(schema: 'enrolment', label: 'learnerName', value: 'learnerRef')],
-					'fieldConfigs' => self::SUPPLY_BIRTH_DATE_FIELD_CONFIGS,
-					'requiredFields' => ['learnerRef', 'birthDate'],
-					'submitLabel' => 'Save',
-					'successMessage' => 'The birth date is saved. The participant can take the exam.',
-				]
-			),
+			$this->birthDateAction(),
 			$this->certificatesDownloadAction(),
 		];
 	}//end actions()
+
+	/**
+	 * Book places on an edition.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function enrolAction(): array {
+		return $this->endpoint(
+			id: 'enrolEmployees',
+			path: 'bookings',
+			schema: 'course-booking',
+			label: 'Book places',
+			fields: ['cohortId', 'participantCount'],
+			extra: [
+				'optionsProviders' => ['cohortId' => $this->options(schema: 'cohort', label: 'name', value: 'id')],
+				'fieldConfigs' => self::ENROL_EMPLOYEES_FIELD_CONFIGS,
+				'requiredFields' => ['cohortId', 'participantCount'],
+				'submitLabel' => 'Book these places',
+				'successMessage' => 'Your booking is received. Now fill in who takes each place.',
+			]
+		);
+	}//end enrolAction()
+
+	/**
+	 * Name a participant on a booking.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function addParticipantAction(): array {
+		return $this->endpoint(
+			id: 'addBookingParticipant',
+			path: 'participants',
+			schema: 'enrolment',
+			label: 'Fill in a participant',
+			fields: ['bookingRef', 'learnerRef'],
+			extra: [
+				'optionsProviders' => [
+					'bookingRef' => $this->options(schema: 'course-booking', label: 'bookingLabel', value: 'id'),
+					'learnerRef' => $this->options(schema: 'learner-profile', label: 'fullName', value: 'id'),
+				],
+				'fieldConfigs' => self::ADD_BOOKING_PARTICIPANT_FIELD_CONFIGS,
+				'requiredFields' => ['bookingRef', 'learnerRef'],
+				'submitLabel' => 'Put on the booking',
+				'successMessage' => 'The employee has a place on the booking.',
+			]
+		);
+	}//end addParticipantAction()
+
+	/**
+	 * Supply the birth date of a participant who still misses one.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function birthDateAction(): array {
+		return $this->endpoint(
+			id: 'supplyBirthDate',
+			path: 'birth-date',
+			schema: 'learner-profile',
+			label: 'Fill in a birth date',
+			fields: ['learnerRef', 'birthDate'],
+			extra: [
+				// The participants still missing a birth date: the first enrolment collection.
+				'optionsProviders' => ['learnerRef' => $this->options(schema: 'enrolment', label: 'learnerName', value: 'learnerRef')],
+				'fieldConfigs' => self::SUPPLY_BIRTH_DATE_FIELD_CONFIGS,
+				'requiredFields' => ['learnerRef', 'birthDate'],
+				'submitLabel' => 'Save',
+				'successMessage' => 'The birth date is saved. The participant can take the exam.',
+			]
+		);
+	}//end birthDateAction()
 
 	/**
 	 * "Alle geldige certificaten downloaden": one ZIP of every valid
