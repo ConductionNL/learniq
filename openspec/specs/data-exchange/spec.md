@@ -92,11 +92,13 @@ OSO/SWV parent-review gate — a job may be subject to either gate, both, or nei
 to `requiresPartnerApproval: false`, so no previously-running target is newly blocked by this change.
 
 #### Scenario: A job for a partner-gated target cannot run before approval
+<!-- @e2e exclude covered by ExchangeGateServiceTest::testAPartnerLinkAwaitsApproval (phpunit; since the integriq move the approval and the confirmed count are read from exchange-partner-approval and teldatum-check rows, not job fields) -->
 - **GIVEN** a `DataExchangeJob` with `target: "uwlr"`, `requiresPartnerApproval: true`, `partnerApprovalStatus: "pending"`
 - **WHEN** the `run` transition is attempted from `queued`
 - **THEN** the transition is refused
 
 #### Scenario: Approval unblocks the run transition
+<!-- @e2e exclude covered by ExchangeGateServiceTest::testAPartnerLinkAwaitsApproval (phpunit; since the integriq move the approval and the confirmed count are read from exchange-partner-approval and teldatum-check rows, not job fields) -->
 - **GIVEN** the same job with `partnerApprovalStatus` updated to `"approved"`
 - **WHEN** the `run` transition is attempted from `queued`
 - **THEN** the transition succeeds (subject to any other applicable gate, e.g. OSO/SWV)
@@ -117,11 +119,13 @@ to `requiresPartnerApproval: false`, so no previously-running target is newly bl
 defaults to `requiresTeldatumCheck: false`, so no previously-running target is newly blocked.
 
 #### Scenario: A ROD job requiring a teldatum check cannot run before confirmation
+<!-- @e2e exclude covered by ExchangeGateServiceTest::testTheTeldatumIsNotConfirmed (phpunit; since the integriq move the approval and the confirmed count are read from exchange-partner-approval and teldatum-check rows, not job fields) -->
 - **GIVEN** a `DataExchangeJob` with `target: "bron-rod"`, `requiresTeldatumCheck: true`, `teldatumCheckStatus: "pending"`
 - **WHEN** the `run` transition is attempted from `queued`
 - **THEN** the transition is refused
 
 #### Scenario: Confirmation unblocks the run transition
+<!-- @e2e exclude covered by ExchangeGateServiceTest::testTheTeldatumIsNotConfirmed (phpunit; since the integriq move the approval and the confirmed count are read from exchange-partner-approval and teldatum-check rows, not job fields) -->
 - **GIVEN** the same job with `teldatumCheckStatus` updated to `"confirmed"`
 - **WHEN** the `run` transition is attempted from `queued`
 - **THEN** the transition succeeds (subject to any other applicable gate)
