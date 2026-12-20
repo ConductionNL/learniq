@@ -225,6 +225,35 @@ class ProcessingActivityCatalogueTest extends TestCase {
 	}//end testEveryPurposeNamesAnIntervalAndANextReviewDate()
 
 	/**
+	 * A mentor's read of a dossier note and a teacher's write of a grade entry
+	 * are audited with the learner they concern and the activity they belong
+	 * to: the schema opts into read logging, names its learner field, and
+	 * attributes every entry to its own catalogue code.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/avg-verwerkingsregister/spec.md#scenario-a-read-of-a-dossier-note-is-logged
+	 * @spec openspec/specs/avg-verwerkingsregister/spec.md#scenario-an-audit-entry-carries-its-purpose
+	 */
+	public function testDossierNoteAndGradeEntryAuditEntriesNameTheLearnerAndTheirPurpose(): void {
+		$schemas  = $this->config['components']['schemas'] ?? [];
+		$expected = [
+			'DossierNote' => 'scholiq-pupil-dossier-notes',
+			'GradeEntry'  => 'learniq-assessment-and-results',
+		];
+
+		foreach ($expected as $schemaName => $code) {
+			$processing = $schemas[$schemaName]['x-openregister-processing'];
+
+			$this->assertTrue($processing['logReads'] === true, "$schemaName reads MUST be logged");
+			$this->assertSame($code, $processing['code'], "$schemaName MUST belong to its activity");
+			$this->assertSame($code, $processing['attribution']['default'], "$schemaName entries MUST carry that activity");
+			$this->assertSame('learnerId', $processing['subjectIdFields']['learnerId'], "$schemaName entries MUST name the learner");
+		}
+
+	}//end testDossierNoteAndGradeEntryAuditEntriesNameTheLearnerAndTheirPurpose()
+
+	/**
 	 * The register requires the OpenRegister version that ships the per-access
 	 * read-logging dialect (>= 0.2.14).
 	 *

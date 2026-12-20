@@ -182,6 +182,7 @@ archival-destruction-workflow`) implement the sweep, approval, and log — learn
 annotation.
 
 #### Scenario: A LearnerProfile row's archiefactiedatum is calculated from its retention period
+<!-- @e2e exclude covered by LearnerProfileRetentionTest::testALearnerProfileRetainsForFiveYearsThenIsDestroyed (phpunit, the declared period; OpenRegister computes the date) -->
 
 - **GIVEN** the `LearnerProfile` schema declares `x-openregister-archival.retention.default: "P5Y"`
 - **WHEN** a new `LearnerProfile` object is created
@@ -265,6 +266,7 @@ The privacy governance page MUST be a `type: "dashboard"` manifest page with no 
 Every schema that holds sensitive learner data MUST declare `x-openregister-processing.logReads: true`, so that OpenRegister writes an audit entry for each read. This MUST hold at least for `LearnerProfile`, `DossierNote`, `BehaviourIncident` and `AttendanceRecord`.
 
 #### Scenario: A read of a dossier note is logged
+<!-- @e2e exclude covered by ProcessingActivityCatalogueTest::testDossierNoteAndGradeEntryAuditEntriesNameTheLearnerAndTheirPurpose (phpunit, the DossierNote declaration; OpenRegister writes the audit entry) -->
 
 - **GIVEN** a dossier note about a learner
 - **WHEN** a mentor opens it
@@ -294,6 +296,7 @@ Every schema in learniq's register that has a field naming or pointing at a pers
 - **THEN** the export has an activity for assessment and results that lists `GradeEntry`, `FinalGrade` and `ReportCard`
 
 #### Scenario: An audit entry carries its purpose
+<!-- @e2e exclude covered by ProcessingActivityCatalogueTest::testDossierNoteAndGradeEntryAuditEntriesNameTheLearnerAndTheirPurpose (phpunit, the GradeEntry declaration; OpenRegister writes the audit entry) -->
 
 - **GIVEN** a teacher publishes a grade entry
 - **WHEN** the audit trail records the change
