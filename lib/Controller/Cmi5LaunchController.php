@@ -151,7 +151,8 @@ class Cmi5LaunchController extends Controller {
 	 * @param string               $lessonId The lesson id.
 	 * @param array<string, mixed> $lesson   The lesson.
 	 *
-	 * @return array{token: string, actor: array<string, mixed>, activityId: string, registration: string}|null Null when the launch data could not be written.
+	 * @return array{token: string, actor: array<string, mixed>, activityId: string, registration: string}|null
+	 *         Null when the launch data could not be written.
 	 */
 	private function prepareLaunch(string $uid, string $lessonId, array $lesson): ?array {
 		$registration = $this->uuid();
