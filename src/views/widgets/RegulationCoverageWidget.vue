@@ -124,6 +124,7 @@ import {
 	NcNoteCard,
 	NcSelect,
 } from '@nextcloud/vue'
+import { fetchComplianceDepartments } from '../../utils/complianceDepartments.js'
 import {
 	coverageUrl,
 	departmentPaths,
@@ -216,10 +217,12 @@ export default {
 		 */
 		async loadDepartments() {
 			try {
-				const response = await axios.get(
-					generateUrl('/apps/learniq/api/compliance/departments'),
+				const rows = await fetchComplianceDepartments(() =>
+					axios.get(
+						generateUrl('/apps/learniq/api/compliance/departments'),
+					),
 				)
-				this.departments = departmentPaths(response.data?.departments)
+				this.departments = departmentPaths(rows)
 			} catch {
 				this.departments = []
 			}

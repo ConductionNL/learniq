@@ -85,6 +85,7 @@
 import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'
 import { NcEmptyContent, NcLoadingIcon, NcNoteCard } from '@nextcloud/vue'
+import { fetchComplianceDepartments } from '../../utils/complianceDepartments.js'
 
 export default {
 	name: 'DepartmentComplianceWidget',
@@ -118,10 +119,11 @@ export default {
 			this.loading = true
 			this.error = ''
 			try {
-				const { data } = await axios.get(
-					generateUrl('/apps/learniq/api/compliance/departments'),
+				this.rows = await fetchComplianceDepartments(() =>
+					axios.get(
+						generateUrl('/apps/learniq/api/compliance/departments'),
+					),
 				)
-				this.rows = Array.isArray(data?.departments) ? data.departments : []
 			} catch {
 				this.error = this.t(
 					'learniq',
