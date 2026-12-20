@@ -90,11 +90,8 @@ class GradePassEvaluator {
 
 		// The scale's verdict (applies to all formulas): the band on a band
 		// scale, else the threshold. Pass rules still apply on top.
-		if ($scale !== null && $scale->passesByBand() === true) {
-			if ($scale->passes(value: $value) === false) {
-				return false;
-			}
-		} else if ($passThreshold !== null && $value < $passThreshold) {
+		$band = self::failsTheBand(value: $value, scale: $scale);
+		if ($band === true || ($band === null && self::belowThreshold(value: $value, threshold: $passThreshold) === true)) {
 			return false;
 		}
 
@@ -104,6 +101,34 @@ class GradePassEvaluator {
 
 		return $plan->rulesMetBy(value: $value, bestMap: $this->indexBestByComponent(entries: $entries));
 	}//end evaluatePassed()
+
+	/**
+	 * Whether a band scale fails the value, or null when the scale does not decide by band.
+	 *
+	 * @param float               $value The computed final value.
+	 * @param GradeScaleRule|null $scale The plan's scale.
+	 *
+	 * @return bool|null
+	 */
+	private static function failsTheBand(float $value, ?GradeScaleRule $scale): ?bool {
+		if ($scale === null || $scale->passesByBand() === false) {
+			return null;
+		}
+
+		return ($scale->passes(value: $value) === false);
+	}//end failsTheBand()
+
+	/**
+	 * Whether the value is under the scale's pass threshold.
+	 *
+	 * @param float      $value     The computed final value.
+	 * @param float|null $threshold The threshold from the GradeScale.
+	 *
+	 * @return bool
+	 */
+	private static function belowThreshold(float $value, ?float $threshold): bool {
+		return ($threshold !== null && $value < $threshold);
+	}//end belowThreshold()
 
 	/**
 	 * Whether exemptions alone satisfy the plan.
