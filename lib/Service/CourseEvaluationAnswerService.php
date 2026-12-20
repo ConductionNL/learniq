@@ -349,6 +349,18 @@ class CourseEvaluationAnswerService implements CourseEvaluationAnswerServiceInte
 	 * @spec openspec/specs/course-evaluation-answering/spec.md#scenario-an-uninvited-user-is-refused
 	 */
 	private static function refusal(string $learnerId, ?array $invitation, ?array $campaign, DateTimeImmutable $now): ?array {
+		return (self::invitationRefusal(learnerId: $learnerId, invitation: $invitation) ?? self::campaignRefusal(campaign: $campaign, now: $now));
+	}//end refusal()
+
+	/**
+	 * Why the invitation does not allow an answer: not the caller's (404) or already answered (409), or null.
+	 *
+	 * @param string     $learnerId  The caller.
+	 * @param array|null $invitation The invitation, or null.
+	 *
+	 * @return array{status: int, error: string}|null
+	 */
+	private static function invitationRefusal(string $learnerId, ?array $invitation): ?array {
 		if ($invitation === null || $learnerId === '' || ($invitation['learnerId'] ?? null) !== $learnerId) {
 			return ['status' => 404, 'error' => 'Invitation not found'];
 		}
@@ -357,6 +369,18 @@ class CourseEvaluationAnswerService implements CourseEvaluationAnswerServiceInte
 			return ['status' => 409, 'error' => 'You already answered this evaluation.'];
 		}
 
+		return null;
+	}//end invitationRefusal()
+
+	/**
+	 * Why the campaign does not allow an answer: closed (409) or answered in an external form (422), or null.
+	 *
+	 * @param array|null        $campaign The campaign, or null.
+	 * @param DateTimeImmutable $now      The moment to judge closing dates by.
+	 *
+	 * @return array{status: int, error: string}|null
+	 */
+	private static function campaignRefusal(?array $campaign, DateTimeImmutable $now): ?array {
 		if ($campaign === null || self::isOpen(campaign: $campaign, now: $now) === false) {
 			return ['status' => 409, 'error' => 'This evaluation is closed.'];
 		}
@@ -366,7 +390,7 @@ class CourseEvaluationAnswerService implements CourseEvaluationAnswerServiceInte
 		}
 
 		return null;
-	}//end refusal()
+	}//end campaignRefusal()
 
 	/**
 	 * Whether OpenRegister can run a transition as the system (#4327).
