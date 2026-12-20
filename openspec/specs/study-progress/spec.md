@@ -164,6 +164,8 @@ A course whose final grade the exam board satisfied entirely by exemption MUST c
 
 #### Scenario: A first-year exemption counts toward the advice
 
+<!-- @e2e exclude covered by GradeFormulaEvaluatorTest::testAnExemptedCourseEarnsItsStudyAdviceCredits (phpunit) -->
+
 - **GIVEN** a programme course worth 5 ECTS whose plan has one component
 - **AND** the learner's only entry on that plan is an exemption granted by the exam board
 - **WHEN** the final grade is recomputed and the learner's study advice credits are evaluated

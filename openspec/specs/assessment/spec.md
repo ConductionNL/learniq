@@ -308,6 +308,8 @@ matching today's behaviour.
 
 #### Scenario: An assessment is unavailable until a minimum score on a prior assessment is met
 
+<!-- @e2e exclude covered by LessonReleaseEvaluatorTest::testUnmetAssessmentMinScoreConditionBlocks (phpunit) -->
+
 - **GIVEN** an `Assessment` B with `releaseConditions: [{kind: "assessment-min-score", assessmentId: <Assessment A's id>, minScore: 60}]`
 - **AND** a learner whose graded `AssessmentResult` for Assessment A sums to less than 60
 - **WHEN** `LessonReleaseEvaluator` evaluates availability for that learner
@@ -335,6 +337,8 @@ applies in addition to both the existing absolute `availableFrom`/`availableUnti
 `releaseConditions` — an `Assessment` is available to a learner only once all three are satisfied.
 
 #### Scenario: An assessment is locked until N days after the learner's own enrolment date, even within its absolute availability window
+
+<!-- @e2e exclude covered by LessonReleaseEvaluatorTest::testAssessmentAbsoluteWindowBlocksEvenWhenDripElapsed, LessonReleaseEvaluatorTest::testAssessmentDripBlocksEvenWhenAbsoluteWindowOpen (phpunit) -->
 
 - **GIVEN** an `Assessment` with `availableFrom` already in the past (its absolute window is open) and
   `availableAfterDays: 7`
@@ -781,6 +785,8 @@ The system MUST support exporting an `ItemBank` and its `Item`s as a QTI 2.1 pac
 
 #### Scenario: Exporting an ItemBank produces a QTI 2.1 package
 
+<!-- @e2e exclude covered by QtiExportServiceTest::testThePackageDeclaresQti21 (phpunit) -->
+
 - **GIVEN** an `ItemBank` containing `Item`s of mixed `interactionType`
 - **WHEN** an authorised user exports the `ItemBank`
 - **THEN** the ZIP's `imsmanifest.xml` declares QTI 2.1 and references one `assessmentItem` XML per `Item`
@@ -810,6 +816,8 @@ The system MUST support exporting an `ItemBank` and its `Item`s as a QTI 2.1 pac
 When a learner starts an attempt with a time limit, the server MUST stamp `deadlineAt` on the AssessmentResult: its start plus the time limit plus the learner's granted extra time, the moment the late-answer rule measures against without the grace. The learner MUST NOT change it. The test screen MUST count down to `deadlineAt`, corrected for a wrong browser clock, also when the attempt is resumed, and MUST save the learner's answers on the attempt shortly after each change while it is in progress, telling the learner whether they are saved.
 
 #### Scenario: The timer counts down to the server's deadline
+
+<!-- @e2e exclude covered by AssessmentAttemptLimitsTest::testTheDeadlineCountsExtraTime, AssessmentAttemptTimeLimitListenerTest::testTheLearnerCannotMoveTheDeadline (phpunit) -->
 - **GIVEN** a 30-minute test and a learner with 50 percent extra time
 - **WHEN** the learner starts at 09:10
 - **THEN** the attempt's `deadlineAt` is 09:55
@@ -828,6 +836,8 @@ When a learner starts an attempt with a time limit, the server MUST stamp `deadl
 An attempt a learner starts or saves through the app, not the portal, MUST be held by the server to the same rules as a portal attempt, with the same parts: a new attempt MUST start only inside the window, with the access code, and while the learner has used fewer attempts than the test's `maxAttempts` (default one); the server MUST set the attempt's `startedAt` from its own clock and its `attemptNumber` from the attempts already made; the learner MUST NOT change either afterwards; and after the deadline (start plus time limit plus the learner's extra time) plus 30 seconds, the attempt's answers MUST NOT change, while the save that carries them, a hand-in included, goes through with the answers stored in time. Scores the server adds to unchanged answers MUST be kept. Nextcloud admins and system context are not held to these rules.
 
 #### Scenario: A second attempt on a one-attempt test is refused
+
+<!-- @e2e exclude covered by AssessmentAttemptLimitsTest::testStartCountsAttemptsAndStampsTheServerClock, AssessmentAccessPolicyAttemptsTest::testAttemptsBlock, AssessmentAttemptGateListenerTest::testASecondAttemptOnAOneAttemptTestIsRefused (phpunit) -->
 
 - **GIVEN** a test with `maxAttempts: 1` and a learner who has handed in one attempt
 - **WHEN** the learner starts another attempt from the test screen

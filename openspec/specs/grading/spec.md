@@ -198,6 +198,8 @@ by `FraudCaseDecisionHandler` (an `exam-board` capability listener), never invok
 - **THEN** `FraudCaseInvalidationGuard` blocks it
 
 #### Scenario: Invalidate succeeds once the linked case is decided fraud-proven
+
+<!-- @e2e exclude covered by FraudCaseInvalidationGuardTest::testDecidedFraudProvenAllowsInvalidate (phpunit) -->
 - **GIVEN** a `GradeEntry` in `concept` with `fraudCaseId` set to a `FraudCase` that is `decided` with
   `verdict: fraud-proven`
 - **WHEN** `FraudCaseDecisionHandler` drives `invalidate`

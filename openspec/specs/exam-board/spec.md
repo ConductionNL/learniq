@@ -106,6 +106,8 @@ precedent only for `today()` comparisons, not date arithmetic).
 - **THEN** `decidedAt` is set to the current time and `appealDeadline` is stamped at `decidedAt` plus the school's appeal term, 42 days by default
 
 #### Scenario: The school sets its own appeal term
+
+<!-- @e2e exclude covered by AppealTermBoundsTest::testTheShortestTermAndLeadingZeros, AppealTermTest::testAStoredValueReadsAsItsTermOrTheDefault, FraudCaseAppealDeadlineActionTest::testTheSchoolsOwnAppealTermSetsTheDeadline (phpunit) -->
 - **GIVEN** an administrator sets the appeal term to 28 days on the settings page under Examencommissie
 - **WHEN** a case is decided afterwards
 - **THEN** `appealDeadline` is `decidedAt + 28 days`, and the case page shows that date; cases decided earlier keep their deadline
@@ -118,6 +120,8 @@ which verifies the linked `FraudCase` is `decided` with `verdict: fraud-proven`.
 invalidated `GradeEntry`s are never published.
 
 #### Scenario: A fraud-proven decision invalidates the blocked, still-concept entry
+
+<!-- @e2e exclude covered by FraudCaseDecisionHandlerTest::testFraudProvenInvalidatesConceptContestedEntry, FraudCaseBlockGuardTest::testOpenFraudCaseBlocksPublish (phpunit) -->
 - **GIVEN** a `GradeEntry` in `concept` with `fraudCaseId` set, blocked from publishing by
   `FraudCaseBlockGuard` while its `FraudCase` is open
 - **WHEN** the `FraudCase` reaches `decided` with `verdict: fraud-proven`

@@ -77,11 +77,15 @@ client-supplied claim) and passes only when the caller is listed in the target l
 
 #### Scenario: A linked guardian can submit a signup for their own child
 
+<!-- @e2e exclude covered by RequestSubmitControllerTest::testAConferenceSignupTakesTenantAndLearnerRefFromTheServer, ConferenceSignupGuardianGuardTest::testLinkedGuardianPasses (phpunit) -->
+
 - **GIVEN** a guardian whose NC user id is in `LearnerProfile.parentIds` for learner L
 - **WHEN** they submit a `ConferenceSignup` naming learner L
 - **THEN** the `submit` transition succeeds and the signup moves to `submitted`
 
 #### Scenario: An unrelated user cannot submit a signup for someone else's child
+
+<!-- @e2e exclude covered by ConferenceSignupGuardianGuardTest::testUnrelatedUserIsBlocked (phpunit) -->
 
 - **GIVEN** an authenticated user whose NC user id is NOT in `LearnerProfile.parentIds` for learner L
   and who is not learner L
@@ -170,6 +174,8 @@ The `parent` portal contribution MUST list the conference rounds in `booking-ope
 - @e2e tests/e2e/po-parent-flows.spec.ts
 
 #### Scenario: A guardian cannot book for another child
+
+<!-- @e2e exclude covered by ConferenceSlotBookingStampTest::testAGuardianCannotBookForAnotherFamilysChild (phpunit) -->
 - **GIVEN** the same guardian
 - **WHEN** she books naming a child that does not list her
 - **THEN** the booking is refused and nothing is stored
@@ -278,6 +284,8 @@ Only the slot's teacher, or a member of `admin`, `coordinators`, `team-leads` or
 - @e2e tests/e2e/po-parent-flows.spec.ts
 
 #### Scenario: The teacher declines with a note
+
+<!-- @e2e exclude covered by ConferenceSlotBookingSyncTest::testADeclinedTimeTellsTheParentWhyAndIsFreeAgain (phpunit) -->
 - **GIVEN** a booked time
 - **WHEN** the teacher declines it with a note
 - **THEN** the booking is declined with that note, and the same time is free again
@@ -419,6 +427,8 @@ For every conference round in `booking-open`, the system MUST keep one invitatio
 - **THEN** Sami's row is `open` again
 
 #### Scenario: A closed round asks nothing
+
+<!-- @e2e exclude covered by ConferenceInvitationsTest::testAClosedRoundAsksNothing (phpunit) -->
 - **GIVEN** a round in `booking-closed`
 - **WHEN** its invitations are synced
 - **THEN** no new row is written and an open row becomes `closed`
@@ -434,6 +444,8 @@ A teacher MUST be able to create a `TeacherAvailability` for a conference round 
 - **THEN** the availability is stored with her as teacher, her display name and that block, and reads `submitted`
 
 #### Scenario: A draft availability is not used
+
+<!-- @e2e exclude covered by ConferenceScheduleGeneratorTest::testADraftAvailabilityIsNotUsed (phpunit) -->
 
 - **GIVEN** a teacher's availability that is still `draft`
 - **WHEN** booking opens for the round
