@@ -219,17 +219,8 @@ class LearnerEngagementRollupJob extends ForwardedJob {
 			return;
 		}
 
-		$rules = $this->objectService->findAll(
-			[
-				'filters' => [
-					'register' => self::LEARNIQ_REGISTER,
-					'schema' => self::POINT_RULE_SCHEMA,
-					'kind' => self::STREAK_MILESTONE_KIND,
-					'lifecycle' => 'active',
-					'tenant_id' => $tenantId,
-				],
-			]
-		);
+		$filters = ['register' => self::LEARNIQ_REGISTER, 'schema' => self::POINT_RULE_SCHEMA, 'kind' => self::STREAK_MILESTONE_KIND];
+		$rules = $this->objectService->findAll(['filters' => $filters + ['lifecycle' => 'active', 'tenant_id' => $tenantId]]);
 
 		foreach ($rules as $rule) {
 			if (is_array($rule) === false) {
@@ -237,25 +228,38 @@ class LearnerEngagementRollupJob extends ForwardedJob {
 			}
 
 			$ruleId = $this->crossedMilestoneRuleId(rule: $rule, streak: ['previous' => $previousStreak, 'new' => $newStreak]);
-			if ($ruleId === null) {
-				continue;
+			if ($ruleId !== null) {
+				$this->awardMilestone(rule: $rule, ruleId: $ruleId, learner: ['learnerId' => $learnerId, 'tenantId' => $tenantId]);
 			}
-
-			$this->objectService->saveObject(
-				object: [
-					'learnerId' => $learnerId,
-					'pointRuleId' => $ruleId,
-					'points' => (float)($rule['points'] ?? 0),
-					'sourceKind' => self::STREAK_MILESTONE_KIND,
-					'sourceObjectId' => null,
-					'awardedAt' => DateTimeImmutable::createFromMutable($this->timeFactory->getDateTime())->format(\DATE_ATOM),
-					'tenant_id' => $tenantId,
-				],
-				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: self::LEARNIQ_REGISTER, schema: self::POINT_AWARD_SCHEMA))
-			);
-		}//end foreach
+		}
 
 	}//end checkStreakMilestones()
+
+	/**
+	 * Save the PointAward of one crossed streak milestone.
+	 *
+	 * @param array<string, mixed>                       $rule    The milestone PointRule.
+	 * @param string                                     $ruleId  Its id.
+	 * @param array{learnerId: string, tenantId: string} $learner The learner and the tenant.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/engagement/spec.md#scenario-a-learner-sees-their-own-points-and-level-regardless-of-leaderboard-opt-out
+	 */
+	private function awardMilestone(array $rule, string $ruleId, array $learner): void {
+		$award = [
+			'learnerId' => $learner['learnerId'],
+			'pointRuleId' => $ruleId,
+			'points' => (float)($rule['points'] ?? 0),
+			'sourceKind' => self::STREAK_MILESTONE_KIND,
+			'sourceObjectId' => null,
+			'awardedAt' => DateTimeImmutable::createFromMutable($this->timeFactory->getDateTime())->format(\DATE_ATOM),
+			'tenant_id' => $learner['tenantId'],
+		];
+		$target = new ObjectFindTarget(register: self::LEARNIQ_REGISTER, schema: self::POINT_AWARD_SCHEMA);
+		$this->objectService->saveObject(object: $award, options: new ObjectSaveOptions(target: $target));
+
+	}//end awardMilestone()
 
 	/**
 	 * The id of a streak-milestone rule the streak just crossed, or null when it did not
