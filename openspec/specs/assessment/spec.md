@@ -739,6 +739,7 @@ correct answer.
 read) by comparing `X` with the item's correct response. A bare value MUST keep scoring as before.
 
 #### Scenario: A wrapped correct answer earns its points
+<!-- @e2e exclude covered by AssessmentScoringHandlerTest::testTheStoredValueShapeIsScored (phpunit) -->
 
 - **GIVEN** a choice item worth 2 points with correct response `B`
 - **WHEN** an attempt with `response: {value: "B"}` is handed in
@@ -769,6 +770,7 @@ stamp null and MUST NOT stop the create. Both properties MUST be `readOnly`.
      out of scope for grading-defects-from-example-sets. -->
 
 #### Scenario: The editor writes and labels QTI 2.1
+<!-- @e2e exclude covered by tests/unit-js/qtiItemXml.test.mjs 'a choice item is QTI 2.1 markup in the QTI 2.1 namespace' (node unit test, npm run test:js-unit; ItemAuthorView builds qtiBody with buildItemXml) -->
 
 - **GIVEN** an item author saves a choice item in the item editor
 - **WHEN** the Item is stored
