@@ -126,6 +126,7 @@ Learniq MUST let the school's administration (members of `admin` or `administrat
 - @e2e exclude authorization guard, covered by PHPUnit `PortalGuardianControllerTest::testATeacherMayNotInvite`
 
 #### Scenario: Only a guardian profile can be invited
+<!-- @e2e exclude covered by GuardianPortalInvitationTest::testBadInputIsRefusedWithoutDispatching (phpunit) -->
 
 - **GIVEN** a LearnerProfile with the role `learner`
 - **WHEN** the school invites it

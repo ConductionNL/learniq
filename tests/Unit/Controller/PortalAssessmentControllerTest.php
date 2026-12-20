@@ -161,6 +161,8 @@ class PortalAssessmentControllerTest extends TestCase {
 	 * Another audience, or no learnerRef, is forbidden.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/assessment/spec.md#scenario-another-audience-or-a-missing-learner-is-refused
 	 */
 	public function testAnotherAudienceOrNoLearnerIsForbidden(): void {
 		$parent = $this->controller(claims: ['audience' => 'parent'] + $this->student(), params: ['learnerRef' => 'lp-1'])->available();

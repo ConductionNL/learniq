@@ -642,6 +642,7 @@ as a fallback. Every write MUST run as the pupil's own account through `ObjectSe
 - **THEN** the response is 401 `unauthorized` and nothing is read
 
 #### Scenario: Another audience or a missing learner is refused
+<!-- @e2e exclude covered by PortalAssessmentControllerTest::testAnotherAudienceOrNoLearnerIsForbidden (phpunit) -->
 
 - **GIVEN** a valid assertion for audience `parent`, or a body without `learnerRef`
 - **WHEN** it reaches an endpoint
