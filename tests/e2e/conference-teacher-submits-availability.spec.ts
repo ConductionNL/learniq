@@ -49,8 +49,11 @@ test.describe('a teacher submits her free evening', () => {
 		const dialog = page.getByTestId('teacher-availability-dialog')
 		await expect(dialog).toBeVisible({ timeout: 30_000 })
 		// The dialog reads the round and the teacher's own availability on open;
-		// picks made before that settles are overwritten.
-		await page.waitForLoadState('networkidle')
+		// picks made before that settles are overwritten. "Save as draft" stays
+		// disabled until both reads have finished, so wait for it to enable.
+		await expect(page.getByTestId('teacher-availability-draft')).toBeEnabled({
+			timeout: 30_000,
+		})
 		const evening = dialog.getByRole('group', {
 			name: 'Free half hours on Thursday, October 15',
 		})
