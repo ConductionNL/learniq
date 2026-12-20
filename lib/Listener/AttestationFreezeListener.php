@@ -206,33 +206,132 @@ class AttestationFreezeListener implements IEventListener {
 	 * @spec openspec/specs/compliance-audit/spec.md#requirement-a-signed-attestation-cannot-be-edited
 	 */
 	public static function refusal(array $old, array $new): ?array {
-		$state = (string)($old['lifecycle'] ?? '');
-		if ($state !== self::SIGNED && $state !== self::REVOKED) {
+		if (in_array(self::stateOf(old: $old), [self::SIGNED, self::REVOKED], true) === false) {
 			return null;
 		}
 
-		if (self::changed(old: $old, new: $new, fields: self::EVIDENCE_FIELDS) === true) {
-			return [
-				'reason' => 'attestation-signed',
-				'message' => 'A signed attestation cannot be changed. Revoke it with a reason and sign a new one.'
-			];
-		}
-
-		$newState = (string)($new['lifecycle'] ?? $state);
-		if ($state === self::REVOKED && ($newState !== self::REVOKED || self::changed(old: $old, new: $new, fields: ['revocationReason']) === true)) {
-			return ['reason' => 'attestation-revoked', 'message' => 'A revoked attestation cannot be changed.'];
-		}
-
-		if ($state === self::SIGNED && $newState === self::SIGNED && self::changed(old: $old, new: $new, fields: ['revocationReason']) === true) {
-			return ['reason' => 'attestation-signed', 'message' => 'A revocation reason is only written by revoking the attestation.'];
-		}
-
-		if ($newState !== $state && $newState !== self::REVOKED) {
-			return ['reason' => 'attestation-lifecycle', 'message' => 'A signed attestation can only be revoked.'];
+		foreach (self::checks() as $check) {
+			$refusal = $check($old, $new);
+			if ($refusal !== null) {
+				return $refusal;
+			}
 		}
 
 		return null;
 	}//end refusal()
+
+	/**
+	 * The refusal checks of a signed or revoked attestation, in the order they apply.
+	 *
+	 * @return array<int,callable(array<string,mixed>,array<string,mixed>):(array{reason: string, message: string}|null)>
+	 */
+	private static function checks(): array {
+		return [
+			self::evidenceRefusal(...),
+			self::revokedRefusal(...),
+			self::revocationReasonRefusal(...),
+			self::lifecycleRefusal(...),
+		];
+	}//end checks()
+
+	/**
+	 * The stored attestation's lifecycle state ('' when it has none).
+	 *
+	 * @param array<string,mixed> $old The stored attestation.
+	 *
+	 * @return string
+	 */
+	private static function stateOf(array $old): string {
+		return (string)($old['lifecycle'] ?? '');
+	}//end stateOf()
+
+	/**
+	 * The lifecycle state the attestation would be saved in (unchanged when absent).
+	 *
+	 * @param array<string,mixed> $old The stored attestation.
+	 * @param array<string,mixed> $new The attestation as it would be saved.
+	 *
+	 * @return string
+	 */
+	private static function newStateOf(array $old, array $new): string {
+		return (string)($new['lifecycle'] ?? self::stateOf(old: $old));
+	}//end newStateOf()
+
+	/**
+	 * Refuse a change to the signed evidence.
+	 *
+	 * @param array<string,mixed> $old The stored attestation.
+	 * @param array<string,mixed> $new The attestation as it would be saved.
+	 *
+	 * @return array{reason: string, message: string}|null
+	 */
+	private static function evidenceRefusal(array $old, array $new): ?array {
+		if (self::changed(old: $old, new: $new, fields: self::EVIDENCE_FIELDS) === false) {
+			return null;
+		}
+
+		return [
+			'reason' => 'attestation-signed',
+			'message' => 'A signed attestation cannot be changed. Revoke it with a reason and sign a new one.'
+		];
+	}//end evidenceRefusal()
+
+	/**
+	 * Refuse any change to a revoked attestation, its state and reason included.
+	 *
+	 * @param array<string,mixed> $old The stored attestation.
+	 * @param array<string,mixed> $new The attestation as it would be saved.
+	 *
+	 * @return array{reason: string, message: string}|null
+	 */
+	private static function revokedRefusal(array $old, array $new): ?array {
+		if (self::stateOf(old: $old) !== self::REVOKED) {
+			return null;
+		}
+
+		if (self::newStateOf(old: $old, new: $new) === self::REVOKED && self::changed(old: $old, new: $new, fields: ['revocationReason']) === false) {
+			return null;
+		}
+
+		return ['reason' => 'attestation-revoked', 'message' => 'A revoked attestation cannot be changed.'];
+	}//end revokedRefusal()
+
+	/**
+	 * Refuse a revocation reason written on a signed attestation that stays signed.
+	 *
+	 * @param array<string,mixed> $old The stored attestation.
+	 * @param array<string,mixed> $new The attestation as it would be saved.
+	 *
+	 * @return array{reason: string, message: string}|null
+	 */
+	private static function revocationReasonRefusal(array $old, array $new): ?array {
+		if (self::stateOf(old: $old) !== self::SIGNED || self::newStateOf(old: $old, new: $new) !== self::SIGNED) {
+			return null;
+		}
+
+		if (self::changed(old: $old, new: $new, fields: ['revocationReason']) === false) {
+			return null;
+		}
+
+		return ['reason' => 'attestation-signed', 'message' => 'A revocation reason is only written by revoking the attestation.'];
+	}//end revocationReasonRefusal()
+
+	/**
+	 * Refuse a lifecycle move of a signed or revoked attestation other than revoking it.
+	 *
+	 * @param array<string,mixed> $old The stored attestation.
+	 * @param array<string,mixed> $new The attestation as it would be saved.
+	 *
+	 * @return array{reason: string, message: string}|null
+	 */
+	private static function lifecycleRefusal(array $old, array $new): ?array {
+		$newState = self::newStateOf(old: $old, new: $new);
+		if ($newState === self::stateOf(old: $old) || $newState === self::REVOKED) {
+			return null;
+		}
+
+		return ['reason' => 'attestation-lifecycle', 'message' => 'A signed attestation can only be revoked.'];
+	}//end lifecycleRefusal()
 
 	/**
 	 * Whether any of the fields differs between the stored and the incoming attestation.
