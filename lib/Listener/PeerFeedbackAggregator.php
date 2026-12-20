@@ -247,16 +247,8 @@ class PeerFeedbackAggregator implements IEventListener {
 	 * @return array<string,mixed>|null
 	 */
 	private function fetchExistingSummary(string $submissionId): ?array {
-		$results = $this->objectService->findAll(
-			[
-				'filters' => [
-					'register' => self::LEARNIQ_REGISTER,
-					'schema' => self::PEER_FEEDBACK_SUMMARY_SCHEMA,
-					'submissionId' => $submissionId,
-				],
-				'limit' => 1,
-			]
-		);
+		$filters = ['register' => self::LEARNIQ_REGISTER, 'schema' => self::PEER_FEEDBACK_SUMMARY_SCHEMA, 'submissionId' => $submissionId];
+		$results = $this->objectService->findAll(['filters' => $filters, 'limit' => 1]);
 
 		if (empty($results) === true) {
 			return null;

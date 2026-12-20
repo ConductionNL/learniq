@@ -545,20 +545,14 @@ class LtiAgsScorePollJob extends TimedJob {
 	 * @spec openspec/changes/archive/2026-07-13-lti-tool-placement/tasks.md#task-4.3
 	 */
 	private function gradeEntryAlreadyExists(string $placementId, string $resultId): bool {
-		$results = $this->objectService->findAll(
-			[
-				'filters' => [
-					'register' => self::LEARNIQ_REGISTER,
-					'schema' => self::GRADE_ENTRY_SCHEMA,
-					'ltiToolPlacementId' => $placementId,
-					'ltiAgsResultId' => $resultId,
-				],
-				'limit' => 1,
-			],
-			// System context: a duplicate the caller cannot see is still a duplicate.
-			_rbac: false,
-			_multitenancy: false
-		);
+		$filters = [
+			'register' => self::LEARNIQ_REGISTER,
+			'schema' => self::GRADE_ENTRY_SCHEMA,
+			'ltiToolPlacementId' => $placementId,
+			'ltiAgsResultId' => $resultId,
+		];
+		// System context: a duplicate the caller cannot see is still a duplicate.
+		$results = $this->objectService->findAll(['filters' => $filters, 'limit' => 1], _rbac: false, _multitenancy: false);
 
 		return (empty($results) === false);
 	}//end gradeEntryAlreadyExists()

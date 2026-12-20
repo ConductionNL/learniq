@@ -227,19 +227,8 @@ class LessonOnboardingFileListener implements IEventListener {
 	 * @spec openspec/specs/course-management/spec.md#requirement-a-new-word-or-powerpoint-file-in-the-folder-is-detected-and-the-teacher-is-notified-and-nothing-is-read
 	 */
 	private function alreadyRecorded(string $teacherId, int $fileId): bool {
-		$existing = $this->objectService->findAll(
-			config: [
-				'filters' => [
-					'register' => self::REGISTER,
-					'schema' => self::SCHEMA,
-					'teacherId' => $teacherId,
-					'fileId' => $fileId,
-				],
-				'limit' => 1,
-			],
-			_rbac: false,
-			_multitenancy: false,
-		);
+		$filters = ['register' => self::REGISTER, 'schema' => self::SCHEMA, 'teacherId' => $teacherId, 'fileId' => $fileId];
+		$existing = $this->objectService->findAll(config: ['filters' => $filters, 'limit' => 1], _rbac: false, _multitenancy: false);
 
 		return empty($existing) === false;
 	}//end alreadyRecorded()
