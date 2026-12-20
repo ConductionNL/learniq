@@ -183,6 +183,8 @@ The audit pack MUST state, for each signed or revoked attestation, its `signedAt
 
 #### Scenario: An auditor opens the pack
 
+<!-- @e2e exclude covered by FrozenAttestationLinesTest::testEachSignedAttestationShowsItsSignedAtAndTheFreeze and AuditPackBuilderGoldenTest::testEveryScenarioBuildsTheRecordedPack (phpunit) -->
+
 - **GIVEN** an audit pack exported for a regulation with two signed attestations
 - **WHEN** the auditor opens `signature-verification.txt`
 - **THEN** each attestation line shows its `signedAt` and the words "frozen since signing"
@@ -193,12 +195,16 @@ When a learner finishes a mandatory compliance lesson, the system MUST ask the l
 
 #### Scenario: A learner signs after finishing the training
 
+<!-- @e2e exclude covered by AttestationSigningGuardTest::testTheLearnerSignsTheirOwnAttestationOnceTheyConfirm (phpunit) -->
+
 - **GIVEN** a learner who completed a mandatory compliance lesson and has a `drafted` `Attestation` for it
 - **WHEN** the learner confirms they read and understood the training and chooses to sign
 - **THEN** the attestation moves to `signed` in the learner's own name
 - **AND** the signed record carries the learner's confirmation, the timestamp and the signature
 
 #### Scenario: A learner who has not finished cannot sign
+
+<!-- @e2e exclude covered by AttestationSigningGuardTest::testALearnerWhoHasNotFinishedCannotSign (phpunit) -->
 
 - **GIVEN** a learner with no completion statement for the lesson
 - **WHEN** the learner tries to sign the attestation
@@ -210,11 +216,15 @@ The `signature-verification.txt` file in an exported audit pack MUST state statu
 
 #### Scenario: An auditor reads an untouched pack
 
+<!-- @e2e exclude covered by AuditPackBuilderGoldenTest::testEveryScenarioBuildsTheRecordedPack (phpunit) -->
+
 - **GIVEN** a regulation whose evidence entries in the period were never changed after they were recorded
 - **WHEN** an authorised officer exports the audit pack and the auditor opens `signature-verification.txt`
 - **THEN** the report shows status `valid`, the number of entries verified and "Evidence log is intact."
 
 #### Scenario: An auditor reads a pack with a broken chain
+
+<!-- @e2e exclude covered by AuditPackBuilderGoldenTest::testEveryScenarioBuildsTheRecordedPack (phpunit) -->
 
 - **GIVEN** an evidence entry in the period that was changed after it was recorded
 - **WHEN** the auditor opens `signature-verification.txt` in the exported pack

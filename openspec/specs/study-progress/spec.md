@@ -164,6 +164,8 @@ A course whose final grade the exam board satisfied entirely by exemption MUST c
 
 #### Scenario: A first-year exemption counts toward the advice
 
+<!-- @e2e exclude covered by GradeFormulaEvaluatorTest::testAnExemptedCourseEarnsItsStudyAdviceCredits (phpunit) -->
+
 - **GIVEN** a programme course worth 5 ECTS whose plan has one component
 - **AND** the learner's only entry on that plan is an exemption granted by the exam board
 - **WHEN** the final grade is recomputed and the learner's study advice credits are evaluated
@@ -175,6 +177,7 @@ A course whose final grade the exam board satisfied entirely by exemption MUST c
 When a `BsaDecision` moves to `decided`, the stored record MUST keep `ectsAchieved`, `ectsNormRequired` and `warningIds` as they were at the moment of decision. These fields MUST be part of the signed payload, so a later change shows up as a broken signature.
 
 #### Scenario: A coordinator records a negative decision
+<!-- @e2e exclude covered by TenantSignatureActionTest::testADecidedStudyDecisionKeepsItsCreditsAndWarnings (phpunit, runs the decide signature action on Daan's 38 of 45 and [w1]) -->
 
 - **GIVEN** learner Daan with 38 credits against a norm of 45, and an issued warning w1 for this programme and year
 - **WHEN** the coordinator decides a negative `BsaDecision` with `ectsAchieved` 38, `ectsNormRequired` 45 and `warningIds` [w1]

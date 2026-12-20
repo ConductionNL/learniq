@@ -319,6 +319,53 @@ class CorporateExampleSetTest extends TestCase {
 	}//end testAnExpiryOpensARenewalThatIssuesTheNextCredential()
 
 	/**
+	 * A NEN 3140 certificate that expires after the last herinstructie
+	 * session of the year has no session left to renew it in: its renewal
+	 * enrolment is still active and no new certificate was issued for it.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#scenario-the-year-ends-with-renewals-still-open
+	 */
+	public function testANen3140CertificateThatLapsesAfterTheLastHerinstructieStaysOpen(): void {
+		$courses   = self::by(self::of('course'), 'slug');
+		$refresher = $courses['corporate-course-011']['uuid'];
+		$groups    = array_column(array_filter(self::of('cohort'), static fn (array $c): bool => ($c['courseId'] ?? null) === $refresher), 'uuid');
+		$lastEnd   = null;
+		foreach (self::of('session') as $session) {
+			if (in_array($session['cohortId'], $groups, true) === true) {
+				$end     = new DateTimeImmutable($session['endsAt']);
+				$lastEnd = ($lastEnd === null || $end > $lastEnd) ? $end : $lastEnd;
+			}
+		}
+
+		self::assertNotNull($lastEnd, 'the set runs herinstructie groups');
+
+		$enrolments = self::by(self::of('enrolment'), 'uuid');
+		$issuedFor  = self::groupBy(self::of('credential'), 'enrolmentId');
+		$open       = 0;
+		foreach (self::of('credential') as $credential) {
+			if (($credential['regulationSlug'] ?? null) !== 'NEN3140' || isset($credential['expiresAt']) === false) {
+				continue;
+			}
+
+			// Lapsed inside the year, after the last refresher group ended.
+			$lapsed = (substr($credential['expiresAt'], 0, 10) <= self::LAST_DAY);
+			if ($lapsed === false || new DateTimeImmutable($credential['expiresAt']) <= $lastEnd) {
+				continue;
+			}
+
+			$renewal = $enrolments[$credential['renewalEnrolmentId']];
+			self::assertSame($refresher, $renewal['courseId'], $credential['slug']);
+			self::assertSame('active', $renewal['lifecycle'], $credential['slug'] . ' renewal is still open');
+			self::assertArrayNotHasKey($renewal['uuid'], $issuedFor, $credential['slug'] . ' got no new certificate');
+			$open++;
+		}
+
+		self::assertGreaterThan(0, $open, 'at least one NEN 3140 certificate lapses after the last herinstructie');
+	}//end testANen3140CertificateThatLapsesAfterTheLastHerinstructieStaysOpen()
+
+	/**
 	 * Everyone a certification applies to holds a current credential for it
 	 * or is booked on the course: VCA for Operatie, NEN 3140 for the
 	 * technicians, the forklift certificate for the warehouse.

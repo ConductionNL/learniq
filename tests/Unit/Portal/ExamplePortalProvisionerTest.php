@@ -582,9 +582,12 @@ class ExamplePortalProvisionerTest extends TestCase {
 
 	/**
 	 * Only a portal that chose its own sign-in modes logs the declared modes
-	 * it lacks; an empty mode list is filled and logs nothing.
+	 * it lacks, and keeps exactly the modes the school chose; an empty mode
+	 * list is filled and logs nothing.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#scenario-a-portal-the-school-already-changed
 	 */
 	public function testOnlyAChosenModeListLogsWhatItLacks(): void {
 		$this->store['portal'] = [['slug' => 'wilgenboom', 'title' => 'Mijn Wilgenboom', 'authentication' => ['modes' => ['digid']], '@self' => ['id' => 'portal-wb']]];
@@ -594,6 +597,7 @@ class ExamplePortalProvisionerTest extends TestCase {
 			['slug' => 'wilgenboom', 'modes' => 'public']
 		);
 		self::assertSame(['public'], $this->provisioner(logger: $logger)->provision('po')['missingModes']);
+		self::assertSame(['digid'], $this->store['portal'][0]['authentication']['modes'], 'the school\'s own modes are left exactly as they are');
 
 		$this->store['portal'] = [['slug' => 'wilgenboom', 'title' => 'Mijn Wilgenboom', 'authentication' => ['modes' => []], '@self' => ['id' => 'portal-wb']]];
 		$quiet = $this->createMock(LoggerInterface::class);

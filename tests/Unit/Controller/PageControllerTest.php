@@ -265,6 +265,8 @@ class PageControllerTest extends TestCase {
 	 * still renders with the default segment rather than a 500 (ADR-083).
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/nextcloud-app/spec.md#scenario-openregister-cannot-be-read
 	 */
 	public function testIndexFallsBackToTheDefaultWhenTheSegmentCannotBeResolved(): void {
 		$user = $this->createMock(IUser::class);

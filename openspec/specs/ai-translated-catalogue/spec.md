@@ -11,11 +11,15 @@ A human translator can see which Dutch interface strings an AI wrote and has not
 
 #### Scenario: The seeded sidecar has the right shape
 
+<!-- @e2e exclude covered by tests/unit-js/aiTranslatedCatalogue.test.mjs 'keys is a non-empty array of non-empty strings, unique and sorted by code point' and 'every listed key exists in the catalogue of that language' (node unit test, npm run test:js-unit) -->
+
 - GIVEN the repository
 - WHEN `node --test tests/unit-js/aiTranslatedCatalogue.test.mjs` runs
 - THEN it MUST pass: `language` is `nl`, `keys` is sorted, unique and non-empty, and every key is in `l10n/nl.json`
 
 #### Scenario: A renamed catalogue key fails the test
+
+<!-- @e2e exclude covered by tests/unit-js/aiTranslatedCatalogue.test.mjs 'every listed key exists in the catalogue of that language' (node unit test, npm run test:js-unit): its failure lists the missing keys -->
 
 - GIVEN a key listed in the sidecar that no longer exists in `l10n/nl.json`
 - WHEN the test runs
@@ -26,6 +30,8 @@ A human translator can see which Dutch interface strings an AI wrote and has not
 The sidecar SHALL be seeded with every key that appears on an added line of `git log origin/development --since=2026-09-25 -p -- l10n/nl.json` and whose Dutch value is new or changed against the catalogue before 2026-09-25, plus every Dutch key this change adds.
 
 #### Scenario: A round 2 string is listed
+
+<!-- @e2e exclude covered by AiTranslatedCatalogueTest::testTheShippedSidecarIsReadFromTheAppByDefault (phpunit) -->
 
 - GIVEN "Everyone has handed in." was added to `l10n/nl.json` by dcde983c on 2026-09-27
 - WHEN the sidecar is read
@@ -38,11 +44,15 @@ The sidecar SHALL be seeded with every key that appears on an added line of `git
 
 #### Scenario: An administrator sees a row
 
+<!-- @e2e exclude covered by AiTranslatedCatalogueTest::testTheListingCarriesTheSourceAndTheDutchValue (phpunit) -->
+
 - GIVEN the sidecar lists "Publish marks"
 - WHEN an administrator opens the learniq admin settings
 - THEN the row MUST show the English source and the Dutch value
 
 #### Scenario: A plural value shows both forms
+
+<!-- @e2e exclude covered by AiTranslatedCatalogueTest::testTheListingCarriesTheSourceAndTheDutchValue (phpunit) -->
 
 - GIVEN a listed plural key
 - WHEN the list is read
@@ -54,6 +64,8 @@ The sidecar SHALL be seeded with every key that appears on an added line of `git
 
 #### Scenario: A reviewed key leaves the list
 
+<!-- @e2e exclude covered by AiTranslatedCatalogueTest::testAReviewedKeyLeavesTheListAndTheRestStaysInOrder (phpunit) -->
+
 - GIVEN "Publish marks" is listed
 - WHEN an administrator marks it reviewed
 - THEN the sidecar MUST no longer list it
@@ -61,16 +73,22 @@ The sidecar SHALL be seeded with every key that appears on an added line of `git
 
 #### Scenario: An unknown key is refused
 
+<!-- @e2e exclude covered by AiTranslatedCatalogueTest::testAKeyThatIsNotListedChangesNothing, AiTranslationReviewControllerTest::testOutcomesMapToStatuses (phpunit) -->
+
 - WHEN an administrator marks a key that is not listed
 - THEN the answer MUST be 404 and the file MUST be unchanged
 
 #### Scenario: A read-only app directory is refused, not worked around
+
+<!-- @e2e exclude covered by AiTranslationReviewControllerTest::testOutcomesMapToStatuses and ::testReadOnlyNamesTheReason (phpunit) -->
 
 - GIVEN the sidecar cannot be written
 - WHEN an administrator marks a key reviewed
 - THEN the answer MUST be 409 with the reason `read-only`
 
 #### Scenario: A signed release is refused even when its folder is writable
+
+<!-- @e2e exclude covered by AiTranslatedCatalogueTest::testASignedReleaseIsRefusedEvenWhenItsFolderIsWritable, AiTranslationReviewControllerTest::testOutcomesMapToStatuses, AiTranslationReviewControllerTest::testReadOnlyNamesTheReason (phpunit) -->
 
 - GIVEN the app was installed from a signed release, so `appinfo/signature.json` exists
 - AND the web server user can write the app folder

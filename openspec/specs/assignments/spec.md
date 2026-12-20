@@ -76,6 +76,9 @@ disabled/null so existing rows validate unchanged. The system MUST also persist 
   `rubricScores` array shaped identically to `Submission.rubricScores`
 
 #### Scenario: Publish is blocked when peer/self assessment is enabled without a Rubric
+
+<!-- @e2e exclude covered by AssignmentPublishGuardTest::testPeerReviewEnabledWithoutRubricBlocksPublish, AssignmentPublishGuardTest::testSelfAssessmentEnabledWithoutRubricBlocksPublish (phpunit) -->
+
 - **GIVEN** an `Assignment` in `draft` with `peerReviewEnabled: true` and `rubricId` unset
 - **WHEN** the `publish` transition is attempted
 - **THEN** `AssignmentPublishGuard` blocks it, because there is no `Rubric` for reviewers or the learner to
@@ -200,6 +203,8 @@ assignment-submission`) publishes.
 toggleable — an Assignment MAY enable self-assessment without peer review, or vice versa.
 
 #### Scenario: Peer review and self-assessment default to disabled
+
+<!-- @e2e exclude covered by AssignmentPeerSelfDefaultsRegisterTest::testPeerReviewAndSelfAssessmentDefaultToDisabled (phpunit) -->
 - **GIVEN** a newly created `Assignment` with no peer/self fields explicitly set
 - **WHEN** it is persisted
 - **THEN** `peerReviewEnabled` and `selfAssessmentEnabled` are both `false`, and no reviewer allocation or
@@ -221,6 +226,8 @@ up submissions short of `peerReviewersPerSubmission` reviewers and never duplica
 (reviewer, submission) pair.
 
 #### Scenario: Round-robin allocates the configured reviewer count while excluding self
+
+<!-- @e2e exclude covered by PeerReviewAllocationServiceTest::testRoundRobinAssignsExactCountExcludingSelf (phpunit) -->
 - **GIVEN** an Assignment with `peerReviewAllocationStrategy: round-robin`, `peerReviewersPerSubmission: 2`,
   and five Submissions each from a different learner
 - **WHEN** `PeerReviewAllocationService::allocate()` runs
@@ -228,6 +235,9 @@ up submissions short of `peerReviewersPerSubmission` reviewers and never duplica
   assigned to review their own Submission
 
 #### Scenario: Manual strategy performs no automatic allocation
+
+<!-- @e2e exclude covered by PeerReviewAllocationServiceTest::testManualStrategyCreatesNothing (phpunit) -->
+
 - **GIVEN** an Assignment with `peerReviewAllocationStrategy: manual`
 - **WHEN** `PeerReviewAllocationService::allocate()` is invoked
 - **THEN** no `PeerReview` rows are created; a teacher must create them through the manifest create form
@@ -257,12 +267,18 @@ the linked Assignment's `Rubric`.
 - **THEN** the `PeerReview` transitions to `submitted`
 
 #### Scenario: Submit is blocked when rubric coverage is incomplete
+
+<!-- @e2e exclude covered by RubricScoresCompletionGuardTest::testIncompleteCoverageBlocksSubmitForPeerReview (phpunit) -->
+
 - **GIVEN** a `PeerReview` in `assigned` state whose linked Rubric has three criteria, and `rubricScores` only
   covers two of them
 - **WHEN** `submit` is attempted
 - **THEN** `RubricScoresCompletionGuard` blocks the transition
 
 #### Scenario: A teacher releases a submitted PeerReview
+
+<!-- @e2e exclude covered by PeerFeedbackAggregatorTest::testReviewCountAndAverageScoreRecomputeCorrectly (phpunit) -->
+
 - **GIVEN** a `PeerReview` in `submitted` state
 - **WHEN** a teacher (or admin) transitions it to `released`
 - **THEN** the `PeerReview` becomes eligible for `PeerFeedbackAggregator` to include in the Submission's
@@ -280,6 +296,8 @@ field, with lifecycle `draft → submitted`. `learnerId` MUST be one of the link
 - **THEN** it transitions to `submitted`, independently of the Submission's own `draft → submitted` transition
 
 #### Scenario: A learner completes a self-assessment after submitting
+
+<!-- @e2e exclude covered by RubricScoresCompletionGuardTest::testCompleteCoverageAndValidLearnerAllowsSubmitForSelfAssessment (phpunit) -->
 - **GIVEN** an Assignment with `selfAssessmentTiming: after-submission` and a Submission already in
   `submitted` state
 - **WHEN** the learner scores their own Submission against the Rubric and submits the `SelfAssessment`
@@ -411,6 +429,8 @@ Every Submission MUST carry `learnerRefs`: the LearnerProfile UUID of each learn
 
 #### Scenario: A group submission names every member with a profile
 
+<!-- @e2e exclude covered by SubmissionLearnerRefsStampTest::testAGroupSubmissionGetsARefPerLearnerWithAProfile (phpunit) -->
+
 - **GIVEN** pupils `leerling-001` and `leerling-002` with profiles, and `leerling-099` without one
 - **WHEN** a Submission is created with all three in `learnerIds`
 - **THEN** `learnerRefs` holds the two profile UUIDs
@@ -472,12 +492,16 @@ when it is set, instead of `Assignment.dueAt`. Before that date `submit` MUST be
 
 #### Scenario: The resubmission date has passed
 
+<!-- @e2e exclude covered by SubmissionWindowGuardTest::testAPassedResubmissionDateFollowsTheLateRules (phpunit) -->
+
 - **GIVEN** a reopened Submission whose `resubmissionDueAt` has passed, on an assignment that accepts
   late work
 - **WHEN** the learner fires `submit`
 - **THEN** the guard refuses it, and `submitLate` is allowed
 
 #### Scenario: Late hand-in is refused while the resubmission window is open
+
+<!-- @e2e exclude covered by SubmissionWindowGuardTest::testSubmitLateIsRefusedInsideTheResubmissionWindow (phpunit) -->
 
 - **GIVEN** a reopened Submission with `resubmissionDueAt` in the future
 - **WHEN** the learner fires `submitLate`
@@ -500,11 +524,15 @@ Staff, admins and system context MUST be able to write it.
 
 #### Scenario: A learner cannot create work with a date of their own
 
+<!-- @e2e exclude covered by SubmissionResubmissionDateListenerTest::testALearnerCannotCreateWorkWithADate (phpunit) -->
+
 - **GIVEN** a learner outside the staff groups
 - **WHEN** they create a Submission carrying `resubmissionDueAt`
 - **THEN** the Submission is stored without it
 
 #### Scenario: A teacher's reopen writes the date
+
+<!-- @e2e exclude covered by SubmissionResubmissionDateListenerTest::testStaffAdminsAndSystemWriteTheDate (phpunit) -->
 
 - **GIVEN** a teacher in `instructors`
 - **WHEN** the reopen transition writes `resubmissionDueAt`
@@ -547,17 +575,23 @@ validates `required` before any listener runs.
 
 #### Scenario: A staff create without learners is still refused
 
+<!-- @e2e exclude covered by SubmissionOwnerStampTest::testAStaffCreateWithoutLearnersIsRefused (phpunit) -->
+
 - **GIVEN** a signed-in teacher
 - **WHEN** the teacher creates a Submission with `assignmentId` and `tenant_id` but no `learnerIds`
 - **THEN** the create is refused with a message that names the learners and the school
 
 #### Scenario: A forged learnerRef from the app is replaced
 
+<!-- @e2e exclude covered by SubmissionOwnerStampTest::testAForgedLearnerRefIsReplaced (phpunit) -->
+
 - **GIVEN** LearnerProfiles `lp-1` (`ncUserId: "pupil-1"`) and `lp-2` (`ncUserId: "pupil-2"`)
 - **WHEN** pupil-1 creates a Submission in the app with `learnerIds: ["pupil-1"]` and `learnerRef: "lp-2"`
 - **THEN** the stored Submission carries `learnerRef: "lp-1"`
 
 #### Scenario: An update keeps the stored learnerRef when the lookup fails
+
+<!-- @e2e exclude covered by SubmissionOwnerStampTest::testAFailedLookupOnUpdateKeepsTheStoredRef (phpunit) -->
 
 - **GIVEN** a Submission with `learnerIds: ["pupil-1"]` and `learnerRef: "lp-1"`
 - **WHEN** portaliq attaches a file to it and the profile lookup throws
@@ -579,6 +613,7 @@ read the work from this projection and MUST NOT fetch the Submission.
 
 #### Scenario: A double-blind reviewer sees the work, not the author
 
+<!-- @e2e exclude covered by PeerReviewWorkProjectionTest::testADoubleBlindReviewerDoesNotLearnTheAuthor (phpunit) -->
 
 - **GIVEN** a double-blind Assignment and Bob's PeerReview of Alice's Submission with the file
   `Alice_de_Vries_essay.pdf`
@@ -587,6 +622,8 @@ read the work from this projection and MUST NOT fetch the Submission.
   Alice
 
 #### Scenario: Blind and open reviews name the author
+
+<!-- @e2e exclude covered by PeerReviewWorkProjectionTest::testBlindAndOpenShowTheAuthor (phpunit) -->
 
 - **GIVEN** a `blind` or `open` Assignment
 - **WHEN** the reviewer requests the work
@@ -601,6 +638,8 @@ read the work from this projection and MUST NOT fetch the Submission.
 - **THEN** the request is refused with 403
 
 #### Scenario: The teacher's marking never reaches the reviewer
+
+<!-- @e2e exclude covered by PeerReviewWorkProjectionTest::testMarkingIsNeverProjected (phpunit) -->
 
 - **GIVEN** a Submission with feedback, rubric scores and a proposed grade
 - **WHEN** its reviewer requests the work
@@ -637,6 +676,8 @@ outside this guarantee and documented as such.
 - **THEN** the request is denied by `x-property-rbac.read` (fail-closed)
 
 #### Scenario: Blind and double-blind hide reviewer identity in the feedback summary
+
+<!-- @e2e exclude covered by PeerFeedbackAggregatorTest::testTheSummaryCarriesNoReviewerIdentity (phpunit) -->
 - **GIVEN** an Assignment with `peerReviewAnonymity: blind` (or `double-blind`) and a `released` `PeerReview`
   for one of its Submissions
 - **WHEN** `PeerFeedbackAggregator` computes the Submission's `PeerFeedbackSummary`
@@ -662,6 +703,8 @@ outside this guarantee and documented as such.
 On upgrade, every existing Submission MUST get the values the write-path stamps store today: `learnerRefs`, the LearnerProfile uuid of each learner in `learnerIds` who has one, in order and without duplicates, and `learnerRef`, the profile of the first learner or null. The step MUST run after the register is imported, read and write without RBAC or tenant scoping, save only rows whose stored values differ, and never overwrite a stored value when a lookup fails.
 
 #### Scenario: An old group submission reaches the portal
+
+<!-- @e2e exclude covered by BackfillSubmissionLearnerRefsTest::testStampsWhatTheServerWouldStampToday (phpunit) -->
 
 - **GIVEN** a Submission with `learnerIds: ["pupil-1", "pupil-2"]` and no `learnerRefs`, and profiles `lp-1` and `lp-2`
 - **WHEN** the repair step runs
@@ -720,11 +763,15 @@ so the guard runs again on the write; a refusal there MUST be answered the same 
 
 #### Scenario: Another pupil's submission is not reachable
 
+<!-- @e2e exclude covered by PortalSubmissionHandInTest::testAnotherPupilsSubmissionIs404 (phpunit) -->
+
 - **GIVEN** a submission whose `learnerRef` and `learnerIds` name another pupil
 - **WHEN** a pupil forwards `handIn` with its id
 - **THEN** the answer is 404 `not_found`, the same as for an id that does not exist, and no transition runs
 
 #### Scenario: A handed-in submission is not handed in twice
+
+<!-- @e2e exclude covered by PortalSubmissionHandInTest::testASubmissionThatIsNotADraftIs409 (phpunit) -->
 
 - **GIVEN** a pupil's submission that is already `submitted`
 - **WHEN** portaliq forwards `handIn` for it
@@ -809,12 +856,16 @@ When every allocated mark on a submission is `submitted`, the marking screen MUS
 The learner who handed in a Submission MUST be able to read its `PeerFeedbackSummary` once at least one `PeerReview` on it is `released`. The rule MUST be the schema's read authorization, so OpenRegister applies it before data is returned. Another learner MUST NOT read it. What the learner reads MUST NOT carry a reviewer's name, user id or `PeerReview` id. Staff read access MUST stay as it is.
 
 #### Scenario: A learner opens the feedback on their work
+
+<!-- @e2e exclude covered by PeerFeedbackAggregatorTest::testTheSummaryCarriesNoReviewerIdentity (phpunit) -->
 - **GIVEN** learner Fenna's Submission with two released PeerReviews
 - **WHEN** Fenna opens her submission
 - **THEN** she reads one summary with the average score and the comments
 - **AND** no reviewer name or id is in the answer
 
 #### Scenario: Another learner's summary
+
+<!-- @e2e exclude covered by PeerFeedbackAggregatorTest::testTheSummaryNamesTheSubmissionsLearners (phpunit) -->
 - **GIVEN** learner Daan's Submission with a released PeerReview
 - **WHEN** Fenna asks for its PeerFeedbackSummary
 - **THEN** no summary is returned
@@ -877,11 +928,15 @@ When an assignment has a rubric, the system MUST refuse to release a teacher's m
 
 #### Scenario: A teacher forgets one criterion
 
+<!-- @e2e exclude covered by MarkRubricCompletionGuardTest::testReturnWithAnUnscoredCriterionIsRefusedAndNamesIt (phpunit) -->
+
 - **GIVEN** a submission for an assignment whose rubric has "Structuur" and "Argumentatie"
 - **WHEN** the teacher scores only "Structuur" and tries to return the marked work
 - **THEN** the release is refused and names "Argumentatie" as unscored
 
 #### Scenario: Every criterion is scored
+
+<!-- @e2e exclude covered by MarkRubricCompletionGuardTest::testReturnWithEveryCriterionScoredIsAllowed (phpunit) -->
 
 - **GIVEN** the same submission with both criteria scored
 - **WHEN** the teacher returns the marked work

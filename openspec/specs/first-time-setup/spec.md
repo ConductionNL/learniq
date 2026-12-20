@@ -20,6 +20,8 @@ The `example-set` setup step MUST be a cards choice step with `loadAction: load-
 
 #### Scenario: An unknown dataset is refused
 
+<!-- @e2e exclude covered by SetupControllerTest::testAnUnknownPostedSetIsRefusedAndNothingLoads, SetupControllerTest::testAnUnknownPostedSetIsNamedInTheRefusal (phpunit) -->
+
 - GIVEN a dataset id that no card offers
 - WHEN it is posted to `/api/setup/action/load-example-set`
 - THEN the server answers 400 with `success: false`
@@ -35,6 +37,8 @@ The `example-set` setup step MUST be a cards choice step with `loadAction: load-
 
 #### Scenario: A failed load leaves the step open
 
+<!-- @e2e exclude covered by SetupControllerTest::testAFailedCardLoadStoresNothing, SetupControllerTest::testAFailedImportNamesItsReason (phpunit) -->
+
 - GIVEN the load of the posted dataset fails
 - WHEN the server answers
 - THEN the answer carries `success: false`
@@ -45,6 +49,8 @@ The `example-set` setup step MUST be a cards choice step with `loadAction: load-
 `GET /api/setup/status` MUST report a `done` state for every step id in `manifest.setup.steps`.
 
 #### Scenario: The status ids match the manifest
+
+<!-- @e2e exclude covered by SetupControllerTest::testStatusReportsEveryManifestStepId (phpunit) -->
 
 - GIVEN the Learniq manifest
 - WHEN an administrator reads `/api/setup/status`

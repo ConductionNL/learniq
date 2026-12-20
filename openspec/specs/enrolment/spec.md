@@ -231,6 +231,8 @@ non-empty, or both levels are `pro`/`vmbo-bb`.
 
 #### Scenario: The pro/vmbo-bb exemption allows the decision without adjustment
 
+<!-- @e2e exclude covered by AdmissionsDecisionGuardTest::testProVmboBbExemptionAllowsDecision (phpunit) -->
+
 - **GIVEN** an `Application` with `schooladviesLevel: "pro"` and `doorstroomtoetsLevel: "vmbo-bb"`
 - **WHEN** a coordinator moves the application to a decision without raising `schooladviesAdjustedLevel`
 - **THEN** the transition succeeds
@@ -315,6 +317,7 @@ coordinator's queue of applications needing intake scheduling or a decision, cro
 `Enrolment` MUST declare `inschrijvingDate` (nullable date), `volgnummer` (nullable integer) and `locationId` (nullable `$ref Vestiging`) additively. `Enrolment.locationId` is the inschrijving's own vestiging and is independent of any `Cohort.locationId` the pupil is later grouped into (school-and-location-records).
 
 #### Scenario: An inschrijving records its date, volgnummer and vestiging
+<!-- @e2e exclude covered by EnrolmentStatutoryFieldsRegisterTest::testInschrijvingPropertiesAreAdditiveAndNullable (phpunit; the three are declared Enrolment properties, so OpenRegister stores them) -->
 - **GIVEN** an `Enrolment` representing a school inschrijving
 - **WHEN** `inschrijvingDate`, `volgnummer` and `locationId` are set
 - **THEN** all three persist on the `Enrolment` object, independent of the `Cohort` it may later reference
@@ -339,6 +342,7 @@ coordinator's queue of applications needing intake scheduling or a decision, cro
 `Enrolment` MUST declare `leerjaar` (nullable integer, 1 to 8) additively. A combination group (e.g. `Groep 5/6`) is one `Cohort` whose member `Enrolment`s carry different `leerjaar` values; `leerjaar` MUST NOT be parsed from the `Cohort.name` string.
 
 #### Scenario: A combination group carries two leerjaar values across its enrolments
+<!-- @e2e exclude covered by EnrolmentStatutoryFieldsRegisterTest::testSeedFixturesExerciseCombinationGroupLeerjaarSplit (phpunit) -->
 - **GIVEN** a `Cohort` named "Groep 5/6" with two `Enrolment`s referencing it via `cohortId`
 - **WHEN** one `Enrolment.leerjaar` is set to 5 and the other to 6
 - **THEN** both values persist independently on their own `Enrolment` objects, and neither is derived from the `Cohort`'s `name`
@@ -401,11 +405,15 @@ requirement already establishes for `Application`, applied here to `SchoolAdvies
 
 #### Scenario: Raising definitiefAdviesLevel to match the doorstroomtoets result allows finalisation
 
+<!-- @e2e exclude covered by SchoolAdviesFinalizeGuardTest::testRaisedDefinitiefAllowsFinalisation (phpunit) -->
+
 - **GIVEN** the same `SchoolAdvies`, with `definitiefAdviesLevel` raised to `"havo"`
 - **WHEN** a coordinator attempts `vaststellenDefinitief`
 - **THEN** the transition succeeds
 
 #### Scenario: A motivation allows finalisation without raising the level
+
+<!-- @e2e exclude covered by SchoolAdviesFinalizeGuardTest::testMotivationAllowsFinalisationWithoutRaise (phpunit) -->
 
 - **GIVEN** a `SchoolAdvies` with `voorlopigAdviesLevel: "vmbo-gt"`,
   `doorstroomtoetsResultLevel: "havo"`, `definitiefAdviesLevel` still `"vmbo-gt"`, and a non-empty
@@ -423,6 +431,8 @@ requirement already establishes for `Application`, applied here to `SchoolAdvies
 - **THEN** the transition succeeds
 
 #### Scenario: A doorstroomtoets result that does not outrank the definitief advies never blocks finalisation
+
+<!-- @e2e exclude covered by SchoolAdviesFinalizeGuardTest::testNonOutrankingResultNeverBlocks (phpunit) -->
 
 - **GIVEN** a `SchoolAdvies` with `doorstroomtoetsResultLevel` equal to or lower than
   `definitiefAdviesLevel` on the ordinal
@@ -623,6 +633,8 @@ A learner of the cohort MUST be able to see the cohort's open work groups with t
 
 #### Scenario: A learner joins a group
 
+<!-- @e2e exclude covered by WorkGroupMembershipServiceTest::testALearnerJoinsAGroupWithAFreePlace (phpunit) -->
+
 - **GIVEN** learner s.dekker in "MV2A marketing en communicatie" and "Groep 4" with two of four places taken
 - **WHEN** s.dekker opens "My work groups" and chooses "Join" on "Groep 4"
 - **THEN** s.dekker is listed as a member of "Groep 4"
@@ -668,6 +680,7 @@ An `Enrolment` MUST be able to carry a `dueDate`. The learner's own course list 
 - **THEN** the course shows its due date and 30 days left
 
 #### Scenario: An enrolment without a deadline shows none
+<!-- @e2e exclude covered by ExpiryAndDeadlineCalculationsTest::testAnEnrolmentWithoutADeadlineShowsNone (phpunit, evaluates the shipped calculation) -->
 
 - **GIVEN** an active enrolment with no `dueDate`
 - **WHEN** the enrolment is read
@@ -679,11 +692,14 @@ An `Enrolment` MUST compute `isOverdue` (active, with a `dueDate` in the past) a
 
 #### Scenario: A course past its deadline reads as late
 
+<!-- @e2e exclude covered by ExpiryAndDeadlineCalculationsTest::testACoursePastItsDeadlineReadsAsLate (phpunit) -->
+
 - **GIVEN** an active enrolment whose `dueDate` was yesterday
 - **WHEN** the learner opens "Mijn leren"
 - **THEN** the course is marked late and its `ragStatus` is `red`
 
 #### Scenario: A course close to its deadline reads amber
+<!-- @e2e exclude covered by ExpiryAndDeadlineCalculationsTest::testACourseCloseToItsDeadlineReadsAmber (phpunit, evaluates the shipped calculation) -->
 
 - **GIVEN** an active enrolment with five days left
 - **WHEN** the enrolment is read
@@ -712,6 +728,8 @@ The admissions review board MUST let a coordinator decide each pending applicati
 
 #### Scenario: A rejection needs a reason
 
+<!-- @e2e exclude covered by AdmissionsDecisionGuardTest::testToelatingsrechtBlocksRejectionWithoutNamedReason (phpunit) -->
+
 - **GIVEN** an application on the review board
 - **WHEN** the coordinator rejects it without a reason
 - **THEN** the rejection is refused
@@ -721,6 +739,9 @@ The admissions review board MUST let a coordinator decide each pending applicati
 A school MUST be able to offer keuzedelen per period with code, name, study load, a choice window and places, and a student MUST be able to choose one for herself inside the window; a choice outside the window or for a full offer MUST be refused in words. The student page MUST show the choice state with the window's end.
 
 #### Scenario: Not yet chosen
+
+<!-- @e2e exclude covered by KeuzedeelRulesTest::testNotYetChosen (phpunit) -->
+
 - **GIVEN** the keuzedelen of period 3 can be chosen until 16 October
 - **WHEN** Milan's coach opens his page on 5 October
 - **THEN** it reads "Keuzedeel periode 3: Nog niet gekozen, kan tot 16 oktober"
@@ -730,6 +751,9 @@ A school MUST be able to offer keuzedelen per period with code, name, study load
 A student MUST carry the number of exam components passed out of those in her exam plan and her next sitting, readable as "{n} van {total} examenonderdelen behaald" and "Volgende: {code} op {date}".
 
 #### Scenario: Milan
+
+<!-- @e2e exclude covered by ExamProgressTest::testMilan (phpunit) -->
+
 - **GIVEN** Milan passed 3 of 11 components and NE-3F-CE is on 3 November
 - **WHEN** his page is read
 - **THEN** it shows "3 van 11 examenonderdelen behaald" and "Volgende: NE-3F-CE op 3 november"
@@ -781,11 +805,15 @@ On a cohort with `externalSource`, the system MUST refuse a manual change to nam
 
 #### Scenario: A coordinator renames a synced class
 
+<!-- @e2e exclude covered by SyncedCohortGuardTest::testACoordinatorRenamesASyncedClass (phpunit) -->
+
 - **GIVEN** synced cohort 3HV-B
 - **WHEN** a coordinator changes its name
 - **THEN** the save is refused with a message that the name comes from the student administration
 
 #### Scenario: A teacher adds a note
+
+<!-- @e2e exclude covered by SyncedCohortGuardTest::testATeacherAddsANote (phpunit) -->
 
 - **GIVEN** synced cohort 3HV-B
 - **WHEN** the mentor adds a note
@@ -809,11 +837,15 @@ A person who wants to join MUST be able to fill in an application for an `Admiss
 
 #### Scenario: An applicant applies before the deadline
 
+<!-- @e2e exclude covered by PortalApplicationSubmissionTest::testAnApplicantAppliesToTheOpenRound (phpunit) -->
+
 - **GIVEN** an admissions round for "Verzorgende IG" in state `open`
 - **WHEN** an applicant fills in their name, date of birth and prior school and submits
 - **THEN** an application exists for that round in state `submitted` with `submittedAt` set
 
 #### Scenario: The round has closed
+
+<!-- @e2e exclude covered by PortalApplicationSubmissionTest::testAClosedRoundIsRefusedWithItsMessage (phpunit) -->
 
 - **GIVEN** an admissions round in state `closed`
 - **WHEN** an applicant tries to submit an application to it
@@ -825,12 +857,16 @@ An admissions round MUST be able to name a review panel. Each panel member MUST 
 
 #### Scenario: Three panel members review one application
 
+<!-- @e2e exclude covered by AdmissionsDecisionGuardTest::testThreePanelMembersPlaceTheApplicantTogether (phpunit) -->
+
 - **GIVEN** a round with a panel of three members and an application in `intake-completed`
 - **WHEN** each member records their advice and the panel agrees to place the applicant
 - **THEN** the application moves to `placed`
 - **AND** the decision shows the advice of all three members
 
 #### Scenario: One member cannot decide alone
+
+<!-- @e2e exclude covered by AdmissionsDecisionGuardTest::testOnePanelMemberCannotDecideAlone (phpunit) -->
 
 - **GIVEN** the same application with advice from one member only
 - **WHEN** that member tries to place the applicant
@@ -842,11 +878,15 @@ On the optional lessons page, a learner signed up for a lesson MUST be offered "
 
 #### Scenario: A learner withdraws inside the window
 
+<!-- @e2e exclude covered by ElectiveBoardTest::testALearnerWithdrawsInsideTheWindow (phpunit) -->
+
 - **GIVEN** learner j.bakker signed up for a Thursday lesson with 12 free places, its window open
 - **WHEN** j.bakker chooses "Withdraw" on that lesson
 - **THEN** the sign-up is withdrawn and the lesson shows 13 free places and "Sign up"
 
 #### Scenario: The window has not opened yet
+
+<!-- @e2e exclude covered by ElectiveBoardTest::testTheWindowHasNotOpenedYet (phpunit) -->
 
 - **GIVEN** a lesson whose sign-up opens in three days
 - **WHEN** j.bakker opens "Optional lessons"

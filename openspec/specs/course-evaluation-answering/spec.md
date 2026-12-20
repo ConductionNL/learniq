@@ -23,11 +23,15 @@ The system MUST list the caller's open evaluation invitations and MUST let the c
 
 #### Scenario: An uninvited user is refused
 
+<!-- @e2e exclude covered by CourseEvaluationAnswerServiceTest::testAnUninvitedUserIsRefused (phpunit) -->
+
 - **GIVEN** a learner with no invitation for the campaign
 - **WHEN** the learner posts a response
 - **THEN** the guard denies it
 
 #### Scenario: Anonymous answers cannot be linked
+
+<!-- @e2e exclude covered by CourseEvaluationAnswerServiceTest::testAnonymousAnswersCannotBeLinked (phpunit) -->
 
 - **GIVEN** an anonymous campaign with three responses
 - **WHEN** a staff member reads the response objects
@@ -38,6 +42,8 @@ The system MUST list the caller's open evaluation invitations and MUST let the c
 The system MUST show staff the number of invitations, the number of responses and the mean overall score of a campaign, and MUST hide a mean when fewer than five responses exist.
 
 #### Scenario: Small groups are protected
+
+<!-- @e2e exclude covered by CourseEvaluationAnswerServiceTest::testSmallGroupsAreProtected (phpunit) -->
 
 - **GIVEN** a campaign with three responses
 - **WHEN** staff open the results

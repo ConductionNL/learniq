@@ -11,17 +11,23 @@ The system MUST let a compliance officer upload a CSV file of external training 
 
 #### Scenario: An officer uploads a provider's attendance list
 
+<!-- @e2e exclude covered by ExternalTrainingImportTest::testAProvidersAttendanceListPreviewsThenCreatesTheReadyRows, ExternalTrainingControllerImportTest::testThePreviewWritesNothingAndTheConfirmUsesTheCallersTenant (phpunit) -->
+
 - **GIVEN** a compliance officer on /compliance/external-training with a CSV of 40 rows of which 3 have an unknown email
 - **WHEN** the officer uploads the file
 - **THEN** 37 records are created and the result shows 37 stored rows and 3 unmatched rows with the reason
 
 #### Scenario: An invalid date is refused per row
 
+<!-- @e2e exclude covered by ExternalTrainingImportTest::testAFutureDateIsRefusedPerRow, ExternalTrainingImportTest::testTheFutureIsJudgedAtTheInjectedInstant, ExternalTrainingImportTest::testEachInvalidFieldNamesItsReason (phpunit) -->
+
 - **GIVEN** a CSV row whose completed on date is in the future
 - **WHEN** the file is uploaded
 - **THEN** that row is marked invalid with the reason and the other rows are still stored
 
 #### Scenario: A learner cannot upload
+
+<!-- @e2e exclude covered by ExternalTrainingControllerImportTest::testALearnerCannotUpload (phpunit) -->
 
 - **GIVEN** a learner without the compliance officer role
 - **WHEN** the learner posts to the import route
@@ -32,6 +38,8 @@ The system MUST let a compliance officer upload a CSV file of external training 
 The system MUST return, after an import, a count of created, skipped and failed rows and MUST offer the failed rows as a downloadable file that can be corrected and uploaded again.
 
 #### Scenario: The officer fixes the failed rows
+
+<!-- @e2e exclude covered by ExternalTrainingImportTest::testTheFixedFailedRowsAreCreatedAndNothingIsDuplicated (phpunit) -->
 
 - **GIVEN** an import in which two rows failed
 - **WHEN** the officer downloads the failed rows, corrects them and uploads that file

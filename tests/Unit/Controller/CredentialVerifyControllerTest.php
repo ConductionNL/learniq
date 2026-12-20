@@ -217,6 +217,7 @@ class CredentialVerifyControllerTest extends TestCase {
 		$data = $response->getData();
 		self::assertTrue($data['valid']);
 		self::assertSame('Test School', $data['issuerName']);
+		self::assertSame('2026-01-01T00:00:00+00:00', $data['issuedAt']);
 	}//end testVerifyReturnsValidForIssuedNonExpiredCredential()
 
 	/**

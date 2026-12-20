@@ -163,6 +163,38 @@ class RegulationCoverageTest extends TestCase {
 	}//end testAnOfficerComparesAllRules()
 
 	/**
+	 * A rule with its own stricter limits turns amber where a rule with the
+	 * defaults is still green: 92% is amber against 90/98 and green against
+	 * 70/90.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/compliance-rule-coverage/spec.md#scenario-a-strict-rule-turns-amber-sooner
+	 */
+	public function testAStrictRuleTurnsAmberSooner(): void {
+		$this->store['learner-profile'] = [];
+		$covered = [];
+		for ($i = 1; $i <= 25; $i++) {
+			$this->store['learner-profile'][] = ['id' => "p-$i", 'ncUserId' => "u$i", 'department' => 'Operations', 'roles' => ['learner'], 'lifecycle' => 'active'];
+			if ($i <= 23) {
+				$covered[] = "u$i|NIS2";
+				$covered[] = "u$i|AVG";
+			}
+		}
+
+		$this->store['regulation'] = [
+			['id' => 'reg-nis', 'slug' => 'NIS2', 'name' => 'Cyberbeveiligingswet', 'audienceScope' => 'all-employees', 'lifecycle' => 'published', 'ragRedThreshold' => 90, 'ragAmberThreshold' => 98],
+			['id' => 'reg-avg', 'slug' => 'AVG', 'name' => 'AVG', 'audienceScope' => 'all-employees', 'lifecycle' => 'published'],
+		];
+		$this->store['regulation-exemption'] = [];
+
+		$bySlug = array_column($this->coverage(covered: $covered)->byRegulation(now: self::today()), null, 'slug');
+
+		self::assertSame([92.0, 'amber'], [$bySlug['NIS2']['coveragePercent'], $bySlug['NIS2']['rag']]);
+		self::assertSame([92.0, 'green'], [$bySlug['AVG']['coveragePercent'], $bySlug['AVG']['rag']]);
+	}//end testAStrictRuleTurnsAmberSooner()
+
+	/**
 	 * A rule that reaches nobody shows zero in scope and no percentage or RAG.
 	 *
 	 * @return void
@@ -214,4 +246,43 @@ class RegulationCoverageTest extends TestCase {
 		self::assertSame(array_sum(array_column($departments, 'covered')), array_sum(array_column($rules, 'covered')));
 		self::assertSame(array_sum(array_column($departments, 'excused')), array_sum(array_column($rules, 'excused')));
 	}//end testTheTotalsMatchTheDepartmentRollUp()
+
+	/**
+	 * A rule in draft has no coverage row; once published it gets its own.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/compliance-rule-coverage/spec.md#scenario-a-draft-rule-does-not-count
+	 */
+	public function testADraftRuleDoesNotCount(): void {
+		$this->store['regulation'][] = ['id' => 'reg-bhv-draft', 'slug' => 'BHV-DRAFT', 'name' => 'BHV draft', 'audienceScope' => 'all-employees', 'lifecycle' => 'draft'];
+
+		$slugs = array_column($this->coverage(covered: ['ann|BHV-DRAFT'])->byRegulation(now: self::today()), 'slug');
+
+		self::assertNotContains('BHV-DRAFT', $slugs);
+		self::assertNotContains('NEW', $slugs);
+	}//end testADraftRuleDoesNotCount()
+
+	/**
+	 * Publishing a rule gives it its own coverage row on the compliance page.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/compliance-rule-coverage/spec.md#scenario-a-new-rule-is-published
+	 */
+	public function testANewRuleIsPublished(): void {
+		$this->store['regulation'][] = ['id' => 'reg-cbw', 'slug' => 'CBW', 'name' => 'Cyberbeveiligingswet', 'audienceScope' => 'all-employees', 'lifecycle' => 'draft'];
+		$before = array_column($this->coverage(covered: [])->byRegulation(now: self::today()), null, 'slug');
+		self::assertArrayNotHasKey('CBW', $before);
+
+		$last = array_key_last($this->store['regulation']);
+		$this->store['regulation'][$last]['lifecycle'] = 'published';
+		$after = array_column($this->coverage(covered: ['ann|CBW'])->byRegulation(now: self::today()), null, 'slug');
+
+		self::assertSame(
+			['id' => 'reg-cbw', 'slug' => 'CBW', 'name' => 'Cyberbeveiligingswet', 'inScope' => 4, 'covered' => 1, 'excused' => 0, 'coveragePercent' => 25.0, 'rag' => 'red'],
+			$after['CBW']
+		);
+		self::assertCount(count($before) + 1, $after);
+	}//end testANewRuleIsPublished()
 }//end class

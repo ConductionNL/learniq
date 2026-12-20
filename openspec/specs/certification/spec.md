@@ -282,6 +282,8 @@ Users in `hr` or `compliance-officers` MUST be able to reissue every `issued` cr
 
 #### Scenario: A compliance officer reissues after the wording changed
 
+<!-- @e2e exclude covered by CredentialReissueServiceTest::testThePreviewCountsWhatIsTouchedAndLeft, CredentialReissueServiceTest::testAReissueKeepsWhoAndWhenAndRecordsWhy (phpunit) -->
+
 - **GIVEN** the course "BHV basisopleiding" with twelve issued, one revoked and one expired certificate
 - **WHEN** a compliance officer opens the course, chooses "Reissue certificates", reads "12 certificates will be reissued, 2 are left alone", enters the reason and confirms
 - **THEN** the twelve issued certificates carry new signed content built from the current course
@@ -378,6 +380,8 @@ The verification route MUST accept a Europass file for a credential, check its s
 For a course day whose exam is taken by an external examining body, learniq MUST keep a registration list with the body, the moment it closes, and per participant whether the fields the body requires are complete. An incomplete participant's employer MUST receive a task to complete the missing field. The list MUST close at its moment, and only a closed list MUST be exported. The birth date MUST appear only in the export.
 
 #### Scenario: Youssef's birth date
+
+<!-- @e2e exclude covered by ExamRegistrationLinesTest::testTheSummaryCountsTheCompleteParticipants and ExamRegistrationLinesTest::testAMissingBirthDateNamesTheFieldAndTellsTheEmployerOnce (phpunit) -->
 - **GIVEN** the exam of Thursday 8 October closes Wednesday 12.00 and Youssef El Amrani has no birth date
 - **WHEN** the administration opens Today on Monday
 - **THEN** the card reads "10 van de 11 deelnemers zijn compleet" and names Youssef, and Linda Jansen has the task "Geboortedatum invullen"
@@ -387,6 +391,9 @@ For a course day whose exam is taken by an external examining body, learniq MUST
 For a course day in rounding off, a member of the administration MUST be able to issue the certificate to every participant with a passing result in one action, recording who issued and when per certificate; participants without a passing result MUST be named and skipped.
 
 #### Scenario: Thursday's F-gassen day
+
+<!-- @e2e exclude covered by CertificateIssueServiceTest::testRobIssuesTenCertificatesAndTheParticipantWithoutAResultIsNamed (phpunit) -->
+
 - **GIVEN** 11 participants, 10 passed and 1 without a result
 - **WHEN** Rob Maas issues the certificates of that day
 - **THEN** 10 certificates are issued and the participant without a result is named
@@ -396,12 +403,14 @@ For a course day in rounding off, a member of the administration MUST be able to
 A `Credential` with an `expiresAt` MUST compute `daysUntilExpiry` and `expiryStatus`. `expiryStatus` MUST be `none` without an expiry date, `expired` at zero days or fewer, `expiring-soon` at thirty days or fewer, and `expiring` at ninety days or fewer.
 
 #### Scenario: A certificate that lapses in 20 days
+<!-- @e2e exclude covered by ExpiryAndDeadlineCalculationsTest::testACertificateThatLapsesInTwentyDaysIsExpiringSoon (phpunit, evaluates the shipped calculation) -->
 
 - **GIVEN** an issued certificate whose `expiresAt` is 20 days from today
 - **WHEN** its holder opens the certificate
 - **THEN** it shows 20 days left and `expiryStatus` is `expiring-soon`
 
 #### Scenario: A certificate without an expiry date
+<!-- @e2e exclude covered by ExpiryAndDeadlineCalculationsTest::testACertificateWithoutAnExpiryDateHasStatusNone (phpunit, evaluates the shipped calculation) -->
 
 - **GIVEN** an issued certificate with no `expiresAt`
 - **WHEN** it is read
@@ -429,11 +438,15 @@ The `Credential` authorization MUST grant read to `hr`, to `compliance-officers`
 
 #### Scenario: The holder reads their own certificate
 
+<!-- @e2e exclude covered by CredentialReadAccessTest::testOnlyTheHolderReadsItBesideTheOfficers (phpunit) -->
+
 - **GIVEN** a certificate whose `learnerUserId` is `f.elamrani`
 - **WHEN** `f.elamrani` lists credentials
 - **THEN** that certificate is returned
 
 #### Scenario: Another learner cannot read it
+
+<!-- @e2e exclude covered by CredentialReadAccessTest::testOnlyTheHolderReadsItBesideTheOfficers (phpunit) -->
 
 - **GIVEN** the same certificate
 - **WHEN** another learner lists credentials
@@ -445,11 +458,15 @@ Every issued `Credential` SHALL carry a `verificationUrl` that points at `GET /a
 
 #### Scenario: An employer checks a valid certificate
 
+<!-- @e2e exclude covered by CredentialVerifyControllerTest::testVerifyReturnsValidForIssuedNonExpiredCredential, CredentialVerifyControllerTest::testVerifyReadsTheCredentialWithoutRbacForASignedOutVisitor (phpunit) -->
+
 - **GIVEN** an issued certificate with an intact signature and no expiry
 - **WHEN** an employer opens its verification link, signed out
 - **THEN** the answer says valid, with the issue date and the school as issuer
 
 #### Scenario: A revoked certificate
+
+<!-- @e2e exclude covered by tests/unit-js/credentialVerdict.test.mjs 'a revoked certificate shows the date and reason and never a title or a name' (node unit test, npm run test:js-unit) -->
 
 - **GIVEN** a certificate the school revoked with the reason "issued in error"
 - **WHEN** someone opens its verification link
@@ -525,12 +542,16 @@ When an `Enrolment` moves from `active` to `completed` and its course has a cert
 
 #### Scenario: A learner finishes a course with a certificate
 
+<!-- @e2e exclude covered by CredentialIssuanceHandlerTest::testTheCertificateIsIssuedAtTheCompletionMoment, CredentialIssuanceHandlerTest::testACompletedEnrolmentSavesACredentialWithEveryRequiredProperty, CredentialIssuanceHandlerTest::testTheSignatureVerifiesAndThePayloadNamesTheSavedId, CredentialIssuanceHandlerTest::testIssuedByIsTheNameOfTheTenantsSchool (phpunit) -->
+
 - **GIVEN** a course with a certificate template and a learner with an `active` enrolment in it
 - **WHEN** the enrolment moves to `completed`
 - **THEN** a `Credential` for that learner exists in state `issued` with `issuedAt` equal to the completion moment
 - **AND** it carries a signature, an Open Badges 3.0 payload and the issuer
 
 #### Scenario: No signing key is set up
+
+<!-- @e2e exclude covered by CredentialIssuanceHandlerTest::testNoCredentialIsSavedWhenTheTenantHasNoSigningKey, CredentialIssuanceHandlerTest::testWithoutASigningKeyTheLogNamesTheMissingKey (phpunit) -->
 
 - **GIVEN** a school without a credential signing key
 - **WHEN** a learner's enrolment in a course with a certificate template completes
@@ -542,6 +563,8 @@ The verification route MUST check a certificate's stored signature against the s
 
 #### Scenario: Someone alters the signature of a certificate
 
+<!-- @e2e exclude covered by CredentialVerifyControllerTest::testVerifyReturnsFalseForInvalidJwsSignature (phpunit) -->
+
 - **GIVEN** an issued certificate whose stored signature was changed after issue
 - **WHEN** an employer opens its verification link, signed out
 - **THEN** the answer says not valid with `signature_invalid`
@@ -551,6 +574,8 @@ The verification route MUST check a certificate's stored signature against the s
 A user in `hr` or `compliance-officers` MUST be able to read and list every `Credential` of their school, whoever holds it.
 
 #### Scenario: A compliance officer opens a learner's certificate
+
+<!-- @e2e exclude covered by CredentialReadAccessTest::testAComplianceOfficerOpensALearnersCertificate (phpunit) -->
 
 - **GIVEN** a certificate held by learner `f.elamrani`
 - **WHEN** a user in `compliance-officers` lists credentials
@@ -586,6 +611,8 @@ A migrated `Credential` MUST keep `issuedAt` and `expiresAt` as given, MUST carr
 
 #### Scenario: Someone verifies a migrated certificate
 
+<!-- @e2e exclude covered by CredentialVerifyControllerTest::testAMigratedCertificateAnswersWithItsMigrationFacts (phpunit) -->
+
 - **GIVEN** a migrated certificate with old number VCA-2023-0112
 - **WHEN** an employer opens its verification link
 - **THEN** the page shows the holder, the course, the validity, the old number and the issuing body
@@ -596,6 +623,8 @@ A migrated `Credential` MUST keep `issuedAt` and `expiresAt` as given, MUST carr
 Migrated certificates MUST count toward compliance coverage while valid, and the expiry warnings and the refresher sign-up MUST run on them.
 
 #### Scenario: Coverage on day one
+
+<!-- @e2e exclude covered by MigratedCoverageDayOneTest::testCoverageOnDayOne (phpunit) -->
 
 - **GIVEN** a regulation with 10 learners in scope and 8 migrated certificates still valid for it
 - **WHEN** the compliance officer opens the coverage page
@@ -638,6 +667,8 @@ The admin overview MUST name `learniq.openconnector_api_token` while it is empty
 
 #### Scenario: An offer failed for want of the token
 
+<!-- @e2e exclude covered by WalletOfferTokenCheckTest::testAFailedOfferWithoutATokenWarnsAndNamesTheKey (phpunit) -->
+
 - **GIVEN** no `learniq.openconnector_api_token` and a wallet offer that failed on it
 - **WHEN** the admin opens the overview
 - **THEN** a warning names `learniq.openconnector_api_token`
@@ -672,6 +703,8 @@ The participant portal's "My certificates" collection MUST include `walletOfferU
 
 #### Scenario: A participant with an open offer
 
+<!-- @e2e exclude covered by ParticipantSitePagesTest::testTheOverviewShowsTheNextCourseDayFirst (phpunit) -->
+
 - **GIVEN** a course participant signed in to the portal and an issued certificate of theirs with an open offer
 - **WHEN** they open "My certificates"
 - **THEN** that certificate shows an "Add to wallet" link to `walletOfferUri` and a QR code for it
@@ -702,11 +735,15 @@ When a `Credential` is issued for a course with a `certificateTemplateSlug`, the
 
 #### Scenario: The PDF is rendered
 
+<!-- @e2e exclude covered by CertificatePdfDelegationServiceTest::testARenderedPdfStoresItsReference (phpunit) -->
+
 - **GIVEN** a course with `certificateTemplateSlug` set and filinq reachable
 - **WHEN** a learner completes the course and the certificate is issued
 - **THEN** the certificate has `pdfRenderStatus: rendered` and a `pdfDocumentRef`
 
 #### Scenario: filinq is not installed
+
+<!-- @e2e exclude covered by CertificatePdfDelegationServiceTest::testWithoutFilinqThePdfIsUnavailable (phpunit) -->
 
 - **GIVEN** a course with `certificateTemplateSlug` set and no filinq on the instance
 - **WHEN** the certificate is issued
@@ -714,6 +751,8 @@ When a `Credential` is issued for a course with a `certificateTemplateSlug`, the
 - **AND** it has `pdfRenderStatus: unavailable` with a reason that names filinq
 
 #### Scenario: Every PDF shows how to check it
+
+<!-- @e2e exclude covered by CertificatePdfDelegationServiceTest::testThePayloadPrintsHowToCheckIt (phpunit) -->
 
 - **GIVEN** a rendered certificate PDF
 - **WHEN** someone reads it
@@ -731,6 +770,8 @@ The system MUST offer "PDF downloaden" on the certificate when `pdfRenderStatus`
 
 #### Scenario: Another learner tries the download URL
 
+<!-- @e2e exclude covered by CredentialControllerTest::testAnotherLearnerAndATeacherAreRefused (phpunit) -->
+
 - **GIVEN** a rendered certificate held by Tom
 - **WHEN** Sanne calls its download URL
 - **THEN** the request is refused
@@ -740,6 +781,8 @@ The system MUST offer "PDF downloaden" on the certificate when `pdfRenderStatus`
 A reissue of a certificate MUST render its PDF again from the course's current template and replace `pdfDocumentRef`.
 
 #### Scenario: A new template after a rebrand
+
+<!-- @e2e exclude covered by CredentialReissueServiceTest::testAReissueRendersThePdfAgainOnTheCurrentTemplate (phpunit) -->
 
 - **GIVEN** fifty certificates rendered on template `vca-basis`
 - **WHEN** the course's template changes to `vca-basis-2027` and an officer reissues all certificates

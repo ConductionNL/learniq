@@ -11,11 +11,15 @@ The system MUST let a manager request, and a compliance officer grant or reject,
 
 #### Scenario: A manager requests an exemption
 
+<!-- @e2e exclude covered by RegulationExemptionRegisterTest::testOnlyOfficersHrAndTheRequesterReadAnExemption, RegulationExemptionRegisterTest::testOfficersAreToldARequestArrived, RegulationExemptionRequestStampTest::testAManagerRequestsAnExemptionForTheirReport (phpunit) -->
+
 - **GIVEN** a manager on the Exemptions page
 - **WHEN** the manager requests an exemption for Jan de Vries from Working at height with the reason Medical
 - **THEN** a request is stored in state requested and the compliance officers are notified
 
 #### Scenario: An officer grants it with a rationale
+
+<!-- @e2e exclude covered by RegulationExemptionRegisterTest::testTheDecisionRunsTheGuardAndStampsTheDecider, RegulationExemptionRegisterTest::testTheWrittenPayloadsPassTheRealSchema, RegulationExemptionDecisionGuardTest::testAnOfficerGrantsWithARationale (phpunit) -->
 
 - **GIVEN** a requested exemption
 - **WHEN** a compliance officer grants it with a rationale and a policy reference and valid until 2027-06-30
@@ -23,11 +27,15 @@ The system MUST let a manager request, and a compliance officer grant or reject,
 
 #### Scenario: Grant without a rationale is refused
 
+<!-- @e2e exclude covered by RegulationExemptionDecisionGuardTest::testAGrantWithoutARationaleIsRefused (phpunit) -->
+
 - **GIVEN** a requested exemption
 - **WHEN** a compliance officer grants it with an empty rationale
 - **THEN** the transition is denied with the reason shown
 
 #### Scenario: A requester cannot grant their own request
+
+<!-- @e2e exclude covered by RegulationExemptionRequestStampTest::testTheRequesterCannotBeRewritten, RegulationExemptionDecisionGuardTest::testARequesterCannotGrantTheirOwnRequest (phpunit) -->
 
 - **GIVEN** an exemption requested by a compliance officer
 - **WHEN** the same officer grants it
@@ -39,11 +47,15 @@ A granted exemption within its validity period MUST remove that learner from the
 
 #### Scenario: An exempt learner is not a gap
 
+<!-- @e2e exclude covered by RegulationExemptionRollupTest::testAnExemptLearnerIsNotAGap (phpunit) -->
+
 - **GIVEN** a regulation with ten learners in scope of whom one holds a granted exemption and six are covered
 - **WHEN** the compliance page is read
 - **THEN** the table shows nine in scope, six covered and one excused
 
 #### Scenario: The exemption lapses
+
+<!-- @e2e exclude covered by RegulationExemptionRollupTest::testTheExemptionLapses (phpunit) -->
 
 - **GIVEN** a granted exemption with valid until yesterday
 - **WHEN** the roll up is read today
