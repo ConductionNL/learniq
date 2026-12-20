@@ -380,6 +380,8 @@ The verification route MUST accept a Europass file for a credential, check its s
 For a course day whose exam is taken by an external examining body, learniq MUST keep a registration list with the body, the moment it closes, and per participant whether the fields the body requires are complete. An incomplete participant's employer MUST receive a task to complete the missing field. The list MUST close at its moment, and only a closed list MUST be exported. The birth date MUST appear only in the export.
 
 #### Scenario: Youssef's birth date
+
+<!-- @e2e exclude covered by ExamRegistrationLinesTest::testTheSummaryCountsTheCompleteParticipants and ExamRegistrationLinesTest::testAMissingBirthDateNamesTheFieldAndTellsTheEmployerOnce (phpunit) -->
 - **GIVEN** the exam of Thursday 8 October closes Wednesday 12.00 and Youssef El Amrani has no birth date
 - **WHEN** the administration opens Today on Monday
 - **THEN** the card reads "10 van de 11 deelnemers zijn compleet" and names Youssef, and Linda Jansen has the task "Geboortedatum invullen"
@@ -459,6 +461,8 @@ Every issued `Credential` SHALL carry a `verificationUrl` that points at `GET /a
 - **THEN** the answer says valid, with the issue date and the school as issuer
 
 #### Scenario: A revoked certificate
+
+<!-- @e2e exclude covered by tests/unit-js/credentialVerdict.test.mjs 'a revoked certificate shows the date and reason and never a title or a name' (node unit test, npm run test:js-unit) -->
 
 - **GIVEN** a certificate the school revoked with the reason "issued in error"
 - **WHEN** someone opens its verification link
@@ -692,6 +696,8 @@ On `CredentialDetail`, a section MUST show the holder (the user whose id is `lea
 The participant portal's "My certificates" collection MUST include `walletOfferUri` and MUST show it as a `qr` column (portaliq `link-field-qr-code`): a QR code with an "Add to wallet" link on a certificate with an open offer. A `link` column cannot carry it: portaliq follows only http(s) and site links there.
 
 #### Scenario: A participant with an open offer
+
+<!-- @e2e exclude covered by ParticipantSitePagesTest::testTheOverviewShowsTheNextCourseDayFirst (phpunit) -->
 
 - **GIVEN** a course participant signed in to the portal and an issued certificate of theirs with an open offer
 - **WHEN** they open "My certificates"

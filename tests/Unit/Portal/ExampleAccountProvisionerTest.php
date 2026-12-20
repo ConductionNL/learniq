@@ -168,4 +168,30 @@ class ExampleAccountProvisionerTest extends TestCase {
 		self::assertSame(expected: 'pieter.jansen@zuiddrechtcollege.example', actual: $created->getSystemEMailAddress());
 		self::assertSame(expected: 'marloes@thuis.example', actual: $own->getSystemEMailAddress());
 	}//end testADeclaredEmailIsWrittenOnlyWhereNoneIsSet()
+	/**
+	 * The po and vo sets declare the story's accounts the provisioner reads:
+	 * Meester Daan in instructors, and Pieter Jansen with his school address.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#scenario-meester-daan-has-his-name
+	 * @spec openspec/specs/example-sets/spec.md#scenario-pieter-jansen-gets-his-school-address
+	 */
+	public function testThePoAndVoSetsDeclareTheStoryAccounts(): void {
+		$declared = static function (string $set, string $userId): array {
+			$file = dirname(__DIR__, 3) . '/lib/Settings/portals/' . $set . '.json';
+			$json = json_decode((string)file_get_contents($file), true);
+			$hits = array_values(array_filter($json['accounts'] ?? [], static fn (array $account): bool => ($account['userId'] ?? '') === $userId));
+			self::assertCount(1, $hits, $set . ' declares ' . $userId . ' once');
+			return $hits[0];
+		};
+
+		$daan = $declared('po', 'po-leerkracht-09');
+		self::assertSame('Meester Daan', $daan['displayName']);
+		self::assertContains('instructors', $daan['groups']);
+
+		$pieter = $declared('vo', 'vo-docent-01');
+		self::assertSame('Pieter Jansen', $pieter['displayName']);
+		self::assertSame('pieter.jansen@zuiddrechtcollege.example', $pieter['email']);
+	}//end testThePoAndVoSetsDeclareTheStoryAccounts()
 }//end class

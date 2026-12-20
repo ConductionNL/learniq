@@ -558,6 +558,7 @@ The system MUST persist `SubjectTeacherAssignment` (`cohortId`, `courseId`, `tea
 `Cohort` MUST declare `teacherAssignments` additively: an array of `{ teacherId, role, days }`, where `role` is `primary` or `duo-partner` and `days` is an array of weekday values. `Cohort.teacherIds` MUST remain unchanged.
 
 #### Scenario: A PO groep has a main teacher and a duo-partner on named days
+<!-- @e2e exclude covered by SubjectAndTeacherAssignmentRegisterTest::testCohortTeacherAssignmentsIsAdditiveWithDuoPartnerRole and ::testSeedFixturesExerciseDuoPartnerSplitAndSubjectAssignments (phpunit) -->
 - **GIVEN** a `Cohort` (a PO groep)
 - **WHEN** `teacherAssignments` is set with one entry `role: primary` covering Monday-Wednesday and one entry `role: duo-partner` covering Thursday-Friday
 - **THEN** both entries persist, and `Cohort.teacherIds` (if also set) is unaffected
@@ -692,6 +693,8 @@ Learniq MUST let a user in `instructors`, `team-leads` or `compliance-officers` 
 
 #### Scenario: A year below its norm is marked
 
+<!-- @e2e exclude covered by tests/unit-js/hourPlan.test.mjs 'a year below its norm is marked with the hours it is short' (node unit test, npm run test:js-unit) -->
+
 - **GIVEN** an hour plan whose year two holds 640 contact hours and a norm of 700
 - **WHEN** the coordinator opens the plan
 - **THEN** year two is marked as 60 hours short of its norm
@@ -801,6 +804,7 @@ A staff list that shows the pupil of a row MUST show the pupil's learner profile
 - **AND** not `po-leerling-147`
 
 #### Scenario: A list over a schema without learnerRef reads the name
+<!-- @e2e exclude covered by tests/unit-js/listsReadPupilNames.test.mjs 'the resolver names a pupil by user id when the row has no learnerRef' (node unit test, npm run test:js-unit) -->
 - **GIVEN** an attendance signal for po-leerling-139, a schema that stores only the user id
 - **WHEN** a coordinator opens the attendance threshold's signals
 - **THEN** the row names the pupil whose profile has `ncUserId` po-leerling-139
@@ -812,6 +816,9 @@ A staff list that shows the pupil of a row MUST show the pupil's learner profile
 - **THEN** the row names the pupil, looked up by user id
 
 #### Scenario: A pupil without a profile keeps the user id
+
+<!-- @e2e exclude covered by tests/unit-js/listsReadPupilNames.test.mjs 'a pupil without a profile keeps the user id' (node unit test, npm run test:js-unit) -->
+
 - **GIVEN** a grade for a user id no learner profile carries
 - **WHEN** the teacher reads the grades
 - **THEN** the cell shows the user id, not an empty cell
@@ -832,6 +839,9 @@ An index page whose schema holds a pupil's Nextcloud user id (`learnerId`, `lear
 - **AND** the assessment and the programme read by name
 
 #### Scenario: A list that only gains the name keeps its columns
+
+<!-- @e2e exclude covered by tests/unit-js/remainingListsReadPupilNames.test.mjs 'a list that only gained the pupil name kept its other columns' (node unit test, npm run test:js-unit) -->
+
 - **GIVEN** the dossier notes index page, which showed every property of its schema
 - **WHEN** a mentor opens it
 - **THEN** the pupil reads by name

@@ -703,6 +703,8 @@ An opened booking MUST list its participants as rows, each with the participant'
 Each course in a portal's public index MUST carry meta that starts with the weekdays of its next run, then its number of days, then its kind from its tags (certificate, basic or advanced). When the portal's declaration names a `publicIndex.courseHref`, the row MUST link there.
 
 #### Scenario: The academy's F-gassen course
+
+<!-- @e2e exclude covered by PortalPublicIndexTest::testTheAcademyShowsItsCoursesWithTheirNextDates (phpunit) -->
 - **GIVEN** the training set with "F-gassen: herhaling en examen" on Thursday 8 October
 - **WHEN** a visitor opens the academy's home
 - **THEN** its row reads "Donderdag · 1 dag · certificaat" and links to /cursusaanbod
@@ -737,6 +739,8 @@ The guardian's overview MUST NOT switch between children. Its task card MUST lea
 The participant's overview MUST show his next course day once, as the highlight. The list under it MUST be headed "After that" and MUST skip that day.
 
 #### Scenario: Tom's overview
+
+<!-- @e2e exclude covered by ParticipantSitePagesTest::testTheNextCourseDayShowsOnce and ParticipantSitePagesTest::testTomsCourseDaysAreOnHisEnrolments (phpunit) -->
 - **GIVEN** Tom, with course days on 8 October and 3 November
 - **WHEN** he opens Mijn academie
 - **THEN** the highlight shows 8 October, and "Daarna" lists 3 November
@@ -790,6 +794,9 @@ A school MUST be able to ask the guardians of a cohort or of named learners for 
 A request MUST state whether an unanswered request counts as a refusal, and MUST default to counting it as one. A closed request MUST NOT accept an answer.
 
 #### Scenario: Nobody answered
+
+<!-- @e2e exclude covered by tests/unit-js/permissionOutcome.test.mjs 'nobody answered: every child reads as not answered and counts as refused' (node unit test, npm run test:js-unit) -->
+
 - GIVEN the deadline has passed and a child's guardians answered nothing
 - WHEN the teacher reads the outcome
 - THEN that child reads as not answered, and counts as refused
@@ -807,6 +814,9 @@ A request MUST state whether an unanswered request counts as a refusal, and MUST
 A teacher MUST be able to read, per request, which children's guardians answered yes, which answered no, and which did not answer at all.
 
 #### Scenario: The evening before the trip
+
+<!-- @e2e exclude covered by tests/unit-js/permissionOutcome.test.mjs 'the evening before the trip: 18 of 28 answered, the 10 who did not are named' (node unit test, npm run test:js-unit) -->
+
 - GIVEN eighteen of twenty-eight guardians have answered
 - WHEN the teacher opens the request
 - THEN she reads the three groups, and the ten who have not answered are named
@@ -1023,6 +1033,8 @@ The employer's home page MUST open with the greeting and the button to book plac
 A booking's readable copies (course, day line, time, place, trainer, participants), its `lifecycle`, `employerStatus`, `statusNote` and `detailsDueAt`, and each participant enrolment's `detailsStatus`, `openTask`, `openTaskNote`, `openTaskDueAt` and `certificateLine` MUST be written by the server from the rows the booking is made of. `employerStatus` MUST be `waiting-for-you` while a place has no participant or a participant lacks a birth date the course needs (a course tagged `examen` or `certificaat`). `detailsDueAt` MUST be 12.00 on the working day before the first course day. The booking MUST be re-derived after every employer write, and after staff change a participant's enrolment state, birth date or name, without slowing the save (deferred). A booking page MUST show five steps: booked, confirmed, details complete, course day, result and certificate.
 
 #### Scenario: A confirmed exam booking waits for one birth date
+
+<!-- @e2e exclude covered by EmployerBookingFactsTest::testAMissingBirthDateBeforeAnExamWaitsForTheEmployer and EmployerBookingFactsTest::testTheStepsOfABookingThatWaitsForADetail (phpunit) -->
 
 - **GIVEN** booking I-2026-0412 has Tom, Youssef and Sanne, all enrolments active, and Youssef has no birth date
 - **WHEN** the booking is derived
@@ -1465,6 +1477,8 @@ Every field a portal collection projects, other than references the portal leave
 The guardian's overview MUST list one task per child of hers per round that child may still book a time in, read through the same child join as every parent read. The title MUST name the child: "Kies een tijd voor het oudergesprek van Sami". The task's button MUST open a page with the invitation and both booking forms.
 
 #### Scenario: Fatima's overview
+
+<!-- @e2e exclude covered by GuardianTasksAndSelfAssessmentTest::testTheGuardianTaskIsOnePerChildAndNamesTheChild and ConferenceInvitationsTest::testEachInvitedChildGetsARowAndOnlyTheOneWithoutATimeIsOpen (phpunit) -->
 - **GIVEN** Fatima is the guardian of Vera, who has a time, and Sami, who has none
 - **WHEN** she opens her overview
 - **THEN** "Wat u nog moet doen" reads "Kies een tijd voor het oudergesprek van Sami", once, and nothing for Vera

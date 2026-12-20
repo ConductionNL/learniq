@@ -538,6 +538,8 @@ The teacher-facing titles and property descriptions of `GroupPlan`, `GroupPlanSu
 - **THEN** the title reads "Subgroep" and the field "Aanpak" explains, in Dutch, how the group is taught to reach its goal
 
 #### Scenario: Engineering notes stay out of the form
+
+<!-- @e2e exclude covered by SupportNeedsVocabularyTest::testTheDifferentiationFormsReadPlainly (phpunit) -->
 - **GIVEN** the `GroupPlan.supersedesId` property
 - **WHEN** its description is read
 - **THEN** it is one plain sentence, and the version-chain rationale sits in `x-notes`
@@ -546,6 +548,8 @@ The teacher-facing titles and property descriptions of `GroupPlan`, `GroupPlanSu
 A unit test MUST scan `lib/`, `src/`, `templates/`, `appinfo/`, `docs/`, `openspec/specs/` and `l10n/en.json` and `l10n/nl.json` for wording that claims pupils have fixed styles of learning to match, in English and Dutch, and MUST fail naming each file and line with a hit.
 
 #### Scenario: Someone adds a style field
+
+<!-- @e2e exclude covered by SupportNeedsVocabularyTest::testNoProductSurfaceCarriesStyleMatchingWording and ::testTheMatcherCatchesTheWordingAndNothingElse (phpunit) -->
 - **GIVEN** a change that adds a property described as the pupil's preferred style of learning using the forbidden wording
 - **WHEN** the unit tests run
 - **THEN** the scan test fails and names the register file and line
@@ -663,6 +667,8 @@ A learning plan MUST show its version number and link to the version it replaces
 - **THEN** version 1 opens, read only, with its own goals, support measures and signatures
 
 #### Scenario: A coordinator sees what changed between two versions
+
+<!-- @e2e exclude covered by tests/unit-js/planVersionChanges.test.mjs 'a changed goal and an added support measure are shown, and nothing else' (node unit test, npm run test:js-unit) -->
 
 - **GIVEN** version 2 of a plan changed one goal and added one support measure compared with version 1
 - **WHEN** a coordinator asks what changed between version 2 and version 1

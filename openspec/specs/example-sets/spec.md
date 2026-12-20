@@ -542,6 +542,8 @@ The set MUST pass `ExampleSetDescriptorContractTest`, MUST be offered by `SeedPr
 - **THEN** the counts equal the card's `absentExcusedCount`, `absentUnexcusedCount`, `lateCount` and `leftEarlyCount`
 
 #### Scenario: The curated seed lives on in the set
+
+<!-- @e2e exclude covered by PrimarySchoolExampleSetTest::testThePromotedSeedMovedOutOfTheRegister (phpunit) -->
 - **GIVEN** the register's former `x-openregister-seed` rows (De Wilgenboom, "Groep 5/6" with its duo split, "Groep 7" notes, Herfstvakantie, the technisch lezen group plan)
 - **WHEN** the set is read
 - **THEN** each is present, found by name, with fictional names and codes
@@ -574,6 +576,8 @@ The set MUST pass `ExampleSetDescriptorContractTest`, MUST be offered by `SeedPr
 The ten `x-openregister-seed` blocks promoted into the set (`School`, `Vestiging`, `Cohort`, `Enrolment`, `ReportPeriod`, `GroupPlan`, `GroupPlanSubgroup`, `GroupPlanEvaluation`, `Staff`, `SubjectTeacherAssignment`) MUST be empty, and the tests that read them MUST read the set instead, finding rows by name or uuid and asserting floors.
 
 #### Scenario: A seed test reads the set
+
+<!-- @e2e exclude covered by SchoolAndLocationRegisterTest::testSeedFixturesExerciseRelationAndBackfill, which reads lib/Settings/profiles/po.json (phpunit) -->
 - **GIVEN** `SchoolAndLocationRegisterTest` and the five other repointed tests
 - **WHEN** they run
 - **THEN** they read `lib/Settings/profiles/po.json` and pass
@@ -968,6 +972,9 @@ The load MUST remember the offset each set carries. A load in another week MUST 
 - @e2e exclude covered by PHPUnit `SeedProfileServiceTest::testAReloadInALaterWeekMovesWhatExistsFirst` and `ExampleSetDatesTest`
 
 #### Scenario: A reload in the same week
+
+<!-- @e2e exclude covered by SeedProfileServiceTest::testASameWeekReloadMovesNothingThatExists (phpunit) -->
+
 - **GIVEN** the po set loaded this week
 - **WHEN** the operator loads it again
 - **THEN** no existing object is written
@@ -1069,6 +1076,8 @@ A new portal MUST get the declaration's `theme` when the installed thematiq name
 `occ learniq:example-set:load <set>` MUST give every account the declaration lists a Nextcloud account whose display name is the declared one, unless `--no-accounts` is given. A missing account MUST be created with a random password that is never shown or logged. An existing account MUST be named only when its display name is empty or its user id. The account MUST join each declared group that exists; no group is created and no membership removed. The setup wizard MUST NOT create accounts.
 
 #### Scenario: Meester Daan has his name
+
+<!-- @e2e exclude covered by ExampleAccountProvisionerTest::testAccountsAreCreatedOrNamedAndAChosenNameIsKept and ::testThePoAndVoSetsDeclareTheStoryAccounts (phpunit) -->
 - **GIVEN** a fresh instance
 - **WHEN** the operator runs `occ learniq:example-set:load po`
 - **THEN** account `po-leerkracht-09` exists with display name "Meester Daan" in group `instructors`, and a second run reports it as kept
@@ -1078,6 +1087,8 @@ A new portal MUST get the declaration's `theme` when the installed thematiq name
 An account in a portal declaration MAY declare an `email`. The load MUST write it on the account when the account has no email address of its own, and MUST keep an address the account already has. A demo uses the address to give the account a mailbox. Every declared address MUST be fictitious (an `.example` domain).
 
 #### Scenario: Pieter Jansen gets his school address
+
+<!-- @e2e exclude covered by ExampleAccountProvisionerTest::testADeclaredEmailIsWrittenOnlyWhereNoneIsSet and ::testThePoAndVoSetsDeclareTheStoryAccounts (phpunit) -->
 - **GIVEN** a fresh instance
 - **WHEN** the operator runs `occ learniq:example-set:load vo`
 - **THEN** account `vo-docent-01` has email `pieter.jansen@zuiddrechtcollege.example`, and an account that already had an address keeps it

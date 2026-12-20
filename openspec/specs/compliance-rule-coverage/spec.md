@@ -67,6 +67,8 @@ A `Regulation` SHALL carry `ragRedThreshold` (default 70) and `ragAmberThreshold
 
 #### Scenario: A strict rule turns amber sooner
 
+<!-- @e2e exclude covered by RegulationCoverageTest::testAStrictRuleTurnsAmberSooner (phpunit) -->
+
 - **GIVEN** rule `NIS2` with red at 90 and amber at 98, and rule `AVG` with the defaults
 - **WHEN** both have 92% coverage
 - **THEN** `NIS2` shows amber and `AVG` shows green

@@ -722,6 +722,8 @@ The admissions review board MUST let a coordinator decide each pending applicati
 
 #### Scenario: A rejection needs a reason
 
+<!-- @e2e exclude covered by AdmissionsDecisionGuardTest::testToelatingsrechtBlocksRejectionWithoutNamedReason (phpunit) -->
+
 - **GIVEN** an application on the review board
 - **WHEN** the coordinator rejects it without a reason
 - **THEN** the rejection is refused
@@ -743,6 +745,9 @@ A school MUST be able to offer keuzedelen per period with code, name, study load
 A student MUST carry the number of exam components passed out of those in her exam plan and her next sitting, readable as "{n} van {total} examenonderdelen behaald" and "Volgende: {code} op {date}".
 
 #### Scenario: Milan
+
+<!-- @e2e exclude covered by ExamProgressTest::testMilan (phpunit) -->
+
 - **GIVEN** Milan passed 3 of 11 components and NE-3F-CE is on 3 November
 - **WHEN** his page is read
 - **THEN** it shows "3 van 11 examenonderdelen behaald" and "Volgende: NE-3F-CE op 3 november"

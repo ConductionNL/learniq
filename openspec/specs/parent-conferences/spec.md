@@ -260,6 +260,9 @@ A portal booking of a free time MUST be refused unless the child lists the guard
 - @e2e tests/e2e/po-parent-flows.spec.ts
 
 #### Scenario: A second booking of the same time is refused
+
+<!-- @e2e exclude covered by ConferenceSlotBookingStampTest::testTheSecondFamilyOnTheSameTimeIsRefused (phpunit) -->
+
 - **GIVEN** a time another booking already took
 - **WHEN** a guardian books it
 - **THEN** the booking is refused and the time stays with the first booking
@@ -299,6 +302,9 @@ Only the slot's teacher, or a member of `admin`, `coordinators`, `team-leads` or
 - **THEN** the transition is refused
 
 #### Scenario: A late cancel is refused
+
+<!-- @e2e exclude covered by ConferenceSlotBookingSyncTest::testEveryLatePortalCancelIsRefusedWithTheSameAnswer (phpunit) -->
+
 - **GIVEN** a round whose booking window has closed
 - **WHEN** the parent cancels her time in the portal
 - **THEN** the cancel is refused
@@ -460,11 +466,15 @@ The booking page MUST let a guardian pick the round, the child and the teachers 
 
 #### Scenario: A guardian asks for the mentor and the maths teacher
 
+<!-- @e2e exclude covered by tests/unit-js/conferenceTeacherOrder.test.mjs 'Scenario "A guardian asks for the mentor and the maths teacher"' (node unit test, npm run test:js-unit) -->
+
 - **GIVEN** a round offering five teachers and a guardian linked to the child
 - **WHEN** the guardian picks the round, the child, then the mentor and the maths teacher in that order, and submits
 - **THEN** the signup is `submitted` with `requestedTeacherIds` holding the mentor first and the maths teacher second
 
 #### Scenario: A teacher outside the round cannot be asked for
+
+<!-- @e2e exclude covered by tests/unit-js/conferenceTeacherOrder.test.mjs 'Scenario "A teacher outside the round cannot be asked for"' (node unit test, npm run test:js-unit) -->
 
 - **GIVEN** a round whose `teacherIds` do not include a certain teacher
 - **WHEN** the guardian opens the teacher list

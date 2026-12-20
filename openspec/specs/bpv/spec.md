@@ -560,6 +560,8 @@ A `bpv-hour-week` MUST hold day lines with date, start and end time, break, hour
 When a praktijkopleider returns a week, she MUST name one of its days and write a question; the week MUST record both on that day line, and the student MUST receive a notice from her with the question and a link to change that day.
 
 #### Scenario: The dentist on Tuesday
+
+<!-- @e2e exclude covered by HourReturnSubjectTest::testAReturnedDayIsNamedInFull, HourReturnSubjectTest::testAReturnedWeekLinksToItsHoursPage, HourDayLinesTest::testAQuestionLandsOnTheDayItNames and PortalLabelTranslatorTest::testTheBoardWordsArriveInDutch (phpunit) -->
 - **GIVEN** Milan wrote 8 hours on Tuesday 29 September
 - **WHEN** Petra returns week 40 naming Tuesday with "Volgens mij ging je om 14.00 uur naar de tandarts"
 - **THEN** Milan's messages show "Vraag over je uren van dinsdag 29 september" with "Uren aanpassen", and the day reads "Teruggestuurd"

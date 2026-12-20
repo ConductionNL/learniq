@@ -271,6 +271,9 @@ No `visibleIf` condition MUST reference `segment` (or any runtime path derived f
 Menu entries whose subject belongs to specific kinds of organisation MUST carry `visibleIf: {"workspace.segment": {"in": [...]}}` listing the segments that see them: staff compliance and external training for companies and training institutes; engagement and course evaluation for MBO, higher education, companies and training institutes; work placements (BPV) for MBO; study progress (BSA) for higher education; exam board, exam accommodations, applications, admissions rounds and review board for secondary school and up; subject choices for secondary school, MBO and higher education; school advies for primary and secondary school. Entries of the school shape (people, classes, attendance, schools and locations, pupil dossier, group plans, support requests, report periods and cards, parent conferences) MUST NOT carry a segment gate. This supersedes the `segment-feature-flags` requirement "Segment-based menu visibility is not implemented by a config-kind change": its precondition, an unpopulated `runtime.workspace`, no longer holds since `segment-runtime-bridge`.
 
 #### Scenario: A primary school sees the school shape
+
+<!-- @e2e exclude covered by tests/unit-js/segmentMenuGates.test.mjs 'a primary school sees the school shape and not the rest' (node unit test, npm run test:js-unit) -->
+
 - **GIVEN** `runtime.workspace.segment` is `po` and the user is an admin
 - **WHEN** the navigation renders
 - **THEN** people, attendance, schools, locations, pupil dossier, group plans, support requests, report cards, parent conferences and school advies show
@@ -285,11 +288,17 @@ Menu entries whose subject belongs to specific kinds of organisation MUST carry 
 Every `workspace.segment` gate MUST keep `corporate` visible, because `corporate` is the default of every install that never chose a segment (`segment-feature-flags` Decision 2). Every segment literal MUST be one of the six `LearniqSettings.segment` codes. `npm run check:menu-role-gates` MUST fail when either rule breaks.
 
 #### Scenario: An install that never chose a segment
+
+<!-- @e2e exclude covered by tests/unit-js/segmentMenuGates.test.mjs 'an install that never chose sees every surface (no behaviour change)' (node unit test, npm run test:js-unit) -->
+
 - **GIVEN** `runtime.workspace.segment` is `corporate`
 - **WHEN** every menu entry is evaluated for an admin
 - **THEN** every entry shows, as before this change
 
 #### Scenario: A gate that forgets corporate
+
+<!-- @e2e exclude covered by tests/unit-js/segmentMenuGates.test.mjs 'the validator refuses a segment gate that hides an entry from corporate' (node unit test, npm run test:js-unit) -->
+
 - **GIVEN** a menu entry with `visibleIf: {"workspace.segment": {"in": ["po"]}}`
 - **WHEN** `npm run check:menu-role-gates` runs
 - **THEN** it fails and names the entry
@@ -298,6 +307,9 @@ Every `workspace.segment` gate MUST keep `corporate` visible, because `corporate
 The setup wizard's segment step MUST tell the admin that the app shows the menus that fit the chosen kind, with a Dutch catalogue entry.
 
 #### Scenario: Reading the segment step
+
+<!-- @e2e exclude covered by tests/unit-js/setupSteps.test.mjs 'the segment step says the menus follow the answer' (node unit test, npm run test:js-unit) -->
+
 - **GIVEN** the setup wizard's `segment` step
 - **WHEN** its body is read in English or Dutch
 - **THEN** it says the app shows the menus that fit the choice, and that the choice can change later under App settings
@@ -471,12 +483,18 @@ The server MUST publish, next to the `segment` initial state, a `chosenSegment` 
 Every surface of the school-only groups MUST carry `visibleIf: {"workspace.chosenSegment": {"notIn": ["corporate"]}}`: the Attendance flags reports card (attendance flags, leerplicht and verzuim reporting), the report periods, report cards and report card templates entries, the admissions entries (applications, admissions rounds, review board), school advies, the parent conferences entries, the BPV cards and reports card, and the exam board cards (exemption requests, fraud cases, item revision flags). A surface is a menu entry that survives `menu-layout.json`, a card on a nav-card-grid landing page, or a card on the Reports page. The Reports page MUST apply a card's `visibleIf` with the shared library's `passesContextPredicates`, since `CnReportsPage` does not.
 
 #### Scenario: A company that chose Company
+
+<!-- @e2e exclude covered by tests/unit-js/segmentMenuGates.test.mjs 'a company that chose Company loses exactly the school-only surfaces (D26, D34)' (node unit test, npm run test:js-unit) -->
+
 - **GIVEN** `runtime.workspace.segment` and `runtime.workspace.chosenSegment` are both `corporate` and the user is an admin
 - **WHEN** the navigation, the Progress and Compliance landing pages and the Reports page render
 - **THEN** attendance flags, report cards, admissions, school advies, parent conferences, BPV and the exam board do not show
 - **AND** compliance, external training, courses, people, attendance records, engagement, course evaluation and the other entries still show
 
 #### Scenario: A training institute keeps admissions and the exam board
+
+<!-- @e2e exclude covered by tests/unit-js/segmentMenuGates.test.mjs 'a training institute keeps admissions, school-only reporting aside, and the exam board' (node unit test, npm run test:js-unit) -->
+
 - **GIVEN** `runtime.workspace.chosenSegment` is `training`
 - **WHEN** the admissions entries and the exam board cards are evaluated for an admin
 - **THEN** they show
@@ -485,11 +503,17 @@ Every surface of the school-only groups MUST carry `visibleIf: {"workspace.chose
 With `runtime.workspace.segment` `corporate` and `runtime.workspace.chosenSegment` `null`, every surface MUST show for an admin, as before this change. Every `workspace.chosenSegment` predicate MUST use only `notIn` with known segment codes, so a `null` value always passes, and every `workspace.segment` gate MUST keep `corporate`. `npm run check:menu-role-gates` MUST fail when either rule breaks, on menu entries and on landing and reports cards alike.
 
 #### Scenario: An existing install after the upgrade
+
+<!-- @e2e exclude covered by tests/unit-js/segmentMenuGates.test.mjs 'an install that never chose sees every surface (no behaviour change)' (node unit test, npm run test:js-unit) -->
+
 - **GIVEN** `runtime.workspace.segment` is `corporate` and `runtime.workspace.chosenSegment` is `null`
 - **WHEN** every menu entry, landing card and reports card is evaluated for an admin
 - **THEN** every one shows
 
 #### Scenario: A chosen-segment gate that would hide from installs that never chose
+
+<!-- @e2e exclude covered by tests/unit-js/segmentMenuGates.test.mjs 'the validator refuses a chosen-segment gate that would hide from installs that never chose' (node unit test, npm run test:js-unit) -->
+
 - **GIVEN** a menu entry with `visibleIf: {"workspace.chosenSegment": {"in": ["po"]}}`
 - **WHEN** `npm run check:menu-role-gates` runs
 - **THEN** it exits 1 and names the entry
@@ -510,6 +534,9 @@ A `workspace.segment` or `workspace.chosenSegment` gate MUST NOT sit on a menu g
 - **AND** the compliance overview and external training cards do not show
 
 #### Scenario: A segment gate on a relocated group
+
+<!-- @e2e exclude covered by tests/unit-js/segmentMenuGates.test.mjs 'the validator refuses a segment gate on a relocated group, because it never runs' (node unit test, npm run test:js-unit) -->
+
 - **GIVEN** `GroupBpv` carries `visibleIf: {"workspace.segment": {"in": ["mbo", "corporate"]}}` and `menu-layout.json` relocates it
 - **WHEN** `npm run check:menu-role-gates` runs
 - **THEN** it exits 1 and says the gate never runs
@@ -593,11 +620,17 @@ Once an admin chose Company as the kind of organisation, the app MUST hide the s
 - **THEN** no BSA entry, BSA card, study progress risk card or subject choice entry renders
 
 #### Scenario: An install that never chose
+
+<!-- @e2e exclude covered by tests/unit-js/segmentMenuGates.test.mjs 'an install that never chose sees every surface (no behaviour change)' (node unit test, npm run test:js-unit) -->
+
 - **GIVEN** no segment was chosen
 - **WHEN** the menu is built
 - **THEN** the BSA and subject choice entries render as before
 
 #### Scenario: A university
+
+<!-- @e2e exclude covered by tests/unit-js/segmentMenuGates.test.mjs 'BPV is for MBO and installs that never chose; BSA for higher education only (D34)' (node unit test, npm run test:js-unit) -->
+
 - **GIVEN** the chosen segment is `he`
 - **WHEN** the menu is built
 - **THEN** the BSA and subject choice entries render

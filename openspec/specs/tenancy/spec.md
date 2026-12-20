@@ -46,6 +46,8 @@ Scope note: the list pages read objects through OpenRegister's object API, and l
 
 #### Scenario: Another tenant's rollover plan reads as absent
 
+<!-- @e2e exclude covered by RolloverControllerCrossTenantTest::testPreviewOfAnotherTenantsPlanIsNotFoundAndWritesNothing (phpunit) -->
+
 - **GIVEN** a rollover plan with `tenant_id` T2
 - **WHEN** a user of tenant T1 asks for its preview
 - **THEN** the answer is 404 "Plan not found"

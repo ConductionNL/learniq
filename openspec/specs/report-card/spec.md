@@ -481,11 +481,15 @@ After a successful render learniq MUST attach the PDF to the report card as an O
 
 #### Scenario: First render
 
+<!-- @e2e exclude covered by ReportCardPdfAttacherTest::testFirstRenderWritesThePdfOnTheCard (phpunit) -->
+
 - **GIVEN** a report card that was just rendered
 - **WHEN** a mentor opens it in learniq
 - **THEN** the files widget lists one PDF named after the period and the learner
 
 #### Scenario: A re-render replaces the file
+
+<!-- @e2e exclude covered by ReportCardPdfAttacherTest::testAReRenderRemovesTheEarlierPdfOnly (phpunit) -->
 
 - **GIVEN** a published report card with an attached PDF
 - **WHEN** a mentor runs "Render the PDF again"

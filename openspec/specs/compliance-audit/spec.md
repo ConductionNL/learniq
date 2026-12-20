@@ -183,6 +183,8 @@ The audit pack MUST state, for each signed or revoked attestation, its `signedAt
 
 #### Scenario: An auditor opens the pack
 
+<!-- @e2e exclude covered by FrozenAttestationLinesTest::testEachSignedAttestationShowsItsSignedAtAndTheFreeze and AuditPackBuilderGoldenTest::testEveryScenarioBuildsTheRecordedPack (phpunit) -->
+
 - **GIVEN** an audit pack exported for a regulation with two signed attestations
 - **WHEN** the auditor opens `signature-verification.txt`
 - **THEN** each attestation line shows its `signedAt` and the words "frozen since signing"

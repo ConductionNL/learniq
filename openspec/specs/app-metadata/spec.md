@@ -103,6 +103,8 @@ a capability the app does not implement.
 
 #### Scenario: The English summary names all three audiences
 
+<!-- @e2e exclude covered by tests/unit-js/appInfoSummary.test.mjs 'the English summary names schools, training providers and companies, not education alone' (node unit test, npm run test:js-unit) -->
+
 - **WHEN** `appinfo/info.xml`'s `<summary lang="en">` is read
 - **THEN** it MUST NOT contain the phrase "for education" as the sole audience description
 - **AND** it MUST reference at least a school/training-provider/company framing consistent with the

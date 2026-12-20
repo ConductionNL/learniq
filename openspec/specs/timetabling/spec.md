@@ -286,6 +286,7 @@ The system MUST provide `SessionsToday` and `SessionsThisWeek` as manifest-decla
 The timetable row in `lib/Settings/connections.json` MUST NOT be declared unavailable. It MUST be `reportedOnly`, and learniq MUST report its status to integriq: `configured` when planninq is enabled, `unavailable` with a reason naming planninq otherwise. The report MUST be recorded by the daily connection report job and by an admin settings save.
 
 #### Scenario: Planninq is installed
+<!-- @e2e exclude covered by ConnectionReportServiceTest::testTheTimetableRowFollowsPlanninq (phpunit) -->
 - **GIVEN** planninq is enabled and integriq is installed
 - **WHEN** the daily connection report runs
 - **THEN** the timetable row is reported `configured`
@@ -424,6 +425,8 @@ A planner MUST be able to book a `Room` of any kind (`classroom`, `lab`, `gym`, 
 The timetable conflict queue MUST list `open` and `acknowledged` conflicts and let a coordinator acknowledge or resolve each one. Acknowledging or resolving a conflict MUST change only the conflict's `lifecycle`. The sessions it names MUST stay as they are until a person changes them.
 
 #### Scenario: A coordinator acknowledges a room double booking
+
+<!-- @e2e exclude covered by tests/unit-js/timetableConflictQueue.test.mjs 'acknowledging a room double booking keeps it in the queue and touches only the conflict' (node unit test, npm run test:js-unit) -->
 
 - **GIVEN** an `open` conflict of kind `room-double-booking` naming two lessons in room 2.14
 - **WHEN** a coordinator chooses "Acknowledge" on it in the queue
