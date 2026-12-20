@@ -142,6 +142,17 @@ class TimetableImportController extends Controller {
 			);
 		}
 
+		return $this->deliver();
+	}//end create()
+
+	/**
+	 * Hand a new import job to planninq and scan the result for conflicts.
+	 *
+	 * @return JSONResponse 201 with the job's state, or 409 when planninq refuses it.
+	 *
+	 * @spec openspec/specs/timetable-source/spec.md#requirement-conflict-detection-runs-on-the-adapters-lessons-req-004
+	 */
+	private function deliver(): JSONResponse {
 		$job = ['id' => $this->secureRandom->generate(32, ISecureRandom::CHAR_ALPHANUMERIC), 'scope' => $this->scopeFromRequest(), 'tenant_id' => ''];
 
 		try {
@@ -161,7 +172,7 @@ class TimetableImportController extends Controller {
 			data: ['correlationId' => $job['id'], 'state' => $outcome['state'], 'result' => ($outcome['fields']['result'] ?? null)],
 			statusCode: Http::STATUS_CREATED
 		);
-	}//end create()
+	}//end deliver()
 
 	/**
 	 * The import scope the caller sent: every scope key with a non-empty value.
