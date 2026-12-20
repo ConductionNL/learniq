@@ -231,6 +231,7 @@ When a round with direct booking moves to `booking-open` (`open-booking`, or `cr
 - @e2e tests/e2e/po-parent-flows.spec.ts
 
 #### Scenario: A group that cannot be read opens nothing
+<!-- @e2e exclude covered by ConferenceFreeSlotGeneratorTest::testAnUnreadableGroupRefusesInsteadOfOpeningToEveryInvitedPupil (phpunit) -->
 - **GIVEN** a direct round with a group that cannot be read, and a teacher who teaches none of its other groups
 - **WHEN** booking opens
 - **THEN** no free slot is written for that teacher and the failure is logged
@@ -298,6 +299,7 @@ Only the slot's teacher, or a member of `admin`, `coordinators`, `team-leads` or
 - **THEN** the booking is declined with that note, and the same time is free again
 
 #### Scenario: Another teacher cannot answer the booking
+<!-- @e2e exclude covered by ConferenceSlotTeacherGuardTest::testAnotherTeacherOrNoUserIsRefused (phpunit) -->
 - **GIVEN** a time booked with one teacher
 - **WHEN** another teacher acknowledges it
 - **THEN** the transition is refused
@@ -432,6 +434,7 @@ For every conference round in `booking-open`, the system MUST keep one invitatio
 - **THEN** Vera's row in groep 7's round is `booked` and Sami's row in groep 4's round is `open`
 
 #### Scenario: A cancelled time asks again
+<!-- @e2e exclude covered by ConferenceInvitationSyncTest::testABookedTimeEndsTheTaskAndACancelBringsItBack (phpunit) -->
 - **GIVEN** Sami's row is `booked` through a booked time
 - **WHEN** the guardian cancels that time
 - **THEN** Sami's row is `open` again
