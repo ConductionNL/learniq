@@ -50,6 +50,8 @@ app upgrades, without the admin re-entering any value.
 
 #### Scenario: Action-authorization matrix is preserved across the rename
 
+<!-- @e2e exclude covered by MigrateAppConfigKeysTest::testAppOwnedKeysAreCopied, MigrateAppConfigKeysTest::testExistingTargetValueIsNotOverwritten (phpunit) -->
+
 - **GIVEN** an install where an admin has customized `scholiq.actions` away from the all-admin default
   (e.g. `course.publish` mapped to `["teachers"]`)
 - **WHEN** the app upgrades and its `<post-migration>` repair steps run

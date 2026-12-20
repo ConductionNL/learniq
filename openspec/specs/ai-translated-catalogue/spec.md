@@ -44,11 +44,15 @@ The sidecar SHALL be seeded with every key that appears on an added line of `git
 
 #### Scenario: An administrator sees a row
 
+<!-- @e2e exclude covered by AiTranslatedCatalogueTest::testTheListingCarriesTheSourceAndTheDutchValue (phpunit) -->
+
 - GIVEN the sidecar lists "Publish marks"
 - WHEN an administrator opens the learniq admin settings
 - THEN the row MUST show the English source and the Dutch value
 
 #### Scenario: A plural value shows both forms
+
+<!-- @e2e exclude covered by AiTranslatedCatalogueTest::testTheListingCarriesTheSourceAndTheDutchValue (phpunit) -->
 
 - GIVEN a listed plural key
 - WHEN the list is read
