@@ -266,7 +266,7 @@ class AttestationFreezeListener implements IEventListener {
 	 * @return array{reason: string, message: string}|null
 	 */
 	private static function evidenceRefusal(array $old, array $new): ?array {
-		if (self::changed(old: $old, new: $new, fields: self::EVIDENCE_FIELDS) === false) {
+		if (array_intersect(self::changedFields(old: $old, new: $new), self::EVIDENCE_FIELDS) === []) {
 			return null;
 		}
 
@@ -289,7 +289,7 @@ class AttestationFreezeListener implements IEventListener {
 			return null;
 		}
 
-		if (self::newStateOf(old: $old, new: $new) === self::REVOKED && self::changed(old: $old, new: $new, fields: ['revocationReason']) === false) {
+		if (self::newStateOf(old: $old, new: $new) === self::REVOKED && in_array('revocationReason', self::changedFields(old: $old, new: $new), true) === false) {
 			return null;
 		}
 
@@ -309,7 +309,7 @@ class AttestationFreezeListener implements IEventListener {
 			return null;
 		}
 
-		if (self::changed(old: $old, new: $new, fields: ['revocationReason']) === false) {
+		if (in_array('revocationReason', self::changedFields(old: $old, new: $new), true) === false) {
 			return null;
 		}
 
@@ -334,34 +334,39 @@ class AttestationFreezeListener implements IEventListener {
 	}//end lifecycleRefusal()
 
 	/**
-	 * Whether any of the fields differs between the stored and the incoming attestation.
+	 * The fields that differ between the stored and the incoming attestation.
 	 *
 	 * Values are compared the way they round-trip through JSON, so an integer 3
 	 * and a float 3.0 are the same score.
 	 *
-	 * @param array<string,mixed> $old    The stored attestation.
-	 * @param array<string,mixed> $new    The attestation as it would be saved.
-	 * @param array<int,string>   $fields The fields to compare.
+	 * @param array<string,mixed> $old The stored attestation.
+	 * @param array<string,mixed> $new The attestation as it would be saved.
 	 *
-	 * @return bool True when one of them changes.
+	 * @return array<int,string> The names of the fields that change.
 	 */
-	private static function changed(array $old, array $new, array $fields): bool {
-		foreach ($fields as $field) {
-			$left  = ($old[$field] ?? null);
-			$right = ($new[$field] ?? null);
-			if (is_int($left) === true || is_float($left) === true) {
-				$left = (float)$left;
-			}
+	private static function changedFields(array $old, array $new): array {
+		$names = array_unique([...array_keys($old), ...array_keys($new)]);
 
-			if (is_int($right) === true || is_float($right) === true) {
-				$right = (float)$right;
-			}
+		return array_values(
+			array_filter(
+				array_map('strval', $names),
+				static fn (string $field): bool => self::comparable(value: ($old[$field] ?? null)) !== self::comparable(value: ($new[$field] ?? null))
+			)
+		);
+	}//end changedFields()
 
-			if ($left !== $right) {
-				return true;
-			}
+	/**
+	 * A value as it compares: any number as a float, anything else as it is.
+	 *
+	 * @param mixed $value The stored or incoming value.
+	 *
+	 * @return mixed
+	 */
+	private static function comparable(mixed $value): mixed {
+		if (is_int($value) === true || is_float($value) === true) {
+			return (float)$value;
 		}
 
-		return false;
-	}//end changed()
+		return $value;
+	}//end comparable()
 }//end class
