@@ -125,27 +125,20 @@ class LearnerEngagementRollupJob extends ForwardedJob {
 
 		$result = $this->evaluator->evaluate(learnerId: $learnerId, tenantId: $tenantId);
 
-		$data = array_merge(
-			$existing ?? [],
-			[
-				'learnerId' => $learnerId,
-				'totalPoints' => $result['totalPoints'],
-				'levelId' => $result['levelId'],
-				'currentStreakDays' => $result['currentStreakDays'],
-				'longestStreakDays' => $result['longestStreakDays'],
-				'lastActivityDate' => $result['lastActivityDate'],
-				'lastRecomputedAt' => DateTimeImmutable::createFromMutable($this->timeFactory->getDateTime())->format(\DATE_ATOM),
-				'tenant_id' => $tenantId,
-			]
-		);
+		$recomputed = [
+			'learnerId' => $learnerId,
+			'totalPoints' => $result['totalPoints'],
+			'levelId' => $result['levelId'],
+			'currentStreakDays' => $result['currentStreakDays'],
+			'longestStreakDays' => $result['longestStreakDays'],
+			'lastActivityDate' => $result['lastActivityDate'],
+			'lastRecomputedAt' => DateTimeImmutable::createFromMutable($this->timeFactory->getDateTime())->format(\DATE_ATOM),
+			'tenant_id' => $tenantId,
+		];
+		$data = array_merge($existing ?? [], $recomputed);
 
-		$this->objectService->saveObject(
-			object: $data,
-			options: new ObjectSaveOptions(target: new ObjectFindTarget(
-					register: self::LEARNIQ_REGISTER,
-					schema: self::LEARNER_ENGAGEMENT_SCHEMA
-				))
-		);
+		$target = new ObjectFindTarget(register: self::LEARNIQ_REGISTER, schema: self::LEARNER_ENGAGEMENT_SCHEMA);
+		$this->objectService->saveObject(object: $data, options: new ObjectSaveOptions(target: $target));
 
 		if ($sourceKind === self::STREAK_MILESTONE_KIND) {
 			// Recursion guard, unchanged: a milestone bonus award's own roll-up
@@ -156,12 +149,7 @@ class LearnerEngagementRollupJob extends ForwardedJob {
 			return;
 		}
 
-		$this->checkStreakMilestones(
-			learnerId: $learnerId,
-			tenantId: $tenantId,
-			previousStreak: $previousStreak,
-			newStreak: $result['currentStreakDays']
-		);
+		$this->checkStreakMilestones(learnerId: $learnerId, tenantId: $tenantId, previousStreak: $previousStreak, newStreak: $result['currentStreakDays']);
 
 	}//end rollUp()
 
