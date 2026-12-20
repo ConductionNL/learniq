@@ -188,6 +188,43 @@ class ProcessingActivityCatalogueTest extends TestCase {
 	}//end testOwnerReviewFieldsPresentAndNoLearniqNotificationRule()
 
 	/**
+	 * Every processing block that names a review interval also names a real
+	 * next-review date, the interval is a whole positive number of months, and
+	 * yearly (12) is declared: the purpose carries both values to the register.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/avg-verwerkingsregister/spec.md#scenario-a-purpose-with-a-yearly-review
+	 */
+	public function testEveryPurposeNamesAnIntervalAndANextReviewDate(): void {
+		$yearly = 0;
+		$named  = 0;
+		foreach (($this->config['components']['schemas'] ?? []) as $schemaName => $schema) {
+			$processing = ($schema['x-openregister-processing'] ?? null);
+			if (is_array($processing) === false || isset($processing['reviewIntervalMonths']) === false) {
+				continue;
+			}
+
+			$named++;
+			$interval = $processing['reviewIntervalMonths'];
+			$this->assertIsInt($interval, "$schemaName.reviewIntervalMonths MUST be a whole number of months");
+			$this->assertGreaterThan(0, $interval, "$schemaName.reviewIntervalMonths MUST be positive");
+
+			$next = \DateTimeImmutable::createFromFormat('!Y-m-d', (string)($processing['nextReviewAt'] ?? ''));
+			$this->assertNotFalse($next, "$schemaName.nextReviewAt MUST be a Y-m-d date");
+			$this->assertSame((string)$processing['nextReviewAt'], $next->format('Y-m-d'), "$schemaName.nextReviewAt MUST be a real date");
+
+			if ($interval === 12) {
+				$yearly++;
+			}
+		}
+
+		$this->assertGreaterThan(80, $named, 'the processing blocks name their review interval');
+		$this->assertGreaterThan(0, $yearly, 'at least one purpose is reviewed yearly');
+
+	}//end testEveryPurposeNamesAnIntervalAndANextReviewDate()
+
+	/**
 	 * The register requires the OpenRegister version that ships the per-access
 	 * read-logging dialect (>= 0.2.14).
 	 *
