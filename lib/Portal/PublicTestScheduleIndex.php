@@ -181,20 +181,13 @@ class PublicTestScheduleIndex {
 			],
 		];
 
-		$room = $this->roomsOf(roomIds: (array)($sitting['roomIds'] ?? []), namespace: $namespace);
-		if ($room !== '') {
-			$item['room'] = $room;
-		}
-
-		$bring = trim((string)($period['bringList'] ?? ''));
-		if ($bring !== '') {
-			$item['bring'] = $bring;
-		}
-
-		$weight = $this->weightOf(assessment: $assessment, namespace: $namespace);
-		if ($weight !== null) {
-			$item['weight'] = $weight;
-		}
+		// Room, bring list and weight only when the sitting has one.
+		$optional = [
+			'room' => $this->roomsOf(roomIds: (array)($sitting['roomIds'] ?? []), namespace: $namespace),
+			'bring' => trim((string)($period['bringList'] ?? '')),
+			'weight' => $this->weightOf(assessment: $assessment, namespace: $namespace),
+		];
+		$item += array_filter($optional, static fn (mixed $value): bool => $value !== '' && $value !== null);
 
 		return $item;
 	}//end item()
