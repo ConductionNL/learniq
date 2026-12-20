@@ -129,12 +129,7 @@ class KeuzedeelController extends Controller {
 		}
 
 		$learnerId = $user->getUID();
-		$offer     = null;
-		foreach ($this->store->offersFor(learnerUserId: $learnerId) as $candidate) {
-			if ((string) ($candidate['id'] ?? ($candidate['uuid'] ?? '')) === $offerId) {
-				$offer = $candidate;
-			}
-		}
+		$offer     = $this->openOffer(learnerId: $learnerId, offerId: $offerId);
 
 		if ($offer === null) {
 			return new JSONResponse(data: ['error' => 'Dit keuzedeel staat niet voor je open.'], statusCode: Http::STATUS_NOT_FOUND);
@@ -171,6 +166,25 @@ class KeuzedeelController extends Controller {
 
 		return new JSONResponse(data: $saved, statusCode: Http::STATUS_CREATED);
 	}//end choose()
+
+	/**
+	 * The offer with this id among the offers open to the learner, or null.
+	 *
+	 * @param string $learnerId The learner's user id.
+	 * @param string $offerId   The offer id.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private function openOffer(string $learnerId, string $offerId): ?array {
+		$offer = null;
+		foreach ($this->store->offersFor(learnerUserId: $learnerId) as $candidate) {
+			if ((string) ($candidate['id'] ?? ($candidate['uuid'] ?? '')) === $offerId) {
+				$offer = $candidate;
+			}
+		}
+
+		return $offer;
+	}//end openOffer()
 
 	/**
 	 * Whether the student holds a choice of this offer.
