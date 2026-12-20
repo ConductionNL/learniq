@@ -89,7 +89,7 @@ final class LessonsToday {
 		$before  = null;
 		foreach ($lessons as $lesson) {
 			$hour = self::hourOf(session: $lesson['session']);
-			foreach (self::freeHours(before: $before, hour: $hour) as $free) {
+			foreach (self::freeHours(before: ($before ?? $hour ?? 0), hour: ($hour ?? 0)) as $free) {
 				$rows[] = $this->freeRow(hour: $free, slot: ($hours[$free] ?? []), zone: $zone);
 			}
 
@@ -148,19 +148,17 @@ final class LessonsToday {
 	}//end sessionPerHour()
 
 	/**
-	 * The lesson hours between the previous lesson and this one.
+	 * The lesson hours strictly between the previous lesson's hour and this one's.
 	 *
-	 * @param int|null $before The hour of the previous lesson, or null for the first.
-	 * @param int|null $hour   The hour of this lesson, or null when it has none.
+	 * @param int $before The hour of the previous lesson.
+	 * @param int $hour   The hour of this lesson.
 	 *
 	 * @return list<int>
 	 */
-	private static function freeHours(?int $before, ?int $hour): array {
-		if ($before === null || $hour === null || ($hour - $before) < 2) {
-			return [];
-		}
+	private static function freeHours(int $before, int $hour): array {
+		$between = static fn (int $free): bool => ($free > $before && $free < $hour);
 
-		return range(($before + 1), ($hour - 1));
+		return array_values(array_filter(range(($before + 1), ($hour - 1)), $between));
 	}//end freeHours()
 
 	/**
