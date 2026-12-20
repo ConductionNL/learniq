@@ -446,6 +446,7 @@ Learniq MUST request every data exchange through integriq's `ExchangeJobRequeste
 - AND the flag's `dataExchangeJobId` is the integriq job id
 
 #### Scenario: integriq is absent
+<!-- @e2e exclude covered by SupportRequestSubmitHandlerTest::testIntegriqIsAbsent (phpunit) -->
 - GIVEN integriq is not installed
 - WHEN a support request is submitted
 - THEN no job id is stored and no dossier review is created
@@ -875,6 +876,7 @@ A user who holds `exchange.request` MUST be able to choose a target (`bron-rod`,
 - **THEN** the request is refused with 403 and no job is asked for
 
 #### Scenario: Integriq is not installed
+<!-- @e2e exclude covered by ExchangeControllersTest::testTheRequestRouteAnswersFailures (phpunit; the job lives in integriq, so nothing is stored when it is absent) -->
 
 - **GIVEN** integriq is not installed
 - **WHEN** an administrator sends an export request

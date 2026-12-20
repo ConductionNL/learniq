@@ -53,6 +53,7 @@ Every page, lifecycle transition and background job of learniq SHALL work when n
 - **THEN** every step succeeds and no screen asks for an AI provider
 
 #### Scenario: The disclosure without AI
+<!-- @e2e exclude covered by AiProcessingDisclosureControllerTest::testHermiqAbsentReturnsEmptyFeatureListNotError (phpunit) -->
 
 - **GIVEN** an instance where hermiq is not installed
 - **WHEN** the privacy officer opens the AI processing disclosure
