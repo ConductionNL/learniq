@@ -1310,6 +1310,7 @@ A learniq portal endpoint that refuses a form's answers with 422 MUST name each 
 - @e2e exclude endpoint body; covered by tests/Unit/Service/Portal/PortalHourWeekApprovalTest.php (testAnIncompleteOrUnknownWeekIsRefused)
 
 #### Scenario: Linda books too many places and types a birth date the wrong way round
+<!-- @e2e exclude covered by PortalEmployerBookingsTest::testARefusalNamesTheFieldsToChange (phpunit) -->
 
 - GIVEN the employer's forms "Book places" and "Fill in a birth date"
 - WHEN she asks for 13 places, and gives 14-03-1994 as a birth date
