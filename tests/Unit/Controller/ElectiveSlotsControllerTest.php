@@ -29,6 +29,7 @@ if (class_exists('\\OCA\\Planninq\\Event\\TimetableSessionsQueryEvent') === fals
 	require_once __DIR__ . '/../../Stubs/Planninq/Event/TimetableSessionsQueryEvent.php';
 }
 
+use OCA\Learniq\Tests\Support\OrFilterMatch;
 use DateTimeZone;
 use OCA\Learniq\Controller\ElectiveSlotsController;
 use OCA\Learniq\Service\ElectiveSlotService;
@@ -166,9 +167,7 @@ class ElectiveSlotsControllerTest extends TestCase {
 						$this->sessions,
 						static function (array $s) use ($filters): bool {
 							foreach ($filters as $key => $value) {
-								// An array is OpenRegister's IN filter: one of the values.
-								$wanted = is_array($value) === true ? $value : [$value];
-								if (in_array($s[$key] ?? null, $wanted, true) === false) {
+								if (OrFilterMatch::matches(row: $s, key: $key, value: $value) === false) {
 									return false;
 								}
 							}

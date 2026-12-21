@@ -190,6 +190,7 @@ require_once __DIR__ . '/Support/OrReadVerdict.php';
 require_once __DIR__ . '/Support/RegisterSchemaPayloads.php';
 require_once __DIR__ . '/Support/PassedArguments.php';
 require_once __DIR__ . '/Support/GoldenFile.php';
+require_once __DIR__ . '/Support/OrFilterMatch.php';
 
 // Integriq's connection-registry event (adopt-connection-registry).
 // ConnectionReportService sends it by string class name behind class_exists
