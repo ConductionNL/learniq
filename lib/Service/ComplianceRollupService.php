@@ -170,8 +170,8 @@ class ComplianceRollupService implements ComplianceRollupServiceInterface {
 		$deadlineFigures = $this->deadlineFigures(keys: $keys, snapshot: $snapshot);
 
 		$expired = 0;
-		foreach ($snapshot->credentials as $credential) {
-			if ($this->ownedBy(row: $credential, keys: $keys) === true && $this->isExpired(credential: $credential, now: $snapshot->now) === true) {
+		foreach ($snapshot->credentialsOf(keys: $keys) as $credential) {
+			if ($this->isExpired(credential: $credential, now: $snapshot->now) === true) {
 				$expired++;
 			}
 		}
@@ -225,10 +225,8 @@ class ComplianceRollupService implements ComplianceRollupServiceInterface {
 	 */
 	private function deadlineFigures(array $keys, ComplianceSnapshot $snapshot): array {
 		$figures = ['upcomingDeadlines' => 0, 'overdue' => 0];
-		foreach ($snapshot->enrolments as $enrolment) {
-			if ($this->ownedBy(row: $enrolment, keys: $keys) === false
-				|| in_array($enrolment['lifecycle'] ?? '', self::OPEN_ENROLMENT_STATES, true) === false
-			) {
+		foreach ($snapshot->enrolmentsOf(keys: $keys) as $enrolment) {
+			if (in_array($enrolment['lifecycle'] ?? '', self::OPEN_ENROLMENT_STATES, true) === false) {
 				continue;
 			}
 
@@ -285,25 +283,6 @@ class ComplianceRollupService implements ComplianceRollupServiceInterface {
 
 		return array_values(array_filter($keys, static fn (string $key): bool => $key !== ''));
 	}//end learnerKeys()
-
-	/**
-	 * Whether a record names the learner by UUID or user id.
-	 *
-	 * @param array<string,mixed> $row  The record.
-	 * @param array<int,string>   $keys The learner's keys.
-	 *
-	 * @return bool
-	 */
-	private function ownedBy(array $row, array $keys): bool {
-		foreach (['learnerRef', 'learnerId'] as $field) {
-			$value = $row[$field] ?? null;
-			if (is_string($value) === true && $value !== '' && in_array($value, $keys, true) === true) {
-				return true;
-			}
-		}
-
-		return false;
-	}//end ownedBy()
 
 	/**
 	 * Whether a credential has lapsed (revoked ones are not counted as expired).

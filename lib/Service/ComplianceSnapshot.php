@@ -61,6 +61,20 @@ final class ComplianceSnapshot {
 	public readonly DateTimeImmutable $horizon;
 
 	/**
+	 * Positions in $enrolments per owner key (learnerRef or learnerId).
+	 *
+	 * @var array<string,array<int,true>>
+	 */
+	private readonly array $enrolmentOwners;
+
+	/**
+	 * Positions in $credentials per owner key (learnerRef or learnerId).
+	 *
+	 * @var array<string,array<int,true>>
+	 */
+	private readonly array $credentialOwners;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param array{regulations:array<int,array<string,mixed>>,exemptions:array<int,array<string,mixed>>} $population  The roll-up population.
@@ -79,5 +93,77 @@ final class ComplianceSnapshot {
 		$this->regulations = $population['regulations'];
 		$this->exemptions  = $population['exemptions'];
 		$this->horizon     = $now->add(new DateInterval('P'.self::UPCOMING_WINDOW_DAYS.'D'));
+		// Indexed once, so a learner's rows are a lookup instead of a scan of every row per learner.
+		$this->enrolmentOwners  = self::ownerIndex(rows: $enrolments);
+		$this->credentialOwners = self::ownerIndex(rows: $credentials);
 	}//end __construct()
+
+	/**
+	 * The mandatory enrolments that name the learner by any of their keys, in read order.
+	 *
+	 * @param array<int,string> $keys The learner's keys (profile UUID, Nextcloud user id).
+	 *
+	 * @return array<int,array<string,mixed>>
+	 * @spec openspec/specs/compliance-rule-coverage/spec.md#requirement-coverage-rolls-up-from-team-to-department-to-directorate
+	 */
+	public function enrolmentsOf(array $keys): array {
+		return self::owned(rows: $this->enrolments, index: $this->enrolmentOwners, keys: $keys);
+	}//end enrolmentsOf()
+
+	/**
+	 * The credentials that name the learner by any of their keys, in read order.
+	 *
+	 * @param array<int,string> $keys The learner's keys (profile UUID, Nextcloud user id).
+	 *
+	 * @return array<int,array<string,mixed>>
+	 * @spec openspec/specs/compliance-rule-coverage/spec.md#requirement-coverage-rolls-up-from-team-to-department-to-directorate
+	 */
+	public function credentialsOf(array $keys): array {
+		return self::owned(rows: $this->credentials, index: $this->credentialOwners, keys: $keys);
+	}//end credentialsOf()
+
+	/**
+	 * Row positions per non-empty learnerRef / learnerId value.
+	 *
+	 * @param array<int,array<string,mixed>> $rows The rows.
+	 *
+	 * @return array<string,array<int,true>>
+	 */
+	private static function ownerIndex(array $rows): array {
+		$index = [];
+		foreach ($rows as $position => $row) {
+			foreach (['learnerRef', 'learnerId'] as $field) {
+				$value = ($row[$field] ?? null);
+				if (is_string($value) === true && $value !== '') {
+					$index[$value][$position] = true;
+				}
+			}
+		}
+
+		return $index;
+	}//end ownerIndex()
+
+	/**
+	 * The rows at the positions any key owns, each once, in read order.
+	 *
+	 * @param array<int,array<string,mixed>> $rows  The rows.
+	 * @param array<string,array<int,true>>  $index Positions per owner key.
+	 * @param array<int,string>              $keys  The learner's keys.
+	 *
+	 * @return array<int,array<string,mixed>>
+	 */
+	private static function owned(array $rows, array $index, array $keys): array {
+		$positions = [];
+		foreach ($keys as $key) {
+			$positions += ($index[$key] ?? []);
+		}
+
+		ksort($positions);
+		$owned = [];
+		foreach (array_keys($positions) as $position) {
+			$owned[] = $rows[$position];
+		}
+
+		return $owned;
+	}//end owned()
 }//end class
