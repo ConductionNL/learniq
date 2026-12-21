@@ -336,6 +336,27 @@ class FirstTodayReaderTest extends TestCase {
 	}//end testDroppedGroupsKeepOnlyTheCancelledLessons()
 
 	/**
+	 * A dropped group is found without reading any lesson's marks or any report: only the lessons are read.
+	 *
+	 * @return void
+	 */
+	public function testDroppedGroupsReadNoMarksAndNoReports(): void {
+		$access = $this->createMock(originalClassName: RollCallAccess::class);
+		$access->method('cohortsFor')->willReturn([['id' => 'groep-7', 'learnerIds' => ['vera']]]);
+		$reader = $this->createMock(originalClassName: RollCallReader::class);
+		$reader->method('sessionsWithCancelledOnMany')->willReturn(['groep-7' => [['id' => 's-2', 'lifecycle' => 'cancelled']]]);
+		$reader->expects(self::never())->method('recordsOf');
+		$reader->expects(self::never())->method('reportsOn');
+		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$objects->method('findAll')->willReturn([]);
+
+		$groups = $this->reader(objects: $objects, access: $access, reader: $reader)->droppedGroupsToday(context: $this->monday());
+
+		self::assertSame(expected: [['id' => 's-2', 'lifecycle' => 'cancelled']], actual: $groups[0]['sessions']);
+		self::assertSame(expected: [], actual: $groups[0]['marks']);
+	}//end testDroppedGroupsReadNoMarksAndNoReports()
+
+	/**
 	 * A dropped group known by its uuid reads its subject teachers by that uuid.
 	 *
 	 * @return void

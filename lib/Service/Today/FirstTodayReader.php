@@ -105,6 +105,8 @@ class FirstTodayReader {
 	 * @param TodayContext $context       The caller and now.
 	 * @param bool         $own           Only the groups she teaches.
 	 * @param bool         $withCancelled Also the cancelled lessons (Today in my mentor group).
+	 * @param bool         $withMarks     Also the saved marks and the reports (false: `records`, `tallies`, `marks` and
+	 *                                    `reportRows` stay empty and nothing of them is read).
 	 *
 	 * @return list<array<string, mixed>> Each `{cohort, sessions, records, tallies, marks, reports, reportRows}`:
 	 *                                    `marks` per lesson the saved marks by pupil, `reportRows`
@@ -112,7 +114,7 @@ class FirstTodayReader {
 	 *
 	 * @spec openspec/changes/archive/2026-11-25-today-first-per-school-role/tasks.md#T1
 	 */
-	public function groupsToday(TodayContext $context, bool $own, bool $withCancelled): array {
+	public function groupsToday(TodayContext $context, bool $own, bool $withCancelled, bool $withMarks = true): array {
 		try {
 			$cohorts = $this->access->cohortsFor(user: $context->user);
 		} catch (RollCallException) {
@@ -140,8 +142,8 @@ class FirstTodayReader {
 			$open
 		);
 		$allLearners = array_values(array_unique(array_merge([], ...$learnersBy)));
-		$allReports  = match ($allLearners) {
-			[] => [],
+		$allReports  = match (true) {
+			$withMarks === false, $allLearners === [] => [],
 			default => $this->reader->reportsOn(learnerIds: $allLearners, date: $today),
 		};
 
@@ -155,7 +157,7 @@ class FirstTodayReader {
 			$records = [];
 			$tallies = [];
 			$marksBySession = [];
-			foreach ($sessions as $session) {
+			foreach (($withMarks === true ? $sessions : []) as $session) {
 				$sessionId = (string)($session['id'] ?? ($session['uuid'] ?? ''));
 				$marks = $this->reader->recordsOf(sessionId: $sessionId);
 				$records[$sessionId] = count($marks);
@@ -190,7 +192,7 @@ class FirstTodayReader {
 	 */
 	public function droppedGroupsToday(TodayContext $context): array {
 		$groups = [];
-		foreach ($this->groupsToday(context: $context, own: false, withCancelled: true) as $group) {
+		foreach ($this->groupsToday(context: $context, own: false, withCancelled: true, withMarks: false) as $group) {
 			$cancelled = array_filter(
 				(array)$group['sessions'],
 				static fn (mixed $session): bool => (((array)$session)['lifecycle'] ?? null) === 'cancelled'
