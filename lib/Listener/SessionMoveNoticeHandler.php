@@ -145,24 +145,28 @@ class SessionMoveNoticeHandler implements IEventListener {
 			return null;
 		}
 
-		$roomMoved = ($old['roomId'] ?? null) !== ($new['roomId'] ?? null)
-			|| ($old['location'] ?? null) !== ($new['location'] ?? null);
 		$timeMoved = $this->sameInstant(left: ($old['startsAt'] ?? null), right: ($new['startsAt'] ?? null)) === false;
 
-		if ($roomMoved === true && $timeMoved === true) {
-			return 'room-and-time';
-		}
-
-		if ($roomMoved === true) {
-			return 'room';
-		}
-
-		if ($timeMoved === true) {
-			return 'time';
-		}
-
-		return null;
+		return match (true) {
+			$this->roomMoved(old: $old, new: $new) && $timeMoved => 'room-and-time',
+			$this->roomMoved(old: $old, new: $new) => 'room',
+			$timeMoved => 'time',
+			default => null,
+		};
 	}//end moveOf()
+
+	/**
+	 * Whether the room or the free-text location changed.
+	 *
+	 * @param array<string,mixed> $old The Session before the update.
+	 * @param array<string,mixed> $new The Session after the update.
+	 *
+	 * @return bool
+	 */
+	private function roomMoved(array $old, array $new): bool {
+		return ($old['roomId'] ?? null) !== ($new['roomId'] ?? null)
+			|| ($old['location'] ?? null) !== ($new['location'] ?? null);
+	}//end roomMoved()
 
 	/**
 	 * The notice text: the lesson and its new room and/or time.
