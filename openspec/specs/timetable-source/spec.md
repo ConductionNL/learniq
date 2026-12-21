@@ -47,6 +47,7 @@ Learniq reads timetable sessions from planninq, the fleet's timetable owner (dec
 When the resolver returns the planninq source, `TimetableImportHandler` MUST NOT write any learniq `Session`. It MUST dispatch `OCA\Integriq\Event\RosterImportRequestedEvent` with the job's rostering source, its `scope.groupMap` and `scope.teacherMap` when set, and the job id; record `recordsProcessed`, `recordsAccepted`, `recordsRejected`, the rejections as `validationReport`, the target and the client flavour on the job; and transition it to `succeed`, `partial` or `fail`. A missing integriq, a failed delivery or an unresolvable source MUST fail the job with a readable message. The job's rostering source MUST come from `scope.rosterSource`, else from the mapping profile's vendor (`Zermelo`, `Untis`, `Xedule`, `TimeEdit`).
 
 #### Scenario: A Zermelo job lands in planninq and writes no Session
+<!-- @e2e exclude covered by PlanninqTimetableImportTest::testZermeloJobIsDeliveredAndRecorded (phpunit) -->
 - GIVEN planninq is the source and integriq answers `delivered` with 2 created and 1 rejected
 - WHEN a `timetable-import` job with mapping profile vendor Zermelo starts running
 - THEN integriq is asked for `roster-zermelo`
@@ -54,6 +55,7 @@ When the resolver returns the planninq source, `TimetableImportHandler` MUST NOT
 - AND the job records 3 processed, 2 accepted, 1 rejected and transitions `partial`
 
 #### Scenario: Integriq is not installed
+<!-- @e2e exclude covered by PlanninqTimetableImportTest::testIntegriqAbsentSilentOrFailingIsAReadableFailure (phpunit) -->
 - GIVEN planninq is the source and integriq's event class does not exist
 - WHEN a `timetable-import` job starts running
 - THEN the job fails with a message naming integriq and no `session` object is saved

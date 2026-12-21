@@ -159,9 +159,13 @@ class PlanninqTimetableImportTest extends TestCase {
 		$config = $this->createMock(IAppConfig::class);
 		$config->method('getValueString')->willReturn('auto');
 
+		// The import goes through integriq: it never saves a session itself.
+		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$objects->expects($this->never())->method('saveObject');
+
 		$resolver = new TimetableSourceResolver(
 			$config,
-			new LocalSessionTimetableSource($this->createMock(ObjectService::class)),
+			new LocalSessionTimetableSource($objects),
 			new PlanninqTimetableSource($appManager, $dispatcher)
 		);
 
@@ -177,6 +181,8 @@ class PlanninqTimetableImportTest extends TestCase {
 	 * A Zermelo job is delivered by integriq; counts, rejections and the transition come back.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/timetable-source/spec.md#scenario-a-zermelo-job-lands-in-planninq-and-writes-no-session
 	 */
 	public function testZermeloJobIsDeliveredAndRecorded(): void {
 		$job = ['id' => 'job-1', 'target' => 'timetable-import', 'tenant_id' => 't-1', 'scope' => ['schema' => 'session', 'groupMap' => ['3a' => 'c-1', 'x' => ''], 'teacherMap' => ['JAN' => 'jan']]];
@@ -252,6 +258,7 @@ class PlanninqTimetableImportTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/timetable-source/spec.md#requirement-a-timetable-import-job-delivers-into-planninq-when-planninq-is-the-source-req-003
+	 * @spec openspec/specs/timetable-source/spec.md#scenario-integriq-is-not-installed
 	 */
 	public function testIntegriqAbsentSilentOrFailingIsAReadableFailure(): void {
 		$job = ['id' => 'j', 'scope' => ['rosterSource' => 'roster-zermelo']];
