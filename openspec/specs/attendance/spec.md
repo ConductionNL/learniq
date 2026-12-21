@@ -160,6 +160,7 @@ MUST NOT alter the existing `in-handling → reported` transition guard.
 - **THEN** it runs as a `DataExchangeJob` (see `data-exchange`) and is not implemented inline in this spec
 
 #### Scenario: Verzuimloket report composes from records and intervention history
+<!-- @e2e exclude covered by DataExchangePayloadBuilderQueryTest::testALeerplichtFileResolvesItsBreachingRecords (phpunit) -->
 
 - **GIVEN** an `AttendanceFlag` with populated `breachingRecordIds` and two recorded `interventions`
 - **WHEN** its `leerplicht`-target `DataExchangeJob` composes the verzuimloket dossier
