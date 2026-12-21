@@ -417,7 +417,7 @@ class ContributionRaiser implements ContributionRaiserInterface {
 				continue;
 			}
 
-			$entitlement = $this->entitlementOf(feeItem: $feeItem, learnerId: $result['learnerId'], resourceKind: $resourceKind);
+			$entitlement = $this->entitlementOf(feeItem: $feeItem, learnerId: $result['learnerId']);
 			if (($entitlement['lifecycle'] ?? 'pending') === 'pending' && ($entitlement['paymentRequestRef'] ?? null) !== $requestId) {
 				$this->saveEntitlement(entitlement: array_merge($entitlement, ['paymentRequestRef' => $requestId]));
 			}
@@ -429,17 +429,16 @@ class ContributionRaiser implements ContributionRaiserInterface {
 	 *
 	 * @param array<string, mixed> $feeItem      The FeeItem.
 	 * @param string               $learnerId    The learner.
-	 * @param string               $resourceKind What the fee unlocks.
 	 *
 	 * @return array<string, mixed>
 	 */
-	private function entitlementOf(array $feeItem, string $learnerId, string $resourceKind): array {
+	private function entitlementOf(array $feeItem, string $learnerId): array {
 		$existing = $this->rows(schema: 'entitlement', filters: ['feeItemId' => (string)$feeItem['id'], 'learnerId' => $learnerId], limit: 1);
 
 		return ($existing[0] ?? [
 			'feeItemId' => (string)$feeItem['id'],
 			'learnerId' => $learnerId,
-			'grantedResourceKind' => $resourceKind,
+			'grantedResourceKind' => (self::RESOURCE_KIND[(string)($feeItem['kind'] ?? '')] ?? null),
 			'grantedResourceId' => ($feeItem['linkedCourseId'] ?? ($feeItem['linkedCohortId'] ?? null)),
 			'lifecycle' => 'pending',
 			'tenant_id' => ($feeItem['tenant_id'] ?? null),
