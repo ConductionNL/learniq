@@ -121,9 +121,8 @@ class FirstTodayReader {
 			return [];
 		}
 
-		$uid   = $context->uid();
-		$today = $context->today();
-		$open  = [];
+		$uid  = $context->uid();
+		$open = [];
 		foreach ($cohorts as $cohort) {
 			if ($own === true && in_array($uid, $this->reader->teachersOf(cohort: $cohort), true) === false) {
 				continue;
@@ -131,6 +130,45 @@ class FirstTodayReader {
 
 			$open[] = $cohort;
 		}
+
+		return $this->groupsOf(context: $context, open: $open, with: ['cancelled' => $withCancelled, 'marks' => $withMarks]);
+	}//end groupsToday()
+
+	/**
+	 * Today's groups of the caller's own mentor group(s): only the cohorts she mentors are read, not every group she may open.
+	 *
+	 * @param TodayContext $context The caller and now.
+	 *
+	 * @return list<array<string, mixed>> The same shape as groupsToday(), cancelled lessons included.
+	 *
+	 * @spec openspec/specs/dashboard/spec.md#requirement-a-mentors-today-lists-what-happens-in-her-mentor-groups-lessons-today
+	 */
+	public function mentorGroupsToday(TodayContext $context): array {
+		try {
+			$cohorts = $this->access->cohortsFor(user: $context->user);
+		} catch (RollCallException) {
+			return [];
+		}
+
+		$uid  = $context->uid();
+		$open = array_values(array_filter($cohorts, static fn (array $cohort): bool => ($cohort['mentorId'] ?? null) === $uid));
+
+		return $this->groupsOf(context: $context, open: $open, with: ['cancelled' => true, 'marks' => true]);
+	}//end mentorGroupsToday()
+
+	/**
+	 * The lessons, marks and reports of the given cohorts today.
+	 *
+	 * @param TodayContext                $context The caller and now.
+	 * @param list<array<string, mixed>>  $open    The cohorts to read.
+	 * @param array{cancelled: bool, marks: bool} $with Whether to keep cancelled lessons and to read marks and reports.
+	 *
+	 * @return list<array<string, mixed>>
+	 */
+	private function groupsOf(TodayContext $context, array $open, array $with): array {
+		$withCancelled = $with['cancelled'];
+		$withMarks     = $with['marks'];
+		$today         = $context->today();
 
 		// One lesson read for every group and one report read for all their pupils, not one of each per group.
 		$cohortIds = array_map(static fn (array $cohort): string => (string)($cohort['id'] ?? ($cohort['uuid'] ?? '')), $open);
@@ -183,7 +221,7 @@ class FirstTodayReader {
 		}//end foreach
 
 		return $groups;
-	}//end groupsToday()
+	}//end groupsOf()
 
 	/**
 	 * Today's groups the caller may open that have a cancelled lesson today, each with its subject teachers.
