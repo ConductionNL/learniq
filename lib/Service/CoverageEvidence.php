@@ -47,14 +47,17 @@ final class CoverageEvidence {
 	/**
 	 * Constructor.
 	 *
-	 * @param ObjectService        $objectService OpenRegister object access.
-	 * @param Closure(mixed): bool $expired            Whether an expiry value has passed (unparseable counts as passed).
+	 * @param ObjectService                              $objectService OpenRegister object access.
+	 * @param Closure(mixed): bool                       $expired       Whether an expiry value has passed (unparseable counts as passed).
+	 * @param list<array<string, mixed>>|null            $credentials   Every credential, when the caller has read them
+	 *                                                                  already; null reads them here.
 	 *
 	 * @return void
 	 */
 	public function __construct(
 		private readonly ObjectService $objectService,
 		private readonly Closure $expired,
+		private readonly ?array $credentials=null,
 	) {
 	}//end __construct()
 
@@ -71,7 +74,8 @@ final class CoverageEvidence {
 			$evidence[] = [$row, ($row['lifecycle'] ?? '') === 'signed'];
 		}
 
-		foreach ($this->allRows(schema: 'credential', filters: []) as $row) {
+		// A caller that read every credential already hands them in, so they are not read twice.
+		foreach (($this->credentials ?? $this->allRows(schema: 'credential', filters: [])) as $row) {
 			$open       = in_array(($row['lifecycle'] ?? ''), ['revoked', 'expired'], true) === false;
 			$evidence[] = [$row, $open === true && ($this->expired)($row['expiresAt'] ?? null) === false];
 		}

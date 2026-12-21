@@ -238,6 +238,31 @@ class DepartmentComplianceTest extends TestCase {
 	}//end testCoverageCountsTheCoveredLearner()
 
 	/**
+	 * The roll-up reads every credential once: its own read is handed to the coverage evidence,
+	 * which asks for the pairs once for the whole roll-up.
+	 *
+	 * @return void
+	 */
+	public function testTheRollUpHandsItsCredentialsToTheCoverageRead(): void {
+		$handed   = [];
+		$training = $this->createMock(ExternalTrainingService::class);
+		$training->expects($this->once())->method('coveredPairs')->willReturnCallback(
+			function (\DateTimeInterface $now, ?array $credentials=null) use (&$handed): array {
+				$handed[] = $credentials;
+				return [ExternalTrainingService::pairKey(learnerId: 'ann', regulationSlug: 'VCA') => true];
+			}
+		);
+		$rollup = new ComplianceRollupService($this->makeObjectService(), new RegulationAudienceResolver(), $training);
+
+		$rows = array_column($rollup->byDepartment(new DateTimeImmutable('2026-09-27', new DateTimeZone('UTC'))), null, 'department');
+
+		$this->assertSame(1, $rows['Operations/Infra']['covered']);
+		$this->assertCount(1, $handed);
+		$this->assertSame(['c1'], array_column(($handed[0] ?? []), 'id'));
+
+	}//end testTheRollUpHandsItsCredentialsToTheCoverageRead()
+
+	/**
 	 * Publishing a department-scoped regulation enrols only that department's
 	 * learners in its mandatory course, and never twice.
 	 *
