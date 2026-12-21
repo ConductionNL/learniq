@@ -248,9 +248,89 @@ class RollCallReaderTest extends TestCase {
 		);
 		self::assertSame(
 			expected: ['s1', 's2', 'sx'],
-			actual: array_column($reader->sessionsWithCancelledOn(cohortId: 'g1', date: '2026-10-05', zone: $zone), 'id')
+			actual: array_column($reader->sessionsWithCancelledOnMany(cohortIds: ['g1'], date: '2026-10-05', zone: $zone)['g1'], 'id')
 		);
 	}//end testSessionsOnALocalDay()
+
+	/**
+	 * Several groups' lessons of a local day come from one read: each group gets what a read of its own gives,
+	 * a group without lessons gets an empty list, and no group means no read.
+	 *
+	 * @return void
+	 */
+	public function testSessionsOfManyGroupsInOneRead(): void {
+		$zone = new DateTimeZone('Europe/Amsterdam');
+		$reader = $this->reader(
+			rows: [
+				['id' => 's2', 'cohortId' => 'g1', 'startsAt' => '2026-10-05T08:00:00Z'],
+				['id' => 't1', 'cohortId' => 'g2', 'startsAt' => '2026-10-05T07:00:00Z', 'lifecycle' => 'cancelled'],
+				['id' => 's1', 'cohortId' => 'g1', 'startsAt' => '2026-10-04T22:30:00Z'],
+				['id' => 'late', 'cohortId' => 'g1', 'startsAt' => '2026-10-05T22:30:00Z'],
+				['id' => 'other', 'cohortId' => 'g9', 'startsAt' => '2026-10-05T08:00:00Z'],
+			]
+		);
+
+		$byGroup = $reader->sessionsWithCancelledOnMany(cohortIds: ['g1', 'g2', 'g3', 'g1'], date: '2026-10-05', zone: $zone);
+
+		self::assertSame(expected: ['g1', 'g2', 'g3'], actual: array_keys($byGroup));
+		self::assertSame(expected: ['s1', 's2'], actual: array_column($byGroup['g1'], 'id'));
+		self::assertSame(expected: ['t1'], actual: array_column($byGroup['g2'], 'id'));
+		self::assertSame(expected: [], actual: $byGroup['g3']);
+		self::assertSame(
+			expected: [
+				[
+					[
+						'filters' => [
+							'register' => 'learniq',
+							'schema' => 'session',
+							'cohortId' => ['g1', 'g2', 'g3'],
+							'startsAt' => ['gte' => '2026-10-04T00:00:00+02:00', 'lte' => '2026-10-07T00:00:00+02:00'],
+						],
+						'limit' => 1000,
+					],
+					false,
+					false,
+				],
+			],
+			actual: $this->queries
+		);
+		self::assertSame(expected: [], actual: $reader->sessionsWithCancelledOnMany(cohortIds: [], date: '2026-10-05', zone: $zone));
+		self::assertCount(expectedCount: 1, haystack: $this->queries);
+	}//end testSessionsOfManyGroupsInOneRead()
+
+	/**
+	 * A report read pages past the row cap and asks at most 200 pupils per query, so a school's worth of pupils
+	 * loses no report: a full first page brings a second one at the next offset.
+	 *
+	 * @return void
+	 */
+	public function testReportsArePagedAndChunked(): void {
+		$queries = [];
+		$objectService = $this->createMock(ObjectService::class);
+		$objectService->method('findAll')->willReturnCallback(
+			static function (array $config = []) use (&$queries): array {
+				$queries[] = $config;
+				$pupils = $config['filters']['learnerId'];
+				if (in_array('p0', $pupils, true) === true && isset($config['offset']) === false) {
+					// A full page of open reports of other days, then the one that covers the day on the next page.
+					return array_fill(0, 1000, ['learnerId' => 'p0', 'dateFrom' => '2026-09-01', 'dateTo' => '2026-09-02', 'lifecycle' => 'submitted']);
+				}
+
+				if (in_array('p0', $pupils, true) === true) {
+					return [['id' => 'late-page', 'learnerId' => 'p1', 'dateFrom' => '2026-10-02', 'dateTo' => '2026-10-02', 'lifecycle' => 'approved']];
+				}
+
+				return [['id' => 'chunk-2', 'learnerId' => 'p250', 'dateFrom' => '2026-10-02', 'dateTo' => '2026-10-02', 'lifecycle' => 'approved']];
+			}
+		);
+		$pupils = array_map(static fn (int $n): string => 'p' . $n, range(0, 299));
+
+		$reports = (new RollCallReader(objectService: $objectService))->reportsOn(learnerIds: $pupils, date: '2026-10-02');
+
+		self::assertSame(expected: ['p1' => 'late-page', 'p250' => 'chunk-2'], actual: array_map(static fn (array $row): string => $row['id'], $reports));
+		self::assertSame(expected: [null, 1000, null], actual: array_map(static fn (array $config): ?int => ($config['offset'] ?? null), $queries));
+		self::assertSame(expected: [200, 200, 100], actual: array_map(static fn (array $config): int => count($config['filters']['learnerId']), $queries));
+	}//end testReportsArePagedAndChunked()
 
 	/**
 	 * The unexcused absences of the pupils asked for; none asked, no query.

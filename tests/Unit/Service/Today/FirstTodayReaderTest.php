@@ -101,7 +101,8 @@ class FirstTodayReaderTest extends TestCase {
 				[['id' => 'groep-3', 'name' => 'Groep 3', 'learnerIds' => ['x']], ['anne']],
 			]
 		);
-		$reader->expects(self::once())->method('sessionsOn')->with('groep-7', '2026-10-05', self::anything())->willReturn([['id' => 's-1']]);
+		$reader->expects(self::once())->method('sessionsWithCancelledOnMany')->with(['groep-7'], '2026-10-05', self::anything())
+			->willReturn(['groep-7' => [['id' => 's-1'], ['id' => 's-0', 'lifecycle' => 'cancelled']]]);
 		$reader->method('recordsOf')->with('s-1')->willReturn(['vera' => [], 'sami' => []]);
 		$reader->expects(self::once())->method('reportsOn')->with(['vera', 'sami'], '2026-10-05')->willReturn(['vera' => []]);
 
@@ -258,9 +259,9 @@ class FirstTodayReaderTest extends TestCase {
 		$access->method('cohortsFor')->willReturn([['uuid' => 'groep-7', 'learnerIds' => ['vera', 3]]]);
 		$reader = $this->createMock(originalClassName: RollCallReader::class);
 		$reader->expects(self::never())->method('teachersOf');
-		$reader->expects(self::once())->method('sessionsWithCancelledOn')
-			->with('groep-7', '2026-10-05', self::isInstanceOf(className: DateTimeZone::class))
-			->willReturn([['uuid' => 's-1'], ['id' => 's-2']]);
+		$reader->expects(self::once())->method('sessionsWithCancelledOnMany')
+			->with(['groep-7'], '2026-10-05', self::isInstanceOf(className: DateTimeZone::class))
+			->willReturn(['groep-7' => [['uuid' => 's-1'], ['id' => 's-2']]]);
 		$marks = ['vera' => ['status' => 'late'], 'sami' => ['status' => 'present']];
 		$reader->method('recordsOf')->willReturnMap([['s-1', $marks], ['s-2', []]]);
 		$reader->expects(self::once())->method('reportsOn')->with(['vera'], '2026-10-05')->willReturn(['vera' => ['id' => 'r-1']]);
@@ -276,6 +277,33 @@ class FirstTodayReaderTest extends TestCase {
 	}//end testAllGroupsAskForCancelledLessonsByUuid()
 
 	/**
+	 * The reports of every group come from one read over all their pupils, and each group keeps its own pupils' reports.
+	 *
+	 * @return void
+	 */
+	public function testEveryGroupsReportsComeFromOneRead(): void {
+		$access = $this->createMock(originalClassName: RollCallAccess::class);
+		$access->method('cohortsFor')->willReturn(
+			[
+				['id' => 'groep-7', 'learnerIds' => ['vera', 'sami']],
+				['id' => 'groep-8', 'learnerIds' => ['sami', 'noor']],
+				['id' => 'groep-9'],
+			]
+		);
+		$reader = $this->createMock(originalClassName: RollCallReader::class);
+		$reader->method('sessionsWithCancelledOnMany')->willReturn([]);
+		$reader->expects(self::once())->method('reportsOn')->with(['vera', 'sami', 'noor'], '2026-10-05')
+			->willReturn(['noor' => ['id' => 'r-2'], 'vera' => ['id' => 'r-1']]);
+
+		$groups = $this->reader(access: $access, reader: $reader)->groupsToday(context: $this->monday(), own: false, withCancelled: false);
+
+		self::assertSame(expected: ['vera' => ['id' => 'r-1']], actual: $groups[0]['reportRows']);
+		self::assertSame(expected: ['noor' => ['id' => 'r-2']], actual: $groups[1]['reportRows']);
+		self::assertSame(expected: [[], [], []], actual: array_column($groups, 'sessions'));
+		self::assertSame(expected: [1, 1, 0], actual: array_column($groups, 'reports'));
+	}//end testEveryGroupsReportsComeFromOneRead()
+
+	/**
 	 * The dropped groups keep only their cancelled lessons and carry their subject teachers; a group without one is left out.
 	 *
 	 * @return void
@@ -284,13 +312,13 @@ class FirstTodayReaderTest extends TestCase {
 		$access = $this->createMock(originalClassName: RollCallAccess::class);
 		$access->method('cohortsFor')->willReturn([['id' => 'groep-7'], ['uuid' => 'groep-8']]);
 		$reader = $this->createMock(originalClassName: RollCallReader::class);
-		$reader->expects(self::exactly(count: 2))->method('sessionsWithCancelledOn')
-			->with(self::anything(), '2026-10-05', self::isInstanceOf(className: DateTimeZone::class))
-			->willReturnCallback(
-				static fn (string $cohortId): array => match ($cohortId) {
+		$reader->expects(self::once())->method('sessionsWithCancelledOnMany')
+			->with(['groep-7', 'groep-8'], '2026-10-05', self::isInstanceOf(className: DateTimeZone::class))
+			->willReturn(
+				[
 					'groep-7' => [['id' => 's-1', 'lifecycle' => 'planned'], ['id' => 's-2', 'lifecycle' => 'cancelled']],
 					'groep-8' => [['id' => 's-3', 'lifecycle' => 'planned']],
-				}
+				]
 			);
 		$reader->method('recordsOf')->willReturn([]);
 		$reader->method('reportsOn')->willReturn([]);
@@ -316,7 +344,9 @@ class FirstTodayReaderTest extends TestCase {
 		$access = $this->createMock(originalClassName: RollCallAccess::class);
 		$access->method('cohortsFor')->willReturn([['uuid' => 'groep-8']]);
 		$reader = $this->createMock(originalClassName: RollCallReader::class);
-		$reader->method('sessionsWithCancelledOn')->willReturn([['id' => 's-3', 'lifecycle' => 'cancelled']]);
+		$reader->method('sessionsWithCancelledOnMany')->willReturnCallback(
+			static fn (array $cohortIds): array => array_fill_keys($cohortIds, [['id' => 's-3', 'lifecycle' => 'cancelled']])
+		);
 		$reader->method('recordsOf')->willReturn([]);
 		$reader->method('reportsOn')->willReturn([]);
 		$objects = $this->createMock(originalClassName: ObjectService::class);
