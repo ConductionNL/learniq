@@ -203,11 +203,14 @@ class SettingsService {
 			}
 
 			$configurationService = $this->container->get('OCA\OpenRegister\Service\ConfigurationService');
-			$result = $configurationService->importFromApp(
-				appId: AppIdentity::APP_ID,
-				data: $configData,
-				version: $this->registerVersion(configData: $configData),
-				force: $force
+			$result = (new OpenRegisterAppImport())->run(
+				importer: $configurationService,
+				import: [
+					'appId'   => AppIdentity::APP_ID,
+					'data'    => $configData,
+					'version' => $this->registerVersion(configData: $configData),
+					'force'   => $force,
+				]
 			);
 
 			return $this->importOutcome(result: $result);

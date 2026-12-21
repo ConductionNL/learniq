@@ -243,11 +243,14 @@ class SeedProfileService implements SeedProfileServiceInterface {
 		// A second set that ships a regulation code the first one already
 		// created leaves its own row out, so the code stays one row (VCA and
 		// NIS2 in the company and training sets).
-		$result = $importer->importFromApp(
-			appId: $this->importAppId(profileId: $profileId),
-			data: $this->preparation->sharedCodes->withoutCodesHeldElsewhere(data: (new ExampleSetFileList(data: $data))->descriptor()),
-			version: $this->sources->appManager->getAppVersion(AppIdentity::APP_ID),
-			force: true
+		$result = (new OpenRegisterAppImport())->run(
+			importer: $importer,
+			import: [
+				'appId'   => $this->importAppId(profileId: $profileId),
+				'data'    => $this->preparation->sharedCodes->withoutCodesHeldElsewhere(data: (new ExampleSetFileList(data: $data))->descriptor()),
+				'version' => $this->sources->appManager->getAppVersion(AppIdentity::APP_ID),
+				'force'   => true,
+			]
 		);
 
 		// The seed import writes rows without an organisation; each gets the

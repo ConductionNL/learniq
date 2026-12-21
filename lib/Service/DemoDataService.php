@@ -260,11 +260,14 @@ class DemoDataService {
 	 * @throws RuntimeException When OpenRegister is absent.
 	 */
 	private function importDescriptor(array $data): array {
-		return $this->configurationService()->importFromApp(
-			appId: self::CONFIG_APP_ID,
-			data: $data,
-			version: $this->appManager->getAppVersion(AppIdentity::APP_ID),
-			force: true
+		return (new OpenRegisterAppImport())->run(
+			importer: $this->configurationService(),
+			import: [
+				'appId'   => self::CONFIG_APP_ID,
+				'data'    => $data,
+				'version' => $this->appManager->getAppVersion(AppIdentity::APP_ID),
+				'force'   => true,
+			]
 		);
 	}//end importDescriptor()
 
