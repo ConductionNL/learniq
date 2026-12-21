@@ -34,7 +34,7 @@ use RuntimeException;
  * Tests for GuardedObjectLookup.
  *
  * @covers \OCA\Learniq\Support\GuardedObjectLookup
- * @uses   \OCA\Learniq\Controller\AssignableRegulation
+ * @uses   \OCA\Learniq\Support\FindOrNull
  */
 class GuardedObjectLookupTest extends TestCase {
 
