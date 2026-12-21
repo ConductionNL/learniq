@@ -157,7 +157,11 @@ class FirstTodayReader {
 			$records = [];
 			$tallies = [];
 			$marksBySession = [];
-			foreach (($withMarks === true ? $sessions : []) as $session) {
+			foreach ($sessions as $session) {
+				if ($withMarks === false) {
+					break;
+				}
+
 				$sessionId = (string)($session['id'] ?? ($session['uuid'] ?? ''));
 				$marks = $this->reader->recordsOf(sessionId: $sessionId);
 				$records[$sessionId] = count($marks);
