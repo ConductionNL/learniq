@@ -36,6 +36,7 @@ use Psr\Log\LoggerInterface;
 /**
  * @covers \OCA\Learniq\Repair\InitializeSettings
  * @uses   \OCA\Learniq\Service\SettingsService
+ * @uses   \OCA\Learniq\Service\OpenRegisterAppImport
  */
 class InitializeSettingsTest extends TestCase {
 
