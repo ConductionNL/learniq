@@ -174,6 +174,18 @@ class CourseEvaluationAnswerService implements CourseEvaluationAnswerServiceInte
 			return null;
 		}
 
+		return $this->entryOf(invitation: $invitation, campaign: $campaign);
+	}//end openEntry()
+
+	/**
+	 * The answerable entry for an invitation and its open campaign.
+	 *
+	 * @param array<string, mixed> $invitation The invitation.
+	 * @param array<string, mixed> $campaign   Its open campaign.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function entryOf(array $invitation, array $campaign): array {
 		$course = $this->read(schema: 'course', id: (string)($invitation['courseId'] ?? ''));
 		return [
 			'invitationId' => (string)($invitation['id'] ?? ''),
@@ -184,7 +196,7 @@ class CourseEvaluationAnswerService implements CourseEvaluationAnswerServiceInte
 			'externalFormUrl' => ($campaign['externalFormUrl'] ?? null),
 			'questions' => array_values((array)($campaign['questions'] ?? [])),
 		];
-	}//end openEntry()
+	}//end entryOf()
 
 	/**
 	 * Store the caller's answers to one invitation and submit them.
