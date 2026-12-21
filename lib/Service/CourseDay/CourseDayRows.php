@@ -94,6 +94,45 @@ trait CourseDayRows {
 	}//end many()
 
 	/**
+	 * Every row of a schema whose field is one of the given values, read in as few queries as fit,
+	 * grouped by that field: one IN query per chunk of values, paged so no value loses rows past the cap.
+	 *
+	 * @param string       $schema The schema slug.
+	 * @param string       $field  The field the rows are grouped by.
+	 * @param list<string> $values The wanted values of the field.
+	 *
+	 * @return array<string, list<array<string, mixed>>> Value => its rows (every wanted value is a key).
+	 */
+	private function manyIn(string $schema, string $field, array $values): array {
+		$grouped = array_fill_keys($values, []);
+		$limit   = 500;
+		foreach (array_chunk($values, 50) as $chunk) {
+			$offset = 0;
+			do {
+				$objects = $this->objectService->findAll(
+					config: ['filters' => ['register' => 'learniq', 'schema' => $schema, $field => $chunk], 'limit' => $limit, 'offset' => $offset],
+					_rbac: false,
+					_multitenancy: false
+				);
+				$count = 0;
+				foreach ($objects as $object) {
+					$count++;
+					$row   = (new SerialisedRow())->asArray(object: $object);
+					$value = (string)($row[$field] ?? '');
+					// Never trust the store to have applied a filter on a field.
+					if (isset($grouped[$value]) === true) {
+						$grouped[$value][] = $row;
+					}
+				}
+
+				$offset += $limit;
+			} while ($count >= $limit);
+		}
+
+		return $grouped;
+	}//end manyIn()
+
+	/**
 	 * Whether a row carries every filtered value.
 	 *
 	 * @param array<string, mixed> $row     The row.

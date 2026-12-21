@@ -90,6 +90,19 @@ final class CourseDayRowsTest extends TestCase {
 			public function readMany(string $schema, array $filters): array {
 				return $this->many(schema: $schema, filters: $filters);
 			}//end readMany()
+
+			/**
+			 * Expose manyIn().
+			 *
+			 * @param string       $schema The schema.
+			 * @param string       $field  The grouping field.
+			 * @param list<string> $values The wanted values.
+			 *
+			 * @return array
+			 */
+			public function readManyIn(string $schema, string $field, array $values): array {
+				return $this->manyIn(schema: $schema, field: $field, values: $values);
+			}//end readManyIn()
 		};
 	}//end reader()
 
@@ -164,4 +177,42 @@ final class CourseDayRowsTest extends TestCase {
 
 		self::assertSame([], $rows);
 	}//end testManyComparesStrictly()
+
+	/**
+	 * manyIn() reads all wanted values in one IN query, groups by the field, and gives every value a key.
+	 *
+	 * @return void
+	 */
+	public function testManyInGroupsRowsByFieldInOneQuery(): void {
+		$groups = $this->reader(
+			objects: [
+				['id' => '1', 'cohortId' => 'a'],
+				['id' => '2', 'cohortId' => 'b'],
+				['id' => '3', 'cohortId' => 'a'],
+				['id' => '4', 'cohortId' => 'zzz'],
+			]
+		)->readManyIn(schema: 'enrolment', field: 'cohortId', values: ['a', 'b', 'c']);
+
+		self::assertSame(['a', 'b', 'c'], array_keys($groups));
+		self::assertSame(['1', '3'], array_column($groups['a'], 'id'));
+		self::assertSame(['2'], array_column($groups['b'], 'id'));
+		self::assertSame([], $groups['c']);
+		self::assertCount(1, $this->calls);
+		self::assertSame(['a', 'b', 'c'], $this->calls[0][0]['filters']['cohortId']);
+	}//end testManyInGroupsRowsByFieldInOneQuery()
+
+	/**
+	 * manyIn() splits a long id list into chunks of 50, one query each.
+	 *
+	 * @return void
+	 */
+	public function testManyInChunksLongIdLists(): void {
+		$values = array_map(static fn (int $i): string => 'c' . $i, range(1, 120));
+		$groups = $this->reader(objects: [])->readManyIn(schema: 's', field: 'cohortId', values: $values);
+
+		self::assertCount(120, $groups);
+		self::assertCount(3, $this->calls);
+		self::assertCount(20, $this->calls[2][0]['filters']['cohortId']);
+		self::assertSame(0, $this->calls[0][0]['offset']);
+	}//end testManyInChunksLongIdLists()
 }//end class
