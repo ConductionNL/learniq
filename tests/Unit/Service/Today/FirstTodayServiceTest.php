@@ -867,8 +867,8 @@ class FirstTodayServiceTest extends TestCase {
 		$this->reader->method('rows')->willReturnCallback(
 			static fn (string $schema, array $filters=[]): array => match ([$schema, $filters]) {
 				['programme', []] => $programmes,
-				['final-grade', ['current' => true]] => $current,
-				['final-grade', ['passed' => false]] => $fails,
+				['final-grade', ['current' => true, 'learnerId' => ['vera', 'sami', 'lotte']]] => $current,
+				['final-grade', ['passed' => false, 'learnerId' => ['vera', 'sami', 'lotte']]] => $fails,
 			}
 		);
 		$unexcused = [['learnerId' => 'lotte', 'status' => 'absent']];
@@ -891,6 +891,30 @@ class FirstTodayServiceTest extends TestCase {
 		self::assertSame(expected: ['3 havo', '4 vwo'], actual: array_column($perYear['rows'], 'year'));
 		self::assertSame(expected: [1, 0], actual: array_column($perYear['rows'], 'insufficientCount'));
 	}//end testPerYearForReadsTheGroupsProgrammesAndGrades()
+
+	/**
+	 * Groups without pupils ask for no final grades at all: the grade reads are scoped to the pupils.
+	 *
+	 * @return void
+	 */
+	public function testPerYearForReadsNoGradesWithoutPupils(): void {
+		$service = $this->service(role: 'team-lead', segment: 'vo');
+		$groups  = [['cohort' => ['id' => 'c-3b', 'name' => '3b', 'programmeId' => 'p-1', 'programmeYear' => 3, 'learnerIds' => []], 'sessions' => []]];
+		$this->reader->method('groupsToday')->willReturn($groups);
+		$schemas = [];
+		$this->reader->method('rows')->willReturnCallback(
+			static function (string $schema) use (&$schemas): array {
+				$schemas[] = $schema;
+				return [];
+			}
+		);
+		$this->reader->method('unexcusedOf')->willReturn([]);
+
+		$perYear = $this->head()->perYearFor(user: $this->daan(), l10n: $this->l10n());
+
+		self::assertNotNull(actual: $perYear);
+		self::assertSame(expected: ['programme'], actual: $schemas);
+	}//end testPerYearForReadsNoGradesWithoutPupils()
 
 	/**
 	 * A failed read of absence and results per year is logged and answers null.
