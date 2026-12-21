@@ -83,11 +83,15 @@ class LocalSessionTimetableSource implements TimetableSource {
 	}//end name()
 
 	/**
-	 * Every Session of the given cohorts. The window is left to the caller.
+	 * Every Session of the given cohorts that starts before the window end.
+	 * Whatever the caller's window rule (starts inside, or overlaps), a lesson
+	 * that starts at or after the window end never counts, so the query cuts
+	 * those; the start side is left to the caller, as a long lesson that began
+	 * before the window start can still overlap it.
 	 *
 	 * @param array<int,string> $cohortIds Cohort UUIDs.
 	 * @param string|null       $from      Unused: the caller windows the rows.
-	 * @param string|null       $to        Unused: the caller windows the rows.
+	 * @param string|null       $to        Exclusive window end (ISO 8601), or null for no cut.
 	 *
 	 * @return array<int,array<string,mixed>>
 	 *
@@ -95,8 +99,9 @@ class LocalSessionTimetableSource implements TimetableSource {
 	 */
 	#[\Override]
 	public function sessionsForCohorts(array $cohortIds, ?string $from, ?string $to): array {
-		unset($from, $to);
+		unset($from);
 
+		$before = $this->startsBefore(to: $to);
 		$rows = [];
 		foreach (array_unique($cohortIds) as $cohortId) {
 			if ($cohortId === '') {
@@ -109,7 +114,7 @@ class LocalSessionTimetableSource implements TimetableSource {
 						'register' => self::LEARNIQ_REGISTER,
 						'schema' => 'session',
 						'cohortId' => $cohortId,
-					],
+					] + $before,
 					'sort' => ['startsAt' => 'ASC'],
 				],
 				_rbac: false
@@ -120,6 +125,21 @@ class LocalSessionTimetableSource implements TimetableSource {
 
 		return $rows;
 	}//end sessionsForCohorts()
+
+	/**
+	 * The query filter that cuts the lessons starting at or after the window end.
+	 *
+	 * @param string|null $to Exclusive window end (ISO 8601), or null.
+	 *
+	 * @return array<string,array<string,string>> Empty when there is no usable end.
+	 */
+	private function startsBefore(?string $to): array {
+		if ($to === null || $to === '' || strtotime($to) === false) {
+			return [];
+		}
+
+		return ['startsAt' => ['lt' => $to]];
+	}//end startsBefore()
 
 	/**
 	 * The found sessions whose field holds the id asked for, marked with this

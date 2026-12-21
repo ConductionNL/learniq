@@ -91,4 +91,32 @@ class LocalSessionTimetableSourceTest extends TestCase {
 			actual: array_column($rows, 'source')
 		);
 	}//end testKeepsOnlyTheAskedCoursesSessionsInAskedOrder()
-}//end class
+
+	/**
+	 * A window end becomes a startsAt "lt" filter on every cohort read; no end, no filter.
+	 *
+	 * @return void
+	 */
+	public function testCutsLessonsStartingAtOrAfterTheWindowEnd(): void {
+		$filters = [];
+		$objects = $this->createMock(ObjectService::class);
+		$objects->method('findAll')->willReturnCallback(
+			static function (array $config) use (&$filters): array {
+				$filters[] = $config['filters'];
+				return [];
+			}
+		);
+		$source = new LocalSessionTimetableSource(objectService: $objects);
+
+		$source->sessionsForCohorts(cohortIds: ['c-1', 'c-2'], from: '2026-12-21T00:00:00+01:00', to: '2026-12-28T00:00:00+01:00');
+		$source->sessionsForCohorts(cohortIds: ['c-3'], from: null, to: null);
+		$source->sessionsForCohorts(cohortIds: ['c-4'], from: null, to: 'not a date');
+
+		self::assertSame(expected: ['lt' => '2026-12-28T00:00:00+01:00'], actual: $filters[0]['startsAt']);
+		self::assertSame(expected: ['lt' => '2026-12-28T00:00:00+01:00'], actual: $filters[1]['startsAt']);
+		self::assertSame(expected: 'c-2', actual: $filters[1]['cohortId']);
+		self::assertArrayNotHasKey(key: 'startsAt', array: $filters[2]);
+		self::assertArrayNotHasKey(key: 'startsAt', array: $filters[3]);
+	}//end testCutsLessonsStartingAtOrAfterTheWindowEnd()
+
+}
