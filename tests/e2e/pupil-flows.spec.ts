@@ -599,6 +599,7 @@ test.describe('pupil: her own portal', () => {
 	})
 
 	test('f. she enters a week of her own BPV hours', async () => {
+		// @e2e bpv::a-student-submits-a-week
 		// An instance whose learniq predates internship-hours declares neither
 		// the collection nor the action, and says so rather than failing for
 		// its own build.
