@@ -118,12 +118,9 @@ export default {
 		async load() {
 			this.loading = true
 			this.error = ''
+			const url = generateUrl('/apps/learniq/api/compliance/departments')
 			try {
-				this.rows = await fetchComplianceDepartments(() =>
-					axios.get(
-						generateUrl('/apps/learniq/api/compliance/departments'),
-					),
-				)
+				this.rows = await fetchComplianceDepartments(() => axios.get(url))
 			} catch {
 				this.error = this.t(
 					'learniq',
