@@ -84,4 +84,18 @@ class FollowUpFactsClosingHorizonTest extends TestCase {
 
 		$this->assertSame(expected: 0, actual: $facts['count']);
 	}//end testARoundClosingThreeSchoolDaysAwayDoesNotCount()
+
+	/**
+	 * A round closing at this very moment still counts; one that closed a second ago does not.
+	 *
+	 * @return void
+	 */
+	public function testARoundClosingRightNowCountsAndOneThatClosedDoesNot(): void {
+		$facts = new FollowUpFacts();
+		$now = $facts->mentorTalksClosing(conference: self::conference(closesAt: '2026-10-02T10:00:00+00:00'), context: $this->friday());
+		$past = $facts->mentorTalksClosing(conference: self::conference(closesAt: '2026-10-02T09:59:59+00:00'), context: $this->friday());
+
+		$this->assertSame(expected: 2, actual: $now['count']);
+		$this->assertSame(expected: 0, actual: $past['count']);
+	}//end testARoundClosingRightNowCountsAndOneThatClosedDoesNot()
 }//end class
