@@ -11,8 +11,8 @@
  * learniq's timetable endpoints, which decide access before they ask this
  * source (cohort membership for "My timetable", an RBAC read of the cohort
  * for the cohort page, the school's visibility policy for other timetables).
- * Sessions are fetched per cohort with an equality
- * filter, so no other cohort's session is ever loaded. The window is applied
+ * Sessions are fetched with a filter on the asked cohorts
+ * (one query per chunk of ids), and rows of any other cohort are dropped. The window is applied
  * by the caller ({@see \OCA\Learniq\Service\TimetableProjector}), because the
  * same rows also back the same-day changes list, whatever their start time.
  *
@@ -49,6 +49,11 @@ class LocalSessionTimetableSource implements TimetableSource {
 	public const NAME = 'learniq';
 
 	private const LEARNIQ_REGISTER = 'learniq';
+
+	/**
+	 * Ids per IN filter.
+	 */
+	private const MAX_IN_VALUES = 200;
 
 	/**
 	 * Turns one OpenRegister result into a plain array.
@@ -101,11 +106,35 @@ class LocalSessionTimetableSource implements TimetableSource {
 	public function sessionsForCohorts(array $cohortIds, ?string $from, ?string $to): array {
 		unset($from);
 
-		$before = $this->startsBefore(to: $to);
-		$rows = [];
-		foreach (array_unique($cohortIds) as $cohortId) {
-			if ($cohortId === '') {
-				continue;
+		return $this->sessionsHolding(field: 'cohortId', ids: $cohortIds, filters: $this->startsBefore(to: $to));
+	}//end sessionsForCohorts()
+
+	/**
+	 * The sessions whose field holds one of the ids, grouped per id in the
+	 * asked order and sorted by start within each id. One query per chunk of
+	 * ids (an IN filter; a single id stays an equality filter) instead of one
+	 * per id: a teacher's eight-week timetable asked nine cohorts one by one.
+	 * A repeated or empty id is skipped.
+	 *
+	 * @param string                $field   The session field the ids are matched on.
+	 * @param array<int,string>     $ids     The wanted ids.
+	 * @param array<string, mixed> $filters Further query filters.
+	 *
+	 * @return array<int,array<string,mixed>>
+	 *
+	 * @spec openspec/specs/timetable-source/spec.md#requirement-both-timetable-pages-read-through-the-adapter-req-005
+	 */
+	private function sessionsHolding(string $field, array $ids, array $filters): array {
+		$wanted = array_values(array_unique(array_filter($ids, static fn ($id): bool => $id !== '')));
+		$byId   = [];
+		foreach ($wanted as $id) {
+			$byId[$id] = [];
+		}
+
+		foreach (array_chunk($wanted, self::MAX_IN_VALUES) as $chunk) {
+			$match = $chunk;
+			if (count($chunk) === 1) {
+				$match = $chunk[0];
 			}
 
 			$results = $this->objectService->findAll(
@@ -113,18 +142,28 @@ class LocalSessionTimetableSource implements TimetableSource {
 					'filters' => [
 						'register' => self::LEARNIQ_REGISTER,
 						'schema' => 'session',
-						'cohortId' => $cohortId,
-					] + $before,
+						$field => $match,
+					] + $filters,
 					'sort' => ['startsAt' => 'ASC'],
 				],
 				_rbac: false
 			);
 
-			$rows = array_merge($rows, $this->rowsMatching(results: $results, match: ['field' => 'cohortId', 'id' => $cohortId]));
-		}//end foreach
+			$asked = array_flip($chunk);
+			foreach ($results as $row) {
+				$data = $this->toArray(row: $row);
+				$id   = (string) ($data[$field] ?? '');
+				if (isset($asked[$id]) === false) {
+					continue;
+				}
 
-		return $rows;
-	}//end sessionsForCohorts()
+				$data['source'] = self::NAME;
+				$byId[$id][]    = $data;
+			}
+		}
+
+		return array_merge([], ...array_values($byId));
+	}//end sessionsHolding()
 
 	/**
 	 * The query filter that cuts the lessons starting at or after the window end.
@@ -140,31 +179,6 @@ class LocalSessionTimetableSource implements TimetableSource {
 
 		return ['startsAt' => ['lt' => $to]];
 	}//end startsBefore()
-
-	/**
-	 * The found sessions whose field holds the id asked for, marked with this
-	 * source. Defensive: never let another course's or cohort's lesson through,
-	 * whatever the query did with its filter.
-	 *
-	 * @param array<int,mixed>                  $results The sessions the query found.
-	 * @param array{field: string, id: string} $match   The field and the id it must hold.
-	 *
-	 * @return array<int,array<string,mixed>>
-	 */
-	private function rowsMatching(array $results, array $match): array {
-		$rows = [];
-		foreach ($results as $row) {
-			$data = $this->toArray(row: $row);
-			if ((string)($data[$match['field']] ?? '') !== $match['id']) {
-				continue;
-			}
-
-			$data['source'] = self::NAME;
-			$rows[] = $data;
-		}
-
-		return $rows;
-	}//end rowsMatching()
 
 	/**
 	 * The Sessions the caller covers as substitute teacher (learniq#1134).
@@ -235,28 +249,7 @@ class LocalSessionTimetableSource implements TimetableSource {
 	public function sessionsForCourses(array $courseIds, ?string $from, ?string $to): array {
 		unset($from, $to);
 
-		$rows = [];
-		foreach (array_unique($courseIds) as $courseId) {
-			if ($courseId === '') {
-				continue;
-			}
-
-			$results = $this->objectService->findAll(
-				[
-					'filters' => [
-						'register' => self::LEARNIQ_REGISTER,
-						'schema' => 'session',
-						'courseId' => $courseId,
-					],
-					'sort' => ['startsAt' => 'ASC'],
-				],
-				_rbac: false
-			);
-
-			$rows = array_merge($rows, $this->rowsMatching(results: $results, match: ['field' => 'courseId', 'id' => $courseId]));
-		}//end foreach
-
-		return $rows;
+		return $this->sessionsHolding(field: 'courseId', ids: $courseIds, filters: []);
 	}//end sessionsForCourses()
 
 	/**
