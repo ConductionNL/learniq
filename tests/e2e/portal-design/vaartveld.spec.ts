@@ -142,6 +142,8 @@ test.describe('vaartveld: the website', () => {
 
 test.describe('vaartveld: Mijn Zuiddrecht (Fenna de Jong)', () => {
 	test('MyOverview', async ({ browser }, info) => {
+		// @e2e portal-contribution::fennas-week-on-mijn-zuiddrecht
+		// @e2e portal-contribution::no-talk-to-book-no-buttons-no-messages
 		await ensurePortalAccount(
 			NOOR.user,
 			'student',

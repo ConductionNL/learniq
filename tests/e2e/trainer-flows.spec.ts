@@ -578,6 +578,7 @@ test.describe('trainer: an invited workplace trainer', () => {
 	})
 
 	test('g. her overview counts the hours against the agreed total', async () => {
+		// @e2e bpv::a-placement-with-an-agreed-total
 		test.skip(
 			hourWeekId === '',
 			'no week was approved on this build, so there is no total to count',

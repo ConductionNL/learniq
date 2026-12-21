@@ -189,6 +189,7 @@ test.describe('warmtepompacademie: Mijn academie (Linda Jansen, employer)', () =
 	test('MyOverview: what waits for her and the coming course days', async ({
 		browser,
 	}, info) => {
+		// @e2e portal-contribution::linda-sees-the-f-gassen-certificates-first
 		await ensurePortalAccount(LINDA.user, 'employer', LINDA.claims, LINDA.name)
 		const page = await signInAs(
 			browser,
@@ -266,6 +267,7 @@ test.describe('warmtepompacademie: Mijn academie (Linda Jansen, employer)', () =
 	test("Certificaten: her people's certificates, the first to expire first", async ({
 		browser,
 	}, info) => {
+		// @e2e portal-contribution::the-certificaten-table-puts-the-f-gassen-group-on-top
 		await ensurePortalAccount(LINDA.user, 'employer', LINDA.claims, LINDA.name)
 		const page = await signInAs(
 			browser,

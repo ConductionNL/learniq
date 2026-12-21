@@ -304,6 +304,7 @@ test.describe('po: teacher and parent flows', () => {
 		await shot(parent, 'b2-absence-sent')
 
 		// A child that is not hers is refused by portaliq before it is stored.
+		// @e2e portal-contribution::a-guardian-cannot-report-an-absence-for-a-child-that-is-not-theirs
 		const refused = await parent.request.post(
 			'/apps/portaliq/portal/api/collections/learniq/excuse-request',
 			{
@@ -377,6 +378,7 @@ test.describe('po: teacher and parent flows', () => {
 	})
 
 	test('c1. the guardian reads the news on the site', async () => {
+		// @e2e portal-contribution::a-school-wide-news-item-reaches-the-guardian
 		await openPage(parent, 'news')
 		await expect(
 			parent.getByRole('heading', { level: 1, name: 'Nieuws' }),
@@ -427,6 +429,9 @@ test.describe('po: teacher and parent flows', () => {
 	test('d. a parent-teacher conference is booked, planned and recorded', async ({
 		browser,
 	}) => {
+		// @e2e parent-conferences::a-guardian-books-a-conversation-and-sees-the-time
+		// @e2e parent-conferences::the-teacher-records-the-gespreksverslag
+		// @e2e parent-conferences::a-teacher-records-a-conversation-report-after-a-completed-slot
 		// Two teacher sessions and five staff pages: on a loaded instance this
 		// flow alone measured 3.1 minutes (2026-10-02).
 		test.setTimeout(300_000)
@@ -551,6 +556,10 @@ test.describe('po: teacher and parent flows', () => {
 	test('d2. the guardian picks a free time, and the teacher acknowledges it', async ({
 		browser,
 	}) => {
+		// @e2e portal-contribution::the-guardian-books-a-time-and-sees-the-teachers-answer
+		// @e2e parent-conferences::a-guardian-books-a-free-time
+		// @e2e parent-conferences::the-teacher-acknowledges-and-the-parent-sees-it
+		// @e2e parent-conferences::book-a-free-time
 		test.setTimeout(300_000)
 		// A run of its own evening, so the time picker's labels never match a
 		// time an earlier run left open.
@@ -669,6 +678,8 @@ test.describe('po: teacher and parent flows', () => {
 	})
 
 	test("e. the guardian reads the grades on her child's published report cards, never a draft", async () => {
+		// @e2e portal-contribution::a-primary-school-guardian-sees-her-childs-report-card-grades
+		// @e2e portal-contribution::a-draft-report-card-never-reaches-the-guardian
 		// A primary school records no grade entries: the grades are on the
 		// report cards (portal-parent-report-card-grades). The teacher starts
 		// a new report card for Vera; it stays a draft.
@@ -699,6 +710,8 @@ test.describe('po: teacher and parent flows', () => {
 	})
 
 	test('f. the guardian opens her child: figures, report cards, homework, attendance, calendar and news', async () => {
+		// @e2e portal-contribution::fatima-opens-vera
+		// @e2e portal-contribution::homework-of-groep-7
 		await openPage(parent, `learniq/parentChildren/${CHILD.ref}`)
 		const head = parent.getByTestId('record-head')
 		await expect(head).toContainText(`${CHILD.name} Hulstkamp`)
