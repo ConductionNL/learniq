@@ -53,6 +53,13 @@ class PlannerTodayServiceTest extends TestCase {
 	 */
 	private array $askedAlternatives = [];
 
+	/**
+	 * The filters of every register read.
+	 *
+	 * @var list<array<string, mixed>>
+	 */
+	private array $reads = [];
+
 	protected function setUp(): void {
 		$this->rows = [
 			'cohort' => [
@@ -95,6 +102,7 @@ class PlannerTodayServiceTest extends TestCase {
 		$objects = $this->createMock(ObjectService::class);
 		$objects->method('findAll')->willReturnCallback(
 			function (array $config): array {
+				$this->reads[] = $config['filters'];
 				$rows = ($this->rows[$config['filters']['schema']] ?? []);
 				if (isset($config['ids']) === true) {
 					return array_values(array_filter($rows, static fn (array $row): bool => in_array($row['id'], $config['ids'], true)));
@@ -205,4 +213,27 @@ class PlannerTodayServiceTest extends TestCase {
 		self::assertNull($day['capacity']);
 		self::assertSame(4, $day['minimum']);
 	}//end testAnUnreadableDateOrMaximumReadsAsNone()
-}//end class
+
+	public function testOneReadPerSchemaCoversAllComingDays(): void {
+		$this->service()->today();
+
+		$perDay = array_filter($this->reads, static fn (array $f): bool => is_string($f['cohortId'] ?? null));
+		$batched = array_filter($this->reads, static fn (array $f): bool => is_array($f['cohortId'] ?? null));
+		self::assertCount(0, $perDay, 'no per-day reads while the batch stays under the limit');
+		self::assertCount(3, $batched, 'bookings, enrolments and sessions are read once for all coming days');
+	}//end testOneReadPerSchemaCoversAllComingDays()
+
+	public function testABatchAtTheReadLimitIsReadPerDay(): void {
+		$full = [];
+		for ($i = 0; $i < 500; $i++) {
+			$full[] = ['id' => 'b-'.$i, 'cohortId' => 'c-22', 'lifecycle' => 'received'];
+		}
+
+		$this->rows['course-booking'] = $full;
+		$today = $this->service()->today();
+
+		$perDay = array_filter($this->reads, static fn (array $f): bool => ($f['schema'] ?? '') === 'course-booking' && is_string($f['cohortId'] ?? null));
+		self::assertNotEmpty($perDay, 'a full batch cannot be trusted: its days are read one by one');
+		self::assertIsArray($today['toConfirm']);
+	}//end testABatchAtTheReadLimitIsReadPerDay()
+}

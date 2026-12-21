@@ -29,6 +29,7 @@ namespace OCA\Learniq\Service\CourseDay;
 use OCA\Learniq\Kernel\Contracts\CourseDayStatusServiceInterface;
 use OCA\Learniq\Kernel\Contracts\PlannerTodayServiceInterface;
 use OCA\OpenRegister\Service\ObjectService;
+use OCA\Learniq\Support\SerialisedRow;
 use OCP\AppFramework\Utility\ITimeFactory;
 
 /**
@@ -38,6 +39,16 @@ use OCP\AppFramework\Utility\ITimeFactory;
  */
 class PlannerTodayService implements PlannerTodayServiceInterface {
 	use CourseDayRows;
+
+	/**
+	 * Course days per batched read.
+	 */
+	private const READ_CHUNK = 10;
+
+	/**
+	 * Rows per read; a batch that reaches it is read per course day.
+	 */
+	private const READ_LIMIT = 500;
 
 	/**
 	 * Course names already read, by course id.
@@ -79,8 +90,9 @@ class PlannerTodayService implements PlannerTodayServiceInterface {
 		$coming  = $this->comingDays(today: $today);
 		$facts   = [];
 		$toCheck = [];
+		$rows    = $this->rowsByCohort(ids: array_map('strval', array_keys($coming)));
 		foreach ($coming as $id => $cohort) {
-			$facts[$id] = $this->dayFacts(cohort: $cohort, cohortId: $id);
+			$facts[$id] = $this->dayFacts(cohort: $cohort, cohortId: (string)$id, rows: $rows);
 			$date = $facts[$id]['date'];
 			if ($until !== null && $date !== null && $date >= $today && $date <= $until) {
 				$toCheck[$id] = true;
@@ -122,18 +134,60 @@ class PlannerTodayService implements PlannerTodayServiceInterface {
 	}//end comingDays()
 
 	/**
+	 * The bookings, enrolments and sessions of many course days, read once per chunk of ids
+	 * (a cohortId IN list) instead of once per course day: N days cost 3 x ceil(N / chunk)
+	 * reads, not 3N. A chunk that fills the read limit may have lost rows, so that chunk is
+	 * read per course day instead.
+	 *
+	 * @param list<string> $ids The course day uuids.
+	 *
+	 * @return array<string, array<string, list<array<string, mixed>>>> Rows by schema, then cohort id.
+	 */
+	private function rowsByCohort(array $ids): array {
+		$out = ['course-booking' => [], 'enrolment' => [], 'session' => []];
+		foreach (array_chunk($ids, self::READ_CHUNK) as $chunk) {
+			foreach (array_keys($out) as $schema) {
+				$read = $this->objectService->findAll(
+					config: ['filters' => ['register' => 'learniq', 'schema' => $schema, 'cohortId' => $chunk], 'limit' => self::READ_LIMIT],
+					_rbac: false,
+					_multitenancy: false
+				);
+				$read = array_values((array)$read);
+				if (count($read) >= self::READ_LIMIT) {
+					foreach ($chunk as $id) {
+						$out[$schema][$id] = $this->many(schema: $schema, filters: ['cohortId' => $id]);
+					}
+
+					continue;
+				}
+
+				foreach ($read as $object) {
+					$row = (new SerialisedRow())->asArray(object: $object);
+					$cid = (string)($row['cohortId'] ?? '');
+					if ($cid !== '' && in_array($cid, $chunk, true) === true) {
+						$out[$schema][$cid][] = $row;
+					}
+				}
+			}
+		}
+
+		return $out;
+	}//end rowsByCohort()
+
+	/**
 	 * One course day's facts, read once: its date, participants and what waits for confirmation.
 	 *
-	 * @param array<string, mixed> $cohort   The course day.
-	 * @param string               $cohortId Its uuid.
+	 * @param array<string, mixed>                                $cohort   The course day.
+	 * @param string                                              $cohortId Its uuid.
+	 * @param array<string, array<string, list<array<string, mixed>>>> $rows     Rows by schema, then cohort id.
 	 *
 	 * @return array<string, mixed> date, decision, minimum, capacity, participants, decideBy, sessions,
 	 *                              bookingsToConfirm and enrolmentsToConfirm.
 	 */
-	private function dayFacts(array $cohort, string $cohortId): array {
-		$bookings   = $this->many(schema: 'course-booking', filters: ['cohortId' => $cohortId]);
-		$enrolments = $this->many(schema: 'enrolment', filters: ['cohortId' => $cohortId]);
-		$sessions   = $this->many(schema: 'session', filters: ['cohortId' => $cohortId]);
+	private function dayFacts(array $cohort, string $cohortId, array $rows): array {
+		$bookings   = ($rows['course-booking'][$cohortId] ?? []);
+		$enrolments = ($rows['enrolment'][$cohortId] ?? []);
+		$sessions   = ($rows['session'][$cohortId] ?? []);
 
 		return [
 			'date' => self::dateOrNull(value: ($cohort['dayDate'] ?? null)) ?? self::firstSessionDate(sessions: $sessions),
