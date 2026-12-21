@@ -377,6 +377,7 @@ test.describe('po: teacher and parent flows', () => {
 	})
 
 	test('c1. the guardian reads the news on the site', async () => {
+		// @e2e portal-contribution::a-school-wide-news-item-reaches-the-guardian
 		await openPage(parent, 'news')
 		await expect(
 			parent.getByRole('heading', { level: 1, name: 'Nieuws' }),
@@ -549,6 +550,7 @@ test.describe('po: teacher and parent flows', () => {
 	})
 
 	test('d2. the guardian picks a free time, and the teacher acknowledges it', async ({
+		// @e2e portal-contribution::the-guardian-books-a-time-and-sees-the-teachers-answer
 		browser,
 	}) => {
 		test.setTimeout(300_000)
@@ -669,6 +671,8 @@ test.describe('po: teacher and parent flows', () => {
 	})
 
 	test("e. the guardian reads the grades on her child's published report cards, never a draft", async () => {
+		// @e2e portal-contribution::a-primary-school-guardian-sees-her-childs-report-card-grades
+		// @e2e portal-contribution::a-draft-report-card-never-reaches-the-guardian
 		// A primary school records no grade entries: the grades are on the
 		// report cards (portal-parent-report-card-grades). The teacher starts
 		// a new report card for Vera; it stays a draft.
@@ -699,6 +703,8 @@ test.describe('po: teacher and parent flows', () => {
 	})
 
 	test('f. the guardian opens her child: figures, report cards, homework, attendance, calendar and news', async () => {
+		// @e2e portal-contribution::fatima-opens-vera
+		// @e2e portal-contribution::homework-of-groep-7
 		await openPage(parent, `learniq/parentChildren/${CHILD.ref}`)
 		const head = parent.getByTestId('record-head')
 		await expect(head).toContainText(`${CHILD.name} Hulstkamp`)
