@@ -59,6 +59,20 @@ class ComplianceRollupService implements ComplianceRollupServiceInterface {
 	private readonly SchemaRows $schemaRows;
 
 	/**
+	 * The covered learner/regulation pairs at $coverageAt, read once per instant.
+	 *
+	 * @var array<string, true>
+	 */
+	private array $coverage = [];
+
+	/**
+	 * The instant (ATOM) $coverage was read for, or null before the first read.
+	 *
+	 * @var string|null
+	 */
+	private ?string $coverageAt = null;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ObjectService              $objectService   OR object access.
@@ -242,8 +256,15 @@ class ComplianceRollupService implements ComplianceRollupServiceInterface {
 	 * @spec openspec/changes/compliance-rule-coverage-table/specs/compliance-rule-coverage/spec.md#requirement-per-rule-coverage-table
 	 */
 	public function isCovered(array $keys, string $regulationSlug, DateTimeImmutable $now): bool {
+		$instant = $now->format(DATE_ATOM);
+		if ($this->coverageAt !== $instant) {
+			// One read of all evidence per instant instead of three reads per key and regulation.
+			$this->coverage   = $this->trainingService->coveredPairs(now: $now);
+			$this->coverageAt = $instant;
+		}
+
 		foreach ($keys as $key) {
-			if ($this->trainingService->isLearnerCovered(learnerId: $key, regulationSlug: $regulationSlug, now: $now) === true) {
+			if (isset($this->coverage[$key . ExternalTrainingService::PAIR_SEPARATOR . $regulationSlug]) === true) {
 				return true;
 			}
 		}

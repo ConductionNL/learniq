@@ -152,8 +152,8 @@ class DepartmentComplianceTest extends TestCase {
 	 */
 	private function makeRollup(array $coveredKeys): ComplianceRollupService {
 		$training = $this->createMock(ExternalTrainingService::class);
-		$training->method('isLearnerCovered')->willReturnCallback(
-			static fn (string $learnerId): bool => in_array($learnerId, $coveredKeys, true)
+		$training->method('coveredPairs')->willReturn(
+			array_fill_keys(array_map(static fn (string $key): string => ExternalTrainingService::pairKey(learnerId: $key, regulationSlug: 'VCA'), $coveredKeys), true)
 		);
 
 		return new ComplianceRollupService($this->makeObjectService(), new RegulationAudienceResolver(), $training);

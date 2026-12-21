@@ -75,8 +75,14 @@ class RegulationExemptionRollupTest extends TestCase {
 		$objectService->method('findAll')->willReturnCallback(fn (array $config): array => $this->store->findAll(config: $config));
 
 		$training = $this->createMock(ExternalTrainingService::class);
-		$training->method('isLearnerCovered')->willReturnCallback(
-			static fn (string $learnerId): bool => in_array($learnerId, ['u0', 'u1', 'u2', 'u3', 'u4', 'u5'], true)
+		$training->method('coveredPairs')->willReturn(
+			array_fill_keys(
+				array_map(
+					static fn (string $key): string => ExternalTrainingService::pairKey(learnerId: $key, regulationSlug: 'working-at-height'),
+					['u0', 'u1', 'u2', 'u3', 'u4', 'u5']
+				),
+				true
+			)
 		);
 
 		$rows = (new ComplianceRollupService($objectService, new RegulationAudienceResolver(), $training))
