@@ -67,4 +67,18 @@ interface PageBootReadsInterface {
 	 * @spec openspec/specs/first-time-setup/spec.md#requirement-setup-status-reports-every-manifest-step
 	 */
 	public function walkthroughPreferences(IUser $user): array;
+
+	/**
+	 * Every preference the user stored for learniq, as nextcloud-vue reads them
+	 * from the page: `{values: {<stored key>: <value>}}`, each key as
+	 * `GET /api/preferences/{key}` stores it (`pref_` stripped). A key never
+	 * set is absent; `values` is always a JSON object, an empty one too.
+	 *
+	 * @param IUser $user The signed-in user.
+	 *
+	 * @return array{values: object}
+	 *
+	 * @spec openspec/specs/first-time-setup/spec.md#requirement-the-page-carries-the-reader-s-stored-preferences
+	 */
+	public function userPreferences(IUser $user): array;
 }//end interface

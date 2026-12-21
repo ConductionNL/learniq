@@ -30,6 +30,13 @@ register('data:text/javascript,' + encodeURIComponent(hooks))
 const registry = (await import('../../src/registry.js')).default
 const icons = (await import('../../src/icons.js')).default
 
+// Every registry component is a lazyComponent wrapper; load each one so the
+// checks below see the stub its import() resolved to.
+const loaded = new Map()
+for (const entry of Object.values(registry)) {
+	loaded.set(entry, await entry.component.__cnLazy.load())
+}
+
 /**
  * The number of import statements in a source file.
  *
@@ -53,15 +60,16 @@ function componentName(component) {
 
 test('every registry name resolves to the component of that same name', () => {
 	const mismatched = Object.entries(registry)
-		.filter(([name, entry]) => componentName(entry.component) !== name)
-		.map(([name, entry]) => `${name} -> ${entry.component?.file}`)
+		.filter(([name, entry]) => componentName(loaded.get(entry)) !== name)
+		.map(([name, entry]) => `${name} -> ${loaded.get(entry)?.file}`)
 	assert.deepEqual(mismatched, [])
 })
 
 test('every imported component is registered exactly once', () => {
 	const names = Object.keys(registry)
-	assert.equal(names.length, importCount('registry.js'))
-	const files = Object.values(registry).map((entry) => entry.component.file)
+	const source = readFileSync(new URL('../../src/registry.js', import.meta.url), 'utf8')
+	assert.equal(names.length, (source.match(/lazyComponent\(\s*\(\) => import\(/g) || []).length)
+	const files = Object.values(registry).map((entry) => loaded.get(entry).file)
 	assert.equal(new Set(files).size, files.length)
 })
 
@@ -76,7 +84,7 @@ test('a page entry is exactly the page() wrapper shape', () => {
 	for (const [name, entry] of pages) {
 		assert.deepEqual(Object.keys(entry).sort(), ['component', 'kind'], name)
 	}
-	assert.equal(registry.CheckInPage.component.file, './views/CheckInPage.vue')
+	assert.equal(loaded.get(registry.CheckInPage).file, './views/CheckInPage.vue')
 })
 
 test('a modal that declares its props declares an object schema', () => {
