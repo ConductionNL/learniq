@@ -910,18 +910,18 @@ class FirstTodayServiceTest extends TestCase {
 	}//end testPerYearForLogsAFailedRead()
 
 	/**
-	 * Today in my mentor group keeps only the groups she mentors, with cancelled lessons, and reads their pupils.
+	 * Today in my mentor group reads the groups the reader says she mentors, with their subject teachers and pupils.
 	 *
 	 * @return void
 	 */
 	public function testGroupDayForKeepsTheGroupsSheMentors(): void {
 		$service = $this->service(role: 'instructor', segment: 'vo');
 		$mine    = $this->group3b();
-		$hers    = ['cohort' => ['id' => 'c-4a', 'mentorId' => 'anne', 'learnerIds' => ['lotte']], 'sessions' => []];
 		$byUuid  = ['cohort' => ['uuid' => 'c-2c', 'mentorId' => 'daan', 'learnerIds' => ['sami', 'noor']], 'sessions' => []];
-		$this->reader->expects(self::once())->method('groupsToday')
-			->with(self::isInstanceOf(className: TodayContext::class), false, true)
-			->willReturn([$mine, $hers, $byUuid]);
+		$this->reader->expects(self::never())->method('groupsToday');
+		$this->reader->expects(self::once())->method('mentorGroupsToday')
+			->with(self::isInstanceOf(className: TodayContext::class))
+			->willReturn([$mine, $byUuid]);
 		$asked = [];
 		$this->reader->method('subjectTeachersOf')->willReturnCallback(
 			static function (string $cohortId) use (&$asked): array {
@@ -953,7 +953,7 @@ class FirstTodayServiceTest extends TestCase {
 	public function testGroupDayForLogsAFailedRead(): void {
 		$logger  = new CapturingLogger();
 		$service = $this->service(role: 'instructor', segment: 'vo', logger: $logger);
-		$this->reader->method('groupsToday')->willThrowException(new RuntimeException('down'));
+		$this->reader->method('mentorGroupsToday')->willThrowException(new RuntimeException('down'));
 
 		self::assertNull(actual: $this->head()->groupDayFor(user: $this->daan(), l10n: $this->l10n()));
 		self::assertSame(

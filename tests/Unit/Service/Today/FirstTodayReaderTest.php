@@ -277,6 +277,33 @@ class FirstTodayReaderTest extends TestCase {
 	}//end testAllGroupsAskForCancelledLessonsByUuid()
 
 	/**
+	 * The mentor groups read lessons, marks and reports of the groups she mentors only, not of every group she may open.
+	 *
+	 * @return void
+	 */
+	public function testMentorGroupsReadOnlyTheGroupsSheMentors(): void {
+		$access = $this->createMock(originalClassName: RollCallAccess::class);
+		$access->method('cohortsFor')->willReturn(
+			[
+				['id' => 'groep-7', 'mentorId' => 'anne', 'learnerIds' => ['vera']],
+				['id' => 'groep-8', 'mentorId' => 'daan', 'learnerIds' => ['sami']],
+				['id' => 'groep-9', 'learnerIds' => ['noor']],
+			]
+		);
+		$reader = $this->createMock(originalClassName: RollCallReader::class);
+		$reader->expects(self::once())->method('sessionsWithCancelledOnMany')
+			->with(['groep-8'], '2026-10-05', self::isInstanceOf(className: DateTimeZone::class))
+			->willReturn(['groep-8' => [['id' => 's-1', 'lifecycle' => 'cancelled']]]);
+		$reader->expects(self::once())->method('recordsOf')->with('s-1')->willReturn([]);
+		$reader->expects(self::once())->method('reportsOn')->with(['sami'], '2026-10-05')->willReturn([]);
+
+		$groups = $this->reader(access: $access, reader: $reader)->mentorGroupsToday(context: $this->monday());
+
+		self::assertSame(expected: ['groep-8'], actual: array_map(static fn (array $group): string => $group['cohort']['id'], $groups));
+		self::assertCount(expectedCount: 1, haystack: $groups[0]['sessions']);
+	}//end testMentorGroupsReadOnlyTheGroupsSheMentors()
+
+	/**
 	 * The reports of every group come from one read over all their pupils, and each group keeps its own pupils' reports.
 	 *
 	 * @return void
