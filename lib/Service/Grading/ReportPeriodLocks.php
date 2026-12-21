@@ -112,18 +112,27 @@ class ReportPeriodLocks implements ReportPeriodLocksInterface {
 			$filters['tenant_id'] = $tenantId;
 		}
 
-		$candidates = $this->objects->findAll(['filters' => $filters, 'limit' => 500]);
-		foreach ($candidates as $candidate) {
-			$data = $candidate;
-			if (is_array($candidate) === false) {
-				$data = $candidate->jsonSerialize();
+		$limit  = 500;
+		$offset = 0;
+		// Page until a short page, so a matching period past the first 500 is still found.
+		do {
+			$candidates = $this->objects->findAll(['filters' => $filters, 'limit' => $limit, 'offset' => $offset]);
+			$count      = 0;
+			foreach ($candidates as $candidate) {
+				$count++;
+				$data = $candidate;
+				if (is_array($candidate) === false) {
+					$data = $candidate->jsonSerialize();
+				}
+
+				$planIds = ($data['curriculumPlanIds'] ?? []);
+				if (is_array($planIds) === true && in_array($curriculumPlanId, $planIds, true) === true) {
+					return $data;
+				}
 			}
 
-			$planIds = ($data['curriculumPlanIds'] ?? []);
-			if (is_array($planIds) === true && in_array($curriculumPlanId, $planIds, true) === true) {
-				return $data;
-			}
-		}
+			$offset += $limit;
+		} while ($count >= $limit);
 
 		return null;
 	}//end governing()
