@@ -60,15 +60,24 @@ class WeekLessonStates {
 	private ObjectRow $objectRow;
 
 	/**
+	 * The register's reads.
+	 *
+	 * @var RollCallReader
+	 */
+	private readonly RollCallReader $register;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param ObjectService  $objectService OpenRegister's object service.
-	 * @param RollCallReader $register      The register's reads (saved marks per lesson).
+	 * @param ObjectService       $objectService OpenRegister's object service.
+	 * @param RollCallReader|null $register      The register's reads (saved marks per lesson); by default
+	 *                                           a RollCallReader on the same object access.
 	 */
 	public function __construct(
 		private readonly ObjectService $objectService,
-		private readonly RollCallReader $register,
+		?RollCallReader $register=null,
 	) {
+		$this->register  = ($register ?? new RollCallReader(objectService: $objectService));
 		$this->objectRow = new ObjectRow();
 	}//end __construct()
 
