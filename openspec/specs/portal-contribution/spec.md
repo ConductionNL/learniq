@@ -979,6 +979,7 @@ The employer audience MUST offer `substituteParticipant` as "Collega in zijn pla
 A credential MUST carry `learnerName`, `courseName`, `organisationRef` (from the holder's learner profile), `validUntilLabel` ("Geldig tot" and the date of `expiresAt`) and `renewalLine` ("Herhaling op" and the first course day of the renewal enrolment while that enrolment is pending or active) as readable copies written on every save. It MUST carry `weeksUntilExpiry` and `expiryLabel` as OpenRegister calculations: "Verlopen" when `expiryStatus` is expired; "Verloopt deze week", "Verloopt over 1 week" or "Verloopt over N weken" while it is expiring or expiring-soon; "Geldig" otherwise.
 
 #### Scenario: Tom's certificate on Monday 5 October 2026
+<!-- @e2e exclude covered by CertificateCopiesTest::testTomsCertificateReadsAsTheBoard, CertificateCopiesTest::testTheExpiryLineReadsInWeeks (phpunit) -->
 - **GIVEN** Tom's F-gassen categorie 1 expires on 30 November 2026 and his renewal on 8 October is booked
 - **WHEN** the certificate is read
 - **THEN** it reads "Geldig tot 30 november 2026", "Herhaling op 8 oktober" and "Verloopt over 8 weken"
