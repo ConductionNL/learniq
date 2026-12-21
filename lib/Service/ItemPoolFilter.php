@@ -111,16 +111,33 @@ class ItemPoolFilter implements ItemPoolFilterInterface {
 
 		$difficulty = $item['difficulty'] ?? null;
 
-		if ($difficultyMin !== null && ($difficulty === null || $difficulty < $difficultyMin)) {
-			return false;
-		}
-
-		if ($difficultyMax !== null && ($difficulty === null || $difficulty > $difficultyMax)) {
-			return false;
-		}
-
-		return true;
+		return $this->aboveMinimum(difficulty: $difficulty, minimum: $difficultyMin)
+			&& $this->belowMaximum(difficulty: $difficulty, maximum: $difficultyMax);
 	}//end matchesFilters()
+
+	/**
+	 * Whether a difficulty meets an inclusive lower bound (no bound passes everything).
+	 *
+	 * @param mixed      $difficulty The item difficulty, or null.
+	 * @param float|null $minimum    Inclusive lower bound, or null.
+	 *
+	 * @return bool
+	 */
+	private function aboveMinimum(mixed $difficulty, ?float $minimum): bool {
+		return $minimum === null || ($difficulty !== null && $difficulty >= $minimum);
+	}//end aboveMinimum()
+
+	/**
+	 * Whether a difficulty meets an inclusive upper bound (no bound passes everything).
+	 *
+	 * @param mixed      $difficulty The item difficulty, or null.
+	 * @param float|null $maximum    Inclusive upper bound, or null.
+	 *
+	 * @return bool
+	 */
+	private function belowMaximum(mixed $difficulty, ?float $maximum): bool {
+		return $maximum === null || ($difficulty !== null && $difficulty <= $maximum);
+	}//end belowMaximum()
 
 	/**
 	 * Whether an Item's subjectTags intersect the pool's required tags (OR
