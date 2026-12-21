@@ -31,7 +31,12 @@
 					:disabled="busy"
 					label="label"
 					data-testid="credential-revoke-reason" />
-				<span class="revoke__muted">{{ t('learniq', 'Required. The reason goes into the history and onto the verification page.') }}</span>
+				<span class="revoke__muted">{{
+					t(
+						'learniq',
+						'Required. The reason goes into the history and onto the verification page.',
+					)
+				}}</span>
 			</div>
 			<NcTextArea
 				v-model="explanation"
@@ -40,7 +45,13 @@
 				rows="3"
 				data-testid="credential-revoke-explanation" />
 			<p class="revoke__warning">
-				{{ t('learniq', 'After revoking, the verification page shows this certificate as invalid. If {name} has it in a wallet, that copy is revoked too. You cannot undo this.', { name: holder || t('learniq', 'the holder') }) }}
+				{{
+					t(
+						'learniq',
+						'After revoking, the verification page shows this certificate as invalid. If {name} has it in a wallet, that copy is revoked too. You cannot undo this.',
+						{ name: holder || t('learniq', 'the holder') },
+					)
+				}}
 			</p>
 			<DialogNoticeFallback :notice="notice" />
 		</div>
@@ -70,7 +81,14 @@ import { announceSaved, readObject, runTransition } from './dialogRequests.js'
 export default {
 	name: 'CredentialRevokeDialog',
 
-	components: { CnDialog, CnDialogActions, DialogFacts, DialogNoticeFallback, NcSelect, NcTextArea },
+	components: {
+		CnDialog,
+		CnDialogActions,
+		DialogFacts,
+		DialogNoticeFallback,
+		NcSelect,
+		NcTextArea,
+	},
 
 	props: {
 		/** The Credential's uuid. */
@@ -80,7 +98,13 @@ export default {
 	emits: ['close'],
 
 	data() {
-		return { credential: {}, reason: null, explanation: '', busy: false, notice: null }
+		return {
+			credential: {},
+			reason: null,
+			explanation: '',
+			busy: false,
+			notice: null,
+		}
 	},
 
 	computed: {
@@ -97,7 +121,9 @@ export default {
 		 * @spec openspec/specs/certification/spec.md
 		 */
 		eyebrow() {
-			return this.holder ? this.t('learniq', 'Certificate, {name}', { name: this.holder }) : this.t('learniq', 'Certificate')
+			return this.holder
+				? this.t('learniq', 'Certificate, {name}', { name: this.holder })
+				: this.t('learniq', 'Certificate')
 		},
 
 		/**
@@ -109,8 +135,19 @@ export default {
 			const name = this.credential.courseName || ''
 			return [
 				{ label: this.t('learniq', 'Employee'), value: this.holder },
-				{ label: this.t('learniq', 'Certificate'), value: issued ? this.t('learniq', '{name}, issued on {date}', { name, date: issued }) : name },
-				{ label: this.t('learniq', 'Valid until'), value: dayLabel(this.credential.expiresAt, getLanguage()) },
+				{
+					label: this.t('learniq', 'Certificate'),
+					value: issued
+						? this.t('learniq', '{name}, issued on {date}', {
+								name,
+								date: issued,
+							})
+						: name,
+				},
+				{
+					label: this.t('learniq', 'Valid until'),
+					value: dayLabel(this.credential.expiresAt, getLanguage()),
+				},
 			]
 		},
 
@@ -121,7 +158,11 @@ export default {
 		reasonOptions() {
 			const labels = {
 				'issued-in-error': this.t('learniq', 'Issued in error'),
-				'requirements-not-met': this.t('learniq', 'The requirements were not met'),
+				'requirements-not-met': this.t(
+					'learniq',
+					'The requirements were not met',
+				),
+
 				fraud: this.t('learniq', 'Fraud'),
 				replaced: this.t('learniq', 'Replaced by a new certificate'),
 				other: this.t('learniq', 'Another reason'),
@@ -147,7 +188,11 @@ export default {
 		try {
 			this.credential = await readObject('credential', this.objectId)
 		} catch (error) {
-			this.notice = requestRefusal(error, this.t('learniq', 'Not found.'), this.t('learniq', 'The certificate could not be read.'))
+			this.notice = requestRefusal(
+				error,
+				this.t('learniq', 'Not found.'),
+				this.t('learniq', 'The certificate could not be read.'),
+			)
 		}
 	},
 
@@ -161,13 +206,23 @@ export default {
 		async revoke() {
 			this.busy = true
 			this.notice = null
-			const label = this.reasonOptions.find((option) => option.value === this.reason)?.label ?? ''
+			const label =
+				this.reasonOptions.find((option) => option.value === this.reason)
+					?.label ?? ''
 			try {
-				await runTransition(this.objectId, 'revoke', { revocationReason: revocationReason(label, this.explanation) })
-				announceSaved('learniq:credential:revoked', { credentialId: this.objectId })
+				await runTransition(this.objectId, 'revoke', {
+					revocationReason: revocationReason(label, this.explanation),
+				})
+				announceSaved('learniq:credential:revoked', {
+					credentialId: this.objectId,
+				})
 				this.$emit('close')
 			} catch (error) {
-				this.notice = requestRefusal(error, this.t('learniq', 'Not revoked.'), this.t('learniq', 'The certificate could not be revoked.'))
+				this.notice = requestRefusal(
+					error,
+					this.t('learniq', 'Not revoked.'),
+					this.t('learniq', 'The certificate could not be revoked.'),
+				)
 			} finally {
 				this.busy = false
 			}

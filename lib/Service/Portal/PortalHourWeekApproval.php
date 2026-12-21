@@ -113,6 +113,7 @@ class PortalHourWeekApproval implements PortalHourWeekApprovalInterface {
 	 *
 	 * @spec openspec/specs/bpv/spec.md#requirement-a-week-of-bpv-hours-is-a-record-of-its-own
 	 */
+	#[\Override]
 	public function approve(string $trainerRef, string $trust, array $body): PortalOutcome {
 		$assurance = (self::TRUST_TO_ASSURANCE[$trust] ?? 'basic');
 		$answers = new PortalAnswers();
@@ -304,7 +305,7 @@ class PortalHourWeekApproval implements PortalHourWeekApprovalInterface {
 			}
 
 			// The line the student reads in her messages (bpv-hours-per-day).
-			$week['returnSubject'] = HourReturnSubject::of(date: $return['date'], isoWeek: $this->text(value: ($week['isoWeek'] ?? null)));
+			$week['returnSubject'] = (new HourReturnSubject())->forWeek(date: $return['date'], isoWeek: $this->text(value: ($week['isoWeek'] ?? null)));
 			// And the "Uren aanpassen" link under it: her hours page with this week chosen (D-5).
 			$week['returnAction'] = (new HourReturnSubject())->linkFor(weekId: $this->text(value: ($week['id'] ?? ($week['uuid'] ?? null))));
 		}
@@ -448,7 +449,7 @@ class PortalHourWeekApproval implements PortalHourWeekApprovalInterface {
 	 * @return array{days: array<int, array<string, mixed>>, question: string, date: string}|PortalOutcome
 	 */
 	private static function returnedDays(array $days, string $date, string $question): array|PortalOutcome {
-		$lines = HourDayLines::withQuestion(days: $days, date: $date, question: $question);
+		$lines = (new HourDayLines())->withQuestion(days: $days, date: $date, question: $question);
 		if ($lines === null) {
 			return new PortalOutcome(
 				status: 422,

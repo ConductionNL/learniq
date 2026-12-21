@@ -31,6 +31,7 @@ use Psr\Log\LoggerInterface;
 
 /**
  * @covers \OCA\Learniq\Portal\PublicProgrammeIndex
+ * @uses \OCA\Learniq\Portal\PublicIndexReads
  */
 class PublicProgrammeIndexTest extends TestCase {
 

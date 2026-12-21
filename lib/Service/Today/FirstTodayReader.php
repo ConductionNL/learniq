@@ -44,6 +44,8 @@ use OCP\IUserManager;
  */
 class FirstTodayReader {
 
+	use PlainRows;
+
 	/**
 	 * The register every read targets.
 	 *
@@ -59,13 +61,6 @@ class FirstTodayReader {
 	private const MAX_ROWS = 500;
 
 	/**
-	 * Reads pupil names without the caller's rights.
-	 *
-	 * @var PupilNames
-	 */
-	private readonly PupilNames $names;
-
-	/**
 	 * Constructor.
 	 *
 	 * @param ObjectService  $objectService OpenRegister object access.
@@ -73,7 +68,6 @@ class FirstTodayReader {
 	 * @param RollCallReader $reader        The groups, their lessons, marks and absence reports.
 	 * @param ITimeFactory   $time          The clock.
 	 * @param IUserManager   $users         Names a staff member her row does not.
-	 * @param PupilNames     $names         Reads pupil names; built from the object service when absent.
 	 *
 	 * @return void
 	 */
@@ -83,9 +77,7 @@ class FirstTodayReader {
 		private readonly RollCallReader $reader,
 		private readonly ITimeFactory $time,
 		private readonly ?IUserManager $users=null,
-		?PupilNames $names=null,
 	) {
-		$this->names = ($names ?? new PupilNames(objectService: $objectService));
 	}//end __construct()
 
 	/**
@@ -120,7 +112,7 @@ class FirstTodayReader {
 	 *
 	 * @spec openspec/changes/archive/2026-11-25-today-first-per-school-role/tasks.md#T1
 	 */
-	public function groupsToday(TodayContext $context, bool $own, bool $withCancelled=false): array {
+	public function groupsToday(TodayContext $context, bool $own, bool $withCancelled): array {
 		try {
 			$cohorts = $this->access->cohortsFor(user: $context->user);
 		} catch (RollCallException) {
@@ -136,8 +128,20 @@ class FirstTodayReader {
 			}
 
 			$cohortId = (string)($cohort['id'] ?? ($cohort['uuid'] ?? ''));
-			$sessions = $this->reader->sessionsOn(cohortId: $cohortId, date: $today, zone: $context->zone(), withCancelled: $withCancelled);
-			[$records, $tallies, $marksBySession] = $this->marksOf(sessions: $sessions);
+			$sessions = match ($withCancelled) {
+				true => $this->reader->sessionsWithCancelledOn(cohortId: $cohortId, date: $today, zone: $context->zone()),
+				false => $this->reader->sessionsOn(cohortId: $cohortId, date: $today, zone: $context->zone()),
+			};
+			$records = [];
+			$tallies = [];
+			$marksBySession = [];
+			foreach ($sessions as $session) {
+				$sessionId = (string)($session['id'] ?? ($session['uuid'] ?? ''));
+				$marks = $this->reader->recordsOf(sessionId: $sessionId);
+				$records[$sessionId] = count($marks);
+				$tallies[$sessionId] = (new LessonFacts())->tally(marks: $marks);
+				$marksBySession[$sessionId] = $marks;
+			}
 
 			$learnerIds = array_values(
 				array_filter((array)($cohort['learnerIds'] ?? []), static fn (mixed $id): bool => is_string($id) === true && $id !== '')
@@ -156,28 +160,6 @@ class FirstTodayReader {
 
 		return $groups;
 	}//end groupsToday()
-
-	/**
-	 * The saved marks of each lesson: how many, their tally and the marks themselves, each by lesson id.
-	 *
-	 * @param list<array<string, mixed>> $sessions The lessons of one group today.
-	 *
-	 * @return array{0: array<string, int>, 1: array<string, mixed>, 2: array<string, mixed>}
-	 */
-	private function marksOf(array $sessions): array {
-		$records = [];
-		$tallies = [];
-		$marksBySession = [];
-		foreach ($sessions as $session) {
-			$sessionId = (string)($session['id'] ?? ($session['uuid'] ?? ''));
-			$marks = $this->reader->recordsOf(sessionId: $sessionId);
-			$records[$sessionId] = count($marks);
-			$tallies[$sessionId] = LessonsToday::tally(marks: $marks);
-			$marksBySession[$sessionId] = $marks;
-		}
-
-		return [$records, $tallies, $marksBySession];
-	}//end marksOf()
 
 	/**
 	 * Today's groups the caller may open that have a cancelled lesson today, each with its subject teachers.
@@ -245,31 +227,6 @@ class FirstTodayReader {
 	}//end profilesOf()
 
 	/**
-	 * What the signals of a mentor's pupils are made of, read with the caller's own rights: their attendance
-	 * flags, current final grades, absence reports, dossier notes and support requests.
-	 *
-	 * @param list<string> $learnerIds The pupils.
-	 *
-	 * @return array<string, list<array<string, mixed>>> `flags`, `finalGrades`, `reports`, `notes`, `supportRequests`.
-	 *
-	 * @spec openspec/specs/dashboard/spec.md#requirement-a-mentors-today-lists-the-signals-in-her-class-one-row-per-pupil
-	 */
-	public function signalSources(array $learnerIds): array {
-		if ($learnerIds === []) {
-			return ['flags' => [], 'finalGrades' => [], 'reports' => [], 'notes' => [], 'supportRequests' => []];
-		}
-
-		$mine = ['learnerId' => $learnerIds];
-		return [
-			'flags' => $this->rows(schema: 'attendance-flag', filters: $mine),
-			'finalGrades' => $this->rows(schema: 'final-grade', filters: $mine + ['current' => true]),
-			'reports' => $this->rows(schema: 'excuse-request', filters: $mine),
-			'notes' => $this->rows(schema: 'dossier-note', filters: $mine),
-			'supportRequests' => $this->rows(schema: 'support-request', filters: $mine),
-		];
-	}//end signalSources()
-
-	/**
 	 * The marks that record these pupils absent without notice, for the pupils of groups the caller may
 	 * open (groupsToday()); read as the register reads them.
 	 *
@@ -310,43 +267,6 @@ class FirstTodayReader {
 	}//end staffByUser()
 
 	/**
-	 * The name and group of pupils by their profile ids, keyed by id: only `fullName`, `givenName`, `familyName`
-	 * and `groupLabel`.
-	 *
-	 * Read without the caller's rights on purpose, and only for profiles that a record she could read points at
-	 * (a leave request's `learnerRef`): a teamleider decides leave but may not read a pupil's profile, with its
-	 * address and medical lines, and the request she decides must still say whose it is. Nothing else of the
-	 * profile leaves this method.
-	 *
-	 * @param list<string> $ids The profile ids.
-	 *
-	 * @return array<string, array{fullName: string, givenName: string, familyName: string, groupLabel: string}>
-	 *
-	 * @spec openspec/specs/dashboard/spec.md#requirement-a-heads-today-lists-the-leave-requests-to-decide
-	 */
-	public function pupilNamesOf(array $ids): array {
-		return $this->names->pupilNamesOf(ids: $ids);
-	}//end pupilNamesOf()
-
-	/**
-	 * The name and group of pupils by their Nextcloud user ids, keyed by user id: only `fullName`, `givenName`,
-	 * `familyName` and `groupLabel`.
-	 *
-	 * Read without the caller's rights on purpose, and only for pupils that a record she could read points at
-	 * (an attendance flag's `learnerId`): a teamleider sees which pupils the school must report but may not read
-	 * a pupil's profile. Nothing else of the profile leaves this method.
-	 *
-	 * @param list<string> $userIds The pupils' user ids.
-	 *
-	 * @return array<string, array{fullName: string, givenName: string, familyName: string, groupLabel: string}>
-	 *
-	 * @spec openspec/specs/dashboard/spec.md#requirement-a-heads-today-lists-the-pupils-to-report-to-the-attendance-officer
-	 */
-	public function pupilNamesByUser(array $userIds): array {
-		return $this->names->pupilNamesByUser(userIds: $userIds);
-	}//end pupilNamesByUser()
-
-	/**
 	 * Rows of a schema, read with the caller's own rights.
 	 *
 	 * @param string               $schema  The schema slug.
@@ -366,16 +286,13 @@ class FirstTodayReader {
 
 		$rows = [];
 		foreach ($found as $object) {
-			$row = $object;
-			if (is_object($object) === true && method_exists($object, 'jsonSerialize') === true) {
-				$row = $object->jsonSerialize();
-			}
-
-			if (is_array($row) === true) {
+			$row = $this->plainRow(object: $object);
+			if ($row !== null) {
 				$rows[] = $row;
 			}
 		}
 
 		return $rows;
 	}//end rows()
+
 }//end class

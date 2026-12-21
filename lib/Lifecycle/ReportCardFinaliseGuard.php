@@ -81,6 +81,7 @@ class ReportCardFinaliseGuard implements LifecycleGuardInterface {
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The signature is LifecycleGuardInterface's.
 	 */
+	#[\Override]
 	public function check(array $object, string $action, string $userId): GuardResult {
 		if ($this->allows(object: $object) === true) {
 			return GuardResult::allow();

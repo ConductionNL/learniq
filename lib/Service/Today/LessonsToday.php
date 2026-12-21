@@ -82,38 +82,13 @@ final class LessonsToday {
 	 */
 	public function rows(array $groups, string $uid, DateTimeImmutable $now, array $tests=[]): array {
 		$zone    = $now->getTimezone();
-		$lessons = self::herLessons(groups: $groups, uid: $uid);
-		$hours   = self::sessionPerHour(groups: $groups);
-		$nextId  = self::nextLessonId(lessons: $lessons, now: $now);
-		$rows    = [];
-		$before  = null;
-		foreach ($lessons as $lesson) {
-			$hour = self::hourOf(session: $lesson['session']);
-			foreach (self::freeHours(before: ($before ?? $hour ?? 0), hour: ($hour ?? 0)) as $free) {
-				$rows[] = $this->freeRow(hour: $free, slot: ($hours[$free] ?? []), zone: $zone);
-			}
-
-			$rows[] = $this->lessonRow(lesson: $lesson, nextId: $nextId, now: $now, tests: $tests);
-			$before = ($hour ?? $before);
-		}
-
-		return $rows;
-	}//end rows()
-
-	/**
-	 * Her lessons of the groups, in order of start.
-	 *
-	 * @param list<array<string, mixed>> $groups The groups of today.
-	 * @param string                     $uid    The teacher.
-	 *
-	 * @return list<array{session: array<string, mixed>, group: array<string, mixed>}>
-	 */
-	private static function herLessons(array $groups, string $uid): array {
 		$lessons = [];
+		$hours   = $this->hoursOf(groups: $groups);
 		foreach ($groups as $group) {
 			foreach ((array)($group['sessions'] ?? []) as $session) {
-				if (self::isHers(session: (array)$session, group: (array)$group, uid: $uid) === true) {
-					$lessons[] = ['session' => (array)$session, 'group' => (array)$group];
+				$session = (array)$session;
+				if ((new LessonFacts())->isHers(session: $session, group: (array)$group, uid: $uid) === true) {
+					$lessons[] = ['session' => $session, 'group' => (array)$group];
 				}
 			}
 		}
@@ -123,21 +98,40 @@ final class LessonsToday {
 			static fn (array $one, array $two): int => strcmp((string)($one['session']['startsAt'] ?? ''), (string)($two['session']['startsAt'] ?? ''))
 		);
 
-		return $lessons;
-	}//end herLessons()
+		$nextId = self::nextLessonId(lessons: $lessons, now: $now);
+		$rows   = [];
+		$before = null;
+		foreach ($lessons as $lesson) {
+			$hour = (new LessonFacts())->hourOf(session: $lesson['session']);
+			if ($before !== null && $hour !== null) {
+				for ($free = $before + 1; $free < $hour; $free++) {
+					$rows[] = $this->freeRow(hour: $free, slot: ($hours[$free] ?? []), zone: $zone);
+				}
+			}
+
+			$rows[] = $this->lessonRow(lesson: $lesson, nextId: $nextId, now: $now, tests: $tests);
+			if ($hour !== null) {
+				$before = $hour;
+			}
+		}
+
+		return $rows;
+	}//end rows()
 
 	/**
-	 * The first session of the groups at each lesson hour, to read the time of a free hour from.
+	 * The first session of every lesson hour across the groups, by hour.
 	 *
-	 * @param list<array<string, mixed>> $groups The groups of today.
+	 * @param list<array<string, mixed>> $groups The groups with their sessions.
 	 *
 	 * @return array<int, array<string, mixed>>
+	 *
+	 * @spec openspec/specs/dashboard/spec.md#requirement-a-teachers-today-lists-her-own-lessons-of-the-day-with-what-each-register-says
 	 */
-	private static function sessionPerHour(array $groups): array {
+	private function hoursOf(array $groups): array {
 		$hours = [];
 		foreach ($groups as $group) {
 			foreach ((array)($group['sessions'] ?? []) as $session) {
-				$hour = self::hourOf(session: (array)$session);
+				$hour = (new LessonFacts())->hourOf(session: (array)$session);
 				if ($hour !== null && isset($hours[$hour]) === false) {
 					$hours[$hour] = (array)$session;
 				}
@@ -145,94 +139,7 @@ final class LessonsToday {
 		}
 
 		return $hours;
-	}//end sessionPerHour()
-
-	/**
-	 * The lesson hours strictly between the previous lesson's hour and this one's.
-	 *
-	 * @param int $before The hour of the previous lesson.
-	 * @param int $hour   The hour of this lesson.
-	 *
-	 * @return list<int>
-	 */
-	private static function freeHours(int $before, int $hour): array {
-		$between = static fn (int $free): bool => ($free > $before && $free < $hour);
-
-		return array_values(array_filter(range(($before + 1), ($hour - 1)), $between));
-	}//end freeHours()
-
-	/**
-	 * The saved marks of one lesson by kind.
-	 *
-	 * Present counts the pupils who were there (also those who left early),
-	 * late those who came late, ill an absence for illness, absent every
-	 * other absence.
-	 *
-	 * @param array<string, array<string, mixed>> $marks The lesson's marks by pupil.
-	 *
-	 * @return array{marks: int, present: int, late: int, ill: int, absent: int}
-	 *
-	 * @spec openspec/specs/dashboard/spec.md#requirement-a-teachers-today-lists-her-own-lessons-of-the-day-with-what-each-register-says
-	 */
-	public static function tally(array $marks): array {
-		$tally = ['marks' => 0, 'present' => 0, 'late' => 0, 'ill' => 0, 'absent' => 0];
-		foreach ($marks as $mark) {
-			$status = (string)($mark['status'] ?? '');
-			if ($status === '') {
-				continue;
-			}
-
-			$tally['marks']++;
-			if ($status === 'present' || $status === 'left-early') {
-				$tally['present']++;
-				continue;
-			}
-
-			if ($status === 'late') {
-				$tally['late']++;
-				continue;
-			}
-
-			if (($mark['absenceReasonKind'] ?? null) === 'illness') {
-				$tally['ill']++;
-				continue;
-			}
-
-			$tally['absent']++;
-		}//end foreach
-
-		return $tally;
-	}//end tally()
-
-	/**
-	 * Whether a lesson of the group is the teacher's own.
-	 *
-	 * @param array<string, mixed> $session The lesson.
-	 * @param array<string, mixed> $group   Its group.
-	 * @param string               $uid     The teacher.
-	 *
-	 * @return bool
-	 *
-	 * @spec openspec/specs/dashboard/spec.md#requirement-a-teachers-today-lists-her-own-lessons-of-the-day-with-what-each-register-says
-	 */
-	public static function isHers(array $session, array $group, string $uid): bool {
-		if (($session['substituteTeacherId'] ?? null) === $uid) {
-			return true;
-		}
-
-		$teachers = (array)($group['subjectTeachers'] ?? []);
-		$courseId = (string)($session['courseId'] ?? '');
-		if ($courseId === '') {
-			$mentorId = ((array)($group['cohort'] ?? []))['mentorId'] ?? null;
-			return $teachers === [] || $mentorId === $uid;
-		}
-
-		if ($teachers === []) {
-			return true;
-		}
-
-		return in_array($uid, (array)($teachers[$courseId] ?? []), true);
-	}//end isHers()
+	}//end hoursOf()
 
 	/**
 	 * The id of the teacher's next lesson: the first one not cancelled that starts after now.
@@ -271,114 +178,49 @@ final class LessonsToday {
 		$tally    = (array)(((array)($group['tallies'] ?? []))[$id] ?? []);
 		$starts   = self::moment(value: ($session['startsAt'] ?? null));
 		$state    = self::stateOf(session: $session, marks: (int)($tally['marks'] ?? 0), starts: $starts, now: $now);
-		$summary  = $this->summaryOf(state: $state, tally: $tally, pupils: count((array)($cohort['learnerIds'] ?? [])));
+		$isNext   = ($id !== '' && $id === $nextId);
+		$pupils   = count((array)($cohort['learnerIds'] ?? []));
+		$parts    = [self::roomOf(session: $session)];
+		$parts[]  = $this->summaryOf(state: $state, tally: $tally, pupils: $pupils);
 		// A lesson still to come that holds a test says so (board vaartveld/LqToday 'SO spelling', pill Toets).
-		$test     = (string)($tests[$id] ?? '');
-		$line     = $this->lineOf(room: self::roomOf(session: $session), summary: $summary, testPart: self::testPart(state: $state, test: $test), isNext: ($id !== '' && $id === $nextId));
-		$state    = self::stateWithTest(state: $state, test: $test);
+		$test = (string)($tests[$id] ?? '');
+		if ($test !== '' && $state !== 'cancelled') {
+			$parts[] = $test;
+			if ($state === 'later') {
+				$state = 'test';
+			}
+		}
 
-		$date     = self::dayOf(starts: $starts, now: $now);
+		if ($isNext === true) {
+			$parts[] = $this->l10n->t('your next lesson');
+		}
+
+		$date = '';
+		if ($starts !== null) {
+			$date = $starts->setTimezone($now->getTimezone())->format('Y-m-d');
+		}
+
 		$cohortId = self::idOf(row: $cohort);
-		$fillPath = self::fillPathOf(state: $state, query: ['cohortId' => $cohortId, 'date' => $date, 'sessionId' => $id]);
+		$fillPath = '';
+		if ($state === 'open') {
+			$fillPath = self::ROLL_CALL_PATH . '?' . http_build_query(['cohortId' => $cohortId, 'date' => $date, 'sessionId' => $id]);
+		}
 
 		return [
 			'id'         => $id,
 			'kind'       => 'lesson',
-			'hour'       => self::hourText(hour: self::hourOf(session: $session)),
+			'hour'       => (new LessonLabels())->hourText(hour: (new LessonFacts())->hourOf(session: $session)),
 			'time'       => self::timeOf(session: $session, zone: $now->getTimezone()),
-			'title'      => self::titleOf(session: $session, cohortName: (string)($cohort['name'] ?? '')),
-			'line'       => $line,
+			'title'      => (new LessonLabels())->titleOf(session: $session, cohortName: (string)($cohort['name'] ?? '')),
+			'line'       => implode(' · ', array_values(array_filter($parts, static fn (string $part): bool => $part !== ''))),
 			'state'      => $state,
 			'stateLabel' => $this->stateLabel(state: $state),
-			'next'       => ($id !== '' && $id === $nextId),
+			'next'       => $isNext,
 			'cohortId'   => $cohortId,
 			'date'       => $date,
 			'fillPath'   => $fillPath,
 		];
 	}//end lessonRow()
-
-	/**
-	 * A lesson's line: room, summary, test and "your next lesson", the empty ones left out.
-	 *
-	 * @param string $room     Its room text.
-	 * @param string $summary  Its attendance summary.
-	 * @param string $testPart Its test part, '' for none.
-	 * @param bool   $isNext   Whether it is her next lesson.
-	 *
-	 * @return string
-	 */
-	private function lineOf(string $room, string $summary, string $testPart, bool $isNext): string {
-		$parts = [$room, $summary, $testPart];
-		if ($isNext === true) {
-			$parts[] = $this->l10n->t('your next lesson');
-		}
-
-		return implode(' · ', array_values(array_filter($parts, static fn (string $part): bool => $part !== '')));
-	}//end lineOf()
-
-	/**
-	 * The test title shown on a lesson's line, '' for none or a cancelled lesson.
-	 *
-	 * @param string $state The lesson's state.
-	 * @param string $test  The title of its test, '' for none.
-	 *
-	 * @return string
-	 */
-	private static function testPart(string $state, string $test): string {
-		if ($state === 'cancelled') {
-			return '';
-		}
-
-		return $test;
-	}//end testPart()
-
-	/**
-	 * A lesson still to come that holds a test shows the test state.
-	 *
-	 * @param string $state The lesson's state.
-	 * @param string $test  The title of its test, '' for none.
-	 *
-	 * @return string
-	 */
-	private static function stateWithTest(string $state, string $test): string {
-		if ($test !== '' && $state === 'later') {
-			return 'test';
-		}
-
-		return $state;
-	}//end stateWithTest()
-
-	/**
-	 * The lesson's day in her time zone, '' without a start.
-	 *
-	 * @param DateTimeImmutable|null $starts The lesson's start.
-	 * @param DateTimeImmutable      $now    Now.
-	 *
-	 * @return string `Y-m-d` or ''.
-	 */
-	private static function dayOf(?DateTimeImmutable $starts, DateTimeImmutable $now): string {
-		if ($starts === null) {
-			return '';
-		}
-
-		return $starts->setTimezone($now->getTimezone())->format('Y-m-d');
-	}//end dayOf()
-
-	/**
-	 * The roll-call link of an open lesson, '' for any other state.
-	 *
-	 * @param string               $state The lesson's state.
-	 * @param array<string, string> $query cohortId, date and sessionId.
-	 *
-	 * @return string
-	 */
-	private static function fillPathOf(string $state, array $query): string {
-		if ($state !== 'open') {
-			return '';
-		}
-
-		return self::ROLL_CALL_PATH . '?' . http_build_query($query);
-	}//end fillPathOf()
 
 	/**
 	 * A free hour between two of her lessons.
@@ -489,27 +331,6 @@ final class LessonsToday {
 	}//end summaryOf()
 
 	/**
-	 * The lesson's title with its group, unless the title already names it ("Nederlands · 3HV-B").
-	 *
-	 * @param array<string, mixed> $session    The lesson.
-	 * @param string               $cohortName The group's name.
-	 *
-	 * @return string
-	 */
-	private static function titleOf(array $session, string $cohortName): string {
-		$title = trim((string)($session['title'] ?? ''));
-		if ($cohortName === '' || str_contains($title, $cohortName) === true) {
-			return $title;
-		}
-
-		if ($title === '') {
-			return $cohortName;
-		}
-
-		return $title . ' · ' . $cohortName;
-	}//end titleOf()
-
-	/**
 	 * The lesson's room: its location as written.
 	 *
 	 * @param array<string, mixed> $session The lesson.
@@ -542,43 +363,6 @@ final class LessonsToday {
 
 		return $time;
 	}//end timeOf()
-
-	/**
-	 * The lesson hour, or null when the lesson has none.
-	 *
-	 * @param array<string, mixed> $session The lesson.
-	 *
-	 * @return int|null
-	 *
-	 * @spec openspec/specs/dashboard/spec.md#requirement-a-teachers-today-lists-her-own-lessons-of-the-day-with-what-each-register-says
-	 */
-	public static function hourOf(array $session): ?int {
-		$hour = $session['lessonHour'] ?? null;
-		if (is_int($hour) === true && $hour > 0) {
-			return $hour;
-		}
-
-		if (is_string($hour) === true && ctype_digit($hour) === true && (int)$hour > 0) {
-			return (int)$hour;
-		}
-
-		return null;
-	}//end hourOf()
-
-	/**
-	 * The lesson hour as text, '' without one.
-	 *
-	 * @param int|null $hour The hour.
-	 *
-	 * @return string
-	 */
-	private static function hourText(?int $hour): string {
-		if ($hour === null) {
-			return '';
-		}
-
-		return (string)$hour;
-	}//end hourText()
 
 	/**
 	 * Whether the lesson is cancelled.

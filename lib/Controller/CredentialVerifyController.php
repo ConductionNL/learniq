@@ -37,12 +37,7 @@ namespace OCA\Learniq\Controller;
 
 use OCA\Learniq\Kernel\AppIdentity;
 use OCA\Learniq\Kernel\Contracts\JwsProofVerifierInterface;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Service\ObjectService;
 use OCP\AppFramework\Controller;
-use OCP\AppFramework\Db\DoesNotExistException;
-use OCP\AppFramework\Db\MultipleObjectsReturnedException;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
 use OCP\AppFramework\Http\Attribute\BruteForceProtection;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
@@ -97,7 +92,7 @@ class CredentialVerifyController extends Controller {
 	 * Constructor.
 	 *
 	 * @param IRequest $request The HTTP request.
-	 * @param ObjectService $objectService OR object-read service.
+	 * @param PublicCredentialRead $credentials Reads one credential by uuid without RBAC.
 	 * @param JwsProofVerifierInterface $proofs Verifies a payload's detached JWS against the tenant key.
 	 * @param IThrottler $throttler Brute-force throttler counting failed verifications.
 	 * @param LoggerInterface $logger PSR logger.
@@ -107,7 +102,7 @@ class CredentialVerifyController extends Controller {
 	 */
 	public function __construct(
 		IRequest $request,
-		private readonly ObjectService $objectService,
+		private readonly PublicCredentialRead $credentials,
 		private readonly JwsProofVerifierInterface $proofs,
 		private readonly IThrottler $throttler,
 		private readonly LoggerInterface $logger,
@@ -138,7 +133,7 @@ class CredentialVerifyController extends Controller {
 	 * @spec openspec/specs/certification/spec.md#requirement-rotating-the-signing-key-keeps-earlier-certificates-checkable
 	 * @spec openspec/specs/certification/spec.md#requirement-the-verification-link-opens-a-page-that-says-in-words-what-was-checked
 	 *
-	 * @no-admin-idor-exempt public verification by design (decision 29 Nov 2026): readCredential() reads the one
+	 * @no-admin-idor-exempt public verification by design (decision 29 Nov 2026): PublicCredentialRead::dataOrNull() reads the one
 	 *  credential by its unguessable uuid without RBAC; the answer is only the verdict (plus title and holder for
 	 *  a valid or expired certificate), and the route keeps AnonRateLimit and the BruteForceProtection guess throttle.
 	 */
@@ -147,7 +142,7 @@ class CredentialVerifyController extends Controller {
 	#[AnonRateLimit(limit: 60, period: 60)]
 	#[BruteForceProtection(action: self::THROTTLE_ACTION)]
 	public function verify(string $id): JSONResponse|RedirectResponse {
-		if (CredentialVerifyPageController::wantsPage(request: $this->request) === true) {
+		if ((new AcceptHeader())->wantsPage(request: $this->request) === true) {
 			return new RedirectResponse(
 				$this->urlGenerator->linkToRoute('learniq.credentialVerifyPage.show', ['id' => $id])
 			);
@@ -169,23 +164,8 @@ class CredentialVerifyController extends Controller {
 	 * @return array<string, mixed>|JSONResponse The data, or a 404 (a counted guess) or 500 answer.
 	 */
 	private function findCredential(string $id): array|JSONResponse {
-		// ABSENCE REACHES THIS METHOD IN TWO SHAPES, NOT ONE. `find()`
-		// documents `@throws Exception If the object is not found`, and
-		// resolving the `learniq` register / `credential` schema slug goes
-		// through RegisterMapper::find() / SchemaMapper::find(), which raise
-		// DoesNotExistException when the register is not installed. Only the
-		// `null` shape was handled, so on the throwing path this
-		// #[PublicPage] endpoint answered an anonymous caller with a
-		// framework HTTP 500 and a stack trace -- AND skipped
-		// registerFailedVerification(), leaving the enumeration oracle this
-		// method throttles wide open on exactly the requests that reached it.
 		try {
-			$credentialObj = $this->readCredential(id: $id);
-		} catch (DoesNotExistException | MultipleObjectsReturnedException $notFound) {
-			// Same meaning as `null` below, so the same answer: a guess, and
-			// it is counted.
-			$this->registerFailedVerification();
-			return new JSONResponse(['valid' => false, 'error' => 'not_found'], 404);
+			$data = $this->credentials->dataOrNull(id: $id);
 		} catch (\Throwable $lookupFailure) {
 			// A SERVER FAULT IS NOT AN ATTACKER'S GUESS, so this arm does NOT
 			// register a throttle attempt -- doing so would let a broken
@@ -199,50 +179,20 @@ class CredentialVerifyController extends Controller {
 				['valid' => false, 'error' => 'verification_unavailable'],
 				500
 			);
-		}//end try
+		}
 
-		if ($credentialObj === null) {
-			// A UUID that resolves to nothing is a guess. This endpoint is
-			// public by design -- anyone holding a credential may verify it --
-			// but that also makes it an enumeration oracle over who holds which
+		if ($data === null) {
+			// A UUID that resolves to nothing (or to no installed register, or
+			// to more than one object) is a guess. This endpoint is public by
+			// design -- anyone holding a credential may verify it -- but that
+			// also makes it an enumeration oracle over who holds which
 			// credential, which is exactly the privacy leak worth throttling.
 			$this->registerFailedVerification();
 			return new JSONResponse(['valid' => false, 'error' => 'not_found'], 404);
 		}
 
-		return $credentialObj->jsonSerialize();
+		return $data;
 	}//end findCredential()
-
-	/**
-	 * Read one credential for a caller who is not signed in.
-	 *
-	 * The verification route is public by design: anyone holding a
-	 * certificate's link may check it. A visitor has no session, so a read
-	 * under OpenRegister's RBAC and multitenancy found nothing and every
-	 * certificate answered "not found" to everyone but staff. This one read
-	 * by uuid therefore runs without them, as the public hall screen reads
-	 * its screen (DisplayScreenService::screenForToken()). What leaves the
-	 * endpoint stays the verdict and, for a valid or expired certificate,
-	 * its title and holder name only (verdictFor()); the id is an unguessable
-	 * uuid and the endpoint keeps its rate limit and guess throttle.
-	 *
-	 * @param string $id Credential UUID.
-	 *
-	 * @return ObjectEntity|null The credential, or null when there is none.
-	 *
-	 * @throws DoesNotExistException          When no credential has this id.
-	 * @throws MultipleObjectsReturnedException When the id is ambiguous.
-	 *
-	 * @spec openspec/specs/certification/spec.md#requirement-anyone-checks-a-certificate-from-its-link-without-logging-in
-	 */
-	private function readCredential(string $id): ?ObjectEntity {
-		return $this->objectService->find(
-			id: $id,
-			options: new ObjectFindOptions(register: 'learniq', schema: 'credential'),
-			_rbac: false,
-			_multitenancy: false
-		);
-	}//end readCredential()
 
 	/**
 	 * The verification answer for a found credential: revoked, signature invalid, or its validity.
@@ -388,7 +338,7 @@ class CredentialVerifyController extends Controller {
 	 *
 	 * @spec openspec/specs/certification/spec.md#requirement-the-europass-form-is-checkable-on-the-verification-route
 	 *
-	 * @no-admin-idor-exempt public verification by design (decision 29 Nov 2026): readCredential() reads the one
+	 * @no-admin-idor-exempt public verification by design (decision 29 Nov 2026): PublicCredentialRead::dataOrNull() reads the one
 	 *  credential by its unguessable uuid without RBAC; the answer is only the verdict (plus title and holder for
 	 *  a valid or expired certificate), and the route keeps AnonRateLimit and the BruteForceProtection guess throttle.
 	 */
@@ -402,18 +352,12 @@ class CredentialVerifyController extends Controller {
 			return new JSONResponse(['valid' => false, 'error' => 'no_file'], 400);
 		}
 
-		try {
-			$credentialObj = $this->readCredential(id: $id);
-		} catch (DoesNotExistException | MultipleObjectsReturnedException) {
-			$credentialObj = null;
-		}
-
-		if ($credentialObj === null) {
+		$data = $this->credentials->dataOrNull(id: $id);
+		if ($data === null) {
 			$this->registerFailedVerification();
 			return new JSONResponse(['valid' => false, 'error' => 'not_found'], 404);
 		}
 
-		$data = $credentialObj->jsonSerialize();
 		$error = $this->europassError(file: $file, stored: $data['edciPayload'] ?? null, tenantId: (string)($data['tenant_id'] ?? ''));
 		if ($error !== null) {
 			return new JSONResponse(['valid' => false, 'error' => $error]);

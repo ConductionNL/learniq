@@ -58,6 +58,8 @@ class EnrolmentStatutoryFieldsRegisterTest extends TestCase {
 	 * added to the existing `required` list.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/enrolment/spec.md#scenario-an-inschrijving-records-its-date-volgnummer-and-vestiging
 	 */
 	public function testInschrijvingPropertiesAreAdditiveAndNullable(): void {
 		$schema = $this->config['components']['schemas']['Enrolment'];
@@ -123,6 +125,7 @@ class EnrolmentStatutoryFieldsRegisterTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-the-primary-school-set-is-one-consistent-school
+	 * @spec openspec/specs/enrolment/spec.md#scenario-a-combination-group-carries-two-leerjaar-values-across-its-enrolments
 	 */
 	public function testSeedFixturesExerciseCombinationGroupLeerjaarSplit(): void {
 		$cohortId = self::poObject(schema: 'cohort', field: 'name', value: 'Groep 5/6')['uuid'];

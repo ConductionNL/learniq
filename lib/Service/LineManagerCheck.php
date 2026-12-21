@@ -65,6 +65,7 @@ class LineManagerCheck implements LineManagerCheckInterface {
 	 *
 	 * @spec openspec/changes/enrolment-catalogue-self-signup/specs/enrolment/spec.md#requirement-a-request-waits-for-a-teacher-or-manager
 	 */
+	#[\Override]
 	public function managesLearners(IUser $user): bool {
 		try {
 			$filters = ['register' => AppIdentity::APP_ID, 'schema' => 'learner-profile', 'managerId' => $user->getUID()];

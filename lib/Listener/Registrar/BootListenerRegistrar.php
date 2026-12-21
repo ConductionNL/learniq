@@ -412,7 +412,7 @@ class BootListenerRegistrar {
 	public function registerFilteredObjectListener(IEventDispatcher $dispatcher, array $subscription): void {
 		$event = $subscription['event'];
 		$listener = $subscription['listener'];
-		$subscriber = '\\OCA\\OpenRegister\\Event\\ObjectEventSubscription';
+		$subscriber = $this->subscriptionClass();
 		if (class_exists($subscriber) === true) {
 			$subscriber::subscribe(
 				dispatcher: $dispatcher,
@@ -439,4 +439,18 @@ class BootListenerRegistrar {
 		$dispatcher->addServiceListener($event, $listener);
 
 	}//end registerFilteredObjectListener()
+
+	/**
+	 * The OpenRegister class that records the register/schema interest of a listener.
+	 *
+	 * A method so a test can name a class that does not exist: a real server has
+	 * always loaded the true one, so its absence cannot be arranged there.
+	 *
+	 * @return string The class name, leading backslash included.
+	 *
+	 * @spec openspec/specs/competency/spec.md#requirement-coverage-is-recomputed-on-save-for-the-touched-frameworks-only-never-by-a-timedjob
+	 */
+	protected function subscriptionClass(): string {
+		return '\\OCA\\OpenRegister\\Event\\ObjectEventSubscription';
+	}//end subscriptionClass()
 }//end class

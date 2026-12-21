@@ -36,8 +36,7 @@ use OCA\Learniq\Kernel\AppIdentity;
 use OCA\Learniq\Kernel\Contracts\CallerTenantResolverInterface;
 use OCA\Learniq\Kernel\Contracts\RolloverServiceInterface;
 use OCA\Learniq\Service\ActionAuthService;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCA\Learniq\Support\SavesInSchema;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -53,6 +52,8 @@ use OCP\IUserSession;
  * @spec openspec/changes/archive/2026-06-15-school-year-rollover/tasks.md
  */
 class RolloverController extends Controller {
+	use SavesInSchema;
+
 	/**
 	 * Constructor.
 	 *
@@ -239,10 +240,7 @@ class RolloverController extends Controller {
 
 		// A plan deleted between the read above and this save reads as absent.
 		try {
-			$this->objectService->saveObject(
-				object: $plan,
-				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'learniq', schema: 'rollover-plan'))
-			);
+			$this->saveInSchema(object: $plan, register: 'learniq', schema: 'rollover-plan');
 		} catch (DoesNotExistException $e) {
 			return new JSONResponse(data: ['error' => 'Plan not found'], statusCode: Http::STATUS_NOT_FOUND);
 		}

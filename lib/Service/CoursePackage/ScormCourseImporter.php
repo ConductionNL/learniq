@@ -144,19 +144,6 @@ class ScormCourseImporter {
 	}//end courseFolder()
 
 	/**
-	 * Whether a zip entry name stays inside the package root.
-	 *
-	 * @param string $name The entry name.
-	 *
-	 * @return bool
-	 *
-	 * @spec openspec/specs/course-management/spec.md#requirement-the-import-report-is-honest-about-what-does-not-play
-	 */
-	public static function staysInside(string $name): bool {
-		return ScormPackageUnpacker::staysInside(name: $name);
-	}//end staysInside()
-
-	/**
 	 * The course title: the manifest's, else the uploaded file's name.
 	 *
 	 * @param array{title: string} $manifest The parsed manifest.

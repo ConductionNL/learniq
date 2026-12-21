@@ -87,6 +87,7 @@ class CourseQualityScoreRollupHandler implements IEventListener {
 	 *
 	 * @spec openspec/specs/course-evaluation/spec.md#scenario-a-new-response-recomputes-the-course-s-quality-score
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		$response = $this->submittedResponse(event: $event);
 		$scope = self::scopeOf(response: $response ?? []);

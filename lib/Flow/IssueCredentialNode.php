@@ -54,6 +54,13 @@ class IssueCredentialNode implements ICallFlowNode {
 	public const TYPE = 'learniq.issue-credential';
 
 	/**
+	 * Reads the flow items and the acting user.
+	 *
+	 * @var FlowSubject
+	 */
+	private readonly FlowSubject $subject;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param TrainingCredentialIssuerInterface $issuer       Issues a verified record's credential.
@@ -69,6 +76,7 @@ class IssueCredentialNode implements ICallFlowNode {
 		private readonly IL10N $l10n,
 		private readonly IURLGenerator $urls,
 	) {
+		$this->subject = new FlowSubject();
 	}//end __construct()
 
 	/**
@@ -76,6 +84,7 @@ class IssueCredentialNode implements ICallFlowNode {
 	 *
 	 * @return string
 	 */
+	#[\Override]
 	public function getId(): string {
 		return self::TYPE;
 	}//end getId()
@@ -85,6 +94,7 @@ class IssueCredentialNode implements ICallFlowNode {
 	 *
 	 * @return string
 	 */
+	#[\Override]
 	public function getDisplayName(): string {
 		return $this->l10n->t('Issue the credential of a training');
 	}//end getDisplayName()
@@ -94,6 +104,7 @@ class IssueCredentialNode implements ICallFlowNode {
 	 *
 	 * @return string
 	 */
+	#[\Override]
 	public function getDescription(): string {
 		return $this->l10n->t('Sign and save the credential of a verified external training, and link it to the record.');
 	}//end getDescription()
@@ -103,6 +114,7 @@ class IssueCredentialNode implements ICallFlowNode {
 	 *
 	 * @return string
 	 */
+	#[\Override]
 	public function getIcon(): string {
 		return $this->urls->imagePath('core', 'actions/checkmark.svg');
 	}//end getIcon()
@@ -114,6 +126,7 @@ class IssueCredentialNode implements ICallFlowNode {
 	 *
 	 * @return bool
 	 */
+	#[\Override]
 	public function isAvailableForScope(int $scope): bool {
 		return in_array($scope, [IManager::SCOPE_ADMIN, IManager::SCOPE_USER], true);
 	}//end isAvailableForScope()
@@ -124,7 +137,10 @@ class IssueCredentialNode implements ICallFlowNode {
 	 * @param array $config The step's configuration.
 	 *
 	 * @return void
+	 *
+	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The interface fixes the signature.
 	 */
+	#[\Override]
 	public function validateConfig(array $config): void {
 	}//end validateConfig()
 
@@ -139,12 +155,13 @@ class IssueCredentialNode implements ICallFlowNode {
 	 *
 	 * @spec openspec/changes/publish-and-sign-as-object-actions/tasks.md
 	 */
+	#[\Override]
 	public function execute(FlowNodeCall $call): array {
-		$user = FlowSubject::actor(session: $this->session);
-		$out  = [];
+		$user = $this->subject->actor(session: $this->session);
+		$out     = [];
 
 		foreach ($call->items as $item) {
-			$recordId = FlowSubject::id(record: FlowSubject::record(item: $item));
+			$recordId = $this->subject->idOf(record: $this->subject->record(item: $item));
 			$record   = null;
 			if ($recordId !== '') {
 				$record = $this->callerTenant->findOwned(user: $user, id: $recordId, schema: 'external-training-record');
@@ -159,7 +176,7 @@ class IssueCredentialNode implements ICallFlowNode {
 				throw new RuntimeException((string)($result['body']['error'] ?? 'The credential could not be issued.'));
 			}
 
-			$json                 = FlowSubject::record(item: $item);
+			$json                 = $this->subject->record(item: $item);
 			$json['credentialId'] = (string)$result['body']['credentialId'];
 			if (is_array($item) === true && is_array($item['json'] ?? null) === true) {
 				$out[] = array_merge($item, ['json' => $json]);

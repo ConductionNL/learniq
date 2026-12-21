@@ -19,6 +19,8 @@ use OCA\Learniq\Kernel\Contracts\DashboardRoleServiceInterface;
 use OCA\Learniq\Kernel\Contracts\SegmentServiceInterface;
 use OCA\Learniq\Service\Today\AbsenceToReport;
 use OCA\Learniq\Service\Today\AbsentToday;
+use OCA\Learniq\Service\Today\FirstTodayHeadReads;
+use OCA\Learniq\Service\Today\FirstTodayPupilNames;
 use OCA\Learniq\Service\Today\FirstTodayReader;
 use OCA\Learniq\Service\Today\FirstTodayService;
 use OCA\Learniq\Service\Today\GroupDayToday;
@@ -59,7 +61,14 @@ use RuntimeException;
  * @uses   \OCA\Learniq\Service\Today\AbsenceToReport
  * @uses   \OCA\Learniq\Service\Today\YearOverview
  * @uses   \OCA\Learniq\Service\Today\GroupDayToday
+ * @uses   \OCA\Learniq\Service\Today\LessonFacts
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Learniq\Service\Today\AbsenceFinder::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Learniq\Service\Today\AbsenceReportRule::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Learniq\Service\Today\FirstTodayHeadReads::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Learniq\Service\Today\HandInTally::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Learniq\Service\Today\LessonLabels::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Learniq\Service\Today\TodayParts::class)]
 class FirstTodayServiceTest extends TestCase {
 
 	/**
@@ -68,6 +77,17 @@ class FirstTodayServiceTest extends TestCase {
 	 * @var FirstTodayReader&MockObject
 	 */
 	private FirstTodayReader&MockObject $reader;
+	private FirstTodayPupilNames&MockObject $names;
+	private LoggerInterface $logger;
+
+	/**
+	 * The head's lists over the doubles of the last service().
+	 *
+	 * @return FirstTodayHeadReads
+	 */
+	private function head(): FirstTodayHeadReads {
+		return new FirstTodayHeadReads(reader: $this->reader, names: $this->names, logger: $this->logger);
+	}//end head()
 
 	/**
 	 * The service for a user of a role at a school kind, on Monday 5 October 2026 at a time.
@@ -85,6 +105,7 @@ class FirstTodayServiceTest extends TestCase {
 		$segments = $this->createMock(originalClassName: SegmentServiceInterface::class);
 		$segments->method('currentSegment')->willReturn($segment);
 		$this->reader = $this->createMock(originalClassName: FirstTodayReader::class);
+		$this->names = $this->createMock(originalClassName: FirstTodayPupilNames::class);
 		$this->reader->method('contextFor')->willReturnCallback(
 			static fn (IUser $user): TodayContext => new TodayContext(
 				user: $user,
@@ -92,7 +113,9 @@ class FirstTodayServiceTest extends TestCase {
 			)
 		);
 
-		return new FirstTodayService(roles: $roles, segments: $segments, reader: $this->reader, logger: ($logger ?? new NullLogger()));
+		$this->logger = ($logger ?? new NullLogger());
+
+		return new FirstTodayService(roles: $roles, segments: $segments, reader: $this->reader, names: $this->names, logger: $this->logger);
 	}//end service()
 
 	/**
@@ -710,7 +733,7 @@ class FirstTodayServiceTest extends TestCase {
 		];
 		$this->reader->expects(self::once())->method('rows')->with('leave-request', ['lifecycle' => 'submitted'])->willReturn($requests);
 		$names = ['p-1' => ['fullName' => 'Vera de Vries', 'givenName' => 'Vera', 'familyName' => 'de Vries', 'groupLabel' => '3b']];
-		$this->reader->expects(self::once())->method('pupilNamesOf')->with(['p-1', ''])->willReturn($names);
+		$this->names->expects(self::once())->method('pupilNamesOf')->with(['p-1', ''])->willReturn($names);
 		$l10n = $this->l10n();
 
 		$leave = $service->leaveFor(user: $this->daan(), l10n: $l10n);
@@ -760,7 +783,7 @@ class FirstTodayServiceTest extends TestCase {
 		$this->reader->expects(self::once())->method('staffByUser')->willReturn($staff);
 		$l10n = $this->l10n();
 
-		$dropped = $service->droppedFor(user: $this->daan(), l10n: $l10n);
+		$dropped = $this->head()->droppedFor(user: $this->daan(), l10n: $l10n);
 
 		self::assertSame(expected: (new LessonsDroppedToday(l10n: $l10n))->rows(groups: $groups, staff: $staff), actual: $dropped);
 		self::assertSame(expected: 1, actual: $dropped['hours']);
@@ -776,7 +799,7 @@ class FirstTodayServiceTest extends TestCase {
 		$service = $this->service(role: 'team-lead', segment: 'vo', logger: $logger);
 		$this->reader->method('droppedGroupsToday')->willThrowException(new RuntimeException('down'));
 
-		self::assertNull(actual: $service->droppedFor(user: $this->daan(), l10n: $this->l10n()));
+		self::assertNull(actual: $this->head()->droppedFor(user: $this->daan(), l10n: $this->l10n()));
 		self::assertSame(
 			expected: '[FirstTodayService] The lessons cancelled today could not be read: {msg}',
 			actual: $this->loggedError(logger: $logger)
@@ -798,14 +821,14 @@ class FirstTodayServiceTest extends TestCase {
 			->with('attendance-flag', ['lifecycle' => ['open', 'in-handling']])
 			->willReturn($flags);
 		$names = ['vera' => ['fullName' => 'Vera de Vries', 'givenName' => 'Vera', 'familyName' => 'de Vries', 'groupLabel' => '3b']];
-		$this->reader->expects(self::once())->method('pupilNamesByUser')->with(['vera', ''])->willReturn($names);
+		$this->names->expects(self::once())->method('pupilNamesByUser')->with(['vera', ''])->willReturn($names);
 		$staff = ['anne' => ['name' => 'Anne Bakker']];
 		$this->reader->expects(self::once())->method('staffByUser')->willReturn($staff);
 		$l10n = $this->l10n();
 
 		self::assertSame(
 			expected: (new AbsenceToReport(l10n: $l10n))->rows(flags: $flags, pupils: $names, staff: $staff, zone: new DateTimeZone('Europe/Amsterdam')),
-			actual: $service->toReportFor(user: $this->daan(), l10n: $l10n)
+			actual: $this->head()->toReportFor(user: $this->daan(), l10n: $l10n)
 		);
 	}//end testToReportForNamesThePupilsOfTheFlags()
 
@@ -819,7 +842,7 @@ class FirstTodayServiceTest extends TestCase {
 		$service = $this->service(role: 'team-lead', segment: 'vo', logger: $logger);
 		$this->reader->method('rows')->willThrowException(new RuntimeException('down'));
 
-		self::assertNull(actual: $service->toReportFor(user: $this->daan(), l10n: $this->l10n()));
+		self::assertNull(actual: $this->head()->toReportFor(user: $this->daan(), l10n: $this->l10n()));
 		self::assertSame(
 			expected: '[FirstTodayService] The pupils to report on Today could not be read: {msg}',
 			actual: $this->loggedError(logger: $logger)
@@ -852,7 +875,7 @@ class FirstTodayServiceTest extends TestCase {
 		$this->reader->expects(self::once())->method('unexcusedOf')->with(['vera', 'sami', 'lotte'])->willReturn($unexcused);
 		$l10n = $this->l10n();
 
-		$perYear = $service->perYearFor(user: $this->daan(), l10n: $l10n);
+		$perYear = $this->head()->perYearFor(user: $this->daan(), l10n: $l10n);
 
 		self::assertSame(
 			expected: (new YearOverview(l10n: $l10n))->rows(
@@ -879,7 +902,7 @@ class FirstTodayServiceTest extends TestCase {
 		$service = $this->service(role: 'team-lead', segment: 'vo', logger: $logger);
 		$this->reader->method('rows')->willThrowException(new RuntimeException('down'));
 
-		self::assertNull(actual: $service->perYearFor(user: $this->daan(), l10n: $this->l10n()));
+		self::assertNull(actual: $this->head()->perYearFor(user: $this->daan(), l10n: $this->l10n()));
 		self::assertSame(
 			expected: '[FirstTodayService] Absence and results per year could not be read: {msg}',
 			actual: $this->loggedError(logger: $logger)
@@ -910,7 +933,7 @@ class FirstTodayServiceTest extends TestCase {
 		$this->reader->expects(self::once())->method('profilesOf')->with(['vera', 'sami', 'noor'])->willReturn($profiles);
 		$l10n = $this->l10n();
 
-		$day = $service->groupDayFor(user: $this->daan(), l10n: $l10n);
+		$day = $this->head()->groupDayFor(user: $this->daan(), l10n: $l10n);
 
 		self::assertSame(expected: ['c-3b', 'c-2c'], actual: $asked);
 		$mine['subjectTeachers']   = ['c-1' => ['anne']];
@@ -932,7 +955,7 @@ class FirstTodayServiceTest extends TestCase {
 		$service = $this->service(role: 'instructor', segment: 'vo', logger: $logger);
 		$this->reader->method('groupsToday')->willThrowException(new RuntimeException('down'));
 
-		self::assertNull(actual: $service->groupDayFor(user: $this->daan(), l10n: $this->l10n()));
+		self::assertNull(actual: $this->head()->groupDayFor(user: $this->daan(), l10n: $this->l10n()));
 		self::assertSame(
 			expected: '[FirstTodayService] Today in my mentor group could not be read: {msg}',
 			actual: $this->loggedError(logger: $logger)
@@ -948,7 +971,7 @@ class FirstTodayServiceTest extends TestCase {
 		$service = $this->service(role: 'instructor', segment: 'mbo');
 		$this->reader->expects(self::once())->method('rows')->with('bpv-placement', ['schoolCoachId' => 'daan'])->willReturn([]);
 
-		self::assertSame(expected: ['companies' => []], actual: $service->hoursPerCompanyFor(user: $this->daan()));
+		self::assertSame(expected: ['companies' => []], actual: $this->head()->hoursPerCompanyFor(user: $this->daan()));
 	}//end testHoursPerCompanyForWithoutPlacementsReadsNoWeeks()
 
 	/**
@@ -967,7 +990,7 @@ class FirstTodayServiceTest extends TestCase {
 			}
 		);
 
-		$hours = $service->hoursPerCompanyFor(user: $this->daan());
+		$hours = $this->head()->hoursPerCompanyFor(user: $this->daan());
 
 		$context = new TodayContext(user: $this->daan(), now: $this->now());
 		self::assertSame(
@@ -988,7 +1011,7 @@ class FirstTodayServiceTest extends TestCase {
 		$service = $this->service(role: 'instructor', segment: 'mbo', logger: $logger);
 		$this->reader->method('rows')->willThrowException(new RuntimeException('down'));
 
-		self::assertNull(actual: $service->hoursPerCompanyFor(user: $this->daan()));
+		self::assertNull(actual: $this->head()->hoursPerCompanyFor(user: $this->daan()));
 		self::assertSame(
 			expected: '[FirstTodayService] The BPV hours on Today could not be read: {msg}',
 			actual: $this->loggedError(logger: $logger)

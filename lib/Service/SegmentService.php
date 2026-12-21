@@ -146,6 +146,7 @@ class SegmentService implements SegmentServiceInterface {
 	 *
 	 * @spec openspec/specs/nextcloud-app/spec.md#requirement-the-server-resolves-one-current-segment
 	 */
+	#[\Override]
 	public function currentSegment(): string {
 		$current = $this->currentRow();
 		if ($current === null) {
@@ -183,6 +184,7 @@ class SegmentService implements SegmentServiceInterface {
 	 *
 	 * @spec openspec/specs/nextcloud-app/spec.md#requirement-the-page-tells-a-chosen-segment-apart-from-the-default
 	 */
+	#[\Override]
 	public function workspace(): array {
 		$current = $this->currentRow();
 		if ($current === null) {
@@ -230,6 +232,7 @@ class SegmentService implements SegmentServiceInterface {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-the-wizard-asks-what-kind-of-organisation-this-is
 	 */
+	#[\Override]
 	public function hasSegment(): bool {
 		return $this->currentRow() !== null;
 	}//end hasSegment()
@@ -241,6 +244,7 @@ class SegmentService implements SegmentServiceInterface {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-the-wizard-asks-what-kind-of-organisation-this-is
 	 */
+	#[\Override]
 	public function listChoices(): array {
 		$choices = [];
 		foreach (self::SEGMENTS as $code) {
@@ -267,6 +271,7 @@ class SegmentService implements SegmentServiceInterface {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-the-wizard-asks-what-kind-of-organisation-this-is
 	 */
+	#[\Override]
 	public function setSegment(string $segment, ?string $actor): void {
 		if (in_array($segment, self::SEGMENTS, true) === false) {
 			throw new InvalidArgumentException('Unknown segment "' . $segment . '".');

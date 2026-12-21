@@ -85,6 +85,7 @@ class PortalVisitAnswer implements PortalVisitAnswerInterface {
 	 *
 	 * @spec openspec/specs/bpv/spec.md#requirement-a-school-coach-plans-visits-and-the-company-agrees-the-date
 	 */
+	#[\Override]
 	public function answer(string $trainerRef, array $body): PortalOutcome {
 		$visitId  = $this->text(value: ($body['bpvVisitId'] ?? null));
 		$outcome  = $this->text(value: ($body['outcome'] ?? null));

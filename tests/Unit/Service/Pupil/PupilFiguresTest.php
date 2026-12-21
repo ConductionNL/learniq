@@ -77,7 +77,7 @@ class PupilFiguresTest extends TestCase {
 			['markedAt' => '2026-09-28T07:35:00+00:00'],
 		];
 
-		$figures = PupilFigures::of(
+		$figures = (new PupilFigures())->figuresOf(
 			grades: $grades,
 			summary: ['absentDays' => 1, 'lateCount' => 2],
 			schoolDays: 50,
@@ -109,7 +109,7 @@ class PupilFiguresTest extends TestCase {
 	 * @return void
 	 */
 	public function testAPupilWithoutRecords(): void {
-		$figures = PupilFigures::of(
+		$figures = (new PupilFigures())->figuresOf(
 			grades: [],
 			summary: null,
 			schoolDays: null,
@@ -152,15 +152,15 @@ class PupilFiguresTest extends TestCase {
 		];
 		$zone = new DateTimeZone('Europe/Amsterdam');
 
-		$today = PupilFigures::homework(assignments: $assignments, submissions: $submissions, profileId: $me, today: '2026-10-05', zone: $zone, l10n: $this->words());
+		$today = (new PupilFigures())->homework(assignments: $assignments, submissions: $submissions, profileId: $me, today: '2026-10-05', zone: $zone, l10n: $this->words());
 		self::assertSame(2, $today['openHomework']);
 		self::assertSame('Leesverslag inleveren, today', $today['homeworkLine']);
 
-		$later = PupilFigures::homework(assignments: [$assignments[1]], submissions: [], profileId: $me, today: '2026-10-05', zone: $zone, l10n: $this->words());
+		$later = (new PupilFigures())->homework(assignments: [$assignments[1]], submissions: [], profileId: $me, today: '2026-10-05', zone: $zone, l10n: $this->words());
 		self::assertSame(1, $later['openHomework']);
 		self::assertStringStartsWith('Hoofdstuk 2, opgave 8 tot en met 15, since ', $later['homeworkLine']);
 
-		$none = PupilFigures::homework(assignments: $assignments, submissions: [['assignmentId' => 'a1', 'lifecycle' => 'late'], ['assignmentId' => 'a2', 'lifecycle' => 'returned'], ['assignmentId' => 'a3', 'lifecycle' => 'submitted']], profileId: $me, today: '2026-10-05', zone: $zone, l10n: $this->words());
+		$none = (new PupilFigures())->homework(assignments: $assignments, submissions: [['assignmentId' => 'a1', 'lifecycle' => 'late'], ['assignmentId' => 'a2', 'lifecycle' => 'returned'], ['assignmentId' => 'a3', 'lifecycle' => 'submitted']], profileId: $me, today: '2026-10-05', zone: $zone, l10n: $this->words());
 		self::assertSame(0, $none['openHomework']);
 		self::assertSame('Nothing open', $none['homeworkLine']);
 	}//end testOpenHomeworkCountsWorkDueThatSheDidNotHandIn()
@@ -171,7 +171,7 @@ class PupilFiguresTest extends TestCase {
 	 * @return void
 	 */
 	public function testSubjectAveragesFallBackToTheCourseId(): void {
-		$averages = PupilFigures::subjectAverages(grades: [
+		$averages = (new PupilFigures())->subjectAverages(grades: [
 			['courseName' => ' ', 'courseId' => 'course-nl', 'value' => 6.0, 'lifecycle' => 'published'],
 			['courseId' => 'course-nl', 'value' => 8.0, 'lifecycle' => 'published'],
 			['courseName' => 'Engels', 'value' => 7.0, 'lifecycle' => 'published'],
@@ -192,7 +192,7 @@ class PupilFiguresTest extends TestCase {
 			['id' => 'a2', 'title' => 'Onleesbaar', 'dueAt' => 'not a date', 'lifecycle' => 'published', 'learnerRefs' => ['profile-noor']],
 		];
 
-		$homework = PupilFigures::homework(assignments: $assignments, submissions: [], profileId: 'profile-noor', today: '2026-10-05', zone: new DateTimeZone('Europe/Amsterdam'), l10n: $this->words());
+		$homework = (new PupilFigures())->homework(assignments: $assignments, submissions: [], profileId: 'profile-noor', today: '2026-10-05', zone: new DateTimeZone('Europe/Amsterdam'), l10n: $this->words());
 
 		self::assertSame(0, $homework['openHomework']);
 		self::assertSame('Nothing open', $homework['homeworkLine']);

@@ -7421,7 +7421,13 @@ OC.L10N.register(
         "All your groups: %1$s, %2$s": "Al uw klassen: %1$s, %2$s",
         "Your mentor class %1$s: %2$s, %3$s": "Uw mentorklas %1$s: %2$s, %3$s",
         "Group %1$s: %2$s, %3$s": "Klas %1$s: %2$s, %3$s",
-        "_%n with a signal_::_%n with a signal_": ["%n met een signaal","%n met een signaal"]
+        "_%n with a signal_::_%n with a signal_": ["%n met een signaal","%n met een signaal"],
+        "External id": "Extern id",
+        "Last synchronised": "Laatst gesynchroniseerd",
+        "Changes in last sync": "Wijzigingen bij laatste synchronisatie",
+        "The date of this evening.": "De datum van deze avond.",
+        "The time the first conversation of this evening starts, as HH:MM.": "Het tijdstip waarop het eerste gesprek van deze avond begint, als UU:MM.",
+        "The time the last conversation of this evening ends, as HH:MM.": "Het tijdstip waarop het laatste gesprek van deze avond eindigt, als UU:MM."
     },
     "nplurals=2; plural=(n != 1);"
 )

@@ -62,6 +62,7 @@ class ElectiveBoard implements ElectiveBoardInterface {
 	 *
 	 * @spec openspec/specs/enrolment/spec.md#requirement-a-learner-signs-up-for-an-optional-lesson-inside-the-window
 	 */
+	#[\Override]
 	public function forLearner(string $learnerId, ?DateTimeImmutable $now=null): array {
 		$now = ($now ?? new DateTimeImmutable('now'));
 		$offers = [];
@@ -102,6 +103,7 @@ class ElectiveBoard implements ElectiveBoardInterface {
 	 *
 	 * @spec openspec/specs/enrolment/spec.md#requirement-a-coordinator-places-learners-who-missed-the-window
 	 */
+	#[\Override]
 	public function roster(string $offerId, ?DateTimeImmutable $now=null): ?array {
 		$now = ($now ?? new DateTimeImmutable('now'));
 		$offer = $this->electives->offer(offerId: $offerId);

@@ -250,7 +250,7 @@ class BookingInvoiceRequest {
 			],
 			'kind' => 'other',
 			'description' => sprintf('%d x %s', $places, self::label(booking: $booking, course: $course)),
-			'amount' => round(($price * $places), 2),
+			'amount' => round(((float)$price * (float)$places), 2),
 			'currency' => (string)($course['price']['currency'] ?? 'EUR'),
 			'voluntary' => false,
 			'administrationId' => trim($administrationId),

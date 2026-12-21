@@ -91,6 +91,7 @@ class CompetencyAttainmentRollup implements CompetencyAttainmentRollupInterface 
 	 *
 	 * @spec openspec/specs/competency/spec.md#requirement-the-competency-attainment-roll-up-runs-outside-the-save-that-triggers-it
 	 */
+	#[\Override]
 	public function run(string $kind, array $object): void {
 		if ($kind === self::WERKPROCES_CREATED) {
 			$this->resolveWerkprocesCompetencyId(data: $object);

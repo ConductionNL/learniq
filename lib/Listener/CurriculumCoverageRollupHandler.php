@@ -100,6 +100,7 @@ class CurriculumCoverageRollupHandler implements IEventListener {
 	 *
 	 * @spec openspec/specs/competency/spec.md#requirement-coverage-is-recomputed-on-save-for-the-touched-frameworks-only-never-by-a-timedjob
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		$write = $this->unpack(event: $event);
 		if ($write === null) {

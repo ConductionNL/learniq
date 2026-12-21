@@ -100,6 +100,7 @@ class PokParentSignatureRule implements PokParentSignatureRuleInterface {
 	 *
 	 * @spec openspec/specs/bpv/spec.md#requirement-pok-activation-is-gated-on-every-required-signature
 	 */
+	#[\Override]
 	public function evaluate(array $pok, ?string $studentSignedAt): array {
 		$profile = $this->learnerProfile(placementId: (string)($pok['bpvPlacementId'] ?? ''));
 		if ($profile === null) {
@@ -131,6 +132,7 @@ class PokParentSignatureRule implements PokParentSignatureRuleInterface {
 	 *
 	 * @spec openspec/specs/bpv/spec.md#requirement-pok-activation-is-gated-on-every-required-signature
 	 */
+	#[\Override]
 	public function studentSignedAt(array $signatures): ?string {
 		$earliest = null;
 		foreach ($signatures as $row) {

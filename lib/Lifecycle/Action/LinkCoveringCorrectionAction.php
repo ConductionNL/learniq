@@ -78,6 +78,7 @@ class LinkCoveringCorrectionAction implements ContextLifecycleActionInterface {
 	 *
 	 * @spec openspec/specs/governance-four-eyes/spec.md#scenario-a-second-person-approves-a-correction
 	 */
+	#[\Override]
 	public function execute(LifecycleActionContext $context): array {
 		$objectData = $context->objectData;
 

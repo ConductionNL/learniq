@@ -96,6 +96,7 @@ class SessionChangeBatchService implements SessionChangeBatchServiceInterface {
 	 *
 	 * @spec openspec/specs/timetabling/spec.md#requirement-every-lesson-in-a-batch-passes-the-same-checks
 	 */
+	#[\Override]
 	public function apply(array $input, string $callerId): array {
 		$change = $this->input->validated(input: $input);
 		$batchId = $this->uuid();

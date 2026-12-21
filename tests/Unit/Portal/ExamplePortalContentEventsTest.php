@@ -113,6 +113,8 @@ class ExamplePortalContentEventsTest extends TestCase {
 	 * A first load writes the event published, then the news item with the event's id.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#scenario-the-vo-set-publishes-the-evening-with-its-event
 	 */
 	public function testAFirstLoadWritesTheEventAndTheNewsItemNamesIt(): void {
 		$content = $this->content(stored: []);
@@ -124,6 +126,7 @@ class ExamplePortalContentEventsTest extends TestCase {
 		self::assertSame(expected: ['schoolEvent', null], actual: [$eventSchema, $eventUuid]);
 		self::assertSame(expected: 'published', actual: $event['status']);
 		self::assertSame(expected: ['guardian', 'learner'], actual: $event['rsvpBy']);
+		self::assertTrue(condition: $event['askSeats'], message: 'the answer asks how many seats');
 
 		[$newsSchema, , $news] = $this->saves[1];
 		self::assertSame(expected: 'newsItem', actual: $newsSchema);

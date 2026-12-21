@@ -86,7 +86,7 @@ class ScormPackageFiles {
 	 */
 	public static function packageOf(string $contentRef): ?array {
 		$matched = preg_match('#^/?(Learniq/[^/]+/([^/]+)/scorm)/(.+)$#', $contentRef, $parts);
-		if ($matched !== 1 || ScormPackageUnpacker::staysInside(name: $parts[3]) === false) {
+		if ($matched !== 1 || (new ScormEntryName())->staysInside(name: $parts[3]) === false) {
 			return null;
 		}
 
@@ -110,7 +110,7 @@ class ScormPackageFiles {
 	 */
 	public function read(array $lesson, string $path): ?array {
 		if (in_array($lesson['contentType'] ?? null, self::PACKAGE_TYPES, true) === false
-			|| ScormPackageUnpacker::staysInside(name: $path) === false
+			|| (new ScormEntryName())->staysInside(name: $path) === false
 		) {
 			return null;
 		}

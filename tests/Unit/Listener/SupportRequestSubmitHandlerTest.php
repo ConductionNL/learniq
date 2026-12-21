@@ -41,13 +41,18 @@ use OCP\EventDispatcher\Event;
 use OCP\IAppConfig;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
-use Psr\Log\NullLogger;
+use OCA\Learniq\Tests\Support\CapturingLogger;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
  * Tests for SupportRequestSubmitHandler.
  */
 class SupportRequestSubmitHandlerTest extends TestCase {
+
+	/**
+	 * The logger the handler writes to.
+	 */
+	private CapturingLogger $logger;
 
 	/**
 	 * The `_rbac` argument of every saveObject() call, per schema.
@@ -92,10 +97,11 @@ class SupportRequestSubmitHandlerTest extends TestCase {
 		);
 
 		$this->integriq = $this->createMock(IntegriqExchangeClient::class);
+		$this->logger   = new CapturingLogger();
 		$config = $this->createMock(IAppConfig::class);
 		$config->method('getValueString')->willReturn('swv-kindkans');
 
-		return new SupportRequestSubmitHandler($objectService, $this->integriq, $config, new NullLogger(), \OCA\Learniq\Tests\Support\TransitionScope::resolver());
+		return new SupportRequestSubmitHandler($objectService, $this->integriq, $config, $this->logger, \OCA\Learniq\Tests\Support\TransitionScope::resolver());
 	}//end makeHandler()
 
 	/**
@@ -166,6 +172,8 @@ class SupportRequestSubmitHandlerTest extends TestCase {
 	 * Integriq absent: no job id stored and no review opened, and nothing thrown.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/data-exchange/spec.md#scenario-integriq-is-absent
 	 */
 	public function testIntegriqIsAbsent(): void {
 		$handler = $this->makeHandler();
@@ -174,6 +182,9 @@ class SupportRequestSubmitHandlerTest extends TestCase {
 		$handler->handle($this->event(['id' => 'sr-1', 'learnerId' => 'pupil-1', 'tenant_id' => 't1']));
 
 		self::assertSame([], $this->saved);
+		self::assertCount(1, $this->logger->records, 'the failure is logged');
+		self::assertSame('warning', $this->logger->records[0]['level']);
+		self::assertSame('Integriq is not installed.', $this->logger->records[0]['context']['msg']);
 	}//end testIntegriqIsAbsent()
 
 	/**

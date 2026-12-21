@@ -131,6 +131,7 @@ class PortfolioShareGrantHandler implements IEventListener, LifecycleGuardInterf
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The signature is LifecycleGuardInterface's.
 	 */
+	#[\Override]
 	public function check(array $object, string $action, string $userId): GuardResult {
 		if ($this->allows(share: $object) === true) {
 			return GuardResult::allow();
@@ -177,6 +178,7 @@ class PortfolioShareGrantHandler implements IEventListener, LifecycleGuardInterf
 	 *
 	 * @spec openspec/specs/eportfolio/spec.md#requirement-a-teacher-can-be-granted-a-read-only-share-via-native-nextcloud-files-sharing
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if (($event instanceof ObjectTransitionedEvent) === false) {
 			return;

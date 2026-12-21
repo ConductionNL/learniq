@@ -1,4 +1,4 @@
-/**
+/*!
  * The roll-call page's rules that need no component (attendance-roll-call):
  * which marks a save sends, which marks are incomplete, the counts above the
  * list, and how the teacher dashboard's "Sessions to mark" leads to the page.

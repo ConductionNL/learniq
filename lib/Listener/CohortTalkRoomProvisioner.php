@@ -103,6 +103,7 @@ class CohortTalkRoomProvisioner implements IEventListener {
 	 *
 	 * @spec openspec/specs/school-structure/spec.md#scenario-a-coordinator-activates-a-new-cohort
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if (($event instanceof ObjectTransitionedEvent) === false || $this->isCohortActivation(event: $event) === false) {
 			return;

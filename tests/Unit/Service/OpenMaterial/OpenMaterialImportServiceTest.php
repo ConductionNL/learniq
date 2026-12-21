@@ -86,7 +86,7 @@ class OpenMaterialImportServiceTest extends TestCase {
 		$this->targets->method('resolve')->willReturnCallback(
 			static fn (IUser $user, array $request): array => ['fields' => ['lessonId' => 'les-7', 'courseId' => 'course-1', 'tenant_id' => 't-1'], 'commercial' => ($request['courseId'] ?? '') === 'paid']
 		);
-		$this->objectService->method('saveObject')->willReturnCallback(static fn (array $object): ObjectEntity => (new ObjectEntity())->hydrateObject($object));
+		$this->objectService->method('saveObject')->willReturnCallback(static fn (array $object): ObjectEntity => (new ObjectEntity())->hydrateObject($object + ['@self' => []]));
 	}//end setUp()
 
 	/**

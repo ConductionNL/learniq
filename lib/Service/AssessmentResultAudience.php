@@ -85,6 +85,7 @@ class AssessmentResultAudience implements AssessmentResultAudienceInterface {
 	 *
 	 * @spec openspec/specs/assessment/spec.md#requirement-assessment-results-are-read-by-the-learner-their-manager-and-the-courses-teachers
 	 */
+	#[\Override]
 	public function stamp(ObjectCreatingEvent $event): void {
 		$payload = $event->getObject()->jsonSerialize();
 		$audience = ['teacherIds' => [], 'managerId' => null];

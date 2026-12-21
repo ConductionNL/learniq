@@ -706,10 +706,11 @@ test('the full profile is exactly the plain manifest build', () => {
 	assert.equal(plain.menu.length, 29)
 	// 106 in main: Course days, Permission slips, Leave to decide and
 	// Participants each added one; 108 with Exam registrations and Activities;
-	// 109 with Invoices needing attention.
+	// 109 with Invoices needing attention. Footer 4 and settings 6 since
+	// Features & roadmap stays in the footer (ADR-114 Decision 1).
 	assert.deepEqual(
 		[count('main'), count('footer'), count('settings')],
-		[109, 3, 7],
+		[109, 4, 6],
 	)
 	// 347 since the four unreached pages (BulkEnrol, CohortTimetable,
 	// MarkAttendanceView, SubmitExcuseModal) became actions; 348 with
@@ -2259,7 +2260,8 @@ test('the foldout groups as the board draws it: roadmap and marketplace under Ab
 	assert.ok(fold.indexOf('School-year rollover') > 4 && fold.indexOf('School-year rollover') < about)
 	assert.deepEqual(fold.slice(about, about + 3), ['#About the app', 'Marketplace', 'Features & roadmap'])
 	assert.deepEqual(SIMPLE.nav.footer, ['settings', 'help'])
-	assert.ok(FULL.settingsSection.includes('FeaturesRoadmapMenu'))
+	// ADR-114 Decision 1: the full layout leaves Features & roadmap in the footer.
+	assert.ok(!FULL.settingsSection.includes('FeaturesRoadmapMenu'))
 })
 
 test('Exchanges is one admin-only foldout entry that opens the jobs and links the gate pages', () => {
@@ -2422,5 +2424,32 @@ test('the Mentor view lists the signals in her class per pupil and counts her op
 	assert.ok(tile.content.label.length <= 18, tile.content.label)
 	for (const item of MENTOR.layout) {
 		assert.ok(item.gridX + item.gridWidth <= 12, `${item.widgetId} is too wide`)
+	}
+})
+
+/**
+ * @spec openspec/specs/ai-locality-guarantee/spec.md#scenario-a-student-finds-the-disclosure-in-the-navigation
+ * @spec openspec/specs/ai-locality-guarantee/spec.md#scenario-an-admin-finds-the-same-entry
+ */
+test('a learner and an admin reach the AI processing disclosure from the menu, in both structures', () => {
+	const opensDisclosure = (item) =>
+		item.route === 'AiProcessingDisclosure'
+		|| item.route?.name === 'AiProcessingDisclosure'
+	for (const layout of [SIMPLE, FULL]) {
+		const entries = {}
+		for (const role of ['learner', 'admin', 'compliance-officer']) {
+			const manifest = build(layout, role)
+			const hits = shown(manifest).filter(opensDisclosure)
+			assert.ok(hits.length > 0, `${role} has no entry to the disclosure`)
+			entries[role] = hits.map((item) => item.id).sort()
+			assert.ok(
+				manifest.pages.some((page) => page.id === 'AiProcessingDisclosure'),
+				'the disclosure page exists',
+			)
+		}
+		// The same entry for every one of them; the edit mode is the page's own
+		// choice (aiDisclosureText.test.mjs).
+		assert.deepEqual(entries.learner, entries.admin)
+		assert.deepEqual(entries.learner, entries['compliance-officer'])
 	}
 })

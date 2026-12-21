@@ -265,6 +265,8 @@ class PageControllerTest extends TestCase {
 	 * still renders with the default segment rather than a 500 (ADR-083).
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/nextcloud-app/spec.md#scenario-openregister-cannot-be-read
 	 */
 	public function testIndexFallsBackToTheDefaultWhenTheSegmentCannotBeResolved(): void {
 		$user = $this->createMock(IUser::class);
@@ -562,12 +564,14 @@ class PageControllerTest extends TestCase {
 		$boot = $this->createMock(originalClassName: PageBootReadsInterface::class);
 		$boot->expects(self::once())->method('walkthroughPreferences')->with($user)->willReturn(['seen' => '0.3.35', 'progress' => null]);
 		$boot->expects(self::once())->method('setupStatus')->with($user)->willReturn(['version' => 1, 'completed' => true, 'steps' => []]);
+		$boot->expects(self::once())->method('userPreferences')->with($user)->willReturn(['values' => (object) ['cnsavedviewmenu' => '[]']]);
 
 		$provided = [];
 		$this->controller(user: $user, initialState: $this->recordingInitialState(provided: $provided), bootReads: $boot)->index();
 
 		self::assertSame(expected: ['seen' => '0.3.35', 'progress' => null], actual: ($provided['walkthrough_preferences'] ?? null));
 		self::assertSame(expected: ['version' => 1, 'completed' => true, 'steps' => []], actual: ($provided['setup_status'] ?? null));
+		self::assertEquals(expected: ['values' => (object) ['cnsavedviewmenu' => '[]']], actual: ($provided['user_preferences'] ?? null));
 	}//end testIndexCarriesTheBootReads()
 
 	/**
@@ -593,6 +597,7 @@ class PageControllerTest extends TestCase {
 		self::assertSame(expected: 'index', actual: $response->getTemplateName());
 		self::assertArrayNotHasKey(key: 'setup_status', array: $failed);
 		self::assertArrayNotHasKey(key: 'walkthrough_preferences', array: $failed);
+		self::assertArrayNotHasKey(key: 'user_preferences', array: $failed);
 	}//end testTheSetupStatusIsLeftOutWhenItCannotBeCarried()
 
 	/**

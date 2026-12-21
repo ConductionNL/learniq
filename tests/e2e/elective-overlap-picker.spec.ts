@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -18,6 +18,7 @@
  *   @e2e openspec/specs/timetable-student-choice/spec.md#scenario-a-withdrawn-enrolment-disappears
  *   @e2e openspec/specs/timetable-student-choice/spec.md#scenario-no-duplicates
  */
+
 import type { Page } from '@playwright/test'
 import type { TempUser } from './live-fixtures.ts'
 
@@ -69,7 +70,13 @@ async function pick(page: Page, name: string, option: string): Promise<void> {
 	// The select highlights the typed part of an option, which can leave the
 	// option without an accessible name; wait for its text, then choose the
 	// highlighted match with Enter, as a keyboard user does.
-	await expect(page.getByRole('listbox').getByRole('option').filter({ hasText: option }).first()).toBeVisible()
+	await expect(
+		page
+			.getByRole('listbox')
+			.getByRole('option')
+			.filter({ hasText: option })
+			.first(),
+	).toBeVisible()
 	await page.keyboard.press('Enter')
 }
 
@@ -82,8 +89,17 @@ test.describe('elective choices in the picker and the timetable', () => {
 
 	test.beforeAll(async () => {
 		learner = await fx.user('learner', ['learners'])
-		await fx.object('learner-profile', { ncUserId: learner.id, givenName: 'Keuze', familyName: fx.run })
-		for (const subject of ['Scheikunde', 'Aardrijkskunde', 'Drama', 'Wiskunde']) {
+		await fx.object('learner-profile', {
+			ncUserId: learner.id,
+			givenName: 'Keuze',
+			familyName: fx.run,
+		})
+		for (const subject of [
+			'Scheikunde',
+			'Aardrijkskunde',
+			'Drama',
+			'Wiskunde',
+		]) {
 			course[subject] = await fx.object('course', {
 				code: `${subject.slice(0, 3).toUpperCase()}-${fx.run}`,
 				name: name(subject),
@@ -98,11 +114,21 @@ test.describe('elective choices in the picker and the timetable', () => {
 			kind: 'pta',
 			formula: 'weighted-average',
 			requiredCourseIds: [course.Wiskunde],
-			electiveCourseIds: [course.Scheikunde, course.Aardrijkskunde, course.Drama],
+			electiveCourseIds: [
+				course.Scheikunde,
+				course.Aardrijkskunde,
+				course.Drama,
+			],
 		})
 
 		// Each elective meets in a group the learner is not in.
-		const otherGroup = await fx.object('cohort', { name: `Keuzegroep ${fx.run}`, period: 'year', academicYear: '2026-2027', learnerIds: [], teacherIds: [] })
+		const otherGroup = await fx.object('cohort', {
+			name: `Keuzegroep ${fx.run}`,
+			period: 'year',
+			academicYear: '2026-2027',
+			learnerIds: [],
+			teacherIds: [],
+		})
 		// Scheikunde and Aardrijkskunde both on Tuesday in the third hour.
 		for (const subject of ['Scheikunde', 'Aardrijkskunde']) {
 			await fx.object('session', {
@@ -130,7 +156,13 @@ test.describe('elective choices in the picker and the timetable', () => {
 		})
 
 		// Wiskunde reaches the learner both through her own group and through an enrolment.
-		const ownGroup = await fx.object('cohort', { name: `Eigen klas ${fx.run}`, period: 'year', academicYear: '2026-2027', learnerIds: [learner.id], teacherIds: [] })
+		const ownGroup = await fx.object('cohort', {
+			name: `Eigen klas ${fx.run}`,
+			period: 'year',
+			academicYear: '2026-2027',
+			learnerIds: [learner.id],
+			teacherIds: [],
+		})
 		await fx.object('session', {
 			cohortId: ownGroup,
 			courseId: course.Wiskunde,
@@ -152,7 +184,9 @@ test.describe('elective choices in the picker and the timetable', () => {
 	})
 
 	// @e2e openspec/specs/timetable-student-choice/spec.md#scenario-two-electives-overlap
-	test('two electives at the same time are warned about in the picker', async ({ browser }) => {
+	test('two electives at the same time are warned about in the picker', async ({
+		browser,
+	}) => {
 		test.setTimeout(120_000)
 		const page = await signInAs(browser, learner)
 		await page.goto(PICKER, { waitUntil: 'domcontentloaded' })
@@ -171,23 +205,36 @@ test.describe('elective choices in the picker and the timetable', () => {
 
 	// @e2e openspec/specs/timetable-student-choice/spec.md#scenario-a-chosen-elective-appears
 	// @e2e openspec/specs/timetable-student-choice/spec.md#scenario-no-duplicates
-	test('the chosen elective shows in My timetable, and a lesson reached twice shows once', async ({ browser }) => {
+	test('the chosen elective shows in My timetable, and a lesson reached twice shows once', async ({
+		browser,
+	}) => {
 		const page = await signInAs(browser, learner)
 		await page.goto(TIMETABLE, { waitUntil: 'domcontentloaded' })
-		await expect(page.locator('.my-timetable__session', { hasText: name('Drama') })).toHaveCount(1, { timeout: 30_000 })
-		await expect(page.locator('.my-timetable__session', { hasText: name('Wiskunde') })).toHaveCount(1)
+		await expect(
+			page.locator('.my-timetable__session', { hasText: name('Drama') }),
+		).toHaveCount(1, { timeout: 30_000 })
+		await expect(
+			page.locator('.my-timetable__session', { hasText: name('Wiskunde') }),
+		).toHaveCount(1)
 		await page.context().close()
 	})
 
 	// @e2e openspec/specs/timetable-student-choice/spec.md#scenario-a-withdrawn-enrolment-disappears
 	test('a withdrawn elective leaves My timetable', async ({ browser }) => {
 		const admin = await fx.api()
-		const res = await admin.post(`/index.php/apps/openregister/api/objects/${dramaEnrolment}/transition`, { data: { action: 'withdraw' } })
+		const res = await admin.post(
+			`/index.php/apps/openregister/api/objects/${dramaEnrolment}/transition`,
+			{ data: { action: 'withdraw' } },
+		)
 		expect(res.status(), await res.text()).toBeLessThan(300)
 		const page = await signInAs(browser, learner)
 		await page.goto(TIMETABLE, { waitUntil: 'domcontentloaded' })
-		await expect(page.locator('.my-timetable__session', { hasText: name('Wiskunde') })).toHaveCount(1, { timeout: 30_000 })
-		await expect(page.locator('.my-timetable__session', { hasText: name('Drama') })).toHaveCount(0)
+		await expect(
+			page.locator('.my-timetable__session', { hasText: name('Wiskunde') }),
+		).toHaveCount(1, { timeout: 30_000 })
+		await expect(
+			page.locator('.my-timetable__session', { hasText: name('Drama') }),
+		).toHaveCount(0)
 		await page.context().close()
 	})
 })

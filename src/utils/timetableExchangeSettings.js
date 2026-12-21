@@ -1,4 +1,4 @@
-/**
+/*!
  * Pure helpers for the timetable and SWV exchange settings section and the
  * timetable import dialog (timetable-connection-and-import-screen).
  *

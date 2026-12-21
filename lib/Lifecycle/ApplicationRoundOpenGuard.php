@@ -91,6 +91,7 @@ class ApplicationRoundOpenGuard implements LifecycleGuardInterface {
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The signature is LifecycleGuardInterface's.
 	 */
+	#[\Override]
 	public function check(array $object, string $action, string $userId): GuardResult {
 		if ($this->roundState(object: $object) === self::OPEN) {
 			return GuardResult::allow();

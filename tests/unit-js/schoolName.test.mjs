@@ -49,5 +49,5 @@ test('the HR line names the school on every dashboard page, in Dutch', () => {
 test('the dashboard only reads the school for a role whose line names it', () => {
 	const source = read('src/views/LearniqDashboards.vue')
 	assert.match(source, /if \(roleLine\(this\.subtitleOfSchoolByRole, role\) === ''\) \{\s+return/)
-	assert.match(source, /soleSchoolName\(await this\.listObjects\('School', \{\}\)\)/)
+	assert.match(source, /soleSchoolName\(\s*await this\.listObjects\('School', \{\}\),?\s*\)/)
 })

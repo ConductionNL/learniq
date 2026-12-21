@@ -34,10 +34,9 @@ use OCA\Learniq\Kernel\Contracts\AssessmentAccessFactsInterface;
 use OCA\Learniq\Kernel\Contracts\DashboardRoleServiceInterface;
 use OCA\Learniq\Kernel\Contracts\LessonReleaseEvaluatorInterface;
 use OCA\Learniq\Support\FindOrNull;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use OCA\Learniq\Support\GuardedObjectLookup;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\AppFramework\Controller;
-use OCP\AppFramework\Db\MultipleObjectsReturnedException;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
@@ -45,7 +44,6 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
-use Throwable;
 
 /**
  * `GET /api/lessons/{lessonId}/release-status` and
@@ -55,6 +53,7 @@ use Throwable;
  */
 class LessonReleaseController extends Controller {
 	use FindOrNull;
+	use GuardedObjectLookup;
 
 	private const LEARNIQ_REGISTER = 'learniq';
 	private const LESSON_SCHEMA = 'lesson';
@@ -244,65 +243,6 @@ class LessonReleaseController extends Controller {
 	}//end resolveEnrolment()
 
 	/**
-	 * Resolve a Lesson/Assessment by UUID.
-	 *
-	 * @param string $id UUID of the object.
-	 * @param string $schema Schema slug.
-	 *
-	 * @return array<string, mixed>|null Null when no such object exists.
-	 *
-	 * @throws \OCP\AppFramework\Db\MultipleObjectsReturnedException When the id matches more than one object; LookupIntegrityMiddleware answers it.
-	 */
-	private function resolveObject(string $id, string $schema): ?array {
-		$object = $this->findOrNull(
-			find: fn () => $this->objectService->find(id: $id, options: new ObjectFindOptions(register: self::LEARNIQ_REGISTER, schema: $schema))
-		);
-		if ($object === null) {
-			return null;
-		}
-
-		return $this->toArray(object: $object);
-	}//end resolveObject()
-
-	/**
-	 * Normalise an ObjectService result (array or ObjectEntity) to a plain array.
-	 *
-	 * @param mixed $object The result row.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private function toArray($object): array {
-		if (is_array($object) === true) {
-			return $object;
-		}
-
-		return $object->jsonSerialize();
-	}//end toArray()
-
-	/**
-	 * The item, null when it does not exist, or a 502 when it could not be read.
-	 *
-	 * @param string $itemId     UUID of the Lesson or Assessment.
-	 * @param string $itemSchema 'lesson' or 'exam'.
-	 *
-	 * @return array<string, mixed>|JSONResponse|null
-	 *
-	 * @throws MultipleObjectsReturnedException When the id matches more than one object; LookupIntegrityMiddleware answers it.
-	 */
-	private function itemOrBadGateway(string $itemId, string $itemSchema): array|JSONResponse|null {
-		try {
-			return $this->resolveObject(id: $itemId, schema: $itemSchema);
-		} catch (MultipleObjectsReturnedException $exception) {
-			throw $exception;
-		} catch (Throwable) {
-			return new JSONResponse(
-				data: ['error' => 'Failed to resolve the requested item'],
-				statusCode: Http::STATUS_BAD_GATEWAY
-			);
-		}
-	}//end itemOrBadGateway()
-
-	/**
 	 * The item, or the 404 or 502 that answers for it.
 	 *
 	 * @param string $itemId     UUID of the Lesson or Assessment.
@@ -310,7 +250,7 @@ class LessonReleaseController extends Controller {
 	 *
 	 * @return array<string, mixed>|JSONResponse
 	 *
-	 * @throws MultipleObjectsReturnedException When the id matches more than one object; LookupIntegrityMiddleware answers it.
+	 * @throws \OCP\AppFramework\Db\MultipleObjectsReturnedException When the id matches more than one object; LookupIntegrityMiddleware answers it.
 	 */
 	private function itemOrError(string $itemId, string $itemSchema): array|JSONResponse {
 		$item = $this->itemOrBadGateway(itemId: $itemId, itemSchema: $itemSchema);

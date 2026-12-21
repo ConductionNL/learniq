@@ -75,6 +75,7 @@ class EmployerBookingProjection implements EmployerBookingProjectionInterface {
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-booking-tells-the-employer-what-still-waits-for-her
 	 */
+	#[\Override]
 	public function project(string $bookingId): ?array {
 		$booking = $this->one(schema: 'course-booking', id: $bookingId);
 		if ($booking === null) {
@@ -293,6 +294,7 @@ class EmployerBookingProjection implements EmployerBookingProjectionInterface {
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-booking-tells-the-employer-what-still-waits-for-her
 	 */
+	#[\Override]
 	public function many(string $schema, array $filters): array {
 		if (in_array('', $filters, true) === true) {
 			return [];

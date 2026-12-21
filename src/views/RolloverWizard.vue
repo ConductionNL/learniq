@@ -31,7 +31,9 @@
 					v-model="fromAcademicYear"
 					type="text"
 					placeholder="2025/2026" />
-				<label for="rollover-to">{{ t('learniq', 'To academic year') }}</label>
+				<label for="rollover-to">{{
+					t('learniq', 'To academic year')
+				}}</label>
 				<input
 					id="rollover-to"
 					v-model="toAcademicYear"
@@ -79,7 +81,9 @@
 								:options="actionOptions"
 								:inputLabel="t('learniq', 'Action')"
 								label="label"
-								@update:modelValue="m.action = $event ? $event.id : null" />
+								@update:modelValue="
+									m.action = $event ? $event.id : null
+								" />
 						</td>
 						<td>
 							<input
@@ -154,11 +158,7 @@ import {
 	NcNoteCard,
 	NcSelect,
 } from '@nextcloud/vue'
-import {
-	actionOptions,
-	executeRollover,
-	refusal,
-} from '../utils/rolloverWizard.js'
+import { actionOptions, executeRollover, refusal } from '../utils/rolloverWizard.js'
 
 /**
  * The plan id in a save answer, when the server names one.

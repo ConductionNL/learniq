@@ -23,7 +23,7 @@ const KEYS = {
 test('each counted label goes through n() in its component', () => {
 	for (const [key, file] of Object.entries(KEYS)) {
 		const [one, other] = key.slice(1, -1).split('_::_')
-		assert.ok(read(file).includes(`n('learniq', '${one}', '${other}'`), `${file} uses n() for ${other}`)
+		assert.ok(read(file).replace(/\(\s+/g, '(').replace(/,\s+/g, ', ').includes(`n('learniq', '${one}', '${other}'`), `${file} uses n() for ${other}`)
 	}
 	assert.doesNotMatch(read('src/views/ContactHoursReport.vue'), /t\('learniq', '\{attended\} of \{given\} hours'/)
 	assert.doesNotMatch(read('src/dialogs/EnrolmentWithdrawDialog.vue'), /t\('learniq', '\{done\} of \{total\} lessons completed'/)

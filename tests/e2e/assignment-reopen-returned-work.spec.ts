@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -10,6 +10,7 @@
  *
  * @spec openspec/specs/assignments/spec.md
  */
+
 import { expect, test } from './fixtures.ts'
 import { LiveFixtures } from './live-fixtures.ts'
 
@@ -74,12 +75,19 @@ test.describe('assignments: a teacher asks for returned work to be handed in aga
 	test('the teacher reopens a returned hand-in with a new date and it goes back to draft', async ({
 		loggedInPage: page,
 	}) => {
-		await page.goto(`${APP}/assignments/${assignmentId}`, { waitUntil: 'domcontentloaded' })
+		await page.goto(`${APP}/assignments/${assignmentId}`, {
+			waitUntil: 'domcontentloaded',
+		})
 		// The returned hand-in is the one of the first learner.
-		const row = page.getByTestId('cn-object-row').filter({ hasText: `ro-a-${run}` })
+		const row = page
+			.getByTestId('cn-object-row')
+			.filter({ hasText: `ro-a-${run}` })
 		await expect(row).toHaveCount(1, { timeout: 60_000 })
 		await row.getByTestId('cn-row-actions').getByRole('button').first().click()
-		await page.getByRole('menuitem', { name: 'Ask to hand in again' }).filter({ visible: true }).click()
+		await page
+			.getByRole('menuitem', { name: 'Ask to hand in again' })
+			.filter({ visible: true })
+			.click()
 
 		const dialog = page.getByTestId('submission-reopen-dialog')
 		await expect(dialog).toBeVisible()
@@ -96,6 +104,8 @@ test.describe('assignments: a teacher asks for returned work to be handed in aga
 		expect(reopened.lifecycle).toBe('draft')
 		expect(String(reopened.resubmissionDueAt)).toMatch(/^2099-06-01/)
 		// The other hand-in stays as it was.
-		expect((await fx.read('submission', submittedId)).lifecycle).toBe('submitted')
+		expect((await fx.read('submission', submittedId)).lifecycle).toBe(
+			'submitted',
+		)
 	})
 })

@@ -106,6 +106,7 @@ class ReportCardPdfAttacher implements ReportCardPdfAttacherInterface {
 	 *
 	 * @spec openspec/specs/report-card/spec.md#requirement-the-rendered-pdf-is-a-file-on-the-report-card
 	 */
+	#[\Override]
 	public function attach(ObjectEntity $reportCard): ?string {
 		$card = $reportCard->getObject();
 		$ref  = (string) ($card['docudeskDocumentRef'] ?? '');

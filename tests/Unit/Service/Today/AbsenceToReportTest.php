@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace OCA\Learniq\Tests\Unit\Service\Today;
 
 use DateTimeZone;
+use OCA\Learniq\Service\Today\AbsenceReportRule;
 use OCA\Learniq\Service\Today\AbsenceToReport;
 use OCP\IL10N;
 use PHPUnit\Framework\TestCase;
@@ -185,6 +186,19 @@ class AbsenceToReportTest extends TestCase {
 		self::assertFalse(condition: AbsenceToReport::toReport(flag: self::flag(id: 'f', learner: 'f', hours: 20.0, kind: 'attendance-requirement')));
 		self::assertFalse(condition: AbsenceToReport::toReport(flag: ['learnerId' => 'g', 'lifecycle' => 'open']));
 	}//end testWhichFlagsAreToReport()
+
+	/**
+	 * The rule instance answers what the static check answers, and the statutory limit is the same one.
+	 *
+	 * @return void
+	 */
+	public function testTheRuleInstanceAgreesWithTheStaticCheck(): void {
+		$rule = new AbsenceReportRule();
+		self::assertTrue(condition: $rule->toReport(flag: self::flag(id: 'a', learner: 'a', hours: 16.0)));
+		self::assertFalse(condition: $rule->toReport(flag: self::flag(id: 'b', learner: 'b', hours: 15.9)));
+		self::assertFalse(condition: $rule->toReport(flag: self::flag(id: 'e', learner: 'e', hours: 20.0, lifecycle: 'resolved')));
+		self::assertSame(expected: AbsenceReportRule::STATUTORY_HOURS, actual: AbsenceToReport::STATUTORY_HOURS);
+	}//end testTheRuleInstanceAgreesWithTheStaticCheck()
 
 	/**
 	 * A pupil without a known name or mentor still gets a row; nothing to report reads no rows.

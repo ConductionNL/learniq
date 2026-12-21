@@ -67,6 +67,7 @@ class EmployerBookingSteps implements EmployerBookingStepsInterface {
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-booking-tells-the-employer-what-still-waits-for-her
 	 */
+	#[\Override]
 	public function forBooking(string $bookingId): array {
 		try {
 			$booking = $this->rows->one(schema: 'course-booking', id: $bookingId);

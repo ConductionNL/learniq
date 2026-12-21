@@ -52,26 +52,43 @@
 		<!-- Cohort view (?cohortId=): where the group is thin -->
 		<template v-else-if="cohortId">
 			<CnDetailCard
-				:title="t('learniq', 'Skills gap of {cohort}', { cohort: cohortName })"
+				:title="
+					t('learniq', 'Skills gap of {cohort}', { cohort: cohortName })
+				"
 				class="skills-gap-dashboard__section skills-gap-dashboard__cohort">
 				<div
 					v-if="cohortRows.length === 0"
 					class="skills-gap-dashboard__empty"
 					role="status">
-					<span>{{ t('learniq', 'The programme of this cohort requires no competencies.') }}</span>
+					<span>{{
+						t(
+							'learniq',
+							'The programme of this cohort requires no competencies.',
+						)
+					}}</span>
 				</div>
 				<ul v-else class="skills-gap-dashboard__list">
 					<li
 						v-for="row in cohortRows"
 						:key="row.id"
 						class="skills-gap-dashboard__item">
-						<span class="skills-gap-dashboard__item-code">{{ row.code }}</span>
-						<span class="skills-gap-dashboard__item-title">{{ row.title }}</span>
+						<span class="skills-gap-dashboard__item-code">{{
+							row.code
+						}}</span>
+						<span class="skills-gap-dashboard__item-title">{{
+							row.title
+						}}</span>
 						<span class="skills-gap-dashboard__count">{{
-							n('learniq', '{below} of {total} learner below the target level', '{below} of {total} learners below the target level', row.total, {
-								below: row.below,
-								total: row.total,
-							})
+							n(
+								'learniq',
+								'{below} of {total} learner below the target level',
+								'{below} of {total} learners below the target level',
+								row.total,
+								{
+									below: row.below,
+									total: row.total,
+								},
+							)
 						}}</span>
 					</li>
 				</ul>
@@ -293,21 +310,36 @@ export default {
 				}
 
 				this.cohortName = cohort.name ?? ''
-				const learnerIds = [...new Set((cohort.learnerIds ?? []).filter(Boolean))]
-				const programme = await this.fetchObject('Programme', cohort.programmeId)
-				const requiredIds = new Set((programme?.requiredCompetencyIds ?? []).filter(Boolean))
+				const learnerIds = [
+					...new Set((cohort.learnerIds ?? []).filter(Boolean)),
+				]
+				const programme = await this.fetchObject(
+					'Programme',
+					cohort.programmeId,
+				)
+				const requiredIds = new Set(
+					(programme?.requiredCompetencyIds ?? []).filter(Boolean),
+				)
 
-				const [competencies, frameworks, attainmentLists] = await Promise.all([
-					this.fetchCollection('Competency', { limit: 500 }),
-					this.fetchCollection('competency-framework', { limit: 200 }),
-					Promise.all(
-						learnerIds.map((learnerId) => this.fetchCollection('competency-attainment', { learnerId, limit: 200 })),
-					),
-				])
+				const [competencies, frameworks, attainmentLists] =
+					await Promise.all([
+						this.fetchCollection('Competency', { limit: 500 }),
+						this.fetchCollection('competency-framework', { limit: 200 }),
+						Promise.all(
+							learnerIds.map((learnerId) =>
+								this.fetchCollection('competency-attainment', {
+									learnerId,
+									limit: 200,
+								}),
+							),
+						),
+					])
 
 				this.cohortRows = cohortSkillsGap({
 					learnerIds,
-					competencies: competencies.filter((c) => requiredIds.has(c.id ?? c.uuid)),
+					competencies: competencies.filter((c) =>
+						requiredIds.has(c.id ?? c.uuid),
+					),
 					attainments: attainmentLists.flat(),
 					frameworks,
 				})

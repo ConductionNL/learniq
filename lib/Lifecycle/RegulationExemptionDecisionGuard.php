@@ -48,6 +48,7 @@ class RegulationExemptionDecisionGuard implements LifecycleTransitionGuardInterf
 	 *
 	 * @return array<int, string>
 	 */
+	#[\Override]
 	protected function storedOwnershipFields(): array {
 		return ['requestedBy'];
 	}//end storedOwnershipFields()
@@ -84,6 +85,7 @@ class RegulationExemptionDecisionGuard implements LifecycleTransitionGuardInterf
 	 * @spec openspec/changes/compliance-exemption-record/specs/compliance-exemptions/spec.md#scenario-grant-without-a-rationale-is-refused
 	 * @spec openspec/changes/compliance-exemption-record/specs/compliance-exemptions/spec.md#scenario-a-requester-cannot-grant-their-own-request
 	 */
+	#[\Override]
 	public function check(array $object, string $action, string $userId): GuardResult {
 		if ($userId === '') {
 			return GuardResult::deny('Sign in to decide on an exemption.');

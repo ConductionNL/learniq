@@ -243,9 +243,32 @@ class ExchangeControllersTest extends TestCase {
 	}//end testAnOsoRequestForOneLearner()
 
 	/**
+	 * A refused review save answers 500 with the job id, not a framework error.
+	 *
+	 * @spec openspec/specs/data-exchange/spec.md#requirement-learniq-asks-integriq-to-carry-an-exchange
+	 *
+	 * @return void
+	 */
+	public function testAReviewThatCannotBeSavedKeepsTheJobId(): void {
+		$this->params = ['target' => 'oso', 'learnerId' => 'pupil-1'];
+		$integriq = $this->createMock(IntegriqExchangeClient::class);
+		$integriq->method('requestJob')->willReturn('job-9');
+		$objects = $this->createMock(ObjectService::class);
+		$objects->expects($this->once())->method('saveObject')->willThrowException(new \Exception('Validation failed'));
+
+		$response = $this->requestController($integriq, $objects)->create();
+
+		$this->assertSame(Http::STATUS_INTERNAL_SERVER_ERROR, $response->getStatus());
+		$this->assertSame('job-9', $response->getData()['jobId']);
+		$this->assertStringNotContainsString('Validation failed', $response->getData()['error']);
+	}//end testAReviewThatCannotBeSavedKeepsTheJobId()
+
+	/**
 	 * Unknown target, integriq absent, integriq refusing.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/data-exchange/spec.md#scenario-integriq-is-not-installed
 	 */
 	public function testTheRequestRouteAnswersFailures(): void {
 		$this->params = ['target' => 'fax'];
@@ -254,7 +277,9 @@ class ExchangeControllersTest extends TestCase {
 		$this->params = ['target' => 'bron-rod'];
 		$absent = $this->createMock(IntegriqExchangeClient::class);
 		$absent->method('requestJob')->willThrowException(new IntegriqUnavailableException('Integriq is not installed.'));
-		$this->assertSame(Http::STATUS_SERVICE_UNAVAILABLE, $this->requestController($absent)->create()->getStatus());
+		$unavailable = $this->requestController($absent)->create();
+		$this->assertSame(Http::STATUS_SERVICE_UNAVAILABLE, $unavailable->getStatus());
+		$this->assertSame(['error' => 'Integriq is not installed.'], $unavailable->getData(), 'the answer says integriq is needed');
 
 		$refusing = $this->createMock(IntegriqExchangeClient::class);
 		$refusing->method('requestJob')->willThrowException(new ExchangeRequestRefusedException('mapping-missing', 'No mapping.'));

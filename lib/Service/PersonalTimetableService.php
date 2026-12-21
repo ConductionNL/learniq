@@ -110,6 +110,7 @@ class PersonalTimetableService implements PersonalTimetableServiceInterface {
 	 *
 	 * @spec openspec/specs/personal-timetable/spec.md#requirement-a-signed-in-user-can-see-their-own-upcoming-sessions
 	 */
+	#[\Override]
 	public function forUser(string $uid, string $windowFrom, string $windowTo): array {
 		$taughtCohortIds = [];
 		$electiveCourseIds = [];
@@ -226,6 +227,7 @@ class PersonalTimetableService implements PersonalTimetableServiceInterface {
 	 *
 	 * @spec openspec/specs/personal-timetable/spec.md#requirement-a-signed-in-user-can-see-their-own-upcoming-sessions
 	 */
+	#[\Override]
 	public function preloadRooms(array $sessions): array {
 		$roomIds = [];
 		foreach ($sessions as $session) {
@@ -364,6 +366,7 @@ class PersonalTimetableService implements PersonalTimetableServiceInterface {
 	 *
 	 * @spec openspec/specs/personal-timetable/spec.md#requirement-a-teacher-reads-her-week-as-day-columns-and-lesson-hours
 	 */
+	#[\Override]
 	public function mentorClasses(string $uid): array {
 		try {
 			$rows = $this->objectService->findAll(

@@ -52,7 +52,7 @@ use DateTimeImmutable;
 use DateTimeInterface;
 use DateTimeZone;
 use OCA\Learniq\Kernel\AppIdentity;
-use OCA\Learniq\Kernel\Contracts\LearningRecordExportSigningServiceInterface;
+use OCA\Learniq\Kernel\Contracts\LearningRecordExportSigningInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
@@ -125,7 +125,7 @@ class LearningRecordShareVerifyController extends Controller {
 	 *
 	 * @param IRequest $request HTTP request.
 	 * @param ObjectService $objectService OR object read/update service.
-	 * @param LearningRecordExportSigningServiceInterface $signingService JWS verification.
+	 * @param LearningRecordExportSigningInterface $signingService JWS verification.
 	 * @param IRootFolder $rootFolder NC root folder for reading the bundle file.
 	 * @param IThrottler $throttler Bruteforce throttler for failed verification attempts.
 	 * @param LoggerInterface $logger Logger.
@@ -135,7 +135,7 @@ class LearningRecordShareVerifyController extends Controller {
 	public function __construct(
 		IRequest $request,
 		private readonly ObjectService $objectService,
-		private readonly LearningRecordExportSigningServiceInterface $signingService,
+		private readonly LearningRecordExportSigningInterface $signingService,
 		private readonly IRootFolder $rootFolder,
 		private readonly IThrottler $throttler,
 		private readonly LoggerInterface $logger,

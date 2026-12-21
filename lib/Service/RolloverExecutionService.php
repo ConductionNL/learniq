@@ -111,6 +111,7 @@ class RolloverExecutionService implements RolloverExecutionServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-15-school-year-rollover/tasks.md
 	 */
+	#[\Override]
 	public function execute(array $plan): array {
 		$mappings = (array)($plan['mappings'] ?? []);
 		$context = [

@@ -34,8 +34,6 @@ declare(strict_types=1);
 
 namespace OCA\Learniq\Service;
 
-use DateTimeImmutable;
-use DateTimeInterface;
 use OCA\Learniq\Exception\XapiRequestException;
 use OCA\Learniq\Kernel\Contracts\XapiDocumentStoreInterface;
 use OCA\Learniq\Support\ObjectRow;
@@ -137,6 +135,7 @@ class XapiDocumentStore implements XapiDocumentStoreInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-09-30-cmi5-xapi-lrs-ingest/tasks.md#8-xapi-state-and-agent-profile
 	 */
+	#[\Override]
 	public function get(array $key): ?array {
 		$row = $this->findRow(key: $key);
 		if ($row === null) {
@@ -158,6 +157,7 @@ class XapiDocumentStore implements XapiDocumentStoreInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-09-30-cmi5-xapi-lrs-ingest/tasks.md#8-xapi-state-and-agent-profile
 	 */
+	#[\Override]
 	public function put(array $key, string $contents, string $contentType, array $context): string {
 		$row = $this->row(key: $key, contents: $contents, contentType: $contentType, context: $context);
 		$this->objectService->saveObject(
@@ -185,6 +185,7 @@ class XapiDocumentStore implements XapiDocumentStoreInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-09-30-cmi5-xapi-lrs-ingest/tasks.md#8-xapi-state-and-agent-profile
 	 */
+	#[\Override]
 	public function merge(array $key, string $contents, array $context): string {
 		$posted = $this->codec->jsonObject(contents: $contents);
 		if ($posted === null) {
@@ -218,6 +219,7 @@ class XapiDocumentStore implements XapiDocumentStoreInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-09-30-cmi5-xapi-lrs-ingest/tasks.md#8-xapi-state-and-agent-profile
 	 */
+	#[\Override]
 	public function delete(array $key): void {
 		if ($this->findRow(key: $key) === null) {
 			return;
@@ -243,6 +245,7 @@ class XapiDocumentStore implements XapiDocumentStoreInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-09-30-cmi5-xapi-lrs-ingest/tasks.md#8-xapi-state-and-agent-profile
 	 */
+	#[\Override]
 	public function listIds(array $key, string $since): array {
 		$after = null;
 		if ($since !== '') {
@@ -271,6 +274,7 @@ class XapiDocumentStore implements XapiDocumentStoreInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-09-30-cmi5-xapi-lrs-ingest/tasks.md#8-xapi-state-and-agent-profile
 	 */
+	#[\Override]
 	public function deleteAll(array $key): void {
 		foreach ($this->rowsUnder(key: $key) as $row) {
 			$this->objectService->deleteObject(
@@ -400,7 +404,7 @@ class XapiDocumentStore implements XapiDocumentStoreInterface {
 			'contentEncoding'   => $stored['contentEncoding'],
 			'contentType'       => $contentType,
 			'etag'              => $this->codec->etag(contents: $contents),
-			'updated'           => (new DateTimeImmutable())->format(DateTimeInterface::ATOM),
+			'updated'           => date(DATE_ATOM),
 			'verified_actor_id' => $key['actorId'],
 			'tenant_id'         => $key['tenantId'],
 		];
@@ -438,11 +442,12 @@ class XapiDocumentStore implements XapiDocumentStoreInterface {
 	 * @return int The Unix time, or 0 when it cannot be parsed.
 	 */
 	private function timestamp(string $value): int {
-		try {
-			return (new DateTimeImmutable($value))->getTimestamp();
-		} catch (Throwable $e) {
+		$parsed = strtotime($value);
+		if ($parsed === false) {
 			return 0;
 		}
+
+		return $parsed;
 	}//end timestamp()
 
 	/**

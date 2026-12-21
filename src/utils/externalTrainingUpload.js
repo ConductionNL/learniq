@@ -185,7 +185,15 @@ function readPlainChar(run) {
  */
 export function parseCsv(text) {
 	const source = String(text ?? '').replace(/^\uFEFF/, '')
-	const run = { source, delimiter: csvDelimiter(source), rows: [], row: [], cell: '', quoted: false, at: 0 }
+	const run = {
+		source,
+		delimiter: csvDelimiter(source),
+		rows: [],
+		row: [],
+		cell: '',
+		quoted: false,
+		at: 0,
+	}
 	for (; run.at < source.length; run.at++) {
 		if (run.quoted) {
 			readQuotedChar(run)
@@ -217,9 +225,9 @@ export function rowsByColumns(text, { columns, required }) {
 		return columns.find((column) => column.aliases.includes(normal))?.key ?? null
 	})
 
-	const missing = required.filter((key) => !keys.includes(key)).map(
-		(key) => columns.find((column) => column.key === key).heading,
-	)
+	const missing = required
+		.filter((key) => !keys.includes(key))
+		.map((key) => columns.find((column) => column.key === key).heading)
 	const ignored = header.filter(
 		(heading, index) => keys[index] === null && heading.trim() !== '',
 	)
@@ -246,7 +254,10 @@ export function rowsByColumns(text, { columns, required }) {
  * @spec openspec/changes/compliance-external-training-spreadsheet-upload/specs/external-training-upload/spec.md#requirement-spreadsheet-import-of-external-training
  */
 export function rowsFromCsv(text) {
-	const { rows, missing, ignored } = rowsByColumns(text, { columns: COLUMNS, required: REQUIRED })
+	const { rows, missing, ignored } = rowsByColumns(text, {
+		columns: COLUMNS,
+		required: REQUIRED,
+	})
 	return { rows, missing, ignored }
 }
 

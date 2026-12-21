@@ -91,6 +91,7 @@ class CredentialRenewalListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/certification/spec.md#scenario-auto-enrol-on-credential-expiry
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if (($event instanceof ObjectTransitionedEvent) === false) {
 			return;

@@ -138,6 +138,7 @@ class GuardianPortalInvitation implements GuardianPortalInvitationInterface {
 	 * @spec openspec/changes/portal-guardian-invitation-mail/specs/portal-identity/spec.md
 	 * @spec openspec/changes/portal-guardian-invitation-letter/specs/portal-identity/spec.md
 	 */
+	#[\Override]
 	public function invite(string $guardianRef, string $email, string $organisation, string $channel=self::CHANNEL_MAIL, string $issuedBy=''): array {
 		$request = new GuardianInvitationRequest();
 		$request->guardianRef = $guardianRef;

@@ -91,12 +91,7 @@
 
 <script>
 import { CnDialog, useObjectStore } from '@conduction/nextcloud-vue'
-import {
-	NcButton,
-	NcNoteCard,
-	NcSelect,
-	NcTextField,
-} from '@nextcloud/vue'
+import { NcButton, NcNoteCard, NcSelect, NcTextField } from '@nextcloud/vue'
 import {
 	limitationsFor,
 	needsLimitation,

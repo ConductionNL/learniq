@@ -182,8 +182,20 @@ final class GroupDayToday {
 		$change  = $lesson['change'];
 		$cohort  = (array)($group['cohort'] ?? []);
 		$id      = self::idOf(row: $session);
-		$hour    = LessonsToday::hourOf(session: $session);
-		$title   = $this->titleOf(lesson: $lesson, cohort: $cohort, several: $several);
+		$hour    = (new LessonFacts())->hourOf(session: $session);
+		$subject = trim((string)($session['title'] ?? ''));
+		$room    = trim((string)($session['location'] ?? ''));
+
+		$title = $subject;
+		if ($change === 'room' && $room !== '') {
+			$title = $this->l10n->t('%1$s in %2$s', [$subject, $room]);
+		} else if ($lesson['hers'] === true && $change !== 'cancelled') {
+			$title = $this->l10n->t('%1$s, with you', [$subject]);
+		}
+
+		if ($several === true && (string)($cohort['name'] ?? '') !== '') {
+			$title .= ' · ' . (string)$cohort['name'];
+		}
 
 		$marks  = (array)(((array)($group['marks'] ?? []))[$id] ?? []);
 		$pupils = count((array)($cohort['learnerIds'] ?? []));
@@ -204,36 +216,6 @@ final class GroupDayToday {
 			'cohortId'   => self::idOf(row: $cohort),
 		];
 	}//end row()
-
-	/**
-	 * The lesson's title: its subject, with the room when it moved, "with you" when the reader teaches it,
-	 * and the group's name when the reader mentors several groups.
-	 *
-	 * @param array<string, mixed> $lesson The lesson: `{session, group, change, hers}`.
-	 * @param array<string, mixed> $cohort The group's cohort.
-	 * @param bool                 $several Whether the reader mentors more than one group.
-	 *
-	 * @return string
-	 */
-	private function titleOf(array $lesson, array $cohort, bool $several): string {
-		$session = $lesson['session'];
-		$change  = $lesson['change'];
-		$subject = trim((string)($session['title'] ?? ''));
-		$room    = trim((string)($session['location'] ?? ''));
-
-		$title = $subject;
-		if ($change === 'room' && $room !== '') {
-			$title = $this->l10n->t('%1$s in %2$s', [$subject, $room]);
-		} else if ($lesson['hers'] === true && $change !== 'cancelled') {
-			$title = $this->l10n->t('%1$s, with you', [$subject]);
-		}
-
-		if ($several === true && (string)($cohort['name'] ?? '') !== '') {
-			$title .= ' · ' . (string)$cohort['name'];
-		}
-
-		return $title;
-	}//end titleOf()
 
 	/**
 	 * The line under the lesson: why it changed, what its register says, else its room and the group's size.
@@ -296,7 +278,7 @@ final class GroupDayToday {
 	 * @spec openspec/specs/dashboard/spec.md#requirement-a-mentors-today-lists-what-happens-in-her-mentor-groups-lessons-today
 	 */
 	public function registerLine(array $marks, array $profiles): string {
-		$tally = LessonsToday::tally(marks: $marks);
+		$tally = (new LessonFacts())->tally(marks: $marks);
 		if ($tally['marks'] === 0) {
 			return '';
 		}

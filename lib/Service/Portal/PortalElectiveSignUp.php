@@ -112,6 +112,7 @@ class PortalElectiveSignUp implements PortalElectiveSignUpInterface {
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-pupil-reads-her-schools-open-support-lessons-and-signs-herself-up
 	 */
+	#[\Override]
 	public function signUp(PortalLearner $learner, string $offerId, ?DateTimeImmutable $now=null): PortalOutcome {
 		$now = ($now ?? new DateTimeImmutable());
 		$offer = $this->visibleOffer(learner: $learner, offerId: $offerId);
@@ -142,6 +143,7 @@ class PortalElectiveSignUp implements PortalElectiveSignUpInterface {
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-pupil-signs-up-for-one-lesson-of-a-support-lesson
 	 */
+	#[\Override]
 	public function signUpForLesson(PortalLearner $learner, string $lessonId, ?DateTimeImmutable $now=null): PortalOutcome {
 		$now = ($now ?? new DateTimeImmutable());
 		$row = $this->lessonRows->find(lessonId: $lessonId);
@@ -251,6 +253,7 @@ class PortalElectiveSignUp implements PortalElectiveSignUpInterface {
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-pupil-reads-her-schools-open-support-lessons-and-signs-herself-up
 	 */
+	#[\Override]
 	public function message(string $reason, ?IUser $user): string {
 		$l10n = $this->l10nFactory->get(AppIdentity::APP_ID, $this->l10nFactory->getUserLanguage($user));
 

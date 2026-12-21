@@ -84,6 +84,7 @@ class OpeningHoursSettings implements OpeningHoursSettingsInterface {
 	 *
 	 * @spec openspec/specs/school-structure/spec.md#requirement-a-planner-sees-how-well-rooms-are-used
 	 */
+	#[\Override]
 	public function get(): array {
 		$decoded = json_decode($this->appConfig->getValueString(AppIdentity::APP_ID, self::CONFIG_KEY, ''), true);
 		if (is_array($decoded) === false || $this->validate(value: $decoded) !== null) {
@@ -102,6 +103,7 @@ class OpeningHoursSettings implements OpeningHoursSettingsInterface {
 	 *
 	 * @spec openspec/specs/school-structure/spec.md#requirement-a-planner-sees-how-well-rooms-are-used
 	 */
+	#[\Override]
 	public function validate(mixed $value): ?string {
 		if (is_array($value) === false || is_array($value['weekdays'] ?? null) === false) {
 			return 'The opening hours need a value per weekday.';
@@ -135,6 +137,7 @@ class OpeningHoursSettings implements OpeningHoursSettingsInterface {
 	 *
 	 * @spec openspec/specs/school-structure/spec.md#requirement-a-planner-sees-how-well-rooms-are-used
 	 */
+	#[\Override]
 	public function save(array $value): array {
 		$clean = $this->clean(value: $value);
 		$this->appConfig->setValueString(AppIdentity::APP_ID, self::CONFIG_KEY, (string)json_encode($clean));

@@ -221,6 +221,8 @@ class MigrateDataSubjectRequestsToOpenRegisterTest extends TestCase {
 	 * A request becomes a case with the mapped type, status and dates.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/avg-verwerkingsregister/spec.md#scenario-a-completed-deletion-request-is-moved
 	 */
 	public function testARequestBecomesAnOpenRegisterCase(): void {
 		$this->rows['learniq/data-subject-request'] = [$this->request(id: 'dsr-1')];
@@ -274,6 +276,8 @@ class MigrateDataSubjectRequestsToOpenRegisterTest extends TestCase {
 	 * A second run moves nothing twice.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/avg-verwerkingsregister/spec.md#scenario-a-second-upgrade-does-not-duplicate-cases
 	 */
 	public function testASecondRunMovesNothingTwice(): void {
 		$this->rows['learniq/data-subject-request'] = [$this->request(id: 'dsr-1'), $this->request(id: 'dsr-2')];

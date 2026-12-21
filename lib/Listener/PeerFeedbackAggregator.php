@@ -96,6 +96,7 @@ class PeerFeedbackAggregator implements IEventListener {
 	 *
 	 * @spec openspec/specs/assignments/spec.md#scenario-a-teacher-releases-a-submitted-peerreview
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if (($event instanceof ObjectTransitionedEvent) === false) {
 			return;
@@ -136,61 +137,55 @@ class PeerFeedbackAggregator implements IEventListener {
 	 */
 	private function recomputeSummary(string $submissionId, string $assignmentId): void {
 		$released = $this->fetchReleasedReviews(submissionId: $submissionId);
+
+		$feedbackItems = [];
+		$scores = [];
+
+		foreach ($released as $review) {
+			$totalScore = $review['totalScore'] ?? null;
+			if (is_numeric($totalScore) === true) {
+				$scores[] = (float)$totalScore;
+			}
+
+			// Only what the reviewer said, never who said it: the learner
+			// reads this row, so no reviewer or PeerReview id goes in.
+			$feedbackItems[] = [
+				'comments' => $review['comments'] ?? null,
+				'rubricScores' => $review['rubricScores'] ?? [],
+			];
+		}
+
+		$averageScore = null;
+		if (empty($scores) === false) {
+			$averageScore = (float)array_sum($scores) / (float)count($scores);
+		}
+
 		$existing = $this->fetchExistingSummary(submissionId: $submissionId);
 		$submission = $this->fetchObject(id: $submissionId, schema: self::SUBMISSION_SCHEMA);
-		$fields = [
-			'submissionId' => $submissionId,
-			'assignmentId' => $assignmentId,
-			'learnerIds' => $this->learnerIdsOf(submission: $submission),
-			'reviewCount' => count($released),
-			'averageScore' => $this->averageScoreOf(reviews: $released),
-			'feedbackItems' => $this->feedbackItemsOf(reviews: $released),
-			'lastComputedAt' => DateTimeImmutable::createFromMutable($this->timeFactory->getDateTime())->format(\DATE_ATOM),
-			'tenant_id' => $existing['tenant_id'] ?? ($this->tenantIdOf(submission: $submission) ?? ''),
-		];
-		$target = new ObjectFindTarget(register: self::LEARNIQ_REGISTER, schema: self::PEER_FEEDBACK_SUMMARY_SCHEMA);
-		$this->objectService->saveObject(object: array_merge($existing ?? [], $fields), options: new ObjectSaveOptions(target: $target));
+
+		$data = array_merge(
+			$existing ?? [],
+			[
+				'submissionId' => $submissionId,
+				'assignmentId' => $assignmentId,
+				'learnerIds' => $this->learnerIdsOf(submission: $submission),
+				'reviewCount' => count($released),
+				'averageScore' => $averageScore,
+				'feedbackItems' => $feedbackItems,
+				'lastComputedAt' => DateTimeImmutable::createFromMutable($this->timeFactory->getDateTime())->format(\DATE_ATOM),
+				'tenant_id' => $existing['tenant_id'] ?? ($this->tenantIdOf(submission: $submission) ?? ''),
+			]
+		);
+
+		$this->objectService->saveObject(
+			object: $data,
+			options: new ObjectSaveOptions(target: new ObjectFindTarget(
+					register: self::LEARNIQ_REGISTER,
+					schema: self::PEER_FEEDBACK_SUMMARY_SCHEMA
+				))
+		);
 
 	}//end recomputeSummary()
-
-	/**
-	 * The mean of the released reviews' numeric totalScore, or null when none has one.
-	 *
-	 * @param array<int,array<string,mixed>> $reviews The released PeerReviews.
-	 *
-	 * @return float|null
-	 *
-	 * @spec openspec/specs/assignments/spec.md#requirement-a-learner-reads-the-feedback-summary-of-their-own-submission-with-reviewers-anonymised
-	 */
-	private function averageScoreOf(array $reviews): ?float {
-		$scores = array_map('floatval', array_filter(array_column($reviews, 'totalScore'), 'is_numeric'));
-		if ($scores === []) {
-			return null;
-		}
-
-		return (float) array_sum($scores) / (float) count($scores);
-
-	}//end averageScoreOf()
-
-	/**
-	 * What each reviewer said, never who said it: the learner reads these rows,
-	 * so no reviewer or PeerReview id goes in.
-	 *
-	 * @param array<int,array<string,mixed>> $reviews The released PeerReviews.
-	 *
-	 * @return list<array{comments: mixed, rubricScores: mixed}>
-	 *
-	 * @spec openspec/specs/assignments/spec.md#scenario-blind-and-double-blind-hide-reviewer-identity-in-the-feedback-summary
-	 */
-	private function feedbackItemsOf(array $reviews): array {
-		$items = [];
-		foreach ($reviews as $review) {
-			$items[] = ['comments' => $review['comments'] ?? null, 'rubricScores' => $review['rubricScores'] ?? []];
-		}
-
-		return $items;
-
-	}//end feedbackItemsOf()
 
 	/**
 	 * The Submission's learner user ids, the people the summary's read rule
@@ -226,8 +221,16 @@ class PeerFeedbackAggregator implements IEventListener {
 	 * @return array<int,array<string,mixed>>
 	 */
 	private function fetchReleasedReviews(string $submissionId): array {
-		$filters = ['register' => self::LEARNIQ_REGISTER, 'schema' => self::PEER_REVIEW_SCHEMA, 'submissionId' => $submissionId, 'lifecycle' => 'released'];
-		$results = $this->objectService->findAll(['filters' => $filters]);
+		$results = $this->objectService->findAll(
+			[
+				'filters' => [
+					'register' => self::LEARNIQ_REGISTER,
+					'schema' => self::PEER_REVIEW_SCHEMA,
+					'submissionId' => $submissionId,
+					'lifecycle' => 'released',
+				],
+			]
+		);
 
 		$reviews = [];
 		foreach ($results as $result) {
@@ -245,8 +248,16 @@ class PeerFeedbackAggregator implements IEventListener {
 	 * @return array<string,mixed>|null
 	 */
 	private function fetchExistingSummary(string $submissionId): ?array {
-		$filters = ['register' => self::LEARNIQ_REGISTER, 'schema' => self::PEER_FEEDBACK_SUMMARY_SCHEMA, 'submissionId' => $submissionId];
-		$results = $this->objectService->findAll(['filters' => $filters, 'limit' => 1]);
+		$results = $this->objectService->findAll(
+			[
+				'filters' => [
+					'register' => self::LEARNIQ_REGISTER,
+					'schema' => self::PEER_FEEDBACK_SUMMARY_SCHEMA,
+					'submissionId' => $submissionId,
+				],
+				'limit' => 1,
+			]
+		);
 
 		if (empty($results) === true) {
 			return null;

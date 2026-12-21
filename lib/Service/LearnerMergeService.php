@@ -149,6 +149,7 @@ class LearnerMergeService implements LearnerMergeServiceInterface {
 	 *
 	 * @spec openspec/parity/capabilities.json#gov-merge-duplicate-accounts
 	 */
+	#[\Override]
 	public function refusalReason(array $profile): ?string {
 		$targetId = (string)($profile['mergedInto'] ?? '');
 		$reason = self::targetRefusal(targetId: $targetId, ownId: $this->profileId(profile: $profile));
@@ -219,6 +220,7 @@ class LearnerMergeService implements LearnerMergeServiceInterface {
 	 *
 	 * @spec openspec/parity/capabilities.json#gov-merge-duplicate-accounts
 	 */
+	#[\Override]
 	public function moveRecords(array $merged): int {
 		$survivor = $this->loadProfile(id: (string)($merged['mergedInto'] ?? ''));
 		if ($survivor === null) {

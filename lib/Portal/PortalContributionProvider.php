@@ -573,18 +573,19 @@ class PortalContributionProvider {
 	 */
 	private function studentContribution(): array {
 		$site = new StudentPortalPages();
+		$bpv  = new StudentBpvPages();
 		$own  = new StudentPortalCollections();
 		$booking = new StudentSelfBooking();
 		$collections = array_merge(
 			$own->studentResultCollections(),
-			$own->studentActivityCollections(site: $site),
+			$own->studentActivityCollections(bpv: $bpv),
 			[$own->studentTestsCollection(), $site->homeworkCollection(), $site->attendanceSummaryCollection(), $site->sessionsCollection()],
 			[$own->studentOwnSchoolCollection(), (new StudentSubjectPage())->collection()],
 			$booking->electiveCollections(),
 			$booking->conferenceCollections()
 		);
 		$actions = array_merge(
-			$this->studentActions(site: $site),
+			$this->studentActions(bpv: $bpv),
 			$this->studentTestActions(),
 			[$this->handInAction()],
 			(new CatalogueFlowActions())->actions(),
@@ -694,20 +695,20 @@ class PortalContributionProvider {
 	 * learners and tenant a portal create cannot send are stamped by
 	 * `SubmissionOwnerStamp` from the pupil's LearnerProfile.
 	 *
-	 * @param StudentPortalPages $site The pupil's own declarations.
+	 * @param StudentBpvPages $bpv The pupil's BPV declarations.
 	 *
 	 * @return array<int, array<string, mixed>> Student create-actions.
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-pupil-hands-in-work-through-the-portal-with-a-real-file-req-pcon-007
 	 */
-	private function studentActions(StudentPortalPages $site): array {
+	private function studentActions(StudentBpvPages $bpv): array {
 		return [
 			$this->submissionAction(),
 			// Between them, in the order her pages read (internship-hours).
-			$site->hourWeekAction(),
+			$bpv->hourWeekAction(),
 			// One day at a time from her phone (bpv-hours-per-day).
-			$site->hourDayAction(),
+			$bpv->hourDayAction(),
 			// "Nu invullen" on her work processes (guardian-tasks-per-child-and-self-assessment).
 			(new StudentSelfAssessment())->action(),
 			$this->absenceAction(),

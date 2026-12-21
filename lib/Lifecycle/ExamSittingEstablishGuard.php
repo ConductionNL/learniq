@@ -82,6 +82,7 @@ class ExamSittingEstablishGuard implements LifecycleGuardInterface {
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The signature is LifecycleGuardInterface's.
 	 */
+	#[\Override]
 	public function check(array $object, string $action, string $userId): GuardResult {
 		$groups = new ActorGroups(userManager: $this->userManager, groupManager: $this->groupManager);
 		if ($userId !== '' && $groups->isInAny(actor: $userId, groups: self::COMMITTEE_GROUPS) === true) {

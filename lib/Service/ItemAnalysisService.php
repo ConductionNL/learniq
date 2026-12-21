@@ -127,6 +127,7 @@ class ItemAnalysisService implements ItemAnalysisServiceInterface {
 	 *
 	 * @spec openspec/specs/assessment/spec.md#requirement-per-item-statistics-are-computed-from-graded-results-gated-by-a-minimum-sample-size
 	 */
+	#[\Override]
 	public function computeItemStatistics(string $itemId, string $assessmentId): array {
 		$assessment = $this->reads->one(schema: self::ASSESSMENT_SCHEMA, uuid: $assessmentId);
 		$tenantId = $assessment['tenant_id'] ?? '';
@@ -194,6 +195,7 @@ class ItemAnalysisService implements ItemAnalysisServiceInterface {
 	 *
 	 * @spec openspec/specs/assessment/spec.md#requirement-per-assessment-reliability-cronbachs-alpha-is-computed-with-a-minimum-sample-size
 	 */
+	#[\Override]
 	public function computeReliability(string $assessmentId): array {
 		$assessment = $this->reads->one(schema: self::ASSESSMENT_SCHEMA, uuid: $assessmentId);
 		$gradedResults = $this->reads->inTenant(tenantId: $assessment['tenant_id'] ?? '')->gradedResults(assessmentId: $assessmentId);
@@ -249,7 +251,7 @@ class ItemAnalysisService implements ItemAnalysisServiceInterface {
 
 		$k = count($itemIds);
 
-		return (($k / ($k - 1)) * (1 - (array_sum($itemVariances) / $totalVariance)));
+		return (((float)$k / (float)($k - 1)) * (1.0 - ((float)array_sum($itemVariances) / (float)$totalVariance)));
 	}//end cronbachAlpha()
 
 	/**
@@ -361,6 +363,7 @@ class ItemAnalysisService implements ItemAnalysisServiceInterface {
 	 *
 	 * @spec openspec/specs/assessment/spec.md#requirement-per-item-statistics-are-computed-from-graded-results-gated-by-a-minimum-sample-size
 	 */
+	#[\Override]
 	public function resolveConfig(?array $assessment): array {
 		$raw = null;
 		if (is_array($assessment) === true) {
@@ -570,8 +573,8 @@ class ItemAnalysisService implements ItemAnalysisServiceInterface {
 	 */
 	private function deviationSums(array $vectorX, array $vectorY): array {
 		$n = count($vectorX);
-		$meanX = (array_sum($vectorX) / $n);
-		$meanY = (array_sum($vectorY) / $n);
+		$meanX = ((float)array_sum($vectorX) / (float)$n);
+		$meanY = ((float)array_sum($vectorY) / (float)$n);
 		$sums = ['xy' => 0.0, 'xx' => 0.0, 'yy' => 0.0];
 
 		for ($i = 0; $i < $n; $i++) {
@@ -598,13 +601,13 @@ class ItemAnalysisService implements ItemAnalysisServiceInterface {
 			return 0.0;
 		}
 
-		$mean = (array_sum($values) / $n);
+		$mean = ((float)array_sum($values) / (float)$n);
 		$sumSq = 0.0;
 		foreach ($values as $value) {
 			$sumSq += (($value - $mean) ** 2);
 		}
 
-		return ($sumSq / ($n - 1));
+		return ($sumSq / (float)($n - 1));
 	}//end sampleVariance()
 
 	/**

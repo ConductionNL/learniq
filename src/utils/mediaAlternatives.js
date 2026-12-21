@@ -1,4 +1,4 @@
-/**
+/*!
  * The alternatives of a video or audio material (WCAG 2.1 SC 1.2.1, 1.2.3
  * and 1.2.5).
  *
@@ -37,11 +37,21 @@ function address(value) {
  *
  * @spec openspec/specs/accessibility-evidence/spec.md#requirement-a-video-material-carries-a-transcript-and-a-described-version
  */
-export function mediaAlternatives(material, labels = { transcript: 'Transcript', described: 'Version with audio description' }) {
+export function mediaAlternatives(
+	material,
+	labels = {
+		transcript: 'Transcript',
+		described: 'Version with audio description',
+	},
+) {
 	const links = []
 	const transcript = address(material?.transcriptUrl)
 	if (transcript !== '') {
-		links.push({ kind: 'transcript', href: transcript, label: labels.transcript })
+		links.push({
+			kind: 'transcript',
+			href: transcript,
+			label: labels.transcript,
+		})
 	}
 	const described = address(material?.describedVersionUrl)
 	if (described !== '' && material?.kind === 'video') {

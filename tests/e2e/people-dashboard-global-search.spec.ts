@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -7,6 +7,7 @@
  *
  * @spec openspec/specs/dashboard/spec.md
  */
+
 import { expect, test } from './fixtures.ts'
 import { LiveFixtures, signInAs } from './live-fixtures.ts'
 
@@ -29,10 +30,19 @@ test.describe('dashboard: people fast finder', () => {
 		const page = await signInAs(browser, user)
 		try {
 			await page.goto(`${APP}/people`, { waitUntil: 'domcontentloaded' })
-			await expect(page.getByTestId('cn-dashboard-page')).toBeVisible({ timeout: 60_000 })
-			for (const label of ['Learners', 'Active enrolments', 'Cohorts', 'Open attendance flags']) {
+			await expect(page.getByTestId('cn-dashboard-page')).toBeVisible({
+				timeout: 60_000,
+			})
+			for (const label of [
+				'Learners',
+				'Active enrolments',
+				'Cohorts',
+				'Open attendance flags',
+			]) {
 				await expect(
-					page.getByRole('region', { name: label, exact: true }).locator('.cn-kpi-card'),
+					page
+						.getByRole('region', { name: label, exact: true })
+						.locator('.cn-kpi-card'),
 					`${label} tile`,
 				).toHaveText(/\d/, { timeout: 60_000 })
 			}
@@ -40,23 +50,34 @@ test.describe('dashboard: people fast finder', () => {
 			// A learner that exists: the first row of the Learners list.
 			const row = page
 				.locator('.cn-widget-wrapper')
-				.filter({ has: page.locator('.cn-widget-wrapper__title', { hasText: /^Learners$/ }) })
+				.filter({
+					has: page.locator('.cn-widget-wrapper__title', {
+						hasText: /^Learners$/,
+					}),
+				})
 				.getByTestId('cn-object-row')
 				.first()
 			await expect(row).toBeVisible({ timeout: 60_000 })
 			const name = ((await row.innerText()).split('\n')[0] ?? '').trim()
 			expect(name.length).toBeGreaterThan(1)
 
-			const search = page.getByRole('textbox', { name: 'Search learners, staff and cohorts' })
+			const search = page.getByRole('textbox', {
+				name: 'Search learners, staff and cohorts',
+			})
 			await search.fill(name)
 			const finder = page.locator('.learniq-global-search')
 			const hit = finder.getByRole('link', { name, exact: true }).first()
 			await expect(hit).toBeVisible({ timeout: 30_000 })
-			await expect(hit).toHaveAttribute('href', /\/learner-profiles\/[0-9a-f-]+$/)
+			await expect(hit).toHaveAttribute(
+				'href',
+				/\/learner-profiles\/[0-9a-f-]+$/,
+			)
 
 			// A term nobody carries finds nothing.
 			await search.fill('zzqx-no-such-person')
-			await expect(finder.getByText('No matches found.')).toBeVisible({ timeout: 30_000 })
+			await expect(finder.getByText('No matches found.')).toBeVisible({
+				timeout: 30_000,
+			})
 		} finally {
 			await page.context().close()
 		}

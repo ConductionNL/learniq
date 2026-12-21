@@ -138,7 +138,7 @@ final class ItemDistractorAnalysis {
 	 * @return int
 	 */
 	private static function kelleyGroupSize(int $respondents): int {
-		$groupSize = (int)round($respondents * self::DISTRACTOR_SPLIT_FRACTION);
+		$groupSize = (int)round((float)$respondents * self::DISTRACTOR_SPLIT_FRACTION);
 		$groupSize = max(1, $groupSize);
 		$groupSize = min($groupSize, (int)floor($respondents / 2));
 		if ($groupSize < 1) {

@@ -245,4 +245,64 @@ class PreWriteListenerRouterTest extends TestCase {
 
 		self::assertSame(expected: [EnrolmentPrerequisiteListener::class], actual: $unmapped);
 	}//end testOnlyTheContractGatedGuardIsAlwaysCalled()
+
+	/**
+	 * An event that is neither a create nor an update is ignored: no listener is built or called.
+	 *
+	 * @return void
+	 */
+	public function testAForeignEventCallsNoListener(): void {
+		$this->router(slug: 'submission')->handle(new Event());
+
+		self::assertSame(expected: [], actual: $this->called);
+	}//end testAForeignEventCallsNoListener()
+
+	/**
+	 * A listener the container cannot build is logged and skipped; the rest still run.
+	 *
+	 * @return void
+	 */
+	public function testAListenerThatCannotBeBuiltIsLoggedAndSkipped(): void {
+		$broken    = EnrolmentPrerequisiteListener::class;
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturnCallback(
+			function (string $class) use ($broken): IEventListener {
+				if ($class === $broken) {
+					throw new RuntimeException('no such service');
+				}
+
+				$called = &$this->called;
+				return new class ($class, $called) implements IEventListener {
+					/**
+					 * @param string       $class  The class it stands in for.
+					 * @param list<string> $called The call log.
+					 */
+					public function __construct(private string $class, private array &$called) {
+					}
+
+					/**
+					 * @param Event $event The event.
+					 *
+					 * @return void
+					 */
+					public function handle(Event $event): void {
+						$this->called[] = $this->class;
+					}
+				};
+			}
+		);
+		$resolver = $this->createMock(originalClassName: ListenerSchemaResolverInterface::class);
+		$resolver->method('guardSchemaSlug')->willThrowException(new RuntimeException('down'));
+		$logger = $this->createMock(originalClassName: \Psr\Log\LoggerInterface::class);
+		$logger->expects($this->once())->method('error')->with(
+			'[PreWriteListenerRouter] Could not build {listener}: {msg}',
+			['listener' => $broken, 'msg' => 'no such service']
+		);
+
+		$router = new PreWriteListenerRouter(container: $container, schemaResolver: $resolver, logger: $logger);
+		$router->handle(new ObjectCreatingEvent(OrEntityFactory::make([], 'foreign', 'learniq')));
+
+		self::assertNotContains(needle: $broken, haystack: $this->called);
+		self::assertNotEmpty(actual: $this->called);
+	}//end testAListenerThatCannotBeBuiltIsLoggedAndSkipped()
 }//end class

@@ -42,8 +42,7 @@ namespace OCA\Learniq\Service\Portal;
 use DateTimeImmutable;
 use DateTimeZone;
 use OCA\Learniq\Kernel\Contracts\PortalEmployerBookingsInterface;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCA\Learniq\Support\SavesInSchema;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\AppFramework\Utility\ITimeFactory;
 use Psr\Log\LoggerInterface;
@@ -55,6 +54,8 @@ use Throwable;
  * @spec openspec/specs/portal-contribution/spec.md#requirement-an-employer-books-places-and-names-her-participants
  */
 class PortalEmployerBookings implements PortalEmployerBookingsInterface {
+
+	use SavesInSchema;
 
 	private const REGISTER = 'learniq';
 
@@ -77,6 +78,7 @@ class PortalEmployerBookings implements PortalEmployerBookingsInterface {
 	 * @param EmployerBookingProjection $projection    Reads rows and re-derives a booking.
 	 * @param LoggerInterface           $logger        PSR logger.
 	 * @param ITimeFactory|null          $time          The clock the substitution deadline is read against; the system clock when absent.
+	 * @param EmployerBookingRefusals|null $refusals    Why a booking refuses a participant; built from the projection when absent.
 	 *
 	 * @return void
 	 */
@@ -85,7 +87,9 @@ class PortalEmployerBookings implements PortalEmployerBookingsInterface {
 		private readonly EmployerBookingProjection $projection,
 		private readonly LoggerInterface $logger,
 		private readonly ?ITimeFactory $time = null,
+		private ?EmployerBookingRefusals $refusals = null,
 	) {
+		$this->refusals = ($refusals ?? new EmployerBookingRefusals(projection: $projection));
 	}//end __construct()
 
 	/**
@@ -98,6 +102,7 @@ class PortalEmployerBookings implements PortalEmployerBookingsInterface {
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-an-employer-books-places-and-names-her-participants
 	 */
+	#[\Override]
 	public function book(string $organisationRef, array $body): PortalOutcome {
 		$answers = new PortalAnswers();
 		$cohortId = $answers->text(field: 'cohortId', value: ($body['cohortId'] ?? null));
@@ -106,38 +111,39 @@ class PortalEmployerBookings implements PortalEmployerBookingsInterface {
 			return $answers->refused(error: 'incomplete', reason: 'incomplete');
 		}
 
-		$request = ['organisationRef' => $organisationRef, 'cohortId' => $cohortId, 'places' => $places];
-		return $this->guarded(work: fn (): PortalOutcome => $this->bookPlaces(request: $request));
+		return $this->guarded(
+			work: function () use ($organisationRef, $cohortId, $places): PortalOutcome {
+				$company = $this->company(organisationRef: $organisationRef);
+				if ($company === null) {
+					return new PortalOutcome(status: 403, body: ['error' => 'unknown_company'], reason: 'unknown-company');
+				}
+
+				$cohort = $this->projection->one(schema: 'cohort', id: $cohortId);
+				if ($cohort === null || ($cohort['locationId'] ?? null) !== ($company['locationId'] ?? '') || ($cohort['lifecycle'] ?? '') !== 'planned') {
+					return new PortalOutcome(status: 404, body: ['error' => 'edition_not_bookable'], reason: 'edition-not-bookable');
+				}
+
+				$saved = $this->inCompanyOrganisation(company: $company, write: fn (): array => $this->save(
+					schema: 'course-booking',
+					row: [
+						'organisationRef' => $organisationRef,
+						'cohortId' => $cohortId,
+						'courseId' => ($cohort['courseId'] ?? null),
+						'participantCount' => $places,
+						'participantRefs' => [],
+						'missingDetailsCount' => 0,
+						'requestedAt' => (new DateTimeImmutable('now', new DateTimeZone(EmployerBookingFacts::ZONE)))->format(DATE_ATOM),
+						'requestedByName' => ($company['contactName'] ?? null),
+						'lifecycle' => 'received',
+						'tenant_id' => ($company['tenant_id'] ?? null),
+					]
+				));
+				$booking = ($this->projection->project(bookingId: (string)($saved['id'] ?? '')) ?? $saved);
+
+				return new PortalOutcome(status: 201, body: $this->input()->bookingBody(booking: $booking));
+			}
+		);
 	}//end book()
-
-	/**
-	 * Book the places on an edition of the company's location that is still planned.
-	 *
-	 * @param array<string, mixed> $request `organisationRef`, `cohortId` and `places`.
-	 *
-	 * @return PortalOutcome 201 with the booking, or 403 / 404.
-	 *
-	 * @throws \Throwable When OpenRegister cannot be read or written.
-	 *
-	 * @spec openspec/specs/portal-contribution/spec.md#requirement-an-employer-books-places-and-names-her-participants
-	 */
-	private function bookPlaces(array $request): PortalOutcome {
-		$company = $this->company(organisationRef: $request['organisationRef']);
-		if ($company === null) {
-			return new PortalOutcome(status: 403, body: ['error' => 'unknown_company'], reason: 'unknown-company');
-		}
-
-		$cohort = $this->projection->one(schema: 'cohort', id: $request['cohortId']);
-		if ((new EmployerBookingRows())->isBookable(cohort: $cohort, company: $company) === false) {
-			return new PortalOutcome(status: 404, body: ['error' => 'edition_not_bookable'], reason: 'edition-not-bookable');
-		}
-
-		$row = (new EmployerBookingRows())->bookingRow(company: $company, request: $request + ['courseId' => ($cohort['courseId'] ?? null)]);
-		$saved = $this->inCompanyOrganisation(company: $company, write: fn (): array => $this->save(schema: 'course-booking', row: $row));
-		$booking = ($this->projection->project(bookingId: (string)($saved['id'] ?? '')) ?? $saved);
-
-		return new PortalOutcome(status: 201, body: $this->bookingBody(booking: $booking));
-	}//end bookPlaces()
 
 	/**
 	 * Name one of the company's people for an open place of its booking.
@@ -149,6 +155,7 @@ class PortalEmployerBookings implements PortalEmployerBookingsInterface {
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-an-employer-books-places-and-names-her-participants
 	 */
+	#[\Override]
 	public function addParticipant(string $organisationRef, array $body): PortalOutcome {
 		$answers = new PortalAnswers();
 		$bookingId = $answers->text(field: 'bookingRef', value: ($body['bookingRef'] ?? null));
@@ -157,55 +164,44 @@ class PortalEmployerBookings implements PortalEmployerBookingsInterface {
 			return $answers->refused(error: 'incomplete', reason: 'incomplete');
 		}
 
-		$request = ['organisationRef' => $organisationRef, 'bookingId' => $bookingId, 'learnerRef' => $learnerRef];
-		return $this->guarded(work: fn (): PortalOutcome => $this->nameParticipant(request: $request));
+		return $this->guarded(
+			work: function () use ($organisationRef, $bookingId, $learnerRef): PortalOutcome {
+				$booking = $this->projection->one(schema: 'course-booking', id: $bookingId);
+				$profile = $this->projection->one(schema: 'learner-profile', id: $learnerRef);
+				if ($booking === null || ($booking['organisationRef'] ?? null) !== $organisationRef
+					|| $profile === null || ($profile['organisationRef'] ?? null) !== $organisationRef
+				) {
+					return new PortalOutcome(status: 404, body: ['error' => 'not_found'], reason: 'not-yours');
+				}
+
+				$refusal = $this->refusals->placeRefusal(booking: $booking, learnerRef: $learnerRef);
+				if ($refusal !== null) {
+					return $refusal;
+				}
+
+				$cohort = ($this->projection->one(schema: 'cohort', id: (string)($booking['cohortId'] ?? '')) ?? []);
+				$this->save(
+					schema: 'enrolment',
+					row: [
+						'learnerId' => (string)($profile['ncUserId'] ?? ''),
+						'learnerRef' => $learnerRef,
+						'courseId' => ($booking['courseId'] ?? ($cohort['courseId'] ?? null)),
+						'cohortId' => ($booking['cohortId'] ?? null),
+						'locationId' => ($cohort['locationId'] ?? null),
+						'bookingRef' => $bookingId,
+						'organisationRef' => $organisationRef,
+						'source' => 'hr',
+						'mandatory' => false,
+						'requestedAt' => (new DateTimeImmutable('now', new DateTimeZone(EmployerBookingFacts::ZONE)))->format(DATE_ATOM),
+						'tenant_id' => ($booking['tenant_id'] ?? null),
+					]
+				);
+				$booking = ($this->projection->project(bookingId: $bookingId) ?? $booking);
+
+				return new PortalOutcome(status: 201, body: $this->input()->bookingBody(booking: $booking));
+			}
+		);
 	}//end addParticipant()
-
-	/**
-	 * Enrol one of the company's people on an open place of its own booking.
-	 *
-	 * @param array<string, string> $request `organisationRef`, `bookingId` and `learnerRef`.
-	 *
-	 * @return PortalOutcome 201 with the booking, or 404 / 409.
-	 *
-	 * @throws \Throwable When OpenRegister cannot be read or written.
-	 *
-	 * @spec openspec/specs/portal-contribution/spec.md#requirement-an-employer-books-places-and-names-her-participants
-	 */
-	private function nameParticipant(array $request): PortalOutcome {
-		$booking = $this->projection->one(schema: 'course-booking', id: $request['bookingId']);
-		$profile = $this->projection->one(schema: 'learner-profile', id: $request['learnerRef']);
-		$refusal = $this->participantRefusal(rows: ['booking' => $booking, 'profile' => $profile], request: $request);
-		if ($refusal !== null) {
-			return $refusal;
-		}
-
-		$cohort = ($this->projection->one(schema: 'cohort', id: (string)($booking['cohortId'] ?? '')) ?? []);
-		$job = $request + ['ncUserId' => (string)($profile['ncUserId'] ?? ''), 'cohort' => $cohort];
-		$this->save(schema: 'enrolment', row: (new EmployerBookingRows())->enrolmentRow(booking: $booking, job: $job));
-		$booking = ($this->projection->project(bookingId: $request['bookingId']) ?? $booking);
-
-		return new PortalOutcome(status: 201, body: $this->bookingBody(booking: $booking));
-	}//end nameParticipant()
-
-	/**
-	 * Why the person cannot be named: the booking or the person is not the company's (404), or the place is refused.
-	 *
-	 * @param array<string, array<string, mixed>|null> $rows    The `booking` and the learner `profile`, each null when missing.
-	 * @param array<string, string>                    $request `organisationRef` and `learnerRef`.
-	 *
-	 * @return PortalOutcome|null Null when the person may be named.
-	 *
-	 * @spec openspec/specs/portal-contribution/spec.md#requirement-an-employer-books-places-and-names-her-participants
-	 */
-	private function participantRefusal(array $rows, array $request): ?PortalOutcome {
-		$owner = $request['organisationRef'];
-		if (self::isTheirs(row: $rows['booking'], owner: $owner) === false || self::isTheirs(row: $rows['profile'], owner: $owner) === false) {
-			return new PortalOutcome(status: 404, body: ['error' => 'not_found'], reason: 'not-yours');
-		}
-
-		return $this->placeRefusal(booking: $rows['booking'], learnerRef: $request['learnerRef']);
-	}//end participantRefusal()
 
 	/**
 	 * Store a birth date for one of the company's participants.
@@ -217,10 +213,11 @@ class PortalEmployerBookings implements PortalEmployerBookingsInterface {
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-an-employer-supplies-a-missing-birth-date-and-never-reads-it
 	 */
+	#[\Override]
 	public function supplyBirthDate(string $organisationRef, array $body): PortalOutcome {
 		$answers = new PortalAnswers();
 		$learnerRef = $answers->text(field: 'learnerRef', value: ($body['learnerRef'] ?? null));
-		$birthDate = $this->answeredBirthDate(answers: $answers, value: ($body['birthDate'] ?? null));
+		$birthDate = $this->input()->answeredBirthDate(answers: $answers, value: ($body['birthDate'] ?? null));
 		if ($learnerRef === '' || $birthDate === null) {
 			return $answers->refused(error: 'birth_date_invalid', reason: 'birth-date-invalid');
 		}
@@ -268,169 +265,50 @@ class PortalEmployerBookings implements PortalEmployerBookingsInterface {
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-an-employer-sends-a-colleague-in-place-of-a-participant-before-the-deadline
 	 */
+	#[\Override]
 	public function substituteParticipant(string $organisationRef, array $body): PortalOutcome {
-		if ($this->incompleteSubstitution(body: $body) === true) {
+		$substituteRef = $this->input()->text(value: ($body['substituteRef'] ?? null));
+		if ($this->input()->isIncompleteSubstitution(body: $body) === true) {
 			return new PortalOutcome(status: 422, body: ['error' => 'incomplete'], reason: 'incomplete');
 		}
 
 		return $this->guarded(
-			work: fn (): PortalOutcome => $this->substitute(organisationRef: $organisationRef, body: $body)
+			work: function () use ($organisationRef, $body, $substituteRef): PortalOutcome {
+				$refs = $this->refusals->substitutionRefs(organisationRef: $organisationRef, body: $body);
+				if ($refs instanceof PortalOutcome) {
+					return $refs;
+				}
+
+				[$bookingId, $learnerRef] = $refs;
+				if ($learnerRef === $substituteRef) {
+					return new PortalOutcome(status: 422, body: ['error' => 'incomplete'], reason: 'incomplete');
+				}
+
+				$booking = $this->projection->one(schema: 'course-booking', id: $bookingId);
+				$substitute = $this->projection->one(schema: 'learner-profile', id: $substituteRef);
+				if ($booking === null || ($booking['organisationRef'] ?? null) !== $organisationRef
+					|| $substitute === null || ($substitute['organisationRef'] ?? null) !== $organisationRef
+				) {
+					return new PortalOutcome(status: 404, body: ['error' => 'not_found'], reason: 'not-yours');
+				}
+
+				$replaced = $this->refusals->substitutionRefusal(
+					booking: $booking,
+					refs: ['learner' => $learnerRef, 'substitute' => $substituteRef],
+					now: $this->now()
+				);
+				if ($replaced instanceof PortalOutcome) {
+					return $replaced;
+				}
+
+				$this->swap(replaced: $replaced, substitute: $substitute);
+				$booking = ($this->projection->project(bookingId: $bookingId) ?? $booking);
+
+				return new PortalOutcome(status: 200, body: $this->input()->bookingBody(booking: $booking));
+			}
 		);
 	}//end substituteParticipant()
 
-	/**
-	 * Whether a substitution request misses its substitute, or both ways to name the replaced participant.
-	 *
-	 * @param array<string, mixed> $body The request.
-	 *
-	 * @return bool
-	 */
-	private function incompleteSubstitution(array $body): bool {
-		$named = ($this->text(value: ($body['bookingRef'] ?? null)) !== '' && $this->text(value: ($body['learnerRef'] ?? null)) !== '');
-
-		return ($this->text(value: ($body['substituteRef'] ?? null)) === ''
-			|| ($named === false && $this->text(value: ($body['enrolmentId'] ?? null)) === ''));
-	}//end incompleteSubstitution()
-
-	/**
-	 * Resolve the booking and the replaced participant of a substitution, then swap.
-	 *
-	 * @param string               $organisationRef The company, from the claim.
-	 * @param array<string, mixed> $body            The complete request.
-	 *
-	 * @return PortalOutcome
-	 */
-	private function substitute(string $organisationRef, array $body): PortalOutcome {
-		$refs = $this->substitutionRefs(organisationRef: $organisationRef, body: $body);
-		if ($refs instanceof PortalOutcome) {
-			return $refs;
-		}
-
-		$substituteRef = $this->text(value: ($body['substituteRef'] ?? null));
-		if ($refs[1] === $substituteRef) {
-			return new PortalOutcome(status: 422, body: ['error' => 'incomplete'], reason: 'incomplete');
-		}
-
-		return $this->swapIn(
-			organisationRef: $organisationRef,
-			refs: ['booking' => $refs[0], 'learner' => $refs[1], 'substitute' => $substituteRef]
-		);
-	}//end substitute()
-
-	/**
-	 * Swap the substitute in for the replaced participant when both are the company's own.
-	 *
-	 * @param string                $organisationRef The company, from the claim.
-	 * @param array<string, string> $refs            `booking`, `learner` (replaced) and `substitute`.
-	 *
-	 * @return PortalOutcome
-	 */
-	private function swapIn(string $organisationRef, array $refs): PortalOutcome {
-		$booking    = $this->projection->one(schema: 'course-booking', id: $refs['booking']);
-		$substitute = $this->projection->one(schema: 'learner-profile', id: $refs['substitute']);
-		if (self::isTheirs(row: $booking, owner: $organisationRef) === false || self::isTheirs(row: $substitute, owner: $organisationRef) === false) {
-			return new PortalOutcome(status: 404, body: ['error' => 'not_found'], reason: 'not-yours');
-		}
-
-		$replaced = $this->substitutionRefusal(booking: $booking, refs: $refs);
-		if ($replaced instanceof PortalOutcome) {
-			return $replaced;
-		}
-
-		$this->swap(replaced: $replaced, substitute: $substitute);
-		$booking = ($this->projection->project(bookingId: $refs['booking']) ?? $booking);
-
-		return new PortalOutcome(status: 200, body: $this->bookingBody(booking: $booking));
-	}//end swapIn()
-
-	/**
-	 * Whether a projected row exists and belongs to the company.
-	 *
-	 * @param array<string, mixed>|null $row   The row, or null.
-	 * @param string                    $owner The company.
-	 *
-	 * @return bool
-	 */
-	private static function isTheirs(?array $row, string $owner): bool {
-		return ($row !== null && ($row['organisationRef'] ?? null) === $owner);
-	}//end isTheirs()
-
-	/**
-	 * The booking and the replaced participant a substitution names: given
-	 * as `bookingRef` and `learnerRef`, or read from her own company's
-	 * enrolment the row action stamps as `enrolmentId`.
-	 *
-	 * @param string               $organisationRef The company, from the claim.
-	 * @param array<string, mixed> $body            The request.
-	 *
-	 * @return PortalOutcome|array{0: string, 1: string} The refusal, or the booking id and the replaced participant.
-	 *
-	 * @spec openspec/changes/archive/2026-11-24-employer-substitutes-a-colleague/tasks.md#T4
-	 */
-	private function substitutionRefs(string $organisationRef, array $body): PortalOutcome|array {
-		$bookingId = $this->text(value: ($body['bookingRef'] ?? null));
-		$learnerRef = $this->text(value: ($body['learnerRef'] ?? null));
-		if ($bookingId !== '' && $learnerRef !== '') {
-			return [$bookingId, $learnerRef];
-		}
-
-		$enrolment = $this->projection->one(schema: 'enrolment', id: $this->text(value: ($body['enrolmentId'] ?? null)));
-		if ($enrolment === null || ($enrolment['organisationRef'] ?? null) !== $organisationRef) {
-			return new PortalOutcome(status: 404, body: ['error' => 'not_found'], reason: 'not-yours');
-		}
-
-		$bookingId = (string)($enrolment['bookingRef'] ?? '');
-		$learnerRef = (string)($enrolment['learnerRef'] ?? '');
-		if ($bookingId === '' || $learnerRef === '') {
-			return new PortalOutcome(status: 404, body: ['error' => 'not_on_booking'], reason: 'not-on-booking');
-		}
-
-		return [$bookingId, $learnerRef];
-	}//end substitutionRefs()
-
-	/**
-	 * Why a substitution cannot go ahead, or the enrolment it replaces.
-	 *
-	 * @param array<string, mixed>  $booking The booking.
-	 * @param array<string, string> $refs    `learner`, the participant to replace, and `substitute`, the colleague sent instead.
-	 *
-	 * @return PortalOutcome|array<string, mixed> The refusal, or the replaced enrolment.
-	 */
-	private function substitutionRefusal(array $booking, array $refs): PortalOutcome|array {
-		if (in_array(($booking['lifecycle'] ?? 'received'), ['received', 'confirmed'], true) === false) {
-			return new PortalOutcome(status: 409, body: ['error' => 'booking_closed'], reason: 'booking-closed');
-		}
-
-		$replaced = null;
-		foreach ($this->projection->many(schema: 'enrolment', filters: ['bookingRef' => (string)($booking['id'] ?? '')]) as $enrolment) {
-			if (($enrolment['lifecycle'] ?? '') === 'withdrawn') {
-				continue;
-			}
-
-			if (($enrolment['learnerRef'] ?? null) === $refs['substitute']) {
-				return new PortalOutcome(status: 409, body: ['error' => 'already_on_booking'], reason: 'already-on-booking');
-			}
-
-			if (($enrolment['learnerRef'] ?? null) === $refs['learner']) {
-				$replaced = $enrolment;
-			}
-		}
-
-		if ($replaced === null) {
-			return new PortalOutcome(status: 404, body: ['error' => 'not_on_booking'], reason: 'not-on-booking');
-		}
-
-		$cohort = ($this->projection->one(schema: 'cohort', id: (string)($booking['cohortId'] ?? '')) ?? []);
-		$late = SubstitutionDeadline::refusal(
-			deadline: SubstitutionDeadline::moment(cohort: $cohort, firstDay: ($booking['firstDay'] ?? null)),
-			now: $this->now()
-		);
-		if ($late !== null) {
-			return new PortalOutcome(status: 409, body: ['error' => 'too_late', 'message' => $late], reason: 'too-late');
-		}
-
-		return $replaced;
-	}//end substitutionRefusal()
 
 	/**
 	 * Withdraw the replaced participant's enrolment and enrol the substitute on the same booking.
@@ -482,41 +360,6 @@ class PortalEmployerBookings implements PortalEmployerBookingsInterface {
 	}//end now()
 
 	/**
-	 * Why a person cannot take a place on this booking, or null when they can.
-	 *
-	 * @param array<string, mixed> $booking    The booking.
-	 * @param string               $learnerRef The person.
-	 *
-	 * @return PortalOutcome|null
-	 *
-	 * @throws \Throwable When OpenRegister cannot be read.
-	 */
-	private function placeRefusal(array $booking, string $learnerRef): ?PortalOutcome {
-		if (in_array(($booking['lifecycle'] ?? 'received'), ['received', 'confirmed'], true) === false) {
-			return new PortalOutcome(status: 409, body: ['error' => 'booking_closed'], reason: 'booking-closed');
-		}
-
-		$taken = 0;
-		foreach ($this->projection->many(schema: 'enrolment', filters: ['bookingRef' => (string)($booking['id'] ?? '')]) as $enrolment) {
-			if (($enrolment['lifecycle'] ?? '') === 'withdrawn') {
-				continue;
-			}
-
-			if (($enrolment['learnerRef'] ?? null) === $learnerRef) {
-				return new PortalOutcome(status: 409, body: ['error' => 'already_on_booking'], reason: 'already-on-booking');
-			}
-
-			$taken++;
-		}
-
-		if ($taken >= (int)($booking['participantCount'] ?? 0)) {
-			return new PortalOutcome(status: 409, body: ['error' => 'no_place_left'], reason: 'no-place-left');
-		}
-
-		return null;
-	}//end placeRefusal()
-
-	/**
 	 * The active company this claim names, or null.
 	 *
 	 * @param string $organisationRef The claim.
@@ -534,61 +377,8 @@ class PortalEmployerBookings implements PortalEmployerBookingsInterface {
 		return $company;
 	}//end company()
 
-	/**
-	 * The form's birth date if it is one, else null with the answer refused
-	 * as not a `date`.
-	 *
-	 * @param PortalAnswers $answers The form's answers.
-	 * @param mixed         $value   What the form sent.
-	 *
-	 * @return string|null `yyyy-mm-dd`.
-	 */
-	private function answeredBirthDate(PortalAnswers $answers, mixed $value): ?string {
-		$birthDate = $this->birthDate(value: $answers->text(field: 'birthDate', value: $value));
-		if ($birthDate === null) {
-			$answers->wrongKind(field: 'birthDate', kind: 'date');
-		}
 
-		return $birthDate;
-	}//end answeredBirthDate()
 
-	/**
-	 * A birth date that is a real day between 100 and 14 years ago, or null.
-	 *
-	 * @param string $value What the form sent.
-	 *
-	 * @return string|null `yyyy-mm-dd`.
-	 */
-	private function birthDate(string $value): ?string {
-		$parts = [];
-		if (preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', $value, $parts) !== 1 || checkdate((int)$parts[2], (int)$parts[3], (int)$parts[1]) === false) {
-			return null;
-		}
-
-		$date = new DateTimeImmutable($value);
-		$today = new DateTimeImmutable('today');
-		if ($date > $today->modify('-14 years') || $date < $today->modify('-100 years')) {
-			return null;
-		}
-
-		return $value;
-	}//end birthDate()
-
-	/**
-	 * What the employer reads back about a booking.
-	 *
-	 * @param array<string, mixed> $booking The stored booking.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private function bookingBody(array $booking): array {
-		return [
-			'bookingRef' => (string)($booking['id'] ?? ($booking['uuid'] ?? '')),
-			'participantCount' => ($booking['participantCount'] ?? null),
-			'employerStatus' => ($booking['employerStatus'] ?? null),
-			'statusNote' => ($booking['statusNote'] ?? null),
-		];
-	}//end bookingBody()
 
 	/**
 	 * Run a write, turning a failure into a 502 that leaks nothing.
@@ -643,28 +433,17 @@ class PortalEmployerBookings implements PortalEmployerBookingsInterface {
 	 * @throws \Throwable When OpenRegister cannot be written.
 	 */
 	private function save(string $schema, array $row): array {
-		$saved = $this->objectService->saveObject(
-			object: $row,
-			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: self::REGISTER, schema: $schema)),
-			_rbac: false,
-			_multitenancy: false
-		);
+		$saved = $this->saveInSchemaAsSystem(object: $row, register: self::REGISTER, schema: $schema);
 
 		return (array)$saved->jsonSerialize();
 	}//end save()
 
 	/**
-	 * A string value, trimmed, or ''.
+	 * The request readers.
 	 *
-	 * @param mixed $value The value.
-	 *
-	 * @return string
+	 * @return EmployerBookingInput
 	 */
-	private function text(mixed $value): string {
-		if (is_string($value) === false) {
-			return '';
-		}
-
-		return trim($value);
-	}//end text()
+	private function input(): EmployerBookingInput {
+		return new EmployerBookingInput();
+	}//end input()
 }//end class

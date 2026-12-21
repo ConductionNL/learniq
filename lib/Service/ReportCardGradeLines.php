@@ -94,6 +94,7 @@ class ReportCardGradeLines implements ReportCardGradeLinesInterface {
 	 *
 	 * @spec openspec/changes/portal-parent-report-card-grades/specs/report-card/spec.md#requirement-a-report-card-carries-its-subject-grades-in-readable-form
 	 */
+	#[\Override]
 	public function derive(array $reportCard): array {
 		$rows = array_values(
 			array_filter((array)($reportCard['subjectGrades'] ?? []), static fn ($row): bool => is_array($row) === true)

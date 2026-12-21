@@ -35,13 +35,6 @@ final class AbsentToday {
 	use RowValues;
 
 	/**
-	 * Marks that say the pupil was there.
-	 *
-	 * @var list<string>
-	 */
-	private const THERE = ['present', 'late', 'left-early'];
-
-	/**
 	 * Constructor.
 	 *
 	 * @param IL10N $l10n The reader's language.
@@ -71,20 +64,24 @@ final class AbsentToday {
 	 * @spec openspec/specs/dashboard/spec.md#requirement-a-teachers-today-lists-the-pupils-absent-in-her-lessons-with-why
 	 */
 	public function rows(array $groups, array $profiles, string $uid, DateTimeImmutable $now): array {
+		$finder = new AbsenceFinder();
 		$found  = [];
 		$pupils = [];
 		foreach ($groups as $group) {
 			$group   = (array)$group;
-			$lessons = self::herLessons(group: $group, uid: $uid);
+			$lessons = $finder->lessonsOf(group: $group, uid: $uid);
 			if ($lessons === []) {
 				continue;
 			}
 
-			$pupils = array_replace($pupils, self::pupilsOf(cohort: (array)($group['cohort'] ?? [])));
-			foreach ($lessons as $session) {
-				$lesson = self::lessonOf(group: $group, session: $session);
-				$found  = self::withReports(found: self::withMarks(found: $found, lesson: $lesson), lesson: $lesson);
+			$cohort = (array)($group['cohort'] ?? []);
+			foreach ((array)($cohort['learnerIds'] ?? []) as $learnerId) {
+				if (is_string($learnerId) === true && $learnerId !== '') {
+					$pupils[$learnerId] = true;
+				}
 			}
+
+			$found = $finder->collect(found: $found, group: $group, lessons: $lessons);
 		}
 
 		$rows = [];
@@ -104,136 +101,6 @@ final class AbsentToday {
 			'pupilsLine' => $this->l10n->n('of %n pupil', 'of %n pupils', count($pupils)),
 		];
 	}//end rows()
-
-	/**
-	 * The pupils of a cohort, as the keys of a set.
-	 *
-	 * @param array<string, mixed> $cohort The cohort.
-	 *
-	 * @return array<string, true>
-	 */
-	private static function pupilsOf(array $cohort): array {
-		$pupils = [];
-		foreach ((array)($cohort['learnerIds'] ?? []) as $learnerId) {
-			if (is_string($learnerId) === true && $learnerId !== '') {
-				$pupils[$learnerId] = true;
-			}
-		}
-
-		return $pupils;
-	}//end pupilsOf()
-
-	/**
-	 * What the register and the absence reports say of one lesson of a group.
-	 *
-	 * @param array<string, mixed> $group   The group.
-	 * @param array<string, mixed> $session The lesson.
-	 *
-	 * @return array<string, mixed> `order`, `cohort`, `hour`, `marks` and `reports`.
-	 */
-	private static function lessonOf(array $group, array $session): array {
-		return [
-			'order'   => (string)($session['startsAt'] ?? ''),
-			'cohort'  => (array)($group['cohort'] ?? []),
-			'hour'    => LessonsToday::hourOf(session: $session),
-			'marks'   => (array)(((array)($group['marks'] ?? []))[self::idOf(row: $session)] ?? []),
-			'reports' => (array)($group['reportRows'] ?? []),
-		];
-	}//end lessonOf()
-
-	/**
-	 * The pupils found, with those the register of a lesson marks absent.
-	 *
-	 * @param array<string|int, array<string, mixed>> $found  The pupils found so far.
-	 * @param array<string, mixed>                    $lesson The lesson, see {@see self::lessonOf()}.
-	 *
-	 * @return array<string|int, array<string, mixed>>
-	 */
-	private static function withMarks(array $found, array $lesson): array {
-		foreach ($lesson['marks'] as $learnerId => $mark) {
-			$status = (string)(((array)$mark)['status'] ?? '');
-			if ($status === '' || in_array($status, self::THERE, true) === true || isset($found[$learnerId]) === true) {
-				continue;
-			}
-
-			$found[$learnerId] = ($lesson + ['mark' => (array)$mark, 'report' => null]);
-		}
-
-		return $found;
-	}//end withMarks()
-
-	/**
-	 * The pupils found, with those an absence report covers at the hour of a lesson.
-	 *
-	 * @param array<string|int, array<string, mixed>> $found  The pupils found so far.
-	 * @param array<string, mixed>                    $lesson The lesson, see {@see self::lessonOf()}.
-	 *
-	 * @return array<string|int, array<string, mixed>>
-	 */
-	private static function withReports(array $found, array $lesson): array {
-		foreach ($lesson['reports'] as $learnerId => $report) {
-			$report = (array)$report;
-			if (self::coversHour(report: $report, hour: $lesson['hour']) === false) {
-				continue;
-			}
-
-			if (isset($found[$learnerId]) === false) {
-				$found[$learnerId] = ($lesson + ['mark' => null, 'report' => $report]);
-				continue;
-			}
-
-			$found[$learnerId]['report'] = ($found[$learnerId]['report'] ?? $report);
-		}
-
-		return $found;
-	}//end withReports()
-
-	/**
-	 * Her lessons of a group today that are not cancelled, in order of start.
-	 *
-	 * @param array<string, mixed> $group The group.
-	 * @param string               $uid   The teacher.
-	 *
-	 * @return list<array<string, mixed>>
-	 */
-	private static function herLessons(array $group, string $uid): array {
-		$lessons = [];
-		foreach ((array)($group['sessions'] ?? []) as $session) {
-			$session = (array)$session;
-			if (($session['lifecycle'] ?? '') !== 'cancelled' && LessonsToday::isHers(session: $session, group: $group, uid: $uid) === true) {
-				$lessons[] = $session;
-			}
-		}
-
-		usort(
-			$lessons,
-			static fn (array $one, array $two): int => strcmp((string)($one['startsAt'] ?? ''), (string)($two['startsAt'] ?? ''))
-		);
-
-		return $lessons;
-	}//end herLessons()
-
-	/**
-	 * Whether a report covers a lesson hour: a report without hours covers the whole day.
-	 *
-	 * @param array<string, mixed> $report The report.
-	 * @param int|null             $hour   The lesson hour, or null.
-	 *
-	 * @return bool
-	 */
-	private static function coversHour(array $report, ?int $hour): bool {
-		$from = $report['fromLessonHour'] ?? null;
-		if (is_numeric($from) === false || $hour === null) {
-			return true;
-		}
-
-		$to = $report['toLessonHour'] ?? null;
-		if (is_numeric($to) === false) {
-			$to = $from;
-		}
-
-		return $hour >= (int)$from && $hour <= (int)$to;
-	}//end coversHour()
 
 	/**
 	 * One pupil's row.
@@ -292,7 +159,7 @@ final class AbsentToday {
 		$today = $now->format('Y-m-d');
 		$from  = substr((string)($report['dateFrom'] ?? ''), 0, 10);
 		if ($kind === 'illness' && $from !== '' && $from < $today) {
-			$since = DateTimeImmutable::createFromFormat('!Y-m-d', $from, $now->getTimezone());
+			$since = date_create_immutable_from_format('!Y-m-d', $from, $now->getTimezone());
 			if ($since !== false) {
 				return $this->l10n->t('Ill since %1$s', [$this->dayText(day: $since, now: $now)]);
 			}
@@ -302,10 +169,10 @@ final class AbsentToday {
 		$fromHour = $report['fromLessonHour'] ?? null;
 		if (is_numeric($fromHour) === true) {
 			$toHour = $report['toLessonHour'] ?? null;
+			$base = $what;
+			$what = $this->l10n->t('%1$s in lesson hours %2$s to %3$s', [$base, (int)$fromHour, (int)$toHour]);
 			if (is_numeric($toHour) === false || (int)$toHour === (int)$fromHour) {
-				$what = $this->l10n->t('%1$s in lesson hour %2$s', [$what, (int)$fromHour]);
-			} else {
-				$what = $this->l10n->t('%1$s in lesson hours %2$s to %3$s', [$what, (int)$fromHour, (int)$toHour]);
+				$what = $this->l10n->t('%1$s in lesson hour %2$s', [$base, (int)$fromHour]);
 			}
 		}
 
@@ -363,12 +230,12 @@ final class AbsentToday {
 		}
 
 		$time = $filed->format('H:i');
-		$by   = (string)($report['submittedBy'] ?? '');
-		if ($by !== '' && in_array($by, (array)($profile['parentIds'] ?? []), true) === true) {
+		$submitter   = (string)($report['submittedBy'] ?? '');
+		if ($submitter !== '' && in_array($submitter, (array)($profile['parentIds'] ?? []), true) === true) {
 			return $this->l10n->t('reported by a parent at %1$s', [$time]);
 		}
 
-		if ($by !== '' && $by === $learnerId) {
+		if ($submitter !== '' && $submitter === $learnerId) {
 			return $this->l10n->t('reported by the pupil at %1$s', [$time]);
 		}
 

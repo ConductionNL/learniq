@@ -35,11 +35,7 @@ declare(strict_types=1);
 
 namespace OCA\Learniq\Service\Attendance;
 
-use DateTimeImmutable;
 use OCA\Learniq\Kernel\Contracts\RollCallServiceInterface;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
-use OCA\OpenRegister\Service\ObjectService;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IL10N;
 use OCP\IUser;
@@ -52,8 +48,6 @@ use OCP\IUser;
 class RollCallService implements RollCallServiceInterface {
 	use RollCallRows;
 
-	private const REGISTER = 'learniq';
-
 	/**
 	 * Constructor.
 	 *
@@ -61,7 +55,7 @@ class RollCallService implements RollCallServiceInterface {
 	 * @param RollCallAccess  $access        Who opens and saves what.
 	 * @param RollCallLessons $lessons       The lesson a register writes against.
 	 * @param RollCallMarks   $marks         The rules of one mark.
-	 * @param ObjectService   $objectService OpenRegister writes.
+	 * @param RollCallRecordStore $store Saves the attendance records.
 	 * @param ITimeFactory    $time          Clock for markedAt.
 	 * @param IL10N           $l10n          Messages.
 	 * @param ReportSeenStamp $seen          Records a group teacher's first look at an open absence report.
@@ -73,7 +67,7 @@ class RollCallService implements RollCallServiceInterface {
 		private readonly RollCallAccess $access,
 		private readonly RollCallLessons $lessons,
 		private readonly RollCallMarks $marks,
-		private readonly ObjectService $objectService,
+		private readonly RollCallRecordStore $store,
 		private readonly ITimeFactory $time,
 		private readonly IL10N $l10n,
 		private readonly ReportSeenStamp $seen,
@@ -94,6 +88,7 @@ class RollCallService implements RollCallServiceInterface {
 	 *
 	 * @spec openspec/specs/attendance/spec.md#requirement-who-may-open-which-groups-register
 	 */
+	#[\Override]
 	public function open(IUser $user, ?string $cohortId, ?string $date, ?string $sessionId): array {
 		$zone = $this->access->zone(user: $user);
 		$today = $this->access->today(zone: $zone);
@@ -163,6 +158,7 @@ class RollCallService implements RollCallServiceInterface {
 	 *
 	 * @spec openspec/specs/attendance/spec.md#requirement-a-group-teacher-takes-the-days-register-of-their-group-in-one-screen
 	 */
+	#[\Override]
 	public function save(IUser $user, string $cohortId, string $date, ?string $sessionId, array $marks): array {
 		$zone = $this->access->zone(user: $user);
 		$date = $this->validDate(date: $date);
@@ -202,22 +198,13 @@ class RollCallService implements RollCallServiceInterface {
 		$body = $this->recordBody(normal: $normal, context: $context + ['learnerId' => $learnerId]);
 
 		if ($record === null) {
-			$this->objectService->saveObject(
-				object: $body,
-				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: self::REGISTER, schema: 'attendance-record')),
-				_rbac: false
-			);
+			$this->store->save(object: $body, uuid: null);
 			return;
 		}
 
 		$object = array_merge($record, $body);
 		unset($object['@self'], $object['id'], $object['uuid']);
-		$uuid = $this->idOf(row: $record);
-		$this->objectService->saveObject(
-			object: $object,
-			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: self::REGISTER, schema: 'attendance-record'), uuid: $uuid),
-			_rbac: false
-		);
+		$this->store->save(object: $object, uuid: $this->idOf(row: $record));
 	}//end writeMark()
 
 	/**
@@ -244,7 +231,7 @@ class RollCallService implements RollCallServiceInterface {
 				'minutesAttended' => $this->marks->minutesAttended(mark: $normal, minutes: $minutes, record: $record),
 				'excuseRequestId' => $this->excuseFor(status: $normal['status'], learnerId: $learnerId, date: $context['date'], record: $record),
 				'markedBy' => $context['user'],
-				'markedAt' => (new DateTimeImmutable('@' . $this->time->getTime()))->format(DATE_ATOM),
+				'markedAt' => date(DATE_ATOM, $this->time->getTime()),
 				'markedVia' => 'teacher',
 				'tenant_id' => (string)($context['session']['tenant_id'] ?? ($context['cohort']['tenant_id'] ?? '')),
 			]
@@ -347,7 +334,7 @@ class RollCallService implements RollCallServiceInterface {
 		$profiles = $this->reader->profilesOf(learnerIds: $learnerIds);
 		// Allowed leave reads as an absence with permission, the way an approved report does;
 		// a group teacher's first look is recorded on the real reports only.
-		$reports = RollCallReader::withLeave(
+		$reports = $this->reader->withLeave(
 			reports: $this->seen->seen(reports: $this->reader->reportsOn(learnerIds: $learnerIds, date: $date), userId: $userId),
 			leave: $this->reader->allowedLeaveOn(learnerIds: $learnerIds, date: $date)
 		);

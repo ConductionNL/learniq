@@ -86,6 +86,7 @@ class SubmissionMarkAllocationService implements SubmissionMarkAllocationService
 	 * @spec openspec/specs/assignments/spec.md#scenario-a-coordinator-allocates-two-markers-to-every-hand-in
 	 * @spec openspec/specs/assignments/spec.md#scenario-a-learner-cannot-mark-their-own-group-work
 	 */
+	#[\Override]
 	public function allocate(array $assignment, array $markerIds, string $submissionId = ''): array {
 		$markerIds = $this->cleanMarkers(markerIds: $markerIds);
 		$maximum = (int)($assignment['markersPerSubmission'] ?? 1);

@@ -82,6 +82,7 @@ class DashboardRoleService implements DashboardRoleServiceInterface {
 	 *
 	 * @spec openspec/specs/dashboard/spec.md#requirement-every-manifest-role-visibility-literal-must-resolve-to-a-value-the-role-resolver-can-emit
 	 */
+	#[\Override]
 	public function resolvePrimaryRole(IUser $user): string {
 		if ($this->groupManager->isAdmin($user->getUID()) === true) {
 			return 'admin';
@@ -107,6 +108,7 @@ class DashboardRoleService implements DashboardRoleServiceInterface {
 	 *
 	 * @spec openspec/specs/confidential-counsel/spec.md#requirement-the-confidential-notes-menu-is-shown-to-confidential-counsellors-only
 	 */
+	#[\Override]
 	public function isConfidentialCounsellor(IUser $user): bool {
 		return $this->groupManager->isInGroup($user->getUID(), self::CONFIDENTIAL_COUNSELLOR_GROUP) === true;
 	}//end isConfidentialCounsellor()
@@ -130,6 +132,7 @@ class DashboardRoleService implements DashboardRoleServiceInterface {
 	 * @spec openspec/specs/dashboard/spec.md#requirement-every-manifest-role-visibility-literal-must-resolve-to-a-value-the-role-resolver-can-emit
 	 * @spec openspec/specs/exam-board/spec.md#requirement-fraudcase-read-access-is-restricted-hearing-decision-internals-are-withheld-by-the-server
 	 */
+	#[\Override]
 	public function resolveViews(IUser $user): array {
 		$role = $this->resolvePrimaryRole(user: $user);
 
@@ -168,6 +171,7 @@ class DashboardRoleService implements DashboardRoleServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-06-15-fix-dashboards-settings-notifications/specs/dashboard/spec.md#requirement-per-resolved-role-default-dashboard
 	 */
+	#[\Override]
 	public function resolveDefaultView(IUser $user): string {
 		$views = $this->resolveViews(user: $user);
 

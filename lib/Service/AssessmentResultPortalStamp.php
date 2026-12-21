@@ -76,6 +76,7 @@ class AssessmentResultPortalStamp implements AssessmentResultPortalStampInterfac
 	 *
 	 * @spec openspec/specs/assessment/spec.md#requirement-every-attempt-carries-a-server-stamped-learnerref-and-assessment-title
 	 */
+	#[\Override]
 	public function stamp(ObjectCreatingEvent $event): void {
 		$payload = array_merge(($event->getObject()->getObject() ?? []), $event->getModifiedData());
 

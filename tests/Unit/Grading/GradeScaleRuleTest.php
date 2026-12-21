@@ -24,6 +24,7 @@ declare(strict_types=1);
 namespace OCA\Learniq\Tests\Unit\Grading;
 
 use OCA\Learniq\Grading\GradeScaleRule;
+use OCA\Learniq\Grading\GradeScaleRuleReader;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -56,11 +57,11 @@ class GradeScaleRuleTest extends TestCase {
 	 * @return void
 	 */
 	public function testANumericScalePassesAtItsLimit(): void {
-		$scale = GradeScaleRule::fromScale(scale: ['kind' => 'numeric', 'passThreshold' => '5.5']);
+		$scale = (new GradeScaleRuleReader())->fromScale(scale: ['kind' => 'numeric', 'passThreshold' => '5.5']);
 
 		self::assertTrue($scale->passes(value: 5.5));
 		self::assertFalse($scale->passes(value: 5.4));
-		self::assertTrue(GradeScaleRule::fromScale(scale: ['kind' => 'percentage'])->passes(value: 0.0));
+		self::assertTrue((new GradeScaleRuleReader())->fromScale(scale: ['kind' => 'percentage'])->passes(value: 0.0));
 		self::assertSame('none', $scale->roundingRule);
 	}//end testANumericScalePassesAtItsLimit()
 
@@ -70,7 +71,7 @@ class GradeScaleRuleTest extends TestCase {
 	 * @return void
 	 */
 	public function testABandScalePassesOnTheBandFlag(): void {
-		$scale = GradeScaleRule::fromScale(
+		$scale = (new GradeScaleRuleReader())->fromScale(
 			scale: [
 				'kind' => 'ects',
 				'passThreshold' => 1.0,

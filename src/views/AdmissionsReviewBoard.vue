@@ -43,7 +43,7 @@
 			class="admissions-review-board__loading"
 			aria-live="polite">
 			<span class="icon-loading" aria-hidden="true" />
-			<span>{{ t('learniq', 'Loading pending applications...') }}</span>
+			<span>{{ t('learniq', 'Loading pending applications…') }}</span>
 		</div>
 
 		<!-- Error -->
@@ -90,7 +90,8 @@
 										 * @spec openspec/specs/enrolment/spec.md#scenario-a-coordinator-reviews-pending-applications-on-the-review-board
 										 */
 										roundFor(application)
-											&& roundFor(application).applicationDeadline,
+											&& roundFor(application)
+												.applicationDeadline,
 									),
 								})
 							}}
@@ -184,8 +185,12 @@ export default {
 		 */
 		async readApplicationsAndRounds() {
 			const [applicationsResp, roundsResp] = await readAll([
-				generateUrl('/apps/openregister/api/objects/learniq/admission?_limit=200'),
-				generateUrl('/apps/openregister/api/objects/learniq/admissions-round?_limit=200'),
+				generateUrl(
+					'/apps/openregister/api/objects/learniq/admission?_limit=200',
+				),
+				generateUrl(
+					'/apps/openregister/api/objects/learniq/admissions-round?_limit=200',
+				),
 			])
 			assertOk(applicationsResp, 'Application fetch failed')
 			assertOk(roundsResp, 'AdmissionsRound fetch failed')
@@ -282,10 +287,16 @@ export default {
 			}).length
 
 			const remaining = Math.max(0, round.capacity - placedCount)
-			return this.n('learniq', '{remaining} of {capacity} seat remaining', '{remaining} of {capacity} seats remaining', round.capacity, {
-				remaining,
-				capacity: round.capacity,
-			})
+			return this.n(
+				'learniq',
+				'{remaining} of {capacity} seat remaining',
+				'{remaining} of {capacity} seats remaining',
+				round.capacity,
+				{
+					remaining,
+					capacity: round.capacity,
+				},
+			)
 		},
 
 		/**

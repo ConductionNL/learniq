@@ -80,6 +80,7 @@ class ExamPeriodNoticeHandler implements IEventListener {
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-pupil-reads-that-her-test-week-schedule-is-ready
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if (($event instanceof ObjectTransitionedEvent) === false
 			|| $event->getAction() !== self::ACTION
@@ -118,8 +119,8 @@ class ExamPeriodNoticeHandler implements IEventListener {
 	 */
 	public static function notice(array $period, DateTimeImmutable $now): array {
 		return [
-			'noticeSubject' => TestWeekNotice::subject(name: (string) ($period['name'] ?? '')),
-			'noticeText' => TestWeekNotice::text(
+			'noticeSubject' => (new TestWeekNotice())->subject(name: (string) ($period['name'] ?? '')),
+			'noticeText' => (new TestWeekNotice())->text(
 				startsOn: (string) ($period['startsOn'] ?? ''),
 				endsOn: (string) ($period['endsOn'] ?? ''),
 				pupilNote: (string) ($period['pupilNote'] ?? '')

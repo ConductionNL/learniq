@@ -96,6 +96,7 @@ class WalletOfferConcludedListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/certification/spec.md#requirement-recordwalletclaim-transition-syncs-wallet-claim-status-back-onto-the-credential
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if (method_exists($event, 'getExternalReference') === false
 			|| method_exists($event, 'getStatus') === false

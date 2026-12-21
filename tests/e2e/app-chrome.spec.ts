@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -77,13 +77,13 @@ test.describe('app chrome (ADR-114)', () => {
 		await dismissSetupWizard(page)
 	})
 
-	test('the footer reads Documentation, AI processing disclosure, Marketplace, each with a glyph', async ({
+	test('the footer reads Documentation, AI processing disclosure, Marketplace, Features & roadmap, each with a glyph', async ({
 		page,
 	}) => {
 		// Decision 280 names the store Marketplace in the UI (learniq#2023), and
-		// the AppSidebar fold of the learniq boards puts Features & roadmap in
-		// the settings foldout under Over de app (src/menu-layout.json
-		// settingsSection), not in the footer.
+		// ADR-114 Decision 1 keeps Features & roadmap in the footer beside
+		// Documentation in every app (coordinator DECIDED 17 Dec 2026, over the
+		// learniq boards' foldout placement).
 		const footer = page.locator(
 			'[data-testid="cn-nav"] .cn-app-nav__footer-list',
 		)
@@ -98,6 +98,7 @@ test.describe('app chrome (ADR-114)', () => {
 			expect.stringMatching(/^Documentation/),
 			expect.stringMatching(/^AI processing disclosure/),
 			expect.stringMatching(/^Marketplace/),
+			expect.stringMatching(/^Features & roadmap/),
 		])
 
 		for (const row of await rows.all()) {
@@ -106,14 +107,10 @@ test.describe('app chrome (ADR-114)', () => {
 			).toBeAttached()
 		}
 
-		const nav = page.locator('[data-testid="cn-nav"]')
-		await expect(
-			nav.locator('[data-testid="cn-nav-entry-FeaturesRoadmapMenu"]'),
-			'Features & roadmap sits in the settings foldout',
-		).toBeAttached()
 		await expect(
 			footer.locator('[data-testid="cn-nav-entry-FeaturesRoadmapMenu"]'),
-		).toHaveCount(0)
+			'Features & roadmap sits in the footer',
+		).toHaveCount(1)
 	})
 
 	test('Reports lists the readings of the workspace segment', async ({ page }) => {
@@ -147,7 +144,9 @@ test.describe('app chrome (ADR-114)', () => {
 		// instance runs and assert each card follows it.
 		const initial = async (key: string): Promise<string> =>
 			await page.evaluate((k) => {
-				const el = document.getElementById(`initial-state-learniq-${k}`) as HTMLInputElement | null
+				const el = document.getElementById(
+					`initial-state-learniq-${k}`,
+				) as HTMLInputElement | null
 				return el === null ? '' : String(JSON.parse(atob(el.value)) ?? '')
 			}, key)
 		const segment = await initial('segment')

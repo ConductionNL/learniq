@@ -42,13 +42,6 @@ final class ReviewToday {
 	private const OPEN_ASSIGNMENTS = ['published', 'closed'];
 
 	/**
-	 * Submission states that count as handed in.
-	 *
-	 * @var list<string>
-	 */
-	private const HANDED_IN = ['submitted', 'late', 'returned'];
-
-	/**
 	 * The most rows the list shows.
 	 *
 	 * @var int
@@ -106,26 +99,16 @@ final class ReviewToday {
 		array $marks=[],
 		array $cohorts=[]
 	): array {
-		$byCohort = self::groupsByCohort(groups: $groups);
-		$open     = self::openAssignments(assignments: $assignments);
-		$state    = [
-			'uid'         => $uid,
-			'now'         => $now,
-			'cohorts'     => $cohorts,
-			'open'        => $open,
-			'markedByHer' => self::markedByHer(marks: $marks, uid: $uid),
-			'mine'        => self::herAssignments(open: $open, context: ['byCohort' => $byCohort, 'uid' => $uid]),
-		];
-
-		[$shown, $toMark, $arrived] = self::shownEntries(
-			mine: self::countHandIns(submissions: $submissions, state: $state),
-			now: $now
+		$tally = new HandInTally();
+		[$mine, $open] = $this->entriesOf(assignments: $assignments, groups: $groups, uid: $uid);
+		$mine          = $tally->count(
+			mine: $mine,
+			open: $open,
+			submissions: $submissions,
+			context: ['uid' => $uid, 'now' => $now, 'markedByHer' => $tally->markedBy(marks: $marks, uid: $uid), 'cohorts' => $cohorts]
 		);
 
-		usort(
-			$shown,
-			static fn (array $one, array $two): int => (($two['due']?->getTimestamp() ?? 0) <=> ($one['due']?->getTimestamp() ?? 0))
-		);
+		[$shown, $toMark, $arrived] = $this->shownEntries(mine: $mine, now: $now);
 
 		$rows = [];
 		foreach (array_slice($shown, 0, self::MAX_ROWS) as $entry) {
@@ -142,13 +125,15 @@ final class ReviewToday {
 	}//end rows()
 
 	/**
-	 * Her groups keyed by the id of their cohort.
+	 * The open assignments, and the ones of her groups with empty counters.
 	 *
-	 * @param list<array<string, mixed>> $groups Her groups (`{cohort, subjectTeachers}`).
+	 * @param list<array<string, mixed>> $assignments Published and closed assignments.
+	 * @param list<array<string, mixed>> $groups      Her groups.
+	 * @param string                     $uid         The teacher.
 	 *
-	 * @return array<string, array<string, mixed>>
+	 * @return array{0: array<string, array<string, mixed>>, 1: array<string, array<string, mixed>>} Hers, then every open one, by id.
 	 */
-	private static function groupsByCohort(array $groups): array {
+	private function entriesOf(array $assignments, array $groups, string $uid): array {
 		$byCohort = [];
 		foreach ($groups as $group) {
 			$cohortId = self::idOf(row: (array)($group['cohort'] ?? []));
@@ -157,249 +142,65 @@ final class ReviewToday {
 			}
 		}
 
-		return $byCohort;
-	}//end groupsByCohort()
-
-	/**
-	 * The assignments that can still hold work to mark, by id.
-	 *
-	 * @param list<array<string, mixed>> $assignments Published and closed assignments.
-	 *
-	 * @return array<string, array<string, mixed>>
-	 */
-	private static function openAssignments(array $assignments): array {
+		$mine = [];
 		$open = [];
 		foreach ($assignments as $assignment) {
 			$assignment = (array)$assignment;
+			$group      = ($byCohort[(string)($assignment['cohortId'] ?? '')] ?? null);
 			$id         = self::idOf(row: $assignment);
-			if ($id !== '' && in_array(($assignment['lifecycle'] ?? ''), self::OPEN_ASSIGNMENTS, true) === true) {
-				$open[$id] = $assignment;
+			if ($id === '' || in_array(($assignment['lifecycle'] ?? ''), self::OPEN_ASSIGNMENTS, true) === false) {
+				continue;
 			}
-		}
 
-		return $open;
-	}//end openAssignments()
-
-	/**
-	 * The entries of the open assignments whose group gives her the course.
-	 *
-	 * @param array<string, array<string, mixed>> $open    Every open assignment by id.
-	 * @param array<string, mixed>                $context `byCohort` (her groups by cohort id) and `uid`.
-	 *
-	 * @return array<string, array<string, mixed>>
-	 */
-	private static function herAssignments(array $open, array $context): array {
-		$mine = [];
-		foreach ($open as $id => $assignment) {
-			$group = ($context['byCohort'][(string)($assignment['cohortId'] ?? '')] ?? null);
-			$session = ['courseId' => ($assignment['courseId'] ?? null)];
-			if ($group !== null && LessonsToday::isHers(session: $session, group: $group, uid: $context['uid']) === true) {
-				$mine[$id] = self::entry(assignment: $assignment, group: $group);
+			$open[$id] = $assignment;
+			if ($group === null
+				|| (new LessonFacts())->isHers(session: ['courseId' => ($assignment['courseId'] ?? null)], group: $group, uid: $uid) === false
+			) {
+				continue;
 			}
+
+			$mine[$id] = ['assignment' => $assignment, 'group' => $group, 'handedIn' => 0, 'marked' => 0, 'today' => 0, 'asMarker' => false];
 		}
 
-		return $mine;
-	}//end herAssignments()
+		return [$mine, $open];
+	}//end entriesOf()
+
+
+
 
 	/**
-	 * A fresh entry of the list, with nothing counted yet.
+	 * The entries to show, latest deadline first, with the totals still to mark and arrived today.
 	 *
-	 * @param array<string, mixed> $assignment The assignment.
-	 * @param array<string, mixed> $group      Its group.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private static function entry(array $assignment, array $group): array {
-		return ['assignment' => $assignment, 'group' => $group, 'handedIn' => 0, 'marked' => 0, 'today' => 0, 'asMarker' => false];
-	}//end entry()
-
-	/**
-	 * The ids of the hand-ins she submitted her own mark on.
-	 *
-	 * @param list<array<string, mixed>> $marks Her submitted marks (`submission-mark`).
-	 * @param string                     $uid   The teacher.
-	 *
-	 * @return array<string, true>
-	 */
-	private static function markedByHer(array $marks, string $uid): array {
-		$markedByHer = [];
-		foreach ($marks as $mark) {
-			$mark = (array)$mark;
-			if (($mark['markerId'] ?? '') === $uid && ($mark['lifecycle'] ?? '') === 'submitted') {
-				$markedByHer[(string)($mark['submissionId'] ?? '')] = true;
-			}
-		}
-
-		return $markedByHer;
-	}//end markedByHer()
-
-	/**
-	 * Count every hand-in on its entry.
-	 *
-	 * @param list<array<string, mixed>> $submissions Submissions of the open assignments.
-	 * @param array<string, mixed>       $state       `uid`, `now`, `cohorts`, `open`, `markedByHer` and `mine`.
-	 *
-	 * @return array<string, array<string, mixed>> Her entries with their counts.
-	 */
-	private static function countHandIns(array $submissions, array $state): array {
-		foreach ($submissions as $submission) {
-			$state = self::countSubmission(state: $state, submission: (array)$submission);
-		}
-
-		return $state['mine'];
-	}//end countHandIns()
-
-	/**
-	 * The state with one hand-in counted, after adding an entry for an assignment she only marks.
-	 *
-	 * @param array<string, mixed> $state      The state of {@see self::countHandIns()}.
-	 * @param array<string, mixed> $submission The hand-in.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private static function countSubmission(array $state, array $submission): array {
-		$state = self::claimed(state: $state, submission: $submission);
-		if (self::countable(state: $state, submission: $submission) === false) {
-			return $state;
-		}
-
-		$id                 = (string)($submission['assignmentId'] ?? '');
-		$state['mine'][$id] = self::counted(entry: $state['mine'][$id], outcome: self::outcomeOf(state: $state, submission: $submission));
-
-		return $state;
-	}//end countSubmission()
-
-	/**
-	 * The state with an entry added for the assignment of a hand-in that names her as marker.
-	 *
-	 * @param array<string, mixed> $state      The state of {@see self::countHandIns()}.
-	 * @param array<string, mixed> $submission The hand-in.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private static function claimed(array $state, array $submission): array {
-		$id = (string)($submission['assignmentId'] ?? '');
-		if (isset($state['mine'][$id]) === true || isset($state['open'][$id]) === false
-			|| self::namesMarker(submission: $submission, uid: $state['uid']) === false
-		) {
-			return $state;
-		}
-
-		$cohortId           = (string)($state['open'][$id]['cohortId'] ?? '');
-		$entry              = self::entry(assignment: $state['open'][$id], group: ['cohort' => ($state['cohorts'][$cohortId] ?? [])]);
-		$state['mine'][$id] = array_replace($entry, ['asMarker' => true]);
-
-		return $state;
-	}//end claimed()
-
-	/**
-	 * Whether a hand-in counts: it is on one of her entries, handed in, and hers to mark.
-	 *
-	 * @param array<string, mixed> $state      The state of {@see self::countHandIns()}.
-	 * @param array<string, mixed> $submission The hand-in.
-	 *
-	 * @return bool
-	 */
-	private static function countable(array $state, array $submission): bool {
-		$entry = ($state['mine'][(string)($submission['assignmentId'] ?? '')] ?? null);
-		if ($entry === null || in_array((string)($submission['lifecycle'] ?? ''), self::HANDED_IN, true) === false) {
-			return false;
-		}
-
-		return ($entry['asMarker'] === false || self::namesMarker(submission: $submission, uid: $state['uid']) === true);
-	}//end countable()
-
-	/**
-	 * What a counted hand-in adds beyond "handed in": `marked`, `today` (arrived today, still to mark) or null.
-	 *
-	 * @param array<string, mixed> $state      The state of {@see self::countHandIns()}.
-	 * @param array<string, mixed> $submission The hand-in.
-	 *
-	 * @return string|null
-	 */
-	private static function outcomeOf(array $state, array $submission): ?string {
-		if (self::isMarked(state: $state, submission: $submission) === true) {
-			return 'marked';
-		}
-
-		$at = self::moment(value: ($submission['submittedAt'] ?? null));
-		if ($at !== null && $at->setTimezone($state['now']->getTimezone())->format('Y-m-d') === $state['now']->format('Y-m-d')) {
-			return 'today';
-		}
-
-		return null;
-	}//end outcomeOf()
-
-	/**
-	 * Whether a hand-in is marked: returned, graded, or (as a marker) marked by her.
-	 *
-	 * @param array<string, mixed> $state      The state of {@see self::countHandIns()}.
-	 * @param array<string, mixed> $submission The hand-in.
-	 *
-	 * @return bool
-	 */
-	private static function isMarked(array $state, array $submission): bool {
-		$asMarker = ($state['mine'][(string)($submission['assignmentId'] ?? '')]['asMarker'] === true);
-
-		return (($submission['lifecycle'] ?? '') === 'returned' || (string)($submission['gradeEntryId'] ?? '') !== ''
-			|| ($asMarker === true && isset($state['markedByHer'][self::idOf(row: $submission)]) === true));
-	}//end isMarked()
-
-	/**
-	 * An entry with one more hand-in counted.
-	 *
-	 * @param array<string, mixed> $entry   The entry.
-	 * @param string|null          $outcome `marked`, `today` or null.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private static function counted(array $entry, ?string $outcome): array {
-		$entry['handedIn']++;
-		if ($outcome !== null) {
-			$entry[$outcome]++;
-		}
-
-		return $entry;
-	}//end counted()
-
-	/**
-	 * The entries that show (something to mark, or published and due within a week), with the totals.
-	 *
-	 * @param array<string, array<string, mixed>> $mine Her entries.
+	 * @param array<string, array<string, mixed>> $mine Her assignments with their counters.
 	 * @param DateTimeImmutable                   $now  Now, in the teacher's time zone.
 	 *
-	 * @return array{0: list<array<string, mixed>>, 1: int, 2: int} The shown entries, the number to mark and the number that arrived today.
+	 * @return array{0: list<array<string, mixed>>, 1: int, 2: int} The entries, to mark, arrived today.
 	 */
-	private static function shownEntries(array $mine, DateTimeImmutable $now): array {
-		$entries = array_map(
-			static fn (array $entry): array => ($entry + [
-				'due'  => self::moment(value: ($entry['assignment']['dueAt'] ?? null)),
-				'open' => ($entry['handedIn'] - $entry['marked']),
-			]),
-			array_values($mine)
+	private function shownEntries(array $mine, DateTimeImmutable $now): array {
+		$shown   = [];
+		$toMark  = 0;
+		$arrived = 0;
+		$horizon = $now->setTime(0, 0)->modify('+' . (self::DAYS_AHEAD + 1) . ' days');
+		foreach ($mine as $entry) {
+			$open = ($entry['handedIn'] - $entry['marked']);
+			$due  = self::moment(value: ($entry['assignment']['dueAt'] ?? null));
+			$toMark  += $open;
+			$arrived += $entry['today'];
+			$coming   = (($entry['assignment']['lifecycle'] ?? '') === 'published' && $due !== null
+				&& $due >= $now->setTime(0, 0) && $due < $horizon);
+			if ($open > 0 || $coming === true) {
+				$shown[] = $entry + ['due' => $due, 'open' => $open];
+			}
+		}
+
+		usort(
+			$shown,
+			static fn (array $one, array $two): int => (($two['due']?->getTimestamp() ?? 0) <=> ($one['due']?->getTimestamp() ?? 0))
 		);
 
-		$shows = static fn (array $entry): bool => ($entry['open'] > 0 || self::comesUp(entry: $entry, now: $now) === true);
-		$shown = array_values(array_filter($entries, $shows));
-
-		return [$shown, array_sum(array_column($entries, 'open')), array_sum(array_column($entries, 'today'))];
+		return [$shown, $toMark, $arrived];
 	}//end shownEntries()
 
-	/**
-	 * Whether an entry is published and due from today up to a week ahead.
-	 *
-	 * @param array<string, mixed> $entry The entry, with its `due`.
-	 * @param DateTimeImmutable    $now   Now, in the teacher's time zone.
-	 *
-	 * @return bool
-	 */
-	private static function comesUp(array $entry, DateTimeImmutable $now): bool {
-		$due     = $entry['due'];
-		$horizon = $now->setTime(0, 0)->modify('+' . (self::DAYS_AHEAD + 1) . ' days');
-
-		return (($entry['assignment']['lifecycle'] ?? '') === 'published' && $due !== null
-			&& $due >= $now->setTime(0, 0) && $due < $horizon);
-	}//end comesUp()
 
 	/**
 	 * Whether a hand-in names the teacher among its markers (double marking).
@@ -411,8 +212,8 @@ final class ReviewToday {
 	 *
 	 * @spec openspec/specs/dashboard/spec.md#requirement-a-teachers-today-lists-the-hand-ins-she-has-to-mark-per-assignment
 	 */
-	public static function namesMarker(array $submission, string $uid): bool {
-		return $uid !== '' && in_array($uid, (array)($submission['markerIds'] ?? []), true) === true;
+	public function namesMarker(array $submission, string $uid): bool {
+		return (new HandInTally())->namesMarker(submission: $submission, uid: $uid);
 	}//end namesMarker()
 
 	/**

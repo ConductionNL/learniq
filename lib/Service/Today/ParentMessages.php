@@ -95,7 +95,7 @@ final class ParentMessages {
 		foreach ($threads as $thread) {
 			$threadId = self::idOf(row: $thread);
 			if ($threadId !== '') {
-				$rows[] = self::row(thread: $thread, threadId: $threadId, messages: ($byThread[$threadId] ?? []), staffRef: $staffRef);
+				$rows[] = $this->row(thread: $thread, threadId: $threadId, messages: ($byThread[$threadId] ?? []), staffRef: $staffRef);
 			}
 		}
 
@@ -119,7 +119,7 @@ final class ParentMessages {
 	 *
 	 * @return array<string, mixed>
 	 */
-	private static function row(array $thread, string $threadId, array $messages, string $staffRef): array {
+	private function row(array $thread, string $threadId, array $messages, string $staffRef): array {
 		$last = null;
 		$unread = false;
 		foreach ($messages as $message) {
@@ -138,7 +138,7 @@ final class ParentMessages {
 			'kind' => 'parent',
 			'title' => (string)($thread['title'] ?? ''),
 			'about' => (string)($thread['recordLabel'] ?? ''),
-			'line' => self::line(body: (string)($last['body'] ?? '')),
+			'line' => $this->line(body: (string)($last['body'] ?? '')),
 			'sentAt' => (string)($last['sentAt'] ?? ($thread['createdAt'] ?? '')),
 			'fromMe' => ($last !== null && (string)($last['senderRef'] ?? '') === $staffRef),
 			'unread' => $unread,
@@ -154,7 +154,7 @@ final class ParentMessages {
 	 *
 	 * @spec openspec/specs/dashboard/spec.md#requirement-a-mentors-today-lists-what-parents-and-colleagues-wrote-about-her-class
 	 */
-	public static function line(string $body): string {
+	public function line(string $body): string {
 		$line = trim((string)preg_replace('/\s+/u', ' ', $body));
 		if (mb_strlen($line) <= self::LINE_LENGTH) {
 			return $line;

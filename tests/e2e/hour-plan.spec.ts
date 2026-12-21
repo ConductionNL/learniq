@@ -1,7 +1,8 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  */
+
 import { expect, test } from './fixtures.ts'
 import { createObject } from './or-api.ts'
 
@@ -15,6 +16,9 @@ import { createObject } from './or-api.ts'
  * @spec openspec/specs/school-structure/spec.md#scenario-a-coordinator-plans-three-years-of-a-programme
  * @spec openspec/specs/school-structure/spec.md#scenario-a-year-below-its-norm-is-marked
  * @spec openspec/specs/school-structure/spec.md#scenario-a-timetabler-exports-next-year-s-activities
+ *
+ * @e2e school-structure::a-coordinator-plans-three-years-of-a-programme
+ * @e2e school-structure::a-year-below-its-norm-is-marked
  */
 test.describe('Hour plans', () => {
 	test('enter hours, see a shortfall, list the activities', async ({
@@ -22,10 +26,16 @@ test.describe('Hour plans', () => {
 	}) => {
 		const suffix = Date.now().toString(36)
 		const courseA = await createObject(page, 'course', {
+			code: `NE-${suffix}`,
 			name: `Nederlands ${suffix}`,
+			level: 'mbo',
+			language: 'nl',
 		})
 		const courseB = await createObject(page, 'course', {
+			code: `EN-${suffix}`,
 			name: `Engels ${suffix}`,
+			level: 'mbo',
+			language: 'nl',
 		})
 		test.skip(
 			!courseA || !courseB,
@@ -33,6 +43,7 @@ test.describe('Hour plans', () => {
 		)
 		const programmeId = await createObject(page, 'programme', {
 			name: `Medewerker marketing ${suffix}`,
+			level: 'mbo',
 			courseIds: [courseA, courseB],
 		})
 		const planId = await createObject(page, 'hour-plan', {
@@ -67,12 +78,13 @@ test.describe('Hour plans', () => {
 			name: `MV2A ${suffix}`,
 			programmeId,
 			programmeYear: 2,
+			period: '2026-2027',
 			academicYear: '2026-2027',
 		})
 		await page.goto('/index.php/apps/learniq/teaching-activities', {
 			waitUntil: 'domcontentloaded',
 		})
-		await page.getByText('School year').click()
+		await page.getByRole('combobox', { name: 'School year' }).click()
 		await page.getByRole('option', { name: '2026-2027' }).click()
 		await expect(
 			page.getByRole('heading', {

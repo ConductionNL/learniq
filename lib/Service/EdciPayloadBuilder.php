@@ -309,7 +309,7 @@ class EdciPayloadBuilder {
 
 		$framework = ['type' => 'Concept', 'notation' => 'ECTS', 'prefLabel' => ['en' => 'European Credit Transfer and Accumulation System']];
 
-		return [['type' => 'CreditPoint', 'framework' => $framework, 'point' => (string)(0 + $ects)]];
+		return [['type' => 'CreditPoint', 'framework' => $framework, 'point' => (string)(float)$ects]];
 	}//end credits()
 
 	/**

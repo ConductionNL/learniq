@@ -11,7 +11,10 @@
 <template>
 	<div class="open-material-detail" data-testid="open-material-detail">
 		<div class="open-material-detail__head">
-			<a href="#" class="open-material-detail__back" @click.prevent="$emit('back')">
+			<a
+				href="#"
+				class="open-material-detail__back"
+				@click.prevent="$emit('back')">
 				{{ t('learniq', 'Back to the results') }}
 			</a>
 			<h3 class="open-material-detail__title">
@@ -30,34 +33,68 @@
 						<dd>{{ fact.value }}</dd>
 					</template>
 				</dl>
-				<a :href="record.url" target="_blank" rel="noopener noreferrer">{{ t('learniq', 'View at the source') }}</a>
+				<a :href="record.url" target="_blank" rel="noopener noreferrer">{{
+					t('learniq', 'View at the source')
+				}}</a>
 			</div>
 			<div class="open-material-detail__decide">
-				<section class="open-material-detail__box" :class="{ 'open-material-detail__box--caution': caution }">
+				<section
+					class="open-material-detail__box"
+					:class="{ 'open-material-detail__box--caution': caution }">
 					<h4>{{ licenceTitle }}</h4>
 					<ul>
 						<li v-for="rule in rules" :key="rule">
 							{{ rule }}
 						</li>
 					</ul>
-					<a v-if="fullTextUrl" :href="fullTextUrl" target="_blank" rel="noopener noreferrer">
-						{{ t('learniq', 'The full licence text on creativecommons.org') }}
+					<a
+						v-if="fullTextUrl"
+						:href="fullTextUrl"
+						target="_blank"
+						rel="noopener noreferrer">
+						{{
+							t(
+								'learniq',
+								'The full licence text on creativecommons.org',
+							)
+						}}
 					</a>
 				</section>
 				<section class="open-material-detail__box">
 					<h4>{{ addTitle }}</h4>
 					<p>{{ addText }}</p>
 					<p v-if="mode !== 'none'">
-						{{ t('learniq', 'Attribution on the card: {attribution}', { attribution }) }}
+						{{
+							t('learniq', 'Attribution on the card: {attribution}', {
+								attribution,
+							})
+						}}
 					</p>
-					<NcNoteCard v-if="record.decision && record.decision.nonCommercial" type="warning">
-						{{ t('learniq', 'Learniq marks this material as not allowed when it is used in a paid course.') }}
+					<NcNoteCard
+						v-if="record.decision && record.decision.nonCommercial"
+						type="warning">
+						{{
+							t(
+								'learniq',
+								'Learniq marks this material as not allowed when it is used in a paid course.',
+							)
+						}}
 					</NcNoteCard>
 					<div v-if="mode !== 'none'" class="open-material-detail__add">
-						<NcButton variant="primary" :disabled="busy" data-testid="open-material-detail-add" @click="$emit('add', record)">
-							{{ mode === 'copy' ? t('learniq', 'Add as a copy') : t('learniq', 'Add as a link') }}
+						<NcButton
+							variant="primary"
+							:disabled="busy"
+							data-testid="open-material-detail-add"
+							@click="$emit('add', record)">
+							{{
+								mode === 'copy'
+									? t('learniq', 'Add as a copy')
+									: t('learniq', 'Add as a link')
+							}}
 						</NcButton>
-						<span v-if="targetLabel">{{ t('learniq', 'To {target}', { target: targetLabel }) }}</span>
+						<span v-if="targetLabel">{{
+							t('learniq', 'To {target}', { target: targetLabel })
+						}}</span>
 					</div>
 				</section>
 			</div>
@@ -67,7 +104,15 @@
 
 <script>
 import { NcButton, NcNoteCard } from '@nextcloud/vue'
-import { addMode, collectionName, formatName, levelName, licenceLabel, licenceTerms, licenceUrl } from '../../services/openMaterial.js'
+import {
+	addMode,
+	collectionName,
+	formatName,
+	levelName,
+	licenceLabel,
+	licenceTerms,
+	licenceUrl,
+} from '../../services/openMaterial.js'
 
 export default {
 	name: 'OpenMaterialDetail',
@@ -99,7 +144,9 @@ export default {
 		 * @spec exclude presentation only
 		 */
 		via() {
-			return this.t('learniq', '{collection}, via Edurep', { collection: collectionName(this.record.collection) })
+			return this.t('learniq', '{collection}, via Edurep', {
+				collection: collectionName(this.record.collection),
+			})
 		},
 
 		/**
@@ -108,13 +155,34 @@ export default {
 		 */
 		facts() {
 			return [
-				{ label: this.t('learniq', 'Makers'), value: (this.record.authors || []).join(', ') },
-				{ label: this.t('learniq', 'Collection'), value: collectionName(this.record.collection) },
-				{ label: this.t('learniq', 'Level'), value: (this.record.levels || []).map(levelName).join(', ') },
-				{ label: this.t('learniq', 'Material type'), value: formatName(this.record.materialType) },
-				{ label: this.t('learniq', 'Language'), value: this.record.language || '' },
-				{ label: this.t('learniq', 'Published'), value: this.record.published || '' },
-				{ label: this.t('learniq', 'Edurep id'), value: this.record.sourceId },
+				{
+					label: this.t('learniq', 'Makers'),
+					value: (this.record.authors || []).join(', '),
+				},
+				{
+					label: this.t('learniq', 'Collection'),
+					value: collectionName(this.record.collection),
+				},
+				{
+					label: this.t('learniq', 'Level'),
+					value: (this.record.levels || []).map(levelName).join(', '),
+				},
+				{
+					label: this.t('learniq', 'Material type'),
+					value: formatName(this.record.materialType),
+				},
+				{
+					label: this.t('learniq', 'Language'),
+					value: this.record.language || '',
+				},
+				{
+					label: this.t('learniq', 'Published'),
+					value: this.record.published || '',
+				},
+				{
+					label: this.t('learniq', 'Edurep id'),
+					value: this.record.sourceId,
+				},
 			].filter((fact) => fact.value)
 		},
 
@@ -140,7 +208,9 @@ export default {
 		 */
 		licenceTitle() {
 			const label = licenceLabel(this.record.license)
-			return label ? this.t('learniq', 'What {licence} means', { licence: label }) : this.t('learniq', 'No open licence')
+			return label
+				? this.t('learniq', 'What {licence} means', { licence: label })
+				: this.t('learniq', 'No open licence')
 		},
 
 		/**
@@ -154,7 +224,16 @@ export default {
 				return this.closedRules()
 			}
 			if (this.terms.free) {
-				return [this.t('learniq', 'Free of rights: use, copy and change it without conditions.'), this.t('learniq', 'Naming the maker is still good practice. Learniq does that for you.')]
+				return [
+					this.t(
+						'learniq',
+						'Free of rights: use, copy and change it without conditions.',
+					),
+					this.t(
+						'learniq',
+						'Naming the maker is still good practice. Learniq does that for you.',
+					),
+				]
 			}
 			return this.openRules()
 		},
@@ -172,10 +251,12 @@ export default {
 		 * @spec openspec/specs/open-learning-material/spec.md#requirement-the-search-panel-shows-results-with-facets-and-three-states
 		 */
 		addTitle() {
-			return {
-				copy: this.t('learniq', 'Adding makes a copy in Nextcloud'),
-				link: this.t('learniq', 'Adding makes a link'),
-			}[this.mode] || this.t('learniq', 'This material cannot be added')
+			return (
+				{
+					copy: this.t('learniq', 'Adding makes a copy in Nextcloud'),
+					link: this.t('learniq', 'Adding makes a link'),
+				}[this.mode] || this.t('learniq', 'This material cannot be added')
+			)
 		},
 
 		/**
@@ -183,12 +264,29 @@ export default {
 		 * @spec openspec/specs/open-learning-material/spec.md#requirement-licence-rules-are-enforced-on-the-server
 		 */
 		addText() {
-			return {
-				'open-licence': this.t('learniq', 'The file is open access and the licence allows copying. Learniq puts a copy in your Learniq folder. You may change it; the source and makers stay with the material.'),
-				'no-derivatives': this.t('learniq', 'The licence forbids changes, so learniq copies nothing. The learner opens the material at the source.'),
-				'restricted-access': this.t('learniq', 'The file is only available at the source, so learniq links to it.'),
-				'link-allowed-collection': this.t('learniq', 'The material plays at the source. Learniq does not play it itself.'),
-			}[this.record.decision?.reason] || this.defaultAddText()
+			return (
+				{
+					'open-licence': this.t(
+						'learniq',
+						'The file is open access and the licence allows copying. Learniq puts a copy in your Learniq folder. You may change it; the source and makers stay with the material.',
+					),
+
+					'no-derivatives': this.t(
+						'learniq',
+						'The licence forbids changes, so learniq copies nothing. The learner opens the material at the source.',
+					),
+
+					'restricted-access': this.t(
+						'learniq',
+						'The file is only available at the source, so learniq links to it.',
+					),
+
+					'link-allowed-collection': this.t(
+						'learniq',
+						'The material plays at the source. Learniq does not play it itself.',
+					),
+				}[this.record.decision?.reason] || this.defaultAddText()
+			)
 		},
 
 		/**
@@ -196,8 +294,19 @@ export default {
 		 * @spec openspec/specs/open-learning-material/spec.md#requirement-material-carries-its-source-and-attribution
 		 */
 		attribution() {
-			const licence = licenceLabel(this.record.license) || this.t('learniq', 'own terms')
-			return [(this.record.authors || []).join(', '), licence, this.t('learniq', 'via {collection}', { collection: collectionName(this.record.collection) })].filter(Boolean).join(', ') + '.'
+			const licence =
+				licenceLabel(this.record.license) || this.t('learniq', 'own terms')
+			return (
+				[
+					(this.record.authors || []).join(', '),
+					licence,
+					this.t('learniq', 'via {collection}', {
+						collection: collectionName(this.record.collection),
+					}),
+				]
+					.filter(Boolean)
+					.join(', ') + '.'
+			)
 		},
 	},
 
@@ -207,12 +316,36 @@ export default {
 		 * @spec openspec/specs/open-learning-material/spec.md#requirement-the-search-panel-shows-results-with-facets-and-three-states
 		 */
 		openRules() {
-			const lines = [this.terms.nc ? this.t('learniq', 'Not in a paid course or training. NC stands for non-commercial.') : this.t('learniq', 'You may use this in any lesson, also in a paid course.')]
-			lines.push(this.terms.nd ? this.t('learniq', 'Do not change it. Share it only as it is.') : this.t('learniq', 'You may copy, shorten and change it.'))
+			const lines = [
+				this.terms.nc
+					? this.t(
+							'learniq',
+							'Not in a paid course or training. NC stands for non-commercial.',
+						)
+					: this.t(
+							'learniq',
+							'You may use this in any lesson, also in a paid course.',
+						),
+			]
+			lines.push(
+				this.terms.nd
+					? this.t('learniq', 'Do not change it. Share it only as it is.')
+					: this.t('learniq', 'You may copy, shorten and change it.'),
+			)
 			if (this.terms.sa) {
-				lines.push(this.t('learniq', 'Share a changed version under the same licence.'))
+				lines.push(
+					this.t(
+						'learniq',
+						'Share a changed version under the same licence.',
+					),
+				)
 			}
-			lines.push(this.t('learniq', 'Always name the maker and the licence. Learniq does that for you.'))
+			lines.push(
+				this.t(
+					'learniq',
+					'Always name the maker and the licence. Learniq does that for you.',
+				),
+			)
 			return lines
 		},
 
@@ -221,9 +354,17 @@ export default {
 		 * @spec openspec/specs/open-learning-material/spec.md#requirement-schooltv-is-link-only
 		 */
 		closedRules() {
-			const lines = [this.t('learniq', 'This material has no open licence.'), this.t('learniq', 'You can open it at the source.')]
+			const lines = [
+				this.t('learniq', 'This material has no open licence.'),
+				this.t('learniq', 'You can open it at the source.'),
+			]
 			if (this.record.collection === 'Schooltv') {
-				lines.push(this.t('learniq', 'Schooltv allows its player only for private use, so learniq links to schooltv.nl.'))
+				lines.push(
+					this.t(
+						'learniq',
+						'Schooltv allows its player only for private use, so learniq links to schooltv.nl.',
+					),
+				)
 			}
 			return lines
 		},
@@ -234,9 +375,15 @@ export default {
 		 */
 		defaultAddText() {
 			if (this.mode === 'none') {
-				return this.t('learniq', 'It has no open licence. Open it at the source.')
+				return this.t(
+					'learniq',
+					'It has no open licence. Open it at the source.',
+				)
 			}
-			return this.t('learniq', 'This is a web page. Learniq copies nothing: the learner opens the material at the source. If the maker changes it, you see the new version.')
+			return this.t(
+				'learniq',
+				'This is a web page. Learniq copies nothing: the learner opens the material at the source. If the maker changes it, you see the new version.',
+			)
 		},
 	},
 }

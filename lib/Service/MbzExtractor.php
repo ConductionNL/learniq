@@ -94,7 +94,7 @@ class MbzExtractor {
 			// Extraction pass: zip-slip (tar-slip) protection per entry, mirroring extractZip().
 			$this->extractEntries(tar: $tar, targetDirReal: $targetDirReal);
 		} finally {
-			ExtractionTarget::removeDirectory(dir: $workDir);
+			(new ExtractionTarget())->removeDirectory(dir: $workDir);
 		}//end try
 	}//end extract()
 
@@ -195,7 +195,7 @@ class MbzExtractor {
 			$relativePath = $iterator->getSubPathname();
 			$destPath = $targetDirReal . DIRECTORY_SEPARATOR . $relativePath;
 
-			if (ExtractionTarget::parentInside(destPath: $destPath, targetDirReal: $targetDirReal) === false) {
+			if ((new ExtractionTarget())->parentInside(destPath: $destPath, targetDirReal: $targetDirReal) === false) {
 				throw new RuntimeException(
 					"Moodle backup entry '{$relativePath}' would extract outside the target directory (tar-slip attack)."
 				);

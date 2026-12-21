@@ -175,9 +175,9 @@ function objectOf(response) {
  * @return {string[]}
  */
 function referencedItemIds(assessment) {
-	return [
-		...new Set((assessment.itemRefs || []).map((ref) => ref.itemId)),
-	].filter(Boolean)
+	return [...new Set((assessment.itemRefs || []).map((ref) => ref.itemId))].filter(
+		Boolean,
+	)
 }
 
 /**
@@ -267,8 +267,13 @@ export default {
 			this.loading = true
 			try {
 				const assessment = await this.readAssessment(assessmentId)
-				this.items = manualItems(assessment, await this.readItems(assessment))
-				this.results = submittedResults(await this.readResultRows(assessmentId))
+				this.items = manualItems(
+					assessment,
+					await this.readItems(assessment),
+				)
+				this.results = submittedResults(
+					await this.readResultRows(assessmentId),
+				)
 				this.seedDrafts()
 			} catch {
 				this.loadFailed()
@@ -294,10 +299,7 @@ export default {
 		 * @return {void}
 		 */
 		loadFailed() {
-			this.loadError = this.t(
-				'learniq',
-				'The attempts could not be loaded.',
-			)
+			this.loadError = this.t('learniq', 'The attempts could not be loaded.')
 		},
 
 		/**
@@ -309,7 +311,9 @@ export default {
 		async readAssessment(assessmentId) {
 			return objectOf(
 				await axios.get(
-					generateUrl(`${OBJECTS}/exam/${encodeURIComponent(assessmentId)}`),
+					generateUrl(
+						`${OBJECTS}/exam/${encodeURIComponent(assessmentId)}`,
+					),
 				),
 			)
 		},
@@ -325,7 +329,9 @@ export default {
 			const loaded = await Promise.all(
 				referencedItemIds(assessment).map((id) =>
 					axios
-						.get(generateUrl(`${OBJECTS}/item/${encodeURIComponent(id)}`))
+						.get(
+							generateUrl(`${OBJECTS}/item/${encodeURIComponent(id)}`),
+						)
 						.then((response) => [id, objectOf(response)])
 						.catch(() => [id, null]),
 				),

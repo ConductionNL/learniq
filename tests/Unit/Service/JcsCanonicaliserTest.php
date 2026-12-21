@@ -38,7 +38,7 @@ class JcsCanonicaliserTest extends TestCase {
 	public function testObjectKeysAreSortedAndListsKeepTheirOrder(): void {
 		$payload = ['b' => 1, 'a' => ['z' => true, 'y' => [3, 1, 2]], 'list' => [['d' => 1, 'c' => 2], 'x']];
 
-		self::assertSame('{"a":{"y":[3,1,2],"z":true},"b":1,"list":[{"c":2,"d":1},"x"]}', JcsCanonicaliser::encode(payload: $payload));
+		self::assertSame('{"a":{"y":[3,1,2],"z":true},"b":1,"list":[{"c":2,"d":1},"x"]}', (new JcsCanonicaliser())->encode(payload: $payload));
 	}//end testObjectKeysAreSortedAndListsKeepTheirOrder()
 
 	/**
@@ -48,8 +48,8 @@ class JcsCanonicaliserTest extends TestCase {
 	 */
 	public function testKeyOrderDoesNotChangeTheEncoding(): void {
 		self::assertSame(
-			JcsCanonicaliser::encode(payload: ['id' => 'urn:x', 'name' => 'A', 'when' => ['to' => 2, 'from' => 1]]),
-			JcsCanonicaliser::encode(payload: ['when' => ['from' => 1, 'to' => 2], 'name' => 'A', 'id' => 'urn:x'])
+			(new JcsCanonicaliser())->encode(payload: ['id' => 'urn:x', 'name' => 'A', 'when' => ['to' => 2, 'from' => 1]]),
+			(new JcsCanonicaliser())->encode(payload: ['when' => ['from' => 1, 'to' => 2], 'name' => 'A', 'id' => 'urn:x'])
 		);
 	}//end testKeyOrderDoesNotChangeTheEncoding()
 
@@ -59,7 +59,7 @@ class JcsCanonicaliserTest extends TestCase {
 	 * @return void
 	 */
 	public function testSlashesAndUnicodeAreNotEscaped(): void {
-		self::assertSame('{"name":"Ærø café","url":"https://example.org/a/b"}', JcsCanonicaliser::encode(payload: ['url' => 'https://example.org/a/b', 'name' => 'Ærø café']));
+		self::assertSame('{"name":"Ærø café","url":"https://example.org/a/b"}', (new JcsCanonicaliser())->encode(payload: ['url' => 'https://example.org/a/b', 'name' => 'Ærø café']));
 	}//end testSlashesAndUnicodeAreNotEscaped()
 
 	/**
@@ -68,8 +68,8 @@ class JcsCanonicaliserTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnencodableValueFails(): void {
-		self::assertNull(JcsCanonicaliser::encode(payload: ['bad' => "\xB1\x31"]));
-		self::assertNull(JcsCanonicaliser::encode(payload: ['nan' => NAN]));
+		self::assertNull((new JcsCanonicaliser())->encode(payload: ['bad' => "\xB1\x31"]));
+		self::assertNull((new JcsCanonicaliser())->encode(payload: ['nan' => NAN]));
 	}//end testAnUnencodableValueFails()
 
 	/**
@@ -78,7 +78,7 @@ class JcsCanonicaliserTest extends TestCase {
 	 * @return void
 	 */
 	public function testMixedKeysAreSortedAsStrings(): void {
-		self::assertSame(['10' => 'c', 2 => 'b', 'a' => 'x'], JcsCanonicaliser::canonicalise(payload: [2 => 'b', 'a' => 'x', 10 => 'c']));
-		self::assertSame([2 => 'b', 0 => 'a'], JcsCanonicaliser::canonicalise(payload: [2 => 'b', 0 => 'a']));
+		self::assertSame(['10' => 'c', 2 => 'b', 'a' => 'x'], (new JcsCanonicaliser())->canonicalise(payload: [2 => 'b', 'a' => 'x', 10 => 'c']));
+		self::assertSame([2 => 'b', 0 => 'a'], (new JcsCanonicaliser())->canonicalise(payload: [2 => 'b', 0 => 'a']));
 	}//end testMixedKeysAreSortedAsStrings()
 }//end class

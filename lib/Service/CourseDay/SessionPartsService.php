@@ -78,6 +78,7 @@ class SessionPartsService implements SessionPartsServiceInterface {
 	 *
 	 * @spec openspec/specs/attendance/spec.md#requirement-a-trainer-registers-attendance-per-part-of-the-day
 	 */
+	#[\Override]
 	public function forSession(string $sessionId, IUser $user): array {
 		$session  = $this->one(schema: 'session', id: $sessionId);
 		$cohortId = (string)($session['cohortId'] ?? '');
@@ -90,7 +91,7 @@ class SessionPartsService implements SessionPartsServiceInterface {
 			throw new CourseDayException(message: 'Only a trainer of this course day or a planner may read its attendance.', status: 403);
 		}
 
-		$summary = SessionPartAttendance::summarise(
+		$summary = (new SessionPartAttendance())->summarise(
 			session: $session,
 			records: $this->records(sessionId: $sessionId),
 			participants: $this->days->placesTakenOn(cohortId: $cohortId),

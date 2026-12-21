@@ -178,6 +178,7 @@ class WalletOfferDelegationService implements LifecycleGuardInterface, WalletOff
 	 *
 	 * @spec openspec/specs/certification/spec.md#requirement-offertowallet-transition-pushes-an-issued-credential-to-the-eudi-wallet
 	 */
+	#[\Override]
 	public function check(array $object, string $action, string $userId): GuardResult {
 		if ($this->buildOfferRequest(credential: $object) === null) {
 			return GuardResult::deny(self::NO_PAYLOAD);
@@ -202,6 +203,7 @@ class WalletOfferDelegationService implements LifecycleGuardInterface, WalletOff
 	 * @spec openspec/specs/certification/spec.md#requirement-offertowallet-transition-pushes-an-issued-credential-to-the-eudi-wallet
 	 * @spec openspec/specs/certification/spec.md#requirement-the-credential-keeps-the-wallet-offer-link-while-the-offer-is-open
 	 */
+	#[\Override]
 	public function offer(array $credential): array {
 		$credential['walletOfferUri'] = null;
 		$requestBody = $this->buildOfferRequest(credential: $credential);

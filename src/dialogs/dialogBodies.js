@@ -32,9 +32,11 @@ function isBlank(value) {
  * @return {boolean} Whether it is blank, an empty list or NaN.
  */
 function isEmptyValue(value) {
-	return isBlank(value)
+	return (
+		isBlank(value)
 		|| (Array.isArray(value) && value.length === 0)
 		|| (typeof value === 'number' && Number.isNaN(value))
+	)
 }
 
 /**
@@ -62,11 +64,23 @@ function withOptional(body, values) {
  * @spec openspec/specs/nextcloud-app/spec.md#requirement-every-custom-page-renders-a-registered-component
  */
 export function refusalNotice(title, sentence) {
-	return { variant: 'error', role: 'alert', layout: 'stacked', title, text: sentence }
+	return {
+		variant: 'error',
+		role: 'alert',
+		layout: 'stacked',
+		title,
+		text: sentence,
+	}
 }
 
 /** ConcernReport.topic, in the order the boards draw them. */
-export const CONCERN_TOPICS = ['bullying', 'harassment', 'discrimination', 'violence', 'other']
+export const CONCERN_TOPICS = [
+	'bullying',
+	'harassment',
+	'discrimination',
+	'violence',
+	'other',
+]
 
 /**
  * Who is filing a concern, which decides how the dialog speaks: staff from a
@@ -121,7 +135,10 @@ export function canSendConcern(form) {
  * @spec openspec/changes/archive/2026-12-07-own-conformance-record-passes-wcag-aa/tasks.md
  */
 export function missingConcernFields(form) {
-	const filled = { topic: CONCERN_TOPICS.includes(form.topic), description: text(form.description) !== '' }
+	const filled = {
+		topic: CONCERN_TOPICS.includes(form.topic),
+		description: text(form.description) !== '',
+	}
 	return Object.keys(filled).filter((key) => !filled[key])
 }
 
@@ -152,11 +169,21 @@ export function barrierBody(form) {
  */
 export function canSendBarrier(form) {
 	const body = barrierBody(form)
-	return body.affectedSurface !== '' && body.description !== '' && BARRIER_SEVERITIES.includes(body.severity)
+	return (
+		body.affectedSurface !== ''
+		&& body.description !== ''
+		&& BARRIER_SEVERITIES.includes(body.severity)
+	)
 }
 
 /** The reasons a certificate is withdrawn for, as the revoke dialog offers them. */
-export const REVOKE_REASONS = ['issued-in-error', 'requirements-not-met', 'fraud', 'replaced', 'other']
+export const REVOKE_REASONS = [
+	'issued-in-error',
+	'requirements-not-met',
+	'fraud',
+	'replaced',
+	'other',
+]
 
 /**
  * The reason a revoked certificate carries: the chosen reason, then the
@@ -239,15 +266,27 @@ export function missingCohortFields(form) {
  * @spec openspec/changes/archive/2026-12-07-own-conformance-record-passes-wcag-aa/tasks.md
  */
 export function missingFieldsLine(labels, phrase) {
-	const named = (Array.isArray(labels) ? labels : []).filter((label) => typeof label === 'string' && label !== '')
+	const named = (Array.isArray(labels) ? labels : []).filter(
+		(label) => typeof label === 'string' && label !== '',
+	)
 	return named.length === 0 ? '' : phrase(named.join(', '))
 }
 
 /** DossierNote.category, in the order the board draws them. */
-export const NOTE_CATEGORIES = ['observation', 'conversation', 'phone-call-home', 'concern', 'positive']
+export const NOTE_CATEGORIES = [
+	'observation',
+	'conversation',
+	'phone-call-home',
+	'concern',
+	'positive',
+]
 
 /** DossierNote.confidentiality, widest first. */
-export const NOTE_CONFIDENTIALITY = ['team-visible', 'care-team-only', 'private-to-author']
+export const NOTE_CONFIDENTIALITY = [
+	'team-visible',
+	'care-team-only',
+	'private-to-author',
+]
 
 /**
  * The DossierNote a dialog creates. The care team only travels with a note
@@ -270,7 +309,10 @@ export function dossierNoteBody(form, authorId, tenant) {
 			confidentiality: form.confidentiality,
 		},
 		{
-			careTeamUserIds: form.confidentiality === 'care-team-only' ? form.careTeamUserIds : [],
+			careTeamUserIds:
+				form.confidentiality === 'care-team-only'
+					? form.careTeamUserIds
+					: [],
 			tenant_id: tenant,
 		},
 	)
@@ -321,7 +363,9 @@ export function confidentialNoteBody(form, authorId, tenant) {
 			title: text(form.title),
 			note: text(form.note),
 			authorId,
-			participantIds: Array.isArray(form.participantIds) ? form.participantIds : [],
+			participantIds: Array.isArray(form.participantIds)
+				? form.participantIds
+				: [],
 			status: form.status === 'closed' ? 'closed' : 'open',
 		},
 		{ destroyAfter: form.destroyAfter, tenant_id: tenant },
@@ -371,7 +415,10 @@ export function exemptionSteps(lifecycle, decision) {
  * @spec openspec/specs/exam-board/spec.md
  */
 export function canDecideExemption(form) {
-	return ['grant', 'reject'].includes(form.decision) && text(form.decisionRationale) !== ''
+	return (
+		['grant', 'reject'].includes(form.decision)
+		&& text(form.decisionRationale) !== ''
+	)
 }
 
 /**
@@ -384,7 +431,11 @@ export function canDecideExemption(form) {
 export function decisionData(form) {
 	return withOptional(
 		{ decisionRationale: text(form.decisionRationale) },
-		{ policyReference: form.policyReference, validFrom: form.validFrom, validUntil: form.validUntil },
+		{
+			policyReference: form.policyReference,
+			validFrom: form.validFrom,
+			validUntil: form.validUntil,
+		},
 	)
 }
 
@@ -397,7 +448,11 @@ export function decisionData(form) {
  * @spec openspec/specs/compliance-exemptions/spec.md
  */
 export function canGrantRegulationExemption(form) {
-	return text(form.decisionRationale) !== '' && text(form.policyReference) !== '' && text(form.validUntil) !== ''
+	return (
+		text(form.decisionRationale) !== ''
+		&& text(form.policyReference) !== ''
+		&& text(form.validUntil) !== ''
+	)
 }
 
 /**
@@ -455,7 +510,10 @@ export function canReopen(due, now = new Date()) {
  * @spec openspec/specs/parent-conferences/spec.md
  */
 export function attendeeList(line) {
-	return text(line).split(',').map((name) => name.trim()).filter((name) => name !== '')
+	return text(line)
+		.split(',')
+		.map((name) => name.trim())
+		.filter((name) => name !== '')
 }
 
 /**
@@ -473,7 +531,15 @@ export function attendeeList(line) {
  * @return {object} The body.
  * @spec openspec/specs/parent-conferences/spec.md
  */
-export function conferenceReportBody({ slot, slotId, narrative, attendees, recordedBy, recordedAt, tenant }) {
+export function conferenceReportBody({
+	slot,
+	slotId,
+	narrative,
+	attendees,
+	recordedBy,
+	recordedAt,
+	tenant,
+}) {
 	return withOptional(
 		{
 			conferenceSlotId: slotId,
@@ -496,7 +562,9 @@ export function conferenceReportBody({ slot, slotId, narrative, attendees, recor
  * @return {number} Minutes after midnight.
  */
 function minutesOf(time) {
-	const [hours, minutes] = String(time).split(':').map((part) => Number.parseInt(part, 10))
+	const [hours, minutes] = String(time)
+		.split(':')
+		.map((part) => Number.parseInt(part, 10))
 	return hours * 60 + minutes
 }
 
@@ -522,7 +590,11 @@ export const HALF_HOUR = 30
  */
 export function eveningHalfHours(evening) {
 	const out = []
-	for (let at = minutesOf(evening.from); at < minutesOf(evening.until); at += HALF_HOUR) {
+	for (
+		let at = minutesOf(evening.from);
+		at < minutesOf(evening.until);
+		at += HALF_HOUR
+	) {
 		out.push(timeOf(at))
 	}
 	return out
@@ -582,8 +654,13 @@ function dateBlocks(date, halfHours) {
  * @return {{startsAt: string, endsAt: string}[]} The blocks, by date and time.
  * @spec openspec/specs/parent-conferences/spec.md
  */
-export function availabilityBlocks(pickedByDate, toIso = (local) => new Date(local).toISOString()) {
-	const blocks = Object.keys(pickedByDate).sort().flatMap((date) => dateBlocks(date, pickedByDate[date]))
+export function availabilityBlocks(
+	pickedByDate,
+	toIso = (local) => new Date(local).toISOString(),
+) {
+	const blocks = Object.keys(pickedByDate)
+		.sort()
+		.flatMap((date) => dateBlocks(date, pickedByDate[date]))
 	return blocks.map((block) => ({
 		startsAt: toIso(`${block.date}T${timeOf(block.start)}:00`),
 		endsAt: toIso(`${block.date}T${timeOf(block.end)}:00`),
@@ -602,7 +679,10 @@ export function pickedFromBlocks(blocks) {
 	for (const block of Array.isArray(blocks) ? blocks : []) {
 		for (const at of halfHourMoments(block)) {
 			const date = localDay(at)
-			out[date] = [...(out[date] ?? []), timeOf(at.getHours() * 60 + at.getMinutes())]
+			out[date] = [
+				...(out[date] ?? []),
+				timeOf(at.getHours() * 60 + at.getMinutes()),
+			]
 		}
 	}
 	return out
@@ -651,11 +731,24 @@ export function dayLabel(iso, locale, extra = {}) {
 	if (text(iso) === '' || Number.isNaN(moment.getTime())) {
 		return ''
 	}
-	return new Intl.DateTimeFormat(locale || 'nl', { day: 'numeric', month: 'long', year: 'numeric', ...extra }).format(moment)
+	return new Intl.DateTimeFormat(locale || 'nl', {
+		day: 'numeric',
+		month: 'long',
+		year: 'numeric',
+		...extra,
+	}).format(moment)
 }
 
 /** GradeEntry.sourceKind, as the grade dialog offers them. */
-export const GRADE_SOURCES = ['manual', 'assessment-result', 'assignment-submission', 'method-test', 'participation', 'exemption', 'portfolio']
+export const GRADE_SOURCES = [
+	'manual',
+	'assessment-result',
+	'assignment-submission',
+	'method-test',
+	'participation',
+	'exemption',
+	'portfolio',
+]
 
 /**
  * The plan component a grade is for.
@@ -666,7 +759,11 @@ export const GRADE_SOURCES = ['manual', 'assessment-result', 'assignment-submiss
  * @spec openspec/specs/grading/spec.md
  */
 export function planComponent(plan, componentId) {
-	return (Array.isArray(plan?.components) ? plan.components : []).find((entry) => entry.componentId === componentId) ?? {}
+	return (
+		(Array.isArray(plan?.components) ? plan.components : []).find(
+			(entry) => entry.componentId === componentId,
+		) ?? {}
+	)
 }
 
 /**
@@ -697,7 +794,10 @@ export function gradeEntryCreateBody(form, plan, teacherId, tenant) {
 	const component = planComponent(plan, form.componentId)
 	const body = gradeEntryRequired(form, { plan, component })
 	body.grader = text(form.grader) || teacherId
-	return withOptional(body, { ...gradeEntryOptional(form, component), tenant_id: tenant })
+	return withOptional(body, {
+		...gradeEntryOptional(form, component),
+		tenant_id: tenant,
+	})
 }
 
 /**
@@ -713,7 +813,9 @@ function gradeEntryRequired(form, grading) {
 		curriculumPlanId: text(form.curriculumPlanId),
 		componentId: text(form.componentId),
 		gradeScaleId: gradeScaleOf(form, grading),
-		sourceKind: GRADE_SOURCES.includes(form.sourceKind) ? form.sourceKind : 'manual',
+		sourceKind: GRADE_SOURCES.includes(form.sourceKind)
+			? form.sourceKind
+			: 'manual',
 		value: parseMark(form.value),
 	}
 }
@@ -726,7 +828,12 @@ function gradeEntryRequired(form, grading) {
  * @return {string} The scale id, or ''.
  */
 function gradeScaleOf(form, grading) {
-	return text(form.gradeScaleId) || grading.component.gradeScaleId || grading.plan?.gradeScaleId || ''
+	return (
+		text(form.gradeScaleId)
+		|| grading.component.gradeScaleId
+		|| grading.plan?.gradeScaleId
+		|| ''
+	)
 }
 
 /**
@@ -770,8 +877,13 @@ function componentPeriod(component) {
  */
 export function canSaveGrade(form, plan) {
 	const body = gradeEntryCreateBody(form, plan, 'x', null)
-	return body.learnerId !== '' && body.curriculumPlanId !== '' && body.componentId !== ''
-		&& body.gradeScaleId !== '' && body.value !== null
+	return (
+		body.learnerId !== ''
+		&& body.curriculumPlanId !== ''
+		&& body.componentId !== ''
+		&& body.gradeScaleId !== ''
+		&& body.value !== null
+	)
 }
 
 /** Who a group enrolment reaches, as the dialog's cards order them. */
@@ -794,7 +906,12 @@ export function groupEnrolPreviewParams(audienceKind, audience) {
 		return {}
 	}
 
-	return { audienceKind: ENROL_AUDIENCES.includes(audienceKind) ? audienceKind : 'section', audience: value }
+	return {
+		audienceKind: ENROL_AUDIENCES.includes(audienceKind)
+			? audienceKind
+			: 'section',
+		audience: value,
+	}
 }
 
 /**
@@ -809,10 +926,12 @@ export function groupEnrolPreviewParams(audienceKind, audience) {
  * @spec openspec/specs/compliance-rule-coverage/spec.md#requirement-the-assignment-is-previewed-per-audience
  */
 export function groupEnrolCanSend(preview, audience) {
-	return text(audience) !== ''
+	return (
+		text(audience) !== ''
 		&& typeof preview?.toEnrol === 'number'
 		&& preview.toEnrol > 0
 		&& text(preview.courseName) !== ''
+	)
 }
 
 /**
@@ -825,7 +944,9 @@ export function groupEnrolCanSend(preview, audience) {
 export function groupEnrolBody(form) {
 	return withOptional(
 		{
-			audienceKind: ENROL_AUDIENCES.includes(form.audienceKind) ? form.audienceKind : 'section',
+			audienceKind: ENROL_AUDIENCES.includes(form.audienceKind)
+				? form.audienceKind
+				: 'section',
 			audience: text(form.audience),
 		},
 		{ dueDate: form.dueDate, message: form.message },

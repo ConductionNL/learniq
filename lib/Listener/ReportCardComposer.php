@@ -58,7 +58,7 @@ namespace OCA\Learniq\Listener;
 use OCA\Learniq\Kernel\Contracts\AttendanceWindowAggregatorInterface;
 use OCA\Learniq\Kernel\Contracts\LearnerRefResolverInterface;
 use OCA\Learniq\Kernel\Contracts\ListenerSchemaResolverInterface;
-use OCA\Learniq\Kernel\Contracts\ReportCardTemplateSectionResolverInterface;
+use OCA\Learniq\Kernel\Contracts\ReportCardSectionResolverInterface;
 use OCA\Learniq\Support\EntityRow;
 use OCA\OpenRegister\Event\ObjectTransitionedEvent;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
@@ -100,7 +100,7 @@ class ReportCardComposer implements IEventListener {
 	 * @param ITimeFactory $timeFactory NC time source (injectable "now" for tests).
 	 * @param LoggerInterface $logger PSR logger.
 	 * @param AttendanceWindowAggregatorInterface $attendance Resolves window Sessions and aggregates attendance.
-	 * @param ReportCardTemplateSectionResolverInterface $templateSections Resolves a template's declared
+	 * @param ReportCardSectionResolverInterface $templateSections Resolves a template's declared
 	 *                                                            sections and gates population by
 	 *                                                            them (report-card-templates change).
 	 * @param LearnerRefResolverInterface $learnerRefs Nextcloud user id to LearnerProfile UUID, the card's learnerRef.
@@ -113,7 +113,7 @@ class ReportCardComposer implements IEventListener {
 		private readonly ITimeFactory $timeFactory,
 		private readonly LoggerInterface $logger,
 		private readonly AttendanceWindowAggregatorInterface $attendance,
-		private readonly ReportCardTemplateSectionResolverInterface $templateSections,
+		private readonly ReportCardSectionResolverInterface $templateSections,
 		private readonly LearnerRefResolverInterface $learnerRefs,
 		private readonly ListenerSchemaResolverInterface $schemas,
 	) {
@@ -128,6 +128,7 @@ class ReportCardComposer implements IEventListener {
 	 *
 	 * @spec openspec/specs/report-card/spec.md#scenario-composing-a-period-creates-one-reportcard-per-cohort-learner
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if (($event instanceof ObjectTransitionedEvent) === false) {
 			return;

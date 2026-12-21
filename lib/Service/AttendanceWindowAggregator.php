@@ -107,6 +107,7 @@ class AttendanceWindowAggregator implements AttendanceWindowAggregatorInterface 
 	 * @return array<int,string> Session UUIDs within the window.
 	 * @spec openspec/specs/report-card/spec.md#scenario-composing-a-period-creates-one-reportcard-per-cohort-learner
 	 */
+	#[\Override]
 	public function fetchWindowSessionIds(array $cohortIds, string $startDate, string $endDate): array {
 		$fromTs = strtotime($startDate);
 		$toTs = strtotime($endDate);
@@ -195,6 +196,7 @@ class AttendanceWindowAggregator implements AttendanceWindowAggregatorInterface 
 	 * @return array<string,mixed>
 	 * @spec openspec/specs/report-card/spec.md#scenario-composing-a-period-creates-one-reportcard-per-cohort-learner
 	 */
+	#[\Override]
 	public function buildAttendanceSummary(string $learnerId, array $sessionIds): array {
 		if (empty($sessionIds) === true) {
 			return self::EMPTY_SUMMARY;

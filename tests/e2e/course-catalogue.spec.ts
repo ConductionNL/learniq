@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -23,6 +23,7 @@
  * @e2e enrolment::an-administrator-publishes-a-provider-course
  * @e2e enrolment::a-manager-approves-a-request
  */
+
 import type { Page } from '@playwright/test'
 
 import { expect, test } from './fixtures.ts'
@@ -233,7 +234,12 @@ test.describe('course catalogue', () => {
 			const nav = page.locator('[data-testid="cn-nav"]')
 			const myLearning = nav
 				.getByRole('listitem')
-				.filter({ has: page.getByRole('link', { name: 'My learning', exact: true }) })
+				.filter({
+					has: page.getByRole('link', {
+						name: 'My learning',
+						exact: true,
+					}),
+				})
 				.first()
 			await myLearning
 				.getByRole('button', { name: 'Open menu' })

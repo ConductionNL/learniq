@@ -154,19 +154,19 @@ class GuardianConversationService {
 			return null;
 		}
 
-		$about = GuardianConversation::aboutPupil(threads: $threads, pupilRefs: $this->pupilRefs(learnerId: $learnerId));
+		$about = (new GuardianConversation())->aboutPupil(threads: $threads, pupilRefs: $this->pupilRefs(learnerId: $learnerId));
 		$byThread = [];
 		foreach ($about as $thread) {
-			$threadId = GuardianConversation::idOf(row: $thread);
+			$threadId = (new GuardianConversation())->idOf(row: $thread);
 			$byThread[$threadId] = ($this->messages->messages(threadId: $threadId, staffRef: $staffRef) ?? []);
 		}
 
-		$messages = GuardianConversation::messages(
+		$messages = (new GuardianConversation())->messages(
 			byThread: $byThread,
 			staffName: fn (string $ref): ?string => $this->staffName(ref: $ref)
 		);
 
-		return ['messages' => $messages, 'replyThread' => GuardianConversation::replyThread(threads: $about, messages: $messages)];
+		return ['messages' => $messages, 'replyThread' => (new GuardianConversation())->replyThread(threads: $about, messages: $messages)];
 	}//end conversation()
 
 	/**

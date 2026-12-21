@@ -41,7 +41,7 @@
 			class="portfolio-review-view__loading"
 			aria-live="polite">
 			<span class="icon-loading" aria-hidden="true" />
-			<span>{{ t('learniq', 'Loading portfolio...') }}</span>
+			<span>{{ t('learniq', 'Loading portfolio…') }}</span>
 		</div>
 
 		<!-- Error -->
@@ -52,7 +52,12 @@
 
 		<template v-else-if="portfolio">
 			<header class="portfolio-review-view__header">
-				<CnPageHeader :title="t('learniq', 'Review portfolio: {title}', { title: portfolio.title || '' })" />
+				<CnPageHeader
+					:title="
+						t('learniq', 'Review portfolio: {title}', {
+							title: portfolio.title || '',
+						})
+					" />
 				<p class="portfolio-review-view__meta">
 					{{
 						t('learniq', 'Kind: {kind}', { kind: portfolio.kind || '' })
@@ -117,7 +122,6 @@
 				v-if="canGrade"
 				:title="t('learniq', 'Grade this portfolio')"
 				class="portfolio-review-view__grading">
-
 				<label
 					for="pr-grade-value"
 					class="portfolio-review-view__field-label">
@@ -294,7 +298,9 @@ export default {
 				// PortfolioBuilder.vue. A 404 here means the portfolio is gone or
 				// was never visible to this reviewer; that is worth telling them
 				// and not worth logging as an application error.
-				this.error = portfolioLoadError(err, (app, text) => this.t(app, text))
+				this.error = portfolioLoadError(err, (app, text) =>
+					this.t(app, text),
+				)
 				if (err?.notFound !== true) {
 					// eslint-disable-next-line no-console
 					console.error('[PortfolioReviewView] loadData error', err)
@@ -314,7 +320,9 @@ export default {
 		 */
 		async fetchObject(schema, objId) {
 			return lookupObject(
-				generateUrl(`/apps/openregister/api/objects/learniq/${schema}/${objId}`),
+				generateUrl(
+					`/apps/openregister/api/objects/learniq/${schema}/${objId}`,
+				),
 				schema,
 			)
 		},
@@ -329,7 +337,9 @@ export default {
 		 */
 		async fetchList(schema, query) {
 			return lookupList(
-				generateUrl(`/apps/openregister/api/objects/learniq/${schema}?${query}`),
+				generateUrl(
+					`/apps/openregister/api/objects/learniq/${schema}?${query}`,
+				),
 			)
 		},
 
@@ -368,10 +378,16 @@ export default {
 				return undefined
 			}
 			try {
-				return referencedTitle(await this.fetchObject(mapping.schema, refId), refId)
+				return referencedTitle(
+					await this.fetchObject(mapping.schema, refId),
+					refId,
+				)
 			} catch (err) {
 				// eslint-disable-next-line no-console
-				console.error('[PortfolioReviewView] resolveEntryReferences error', err)
+				console.error(
+					'[PortfolioReviewView] resolveEntryReferences error',
+					err,
+				)
 				return undefined
 			}
 		},
@@ -426,7 +442,9 @@ export default {
 		 */
 		async saveGrade() {
 			await sendJsonOrThrow(
-				generateUrl(`/apps/openregister/api/objects/learniq/Portfolio/${this.id}`),
+				generateUrl(
+					`/apps/openregister/api/objects/learniq/Portfolio/${this.id}`,
+				),
 				{
 					method: 'PATCH',
 					body: { gradeValue: Number(this.gradeValue) },

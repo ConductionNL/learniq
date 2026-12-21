@@ -402,6 +402,9 @@ class TimetableFeedControllerTest extends TestCase {
 	 * cancelled lesson cancelled, and nothing of another group.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/timetable-calendar-feed/spec.md#scenario-a-learner-subscribes-in-their-calendar
+	 * @spec openspec/specs/timetable-calendar-feed/spec.md#scenario-a-cancelled-lesson-is-shown-as-cancelled
 	 */
 	public function testFeedServesTheOwnersLessonsAsICalendar(): void {
 		$controller = $this->controller();

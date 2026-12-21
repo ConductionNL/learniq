@@ -147,6 +147,7 @@ class AccessibilityStatementPublishGuard implements LifecycleGuardInterface {
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The signature is LifecycleGuardInterface's.
 	 */
+	#[\Override]
 	public function check(array $object, string $action, string $userId): GuardResult {
 		if ($this->allows(object: $object) === false) {
 			return GuardResult::deny(self::DENIAL);

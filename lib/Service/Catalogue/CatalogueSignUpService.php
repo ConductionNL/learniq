@@ -49,8 +49,6 @@ declare(strict_types=1);
 
 namespace OCA\Learniq\Service\Catalogue;
 
-use DateTimeImmutable;
-use DateTimeInterface;
 use OCA\Learniq\Kernel\Contracts\CatalogueSignUpServiceInterface;
 use OCA\Learniq\Service\Portal\PortalLearner;
 use OCA\Learniq\Service\Portal\PortalOutcome;
@@ -73,11 +71,6 @@ class CatalogueSignUpService implements CatalogueSignUpServiceInterface {
 
 	private const REGISTER = 'learniq';
 	private const ENROLMENT = 'enrolment';
-
-	/**
-	 * The lifecycle a self enrolment starts in, by catalogue mode; any other mode waits for approval.
-	 */
-	private const LIFECYCLE_OF_MODE = ['open' => 'active'];
 
 	/**
 	 * Constructor.
@@ -105,6 +98,7 @@ class CatalogueSignUpService implements CatalogueSignUpServiceInterface {
 	 *
 	 * @spec openspec/specs/enrolment/spec.md#requirement-a-learner-signs-up-from-the-catalogue
 	 */
+	#[\Override]
 	public function catalogue(PortalLearner $learner, string $search): PortalOutcome {
 		return new PortalOutcome(status: Http::STATUS_OK, body: $this->reader->entries(userId: $learner->ncUserId, search: $search));
 	}//end catalogue()
@@ -120,6 +114,7 @@ class CatalogueSignUpService implements CatalogueSignUpServiceInterface {
 	 * @spec openspec/specs/enrolment/spec.md#scenario-a-learner-signs-up-for-an-open-course
 	 * @spec openspec/specs/enrolment/spec.md#scenario-a-prerequisite-blocks-a-sign-up
 	 */
+	#[\Override]
 	public function signUpCourse(PortalLearner $learner, string $courseId): PortalOutcome {
 		$course = $this->openEntry(schema: 'course', id: $courseId);
 		if ($course instanceof PortalOutcome) {
@@ -153,6 +148,7 @@ class CatalogueSignUpService implements CatalogueSignUpServiceInterface {
 	 *
 	 * @spec openspec/specs/enrolment/spec.md#scenario-a-learner-signs-up-for-a-track
 	 */
+	#[\Override]
 	public function signUpProgramme(PortalLearner $learner, string $programmeId): PortalOutcome {
 		$programme = $this->openEntry(schema: 'programme', id: $programmeId);
 		if ($programme instanceof PortalOutcome) {
@@ -237,6 +233,7 @@ class CatalogueSignUpService implements CatalogueSignUpServiceInterface {
 	 *
 	 * @spec openspec/specs/enrolment/spec.md#scenario-a-learner-changes-their-mind
 	 */
+	#[\Override]
 	public function withdraw(PortalLearner $learner, string $enrolmentId): PortalOutcome {
 		$enrolment = $this->read(schema: self::ENROLMENT, id: $enrolmentId);
 		if ($enrolment === null || ($enrolment['learnerId'] ?? '') !== $learner->ncUserId) {
@@ -276,6 +273,7 @@ class CatalogueSignUpService implements CatalogueSignUpServiceInterface {
 	 *
 	 * @spec openspec/specs/enrolment/spec.md#requirement-a-learner-withdraws-their-own-sign-up
 	 */
+	#[\Override]
 	public function requireOwnEnrolment(PortalLearner $learner, string $enrolmentId): bool {
 		$enrolment = $this->read(schema: self::ENROLMENT, id: $enrolmentId);
 
@@ -294,6 +292,7 @@ class CatalogueSignUpService implements CatalogueSignUpServiceInterface {
 	 *
 	 * @spec openspec/specs/enrolment/spec.md#requirement-a-course-or-programme-says-whether-learners-may-sign-up
 	 */
+	#[\Override]
 	public function requireOpenForSignUp(string $schema, string $id): bool {
 		return is_array($this->openEntry(schema: $schema, id: $id)) === true;
 	}//end requireOpenForSignUp()
@@ -312,9 +311,43 @@ class CatalogueSignUpService implements CatalogueSignUpServiceInterface {
 	 * @return PortalOutcome
 	 */
 	private function create(PortalLearner $learner, array $target): PortalOutcome {
-		$enrolment = $this->enrolmentRow(learner: $learner, target: $target);
+		$courseId = $target['courseId'];
+		$tenantId = $target['tenantId'];
+		$lifecycle = 'pending';
+		if ($target['mode'] === 'open') {
+			$lifecycle = 'active';
+		}
+
+		$profile = $this->read(schema: 'learner-profile', id: $learner->profileRef);
+		if ($tenantId === '') {
+			$tenantId = $learner->tenantId;
+		}
+
+		$enrolment = array_filter(
+			[
+				'learnerId' => $learner->ncUserId,
+				'learnerRef' => $profile['id'] ?? null,
+				'courseId' => $courseId,
+				'programmeId' => $target['programmeId'],
+				'source' => 'self',
+				'mandatory' => $target['mandatory'],
+				'managerId' => $profile['managerId'] ?? null,
+				'requestedAt' => date(DATE_ATOM),
+				'lifecycle' => $lifecycle,
+				'tenant_id' => $tenantId,
+			],
+			static fn (mixed $value): bool => $value !== null
+		);
+
 		try {
-			$saved = $this->saveAsLearner(learner: $learner, enrolment: $enrolment);
+			$saved = $this->objects->runAs(
+				user: $learner->user,
+				operation: fn () => $this->objects->saveObject(
+					object: $enrolment,
+					options: new ObjectSaveOptions(target: new ObjectFindTarget(register: self::REGISTER, schema: self::ENROLMENT)),
+					_rbac: false
+				)
+			);
 		} catch (Throwable $exception) {
 			$message = $this->vetoMessage(exception: $exception);
 			if ($message === null) {
@@ -326,74 +359,9 @@ class CatalogueSignUpService implements CatalogueSignUpServiceInterface {
 
 		return new PortalOutcome(
 			status: Http::STATUS_OK,
-			body: ['enrolmentId' => $this->savedUuid(saved: $saved), 'courseId' => $target['courseId'], 'lifecycle' => $enrolment['lifecycle']]
+			body: ['enrolmentId' => $this->savedUuid(saved: $saved), 'courseId' => $courseId, 'lifecycle' => $lifecycle]
 		);
 	}//end create()
-
-	/**
-	 * The self enrolment to store: active for `open`, pending for `on-request`; the
-	 * learner's tenant when the course or programme names none; null fields left out.
-	 *
-	 * @param PortalLearner        $learner The learner.
-	 * @param array<string, mixed> $target  What to enrol in.
-	 *
-	 * @return array<string, mixed>
-	 *
-	 * @spec openspec/specs/enrolment/spec.md#requirement-a-learner-signs-up-from-the-catalogue
-	 */
-	private function enrolmentRow(PortalLearner $learner, array $target): array {
-		$profile = $this->read(schema: 'learner-profile', id: $learner->profileRef);
-		return array_filter([
-			'learnerId' => $learner->ncUserId,
-			'learnerRef' => $profile['id'] ?? null,
-			'courseId' => $target['courseId'],
-			'programmeId' => $target['programmeId'],
-			'source' => 'self',
-			'mandatory' => $target['mandatory'],
-			'managerId' => $profile['managerId'] ?? null,
-			'requestedAt' => (new DateTimeImmutable())->format(DateTimeInterface::ATOM),
-			'lifecycle' => (self::LIFECYCLE_OF_MODE[$target['mode']] ?? 'pending'),
-			'tenant_id' => $this->tenantOf(learner: $learner, target: $target),
-		], static fn (mixed $value): bool => $value !== null);
-	}//end enrolmentRow()
-
-	/**
-	 * The tenant of the course or programme, or the learner's when it names none.
-	 *
-	 * @param PortalLearner        $learner The learner.
-	 * @param array<string, mixed> $target  What to enrol in.
-	 *
-	 * @return string
-	 *
-	 * @spec openspec/specs/enrolment/spec.md#requirement-a-learner-signs-up-from-the-catalogue
-	 */
-	private function tenantOf(PortalLearner $learner, array $target): string {
-		if ($target['tenantId'] === '') {
-			return $learner->tenantId;
-		}
-
-		return $target['tenantId'];
-	}//end tenantOf()
-
-	/**
-	 * Save the enrolment as the learner, so OpenRegister's prerequisite veto runs for her.
-	 *
-	 * @param PortalLearner        $learner   The learner.
-	 * @param array<string, mixed> $enrolment The enrolment row.
-	 *
-	 * @return mixed What saveObject() returned.
-	 *
-	 * @throws Throwable When the save is vetoed or OpenRegister fails.
-	 *
-	 * @spec openspec/specs/enrolment/spec.md#requirement-a-learner-signs-up-from-the-catalogue
-	 */
-	private function saveAsLearner(PortalLearner $learner, array $enrolment): mixed {
-		$options = new ObjectSaveOptions(target: new ObjectFindTarget(register: self::REGISTER, schema: self::ENROLMENT));
-		return $this->objects->runAs(
-			user: $learner->user,
-			operation: fn () => $this->objects->saveObject(object: $enrolment, options: $options, _rbac: false)
-		);
-	}//end saveAsLearner()
 
 	/**
 	 * The uuid of the saved enrolment, or '' when the save returned no entity.

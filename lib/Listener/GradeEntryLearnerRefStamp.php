@@ -95,8 +95,9 @@ class GradeEntryLearnerRefStamp implements IEventListener {
 	 *
 	 * @spec openspec/specs/grading/spec.md#requirement-every-gradeentry-carries-a-server-stamped-learnerref
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
-		$write = SchemaWrite::of(event: $event, schemaResolver: $this->schemaResolver);
+		$write = (new SchemaWriteReader())->read(event: $event, schemaResolver: $this->schemaResolver);
 		if ($write === null || $write->slug !== self::GRADE_ENTRY_SCHEMA) {
 			return;
 		}

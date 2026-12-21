@@ -101,6 +101,7 @@ class EngagementScoreEvaluator implements EngagementScoreEvaluatorInterface {
 	 *
 	 * @spec openspec/specs/student-analytics/spec.md#scenario-time-on-task-accumulates-across-statements
 	 */
+	#[\Override]
 	public function evaluate(string $learnerId, string $courseId, ?string $previousActivityAt = null): array {
 		$statements        = $this->fetchStatements(learnerId: $learnerId, courseId: $courseId);
 		$timeOnTaskMinutes = $this->timeOnTask(statements: $statements);
@@ -192,7 +193,7 @@ class EngagementScoreEvaluator implements EngagementScoreEvaluatorInterface {
 	 * @return int Between 0 and 100.
 	 */
 	private function scoreOf(float $completionRatio, float $recencyFactor): int {
-		$score = (int)round(($completionRatio * 70) + ($recencyFactor * 30));
+		$score = (int)round(($completionRatio * 70.0) + ($recencyFactor * 30.0));
 
 		return max(0, min(100, $score));
 	}//end scoreOf()
@@ -241,8 +242,8 @@ class EngagementScoreEvaluator implements EngagementScoreEvaluatorInterface {
 			return 0.0;
 		}
 
-		$days = ((float)$interval->y * 365) + ((float)$interval->m * 30) + (float)$interval->d;
-		$minutes = ($days * 24 * 60) + ((float)$interval->h * 60) + (float)$interval->i + ((float)$interval->s / 60);
+		$days = ((float)$interval->y * 365.0) + ((float)$interval->m * 30.0) + (float)$interval->d;
+		$minutes = ($days * 24.0 * 60.0) + ((float)$interval->h * 60.0) + (float)$interval->i + ((float)$interval->s / 60.0);
 
 		return $minutes;
 	}//end parseDurationMinutes()
@@ -320,6 +321,6 @@ class EngagementScoreEvaluator implements EngagementScoreEvaluatorInterface {
 			return 1.0;
 		}
 
-		return max(0.0, 1.0 - min(1.0, $gapDays / self::RECENCY_DECAY_WINDOW_DAYS));
+		return max(0.0, 1.0 - min(1.0, (float)$gapDays / (float)self::RECENCY_DECAY_WINDOW_DAYS));
 	}//end decay()
 }//end class

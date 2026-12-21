@@ -218,7 +218,9 @@
 							</th>
 							<td>
 								<NcCheckboxRadioSwitch
-									:modelValue="openingHours.weekdays[day.key] !== null"
+									:modelValue="
+										openingHours.weekdays[day.key] !== null
+									"
 									:disabled="!canEdit"
 									@update:modelValue="toggleDay(day.key, $event)">
 									{{ t('learniq', 'Open') }}

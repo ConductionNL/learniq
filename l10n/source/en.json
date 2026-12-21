@@ -6954,7 +6954,13 @@
         "_%n with a signal_::_%n with a signal_": [
             "%n with a signal",
             "%n with a signal"
-        ]
+        ],
+        "External id": "External id",
+        "Last synchronised": "Last synchronised",
+        "Changes in last sync": "Changes in last sync",
+        "The date of this evening.": "The date of this evening.",
+        "The time the first conversation of this evening starts, as HH:MM.": "The time the first conversation of this evening starts, as HH:MM.",
+        "The time the last conversation of this evening ends, as HH:MM.": "The time the last conversation of this evening ends, as HH:MM."
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"

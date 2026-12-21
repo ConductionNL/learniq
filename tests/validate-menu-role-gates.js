@@ -63,7 +63,13 @@ const FRAGMENT_DIR = path.join(REPO_ROOT, 'src', 'manifest.d')
 const RESOLVER = path.join(REPO_ROOT, 'lib', 'Service', 'DashboardRoleService.php')
 // The role => group map lives on the resolver's contract since the kernel
 // split; the resolver reads it as self::GROUP_BACKED_ROLES.
-const RESOLVER_CONTRACT = path.join(REPO_ROOT, 'lib', 'Kernel', 'Contracts', 'DashboardRoleServiceInterface.php')
+const RESOLVER_CONTRACT = path.join(
+	REPO_ROOT,
+	'lib',
+	'Kernel',
+	'Contracts',
+	'DashboardRoleServiceInterface.php',
+)
 const REGISTER = path.join(REPO_ROOT, 'lib', 'Settings', 'learniq_register.json')
 const MENU_LAYOUT = path.join(REPO_ROOT, 'src', 'menu-layout.json')
 const DEFAULT_SEGMENT = 'corporate'
@@ -109,7 +115,9 @@ function emittableRoles() {
 	if (block === null) {
 		console.error(
 			'FAIL: could not find GROUP_BACKED_ROLES in '
-				+ path.relative(REPO_ROOT, RESOLVER) + ' or ' + path.relative(REPO_ROOT, RESOLVER_CONTRACT)
+				+ path.relative(REPO_ROOT, RESOLVER)
+				+ ' or '
+				+ path.relative(REPO_ROOT, RESOLVER_CONTRACT)
 				+ '\n      The resolver changed shape. Update this gate rather than deleting it.',
 		)
 		process.exit(1)

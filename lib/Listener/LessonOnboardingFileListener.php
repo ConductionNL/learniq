@@ -35,8 +35,6 @@ declare(strict_types=1);
 
 namespace OCA\Learniq\Listener;
 
-use DateTimeImmutable;
-use DateTimeInterface;
 use OCA\Learniq\Kernel\Contracts\OnboardingFolderSettingInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
@@ -48,7 +46,6 @@ use OCP\Files\Events\Node\NodeCreatedEvent;
 use OCP\Files\Events\Node\NodeRenamedEvent;
 use OCP\Files\File;
 use OCP\Files\Node;
-use OCP\IUser;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -121,6 +118,7 @@ class LessonOnboardingFileListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/course-management/spec.md#scenario-a-teacher-drops-a-word-file-in-the-folder
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		$node = self::nodeOf(event: $event);
 
@@ -178,7 +176,7 @@ class LessonOnboardingFileListener implements IEventListener {
 	 */
 	private function record(File $file, string $format): void {
 		$owner = $file->getOwner();
-		if (($owner instanceof IUser) === false) {
+		if ($owner === null) {
 			return;
 		}
 
@@ -197,7 +195,16 @@ class LessonOnboardingFileListener implements IEventListener {
 		// folder is shared with, and the checks above already proved the file
 		// sits in the owner's own folder. Reading the row back is self-only.
 		$this->objectService->saveObject(
-			object: $this->row(file: $file, teacherId: $teacherId, format: $format),
+			object: [
+				'teacherId' => $teacherId,
+				'fileId' => $fileId,
+				'fileName' => (string)$file->getName(),
+				'filePath' => $this->relativePath(file: $file, teacherId: $teacherId),
+				'mimeType' => (string)$file->getMimeType(),
+				'format' => $format,
+				'detectedAt' => date(DATE_ATOM),
+				'tenant_id' => $this->folderSetting->tenantOf(userId: $teacherId),
+			],
 			options: new ObjectSaveOptions(
 				target: new ObjectFindTarget(register: self::REGISTER, schema: self::SCHEMA),
 				actor: new SaveActor(currentUser: $owner)
@@ -206,30 +213,6 @@ class LessonOnboardingFileListener implements IEventListener {
 			_multitenancy: false
 		);
 	}//end record()
-
-	/**
-	 * The onboarding row for one new file.
-	 *
-	 * @param File   $file      The created file.
-	 * @param string $teacherId Its owner.
-	 * @param string $format    `docx` or `pptx`.
-	 *
-	 * @return array<string, mixed>
-	 *
-	 * @spec openspec/specs/course-management/spec.md#requirement-a-new-word-or-powerpoint-file-in-the-folder-is-detected-and-the-teacher-is-notified-and-nothing-is-read
-	 */
-	private function row(File $file, string $teacherId, string $format): array {
-		return [
-			'teacherId' => $teacherId,
-			'fileId' => (int)$file->getId(),
-			'fileName' => (string)$file->getName(),
-			'filePath' => $this->relativePath(file: $file, teacherId: $teacherId),
-			'mimeType' => (string)$file->getMimeType(),
-			'format' => $format,
-			'detectedAt' => (new DateTimeImmutable())->format(DateTimeInterface::ATOM),
-			'tenant_id' => $this->folderSetting->tenantOf(userId: $teacherId),
-		];
-	}//end row()
 
 	/**
 	 * Whether a row for this file and teacher already exists.
@@ -242,8 +225,19 @@ class LessonOnboardingFileListener implements IEventListener {
 	 * @spec openspec/specs/course-management/spec.md#requirement-a-new-word-or-powerpoint-file-in-the-folder-is-detected-and-the-teacher-is-notified-and-nothing-is-read
 	 */
 	private function alreadyRecorded(string $teacherId, int $fileId): bool {
-		$filters = ['register' => self::REGISTER, 'schema' => self::SCHEMA, 'teacherId' => $teacherId, 'fileId' => $fileId];
-		$existing = $this->objectService->findAll(config: ['filters' => $filters, 'limit' => 1], _rbac: false, _multitenancy: false);
+		$existing = $this->objectService->findAll(
+			config: [
+				'filters' => [
+					'register' => self::REGISTER,
+					'schema' => self::SCHEMA,
+					'teacherId' => $teacherId,
+					'fileId' => $fileId,
+				],
+				'limit' => 1,
+			],
+			_rbac: false,
+			_multitenancy: false,
+		);
 
 		return empty($existing) === false;
 	}//end alreadyRecorded()

@@ -41,12 +41,18 @@ async function openActions(page: Page, id: string): Promise<void> {
 async function mergeInto(page: Page, survivorName: string): Promise<void> {
 	await page.getByRole('menuitem', { name: MERGE }).click()
 	// The confirmation comes first, then the dialog that asks for the survivor.
-	await page.getByRole('dialog', { name: 'Are you sure?' }).getByRole('button', { name: MERGE }).click()
+	await page
+		.getByRole('dialog', { name: 'Are you sure?' })
+		.getByRole('button', { name: MERGE })
+		.click()
 	const dialog = page.locator('[data-testid-modal="cn-transition-input-dialog"]')
 	await expect(dialog).toBeVisible()
 	await dialog.getByRole('combobox').first().click()
 	await page.keyboard.type(survivorName)
-	await page.getByRole('option', { name: new RegExp(survivorName) }).first().click()
+	await page
+		.getByRole('option', { name: new RegExp(survivorName) })
+		.first()
+		.click()
 	await page.getByTestId('cn-transition-input-confirm').click()
 }
 
@@ -90,18 +96,26 @@ test.describe('merge a duplicate learner account', () => {
 		const page = await signInAs(browser, hr)
 		await openActions(page, ids.A)
 		await mergeInto(page, name('B'))
-		await expect.poll(async () => (await fx.read('learner-profile', ids.A)).lifecycle, { timeout: 30_000 }).toBe('merged')
+		await expect
+			.poll(async () => (await fx.read('learner-profile', ids.A)).lifecycle, {
+				timeout: 30_000,
+			})
+			.toBe('merged')
 		expect((await fx.read('learner-profile', ids.A)).mergedInto).toBe(ids.B)
 		await page.context().close()
 	})
 
 	// @e2e openspec/specs/learner-account-merge/spec.md#scenario-two-open-seats-in-one-course
-	test('a pair with an open seat in one course is refused with the reason', async ({ browser }) => {
+	test('a pair with an open seat in one course is refused with the reason', async ({
+		browser,
+	}) => {
 		test.setTimeout(180_000)
 		const page = await signInAs(browser, hr)
 		await openActions(page, ids.C)
 		await mergeInto(page, name('D'))
-		await expect(page.getByTestId('cn-transition-input-error')).toContainText('open enrolment')
+		await expect(page.getByTestId('cn-transition-input-error')).toContainText(
+			'open enrolment',
+		)
 		expect((await fx.read('learner-profile', ids.C)).lifecycle).toBe('active')
 		expect((await fx.read('learner-profile', ids.D)).lifecycle).toBe('active')
 		await page.context().close()
@@ -115,8 +129,13 @@ test.describe('merge a duplicate learner account', () => {
 		)
 		const page = await signInAs(browser, teacher)
 		await page.goto(`/index.php/apps/learniq/learner-profiles/${ids.B}`)
-		await expect(page.getByRole('heading', { name: name('B') }).first()).toBeVisible({ timeout: 60_000 })
-		const more = page.getByRole('main').getByRole('button', { name: 'More' }).first()
+		await expect(
+			page.getByRole('heading', { name: name('B') }).first(),
+		).toBeVisible({ timeout: 60_000 })
+		const more = page
+			.getByRole('main')
+			.getByRole('button', { name: 'More' })
+			.first()
 		if (await more.isVisible()) {
 			await more.click()
 		}

@@ -189,6 +189,7 @@ test.describe('warmtepompacademie: Mijn academie (Linda Jansen, employer)', () =
 	test('MyOverview: what waits for her and the coming course days', async ({
 		browser,
 	}, info) => {
+		// @e2e portal-contribution::linda-sees-the-f-gassen-certificates-first
 		await ensurePortalAccount(LINDA.user, 'employer', LINDA.claims, LINDA.name)
 		const page = await signInAs(
 			browser,
@@ -263,9 +264,10 @@ test.describe('warmtepompacademie: Mijn academie (Linda Jansen, employer)', () =
 		await boardShot(page, PORTAL, 'Detail', info)
 	})
 
-	test('Certificaten: her people\'s certificates, the first to expire first', async ({
+	test("Certificaten: her people's certificates, the first to expire first", async ({
 		browser,
 	}, info) => {
+		// @e2e portal-contribution::the-certificaten-table-puts-the-f-gassen-group-on-top
 		await ensurePortalAccount(LINDA.user, 'employer', LINDA.claims, LINDA.name)
 		const page = await signInAs(
 			browser,
@@ -461,7 +463,9 @@ test.describe.serial('warmtepompacademie: Linda sends a colleague instead', () =
 			const res = await api.get(
 				`/apps/openregister/api/objects/learniq/session?cohortId=${edition.id}&_limit=100`,
 			)
-			const sessions = res.ok() ? (((await res.json()).results ?? []) as Array<Record<string, any>>) : []
+			const sessions = res.ok()
+				? (((await res.json()).results ?? []) as Array<Record<string, any>>)
+				: []
 			const firstDay = sessions
 				.filter((row) => String(row.startsAt ?? '') !== '')
 				.map((row) => local(new Date(String(row.startsAt))).slice(0, 10))
@@ -470,21 +474,26 @@ test.describe.serial('warmtepompacademie: Linda sends a colleague instead', () =
 				continue
 			}
 			const cohort = await (
-				await api.get(`/apps/openregister/api/objects/learniq/cohort/${edition.id}`)
+				await api.get(
+					`/apps/openregister/api/objects/learniq/cohort/${edition.id}`,
+				)
 			).json()
 			const before = new Date(`${firstDay}T12:00:00Z`)
 			do {
 				before.setUTCDate(before.getUTCDate() - 1)
 			} while (before.getUTCDay() === 0 || before.getUTCDay() === 6)
-			const deadline = String(cohort.substituteUntil ?? '') !== ''
-				? local(new Date(cohort.substituteUntil))
-				: `${before.toISOString().slice(0, 10)} 12:00:00`
+			const deadline =
+				String(cohort.substituteUntil ?? '') !== ''
+					? local(new Date(cohort.substituteUntil))
+					: `${before.toISOString().slice(0, 10)} 12:00:00`
 			if (now <= deadline) {
 				open.push({ edition, firstDay })
 			}
 		}
 		await api.dispose()
-		return open.sort((a, b) => a.firstDay.localeCompare(b.firstDay)).map((row) => row.edition)
+		return open
+			.sort((a, b) => a.firstDay.localeCompare(b.firstDay))
+			.map((row) => row.edition)
 	}
 
 	test.afterAll(async () => {
@@ -497,14 +506,19 @@ test.describe.serial('warmtepompacademie: Linda sends a colleague instead', () =
 		)
 		const rows = list.ok() ? ((await list.json()).results ?? []) : []
 		for (const row of rows) {
-			await api.delete(`/apps/openregister/api/objects/learniq/enrolment/${row.id}`).catch(() => null)
+			await api
+				.delete(`/apps/openregister/api/objects/learniq/enrolment/${row.id}`)
+				.catch(() => null)
 		}
 		// course-booking is an archival schema: OpenRegister refuses a delete
 		// (SCHEMA_ARCHIVAL_IMMUTABLE), so the run's own booking is cancelled
 		// instead and leaves Linda's overview and the next run's dates as they were.
-		const cancelled = await api.patch(`/apps/openregister/api/objects/learniq/course-booking/${bookingId}`, {
-			data: { lifecycle: 'cancelled' },
-		})
+		const cancelled = await api.patch(
+			`/apps/openregister/api/objects/learniq/course-booking/${bookingId}`,
+			{
+				data: { lifecycle: 'cancelled' },
+			},
+		)
 		expect(cancelled.status(), await cancelled.text()).toBeLessThan(300)
 		await api.dispose()
 		// The cancel re-derives the booking in a deferred job (EmployerBookingCascade).
@@ -521,11 +535,20 @@ test.describe.serial('warmtepompacademie: Linda sends a colleague instead', () =
 	test('Collega in zijn plaats: the place stays, the participant is replaced', async ({
 		browser,
 	}, info) => {
-		test.skip(info.project.name === 'phone', 'the flow books once; the desktop project runs it')
+		test.skip(
+			info.project.name === 'phone',
+			'the flow books once; the desktop project runs it',
+		)
 		await ensurePortalAccount(LINDA.user, 'employer', LINDA.claims, LINDA.name)
-		const page = await signInAs(browser, PORTAL, LINDA.user, { width: 1440, height: 1000 })
+		const page = await signInAs(browser, PORTAL, LINDA.user, {
+			width: 1440,
+			height: 1000,
+		})
 		const token =
-			(await page.evaluate((key) => sessionStorage.getItem(key), SITE_TOKEN_KEY)) ?? ''
+			(await page.evaluate(
+				(key) => sessionStorage.getItem(key),
+				SITE_TOKEN_KEY,
+			)) ?? ''
 		expect(token, "Linda's bearer").not.toBe('')
 		const auth = { Authorization: `Bearer ${token}` }
 		const rows = async (schema: string, collection: string) => {
@@ -537,36 +560,59 @@ test.describe.serial('warmtepompacademie: Linda sends a colleague instead', () =
 			return ((await res.json()).objects ?? []) as Array<Record<string, any>>
 		}
 		const act = async (action: string, data: Record<string, unknown>) =>
-			await page.request.post(`/apps/portaliq/portal/api/actions/learniq/${action}`, {
-				headers: auth,
-				data,
-			})
+			await page.request.post(
+				`/apps/portaliq/portal/api/actions/learniq/${action}`,
+				{
+					headers: auth,
+					data,
+				},
+			)
 
 		const employees = await rows('learner-profile', 'employerEmployees')
-		test.skip(employees.length < 2, 'Jansen has fewer than two employees on this instance')
+		test.skip(
+			employees.length < 2,
+			'Jansen has fewer than two employees on this instance',
+		)
 		const [first, colleague] = employees
 		const editions = await rows('cohort', 'employerEditions')
-		test.skip(editions.length === 0, 'no course date of the academy is open for booking')
+		test.skip(
+			editions.length === 0,
+			'no course date of the academy is open for booking',
+		)
 
 		// The first coming course date whose substitution deadline has not passed.
 		// A load moves the dates by whole weeks to the load week, so late in the
 		// week or at the weekend the set's first 'planned' dates already lie behind
 		// their deadline; the collection's order says nothing about that.
 		const open = await openForSubstitution(editions)
-		test.skip(open.length === 0, 'every bookable course date is past its substitution deadline')
+		test.skip(
+			open.length === 0,
+			'every bookable course date is past its substitution deadline',
+		)
 		let enrolmentId = ''
 		for (const edition of open.slice(0, 4)) {
-			const booked = await act('enrolEmployees', { cohortId: edition.id, participantCount: 1 })
+			const booked = await act('enrolEmployees', {
+				cohortId: edition.id,
+				participantCount: 1,
+			})
 			if (booked.status() >= 300) {
 				continue
 			}
 			const body = await booked.json()
-			const id = String(body.bookingRef ?? body.result?.bookingRef ?? body.data?.bookingRef ?? '')
+			const id = String(
+				body.bookingRef
+					?? body.result?.bookingRef
+					?? body.data?.bookingRef
+					?? '',
+			)
 			if (id === '') {
 				continue
 			}
 			bookingId = id
-			const named = await act('addBookingParticipant', { bookingRef: id, learnerRef: first.id })
+			const named = await act('addBookingParticipant', {
+				bookingRef: id,
+				learnerRef: first.id,
+			})
 			expect(named.status(), await named.text()).toBeLessThan(300)
 			const mine = (await rows('enrolment', 'employerParticipants')).find(
 				(row) => row.bookingRef === id && row.learnerRef === first.id,
@@ -581,10 +627,16 @@ test.describe.serial('warmtepompacademie: Linda sends a colleague instead', () =
 		await page.goto(
 			`${siteUrl(PORTAL)}&route=${encodeURIComponent(`/mijn/learniq/employerBookings/${bookingId}`)}`,
 		)
-		await expectTexts(page, [String(first.fullName ?? ''), 'Collega in zijn plaats'])
+		await expectTexts(page, [
+			String(first.fullName ?? ''),
+			'Collega in zijn plaats',
+		])
 
 		// What the row action posts: the row's enrolment and the colleague she picks.
-		const sent = await act('substituteParticipant', { enrolmentId, substituteRef: colleague.id })
+		const sent = await act('substituteParticipant', {
+			enrolmentId,
+			substituteRef: colleague.id,
+		})
 		test.skip(
 			sent.status() === 409 && /Vervangen kan tot/.test(await sent.text()),
 			'every bookable course date is past its substitution deadline',
@@ -594,17 +646,24 @@ test.describe.serial('warmtepompacademie: Linda sends a colleague instead', () =
 		const api = await admin()
 		const enrolments = (
 			await (
-				await api.get(`/apps/openregister/api/objects/learniq/enrolment?bookingRef=${bookingId}&_limit=50`)
+				await api.get(
+					`/apps/openregister/api/objects/learniq/enrolment?bookingRef=${bookingId}&_limit=50`,
+				)
 			).json()
 		).results as Array<Record<string, any>>
 		const replaced = enrolments.find((row) => row.learnerRef === first.id)
 		const substitute = enrolments.find((row) => row.learnerRef === colleague.id)
 		expect(replaced?.lifecycle).toBe('withdrawn')
 		expect(replaced?.withdrawReason).toBe('vervangen door collega')
-		expect(substitute, 'the colleague is enrolled on the same booking').toBeTruthy()
+		expect(
+			substitute,
+			'the colleague is enrolled on the same booking',
+		).toBeTruthy()
 		expect(substitute?.lifecycle).not.toBe('withdrawn')
 		const booking = await (
-			await api.get(`/apps/openregister/api/objects/learniq/course-booking/${bookingId}`)
+			await api.get(
+				`/apps/openregister/api/objects/learniq/course-booking/${bookingId}`,
+			)
 		).json()
 		expect(Number(booking.participantCount)).toBe(1)
 		await api.dispose()
@@ -617,11 +676,20 @@ test.describe('warmtepompacademie: a refused booking names its field', () => {
 	test('Linda asks for 13 places: learniq names the field, the form keeps 12', async ({
 		browser,
 	}, info) => {
-		test.skip(info.project.name === 'phone', 'the refusal is the same on the phone; the desktop project runs it')
+		test.skip(
+			info.project.name === 'phone',
+			'the refusal is the same on the phone; the desktop project runs it',
+		)
 		await ensurePortalAccount(LINDA.user, 'employer', LINDA.claims, LINDA.name)
-		const page = await signInAs(browser, PORTAL, LINDA.user, { width: 1440, height: 1000 })
+		const page = await signInAs(browser, PORTAL, LINDA.user, {
+			width: 1440,
+			height: 1000,
+		})
 		const token =
-			(await page.evaluate((key) => sessionStorage.getItem(key), SITE_TOKEN_KEY)) ?? ''
+			(await page.evaluate(
+				(key) => sessionStorage.getItem(key),
+				SITE_TOKEN_KEY,
+			)) ?? ''
 		expect(token, "Linda's bearer").not.toBe('')
 
 		// What the form forwards: learniq names the field and the kind of mistake.
@@ -634,13 +702,19 @@ test.describe('warmtepompacademie: a refused booking names its field', () => {
 		test.skip(!edition, 'no course date of the academy is open for booking')
 		const refused = await page.request.post(
 			'/apps/portaliq/portal/api/actions/learniq/enrolEmployees',
-			{ headers: { Authorization: `Bearer ${token}` }, data: { cohortId: edition.id, participantCount: 13 } },
+			{
+				headers: { Authorization: `Bearer ${token}` },
+				data: { cohortId: edition.id, participantCount: 13 },
+			},
 		)
 		expect(refused.status()).toBe(422)
 		expect((await refused.json()).invalid).toEqual({ participantCount: 'range' })
 
 		// The form: the count is a number input, and 13 is refused on that field.
-		await page.getByRole('button', { name: 'Medewerkers inschrijven' }).first().click()
+		await page
+			.getByRole('button', { name: 'Medewerkers inschrijven' })
+			.first()
+			.click()
 		const form = page.locator('form').filter({ hasText: 'Aantal deelnemers' })
 		await form.getByLabel('Cursus en datum').selectOption(String(edition.id))
 		const count = form.getByRole('spinbutton', { name: 'Aantal deelnemers' })

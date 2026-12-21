@@ -97,6 +97,7 @@ class SyncedCohortGuard implements IEventListener {
 	 *
 	 * @spec openspec/specs/enrolment/spec.md#requirement-the-sources-fields-are-read-only-on-a-synced-cohort
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectUpdatingEvent === false || $this->userSession->getUser() === null) {
 			// The class roster sync runs as the system and owns these fields.

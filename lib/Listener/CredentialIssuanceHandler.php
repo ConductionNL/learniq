@@ -47,9 +47,6 @@ use OCA\Learniq\Kernel\Contracts\EuropassIssuerInterface;
 use OCA\Learniq\Kernel\Contracts\LearnerRefResolverInterface;
 use OCA\Learniq\Kernel\Contracts\ListenerSchemaResolverInterface;
 use OCA\OpenRegister\Event\ObjectTransitionedEvent;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
@@ -61,6 +58,9 @@ use Psr\Log\LoggerInterface;
  * @implements IEventListener<Event>
  */
 class CredentialIssuanceHandler implements IEventListener {
+
+	use ListenerReads;
+
 	private const ENROLMENT_SCHEMA = 'enrolment';
 	private const LEARNIQ_REGISTER = 'learniq';
 	private const COMPLETED_STATE = 'completed';
@@ -78,7 +78,7 @@ class CredentialIssuanceHandler implements IEventListener {
 	 * @param LoggerInterface $logger Records a credential that could not be signed.
 	 * @param EuropassIssuerInterface $europass Adds the signed Europass form.
 	 * @param LearnerRefResolverInterface $profiles Finds the learner's LearnerProfile in the enrolment's tenant.
-	 * @param ListenerSchemaResolverInterface $schemas Resolves the transition event's register and schema ids to slugs.
+	 * @param ListenerSchemaResolverInterface $schemaResolver Resolves the transition event's register and schema ids to slugs.
 	 * @param CertificatePdfDelegationServiceInterface $certificatePdf Prints the signed certificate on the course's template, fail soft.
 	 *
 	 * @return void
@@ -89,7 +89,7 @@ class CredentialIssuanceHandler implements IEventListener {
 		private readonly LoggerInterface $logger,
 		private readonly EuropassIssuerInterface $europass,
 		private readonly LearnerRefResolverInterface $profiles,
-		private readonly ListenerSchemaResolverInterface $schemas,
+		private readonly ListenerSchemaResolverInterface $schemaResolver,
 		private readonly CertificatePdfDelegationServiceInterface $certificatePdf,
 	) {
 	}//end __construct()
@@ -110,6 +110,7 @@ class CredentialIssuanceHandler implements IEventListener {
 	 * @spec openspec/changes/retrofit-2026-05-24-annotate-scholiq/tasks.md#task-3
 	 * @spec openspec/changes/archive/2026-12-06-credentials-certificate-pdf/tasks.md#task-1.1
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectTransitionedEvent === false) {
 			return;
@@ -131,16 +132,11 @@ class CredentialIssuanceHandler implements IEventListener {
 		}
 
 		// Read the Course to check for a certificate template.
-		$courseObj = $this->objectService->find(
-			id: $courseId,
-			options: new ObjectFindOptions(register: self::LEARNIQ_REGISTER, schema: 'course')
-		);
+		$course = $this->findRow(register: self::LEARNIQ_REGISTER, schema: 'course', id: (string)$courseId);
 
-		if ($courseObj === null) {
+		if ($course === null) {
 			return;
 		}
-
-		$course = $courseObj->jsonSerialize();
 
 		if (self::namesACertificateTemplate(course: $course) === false) {
 			// No certificate template — do not issue (REQ-CE-001-B).
@@ -275,14 +271,7 @@ class CredentialIssuanceHandler implements IEventListener {
 		// transition completed the enrolment: Credential `create` is granted to
 		// hr and compliance officers only, so saving under the caller's rights
 		// refused every live issue (NotAuthorizedException, 2026-09-30).
-		$this->objectService->saveObject(
-			object: $signed,
-			options: new ObjectSaveOptions(
-				target: new ObjectFindTarget(register: self::LEARNIQ_REGISTER, schema: 'credential'),
-				uuid: $credentialId
-			),
-			_rbac: false
-		);
+		$this->saveRowWithUuidUnchecked(object: $signed, register: self::LEARNIQ_REGISTER, schema: 'credential', uuid: $credentialId);
 	}//end saveSignedCredential()
 
 	/**
@@ -299,8 +288,16 @@ class CredentialIssuanceHandler implements IEventListener {
 	 * @spec openspec/specs/certification/spec.md#requirement-an-issued-certificate-carries-a-signed-europass-form
 	 */
 	private function resolveIssuerName(string $tenantId): string {
-		$filters = ['register' => self::LEARNIQ_REGISTER, 'schema' => 'school', 'tenant_id' => $tenantId];
-		$schools = $this->objectService->findAll(['filters' => $filters, 'limit' => 1]);
+		$schools = $this->objectService->findAll(
+			[
+				'filters' => [
+					'register' => self::LEARNIQ_REGISTER,
+					'schema' => 'school',
+					'tenant_id' => $tenantId,
+				],
+				'limit' => 1,
+			]
+		);
 
 		if (empty($schools) === true) {
 			return '';
@@ -324,11 +321,11 @@ class CredentialIssuanceHandler implements IEventListener {
 	 * @spec openspec/changes/retrofit-2026-05-24-annotate-scholiq/tasks.md#task-11
 	 */
 	private function isEnrolmentCompletion(ObjectTransitionedEvent $event): bool {
-		if ($this->schemas->eventRegister(event: $event) !== self::LEARNIQ_REGISTER) {
+		if ($this->schemaResolver->eventRegister(event: $event) !== self::LEARNIQ_REGISTER) {
 			return false;
 		}
 
-		if ($this->schemas->eventSchema(event: $event) !== self::ENROLMENT_SCHEMA) {
+		if ($this->schemaResolver->eventSchema(event: $event) !== self::ENROLMENT_SCHEMA) {
 			return false;
 		}
 
@@ -353,8 +350,17 @@ class CredentialIssuanceHandler implements IEventListener {
 			return false;
 		}
 
-		$filters  = ['register' => self::LEARNIQ_REGISTER, 'schema' => 'credential', 'enrolmentId' => $enrolmentId, 'source' => 'auto'];
-		$existing = $this->objectService->findAll(['filters' => $filters, 'limit' => 1]);
+		$existing = $this->objectService->findAll(
+			[
+				'filters' => [
+					'register' => self::LEARNIQ_REGISTER,
+					'schema' => 'credential',
+					'enrolmentId' => $enrolmentId,
+					'source' => 'auto',
+				],
+				'limit' => 1,
+			]
+		);
 
 		return (empty($existing) === false);
 	}//end credentialAlreadyIssued()
@@ -407,8 +413,24 @@ class CredentialIssuanceHandler implements IEventListener {
 	 * @spec openspec/specs/compliance-rule-coverage/spec.md#requirement-a-rule-says-how-often-retraining-is-due
 	 */
 	private function renewalCycleMonths(string $slug, string $tenantId): ?int {
-		foreach ($this->rulesNamed(slug: $slug, tenantId: $tenantId) as $rule) {
-			$months = self::monthsOf(rule: $rule, slug: $slug);
+		if ($slug === '' || $tenantId === '') {
+			return null;
+		}
+
+		$rules = $this->objectService->findAll(
+			config: [
+				'filters' => [
+					'register' => self::LEARNIQ_REGISTER,
+					'schema' => 'regulation',
+					'slug' => $slug,
+					'tenant_id' => $tenantId,
+				],
+			],
+			_rbac: false
+		);
+
+		foreach ($rules as $rule) {
+			$months = $this->publishedCycle(rule: $rule, slug: $slug);
 			if ($months !== null) {
 				return $months;
 			}
@@ -418,70 +440,20 @@ class CredentialIssuanceHandler implements IEventListener {
 	}//end renewalCycleMonths()
 
 	/**
-	 * The tenant's rules carrying the slug, read as the system.
+	 * The renewal cycle of one rule when it is the published rule with this slug, else null.
 	 *
-	 * @param string $slug     The rule's slug.
-	 * @param string $tenantId The tenant.
-	 *
-	 * @return iterable<mixed> The rows found, none when the slug or the tenant is empty.
-	 */
-	private function rulesNamed(string $slug, string $tenantId): iterable {
-		if ($slug === '' || $tenantId === '') {
-			return [];
-		}
-
-		return $this->objectService->findAll(config: self::ruleQuery(slug: $slug, tenantId: $tenantId), _rbac: false);
-	}//end rulesNamed()
-
-	/**
-	 * The register query for the tenant's rules carrying the slug.
-	 *
-	 * @param string $slug     The rule's slug.
-	 * @param string $tenantId The tenant.
-	 *
-	 * @return array{filters: array<string,string>}
-	 */
-	private static function ruleQuery(string $slug, string $tenantId): array {
-		return [
-			'filters' => [
-				'register' => self::LEARNIQ_REGISTER,
-				'schema' => 'regulation',
-				'slug' => $slug,
-				'tenant_id' => $tenantId,
-			],
-		];
-	}//end ruleQuery()
-
-	/**
-	 * A rule row as an array, or null when it is neither an array nor serialisable.
-	 *
-	 * @param mixed $rule A row from the register.
-	 *
-	 * @return array<string,mixed>|null
-	 */
-	private static function dataOf(mixed $rule): ?array {
-		if (is_object($rule) === true && method_exists($rule, 'jsonSerialize') === true) {
-			$rule = $rule->jsonSerialize();
-		}
-
-		if (is_array($rule) === true) {
-			return $rule;
-		}
-
-		return null;
-	}//end dataOf()
-
-	/**
-	 * The renewal cycle of a published rule with the slug, or null when the row is not one.
-	 *
-	 * @param mixed  $rule A row from the register.
+	 * @param mixed  $rule The rule, an array or an object that serialises to one.
 	 * @param string $slug The rule's slug.
 	 *
-	 * @return int|null The cycle in months.
+	 * @return int|null The cycle in months, or null when this rule does not apply.
 	 */
-	private static function monthsOf(mixed $rule, string $slug): ?int {
-		$data = self::publishedData(rule: $rule, slug: $slug);
-		if ($data === null) {
+	private function publishedCycle(mixed $rule, string $slug): ?int {
+		$data = $rule;
+		if (is_object($rule) === true && method_exists($rule, 'jsonSerialize') === true) {
+			$data = $rule->jsonSerialize();
+		}
+
+		if (is_array($data) === false || ($data['slug'] ?? null) !== $slug || ($data['lifecycle'] ?? '') !== 'published') {
 			return null;
 		}
 
@@ -491,28 +463,7 @@ class CredentialIssuanceHandler implements IEventListener {
 		}
 
 		return null;
-	}//end monthsOf()
-
-	/**
-	 * The row of a published rule with the slug, or null for any other row.
-	 *
-	 * @param mixed  $rule A row from the register.
-	 * @param string $slug The rule's slug.
-	 *
-	 * @return array<string,mixed>|null
-	 */
-	private static function publishedData(mixed $rule, string $slug): ?array {
-		$data = self::dataOf(rule: $rule);
-		if ($data === null || ($data['slug'] ?? null) !== $slug) {
-			return null;
-		}
-
-		if (($data['lifecycle'] ?? '') !== 'published') {
-			return null;
-		}
-
-		return $data;
-	}//end publishedData()
+	}//end publishedCycle()
 
 	/**
 	 * A moment some whole months later, kept on the last day of a shorter month.

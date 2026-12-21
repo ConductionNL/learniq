@@ -27,27 +27,14 @@ class RegisterMapper {
 	/**
 	 * Every register.
 	 *
-	 * @param int|null $limit            Page size.
-	 * @param int|null $offset           Page offset.
 	 * @param array|null $filters        Filters.
-	 * @param array|null $searchConditions Search conditions.
-	 * @param array|null $searchParams   Search parameters.
-	 * @param bool $_rbac                Apply RBAC.
 	 * @param bool $_multitenancy        Apply multitenancy.
 	 *
 	 * @return array<int, Register>
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter)
 	 */
-	public function findAll(
-		?int $limit = null,
-		?int $offset = null,
-		?array $filters = [],
-		?array $searchConditions = [],
-		?array $searchParams = [],
-		bool $_rbac = true,
-		bool $_multitenancy = true,
-	): array {
+	public function findAll(?array $filters = [], bool $_multitenancy = true): array {
 		return [];
 	}//end findAll()
 

@@ -94,6 +94,7 @@ class ConferenceSlotClaim implements ConferenceSlotClaimInterface {
 	 *
 	 * @spec openspec/changes/direct-conference-booking/specs/parent-conferences/spec.md
 	 */
+	#[\Override]
 	public function claim(string $slotId, array $round, array $booking): array {
 		$roundId = (string)($round['id'] ?? '');
 		$slotLock = self::lockKey(name: 'slot/' . $slotId);

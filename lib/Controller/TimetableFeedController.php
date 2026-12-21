@@ -123,10 +123,18 @@ class TimetableFeedController extends Controller {
 		}
 
 		$now = $this->time->getTime();
+		$today = (int)(floor((float)$now / 86400.0) * 86400.0);
+		$from = gmdate(DATE_ATOM, ($today - (self::DAYS_BACK * 86400)));
+		$to = gmdate(DATE_ATOM, ($today + (self::DAYS_AHEAD * 86400)));
+
 		$previous = $this->userSession->getUser();
 		$this->userSession->setVolatileActiveUser($owner);
 		try {
-			$ics = $this->renderer->render(owner: $owner, sessions: $this->sessionsAround(uid: $uid, now: $now), now: $now);
+			$ics = $this->renderer->render(
+				owner: $owner,
+				sessions: $this->timetable->forUser(uid: $uid, windowFrom: $from, windowTo: $to)['sessions'],
+				now: $now
+			);
 		} catch (RuntimeException $e) {
 			$this->logger->warning('[TimetableFeedController] Timetable source unavailable: {msg}', ['msg' => $e->getMessage()]);
 			return new DataDisplayResponse('', Http::STATUS_SERVICE_UNAVAILABLE, ['Content-Type' => 'text/plain; charset=utf-8', 'Retry-After' => '900']);
@@ -134,27 +142,14 @@ class TimetableFeedController extends Controller {
 			$this->userSession->setVolatileActiveUser($previous);
 		}
 
-		$headers = ['Content-Type' => 'text/calendar; charset=utf-8', 'Content-Disposition' => 'inline; filename="timetable.ics"'];
-		return new DataDisplayResponse($ics, Http::STATUS_OK, $headers + ['Cache-Control' => 'private, max-age=900']);
+		return new DataDisplayResponse(
+			$ics,
+			Http::STATUS_OK,
+			[
+				'Content-Type' => 'text/calendar; charset=utf-8',
+				'Content-Disposition' => 'inline; filename="timetable.ics"',
+				'Cache-Control' => 'private, max-age=900',
+			]
+		);
 	}//end feed()
-
-	/**
-	 * The user's sessions from DAYS_BACK days before today to DAYS_AHEAD days after.
-	 *
-	 * @param string $uid The feed owner.
-	 * @param int    $now The current unix time.
-	 *
-	 * @return array<int, array<string, mixed>>
-	 *
-	 * @throws RuntimeException When the timetable source is unavailable.
-	 *
-	 * @spec openspec/changes/attendance-timetable-calendar-feed/specs/timetable-calendar-feed/spec.md#requirement-calendar-subscription-feed
-	 */
-	private function sessionsAround(string $uid, int $now): array {
-		$today = intdiv($now, 86400) * 86400;
-		$from = gmdate(DATE_ATOM, ($today - (self::DAYS_BACK * 86400)));
-		$to = gmdate(DATE_ATOM, ($today + (self::DAYS_AHEAD * 86400)));
-
-		return $this->timetable->forUser(uid: $uid, windowFrom: $from, windowTo: $to)['sessions'];
-	}//end sessionsAround()
 }//end class

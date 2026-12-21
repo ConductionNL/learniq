@@ -297,7 +297,9 @@ export default {
 		 */
 		async loadSubmission(submissionId) {
 			this.submission = await readRequiredObject(
-				generateUrl(`/apps/openregister/api/objects/learniq/Submission/${submissionId}`),
+				generateUrl(
+					`/apps/openregister/api/objects/learniq/Submission/${submissionId}`,
+				),
 				'Submission fetch failed',
 			)
 		},
@@ -311,7 +313,9 @@ export default {
 		 */
 		async loadAssignment(assignmentId) {
 			this.assignment = await readRequiredObject(
-				generateUrl(`/apps/openregister/api/objects/learniq/Assignment/${assignmentId}`),
+				generateUrl(
+					`/apps/openregister/api/objects/learniq/Assignment/${assignmentId}`,
+				),
 				'Assignment fetch failed',
 			)
 		},
@@ -325,7 +329,9 @@ export default {
 		 */
 		async loadRubric(rubricId) {
 			const read = await readObject(
-				generateUrl(`/apps/openregister/api/objects/learniq/Rubric/${rubricId}`),
+				generateUrl(
+					`/apps/openregister/api/objects/learniq/Rubric/${rubricId}`,
+				),
 			)
 			// A rubric that cannot be read is not fatal: the page shows none.
 			if (read.ok) {
@@ -444,12 +450,17 @@ export default {
 		 */
 		selfAssessmentRequest(payload) {
 			const isUpdate = this.selfAssessment != null
-			const collection = '/apps/openregister/api/objects/learniq/self-assessment'
-			const path = isUpdate ? `${collection}/${this.selfAssessment.id}` : collection
+			const collection =
+				'/apps/openregister/api/objects/learniq/self-assessment'
+			const path = isUpdate
+				? `${collection}/${this.selfAssessment.id}`
+				: collection
 			return {
 				url: generateUrl(path),
 				method: isUpdate ? 'PUT' : 'POST',
-				body: isUpdate ? { ...payload, id: this.selfAssessment.id } : payload,
+				body: isUpdate
+					? { ...payload, id: this.selfAssessment.id }
+					: payload,
 			}
 		},
 
@@ -492,14 +503,6 @@ export default {
 	color: var(--color-text-maxcontrast);
 	font-size: 0.9em;
 }
-
-
-
-
-
-
-
-
 
 .self-assessment-view__comments-input {
 	width: 100%;

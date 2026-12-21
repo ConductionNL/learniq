@@ -133,7 +133,7 @@ class EnrolmentForecastReader {
 			$programmeId = (string)($application['programmeId'] ?? '');
 			$inRound = isset($rounds[(string)($application['admissionsRoundId'] ?? '')]);
 			if ($programmeId !== '' && $inRound === true && in_array($application['lifecycle'] ?? '', self::PLACED, true) === true) {
-				$counts[$programmeId] = ($counts[$programmeId] ?? 0.0) + 1;
+				$counts[$programmeId] = ($counts[$programmeId] ?? 0.0) + 1.0;
 			}
 		}
 

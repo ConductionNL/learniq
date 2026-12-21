@@ -101,13 +101,18 @@ test.describe('mbo assessor: his access date and the shared entries', () => {
 	test.beforeAll(async ({ browser }) => {
 		test.setTimeout(300_000)
 		admin = await asUser(ADMIN)
-		const organisation = (await requireSignInMode(admin, PORTAL, 'nextcloud')).organisation
+		const organisation = (await requireSignInMode(admin, PORTAL, 'nextcloud'))
+			.organisation
 
 		test.skip(
 			(await nextcloudAccountExists(admin, ASSESSOR.user)) === true,
 			'the instance already has an account with this run id',
 		)
-		await createNextcloudAccount(admin, ASSESSOR, `${ASSESSOR.given} ${ASSESSOR.family}`)
+		await createNextcloudAccount(
+			admin,
+			ASSESSOR,
+			`${ASSESSOR.given} ${ASSESSOR.family}`,
+		)
 		createdAccount = true
 
 		const homework = await borrowPublishedHomework(admin, [
@@ -120,63 +125,114 @@ test.describe('mbo assessor: his access date and the shared entries', () => {
 		test.skip(profile === undefined, 'the borrowed candidate has no profile')
 		const learnerId = String(profile!.ncUserId ?? '')
 
-		const person = await createRow(admin, created, 'learniq', 'external-assessor', {
-			givenName: ASSESSOR.given,
-			familyName: ASSESSOR.family,
-			email: `${ASSESSOR.user}@example.org`,
-			organisationName: ASSESSOR.organisationName,
-			active: true,
-			tenant_id: TENANT,
-		})
+		const person = await createRow(
+			admin,
+			created,
+			'learniq',
+			'external-assessor',
+			{
+				givenName: ASSESSOR.given,
+				familyName: ASSESSOR.family,
+				email: `${ASSESSOR.user}@example.org`,
+				organisationName: ASSESSOR.organisationName,
+				active: true,
+				tenant_id: TENANT,
+			},
+		)
 		const assessorRef = String(person.id)
 
 		// A portfolio shared in part: one entry selected, one left out.
 		const selected = await createRow(admin, created, 'learniq', 'portfolio', {
-			learnerId, learnerRef, kind: 'personal', title: SELECTED_TITLE, lifecycle: 'active', tenant_id: TENANT,
+			learnerId,
+			learnerRef,
+			kind: 'personal',
+			title: SELECTED_TITLE,
+			lifecycle: 'active',
+			tenant_id: TENANT,
 		})
-		for (const title of ['Werkplekopdracht: meterkast vervangen', 'Reflectie op de stageweek']) {
-			const entry = await createRow(admin, created, 'learniq', 'portfolio-entry', {
-				portfolioId: String(selected.id), learnerId, title, evidenceKind: 'reflection',
-				reflectionText: `${title}.`, tenant_id: TENANT,
-			})
+		for (const title of [
+			'Werkplekopdracht: meterkast vervangen',
+			'Reflectie op de stageweek',
+		]) {
+			const entry = await createRow(
+				admin,
+				created,
+				'learniq',
+				'portfolio-entry',
+				{
+					portfolioId: String(selected.id),
+					learnerId,
+					title,
+					evidenceKind: 'reflection',
+					reflectionText: `${title}.`,
+					tenant_id: TENANT,
+				},
+			)
 			if (selectedEntryId === '') {
 				selectedEntryId = String(entry.id)
 			} else {
 				leftOutEntryId = String(entry.id)
 			}
 		}
-		const partShare = await createRow(admin, created, 'learniq', 'portfolio-share', {
-			portfolioId: String(selected.id),
-			entryIds: [selectedEntryId],
-			sharedWithKind: 'external-assessor',
-			sharedWithExternalAssessorId: assessorRef,
-			sharedBy: 'admin',
-			expiresAt: '2099-06-30T23:59:59+00:00',
-			lifecycle: 'active',
-			tenant_id: TENANT,
-		})
+		const partShare = await createRow(
+			admin,
+			created,
+			'learniq',
+			'portfolio-share',
+			{
+				portfolioId: String(selected.id),
+				entryIds: [selectedEntryId],
+				sharedWithKind: 'external-assessor',
+				sharedWithExternalAssessorId: assessorRef,
+				sharedBy: 'admin',
+				expiresAt: '2099-06-30T23:59:59+00:00',
+				lifecycle: 'active',
+				tenant_id: TENANT,
+			},
+		)
 		selectedShareId = String(partShare.id)
 
 		// A whole portfolio shared without an end date.
 		const whole = await createRow(admin, created, 'learniq', 'portfolio', {
-			learnerId, learnerRef, kind: 'personal', title: WHOLE_TITLE, lifecycle: 'active', tenant_id: TENANT,
-		})
-		for (const title of ['Proeve: storing zoeken', 'Proeve: oplevering']) {
-			const entry = await createRow(admin, created, 'learniq', 'portfolio-entry', {
-				portfolioId: String(whole.id), learnerId, title, evidenceKind: 'reflection',
-				reflectionText: `${title}.`, tenant_id: TENANT,
-			})
-			wholeEntryIds.push(String(entry.id))
-		}
-		const wholeShare = await createRow(admin, created, 'learniq', 'portfolio-share', {
-			portfolioId: String(whole.id),
-			entryIds: [],
-			sharedWithKind: 'external-assessor',
-			sharedWithExternalAssessorId: assessorRef,
-			sharedBy: 'admin',
+			learnerId,
+			learnerRef,
+			kind: 'personal',
+			title: WHOLE_TITLE,
 			lifecycle: 'active',
 			tenant_id: TENANT,
 		})
+		for (const title of ['Proeve: storing zoeken', 'Proeve: oplevering']) {
+			const entry = await createRow(
+				admin,
+				created,
+				'learniq',
+				'portfolio-entry',
+				{
+					portfolioId: String(whole.id),
+					learnerId,
+					title,
+					evidenceKind: 'reflection',
+					reflectionText: `${title}.`,
+					tenant_id: TENANT,
+				},
+			)
+			wholeEntryIds.push(String(entry.id))
+		}
+		const wholeShare = await createRow(
+			admin,
+			created,
+			'learniq',
+			'portfolio-share',
+			{
+				portfolioId: String(whole.id),
+				entryIds: [],
+				sharedWithKind: 'external-assessor',
+				sharedWithExternalAssessorId: assessorRef,
+				sharedBy: 'admin',
+				lifecycle: 'active',
+				tenant_id: TENANT,
+			},
+		)
 		wholeShareId = String(wholeShare.id)
 
 		// What `occ learniq:portal:invite-assessor` writes (learniq#1680).
@@ -202,13 +258,20 @@ test.describe('mbo assessor: his access date and the shared entries', () => {
 	})
 
 	test('a. both shares are his, with the date his access runs to, and none for the open-ended one', async () => {
-		const shares = await portalRows(assessor, 'portfolio-share', 'eaSharedPortfolios')
+		const shares = await portalRows(
+			assessor,
+			'portfolio-share',
+			'eaSharedPortfolios',
+		)
 		const part = shares.find((row) => String(row.id) === selectedShareId)
 		const whole = shares.find((row) => String(row.id) === wholeShareId)
 		expect(part, 'the share of a selection is listed').toBeTruthy()
 		expect(whole, 'the share of a whole portfolio is listed').toBeTruthy()
 		expect(String(part?.expiresAt ?? '')).toContain('2099-06-30')
-		expect(whole?.expiresAt ?? null, 'the open-ended share carries no end date').toBeFalsy()
+		expect(
+			whole?.expiresAt ?? null,
+			'the open-ended share carries no end date',
+		).toBeFalsy()
 
 		candidate = String(part?.learnerName ?? '')
 		expect(candidate, 'the share names its candidate').not.toBe('')
@@ -217,12 +280,21 @@ test.describe('mbo assessor: his access date and the shared entries', () => {
 	})
 
 	test('b. he opens the entry that was selected, and not the one left out', async () => {
-		const entries = await portalRows(assessor, 'portfolio-entry', 'eaSharedPortfolioEntries')
+		const entries = await portalRows(
+			assessor,
+			'portfolio-entry',
+			'eaSharedPortfolioEntries',
+		)
 		const ids = entries.map((row) => String(row.id))
 		expect(ids).toContain(selectedEntryId)
-		expect(ids, 'an entry the share did not select stays closed').not.toContain(leftOutEntryId)
+		expect(ids, 'an entry the share did not select stays closed').not.toContain(
+			leftOutEntryId,
+		)
 		for (const id of wholeEntryIds) {
-			expect(ids, 'the selection collection holds no entry of the whole-portfolio share').not.toContain(id)
+			expect(
+				ids,
+				'the selection collection holds no entry of the whole-portfolio share',
+			).not.toContain(id)
 		}
 
 		const opened = await assessor.page.request.get(
@@ -232,7 +304,9 @@ test.describe('mbo assessor: his access date and the shared entries', () => {
 		expect(opened.status(), await opened.text()).toBe(200)
 		// portaliq answers one collection row as `{object: {...}}`.
 		const body = await opened.json()
-		expect(String((body.object ?? body).title ?? '')).toBe('Werkplekopdracht: meterkast vervangen')
+		expect(String((body.object ?? body).title ?? '')).toBe(
+			'Werkplekopdracht: meterkast vervangen',
+		)
 
 		const closed = await assessor.page.request.get(
 			`/apps/portaliq/portal/api/collections/learniq/portfolio-entry/${leftOutEntryId}?collection=eaSharedPortfolioEntries`,
@@ -242,21 +316,33 @@ test.describe('mbo assessor: his access date and the shared entries', () => {
 	})
 
 	test('c. a whole portfolio shared without an end date opens every entry of it', async () => {
-		const entries = await portalRows(assessor, 'portfolio-entry', 'eaWholePortfolioEntries')
+		const entries = await portalRows(
+			assessor,
+			'portfolio-entry',
+			'eaWholePortfolioEntries',
+		)
 		const ids = entries.map((row) => String(row.id))
 		for (const id of wholeEntryIds) {
 			expect(ids).toContain(id)
 		}
-		expect(ids, 'the partly shared portfolio does not open whole').not.toContain(leftOutEntryId)
+		expect(ids, 'the partly shared portfolio does not open whole').not.toContain(
+			leftOutEntryId,
+		)
 	})
 
 	test('d. on the page he reads until when, and the entry shared with him', async () => {
 		// The share's own page (AssessorSitePages::sharePage), opened by its
 		// route: a row of "Met u gedeeld" opens the share's fields in place.
 		await openRoute(assessor.page, PORTAL, `learniq/eaShare/${selectedShareId}`)
-		await expect(assessor.page.getByText(/U heeft toegang tot en met/).first()).toBeVisible({ timeout: 20_000 })
-		await expect(assessor.page.getByText('Werkplekopdracht: meterkast vervangen').first()).toBeVisible()
-		await expect(assessor.page.getByText('Reflectie op de stageweek')).toHaveCount(0)
+		await expect(
+			assessor.page.getByText(/U heeft toegang tot en met/).first(),
+		).toBeVisible({ timeout: 20_000 })
+		await expect(
+			assessor.page.getByText('Werkplekopdracht: meterkast vervangen').first(),
+		).toBeVisible()
+		await expect(
+			assessor.page.getByText('Reflectie op de stageweek'),
+		).toHaveCount(0)
 		await shot(assessor.page, SHOTS, 'd1-share-page')
 	})
 })

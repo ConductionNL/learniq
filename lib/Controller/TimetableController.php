@@ -57,7 +57,7 @@ use OCA\Learniq\Kernel\AppIdentity;
 use OCA\Learniq\Kernel\Contracts\PersonalTimetableServiceInterface;
 use OCA\Learniq\Kernel\Contracts\TimetableProjectorInterface;
 use OCA\Learniq\Kernel\Contracts\TimetableSourceResolverInterface;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use OCA\Learniq\Listener\ListenerObjectAccess;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -75,6 +75,9 @@ use RuntimeException;
  * @spec openspec/specs/personal-timetable/spec.md#requirement-the-timetable-is-a-read-surface-only-over-existing-objects
  */
 class TimetableController extends Controller {
+
+	use ListenerObjectAccess;
+
 	/**
 	 * OpenRegister register slug that owns the Learniq schemas.
 	 *
@@ -239,7 +242,7 @@ class TimetableController extends Controller {
 	 */
 	private function canReadCohort(string $cohortId): bool {
 		try {
-			$cohort = $this->objectService->find(id: $cohortId, options: new ObjectFindOptions(register: self::LEARNIQ_REGISTER, schema: 'cohort'));
+			$cohort = $this->findRow(register: self::LEARNIQ_REGISTER, schema: 'cohort', id: $cohortId);
 		} catch (\Exception $e) {
 			$this->logger->debug('[TimetableController] Cohort {id} not readable: {msg}', ['id' => $cohortId, 'msg' => $e->getMessage()]);
 			return false;

@@ -299,8 +299,7 @@ const THEMING_PLACEHOLDER = '@theming.'
  */
 function themingAnswer(placeholder, theming) {
 	const key = placeholder.slice(THEMING_PLACEHOLDER.length)
-	const answer =
-		theming && typeof theming === 'object' ? theming[key] : undefined
+	const answer = theming && typeof theming === 'object' ? theming[key] : undefined
 	return typeof answer === 'string' ? answer : ''
 }
 
@@ -467,10 +466,7 @@ function baseWithProfileMenu(base, file) {
 		...base,
 		// Copies, because buildManifest merges into the entries it is
 		// given and the profile file is a shared module object.
-		menu: [
-			...profileMenu.map((entry) => ({ ...entry })),
-			...(base.menu || []),
-		],
+		menu: [...profileMenu.map((entry) => ({ ...entry })), ...(base.menu || [])],
 	}
 }
 

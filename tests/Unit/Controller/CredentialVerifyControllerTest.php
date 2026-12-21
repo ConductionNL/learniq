@@ -27,6 +27,7 @@ namespace OCA\Learniq\Tests\Unit\Controller;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\Learniq\Controller\CredentialVerifyController;
+use OCA\Learniq\Controller\PublicCredentialRead;
 use OCA\Learniq\Service\JwsProofVerifier;
 use OCA\Learniq\Service\KeyManagementService;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -113,7 +114,7 @@ class CredentialVerifyControllerTest extends TestCase {
 
 		$this->controller = new CredentialVerifyController(
 			request: $this->createMock(IRequest::class),
-			objectService: $this->objectService,
+			credentials: new PublicCredentialRead(objectService: $this->objectService),
 			proofs: new JwsProofVerifier($this->keyManagementService),
 			throttler: $this->throttler,
 			logger: $this->createMock(LoggerInterface::class),
@@ -216,6 +217,7 @@ class CredentialVerifyControllerTest extends TestCase {
 		$data = $response->getData();
 		self::assertTrue($data['valid']);
 		self::assertSame('Test School', $data['issuerName']);
+		self::assertSame('2026-01-01T00:00:00+00:00', $data['issuedAt']);
 	}//end testVerifyReturnsValidForIssuedNonExpiredCredential()
 
 	/**
@@ -609,7 +611,7 @@ class CredentialVerifyControllerTest extends TestCase {
 
 		return new CredentialVerifyController(
 			request: $request,
-			objectService: $this->objectService,
+			credentials: new PublicCredentialRead(objectService: $this->objectService),
 			proofs: new JwsProofVerifier($this->keyManagementService),
 			throttler: $this->throttler,
 			logger: $this->createMock(LoggerInterface::class),
@@ -776,7 +778,7 @@ class CredentialVerifyControllerTest extends TestCase {
 			$objectService->method('find')->willReturn($found);
 			$controller = new CredentialVerifyController(
 				request: $this->createMock(originalClassName: IRequest::class),
-				objectService: $objectService,
+				credentials: new PublicCredentialRead(objectService: $objectService),
 				proofs: new JwsProofVerifier(keys: $this->keyManagementService),
 				throttler: $this->throttler,
 				logger: $this->createMock(originalClassName: LoggerInterface::class),
@@ -880,7 +882,7 @@ class CredentialVerifyControllerTest extends TestCase {
 
 		$controller = new CredentialVerifyController(
 			request: $this->createMock(IRequest::class),
-			objectService: $this->objectService,
+			credentials: new PublicCredentialRead(objectService: $this->objectService),
 			proofs: new JwsProofVerifier($this->keyManagementService),
 			throttler: $this->throttler,
 			logger: $logger,

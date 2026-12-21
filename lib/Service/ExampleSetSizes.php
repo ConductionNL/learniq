@@ -52,6 +52,7 @@ class ExampleSetSizes implements ExampleSetSizesInterface {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-an-administrator-removes-a-loaded-example-set-on-the-admin-page
 	 */
+	#[\Override]
 	public function withSizes(array $sets): array {
 		return array_map(fn (array $set): array => $this->sized(set: $set), $sets);
 	}//end withSizes()

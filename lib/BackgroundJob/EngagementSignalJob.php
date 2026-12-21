@@ -96,6 +96,7 @@ class EngagementSignalJob extends ForwardedJob {
 	 *
 	 * @spec openspec/specs/student-analytics/spec.md#scenario-time-on-task-accumulates-across-statements
 	 */
+	#[\Override]
 	protected function runDeferred(DeferredListenerContext $context): void {
 		foreach ($context->getEntries() as $entry) {
 			$this->processEntry(entry: $entry);

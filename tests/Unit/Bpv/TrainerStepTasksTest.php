@@ -145,7 +145,7 @@ final class TrainerStepTasksTest extends TestCase {
 		});
 		$seam->method('importTask')->willReturnCallback(function (TaskImport $import): Task {
 			$this->writes[] = ['verb' => 'import', 'data' => $import->data, 'actor' => $import->actor];
-			$task = new Task('task-' . count($this->writes), 'active', (string)$import->data['assignee']);
+			$task = self::task('task-' . count($this->writes), 'active', (string)$import->data['assignee']);
 			$this->byKey[(string)$import->data['taskKey']][] = $task;
 
 			return $task;
@@ -153,12 +153,12 @@ final class TrainerStepTasksTest extends TestCase {
 		$seam->method('completeWithAnswer')->willReturnCallback(function (string $uuid, TaskAnswer $answer, ?string $actor): Task {
 			$this->writes[] = ['verb' => 'complete', 'uuid' => $uuid, 'outcome' => $answer->outcome, 'actor' => $actor];
 
-			return new Task($uuid, 'completed');
+			return self::task($uuid, 'completed');
 		});
 		$seam->method('terminateAsMoot')->willReturnCallback(function (string $uuid, TaskTrigger $trigger): Task {
 			$this->writes[] = ['verb' => 'moot', 'uuid' => $uuid, 'source' => $trigger->source];
 
-			return new Task($uuid, 'terminated');
+			return self::task($uuid, 'terminated');
 		});
 
 		$l10n = $this->createMock(originalClassName: IL10N::class);
@@ -169,6 +169,24 @@ final class TrainerStepTasksTest extends TestCase {
 
 		return new TrainerStepTasks(objectService: $objects, tasks: $seam, l10nFactory: $factory, logger: new NullLogger());
 	}//end tasks()
+
+	/**
+	 * A task built the way the real entity is: through its magic setters.
+	 *
+	 * @param string $uuid     The task uuid.
+	 * @param string $state    The CMMN state.
+	 * @param string $assignee Who performs it.
+	 *
+	 * @return Task
+	 */
+	private static function task(string $uuid, string $state, string $assignee = ''): Task {
+		$task = new Task();
+		$task->setUuid($uuid);
+		$task->setState($state);
+		$task->setAssignee($assignee);
+
+		return $task;
+	}//end task()
 
 	/**
 	 * The assessment key of a trainer on Milan's placement.
@@ -217,7 +235,7 @@ final class TrainerStepTasksTest extends TestCase {
 		$this->tasks()->syncPlacement(self::PLACEMENT);
 		self::assertCount(expectedCount: 1, haystack: $this->writes);
 
-		$this->byKey[self::assessmentKey()] = [new Task('task-old', 'completed', 'party:subject-karin')];
+		$this->byKey[self::assessmentKey()] = [self::task('task-old', 'completed', 'party:subject-karin')];
 		$this->writes = [];
 		$this->tasks()->syncPlacement(self::PLACEMENT);
 		self::assertSame(expected: [], actual: $this->writes);
@@ -229,7 +247,7 @@ final class TrainerStepTasksTest extends TestCase {
 	 * @return void
 	 */
 	public function testHerSubmittedAssessmentCompletesTheTask(): void {
-		$this->byKey[self::assessmentKey()] = [new Task('task-1', 'active', 'party:subject-karin')];
+		$this->byKey[self::assessmentKey()] = [self::task('task-1', 'active', 'party:subject-karin')];
 		$this->rows['werkproces-assessment'] = [
 			['id' => 'a0', 'bpvPlacementId' => self::PLACEMENT, 'assessorId' => self::KARIN, 'lifecycle' => 'draft'],
 		];
@@ -255,7 +273,7 @@ final class TrainerStepTasksTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnEndedPlacementClosesTheTask(): void {
-		$this->byKey[self::assessmentKey()] = [new Task('task-1', 'active', 'party:subject-karin')];
+		$this->byKey[self::assessmentKey()] = [self::task('task-1', 'active', 'party:subject-karin')];
 		$this->rows['bpv-placement'][0]['lifecycle'] = 'terminated';
 
 		$this->tasks()->syncPlacement(self::PLACEMENT);
@@ -320,7 +338,7 @@ final class TrainerStepTasksTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnotherTrainerTakesOver(): void {
-		$this->byKey[self::assessmentKey()] = [new Task('task-karin', 'active', 'party:subject-karin')];
+		$this->byKey[self::assessmentKey()] = [self::task('task-karin', 'active', 'party:subject-karin')];
 		$this->rows['bpv-placement'][0]['practicalTrainerId'] = self::JOOST;
 		$this->rows['praktijkopleider'][1]['portalSubjectRef'] = 'subject-joost';
 
@@ -393,7 +411,7 @@ final class TrainerStepTasksTest extends TestCase {
 	 * @return void
 	 */
 	public function testAClearedTrainerOnlyClosesTheFormerTask(): void {
-		$this->byKey[self::assessmentKey()] = [new Task('task-karin', 'active', 'party:subject-karin')];
+		$this->byKey[self::assessmentKey()] = [self::task('task-karin', 'active', 'party:subject-karin')];
 		$this->rows['bpv-placement'][0]['practicalTrainerId'] = '  ';
 
 		$this->tasks()->syncPlacement(self::PLACEMENT, self::KARIN);

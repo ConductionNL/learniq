@@ -98,6 +98,8 @@ detector MUST NOT edit, cancel, or reassign any `Session` itself.
 
 #### Scenario: An ordinary lesson exceeding room capacity is flagged as room-capacity-exceeded
 
+<!-- @e2e exclude covered by TimetableConflictDetectorTest::testAnOrdinaryLessonInARoomTooSmallIsFlagged (phpunit) -->
+
 - **GIVEN** a `Session` linked to no `Assessment`, assigned a `Room` with `capacity: 24`, whose cohort has 28
   `learnerIds`
 - **WHEN** the conflict detector scans the Session
@@ -122,6 +124,8 @@ they are notified separately, once a human has acted, via the substitution/cance
 
 #### Scenario: A learner cannot see the raw conflict queue
 
+<!-- @e2e exclude covered by ConditionalReadEntriesTest::testALearnerCannotSeeTheRawConflictQueue (phpunit) -->
+
 - **GIVEN** a `TimetableConflict` referencing a Session in a learner's own cohort
 - **WHEN** that learner requests the conflict data
 - **THEN** access is denied — `TimetableConflict` is scoped to admin/coordinator/scheduling roles only
@@ -137,17 +141,23 @@ fields, or by a caller who is neither a cohort teacher nor an admin/coordinator,
 
 #### Scenario: A cohort teacher cancels a Session with a reason
 
+<!-- @e2e exclude covered by SessionChangeGuardTest::testCohortTeacherCancelsWithReasonIsAllowed (phpunit) -->
+
 - **GIVEN** a teacher listed in `Cohort.teacherIds` for a Session's cohort
 - **WHEN** they cancel the Session with `changeReasonKind: teacher-absence`
 - **THEN** the transition succeeds and the Session's `lifecycle` becomes `cancelled`
 
 #### Scenario: Cancelling without a reason is refused
 
+<!-- @e2e exclude covered by SessionChangeGuardTest::testCancelWithoutReasonIsRefused (phpunit) -->
+
 - **GIVEN** a cohort teacher attempts to cancel a Session without setting `changeReasonKind`
 - **WHEN** the `cancel` transition is invoked
 - **THEN** `SessionChangeGuard` refuses the transition and the Session remains in its prior lifecycle state
 
 #### Scenario: A teacher outside the cohort cannot substitute or cancel
+
+<!-- @e2e exclude covered by SessionChangeGuardTest::testOutsideTeacherCannotCancel (phpunit) -->
 
 - **GIVEN** an authenticated teacher who is not listed in `Cohort.teacherIds` for a Session's cohort and is
   not an admin/coordinator
@@ -180,6 +190,8 @@ requirements.
 
 #### Scenario: Cancelling a Session notifies every affected learner and parent
 
+<!-- @e2e exclude covered by SessionRosterNotificationRegisterTest::testRosterChangedRecipientsAreTheMaterialisedFields, SessionChangeNoticeHandlerTest::testCancelMaterialisesAffectedLearnersAndParents (phpunit) -->
+
 - **GIVEN** a Session belonging to a cohort with 28 learners, 19 of whom have a linked parent account
 - **WHEN** the Session is cancelled with a reason
 - **THEN** `affectedLearnerIds` contains all 28 learners and `affectedParentIds` contains the 19 linked
@@ -187,6 +199,8 @@ requirements.
 - **AND** each receives an `nc-notification` via the declared `transition` rule
 
 #### Scenario: Assigning a substitute teacher mid-lesson also notifies
+
+<!-- @e2e exclude covered by SessionRosterNotificationRegisterTest::testRosterChangedTriggerCoversAllThreeWatchedActions (phpunit) -->
 
 - **GIVEN** a Session that is already `in-progress`
 - **WHEN** a substitute teacher is assigned via the `substitute-teacher-in-progress` transition
@@ -217,6 +231,8 @@ attachment; this app MUST NOT store the evidence file's bytes itself.
 
 #### Scenario: A learner requests an accommodation and a mentor approves it
 
+<!-- @e2e exclude covered by ExamAccommodationApprovalGuardTest::testMentorApprovalIsAllowed (phpunit) -->
+
 - **GIVEN** a learner with a dyslexie-verklaring attachment
 - **WHEN** they (or their parent) submit an `ExamAccommodation` request with `accommodationKind:
   extra-time-percentage`, `value: 25`, and the evidence attached
@@ -224,6 +240,8 @@ attachment; this app MUST NOT store the evidence file's bytes itself.
 - **AND** when an authorised mentor approves it, the lifecycle moves to `approved`
 
 #### Scenario: A learner cannot self-approve their own accommodation
+
+<!-- @e2e exclude covered by ExamAccommodationApprovalGuardTest::testLearnerCannotSelfApprove, ExamAccommodationApprovalGuardTest::testMentorApprovalIsAllowed, ExamAccommodationApprovalGuardTest::testAdminApprovalIsAllowed, ExamAccommodationApprovalGuardTest::testComplianceOfficerApprovalIsAllowed (phpunit) -->
 
 - **GIVEN** a learner who submitted their own `ExamAccommodation` request
 - **WHEN** they attempt the `approve` transition themselves
@@ -270,11 +288,14 @@ The system MUST provide `SessionsToday` and `SessionsThisWeek` as manifest-decla
 The timetable row in `lib/Settings/connections.json` MUST NOT be declared unavailable. It MUST be `reportedOnly`, and learniq MUST report its status to integriq: `configured` when planninq is enabled, `unavailable` with a reason naming planninq otherwise. The report MUST be recorded by the daily connection report job and by an admin settings save.
 
 #### Scenario: Planninq is installed
+<!-- @e2e exclude covered by ConnectionReportServiceTest::testTheTimetableRowFollowsPlanninq (phpunit) -->
 - **GIVEN** planninq is enabled and integriq is installed
 - **WHEN** the daily connection report runs
 - **THEN** the timetable row is reported `configured`
 
 #### Scenario: Planninq is missing
+
+<!-- @e2e exclude covered by TimetableImportControllerTest::testWithoutPlanninqTheAccessCheckSaysSo (phpunit) -->
 - **GIVEN** planninq is not enabled
 - **WHEN** the daily connection report runs
 - **THEN** the timetable row is reported `unavailable`, and the message says planninq is not installed
@@ -283,11 +304,15 @@ The timetable row in `lib/Settings/connections.json` MUST NOT be declared unavai
 `GET /api/timetable/imports/access` MUST answer whether the signed-in user holds `exchange.request` and whether planninq takes a delivery. The timetable conflicts page MUST show an import button only to a user who holds the right, MUST enable it only where planninq takes the delivery, and MUST post the chosen rostering system to `POST /api/timetable/imports`.
 
 #### Scenario: An administration manager opens the timetable conflicts
+
+<!-- @e2e exclude covered by TimetableImportControllerTest::testTheAccessCheckAnswersTheRightAndPlanninq (phpunit) -->
 - **GIVEN** a user in `administration-managers` on an instance with planninq
 - **WHEN** they open the timetable conflicts page
 - **THEN** they see an enabled "Import a timetable" button
 
 #### Scenario: A coordinator without the right
+
+<!-- @e2e exclude covered by TimetableImportControllerTest::testTheAccessCheckAnswersTheRightAndPlanninq (phpunit) -->
 - **GIVEN** a coordinator the action matrix does not grant `exchange.request`
 - **WHEN** they open the timetable conflicts page
 - **THEN** no import button shows
@@ -296,6 +321,8 @@ The timetable row in `lib/Settings/connections.json` MUST NOT be declared unavai
 The admin page MUST have a section that reads and writes, per rostering system (`roster-zermelo`, `roster-untis-oneroster`, `roster-xedule`, `roster-timeedit`), the map from group code to learniq cohort, and the `swv_receiver_id` the SWV hand-off sends. The endpoints MUST be admin settings. A receiver that is not a lowercase hyphenated name, or an unknown rostering system, MUST be refused with a reason.
 
 #### Scenario: Saving a map for Zermelo
+
+<!-- @e2e exclude covered by TimetableExchangeSettingsTest::testSavedMapsReadBackPerSource, TimetableExchangeSettingsControllerTest::testASaveAnswersWithTheKeptSettings (phpunit) -->
 - **GIVEN** an administrator on the admin page
 - **WHEN** they map Zermelo group `4H1` to a cohort and save
 - **THEN** the map reads back for `roster-zermelo`, with empty rows dropped
@@ -304,6 +331,8 @@ The admin page MUST have a section that reads and writes, per rostering system (
 A timetable import request without its own `groupMap` MUST send the kept map of its rostering system to integriq, and MUST scan that map's cohorts for conflicts. A request that posts a map MUST send the posted map.
 
 #### Scenario: Importing from Zermelo without a map
+
+<!-- @e2e exclude covered by PlanninqTimetableImportTest::testAnImportWithoutAMapUsesTheKeptOne (phpunit) -->
 - **GIVEN** the administrator keeps `4H1` to a cohort for Zermelo
 - **WHEN** an import for `roster-zermelo` is requested without a map
 - **THEN** integriq receives the kept map
@@ -386,6 +415,8 @@ A planner MUST be able to book a `Room` of any kind (`classroom`, `lab`, `gym`, 
 
 #### Scenario: A lesson booked in a room that is too small is flagged
 
+<!-- @e2e exclude covered by TimetableConflictDetectorTest::testAnOrdinaryLessonInARoomTooSmallIsFlagged (phpunit) -->
+
 - **GIVEN** a room with capacity 24 and a cohort of 28 learners
 - **WHEN** a planner books an ordinary lesson of that cohort in the room
 - **THEN** a `TimetableConflict` of kind `room-capacity-exceeded` names the lesson and the room
@@ -396,6 +427,8 @@ A planner MUST be able to book a `Room` of any kind (`classroom`, `lab`, `gym`, 
 The timetable conflict queue MUST list `open` and `acknowledged` conflicts and let a coordinator acknowledge or resolve each one. Acknowledging or resolving a conflict MUST change only the conflict's `lifecycle`. The sessions it names MUST stay as they are until a person changes them.
 
 #### Scenario: A coordinator acknowledges a room double booking
+
+<!-- @e2e exclude covered by tests/unit-js/timetableConflictQueue.test.mjs 'acknowledging a room double booking keeps it in the queue and touches only the conflict' (node unit test, npm run test:js-unit) -->
 
 - **GIVEN** an `open` conflict of kind `room-double-booking` naming two lessons in room 2.14
 - **WHEN** a coordinator chooses "Acknowledge" on it in the queue
@@ -431,17 +464,23 @@ When a lesson moves to another room or another time, learniq MUST notify every l
 
 #### Scenario: A coordinator moves three weeks of a lesson to another room
 
+<!-- @e2e exclude covered by SessionMoveNoticeHandlerTest::testALessonChangedByABatchSendsNoMessageOfItsOwn (phpunit) -->
+
 - **GIVEN** "Wiskunde B, 4 havo" on three Tuesdays in room 2.14
 - **WHEN** the coordinator changes the room to 1.08 for the three lessons in one batch
 - **THEN** each learner of the group and each listed parent gets one message "Your timetable has changed" naming the three dates
 
 #### Scenario: A single lesson moves to another room
 
+<!-- @e2e exclude covered by SessionMoveNoticeHandlerTest::testASingleLessonMovedToAnotherRoomNotifiesTheGroupAndParents (phpunit) -->
+
 - **GIVEN** next Tuesday's lesson of "Wiskunde B, 4 havo" in room 2.14
 - **WHEN** a coordinator changes only that lesson's room to 1.08
 - **THEN** each learner of the group and each listed parent gets a message naming the lesson and room 1.08
 
 #### Scenario: A lesson moves to another time
+
+<!-- @e2e exclude covered by SessionMoveNoticeHandlerTest::testALessonMovedToAnotherTimeNamesTheNewTime (phpunit) -->
 
 - **GIVEN** next Tuesday's lesson at 10:15
 - **WHEN** a coordinator moves it to 13:00 the same day

@@ -56,7 +56,7 @@ final class GradeNotice {
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-pupil-reads-a-new-grade-of-hers-in-her-messages
 	 */
-	public static function subject(string $componentLabel, string $courseName): string {
+	public function subject(string $componentLabel, string $courseName): string {
 		$test = trim($componentLabel);
 		$course = trim($courseName);
 
@@ -69,7 +69,7 @@ final class GradeNotice {
 		}
 
 		if (preg_match('/\s/u', $test) !== 1) {
-			$test = 'de ' . self::lowerFirst(word: $test);
+			$test = 'de ' . $this->lowerFirst(word: $test);
 		}
 
 		if ($course === '') {
@@ -96,15 +96,15 @@ final class GradeNotice {
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-pupil-reads-a-new-grade-of-hers-in-her-messages
 	 */
-	public static function text(mixed $value, mixed $average, string $courseName, string $scaleKind): string {
+	public function text(mixed $value, mixed $average, string $courseName, string $scaleKind): string {
 		if (($scaleKind !== '' && $scaleKind !== self::NUMERIC_SCALE) || is_numeric($value) === false) {
 			return 'Je leest je beoordeling bij Cijfers.';
 		}
 
-		$text = 'Je hebt een ' . self::mark(value: (float) $value) . '.';
+		$text = 'Je hebt een ' . $this->mark(value: (float) $value) . '.';
 		$course = trim($courseName);
 		if ($course !== '' && is_numeric($average) === true) {
-			$text .= ' Je gemiddelde voor ' . $course . ' is nu ' . self::mark(value: (float) $average) . '.';
+			$text .= ' Je gemiddelde voor ' . $course . ' is nu ' . $this->mark(value: (float) $average) . '.';
 		}
 
 		return $text;
@@ -119,7 +119,7 @@ final class GradeNotice {
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-pupil-reads-a-new-grade-of-hers-in-her-messages
 	 */
-	public static function mark(float $value): string {
+	public function mark(float $value): string {
 		return number_format($value, 1, ',', '');
 	}//end mark()
 
@@ -130,7 +130,7 @@ final class GradeNotice {
 	 *
 	 * @return string
 	 */
-	private static function lowerFirst(string $word): string {
+	private function lowerFirst(string $word): string {
 		if (mb_strlen($word) > 1 && mb_strtoupper(mb_substr($word, 1, 1)) === mb_substr($word, 1, 1)) {
 			return $word;
 		}

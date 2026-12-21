@@ -54,7 +54,7 @@ declare(strict_types=1);
 
 namespace OCA\Learniq\Service;
 
-use OCA\Learniq\Kernel\Contracts\WalletRevocationPropagationServiceInterface;
+use OCA\Learniq\Kernel\Contracts\WalletRevocationPropagationInterface;
 use OCA\Learniq\Support\FleetAppId;
 use OCA\OpenRegister\Lifecycle\GuardResult;
 use OCA\OpenRegister\Lifecycle\LifecycleGuardInterface;
@@ -77,7 +77,7 @@ use Throwable;
  * config, HTTP error, thrown exception) is logged and swallowed — the
  * `revoke` transition itself is never blocked.
  */
-class WalletRevocationPropagationService implements LifecycleGuardInterface, WalletRevocationPropagationServiceInterface {
+class WalletRevocationPropagationService implements LifecycleGuardInterface, WalletRevocationPropagationInterface {
 
 	/**
 	 * OpenConnector REST endpoint template for consumer-gated offer
@@ -149,6 +149,7 @@ class WalletRevocationPropagationService implements LifecycleGuardInterface, Wal
 	 *
 	 * @spec openspec/specs/certification/spec.md#requirement-revoking-a-credential-propagates-to-any-outstanding-wallet-offer-fail-soft
 	 */
+	#[\Override]
 	public function check(array $object, string $action, string $userId): GuardResult {
 		return GuardResult::allow();
 	}//end check()
@@ -169,6 +170,7 @@ class WalletRevocationPropagationService implements LifecycleGuardInterface, Wal
 	 * @spec openspec/specs/certification/spec.md#requirement-revoking-a-credential-propagates-to-any-outstanding-wallet-offer-fail-soft
 	 * @spec openspec/specs/certification/spec.md#requirement-the-credential-keeps-the-wallet-offer-link-while-the-offer-is-open
 	 */
+	#[\Override]
 	public function propagate(array $credential): array {
 		if (isset($credential['walletOfferUri']) === true) {
 			$credential['walletOfferUri'] = null;

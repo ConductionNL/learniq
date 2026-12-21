@@ -172,7 +172,7 @@ class VerwerkingsregisterCsvBuilder {
 	 */
 	private function writeRows(array $entries, mixed $handle): string {
 		if (empty($entries) === true) {
-			fputcsv($handle, ['activity', 'register', 'schema', 'action', 'actor', 'subjectIdType', 'created']);
+			fputcsv($handle, ['activity', 'register', 'schema', 'action', 'actor', 'subjectIdType', 'created'], ',', '"', '');
 			rewind($handle);
 			$csv = (string)stream_get_contents($handle);
 			fclose($handle);
@@ -182,7 +182,7 @@ class VerwerkingsregisterCsvBuilder {
 		// Header = the union of keys present on the first row (platform-defined).
 		$first = (array)($entries[0] ?? []);
 		$columns = array_keys($first);
-		fputcsv($handle, $columns);
+		fputcsv($handle, $columns, ',', '"', '');
 
 		foreach ($entries as $entry) {
 			$row = (array)$entry;
@@ -196,7 +196,7 @@ class VerwerkingsregisterCsvBuilder {
 				$cells[] = $this->sanitizer->sanitize(value: (string)$value);
 			}
 
-			fputcsv($handle, $cells);
+			fputcsv($handle, $cells, ',', '"', '');
 		}
 
 		rewind($handle);
@@ -221,8 +221,8 @@ class VerwerkingsregisterCsvBuilder {
 			return 'WARNING,' . $reason . "\n";
 		}
 
-		fputcsv($handle, ['status', 'message']);
-		fputcsv($handle, ['PLATFORM CAPABILITY MISSING', $this->sanitizer->sanitize(value: $reason)]);
+		fputcsv($handle, ['status', 'message'], ',', '"', '');
+		fputcsv($handle, ['PLATFORM CAPABILITY MISSING', $this->sanitizer->sanitize(value: $reason)], ',', '"', '');
 		rewind($handle);
 		$csv = (string)stream_get_contents($handle);
 		fclose($handle);

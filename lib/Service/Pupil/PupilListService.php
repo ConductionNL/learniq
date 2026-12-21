@@ -102,19 +102,41 @@ class PupilListService {
 	 * @spec openspec/specs/pupil-dossier/spec.md#scenario-the-mentor-opens-her-mentor-class-and-all-her-classes
 	 */
 	public function forCohort(IUser $user, array $query=[]): array {
-		$scope = self::scopeOf(query: $query);
+		$view = (string)($query['view'] ?? '');
+		$scope = '';
+		if ((string)($query['scope'] ?? '') === self::SCOPE_ALL) {
+			$scope = self::SCOPE_ALL;
+		}
+
+		$cohortId = $query['cohortId'] ?? null;
+		if (is_string($cohortId) === false || $cohortId === '') {
+			$cohortId = null;
+		}
+
 		$cohorts = $this->access->cohortsFor(user: $user);
-		$cohortId = (self::askedCohortId(query: $query) ?? self::mentoredId(cohorts: $cohorts, uid: $user->getUID(), reader: $this->reader));
+		$cohortId ??= self::mentoredId(cohorts: $cohorts, uid: $user->getUID(), reader: $this->reader);
 		$cohort = $this->access->chosenCohort(cohorts: $cohorts, cohortId: $cohortId);
 		$inScope = [$cohort];
 		if ($scope === self::SCOPE_ALL) {
 			$inScope = $cohorts;
 		}
 
-		$moment = $this->momentOf(user: $user);
+		$zone = $this->access->zone(user: $user);
+		$today = $this->access->today(zone: $zone);
+		$now = (new DateTimeImmutable('@' . $this->time->getTime()))->setTimezone($zone);
+		$schoolYear = ((new SchoolYear())->yearOf(date: $today, start: $this->schoolYear->start()) ?? '');
+		$moment = [
+			'today' => $today,
+			'schoolYear' => $schoolYear,
+			'now' => $now,
+			'zone' => $zone,
+			'schoolDays' => null,
+		];
+
 		$rows = $this->rowsOf(groups: $inScope, moment: $moment);
-		$view = (string)($query['view'] ?? '');
-		$inView = array_values(array_filter($rows, static fn (array $row): bool => PupilList::inView(row: $row, view: $view)));
+
+		$inView = array_values(array_filter($rows, static fn (array $row): bool => (new PupilList())->inView(row: $row, view: $view)));
+		$views = (new PupilList())->viewCounts(rows: $rows);
 
 		return [
 			'cohortId' => $this->reader->idOf(row: $cohort),
@@ -122,69 +144,12 @@ class PupilListService {
 			'mentor' => ((string)($cohort['mentorId'] ?? '') === $user->getUID()),
 			'scope' => $scope,
 			'pupils' => count($rows),
-			'schoolYear' => $moment['schoolYear'],
-			'results' => PupilList::ordered(rows: $inView, sort: (string)($query['sort'] ?? '')),
+			'schoolYear' => $schoolYear,
+			'results' => (new PupilList())->ordered(rows: $inView, sort: (string)($query['sort'] ?? '')),
 			'total' => count($inView),
-			'views' => PupilList::viewCounts(rows: $rows),
+			'views' => $views,
 		];
 	}//end forCohort()
-
-	/**
-	 * The scope asked for: SCOPE_ALL for all the caller's groups, '' for the one group.
-	 *
-	 * @param array<string, mixed> $query The query.
-	 *
-	 * @return string
-	 *
-	 * @spec openspec/specs/pupil-dossier/spec.md#scenario-groep-7-on-monday-morning
-	 */
-	private static function scopeOf(array $query): string {
-		if ((string)($query['scope'] ?? '') === self::SCOPE_ALL) {
-			return self::SCOPE_ALL;
-		}
-
-		return '';
-	}//end scopeOf()
-
-	/**
-	 * The group asked for, or null when none (or no text) was asked.
-	 *
-	 * @param array<string, mixed> $query The query.
-	 *
-	 * @return string|null
-	 *
-	 * @spec openspec/specs/pupil-dossier/spec.md#scenario-groep-7-on-monday-morning
-	 */
-	private static function askedCohortId(array $query): ?string {
-		$cohortId = ($query['cohortId'] ?? null);
-		if (is_string($cohortId) === false || $cohortId === '') {
-			return null;
-		}
-
-		return $cohortId;
-	}//end askedCohortId()
-
-	/**
-	 * The moment the list is read at, in the caller's zone: today, now, the school year.
-	 *
-	 * @param IUser $user The caller.
-	 *
-	 * @return array<string, mixed> today, schoolYear, now, zone and schoolDays (null: not read yet).
-	 *
-	 * @spec openspec/specs/pupil-dossier/spec.md#scenario-groep-7-on-monday-morning
-	 */
-	private function momentOf(IUser $user): array {
-		$zone = $this->access->zone(user: $user);
-		$today = $this->access->today(zone: $zone);
-
-		return [
-			'today' => $today,
-			'schoolYear' => (SchoolYear::of(date: $today, start: $this->schoolYear->start()) ?? ''),
-			'now' => (new DateTimeImmutable('@' . $this->time->getTime()))->setTimezone($zone),
-			'zone' => $zone,
-			'schoolDays' => null,
-		];
-	}//end momentOf()
 
 	/**
 	 * The id of the first group the caller mentors, or null when she mentors none.
@@ -267,7 +232,7 @@ class PupilListService {
 
 		$result = [];
 		foreach ($learnerIds as $learnerId) {
-			$result[] = PupilList::row(
+			$result[] = (new PupilList())->row(
 				pupil: [
 					'learnerId' => $learnerId,
 					'profile' => ($profiles[$learnerId][0] ?? null),

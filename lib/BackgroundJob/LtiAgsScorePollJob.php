@@ -63,13 +63,11 @@ declare(strict_types=1);
 
 namespace OCA\Learniq\BackgroundJob;
 
-use DateTimeImmutable;
 use OCA\Learniq\Kernel\AppIdentity;
 use OCA\Learniq\Kernel\Contracts\LtiAgsPullClientInterface;
 use OCA\Learniq\Support\ObjectRow;
+use OCA\Learniq\Support\SavesInSchema;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\IJob;
@@ -87,6 +85,8 @@ use Throwable;
  * @spec openspec/changes/archive/2026-07-13-lti-tool-placement/tasks.md#task-4.1
  */
 class LtiAgsScorePollJob extends TimedJob {
+
+	use SavesInSchema;
 
 	/**
 	 * Default sweep interval in seconds (5 minutes) — matches OpenConnector's
@@ -162,6 +162,7 @@ class LtiAgsScorePollJob extends TimedJob {
 	 *
 	 * @spec openspec/changes/archive/2026-07-13-lti-tool-placement/tasks.md#task-4.1
 	 */
+	#[\Override]
 	public function run(mixed $argument): void {
 		$subscriptionId = $this->appConfig->getValueString(app: AppIdentity::APP_ID, key: self::SUBSCRIPTION_ID_KEY, default: '');
 		if ($subscriptionId === '') {
@@ -178,56 +179,38 @@ class LtiAgsScorePollJob extends TimedJob {
 		}
 
 		$messages = $pulled['messages'];
-		[$created, $skipped] = $this->processAll(messages: $messages);
-		$this->saveCursor(cursor: $pulled['cursor'] ?? null);
-
-		$counts = ['pulled' => count($messages), 'created' => $created, 'skipped' => $skipped];
-		$this->logger->info('[LtiAgsScorePollJob] Sweep complete. pulled={pulled}, created={created}, skipped={skipped}.', $counts);
-
-	}//end run()
-
-	/**
-	 * Process every pulled message; a message that throws is logged and the sweep goes on.
-	 *
-	 * @param array<int,mixed> $messages The pulled event_message rows.
-	 *
-	 * @return array{0: int, 1: int} The number of GradeEntries created and of messages skipped.
-	 *
-	 * @spec openspec/changes/archive/2026-07-13-lti-tool-placement/tasks.md#task-4.1
-	 */
-	private function processAll(array $messages): array {
 		$created = 0;
 		$skipped = 0;
 		foreach ($messages as $message) {
 			try {
 				$accepted = $this->processMessage(message: $this->toArray(row: $message));
-				$created += (int)($accepted === true);
-				$skipped += (int)($accepted === false);
+				if ($accepted === true) {
+					$created++;
+				}
+
+				if ($accepted === false) {
+					$skipped++;
+				}
 			} catch (Throwable $exception) {
 				// Task 4.6: one malformed message must not wedge the sweep.
-				$this->logger->error('[LtiAgsScorePollJob] Failed to process a pulled AGS message: {msg}', ['msg' => $exception->getMessage()]);
+				$this->logger->error(
+					'[LtiAgsScorePollJob] Failed to process a pulled AGS message: {msg}',
+					['msg' => $exception->getMessage()]
+				);
 			}
+		}//end foreach
+
+		$newCursor = $pulled['cursor'] ?? null;
+		if (is_string($newCursor) === true && $newCursor !== '') {
+			$this->appConfig->setValueString(app: AppIdentity::APP_ID, key: self::PULL_CURSOR_KEY, value: $newCursor);
 		}
 
-		return [$created, $skipped];
+		$this->logger->info(
+			'[LtiAgsScorePollJob] Sweep complete. pulled={pulled}, created={created}, skipped={skipped}.',
+			['pulled' => count($messages), 'created' => $created, 'skipped' => $skipped]
+		);
 
-	}//end processAll()
-
-	/**
-	 * Store the pull cursor the sweep returned, when it returned one.
-	 *
-	 * @param mixed $cursor The cursor from the pull response.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/changes/archive/2026-07-13-lti-tool-placement/tasks.md#task-4.1
-	 */
-	private function saveCursor(mixed $cursor): void {
-		if (is_string($cursor) === true && $cursor !== '') {
-			$this->appConfig->setValueString(app: AppIdentity::APP_ID, key: self::PULL_CURSOR_KEY, value: $cursor);
-		}
-
-	}//end saveCursor()
+	}//end run()
 
 	/**
 	 * Process one pulled `event_message` row.
@@ -264,36 +247,20 @@ class LtiAgsScorePollJob extends TimedJob {
 			return false;
 		}
 
-		return $this->createGradeEntry(data: $data, resolved: $resolved, resultId: $resultId);
-	}//end processMessage()
-
-	/**
-	 * Create the concept GradeEntry of a message whose placement is resolved (task 4.4),
-	 * unless it is a redelivery, the placement has no passback target or the score is unusable.
-	 *
-	 * @param array<string,mixed> $data     The CloudEvent data of the message.
-	 * @param array<string,mixed> $resolved The resolved placement and placementId.
-	 * @param string              $resultId The AGS result id.
-	 *
-	 * @return bool True when a GradeEntry was created.
-	 *
-	 * @spec openspec/changes/archive/2026-07-13-lti-tool-placement/tasks.md#task-4.3
-	 * @spec openspec/changes/archive/2026-07-13-lti-tool-placement/tasks.md#task-4.4
-	 */
-	private function createGradeEntry(array $data, array $resolved, string $resultId): bool {
 		$placement = $resolved['placement'];
 		$placementId = $resolved['placementId'];
+
 		if ($this->gradeEntryAlreadyExists(placementId: $placementId, resultId: $resultId) === true) {
 			// Task 4.3 / design.md D4: redelivery — do not create a duplicate.
 			return false;
 		}
 
 		$target = $this->passbackTarget(placement: $placement, placementId: $placementId, resultId: $resultId);
-		$score = null;
-		if ($target !== null) {
-			$score = $this->extractScore(data: $data, resultId: $resultId);
+		if ($target === null) {
+			return false;
 		}
 
+		$score = $this->extractScore(data: $data, resultId: $resultId);
 		if ($score === null) {
 			return false;
 		}
@@ -302,12 +269,20 @@ class LtiAgsScorePollJob extends TimedJob {
 		// GradeEntry may only be created by teaching staff. Which grade is
 		// written is decided above (placement, line item, learner), not by the
 		// caller's rights.
-		$gradeEntry = $this->gradeEntryFor(score: $score, target: $target, placement: $placement, placementId: $placementId, resultId: $resultId);
-		$options = new ObjectSaveOptions(target: new ObjectFindTarget(register: self::LEARNIQ_REGISTER, schema: self::GRADE_ENTRY_SCHEMA));
-		$this->objectService->saveObject(object: $gradeEntry, options: $options, _rbac: false, _multitenancy: false);
+		$this->storeInSchemaAsSystem(
+			object: $this->gradeEntryFor(
+				score: $score,
+				target: $target,
+				placement: $placement,
+				placementId: $placementId,
+				resultId: $resultId
+			),
+			register: self::LEARNIQ_REGISTER,
+			schema: self::GRADE_ENTRY_SCHEMA
+		);
 
 		return true;
-	}//end createGradeEntry()
+	}//end processMessage()
 
 	/**
 	 * The CloudEvent `data` of a pulled message, or null (logged) when it carries none.
@@ -392,7 +367,7 @@ class LtiAgsScorePollJob extends TimedJob {
 			),
 			'gradeScaleId' => $scaleId,
 			'grader' => 'lti-ags',
-			'gradedAt' => (new DateTimeImmutable())->format(\DATE_ATOM),
+			'gradedAt' => date(DATE_ATOM),
 			'tenant_id' => (string)($placement['tenant_id'] ?? ''),
 			'lifecycle' => 'concept',
 		];
@@ -570,14 +545,20 @@ class LtiAgsScorePollJob extends TimedJob {
 	 * @spec openspec/changes/archive/2026-07-13-lti-tool-placement/tasks.md#task-4.3
 	 */
 	private function gradeEntryAlreadyExists(string $placementId, string $resultId): bool {
-		$filters = [
-			'register' => self::LEARNIQ_REGISTER,
-			'schema' => self::GRADE_ENTRY_SCHEMA,
-			'ltiToolPlacementId' => $placementId,
-			'ltiAgsResultId' => $resultId,
-		];
-		// System context: a duplicate the caller cannot see is still a duplicate.
-		$results = $this->objectService->findAll(['filters' => $filters, 'limit' => 1], _rbac: false, _multitenancy: false);
+		$results = $this->objectService->findAll(
+			[
+				'filters' => [
+					'register' => self::LEARNIQ_REGISTER,
+					'schema' => self::GRADE_ENTRY_SCHEMA,
+					'ltiToolPlacementId' => $placementId,
+					'ltiAgsResultId' => $resultId,
+				],
+				'limit' => 1,
+			],
+			// System context: a duplicate the caller cannot see is still a duplicate.
+			_rbac: false,
+			_multitenancy: false
+		);
 
 		return (empty($results) === false);
 	}//end gradeEntryAlreadyExists()
@@ -617,24 +598,11 @@ class LtiAgsScorePollJob extends TimedJob {
 			return $scoreGiven;
 		}
 
-		$scaleData = $this->toArray(row: $scale);
-		$kind = ($scaleData['kind'] ?? null);
-		if (in_array($kind, ['numeric', 'percentage'], true) === false) {
-			return $scoreGiven;
-		}
-
-		$min = $scaleData['min'] ?? null;
-		$max = $scaleData['max'] ?? null;
-		if (is_numeric($min) === false || is_numeric($max) === false) {
-			return $scoreGiven;
-		}
-
-		$min = (float)$min;
-		$max = (float)$max;
-
-		$ratio = $scoreGiven / $scoreMaximum;
-
-		return $min + ($ratio * ($max - $min));
+		return (new AgsScoreRescaler())->rescale(
+			scoreGiven: $scoreGiven,
+			scoreMaximum: $scoreMaximum,
+			scaleData: $this->toArray(row: $scale)
+		);
 	}//end normaliseScore()
 
 	/**

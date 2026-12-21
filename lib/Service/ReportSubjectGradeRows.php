@@ -158,6 +158,7 @@ class ReportSubjectGradeRows implements ReportSubjectGradeRowsInterface {
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-latest-report-reads-as-one-bar-per-subject
 	 */
+	#[\Override]
 	public function replace(array $card): int {
 		$learnerRef = (string)($card['learnerRef'] ?? '');
 		if ($learnerRef === '' || (string)($card['id'] ?? '') === '') {

@@ -137,6 +137,7 @@ class SigningService implements SigningServiceInterface {
 	 *
 	 * @spec openspec/specs/learning-plan/spec.md#requirement-a-signature-is-recorded-by-the-server-in-a-role-the-signer-holds
 	 */
+	#[\Override]
 	public function rolesFor(string $subject, string $id, string $userId): array {
 		$config = $this->subjectConfig(subject: $subject);
 		$record = $this->load(schema: $config['subjectSchema'], id: $id);
@@ -160,6 +161,7 @@ class SigningService implements SigningServiceInterface {
 	 *
 	 * @spec openspec/specs/learning-plan/spec.md#requirement-a-signature-is-recorded-by-the-server-in-a-role-the-signer-holds
 	 */
+	#[\Override]
 	public function sign(string $userId, SignatureRequest $request): array {
 		$config = $this->subjectConfig(subject: $request->subject);
 		$capture = $this->validCapture(capture: $request->capture);

@@ -32,6 +32,7 @@ use Psr\Log\LoggerInterface;
 
 /**
  * @covers \OCA\Learniq\Controller\ExampleSetLoader
+ * @uses \OCA\Learniq\Controller\ExampleSetAnswer
  */
 class ExampleSetLoaderTest extends TestCase {
 

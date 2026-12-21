@@ -236,6 +236,6 @@ final class MentorGroupFacts {
 			return ['count' => null, 'grades' => 0];
 		}
 
-		return ['count' => round(array_sum($values) / count($values), 1), 'grades' => count($values)];
+		return ['count' => round((float)array_sum($values) / (float)count($values), 1), 'grades' => count($values)];
 	}//end classAverage()
 }//end class

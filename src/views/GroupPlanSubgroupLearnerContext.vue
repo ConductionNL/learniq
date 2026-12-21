@@ -284,7 +284,9 @@ export default {
 		 */
 		async fetchSchema(schema, query) {
 			return readRequiredList(
-				generateUrl(`/apps/openregister/api/objects/learniq/${schema}?${query}`),
+				generateUrl(
+					`/apps/openregister/api/objects/learniq/${schema}?${query}`,
+				),
 				`${schema} fetch failed`,
 			)
 		},

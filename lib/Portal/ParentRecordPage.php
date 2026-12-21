@@ -473,7 +473,7 @@ class ParentRecordPage {
 			'status' => [
 				'label' => 'is reported sick today',
 				'otherLabel' => 'is at school today',
-			] + ParentSitePages::childStatus(),
+			] + (new ParentSitePages())->childStatus(),
 			// The first lesson of the child's groups that starts later today.
 			'next' => [
 				'collection' => 'parentLessons',

@@ -60,7 +60,11 @@ export function signedCredentialId(body) {
 export function signRefusal(body) {
 	for (const key of ['message', 'error']) {
 		const value = body?.[key]
-		if (typeof value === 'string' && value !== '' && value !== 'action-precondition-unmet') {
+		if (
+			typeof value === 'string'
+			&& value !== ''
+			&& value !== 'action-precondition-unmet'
+		) {
 			return value
 		}
 	}
@@ -147,9 +151,7 @@ function isBlank(value) {
  * @return {string[]}
  */
 function uniqueLearnerIds(learners) {
-	return [
-		...new Set((learners || []).map(learnerId).filter((id) => id !== '')),
-	]
+	return [...new Set((learners || []).map(learnerId).filter((id) => id !== ''))]
 }
 
 /**

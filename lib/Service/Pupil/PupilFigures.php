@@ -64,7 +64,7 @@ class PupilFigures {
 	 *
 	 * @spec openspec/specs/pupil-dossier/spec.md#requirement-the-pupils-page-opens-with-a-header-one-next-step-and-the-people-around-the-pupil
 	 */
-	public static function of(
+	public function figuresOf(
 		array $grades,
 		?array $summary,
 		?int $schoolDays,
@@ -73,70 +73,39 @@ class PupilFigures {
 		DateTimeZone $zone,
 		array $skipScales=[]
 	): array {
-		$bySubject  = self::subjectAverages(grades: $grades, skipScales: $skipScales);
-		$absentDays = (int)($summary['absentDays'] ?? 0);
-		$lastLate   = self::lastLate(marks: $lateMarks, zone: $zone);
-
-		return [
-			'average'        => self::average(grades: $grades, skipScales: $skipScales),
-			'averageLine'    => self::averageLine(bySubject: $bySubject, l10n: $l10n),
-			'presentPercent' => PupilList::presentPercent(schoolDays: $schoolDays, absentDays: $absentDays),
-			'presentLine'    => self::presentLine(absentDays: $absentDays, l10n: $l10n),
-			'lateCount'      => max((int)($summary['lateCount'] ?? 0), count($lateMarks)),
-			'lateLine'       => self::lateLine(lastLate: $lastLate, l10n: $l10n),
-			'subjects'       => self::subjectRows(bySubject: $bySubject, l10n: $l10n),
-		];
-	}//end of()
-
-	/**
-	 * "3 of 4 subjects sufficient", or empty without subject averages.
-	 *
-	 * @param array<string, float> $bySubject Average per subject.
-	 * @param IL10N                $l10n      Words.
-	 *
-	 * @return string
-	 */
-	private static function averageLine(array $bySubject, IL10N $l10n): string {
-		if ($bySubject === []) {
-			return '';
-		}
-
+		$bySubject = $this->subjectAverages(grades: $grades, skipScales: $skipScales);
+		$average   = $this->average(grades: $grades, skipScales: $skipScales);
 		$sufficient = count(array_filter($bySubject, static fn (float $value): bool => $value >= PupilList::INSUFFICIENT_BELOW));
 
-		return $l10n->t('%1$s of %2$s subjects sufficient', [(string)$sufficient, (string)count($bySubject)]);
-	}//end averageLine()
+		$absentDays = (int)($summary['absentDays'] ?? 0);
+		$lateCount  = max((int)($summary['lateCount'] ?? 0), count($lateMarks));
+		$lastLate   = $this->lastLate(marks: $lateMarks, zone: $zone);
 
-	/**
-	 * "2 days absent", or "No days absent".
-	 *
-	 * @param int   $absentDays Days absent this school year.
-	 * @param IL10N $l10n       Words.
-	 *
-	 * @return string
-	 */
-	private static function presentLine(int $absentDays, IL10N $l10n): string {
+		$averageLine = '';
+		if ($bySubject !== []) {
+			$averageLine = $l10n->t('%1$s of %2$s subjects sufficient', [(string)$sufficient, (string)count($bySubject)]);
+		}
+
+		$presentLine = $l10n->n('%n day absent', '%n days absent', $absentDays);
 		if ($absentDays === 0) {
-			return $l10n->t('No days absent');
+			$presentLine = $l10n->t('No days absent');
 		}
 
-		return $l10n->n('%n day absent', '%n days absent', $absentDays);
-	}//end presentLine()
-
-	/**
-	 * "last on <day>", or empty when she was never late.
-	 *
-	 * @param DateTimeImmutable|null $lastLate The last day she was late.
-	 * @param IL10N                  $l10n     Words.
-	 *
-	 * @return string
-	 */
-	private static function lateLine(?DateTimeImmutable $lastLate, IL10N $l10n): string {
-		if ($lastLate === null) {
-			return '';
+		$lateLine = '';
+		if ($lastLate !== null) {
+			$lateLine = $l10n->t('last on %s', [$this->shortDay(date: $lastLate, l10n: $l10n)]);
 		}
 
-		return $l10n->t('last on %s', [self::shortDay(date: $lastLate, l10n: $l10n)]);
-	}//end lateLine()
+		return [
+			'average'        => $average,
+			'averageLine'    => $averageLine,
+			'presentPercent' => (new PupilList())->presentPercent(schoolDays: $schoolDays, absentDays: $absentDays),
+			'presentLine'    => $presentLine,
+			'lateCount'      => $lateCount,
+			'lateLine'       => $lateLine,
+			'subjects'       => $this->subjectRows(bySubject: $bySubject, l10n: $l10n),
+		];
+	}//end figuresOf()
 
 	/**
 	 * Her open homework (board vaartveld/LqDetail "Open huiswerk · leesverslag,
@@ -156,7 +125,7 @@ class PupilFigures {
 	 *
 	 * @spec openspec/specs/pupil-dossier/spec.md#requirement-the-pupils-page-opens-with-a-header-one-next-step-and-the-people-around-the-pupil
 	 */
-	public static function homework(
+	public function homework(
 		array $assignments,
 		array $submissions,
 		string $profileId,
@@ -164,21 +133,18 @@ class PupilFigures {
 		DateTimeZone $zone,
 		IL10N $l10n
 	): array {
-		$closed = self::handedInIds(submissions: $submissions);
-		$open   = [];
+		$scope = [
+			'closed'    => $this->closedAssignments(submissions: $submissions),
+			'profileId' => $profileId,
+			'today'     => $today,
+			'zone'      => $zone,
+		];
+		$open = [];
 		foreach ($assignments as $assignment) {
-			if (self::isHomework(assignment: $assignment) === false || isset($closed[self::assignmentId(assignment: $assignment)]) === true
-				|| self::namesPupil(assignment: $assignment, profileId: $profileId) === false
-			) {
-				continue;
+			$item = $this->openItem(assignment: $assignment, scope: $scope);
+			if ($item !== null) {
+				$open[] = $item;
 			}
-
-			$due = self::dueOf(assignment: $assignment, zone: $zone);
-			if ($due === null || $due->format('Y-m-d') > $today) {
-				continue;
-			}
-
-			$open[] = ['title' => trim((string)($assignment['title'] ?? '')), 'due' => $due];
 		}
 
 		if ($open === []) {
@@ -187,7 +153,7 @@ class PupilFigures {
 
 		usort($open, static fn (array $a, array $b): int => $b['due'] <=> $a['due']);
 		$last = $open[0];
-		$line = $l10n->t('%1$s, since %2$s', [$last['title'], self::shortDay(date: $last['due'], l10n: $l10n)]);
+		$line = $l10n->t('%1$s, since %2$s', [$last['title'], $this->shortDay(date: $last['due'], l10n: $l10n)]);
 		if ($last['due']->format('Y-m-d') === $today) {
 			$line = $l10n->t('%s, today', [$last['title']]);
 		}
@@ -196,13 +162,13 @@ class PupilFigures {
 	}//end homework()
 
 	/**
-	 * The ids of the assignments she already handed in.
+	 * The ids of the assignments she has handed in.
 	 *
 	 * @param list<array<string, mixed>> $submissions Her hand-ins.
 	 *
-	 * @return array<string, true>
+	 * @return array<string, bool>
 	 */
-	private static function handedInIds(array $submissions): array {
+	private function closedAssignments(array $submissions): array {
 		$closed = [];
 		foreach ($submissions as $submission) {
 			if (in_array((string)($submission['lifecycle'] ?? ''), self::HANDED_IN, true) === true) {
@@ -211,52 +177,64 @@ class PupilFigures {
 		}
 
 		return $closed;
-	}//end handedInIds()
+	}//end closedAssignments()
 
 	/**
-	 * Whether an assignment is published homework: a test (a part of the curriculum plan, as the weekrooster reads it) is none.
+	 * Whether the assignment is open homework for her: published, not handed
+	 * in, no test (a part of the curriculum plan, as the weekrooster reads it)
+	 * and listing her.
 	 *
-	 * @param array<string, mixed> $assignment The assignment.
+	 * @param array<string, mixed>                          $assignment The assignment.
+	 * @param array{closed: array<string, bool>, profileId: string} $scope The handed-in assignment ids and her LearnerProfile uuid.
 	 *
 	 * @return bool
 	 */
-	private static function isHomework(array $assignment): bool {
-		return (self::assignmentId(assignment: $assignment) !== '' && (string)($assignment['lifecycle'] ?? '') === 'published'
-			&& (string)($assignment['curriculumPlanComponentId'] ?? '') === '');
-	}//end isHomework()
+	private function isHomeworkFor(array $assignment, array $scope): bool {
+		$profileId = $scope['profileId'];
+		$id        = (string)($assignment['id'] ?? ($assignment['uuid'] ?? ''));
+		if ($id === '' || isset($scope['closed'][$id]) === true || (string)($assignment['lifecycle'] ?? '') !== 'published') {
+			return false;
+		}
+
+		if ((string)($assignment['curriculumPlanComponentId'] ?? '') !== '') {
+			return false;
+		}
+
+		return $profileId !== '' && in_array($profileId, (array)($assignment['learnerRefs'] ?? []), true) === true;
+	}//end isHomeworkFor()
 
 	/**
-	 * The id of an assignment, from its `id` or else its `uuid`.
+	 * The open homework item (title and due day) of an assignment, or null
+	 * when it is not open homework for her or not yet due.
 	 *
 	 * @param array<string, mixed> $assignment The assignment.
+	 * @param array{closed: array<string, bool>, profileId: string, today: string, zone: DateTimeZone} $scope The handed-in
+	 *        assignment ids, her LearnerProfile uuid, today (Y-m-d in the school's zone) and the school's zone.
 	 *
-	 * @return string
+	 * @return array{title: string, due: DateTimeImmutable}|null
 	 */
-	private static function assignmentId(array $assignment): string {
-		return (string)($assignment['id'] ?? ($assignment['uuid'] ?? ''));
-	}//end assignmentId()
+	private function openItem(array $assignment, array $scope): ?array {
+		if ($this->isHomeworkFor(assignment: $assignment, scope: $scope) === false) {
+			return null;
+		}
+
+		$due = $this->dueOf(assignment: $assignment, zone: $scope['zone']);
+		if ($due === null || $due->format('Y-m-d') > $scope['today']) {
+			return null;
+		}
+
+		return ['title' => trim((string)($assignment['title'] ?? '')), 'due' => $due];
+	}//end openItem()
 
 	/**
-	 * Whether an assignment names the pupil's profile among its learners.
-	 *
-	 * @param array<string, mixed> $assignment The assignment.
-	 * @param string               $profileId  Her LearnerProfile uuid.
-	 *
-	 * @return bool
-	 */
-	private static function namesPupil(array $assignment, string $profileId): bool {
-		return ($profileId !== '' && in_array($profileId, (array)($assignment['learnerRefs'] ?? []), true) === true);
-	}//end namesPupil()
-
-	/**
-	 * When an assignment is due in the school's zone, or null without a readable date.
+	 * An assignment's due moment in the school's zone, or null without a readable one.
 	 *
 	 * @param array<string, mixed> $assignment The assignment.
 	 * @param DateTimeZone         $zone       The school's zone.
 	 *
 	 * @return DateTimeImmutable|null
 	 */
-	private static function dueOf(array $assignment, DateTimeZone $zone): ?DateTimeImmutable {
+	private function dueOf(array $assignment, DateTimeZone $zone): ?DateTimeImmutable {
 		$stamp = strtotime((string)($assignment['dueAt'] ?? ''));
 		if ($stamp === false) {
 			return null;
@@ -273,16 +251,16 @@ class PupilFigures {
 	 *
 	 * @return float|null
 	 */
-	private static function average(array $grades, array $skipScales=[]): ?float {
+	private function average(array $grades, array $skipScales=[]): ?float {
 		$sum = 0.0;
 		$weights = 0.0;
 		foreach ($grades as $entry) {
-			$value = PupilList::countingValue(entry: $entry, skipScales: $skipScales);
+			$value = (new PupilList())->countingValue(entry: $entry, skipScales: $skipScales);
 			if ($value === null) {
 				continue;
 			}
 
-			$weight = PupilList::weightOf(entry: $entry);
+			$weight = (new PupilList())->weightOf(entry: $entry);
 			$sum += ($value * $weight);
 			$weights += $weight;
 		}
@@ -304,11 +282,11 @@ class PupilFigures {
 	 *
 	 * @spec openspec/specs/pupil-dossier/spec.md#requirement-the-pupil-list-shows-what-the-school-kind-acts-on-and-its-saved-views-count
 	 */
-	public static function subjectAverages(array $grades, array $skipScales=[]): array {
+	public function subjectAverages(array $grades, array $skipScales=[]): array {
 		$sums = [];
 		$weights = [];
 		foreach ($grades as $entry) {
-			$value = PupilList::countingValue(entry: $entry, skipScales: $skipScales);
+			$value = (new PupilList())->countingValue(entry: $entry, skipScales: $skipScales);
 			$subject = trim((string)($entry['courseName'] ?? ''));
 			if ($subject === '') {
 				$subject = (string)($entry['courseId'] ?? '');
@@ -318,7 +296,7 @@ class PupilFigures {
 				continue;
 			}
 
-			$weight = PupilList::weightOf(entry: $entry);
+			$weight = (new PupilList())->weightOf(entry: $entry);
 			$sums[$subject] = (($sums[$subject] ?? 0.0) + ($value * $weight));
 			$weights[$subject] = (($weights[$subject] ?? 0.0) + $weight);
 		}
@@ -341,7 +319,7 @@ class PupilFigures {
 	 *
 	 * @return list<array<string, mixed>>
 	 */
-	private static function subjectRows(array $bySubject, IL10N $l10n): array {
+	private function subjectRows(array $bySubject, IL10N $l10n): array {
 		ksort($bySubject, SORT_NATURAL | SORT_FLAG_CASE);
 		$number = new NumberFormatter($l10n->getLocaleCode(), NumberFormatter::DECIMAL);
 		$number->setAttribute(NumberFormatter::MIN_FRACTION_DIGITS, 1);
@@ -379,7 +357,7 @@ class PupilFigures {
 	 *
 	 * @return DateTimeImmutable|null
 	 */
-	private static function lastLate(array $marks, DateTimeZone $zone): ?DateTimeImmutable {
+	private function lastLate(array $marks, DateTimeZone $zone): ?DateTimeImmutable {
 		$latest = null;
 		foreach ($marks as $mark) {
 			$stamp = strtotime((string)($mark['markedAt'] ?? ''));
@@ -403,7 +381,7 @@ class PupilFigures {
 	 *
 	 * @return string
 	 */
-	private static function shortDay(DateTimeImmutable $date, IL10N $l10n): string {
+	private function shortDay(DateTimeImmutable $date, IL10N $l10n): string {
 		$formatter = new IntlDateFormatter(
 			$l10n->getLocaleCode(),
 			IntlDateFormatter::NONE,

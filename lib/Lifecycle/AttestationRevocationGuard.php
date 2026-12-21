@@ -59,6 +59,7 @@ class AttestationRevocationGuard implements LifecycleGuardInterface {
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The signature is LifecycleGuardInterface's.
 	 */
+	#[\Override]
 	public function check(array $object, string $action, string $userId): GuardResult {
 		$reason = ($object['revocationReason'] ?? null);
 		if (is_string($reason) === true && trim($reason) !== '') {

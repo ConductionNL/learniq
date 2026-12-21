@@ -60,6 +60,7 @@ class GradeFormulaEvaluator implements GradeFormulaEvaluatorInterface {
 	 * @param ObjectService $objectService OpenRegister object access.
 	 * @param GradeAggregationEngine $aggregation Formula reduction + weighted-average arithmetic.
 	 * @param GradePassEvaluator $passEvaluator Pass/fail verdict over the aggregated value.
+	 * @param GradeScaleRuleReader $scaleRules Reads the rule of a stored GradeScale.
 	 *
 	 * @return void
 	 */
@@ -67,6 +68,7 @@ class GradeFormulaEvaluator implements GradeFormulaEvaluatorInterface {
 		private readonly ObjectService $objectService,
 		private readonly GradeAggregationEngine $aggregation,
 		private readonly GradePassEvaluator $passEvaluator,
+		private readonly GradeScaleRuleReader $scaleRules,
 	) {
 	}//end __construct()
 
@@ -86,6 +88,7 @@ class GradeFormulaEvaluator implements GradeFormulaEvaluatorInterface {
 	 * @spec openspec/specs/grading/spec.md#requirement-a-plan-satisfied-entirely-by-exemptions-passes
 	 * @spec openspec/specs/grading/spec.md#requirement-the-scale-decides-how-a-final-grade-is-rounded-and-whether-it-passes
 	 */
+	#[\Override]
 	public function evaluate(string $curriculumPlanId, string $learnerId): array {
 		$plan = $this->fetchPlan(curriculumPlanId: $curriculumPlanId);
 		if ($plan === null) {
@@ -282,7 +285,7 @@ class GradeFormulaEvaluator implements GradeFormulaEvaluatorInterface {
 			return null;
 		}
 
-		return GradeScaleRule::fromScale(scale: $obj->jsonSerialize());
+		return $this->scaleRules->fromScale(scale: $obj->jsonSerialize());
 	}//end fetchScaleRule()
 
 	/**

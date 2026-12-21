@@ -134,6 +134,7 @@ class PortalPracticalExamAssessment implements PortalPracticalExamAssessmentInte
 	 * @spec openspec/specs/exam-board/spec.md#requirement-a-practical-exam-assessment-records-who-assessed-and-how-sure-the-school-is
 	 * @spec openspec/specs/exam-board/spec.md#requirement-an-assessor-is-linked-to-an-exam-sitting-by-a-record
 	 */
+	#[\Override]
 	public function submit(string $assessorRef, string $trust, array $body): PortalOutcome {
 		$assurance = (self::TRUST_TO_ASSURANCE[$trust] ?? 'basic');
 		$pair = ['sittingId' => $this->text(value: ($body['examSittingId'] ?? null)), 'learnerRef' => $this->text(value: ($body['learnerRef'] ?? null))];
@@ -291,6 +292,7 @@ class PortalPracticalExamAssessment implements PortalPracticalExamAssessmentInte
 	 *
 	 * @spec openspec/specs/exam-board/spec.md#requirement-a-practical-exam-assessment-records-who-assessed-and-how-sure-the-school-is
 	 */
+	#[\Override]
 	public function draft(string $assessorRef, string $sittingId, string $learnerRef): PortalOutcome {
 		$pair = ['sittingId' => $sittingId, 'learnerRef' => $learnerRef];
 		if (self::anyEmpty(values: [$assessorRef, $sittingId, $learnerRef]) === true) {

@@ -34,6 +34,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -44,6 +45,8 @@ use RuntimeException;
  * @spec openspec/specs/bpv/spec.md
  */
 #[CoversClass(TrainerPortalWrite::class)]
+#[UsesClass(\OCA\Learniq\Service\Portal\PortalOutcome::class)]
+#[UsesClass(\OCA\Learniq\Support\ObjectRow::class)]
 class TrainerPortalWriteTest extends TestCase {
 
 	/**

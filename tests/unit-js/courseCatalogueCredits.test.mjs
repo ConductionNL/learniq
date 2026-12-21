@@ -18,7 +18,7 @@ test('the credits label on a catalogue card goes through n()', () => {
 	const sfc = read('src/views/CourseCatalogue.vue')
 	assert.match(
 		sfc,
-		/n\('learniq', '\{credits\} credit', '\{credits\} credits', Number\(entry\.ectsCredits\)/,
+		/n\(\s*'learniq',\s*'\{credits\} credit',\s*'\{credits\} credits',\s*Number\(entry\.ectsCredits\)/,
 	)
 	assert.doesNotMatch(sfc, /t\('learniq', '\{credits\} credits'/)
 })

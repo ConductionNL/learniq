@@ -34,7 +34,12 @@ export function parseSchoolYearStart(raw) {
 	const month = Number(match[1])
 	const day = Number(match[2])
 	const check = new Date(Date.UTC(2001, month - 1, day))
-	if (month < 1 || month > 12 || check.getUTCMonth() !== month - 1 || check.getUTCDate() !== day) {
+	if (
+		month < 1
+		|| month > 12
+		|| check.getUTCMonth() !== month - 1
+		|| check.getUTCDate() !== day
+	) {
 		return null
 	}
 	return text
@@ -98,7 +103,10 @@ export function schoolYearOf(date, start) {
  */
 export async function loadSchoolYearStart(endpoint) {
 	const { data } = await endpoint.http.get(endpoint.url)
-	return parseSchoolYearStart(data?.[SCHOOL_YEAR_SETTING]) ?? DEFAULT_SCHOOL_YEAR_START
+	return (
+		parseSchoolYearStart(data?.[SCHOOL_YEAR_SETTING])
+		?? DEFAULT_SCHOOL_YEAR_START
+	)
 }
 
 /**

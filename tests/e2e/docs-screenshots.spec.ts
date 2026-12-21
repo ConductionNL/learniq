@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Learniq Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *

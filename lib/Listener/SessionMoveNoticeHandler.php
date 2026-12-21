@@ -96,6 +96,7 @@ class SessionMoveNoticeHandler implements IEventListener {
 	 * @spec openspec/specs/timetabling/spec.md#scenario-a-single-lesson-moves-to-another-room
 	 * @spec openspec/specs/timetabling/spec.md#scenario-a-lesson-moves-to-another-time
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if (($event instanceof ObjectUpdatedEvent) === false || $event->getOldObject() === null) {
 			return;

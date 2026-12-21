@@ -11,11 +11,15 @@ The system MUST let a programme author mark each course of a programme as mandat
 
 #### Scenario: An author marks a part optional
 
+<!-- @e2e exclude covered by CatalogueSignUpServiceTest::testAProgrammeSignUpTakesEachPartsDefault, ApplicationConversionHandlerTest::testPlacementEnrolsEachPartWithTheProgrammeDefault (phpunit) -->
+
 - **GIVEN** an author editing the programme Safety basics with three courses
 - **WHEN** the author marks Site tour optional and saves
 - **THEN** new enrolments to the programme create Site tour with mandatory false and the other two with mandatory true
 
 #### Scenario: A manager makes a part mandatory for one person
+
+<!-- @e2e exclude covered by ProgrammeProgressTest::testAPartMadeMandatoryForOnePersonCountsForThatPersonOnly (phpunit) -->
 
 - **GIVEN** a person enrolled with Site tour optional
 - **WHEN** the manager sets Site tour to mandatory for that person in /enrolments
@@ -27,11 +31,15 @@ Programme progress and completion MUST be computed from mandatory enrolments onl
 
 #### Scenario: Optional parts do not count
 
+<!-- @e2e exclude covered by ProgrammeProgressTest::testOptionalPartsDoNotBlockCompletion (phpunit) -->
+
 - **GIVEN** a person who finished three of the five mandatory courses of "Basiskwalificatie didactische bekwaamheid" and did not start the optional one
 - **WHEN** the person opens Mijn leren
 - **THEN** the programme reads "3 van 5 verplichte cursussen klaar" and lists "Formatief evalueren in de les" under "Keuzecursussen" as "Niet gestart"
 
 #### Scenario: Optional parts do not block completion
+
+<!-- @e2e exclude covered by ProgrammeProgressTest::testOptionalPartsDoNotBlockCompletion, ProgrammeProgressTest::testMissingCoursesAndProgrammesStillCount, ProgrammeProgressTest::testARowThatIsNoObjectIsSkipped (phpunit) -->
 
 - **GIVEN** a person who finished all five mandatory courses and did not start the optional one
 - **WHEN** the programme progress is read

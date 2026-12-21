@@ -33,7 +33,12 @@ export default {
 		 * @spec openspec/specs/nextcloud-app/spec.md#requirement-every-custom-page-renders-a-registered-component
 		 */
 		shown() {
-			return this.facts.filter((fact) => fact.value !== '' && fact.value !== null && fact.value !== undefined)
+			return this.facts.filter(
+				(fact) =>
+					fact.value !== ''
+					&& fact.value !== null
+					&& fact.value !== undefined,
+			)
 		},
 	},
 }
