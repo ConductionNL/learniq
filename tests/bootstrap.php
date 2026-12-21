@@ -68,6 +68,7 @@ require_once __DIR__ . '/Support/ReleaseObjectSignatures.php';
 require_once __DIR__ . '/Support/LegacyObjectArgs.php';
 require_once __DIR__ . '/Support/ContractImplementations.php';
 require_once __DIR__ . '/Support/PortalFakeRegister.php';
+require_once __DIR__ . '/Support/OrFilterMatch.php';
 
 // Shared guard: base.php exits() rather than throwing on a bad NC instance, so
 // loading it unconditionally silently truncates the suite to zero tests while
