@@ -85,6 +85,20 @@ class DocumentImageLoaderTest extends TestCase {
 	}//end testUnloadableImagesAreNull()
 
 	/**
+	 * A picture of exactly the size limit loads, one byte more does not.
+	 *
+	 * @return void
+	 */
+	public function testThePictureSizeLimitIsInclusive(): void {
+		$limit  = DocxLessonReader::MAX_IMAGE_BYTES;
+		$loader = new DocumentImageLoader(self::zipBytes(['word/media/at.png' => str_repeat('x', $limit), 'word/media/over.png' => str_repeat('x', ($limit + 1))]));
+
+		self::assertSame($limit, strlen((string)($loader->load(['target' => 'word/media/at.png'])['bytes'] ?? '')));
+		self::assertNull($loader->load(['target' => 'word/media/over.png']));
+		$loader->close();
+	}//end testThePictureSizeLimitIsInclusive()
+
+	/**
 	 * Empty or non-zip content loads nothing.
 	 *
 	 * @return void
