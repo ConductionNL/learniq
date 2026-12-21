@@ -32,6 +32,7 @@ use DateTimeImmutable;
 use OCA\Learniq\Service\Attendance\RollCallAccess;
 use OCA\Learniq\Service\Attendance\RollCallException;
 use OCA\Learniq\Service\Attendance\RollCallReader;
+use OCA\Learniq\Service\Attendance\RollCallSessionMarks;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IUser;
@@ -185,13 +186,30 @@ class FirstTodayReader {
 			default => $this->reader->reportsOn(learnerIds: $allLearners, date: $today),
 		};
 
-		$groups = [];
+		$sessionsOf = [];
 		foreach ($open as $index => $cohort) {
 			$sessions = ($sessionsBy[$cohortIds[$index]] ?? []);
 			if ($withCancelled === false) {
 				$sessions = array_values(array_filter($sessions, static fn (array $row): bool => ($row['lifecycle'] ?? null) !== 'cancelled'));
 			}
 
+			$sessionsOf[$index] = $sessions;
+		}
+
+		// One mark read for every lesson of every group, not one per lesson.
+		$allMarks = match ($withMarks) {
+			false => [],
+			default => (new RollCallSessionMarks(objectService: $this->objectService))->marksOf(
+				sessionIds: array_map(
+					static fn (array $session): string => (string)($session['id'] ?? ($session['uuid'] ?? '')),
+					array_merge([], ...$sessionsOf)
+				)
+			),
+		};
+
+		$groups = [];
+		foreach ($open as $index => $cohort) {
+			$sessions = $sessionsOf[$index];
 			$records = [];
 			$tallies = [];
 			$marksBySession = [];
@@ -201,7 +219,7 @@ class FirstTodayReader {
 				}
 
 				$sessionId = (string)($session['id'] ?? ($session['uuid'] ?? ''));
-				$marks = $this->reader->recordsOf(sessionId: $sessionId);
+				$marks = ($allMarks[$sessionId] ?? []);
 				$records[$sessionId] = count($marks);
 				$tallies[$sessionId] = (new LessonFacts())->tally(marks: $marks);
 				$marksBySession[$sessionId] = $marks;
