@@ -119,19 +119,39 @@ class FirstTodayReader {
 			return [];
 		}
 
-		$uid = $context->uid();
+		$uid   = $context->uid();
 		$today = $context->today();
-		$groups = [];
+		$open  = [];
 		foreach ($cohorts as $cohort) {
 			if ($own === true && in_array($uid, $this->reader->teachersOf(cohort: $cohort), true) === false) {
 				continue;
 			}
 
-			$cohortId = (string)($cohort['id'] ?? ($cohort['uuid'] ?? ''));
-			$sessions = match ($withCancelled) {
-				true => $this->reader->sessionsWithCancelledOn(cohortId: $cohortId, date: $today, zone: $context->zone()),
-				false => $this->reader->sessionsOn(cohortId: $cohortId, date: $today, zone: $context->zone()),
-			};
+			$open[] = $cohort;
+		}
+
+		// One lesson read for every group and one report read for all their pupils, not one of each per group.
+		$cohortIds = array_map(static fn (array $cohort): string => (string)($cohort['id'] ?? ($cohort['uuid'] ?? '')), $open);
+		$sessionsBy = $this->reader->sessionsWithCancelledOnMany(cohortIds: $cohortIds, date: $today, zone: $context->zone());
+		$learnersBy = array_map(
+			static fn (array $cohort): array => array_values(
+				array_filter((array)($cohort['learnerIds'] ?? []), static fn (mixed $id): bool => is_string($id) === true && $id !== '')
+			),
+			$open
+		);
+		$allLearners = array_values(array_unique(array_merge([], ...$learnersBy)));
+		$allReports  = match ($allLearners) {
+			[] => [],
+			default => $this->reader->reportsOn(learnerIds: $allLearners, date: $today),
+		};
+
+		$groups = [];
+		foreach ($open as $index => $cohort) {
+			$sessions = ($sessionsBy[$cohortIds[$index]] ?? []);
+			if ($withCancelled === false) {
+				$sessions = array_values(array_filter($sessions, static fn (array $row): bool => ($row['lifecycle'] ?? null) !== 'cancelled'));
+			}
+
 			$records = [];
 			$tallies = [];
 			$marksBySession = [];
@@ -143,10 +163,8 @@ class FirstTodayReader {
 				$marksBySession[$sessionId] = $marks;
 			}
 
-			$learnerIds = array_values(
-				array_filter((array)($cohort['learnerIds'] ?? []), static fn (mixed $id): bool => is_string($id) === true && $id !== '')
-			);
-			$reports = $this->reader->reportsOn(learnerIds: $learnerIds, date: $today);
+			// A report is keyed by its pupil, so a group's reports are the ones of its own pupils.
+			$reports = array_intersect_key($allReports, array_flip($learnersBy[$index]));
 			$groups[] = [
 				'cohort' => $cohort,
 				'sessions' => $sessions,

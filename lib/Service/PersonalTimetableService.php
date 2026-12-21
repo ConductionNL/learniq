@@ -37,7 +37,6 @@ use DateTimeImmutable;
 use DateTimeZone;
 use OCA\Learniq\Kernel\Contracts\PersonalTimetableServiceInterface;
 use OCA\Learniq\Kernel\Contracts\TimetableSourceResolverInterface;
-use OCA\Learniq\Service\Attendance\RollCallReader;
 use OCA\Learniq\Support\ObjectRow;
 use OCA\OpenRegister\Service\ObjectService;
 use Psr\Log\LoggerInterface;
@@ -92,7 +91,7 @@ class PersonalTimetableService implements PersonalTimetableServiceInterface {
 		private readonly LoggerInterface $logger,
 	) {
 		$this->objectRow = new ObjectRow();
-		$this->states    = new WeekLessonStates(objectService: $objectService, register: new RollCallReader(objectService: $objectService));
+		$this->states    = new WeekLessonStates(objectService: $objectService);
 	}//end __construct()
 
 	/**
@@ -237,25 +236,7 @@ class PersonalTimetableService implements PersonalTimetableServiceInterface {
 			}
 		}
 
-		$rooms = [];
-		foreach (array_keys($roomIds) as $roomId) {
-			$results = $this->objectService->findAll(
-				[
-					'ids' => [$roomId],
-					'filters' => [
-						'register' => self::LEARNIQ_REGISTER,
-						'schema' => 'room',
-					],
-					'limit' => 1,
-				]
-			);
-
-			if (empty($results) === false) {
-				$rooms[$roomId] = $this->toArray(row: $results[0]);
-			}
-		}
-
-		return $rooms;
+		return (new TimetableRoomReads(objectService: $this->objectService))->byIds(roomIds: array_map('strval', array_keys($roomIds)));
 	}//end preloadRooms()
 
 	/**

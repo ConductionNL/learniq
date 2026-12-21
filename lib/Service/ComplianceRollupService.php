@@ -104,13 +104,22 @@ class ComplianceRollupService implements ComplianceRollupServiceInterface {
 	public function byDepartment(?DateTimeImmutable $now=null): array {
 		$now = ($now ?? new DateTimeImmutable('now', new DateTimeZone('UTC')));
 
-		$population = $this->population();
-		$snapshot = new ComplianceSnapshot(
+		$population  = $this->population();
+		$enrolments  = $this->rows(schema: 'enrolment', filters: ['mandatory' => true]);
+		$credentials = $this->rows(schema: 'credential');
+		$snapshot    = new ComplianceSnapshot(
 			population: $population,
-			enrolments: $this->rows(schema: 'enrolment', filters: ['mandatory' => true]),
-			credentials: $this->rows(schema: 'credential'),
+			enrolments: $enrolments,
+			credentials: $credentials,
 			now: $now
 		);
+
+		// The coverage evidence includes every credential: hand over this read instead of reading them twice,
+		// unless it stopped at its cap, where the evidence read pages on its own.
+		if (count($credentials) < self::PAGE_LIMIT) {
+			$this->coverage   = $this->trainingService->coveredPairs(now: $now, credentials: array_values($credentials));
+			$this->coverageAt = $now->format(DATE_ATOM);
+		}
 
 		$nodes = [];
 		foreach ($population['learners'] as $profile) {
