@@ -50,4 +50,15 @@ final class ExampleSetSources {
 		public readonly ExampleSetFiles $files,
 	) {
 	}//end __construct()
+
+	/**
+	 * The call into OpenRegister's app import, with the API the installed version offers.
+	 *
+	 * @return OpenRegisterAppImport
+	 *
+	 * @spec openspec/specs/example-sets/spec.md
+	 */
+	public function appImport(): OpenRegisterAppImport {
+		return new OpenRegisterAppImport();
+	}//end appImport()
 }//end class

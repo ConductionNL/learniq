@@ -31,6 +31,7 @@
         <file name="tests/Stubs/AppHost/Service/GenericActionAuthService.php" preloadClasses="true" />
         <!-- Cross-app OpenRegister services that Learniq resolves dynamically from the
              container. Real classes live in openregister/lib/Service/. -->
+        <file name="tests/Stubs/Kernel/Contracts/Value/AppImport.php" preloadClasses="true" />
         <file name="tests/Stubs/Service/TenantKeyService.php" preloadClasses="true" />
         <file name="tests/Stubs/Service/TalkLinkService.php" preloadClasses="true" />
         <file name="tests/Stubs/Service/OrganisationService.php" preloadClasses="true" />
