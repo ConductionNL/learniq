@@ -265,10 +265,8 @@ class LearniqAgentTools implements LearniqAgentToolsInterface {
 			return $this->answer->error(code: 'not_found', message: 'No handed-in submission with that id that you can read.');
 		}
 
-		$learnerId = (string)(($submission['learnerIds'] ?? [])[0] ?? '');
-		$component = (string)($assignment['curriculumPlanComponentId'] ?? '');
-		$plan      = $this->gradePlan->planOf(assignment: $assignment);
-		if ($learnerId === '' || $plan === null || $component === '') {
+		$base = $this->gradeBase(submission: $submission, assignment: $assignment, submissionId: $submissionId);
+		if ($base === null) {
 			return $this->answer->error(
 				code: 'invalid',
 				message: 'This assignment is not linked to a curriculum plan component (through its course), so it cannot carry a grade.'
@@ -277,7 +275,36 @@ class LearniqAgentTools implements LearniqAgentToolsInterface {
 
 		return $this->write(
 			schema: 'grade-entry',
-			object: [
+			object: array_merge(
+				$base,
+				[
+					'value'     => $value,
+					'grader'    => $user->getUID(),
+					'gradedAt'  => (new DateTimeImmutable())->format(DateTimeInterface::ATOM),
+					'comment'   => $this->agentNote(user: $user, tool: 'gradeSubmission', text: $comment),
+					'lifecycle' => 'concept',
+				]
+			),
+			idKey: 'gradeEntryId'
+		);
+	}//end gradeSubmission()
+
+	/**
+	 * The plan-linked part of a concept grade entry; null when the assignment cannot carry a grade.
+	 *
+	 * @param array<string, mixed> $submission   The submission.
+	 * @param array<string, mixed> $assignment   Its assignment.
+	 * @param string               $submissionId The submission UUID.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private function gradeBase(array $submission, array $assignment, string $submissionId): ?array {
+		$learnerId = (string)(($submission['learnerIds'] ?? [])[0] ?? '');
+		$component = (string)($assignment['curriculumPlanComponentId'] ?? '');
+		$plan      = $this->gradePlan->planOf(assignment: $assignment);
+		return match (true) {
+			$plan === null, in_array('', [$learnerId, $component], true) => null,
+			default => [
 				'learnerId'        => $learnerId,
 				'curriculumPlanId' => $plan['id'],
 				'componentId'      => $component,
@@ -285,16 +312,11 @@ class LearniqAgentTools implements LearniqAgentToolsInterface {
 				'gradeScaleId'     => $plan['gradeScaleId'],
 				'sourceKind'       => 'assignment-submission',
 				'submissionId'     => $submissionId,
-				'value'            => $value,
-				'grader'           => $user->getUID(),
-				'gradedAt'         => (new DateTimeImmutable())->format(DateTimeInterface::ATOM),
-				'comment'          => $this->agentNote(user: $user, tool: 'gradeSubmission', text: $comment),
-				'lifecycle'        => 'concept',
 				'tenant_id'        => (string)($submission['tenant_id'] ?? ''),
 			],
-			idKey: 'gradeEntryId'
-		);
-	}//end gradeSubmission()
+		};
+
+	}//end gradeBase()
 
 	#[McpTool(
 		name: 'listExpiringCredentials',
