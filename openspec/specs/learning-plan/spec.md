@@ -626,6 +626,7 @@ A Signature on a LearningPlan and a PokSignature on a work placement agreement M
 - **THEN** the endpoint answers 403 and no Signature is recorded
 
 #### Scenario: A listed parent signs a work placement agreement
+<!-- @e2e exclude covered by SigningServiceTest::testTheRolesOnAnAgreementAndAParentSigning (phpunit) -->
 
 - **GIVEN** an agreement awaiting signatures for a student whose learner profile lists the signed-in user in `parentIds`
 - **WHEN** they sign it as `parent`
