@@ -1176,6 +1176,7 @@ The cohort MUST offer an optional `capacity`. The placement MUST offer optional 
 An example set's portal declaration MAY list `events`, each a portaliq `schoolEvent`. Loading the set MUST write each declared event that does not exist yet, matched by title, as `published`, and MUST NOT write over an event that exists. A declared news item MAY name an event by its title in `event`; the load MUST write that event's id as the item's `eventRef` and MUST NOT write the `event` key. The events' dates MUST move with the load week like the pages and news.
 
 #### Scenario: the vo set publishes the evening with its event
+<!-- @e2e exclude covered by ExamplePortalContentEventsTest::testAFirstLoadWritesTheEventAndTheNewsItemNamesIt (phpunit) -->
 - GIVEN the vo set declares the event "Informatieavond profielkeuze, klas 3" and a news item that names it
 - WHEN the set is loaded on a portal without them
 - THEN the event is written once, published, with `rsvpBy` guardian and learner and seats asked
