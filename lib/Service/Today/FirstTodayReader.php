@@ -61,6 +61,11 @@ class FirstTodayReader {
 	private const MAX_ROWS = 500;
 
 	/**
+	 * Group ids per IN filter.
+	 */
+	private const MAX_IN_VALUES = 50;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ObjectService  $objectService OpenRegister object access.
@@ -190,6 +195,7 @@ class FirstTodayReader {
 	 */
 	public function droppedGroupsToday(TodayContext $context): array {
 		$groups = [];
+		$ids = [];
 		foreach ($this->groupsToday(context: $context, own: false, withCancelled: true) as $group) {
 			$cancelled = array_filter(
 				(array)$group['sessions'],
@@ -201,8 +207,14 @@ class FirstTodayReader {
 
 			$cohort = (array)$group['cohort'];
 			$group['sessions'] = array_values($cancelled);
-			$group['subjectTeachers'] = $this->subjectTeachersOf(cohortId: (string)($cohort['id'] ?? ($cohort['uuid'] ?? '')));
+			$ids[] = (string)($cohort['id'] ?? ($cohort['uuid'] ?? ''));
 			$groups[] = $group;
+		}
+
+		$teachers = $this->subjectTeachersOfGroups(cohortIds: $ids);
+		foreach ($groups as $index => $group) {
+			$cohort = (array)$group['cohort'];
+			$groups[$index]['subjectTeachers'] = ($teachers[(string)($cohort['id'] ?? ($cohort['uuid'] ?? ''))] ?? []);
 		}
 
 		return $groups;
@@ -219,17 +231,35 @@ class FirstTodayReader {
 	 * @spec openspec/specs/dashboard/spec.md#requirement-a-teachers-today-lists-her-own-lessons-of-the-day-with-what-each-register-says
 	 */
 	public function subjectTeachersOf(string $cohortId): array {
+		return ($this->subjectTeachersOfGroups(cohortIds: [$cohortId])[$cohortId] ?? []);
+	}//end subjectTeachersOf()
+
+	/**
+	 * The teachers of each course of several groups, from one chunked read of their subject teacher assignments
+	 * with the caller's own rights: `cohortId => courseId => uids`. A group without assignments has no entry.
+	 *
+	 * @param list<string> $cohortIds The groups.
+	 *
+	 * @return array<string, array<string, list<string>>>
+	 *
+	 * @spec openspec/specs/dashboard/spec.md#requirement-a-teachers-today-lists-her-own-lessons-of-the-day-with-what-each-register-says
+	 */
+	public function subjectTeachersOfGroups(array $cohortIds): array {
+		$wanted = array_values(array_unique(array_filter($cohortIds, static fn (string $id): bool => $id !== '')));
 		$teachers = [];
-		foreach ($this->rows(schema: 'subjectteacherassignment', filters: ['cohortId' => $cohortId]) as $assignment) {
-			$courseId = (string)($assignment['courseId'] ?? '');
-			$uid = (string)($assignment['teacherId'] ?? '');
-			if (($assignment['cohortId'] ?? null) === $cohortId && $courseId !== '' && $uid !== '') {
-				$teachers[$courseId][] = $uid;
+		foreach (array_chunk($wanted, self::MAX_IN_VALUES) as $chunk) {
+			foreach ($this->rows(schema: 'subjectteacherassignment', filters: ['cohortId' => $chunk]) as $assignment) {
+				$cohortId = (string)($assignment['cohortId'] ?? '');
+				$courseId = (string)($assignment['courseId'] ?? '');
+				$uid = (string)($assignment['teacherId'] ?? '');
+				if (in_array($cohortId, $chunk, true) === true && $courseId !== '' && $uid !== '') {
+					$teachers[$cohortId][$courseId][] = $uid;
+				}
 			}
 		}
 
 		return $teachers;
-	}//end subjectTeachersOf()
+	}//end subjectTeachersOfGroups()
 
 	/**
 	 * The pupils' profiles, keyed by user id, read with the caller's own rights.

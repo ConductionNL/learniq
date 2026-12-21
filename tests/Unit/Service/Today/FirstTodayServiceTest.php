@@ -521,7 +521,7 @@ class FirstTodayServiceTest extends TestCase {
 		$this->reader->expects(self::once())->method('groupsToday')
 			->with(self::isInstanceOf(className: TodayContext::class), true)
 			->willReturn([$group]);
-		$this->reader->expects(self::once())->method('subjectTeachersOf')->with('c-3b')->willReturn(['c-1' => ['daan']]);
+		$this->reader->expects(self::once())->method('subjectTeachersOfGroups')->with(['c-3b'])->willReturn(['c-3b' => ['c-1' => ['daan']]]);
 		$this->reader->expects(self::once())->method('rows')->with('assignment', ['lifecycle' => 'published'])->willReturn(
 			[
 				['sessionId' => 's-1', 'title' => 'Huiswerk'],
@@ -566,7 +566,7 @@ class FirstTodayServiceTest extends TestCase {
 		$service = $this->service(role: 'instructor', segment: 'vo');
 		$group   = $this->group3b();
 		$this->reader->method('groupsToday')->willReturn([$group]);
-		$this->reader->method('subjectTeachersOf')->willReturn(['c-1' => ['daan']]);
+		$this->reader->method('subjectTeachersOfGroups')->willReturn(['c-3b' => ['c-1' => ['daan']]]);
 		$rows = [
 			'assignment|published' => [['id' => 'a-1', 'cohortId' => 'c-3b', 'courseId' => 'c-1', 'lifecycle' => 'published', 'title' => 'Essay']],
 			'assignment|closed' => [['id' => 'a-2', 'cohortId' => 'c-3b', 'courseId' => 'c-1', 'lifecycle' => 'closed', 'title' => 'Verslag']],
@@ -612,7 +612,7 @@ class FirstTodayServiceTest extends TestCase {
 	public function testReviewForReadsHerMarksWhenAHandInNamesHerAsMarker(): void {
 		$service = $this->service(role: 'instructor', segment: 'vo');
 		$this->reader->method('groupsToday')->willReturn([]);
-		$this->reader->method('subjectTeachersOf')->willReturn([]);
+		$this->reader->method('subjectTeachersOfGroups')->willReturn([]);
 		$cohorts = [['id' => 'c-3b', 'name' => '3B'], ['uuid' => 'c-4a', 'name' => '4A']];
 		$marks   = [['submissionId' => 's-1', 'markerId' => 'daan', 'lifecycle' => 'submitted']];
 		$rows    = [
@@ -683,7 +683,7 @@ class FirstTodayServiceTest extends TestCase {
 		$group   = $this->group3b();
 		$other   = ['cohort' => ['uuid' => 'c-3c', 'learnerIds' => ['sami', 'lotte']], 'sessions' => []];
 		$this->reader->method('groupsToday')->willReturn([$group, $other]);
-		$this->reader->method('subjectTeachersOf')->willReturnMap([['c-3b', ['c-1' => ['daan']]], ['c-3c', []]]);
+		$this->reader->method('subjectTeachersOfGroups')->with(['c-3b', 'c-3c'])->willReturn(['c-3b' => ['c-1' => ['daan']]]);
 		$profiles = ['vera' => ['fullName' => 'Vera de Vries']];
 		$this->reader->expects(self::once())->method('profilesOf')->with(['vera', 'sami', 'lotte'])->willReturn($profiles);
 		$l10n = $this->l10n();

@@ -324,7 +324,7 @@ class FirstTodayReaderTest extends TestCase {
 		$reader->method('reportsOn')->willReturn([]);
 		$objects = $this->createMock(originalClassName: ObjectService::class);
 		$objects->expects(self::once())->method('findAll')
-			->with(['filters' => ['register' => 'learniq', 'schema' => 'subjectteacherassignment', 'cohortId' => 'groep-7'], 'limit' => 500])
+			->with(['filters' => ['register' => 'learniq', 'schema' => 'subjectteacherassignment', 'cohortId' => ['groep-7']], 'limit' => 500])
 			->willReturn([['cohortId' => 'groep-7', 'courseId' => 'c-1', 'teacherId' => 'anne']]);
 
 		$groups = $this->reader(objects: $objects, access: $access, reader: $reader)->droppedGroupsToday(context: $this->monday());
@@ -351,7 +351,7 @@ class FirstTodayReaderTest extends TestCase {
 		$reader->method('reportsOn')->willReturn([]);
 		$objects = $this->createMock(originalClassName: ObjectService::class);
 		$objects->expects(self::once())->method('findAll')
-			->with(['filters' => ['register' => 'learniq', 'schema' => 'subjectteacherassignment', 'cohortId' => 'groep-8'], 'limit' => 500])
+			->with(['filters' => ['register' => 'learniq', 'schema' => 'subjectteacherassignment', 'cohortId' => ['groep-8']], 'limit' => 500])
 			->willReturn([]);
 
 		$groups = $this->reader(objects: $objects, access: $access, reader: $reader)->droppedGroupsToday(context: $this->monday());
@@ -382,6 +382,30 @@ class FirstTodayReaderTest extends TestCase {
 			actual: $this->reader(objects: $objects)->subjectTeachersOf(cohortId: 'groep-7')
 		);
 	}//end testSubjectTeachersArePerCourseOfThatGroup()
+
+	/**
+	 * Several groups' teachers come from one chunked read, keyed by group, skipping rows of other groups.
+	 *
+	 * @return void
+	 */
+	public function testSubjectTeachersOfGroupsReadsOnceAndKeysByGroup(): void {
+		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$objects->expects(self::once())->method('findAll')->with(
+			self::callback(static fn (array $config): bool => ($config['filters']['cohortId'] ?? null) === ['groep-7', 'groep-8'])
+		)->willReturn(
+			[
+				['cohortId' => 'groep-7', 'courseId' => 'c-1', 'teacherId' => 'anne'],
+				['cohortId' => 'groep-8', 'courseId' => 'c-3', 'teacherId' => 'kees'],
+				['cohortId' => 'groep-9', 'courseId' => 'c-4', 'teacherId' => 'joop'],
+				['cohortId' => 'groep-7', 'courseId' => '', 'teacherId' => 'piet'],
+			]
+		);
+
+		self::assertSame(
+			expected: ['groep-7' => ['c-1' => ['anne']], 'groep-8' => ['c-3' => ['kees']]],
+			actual: $this->reader(objects: $objects)->subjectTeachersOfGroups(cohortIds: ['groep-7', '', 'groep-8', 'groep-7'])
+		);
+	}//end testSubjectTeachersOfGroupsReadsOnceAndKeysByGroup()
 
 	/**
 	 * Profiles and unexcused marks are the roll-call reader's.
