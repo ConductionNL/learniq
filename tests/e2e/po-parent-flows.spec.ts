@@ -431,6 +431,7 @@ test.describe('po: teacher and parent flows', () => {
 	}) => {
 		// @e2e parent-conferences::a-guardian-books-a-conversation-and-sees-the-time
 		// @e2e parent-conferences::the-teacher-records-the-gespreksverslag
+		// @e2e parent-conferences::a-teacher-records-a-conversation-report-after-a-completed-slot
 		// Two teacher sessions and five staff pages: on a loaded instance this
 		// flow alone measured 3.1 minutes (2026-10-02).
 		test.setTimeout(300_000)

@@ -94,6 +94,7 @@ Any AI-assisted flag review MUST be registered via the `AiFeature` schema with a
 A graded `AssessmentResult` MUST emit (or update) a `GradeEntry` for its CurriculumPlan component (consumed by `grading`).
 
 #### Scenario: Graded result emits a GradeEntry
+<!-- @e2e exclude covered by GradeRollupAssessmentResultTest::testAGradedResultCreatesAConceptEntryAndLinksIt (phpunit) -->
 - **GIVEN** an `AssessmentResult` that reaches the `graded` lifecycle state
 - **WHEN** the result is graded
 - **THEN** a `GradeEntry` for its CurriculumPlan component is emitted or updated for consumption by the `grading` spec
