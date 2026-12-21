@@ -960,6 +960,7 @@ The training set MUST seed Jansen Installatietechniek BV as a `client-organisati
 Loading an example set MUST move every date of the set by the whole weeks between Monday 5 October 2026 and the Monday of the week the load runs in (Europe/Amsterdam). This covers ISO dates, ISO date-times, ISO weeks, Dutch day-month phrases and day-month-year numbers, in the seed objects and in the portal's pages and news. A date-time MUST keep its weekday and its wall-clock time. A value without a date MUST NOT change.
 
 #### Scenario: A load three weeks after the boards' week
+<!-- @e2e exclude covered by ExampleSetDatesTest::testTheAppliedOffset, DemoDatesTest::testTheOffsetIsWholeWeeksToTheLoadsMonday, DemoDatesTest::testEveryKindOfDateMovesAndNothingElse (phpunit) -->
 - **GIVEN** the vo set and a load on Thursday 22 October 2026
 - **WHEN** the operator loads it
 - **THEN** Noor's lessons of Monday 5 October are on Monday 19 October at the same times, and a lesson titled "maandag 5 oktober 2026" reads "maandag 19 oktober 2026"
