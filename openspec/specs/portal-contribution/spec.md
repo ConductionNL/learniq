@@ -832,6 +832,7 @@ The student audience MUST declare `studentElectiveOffers` over `elective-offer`,
 - @e2e tests/e2e/portal-design/vaartveld.spec.ts
 
 #### Scenario: Full
+<!-- @e2e exclude covered by ElectiveSignUpRulesTest::testCapacityHoldsForStaff, PortalElectiveSignUpTest::testTheRulesRefusalsBecomeReasons, PortalElectiveSignUpTest::testTheMessagesAreTranslated (phpunit) -->
 - **GIVEN** no places are left
 - **WHEN** a pupil signs up
 - **THEN** the sign-up is refused with "Deze steunles is vol"
@@ -1128,6 +1129,7 @@ Learniq MUST keep one readable row per coming lesson of an open optional-lesson 
 - **AND** "Inschrijven voor dinsdag 6 oktober" on Tuesday's row signs her up for Tuesday 6 October, and the row then reads "Nog 5 plekken"
 
 #### Scenario: A full lesson is refused
+<!-- @e2e exclude covered by ElectiveSignUpRulesTest::testCapacityHoldsForStaff, PortalElectiveSignUpTest::testTheRulesRefusalsBecomeReasons, PortalElectiveSignUpTest::testTheMessagesAreTranslated (phpunit) -->
 
 - **GIVEN** a lesson whose places are all taken
 - **WHEN** a sign-up for that lesson reaches the endpoint
@@ -1308,6 +1310,7 @@ A learniq portal endpoint that refuses a form's answers with 422 MUST name each 
 - @e2e exclude endpoint body; covered by tests/Unit/Service/Portal/PortalHourWeekApprovalTest.php (testAnIncompleteOrUnknownWeekIsRefused)
 
 #### Scenario: Linda books too many places and types a birth date the wrong way round
+<!-- @e2e exclude covered by PortalEmployerBookingsTest::testARefusalNamesTheFieldsToChange (phpunit) -->
 
 - GIVEN the employer's forms "Book places" and "Fill in a birth date"
 - WHEN she asks for 13 places, and gives 14-03-1994 as a birth date

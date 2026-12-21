@@ -373,7 +373,7 @@ forced migration.
 
 #### Scenario: A cohort's assigned template determines its report cards' sections
 
-<!-- @e2e tests/e2e/spec-coverage/report-card.spec.ts -->
+<!-- @e2e exclude covered by ReportCardComposerTest::testComposeWithTemplateLimitsPopulatedSections (phpunit) -->
 
 - **GIVEN** a `Cohort` with `reportCardTemplateId` set to a template declaring `grades` and
   `narrative` sections only
