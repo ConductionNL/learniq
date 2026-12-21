@@ -51,6 +51,13 @@ class AdministrationTodayServiceTest extends TestCase {
 	private array $open = [];
 
 	/**
+	 * Every findAll config the store was asked, in order.
+	 *
+	 * @var list<array<string, mixed>>
+	 */
+	private array $reads = [];
+
+	/**
 	 * Set up.
 	 *
 	 * @return void
@@ -133,17 +140,22 @@ class AdministrationTodayServiceTest extends TestCase {
 		$objects = $this->createMock(originalClassName: ObjectService::class);
 		$objects->method('findAll')->willReturnCallback(
 			function (array $config): array {
-				$filters = $config['filters'];
-				$schema  = $filters['schema'];
-				unset($filters['register'], $filters['schema']);
+				$this->reads[] = $config;
+				$filters       = $config['filters'];
+				$schema        = $filters['schema'];
+				$range         = ($filters['expiresAt'] ?? null);
+				unset($filters['register'], $filters['schema'], $filters['expiresAt']);
 
-				return array_values(
+				$rows = array_values(
 					array_filter(
 						($this->rows[$schema] ?? []),
 						static fn (array $row): bool => (isset($config['ids']) === false || in_array($row['id'], $config['ids'], true) === true)
 							&& array_intersect_assoc($filters, $row) === $filters
+							&& ($range === null || ((string)($row['expiresAt'] ?? '') >= $range['gte'] && (string)($row['expiresAt'] ?? '') < $range['lt']))
 					)
 				);
+
+				return array_slice($rows, (int)($config['offset'] ?? 0), (int)($config['limit'] ?? 500));
 			}
 		);
 		$lists = $this->createMock(originalClassName: ExamRegistrationServiceInterface::class);
@@ -222,4 +234,28 @@ class AdministrationTodayServiceTest extends TestCase {
 		$this->expectException(exception: CourseDayException::class);
 		$this->service()->expiring(before: '1 december');
 	}//end testTheExpiringListNamesTheRenewalBooking()
+
+	/**
+	 * The store narrows the issued certificates on their expiry and is read past its 500-row page.
+	 *
+	 * @return void
+	 */
+	public function testTheExpiringReadIsNarrowedOnExpiryAndPaged(): void {
+		$many = [];
+		for ($i = 0; $i < 501; $i++) {
+			$many[] = ['id' => 'm-' . $i, 'expiresAt' => '2026-11-15T09:00:00+00:00', 'lifecycle' => 'issued'];
+		}
+
+		$late = ['id' => 'late', 'expiresAt' => '2027-03-01T09:00:00+00:00', 'lifecycle' => 'issued'];
+		$this->rows['credential'] = array_merge($this->rows['credential'], $many, [$late]);
+		$this->reads = [];
+
+		$rows = $this->service()->expiring(before: '2026-12-01');
+
+		self::assertCount(expectedCount: 503, haystack: $rows, message: 'k-1, k-2 and all 501 of the same expiry: the row past the first page is kept');
+		$credentialReads = array_values(array_filter($this->reads, static fn (array $config): bool => $config['filters']['schema'] === 'credential'));
+		self::assertCount(expectedCount: 2, haystack: $credentialReads);
+		self::assertSame(expected: ['gte' => '2026-10-04', 'lt' => '2026-12-02'], actual: $credentialReads[0]['filters']['expiresAt']);
+		self::assertSame(expected: 500, actual: $credentialReads[1]['offset']);
+	}//end testTheExpiringReadIsNarrowedOnExpiryAndPaged()
 }//end class

@@ -33,6 +33,7 @@ use OCA\Learniq\Kernel\Contracts\ExamRegistrationServiceInterface;
 use OCA\Learniq\Service\CourseDay\CourseDayException;
 use OCA\Learniq\Service\CourseDay\CourseDayRows;
 use OCA\Learniq\Service\CourseDay\CourseDayStatus;
+use OCA\Learniq\Support\SerialisedRow;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\AppFramework\Utility\ITimeFactory;
 
@@ -128,7 +129,7 @@ class AdministrationTodayService implements AdministrationTodayServiceInterface 
 
 		$today = $this->todayDate();
 		$rows  = [];
-		foreach ($this->many(schema: 'credential', filters: ['lifecycle' => 'issued']) as $credential) {
+		foreach ($this->issuedExpiring(today: $today, before: $before) as $credential) {
 			$expires = substr((string)($credential['expiresAt'] ?? ''), 0, 10);
 			if ($expires === '' || $expires >= $before || $expires < $today) {
 				continue;
@@ -141,6 +142,44 @@ class AdministrationTodayService implements AdministrationTodayServiceInterface 
 
 		return $rows;
 	}//end expiring()
+
+	/**
+	 * The issued certificates whose expiry lies around the period, read in pages: the store
+	 * narrows on the expiry (one day wider on each side, so no time zone drops a row) and
+	 * expiring() keeps the exact period. Reading every issued certificate hydrated hundreds
+	 * of rows and stopped at the first 500.
+	 *
+	 * @param string $today  Today (Y-m-d).
+	 * @param string $before The end of the period (Y-m-d), not included.
+	 *
+	 * @return list<array<string, mixed>>
+	 */
+	private function issuedExpiring(string $today, string $before): array {
+		$day    = new DateTimeZone('UTC');
+		$range  = [
+			'gte' => (new DateTimeImmutable($today, $day))->modify('-1 day')->format('Y-m-d'),
+			'lt' => (new DateTimeImmutable($before, $day))->modify('+1 day')->format('Y-m-d'),
+		];
+		$rows   = [];
+		$offset = 0;
+		do {
+			$objects = $this->objectService->findAll(
+				config: [
+					'filters' => ['register' => 'learniq', 'schema' => 'credential', 'lifecycle' => 'issued', 'expiresAt' => $range],
+					'limit' => 500,
+					'offset' => $offset,
+				],
+				_rbac: false,
+				_multitenancy: false
+			);
+			$page    = array_map(static fn (mixed $object): array => (new SerialisedRow())->asArray(object: $object), $objects);
+			$rows    = array_merge($rows, $page);
+			$offset += 500;
+			$full    = count($page) >= 500;
+		} while ($full === true);
+
+		return array_values(array_filter($rows, static fn (array $row): bool => ($row['lifecycle'] ?? null) === 'issued'));
+	}//end issuedExpiring()
 
 	/**
 	 * One expiring certificate as the list reads it.
