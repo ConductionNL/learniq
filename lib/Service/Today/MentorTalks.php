@@ -129,37 +129,18 @@ final class MentorTalks {
 	 * @spec openspec/specs/dashboard/spec.md#requirement-a-mentors-today-lists-her-mentor-talks-of-next-week-per-day
 	 */
 	public function card(array $groups, array $rounds, array $slots, array $profiles, DateTimeImmutable $now): array {
-		$facts    = new MentorGroupFacts();
-		$roundIds = [];
-		foreach ($rounds as $round) {
-			$roundIds[self::idOf(row: $round)] = $round;
-		}
-
-		$talks   = array_values(
-			array_filter($slots, static fn (array $slot): bool => isset($roundIds[(string)($slot['conferenceRoundId'] ?? '')]) === true)
-		);
+		$facts   = new MentorGroupFacts();
+		$talks   = $this->talksOf(rounds: $rounds, slots: $slots);
 		$planned = $facts->talksPlanned(groups: $groups, slots: $talks, from: $now->format('Y-m-d'));
 		$week    = $this->nextWeek(slots: $talks, now: $now);
 		$room    = self::roomOf(slots: $week);
 		$days    = $this->days(slots: $week, profiles: $profiles, pupils: $facts->pupils(groups: $groups), now: $now);
 		$closes  = $this->openUntil(rounds: $rounds, now: $now);
 
-		$line = $this->l10n->t('%1$s of %2$s planned', [(string)$planned['count'], (string)$planned['total']]);
-		if ($room !== '') {
-			$line .= ' · '.$room;
-		}
+		$count = $this->l10n->t('%1$s of %2$s planned', [(string)$planned['count'], (string)$planned['total']]);
+		$line  = implode(' · ', array_filter([$count, $room], static fn (string $part): bool => $part !== ''));
 
-		$pending = [];
-		if ($planned['open'] > 0 && $closes !== null) {
-			$pending[] = [
-				'label' => $this->l10n->n(
-					'%n pupil has not chosen a time yet. Choosing is possible until %1$s.',
-					'%n pupils have not chosen a time yet. Choosing is possible until %1$s.',
-					$planned['open'],
-					[$this->dayText(day: $closes)]
-				),
-			];
-		}
+		$pending = $this->pendingNotice(open: (int)$planned['open'], closes: $closes);
 
 		return [
 			'groups' => $days,
@@ -172,6 +153,49 @@ final class MentorTalks {
 			'canRemind' => ($pending !== []),
 		];
 	}//end card()
+
+	/**
+	 * The slots that belong to one of her rounds.
+	 *
+	 * @param list<array<string, mixed>> $rounds Her talk rounds.
+	 * @param list<array<string, mixed>> $slots  Her conference slots.
+	 *
+	 * @return list<array<string, mixed>>
+	 */
+	private function talksOf(array $rounds, array $slots): array {
+		$roundIds = array_flip(array_map(static fn (array $round): string => self::idOf(row: $round), $rounds));
+
+		return array_values(
+			array_filter($slots, static fn (array $slot): bool => isset($roundIds[(string)($slot['conferenceRoundId'] ?? '')]) === true)
+		);
+
+	}//end talksOf()
+
+	/**
+	 * The "has not chosen yet" notice, empty when nobody is open or no round is open for booking.
+	 *
+	 * @param int                    $open   Pupils without a chosen time.
+	 * @param DateTimeImmutable|null $closes When choosing closes.
+	 *
+	 * @return list<array{label: string}>
+	 */
+	private function pendingNotice(int $open, ?DateTimeImmutable $closes): array {
+		if ($open <= 0 || $closes === null) {
+			return [];
+		}
+
+		return [
+			[
+				'label' => $this->l10n->n(
+					'%n pupil has not chosen a time yet. Choosing is possible until %1$s.',
+					'%n pupils have not chosen a time yet. Choosing is possible until %1$s.',
+					$open,
+					[$this->dayText(day: $closes)]
+				),
+			],
+		];
+
+	}//end pendingNotice()
 
 	/**
 	 * The last moment of the first of her rounds that is still open for booking, or null.
