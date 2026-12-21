@@ -97,4 +97,17 @@ class ContactHoursControllerTest extends TestCase {
 		self::assertSame(Http::STATUS_BAD_REQUEST, $this->controller($service)->index('2027-02-01', '2027-01-29')->getStatus());
 		self::assertSame(Http::STATUS_SERVICE_UNAVAILABLE, $this->controller($service)->index('2026-09-01', '2027-01-29')->getStatus());
 	}//end testWindowAndSourceErrors()
+
+	/**
+	 * A one-day window is fine, a last day that is no date is refused.
+	 *
+	 * @return void
+	 */
+	public function testAOneDayWindowPassesAndABadLastDayIsRefused(): void {
+		$service = $this->createMock(ContactHoursService::class);
+		$service->method('forPeriod')->willThrowException(new \RuntimeException('planninq silent'));
+
+		self::assertSame(Http::STATUS_SERVICE_UNAVAILABLE, $this->controller($service)->index('2027-01-29', '2027-01-29')->getStatus());
+		self::assertSame(Http::STATUS_BAD_REQUEST, $this->controller($service)->index('2027-01-29', 'soon')->getStatus());
+	}//end testAOneDayWindowPassesAndABadLastDayIsRefused()
 }//end class
