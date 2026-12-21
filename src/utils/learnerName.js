@@ -21,6 +21,8 @@
 import { listRows, objectsUrl } from './customPages.js'
 
 const BY_REF = '/apps/openregister/api/objects/learniq/learner-profile/{ref}'
+const BY_IDS =
+	'/apps/openregister/api/objects/learniq/learner-profile?_ids={ids}&_limit={limit}'
 const BY_USER =
 	'/apps/openregister/api/objects/learniq/learner-profile?ncUserId={uid}&_limit=1'
 
@@ -81,7 +83,9 @@ export function profileName(profile) {
 }
 
 /**
- * A resolver that names pupils, fetching each profile at most once.
+ * A resolver that names pupils, fetching each profile at most once. The
+ * profiles asked for by uuid in one tick are read together, so a list of
+ * twenty rows costs one request instead of twenty.
  *
  * @param {object} deps The dependencies.
  * @param {(url: string) => Promise<object>} deps.getJson Fetch a URL, resolve to the JSON body.
@@ -102,9 +106,71 @@ export function createLearnerNameResolver({ getJson, urlFor }) {
 		return cache.get(key)
 	}
 
+	const readOne = async (ref) => {
+		try {
+			return profileName(await getJson(urlFor(BY_REF, { ref })))
+		} catch {
+			return ''
+		}
+	}
+
+	// The refs asked for in one tick go out as one `_ids` read; a ref the
+	// read does not return falls back to its own read, so a deleted or
+	// unreadable profile behaves as before.
+	let pending = null
+
+	const flush = async () => {
+		const waiters = pending
+		pending = null
+		const refs = [...waiters.keys()]
+		const answer = (ref, name) =>
+			waiters.get(ref).forEach((resolve) => resolve(name))
+		if (refs.length < 2) {
+			await Promise.all(
+				refs.map(async (ref) => answer(ref, await readOne(ref))),
+			)
+			return
+		}
+		let rows
+		try {
+			const body = await getJson(
+				urlFor(BY_IDS, { ids: refs.join(','), limit: refs.length }),
+			)
+			rows = (body && (body.results || body.objects)) || []
+		} catch {
+			rows = []
+		}
+		const found = new Map()
+		for (const row of rows) {
+			const self = (row && row['@self']) || {}
+			for (const id of [row && row.id, row && row.uuid, self.id, self.uuid]) {
+				if (typeof id === 'string' && waiters.has(id) && !found.has(id)) {
+					found.set(id, row)
+				}
+			}
+		}
+		await Promise.all(
+			refs.map(async (ref) => {
+				const name = found.has(ref) ? profileName(found.get(ref)) : ''
+				answer(ref, name !== '' ? name : await readOne(ref))
+			}),
+		)
+	}
+
 	const byRef = (ref) =>
-		once(`ref:${ref}`, async () =>
-			profileName(await getJson(urlFor(BY_REF, { ref }))),
+		once(
+			`ref:${ref}`,
+			() =>
+				new Promise((resolve) => {
+					if (pending === null) {
+						pending = new Map()
+						Promise.resolve().then(flush)
+					}
+					if (!pending.has(ref)) {
+						pending.set(ref, [])
+					}
+					pending.get(ref).push(resolve)
+				}),
 		)
 
 	const byUser = (uid) =>
