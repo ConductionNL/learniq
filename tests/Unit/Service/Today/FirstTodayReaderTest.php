@@ -103,11 +103,14 @@ class FirstTodayReaderTest extends TestCase {
 		);
 		$reader->expects(self::once())->method('sessionsWithCancelledOnMany')->with(['groep-7'], '2026-10-05', self::anything())
 			->willReturn(['groep-7' => [['id' => 's-1'], ['id' => 's-0', 'lifecycle' => 'cancelled']]]);
-		$reader->method('recordsOf')->with('s-1')->willReturn(['vera' => [], 'sami' => []]);
+		$reader->expects(self::never())->method('recordsOf');
 		$reader->expects(self::once())->method('reportsOn')->with(['vera', 'sami'], '2026-10-05')->willReturn(['vera' => []]);
 
 		$groups = (new FirstTodayReader(
-			objectService: $this->createMock(originalClassName: ObjectService::class),
+			objectService: $this->markRows(
+				sessionIds: ['s-1'],
+				rows: [['id' => 'm-1', 'sessionId' => 's-1', 'learnerId' => 'vera'], ['id' => 'm-2', 'sessionId' => 's-1', 'learnerId' => 'sami']]
+			),
 			access: $access,
 			reader: $reader,
 			time: $this->createMock(originalClassName: ITimeFactory::class)
@@ -202,6 +205,23 @@ class FirstTodayReaderTest extends TestCase {
 	}//end testAStaffRowWithoutANameTakesTheDisplayName()
 
 	/**
+	 * An ObjectService that answers the one attendance-record read for the given lessons with the given rows.
+	 *
+	 * @param list<string>                     $sessionIds The lessons the read must ask for.
+	 * @param list<array<string, mixed>>       $rows       The marks it answers.
+	 *
+	 * @return ObjectService
+	 */
+	private function markRows(array $sessionIds, array $rows): ObjectService {
+		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$objects->expects(self::once())->method('findAll')
+			->with(['filters' => ['register' => 'learniq', 'schema' => 'attendance-record', 'sessionId' => $sessionIds], 'limit' => 1000], false, false)
+			->willReturn($rows);
+
+		return $objects;
+	}//end markRows()
+
+	/**
 	 * A reader over these doubles.
 	 *
 	 * @param ObjectService|null  $objects The object service.
@@ -262,11 +282,16 @@ class FirstTodayReaderTest extends TestCase {
 		$reader->expects(self::once())->method('sessionsWithCancelledOnMany')
 			->with(['groep-7'], '2026-10-05', self::isInstanceOf(className: DateTimeZone::class))
 			->willReturn(['groep-7' => [['uuid' => 's-1'], ['id' => 's-2']]]);
-		$marks = ['vera' => ['status' => 'late'], 'sami' => ['status' => 'present']];
-		$reader->method('recordsOf')->willReturnMap([['s-1', $marks], ['s-2', []]]);
+		$marks = [
+			'vera' => ['id' => 'm-1', 'sessionId' => 's-1', 'learnerId' => 'vera', 'status' => 'late'],
+			'sami' => ['id' => 'm-2', 'sessionId' => 's-1', 'learnerId' => 'sami', 'status' => 'present'],
+		];
+		$reader->expects(self::never())->method('recordsOf');
 		$reader->expects(self::once())->method('reportsOn')->with(['vera'], '2026-10-05')->willReturn(['vera' => ['id' => 'r-1']]);
+		$objects = $this->markRows(sessionIds: ['s-1', 's-2'], rows: array_values($marks));
 
-		$groups = $this->reader(access: $access, reader: $reader)->groupsToday(context: $this->monday(), own: false, withCancelled: true);
+		$groups = $this->reader(objects: $objects, access: $access, reader: $reader)
+			->groupsToday(context: $this->monday(), own: false, withCancelled: true);
 
 		self::assertCount(expectedCount: 1, haystack: $groups);
 		self::assertSame(expected: ['s-1' => 2, 's-2' => 0], actual: $groups[0]['records']);
@@ -294,10 +319,10 @@ class FirstTodayReaderTest extends TestCase {
 		$reader->expects(self::once())->method('sessionsWithCancelledOnMany')
 			->with(['groep-8'], '2026-10-05', self::isInstanceOf(className: DateTimeZone::class))
 			->willReturn(['groep-8' => [['id' => 's-1', 'lifecycle' => 'cancelled']]]);
-		$reader->expects(self::once())->method('recordsOf')->with('s-1')->willReturn([]);
 		$reader->expects(self::once())->method('reportsOn')->with(['sami'], '2026-10-05')->willReturn([]);
 
-		$groups = $this->reader(access: $access, reader: $reader)->mentorGroupsToday(context: $this->monday());
+		$objects = $this->markRows(sessionIds: ['s-1'], rows: []);
+		$groups  = $this->reader(objects: $objects, access: $access, reader: $reader)->mentorGroupsToday(context: $this->monday());
 
 		self::assertSame(expected: ['groep-8'], actual: array_map(static fn (array $group): string => $group['cohort']['id'], $groups));
 		self::assertCount(expectedCount: 1, haystack: $groups[0]['sessions']);
