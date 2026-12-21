@@ -96,20 +96,35 @@ class RodSchoolAdviceComposer {
 			'onderwijslocatie' => self::matching(value: $vestiging['onderwijslocatiecode'] ?? null, pattern: '/^[0-9]{3}X[0-9]{3}$/'),
 			'vestigingscode' => self::matching(value: $vestiging['vestigingscode'] ?? null, pattern: '/^[0-9A-Za-z]{6}$/'),
 			'adviesjaar' => self::adviceYear(academicYear: (string)($advice['academicYear'] ?? '')),
+		];
+
+		return ($record + self::adviceLevels(advice: $advice));
+	}//end compose()
+
+	/**
+	 * The preliminary and the final advice level with their dates.
+	 *
+	 * Advies2 goes as a pair or not at all (DUO's combined field).
+	 *
+	 * @param array<string, mixed> $advice The SchoolAdvies row.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function adviceLevels(array $advice): array {
+		$levels = [
 			'advies1' => (self::LEVELS[(string)($advice['voorlopigAdviesLevel'] ?? '')] ?? null),
 			'advies1Datum' => self::isoDate(value: $advice['voorlopigAdviesDate'] ?? null),
 			'advies2' => (self::LEVELS[(string)($advice['definitiefAdviesLevel'] ?? '')] ?? null),
 			'advies2Datum' => self::isoDate(value: $advice['definitiefAdviesDate'] ?? null),
 		];
 
-		// Advies2 goes as a pair or not at all (DUO's combined field).
-		if ($record['advies2'] === null || $record['advies2Datum'] === null) {
-			$record['advies2'] = null;
-			$record['advies2Datum'] = null;
+		if ($levels['advies2'] === null || $levels['advies2Datum'] === null) {
+			$levels['advies2'] = null;
+			$levels['advies2Datum'] = null;
 		}
 
-		return $record;
-	}//end compose()
+		return $levels;
+	}//end adviceLevels()
 
 	/**
 	 * The advice's Vestiging, or the tenant's only one.
