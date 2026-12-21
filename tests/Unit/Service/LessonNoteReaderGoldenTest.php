@@ -16,7 +16,6 @@ use OCA\Learniq\Tests\Support\OrEntityFactory;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\IGroupManager;
 use PHPUnit\Framework\TestCase;
-use RuntimeException;
 
 /**
  * Pins which notes forSessions() hands to which caller, and which lessons
@@ -84,7 +83,7 @@ class LessonNoteReaderGoldenTest extends TestCase {
 	}//end testNotesPerCallerMatchGolden()
 
 	/**
-	 * The notes per cohort; cohort c-3 cannot be read.
+	 * The notes of the asked cohorts, in one read (plus a stray row the reader must drop).
 	 *
 	 * @return ObjectService
 	 */
@@ -92,12 +91,9 @@ class LessonNoteReaderGoldenTest extends TestCase {
 		$objects = $this->createMock(ObjectService::class);
 		$objects->method('findAll')->willReturnCallback(
 			function (array $config): array {
-				$cohortId = $config['filters']['cohortId'];
-				if ($cohortId === 'c-3') {
-					throw new RuntimeException('down');
-				}
-
-				$rows = array_values(array_filter($this->notes(), static fn (array $note): bool => in_array($note['cohortId'] ?? null, [$cohortId, 'stray'], true)));
+				$this->asked[] = ['findAll' => $config['filters']['cohortId']];
+				$cohorts = array_merge((array)$config['filters']['cohortId'], ['stray']);
+				$rows = array_values(array_filter($this->notes(), static fn (array $note): bool => in_array($note['cohortId'] ?? null, $cohorts, true)));
 				return array_merge(array_slice($rows, 0, 2), OrEntityFactory::makeMany(array_slice($rows, 2), 'lesson-note'));
 			}
 		);

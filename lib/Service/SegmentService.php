@@ -112,6 +112,17 @@ class SegmentService implements SegmentServiceInterface {
 	];
 
 	/**
+	 * The settings rows this request already read, or null before the first read.
+	 *
+	 * The page, the Today counts and the menus each ask for the segment, and
+	 * every ask read the same rows again. A failed read is not kept, so the
+	 * next ask tries again; setSegment() forgets the rows it changed.
+	 *
+	 * @var array<int,mixed>|null
+	 */
+	private ?array $rowsRead = null;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ObjectService   $objectService OR object service for the singleton read.
@@ -292,6 +303,7 @@ class SegmentService implements SegmentServiceInterface {
 			),
 			_rbac: false
 		);
+		$this->rowsRead = null;
 	}//end setSegment()
 
 	/**
@@ -326,8 +338,12 @@ class SegmentService implements SegmentServiceInterface {
 	 * @return array<int,mixed>|null
 	 */
 	private function settingsRows(): ?array {
+		if ($this->rowsRead !== null) {
+			return $this->rowsRead;
+		}
+
 		try {
-			return $this->objectService->findAll(
+			$this->rowsRead = $this->objectService->findAll(
 				[
 					'filters' => [
 						'register' => self::LEARNIQ_REGISTER,
@@ -337,6 +353,7 @@ class SegmentService implements SegmentServiceInterface {
 				],
 				_rbac: false
 			);
+			return $this->rowsRead;
 		} catch (Throwable $e) {
 			$this->logger->info(
 				'[SegmentService] LearniqSettings read failed ({message}); defaulting to "{default}".',

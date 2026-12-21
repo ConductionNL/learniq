@@ -157,7 +157,9 @@ class ElectiveSlotsControllerTest extends TestCase {
 				$this->sessionQueries[] = $config;
 				$filters = array_diff_key($config['filters'], ['register' => true, 'schema' => true]);
 				if (isset($filters['courseId']) === true) {
-					$this->courseQueries[] = $filters['courseId'];
+					foreach ((array) $filters['courseId'] as $courseId) {
+						$this->courseQueries[] = $courseId;
+					}
 				}
 
 				return array_values(
@@ -165,7 +167,13 @@ class ElectiveSlotsControllerTest extends TestCase {
 						$this->sessions,
 						static function (array $s) use ($filters): bool {
 							foreach ($filters as $key => $value) {
+<<<<<<< ours
 								if (OrFilterMatch::matches(row: $s, key: $key, value: $value) === false) {
+=======
+								// An array is OpenRegister's IN filter: one of the values.
+								$wanted = is_array($value) === true ? $value : [$value];
+								if (in_array($s[$key] ?? null, $wanted, true) === false) {
+>>>>>>> theirs
 									return false;
 								}
 							}
