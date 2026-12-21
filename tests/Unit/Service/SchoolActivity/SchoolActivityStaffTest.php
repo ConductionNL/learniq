@@ -146,6 +146,15 @@ class SchoolActivityStaffTest extends TestCase {
 				$found = [];
 				foreach (($this->rows[$schema] ?? []) as $row) {
 					foreach ($filters as $key => $value) {
+						// A list filter is an IN filter, as the register answers it.
+						if (is_array($value) === true) {
+							if (in_array(($row[$key] ?? null), $value, true) === false) {
+								continue 2;
+							}
+
+							continue;
+						}
+
 						if (($row[$key] ?? null) !== $value) {
 							continue 2;
 						}

@@ -69,7 +69,7 @@ class ActivityRecords {
 	public const CONSENT = 'guardianAudienceFixture';
 
 	/**
-	 * Row cap per read.
+	 * Rows per page of a read; a read pages until a short page.
 	 */
 	private const READ_LIMIT = 500;
 
@@ -96,27 +96,36 @@ class ActivityRecords {
 	 * @spec openspec/changes/archive/2026-11-29-school-activities-staff-side/tasks.md
 	 */
 	public function rows(string $schema, array $filters = []): ?array {
-		try {
-			$objects = $this->objectService->findAll(
-				config: [
-					'filters' => array_merge($filters, ['register' => self::REGISTER, 'schema' => $schema]),
-					'limit' => self::READ_LIMIT,
-				],
-				_rbac: false,
-				_multitenancy: false
-			);
-		} catch (Throwable $e) {
-			$this->logger->warning('Learniq: school activity read failed', ['schema' => $schema, 'reason' => $e->getMessage()]);
-			return null;
-		}
-
-		$rows = [];
-		foreach ($objects as $object) {
-			$row = $this->toArray(object: $object);
-			if ($row !== null) {
-				$rows[] = $row;
+		$rows   = [];
+		$offset = 0;
+		// Page until a short page, so a schema past one page is read whole instead of cut at the first 500.
+		do {
+			try {
+				$objects = $this->objectService->findAll(
+					config: [
+						'filters' => array_merge($filters, ['register' => self::REGISTER, 'schema' => $schema]),
+						'limit' => self::READ_LIMIT,
+						'offset' => $offset,
+					],
+					_rbac: false,
+					_multitenancy: false
+				);
+			} catch (Throwable $e) {
+				$this->logger->warning('Learniq: school activity read failed', ['schema' => $schema, 'reason' => $e->getMessage()]);
+				return null;
 			}
-		}
+
+			$count = 0;
+			foreach ($objects as $object) {
+				$count++;
+				$row = $this->toArray(object: $object);
+				if ($row !== null) {
+					$rows[] = $row;
+				}
+			}
+
+			$offset += self::READ_LIMIT;
+		} while ($count >= self::READ_LIMIT);
 
 		return $rows;
 	}//end rows()
@@ -154,12 +163,18 @@ class ActivityRecords {
 	 * @spec openspec/changes/archive/2026-11-29-school-activities-staff-side/tasks.md
 	 */
 	public function signupsOf(array $activity): ?array {
-		$rows = $this->rows(schema: self::SIGNUP);
+		$keys = $this->keys(row: $activity);
+		if ($keys === []) {
+			return [];
+		}
+
+		// Ask the store for this activity's sign-ups only, instead of every sign-up of every activity.
+		$rows = $this->rows(schema: self::SIGNUP, filters: ['activityRef' => $keys]);
 		if ($rows === null) {
 			return null;
 		}
 
-		$keys = $this->keys(row: $activity);
+		// Never trust the store to have applied a filter on a field.
 		return array_values(array_filter($rows, static fn (array $row): bool => in_array((string)($row['activityRef'] ?? ''), $keys, true)));
 	}//end signupsOf()
 
