@@ -191,25 +191,8 @@ final class TodayCountFacts {
 	 * @spec openspec/changes/archive/2026-11-25-today-first-per-school-role/tasks.md#T2
 	 */
 	public function insufficientPerYear(array $finalGrades, array $cohorts): array {
-		$fails = [];
-		foreach ($finalGrades as $grade) {
-			$learnerId = (string)($grade['learnerId'] ?? '');
-			if ($learnerId !== '' && ($grade['passed'] ?? null) === false) {
-				$fails[$learnerId] = ($fails[$learnerId] ?? 0) + 1;
-			}
-		}
-
-		$yearOf = [];
-		foreach ($cohorts as $cohort) {
-			$year = $cohort['programmeYear'] ?? null;
-			if (is_int($year) === false) {
-				continue;
-			}
-
-			foreach ((array)($cohort['learnerIds'] ?? []) as $learnerId) {
-				$yearOf[(string)$learnerId] ??= $year;
-			}
-		}
+		$fails  = $this->failsPerLearner(finalGrades: $finalGrades);
+		$yearOf = $this->programmeYearOf(cohorts: $cohorts);
 
 		$perYear = [];
 		foreach ($fails as $learnerId => $count) {
@@ -225,6 +208,48 @@ final class TodayCountFacts {
 
 		return ['count' => array_sum($perYear), 'perYear' => $perYear];
 	}//end insufficientPerYear()
+
+	/**
+	 * Failed final grades per pupil.
+	 *
+	 * @param list<array<string, mixed>> $finalGrades Final grades.
+	 *
+	 * @return array<string, int>
+	 */
+	private function failsPerLearner(array $finalGrades): array {
+		$fails = [];
+		foreach ($finalGrades as $grade) {
+			$learnerId = (string)($grade['learnerId'] ?? '');
+			if ($learnerId !== '' && ($grade['passed'] ?? null) === false) {
+				$fails[$learnerId] = ($fails[$learnerId] ?? 0) + 1;
+			}
+		}
+
+		return $fails;
+	}//end failsPerLearner()
+
+	/**
+	 * The programme year of each pupil, from the first group that names one.
+	 *
+	 * @param list<array<string, mixed>> $cohorts The groups the caller may open.
+	 *
+	 * @return array<string, int>
+	 */
+	private function programmeYearOf(array $cohorts): array {
+		$yearOf = [];
+		foreach ($cohorts as $cohort) {
+			$year = ($cohort['programmeYear'] ?? null);
+			if (is_int($year) === false) {
+				continue;
+			}
+
+			foreach ((array)($cohort['learnerIds'] ?? []) as $learnerId) {
+				$yearOf[(string)$learnerId] ??= $year;
+			}
+		}
+
+		return $yearOf;
+	}//end programmeYearOf()
 
 	/**
 	 * Lesson hours missed without notice this week and last week, by the given pupils.

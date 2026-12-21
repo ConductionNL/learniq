@@ -74,36 +74,75 @@ class ReportSubjectGradeRows implements ReportSubjectGradeRowsInterface {
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-latest-report-reads-as-one-bar-per-subject
 	 */
 	public static function rowsFor(array $card, array $names, string $group): array {
+		$caption = self::captionOf(card: $card, group: $group);
+		$rows    = [];
+		foreach ((array)($card['subjectGrades'] ?? []) as $grade) {
+			$name = self::subjectNameOf(grade: (array)$grade, names: $names);
+			if ($name === '') {
+				continue;
+			}
+
+			$rows[] = self::rowOf(card: $card, grade: (array)$grade, name: $name, caption: $caption, position: count($rows));
+		}
+
+		return $rows;
+	}//end rowsFor()
+
+	/**
+	 * The caption line of a card: period, month and group, or null.
+	 *
+	 * @param array<string, mixed> $card  The report card.
+	 * @param string               $group The group's name, or ''.
+	 *
+	 * @return string|null
+	 */
+	private static function captionOf(array $card, string $group): ?string {
 		$caption = implode(' · ', array_values(array_filter([
 			trim((string)($card['periodName'] ?? '')),
 			self::monthOf(dateTime: (string)($card['composedAt'] ?? '')),
 			$group,
 		], static fn (string $part): bool => $part !== '')));
 
-		$caption = self::orNull(text: $caption);
-		$rows    = [];
-		foreach ((array)($card['subjectGrades'] ?? []) as $grade) {
-			$name = ($names[(string)($grade['courseId'] ?? '')] ?? ($names[(string)($grade['curriculumPlanId'] ?? '')] ?? ''));
-			if ($name === '') {
-				continue;
-			}
+		return self::orNull(text: $caption);
+	}//end captionOf()
 
-			$rows[] = [
-				'learnerRef'    => (string)($card['learnerRef'] ?? ''),
-				'learnerId'     => (string)($card['learnerId'] ?? ''),
-				'reportCardId'  => (string)($card['id'] ?? ''),
-				'subjectName'   => $name,
-				'periodAverage' => ($grade['periodAverage'] ?? null),
-				'passed'        => ($grade['passed'] ?? null),
-				'position'      => count($rows),
-				'caption'       => $caption,
-				'mentorComment' => ($card['mentorComment'] ?? null),
-				'tenant_id'     => (string)($card['tenant_id'] ?? ''),
-			];
-		}
+	/**
+	 * The display name of one subject grade, or '' when it has none.
+	 *
+	 * @param array<string, mixed>  $grade The subject grade.
+	 * @param array<string, string> $names Course and plan names by id.
+	 *
+	 * @return string
+	 */
+	private static function subjectNameOf(array $grade, array $names): string {
+		return ($names[(string)($grade['courseId'] ?? '')] ?? ($names[(string)($grade['curriculumPlanId'] ?? '')] ?? ''));
+	}//end subjectNameOf()
 
-		return $rows;
-	}//end rowsFor()
+	/**
+	 * One portal row for one subject grade.
+	 *
+	 * @param array<string, mixed> $card     The report card.
+	 * @param array<string, mixed> $grade    The subject grade.
+	 * @param string               $name     The subject's name.
+	 * @param string|null          $caption  The card's caption.
+	 * @param int                  $position The row's place in the card.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function rowOf(array $card, array $grade, string $name, ?string $caption, int $position): array {
+		return [
+			'learnerRef'    => (string)($card['learnerRef'] ?? ''),
+			'learnerId'     => (string)($card['learnerId'] ?? ''),
+			'reportCardId'  => (string)($card['id'] ?? ''),
+			'subjectName'   => $name,
+			'periodAverage' => ($grade['periodAverage'] ?? null),
+			'passed'        => ($grade['passed'] ?? null),
+			'position'      => $position,
+			'caption'       => $caption,
+			'mentorComment' => ($card['mentorComment'] ?? null),
+			'tenant_id'     => (string)($card['tenant_id'] ?? ''),
+		];
+	}//end rowOf()
 
 	/**
 	 * Replace the pupil's rows with those of this newly published card.
