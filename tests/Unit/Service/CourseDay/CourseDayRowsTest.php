@@ -159,13 +159,62 @@ final class CourseDayRowsTest extends TestCase {
 		self::assertSame([['id' => '1', 'sessionId' => 's1', 'part' => 'am']], $rows);
 		self::assertSame(
 			[
-				['filters' => ['register' => 'learniq', 'schema' => 'attendance', 'sessionId' => 's1', 'part' => 'am'], 'limit' => 500],
+				['filters' => ['register' => 'learniq', 'schema' => 'attendance', 'sessionId' => 's1', 'part' => 'am'], 'limit' => 500, 'offset' => 0],
 				false,
 				false,
 			],
 			$this->calls[0]
 		);
 	}//end testManyKeepsOnlyRowsMatchingEveryFilter()
+
+	/**
+	 * many() reads the next page while a page comes back full, so rows past the
+	 * first 500 are not dropped, and stops after the first short page.
+	 *
+	 * @return void
+	 */
+	public function testManyReadsEveryPage(): void {
+		$service = $this->createMock(ObjectService::class);
+		$pages   = [
+			array_map(static fn (int $i): array => ['id' => (string)$i, 'part' => 'am'], range(1, 500)),
+			[['id' => '501', 'part' => 'am'], ['id' => '502', 'part' => 'pm']],
+		];
+		$service->method('findAll')->willReturnCallback(
+			function (array $config) use (&$pages): array {
+				$this->calls[] = [$config];
+				return (array_shift($pages) ?? []);
+			}
+		);
+		$reader = new class ($service) {
+			use CourseDayRows;
+
+			/**
+			 * Constructor.
+			 *
+			 * @param ObjectService $objectService The store.
+			 */
+			public function __construct(private ObjectService $objectService) {
+			}//end __construct()
+
+			/**
+			 * Expose many().
+			 *
+			 * @param string $schema  The schema.
+			 * @param array  $filters The filters.
+			 *
+			 * @return array
+			 */
+			public function readMany(string $schema, array $filters): array {
+				return $this->many(schema: $schema, filters: $filters);
+			}//end readMany()
+		};
+
+		$rows = $reader->readMany(schema: 'attendance', filters: ['part' => 'am']);
+
+		self::assertCount(501, $rows);
+		self::assertSame('501', $rows[500]['id']);
+		self::assertSame([0, 500], array_map(static fn (array $call): int => $call[0]['offset'], $this->calls));
+	}//end testManyReadsEveryPage()
 
 	/**
 	 * A filter value is compared strictly.

@@ -76,19 +76,28 @@ trait CourseDayRows {
 	 * @spec openspec/specs/attendance/spec.md#requirement-a-trainer-registers-attendance-per-part-of-the-day
 	 */
 	private function many(string $schema, array $filters): array {
-		$objects = $this->objectService->findAll(
-			config: ['filters' => array_merge(['register' => 'learniq', 'schema' => $schema], $filters), 'limit' => 500],
-			_rbac: false,
-			_multitenancy: false
-		);
-		$rows = [];
-		foreach ($objects as $object) {
-			$row = (new SerialisedRow())->asArray(object: $object);
-			// Never trust the store to have applied a filter on a field.
-			if (self::rowMatches(row: $row, filters: $filters) === true) {
-				$rows[] = $row;
+		$rows   = [];
+		$limit  = 500;
+		$offset = 0;
+		// Page until a short page, so a schema past one page is read whole instead of cut at the first 500.
+		do {
+			$objects = $this->objectService->findAll(
+				config: ['filters' => array_merge(['register' => 'learniq', 'schema' => $schema], $filters), 'limit' => $limit, 'offset' => $offset],
+				_rbac: false,
+				_multitenancy: false
+			);
+			$count   = 0;
+			foreach ($objects as $object) {
+				$count++;
+				$row = (new SerialisedRow())->asArray(object: $object);
+				// Never trust the store to have applied a filter on a field.
+				if (self::rowMatches(row: $row, filters: $filters) === true) {
+					$rows[] = $row;
+				}
 			}
-		}
+
+			$offset += $limit;
+		} while ($count >= $limit);
 
 		return $rows;
 	}//end many()
