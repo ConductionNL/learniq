@@ -74,21 +74,32 @@ test.describe('nextcloud-app: the segment setting', () => {
 		try {
 			await chooseSegment(page, 'Primary school')
 			await expect(
-				page.locator('.cn-object-data-widget__grid').first().getByText('Primary school'),
+				page
+					.locator('.cn-object-data-widget__grid')
+					.first()
+					.getByText('Primary school'),
 			).toBeVisible()
 			await page.reload({ waitUntil: 'domcontentloaded' })
 			await expect(
-				page.locator('.cn-object-data-widget__grid').first().getByText('Primary school'),
+				page
+					.locator('.cn-object-data-widget__grid')
+					.first()
+					.getByText('Primary school'),
 			).toBeVisible({ timeout: 60_000 })
 		} finally {
-			await page.goto(`${APP}/settings/learniq`, { waitUntil: 'domcontentloaded' })
+			await page.goto(`${APP}/settings/learniq`, {
+				waitUntil: 'domcontentloaded',
+			})
 			await page.locator('tbody tr').first().click()
 			await expect(
 				page.getByRole('button', { name: 'Edit Segment' }),
 			).toBeVisible({ timeout: 60_000 })
 			await chooseSegment(page, original || 'Company')
 			await expect(
-				page.locator('.cn-object-data-widget__grid').first().getByText(original || 'Company'),
+				page
+					.locator('.cn-object-data-widget__grid')
+					.first()
+					.getByText(original || 'Company'),
 			).toBeVisible()
 		}
 	})
