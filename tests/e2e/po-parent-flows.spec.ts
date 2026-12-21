@@ -304,6 +304,7 @@ test.describe('po: teacher and parent flows', () => {
 		await shot(parent, 'b2-absence-sent')
 
 		// A child that is not hers is refused by portaliq before it is stored.
+		// @e2e portal-contribution::a-guardian-cannot-report-an-absence-for-a-child-that-is-not-theirs
 		const refused = await parent.request.post(
 			'/apps/portaliq/portal/api/collections/learniq/excuse-request',
 			{
@@ -428,6 +429,8 @@ test.describe('po: teacher and parent flows', () => {
 	test('d. a parent-teacher conference is booked, planned and recorded', async ({
 		browser,
 	}) => {
+		// @e2e parent-conferences::a-guardian-books-a-conversation-and-sees-the-time
+		// @e2e parent-conferences::the-teacher-records-the-gespreksverslag
 		// Two teacher sessions and five staff pages: on a loaded instance this
 		// flow alone measured 3.1 minutes (2026-10-02).
 		test.setTimeout(300_000)
@@ -550,9 +553,12 @@ test.describe('po: teacher and parent flows', () => {
 	})
 
 	test('d2. the guardian picks a free time, and the teacher acknowledges it', async ({
-		// @e2e portal-contribution::the-guardian-books-a-time-and-sees-the-teachers-answer
 		browser,
 	}) => {
+		// @e2e portal-contribution::the-guardian-books-a-time-and-sees-the-teachers-answer
+		// @e2e parent-conferences::a-guardian-books-a-free-time
+		// @e2e parent-conferences::the-teacher-acknowledges-and-the-parent-sees-it
+		// @e2e parent-conferences::book-a-free-time
 		test.setTimeout(300_000)
 		// A run of its own evening, so the time picker's labels never match a
 		// time an earlier run left open.
