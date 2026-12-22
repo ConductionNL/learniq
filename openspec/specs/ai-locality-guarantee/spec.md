@@ -19,10 +19,7 @@ one Scholiq instance is one school (verified: no `organisation`/`tenantId` field
 
 #### Scenario: A school sets its locality policy
 
-<!-- NO e2e COVERAGE. `tests/e2e/spec-coverage/sovereign-ai-guarantee.spec.ts` was
-     cited here but has never existed in this repository — the reference claimed a
-     proof no file could supply. Removed rather than repointed: this scenario is
-     genuinely untested, and gate-19 reports it as such. -->
+@e2e tests/e2e/spec-coverage/ai-locality-guarantee-policy.spec.ts
 
 - **GIVEN** an admin or compliance-officer on the AI processing disclosure page
 - **WHEN** they set the policy to `on-premises-only` and save
