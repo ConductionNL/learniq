@@ -230,11 +230,9 @@ test.describe('quiet hours through the delivery window', () => {
 		)
 
 		// The per-notification checkboxes outside the quiet-hours block still answer.
-		const stream = page
-			.getByRole('dialog')
-			.getByRole('checkbox', {
-				name: 'Issued to learner over In the activity stream',
-			})
+		const stream = page.getByRole('dialog').getByRole('checkbox', {
+			name: 'Issued to learner over In the activity stream',
+		})
 		await expect(stream).toBeVisible()
 		const before = await stream.isChecked()
 		await stream.evaluate((el: HTMLElement) => el.click())
