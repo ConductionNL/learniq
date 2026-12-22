@@ -38,6 +38,7 @@ use DateTimeZone;
 use OCA\Learniq\Kernel\Contracts\PersonalTimetableServiceInterface;
 use OCA\Learniq\Kernel\Contracts\TimetableSourceResolverInterface;
 use OCA\Learniq\Support\ObjectRow;
+use OCA\Learniq\Timetabling\Source\ChangedSessionsSource;
 use OCA\OpenRegister\Service\ObjectService;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -120,16 +121,25 @@ class PersonalTimetableService implements PersonalTimetableServiceInterface {
 		// learniq's own sessions a substitute has the lessons they cover
 		// (learniq#1134): both come from sessionsForTeacher(), so a caller
 		// without cohorts is still asked for them.
-		// learniq's own sessions are asked without the window end: today's
-		// `changes` list carries a lesson cancelled or covered today whatever
-		// its date (personal-timetable spec), so a later lesson must still be
-		// read. The projector windows the lessons themselves.
+		// Today's `changes` list carries a lesson cancelled or covered today
+		// whatever its date (personal-timetable spec). A source that can read
+		// the changed lessons alone is asked for them beside the windowed read;
+		// any other learniq source is read without the window end instead.
 		// 'learniq' is LocalSessionTimetableSource::NAME, by value: the class is not a dependency here.
-		$cohortTo = match ($source->name()) {
-			'learniq' => null,
-			default => $windowTo,
-		};
+		$changedOnly = $source instanceof ChangedSessionsSource;
+		$cohortTo    = $windowTo;
+		if ($changedOnly === false && $source->name() === 'learniq') {
+			$cohortTo = null;
+		}
+
 		$cohortSessions = $source->sessionsForCohorts(cohortIds: $cohortIds, from: $windowFrom, to: $cohortTo);
+		$changedSessions = [];
+		if ($changedOnly === true && $cohortIds !== []) {
+			// A day earlier than UTC today: a superset, todaysChanges keeps the exact day.
+			$since = (new DateTimeImmutable('yesterday', new DateTimeZone('UTC')))->format('Y-m-d');
+			$changedSessions = $source->sessionsChangedSince(cohortIds: $cohortIds, since: $since);
+		}
+
 		$teacherSessions = $source->sessionsForTeacher(userId: $uid, from: $windowFrom, to: $windowTo);
 
 		// Electives: a course the caller is enrolled in without a cohort (an
@@ -142,7 +152,7 @@ class PersonalTimetableService implements PersonalTimetableServiceInterface {
 			);
 		}
 
-		if (empty($cohortSessions) === true && empty($teacherSessions) === true) {
+		if (empty($cohortSessions) === true && empty($teacherSessions) === true && empty($changedSessions) === true) {
 			$this->logger->debug(
 				'[PersonalTimetableService] No sessions resolved for {uid}; returning empty timetable.',
 				['uid' => $uid, 'from' => $windowFrom, 'to' => $windowTo]
@@ -173,7 +183,10 @@ class PersonalTimetableService implements PersonalTimetableServiceInterface {
 
 		return [
 			'sessions' => $sessions,
-			'changes' => $this->projector->todaysChanges(rawSessions: $rawSessions, roomCache: $roomCache),
+			'changes' => $this->projector->todaysChanges(
+				rawSessions: $this->mergeById(first: $rawSessions, second: $changedSessions),
+				roomCache: $this->preloadMissingRooms(sessions: $changedSessions, roomCache: $roomCache)
+			),
 			'source' => $source->name(),
 		];
 	}//end forUser()
@@ -247,6 +260,27 @@ class PersonalTimetableService implements PersonalTimetableServiceInterface {
 
 		return (new TimetableRoomReads(objectService: $this->objectService))->byIds(roomIds: array_map('strval', array_keys($roomIds)));
 	}//end preloadRooms()
+
+	/**
+	 * The room cache with the rooms of extra sessions added (one read, only for rooms not cached yet).
+	 *
+	 * @param array<int,array<string,mixed>>     $sessions  Extra raw sessions.
+	 * @param array<string,array<string,mixed>> $roomCache Rooms already read, keyed by UUID.
+	 *
+	 * @return array<string,array<string,mixed>>
+	 */
+	private function preloadMissingRooms(array $sessions, array $roomCache): array {
+		$missing = array_filter(
+			$sessions,
+			static fn (array $session): bool => (string)($session['roomId'] ?? '') !== ''
+				&& isset($roomCache[(string)$session['roomId']]) === false
+		);
+		if ($missing === []) {
+			return $roomCache;
+		}
+
+		return $roomCache + $this->preloadRooms(sessions: array_values($missing));
+	}//end preloadMissingRooms()
 
 	/**
 	 * Merge two session lists, keeping the first occurrence of each id.
