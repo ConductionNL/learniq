@@ -347,11 +347,17 @@ class FirstTodayService {
 	 * @return list<array<string, mixed>>
 	 */
 	private function ownGroups(TodayContext $context): array {
-		$groups = [];
-		foreach ($this->reader->groupsToday(context: $context, own: true, withCancelled: false) as $group) {
-			$cohort = (array)($group['cohort'] ?? []);
-			$group['subjectTeachers'] = $this->reader->subjectTeachersOf(cohortId: (string)($cohort['id'] ?? ($cohort['uuid'] ?? '')));
-			$groups[] = $group;
+		$groups = array_values($this->reader->groupsToday(context: $context, own: true, withCancelled: false));
+		$ids = array_map(
+			static function (array $group): string {
+				$cohort = (array)($group['cohort'] ?? []);
+				return (string)($cohort['id'] ?? ($cohort['uuid'] ?? ''));
+			},
+			$groups
+		);
+		$teachers = $this->reader->subjectTeachersOfGroups(cohortIds: $ids);
+		foreach ($groups as $index => $group) {
+			$groups[$index]['subjectTeachers'] = ($teachers[$ids[$index]] ?? []);
 		}
 
 		return $groups;
