@@ -310,27 +310,11 @@
                 "filters": {
                     "register": "learniq",
                     "schema": "session",
-                    "courseId": "course-drama"
-                },
-                "sort": {
-                    "startsAt": "ASC"
-                }
-            },
-            {
-                "filters": {
-                    "register": "learniq",
-                    "schema": "session",
-                    "courseId": "course-robotics"
-                },
-                "sort": {
-                    "startsAt": "ASC"
-                }
-            },
-            {
-                "filters": {
-                    "register": "learniq",
-                    "schema": "session",
-                    "courseId": "course-art"
+                    "courseId": [
+                        "course-drama",
+                        "course-robotics",
+                        "course-art"
+                    ]
                 },
                 "sort": {
                     "startsAt": "ASC"
@@ -404,27 +388,11 @@
                 "filters": {
                     "register": "learniq",
                     "schema": "session",
-                    "courseId": "course-drama"
-                },
-                "sort": {
-                    "startsAt": "ASC"
-                }
-            },
-            {
-                "filters": {
-                    "register": "learniq",
-                    "schema": "session",
-                    "courseId": "course-robotics"
-                },
-                "sort": {
-                    "startsAt": "ASC"
-                }
-            },
-            {
-                "filters": {
-                    "register": "learniq",
-                    "schema": "session",
-                    "courseId": "course-art"
+                    "courseId": [
+                        "course-drama",
+                        "course-robotics",
+                        "course-art"
+                    ]
                 },
                 "sort": {
                     "startsAt": "ASC"
@@ -749,17 +717,10 @@
                 "filters": {
                     "register": "learniq",
                     "schema": "session",
-                    "courseId": "course-art"
-                },
-                "sort": {
-                    "startsAt": "ASC"
-                }
-            },
-            {
-                "filters": {
-                    "register": "learniq",
-                    "schema": "session",
-                    "courseId": "course-gym"
+                    "courseId": [
+                        "course-art",
+                        "course-gym"
+                    ]
                 },
                 "sort": {
                     "startsAt": "ASC"
@@ -807,17 +768,10 @@
                 "filters": {
                     "register": "learniq",
                     "schema": "session",
-                    "courseId": "course-art"
-                },
-                "sort": {
-                    "startsAt": "ASC"
-                }
-            },
-            {
-                "filters": {
-                    "register": "learniq",
-                    "schema": "session",
-                    "courseId": "course-gym"
+                    "courseId": [
+                        "course-art",
+                        "course-gym"
+                    ]
                 },
                 "sort": {
                     "startsAt": "ASC"
