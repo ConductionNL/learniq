@@ -32,6 +32,7 @@ use DateTimeImmutable;
 use OCA\Learniq\Service\Attendance\RollCallAccess;
 use OCA\Learniq\Service\Attendance\RollCallException;
 use OCA\Learniq\Service\Attendance\RollCallReader;
+use OCA\Learniq\Service\Attendance\RollCallSessionMarks;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IUser;
@@ -110,6 +111,8 @@ class FirstTodayReader {
 	 * @param TodayContext $context       The caller and now.
 	 * @param bool         $own           Only the groups she teaches.
 	 * @param bool         $withCancelled Also the cancelled lessons (Today in my mentor group).
+	 * @param bool         $withMarks     Also the saved marks and the reports (false: `records`, `tallies`, `marks` and
+	 *                                    `reportRows` stay empty and nothing of them is read).
 	 *
 	 * @return list<array<string, mixed>> Each `{cohort, sessions, records, tallies, marks, reports, reportRows}`:
 	 *                                    `marks` per lesson the saved marks by pupil, `reportRows`
@@ -117,16 +120,15 @@ class FirstTodayReader {
 	 *
 	 * @spec openspec/changes/archive/2026-11-25-today-first-per-school-role/tasks.md#T1
 	 */
-	public function groupsToday(TodayContext $context, bool $own, bool $withCancelled): array {
+	public function groupsToday(TodayContext $context, bool $own, bool $withCancelled, bool $withMarks = true): array {
 		try {
 			$cohorts = $this->access->cohortsFor(user: $context->user);
 		} catch (RollCallException) {
 			return [];
 		}
 
-		$uid   = $context->uid();
-		$today = $context->today();
-		$open  = [];
+		$uid  = $context->uid();
+		$open = [];
 		foreach ($cohorts as $cohort) {
 			if ($own === true && in_array($uid, $this->reader->teachersOf(cohort: $cohort), true) === false) {
 				continue;
@@ -134,6 +136,45 @@ class FirstTodayReader {
 
 			$open[] = $cohort;
 		}
+
+		return $this->groupsOf(context: $context, open: $open, with: ['cancelled' => $withCancelled, 'marks' => $withMarks]);
+	}//end groupsToday()
+
+	/**
+	 * Today's groups of the caller's own mentor group(s): only the cohorts she mentors are read, not every group she may open.
+	 *
+	 * @param TodayContext $context The caller and now.
+	 *
+	 * @return list<array<string, mixed>> The same shape as groupsToday(), cancelled lessons included.
+	 *
+	 * @spec openspec/specs/dashboard/spec.md#requirement-a-mentors-today-lists-what-happens-in-her-mentor-groups-lessons-today
+	 */
+	public function mentorGroupsToday(TodayContext $context): array {
+		try {
+			$cohorts = $this->access->cohortsFor(user: $context->user);
+		} catch (RollCallException) {
+			return [];
+		}
+
+		$uid  = $context->uid();
+		$open = array_values(array_filter($cohorts, static fn (array $cohort): bool => ($cohort['mentorId'] ?? null) === $uid));
+
+		return $this->groupsOf(context: $context, open: $open, with: ['cancelled' => true, 'marks' => true]);
+	}//end mentorGroupsToday()
+
+	/**
+	 * The lessons, marks and reports of the given cohorts today.
+	 *
+	 * @param TodayContext                $context The caller and now.
+	 * @param list<array<string, mixed>>  $open    The cohorts to read.
+	 * @param array{cancelled: bool, marks: bool} $with Whether to keep cancelled lessons and to read marks and reports.
+	 *
+	 * @return list<array<string, mixed>>
+	 */
+	private function groupsOf(TodayContext $context, array $open, array $with): array {
+		$withCancelled = $with['cancelled'];
+		$withMarks     = $with['marks'];
+		$today         = $context->today();
 
 		// One lesson read for every group and one report read for all their pupils, not one of each per group.
 		$cohortIds = array_map(static fn (array $cohort): string => (string)($cohort['id'] ?? ($cohort['uuid'] ?? '')), $open);
@@ -145,24 +186,45 @@ class FirstTodayReader {
 			$open
 		);
 		$allLearners = array_values(array_unique(array_merge([], ...$learnersBy)));
-		$allReports  = match ($allLearners) {
-			[] => [],
+		$allReports  = match (true) {
+			$withMarks === false, $allLearners === [] => [],
 			default => $this->reader->reportsOn(learnerIds: $allLearners, date: $today),
 		};
 
-		$groups = [];
+		$sessionsOf = [];
 		foreach ($open as $index => $cohort) {
 			$sessions = ($sessionsBy[$cohortIds[$index]] ?? []);
 			if ($withCancelled === false) {
 				$sessions = array_values(array_filter($sessions, static fn (array $row): bool => ($row['lifecycle'] ?? null) !== 'cancelled'));
 			}
 
+			$sessionsOf[$index] = $sessions;
+		}
+
+		// One mark read for every lesson of every group, not one per lesson.
+		$allMarks = match ($withMarks) {
+			false => [],
+			default => (new RollCallSessionMarks(objectService: $this->objectService))->marksOf(
+				sessionIds: array_map(
+					static fn (array $session): string => (string)($session['id'] ?? ($session['uuid'] ?? '')),
+					array_merge([], ...$sessionsOf)
+				)
+			),
+		};
+
+		$groups = [];
+		foreach ($open as $index => $cohort) {
+			$sessions = $sessionsOf[$index];
 			$records = [];
 			$tallies = [];
 			$marksBySession = [];
 			foreach ($sessions as $session) {
+				if ($withMarks === false) {
+					break;
+				}
+
 				$sessionId = (string)($session['id'] ?? ($session['uuid'] ?? ''));
-				$marks = $this->reader->recordsOf(sessionId: $sessionId);
+				$marks = ($allMarks[$sessionId] ?? []);
 				$records[$sessionId] = count($marks);
 				$tallies[$sessionId] = (new LessonFacts())->tally(marks: $marks);
 				$marksBySession[$sessionId] = $marks;
@@ -182,7 +244,7 @@ class FirstTodayReader {
 		}//end foreach
 
 		return $groups;
-	}//end groupsToday()
+	}//end groupsOf()
 
 	/**
 	 * Today's groups the caller may open that have a cancelled lesson today, each with its subject teachers.
@@ -196,7 +258,7 @@ class FirstTodayReader {
 	public function droppedGroupsToday(TodayContext $context): array {
 		$groups = [];
 		$ids = [];
-		foreach ($this->groupsToday(context: $context, own: false, withCancelled: true) as $group) {
+		foreach ($this->groupsToday(context: $context, own: false, withCancelled: true, withMarks: false) as $group) {
 			$cancelled = array_filter(
 				(array)$group['sessions'],
 				static fn (mixed $session): bool => (((array)$session)['lifecycle'] ?? null) === 'cancelled'

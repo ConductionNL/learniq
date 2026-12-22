@@ -407,4 +407,55 @@ class SegmentServiceTest extends TestCase {
 		$this->expectException(InvalidArgumentException::class);
 		(new SegmentService($objectService, $this->createMock(LoggerInterface::class), $this->users()))->setSegment('kindergarten', 'admin');
 	}//end testSetSegmentRefusesAnUnknownCode()
+
+	/**
+	 * The page, the menus and the Today counts all ask for the segment: one read serves every ask of a request.
+	 *
+	 * @return void
+	 */
+	public function testTheRowsAreReadOncePerService(): void {
+		$objectService = $this->createMock(ObjectService::class);
+		$objectService->expects(self::once())->method('findAll')
+			->willReturn([self::row('vo', '2026-09-27T10:00:00+00:00', 'admin')]);
+		$service = new SegmentService($objectService, $this->createMock(LoggerInterface::class), $this->users());
+
+		self::assertSame('vo', $service->currentSegment());
+		self::assertSame(['segment' => 'vo', 'chosenSegment' => 'vo'], $service->workspace());
+		self::assertTrue($service->hasSegment());
+	}//end testTheRowsAreReadOncePerService()
+
+	/**
+	 * A failed read is not kept: the next ask reads again.
+	 *
+	 * @return void
+	 */
+	public function testAFailedReadIsTriedAgain(): void {
+		$objectService = $this->createMock(ObjectService::class);
+		$objectService->expects(self::exactly(2))->method('findAll')->willReturnOnConsecutiveCalls(
+			self::throwException(new RuntimeException('register missing')),
+			[self::row('po', '2026-09-27T10:00:00+00:00', 'admin')]
+		);
+		$service = new SegmentService($objectService, $this->createMock(LoggerInterface::class), $this->users());
+
+		self::assertSame('corporate', $service->currentSegment());
+		self::assertSame('po', $service->currentSegment());
+	}//end testAFailedReadIsTriedAgain()
+
+	/**
+	 * After storing a segment the next ask reads the rows again, so it answers the new value.
+	 *
+	 * @return void
+	 */
+	public function testSetSegmentForgetsTheRowsItRead(): void {
+		$objectService = $this->createMock(ObjectService::class);
+		$objectService->expects(self::exactly(2))->method('findAll')->willReturnOnConsecutiveCalls(
+			[self::row('vo', '2026-09-27T10:00:00+00:00', 'admin')],
+			[self::row('po', '2026-09-28T10:00:00+00:00', 'admin')]
+		);
+		$service = new SegmentService($objectService, $this->createMock(LoggerInterface::class), $this->users());
+
+		$service->setSegment('po', 'admin');
+
+		self::assertSame('po', $service->currentSegment());
+	}//end testSetSegmentForgetsTheRowsItRead()
 }//end class

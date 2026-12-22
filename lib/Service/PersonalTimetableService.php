@@ -120,7 +120,16 @@ class PersonalTimetableService implements PersonalTimetableServiceInterface {
 		// learniq's own sessions a substitute has the lessons they cover
 		// (learniq#1134): both come from sessionsForTeacher(), so a caller
 		// without cohorts is still asked for them.
-		$cohortSessions = $source->sessionsForCohorts(cohortIds: $cohortIds, from: $windowFrom, to: $windowTo);
+		// learniq's own sessions are asked without the window end: today's
+		// `changes` list carries a lesson cancelled or covered today whatever
+		// its date (personal-timetable spec), so a later lesson must still be
+		// read. The projector windows the lessons themselves.
+		// 'learniq' is LocalSessionTimetableSource::NAME, by value: the class is not a dependency here.
+		$cohortTo = match ($source->name()) {
+			'learniq' => null,
+			default => $windowTo,
+		};
+		$cohortSessions = $source->sessionsForCohorts(cohortIds: $cohortIds, from: $windowFrom, to: $cohortTo);
 		$teacherSessions = $source->sessionsForTeacher(userId: $uid, from: $windowFrom, to: $windowTo);
 
 		// Electives: a course the caller is enrolled in without a cohort (an
