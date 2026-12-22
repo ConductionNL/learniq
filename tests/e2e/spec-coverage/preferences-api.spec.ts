@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
@@ -11,8 +11,8 @@
  *
  * @spec openspec/specs/preferences-api/spec.md
  */
-import { request as playwrightRequest } from '@playwright/test'
 
+import { request as playwrightRequest } from '@playwright/test'
 import { apiUrl } from '../base-url.ts'
 import { expect, test } from '../fixtures.ts'
 
