@@ -99,7 +99,7 @@ gate-64 (`apphost-autoload-prelude`). Neither behaviour is reachable from a
 browser or an HTTP client: both live in the app-registration phase, which
 completes before the first request is dispatched, and the absent-OpenRegister
 path cannot be set up on an instance that must have OpenRegister to serve this
-app at all. The scenario below therefore carries an `@e2e exclude`.
+app at all. The scenario below is therefore excluded from browser coverage.
 
 #### Scenario: OpenRegister's prefix is on the autoloader before AppHost is referenced
 

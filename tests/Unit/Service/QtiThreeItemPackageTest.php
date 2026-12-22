@@ -31,6 +31,10 @@ use ZipArchive;
  * Imports a zipped QTI 2.1 package of three choice items into one item bank.
  *
  * @covers \OCA\Learniq\Service\QtiImportService
+ * @uses   \OCA\Learniq\Service\ExtractionTarget
+ * @uses   \OCA\Learniq\Service\QtiItemTarget
+ * @uses   \OCA\Learniq\Service\QtiManifestScanner
+ * @uses   \OCA\Learniq\Service\QtiPackageExtractor
  */
 class QtiThreeItemPackageTest extends TestCase {
 

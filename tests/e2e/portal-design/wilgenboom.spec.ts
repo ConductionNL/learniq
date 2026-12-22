@@ -260,6 +260,7 @@ test.describe('wilgenboom: Mijn Wilgenboom (Fatima Hulstkamp)', () => {
 	// Playwright needs the fixtures argument destructured; these tests read the shared signed-in page.
 	// eslint-disable-next-line no-empty-pattern
 	test('MyOverview', async ({}, info) => {
+		// @e2e portal-contribution::the-overview-opens-with-the-greeting-and-the-task
 		await expect(
 			parent.getByText(/Goede(morgen|middag|navond), Fatima/).first(),
 		).toBeVisible()

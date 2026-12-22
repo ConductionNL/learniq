@@ -492,6 +492,7 @@ test.describe.serial('esdoornveen: hours per day (Milan and Petra)', () => {
 	})
 
 	test('Monday 08.00 to 16.30 with 30 minutes break, kept for later', async () => {
+		// @e2e portal-contribution::kept-for-later
 		const kept = await act(milan!, 'writeHourDay', day('08:00', 'keep'))
 		expect(kept.status(), await kept.text()).toBeLessThan(300)
 
@@ -683,6 +684,7 @@ test.describe.serial('esdoornveen: hours per day (Milan and Petra)', () => {
 
 	// @e2e openspec/specs/portal-contribution/spec.md#requirement-a-portal-endpoint-refusal-names-the-fields-to-change
 	test('Petra approves the week in the form, the hours as a number', async () => {
+		// @e2e portal-contribution::the-hours-are-a-number
 		const page = petra!.page
 		await page.goto(`${siteUrl(PORTAL)}&route=${encodeURIComponent('/mijn')}`)
 		await page.getByRole('button', { name: 'Uren goedkeuren' }).first().click()

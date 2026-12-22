@@ -832,6 +832,7 @@ The student audience MUST declare `studentElectiveOffers` over `elective-offer`,
 - @e2e tests/e2e/portal-design/vaartveld.spec.ts
 
 #### Scenario: Full
+<!-- @e2e exclude covered by ElectiveSignUpRulesTest::testCapacityHoldsForStaff, PortalElectiveSignUpTest::testTheRulesRefusalsBecomeReasons, PortalElectiveSignUpTest::testTheMessagesAreTranslated (phpunit) -->
 - **GIVEN** no places are left
 - **WHEN** a pupil signs up
 - **THEN** the sign-up is refused with "Deze steunles is vol"
@@ -978,6 +979,7 @@ The employer audience MUST offer `substituteParticipant` as "Collega in zijn pla
 A credential MUST carry `learnerName`, `courseName`, `organisationRef` (from the holder's learner profile), `validUntilLabel` ("Geldig tot" and the date of `expiresAt`) and `renewalLine` ("Herhaling op" and the first course day of the renewal enrolment while that enrolment is pending or active) as readable copies written on every save. It MUST carry `weeksUntilExpiry` and `expiryLabel` as OpenRegister calculations: "Verlopen" when `expiryStatus` is expired; "Verloopt deze week", "Verloopt over 1 week" or "Verloopt over N weken" while it is expiring or expiring-soon; "Geldig" otherwise.
 
 #### Scenario: Tom's certificate on Monday 5 October 2026
+<!-- @e2e exclude covered by CertificateCopiesTest::testTomsCertificateReadsAsTheBoard, CertificateCopiesTest::testTheExpiryLineReadsInWeeks (phpunit) -->
 - **GIVEN** Tom's F-gassen categorie 1 expires on 30 November 2026 and his renewal on 8 October is booked
 - **WHEN** the certificate is read
 - **THEN** it reads "Geldig tot 30 november 2026", "Herhaling op 8 oktober" and "Verloopt over 8 weken"
@@ -1128,6 +1130,7 @@ Learniq MUST keep one readable row per coming lesson of an open optional-lesson 
 - **AND** "Inschrijven voor dinsdag 6 oktober" on Tuesday's row signs her up for Tuesday 6 October, and the row then reads "Nog 5 plekken"
 
 #### Scenario: A full lesson is refused
+<!-- @e2e exclude covered by ElectiveSignUpRulesTest::testCapacityHoldsForStaff, PortalElectiveSignUpTest::testTheRulesRefusalsBecomeReasons, PortalElectiveSignUpTest::testTheMessagesAreTranslated (phpunit) -->
 
 - **GIVEN** a lesson whose places are all taken
 - **WHEN** a sign-up for that lesson reaches the endpoint
@@ -1308,6 +1311,7 @@ A learniq portal endpoint that refuses a form's answers with 422 MUST name each 
 - @e2e exclude endpoint body; covered by tests/Unit/Service/Portal/PortalHourWeekApprovalTest.php (testAnIncompleteOrUnknownWeekIsRefused)
 
 #### Scenario: Linda books too many places and types a birth date the wrong way round
+<!-- @e2e exclude covered by PortalEmployerBookingsTest::testARefusalNamesTheFieldsToChange (phpunit) -->
 
 - GIVEN the employer's forms "Book places" and "Fill in a birth date"
 - WHEN she asks for 13 places, and gives 14-03-1994 as a birth date
