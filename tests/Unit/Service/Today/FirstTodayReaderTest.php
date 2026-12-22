@@ -311,7 +311,12 @@ class FirstTodayReaderTest extends TestCase {
 		$access->method('cohortsFor')->willReturn([['uuid' => 'groep-7'], ['id' => 'groep-8']]);
 		$reader = $this->createMock(originalClassName: RollCallReader::class);
 		$reader->expects(self::once())->method('sessionsWithCancelledOnMany')
-			->willReturnCallback(static fn (array $ids): array => array_combine($ids, array_map(static fn (string $id): array => [['id' => 's-' . $id, 'lifecycle' => 'cancelled']], $ids)));
+			->willReturnCallback(
+				static fn (array $ids): array => array_combine(
+					$ids,
+					array_map(static fn (string $id): array => [['id' => 's-' . $id, 'lifecycle' => 'cancelled']], $ids)
+				)
+			);
 		$reader->expects(self::never())->method('recordsOf');
 		$reader->expects(self::never())->method('reportsOn');
 
