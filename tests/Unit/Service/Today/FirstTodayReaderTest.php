@@ -302,6 +302,33 @@ class FirstTodayReaderTest extends TestCase {
 	}//end testAllGroupsAskForCancelledLessonsByUuid()
 
 	/**
+	 * The lean read asks for the lessons with the cancelled ones and never reads marks or reports.
+	 *
+	 * @return void
+	 */
+	public function testSessionsTodayWithCancelledReadsOnlyTheLessons(): void {
+		$access = $this->createMock(originalClassName: RollCallAccess::class);
+		$access->method('cohortsFor')->willReturn([['uuid' => 'groep-7'], ['id' => 'groep-8']]);
+		$reader = $this->createMock(originalClassName: RollCallReader::class);
+		$reader->expects(self::once())->method('sessionsWithCancelledOnMany')
+			->willReturnCallback(
+				static fn (array $ids): array => array_combine(
+					$ids,
+					array_map(static fn (string $id): array => [['id' => 's-' . $id, 'lifecycle' => 'cancelled']], $ids)
+				)
+			);
+		$reader->expects(self::never())->method('recordsOf');
+		$reader->expects(self::never())->method('reportsOn');
+
+		$groups = $this->reader(access: $access, reader: $reader)->sessionsTodayWithCancelled(context: $this->monday());
+
+		self::assertSame(expected: ['groep-7' => 's-groep-7', 'groep-8' => 's-groep-8'], actual: array_combine(
+			array_map(static fn (array $g): string => (string)($g['cohort']['uuid'] ?? $g['cohort']['id']), $groups),
+			array_map(static fn (array $g): string => (string)$g['sessions'][0]['id'], $groups)
+		));
+	}//end testSessionsTodayWithCancelledReadsOnlyTheLessons()
+
+	/**
 	 * The mentor groups read lessons, marks and reports of the groups she mentors only, not of every group she may open.
 	 *
 	 * @return void

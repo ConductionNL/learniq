@@ -242,6 +242,39 @@ class FirstTodayReader {
 	}//end groupsOf()
 
 	/**
+	 * Today's lessons per group the caller may open, cancelled ones included, without the marks and absence reports.
+	 *
+	 * For a count that only looks at the lessons themselves: groupsToday() also reads
+	 * every lesson's marks and every group's reports, which such a count never uses.
+	 *
+	 * @param TodayContext $context The caller and now.
+	 *
+	 * @return list<array{cohort: array<string, mixed>, sessions: list<array<string, mixed>>}>
+	 *
+	 * @spec openspec/specs/dashboard/spec.md#requirement-a-team-leaders-today-counts-her-pupils-in-four-tiles
+	 */
+	public function sessionsTodayWithCancelled(TodayContext $context): array {
+		try {
+			$cohorts = $this->access->cohortsFor(user: $context->user);
+		} catch (RollCallException) {
+			return [];
+		}
+
+		$ids = array_map(static fn (array $cohort): string => (string)($cohort['id'] ?? ($cohort['uuid'] ?? '')), $cohorts);
+		$byCohort = $this->reader->sessionsWithCancelledOnMany(cohortIds: $ids, date: $context->today(), zone: $context->zone());
+
+		$groups = [];
+		foreach ($cohorts as $index => $cohort) {
+			$groups[] = [
+				'cohort'   => $cohort,
+				'sessions' => ($byCohort[$ids[$index]] ?? []),
+			];
+		}
+
+		return $groups;
+	}//end sessionsTodayWithCancelled()
+
+	/**
 	 * Today's groups the caller may open that have a cancelled lesson today, each with its subject teachers.
 	 *
 	 * @param TodayContext $context The caller and now.
