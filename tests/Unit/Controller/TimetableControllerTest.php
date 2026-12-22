@@ -271,8 +271,20 @@ class TimetableControllerTest extends TestCase {
 				}
 
 				if ($schema === 'lesson-note') {
-					$cohort = $filters['cohortId'] ?? null;
-					return array_values(array_filter($this->notes, static fn (array $n): bool => ($n['cohortId'] ?? null) === $cohort));
+					return array_values(
+						array_filter(
+							$this->notes,
+							static function (array $n) use ($filters): bool {
+								foreach ($filters as $key => $value) {
+									if (OrFilterMatch::matches(row: $n, key: $key, value: $value) === false) {
+										return false;
+									}
+								}
+
+								return true;
+							}
+						)
+					);
 				}
 
 				if ($schema === 'room') {
