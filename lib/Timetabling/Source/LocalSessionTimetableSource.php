@@ -44,7 +44,7 @@ use OCA\OpenRegister\Service\ObjectService;
  *
  * @spec openspec/specs/timetable-source/spec.md#requirement-a-resolver-picks-planninq-when-it-is-installed-req-001
  */
-class LocalSessionTimetableSource implements TimetableSource {
+class LocalSessionTimetableSource implements TimetableSource, ChangedSessionsSource {
 
 	public const NAME = 'learniq';
 
@@ -108,6 +108,23 @@ class LocalSessionTimetableSource implements TimetableSource {
 
 		return $this->sessionsHolding(field: 'cohortId', ids: $cohortIds, filters: $this->startsBefore(to: $to));
 	}//end sessionsForCohorts()
+
+	/**
+	 * The sessions of the given cohorts changed at or after a moment, whatever
+	 * their date (today's change list carries a lesson cancelled today that
+	 * falls in another week).
+	 *
+	 * @param array<int,string> $cohortIds Cohort UUIDs.
+	 * @param string            $since     ISO 8601 moment.
+	 *
+	 * @return array<int,array<string,mixed>>
+	 *
+	 * @spec openspec/specs/personal-timetable/spec.md#requirement-a-signed-in-user-can-see-their-own-upcoming-sessions
+	 */
+	#[\Override]
+	public function sessionsChangedSince(array $cohortIds, string $since): array {
+		return $this->sessionsHolding(field: 'cohortId', ids: $cohortIds, filters: ['changedAt' => ['gte' => $since]]);
+	}//end sessionsChangedSince()
 
 	/**
 	 * The sessions whose field holds one of the ids, grouped per id in the

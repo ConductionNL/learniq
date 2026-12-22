@@ -123,4 +123,26 @@ class LocalSessionTimetableSourceTest extends TestCase {
 		self::assertArrayNotHasKey(key: 'startsAt', array: $filters[2]);
 	}//end testCutsLessonsStartingAtOrAfterTheWindowEnd()
 
+	/**
+	 * The changed lessons are read by cohort with a changedAt lower bound and no window end.
+	 *
+	 * @return void
+	 */
+	public function testReadsChangedSessionsWithALowerBoundOnChangedAt(): void {
+		$filters = [];
+		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$objects->method('findAll')->willReturnCallback(
+			static function (array $config) use (&$filters): array {
+				$filters[] = $config['filters'];
+				return OrEntityFactory::makeMany(rows: [['id' => 's-9', 'cohortId' => 'c-1']], schema: 'session');
+			}
+		);
+		$source = new LocalSessionTimetableSource(objectService: $objects);
+
+		self::assertSame(expected: ['s-9'], actual: array_column($source->sessionsChangedSince(cohortIds: ['c-1'], since: '2026-12-21'), 'id'));
+		self::assertSame(expected: ['gte' => '2026-12-21'], actual: $filters[0]['changedAt']);
+		self::assertSame(expected: 'c-1', actual: $filters[0]['cohortId']);
+		self::assertArrayNotHasKey(key: 'startsAt', array: $filters[0]);
+	}//end testReadsChangedSessionsWithALowerBoundOnChangedAt()
+
 }
