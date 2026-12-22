@@ -75,4 +75,70 @@ class ActivityRecordsTest extends TestCase {
 
 		self::assertSame([['id' => 'r-1']], $records->rows(schema: ActivityRecords::OFFER));
 	}//end testNonRowAnswersAreDropped()
+
+	/**
+	 * A read pages past one page of 500 rows instead of cutting at the first page.
+	 *
+	 * @return void
+	 */
+	public function testARowsReadPagesPastOnePage(): void {
+		$offsets = [];
+		$objects = $this->createMock(ObjectService::class);
+		$objects->method('findAll')->willReturnCallback(
+			function (array $config = []) use (&$offsets): array {
+				$offsets[] = $config['offset'];
+				$total     = 1001;
+				$rows      = [];
+				for ($i = $config['offset']; $i < min($total, $config['offset'] + $config['limit']); $i++) {
+					$rows[] = ['id' => 'r-' . $i];
+				}
+
+				return $rows;
+			}
+		);
+		$records = new ActivityRecords($objects, $this->createMock(LoggerInterface::class));
+
+		$rows = $records->rows(schema: ActivityRecords::SIGNUP);
+
+		self::assertCount(1001, $rows);
+		self::assertSame('r-1000', $rows[1000]['id']);
+		self::assertSame([0, 500, 1000], $offsets);
+	}//end testARowsReadPagesPastOnePage()
+
+	/**
+	 * The sign-ups of one activity are asked of the store by its keys only, and still filtered here.
+	 *
+	 * @return void
+	 */
+	public function testSignupsOfAsksOnlyThatActivity(): void {
+		$configs = [];
+		$objects = $this->createMock(ObjectService::class);
+		$objects->method('findAll')->willReturnCallback(
+			function (array $config = []) use (&$configs): array {
+				$configs[] = $config;
+				// A store that ignored the filter: the other activity's row must still be dropped.
+				return [['id' => 's-1', 'activityRef' => 'schaak'], ['id' => 's-2', 'activityRef' => 'other']];
+			}
+		);
+		$records = new ActivityRecords($objects, $this->createMock(LoggerInterface::class));
+
+		$signups = $records->signupsOf(activity: ['id' => 'a-1', '@self' => ['slug' => 'schaak']]);
+
+		self::assertSame([['id' => 's-1', 'activityRef' => 'schaak']], $signups);
+		self::assertCount(1, $configs);
+		self::assertSame(['a-1', 'schaak'], $configs[0]['filters']['activityRef']);
+		self::assertSame(ActivityRecords::SIGNUP, $configs[0]['filters']['schema']);
+	}//end testSignupsOfAsksOnlyThatActivity()
+
+	/**
+	 * An activity without any key has no sign-ups, without a read.
+	 *
+	 * @return void
+	 */
+	public function testAnActivityWithoutKeysHasNoSignups(): void {
+		$objects = $this->createMock(ObjectService::class);
+		$objects->expects($this->never())->method('findAll');
+
+		self::assertSame([], (new ActivityRecords($objects, $this->createMock(LoggerInterface::class)))->signupsOf(activity: []));
+	}//end testAnActivityWithoutKeysHasNoSignups()
 }//end class

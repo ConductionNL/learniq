@@ -32,6 +32,7 @@ if (class_exists('\\OCA\\Planninq\\Event\\TimetableSessionsQueryEvent') === fals
 	require_once __DIR__ . '/../../Stubs/Planninq/Event/TimetableSessionsQueryEvent.php';
 }
 
+use OCA\Learniq\Tests\Support\OrFilterMatch;
 use Generator;
 use OCA\Learniq\Controller\TimetableFeedAddressController;
 use OCA\Learniq\Controller\TimetableFeedController;
@@ -192,7 +193,7 @@ class TimetableFeedControllerTest extends TestCase {
 						$rows,
 						static function (array $row) use ($filters): bool {
 							foreach ($filters as $key => $value) {
-								if (($row[$key] ?? null) !== $value) {
+								if (OrFilterMatch::matches(row: $row, key: $key, value: $value) === false) {
 									return false;
 								}
 							}

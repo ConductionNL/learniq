@@ -475,4 +475,33 @@ class ExternalTrainingServiceTest extends TestCase {
 		self::assertCount(501, $pairs);
 		self::assertArrayHasKey(ExternalTrainingService::pairKey('l-500', 'NIS2'), $pairs);
 	}//end testCoveredPairsReadsEveryPage()
+	/**
+	 * Handed-in credentials are used as they are: the credential schema is not read again,
+	 * and the same rules apply to them.
+	 *
+	 * @return void
+	 */
+	public function testCoveredPairsUsesHandedInCredentialsWithoutReadingThem(): void {
+		$reads         = [];
+		$objectService = $this->createMock(ObjectService::class);
+		$objectService->method('findAll')->willReturnCallback(
+			static function (array $query) use (&$reads): array {
+				$reads[] = $query['filters']['schema'];
+				return [];
+			}
+		);
+		$svc = new ExternalTrainingService($objectService, $this->createMock(LoggerInterface::class));
+
+		$pairs = $svc->coveredPairs(
+			new DateTimeImmutable(self::NOW),
+			[
+				['learnerId' => 'bob', 'regulationSlug' => 'NIS2', 'lifecycle' => 'issued', 'expiresAt' => '2027-01-01T00:00:00Z'],
+				['learnerId' => 'cas', 'regulationSlug' => 'NIS2', 'lifecycle' => 'issued', 'expiresAt' => '2025-01-01T00:00:00Z'],
+				['learnerId' => 'dee', 'regulationSlug' => 'NIS2', 'lifecycle' => 'revoked'],
+			]
+		);
+
+		self::assertSame([ExternalTrainingService::pairKey('bob', 'NIS2')], array_keys($pairs));
+		self::assertSame(['attestation', 'external-training-record'], $reads);
+	}//end testCoveredPairsUsesHandedInCredentialsWithoutReadingThem()
 }//end class

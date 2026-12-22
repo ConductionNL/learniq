@@ -60,8 +60,9 @@ class LocalSessionTimetableSourceTest extends TestCase {
 	}//end testReadsWithoutCallerRbacInsideTheAskedScope()
 
 	/**
-	 * Per asked course, in the asked order: only the sessions that hold that
-	 * course are kept, each marked with this source; an empty id is skipped.
+	 * Per asked course, in the asked order: one read for all courses, only the
+	 * sessions that hold an asked course are kept, each marked with this
+	 * source; an empty or repeated id is skipped.
 	 *
 	 * @return void
 	 */
@@ -73,8 +74,9 @@ class LocalSessionTimetableSourceTest extends TestCase {
 				$asked[] = $config['filters']['courseId'];
 				return OrEntityFactory::makeMany(
 					[
-						['id' => 'a-' . $config['filters']['courseId'], 'courseId' => $config['filters']['courseId']],
+						['id' => 'a-k-1', 'courseId' => 'k-1'],
 						['id' => 'other', 'courseId' => 'k-9'],
+						['id' => 'a-k-2', 'courseId' => 'k-2'],
 					],
 					'session'
 				);
@@ -84,11 +86,41 @@ class LocalSessionTimetableSourceTest extends TestCase {
 
 		$rows = $source->sessionsForCourses(courseIds: ['k-2', '', 'k-1', 'k-2'], from: null, to: null);
 
-		self::assertSame(expected: ['k-2', 'k-1'], actual: $asked);
+		self::assertSame(expected: [['k-2', 'k-1']], actual: $asked);
 		self::assertSame(expected: ['a-k-2', 'a-k-1'], actual: array_column($rows, 'id'));
 		self::assertSame(
 			expected: [LocalSessionTimetableSource::NAME, LocalSessionTimetableSource::NAME],
 			actual: array_column($rows, 'source')
 		);
 	}//end testKeepsOnlyTheAskedCoursesSessionsInAskedOrder()
-}//end class
+
+	/**
+	 * A window end becomes a startsAt "lt" filter on the cohort read; no end, no filter.
+	 * Several cohorts are one read with an IN filter; a single cohort stays an equality filter.
+	 *
+	 * @return void
+	 */
+	public function testCutsLessonsStartingAtOrAfterTheWindowEnd(): void {
+		$filters = [];
+		$objects = $this->createMock(ObjectService::class);
+		$objects->method('findAll')->willReturnCallback(
+			static function (array $config) use (&$filters): array {
+				$filters[] = $config['filters'];
+				return [];
+			}
+		);
+		$source = new LocalSessionTimetableSource(objectService: $objects);
+
+		$source->sessionsForCohorts(cohortIds: ['c-1', 'c-2'], from: '2026-12-21T00:00:00+01:00', to: '2026-12-28T00:00:00+01:00');
+		$source->sessionsForCohorts(cohortIds: ['c-3'], from: null, to: null);
+		$source->sessionsForCohorts(cohortIds: ['c-4'], from: null, to: 'not a date');
+
+		self::assertCount(expectedCount: 3, haystack: $filters);
+		self::assertSame(expected: ['lt' => '2026-12-28T00:00:00+01:00'], actual: $filters[0]['startsAt']);
+		self::assertSame(expected: ['c-1', 'c-2'], actual: $filters[0]['cohortId']);
+		self::assertSame(expected: 'c-3', actual: $filters[1]['cohortId']);
+		self::assertArrayNotHasKey(key: 'startsAt', array: $filters[1]);
+		self::assertArrayNotHasKey(key: 'startsAt', array: $filters[2]);
+	}//end testCutsLessonsStartingAtOrAfterTheWindowEnd()
+
+}

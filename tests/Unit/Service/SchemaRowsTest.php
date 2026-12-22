@@ -47,4 +47,30 @@ class SchemaRowsTest extends TestCase {
 			(new SchemaRows(objectService: $objects, limit: 5))->objectData(schema: 'course', filters: ['lifecycle' => 'active'])
 		);
 	}//end testObjectDataReadsEntitiesAndArrays()
+
+	/**
+	 * A schema past one page is read whole: the read pages on until a short page.
+	 *
+	 * @return void
+	 */
+	public function testSerialisedPagesPastTheLimit(): void {
+		$objects = $this->createMock(ObjectService::class);
+		$offsets = [];
+		$objects->expects($this->exactly(3))->method('findAll')
+			->willReturnCallback(
+				static function (array $config) use (&$offsets): array {
+					$offsets[] = ($config['offset'] ?? 0);
+					return match ($config['offset'] ?? 0) {
+						0 => [['id' => 'a'], ['id' => 'b']],
+						2 => [['id' => 'c'], ['id' => 'd']],
+						default => [['id' => 'e']],
+					};
+				}
+			);
+
+		$rows = (new SchemaRows(objectService: $objects, limit: 2))->serialised(schema: 'course', filters: []);
+
+		self::assertSame(['a', 'b', 'c', 'd', 'e'], array_column($rows, 'id'));
+		self::assertSame([0, 2, 4], $offsets);
+	}//end testSerialisedPagesPastTheLimit()
 }//end class

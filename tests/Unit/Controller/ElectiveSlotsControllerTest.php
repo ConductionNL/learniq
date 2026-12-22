@@ -29,6 +29,7 @@ if (class_exists('\\OCA\\Planninq\\Event\\TimetableSessionsQueryEvent') === fals
 	require_once __DIR__ . '/../../Stubs/Planninq/Event/TimetableSessionsQueryEvent.php';
 }
 
+use OCA\Learniq\Tests\Support\OrFilterMatch;
 use DateTimeZone;
 use OCA\Learniq\Controller\ElectiveSlotsController;
 use OCA\Learniq\Service\ElectiveSlotService;
@@ -156,7 +157,9 @@ class ElectiveSlotsControllerTest extends TestCase {
 				$this->sessionQueries[] = $config;
 				$filters = array_diff_key($config['filters'], ['register' => true, 'schema' => true]);
 				if (isset($filters['courseId']) === true) {
-					$this->courseQueries[] = $filters['courseId'];
+					foreach ((array) $filters['courseId'] as $courseId) {
+						$this->courseQueries[] = $courseId;
+					}
 				}
 
 				return array_values(
@@ -164,7 +167,7 @@ class ElectiveSlotsControllerTest extends TestCase {
 						$this->sessions,
 						static function (array $s) use ($filters): bool {
 							foreach ($filters as $key => $value) {
-								if (($s[$key] ?? null) !== $value) {
+								if (OrFilterMatch::matches(row: $s, key: $key, value: $value) === false) {
 									return false;
 								}
 							}
