@@ -88,14 +88,15 @@ class LocalSessionTimetableSource implements TimetableSource, ChangedSessionsSou
 	}//end name()
 
 	/**
-	 * Every Session of the given cohorts that starts before the window end.
-	 * Whatever the caller's window rule (starts inside, or overlaps), a lesson
-	 * that starts at or after the window end never counts, so the query cuts
-	 * those; the start side is left to the caller, as a long lesson that began
-	 * before the window start can still overlap it.
+	 * Every Session of the given cohorts that overlaps the window: it starts
+	 * before the window end and ends at or after the window start. Whatever
+	 * the caller's window rule (starts inside, or overlaps), a lesson outside
+	 * those bounds never counts, so the query cuts it; a long lesson that
+	 * began before the window start and still runs into it is kept. Without
+	 * the start bound a one-week timetable read every lesson of the year.
 	 *
 	 * @param array<int,string> $cohortIds Cohort UUIDs.
-	 * @param string|null       $from      Unused: the caller windows the rows.
+	 * @param string|null       $from      Inclusive window start (ISO 8601), or null for no cut.
 	 * @param string|null       $to        Exclusive window end (ISO 8601), or null for no cut.
 	 *
 	 * @return array<int,array<string,mixed>>
@@ -104,9 +105,11 @@ class LocalSessionTimetableSource implements TimetableSource, ChangedSessionsSou
 	 */
 	#[\Override]
 	public function sessionsForCohorts(array $cohortIds, ?string $from, ?string $to): array {
-		unset($from);
-
-		return $this->sessionsHolding(field: 'cohortId', ids: $cohortIds, filters: $this->startsBefore(to: $to));
+		return $this->sessionsHolding(
+			field: 'cohortId',
+			ids: $cohortIds,
+			filters: $this->endsFrom(from: $from) + $this->startsBefore(to: $to)
+		);
 	}//end sessionsForCohorts()
 
 	/**
@@ -181,6 +184,25 @@ class LocalSessionTimetableSource implements TimetableSource, ChangedSessionsSou
 
 		return array_merge([], ...array_values($byId));
 	}//end sessionsHolding()
+
+	/**
+	 * The query filter that cuts the lessons that ended before the window start.
+	 *
+	 * A lesson overlaps the window only when it ends at or after its start
+	 * (endsAt is required on Session), so a lesson that began before the
+	 * window start and still runs into it is kept.
+	 *
+	 * @param string|null $from Inclusive window start (ISO 8601), or null.
+	 *
+	 * @return array<string,array<string,string>> Empty when there is no usable start.
+	 */
+	private function endsFrom(?string $from): array {
+		if ($from === null || $from === '' || strtotime($from) === false) {
+			return [];
+		}
+
+		return ['endsAt' => ['gte' => $from]];
+	}//end endsFrom()
 
 	/**
 	 * The query filter that cuts the lessons starting at or after the window end.
