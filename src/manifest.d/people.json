@@ -3670,7 +3670,7 @@
 										"register": "learniq",
 										"schema": "enrolment",
 										"filter": {
-											"learnerId": "@objectId"
+											"learnerRef": "@objectId"
 										}
 									}
 								},
@@ -3680,7 +3680,7 @@
 										"register": "learniq",
 										"schema": "attendance-record",
 										"filter": {
-											"learnerId": "@objectId"
+											"learnerRef": "@objectId"
 										}
 									}
 								},
@@ -3931,7 +3931,7 @@
 							"register": "learniq",
 							"schema": "attendance-record",
 							"filter": {
-								"learnerId": "@objectId"
+								"learnerRef": "@objectId"
 							},
 							"sort": {
 								"field": "markedAt",
@@ -3959,7 +3959,7 @@
 							"rowRoute": "AttendanceRecordDetail",
 							"viewAllRoute": "AttendanceRecords",
 							"viewAllQuery": {
-								"learnerId": "@objectId"
+								"learnerRef": "@objectId"
 							},
 							"emptyText": "No attendance found.",
 							"allowCreate": false
@@ -3974,7 +3974,7 @@
 							"register": "learniq",
 							"schema": "Enrolment",
 							"filter": {
-								"learnerId": "@objectId"
+								"learnerRef": "@objectId"
 							},
 							"sort": {
 								"field": "id",
@@ -3984,11 +3984,21 @@
 							"columns": [
 								{
 									"key": "courseId",
-									"label": "Course ID"
+									"label": "Course",
+									"widget": "fkResolve",
+									"widgetProps": {
+										"register": "learniq",
+										"schema": "course"
+									}
 								},
 								{
 									"key": "cohortId",
-									"label": "Cohort ID"
+									"label": "Group",
+									"widget": "fkResolve",
+									"widgetProps": {
+										"register": "learniq",
+										"schema": "cohort"
+									}
 								},
 								{
 									"key": "mandatory",
@@ -4002,7 +4012,7 @@
 							"rowRoute": "EnrolmentDetail",
 							"viewAllRoute": "Enrolments",
 							"viewAllQuery": {
-								"learnerId": "@objectId"
+								"learnerRef": "@objectId"
 							},
 							"emptyText": "No enrolments found.",
 							"rowActions": [
