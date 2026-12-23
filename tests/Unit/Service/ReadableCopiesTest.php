@@ -36,6 +36,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\Learniq\Service\ReadableCopies
  * @uses   \OCA\Learniq\Service\CertificateCopies
+ * @uses   \OCA\Learniq\Service\HourWeekCopies
  * @uses   \OCA\Learniq\Service\Portal\CourseDayLines
  * @uses   \OCA\Learniq\Service\RoomNameList
  * @uses   \OCA\Learniq\Support\ObjectRow
