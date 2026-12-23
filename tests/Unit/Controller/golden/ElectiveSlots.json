@@ -314,7 +314,13 @@
                         "course-drama",
                         "course-robotics",
                         "course-art"
-                    ]
+                    ],
+                    "endsAt": {
+                        "gte": "2026-01-05T07:00:00+00:00"
+                    },
+                    "startsAt": {
+                        "lt": "2026-02-02T07:00:00+00:00"
+                    }
                 },
                 "sort": {
                     "startsAt": "ASC"
@@ -392,7 +398,13 @@
                         "course-drama",
                         "course-robotics",
                         "course-art"
-                    ]
+                    ],
+                    "endsAt": {
+                        "gte": "2026-01-05T07:00:00+00:00"
+                    },
+                    "startsAt": {
+                        "lt": "2026-02-02T07:00:00+00:00"
+                    }
                 },
                 "sort": {
                     "startsAt": "ASC"
@@ -470,7 +482,13 @@
                 "filters": {
                     "register": "learniq",
                     "schema": "session",
-                    "courseId": "course-drama"
+                    "courseId": "course-drama",
+                    "endsAt": {
+                        "gte": "2026-01-05T07:00:00+00:00"
+                    },
+                    "startsAt": {
+                        "lt": "2026-02-02T07:00:00+00:00"
+                    }
                 },
                 "sort": {
                     "startsAt": "ASC"
@@ -528,7 +546,13 @@
                 "filters": {
                     "register": "learniq",
                     "schema": "session",
-                    "courseId": "course-drama"
+                    "courseId": "course-drama",
+                    "endsAt": {
+                        "gte": "2026-01-05T07:00:00+00:00"
+                    },
+                    "startsAt": {
+                        "lt": "2026-02-02T07:00:00+00:00"
+                    }
                 },
                 "sort": {
                     "startsAt": "ASC"
@@ -673,7 +697,13 @@
                 "filters": {
                     "register": "learniq",
                     "schema": "session",
-                    "courseId": "course-maths"
+                    "courseId": "course-maths",
+                    "endsAt": {
+                        "gte": "2026-01-05T07:00:00+00:00"
+                    },
+                    "startsAt": {
+                        "lt": "2026-02-02T07:00:00+00:00"
+                    }
                 },
                 "sort": {
                     "startsAt": "ASC"
@@ -719,7 +749,13 @@
                 "filters": {
                     "register": "learniq",
                     "schema": "session",
-                    "courseId": "course-maths"
+                    "courseId": "course-maths",
+                    "endsAt": {
+                        "gte": "2026-01-05T07:00:00+00:00"
+                    },
+                    "startsAt": {
+                        "lt": "2026-02-02T07:00:00+00:00"
+                    }
                 },
                 "sort": {
                     "startsAt": "ASC"
@@ -796,7 +832,13 @@
                     "courseId": [
                         "course-art",
                         "course-gym"
-                    ]
+                    ],
+                    "endsAt": {
+                        "gte": "2026-01-05T07:00:00+00:00"
+                    },
+                    "startsAt": {
+                        "lt": "2026-02-02T07:00:00+00:00"
+                    }
                 },
                 "sort": {
                     "startsAt": "ASC"
@@ -847,7 +889,13 @@
                     "courseId": [
                         "course-art",
                         "course-gym"
-                    ]
+                    ],
+                    "endsAt": {
+                        "gte": "2026-01-05T07:00:00+00:00"
+                    },
+                    "startsAt": {
+                        "lt": "2026-02-02T07:00:00+00:00"
+                    }
                 },
                 "sort": {
                     "startsAt": "ASC"

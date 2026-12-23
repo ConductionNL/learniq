@@ -274,11 +274,14 @@ class LocalSessionTimetableSource implements TimetableSource, ChangedSessionsSou
 	}//end sessionsForTeacher()
 
 	/**
-	 * The sessions of the given courses, from learniq's own `Session` objects.
+	 * The sessions of the given courses (electives) that overlap the window,
+	 * from learniq's own `Session` objects: the same cut as
+	 * sessionsForCohorts. Without it a one-week timetable or the elective
+	 * slot list read every lesson of the year for each elective.
 	 *
 	 * @param array<int,string> $courseIds Course UUIDs.
-	 * @param string|null       $from      ISO 8601 window start, or null (the projector windows).
-	 * @param string|null       $to        ISO 8601 window end, or null (the projector windows).
+	 * @param string|null       $from      Inclusive window start (ISO 8601), or null for no cut.
+	 * @param string|null       $to        Exclusive window end (ISO 8601), or null for no cut.
 	 *
 	 * @return array<int,array<string,mixed>>
 	 *
@@ -286,9 +289,11 @@ class LocalSessionTimetableSource implements TimetableSource, ChangedSessionsSou
 	 */
 	#[\Override]
 	public function sessionsForCourses(array $courseIds, ?string $from, ?string $to): array {
-		unset($from, $to);
-
-		return $this->sessionsHolding(field: 'courseId', ids: $courseIds, filters: []);
+		return $this->sessionsHolding(
+			field: 'courseId',
+			ids: $courseIds,
+			filters: $this->endsFrom(from: $from) + $this->startsBefore(to: $to)
+		);
 	}//end sessionsForCourses()
 
 	/**
