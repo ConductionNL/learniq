@@ -884,6 +884,6 @@ class EmployerSitePages implements EmployerSitePagesInterface {
 	 * @return array<string, string>
 	 */
 	private function options(string $schema, string $label, string $value): array {
-		return (new EmployerActionForms())->options(schema: $schema, label: $label, value: $value);
+		return (new EmployerActionForms())->options(schema: $schema, fields: ['labelField' => $label, 'valueField' => $value]);
 	}//end options()
 }//end class
