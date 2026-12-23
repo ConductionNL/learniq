@@ -1,12 +1,12 @@
 <?php
 
 /**
- * Tests for RoomNameList: the names of a sitting's rooms as one line.
+ * The room names of an exam sitting read as one line.
  *
  * @category Tests
  * @package  OCA\Learniq\Tests\Unit\Service
  *
- * @author    Conduction Development Team <dev@conductio.nl>
+ * @author    Conduction Development Team <dev@conduction.nl>
  * @copyright 2026 Conduction B.V.
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
@@ -27,33 +27,55 @@ use OCA\Learniq\Service\RoomNameList;
 use PHPUnit\Framework\TestCase;
 
 /**
+ * A sitting names its rooms in order, skips a room nobody named and says nothing when no room has a name.
+ *
  * @covers \OCA\Learniq\Service\RoomNameList
  */
-class RoomNameListTest extends TestCase {
+final class RoomNameListTest extends TestCase {
 
 	/**
-	 * The named rooms are joined in the sitting's order; a room without a
-	 * name is left out.
+	 * Build a list that reads room names from a fixed map.
+	 *
+	 * @param array<string, string|null> $names The room names by id.
+	 *
+	 * @return RoomNameList
+	 */
+	private function list(array $names): RoomNameList {
+		return new RoomNameList(nameOf: static fn (mixed $roomId): ?string => ($names[(string)$roomId] ?? null));
+	}//end list()
+
+	/**
+	 * The names come in the order of the room ids, separated by commas.
 	 *
 	 * @return void
 	 */
-	public function testJoinsTheNamedRoomsInOrder(): void {
-		$names = ['r1' => 'Aula', 'r2' => null, 'r3' => 'Lokaal 12'];
-		$list = new RoomNameList(nameOf: static fn (mixed $roomId): ?string => $names[$roomId] ?? null);
+	public function testTheRoomsAreNamedInOrder(): void {
+		$list = $this->list(names: ['r1' => 'Room 1.04', 'r2' => 'Workshop']);
 
-		self::assertSame('Aula, Lokaal 12', $list->joined(roomIds: ['r1', 'r2', 'r3']));
-	}//end testJoinsTheNamedRoomsInOrder()
+		self::assertSame(expected: 'Workshop, Room 1.04', actual: $list->joined(roomIds: ['r2', 'r1']));
+	}//end testTheRoomsAreNamedInOrder()
 
 	/**
-	 * No list of rooms, or no room with a name, gives no line.
+	 * A room nobody named is skipped, not shown as an empty name.
 	 *
 	 * @return void
 	 */
-	public function testNoNamedRoomGivesNull(): void {
-		$list = new RoomNameList(nameOf: static fn (mixed $roomId): ?string => null);
+	public function testAnUnnamedRoomIsSkipped(): void {
+		$list = $this->list(names: ['r1' => 'Room 1.04']);
 
-		self::assertNull($list->joined(roomIds: 'r1'));
-		self::assertNull($list->joined(roomIds: []));
-		self::assertNull($list->joined(roomIds: ['r1', 'r2']));
-	}//end testNoNamedRoomGivesNull()
+		self::assertSame(expected: 'Room 1.04', actual: $list->joined(roomIds: ['gone', 'r1']));
+	}//end testAnUnnamedRoomIsSkipped()
+
+	/**
+	 * No room list, an empty one or only unnamed rooms name no room.
+	 *
+	 * @return void
+	 */
+	public function testNoNamedRoomNamesNoRoom(): void {
+		$list = $this->list(names: []);
+
+		self::assertNull(actual: $list->joined(roomIds: null));
+		self::assertNull(actual: $list->joined(roomIds: []));
+		self::assertNull(actual: $list->joined(roomIds: ['gone']));
+	}//end testNoNamedRoomNamesNoRoom()
 }//end class
