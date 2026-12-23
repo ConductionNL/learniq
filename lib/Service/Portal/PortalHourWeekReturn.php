@@ -111,14 +111,15 @@ final class PortalHourWeekReturn {
 	}//end returnIncomplete()
 
 	/**
-	 * The return of a week with day lines: the lines with the question on the
-	 * named day, or the refusal when no line holds that day.
+	 * The return of a week: the day lines with the question on the named day,
+	 * the question alone for a week without day lines, or the refusal when no
+	 * line holds that day.
 	 *
 	 * @param mixed                    $days     The day lines, when the week has any.
 	 * @param string                   $date     The day the question is about.
 	 * @param string                   $question The question.
 	 *
-	 * @return array{days: array<int, array<string, mixed>>, question: string, date: string}|PortalOutcome
+	 * @return array{days: array<int, array<string, mixed>>|null, question: string, date: string}|PortalOutcome
 	 */
 	private static function returnedDays(mixed $days, string $date, string $question): array|PortalOutcome {
 		if (is_array($days) === false || $days === []) {
