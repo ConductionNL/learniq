@@ -302,7 +302,7 @@ class ContactHoursService implements ContactHoursServiceInterface {
 	 * A lesson's course: its own course id, else the course named by its subject or title.
 	 *
 	 * @param array<string, mixed> $row    The lesson.
-	 * @param array<string, int>   $byName Period course ids keyed by lower-cased name.
+	 * @param array<string, string> $byName Period course ids keyed by lower-cased name.
 	 *
 	 * @return string The course id, or '' when the lesson has no known course.
 	 */

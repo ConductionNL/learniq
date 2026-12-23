@@ -413,11 +413,11 @@ class AttendanceFlagCreationHandler implements IEventListener {
 	 * @param string $target The exchange target.
 	 * @param array{flagId: string, tenantId: string} $args The flagId, tenantId.
 	 *
-	 * @return string|null The integriq job id.
+	 * @return string The integriq job id.
 	 *
 	 * @throws Throwable When integriq cannot take the job.
 	 */
-	private function postExchangeJob(string $target, array $args): ?string {
+	private function postExchangeJob(string $target, array $args): string {
 		$mapping = null;
 		if ($target === self::LEERPLICHT_TARGET) {
 			$mapping = self::LEERPLICHT_MAPPING;
