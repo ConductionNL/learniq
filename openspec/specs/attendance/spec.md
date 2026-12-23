@@ -385,6 +385,8 @@ The check-in endpoint MUST NOT create a second record or change an existing `Att
 
 #### Scenario: The teacher already marked a learner absent
 
+<!-- @e2e exclude covered by CheckInServiceTest::testATeachersExcusedAbsenceSurvivesTheLearnersCheckIn (phpunit) -->
+
 - **GIVEN** the teacher marked learner t.devries `absent-excused` for the session
 - **WHEN** t.devries checks in with a valid code
 - **THEN** t.devries is told the attendance is already recorded
