@@ -58,8 +58,6 @@ The system MUST detect expiries on a daily schedule and dispatch tiered notifica
 
 #### Scenario: Daily expiry detection dispatches tiered notifications
 
-@e2e exclude background job or trigger: it runs server-side on a schedule or an event, with no page to drive
-
 - **GIVEN** certifications carrying expiry dates
 - **WHEN** the daily expiry-detection schedule runs
 - **THEN** expiries are detected and tiered notifications are dispatched at 90/60/30 days to learners, managers, and compliance officers

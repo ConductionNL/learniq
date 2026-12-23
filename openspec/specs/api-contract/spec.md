@@ -16,8 +16,6 @@ Every response of an endpoint under `/api/` MUST carry an `API-Version` header w
 
 #### Scenario: A successful API call names its version
 
-@e2e exclude a response header, not browser behaviour; covered by PHPUnit ApiContractMiddlewareTest.
-
 - GIVEN Learniq is installed at version 1.2.3
 - WHEN a client calls any endpoint under `/index.php/apps/learniq/api/`
 - THEN the response MUST carry `API-Version: 1.2.3`
@@ -27,8 +25,6 @@ Every response of an endpoint under `/api/` MUST carry an `API-Version` header w
 A JSON error response (status 400 or higher) of an endpoint under `/api/v1/` MUST be served as `application/problem+json` with the members `type`, `title` and `status`, plus `detail` when the body already carries a `detail`, `message` or `error` text (/core/error-handling/problem-details). Every member the body already had MUST be kept. An error of an unversioned `/api/` path MUST keep its body and content type exactly as before, so existing callers see no change. A body that already uses `type`, `title` or `status` for something else, or that is a JSON list, MUST be left as it is.
 
 #### Scenario: A not-found error becomes problem details
-
-@e2e exclude a content type and a body shape, not browser behaviour; covered by PHPUnit ApiContractMiddlewareTest.
 
 - GIVEN an endpoint under `/api/v1/` answers `404` with `{"error": "Thing not found"}`
 - WHEN the response leaves the app
@@ -41,8 +37,6 @@ A JSON error response (status 400 or higher) of an endpoint under `/api/v1/` MUS
 
 #### Scenario: Anyone can read the API description
 
-@e2e exclude an anonymous JSON endpoint, not browser behaviour; covered by PHPUnit OpenApiControllerTest.
-
 - GIVEN a client that is not logged in
 - WHEN it requests `/index.php/apps/learniq/api/v1/openapi.json`
 - THEN it MUST receive the OpenAPI document with status 200
@@ -54,16 +48,12 @@ Every route under `/api/` MUST also be served under `/api/v1/`, with the same co
 
 #### Scenario: An unversioned path names its successor
 
-@e2e exclude response headers, not browser behaviour; covered by PHPUnit ApiContractMiddlewareTest and ApiPathAliasesTest.
-
 - GIVEN a client calls `GET /index.php/apps/learniq/api/settings`
 - THEN it MUST receive the same answer as before
 - AND the response MUST carry `Deprecation: @1794441600`
 - AND the response MUST carry `Link: </index.php/apps/learniq/api/v1/settings>; rel="successor-version"`
 
 #### Scenario: The versioned path answers the same request
-
-@e2e exclude a route table property; covered by PHPUnit ApiPathAliasesTest and OpenApiDocumentTest.
 
 - GIVEN a route `/api/settings`
 - WHEN a client calls `/index.php/apps/learniq/api/v1/settings`
@@ -74,8 +64,6 @@ Every route under `/api/` MUST also be served under `/api/v1/`, with the same co
 Paths that implement a protocol defined elsewhere (xAPI Learning Record Store, cmi5 fetch URL, Health check, Prometheus metrics, iCalendar feeds) MUST NOT get a `/api/v1/` alias, a `Deprecation` header, an `API-Version` header or a problem details rewrite: their formats belong to their standard. They are listed in `lib/Middleware/Support/StandardProtocolPaths.php` and are not described in the OpenAPI document.
 
 #### Scenario: A protocol path is left alone
-
-@e2e exclude a response shape, not browser behaviour; covered by PHPUnit ApiContractMiddlewareTest.
 
 - GIVEN a client calls `/index.php/apps/learniq/api/lrs/statements` and it answers `400` with `{"error": "x"}`
 - THEN the body MUST stay `{"error": "x"}`
