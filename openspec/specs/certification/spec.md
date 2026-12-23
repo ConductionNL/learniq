@@ -686,6 +686,7 @@ On `CredentialDetail`, a section MUST show the holder (the user whose id is `lea
 
 #### Scenario: No offer yet
 
+<!-- @e2e exclude covered by credentialWalletOffer.test.mjs 'a certificate without an offer tells the holder to ask the school' (node test) -->
 - **GIVEN** a learner whose certificate has no wallet offer
 - **WHEN** the learner opens it
 - **THEN** the section says "Ask your school to put this certificate in your wallet."
