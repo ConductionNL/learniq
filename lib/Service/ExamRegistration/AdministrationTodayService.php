@@ -190,21 +190,9 @@ class AdministrationTodayService implements AdministrationTodayServiceInterface 
 	 * @return array<string, mixed>
 	 */
 	private function expiringRow(array $credential, string $expires): array {
-		$renewal = null;
-		$ref     = (string)($credential['renewalEnrolmentId'] ?? '');
-		if ($ref !== '') {
-			$enrolment = $this->one(schema: 'enrolment', id: $ref);
-			if ($enrolment !== null && ($enrolment['lifecycle'] ?? '') !== 'withdrawn') {
-				$renewal = [
-					'enrolmentId' => $ref,
-					'firstDay' => ($enrolment['firstDay'] ?? null),
-					'dayLabel' => ($enrolment['dayLabel'] ?? null),
-				];
-			}
-		}
-
-		$line = ($credential['renewalLine'] ?? null);
-		if ($line === null && $renewal !== null && ($renewal['dayLabel'] ?? null) !== null) {
+		$renewal = $this->renewalOf(credential: $credential);
+		$line    = ($credential['renewalLine'] ?? null);
+		if ($line === null && ($renewal['dayLabel'] ?? null) !== null) {
 			$line = 'Herhaling op ' . $renewal['dayLabel'];
 		}
 
@@ -218,6 +206,31 @@ class AdministrationTodayService implements AdministrationTodayServiceInterface 
 			'renewalLine' => ($line ?? 'Geen herhaling geboekt'),
 		];
 	}//end expiringRow()
+
+	/**
+	 * The booked renewal enrolment of a certificate, null when none or withdrawn.
+	 *
+	 * @param array<string, mixed> $credential The certificate.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private function renewalOf(array $credential): ?array {
+		$ref = (string)($credential['renewalEnrolmentId'] ?? '');
+		if ($ref === '') {
+			return null;
+		}
+
+		$enrolment = $this->one(schema: 'enrolment', id: $ref);
+		if ($enrolment === null || ($enrolment['lifecycle'] ?? '') === 'withdrawn') {
+			return null;
+		}
+
+		return [
+			'enrolmentId' => $ref,
+			'firstDay' => ($enrolment['firstDay'] ?? null),
+			'dayLabel' => ($enrolment['dayLabel'] ?? null),
+		];
+	}//end renewalOf()
 
 	/**
 	 * The course days in rounding off: their certificates are to be issued.

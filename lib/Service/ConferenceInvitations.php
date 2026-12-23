@@ -223,10 +223,7 @@ class ConferenceInvitations implements ConferenceInvitationsInterface {
 		}
 
 		$object = array_merge(($row ?? []), (new ConferenceInvitationFields())->forRound(round: $round, learnerRef: $learnerRef), ['status' => $status]);
-		// A round that no longer lets pupils book takes it back from her task.
-		if (($object['pupilMayBook'] ?? false) === true && ($round['pupilMayBook'] ?? false) !== true) {
-			$object['pupilMayBook'] = false;
-		}
+		$object = self::withBookingFollowingRound(object: $object, round: $round);
 
 		$uuid = self::uuidOf(row: $row);
 		if ($uuid !== null) {
@@ -239,6 +236,22 @@ class ConferenceInvitations implements ConferenceInvitationsInterface {
 
 		return ['uuid' => self::uuidOf(row: $row), 'object' => $object];
 	}//end writeFor()
+
+	/**
+	 * A round that no longer lets pupils book takes it back from her task.
+	 *
+	 * @param array<string, mixed> $object The invitation as it would be written.
+	 * @param array<string, mixed> $round  The round.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function withBookingFollowingRound(array $object, array $round): array {
+		if (($object['pupilMayBook'] ?? false) === true && ($round['pupilMayBook'] ?? false) !== true) {
+			$object['pupilMayBook'] = false;
+		}
+
+		return $object;
+	}//end withBookingFollowingRound()
 
 	/**
 	 * A child's status in a round.

@@ -735,6 +735,22 @@ class TimetableControllerTest extends TestCase {
 	}//end testCohortTimetableWithoutPlanninqReadsSessions()
 
 	/**
+	 * Blank edges read like none (eight weeks); one given edge keeps the one-week default for the other.
+	 *
+	 * @return void
+	 */
+	public function testCohortWindowDefaultsOnlyWhenNoEdgeIsGiven(): void {
+		$this->signInAs('jan');
+		$this->objectService->method('find')->willReturn($this->createMock(ObjectEntity::class));
+		$this->wireFindAll(cohorts: [], enrolments: [], sessions: []);
+		$span = static fn (array $out): int => (strtotime($out['to']) - strtotime($out['from']));
+
+		self::assertSame(56 * 24 * 3600, $span($this->controller()->cohort('c-1', '', '  ')->getData()));
+		self::assertSame(7 * 24 * 3600, $span($this->controller()->cohort('c-1', '2027-03-01T00:00:00+00:00', null)->getData()));
+		self::assertSame('2027-03-08T00:00:00+00:00', $this->controller()->cohort('c-1', null, '2027-03-08T00:00:00+00:00')->getData()['to']);
+	}//end testCohortWindowDefaultsOnlyWhenNoEdgeIsGiven()
+
+	/**
 	 * A cohort the caller cannot read is a 403, and no lesson is read.
 	 *
 	 * @return void

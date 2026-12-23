@@ -105,44 +105,60 @@ class WalletOfferConcludedListener implements IEventListener {
 		}
 
 		try {
-			$status = strtolower((string)$event->getStatus());
-			if ($status !== 'claimed') {
-				return;
-			}
-
-			$externalReference = (string)$event->getExternalReference();
-			if ($externalReference === '') {
-				return;
-			}
-
-			$credential = $this->resolveCredentialByAttestationRef(attestationRef: $externalReference);
-			if ($credential === null) {
-				$this->logger->warning(
-					'[WalletOfferConcludedListener] No Credential found for wallet attestation ref {ref}',
-					['ref' => $externalReference]
-				);
-				return;
-			}
-
-			$credentialId = (string)($credential['id'] ?? ($credential['uuid'] ?? ''));
-			if ($credentialId === '') {
-				return;
-			}
-
-			$this->transitionEngine->transition(objectId: $credentialId, action: self::CLAIM_ACTION);
-
-			$this->logger->info(
-				'[WalletOfferConcludedListener] Recorded wallet claim for Credential {id}',
-				['id' => $credentialId]
-			);
+			$this->recordClaim(status: (string)$event->getStatus(), externalReference: (string)$event->getExternalReference());
 		} catch (Throwable $exception) {
 			// Never block event delivery on our own derivation failure.
-			$this->logger->warning(
-				'[WalletOfferConcludedListener] Could not record wallet claim: {msg}',
-				['msg' => $exception->getMessage()]
-			);
-		}//end try
+			$this->logger->warning('[WalletOfferConcludedListener] Could not record wallet claim: {msg}', ['msg' => $exception->getMessage()]);
+		}
 	}//end handle()
+
+	/**
+	 * Record the claim on the Credential a claimed wallet offer refers to.
+	 *
+	 * @param string $status            The offer's status.
+	 * @param string $externalReference The wallet attestation ref.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/certification/spec.md#requirement-recordwalletclaim-transition-syncs-wallet-claim-status-back-onto-the-credential
+	 */
+	private function recordClaim(string $status, string $externalReference): void {
+		if (strtolower($status) !== 'claimed') {
+			return;
+		}
+
+		$credentialId = $this->claimedCredentialId(externalReference: $externalReference);
+		if ($credentialId === '') {
+			return;
+		}
+
+		$this->transitionEngine->transition(objectId: $credentialId, action: self::CLAIM_ACTION);
+		$this->logger->info('[WalletOfferConcludedListener] Recorded wallet claim for Credential {id}', ['id' => $credentialId]);
+	}//end recordClaim()
+
+	/**
+	 * The id of the Credential issued under a wallet attestation ref, or ''
+	 * (logged when the ref names no Credential).
+	 *
+	 * @param string $externalReference The wallet attestation ref.
+	 *
+	 * @return string
+	 *
+	 * @spec openspec/specs/certification/spec.md#requirement-recordwalletclaim-transition-syncs-wallet-claim-status-back-onto-the-credential
+	 */
+	private function claimedCredentialId(string $externalReference): string {
+		if ($externalReference === '') {
+			return '';
+		}
+
+		$credential = $this->resolveCredentialByAttestationRef(attestationRef: $externalReference);
+		if ($credential === null) {
+			$this->logger->warning('[WalletOfferConcludedListener] No Credential found for wallet attestation ref {ref}', ['ref' => $externalReference]);
+			return '';
+		}
+
+		return (string)($credential['id'] ?? ($credential['uuid'] ?? ''));
+	}//end claimedCredentialId()
 
 	/**
 	 * Resolve the Credential whose `walletAttestationRef` matches the given
@@ -153,16 +169,8 @@ class WalletOfferConcludedListener implements IEventListener {
 	 * @return array<string,mixed>|null The Credential data array, or null when not found.
 	 */
 	private function resolveCredentialByAttestationRef(string $attestationRef): ?array {
-		$matches = $this->objectService->findAll(
-			[
-				'filters' => [
-					'register' => self::LEARNIQ_REGISTER,
-					'schema' => self::CREDENTIAL_SCHEMA,
-					'walletAttestationRef' => $attestationRef,
-				],
-				'limit' => 1,
-			]
-		);
+		$filters = ['register' => self::LEARNIQ_REGISTER, 'schema' => self::CREDENTIAL_SCHEMA, 'walletAttestationRef' => $attestationRef];
+		$matches = $this->objectService->findAll(['filters' => $filters, 'limit' => 1]);
 
 		$result = ($matches[0] ?? null);
 		if ($result === null) {

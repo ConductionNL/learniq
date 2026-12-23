@@ -313,58 +313,93 @@ class ExcuseApprovalHandler implements IEventListener {
 	 */
 	private function flipRecordsInWindow(array $request, array $window): int {
 		$records = $this->unexcusedRecordsOf(learnerId: $request['learnerId']);
-		$fromDay = $window['fromDay'];
-		$toDay = $window['toDay'];
 		$requestId = (string)$this->requestIdOf(request: $request);
-		$hours = $this->lessonHours->rangeOf(request: $request);
+		$scope = $window + ['hours' => $this->lessonHours->rangeOf(request: $request)];
 		$flippedCount = 0;
 
 		foreach ($records as $raw) {
-			$record = $raw;
-			if (is_array($raw) === false) {
-				$record = $raw->jsonSerialize();
-			}
-
-			$markedAt = ($record['markedAt'] ?? '');
-			if ($markedAt === '') {
+			$record = $this->recordArray(raw: $raw);
+			if ($this->inScope(record: $record, scope: $scope) === false) {
 				continue;
 			}
 
-			$markedTs = strtotime($markedAt);
-			if ($markedTs === false) {
-				continue;
-			}
-
-			// Only flip records whose markedAt falls within [dateFrom, dateTo].
-			$markedDay = (int)date('Ymd', $markedTs);
-			if ($markedDay < $fromDay || $markedDay > $toDay) {
-				continue;
-			}
-
-			// A report for part of a day: only the lessons in its hours follow it.
-			if ($hours !== null && $this->inHours(record: $record, hours: $hours) === false) {
-				continue;
-			}
-
-			$this->objectService->saveObject(
-				object: array_merge(
-					$record,
-					[
-						'status' => 'absent-excused',
-						'excuseRequestId' => $requestId,
-					]
-				),
-				options: new ObjectSaveOptions(target: new ObjectFindTarget(
-						register: self::LEARNIQ_REGISTER,
-						schema: self::ATTENDANCE_RECORD_SCHEMA
-					))
-			);
-
+			$this->markExcused(record: $record, requestId: $requestId);
 			$flippedCount++;
-		}//end foreach
+		}
 
 		return $flippedCount;
 	}//end flipRecordsInWindow()
+
+	/**
+	 * The record as an array, whether it came back as an array or an entity.
+	 *
+	 * @param mixed $raw The record as findAll returned it.
+	 *
+	 * @return array<string,mixed>
+	 *
+	 * @spec openspec/changes/retrofit-2026-05-24-annotate-scholiq/tasks.md#task-10
+	 */
+	private function recordArray(mixed $raw): array {
+		if (is_array($raw) === true) {
+			return $raw;
+		}
+
+		return $raw->jsonSerialize();
+	}//end recordArray()
+
+	/**
+	 * Whether a record falls in the approved window and, for a report for part
+	 * of a day, in its lesson hours. A record without a parseable markedAt never does.
+	 *
+	 * @param array<string,mixed> $record The AttendanceRecord.
+	 * @param array<string,mixed> $scope  fromDay and toDay (`Ymd`) and hours (null for whole days).
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/changes/archive/2026-11-24-absence-reports-seen-and-ended/tasks.md#T3
+	 */
+	private function inScope(array $record, array $scope): bool {
+		$markedDay = $this->markedDayOf(record: $record);
+		if ($markedDay < $scope['fromDay'] || $markedDay > $scope['toDay']) {
+			return false;
+		}
+
+		return $scope['hours'] === null || $this->inHours(record: $record, hours: $scope['hours']) === true;
+	}//end inScope()
+
+	/**
+	 * The record's markedAt day as `Ymd`, or 0 when it has none or it does not parse.
+	 *
+	 * @param array<string,mixed> $record The AttendanceRecord.
+	 *
+	 * @return int
+	 *
+	 * @spec openspec/changes/retrofit-2026-05-24-annotate-scholiq/tasks.md#task-10
+	 */
+	private function markedDayOf(array $record): int {
+		$markedTs = strtotime((string)($record['markedAt'] ?? ''));
+		if ($markedTs === false) {
+			return 0;
+		}
+
+		return (int)date('Ymd', $markedTs);
+	}//end markedDayOf()
+
+	/**
+	 * Flip one record to absent-excused, stamped with the originating request.
+	 *
+	 * @param array<string,mixed> $record    The AttendanceRecord.
+	 * @param string              $requestId The approved ExcuseRequest's id.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/retrofit-2026-05-24-annotate-scholiq/tasks.md#task-10
+	 */
+	private function markExcused(array $record, string $requestId): void {
+		$target = new ObjectFindTarget(register: self::LEARNIQ_REGISTER, schema: self::ATTENDANCE_RECORD_SCHEMA);
+		$object = array_merge($record, ['status' => 'absent-excused', 'excuseRequestId' => $requestId]);
+		$this->objectService->saveObject(object: $object, options: new ObjectSaveOptions(target: $target));
+	}//end markExcused()
 
 	/**
 	 * Whether a record's session is one of the report's lesson hours.
@@ -401,16 +436,8 @@ class ExcuseApprovalHandler implements IEventListener {
 	 * @return array<int, array<string, mixed>>
 	 */
 	private function sessionsOf(string $cohortId): array {
-		$rows = $this->objectService->findAll(
-			[
-				'filters' => [
-					'register' => self::LEARNIQ_REGISTER,
-					'schema' => self::SESSION_SCHEMA,
-					'cohortId' => $cohortId,
-				],
-				'limit' => 1000,
-			]
-		);
+		$filters = ['register' => self::LEARNIQ_REGISTER, 'schema' => self::SESSION_SCHEMA, 'cohortId' => $cohortId];
+		$rows = $this->objectService->findAll(['filters' => $filters, 'limit' => 1000]);
 
 		$sessions = [];
 		foreach ($rows as $row) {

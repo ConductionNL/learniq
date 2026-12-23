@@ -119,7 +119,27 @@ class SchoolAdviesVoorlopigRodJob extends ForwardedJob {
 			return;
 		}
 
-		$jobId = $this->integriq->requestJob(
+		$jobId = $this->requestExport(id: $id, advies: $advies);
+
+		$this->objectService->saveObject(
+			object: array_merge($advies, ['voorlopigExchangeJobId' => $jobId]),
+			options: new ObjectSaveOptions(
+				target: new ObjectFindTarget(register: self::LEARNIQ_REGISTER, schema: self::SCHOOL_ADVIES_SCHEMA),
+				uuid: $id
+			)
+		);
+	}//end send()
+
+	/**
+	 * Ask integriq for the ROD export of one advice.
+	 *
+	 * @param string               $id     The SchoolAdvies uuid.
+	 * @param array<string, mixed> $advies The stored advice.
+	 *
+	 * @return string The integriq job id.
+	 */
+	private function requestExport(string $id, array $advies): string {
+		return $this->integriq->requestJob(
 			target: self::ROD_TARGET,
 			direction: 'export',
 			ownerRef: self::SCHOOL_ADVIES_SCHEMA . '/' . $id,
@@ -133,13 +153,5 @@ class SchoolAdviesVoorlopigRodJob extends ForwardedJob {
 			requestedBy: 'system',
 			name: 'ROD voorlopig schooladvies'
 		);
-
-		$this->objectService->saveObject(
-			object: array_merge($advies, ['voorlopigExchangeJobId' => $jobId]),
-			options: new ObjectSaveOptions(
-				target: new ObjectFindTarget(register: self::LEARNIQ_REGISTER, schema: self::SCHOOL_ADVIES_SCHEMA),
-				uuid: $id
-			)
-		);
-	}//end send()
+	}//end requestExport()
 }//end class

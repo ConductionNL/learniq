@@ -69,11 +69,7 @@ class PublicItemDetail {
 			return null;
 		}
 
-		$detail = [
-			'title'    => (string)($item['title'] ?? ''),
-			'facts'    => $this->facts(item: $item),
-			'sections' => [],
-		];
+		$detail = ['title' => (string)($item['title'] ?? ''), 'facts' => $this->facts(item: $item), 'sections' => []];
 
 		$summary = trim((string)($item['summary'] ?? ''));
 		if ($summary !== '') {

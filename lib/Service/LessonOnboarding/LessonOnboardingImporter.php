@@ -506,16 +506,8 @@ class LessonOnboardingImporter implements LessonOnboardingImporterInterface {
 	 */
 	private function nextOrder(string $courseId): int {
 		$highest = 0;
-		$lessons = $this->objectService->findAll(
-			config: [
-				'filters' => [
-					'register' => self::REGISTER,
-					'schema' => 'lesson',
-					'courseId' => $courseId,
-				],
-				'limit' => 1000,
-			]
-		);
+		$filters = ['register' => self::REGISTER, 'schema' => 'lesson', 'courseId' => $courseId];
+		$lessons = $this->objectService->findAll(config: ['filters' => $filters, 'limit' => 1000]);
 		foreach ($lessons as $lesson) {
 			if (is_object($lesson) === true && method_exists($lesson, 'jsonSerialize') === true) {
 				$lesson = $lesson->jsonSerialize();

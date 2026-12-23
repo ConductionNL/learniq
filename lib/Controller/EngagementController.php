@@ -253,16 +253,8 @@ class EngagementController extends Controller {
 	 * @return array<string, mixed>|null The row, or null when the learner has none.
 	 */
 	private function fetchOwnEngagement(string $learnerId): ?array {
-		$rows = $this->objectService->findAll(
-			[
-				'filters' => [
-					'register' => self::LEARNIQ_REGISTER,
-					'schema' => self::LEARNER_ENGAGEMENT_SCHEMA,
-					'learnerId' => $learnerId,
-				],
-				'limit' => 1,
-			]
-		);
+		$filters = ['register' => self::LEARNIQ_REGISTER, 'schema' => self::LEARNER_ENGAGEMENT_SCHEMA, 'learnerId' => $learnerId];
+		$rows = $this->objectService->findAll(['filters' => $filters, 'limit' => 1]);
 
 		$row = ($rows[0] ?? null);
 		if ($row === null) {

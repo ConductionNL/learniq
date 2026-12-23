@@ -206,15 +206,7 @@ class CredentialVerifyController extends Controller {
 		$isExpired = $data['isExpired'] ?? false;
 
 		if ($lifecycle === 'revoked') {
-			return new JSONResponse(
-				[
-					'valid' => false,
-					// The object's own data carries no updatedAt; the revoke is its last
-					// save, which OpenRegister keeps in the metadata (`@self.updated`).
-					'revokedAt' => $data['updatedAt'] ?? ($data['@self']['updated'] ?? null),
-					'revocationReason' => $data['revocationReason'] ?? null,
-				]
-			);
+			return new JSONResponse(self::revokedAnswer(data: $data));
 		}
 
 		if (($data['source'] ?? null) === 'migrated') {
@@ -245,6 +237,23 @@ class CredentialVerifyController extends Controller {
 
 		return new JSONResponse(array_merge($answer, self::namesFor(data: $data, lifecycle: $lifecycle)));
 	}//end verdictFor()
+
+	/**
+	 * The answer for a revoked credential: not valid, when and why.
+	 *
+	 * @param array<string, mixed> $data The credential data.
+	 *
+	 * @return array{valid: false, revokedAt: mixed, revocationReason: mixed}
+	 */
+	private static function revokedAnswer(array $data): array {
+		return [
+			'valid' => false,
+			// The object's own data carries no updatedAt; the revoke is its last
+			// save, which OpenRegister keeps in the metadata (`@self.updated`).
+			'revokedAt' => $data['updatedAt'] ?? ($data['@self']['updated'] ?? null),
+			'revocationReason' => $data['revocationReason'] ?? null,
+		];
+	}//end revokedAnswer()
 
 	/**
 	 * The certificate title and the holder's display name, for a valid or an expired certificate only.

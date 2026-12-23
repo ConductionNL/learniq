@@ -228,33 +228,79 @@ class ReadableCopies implements ReadableCopiesInterface {
 		}
 
 		if ($slug === 'credential') {
-			$copies = new CertificateCopies(
-				rows: fn (string $schema, mixed $id): ?array => $this->read(schema: $schema, id: $id),
-				sessions: fn (string $cohortId): array => $this->sessionsOf(cohortId: $cohortId)
-			);
-
-			return $copies->derive(credential: $row);
+			return $this->credentialCopies(row: $row);
 		}
 
 		if ($slug === 'bpv-hour-week') {
-			$copies = new HourWeekCopies(
-				rows: fn (string $schema, mixed $id): ?array => $this->read(schema: $schema, id: $id),
-				names: fn (?array $profile): ?string => $this->personName(profile: $profile)
-			);
-
-			return $copies->derive(week: $row);
+			return $this->hourWeekCopies(row: $row);
 		}
 
 		if ($slug === 'learner-profile') {
-			$group = new LearnerGroupLabel(objectService: $this->objectService, users: $this->users);
-			return array_merge(
-				['groupLabel' => $group->derive(profile: $row), 'fullName' => $this->personName(profile: $row)],
-				$group->teacher(profile: $row)
-			);
+			return $this->learnerProfileCopies(row: $row);
 		}
 
 		return [];
 	}//end otherCopies()
+
+	/**
+	 * The copies of a credential: its holder, course and renewal.
+	 *
+	 * @param array<string, mixed> $row The credential as it will be stored.
+	 *
+	 * @return array<string, string|null>
+	 *
+	 * @throws \Throwable When OpenRegister cannot be read.
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-certificate-names-its-holder-its-course-and-its-renewal
+	 */
+	private function credentialCopies(array $row): array {
+		$copies = new CertificateCopies(
+			rows: fn (string $schema, mixed $id): ?array => $this->read(schema: $schema, id: $id),
+			sessions: fn (string $cohortId): array => $this->sessionsOf(cohortId: $cohortId)
+		);
+
+		return $copies->derive(credential: $row);
+	}//end credentialCopies()
+
+	/**
+	 * The copies of a BPV hour week.
+	 *
+	 * @param array<string, mixed> $row The hour week as it will be stored.
+	 *
+	 * @return array<string, string|null>
+	 *
+	 * @throws \Throwable When OpenRegister cannot be read.
+	 *
+	 * @spec openspec/specs/bpv/spec.md#requirement-the-trainer-reads-whose-week-it-is
+	 */
+	private function hourWeekCopies(array $row): array {
+		$copies = new HourWeekCopies(
+			rows: fn (string $schema, mixed $id): ?array => $this->read(schema: $schema, id: $id),
+			names: fn (?array $profile): ?string => $this->personName(profile: $profile)
+		);
+
+		return $copies->derive(week: $row);
+	}//end hourWeekCopies()
+
+	/**
+	 * The copies of a learner profile: its group, full name and teacher.
+	 *
+	 * @param array<string, mixed> $row The profile as it will be stored.
+	 *
+	 * @return array<string, string|null>
+	 *
+	 * @throws \Throwable When OpenRegister cannot be read.
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-guardian-menu-lists-each-child-with-its-group-and-teacher
+	 */
+	private function learnerProfileCopies(array $row): array {
+		$group = new LearnerGroupLabel(objectService: $this->objectService, users: $this->users);
+
+		return array_merge(
+			['groupLabel' => $group->derive(profile: $row), 'fullName' => $this->personName(profile: $row)],
+			$group->teacher(profile: $row)
+		);
+	}//end learnerProfileCopies()
 
 	/**
 	 * The participant's name, the course's name and the participant's employer, for an enrolment.

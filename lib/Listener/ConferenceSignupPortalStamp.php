@@ -151,10 +151,7 @@ class ConferenceSignupPortalStamp implements IEventListener {
 		try {
 			$outcome = $this->outcomeFor(payload: $payload);
 		} catch (Throwable $exception) {
-			$this->logger->warning(
-				'[ConferenceSignupPortalStamp] Could not check a portal signup: {msg}',
-				['msg' => $exception->getMessage()]
-			);
+			$this->logger->warning('[ConferenceSignupPortalStamp] Could not check a portal signup: {msg}', ['msg' => $exception->getMessage()]);
 			$outcome = ['refuse' => 'signup-lookup-failed'];
 		}
 

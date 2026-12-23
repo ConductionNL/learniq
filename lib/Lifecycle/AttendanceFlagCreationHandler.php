@@ -238,36 +238,58 @@ class AttendanceFlagCreationHandler implements IEventListener {
 	 * @spec openspec/specs/attendance/spec.md#requirement-an-attendance-flag-outside-the-leerplicht-carries-a-neutral-kind
 	 */
 	private function saveFlag(array $detail, array $onCross): void {
-		$mentorId = $this->resolveMentorId(learnerId: $detail['learnerId']);
+		$flag = $this->flagOf(detail: $detail);
+		$saved = $this->storeFlag(flag: $flag, uuid: null);
+		$this->logCreated(detail: $detail);
 
-		$flag = [
-			'learnerId' => $detail['learnerId'],
-			'attendanceThresholdId' => $detail['thresholdId'],
-			'cohortId' => $detail['cohortId'],
-			'windowStart' => $detail['windowStart'],
-			'windowEnd' => $detail['windowEnd'],
-			'metricValue' => (float)$detail['metricValue'],
-			'breachingRecordIds' => $detail['breachingIds'],
-			'dataExchangeJobId' => null,
-			'mentorId' => $mentorId,
-			'lifecycle' => 'open',
-			'tenant_id' => $detail['tenantId'],
-		];
-
-		$flagKind = self::FLAG_KIND_BY_THRESHOLD_KIND[$detail['thresholdKind']] ?? null;
-		if ($flagKind !== null) {
-			$flag['flagKind'] = $flagKind;
+		$dataExchangeTarget = (string)($onCross['dataExchangeTarget'] ?? '');
+		$savedData = $saved->jsonSerialize();
+		$flagId = (string)($savedData['id'] ?? ($savedData['uuid'] ?? ''));
+		if ($dataExchangeTarget === '') {
+			return;
 		}
 
-		// System context (attendance-flag): the write that crosses the threshold may be a learner's
-		// self check-in or a coordinator's register, and AttendanceFlag create/update is instructors
-		// and compliance officers only.
-		$saved = $this->objectService->saveObject(
+		if ($flagId === '') {
+			$this->logger->warning('[AttendanceFlagCreationHandler] The saved flag has no id, so no exchange job is requested.');
+			return;
+		}
+
+		$jobId = $this->requestExchangeJob(target: $dataExchangeTarget, args: ['flagId' => $flagId, 'tenantId' => (string)$detail['tenantId']]);
+		if ($jobId !== null) {
+			// System context (attendance-flag): as above: the flag update runs in the same crossing.
+			$this->storeFlag(flag: array_merge($flag, ['dataExchangeJobId' => $jobId]), uuid: $flagId);
+		}
+	}//end saveFlag()
+
+	/**
+	 * Save the flag in system context (attendance-flag): the write that crosses the threshold may be a
+	 * learner's self check-in or a coordinator's register, and AttendanceFlag create/update is
+	 * instructors and compliance officers only.
+	 *
+	 * @param array<string,mixed> $flag The flag record.
+	 * @param string|null         $uuid The flag to update, null to create it.
+	 *
+	 * @return mixed What the object service saved.
+	 */
+	private function storeFlag(array $flag, ?string $uuid): mixed {
+		return $this->objectService->saveObject(
 			object: $flag,
-			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: self::LEARNIQ_REGISTER, schema: self::ATTENDANCE_FLAG_SCHEMA)),
+			options: new ObjectSaveOptions(
+				target: new ObjectFindTarget(register: self::LEARNIQ_REGISTER, schema: self::ATTENDANCE_FLAG_SCHEMA),
+				uuid: $uuid
+			),
 			_rbac: false
 		);
+	}//end storeFlag()
 
+	/**
+	 * Log that a flag was created for the crossing.
+	 *
+	 * @param array<string,mixed> $detail Crossing detail from extractCrossingDetail().
+	 *
+	 * @return void
+	 */
+	private function logCreated(array $detail): void {
 		$this->logger->info(
 			'[AttendanceFlagCreationHandler] Created AttendanceFlag for learner {l}, threshold {t}, metric {m}, window {ws}–{we}.',
 			[
@@ -278,35 +300,37 @@ class AttendanceFlagCreationHandler implements IEventListener {
 				'we' => $detail['windowEnd'],
 			]
 		);
+	}//end logCreated()
 
-		$dataExchangeTarget = (string)($onCross['dataExchangeTarget'] ?? '');
-		if ($dataExchangeTarget === '') {
-			return;
+	/**
+	 * The new open flag for a crossing, with the learner's mentor and, for a known threshold kind, its flag kind.
+	 *
+	 * @param array<string,mixed> $detail Crossing detail from extractCrossingDetail().
+	 *
+	 * @return array<string,mixed>
+	 */
+	private function flagOf(array $detail): array {
+		$flag = [
+			'learnerId' => $detail['learnerId'],
+			'attendanceThresholdId' => $detail['thresholdId'],
+			'cohortId' => $detail['cohortId'],
+			'windowStart' => $detail['windowStart'],
+			'windowEnd' => $detail['windowEnd'],
+			'metricValue' => (float)$detail['metricValue'],
+			'breachingRecordIds' => $detail['breachingIds'],
+			'dataExchangeJobId' => null,
+			'mentorId' => $this->resolveMentorId(learnerId: $detail['learnerId']),
+			'lifecycle' => 'open',
+			'tenant_id' => $detail['tenantId'],
+		];
+
+		$flagKind = self::FLAG_KIND_BY_THRESHOLD_KIND[$detail['thresholdKind']] ?? null;
+		if ($flagKind !== null) {
+			$flag['flagKind'] = $flagKind;
 		}
 
-		$savedData = $saved->jsonSerialize();
-		$flagId = (string)($savedData['id'] ?? ($savedData['uuid'] ?? ''));
-		if ($flagId === '') {
-			$this->logger->warning('[AttendanceFlagCreationHandler] The saved flag has no id, so no exchange job is requested.');
-			return;
-		}
-
-		$jobId = $this->requestExchangeJob(target: $dataExchangeTarget, args: ['flagId' => $flagId, 'tenantId' => (string)$detail['tenantId']]);
-		if ($jobId === null) {
-			return;
-		}
-
-		// System context (attendance-flag): as above: the flag update runs in the same crossing.
-		$this->objectService->saveObject(
-			object: array_merge($flag, ['dataExchangeJobId' => $jobId]),
-			options: new ObjectSaveOptions(
-				target: new ObjectFindTarget(register: self::LEARNIQ_REGISTER, schema: self::ATTENDANCE_FLAG_SCHEMA),
-				uuid: $flagId
-			),
-			_rbac: false
-		);
-
-	}//end saveFlag()
+		return $flag;
+	}//end flagOf()
 
 	/**
 	 * Idempotency check: whether an AttendanceFlag already exists for the same
@@ -364,27 +388,9 @@ class AttendanceFlagCreationHandler implements IEventListener {
 	 */
 	private function requestExchangeJob(string $target, array $args): ?string {
 		$flagId = $args['flagId'];
-		$tenantId = $args['tenantId'];
-
-		$mapping = null;
-		if ($target === self::LEERPLICHT_TARGET) {
-			$mapping = self::LEERPLICHT_MAPPING;
-		}
 
 		try {
-			$jobId = $this->integriq->requestJob(
-				target: $target,
-				direction: 'export',
-				ownerRef: self::ATTENDANCE_FLAG_SCHEMA . '/' . $flagId,
-				scope: [
-					'schema' => self::ATTENDANCE_FLAG_SCHEMA,
-					'recordIds' => [$flagId],
-					'tenantId' => $tenantId,
-				],
-				mappingSlug: $mapping,
-				requestedBy: 'system',
-				name: 'Verzuimmelding'
-			);
+			$jobId = $this->postExchangeJob(target: $target, args: $args);
 		} catch (Throwable $exception) {
 			$this->logger->warning(
 				'[AttendanceFlagCreationHandler] No exchange job for flag {id} ({t}): {msg}',
@@ -400,6 +406,37 @@ class AttendanceFlagCreationHandler implements IEventListener {
 
 		return $jobId;
 	}//end requestExchangeJob()
+
+	/**
+	 * Post the flag's export job to integriq; the leerplicht target carries its mapping.
+	 *
+	 * @param string $target The exchange target.
+	 * @param array{flagId: string, tenantId: string} $args The flagId, tenantId.
+	 *
+	 * @return string|null The integriq job id.
+	 *
+	 * @throws Throwable When integriq cannot take the job.
+	 */
+	private function postExchangeJob(string $target, array $args): ?string {
+		$mapping = null;
+		if ($target === self::LEERPLICHT_TARGET) {
+			$mapping = self::LEERPLICHT_MAPPING;
+		}
+
+		return $this->integriq->requestJob(
+			target: $target,
+			direction: 'export',
+			ownerRef: self::ATTENDANCE_FLAG_SCHEMA . '/' . $args['flagId'],
+			scope: [
+				'schema' => self::ATTENDANCE_FLAG_SCHEMA,
+				'recordIds' => [$args['flagId']],
+				'tenantId' => $args['tenantId'],
+			],
+			mappingSlug: $mapping,
+			requestedBy: 'system',
+			name: 'Verzuimmelding'
+		);
+	}//end postExchangeJob()
 
 	/**
 	 * Resolve the learner's mentor from their LearnerProfile.managerId.

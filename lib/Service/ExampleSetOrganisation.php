@@ -31,6 +31,7 @@ declare(strict_types=1);
 namespace OCA\Learniq\Service;
 
 use OCA\OpenRegister\Db\MagicMapper;
+use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Service\OrganisationService;
@@ -197,18 +198,7 @@ class ExampleSetOrganisation {
 			return 'missing';
 		}
 
-		// A row the import left out (a shared code another set holds) is not found.
-		try {
-			$entity = $this->objects->find(
-				id: $uuid,
-				options: new ObjectFindOptions(register: $register, schema: $schema, render: false, audit: false),
-				_rbac: false,
-				_multitenancy: false
-			);
-		} catch (Throwable) {
-			return 'missing';
-		}
-
+		$entity = $this->stored(uuid: $uuid, register: $register, schema: $schema);
 		if ($entity === null) {
 			return 'missing';
 		}
@@ -229,4 +219,27 @@ class ExampleSetOrganisation {
 			return 'failed';
 		}
 	}//end stampOne()
+
+	/**
+	 * The stored row, or null when the import left it out (a shared code
+	 * another set holds) or it cannot be read.
+	 *
+	 * @param string $uuid     The row's uuid.
+	 * @param string $register The row's register.
+	 * @param string $schema   The row's schema.
+	 *
+	 * @return ObjectEntity|null The row.
+	 */
+	private function stored(string $uuid, string $register, string $schema): ?ObjectEntity {
+		try {
+			return $this->objects->find(
+				id: $uuid,
+				options: new ObjectFindOptions(register: $register, schema: $schema, render: false, audit: false),
+				_rbac: false,
+				_multitenancy: false
+			);
+		} catch (Throwable) {
+			return null;
+		}
+	}//end stored()
 }//end class
