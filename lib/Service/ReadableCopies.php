@@ -463,32 +463,16 @@ class ReadableCopies implements ReadableCopiesInterface {
 	}//end assignmentCopies()
 
 	/**
-	 * The names of a sitting's rooms in the sitting's order, joined by a comma, or null.
+	 * The names of the sitting's rooms as one line, or null.
 	 *
-	 * A room that cannot be read, or that has no name, is left out.
-	 *
-	 * @param mixed $roomIds The sitting's room pointers.
+	 * @param mixed $roomIds The sitting's room ids.
 	 *
 	 * @return string|null
-	 *
-	 * @throws \Throwable When OpenRegister cannot be read.
-	 *
-	 * @spec openspec/specs/exam-board/spec.md#requirement-an-assessor-is-linked-to-an-exam-sitting-by-a-record
 	 */
 	private function roomNames(mixed $roomIds): ?string {
-		if (is_array($roomIds) === false) {
-			return null;
-		}
+		$list = new RoomNameList(nameOf: fn (mixed $roomId): ?string => $this->nameOf(schema: 'room', id: $roomId, field: 'name'));
 
-		$names = [];
-		foreach ($roomIds as $roomId) {
-			$name = $this->nameOf(schema: 'room', id: $roomId, field: 'name');
-			if ($name !== null) {
-				$names[] = $name;
-			}
-		}
-
-		return $this->orNull(value: implode(', ', $names));
+		return $list->joined(roomIds: $roomIds);
 	}//end roomNames()
 
 	/**
