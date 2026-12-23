@@ -402,7 +402,26 @@
                 "filters": {
                     "register": "learniq",
                     "schema": "session",
-                    "cohortId": "c-1"
+                    "cohortId": "c-1",
+                    "endsAt": {
+                        "gte": "2026-01-05T07:00:00+00:00"
+                    },
+                    "startsAt": {
+                        "lt": "2026-02-02T07:00:00+00:00"
+                    }
+                },
+                "sort": {
+                    "startsAt": "ASC"
+                }
+            },
+            {
+                "filters": {
+                    "register": "learniq",
+                    "schema": "session",
+                    "cohortId": "c-1",
+                    "changedAt": {
+                        "gte": "<yesterday>"
+                    }
                 },
                 "sort": {
                     "startsAt": "ASC"
@@ -519,7 +538,26 @@
                 "filters": {
                     "register": "learniq",
                     "schema": "session",
-                    "cohortId": "c-1"
+                    "cohortId": "c-1",
+                    "endsAt": {
+                        "gte": "2026-01-05T07:00:00+00:00"
+                    },
+                    "startsAt": {
+                        "lt": "2026-02-02T07:00:00+00:00"
+                    }
+                },
+                "sort": {
+                    "startsAt": "ASC"
+                }
+            },
+            {
+                "filters": {
+                    "register": "learniq",
+                    "schema": "session",
+                    "cohortId": "c-1",
+                    "changedAt": {
+                        "gte": "<yesterday>"
+                    }
                 },
                 "sort": {
                     "startsAt": "ASC"
@@ -573,7 +611,26 @@
                 "filters": {
                     "register": "learniq",
                     "schema": "session",
-                    "cohortId": "c-1"
+                    "cohortId": "c-1",
+                    "endsAt": {
+                        "gte": "2026-01-05T07:00:00+00:00"
+                    },
+                    "startsAt": {
+                        "lt": "2026-02-02T07:00:00+00:00"
+                    }
+                },
+                "sort": {
+                    "startsAt": "ASC"
+                }
+            },
+            {
+                "filters": {
+                    "register": "learniq",
+                    "schema": "session",
+                    "cohortId": "c-1",
+                    "changedAt": {
+                        "gte": "<yesterday>"
+                    }
                 },
                 "sort": {
                     "startsAt": "ASC"
@@ -672,7 +729,26 @@
                 "filters": {
                     "register": "learniq",
                     "schema": "session",
-                    "cohortId": "c-1"
+                    "cohortId": "c-1",
+                    "endsAt": {
+                        "gte": "2026-01-05T07:00:00+00:00"
+                    },
+                    "startsAt": {
+                        "lt": "2026-02-02T07:00:00+00:00"
+                    }
+                },
+                "sort": {
+                    "startsAt": "ASC"
+                }
+            },
+            {
+                "filters": {
+                    "register": "learniq",
+                    "schema": "session",
+                    "cohortId": "c-1",
+                    "changedAt": {
+                        "gte": "<yesterday>"
+                    }
                 },
                 "sort": {
                     "startsAt": "ASC"
@@ -781,7 +857,26 @@
                 "filters": {
                     "register": "learniq",
                     "schema": "session",
-                    "cohortId": "c-1"
+                    "cohortId": "c-1",
+                    "endsAt": {
+                        "gte": "2026-01-05T07:00:00+00:00"
+                    },
+                    "startsAt": {
+                        "lt": "2026-02-02T07:00:00+00:00"
+                    }
+                },
+                "sort": {
+                    "startsAt": "ASC"
+                }
+            },
+            {
+                "filters": {
+                    "register": "learniq",
+                    "schema": "session",
+                    "cohortId": "c-1",
+                    "changedAt": {
+                        "gte": "<yesterday>"
+                    }
                 },
                 "sort": {
                     "startsAt": "ASC"
@@ -835,7 +930,26 @@
                 "filters": {
                     "register": "learniq",
                     "schema": "session",
-                    "cohortId": "c-1"
+                    "cohortId": "c-1",
+                    "endsAt": {
+                        "gte": "2026-01-05T07:00:00+00:00"
+                    },
+                    "startsAt": {
+                        "lt": "2026-02-02T07:00:00+00:00"
+                    }
+                },
+                "sort": {
+                    "startsAt": "ASC"
+                }
+            },
+            {
+                "filters": {
+                    "register": "learniq",
+                    "schema": "session",
+                    "cohortId": "c-1",
+                    "changedAt": {
+                        "gte": "<yesterday>"
+                    }
                 },
                 "sort": {
                     "startsAt": "ASC"

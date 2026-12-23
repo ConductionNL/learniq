@@ -124,6 +124,34 @@ class LocalSessionTimetableSourceTest extends TestCase {
 	}//end testCutsLessonsStartingAtOrAfterTheWindowEnd()
 
 	/**
+	 * A window start becomes an endsAt "gte" filter, so a lesson still running
+	 * into the window stays and one that ended before it is not read; no usable
+	 * start, no filter.
+	 *
+	 * @return void
+	 */
+	public function testCutsLessonsEndedBeforeTheWindowStart(): void {
+		$filters = [];
+		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$objects->method('findAll')->willReturnCallback(
+			static function (array $config) use (&$filters): array {
+				$filters[] = $config['filters'];
+				return [];
+			}
+		);
+		$source = new LocalSessionTimetableSource(objectService: $objects);
+
+		$source->sessionsForCohorts(cohortIds: ['c-1'], from: '2026-12-21T00:00:00+01:00', to: '2026-12-28T00:00:00+01:00');
+		$source->sessionsForCohorts(cohortIds: ['c-2'], from: null, to: '2026-12-28T00:00:00+01:00');
+		$source->sessionsForCohorts(cohortIds: ['c-3'], from: 'not a date', to: null);
+
+		self::assertSame(expected: ['gte' => '2026-12-21T00:00:00+01:00'], actual: $filters[0]['endsAt']);
+		self::assertSame(expected: ['lt' => '2026-12-28T00:00:00+01:00'], actual: $filters[0]['startsAt']);
+		self::assertArrayNotHasKey(key: 'endsAt', array: $filters[1]);
+		self::assertArrayNotHasKey(key: 'endsAt', array: $filters[2]);
+	}//end testCutsLessonsEndedBeforeTheWindowStart()
+
+	/**
 	 * The changed lessons are read by cohort with a changedAt lower bound and no window end.
 	 *
 	 * @return void
