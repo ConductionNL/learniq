@@ -651,6 +651,7 @@ A detail page that declares `config.board` MUST render one tab strip holding the
 - **AND** there is no Volgen pill and no "bewerken" button beside a field
 
 #### Scenario: A page without the board key keeps its own layout
+<!-- @e2e exclude covered by tests/unit-js/boardDetailOptIn.test.mjs 'a detail page without config.board carries none of the board-only keys' (node unit test, npm run test:js-unit) -->
 - **GIVEN** a detail page without `config.board`
 - **WHEN** the board detail pattern is written into the fragments
 - **THEN** the page's widgets, layout and sidebar stay as declared
