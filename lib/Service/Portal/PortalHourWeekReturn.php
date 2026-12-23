@@ -62,19 +62,24 @@ final class PortalHourWeekReturn {
 		$question = $this->text(value: ($body['question'] ?? null));
 		$date = $this->text(value: ($body['returnedDate'] ?? null));
 		if (self::returnIncomplete(question: $question, date: $date, hasDays: $hasDays) === true) {
-			return new PortalOutcome(
-				status: 422,
-				body: ['error' => 'return_needs_day_and_question', 'message' => 'Name the day you have a question about, and write your question.'],
-				reason: 'return-incomplete'
-			);
-		}
-
-		if ($hasDays === false) {
-			return ['days' => null, 'question' => $question, 'date' => ''];
+			return self::incompleteOutcome();
 		}
 
 		return self::returnedDays(days: $days, date: $date, question: $question);
 	}//end returnFor()
+
+	/**
+	 * The refusal for a return that lacks its question or its day.
+	 *
+	 * @return PortalOutcome
+	 */
+	private static function incompleteOutcome(): PortalOutcome {
+		return new PortalOutcome(
+			status: 422,
+			body: ['error' => 'return_needs_day_and_question', 'message' => 'Name the day you have a question about, and write your question.'],
+			reason: 'return-incomplete'
+		);
+	}//end incompleteOutcome()
 
 	/**
 	 * Whether the trainer returns the week: she asked to, or she approves no
@@ -109,13 +114,17 @@ final class PortalHourWeekReturn {
 	 * The return of a week with day lines: the lines with the question on the
 	 * named day, or the refusal when no line holds that day.
 	 *
-	 * @param array<int|string, mixed> $days     The day lines.
+	 * @param mixed                    $days     The day lines, when the week has any.
 	 * @param string                   $date     The day the question is about.
 	 * @param string                   $question The question.
 	 *
 	 * @return array{days: array<int, array<string, mixed>>, question: string, date: string}|PortalOutcome
 	 */
-	private static function returnedDays(array $days, string $date, string $question): array|PortalOutcome {
+	private static function returnedDays(mixed $days, string $date, string $question): array|PortalOutcome {
+		if (is_array($days) === false || $days === []) {
+			return ['days' => null, 'question' => $question, 'date' => ''];
+		}
+
 		$lines = (new HourDayLines())->withQuestion(days: $days, date: $date, question: $question);
 		if ($lines === null) {
 			return new PortalOutcome(
@@ -136,10 +145,11 @@ final class PortalHourWeekReturn {
 	 * @return string
 	 */
 	private function text(mixed $value): string {
-		if (is_string($value) === false) {
-			return '';
+		$text = '';
+		if (is_string($value) === true) {
+			$text = trim($value);
 		}
 
-		return trim($value);
+		return $text;
 	}//end text()
 }//end class

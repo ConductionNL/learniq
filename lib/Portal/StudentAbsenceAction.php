@@ -57,6 +57,18 @@ final class StudentAbsenceAction {
 		'help' => 'Ill and not better yet? Leave it empty and report better later.',
 	];
 
+	private const ACTION = [
+		'id' => 'createExcuseRequest',
+		'type' => 'create',
+		'label' => 'Report an absence',
+		'register' => self::REGISTER,
+		'schema' => 'excuse-request',
+		'scopeField' => 'learnerRef',
+		'scopeClaim' => 'learnerRef',
+		'minTrust' => 'low',
+		'fields' => self::STUDENT_EXCUSE_REQUEST_FIELDS,
+	];
+
 	/**
 	 * She reports herself absent, with the same widgets her guardian gets.
 	 *
@@ -67,22 +79,29 @@ final class StudentAbsenceAction {
 	 * @spec openspec/specs/portal-contribution/spec.md
 	 */
 	public function action(array $reasonKind): array {
+		return self::ACTION + [
+			// A field portaliq is given no label for is drawn under its own
+			// name, so the pupil's form read `dateFrom`, `reason`,
+			// `reasonKind` where her guardian's reads Dutch sentences
+			// (measured on a live instance, pupil-flows.spec.ts). She gets
+			// the same labels and the same widgets, addressed to her.
+			'fieldConfigs' => $this->fieldConfigs(reasonKind: $reasonKind),
+			'submitLabel' => 'Report your absence',
+			'successMessage' => 'The school has your report. You see the decision in the list of absence reports.',
+		];
+	}//end action()
+
+	/**
+	 * The labels and widgets of the absence form's fields.
+	 *
+	 * @param array<string, mixed> $reasonKind The reason-kind field config shared with the guardian's form.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md
+	 */
+	private function fieldConfigs(array $reasonKind): array {
 		return [
-		'id' => 'createExcuseRequest',
-		'type' => 'create',
-		'label' => 'Report an absence',
-		'register' => self::REGISTER,
-		'schema' => 'excuse-request',
-		'scopeField' => 'learnerRef',
-		'scopeClaim' => 'learnerRef',
-		'minTrust' => 'low',
-		'fields' => self::STUDENT_EXCUSE_REQUEST_FIELDS,
-		// A field portaliq is given no label for is drawn under its own
-		// name, so the pupil's form read `dateFrom`, `reason`,
-		// `reasonKind` where her guardian's reads Dutch sentences
-		// (measured on a live instance, pupil-flows.spec.ts). She gets
-		// the same labels and the same widgets, addressed to her.
-		'fieldConfigs' => [
 			'dateFrom' => ['label' => 'First day you are absent', 'required' => true, 'widget' => 'dateChoices', 'dateChoices' => 2],
 			'dateTo' => self::STUDENT_EXCUSE_REQUEST_DATE_TO,
 			'reason' => ['label' => 'Reason', 'required' => true],
@@ -90,9 +109,6 @@ final class StudentAbsenceAction {
 			'attachmentRef' => (new ExcuseAttachmentField())->config(),
 			'fromLessonHour' => ['label' => 'From lesson hour', 'required' => false],
 			'toLessonHour' => ['label' => 'To lesson hour', 'required' => false],
-		],
-		'submitLabel' => 'Report your absence',
-		'successMessage' => 'The school has your report. You see the decision in the list of absence reports.',
 		];
-	}//end action()
+	}//end fieldConfigs()
 }//end class

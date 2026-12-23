@@ -60,14 +60,10 @@ final class RoomNameList {
 			return null;
 		}
 
-		$names = [];
-		foreach ($roomIds as $roomId) {
-			$name = ($this->nameOf)($roomId);
-			if ($name !== null) {
-				$names[] = $name;
-			}
-		}
-
+		$names = array_filter(
+			array_map($this->nameOf, array_values($roomIds)),
+			static fn (?string $name): bool => $name !== null
+		);
 		if ($names === []) {
 			return null;
 		}
