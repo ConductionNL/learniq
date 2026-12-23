@@ -321,28 +321,15 @@ export default {
 					(programme?.requiredCompetencyIds ?? []).filter(Boolean),
 				)
 
-				const [competencies, frameworks, attainmentLists] =
-					await Promise.all([
-						this.fetchCollection('Competency', { _limit: 500 }),
-						this.fetchCollection('competency-framework', {
-							_limit: 200,
-						}),
-						Promise.all(
-							learnerIds.map((learnerId) =>
-								this.fetchCollection('competency-attainment', {
-									learnerId,
-									_limit: 200,
-								}),
-							),
-						),
-					])
+				const { competencies, frameworks, attainments } =
+					await this.fetchCohortGapSources(learnerIds)
 
 				this.cohortRows = cohortSkillsGap({
 					learnerIds,
 					competencies: competencies.filter((c) =>
 						requiredIds.has(c.id ?? c.uuid),
 					),
-					attainments: attainmentLists.flat(),
+					attainments,
 					frameworks,
 				})
 			} catch (err) {
@@ -422,6 +409,29 @@ export default {
 			} finally {
 				this.loading = false
 			}
+		},
+
+		/**
+		 * Load the competencies, frameworks and attainments the cohort view needs.
+		 *
+		 * @param {string[]} learnerIds The cohort's learners.
+		 * @return {Promise<{competencies: object[], frameworks: object[], attainments: object[]}>}
+		 * @spec openspec/specs/competency/spec.md#scenario-a-teacher-opens-the-skills-gap-of-a-class
+		 */
+		async fetchCohortGapSources(learnerIds) {
+			const [competencies, frameworks, attainmentLists] = await Promise.all([
+				this.fetchCollection('Competency', { _limit: 500 }),
+				this.fetchCollection('competency-framework', { _limit: 200 }),
+				Promise.all(
+					learnerIds.map((learnerId) =>
+						this.fetchCollection('competency-attainment', {
+							learnerId,
+							_limit: 200,
+						}),
+					),
+				),
+			])
+			return { competencies, frameworks, attainments: attainmentLists.flat() }
 		},
 
 		/**
