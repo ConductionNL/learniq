@@ -184,12 +184,7 @@ class TimetableController extends Controller {
 			);
 		}
 
-		if (($to === null || trim($to) === '') && ($from === null || trim($from) === '')) {
-			[$from] = $this->projector->resolveWindow(from: null, to: null);
-			$to = gmdate(DATE_ATOM, ((int)strtotime($from) + (56 * 86400)));
-		}
-
-		[$windowFrom, $windowTo] = $this->projector->resolveWindow(from: $from, to: $to);
+		[$windowFrom, $windowTo] = $this->cohortWindow(from: $from, to: $to);
 		$source = $this->sources->current();
 
 		try {
@@ -209,6 +204,23 @@ class TimetableController extends Controller {
 			statusCode: Http::STATUS_OK
 		);
 	}//end cohort()
+
+	/**
+	 * The window a cohort read covers: the asked one, or eight weeks from now when none is asked.
+	 *
+	 * @param string|null $from Inclusive ISO 8601 window start (optional).
+	 * @param string|null $to   Exclusive ISO 8601 window end (optional).
+	 *
+	 * @return array{0: string, 1: string}
+	 */
+	private function cohortWindow(?string $from, ?string $to): array {
+		if (($to === null || trim($to) === '') && ($from === null || trim($from) === '')) {
+			[$from] = $this->projector->resolveWindow(from: null, to: null);
+			$to = gmdate(DATE_ATOM, ((int)strtotime($from) + (56 * 86400)));
+		}
+
+		return $this->projector->resolveWindow(from: $from, to: $to);
+	}//end cohortWindow()
 
 	/**
 	 * The groups the caller is the mentor of, for the Mentor class scope of My timetable.

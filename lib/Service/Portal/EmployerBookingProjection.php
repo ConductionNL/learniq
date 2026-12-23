@@ -84,47 +84,79 @@ class EmployerBookingProjection implements EmployerBookingProjectionInterface {
 
 		$cohort = ($this->one(schema: 'cohort', id: (string)($booking['cohortId'] ?? '')) ?? []);
 		$courseId = (string)($booking['courseId'] ?? ($cohort['courseId'] ?? ''));
-		$course = ($this->one(schema: 'course', id: $courseId) ?? []);
-		$sessions = $this->many(schema: 'session', filters: ['cohortId' => (string)($booking['cohortId'] ?? '')]);
+		$participants = $this->participantsOf(bookingId: $bookingId);
+		$facts = (new EmployerBookingFacts())->derive(
+			booking: $booking,
+			course: ($this->one(schema: 'course', id: $courseId) ?? []),
+			sessions: $this->many(schema: 'session', filters: ['cohortId' => (string)($booking['cohortId'] ?? '')]),
+			participants: $participants,
+			renewed: $this->renewedOf(participants: $participants),
+			context: ['trainerName' => $this->trainerName(cohort: $cohort), 'placeLabel' => $this->placeLabel(cohort: $cohort)],
+			today: $this->today()
+		);
+		$this->saveEnrolments(participants: $participants, facts: $facts['enrolments']);
+
+		// A booking without a course of its own takes the cohort's.
+		$fields = array_merge($facts['booking'], array_filter(['courseId' => $courseId], 'strlen'));
+		return $this->saveWhenMoved(schema: 'course-booking', row: $booking, fields: $fields);
+	}//end project()
+
+	/**
+	 * The booking's enrolments, each with its learner profile.
+	 *
+	 * @param string $bookingId The booking's uuid.
+	 *
+	 * @return list<array{enrolment: array<string, mixed>, profile: array<string, mixed>}>
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-booking-tells-the-employer-what-still-waits-for-her
+	 */
+	private function participantsOf(string $bookingId): array {
 		$participants = [];
-		$enrolmentIds = [];
 		foreach ($this->many(schema: 'enrolment', filters: ['bookingRef' => $bookingId]) as $enrolment) {
-			$participants[] = [
-				'enrolment' => $enrolment,
-				'profile' => ($this->one(schema: 'learner-profile', id: (string)($enrolment['learnerRef'] ?? '')) ?? []),
-			];
-			$enrolmentIds[] = (string)($enrolment['id'] ?? '');
+			$profile = $this->one(schema: 'learner-profile', id: (string)($enrolment['learnerRef'] ?? ''));
+			$participants[] = ['enrolment' => $enrolment, 'profile' => ($profile ?? [])];
 		}
 
+		return $participants;
+	}//end participantsOf()
+
+	/**
+	 * The credentials a participant's enrolment renews, by enrolment id.
+	 *
+	 * @param list<array{enrolment: array<string, mixed>, profile: array<string, mixed>}> $participants The participants.
+	 *
+	 * @return array<string, array<string, mixed>>
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-booking-tells-the-employer-what-still-waits-for-her
+	 */
+	private function renewedOf(array $participants): array {
 		$renewed = [];
-		foreach ($enrolmentIds as $enrolmentId) {
+		foreach (array_column($participants, 'enrolment') as $enrolment) {
+			$enrolmentId = (string)($enrolment['id'] ?? '');
 			foreach ($this->many(schema: 'credential', filters: ['renewalEnrolmentId' => $enrolmentId]) as $credential) {
 				$renewed[$enrolmentId] = $credential;
 			}
 		}
 
-		$facts = (new EmployerBookingFacts())->derive(
-			booking: $booking,
-			course: $course,
-			sessions: $sessions,
-			participants: $participants,
-			renewed: $renewed,
-			context: ['trainerName' => $this->trainerName(cohort: $cohort), 'placeLabel' => $this->placeLabel(cohort: $cohort)],
-			today: $this->today()
-		);
+		return $renewed;
+	}//end renewedOf()
 
-		foreach ($participants as $row) {
-			$id = (string)($row['enrolment']['id'] ?? '');
-			$this->saveWhenMoved(schema: 'enrolment', row: $row['enrolment'], fields: ($facts['enrolments'][$id] ?? []));
+	/**
+	 * Store each participant's enrolment when its derived fields moved.
+	 *
+	 * @param list<array{enrolment: array<string, mixed>, profile: array<string, mixed>}> $participants The participants.
+	 * @param array<string, array<string, mixed>>                                         $facts        The derived fields by enrolment id.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-booking-tells-the-employer-what-still-waits-for-her
+	 */
+	private function saveEnrolments(array $participants, array $facts): void {
+		foreach (array_column($participants, 'enrolment') as $enrolment) {
+			$fields = ($facts[(string)($enrolment['id'] ?? '')] ?? []);
+			$this->saveWhenMoved(schema: 'enrolment', row: $enrolment, fields: $fields);
 		}
-
-		$fields = $facts['booking'];
-		if ($courseId !== '') {
-			$fields['courseId'] = $courseId;
-		}
-
-		return $this->saveWhenMoved(schema: 'course-booking', row: $booking, fields: $fields);
-	}//end project()
+	}//end saveEnrolments()
 
 	/**
 	 * Today, from the time factory, or the clock when there is none.

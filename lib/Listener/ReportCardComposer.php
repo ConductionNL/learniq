@@ -169,50 +169,31 @@ class ReportCardComposer implements IEventListener {
 			return;
 		}
 
-		$curriculumPlanIds = $this->stringList(value: $period['curriculumPlanIds'] ?? []);
 		$cohortIds = $this->stringList(value: $period['cohortIds'] ?? []);
-		$startDate = (string)($period['startDate'] ?? '');
-		$endDate = (string)($period['endDate'] ?? '');
 		$attendanceIncluded = ($period['attendanceIncluded'] ?? true) === true;
-		$tenantId = (string)($period['tenant_id'] ?? '');
-
+		$curriculumPlanIds = $this->stringList(value: $period['curriculumPlanIds'] ?? []);
 		$qualifyingPlanIds = $this->qualifyingCurriculumPlanIds(curriculumPlanIds: $curriculumPlanIds, periodCode: $periodCode);
 
 		[$learnerCohortMap, $learnerIds, $cohortTemplateMap] = $this->resolveLearnersByCohort(cohortIds: $cohortIds);
 
 		$sessionIds = [];
 		if ($attendanceIncluded === true) {
-			$sessionIds = $this->attendance->fetchWindowSessionIds(cohortIds: $cohortIds, startDate: $startDate, endDate: $endDate);
+			$startDate = (string)($period['startDate'] ?? '');
+			$sessionIds = $this->attendance->fetchWindowSessionIds(cohortIds: $cohortIds, startDate: $startDate, endDate: (string)($period['endDate'] ?? ''));
 		}
 
-		$createdCount = 0;
-
-		$context = [
-			'periodId' => $periodId,
-			'periodCode' => $periodCode,
-			'qualifyingPlanIds' => $qualifyingPlanIds,
-			'attendanceIncluded' => $attendanceIncluded,
-			'sessionIds' => $sessionIds,
-			'tenantId' => $tenantId,
-		];
+		$context = ['periodId' => $periodId, 'periodCode' => $periodCode, 'qualifyingPlanIds' => $qualifyingPlanIds];
+		$context += ['attendanceIncluded' => $attendanceIncluded, 'sessionIds' => $sessionIds, 'tenantId' => (string)($period['tenant_id'] ?? '')];
+		$target = new ObjectFindTarget(register: self::LEARNIQ_REGISTER, schema: self::REPORT_CARD_SCHEMA);
 		foreach ($learnerIds as $learnerId) {
 			$cohortId = $learnerCohortMap[$learnerId] ?? null;
-			$reportCard = $this->composeCard(
-				learnerId: $learnerId,
-				context: $context + ['cohortId' => $cohortId, 'templateId' => $cohortTemplateMap[$cohortId] ?? null]
-			);
-
-			$this->objectService->saveObject(
-				object: $reportCard,
-				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: self::LEARNIQ_REGISTER, schema: self::REPORT_CARD_SCHEMA))
-			);
-			$createdCount++;
+			$learnerContext = $context + ['cohortId' => $cohortId, 'templateId' => $cohortTemplateMap[$cohortId] ?? null];
+			$reportCard = $this->composeCard(learnerId: $learnerId, context: $learnerContext);
+			$this->objectService->saveObject(object: $reportCard, options: new ObjectSaveOptions(target: $target));
 		}
 
-		$this->logger->info(
-			'[ReportCardComposer] ReportPeriod {period}: {count} ReportCard(s) composed.',
-			['period' => $periodId, 'count' => $createdCount]
-		);
+		$logContext = ['period' => $periodId, 'count' => count($learnerIds)];
+		$this->logger->info('[ReportCardComposer] ReportPeriod {period}: {count} ReportCard(s) composed.', $logContext);
 
 	}//end composeForPeriod()
 
@@ -505,17 +486,13 @@ class ReportCardComposer implements IEventListener {
 	 * @return array<string,mixed>
 	 */
 	private function planFinalGrade(string $learnerId, mixed $curriculumPlanId): array {
-		$finalGrades = $this->objectService->findAll(
-			[
-				'filters' => [
-					'register' => self::LEARNIQ_REGISTER,
-					'schema' => self::FINAL_GRADE_SCHEMA,
-					'learnerId' => $learnerId,
-					'curriculumPlanId' => $curriculumPlanId,
-				],
-				'limit' => 1,
-			]
-		);
+		$filters = [
+			'register' => self::LEARNIQ_REGISTER,
+			'schema' => self::FINAL_GRADE_SCHEMA,
+			'learnerId' => $learnerId,
+			'curriculumPlanId' => $curriculumPlanId,
+		];
+		$finalGrades = $this->objectService->findAll(['filters' => $filters, 'limit' => 1]);
 
 		$finalGrade = [];
 		if (empty($finalGrades) === false) {

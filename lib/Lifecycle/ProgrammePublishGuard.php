@@ -121,25 +121,7 @@ class ProgrammePublishGuard implements LifecycleGuardInterface {
 			return false;
 		}
 
-		// H1: scope CurriculumPlan lookup to the same tenant.
-		$planFilters = ['lifecycle' => 'published'];
-		if ($tenantId !== '') {
-			$planFilters['tenant_id'] = $tenantId;
-		}
-
-		$plans = $this->objectService->findAll(
-			[
-				'ids' => [$curriculumPlanId],
-				'filters' => array_merge(
-					$planFilters,
-					[
-						'register' => self::LEARNIQ_REGISTER,
-						'schema' => 'curriculum-plan',
-					]
-				),
-				'limit' => 1,
-			]
-		);
+		$plans = $this->publishedPlans(curriculumPlanId: $curriculumPlanId, tenantId: (string)$tenantId);
 
 		if (empty($plans) === true) {
 			$this->logger->info(
@@ -164,4 +146,34 @@ class ProgrammePublishGuard implements LifecycleGuardInterface {
 
 		return true;
 	}//end allows()
+
+	/**
+	 * The published CurriculumPlan with this id, at most one, in the same tenant when it is known.
+	 *
+	 * @param mixed  $curriculumPlanId The plan id from the Programme.
+	 * @param string $tenantId         The Programme's tenant, or ''.
+	 *
+	 * @return array<int, mixed>
+	 */
+	private function publishedPlans(mixed $curriculumPlanId, string $tenantId): array {
+		// H1: scope CurriculumPlan lookup to the same tenant.
+		$planFilters = ['lifecycle' => 'published'];
+		if ($tenantId !== '') {
+			$planFilters['tenant_id'] = $tenantId;
+		}
+
+		return $this->objectService->findAll(
+			[
+				'ids' => [$curriculumPlanId],
+				'filters' => array_merge(
+					$planFilters,
+					[
+						'register' => self::LEARNIQ_REGISTER,
+						'schema' => 'curriculum-plan',
+					]
+				),
+				'limit' => 1,
+			]
+		);
+	}//end publishedPlans()
 }//end class

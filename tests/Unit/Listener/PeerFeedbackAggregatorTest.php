@@ -95,7 +95,8 @@ class PeerFeedbackAggregatorTest extends TestCase {
 
 		$objectService->method('findAll')->willReturnCallback(
 			function (array $config) use ($releasedReviews, $existingSummary) {
-				if (($config['filters']['schema'] ?? '') === 'peer-review') {
+				// Only released reviews are read, for the one submission.
+				if (($config['filters']['schema'] ?? '') === 'peer-review' && ($config['filters']['lifecycle'] ?? '') === 'released') {
 					return $releasedReviews;
 				}
 

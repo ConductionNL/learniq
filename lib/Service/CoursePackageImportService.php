@@ -98,16 +98,7 @@ class CoursePackageImportService implements CoursePackageImportServiceInterface 
 		try {
 			$format = $this->detectFormat(packagePath: $packagePath, sourceFilename: $sourceFilename);
 			if ($format === null) {
-				return $this->output->reporter->persistReport(
-					origin: $origin,
-					outcome: new ImportReportOutcome(
-						sourceFormat: self::FORMAT_COMMON_CARTRIDGE,
-						courseId: null,
-						entries: [],
-						errorMessage: 'Archive is not a recognised IMS Common Cartridge (ZIP), SCORM 1.2 or 2004 (ZIP), '
-							. 'Moodle backup (.mbz / gzipped tar), or scholiq-native JSON package.',
-					),
-				);
+				return $this->unrecognised(origin: $origin);
 			}
 
 			// The scholiq-native JSON format is a single file, not an archive to
@@ -134,6 +125,26 @@ class CoursePackageImportService implements CoursePackageImportServiceInterface 
 			$this->output->fileWriter->removeDirectory(dir: $tmpDir);
 		}//end try
 	}//end import()
+
+	/**
+	 * The failed import report for an archive in no format this service reads.
+	 *
+	 * @param ImportOrigin $origin Where the package came from.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function unrecognised(ImportOrigin $origin): array {
+		return $this->output->reporter->persistReport(
+			origin: $origin,
+			outcome: new ImportReportOutcome(
+				sourceFormat: self::FORMAT_COMMON_CARTRIDGE,
+				courseId: null,
+				entries: [],
+				errorMessage: 'Archive is not a recognised IMS Common Cartridge (ZIP), SCORM 1.2 or 2004 (ZIP), '
+					. 'Moodle backup (.mbz / gzipped tar), or scholiq-native JSON package.',
+			),
+		);
+	}//end unrecognised()
 
 	/**
 	 * The SCORM importer when a zip read as Common Cartridge is a SCORM package, else null.

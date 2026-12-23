@@ -215,16 +215,10 @@ class ExamSittingOverview implements ExamSittingOverviewInterface {
 					continue;
 				}
 
-				$entry = ($byLearner[$learner] ?? ['learnerId' => $learner, 'extraTimePercent' => 0, 'separateRoom' => false]);
-				if (($row['accommodationKind'] ?? '') === 'extra-time-percentage') {
-					$entry['extraTimePercent'] = max($entry['extraTimePercent'], (int)($row['value'] ?? 0));
-				}
-
-				if (($row['accommodationKind'] ?? '') === 'separate-room') {
-					$entry['separateRoom'] = true;
-				}
-
-				$byLearner[$learner] = $entry;
+				$byLearner[$learner] = self::withAccommodation(
+					entry: ($byLearner[$learner] ?? ['learnerId' => $learner, 'extraTimePercent' => 0, 'separateRoom' => false]),
+					row: $row
+				);
 			}
 		}//end foreach
 
@@ -242,6 +236,28 @@ class ExamSittingOverview implements ExamSittingOverviewInterface {
 			)
 		);
 	}//end accommodations()
+
+	/**
+	 * A learner's accommodation entry with one more accommodation row applied:
+	 * the largest extra-time percentage wins, a separate room sticks.
+	 *
+	 * @param array{learnerId: string, extraTimePercent: int, separateRoom: bool} $entry The entry so far.
+	 * @param array<string, mixed>                                                $row   The accommodation row.
+	 *
+	 * @return array{learnerId: string, extraTimePercent: int, separateRoom: bool} The entry.
+	 */
+	private static function withAccommodation(array $entry, array $row): array {
+		$kind = ($row['accommodationKind'] ?? '');
+		if ($kind === 'extra-time-percentage') {
+			$entry['extraTimePercent'] = max($entry['extraTimePercent'], (int)($row['value'] ?? 0));
+		}
+
+		if ($kind === 'separate-room') {
+			$entry['separateRoom'] = true;
+		}
+
+		return $entry;
+	}//end withAccommodation()
 
 	/**
 	 * The end time with extra time applied, rounded up to the minute.

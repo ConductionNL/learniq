@@ -135,23 +135,7 @@ class BackfillExcuseRequestTeachers implements IRepairStep {
 				return null;
 			}
 
-			// The row as read carries OpenRegister's `@self` block. Saving it
-			// back makes OpenRegister check the acting user may use the row's
-			// folder, which a session-less step never may (a portal report
-			// with an attachment then fails with "Access to folder denied").
-			// The stored metadata stays on the object either way.
-			$object = array_merge($row, ['teacherIds' => $derived]);
-			unset($object['@self']);
-
-			$this->objectService->saveObject(
-				object: $object,
-				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: self::LEARNIQ_REGISTER, schema: self::EXCUSE_SCHEMA),
-					uuid: $uuid
-				),
-				_rbac: false,
-				_multitenancy: false
-			);
+			$this->save(row: $row, uuid: $uuid, teacherIds: $derived);
 		} catch (Throwable $exception) {
 			$this->logger->warning(
 				'[BackfillExcuseRequestTeachers] Could not stamp absence report {id}: {msg}',
@@ -162,6 +146,36 @@ class BackfillExcuseRequestTeachers implements IRepairStep {
 
 		return 'stamped';
 	}//end stampRow()
+
+	/**
+	 * Save the row with its derived teachers.
+	 *
+	 * The row as read carries OpenRegister's `@self` block. Saving it back
+	 * makes OpenRegister check the acting user may use the row's folder,
+	 * which a session-less step never may (a portal report with an
+	 * attachment then fails with "Access to folder denied"). The stored
+	 * metadata stays on the object either way.
+	 *
+	 * @param array<string, mixed> $row        The ExcuseRequest.
+	 * @param string               $uuid       Its uuid.
+	 * @param array<int, string>   $teacherIds The derived teacher ids.
+	 *
+	 * @return void
+	 */
+	private function save(array $row, string $uuid, array $teacherIds): void {
+		$object = array_merge($row, ['teacherIds' => $teacherIds]);
+		unset($object['@self']);
+
+		$this->objectService->saveObject(
+			object: $object,
+			options: new ObjectSaveOptions(
+				target: new ObjectFindTarget(register: self::LEARNIQ_REGISTER, schema: self::EXCUSE_SCHEMA),
+				uuid: $uuid
+			),
+			_rbac: false,
+			_multitenancy: false
+		);
+	}//end save()
 
 	/**
 	 * The teacher ids the row carries now, as non-empty strings.

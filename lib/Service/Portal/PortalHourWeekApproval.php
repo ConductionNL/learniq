@@ -124,39 +124,18 @@ class PortalHourWeekApproval implements PortalHourWeekApprovalInterface {
 		}
 
 		try {
-			$checked = $this->checkedWeek(weekId: $weekId, trainerRef: $trainerRef);
-			if ($checked['refusal'] !== null) {
-				return $checked['refusal'];
-			}
-
-			$return = $this->returnOf(week: $checked['week'], body: $body);
-			if ($return instanceof PortalOutcome) {
-				return $return;
-			}
-
-			$saved = $this->objectService->saveObject(
-				object: $this->stamped(
-					week: $checked['week'],
-					trainerRef: $trainerRef,
-					// The trainer as she signs the message: her record and her placement's company.
-					trainer: ($checked['trainer'] + ['trainingCompanyName' => (string)($checked['placement']['trainingCompanyName'] ?? '')]),
-					assurance: $assurance,
-					body: $body,
-					return: $return
-				),
-				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: self::REGISTER, schema: self::WEEK_SCHEMA)),
-				_rbac: false,
-				_multitenancy: false
-			);
+			$row = $this->approveChecked(request: ['trainerRef' => $trainerRef, 'weekId' => $weekId, 'assurance' => $assurance], body: $body);
 		} catch (Throwable $exception) {
 			$this->logger->error(
 				'[PortalHourWeekApproval] A week of hours could not be approved: {msg}',
 				['msg' => $exception->getMessage(), 'exception' => $exception]
 			);
 			return new PortalOutcome(status: 502, body: ['error' => 'downstream_error'], reason: 'downstream');
-		}//end try
+		}
 
-		$row = $this->toRow(object: $saved);
+		if ($row instanceof PortalOutcome) {
+			return $row;
+		}
 
 		return new PortalOutcome(
 			status: 200,
@@ -168,6 +147,61 @@ class PortalHourWeekApproval implements PortalHourWeekApprovalInterface {
 			]
 		);
 	}//end approve()
+
+	/**
+	 * Check the week against the trainer and store it approved, or returned with the days to correct.
+	 *
+	 * @param array<string, string> $request trainerRef, weekId and assurance.
+	 * @param array<string, mixed>  $body    What the form sent.
+	 *
+	 * @return PortalOutcome|array<string, mixed> The refusal, or the stored week as a row.
+	 *
+	 * @throws Throwable When OpenRegister cannot be read or written.
+	 *
+	 * @spec openspec/specs/bpv/spec.md#requirement-a-week-of-bpv-hours-is-a-record-of-its-own
+	 */
+	private function approveChecked(array $request, array $body): PortalOutcome|array {
+		$checked = $this->checkedWeek(weekId: $request['weekId'], trainerRef: $request['trainerRef']);
+		if ($checked['refusal'] !== null) {
+			return $checked['refusal'];
+		}
+
+		$return = $this->returnOf(week: $checked['week'], body: $body);
+		if ($return instanceof PortalOutcome) {
+			return $return;
+		}
+
+		$saved = $this->saveStamped(checked: $checked, job: $request + ['body' => $body, 'return' => $return]);
+		return $this->toRow(object: $saved);
+	}//end approveChecked()
+
+	/**
+	 * Store the checked week stamped with the trainer's approval (or return).
+	 *
+	 * @param array<string, mixed> $checked The week, the trainer and the placement.
+	 * @param array<string, mixed> $job     trainerRef, assurance, the form body and the return (or null).
+	 *
+	 * @return mixed The saved object.
+	 *
+	 * @throws Throwable When OpenRegister cannot be written.
+	 *
+	 * @spec openspec/specs/bpv/spec.md#requirement-a-week-of-bpv-hours-is-a-record-of-its-own
+	 */
+	private function saveStamped(array $checked, array $job): mixed {
+		// The trainer as she signs the message: her record and her placement's company.
+		$trainer = $checked['trainer'] + ['trainingCompanyName' => (string)($checked['placement']['trainingCompanyName'] ?? '')];
+		$object = $this->stamped(
+			week: $checked['week'],
+			trainerRef: $job['trainerRef'],
+			trainer: $trainer,
+			assurance: $job['assurance'],
+			body: $job['body'],
+			return: $job['return']
+		);
+		$options = new ObjectSaveOptions(target: new ObjectFindTarget(register: self::REGISTER, schema: self::WEEK_SCHEMA));
+
+		return $this->objectService->saveObject(object: $object, options: $options, _rbac: false, _multitenancy: false);
+	}//end saveStamped()
 
 	/**
 	 * Why the request is refused before any read: assurance below the floor, or an incomplete request.

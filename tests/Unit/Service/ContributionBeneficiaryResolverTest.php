@@ -61,4 +61,23 @@ class ContributionBeneficiaryResolverTest extends TestCase {
 
 		self::assertSame('vera', (new ContributionBeneficiaryResolver(objectService: $objects))->learnerIdOf(request: ['beneficiary' => ['id' => 'p-1', 'register' => 'learniq', 'schema' => 'Learner-Profile']]));
 	}//end testALearnerProfileIsReadForItsUser()
+
+	/**
+	 * A profile without a user id (missing or empty) names no learner.
+	 *
+	 * @return void
+	 */
+	public function testAProfileWithoutAUserNamesNoLearner(): void {
+		$objects = $this->createMock(ObjectService::class);
+		$objects->method('find')->willReturnOnConsecutiveCalls(
+			OrEntityFactory::make(['id' => 'p-1', 'ncUserId' => ''], 'learner-profile'),
+			OrEntityFactory::make(['id' => 'p-2'], 'learner-profile'),
+			null
+		);
+		$resolver = new ContributionBeneficiaryResolver(objectService: $objects);
+
+		foreach (['p-1', 'p-2', 'p-3'] as $id) {
+			self::assertNull($resolver->learnerIdOf(request: ['beneficiary' => ['id' => $id, 'schema' => 'LearnerProfile']]), $id);
+		}
+	}//end testAProfileWithoutAUserNamesNoLearner()
 }//end class

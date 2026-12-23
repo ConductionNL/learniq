@@ -107,6 +107,35 @@ class ParentLeaveRequests {
 	];
 
 	/**
+	 * The form configuration of the leave request's fields.
+	 *
+	 * @var array<string, array<string, mixed>>
+	 */
+	private const FIELD_CONFIGS = [
+		'learnerRef' => ['label' => 'Child', 'required' => true, 'widget' => 'choices'],
+		'dateFrom' => ['label' => 'First day of leave', 'required' => true],
+		'dateTo' => ['label' => 'Last day of leave', 'required' => true, 'requiredMessage' => 'Choose the last day of the leave.'],
+		'kind' => [
+			'label' => 'What is the leave for?',
+			'required' => true,
+			'valueLabels' => PortalValueLabels::LEAVE_KIND,
+			'widget' => 'choices',
+		],
+		'reason' => ['label' => 'Explain your request', 'required' => true],
+		'attachmentRef' => ['label' => 'Attachment (for example an invitation)', 'required' => false],
+	];
+
+	/**
+	 * What the guardian reads once the request is sent.
+	 *
+	 * @var array<string, string>
+	 */
+	private const CONFIRMATION = [
+		'title' => 'Your request has been sent',
+		'body' => 'The head of the school decides within five school days. Above ten school days the attendance officer decides.',
+	];
+
+	/**
 	 * The columns of her list.
 	 *
 	 * @var array<int, array<string, mixed>>
@@ -161,25 +190,10 @@ class ParentLeaveRequests {
 			// LeaveRequestPortalStamp checks it again.
 			'crossRefs' => ['learnerRef' => $children->childCrossRef()],
 			'optionsProviders' => ['learnerRef' => $children->childOptions()],
-			'fieldConfigs' => [
-				'learnerRef' => ['label' => 'Child', 'required' => true, 'widget' => 'choices'],
-				'dateFrom' => ['label' => 'First day of leave', 'required' => true],
-				'dateTo' => ['label' => 'Last day of leave', 'required' => true, 'requiredMessage' => 'Choose the last day of the leave.'],
-				'kind' => [
-					'label' => 'What is the leave for?',
-					'required' => true,
-					'valueLabels' => PortalValueLabels::LEAVE_KIND,
-					'widget' => 'choices',
-				],
-				'reason' => ['label' => 'Explain your request', 'required' => true],
-				'attachmentRef' => ['label' => 'Attachment (for example an invitation)', 'required' => false],
-			],
+			'fieldConfigs' => self::FIELD_CONFIGS,
 			'submitLabel' => 'Send the request',
 			'successMessage' => 'The school has your request. You read the decision in the list of leave requests.',
-			'confirmation' => [
-				'title' => 'Your request has been sent',
-				'body' => 'The head of the school decides within five school days. Above ten school days the attendance officer decides.',
-			],
+			'confirmation' => self::CONFIRMATION,
 		];
 	}//end action()
 
@@ -193,17 +207,7 @@ class ParentLeaveRequests {
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-guardian-asks-leave-for-her-own-child-and-sees-the-decision
 	 */
 	public function collections(array $childJoin): array {
-		$own = [
-			'register' => self::REGISTER,
-			'schema' => self::SCHEMA,
-			'scopeField' => 'learnerRef',
-			'scopeClaim' => 'guardianRef',
-			'via' => $childJoin,
-			'groupByField' => 'learnerRef',
-			'minTrust' => 'substantial',
-			'fields' => self::READ_FIELDS,
-			'columns' => self::COLUMNS,
-		];
+		$own = self::ownRows(childJoin: $childJoin);
 
 		return [
 			array_merge(
@@ -228,6 +232,29 @@ class ParentLeaveRequests {
 			),
 		];
 	}//end collections()
+
+	/**
+	 * What both collections share: the guardian's own children's leave requests.
+	 *
+	 * @param array<string, mixed> $childJoin The join from a guardian to her children.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-guardian-asks-leave-for-her-own-child-and-sees-the-decision
+	 */
+	private static function ownRows(array $childJoin): array {
+		return [
+			'register' => self::REGISTER,
+			'schema' => self::SCHEMA,
+			'scopeField' => 'learnerRef',
+			'scopeClaim' => 'guardianRef',
+			'via' => $childJoin,
+			'groupByField' => 'learnerRef',
+			'minTrust' => 'substantial',
+			'fields' => self::READ_FIELDS,
+			'columns' => self::COLUMNS,
+		];
+	}//end ownRows()
 
 	/**
 	 * "Verlof": the form, then her requests as rows with the state and the school's explanation.

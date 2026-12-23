@@ -94,18 +94,7 @@ class RollCallService implements RollCallServiceInterface {
 		$today = $this->access->today(zone: $zone);
 		$date = $this->validDate(date: ($date ?? $today));
 		$cohorts = $this->access->cohortsFor(user: $user);
-		$register = [
-			'date' => $date,
-			'today' => $today,
-			'cohorts' => array_map(fn (array $cohort): array => ['id' => $this->idOf(row: $cohort), 'name' => (string)($cohort['name'] ?? '')], $cohorts),
-			'cohortId' => null,
-			'cohortName' => '',
-			'sessions' => [],
-			'sessionId' => null,
-			'editable' => false,
-			'locked' => '',
-			'pupils' => [],
-		];
+		$register = $this->emptyRegister(date: $date, today: $today, cohorts: $cohorts);
 		if ($cohorts === []) {
 			return $register;
 		}
@@ -129,6 +118,30 @@ class RollCallService implements RollCallServiceInterface {
 			]
 		);
 	}//end open()
+
+	/**
+	 * The register before a group is chosen: the day, today and the groups the caller may open.
+	 *
+	 * @param string                           $date    The register day.
+	 * @param string                           $today   Today.
+	 * @param array<int, array<string, mixed>> $cohorts The groups the caller may open.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function emptyRegister(string $date, string $today, array $cohorts): array {
+		return [
+			'date' => $date,
+			'today' => $today,
+			'cohorts' => array_map(fn (array $cohort): array => ['id' => $this->idOf(row: $cohort), 'name' => (string)($cohort['name'] ?? '')], $cohorts),
+			'cohortId' => null,
+			'cohortName' => '',
+			'sessions' => [],
+			'sessionId' => null,
+			'editable' => false,
+			'locked' => '',
+			'pupils' => [],
+		];
+	}//end emptyRegister()
 
 	/**
 	 * Save the marks of a group's register on a day, and answer with the register.
