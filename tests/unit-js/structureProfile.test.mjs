@@ -2453,3 +2453,31 @@ test('a learner and an admin reach the AI processing disclosure from the menu, i
 		assert.deepEqual(entries.learner, entries['compliance-officer'])
 	}
 })
+
+// @spec openspec/specs/dashboard/spec.md#scenario-no-new-top-level-menu-entry-is-added
+test('no menu entry is named for global search, in either profile and for any role', () => {
+	const namedForSearch = (item) =>
+		[item.id, item.route, item.label, item.name]
+			.filter((value) => typeof value === 'string')
+			.some((value) => /global[\s_-]?search/i.test(value))
+
+	for (const layout of [FULL, SIMPLE]) {
+		for (const role of ROLES) {
+			const manifest = build(layout, role)
+			const entries = flat(manifest.menu)
+			assert.ok(entries.length > 0, `${role} has a menu`)
+			assert.deepEqual(
+				entries.filter(namedForSearch).map((item) => item.id),
+				[],
+				`${role} has no menu entry named for global search`,
+			)
+			// The fast finder lives on the People dashboard page, not in the menu.
+			assert.ok(
+				!entries.some(
+					(item) => item.id === 'GroupPeople' && (item.children || []).some(namedForSearch),
+				),
+				'GroupPeople has no search child',
+			)
+		}
+	}
+})

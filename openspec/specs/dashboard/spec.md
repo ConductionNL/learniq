@@ -314,6 +314,8 @@ new top-level menu entry is added.
 
 #### Scenario: No new top-level menu entry is added
 
+<!-- @e2e exclude covered by tests/unit-js/structureProfile.test.mjs 'no menu entry is named for global search, in either profile and for any role' (node unit test, npm run test:js-unit) -->
+
 - **GIVEN** the app's menu manifest
 - **WHEN** it is read after this change
 - **THEN** no new top-level or `GroupPeople`-child menu entry named for global search exists — the widget

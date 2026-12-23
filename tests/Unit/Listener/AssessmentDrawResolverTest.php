@@ -568,6 +568,69 @@ class AssessmentDrawResolverTest extends TestCase {
 	}//end testFixedSimpleChoiceNeverMovesWhenAnswerOptionsShuffle()
 
 	/**
+	 * Two learners starting the same test with shuffled answer options each
+	 * get an optionOrder stored on their own attempt, and the two orders are
+	 * drawn independently: over many pairs they do not always match.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/assessment/spec.md#scenario-neighbours-open-the-same-question
+	 */
+	public function testNeighboursGetIndependentAnswerOptionOrders(): void {
+		$qtiBody = '<?xml version="1.0"?>'
+			. '<assessmentItem><itemBody><choiceInteraction responseIdentifier="RESPONSE" shuffle="true">'
+			. '<simpleChoice identifier="A">Alpha</simpleChoice>'
+			. '<simpleChoice identifier="B">Beta</simpleChoice>'
+			. '<simpleChoice identifier="C">Gamma</simpleChoice>'
+			. '<simpleChoice identifier="D">Delta</simpleChoice>'
+			. '</choiceInteraction></itemBody></assessmentItem>';
+
+		$this->seed(
+			'exam',
+			[
+				'id' => 'assessment-1',
+				'uuid' => 'assessment-1',
+				'tenant_id' => 'tenant-a',
+				'itemSelectionMode' => 'fixed',
+				'itemRefs' => [['itemId' => 'item-1', 'points' => 1]],
+				'shuffleAnswerOptions' => true,
+			]
+		);
+		$this->seed(
+			'item',
+			[
+				'id' => 'item-1',
+				'uuid' => 'item-1',
+				'tenant_id' => 'tenant-a',
+				'maxScore' => 1,
+				'interactionType' => 'choice',
+				'qtiBody' => $qtiBody,
+			]
+		);
+
+		$pairsThatDiffer = 0;
+		for ($pair = 0; $pair < 20; $pair++) {
+			$orders = [];
+			foreach (['learner-a', 'learner-b'] as $learner) {
+				$this->savedObjects = [];
+				$attempt = ['id' => "result-$pair-$learner", 'assessmentId' => 'assessment-1', 'learnerId' => $learner, 'tenant_id' => 'tenant-a'];
+				$this->makeResolver()->handle($this->makeResultEvent($attempt));
+				$drawn = $this->savedDrawnItemRefs();
+				self::assertIsArray($drawn, 'every attempt stores its own drawnItemRefs');
+				self::assertIsArray($drawn[0]['optionOrder'], 'every attempt stores its own optionOrder');
+				self::assertEqualsCanonicalizing(['A', 'B', 'C', 'D'], $drawn[0]['optionOrder']);
+				$orders[] = $drawn[0]['optionOrder'];
+			}
+
+			if ($orders[0] !== $orders[1]) {
+				$pairsThatDiffer++;
+			}
+		}
+
+		self::assertGreaterThan(0, $pairsThatDiffer, 'twenty pairs of independent shuffles never all match');
+	}//end testNeighboursGetIndependentAnswerOptionOrders()
+
+	/**
 	 * When the pool cannot supply drawCount distinct variant groups, the
 	 * listener fails closed: drawnItemRefs is never written (stays at its
 	 * schema default []).
