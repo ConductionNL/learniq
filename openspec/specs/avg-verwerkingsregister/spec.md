@@ -260,6 +260,8 @@ The privacy governance page MUST be a `type: "dashboard"` manifest page with no 
 
 #### Scenario: Two-factor adoption is unknown
 
+<!-- @e2e exclude covered by tests/unit-js/privacyGovernanceUnknownTiles.test.mjs 'every stat tile reads the overview endpoint and renders null as unknown' and PrivacyGovernanceControllerTest::testTwoFactorRegistryFailureDegradesToUnknown (node unit test, npm run test:js-unit; phpunit) -->
+
 - **GIVEN** no two-factor provider is registered
 - **WHEN** the overview loads
 - **THEN** the two-factor tile shows "unknown"
