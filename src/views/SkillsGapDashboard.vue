@@ -403,28 +403,8 @@ export default {
 					competencies.map((c) => [c.id ?? c.uuid, c]),
 				)
 
-				const courseIds = [
-					...new Set(enrolments.map((e) => e.courseId).filter(Boolean)),
-				]
-				const courses = await Promise.all(
-					courseIds.map((id) => this.fetchObject('Course', id)),
-				)
-				const programmeIds = [
-					...new Set(
-						courses
-							.flatMap((c) => c?.programmeIds ?? [])
-							.filter(Boolean),
-					),
-				]
-				const programmes = await Promise.all(
-					programmeIds.map((id) => this.fetchObject('Programme', id)),
-				)
-
-				const requiredProgrammeIds = new Set(
-					programmes
-						.flatMap((p) => p?.requiredCompetencyIds ?? [])
-						.filter(Boolean),
-				)
+				const requiredProgrammeIds =
+					await this.fetchRequiredProgrammeIds(enrolments)
 
 				this.requiredProgrammeCompetencies = competencies.filter((c) =>
 					requiredProgrammeIds.has(c.id ?? c.uuid),
@@ -442,6 +422,35 @@ export default {
 			} finally {
 				this.loading = false
 			}
+		},
+
+		/**
+		 * The competency ids the programmes of the learner's enrolled courses require.
+		 *
+		 * @param {object[]} enrolments The learner's Enrolment rows.
+		 * @return {Promise<Set<string>>}
+		 * @spec openspec/specs/competency/spec.md#requirement-skills-gap-view-compares-required-competencies-by-programme-and-by-role-against-attained-ones
+		 */
+		async fetchRequiredProgrammeIds(enrolments) {
+			const courseIds = [
+				...new Set(enrolments.map((e) => e.courseId).filter(Boolean)),
+			]
+			const courses = await Promise.all(
+				courseIds.map((id) => this.fetchObject('Course', id)),
+			)
+			const programmeIds = [
+				...new Set(
+					courses.flatMap((c) => c?.programmeIds ?? []).filter(Boolean),
+				),
+			]
+			const programmes = await Promise.all(
+				programmeIds.map((id) => this.fetchObject('Programme', id)),
+			)
+			return new Set(
+				programmes
+					.flatMap((p) => p?.requiredCompetencyIds ?? [])
+					.filter(Boolean),
+			)
 		},
 
 		/**
