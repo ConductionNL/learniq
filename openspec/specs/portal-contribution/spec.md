@@ -1474,6 +1474,7 @@ Every field a portal collection projects, other than references the portal leave
 - **THEN** the report reads "Ziekte" and "Ingediend", never `illness` or `submitted`
 
 #### Scenario: A late arrival
+<!-- @e2e exclude covered by PortalFieldWordsTest::testAttendanceReadsMinutesLate (phpunit) -->
 - **GIVEN** Vera came in 10 minutes late
 - **WHEN** her attendance is listed
 - **THEN** the row reads 10 minutes late, not 335 minutes present
