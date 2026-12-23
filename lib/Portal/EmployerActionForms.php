@@ -73,7 +73,7 @@ final class EmployerActionForms {
 	 */
 	public function enrol(): array {
 		return [
-			'optionsProviders' => ['cohortId' => $this->options(schema: 'cohort', label: 'name', value: 'id')],
+			'optionsProviders' => ['cohortId' => $this->options(schema: 'cohort', fields: ['labelField' => 'name', 'valueField' => 'id'])],
 			'fieldConfigs' => self::ENROL_EMPLOYEES_FIELD_CONFIGS,
 			'requiredFields' => ['cohortId', 'participantCount'],
 			'submitLabel' => 'Book these places',
@@ -91,8 +91,8 @@ final class EmployerActionForms {
 	public function addParticipant(): array {
 		return [
 			'optionsProviders' => [
-				'bookingRef' => $this->options(schema: 'course-booking', label: 'bookingLabel', value: 'id'),
-				'learnerRef' => $this->options(schema: 'learner-profile', label: 'fullName', value: 'id'),
+				'bookingRef' => $this->options(schema: 'course-booking', fields: ['labelField' => 'bookingLabel', 'valueField' => 'id']),
+				'learnerRef' => $this->options(schema: 'learner-profile', fields: ['labelField' => 'fullName', 'valueField' => 'id']),
 			],
 			'fieldConfigs' => self::ADD_BOOKING_PARTICIPANT_FIELD_CONFIGS,
 			'requiredFields' => ['bookingRef', 'learnerRef'],
@@ -110,7 +110,7 @@ final class EmployerActionForms {
 	 */
 	public function birthDate(): array {
 		return [
-			'optionsProviders' => ['learnerRef' => $this->options(schema: 'enrolment', label: 'learnerName', value: 'learnerRef')],
+			'optionsProviders' => ['learnerRef' => $this->options(schema: 'enrolment', fields: ['labelField' => 'learnerName', 'valueField' => 'learnerRef'])],
 			'fieldConfigs' => self::SUPPLY_BIRTH_DATE_FIELD_CONFIGS,
 			'requiredFields' => ['learnerRef', 'birthDate'],
 			'submitLabel' => 'Save',
@@ -121,21 +121,14 @@ final class EmployerActionForms {
 	/**
 	 * The options provider of a form field: the rows of a schema, labelled by one field.
 	 *
-	 * @param string $schema The schema slug.
-	 * @param string $label  The field shown to the employer.
-	 * @param string $value  The field stored.
+	 * @param string                $schema The schema slug.
+	 * @param array<string, string> $fields The `labelField` shown to the employer and the `valueField` stored.
 	 *
-	 * @return array<string, string>
+	 * @return array<string, mixed>
 	 *
 	 * @spec openspec/specs/portal-contribution/spec.md#requirement-an-employer-books-places-and-names-her-participants
 	 */
-	public function options(string $schema, string $label, string $value): array {
-		return [
-			'type' => 'collection',
-			'register' => self::REGISTER,
-			'schema' => $schema,
-			'labelField' => $label,
-			'valueField' => $value,
-		];
+	public function options(string $schema, array $fields): array {
+		return ['type' => 'collection', 'register' => self::REGISTER, 'schema' => $schema] + $fields;
 	}//end options()
 }//end class
