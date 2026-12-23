@@ -35,3 +35,10 @@ test('CredentialDetail carries the wallet block, drawn as a QR code', () => {
 	const view = readFileSync(new URL('../../src/components/sections/CredentialWalletOffer.vue', import.meta.url), 'utf8')
 	assert.ok(view.includes('<CnQrCode'))
 })
+
+test('a certificate without an offer tells the holder to ask the school', () => {
+	const view = readFileSync(new URL('../../src/components/sections/CredentialWalletOffer.vue', import.meta.url), 'utf8')
+	assert.equal(walletOfferState({ learnerUserId: 'sem' }, 'sem').state, 'none')
+	assert.ok(view.includes('<p v-else>'))
+	assert.ok(view.includes("'Ask your school to put this certificate in your wallet.'"))
+})
