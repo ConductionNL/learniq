@@ -1014,6 +1014,8 @@ When `shuffleAnswerOptions` is true, the server MUST shuffle the movable answer 
 
 #### Scenario: Neighbours open the same question
 
+<!-- @e2e exclude covered by AssessmentDrawResolverTest::testNeighboursGetIndependentAnswerOptionOrders (phpunit) -->
+
 - **GIVEN** an assessment with `shuffleAnswerOptions: true` and a choice item with four movable options
 - **WHEN** two learners each start an attempt
 - **THEN** each attempt stores its own `optionOrder` for that item
