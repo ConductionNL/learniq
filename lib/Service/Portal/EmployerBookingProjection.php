@@ -97,7 +97,7 @@ class EmployerBookingProjection implements EmployerBookingProjectionInterface {
 		$this->saveEnrolments(participants: $participants, facts: $facts['enrolments']);
 
 		// A booking without a course of its own takes the cohort's.
-		$fields = array_merge($facts['booking'], array_filter(['courseId' => $courseId], 'strlen'));
+		$fields = array_merge($facts['booking'], array_filter(['courseId' => $courseId], static fn (string $value): bool => $value !== ''));
 		return $this->saveWhenMoved(schema: 'course-booking', row: $booking, fields: $fields);
 	}//end project()
 
