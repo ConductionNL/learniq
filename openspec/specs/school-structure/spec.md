@@ -694,7 +694,6 @@ Learniq MUST let a user in `instructors`, `team-leads` or `compliance-officers` 
 
 #### Scenario: A year below its norm is marked
 
-<!-- @e2e exclude covered by tests/unit-js/hourPlan.test.mjs 'a year below its norm is marked with the hours it is short' (node unit test, npm run test:js-unit) -->
 
 - **GIVEN** an hour plan whose year two holds 640 contact hours and a norm of 700
 - **WHEN** the coordinator opens the plan

@@ -39,7 +39,6 @@ Admin settings, Learniq SHALL show the matrix with one row per action, one colum
 
 #### Scenario: A malformed save keeps the old matrix
 
-<!-- @e2e exclude covered by ActionMatrixControllerTest::testAMalformedWriteIsRejectedAndChangesNothing (phpunit) -->
 
 - **GIVEN** a stored matrix
 - **WHEN** a save arrives without one of the seeded actions
