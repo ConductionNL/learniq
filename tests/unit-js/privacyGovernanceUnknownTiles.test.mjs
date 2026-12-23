@@ -14,14 +14,20 @@ import { test } from 'node:test'
 const OVERVIEW_URL = '/apps/learniq/api/privacy-governance/overview'
 
 const fragment = JSON.parse(
-	readFileSync(new URL('../../src/manifest.d/dashboard.json', import.meta.url), 'utf8'),
+	readFileSync(
+		new URL('../../src/manifest.d/dashboard.json', import.meta.url),
+		'utf8',
+	),
 )
 const page = (fragment.pages || []).find((p) => p.route === '/privacy-governance')
 const stats = (page?.config?.widgets || []).filter((w) => w.type === 'stat')
 
 test('the privacy governance page is a typed dashboard with stat tiles', () => {
 	assert.equal(page?.type, 'dashboard')
-	assert.ok(stats.length >= 4, 'two-factor tile and the three partner approval tiles')
+	assert.ok(
+		stats.length >= 4,
+		'two-factor tile and the three partner approval tiles',
+	)
 })
 
 test('every stat tile reads the overview endpoint and renders null as unknown', () => {
