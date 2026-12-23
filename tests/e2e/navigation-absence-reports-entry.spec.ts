@@ -72,7 +72,10 @@ test.describe('navigation: absence reports in the menu', () => {
 	let admin: APIRequestContext
 
 	test.beforeAll(async () => {
-		admin = await apiAs('admin', 'admin')
+		admin = await apiAs(
+			process.env.NC_ADMIN_USER ?? 'admin',
+			process.env.NC_ADMIN_PASS ?? 'admin',
+		)
 		await chooseSegment(admin, 'po')
 	})
 
