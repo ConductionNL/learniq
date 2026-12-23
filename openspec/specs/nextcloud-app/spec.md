@@ -256,19 +256,6 @@ The system MUST persist `LearniqSettings` (`segment`: `po`/`vo`/`mbo`/`he`/`corp
 - **WHEN** an administrator navigates to it
 - **THEN** the page renders via the standard declarative data/related widgets, matching every other schema's detail page in this app
 
-### Requirement: Segment-based menu visibility is not implemented by a config-kind change
-No `visibleIf` condition MUST reference `segment` (or any runtime path derived from it) in a `config`-kind change, because `visibleIf` resolves exclusively against `manifest.runtime.*`, which only an app-specific PHP `IInitialState` provider plus JS wiring can populate — a `code`-kind change. Declaring such a condition without that wiring would activate the shared library's undefined-runtime fail-safe (hide the item for every tenant), which is a regression, not a feature.
-
-#### Scenario: No menu item's visibleIf references segment yet
-- **GIVEN** this change's manifest diff
-- **WHEN** every `visibleIf` block in the changed files is inspected
-- **THEN** none references `segment` or a `workspace.segment`/`config.segment` runtime path
-
-#### Scenario: The follow-up code change closes the loop
-- **GIVEN** a future `code`-kind change adds the PHP `IInitialState` provider and the `src/main.js` runtime population for `segment`
-- **WHEN** that change also adds `visibleIf: {"workspace.segment": {...}}` to corporate-flavoured menu items
-- **THEN** the gating becomes real, because the runtime path it reads is now actually populated
-
 ### Requirement: Menus follow the kind of organisation
 Menu entries whose subject belongs to specific kinds of organisation MUST carry `visibleIf: {"workspace.segment": {"in": [...]}}` listing the segments that see them: staff compliance and external training for companies and training institutes; engagement and course evaluation for MBO, higher education, companies and training institutes; work placements (BPV) for MBO; study progress (BSA) for higher education; exam board, exam accommodations, applications, admissions rounds and review board for secondary school and up; subject choices for secondary school, MBO and higher education; school advies for primary and secondary school. Entries of the school shape (people, classes, attendance, schools and locations, pupil dossier, group plans, support requests, report periods and cards, parent conferences) MUST NOT carry a segment gate. This supersedes the `segment-feature-flags` requirement "Segment-based menu visibility is not implemented by a config-kind change": its precondition, an unpopulated `runtime.workspace`, no longer holds since `segment-runtime-bridge`.
 
