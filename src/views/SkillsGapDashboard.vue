@@ -321,26 +321,15 @@ export default {
 					(programme?.requiredCompetencyIds ?? []).filter(Boolean),
 				)
 
-				const [competencies, frameworks, attainmentLists] =
-					await Promise.all([
-						this.fetchCollection('Competency', { limit: 500 }),
-						this.fetchCollection('competency-framework', { limit: 200 }),
-						Promise.all(
-							learnerIds.map((learnerId) =>
-								this.fetchCollection('competency-attainment', {
-									learnerId,
-									limit: 200,
-								}),
-							),
-						),
-					])
+				const { competencies, frameworks, attainments } =
+					await this.fetchCohortGapSources(learnerIds)
 
 				this.cohortRows = cohortSkillsGap({
 					learnerIds,
 					competencies: competencies.filter((c) =>
 						requiredIds.has(c.id ?? c.uuid),
 					),
-					attainments: attainmentLists.flat(),
+					attainments,
 					frameworks,
 				})
 			} catch (err) {
@@ -386,13 +375,13 @@ export default {
 						// 404. ⚠️ Look the slug up rather than kebab-casing by rule.
 						this.fetchCollection('competency-attainment', {
 							learnerId: targetLearnerId,
-							limit: 200,
+							_limit: 200,
 						}),
 						this.fetchCollection('Enrolment', {
 							learnerId: targetLearnerId,
-							limit: 200,
+							_limit: 200,
 						}),
-						this.fetchCollection('Competency', { limit: 500 }),
+						this.fetchCollection('Competency', { _limit: 500 }),
 					])
 
 				this.attainments = attainments
@@ -401,28 +390,8 @@ export default {
 					competencies.map((c) => [c.id ?? c.uuid, c]),
 				)
 
-				const courseIds = [
-					...new Set(enrolments.map((e) => e.courseId).filter(Boolean)),
-				]
-				const courses = await Promise.all(
-					courseIds.map((id) => this.fetchObject('Course', id)),
-				)
-				const programmeIds = [
-					...new Set(
-						courses
-							.flatMap((c) => c?.programmeIds ?? [])
-							.filter(Boolean),
-					),
-				]
-				const programmes = await Promise.all(
-					programmeIds.map((id) => this.fetchObject('Programme', id)),
-				)
-
-				const requiredProgrammeIds = new Set(
-					programmes
-						.flatMap((p) => p?.requiredCompetencyIds ?? [])
-						.filter(Boolean),
-				)
+				const requiredProgrammeIds =
+					await this.fetchRequiredProgrammeIds(enrolments)
 
 				this.requiredProgrammeCompetencies = competencies.filter((c) =>
 					requiredProgrammeIds.has(c.id ?? c.uuid),
@@ -443,6 +412,58 @@ export default {
 		},
 
 		/**
+		 * Load the competencies, frameworks and attainments the cohort view needs.
+		 *
+		 * @param {string[]} learnerIds The cohort's learners.
+		 * @return {Promise<{competencies: object[], frameworks: object[], attainments: object[]}>}
+		 * @spec openspec/specs/competency/spec.md#scenario-a-teacher-opens-the-skills-gap-of-a-class
+		 */
+		async fetchCohortGapSources(learnerIds) {
+			const [competencies, frameworks, attainmentLists] = await Promise.all([
+				this.fetchCollection('Competency', { _limit: 500 }),
+				this.fetchCollection('competency-framework', { _limit: 200 }),
+				Promise.all(
+					learnerIds.map((learnerId) =>
+						this.fetchCollection('competency-attainment', {
+							learnerId,
+							_limit: 200,
+						}),
+					),
+				),
+			])
+			return { competencies, frameworks, attainments: attainmentLists.flat() }
+		},
+
+		/**
+		 * The competency ids the programmes of the learner's enrolled courses require.
+		 *
+		 * @param {object[]} enrolments The learner's Enrolment rows.
+		 * @return {Promise<Set<string>>}
+		 * @spec openspec/specs/competency/spec.md#requirement-skills-gap-view-compares-required-competencies-by-programme-and-by-role-against-attained-ones
+		 */
+		async fetchRequiredProgrammeIds(enrolments) {
+			const courseIds = [
+				...new Set(enrolments.map((e) => e.courseId).filter(Boolean)),
+			]
+			const courses = await Promise.all(
+				courseIds.map((id) => this.fetchObject('Course', id)),
+			)
+			const programmeIds = [
+				...new Set(
+					courses.flatMap((c) => c?.programmeIds ?? []).filter(Boolean),
+				),
+			]
+			const programmes = await Promise.all(
+				programmeIds.map((id) => this.fetchObject('Programme', id)),
+			)
+			return new Set(
+				programmes
+					.flatMap((p) => p?.requiredCompetencyIds ?? [])
+					.filter(Boolean),
+			)
+		},
+
+		/**
 		 * Fetch the LearnerProfile for a Nextcloud user id.
 		 *
 		 * @param {string} ncUserId Nextcloud user id.
@@ -453,7 +474,7 @@ export default {
 			// Declared slug, verbatim (see above).
 			const results = await this.fetchCollection('learner-profile', {
 				ncUserId,
-				limit: 1,
+				_limit: 1,
 			})
 			return results[0] ?? null
 		},
