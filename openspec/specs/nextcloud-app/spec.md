@@ -147,11 +147,12 @@ The per-user app "User settings" dialog MUST present the user's Scholiq notifica
 - **THEN** it loads the current overrides via `GET /apps/openregister/api/notification-preferences` and renders each toggle in its stored state (default on)
 
 ### Requirement: Consistent monochrome navigation icons
-Every `menu[]` entry in `src/manifest.json` MUST use an icon from the monochrome Nextcloud `icon-*` family so the navigation renders in a single consistent colour; coloured `icon-category-*` glyphs MUST NOT be mixed into the menu.
+Every `menu[]` entry in `src/manifest.json` and its `src/manifest.d/` fragments MUST use a monochrome icon: an MDI icon name (such as `ChartBoxOutline`) or an `icon-*` class from the monochrome Nextcloud family, so the navigation renders in a single consistent colour; coloured `icon-category-*` glyphs MUST NOT be mixed into the menu.
 
 #### Scenario: All menu icons are monochrome
-- **WHEN** the manifest `menu` array is inspected
-- **THEN** every entry's `icon` value is a monochrome `icon-*` class and none is an `icon-category-*` value
+<!-- @e2e exclude covered by tests/unit-js/menuIconsMonochrome.test.mjs 'every menu entry has an icon that is an MDI name or a monochrome icon class' and 'no menu entry uses a coloured icon-category class' (node unit test, npm run test:js-unit) -->
+- **WHEN** the `menu` arrays of the manifest and its fragments are inspected
+- **THEN** every entry's `icon` value is an MDI icon name or a monochrome `icon-*` class and none is an `icon-category-*` value
 
 ### Requirement: Provide a configurable generic OpenRegister object store initialised at boot
 The frontend MUST initialise a generic Pinia object store at application boot, configuring it with the OpenRegister object and schema base URLs. The store MUST allow registering named object types (type → schema + register) and fetching objects of a registered type with arbitrary query params, returning an empty array (and warning) for unregistered types and on fetch failure. Boot initialisation MUST also trigger the initial settings fetch.
@@ -581,9 +582,11 @@ No `ObjectService::findAll()` call under `lib/` MAY use `id` or `uuid` as a `fil
 
 #### Scenario: The known list shrinks with the fix
 
+<!-- @e2e exclude covered by FindAllFilterKeysAreDeclaredTest::testEveryFindAllFilterKeyInLibIsDeclaredOnTheTargetSchema (phpunit) -->
+
 - **GIVEN** the 29 `id` and `uuid` entries in `FindAllFilterKeysAreDeclaredTest::KNOWN_UNDECLARED`
 - **WHEN** their reads move the id into `ids`
-- **THEN** the entries are deleted and the test passes with the six remaining entries
+- **THEN** the entries are deleted and the test passes; `KNOWN_UNDECLARED` is now empty, so any entry that returns fails the test as new
 
 ### Requirement: Schemas learniq retired leave the instance once their rows are kept elsewhere
 
