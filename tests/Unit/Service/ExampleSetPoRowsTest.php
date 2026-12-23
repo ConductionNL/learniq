@@ -89,4 +89,22 @@ final class ExampleSetPoRowsTest extends TestCase {
 		$schemas  = array_map(static fn (array $o): string => (string)($o['@self']['schema'] ?? ''), $register['components']['objects'] ?? []);
 		self::assertSame([], array_values(array_intersect($schemas, ['course', 'cohort', 'learner-profile', 'staff', 'programme', 'enrolment'])));
 	}//end testThePrimarySchoolSetHoldsNoCompanyRows()
+
+	/**
+	 * Groep 7 has one Gym session from 13.15 to 14.00 uur in the Gymzaal on the story's day.
+	 *
+	 * @return void
+	 */
+	public function testGroupSevenHasGymAtQuarterPastOneInTheGymzaal(): void {
+		$objects = self::po();
+		$cohort  = array_values(array_filter($objects['cohort'], static fn (array $c): bool => $c['name'] === 'Groep 7'));
+		self::assertCount(1, $cohort);
+
+		$gym = array_values(array_filter($objects['session'], static fn (array $s): bool => $s['cohortId'] === $cohort[0]['uuid'] && $s['title'] === 'Gym'));
+		self::assertCount(1, $gym);
+		self::assertSame('13:15', substr($gym[0]['startsAt'], 11, 5));
+		self::assertSame('14:00', substr($gym[0]['endsAt'], 11, 5));
+		self::assertSame('Gymzaal', $gym[0]['location']);
+		self::assertSame(substr($gym[0]['startsAt'], 0, 10), substr($gym[0]['endsAt'], 0, 10));
+	}//end testGroupSevenHasGymAtQuarterPastOneInTheGymzaal()
 }//end class
