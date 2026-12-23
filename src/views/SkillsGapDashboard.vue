@@ -323,13 +323,15 @@ export default {
 
 				const [competencies, frameworks, attainmentLists] =
 					await Promise.all([
-						this.fetchCollection('Competency', { limit: 500 }),
-						this.fetchCollection('competency-framework', { limit: 200 }),
+						this.fetchCollection('Competency', { _limit: 500 }),
+						this.fetchCollection('competency-framework', {
+							_limit: 200,
+						}),
 						Promise.all(
 							learnerIds.map((learnerId) =>
 								this.fetchCollection('competency-attainment', {
 									learnerId,
-									limit: 200,
+									_limit: 200,
 								}),
 							),
 						),
@@ -386,13 +388,13 @@ export default {
 						// 404. ⚠️ Look the slug up rather than kebab-casing by rule.
 						this.fetchCollection('competency-attainment', {
 							learnerId: targetLearnerId,
-							limit: 200,
+							_limit: 200,
 						}),
 						this.fetchCollection('Enrolment', {
 							learnerId: targetLearnerId,
-							limit: 200,
+							_limit: 200,
 						}),
-						this.fetchCollection('Competency', { limit: 500 }),
+						this.fetchCollection('Competency', { _limit: 500 }),
 					])
 
 				this.attainments = attainments
@@ -453,7 +455,7 @@ export default {
 			// Declared slug, verbatim (see above).
 			const results = await this.fetchCollection('learner-profile', {
 				ncUserId,
-				limit: 1,
+				_limit: 1,
 			})
 			return results[0] ?? null
 		},
