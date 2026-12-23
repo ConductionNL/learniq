@@ -736,6 +736,9 @@ The wizard's segment answer MUST be written to `LearniqSettings.segment` only wh
 `lib/Settings/learniq_register.json` MUST NOT carry example rows in `components.objects`. It MAY seed shared reference rows that the example sets point at by code (the `regulation` `AVG`). Learners, staff, courses, cohorts, programmes, enrolments and every other example row MUST live in a set under `lib/Settings/profiles/`, so an install holds only the set its admin picked, or nothing.
 
 #### Scenario: A clean primary school install holds no company rows
+
+<!-- @e2e exclude covered by ExampleSetPoRowsTest::testThePrimarySchoolSetHoldsNoCompanyRows (phpunit) -->
+
 - **GIVEN** a clean install where the admin loads only the primary school set
 - **WHEN** the admin opens the courses, cohorts and learners lists
 - **THEN** every row belongs to the primary school set
@@ -886,6 +889,9 @@ The po example set MUST contain an aanmelding in an open admissions round, an is
 The po example set MUST give guardian Fatima Hulstkamp a second child, Sami Hulstkamp, enrolled in a groep 3 cohort of De Wilgenboom, beside Vera. Sami MUST share Vera's `guardianRefs`. He MUST have attendance, a summary for the current school year and at least one published grade, so the overview of `site-guardian-portal-design` has something to show for him.
 
 #### Scenario: The child switcher has two children
+
+<!-- @e2e exclude covered by ExampleSetPoRowsTest::testTheGuardianOfTheHulstkampsHasTwoChildren (phpunit) -->
+
 - GIVEN the po example set loaded
 - WHEN guardian Fatima Hulstkamp signs in on the Wilgenboom site
 - THEN her overview offers Vera and Sami
