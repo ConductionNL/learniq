@@ -131,13 +131,13 @@ class RollCallLessonsTest extends TestCase {
 			cohort: ['id' => 'g7', 'name' => 'Groep 7', 'tenant_id' => 't-1', 'courseId' => 'c-9']
 		);
 
-		self::assertSame('t-1', $lesson['tenant_id']);
-		self::assertSame('c-9', $lesson['courseId']);
-		self::assertSame('Groep 7, dag', $lesson['title']);
+		self::assertSame(expected: 't-1', actual: $lesson['tenant_id']);
+		self::assertSame(expected: 'c-9', actual: $lesson['courseId']);
+		self::assertSame(expected: 'Groep 7, dag', actual: $lesson['title']);
 
 		$plain = $this->create(date: '2026-10-02', rows: []);
-		self::assertSame('', $plain['tenant_id']);
-		self::assertArrayNotHasKey('courseId', $plain);
+		self::assertSame(expected: '', actual: $plain['tenant_id']);
+		self::assertArrayNotHasKey(key: 'courseId', array: $plain);
 	}//end testANewLessonCarriesTheTenantAndTheCourse()
 
 	/**
