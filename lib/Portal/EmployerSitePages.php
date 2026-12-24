@@ -218,34 +218,6 @@ class EmployerSitePages implements EmployerSitePagesInterface {
 		'lifecycle',
 	];
 
-	private const ENROL_EMPLOYEES_FIELD_CONFIGS = [
-		'cohortId' => ['label' => 'Course and date', 'required' => true],
-		// Portaliq's count stepper; an older portaliq drops the widget and asks for a number.
-		'participantCount' => [
-			'label' => 'Number of participants',
-			'required' => true,
-			'widget' => 'count',
-			'min' => 1,
-			'max' => 12,
-			'unit' => ['one' => 'participant', 'other' => 'participants'],
-			'help' => 'You fill in the names in the next step. Six participants or more? Ask for a day of your own.',
-		],
-	];
-
-	private const SUPPLY_BIRTH_DATE_FIELD_CONFIGS = [
-		'learnerRef' => ['label' => 'Participant', 'required' => true],
-		'birthDate' => [
-			'label' => 'Birth date',
-			'required' => true,
-			'help' => 'The exam institution uses the birth date to register the participant. We keep it only with this participant.',
-		],
-	];
-
-	private const ADD_BOOKING_PARTICIPANT_FIELD_CONFIGS = [
-		'bookingRef' => ['label' => 'Booking', 'required' => true],
-		'learnerRef' => ['label' => 'Employee', 'required' => true],
-	];
-
 	private const EMPLOYER_OPEN_TASKS = [
 		'id' => 'employerOpenTasks',
 		'label' => 'Still to do',
@@ -609,24 +581,9 @@ class EmployerSitePages implements EmployerSitePagesInterface {
 			schema: 'course-booking',
 			label: 'Book places',
 			fields: ['cohortId', 'participantCount'],
-			extra: $this->enrolExtra()
+			extra: (new EmployerActionForms())->enrol()
 		);
 	}//end enrolAction()
-
-	/**
-	 * The form of the book-places action: its choices, labels and messages.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private function enrolExtra(): array {
-		return [
-			'optionsProviders' => ['cohortId' => $this->options(schema: 'cohort', label: 'name', value: 'id')],
-			'fieldConfigs' => self::ENROL_EMPLOYEES_FIELD_CONFIGS,
-			'requiredFields' => ['cohortId', 'participantCount'],
-			'submitLabel' => 'Book these places',
-			'successMessage' => 'Your booking is received. Now fill in who takes each place.',
-		];
-	}//end enrolExtra()
 
 	/**
 	 * Name a participant on a booking.
@@ -640,27 +597,9 @@ class EmployerSitePages implements EmployerSitePagesInterface {
 			schema: 'enrolment',
 			label: 'Fill in a participant',
 			fields: ['bookingRef', 'learnerRef'],
-			extra: $this->addParticipantExtra()
+			extra: (new EmployerActionForms())->addParticipant()
 		);
 	}//end addParticipantAction()
-
-	/**
-	 * The form of the name-a-participant action: its choices, labels and messages.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private function addParticipantExtra(): array {
-		return [
-			'optionsProviders' => [
-				'bookingRef' => $this->options(schema: 'course-booking', label: 'bookingLabel', value: 'id'),
-				'learnerRef' => $this->options(schema: 'learner-profile', label: 'fullName', value: 'id'),
-			],
-			'fieldConfigs' => self::ADD_BOOKING_PARTICIPANT_FIELD_CONFIGS,
-			'requiredFields' => ['bookingRef', 'learnerRef'],
-			'submitLabel' => 'Put on the booking',
-			'successMessage' => 'The employee has a place on the booking.',
-		];
-	}//end addParticipantExtra()
 
 	/**
 	 * Supply the birth date of a participant who still misses one.
@@ -674,26 +613,9 @@ class EmployerSitePages implements EmployerSitePagesInterface {
 			schema: 'learner-profile',
 			label: 'Fill in a birth date',
 			fields: ['learnerRef', 'birthDate'],
-			extra: $this->birthDateExtra()
+			extra: (new EmployerActionForms())->birthDate()
 		);
 	}//end birthDateAction()
-
-	/**
-	 * The form of the birth-date action: its choices, labels and messages.
-	 *
-	 * The participants still missing a birth date are the first enrolment collection.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private function birthDateExtra(): array {
-		return [
-			'optionsProviders' => ['learnerRef' => $this->options(schema: 'enrolment', label: 'learnerName', value: 'learnerRef')],
-			'fieldConfigs' => self::SUPPLY_BIRTH_DATE_FIELD_CONFIGS,
-			'requiredFields' => ['learnerRef', 'birthDate'],
-			'submitLabel' => 'Save',
-			'successMessage' => 'The birth date is saved. The participant can take the exam.',
-		];
-	}//end birthDateExtra()
 
 	/**
 	 * "Alle geldige certificaten downloaden": one ZIP of every valid
@@ -962,12 +884,6 @@ class EmployerSitePages implements EmployerSitePagesInterface {
 	 * @return array<string, string>
 	 */
 	private function options(string $schema, string $label, string $value): array {
-		return [
-			'type' => 'collection',
-			'register' => self::REGISTER,
-			'schema' => $schema,
-			'labelField' => $label,
-			'valueField' => $value,
-		];
+		return (new EmployerActionForms())->options(schema: $schema, fields: ['labelField' => $label, 'valueField' => $value]);
 	}//end options()
 }//end class

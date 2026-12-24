@@ -130,28 +130,6 @@ class PortalContributionProvider {
 		'otherLabel' => 'Another reason',
 	];
 
-	private const STUDENT_EXCUSE_REQUEST_FIELDS = [
-		'dateFrom',
-		'dateTo',
-		// Part of a day (absence-reports-seen-and-ended T3): the lesson hours.
-		'fromLessonHour',
-		'toLessonHour',
-		'reason',
-		'reasonKind',
-		'attachmentRef',
-	];
-
-	// An illness may stay open until she reports better (absence-reports-
-	// seen-and-ended); the register still requires a last day for every
-	// other reason.
-	private const STUDENT_EXCUSE_REQUEST_DATE_TO = [
-		'label' => 'Last day you are absent',
-		'required' => false,
-		'widget' => 'dateChoices',
-		'dateChoices' => 2,
-		'help' => 'Ill and not better yet? Leave it empty and report better later.',
-	];
-
 	private const PARENT_CONTRIBUTION_GUARDIAN_AUDIENCE = [
 		'children' => 'parentChildren',
 		'schoolField' => 'schoolId',
@@ -711,7 +689,7 @@ class PortalContributionProvider {
 			$bpv->hourDayAction(),
 			// "Nu invullen" on her work processes (guardian-tasks-per-child-and-self-assessment).
 			(new StudentSelfAssessment())->action(),
-			$this->absenceAction(),
+			(new StudentAbsenceAction())->action(reasonKind: self::EXCUSE_REQUEST_REASON_KIND),
 			// She ends her own open illness (absence-reports-seen-and-ended T4).
 			(new ExcuseRecoveryAction())->forPupil(),
 		];
@@ -745,45 +723,6 @@ class PortalContributionProvider {
 		];
 
 	}//end submissionAction()
-
-	/**
-	 * She reports herself absent, with the same widgets her guardian gets.
-	 *
-	 * @return array<string, mixed> The create action.
-	 *
-	 * @spec openspec/specs/portal-contribution/spec.md
-	 */
-	private function absenceAction(): array {
-		return [
-		'id' => 'createExcuseRequest',
-		'type' => 'create',
-		'label' => 'Report an absence',
-		'register' => self::REGISTER,
-		'schema' => 'excuse-request',
-		'scopeField' => 'learnerRef',
-		'scopeClaim' => 'learnerRef',
-		'minTrust' => 'low',
-		'fields' => self::STUDENT_EXCUSE_REQUEST_FIELDS,
-		// A field portaliq is given no label for is drawn under its own
-		// name, so the pupil's form read `dateFrom`, `reason`,
-		// `reasonKind` where her guardian's reads Dutch sentences
-		// (measured on a live instance, pupil-flows.spec.ts). She gets
-		// the same labels and the same widgets, addressed to her.
-		'fieldConfigs' => [
-			'dateFrom' => ['label' => 'First day you are absent', 'required' => true, 'widget' => 'dateChoices', 'dateChoices' => 2],
-			'dateTo' => self::STUDENT_EXCUSE_REQUEST_DATE_TO,
-			'reason' => ['label' => 'Reason', 'required' => true],
-			'reasonKind' => self::EXCUSE_REQUEST_REASON_KIND,
-			'attachmentRef' => (new ExcuseAttachmentField())->config(),
-			'fromLessonHour' => ['label' => 'From lesson hour', 'required' => false],
-			'toLessonHour' => ['label' => 'To lesson hour', 'required' => false],
-		],
-		'submitLabel' => 'Report your absence',
-		'successMessage' => 'The school has your report. You see the decision in the list of absence reports.',
-		];
-
-	}//end absenceAction()
-
 
 	/**
 	 * Manifest for the `parent` audience (a guardian of the learner).
