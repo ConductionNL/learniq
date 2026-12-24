@@ -58,6 +58,15 @@ use OCP\AppFramework\Bootstrap\IRegistrationContext;
  * total coupling around without reducing it anywhere.
  */
 class CollaborationListenerRegistrar {
+	use RegistersEventListeners;
+
+	/**
+	 * Every transition handler below returns early unless the transitioned
+	 * object is in register `learniq`, so each is narrowed to it: a transition
+	 * in another app's register no longer constructs them (learniq#3608).
+	 */
+	private const LEARNIQ = ['learniq'];
+
 	/**
 	 * Register every reporting/collaboration/evaluation listener.
 	 *
@@ -92,7 +101,7 @@ class CollaborationListenerRegistrar {
 		// submitted/locked TeacherAvailability and submitted/waitlisted
 		// ConferenceSignup rows for the round, writing ConferenceSlot objects.
 		// Not expressible as a schema declaration — a genuine allocation algorithm.
-		$context->registerEventListener(event: ObjectTransitionedEvent::class, listener: ConferenceScheduleGenerator::class);
+		$this->registerEventListeners(context: $context, listeners: [[ObjectTransitionedEvent::class, ConferenceScheduleGenerator::class, self::LEARNIQ]]);
 
 		// ADR-031 legitimate exception: ReportPeriod `compose` transition →
 		// ReportCard composition bridge (report-card-composer), mirroring
@@ -100,14 +109,14 @@ class CollaborationListenerRegistrar {
 		// composeSwvDossier()'s "assemble from multiple linked objects" shape
 		// — NOT the DataExchangeJob queue those methods live in. Also handles
 		// ReportCard's own `recompose` self-loop (single-learner re-run).
-		$context->registerEventListener(event: ObjectTransitionedEvent::class, listener: ReportCardComposer::class);
+		$this->registerEventListeners(context: $context, listeners: [[ObjectTransitionedEvent::class, ReportCardComposer::class, self::LEARNIQ]]);
 
 		// ADR-031 legitimate exception: ReportCard `publishToParents` →
 		// ReportCardParentNotification fan-out bridge, mirroring
 		// GradeRollupHandler::fanOutParentNotifications()'s reasoning and
 		// shape exactly (OR's declarative notifications address a single
 		// field, not LearnerProfile.parentIds[]).
-		$context->registerEventListener(event: ObjectTransitionedEvent::class, listener: ReportCardPublishHandler::class);
+		$this->registerEventListeners(context: $context, listeners: [[ObjectTransitionedEvent::class, ReportCardPublishHandler::class, self::LEARNIQ]]);
 
 		// ADR-031 legitimate exception (talk-classroom-spaces): Enrolment
 		// activate/withdraw -> Cohort Talk conversation participant sync
@@ -119,7 +128,7 @@ class CollaborationListenerRegistrar {
 		// lookup (Enrolment.cohortId -> linked Talk rooms) not expressible
 		// as a schema declaration. Fails soft (no-op, logged) when Talk is
 		// unavailable or the Cohort has no room linked yet.
-		$context->registerEventListener(event: ObjectTransitionedEvent::class, listener: CohortTalkMembershipHandler::class);
+		$this->registerEventListeners(context: $context, listeners: [[ObjectTransitionedEvent::class, CohortTalkMembershipHandler::class, self::LEARNIQ]]);
 
 		// ADR-031 legitimate exception (cohort-room-and-feedback-summary-for-the-learner):
 		// a Cohort that becomes active with no Talk conversation linked gets
@@ -127,7 +136,7 @@ class CollaborationListenerRegistrar {
 		// OpenRegister's TalkLinkService, with its active learners added.
 		// Fails soft (no-op, logged) when Talk is unavailable or a room is
 		// already linked; a coordinator can still link one by hand.
-		$context->registerEventListener(event: ObjectTransitionedEvent::class, listener: CohortTalkRoomProvisioner::class);
+		$this->registerEventListeners(context: $context, listeners: [[ObjectTransitionedEvent::class, CohortTalkRoomProvisioner::class, self::LEARNIQ]]);
 
 		// ADR-031 legitimate exception (cohort-group-provisioning): Cohort
 		// `activate` -> real Nextcloud group provisioning bridge
@@ -138,7 +147,10 @@ class CollaborationListenerRegistrar {
 		// sync that keeps that group in step afterwards. Mirrors
 		// CohortTalkMembershipHandler's shape exactly, for NC groups instead
 		// of Talk conversations.
-		$context->registerEventListener(event: ObjectTransitionedEvent::class, listener: CohortGroupProvisioningHandler::class);
+		$this->registerEventListeners(
+			context: $context,
+			listeners: [[ObjectTransitionedEvent::class, CohortGroupProvisioningHandler::class, self::LEARNIQ]]
+		);
 
 		// ADR-031 legitimate exception (peer-and-self-assessment): PeerReview
 		// `released` -> PeerFeedbackSummary recompute bridge (reviewCount,
@@ -146,7 +158,7 @@ class CollaborationListenerRegistrar {
 		// Mirrors GradeRollupHandler's "recompute on publish" shape — this
 		// register's x-openregister-aggregations vocabulary is count/count_distinct
 		// only and cannot conditionally redact a field per matching row.
-		$context->registerEventListener(event: ObjectTransitionedEvent::class, listener: PeerFeedbackAggregator::class);
+		$this->registerEventListeners(context: $context, listeners: [[ObjectTransitionedEvent::class, PeerFeedbackAggregator::class, self::LEARNIQ]]);
 
 	}//end registerReportingListeners()
 
@@ -167,7 +179,7 @@ class CollaborationListenerRegistrar {
 		// (self-grant block) — this registration only wires its IEventListener half;
 		// praktijkopleider/external-assessor visibility is served declaratively by
 		// PortalContributionProvider, not by this listener.
-		$context->registerEventListener(event: ObjectTransitionedEvent::class, listener: PortfolioShareGrantHandler::class);
+		$this->registerEventListeners(context: $context, listeners: [[ObjectTransitionedEvent::class, PortfolioShareGrantHandler::class, self::LEARNIQ]]);
 
 		// ADR-031 legitimate exception (engagement-gamification): Enrolment
 		// `completed` / Submission `submitted` (isLate:false) / GradeEntry
@@ -175,14 +187,17 @@ class CollaborationListenerRegistrar {
 		// PointAward creation bridge. Mirrors GradeRollupHandler/
 		// BsaProgressFlagHandler's event-to-object-write shape exactly; no
 		// invented event sources (see design.md "Event -> points mechanics").
-		$context->registerEventListener(event: ObjectTransitionedEvent::class, listener: PointAwardTriggerHandler::class);
+		$this->registerEventListeners(context: $context, listeners: [[ObjectTransitionedEvent::class, PointAwardTriggerHandler::class, self::LEARNIQ]]);
 
 		// ADR-031 legitimate exception (course-evaluation): EvaluationCampaign
 		// `open` transition -> one EvaluationInvitation per learner in scope
 		// (resolved from courseIds/cohortIds via the referenced
 		// Cohort.learnerIds) provisioning bridge. Idempotency-keyed so a
 		// duplicate/replayed open event does not create duplicate invitations.
-		$context->registerEventListener(event: ObjectTransitionedEvent::class, listener: EvaluationInvitationProvisioningHandler::class);
+		$this->registerEventListeners(
+			context: $context,
+			listeners: [[ObjectTransitionedEvent::class, EvaluationInvitationProvisioningHandler::class, self::LEARNIQ]]
+		);
 
 		// ADR-031 legitimate exception (course-evaluation): CourseEvaluationResponse
 		// `submit` transition -> the caller's own EvaluationInvitation flip
@@ -191,7 +206,10 @@ class CollaborationListenerRegistrar {
 		// the response itself carries no identity field to read from — and
 		// never writes a field referencing the response back onto the
 		// invitation (design.md Decision 2's anonymity mechanism, second half).
-		$context->registerEventListener(event: ObjectTransitionedEvent::class, listener: CourseEvaluationResponseSubmittedHandler::class);
+		$this->registerEventListeners(
+			context: $context,
+			listeners: [[ObjectTransitionedEvent::class, CourseEvaluationResponseSubmittedHandler::class, self::LEARNIQ]]
+		);
 
 		// ADR-031 legitimate exception (course-evaluation): CourseEvaluationResponse
 		// `submit` transition -> CourseQualityScore find-or-create + recompute
@@ -199,7 +217,10 @@ class CollaborationListenerRegistrar {
 		// Averaging (CourseQualityScoreEvaluator) is beyond this register's
 		// proven declarative count/count_distinct aggregation metrics; NOT a
 		// TimedJob (ADR-022).
-		$context->registerEventListener(event: ObjectTransitionedEvent::class, listener: CourseQualityScoreRollupHandler::class);
+		$this->registerEventListeners(
+			context: $context,
+			listeners: [[ObjectTransitionedEvent::class, CourseQualityScoreRollupHandler::class, self::LEARNIQ]]
+		);
 
 	}//end registerEvaluationListeners()
 }//end class
