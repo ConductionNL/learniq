@@ -4,9 +4,6 @@
  * Gate-19 e2e coverage — compliance-audit, the wedge core.
  *
  * Covers (UI-observable surface):
- *   @e2e openspec/specs/compliance-audit/spec.md#attestation-captured-with-provenance
- *   @e2e openspec/specs/compliance-audit/spec.md#audit-pack-exported-for-a-regulation
- *   @e2e openspec/specs/compliance-audit/spec.md#verified-classroom-training-turns-coverage-green
  *
  * The signing, the append-only evidence log and the coverage arithmetic are
  * backend behaviours with PHPUnit cover, annotated `@e2e exclude` in the spec.
@@ -26,7 +23,6 @@ import {
 } from './wedge-helpers.ts'
 
 test.describe('compliance-audit — attestations and regulations', () => {
-	// @e2e openspec/specs/compliance-audit/spec.md#attestation-captured-with-provenance
 	test('the attestations index reads the Attestation schema', async ({
 		loggedInPage: page,
 	}) => {
@@ -37,14 +33,12 @@ test.describe('compliance-audit — attestations and regulations', () => {
 		)
 	})
 
-	// @e2e openspec/specs/compliance-audit/spec.md#verified-classroom-training-turns-coverage-green
 	test('the regulations index reads the Regulation schema', async ({
 		loggedInPage: page,
 	}) => {
 		await openAndExpectSchemaLoads(page, '/compliance/regulations', 'regulation')
 	})
 
-	// @e2e openspec/specs/compliance-audit/spec.md#verified-classroom-training-turns-coverage-green
 	//
 	// This one failed every run against the old race-a-fixed-window helper and
 	// looked like a real defect: a page painting an empty list without ever
@@ -64,14 +58,12 @@ test.describe('compliance-audit — attestations and regulations', () => {
 })
 
 test.describe('compliance-audit — the audit pack', () => {
-	// @e2e openspec/specs/compliance-audit/spec.md#audit-pack-exported-for-a-regulation
 	test('the export wizard renders without a fatal error', async ({
 		loggedInPage: page,
 	}) => {
 		await openAndExpectNoFatal(page, '/compliance/export')
 	})
 
-	// @e2e openspec/specs/compliance-audit/spec.md#audit-pack-exported-for-a-regulation
 	test('the export route mounts the wizard rather than an empty shell', async ({
 		loggedInPage: page,
 	}) => {
@@ -100,7 +92,6 @@ test.describe('compliance-audit — the audit pack', () => {
 		expect(fatal, `export wizard raised: ${fatal.join(' | ')}`).toHaveLength(0)
 	})
 
-	// @e2e openspec/specs/compliance-audit/spec.md#audit-pack-exported-for-a-regulation
 	test('the compliance overview renders without a fatal error', async ({
 		loggedInPage: page,
 	}) => {
