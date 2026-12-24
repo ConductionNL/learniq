@@ -9,7 +9,6 @@ updated: 2026-05-31
 
 # Preferences API
 
-@e2e exclude Pure backend HTTP-contract spec. All scenarios assert PreferencesController endpoint behaviour (401 on unauthenticated read, key sanitisation within the `pref_` namespace, empty-value clears the stored preference) — there is no scholiq DOM surface that exercises these endpoints directly. Covered by PHPUnit controller tests.
 
 ## Purpose
 

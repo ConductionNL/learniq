@@ -155,7 +155,6 @@ test.describe('leaf-integrations: calendar, contacts, forms and deck leaves', ()
 	test.describe.configure({ timeout: 120_000 })
 
 	for (const c of CASES) {
-		// @e2e openspec/specs/integration-leaves/spec.md
 		test(`${c.page} carries its leaf widgets`, async ({
 			loggedInPage: page,
 		}) => {
