@@ -1,0 +1,61 @@
+{
+  "change": "publish-and-sign-as-object-actions",
+  "project": "learniq",
+  "repo": "ConductionNL/learniq",
+  "base_branch": "main",
+  "tracking_issue": 3611,
+  "feature_branch": "feature/3611/publish-and-sign-as-object-actions",
+  "created": "2026-12-24",
+  "tasks": [
+    {
+      "id": 1,
+      "title": "1.1 `CourseStorePublication`: the checks `StoreController::publishBlocked()` makes (registry configured, the plane supports and allows publishing) and `publishCourse()` (package behind the sharing gate, publish, outcome)",
+      "status": "done"
+    },
+    {
+      "id": 2,
+      "title": "1.2 `ExternalTrainingCredentialIssuer`: the verified-record check, the idempotent return of an existing credential, signing and the write-back of `credentialId` from `ExternalTrainingController::issueCredential` / `saveS",
+      "status": "done"
+    },
+    {
+      "id": 3,
+      "title": "2.1 `lib/Flow/StorePackageNode` (`learniq.store-package`, `ICallFlowNode`): per item, the course from `@self.id`, the confirmations from `context.inputs`, through `CourseStorePublication`; a refusal fails the step with i",
+      "status": "done"
+    },
+    {
+      "id": 4,
+      "title": "2.2 `lib/Flow/IssueCredentialNode` (`learniq.issue-credential`): per item, through `ExternalTrainingCredentialIssuer`; the item carries `credentialId`. Verify: PHPUnit, including the idempotent case.",
+      "status": "done"
+    },
+    {
+      "id": 5,
+      "title": "2.3 `LearniqFlowNodeListener` on `RegisterFlowNodesEvent`, class-string list, a node that cannot be built is logged and skipped (as filinq's `FilinqFlowNodeListener`); learniq still boots without OpenRegister's flow clas",
+      "status": "done"
+    },
+    {
+      "id": 6,
+      "title": "3.1 `course`: `x-openregister-action.publish` with inputs `noPupilData` and `rightsCleared` (booleans, required true), `surfaces: [\"header\"]`, `steps: [learniq.store-package]`; authorization `publish` granted as `action:",
+      "status": "done"
+    },
+    {
+      "id": 7,
+      "title": "3.2 `external-training-record`: `x-openregister-action.sign` with `when` lifecycle `verified` and an empty `credentialId`, `steps: [learniq.issue-credential]`; authorization `sign` as `action:external-training.issue-cred",
+      "status": "done"
+    },
+    {
+      "id": 8,
+      "title": "4.1 The course detail and the external training record detail offer `publish` / `sign` as `type: object-action` (`actionsFrom: \"openregister\"`) in place of their `api-call` buttons. Verify: `npm run check:manifest`; the ",
+      "status": "done"
+    },
+    {
+      "id": 9,
+      "title": "5.1 e2e: run `publish` on a course and `sign` on a verified record through `POST /api/objects/{register}/{schema}/{id}/actions/{key}`; the audit trail holds one `action.run` each; a person without the matrix right gets 4",
+      "status": "done"
+    },
+    {
+      "id": 10,
+      "title": "5.2 Mark `POST /api/store/publish` and `POST /api/external-training/{recordId}/credential` deprecated (a `Deprecation` header naming the action route); remove them one release later.",
+      "status": "pending"
+    }
+  ]
+}
