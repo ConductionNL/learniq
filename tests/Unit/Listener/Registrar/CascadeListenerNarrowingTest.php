@@ -36,6 +36,7 @@ use OCA\Learniq\Listener\Registrar\IntegrityListenerRegistrar;
 use OCA\Learniq\Listener\Registrar\TransitionBridgeListenerRegistrar;
 use OCA\Learniq\Listener\SchoolAdviesVoorlopigRodHandler;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
+use OCA\OpenRegister\Event\ObjectEventSubscription;
 use OCA\OpenRegister\Event\ObjectTransitionedEvent;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use PHPUnit\Framework\TestCase;
@@ -124,6 +125,7 @@ class CascadeListenerNarrowingTest extends TestCase {
 			}
 		);
 
+		ObjectEventSubscription::reset();
 		(new IntegrityListenerRegistrar())->register(context: $context);
 		(new GradingListenerRegistrar())->register(context: $context);
 		(new TransitionBridgeListenerRegistrar())->register(context: $context);
@@ -135,11 +137,15 @@ class CascadeListenerNarrowingTest extends TestCase {
 				continue;
 			}
 
-			// Only ExamProgressCascade keeps a plain registration, for its transition half.
-			self::assertSame([ExamProgressCascade::class, ObjectTransitionedEvent::class], [$listener, $event]);
+			self::fail($listener . ' is registered unfiltered on ' . $event . '.');
 		}
 
-		self::assertContains([ObjectTransitionedEvent::class, ExamProgressCascade::class], $registered);
+		// ExamProgressCascade's transition half is narrowed to register learniq (learniq#3608).
+		self::assertContains(
+			['listener' => ExamProgressCascade::class, 'registers' => ['learniq'], 'schemas' => null],
+			ObjectEventSubscription::subscriptionsFor(ObjectTransitionedEvent::class)
+		);
+		self::assertNotContains([ObjectTransitionedEvent::class, ExamProgressCascade::class], $registered);
 		self::assertNotContains([ObjectCreatedEvent::class, ExamProgressCascade::class], $registered);
 	}//end testTheRegistrarsNoLongerRegisterThemUnfiltered()
 }//end class

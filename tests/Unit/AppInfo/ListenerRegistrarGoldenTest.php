@@ -23,6 +23,7 @@ namespace OCA\Learniq\Tests\Unit\AppInfo;
 
 use OCA\Learniq\Listener\Registrar\BootListenerRegistrar;
 use OCA\Learniq\Listener\Registrar\GradingListenerRegistrar;
+use OCA\OpenRegister\Event\ObjectEventSubscription;
 use OCA\Learniq\Listener\Registrar\SafeguardingListenerRegistrar;
 use OCA\Learniq\Listener\Registrar\SchedulingListenerRegistrar;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
@@ -53,6 +54,7 @@ class ListenerRegistrarGoldenTest extends TestCase {
 	 * @return void
 	 */
 	public function testRegistrationsMatchGolden(): void {
+		ObjectEventSubscription::reset();
 		$calls = [];
 		$context = $this->createMock(IRegistrationContext::class);
 		foreach (['registerEventListener', 'registerService', 'registerServiceAlias', 'registerMiddleware'] as $method) {
@@ -103,4 +105,25 @@ class ListenerRegistrarGoldenTest extends TestCase {
 
 		$this->assertSame(json_decode((string)file_get_contents(self::GOLDEN), true), $actual);
 	}//end testRegistrationsMatchGolden()
+	/**
+	 * The grading handlers are narrowed to register learniq, in their table order.
+	 *
+	 * @return void
+	 */
+	public function testGradingHandlersAreNarrowedToLearniq(): void {
+		ObjectEventSubscription::reset();
+		$context = $this->createMock(IRegistrationContext::class);
+		$context->expects($this->once())->method('registerEventListener')
+			->with('OCA\\OpenRegister\\Event\\ObjectTransitionedEvent', 'OCA\\OpenRegister\\Listener\\ObjectEventProxyListener');
+
+		(new GradingListenerRegistrar())->register($context);
+
+		$declared = ObjectEventSubscription::subscriptionsFor('OCA\\OpenRegister\\Event\\ObjectTransitionedEvent');
+		$this->assertCount(13, $declared);
+		$this->assertSame('OCA\\Learniq\\Listener\\CredentialIssuanceHandler', $declared[0]['listener']);
+		foreach ($declared as $entry) {
+			$this->assertSame(['learniq'], $entry['registers']);
+			$this->assertNull($entry['schemas']);
+		}
+	}//end testGradingHandlersAreNarrowedToLearniq()
 }//end class

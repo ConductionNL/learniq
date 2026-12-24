@@ -40,6 +40,7 @@ use OCA\Learniq\Tests\Support\ContractImplementations;
 use OCA\Learniq\Tests\Support\OrEntityFactory;
 use OCA\Learniq\Tests\Support\TransitionScope;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Event\ObjectEventSubscription;
 use OCA\OpenRegister\Event\ObjectTransitionedEvent;
 use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
 use OCA\OpenRegister\Service\Lifecycle\TransitionActor;
@@ -107,7 +108,15 @@ class CorrectionAppliedAfterRollupFailureTest extends TestCase {
 				}
 			}
 		);
+		ObjectEventSubscription::reset();
 		(new EventListenerWiring())->registerAll(context: $context);
+
+		// OpenRegister's proxy runs its filtered listeners at the place it was registered.
+		$filtered = array_column(ObjectEventSubscription::subscriptionsFor(ObjectTransitionedEvent::class), 'listener');
+		$proxy = array_search('OCA\\OpenRegister\\Listener\\ObjectEventProxyListener', $listeners, true);
+		if ($proxy !== false) {
+			array_splice($listeners, $proxy, 1, $filtered);
+		}
 
 		$rollup = array_search(GradeRollupHandler::class, $listeners, true);
 		$applied = array_search(CorrectionAppliedHandler::class, $listeners, true);
