@@ -338,6 +338,39 @@ class CertificateIssueServiceTest extends TestCase {
 	}//end testNoExpiryOrIssuerWithoutATenantARuleOrASchool()
 
 	/**
+	 * An enrolment without a course of its own is certified for the course day's course,
+	 * and the certificate names the course's regulation, the issuer and the time.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/certification/spec.md#scenario-thursdays-f-gassen-day
+	 */
+	public function testACertificateNamesTheDaysCourseItsRegulationAndWhoIssuedIt(): void {
+		$this->rows['exam-registration'] = [];
+		$this->rows['enrolment'] = [
+			['id' => 'h-1', 'cohortId' => 'c-old', 'learnerRef' => 'p-1', 'learnerId' => 'anna', 'learnerName' => 'Anna', 'lifecycle' => 'completed', 'tenant_id' => 't-1'],
+		];
+
+		$this->service()->issue(cohortId: 'c-old', userId: 'rob');
+
+		$credential = $this->credentials()[0];
+		self::assertSame(
+			['p-1', 'anna', 'hybride', 'h-1', 'certificate', 'rob', 'manual', 'brl-100', 't-1'],
+			[
+				$credential['learnerId'],
+				$credential['learnerUserId'],
+				$credential['courseId'],
+				$credential['enrolmentId'],
+				$credential['kind'],
+				$credential['issuedByUserId'],
+				$credential['source'],
+				$credential['regulationSlug'],
+				$credential['tenant_id'],
+			]
+		);
+	}//end testACertificateNamesTheDaysCourseItsRegulationAndWhoIssuedIt()
+
+	/**
 	 * A list of the day that holds none of the issued participants is not rewritten.
 	 *
 	 * @return void

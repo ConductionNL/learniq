@@ -110,23 +110,42 @@ class OpeningHoursSettings implements OpeningHoursSettingsInterface {
 		}
 
 		foreach ($value['weekdays'] as $day => $hours) {
-			if (in_array($day, self::WEEKDAYS, true) === false) {
-				return 'Unknown weekday: ' . (string)$day . '.';
-			}
-
-			if ($hours === null) {
-				continue;
-			}
-
-			$opens = (string)($hours['opens'] ?? '');
-			$closes = (string)($hours['closes'] ?? '');
-			if (preg_match(self::TIME, $opens) !== 1 || preg_match(self::TIME, $closes) !== 1 || $opens >= $closes) {
-				return 'Opening hours read like 08:00 to 17:00, and closing comes after opening.';
+			$refusal = $this->dayRefusal(day: $day, hours: $hours);
+			if ($refusal !== null) {
+				return $refusal;
 			}
 		}
 
 		return null;
 	}//end validate()
+
+	/**
+	 * Why one weekday entry cannot be stored, or null when it can.
+	 *
+	 * @param int|string $day   The weekday key.
+	 * @param mixed      $hours The opening and closing times, or null for a closed day.
+	 *
+	 * @return string|null
+	 *
+	 * @spec openspec/specs/school-structure/spec.md#requirement-a-planner-sees-how-well-rooms-are-used
+	 */
+	private function dayRefusal(int|string $day, mixed $hours): ?string {
+		if (in_array($day, self::WEEKDAYS, true) === false) {
+			return 'Unknown weekday: ' . (string)$day . '.';
+		}
+
+		if ($hours === null) {
+			return null;
+		}
+
+		$opens = (string)($hours['opens'] ?? '');
+		$closes = (string)($hours['closes'] ?? '');
+		if (preg_match(self::TIME, $opens) !== 1 || preg_match(self::TIME, $closes) !== 1 || $opens >= $closes) {
+			return 'Opening hours read like 08:00 to 17:00, and closing comes after opening.';
+		}
+
+		return null;
+	}//end dayRefusal()
 
 	/**
 	 * Store the opening hours.

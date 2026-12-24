@@ -160,38 +160,24 @@ class WerkprocesGradeEmitHandler implements IEventListener {
 		}
 
 		$curriculumPlan = $this->loadObject(schema: self::CURRICULUM_SCHEMA, id: $refs['curriculum']);
-
 		$existing = $this->findExistingGradeEntry(learner: $learner, refs: $refs);
+		$gradeEntry = $this->gradeEntryData(refs: $refs, learner: $learner, gradeScaleId: ($curriculumPlan['gradeScaleId'] ?? ''), existing: $existing);
 
 		// System context (grade-entry): coordinators and praktijkopleiders confirm a werkproces
 		// assessment, and GradeEntry create is instructors, hr, compliance officers and team leads
 		// only.
-		$this->objectService->saveObject(
-			object: $this->gradeEntryData(
-				refs: $refs,
-				learner: $learner,
-				gradeScaleId: ($curriculumPlan['gradeScaleId'] ?? ''),
-				existing: $existing
-			),
-			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: self::LEARNIQ_REGISTER, schema: self::GRADE_ENTRY_SCHEMA)),
-			_rbac: false
-		);
+		$target = new ObjectFindTarget(register: self::LEARNIQ_REGISTER, schema: self::GRADE_ENTRY_SCHEMA);
+		$this->objectService->saveObject(object: $gradeEntry, options: new ObjectSaveOptions(target: $target), _rbac: false);
 
 		$kind = 'created';
 		if ($existing !== null) {
 			$kind = 'updated';
 		}
 
-		$this->logger->info(
-			'[WerkprocesGradeEmitHandler] WerkprocesAssessment {aid} confirmed → GradeEntry {kind} for learner '
-			. '{learner}, component {component}.',
-			[
-				'aid' => self::assessmentId(assessment: $assessment),
-				'kind' => $kind,
-				'learner' => $learner['learnerId'],
-				'component' => $refs['component'],
-			]
-		);
+		$logContext = ['aid' => self::assessmentId(assessment: $assessment), 'kind' => $kind];
+		$logContext += ['learner' => $learner['learnerId'], 'component' => $refs['component']];
+		$message = '[WerkprocesGradeEmitHandler] WerkprocesAssessment {aid} confirmed → GradeEntry {kind} for learner {learner}, component {component}.';
+		$this->logger->info($message, $logContext);
 
 	}//end emitGradeEntry()
 

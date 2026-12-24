@@ -330,19 +330,8 @@ class AttendanceSummaryService implements AttendanceSummaryServiceInterface {
 			return $this->thresholdCache[$tenantId];
 		}
 
-		$rows = $this->objectService->findAll(
-			config: [
-				'filters' => [
-					'register' => self::REGISTER,
-					'schema' => self::THRESHOLD_SCHEMA,
-					'tenant_id' => $tenantId,
-					'metric' => 'unexcused-lesuren',
-				],
-				'limit' => 50,
-			],
-			_rbac: false,
-			_multitenancy: false
-		);
+		$filters = ['register' => self::REGISTER, 'schema' => self::THRESHOLD_SCHEMA, 'tenant_id' => $tenantId, 'metric' => 'unexcused-lesuren'];
+		$rows = $this->objectService->findAll(config: ['filters' => $filters, 'limit' => 50], _rbac: false, _multitenancy: false);
 
 		return $this->lowestCandidate(rows: $rows, tenantId: $tenantId);
 	}//end thresholdFor()

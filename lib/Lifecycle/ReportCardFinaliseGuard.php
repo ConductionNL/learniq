@@ -105,18 +105,12 @@ class ReportCardFinaliseGuard implements LifecycleGuardInterface {
 		$subjects = $object['subjectGrades'] ?? [];
 
 		if (is_string($comment) === false || trim($comment) === '') {
-			$this->logger->info(
-				'[ReportCardFinaliseGuard] ReportCard {id} has no mentorComment — denying finalise.',
-				['id' => $objectId]
-			);
+			$this->logger->info('[ReportCardFinaliseGuard] ReportCard {id} has no mentorComment — denying finalise.', ['id' => $objectId]);
 			return false;
 		}
 
 		if (is_array($subjects) === false || empty($subjects) === true) {
-			$this->logger->info(
-				'[ReportCardFinaliseGuard] ReportCard {id} has no subjectGrades — denying finalise.',
-				['id' => $objectId]
-			);
+			$this->logger->info('[ReportCardFinaliseGuard] ReportCard {id} has no subjectGrades — denying finalise.', ['id' => $objectId]);
 			return false;
 		}
 

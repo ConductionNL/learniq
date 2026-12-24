@@ -277,11 +277,7 @@ class SegmentService implements SegmentServiceInterface {
 			throw new InvalidArgumentException('Unknown segment "' . $segment . '".');
 		}
 
-		$data = [
-			'segment' => $segment,
-			'setBy'   => $actor,
-			'setAt'   => (new DateTimeImmutable())->format(DateTimeInterface::ATOM),
-		];
+		$data = ['segment' => $segment, 'setBy' => $actor, 'setAt' => (new DateTimeImmutable())->format(DateTimeInterface::ATOM)];
 
 		$current = $this->currentRow();
 		$this->objectService->saveObject(

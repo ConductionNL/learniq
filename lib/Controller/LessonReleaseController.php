@@ -232,17 +232,8 @@ class LessonReleaseController extends Controller {
 	 * @return array<string, mixed>
 	 */
 	private function resolveEnrolment(string $learnerId, string $courseId): array {
-		$enrolments = $this->objectService->findAll(
-			[
-				'filters' => [
-					'register' => self::LEARNIQ_REGISTER,
-					'schema' => self::ENROLMENT_SCHEMA,
-					'learnerId' => $learnerId,
-					'courseId' => $courseId,
-				],
-				'limit' => 1,
-			]
-		);
+		$filters    = ['register' => self::LEARNIQ_REGISTER, 'schema' => self::ENROLMENT_SCHEMA, 'learnerId' => $learnerId, 'courseId' => $courseId];
+		$enrolments = $this->objectService->findAll(['filters' => $filters, 'limit' => 1]);
 
 		if (empty($enrolments) === true) {
 			return [];

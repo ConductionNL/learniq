@@ -36,7 +36,9 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\Learniq\Service\ReadableCopies
  * @uses   \OCA\Learniq\Service\CertificateCopies
+ * @uses   \OCA\Learniq\Service\HourWeekCopies
  * @uses   \OCA\Learniq\Service\Portal\CourseDayLines
+ * @uses   \OCA\Learniq\Service\RoomNameList
  * @uses   \OCA\Learniq\Support\ObjectRow
  */
 class ReadableCopiesTest extends TestCase {
@@ -151,4 +153,19 @@ class ReadableCopiesTest extends TestCase {
 		self::assertNull(actual: $result['sittingRoom']);
 		self::assertSame(expected: '2026-11-16T09:00:00+01:00', actual: $result['sittingStartsAt']);
 	}//end testASittingWithoutARoomListNamesNoRoom()
+
+	/**
+	 * A BPV hour week is stamped with its student's name and its days.
+	 *
+	 * @return void
+	 */
+	public function testAnHourWeekNamesItsStudentAndDays(): void {
+		$copies = $this->copies();
+
+		$result = $copies->derive(slug: 'bpv-hour-week', row: ['learnerRef' => 'lp-1', 'isoWeek' => '2026-W40']);
+
+		self::assertSame(expected: 'Anna Bakker', actual: $result['learnerName']);
+		self::assertNotNull(actual: $result['weekLabel']);
+		self::assertSame(expected: [], actual: $copies->derive(slug: 'unknown-schema', row: []));
+	}//end testAnHourWeekNamesItsStudentAndDays()
 }//end class

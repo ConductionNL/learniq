@@ -93,6 +93,42 @@ class CertificateIssueService implements CertificateIssueServiceInterface {
 	 */
 	#[\Override]
 	public function issue(string $cohortId, string $userId): array {
+		$cohort = $this->roundingOffDay(cohortId: $cohortId);
+		$course = ($this->one(schema: 'course', id: (string)$cohort['courseId']) ?? []);
+		$lists  = $this->many(schema: ExamRegistrationService::SCHEMA, filters: ['cohortId' => $cohortId]);
+		$job    = [
+			'results' => $this->outcome->results(lists: $lists),
+			'day' => ['course' => $course, 'cohort' => $cohort, 'userId' => $userId, 'now' => $this->now()],
+		];
+		$tally  = ['issued' => [], 'skipped' => [], 'already' => []];
+		foreach ($this->participants(cohortId: $cohortId) as $enrolment) {
+			[$kind, $row]     = $this->issueFor(enrolment: $enrolment, job: $job);
+			$tally[$kind][] = $row;
+		}
+
+		$this->linkCertificates(lists: $lists, issued: $tally['issued']);
+		$already = count($tally['already']);
+
+		return [
+			'issued' => $tally['issued'],
+			'skipped' => $tally['skipped'],
+			'alreadyIssued' => $already,
+			'summary' => $this->outcome->summary(issued: count($tally['issued']), skipped: $tally['skipped'], already: $already),
+		];
+	}//end issue()
+
+	/**
+	 * The course day, refused when it is no course day or not in rounding off.
+	 *
+	 * @param string $cohortId The course day.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @throws CourseDayException When the day is no course day or not in rounding off.
+	 *
+	 * @spec openspec/specs/certification/spec.md#scenario-thursdays-f-gassen-day
+	 */
+	private function roundingOffDay(string $cohortId): array {
 		$cohort = $this->one(schema: 'cohort', id: $cohortId);
 		if ($cohort === null || (string)($cohort['courseId'] ?? '') === '') {
 			throw new CourseDayException(message: 'This is not a course day.', status: 404);
@@ -102,46 +138,54 @@ class CertificateIssueService implements CertificateIssueServiceInterface {
 			throw new CourseDayException(message: 'Certificates are issued for a course day in rounding off.', status: 409);
 		}
 
-		$course  = ($this->one(schema: 'course', id: (string)$cohort['courseId']) ?? []);
-		$lists   = $this->many(schema: ExamRegistrationService::SCHEMA, filters: ['cohortId' => $cohortId]);
-		$results = $this->outcome->results(lists: $lists);
-		$now     = $this->now();
-		$issued  = [];
-		$skipped = [];
-		$already = 0;
-		$day     = ['course' => $course, 'cohort' => $cohort, 'userId' => $userId, 'now' => $now];
-		foreach ($this->participants(cohortId: $cohortId) as $enrolment) {
-			$enrolmentId = (string)($enrolment['id'] ?? ($enrolment['uuid'] ?? ''));
-			$name        = $this->outcome->nameOf(enrolment: $enrolment, line: ($results[$enrolmentId] ?? null));
-			$reason      = $this->outcome->refusal(enrolment: $enrolment, line: ($results[$enrolmentId] ?? null), resultsKept: $results !== []);
-			if ($reason !== null) {
-				$skipped[] = $this->outcome->skip(enrolmentId: $enrolmentId, name: $name, reason: $reason);
-				continue;
-			}
+		return $cohort;
+	}//end roundingOffDay()
 
-			if ($this->hasCertificate(enrolmentId: $enrolmentId) === true) {
-				$already++;
-				continue;
-			}
-
-			$credentialId = $this->issueOne(enrolment: $enrolment, day: $day);
-			if ($credentialId === null) {
-				$skipped[] = $this->outcome->skip(enrolmentId: $enrolmentId, name: $name, reason: 'unsigned');
-				continue;
-			}
-
-			$issued[] = ['enrolmentId' => $enrolmentId, 'learnerName' => $name, 'credentialId' => $credentialId];
+	/**
+	 * Issue one participant's certificate, or say why not.
+	 *
+	 * @param array<string, mixed> $enrolment The participant's enrolment.
+	 * @param array<string, mixed> $job       The kept `results` by enrolment id and the issuing `day`.
+	 *
+	 * @return array{0: string, 1: mixed} `issued` with the issued row, `skipped` with the skip row,
+	 *                                    or `already` with the enrolment id.
+	 *
+	 * @spec openspec/specs/certification/spec.md#scenario-thursdays-f-gassen-day
+	 */
+	private function issueFor(array $enrolment, array $job): array {
+		$enrolmentId = (string)($enrolment['id'] ?? ($enrolment['uuid'] ?? ''));
+		$line        = ($job['results'][$enrolmentId] ?? null);
+		$name        = $this->outcome->nameOf(enrolment: $enrolment, line: $line);
+		$reason      = $this->outcome->refusal(enrolment: $enrolment, line: $line, resultsKept: $job['results'] !== []);
+		if ($reason !== null) {
+			return ['skipped', $this->outcome->skip(enrolmentId: $enrolmentId, name: $name, reason: $reason)];
 		}
 
-		$this->linkCertificates(lists: $lists, issued: $issued);
+		return $this->issueAllowed(enrolment: $enrolment, job: $job + ['enrolmentId' => $enrolmentId, 'name' => $name]);
+	}//end issueFor()
 
-		return [
-			'issued' => $issued,
-			'skipped' => $skipped,
-			'alreadyIssued' => $already,
-			'summary' => $this->outcome->summary(issued: count($issued), skipped: $skipped, already: $already),
-		];
-	}//end issue()
+	/**
+	 * Issue the certificate of a participant whose result allows it, unless one was issued already.
+	 *
+	 * @param array<string, mixed> $enrolment The participant's enrolment.
+	 * @param array<string, mixed> $job       The issuing `day`, the `enrolmentId` and the learner's `name`.
+	 *
+	 * @return array{0: string, 1: mixed} As issueFor().
+	 *
+	 * @spec openspec/specs/certification/spec.md#scenario-thursdays-f-gassen-day
+	 */
+	private function issueAllowed(array $enrolment, array $job): array {
+		if ($this->hasCertificate(enrolmentId: $job['enrolmentId']) === true) {
+			return ['already', $job['enrolmentId']];
+		}
+
+		$credentialId = $this->issueOne(enrolment: $enrolment, day: $job['day']);
+		if ($credentialId === null) {
+			return ['skipped', $this->outcome->skip(enrolmentId: $job['enrolmentId'], name: $job['name'], reason: 'unsigned')];
+		}
+
+		return ['issued', ['enrolmentId' => $job['enrolmentId'], 'learnerName' => $job['name'], 'credentialId' => $credentialId]];
+	}//end issueAllowed()
 
 	/**
 	 * Whether the enrolment already led to a certificate.
@@ -174,51 +218,85 @@ class CertificateIssueService implements CertificateIssueServiceInterface {
 	 * @return string|null The certificate's uuid.
 	 */
 	private function issueOne(array $enrolment, array $day): ?string {
-		$course     = (array)$day['course'];
-		$cohort     = (array)$day['cohort'];
-		$userId     = (string)$day['userId'];
-		$now        = (string)$day['now'];
-		$tenantId   = (string)($enrolment['tenant_id'] ?? ($cohort['tenant_id'] ?? ''));
-		$credential = [
-			'learnerId' => (string)($enrolment['learnerRef'] ?? ''),
-			'learnerUserId' => ($enrolment['learnerId'] ?? null),
-			'courseId' => ($enrolment['courseId'] ?? ($cohort['courseId'] ?? null)),
-			'enrolmentId' => (string)($enrolment['id'] ?? ($enrolment['uuid'] ?? '')),
-			'kind' => 'certificate',
-			'issuedAt' => $now,
-			'expiresAt' => $this->expiresAt(course: $course, issuedAt: $now, tenantId: $tenantId),
-			'issuedBy' => $this->issuerName(tenantId: $tenantId),
-			'issuedByUserId' => $userId,
-			'source' => 'manual',
-			'regulationSlug' => ($course['regulationSlug'] ?? null),
-			'tenant_id' => $tenantId,
-		];
-
-		$signed = $this->signers->signing->sign(credential: $credential);
+		$credential = $this->credentialRow(enrolment: $enrolment, day: $day);
+		$signed     = $this->signers->signing->sign(credential: $credential);
 		if ($signed === null) {
 			$this->logger->error(
 				'[CertificateIssueService] No certificate issued for enrolment {enrolment}: it could not be signed.',
-				['enrolment' => $credential['enrolmentId'], 'tenant' => $tenantId]
+				['enrolment' => $credential['enrolmentId'], 'tenant' => $credential['tenant_id']]
 			);
 			return null;
 		}
 
-		$signed = $this->signers->europass->withEuropass(credential: $signed);
-		$id     = (string)($signed['id'] ?? '');
-		$uuid   = null;
+		return $this->saveSigned(signed: $this->signers->europass->withEuropass(credential: $signed));
+	}//end issueOne()
+
+	/**
+	 * The certificate to sign: the learner's facts plus who issues it, when, until when, in which tenant.
+	 *
+	 * @param array<string, mixed> $enrolment The enrolment.
+	 * @param array<string, mixed> $day       The issuing context, as issueOne().
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/specs/certification/spec.md#scenario-thursdays-f-gassen-day
+	 */
+	private function credentialRow(array $enrolment, array $day): array {
+		$cohort   = (array)$day['cohort'];
+		$now      = (string)$day['now'];
+		$tenantId = (string)($enrolment['tenant_id'] ?? ($cohort['tenant_id'] ?? ''));
+		return self::learnerFacts(enrolment: $enrolment, cohort: $cohort) + [
+			'kind' => 'certificate',
+			'issuedAt' => $now,
+			'expiresAt' => $this->expiresAt(course: (array)$day['course'], issuedAt: $now, tenantId: $tenantId),
+			'issuedBy' => $this->issuerName(tenantId: $tenantId),
+			'issuedByUserId' => (string)$day['userId'],
+			'source' => 'manual',
+			'regulationSlug' => ($day['course']['regulationSlug'] ?? null),
+			'tenant_id' => $tenantId,
+		];
+	}//end credentialRow()
+
+	/**
+	 * Who the certificate is for and what it rounds off: learner, course and enrolment.
+	 *
+	 * @param array<string, mixed> $enrolment The enrolment.
+	 * @param array<string, mixed> $cohort    The course day.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/specs/certification/spec.md#scenario-thursdays-f-gassen-day
+	 */
+	private static function learnerFacts(array $enrolment, array $cohort): array {
+		return [
+			'learnerId' => (string)($enrolment['learnerRef'] ?? ''),
+			'learnerUserId' => ($enrolment['learnerId'] ?? null),
+			'courseId' => ($enrolment['courseId'] ?? ($cohort['courseId'] ?? null)),
+			'enrolmentId' => (string)($enrolment['id'] ?? ($enrolment['uuid'] ?? '')),
+		];
+	}//end learnerFacts()
+
+	/**
+	 * Save the signed certificate under the id the signer gave it, if any; answers its uuid.
+	 *
+	 * @param array<string, mixed> $signed The signed certificate.
+	 *
+	 * @return string
+	 *
+	 * @spec openspec/specs/certification/spec.md#scenario-thursdays-f-gassen-day
+	 */
+	private function saveSigned(array $signed): string {
+		$id   = (string)($signed['id'] ?? '');
+		$uuid = null;
 		if ($id !== '') {
 			$uuid = $id;
 		}
 
 		unset($signed['id']);
-		$saved = $this->objectService->saveObject(
-			object: $signed,
-			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: 'learniq', schema: 'credential'), uuid: $uuid),
-			_rbac: false,
-			_multitenancy: false
-		);
+		$options = new ObjectSaveOptions(target: new ObjectFindTarget(register: 'learniq', schema: 'credential'), uuid: $uuid);
+		$saved   = $this->objectService->saveObject(object: $signed, options: $options, _rbac: false, _multitenancy: false);
 		return $this->outcome->savedId(saved: $saved, fallback: $id);
-	}//end issueOne()
+	}//end saveSigned()
 
 	/**
 	 * Write each issued certificate onto its line of the day's lists.

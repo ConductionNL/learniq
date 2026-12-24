@@ -394,10 +394,7 @@ class GuardianPortalInvitation implements GuardianPortalInvitationInterface {
 			return self::MAIL_UNAVAILABLE;
 		}
 
-		$event = new ($this->invitationEventClass)(
-			appId: self::APP_ID,
-			subjectRef: $subjectRef,
-		);
+		$event = new ($this->invitationEventClass)(appId: self::APP_ID, subjectRef: $subjectRef);
 		$this->dispatch(event: $event);
 
 		$result = (string)$event->getResult();

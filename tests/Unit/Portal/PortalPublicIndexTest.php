@@ -425,6 +425,37 @@ class PortalPublicIndexTest extends TestCase {
 	}//end testAPublicTestWeekIsInTheIndexWithoutNames()
 
 	/**
+	 * A sitting without a room in a week without a bring list carries neither:
+	 * the website shows no empty "Room" or "Bring" line.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-the-public-index-carries-a-schools-published-test-schedule
+	 */
+	public function testATestWithoutRoomOrBringListLeavesThemOut(): void {
+		$tests = $this->items(
+			portal: 'vaartveld',
+			type: 'test',
+			edit: static function (array $objects): array {
+				foreach ($objects['exam-sitting'] as $i => $sitting) {
+					$objects['exam-sitting'][$i]['roomIds'] = [];
+				}
+
+				foreach ($objects['exam-period'] as $i => $period) {
+					$objects['exam-period'][$i]['bringList'] = '';
+				}
+
+				return $objects;
+			}
+		);
+
+		$wa = $tests['Wiskunde A'];
+		self::assertArrayNotHasKey(key: 'room', array: $wa);
+		self::assertArrayNotHasKey(key: 'bring', array: $wa);
+		self::assertSame(expected: 1, actual: $wa['weight'], message: 'the weight still shows');
+	}//end testATestWithoutRoomOrBringListLeavesThemOut()
+
+	/**
 	 * The roostermaker moves the wiskunde A test to Wednesday: the next read
 	 * of the index has it on Wednesday.
 	 *

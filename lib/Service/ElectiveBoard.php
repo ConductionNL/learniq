@@ -121,16 +121,7 @@ class ElectiveBoard implements ElectiveBoardInterface {
 				$this->lessonState(offer: $offer, lesson: $lesson, signUps: $signUps, now: $now),
 				[
 					'offerId' => $offerId,
-					'signUps' => array_map(
-						fn (array $row): array => [
-							'id' => (string)($row['id'] ?? ''),
-							'learnerId' => (string)($row['learnerId'] ?? ''),
-							'learnerName' => $this->displayName(uid: (string)($row['learnerId'] ?? '')),
-							'status' => (string)($row['status'] ?? ''),
-							'madeVia' => $row['madeVia'] ?? null,
-						],
-						$here
-					),
+					'signUps' => array_map(fn (array $row): array => $this->signUpRow(row: $row), $here),
 					'notSignedUp' => $missing,
 					'notSignedUpLearners' => array_map(
 						fn (string $uid): array => ['learnerId' => $uid, 'learnerName' => $this->displayName(uid: $uid)],
@@ -147,6 +138,23 @@ class ElectiveBoard implements ElectiveBoardInterface {
 			'lessons' => $lessons,
 		];
 	}//end roster()
+
+	/**
+	 * One sign-up on the roster, with the learner's display name.
+	 *
+	 * @param array<string, mixed> $row The sign-up.
+	 *
+	 * @return array{id: string, learnerId: string, learnerName: string, status: string, madeVia: mixed}
+	 */
+	private function signUpRow(array $row): array {
+		return [
+			'id' => (string)($row['id'] ?? ''),
+			'learnerId' => (string)($row['learnerId'] ?? ''),
+			'learnerName' => $this->displayName(uid: (string)($row['learnerId'] ?? '')),
+			'status' => (string)($row['status'] ?? ''),
+			'madeVia' => $row['madeVia'] ?? null,
+		];
+	}//end signUpRow()
 
 	/**
 	 * A lesson's times, window and free places; `opensLater` while its window

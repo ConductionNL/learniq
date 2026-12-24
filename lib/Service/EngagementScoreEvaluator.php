@@ -207,16 +207,8 @@ class EngagementScoreEvaluator implements EngagementScoreEvaluatorInterface {
 	 * @return array<int, array<string, mixed>>
 	 */
 	private function fetchStatements(string $learnerId, string $courseId): array {
-		$results = $this->objectService->findAll(
-			[
-				'filters' => [
-					'register' => self::LEARNIQ_REGISTER,
-					'schema' => self::XAPI_SCHEMA,
-					'verified_actor_id' => $learnerId,
-					'courseId' => $courseId,
-				],
-			]
-		);
+		$filters = ['register' => self::LEARNIQ_REGISTER, 'schema' => self::XAPI_SCHEMA, 'verified_actor_id' => $learnerId, 'courseId' => $courseId];
+		$results = $this->objectService->findAll(['filters' => $filters]);
 
 		return array_map(
 			static function ($statement) {
@@ -265,16 +257,8 @@ class EngagementScoreEvaluator implements EngagementScoreEvaluatorInterface {
 	 * @return float
 	 */
 	private function sumPublishedLessonDuration(string $courseId): float {
-		$results = $this->objectService->findAll(
-			[
-				'filters' => [
-					'register' => self::LEARNIQ_REGISTER,
-					'schema' => self::LESSON_SCHEMA,
-					'courseId' => $courseId,
-					'lifecycle' => 'published',
-				],
-			]
-		);
+		$filters = ['register' => self::LEARNIQ_REGISTER, 'schema' => self::LESSON_SCHEMA, 'courseId' => $courseId, 'lifecycle' => 'published'];
+		$results = $this->objectService->findAll(['filters' => $filters]);
 
 		$total = 0.0;
 		foreach ($results as $lesson) {

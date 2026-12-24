@@ -606,4 +606,22 @@ class CourseEvaluationAnswerServiceTest extends TestCase {
 		$invitation = array_values(array_filter($this->store->rows['evaluation-invitation'], static fn (array $row): bool => $row['id'] === 'i-jan'))[0];
 		self::assertFalse($invitation['hasResponded']);
 	}//end testAnOldOpenRegisterRefusesTheSubmit()
+
+	/**
+	 * A rating is a whole number from 1 to 5: 0, 6, 3.5 and text are refused, 1 and 5 pass.
+	 *
+	 * @return void
+	 */
+	public function testARatingIsAWholeNumberFromOneToFive(): void {
+		$questions = [['questionId' => 'q1', 'kind' => 'likert-5', 'required' => false]];
+		$builder   = new CourseEvaluationResponseBuilder();
+
+		foreach ([0, 6, 3.5, 'abc', null] as $bad) {
+			self::assertSame(['answers' => [], 'missing' => []], $builder->checkAnswers(questions: $questions, given: ['q1' => $bad]), var_export($bad, true));
+		}
+
+		foreach ([1, 5, '4'] as $good) {
+			self::assertSame([['questionId' => 'q1', 'ratingValue' => (int)$good]], $builder->checkAnswers(questions: $questions, given: ['q1' => $good])['answers']);
+		}
+	}//end testARatingIsAWholeNumberFromOneToFive()
 }//end class

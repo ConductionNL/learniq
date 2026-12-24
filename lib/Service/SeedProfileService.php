@@ -217,13 +217,7 @@ class SeedProfileService implements SeedProfileServiceInterface {
 	#[\Override]
 	public function install(string $profileId): array {
 		if ($profileId === self::GENERATED_PROFILE) {
-			$imported = $this->sources->demoData->install();
-			$this->sources->loadedSets->recordFromChoices(setId: $profileId, choices: $this->sources->demoData->listChoices());
-			return [
-				'objects' => (int)($imported['objects'] ?? 0),
-				'skipped' => (int)($imported['skipped'] ?? 0),
-				'profile' => $profileId,
-			];
+			return $this->installGenerated();
 		}
 
 		$data    = $this->descriptorFor(profileId: $profileId);
@@ -278,6 +272,26 @@ class SeedProfileService implements SeedProfileServiceInterface {
 			'files'   => $files,
 		];
 	}//end install()
+
+	/**
+	 * Install the generated demo set and record it as loaded.
+	 *
+	 * @return array{objects: int, skipped: int, profile: string}
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#requirement-an-example-sets-papers-carry-a-readable-file
+	 */
+	private function installGenerated(): array {
+		$imported = $this->sources->demoData->install();
+		$this->sources->loadedSets->recordFromChoices(
+			setId: self::GENERATED_PROFILE,
+			choices: $this->sources->demoData->listChoices()
+		);
+		return [
+			'objects' => (int)($imported['objects'] ?? 0),
+			'skipped' => (int)($imported['skipped'] ?? 0),
+			'profile' => self::GENERATED_PROFILE,
+		];
+	}//end installGenerated()
 
 	/**
 	 * The app id an example set is imported under, which is also the id its
