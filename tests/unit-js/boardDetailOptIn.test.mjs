@@ -9,10 +9,10 @@
 // Run via `node --test tests/unit-js/` (package.json `test:js-unit`).
 
 import assert from 'node:assert/strict'
-import { readFileSync, readdirSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
-import { fileURLToPath } from 'node:url'
 import { test } from 'node:test'
+import { fileURLToPath } from 'node:url'
 
 const src = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'src')
 const files = [join(src, 'manifest.json'), ...readdirSync(join(src, 'manifest.d')).filter((f) => f.endsWith('.json')).map((f) => join(src, 'manifest.d', f))]
