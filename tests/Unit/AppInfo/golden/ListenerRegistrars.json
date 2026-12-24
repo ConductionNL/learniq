@@ -11,14 +11,6 @@
         [
             "registerEventListener",
             [
-                "OCA\\OpenRegister\\Event\\ObjectTransitionedEvent",
-                "OCA\\Learniq\\Listener\\CorrectionAppliedHandler",
-                "int"
-            ]
-        ],
-        [
-            "registerEventListener",
-            [
                 "OCP\\User\\Events\\UserLoggedInEvent",
                 "OCA\\Learniq\\Listener\\SsoProfileFillListener",
                 "int"
