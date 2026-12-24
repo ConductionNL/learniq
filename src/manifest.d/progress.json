@@ -2770,6 +2770,14 @@
 											"notIn": [
 												"corporate"
 											]
+										},
+										"user.primaryRole": {
+											"in": [
+												"instructor",
+												"coordinator",
+												"administration-manager",
+												"admin"
+											]
 										}
 									}
 								},
@@ -2790,6 +2798,14 @@
 										"workspace.chosenSegment": {
 											"notIn": [
 												"corporate"
+											]
+										},
+										"user.primaryRole": {
+											"in": [
+												"instructor",
+												"coordinator",
+												"administration-manager",
+												"admin"
 											]
 										}
 									}
@@ -2812,6 +2828,14 @@
 											"notIn": [
 												"corporate"
 											]
+										},
+										"user.primaryRole": {
+											"in": [
+												"instructor",
+												"coordinator",
+												"administration-manager",
+												"admin"
+											]
 										}
 									}
 								},
@@ -2832,6 +2856,14 @@
 										"workspace.chosenSegment": {
 											"notIn": [
 												"corporate"
+											]
+										},
+										"user.primaryRole": {
+											"in": [
+												"instructor",
+												"coordinator",
+												"administration-manager",
+												"admin"
 											]
 										}
 									}
@@ -2854,6 +2886,14 @@
 											"notIn": [
 												"corporate"
 											]
+										},
+										"user.primaryRole": {
+											"in": [
+												"instructor",
+												"coordinator",
+												"administration-manager",
+												"admin"
+											]
 										}
 									}
 								},
@@ -2874,6 +2914,14 @@
 										"workspace.chosenSegment": {
 											"notIn": [
 												"corporate"
+											]
+										},
+										"user.primaryRole": {
+											"in": [
+												"instructor",
+												"coordinator",
+												"administration-manager",
+												"admin"
 											]
 										}
 									}
@@ -3396,6 +3444,14 @@
 											"notIn": [
 												"corporate"
 											]
+										},
+										"user.primaryRole": {
+											"in": [
+												"coordinator",
+												"team-lead",
+												"compliance-officer",
+												"admin"
+											]
 										}
 									}
 								},
@@ -3416,6 +3472,14 @@
 										"workspace.chosenSegment": {
 											"notIn": [
 												"corporate"
+											]
+										},
+										"user.primaryRole": {
+											"in": [
+												"coordinator",
+												"team-lead",
+												"compliance-officer",
+												"admin"
 											]
 										}
 									}
@@ -3438,6 +3502,14 @@
 											"notIn": [
 												"corporate"
 											]
+										},
+										"user.primaryRole": {
+											"in": [
+												"coordinator",
+												"team-lead",
+												"compliance-officer",
+												"admin"
+											]
 										}
 									}
 								},
@@ -3458,6 +3530,14 @@
 										"workspace.chosenSegment": {
 											"notIn": [
 												"corporate"
+											]
+										},
+										"user.primaryRole": {
+											"in": [
+												"coordinator",
+												"team-lead",
+												"compliance-officer",
+												"admin"
 											]
 										}
 									}
