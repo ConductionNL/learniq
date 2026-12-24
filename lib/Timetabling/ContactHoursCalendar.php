@@ -70,13 +70,7 @@ class ContactHoursCalendar implements ContactHoursCalendarInterface {
 	public function share(?string $periodCode, array $periods, string $academicYear, array $window): float {
 		[$from, $to] = $window;
 		if ($periodCode !== null && $periodCode !== '') {
-			foreach ($periods as $period) {
-				if ((string)($period['periodCode'] ?? '') === $periodCode) {
-					return (float)((string)($period['startDate'] ?? '') >= $from && (string)($period['endDate'] ?? '9999') <= $to);
-				}
-			}
-
-			return 0.0;
+			return $this->periodShare(periodCode: $periodCode, periods: $periods, window: $window);
 		}
 
 		[$yearStart, $yearEnd] = $this->yearBounds(periods: $periods, academicYear: $academicYear);
@@ -90,6 +84,26 @@ class ContactHoursCalendar implements ContactHoursCalendarInterface {
 
 		return $inside / $all;
 	}//end share()
+
+	/**
+	 * Whether a named period lies wholly inside the window: 1.0 when it does, else 0.0.
+	 *
+	 * @param string                         $periodCode The period code.
+	 * @param array<int, array<string,mixed>> $periods    The calendar periods.
+	 * @param array<int, string>             $window     The window start and end.
+	 *
+	 * @return float
+	 */
+	private function periodShare(string $periodCode, array $periods, array $window): float {
+		[$from, $to] = $window;
+		foreach ($periods as $period) {
+			if ((string)($period['periodCode'] ?? '') === $periodCode) {
+				return (float)((string)($period['startDate'] ?? '') >= $from && (string)($period['endDate'] ?? '9999') <= $to);
+			}
+		}
+
+		return 0.0;
+	}//end periodShare()
 
 	/**
 	 * A lesson's length in hours.
