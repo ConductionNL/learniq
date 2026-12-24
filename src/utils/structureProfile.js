@@ -641,7 +641,139 @@ export function buildProfiledManifest(build) {
 		withProfileNav(builtPages, run),
 		file.pageDefaults,
 	)
-	return applyPageOverlays(withDefaults, run)
+	return gatePageViews(applyPageOverlays(withDefaults, run), run)
+}
+
+/**
+ * The views of a dashboard page a reader gets: a view that carries a
+ * `visibleIf` is kept only when it passes for the reader, and the gate itself
+ * never reaches the library (its view schema has no word for it). Without an
+ * evaluator a gated view is dropped, the same safe side as the primary
+ * action. A widget that only a dropped view placed is dropped with it, so no
+ * link of that view stays on the page.
+ *
+ * @param {object} page A built page.
+ * @param {{base: object, passes: (((predicate: object, runtime: object) => boolean)|undefined)}} run The build.
+ * @return {object} The page, or a copy without the views the reader may not see.
+ *
+ * @spec openspec/specs/navigation/spec.md#requirement-req-ssp-005-a-profile-may-change-a-page-and-never-add-or-remove-one
+ */
+export function gateViewsOfPage(page, run) {
+	if (!hasGatedView(page?.config?.views)) {
+		return page
+	}
+	const kept = page.config.views
+		.filter((view) => keepsView(view, run))
+		.map(withoutGate)
+	const config = { ...page.config, views: kept }
+	if (Array.isArray(page.config.widgets)) {
+		const dropped = droppedWidgetIds(page.config, kept)
+		config.widgets = page.config.widgets.filter(
+			(widget) => !dropped.has(widget?.id),
+		)
+	}
+	return { ...page, config: withKeptDefaultView(config) }
+}
+
+/**
+ * Whether a page's views carry at least one `visibleIf`.
+ *
+ * @param {Array<object>|undefined} views The page's views.
+ * @return {boolean} True when there is a gated view.
+ */
+function hasGatedView(views) {
+	return Array.isArray(views) && views.some((view) => view && 'visibleIf' in view)
+}
+
+/**
+ * Whether the reader gets a view: an ungated view always, a gated one only
+ * when its gate passes. Without an evaluator a gated view is dropped.
+ *
+ * @param {object} view A view of the page.
+ * @param {{base: object, passes: (((predicate: object, runtime: object) => boolean)|undefined)}} run The build.
+ * @return {boolean} True when the view is kept.
+ */
+function keepsView(view, run) {
+	if (!view || !('visibleIf' in view)) {
+		return true
+	}
+	return (
+		typeof run.passes === 'function'
+		&& run.passes(view.visibleIf, run.base?.runtime || {})
+	)
+}
+
+/**
+ * A view without its gate, which never reaches the library.
+ *
+ * @param {object} view A kept view.
+ * @return {object} The view without `visibleIf`.
+ */
+function withoutGate(view) {
+	if (!view || !('visibleIf' in view)) {
+		return view
+	}
+	const rest = { ...view }
+	delete rest.visibleIf
+	return rest
+}
+
+/**
+ * The page config whose default view, when it was dropped, falls back to the first kept view.
+ *
+ * @param {object} config The page config with its kept views.
+ * @return {object} The config.
+ */
+function withKeptDefaultView(config) {
+	if (
+		!config.defaultView
+		|| config.views.some((view) => view?.id === config.defaultView)
+	) {
+		return config
+	}
+	return { ...config, defaultView: config.views[0]?.id }
+}
+
+/**
+ * The widgets only a dropped view placed.
+ *
+ * @param {object} config The page's config, with all of its views.
+ * @param {Array<object>} kept The views the reader gets.
+ * @return {Set<string>} The widget ids to drop.
+ */
+function droppedWidgetIds(config, kept) {
+	const placed = new Set(
+		[
+			...(config.layout || []),
+			...kept.flatMap((view) => view?.layout || []),
+		].map((item) => item?.widgetId),
+	)
+	return new Set(
+		config.views
+			.filter((view) => !kept.some((own) => own?.id === view?.id))
+			.flatMap((view) => view?.layout || [])
+			.map((item) => item?.widgetId)
+			.filter((id) => !placed.has(id)),
+	)
+}
+
+/**
+ * The manifest with every page's views gated for the reader (gateViewsOfPage).
+ *
+ * @param {object} manifest The built manifest.
+ * @param {{base: object, passes: (((predicate: object, runtime: object) => boolean)|undefined)}} run The build.
+ * @return {object} The manifest.
+ *
+ * @spec openspec/specs/navigation/spec.md#requirement-req-ssp-005-a-profile-may-change-a-page-and-never-add-or-remove-one
+ */
+function gatePageViews(manifest, run) {
+	if (!Array.isArray(manifest?.pages)) {
+		return manifest
+	}
+	return {
+		...manifest,
+		pages: manifest.pages.map((page) => gateViewsOfPage(page, run)),
+	}
 }
 
 /**
