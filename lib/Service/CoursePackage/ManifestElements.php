@@ -57,12 +57,7 @@ class ManifestElements {
 		}
 
 		$found = [];
-		$nodes = $parent->childNodes;
-		if ($deep === true && $parent instanceof DOMElement) {
-			$nodes = $parent->getElementsByTagNameNS('*', $name);
-		}
-
-		foreach ($nodes as $node) {
+		foreach ($this->candidates(parent: $parent, name: $name, deep: $deep) as $node) {
 			if ($node instanceof DOMElement && $node->localName === $name) {
 				$found[] = $node;
 			}
@@ -70,6 +65,23 @@ class ManifestElements {
 
 		return $found;
 	}//end elements()
+
+	/**
+	 * The nodes to inspect: the direct children, or every descendant with the name when deep.
+	 *
+	 * @param DOMNode $parent The parent.
+	 * @param string  $name   The local name.
+	 * @param bool    $deep   Whether to look at every descendant.
+	 *
+	 * @return iterable<DOMNode> The nodes.
+	 */
+	private function candidates(DOMNode $parent, string $name, bool $deep): iterable {
+		if ($deep === true && $parent instanceof DOMElement) {
+			return $parent->getElementsByTagNameNS('*', $name);
+		}
+
+		return $parent->childNodes;
+	}//end candidates()
 
 	/**
 	 * The first child element with this local name.
