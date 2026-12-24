@@ -47,6 +47,9 @@ use RuntimeException;
  * Resolves and projects one user's own lessons for a window.
  *
  * @spec openspec/specs/personal-timetable/spec.md#requirement-a-signed-in-user-can-see-their-own-upcoming-sessions
+ *
+ * @SuppressWarnings(PHPMD.ExcessiveClassComplexity) One window read: cohort, teacher, elective and changed lessons are merged here.
+ * @SuppressWarnings(PHPMD.CouplingBetweenObjects) The source, projector, room reads and lesson states meet in this read.
  */
 class PersonalTimetableService implements PersonalTimetableServiceInterface {
 	/**

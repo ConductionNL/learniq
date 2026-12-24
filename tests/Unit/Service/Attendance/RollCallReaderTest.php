@@ -35,6 +35,8 @@ use PHPUnit\Framework\TestCase;
  */
 #[CoversClass(RollCallReader::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Learniq\Service\Attendance\AbsenceReportsOnDay::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Learniq\Service\Attendance\RollCallPagedRows::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Learniq\Service\Attendance\RollCallDayLessons::class)]
 class RollCallReaderTest extends TestCase {
 
 	/**

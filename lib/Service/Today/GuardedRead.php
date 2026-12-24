@@ -24,9 +24,17 @@ declare(strict_types=1);
 
 namespace OCA\Learniq\Service\Today;
 
+use Psr\Log\LoggerInterface;
 use Throwable;
 
 trait GuardedRead {
+
+	/**
+	 * The logger a failed read is written to.
+	 *
+	 * @return LoggerInterface
+	 */
+	abstract protected function logger(): LoggerInterface;
 
 	/**
 	 * Run a read; a failure is logged and read as null, so the page says so.
@@ -40,7 +48,7 @@ trait GuardedRead {
 		try {
 			return $read();
 		} catch (Throwable $exception) {
-			$this->logger->error(
+			$this->logger()->error(
 				'[FirstTodayService] ' . $failure . ': {msg}',
 				['msg' => $exception->getMessage(), 'exception' => $exception]
 			);

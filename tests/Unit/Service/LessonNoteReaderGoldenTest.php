@@ -26,6 +26,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\Learniq\Service\LessonNoteReader
  * @uses \OCA\Learniq\Service\StaffGroupCheck
+ * @uses \OCA\Learniq\Service\Attendance\RollCallPagedRows
  */
 class LessonNoteReaderGoldenTest extends TestCase {
 	use GoldenFile;
