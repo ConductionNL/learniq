@@ -40,6 +40,15 @@ use OCP\User\Events\UserLoggedInEvent;
  * @spec openspec/specs/governance-four-eyes/spec.md#requirement-audit-of-corrections
  */
 class GovernanceListenerRegistrar {
+	use RegistersEventListeners;
+
+	/**
+	 * The transition handlers registered below return early unless the
+	 * transitioned object is in register `learniq`, so each is narrowed to
+	 * it (learniq#3608).
+	 */
+	private const LEARNIQ = ['learniq'];
+
 
 	/**
 	 * Register the listeners.
@@ -58,10 +67,7 @@ class GovernanceListenerRegistrar {
 
 		// ADR-031 exception: GradeEntry published on an approved correction ->
 		// the correction is applied and the grade names it (two writes on two objects).
-		$context->registerEventListener(
-			event: ObjectTransitionedEvent::class,
-			listener: CorrectionAppliedHandler::class
-		);
+		$this->registerEventListeners(context: $context, listeners: [[ObjectTransitionedEvent::class, CorrectionAppliedHandler::class, self::LEARNIQ]]);
 
 		// A SAML sign-in fills the mapped profile fields (identity-federation).
 		$context->registerEventListener(
