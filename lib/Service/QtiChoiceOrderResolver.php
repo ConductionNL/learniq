@@ -60,6 +60,27 @@ class QtiChoiceOrderResolver implements QtiChoiceOrderResolverInterface {
 	 */
 	#[\Override]
 	public function resolveOrder(array $item): ?array {
+		$choiceNodes = $this->choiceNodesOf(item: $item);
+		if ($choiceNodes === null) {
+			return null;
+		}
+
+		$classified = $this->classifyChoices(choiceNodes: $choiceNodes);
+		if (empty($classified['declaredOrder']) === true) {
+			return null;
+		}
+
+		return $this->assembleOptionOrder(classified: $classified);
+	}//end resolveOrder()
+
+	/**
+	 * The simpleChoice nodes of a choice item's QTI body, or null when there is none to read.
+	 *
+	 * @param array<string, mixed> $item The item.
+	 *
+	 * @return DOMNodeList|null The nodes.
+	 */
+	private function choiceNodesOf(array $item): ?DOMNodeList {
 		if (($item['interactionType'] ?? null) !== 'choice') {
 			return null;
 		}
@@ -79,13 +100,8 @@ class QtiChoiceOrderResolver implements QtiChoiceOrderResolverInterface {
 			return null;
 		}
 
-		$classified = $this->classifyChoices(choiceNodes: $choiceNodes);
-		if (empty($classified['declaredOrder']) === true) {
-			return null;
-		}
-
-		return $this->assembleOptionOrder(classified: $classified);
-	}//end resolveOrder()
+		return $choiceNodes;
+	}//end choiceNodesOf()
 
 	/**
 	 * Classify each declared `simpleChoice` by its QTI `fixed` attribute.
