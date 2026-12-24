@@ -119,12 +119,7 @@ class LearniqJsonCourseImporter {
 			tenantId: $origin->tenantId,
 			metadata: $courseData
 		);
-		$course = $this->reporter->entry(
-			resourceIdentifier: $this->sourceIdentifier(row: $courseData, fallback: 'course'),
-			resourceType: 'course',
-			title: (string)($courseData['name'] ?? ''),
-			result: ['outcome' => 'imported', 'targetType' => 'course', 'targetId' => $courseId, 'reason' => null]
-		);
+		$course = $this->courseEntry(courseData: $courseData, courseId: $courseId);
 		$scope = ['courseId' => $courseId, 'importedBy' => $origin->importedBy, 'tenantId' => $origin->tenantId];
 
 		return [
@@ -140,6 +135,23 @@ class LearniqJsonCourseImporter {
 			),
 		];
 	}//end importTree()
+
+	/**
+	 * The report entry of the re-created top-level Course.
+	 *
+	 * @param array<string, mixed> $courseData The exported course.
+	 * @param string|null          $courseId   The re-created course.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function courseEntry(array $courseData, ?string $courseId): array {
+		return $this->reporter->entry(
+			resourceIdentifier: $this->sourceIdentifier(row: $courseData, fallback: 'course'),
+			resourceType: 'course',
+			title: (string)($courseData['name'] ?? ''),
+			result: ['outcome' => 'imported', 'targetType' => 'course', 'targetId' => $courseId, 'reason' => null]
+		);
+	}//end courseEntry()
 
 	/**
 	 * Re-create the export's direct child Courses under the new Course.
@@ -221,16 +233,7 @@ class LearniqJsonCourseImporter {
 		$entries = [];
 		foreach ((array)($tree['materials'] ?? []) as $material) {
 			$material = (array)$material;
-			$fileRef = null;
-			if (empty($material['contentBase64']) === false) {
-				$fileRef = $this->fileWriter->writeBase64ToFiles(
-					base64Content: (string)$material['contentBase64'],
-					title: (string)($material['title'] ?? 'material'),
-					importedBy: $scope['importedBy'],
-					tenantId: $scope['tenantId'],
-				);
-			}
-
+			$fileRef = $this->materialFileRef(material: $material, scope: $scope);
 			$materialId = $this->objectWriter->createMaterial(
 				material: [
 					'title' => (string)($material['title'] ?? ''),
@@ -251,6 +254,27 @@ class LearniqJsonCourseImporter {
 
 		return $entries;
 	}//end importMaterials()
+
+	/**
+	 * Write a Material's `contentBase64` bytes into `nc:files`; null when it carries none.
+	 *
+	 * @param array<string, mixed>                                            $material The exported Material.
+	 * @param array{courseId: string|null, importedBy: string, tenantId: string} $scope    The re-created Course, the nc:files owner and the tenant.
+	 *
+	 * @return string|null The file reference the writer returns, or null.
+	 */
+	private function materialFileRef(array $material, array $scope): ?string {
+		if (empty($material['contentBase64']) === true) {
+			return null;
+		}
+
+		return $this->fileWriter->writeBase64ToFiles(
+			base64Content: (string)$material['contentBase64'],
+			title: (string)($material['title'] ?? 'material'),
+			importedBy: $scope['importedBy'],
+			tenantId: $scope['tenantId'],
+		);
+	}//end materialFileRef()
 
 	/**
 	 * Re-create the export's Rubrics.
@@ -311,22 +335,34 @@ class LearniqJsonCourseImporter {
 					'tenant_id' => $scope['tenantId'],
 				]
 			);
-			$entries[] = $this->reporter->entry(
-				resourceIdentifier: $this->sourceIdentifier(row: $assessment, fallback: 'assessment'),
-				resourceType: 'assessment',
-				title: (string)($assessment['title'] ?? ''),
-				result: [
-					'outcome' => 'degraded',
-					'targetType' => 'assessment',
-					'targetId' => $assessmentId,
-					'reason' => 'Item references are source-tenant UUIDs and do not resolve here; '
-					. 're-import the ItemBank via QTI package import to relink.',
-				]
-			);
+			$entries[] = $this->assessmentEntry(assessment: $assessment, assessmentId: $assessmentId);
 		}//end foreach
 
 		return $entries;
 	}//end importAssessments()
+
+	/**
+	 * The report entry of a re-created Assessment shell: degraded, its item references do not resolve.
+	 *
+	 * @param array<string, mixed> $assessment   The exported Assessment.
+	 * @param string|null          $assessmentId The re-created exam.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function assessmentEntry(array $assessment, ?string $assessmentId): array {
+		return $this->reporter->entry(
+			resourceIdentifier: $this->sourceIdentifier(row: $assessment, fallback: 'assessment'),
+			resourceType: 'assessment',
+			title: (string)($assessment['title'] ?? ''),
+			result: [
+				'outcome' => 'degraded',
+				'targetType' => 'assessment',
+				'targetId' => $assessmentId,
+				'reason' => 'Item references are source-tenant UUIDs and do not resolve here; '
+				. 're-import the ItemBank via QTI package import to relink.',
+			]
+		);
+	}//end assessmentEntry()
 
 	/**
 	 * Re-create the export's LtiToolPlacements as degraded placements — no
