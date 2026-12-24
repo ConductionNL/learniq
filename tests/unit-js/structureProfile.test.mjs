@@ -1587,7 +1587,7 @@ test('every widget type on Today is one the installed library build registers', 
 		`installed nextcloud-vue is ${pkg.version}`,
 	)
 	const range = readJson('package.json').dependencies['@conduction/nextcloud-vue']
-	const floor = range.match(/^\^2\.(\d+)\./)
+	const floor = range.match(/^\^?2\.(\d+)\./)
 	assert.ok(
 		floor && Number(floor[1]) >= 60,
 		`the declared range ${range} allows a build without these widgets`,
