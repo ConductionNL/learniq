@@ -339,7 +339,7 @@ class ExternalTrainingService implements ExternalTrainingServiceInterface {
 	 *
 	 * @param DateTimeInterface                $now         Evaluation instant.
 	 * @param list<array<string, mixed>>|null $credentials Every credential, when the caller read them already;
-	 *                                                      null reads them here.
+	 *                                                     null reads them here.
 	 *
 	 * @return array<string, true>
 	 *

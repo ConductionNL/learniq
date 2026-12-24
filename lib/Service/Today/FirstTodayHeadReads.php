@@ -64,6 +64,15 @@ class FirstTodayHeadReads {
 	}//end __construct()
 
 	/**
+	 * The logger a failed read is written to (GuardedRead).
+	 *
+	 * @return LoggerInterface
+	 */
+	protected function logger(): LoggerInterface {
+		return $this->logger;
+	}//end logger()
+
+	/**
 	 * The lessons of today that are cancelled, one row per teacher, for a head's Today (board vaartveld/LqRoleC,
 	 * Lesuitval vandaag).
 	 *

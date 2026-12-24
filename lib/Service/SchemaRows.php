@@ -120,10 +120,11 @@ final class SchemaRows {
 				$config['offset'] = $offset;
 			}
 
-			$page = $this->objectService->findAll($config);
-			$rows = array_merge($rows, array_values($page));
-			$offset += $this->limit;
-		} while (count($page) >= $this->limit && $this->limit > 0);
+			$page     = $this->objectService->findAll($config);
+			$rows     = array_merge($rows, array_values($page));
+			$offset  += $this->limit;
+			$pageSize = count($page);
+		} while ($pageSize >= $this->limit && $this->limit > 0);
 
 		return $rows;
 	}//end found()

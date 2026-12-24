@@ -36,6 +36,8 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\Learniq\Service\StaffGroupCheck
  * @uses   \OCA\Learniq\Service\Attendance\RollCallReader
  * @uses   \OCA\Learniq\Service\WeekLessonStates
+ * @uses   \OCA\Learniq\Service\Attendance\RollCallPagedRows
+ * @uses   \OCA\Learniq\Service\TimetableRoomReads
  */
 class PersonalTimetableCohortReadTest extends TestCase {
 

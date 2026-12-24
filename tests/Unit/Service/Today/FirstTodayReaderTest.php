@@ -115,7 +115,7 @@ class FirstTodayReaderTest extends TestCase {
 			reader: $reader,
 			time: $this->createMock(originalClassName: ITimeFactory::class)
 		))
-			->groupsToday(context: $this->monday(), own: true, withCancelled: false);
+			->groupsToday(context: $this->monday(), own: true, withCancelled: false, withMarks: true);
 
 		self::assertCount(expectedCount: 1, haystack: $groups);
 		self::assertSame(expected: 'Groep 7', actual: $groups[0]['cohort']['name']);
@@ -139,7 +139,7 @@ class FirstTodayReaderTest extends TestCase {
 			time: $this->createMock(originalClassName: ITimeFactory::class)
 		);
 
-		self::assertSame(expected: [], actual: $reader->groupsToday(context: $this->monday(), own: false, withCancelled: false));
+		self::assertSame(expected: [], actual: $reader->groupsToday(context: $this->monday(), own: false, withCancelled: false, withMarks: true));
 	}//end testACallerWhoMayOpenNoRegisterGetsNoGroups()
 
 	/**
@@ -291,7 +291,7 @@ class FirstTodayReaderTest extends TestCase {
 		$objects = $this->markRows(sessionIds: ['s-1', 's-2'], rows: array_values($marks));
 
 		$groups = $this->reader(objects: $objects, access: $access, reader: $reader)
-			->groupsToday(context: $this->monday(), own: false, withCancelled: true);
+			->groupsToday(context: $this->monday(), own: false, withCancelled: true, withMarks: true);
 
 		self::assertCount(expectedCount: 1, haystack: $groups);
 		self::assertSame(expected: ['s-1' => 2, 's-2' => 0], actual: $groups[0]['records']);
@@ -374,7 +374,7 @@ class FirstTodayReaderTest extends TestCase {
 		$reader->expects(self::once())->method('reportsOn')->with(['vera', 'sami', 'noor'], '2026-10-05')
 			->willReturn(['noor' => ['id' => 'r-2'], 'vera' => ['id' => 'r-1']]);
 
-		$groups = $this->reader(access: $access, reader: $reader)->groupsToday(context: $this->monday(), own: false, withCancelled: false);
+		$groups = $this->reader(access: $access, reader: $reader)->groupsToday(context: $this->monday(), own: false, withCancelled: false, withMarks: true);
 
 		self::assertSame(expected: ['vera' => ['id' => 'r-1']], actual: $groups[0]['reportRows']);
 		self::assertSame(expected: ['noor' => ['id' => 'r-2']], actual: $groups[1]['reportRows']);

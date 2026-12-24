@@ -30,6 +30,7 @@ use PHPUnit\Framework\TestCase;
  * One attendance-record read for every asked lesson, split per lesson and keyed by pupil.
  */
 #[CoversClass(RollCallSessionMarks::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Learniq\Service\Attendance\RollCallPagedRows::class)]
 class RollCallSessionMarksTest extends TestCase {
 
 	/**

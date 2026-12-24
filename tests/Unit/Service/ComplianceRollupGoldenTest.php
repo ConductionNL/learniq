@@ -44,6 +44,7 @@ use ReflectionMethod;
  * @uses   \OCA\Learniq\Service\RegulationAudienceResolver
  * @uses   \OCA\Learniq\Service\RunningExemptions
  * @uses   \OCA\Learniq\Service\SchemaRows
+ * @uses   \OCA\Learniq\Service\ExternalTrainingService
  */
 class ComplianceRollupGoldenTest extends TestCase {
 

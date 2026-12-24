@@ -87,6 +87,15 @@ class FirstTodayService {
 	}//end __construct()
 
 	/**
+	 * The logger a failed read is written to (GuardedRead).
+	 *
+	 * @return LoggerInterface
+	 */
+	protected function logger(): LoggerInterface {
+		return $this->logger;
+	}//end logger()
+
+	/**
 	 * The user's First today card, or null when it could not be read.
 	 *
 	 * @param IUser  $user The caller.
@@ -347,7 +356,7 @@ class FirstTodayService {
 	 * @return list<array<string, mixed>>
 	 */
 	private function ownGroups(TodayContext $context): array {
-		$groups = array_values($this->reader->groupsToday(context: $context, own: true, withCancelled: false));
+		$groups = array_values($this->reader->groupsToday(context: $context, own: true, withCancelled: false, withMarks: true));
 		$ids = array_map(
 			static function (array $group): string {
 				$cohort = (array)($group['cohort'] ?? []);

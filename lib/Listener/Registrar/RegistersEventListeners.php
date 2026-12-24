@@ -68,7 +68,7 @@ trait RegistersEventListeners {
 	 */
 	private function registerFiltered(IRegistrationContext $context, array $entry): bool {
 		$subscriber = '\\OCA\\OpenRegister\\Event\\ObjectEventSubscription';
-		if (class_exists($subscriber) === false || method_exists($subscriber, 'register') === false) {
+		if (class_exists($subscriber) === false || is_callable([$subscriber, 'register']) === false) {
 			return false;
 		}
 

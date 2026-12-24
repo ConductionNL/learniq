@@ -42,6 +42,8 @@ use OCP\IUserManager;
  * Reads the rows the First today rules count.
  *
  * @spec openspec/changes/archive/2026-11-25-today-first-per-school-role/specs/dashboard/spec.md#requirement-each-role-tile-counts-what-that-role-acts-on-and-opens-the-list-it-counts
+ *
+ * @SuppressWarnings(PHPMD.TooManyPublicMethods) One read per First today rule, so each tile reads only what it counts.
  */
 class FirstTodayReader {
 
@@ -120,7 +122,7 @@ class FirstTodayReader {
 	 *
 	 * @spec openspec/changes/archive/2026-11-25-today-first-per-school-role/tasks.md#T1
 	 */
-	public function groupsToday(TodayContext $context, bool $own, bool $withCancelled, bool $withMarks = true): array {
+	public function groupsToday(TodayContext $context, bool $own, bool $withCancelled, bool $withMarks): array {
 		try {
 			$cohorts = $this->access->cohortsFor(user: $context->user);
 		} catch (RollCallException) {
