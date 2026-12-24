@@ -222,6 +222,25 @@ class ConferenceInvitations implements ConferenceInvitationsInterface {
 			return null;
 		}
 
+		$object = self::objectFor(round: $round, learnerRef: $learnerRef, status: $status, row: $row);
+		if ($row !== null && $object === $row) {
+			return null;
+		}
+
+		return ['uuid' => self::uuidOf(row: $row), 'object' => $object];
+	}//end writeFor()
+
+	/**
+	 * The invitation as it would be written: the row, the round's fields, the status and the task notice.
+	 *
+	 * @param array<string, mixed>      $round      The round.
+	 * @param string                    $learnerRef The child.
+	 * @param string                    $status     The status for the round.
+	 * @param array<string, mixed>|null $row        The child's current row, or null.
+	 *
+	 * @return array<string, mixed> The invitation object.
+	 */
+	private static function objectFor(array $round, string $learnerRef, string $status, ?array $row): array {
 		$object = array_merge(($row ?? []), (new ConferenceInvitationFields())->forRound(round: $round, learnerRef: $learnerRef), ['status' => $status]);
 		$object = self::withBookingFollowingRound(object: $object, round: $round);
 
@@ -230,12 +249,8 @@ class ConferenceInvitations implements ConferenceInvitationsInterface {
 			$object = self::withNoticeAction(object: $object, uuid: $uuid);
 		}
 
-		if ($row !== null && $object === $row) {
-			return null;
-		}
-
-		return ['uuid' => self::uuidOf(row: $row), 'object' => $object];
-	}//end writeFor()
+		return $object;
+	}//end objectFor()
 
 	/**
 	 * A round that no longer lets pupils book takes it back from her task.

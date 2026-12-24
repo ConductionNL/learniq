@@ -134,15 +134,8 @@ final class ReviewToday {
 	 * @return array{0: array<string, array<string, mixed>>, 1: array<string, array<string, mixed>>} Hers, then every open one, by id.
 	 */
 	private function entriesOf(array $assignments, array $groups, string $uid): array {
-		$byCohort = [];
-		foreach ($groups as $group) {
-			$cohortId = self::idOf(row: (array)($group['cohort'] ?? []));
-			if ($cohortId !== '') {
-				$byCohort[$cohortId] = (array)$group;
-			}
-		}
-
-		$mine = [];
+		$byCohort = $this->groupsByCohort(groups: $groups);
+		$mine     = [];
 		$open = [];
 		foreach ($assignments as $assignment) {
 			$assignment = (array)$assignment;
@@ -164,6 +157,25 @@ final class ReviewToday {
 
 		return [$mine, $open];
 	}//end entriesOf()
+
+	/**
+	 * Her groups keyed by the cohort they teach.
+	 *
+	 * @param list<array<string, mixed>> $groups Her groups.
+	 *
+	 * @return array<string, array<string, mixed>> The groups by cohort id.
+	 */
+	private function groupsByCohort(array $groups): array {
+		$byCohort = [];
+		foreach ($groups as $group) {
+			$cohortId = self::idOf(row: (array)($group['cohort'] ?? []));
+			if ($cohortId !== '') {
+				$byCohort[$cohortId] = (array)$group;
+			}
+		}
+
+		return $byCohort;
+	}//end groupsByCohort()
 
 
 

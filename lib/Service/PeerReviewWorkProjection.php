@@ -104,7 +104,7 @@ class PeerReviewWorkProjection implements PeerReviewWorkProjectionInterface {
 		}
 
 		$isReviewer = ($callerId !== '' && ($review['reviewerId'] ?? null) === $callerId);
-		if ($isReviewer === false && ($callerId === '' || $this->groupManager->isAdmin($callerId) === false)) {
+		if ($isReviewer === false && $this->isAdmin(callerId: $callerId) === false) {
 			return ['verdict' => self::FORBIDDEN];
 		}
 
@@ -114,15 +114,27 @@ class PeerReviewWorkProjection implements PeerReviewWorkProjectionInterface {
 		}
 
 		$assignment = $this->load(id: (string)($review['assignmentId'] ?? ''), schema: self::ASSIGNMENT_SCHEMA);
+		$anonymity  = $this->anonymity(assignment: $assignment);
 
 		return [
 			'verdict' => self::ALLOWED,
 			'review' => $review,
-			'anonymity' => $this->anonymity(assignment: $assignment),
+			'anonymity' => $anonymity,
 			'submission' => $submission,
-			'hideAuthor' => $isReviewer === true && $this->anonymity(assignment: $assignment) === self::DOUBLE_BLIND,
+			'hideAuthor' => $isReviewer === true && $anonymity === self::DOUBLE_BLIND,
 		];
 	}//end resolve()
+
+	/**
+	 * Whether the caller is a signed-in administrator.
+	 *
+	 * @param string $callerId The caller's user id.
+	 *
+	 * @return bool True for an administrator.
+	 */
+	private function isAdmin(string $callerId): bool {
+		return $callerId !== '' && $this->groupManager->isAdmin($callerId) === true;
+	}//end isAdmin()
 
 	/**
 	 * The reviewer-facing projection of a resolved PeerReview.

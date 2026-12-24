@@ -247,6 +247,25 @@ final class MentorSignals {
 	 * @return array<string, mixed>|null
 	 */
 	private function care(string $learnerId, array $sources, string $uid, string $today): ?array {
+		$newest = $this->newestNote(learnerId: $learnerId, sources: $sources, uid: $uid, today: $today);
+		if ($newest !== null) {
+			return ['kind' => 'care', 'authorId' => $newest['authorId']];
+		}
+
+		return $this->openSupportRequest(learnerId: $learnerId, requests: $this->sourceRows(sources: $sources, key: 'supportRequests'));
+	}//end care()
+
+	/**
+	 * The newest dossier note about the pupil that is new to the mentor.
+	 *
+	 * @param string                                    $learnerId The pupil.
+	 * @param array<string, list<array<string, mixed>>> $sources   The rows read.
+	 * @param string                                    $uid       The mentor.
+	 * @param string                                    $today     `Y-m-d`.
+	 *
+	 * @return array{date: string, authorId: string}|null The date and author, or null when none.
+	 */
+	private function newestNote(string $learnerId, array $sources, string $uid, string $today): ?array {
 		$since  = (new DateTimeImmutable($today))->sub(new DateInterval('P'.self::NOTE_DAYS.'D'))->format('Y-m-d');
 		$newest = null;
 		foreach ($this->sourceRows(sources: $sources, key: 'notes') as $note) {
@@ -260,12 +279,8 @@ final class MentorSignals {
 			}
 		}
 
-		if ($newest !== null) {
-			return ['kind' => 'care', 'authorId' => $newest['authorId']];
-		}
-
-		return $this->openSupportRequest(learnerId: $learnerId, requests: $this->sourceRows(sources: $sources, key: 'supportRequests'));
-	}//end care()
+		return $newest;
+	}//end newestNote()
 
 	/**
 	 * Whether a dossier note is new to the mentor: written by somebody else from a day on to today.
