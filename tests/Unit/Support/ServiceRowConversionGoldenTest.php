@@ -25,7 +25,7 @@ declare(strict_types=1);
 namespace OCA\Learniq\Tests\Unit\Support;
 
 use JsonSerializable;
-use OCA\Learniq\Service\Attendance\AttendanceSummaryService;
+use OCA\Learniq\Service\Attendance\AttendanceRowReader;
 use OCA\Learniq\Service\ExternalTrainingService;
 use OCA\Learniq\Service\PersonalTimetableService;
 use OCA\Learniq\Service\PupilGroupTeachers;
@@ -50,7 +50,7 @@ class ServiceRowConversionGoldenTest extends TestCase {
 	 */
 	public static function converters(): array {
 		return [
-			'AttendanceSummaryService' => [AttendanceSummaryService::class, 'toRow'],
+			'AttendanceRowReader' => [AttendanceRowReader::class, 'plain'],
 			'ExternalTrainingService' => [ExternalTrainingService::class, 'toArray'],
 			'PersonalTimetableService' => [PersonalTimetableService::class, 'toArray'],
 			'PupilGroupTeachers' => [PupilGroupTeachers::class, 'toRow'],
