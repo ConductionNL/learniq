@@ -107,17 +107,32 @@ class RollCallService implements RollCallServiceInterface {
 
 		return array_merge(
 			$register,
+			$this->chosenRegister(cohort: $cohort, sessions: $sessions, session: $session),
 			[
-				'cohortId' => $this->idOf(row: $cohort),
-				'cohortName' => (string)($cohort['name'] ?? ''),
-				'sessions' => array_map(fn (array $lesson): array => $this->lessonOption(lesson: $lesson), $sessions),
-				'sessionId' => $this->idOrNull(row: $session),
 				'editable' => ($locked === ''),
 				'locked' => $locked,
 				'pupils' => $this->pupils(cohort: $cohort, records: $records, date: $date, userId: $user->getUID()),
 			]
 		);
 	}//end open()
+
+	/**
+	 * The register fields that describe the chosen group and lesson.
+	 *
+	 * @param array<string, mixed>             $cohort   The chosen group.
+	 * @param array<int, array<string, mixed>> $sessions The day's lessons.
+	 * @param array<string, mixed>|null        $session  The chosen lesson.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function chosenRegister(array $cohort, array $sessions, ?array $session): array {
+		return [
+			'cohortId' => $this->idOf(row: $cohort),
+			'cohortName' => (string)($cohort['name'] ?? ''),
+			'sessions' => array_map(fn (array $lesson): array => $this->lessonOption(lesson: $lesson), $sessions),
+			'sessionId' => $this->idOrNull(row: $session),
+		];
+	}//end chosenRegister()
 
 	/**
 	 * The register before a group is chosen: the day, today and the groups the caller may open.
