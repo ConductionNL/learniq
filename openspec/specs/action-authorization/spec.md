@@ -31,8 +31,6 @@ Admin settings, Learniq SHALL show the matrix with one row per action, one colum
 
 #### Scenario: An administrator lets team leads run an action
 
-<!-- @e2e exclude covered by ActionMatrixGuardScenariosTest::testTickingTeamLeadsLetsThemRunTheAction, ActionMatrixControllerTest::testASavedMatrixTakesEffectOnTheNextGuardedCall (phpunit) -->
-
 - **GIVEN** `regulation.assign` allows `compliance-officers` and `hr`, as seeded
 - **WHEN** an administrator ticks `team-leads` for it and saves
 - **THEN** a team lead can assign the rule's courses on the next request

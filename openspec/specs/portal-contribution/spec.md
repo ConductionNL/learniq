@@ -1738,6 +1738,7 @@ The student audience MUST offer `writeHourDay`, which adds or replaces the day l
 - **GIVEN** Milan's placement at Bakker Techniek BV with workdays Monday to Wednesday and day lines up to Monday 5 October
 - **WHEN** he opens his overview on Tuesday 6 October
 - **THEN** it reads "Je uren van vandaag zijn nog niet geschreven" with the button "Uren van vandaag schrijven" to his hours page, and on Thursday 8 October, or once Tuesday is written, it does not
+- @e2e tests/e2e/portal-design/esdoornveen.spec.ts
 
 #### Scenario: Not her own work process
 - **GIVEN** a `werkproces-progress` row of another student
