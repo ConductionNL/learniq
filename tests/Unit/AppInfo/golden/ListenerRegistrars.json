@@ -23,62 +23,6 @@
                 "OCA\\Learniq\\Listener\\SsoProfileFillListener",
                 "int"
             ]
-        ],
-        [
-            "registerEventListener",
-            [
-                "OCA\\OpenRegister\\Event\\ObjectTransitionedEvent",
-                "OCA\\Learniq\\Listener\\AdmissionsWaitlistPromoter",
-                "int"
-            ]
-        ],
-        [
-            "registerEventListener",
-            [
-                "OCA\\OpenRegister\\Event\\ObjectTransitionedEvent",
-                "OCA\\Learniq\\Listener\\ApplicationConversionHandler",
-                "int"
-            ]
-        ],
-        [
-            "registerEventListener",
-            [
-                "OCA\\OpenRegister\\Event\\ObjectTransitionedEvent",
-                "OCA\\Learniq\\Listener\\SubjectChoiceValidator",
-                "int"
-            ]
-        ],
-        [
-            "registerEventListener",
-            [
-                "OCA\\OpenRegister\\Event\\ObjectTransitionedEvent",
-                "OCA\\Learniq\\Listener\\ApplicationSubmittedAtStamp",
-                "int"
-            ]
-        ],
-        [
-            "registerEventListener",
-            [
-                "OCA\\OpenRegister\\Event\\ObjectTransitionedEvent",
-                "OCA\\Learniq\\Listener\\SubjectChoiceEnrolmentBridge",
-                "int"
-            ]
-        ],
-        [
-            "registerEventListener",
-            [
-                "OCA\\OpenRegister\\Event\\ObjectTransitionedEvent",
-                "OCA\\Learniq\\Listener\\SessionChangeNoticeHandler",
-                "int"
-            ]
-        ],
-        [
-            "registerEventListener",
-            [
-                "OCA\\OpenRegister\\Event\\ObjectTransitionedEvent",
-                "OCA\\Learniq\\Listener\\TimetableDayNoticeHandler",
-                "int"
-            ]
         ]
     ],
     "filtered": [
