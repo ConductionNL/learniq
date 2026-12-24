@@ -659,51 +659,102 @@ export function buildProfiledManifest(build) {
  * @spec openspec/specs/navigation/spec.md#requirement-req-ssp-005-a-profile-may-change-a-page-and-never-add-or-remove-one
  */
 export function gateViewsOfPage(page, run) {
-	const views = page?.config?.views
-	if (
-		!Array.isArray(views)
-		|| !views.some((view) => view && 'visibleIf' in view)
-	) {
+	if (!hasGatedView(page?.config?.views)) {
 		return page
 	}
-	const runtime = run.base?.runtime || {}
-	const kept = []
-	for (const view of views) {
-		if (!view || !('visibleIf' in view)) {
-			kept.push(view)
-			continue
-		}
-		const { visibleIf, ...rest } = view
-		if (typeof run.passes === 'function' && run.passes(visibleIf, runtime)) {
-			kept.push(rest)
-		}
+	const kept = page.config.views
+		.filter((view) => keepsView(view, run))
+		.map(withoutGate)
+	const config = { ...page.config, views: kept }
+	if (Array.isArray(page.config.widgets)) {
+		const dropped = droppedWidgetIds(page.config, kept)
+		config.widgets = page.config.widgets.filter(
+			(widget) => !dropped.has(widget?.id),
+		)
 	}
+	return { ...page, config: withKeptDefaultView(config) }
+}
+
+/**
+ * Whether a page's views carry at least one `visibleIf`.
+ *
+ * @param {Array<object>|undefined} views The page's views.
+ * @return {boolean} True when there is a gated view.
+ */
+function hasGatedView(views) {
+	return Array.isArray(views) && views.some((view) => view && 'visibleIf' in view)
+}
+
+/**
+ * Whether the reader gets a view: an ungated view always, a gated one only
+ * when its gate passes. Without an evaluator a gated view is dropped.
+ *
+ * @param {object} view A view of the page.
+ * @param {{base: object, passes: (((predicate: object, runtime: object) => boolean)|undefined)}} run The build.
+ * @return {boolean} True when the view is kept.
+ */
+function keepsView(view, run) {
+	if (!view || !('visibleIf' in view)) {
+		return true
+	}
+	return (
+		typeof run.passes === 'function'
+		&& run.passes(view.visibleIf, run.base?.runtime || {})
+	)
+}
+
+/**
+ * A view without its gate, which never reaches the library.
+ *
+ * @param {object} view A kept view.
+ * @return {object} The view without `visibleIf`.
+ */
+function withoutGate(view) {
+	if (!view || !('visibleIf' in view)) {
+		return view
+	}
+	const rest = { ...view }
+	delete rest.visibleIf
+	return rest
+}
+
+/**
+ * The page config whose default view, when it was dropped, falls back to the first kept view.
+ *
+ * @param {object} config The page config with its kept views.
+ * @return {object} The config.
+ */
+function withKeptDefaultView(config) {
+	if (
+		!config.defaultView
+		|| config.views.some((view) => view?.id === config.defaultView)
+	) {
+		return config
+	}
+	return { ...config, defaultView: config.views[0]?.id }
+}
+
+/**
+ * The widgets only a dropped view placed.
+ *
+ * @param {object} config The page's config, with all of its views.
+ * @param {Array<object>} kept The views the reader gets.
+ * @return {Set<string>} The widget ids to drop.
+ */
+function droppedWidgetIds(config, kept) {
 	const placed = new Set(
 		[
-			...(page.config.layout || []),
+			...(config.layout || []),
 			...kept.flatMap((view) => view?.layout || []),
 		].map((item) => item?.widgetId),
 	)
-	const dropped = new Set(
-		views
+	return new Set(
+		config.views
 			.filter((view) => !kept.some((own) => own?.id === view?.id))
 			.flatMap((view) => view?.layout || [])
 			.map((item) => item?.widgetId)
 			.filter((id) => !placed.has(id)),
 	)
-	const config = { ...page.config, views: kept }
-	if (Array.isArray(page.config.widgets)) {
-		config.widgets = page.config.widgets.filter(
-			(widget) => !dropped.has(widget?.id),
-		)
-	}
-	if (
-		config.defaultView
-		&& !kept.some((view) => view?.id === config.defaultView)
-	) {
-		config.defaultView = kept[0]?.id
-	}
-	return { ...page, config }
 }
 
 /**
