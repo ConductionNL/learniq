@@ -197,11 +197,8 @@ class SessionSeries implements SessionSeriesInterface {
 	 * @return bool
 	 */
 	private function sameSlot(array $slot, array $candidate): bool {
-		$anchor = $slot['anchor'];
 		$anchorStart = $slot['anchorStart'];
-		if ((string)($candidate['cohortId'] ?? '') !== (string)($anchor['cohortId'] ?? '')
-			|| (string)($candidate['courseId'] ?? '') !== (string)($anchor['courseId'] ?? '')
-		) {
+		if ($this->sameGroup(anchor: $slot['anchor'], candidate: $candidate) === false) {
 			return false;
 		}
 
@@ -212,6 +209,19 @@ class SessionSeries implements SessionSeriesInterface {
 
 		return $start->format('N H:i') === $anchorStart->format('N H:i') && $start->format('Y-m-d') <= $slot['untilDate'];
 	}//end sameSlot()
+
+	/**
+	 * Whether a candidate lesson has the anchor's cohort and course.
+	 *
+	 * @param array<string, mixed> $anchor    The lesson the dialog opened on.
+	 * @param array<string, mixed> $candidate Another lesson of the group.
+	 *
+	 * @return bool
+	 */
+	private function sameGroup(array $anchor, array $candidate): bool {
+		return (string)($candidate['cohortId'] ?? '') === (string)($anchor['cohortId'] ?? '')
+			&& (string)($candidate['courseId'] ?? '') === (string)($anchor['courseId'] ?? '');
+	}//end sameGroup()
 
 	/**
 	 * Parse a date-time into the school's time zone.
