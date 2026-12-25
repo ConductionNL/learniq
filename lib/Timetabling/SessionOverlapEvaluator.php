@@ -180,9 +180,7 @@ class SessionOverlapEvaluator {
 	 * @return string|null A learner id present in both cohorts, or null.
 	 */
 	private function sharedLearnerRef(array $sessions, array $cohorts): ?string {
-		$cohortIdA = (string)($sessions[0]['cohortId'] ?? '');
-		$cohortIdB = (string)($sessions[1]['cohortId'] ?? '');
-		if ($cohortIdA === '' || $cohortIdB === '' || $cohortIdA === $cohortIdB) {
+		if ($this->onDifferentCohorts(sessions: $sessions) === false) {
 			return null;
 		}
 
@@ -196,6 +194,20 @@ class SessionOverlapEvaluator {
 
 		return (string)array_values($shared)[0];
 	}//end sharedLearnerRef()
+
+	/**
+	 * Whether both Sessions name a cohort and the two cohorts differ.
+	 *
+	 * @param array{0:array<string,mixed>,1:array<string,mixed>} $sessions The two Sessions.
+	 *
+	 * @return bool
+	 */
+	private function onDifferentCohorts(array $sessions): bool {
+		$cohortIdA = (string)($sessions[0]['cohortId'] ?? '');
+		$cohortIdB = (string)($sessions[1]['cohortId'] ?? '');
+
+		return $cohortIdA !== '' && $cohortIdB !== '' && $cohortIdA !== $cohortIdB;
+	}//end onDifferentCohorts()
 
 	/**
 	 * The room two Sessions share, if any: the same `roomId`, or, when
