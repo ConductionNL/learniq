@@ -116,6 +116,18 @@ class PortalVisitAnswer implements PortalVisitAnswerInterface {
 			return new PortalOutcome(status: 502, body: ['error' => 'downstream_error'], reason: 'downstream');
 		}//end try
 
+		return self::stored(saved: $saved, visitId: $visitId);
+	}//end answer()
+
+	/**
+	 * The 200 answer for a stored visit: its id, lifecycle and planned moment.
+	 *
+	 * @param mixed  $saved   The saved visit as ObjectService returned it.
+	 * @param string $visitId The visit id the trainer sent, used when the row carries none.
+	 *
+	 * @return PortalOutcome
+	 */
+	private static function stored(mixed $saved, string $visitId): PortalOutcome {
 		$row = (new SerialisedRow())->asArray(object: $saved);
 
 		return new PortalOutcome(
@@ -126,7 +138,7 @@ class PortalVisitAnswer implements PortalVisitAnswerInterface {
 				'plannedAt' => ($row['plannedAt'] ?? null),
 			]
 		);
-	}//end answer()
+	}//end stored()
 
 	/**
 	 * Why the request is refused before any read, or null.

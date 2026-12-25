@@ -80,29 +80,17 @@ class CaseListenerRegistrar {
 		// ADR-041: integriq asks learniq's gate before an exchange job owned by
 		// learniq runs, and tells learniq when the job ends. Registered by class
 		// name, so without integriq nothing is ever dispatched to them.
-		$context->registerEventListener(
-			event: ExchangeGateListener::GATE_EVENT,
-			listener: ExchangeGateListener::class
-		);
-		$context->registerEventListener(
-			event: ExchangeJobConcludedListener::CONCLUDED_EVENT,
-			listener: ExchangeJobConcludedListener::class
-		);
+		$context->registerEventListener(event: ExchangeGateListener::GATE_EVENT, listener: ExchangeGateListener::class);
+		$context->registerEventListener(event: ExchangeJobConcludedListener::CONCLUDED_EVENT, listener: ExchangeJobConcludedListener::class);
 
 		// Integriq exchange-import-landing: an import job's received records
 		// come back to learniq to land (LVS results, OSO dossiers, migrated
 		// pupils); learniq answers with what it took.
-		$context->registerEventListener(
-			event: ExchangeImportLandingListener::RECEIVED_EVENT,
-			listener: ExchangeImportLandingListener::class
-		);
+		$context->registerEventListener(event: ExchangeImportLandingListener::RECEIVED_EVENT, listener: ExchangeImportLandingListener::class);
 
 		// ADR-031 legitimate exception: SupportRequest `submit` -> ask integriq for
 		// the SWV exchange job and open the parents' DossierReview.
-		$context->registerEventListener(
-			event: ObjectTransitionedEvent::class,
-			listener: SupportRequestSubmitHandler::class
-		);
+		$context->registerEventListener(event: ObjectTransitionedEvent::class, listener: SupportRequestSubmitHandler::class);
 
 	}//end registerDataExchangeListeners()
 
@@ -122,40 +110,28 @@ class CaseListenerRegistrar {
 		// completed/failed. Event-driven (NOT IRegistrationContext::registerJob,
 		// per the fleet jobs-never-ran bug); execution is resumable so a failed
 		// plan retries without duplicating created cohorts or carried enrolments.
-		$context->registerEventListener(
-			event: ObjectTransitionedEvent::class,
-			listener: RolloverExecutionHandler::class
-		);
+		$context->registerEventListener(event: ObjectTransitionedEvent::class, listener: RolloverExecutionHandler::class);
 
 		// ADR-031 legitimate exception: LearnerProfile `merge` (active -> merged)
 		// -> move the merged account's enrolments, grades, attendance,
 		// credentials, portfolio entries and other learner-owned records to the
 		// surviving profile named in mergedInto (learniq#950). LearnerMergeGuard
 		// validated the target before the transition ran.
-		$context->registerEventListener(
-			event: ObjectTransitionedEvent::class,
-			listener: LearnerMergeHandler::class
-		);
+		$context->registerEventListener(event: ObjectTransitionedEvent::class, listener: LearnerMergeHandler::class);
 
 		// ADR-031 legitimate exception: BpvPlacement `checkLeerbedrijf` self-transition
 		// (→ sbb-verification-pending) → resolve the configured
 		// ProvidesLeerbedrijfVerification adapter (if any) and write the SBB
 		// erkend-leerbedrijf verification result back onto the placement.
 		// No provider configured is a no-op — Learniq ships no bundled SBB adapter.
-		$context->registerEventListener(
-			event: ObjectTransitionedEvent::class,
-			listener: BpvLeerbedrijfVerificationHandler::class
-		);
+		$context->registerEventListener(event: ObjectTransitionedEvent::class, listener: BpvLeerbedrijfVerificationHandler::class);
 
 		// ADR-031 legitimate exception: FraudCase `decided` (verdict: fraud-proven)
 		// → contested GradeEntry.invalidate bridge. Only acts on a still-concept
 		// linked GradeEntry; a published entry is left untouched (defensive —
 		// FraudCaseBlockGuard should have prevented that state), per
 		// exam-board-case-handling design §4.
-		$context->registerEventListener(
-			event: ObjectTransitionedEvent::class,
-			listener: FraudCaseDecisionHandler::class
-		);
+		$context->registerEventListener(event: ObjectTransitionedEvent::class, listener: FraudCaseDecisionHandler::class);
 
 		// ADR-031 legitimate exception: GradeEntry.published → BsaTrajectory
 		// at-risk check → BsaProgressFlag creation bridge (bsa-study-progress-guard).
@@ -166,10 +142,7 @@ class CaseListenerRegistrar {
 		// BsaProgressFlag (open) when the learner falls below interimNormEcts
 		// once the interim-check window has opened. NOT a TimedJob (ADR-022);
 		// never auto-acts against the learner.
-		$context->registerEventListener(
-			event: ObjectTransitionedEvent::class,
-			listener: BsaProgressFlagHandler::class
-		);
+		$context->registerEventListener(event: ObjectTransitionedEvent::class, listener: BsaProgressFlagHandler::class);
 
 		// ADR-031 legitimate exception: WerkprocesAssessment creation ->
 		// server-side competencyId resolution bridge, and GradeEntry.published /
@@ -184,10 +157,7 @@ class CaseListenerRegistrar {
 		// half stays a plain registration — it already only fires on a lifecycle
 		// transition, and it reads the event's own getRegister()/getSchema(),
 		// not the written object's.
-		$context->registerEventListener(
-			event: ObjectTransitionedEvent::class,
-			listener: CompetencyAttainmentRollupHandler::class
-		);
+		$context->registerEventListener(event: ObjectTransitionedEvent::class, listener: CompetencyAttainmentRollupHandler::class);
 
 	}//end registerCaseAndProgressListeners()
 }//end class

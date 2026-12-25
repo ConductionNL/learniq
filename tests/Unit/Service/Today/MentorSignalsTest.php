@@ -274,4 +274,28 @@ class MentorSignalsTest extends TestCase {
 		self::assertSame(expected: [['fenna', 'grades'], ['daan', 'illness']], actual: array_map(static fn (array $signal): array => [$signal['learnerId'], $signal['kind']], $signals));
 		self::assertSame(expected: 1, actual: $signals[1]['days']);
 	}//end testAnOwnPassMarkAndAnUnreadableIllnessReport()
+
+	/**
+	 * A grade that is not current never counts, and a grade exactly at its pass mark passes.
+	 *
+	 * @return void
+	 */
+	public function testAReplacedGradeAndAGradeAtItsPassMarkGiveNoSignal(): void {
+		$sources = [
+			'finalGrades' => [
+				['learnerId' => 'fenna', 'courseName' => 'Wiskunde B', 'value' => 3.0, 'current' => false],
+				['learnerId' => 'lisa', 'courseName' => 'Wiskunde B', 'value' => 6.0, 'passMark' => 6.0],
+			],
+		];
+
+		$signals = (new MentorSignals())->signals(
+			pupils: ['fenna' => true, 'lisa' => true],
+			reportRows: self::reportRows(),
+			sources: $sources,
+			uid: 'pieter',
+			today: self::TODAY
+		);
+
+		self::assertSame(expected: [], actual: $signals);
+	}//end testAReplacedGradeAndAGradeAtItsPassMarkGiveNoSignal()
 }//end class

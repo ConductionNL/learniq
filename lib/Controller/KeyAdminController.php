@@ -372,12 +372,7 @@ class KeyAdminController extends Controller {
 			return null;
 		}
 
-		$tenantId = $this->config->getUserValue(
-			userId: $user->getUID(),
-			appName: 'learniq',
-			key: 'tenant_id',
-			default: ''
-		);
+		$tenantId = $this->config->getUserValue(userId: $user->getUID(), appName: 'learniq', key: 'tenant_id', default: '');
 
 		if ($tenantId === '') {
 			return null;
@@ -394,11 +389,7 @@ class KeyAdminController extends Controller {
 	 * @return string|null Null when allowed; human-readable error string when throttled.
 	 */
 	private function checkRotationThrottle(string $tenantId): ?string {
-		$lastAtStr = $this->appConfig->getValueString(
-			app: 'learniq',
-			key: self::KEYGEN_LAST_AT_PREFIX . $tenantId,
-			default: ''
-		);
+		$lastAtStr = $this->appConfig->getValueString(app: 'learniq', key: self::KEYGEN_LAST_AT_PREFIX . $tenantId, default: '');
 
 		if ($lastAtStr === '') {
 			return null;

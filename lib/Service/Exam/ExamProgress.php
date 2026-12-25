@@ -193,12 +193,8 @@ class ExamProgress {
 		$best    = null;
 		$bestDay = null;
 		foreach ($sittings as $sitting) {
-			$startsAt = $this->lines->date($sitting['startsAt'] ?? null);
-			if (($sitting['lifecycle'] ?? 'planned') !== 'planned' || $startsAt === null || $startsAt <= $now) {
-				continue;
-			}
-
-			if ($bestDay === null || $startsAt < $bestDay) {
+			$startsAt = $this->upcomingStart(sitting: $sitting, now: $now);
+			if ($startsAt !== null && ($bestDay === null || $startsAt < $bestDay)) {
 				$best    = $sitting;
 				$bestDay = $startsAt;
 			}
@@ -210,6 +206,23 @@ class ExamProgress {
 
 		return ['id' => (string) ($best['id'] ?? ($best['uuid'] ?? '')), 'label' => $this->sittingLine(sitting: $best, day: $bestDay)];
 	}//end nextSitting()
+
+	/**
+	 * When a planned sitting starts, if that is after now.
+	 *
+	 * @param array<string, mixed> $sitting The sitting.
+	 * @param DateTimeImmutable    $now     The moment.
+	 *
+	 * @return DateTimeImmutable|null
+	 */
+	private function upcomingStart(array $sitting, DateTimeImmutable $now): ?DateTimeImmutable {
+		$startsAt = $this->lines->date($sitting['startsAt'] ?? null);
+		if (($sitting['lifecycle'] ?? 'planned') !== 'planned' || $startsAt === null || $startsAt <= $now) {
+			return null;
+		}
+
+		return $startsAt;
+	}//end upcomingStart()
 
 	/**
 	 * "Volgende: <code> op <day>", or "Volgende: examen op <day>" without a code.

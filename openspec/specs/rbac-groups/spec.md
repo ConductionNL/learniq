@@ -142,10 +142,11 @@ Once the register declares the blocks in REQ-001 through REQ-004, the next confi
 Twenty schemas carry an `x-openregister-authorization` key that no OpenRegister code path reads (`Schema`, `PermissionHandler`, `OasService`, and `RbacGroupCollector` all read the bare `authorization` key only). This change SHALL remove that key from all twenty: replaced by a real `authorization` block on the 9 that overlap with REQ-002/REQ-003's named schemas (`DossierNote`, `BehaviourIncident`, `ProctoringSession`, `TlvApplication`, `BsaDecision`, `BsaWarning`, `PeerReview`, `ReportPeriod`, `Room` — the Tier-1/Tier-3 overlap), and deleted outright on the remaining 11 (`SovereigntyPolicy`, `XapiStatement`, `Application`, `ExamAccommodation`, `ReportCard`, `SupportRequest`, `DeliberationRecord`, `EngagementRiskThreshold`, `EngagementRiskFlag`, `AccessibilityStatement`, `AccessibilityLimitation`), which fall back cleanly to the Tier-2 register cascade with no schema-level key at all.
 
 #### Scenario: A decoy-only schema has no leftover authorization-shaped key after this change
+<!-- @e2e exclude covered by RbacGroupsRegisterTest::testNoSchemaCarriesTheDecoyAuthorizationKey (phpunit) -->
 - **GIVEN** schema `SupportRequest` carried `x-openregister-authorization` before this change and is not named in REQ-002 or REQ-003
-- **WHEN** the register file is inspected after this change
-- **THEN** `SupportRequest` has neither an `x-openregister-authorization` key nor a bare `authorization` key
-- **AND** its effective authorization is the register cascade from REQ-001
+- **WHEN** the register file is inspected
+- **THEN** `SupportRequest` has no `x-openregister-authorization` key
+- **AND** the only authorization-shaped key it can carry is the bare `authorization` block OpenRegister enforces (it has one since a later change declared its own grantees)
 
 #### Scenario: A schema that gets a real block has the decoy key removed, not merely superseded
 

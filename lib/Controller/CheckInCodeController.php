@@ -133,18 +133,8 @@ class CheckInCodeController extends Controller {
 			return 0;
 		}
 
-		$rows = $this->objects->findAll(
-			config: [
-				'filters' => [
-					'register' => 'learniq',
-					'schema' => 'attendance-record',
-					'sessionId' => $sessionId,
-					'markedVia' => 'self-check-in',
-				],
-				'limit' => 1000,
-			],
-			_rbac: false
-		);
+		$filters = ['register' => 'learniq', 'schema' => 'attendance-record', 'sessionId' => $sessionId, 'markedVia' => 'self-check-in'];
+		$rows = $this->objects->findAll(config: ['filters' => $filters, 'limit' => 1000], _rbac: false);
 
 		return count($rows);
 	}//end countCheckIns()

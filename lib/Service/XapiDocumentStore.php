@@ -349,12 +349,7 @@ class XapiDocumentStore implements XapiDocumentStoreInterface {
 	 * @return array<int, array<string, mixed>> The rows.
 	 */
 	private function rowsUnder(array $key): array {
-		$filters = [
-			'register'          => self::REGISTER,
-			'schema'            => self::SCHEMA,
-			'kind'              => $key['kind'],
-			'verified_actor_id' => $key['actorId'],
-		];
+		$filters = ['register' => self::REGISTER, 'schema' => self::SCHEMA, 'kind' => $key['kind'], 'verified_actor_id' => $key['actorId']];
 		if ($key['activityId'] !== '') {
 			$filters['activityId'] = $key['activityId'];
 		}

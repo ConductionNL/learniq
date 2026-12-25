@@ -118,27 +118,56 @@ class SyncedCohortGuard implements IEventListener {
 		$new = ($entity->getObject() ?? []);
 		$changed = $this->changedField(old: $old, new: $new);
 		if ($changed !== null) {
-			$label = self::SOURCE_FIELDS[$changed];
-			$event->setErrors(
-				[
-					'reason'  => 'cohort-field-from-source',
-					'field'   => $changed,
-					'message' => 'The '.$label.' of this group comes from the student administration ('.$source.') and cannot be changed in learniq.',
-				]
-			);
-			$event->stopPropagation();
-			$this->logger->info('[SyncedCohortGuard] Refused a change to {field} of a synced cohort.', ['field' => $changed]);
+			$this->refuse(event: $event, field: $changed, source: $source);
 			return;
 		}
 
+		$entity->setObject($this->withSyncStamps(old: $old, new: $new));
+	}//end handle()
+
+	/**
+	 * Refuse a change to a field the student administration owns.
+	 *
+	 * @param ObjectUpdatingEvent $event  The update being guarded.
+	 * @param string              $field  The source field the save changes.
+	 * @param string              $source The cohort's external source.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/enrolment/spec.md#requirement-the-sources-fields-are-read-only-on-a-synced-cohort
+	 */
+	private function refuse(ObjectUpdatingEvent $event, string $field, string $source): void {
+		$label = self::SOURCE_FIELDS[$field];
+		$event->setErrors(
+			[
+				'reason'  => 'cohort-field-from-source',
+				'field'   => $field,
+				'message' => 'The '.$label.' of this group comes from the student administration ('.$source.') and cannot be changed in learniq.',
+			]
+		);
+		$event->stopPropagation();
+		$this->logger->info('[SyncedCohortGuard] Refused a change to {field} of a synced cohort.', ['field' => $field]);
+	}//end refuse()
+
+	/**
+	 * The saved cohort with the sync's own stamps kept as stored.
+	 *
+	 * @param array<string, mixed> $old The stored cohort.
+	 * @param array<string, mixed> $new The cohort as the caller saves it.
+	 *
+	 * @return array<string, mixed> The cohort to store.
+	 *
+	 * @spec openspec/specs/enrolment/spec.md#requirement-the-sources-fields-are-read-only-on-a-synced-cohort
+	 */
+	private function withSyncStamps(array $old, array $new): array {
 		foreach (self::SYNC_STAMPS as $stamp) {
 			if (array_key_exists($stamp, $old) === true) {
 				$new[$stamp] = $old[$stamp];
 			}
 		}
 
-		$entity->setObject($new);
-	}//end handle()
+		return $new;
+	}//end withSyncStamps()
 
 	/**
 	 * The first source field the save changes, or null.

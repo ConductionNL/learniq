@@ -108,7 +108,53 @@ class Cmi5LaunchController extends Controller {
 			return new JSONResponse(data: ['error' => 'Lesson not found'], statusCode: Http::STATUS_NOT_FOUND);
 		}
 
-		$uid          = $user->getUID();
+		$launch = $this->prepareLaunch(uid: $user->getUID(), lessonId: $lessonId, lesson: $lesson);
+		if ($launch === null) {
+			return new JSONResponse(
+				data: ['error' => 'cmi5_launch_data_failed', 'message' => 'The lesson could not be prepared for launch. Please try again later.'],
+				statusCode: Http::STATUS_SERVICE_UNAVAILABLE
+			);
+		}
+
+		return new JSONResponse(data: $this->launchParameters(launch: $launch));
+	}//end launch()
+
+	/**
+	 * What the player needs to start: the LRS endpoint, the one-off fetch URL,
+	 * the actor, the activity and the registration.
+	 *
+	 * @param array{token: string, actor: array<string, mixed>, activityId: string, registration: string} $launch The prepared launch.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/changes/archive/2026-09-30-cmi5-xapi-lrs-ingest/tasks.md#5-launch-endpoint-wiring
+	 */
+	private function launchParameters(array $launch): array {
+		$code = $this->sessions->issueFetchCode(token: $launch['token']);
+
+		return [
+			'endpoint'     => $this->urlGenerator->getAbsoluteURL('/apps/learniq/api/lrs/'),
+			'fetchUrl'     => $this->urlGenerator->getAbsoluteURL('/apps/learniq/api/cmi5/fetch/' . $code),
+			'actor'        => $launch['actor'],
+			'activityId'   => $launch['activityId'],
+			'registration' => $launch['registration'],
+		];
+	}//end launchParameters()
+
+	/**
+	 * Mint the launch token and write LMS.LaunchData for one learner and lesson.
+	 *
+	 * The cmi5 spec (section 10.2.1): the LMS writes LMS.LaunchData before the AU
+	 * launches, and an AU that cannot read it must abort. No fetch code without it.
+	 *
+	 * @param string               $uid      The learner.
+	 * @param string               $lessonId The lesson id.
+	 * @param array<string, mixed> $lesson   The lesson.
+	 *
+	 * @return array{token: string, actor: array<string, mixed>, activityId: string, registration: string}|null
+	 *         Null when the launch data could not be written.
+	 */
+	private function prepareLaunch(string $uid, string $lessonId, array $lesson): ?array {
 		$registration = $this->uuid();
 		$activityId   = $this->urlGenerator->getAbsoluteURL('/apps/learniq/lessons/' . $lessonId);
 		$token        = $this->tokens->mintLaunchToken(
@@ -123,28 +169,13 @@ class Cmi5LaunchController extends Controller {
 			'account'    => ['homePage' => $this->urlGenerator->getAbsoluteURL('/'), 'name' => $uid],
 		];
 
-		// The cmi5 spec (section 10.2.1): the LMS writes LMS.LaunchData before the AU
-		// launches, and an AU that cannot read it must abort. No fetch code without it.
 		$launch = ['actor' => $actor, 'lesson' => $lesson, 'lessonId' => $lessonId, 'activityId' => $activityId, 'registration' => $registration];
 		if ($this->sessions->writeLaunchData(learnerId: $uid, launch: $launch) === false) {
-			return new JSONResponse(
-				data: ['error' => 'cmi5_launch_data_failed', 'message' => 'The lesson could not be prepared for launch. Please try again later.'],
-				statusCode: Http::STATUS_SERVICE_UNAVAILABLE
-			);
+			return null;
 		}
 
-		$code = $this->sessions->issueFetchCode(token: $token);
-
-		return new JSONResponse(
-			data: [
-				'endpoint'     => $this->urlGenerator->getAbsoluteURL('/apps/learniq/api/lrs/'),
-				'fetchUrl'     => $this->urlGenerator->getAbsoluteURL('/apps/learniq/api/cmi5/fetch/' . $code),
-				'actor'        => $actor,
-				'activityId'   => $activityId,
-				'registration' => $registration,
-			]
-		);
-	}//end launch()
+		return ['token' => $token, 'actor' => $actor, 'activityId' => $activityId, 'registration' => $registration];
+	}//end prepareLaunch()
 
 	/**
 	 * Redeem a fetch code for the AU's auth token, once.

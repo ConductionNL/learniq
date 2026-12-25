@@ -120,30 +120,56 @@ class LessonNoteAuthorGuard implements IEventListener {
 		$note = ($entity->getObject() ?? []);
 
 		if ($this->mayWrite(uid: $uid, note: $note) === false) {
-			$event->setErrors(
-				[
-					'reason'  => 'lesson-note-not-your-lesson',
-					'message' => 'Only the teachers of a lesson can add a note to it.',
-				]
-			);
-			$event->stopPropagation();
-			$this->logger->info('[LessonNoteAuthorGuard] Refused a lesson note by {uid}.', ['uid' => $uid]);
+			$this->refuse(event: $event, uid: $uid);
 			return;
 		}
 
-		// The author is the server's to write: the caller on create, and
-		// unchanged on update.
-		$author = $uid;
+		$note['authorId'] = $this->authorOf(event: $event, uid: $uid);
+		$entity->setObject($note);
+	}//end handle()
+
+	/**
+	 * Refuse the write: the caller teaches none of the lesson.
+	 *
+	 * @param ObjectCreatingEvent|ObjectUpdatingEvent $event The write being guarded.
+	 * @param string                                  $uid   The caller.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/personal-timetable/spec.md#requirement-a-teacher-adds-a-note-to-a-lesson
+	 */
+	private function refuse(ObjectCreatingEvent|ObjectUpdatingEvent $event, string $uid): void {
+		$event->setErrors(
+			[
+				'reason'  => 'lesson-note-not-your-lesson',
+				'message' => 'Only the teachers of a lesson can add a note to it.',
+			]
+		);
+		$event->stopPropagation();
+		$this->logger->info('[LessonNoteAuthorGuard] Refused a lesson note by {uid}.', ['uid' => $uid]);
+	}//end refuse()
+
+	/**
+	 * The note's author, which is the server's to write: the caller on
+	 * create, and unchanged on update.
+	 *
+	 * @param ObjectCreatingEvent|ObjectUpdatingEvent $event The write being guarded.
+	 * @param string                                  $uid   The caller.
+	 *
+	 * @return string The author's user id.
+	 *
+	 * @spec openspec/specs/personal-timetable/spec.md#requirement-a-teacher-adds-a-note-to-a-lesson
+	 */
+	private function authorOf(ObjectCreatingEvent|ObjectUpdatingEvent $event, string $uid): string {
 		if ($event instanceof ObjectUpdatingEvent === true) {
 			$previous = (string)(($event->getOldObject()?->getObject() ?? [])['authorId'] ?? '');
 			if ($previous !== '') {
-				$author = $previous;
+				return $previous;
 			}
 		}
 
-		$note['authorId'] = $author;
-		$entity->setObject($note);
-	}//end handle()
+		return $uid;
+	}//end authorOf()
 
 	/**
 	 * Whether the caller may write this note.

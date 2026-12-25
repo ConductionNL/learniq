@@ -235,22 +235,32 @@ class AdmissionsDecisionGuard implements LifecycleGuardInterface {
 			return false;
 		}
 
-		if (
-			$to === 'placed' && $this->capacityReached(round: $round,
-			args: [
-				'roundId' => $roundId,
-				'tenantId' => (string)($object['tenant_id'] ?? ''),
-			]
-		) === true) {
-			$this->logger->info(
-				'[AdmissionsDecisionGuard] AdmissionsRound {id} — capacity reached; blocking placement (target waitlisted instead).',
-				['id' => $roundId]
-			);
-			return false;
+		return $to !== 'placed' || $this->capacityAllowsPlacement(round: $round, roundId: $roundId, object: $object) === true;
+	}//end checkDecision()
+
+	/**
+	 * Placement gate: a full round blocks placement (the target is waitlisted instead).
+	 *
+	 * @param array<string,mixed> $round   AdmissionsRound property array.
+	 * @param string              $roundId The round's id.
+	 * @param array<string,mixed> $object  Application property array.
+	 *
+	 * @return bool True when the round still has room.
+	 *
+	 * @spec openspec/specs/enrolment/spec.md#requirement-placement-capacity-is-enforced-and-a-waitlisted-application-is-auto-promoted-when-a-seat-frees-up
+	 */
+	private function capacityAllowsPlacement(array $round, string $roundId, array $object): bool {
+		$args = ['roundId' => $roundId, 'tenantId' => (string)($object['tenant_id'] ?? '')];
+		if ($this->capacityReached(round: $round, args: $args) === false) {
+			return true;
 		}
 
-		return true;
-	}//end checkDecision()
+		$this->logger->info(
+			'[AdmissionsDecisionGuard] AdmissionsRound {id} — capacity reached; blocking placement (target waitlisted instead).',
+			['id' => $roundId]
+		);
+		return false;
+	}//end capacityAllowsPlacement()
 
 	/**
 	 * Mandatory-intake gate for the completeIntake transition.

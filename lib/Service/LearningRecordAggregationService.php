@@ -352,11 +352,7 @@ class LearningRecordAggregationService implements LearningRecordAggregationInter
 				$percentage = $percentageByCourseId[$courseId];
 			}
 
-			$summary[] = [
-				'courseId' => $courseId,
-				'completedCount' => $row['completedCount'],
-				'percentage' => $percentage,
-			];
+			$summary[] = ['courseId' => $courseId, 'completedCount' => $row['completedCount'], 'percentage' => $percentage];
 		}
 
 		return $summary;
@@ -408,10 +404,7 @@ class LearningRecordAggregationService implements LearningRecordAggregationInter
 
 			$key = ($courseId ?? '');
 			if (isset($countByCourseId[$key]) === false) {
-				$countByCourseId[$key] = [
-					'courseId' => $courseId,
-					'completedCount' => 0,
-				];
+				$countByCourseId[$key] = ['courseId' => $courseId, 'completedCount' => 0];
 			}
 
 			$countByCourseId[$key]['completedCount']++;

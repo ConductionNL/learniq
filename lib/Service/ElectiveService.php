@@ -131,15 +131,7 @@ class ElectiveService implements ElectiveServiceInterface {
 		if ($ids !== []) {
 			foreach ($this->read(config: ['ids' => $ids, 'filters' => ['register' => self::REGISTER, 'schema' => 'session']]) as $session) {
 				$key = (string)($session['id'] ?? '');
-				$lessons[$key] = [
-					'key' => $key,
-					'sessionId' => $key,
-					'timetableSessionRef' => null,
-					'title' => (string)($session['title'] ?? ''),
-					'startsAt' => (string)($session['startsAt'] ?? ''),
-					'endsAt' => (string)($session['endsAt'] ?? ''),
-					'location' => (string)($session['location'] ?? ''),
-				];
+				$lessons[$key] = ['key' => $key, 'sessionId' => $key, 'timetableSessionRef' => null] + self::lessonTimes(row: $session);
 			}
 		}
 
@@ -149,15 +141,8 @@ class ElectiveService implements ElectiveServiceInterface {
 				continue;
 			}
 
-			$lessons[$key] = [
-				'key' => $key,
-				'sessionId' => null,
-				'timetableSessionRef' => ['sourceSystem' => (string)($ref['sourceSystem'] ?? ''), 'externalRef' => (string)$ref['externalRef']],
-				'title' => (string)($ref['title'] ?? ''),
-				'startsAt' => (string)($ref['startsAt'] ?? ''),
-				'endsAt' => (string)($ref['endsAt'] ?? ''),
-				'location' => (string)($ref['location'] ?? ''),
-			];
+			$timetableSessionRef = ['sourceSystem' => (string)($ref['sourceSystem'] ?? ''), 'externalRef' => (string)$ref['externalRef']];
+			$lessons[$key] = ['key' => $key, 'sessionId' => null, 'timetableSessionRef' => $timetableSessionRef] + self::lessonTimes(row: $ref);
 		}
 
 		unset($lessons['']);
@@ -165,6 +150,22 @@ class ElectiveService implements ElectiveServiceInterface {
 
 		return $lessons;
 	}//end lessons()
+
+	/**
+	 * The title, start, end and location of a lesson row, each a string.
+	 *
+	 * @param array<string, mixed> $row A session or a timetable session reference.
+	 *
+	 * @return array{title: string, startsAt: string, endsAt: string, location: string}
+	 */
+	private static function lessonTimes(array $row): array {
+		return [
+			'title' => (string)($row['title'] ?? ''),
+			'startsAt' => (string)($row['startsAt'] ?? ''),
+			'endsAt' => (string)($row['endsAt'] ?? ''),
+			'location' => (string)($row['location'] ?? ''),
+		];
+	}//end lessonTimes()
 
 	/**
 	 * When sign-up for a lesson opens and closes.
