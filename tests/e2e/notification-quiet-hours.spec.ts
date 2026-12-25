@@ -15,8 +15,11 @@
  *
  * Covers:
  *   @e2e openspec/specs/scholiq-notifications/spec.md#scenario-a-teacher-sets-quiet-hours
+ *   @e2e openspec/specs/scholiq-notifications/spec.md#scenario-turning-quiet-hours-off-clears-the-window
+ *   @e2e openspec/specs/scholiq-notifications/spec.md#scenario-a-refused-value-is-explained
+ *   @e2e openspec/specs/scholiq-notifications/spec.md#scenario-an-openregister-without-the-endpoint
  */
-import type { APIRequestContext, Page } from '@playwright/test'
+import type { APIRequestContext, Browser, Page } from '@playwright/test'
 import type { TempUser } from './live-fixtures.ts'
 
 import { expect, test } from './fixtures.ts'
@@ -107,6 +110,133 @@ test.describe('quiet hours through the delivery window', () => {
 		).toBeChecked()
 		await expect(section.getByLabel('Begin')).toHaveValue('22:00')
 		await expect(section.getByLabel('End')).toHaveValue('07:00')
+		await page.context().close()
+	})
+
+	/**
+	 * Sign in as the teacher and open the quiet-hours block, skipping the test
+	 * on a build of nextcloud-vue that draws none.
+	 *
+	 * @param browser The Playwright browser.
+	 * @return The page and the quiet-hours section.
+	 */
+	async function openAsTeacher(browser: Browser) {
+		const page = await signInAs(browser, teacher)
+		const section = await openQuietHours(page)
+		test.skip(
+			!(await section.waitFor({ state: 'visible', timeout: 15_000 }).then(
+				() => true,
+				() => false,
+			)),
+			'This build of nextcloud-vue draws no quiet-hours block yet (needs the release with CnQuietHours, nextcloud-vue #2307).',
+		)
+		return { page, section }
+	}
+
+	// @e2e openspec/specs/scholiq-notifications/spec.md#scenario-turning-quiet-hours-off-clears-the-window
+	test('turning quiet hours off sends enabled false and a later read answers false', async ({
+		browser,
+	}) => {
+		test.setTimeout(180_000)
+		const on = await api.put(WINDOW, {
+			data: {
+				enabled: true,
+				start: '22:00',
+				end: '07:00',
+				timezone: 'Europe/Amsterdam',
+			},
+		})
+		expect(on.status(), await on.text()).toBe(200)
+
+		const { page, section } = await openAsTeacher(browser)
+		const toggle = section.getByRole('switch', { name: 'Turn on quiet hours' })
+		await expect(toggle).toBeChecked()
+		const sent = page.waitForRequest(
+			(request) =>
+				request.url().includes('notification-delivery-window')
+				&& request.method() === 'PUT',
+		)
+		await section.getByText('Turn on quiet hours', { exact: true }).click()
+		await expect(toggle).not.toBeChecked()
+		await section.getByRole('button', { name: 'Save' }).click()
+		expect((await sent).postDataJSON().enabled).toBe(false)
+
+		await expect
+			.poll(async () => (await (await api.get(WINDOW)).json()).enabled, {
+				timeout: 15_000,
+			})
+			.toBe(false)
+		await page.context().close()
+	})
+
+	// @e2e openspec/specs/scholiq-notifications/spec.md#scenario-a-refused-value-is-explained
+	test('a value OpenRegister refuses is explained next to the fields and what was typed stays', async ({
+		browser,
+	}) => {
+		test.setTimeout(180_000)
+		const { page, section } = await openAsTeacher(browser)
+		await page.route('**/notification-delivery-window', async (route) => {
+			if (route.request().method() !== 'PUT') {
+				await route.continue()
+				return
+			}
+			await route.fulfill({
+				status: 422,
+				contentType: 'application/json',
+				body: JSON.stringify({
+					error: 'The end time must differ from the begin time.',
+				}),
+			})
+		})
+		const toggle = section.getByRole('switch', { name: 'Turn on quiet hours' })
+		if (!(await toggle.isChecked())) {
+			await section.getByText('Turn on quiet hours', { exact: true }).click()
+		}
+		await section.getByLabel('Begin').fill('22:00')
+		await section.getByLabel('End').fill('22:00')
+		await section.getByRole('button', { name: 'Save' }).click()
+
+		await expect(
+			section.locator('[data-testid="cn-quiet-hours-error"]'),
+		).toContainText('The end time must differ from the begin time.')
+		await expect(section.getByLabel('Begin')).toHaveValue('22:00')
+		await expect(section.getByLabel('End')).toHaveValue('22:00')
+		await page.context().close()
+	})
+
+	// @e2e openspec/specs/scholiq-notifications/spec.md#scenario-an-openregister-without-the-endpoint
+	test('an OpenRegister without the delivery-window endpoint says so and the notification switches keep working', async ({
+		browser,
+	}) => {
+		test.setTimeout(180_000)
+		const { page, section } = await openAsTeacher(browser)
+		await page.route('**/notification-delivery-window', (route) =>
+			route.fulfill({
+				status: 404,
+				contentType: 'application/json',
+				body: '{}',
+			}),
+		)
+		const toggle = section.getByRole('switch', { name: 'Turn on quiet hours' })
+		if (!(await toggle.isChecked())) {
+			await section.getByText('Turn on quiet hours', { exact: true }).click()
+		}
+		await section.getByLabel('Begin').fill('22:00')
+		await section.getByLabel('End').fill('07:00')
+		await section.getByRole('button', { name: 'Save' }).click()
+
+		await expect(section).toContainText(
+			'Your Nextcloud does not enforce quiet hours yet',
+		)
+
+		// The per-notification checkboxes outside the quiet-hours block still answer.
+		const stream = page.getByRole('dialog').getByRole('checkbox', {
+			name: 'Issued to learner over In the activity stream',
+		})
+		await expect(stream).toBeVisible()
+		const before = await stream.isChecked()
+		await stream.evaluate((el: HTMLElement) => el.click())
+		await expect(stream).toBeChecked({ checked: !before })
 		await page.context().close()
 	})
 })
